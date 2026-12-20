@@ -1,6 +1,5 @@
 use crate::src::doomstat::{gamemode};
 use crate::src::i_system::{I_Error};
-use crate::src::i_video::{I_VideoBuffer};
 use crate::src::r_data::{colormaps};
 use crate::src::r_main::{centery};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect, V_RestoreBuffer, V_UseBuffer};
@@ -473,7 +472,7 @@ pub unsafe extern "C" fn R_InitBuffer(
     }
     i = 0 as ::core::ffi::c_int;
     while i < height {
-        GAME.r_draw.ylookup[i as usize] = I_VideoBuffer.offset(((i + GAME.r_draw.viewwindowy) * SCREENWIDTH) as isize);
+        GAME.r_draw.ylookup[i as usize] = GAME.i_video.I_VideoBuffer.offset(((i + GAME.r_draw.viewwindowy) * SCREENWIDTH) as isize);
         i += 1;
     }
 }
@@ -617,7 +616,7 @@ pub unsafe extern "C" fn R_FillBackScreen() {
 pub unsafe extern "C" fn R_VideoErase(mut ofs: ::core::ffi::c_uint, mut count: ::core::ffi::c_int) {
     if !GAME.r_draw.background_buffer.is_null() {
         memcpy(
-            I_VideoBuffer.offset(ofs as isize) as *mut ::core::ffi::c_void,
+            GAME.i_video.I_VideoBuffer.offset(ofs as isize) as *mut ::core::ffi::c_void,
             GAME.r_draw.background_buffer.offset(ofs as isize) as *const ::core::ffi::c_void,
             count as size_t,
         );

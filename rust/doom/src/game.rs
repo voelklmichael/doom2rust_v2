@@ -51,6 +51,7 @@ use crate::src::r_sky::RSkyState;
 use crate::src::d_main::DMainState;
 use crate::src::info::InfoState;
 use crate::src::p_spec::PSpecState;
+use crate::src::i_video::IVideoState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -104,6 +105,7 @@ pub struct GameState {
     pub d_main: DMainState,
     pub info: InfoState,
     pub p_spec: PSpecState,
+    pub i_video: IVideoState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -159,6 +161,7 @@ impl GameState {
             d_main: DMainState::new(),
             info: InfoState::new(),
             p_spec: PSpecState::new(),
+            i_video: IVideoState::new(),
         }
     }
 }

@@ -14,7 +14,7 @@ use crate::src::i_joystick::{I_BindJoystickVariables, I_InitJoystick};
 use crate::src::i_sound::{I_BindSoundVariables, I_InitMusic, I_InitSound};
 use crate::src::i_system::{I_AtExit, I_Error, I_PrintBanner, I_PrintDivider, I_PrintStartupBanner};
 use crate::src::i_timer::{I_GetTime, I_InitTimer, I_Sleep};
-use crate::src::i_video::{I_BindVideoVariables, I_CheckIsScreensaver, I_DisplayFPSDots, I_EnableLoadingDisk, I_FinishUpdate, I_GraphicsCheckCommandLine, I_InitGraphics, I_SetGrabMouseCallback, I_SetPalette, I_SetWindowTitle, I_StartFrame, I_UpdateNoBlit, screensaver_mode, screenvisible};
+use crate::src::i_video::{I_BindVideoVariables, I_CheckIsScreensaver, I_DisplayFPSDots, I_EnableLoadingDisk, I_FinishUpdate, I_GraphicsCheckCommandLine, I_InitGraphics, I_SetGrabMouseCallback, I_SetPalette, I_SetWindowTitle, I_StartFrame, I_UpdateNoBlit};
 use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs, myargc, myargv};
 use crate::src::m_config::{M_BindVariable, M_GetSaveGameDir, M_LoadDefaults, M_SaveDefaults, M_SetConfigDir, M_SetConfigFilenames};
 use crate::src::m_controls::{M_ApplyPlatformDefaults, M_BindBaseControls, M_BindChatControls, M_BindMapControls, M_BindMenuControls, M_BindWeaponControls};
@@ -363,7 +363,7 @@ pub unsafe extern "C" fn doomgeneric_Tick() {
     I_StartFrame();
     TryRunTics();
     S_UpdateSounds(players[consoleplayer as usize].mo);
-    if screenvisible != 0 {
+    if GAME.i_video.screenvisible != 0 {
         D_Display();
     }
 }
@@ -955,7 +955,7 @@ unsafe extern "C" fn D_Endoom() {
     let mut endoom: *mut byte = ::core::ptr::null_mut::<byte>();
     if GAME.d_main.show_endoom == 0
         || GAME.d_main.main_loop_started == 0
-        || screensaver_mode != 0
+        || GAME.i_video.screensaver_mode != 0
         || M_CheckParm(
             b"-testcontrols\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,

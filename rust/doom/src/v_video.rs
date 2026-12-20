@@ -1,10 +1,11 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error};
-use crate::src::i_video::{I_GetPaletteIndex, I_VideoBuffer, mouse_acceleration, mouse_threshold};
+use crate::src::i_video::{I_GetPaletteIndex};
 use crate::src::m_bbox::{M_AddToBox};
 use crate::src::m_misc::{M_FileExists, M_WriteFile, M_snprintf};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
+use crate::src::game::GAME;
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -33,7 +34,7 @@ pub unsafe extern "C" fn V_MarkRect(
     mut width: ::core::ffi::c_int,
     mut height: ::core::ffi::c_int,
 ) {
-    if dest_screen == I_VideoBuffer {
+    if dest_screen == GAME.i_video.I_VideoBuffer {
         M_AddToBox(
             &raw mut dirtybox as *mut fixed_t,
             x as fixed_t,
@@ -559,7 +560,7 @@ pub unsafe extern "C" fn V_DrawFilledBox(
     let mut buf1: *mut uint8_t = ::core::ptr::null_mut::<uint8_t>();
     let mut x1: ::core::ffi::c_int = 0;
     let mut y1: ::core::ffi::c_int = 0;
-    buf = I_VideoBuffer
+    buf = GAME.i_video.I_VideoBuffer
         .offset((SCREENWIDTH * y) as isize)
         .offset(x as isize) as *mut uint8_t;
     y1 = 0 as ::core::ffi::c_int;
@@ -585,7 +586,7 @@ pub unsafe extern "C" fn V_DrawHorizLine(
 ) {
     let mut buf: *mut uint8_t = ::core::ptr::null_mut::<uint8_t>();
     let mut x1: ::core::ffi::c_int = 0;
-    buf = I_VideoBuffer
+    buf = GAME.i_video.I_VideoBuffer
         .offset((SCREENWIDTH * y) as isize)
         .offset(x as isize) as *mut uint8_t;
     x1 = 0 as ::core::ffi::c_int;
@@ -605,7 +606,7 @@ pub unsafe extern "C" fn V_DrawVertLine(
 ) {
     let mut buf: *mut uint8_t = ::core::ptr::null_mut::<uint8_t>();
     let mut y1: ::core::ffi::c_int = 0;
-    buf = I_VideoBuffer
+    buf = GAME.i_video.I_VideoBuffer
         .offset((SCREENWIDTH * y) as isize)
         .offset(x as isize) as *mut uint8_t;
     y1 = 0 as ::core::ffi::c_int;
@@ -644,7 +645,7 @@ pub unsafe extern "C" fn V_UseBuffer(mut buffer: *mut byte) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_RestoreBuffer() {
-    dest_screen = I_VideoBuffer;
+    dest_screen = GAME.i_video.I_VideoBuffer;
 }
 #[no_mangle]
 pub unsafe extern "C" fn WritePCXfile(
@@ -753,7 +754,7 @@ pub unsafe extern "C" fn V_ScreenShot(mut format: *mut ::core::ffi::c_char) {
     }
     WritePCXfile(
         &raw mut lbmname as *mut ::core::ffi::c_char,
-        I_VideoBuffer,
+        GAME.i_video.I_VideoBuffer,
         SCREENWIDTH,
         SCREENHEIGHT,
         W_CacheLumpName(
@@ -764,9 +765,6 @@ pub unsafe extern "C" fn V_ScreenShot(mut format: *mut ::core::ffi::c_char) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_DrawMouseSpeedBox(mut speed: ::core::ffi::c_int) {
-    extern "C" {
-        static mut usemouse: ::core::ffi::c_int;
-    }
     let mut bgcolor: ::core::ffi::c_int = 0;
     let mut bordercolor: ::core::ffi::c_int = 0;
     let mut red: ::core::ffi::c_int = 0;
@@ -808,9 +806,9 @@ pub unsafe extern "C" fn V_DrawMouseSpeedBox(mut speed: ::core::ffi::c_int) {
         0xff as ::core::ffi::c_int,
         0xff as ::core::ffi::c_int,
     );
-    if usemouse == 0
+    if GAME.i_video.usemouse == 0
         || fabs(
-            (mouse_acceleration - 1 as ::core::ffi::c_int as ::core::ffi::c_float)
+            (GAME.i_video.mouse_acceleration - 1 as ::core::ffi::c_int as ::core::ffi::c_float)
                 as ::core::ffi::c_double,
         ) < 0.01f64
     {
@@ -833,15 +831,15 @@ pub unsafe extern "C" fn V_DrawMouseSpeedBox(mut speed: ::core::ffi::c_int) {
         bordercolor,
     );
     redline_x = MOUSE_SPEED_BOX_WIDTH / 3 as ::core::ffi::c_int;
-    if speed < mouse_threshold {
+    if speed < GAME.i_video.mouse_threshold {
         original_speed = speed;
     } else {
-        original_speed = speed - mouse_threshold;
+        original_speed = speed - GAME.i_video.mouse_threshold;
         original_speed =
-            (original_speed as ::core::ffi::c_float / mouse_acceleration) as ::core::ffi::c_int;
-        original_speed += mouse_threshold;
+            (original_speed as ::core::ffi::c_float / GAME.i_video.mouse_acceleration) as ::core::ffi::c_int;
+        original_speed += GAME.i_video.mouse_threshold;
     }
-    linelen = original_speed * redline_x / mouse_threshold;
+    linelen = original_speed * redline_x / GAME.i_video.mouse_threshold;
     if linelen > MOUSE_SPEED_BOX_WIDTH - 1 as ::core::ffi::c_int {
         linelen = MOUSE_SPEED_BOX_WIDTH - 1 as ::core::ffi::c_int;
     }

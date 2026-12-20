@@ -59,47 +59,6 @@ unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi
         10 as ::core::ffi::c_int,
     ) as ::core::ffi::c_int;
 }
-static mut s_Fb: FB_ScreenInfo = FB_ScreenInfo {
-    xres: 0,
-    yres: 0,
-    xres_virtual: 0,
-    yres_virtual: 0,
-    bits_per_pixel: 0,
-    red: FB_BitField {
-        offset: 0,
-        length: 0,
-    },
-    green: FB_BitField {
-        offset: 0,
-        length: 0,
-    },
-    blue: FB_BitField {
-        offset: 0,
-        length: 0,
-    },
-    transp: FB_BitField {
-        offset: 0,
-        length: 0,
-    },
-};
-#[no_mangle]
-pub static mut fb_scaling: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
-#[no_mangle]
-pub static mut usemouse: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-static mut colors: [color; 256] = [color { b_g_r_a: [0; 4] }; 256];
-#[no_mangle]
-pub static mut I_VideoBuffer: *mut byte = ::core::ptr::null::<byte>() as *mut byte;
-#[no_mangle]
-pub static mut screensaver_mode: boolean = false_0 as boolean;
-#[no_mangle]
-pub static mut screenvisible: boolean = 0;
-#[no_mangle]
-pub static mut mouse_acceleration: ::core::ffi::c_float = 2.0f32;
-#[no_mangle]
-pub static mut mouse_threshold: ::core::ffi::c_int = 10 as ::core::ffi::c_int;
-#[no_mangle]
-pub static mut usegamma: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-static mut rgb565_palette: [uint16_t; 256] = [0; 256];
 #[no_mangle]
 pub unsafe extern "C" fn cmap_to_rgb565(
     mut out: *mut uint16_t,
@@ -114,7 +73,7 @@ pub unsafe extern "C" fn cmap_to_rgb565(
     let mut b: uint16_t = 0;
     i = 0 as ::core::ffi::c_int;
     while i < in_pixels {
-        c = colors[*in_0 as usize];
+        c = GAME.i_video.colors[*in_0 as usize];
         r = (((c.r() as ::core::ffi::c_int >> 3 as ::core::ffi::c_int) as uint16_t
             as ::core::ffi::c_int)
             << 11 as ::core::ffi::c_int) as uint16_t;
@@ -128,7 +87,7 @@ pub unsafe extern "C" fn cmap_to_rgb565(
             as uint16_t;
         in_0 = in_0.offset(1);
         j = 0 as ::core::ffi::c_int;
-        while j < fb_scaling {
+        while j < GAME.i_video.fb_scaling {
             out = out.offset(1);
             j += 1;
         }
@@ -147,8 +106,8 @@ pub unsafe extern "C" fn cmap_to_fb(
     let mut pix: uint32_t = 0;
     i = 0 as ::core::ffi::c_int;
     while i < in_pixels {
-        c = colors[*in_0 as usize];
-        if s_Fb.bits_per_pixel == 16 as uint32_t {
+        c = GAME.i_video.colors[*in_0 as usize];
+        if GAME.i_video.s_Fb.bits_per_pixel == 16 as uint32_t {
             let mut p: uint16_t = ((c.r() as ::core::ffi::c_int & 0xf8 as ::core::ffi::c_int)
                 << 8 as ::core::ffi::c_int
                 | (c.g() as ::core::ffi::c_int & 0xfc as ::core::ffi::c_int)
@@ -156,17 +115,17 @@ pub unsafe extern "C" fn cmap_to_fb(
                 | c.b() as ::core::ffi::c_int >> 3 as ::core::ffi::c_int)
                 as uint16_t;
             k = 0 as ::core::ffi::c_int;
-            while k < fb_scaling {
+            while k < GAME.i_video.fb_scaling {
                 *(out as *mut uint16_t) = p;
                 out = out.offset(2 as ::core::ffi::c_int as isize);
                 k += 1;
             }
-        } else if s_Fb.bits_per_pixel == 32 as uint32_t {
-            pix = ((c.r() as ::core::ffi::c_int) << s_Fb.red.offset
-                | (c.g() as ::core::ffi::c_int) << s_Fb.green.offset
-                | (c.b() as ::core::ffi::c_int) << s_Fb.blue.offset) as uint32_t;
+        } else if GAME.i_video.s_Fb.bits_per_pixel == 32 as uint32_t {
+            pix = ((c.r() as ::core::ffi::c_int) << GAME.i_video.s_Fb.red.offset
+                | (c.g() as ::core::ffi::c_int) << GAME.i_video.s_Fb.green.offset
+                | (c.b() as ::core::ffi::c_int) << GAME.i_video.s_Fb.blue.offset) as uint32_t;
             k = 0 as ::core::ffi::c_int;
-            while k < fb_scaling {
+            while k < GAME.i_video.fb_scaling {
                 *(out as *mut uint32_t) = pix;
                 out = out.offset(4 as ::core::ffi::c_int as isize);
                 k += 1;
@@ -175,7 +134,7 @@ pub unsafe extern "C" fn cmap_to_fb(
             I_Error(
                 b"No idea how to convert %d bpp pixels\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
-                s_Fb.bits_per_pixel,
+                GAME.i_video.s_Fb.bits_per_pixel,
             );
         }
         in_0 = in_0.offset(1);
@@ -188,14 +147,14 @@ pub unsafe extern "C" fn I_InitGraphics() {
     let mut gfxmodeparm: ::core::ffi::c_int = 0;
     let mut mode: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     memset(
-        &raw mut s_Fb as *mut ::core::ffi::c_void,
+        &raw mut GAME.i_video.s_Fb as *mut ::core::ffi::c_void,
         0 as ::core::ffi::c_int,
         ::core::mem::size_of::<FB_ScreenInfo>() as size_t,
     );
-    s_Fb.xres = DOOMGENERIC_RESX as uint32_t;
-    s_Fb.yres = DOOMGENERIC_RESY as uint32_t;
-    s_Fb.xres_virtual = s_Fb.xres;
-    s_Fb.yres_virtual = s_Fb.yres;
+    GAME.i_video.s_Fb.xres = DOOMGENERIC_RESX as uint32_t;
+    GAME.i_video.s_Fb.yres = DOOMGENERIC_RESY as uint32_t;
+    GAME.i_video.s_Fb.xres_virtual = GAME.i_video.s_Fb.xres;
+    GAME.i_video.s_Fb.yres_virtual = GAME.i_video.s_Fb.yres;
     gfxmodeparm = M_CheckParmWithArgs(
         b"-gfxmode\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
@@ -210,27 +169,27 @@ pub unsafe extern "C" fn I_InitGraphics() {
         b"rgba8888\0" as *const u8 as *const ::core::ffi::c_char,
     ) == 0 as ::core::ffi::c_int
     {
-        s_Fb.bits_per_pixel = 32 as uint32_t;
-        s_Fb.blue.length = 8 as uint32_t;
-        s_Fb.green.length = 8 as uint32_t;
-        s_Fb.red.length = 8 as uint32_t;
-        s_Fb.transp.length = 8 as uint32_t;
-        s_Fb.blue.offset = 0 as uint32_t;
-        s_Fb.green.offset = 8 as uint32_t;
-        s_Fb.red.offset = 16 as uint32_t;
-        s_Fb.transp.offset = 24 as uint32_t;
+        GAME.i_video.s_Fb.bits_per_pixel = 32 as uint32_t;
+        GAME.i_video.s_Fb.blue.length = 8 as uint32_t;
+        GAME.i_video.s_Fb.green.length = 8 as uint32_t;
+        GAME.i_video.s_Fb.red.length = 8 as uint32_t;
+        GAME.i_video.s_Fb.transp.length = 8 as uint32_t;
+        GAME.i_video.s_Fb.blue.offset = 0 as uint32_t;
+        GAME.i_video.s_Fb.green.offset = 8 as uint32_t;
+        GAME.i_video.s_Fb.red.offset = 16 as uint32_t;
+        GAME.i_video.s_Fb.transp.offset = 24 as uint32_t;
     } else if strcmp(mode, b"rgb565\0" as *const u8 as *const ::core::ffi::c_char)
         == 0 as ::core::ffi::c_int
     {
-        s_Fb.bits_per_pixel = 16 as uint32_t;
-        s_Fb.blue.length = 5 as uint32_t;
-        s_Fb.green.length = 6 as uint32_t;
-        s_Fb.red.length = 5 as uint32_t;
-        s_Fb.transp.length = 0 as uint32_t;
-        s_Fb.blue.offset = 11 as uint32_t;
-        s_Fb.green.offset = 5 as uint32_t;
-        s_Fb.red.offset = 0 as uint32_t;
-        s_Fb.transp.offset = 16 as uint32_t;
+        GAME.i_video.s_Fb.bits_per_pixel = 16 as uint32_t;
+        GAME.i_video.s_Fb.blue.length = 5 as uint32_t;
+        GAME.i_video.s_Fb.green.length = 6 as uint32_t;
+        GAME.i_video.s_Fb.red.length = 5 as uint32_t;
+        GAME.i_video.s_Fb.transp.length = 0 as uint32_t;
+        GAME.i_video.s_Fb.blue.offset = 11 as uint32_t;
+        GAME.i_video.s_Fb.green.offset = 5 as uint32_t;
+        GAME.i_video.s_Fb.red.offset = 0 as uint32_t;
+        GAME.i_video.s_Fb.transp.offset = 16 as uint32_t;
     } else {
         I_Error(
             b"Unknown gfxmode value: %s\n\0" as *const u8 as *const ::core::ffi::c_char
@@ -241,23 +200,23 @@ pub unsafe extern "C" fn I_InitGraphics() {
     printf(
         b"I_InitGraphics: framebuffer: x_res: %d, y_res: %d, x_virtual: %d, y_virtual: %d, bpp: %d\n\0"
             as *const u8 as *const ::core::ffi::c_char,
-        s_Fb.xres,
-        s_Fb.yres,
-        s_Fb.xres_virtual,
-        s_Fb.yres_virtual,
-        s_Fb.bits_per_pixel,
+        GAME.i_video.s_Fb.xres,
+        GAME.i_video.s_Fb.yres,
+        GAME.i_video.s_Fb.xres_virtual,
+        GAME.i_video.s_Fb.yres_virtual,
+        GAME.i_video.s_Fb.bits_per_pixel,
     );
     printf(
         b"I_InitGraphics: framebuffer: RGBA: %d%d%d%d, red_off: %d, green_off: %d, blue_off: %d, transp_off: %d\n\0"
             as *const u8 as *const ::core::ffi::c_char,
-        s_Fb.red.length,
-        s_Fb.green.length,
-        s_Fb.blue.length,
-        s_Fb.transp.length,
-        s_Fb.red.offset,
-        s_Fb.green.offset,
-        s_Fb.blue.offset,
-        s_Fb.transp.offset,
+        GAME.i_video.s_Fb.red.length,
+        GAME.i_video.s_Fb.green.length,
+        GAME.i_video.s_Fb.blue.length,
+        GAME.i_video.s_Fb.transp.length,
+        GAME.i_video.s_Fb.red.offset,
+        GAME.i_video.s_Fb.green.offset,
+        GAME.i_video.s_Fb.blue.offset,
+        GAME.i_video.s_Fb.transp.offset,
     );
     printf(
         b"I_InitGraphics: DOOM screen size: w x h: %d x %d\n\0" as *const u8
@@ -271,28 +230,28 @@ pub unsafe extern "C" fn I_InitGraphics() {
     );
     if i > 0 as ::core::ffi::c_int {
         i = atoi(*myargv.offset((i + 1 as ::core::ffi::c_int) as isize));
-        fb_scaling = i;
+        GAME.i_video.fb_scaling = i;
         printf(
             b"I_InitGraphics: Scaling factor: %d\n\0" as *const u8 as *const ::core::ffi::c_char,
-            fb_scaling,
+            GAME.i_video.fb_scaling,
         );
     } else {
-        fb_scaling = s_Fb.xres.wrapping_div(SCREENWIDTH as uint32_t) as ::core::ffi::c_int;
-        if s_Fb.yres.wrapping_div(SCREENHEIGHT as uint32_t) < fb_scaling as uint32_t {
-            fb_scaling = s_Fb.yres.wrapping_div(SCREENHEIGHT as uint32_t) as ::core::ffi::c_int;
+        GAME.i_video.fb_scaling = GAME.i_video.s_Fb.xres.wrapping_div(SCREENWIDTH as uint32_t) as ::core::ffi::c_int;
+        if GAME.i_video.s_Fb.yres.wrapping_div(SCREENHEIGHT as uint32_t) < GAME.i_video.fb_scaling as uint32_t {
+            GAME.i_video.fb_scaling = GAME.i_video.s_Fb.yres.wrapping_div(SCREENHEIGHT as uint32_t) as ::core::ffi::c_int;
         }
         printf(
             b"I_InitGraphics: Auto-scaling factor: %d\n\0" as *const u8
                 as *const ::core::ffi::c_char,
-            fb_scaling,
+            GAME.i_video.fb_scaling,
         );
     }
-    I_VideoBuffer = Z_Malloc(
+    GAME.i_video.I_VideoBuffer = Z_Malloc(
         SCREENWIDTH * SCREENHEIGHT,
         PU_STATIC as ::core::ffi::c_int,
         NULL,
     ) as *mut byte;
-    screenvisible = true_0 as boolean;
+    GAME.i_video.screenvisible = true_0 as boolean;
     extern "C" {
         #[link_name = "I_InitInput"]
         fn I_InitInput_0();
@@ -301,7 +260,7 @@ pub unsafe extern "C" fn I_InitGraphics() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_ShutdownGraphics() {
-    Z_Free(I_VideoBuffer as *mut ::core::ffi::c_void);
+    Z_Free(GAME.i_video.I_VideoBuffer as *mut ::core::ffi::c_void);
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_StartFrame() {}
@@ -319,25 +278,25 @@ pub unsafe extern "C" fn I_FinishUpdate() {
     let mut x_offset_end: ::core::ffi::c_int = 0;
     let mut line_in: *mut ::core::ffi::c_uchar = ::core::ptr::null_mut::<::core::ffi::c_uchar>();
     let mut line_out: *mut ::core::ffi::c_uchar = ::core::ptr::null_mut::<::core::ffi::c_uchar>();
-    y_offset = s_Fb
+    y_offset = GAME.i_video.s_Fb
         .yres
-        .wrapping_sub((SCREENHEIGHT * fb_scaling) as uint32_t)
-        .wrapping_mul(s_Fb.bits_per_pixel)
+        .wrapping_sub((SCREENHEIGHT * GAME.i_video.fb_scaling) as uint32_t)
+        .wrapping_mul(GAME.i_video.s_Fb.bits_per_pixel)
         .wrapping_div(8 as uint32_t)
         .wrapping_div(2 as uint32_t) as ::core::ffi::c_int;
-    x_offset = s_Fb
+    x_offset = GAME.i_video.s_Fb
         .xres
-        .wrapping_sub((SCREENWIDTH * fb_scaling) as uint32_t)
-        .wrapping_mul(s_Fb.bits_per_pixel)
+        .wrapping_sub((SCREENWIDTH * GAME.i_video.fb_scaling) as uint32_t)
+        .wrapping_mul(GAME.i_video.s_Fb.bits_per_pixel)
         .wrapping_div(8 as uint32_t)
         .wrapping_div(2 as uint32_t) as ::core::ffi::c_int;
-    x_offset_end = s_Fb
+    x_offset_end = GAME.i_video.s_Fb
         .xres
-        .wrapping_sub((SCREENWIDTH * fb_scaling) as uint32_t)
-        .wrapping_mul(s_Fb.bits_per_pixel)
+        .wrapping_sub((SCREENWIDTH * GAME.i_video.fb_scaling) as uint32_t)
+        .wrapping_mul(GAME.i_video.s_Fb.bits_per_pixel)
         .wrapping_div(8 as uint32_t)
         .wrapping_sub(x_offset as uint32_t) as ::core::ffi::c_int;
-    line_in = I_VideoBuffer as *mut ::core::ffi::c_uchar;
+    line_in = GAME.i_video.I_VideoBuffer as *mut ::core::ffi::c_uchar;
     line_out = GAME.doomgeneric.DG_ScreenBuffer as *mut ::core::ffi::c_uchar;
     y = SCREENHEIGHT;
     loop {
@@ -348,7 +307,7 @@ pub unsafe extern "C" fn I_FinishUpdate() {
         }
         let mut i: ::core::ffi::c_int = 0;
         i = 0 as ::core::ffi::c_int;
-        while i < fb_scaling {
+        while i < GAME.i_video.fb_scaling {
             line_out = line_out.offset(x_offset as isize);
             cmap_to_fb(
                 line_out as *mut ::core::ffi::c_void as *mut uint8_t,
@@ -356,8 +315,8 @@ pub unsafe extern "C" fn I_FinishUpdate() {
                 SCREENWIDTH,
             );
             line_out = line_out.offset(
-                ((SCREENWIDTH * fb_scaling) as uint32_t)
-                    .wrapping_mul(s_Fb.bits_per_pixel.wrapping_div(8 as uint32_t))
+                ((SCREENWIDTH * GAME.i_video.fb_scaling) as uint32_t)
+                    .wrapping_mul(GAME.i_video.s_Fb.bits_per_pixel.wrapping_div(8 as uint32_t))
                     .wrapping_add(x_offset_end as uint32_t) as isize,
             );
             i += 1;
@@ -370,7 +329,7 @@ pub unsafe extern "C" fn I_FinishUpdate() {
 pub unsafe extern "C" fn I_ReadScreen(mut scr: *mut byte) {
     memcpy(
         scr as *mut ::core::ffi::c_void,
-        I_VideoBuffer as *const ::core::ffi::c_void,
+        GAME.i_video.I_VideoBuffer as *const ::core::ffi::c_void,
         (SCREENWIDTH * SCREENHEIGHT) as size_t,
     );
 }
@@ -379,25 +338,25 @@ pub unsafe extern "C" fn I_SetPalette(mut palette: *mut byte) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < 256 as ::core::ffi::c_int {
-        colors[i as usize].set_a(0 as uint32_t as uint32_t);
+        GAME.i_video.colors[i as usize].set_a(0 as uint32_t as uint32_t);
         let mut rhs = {
             let fresh0 = palette;
             palette = palette.offset(1);
-            gammatable[usegamma as usize][*fresh0 as usize] as uint32_t
+            gammatable[GAME.i_video.usegamma as usize][*fresh0 as usize] as uint32_t
         } as uint32_t;
-        colors[i as usize].set_r(rhs);
+        GAME.i_video.colors[i as usize].set_r(rhs);
         let mut rhs_0 = {
             let fresh1 = palette;
             palette = palette.offset(1);
-            gammatable[usegamma as usize][*fresh1 as usize] as uint32_t
+            gammatable[GAME.i_video.usegamma as usize][*fresh1 as usize] as uint32_t
         } as uint32_t;
-        colors[i as usize].set_g(rhs_0);
+        GAME.i_video.colors[i as usize].set_g(rhs_0);
         let mut rhs_1 = {
             let fresh2 = palette;
             palette = palette.offset(1);
-            gammatable[usegamma as usize][*fresh2 as usize] as uint32_t
+            gammatable[GAME.i_video.usegamma as usize][*fresh2 as usize] as uint32_t
         } as uint32_t;
-        colors[i as usize].set_b(rhs_1);
+        GAME.i_video.colors[i as usize].set_b(rhs_1);
         i += 1;
     }
 }
@@ -418,12 +377,12 @@ pub unsafe extern "C" fn I_GetPaletteIndex(
     i = 0 as ::core::ffi::c_int;
     while i < 256 as ::core::ffi::c_int {
         color.r = ((0xf800 as ::core::ffi::c_int
-            & rgb565_palette[i as usize] as ::core::ffi::c_int)
+            & GAME.i_video.rgb565_palette[i as usize] as ::core::ffi::c_int)
             >> 11 as ::core::ffi::c_int) as byte;
-        color.g = ((0x7e0 as ::core::ffi::c_int & rgb565_palette[i as usize] as ::core::ffi::c_int)
+        color.g = ((0x7e0 as ::core::ffi::c_int & GAME.i_video.rgb565_palette[i as usize] as ::core::ffi::c_int)
             >> 5 as ::core::ffi::c_int) as byte;
         color.b =
-            (0x1f as ::core::ffi::c_int & rgb565_palette[i as usize] as ::core::ffi::c_int) as byte;
+            (0x1f as ::core::ffi::c_int & GAME.i_video.rgb565_palette[i as usize] as ::core::ffi::c_int) as byte;
         diff = (r - color.r as ::core::ffi::c_int) * (r - color.r as ::core::ffi::c_int)
             + (g - color.g as ::core::ffi::c_int) * (g - color.g as ::core::ffi::c_int)
             + (b - color.b as ::core::ffi::c_int) * (b - color.b as ::core::ffi::c_int);
@@ -458,3 +417,56 @@ pub unsafe extern "C" fn I_BindVideoVariables() {}
 pub unsafe extern "C" fn I_DisplayFPSDots(mut dots_on: boolean) {}
 #[no_mangle]
 pub unsafe extern "C" fn I_CheckIsScreensaver() {}
+
+pub struct IVideoState {
+    pub s_Fb: FB_ScreenInfo,
+    pub fb_scaling: ::core::ffi::c_int,
+    pub usemouse: ::core::ffi::c_int,
+    pub colors: [color; 256],
+    pub I_VideoBuffer: *mut byte,
+    pub screensaver_mode: boolean,
+    pub screenvisible: boolean,
+    pub mouse_acceleration: ::core::ffi::c_float,
+    pub mouse_threshold: ::core::ffi::c_int,
+    pub usegamma: ::core::ffi::c_int,
+    pub rgb565_palette: [uint16_t; 256],
+}
+impl IVideoState {
+    pub const fn new() -> Self {
+        Self {
+            s_Fb: FB_ScreenInfo {
+    xres: 0,
+    yres: 0,
+    xres_virtual: 0,
+    yres_virtual: 0,
+    bits_per_pixel: 0,
+    red: FB_BitField {
+        offset: 0,
+        length: 0,
+    },
+    green: FB_BitField {
+        offset: 0,
+        length: 0,
+    },
+    blue: FB_BitField {
+        offset: 0,
+        length: 0,
+    },
+    transp: FB_BitField {
+        offset: 0,
+        length: 0,
+    },
+},
+            fb_scaling: 1 as ::core::ffi::c_int,
+            usemouse: 0 as ::core::ffi::c_int,
+            colors: [color { b_g_r_a: [0; 4] }; 256],
+            I_VideoBuffer: ::core::ptr::null::<byte>() as *mut byte,
+            screensaver_mode: false_0 as boolean,
+            screenvisible: 0,
+            mouse_acceleration: 2.0f32,
+            mouse_threshold: 10 as ::core::ffi::c_int,
+            usegamma: 0 as ::core::ffi::c_int,
+            rgb565_palette: [0; 256],
+        }
+    }
+}
