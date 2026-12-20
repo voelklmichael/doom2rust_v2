@@ -2,6 +2,7 @@ use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs, myargv};
 use crate::src::m_misc::{M_FileExists, M_StringJoin};
+use crate::src::game::GAME;
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
@@ -128,14 +129,10 @@ static mut iwads: [iwad_t; 14] = [
             as *mut ::core::ffi::c_char,
     },
 ];
-static mut iwad_dirs_built: boolean = false_0 as boolean;
-static mut iwad_dirs: [*mut ::core::ffi::c_char; 128] =
-    [::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char; 128];
-static mut num_iwad_dirs: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
 unsafe extern "C" fn AddIWADDir(mut dir: *mut ::core::ffi::c_char) {
-    if num_iwad_dirs < MAX_IWAD_DIRS {
-        iwad_dirs[num_iwad_dirs as usize] = dir;
-        num_iwad_dirs += 1;
+    if GAME.d_iwad.num_iwad_dirs < MAX_IWAD_DIRS {
+        GAME.d_iwad.iwad_dirs[GAME.d_iwad.num_iwad_dirs as usize] = dir;
+        GAME.d_iwad.num_iwad_dirs += 1;
     }
 }
 unsafe extern "C" fn DirIsFile(
@@ -237,7 +234,7 @@ unsafe extern "C" fn IdentifyIWADByName(
 }
 unsafe extern "C" fn BuildIWADDirList() {
     AddIWADDir(FILES_DIR.as_ptr() as *mut ::core::ffi::c_char);
-    iwad_dirs_built = true_0 as boolean;
+    GAME.d_iwad.iwad_dirs_built = true_0 as boolean;
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_FindWADByName(
@@ -250,11 +247,11 @@ pub unsafe extern "C" fn D_FindWADByName(
     }
     BuildIWADDirList();
     i = 0 as ::core::ffi::c_int;
-    while i < num_iwad_dirs {
-        if DirIsFile(iwad_dirs[i as usize], name) != 0 && M_FileExists(iwad_dirs[i as usize]) != 0 {
-            return strdup(iwad_dirs[i as usize]);
+    while i < GAME.d_iwad.num_iwad_dirs {
+        if DirIsFile(GAME.d_iwad.iwad_dirs[i as usize], name) != 0 && M_FileExists(GAME.d_iwad.iwad_dirs[i as usize]) != 0 {
+            return strdup(GAME.d_iwad.iwad_dirs[i as usize]);
         }
-        path = M_StringJoin(iwad_dirs[i as usize], DIR_SEPARATOR_S.as_ptr(), name, NULL);
+        path = M_StringJoin(GAME.d_iwad.iwad_dirs[i as usize], DIR_SEPARATOR_S.as_ptr(), name, NULL);
         if M_FileExists(path) != 0 {
             return path;
         }
@@ -307,8 +304,8 @@ pub unsafe extern "C" fn D_FindIWAD(
         result = ::core::ptr::null_mut::<::core::ffi::c_char>();
         BuildIWADDirList();
         i = 0 as ::core::ffi::c_int;
-        while result.is_null() && i < num_iwad_dirs {
-            result = SearchDirectoryForIWAD(iwad_dirs[i as usize], mask, mission);
+        while result.is_null() && i < GAME.d_iwad.num_iwad_dirs {
+            result = SearchDirectoryForIWAD(GAME.d_iwad.iwad_dirs[i as usize], mask, mission);
             i += 1;
         }
     }
@@ -408,4 +405,19 @@ pub unsafe extern "C" fn D_SuggestGameName(
     }
     return b"Unknown game?\0" as *const u8 as *const ::core::ffi::c_char
         as *mut ::core::ffi::c_char;
+}
+
+pub struct DIwadState {
+    pub iwad_dirs_built: boolean,
+    pub iwad_dirs: [*mut ::core::ffi::c_char; 128],
+    pub num_iwad_dirs: ::core::ffi::c_int,
+}
+impl DIwadState {
+    pub const fn new() -> Self {
+        Self {
+            iwad_dirs_built: false_0 as boolean,
+            iwad_dirs: [::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char; 128],
+            num_iwad_dirs: 0 as ::core::ffi::c_int,
+        }
+    }
 }
