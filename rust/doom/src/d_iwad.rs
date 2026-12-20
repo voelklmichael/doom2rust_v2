@@ -3,8 +3,6 @@ use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::m_misc::{M_FileExists, M_StringJoin};
 use crate::src::game::{GameState};
-extern "C" {
-}
 unsafe extern "C" fn AddIWADDir(g: &mut GameState, mut dir: *mut ::core::ffi::c_char) {
     if g.d_iwad.num_iwad_dirs < MAX_IWAD_DIRS {
         g.d_iwad.iwad_dirs[g.d_iwad.num_iwad_dirs as usize] = dir;

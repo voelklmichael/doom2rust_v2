@@ -26,14 +26,6 @@ use crate::src::w_wad::{W_CacheLumpName, W_CheckNumForName, W_ReleaseLumpName};
 use crate::src::wi_stuff::{WI_End, WI_Start, WI_Ticker};
 use crate::src::z_zone::{Z_CheckHeap, Z_Free, Z_Malloc};
 use crate::src::game::GameState;
-#[inline]
-unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
-    return crate::src::cstr::strtol(
-        __nptr,
-        NULL as *mut *mut ::core::ffi::c_char,
-        10 as ::core::ffi::c_int,
-    ) as ::core::ffi::c_int;
-}
 static mut weapon_keys: [*mut ::core::ffi::c_int; 8] = unsafe {
     [
         &raw const key_weapon1 as *mut ::core::ffi::c_int,

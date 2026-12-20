@@ -4,8 +4,6 @@ use crate::src::p_pspr::{bulletslope};
 use crate::src::p_setup::{bmapheight, bmaporgx, bmaporgy, bmapwidth, playerstarts};
 use crate::src::r_main::{R_PointInSubsector};
 use crate::src::game::{GameState};
-extern "C" {
-}
 #[no_mangle]
 pub unsafe extern "C" fn P_AproxDistance(mut dx: fixed_t, mut dy: fixed_t) -> fixed_t {
     dx = (dx as ::core::ffi::c_int).wrapping_abs() as fixed_t;

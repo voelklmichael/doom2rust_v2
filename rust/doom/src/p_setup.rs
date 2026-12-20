@@ -14,8 +14,6 @@ use crate::src::s_sound::{S_Start};
 use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, W_LumpLength, W_ReadLump, W_ReleaseLumpNum};
 use crate::src::z_zone::{Z_FreeTags, Z_Malloc};
 use crate::src::game::{GameState};
-extern "C" {
-}
 #[no_mangle]
 pub static mut bmapwidth: ::core::ffi::c_int = 0;
 #[no_mangle]

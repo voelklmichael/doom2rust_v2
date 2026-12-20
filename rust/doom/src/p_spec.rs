@@ -91,8 +91,6 @@ use crate::types::{
     vldoor_e,
 };
 use crate::src::game::{GameState};
-extern "C" {
-}
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct anim_t {

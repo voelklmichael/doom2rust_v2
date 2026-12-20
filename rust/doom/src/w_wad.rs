@@ -7,8 +7,6 @@ use crate::src::m_misc::{M_ExtractFileBase};
 use crate::src::w_file::{W_OpenFile, W_Read};
 use crate::src::z_zone::{Z_ChangeTag2, Z_ChangeUser, Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
-extern "C" {
-}
 #[no_mangle]
 pub static mut numlumps: ::core::ffi::c_uint = 0 as ::core::ffi::c_uint;
 #[no_mangle]

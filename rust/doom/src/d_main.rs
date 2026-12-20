@@ -32,16 +32,6 @@ use crate::src::w_wad::{W_AddFile, W_CacheLumpName, W_CheckCorrectIWAD, W_CheckN
 use crate::src::wi_stuff::{WI_Drawer};
 use crate::src::z_zone::{Z_Init, Z_Malloc};
 use crate::src::game::{GameState};
-extern "C" {
-}
-#[inline]
-unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
-    return crate::src::cstr::strtol(
-        __nptr,
-        NULL as *mut *mut ::core::ffi::c_char,
-        10 as ::core::ffi::c_int,
-    ) as ::core::ffi::c_int;
-}
 #[no_mangle]
 pub unsafe extern "C" fn D_ProcessEvents(g: &mut GameState) {
     let mut ev: *mut event_t = ::core::ptr::null_mut::<event_t>();
