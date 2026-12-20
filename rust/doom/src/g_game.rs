@@ -960,14 +960,11 @@ pub unsafe extern "C" fn G_Ticker() {
                 && turbodetected[i as usize] != 0
             {
                 static mut turbomessage: [::core::ffi::c_char; 80] = [0; 80];
-                extern "C" {
-                    static mut player_names: [*mut ::core::ffi::c_char; 4];
-                }
                 M_snprintf(
                     &raw mut turbomessage as *mut ::core::ffi::c_char,
                     ::core::mem::size_of::<[::core::ffi::c_char; 80]>() as size_t,
                     b"%s is turbo!\0" as *const u8 as *const ::core::ffi::c_char,
-                    player_names[i as usize],
+                    GAME.hu_stuff.player_names[i as usize],
                 );
                 players[consoleplayer as usize].message =
                     &raw mut turbomessage as *mut ::core::ffi::c_char;
