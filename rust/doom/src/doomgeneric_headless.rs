@@ -260,11 +260,7 @@ unsafe fn dump_screen(g: &mut GameState, path: &::std::path::Path) {
         ::std::process::exit(1);
     }
 }
-unsafe fn main_0(
-    g: &mut GameState,
-    mut argc: ::core::ffi::c_int,
-    mut argv: *mut *mut ::core::ffi::c_char,
-) -> ::core::ffi::c_int {
+unsafe fn main_0(g: &mut GameState, args: Vec<String>) -> ::core::ffi::c_int {
     let max_tics: ::core::ffi::c_int = match ::std::env::var("DG_TICS") {
         Ok(v) => crate::src::cstr::atoi(::std::ffi::CString::new(v).unwrap_or_default().as_ptr()),
         Err(_) => 350 as ::core::ffi::c_int,
@@ -288,7 +284,7 @@ unsafe fn main_0(
             }
         }
     }
-    doomgeneric_Create(g, argc, argv);
+    doomgeneric_Create(g, args);
     while g.d_loop.gametic < max_tics {
         doomgeneric_Tick(g);
     }
@@ -301,25 +297,10 @@ unsafe fn main_0(
     return 0 as ::core::ffi::c_int;
 }
 pub fn main() {
-    let mut args_strings: Vec<Vec<u8>> = ::std::env::args()
-        .map(|arg| {
-            ::std::ffi::CString::new(arg)
-                .expect("Failed to convert argument into CString.")
-                .into_bytes_with_nul()
-        })
-        .collect();
-    let mut args_ptrs: Vec<*mut ::core::ffi::c_char> = args_strings
-        .iter_mut()
-        .map(|arg| arg.as_mut_ptr() as *mut ::core::ffi::c_char)
-        .chain(::core::iter::once(::core::ptr::null_mut()))
-        .collect();
+    let args: Vec<String> = ::std::env::args().collect();
     unsafe {
         let state = GameState::new_leaked();
-        ::std::process::exit(main_0(
-            state,
-            (args_ptrs.len() - 1) as ::core::ffi::c_int,
-            args_ptrs.as_mut_ptr() as *mut *mut ::core::ffi::c_char,
-        ) as i32)
+        ::std::process::exit(main_0(state, args) as i32)
     }
 }
 

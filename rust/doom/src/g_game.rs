@@ -1507,12 +1507,9 @@ pub unsafe extern "C" fn G_RecordDemo(g: &mut GameState, mut name: *mut ::core::
     ) as *mut ::core::ffi::c_char;
     crate::src::m_misc::M_snprintf_str(g.g_game.demoname, demoname_size, &::std::format!("{}.lmp", ::std::ffi::CStr::from_ptr(name).to_string_lossy()));
     maxsize = 0x20000 as ::core::ffi::c_int;
-    i = M_CheckParmWithArgs(g, 
-        b"-maxdemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    i = M_CheckParmWithArgs(g, "-maxdemo", 1 as ::core::ffi::c_int);
     if i != 0 {
-        maxsize = crate::src::cstr::atoi(*g.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize))
+        maxsize = crate::src::cstr::atoi(g.m_argv.arg((i + 1 as ::core::ffi::c_int)))
             * 1024 as ::core::ffi::c_int;
     }
     g.g_game.demobuffer = Z_Malloc(g, maxsize, PU_STATIC as ::core::ffi::c_int, NULL_0) as *mut byte;
@@ -1535,9 +1532,7 @@ pub unsafe extern "C" fn G_VanillaVersionCode(g: &mut GameState) -> ::core::ffi:
 #[no_mangle]
 pub unsafe extern "C" fn G_BeginRecording(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    g.g_game.longtics = (M_CheckParm(g, 
-        b"-longtics\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) != 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
+    g.g_game.longtics = (M_CheckParm(g, "-longtics") != 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
     g.g_game.lowres_turn = (g.g_game.longtics == 0) as ::core::ffi::c_int as boolean;
     g.g_game.demo_p = g.g_game.demobuffer;
     if g.g_game.longtics != 0 {
@@ -1685,12 +1680,8 @@ pub unsafe extern "C" fn G_DoPlayDemo(g: &mut GameState) {
         i += 1;
     }
     if g.g_game.playeringame[1 as ::core::ffi::c_int as usize] != 0
-        || M_CheckParm(g, 
-            b"-solo-net\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        ) > 0 as ::core::ffi::c_int
-        || M_CheckParm(g, 
-            b"-netdemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        ) > 0 as ::core::ffi::c_int
+        || M_CheckParm(g, "-solo-net") > 0 as ::core::ffi::c_int
+        || M_CheckParm(g, "-netdemo") > 0 as ::core::ffi::c_int
     {
         g.g_game.netgame = true_0 as boolean;
         g.g_game.netdemo = true_0 as boolean;
@@ -1704,9 +1695,7 @@ pub unsafe extern "C" fn G_DoPlayDemo(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn G_TimeDemo(g: &mut GameState, mut name: *mut ::core::ffi::c_char) {
-    g.g_game.nodrawers = M_CheckParm(g, 
-        b"-nodraw\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) as boolean;
+    g.g_game.nodrawers = M_CheckParm(g, "-nodraw") as boolean;
     g.g_game.timingdemo = true_0 as boolean;
     g.d_loop.singletics = true_0 as boolean;
     g.g_game.defdemoname = name;

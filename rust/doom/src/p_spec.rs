@@ -840,17 +840,14 @@ unsafe extern "C" fn DonutOverrun(g: &mut GameState,
         first = 0 as ::core::ffi::c_int;
         tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
         tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
-        p = M_CheckParmWithArgs(g, 
-            b"-donut\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            2 as ::core::ffi::c_int,
-        );
+        p = M_CheckParmWithArgs(g, "-donut", 2 as ::core::ffi::c_int);
         if p > 0 as ::core::ffi::c_int {
             M_StrToInt(
-                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
                 &raw mut tmp_s3_floorheight,
             );
             M_StrToInt(
-                *g.m_argv.myargv.offset((p + 2 as ::core::ffi::c_int) as isize),
+                g.m_argv.arg((p + 2 as ::core::ffi::c_int)),
                 &raw mut tmp_s3_floorpic,
             );
             if tmp_s3_floorpic >= g.r_data.numflats {

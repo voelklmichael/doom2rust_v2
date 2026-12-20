@@ -3,13 +3,8 @@ use crate::src::d_main::{D_DoomMain};
 use crate::src::doomgeneric_headless::{DG_Init};
 use crate::src::m_argv::{M_FindResponseFile};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn doomgeneric_Create(g: &mut GameState, 
-    mut argc: ::core::ffi::c_int,
-    mut argv: *mut *mut ::core::ffi::c_char,
-) {
-    g.m_argv.myargc = argc;
-    g.m_argv.myargv = argv;
+pub unsafe fn doomgeneric_Create(g: &mut GameState, args: Vec<String>) {
+    g.m_argv.set(args);
     M_FindResponseFile(g);
     g.doomgeneric.DG_ScreenBuffer =
         crate::src::cstr::malloc((DOOMGENERIC_RESX * DOOMGENERIC_RESY * 4 as ::core::ffi::c_int) as size_t)
