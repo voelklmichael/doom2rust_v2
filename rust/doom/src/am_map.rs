@@ -329,7 +329,6 @@ pub unsafe extern "C" fn AM_maxOutWindowScale(g: &mut GameState) {
 pub unsafe extern "C" fn AM_Responder(g: &mut GameState, mut ev: *mut event_t) -> boolean {
     let mut rc: ::core::ffi::c_int = 0;
     static mut bigstate: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-    static mut buffer: [::core::ffi::c_char; 20] = [0; 20];
     let mut key: ::core::ffi::c_int = 0;
     rc = false_0;
     if g.am_map.automapactive == 0 {
@@ -404,8 +403,8 @@ pub unsafe extern "C" fn AM_Responder(g: &mut GameState, mut ev: *mut event_t) -
                 (*g.am_map.plr).message = Some("Grid OFF");
             }
         } else if key == g.m_controls.key_map_mark {
-            crate::src::m_misc::M_snprintf_str(&raw mut buffer as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 20]>() as size_t, &::std::format!("{} {}", ::std::ffi::CStr::from_ptr(b"Marked Spot\0" as *const u8 as *const ::core::ffi::c_char).to_string_lossy(), g.am_map.markpointnum));
-            (*g.am_map.plr).message = Some(crate::src::cstr::as_str(&raw mut buffer as *mut ::core::ffi::c_char));
+            let buffer = ::std::format!("{} {}", "Marked Spot", g.am_map.markpointnum);
+            (*g.am_map.plr).message = Some(crate::src::cstr::intern(&buffer));
             AM_addMark(g);
         } else if key == g.m_controls.key_map_clearmark {
             AM_clearMarks(g);

@@ -240,7 +240,6 @@ pub unsafe extern "C" fn HU_dequeueChatChar(g: &mut GameState) -> ::core::ffi::c
 }
 #[no_mangle]
 pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -> boolean {
-    static mut lastmessage: [::core::ffi::c_char; 81] = [0; 81];
     let mut eatkey: boolean = false_0 as boolean;
     static mut altdown: boolean = false_0 as boolean;
     let mut c: ::core::ffi::c_uchar = 0;
@@ -317,12 +316,8 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
         }
         HU_queueChatChar(g, KEY_ENTER as ::core::ffi::c_char);
         g.hu_stuff.chat_on = false_0 as boolean;
-        crate::src::cstr::copy_str(
-            &raw mut lastmessage as *mut ::core::ffi::c_char,
-            g.hu_stuff.chat_macros[c as usize],
-            81,
-        );
-        (*g.hu_stuff.plr).message = Some(crate::src::cstr::as_str(&raw mut lastmessage as *mut ::core::ffi::c_char));
+        let m = g.hu_stuff.chat_macros[c as usize];
+        (*g.hu_stuff.plr).message = Some(crate::src::cstr::intern(crate::src::cstr::trunc(m, 80)));
         eatkey = true_0 as boolean;
     } else {
         c = (*ev).data2 as ::core::ffi::c_uchar;
@@ -333,12 +328,8 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
         if c as ::core::ffi::c_int == KEY_ENTER {
             g.hu_stuff.chat_on = false_0 as boolean;
             if g.hu_stuff.w_chat.l.len != 0 {
-                M_StringCopy(
-                    &raw mut lastmessage as *mut ::core::ffi::c_char,
-                    &raw mut g.hu_stuff.w_chat.l.l as *mut ::core::ffi::c_char,
-                    ::core::mem::size_of::<[::core::ffi::c_char; 81]>() as size_t,
-                );
-                (*g.hu_stuff.plr).message = Some(crate::src::cstr::as_str(&raw mut lastmessage as *mut ::core::ffi::c_char));
+                let typed = crate::src::cstr::as_str(&raw mut g.hu_stuff.w_chat.l.l as *mut ::core::ffi::c_char);
+                (*g.hu_stuff.plr).message = Some(crate::src::cstr::intern(crate::src::cstr::trunc(typed, 80)));
             }
         } else if c as ::core::ffi::c_int == KEY_ESCAPE {
             g.hu_stuff.chat_on = false_0 as boolean;
