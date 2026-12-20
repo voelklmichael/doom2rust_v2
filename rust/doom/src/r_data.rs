@@ -4,7 +4,6 @@ use crate::src::i_system::{I_ConsoleStdout, I_Error};
 use crate::src::m_misc::{M_StringCopy};
 use crate::src::p_mobj::{P_MobjThinker};
 use crate::src::p_setup::{numsectors, numsides, sectors, sides};
-use crate::src::p_tick::{thinkercap};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_CheckNumForName, W_GetNumForName, W_LumpLength, W_LumpNameHash, W_ReleaseLumpName, lumpinfo};
 use crate::src::z_zone::{Z_ChangeTag2, Z_Free, Z_Malloc};
 use crate::src::game::GAME;
@@ -749,8 +748,8 @@ pub unsafe extern "C" fn R_PrecacheLevel() {
         0 as ::core::ffi::c_int,
         GAME.r_things.numsprites as size_t,
     );
-    th = thinkercap.next as *mut thinker_t;
-    while th != &raw mut thinkercap {
+    th = GAME.p_tick.thinkercap.next as *mut thinker_t;
+    while th != &raw mut GAME.p_tick.thinkercap {
         if (*th).function.acp1
             == ::core::mem::transmute::<Option<unsafe extern "C" fn(*mut mobj_t) -> ()>, actionf_p1>(
                 Some(P_MobjThinker as unsafe extern "C" fn(*mut mobj_t) -> ()),

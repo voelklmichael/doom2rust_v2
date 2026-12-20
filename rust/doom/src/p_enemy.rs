@@ -14,7 +14,6 @@ use crate::src::p_pspr::{A_ReFire};
 use crate::src::p_setup::{bmaporgx, bmaporgy, sides};
 use crate::src::p_sight::{P_CheckSight};
 use crate::src::p_switch::{P_UseSpecialLine};
-use crate::src::p_tick::{thinkercap};
 use crate::src::r_main::{R_PointToAngle2, validcount};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::game::GAME;
@@ -409,8 +408,8 @@ pub unsafe extern "C" fn A_KeenDie(mut mo: *mut mobj_t) {
         specialdata: ::core::ptr::null_mut::<::core::ffi::c_void>(),
     };
     A_Fall(mo);
-    th = thinkercap.next as *mut thinker_t;
-    while th != &raw mut thinkercap {
+    th = GAME.p_tick.thinkercap.next as *mut thinker_t;
+    while th != &raw mut GAME.p_tick.thinkercap {
         if !((*th).function.acp1
             != ::core::mem::transmute::<Option<unsafe extern "C" fn(*mut mobj_t) -> ()>, actionf_p1>(
                 Some(P_MobjThinker as unsafe extern "C" fn(*mut mobj_t) -> ()),
@@ -1179,8 +1178,8 @@ pub unsafe extern "C" fn A_PainShootSkull(mut actor: *mut mobj_t, mut angle: ang
     let mut count: ::core::ffi::c_int = 0;
     let mut currentthinker: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
     count = 0 as ::core::ffi::c_int;
-    currentthinker = thinkercap.next as *mut thinker_t;
-    while currentthinker != &raw mut thinkercap {
+    currentthinker = GAME.p_tick.thinkercap.next as *mut thinker_t;
+    while currentthinker != &raw mut GAME.p_tick.thinkercap {
         if (*currentthinker).function.acp1
             == ::core::mem::transmute::<Option<unsafe extern "C" fn(*mut mobj_t) -> ()>, actionf_p1>(
                 Some(P_MobjThinker as unsafe extern "C" fn(*mut mobj_t) -> ()),
@@ -1372,8 +1371,8 @@ pub unsafe extern "C" fn A_BossDeath(mut mo: *mut mobj_t) {
     if i == MAXPLAYERS {
         return;
     }
-    th = thinkercap.next as *mut thinker_t;
-    while th != &raw mut thinkercap {
+    th = GAME.p_tick.thinkercap.next as *mut thinker_t;
+    while th != &raw mut GAME.p_tick.thinkercap {
         if !((*th).function.acp1
             != ::core::mem::transmute::<Option<unsafe extern "C" fn(*mut mobj_t) -> ()>, actionf_p1>(
                 Some(P_MobjThinker as unsafe extern "C" fn(*mut mobj_t) -> ()),
@@ -1483,9 +1482,9 @@ pub unsafe extern "C" fn A_BrainAwake(mut mo: *mut mobj_t) {
     let mut m: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     GAME.p_enemy.numbraintargets = 0 as ::core::ffi::c_int;
     GAME.p_enemy.braintargeton = 0 as ::core::ffi::c_int;
-    thinker = thinkercap.next as *mut thinker_t;
-    thinker = thinkercap.next as *mut thinker_t;
-    while thinker != &raw mut thinkercap {
+    thinker = GAME.p_tick.thinkercap.next as *mut thinker_t;
+    thinker = GAME.p_tick.thinkercap.next as *mut thinker_t;
+    while thinker != &raw mut GAME.p_tick.thinkercap {
         if !((*thinker).function.acp1
             != ::core::mem::transmute::<Option<unsafe extern "C" fn(*mut mobj_t) -> ()>, actionf_p1>(
                 Some(P_MobjThinker as unsafe extern "C" fn(*mut mobj_t) -> ()),

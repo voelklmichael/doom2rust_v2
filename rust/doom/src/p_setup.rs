@@ -8,7 +8,7 @@ use crate::src::m_fixed::{FixedDiv};
 use crate::src::p_mobj::{P_SpawnMapThing};
 use crate::src::p_spec::{P_InitPicAnims, P_SpawnSpecials};
 use crate::src::p_switch::{P_InitSwitchList};
-use crate::src::p_tick::{P_InitThinkers, leveltime};
+use crate::src::p_tick::{P_InitThinkers};
 use crate::src::r_data::{R_FlatNumForName, R_PrecacheLevel, R_TextureNumForName};
 use crate::src::r_things::{R_InitSprites};
 use crate::src::s_sound::{S_Start};
@@ -892,7 +892,7 @@ pub unsafe extern "C" fn P_SetupLevel(
         lumpname[4 as ::core::ffi::c_int as usize] = 0 as ::core::ffi::c_char;
     }
     lumpnum = W_GetNumForName(&raw mut lumpname as *mut ::core::ffi::c_char);
-    leveltime = 0 as ::core::ffi::c_int;
+    GAME.p_tick.leveltime = 0 as ::core::ffi::c_int;
     P_LoadBlockMap(lumpnum + ML_BLOCKMAP as ::core::ffi::c_int);
     P_LoadVertexes(lumpnum + ML_VERTEXES as ::core::ffi::c_int);
     P_LoadSectors(lumpnum + ML_SECTORS as ::core::ffi::c_int);

@@ -1,7 +1,6 @@
 use crate::types::*;
 use crate::src::g_game::{gameepisode, gamemap, gamestate, playeringame, players};
 use crate::src::p_mobj::{P_MobjThinker};
-use crate::src::p_tick::{leveltime, thinkercap};
 use crate::src::game::GAME;
 unsafe extern "C" fn mix(mut v: uint32_t) {
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
@@ -18,14 +17,14 @@ pub unsafe extern "C" fn Oracle_StateHash() -> uint64_t {
     mix(gamestate as uint32_t);
     mix(gamemap as uint32_t);
     mix(gameepisode as uint32_t);
-    mix(leveltime as uint32_t);
+    mix(GAME.p_tick.leveltime as uint32_t);
     mix(GAME.m_random.prndindex as uint32_t);
     mix(GAME.m_random.rndindex as uint32_t);
     if gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint {
         return GAME.oracle_state.h;
     }
-    let mut t: *mut thinker_t = thinkercap.next as *mut thinker_t;
-    while t != &raw mut thinkercap {
+    let mut t: *mut thinker_t = GAME.p_tick.thinkercap.next as *mut thinker_t;
+    while t != &raw mut GAME.p_tick.thinkercap {
         if !((*t).function.acp1
             != ::core::mem::transmute::<Option<unsafe extern "C" fn(*mut mobj_t) -> ()>, actionf_p1>(
                 Some(P_MobjThinker as unsafe extern "C" fn(*mut mobj_t) -> ()),

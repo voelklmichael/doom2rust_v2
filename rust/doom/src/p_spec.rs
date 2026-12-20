@@ -12,7 +12,7 @@ use crate::src::p_plats::{EV_DoPlat, EV_StopPlat};
 use crate::src::p_setup::{lines, numlines, numsectors, sectors, sides};
 use crate::src::p_switch::{P_ChangeSwitchTexture};
 use crate::src::p_telept::{EV_Teleport};
-use crate::src::p_tick::{P_AddThinker, leveltime};
+use crate::src::p_tick::{P_AddThinker};
 use crate::src::r_data::{R_CheckTextureNumForName, R_FlatNumForName, R_TextureNumForName};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::w_wad::{W_CheckNumForName};
@@ -710,7 +710,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(mut player: *mut player_t) {
     match (*sector).special as ::core::ffi::c_int {
         5 => {
             if (*player).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0 {
-                if leveltime & 0x1f as ::core::ffi::c_int == 0 {
+                if GAME.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(
                         (*player).mo,
                         ::core::ptr::null_mut::<mobj_t>(),
@@ -722,7 +722,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(mut player: *mut player_t) {
         }
         7 => {
             if (*player).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0 {
-                if leveltime & 0x1f as ::core::ffi::c_int == 0 {
+                if GAME.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(
                         (*player).mo,
                         ::core::ptr::null_mut::<mobj_t>(),
@@ -736,7 +736,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(mut player: *mut player_t) {
             if (*player).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0
                 || P_Random() < 5 as ::core::ffi::c_int
             {
-                if leveltime & 0x1f as ::core::ffi::c_int == 0 {
+                if GAME.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(
                         (*player).mo,
                         ::core::ptr::null_mut::<mobj_t>(),
@@ -752,7 +752,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(mut player: *mut player_t) {
         }
         11 => {
             (*player).cheats &= !(CF_GODMODE as ::core::ffi::c_int);
-            if leveltime & 0x1f as ::core::ffi::c_int == 0 {
+            if GAME.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                 P_DamageMobj(
                     (*player).mo,
                     ::core::ptr::null_mut::<mobj_t>(),
@@ -789,7 +789,7 @@ pub unsafe extern "C" fn P_UpdateSpecials() {
     while anim < GAME.p_spec.lastanim {
         i = (*anim).basepic;
         while i < (*anim).basepic + (*anim).numpics {
-            pic = (*anim).basepic + (leveltime / (*anim).speed + i) % (*anim).numpics;
+            pic = (*anim).basepic + (GAME.p_tick.leveltime / (*anim).speed + i) % (*anim).numpics;
             if (*anim).istexture != 0 {
                 *GAME.r_data.texturetranslation.offset(i as isize) = pic;
             } else {

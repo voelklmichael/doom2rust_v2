@@ -12,7 +12,6 @@ use crate::src::p_setup::{bmaporgx, bmaporgy, lines};
 use crate::src::p_sight::{P_CheckSight};
 use crate::src::p_spec::{P_CrossSpecialLine, P_ShootSpecialLine};
 use crate::src::p_switch::{P_UseSpecialLine};
-use crate::src::p_tick::{leveltime};
 use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2, validcount};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::game::GAME;
@@ -944,7 +943,7 @@ pub unsafe extern "C" fn PIT_ChangeSector(mut thing: *mut mobj_t) -> boolean {
         return true_0 as boolean;
     }
     GAME.p_map.nofit = true_0 as boolean;
-    if GAME.p_map.crushchange != 0 && leveltime & 3 as ::core::ffi::c_int == 0 {
+    if GAME.p_map.crushchange != 0 && GAME.p_tick.leveltime & 3 as ::core::ffi::c_int == 0 {
         P_DamageMobj(
             thing,
             ::core::ptr::null_mut::<mobj_t>(),

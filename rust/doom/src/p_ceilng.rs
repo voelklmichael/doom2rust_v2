@@ -2,7 +2,7 @@ use crate::types::*;
 use crate::src::p_floor::{T_MovePlane};
 use crate::src::p_setup::{sectors};
 use crate::src::p_spec::{P_FindHighestCeilingSurrounding, P_FindSectorFromLineTag};
-use crate::src::p_tick::{P_AddThinker, P_RemoveThinker, leveltime};
+use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::GAME;
@@ -19,7 +19,7 @@ pub unsafe extern "C" fn T_MoveCeiling(mut ceiling: *mut ceiling_t) {
                 1 as ::core::ffi::c_int,
                 (*ceiling).direction,
             );
-            if leveltime & 7 as ::core::ffi::c_int == 0 {
+            if GAME.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
                 match (*ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {}
                     _ => {
@@ -68,7 +68,7 @@ pub unsafe extern "C" fn T_MoveCeiling(mut ceiling: *mut ceiling_t) {
                 1 as ::core::ffi::c_int,
                 (*ceiling).direction,
             );
-            if leveltime & 7 as ::core::ffi::c_int == 0 {
+            if GAME.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
                 match (*ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {}
                     _ => {
