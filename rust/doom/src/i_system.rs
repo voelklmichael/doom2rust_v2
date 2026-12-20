@@ -132,7 +132,8 @@ pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
             entry = (*entry).next;
         }
         let exit_gui_popup = crate::src::m_argv::M_ParmExists(g, "-nogui") == 0;
-        if exit_gui_popup && I_ConsoleStdout() == 0 {
+        let headless = ::std::env::var_os("DG_TICS").is_some() || ::std::env::var_os("DG_INPUT").is_some() || ::std::env::var_os("DG_TRACE").is_some();
+        if exit_gui_popup && I_ConsoleStdout() == 0 && !headless {
             // C truncated the popup text to the 512 byte msgbuf.
             let mut end = msg.len().min(511);
             while !msg.is_char_boundary(end) { end -= 1; }
