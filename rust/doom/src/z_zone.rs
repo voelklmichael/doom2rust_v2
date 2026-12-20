@@ -175,20 +175,20 @@ pub unsafe extern "C" fn Z_CheckHeap(g: &mut GameState) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn Z_ChangeTag2(g: &mut GameState, 
+pub unsafe fn Z_ChangeTag2(g: &mut GameState, 
     mut ptr: *mut ::core::ffi::c_void,
     mut tag: ::core::ffi::c_int,
-    mut file: *mut ::core::ffi::c_char,
+    file: &str,
     mut line: ::core::ffi::c_int,
 ) {
     let mut block: *mut memblock_t = ::core::ptr::null_mut::<memblock_t>();
     block = (ptr as *mut byte).offset(-(::core::mem::size_of::<memblock_t>() as usize as isize))
         as *mut memblock_t;
     if (*block).id != ZONEID {
-        I_Error(g, &::std::format!("{}:{}: Z_ChangeTag: block without a ZONEID!", ::std::ffi::CStr::from_ptr(file).to_string_lossy(), line));
+        I_Error(g, &::std::format!("{}:{}: Z_ChangeTag: block without a ZONEID!", file, line));
     }
     if tag >= PU_PURGELEVEL as ::core::ffi::c_int && (*block).user.is_null() {
-        I_Error(g, &::std::format!("{}:{}: Z_ChangeTag: an owner is required for purgable blocks", ::std::ffi::CStr::from_ptr(file).to_string_lossy(), line));
+        I_Error(g, &::std::format!("{}:{}: Z_ChangeTag: an owner is required for purgable blocks", file, line));
     }
     (*block).tag = tag;
 }

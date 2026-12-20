@@ -8,7 +8,7 @@ use crate::src::i_timer::{I_GetTime};
 use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs};
 use crate::src::m_controls::{key_weapon1, key_weapon2, key_weapon3, key_weapon4, key_weapon5, key_weapon6, key_weapon7, key_weapon8};
 use crate::src::m_menu::{M_StartControlPanel};
-use crate::src::m_misc::{M_StringCopy, M_TempFile, M_WriteFile};
+use crate::src::m_misc::{M_TempFile, M_WriteFile};
 use crate::src::m_random::{M_ClearRandom, P_Random};
 use crate::src::p_map::{P_CheckPosition};
 use crate::src::p_mobj::{P_RemoveMobj, P_SpawnMobj, P_SpawnPlayer};

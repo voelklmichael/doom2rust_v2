@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::m_misc::{M_StringCopy};
 use crate::src::sha1::{SHA1_Final, SHA1_Init, SHA1_UpdateInt32, SHA1_UpdateString};
 use crate::src::w_wad::{numlumps};
 use crate::src::game::{GameState};
@@ -28,13 +27,9 @@ unsafe extern "C" fn ChecksumAddLump(g: &mut GameState,
     mut sha1_context: *mut sha1_context_t,
     mut lump: *mut lumpinfo_t,
 ) {
-    let mut buf: [::core::ffi::c_char; 9] = [0; 9];
-    M_StringCopy(
-        &raw mut buf as *mut ::core::ffi::c_char,
-        &raw mut (*lump).name as *mut ::core::ffi::c_char,
-        ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t,
-    );
-    SHA1_UpdateString(sha1_context, &raw mut buf as *mut ::core::ffi::c_char);
+    // lump names are 8 bytes, possibly without a terminator
+    let name = crate::src::cstr::as_str(&raw mut (*lump).name as *mut ::core::ffi::c_char);
+    SHA1_UpdateString(sha1_context, crate::src::cstr::trunc(name, 8));
     SHA1_UpdateInt32(
         sha1_context,
         GetFileNumber(g, (*lump).wad_file) as ::core::ffi::c_uint,
