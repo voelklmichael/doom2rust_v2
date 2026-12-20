@@ -1,13 +1,6 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error, I_ZoneBase};
 use crate::src::game::{GameState};
-extern "C" {
-    fn fprintf(
-        __stream: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-}
 #[no_mangle]
 pub unsafe extern "C" fn Z_Init(g: &mut GameState) {
     let mut block: *mut memblock_t = ::core::ptr::null_mut::<memblock_t>();
