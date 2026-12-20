@@ -118,8 +118,6 @@ pub type think_t = actionf_t;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct thinker_s {
-    pub prev: *mut thinker_s,
-    pub next: *mut thinker_s,
     pub function: think_t,
 }
 pub type thinker_t = thinker_s;

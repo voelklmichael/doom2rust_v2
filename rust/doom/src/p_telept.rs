@@ -29,9 +29,13 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
         if (*g.p_setup.sectors.offset(i as isize)).tag as ::core::ffi::c_int == tag {
-            thinker = g.p_tick.thinkercap.next as *mut thinker_t;
-            thinker = g.p_tick.thinkercap.next as *mut thinker_t;
-            while thinker != &raw mut g.p_tick.thinkercap {
+            let mut ti_thinker: usize = 0;
+            while ti_thinker < g.p_tick.thinkers.len() {
+                thinker = g.p_tick.thinkers[ti_thinker];
+                ti_thinker += 1;
+                if thinker.is_null() {
+                    continue;
+                }
                 if !((*thinker).function.acp1
                     != ::core::mem::transmute::<
                         Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>,
@@ -90,7 +94,6 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
                         }
                     }
                 }
-                thinker = (*thinker).next as *mut thinker_t;
             }
         }
         i += 1;

@@ -206,13 +206,14 @@ unsafe extern "C" fn saveg_write_actionf_t(g: &mut GameState, mut str: *mut acti
     saveg_writep(g, ::core::mem::transmute::<actionf_p1, *mut ::core::ffi::c_void>((*str).acp1));
 }
 unsafe extern "C" fn saveg_read_thinker_t(g: &mut GameState, mut str: *mut thinker_t) {
-    (*str).prev = saveg_readp(g) as *mut thinker_s;
-    (*str).next = saveg_readp(g) as *mut thinker_s;
+    saveg_readp(g);
+    saveg_readp(g);
     saveg_read_actionf_t(g, &raw mut (*str).function);
 }
 unsafe extern "C" fn saveg_write_thinker_t(g: &mut GameState, mut str: *mut thinker_t) {
-    saveg_writep(g, (*str).prev as *mut ::core::ffi::c_void);
-    saveg_writep(g, (*str).next as *mut ::core::ffi::c_void);
+    // The list links no longer exist; the savegame format keeps two (garbage) pointer slots.
+    saveg_writep(g, ::core::ptr::null_mut());
+    saveg_writep(g, ::core::ptr::null_mut());
     saveg_write_actionf_t(g, &raw mut (*str).function);
 }
 unsafe extern "C" fn saveg_read_mobj_t(g: &mut GameState, mut str: *mut mobj_t) {
@@ -873,8 +874,13 @@ pub unsafe extern "C" fn P_UnArchiveWorld(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn P_ArchiveThinkers(g: &mut GameState) {
     let mut th: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
-    th = g.p_tick.thinkercap.next as *mut thinker_t;
-    while th != &raw mut g.p_tick.thinkercap {
+    let mut ti_th: usize = 0;
+    while ti_th < g.p_tick.thinkers.len() {
+        th = g.p_tick.thinkers[ti_th];
+        ti_th += 1;
+        if th.is_null() {
+            continue;
+        }
         if (*th).function.acp1
             == ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
                 Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
@@ -884,7 +890,6 @@ pub unsafe extern "C" fn P_ArchiveThinkers(g: &mut GameState) {
             saveg_write_pad(g);
             saveg_write_mobj_t(g, th as *mut mobj_t);
         }
-        th = (*th).next as *mut thinker_t;
     }
     saveg_write8(g, tc_end as ::core::ffi::c_int as byte);
 }
@@ -892,11 +897,14 @@ pub unsafe extern "C" fn P_ArchiveThinkers(g: &mut GameState) {
 pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
     let mut tclass: byte = 0;
     let mut currentthinker: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
-    let mut next: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
     let mut mobj: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
-    currentthinker = g.p_tick.thinkercap.next as *mut thinker_t;
-    while currentthinker != &raw mut g.p_tick.thinkercap {
-        next = (*currentthinker).next as *mut thinker_t;
+    let mut ti: usize = 0;
+    while ti < g.p_tick.thinkers.len() {
+        currentthinker = g.p_tick.thinkers[ti];
+        ti += 1;
+        if currentthinker.is_null() {
+            continue;
+        }
         if (*currentthinker).function.acp1
             == ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
                 Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
@@ -906,7 +914,6 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
         } else {
             Z_Free(g, currentthinker as *mut ::core::ffi::c_void);
         }
-        currentthinker = next;
     }
     P_InitThinkers(g);
     loop {
@@ -951,8 +958,13 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
 pub unsafe extern "C" fn P_ArchiveSpecials(g: &mut GameState) {
     let mut th: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
     let mut i: ::core::ffi::c_int = 0;
-    th = g.p_tick.thinkercap.next as *mut thinker_t;
-    while th != &raw mut g.p_tick.thinkercap {
+    let mut ti_th: usize = 0;
+    while ti_th < g.p_tick.thinkers.len() {
+        th = g.p_tick.thinkers[ti_th];
+        ti_th += 1;
+        if th.is_null() {
+            continue;
+        }
         if (*th).function.acv.is_none() {
             i = 0 as ::core::ffi::c_int;
             while i < MAXCEILINGS {
@@ -1032,7 +1044,6 @@ pub unsafe extern "C" fn P_ArchiveSpecials(g: &mut GameState) {
             saveg_write_pad(g);
             saveg_write_glow_t(g, th as *mut glow_t);
         }
-        th = (*th).next as *mut thinker_t;
     }
     saveg_write8(g, tc_endspecials as ::core::ffi::c_int as byte);
 }
