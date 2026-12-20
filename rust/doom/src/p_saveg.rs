@@ -12,8 +12,6 @@ use crate::src::p_plats::{P_AddActivePlat, T_PlatRaise};
 use crate::src::p_tick::{P_AddThinker, P_InitThinkers};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
-extern "C" {
-}
 #[no_mangle]
 pub unsafe extern "C" fn P_TempSaveGameFile(g: &mut GameState) -> *mut ::core::ffi::c_char {
     static mut filename: *mut ::core::ffi::c_char =

@@ -28,14 +28,6 @@ impl color {
         self.b_g_r_a[3] = v as u8;
     }
 }
-#[inline]
-unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
-    return crate::src::cstr::strtol(
-        __nptr,
-        NULL as *mut *mut ::core::ffi::c_char,
-        10 as ::core::ffi::c_int,
-    ) as ::core::ffi::c_int;
-}
 #[no_mangle]
 pub unsafe extern "C" fn cmap_to_rgb565(g: &mut GameState, 
     mut out: *mut uint16_t,

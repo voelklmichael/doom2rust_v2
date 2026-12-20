@@ -14,8 +14,6 @@ use crate::src::p_switch::{P_UseSpecialLine};
 use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::game::{GameState};
-extern "C" {
-}
 #[no_mangle]
 pub unsafe extern "C" fn PIT_StompThing(g: &mut GameState, mut thing: *mut mobj_t) -> boolean {
     let mut blockdist: fixed_t = 0;

@@ -3,8 +3,6 @@ use crate::src::m_misc::{M_StringCopy};
 use crate::src::sha1::{SHA1_Final, SHA1_Init, SHA1_UpdateInt32, SHA1_UpdateString};
 use crate::src::w_wad::{numlumps};
 use crate::src::game::{GameState};
-extern "C" {
-}
 unsafe extern "C" fn GetFileNumber(g: &mut GameState, mut handle: *mut wad_file_t) -> ::core::ffi::c_int {
     let mut i: ::core::ffi::c_int = 0;
     let mut result: ::core::ffi::c_int = 0;

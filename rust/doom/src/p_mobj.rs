@@ -14,8 +14,6 @@ use crate::src::s_sound::{S_StartSound, S_StopSound};
 use crate::src::st_stuff::{ST_Start};
 use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::{GameState};
-extern "C" {
-}
 #[no_mangle]
 pub unsafe extern "C" fn P_SetMobjState(g: &mut GameState, mut mobj: *mut mobj_t, mut state: statenum_t) -> boolean {
     let mut st: *mut state_t = ::core::ptr::null_mut::<state_t>();

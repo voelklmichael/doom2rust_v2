@@ -2,16 +2,6 @@ use crate::types::*;
 use crate::src::m_argv::{M_CheckParmWithArgs, M_ParmExists};
 use crate::src::m_misc::{M_StrToInt};
 use crate::src::game::{GameState};
-extern "C" {
-}
-#[inline]
-unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
-    return crate::src::cstr::strtol(
-        __nptr,
-        NULL as *mut *mut ::core::ffi::c_char,
-        10 as ::core::ffi::c_int,
-    ) as ::core::ffi::c_int;
-}
 #[no_mangle]
 pub unsafe extern "C" fn I_AtExit(g: &mut GameState, mut func: atexit_func_t, mut run_on_error: boolean) {
     let mut entry: *mut atexit_listentry_t = ::core::ptr::null_mut::<atexit_listentry_t>();

@@ -3,8 +3,6 @@ use crate::src::d_main::{D_DoomMain};
 use crate::src::doomgeneric_headless::{DG_Init};
 use crate::src::m_argv::{M_FindResponseFile};
 use crate::src::game::{GameState};
-extern "C" {
-}
 #[no_mangle]
 pub unsafe extern "C" fn doomgeneric_Create(g: &mut GameState, 
     mut argc: ::core::ffi::c_int,
