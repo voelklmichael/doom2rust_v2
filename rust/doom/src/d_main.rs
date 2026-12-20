@@ -23,7 +23,7 @@ use crate::src::m_misc::{M_StringCopy, M_StringEndsWith, M_snprintf};
 use crate::src::p_saveg::{P_SaveGameFile};
 use crate::src::p_setup::{P_Init};
 use crate::src::r_draw::{R_DrawViewBorder, R_FillBackScreen};
-use crate::src::r_main::{R_ExecuteSetViewSize, R_Init, R_RenderPlayerView, setsizeneeded};
+use crate::src::r_main::{R_ExecuteSetViewSize, R_Init, R_RenderPlayerView};
 use crate::src::s_sound::{S_Init, S_StartMusic, S_UpdateSounds, musicVolume, sfxVolume, snd_channels};
 use crate::src::st_stuff::{ST_Drawer, ST_Init};
 use crate::src::statdump::{StatDump};
@@ -114,7 +114,7 @@ pub unsafe extern "C" fn D_Display() {
         return;
     }
     redrawsbar = false_0 as boolean;
-    if setsizeneeded != 0 {
+    if GAME.r_main.setsizeneeded != 0 {
         R_ExecuteSetViewSize();
         oldgamestate = 4294967295 as gamestate_t;
         borderdrawcount = 3 as ::core::ffi::c_int;

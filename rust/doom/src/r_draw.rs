@@ -1,6 +1,5 @@
 use crate::src::doomstat::{gamemode};
 use crate::src::i_system::{I_Error};
-use crate::src::r_main::{centery};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect, V_RestoreBuffer, V_UseBuffer};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
@@ -64,7 +63,7 @@ pub unsafe extern "C" fn R_DrawColumn() {
     }
     dest = GAME.r_draw.ylookup[GAME.r_draw.dc_yl as usize].offset(GAME.r_draw.columnofs[GAME.r_draw.dc_x as usize] as isize);
     fracstep = GAME.r_draw.dc_iscale;
-    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - centery as fixed_t) * fracstep;
+    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - GAME.r_main.centery as fixed_t) * fracstep;
     loop {
         *dest =
             *GAME.r_draw.dc_colormap.offset(dc_src(
@@ -108,7 +107,7 @@ pub unsafe extern "C" fn R_DrawColumnLow() {
     dest2 =
         GAME.r_draw.ylookup[GAME.r_draw.dc_yl as usize].offset(GAME.r_draw.columnofs[(x + 1 as ::core::ffi::c_int) as usize] as isize);
     fracstep = GAME.r_draw.dc_iscale;
-    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - centery as fixed_t) * fracstep;
+    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - GAME.r_main.centery as fixed_t) * fracstep;
     loop {
         *dest =
             *GAME.r_draw.dc_colormap.offset(dc_src(
@@ -155,7 +154,7 @@ pub unsafe extern "C" fn R_DrawFuzzColumn() {
     }
     dest = GAME.r_draw.ylookup[GAME.r_draw.dc_yl as usize].offset(GAME.r_draw.columnofs[GAME.r_draw.dc_x as usize] as isize);
     fracstep = GAME.r_draw.dc_iscale;
-    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - centery as fixed_t) * fracstep;
+    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - GAME.r_main.centery as fixed_t) * fracstep;
     loop {
         *dest = *GAME.r_data.colormaps.offset(
             (6 as ::core::ffi::c_int * 256 as ::core::ffi::c_int
@@ -210,7 +209,7 @@ pub unsafe extern "C" fn R_DrawFuzzColumnLow() {
     dest2 =
         GAME.r_draw.ylookup[GAME.r_draw.dc_yl as usize].offset(GAME.r_draw.columnofs[(x + 1 as ::core::ffi::c_int) as usize] as isize);
     fracstep = GAME.r_draw.dc_iscale;
-    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - centery as fixed_t) * fracstep;
+    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - GAME.r_main.centery as fixed_t) * fracstep;
     loop {
         *dest = *GAME.r_data.colormaps.offset(
             (6 as ::core::ffi::c_int * 256 as ::core::ffi::c_int
@@ -260,7 +259,7 @@ pub unsafe extern "C" fn R_DrawTranslatedColumn() {
     }
     dest = GAME.r_draw.ylookup[GAME.r_draw.dc_yl as usize].offset(GAME.r_draw.columnofs[GAME.r_draw.dc_x as usize] as isize);
     fracstep = GAME.r_draw.dc_iscale;
-    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - centery as fixed_t) * fracstep;
+    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - GAME.r_main.centery as fixed_t) * fracstep;
     loop {
         *dest = *GAME.r_draw.dc_colormap.offset(
             *GAME.r_draw.dc_translation.offset(dc_src((frac >> FRACBITS) as isize) as isize)
@@ -304,7 +303,7 @@ pub unsafe extern "C" fn R_DrawTranslatedColumnLow() {
     dest2 =
         GAME.r_draw.ylookup[GAME.r_draw.dc_yl as usize].offset(GAME.r_draw.columnofs[(x + 1 as ::core::ffi::c_int) as usize] as isize);
     fracstep = GAME.r_draw.dc_iscale;
-    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - centery as fixed_t) * fracstep;
+    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - GAME.r_main.centery as fixed_t) * fracstep;
     loop {
         *dest = *GAME.r_draw.dc_colormap.offset(
             *GAME.r_draw.dc_translation.offset(dc_src((frac >> FRACBITS) as isize) as isize)

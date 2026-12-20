@@ -2,7 +2,6 @@ use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::r_data::{R_GetColumn};
-use crate::src::r_main::{centerxfrac, colfunc, detailshift, extralight, fixedcolormap, spanfunc, viewangle, viewx, viewy, viewz, xtoviewangle, zlight};
 use crate::src::w_wad::{W_CacheLumpNum, W_ReleaseLumpNum};
 use crate::src::game::GAME;
 extern "C" {
@@ -48,11 +47,11 @@ pub unsafe extern "C" fn R_MapPlane(
         GAME.r_draw.ds_ystep = GAME.r_plane.cachedystep[y as usize];
     }
     length = FixedMul(distance, GAME.r_plane.distscale[x1 as usize]);
-    angle = viewangle.wrapping_add(xtoviewangle[x1 as usize]) >> ANGLETOFINESHIFT;
-    GAME.r_draw.ds_xfrac = viewx + FixedMul(*GAME.tables.finecosine.offset(angle as isize), length);
-    GAME.r_draw.ds_yfrac = -viewy - FixedMul(GAME.tables.finesine[angle as usize], length);
-    if !fixedcolormap.is_null() {
-        GAME.r_draw.ds_colormap = fixedcolormap;
+    angle = GAME.r_main.viewangle.wrapping_add(GAME.r_main.xtoviewangle[x1 as usize]) >> ANGLETOFINESHIFT;
+    GAME.r_draw.ds_xfrac = GAME.r_main.viewx + FixedMul(*GAME.tables.finecosine.offset(angle as isize), length);
+    GAME.r_draw.ds_yfrac = -GAME.r_main.viewy - FixedMul(GAME.tables.finesine[angle as usize], length);
+    if !GAME.r_main.fixedcolormap.is_null() {
+        GAME.r_draw.ds_colormap = GAME.r_main.fixedcolormap;
     } else {
         index = (distance >> LIGHTZSHIFT) as ::core::ffi::c_uint;
         if index >= MAXLIGHTZ as ::core::ffi::c_uint {
@@ -63,7 +62,7 @@ pub unsafe extern "C" fn R_MapPlane(
     GAME.r_draw.ds_y = y;
     GAME.r_draw.ds_x1 = x1;
     GAME.r_draw.ds_x2 = x2;
-    spanfunc.expect("non-null function pointer")();
+    GAME.r_main.spanfunc.expect("non-null function pointer")();
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_ClearPlanes() {
@@ -82,9 +81,9 @@ pub unsafe extern "C" fn R_ClearPlanes() {
         0 as ::core::ffi::c_int,
         ::core::mem::size_of::<[fixed_t; 200]>() as size_t,
     );
-    angle = viewangle.wrapping_sub(ANG90 as angle_t) >> ANGLETOFINESHIFT;
-    GAME.r_plane.basexscale = FixedDiv(*GAME.tables.finecosine.offset(angle as isize), centerxfrac);
-    GAME.r_plane.baseyscale = -FixedDiv(GAME.tables.finesine[angle as usize], centerxfrac);
+    angle = GAME.r_main.viewangle.wrapping_sub(ANG90 as angle_t) >> ANGLETOFINESHIFT;
+    GAME.r_plane.basexscale = FixedDiv(*GAME.tables.finecosine.offset(angle as isize), GAME.r_main.centerxfrac);
+    GAME.r_plane.baseyscale = -FixedDiv(GAME.tables.finesine[angle as usize], GAME.r_main.centerxfrac);
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_FindPlane(
@@ -249,7 +248,7 @@ pub unsafe extern "C" fn R_DrawPlanes() {
     while pl < GAME.r_plane.lastvisplane {
         if !((*pl).minx > (*pl).maxx) {
             if (*pl).picnum == GAME.r_sky.skyflatnum {
-                GAME.r_draw.dc_iscale = GAME.r_things.pspriteiscale >> detailshift;
+                GAME.r_draw.dc_iscale = GAME.r_things.pspriteiscale >> GAME.r_main.detailshift;
                 GAME.r_draw.dc_colormap = GAME.r_data.colormaps;
                 GAME.r_draw.dc_texturemid = GAME.r_sky.skytexturemid as fixed_t;
                 x = (*pl).minx;
@@ -257,28 +256,28 @@ pub unsafe extern "C" fn R_DrawPlanes() {
                     GAME.r_draw.dc_yl = (*pl).top[x as usize] as ::core::ffi::c_int;
                     GAME.r_draw.dc_yh = (*pl).bottom[x as usize] as ::core::ffi::c_int;
                     if GAME.r_draw.dc_yl <= GAME.r_draw.dc_yh {
-                        angle = (viewangle.wrapping_add(xtoviewangle[x as usize])
+                        angle = (GAME.r_main.viewangle.wrapping_add(GAME.r_main.xtoviewangle[x as usize])
                             >> ANGLETOSKYSHIFT)
                             as ::core::ffi::c_int;
                         GAME.r_draw.dc_x = x;
                         GAME.r_draw.dc_source = R_GetColumn(GAME.r_sky.skytexture, angle);
-                        colfunc.expect("non-null function pointer")();
+                        GAME.r_main.colfunc.expect("non-null function pointer")();
                     }
                     x += 1;
                 }
             } else {
                 lumpnum = GAME.r_data.firstflat + *GAME.r_data.flattranslation.offset((*pl).picnum as isize);
                 GAME.r_draw.ds_source = W_CacheLumpNum(lumpnum, PU_STATIC as ::core::ffi::c_int) as *mut byte;
-                GAME.r_plane.planeheight = abs((*pl).height as ::core::ffi::c_int - viewz as ::core::ffi::c_int)
+                GAME.r_plane.planeheight = abs((*pl).height as ::core::ffi::c_int - GAME.r_main.viewz as ::core::ffi::c_int)
                     as fixed_t;
-                light = ((*pl).lightlevel >> LIGHTSEGSHIFT) + extralight;
+                light = ((*pl).lightlevel >> LIGHTSEGSHIFT) + GAME.r_main.extralight;
                 if light >= LIGHTLEVELS {
                     light = LIGHTLEVELS - 1 as ::core::ffi::c_int;
                 }
                 if light < 0 as ::core::ffi::c_int {
                     light = 0 as ::core::ffi::c_int;
                 }
-                GAME.r_plane.planezlight = &raw mut *(&raw mut zlight as *mut [*mut lighttable_t; 128])
+                GAME.r_plane.planezlight = &raw mut *(&raw mut GAME.r_main.zlight as *mut [*mut lighttable_t; 128])
                     .offset(light as isize) as *mut *mut lighttable_t;
                 *(&raw mut (*pl).top as *mut byte).offset((((*pl).maxx + 1 as ::core::ffi::c_int)) as isize) = 0xff as byte;
                 *(&raw mut (*pl).top as *mut byte).offset((((*pl).minx - 1 as ::core::ffi::c_int)) as isize) = 0xff as byte;
