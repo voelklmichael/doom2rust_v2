@@ -7,7 +7,7 @@ use crate::src::m_random::{P_Random};
 use crate::src::p_inter::{P_DamageMobj, P_TouchSpecialThing};
 use crate::src::p_maputl::{P_AproxDistance, P_BlockLinesIterator, P_BlockThingsIterator, P_BoxOnLineSide, P_LineOpening, P_PathTraverse, P_PointOnLineSide, P_SetThingPosition, P_UnsetThingPosition, lowfloor, openbottom, openrange, opentop};
 use crate::src::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnBlood, P_SpawnMobj, P_SpawnPuff, P_SubstNullMobj};
-use crate::src::p_setup::{bmaporgx, bmaporgy, lines};
+use crate::src::p_setup::{bmaporgx, bmaporgy};
 use crate::src::p_sight::{P_CheckSight};
 use crate::src::p_spec::{P_CrossSpecialLine, P_ShootSpecialLine};
 use crate::src::p_switch::{P_UseSpecialLine};
@@ -382,7 +382,7 @@ pub unsafe extern "C" fn P_TryMove(
             if side != oldside {
                 if (*ld).special != 0 {
                     P_CrossSpecialLine(
-                        ld.offset_from(lines) as ::core::ffi::c_long as ::core::ffi::c_int,
+                        ld.offset_from(GAME.p_setup.lines) as ::core::ffi::c_long as ::core::ffi::c_int,
                         oldside,
                         thing,
                     );
@@ -1000,7 +1000,7 @@ unsafe extern "C" fn SpechitOverrun(mut ld: *mut line_t) {
         }
     }
     addr = (baseaddr as ::core::ffi::c_long
-        + ld.offset_from(lines) as ::core::ffi::c_long * 0x3e as ::core::ffi::c_long)
+        + ld.offset_from(GAME.p_setup.lines) as ::core::ffi::c_long * 0x3e as ::core::ffi::c_long)
         as ::core::ffi::c_uint;
     match GAME.p_map.numspechit {
         9 | 10 | 11 | 12 => {

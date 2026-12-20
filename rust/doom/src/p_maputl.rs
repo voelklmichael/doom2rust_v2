@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::p_pspr::{bulletslope};
-use crate::src::p_setup::{bmapheight, bmaporgx, bmaporgy, bmapwidth, lines, playerstarts};
+use crate::src::p_setup::{bmapheight, bmaporgx, bmaporgy, bmapwidth, playerstarts};
 use crate::src::r_main::{R_PointInSubsector, validcount};
 use crate::src::game::GAME;
 extern "C" {
@@ -304,7 +304,7 @@ pub unsafe extern "C" fn P_BlockLinesIterator(
     offset = *GAME.p_setup.blockmap.offset(offset as isize) as ::core::ffi::c_int;
     list = GAME.p_setup.blockmaplump.offset(offset as isize);
     while *list as ::core::ffi::c_int != -(1 as ::core::ffi::c_int) {
-        ld = lines.offset(*list as isize) as *mut line_t;
+        ld = GAME.p_setup.lines.offset(*list as isize) as *mut line_t;
         if !((*ld).validcount == validcount) {
             (*ld).validcount = validcount;
             if func.expect("non-null function pointer")(ld) == 0 {

@@ -34,8 +34,6 @@ extern "C" {
     ) -> *mut ::core::ffi::c_void;
 }
 #[no_mangle]
-pub static mut lines: *mut line_t = ::core::ptr::null::<line_t>() as *mut line_t;
-#[no_mangle]
 pub static mut bmapwidth: ::core::ffi::c_int = 0;
 #[no_mangle]
 pub static mut bmapheight: ::core::ffi::c_int = 0;
@@ -164,7 +162,7 @@ pub unsafe extern "C" fn P_LoadSegs(mut lump: ::core::ffi::c_int) {
         (*li).offset =
             (((*ml).offset as ::core::ffi::c_int) << 16 as ::core::ffi::c_int) as fixed_t;
         linedef = (*ml).linedef as ::core::ffi::c_int;
-        ldef = lines.offset(linedef as isize) as *mut line_t;
+        ldef = GAME.p_setup.lines.offset(linedef as isize) as *mut line_t;
         (*li).linedef = ldef;
         side = (*ml).side as ::core::ffi::c_int;
         (*li).sidedef = GAME.p_setup.sides.offset(
@@ -439,20 +437,20 @@ pub unsafe extern "C" fn P_LoadLineDefs(mut lump: ::core::ffi::c_int) {
     GAME.p_setup.numlines = (W_LumpLength(lump as ::core::ffi::c_uint) as usize)
         .wrapping_div(::core::mem::size_of::<maplinedef_t>() as usize)
         as ::core::ffi::c_int;
-    lines = Z_Malloc(
+    GAME.p_setup.lines = Z_Malloc(
         (GAME.p_setup.numlines as usize).wrapping_mul(::core::mem::size_of::<line_t>() as usize)
             as ::core::ffi::c_int,
         PU_LEVEL as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut line_t;
     memset(
-        lines as *mut ::core::ffi::c_void,
+        GAME.p_setup.lines as *mut ::core::ffi::c_void,
         0 as ::core::ffi::c_int,
         (GAME.p_setup.numlines as size_t).wrapping_mul(::core::mem::size_of::<line_t>() as size_t),
     );
     data = W_CacheLumpNum(lump, PU_STATIC as ::core::ffi::c_int) as *mut byte;
     mld = data as *mut maplinedef_t;
-    ld = lines;
+    ld = GAME.p_setup.lines;
     i = 0 as ::core::ffi::c_int;
     while i < GAME.p_setup.numlines {
         (*ld).flags = (*mld).flags;
@@ -614,7 +612,7 @@ pub unsafe extern "C" fn P_GroupLines() {
         i += 1;
         ss = ss.offset(1);
     }
-    li = lines;
+    li = GAME.p_setup.lines;
     GAME.p_setup.totallines = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < GAME.p_setup.numlines {
@@ -643,7 +641,7 @@ pub unsafe extern "C" fn P_GroupLines() {
     }
     i = 0 as ::core::ffi::c_int;
     while i < GAME.p_setup.numlines {
-        li = lines.offset(i as isize) as *mut line_t;
+        li = GAME.p_setup.lines.offset(i as isize) as *mut line_t;
         if !(*li).frontsector.is_null() {
             sector = (*li).frontsector;
             let ref mut fresh1 = *(*sector).lines.offset((*sector).linecount as isize);
@@ -901,6 +899,7 @@ pub struct PSetupState {
     pub rejectmatrix: *mut byte,
     pub deathmatchstarts: [mapthing_t; 10],
     pub deathmatch_p: *mut mapthing_t,
+    pub lines: *mut line_t,
 }
 impl PSetupState {
     pub const fn new() -> Self {
@@ -931,6 +930,7 @@ impl PSetupState {
     options: 0,
 }; 10],
             deathmatch_p: ::core::ptr::null::<mapthing_t>() as *mut mapthing_t,
+            lines: ::core::ptr::null::<line_t>() as *mut line_t,
         }
     }
 }

@@ -9,7 +9,6 @@ use crate::src::p_lights::{T_Glow, T_LightFlash, T_StrobeFlash};
 use crate::src::p_maputl::{P_SetThingPosition};
 use crate::src::p_mobj::{P_MobjThinker, P_RemoveMobj};
 use crate::src::p_plats::{P_AddActivePlat, T_PlatRaise};
-use crate::src::p_setup::{lines};
 use crate::src::p_tick::{P_AddThinker, P_InitThinkers};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::GAME;
@@ -799,7 +798,7 @@ pub unsafe extern "C" fn P_ArchiveWorld() {
         sec = sec.offset(1);
     }
     i = 0 as ::core::ffi::c_int;
-    li = lines;
+    li = GAME.p_setup.lines;
     while i < GAME.p_setup.numlines {
         saveg_write16((*li).flags);
         saveg_write16((*li).special);
@@ -846,7 +845,7 @@ pub unsafe extern "C" fn P_UnArchiveWorld() {
         sec = sec.offset(1);
     }
     i = 0 as ::core::ffi::c_int;
-    li = lines;
+    li = GAME.p_setup.lines;
     while i < GAME.p_setup.numlines {
         (*li).flags = saveg_read16();
         (*li).special = saveg_read16();
