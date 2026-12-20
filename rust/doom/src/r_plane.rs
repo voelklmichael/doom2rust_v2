@@ -9,6 +9,7 @@ use crate::src::r_sky::{skyflatnum, skytexture, skytexturemid};
 use crate::src::r_things::{pspriteiscale};
 use crate::src::tables::{finecosine, finesine};
 use crate::src::w_wad::{W_CacheLumpNum, W_ReleaseLumpNum};
+use crate::src::game::GAME;
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
     fn memset(
@@ -17,64 +18,6 @@ extern "C" {
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
 }
-#[no_mangle]
-pub static mut floorfunc: planefunction_t = None;
-#[no_mangle]
-pub static mut ceilingfunc: planefunction_t = None;
-#[no_mangle]
-pub static mut visplanes: [visplane_t; 128] = [visplane_t {
-    height: 0,
-    picnum: 0,
-    lightlevel: 0,
-    minx: 0,
-    maxx: 0,
-    pad1: 0,
-    top: [0; 320],
-    pad2: 0,
-    pad3: 0,
-    bottom: [0; 320],
-    pad4: 0,
-}; 128];
-#[no_mangle]
-pub static mut lastvisplane: *mut visplane_t = ::core::ptr::null::<visplane_t>() as *mut visplane_t;
-#[no_mangle]
-pub static mut floorplane: *mut visplane_t = ::core::ptr::null::<visplane_t>() as *mut visplane_t;
-#[no_mangle]
-pub static mut ceilingplane: *mut visplane_t = ::core::ptr::null::<visplane_t>() as *mut visplane_t;
-#[no_mangle]
-pub static mut openings: [::core::ffi::c_short; 20480] = [0; 20480];
-#[no_mangle]
-pub static mut lastopening: *mut ::core::ffi::c_short =
-    ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short;
-#[no_mangle]
-pub static mut floorclip: [::core::ffi::c_short; 320] = [0; 320];
-#[no_mangle]
-pub static mut ceilingclip: [::core::ffi::c_short; 320] = [0; 320];
-#[no_mangle]
-pub static mut spanstart: [::core::ffi::c_int; 200] = [0; 200];
-#[no_mangle]
-pub static mut spanstop: [::core::ffi::c_int; 200] = [0; 200];
-#[no_mangle]
-pub static mut planezlight: *mut *mut lighttable_t =
-    ::core::ptr::null::<*mut lighttable_t>() as *mut *mut lighttable_t;
-#[no_mangle]
-pub static mut planeheight: fixed_t = 0;
-#[no_mangle]
-pub static mut yslope: [fixed_t; 200] = [0; 200];
-#[no_mangle]
-pub static mut distscale: [fixed_t; 320] = [0; 320];
-#[no_mangle]
-pub static mut basexscale: fixed_t = 0;
-#[no_mangle]
-pub static mut baseyscale: fixed_t = 0;
-#[no_mangle]
-pub static mut cachedheight: [fixed_t; 200] = [0; 200];
-#[no_mangle]
-pub static mut cacheddistance: [fixed_t; 200] = [0; 200];
-#[no_mangle]
-pub static mut cachedxstep: [fixed_t; 200] = [0; 200];
-#[no_mangle]
-pub static mut cachedystep: [fixed_t; 200] = [0; 200];
 #[no_mangle]
 pub unsafe extern "C" fn R_InitPlanes() {}
 #[no_mangle]
@@ -96,20 +39,20 @@ pub unsafe extern "C" fn R_MapPlane(
             y,
         );
     }
-    if planeheight != cachedheight[y as usize] {
-        cachedheight[y as usize] = planeheight;
-        cacheddistance[y as usize] = FixedMul(planeheight, yslope[y as usize]);
-        distance = cacheddistance[y as usize];
-        cachedxstep[y as usize] = FixedMul(distance, basexscale);
-        ds_xstep = cachedxstep[y as usize];
-        cachedystep[y as usize] = FixedMul(distance, baseyscale);
-        ds_ystep = cachedystep[y as usize];
+    if GAME.r_plane.planeheight != GAME.r_plane.cachedheight[y as usize] {
+        GAME.r_plane.cachedheight[y as usize] = GAME.r_plane.planeheight;
+        GAME.r_plane.cacheddistance[y as usize] = FixedMul(GAME.r_plane.planeheight, GAME.r_plane.yslope[y as usize]);
+        distance = GAME.r_plane.cacheddistance[y as usize];
+        GAME.r_plane.cachedxstep[y as usize] = FixedMul(distance, GAME.r_plane.basexscale);
+        ds_xstep = GAME.r_plane.cachedxstep[y as usize];
+        GAME.r_plane.cachedystep[y as usize] = FixedMul(distance, GAME.r_plane.baseyscale);
+        ds_ystep = GAME.r_plane.cachedystep[y as usize];
     } else {
-        distance = cacheddistance[y as usize];
-        ds_xstep = cachedxstep[y as usize];
-        ds_ystep = cachedystep[y as usize];
+        distance = GAME.r_plane.cacheddistance[y as usize];
+        ds_xstep = GAME.r_plane.cachedxstep[y as usize];
+        ds_ystep = GAME.r_plane.cachedystep[y as usize];
     }
-    length = FixedMul(distance, distscale[x1 as usize]);
+    length = FixedMul(distance, GAME.r_plane.distscale[x1 as usize]);
     angle = viewangle.wrapping_add(xtoviewangle[x1 as usize]) >> ANGLETOFINESHIFT;
     ds_xfrac = viewx + FixedMul(*finecosine.offset(angle as isize), length);
     ds_yfrac = -viewy - FixedMul(finesine[angle as usize], length);
@@ -120,7 +63,7 @@ pub unsafe extern "C" fn R_MapPlane(
         if index >= MAXLIGHTZ as ::core::ffi::c_uint {
             index = (MAXLIGHTZ - 1 as ::core::ffi::c_int) as ::core::ffi::c_uint;
         }
-        ds_colormap = *planezlight.offset(index as isize);
+        ds_colormap = *GAME.r_plane.planezlight.offset(index as isize);
     }
     ds_y = y;
     ds_x1 = x1;
@@ -133,20 +76,20 @@ pub unsafe extern "C" fn R_ClearPlanes() {
     let mut angle: angle_t = 0;
     i = 0 as ::core::ffi::c_int;
     while i < viewwidth {
-        floorclip[i as usize] = viewheight as ::core::ffi::c_short;
-        ceilingclip[i as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;
+        GAME.r_plane.floorclip[i as usize] = viewheight as ::core::ffi::c_short;
+        GAME.r_plane.ceilingclip[i as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;
         i += 1;
     }
-    lastvisplane = &raw mut visplanes as *mut visplane_t;
-    lastopening = &raw mut openings as *mut ::core::ffi::c_short;
+    GAME.r_plane.lastvisplane = &raw mut GAME.r_plane.visplanes as *mut visplane_t;
+    GAME.r_plane.lastopening = &raw mut GAME.r_plane.openings as *mut ::core::ffi::c_short;
     memset(
-        &raw mut cachedheight as *mut fixed_t as *mut ::core::ffi::c_void,
+        &raw mut GAME.r_plane.cachedheight as *mut fixed_t as *mut ::core::ffi::c_void,
         0 as ::core::ffi::c_int,
         ::core::mem::size_of::<[fixed_t; 200]>() as size_t,
     );
     angle = viewangle.wrapping_sub(ANG90 as angle_t) >> ANGLETOFINESHIFT;
-    basexscale = FixedDiv(*finecosine.offset(angle as isize), centerxfrac);
-    baseyscale = -FixedDiv(finesine[angle as usize], centerxfrac);
+    GAME.r_plane.basexscale = FixedDiv(*finecosine.offset(angle as isize), centerxfrac);
+    GAME.r_plane.baseyscale = -FixedDiv(finesine[angle as usize], centerxfrac);
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_FindPlane(
@@ -159,8 +102,8 @@ pub unsafe extern "C" fn R_FindPlane(
         height = 0 as ::core::ffi::c_int as fixed_t;
         lightlevel = 0 as ::core::ffi::c_int;
     }
-    check = &raw mut visplanes as *mut visplane_t;
-    while check < lastvisplane {
+    check = &raw mut GAME.r_plane.visplanes as *mut visplane_t;
+    while check < GAME.r_plane.lastvisplane {
         if height == (*check).height
             && picnum == (*check).picnum
             && lightlevel == (*check).lightlevel
@@ -169,10 +112,10 @@ pub unsafe extern "C" fn R_FindPlane(
         }
         check = check.offset(1);
     }
-    if check < lastvisplane {
+    if check < GAME.r_plane.lastvisplane {
         return check;
     }
-    if lastvisplane.offset_from(&raw mut visplanes as *mut visplane_t) as ::core::ffi::c_long
+    if GAME.r_plane.lastvisplane.offset_from(&raw mut GAME.r_plane.visplanes as *mut visplane_t) as ::core::ffi::c_long
         == MAXVISPLANES as ::core::ffi::c_long
     {
         I_Error(
@@ -180,7 +123,7 @@ pub unsafe extern "C" fn R_FindPlane(
                 as *mut ::core::ffi::c_char,
         );
     }
-    lastvisplane = lastvisplane.offset(1);
+    GAME.r_plane.lastvisplane = GAME.r_plane.lastvisplane.offset(1);
     (*check).height = height;
     (*check).picnum = picnum;
     (*check).lightlevel = lightlevel;
@@ -230,11 +173,11 @@ pub unsafe extern "C" fn R_CheckPlane(
         (*pl).maxx = unionh;
         return pl;
     }
-    (*lastvisplane).height = (*pl).height;
-    (*lastvisplane).picnum = (*pl).picnum;
-    (*lastvisplane).lightlevel = (*pl).lightlevel;
-    let fresh0 = lastvisplane;
-    lastvisplane = lastvisplane.offset(1);
+    (*GAME.r_plane.lastvisplane).height = (*pl).height;
+    (*GAME.r_plane.lastvisplane).picnum = (*pl).picnum;
+    (*GAME.r_plane.lastvisplane).lightlevel = (*pl).lightlevel;
+    let fresh0 = GAME.r_plane.lastvisplane;
+    GAME.r_plane.lastvisplane = GAME.r_plane.lastvisplane.offset(1);
     pl = fresh0;
     (*pl).minx = start;
     (*pl).maxx = stop;
@@ -254,19 +197,19 @@ pub unsafe extern "C" fn R_MakeSpans(
     mut b2: ::core::ffi::c_int,
 ) {
     while t1 < t2 && t1 <= b1 {
-        R_MapPlane(t1, spanstart[t1 as usize], x - 1 as ::core::ffi::c_int);
+        R_MapPlane(t1, GAME.r_plane.spanstart[t1 as usize], x - 1 as ::core::ffi::c_int);
         t1 += 1;
     }
     while b1 > b2 && b1 >= t1 {
-        R_MapPlane(b1, spanstart[b1 as usize], x - 1 as ::core::ffi::c_int);
+        R_MapPlane(b1, GAME.r_plane.spanstart[b1 as usize], x - 1 as ::core::ffi::c_int);
         b1 -= 1;
     }
     while t2 < t1 && t2 <= b2 {
-        spanstart[t2 as usize] = x;
+        GAME.r_plane.spanstart[t2 as usize] = x;
         t2 += 1;
     }
     while b2 > b1 && b2 >= t2 {
-        spanstart[b2 as usize] = x;
+        GAME.r_plane.spanstart[b2 as usize] = x;
         b2 -= 1;
     }
 }
@@ -287,28 +230,28 @@ pub unsafe extern "C" fn R_DrawPlanes() {
             ds_p.offset_from(&raw mut drawsegs as *mut drawseg_t) as ::core::ffi::c_long,
         );
     }
-    if lastvisplane.offset_from(&raw mut visplanes as *mut visplane_t) as ::core::ffi::c_long
+    if GAME.r_plane.lastvisplane.offset_from(&raw mut GAME.r_plane.visplanes as *mut visplane_t) as ::core::ffi::c_long
         > MAXVISPLANES as ::core::ffi::c_long
     {
         I_Error(
             b"R_DrawPlanes: visplane overflow (%i)\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
-            lastvisplane.offset_from(&raw mut visplanes as *mut visplane_t) as ::core::ffi::c_long,
+            GAME.r_plane.lastvisplane.offset_from(&raw mut GAME.r_plane.visplanes as *mut visplane_t) as ::core::ffi::c_long,
         );
     }
-    if lastopening.offset_from(&raw mut openings as *mut ::core::ffi::c_short)
+    if GAME.r_plane.lastopening.offset_from(&raw mut GAME.r_plane.openings as *mut ::core::ffi::c_short)
         as ::core::ffi::c_long
         > (SCREENWIDTH * 64 as ::core::ffi::c_int) as ::core::ffi::c_long
     {
         I_Error(
             b"R_DrawPlanes: opening overflow (%i)\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
-            lastopening.offset_from(&raw mut openings as *mut ::core::ffi::c_short)
+            GAME.r_plane.lastopening.offset_from(&raw mut GAME.r_plane.openings as *mut ::core::ffi::c_short)
                 as ::core::ffi::c_long,
         );
     }
-    pl = &raw mut visplanes as *mut visplane_t;
-    while pl < lastvisplane {
+    pl = &raw mut GAME.r_plane.visplanes as *mut visplane_t;
+    while pl < GAME.r_plane.lastvisplane {
         if !((*pl).minx > (*pl).maxx) {
             if (*pl).picnum == skyflatnum {
                 dc_iscale = pspriteiscale >> detailshift;
@@ -331,7 +274,7 @@ pub unsafe extern "C" fn R_DrawPlanes() {
             } else {
                 lumpnum = firstflat + *flattranslation.offset((*pl).picnum as isize);
                 ds_source = W_CacheLumpNum(lumpnum, PU_STATIC as ::core::ffi::c_int) as *mut byte;
-                planeheight = abs((*pl).height as ::core::ffi::c_int - viewz as ::core::ffi::c_int)
+                GAME.r_plane.planeheight = abs((*pl).height as ::core::ffi::c_int - viewz as ::core::ffi::c_int)
                     as fixed_t;
                 light = ((*pl).lightlevel >> LIGHTSEGSHIFT) + extralight;
                 if light >= LIGHTLEVELS {
@@ -340,7 +283,7 @@ pub unsafe extern "C" fn R_DrawPlanes() {
                 if light < 0 as ::core::ffi::c_int {
                     light = 0 as ::core::ffi::c_int;
                 }
-                planezlight = &raw mut *(&raw mut zlight as *mut [*mut lighttable_t; 128])
+                GAME.r_plane.planezlight = &raw mut *(&raw mut zlight as *mut [*mut lighttable_t; 128])
                     .offset(light as isize) as *mut *mut lighttable_t;
                 *(&raw mut (*pl).top as *mut byte).offset((((*pl).maxx + 1 as ::core::ffi::c_int)) as isize) = 0xff as byte;
                 *(&raw mut (*pl).top as *mut byte).offset((((*pl).minx - 1 as ::core::ffi::c_int)) as isize) = 0xff as byte;
@@ -360,5 +303,70 @@ pub unsafe extern "C" fn R_DrawPlanes() {
             }
         }
         pl = pl.offset(1);
+    }
+}
+
+pub struct RPlaneState {
+    pub floorfunc: planefunction_t,
+    pub ceilingfunc: planefunction_t,
+    pub visplanes: [visplane_t; 128],
+    pub lastvisplane: *mut visplane_t,
+    pub floorplane: *mut visplane_t,
+    pub ceilingplane: *mut visplane_t,
+    pub openings: [::core::ffi::c_short; 20480],
+    pub lastopening: *mut ::core::ffi::c_short,
+    pub floorclip: [::core::ffi::c_short; 320],
+    pub ceilingclip: [::core::ffi::c_short; 320],
+    pub spanstart: [::core::ffi::c_int; 200],
+    pub spanstop: [::core::ffi::c_int; 200],
+    pub planezlight: *mut *mut lighttable_t,
+    pub planeheight: fixed_t,
+    pub yslope: [fixed_t; 200],
+    pub distscale: [fixed_t; 320],
+    pub basexscale: fixed_t,
+    pub baseyscale: fixed_t,
+    pub cachedheight: [fixed_t; 200],
+    pub cacheddistance: [fixed_t; 200],
+    pub cachedxstep: [fixed_t; 200],
+    pub cachedystep: [fixed_t; 200],
+}
+impl RPlaneState {
+    pub const fn new() -> Self {
+        Self {
+            floorfunc: None,
+            ceilingfunc: None,
+            visplanes: [visplane_t {
+    height: 0,
+    picnum: 0,
+    lightlevel: 0,
+    minx: 0,
+    maxx: 0,
+    pad1: 0,
+    top: [0; 320],
+    pad2: 0,
+    pad3: 0,
+    bottom: [0; 320],
+    pad4: 0,
+}; 128],
+            lastvisplane: ::core::ptr::null::<visplane_t>() as *mut visplane_t,
+            floorplane: ::core::ptr::null::<visplane_t>() as *mut visplane_t,
+            ceilingplane: ::core::ptr::null::<visplane_t>() as *mut visplane_t,
+            openings: [0; 20480],
+            lastopening: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
+            floorclip: [0; 320],
+            ceilingclip: [0; 320],
+            spanstart: [0; 200],
+            spanstop: [0; 200],
+            planezlight: ::core::ptr::null::<*mut lighttable_t>() as *mut *mut lighttable_t,
+            planeheight: 0,
+            yslope: [0; 200],
+            distscale: [0; 320],
+            basexscale: 0,
+            baseyscale: 0,
+            cachedheight: [0; 200],
+            cacheddistance: [0; 200],
+            cachedxstep: [0; 200],
+            cachedystep: [0; 200],
+        }
     }
 }

@@ -4,7 +4,7 @@ use crate::src::r_bsp::{backsector, curline, drawsegs, ds_p, frontsector, linede
 use crate::src::r_data::{R_GetColumn, textureheight, texturetranslation};
 use crate::src::r_draw::{dc_colormap, dc_iscale, dc_source, dc_texturemid, dc_x, dc_yh, dc_yl, viewheight, viewwidth};
 use crate::src::r_main::{R_PointToDist, R_ScaleFromGlobalAngle, centeryfrac, colfunc, extralight, fixedcolormap, scalelight, viewangle, viewz, xtoviewangle};
-use crate::src::r_plane::{R_CheckPlane, ceilingclip, ceilingplane, floorclip, floorplane, lastopening};
+use crate::src::r_plane::{R_CheckPlane};
 use crate::src::r_sky::{skyflatnum};
 use crate::src::r_things::{R_DrawMaskedColumn, mceilingclip, mfloorclip, negonearray, screenheightarray, sprtopscreen, spryscale};
 use crate::src::tables::{finesine, finetangent};
@@ -45,6 +45,7 @@ use crate::types::{
     true_0,
     visplane_t,
 };
+use crate::src::game::GAME;
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
     fn memcpy(
@@ -214,33 +215,33 @@ pub unsafe extern "C" fn R_RenderSegLoop() {
     let mut bottom: ::core::ffi::c_int = 0;
     while rw_x < rw_stopx {
         yl = topfrac as ::core::ffi::c_int + HEIGHTUNIT - 1 as ::core::ffi::c_int >> HEIGHTBITS;
-        if yl < ceilingclip[rw_x as usize] as ::core::ffi::c_int + 1 as ::core::ffi::c_int {
-            yl = ceilingclip[rw_x as usize] as ::core::ffi::c_int + 1 as ::core::ffi::c_int;
+        if yl < GAME.r_plane.ceilingclip[rw_x as usize] as ::core::ffi::c_int + 1 as ::core::ffi::c_int {
+            yl = GAME.r_plane.ceilingclip[rw_x as usize] as ::core::ffi::c_int + 1 as ::core::ffi::c_int;
         }
         if markceiling != 0 {
-            top = ceilingclip[rw_x as usize] as ::core::ffi::c_int + 1 as ::core::ffi::c_int;
+            top = GAME.r_plane.ceilingclip[rw_x as usize] as ::core::ffi::c_int + 1 as ::core::ffi::c_int;
             bottom = yl - 1 as ::core::ffi::c_int;
-            if bottom >= floorclip[rw_x as usize] as ::core::ffi::c_int {
-                bottom = floorclip[rw_x as usize] as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
+            if bottom >= GAME.r_plane.floorclip[rw_x as usize] as ::core::ffi::c_int {
+                bottom = GAME.r_plane.floorclip[rw_x as usize] as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
             }
             if top <= bottom {
-                (*ceilingplane).top[rw_x as usize] = top as byte;
-                (*ceilingplane).bottom[rw_x as usize] = bottom as byte;
+                (*GAME.r_plane.ceilingplane).top[rw_x as usize] = top as byte;
+                (*GAME.r_plane.ceilingplane).bottom[rw_x as usize] = bottom as byte;
             }
         }
         yh = (bottomfrac >> HEIGHTBITS) as ::core::ffi::c_int;
-        if yh >= floorclip[rw_x as usize] as ::core::ffi::c_int {
-            yh = floorclip[rw_x as usize] as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
+        if yh >= GAME.r_plane.floorclip[rw_x as usize] as ::core::ffi::c_int {
+            yh = GAME.r_plane.floorclip[rw_x as usize] as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
         }
         if markfloor != 0 {
             top = yh + 1 as ::core::ffi::c_int;
-            bottom = floorclip[rw_x as usize] as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
-            if top <= ceilingclip[rw_x as usize] as ::core::ffi::c_int {
-                top = ceilingclip[rw_x as usize] as ::core::ffi::c_int + 1 as ::core::ffi::c_int;
+            bottom = GAME.r_plane.floorclip[rw_x as usize] as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
+            if top <= GAME.r_plane.ceilingclip[rw_x as usize] as ::core::ffi::c_int {
+                top = GAME.r_plane.ceilingclip[rw_x as usize] as ::core::ffi::c_int + 1 as ::core::ffi::c_int;
             }
             if top <= bottom {
-                (*floorplane).top[rw_x as usize] = top as byte;
-                (*floorplane).bottom[rw_x as usize] = bottom as byte;
+                (*GAME.r_plane.floorplane).top[rw_x as usize] = top as byte;
+                (*GAME.r_plane.floorplane).bottom[rw_x as usize] = bottom as byte;
             }
         }
         if segtextured != 0 {
@@ -264,14 +265,14 @@ pub unsafe extern "C" fn R_RenderSegLoop() {
             dc_texturemid = rw_midtexturemid;
             dc_source = R_GetColumn(midtexture, texturecolumn as ::core::ffi::c_int);
             colfunc.expect("non-null function pointer")();
-            ceilingclip[rw_x as usize] = viewheight as ::core::ffi::c_short;
-            floorclip[rw_x as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;
+            GAME.r_plane.ceilingclip[rw_x as usize] = viewheight as ::core::ffi::c_short;
+            GAME.r_plane.floorclip[rw_x as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;
         } else {
             if toptexture != 0 {
                 mid = (pixhigh >> HEIGHTBITS) as ::core::ffi::c_int;
                 pixhigh += pixhighstep;
-                if mid >= floorclip[rw_x as usize] as ::core::ffi::c_int {
-                    mid = floorclip[rw_x as usize] as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
+                if mid >= GAME.r_plane.floorclip[rw_x as usize] as ::core::ffi::c_int {
+                    mid = GAME.r_plane.floorclip[rw_x as usize] as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
                 }
                 if mid >= yl {
                     dc_yl = yl;
@@ -279,21 +280,21 @@ pub unsafe extern "C" fn R_RenderSegLoop() {
                     dc_texturemid = rw_toptexturemid;
                     dc_source = R_GetColumn(toptexture, texturecolumn as ::core::ffi::c_int);
                     colfunc.expect("non-null function pointer")();
-                    ceilingclip[rw_x as usize] = mid as ::core::ffi::c_short;
+                    GAME.r_plane.ceilingclip[rw_x as usize] = mid as ::core::ffi::c_short;
                 } else {
-                    ceilingclip[rw_x as usize] =
+                    GAME.r_plane.ceilingclip[rw_x as usize] =
                         (yl - 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
                 }
             } else if markceiling != 0 {
-                ceilingclip[rw_x as usize] = (yl - 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
+                GAME.r_plane.ceilingclip[rw_x as usize] = (yl - 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
             }
             if bottomtexture != 0 {
                 mid = pixlow as ::core::ffi::c_int + HEIGHTUNIT - 1 as ::core::ffi::c_int
                     >> HEIGHTBITS;
                 pixlow += pixlowstep;
-                if mid <= ceilingclip[rw_x as usize] as ::core::ffi::c_int {
+                if mid <= GAME.r_plane.ceilingclip[rw_x as usize] as ::core::ffi::c_int {
                     mid =
-                        ceilingclip[rw_x as usize] as ::core::ffi::c_int + 1 as ::core::ffi::c_int;
+                        GAME.r_plane.ceilingclip[rw_x as usize] as ::core::ffi::c_int + 1 as ::core::ffi::c_int;
                 }
                 if mid <= yh {
                     dc_yl = mid;
@@ -301,13 +302,13 @@ pub unsafe extern "C" fn R_RenderSegLoop() {
                     dc_texturemid = rw_bottomtexturemid;
                     dc_source = R_GetColumn(bottomtexture, texturecolumn as ::core::ffi::c_int);
                     colfunc.expect("non-null function pointer")();
-                    floorclip[rw_x as usize] = mid as ::core::ffi::c_short;
+                    GAME.r_plane.floorclip[rw_x as usize] = mid as ::core::ffi::c_short;
                 } else {
-                    floorclip[rw_x as usize] =
+                    GAME.r_plane.floorclip[rw_x as usize] =
                         (yh + 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
                 }
             } else if markfloor != 0 {
-                floorclip[rw_x as usize] = (yh + 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
+                GAME.r_plane.floorclip[rw_x as usize] = (yh + 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
             }
             if maskedtexture != 0 {
                 *maskedtexturecol.offset(rw_x as isize) = texturecolumn as ::core::ffi::c_short;
@@ -478,9 +479,9 @@ pub unsafe extern "C" fn R_StoreWallRange(
         rw_bottomtexturemid += (*sidedef).rowoffset;
         if (*sidedef).midtexture != 0 {
             maskedtexture = true_0 as boolean;
-            maskedtexturecol = lastopening.offset(-(rw_x as isize));
+            maskedtexturecol = GAME.r_plane.lastopening.offset(-(rw_x as isize));
             (*ds_p).maskedtexturecol = maskedtexturecol;
-            lastopening = lastopening.offset((rw_stopx - rw_x) as isize);
+            GAME.r_plane.lastopening = GAME.r_plane.lastopening.offset((rw_stopx - rw_x) as isize);
         }
     }
     segtextured = (midtexture | toptexture | bottomtexture) as boolean | maskedtexture;
@@ -554,33 +555,33 @@ pub unsafe extern "C" fn R_StoreWallRange(
         }
     }
     if markceiling != 0 {
-        ceilingplane = R_CheckPlane(ceilingplane, rw_x, rw_stopx - 1 as ::core::ffi::c_int);
+        GAME.r_plane.ceilingplane = R_CheckPlane(GAME.r_plane.ceilingplane, rw_x, rw_stopx - 1 as ::core::ffi::c_int);
     }
     if markfloor != 0 {
-        floorplane = R_CheckPlane(floorplane, rw_x, rw_stopx - 1 as ::core::ffi::c_int);
+        GAME.r_plane.floorplane = R_CheckPlane(GAME.r_plane.floorplane, rw_x, rw_stopx - 1 as ::core::ffi::c_int);
     }
     R_RenderSegLoop();
     if ((*ds_p).silhouette & SIL_TOP != 0 || maskedtexture != 0) && (*ds_p).sprtopclip.is_null() {
         memcpy(
-            lastopening as *mut ::core::ffi::c_void,
-            (&raw mut ceilingclip as *mut ::core::ffi::c_short).offset(start as isize)
+            GAME.r_plane.lastopening as *mut ::core::ffi::c_void,
+            (&raw mut GAME.r_plane.ceilingclip as *mut ::core::ffi::c_short).offset(start as isize)
                 as *const ::core::ffi::c_void,
             (2 as ::core::ffi::c_int * (rw_stopx - start)) as size_t,
         );
-        (*ds_p).sprtopclip = lastopening.offset(-(start as isize));
-        lastopening = lastopening.offset((rw_stopx - start) as isize);
+        (*ds_p).sprtopclip = GAME.r_plane.lastopening.offset(-(start as isize));
+        GAME.r_plane.lastopening = GAME.r_plane.lastopening.offset((rw_stopx - start) as isize);
     }
     if ((*ds_p).silhouette & SIL_BOTTOM != 0 || maskedtexture != 0)
         && (*ds_p).sprbottomclip.is_null()
     {
         memcpy(
-            lastopening as *mut ::core::ffi::c_void,
-            (&raw mut floorclip as *mut ::core::ffi::c_short).offset(start as isize)
+            GAME.r_plane.lastopening as *mut ::core::ffi::c_void,
+            (&raw mut GAME.r_plane.floorclip as *mut ::core::ffi::c_short).offset(start as isize)
                 as *const ::core::ffi::c_void,
             (2 as ::core::ffi::c_int * (rw_stopx - start)) as size_t,
         );
-        (*ds_p).sprbottomclip = lastopening.offset(-(start as isize));
-        lastopening = lastopening.offset((rw_stopx - start) as isize);
+        (*ds_p).sprbottomclip = GAME.r_plane.lastopening.offset(-(start as isize));
+        GAME.r_plane.lastopening = GAME.r_plane.lastopening.offset((rw_stopx - start) as isize);
     }
     if maskedtexture != 0 && (*ds_p).silhouette & SIL_TOP == 0 {
         (*ds_p).silhouette |= SIL_TOP;
