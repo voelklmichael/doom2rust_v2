@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::m_argv::{M_CheckParm};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
-use crate::src::game::GAME;
+use crate::src::game::{GAME, GameState};
 extern "C" {
     static mut stdout: *mut FILE;
     fn fflush(__stream: *mut FILE) -> ::core::ffi::c_int;
@@ -19,14 +19,14 @@ extern "C" {
     ) -> *mut ::core::ffi::c_void;
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_InitScale(
+pub unsafe extern "C" fn I_InitScale(g: &mut GameState, 
     mut _src_buffer: *mut byte,
     mut _dest_buffer: *mut byte,
     mut _dest_pitch: ::core::ffi::c_int,
 ) {
-    GAME.i_scale.src_buffer = _src_buffer;
-    GAME.i_scale.dest_buffer = _dest_buffer;
-    GAME.i_scale.dest_pitch = _dest_pitch;
+    g.i_scale.src_buffer = _src_buffer;
+    g.i_scale.dest_buffer = _dest_buffer;
+    g.i_scale.dest_pitch = _dest_pitch;
 }
 unsafe extern "C" fn I_Scale1x(
     mut x1: ::core::ffi::c_int,
@@ -506,26 +506,26 @@ unsafe extern "C" fn I_InitSquashTable(mut palette: *mut byte) {
     puts(b"\0" as *const u8 as *const ::core::ffi::c_char);
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_ResetScaleTables(mut palette: *mut byte) {
-    if !GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].is_null() {
-        Z_Free(GAME.alias(), GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize] as *mut ::core::ffi::c_void);
-        Z_Free(GAME.alias(), GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize] as *mut ::core::ffi::c_void);
+pub unsafe extern "C" fn I_ResetScaleTables(g: &mut GameState, mut palette: *mut byte) {
+    if !g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].is_null() {
+        Z_Free(g.alias(), g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize] as *mut ::core::ffi::c_void);
+        Z_Free(g.alias(), g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize] as *mut ::core::ffi::c_void);
         printf(
             b"I_ResetScaleTables: Regenerating lookup tables..\n\0" as *const u8
                 as *const ::core::ffi::c_char,
         );
-        GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize] =
+        g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize] =
             GenerateStretchTable(palette, 20 as ::core::ffi::c_int);
-        GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize] =
+        g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize] =
             GenerateStretchTable(palette, 40 as ::core::ffi::c_int);
     }
-    if !GAME.i_scale.half_stretch_table.is_null() {
-        Z_Free(GAME.alias(), GAME.i_scale.half_stretch_table as *mut ::core::ffi::c_void);
+    if !g.i_scale.half_stretch_table.is_null() {
+        Z_Free(g.alias(), g.i_scale.half_stretch_table as *mut ::core::ffi::c_void);
         printf(
             b"I_ResetScaleTables: Regenerating lookup table..\n\0" as *const u8
                 as *const ::core::ffi::c_char,
         );
-        GAME.i_scale.half_stretch_table = GenerateStretchTable(palette, 50 as ::core::ffi::c_int);
+        g.i_scale.half_stretch_table = GenerateStretchTable(palette, 50 as ::core::ffi::c_int);
     }
 }
 #[inline]
@@ -1072,13 +1072,13 @@ unsafe extern "C" fn I_Stretch5x(
     return true_0 as boolean;
 }
 #[inline]
-unsafe extern "C" fn WriteSquashedLine1x(mut dest: *mut byte, mut src: *mut byte) {
+unsafe extern "C" fn WriteSquashedLine1x(g: &mut GameState, mut dest: *mut byte, mut src: *mut byte) {
     let mut x: ::core::ffi::c_int = 0;
     x = 0 as ::core::ffi::c_int;
     while x < SCREENWIDTH {
         let fresh54 = dest;
         dest = dest.offset(1);
-        *fresh54 = *GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].offset(
+        *fresh54 = *g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].offset(
             (*src.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 * 256 as ::core::ffi::c_int
                 + *src.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
@@ -1086,7 +1086,7 @@ unsafe extern "C" fn WriteSquashedLine1x(mut dest: *mut byte, mut src: *mut byte
         );
         let fresh55 = dest;
         dest = dest.offset(1);
-        *fresh55 = *GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize].offset(
+        *fresh55 = *g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize].offset(
             (*src.offset(2 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 * 256 as ::core::ffi::c_int
                 + *src.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
@@ -1094,7 +1094,7 @@ unsafe extern "C" fn WriteSquashedLine1x(mut dest: *mut byte, mut src: *mut byte
         );
         let fresh56 = dest;
         dest = dest.offset(1);
-        *fresh56 = *GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize].offset(
+        *fresh56 = *g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize].offset(
             (*src.offset(2 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 * 256 as ::core::ffi::c_int
                 + *src.offset(3 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
@@ -1102,7 +1102,7 @@ unsafe extern "C" fn WriteSquashedLine1x(mut dest: *mut byte, mut src: *mut byte
         );
         let fresh57 = dest;
         dest = dest.offset(1);
-        *fresh57 = *GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].offset(
+        *fresh57 = *g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].offset(
             (*src.offset(3 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 * 256 as ::core::ffi::c_int
                 + *src.offset(4 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
@@ -1132,7 +1132,7 @@ unsafe extern "C" fn I_Squash1x(
     screenp = GAME.i_scale.dest_buffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
-        WriteSquashedLine1x(screenp, bufp);
+        WriteSquashedLine1x(&mut GAME, screenp, bufp);
         screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1;
@@ -1140,11 +1140,11 @@ unsafe extern "C" fn I_Squash1x(
     return true_0 as boolean;
 }
 #[inline]
-unsafe extern "C" fn WriteSquashedLine2x(mut dest: *mut byte, mut src: *mut byte) {
+unsafe extern "C" fn WriteSquashedLine2x(g: &mut GameState, mut dest: *mut byte, mut src: *mut byte) {
     let mut dest2: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut x: ::core::ffi::c_int = 0;
     let mut c: ::core::ffi::c_int = 0;
-    dest2 = dest.offset(GAME.i_scale.dest_pitch as isize);
+    dest2 = dest.offset(g.i_scale.dest_pitch as isize);
     x = 0 as ::core::ffi::c_int;
     while x < SCREENWIDTH {
         c = *src.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int;
@@ -1154,7 +1154,7 @@ unsafe extern "C" fn WriteSquashedLine2x(mut dest: *mut byte, mut src: *mut byte
         let fresh59 = dest;
         dest = dest.offset(1);
         *fresh59 = *fresh58;
-        c = *GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize].offset(
+        c = *g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize].offset(
             (*src.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 * 256 as ::core::ffi::c_int
                 + *src.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
@@ -1173,7 +1173,7 @@ unsafe extern "C" fn WriteSquashedLine2x(mut dest: *mut byte, mut src: *mut byte
         let fresh63 = dest;
         dest = dest.offset(1);
         *fresh63 = *fresh62;
-        c = *GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].offset(
+        c = *g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].offset(
             (*src.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 * 256 as ::core::ffi::c_int
                 + *src.offset(2 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
@@ -1185,7 +1185,7 @@ unsafe extern "C" fn WriteSquashedLine2x(mut dest: *mut byte, mut src: *mut byte
         let fresh65 = dest;
         dest = dest.offset(1);
         *fresh65 = *fresh64;
-        c = *GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].offset(
+        c = *g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].offset(
             (*src.offset(3 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 * 256 as ::core::ffi::c_int
                 + *src.offset(2 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
@@ -1204,7 +1204,7 @@ unsafe extern "C" fn WriteSquashedLine2x(mut dest: *mut byte, mut src: *mut byte
         let fresh69 = dest;
         dest = dest.offset(1);
         *fresh69 = *fresh68;
-        c = *GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize].offset(
+        c = *g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize].offset(
             (*src.offset(3 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 * 256 as ::core::ffi::c_int
                 + *src.offset(4 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
@@ -1247,7 +1247,7 @@ unsafe extern "C" fn I_Squash2x(
     screenp = GAME.i_scale.dest_buffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
-        WriteSquashedLine2x(screenp, bufp);
+        WriteSquashedLine2x(&mut GAME, screenp, bufp);
         screenp = screenp.offset((GAME.i_scale.dest_pitch * 2 as ::core::ffi::c_int) as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1;
@@ -1255,13 +1255,13 @@ unsafe extern "C" fn I_Squash2x(
     return true_0 as boolean;
 }
 #[inline]
-unsafe extern "C" fn WriteSquashedLine3x(mut dest: *mut byte, mut src: *mut byte) {
+unsafe extern "C" fn WriteSquashedLine3x(g: &mut GameState, mut dest: *mut byte, mut src: *mut byte) {
     let mut dest2: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut dest3: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut x: ::core::ffi::c_int = 0;
     let mut c: ::core::ffi::c_int = 0;
-    dest2 = dest.offset(GAME.i_scale.dest_pitch as isize);
-    dest3 = dest.offset((GAME.i_scale.dest_pitch * 2 as ::core::ffi::c_int) as isize);
+    dest2 = dest.offset(g.i_scale.dest_pitch as isize);
+    dest3 = dest.offset((g.i_scale.dest_pitch * 2 as ::core::ffi::c_int) as isize);
     x = 0 as ::core::ffi::c_int;
     while x < SCREENWIDTH {
         c = *src.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int;
@@ -1283,7 +1283,7 @@ unsafe extern "C" fn WriteSquashedLine3x(mut dest: *mut byte, mut src: *mut byte
         let fresh79 = dest;
         dest = dest.offset(1);
         *fresh79 = *fresh78;
-        c = *GAME.i_scale.half_stretch_table.offset(
+        c = *g.i_scale.half_stretch_table.offset(
             (*src.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 * 256 as ::core::ffi::c_int
                 + *src.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
@@ -1341,7 +1341,7 @@ unsafe extern "C" fn I_Squash3x(
     screenp = GAME.i_scale.dest_buffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
-        WriteSquashedLine3x(screenp, bufp);
+        WriteSquashedLine3x(&mut GAME, screenp, bufp);
         screenp = screenp.offset((GAME.i_scale.dest_pitch * 3 as ::core::ffi::c_int) as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1;
@@ -1349,15 +1349,15 @@ unsafe extern "C" fn I_Squash3x(
     return true_0 as boolean;
 }
 #[inline]
-unsafe extern "C" fn WriteSquashedLine4x(mut dest: *mut byte, mut src: *mut byte) {
+unsafe extern "C" fn WriteSquashedLine4x(g: &mut GameState, mut dest: *mut byte, mut src: *mut byte) {
     let mut x: ::core::ffi::c_int = 0;
     let mut c: ::core::ffi::c_int = 0;
     let mut dest2: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut dest3: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut dest4: *mut byte = ::core::ptr::null_mut::<byte>();
-    dest2 = dest.offset(GAME.i_scale.dest_pitch as isize);
-    dest3 = dest.offset((GAME.i_scale.dest_pitch * 2 as ::core::ffi::c_int) as isize);
-    dest4 = dest.offset((GAME.i_scale.dest_pitch * 3 as ::core::ffi::c_int) as isize);
+    dest2 = dest.offset(g.i_scale.dest_pitch as isize);
+    dest3 = dest.offset((g.i_scale.dest_pitch * 2 as ::core::ffi::c_int) as isize);
+    dest4 = dest.offset((g.i_scale.dest_pitch * 3 as ::core::ffi::c_int) as isize);
     x = 0 as ::core::ffi::c_int;
     while x < SCREENWIDTH {
         c = *src.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int;
@@ -1397,7 +1397,7 @@ unsafe extern "C" fn WriteSquashedLine4x(mut dest: *mut byte, mut src: *mut byte
         let fresh100 = dest;
         dest = dest.offset(1);
         *fresh100 = *fresh99;
-        c = *GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].offset(
+        c = *g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].offset(
             (*src.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 * 256 as ::core::ffi::c_int
                 + *src.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
@@ -1440,7 +1440,7 @@ unsafe extern "C" fn WriteSquashedLine4x(mut dest: *mut byte, mut src: *mut byte
         let fresh112 = dest;
         dest = dest.offset(1);
         *fresh112 = *fresh111;
-        c = *GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize].offset(
+        c = *g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize].offset(
             (*src.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 * 256 as ::core::ffi::c_int
                 + *src.offset(2 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
@@ -1483,7 +1483,7 @@ unsafe extern "C" fn WriteSquashedLine4x(mut dest: *mut byte, mut src: *mut byte
         let fresh124 = dest;
         dest = dest.offset(1);
         *fresh124 = *fresh123;
-        c = *GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize].offset(
+        c = *g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize].offset(
             (*src.offset(3 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 * 256 as ::core::ffi::c_int
                 + *src.offset(2 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
@@ -1526,7 +1526,7 @@ unsafe extern "C" fn WriteSquashedLine4x(mut dest: *mut byte, mut src: *mut byte
         let fresh136 = dest;
         dest = dest.offset(1);
         *fresh136 = *fresh135;
-        c = *GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].offset(
+        c = *g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].offset(
             (*src.offset(4 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 * 256 as ::core::ffi::c_int
                 + *src.offset(3 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
@@ -1605,7 +1605,7 @@ unsafe extern "C" fn I_Squash4x(
     screenp = GAME.i_scale.dest_buffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
-        WriteSquashedLine4x(screenp, bufp);
+        WriteSquashedLine4x(&mut GAME, screenp, bufp);
         screenp = screenp.offset((GAME.i_scale.dest_pitch * 4 as ::core::ffi::c_int) as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1;
@@ -1613,17 +1613,17 @@ unsafe extern "C" fn I_Squash4x(
     return true_0 as boolean;
 }
 #[inline]
-unsafe extern "C" fn WriteSquashedLine5x(mut dest: *mut byte, mut src: *mut byte) {
+unsafe extern "C" fn WriteSquashedLine5x(g: &mut GameState, mut dest: *mut byte, mut src: *mut byte) {
     let mut x: ::core::ffi::c_int = 0;
     let mut c: ::core::ffi::c_int = 0;
     let mut dest2: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut dest3: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut dest4: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut dest5: *mut byte = ::core::ptr::null_mut::<byte>();
-    dest2 = dest.offset(GAME.i_scale.dest_pitch as isize);
-    dest3 = dest.offset((GAME.i_scale.dest_pitch * 2 as ::core::ffi::c_int) as isize);
-    dest4 = dest.offset((GAME.i_scale.dest_pitch * 3 as ::core::ffi::c_int) as isize);
-    dest5 = dest.offset((GAME.i_scale.dest_pitch * 4 as ::core::ffi::c_int) as isize);
+    dest2 = dest.offset(g.i_scale.dest_pitch as isize);
+    dest3 = dest.offset((g.i_scale.dest_pitch * 2 as ::core::ffi::c_int) as isize);
+    dest4 = dest.offset((g.i_scale.dest_pitch * 3 as ::core::ffi::c_int) as isize);
+    dest5 = dest.offset((g.i_scale.dest_pitch * 4 as ::core::ffi::c_int) as isize);
     x = 0 as ::core::ffi::c_int;
     while x < SCREENWIDTH {
         let fresh153 = src;
@@ -1712,7 +1712,7 @@ unsafe extern "C" fn I_Squash5x(
     screenp = GAME.i_scale.dest_buffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
-        WriteSquashedLine5x(screenp, bufp);
+        WriteSquashedLine5x(&mut GAME, screenp, bufp);
         screenp = screenp.offset((GAME.i_scale.dest_pitch * 5 as ::core::ffi::c_int) as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1;

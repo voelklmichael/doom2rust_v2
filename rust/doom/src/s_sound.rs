@@ -215,7 +215,7 @@ pub unsafe extern "C" fn S_StartSound(g: &mut GameState,
     origin = origin_p as *mut mobj_t;
     volume = g.s_sound.snd_SfxVolume;
     if sfx_id < 1 as ::core::ffi::c_int || sfx_id > NUMSFX as ::core::ffi::c_int {
-        I_Error(
+        I_Error(g, 
             b"Bad sfx #: %d\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             sfx_id,
@@ -338,7 +338,7 @@ pub unsafe extern "C" fn S_UpdateSounds(g: &mut GameState, mut listener: *mut mo
 #[no_mangle]
 pub unsafe extern "C" fn S_SetMusicVolume(g: &mut GameState, mut volume: ::core::ffi::c_int) {
     if volume < 0 as ::core::ffi::c_int || volume > 127 as ::core::ffi::c_int {
-        I_Error(
+        I_Error(g, 
             b"Attempt to set music volume at %d\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             volume,
@@ -349,7 +349,7 @@ pub unsafe extern "C" fn S_SetMusicVolume(g: &mut GameState, mut volume: ::core:
 #[no_mangle]
 pub unsafe extern "C" fn S_SetSfxVolume(g: &mut GameState, mut volume: ::core::ffi::c_int) {
     if volume < 0 as ::core::ffi::c_int || volume > 127 as ::core::ffi::c_int {
-        I_Error(
+        I_Error(g, 
             b"Attempt to set sfx volume at %d\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             volume,
@@ -376,7 +376,7 @@ pub unsafe extern "C" fn S_ChangeMusic(g: &mut GameState,
         musicnum = mus_introa as ::core::ffi::c_int;
     }
     if musicnum <= mus_None as ::core::ffi::c_int || musicnum >= NUMMUSIC as ::core::ffi::c_int {
-        I_Error(
+        I_Error(g, 
             b"Bad music number %d\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             musicnum,

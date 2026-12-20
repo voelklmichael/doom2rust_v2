@@ -48,7 +48,7 @@ unsafe extern "C" fn DirIsFile(
             filename,
         ) == 0) as ::core::ffi::c_int as boolean;
 }
-unsafe extern "C" fn CheckDirectoryHasIWAD(
+unsafe extern "C" fn CheckDirectoryHasIWAD(g: &mut GameState, 
     mut dir: *mut ::core::ffi::c_char,
     mut iwadname: *mut ::core::ffi::c_char,
 ) -> *mut ::core::ffi::c_char {
@@ -59,7 +59,7 @@ unsafe extern "C" fn CheckDirectoryHasIWAD(
     if strcmp(dir, b".\0" as *const u8 as *const ::core::ffi::c_char) == 0 {
         filename = strdup(iwadname);
     } else {
-        filename = M_StringJoin(dir, DIR_SEPARATOR_S.as_ptr(), iwadname, NULL);
+        filename = M_StringJoin(g, dir, DIR_SEPARATOR_S.as_ptr(), iwadname, NULL);
     }
     printf(
         b"Trying IWAD file:%s\n\0" as *const u8 as *const ::core::ffi::c_char,
@@ -86,7 +86,7 @@ unsafe extern "C" fn SearchDirectoryForIWAD(g: &mut GameState,
         if !((1 as ::core::ffi::c_int) << g.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint & mask
             == 0 as ::core::ffi::c_int)
         {
-            filename = CheckDirectoryHasIWAD(dir, g.d_iwad.iwads[i as usize].name);
+            filename = CheckDirectoryHasIWAD(g.alias(), dir, g.d_iwad.iwads[i as usize].name);
             if !filename.is_null() {
                 *mission = g.d_iwad.iwads[i as usize].mission;
                 return filename;
@@ -144,7 +144,7 @@ pub unsafe extern "C" fn D_FindWADByName(g: &mut GameState,
         if DirIsFile(g.d_iwad.iwad_dirs[i as usize], name) != 0 && M_FileExists(g.d_iwad.iwad_dirs[i as usize]) != 0 {
             return strdup(g.d_iwad.iwad_dirs[i as usize]);
         }
-        path = M_StringJoin(g.d_iwad.iwad_dirs[i as usize], DIR_SEPARATOR_S.as_ptr(), name, NULL);
+        path = M_StringJoin(g.alias(), g.d_iwad.iwad_dirs[i as usize], DIR_SEPARATOR_S.as_ptr(), name, NULL);
         if M_FileExists(path) != 0 {
             return path;
         }
@@ -182,7 +182,7 @@ pub unsafe extern "C" fn D_FindIWAD(g: &mut GameState,
         iwadfile = *g.m_argv.myargv.offset((iwadparm + 1 as ::core::ffi::c_int) as isize);
         result = D_FindWADByName(g, iwadfile);
         if result.is_null() {
-            I_Error(
+            I_Error(g, 
                 b"IWAD file '%s' not found!\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
                 iwadfile,

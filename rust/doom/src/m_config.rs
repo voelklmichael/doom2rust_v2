@@ -132,7 +132,7 @@ pub unsafe extern "C" fn M_LoadDefaults(g: &mut GameState) {
             g.m_config.doom_defaults.filename,
         );
     } else {
-        g.m_config.doom_defaults.filename = M_StringJoin(g.m_config.configdir, g.m_config.default_main_config, NULL_0);
+        g.m_config.doom_defaults.filename = M_StringJoin(g.alias(), g.m_config.configdir, g.m_config.default_main_config, NULL_0);
     }
     printf(
         b"saving config in %s\n\0" as *const u8 as *const ::core::ffi::c_char,
@@ -149,7 +149,7 @@ pub unsafe extern "C" fn M_LoadDefaults(g: &mut GameState) {
             g.m_config.extra_defaults.filename,
         );
     } else {
-        g.m_config.extra_defaults.filename = M_StringJoin(g.m_config.configdir, g.m_config.default_extra_config, NULL_0);
+        g.m_config.extra_defaults.filename = M_StringJoin(g.alias(), g.m_config.configdir, g.m_config.default_extra_config, NULL_0);
     }
     LoadDefaultCollection(&raw mut g.m_config.doom_defaults);
     LoadDefaultCollection(&raw mut g.m_config.extra_defaults);
@@ -161,7 +161,7 @@ unsafe extern "C" fn GetDefaultForName(g: &mut GameState, mut name: *mut ::core:
         result = SearchCollection(&raw mut g.m_config.extra_defaults, name);
     }
     if result.is_null() {
-        I_Error(
+        I_Error(g, 
             b"Unknown configuration variable: '%s'\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             name,
@@ -270,7 +270,7 @@ pub unsafe extern "C" fn M_GetSaveGameDir(g: &mut GameState,
     if strcmp(g.m_config.configdir, b"\0" as *const u8 as *const ::core::ffi::c_char) == 0 {
         savegamedir = strdup(b"\0" as *const u8 as *const ::core::ffi::c_char);
     } else {
-        savegamedir = M_StringJoin(
+        savegamedir = M_StringJoin(g.alias(), 
             g.m_config.configdir,
             DIR_SEPARATOR_S.as_ptr(),
             b".savegame/\0" as *const u8 as *const ::core::ffi::c_char,

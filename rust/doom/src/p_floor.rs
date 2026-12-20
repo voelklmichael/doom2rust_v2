@@ -6,7 +6,7 @@ use crate::src::s_sound::{S_StartSound};
 use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::{GAME, GameState};
 #[no_mangle]
-pub unsafe extern "C" fn T_MovePlane(
+pub unsafe extern "C" fn T_MovePlane(g: &mut GameState, 
     mut sector: *mut sector_t,
     mut speed: fixed_t,
     mut dest: fixed_t,
@@ -22,19 +22,19 @@ pub unsafe extern "C" fn T_MovePlane(
                 if (*sector).floorheight - speed < dest {
                     lastpos = (*sector).floorheight;
                     (*sector).floorheight = dest;
-                    flag = P_ChangeSector(&mut GAME, sector, crush);
+                    flag = P_ChangeSector(g, sector, crush);
                     if flag == true_0 as boolean {
                         (*sector).floorheight = lastpos;
-                        P_ChangeSector(&mut GAME, sector, crush);
+                        P_ChangeSector(g, sector, crush);
                     }
                     return pastdest;
                 } else {
                     lastpos = (*sector).floorheight;
                     (*sector).floorheight -= speed;
-                    flag = P_ChangeSector(&mut GAME, sector, crush);
+                    flag = P_ChangeSector(g, sector, crush);
                     if flag == true_0 as boolean {
                         (*sector).floorheight = lastpos;
-                        P_ChangeSector(&mut GAME, sector, crush);
+                        P_ChangeSector(g, sector, crush);
                         return crushed;
                     }
                 }
@@ -43,22 +43,22 @@ pub unsafe extern "C" fn T_MovePlane(
                 if (*sector).floorheight + speed > dest {
                     lastpos = (*sector).floorheight;
                     (*sector).floorheight = dest;
-                    flag = P_ChangeSector(&mut GAME, sector, crush);
+                    flag = P_ChangeSector(g, sector, crush);
                     if flag == true_0 as boolean {
                         (*sector).floorheight = lastpos;
-                        P_ChangeSector(&mut GAME, sector, crush);
+                        P_ChangeSector(g, sector, crush);
                     }
                     return pastdest;
                 } else {
                     lastpos = (*sector).floorheight;
                     (*sector).floorheight += speed;
-                    flag = P_ChangeSector(&mut GAME, sector, crush);
+                    flag = P_ChangeSector(g, sector, crush);
                     if flag == true_0 as boolean {
                         if crush == true_0 as boolean {
                             return crushed;
                         }
                         (*sector).floorheight = lastpos;
-                        P_ChangeSector(&mut GAME, sector, crush);
+                        P_ChangeSector(g, sector, crush);
                         return crushed;
                     }
                 }
@@ -70,22 +70,22 @@ pub unsafe extern "C" fn T_MovePlane(
                 if (*sector).ceilingheight - speed < dest {
                     lastpos = (*sector).ceilingheight;
                     (*sector).ceilingheight = dest;
-                    flag = P_ChangeSector(&mut GAME, sector, crush);
+                    flag = P_ChangeSector(g, sector, crush);
                     if flag == true_0 as boolean {
                         (*sector).ceilingheight = lastpos;
-                        P_ChangeSector(&mut GAME, sector, crush);
+                        P_ChangeSector(g, sector, crush);
                     }
                     return pastdest;
                 } else {
                     lastpos = (*sector).ceilingheight;
                     (*sector).ceilingheight -= speed;
-                    flag = P_ChangeSector(&mut GAME, sector, crush);
+                    flag = P_ChangeSector(g, sector, crush);
                     if flag == true_0 as boolean {
                         if crush == true_0 as boolean {
                             return crushed;
                         }
                         (*sector).ceilingheight = lastpos;
-                        P_ChangeSector(&mut GAME, sector, crush);
+                        P_ChangeSector(g, sector, crush);
                         return crushed;
                     }
                 }
@@ -94,16 +94,16 @@ pub unsafe extern "C" fn T_MovePlane(
                 if (*sector).ceilingheight + speed > dest {
                     lastpos = (*sector).ceilingheight;
                     (*sector).ceilingheight = dest;
-                    flag = P_ChangeSector(&mut GAME, sector, crush);
+                    flag = P_ChangeSector(g, sector, crush);
                     if flag == true_0 as boolean {
                         (*sector).ceilingheight = lastpos;
-                        P_ChangeSector(&mut GAME, sector, crush);
+                        P_ChangeSector(g, sector, crush);
                     }
                     return pastdest;
                 } else {
                     lastpos = (*sector).ceilingheight;
                     (*sector).ceilingheight += speed;
-                    flag = P_ChangeSector(&mut GAME, sector, crush);
+                    flag = P_ChangeSector(g, sector, crush);
                 }
             }
             _ => {}
@@ -115,7 +115,7 @@ pub unsafe extern "C" fn T_MovePlane(
 #[no_mangle]
 pub unsafe extern "C" fn T_MoveFloor(mut floor: *mut floormove_t) {
     let mut res: result_e = ok;
-    res = T_MovePlane(
+    res = T_MovePlane(&mut GAME, 
         (*floor).sector,
         (*floor).speed,
         (*floor).floordestheight,
@@ -230,7 +230,7 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
                 (*floor).sector = sec;
                 (*floor).speed = (FLOORSPEED * 4 as ::core::ffi::c_int) as fixed_t;
                 (*floor).floordestheight =
-                    P_FindNextHighestFloor(sec, (*sec).floorheight as ::core::ffi::c_int);
+                    P_FindNextHighestFloor(g, sec, (*sec).floorheight as ::core::ffi::c_int);
                 current_block_84 = 15514718523126015390;
             }
             4 => {
@@ -238,7 +238,7 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
                 (*floor).sector = sec;
                 (*floor).speed = FLOORSPEED as fixed_t;
                 (*floor).floordestheight =
-                    P_FindNextHighestFloor(sec, (*sec).floorheight as ::core::ffi::c_int);
+                    P_FindNextHighestFloor(g, sec, (*sec).floorheight as ::core::ffi::c_int);
                 current_block_84 = 15514718523126015390;
             }
             7 => {

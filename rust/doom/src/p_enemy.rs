@@ -159,7 +159,7 @@ pub unsafe extern "C" fn P_Move(g: &mut GameState, mut actor: *mut mobj_t) -> bo
         return false_0 as boolean;
     }
     if (*actor).movedir as ::core::ffi::c_uint >= 8 as ::core::ffi::c_uint {
-        I_Error(
+        I_Error(g, 
             b"Weird actor->movedir!\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
@@ -219,7 +219,7 @@ pub unsafe extern "C" fn P_NewChaseDir(g: &mut GameState, mut actor: *mut mobj_t
     let mut olddir: dirtype_t = DI_EAST;
     let mut turnaround: dirtype_t = DI_EAST;
     if (*actor).target.is_null() {
-        I_Error(
+        I_Error(g, 
             b"P_NewChaseDir: called with no target\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );

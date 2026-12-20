@@ -734,7 +734,7 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
                     && g.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int
                         != (*cmd).consistancy as ::core::ffi::c_int
                 {
-                    I_Error(
+                    I_Error(g.alias(), 
                         b"consistency failure (%i should be %i)\0" as *const u8
                             as *const ::core::ffi::c_char
                             as *mut ::core::ffi::c_char,
@@ -946,7 +946,7 @@ pub unsafe extern "C" fn G_CheckSpot(g: &mut GameState,
             ya = g.tables.finesine[an as usize];
         }
         _ => {
-            I_Error(
+            I_Error(g, 
                 b"G_CheckSpot: unexpected angle %d\n\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
                 an,
@@ -977,7 +977,7 @@ pub unsafe extern "C" fn G_DeathMatchSpawnPlayer(g: &mut GameState, mut playernu
     selections = g.p_setup.deathmatch_p.offset_from(&raw mut g.p_setup.deathmatchstarts as *mut mapthing_t)
         as ::core::ffi::c_long as ::core::ffi::c_int;
     if selections < 4 as ::core::ffi::c_int {
-        I_Error(
+        I_Error(g, 
             b"Only %i deathmatch spots, 4 required\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             selections,
@@ -1282,7 +1282,7 @@ pub unsafe extern "C" fn G_DoLoadGame(g: &mut GameState) {
     P_UnArchiveThinkers(g);
     P_UnArchiveSpecials(g);
     if P_ReadSaveGameEOF(g) == 0 {
-        I_Error(
+        I_Error(g, 
             b"Bad savegame\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
@@ -1322,7 +1322,7 @@ pub unsafe extern "C" fn G_DoSaveGame(g: &mut GameState) {
         b"wb\0" as *const u8 as *const ::core::ffi::c_char,
     ) as *mut FILE;
     if g.p_saveg.save_stream.is_null() {
-        recovery_savegame_file = M_TempFile(
+        recovery_savegame_file = M_TempFile(g, 
             b"recovery.dsg\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
@@ -1331,7 +1331,7 @@ pub unsafe extern "C" fn G_DoSaveGame(g: &mut GameState) {
             b"wb\0" as *const u8 as *const ::core::ffi::c_char,
         ) as *mut FILE;
         if g.p_saveg.save_stream.is_null() {
-            I_Error(
+            I_Error(g, 
                 b"Failed to open either '%s' or '%s' to write savegame.\0" as *const u8
                     as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
                 temp_savegame_file,
@@ -1347,14 +1347,14 @@ pub unsafe extern "C" fn G_DoSaveGame(g: &mut GameState) {
     P_ArchiveSpecials(g);
     P_WriteSaveGameEOF(g);
     if g.g_game.vanilla_savegame_limit != 0 && ftell(g.p_saveg.save_stream) > SAVEGAMESIZE as ::core::ffi::c_long {
-        I_Error(
+        I_Error(g, 
             b"Savegame buffer overrun\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
     }
     fclose(g.p_saveg.save_stream);
     if !recovery_savegame_file.is_null() {
-        I_Error(
+        I_Error(g, 
             b"Failed to open savegame file '%s' for writing.\nBut your game has been saved to '%s' for recovery.\0"
                 as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             temp_savegame_file,
@@ -1659,7 +1659,7 @@ pub unsafe extern "C" fn G_RecordDemo(g: &mut GameState, mut name: *mut ::core::
 pub unsafe extern "C" fn G_VanillaVersionCode(g: &mut GameState) -> ::core::ffi::c_int {
     match g.doomstat.gameversion as ::core::ffi::c_uint {
         0 => {
-            I_Error(
+            I_Error(g, 
                 b"Doom 1.2 does not have a version code!\0" as *const u8
                     as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             );
@@ -1868,7 +1868,7 @@ pub unsafe extern "C" fn G_CheckDemoStatus() -> boolean {
             / realtics as ::core::ffi::c_float;
         GAME.g_game.timingdemo = false_0 as boolean;
         GAME.g_game.demoplayback = false_0 as boolean;
-        I_Error(
+        I_Error(GAME.alias(), 
             b"timed %i gametics in %i realtics (%f fps)\0" as *const u8
                 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             GAME.d_loop.gametic,
@@ -1909,7 +1909,7 @@ pub unsafe extern "C" fn G_CheckDemoStatus() -> boolean {
         );
         Z_Free(GAME.alias(), GAME.g_game.demobuffer as *mut ::core::ffi::c_void);
         GAME.g_game.demorecording = false_0 as boolean;
-        I_Error(
+        I_Error(GAME.alias(), 
             b"Demo %s recorded\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             GAME.g_game.demoname,

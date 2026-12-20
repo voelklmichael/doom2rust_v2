@@ -108,7 +108,7 @@ pub unsafe extern "C" fn NetUpdate(g: &mut GameState) {
 }
 unsafe extern "C" fn D_Disconnected(g: &mut GameState) {
     if g.dummy.drone != 0 {
-        I_Error(
+        I_Error(g, 
             b"Disconnected from server in drone mode.\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
@@ -282,7 +282,7 @@ pub unsafe extern "C" fn TryRunTics(g: &mut GameState) {
         NetUpdate(g);
         lowtic = GetLowTic(g);
         if lowtic < g.d_loop.gametic / g.d_loop.ticdup {
-            I_Error(
+            I_Error(g, 
                 b"TryRunTics: lowtic < gametic\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
             );
@@ -290,7 +290,7 @@ pub unsafe extern "C" fn TryRunTics(g: &mut GameState) {
         if I_GetTime(g) / g.d_loop.ticdup - entertic > 0 as ::core::ffi::c_int {
             return;
         }
-        I_Sleep(1 as ::core::ffi::c_int);
+        I_Sleep(g, 1 as ::core::ffi::c_int);
     }
     loop {
         let fresh0 = counts;
@@ -310,7 +310,7 @@ pub unsafe extern "C" fn TryRunTics(g: &mut GameState) {
         i = 0 as ::core::ffi::c_int;
         while i < g.d_loop.ticdup {
             if g.d_loop.gametic / g.d_loop.ticdup > lowtic {
-                I_Error(
+                I_Error(g, 
                     b"gametic>lowtic\0" as *const u8 as *const ::core::ffi::c_char
                         as *mut ::core::ffi::c_char,
                 );

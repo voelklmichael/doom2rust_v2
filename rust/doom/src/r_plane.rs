@@ -25,7 +25,7 @@ pub unsafe extern "C" fn R_MapPlane(g: &mut GameState,
     let mut length: fixed_t = 0;
     let mut index: ::core::ffi::c_uint = 0;
     if x2 < x1 || x1 < 0 as ::core::ffi::c_int || x2 >= g.r_draw.viewwidth || y > g.r_draw.viewheight {
-        I_Error(
+        I_Error(g, 
             b"R_MapPlane: %i, %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             x1,
@@ -112,7 +112,7 @@ pub unsafe extern "C" fn R_FindPlane(g: &mut GameState,
     if g.r_plane.lastvisplane.offset_from(&raw mut g.r_plane.visplanes as *mut visplane_t) as ::core::ffi::c_long
         == MAXVISPLANES as ::core::ffi::c_long
     {
-        I_Error(
+        I_Error(g, 
             b"R_FindPlane: no more visplanes\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
@@ -218,7 +218,7 @@ pub unsafe extern "C" fn R_DrawPlanes(g: &mut GameState) {
     if g.r_bsp.ds_p.offset_from(&raw mut g.r_bsp.drawsegs as *mut drawseg_t) as ::core::ffi::c_long
         > MAXDRAWSEGS as ::core::ffi::c_long
     {
-        I_Error(
+        I_Error(g.alias(), 
             b"R_DrawPlanes: drawsegs overflow (%i)\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             g.r_bsp.ds_p.offset_from(&raw mut g.r_bsp.drawsegs as *mut drawseg_t) as ::core::ffi::c_long,
@@ -227,7 +227,7 @@ pub unsafe extern "C" fn R_DrawPlanes(g: &mut GameState) {
     if g.r_plane.lastvisplane.offset_from(&raw mut g.r_plane.visplanes as *mut visplane_t) as ::core::ffi::c_long
         > MAXVISPLANES as ::core::ffi::c_long
     {
-        I_Error(
+        I_Error(g.alias(), 
             b"R_DrawPlanes: visplane overflow (%i)\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             g.r_plane.lastvisplane.offset_from(&raw mut g.r_plane.visplanes as *mut visplane_t) as ::core::ffi::c_long,
@@ -237,7 +237,7 @@ pub unsafe extern "C" fn R_DrawPlanes(g: &mut GameState) {
         as ::core::ffi::c_long
         > (SCREENWIDTH * 64 as ::core::ffi::c_int) as ::core::ffi::c_long
     {
-        I_Error(
+        I_Error(g.alias(), 
             b"R_DrawPlanes: opening overflow (%i)\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             g.r_plane.lastopening.offset_from(&raw mut g.r_plane.openings as *mut ::core::ffi::c_short)

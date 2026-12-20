@@ -244,7 +244,7 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
         loop {
             nowtime = I_GetTime(g);
             tics = nowtime - wipestart;
-            I_Sleep(1 as ::core::ffi::c_int);
+            I_Sleep(g, 1 as ::core::ffi::c_int);
             if !(tics <= 0 as ::core::ffi::c_int) {
                 break;
             }
@@ -620,7 +620,7 @@ unsafe extern "C" fn SetMissionForPackName(g: &mut GameState, mut pack_name: *mu
         );
         i += 1;
     }
-    I_Error(
+    I_Error(g, 
         b"Unknown mission pack name: %s\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
         pack_name,
@@ -653,7 +653,7 @@ pub unsafe extern "C" fn D_IdentifyVersion(g: &mut GameState) {
             }
         }
         if g.doomstat.gamemission as ::core::ffi::c_uint == none as ::core::ffi::c_int as ::core::ffi::c_uint {
-            I_Error(
+            I_Error(g, 
                 b"Unknown or invalid IWAD file.\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
             );
@@ -879,7 +879,7 @@ unsafe extern "C" fn InitGameVersion(g: &mut GameState) {
                 );
                 i += 1;
             }
-            I_Error(
+            I_Error(g.alias(), 
                 b"Unknown game version '%s'\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
                 *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
@@ -1062,7 +1062,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         &raw mut g.doomstat.gamemission,
     );
     if g.d_main.iwadfile.is_null() {
-        I_Error(
+        I_Error(g, 
             b"Game mode indeterminate.  No IWAD file was found.  Try\nspecifying one with the '-iwad' command line parameter.\n\0"
                 as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         );
@@ -1171,7 +1171,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         let mut i: ::core::ffi::c_int = 0;
         if g.doomstat.gamemode as ::core::ffi::c_uint == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            I_Error(
+            I_Error(g, 
                 b"\nYou cannot -file with the shareware version. Register!\0" as *const u8
                     as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             );
@@ -1186,7 +1186,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
                         as *mut ::core::ffi::c_char,
                 ) < 0 as ::core::ffi::c_int
                 {
-                    I_Error(
+                    I_Error(g, 
                         b"\nThis is not the registered version.\0" as *const u8
                             as *const ::core::ffi::c_char
                             as *mut ::core::ffi::c_char,

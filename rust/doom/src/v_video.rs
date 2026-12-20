@@ -60,7 +60,7 @@ pub unsafe extern "C" fn V_CopyRect(g: &mut GameState,
         || desty < 0 as ::core::ffi::c_int
         || desty + height > SCREENHEIGHT
     {
-        I_Error(
+        I_Error(g, 
             b"Bad V_CopyRect\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
@@ -112,7 +112,7 @@ pub unsafe extern "C" fn V_DrawPatch(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
     {
-        I_Error(
+        I_Error(g, 
             b"Bad V_DrawPatch x=%i y=%i patch.width=%i patch.height=%i topoffset=%i leftoffset=%i\0"
                 as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             x,
@@ -187,7 +187,7 @@ pub unsafe extern "C" fn V_DrawPatchFlipped(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
     {
-        I_Error(
+        I_Error(g, 
             b"Bad V_DrawPatchFlipped\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
@@ -260,7 +260,7 @@ pub unsafe extern "C" fn V_DrawTLPatch(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
     {
-        I_Error(
+        I_Error(g, 
             b"Bad V_DrawTLPatch\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
@@ -377,7 +377,7 @@ pub unsafe extern "C" fn V_DrawAltTLPatch(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
     {
-        I_Error(
+        I_Error(g, 
             b"Bad V_DrawAltTLPatch\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
@@ -440,7 +440,7 @@ pub unsafe extern "C" fn V_DrawShadowedPatch(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
     {
-        I_Error(
+        I_Error(g, 
             b"Bad V_DrawShadowedPatch\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
@@ -516,7 +516,7 @@ pub unsafe extern "C" fn V_DrawBlock(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + height > SCREENHEIGHT
     {
-        I_Error(
+        I_Error(g, 
             b"Bad V_DrawBlock\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
@@ -739,7 +739,7 @@ pub unsafe extern "C" fn V_ScreenShot(g: &mut GameState, mut format: *mut ::core
         i += 1;
     }
     if i == 100 as ::core::ffi::c_int {
-        I_Error(
+        I_Error(g, 
             b"V_ScreenShot: Couldn't create a PCX\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
