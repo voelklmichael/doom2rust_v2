@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::doomstat::{gamemode};
-use crate::src::info::{states};
 use crate::src::m_fixed::{FixedMul};
 use crate::src::m_random::{P_Random};
 use crate::src::p_enemy::{P_NoiseAlert};
@@ -26,7 +25,7 @@ pub unsafe extern "C" fn P_SetPsprite(
             (*psp).state = ::core::ptr::null_mut::<state_t>();
             break;
         } else {
-            state = (&raw mut states as *mut state_t).offset(stnum as isize) as *mut state_t;
+            state = (&raw mut GAME.info.states as *mut state_t).offset(stnum as isize) as *mut state_t;
             (*psp).state = state;
             (*psp).tics = (*state).tics;
             if (*state).misc1 != 0 {
@@ -179,10 +178,10 @@ pub unsafe extern "C" fn A_WeaponReady(mut player: *mut player_t, mut psp: *mut 
     let mut newstate: statenum_t = S_NULL;
     let mut angle: ::core::ffi::c_int = 0;
     if (*(*player).mo).state
-        == (&raw mut states as *mut state_t).offset(S_PLAY_ATK1 as ::core::ffi::c_int as isize)
+        == (&raw mut GAME.info.states as *mut state_t).offset(S_PLAY_ATK1 as ::core::ffi::c_int as isize)
             as *mut state_t
         || (*(*player).mo).state
-            == (&raw mut states as *mut state_t).offset(S_PLAY_ATK2 as ::core::ffi::c_int as isize)
+            == (&raw mut GAME.info.states as *mut state_t).offset(S_PLAY_ATK2 as ::core::ffi::c_int as isize)
                 as *mut state_t
     {
         P_SetMobjState((*player).mo, S_PLAY);
@@ -190,7 +189,7 @@ pub unsafe extern "C" fn A_WeaponReady(mut player: *mut player_t, mut psp: *mut 
     if (*player).readyweapon as ::core::ffi::c_uint
         == wp_chainsaw as ::core::ffi::c_int as ::core::ffi::c_uint
         && (*psp).state
-            == (&raw mut states as *mut state_t).offset(S_SAW as ::core::ffi::c_int as isize)
+            == (&raw mut GAME.info.states as *mut state_t).offset(S_SAW as ::core::ffi::c_int as isize)
                 as *mut state_t
     {
         S_StartSound(
@@ -548,7 +547,7 @@ pub unsafe extern "C" fn A_FireCGun(mut player: *mut player_t, mut psp: *mut psp
             .state
             .offset(GAME.d_items.weaponinfo[(*player).readyweapon as usize].flashstate as isize)
             .offset_from(
-                (&raw mut states as *mut state_t).offset(S_CHAIN1 as ::core::ffi::c_int as isize)
+                (&raw mut GAME.info.states as *mut state_t).offset(S_CHAIN1 as ::core::ffi::c_int as isize)
                     as *mut state_t,
             ) as ::core::ffi::c_long as statenum_t,
     );

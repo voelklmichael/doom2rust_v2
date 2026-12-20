@@ -6,7 +6,6 @@ use crate::src::f_finale::{F_Responder, F_StartFinale, F_Ticker};
 use crate::src::hu_stuff::{HU_Responder, HU_Ticker, HU_dequeueChatChar};
 use crate::src::i_system::{I_Error, I_Quit};
 use crate::src::i_timer::{I_GetTime};
-use crate::src::info::{mobjinfo, states};
 use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs, myargv};
 use crate::src::m_controls::{key_weapon1, key_weapon2, key_weapon3, key_weapon4, key_weapon5, key_weapon6, key_weapon7, key_weapon8};
 use crate::src::m_menu::{M_StartControlPanel};
@@ -1780,28 +1779,28 @@ pub unsafe extern "C" fn G_InitNew(
     {
         i = S_SARG_RUN1 as ::core::ffi::c_int;
         while i <= S_SARG_PAIN2 as ::core::ffi::c_int {
-            states[i as usize].tics >>= 1 as ::core::ffi::c_int;
+            GAME.info.states[i as usize].tics >>= 1 as ::core::ffi::c_int;
             i += 1;
         }
-        mobjinfo[MT_BRUISERSHOT as ::core::ffi::c_int as usize].speed =
+        GAME.info.mobjinfo[MT_BRUISERSHOT as ::core::ffi::c_int as usize].speed =
             20 as ::core::ffi::c_int * FRACUNIT;
-        mobjinfo[MT_HEADSHOT as ::core::ffi::c_int as usize].speed =
+        GAME.info.mobjinfo[MT_HEADSHOT as ::core::ffi::c_int as usize].speed =
             20 as ::core::ffi::c_int * FRACUNIT;
-        mobjinfo[MT_TROOPSHOT as ::core::ffi::c_int as usize].speed =
+        GAME.info.mobjinfo[MT_TROOPSHOT as ::core::ffi::c_int as usize].speed =
             20 as ::core::ffi::c_int * FRACUNIT;
     } else if skill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int
         && gameskill as ::core::ffi::c_int == sk_nightmare as ::core::ffi::c_int
     {
         i = S_SARG_RUN1 as ::core::ffi::c_int;
         while i <= S_SARG_PAIN2 as ::core::ffi::c_int {
-            states[i as usize].tics <<= 1 as ::core::ffi::c_int;
+            GAME.info.states[i as usize].tics <<= 1 as ::core::ffi::c_int;
             i += 1;
         }
-        mobjinfo[MT_BRUISERSHOT as ::core::ffi::c_int as usize].speed =
+        GAME.info.mobjinfo[MT_BRUISERSHOT as ::core::ffi::c_int as usize].speed =
             15 as ::core::ffi::c_int * FRACUNIT;
-        mobjinfo[MT_HEADSHOT as ::core::ffi::c_int as usize].speed =
+        GAME.info.mobjinfo[MT_HEADSHOT as ::core::ffi::c_int as usize].speed =
             10 as ::core::ffi::c_int * FRACUNIT;
-        mobjinfo[MT_TROOPSHOT as ::core::ffi::c_int as usize].speed =
+        GAME.info.mobjinfo[MT_TROOPSHOT as ::core::ffi::c_int as usize].speed =
             10 as ::core::ffi::c_int * FRACUNIT;
     }
     i = 0 as ::core::ffi::c_int;

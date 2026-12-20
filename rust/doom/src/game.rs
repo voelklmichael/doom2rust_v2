@@ -49,6 +49,7 @@ use crate::src::am_map::AmMapState;
 use crate::src::r_draw::RDrawState;
 use crate::src::r_sky::RSkyState;
 use crate::src::d_main::DMainState;
+use crate::src::info::InfoState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -100,6 +101,7 @@ pub struct GameState {
     pub r_draw: RDrawState,
     pub r_sky: RSkyState,
     pub d_main: DMainState,
+    pub info: InfoState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -153,6 +155,7 @@ impl GameState {
             r_draw: RDrawState::new(),
             r_sky: RSkyState::new(),
             d_main: DMainState::new(),
+            info: InfoState::new(),
         }
     }
 }

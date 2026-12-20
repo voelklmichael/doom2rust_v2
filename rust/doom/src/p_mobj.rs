@@ -5,7 +5,6 @@ use crate::src::doomstat::{gameversion};
 use crate::src::g_game::{G_PlayerReborn, consoleplayer, deathmatch, gameskill, netgame, playeringame, players, respawnmonsters, totalitems, totalkills};
 use crate::src::hu_stuff::{HU_Start};
 use crate::src::i_system::{I_Error};
-use crate::src::info::{mobjinfo, states};
 use crate::src::m_fixed::{FixedMul};
 use crate::src::m_random::{P_Random};
 use crate::src::p_map::{P_AimLineAttack, P_CheckPosition, P_SlideMove, P_TryMove};
@@ -42,7 +41,7 @@ pub unsafe extern "C" fn P_SetMobjState(mut mobj: *mut mobj_t, mut state: staten
             P_RemoveMobj(mobj);
             return false_0 as boolean;
         }
-        st = (&raw mut states as *mut state_t).offset(state as isize) as *mut state_t;
+        st = (&raw mut GAME.info.states as *mut state_t).offset(state as isize) as *mut state_t;
         (*mobj).state = st;
         (*mobj).tics = (*st).tics;
         (*mobj).sprite = (*st).sprite;
@@ -62,7 +61,7 @@ pub unsafe extern "C" fn P_ExplodeMissile(mut mo: *mut mobj_t) {
     (*mo).momz = 0 as ::core::ffi::c_int as fixed_t;
     (*mo).momy = (*mo).momz;
     (*mo).momx = (*mo).momy;
-    P_SetMobjState(mo, mobjinfo[(*mo).type_0 as usize].deathstate as statenum_t);
+    P_SetMobjState(mo, GAME.info.mobjinfo[(*mo).type_0 as usize].deathstate as statenum_t);
     (*mo).tics -= P_Random() & 3 as ::core::ffi::c_int;
     if (*mo).tics < 1 as ::core::ffi::c_int {
         (*mo).tics = 1 as ::core::ffi::c_int;
@@ -172,7 +171,7 @@ pub unsafe extern "C" fn P_XYMovement(mut mo: *mut mobj_t) {
         if !player.is_null()
             && (((*(*player).mo)
                 .state
-                .offset_from(&raw mut states as *mut state_t)
+                .offset_from(&raw mut GAME.info.states as *mut state_t)
                 as ::core::ffi::c_long
                 - S_PLAY_RUN1 as ::core::ffi::c_int as ::core::ffi::c_long)
                 as ::core::ffi::c_uint)
@@ -381,7 +380,7 @@ pub unsafe extern "C" fn P_SpawnMobj(
         0 as ::core::ffi::c_int,
         ::core::mem::size_of::<mobj_t>() as size_t,
     );
-    info = (&raw mut mobjinfo as *mut mobjinfo_t).offset(type_0 as isize) as *mut mobjinfo_t;
+    info = (&raw mut GAME.info.mobjinfo as *mut mobjinfo_t).offset(type_0 as isize) as *mut mobjinfo_t;
     (*mobj).type_0 = type_0;
     (*mobj).info = info;
     (*mobj).x = x;
@@ -394,7 +393,7 @@ pub unsafe extern "C" fn P_SpawnMobj(
         (*mobj).reactiontime = (*info).reactiontime;
     }
     (*mobj).lastlook = P_Random() % MAXPLAYERS;
-    st = (&raw mut states as *mut state_t).offset((*info).spawnstate as isize) as *mut state_t;
+    st = (&raw mut GAME.info.states as *mut state_t).offset((*info).spawnstate as isize) as *mut state_t;
     (*mobj).state = st;
     (*mobj).tics = (*st).tics;
     (*mobj).sprite = (*st).sprite;
@@ -480,12 +479,12 @@ pub unsafe extern "C" fn P_RespawnSpecials() {
     );
     i = 0 as ::core::ffi::c_int;
     while i < NUMMOBJTYPES as ::core::ffi::c_int {
-        if (*mthing).type_0 as ::core::ffi::c_int == mobjinfo[i as usize].doomednum {
+        if (*mthing).type_0 as ::core::ffi::c_int == GAME.info.mobjinfo[i as usize].doomednum {
             break;
         }
         i += 1;
     }
-    if mobjinfo[i as usize].flags & MF_SPAWNCEILING as ::core::ffi::c_int != 0 {
+    if GAME.info.mobjinfo[i as usize].flags & MF_SPAWNCEILING as ::core::ffi::c_int != 0 {
         z = ONCEILINGZ as fixed_t;
     } else {
         z = ONFLOORZ as fixed_t;
@@ -603,7 +602,7 @@ pub unsafe extern "C" fn P_SpawnMapThing(mut mthing: *mut mapthing_t) {
     }
     i = 0 as ::core::ffi::c_int;
     while i < NUMMOBJTYPES as ::core::ffi::c_int {
-        if (*mthing).type_0 as ::core::ffi::c_int == mobjinfo[i as usize].doomednum {
+        if (*mthing).type_0 as ::core::ffi::c_int == GAME.info.mobjinfo[i as usize].doomednum {
             break;
         }
         i += 1;
@@ -617,18 +616,18 @@ pub unsafe extern "C" fn P_SpawnMapThing(mut mthing: *mut mapthing_t) {
             (*mthing).y as ::core::ffi::c_int,
         );
     }
-    if deathmatch != 0 && mobjinfo[i as usize].flags & MF_NOTDMATCH as ::core::ffi::c_int != 0 {
+    if deathmatch != 0 && GAME.info.mobjinfo[i as usize].flags & MF_NOTDMATCH as ::core::ffi::c_int != 0 {
         return;
     }
     if nomonsters != 0
         && (i == MT_SKULL as ::core::ffi::c_int
-            || mobjinfo[i as usize].flags & MF_COUNTKILL as ::core::ffi::c_int != 0)
+            || GAME.info.mobjinfo[i as usize].flags & MF_COUNTKILL as ::core::ffi::c_int != 0)
     {
         return;
     }
     x = (((*mthing).x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     y = (((*mthing).y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-    if mobjinfo[i as usize].flags & MF_SPAWNCEILING as ::core::ffi::c_int != 0 {
+    if GAME.info.mobjinfo[i as usize].flags & MF_SPAWNCEILING as ::core::ffi::c_int != 0 {
         z = ONCEILINGZ as fixed_t;
     } else {
         z = ONFLOORZ as fixed_t;

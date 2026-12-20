@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::g_game::{gameepisode, gamemap, gamestate, playeringame, players};
-use crate::src::info::{states};
 use crate::src::p_mobj::{P_MobjThinker};
 use crate::src::p_tick::{leveltime, thinkercap};
 use crate::src::game::GAME;
@@ -44,7 +43,7 @@ pub unsafe extern "C" fn Oracle_StateHash() -> uint64_t {
             mix((*m).health as uint32_t);
             mix((*m).flags as uint32_t);
             mix(
-                (*m).state.offset_from(&raw mut states as *mut state_t) as ::core::ffi::c_long
+                (*m).state.offset_from(&raw mut GAME.info.states as *mut state_t) as ::core::ffi::c_long
                     as uint32_t,
             );
             mix((*m).tics as uint32_t);

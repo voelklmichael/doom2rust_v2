@@ -14,6 +14,7 @@ use crate::src::r_things::{R_InitSprites};
 use crate::src::s_sound::{S_Start};
 use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, W_LumpLength, W_ReadLump, W_ReleaseLumpNum};
 use crate::src::z_zone::{Z_FreeTags, Z_Malloc};
+use crate::src::game::GAME;
 extern "C" {
     static mut stderr: *mut FILE;
     fn fprintf(
@@ -32,7 +33,6 @@ extern "C" {
         __c: ::core::ffi::c_int,
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
-    static mut sprnames: [*mut ::core::ffi::c_char; 0];
 }
 #[no_mangle]
 pub static mut numvertexes: ::core::ffi::c_int = 0;
@@ -927,5 +927,5 @@ pub unsafe extern "C" fn P_SetupLevel(
 pub unsafe extern "C" fn P_Init() {
     P_InitSwitchList();
     P_InitPicAnims();
-    R_InitSprites(&raw mut sprnames as *mut *mut ::core::ffi::c_char);
+    R_InitSprites(&raw mut GAME.info.sprnames as *mut *mut ::core::ffi::c_char);
 }

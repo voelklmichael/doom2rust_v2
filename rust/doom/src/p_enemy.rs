@@ -2,7 +2,6 @@ use crate::types::*;
 use crate::src::doomstat::{gamemode, gameversion};
 use crate::src::g_game::{G_ExitLevel, gameepisode, gamemap, gameskill, netgame, playeringame, players};
 use crate::src::i_system::{I_Error};
-use crate::src::info::{mobjinfo};
 use crate::src::m_fixed::{FixedMul};
 use crate::src::m_random::{P_Random};
 use crate::src::p_doors::{EV_DoDoor};
@@ -893,7 +892,7 @@ pub unsafe extern "C" fn PIT_VileCheck(mut thing: *mut mobj_t) -> boolean {
     if (*(*thing).info).raisestate == S_NULL as ::core::ffi::c_int {
         return true_0 as boolean;
     }
-    maxdist = (*(*thing).info).radius + mobjinfo[MT_VILE as ::core::ffi::c_int as usize].radius;
+    maxdist = (*(*thing).info).radius + GAME.info.mobjinfo[MT_VILE as ::core::ffi::c_int as usize].radius;
     if abs((*thing).x as ::core::ffi::c_int - GAME.p_enemy.viletryx as ::core::ffi::c_int) > maxdist
         || abs((*thing).y as ::core::ffi::c_int - GAME.p_enemy.viletryy as ::core::ffi::c_int) > maxdist
     {
@@ -1200,7 +1199,7 @@ pub unsafe extern "C" fn A_PainShootSkull(mut actor: *mut mobj_t, mut angle: ang
     an = angle >> ANGLETOFINESHIFT;
     prestep = 4 as ::core::ffi::c_int * FRACUNIT
         + 3 as ::core::ffi::c_int
-            * ((*(*actor).info).radius + mobjinfo[MT_SKULL as ::core::ffi::c_int as usize].radius)
+            * ((*(*actor).info).radius + GAME.info.mobjinfo[MT_SKULL as ::core::ffi::c_int as usize].radius)
             / 2 as ::core::ffi::c_int;
     x = (*actor).x + FixedMul(prestep as fixed_t, *finecosine.offset(an as isize));
     y = (*actor).y + FixedMul(prestep as fixed_t, finesine[an as usize]);

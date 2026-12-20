@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::doomstat::{gamemode};
-use crate::src::info::{states};
 use crate::src::m_fixed::{FixedMul};
 use crate::src::p_map::{P_UseLines};
 use crate::src::p_mobj::{P_SetMobjState};
@@ -96,7 +95,7 @@ pub unsafe extern "C" fn P_MovePlayer(mut player: *mut player_t) {
     }
     if ((*cmd).forwardmove as ::core::ffi::c_int != 0 || (*cmd).sidemove as ::core::ffi::c_int != 0)
         && (*(*player).mo).state
-            == (&raw mut states as *mut state_t).offset(S_PLAY as ::core::ffi::c_int as isize)
+            == (&raw mut GAME.info.states as *mut state_t).offset(S_PLAY as ::core::ffi::c_int as isize)
                 as *mut state_t
     {
         P_SetMobjState((*player).mo, S_PLAY_RUN1);
