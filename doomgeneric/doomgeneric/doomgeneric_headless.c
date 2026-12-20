@@ -7,6 +7,7 @@
 //   DG_TICS  stop after this many game tics (default 350 = 10 s of game time)
 //   DG_TRACE write one line per rendered frame to this file:
 //            "<gametic> <frame hash> <game-state hash>"
+//   DG_EVENTS write map changes, damage, kills and death to this file
 //   DG_DUMP  write the last frame to this file as a PPM image
 //   DG_INPUT input script: lines of "<tic> <down|up> <key>", '#' starts a
 //            comment. Events must be sorted by tic. An event is delivered
@@ -26,6 +27,7 @@
 extern int gametic;
 int D_GetMakeTic(void);
 uint64_t Oracle_StateHash(void);
+void Oracle_LogEvents(FILE *f);
 
 static uint32_t s_now_ms = 1000;
 static unsigned long s_frames = 0;
@@ -46,10 +48,13 @@ static uint64_t hash_screen(void)
 }
 
 static FILE *s_trace = NULL;
+static FILE *s_events = NULL;
 
 void DG_DrawFrame()
 {
     s_frames++;
+    if (s_events)
+        Oracle_LogEvents(s_events);
     if (s_trace)
         fprintf(s_trace, "%d %016llx %016llx\n", gametic,
                 (unsigned long long)hash_screen(),
@@ -178,12 +183,23 @@ int main(int argc, char **argv)
         }
     }
 
+    const char *events = getenv("DG_EVENTS");
+    if (events) {
+        s_events = fopen(events, "w");
+        if (!s_events) {
+            perror(events);
+            return 1;
+        }
+    }
+
     doomgeneric_Create(argc, argv);
     while (gametic < max_tics)
         doomgeneric_Tick();
 
     if (s_trace)
         fclose(s_trace);
+    if (s_events)
+        fclose(s_events);
 
     const char *dump = getenv("DG_DUMP");
     if (dump)
