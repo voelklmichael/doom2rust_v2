@@ -1,6 +1,5 @@
 use ::libc;
 use crate::types::*;
-use crate::src::d_main::{nomonsters};
 use crate::src::doomstat::{gameversion};
 use crate::src::g_game::{G_PlayerReborn, consoleplayer, deathmatch};
 use crate::src::hu_stuff::{HU_Start};
@@ -602,7 +601,7 @@ pub unsafe extern "C" fn P_SpawnMapThing(mut mthing: *mut mapthing_t) {
     if deathmatch != 0 && GAME.info.mobjinfo[i as usize].flags & MF_NOTDMATCH as ::core::ffi::c_int != 0 {
         return;
     }
-    if nomonsters != 0
+    if GAME.d_main.nomonsters != 0
         && (i == MT_SKULL as ::core::ffi::c_int
             || GAME.info.mobjinfo[i as usize].flags & MF_COUNTKILL as ::core::ffi::c_int != 0)
     {

@@ -77,8 +77,6 @@ unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi
     ) as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub static mut nomonsters: boolean = 0;
-#[no_mangle]
 pub unsafe extern "C" fn D_ProcessEvents() {
     let mut ev: *mut event_t = ::core::ptr::null_mut::<event_t>();
     if GAME.d_main.storedemo != 0 {
@@ -985,7 +983,7 @@ pub unsafe extern "C" fn D_DoomMain() {
             as *const ::core::ffi::c_char,
     );
     Z_Init();
-    nomonsters = M_CheckParm(
+    GAME.d_main.nomonsters = M_CheckParm(
         b"-nomonsters\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) as boolean;
     GAME.d_main.respawnparm = M_CheckParm(
@@ -1433,6 +1431,7 @@ pub struct DMainState {
     pub title: [::core::ffi::c_char; 128],
     pub copyright_banners: [*mut ::core::ffi::c_char; 3],
     pub gameversions: [C2RustUnnamed_5521963f; 10],
+    pub nomonsters: boolean,
 }
 impl DMainState {
     pub const fn new() -> Self {
@@ -1545,6 +1544,7 @@ impl DMainState {
         version: exe_doom_1_2,
     },
 ],
+            nomonsters: 0,
         }
     }
 }

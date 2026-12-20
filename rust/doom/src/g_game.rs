@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::am_map::{AM_Responder, AM_Stop, AM_Ticker};
-use crate::src::d_main::{D_AdvanceDemo, D_PageTicker, nomonsters};
+use crate::src::d_main::{D_AdvanceDemo, D_PageTicker};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::f_finale::{F_Responder, F_StartFinale, F_Ticker};
 use crate::src::hu_stuff::{HU_Responder, HU_Ticker, HU_dequeueChatChar};
@@ -1417,7 +1417,7 @@ pub unsafe extern "C" fn G_DoNewGame() {
     GAME.g_game.playeringame[1 as ::core::ffi::c_int as usize] = GAME.g_game.playeringame[2 as ::core::ffi::c_int as usize];
     GAME.d_main.respawnparm = false_0 as boolean;
     GAME.d_main.fastparm = false_0 as boolean;
-    nomonsters = false_0 as boolean;
+    GAME.d_main.nomonsters = false_0 as boolean;
     consoleplayer = 0 as ::core::ffi::c_int;
     G_InitNew(GAME.g_game.d_skill, GAME.g_game.d_episode, GAME.g_game.d_map);
     GAME.g_game.gameaction = ga_nothing;
@@ -1730,7 +1730,7 @@ pub unsafe extern "C" fn G_BeginRecording() {
     *fresh7 = GAME.d_main.fastparm as byte;
     let fresh8 = GAME.g_game.demo_p;
     GAME.g_game.demo_p = GAME.g_game.demo_p.offset(1);
-    *fresh8 = nomonsters as byte;
+    *fresh8 = GAME.d_main.nomonsters as byte;
     let fresh9 = GAME.g_game.demo_p;
     GAME.g_game.demo_p = GAME.g_game.demo_p.offset(1);
     *fresh9 = consoleplayer as byte;
@@ -1839,7 +1839,7 @@ pub unsafe extern "C" fn G_DoPlayDemo() {
     GAME.d_main.fastparm = *fresh30 as boolean;
     let fresh31 = GAME.g_game.demo_p;
     GAME.g_game.demo_p = GAME.g_game.demo_p.offset(1);
-    nomonsters = *fresh31 as boolean;
+    GAME.d_main.nomonsters = *fresh31 as boolean;
     let fresh32 = GAME.g_game.demo_p;
     GAME.g_game.demo_p = GAME.g_game.demo_p.offset(1);
     consoleplayer = *fresh32 as ::core::ffi::c_int;
@@ -1911,7 +1911,7 @@ pub unsafe extern "C" fn G_CheckDemoStatus() -> boolean {
             GAME.g_game.playeringame[2 as ::core::ffi::c_int as usize];
         GAME.d_main.respawnparm = false_0 as boolean;
         GAME.d_main.fastparm = false_0 as boolean;
-        nomonsters = false_0 as boolean;
+        GAME.d_main.nomonsters = false_0 as boolean;
         consoleplayer = 0 as ::core::ffi::c_int;
         if GAME.g_game.singledemo != 0 {
             I_Quit();
