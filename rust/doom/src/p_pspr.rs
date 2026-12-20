@@ -50,20 +50,16 @@ pub unsafe extern "C" fn P_SetPsprite(
     }
 }
 #[no_mangle]
-pub static mut swingx: fixed_t = 0;
-#[no_mangle]
-pub static mut swingy: fixed_t = 0;
-#[no_mangle]
 pub unsafe extern "C" fn P_CalcSwing(mut player: *mut player_t) {
     let mut swing: fixed_t = 0;
     let mut angle: ::core::ffi::c_int = 0;
     swing = (*player).bob;
     angle = FINEANGLES / 70 as ::core::ffi::c_int * leveltime & FINEMASK;
-    swingx = FixedMul(swing, finesine[angle as usize]);
+    GAME.p_pspr.swingx = FixedMul(swing, finesine[angle as usize]);
     angle = FINEANGLES / 70 as ::core::ffi::c_int * leveltime
         + FINEANGLES / 2 as ::core::ffi::c_int
         & FINEMASK;
-    swingy = -FixedMul(swingx, finesine[angle as usize]);
+    GAME.p_pspr.swingy = -FixedMul(GAME.p_pspr.swingx, finesine[angle as usize]);
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_BringUpWeapon(mut player: *mut player_t) {
@@ -657,4 +653,17 @@ pub unsafe extern "C" fn P_MovePsprites(mut player: *mut player_t) {
         (*player).psprites[ps_weapon as ::core::ffi::c_int as usize].sx;
     (*player).psprites[ps_flash as ::core::ffi::c_int as usize].sy =
         (*player).psprites[ps_weapon as ::core::ffi::c_int as usize].sy;
+}
+
+pub struct PPsprState {
+    pub swingx: fixed_t,
+    pub swingy: fixed_t,
+}
+impl PPsprState {
+    pub const fn new() -> Self {
+        Self {
+            swingx: 0,
+            swingy: 0,
+        }
+    }
 }
