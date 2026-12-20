@@ -64,7 +64,7 @@ pub unsafe extern "C" fn T_VerticalDoor(mut door: *mut vldoor_t) {
             }
         }
         -1 => {
-            res = T_MovePlane(
+            res = T_MovePlane(&mut GAME, 
                 (*door).sector,
                 (*door).speed,
                 (*(*door).sector).floorheight,
@@ -108,7 +108,7 @@ pub unsafe extern "C" fn T_VerticalDoor(mut door: *mut vldoor_t) {
             }
         }
         1 => {
-            res = T_MovePlane(
+            res = T_MovePlane(&mut GAME, 
                 (*door).sector,
                 (*door).speed,
                 (*door).topheight,

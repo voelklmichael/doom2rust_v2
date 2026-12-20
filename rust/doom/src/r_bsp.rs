@@ -272,7 +272,7 @@ pub unsafe extern "C" fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_
     let mut line: *mut seg_t = ::core::ptr::null_mut::<seg_t>();
     let mut sub: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
     if num >= g.p_setup.numsubsectors {
-        I_Error(
+        I_Error(g.alias(), 
             b"R_Subsector: ss %i with numss = %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             num,

@@ -52,7 +52,7 @@ pub unsafe extern "C" fn R_DrawColumn() {
         || GAME.r_draw.dc_yl < 0 as ::core::ffi::c_int
         || GAME.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(
+        I_Error(GAME.alias(), 
             b"R_DrawColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             GAME.r_draw.dc_yl,
@@ -93,7 +93,7 @@ pub unsafe extern "C" fn R_DrawColumnLow() {
         || GAME.r_draw.dc_yl < 0 as ::core::ffi::c_int
         || GAME.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(
+        I_Error(GAME.alias(), 
             b"R_DrawColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             GAME.r_draw.dc_yl,
@@ -143,7 +143,7 @@ pub unsafe extern "C" fn R_DrawFuzzColumn() {
         || GAME.r_draw.dc_yl < 0 as ::core::ffi::c_int
         || GAME.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(
+        I_Error(GAME.alias(), 
             b"R_DrawFuzzColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             GAME.r_draw.dc_yl,
@@ -196,7 +196,7 @@ pub unsafe extern "C" fn R_DrawFuzzColumnLow() {
         || GAME.r_draw.dc_yl < 0 as ::core::ffi::c_int
         || GAME.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(
+        I_Error(GAME.alias(), 
             b"R_DrawFuzzColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             GAME.r_draw.dc_yl,
@@ -248,7 +248,7 @@ pub unsafe extern "C" fn R_DrawTranslatedColumn() {
         || GAME.r_draw.dc_yl < 0 as ::core::ffi::c_int
         || GAME.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(
+        I_Error(GAME.alias(), 
             b"R_DrawColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             GAME.r_draw.dc_yl,
@@ -290,7 +290,7 @@ pub unsafe extern "C" fn R_DrawTranslatedColumnLow() {
         || GAME.r_draw.dc_yl < 0 as ::core::ffi::c_int
         || GAME.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(
+        I_Error(GAME.alias(), 
             b"R_DrawColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             GAME.r_draw.dc_yl,
@@ -365,7 +365,7 @@ pub unsafe extern "C" fn R_DrawSpan() {
         || GAME.r_draw.ds_x2 >= SCREENWIDTH
         || GAME.r_draw.ds_y as ::core::ffi::c_uint > SCREENHEIGHT as ::core::ffi::c_uint
     {
-        I_Error(
+        I_Error(GAME.alias(), 
             b"R_DrawSpan: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             GAME.r_draw.ds_x1,
@@ -412,7 +412,7 @@ pub unsafe extern "C" fn R_DrawSpanLow() {
         || GAME.r_draw.ds_x2 >= SCREENWIDTH
         || GAME.r_draw.ds_y as ::core::ffi::c_uint > SCREENHEIGHT as ::core::ffi::c_uint
     {
-        I_Error(
+        I_Error(GAME.alias(), 
             b"R_DrawSpan: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             GAME.r_draw.ds_x1,

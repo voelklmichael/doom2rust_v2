@@ -10,7 +10,7 @@ pub unsafe extern "C" fn T_MoveCeiling(mut ceiling: *mut ceiling_t) {
     let mut res: result_e = ok;
     match (*ceiling).direction {
         1 => {
-            res = T_MovePlane(
+            res = T_MovePlane(&mut GAME, 
                 (*ceiling).sector,
                 (*ceiling).speed,
                 (*ceiling).topheight,
@@ -59,7 +59,7 @@ pub unsafe extern "C" fn T_MoveCeiling(mut ceiling: *mut ceiling_t) {
             }
         }
         -1 => {
-            res = T_MovePlane(
+            res = T_MovePlane(&mut GAME, 
                 (*ceiling).sector,
                 (*ceiling).speed,
                 (*ceiling).bottomheight,

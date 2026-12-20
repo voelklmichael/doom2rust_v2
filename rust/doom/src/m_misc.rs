@@ -136,7 +136,7 @@ pub unsafe extern "C" fn M_ReadFile(g: &mut GameState,
     let mut buf: *mut byte = ::core::ptr::null_mut::<byte>();
     handle = fopen(name, b"rb\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
     if handle.is_null() {
-        I_Error(
+        I_Error(g, 
             b"Couldn't read file %s\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             name,
@@ -152,7 +152,7 @@ pub unsafe extern "C" fn M_ReadFile(g: &mut GameState,
     ) as ::core::ffi::c_int;
     fclose(handle);
     if count < length {
-        I_Error(
+        I_Error(g, 
             b"Couldn't read file %s\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             name,
@@ -162,10 +162,10 @@ pub unsafe extern "C" fn M_ReadFile(g: &mut GameState,
     return length;
 }
 #[no_mangle]
-pub unsafe extern "C" fn M_TempFile(mut s: *mut ::core::ffi::c_char) -> *mut ::core::ffi::c_char {
+pub unsafe extern "C" fn M_TempFile(g: &mut GameState, mut s: *mut ::core::ffi::c_char) -> *mut ::core::ffi::c_char {
     let mut tempdir: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     tempdir = b"/tmp\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
-    return M_StringJoin(tempdir, DIR_SEPARATOR_S.as_ptr(), s, NULL);
+    return M_StringJoin(g, tempdir, DIR_SEPARATOR_S.as_ptr(), s, NULL);
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_StrToInt(
@@ -311,13 +311,13 @@ pub unsafe extern "C" fn M_StrCaseStr(
     return ::core::ptr::null_mut::<::core::ffi::c_char>();
 }
 #[no_mangle]
-pub unsafe extern "C" fn M_StringDuplicate(
+pub unsafe extern "C" fn M_StringDuplicate(g: &mut GameState, 
     mut orig: *const ::core::ffi::c_char,
 ) -> *mut ::core::ffi::c_char {
     let mut result: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     result = strdup(orig);
     if result.is_null() {
-        I_Error(
+        I_Error(g, 
             b"Failed to duplicate string (length %i)\n\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             strlen(orig),
@@ -326,7 +326,7 @@ pub unsafe extern "C" fn M_StringDuplicate(
     return result;
 }
 #[no_mangle]
-pub unsafe extern "C" fn M_StringReplace(
+pub unsafe extern "C" fn M_StringReplace(g: &mut GameState, 
     mut haystack: *const ::core::ffi::c_char,
     mut needle: *const ::core::ffi::c_char,
     mut replacement: *const ::core::ffi::c_char,
@@ -349,7 +349,7 @@ pub unsafe extern "C" fn M_StringReplace(
     }
     result = malloc(result_len) as *mut ::core::ffi::c_char;
     if result.is_null() {
-        I_Error(
+        I_Error(g, 
             b"M_StringReplace: Failed to allocate new string\0" as *const u8
                 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         );
@@ -431,7 +431,7 @@ pub unsafe extern "C" fn M_StringEndsWith(
         ) == 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn M_StringJoin(
+pub unsafe extern "C" fn M_StringJoin(g: &mut GameState, 
     mut s: *const ::core::ffi::c_char,
     mut args: ...
 ) -> *mut ::core::ffi::c_char {
@@ -450,7 +450,7 @@ pub unsafe extern "C" fn M_StringJoin(
     }
     result = malloc(result_len) as *mut ::core::ffi::c_char;
     if result.is_null() {
-        I_Error(
+        I_Error(g, 
             b"M_StringJoin: Failed to allocate new string.\0" as *const u8
                 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         );

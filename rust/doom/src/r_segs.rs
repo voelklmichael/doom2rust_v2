@@ -266,7 +266,7 @@ pub unsafe extern "C" fn R_StoreWallRange(g: &mut GameState,
         return;
     }
     if start >= g.r_draw.viewwidth || start > stop {
-        I_Error(
+        I_Error(g, 
             b"Bad R_RenderWallRange: %i to %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             start,

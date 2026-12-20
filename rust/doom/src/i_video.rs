@@ -130,7 +130,7 @@ pub unsafe extern "C" fn cmap_to_fb(g: &mut GameState,
                 k += 1;
             }
         } else {
-            I_Error(
+            I_Error(g.alias(), 
                 b"No idea how to convert %d bpp pixels\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
                 g.i_video.s_Fb.bits_per_pixel,
@@ -190,7 +190,7 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
         g.i_video.s_Fb.red.offset = 0 as uint32_t;
         g.i_video.s_Fb.transp.offset = 16 as uint32_t;
     } else {
-        I_Error(
+        I_Error(g, 
             b"Unknown gfxmode value: %s\n\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             mode,

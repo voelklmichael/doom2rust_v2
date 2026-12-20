@@ -12,7 +12,7 @@ pub unsafe extern "C" fn T_PlatRaise(mut plat: *mut plat_t) {
     let mut res: result_e = ok;
     match (*plat).status as ::core::ffi::c_uint {
         0 => {
-            res = T_MovePlane(
+            res = T_MovePlane(&mut GAME, 
                 (*plat).sector,
                 (*plat).speed,
                 (*plat).high,
@@ -62,7 +62,7 @@ pub unsafe extern "C" fn T_PlatRaise(mut plat: *mut plat_t) {
             }
         }
         1 => {
-            res = T_MovePlane(
+            res = T_MovePlane(&mut GAME, 
                 (*plat).sector,
                 (*plat).speed,
                 (*plat).low,
@@ -147,7 +147,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
                 .sector)
                     .floorpic;
                 (*plat).high =
-                    P_FindNextHighestFloor(sec, (*sec).floorheight as ::core::ffi::c_int);
+                    P_FindNextHighestFloor(g, sec, (*sec).floorheight as ::core::ffi::c_int);
                 (*plat).wait = 0 as ::core::ffi::c_int;
                 (*plat).status = up;
                 (*sec).special = 0 as ::core::ffi::c_short;
@@ -272,7 +272,7 @@ pub unsafe extern "C" fn P_AddActivePlat(g: &mut GameState, mut plat: *mut plat_
         }
         i += 1;
     }
-    I_Error(
+    I_Error(g, 
         b"P_AddActivePlat: no more plats!\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
     );
@@ -292,7 +292,7 @@ pub unsafe extern "C" fn P_RemoveActivePlat(g: &mut GameState, mut plat: *mut pl
         }
         i += 1;
     }
-    I_Error(
+    I_Error(g, 
         b"P_RemoveActivePlat: can't find plat!\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
     );

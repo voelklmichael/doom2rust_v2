@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::m_argv::{M_CheckParmWithArgs, M_ParmExists};
 use crate::src::m_misc::{M_StrToInt, M_snprintf, M_vsnprintf};
-use crate::src::game::{GAME, GameState};
+use crate::src::game::{GameState};
 extern "C" {
     fn strtol(
         __nptr: *const ::core::ffi::c_char,
@@ -70,7 +70,7 @@ pub unsafe extern "C" fn I_Tactile(
     mut total: ::core::ffi::c_int,
 ) {
 }
-unsafe extern "C" fn AutoAllocMemory(
+unsafe extern "C" fn AutoAllocMemory(g: &mut GameState, 
     mut size: *mut ::core::ffi::c_int,
     mut default_ram: ::core::ffi::c_int,
     mut min_ram: ::core::ffi::c_int,
@@ -79,7 +79,7 @@ unsafe extern "C" fn AutoAllocMemory(
     zonemem = ::core::ptr::null_mut::<byte>();
     while zonemem.is_null() {
         if default_ram < min_ram {
-            I_Error(
+            I_Error(g, 
                 b"Unable to allocate %i MiB of RAM for zone\0" as *const u8
                     as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
                 default_ram,
@@ -110,7 +110,7 @@ pub unsafe extern "C" fn I_ZoneBase(g: &mut GameState, mut size: *mut ::core::ff
         default_ram = DEFAULT_RAM;
         min_ram = MIN_RAM;
     }
-    zonemem = AutoAllocMemory(size, default_ram, min_ram);
+    zonemem = AutoAllocMemory(g, size, default_ram, min_ram);
     printf(
         b"zone memory: %p, %x allocated for zone\n\0" as *const u8 as *const ::core::ffi::c_char,
         zonemem,
@@ -230,19 +230,19 @@ unsafe extern "C" fn ZenityErrorBox(mut message: *mut ::core::ffi::c_char) -> ::
     return result;
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_Error(mut error: *mut ::core::ffi::c_char, mut args: ...) {
+pub unsafe extern "C" fn I_Error(g: &mut GameState, mut error: *mut ::core::ffi::c_char, mut args: ...) {
     let mut msgbuf: [::core::ffi::c_char; 512] = [0; 512];
     let mut argptr: ::core::ffi::VaListImpl;
     let mut entry: *mut atexit_listentry_t = ::core::ptr::null_mut::<atexit_listentry_t>();
     let mut exit_gui_popup: boolean = 0;
-    if GAME.i_system.already_quitting != 0 {
+    if g.i_system.already_quitting != 0 {
         fprintf(
             stderr,
             b"Warning: recursive call to I_Error detected.\n\0" as *const u8
                 as *const ::core::ffi::c_char,
         );
     } else {
-        GAME.i_system.already_quitting = true_0 as boolean;
+        g.i_system.already_quitting = true_0 as boolean;
     }
     argptr = args.clone();
     vfprintf(stderr, error, argptr.as_va_list());
@@ -260,14 +260,14 @@ pub unsafe extern "C" fn I_Error(mut error: *mut ::core::ffi::c_char, mut args: 
         error,
         argptr.as_va_list(),
     );
-    entry = GAME.i_system.exit_funcs;
+    entry = g.i_system.exit_funcs;
     while !entry.is_null() {
         if (*entry).run_on_error != 0 {
             (*entry).func.expect("non-null function pointer")();
         }
         entry = (*entry).next;
     }
-    exit_gui_popup = (M_ParmExists(&mut GAME, 
+    exit_gui_popup = (M_ParmExists(g, 
         b"-nogui\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) == 0) as ::core::ffi::c_int as boolean;
     if exit_gui_popup != 0 && I_ConsoleStdout() == 0 {

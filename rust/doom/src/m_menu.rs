@@ -819,7 +819,7 @@ pub unsafe extern "C" fn M_DrawReadThis1() {
                 b"HELP\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
         }
         _ => {
-            I_Error(
+            I_Error(&mut GAME, 
                 b"Unhandled game version\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
             );

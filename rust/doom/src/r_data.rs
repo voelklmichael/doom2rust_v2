@@ -109,7 +109,7 @@ pub unsafe extern "C" fn R_GenerateComposite(g: &mut GameState, mut texnum: ::co
         i += 1;
         patch = patch.offset(1);
     }
-    Z_ChangeTag2(
+    Z_ChangeTag2(g, 
         block as *mut ::core::ffi::c_void,
         PU_CACHE as ::core::ffi::c_int,
         b"r_data.c\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -188,7 +188,7 @@ pub unsafe extern "C" fn R_GenerateLookup(g: &mut GameState, mut texnum: ::core:
             if *g.r_data.texturecompositesize.offset(texnum as isize)
                 > 0x10000 as ::core::ffi::c_int - (*texture).height as ::core::ffi::c_int
             {
-                I_Error(
+                I_Error(g, 
                     b"R_GenerateLookup: texture %i is >64k\0" as *const u8
                         as *const ::core::ffi::c_char
                         as *mut ::core::ffi::c_char,
@@ -413,7 +413,7 @@ pub unsafe extern "C" fn R_InitTextures(g: &mut GameState) {
         }
         offset = *directory;
         if offset > maxoff {
-            I_Error(
+            I_Error(g, 
                 b"R_InitTextures: bad texture directory\0" as *const u8
                     as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             );
@@ -449,7 +449,7 @@ pub unsafe extern "C" fn R_InitTextures(g: &mut GameState) {
             (*patch).originy = (*mpatch).originy;
             (*patch).patch = *patchlookup.offset((*mpatch).patch as isize);
             if (*patch).patch == -(1 as ::core::ffi::c_int) {
-                I_Error(
+                I_Error(g, 
                     b"R_InitTextures: Missing patch in texture %s\0" as *const u8
                         as *const ::core::ffi::c_char
                         as *mut ::core::ffi::c_char,
@@ -614,7 +614,7 @@ pub unsafe extern "C" fn R_FlatNumForName(g: &mut GameState,
             name as *const ::core::ffi::c_void,
             8 as size_t,
         );
-        I_Error(
+        I_Error(g, 
             b"R_FlatNumForName: %s not found\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             &raw mut namet as *mut ::core::ffi::c_char,
@@ -654,7 +654,7 @@ pub unsafe extern "C" fn R_TextureNumForName(g: &mut GameState,
     let mut i: ::core::ffi::c_int = 0;
     i = R_CheckTextureNumForName(g, name);
     if i == -(1 as ::core::ffi::c_int) {
-        I_Error(
+        I_Error(g, 
             b"R_TextureNumForName: %s not found\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             name,
