@@ -241,10 +241,7 @@ pub unsafe extern "C" fn R_InitTextures(g: &mut GameState) {
     let mut temp2: ::core::ffi::c_int = 0;
     let mut temp3: ::core::ffi::c_int = 0;
     name[8 as ::core::ffi::c_int as usize] = 0 as ::core::ffi::c_char;
-    names = W_CacheLumpName(g, 
-        b"PNAMES\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        PU_STATIC as ::core::ffi::c_int,
-    ) as *mut ::core::ffi::c_char;
+    names = W_CacheLumpName(g, "PNAMES", PU_STATIC as ::core::ffi::c_int) as *mut ::core::ffi::c_char;
     nummappatches = *(names as *mut ::core::ffi::c_int);
     name_p = names.offset(4 as ::core::ffi::c_int as isize);
     patchlookup = Z_Malloc(g, 
@@ -261,34 +258,20 @@ pub unsafe extern "C" fn R_InitTextures(g: &mut GameState) {
             ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t,
         );
         *patchlookup.offset(i as isize) =
-            W_CheckNumForName(g, &raw mut name as *mut ::core::ffi::c_char);
+            W_CheckNumForName(g, crate::src::cstr::as_str(&raw mut name as *mut ::core::ffi::c_char));
         i += 1;
     }
-    W_ReleaseLumpName(g, 
-        b"PNAMES\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    );
-    maptex1 = W_CacheLumpName(g, 
-        b"TEXTURE1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        PU_STATIC as ::core::ffi::c_int,
-    ) as *mut ::core::ffi::c_int;
+    W_ReleaseLumpName(g, "PNAMES");
+    maptex1 = W_CacheLumpName(g, "TEXTURE1", PU_STATIC as ::core::ffi::c_int) as *mut ::core::ffi::c_int;
     maptex = maptex1;
     numtextures1 = *maptex;
-    maxoff = W_LumpLength(g.alias(), W_GetNumForName(g, 
-        b"TEXTURE1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) as ::core::ffi::c_uint);
+    maxoff = W_LumpLength(g.alias(), W_GetNumForName(g, "TEXTURE1") as ::core::ffi::c_uint);
     directory = maptex.offset(1 as ::core::ffi::c_int as isize);
-    if W_CheckNumForName(g, 
-        b"TEXTURE2\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) != -(1 as ::core::ffi::c_int)
+    if W_CheckNumForName(g, "TEXTURE2") != -(1 as ::core::ffi::c_int)
     {
-        maptex2 = W_CacheLumpName(g, 
-            b"TEXTURE2\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            PU_STATIC as ::core::ffi::c_int,
-        ) as *mut ::core::ffi::c_int;
+        maptex2 = W_CacheLumpName(g, "TEXTURE2", PU_STATIC as ::core::ffi::c_int) as *mut ::core::ffi::c_int;
         numtextures2 = *maptex2;
-        maxoff2 = W_LumpLength(g.alias(), W_GetNumForName(g, 
-            b"TEXTURE2\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        ) as ::core::ffi::c_uint);
+        maxoff2 = W_LumpLength(g.alias(), W_GetNumForName(g, "TEXTURE2") as ::core::ffi::c_uint);
     } else {
         maptex2 = ::core::ptr::null_mut::<::core::ffi::c_int>();
         numtextures2 = 0 as ::core::ffi::c_int;
@@ -340,12 +323,8 @@ pub unsafe extern "C" fn R_InitTextures(g: &mut GameState) {
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut fixed_t;
     totalwidth = 0 as ::core::ffi::c_int;
-    temp1 = W_GetNumForName(g, 
-        b"S_START\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    );
-    temp2 = W_GetNumForName(g, 
-        b"S_END\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) - 1 as ::core::ffi::c_int;
+    temp1 = W_GetNumForName(g, "S_START");
+    temp2 = W_GetNumForName(g, "S_END") - 1 as ::core::ffi::c_int;
     temp3 = (temp2 - temp1 + 63 as ::core::ffi::c_int) / 64 as ::core::ffi::c_int
         + (g.r_data.numtextures + 63 as ::core::ffi::c_int) / 64 as ::core::ffi::c_int;
     if I_ConsoleStdout() != 0 {
@@ -437,13 +416,9 @@ pub unsafe extern "C" fn R_InitTextures(g: &mut GameState) {
         directory = directory.offset(1);
     }
     Z_Free(g, patchlookup as *mut ::core::ffi::c_void);
-    W_ReleaseLumpName(g, 
-        b"TEXTURE1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    );
+    W_ReleaseLumpName(g, "TEXTURE1");
     if !maptex2.is_null() {
-        W_ReleaseLumpName(g, 
-            b"TEXTURE2\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        );
+        W_ReleaseLumpName(g, "TEXTURE2");
     }
     i = 0 as ::core::ffi::c_int;
     while i < g.r_data.numtextures {
@@ -467,12 +442,8 @@ pub unsafe extern "C" fn R_InitTextures(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn R_InitFlats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    g.r_data.firstflat = W_GetNumForName(g, 
-        b"F_START\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) + 1 as ::core::ffi::c_int;
-    g.r_data.lastflat = W_GetNumForName(g, 
-        b"F_END\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) - 1 as ::core::ffi::c_int;
+    g.r_data.firstflat = W_GetNumForName(g, "F_START") + 1 as ::core::ffi::c_int;
+    g.r_data.lastflat = W_GetNumForName(g, "F_END") - 1 as ::core::ffi::c_int;
     g.r_data.numflats = g.r_data.lastflat - g.r_data.firstflat + 1 as ::core::ffi::c_int;
     g.r_data.flattranslation = Z_Malloc(g.alias(), 
         ((g.r_data.numflats + 1 as ::core::ffi::c_int) as usize)
@@ -491,12 +462,8 @@ pub unsafe extern "C" fn R_InitFlats(g: &mut GameState) {
 pub unsafe extern "C" fn R_InitSpriteLumps(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut patch: *mut patch_t = ::core::ptr::null_mut::<patch_t>();
-    g.r_data.firstspritelump = W_GetNumForName(g, 
-        b"S_START\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) + 1 as ::core::ffi::c_int;
-    g.r_data.lastspritelump = W_GetNumForName(g, 
-        b"S_END\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) - 1 as ::core::ffi::c_int;
+    g.r_data.firstspritelump = W_GetNumForName(g, "S_START") + 1 as ::core::ffi::c_int;
+    g.r_data.lastspritelump = W_GetNumForName(g, "S_END") - 1 as ::core::ffi::c_int;
     g.r_data.numspritelumps = g.r_data.lastspritelump - g.r_data.firstspritelump + 1 as ::core::ffi::c_int;
     g.r_data.spritewidth = Z_Malloc(g.alias(), 
         (g.r_data.numspritelumps as usize).wrapping_mul(::core::mem::size_of::<fixed_t>() as usize)
@@ -534,9 +501,7 @@ pub unsafe extern "C" fn R_InitSpriteLumps(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn R_InitColormaps(g: &mut GameState) {
     let mut lump: ::core::ffi::c_int = 0;
-    lump = W_GetNumForName(g, 
-        b"COLORMAP\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    );
+    lump = W_GetNumForName(g, "COLORMAP");
     g.r_data.colormaps = W_CacheLumpNum(g, lump, PU_STATIC as ::core::ffi::c_int) as *mut lighttable_t;
 }
 #[no_mangle]
@@ -555,7 +520,7 @@ pub unsafe extern "C" fn R_FlatNumForName(g: &mut GameState,
 ) -> ::core::ffi::c_int {
     let mut i: ::core::ffi::c_int = 0;
     let mut namet: [::core::ffi::c_char; 9] = [0; 9];
-    i = W_CheckNumForName(g, name);
+    i = W_CheckNumForName(g, crate::src::cstr::as_str(name));
     if i == -(1 as ::core::ffi::c_int) {
         namet[8 as ::core::ffi::c_int as usize] = 0 as ::core::ffi::c_char;
         ::core::ptr::copy_nonoverlapping((name as *const ::core::ffi::c_void) as *const u8, (&raw mut namet as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void) as *mut u8, (8 as size_t) as usize);

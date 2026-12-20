@@ -364,7 +364,12 @@ pub unsafe fn format_c(fmt: *const c_char, args: &[CArg]) -> String {
 pub fn leak_cstr(s: &str) -> *mut c_char {
     ::std::ffi::CString::new(s.replace('\0', "")).unwrap_or_default().into_raw()
 }
-/// Borrow a C string as `&str` (lossy: invalid UTF-8 yields an empty string).
+/// Borrow a C string as `&str`; stops at the first invalid UTF-8 byte (so ASCII names that are
+/// followed by garbage, e.g. unterminated 8 byte lump names, still work).
 pub unsafe fn as_str<'a>(p: *const c_char) -> &'a str {
-    ::core::ffi::CStr::from_ptr(p).to_str().unwrap_or("")
+    let b = ::core::ffi::CStr::from_ptr(p).to_bytes();
+    match ::core::str::from_utf8(b) {
+        Ok(s) => s,
+        Err(e) => ::core::str::from_utf8_unchecked(&b[..e.valid_up_to()]),
+    }
 }

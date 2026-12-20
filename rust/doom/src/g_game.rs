@@ -963,9 +963,7 @@ pub unsafe extern "C" fn G_ExitLevel(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn G_SecretExitLevel(g: &mut GameState) {
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
-        && W_CheckNumForName(g, 
-            b"map31\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        ) < 0 as ::core::ffi::c_int
+        && W_CheckNumForName(g, "map31") < 0 as ::core::ffi::c_int
     {
         g.g_game.secretexit = false_0 as boolean;
     } else {
@@ -1628,7 +1626,7 @@ pub unsafe extern "C" fn G_DoPlayDemo(g: &mut GameState) {
     let mut map: ::core::ffi::c_int = 0;
     let mut demoversion: ::core::ffi::c_int = 0;
     g.g_game.gameaction = ga_nothing;
-    g.g_game.demo_p = W_CacheLumpName(g.alias(), g.g_game.defdemoname, PU_STATIC as ::core::ffi::c_int) as *mut byte;
+    g.g_game.demo_p = W_CacheLumpName(g.alias(), crate::src::cstr::as_str(g.g_game.defdemoname), PU_STATIC as ::core::ffi::c_int) as *mut byte;
     g.g_game.demobuffer = g.g_game.demo_p;
     let fresh24 = g.g_game.demo_p;
     g.g_game.demo_p = g.g_game.demo_p.offset(1);
@@ -1716,7 +1714,7 @@ pub unsafe extern "C" fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
         I_Error(g.alias(), &::std::format!("timed {} gametics in {} realtics ({:.6} fps)", g.d_loop.gametic, realtics, fps as ::core::ffi::c_double));
     }
     if g.g_game.demoplayback != 0 {
-        W_ReleaseLumpName(g.alias(), g.g_game.defdemoname);
+        W_ReleaseLumpName(g.alias(), crate::src::cstr::as_str(g.g_game.defdemoname));
         g.g_game.demoplayback = false_0 as boolean;
         g.g_game.netdemo = false_0 as boolean;
         g.g_game.netgame = false_0 as boolean;

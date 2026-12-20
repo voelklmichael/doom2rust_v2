@@ -137,10 +137,7 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
     if g.g_game.gamestate as ::core::ffi::c_uint != oldgamestate as ::core::ffi::c_uint
         && g.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        I_SetPalette(g.alias(), W_CacheLumpName(g, 
-            b"PLAYPAL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            PU_CACHE as ::core::ffi::c_int,
-        ) as *mut byte);
+        I_SetPalette(g.alias(), W_CacheLumpName(g, "PLAYPAL", PU_CACHE as ::core::ffi::c_int) as *mut byte);
     }
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && oldgamestate as ::core::ffi::c_uint
@@ -178,10 +175,7 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
         V_DrawPatchDirect(g.alias(), 
             g.r_draw.viewwindowx + (g.r_draw.scaledviewwidth - 68 as ::core::ffi::c_int) / 2 as ::core::ffi::c_int,
             y,
-            W_CacheLumpName(g, 
-                b"M_PAUSE\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-                PU_CACHE as ::core::ffi::c_int,
-            ) as *mut patch_t,
+            W_CacheLumpName(g, "M_PAUSE", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
         );
     }
     M_Drawer(g);
@@ -358,7 +352,7 @@ pub unsafe extern "C" fn D_PageDrawer(g: &mut GameState) {
     V_DrawPatch(g.alias(), 
         0 as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
-        W_CacheLumpName(g.alias(), g.d_main.pagename, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
+        W_CacheLumpName(g.alias(), crate::src::cstr::as_str(g.d_main.pagename), PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
     );
 }
 #[no_mangle]
@@ -456,9 +450,7 @@ pub unsafe extern "C" fn D_DoAdvanceDemo(g: &mut GameState) {
             g.d_main.pagename,
             b"TITLEPIC\0" as *const u8 as *const ::core::ffi::c_char,
         ) == 0
-        && W_CheckNumForName(g, 
-            b"titlepic\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        ) < 0 as ::core::ffi::c_int
+        && W_CheckNumForName(g, "titlepic") < 0 as ::core::ffi::c_int
     {
         g.d_main.pagename =
             b"INTERPIC\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
@@ -601,14 +593,10 @@ pub unsafe extern "C" fn D_IdentifyVersion(g: &mut GameState) {
         })
     }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        if W_CheckNumForName(g, 
-            b"E4M1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        ) > 0 as ::core::ffi::c_int
+        if W_CheckNumForName(g, "E4M1") > 0 as ::core::ffi::c_int
         {
             g.doomstat.gamemode = retail;
-        } else if W_CheckNumForName(g, 
-            b"E3M1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        ) > 0 as ::core::ffi::c_int
+        } else if W_CheckNumForName(g, "E3M1") > 0 as ::core::ffi::c_int
         {
             g.doomstat.gamemode = registered;
         } else {
@@ -625,13 +613,9 @@ pub unsafe extern "C" fn D_IdentifyVersion(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_SetGameDescription(g: &mut GameState) {
-    let mut is_freedoom: boolean = (W_CheckNumForName(g, 
-        b"FREEDOOM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int
+    let mut is_freedoom: boolean = (W_CheckNumForName(g, "FREEDOOM") >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int
         as boolean;
-    let mut is_freedm: boolean = (W_CheckNumForName(g, 
-        b"FREEDM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
+    let mut is_freedm: boolean = (W_CheckNumForName(g, "FREEDM") >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
     g.doomstat.gamedescription =
         b"Unknown\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     if (if g.doomstat.gamemission as ::core::ffi::c_uint
@@ -864,10 +848,7 @@ unsafe extern "C" fn D_Endoom(g: &mut GameState) {
     {
         return;
     }
-    endoom = W_CacheLumpName(g, 
-        b"ENDOOM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        PU_STATIC as ::core::ffi::c_int,
-    ) as *mut byte;
+    endoom = W_CacheLumpName(g, "ENDOOM", PU_STATIC as ::core::ffi::c_int) as *mut byte;
     I_Endoom(endoom);
     ::std::process::exit(0);
 }
@@ -958,9 +939,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     W_CheckCorrectIWAD(g, doom);
     D_IdentifyVersion(g);
     InitGameVersion(g);
-    if W_CheckNumForName(g, 
-        b"dmenupic\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) >= 0 as ::core::ffi::c_int
+    if W_CheckNumForName(g, "dmenupic") >= 0 as ::core::ffi::c_int
     {
         ::std::print!("BFG Edition: Using workarounds as needed.\n");
         g.d_main.bfgedition = true_0 as boolean;
@@ -1046,10 +1025,8 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         {
             i = 0 as ::core::ffi::c_int;
             while i < 23 as ::core::ffi::c_int {
-                if W_CheckNumForName(g, 
-                    &raw mut *(&raw mut name as *mut [::core::ffi::c_char; 8]).offset(i as isize)
-                        as *mut ::core::ffi::c_char,
-                ) < 0 as ::core::ffi::c_int
+                if W_CheckNumForName(g, crate::src::cstr::as_str(&raw mut *(&raw mut name as *mut [::core::ffi::c_char; 8]).offset(i as isize)
+                        as *mut ::core::ffi::c_char)) < 0 as ::core::ffi::c_int
                 {
                     I_Error(g, &::std::format!("\nThis is not the registered version."));
                 }
@@ -1057,24 +1034,16 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
             }
         }
     }
-    if W_CheckNumForName(g, 
-        b"SS_START\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) >= 0 as ::core::ffi::c_int
-        || W_CheckNumForName(g, 
-            b"FF_END\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        ) >= 0 as ::core::ffi::c_int
+    if W_CheckNumForName(g, "SS_START") >= 0 as ::core::ffi::c_int
+        || W_CheckNumForName(g, "FF_END") >= 0 as ::core::ffi::c_int
     {
         I_PrintDivider();
         ::std::print!(" WARNING: The loaded WAD file contains modified sprites or\n floor textures. You may want to use the '-merge' command\n line option instead of '-file'.\n");
     }
     I_PrintStartupBanner(g.doomstat.gamedescription);
     PrintDehackedBanners(g);
-    if W_CheckNumForName(g, 
-        b"FREEDOOM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) >= 0 as ::core::ffi::c_int
-        && W_CheckNumForName(g, 
-            b"FREEDM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        ) < 0 as ::core::ffi::c_int
+    if W_CheckNumForName(g, "FREEDOOM") >= 0 as ::core::ffi::c_int
+        && W_CheckNumForName(g, "FREEDM") < 0 as ::core::ffi::c_int
     {
         ::std::print!(" WARNING: You are playing using one of the Freedoom IWAD\n files, which might not work in this port. See this page\n for more information on how to play using Freedoom:\n http://www.chocolate-doom.org/wiki/index.php/Freedoom\n");
         I_PrintDivider();
@@ -1168,9 +1137,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     ::std::print!("ST_Init: Init status bar.\n");
     ST_Init(g);
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
-        && W_CheckNumForName(g, 
-            b"map01\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        ) < 0 as ::core::ffi::c_int
+        && W_CheckNumForName(g, "map01") < 0 as ::core::ffi::c_int
     {
         g.d_main.storedemo = true_0 as boolean;
     }

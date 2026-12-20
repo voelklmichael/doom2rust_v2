@@ -449,17 +449,11 @@ pub unsafe extern "C" fn V_DrawShadowedPatch(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_LoadTintTable(g: &mut GameState) {
-    g.v_video.tinttable = W_CacheLumpName(g, 
-        b"TINTTAB\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        PU_STATIC as ::core::ffi::c_int,
-    ) as *mut byte;
+    g.v_video.tinttable = W_CacheLumpName(g, "TINTTAB", PU_STATIC as ::core::ffi::c_int) as *mut byte;
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_LoadXlaTable(g: &mut GameState) {
-    g.v_video.xlatab = W_CacheLumpName(g, 
-        b"XLATAB\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        PU_STATIC as ::core::ffi::c_int,
-    ) as *mut byte;
+    g.v_video.xlatab = W_CacheLumpName(g, "XLATAB", PU_STATIC as ::core::ffi::c_int) as *mut byte;
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_DrawBlock(g: &mut GameState, 
@@ -687,10 +681,7 @@ pub unsafe extern "C" fn V_ScreenShot(g: &mut GameState, mut format: *mut ::core
         g.i_video.I_VideoBuffer,
         SCREENWIDTH,
         SCREENHEIGHT,
-        W_CacheLumpName(g, 
-            b"PLAYPAL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            PU_CACHE as ::core::ffi::c_int,
-        ) as *mut byte,
+        W_CacheLumpName(g, "PLAYPAL", PU_CACHE as ::core::ffi::c_int) as *mut byte,
     );
 }
 #[no_mangle]

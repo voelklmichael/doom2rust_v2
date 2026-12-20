@@ -101,9 +101,7 @@ pub unsafe extern "C" fn R_InitSpriteDefs(g: &mut GameState, mut namelist: *mut 
                     as ::core::ffi::c_int
                     - '0' as i32;
                 if g.doomstat.modifiedgame != 0 {
-                    patched = W_GetNumForName(g.alias(), 
-                        &raw mut (*g.w_wad.lumpinfo.offset(l as isize)).name as *mut ::core::ffi::c_char,
-                    );
+                    patched = W_GetNumForName(g.alias(), crate::src::cstr::as_str(&raw mut (*g.w_wad.lumpinfo.offset(l as isize)).name as *mut ::core::ffi::c_char));
                 } else {
                     patched = l;
                 }

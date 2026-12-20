@@ -720,7 +720,7 @@ unsafe extern "C" fn ST_loadCallback(g: &mut GameState,
     mut lumpname: *mut ::core::ffi::c_char,
     mut variable: *mut *mut patch_t,
 ) {
-    *variable = W_CacheLumpName(g, lumpname, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
+    *variable = W_CacheLumpName(g, crate::src::cstr::as_str(lumpname), PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
 }
 #[no_mangle]
 pub unsafe extern "C" fn ST_loadGraphics(g: &mut GameState) {
@@ -730,16 +730,14 @@ pub unsafe extern "C" fn ST_loadGraphics(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn ST_loadData(g: &mut GameState) {
-    g.st_stuff.lu_palette = W_GetNumForName(g, 
-        b"PLAYPAL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    );
+    g.st_stuff.lu_palette = W_GetNumForName(g, "PLAYPAL");
     ST_loadGraphics(g);
 }
 unsafe extern "C" fn ST_unloadCallback(g: &mut GameState, 
     mut lumpname: *mut ::core::ffi::c_char,
     mut variable: *mut *mut patch_t,
 ) {
-    W_ReleaseLumpName(g, lumpname);
+    W_ReleaseLumpName(g, crate::src::cstr::as_str(lumpname));
     *variable = ::core::ptr::null_mut::<patch_t>();
 }
 #[no_mangle]

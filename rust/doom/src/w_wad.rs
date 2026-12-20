@@ -165,36 +165,45 @@ pub unsafe extern "C" fn W_AddFile(g: &mut GameState, mut filename: *mut ::core:
 pub unsafe extern "C" fn W_NumLumps() -> ::core::ffi::c_int {
     return numlumps as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn W_CheckNumForName(g: &mut GameState, 
-    mut name: *mut ::core::ffi::c_char,
-) -> ::core::ffi::c_int {
-    let mut lump_p: *mut lumpinfo_t = ::core::ptr::null_mut::<lumpinfo_t>();
-    let mut i: ::core::ffi::c_int = 0;
+/// strncasecmp(lump_name, name, 8) == 0 for a (possibly unterminated) 8 byte lump name.
+fn lumpname_matches(lump: &[::core::ffi::c_char; 8], name: &[u8]) -> bool {
+    for i in 0..8 {
+        let a = (lump[i] as u8).to_ascii_lowercase();
+        let b = name.get(i).copied().unwrap_or(0).to_ascii_lowercase();
+        if a != b {
+            return false;
+        }
+        if a == 0 {
+            return true;
+        }
+    }
+    true
+}
+pub fn W_LumpNameHash_str(s: &str) -> ::core::ffi::c_uint {
+    let mut result: ::core::ffi::c_uint = 5381;
+    for &c in s.as_bytes().iter().take(8) {
+        if c == 0 {
+            break;
+        }
+        result = result << 5 ^ result ^ c.to_ascii_uppercase() as ::core::ffi::c_uint;
+    }
+    result
+}
+pub unsafe fn W_CheckNumForName(g: &mut GameState, name: &str) -> ::core::ffi::c_int {
+    let nb = name.as_bytes();
     if !g.w_wad.lumphash.is_null() {
-        let mut hash: ::core::ffi::c_int = 0;
-        hash = W_LumpNameHash(name).wrapping_rem(numlumps) as ::core::ffi::c_int;
-        lump_p = *g.w_wad.lumphash.offset(hash as isize);
+        let hash = W_LumpNameHash_str(name).wrapping_rem(numlumps) as ::core::ffi::c_int;
+        let mut lump_p = *g.w_wad.lumphash.offset(hash as isize);
         while !lump_p.is_null() {
-            if crate::src::cstr::strncasecmp(
-                &raw mut (*lump_p).name as *mut ::core::ffi::c_char,
-                name,
-                8 as size_t,
-            ) == 0
-            {
+            if lumpname_matches(&(*lump_p).name, nb) {
                 return lump_p.offset_from(g.w_wad.lumpinfo) as ::core::ffi::c_long as ::core::ffi::c_int;
             }
             lump_p = (*lump_p).next;
         }
     } else {
-        i = numlumps.wrapping_sub(1 as ::core::ffi::c_uint) as ::core::ffi::c_int;
+        let mut i = numlumps.wrapping_sub(1 as ::core::ffi::c_uint) as ::core::ffi::c_int;
         while i >= 0 as ::core::ffi::c_int {
-            if crate::src::cstr::strncasecmp(
-                &raw mut (*g.w_wad.lumpinfo.offset(i as isize)).name as *mut ::core::ffi::c_char,
-                name,
-                8 as size_t,
-            ) == 0
-            {
+            if lumpname_matches(&(*g.w_wad.lumpinfo.offset(i as isize)).name, nb) {
                 return i;
             }
             i -= 1;
@@ -202,12 +211,10 @@ pub unsafe extern "C" fn W_CheckNumForName(g: &mut GameState,
     }
     return -(1 as ::core::ffi::c_int);
 }
-#[no_mangle]
-pub unsafe extern "C" fn W_GetNumForName(g: &mut GameState, mut name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int {
-    let mut i: ::core::ffi::c_int = 0;
-    i = W_CheckNumForName(g, name);
+pub unsafe fn W_GetNumForName(g: &mut GameState, name: &str) -> ::core::ffi::c_int {
+    let i = W_CheckNumForName(g, name);
     if i < 0 as ::core::ffi::c_int {
-        I_Error(g, &::std::format!("W_GetNumForName: {} not found!", ::std::ffi::CStr::from_ptr(name).to_string_lossy()));
+        I_Error(g, &::std::format!("W_GetNumForName: {} not found!", name));
     }
     return i;
 }
@@ -273,9 +280,8 @@ pub unsafe extern "C" fn W_CacheLumpNum(g: &mut GameState,
     }
     return result as *mut ::core::ffi::c_void;
 }
-#[no_mangle]
-pub unsafe extern "C" fn W_CacheLumpName(g: &mut GameState, 
-    mut name: *mut ::core::ffi::c_char,
+pub unsafe fn W_CacheLumpName(g: &mut GameState, 
+    name: &str,
     mut tag: ::core::ffi::c_int,
 ) -> *mut ::core::ffi::c_void {
     return W_CacheLumpNum(g.alias(), W_GetNumForName(g, name), tag);
@@ -296,8 +302,7 @@ pub unsafe extern "C" fn W_ReleaseLumpNum(g: &mut GameState, mut lumpnum: ::core
         );
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn W_ReleaseLumpName(g: &mut GameState, mut name: *mut ::core::ffi::c_char) {
+pub unsafe fn W_ReleaseLumpName(g: &mut GameState, name: &str) {
     W_ReleaseLumpNum(g.alias(), W_GetNumForName(g, name));
 }
 #[no_mangle]
@@ -340,7 +345,7 @@ pub unsafe extern "C" fn W_CheckCorrectIWAD(g: &mut GameState, mut mission: Game
     {
         if mission as ::core::ffi::c_uint != g.w_wad.unique_lumps[i as usize].mission as ::core::ffi::c_uint
         {
-            lumpnum = W_CheckNumForName(g.alias(), g.w_wad.unique_lumps[i as usize].lumpname);
+            lumpnum = W_CheckNumForName(g.alias(), crate::src::cstr::as_str(g.w_wad.unique_lumps[i as usize].lumpname));
             if lumpnum >= 0 as ::core::ffi::c_int {
                 I_Error(g.alias(), &::std::format!("\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.", D_SuggestGameName(g.w_wad.unique_lumps[i as usize].mission, indetermined), ::std::ffi::CStr::from_ptr(PROGRAM_PREFIX.as_ptr()).to_string_lossy(), ::std::ffi::CStr::from_ptr(D_GameMissionString(mission)).to_string_lossy(), ::std::ffi::CStr::from_ptr(PROGRAM_PREFIX.as_ptr()).to_string_lossy(), ::std::ffi::CStr::from_ptr(D_GameMissionString(g.w_wad.unique_lumps[i as usize].mission)).to_string_lossy()));
             }

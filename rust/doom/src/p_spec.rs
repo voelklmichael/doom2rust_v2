@@ -122,7 +122,7 @@ pub unsafe extern "C" fn P_InitPicAnims(g: &mut GameState) {
                 (*g.p_spec.lastanim).basepic = R_TextureNumForName(g, startname);
                 current_block_13 = 11650488183268122163;
             }
-        } else if W_CheckNumForName(g, startname) == -(1 as ::core::ffi::c_int) {
+        } else if W_CheckNumForName(g, crate::src::cstr::as_str(startname)) == -(1 as ::core::ffi::c_int) {
             current_block_13 = 12237857397564741460;
         } else {
             (*g.p_spec.lastanim).picnum = R_FlatNumForName(g, endname);

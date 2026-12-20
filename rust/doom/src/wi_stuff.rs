@@ -1817,9 +1817,7 @@ unsafe extern "C" fn WI_loadUnloadData(g: &mut GameState, mut callback: load_cal
         b"WISCRT2\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut g.wi_stuff.sp_secret,
     );
-    if W_CheckNumForName(g, 
-        b"WIOBJ\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) >= 0 as ::core::ffi::c_int
+    if W_CheckNumForName(g, "WIOBJ") >= 0 as ::core::ffi::c_int
     {
         if g.g_game.netgame != 0 && g.g_game.deathmatch == 0 {
             callback.expect("non-null function pointer")(g.alias(), 
@@ -1910,7 +1908,7 @@ unsafe extern "C" fn WI_loadCallback(g: &mut GameState,
     mut name: *mut ::core::ffi::c_char,
     mut variable: *mut *mut patch_t,
 ) {
-    *variable = W_CacheLumpName(g, name, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
+    *variable = W_CacheLumpName(g, crate::src::cstr::as_str(name), PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
 }
 #[no_mangle]
 pub unsafe extern "C" fn WI_loadData(g: &mut GameState) {
@@ -1933,20 +1931,14 @@ pub unsafe extern "C" fn WI_loadData(g: &mut GameState) {
     WI_loadUnloadData(g, Some(
         WI_loadCallback as unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_char, *mut *mut patch_t) -> (),
     ));
-    g.wi_stuff.star = W_CacheLumpName(g, 
-        b"STFST01\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        PU_STATIC as ::core::ffi::c_int,
-    ) as *mut patch_t;
-    g.wi_stuff.bstar = W_CacheLumpName(g, 
-        b"STFDEAD0\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        PU_STATIC as ::core::ffi::c_int,
-    ) as *mut patch_t;
+    g.wi_stuff.star = W_CacheLumpName(g, "STFST01", PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
+    g.wi_stuff.bstar = W_CacheLumpName(g, "STFDEAD0", PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
 }
 unsafe extern "C" fn WI_unloadCallback(g: &mut GameState, 
     mut name: *mut ::core::ffi::c_char,
     mut variable: *mut *mut patch_t,
 ) {
-    W_ReleaseLumpName(g, name);
+    W_ReleaseLumpName(g, crate::src::cstr::as_str(name));
     *variable = ::core::ptr::null_mut::<patch_t>();
 }
 #[no_mangle]
