@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::doomstat::{gamemode, gameversion};
 use crate::src::g_game::{G_ExitLevel};
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedMul};
@@ -1279,7 +1278,7 @@ pub unsafe extern "C" fn A_Explode(mut thingy: *mut mobj_t) {
     );
 }
 unsafe extern "C" fn CheckBossEnd(mut motype: mobjtype_t) -> boolean {
-    if (gameversion as ::core::ffi::c_uint)
+    if (GAME.doomstat.gameversion as ::core::ffi::c_uint)
         < exe_ultimate as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         if GAME.g_game.gamemap != 8 as ::core::ffi::c_int {
@@ -1347,7 +1346,7 @@ pub unsafe extern "C" fn A_BossDeath(mut mo: *mut mobj_t) {
         specialdata: ::core::ptr::null_mut::<::core::ffi::c_void>(),
     };
     let mut i: ::core::ffi::c_int = 0;
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         if GAME.g_game.gamemap != 7 as ::core::ffi::c_int {
             return;
         }
@@ -1388,7 +1387,7 @@ pub unsafe extern "C" fn A_BossDeath(mut mo: *mut mobj_t) {
         }
         th = (*th).next as *mut thinker_t;
     }
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         if GAME.g_game.gamemap == 7 as ::core::ffi::c_int {
             if (*mo).type_0 as ::core::ffi::c_uint
                 == MT_FATSO as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -1625,7 +1624,7 @@ pub unsafe extern "C" fn A_SpawnFly(mut mo: *mut mobj_t) {
 #[no_mangle]
 pub unsafe extern "C" fn A_PlayerScream(mut mo: *mut mobj_t) {
     let mut sound: ::core::ffi::c_int = sfx_pldeth as ::core::ffi::c_int;
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         && (*mo).health < -(50 as ::core::ffi::c_int)
     {
         sound = sfx_pdiehi as ::core::ffi::c_int;

@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::doomstat::{gamemode};
 use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel};
 use crate::src::i_system::{I_Error};
 use crate::src::p_ceilng::{EV_DoCeiling};
@@ -17,11 +16,11 @@ pub unsafe extern "C" fn P_InitSwitchList() {
     let mut index: ::core::ffi::c_int = 0;
     let mut episode: ::core::ffi::c_int = 0;
     episode = 1 as ::core::ffi::c_int;
-    if gamemode as ::core::ffi::c_uint == registered as ::core::ffi::c_int as ::core::ffi::c_uint
-        || gamemode as ::core::ffi::c_uint == retail as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == registered as ::core::ffi::c_int as ::core::ffi::c_uint
+        || GAME.doomstat.gamemode as ::core::ffi::c_uint == retail as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         episode = 2 as ::core::ffi::c_int;
-    } else if gamemode as ::core::ffi::c_uint
+    } else if GAME.doomstat.gamemode as ::core::ffi::c_uint
         == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         episode = 3 as ::core::ffi::c_int;

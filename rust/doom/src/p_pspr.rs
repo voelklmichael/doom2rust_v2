@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::doomstat::{gamemode};
 use crate::src::m_fixed::{FixedMul};
 use crate::src::m_random::{P_Random};
 use crate::src::p_enemy::{P_NoiseAlert};
@@ -104,13 +103,13 @@ pub unsafe extern "C" fn P_CheckAmmo(mut player: *mut player_t) -> boolean {
     loop {
         if (*player).weaponowned[wp_plasma as ::core::ffi::c_int as usize] != 0
             && (*player).ammo[am_cell as ::core::ffi::c_int as usize] != 0
-            && gamemode as ::core::ffi::c_uint
+            && GAME.doomstat.gamemode as ::core::ffi::c_uint
                 != shareware as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             (*player).pendingweapon = wp_plasma;
         } else if (*player).weaponowned[wp_supershotgun as ::core::ffi::c_int as usize] != 0
             && (*player).ammo[am_shell as ::core::ffi::c_int as usize] > 2 as ::core::ffi::c_int
-            && gamemode as ::core::ffi::c_uint
+            && GAME.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             (*player).pendingweapon = wp_supershotgun;
@@ -132,7 +131,7 @@ pub unsafe extern "C" fn P_CheckAmmo(mut player: *mut player_t) -> boolean {
             (*player).pendingweapon = wp_missile;
         } else if (*player).weaponowned[wp_bfg as ::core::ffi::c_int as usize] != 0
             && (*player).ammo[am_cell as ::core::ffi::c_int as usize] > 40 as ::core::ffi::c_int
-            && gamemode as ::core::ffi::c_uint
+            && GAME.doomstat.gamemode as ::core::ffi::c_uint
                 != shareware as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             (*player).pendingweapon = wp_bfg;

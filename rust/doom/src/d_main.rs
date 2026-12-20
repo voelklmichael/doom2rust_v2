@@ -4,7 +4,6 @@ use crate::src::d_event::{D_PopEvent};
 use crate::src::d_iwad::{D_FindIWAD, D_SaveGameIWADName};
 use crate::src::d_loop::{D_StartGameLoop, NetUpdate, TryRunTics};
 use crate::src::d_net::{D_CheckNetGame, D_ConnectNetGame};
-use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::f_finale::{F_Drawer};
 use crate::src::f_wipe::{wipe_EndScreen, wipe_ScreenWipe, wipe_StartScreen};
 use crate::src::g_game::{G_BeginRecording, G_CheckDemoStatus, G_DeferedPlayDemo, G_InitNew, G_LoadGame, G_RecordDemo, G_Responder, G_TimeDemo, G_VanillaVersionCode, consoleplayer, deathmatch, timelimit};
@@ -424,9 +423,9 @@ pub unsafe extern "C" fn D_DoAdvanceDemo() {
     GAME.g_game.usergame = false_0 as boolean;
     GAME.g_game.paused = false_0 as boolean;
     GAME.g_game.gameaction = ga_nothing;
-    if gameversion as ::core::ffi::c_uint
+    if GAME.doomstat.gameversion as ::core::ffi::c_uint
         == exe_ultimate as ::core::ffi::c_int as ::core::ffi::c_uint
-        || gameversion as ::core::ffi::c_uint
+        || GAME.doomstat.gameversion as ::core::ffi::c_uint
             == exe_final as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         GAME.d_main.demosequence = (GAME.d_main.demosequence + 1 as ::core::ffi::c_int) % 7 as ::core::ffi::c_int;
@@ -435,7 +434,7 @@ pub unsafe extern "C" fn D_DoAdvanceDemo() {
     }
     match GAME.d_main.demosequence {
         0 => {
-            if gamemode as ::core::ffi::c_uint
+            if GAME.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 GAME.d_main.pagetic = TICRATE * 11 as ::core::ffi::c_int;
@@ -445,7 +444,7 @@ pub unsafe extern "C" fn D_DoAdvanceDemo() {
             GAME.g_game.gamestate = GS_DEMOSCREEN;
             GAME.d_main.pagename = b"TITLEPIC\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char;
-            if gamemode as ::core::ffi::c_uint
+            if GAME.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 S_StartMusic(mus_dm2ttl as ::core::ffi::c_int);
@@ -471,7 +470,7 @@ pub unsafe extern "C" fn D_DoAdvanceDemo() {
         }
         4 => {
             GAME.g_game.gamestate = GS_DEMOSCREEN;
-            if gamemode as ::core::ffi::c_uint
+            if GAME.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 GAME.d_main.pagetic = TICRATE * 11 as ::core::ffi::c_int;
@@ -480,7 +479,7 @@ pub unsafe extern "C" fn D_DoAdvanceDemo() {
                 S_StartMusic(mus_dm2ttl as ::core::ffi::c_int);
             } else {
                 GAME.d_main.pagetic = 200 as ::core::ffi::c_int;
-                if gamemode as ::core::ffi::c_uint
+                if GAME.doomstat.gamemode as ::core::ffi::c_uint
                     == retail as ::core::ffi::c_int as ::core::ffi::c_uint
                 {
                     GAME.d_main.pagename = b"CREDIT\0" as *const u8 as *const ::core::ffi::c_char
@@ -604,7 +603,7 @@ unsafe extern "C" fn SetMissionForPackName(mut pack_name: *mut ::core::ffi::c_ch
             .wrapping_div(::core::mem::size_of::<C2RustUnnamed_4ec6a346>() as usize)
     {
         if strcasecmp(pack_name, packs[i as usize].name) == 0 {
-            gamemission = packs[i as usize].mission as GameMission_t;
+            GAME.doomstat.gamemission = packs[i as usize].mission as GameMission_t;
             return;
         }
         i += 1;
@@ -629,7 +628,7 @@ unsafe extern "C" fn SetMissionForPackName(mut pack_name: *mut ::core::ffi::c_ch
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_IdentifyVersion() {
-    if gamemission as ::core::ffi::c_uint == none as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemission as ::core::ffi::c_uint == none as ::core::ffi::c_int as ::core::ffi::c_uint {
         let mut i: ::core::ffi::c_uint = 0;
         i = 0 as ::core::ffi::c_uint;
         while i < numlumps {
@@ -639,7 +638,7 @@ pub unsafe extern "C" fn D_IdentifyVersion() {
                 8 as size_t,
             ) == 0
             {
-                gamemission = doom2;
+                GAME.doomstat.gamemission = doom2;
                 break;
             } else if strncasecmp(
                 &raw mut (*GAME.w_wad.lumpinfo.offset(i as isize)).name as *mut ::core::ffi::c_char,
@@ -647,30 +646,30 @@ pub unsafe extern "C" fn D_IdentifyVersion() {
                 8 as size_t,
             ) == 0
             {
-                gamemission = doom;
+                GAME.doomstat.gamemission = doom;
                 break;
             } else {
                 i = i.wrapping_add(1);
             }
         }
-        if gamemission as ::core::ffi::c_uint == none as ::core::ffi::c_int as ::core::ffi::c_uint {
+        if GAME.doomstat.gamemission as ::core::ffi::c_uint == none as ::core::ffi::c_int as ::core::ffi::c_uint {
             I_Error(
                 b"Unknown or invalid IWAD file.\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
             );
         }
     }
-    if (if gamemission as ::core::ffi::c_uint
+    if (if GAME.doomstat.gamemission as ::core::ffi::c_uint
         == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         doom as ::core::ffi::c_int as ::core::ffi::c_uint
     } else {
-        (if gamemission as ::core::ffi::c_uint
+        (if GAME.doomstat.gamemission as ::core::ffi::c_uint
             == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
         } else {
-            gamemission as ::core::ffi::c_uint
+            GAME.doomstat.gamemission as ::core::ffi::c_uint
         })
     }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
     {
@@ -678,18 +677,18 @@ pub unsafe extern "C" fn D_IdentifyVersion() {
             b"E4M1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) > 0 as ::core::ffi::c_int
         {
-            gamemode = retail;
+            GAME.doomstat.gamemode = retail;
         } else if W_CheckNumForName(
             b"E3M1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) > 0 as ::core::ffi::c_int
         {
-            gamemode = registered;
+            GAME.doomstat.gamemode = registered;
         } else {
-            gamemode = shareware;
+            GAME.doomstat.gamemode = shareware;
         }
     } else {
         let mut p: ::core::ffi::c_int = 0;
-        gamemode = commercial;
+        GAME.doomstat.gamemode = commercial;
         p = M_CheckParmWithArgs(
             b"-pack\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             1 as ::core::ffi::c_int,
@@ -710,17 +709,17 @@ pub unsafe extern "C" fn D_SetGameDescription() {
     ) >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
     GAME.doomstat.gamedescription =
         b"Unknown\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
-    if (if gamemission as ::core::ffi::c_uint
+    if (if GAME.doomstat.gamemission as ::core::ffi::c_uint
         == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         doom as ::core::ffi::c_int as ::core::ffi::c_uint
     } else {
-        (if gamemission as ::core::ffi::c_uint
+        (if GAME.doomstat.gamemission as ::core::ffi::c_uint
             == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
         } else {
-            gamemission as ::core::ffi::c_uint
+            GAME.doomstat.gamemission as ::core::ffi::c_uint
         })
     }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
     {
@@ -729,21 +728,21 @@ pub unsafe extern "C" fn D_SetGameDescription() {
                 b"Freedoom: Phase 1\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
             );
-        } else if gamemode as ::core::ffi::c_uint
+        } else if GAME.doomstat.gamemode as ::core::ffi::c_uint
             == retail as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             GAME.doomstat.gamedescription = GetGameName(
                 b"The Ultimate DOOM\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
             );
-        } else if gamemode as ::core::ffi::c_uint
+        } else if GAME.doomstat.gamemode as ::core::ffi::c_uint
             == registered as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             GAME.doomstat.gamedescription = GetGameName(
                 b"DOOM Registered\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
             );
-        } else if gamemode as ::core::ffi::c_uint
+        } else if GAME.doomstat.gamemode as ::core::ffi::c_uint
             == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             GAME.doomstat.gamedescription = GetGameName(
@@ -762,17 +761,17 @@ pub unsafe extern "C" fn D_SetGameDescription() {
                     as *mut ::core::ffi::c_char,
             );
         }
-    } else if (if gamemission as ::core::ffi::c_uint
+    } else if (if GAME.doomstat.gamemission as ::core::ffi::c_uint
         == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         doom as ::core::ffi::c_int as ::core::ffi::c_uint
     } else {
-        (if gamemission as ::core::ffi::c_uint
+        (if GAME.doomstat.gamemission as ::core::ffi::c_uint
             == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
         } else {
-            gamemission as ::core::ffi::c_uint
+            GAME.doomstat.gamemission as ::core::ffi::c_uint
         })
     }) == doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
     {
@@ -780,17 +779,17 @@ pub unsafe extern "C" fn D_SetGameDescription() {
             b"DOOM 2: Hell on Earth\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
-    } else if (if gamemission as ::core::ffi::c_uint
+    } else if (if GAME.doomstat.gamemission as ::core::ffi::c_uint
         == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         doom as ::core::ffi::c_int as ::core::ffi::c_uint
     } else {
-        (if gamemission as ::core::ffi::c_uint
+        (if GAME.doomstat.gamemission as ::core::ffi::c_uint
             == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
         } else {
-            gamemission as ::core::ffi::c_uint
+            GAME.doomstat.gamemission as ::core::ffi::c_uint
         })
     }) == pack_plut as ::core::ffi::c_int as ::core::ffi::c_uint
     {
@@ -798,17 +797,17 @@ pub unsafe extern "C" fn D_SetGameDescription() {
             b"DOOM 2: Plutonia Experiment\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
-    } else if (if gamemission as ::core::ffi::c_uint
+    } else if (if GAME.doomstat.gamemission as ::core::ffi::c_uint
         == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         doom as ::core::ffi::c_int as ::core::ffi::c_uint
     } else {
-        (if gamemission as ::core::ffi::c_uint
+        (if GAME.doomstat.gamemission as ::core::ffi::c_uint
             == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
         } else {
-            gamemission as ::core::ffi::c_uint
+            GAME.doomstat.gamemission as ::core::ffi::c_uint
         })
     }) == pack_tnt as ::core::ffi::c_int as ::core::ffi::c_uint
     {
@@ -863,7 +862,7 @@ unsafe extern "C" fn InitGameVersion() {
                 GAME.d_main.gameversions[i as usize].cmdline,
             ) == 0
             {
-                gameversion = GAME.d_main.gameversions[i as usize].version;
+                GAME.doomstat.gameversion = GAME.d_main.gameversions[i as usize].version;
                 break;
             } else {
                 i += 1;
@@ -886,48 +885,48 @@ unsafe extern "C" fn InitGameVersion() {
                 *GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
             );
         }
-    } else if gamemission as ::core::ffi::c_uint
+    } else if GAME.doomstat.gamemission as ::core::ffi::c_uint
         == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        gameversion = exe_chex;
-    } else if gamemission as ::core::ffi::c_uint
+        GAME.doomstat.gameversion = exe_chex;
+    } else if GAME.doomstat.gamemission as ::core::ffi::c_uint
         == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        gameversion = exe_hacx;
-    } else if gamemode as ::core::ffi::c_uint
+        GAME.doomstat.gameversion = exe_hacx;
+    } else if GAME.doomstat.gamemode as ::core::ffi::c_uint
         == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
-        || gamemode as ::core::ffi::c_uint
+        || GAME.doomstat.gamemode as ::core::ffi::c_uint
             == registered as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        gameversion = exe_doom_1_9;
-    } else if gamemode as ::core::ffi::c_uint == retail as ::core::ffi::c_int as ::core::ffi::c_uint
+        GAME.doomstat.gameversion = exe_doom_1_9;
+    } else if GAME.doomstat.gamemode as ::core::ffi::c_uint == retail as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        gameversion = exe_ultimate;
-    } else if gamemode as ::core::ffi::c_uint
+        GAME.doomstat.gameversion = exe_ultimate;
+    } else if GAME.doomstat.gamemode as ::core::ffi::c_uint
         == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        if gamemission as ::core::ffi::c_uint == doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
+        if GAME.doomstat.gamemission as ::core::ffi::c_uint == doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            gameversion = exe_doom_1_9;
+            GAME.doomstat.gameversion = exe_doom_1_9;
         } else {
-            gameversion = exe_final;
+            GAME.doomstat.gameversion = exe_final;
         }
     }
-    if (gameversion as ::core::ffi::c_uint)
+    if (GAME.doomstat.gameversion as ::core::ffi::c_uint)
         < exe_ultimate as ::core::ffi::c_int as ::core::ffi::c_uint
-        && gamemode as ::core::ffi::c_uint == retail as ::core::ffi::c_int as ::core::ffi::c_uint
+        && GAME.doomstat.gamemode as ::core::ffi::c_uint == retail as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        gamemode = registered;
+        GAME.doomstat.gamemode = registered;
     }
-    if (gameversion as ::core::ffi::c_uint) < exe_final as ::core::ffi::c_int as ::core::ffi::c_uint
-        && gamemode as ::core::ffi::c_uint
+    if (GAME.doomstat.gameversion as ::core::ffi::c_uint) < exe_final as ::core::ffi::c_int as ::core::ffi::c_uint
+        && GAME.doomstat.gamemode as ::core::ffi::c_uint
             == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
-        && (gamemission as ::core::ffi::c_uint
+        && (GAME.doomstat.gamemission as ::core::ffi::c_uint
             == pack_tnt as ::core::ffi::c_int as ::core::ffi::c_uint
-            || gamemission as ::core::ffi::c_uint
+            || GAME.doomstat.gamemission as ::core::ffi::c_uint
                 == pack_plut as ::core::ffi::c_int as ::core::ffi::c_uint)
     {
-        gamemission = doom2;
+        GAME.doomstat.gamemission = doom2;
     }
 }
 #[no_mangle]
@@ -936,7 +935,7 @@ pub unsafe extern "C" fn PrintGameVersion() {
     i = 0 as ::core::ffi::c_int;
     while !GAME.d_main.gameversions[i as usize].description.is_null() {
         if GAME.d_main.gameversions[i as usize].version as ::core::ffi::c_uint
-            == gameversion as ::core::ffi::c_uint
+            == GAME.doomstat.gameversion as ::core::ffi::c_uint
         {
             printf(
                 b"Emulating the behavior of the '%s' executable.\n\0" as *const u8
@@ -1066,7 +1065,7 @@ pub unsafe extern "C" fn D_DoomMain() {
             | (1 as ::core::ffi::c_int) << pack_plut as ::core::ffi::c_int
             | (1 as ::core::ffi::c_int) << pack_chex as ::core::ffi::c_int
             | (1 as ::core::ffi::c_int) << pack_hacx as ::core::ffi::c_int,
-        &raw mut gamemission,
+        &raw mut GAME.doomstat.gamemission,
     );
     if GAME.d_main.iwadfile.is_null() {
         I_Error(
@@ -1148,7 +1147,7 @@ pub unsafe extern "C" fn D_DoomMain() {
     );
     W_GenerateHashTable();
     D_SetGameDescription();
-    GAME.d_main.savegamedir = M_GetSaveGameDir(D_SaveGameIWADName(gamemission));
+    GAME.d_main.savegamedir = M_GetSaveGameDir(D_SaveGameIWADName(GAME.doomstat.gamemission));
     if GAME.doomstat.modifiedgame != 0 {
         let mut name: [[::core::ffi::c_char; 8]; 23] = [
             ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m1\0\0\0\0"),
@@ -1176,14 +1175,14 @@ pub unsafe extern "C" fn D_DoomMain() {
             ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"spida1d1"),
         ];
         let mut i: ::core::ffi::c_int = 0;
-        if gamemode as ::core::ffi::c_uint == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
+        if GAME.doomstat.gamemode as ::core::ffi::c_uint == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             I_Error(
                 b"\nYou cannot -file with the shareware version. Register!\0" as *const u8
                     as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             );
         }
-        if gamemode as ::core::ffi::c_uint
+        if GAME.doomstat.gamemode as ::core::ffi::c_uint
             == registered as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             i = 0 as ::core::ffi::c_int;
@@ -1282,7 +1281,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         1 as ::core::ffi::c_int,
     );
     if p != 0 {
-        if gamemode as ::core::ffi::c_uint
+        if GAME.doomstat.gamemode as ::core::ffi::c_uint
             == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             GAME.d_main.startmap = atoi(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
@@ -1341,7 +1340,7 @@ pub unsafe extern "C" fn D_DoomMain() {
     HU_Init();
     printf(b"ST_Init: Init status bar.\n\0" as *const u8 as *const ::core::ffi::c_char);
     ST_Init();
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         && W_CheckNumForName(
             b"map01\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) < 0 as ::core::ffi::c_int

@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{consoleplayer};
 use crate::src::hu_lib::{HUlib_addCharToTextLine, HUlib_addMessageToSText, HUlib_drawIText, HUlib_drawSText, HUlib_drawTextLine, HUlib_eraseIText, HUlib_eraseSText, HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText, HUlib_resetIText};
 use crate::src::m_misc::{M_StringCopy};
@@ -71,16 +70,16 @@ pub unsafe extern "C" fn HU_Start() {
         &raw mut GAME.hu_stuff.hu_font as *mut *mut patch_t,
         HU_FONTSTART,
     );
-    match if gamemission as ::core::ffi::c_uint
+    match if GAME.doomstat.gamemission as ::core::ffi::c_uint
         == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         doom as ::core::ffi::c_int as ::core::ffi::c_uint
-    } else if gamemission as ::core::ffi::c_uint
+    } else if GAME.doomstat.gamemission as ::core::ffi::c_uint
         == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
     } else {
-        gamemission as ::core::ffi::c_uint
+        GAME.doomstat.gamemission as ::core::ffi::c_uint
     } {
         0 => {
             s = GAME.hu_stuff.mapnames[((GAME.g_game.gameepisode - 1 as ::core::ffi::c_int) * 9 as ::core::ffi::c_int
@@ -103,7 +102,7 @@ pub unsafe extern "C" fn HU_Start() {
                 as *mut ::core::ffi::c_char;
         }
     }
-    if gameversion as ::core::ffi::c_uint == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gameversion as ::core::ffi::c_uint == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint {
         s = GAME.hu_stuff.mapnames[(GAME.g_game.gamemap - 1 as ::core::ffi::c_int) as usize];
     }
     s = s;
@@ -213,7 +212,7 @@ pub unsafe extern "C" fn HU_Ticker() {
                                 GAME.hu_stuff.message_nottobefuckedwith = true_0 as boolean;
                                 GAME.hu_stuff.message_on = true_0 as boolean;
                                 GAME.hu_stuff.message_counter = HU_MSGTIMEOUT;
-                                if gamemode as ::core::ffi::c_uint
+                                if GAME.doomstat.gamemode as ::core::ffi::c_uint
                                     == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
                                 {
                                     S_StartSound(

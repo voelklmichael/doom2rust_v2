@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::doomstat::{gamemode};
 use crate::src::g_game::{G_DeathMatchSpawnPlayer, consoleplayer, deathmatch};
 use crate::src::i_system::{I_GetMemoryValue};
 use crate::src::m_argv::{M_CheckParm};
@@ -330,7 +329,7 @@ pub unsafe extern "C" fn P_LoadThings(mut lump: ::core::ffi::c_int) {
     i = 0 as ::core::ffi::c_int;
     while i < numthings {
         spawn = true_0 as boolean;
-        if gamemode as ::core::ffi::c_uint
+        if GAME.doomstat.gamemode as ::core::ffi::c_uint
             != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             let mut current_block_5: u64;
@@ -819,7 +818,7 @@ pub unsafe extern "C" fn P_SetupLevel(
         PU_PURGELEVEL as ::core::ffi::c_int - 1 as ::core::ffi::c_int,
     );
     P_InitThinkers();
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         if map < 10 as ::core::ffi::c_int {
             snprintf(
                 &raw mut lumpname as *mut ::core::ffi::c_char,

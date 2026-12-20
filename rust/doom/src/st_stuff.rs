@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{G_DeferedInitNew, consoleplayer, deathmatch};
 use crate::src::i_video::{I_SetPalette};
 use crate::src::m_cheat::{cht_CheckCheat, cht_GetParam};
@@ -124,9 +123,9 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
                 (*GAME.st_stuff.plyr).message = b"Music Change\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
                 cht_GetParam(&raw mut GAME.st_stuff.cheat_mus, &raw mut buf as *mut ::core::ffi::c_char);
-                if gamemode as ::core::ffi::c_uint
+                if GAME.doomstat.gamemode as ::core::ffi::c_uint
                     == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
-                    || (gameversion as ::core::ffi::c_uint)
+                    || (GAME.doomstat.gameversion as ::core::ffi::c_uint)
                         < exe_ultimate as ::core::ffi::c_int as ::core::ffi::c_uint
                 {
                     musnum = mus_runnin as ::core::ffi::c_int
@@ -168,31 +167,31 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
                         S_ChangeMusic(musnum, 1 as ::core::ffi::c_int);
                     }
                 }
-            } else if (if gamemission as ::core::ffi::c_uint
+            } else if (if GAME.doomstat.gamemission as ::core::ffi::c_uint
                 == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 doom as ::core::ffi::c_int as ::core::ffi::c_uint
             } else {
-                (if gamemission as ::core::ffi::c_uint
+                (if GAME.doomstat.gamemission as ::core::ffi::c_uint
                     == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
                 {
                     doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
                 } else {
-                    gamemission as ::core::ffi::c_uint
+                    GAME.doomstat.gamemission as ::core::ffi::c_uint
                 })
             }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
                 && cht_CheckCheat(&raw mut GAME.st_stuff.cheat_noclip, (*ev).data2 as ::core::ffi::c_char) != 0
-                || (if gamemission as ::core::ffi::c_uint
+                || (if GAME.doomstat.gamemission as ::core::ffi::c_uint
                     == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
                 {
                     doom as ::core::ffi::c_int as ::core::ffi::c_uint
                 } else {
-                    (if gamemission as ::core::ffi::c_uint
+                    (if GAME.doomstat.gamemission as ::core::ffi::c_uint
                         == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
                     {
                         doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
                     } else {
-                        gamemission as ::core::ffi::c_uint
+                        GAME.doomstat.gamemission as ::core::ffi::c_uint
                     })
                 }) != doom as ::core::ffi::c_int as ::core::ffi::c_uint
                     && cht_CheckCheat(
@@ -273,7 +272,7 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
                 &raw mut GAME.st_stuff.cheat_clev,
                 &raw mut buf_1 as *mut ::core::ffi::c_char,
             );
-            if gamemode as ::core::ffi::c_uint
+            if GAME.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 epsd = 1 as ::core::ffi::c_int;
@@ -285,7 +284,7 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
                 epsd = buf_1[0 as ::core::ffi::c_int as usize] as ::core::ffi::c_int - '0' as i32;
                 map = buf_1[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int - '0' as i32;
             }
-            if gameversion as ::core::ffi::c_uint
+            if GAME.doomstat.gameversion as ::core::ffi::c_uint
                 == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 epsd = 1 as ::core::ffi::c_int;
@@ -296,25 +295,25 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
             if map < 1 as ::core::ffi::c_int {
                 return false_0 as boolean;
             }
-            if gamemode as ::core::ffi::c_uint
+            if GAME.doomstat.gamemode as ::core::ffi::c_uint
                 == retail as ::core::ffi::c_int as ::core::ffi::c_uint
                 && (epsd > 4 as ::core::ffi::c_int || map > 9 as ::core::ffi::c_int)
             {
                 return false_0 as boolean;
             }
-            if gamemode as ::core::ffi::c_uint
+            if GAME.doomstat.gamemode as ::core::ffi::c_uint
                 == registered as ::core::ffi::c_int as ::core::ffi::c_uint
                 && (epsd > 3 as ::core::ffi::c_int || map > 9 as ::core::ffi::c_int)
             {
                 return false_0 as boolean;
             }
-            if gamemode as ::core::ffi::c_uint
+            if GAME.doomstat.gamemode as ::core::ffi::c_uint
                 == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
                 && (epsd > 1 as ::core::ffi::c_int || map > 9 as ::core::ffi::c_int)
             {
                 return false_0 as boolean;
             }
-            if gamemode as ::core::ffi::c_uint
+            if GAME.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
                 && (epsd > 1 as ::core::ffi::c_int || map > 40 as ::core::ffi::c_int)
             {
@@ -544,7 +543,7 @@ pub unsafe extern "C" fn ST_doPaletteStuff() {
     } else {
         palette = 0 as ::core::ffi::c_int;
     }
-    if gameversion as ::core::ffi::c_uint == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.doomstat.gameversion as ::core::ffi::c_uint == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint
         && palette >= STARTREDPALS
         && palette < STARTREDPALS + NUMREDPALS
     {

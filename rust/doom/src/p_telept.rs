@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::doomstat::{gameversion};
 use crate::src::p_map::{P_TeleportMove};
 use crate::src::p_mobj::{P_MobjThinker, P_SpawnMobj};
 use crate::src::s_sound::{S_StartSound};
@@ -55,7 +54,7 @@ pub unsafe extern "C" fn EV_Teleport(
                             if P_TeleportMove(thing, (*m).x, (*m).y) == 0 {
                                 return 0 as ::core::ffi::c_int;
                             }
-                            if gameversion as ::core::ffi::c_uint
+                            if GAME.doomstat.gameversion as ::core::ffi::c_uint
                                 != exe_final as ::core::ffi::c_int as ::core::ffi::c_uint
                             {
                                 (*thing).z = (*thing).floorz;
