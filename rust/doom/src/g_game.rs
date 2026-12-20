@@ -683,7 +683,7 @@ pub unsafe extern "C" fn G_Ticker() {
                 G_DoWorldDone();
             }
             9 => {
-                V_ScreenShot(
+                V_ScreenShot(&mut GAME, 
                     b"DOOM%02i.%s\0" as *const u8 as *const ::core::ffi::c_char
                         as *mut ::core::ffi::c_char,
                 );
@@ -764,9 +764,9 @@ pub unsafe extern "C" fn G_Ticker() {
                     1 => {
                         GAME.g_game.paused ^= 1 as boolean;
                         if GAME.g_game.paused != 0 {
-                            S_PauseSound();
+                            S_PauseSound(&mut GAME);
                         } else {
-                            S_ResumeSound();
+                            S_ResumeSound(&mut GAME);
                         }
                     }
                     2 => {
@@ -962,7 +962,7 @@ pub unsafe extern "C" fn G_CheckSpot(
         MT_TFOG,
     );
     if GAME.g_game.players[GAME.g_game.consoleplayer as usize].viewz != 1 as ::core::ffi::c_int {
-        S_StartSound(
+        S_StartSound(&mut GAME, 
             mo as *mut ::core::ffi::c_void,
             sfx_telept as ::core::ffi::c_int,
         );
@@ -1207,7 +1207,7 @@ pub unsafe extern "C" fn G_DoCompleted() {
     GAME.g_game.gamestate = GS_INTERMISSION;
     GAME.g_game.viewactive = false_0 as boolean;
     GAME.am_map.automapactive = false_0 as boolean;
-    StatCopy(&raw mut GAME.g_game.wminfo);
+    StatCopy(GAME.alias(), &raw mut GAME.g_game.wminfo);
     WI_Start(&raw mut GAME.g_game.wminfo);
 }
 #[no_mangle]
@@ -1411,7 +1411,7 @@ pub unsafe extern "C" fn G_InitNew(
     let mut i: ::core::ffi::c_int = 0;
     if GAME.g_game.paused != 0 {
         GAME.g_game.paused = false_0 as boolean;
-        S_ResumeSound();
+        S_ResumeSound(&mut GAME);
     }
     if skill as ::core::ffi::c_int > sk_nightmare as ::core::ffi::c_int {
         skill = sk_nightmare;
@@ -1842,7 +1842,7 @@ pub unsafe extern "C" fn G_DoPlayDemo() {
     GAME.g_game.precache = false_0 as boolean;
     G_InitNew(skill, episode, map);
     GAME.g_game.precache = true_0 as boolean;
-    GAME.g_game.starttime = I_GetTime();
+    GAME.g_game.starttime = I_GetTime(&mut GAME);
     GAME.g_game.usergame = false_0 as boolean;
     GAME.g_game.demoplayback = true_0 as boolean;
 }
@@ -1862,7 +1862,7 @@ pub unsafe extern "C" fn G_CheckDemoStatus() -> boolean {
     if GAME.g_game.timingdemo != 0 {
         let mut fps: ::core::ffi::c_float = 0.;
         let mut realtics: ::core::ffi::c_int = 0;
-        endtime = I_GetTime();
+        endtime = I_GetTime(&mut GAME);
         realtics = endtime - GAME.g_game.starttime;
         fps = GAME.d_loop.gametic as ::core::ffi::c_float * TICRATE as ::core::ffi::c_float
             / realtics as ::core::ffi::c_float;

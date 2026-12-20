@@ -238,7 +238,7 @@ pub unsafe extern "C" fn wipe_StartScreen(
         PU_STATIC as ::core::ffi::c_int,
         NULL,
     ) as *mut byte;
-    I_ReadScreen(GAME.f_wipe.wipe_scr_start);
+    I_ReadScreen(GAME.alias(), GAME.f_wipe.wipe_scr_start);
     return 0 as ::core::ffi::c_int;
 }
 #[no_mangle]
@@ -253,8 +253,8 @@ pub unsafe extern "C" fn wipe_EndScreen(
         PU_STATIC as ::core::ffi::c_int,
         NULL,
     ) as *mut byte;
-    I_ReadScreen(GAME.f_wipe.wipe_scr_end);
-    V_DrawBlock(x, y_0, width, height, GAME.f_wipe.wipe_scr_start);
+    I_ReadScreen(GAME.alias(), GAME.f_wipe.wipe_scr_end);
+    V_DrawBlock(GAME.alias(), x, y_0, width, height, GAME.f_wipe.wipe_scr_start);
     return 0 as ::core::ffi::c_int;
 }
 #[no_mangle]
@@ -342,7 +342,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(
         )
         .expect("non-null function pointer")(width, height, ticks);
     }
-    V_MarkRect(
+    V_MarkRect(&mut GAME, 
         0 as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
         width,

@@ -55,7 +55,7 @@ pub unsafe extern "C" fn STlib_drawNum(mut n: *mut st_number_t, mut refresh: boo
                 as *mut ::core::ffi::c_char,
         );
     }
-    V_CopyRect(
+    V_CopyRect(GAME.alias(), 
         x,
         (*n).y - ST_Y,
         GAME.st_stuff.st_backing_screen,
@@ -69,7 +69,7 @@ pub unsafe extern "C" fn STlib_drawNum(mut n: *mut st_number_t, mut refresh: boo
     }
     x = (*n).x;
     if num == 0 {
-        V_DrawPatch(
+        V_DrawPatch(&mut GAME, 
             x - w,
             (*n).y,
             *(*n).p.offset(0 as ::core::ffi::c_int as isize),
@@ -81,7 +81,7 @@ pub unsafe extern "C" fn STlib_drawNum(mut n: *mut st_number_t, mut refresh: boo
         fresh0 != 0
     } {
         x -= w;
-        V_DrawPatch(
+        V_DrawPatch(&mut GAME, 
             x,
             (*n).y,
             *(*n).p.offset((num % 10 as ::core::ffi::c_int) as isize),
@@ -89,7 +89,7 @@ pub unsafe extern "C" fn STlib_drawNum(mut n: *mut st_number_t, mut refresh: boo
         num /= 10 as ::core::ffi::c_int;
     }
     if neg != 0 {
-        V_DrawPatch(x - 8 as ::core::ffi::c_int, (*n).y, GAME.st_lib.sttminus);
+        V_DrawPatch(GAME.alias(), x - 8 as ::core::ffi::c_int, (*n).y, GAME.st_lib.sttminus);
     }
 }
 #[no_mangle]
@@ -117,7 +117,7 @@ pub unsafe extern "C" fn STlib_updatePercent(
     mut refresh: ::core::ffi::c_int,
 ) {
     if refresh != 0 && *(*per).n.on != 0 {
-        V_DrawPatch((*per).n.x, (*per).n.y, (*per).p);
+        V_DrawPatch(&mut GAME, (*per).n.x, (*per).n.y, (*per).p);
     }
     STlib_updateNum(&raw mut (*per).n, refresh as boolean);
 }
@@ -160,9 +160,9 @@ pub unsafe extern "C" fn STlib_updateMultIcon(mut mi: *mut st_multicon_t, mut re
                         as *mut ::core::ffi::c_char,
                 );
             }
-            V_CopyRect(x, y - ST_Y, GAME.st_stuff.st_backing_screen, w, h, x, y);
+            V_CopyRect(GAME.alias(), x, y - ST_Y, GAME.st_stuff.st_backing_screen, w, h, x, y);
         }
-        V_DrawPatch((*mi).x, (*mi).y, *(*mi).p.offset(*(*mi).inum as isize));
+        V_DrawPatch(&mut GAME, (*mi).x, (*mi).y, *(*mi).p.offset(*(*mi).inum as isize));
         (*mi).oldinum = *(*mi).inum;
     }
 }
@@ -200,9 +200,9 @@ pub unsafe extern "C" fn STlib_updateBinIcon(mut bi: *mut st_binicon_t, mut refr
             );
         }
         if *(*bi).val != 0 {
-            V_DrawPatch((*bi).x, (*bi).y, (*bi).p);
+            V_DrawPatch(&mut GAME, (*bi).x, (*bi).y, (*bi).p);
         } else {
-            V_CopyRect(x, y - ST_Y, GAME.st_stuff.st_backing_screen, w, h, x, y);
+            V_CopyRect(GAME.alias(), x, y - ST_Y, GAME.st_stuff.st_backing_screen, w, h, x, y);
         }
         (*bi).oldval = *(*bi).val;
     }

@@ -109,7 +109,7 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(
     i = 0 as ::core::ffi::c_int;
     while i < GAME.p_switch.numswitches * 2 as ::core::ffi::c_int {
         if GAME.p_switch.switchlist[i as usize] == texTop {
-            S_StartSound(
+            S_StartSound(GAME.alias(), 
                 (*(&raw mut GAME.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
                 sound,
             );
@@ -121,7 +121,7 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(
             }
             return;
         } else if GAME.p_switch.switchlist[i as usize] == texMid {
-            S_StartSound(
+            S_StartSound(GAME.alias(), 
                 (*(&raw mut GAME.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
                 sound,
             );
@@ -133,7 +133,7 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(
             }
             return;
         } else if GAME.p_switch.switchlist[i as usize] == texBot {
-            S_StartSound(
+            S_StartSound(GAME.alias(), 
                 (*(&raw mut GAME.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
                 sound,
             );

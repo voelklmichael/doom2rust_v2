@@ -124,7 +124,7 @@ pub unsafe extern "C" fn T_MoveFloor(mut floor: *mut floormove_t) {
         (*floor).direction,
     );
     if GAME.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
-        S_StartSound(
+        S_StartSound(&mut GAME, 
             &raw mut (*(*floor).sector).soundorg as *mut ::core::ffi::c_void,
             sfx_stnmov as ::core::ffi::c_int,
         );
@@ -149,7 +149,7 @@ pub unsafe extern "C" fn T_MoveFloor(mut floor: *mut floormove_t) {
             }
         }
         P_RemoveThinker(&raw mut (*floor).thinker);
-        S_StartSound(
+        S_StartSound(&mut GAME, 
             &raw mut (*(*floor).sector).soundorg as *mut ::core::ffi::c_void,
             sfx_pstop as ::core::ffi::c_int,
         );

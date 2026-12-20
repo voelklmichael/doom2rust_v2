@@ -473,9 +473,9 @@ pub unsafe extern "C" fn A_Look(mut actor: *mut mobj_t) {
             || (*actor).type_0 as ::core::ffi::c_uint
                 == MT_CYBORG as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            S_StartSound(NULL, sound);
+            S_StartSound(&mut GAME, NULL, sound);
         } else {
-            S_StartSound(actor as *mut ::core::ffi::c_void, sound);
+            S_StartSound(&mut GAME, actor as *mut ::core::ffi::c_void, sound);
         }
     }
     P_SetMobjState(actor, (*(*actor).info).seestate as statenum_t);
@@ -527,7 +527,7 @@ pub unsafe extern "C" fn A_Chase(mut actor: *mut mobj_t) {
     }
     if (*(*actor).info).meleestate != 0 && P_CheckMeleeRange(actor) != 0 {
         if (*(*actor).info).attacksound != 0 {
-            S_StartSound(
+            S_StartSound(&mut GAME, 
                 actor as *mut ::core::ffi::c_void,
                 (*(*actor).info).attacksound,
             );
@@ -560,7 +560,7 @@ pub unsafe extern "C" fn A_Chase(mut actor: *mut mobj_t) {
         P_NewChaseDir(actor);
     }
     if (*(*actor).info).activesound != 0 && P_Random(&mut GAME) < 3 as ::core::ffi::c_int {
-        S_StartSound(
+        S_StartSound(&mut GAME, 
             actor as *mut ::core::ffi::c_void,
             (*(*actor).info).activesound,
         );
@@ -595,7 +595,7 @@ pub unsafe extern "C" fn A_PosAttack(mut actor: *mut mobj_t) {
     A_FaceTarget(actor);
     angle = (*actor).angle as ::core::ffi::c_int;
     slope = P_AimLineAttack(actor, angle as angle_t, MISSILERANGE) as ::core::ffi::c_int;
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         actor as *mut ::core::ffi::c_void,
         sfx_pistol as ::core::ffi::c_int,
     );
@@ -620,7 +620,7 @@ pub unsafe extern "C" fn A_SPosAttack(mut actor: *mut mobj_t) {
     if (*actor).target.is_null() {
         return;
     }
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         actor as *mut ::core::ffi::c_void,
         sfx_shotgn as ::core::ffi::c_int,
     );
@@ -651,7 +651,7 @@ pub unsafe extern "C" fn A_CPosAttack(mut actor: *mut mobj_t) {
     if (*actor).target.is_null() {
         return;
     }
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         actor as *mut ::core::ffi::c_void,
         sfx_shotgn as ::core::ffi::c_int,
     );
@@ -711,7 +711,7 @@ pub unsafe extern "C" fn A_TroopAttack(mut actor: *mut mobj_t) {
     }
     A_FaceTarget(actor);
     if P_CheckMeleeRange(actor) != 0 {
-        S_StartSound(
+        S_StartSound(&mut GAME, 
             actor as *mut ::core::ffi::c_void,
             sfx_claw as ::core::ffi::c_int,
         );
@@ -765,7 +765,7 @@ pub unsafe extern "C" fn A_BruisAttack(mut actor: *mut mobj_t) {
         return;
     }
     if P_CheckMeleeRange(actor) != 0 {
-        S_StartSound(
+        S_StartSound(&mut GAME, 
             actor as *mut ::core::ffi::c_void,
             sfx_claw as ::core::ffi::c_int,
         );
@@ -854,7 +854,7 @@ pub unsafe extern "C" fn A_SkelWhoosh(mut actor: *mut mobj_t) {
         return;
     }
     A_FaceTarget(actor);
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         actor as *mut ::core::ffi::c_void,
         sfx_skeswg as ::core::ffi::c_int,
     );
@@ -869,7 +869,7 @@ pub unsafe extern "C" fn A_SkelFist(mut actor: *mut mobj_t) {
     if P_CheckMeleeRange(actor) != 0 {
         damage = (P_Random(&mut GAME) % 10 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * 6 as ::core::ffi::c_int;
-        S_StartSound(
+        S_StartSound(&mut GAME, 
             actor as *mut ::core::ffi::c_void,
             sfx_skepch as ::core::ffi::c_int,
         );
@@ -951,7 +951,7 @@ pub unsafe extern "C" fn A_VileChase(mut actor: *mut mobj_t) {
                     A_FaceTarget(actor);
                     (*actor).target = temp as *mut mobj_s;
                     P_SetMobjState(actor, S_VILE_HEAL1);
-                    S_StartSound(
+                    S_StartSound(GAME.alias(), 
                         GAME.p_enemy.corpsehit as *mut ::core::ffi::c_void,
                         sfx_slop as ::core::ffi::c_int,
                     );
@@ -972,14 +972,14 @@ pub unsafe extern "C" fn A_VileChase(mut actor: *mut mobj_t) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_VileStart(mut actor: *mut mobj_t) {
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         actor as *mut ::core::ffi::c_void,
         sfx_vilatk as ::core::ffi::c_int,
     );
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_StartFire(mut actor: *mut mobj_t) {
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         actor as *mut ::core::ffi::c_void,
         sfx_flamst as ::core::ffi::c_int,
     );
@@ -987,7 +987,7 @@ pub unsafe extern "C" fn A_StartFire(mut actor: *mut mobj_t) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_FireCrackle(mut actor: *mut mobj_t) {
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         actor as *mut ::core::ffi::c_void,
         sfx_flame as ::core::ffi::c_int,
     );
@@ -1042,7 +1042,7 @@ pub unsafe extern "C" fn A_VileAttack(mut actor: *mut mobj_t) {
     if P_CheckSight(actor, (*actor).target as *mut mobj_t) == 0 {
         return;
     }
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         actor as *mut ::core::ffi::c_void,
         sfx_barexp as ::core::ffi::c_int,
     );
@@ -1067,7 +1067,7 @@ pub unsafe extern "C" fn A_VileAttack(mut actor: *mut mobj_t) {
 #[no_mangle]
 pub unsafe extern "C" fn A_FatRaise(mut actor: *mut mobj_t) {
     A_FaceTarget(actor);
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         actor as *mut ::core::ffi::c_void,
         sfx_manatk as ::core::ffi::c_int,
     );
@@ -1148,7 +1148,7 @@ pub unsafe extern "C" fn A_SkullAttack(mut actor: *mut mobj_t) {
     }
     dest = (*actor).target as *mut mobj_t;
     (*actor).flags |= MF_SKULLFLY as ::core::ffi::c_int;
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         actor as *mut ::core::ffi::c_void,
         (*(*actor).info).attacksound,
     );
@@ -1244,14 +1244,14 @@ pub unsafe extern "C" fn A_Scream(mut actor: *mut mobj_t) {
         || (*actor).type_0 as ::core::ffi::c_uint
             == MT_CYBORG as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        S_StartSound(NULL, sound);
+        S_StartSound(&mut GAME, NULL, sound);
     } else {
-        S_StartSound(actor as *mut ::core::ffi::c_void, sound);
+        S_StartSound(&mut GAME, actor as *mut ::core::ffi::c_void, sound);
     };
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_XScream(mut actor: *mut mobj_t) {
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         actor as *mut ::core::ffi::c_void,
         sfx_slop as ::core::ffi::c_int,
     );
@@ -1259,7 +1259,7 @@ pub unsafe extern "C" fn A_XScream(mut actor: *mut mobj_t) {
 #[no_mangle]
 pub unsafe extern "C" fn A_Pain(mut actor: *mut mobj_t) {
     if (*(*actor).info).painsound != 0 {
-        S_StartSound(
+        S_StartSound(&mut GAME, 
             actor as *mut ::core::ffi::c_void,
             (*(*actor).info).painsound,
         );
@@ -1431,7 +1431,7 @@ pub unsafe extern "C" fn A_BossDeath(mut mo: *mut mobj_t) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_Hoof(mut mo: *mut mobj_t) {
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         mo as *mut ::core::ffi::c_void,
         sfx_hoof as ::core::ffi::c_int,
     );
@@ -1439,7 +1439,7 @@ pub unsafe extern "C" fn A_Hoof(mut mo: *mut mobj_t) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_Metal(mut mo: *mut mobj_t) {
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         mo as *mut ::core::ffi::c_void,
         sfx_metal as ::core::ffi::c_int,
     );
@@ -1447,7 +1447,7 @@ pub unsafe extern "C" fn A_Metal(mut mo: *mut mobj_t) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_BabyMetal(mut mo: *mut mobj_t) {
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         mo as *mut ::core::ffi::c_void,
         sfx_bspwlk as ::core::ffi::c_int,
     );
@@ -1455,21 +1455,21 @@ pub unsafe extern "C" fn A_BabyMetal(mut mo: *mut mobj_t) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_OpenShotgun2(mut player: *mut player_t, mut psp: *mut pspdef_t) {
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         (*player).mo as *mut ::core::ffi::c_void,
         sfx_dbopn as ::core::ffi::c_int,
     );
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_LoadShotgun2(mut player: *mut player_t, mut psp: *mut pspdef_t) {
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         (*player).mo as *mut ::core::ffi::c_void,
         sfx_dbload as ::core::ffi::c_int,
     );
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_CloseShotgun2(mut player: *mut player_t, mut psp: *mut pspdef_t) {
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         (*player).mo as *mut ::core::ffi::c_void,
         sfx_dbcls as ::core::ffi::c_int,
     );
@@ -1499,11 +1499,11 @@ pub unsafe extern "C" fn A_BrainAwake(mut mo: *mut mobj_t) {
         }
         thinker = (*thinker).next as *mut thinker_t;
     }
-    S_StartSound(NULL, sfx_bossit as ::core::ffi::c_int);
+    S_StartSound(&mut GAME, NULL, sfx_bossit as ::core::ffi::c_int);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_BrainPain(mut mo: *mut mobj_t) {
-    S_StartSound(NULL, sfx_bospn as ::core::ffi::c_int);
+    S_StartSound(&mut GAME, NULL, sfx_bospn as ::core::ffi::c_int);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_BrainScream(mut mo: *mut mobj_t) {
@@ -1524,7 +1524,7 @@ pub unsafe extern "C" fn A_BrainScream(mut mo: *mut mobj_t) {
         }
         x += FRACUNIT * 8 as ::core::ffi::c_int;
     }
-    S_StartSound(NULL, sfx_bosdth as ::core::ffi::c_int);
+    S_StartSound(&mut GAME, NULL, sfx_bosdth as ::core::ffi::c_int);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_BrainExplode(mut mo: *mut mobj_t) {
@@ -1563,11 +1563,11 @@ pub unsafe extern "C" fn A_BrainSpit(mut mo: *mut mobj_t) {
     (*newmobj).reactiontime = ((*targ).y as ::core::ffi::c_int - (*mo).y as ::core::ffi::c_int)
         / (*newmobj).momy as ::core::ffi::c_int
         / (*(*newmobj).state).tics;
-    S_StartSound(NULL, sfx_bospit as ::core::ffi::c_int);
+    S_StartSound(&mut GAME, NULL, sfx_bospit as ::core::ffi::c_int);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_SpawnSound(mut mo: *mut mobj_t) {
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         mo as *mut ::core::ffi::c_void,
         sfx_boscub as ::core::ffi::c_int,
     );
@@ -1586,7 +1586,7 @@ pub unsafe extern "C" fn A_SpawnFly(mut mo: *mut mobj_t) {
     }
     targ = P_SubstNullMobj((*mo).target as *mut mobj_t);
     fog = P_SpawnMobj((*targ).x, (*targ).y, (*targ).z, MT_SPAWNFIRE);
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         fog as *mut ::core::ffi::c_void,
         sfx_telept as ::core::ffi::c_int,
     );
@@ -1629,7 +1629,7 @@ pub unsafe extern "C" fn A_PlayerScream(mut mo: *mut mobj_t) {
     {
         sound = sfx_pdiehi as ::core::ffi::c_int;
     }
-    S_StartSound(mo as *mut ::core::ffi::c_void, sound);
+    S_StartSound(&mut GAME, mo as *mut ::core::ffi::c_void, sound);
 }
 
 pub struct PEnemyState {

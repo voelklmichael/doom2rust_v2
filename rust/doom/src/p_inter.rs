@@ -124,7 +124,7 @@ pub unsafe extern "C" fn P_GiveWeapon(
         if player
             == (&raw mut GAME.g_game.players as *mut player_t).offset(GAME.g_game.consoleplayer as isize) as *mut player_t
         {
-            S_StartSound(NULL, sfx_wpnup as ::core::ffi::c_int);
+            S_StartSound(&mut GAME, NULL, sfx_wpnup as ::core::ffi::c_int);
         }
         return false_0 as boolean;
     }
@@ -623,7 +623,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(mut special: *mut mobj_t, mut touch
     (*player).bonuscount += BONUSADD;
     if player == (&raw mut GAME.g_game.players as *mut player_t).offset(GAME.g_game.consoleplayer as isize) as *mut player_t
     {
-        S_StartSound(NULL, sound);
+        S_StartSound(&mut GAME, NULL, sound);
     }
 }
 #[no_mangle]

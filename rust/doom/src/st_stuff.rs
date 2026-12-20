@@ -25,13 +25,13 @@ pub const AM_MSGEXITED: ::core::ffi::c_int = 1634564096;
 #[no_mangle]
 pub unsafe extern "C" fn ST_refreshBackground() {
     if GAME.st_stuff.st_statusbaron != 0 {
-        V_UseBuffer(GAME.st_stuff.st_backing_screen);
-        V_DrawPatch(ST_X, 0 as ::core::ffi::c_int, GAME.st_stuff.sbar);
+        V_UseBuffer(GAME.alias(), GAME.st_stuff.st_backing_screen);
+        V_DrawPatch(GAME.alias(), ST_X, 0 as ::core::ffi::c_int, GAME.st_stuff.sbar);
         if GAME.g_game.netgame != 0 {
-            V_DrawPatch(ST_FX, 0 as ::core::ffi::c_int, GAME.st_stuff.faceback);
+            V_DrawPatch(GAME.alias(), ST_FX, 0 as ::core::ffi::c_int, GAME.st_stuff.faceback);
         }
-        V_RestoreBuffer();
-        V_CopyRect(
+        V_RestoreBuffer(&mut GAME);
+        V_CopyRect(GAME.alias(), 
             ST_X,
             0 as ::core::ffi::c_int,
             GAME.st_stuff.st_backing_screen,
@@ -145,7 +145,7 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
                             as *const ::core::ffi::c_char
                             as *mut ::core::ffi::c_char;
                     } else {
-                        S_ChangeMusic(musnum, 1 as ::core::ffi::c_int);
+                        S_ChangeMusic(&mut GAME, musnum, 1 as ::core::ffi::c_int);
                     }
                 } else {
                     musnum = mus_e1m1 as ::core::ffi::c_int
@@ -164,7 +164,7 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
                             as *const ::core::ffi::c_char
                             as *mut ::core::ffi::c_char;
                     } else {
-                        S_ChangeMusic(musnum, 1 as ::core::ffi::c_int);
+                        S_ChangeMusic(&mut GAME, musnum, 1 as ::core::ffi::c_int);
                     }
                 }
             } else if (if GAME.doomstat.gamemission as ::core::ffi::c_uint
@@ -553,7 +553,7 @@ pub unsafe extern "C" fn ST_doPaletteStuff() {
         GAME.st_stuff.st_palette = palette;
         pal = (W_CacheLumpNum(GAME.alias(), GAME.st_stuff.lu_palette, PU_CACHE as ::core::ffi::c_int) as *mut byte)
             .offset((palette * 768 as ::core::ffi::c_int) as isize);
-        I_SetPalette(pal);
+        I_SetPalette(&mut GAME, pal);
     }
 }
 #[no_mangle]
@@ -1058,7 +1058,7 @@ pub unsafe extern "C" fn ST_Stop() {
     if GAME.st_stuff.st_stopped != 0 {
         return;
     }
-    I_SetPalette(W_CacheLumpNum(GAME.alias(), GAME.st_stuff.lu_palette, PU_CACHE as ::core::ffi::c_int) as *mut byte);
+    I_SetPalette(GAME.alias(), W_CacheLumpNum(GAME.alias(), GAME.st_stuff.lu_palette, PU_CACHE as ::core::ffi::c_int) as *mut byte);
     GAME.st_stuff.st_stopped = true_0 as boolean;
 }
 #[no_mangle]

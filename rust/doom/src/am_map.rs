@@ -1083,7 +1083,7 @@ pub unsafe extern "C" fn AM_drawMarks() {
                     - (FixedMul(GAME.am_map.markpoints[i as usize].y - GAME.am_map.m_y, GAME.am_map.scale_mtof)
                         >> 16 as ::core::ffi::c_int))) as ::core::ffi::c_int;
             if fx >= GAME.am_map.f_x && fx <= GAME.am_map.f_w - w && fy >= GAME.am_map.f_y && fy <= GAME.am_map.f_h - h {
-                V_DrawPatch(fx, fy, GAME.am_map.marknums[i as usize]);
+                V_DrawPatch(GAME.alias(), fx, fy, GAME.am_map.marknums[i as usize]);
             }
         }
         i += 1;
@@ -1110,7 +1110,7 @@ pub unsafe extern "C" fn AM_Drawer() {
     }
     AM_drawCrosshair(XHAIRCOLORS);
     AM_drawMarks();
-    V_MarkRect(GAME.am_map.f_x, GAME.am_map.f_y, GAME.am_map.f_w, GAME.am_map.f_h);
+    V_MarkRect(GAME.alias(), GAME.am_map.f_x, GAME.am_map.f_y, GAME.am_map.f_w, GAME.am_map.f_h);
 }
 unsafe extern "C" fn run_static_initializers() {
     GAME.am_map.cheat_amap = cheatseq_t {

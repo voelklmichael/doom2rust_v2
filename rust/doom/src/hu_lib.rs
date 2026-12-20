@@ -103,7 +103,7 @@ pub unsafe extern "C" fn HUlib_drawTextLine(mut l: *mut hu_textline_t, mut drawc
             if x + w > SCREENWIDTH {
                 break;
             }
-            V_DrawPatchDirect(
+            V_DrawPatchDirect(&mut GAME, 
                 x,
                 (*l).y,
                 *(*l).f.offset((c as ::core::ffi::c_int - (*l).sc) as isize),
@@ -121,7 +121,7 @@ pub unsafe extern "C" fn HUlib_drawTextLine(mut l: *mut hu_textline_t, mut drawc
         && x + (**(*l).f.offset(('_' as i32 - (*l).sc) as isize)).width as ::core::ffi::c_int
             <= SCREENWIDTH
     {
-        V_DrawPatchDirect(x, (*l).y, *(*l).f.offset(('_' as i32 - (*l).sc) as isize));
+        V_DrawPatchDirect(&mut GAME, x, (*l).y, *(*l).f.offset(('_' as i32 - (*l).sc) as isize));
     }
 }
 #[no_mangle]

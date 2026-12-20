@@ -1,26 +1,26 @@
 use crate::types::*;
 use crate::src::d_event::{D_PostEvent};
 use crate::src::doomgeneric_headless::{DG_GetKey};
-use crate::src::game::GAME;
+use crate::src::game::{GameState};
 unsafe extern "C" fn TranslateKey(mut key: ::core::ffi::c_uchar) -> ::core::ffi::c_uchar {
     return key;
 }
-unsafe extern "C" fn GetTypedChar(mut key: ::core::ffi::c_uchar) -> ::core::ffi::c_uchar {
+unsafe extern "C" fn GetTypedChar(g: &mut GameState, mut key: ::core::ffi::c_uchar) -> ::core::ffi::c_uchar {
     key = TranslateKey(key);
-    if GAME.i_input.shiftdown > 0 as ::core::ffi::c_int {
+    if g.i_input.shiftdown > 0 as ::core::ffi::c_int {
         if key as ::core::ffi::c_int >= 0 as ::core::ffi::c_int
             && (key as usize)
                 < (::core::mem::size_of::<[::core::ffi::c_char; 128]>() as usize)
                     .wrapping_div(::core::mem::size_of::<::core::ffi::c_char>() as usize)
         {
-            key = GAME.i_input.shiftxform[key as usize] as ::core::ffi::c_uchar;
+            key = g.i_input.shiftxform[key as usize] as ::core::ffi::c_uchar;
         } else {
             key = 0 as ::core::ffi::c_uchar;
         }
     }
     return key;
 }
-unsafe extern "C" fn UpdateShiftStatus(
+unsafe extern "C" fn UpdateShiftStatus(g: &mut GameState, 
     mut pressed: ::core::ffi::c_int,
     mut key: ::core::ffi::c_uchar,
 ) {
@@ -31,11 +31,11 @@ unsafe extern "C" fn UpdateShiftStatus(
         change = -(1 as ::core::ffi::c_int);
     }
     if key as ::core::ffi::c_int == KEY_RSHIFT {
-        GAME.i_input.shiftdown += change;
+        g.i_input.shiftdown += change;
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_GetEvent() {
+pub unsafe extern "C" fn I_GetEvent(g: &mut GameState) {
     let mut event: event_t = event_t {
         type_0: ev_keydown,
         data1: 0,
@@ -46,20 +46,20 @@ pub unsafe extern "C" fn I_GetEvent() {
     let mut pressed: ::core::ffi::c_int = 0;
     let mut key: ::core::ffi::c_uchar = 0;
     while DG_GetKey(&raw mut pressed, &raw mut key) != 0 {
-        UpdateShiftStatus(pressed, key);
+        UpdateShiftStatus(g, pressed, key);
         if pressed != 0 {
             event.type_0 = ev_keydown;
             event.data1 = TranslateKey(key) as ::core::ffi::c_int;
-            event.data2 = GetTypedChar(key) as ::core::ffi::c_int;
+            event.data2 = GetTypedChar(g, key) as ::core::ffi::c_int;
             if event.data1 != 0 as ::core::ffi::c_int {
-                D_PostEvent(&raw mut event);
+                D_PostEvent(g, &raw mut event);
             }
         } else {
             event.type_0 = ev_keyup;
             event.data1 = TranslateKey(key) as ::core::ffi::c_int;
             event.data2 = 0 as ::core::ffi::c_int;
             if event.data1 != 0 as ::core::ffi::c_int {
-                D_PostEvent(&raw mut event);
+                D_PostEvent(g, &raw mut event);
             }
             break;
         }

@@ -63,7 +63,7 @@ pub unsafe extern "C" fn P_ExplodeMissile(mut mo: *mut mobj_t) {
     }
     (*mo).flags &= !(MF_MISSILE as ::core::ffi::c_int);
     if (*(*mo).info).deathsound != 0 {
-        S_StartSound(mo as *mut ::core::ffi::c_void, (*(*mo).info).deathsound);
+        S_StartSound(&mut GAME, mo as *mut ::core::ffi::c_void, (*(*mo).info).deathsound);
     }
 }
 #[no_mangle]
@@ -218,7 +218,7 @@ pub unsafe extern "C" fn P_ZMovement(mut mo: *mut mobj_t) {
         if (*mo).momz < 0 as ::core::ffi::c_int {
             if !(*mo).player.is_null() && (*mo).momz < -GRAVITY * 8 as ::core::ffi::c_int {
                 (*(*mo).player).deltaviewheight = (*mo).momz >> 3 as ::core::ffi::c_int;
-                S_StartSound(
+                S_StartSound(&mut GAME, 
                     mo as *mut ::core::ffi::c_void,
                     sfx_oof as ::core::ffi::c_int,
                 );
@@ -277,13 +277,13 @@ pub unsafe extern "C" fn P_NightmareRespawn(mut mobj: *mut mobj_t) {
         (*(*(*mobj).subsector).sector).floorheight,
         MT_TFOG,
     );
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         mo as *mut ::core::ffi::c_void,
         sfx_telept as ::core::ffi::c_int,
     );
     ss = R_PointInSubsector(x, y);
     mo = P_SpawnMobj(x, y, (*(*ss).sector).floorheight, MT_TFOG);
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         mo as *mut ::core::ffi::c_void,
         sfx_telept as ::core::ffi::c_int,
     );
@@ -427,7 +427,7 @@ pub unsafe extern "C" fn P_RemoveMobj(mut mobj: *mut mobj_t) {
         }
     }
     P_UnsetThingPosition(mobj);
-    S_StopSound(mobj);
+    S_StopSound(&mut GAME, mobj);
     P_RemoveThinker(mobj as *mut thinker_t);
 }
 #[no_mangle]
@@ -454,7 +454,7 @@ pub unsafe extern "C" fn P_RespawnSpecials() {
     y = (((*mthing).y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     ss = R_PointInSubsector(x, y);
     mo = P_SpawnMobj(x, y, (*(*ss).sector).floorheight, MT_IFOG);
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         mo as *mut ::core::ffi::c_void,
         sfx_itmbk as ::core::ffi::c_int,
     );
@@ -752,7 +752,7 @@ pub unsafe extern "C" fn P_SpawnMissile(
         type_0,
     );
     if (*(*th).info).seesound != 0 {
-        S_StartSound(th as *mut ::core::ffi::c_void, (*(*th).info).seesound);
+        S_StartSound(&mut GAME, th as *mut ::core::ffi::c_void, (*(*th).info).seesound);
     }
     (*th).target = source as *mut mobj_s;
     an = R_PointToAngle2((*source).x, (*source).y, (*dest).x, (*dest).y);
@@ -805,7 +805,7 @@ pub unsafe extern "C" fn P_SpawnPlayerMissile(mut source: *mut mobj_t, mut type_
         + 4 as ::core::ffi::c_int * 8 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
     th = P_SpawnMobj(x, y, z, type_0);
     if (*(*th).info).seesound != 0 {
-        S_StartSound(th as *mut ::core::ffi::c_void, (*(*th).info).seesound);
+        S_StartSound(&mut GAME, th as *mut ::core::ffi::c_void, (*(*th).info).seesound);
     }
     (*th).target = source as *mut mobj_s;
     (*th).angle = an;

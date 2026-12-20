@@ -64,7 +64,7 @@ pub unsafe extern "C" fn EV_Teleport(
                                     (*thing).z + (*(*thing).player).viewheight;
                             }
                             fog = P_SpawnMobj(oldx, oldy, oldz, MT_TFOG);
-                            S_StartSound(
+                            S_StartSound(&mut GAME, 
                                 fog as *mut ::core::ffi::c_void,
                                 sfx_telept as ::core::ffi::c_int,
                             );
@@ -75,7 +75,7 @@ pub unsafe extern "C" fn EV_Teleport(
                                 (*thing).z,
                                 MT_TFOG,
                             );
-                            S_StartSound(
+                            S_StartSound(&mut GAME, 
                                 fog as *mut ::core::ffi::c_void,
                                 sfx_telept as ::core::ffi::c_int,
                             );
