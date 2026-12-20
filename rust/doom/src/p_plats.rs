@@ -129,7 +129,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
             PU_LEVSPEC as ::core::ffi::c_int,
             ::core::ptr::null_mut::<::core::ffi::c_void>(),
         ) as *mut plat_t;
-        P_AddThinker(&raw mut (*plat).thinker);
+        P_AddThinker(g, &raw mut (*plat).thinker);
         (*plat).type_0 = type_0;
         (*plat).sector = sec;
         (*(*plat).sector).specialdata = plat as *mut ::core::ffi::c_void;

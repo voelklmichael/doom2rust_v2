@@ -710,7 +710,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
         5 => {
             if (*player).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0 {
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
-                    P_DamageMobj(
+                    P_DamageMobj(g, 
                         (*player).mo,
                         ::core::ptr::null_mut::<mobj_t>(),
                         ::core::ptr::null_mut::<mobj_t>(),
@@ -722,7 +722,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
         7 => {
             if (*player).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0 {
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
-                    P_DamageMobj(
+                    P_DamageMobj(g, 
                         (*player).mo,
                         ::core::ptr::null_mut::<mobj_t>(),
                         ::core::ptr::null_mut::<mobj_t>(),
@@ -736,7 +736,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
                 || P_Random(g) < 5 as ::core::ffi::c_int
             {
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
-                    P_DamageMobj(
+                    P_DamageMobj(g, 
                         (*player).mo,
                         ::core::ptr::null_mut::<mobj_t>(),
                         ::core::ptr::null_mut::<mobj_t>(),
@@ -752,7 +752,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
         11 => {
             (*player).cheats &= !(CF_GODMODE as ::core::ffi::c_int);
             if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
-                P_DamageMobj(
+                P_DamageMobj(g, 
                     (*player).mo,
                     ::core::ptr::null_mut::<mobj_t>(),
                     ::core::ptr::null_mut::<mobj_t>(),
@@ -956,7 +956,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
                         PU_LEVSPEC as ::core::ffi::c_int,
                         ::core::ptr::null_mut::<::core::ffi::c_void>(),
                     ) as *mut floormove_t;
-                    P_AddThinker(&raw mut (*floor).thinker);
+                    P_AddThinker(g, &raw mut (*floor).thinker);
                     (*s2).specialdata = floor as *mut ::core::ffi::c_void;
                     (*floor).thinker.function.acp1 = ::core::mem::transmute::<
                         Option<unsafe extern "C" fn(*mut floormove_t) -> ()>,
@@ -977,7 +977,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
                         PU_LEVSPEC as ::core::ffi::c_int,
                         ::core::ptr::null_mut::<::core::ffi::c_void>(),
                     ) as *mut floormove_t;
-                    P_AddThinker(&raw mut (*floor).thinker);
+                    P_AddThinker(g, &raw mut (*floor).thinker);
                     (*s1).specialdata = floor as *mut ::core::ffi::c_void;
                     (*floor).thinker.function.acp1 = ::core::mem::transmute::<
                         Option<unsafe extern "C" fn(*mut floormove_t) -> ()>,

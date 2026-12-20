@@ -217,7 +217,7 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
             PU_LEVSPEC as ::core::ffi::c_int,
             ::core::ptr::null_mut::<::core::ffi::c_void>(),
         ) as *mut vldoor_t;
-        P_AddThinker(&raw mut (*door).thinker);
+        P_AddThinker(g, &raw mut (*door).thinker);
         (*sec).specialdata = door as *mut ::core::ffi::c_void;
         (*door).thinker.function.acp1 = ::core::mem::transmute::<
             Option<unsafe extern "C" fn(*mut vldoor_t) -> ()>,
@@ -412,7 +412,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut vldoor_t;
-    P_AddThinker(&raw mut (*door).thinker);
+    P_AddThinker(g, &raw mut (*door).thinker);
     (*sec).specialdata = door as *mut ::core::ffi::c_void;
     (*door).thinker.function.acp1 =
         ::core::mem::transmute::<Option<unsafe extern "C" fn(*mut vldoor_t) -> ()>, actionf_p1>(
@@ -454,7 +454,7 @@ pub unsafe extern "C" fn P_SpawnDoorCloseIn30(g: &mut GameState, mut sec: *mut s
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut vldoor_t;
-    P_AddThinker(&raw mut (*door).thinker);
+    P_AddThinker(g, &raw mut (*door).thinker);
     (*sec).specialdata = door as *mut ::core::ffi::c_void;
     (*sec).special = 0 as ::core::ffi::c_short;
     (*door).thinker.function.acp1 =
@@ -478,7 +478,7 @@ pub unsafe extern "C" fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState,
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut vldoor_t;
-    P_AddThinker(&raw mut (*door).thinker);
+    P_AddThinker(g, &raw mut (*door).thinker);
     (*sec).specialdata = door as *mut ::core::ffi::c_void;
     (*sec).special = 0 as ::core::ffi::c_short;
     (*door).thinker.function.acp1 =

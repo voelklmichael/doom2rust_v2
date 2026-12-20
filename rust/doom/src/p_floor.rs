@@ -22,19 +22,19 @@ pub unsafe extern "C" fn T_MovePlane(
                 if (*sector).floorheight - speed < dest {
                     lastpos = (*sector).floorheight;
                     (*sector).floorheight = dest;
-                    flag = P_ChangeSector(sector, crush);
+                    flag = P_ChangeSector(&mut GAME, sector, crush);
                     if flag == true_0 as boolean {
                         (*sector).floorheight = lastpos;
-                        P_ChangeSector(sector, crush);
+                        P_ChangeSector(&mut GAME, sector, crush);
                     }
                     return pastdest;
                 } else {
                     lastpos = (*sector).floorheight;
                     (*sector).floorheight -= speed;
-                    flag = P_ChangeSector(sector, crush);
+                    flag = P_ChangeSector(&mut GAME, sector, crush);
                     if flag == true_0 as boolean {
                         (*sector).floorheight = lastpos;
-                        P_ChangeSector(sector, crush);
+                        P_ChangeSector(&mut GAME, sector, crush);
                         return crushed;
                     }
                 }
@@ -43,22 +43,22 @@ pub unsafe extern "C" fn T_MovePlane(
                 if (*sector).floorheight + speed > dest {
                     lastpos = (*sector).floorheight;
                     (*sector).floorheight = dest;
-                    flag = P_ChangeSector(sector, crush);
+                    flag = P_ChangeSector(&mut GAME, sector, crush);
                     if flag == true_0 as boolean {
                         (*sector).floorheight = lastpos;
-                        P_ChangeSector(sector, crush);
+                        P_ChangeSector(&mut GAME, sector, crush);
                     }
                     return pastdest;
                 } else {
                     lastpos = (*sector).floorheight;
                     (*sector).floorheight += speed;
-                    flag = P_ChangeSector(sector, crush);
+                    flag = P_ChangeSector(&mut GAME, sector, crush);
                     if flag == true_0 as boolean {
                         if crush == true_0 as boolean {
                             return crushed;
                         }
                         (*sector).floorheight = lastpos;
-                        P_ChangeSector(sector, crush);
+                        P_ChangeSector(&mut GAME, sector, crush);
                         return crushed;
                     }
                 }
@@ -70,22 +70,22 @@ pub unsafe extern "C" fn T_MovePlane(
                 if (*sector).ceilingheight - speed < dest {
                     lastpos = (*sector).ceilingheight;
                     (*sector).ceilingheight = dest;
-                    flag = P_ChangeSector(sector, crush);
+                    flag = P_ChangeSector(&mut GAME, sector, crush);
                     if flag == true_0 as boolean {
                         (*sector).ceilingheight = lastpos;
-                        P_ChangeSector(sector, crush);
+                        P_ChangeSector(&mut GAME, sector, crush);
                     }
                     return pastdest;
                 } else {
                     lastpos = (*sector).ceilingheight;
                     (*sector).ceilingheight -= speed;
-                    flag = P_ChangeSector(sector, crush);
+                    flag = P_ChangeSector(&mut GAME, sector, crush);
                     if flag == true_0 as boolean {
                         if crush == true_0 as boolean {
                             return crushed;
                         }
                         (*sector).ceilingheight = lastpos;
-                        P_ChangeSector(sector, crush);
+                        P_ChangeSector(&mut GAME, sector, crush);
                         return crushed;
                     }
                 }
@@ -94,16 +94,16 @@ pub unsafe extern "C" fn T_MovePlane(
                 if (*sector).ceilingheight + speed > dest {
                     lastpos = (*sector).ceilingheight;
                     (*sector).ceilingheight = dest;
-                    flag = P_ChangeSector(sector, crush);
+                    flag = P_ChangeSector(&mut GAME, sector, crush);
                     if flag == true_0 as boolean {
                         (*sector).ceilingheight = lastpos;
-                        P_ChangeSector(sector, crush);
+                        P_ChangeSector(&mut GAME, sector, crush);
                     }
                     return pastdest;
                 } else {
                     lastpos = (*sector).ceilingheight;
                     (*sector).ceilingheight += speed;
-                    flag = P_ChangeSector(sector, crush);
+                    flag = P_ChangeSector(&mut GAME, sector, crush);
                 }
             }
             _ => {}
@@ -182,7 +182,7 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
             PU_LEVSPEC as ::core::ffi::c_int,
             ::core::ptr::null_mut::<::core::ffi::c_void>(),
         ) as *mut floormove_t;
-        P_AddThinker(&raw mut (*floor).thinker);
+        P_AddThinker(g, &raw mut (*floor).thinker);
         (*sec).specialdata = floor as *mut ::core::ffi::c_void;
         (*floor).thinker.function.acp1 = ::core::mem::transmute::<
             Option<unsafe extern "C" fn(*mut floormove_t) -> ()>,
@@ -391,7 +391,7 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
             PU_LEVSPEC as ::core::ffi::c_int,
             ::core::ptr::null_mut::<::core::ffi::c_void>(),
         ) as *mut floormove_t;
-        P_AddThinker(&raw mut (*floor).thinker);
+        P_AddThinker(g, &raw mut (*floor).thinker);
         (*sec).specialdata = floor as *mut ::core::ffi::c_void;
         (*floor).thinker.function.acp1 = ::core::mem::transmute::<
             Option<unsafe extern "C" fn(*mut floormove_t) -> ()>,
@@ -440,7 +440,7 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
                                     PU_LEVSPEC as ::core::ffi::c_int,
                                     ::core::ptr::null_mut::<::core::ffi::c_void>(),
                                 ) as *mut floormove_t;
-                                P_AddThinker(&raw mut (*floor).thinker);
+                                P_AddThinker(g, &raw mut (*floor).thinker);
                                 (*sec).specialdata = floor as *mut ::core::ffi::c_void;
                                 (*floor).thinker.function.acp1 =
                                     ::core::mem::transmute::<

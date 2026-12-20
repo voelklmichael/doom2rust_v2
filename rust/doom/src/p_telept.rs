@@ -51,7 +51,7 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
                             oldx = (*thing).x;
                             oldy = (*thing).y;
                             oldz = (*thing).z;
-                            if P_TeleportMove(thing, (*m).x, (*m).y) == 0 {
+                            if P_TeleportMove(g, thing, (*m).x, (*m).y) == 0 {
                                 return 0 as ::core::ffi::c_int;
                             }
                             if g.doomstat.gameversion as ::core::ffi::c_uint
@@ -63,13 +63,13 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
                                 (*(*thing).player).viewz =
                                     (*thing).z + (*(*thing).player).viewheight;
                             }
-                            fog = P_SpawnMobj(oldx, oldy, oldz, MT_TFOG);
+                            fog = P_SpawnMobj(g, oldx, oldy, oldz, MT_TFOG);
                             S_StartSound(g, 
                                 fog as *mut ::core::ffi::c_void,
                                 sfx_telept as ::core::ffi::c_int,
                             );
                             an = ((*m).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_uint;
-                            fog = P_SpawnMobj(
+                            fog = P_SpawnMobj(g.alias(), 
                                 (*m).x + 20 as fixed_t * *g.tables.finecosine.offset(an as isize),
                                 (*m).y + 20 as fixed_t * g.tables.finesine[an as usize],
                                 (*thing).z,

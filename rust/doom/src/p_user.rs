@@ -5,19 +5,19 @@ use crate::src::p_mobj::{P_SetMobjState};
 use crate::src::p_pspr::{P_MovePsprites};
 use crate::src::p_spec::{P_PlayerInSpecialSector};
 use crate::src::r_main::{R_PointToAngle2};
-use crate::src::game::GAME;
+use crate::src::game::{GameState};
 #[no_mangle]
-pub unsafe extern "C" fn P_Thrust(
+pub unsafe extern "C" fn P_Thrust(g: &mut GameState, 
     mut player: *mut player_t,
     mut angle: angle_t,
     mut move_0: fixed_t,
 ) {
     angle >>= ANGLETOFINESHIFT;
-    (*(*player).mo).momx += FixedMul(move_0, *GAME.tables.finecosine.offset(angle as isize));
-    (*(*player).mo).momy += FixedMul(move_0, GAME.tables.finesine[angle as usize]);
+    (*(*player).mo).momx += FixedMul(move_0, *g.tables.finecosine.offset(angle as isize));
+    (*(*player).mo).momy += FixedMul(move_0, g.tables.finesine[angle as usize]);
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_CalcHeight(mut player: *mut player_t) {
+pub unsafe extern "C" fn P_CalcHeight(g: &mut GameState, mut player: *mut player_t) {
     let mut angle: ::core::ffi::c_int = 0;
     let mut bob: fixed_t = 0;
     (*player).bob = FixedMul((*(*player).mo).momx, (*(*player).mo).momx)
@@ -26,7 +26,7 @@ pub unsafe extern "C" fn P_CalcHeight(mut player: *mut player_t) {
     if (*player).bob > MAXBOB {
         (*player).bob = MAXBOB as fixed_t;
     }
-    if (*player).cheats & CF_NOMOMENTUM as ::core::ffi::c_int != 0 || GAME.p_user.onground == 0 {
+    if (*player).cheats & CF_NOMOMENTUM as ::core::ffi::c_int != 0 || g.p_user.onground == 0 {
         (*player).viewz = ((*(*player).mo).z as ::core::ffi::c_int + VIEWHEIGHT) as fixed_t;
         if (*player).viewz
             > (*(*player).mo).ceilingz as ::core::ffi::c_int - 4 as ::core::ffi::c_int * FRACUNIT
@@ -37,8 +37,8 @@ pub unsafe extern "C" fn P_CalcHeight(mut player: *mut player_t) {
         (*player).viewz = (*(*player).mo).z + (*player).viewheight;
         return;
     }
-    angle = FINEANGLES / 20 as ::core::ffi::c_int * GAME.p_tick.leveltime & FINEMASK;
-    bob = FixedMul((*player).bob / 2 as fixed_t, GAME.tables.finesine[angle as usize]);
+    angle = FINEANGLES / 20 as ::core::ffi::c_int * g.p_tick.leveltime & FINEMASK;
+    bob = FixedMul((*player).bob / 2 as fixed_t, g.tables.finesine[angle as usize]);
     if (*player).playerstate as ::core::ffi::c_uint
         == PST_LIVE as ::core::ffi::c_int as ::core::ffi::c_uint
     {
@@ -69,22 +69,22 @@ pub unsafe extern "C" fn P_CalcHeight(mut player: *mut player_t) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_MovePlayer(mut player: *mut player_t) {
+pub unsafe extern "C" fn P_MovePlayer(g: &mut GameState, mut player: *mut player_t) {
     let mut cmd: *mut ticcmd_t = ::core::ptr::null_mut::<ticcmd_t>();
     cmd = &raw mut (*player).cmd;
     (*(*player).mo).angle = (*(*player).mo).angle.wrapping_add(
         (((*cmd).angleturn as ::core::ffi::c_int) << 16 as ::core::ffi::c_int) as angle_t,
     );
-    GAME.p_user.onground = ((*(*player).mo).z <= (*(*player).mo).floorz) as ::core::ffi::c_int as boolean;
-    if (*cmd).forwardmove as ::core::ffi::c_int != 0 && GAME.p_user.onground != 0 {
-        P_Thrust(
+    g.p_user.onground = ((*(*player).mo).z <= (*(*player).mo).floorz) as ::core::ffi::c_int as boolean;
+    if (*cmd).forwardmove as ::core::ffi::c_int != 0 && g.p_user.onground != 0 {
+        P_Thrust(g, 
             player,
             (*(*player).mo).angle,
             (*cmd).forwardmove as fixed_t * 2048 as fixed_t,
         );
     }
-    if (*cmd).sidemove as ::core::ffi::c_int != 0 && GAME.p_user.onground != 0 {
-        P_Thrust(
+    if (*cmd).sidemove as ::core::ffi::c_int != 0 && g.p_user.onground != 0 {
+        P_Thrust(g, 
             player,
             (*(*player).mo).angle.wrapping_sub(ANG90 as angle_t),
             (*cmd).sidemove as fixed_t * 2048 as fixed_t,
@@ -92,17 +92,17 @@ pub unsafe extern "C" fn P_MovePlayer(mut player: *mut player_t) {
     }
     if ((*cmd).forwardmove as ::core::ffi::c_int != 0 || (*cmd).sidemove as ::core::ffi::c_int != 0)
         && (*(*player).mo).state
-            == (&raw mut GAME.info.states as *mut state_t).offset(S_PLAY as ::core::ffi::c_int as isize)
+            == (&raw mut g.info.states as *mut state_t).offset(S_PLAY as ::core::ffi::c_int as isize)
                 as *mut state_t
     {
-        P_SetMobjState((*player).mo, S_PLAY_RUN1);
+        P_SetMobjState(g, (*player).mo, S_PLAY_RUN1);
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_DeathThink(mut player: *mut player_t) {
+pub unsafe extern "C" fn P_DeathThink(g: &mut GameState, mut player: *mut player_t) {
     let mut angle: angle_t = 0;
     let mut delta: angle_t = 0;
-    P_MovePsprites(player);
+    P_MovePsprites(g, player);
     if (*player).viewheight > 6 as ::core::ffi::c_int * FRACUNIT {
         (*player).viewheight -= FRACUNIT;
     }
@@ -110,10 +110,10 @@ pub unsafe extern "C" fn P_DeathThink(mut player: *mut player_t) {
         (*player).viewheight = (6 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
     }
     (*player).deltaviewheight = 0 as ::core::ffi::c_int as fixed_t;
-    GAME.p_user.onground = ((*(*player).mo).z <= (*(*player).mo).floorz) as ::core::ffi::c_int as boolean;
-    P_CalcHeight(player);
+    g.p_user.onground = ((*(*player).mo).z <= (*(*player).mo).floorz) as ::core::ffi::c_int as boolean;
+    P_CalcHeight(g, player);
     if !(*player).attacker.is_null() && (*player).attacker != (*player).mo {
-        angle = R_PointToAngle2(&mut GAME, 
+        angle = R_PointToAngle2(g, 
             (*(*player).mo).x,
             (*(*player).mo).y,
             (*(*player).attacker).x,
@@ -138,7 +138,7 @@ pub unsafe extern "C" fn P_DeathThink(mut player: *mut player_t) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_PlayerThink(mut player: *mut player_t) {
+pub unsafe extern "C" fn P_PlayerThink(g: &mut GameState, mut player: *mut player_t) {
     let mut cmd: *mut ticcmd_t = ::core::ptr::null_mut::<ticcmd_t>();
     let mut newweapon: weapontype_t = wp_fist;
     if (*player).cheats & CF_NOCLIP as ::core::ffi::c_int != 0 {
@@ -157,17 +157,17 @@ pub unsafe extern "C" fn P_PlayerThink(mut player: *mut player_t) {
     if (*player).playerstate as ::core::ffi::c_uint
         == PST_DEAD as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        P_DeathThink(player);
+        P_DeathThink(g, player);
         return;
     }
     if (*(*player).mo).reactiontime != 0 {
         (*(*player).mo).reactiontime -= 1;
     } else {
-        P_MovePlayer(player);
+        P_MovePlayer(g, player);
     }
-    P_CalcHeight(player);
+    P_CalcHeight(g, player);
     if (*(*(*(*player).mo).subsector).sector).special != 0 {
-        P_PlayerInSpecialSector(&mut GAME, player);
+        P_PlayerInSpecialSector(g, player);
     }
     if (*cmd).buttons as ::core::ffi::c_int & BT_SPECIAL as ::core::ffi::c_int != 0 {
         (*cmd).buttons = 0 as byte;
@@ -183,7 +183,7 @@ pub unsafe extern "C" fn P_PlayerThink(mut player: *mut player_t) {
         {
             newweapon = wp_chainsaw;
         }
-        if GAME.doomstat.gamemode as ::core::ffi::c_uint
+        if g.doomstat.gamemode as ::core::ffi::c_uint
             == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             && newweapon as ::core::ffi::c_uint
                 == wp_shotgun as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -200,7 +200,7 @@ pub unsafe extern "C" fn P_PlayerThink(mut player: *mut player_t) {
                 != wp_plasma as ::core::ffi::c_int as ::core::ffi::c_uint
                 && newweapon as ::core::ffi::c_uint
                     != wp_bfg as ::core::ffi::c_int as ::core::ffi::c_uint
-                || GAME.doomstat.gamemode as ::core::ffi::c_uint
+                || g.doomstat.gamemode as ::core::ffi::c_uint
                     != shareware as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 (*player).pendingweapon = newweapon;
@@ -209,13 +209,13 @@ pub unsafe extern "C" fn P_PlayerThink(mut player: *mut player_t) {
     }
     if (*cmd).buttons as ::core::ffi::c_int & BT_USE as ::core::ffi::c_int != 0 {
         if (*player).usedown == 0 {
-            P_UseLines(player);
+            P_UseLines(g, player);
             (*player).usedown = true_0;
         }
     } else {
         (*player).usedown = false_0;
     }
-    P_MovePsprites(player);
+    P_MovePsprites(g, player);
     if (*player).powers[pw_strength as ::core::ffi::c_int as usize] != 0 {
         (*player).powers[pw_strength as ::core::ffi::c_int as usize] += 1;
     }

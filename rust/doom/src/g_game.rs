@@ -463,7 +463,7 @@ pub unsafe extern "C" fn G_DoLoadLevel() {
         );
         i += 1;
     }
-    P_SetupLevel(GAME.g_game.gameepisode, GAME.g_game.gamemap, 0 as ::core::ffi::c_int, GAME.g_game.gameskill);
+    P_SetupLevel(GAME.alias(), GAME.g_game.gameepisode, GAME.g_game.gamemap, 0 as ::core::ffi::c_int, GAME.g_game.gameskill);
     GAME.g_game.displayplayer = GAME.g_game.consoleplayer;
     GAME.g_game.gameaction = ga_nothing;
     Z_CheckHeap(&mut GAME);
@@ -798,7 +798,7 @@ pub unsafe extern "C" fn G_Ticker() {
     GAME.g_game.oldgamestate = GAME.g_game.gamestate;
     match GAME.g_game.gamestate as ::core::ffi::c_uint {
         0 => {
-            P_Ticker();
+            P_Ticker(&mut GAME);
             ST_Ticker();
             AM_Ticker();
             HU_Ticker();
@@ -910,11 +910,11 @@ pub unsafe extern "C" fn G_CheckSpot(
     }
     x = (((*mthing).x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     y = (((*mthing).y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-    if P_CheckPosition(GAME.g_game.players[playernum as usize].mo, x, y) == 0 {
+    if P_CheckPosition(GAME.alias(), GAME.g_game.players[playernum as usize].mo, x, y) == 0 {
         return false_0 as boolean;
     }
     if GAME.g_game.bodyqueslot >= BODYQUESIZE {
-        P_RemoveMobj(GAME.g_game.bodyque[(GAME.g_game.bodyqueslot % BODYQUESIZE) as usize]);
+        P_RemoveMobj(GAME.alias(), GAME.g_game.bodyque[(GAME.g_game.bodyqueslot % BODYQUESIZE) as usize]);
     }
     GAME.g_game.bodyque[(GAME.g_game.bodyqueslot % BODYQUESIZE) as usize] = GAME.g_game.players[playernum as usize].mo;
     GAME.g_game.bodyqueslot += 1;
@@ -955,7 +955,7 @@ pub unsafe extern "C" fn G_CheckSpot(
             xa = ya;
         }
     }
-    mo = P_SpawnMobj(
+    mo = P_SpawnMobj(&mut GAME, 
         x + 20 as fixed_t * xa,
         y + 20 as fixed_t * ya,
         (*(*ss).sector).floorheight,
@@ -993,7 +993,7 @@ pub unsafe extern "C" fn G_DeathMatchSpawnPlayer(mut playernum: ::core::ffi::c_i
         {
             GAME.p_setup.deathmatchstarts[i as usize].type_0 =
                 (playernum + 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
-            P_SpawnPlayer(
+            P_SpawnPlayer(GAME.alias(), 
                 (&raw mut GAME.p_setup.deathmatchstarts as *mut mapthing_t).offset(i as isize)
                     as *mut mapthing_t,
             );
@@ -1001,7 +1001,7 @@ pub unsafe extern "C" fn G_DeathMatchSpawnPlayer(mut playernum: ::core::ffi::c_i
         }
         j += 1;
     }
-    P_SpawnPlayer(
+    P_SpawnPlayer(&mut GAME, 
         (&raw mut playerstarts as *mut mapthing_t).offset(playernum as isize) as *mut mapthing_t,
     );
 }
@@ -1022,7 +1022,7 @@ pub unsafe extern "C" fn G_DoReborn(mut playernum: ::core::ffi::c_int) {
                 as *mut mapthing_t,
         ) != 0
         {
-            P_SpawnPlayer(
+            P_SpawnPlayer(&mut GAME, 
                 (&raw mut playerstarts as *mut mapthing_t).offset(playernum as isize)
                     as *mut mapthing_t,
             );
@@ -1037,7 +1037,7 @@ pub unsafe extern "C" fn G_DoReborn(mut playernum: ::core::ffi::c_int) {
             {
                 playerstarts[i as usize].type_0 =
                     (playernum + 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
-                P_SpawnPlayer(
+                P_SpawnPlayer(&mut GAME, 
                     (&raw mut playerstarts as *mut mapthing_t).offset(i as isize)
                         as *mut mapthing_t,
                 );
@@ -1047,7 +1047,7 @@ pub unsafe extern "C" fn G_DoReborn(mut playernum: ::core::ffi::c_int) {
             }
             i += 1;
         }
-        P_SpawnPlayer(
+        P_SpawnPlayer(&mut GAME, 
             (&raw mut playerstarts as *mut mapthing_t).offset(playernum as isize)
                 as *mut mapthing_t,
         );
@@ -1270,18 +1270,18 @@ pub unsafe extern "C" fn G_DoLoadGame() {
         return;
     }
     GAME.p_saveg.savegame_error = false_0 as boolean;
-    if P_ReadSaveGameHeader() == 0 {
+    if P_ReadSaveGameHeader(&mut GAME) == 0 {
         fclose(GAME.p_saveg.save_stream);
         return;
     }
     savedleveltime = GAME.p_tick.leveltime;
     G_InitNew(GAME.g_game.gameskill, GAME.g_game.gameepisode, GAME.g_game.gamemap);
     GAME.p_tick.leveltime = savedleveltime;
-    P_UnArchivePlayers();
-    P_UnArchiveWorld();
-    P_UnArchiveThinkers();
-    P_UnArchiveSpecials();
-    if P_ReadSaveGameEOF() == 0 {
+    P_UnArchivePlayers(&mut GAME);
+    P_UnArchiveWorld(&mut GAME);
+    P_UnArchiveThinkers(&mut GAME);
+    P_UnArchiveSpecials(&mut GAME);
+    if P_ReadSaveGameEOF(&mut GAME) == 0 {
         I_Error(
             b"Bad savegame\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
@@ -1315,8 +1315,8 @@ pub unsafe extern "C" fn G_DoSaveGame() {
     let mut recovery_savegame_file: *mut ::core::ffi::c_char =
         ::core::ptr::null_mut::<::core::ffi::c_char>();
     recovery_savegame_file = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    temp_savegame_file = P_TempSaveGameFile();
-    savegame_file = P_SaveGameFile(GAME.g_game.savegameslot);
+    temp_savegame_file = P_TempSaveGameFile(&mut GAME);
+    savegame_file = P_SaveGameFile(GAME.alias(), GAME.g_game.savegameslot);
     GAME.p_saveg.save_stream = fopen(
         temp_savegame_file,
         b"wb\0" as *const u8 as *const ::core::ffi::c_char,
@@ -1340,12 +1340,12 @@ pub unsafe extern "C" fn G_DoSaveGame() {
         }
     }
     GAME.p_saveg.savegame_error = false_0 as boolean;
-    P_WriteSaveGameHeader(&raw mut GAME.g_game.savedescription as *mut ::core::ffi::c_char);
-    P_ArchivePlayers();
-    P_ArchiveWorld();
-    P_ArchiveThinkers();
-    P_ArchiveSpecials();
-    P_WriteSaveGameEOF();
+    P_WriteSaveGameHeader(GAME.alias(), &raw mut GAME.g_game.savedescription as *mut ::core::ffi::c_char);
+    P_ArchivePlayers(&mut GAME);
+    P_ArchiveWorld(&mut GAME);
+    P_ArchiveThinkers(&mut GAME);
+    P_ArchiveSpecials(&mut GAME);
+    P_WriteSaveGameEOF(&mut GAME);
     if GAME.g_game.vanilla_savegame_limit != 0 && ftell(GAME.p_saveg.save_stream) > SAVEGAMESIZE as ::core::ffi::c_long {
         I_Error(
             b"Savegame buffer overrun\0" as *const u8 as *const ::core::ffi::c_char
