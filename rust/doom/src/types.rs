@@ -2463,7 +2463,6 @@ pub const SCREENHEIGHT_4_3: ::core::ffi::c_int = 240 as ::core::ffi::c_int;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct sfxinfo_struct {
-    pub tagname: *mut ::core::ffi::c_char,
     pub name: [u8; 9],
     pub priority: ::core::ffi::c_int,
     pub link: *mut sfxinfo_t,

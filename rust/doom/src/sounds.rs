@@ -3,7 +3,6 @@ use crate::src::game::GameState;
 pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
     g.sounds.S_sfx = [
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"none\0\0\0\0\0",
             priority: 0 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -15,7 +14,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"pistol\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -27,7 +25,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"shotgn\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -39,7 +36,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"sgcock\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -51,7 +47,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"dshtgn\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -63,7 +58,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"dbopn\0\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -75,7 +69,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"dbcls\0\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -87,7 +80,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"dbload\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -99,7 +91,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"plasma\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -111,7 +102,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"bfg\0\0\0\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -123,7 +113,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"sawup\0\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -135,7 +124,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"sawidl\0\0\0",
             priority: 118 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -147,7 +135,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"sawful\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -159,7 +146,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"sawhit\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -171,7 +157,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"rlaunc\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -183,7 +168,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"rxplod\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -195,7 +179,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"firsht\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -207,7 +190,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"firxpl\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -219,7 +201,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"pstart\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -231,7 +212,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"pstop\0\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -243,7 +223,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"doropn\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -255,7 +234,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"dorcls\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -267,7 +245,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"stnmov\0\0\0",
             priority: 119 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -279,7 +256,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"swtchn\0\0\0",
             priority: 78 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -291,7 +267,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"swtchx\0\0\0",
             priority: 78 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -303,7 +278,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"plpain\0\0\0",
             priority: 96 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -315,7 +289,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"dmpain\0\0\0",
             priority: 96 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -327,7 +300,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"popain\0\0\0",
             priority: 96 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -339,7 +311,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"vipain\0\0\0",
             priority: 96 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -351,7 +322,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"mnpain\0\0\0",
             priority: 96 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -363,7 +333,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"pepain\0\0\0",
             priority: 96 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -375,7 +344,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"slop\0\0\0\0\0",
             priority: 78 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -387,7 +355,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"itemup\0\0\0",
             priority: 78 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -399,7 +366,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"wpnup\0\0\0\0",
             priority: 78 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -411,7 +377,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"oof\0\0\0\0\0\0",
             priority: 96 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -423,7 +388,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"telept\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -435,7 +399,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"posit1\0\0\0",
             priority: 98 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -447,7 +410,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"posit2\0\0\0",
             priority: 98 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -459,7 +421,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"posit3\0\0\0",
             priority: 98 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -471,7 +432,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"bgsit1\0\0\0",
             priority: 98 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -483,7 +443,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"bgsit2\0\0\0",
             priority: 98 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -495,7 +454,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"sgtsit\0\0\0",
             priority: 98 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -507,7 +465,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"cacsit\0\0\0",
             priority: 98 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -519,7 +476,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"brssit\0\0\0",
             priority: 94 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -531,7 +487,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"cybsit\0\0\0",
             priority: 92 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -543,7 +498,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"spisit\0\0\0",
             priority: 90 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -555,7 +509,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"bspsit\0\0\0",
             priority: 90 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -567,7 +520,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"kntsit\0\0\0",
             priority: 90 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -579,7 +531,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"vilsit\0\0\0",
             priority: 90 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -591,7 +542,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"mansit\0\0\0",
             priority: 90 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -603,7 +553,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"pesit\0\0\0\0",
             priority: 90 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -615,7 +564,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"sklatk\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -627,7 +575,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"sgtatk\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -639,7 +586,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"skepch\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -651,7 +597,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"vilatk\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -663,7 +608,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"claw\0\0\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -675,7 +619,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"skeswg\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -687,7 +630,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"pldeth\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -699,7 +641,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"pdiehi\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -711,7 +652,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"podth1\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -723,7 +663,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"podth2\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -735,7 +674,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"podth3\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -747,7 +685,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"bgdth1\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -759,7 +696,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"bgdth2\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -771,7 +707,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"sgtdth\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -783,7 +718,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"cacdth\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -795,7 +729,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"skldth\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -807,7 +740,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"brsdth\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -819,7 +751,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"cybdth\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -831,7 +762,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"spidth\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -843,7 +773,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"bspdth\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -855,7 +784,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"vildth\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -867,7 +795,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"kntdth\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -879,7 +806,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"pedth\0\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -891,7 +817,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"skedth\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -903,7 +828,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"posact\0\0\0",
             priority: 120 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -915,7 +839,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"bgact\0\0\0\0",
             priority: 120 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -927,7 +850,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"dmact\0\0\0\0",
             priority: 120 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -939,7 +861,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"bspact\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -951,7 +872,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"bspwlk\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -963,7 +883,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"vilact\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -975,7 +894,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"noway\0\0\0\0",
             priority: 78 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -987,7 +905,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"barexp\0\0\0",
             priority: 60 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -999,7 +916,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"punch\0\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1011,7 +927,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"hoof\0\0\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1023,7 +938,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"metal\0\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1035,7 +949,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"chgun\0\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: (&raw mut g.sounds.S_sfx as *mut sfxinfo_t)
@@ -1049,7 +962,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"tink\0\0\0\0\0",
             priority: 60 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1061,7 +973,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"bdopn\0\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1073,7 +984,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"bdcls\0\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1085,7 +995,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"itmbk\0\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1097,7 +1006,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"flame\0\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1109,7 +1017,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"flamst\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1121,7 +1028,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"getpow\0\0\0",
             priority: 60 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1133,7 +1039,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"bospit\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1145,7 +1050,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"boscub\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1157,7 +1061,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"bossit\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1169,7 +1072,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"bospn\0\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1181,7 +1083,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"bosdth\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1193,7 +1094,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"manatk\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1205,7 +1105,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"mandth\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1217,7 +1116,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"sssit\0\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1229,7 +1127,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"ssdth\0\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1241,7 +1138,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"keenpn\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1253,7 +1149,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"keendt\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1265,7 +1160,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"skeact\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1277,7 +1171,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"skesit\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1289,7 +1182,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"skeatk\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1301,7 +1193,6 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
             driver_data: NULL,
         },
         sfxinfo_struct {
-            tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: *b"radio\0\0\0\0",
             priority: 60 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
@@ -1733,7 +1624,6 @@ impl SoundsState {
     },
 ],
             S_sfx: [sfxinfo_struct {
-    tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
     name: [0; 9],
     priority: 0,
     link: ::core::ptr::null_mut::<sfxinfo_t>(),

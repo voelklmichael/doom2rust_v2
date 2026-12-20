@@ -805,7 +805,7 @@ pub unsafe extern "C" fn P_SetupLevel(g: &mut GameState,
 pub unsafe extern "C" fn P_Init(g: &mut GameState) {
     P_InitSwitchList(g);
     P_InitPicAnims(g);
-    R_InitSprites(g.alias(), &raw mut g.info.sprnames as *mut *mut ::core::ffi::c_char);
+    { let names = g.info.sprnames; R_InitSprites(g, &names); }
 }
 
 pub struct PSetupState {
