@@ -1,7 +1,6 @@
 use crate::types::*;
 use crate::src::am_map::{AM_Responder, AM_Stop, AM_Ticker};
 use crate::src::d_main::{D_AdvanceDemo, D_PageTicker};
-use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::f_finale::{F_Responder, F_StartFinale, F_Ticker};
 use crate::src::hu_stuff::{HU_Responder, HU_Ticker, HU_dequeueChatChar};
 use crate::src::i_system::{I_Error, I_Quit};
@@ -116,17 +115,17 @@ pub unsafe extern "C" fn G_CmdChecksum(mut cmd: *mut ticcmd_t) -> ::core::ffi::c
 }
 unsafe extern "C" fn WeaponSelectable(mut weapon: weapontype_t) -> boolean {
     if weapon as ::core::ffi::c_uint == wp_supershotgun as ::core::ffi::c_int as ::core::ffi::c_uint
-        && (if gamemission as ::core::ffi::c_uint
+        && (if GAME.doomstat.gamemission as ::core::ffi::c_uint
             == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             doom as ::core::ffi::c_int as ::core::ffi::c_uint
         } else {
-            (if gamemission as ::core::ffi::c_uint
+            (if GAME.doomstat.gamemission as ::core::ffi::c_uint
                 == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
             } else {
-                gamemission as ::core::ffi::c_uint
+                GAME.doomstat.gamemission as ::core::ffi::c_uint
             })
         }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
     {
@@ -134,8 +133,8 @@ unsafe extern "C" fn WeaponSelectable(mut weapon: weapontype_t) -> boolean {
     }
     if (weapon as ::core::ffi::c_uint == wp_plasma as ::core::ffi::c_int as ::core::ffi::c_uint
         || weapon as ::core::ffi::c_uint == wp_bfg as ::core::ffi::c_int as ::core::ffi::c_uint)
-        && gamemission as ::core::ffi::c_uint == doom as ::core::ffi::c_int as ::core::ffi::c_uint
-        && gamemode as ::core::ffi::c_uint == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
+        && GAME.doomstat.gamemission as ::core::ffi::c_uint == doom as ::core::ffi::c_int as ::core::ffi::c_uint
+        && GAME.doomstat.gamemode as ::core::ffi::c_uint == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         return false_0 as boolean;
     }
@@ -441,10 +440,10 @@ pub unsafe extern "C" fn G_DoLoadLevel() {
     GAME.r_sky.skyflatnum = R_FlatNumForName(
         b"F_SKY1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     );
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
-        && (gameversion as ::core::ffi::c_uint
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
+        && (GAME.doomstat.gameversion as ::core::ffi::c_uint
             == exe_final2 as ::core::ffi::c_int as ::core::ffi::c_uint
-            || gameversion as ::core::ffi::c_uint
+            || GAME.doomstat.gameversion as ::core::ffi::c_uint
                 == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint)
     {
         let mut skytexturename: *mut ::core::ffi::c_char =
@@ -1086,7 +1085,7 @@ pub unsafe extern "C" fn G_ExitLevel() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn G_SecretExitLevel() {
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         && W_CheckNumForName(
             b"map31\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) < 0 as ::core::ffi::c_int
@@ -1111,8 +1110,8 @@ pub unsafe extern "C" fn G_DoCompleted() {
     if GAME.am_map.automapactive != 0 {
         AM_Stop();
     }
-    if gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
-        if gameversion as ::core::ffi::c_uint
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+        if GAME.doomstat.gameversion as ::core::ffi::c_uint
             == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             if GAME.g_game.gamemap == 5 as ::core::ffi::c_int {
@@ -1137,14 +1136,14 @@ pub unsafe extern "C" fn G_DoCompleted() {
         }
     }
     if GAME.g_game.gamemap == 8 as ::core::ffi::c_int
-        && gamemode as ::core::ffi::c_uint
+        && GAME.doomstat.gamemode as ::core::ffi::c_uint
             != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         GAME.g_game.gameaction = ga_victory;
         return;
     }
     if GAME.g_game.gamemap == 9 as ::core::ffi::c_int
-        && gamemode as ::core::ffi::c_uint
+        && GAME.doomstat.gamemode as ::core::ffi::c_uint
             != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         i = 0 as ::core::ffi::c_int;
@@ -1156,7 +1155,7 @@ pub unsafe extern "C" fn G_DoCompleted() {
     GAME.g_game.wminfo.didsecret = GAME.g_game.players[consoleplayer as usize].didsecret;
     GAME.g_game.wminfo.epsd = GAME.g_game.gameepisode - 1 as ::core::ffi::c_int;
     GAME.g_game.wminfo.last = GAME.g_game.gamemap - 1 as ::core::ffi::c_int;
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         if GAME.g_game.secretexit != 0 {
             match GAME.g_game.gamemap {
                 15 => {
@@ -1202,7 +1201,7 @@ pub unsafe extern "C" fn G_DoCompleted() {
     GAME.g_game.wminfo.maxitems = GAME.g_game.totalitems;
     GAME.g_game.wminfo.maxsecret = GAME.g_game.totalsecret;
     GAME.g_game.wminfo.maxfrags = 0 as ::core::ffi::c_int;
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         GAME.g_game.wminfo.partime = TICRATE * GAME.g_game.cpars[(GAME.g_game.gamemap - 1 as ::core::ffi::c_int) as usize];
     } else if GAME.g_game.gameepisode < 4 as ::core::ffi::c_int {
         GAME.g_game.wminfo.partime = TICRATE * GAME.g_game.pars[GAME.g_game.gameepisode as usize][GAME.g_game.gamemap as usize];
@@ -1238,7 +1237,7 @@ pub unsafe extern "C" fn G_WorldDone() {
     if GAME.g_game.secretexit != 0 {
         GAME.g_game.players[consoleplayer as usize].didsecret = true_0 as boolean;
     }
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         let mut current_block_3: u64;
         match GAME.g_game.gamemap {
             15 | 31 => {
@@ -1438,7 +1437,7 @@ pub unsafe extern "C" fn G_InitNew(
     if skill as ::core::ffi::c_int > sk_nightmare as ::core::ffi::c_int {
         skill = sk_nightmare;
     }
-    if gameversion as ::core::ffi::c_uint
+    if GAME.doomstat.gameversion as ::core::ffi::c_uint
         >= exe_ultimate as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         if episode == 0 as ::core::ffi::c_int {
@@ -1453,7 +1452,7 @@ pub unsafe extern "C" fn G_InitNew(
         }
     }
     if episode > 1 as ::core::ffi::c_int
-        && gamemode as ::core::ffi::c_uint == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
+        && GAME.doomstat.gamemode as ::core::ffi::c_uint == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         episode = 1 as ::core::ffi::c_int;
     }
@@ -1461,7 +1460,7 @@ pub unsafe extern "C" fn G_InitNew(
         map = 1 as ::core::ffi::c_int;
     }
     if map > 9 as ::core::ffi::c_int
-        && gamemode as ::core::ffi::c_uint
+        && GAME.doomstat.gamemode as ::core::ffi::c_uint
             != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         map = 9 as ::core::ffi::c_int;
@@ -1516,7 +1515,7 @@ pub unsafe extern "C" fn G_InitNew(
     GAME.g_game.gamemap = map;
     GAME.g_game.gameskill = skill;
     GAME.g_game.viewactive = true_0 as boolean;
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         if GAME.g_game.gamemap < 12 as ::core::ffi::c_int {
             skytexturename =
                 b"SKY1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
@@ -1679,7 +1678,7 @@ pub unsafe extern "C" fn G_RecordDemo(mut name: *mut ::core::ffi::c_char) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn G_VanillaVersionCode() -> ::core::ffi::c_int {
-    match gameversion as ::core::ffi::c_uint {
+    match GAME.doomstat.gameversion as ::core::ffi::c_uint {
         0 => {
             I_Error(
                 b"Doom 1.2 does not have a version code!\0" as *const u8

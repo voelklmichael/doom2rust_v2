@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSound};
 use crate::src::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum};
@@ -34,17 +33,17 @@ pub unsafe extern "C" fn F_StartFinale() {
     GAME.g_game.gamestate = GS_FINALE;
     GAME.g_game.viewactive = false_0 as boolean;
     GAME.am_map.automapactive = false_0 as boolean;
-    if (if gamemission as ::core::ffi::c_uint
+    if (if GAME.doomstat.gamemission as ::core::ffi::c_uint
         == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         doom as ::core::ffi::c_int as ::core::ffi::c_uint
     } else {
-        (if gamemission as ::core::ffi::c_uint
+        (if GAME.doomstat.gamemission as ::core::ffi::c_uint
             == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
         } else {
-            gamemission as ::core::ffi::c_uint
+            GAME.doomstat.gamemission as ::core::ffi::c_uint
         })
     }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
     {
@@ -59,37 +58,37 @@ pub unsafe extern "C" fn F_StartFinale() {
     {
         let mut screen: *mut textscreen_t =
             (&raw mut GAME.f_finale.textscreens as *mut textscreen_t).offset(i as isize) as *mut textscreen_t;
-        if gameversion as ::core::ffi::c_uint
+        if GAME.doomstat.gameversion as ::core::ffi::c_uint
             == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint
             && (*screen).mission as ::core::ffi::c_uint
                 == doom as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             (*screen).level = 5 as ::core::ffi::c_int;
         }
-        if (if gamemission as ::core::ffi::c_uint
+        if (if GAME.doomstat.gamemission as ::core::ffi::c_uint
             == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             doom as ::core::ffi::c_int as ::core::ffi::c_uint
         } else {
-            (if gamemission as ::core::ffi::c_uint
+            (if GAME.doomstat.gamemission as ::core::ffi::c_uint
                 == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
             } else {
-                gamemission as ::core::ffi::c_uint
+                GAME.doomstat.gamemission as ::core::ffi::c_uint
             })
         }) == (*screen).mission as ::core::ffi::c_uint
-            && ((if gamemission as ::core::ffi::c_uint
+            && ((if GAME.doomstat.gamemission as ::core::ffi::c_uint
                 == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 doom as ::core::ffi::c_int as ::core::ffi::c_uint
             } else {
-                (if gamemission as ::core::ffi::c_uint
+                (if GAME.doomstat.gamemission as ::core::ffi::c_uint
                     == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
                 {
                     doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
                 } else {
-                    gamemission as ::core::ffi::c_uint
+                    GAME.doomstat.gamemission as ::core::ffi::c_uint
                 })
             }) != doom as ::core::ffi::c_int as ::core::ffi::c_uint
                 || GAME.g_game.gameepisode == (*screen).episode)
@@ -117,7 +116,7 @@ pub unsafe extern "C" fn F_Responder(mut event: *mut event_t) -> boolean {
 #[no_mangle]
 pub unsafe extern "C" fn F_Ticker() {
     let mut i: size_t = 0;
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         && GAME.f_finale.finalecount > 50 as ::core::ffi::c_uint
     {
         i = 0 as size_t;
@@ -142,7 +141,7 @@ pub unsafe extern "C" fn F_Ticker() {
         F_CastTicker();
         return;
     }
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         return;
     }
     if GAME.f_finale.finalestage as ::core::ffi::c_uint
@@ -723,7 +722,7 @@ unsafe extern "C" fn F_ArtScreenDrawer() {
     } else {
         match GAME.g_game.gameepisode {
             1 => {
-                if gamemode as ::core::ffi::c_uint
+                if GAME.doomstat.gamemode as ::core::ffi::c_uint
                     == retail as ::core::ffi::c_int as ::core::ffi::c_uint
                 {
                     lumpname = b"CREDIT\0" as *const u8 as *const ::core::ffi::c_char

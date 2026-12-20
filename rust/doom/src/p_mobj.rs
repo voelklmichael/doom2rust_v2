@@ -1,6 +1,5 @@
 use ::libc;
 use crate::types::*;
-use crate::src::doomstat::{gameversion};
 use crate::src::g_game::{G_PlayerReborn, consoleplayer, deathmatch};
 use crate::src::hu_stuff::{HU_Start};
 use crate::src::i_system::{I_Error};
@@ -210,7 +209,7 @@ pub unsafe extern "C" fn P_ZMovement(mut mo: *mut mobj_t) {
         }
     }
     if (*mo).z <= (*mo).floorz {
-        let mut correct_lost_soul_bounce: ::core::ffi::c_int = (gameversion as ::core::ffi::c_uint
+        let mut correct_lost_soul_bounce: ::core::ffi::c_int = (GAME.doomstat.gameversion as ::core::ffi::c_uint
             >= exe_ultimate as ::core::ffi::c_int as ::core::ffi::c_uint)
             as ::core::ffi::c_int;
         if correct_lost_soul_bounce != 0 && (*mo).flags & MF_SKULLFLY as ::core::ffi::c_int != 0 {

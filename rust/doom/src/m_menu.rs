@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::d_main::{D_StartTitle};
-use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot, consoleplayer};
 use crate::src::i_system::{I_Error, I_Quit};
 use crate::src::i_timer::{I_GetTime, I_WaitVBL};
@@ -795,9 +794,9 @@ pub unsafe extern "C" fn M_DrawReadThis1() {
     let mut skullx: ::core::ffi::c_int = 330 as ::core::ffi::c_int;
     let mut skully: ::core::ffi::c_int = 175 as ::core::ffi::c_int;
     GAME.m_menu.inhelpscreens = true_0 as boolean;
-    match gameversion as ::core::ffi::c_uint {
+    match GAME.doomstat.gameversion as ::core::ffi::c_uint {
         1 | 2 | 3 | 4 | 5 => {
-            if gamemode as ::core::ffi::c_uint
+            if GAME.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 lumpname = b"HELP\0" as *const u8 as *const ::core::ffi::c_char
@@ -951,8 +950,8 @@ pub unsafe extern "C" fn M_NewGame(mut choice: ::core::ffi::c_int) {
         );
         return;
     }
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
-        || gameversion as ::core::ffi::c_uint
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
+        || GAME.doomstat.gameversion as ::core::ffi::c_uint
             == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         M_SetupNextMenu(&raw mut NewDef);
@@ -1008,7 +1007,7 @@ pub unsafe extern "C" fn M_ChooseSkill(mut choice: ::core::ffi::c_int) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_Episode(mut choice: ::core::ffi::c_int) {
-    if gamemode as ::core::ffi::c_uint == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
         && choice != 0
     {
         M_StartMessage(
@@ -1020,7 +1019,7 @@ pub unsafe extern "C" fn M_Episode(mut choice: ::core::ffi::c_int) {
         M_SetupNextMenu(&raw mut ReadDef1);
         return;
     }
-    if gamemode as ::core::ffi::c_uint == registered as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == registered as ::core::ffi::c_int as ::core::ffi::c_uint
         && choice > 2 as ::core::ffi::c_int
     {
         fprintf(
@@ -1136,9 +1135,9 @@ pub unsafe extern "C" fn M_ReadThis(mut choice: ::core::ffi::c_int) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_ReadThis2(mut choice: ::core::ffi::c_int) {
-    if gameversion as ::core::ffi::c_uint
+    if GAME.doomstat.gameversion as ::core::ffi::c_uint
         <= exe_doom_1_9 as ::core::ffi::c_int as ::core::ffi::c_uint
-        && gamemode as ::core::ffi::c_uint
+        && GAME.doomstat.gamemode as ::core::ffi::c_uint
             != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         choice = 0 as ::core::ffi::c_int;
@@ -1158,7 +1157,7 @@ pub unsafe extern "C" fn M_QuitResponse(mut key: ::core::ffi::c_int) {
         return;
     }
     if GAME.g_game.netgame == 0 {
-        if gamemode as ::core::ffi::c_uint
+        if GAME.doomstat.gamemode as ::core::ffi::c_uint
             == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             S_StartSound(
@@ -1179,17 +1178,17 @@ pub unsafe extern "C" fn M_QuitResponse(mut key: ::core::ffi::c_int) {
 unsafe extern "C" fn M_SelectEndMessage() -> *mut ::core::ffi::c_char {
     let mut endmsg: *mut *mut ::core::ffi::c_char =
         ::core::ptr::null_mut::<*mut ::core::ffi::c_char>();
-    if (if gamemission as ::core::ffi::c_uint
+    if (if GAME.doomstat.gamemission as ::core::ffi::c_uint
         == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         doom as ::core::ffi::c_int as ::core::ffi::c_uint
     } else {
-        (if gamemission as ::core::ffi::c_uint
+        (if GAME.doomstat.gamemission as ::core::ffi::c_uint
             == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
         } else {
-            gamemission as ::core::ffi::c_uint
+            GAME.doomstat.gamemission as ::core::ffi::c_uint
         })
     }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
     {
@@ -1707,7 +1706,7 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
             return true_0 as boolean;
         } else if key == GAME.m_controls.key_menu_help {
             M_StartControlPanel();
-            if gamemode as ::core::ffi::c_uint
+            if GAME.doomstat.gamemode as ::core::ffi::c_uint
                 == retail as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 GAME.m_menu.currentMenu = &raw mut ReadDef2;
@@ -2036,7 +2035,7 @@ pub unsafe extern "C" fn M_Init() {
     GAME.m_menu.messageString = ::core::ptr::null_mut::<::core::ffi::c_char>();
     GAME.m_menu.messageLastMenuActive = GAME.m_menu.menuactive as ::core::ffi::c_int;
     GAME.m_menu.quickSaveSlot = -(1 as ::core::ffi::c_int);
-    match gamemode as ::core::ffi::c_uint {
+    match GAME.doomstat.gamemode as ::core::ffi::c_uint {
         2 => {
             MainMenu[readthis as ::core::ffi::c_int as usize] =
                 MainMenu[quitdoom as ::core::ffi::c_int as usize];
@@ -2048,7 +2047,7 @@ pub unsafe extern "C" fn M_Init() {
         0 => {}
         1 | 3 | _ => {}
     }
-    if (gameversion as ::core::ffi::c_uint)
+    if (GAME.doomstat.gameversion as ::core::ffi::c_uint)
         < exe_ultimate as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         EpiDef.numitems -= 1;

@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::doomstat::{gamemode};
 use crate::src::g_game::{consoleplayer};
 use crate::src::i_sound::{I_GetSfxLumpNum, I_MusicIsPlaying, I_PauseSong, I_PlaySong, I_PrecacheSounds, I_RegisterSong, I_ResumeSong, I_SetMusicVolume, I_ShutdownMusic, I_ShutdownSound, I_SoundIsPlaying, I_StartSound, I_StopSong, I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams};
 use crate::src::i_system::{I_AtExit, I_Error};
@@ -85,7 +84,7 @@ pub unsafe extern "C" fn S_Start() {
         cnum += 1;
     }
     GAME.s_sound.mus_paused = 0 as boolean;
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         mnum = mus_runnin as ::core::ffi::c_int + GAME.g_game.gamemap - 1 as ::core::ffi::c_int;
     } else {
         let mut spmus: [::core::ffi::c_int; 9] = [

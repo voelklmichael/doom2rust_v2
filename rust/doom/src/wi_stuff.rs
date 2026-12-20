@@ -1,4 +1,3 @@
-use crate::src::doomstat::{gamemode};
 use crate::src::g_game::{G_WorldDone, deathmatch};
 use crate::src::m_misc::{M_StringCopy};
 use crate::src::m_random::{M_Random};
@@ -615,7 +614,7 @@ pub unsafe extern "C" fn WI_Responder(mut ev: *mut event_t) -> boolean {
 #[no_mangle]
 pub unsafe extern "C" fn WI_drawLF() {
     let mut y: ::core::ffi::c_int = WI_TITLEY;
-    if gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         || (*GAME.wi_stuff.wbs).last < GAME.wi_stuff.NUMCMAPS
     {
         V_DrawPatch(
@@ -718,7 +717,7 @@ pub unsafe extern "C" fn WI_drawOnLnode(mut n: ::core::ffi::c_int, mut c: *mut *
 pub unsafe extern "C" fn WI_initAnimatedBack() {
     let mut i: ::core::ffi::c_int = 0;
     let mut a: *mut anim_t = ::core::ptr::null_mut::<anim_t>();
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         return;
     }
     if (*GAME.wi_stuff.wbs).epsd > 2 as ::core::ffi::c_int {
@@ -749,7 +748,7 @@ pub unsafe extern "C" fn WI_initAnimatedBack() {
 pub unsafe extern "C" fn WI_updateAnimatedBack() {
     let mut i: ::core::ffi::c_int = 0;
     let mut a: *mut anim_t = ::core::ptr::null_mut::<anim_t>();
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         return;
     }
     if (*GAME.wi_stuff.wbs).epsd > 2 as ::core::ffi::c_int {
@@ -799,7 +798,7 @@ pub unsafe extern "C" fn WI_updateAnimatedBack() {
 pub unsafe extern "C" fn WI_drawAnimatedBack() {
     let mut i: ::core::ffi::c_int = 0;
     let mut a: *mut anim_t = ::core::ptr::null_mut::<anim_t>();
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         return;
     }
     if (*GAME.wi_stuff.wbs).epsd > 2 as ::core::ffi::c_int {
@@ -950,7 +949,7 @@ pub unsafe extern "C" fn WI_drawShowNextLoc() {
     let mut last: ::core::ffi::c_int = 0;
     WI_slamBackground();
     WI_drawAnimatedBack();
-    if gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         if (*GAME.wi_stuff.wbs).epsd > 2 as ::core::ffi::c_int {
             WI_drawEL();
             return;
@@ -972,7 +971,7 @@ pub unsafe extern "C" fn WI_drawShowNextLoc() {
             WI_drawOnLnode((*GAME.wi_stuff.wbs).next, &raw mut GAME.wi_stuff.yah as *mut *mut patch_t);
         }
     }
-    if gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         || (*GAME.wi_stuff.wbs).next != 30 as ::core::ffi::c_int
     {
         WI_drawEL();
@@ -1105,7 +1104,7 @@ pub unsafe extern "C" fn WI_updateDeathmatchStats() {
                 ::core::ptr::null_mut::<::core::ffi::c_void>(),
                 sfx_slop as ::core::ffi::c_int,
             );
-            if gamemode as ::core::ffi::c_uint
+            if GAME.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 WI_initNoState();
@@ -1383,7 +1382,7 @@ pub unsafe extern "C" fn WI_updateNetgameStats() {
                 ::core::ptr::null_mut::<::core::ffi::c_void>(),
                 sfx_sgcock as ::core::ffi::c_int,
             );
-            if gamemode as ::core::ffi::c_uint
+            if GAME.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 WI_initNoState();
@@ -1610,7 +1609,7 @@ pub unsafe extern "C" fn WI_updateStats() {
                 ::core::ptr::null_mut::<::core::ffi::c_void>(),
                 sfx_sgcock as ::core::ffi::c_int,
             );
-            if gamemode as ::core::ffi::c_uint
+            if GAME.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 WI_initNoState();
@@ -1705,7 +1704,7 @@ pub unsafe extern "C" fn WI_checkForAccelerate() {
 pub unsafe extern "C" fn WI_Ticker() {
     GAME.wi_stuff.bcnt += 1;
     if GAME.wi_stuff.bcnt == 1 as ::core::ffi::c_int {
-        if gamemode as ::core::ffi::c_uint
+        if GAME.doomstat.gamemode as ::core::ffi::c_uint
             == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             S_ChangeMusic(mus_dm2int as ::core::ffi::c_int, true_0);
@@ -1738,7 +1737,7 @@ unsafe extern "C" fn WI_loadUnloadData(mut callback: load_callback_t) {
     let mut j: ::core::ffi::c_int = 0;
     let mut name: [::core::ffi::c_char; 9] = [0; 9];
     let mut a: *mut anim_t = ::core::ptr::null_mut::<anim_t>();
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         i = 0 as ::core::ffi::c_int;
         while i < GAME.wi_stuff.NUMCMAPS {
             snprintf(
@@ -1935,13 +1934,13 @@ unsafe extern "C" fn WI_loadUnloadData(mut callback: load_callback_t) {
         );
         i += 1;
     }
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         M_StringCopy(
             &raw mut name as *mut ::core::ffi::c_char,
             b"INTERPIC\0" as *const u8 as *const ::core::ffi::c_char,
             ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t,
         );
-    } else if gamemode as ::core::ffi::c_uint == retail as ::core::ffi::c_int as ::core::ffi::c_uint
+    } else if GAME.doomstat.gamemode as ::core::ffi::c_uint == retail as ::core::ffi::c_int as ::core::ffi::c_uint
         && (*GAME.wi_stuff.wbs).epsd == 3 as ::core::ffi::c_int
     {
         M_StringCopy(
@@ -1970,7 +1969,7 @@ unsafe extern "C" fn WI_loadCallback(
 }
 #[no_mangle]
 pub unsafe extern "C" fn WI_loadData() {
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         GAME.wi_stuff.NUMCMAPS = 32 as ::core::ffi::c_int;
         GAME.wi_stuff.lnames = Z_Malloc(
             (::core::mem::size_of::<*mut patch_t>() as usize).wrapping_mul(GAME.wi_stuff.NUMCMAPS as usize)
@@ -2044,7 +2043,7 @@ pub unsafe extern "C" fn WI_initVariables(mut wbstartstruct: *mut wbstartstruct_
     if (*GAME.wi_stuff.wbs).maxsecret == 0 {
         (*GAME.wi_stuff.wbs).maxsecret = 1 as ::core::ffi::c_int;
     }
-    if gamemode as ::core::ffi::c_uint != retail as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint != retail as ::core::ffi::c_int as ::core::ffi::c_uint {
         if (*GAME.wi_stuff.wbs).epsd > 2 as ::core::ffi::c_int {
             (*GAME.wi_stuff.wbs).epsd -= 3 as ::core::ffi::c_int;
         }

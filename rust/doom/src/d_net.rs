@@ -1,7 +1,6 @@
 use crate::types::*;
 use crate::src::d_loop::{D_InitNetGame, D_RegisterLoopCallbacks, D_StartNetGame};
 use crate::src::d_main::{D_DoAdvanceDemo, D_ProcessEvents};
-use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{G_BuildTiccmd, G_CheckDemoStatus, G_Ticker, consoleplayer, deathmatch, lowres_turn, timelimit};
 use crate::src::m_argv::{M_CheckParm};
 use crate::src::m_menu::{M_Ticker};
@@ -78,7 +77,7 @@ unsafe extern "C" fn SaveGameSettings(mut settings: *mut net_gamesettings_t) {
     (*settings).map = GAME.d_main.startmap;
     (*settings).skill = GAME.d_main.startskill as ::core::ffi::c_int;
     (*settings).loadgame = GAME.d_main.startloadgame;
-    (*settings).gameversion = gameversion as ::core::ffi::c_int;
+    (*settings).gameversion = GAME.doomstat.gameversion as ::core::ffi::c_int;
     (*settings).nomonsters = GAME.d_main.nomonsters as ::core::ffi::c_int;
     (*settings).fast_monsters = GAME.d_main.fastparm as ::core::ffi::c_int;
     (*settings).respawn_monsters = GAME.d_main.respawnparm as ::core::ffi::c_int;
@@ -107,8 +106,8 @@ unsafe extern "C" fn InitConnectData(mut connect_data: *mut net_connect_data_t) 
         GAME.r_main.viewangleoffset = ANG270 as ::core::ffi::c_int;
         (*connect_data).drone = true_0;
     }
-    (*connect_data).gamemode = gamemode as ::core::ffi::c_int;
-    (*connect_data).gamemission = gamemission as ::core::ffi::c_int;
+    (*connect_data).gamemode = GAME.doomstat.gamemode as ::core::ffi::c_int;
+    (*connect_data).gamemission = GAME.doomstat.gamemission as ::core::ffi::c_int;
     (*connect_data).lowres_turn = (M_CheckParm(
         b"-record\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int

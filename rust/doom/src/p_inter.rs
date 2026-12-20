@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::am_map::{AM_Stop};
-use crate::src::doomstat::{gamemode, gameversion};
 use crate::src::g_game::{consoleplayer, deathmatch};
 use crate::src::i_system::{I_Error, I_Tactile};
 use crate::src::m_fixed::{FixedMul};
@@ -299,7 +298,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(mut special: *mut mobj_t, mut touch
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         74 => {
-            if gamemode as ::core::ffi::c_uint
+            if GAME.doomstat.gamemode as ::core::ffi::c_uint
                 != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 return;
@@ -688,7 +687,7 @@ pub unsafe extern "C" fn P_KillMobj(mut source: *mut mobj_t, mut target: *mut mo
     if (*target).tics < 1 as ::core::ffi::c_int {
         (*target).tics = 1 as ::core::ffi::c_int;
     }
-    if gameversion as ::core::ffi::c_uint == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gameversion as ::core::ffi::c_uint == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint {
         return;
     }
     match (*target).type_0 as ::core::ffi::c_uint {

@@ -1,4 +1,3 @@
-use crate::src::doomstat::{gamemode};
 use crate::src::i_system::{I_Error};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect, V_RestoreBuffer, V_UseBuffer};
 use crate::src::w_wad::{W_CacheLumpName};
@@ -500,7 +499,7 @@ pub unsafe extern "C" fn R_FillBackScreen() {
             NULL,
         ) as *mut byte;
     }
-    if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         name = name2;
     } else {
         name = name1;

@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::doomstat::{gamemode};
 use crate::src::m_fixed::{FixedMul};
 use crate::src::p_map::{P_UseLines};
 use crate::src::p_mobj::{P_SetMobjState};
@@ -184,7 +183,7 @@ pub unsafe extern "C" fn P_PlayerThink(mut player: *mut player_t) {
         {
             newweapon = wp_chainsaw;
         }
-        if gamemode as ::core::ffi::c_uint
+        if GAME.doomstat.gamemode as ::core::ffi::c_uint
             == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             && newweapon as ::core::ffi::c_uint
                 == wp_shotgun as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -201,7 +200,7 @@ pub unsafe extern "C" fn P_PlayerThink(mut player: *mut player_t) {
                 != wp_plasma as ::core::ffi::c_int as ::core::ffi::c_uint
                 && newweapon as ::core::ffi::c_uint
                     != wp_bfg as ::core::ffi::c_int as ::core::ffi::c_uint
-                || gamemode as ::core::ffi::c_uint
+                || GAME.doomstat.gamemode as ::core::ffi::c_uint
                     != shareware as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 (*player).pendingweapon = newweapon;
