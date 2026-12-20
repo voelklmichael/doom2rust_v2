@@ -8,7 +8,7 @@ use crate::src::i_system::{I_Error};
 use crate::src::info::{mobjinfo, states};
 use crate::src::m_fixed::{FixedMul};
 use crate::src::m_random::{P_Random};
-use crate::src::p_map::{P_AimLineAttack, P_CheckPosition, P_SlideMove, P_TryMove, attackrange, ceilingline, linetarget};
+use crate::src::p_map::{P_AimLineAttack, P_CheckPosition, P_SlideMove, P_TryMove};
 use crate::src::p_maputl::{P_AproxDistance, P_SetThingPosition, P_UnsetThingPosition};
 use crate::src::p_pspr::{P_SetupPsprites};
 use crate::src::p_setup::{deathmatch_p, deathmatchstarts, playerstarts};
@@ -19,6 +19,7 @@ use crate::src::s_sound::{S_StartSound, S_StopSound};
 use crate::src::st_stuff::{ST_Start};
 use crate::src::tables::{finecosine, finesine};
 use crate::src::z_zone::{Z_Malloc};
+use crate::src::game::GAME;
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -122,9 +123,9 @@ pub unsafe extern "C" fn P_XYMovement(mut mo: *mut mobj_t) {
             if !(*mo).player.is_null() {
                 P_SlideMove(mo);
             } else if (*mo).flags & MF_MISSILE as ::core::ffi::c_int != 0 {
-                if !ceilingline.is_null()
-                    && !(*ceilingline).backsector.is_null()
-                    && (*(*ceilingline).backsector).ceilingpic as ::core::ffi::c_int == skyflatnum
+                if !GAME.p_map.ceilingline.is_null()
+                    && !(*GAME.p_map.ceilingline).backsector.is_null()
+                    && (*(*GAME.p_map.ceilingline).backsector).ceilingpic as ::core::ffi::c_int == skyflatnum
                 {
                     P_RemoveMobj(mo);
                     return;
@@ -660,7 +661,7 @@ pub unsafe extern "C" fn P_SpawnPuff(mut x: fixed_t, mut y: fixed_t, mut z: fixe
     if (*th).tics < 1 as ::core::ffi::c_int {
         (*th).tics = 1 as ::core::ffi::c_int;
     }
-    if attackrange == MELEERANGE {
+    if GAME.p_map.attackrange == MELEERANGE {
         P_SetMobjState(th, S_PUFF3);
     }
 }
@@ -806,15 +807,15 @@ pub unsafe extern "C" fn P_SpawnPlayerMissile(mut source: *mut mobj_t, mut type_
     let mut slope: fixed_t = 0;
     an = (*source).angle;
     slope = P_AimLineAttack(source, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
-    if linetarget.is_null() {
+    if GAME.p_map.linetarget.is_null() {
         an = an.wrapping_add(((1 as ::core::ffi::c_int) << 26 as ::core::ffi::c_int) as angle_t);
         slope = P_AimLineAttack(source, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
-        if linetarget.is_null() {
+        if GAME.p_map.linetarget.is_null() {
             an =
                 an.wrapping_sub(((2 as ::core::ffi::c_int) << 26 as ::core::ffi::c_int) as angle_t);
             slope = P_AimLineAttack(source, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
         }
-        if linetarget.is_null() {
+        if GAME.p_map.linetarget.is_null() {
             an = (*source).angle;
             slope = 0 as ::core::ffi::c_int as fixed_t;
         }

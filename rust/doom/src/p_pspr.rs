@@ -5,7 +5,7 @@ use crate::src::m_fixed::{FixedMul};
 use crate::src::m_random::{P_Random};
 use crate::src::p_enemy::{P_NoiseAlert};
 use crate::src::p_inter::{P_DamageMobj};
-use crate::src::p_map::{P_AimLineAttack, P_LineAttack, linetarget};
+use crate::src::p_map::{P_AimLineAttack, P_LineAttack};
 use crate::src::p_mobj::{P_SetMobjState, P_SpawnMobj, P_SpawnPlayerMissile};
 use crate::src::p_tick::{leveltime};
 use crate::src::r_main::{R_PointToAngle2};
@@ -296,7 +296,7 @@ pub unsafe extern "C" fn A_Punch(mut player: *mut player_t, mut psp: *mut pspdef
     angle = angle.wrapping_add((P_Random() - P_Random() << 18 as ::core::ffi::c_int) as angle_t);
     slope = P_AimLineAttack((*player).mo, angle, MELEERANGE) as ::core::ffi::c_int;
     P_LineAttack((*player).mo, angle, MELEERANGE, slope as fixed_t, damage);
-    if !linetarget.is_null() {
+    if !GAME.p_map.linetarget.is_null() {
         S_StartSound(
             (*player).mo as *mut ::core::ffi::c_void,
             sfx_punch as ::core::ffi::c_int,
@@ -304,8 +304,8 @@ pub unsafe extern "C" fn A_Punch(mut player: *mut player_t, mut psp: *mut pspdef
         (*(*player).mo).angle = R_PointToAngle2(
             (*(*player).mo).x,
             (*(*player).mo).y,
-            (*linetarget).x,
-            (*linetarget).y,
+            (*GAME.p_map.linetarget).x,
+            (*GAME.p_map.linetarget).y,
         );
     }
 }
@@ -326,7 +326,7 @@ pub unsafe extern "C" fn A_Saw(mut player: *mut player_t, mut psp: *mut pspdef_t
         slope as fixed_t,
         damage,
     );
-    if linetarget.is_null() {
+    if GAME.p_map.linetarget.is_null() {
         S_StartSound(
             (*player).mo as *mut ::core::ffi::c_void,
             sfx_sawful as ::core::ffi::c_int,
@@ -340,8 +340,8 @@ pub unsafe extern "C" fn A_Saw(mut player: *mut player_t, mut psp: *mut pspdef_t
     angle = R_PointToAngle2(
         (*(*player).mo).x,
         (*(*player).mo).y,
-        (*linetarget).x,
-        (*linetarget).y,
+        (*GAME.p_map.linetarget).x,
+        (*GAME.p_map.linetarget).y,
     );
     if angle.wrapping_sub((*(*player).mo).angle) > ANG180 {
         if (angle.wrapping_sub((*(*player).mo).angle) as ::core::ffi::c_int)
@@ -416,10 +416,10 @@ pub unsafe extern "C" fn P_BulletSlope(mut mo: *mut mobj_t) {
     let mut an: angle_t = 0;
     an = (*mo).angle;
     bulletslope = P_AimLineAttack(mo, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
-    if linetarget.is_null() {
+    if GAME.p_map.linetarget.is_null() {
         an = an.wrapping_add(((1 as ::core::ffi::c_int) << 26 as ::core::ffi::c_int) as angle_t);
         bulletslope = P_AimLineAttack(mo, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
-        if linetarget.is_null() {
+        if GAME.p_map.linetarget.is_null() {
             an =
                 an.wrapping_sub(((2 as ::core::ffi::c_int) << 26 as ::core::ffi::c_int) as angle_t);
             bulletslope = P_AimLineAttack(mo, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
@@ -587,11 +587,11 @@ pub unsafe extern "C" fn A_BFGSpray(mut mo: *mut mobj_t) {
             an,
             16 as fixed_t * 64 as fixed_t * FRACUNIT,
         );
-        if !linetarget.is_null() {
+        if !GAME.p_map.linetarget.is_null() {
             P_SpawnMobj(
-                (*linetarget).x,
-                (*linetarget).y,
-                (*linetarget).z + ((*linetarget).height >> 2 as ::core::ffi::c_int),
+                (*GAME.p_map.linetarget).x,
+                (*GAME.p_map.linetarget).y,
+                (*GAME.p_map.linetarget).z + ((*GAME.p_map.linetarget).height >> 2 as ::core::ffi::c_int),
                 MT_EXTRABFG,
             );
             damage = 0 as ::core::ffi::c_int;
@@ -601,7 +601,7 @@ pub unsafe extern "C" fn A_BFGSpray(mut mo: *mut mobj_t) {
                 j += 1;
             }
             P_DamageMobj(
-                linetarget,
+                GAME.p_map.linetarget,
                 (*mo).target as *mut mobj_t,
                 (*mo).target as *mut mobj_t,
                 damage,

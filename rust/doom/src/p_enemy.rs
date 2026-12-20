@@ -9,7 +9,7 @@ use crate::src::m_random::{P_Random};
 use crate::src::p_doors::{EV_DoDoor};
 use crate::src::p_floor::{EV_DoFloor};
 use crate::src::p_inter::{P_DamageMobj};
-use crate::src::p_map::{P_AimLineAttack, P_CheckPosition, P_LineAttack, P_RadiusAttack, P_TeleportMove, P_TryMove, floatok, numspechit, spechit, tmfloorz};
+use crate::src::p_map::{P_AimLineAttack, P_CheckPosition, P_LineAttack, P_RadiusAttack, P_TeleportMove, P_TryMove};
 use crate::src::p_maputl::{P_AproxDistance, P_BlockThingsIterator, P_LineOpening, P_SetThingPosition, P_UnsetThingPosition, openrange};
 use crate::src::p_mobj::{P_MobjThinker, P_RemoveMobj, P_SetMobjState, P_SpawnMissile, P_SpawnMobj, P_SpawnPuff, P_SubstNullMobj};
 use crate::src::p_pspr::{A_ReFire};
@@ -173,8 +173,8 @@ pub unsafe extern "C" fn P_Move(mut actor: *mut mobj_t) -> boolean {
     tryy = (*actor).y + (*(*actor).info).speed as fixed_t * GAME.p_enemy.yspeed[(*actor).movedir as usize];
     try_ok = P_TryMove(actor, tryx, tryy);
     if try_ok == 0 {
-        if (*actor).flags & MF_FLOAT as ::core::ffi::c_int != 0 && floatok != 0 {
-            if (*actor).z < tmfloorz {
+        if (*actor).flags & MF_FLOAT as ::core::ffi::c_int != 0 && GAME.p_map.floatok != 0 {
+            if (*actor).z < GAME.p_map.tmfloorz {
                 (*actor).z += FLOATSPEED;
             } else {
                 (*actor).z -= FLOATSPEED;
@@ -182,18 +182,18 @@ pub unsafe extern "C" fn P_Move(mut actor: *mut mobj_t) -> boolean {
             (*actor).flags |= MF_INFLOAT as ::core::ffi::c_int;
             return true_0 as boolean;
         }
-        if numspechit == 0 {
+        if GAME.p_map.numspechit == 0 {
             return false_0 as boolean;
         }
         (*actor).movedir = DI_NODIR as ::core::ffi::c_int;
         good = false_0 as boolean;
         loop {
-            let fresh0 = numspechit;
-            numspechit = numspechit - 1;
+            let fresh0 = GAME.p_map.numspechit;
+            GAME.p_map.numspechit = GAME.p_map.numspechit - 1;
             if !(fresh0 != 0) {
                 break;
             }
-            ld = spechit[numspechit as usize];
+            ld = GAME.p_map.spechit[GAME.p_map.numspechit as usize];
             if P_UseSpecialLine(actor, ld, 0 as ::core::ffi::c_int) != 0 {
                 good = true_0 as boolean;
             }
