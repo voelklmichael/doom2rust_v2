@@ -1,3 +1,4 @@
+use crate::types::*;
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -43,63 +44,6 @@ extern "C" {
         tag: ::core::ffi::c_int,
     ) -> *mut ::core::ffi::c_void;
 }
-pub type size_t = usize;
-pub type __uint8_t = u8;
-pub type uint8_t = __uint8_t;
-pub type boolean = ::core::ffi::c_uint;
-pub type byte = uint8_t;
-pub type fixed_t = ::core::ffi::c_int;
-#[derive(Copy, Clone)]
-#[repr(C, packed)]
-pub struct patch_t {
-    pub width: ::core::ffi::c_short,
-    pub height: ::core::ffi::c_short,
-    pub leftoffset: ::core::ffi::c_short,
-    pub topoffset: ::core::ffi::c_short,
-    pub columnofs: [::core::ffi::c_int; 8],
-}
-#[derive(Copy, Clone)]
-#[repr(C, packed)]
-pub struct post_t {
-    pub topdelta: byte,
-    pub length: byte,
-}
-pub type column_t = post_t;
-pub type vpatchclipfunc_t =
-    Option<unsafe extern "C" fn(*mut patch_t, ::core::ffi::c_int, ::core::ffi::c_int) -> boolean>;
-pub const PU_CACHE: C2RustUnnamed = 8;
-#[derive(Copy, Clone)]
-#[repr(C, packed)]
-pub struct pcx_t {
-    pub manufacturer: ::core::ffi::c_char,
-    pub version: ::core::ffi::c_char,
-    pub encoding: ::core::ffi::c_char,
-    pub bits_per_pixel: ::core::ffi::c_char,
-    pub xmin: ::core::ffi::c_ushort,
-    pub ymin: ::core::ffi::c_ushort,
-    pub xmax: ::core::ffi::c_ushort,
-    pub ymax: ::core::ffi::c_ushort,
-    pub hres: ::core::ffi::c_ushort,
-    pub vres: ::core::ffi::c_ushort,
-    pub palette: [::core::ffi::c_uchar; 48],
-    pub reserved: ::core::ffi::c_char,
-    pub color_planes: ::core::ffi::c_char,
-    pub bytes_per_line: ::core::ffi::c_ushort,
-    pub palette_type: ::core::ffi::c_ushort,
-    pub filler: [::core::ffi::c_char; 58],
-    pub data: ::core::ffi::c_uchar,
-}
-pub const PU_STATIC: C2RustUnnamed = 1;
-pub type C2RustUnnamed = ::core::ffi::c_uint;
-pub const PU_NUM_TAGS: C2RustUnnamed = 9;
-pub const PU_PURGELEVEL: C2RustUnnamed = 7;
-pub const PU_LEVSPEC: C2RustUnnamed = 6;
-pub const PU_LEVEL: C2RustUnnamed = 5;
-pub const PU_FREE: C2RustUnnamed = 4;
-pub const PU_MUSIC: C2RustUnnamed = 3;
-pub const PU_SOUND: C2RustUnnamed = 2;
-pub const SCREENWIDTH: ::core::ffi::c_int = 320 as ::core::ffi::c_int;
-pub const SCREENHEIGHT: ::core::ffi::c_int = 200 as ::core::ffi::c_int;
 #[no_mangle]
 pub static mut tinttable: *mut byte = ::core::ptr::null::<byte>() as *mut byte;
 #[no_mangle]
@@ -844,8 +788,6 @@ pub unsafe extern "C" fn V_ScreenShot(mut format: *mut ::core::ffi::c_char) {
         ) as *mut byte,
     );
 }
-pub const MOUSE_SPEED_BOX_WIDTH: ::core::ffi::c_int = 120 as ::core::ffi::c_int;
-pub const MOUSE_SPEED_BOX_HEIGHT: ::core::ffi::c_int = 9 as ::core::ffi::c_int;
 #[no_mangle]
 pub unsafe extern "C" fn V_DrawMouseSpeedBox(mut speed: ::core::ffi::c_int) {
     extern "C" {
@@ -963,4 +905,3 @@ pub unsafe extern "C" fn V_DrawMouseSpeedBox(mut speed: ::core::ffi::c_int) {
         red,
     );
 }
-pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();

@@ -1,3 +1,4 @@
+use crate::types::*;
 extern "C" {
     fn realloc(__ptr: *mut ::core::ffi::c_void, __size: size_t) -> *mut ::core::ffi::c_void;
     fn M_StringCopy(
@@ -12,60 +13,6 @@ extern "C" {
     static mut lumpinfo: *mut lumpinfo_t;
     static mut numlumps: ::core::ffi::c_uint;
 }
-pub type size_t = usize;
-pub type __uint8_t = u8;
-pub type __uint32_t = u32;
-pub type uint8_t = __uint8_t;
-pub type uint32_t = __uint32_t;
-pub type boolean = ::core::ffi::c_uint;
-pub type byte = uint8_t;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct sha1_context_s {
-    pub h0: uint32_t,
-    pub h1: uint32_t,
-    pub h2: uint32_t,
-    pub h3: uint32_t,
-    pub h4: uint32_t,
-    pub nblocks: uint32_t,
-    pub buf: [byte; 64],
-    pub count: ::core::ffi::c_int,
-}
-pub type sha1_context_t = sha1_context_s;
-pub type lumpinfo_t = lumpinfo_s;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct lumpinfo_s {
-    pub name: [::core::ffi::c_char; 8],
-    pub wad_file: *mut wad_file_t,
-    pub position: ::core::ffi::c_int,
-    pub size: ::core::ffi::c_int,
-    pub cache: *mut ::core::ffi::c_void,
-    pub next: *mut lumpinfo_t,
-}
-pub type wad_file_t = _wad_file_s;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct _wad_file_s {
-    pub file_class: *mut wad_file_class_t,
-    pub mapped: *mut byte,
-    pub length: ::core::ffi::c_uint,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct wad_file_class_t {
-    pub OpenFile: Option<unsafe extern "C" fn(*mut ::core::ffi::c_char) -> *mut wad_file_t>,
-    pub CloseFile: Option<unsafe extern "C" fn(*mut wad_file_t) -> ()>,
-    pub Read: Option<
-        unsafe extern "C" fn(
-            *mut wad_file_t,
-            ::core::ffi::c_uint,
-            *mut ::core::ffi::c_void,
-            size_t,
-        ) -> size_t,
-    >,
-}
-pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
 static mut open_wadfiles: *mut *mut wad_file_t =
     ::core::ptr::null::<*mut wad_file_t>() as *mut *mut wad_file_t;
 static mut num_open_wadfiles: ::core::ffi::c_int = 0 as ::core::ffi::c_int;

@@ -1,3 +1,4 @@
+use crate::types::*;
 extern "C" {
     fn __ctype_toupper_loc() -> *mut *const __int32_t;
     fn V_DrawPatchDirect(x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t);
@@ -8,45 +9,6 @@ extern "C" {
     fn R_VideoErase(ofs: ::core::ffi::c_uint, count: ::core::ffi::c_int);
     static mut automapactive: boolean;
 }
-pub type __int32_t = i32;
-pub type boolean = ::core::ffi::c_uint;
-#[derive(Copy, Clone)]
-#[repr(C, packed)]
-pub struct patch_t {
-    pub width: ::core::ffi::c_short,
-    pub height: ::core::ffi::c_short,
-    pub leftoffset: ::core::ffi::c_short,
-    pub topoffset: ::core::ffi::c_short,
-    pub columnofs: [::core::ffi::c_int; 8],
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct hu_textline_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub f: *mut *mut patch_t,
-    pub sc: ::core::ffi::c_int,
-    pub l: [::core::ffi::c_char; 81],
-    pub len: ::core::ffi::c_int,
-    pub needsupdate: ::core::ffi::c_int,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct hu_stext_t {
-    pub l: [hu_textline_t; 4],
-    pub h: ::core::ffi::c_int,
-    pub cl: ::core::ffi::c_int,
-    pub on: *mut boolean,
-    pub laston: boolean,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct hu_itext_t {
-    pub l: hu_textline_t,
-    pub lm: ::core::ffi::c_int,
-    pub on: *mut boolean,
-    pub laston: boolean,
-}
 #[inline]
 unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int {
     return if __c >= -(128 as ::core::ffi::c_int) && __c < 256 as ::core::ffi::c_int {
@@ -55,12 +17,8 @@ unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int 
         __c
     };
 }
-pub const true_0: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
-pub const false_0: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 0x7f as ::core::ffi::c_int;
-pub const SCREENWIDTH: ::core::ffi::c_int = 320 as ::core::ffi::c_int;
-pub const HU_MAXLINELENGTH: ::core::ffi::c_int = 80 as ::core::ffi::c_int;
 #[no_mangle]
 pub unsafe extern "C" fn HUlib_init() {}
 #[no_mangle]

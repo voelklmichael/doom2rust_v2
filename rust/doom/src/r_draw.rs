@@ -1,3 +1,21 @@
+use crate::types::{
+    FRACBITS,
+    FUZZOFF,
+    FUZZTABLE,
+    GameMode_t,
+    NULL,
+    PU_CACHE,
+    PU_STATIC,
+    SBARHEIGHT,
+    SCREENHEIGHT,
+    SCREENWIDTH,
+    byte,
+    commercial,
+    fixed_t,
+    lighttable_t,
+    patch_t,
+    size_t,
+};
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -29,42 +47,6 @@ extern "C" {
     fn V_RestoreBuffer();
     static mut gamemode: GameMode_t;
 }
-pub type size_t = usize;
-pub type __uint8_t = u8;
-pub type uint8_t = __uint8_t;
-pub type byte = uint8_t;
-pub type GameMode_t = ::core::ffi::c_uint;
-pub const indetermined: GameMode_t = 4;
-pub const retail: GameMode_t = 3;
-pub const commercial: GameMode_t = 2;
-pub const registered: GameMode_t = 1;
-pub const shareware: GameMode_t = 0;
-pub type C2RustUnnamed = ::core::ffi::c_uint;
-pub const PU_NUM_TAGS: C2RustUnnamed = 9;
-pub const PU_CACHE: C2RustUnnamed = 8;
-pub const PU_PURGELEVEL: C2RustUnnamed = 7;
-pub const PU_LEVSPEC: C2RustUnnamed = 6;
-pub const PU_LEVEL: C2RustUnnamed = 5;
-pub const PU_FREE: C2RustUnnamed = 4;
-pub const PU_MUSIC: C2RustUnnamed = 3;
-pub const PU_SOUND: C2RustUnnamed = 2;
-pub const PU_STATIC: C2RustUnnamed = 1;
-pub type fixed_t = ::core::ffi::c_int;
-#[derive(Copy, Clone)]
-#[repr(C, packed)]
-pub struct patch_t {
-    pub width: ::core::ffi::c_short,
-    pub height: ::core::ffi::c_short,
-    pub leftoffset: ::core::ffi::c_short,
-    pub topoffset: ::core::ffi::c_short,
-    pub columnofs: [::core::ffi::c_int; 8],
-}
-pub type lighttable_t = byte;
-pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
-pub const FRACBITS: ::core::ffi::c_int = 16 as ::core::ffi::c_int;
-pub const SCREENWIDTH: ::core::ffi::c_int = 320 as ::core::ffi::c_int;
-pub const SCREENHEIGHT: ::core::ffi::c_int = 200 as ::core::ffi::c_int;
-pub const SBARHEIGHT: ::core::ffi::c_int = 32 as ::core::ffi::c_int;
 #[no_mangle]
 pub static mut viewimage: *mut byte = ::core::ptr::null::<byte>() as *mut byte;
 #[no_mangle]
@@ -198,8 +180,6 @@ pub unsafe extern "C" fn R_DrawColumnLow() {
         }
     }
 }
-pub const FUZZTABLE: ::core::ffi::c_int = 50 as ::core::ffi::c_int;
-pub const FUZZOFF: ::core::ffi::c_int = 320 as ::core::ffi::c_int;
 #[no_mangle]
 pub static mut fuzzoffset: [::core::ffi::c_int; 50] = [
     FUZZOFF, -FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF,

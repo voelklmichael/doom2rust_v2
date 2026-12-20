@@ -1,3 +1,4 @@
+use crate::types::*;
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -11,27 +12,6 @@ extern "C" {
     ) -> *mut ::core::ffi::c_void;
     fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
 }
-pub type size_t = usize;
-pub type __uint8_t = u8;
-pub type __uint32_t = u32;
-pub type uint8_t = __uint8_t;
-pub type uint32_t = __uint32_t;
-pub type byte = uint8_t;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct sha1_context_s {
-    pub h0: uint32_t,
-    pub h1: uint32_t,
-    pub h2: uint32_t,
-    pub h3: uint32_t,
-    pub h4: uint32_t,
-    pub nblocks: uint32_t,
-    pub buf: [byte; 64],
-    pub count: ::core::ffi::c_int,
-}
-pub type sha1_context_t = sha1_context_s;
-pub type sha1_digest_t = [byte; 20];
-pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
 #[no_mangle]
 pub unsafe extern "C" fn SHA1_Init(mut hd: *mut sha1_context_t) {
     (*hd).h0 = 0x67452301 as uint32_t;

@@ -1,10 +1,4 @@
-pub type __uint8_t = u8;
-pub type uint8_t = __uint8_t;
-pub type byte = uint8_t;
-pub type fixed_t = ::core::ffi::c_int;
-pub type angle_t = ::core::ffi::c_uint;
-pub const FINEANGLES: ::core::ffi::c_int = 8192 as ::core::ffi::c_int;
-pub const SLOPERANGE: ::core::ffi::c_int = 2048 as ::core::ffi::c_int;
+use crate::types::*;
 #[no_mangle]
 pub unsafe extern "C" fn SlopeDiv(
     mut num: ::core::ffi::c_uint,

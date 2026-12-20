@@ -1,5 +1,4 @@
-pub const FRACBITS: ::core::ffi::c_int = 16 as ::core::ffi::c_int;
-pub const FRACUNIT: ::core::ffi::c_int = (1 as ::core::ffi::c_int) << FRACBITS;
+use crate::types::*;
 #[no_mangle]
 pub static mut skyflatnum: ::core::ffi::c_int = 0;
 #[no_mangle]

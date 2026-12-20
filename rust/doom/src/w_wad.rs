@@ -1,3 +1,4 @@
+use crate::types::*;
 extern "C" {
     fn __ctype_toupper_loc() -> *mut *const __int32_t;
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
@@ -60,91 +61,6 @@ extern "C" {
         buffer_len: size_t,
     ) -> size_t;
 }
-pub type __uint8_t = u8;
-pub type __int32_t = i32;
-pub type size_t = usize;
-pub type uint8_t = __uint8_t;
-pub type byte = uint8_t;
-pub type GameMission_t = ::core::ffi::c_uint;
-pub const none: GameMission_t = 9;
-pub const strife: GameMission_t = 8;
-pub const hexen: GameMission_t = 7;
-pub const heretic: GameMission_t = 6;
-pub const pack_hacx: GameMission_t = 5;
-pub const pack_chex: GameMission_t = 4;
-pub const pack_plut: GameMission_t = 3;
-pub const pack_tnt: GameMission_t = 2;
-pub const doom2: GameMission_t = 1;
-pub const doom: GameMission_t = 0;
-pub type GameMode_t = ::core::ffi::c_uint;
-pub const indetermined: GameMode_t = 4;
-pub const retail: GameMode_t = 3;
-pub const commercial: GameMode_t = 2;
-pub const registered: GameMode_t = 1;
-pub const shareware: GameMode_t = 0;
-pub type C2RustUnnamed = ::core::ffi::c_uint;
-pub const PU_NUM_TAGS: C2RustUnnamed = 9;
-pub const PU_CACHE: C2RustUnnamed = 8;
-pub const PU_PURGELEVEL: C2RustUnnamed = 7;
-pub const PU_LEVSPEC: C2RustUnnamed = 6;
-pub const PU_LEVEL: C2RustUnnamed = 5;
-pub const PU_FREE: C2RustUnnamed = 4;
-pub const PU_MUSIC: C2RustUnnamed = 3;
-pub const PU_SOUND: C2RustUnnamed = 2;
-pub const PU_STATIC: C2RustUnnamed = 1;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct _wad_file_s {
-    pub file_class: *mut wad_file_class_t,
-    pub mapped: *mut byte,
-    pub length: ::core::ffi::c_uint,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct wad_file_class_t {
-    pub OpenFile: Option<unsafe extern "C" fn(*mut ::core::ffi::c_char) -> *mut wad_file_t>,
-    pub CloseFile: Option<unsafe extern "C" fn(*mut wad_file_t) -> ()>,
-    pub Read: Option<
-        unsafe extern "C" fn(
-            *mut wad_file_t,
-            ::core::ffi::c_uint,
-            *mut ::core::ffi::c_void,
-            size_t,
-        ) -> size_t,
-    >,
-}
-pub type wad_file_t = _wad_file_s;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct lumpinfo_s {
-    pub name: [::core::ffi::c_char; 8],
-    pub wad_file: *mut wad_file_t,
-    pub position: ::core::ffi::c_int,
-    pub size: ::core::ffi::c_int,
-    pub cache: *mut ::core::ffi::c_void,
-    pub next: *mut lumpinfo_t,
-}
-pub type lumpinfo_t = lumpinfo_s;
-#[derive(Copy, Clone)]
-#[repr(C, packed)]
-pub struct filelump_t {
-    pub filepos: ::core::ffi::c_int,
-    pub size: ::core::ffi::c_int,
-    pub name: [::core::ffi::c_char; 8],
-}
-#[derive(Copy, Clone)]
-#[repr(C, packed)]
-pub struct wadinfo_t {
-    pub identification: [::core::ffi::c_char; 4],
-    pub numlumps: ::core::ffi::c_int,
-    pub infotableofs: ::core::ffi::c_int,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct C2RustUnnamed_0 {
-    pub mission: GameMission_t,
-    pub lumpname: *mut ::core::ffi::c_char,
-}
 #[inline]
 unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int {
     return if __c >= -(128 as ::core::ffi::c_int) && __c < 256 as ::core::ffi::c_int {
@@ -153,9 +69,6 @@ unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int 
         __c
     };
 }
-pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
-pub const PROGRAM_PREFIX: [::core::ffi::c_char; 12] =
-    unsafe { ::core::mem::transmute::<[u8; 12], [::core::ffi::c_char; 12]>(*b"doomgeneric\0") };
 #[no_mangle]
 pub static mut lumpinfo: *mut lumpinfo_t = ::core::ptr::null::<lumpinfo_t>() as *mut lumpinfo_t;
 #[no_mangle]
@@ -549,23 +462,23 @@ pub unsafe extern "C" fn W_GenerateHashTable() {
         }
     }
 }
-static mut unique_lumps: [C2RustUnnamed_0; 4] = [
-    C2RustUnnamed_0 {
+static mut unique_lumps: [C2RustUnnamed_3b60098b; 4] = [
+    C2RustUnnamed_3b60098b {
         mission: doom,
         lumpname: b"POSSA1\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
     },
-    C2RustUnnamed_0 {
+    C2RustUnnamed_3b60098b {
         mission: heretic,
         lumpname: b"IMPXA1\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
     },
-    C2RustUnnamed_0 {
+    C2RustUnnamed_3b60098b {
         mission: hexen,
         lumpname: b"ETTNA1\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
     },
-    C2RustUnnamed_0 {
+    C2RustUnnamed_3b60098b {
         mission: strife,
         lumpname: b"AGRDA1\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
@@ -577,8 +490,8 @@ pub unsafe extern "C" fn W_CheckCorrectIWAD(mut mission: GameMission_t) {
     let mut lumpnum: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while (i as usize)
-        < (::core::mem::size_of::<[C2RustUnnamed_0; 4]>() as usize)
-            .wrapping_div(::core::mem::size_of::<C2RustUnnamed_0>() as usize)
+        < (::core::mem::size_of::<[C2RustUnnamed_3b60098b; 4]>() as usize)
+            .wrapping_div(::core::mem::size_of::<C2RustUnnamed_3b60098b>() as usize)
     {
         if mission as ::core::ffi::c_uint != unique_lumps[i as usize].mission as ::core::ffi::c_uint
         {

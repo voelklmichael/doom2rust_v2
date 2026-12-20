@@ -1,85 +1,9 @@
+use crate::types::*;
 extern "C" {
     static mut screensaver_mode: boolean;
     fn M_CheckParm(check: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
     fn M_BindVariable(name: *mut ::core::ffi::c_char, variable: *mut ::core::ffi::c_void);
 }
-pub type boolean = ::core::ffi::c_uint;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct sfxinfo_struct {
-    pub tagname: *mut ::core::ffi::c_char,
-    pub name: [::core::ffi::c_char; 9],
-    pub priority: ::core::ffi::c_int,
-    pub link: *mut sfxinfo_t,
-    pub pitch: ::core::ffi::c_int,
-    pub volume: ::core::ffi::c_int,
-    pub usefulness: ::core::ffi::c_int,
-    pub lumpnum: ::core::ffi::c_int,
-    pub numchannels: ::core::ffi::c_int,
-    pub driver_data: *mut ::core::ffi::c_void,
-}
-pub type sfxinfo_t = sfxinfo_struct;
-pub type snddevice_t = ::core::ffi::c_uint;
-pub const SNDDEVICE_CD: snddevice_t = 10;
-pub const SNDDEVICE_AWE32: snddevice_t = 9;
-pub const SNDDEVICE_GENMIDI: snddevice_t = 8;
-pub const SNDDEVICE_SOUNDCANVAS: snddevice_t = 7;
-pub const SNDDEVICE_WAVEBLASTER: snddevice_t = 6;
-pub const SNDDEVICE_GUS: snddevice_t = 5;
-pub const SNDDEVICE_PAS: snddevice_t = 4;
-pub const SNDDEVICE_SB: snddevice_t = 3;
-pub const SNDDEVICE_ADLIB: snddevice_t = 2;
-pub const SNDDEVICE_PCSPEAKER: snddevice_t = 1;
-pub const SNDDEVICE_NONE: snddevice_t = 0;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct sound_module_t {
-    pub sound_devices: *mut snddevice_t,
-    pub num_sound_devices: ::core::ffi::c_int,
-    pub Init: Option<unsafe extern "C" fn(boolean) -> boolean>,
-    pub Shutdown: Option<unsafe extern "C" fn() -> ()>,
-    pub GetSfxLumpNum: Option<unsafe extern "C" fn(*mut sfxinfo_t) -> ::core::ffi::c_int>,
-    pub Update: Option<unsafe extern "C" fn() -> ()>,
-    pub UpdateSoundParams: Option<
-        unsafe extern "C" fn(::core::ffi::c_int, ::core::ffi::c_int, ::core::ffi::c_int) -> (),
-    >,
-    pub StartSound: Option<
-        unsafe extern "C" fn(
-            *mut sfxinfo_t,
-            ::core::ffi::c_int,
-            ::core::ffi::c_int,
-            ::core::ffi::c_int,
-        ) -> ::core::ffi::c_int,
-    >,
-    pub StopSound: Option<unsafe extern "C" fn(::core::ffi::c_int) -> ()>,
-    pub SoundIsPlaying: Option<unsafe extern "C" fn(::core::ffi::c_int) -> boolean>,
-    pub CacheSounds: Option<unsafe extern "C" fn(*mut sfxinfo_t, ::core::ffi::c_int) -> ()>,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct music_module_t {
-    pub sound_devices: *mut snddevice_t,
-    pub num_sound_devices: ::core::ffi::c_int,
-    pub Init: Option<unsafe extern "C" fn() -> boolean>,
-    pub Shutdown: Option<unsafe extern "C" fn() -> ()>,
-    pub SetMusicVolume: Option<unsafe extern "C" fn(::core::ffi::c_int) -> ()>,
-    pub PauseMusic: Option<unsafe extern "C" fn() -> ()>,
-    pub ResumeMusic: Option<unsafe extern "C" fn() -> ()>,
-    pub RegisterSong: Option<
-        unsafe extern "C" fn(
-            *mut ::core::ffi::c_void,
-            ::core::ffi::c_int,
-        ) -> *mut ::core::ffi::c_void,
-    >,
-    pub UnRegisterSong: Option<unsafe extern "C" fn(*mut ::core::ffi::c_void) -> ()>,
-    pub PlaySong: Option<unsafe extern "C" fn(*mut ::core::ffi::c_void, boolean) -> ()>,
-    pub StopSong: Option<unsafe extern "C" fn() -> ()>,
-    pub MusicIsPlaying: Option<unsafe extern "C" fn() -> boolean>,
-    pub Poll: Option<unsafe extern "C" fn() -> ()>,
-}
-pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
-pub const true_0: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
-pub const false_0: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
 #[no_mangle]
 pub static mut snd_samplerate: ::core::ffi::c_int = 44100 as ::core::ffi::c_int;
 #[no_mangle]

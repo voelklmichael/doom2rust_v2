@@ -1,3 +1,4 @@
+use crate::types::*;
 extern "C" {
     fn strrchr(
         __s: *const ::core::ffi::c_char,
@@ -8,9 +9,6 @@ extern "C" {
         __s2: *const ::core::ffi::c_char,
     ) -> ::core::ffi::c_int;
 }
-pub type boolean = ::core::ffi::c_uint;
-pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
-pub const DIR_SEPARATOR: ::core::ffi::c_int = '/' as i32;
 #[no_mangle]
 pub static mut myargc: ::core::ffi::c_int = 0;
 #[no_mangle]

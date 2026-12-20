@@ -1,3 +1,4 @@
+use crate::types::*;
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn sscanf(
@@ -24,76 +25,11 @@ extern "C" {
     fn M_MakeDirectory(dir: *mut ::core::ffi::c_char);
     fn M_StringJoin(s: *const ::core::ffi::c_char, ...) -> *mut ::core::ffi::c_char;
 }
-pub type size_t = usize;
-pub type boolean = ::core::ffi::c_uint;
-pub type default_type_t = ::core::ffi::c_uint;
-pub const DEFAULT_KEY: default_type_t = 4;
-pub const DEFAULT_FLOAT: default_type_t = 3;
-pub const DEFAULT_STRING: default_type_t = 2;
-pub const DEFAULT_INT_HEX: default_type_t = 1;
-pub const DEFAULT_INT: default_type_t = 0;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct default_t {
-    pub name: *mut ::core::ffi::c_char,
-    pub location: *mut ::core::ffi::c_void,
-    pub type_0: default_type_t,
-    pub untranslated: ::core::ffi::c_int,
-    pub original_translated: ::core::ffi::c_int,
-    pub bound: boolean,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct default_collection_t {
-    pub defaults: *mut default_t,
-    pub numdefaults: ::core::ffi::c_int,
-    pub filename: *mut ::core::ffi::c_char,
-}
-pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
-pub const NULL_0: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
 #[inline]
 unsafe extern "C" fn atof(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_double {
     return strtod(__nptr, NULL as *mut *mut ::core::ffi::c_char);
 }
-pub const true_0: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
-pub const false_0: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-pub const KEY_RIGHTARROW: ::core::ffi::c_int = 0xae as ::core::ffi::c_int;
-pub const KEY_LEFTARROW: ::core::ffi::c_int = 0xac as ::core::ffi::c_int;
-pub const KEY_UPARROW: ::core::ffi::c_int = 0xad as ::core::ffi::c_int;
-pub const KEY_DOWNARROW: ::core::ffi::c_int = 0xaf as ::core::ffi::c_int;
-pub const KEY_F1: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x3b as ::core::ffi::c_int;
-pub const KEY_F2: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x3c as ::core::ffi::c_int;
-pub const KEY_F3: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x3d as ::core::ffi::c_int;
-pub const KEY_F4: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x3e as ::core::ffi::c_int;
-pub const KEY_F5: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x3f as ::core::ffi::c_int;
-pub const KEY_F6: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x40 as ::core::ffi::c_int;
-pub const KEY_F7: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x41 as ::core::ffi::c_int;
-pub const KEY_F8: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x42 as ::core::ffi::c_int;
-pub const KEY_F9: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x43 as ::core::ffi::c_int;
-pub const KEY_F10: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x44 as ::core::ffi::c_int;
-pub const KEY_F11: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x57 as ::core::ffi::c_int;
-pub const KEY_F12: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x58 as ::core::ffi::c_int;
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 0x7f as ::core::ffi::c_int;
-pub const KEY_PAUSE: ::core::ffi::c_int = 0xff as ::core::ffi::c_int;
-pub const KEY_MINUS: ::core::ffi::c_int = 0x2d as ::core::ffi::c_int;
-pub const KEY_RSHIFT: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x36 as ::core::ffi::c_int;
-pub const KEY_RCTRL: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x1d as ::core::ffi::c_int;
-pub const KEY_RALT: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x38 as ::core::ffi::c_int;
-pub const KEY_CAPSLOCK: ::core::ffi::c_int =
-    0x80 as ::core::ffi::c_int + 0x3a as ::core::ffi::c_int;
-pub const KEY_SCRLCK: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x46 as ::core::ffi::c_int;
-pub const KEY_PRTSCR: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x59 as ::core::ffi::c_int;
-pub const KEY_HOME: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x47 as ::core::ffi::c_int;
-pub const KEY_END: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x4f as ::core::ffi::c_int;
-pub const KEY_PGUP: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x49 as ::core::ffi::c_int;
-pub const KEY_PGDN: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x51 as ::core::ffi::c_int;
-pub const KEY_INS: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x52 as ::core::ffi::c_int;
-pub const KEY_DEL: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x53 as ::core::ffi::c_int;
-pub const KEYP_5: ::core::ffi::c_int = '5' as i32;
-pub const KEYP_PLUS: ::core::ffi::c_int = '+' as i32;
-pub const KEYP_MULTIPLY: ::core::ffi::c_int = '*' as i32;
-pub const DIR_SEPARATOR_S: [::core::ffi::c_char; 2] =
-    unsafe { ::core::mem::transmute::<[u8; 2], [::core::ffi::c_char; 2]>(*b"/\0") };
 #[no_mangle]
 pub static mut configdir: *mut ::core::ffi::c_char =
     ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char;

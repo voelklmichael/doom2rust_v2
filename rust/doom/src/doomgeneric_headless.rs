@@ -1,7 +1,5 @@
+use crate::types::*;
 extern "C" {
-    pub type _IO_wide_data;
-    pub type _IO_codecvt;
-    pub type _IO_marker;
     static mut stderr: *mut FILE;
     fn fclose(__stream: *mut FILE) -> ::core::ffi::c_int;
     fn fopen(
@@ -46,58 +44,6 @@ extern "C" {
     fn D_GetMakeTic() -> ::core::ffi::c_int;
     fn Oracle_StateHash() -> uint64_t;
 }
-pub type size_t = usize;
-pub type __uint32_t = u32;
-pub type __uint64_t = u64;
-pub type __off_t = ::core::ffi::c_long;
-pub type __off64_t = ::core::ffi::c_long;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct _IO_FILE {
-    pub _flags: ::core::ffi::c_int,
-    pub _IO_read_ptr: *mut ::core::ffi::c_char,
-    pub _IO_read_end: *mut ::core::ffi::c_char,
-    pub _IO_read_base: *mut ::core::ffi::c_char,
-    pub _IO_write_base: *mut ::core::ffi::c_char,
-    pub _IO_write_ptr: *mut ::core::ffi::c_char,
-    pub _IO_write_end: *mut ::core::ffi::c_char,
-    pub _IO_buf_base: *mut ::core::ffi::c_char,
-    pub _IO_buf_end: *mut ::core::ffi::c_char,
-    pub _IO_save_base: *mut ::core::ffi::c_char,
-    pub _IO_backup_base: *mut ::core::ffi::c_char,
-    pub _IO_save_end: *mut ::core::ffi::c_char,
-    pub _markers: *mut _IO_marker,
-    pub _chain: *mut _IO_FILE,
-    pub _fileno: ::core::ffi::c_int,
-    pub _flags2: ::core::ffi::c_int,
-    pub _old_offset: __off_t,
-    pub _cur_column: ::core::ffi::c_ushort,
-    pub _vtable_offset: ::core::ffi::c_schar,
-    pub _shortbuf: [::core::ffi::c_char; 1],
-    pub _lock: *mut ::core::ffi::c_void,
-    pub _offset: __off64_t,
-    pub _codecvt: *mut _IO_codecvt,
-    pub _wide_data: *mut _IO_wide_data,
-    pub _freeres_list: *mut _IO_FILE,
-    pub _freeres_buf: *mut ::core::ffi::c_void,
-    pub __pad5: size_t,
-    pub _mode: ::core::ffi::c_int,
-    pub _unused2: [::core::ffi::c_char; 20],
-}
-pub type _IO_lock_t = ();
-pub type FILE = _IO_FILE;
-pub type uint32_t = __uint32_t;
-pub type uint64_t = __uint64_t;
-pub type pixel_t = uint32_t;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct C2RustUnnamed {
-    pub name: *const ::core::ffi::c_char,
-    pub key: ::core::ffi::c_int,
-}
-pub const EOF: ::core::ffi::c_int = -(1 as ::core::ffi::c_int);
-pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
-pub const NULL_0: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
 #[inline]
 unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
     return strtol(
@@ -106,35 +52,8 @@ unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi
         10 as ::core::ffi::c_int,
     ) as ::core::ffi::c_int;
 }
-pub const KEY_RIGHTARROW: ::core::ffi::c_int = 0xae as ::core::ffi::c_int;
-pub const KEY_LEFTARROW: ::core::ffi::c_int = 0xac as ::core::ffi::c_int;
-pub const KEY_UPARROW: ::core::ffi::c_int = 0xad as ::core::ffi::c_int;
-pub const KEY_DOWNARROW: ::core::ffi::c_int = 0xaf as ::core::ffi::c_int;
-pub const KEY_STRAFE_L: ::core::ffi::c_int = 0xa0 as ::core::ffi::c_int;
-pub const KEY_STRAFE_R: ::core::ffi::c_int = 0xa1 as ::core::ffi::c_int;
-pub const KEY_USE: ::core::ffi::c_int = 0xa2 as ::core::ffi::c_int;
-pub const KEY_FIRE: ::core::ffi::c_int = 0xa3 as ::core::ffi::c_int;
-pub const KEY_ESCAPE: ::core::ffi::c_int = 27 as ::core::ffi::c_int;
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
-pub const KEY_TAB: ::core::ffi::c_int = 9 as ::core::ffi::c_int;
-pub const KEY_F1: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x3b as ::core::ffi::c_int;
-pub const KEY_F2: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x3c as ::core::ffi::c_int;
-pub const KEY_F3: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x3d as ::core::ffi::c_int;
-pub const KEY_F4: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x3e as ::core::ffi::c_int;
-pub const KEY_F5: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x3f as ::core::ffi::c_int;
-pub const KEY_F6: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x40 as ::core::ffi::c_int;
-pub const KEY_F7: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x41 as ::core::ffi::c_int;
-pub const KEY_F8: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x42 as ::core::ffi::c_int;
-pub const KEY_F9: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x43 as ::core::ffi::c_int;
-pub const KEY_F10: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x44 as ::core::ffi::c_int;
-pub const KEY_F11: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x57 as ::core::ffi::c_int;
-pub const KEY_F12: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x58 as ::core::ffi::c_int;
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 0x7f as ::core::ffi::c_int;
-pub const KEY_RSHIFT: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x36 as ::core::ffi::c_int;
-pub const KEY_RCTRL: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x1d as ::core::ffi::c_int;
-pub const KEY_RALT: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x38 as ::core::ffi::c_int;
-pub const DOOMGENERIC_RESX: ::core::ffi::c_int = 640 as ::core::ffi::c_int;
-pub const DOOMGENERIC_RESY: ::core::ffi::c_int = 400 as ::core::ffi::c_int;
 static mut s_now_ms: uint32_t = 1000 as uint32_t;
 static mut s_frames: ::core::ffi::c_ulong = 0 as ::core::ffi::c_ulong;
 #[no_mangle]
@@ -177,124 +96,124 @@ static mut s_pending_tic: ::core::ffi::c_long = 0;
 static mut s_pending_pressed: ::core::ffi::c_int = 0;
 static mut s_pending_key: ::core::ffi::c_uchar = 0;
 unsafe extern "C" fn parse_key(mut name: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
-    static mut names: [C2RustUnnamed; 28] = [
-        C2RustUnnamed {
+    static mut names: [C2RustUnnamed_c8b2ca9f; 28] = [
+        C2RustUnnamed_c8b2ca9f {
             name: b"up\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_UPARROW,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"down\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_DOWNARROW,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"left\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_LEFTARROW,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"right\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_RIGHTARROW,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"fire\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_FIRE,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"use\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_USE,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"strafel\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_STRAFE_L,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"strafer\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_STRAFE_R,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"enter\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_ENTER,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"escape\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_ESCAPE,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"tab\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_TAB,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"space\0" as *const u8 as *const ::core::ffi::c_char,
             key: ' ' as i32,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"backspace\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_BACKSPACE,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"shift\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_RSHIFT,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"ctrl\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_RCTRL,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"alt\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_RALT,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"f1\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_F1,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"f2\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_F2,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"f3\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_F3,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"f4\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_F4,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"f5\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_F5,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"f6\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_F6,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"f7\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_F7,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"f8\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_F8,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"f9\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_F9,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"f10\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_F10,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"f11\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_F11,
         },
-        C2RustUnnamed {
+        C2RustUnnamed_c8b2ca9f {
             name: b"f12\0" as *const u8 as *const ::core::ffi::c_char,
             key: KEY_F12,
         },
     ];
     let mut i: size_t = 0 as size_t;
     while i
-        < (::core::mem::size_of::<[C2RustUnnamed; 28]>() as usize)
-            .wrapping_div(::core::mem::size_of::<C2RustUnnamed>() as usize)
+        < (::core::mem::size_of::<[C2RustUnnamed_c8b2ca9f; 28]>() as usize)
+            .wrapping_div(::core::mem::size_of::<C2RustUnnamed_c8b2ca9f>() as usize)
     {
         if strcmp(name, names[i as usize].name) == 0 as ::core::ffi::c_int {
             return names[i as usize].key;
