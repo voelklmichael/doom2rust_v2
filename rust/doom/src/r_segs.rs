@@ -1,3 +1,13 @@
+use crate::src::i_system::{I_Error};
+use crate::src::m_fixed::{FixedMul};
+use crate::src::r_bsp::{backsector, curline, drawsegs, ds_p, frontsector, linedef, sidedef};
+use crate::src::r_data::{R_GetColumn, textureheight, texturetranslation};
+use crate::src::r_draw::{dc_colormap, dc_iscale, dc_source, dc_texturemid, dc_x, dc_yh, dc_yl, viewheight, viewwidth};
+use crate::src::r_main::{R_PointToDist, R_ScaleFromGlobalAngle, centeryfrac, colfunc, extralight, fixedcolormap, scalelight, viewangle, viewz, xtoviewangle};
+use crate::src::r_plane::{R_CheckPlane, ceilingclip, ceilingplane, floorclip, floorplane, lastopening};
+use crate::src::r_sky::{skyflatnum};
+use crate::src::r_things::{R_DrawMaskedColumn, mceilingclip, mfloorclip, negonearray, screenheightarray, sprtopscreen, spryscale};
+use crate::src::tables::{finesine, finetangent};
 use crate::types::{
     ANG180,
     ANG90,
@@ -37,62 +47,11 @@ use crate::types::{
 };
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
         __src: *const ::core::ffi::c_void,
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
-    fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t;
-    static finesine: [fixed_t; 10240];
-    static finetangent: [fixed_t; 4096];
-    static mut skyflatnum: ::core::ffi::c_int;
-    static mut textureheight: *mut fixed_t;
-    static mut viewwidth: ::core::ffi::c_int;
-    static mut viewheight: ::core::ffi::c_int;
-    static mut texturetranslation: *mut ::core::ffi::c_int;
-    static mut viewz: fixed_t;
-    static mut viewangle: angle_t;
-    static mut xtoviewangle: [angle_t; 321];
-    static mut floorplane: *mut visplane_t;
-    static mut ceilingplane: *mut visplane_t;
-    fn R_GetColumn(tex: ::core::ffi::c_int, col: ::core::ffi::c_int) -> *mut byte;
-    static mut centeryfrac: fixed_t;
-    static mut scalelight: [[*mut lighttable_t; 48]; 16];
-    static mut extralight: ::core::ffi::c_int;
-    static mut fixedcolormap: *mut lighttable_t;
-    static mut colfunc: Option<unsafe extern "C" fn() -> ()>;
-    fn R_PointToDist(x: fixed_t, y: fixed_t) -> fixed_t;
-    fn R_ScaleFromGlobalAngle(visangle: angle_t) -> fixed_t;
-    static mut curline: *mut seg_t;
-    static mut sidedef: *mut side_t;
-    static mut linedef: *mut line_t;
-    static mut frontsector: *mut sector_t;
-    static mut backsector: *mut sector_t;
-    static mut drawsegs: [drawseg_t; 256];
-    static mut ds_p: *mut drawseg_t;
-    static mut lastopening: *mut ::core::ffi::c_short;
-    static mut floorclip: [::core::ffi::c_short; 320];
-    static mut ceilingclip: [::core::ffi::c_short; 320];
-    fn R_CheckPlane(
-        pl: *mut visplane_t,
-        start: ::core::ffi::c_int,
-        stop: ::core::ffi::c_int,
-    ) -> *mut visplane_t;
-    static mut negonearray: [::core::ffi::c_short; 320];
-    static mut screenheightarray: [::core::ffi::c_short; 320];
-    static mut mfloorclip: *mut ::core::ffi::c_short;
-    static mut mceilingclip: *mut ::core::ffi::c_short;
-    static mut spryscale: fixed_t;
-    static mut sprtopscreen: fixed_t;
-    fn R_DrawMaskedColumn(column: *mut column_t);
-    static mut dc_colormap: *mut lighttable_t;
-    static mut dc_x: ::core::ffi::c_int;
-    static mut dc_yl: ::core::ffi::c_int;
-    static mut dc_yh: ::core::ffi::c_int;
-    static mut dc_iscale: fixed_t;
-    static mut dc_texturemid: fixed_t;
-    static mut dc_source: *mut byte;
 }
 #[no_mangle]
 pub static mut segtextured: boolean = 0;

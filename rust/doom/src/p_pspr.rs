@@ -1,35 +1,17 @@
 use crate::types::*;
-extern "C" {
-    fn P_Random() -> ::core::ffi::c_int;
-    fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t;
-    static finesine: [fixed_t; 10240];
-    static mut finecosine: *const fixed_t;
-    static mut states: [state_t; 967];
-    static mut weaponinfo: [weaponinfo_t; 9];
-    fn R_PointToAngle2(x1: fixed_t, y1: fixed_t, x2: fixed_t, y2: fixed_t) -> angle_t;
-    fn P_SpawnMobj(x: fixed_t, y: fixed_t, z: fixed_t, type_0: mobjtype_t) -> *mut mobj_t;
-    fn P_SetMobjState(mobj: *mut mobj_t, state: statenum_t) -> boolean;
-    fn P_SpawnPlayerMissile(source: *mut mobj_t, type_0: mobjtype_t);
-    fn P_NoiseAlert(target: *mut mobj_t, emmiter: *mut mobj_t);
-    static mut linetarget: *mut mobj_t;
-    fn P_AimLineAttack(t1: *mut mobj_t, angle: angle_t, distance: fixed_t) -> fixed_t;
-    fn P_LineAttack(
-        t1: *mut mobj_t,
-        angle: angle_t,
-        distance: fixed_t,
-        slope: fixed_t,
-        damage: ::core::ffi::c_int,
-    );
-    fn P_DamageMobj(
-        target: *mut mobj_t,
-        inflictor: *mut mobj_t,
-        source: *mut mobj_t,
-        damage: ::core::ffi::c_int,
-    );
-    fn S_StartSound(origin: *mut ::core::ffi::c_void, sound_id: ::core::ffi::c_int);
-    static mut gamemode: GameMode_t;
-    static mut leveltime: ::core::ffi::c_int;
-}
+use crate::src::d_items::{weaponinfo};
+use crate::src::doomstat::{gamemode};
+use crate::src::info::{states};
+use crate::src::m_fixed::{FixedMul};
+use crate::src::m_random::{P_Random};
+use crate::src::p_enemy::{P_NoiseAlert};
+use crate::src::p_inter::{P_DamageMobj};
+use crate::src::p_map::{P_AimLineAttack, P_LineAttack, linetarget};
+use crate::src::p_mobj::{P_SetMobjState, P_SpawnMobj, P_SpawnPlayerMissile};
+use crate::src::p_tick::{leveltime};
+use crate::src::r_main::{R_PointToAngle2};
+use crate::src::s_sound::{S_StartSound};
+use crate::src::tables::{finecosine, finesine};
 #[no_mangle]
 pub unsafe extern "C" fn P_SetPsprite(
     mut player: *mut player_t,

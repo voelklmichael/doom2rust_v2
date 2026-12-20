@@ -1,4 +1,21 @@
 use crate::types::*;
+use crate::src::am_map::{automapactive};
+use crate::src::d_loop::{gametic};
+use crate::src::d_main::{D_StartTitle, devparm};
+use crate::src::doomstat::{gamemission, gamemode, gameversion};
+use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot, consoleplayer, demoplayback, gamestate, netgame, players, testcontrols, usergame};
+use crate::src::hu_stuff::{chat_on, hu_font, message_dontfuckwithme};
+use crate::src::i_input::{vanilla_keyboard_mapping};
+use crate::src::i_system::{I_Error, I_Quit};
+use crate::src::i_timer::{I_GetTime, I_WaitVBL};
+use crate::src::i_video::{I_SetPalette, usegamma};
+use crate::src::m_controls::{joybmenu, key_menu_abort, key_menu_activate, key_menu_back, key_menu_confirm, key_menu_decscreen, key_menu_detail, key_menu_down, key_menu_endgame, key_menu_forward, key_menu_gamma, key_menu_help, key_menu_incscreen, key_menu_left, key_menu_load, key_menu_messages, key_menu_qload, key_menu_qsave, key_menu_quit, key_menu_right, key_menu_save, key_menu_screenshot, key_menu_up, key_menu_volume};
+use crate::src::m_misc::{M_StringCopy};
+use crate::src::p_saveg::{P_SaveGameFile};
+use crate::src::r_main::{R_SetViewSize};
+use crate::src::s_sound::{S_SetMusicVolume, S_SetSfxVolume, S_StartSound, musicVolume, sfxVolume};
+use crate::src::v_video::{V_DrawPatchDirect};
+use crate::src::w_wad::{W_CacheLumpName};
 extern "C" {
     fn __ctype_toupper_loc() -> *mut *const __int32_t;
     static mut stderr: *mut FILE;
@@ -29,77 +46,8 @@ extern "C" {
         __s2: *const ::core::ffi::c_char,
     ) -> ::core::ffi::c_int;
     fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
-    fn I_GetTime() -> ::core::ffi::c_int;
-    fn I_WaitVBL(count: ::core::ffi::c_int);
     static mut doom1_endmsg: [*mut ::core::ffi::c_char; 0];
     static mut doom2_endmsg: [*mut ::core::ffi::c_char; 0];
-    fn D_StartTitle();
-    fn I_Quit();
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn I_SetPalette(palette: *mut byte);
-    static mut vanilla_keyboard_mapping: ::core::ffi::c_int;
-    static mut usegamma: ::core::ffi::c_int;
-    fn M_StringCopy(
-        dest: *mut ::core::ffi::c_char,
-        src: *const ::core::ffi::c_char,
-        dest_size: size_t,
-    ) -> boolean;
-    fn V_DrawPatchDirect(x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t);
-    fn W_CacheLumpName(
-        name: *mut ::core::ffi::c_char,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    fn R_SetViewSize(blocks: ::core::ffi::c_int, detail_0: ::core::ffi::c_int);
-    fn G_DeferedInitNew(skill: skill_t, episode: ::core::ffi::c_int, map: ::core::ffi::c_int);
-    fn G_LoadGame(name: *mut ::core::ffi::c_char);
-    fn G_SaveGame(slot: ::core::ffi::c_int, description: *mut ::core::ffi::c_char);
-    fn G_ScreenShot();
-    static mut key_menu_activate: ::core::ffi::c_int;
-    static mut key_menu_up: ::core::ffi::c_int;
-    static mut key_menu_down: ::core::ffi::c_int;
-    static mut key_menu_left: ::core::ffi::c_int;
-    static mut key_menu_right: ::core::ffi::c_int;
-    static mut key_menu_back: ::core::ffi::c_int;
-    static mut key_menu_forward: ::core::ffi::c_int;
-    static mut key_menu_confirm: ::core::ffi::c_int;
-    static mut key_menu_abort: ::core::ffi::c_int;
-    static mut key_menu_help: ::core::ffi::c_int;
-    static mut key_menu_save: ::core::ffi::c_int;
-    static mut key_menu_load: ::core::ffi::c_int;
-    static mut key_menu_volume: ::core::ffi::c_int;
-    static mut key_menu_detail: ::core::ffi::c_int;
-    static mut key_menu_qsave: ::core::ffi::c_int;
-    static mut key_menu_endgame: ::core::ffi::c_int;
-    static mut key_menu_messages: ::core::ffi::c_int;
-    static mut key_menu_qload: ::core::ffi::c_int;
-    static mut key_menu_quit: ::core::ffi::c_int;
-    static mut key_menu_gamma: ::core::ffi::c_int;
-    static mut key_menu_incscreen: ::core::ffi::c_int;
-    static mut key_menu_decscreen: ::core::ffi::c_int;
-    static mut key_menu_screenshot: ::core::ffi::c_int;
-    static mut joybmenu: ::core::ffi::c_int;
-    fn P_SaveGameFile(slot: ::core::ffi::c_int) -> *mut ::core::ffi::c_char;
-    fn S_StartSound(origin: *mut ::core::ffi::c_void, sound_id: ::core::ffi::c_int);
-    fn S_SetMusicVolume(volume: ::core::ffi::c_int);
-    fn S_SetSfxVolume(volume: ::core::ffi::c_int);
-    static mut gametic: ::core::ffi::c_int;
-    static mut devparm: boolean;
-    static mut gamemode: GameMode_t;
-    static mut gamemission: GameMission_t;
-    static mut gameversion: GameVersion_t;
-    static mut netgame: boolean;
-    static mut sfxVolume: ::core::ffi::c_int;
-    static mut musicVolume: ::core::ffi::c_int;
-    static mut automapactive: boolean;
-    static mut testcontrols: boolean;
-    static mut consoleplayer: ::core::ffi::c_int;
-    static mut usergame: boolean;
-    static mut demoplayback: boolean;
-    static mut gamestate: gamestate_t;
-    static mut players: [player_t; 4];
-    static mut hu_font: [*mut patch_t; 63];
-    static mut message_dontfuckwithme: boolean;
-    static mut chat_on: boolean;
 }
 #[inline]
 unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int {

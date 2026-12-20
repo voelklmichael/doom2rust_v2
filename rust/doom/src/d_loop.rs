@@ -1,4 +1,8 @@
 use crate::types::*;
+use crate::src::dummy::{drone, net_client_connected};
+use crate::src::i_system::{I_AtExit, I_Error};
+use crate::src::i_timer::{I_GetTime, I_GetTimeMS, I_Sleep};
+use crate::src::i_video::{I_StartTic};
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -11,14 +15,6 @@ extern "C" {
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn I_AtExit(func: atexit_func_t, run_if_error: boolean);
-    fn I_GetTime() -> ::core::ffi::c_int;
-    fn I_GetTimeMS() -> ::core::ffi::c_int;
-    fn I_Sleep(ms: ::core::ffi::c_int);
-    fn I_StartTic();
-    static mut net_client_connected: boolean;
-    static mut drone: boolean;
 }
 static mut ticdata: [ticcmd_set_t; 128] = [ticcmd_set_t {
     cmds: [ticcmd_t {

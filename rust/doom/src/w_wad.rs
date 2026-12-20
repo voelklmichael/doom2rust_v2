@@ -1,4 +1,11 @@
 use crate::types::*;
+use crate::src::d_iwad::{D_SuggestGameName};
+use crate::src::d_mode::{D_GameMissionString};
+use crate::src::i_system::{I_Error};
+use crate::src::i_video::{I_BeginRead, I_EndRead};
+use crate::src::m_misc::{M_ExtractFileBase};
+use crate::src::w_file::{W_OpenFile, W_Read};
+use crate::src::z_zone::{Z_ChangeTag2, Z_ChangeUser, Z_Free, Z_Malloc};
 extern "C" {
     fn __ctype_toupper_loc() -> *mut *const __int32_t;
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
@@ -34,32 +41,6 @@ extern "C" {
         __s2: *const ::core::ffi::c_char,
         __n: size_t,
     ) -> ::core::ffi::c_int;
-    fn D_GameMissionString(mission: GameMission_t) -> *mut ::core::ffi::c_char;
-    fn D_SuggestGameName(mission: GameMission_t, mode: GameMode_t) -> *mut ::core::ffi::c_char;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn I_BeginRead();
-    fn I_EndRead();
-    fn M_ExtractFileBase(path: *mut ::core::ffi::c_char, dest: *mut ::core::ffi::c_char);
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn Z_Free(ptr: *mut ::core::ffi::c_void);
-    fn Z_ChangeTag2(
-        ptr: *mut ::core::ffi::c_void,
-        tag: ::core::ffi::c_int,
-        file: *mut ::core::ffi::c_char,
-        line: ::core::ffi::c_int,
-    );
-    fn Z_ChangeUser(ptr: *mut ::core::ffi::c_void, user: *mut *mut ::core::ffi::c_void);
-    fn W_OpenFile(path: *mut ::core::ffi::c_char) -> *mut wad_file_t;
-    fn W_Read(
-        wad: *mut wad_file_t,
-        offset: ::core::ffi::c_uint,
-        buffer: *mut ::core::ffi::c_void,
-        buffer_len: size_t,
-    ) -> size_t;
 }
 #[inline]
 unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int {

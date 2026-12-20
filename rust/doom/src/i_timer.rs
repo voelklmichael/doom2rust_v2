@@ -1,8 +1,5 @@
 use crate::types::*;
-extern "C" {
-    fn DG_SleepMs(ms: uint32_t);
-    fn DG_GetTicksMs() -> uint32_t;
-}
+use crate::src::doomgeneric_headless::{DG_GetTicksMs, DG_SleepMs};
 static mut basetime: uint32_t = 0 as uint32_t;
 #[no_mangle]
 pub unsafe extern "C" fn I_GetTicks() -> ::core::ffi::c_int {

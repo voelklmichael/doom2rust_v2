@@ -1,8 +1,6 @@
 use crate::types::*;
-extern "C" {
-    fn M_CheckParm(check: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    static mut stdc_wad_file: wad_file_class_t;
-}
+use crate::src::m_argv::{M_CheckParm};
+use crate::src::w_file_stdc::{stdc_wad_file};
 static mut wad_file_classes: [*mut wad_file_class_t; 1] =
     unsafe { [&raw const stdc_wad_file as *mut wad_file_class_t] };
 #[no_mangle]

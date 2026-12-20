@@ -1,14 +1,9 @@
 use crate::types::*;
+use crate::src::d_iwad::{D_TryFindWADByName};
+use crate::src::m_argv::{M_CheckParmWithArgs, myargc, myargv};
+use crate::src::w_wad::{W_AddFile};
 extern "C" {
-    fn D_TryFindWADByName(filename: *mut ::core::ffi::c_char) -> *mut ::core::ffi::c_char;
-    static mut myargc: ::core::ffi::c_int;
-    static mut myargv: *mut *mut ::core::ffi::c_char;
-    fn M_CheckParmWithArgs(
-        check: *mut ::core::ffi::c_char,
-        num_args: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
-    fn W_AddFile(filename: *mut ::core::ffi::c_char) -> *mut wad_file_t;
 }
 #[no_mangle]
 pub unsafe extern "C" fn W_ParseCommandLine() -> boolean {

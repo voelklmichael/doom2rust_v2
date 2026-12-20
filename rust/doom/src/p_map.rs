@@ -1,4 +1,22 @@
 use crate::types::*;
+use crate::src::g_game::{gamemap};
+use crate::src::i_system::{I_Error};
+use crate::src::m_argv::{M_CheckParmWithArgs, myargv};
+use crate::src::m_fixed::{FixedDiv, FixedMul};
+use crate::src::m_misc::{M_StrToInt};
+use crate::src::m_random::{P_Random};
+use crate::src::p_inter::{P_DamageMobj, P_TouchSpecialThing};
+use crate::src::p_maputl::{P_AproxDistance, P_BlockLinesIterator, P_BlockThingsIterator, P_BoxOnLineSide, P_LineOpening, P_PathTraverse, P_PointOnLineSide, P_SetThingPosition, P_UnsetThingPosition, lowfloor, openbottom, openrange, opentop, trace};
+use crate::src::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnBlood, P_SpawnMobj, P_SpawnPuff, P_SubstNullMobj};
+use crate::src::p_setup::{bmaporgx, bmaporgy, lines};
+use crate::src::p_sight::{P_CheckSight, bottomslope, topslope};
+use crate::src::p_spec::{P_CrossSpecialLine, P_ShootSpecialLine};
+use crate::src::p_switch::{P_UseSpecialLine};
+use crate::src::p_tick::{leveltime};
+use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2, validcount};
+use crate::src::r_sky::{skyflatnum};
+use crate::src::s_sound::{S_StartSound};
+use crate::src::tables::{finecosine, finesine};
 extern "C" {
     static mut stderr: *mut FILE;
     fn fprintf(
@@ -7,81 +25,6 @@ extern "C" {
         ...
     ) -> ::core::ffi::c_int;
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t;
-    fn FixedDiv(a: fixed_t, b: fixed_t) -> fixed_t;
-    fn P_Random() -> ::core::ffi::c_int;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    static mut myargv: *mut *mut ::core::ffi::c_char;
-    fn M_CheckParmWithArgs(
-        check: *mut ::core::ffi::c_char,
-        num_args: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    fn M_StrToInt(str: *const ::core::ffi::c_char, result: *mut ::core::ffi::c_int) -> boolean;
-    static finesine: [fixed_t; 10240];
-    static mut finecosine: *const fixed_t;
-    static mut lines: *mut line_t;
-    static mut validcount: ::core::ffi::c_int;
-    fn R_PointToAngle2(x1: fixed_t, y1: fixed_t, x2: fixed_t, y2: fixed_t) -> angle_t;
-    fn R_PointInSubsector(x: fixed_t, y: fixed_t) -> *mut subsector_t;
-    fn P_SpawnMobj(x: fixed_t, y: fixed_t, z: fixed_t, type_0: mobjtype_t) -> *mut mobj_t;
-    fn P_RemoveMobj(th: *mut mobj_t);
-    fn P_SubstNullMobj(th: *mut mobj_t) -> *mut mobj_t;
-    fn P_SetMobjState(mobj: *mut mobj_t, state: statenum_t) -> boolean;
-    fn P_SpawnPuff(x: fixed_t, y: fixed_t, z: fixed_t);
-    fn P_SpawnBlood(x: fixed_t, y: fixed_t, z: fixed_t, damage: ::core::ffi::c_int);
-    fn P_AproxDistance(dx: fixed_t, dy: fixed_t) -> fixed_t;
-    fn P_PointOnLineSide(x: fixed_t, y: fixed_t, line: *mut line_t) -> ::core::ffi::c_int;
-    fn P_BoxOnLineSide(tmbox: *mut fixed_t, ld: *mut line_t) -> ::core::ffi::c_int;
-    static mut opentop: fixed_t;
-    static mut openbottom: fixed_t;
-    static mut openrange: fixed_t;
-    static mut lowfloor: fixed_t;
-    fn P_LineOpening(linedef: *mut line_t);
-    fn P_BlockLinesIterator(
-        x: ::core::ffi::c_int,
-        y: ::core::ffi::c_int,
-        func: Option<unsafe extern "C" fn(*mut line_t) -> boolean>,
-    ) -> boolean;
-    fn P_BlockThingsIterator(
-        x: ::core::ffi::c_int,
-        y: ::core::ffi::c_int,
-        func: Option<unsafe extern "C" fn(*mut mobj_t) -> boolean>,
-    ) -> boolean;
-    static mut trace: divline_t;
-    fn P_PathTraverse(
-        x1: fixed_t,
-        y1: fixed_t,
-        x2: fixed_t,
-        y2: fixed_t,
-        flags: ::core::ffi::c_int,
-        trav: Option<unsafe extern "C" fn(*mut intercept_t) -> boolean>,
-    ) -> boolean;
-    fn P_UnsetThingPosition(thing: *mut mobj_t);
-    fn P_SetThingPosition(thing: *mut mobj_t);
-    fn P_CheckSight(t1: *mut mobj_t, t2: *mut mobj_t) -> boolean;
-    static mut bmaporgx: fixed_t;
-    static mut bmaporgy: fixed_t;
-    fn P_TouchSpecialThing(special: *mut mobj_t, toucher: *mut mobj_t);
-    fn P_DamageMobj(
-        target: *mut mobj_t,
-        inflictor: *mut mobj_t,
-        source: *mut mobj_t,
-        damage: ::core::ffi::c_int,
-    );
-    fn P_UseSpecialLine(thing: *mut mobj_t, line: *mut line_t, side: ::core::ffi::c_int)
-        -> boolean;
-    fn P_ShootSpecialLine(thing: *mut mobj_t, line: *mut line_t);
-    fn P_CrossSpecialLine(
-        linenum: ::core::ffi::c_int,
-        side: ::core::ffi::c_int,
-        thing: *mut mobj_t,
-    );
-    fn S_StartSound(origin: *mut ::core::ffi::c_void, sound_id: ::core::ffi::c_int);
-    static mut gamemap: ::core::ffi::c_int;
-    static mut leveltime: ::core::ffi::c_int;
-    static mut skyflatnum: ::core::ffi::c_int;
-    static mut topslope: fixed_t;
-    static mut bottomslope: fixed_t;
 }
 #[no_mangle]
 pub static mut tmbbox: [fixed_t; 4] = [0; 4];

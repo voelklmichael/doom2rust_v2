@@ -1,13 +1,6 @@
 use crate::types::*;
-extern "C" {
-    fn M_BindVariable(name: *mut ::core::ffi::c_char, variable: *mut ::core::ffi::c_void);
-    fn M_snprintf(
-        buf: *mut ::core::ffi::c_char,
-        buf_len: size_t,
-        s: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-}
+use crate::src::m_config::{M_BindVariable};
+use crate::src::m_misc::{M_snprintf};
 static mut usejoystick: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
 static mut joystick_index: ::core::ffi::c_int = -(1 as ::core::ffi::c_int);
 static mut joystick_x_axis: ::core::ffi::c_int = 0 as ::core::ffi::c_int;

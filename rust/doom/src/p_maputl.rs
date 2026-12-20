@@ -1,20 +1,10 @@
 use crate::types::*;
+use crate::src::m_fixed::{FixedDiv, FixedMul};
+use crate::src::p_pspr::{bulletslope};
+use crate::src::p_setup::{blocklinks, blockmap, blockmaplump, bmapheight, bmaporgx, bmaporgy, bmapwidth, lines, playerstarts};
+use crate::src::r_main::{R_PointInSubsector, validcount};
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t;
-    fn FixedDiv(a: fixed_t, b: fixed_t) -> fixed_t;
-    static mut playerstarts: [mapthing_t; 4];
-    static mut lines: *mut line_t;
-    static mut validcount: ::core::ffi::c_int;
-    fn R_PointInSubsector(x: fixed_t, y: fixed_t) -> *mut subsector_t;
-    static mut blockmaplump: *mut ::core::ffi::c_short;
-    static mut blockmap: *mut ::core::ffi::c_short;
-    static mut bmapwidth: ::core::ffi::c_int;
-    static mut bmapheight: ::core::ffi::c_int;
-    static mut bmaporgx: fixed_t;
-    static mut bmaporgy: fixed_t;
-    static mut blocklinks: *mut *mut mobj_t;
-    static mut bulletslope: fixed_t;
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_AproxDistance(mut dx: fixed_t, mut dy: fixed_t) -> fixed_t {

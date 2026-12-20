@@ -1,11 +1,9 @@
 use crate::types::*;
+use crate::src::d_main::{D_DoomMain};
+use crate::src::doomgeneric_headless::{DG_Init};
+use crate::src::m_argv::{M_FindResponseFile, myargc, myargv};
 extern "C" {
-    static mut myargc: ::core::ffi::c_int;
-    static mut myargv: *mut *mut ::core::ffi::c_char;
-    fn M_FindResponseFile();
     fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
-    fn DG_Init();
-    fn D_DoomMain();
 }
 #[no_mangle]
 pub static mut DG_ScreenBuffer: *mut pixel_t = ::core::ptr::null::<pixel_t>() as *mut pixel_t;

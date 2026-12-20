@@ -1,4 +1,14 @@
 use crate::types::*;
+use crate::src::doomstat::{modifiedgame};
+use crate::src::i_system::{I_Error};
+use crate::src::m_fixed::{FixedDiv, FixedMul};
+use crate::src::r_bsp::{drawsegs, ds_p};
+use crate::src::r_data::{colormaps, firstspritelump, lastspritelump, spriteoffset, spritetopoffset, spritewidth};
+use crate::src::r_draw::{dc_colormap, dc_iscale, dc_source, dc_srcend, dc_texturemid, dc_translation, dc_x, dc_yh, dc_yl, translationtables, viewheight, viewwidth};
+use crate::src::r_main::{R_PointOnSegSide, R_PointToAngle, basecolfunc, centerxfrac, centeryfrac, colfunc, detailshift, extralight, fixedcolormap, fuzzcolfunc, projection, scalelight, transcolfunc, validcount, viewangleoffset, viewcos, viewplayer, viewsin, viewx, viewy, viewz};
+use crate::src::r_segs::{R_RenderMaskedSegRange};
+use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, lumpinfo};
+use crate::src::z_zone::{Z_Malloc};
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
     fn strncasecmp(
@@ -16,64 +26,7 @@ extern "C" {
         __c: ::core::ffi::c_int,
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    static mut lumpinfo: *mut lumpinfo_t;
-    fn W_GetNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn W_CacheLumpNum(
-        lump: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t;
-    fn FixedDiv(a: fixed_t, b: fixed_t) -> fixed_t;
-    static mut spritewidth: *mut fixed_t;
-    static mut spriteoffset: *mut fixed_t;
-    static mut spritetopoffset: *mut fixed_t;
-    static mut colormaps: *mut lighttable_t;
-    static mut viewwidth: ::core::ffi::c_int;
-    static mut viewheight: ::core::ffi::c_int;
-    static mut firstspritelump: ::core::ffi::c_int;
-    static mut lastspritelump: ::core::ffi::c_int;
-    static mut viewx: fixed_t;
-    static mut viewy: fixed_t;
-    static mut viewz: fixed_t;
-    static mut viewplayer: *mut player_t;
-    static mut viewcos: fixed_t;
-    static mut viewsin: fixed_t;
-    static mut centerxfrac: fixed_t;
-    static mut centeryfrac: fixed_t;
-    static mut projection: fixed_t;
-    static mut validcount: ::core::ffi::c_int;
-    static mut scalelight: [[*mut lighttable_t; 48]; 16];
-    static mut extralight: ::core::ffi::c_int;
-    static mut fixedcolormap: *mut lighttable_t;
-    static mut detailshift: ::core::ffi::c_int;
-    static mut colfunc: Option<unsafe extern "C" fn() -> ()>;
-    static mut transcolfunc: Option<unsafe extern "C" fn() -> ()>;
-    static mut basecolfunc: Option<unsafe extern "C" fn() -> ()>;
-    static mut fuzzcolfunc: Option<unsafe extern "C" fn() -> ()>;
-    fn R_PointOnSegSide(x: fixed_t, y: fixed_t, line: *mut seg_t) -> ::core::ffi::c_int;
-    fn R_PointToAngle(x: fixed_t, y: fixed_t) -> angle_t;
-    static mut drawsegs: [drawseg_t; 256];
-    static mut ds_p: *mut drawseg_t;
-    fn R_RenderMaskedSegRange(ds: *mut drawseg_t, x1: ::core::ffi::c_int, x2: ::core::ffi::c_int);
-    static mut dc_colormap: *mut lighttable_t;
-    static mut dc_x: ::core::ffi::c_int;
-    static mut dc_yl: ::core::ffi::c_int;
-    static mut dc_yh: ::core::ffi::c_int;
-    static mut dc_iscale: fixed_t;
-    static mut dc_texturemid: fixed_t;
-    static mut dc_source: *mut byte;
-    static mut dc_srcend: *mut byte;
     fn W_LumpLength(lump: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    static mut translationtables: *mut byte;
-    static mut dc_translation: *mut byte;
-    static mut modifiedgame: boolean;
-    static mut viewangleoffset: ::core::ffi::c_int;
 }
 #[no_mangle]
 pub static mut pspritescale: fixed_t = 0;

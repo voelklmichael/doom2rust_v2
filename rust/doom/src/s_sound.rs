@@ -1,66 +1,18 @@
 use crate::types::*;
+use crate::src::doomstat::{gamemode};
+use crate::src::g_game::{consoleplayer, gameepisode, gamemap, players};
+use crate::src::i_sound::{I_GetSfxLumpNum, I_MusicIsPlaying, I_PauseSong, I_PlaySong, I_PrecacheSounds, I_RegisterSong, I_ResumeSong, I_SetMusicVolume, I_ShutdownMusic, I_ShutdownSound, I_SoundIsPlaying, I_StartSound, I_StopSong, I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams, snd_musicdevice};
+use crate::src::i_system::{I_AtExit, I_Error};
+use crate::src::m_fixed::{FixedMul};
+use crate::src::m_misc::{M_snprintf};
+use crate::src::r_main::{R_PointToAngle2};
+use crate::src::tables::{finesine};
+use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, W_LumpLength, W_ReleaseLumpNum};
+use crate::src::z_zone::{Z_Malloc};
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn I_ShutdownSound();
-    fn I_GetSfxLumpNum(sfxinfo: *mut sfxinfo_t) -> ::core::ffi::c_int;
-    fn I_UpdateSound();
-    fn I_UpdateSoundParams(
-        channel: ::core::ffi::c_int,
-        vol: ::core::ffi::c_int,
-        sep: ::core::ffi::c_int,
-    );
-    fn I_StartSound(
-        sfxinfo: *mut sfxinfo_t,
-        channel: ::core::ffi::c_int,
-        vol: ::core::ffi::c_int,
-        sep: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    fn I_StopSound(channel: ::core::ffi::c_int);
-    fn I_SoundIsPlaying(channel: ::core::ffi::c_int) -> boolean;
-    fn I_PrecacheSounds(sounds: *mut sfxinfo_t, num_sounds: ::core::ffi::c_int);
-    fn I_ShutdownMusic();
-    fn I_SetMusicVolume(volume: ::core::ffi::c_int);
-    fn I_PauseSong();
-    fn I_ResumeSong();
-    fn I_RegisterSong(
-        data: *mut ::core::ffi::c_void,
-        len: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    fn I_UnRegisterSong(handle: *mut ::core::ffi::c_void);
-    fn I_PlaySong(handle: *mut ::core::ffi::c_void, looping: boolean);
-    fn I_StopSong();
-    fn I_MusicIsPlaying() -> boolean;
-    static mut snd_musicdevice: ::core::ffi::c_int;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn I_AtExit(func: atexit_func_t, run_if_error: boolean);
-    fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t;
-    static finesine: [fixed_t; 10240];
-    static mut gamemode: GameMode_t;
-    static mut gameepisode: ::core::ffi::c_int;
-    static mut gamemap: ::core::ffi::c_int;
-    static mut consoleplayer: ::core::ffi::c_int;
-    static mut players: [player_t; 4];
     static mut S_sfx: [sfxinfo_t; 0];
     static mut S_music: [musicinfo_t; 0];
-    fn M_snprintf(
-        buf: *mut ::core::ffi::c_char,
-        buf_len: size_t,
-        s: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn R_PointToAngle2(x1: fixed_t, y1: fixed_t, x2: fixed_t, y2: fixed_t) -> angle_t;
-    fn W_GetNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn W_LumpLength(lump: ::core::ffi::c_uint) -> ::core::ffi::c_int;
-    fn W_CacheLumpNum(
-        lump: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    fn W_ReleaseLumpNum(lump: ::core::ffi::c_int);
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
 }
 static mut channels: *mut channel_t = ::core::ptr::null::<channel_t>() as *mut channel_t;
 #[no_mangle]

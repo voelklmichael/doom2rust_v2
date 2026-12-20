@@ -1,4 +1,16 @@
 use crate::types::*;
+use crate::src::am_map::{automapactive};
+use crate::src::d_main::{wipegamestate};
+use crate::src::doomstat::{gamemission, gamemode, gameversion};
+use crate::src::g_game::{gameaction, gameepisode, gamemap, gamestate, players, viewactive};
+use crate::src::hu_stuff::{hu_font};
+use crate::src::i_video::{I_VideoBuffer};
+use crate::src::info::{mobjinfo, states};
+use crate::src::r_data::{firstspritelump};
+use crate::src::r_things::{sprites};
+use crate::src::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSound};
+use crate::src::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
+use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum};
 extern "C" {
     fn snprintf(
         __s: *mut ::core::ffi::c_char,
@@ -7,48 +19,12 @@ extern "C" {
         ...
     ) -> ::core::ffi::c_int;
     fn __ctype_toupper_loc() -> *mut *const __int32_t;
-    fn V_DrawPatch(x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t);
-    fn V_DrawPatchFlipped(x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t);
-    fn V_MarkRect(
-        x: ::core::ffi::c_int,
-        y: ::core::ffi::c_int,
-        width: ::core::ffi::c_int,
-        height: ::core::ffi::c_int,
-    );
-    fn W_CacheLumpNum(
-        lump: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    fn W_CacheLumpName(
-        name: *mut ::core::ffi::c_char,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
         __src: *const ::core::ffi::c_void,
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
     fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
-    static mut states: [state_t; 967];
-    static mut mobjinfo: [mobjinfo_t; 137];
-    fn S_StartSound(origin: *mut ::core::ffi::c_void, sound_id: ::core::ffi::c_int);
-    fn S_StartMusic(music_id: ::core::ffi::c_int);
-    fn S_ChangeMusic(music_id: ::core::ffi::c_int, looping: ::core::ffi::c_int);
-    static mut gameaction: gameaction_t;
-    static mut gamemode: GameMode_t;
-    static mut gamemission: GameMission_t;
-    static mut gameversion: GameVersion_t;
-    static mut gameepisode: ::core::ffi::c_int;
-    static mut gamemap: ::core::ffi::c_int;
-    static mut automapactive: boolean;
-    static mut viewactive: boolean;
-    static mut gamestate: gamestate_t;
-    static mut players: [player_t; 4];
-    static mut wipegamestate: gamestate_t;
-    static mut I_VideoBuffer: *mut byte;
-    static mut firstspritelump: ::core::ffi::c_int;
-    static mut sprites: *mut spritedef_t;
-    static mut hu_font: [*mut patch_t; 63];
 }
 #[inline]
 unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int {

@@ -1,3 +1,11 @@
+use crate::src::doomstat::{gamemode};
+use crate::src::g_game::{G_WorldDone, deathmatch, netgame, playeringame, players};
+use crate::src::m_misc::{M_StringCopy};
+use crate::src::m_random::{M_Random};
+use crate::src::s_sound::{S_ChangeMusic, S_StartSound};
+use crate::src::v_video::{V_DrawPatch};
+use crate::src::w_wad::{W_CacheLumpName, W_CheckNumForName, W_ReleaseLumpName};
+use crate::src::z_zone::{Z_Malloc};
 use crate::types::{
     ANIM_ALWAYS,
     ANIM_LEVEL,
@@ -63,32 +71,6 @@ extern "C" {
         __format: *const ::core::ffi::c_char,
         ...
     ) -> ::core::ffi::c_int;
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn M_StringCopy(
-        dest: *mut ::core::ffi::c_char,
-        src: *const ::core::ffi::c_char,
-        dest_size: size_t,
-    ) -> boolean;
-    fn M_Random() -> ::core::ffi::c_int;
-    fn W_CheckNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn W_CacheLumpName(
-        name: *mut ::core::ffi::c_char,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    fn W_ReleaseLumpName(name: *mut ::core::ffi::c_char);
-    fn G_WorldDone();
-    fn S_StartSound(origin: *mut ::core::ffi::c_void, sound_id: ::core::ffi::c_int);
-    fn S_ChangeMusic(music_id: ::core::ffi::c_int, looping: ::core::ffi::c_int);
-    static mut gamemode: GameMode_t;
-    static mut netgame: boolean;
-    static mut deathmatch: ::core::ffi::c_int;
-    static mut players: [player_t; 4];
-    static mut playeringame: [boolean; 4];
-    fn V_DrawPatch(x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t);
 }
 #[derive(Copy, Clone)]
 #[repr(C)]

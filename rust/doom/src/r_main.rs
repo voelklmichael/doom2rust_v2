@@ -1,3 +1,15 @@
+use crate::src::d_loop::{NetUpdate};
+use crate::src::m_fixed::{FixedDiv, FixedMul};
+use crate::src::m_menu::{detailLevel, screenblocks};
+use crate::src::p_setup::{nodes, numnodes, subsectors};
+use crate::src::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
+use crate::src::r_data::{R_InitData, colormaps};
+use crate::src::r_draw::{R_DrawColumn, R_DrawColumnLow, R_DrawFuzzColumn, R_DrawFuzzColumnLow, R_DrawSpan, R_DrawSpanLow, R_DrawTranslatedColumn, R_DrawTranslatedColumnLow, R_InitBuffer, R_InitTranslationTables, scaledviewwidth, viewheight, viewwidth};
+use crate::src::r_plane::{R_ClearPlanes, R_DrawPlanes, R_InitPlanes, distscale, yslope};
+use crate::src::r_segs::{rw_distance, rw_normalangle, walllights};
+use crate::src::r_sky::{R_InitSkyMap};
+use crate::src::r_things::{R_ClearSprites, R_DrawMasked, pspriteiscale, pspritescale, screenheightarray};
+use crate::src::tables::{SlopeDiv, finecosine, finesine, finetangent, tantoangle};
 use crate::types::{
     ANG180,
     ANG270,
@@ -36,51 +48,6 @@ use crate::types::{
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
-    fn NetUpdate();
-    fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t;
-    fn FixedDiv(a: fixed_t, b: fixed_t) -> fixed_t;
-    static mut detailLevel: ::core::ffi::c_int;
-    static mut screenblocks: ::core::ffi::c_int;
-    static finesine: [fixed_t; 10240];
-    static mut finecosine: *const fixed_t;
-    static finetangent: [fixed_t; 4096];
-    static tantoangle: [angle_t; 2049];
-    fn SlopeDiv(num: ::core::ffi::c_uint, den: ::core::ffi::c_uint) -> ::core::ffi::c_int;
-    static mut walllights: *mut *mut lighttable_t;
-    fn R_InitData();
-    static mut colormaps: *mut lighttable_t;
-    static mut viewwidth: ::core::ffi::c_int;
-    static mut scaledviewwidth: ::core::ffi::c_int;
-    static mut viewheight: ::core::ffi::c_int;
-    static mut subsectors: *mut subsector_t;
-    static mut numnodes: ::core::ffi::c_int;
-    static mut nodes: *mut node_t;
-    static mut rw_distance: fixed_t;
-    static mut rw_normalangle: angle_t;
-    fn R_ClearClipSegs();
-    fn R_ClearDrawSegs();
-    fn R_RenderBSPNode(bspnum: ::core::ffi::c_int);
-    static mut yslope: [fixed_t; 200];
-    static mut distscale: [fixed_t; 320];
-    fn R_InitPlanes();
-    fn R_ClearPlanes();
-    fn R_DrawPlanes();
-    static mut screenheightarray: [::core::ffi::c_short; 320];
-    static mut pspritescale: fixed_t;
-    static mut pspriteiscale: fixed_t;
-    fn R_ClearSprites();
-    fn R_DrawMasked();
-    fn R_DrawColumn();
-    fn R_DrawColumnLow();
-    fn R_DrawFuzzColumn();
-    fn R_DrawFuzzColumnLow();
-    fn R_DrawTranslatedColumn();
-    fn R_DrawTranslatedColumnLow();
-    fn R_DrawSpan();
-    fn R_DrawSpanLow();
-    fn R_InitBuffer(width: ::core::ffi::c_int, height: ::core::ffi::c_int);
-    fn R_InitTranslationTables();
-    fn R_InitSkyMap();
 }
 #[no_mangle]
 pub static mut viewangleoffset: ::core::ffi::c_int = 0;

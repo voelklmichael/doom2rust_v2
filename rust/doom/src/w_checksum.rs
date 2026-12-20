@@ -1,17 +1,9 @@
 use crate::types::*;
+use crate::src::m_misc::{M_StringCopy};
+use crate::src::sha1::{SHA1_Final, SHA1_Init, SHA1_UpdateInt32, SHA1_UpdateString};
+use crate::src::w_wad::{lumpinfo, numlumps};
 extern "C" {
     fn realloc(__ptr: *mut ::core::ffi::c_void, __size: size_t) -> *mut ::core::ffi::c_void;
-    fn M_StringCopy(
-        dest: *mut ::core::ffi::c_char,
-        src: *const ::core::ffi::c_char,
-        dest_size: size_t,
-    ) -> boolean;
-    fn SHA1_Init(context: *mut sha1_context_t);
-    fn SHA1_Final(digest: *mut byte, context: *mut sha1_context_t);
-    fn SHA1_UpdateInt32(context: *mut sha1_context_t, val: ::core::ffi::c_uint);
-    fn SHA1_UpdateString(context: *mut sha1_context_t, str: *mut ::core::ffi::c_char);
-    static mut lumpinfo: *mut lumpinfo_t;
-    static mut numlumps: ::core::ffi::c_uint;
 }
 static mut open_wadfiles: *mut *mut wad_file_t =
     ::core::ptr::null::<*mut wad_file_t>() as *mut *mut wad_file_t;

@@ -1,11 +1,11 @@
 use crate::types::*;
+use crate::src::m_argv::{M_ParmExists};
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
         __src: *const ::core::ffi::c_void,
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
-    fn M_ParmExists(check: *mut ::core::ffi::c_char) -> boolean;
 }
 static mut captured_stats: [wbstartstruct_t; 32] = [wbstartstruct_t {
     epsd: 0,

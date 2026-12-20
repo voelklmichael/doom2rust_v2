@@ -1,4 +1,13 @@
 use crate::types::*;
+use crate::src::am_map::{automapactive};
+use crate::src::doomstat::{gamemission, gamemode, gameversion};
+use crate::src::g_game::{consoleplayer, gameepisode, gamemap, netgame, playeringame, players};
+use crate::src::hu_lib::{HUlib_addCharToTextLine, HUlib_addMessageToSText, HUlib_drawIText, HUlib_drawSText, HUlib_drawTextLine, HUlib_eraseIText, HUlib_eraseSText, HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText, HUlib_resetIText};
+use crate::src::m_controls::{key_message_refresh, key_multi_msg, key_multi_msgplayer};
+use crate::src::m_menu::{showMessages};
+use crate::src::m_misc::{M_StringCopy};
+use crate::src::s_sound::{S_StartSound};
+use crate::src::w_wad::{W_CacheLumpName};
 extern "C" {
     fn snprintf(
         __s: *mut ::core::ffi::c_char,
@@ -6,68 +15,6 @@ extern "C" {
         __format: *const ::core::ffi::c_char,
         ...
     ) -> ::core::ffi::c_int;
-    fn HUlib_initTextLine(
-        t: *mut hu_textline_t,
-        x: ::core::ffi::c_int,
-        y: ::core::ffi::c_int,
-        f: *mut *mut patch_t,
-        sc: ::core::ffi::c_int,
-    );
-    fn HUlib_addCharToTextLine(t: *mut hu_textline_t, ch: ::core::ffi::c_char) -> boolean;
-    fn HUlib_drawTextLine(l: *mut hu_textline_t, drawcursor: boolean);
-    fn HUlib_eraseTextLine(l: *mut hu_textline_t);
-    fn HUlib_initSText(
-        s: *mut hu_stext_t,
-        x: ::core::ffi::c_int,
-        y: ::core::ffi::c_int,
-        h: ::core::ffi::c_int,
-        font: *mut *mut patch_t,
-        startchar: ::core::ffi::c_int,
-        on: *mut boolean,
-    );
-    fn HUlib_addMessageToSText(
-        s: *mut hu_stext_t,
-        prefix: *mut ::core::ffi::c_char,
-        msg: *mut ::core::ffi::c_char,
-    );
-    fn HUlib_drawSText(s: *mut hu_stext_t);
-    fn HUlib_eraseSText(s: *mut hu_stext_t);
-    fn HUlib_initIText(
-        it: *mut hu_itext_t,
-        x: ::core::ffi::c_int,
-        y: ::core::ffi::c_int,
-        font: *mut *mut patch_t,
-        startchar: ::core::ffi::c_int,
-        on: *mut boolean,
-    );
-    fn HUlib_resetIText(it: *mut hu_itext_t);
-    fn HUlib_keyInIText(it: *mut hu_itext_t, ch: ::core::ffi::c_uchar) -> boolean;
-    fn HUlib_drawIText(it: *mut hu_itext_t);
-    fn HUlib_eraseIText(it: *mut hu_itext_t);
-    static mut key_message_refresh: ::core::ffi::c_int;
-    static mut key_multi_msg: ::core::ffi::c_int;
-    static mut key_multi_msgplayer: [::core::ffi::c_int; 8];
-    fn M_StringCopy(
-        dest: *mut ::core::ffi::c_char,
-        src: *const ::core::ffi::c_char,
-        dest_size: size_t,
-    ) -> boolean;
-    fn W_CacheLumpName(
-        name: *mut ::core::ffi::c_char,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    fn S_StartSound(origin: *mut ::core::ffi::c_void, sound_id: ::core::ffi::c_int);
-    static mut gamemode: GameMode_t;
-    static mut gamemission: GameMission_t;
-    static mut gameversion: GameVersion_t;
-    static mut gameepisode: ::core::ffi::c_int;
-    static mut gamemap: ::core::ffi::c_int;
-    static mut netgame: boolean;
-    static mut automapactive: boolean;
-    static mut consoleplayer: ::core::ffi::c_int;
-    static mut players: [player_t; 4];
-    static mut playeringame: [boolean; 4];
-    static mut showMessages: ::core::ffi::c_int;
 }
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 #[no_mangle]

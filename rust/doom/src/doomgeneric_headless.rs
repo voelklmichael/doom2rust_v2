@@ -1,4 +1,8 @@
 use crate::types::*;
+use crate::src::d_loop::{D_GetMakeTic, gametic};
+use crate::src::d_main::{doomgeneric_Tick};
+use crate::src::doomgeneric::{DG_ScreenBuffer, doomgeneric_Create};
+use crate::src::oracle_state::{Oracle_StateHash};
 extern "C" {
     static mut stderr: *mut FILE;
     fn fclose(__stream: *mut FILE) -> ::core::ffi::c_int;
@@ -37,12 +41,6 @@ extern "C" {
     ) -> ::core::ffi::c_int;
     fn strchr(__s: *const ::core::ffi::c_char, __c: ::core::ffi::c_int)
         -> *mut ::core::ffi::c_char;
-    static mut DG_ScreenBuffer: *mut pixel_t;
-    fn doomgeneric_Create(argc: ::core::ffi::c_int, argv: *mut *mut ::core::ffi::c_char);
-    fn doomgeneric_Tick();
-    static mut gametic: ::core::ffi::c_int;
-    fn D_GetMakeTic() -> ::core::ffi::c_int;
-    fn Oracle_StateHash() -> uint64_t;
 }
 #[inline]
 unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {

@@ -1,13 +1,25 @@
 use ::libc;
 use crate::types::*;
+use crate::src::d_main::{nomonsters};
+use crate::src::doomstat::{gameversion};
+use crate::src::g_game::{G_PlayerReborn, consoleplayer, deathmatch, gameskill, netgame, playeringame, players, respawnmonsters, totalitems, totalkills};
+use crate::src::hu_stuff::{HU_Start};
+use crate::src::i_system::{I_Error};
+use crate::src::info::{mobjinfo, states};
+use crate::src::m_fixed::{FixedMul};
+use crate::src::m_random::{P_Random};
+use crate::src::p_map::{P_AimLineAttack, P_CheckPosition, P_SlideMove, P_TryMove, attackrange, ceilingline, linetarget};
+use crate::src::p_maputl::{P_AproxDistance, P_SetThingPosition, P_UnsetThingPosition};
+use crate::src::p_pspr::{P_SetupPsprites};
+use crate::src::p_setup::{deathmatch_p, deathmatchstarts, playerstarts};
+use crate::src::p_tick::{P_AddThinker, P_RemoveThinker, leveltime};
+use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
+use crate::src::r_sky::{skyflatnum};
+use crate::src::s_sound::{S_StartSound, S_StopSound};
+use crate::src::st_stuff::{ST_Start};
+use crate::src::tables::{finecosine, finesine};
+use crate::src::z_zone::{Z_Malloc};
 extern "C" {
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn P_Random() -> ::core::ffi::c_int;
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
         __src: *const ::core::ffi::c_void,
@@ -18,47 +30,6 @@ extern "C" {
         __c: ::core::ffi::c_int,
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
-    fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t;
-    static finesine: [fixed_t; 10240];
-    static mut finecosine: *const fixed_t;
-    static mut states: [state_t; 967];
-    static mut mobjinfo: [mobjinfo_t; 137];
-    fn R_PointToAngle2(x1: fixed_t, y1: fixed_t, x2: fixed_t, y2: fixed_t) -> angle_t;
-    fn R_PointInSubsector(x: fixed_t, y: fixed_t) -> *mut subsector_t;
-    fn P_AddThinker(thinker: *mut thinker_t);
-    fn P_RemoveThinker(thinker: *mut thinker_t);
-    fn P_SetupPsprites(curplayer: *mut player_t);
-    fn P_AproxDistance(dx: fixed_t, dy: fixed_t) -> fixed_t;
-    fn P_UnsetThingPosition(thing: *mut mobj_t);
-    fn P_SetThingPosition(thing: *mut mobj_t);
-    static mut ceilingline: *mut line_t;
-    fn P_CheckPosition(thing: *mut mobj_t, x: fixed_t, y: fixed_t) -> boolean;
-    fn P_TryMove(thing: *mut mobj_t, x: fixed_t, y: fixed_t) -> boolean;
-    fn P_SlideMove(mo: *mut mobj_t);
-    static mut linetarget: *mut mobj_t;
-    fn P_AimLineAttack(t1: *mut mobj_t, angle: angle_t, distance: fixed_t) -> fixed_t;
-    fn ST_Start();
-    fn HU_Start();
-    fn S_StartSound(origin: *mut ::core::ffi::c_void, sound_id: ::core::ffi::c_int);
-    fn S_StopSound(origin: *mut mobj_t);
-    static mut nomonsters: boolean;
-    static mut gameversion: GameVersion_t;
-    static mut gameskill: skill_t;
-    static mut respawnmonsters: boolean;
-    static mut netgame: boolean;
-    static mut deathmatch: ::core::ffi::c_int;
-    static mut consoleplayer: ::core::ffi::c_int;
-    static mut totalkills: ::core::ffi::c_int;
-    static mut totalitems: ::core::ffi::c_int;
-    static mut leveltime: ::core::ffi::c_int;
-    static mut players: [player_t; 4];
-    static mut playeringame: [boolean; 4];
-    static mut deathmatchstarts: [mapthing_t; 10];
-    static mut deathmatch_p: *mut mapthing_t;
-    static mut playerstarts: [mapthing_t; 4];
-    static mut skyflatnum: ::core::ffi::c_int;
-    fn G_PlayerReborn(player: ::core::ffi::c_int);
-    static mut attackrange: fixed_t;
 }
 #[no_mangle]
 pub static mut test: ::core::ffi::c_int = 0;

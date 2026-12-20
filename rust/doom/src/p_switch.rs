@@ -1,30 +1,16 @@
 use crate::types::*;
-extern "C" {
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    static mut sides: *mut side_t;
-    fn R_TextureNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn EV_DoDonut(line: *mut line_t) -> ::core::ffi::c_int;
-    fn EV_LightTurnOn(line: *mut line_t, bright: ::core::ffi::c_int);
-    fn EV_DoPlat(
-        line: *mut line_t,
-        type_0: plattype_e,
-        amount: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    fn EV_VerticalDoor(line: *mut line_t, thing: *mut mobj_t);
-    fn EV_DoDoor(line: *mut line_t, type_0: vldoor_e) -> ::core::ffi::c_int;
-    fn EV_DoLockedDoor(
-        line: *mut line_t,
-        type_0: vldoor_e,
-        thing: *mut mobj_t,
-    ) -> ::core::ffi::c_int;
-    fn EV_DoCeiling(line: *mut line_t, type_0: ceiling_e) -> ::core::ffi::c_int;
-    fn EV_BuildStairs(line: *mut line_t, type_0: stair_e) -> ::core::ffi::c_int;
-    fn EV_DoFloor(line: *mut line_t, floortype: floor_e) -> ::core::ffi::c_int;
-    fn G_ExitLevel();
-    fn G_SecretExitLevel();
-    fn S_StartSound(origin: *mut ::core::ffi::c_void, sound_id: ::core::ffi::c_int);
-    static mut gamemode: GameMode_t;
-}
+use crate::src::doomstat::{gamemode};
+use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel};
+use crate::src::i_system::{I_Error};
+use crate::src::p_ceilng::{EV_DoCeiling};
+use crate::src::p_doors::{EV_DoDoor, EV_DoLockedDoor, EV_VerticalDoor};
+use crate::src::p_floor::{EV_BuildStairs, EV_DoFloor};
+use crate::src::p_lights::{EV_LightTurnOn};
+use crate::src::p_plats::{EV_DoPlat};
+use crate::src::p_setup::{sides};
+use crate::src::p_spec::{EV_DoDonut};
+use crate::src::r_data::{R_TextureNumForName};
+use crate::src::s_sound::{S_StartSound};
 #[no_mangle]
 pub static mut alphSwitchList: [switchlist_t; 41] = unsafe {
     [

@@ -1,3 +1,22 @@
+use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel, deathmatch, timelimit, totalsecret};
+use crate::src::i_system::{I_Error};
+use crate::src::m_argv::{M_CheckParmWithArgs, myargv};
+use crate::src::m_misc::{M_StrToInt};
+use crate::src::m_random::{P_Random};
+use crate::src::p_ceilng::{EV_CeilingCrushStop, EV_DoCeiling, activeceilings};
+use crate::src::p_doors::{EV_DoDoor, P_SpawnDoorCloseIn30, P_SpawnDoorRaiseIn5Mins};
+use crate::src::p_floor::{EV_BuildStairs, EV_DoFloor, T_MoveFloor};
+use crate::src::p_inter::{P_DamageMobj};
+use crate::src::p_lights::{EV_LightTurnOn, EV_StartLightStrobing, EV_TurnTagLightsOff, P_SpawnFireFlicker, P_SpawnGlowingLight, P_SpawnLightFlash, P_SpawnStrobeFlash};
+use crate::src::p_plats::{EV_DoPlat, EV_StopPlat, activeplats};
+use crate::src::p_setup::{lines, numlines, numsectors, sectors, sides};
+use crate::src::p_switch::{P_ChangeSwitchTexture, buttonlist};
+use crate::src::p_telept::{EV_Teleport};
+use crate::src::p_tick::{P_AddThinker, leveltime};
+use crate::src::r_data::{R_CheckTextureNumForName, R_FlatNumForName, R_TextureNumForName, flattranslation, texturetranslation};
+use crate::src::s_sound::{S_StartSound};
+use crate::src::w_wad::{W_CheckNumForName};
+use crate::src::z_zone::{Z_Malloc};
 use crate::types::{
     CF_GODMODE,
     DONUT_FLOORHEIGHT_DEFAULT,
@@ -84,78 +103,6 @@ extern "C" {
         __c: ::core::ffi::c_int,
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
-    static mut timelimit: ::core::ffi::c_int;
-    static mut deathmatch: ::core::ffi::c_int;
-    static mut totalsecret: ::core::ffi::c_int;
-    static mut leveltime: ::core::ffi::c_int;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    static mut myargv: *mut *mut ::core::ffi::c_char;
-    fn M_CheckParmWithArgs(
-        check: *mut ::core::ffi::c_char,
-        num_args: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    fn M_StrToInt(str: *const ::core::ffi::c_char, result: *mut ::core::ffi::c_int) -> boolean;
-    fn P_Random() -> ::core::ffi::c_int;
-    fn W_CheckNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    static mut flattranslation: *mut ::core::ffi::c_int;
-    static mut texturetranslation: *mut ::core::ffi::c_int;
-    static mut numsectors: ::core::ffi::c_int;
-    static mut sectors: *mut sector_t;
-    static mut numlines: ::core::ffi::c_int;
-    static mut lines: *mut line_t;
-    static mut sides: *mut side_t;
-    fn R_FlatNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn R_TextureNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn R_CheckTextureNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn P_AddThinker(thinker: *mut thinker_t);
-    fn P_DamageMobj(
-        target: *mut mobj_t,
-        inflictor: *mut mobj_t,
-        source: *mut mobj_t,
-        damage: ::core::ffi::c_int,
-    );
-    fn P_SpawnFireFlicker(sector: *mut sector_t);
-    fn P_SpawnLightFlash(sector: *mut sector_t);
-    fn P_SpawnStrobeFlash(
-        sector: *mut sector_t,
-        fastOrSlow: ::core::ffi::c_int,
-        inSync: ::core::ffi::c_int,
-    );
-    fn EV_StartLightStrobing(line: *mut line_t);
-    fn EV_TurnTagLightsOff(line: *mut line_t);
-    fn EV_LightTurnOn(line: *mut line_t, bright: ::core::ffi::c_int);
-    fn P_SpawnGlowingLight(sector: *mut sector_t);
-    static mut buttonlist: [button_t; 16];
-    fn P_ChangeSwitchTexture(line: *mut line_t, useAgain: ::core::ffi::c_int);
-    static mut activeplats: [*mut plat_t; 30];
-    fn EV_DoPlat(
-        line: *mut line_t,
-        type_0: plattype_e,
-        amount: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    fn EV_StopPlat(line: *mut line_t);
-    fn EV_DoDoor(line: *mut line_t, type_0: vldoor_e) -> ::core::ffi::c_int;
-    fn P_SpawnDoorCloseIn30(sec: *mut sector_t);
-    fn P_SpawnDoorRaiseIn5Mins(sec: *mut sector_t, secnum: ::core::ffi::c_int);
-    static mut activeceilings: [*mut ceiling_t; 30];
-    fn EV_DoCeiling(line: *mut line_t, type_0: ceiling_e) -> ::core::ffi::c_int;
-    fn EV_CeilingCrushStop(line: *mut line_t) -> ::core::ffi::c_int;
-    fn EV_BuildStairs(line: *mut line_t, type_0: stair_e) -> ::core::ffi::c_int;
-    fn EV_DoFloor(line: *mut line_t, floortype: floor_e) -> ::core::ffi::c_int;
-    fn T_MoveFloor(floor: *mut floormove_t);
-    fn EV_Teleport(
-        line: *mut line_t,
-        side: ::core::ffi::c_int,
-        thing: *mut mobj_t,
-    ) -> ::core::ffi::c_int;
-    fn G_ExitLevel();
-    fn G_SecretExitLevel();
-    fn S_StartSound(origin: *mut ::core::ffi::c_void, sound_id: ::core::ffi::c_int);
 }
 #[derive(Copy, Clone)]
 #[repr(C)]

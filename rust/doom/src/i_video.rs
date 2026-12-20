@@ -1,10 +1,12 @@
 use crate::types::*;
+use crate::src::doomgeneric::{DG_ScreenBuffer};
+use crate::src::doomgeneric_headless::{DG_DrawFrame, DG_SetWindowTitle};
+use crate::src::i_input::{I_GetEvent};
+use crate::src::i_system::{I_Error};
+use crate::src::m_argv::{M_CheckParmWithArgs, myargv};
+use crate::src::tables::{gammatable};
+use crate::src::z_zone::{Z_Free, Z_Malloc};
 extern "C" {
-    static mut myargv: *mut *mut ::core::ffi::c_char;
-    fn M_CheckParmWithArgs(
-        check: *mut ::core::ffi::c_char,
-        num_args: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -20,23 +22,11 @@ extern "C" {
         __s1: *const ::core::ffi::c_char,
         __s2: *const ::core::ffi::c_char,
     ) -> ::core::ffi::c_int;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn Z_Free(ptr: *mut ::core::ffi::c_void);
-    static gammatable: [[byte; 256]; 5];
     fn strtol(
         __nptr: *const ::core::ffi::c_char,
         __endptr: *mut *mut ::core::ffi::c_char,
         __base: ::core::ffi::c_int,
     ) -> ::core::ffi::c_long;
-    static mut DG_ScreenBuffer: *mut pixel_t;
-    fn DG_DrawFrame();
-    fn DG_SetWindowTitle(title: *const ::core::ffi::c_char);
-    fn I_GetEvent();
 }
 impl color {
     pub fn b(&self) -> uint32_t {

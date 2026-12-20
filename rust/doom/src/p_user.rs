@@ -1,17 +1,14 @@
 use crate::types::*;
-extern "C" {
-    fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t;
-    static finesine: [fixed_t; 10240];
-    static mut finecosine: *const fixed_t;
-    static mut states: [state_t; 967];
-    fn R_PointToAngle2(x1: fixed_t, y1: fixed_t, x2: fixed_t, y2: fixed_t) -> angle_t;
-    fn P_MovePsprites(curplayer: *mut player_t);
-    fn P_SetMobjState(mobj: *mut mobj_t, state: statenum_t) -> boolean;
-    fn P_UseLines(player: *mut player_t);
-    fn P_PlayerInSpecialSector(player: *mut player_t);
-    static mut gamemode: GameMode_t;
-    static mut leveltime: ::core::ffi::c_int;
-}
+use crate::src::doomstat::{gamemode};
+use crate::src::info::{states};
+use crate::src::m_fixed::{FixedMul};
+use crate::src::p_map::{P_UseLines};
+use crate::src::p_mobj::{P_SetMobjState};
+use crate::src::p_pspr::{P_MovePsprites};
+use crate::src::p_spec::{P_PlayerInSpecialSector};
+use crate::src::p_tick::{leveltime};
+use crate::src::r_main::{R_PointToAngle2};
+use crate::src::tables::{finecosine, finesine};
 #[no_mangle]
 pub static mut onground: boolean = 0;
 #[no_mangle]

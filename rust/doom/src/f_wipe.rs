@@ -1,32 +1,14 @@
 use crate::types::*;
+use crate::src::i_video::{I_ReadScreen, I_VideoBuffer};
+use crate::src::m_random::{M_Random};
+use crate::src::v_video::{V_DrawBlock, V_MarkRect};
+use crate::src::z_zone::{Z_Free, Z_Malloc};
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
         __src: *const ::core::ffi::c_void,
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn Z_Free(ptr: *mut ::core::ffi::c_void);
-    fn I_ReadScreen(scr: *mut byte);
-    static mut I_VideoBuffer: *mut byte;
-    fn V_DrawBlock(
-        x: ::core::ffi::c_int,
-        y_0: ::core::ffi::c_int,
-        width: ::core::ffi::c_int,
-        height: ::core::ffi::c_int,
-        src: *mut byte,
-    );
-    fn V_MarkRect(
-        x: ::core::ffi::c_int,
-        y_0: ::core::ffi::c_int,
-        width: ::core::ffi::c_int,
-        height: ::core::ffi::c_int,
-    );
-    fn M_Random() -> ::core::ffi::c_int;
 }
 static mut go: boolean = 0 as boolean;
 static mut wipe_scr_start: *mut byte = ::core::ptr::null::<byte>() as *mut byte;

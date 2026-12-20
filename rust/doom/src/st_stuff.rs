@@ -1,4 +1,19 @@
 use crate::types::*;
+use crate::src::am_map::{automapactive};
+use crate::src::d_items::{weaponinfo};
+use crate::src::doomstat::{gamemission, gamemode, gameversion};
+use crate::src::g_game::{G_DeferedInitNew, consoleplayer, deathmatch, gameskill, netgame, players};
+use crate::src::i_video::{I_SetPalette};
+use crate::src::m_cheat::{cht_CheckCheat, cht_GetParam};
+use crate::src::m_misc::{M_snprintf};
+use crate::src::m_random::{M_Random};
+use crate::src::p_inter::{P_GivePower};
+use crate::src::r_main::{R_PointToAngle2};
+use crate::src::s_sound::{S_ChangeMusic};
+use crate::src::st_lib::{STlib_init, STlib_initBinIcon, STlib_initMultIcon, STlib_initNum, STlib_initPercent, STlib_updateBinIcon, STlib_updateMultIcon, STlib_updateNum, STlib_updatePercent};
+use crate::src::v_video::{V_CopyRect, V_DrawPatch, V_RestoreBuffer, V_UseBuffer};
+use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_GetNumForName, W_ReleaseLumpName};
+use crate::src::z_zone::{Z_Malloc};
 extern "C" {
     fn snprintf(
         __s: *mut ::core::ffi::c_char,
@@ -6,96 +21,6 @@ extern "C" {
         __format: *const ::core::ffi::c_char,
         ...
     ) -> ::core::ffi::c_int;
-    fn I_SetPalette(palette: *mut byte);
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn M_snprintf(
-        buf: *mut ::core::ffi::c_char,
-        buf_len: size_t,
-        s: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn M_Random() -> ::core::ffi::c_int;
-    fn W_GetNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn W_CacheLumpNum(
-        lump: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    fn W_CacheLumpName(
-        name: *mut ::core::ffi::c_char,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    fn W_ReleaseLumpName(name: *mut ::core::ffi::c_char);
-    fn G_DeferedInitNew(skill: skill_t, episode: ::core::ffi::c_int, map: ::core::ffi::c_int);
-    fn cht_CheckCheat(cht: *mut cheatseq_t, key: ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn cht_GetParam(cht: *mut cheatseq_t, buffer: *mut ::core::ffi::c_char);
-    fn STlib_init();
-    fn STlib_initNum(
-        n: *mut st_number_t,
-        x: ::core::ffi::c_int,
-        y: ::core::ffi::c_int,
-        pl: *mut *mut patch_t,
-        num: *mut ::core::ffi::c_int,
-        on: *mut boolean,
-        width: ::core::ffi::c_int,
-    );
-    fn STlib_updateNum(n: *mut st_number_t, refresh: boolean);
-    fn STlib_initPercent(
-        p: *mut st_percent_t,
-        x: ::core::ffi::c_int,
-        y: ::core::ffi::c_int,
-        pl: *mut *mut patch_t,
-        num: *mut ::core::ffi::c_int,
-        on: *mut boolean,
-        percent: *mut patch_t,
-    );
-    fn STlib_updatePercent(per: *mut st_percent_t, refresh: ::core::ffi::c_int);
-    fn STlib_initMultIcon(
-        mi: *mut st_multicon_t,
-        x: ::core::ffi::c_int,
-        y: ::core::ffi::c_int,
-        il: *mut *mut patch_t,
-        inum: *mut ::core::ffi::c_int,
-        on: *mut boolean,
-    );
-    fn STlib_updateMultIcon(mi: *mut st_multicon_t, refresh: boolean);
-    fn STlib_initBinIcon(
-        b: *mut st_binicon_t,
-        x: ::core::ffi::c_int,
-        y: ::core::ffi::c_int,
-        i: *mut patch_t,
-        val: *mut boolean,
-        on: *mut boolean,
-    );
-    fn STlib_updateBinIcon(bi: *mut st_binicon_t, refresh: boolean);
-    static mut weaponinfo: [weaponinfo_t; 9];
-    fn R_PointToAngle2(x1: fixed_t, y1: fixed_t, x2: fixed_t, y2: fixed_t) -> angle_t;
-    fn P_GivePower(_: *mut player_t, _: ::core::ffi::c_int) -> boolean;
-    fn S_ChangeMusic(music_id: ::core::ffi::c_int, looping: ::core::ffi::c_int);
-    fn V_CopyRect(
-        srcx: ::core::ffi::c_int,
-        srcy: ::core::ffi::c_int,
-        source: *mut byte,
-        width: ::core::ffi::c_int,
-        height: ::core::ffi::c_int,
-        destx: ::core::ffi::c_int,
-        desty: ::core::ffi::c_int,
-    );
-    fn V_DrawPatch(x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t);
-    fn V_UseBuffer(buffer: *mut byte);
-    fn V_RestoreBuffer();
-    static mut gamemode: GameMode_t;
-    static mut gamemission: GameMission_t;
-    static mut gameversion: GameVersion_t;
-    static mut gameskill: skill_t;
-    static mut netgame: boolean;
-    static mut deathmatch: ::core::ffi::c_int;
-    static mut automapactive: boolean;
-    static mut consoleplayer: ::core::ffi::c_int;
-    static mut players: [player_t; 4];
 }
 pub const AM_MSGENTERED: ::core::ffi::c_int = 1634559232;
 pub const AM_MSGEXITED: ::core::ffi::c_int = 1634564096;

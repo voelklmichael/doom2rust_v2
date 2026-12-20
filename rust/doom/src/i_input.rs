@@ -1,11 +1,6 @@
 use crate::types::*;
-extern "C" {
-    fn D_PostEvent(ev: *mut event_t);
-    fn DG_GetKey(
-        pressed: *mut ::core::ffi::c_int,
-        key: *mut ::core::ffi::c_uchar,
-    ) -> ::core::ffi::c_int;
-}
+use crate::src::d_event::{D_PostEvent};
+use crate::src::doomgeneric_headless::{DG_GetKey};
 #[no_mangle]
 pub static mut vanilla_keyboard_mapping: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
 static mut shiftdown: ::core::ffi::c_int = 0 as ::core::ffi::c_int;

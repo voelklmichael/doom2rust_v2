@@ -1,75 +1,28 @@
 use crate::types::*;
+use crate::src::d_loop::{gametic};
+use crate::src::d_main::{fastparm};
+use crate::src::doomstat::{gamemode, gameversion};
+use crate::src::g_game::{G_ExitLevel, gameepisode, gamemap, gameskill, netgame, playeringame, players};
+use crate::src::i_system::{I_Error};
+use crate::src::info::{mobjinfo};
+use crate::src::m_fixed::{FixedMul};
+use crate::src::m_random::{P_Random};
+use crate::src::p_doors::{EV_DoDoor};
+use crate::src::p_floor::{EV_DoFloor};
+use crate::src::p_inter::{P_DamageMobj};
+use crate::src::p_map::{P_AimLineAttack, P_CheckPosition, P_LineAttack, P_RadiusAttack, P_TeleportMove, P_TryMove, floatok, numspechit, spechit, tmfloorz};
+use crate::src::p_maputl::{P_AproxDistance, P_BlockThingsIterator, P_LineOpening, P_SetThingPosition, P_UnsetThingPosition, openrange};
+use crate::src::p_mobj::{P_MobjThinker, P_RemoveMobj, P_SetMobjState, P_SpawnMissile, P_SpawnMobj, P_SpawnPuff, P_SubstNullMobj};
+use crate::src::p_pspr::{A_ReFire};
+use crate::src::p_setup::{bmaporgx, bmaporgy, sides};
+use crate::src::p_sight::{P_CheckSight};
+use crate::src::p_switch::{P_UseSpecialLine};
+use crate::src::p_tick::{thinkercap};
+use crate::src::r_main::{R_PointToAngle2, validcount};
+use crate::src::s_sound::{S_StartSound};
+use crate::src::tables::{finecosine, finesine};
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn P_Random() -> ::core::ffi::c_int;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t;
-    static finesine: [fixed_t; 10240];
-    static mut finecosine: *const fixed_t;
-    static mut mobjinfo: [mobjinfo_t; 137];
-    static mut sides: *mut side_t;
-    static mut validcount: ::core::ffi::c_int;
-    fn R_PointToAngle2(x1: fixed_t, y1: fixed_t, x2: fixed_t, y2: fixed_t) -> angle_t;
-    static mut thinkercap: thinker_t;
-    fn P_SpawnMobj(x: fixed_t, y: fixed_t, z: fixed_t, type_0: mobjtype_t) -> *mut mobj_t;
-    fn P_RemoveMobj(th: *mut mobj_t);
-    fn P_SubstNullMobj(th: *mut mobj_t) -> *mut mobj_t;
-    fn P_SetMobjState(mobj: *mut mobj_t, state: statenum_t) -> boolean;
-    fn P_MobjThinker(mobj: *mut mobj_t);
-    fn P_SpawnPuff(x: fixed_t, y: fixed_t, z: fixed_t);
-    fn P_SpawnMissile(source: *mut mobj_t, dest: *mut mobj_t, type_0: mobjtype_t) -> *mut mobj_t;
-    fn P_AproxDistance(dx: fixed_t, dy: fixed_t) -> fixed_t;
-    static mut openrange: fixed_t;
-    fn P_LineOpening(linedef: *mut line_t);
-    fn P_BlockThingsIterator(
-        x: ::core::ffi::c_int,
-        y: ::core::ffi::c_int,
-        func: Option<unsafe extern "C" fn(*mut mobj_t) -> boolean>,
-    ) -> boolean;
-    fn P_UnsetThingPosition(thing: *mut mobj_t);
-    fn P_SetThingPosition(thing: *mut mobj_t);
-    static mut floatok: boolean;
-    static mut tmfloorz: fixed_t;
-    static mut spechit: [*mut line_t; 20];
-    static mut numspechit: ::core::ffi::c_int;
-    fn P_CheckPosition(thing: *mut mobj_t, x: fixed_t, y: fixed_t) -> boolean;
-    fn P_TryMove(thing: *mut mobj_t, x: fixed_t, y: fixed_t) -> boolean;
-    fn P_TeleportMove(thing: *mut mobj_t, x: fixed_t, y: fixed_t) -> boolean;
-    fn P_CheckSight(t1: *mut mobj_t, t2: *mut mobj_t) -> boolean;
-    fn P_AimLineAttack(t1: *mut mobj_t, angle: angle_t, distance: fixed_t) -> fixed_t;
-    fn P_LineAttack(
-        t1: *mut mobj_t,
-        angle: angle_t,
-        distance: fixed_t,
-        slope: fixed_t,
-        damage: ::core::ffi::c_int,
-    );
-    fn P_RadiusAttack(spot: *mut mobj_t, source: *mut mobj_t, damage: ::core::ffi::c_int);
-    static mut bmaporgx: fixed_t;
-    static mut bmaporgy: fixed_t;
-    fn P_DamageMobj(
-        target: *mut mobj_t,
-        inflictor: *mut mobj_t,
-        source: *mut mobj_t,
-        damage: ::core::ffi::c_int,
-    );
-    fn P_UseSpecialLine(thing: *mut mobj_t, line: *mut line_t, side: ::core::ffi::c_int)
-        -> boolean;
-    fn EV_DoDoor(line: *mut line_t, type_0: vldoor_e) -> ::core::ffi::c_int;
-    fn EV_DoFloor(line: *mut line_t, floortype: floor_e) -> ::core::ffi::c_int;
-    fn S_StartSound(origin: *mut ::core::ffi::c_void, sound_id: ::core::ffi::c_int);
-    fn G_ExitLevel();
-    static mut gametic: ::core::ffi::c_int;
-    static mut fastparm: boolean;
-    static mut gamemode: GameMode_t;
-    static mut gameversion: GameVersion_t;
-    static mut gameskill: skill_t;
-    static mut gameepisode: ::core::ffi::c_int;
-    static mut gamemap: ::core::ffi::c_int;
-    static mut netgame: boolean;
-    static mut players: [player_t; 4];
-    static mut playeringame: [boolean; 4];
-    fn A_ReFire(player: *mut player_t, psp: *mut pspdef_t);
 }
 #[no_mangle]
 pub static mut opposite: [dirtype_t; 9] = [

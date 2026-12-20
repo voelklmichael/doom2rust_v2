@@ -1,18 +1,8 @@
 use crate::types::*;
-extern "C" {
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t;
-    fn FixedDiv(a: fixed_t, b: fixed_t) -> fixed_t;
-    static mut segs: *mut seg_t;
-    static mut numsectors: ::core::ffi::c_int;
-    static mut sectors: *mut sector_t;
-    static mut numsubsectors: ::core::ffi::c_int;
-    static mut subsectors: *mut subsector_t;
-    static mut numnodes: ::core::ffi::c_int;
-    static mut nodes: *mut node_t;
-    static mut validcount: ::core::ffi::c_int;
-    static mut rejectmatrix: *mut byte;
-}
+use crate::src::i_system::{I_Error};
+use crate::src::m_fixed::{FixedDiv, FixedMul};
+use crate::src::p_setup::{nodes, numnodes, numsectors, numsubsectors, rejectmatrix, sectors, segs, subsectors};
+use crate::src::r_main::{validcount};
 #[no_mangle]
 pub static mut sightzstart: fixed_t = 0;
 #[no_mangle]

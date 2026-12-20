@@ -1,32 +1,12 @@
 use crate::types::*;
-extern "C" {
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    static mut viewwidth: ::core::ffi::c_int;
-    static mut segs: *mut seg_t;
-    static mut numsubsectors: ::core::ffi::c_int;
-    static mut subsectors: *mut subsector_t;
-    static mut nodes: *mut node_t;
-    static mut viewx: fixed_t;
-    static mut viewy: fixed_t;
-    static mut viewz: fixed_t;
-    static mut viewangle: angle_t;
-    static mut clipangle: angle_t;
-    static mut viewangletox: [::core::ffi::c_int; 4096];
-    static mut rw_angle1: ::core::ffi::c_int;
-    static mut sscount: ::core::ffi::c_int;
-    static mut floorplane: *mut visplane_t;
-    static mut ceilingplane: *mut visplane_t;
-    fn R_PointOnSide(x: fixed_t, y: fixed_t, node: *mut node_t) -> ::core::ffi::c_int;
-    fn R_PointToAngle(x: fixed_t, y: fixed_t) -> angle_t;
-    fn R_FindPlane(
-        height: fixed_t,
-        picnum: ::core::ffi::c_int,
-        lightlevel: ::core::ffi::c_int,
-    ) -> *mut visplane_t;
-    fn R_AddSprites(sec: *mut sector_t);
-    static mut skyflatnum: ::core::ffi::c_int;
-    fn R_StoreWallRange(start: ::core::ffi::c_int, stop: ::core::ffi::c_int);
-}
+use crate::src::i_system::{I_Error};
+use crate::src::p_setup::{nodes, numsubsectors, segs, subsectors};
+use crate::src::r_draw::{viewwidth};
+use crate::src::r_main::{R_PointOnSide, R_PointToAngle, clipangle, sscount, viewangle, viewangletox, viewx, viewy, viewz};
+use crate::src::r_plane::{R_FindPlane, ceilingplane, floorplane};
+use crate::src::r_segs::{R_StoreWallRange, rw_angle1};
+use crate::src::r_sky::{skyflatnum};
+use crate::src::r_things::{R_AddSprites};
 #[no_mangle]
 pub static mut curline: *mut seg_t = ::core::ptr::null::<seg_t>() as *mut seg_t;
 #[no_mangle]

@@ -1,13 +1,9 @@
 use crate::types::*;
+use crate::src::am_map::{automapactive};
+use crate::src::r_draw::{R_VideoErase, viewheight, viewwidth, viewwindowx, viewwindowy};
+use crate::src::v_video::{V_DrawPatchDirect};
 extern "C" {
     fn __ctype_toupper_loc() -> *mut *const __int32_t;
-    fn V_DrawPatchDirect(x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t);
-    static mut viewwidth: ::core::ffi::c_int;
-    static mut viewheight: ::core::ffi::c_int;
-    static mut viewwindowx: ::core::ffi::c_int;
-    static mut viewwindowy: ::core::ffi::c_int;
-    fn R_VideoErase(ofs: ::core::ffi::c_uint, count: ::core::ffi::c_int);
-    static mut automapactive: boolean;
 }
 #[inline]
 unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int {

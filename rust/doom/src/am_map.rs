@@ -1,4 +1,15 @@
 use crate::types::*;
+use crate::src::g_game::{consoleplayer, deathmatch, gameepisode, gamemap, netgame, playeringame, players, singledemo, viewactive};
+use crate::src::i_video::{I_VideoBuffer};
+use crate::src::m_cheat::{cht_CheckCheat};
+use crate::src::m_controls::{key_map_clearmark, key_map_east, key_map_follow, key_map_grid, key_map_mark, key_map_maxzoom, key_map_north, key_map_south, key_map_toggle, key_map_west, key_map_zoomin, key_map_zoomout};
+use crate::src::m_fixed::{FixedDiv, FixedMul};
+use crate::src::m_misc::{M_snprintf};
+use crate::src::p_setup::{bmaporgx, bmaporgy, lines, numlines, numsectors, numvertexes, sectors, vertexes};
+use crate::src::st_stuff::{ST_Responder};
+use crate::src::tables::{finecosine, finesine};
+use crate::src::v_video::{V_DrawPatch, V_MarkRect};
+use crate::src::w_wad::{W_CacheLumpName, W_ReleaseLumpName};
 extern "C" {
     static mut stderr: *mut FILE;
     fn fprintf(
@@ -17,60 +28,6 @@ extern "C" {
         __c: ::core::ffi::c_int,
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
-    fn cht_CheckCheat(cht: *mut cheatseq_t, key: ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn ST_Responder(ev: *mut event_t) -> boolean;
-    fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t;
-    fn FixedDiv(a: fixed_t, b: fixed_t) -> fixed_t;
-    static finesine: [fixed_t; 10240];
-    static mut finecosine: *const fixed_t;
-    static mut I_VideoBuffer: *mut byte;
-    static mut numvertexes: ::core::ffi::c_int;
-    static mut vertexes: *mut vertex_t;
-    static mut numsectors: ::core::ffi::c_int;
-    static mut sectors: *mut sector_t;
-    static mut numlines: ::core::ffi::c_int;
-    static mut lines: *mut line_t;
-    static mut bmaporgx: fixed_t;
-    static mut bmaporgy: fixed_t;
-    fn W_CacheLumpName(
-        name: *mut ::core::ffi::c_char,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    fn W_ReleaseLumpName(name: *mut ::core::ffi::c_char);
-    static mut key_map_north: ::core::ffi::c_int;
-    static mut key_map_south: ::core::ffi::c_int;
-    static mut key_map_east: ::core::ffi::c_int;
-    static mut key_map_west: ::core::ffi::c_int;
-    static mut key_map_zoomin: ::core::ffi::c_int;
-    static mut key_map_zoomout: ::core::ffi::c_int;
-    static mut key_map_toggle: ::core::ffi::c_int;
-    static mut key_map_maxzoom: ::core::ffi::c_int;
-    static mut key_map_follow: ::core::ffi::c_int;
-    static mut key_map_grid: ::core::ffi::c_int;
-    static mut key_map_mark: ::core::ffi::c_int;
-    static mut key_map_clearmark: ::core::ffi::c_int;
-    fn M_snprintf(
-        buf: *mut ::core::ffi::c_char,
-        buf_len: size_t,
-        s: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn V_DrawPatch(x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t);
-    fn V_MarkRect(
-        x: ::core::ffi::c_int,
-        y: ::core::ffi::c_int,
-        width: ::core::ffi::c_int,
-        height: ::core::ffi::c_int,
-    );
-    static mut gameepisode: ::core::ffi::c_int;
-    static mut gamemap: ::core::ffi::c_int;
-    static mut netgame: boolean;
-    static mut deathmatch: ::core::ffi::c_int;
-    static mut viewactive: boolean;
-    static mut consoleplayer: ::core::ffi::c_int;
-    static mut singledemo: boolean;
-    static mut players: [player_t; 4];
-    static mut playeringame: [boolean; 4];
 }
 pub const AM_MSGENTERED: ::core::ffi::c_int =
     AM_MSGHEADER | ('e' as i32) << 8 as ::core::ffi::c_int;

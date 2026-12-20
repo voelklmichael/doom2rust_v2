@@ -1,4 +1,6 @@
 use crate::types::*;
+use crate::src::i_system::{I_Error};
+use crate::src::z_zone::{Z_Malloc};
 extern "C" {
     fn fclose(__stream: *mut FILE) -> ::core::ffi::c_int;
     fn fopen(
@@ -69,12 +71,6 @@ extern "C" {
     fn __ctype_toupper_loc() -> *mut *const __int32_t;
     fn __errno_location() -> *mut ::core::ffi::c_int;
     fn mkdir(__path: *const ::core::ffi::c_char, __mode: __mode_t) -> ::core::ffi::c_int;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
 }
 #[inline]
 unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int {

@@ -1,4 +1,7 @@
 use crate::types::*;
+use crate::src::i_system::{I_Error};
+use crate::src::m_argv::{M_CheckParmWithArgs, myargv};
+use crate::src::m_misc::{M_FileExists, M_StringJoin};
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
@@ -17,14 +20,6 @@ extern "C" {
         __s1: *const ::core::ffi::c_char,
         __s2: *const ::core::ffi::c_char,
     ) -> ::core::ffi::c_int;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    static mut myargv: *mut *mut ::core::ffi::c_char;
-    fn M_CheckParmWithArgs(
-        check: *mut ::core::ffi::c_char,
-        num_args: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    fn M_FileExists(file: *mut ::core::ffi::c_char) -> boolean;
-    fn M_StringJoin(s: *const ::core::ffi::c_char, ...) -> *mut ::core::ffi::c_char;
 }
 static mut iwads: [iwad_t; 14] = [
     iwad_t {
