@@ -8,7 +8,7 @@ use crate::src::p_doors::{EV_DoDoor, P_SpawnDoorCloseIn30, P_SpawnDoorRaiseIn5Mi
 use crate::src::p_floor::{EV_BuildStairs, EV_DoFloor, T_MoveFloor};
 use crate::src::p_inter::{P_DamageMobj};
 use crate::src::p_lights::{EV_LightTurnOn, EV_StartLightStrobing, EV_TurnTagLightsOff, P_SpawnFireFlicker, P_SpawnGlowingLight, P_SpawnLightFlash, P_SpawnStrobeFlash};
-use crate::src::p_plats::{EV_DoPlat, EV_StopPlat, activeplats};
+use crate::src::p_plats::{EV_DoPlat, EV_StopPlat};
 use crate::src::p_setup::{lines, numlines, numsectors, sectors, sides};
 use crate::src::p_switch::{P_ChangeSwitchTexture, buttonlist};
 use crate::src::p_telept::{EV_Teleport};
@@ -1259,7 +1259,7 @@ pub unsafe extern "C" fn P_SpawnSpecials() {
     }
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLATS {
-        activeplats[i as usize] = ::core::ptr::null_mut::<plat_t>();
+        GAME.p_plats.activeplats[i as usize] = ::core::ptr::null_mut::<plat_t>();
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;
