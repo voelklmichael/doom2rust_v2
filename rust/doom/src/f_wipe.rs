@@ -3,7 +3,7 @@ use crate::src::i_video::{I_ReadScreen};
 use crate::src::m_random::{M_Random};
 use crate::src::v_video::{V_DrawBlock, V_MarkRect};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
-use crate::src::game::GAME;
+use crate::src::game::{GAME, GameState};
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -12,7 +12,7 @@ extern "C" {
     ) -> *mut ::core::ffi::c_void;
 }
 #[no_mangle]
-pub unsafe extern "C" fn wipe_shittyColMajorXform(
+pub unsafe extern "C" fn wipe_shittyColMajorXform(g: &mut GameState, 
     mut array: *mut ::core::ffi::c_short,
     mut width: ::core::ffi::c_int,
     mut height: ::core::ffi::c_int,
@@ -20,7 +20,7 @@ pub unsafe extern "C" fn wipe_shittyColMajorXform(
     let mut x: ::core::ffi::c_int = 0;
     let mut y_0: ::core::ffi::c_int = 0;
     let mut dest: *mut ::core::ffi::c_short = ::core::ptr::null_mut::<::core::ffi::c_short>();
-    dest = Z_Malloc(&mut GAME, 
+    dest = Z_Malloc(g, 
         width * height * 2 as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -39,7 +39,7 @@ pub unsafe extern "C" fn wipe_shittyColMajorXform(
         dest as *const ::core::ffi::c_void,
         (width * height * 2 as ::core::ffi::c_int) as size_t,
     );
-    Z_Free(&mut GAME, dest as *mut ::core::ffi::c_void);
+    Z_Free(g, dest as *mut ::core::ffi::c_void);
 }
 #[no_mangle]
 pub unsafe extern "C" fn wipe_initColorXForm(
@@ -113,12 +113,12 @@ pub unsafe extern "C" fn wipe_initMelt(
         GAME.f_wipe.wipe_scr_start as *const ::core::ffi::c_void,
         (width * height) as size_t,
     );
-    wipe_shittyColMajorXform(
+    wipe_shittyColMajorXform(GAME.alias(), 
         GAME.f_wipe.wipe_scr_start as *mut ::core::ffi::c_short,
         width / 2 as ::core::ffi::c_int,
         height,
     );
-    wipe_shittyColMajorXform(
+    wipe_shittyColMajorXform(GAME.alias(), 
         GAME.f_wipe.wipe_scr_end as *mut ::core::ffi::c_short,
         width / 2 as ::core::ffi::c_int,
         height,
@@ -227,38 +227,38 @@ pub unsafe extern "C" fn wipe_exitMelt(
     return 0 as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn wipe_StartScreen(
+pub unsafe extern "C" fn wipe_StartScreen(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y_0: ::core::ffi::c_int,
     mut width: ::core::ffi::c_int,
     mut height: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
-    GAME.f_wipe.wipe_scr_start = Z_Malloc(&mut GAME, 
+    g.f_wipe.wipe_scr_start = Z_Malloc(g, 
         SCREENWIDTH * SCREENHEIGHT,
         PU_STATIC as ::core::ffi::c_int,
         NULL,
     ) as *mut byte;
-    I_ReadScreen(GAME.alias(), GAME.f_wipe.wipe_scr_start);
+    I_ReadScreen(g.alias(), g.f_wipe.wipe_scr_start);
     return 0 as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn wipe_EndScreen(
+pub unsafe extern "C" fn wipe_EndScreen(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y_0: ::core::ffi::c_int,
     mut width: ::core::ffi::c_int,
     mut height: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
-    GAME.f_wipe.wipe_scr_end = Z_Malloc(&mut GAME, 
+    g.f_wipe.wipe_scr_end = Z_Malloc(g, 
         SCREENWIDTH * SCREENHEIGHT,
         PU_STATIC as ::core::ffi::c_int,
         NULL,
     ) as *mut byte;
-    I_ReadScreen(GAME.alias(), GAME.f_wipe.wipe_scr_end);
-    V_DrawBlock(GAME.alias(), x, y_0, width, height, GAME.f_wipe.wipe_scr_start);
+    I_ReadScreen(g.alias(), g.f_wipe.wipe_scr_end);
+    V_DrawBlock(g.alias(), x, y_0, width, height, g.f_wipe.wipe_scr_start);
     return 0 as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn wipe_ScreenWipe(
+pub unsafe extern "C" fn wipe_ScreenWipe(g: &mut GameState, 
     mut wipeno: ::core::ffi::c_int,
     mut x: ::core::ffi::c_int,
     mut y_0: ::core::ffi::c_int,
@@ -325,9 +325,9 @@ pub unsafe extern "C" fn wipe_ScreenWipe(
             ),
         ]
     };
-    if GAME.f_wipe.go == 0 {
-        GAME.f_wipe.go = 1 as boolean;
-        GAME.f_wipe.wipe_scr = GAME.i_video.I_VideoBuffer;
+    if g.f_wipe.go == 0 {
+        g.f_wipe.go = 1 as boolean;
+        g.f_wipe.wipe_scr = g.i_video.I_VideoBuffer;
         Some(
             (*(&raw mut wipes
                 as *mut Option<
@@ -342,7 +342,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(
         )
         .expect("non-null function pointer")(width, height, ticks);
     }
-    V_MarkRect(&mut GAME, 
+    V_MarkRect(g, 
         0 as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
         width,
@@ -362,7 +362,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(
     )
     .expect("non-null function pointer")(width, height, ticks);
     if rc != 0 {
-        GAME.f_wipe.go = 0 as boolean;
+        g.f_wipe.go = 0 as boolean;
         Some(
             (*(&raw mut wipes
                 as *mut Option<
@@ -377,7 +377,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(
         )
         .expect("non-null function pointer")(width, height, ticks);
     }
-    return (GAME.f_wipe.go == 0) as ::core::ffi::c_int;
+    return (g.f_wipe.go == 0) as ::core::ffi::c_int;
 }
 
 pub struct FWipeState {

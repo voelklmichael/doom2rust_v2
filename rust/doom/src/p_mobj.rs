@@ -530,8 +530,8 @@ pub unsafe extern "C" fn P_SpawnPlayer(g: &mut GameState, mut mthing: *mut mapth
         }
     }
     if (*mthing).type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int == g.g_game.consoleplayer {
-        ST_Start();
-        HU_Start();
+        ST_Start(g);
+        HU_Start(g);
     }
 }
 #[no_mangle]

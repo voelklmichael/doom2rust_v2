@@ -86,7 +86,7 @@ pub unsafe extern "C" fn D_ProcessEvents() {
         if ev.is_null() {
             break;
         }
-        if M_Responder(ev) != 0 {
+        if M_Responder(&mut GAME, ev) != 0 {
             continue;
         }
         G_Responder(&mut GAME, ev);
@@ -118,7 +118,7 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
     }
     if g.g_game.gamestate as ::core::ffi::c_uint != g.d_main.wipegamestate as ::core::ffi::c_uint {
         wipe = true_0 as boolean;
-        wipe_StartScreen(
+        wipe_StartScreen(g, 
             0 as ::core::ffi::c_int,
             0 as ::core::ffi::c_int,
             SCREENWIDTH,
@@ -130,13 +130,13 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && g.d_loop.gametic != 0
     {
-        HU_Erase();
+        HU_Erase(g);
     }
     match g.g_game.gamestate as ::core::ffi::c_uint {
         0 => {
             if !(g.d_loop.gametic == 0) {
                 if g.am_map.automapactive != 0 {
-                    AM_Drawer();
+                    AM_Drawer(g);
                 }
                 if wipe != 0 || g.r_draw.viewheight != 200 as ::core::ffi::c_int && fullscreen != 0 {
                     redrawsbar = true_0 as boolean;
@@ -144,7 +144,7 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
                 if inhelpscreensstate != 0 && g.m_menu.inhelpscreens == 0 {
                     redrawsbar = true_0 as boolean;
                 }
-                ST_Drawer(
+                ST_Drawer(g.alias(), 
                     (g.r_draw.viewheight == 200 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean,
                     redrawsbar,
                 );
@@ -153,10 +153,10 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
             }
         }
         1 => {
-            WI_Drawer();
+            WI_Drawer(g);
         }
         2 => {
-            F_Drawer();
+            F_Drawer(g);
         }
         3 => {
             D_PageDrawer(g);
@@ -175,7 +175,7 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && g.d_loop.gametic != 0
     {
-        HU_Drawer();
+        HU_Drawer(g);
     }
     if g.g_game.gamestate as ::core::ffi::c_uint != oldgamestate as ::core::ffi::c_uint
         && g.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -227,13 +227,13 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
             ) as *mut patch_t,
         );
     }
-    M_Drawer();
+    M_Drawer(g);
     NetUpdate(g);
     if wipe == 0 {
         I_FinishUpdate(g);
         return;
     }
-    wipe_EndScreen(
+    wipe_EndScreen(g, 
         0 as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
         SCREENWIDTH,
@@ -250,7 +250,7 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
             }
         }
         wipestart = nowtime;
-        done = wipe_ScreenWipe(
+        done = wipe_ScreenWipe(g, 
             wipe_Melt as ::core::ffi::c_int,
             0 as ::core::ffi::c_int,
             0 as ::core::ffi::c_int,
@@ -259,7 +259,7 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
             tics,
         ) as boolean;
         I_UpdateNoBlit();
-        M_Drawer();
+        M_Drawer(g);
         I_FinishUpdate(g);
         if !(done == 0) {
             break;
@@ -1083,7 +1083,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         );
         g.d_main.bfgedition = true_0 as boolean;
     }
-    g.doomstat.modifiedgame = W_ParseCommandLine();
+    g.doomstat.modifiedgame = W_ParseCommandLine(g);
     p = M_CheckParmWithArgs(g, 
         b"-playdemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
@@ -1314,7 +1314,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         g.d_main.startloadgame = -(1 as ::core::ffi::c_int);
     }
     printf(b"M_Init: Init miscellaneous info.\n\0" as *const u8 as *const ::core::ffi::c_char);
-    M_Init();
+    M_Init(g);
     printf(b"R_Init: Init DOOM refresh daemon - \0" as *const u8 as *const ::core::ffi::c_char);
     R_Init(g);
     printf(b"\nP_Init: Init Playloop state.\n\0" as *const u8 as *const ::core::ffi::c_char);
@@ -1331,9 +1331,9 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     D_CheckNetGame(g);
     PrintGameVersion(g);
     printf(b"HU_Init: Setting up heads up display.\n\0" as *const u8 as *const ::core::ffi::c_char);
-    HU_Init();
+    HU_Init(g);
     printf(b"ST_Init: Init status bar.\n\0" as *const u8 as *const ::core::ffi::c_char);
-    ST_Init();
+    ST_Init(g);
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         && W_CheckNumForName(g, 
             b"map01\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
