@@ -16,6 +16,7 @@ use crate::src::w_checksum::WChecksumState;
 use crate::src::d_event::DEventState;
 use crate::src::d_net::DNetState;
 use crate::src::doomgeneric::DoomgenericState;
+use crate::src::dummy::DummyState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -34,6 +35,7 @@ pub struct GameState {
     pub d_event: DEventState,
     pub d_net: DNetState,
     pub doomgeneric: DoomgenericState,
+    pub dummy: DummyState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -54,6 +56,7 @@ impl GameState {
             d_event: DEventState::new(),
             d_net: DNetState::new(),
             doomgeneric: DoomgenericState::new(),
+            dummy: DummyState::new(),
         }
     }
 }
