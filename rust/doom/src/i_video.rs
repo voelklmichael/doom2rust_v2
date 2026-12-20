@@ -137,11 +137,7 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
         NULL,
     ) as *mut byte;
     g.i_video.screenvisible = true_0 as boolean;
-    extern "C" {
-        #[link_name = "I_InitInput"]
-        fn I_InitInput_0();
-    }
-    I_InitInput_0();
+    crate::src::i_input::I_InitInput();
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_StartFrame() {}

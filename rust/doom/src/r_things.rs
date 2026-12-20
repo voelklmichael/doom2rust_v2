@@ -3,12 +3,9 @@ use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::r_main::{R_PointOnSegSide, R_PointToAngle};
 use crate::src::r_segs::{R_RenderMaskedSegRange};
-use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName};
+use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, W_LumpLength};
 use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::{GameState};
-extern "C" {
-    fn W_LumpLength(g: &mut GameState, lump: ::core::ffi::c_int) -> ::core::ffi::c_int;
-}
 #[no_mangle]
 pub unsafe extern "C" fn R_InstallSpriteLump(g: &mut GameState, 
     mut lump: ::core::ffi::c_int,
@@ -240,7 +237,7 @@ pub unsafe extern "C" fn R_DrawVisSprite(g: &mut GameState,
         (*vis).patch + g.r_data.firstspritelump,
         PU_CACHE as ::core::ffi::c_int,
     ) as *mut patch_t;
-    g.r_draw.dc_srcend = (patch as *mut byte).offset(W_LumpLength(g.alias(), (*vis).patch + g.r_data.firstspritelump) as isize);
+    g.r_draw.dc_srcend = (patch as *mut byte).offset(W_LumpLength(g.alias(), ((*vis).patch + g.r_data.firstspritelump) as ::core::ffi::c_uint) as isize);
     g.r_draw.dc_colormap = (*vis).colormap;
     if g.r_draw.dc_colormap.is_null() {
         g.r_main.colfunc = g.r_main.fuzzcolfunc;

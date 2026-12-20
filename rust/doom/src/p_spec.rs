@@ -21,7 +21,6 @@ use crate::types::{
     DONUT_FLOORHEIGHT_DEFAULT,
     DONUT_FLOORPIC_DEFAULT,
     FASTDARK,
-    FILE,
     FLOORSPEED,
     FRACUNIT,
     INT_MAX,
