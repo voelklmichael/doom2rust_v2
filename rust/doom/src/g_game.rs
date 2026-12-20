@@ -1,5 +1,5 @@
 use crate::types::*;
-use crate::src::am_map::{AM_Responder, AM_Stop, AM_Ticker, automapactive};
+use crate::src::am_map::{AM_Responder, AM_Stop, AM_Ticker};
 use crate::src::d_main::{D_AdvanceDemo, D_PageTicker, fastparm, nomonsters, respawnparm, wipegamestate};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::f_finale::{F_Responder, F_StartFinale, F_Ticker};
@@ -1403,7 +1403,7 @@ pub unsafe extern "C" fn G_DoCompleted() {
         }
         i += 1;
     }
-    if automapactive != 0 {
+    if GAME.am_map.automapactive != 0 {
         AM_Stop();
     }
     if gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
@@ -1523,7 +1523,7 @@ pub unsafe extern "C" fn G_DoCompleted() {
     }
     gamestate = GS_INTERMISSION;
     viewactive = false_0 as boolean;
-    automapactive = false_0 as boolean;
+    GAME.am_map.automapactive = false_0 as boolean;
     StatCopy(&raw mut wminfo);
     WI_Start(&raw mut wminfo);
 }
@@ -1813,7 +1813,7 @@ pub unsafe extern "C" fn G_InitNew(
     usergame = true_0 as boolean;
     paused = false_0 as boolean;
     demoplayback = false_0 as boolean;
-    automapactive = false_0 as boolean;
+    GAME.am_map.automapactive = false_0 as boolean;
     viewactive = true_0 as boolean;
     gameepisode = episode;
     gamemap = map;

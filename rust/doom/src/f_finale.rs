@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::am_map::{automapactive};
 use crate::src::d_main::{wipegamestate};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{gameaction, gameepisode, gamemap, gamestate, players, viewactive};
@@ -39,7 +38,7 @@ pub unsafe extern "C" fn F_StartFinale() {
     gameaction = ga_nothing;
     gamestate = GS_FINALE;
     viewactive = false_0 as boolean;
-    automapactive = false_0 as boolean;
+    GAME.am_map.automapactive = false_0 as boolean;
     if (if gamemission as ::core::ffi::c_uint
         == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
     {

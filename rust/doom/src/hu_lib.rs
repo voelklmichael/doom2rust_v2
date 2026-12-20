@@ -1,7 +1,7 @@
 use crate::types::*;
-use crate::src::am_map::{automapactive};
 use crate::src::r_draw::{R_VideoErase, viewheight, viewwidth, viewwindowx, viewwindowy};
 use crate::src::v_video::{V_DrawPatchDirect};
+use crate::src::game::GAME;
 extern "C" {
     fn __ctype_toupper_loc() -> *mut *const __int32_t;
 }
@@ -129,7 +129,7 @@ pub unsafe extern "C" fn HUlib_eraseTextLine(mut l: *mut hu_textline_t) {
     let mut lh: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
     let mut yoffset: ::core::ffi::c_int = 0;
-    if automapactive == 0 && viewwindowx != 0 && (*l).needsupdate != 0 {
+    if GAME.am_map.automapactive == 0 && viewwindowx != 0 && (*l).needsupdate != 0 {
         lh = (**(*l).f.offset(0 as ::core::ffi::c_int as isize)).height as ::core::ffi::c_int
             + 1 as ::core::ffi::c_int;
         y = (*l).y;

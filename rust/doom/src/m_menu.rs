@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::am_map::{automapactive};
 use crate::src::d_main::{D_StartTitle, devparm};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot, consoleplayer, demoplayback, gamestate, netgame, players, testcontrols, usergame};
@@ -1693,14 +1692,14 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
     }
     if GAME.m_menu.menuactive == 0 {
         if key == GAME.m_controls.key_menu_decscreen {
-            if automapactive != 0 || GAME.hu_stuff.chat_on != 0 {
+            if GAME.am_map.automapactive != 0 || GAME.hu_stuff.chat_on != 0 {
                 return false_0 as boolean;
             }
             M_SizeDisplay(0 as ::core::ffi::c_int);
             S_StartSound(NULL, sfx_stnmov as ::core::ffi::c_int);
             return true_0 as boolean;
         } else if key == GAME.m_controls.key_menu_incscreen {
-            if automapactive != 0 || GAME.hu_stuff.chat_on != 0 {
+            if GAME.am_map.automapactive != 0 || GAME.hu_stuff.chat_on != 0 {
                 return false_0 as boolean;
             }
             M_SizeDisplay(1 as ::core::ffi::c_int);
