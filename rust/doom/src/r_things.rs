@@ -167,8 +167,7 @@ pub unsafe fn R_InitSprites(g: &mut GameState, namelist: &[&'static str]) {
     }
     R_InitSpriteDefs(g, namelist);
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_ClearSprites(g: &mut GameState) {
+pub fn R_ClearSprites(g: &mut GameState) {
     g.r_things.vissprite_p = &raw mut g.r_things.vissprites as *mut vissprite_t;
 }
 #[no_mangle]

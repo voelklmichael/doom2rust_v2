@@ -898,7 +898,7 @@ pub unsafe extern "C" fn ST_Init(g: &mut GameState) {
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut byte;
 }
-pub unsafe extern "C" fn st_stuff_static_init(g: &mut GameState) {
+pub fn st_stuff_static_init(g: &mut GameState) {
     g.st_stuff.cheat_clev = cheatseq_t {
         sequence: *b"idclev\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 7]>() as size_t)

@@ -499,14 +499,11 @@ pub unsafe extern "C" fn V_DrawBox(g: &mut GameState,
     V_DrawVertLine(g, x, y, h, c);
     V_DrawVertLine(g, x + w - 1 as ::core::ffi::c_int, y, h, c);
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_Init() {}
-#[no_mangle]
-pub unsafe extern "C" fn V_UseBuffer(g: &mut GameState, mut buffer: *mut byte) {
+pub fn V_Init() {}
+pub fn V_UseBuffer(g: &mut GameState, mut buffer: *mut byte) {
     g.v_video.dest_screen = buffer;
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_RestoreBuffer(g: &mut GameState) {
+pub fn V_RestoreBuffer(g: &mut GameState) {
     g.v_video.dest_screen = g.i_video.I_VideoBuffer;
 }
 #[no_mangle]

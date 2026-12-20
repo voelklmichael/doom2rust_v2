@@ -1901,7 +1901,7 @@ pub unsafe extern "C" fn WI_Start(g: &mut GameState, mut wbstartstruct: *mut wbs
         WI_initStats(g);
     };
 }
-pub unsafe extern "C" fn wi_stuff_static_init(g: &mut GameState) {
+pub fn wi_stuff_static_init(g: &mut GameState) {
     g.wi_stuff.NUMANIMS = [
         (::core::mem::size_of::<[anim_t; 10]>() as usize)
             .wrapping_div(::core::mem::size_of::<anim_t>() as usize) as ::core::ffi::c_int,

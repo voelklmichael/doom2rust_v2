@@ -5,8 +5,7 @@ use crate::src::r_plane::{R_FindPlane};
 use crate::src::r_segs::{R_StoreWallRange};
 use crate::src::r_things::{R_AddSprites};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn R_ClearDrawSegs(g: &mut GameState) {
+pub fn R_ClearDrawSegs(g: &mut GameState) {
     g.r_bsp.ds_p = &raw mut g.r_bsp.drawsegs as *mut drawseg_t;
 }
 #[no_mangle]

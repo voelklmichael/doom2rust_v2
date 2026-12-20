@@ -1095,7 +1095,7 @@ pub unsafe fn M_WriteText(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::f
         }
     }
 }
-unsafe extern "C" fn IsNullKey(mut key: ::core::ffi::c_int) -> boolean {
+fn IsNullKey(mut key: ::core::ffi::c_int) -> boolean {
     return (key == KEY_PAUSE || key == KEY_CAPSLOCK || key == KEY_SCRLCK || key == KEY_NUMLOCK)
         as ::core::ffi::c_int as boolean;
 }
@@ -1548,8 +1548,7 @@ pub unsafe extern "C" fn M_Drawer(g: &mut GameState) {
         W_CacheLumpName(g.alias(), (g.m_menu.skullName[g.m_menu.whichSkull as usize]), PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
     );
 }
-#[no_mangle]
-pub unsafe extern "C" fn M_ClearMenus(g: &mut GameState) {
+pub fn M_ClearMenus(g: &mut GameState) {
     g.m_menu.menuactive = 0 as boolean;
 }
 #[no_mangle]
