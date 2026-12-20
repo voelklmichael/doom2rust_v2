@@ -7,7 +7,6 @@ use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot,
 use crate::src::i_system::{I_Error, I_Quit};
 use crate::src::i_timer::{I_GetTime, I_WaitVBL};
 use crate::src::i_video::{I_SetPalette, usegamma};
-use crate::src::m_controls::{joybmenu, key_menu_abort, key_menu_activate, key_menu_back, key_menu_confirm, key_menu_decscreen, key_menu_detail, key_menu_down, key_menu_endgame, key_menu_forward, key_menu_gamma, key_menu_help, key_menu_incscreen, key_menu_left, key_menu_load, key_menu_messages, key_menu_qload, key_menu_qsave, key_menu_quit, key_menu_right, key_menu_save, key_menu_screenshot, key_menu_up, key_menu_volume};
 use crate::src::m_misc::{M_StringCopy};
 use crate::src::p_saveg::{P_SaveGameFile};
 use crate::src::r_main::{R_SetViewSize};
@@ -782,7 +781,7 @@ pub unsafe extern "C" fn M_SaveGame(mut choice: ::core::ffi::c_int) {
 pub static mut tempstring: [::core::ffi::c_char; 80] = [0; 80];
 #[no_mangle]
 pub unsafe extern "C" fn M_QuickSaveResponse(mut key: ::core::ffi::c_int) {
-    if key == key_menu_confirm {
+    if key == GAME.m_controls.key_menu_confirm {
         M_DoSave(quickSaveSlot);
         S_StartSound(NULL, sfx_swtchx as ::core::ffi::c_int);
     }
@@ -824,7 +823,7 @@ pub unsafe extern "C" fn M_QuickSave() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_QuickLoadResponse(mut key: ::core::ffi::c_int) {
-    if key == key_menu_confirm {
+    if key == GAME.m_controls.key_menu_confirm {
         M_LoadSelect(quickSaveSlot);
         S_StartSound(NULL, sfx_swtchx as ::core::ffi::c_int);
     }
@@ -1055,7 +1054,7 @@ pub unsafe extern "C" fn M_DrawEpisode() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_VerifyNightmare(mut key: ::core::ffi::c_int) {
-    if key != key_menu_confirm {
+    if key != GAME.m_controls.key_menu_confirm {
         return;
     }
     G_DeferedInitNew(
@@ -1184,7 +1183,7 @@ pub unsafe extern "C" fn M_ChangeMessages(mut choice: ::core::ffi::c_int) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_EndGameResponse(mut key: ::core::ffi::c_int) {
-    if key != key_menu_confirm {
+    if key != GAME.m_controls.key_menu_confirm {
         return;
     }
     (*currentMenu).lastOn = itemOn;
@@ -1266,7 +1265,7 @@ pub static mut quitsounds2: [::core::ffi::c_int; 8] = [
 ];
 #[no_mangle]
 pub unsafe extern "C" fn M_QuitResponse(mut key: ::core::ffi::c_int) {
-    if key != key_menu_confirm {
+    if key != GAME.m_controls.key_menu_confirm {
         return;
     }
     if netgame == 0 {
@@ -1605,7 +1604,7 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
             == ev_quit as ::core::ffi::c_int as ::core::ffi::c_uint
             || (*ev).type_0 as ::core::ffi::c_uint
                 == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
-                && ((*ev).data1 == key_menu_activate || (*ev).data1 == key_menu_quit)
+                && ((*ev).data1 == GAME.m_controls.key_menu_activate || (*ev).data1 == GAME.m_controls.key_menu_quit)
         {
             I_Quit();
             return true_0 as boolean;
@@ -1618,7 +1617,7 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
             && messageRoutine
                 == Some(M_QuitResponse as unsafe extern "C" fn(::core::ffi::c_int) -> ())
         {
-            M_QuitResponse(key_menu_confirm);
+            M_QuitResponse(GAME.m_controls.key_menu_confirm);
         } else {
             S_StartSound(NULL, sfx_swtchn as ::core::ffi::c_int);
             M_QuitDOOM(0 as ::core::ffi::c_int);
@@ -1632,31 +1631,31 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
         && joywait < I_GetTime()
     {
         if (*ev).data3 < 0 as ::core::ffi::c_int {
-            key = key_menu_up;
+            key = GAME.m_controls.key_menu_up;
             joywait = I_GetTime() + 5 as ::core::ffi::c_int;
         } else if (*ev).data3 > 0 as ::core::ffi::c_int {
-            key = key_menu_down;
+            key = GAME.m_controls.key_menu_down;
             joywait = I_GetTime() + 5 as ::core::ffi::c_int;
         }
         if (*ev).data2 < 0 as ::core::ffi::c_int {
-            key = key_menu_left;
+            key = GAME.m_controls.key_menu_left;
             joywait = I_GetTime() + 2 as ::core::ffi::c_int;
         } else if (*ev).data2 > 0 as ::core::ffi::c_int {
-            key = key_menu_right;
+            key = GAME.m_controls.key_menu_right;
             joywait = I_GetTime() + 2 as ::core::ffi::c_int;
         }
         if (*ev).data1 & 1 as ::core::ffi::c_int != 0 {
-            key = key_menu_forward;
+            key = GAME.m_controls.key_menu_forward;
             joywait = I_GetTime() + 5 as ::core::ffi::c_int;
         }
         if (*ev).data1 & 2 as ::core::ffi::c_int != 0 {
-            key = key_menu_back;
+            key = GAME.m_controls.key_menu_back;
             joywait = I_GetTime() + 5 as ::core::ffi::c_int;
         }
-        if joybmenu >= 0 as ::core::ffi::c_int
-            && (*ev).data1 & (1 as ::core::ffi::c_int) << joybmenu != 0 as ::core::ffi::c_int
+        if GAME.m_controls.joybmenu >= 0 as ::core::ffi::c_int
+            && (*ev).data1 & (1 as ::core::ffi::c_int) << GAME.m_controls.joybmenu != 0 as ::core::ffi::c_int
         {
-            key = key_menu_activate;
+            key = GAME.m_controls.key_menu_activate;
             joywait = I_GetTime() + 5 as ::core::ffi::c_int;
         }
     } else if (*ev).type_0 as ::core::ffi::c_uint
@@ -1665,34 +1664,34 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
     {
         mousey += (*ev).data3;
         if mousey < lasty - 30 as ::core::ffi::c_int {
-            key = key_menu_down;
+            key = GAME.m_controls.key_menu_down;
             mousewait = I_GetTime() + 5 as ::core::ffi::c_int;
             lasty -= 30 as ::core::ffi::c_int;
             mousey = lasty;
         } else if mousey > lasty + 30 as ::core::ffi::c_int {
-            key = key_menu_up;
+            key = GAME.m_controls.key_menu_up;
             mousewait = I_GetTime() + 5 as ::core::ffi::c_int;
             lasty += 30 as ::core::ffi::c_int;
             mousey = lasty;
         }
         mousex += (*ev).data2;
         if mousex < lastx - 30 as ::core::ffi::c_int {
-            key = key_menu_left;
+            key = GAME.m_controls.key_menu_left;
             mousewait = I_GetTime() + 5 as ::core::ffi::c_int;
             lastx -= 30 as ::core::ffi::c_int;
             mousex = lastx;
         } else if mousex > lastx + 30 as ::core::ffi::c_int {
-            key = key_menu_right;
+            key = GAME.m_controls.key_menu_right;
             mousewait = I_GetTime() + 5 as ::core::ffi::c_int;
             lastx += 30 as ::core::ffi::c_int;
             mousex = lastx;
         }
         if (*ev).data1 & 1 as ::core::ffi::c_int != 0 {
-            key = key_menu_forward;
+            key = GAME.m_controls.key_menu_forward;
             mousewait = I_GetTime() + 15 as ::core::ffi::c_int;
         }
         if (*ev).data1 & 2 as ::core::ffi::c_int != 0 {
-            key = key_menu_back;
+            key = GAME.m_controls.key_menu_back;
             mousewait = I_GetTime() + 15 as ::core::ffi::c_int;
         }
     } else if (*ev).type_0 as ::core::ffi::c_uint
@@ -1781,8 +1780,8 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
         if messageNeedsInput != 0 {
             if key != ' ' as i32
                 && key != KEY_ESCAPE
-                && key != key_menu_confirm
-                && key != key_menu_abort
+                && key != GAME.m_controls.key_menu_confirm
+                && key != GAME.m_controls.key_menu_abort
             {
                 return false_0 as boolean;
             }
@@ -1796,28 +1795,28 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
         S_StartSound(NULL, sfx_swtchx as ::core::ffi::c_int);
         return true_0 as boolean;
     }
-    if devparm != 0 && key == key_menu_help
-        || key != 0 as ::core::ffi::c_int && key == key_menu_screenshot
+    if devparm != 0 && key == GAME.m_controls.key_menu_help
+        || key != 0 as ::core::ffi::c_int && key == GAME.m_controls.key_menu_screenshot
     {
         G_ScreenShot();
         return true_0 as boolean;
     }
     if menuactive == 0 {
-        if key == key_menu_decscreen {
+        if key == GAME.m_controls.key_menu_decscreen {
             if automapactive != 0 || GAME.hu_stuff.chat_on != 0 {
                 return false_0 as boolean;
             }
             M_SizeDisplay(0 as ::core::ffi::c_int);
             S_StartSound(NULL, sfx_stnmov as ::core::ffi::c_int);
             return true_0 as boolean;
-        } else if key == key_menu_incscreen {
+        } else if key == GAME.m_controls.key_menu_incscreen {
             if automapactive != 0 || GAME.hu_stuff.chat_on != 0 {
                 return false_0 as boolean;
             }
             M_SizeDisplay(1 as ::core::ffi::c_int);
             S_StartSound(NULL, sfx_stnmov as ::core::ffi::c_int);
             return true_0 as boolean;
-        } else if key == key_menu_help {
+        } else if key == GAME.m_controls.key_menu_help {
             M_StartControlPanel();
             if gamemode as ::core::ffi::c_uint
                 == retail as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -1829,47 +1828,47 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
             itemOn = 0 as ::core::ffi::c_short;
             S_StartSound(NULL, sfx_swtchn as ::core::ffi::c_int);
             return true_0 as boolean;
-        } else if key == key_menu_save {
+        } else if key == GAME.m_controls.key_menu_save {
             M_StartControlPanel();
             S_StartSound(NULL, sfx_swtchn as ::core::ffi::c_int);
             M_SaveGame(0 as ::core::ffi::c_int);
             return true_0 as boolean;
-        } else if key == key_menu_load {
+        } else if key == GAME.m_controls.key_menu_load {
             M_StartControlPanel();
             S_StartSound(NULL, sfx_swtchn as ::core::ffi::c_int);
             M_LoadGame(0 as ::core::ffi::c_int);
             return true_0 as boolean;
-        } else if key == key_menu_volume {
+        } else if key == GAME.m_controls.key_menu_volume {
             M_StartControlPanel();
             currentMenu = &raw mut SoundDef;
             itemOn = sfx_vol as ::core::ffi::c_int as ::core::ffi::c_short;
             S_StartSound(NULL, sfx_swtchn as ::core::ffi::c_int);
             return true_0 as boolean;
-        } else if key == key_menu_detail {
+        } else if key == GAME.m_controls.key_menu_detail {
             M_ChangeDetail(0 as ::core::ffi::c_int);
             S_StartSound(NULL, sfx_swtchn as ::core::ffi::c_int);
             return true_0 as boolean;
-        } else if key == key_menu_qsave {
+        } else if key == GAME.m_controls.key_menu_qsave {
             S_StartSound(NULL, sfx_swtchn as ::core::ffi::c_int);
             M_QuickSave();
             return true_0 as boolean;
-        } else if key == key_menu_endgame {
+        } else if key == GAME.m_controls.key_menu_endgame {
             S_StartSound(NULL, sfx_swtchn as ::core::ffi::c_int);
             M_EndGame(0 as ::core::ffi::c_int);
             return true_0 as boolean;
-        } else if key == key_menu_messages {
+        } else if key == GAME.m_controls.key_menu_messages {
             M_ChangeMessages(0 as ::core::ffi::c_int);
             S_StartSound(NULL, sfx_swtchn as ::core::ffi::c_int);
             return true_0 as boolean;
-        } else if key == key_menu_qload {
+        } else if key == GAME.m_controls.key_menu_qload {
             S_StartSound(NULL, sfx_swtchn as ::core::ffi::c_int);
             M_QuickLoad();
             return true_0 as boolean;
-        } else if key == key_menu_quit {
+        } else if key == GAME.m_controls.key_menu_quit {
             S_StartSound(NULL, sfx_swtchn as ::core::ffi::c_int);
             M_QuitDOOM(0 as ::core::ffi::c_int);
             return true_0 as boolean;
-        } else if key == key_menu_gamma {
+        } else if key == GAME.m_controls.key_menu_gamma {
             usegamma += 1;
             if usegamma > 4 as ::core::ffi::c_int {
                 usegamma = 0 as ::core::ffi::c_int;
@@ -1885,14 +1884,14 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
         }
     }
     if menuactive == 0 {
-        if key == key_menu_activate {
+        if key == GAME.m_controls.key_menu_activate {
             M_StartControlPanel();
             S_StartSound(NULL, sfx_swtchn as ::core::ffi::c_int);
             return true_0 as boolean;
         }
         return false_0 as boolean;
     }
-    if key == key_menu_down {
+    if key == GAME.m_controls.key_menu_down {
         loop {
             if itemOn as ::core::ffi::c_int + 1 as ::core::ffi::c_int
                 > (*currentMenu).numitems as ::core::ffi::c_int - 1 as ::core::ffi::c_int
@@ -1909,7 +1908,7 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
             }
         }
         return true_0 as boolean;
-    } else if key == key_menu_up {
+    } else if key == GAME.m_controls.key_menu_up {
         loop {
             if itemOn == 0 {
                 itemOn = ((*currentMenu).numitems as ::core::ffi::c_int - 1 as ::core::ffi::c_int)
@@ -1925,7 +1924,7 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
             }
         }
         return true_0 as boolean;
-    } else if key == key_menu_left {
+    } else if key == GAME.m_controls.key_menu_left {
         if (*(*currentMenu).menuitems.offset(itemOn as isize))
             .routine
             .is_some()
@@ -1938,7 +1937,7 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
                 .expect("non-null function pointer")(0 as ::core::ffi::c_int);
         }
         return true_0 as boolean;
-    } else if key == key_menu_right {
+    } else if key == GAME.m_controls.key_menu_right {
         if (*(*currentMenu).menuitems.offset(itemOn as isize))
             .routine
             .is_some()
@@ -1951,7 +1950,7 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
                 .expect("non-null function pointer")(1 as ::core::ffi::c_int);
         }
         return true_0 as boolean;
-    } else if key == key_menu_forward {
+    } else if key == GAME.m_controls.key_menu_forward {
         if (*(*currentMenu).menuitems.offset(itemOn as isize))
             .routine
             .is_some()
@@ -1975,12 +1974,12 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
             }
         }
         return true_0 as boolean;
-    } else if key == key_menu_activate {
+    } else if key == GAME.m_controls.key_menu_activate {
         (*currentMenu).lastOn = itemOn;
         M_ClearMenus();
         S_StartSound(NULL, sfx_swtchx as ::core::ffi::c_int);
         return true_0 as boolean;
-    } else if key == key_menu_back {
+    } else if key == GAME.m_controls.key_menu_back {
         (*currentMenu).lastOn = itemOn;
         if !(*currentMenu).prevMenu.is_null() {
             currentMenu = (*currentMenu).prevMenu as *mut menu_t;

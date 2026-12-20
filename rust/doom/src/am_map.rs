@@ -2,7 +2,6 @@ use crate::types::*;
 use crate::src::g_game::{consoleplayer, deathmatch, gameepisode, gamemap, netgame, playeringame, players, singledemo, viewactive};
 use crate::src::i_video::{I_VideoBuffer};
 use crate::src::m_cheat::{cht_CheckCheat};
-use crate::src::m_controls::{key_map_clearmark, key_map_east, key_map_follow, key_map_grid, key_map_mark, key_map_maxzoom, key_map_north, key_map_south, key_map_toggle, key_map_west, key_map_zoomin, key_map_zoomout};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::m_misc::{M_snprintf};
 use crate::src::p_setup::{bmaporgx, bmaporgy, lines, numlines, numsectors, numvertexes, sectors, vertexes};
@@ -10,6 +9,7 @@ use crate::src::st_stuff::{ST_Responder};
 use crate::src::tables::{finecosine, finesine};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect};
 use crate::src::w_wad::{W_CacheLumpName, W_ReleaseLumpName};
+use crate::src::game::GAME;
 extern "C" {
     static mut stderr: *mut FILE;
     fn fprintf(
@@ -686,7 +686,7 @@ pub unsafe extern "C" fn AM_Responder(mut ev: *mut event_t) -> boolean {
     if automapactive == 0 {
         if (*ev).type_0 as ::core::ffi::c_uint
             == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
-            && (*ev).data1 == key_map_toggle
+            && (*ev).data1 == GAME.m_controls.key_map_toggle
         {
             AM_Start();
             viewactive = false_0 as boolean;
@@ -697,41 +697,41 @@ pub unsafe extern "C" fn AM_Responder(mut ev: *mut event_t) -> boolean {
     {
         rc = true_0;
         key = (*ev).data1;
-        if key == key_map_east {
+        if key == GAME.m_controls.key_map_east {
             if followplayer == 0 {
                 m_paninc.x = FixedMul((4 as fixed_t) << 16 as ::core::ffi::c_int, scale_ftom);
             } else {
                 rc = false_0;
             }
-        } else if key == key_map_west {
+        } else if key == GAME.m_controls.key_map_west {
             if followplayer == 0 {
                 m_paninc.x = -FixedMul((4 as fixed_t) << 16 as ::core::ffi::c_int, scale_ftom);
             } else {
                 rc = false_0;
             }
-        } else if key == key_map_north {
+        } else if key == GAME.m_controls.key_map_north {
             if followplayer == 0 {
                 m_paninc.y = FixedMul((4 as fixed_t) << 16 as ::core::ffi::c_int, scale_ftom);
             } else {
                 rc = false_0;
             }
-        } else if key == key_map_south {
+        } else if key == GAME.m_controls.key_map_south {
             if followplayer == 0 {
                 m_paninc.y = -FixedMul((4 as fixed_t) << 16 as ::core::ffi::c_int, scale_ftom);
             } else {
                 rc = false_0;
             }
-        } else if key == key_map_zoomout {
+        } else if key == GAME.m_controls.key_map_zoomout {
             mtof_zoommul = M_ZOOMOUT as fixed_t;
             ftom_zoommul = M_ZOOMIN as fixed_t;
-        } else if key == key_map_zoomin {
+        } else if key == GAME.m_controls.key_map_zoomin {
             mtof_zoommul = M_ZOOMIN as fixed_t;
             ftom_zoommul = M_ZOOMOUT as fixed_t;
-        } else if key == key_map_toggle {
+        } else if key == GAME.m_controls.key_map_toggle {
             bigstate = 0 as ::core::ffi::c_int;
             viewactive = true_0 as boolean;
             AM_Stop();
-        } else if key == key_map_maxzoom {
+        } else if key == GAME.m_controls.key_map_maxzoom {
             bigstate = (bigstate == 0) as ::core::ffi::c_int;
             if bigstate != 0 {
                 AM_saveScaleAndLoc();
@@ -739,7 +739,7 @@ pub unsafe extern "C" fn AM_Responder(mut ev: *mut event_t) -> boolean {
             } else {
                 AM_restoreScaleAndLoc();
             }
-        } else if key == key_map_follow {
+        } else if key == GAME.m_controls.key_map_follow {
             followplayer = (followplayer == 0) as ::core::ffi::c_int;
             f_oldloc.x = INT_MAX as fixed_t;
             if followplayer != 0 {
@@ -749,7 +749,7 @@ pub unsafe extern "C" fn AM_Responder(mut ev: *mut event_t) -> boolean {
                 (*plr).message = b"Follow Mode OFF\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
             }
-        } else if key == key_map_grid {
+        } else if key == GAME.m_controls.key_map_grid {
             grid = (grid == 0) as ::core::ffi::c_int;
             if grid != 0 {
                 (*plr).message = b"Grid ON\0" as *const u8 as *const ::core::ffi::c_char
@@ -758,7 +758,7 @@ pub unsafe extern "C" fn AM_Responder(mut ev: *mut event_t) -> boolean {
                 (*plr).message = b"Grid OFF\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
             }
-        } else if key == key_map_mark {
+        } else if key == GAME.m_controls.key_map_mark {
             M_snprintf(
                 &raw mut buffer as *mut ::core::ffi::c_char,
                 ::core::mem::size_of::<[::core::ffi::c_char; 20]>() as size_t,
@@ -768,7 +768,7 @@ pub unsafe extern "C" fn AM_Responder(mut ev: *mut event_t) -> boolean {
             );
             (*plr).message = &raw mut buffer as *mut ::core::ffi::c_char;
             AM_addMark();
-        } else if key == key_map_clearmark {
+        } else if key == GAME.m_controls.key_map_clearmark {
             AM_clearMarks();
             (*plr).message = b"All Marks Cleared\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char;
@@ -786,23 +786,23 @@ pub unsafe extern "C" fn AM_Responder(mut ev: *mut event_t) -> boolean {
     {
         rc = false_0;
         key = (*ev).data1;
-        if key == key_map_east {
+        if key == GAME.m_controls.key_map_east {
             if followplayer == 0 {
                 m_paninc.x = 0 as ::core::ffi::c_int as fixed_t;
             }
-        } else if key == key_map_west {
+        } else if key == GAME.m_controls.key_map_west {
             if followplayer == 0 {
                 m_paninc.x = 0 as ::core::ffi::c_int as fixed_t;
             }
-        } else if key == key_map_north {
+        } else if key == GAME.m_controls.key_map_north {
             if followplayer == 0 {
                 m_paninc.y = 0 as ::core::ffi::c_int as fixed_t;
             }
-        } else if key == key_map_south {
+        } else if key == GAME.m_controls.key_map_south {
             if followplayer == 0 {
                 m_paninc.y = 0 as ::core::ffi::c_int as fixed_t;
             }
-        } else if key == key_map_zoomout || key == key_map_zoomin {
+        } else if key == GAME.m_controls.key_map_zoomout || key == GAME.m_controls.key_map_zoomin {
             mtof_zoommul = FRACUNIT as fixed_t;
             ftom_zoommul = FRACUNIT as fixed_t;
         }

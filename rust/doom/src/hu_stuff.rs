@@ -3,7 +3,6 @@ use crate::src::am_map::{automapactive};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{consoleplayer, gameepisode, gamemap, netgame, playeringame, players};
 use crate::src::hu_lib::{HUlib_addCharToTextLine, HUlib_addMessageToSText, HUlib_drawIText, HUlib_drawSText, HUlib_drawTextLine, HUlib_eraseIText, HUlib_eraseSText, HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText, HUlib_resetIText};
-use crate::src::m_controls::{key_message_refresh, key_multi_msg, key_multi_msgplayer};
 use crate::src::m_menu::{showMessages};
 use crate::src::m_misc::{M_StringCopy};
 use crate::src::s_sound::{S_StartSound};
@@ -295,11 +294,11 @@ pub unsafe extern "C" fn HU_Responder(mut ev: *mut event_t) -> boolean {
         return false_0 as boolean;
     }
     if GAME.hu_stuff.chat_on == 0 {
-        if (*ev).data1 == key_message_refresh {
+        if (*ev).data1 == GAME.m_controls.key_message_refresh {
             GAME.hu_stuff.message_on = true_0 as boolean;
             GAME.hu_stuff.message_counter = HU_MSGTIMEOUT;
             eatkey = true_0 as boolean;
-        } else if netgame != 0 && (*ev).data2 == key_multi_msg {
+        } else if netgame != 0 && (*ev).data2 == GAME.m_controls.key_multi_msg {
             GAME.hu_stuff.chat_on = true_0 as boolean;
             eatkey = GAME.hu_stuff.chat_on;
             HUlib_resetIText(&raw mut GAME.hu_stuff.w_chat);
@@ -307,7 +306,7 @@ pub unsafe extern "C" fn HU_Responder(mut ev: *mut event_t) -> boolean {
         } else if netgame != 0 && numplayers > 2 as ::core::ffi::c_int {
             i = 0 as ::core::ffi::c_int;
             while i < MAXPLAYERS {
-                if (*ev).data2 == key_multi_msgplayer[i as usize] {
+                if (*ev).data2 == GAME.m_controls.key_multi_msgplayer[i as usize] {
                     if playeringame[i as usize] != 0 && i != consoleplayer {
                         GAME.hu_stuff.chat_on = true_0 as boolean;
                         eatkey = GAME.hu_stuff.chat_on;
