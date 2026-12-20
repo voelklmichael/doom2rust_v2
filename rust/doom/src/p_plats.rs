@@ -210,7 +210,7 @@ pub unsafe extern "C" fn EV_DoPlat(
                     (*plat).high = (*sec).floorheight;
                 }
                 (*plat).wait = TICRATE * PLATWAIT;
-                (*plat).status = (P_Random() & 1 as ::core::ffi::c_int) as plat_e;
+                (*plat).status = (P_Random(&mut GAME) & 1 as ::core::ffi::c_int) as plat_e;
                 S_StartSound(
                     &raw mut (*sec).soundorg as *mut ::core::ffi::c_void,
                     sfx_pstart as ::core::ffi::c_int,

@@ -1,18 +1,18 @@
-use crate::src::game::GAME;
+use crate::src::game::{GameState};
 #[no_mangle]
-pub unsafe extern "C" fn P_Random() -> ::core::ffi::c_int {
-    GAME.m_random.prndindex = GAME.m_random.prndindex + 1 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int;
-    return GAME.m_random.rndtable[GAME.m_random.prndindex as usize] as ::core::ffi::c_int;
+pub unsafe extern "C" fn P_Random(g: &mut GameState) -> ::core::ffi::c_int {
+    g.m_random.prndindex = g.m_random.prndindex + 1 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int;
+    return g.m_random.rndtable[g.m_random.prndindex as usize] as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn M_Random() -> ::core::ffi::c_int {
-    GAME.m_random.rndindex = GAME.m_random.rndindex + 1 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int;
-    return GAME.m_random.rndtable[GAME.m_random.rndindex as usize] as ::core::ffi::c_int;
+pub unsafe extern "C" fn M_Random(g: &mut GameState) -> ::core::ffi::c_int {
+    g.m_random.rndindex = g.m_random.rndindex + 1 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int;
+    return g.m_random.rndtable[g.m_random.rndindex as usize] as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn M_ClearRandom() {
-    GAME.m_random.prndindex = 0 as ::core::ffi::c_int;
-    GAME.m_random.rndindex = GAME.m_random.prndindex;
+pub unsafe extern "C" fn M_ClearRandom(g: &mut GameState) {
+    g.m_random.prndindex = 0 as ::core::ffi::c_int;
+    g.m_random.rndindex = g.m_random.prndindex;
 }
 
 pub struct MRandomState {

@@ -143,7 +143,7 @@ pub unsafe extern "C" fn P_CheckMissileRange(mut actor: *mut mobj_t) -> boolean 
     {
         dist = 160 as ::core::ffi::c_int as fixed_t;
     }
-    if P_Random() < dist {
+    if P_Random(&mut GAME) < dist {
         return false_0 as boolean;
     }
     return true_0 as boolean;
@@ -207,7 +207,7 @@ pub unsafe extern "C" fn P_TryWalk(mut actor: *mut mobj_t) -> boolean {
     if P_Move(actor) == 0 {
         return false_0 as boolean;
     }
-    (*actor).movecount = P_Random() & 15 as ::core::ffi::c_int;
+    (*actor).movecount = P_Random(&mut GAME) & 15 as ::core::ffi::c_int;
     return true_0 as boolean;
 }
 #[no_mangle]
@@ -255,7 +255,7 @@ pub unsafe extern "C" fn P_NewChaseDir(mut actor: *mut mobj_t) {
             return;
         }
     }
-    if P_Random() > 200 as ::core::ffi::c_int
+    if P_Random(&mut GAME) > 200 as ::core::ffi::c_int
         || abs(deltay as ::core::ffi::c_int) > abs(deltax as ::core::ffi::c_int)
     {
         tdir = d[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
@@ -294,7 +294,7 @@ pub unsafe extern "C" fn P_NewChaseDir(mut actor: *mut mobj_t) {
             return;
         }
     }
-    if P_Random() & 1 as ::core::ffi::c_int != 0 {
+    if P_Random(&mut GAME) & 1 as ::core::ffi::c_int != 0 {
         tdir = DI_EAST as ::core::ffi::c_int;
         while tdir <= DI_SOUTHEAST as ::core::ffi::c_int {
             if tdir != turnaround as ::core::ffi::c_int {
@@ -459,10 +459,10 @@ pub unsafe extern "C" fn A_Look(mut actor: *mut mobj_t) {
         let mut sound: ::core::ffi::c_int = 0;
         match (*(*actor).info).seesound {
             36 | 37 | 38 => {
-                sound = sfx_posit1 as ::core::ffi::c_int + P_Random() % 3 as ::core::ffi::c_int;
+                sound = sfx_posit1 as ::core::ffi::c_int + P_Random(&mut GAME) % 3 as ::core::ffi::c_int;
             }
             39 | 40 => {
-                sound = sfx_bgsit1 as ::core::ffi::c_int + P_Random() % 2 as ::core::ffi::c_int;
+                sound = sfx_bgsit1 as ::core::ffi::c_int + P_Random(&mut GAME) % 2 as ::core::ffi::c_int;
             }
             _ => {
                 sound = (*(*actor).info).seesound;
@@ -559,7 +559,7 @@ pub unsafe extern "C" fn A_Chase(mut actor: *mut mobj_t) {
     if (*actor).movecount < 0 as ::core::ffi::c_int || P_Move(actor) == 0 {
         P_NewChaseDir(actor);
     }
-    if (*(*actor).info).activesound != 0 && P_Random() < 3 as ::core::ffi::c_int {
+    if (*(*actor).info).activesound != 0 && P_Random(&mut GAME) < 3 as ::core::ffi::c_int {
         S_StartSound(
             actor as *mut ::core::ffi::c_void,
             (*(*actor).info).activesound,
@@ -581,7 +581,7 @@ pub unsafe extern "C" fn A_FaceTarget(mut actor: *mut mobj_t) {
     if (*(*actor).target).flags & MF_SHADOW as ::core::ffi::c_int != 0 {
         (*actor).angle = (*actor)
             .angle
-            .wrapping_add((P_Random() - P_Random() << 21 as ::core::ffi::c_int) as angle_t);
+            .wrapping_add((P_Random(&mut GAME) - P_Random(&mut GAME) << 21 as ::core::ffi::c_int) as angle_t);
     }
 }
 #[no_mangle]
@@ -599,9 +599,9 @@ pub unsafe extern "C" fn A_PosAttack(mut actor: *mut mobj_t) {
         actor as *mut ::core::ffi::c_void,
         sfx_pistol as ::core::ffi::c_int,
     );
-    angle += P_Random() - P_Random() << 20 as ::core::ffi::c_int;
+    angle += P_Random(&mut GAME) - P_Random(&mut GAME) << 20 as ::core::ffi::c_int;
     damage =
-        (P_Random() % 5 as ::core::ffi::c_int + 1 as ::core::ffi::c_int) * 3 as ::core::ffi::c_int;
+        (P_Random(&mut GAME) % 5 as ::core::ffi::c_int + 1 as ::core::ffi::c_int) * 3 as ::core::ffi::c_int;
     P_LineAttack(
         actor,
         angle as angle_t,
@@ -629,8 +629,8 @@ pub unsafe extern "C" fn A_SPosAttack(mut actor: *mut mobj_t) {
     slope = P_AimLineAttack(actor, bangle as angle_t, MISSILERANGE) as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < 3 as ::core::ffi::c_int {
-        angle = bangle + (P_Random() - P_Random() << 20 as ::core::ffi::c_int);
-        damage = (P_Random() % 5 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
+        angle = bangle + (P_Random(&mut GAME) - P_Random(&mut GAME) << 20 as ::core::ffi::c_int);
+        damage = (P_Random(&mut GAME) % 5 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * 3 as ::core::ffi::c_int;
         P_LineAttack(
             actor,
@@ -658,9 +658,9 @@ pub unsafe extern "C" fn A_CPosAttack(mut actor: *mut mobj_t) {
     A_FaceTarget(actor);
     bangle = (*actor).angle as ::core::ffi::c_int;
     slope = P_AimLineAttack(actor, bangle as angle_t, MISSILERANGE) as ::core::ffi::c_int;
-    angle = bangle + (P_Random() - P_Random() << 20 as ::core::ffi::c_int);
+    angle = bangle + (P_Random(&mut GAME) - P_Random(&mut GAME) << 20 as ::core::ffi::c_int);
     damage =
-        (P_Random() % 5 as ::core::ffi::c_int + 1 as ::core::ffi::c_int) * 3 as ::core::ffi::c_int;
+        (P_Random(&mut GAME) % 5 as ::core::ffi::c_int + 1 as ::core::ffi::c_int) * 3 as ::core::ffi::c_int;
     P_LineAttack(
         actor,
         angle as angle_t,
@@ -672,7 +672,7 @@ pub unsafe extern "C" fn A_CPosAttack(mut actor: *mut mobj_t) {
 #[no_mangle]
 pub unsafe extern "C" fn A_CPosRefire(mut actor: *mut mobj_t) {
     A_FaceTarget(actor);
-    if P_Random() < 40 as ::core::ffi::c_int {
+    if P_Random(&mut GAME) < 40 as ::core::ffi::c_int {
         return;
     }
     if (*actor).target.is_null()
@@ -685,7 +685,7 @@ pub unsafe extern "C" fn A_CPosRefire(mut actor: *mut mobj_t) {
 #[no_mangle]
 pub unsafe extern "C" fn A_SpidRefire(mut actor: *mut mobj_t) {
     A_FaceTarget(actor);
-    if P_Random() < 10 as ::core::ffi::c_int {
+    if P_Random(&mut GAME) < 10 as ::core::ffi::c_int {
         return;
     }
     if (*actor).target.is_null()
@@ -715,7 +715,7 @@ pub unsafe extern "C" fn A_TroopAttack(mut actor: *mut mobj_t) {
             actor as *mut ::core::ffi::c_void,
             sfx_claw as ::core::ffi::c_int,
         );
-        damage = (P_Random() % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
+        damage = (P_Random(&mut GAME) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * 3 as ::core::ffi::c_int;
         P_DamageMobj((*actor).target as *mut mobj_t, actor, actor, damage);
         return;
@@ -730,7 +730,7 @@ pub unsafe extern "C" fn A_SargAttack(mut actor: *mut mobj_t) {
     }
     A_FaceTarget(actor);
     if P_CheckMeleeRange(actor) != 0 {
-        damage = (P_Random() % 10 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
+        damage = (P_Random(&mut GAME) % 10 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * 4 as ::core::ffi::c_int;
         P_DamageMobj((*actor).target as *mut mobj_t, actor, actor, damage);
     }
@@ -743,7 +743,7 @@ pub unsafe extern "C" fn A_HeadAttack(mut actor: *mut mobj_t) {
     }
     A_FaceTarget(actor);
     if P_CheckMeleeRange(actor) != 0 {
-        damage = (P_Random() % 6 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
+        damage = (P_Random(&mut GAME) % 6 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * 10 as ::core::ffi::c_int;
         P_DamageMobj((*actor).target as *mut mobj_t, actor, actor, damage);
         return;
@@ -769,7 +769,7 @@ pub unsafe extern "C" fn A_BruisAttack(mut actor: *mut mobj_t) {
             actor as *mut ::core::ffi::c_void,
             sfx_claw as ::core::ffi::c_int,
         );
-        damage = (P_Random() % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
+        damage = (P_Random(&mut GAME) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * 10 as ::core::ffi::c_int;
         P_DamageMobj((*actor).target as *mut mobj_t, actor, actor, damage);
         return;
@@ -808,7 +808,7 @@ pub unsafe extern "C" fn A_Tracer(mut actor: *mut mobj_t) {
         MT_SMOKE,
     );
     (*th).momz = FRACUNIT as fixed_t;
-    (*th).tics -= P_Random() & 3 as ::core::ffi::c_int;
+    (*th).tics -= P_Random(&mut GAME) & 3 as ::core::ffi::c_int;
     if (*th).tics < 1 as ::core::ffi::c_int {
         (*th).tics = 1 as ::core::ffi::c_int;
     }
@@ -867,7 +867,7 @@ pub unsafe extern "C" fn A_SkelFist(mut actor: *mut mobj_t) {
     }
     A_FaceTarget(actor);
     if P_CheckMeleeRange(actor) != 0 {
-        damage = (P_Random() % 10 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
+        damage = (P_Random(&mut GAME) % 10 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * 6 as ::core::ffi::c_int;
         S_StartSound(
             actor as *mut ::core::ffi::c_void,
@@ -1230,10 +1230,10 @@ pub unsafe extern "C" fn A_Scream(mut actor: *mut mobj_t) {
     match (*(*actor).info).deathsound {
         0 => return,
         59 | 60 | 61 => {
-            sound = sfx_podth1 as ::core::ffi::c_int + P_Random() % 3 as ::core::ffi::c_int;
+            sound = sfx_podth1 as ::core::ffi::c_int + P_Random(&mut GAME) % 3 as ::core::ffi::c_int;
         }
         62 | 63 => {
-            sound = sfx_bgdth1 as ::core::ffi::c_int + P_Random() % 2 as ::core::ffi::c_int;
+            sound = sfx_bgdth1 as ::core::ffi::c_int + P_Random(&mut GAME) % 2 as ::core::ffi::c_int;
         }
         _ => {
             sound = (*(*actor).info).deathsound;
@@ -1514,11 +1514,11 @@ pub unsafe extern "C" fn A_BrainScream(mut mo: *mut mobj_t) {
     x = (*mo).x as ::core::ffi::c_int - 196 as ::core::ffi::c_int * FRACUNIT;
     while x < (*mo).x as ::core::ffi::c_int + 320 as ::core::ffi::c_int * FRACUNIT {
         y = (*mo).y as ::core::ffi::c_int - 320 as ::core::ffi::c_int * FRACUNIT;
-        z = 128 as ::core::ffi::c_int + P_Random() * 2 as ::core::ffi::c_int * FRACUNIT;
+        z = 128 as ::core::ffi::c_int + P_Random(&mut GAME) * 2 as ::core::ffi::c_int * FRACUNIT;
         th = P_SpawnMobj(x as fixed_t, y as fixed_t, z as fixed_t, MT_ROCKET);
-        (*th).momz = (P_Random() * 512 as ::core::ffi::c_int) as fixed_t;
+        (*th).momz = (P_Random(&mut GAME) * 512 as ::core::ffi::c_int) as fixed_t;
         P_SetMobjState(th, S_BRAINEXPLODE1);
-        (*th).tics -= P_Random() & 7 as ::core::ffi::c_int;
+        (*th).tics -= P_Random(&mut GAME) & 7 as ::core::ffi::c_int;
         if (*th).tics < 1 as ::core::ffi::c_int {
             (*th).tics = 1 as ::core::ffi::c_int;
         }
@@ -1532,13 +1532,13 @@ pub unsafe extern "C" fn A_BrainExplode(mut mo: *mut mobj_t) {
     let mut y: ::core::ffi::c_int = 0;
     let mut z: ::core::ffi::c_int = 0;
     let mut th: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
-    x = (*mo).x as ::core::ffi::c_int + (P_Random() - P_Random()) * 2048 as ::core::ffi::c_int;
+    x = (*mo).x as ::core::ffi::c_int + (P_Random(&mut GAME) - P_Random(&mut GAME)) * 2048 as ::core::ffi::c_int;
     y = (*mo).y as ::core::ffi::c_int;
-    z = 128 as ::core::ffi::c_int + P_Random() * 2 as ::core::ffi::c_int * FRACUNIT;
+    z = 128 as ::core::ffi::c_int + P_Random(&mut GAME) * 2 as ::core::ffi::c_int * FRACUNIT;
     th = P_SpawnMobj(x as fixed_t, y as fixed_t, z as fixed_t, MT_ROCKET);
-    (*th).momz = (P_Random() * 512 as ::core::ffi::c_int) as fixed_t;
+    (*th).momz = (P_Random(&mut GAME) * 512 as ::core::ffi::c_int) as fixed_t;
     P_SetMobjState(th, S_BRAINEXPLODE1);
-    (*th).tics -= P_Random() & 7 as ::core::ffi::c_int;
+    (*th).tics -= P_Random(&mut GAME) & 7 as ::core::ffi::c_int;
     if (*th).tics < 1 as ::core::ffi::c_int {
         (*th).tics = 1 as ::core::ffi::c_int;
     }
@@ -1590,7 +1590,7 @@ pub unsafe extern "C" fn A_SpawnFly(mut mo: *mut mobj_t) {
         fog as *mut ::core::ffi::c_void,
         sfx_telept as ::core::ffi::c_int,
     );
-    r = P_Random();
+    r = P_Random(&mut GAME);
     if r < 50 as ::core::ffi::c_int {
         type_0 = MT_TROOP;
     } else if r < 90 as ::core::ffi::c_int {

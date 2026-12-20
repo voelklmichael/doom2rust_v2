@@ -985,7 +985,7 @@ pub unsafe extern "C" fn G_DeathMatchSpawnPlayer(mut playernum: ::core::ffi::c_i
     }
     j = 0 as ::core::ffi::c_int;
     while j < 20 as ::core::ffi::c_int {
-        i = P_Random() % selections;
+        i = P_Random(&mut GAME) % selections;
         if G_CheckSpot(
             playernum,
             (&raw mut GAME.p_setup.deathmatchstarts as *mut mapthing_t).offset(i as isize) as *mut mapthing_t,
@@ -1444,7 +1444,7 @@ pub unsafe extern "C" fn G_InitNew(
     {
         map = 9 as ::core::ffi::c_int;
     }
-    M_ClearRandom();
+    M_ClearRandom(&mut GAME);
     if skill as ::core::ffi::c_int == sk_nightmare as ::core::ffi::c_int || GAME.d_main.respawnparm != 0 {
         GAME.g_game.respawnmonsters = true_0 as boolean;
     } else {

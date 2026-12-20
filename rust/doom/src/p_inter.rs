@@ -675,7 +675,7 @@ pub unsafe extern "C" fn P_KillMobj(mut source: *mut mobj_t, mut target: *mut mo
     } else {
         P_SetMobjState(target, (*(*target).info).deathstate as statenum_t);
     }
-    (*target).tics -= P_Random() & 3 as ::core::ffi::c_int;
+    (*target).tics -= P_Random(&mut GAME) & 3 as ::core::ffi::c_int;
     if (*target).tics < 1 as ::core::ffi::c_int {
         (*target).tics = 1 as ::core::ffi::c_int;
     }
@@ -738,7 +738,7 @@ pub unsafe extern "C" fn P_DamageMobj(
         if damage < 40 as ::core::ffi::c_int
             && damage > (*target).health
             && (*target).z - (*inflictor).z > 64 as ::core::ffi::c_int * FRACUNIT
-            && P_Random() & 1 as ::core::ffi::c_int != 0
+            && P_Random(&mut GAME) & 1 as ::core::ffi::c_int != 0
         {
             ang = ang.wrapping_add(ANG180);
             thrust *= 4 as ::core::ffi::c_int;
@@ -802,7 +802,7 @@ pub unsafe extern "C" fn P_DamageMobj(
         P_KillMobj(source, target);
         return;
     }
-    if P_Random() < (*(*target).info).painchance
+    if P_Random(&mut GAME) < (*(*target).info).painchance
         && (*target).flags & MF_SKULLFLY as ::core::ffi::c_int == 0
     {
         (*target).flags |= MF_JUSTHIT as ::core::ffi::c_int;
