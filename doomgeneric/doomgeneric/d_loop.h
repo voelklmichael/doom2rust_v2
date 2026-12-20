@@ -77,5 +77,9 @@ void D_StartNetGame(net_gamesettings_t *settings,
 extern boolean singletics;
 extern int gametic, ticdup;
 
+// Index of the next tic to build a ticcmd for. Used by the oracle to attach
+// input events to the tic they take effect in.
+int D_GetMakeTic(void);
+
 #endif
 

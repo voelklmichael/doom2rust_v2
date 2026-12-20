@@ -9,9 +9,9 @@
 //            "<gametic> <frame hash> <game-state hash>"
 //   DG_DUMP  write the last frame to this file as a PPM image
 //   DG_INPUT input script: lines of "<tic> <down|up> <key>", '#' starts a
-//            comment. Events must be sorted by tic. <tic> is virtual-clock
-//            time in tics (35/s). <key> is a name (up, down, left, right,
-//            fire, use, strafel, strafer, enter, escape, tab, space,
+//            comment. Events must be sorted by tic. An event is delivered
+//            before the ticcmd for <tic> (D_GetMakeTic) is built.
+//            <key> is a name (up, down, left, right, fire, use, strafel, strafer, enter, escape, tab, space,
 //            backspace, shift, ctrl, alt, f1..f12), a single character, or a
 //            number (decimal or 0x..).
 // On exit prints "tics=<n> frames=<n> hash=<fnv1a of last frame>".
@@ -24,6 +24,7 @@
 #include "doomkeys.h"
 
 extern int gametic;
+int D_GetMakeTic(void);
 uint64_t Oracle_StateHash(void);
 
 static uint32_t s_now_ms = 1000;
@@ -120,7 +121,7 @@ static void load_pending(void)
 
 int DG_GetKey(int *pressed, unsigned char *key)
 {
-    long now_tic = (long)(s_now_ms - 1000) * 35 / 1000;
+    long now_tic = D_GetMakeTic();
     if (!s_have_pending || s_pending_tic > now_tic)
         return 0;
     *pressed = s_pending_pressed;
