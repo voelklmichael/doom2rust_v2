@@ -1,5 +1,5 @@
 use crate::src::doomstat::{gamemode};
-use crate::src::g_game::{G_WorldDone, deathmatch, netgame, playeringame, players};
+use crate::src::g_game::{G_WorldDone, deathmatch};
 use crate::src::m_misc::{M_StringCopy};
 use crate::src::m_random::{M_Random};
 use crate::src::s_sound::{S_ChangeMusic, S_StartSound};
@@ -989,7 +989,7 @@ pub unsafe extern "C" fn WI_fragSum(mut playernum: ::core::ffi::c_int) -> ::core
     let mut frags_0: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        if playeringame[i as usize] != 0 && i != playernum {
+        if GAME.g_game.playeringame[i as usize] != 0 && i != playernum {
             frags_0 += (*GAME.wi_stuff.plrs.offset(playernum as isize)).frags[i as usize];
         }
         i += 1;
@@ -1007,10 +1007,10 @@ pub unsafe extern "C" fn WI_initDeathmatchStats() {
     GAME.wi_stuff.cnt_pause = TICRATE;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        if playeringame[i as usize] != 0 {
+        if GAME.g_game.playeringame[i as usize] != 0 {
             j = 0 as ::core::ffi::c_int;
             while j < MAXPLAYERS {
-                if playeringame[j as usize] != 0 {
+                if GAME.g_game.playeringame[j as usize] != 0 {
                     GAME.wi_stuff.dm_frags[i as usize][j as usize] = 0 as ::core::ffi::c_int;
                 }
                 j += 1;
@@ -1031,10 +1031,10 @@ pub unsafe extern "C" fn WI_updateDeathmatchStats() {
         GAME.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
         i = 0 as ::core::ffi::c_int;
         while i < MAXPLAYERS {
-            if playeringame[i as usize] != 0 {
+            if GAME.g_game.playeringame[i as usize] != 0 {
                 j = 0 as ::core::ffi::c_int;
                 while j < MAXPLAYERS {
-                    if playeringame[j as usize] != 0 {
+                    if GAME.g_game.playeringame[j as usize] != 0 {
                         GAME.wi_stuff.dm_frags[i as usize][j as usize] =
                             (*GAME.wi_stuff.plrs.offset(i as isize)).frags[j as usize];
                     }
@@ -1060,10 +1060,10 @@ pub unsafe extern "C" fn WI_updateDeathmatchStats() {
         stillticking = false_0 as boolean;
         i = 0 as ::core::ffi::c_int;
         while i < MAXPLAYERS {
-            if playeringame[i as usize] != 0 {
+            if GAME.g_game.playeringame[i as usize] != 0 {
                 j = 0 as ::core::ffi::c_int;
                 while j < MAXPLAYERS {
-                    if playeringame[j as usize] != 0
+                    if GAME.g_game.playeringame[j as usize] != 0
                         && GAME.wi_stuff.dm_frags[i as usize][j as usize]
                             != (*GAME.wi_stuff.plrs.offset(i as isize)).frags[j as usize]
                     {
@@ -1142,7 +1142,7 @@ pub unsafe extern "C" fn WI_drawDeathmatchStats() {
     y = DM_MATRIXY;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        if playeringame[i as usize] != 0 {
+        if GAME.g_game.playeringame[i as usize] != 0 {
             V_DrawPatch(
                 x - (*p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int,
                 DM_MATRIXY - WI_SPACINGY,
@@ -1176,10 +1176,10 @@ pub unsafe extern "C" fn WI_drawDeathmatchStats() {
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
         x = DM_MATRIXX + DM_SPACINGX;
-        if playeringame[i as usize] != 0 {
+        if GAME.g_game.playeringame[i as usize] != 0 {
             j = 0 as ::core::ffi::c_int;
             while j < MAXPLAYERS {
-                if playeringame[j as usize] != 0 {
+                if GAME.g_game.playeringame[j as usize] != 0 {
                     WI_drawNum(
                         x + w,
                         y,
@@ -1210,7 +1210,7 @@ pub unsafe extern "C" fn WI_initNetgameStats() {
     GAME.wi_stuff.cnt_pause = TICRATE;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        if !(playeringame[i as usize] == 0) {
+        if !(GAME.g_game.playeringame[i as usize] == 0) {
             GAME.wi_stuff.cnt_frags[i as usize] = 0 as ::core::ffi::c_int;
             GAME.wi_stuff.cnt_secret[i as usize] = GAME.wi_stuff.cnt_frags[i as usize];
             GAME.wi_stuff.cnt_items[i as usize] = GAME.wi_stuff.cnt_secret[i as usize];
@@ -1232,7 +1232,7 @@ pub unsafe extern "C" fn WI_updateNetgameStats() {
         GAME.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
         i = 0 as ::core::ffi::c_int;
         while i < MAXPLAYERS {
-            if !(playeringame[i as usize] == 0) {
+            if !(GAME.g_game.playeringame[i as usize] == 0) {
                 GAME.wi_stuff.cnt_kills[i as usize] =
                     (*GAME.wi_stuff.plrs.offset(i as isize)).skills * 100 as ::core::ffi::c_int / (*GAME.wi_stuff.wbs).maxkills;
                 GAME.wi_stuff.cnt_items[i as usize] =
@@ -1262,7 +1262,7 @@ pub unsafe extern "C" fn WI_updateNetgameStats() {
         stillticking = false_0 as boolean;
         i = 0 as ::core::ffi::c_int;
         while i < MAXPLAYERS {
-            if !(playeringame[i as usize] == 0) {
+            if !(GAME.g_game.playeringame[i as usize] == 0) {
                 GAME.wi_stuff.cnt_kills[i as usize] += 2 as ::core::ffi::c_int;
                 if GAME.wi_stuff.cnt_kills[i as usize]
                     >= (*GAME.wi_stuff.plrs.offset(i as isize)).skills * 100 as ::core::ffi::c_int
@@ -1294,7 +1294,7 @@ pub unsafe extern "C" fn WI_updateNetgameStats() {
         stillticking = false_0 as boolean;
         i = 0 as ::core::ffi::c_int;
         while i < MAXPLAYERS {
-            if !(playeringame[i as usize] == 0) {
+            if !(GAME.g_game.playeringame[i as usize] == 0) {
                 GAME.wi_stuff.cnt_items[i as usize] += 2 as ::core::ffi::c_int;
                 if GAME.wi_stuff.cnt_items[i as usize]
                     >= (*GAME.wi_stuff.plrs.offset(i as isize)).sitems * 100 as ::core::ffi::c_int
@@ -1326,7 +1326,7 @@ pub unsafe extern "C" fn WI_updateNetgameStats() {
         stillticking = false_0 as boolean;
         i = 0 as ::core::ffi::c_int;
         while i < MAXPLAYERS {
-            if !(playeringame[i as usize] == 0) {
+            if !(GAME.g_game.playeringame[i as usize] == 0) {
                 GAME.wi_stuff.cnt_secret[i as usize] += 2 as ::core::ffi::c_int;
                 if GAME.wi_stuff.cnt_secret[i as usize]
                     >= (*GAME.wi_stuff.plrs.offset(i as isize)).ssecret * 100 as ::core::ffi::c_int
@@ -1359,7 +1359,7 @@ pub unsafe extern "C" fn WI_updateNetgameStats() {
         stillticking = false_0 as boolean;
         i = 0 as ::core::ffi::c_int;
         while i < MAXPLAYERS {
-            if !(playeringame[i as usize] == 0) {
+            if !(GAME.g_game.playeringame[i as usize] == 0) {
                 GAME.wi_stuff.cnt_frags[i as usize] += 1 as ::core::ffi::c_int;
                 fsum = WI_fragSum(i);
                 if GAME.wi_stuff.cnt_frags[i as usize] >= fsum {
@@ -1449,7 +1449,7 @@ pub unsafe extern "C" fn WI_drawNetgameStats() {
     y = NG_STATSY + (*GAME.wi_stuff.kills).height as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        if !(playeringame[i as usize] == 0) {
+        if !(GAME.g_game.playeringame[i as usize] == 0) {
             x = 32 as ::core::ffi::c_int
                 + (*GAME.wi_stuff.star).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int
                 + 32 as ::core::ffi::c_int * (GAME.wi_stuff.dofrags == 0) as ::core::ffi::c_int;
@@ -1677,9 +1677,9 @@ pub unsafe extern "C" fn WI_checkForAccelerate() {
     let mut i: ::core::ffi::c_int = 0;
     let mut player: *mut player_t = ::core::ptr::null_mut::<player_t>();
     i = 0 as ::core::ffi::c_int;
-    player = &raw mut players as *mut player_t;
+    player = &raw mut GAME.g_game.players as *mut player_t;
     while i < MAXPLAYERS {
-        if playeringame[i as usize] != 0 {
+        if GAME.g_game.playeringame[i as usize] != 0 {
             if (*player).cmd.buttons as ::core::ffi::c_int & BT_ATTACK as ::core::ffi::c_int != 0 {
                 if (*player).attackdown == 0 {
                     GAME.wi_stuff.acceleratestage = 1 as ::core::ffi::c_int;
@@ -1718,7 +1718,7 @@ pub unsafe extern "C" fn WI_Ticker() {
         0 => {
             if deathmatch != 0 {
                 WI_updateDeathmatchStats();
-            } else if netgame != 0 {
+            } else if GAME.g_game.netgame != 0 {
                 WI_updateNetgameStats();
             } else {
                 WI_updateStats();
@@ -1862,7 +1862,7 @@ unsafe extern "C" fn WI_loadUnloadData(mut callback: load_callback_t) {
         b"WIOBJ\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) >= 0 as ::core::ffi::c_int
     {
-        if netgame != 0 && deathmatch == 0 {
+        if GAME.g_game.netgame != 0 && deathmatch == 0 {
             callback.expect("non-null function pointer")(
                 b"WIOBJ\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
                 &raw mut GAME.wi_stuff.items,
@@ -2011,7 +2011,7 @@ pub unsafe extern "C" fn WI_Drawer() {
         0 => {
             if deathmatch != 0 {
                 WI_drawDeathmatchStats();
-            } else if netgame != 0 {
+            } else if GAME.g_game.netgame != 0 {
                 WI_drawNetgameStats();
             } else {
                 WI_drawStats();
@@ -2056,7 +2056,7 @@ pub unsafe extern "C" fn WI_Start(mut wbstartstruct: *mut wbstartstruct_t) {
     WI_loadData();
     if deathmatch != 0 {
         WI_initDeathmatchStats();
-    } else if netgame != 0 {
+    } else if GAME.g_game.netgame != 0 {
         WI_initNetgameStats();
     } else {
         WI_initStats();

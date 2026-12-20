@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::am_map::{AM_Stop};
 use crate::src::doomstat::{gamemode, gameversion};
-use crate::src::g_game::{consoleplayer, deathmatch, gameskill, netgame, players};
+use crate::src::g_game::{consoleplayer, deathmatch};
 use crate::src::i_system::{I_Error, I_Tactile};
 use crate::src::m_fixed::{FixedMul};
 use crate::src::m_random::{P_Random};
@@ -42,8 +42,8 @@ pub unsafe extern "C" fn P_GiveAmmo(
     } else {
         num = GAME.p_inter.clipammo[ammo as usize] / 2 as ::core::ffi::c_int;
     }
-    if gameskill as ::core::ffi::c_int == sk_baby as ::core::ffi::c_int
-        || gameskill as ::core::ffi::c_int == sk_nightmare as ::core::ffi::c_int
+    if GAME.g_game.gameskill as ::core::ffi::c_int == sk_baby as ::core::ffi::c_int
+        || GAME.g_game.gameskill as ::core::ffi::c_int == sk_nightmare as ::core::ffi::c_int
     {
         num <<= 1 as ::core::ffi::c_int;
     }
@@ -110,7 +110,7 @@ pub unsafe extern "C" fn P_GiveWeapon(
 ) -> boolean {
     let mut gaveammo: boolean = 0;
     let mut gaveweapon: boolean = 0;
-    if netgame != 0 && deathmatch != 2 as ::core::ffi::c_int && dropped == 0 {
+    if GAME.g_game.netgame != 0 && deathmatch != 2 as ::core::ffi::c_int && dropped == 0 {
         if (*player).weaponowned[weapon as usize] != 0 {
             return false_0 as boolean;
         }
@@ -131,7 +131,7 @@ pub unsafe extern "C" fn P_GiveWeapon(
         }
         (*player).pendingweapon = weapon;
         if player
-            == (&raw mut players as *mut player_t).offset(consoleplayer as isize) as *mut player_t
+            == (&raw mut GAME.g_game.players as *mut player_t).offset(consoleplayer as isize) as *mut player_t
         {
             S_StartSound(NULL, sfx_wpnup as ::core::ffi::c_int);
         }
@@ -318,7 +318,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(mut special: *mut mobj_t, mut touch
                     as *mut ::core::ffi::c_char;
             }
             P_GiveCard(player, it_bluecard);
-            if !(netgame == 0) {
+            if !(GAME.g_game.netgame == 0) {
                 return;
             }
         }
@@ -329,7 +329,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(mut special: *mut mobj_t, mut touch
                     as *mut ::core::ffi::c_char;
             }
             P_GiveCard(player, it_yellowcard);
-            if !(netgame == 0) {
+            if !(GAME.g_game.netgame == 0) {
                 return;
             }
         }
@@ -340,7 +340,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(mut special: *mut mobj_t, mut touch
                     as *mut ::core::ffi::c_char;
             }
             P_GiveCard(player, it_redcard);
-            if !(netgame == 0) {
+            if !(GAME.g_game.netgame == 0) {
                 return;
             }
         }
@@ -351,7 +351,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(mut special: *mut mobj_t, mut touch
                     as *mut ::core::ffi::c_char;
             }
             P_GiveCard(player, it_blueskull);
-            if !(netgame == 0) {
+            if !(GAME.g_game.netgame == 0) {
                 return;
             }
         }
@@ -362,7 +362,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(mut special: *mut mobj_t, mut touch
                     as *mut ::core::ffi::c_char;
             }
             P_GiveCard(player, it_yellowskull);
-            if !(netgame == 0) {
+            if !(GAME.g_game.netgame == 0) {
                 return;
             }
         }
@@ -373,7 +373,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(mut special: *mut mobj_t, mut touch
                     as *mut ::core::ffi::c_char;
             }
             P_GiveCard(player, it_redskull);
-            if !(netgame == 0) {
+            if !(GAME.g_game.netgame == 0) {
                 return;
             }
         }
@@ -630,7 +630,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(mut special: *mut mobj_t, mut touch
     }
     P_RemoveMobj(special);
     (*player).bonuscount += BONUSADD;
-    if player == (&raw mut players as *mut player_t).offset(consoleplayer as isize) as *mut player_t
+    if player == (&raw mut GAME.g_game.players as *mut player_t).offset(consoleplayer as isize) as *mut player_t
     {
         S_StartSound(NULL, sound);
     }
@@ -656,24 +656,24 @@ pub unsafe extern "C" fn P_KillMobj(mut source: *mut mobj_t, mut target: *mut mo
         if !(*target).player.is_null() {
             (*(*source).player).frags[(*target)
                 .player
-                .offset_from(&raw mut players as *mut player_t)
+                .offset_from(&raw mut GAME.g_game.players as *mut player_t)
                 as ::core::ffi::c_long as usize] += 1;
         }
-    } else if netgame == 0 && (*target).flags & MF_COUNTKILL as ::core::ffi::c_int != 0 {
-        players[0 as ::core::ffi::c_int as usize].killcount += 1;
+    } else if GAME.g_game.netgame == 0 && (*target).flags & MF_COUNTKILL as ::core::ffi::c_int != 0 {
+        GAME.g_game.players[0 as ::core::ffi::c_int as usize].killcount += 1;
     }
     if !(*target).player.is_null() {
         if source.is_null() {
             (*(*target).player).frags[(*target)
                 .player
-                .offset_from(&raw mut players as *mut player_t)
+                .offset_from(&raw mut GAME.g_game.players as *mut player_t)
                 as ::core::ffi::c_long as usize] += 1;
         }
         (*target).flags &= !(MF_SOLID as ::core::ffi::c_int);
         (*(*target).player).playerstate = PST_DEAD;
         P_DropWeapon((*target).player as *mut player_t);
         if (*target).player
-            == (&raw mut players as *mut player_t).offset(consoleplayer as isize) as *mut player_t
+            == (&raw mut GAME.g_game.players as *mut player_t).offset(consoleplayer as isize) as *mut player_t
             && GAME.am_map.automapactive != 0
         {
             AM_Stop();
@@ -730,7 +730,7 @@ pub unsafe extern "C" fn P_DamageMobj(
         (*target).momx = (*target).momy;
     }
     player = (*target).player as *mut player_t;
-    if !player.is_null() && gameskill as ::core::ffi::c_int == sk_baby as ::core::ffi::c_int {
+    if !player.is_null() && GAME.g_game.gameskill as ::core::ffi::c_int == sk_baby as ::core::ffi::c_int {
         damage >>= 1 as ::core::ffi::c_int;
     }
     if !inflictor.is_null()
@@ -797,7 +797,7 @@ pub unsafe extern "C" fn P_DamageMobj(
             100 as ::core::ffi::c_int
         };
         if player
-            == (&raw mut players as *mut player_t).offset(consoleplayer as isize) as *mut player_t
+            == (&raw mut GAME.g_game.players as *mut player_t).offset(consoleplayer as isize) as *mut player_t
         {
             I_Tactile(
                 40 as ::core::ffi::c_int,

@@ -1,6 +1,6 @@
 use ::libc;
 use crate::types::*;
-use crate::src::g_game::{consoleplayer, demoplayback, netgame, paused, playeringame, players};
+use crate::src::g_game::{consoleplayer};
 use crate::src::p_mobj::{P_RespawnSpecials};
 use crate::src::p_spec::{P_UpdateSpecials};
 use crate::src::p_user::{P_PlayerThink};
@@ -53,20 +53,20 @@ pub unsafe extern "C" fn P_RunThinkers() {
 #[no_mangle]
 pub unsafe extern "C" fn P_Ticker() {
     let mut i: ::core::ffi::c_int = 0;
-    if paused != 0 {
+    if GAME.g_game.paused != 0 {
         return;
     }
-    if netgame == 0
+    if GAME.g_game.netgame == 0
         && GAME.m_menu.menuactive != 0
-        && demoplayback == 0
-        && players[consoleplayer as usize].viewz != 1 as ::core::ffi::c_int
+        && GAME.g_game.demoplayback == 0
+        && GAME.g_game.players[consoleplayer as usize].viewz != 1 as ::core::ffi::c_int
     {
         return;
     }
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        if playeringame[i as usize] != 0 {
-            P_PlayerThink((&raw mut players as *mut player_t).offset(i as isize) as *mut player_t);
+        if GAME.g_game.playeringame[i as usize] != 0 {
+            P_PlayerThink((&raw mut GAME.g_game.players as *mut player_t).offset(i as isize) as *mut player_t);
         }
         i += 1;
     }

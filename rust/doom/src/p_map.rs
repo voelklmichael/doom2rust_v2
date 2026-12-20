@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::g_game::{gamemap};
 use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
@@ -39,7 +38,7 @@ pub unsafe extern "C" fn PIT_StompThing(mut thing: *mut mobj_t) -> boolean {
     if thing == GAME.p_map.tmthing {
         return true_0 as boolean;
     }
-    if (*GAME.p_map.tmthing).player.is_null() && gamemap != 30 as ::core::ffi::c_int {
+    if (*GAME.p_map.tmthing).player.is_null() && GAME.g_game.gamemap != 30 as ::core::ffi::c_int {
         return false_0 as boolean;
     }
     P_DamageMobj(thing, GAME.p_map.tmthing, GAME.p_map.tmthing, 10000 as ::core::ffi::c_int);

@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::doomstat::{gamemode};
-use crate::src::g_game::{consoleplayer, gameepisode, gamemap, players};
+use crate::src::g_game::{consoleplayer};
 use crate::src::i_sound::{I_GetSfxLumpNum, I_MusicIsPlaying, I_PauseSong, I_PlaySong, I_PrecacheSounds, I_RegisterSong, I_ResumeSong, I_SetMusicVolume, I_ShutdownMusic, I_ShutdownSound, I_SoundIsPlaying, I_StartSound, I_StopSong, I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams};
 use crate::src::i_system::{I_AtExit, I_Error};
 use crate::src::m_fixed::{FixedMul};
@@ -96,7 +96,7 @@ pub unsafe extern "C" fn S_Start() {
     }
     mus_paused = 0 as boolean;
     if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
-        mnum = mus_runnin as ::core::ffi::c_int + gamemap - 1 as ::core::ffi::c_int;
+        mnum = mus_runnin as ::core::ffi::c_int + GAME.g_game.gamemap - 1 as ::core::ffi::c_int;
     } else {
         let mut spmus: [::core::ffi::c_int; 9] = [
             mus_e3m4 as ::core::ffi::c_int,
@@ -109,13 +109,13 @@ pub unsafe extern "C" fn S_Start() {
             mus_e2m5 as ::core::ffi::c_int,
             mus_e1m9 as ::core::ffi::c_int,
         ];
-        if gameepisode < 4 as ::core::ffi::c_int {
+        if GAME.g_game.gameepisode < 4 as ::core::ffi::c_int {
             mnum = mus_e1m1 as ::core::ffi::c_int
-                + (gameepisode - 1 as ::core::ffi::c_int) * 9 as ::core::ffi::c_int
-                + gamemap
+                + (GAME.g_game.gameepisode - 1 as ::core::ffi::c_int) * 9 as ::core::ffi::c_int
+                + GAME.g_game.gamemap
                 - 1 as ::core::ffi::c_int;
         } else {
-            mnum = spmus[(gamemap - 1 as ::core::ffi::c_int) as usize];
+            mnum = spmus[(GAME.g_game.gamemap - 1 as ::core::ffi::c_int) as usize];
         }
     }
     S_ChangeMusic(mnum, true_0);
@@ -185,7 +185,7 @@ unsafe extern "C" fn S_AdjustSoundParams(
     adx = abs((*listener).x as ::core::ffi::c_int - (*source).x as ::core::ffi::c_int) as fixed_t;
     ady = abs((*listener).y as ::core::ffi::c_int - (*source).y as ::core::ffi::c_int) as fixed_t;
     approx_dist = adx + ady - ((if adx < ady { adx } else { ady }) >> 1 as ::core::ffi::c_int);
-    if gamemap != 8 as ::core::ffi::c_int && approx_dist > S_CLIPPING_DIST {
+    if GAME.g_game.gamemap != 8 as ::core::ffi::c_int && approx_dist > S_CLIPPING_DIST {
         return 0 as ::core::ffi::c_int;
     }
     angle = R_PointToAngle2((*listener).x, (*listener).y, (*source).x, (*source).y);
@@ -199,7 +199,7 @@ unsafe extern "C" fn S_AdjustSoundParams(
         as ::core::ffi::c_int;
     if approx_dist < S_CLOSE_DIST {
         *vol = snd_SfxVolume;
-    } else if gamemap == 8 as ::core::ffi::c_int {
+    } else if GAME.g_game.gamemap == 8 as ::core::ffi::c_int {
         if approx_dist > S_CLIPPING_DIST {
             approx_dist = S_CLIPPING_DIST as fixed_t;
         }
@@ -243,15 +243,15 @@ pub unsafe extern "C" fn S_StartSound(
             volume = snd_SfxVolume;
         }
     }
-    if !origin.is_null() && origin != players[consoleplayer as usize].mo {
+    if !origin.is_null() && origin != GAME.g_game.players[consoleplayer as usize].mo {
         rc = S_AdjustSoundParams(
-            players[consoleplayer as usize].mo,
+            GAME.g_game.players[consoleplayer as usize].mo,
             origin,
             &raw mut volume,
             &raw mut sep,
         );
-        if (*origin).x == (*players[consoleplayer as usize].mo).x
-            && (*origin).y == (*players[consoleplayer as usize].mo).y
+        if (*origin).x == (*GAME.g_game.players[consoleplayer as usize].mo).x
+            && (*origin).y == (*GAME.g_game.players[consoleplayer as usize].mo).y
         {
             sep = NORM_SEP;
         }

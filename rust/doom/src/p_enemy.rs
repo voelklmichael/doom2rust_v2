@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::doomstat::{gamemode, gameversion};
-use crate::src::g_game::{G_ExitLevel, gameepisode, gamemap, gameskill, netgame, playeringame, players};
+use crate::src::g_game::{G_ExitLevel};
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedMul};
 use crate::src::m_random::{P_Random};
@@ -340,13 +340,13 @@ pub unsafe extern "C" fn P_LookForPlayers(
     stop = (*actor).lastlook - 1 as ::core::ffi::c_int & 3 as ::core::ffi::c_int;
     let mut current_block_9: u64;
     loop {
-        if !(playeringame[(*actor).lastlook as usize] == 0) {
+        if !(GAME.g_game.playeringame[(*actor).lastlook as usize] == 0) {
             let fresh1 = c;
             c = c + 1;
             if fresh1 == 2 as ::core::ffi::c_int || (*actor).lastlook == stop {
                 return false_0 as boolean;
             }
-            player = (&raw mut players as *mut player_t).offset((*actor).lastlook as isize)
+            player = (&raw mut GAME.g_game.players as *mut player_t).offset((*actor).lastlook as isize)
                 as *mut player_t;
             if !((*player).health <= 0 as ::core::ffi::c_int) {
                 if !(P_CheckSight(actor, (*player).mo) == 0) {
@@ -521,7 +521,7 @@ pub unsafe extern "C" fn A_Chase(mut actor: *mut mobj_t) {
     }
     if (*actor).flags & MF_JUSTATTACKED as ::core::ffi::c_int != 0 {
         (*actor).flags &= !(MF_JUSTATTACKED as ::core::ffi::c_int);
-        if gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int && GAME.d_main.fastparm == 0 {
+        if GAME.g_game.gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int && GAME.d_main.fastparm == 0 {
             P_NewChaseDir(actor);
         }
         return;
@@ -537,7 +537,7 @@ pub unsafe extern "C" fn A_Chase(mut actor: *mut mobj_t) {
         return;
     }
     if (*(*actor).info).missilestate != 0 {
-        if !((gameskill as ::core::ffi::c_int) < sk_nightmare as ::core::ffi::c_int
+        if !((GAME.g_game.gameskill as ::core::ffi::c_int) < sk_nightmare as ::core::ffi::c_int
             && GAME.d_main.fastparm == 0
             && (*actor).movecount != 0)
         {
@@ -548,7 +548,7 @@ pub unsafe extern "C" fn A_Chase(mut actor: *mut mobj_t) {
             }
         }
     }
-    if netgame != 0
+    if GAME.g_game.netgame != 0
         && (*actor).threshold == 0
         && P_CheckSight(actor, (*actor).target as *mut mobj_t) == 0
     {
@@ -1282,46 +1282,46 @@ unsafe extern "C" fn CheckBossEnd(mut motype: mobjtype_t) -> boolean {
     if (gameversion as ::core::ffi::c_uint)
         < exe_ultimate as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        if gamemap != 8 as ::core::ffi::c_int {
+        if GAME.g_game.gamemap != 8 as ::core::ffi::c_int {
             return false_0 as boolean;
         }
         if motype as ::core::ffi::c_uint == MT_BRUISER as ::core::ffi::c_int as ::core::ffi::c_uint
-            && gameepisode != 1 as ::core::ffi::c_int
+            && GAME.g_game.gameepisode != 1 as ::core::ffi::c_int
         {
             return false_0 as boolean;
         }
         return true_0 as boolean;
     } else {
-        match gameepisode {
+        match GAME.g_game.gameepisode {
             1 => {
-                return (gamemap == 8 as ::core::ffi::c_int
+                return (GAME.g_game.gamemap == 8 as ::core::ffi::c_int
                     && motype as ::core::ffi::c_uint
                         == MT_BRUISER as ::core::ffi::c_int as ::core::ffi::c_uint)
                     as ::core::ffi::c_int as boolean;
             }
             2 => {
-                return (gamemap == 8 as ::core::ffi::c_int
+                return (GAME.g_game.gamemap == 8 as ::core::ffi::c_int
                     && motype as ::core::ffi::c_uint
                         == MT_CYBORG as ::core::ffi::c_int as ::core::ffi::c_uint)
                     as ::core::ffi::c_int as boolean;
             }
             3 => {
-                return (gamemap == 8 as ::core::ffi::c_int
+                return (GAME.g_game.gamemap == 8 as ::core::ffi::c_int
                     && motype as ::core::ffi::c_uint
                         == MT_SPIDER as ::core::ffi::c_int as ::core::ffi::c_uint)
                     as ::core::ffi::c_int as boolean;
             }
             4 => {
-                return (gamemap == 6 as ::core::ffi::c_int
+                return (GAME.g_game.gamemap == 6 as ::core::ffi::c_int
                     && motype as ::core::ffi::c_uint
                         == MT_CYBORG as ::core::ffi::c_int as ::core::ffi::c_uint
-                    || gamemap == 8 as ::core::ffi::c_int
+                    || GAME.g_game.gamemap == 8 as ::core::ffi::c_int
                         && motype as ::core::ffi::c_uint
                             == MT_SPIDER as ::core::ffi::c_int as ::core::ffi::c_uint)
                     as ::core::ffi::c_int as boolean;
             }
             _ => {
-                return (gamemap == 8 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
+                return (GAME.g_game.gamemap == 8 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
             }
         }
     };
@@ -1348,7 +1348,7 @@ pub unsafe extern "C" fn A_BossDeath(mut mo: *mut mobj_t) {
     };
     let mut i: ::core::ffi::c_int = 0;
     if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
-        if gamemap != 7 as ::core::ffi::c_int {
+        if GAME.g_game.gamemap != 7 as ::core::ffi::c_int {
             return;
         }
         if (*mo).type_0 as ::core::ffi::c_uint
@@ -1363,7 +1363,7 @@ pub unsafe extern "C" fn A_BossDeath(mut mo: *mut mobj_t) {
     }
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        if playeringame[i as usize] != 0 && players[i as usize].health > 0 as ::core::ffi::c_int {
+        if GAME.g_game.playeringame[i as usize] != 0 && GAME.g_game.players[i as usize].health > 0 as ::core::ffi::c_int {
             break;
         }
         i += 1;
@@ -1389,7 +1389,7 @@ pub unsafe extern "C" fn A_BossDeath(mut mo: *mut mobj_t) {
         th = (*th).next as *mut thinker_t;
     }
     if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
-        if gamemap == 7 as ::core::ffi::c_int {
+        if GAME.g_game.gamemap == 7 as ::core::ffi::c_int {
             if (*mo).type_0 as ::core::ffi::c_uint
                 == MT_FATSO as ::core::ffi::c_int as ::core::ffi::c_uint
             {
@@ -1406,13 +1406,13 @@ pub unsafe extern "C" fn A_BossDeath(mut mo: *mut mobj_t) {
             }
         }
     } else {
-        match gameepisode {
+        match GAME.g_game.gameepisode {
             1 => {
                 junk.tag = 666 as ::core::ffi::c_short;
                 EV_DoFloor(&raw mut junk, lowerFloorToLowest);
                 return;
             }
-            4 => match gamemap {
+            4 => match GAME.g_game.gamemap {
                 6 => {
                     junk.tag = 666 as ::core::ffi::c_short;
                     EV_DoDoor(&raw mut junk, vld_blazeOpen);
@@ -1554,7 +1554,7 @@ pub unsafe extern "C" fn A_BrainSpit(mut mo: *mut mobj_t) {
     let mut newmobj: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     static mut easy: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     easy ^= 1 as ::core::ffi::c_int;
-    if gameskill as ::core::ffi::c_int <= sk_easy as ::core::ffi::c_int && easy == 0 {
+    if GAME.g_game.gameskill as ::core::ffi::c_int <= sk_easy as ::core::ffi::c_int && easy == 0 {
         return;
     }
     targ = GAME.p_enemy.braintargets[GAME.p_enemy.braintargeton as usize];

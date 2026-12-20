@@ -1,4 +1,4 @@
-use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel, deathmatch, timelimit, totalsecret};
+use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel, deathmatch, timelimit};
 use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::m_misc::{M_StrToInt};
@@ -1031,7 +1031,7 @@ pub unsafe extern "C" fn P_SpawnSpecials() {
                     P_SpawnGlowingLight(sector);
                 }
                 9 => {
-                    totalsecret += 1;
+                    GAME.g_game.totalsecret += 1;
                 }
                 10 => {
                     P_SpawnDoorCloseIn30(sector);
