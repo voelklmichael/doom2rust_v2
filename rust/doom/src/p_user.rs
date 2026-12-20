@@ -9,8 +9,7 @@ use crate::src::p_spec::{P_PlayerInSpecialSector};
 use crate::src::p_tick::{leveltime};
 use crate::src::r_main::{R_PointToAngle2};
 use crate::src::tables::{finecosine, finesine};
-#[no_mangle]
-pub static mut onground: boolean = 0;
+use crate::src::game::GAME;
 #[no_mangle]
 pub unsafe extern "C" fn P_Thrust(
     mut player: *mut player_t,
@@ -31,7 +30,7 @@ pub unsafe extern "C" fn P_CalcHeight(mut player: *mut player_t) {
     if (*player).bob > MAXBOB {
         (*player).bob = MAXBOB as fixed_t;
     }
-    if (*player).cheats & CF_NOMOMENTUM as ::core::ffi::c_int != 0 || onground == 0 {
+    if (*player).cheats & CF_NOMOMENTUM as ::core::ffi::c_int != 0 || GAME.p_user.onground == 0 {
         (*player).viewz = ((*(*player).mo).z as ::core::ffi::c_int + VIEWHEIGHT) as fixed_t;
         if (*player).viewz
             > (*(*player).mo).ceilingz as ::core::ffi::c_int - 4 as ::core::ffi::c_int * FRACUNIT
@@ -80,15 +79,15 @@ pub unsafe extern "C" fn P_MovePlayer(mut player: *mut player_t) {
     (*(*player).mo).angle = (*(*player).mo).angle.wrapping_add(
         (((*cmd).angleturn as ::core::ffi::c_int) << 16 as ::core::ffi::c_int) as angle_t,
     );
-    onground = ((*(*player).mo).z <= (*(*player).mo).floorz) as ::core::ffi::c_int as boolean;
-    if (*cmd).forwardmove as ::core::ffi::c_int != 0 && onground != 0 {
+    GAME.p_user.onground = ((*(*player).mo).z <= (*(*player).mo).floorz) as ::core::ffi::c_int as boolean;
+    if (*cmd).forwardmove as ::core::ffi::c_int != 0 && GAME.p_user.onground != 0 {
         P_Thrust(
             player,
             (*(*player).mo).angle,
             (*cmd).forwardmove as fixed_t * 2048 as fixed_t,
         );
     }
-    if (*cmd).sidemove as ::core::ffi::c_int != 0 && onground != 0 {
+    if (*cmd).sidemove as ::core::ffi::c_int != 0 && GAME.p_user.onground != 0 {
         P_Thrust(
             player,
             (*(*player).mo).angle.wrapping_sub(ANG90 as angle_t),
@@ -115,7 +114,7 @@ pub unsafe extern "C" fn P_DeathThink(mut player: *mut player_t) {
         (*player).viewheight = (6 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
     }
     (*player).deltaviewheight = 0 as ::core::ffi::c_int as fixed_t;
-    onground = ((*(*player).mo).z <= (*(*player).mo).floorz) as ::core::ffi::c_int as boolean;
+    GAME.p_user.onground = ((*(*player).mo).z <= (*(*player).mo).floorz) as ::core::ffi::c_int as boolean;
     P_CalcHeight(player);
     if !(*player).attacker.is_null() && (*player).attacker != (*player).mo {
         angle = R_PointToAngle2(
@@ -270,4 +269,15 @@ pub unsafe extern "C" fn P_PlayerThink(mut player: *mut player_t) {
     } else {
         (*player).fixedcolormap = 0 as ::core::ffi::c_int;
     };
+}
+
+pub struct PUserState {
+    pub onground: boolean,
+}
+impl PUserState {
+    pub const fn new() -> Self {
+        Self {
+            onground: 0,
+        }
+    }
 }
