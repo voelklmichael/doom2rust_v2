@@ -1,7 +1,7 @@
 use crate::types::*;
 
 pub struct DoomstatState {
-    pub gamedescription: *mut ::core::ffi::c_char,
+    pub gamedescription: &'static str,
     pub modifiedgame: boolean,
     pub gamemode: GameMode_t,
     pub gamemission: GameMission_t,
@@ -10,7 +10,7 @@ pub struct DoomstatState {
 impl DoomstatState {
     pub const fn new() -> Self {
         Self {
-            gamedescription: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+            gamedescription: "",
             modifiedgame: 0,
             gamemode: indetermined,
             gamemission: doom,

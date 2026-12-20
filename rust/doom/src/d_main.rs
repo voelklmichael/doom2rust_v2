@@ -397,54 +397,6 @@ pub unsafe extern "C" fn D_StartTitle(g: &mut GameState) {
     g.d_main.demosequence = -(1 as ::core::ffi::c_int);
     D_AdvanceDemo(g);
 }
-unsafe extern "C" fn GetGameName(g: &mut GameState, 
-    mut gamename: *mut ::core::ffi::c_char,
-) -> *mut ::core::ffi::c_char {
-    let mut i: size_t = 0;
-    let mut deh_sub: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    i = 0 as size_t;
-    while i
-        < (::core::mem::size_of::<[*mut ::core::ffi::c_char; 7]>() as usize)
-            .wrapping_div(::core::mem::size_of::<*mut ::core::ffi::c_char>() as usize)
-    {
-        deh_sub = g.d_main.banners[i as usize];
-        if deh_sub != g.d_main.banners[i as usize] {
-            let mut gamename_size: size_t = 0;
-            let mut version: ::core::ffi::c_int = 0;
-            gamename_size = crate::src::cstr::strlen(deh_sub).wrapping_add(10 as size_t);
-            gamename = Z_Malloc(g, 
-                gamename_size as ::core::ffi::c_int,
-                PU_STATIC as ::core::ffi::c_int,
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-            ) as *mut ::core::ffi::c_char;
-            version = G_VanillaVersionCode(g);
-            crate::src::m_misc::M_snprintf_str(
-                gamename,
-                gamename_size,
-                &crate::src::cstr::format_c(deh_sub, &[
-                    crate::src::cstr::CArg::Int(version / 100 as ::core::ffi::c_int),
-                    crate::src::cstr::CArg::Int(version % 100 as ::core::ffi::c_int),
-                ]),
-            );
-            while *gamename.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
-                != '\0' as i32
-                && crate::src::cstr::isspace(*gamename.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
-            {
-                ::core::ptr::copy((gamename.offset(1 as ::core::ffi::c_int as isize) as *const ::core::ffi::c_void) as *const u8, (gamename as *mut ::core::ffi::c_void) as *mut u8, (gamename_size.wrapping_sub(1 as size_t)) as usize);
-            }
-            while *gamename.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
-                != '\0' as i32
-                && crate::src::cstr::isspace(*gamename.offset(crate::src::cstr::strlen(gamename).wrapping_sub(1 as size_t) as isize) as ::core::ffi::c_int)
-            {
-                *gamename.offset(crate::src::cstr::strlen(gamename).wrapping_sub(1 as size_t) as isize) =
-                    '\0' as i32 as ::core::ffi::c_char;
-            }
-            return gamename;
-        }
-        i = i.wrapping_add(1);
-    }
-    return gamename;
-}
 unsafe extern "C" fn SetMissionForPackName(g: &mut GameState, mut pack_name: *mut ::core::ffi::c_char) {
     let mut i: ::core::ffi::c_int = 0;
     static mut packs: [C2RustUnnamed_4ec6a346; 3] = [
@@ -546,119 +498,36 @@ pub unsafe extern "C" fn D_IdentifyVersion(g: &mut GameState) {
         }
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_SetGameDescription(g: &mut GameState) {
-    let mut is_freedoom: boolean = (W_CheckNumForName(g, "FREEDOOM") >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int
-        as boolean;
-    let mut is_freedm: boolean = (W_CheckNumForName(g, "FREEDM") >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
-    g.doomstat.gamedescription =
-        b"Unknown\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
-    if (if g.doomstat.gamemission as ::core::ffi::c_uint
-        == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
-    {
-        doom as ::core::ffi::c_int as ::core::ffi::c_uint
+pub unsafe fn D_SetGameDescription(g: &mut GameState) {
+    let is_freedoom = W_CheckNumForName(g, "FREEDOOM") >= 0;
+    let is_freedm = W_CheckNumForName(g, "FREEDM") >= 0;
+    g.doomstat.gamedescription = "Unknown";
+    // Chex Quest plays as Doom, Hacx as Doom II.
+    let mission = if g.doomstat.gamemission == pack_chex {
+        doom
+    } else if g.doomstat.gamemission == pack_hacx {
+        doom2
     } else {
-        (if g.doomstat.gamemission as ::core::ffi::c_uint
-            == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
-        {
-            doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
-        } else {
-            g.doomstat.gamemission as ::core::ffi::c_uint
-        })
-    }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
-    {
-        if is_freedoom != 0 {
-            g.doomstat.gamedescription = GetGameName(g, 
-                b"Freedoom: Phase 1\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char,
-            );
-        } else if g.doomstat.gamemode as ::core::ffi::c_uint
-            == retail as ::core::ffi::c_int as ::core::ffi::c_uint
-        {
-            g.doomstat.gamedescription = GetGameName(g, 
-                b"The Ultimate DOOM\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char,
-            );
-        } else if g.doomstat.gamemode as ::core::ffi::c_uint
-            == registered as ::core::ffi::c_int as ::core::ffi::c_uint
-        {
-            g.doomstat.gamedescription = GetGameName(g, 
-                b"DOOM Registered\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char,
-            );
-        } else if g.doomstat.gamemode as ::core::ffi::c_uint
-            == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
-        {
-            g.doomstat.gamedescription = GetGameName(g, 
-                b"DOOM Shareware\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char,
-            );
+        g.doomstat.gamemission
+    };
+    if mission == doom {
+        if is_freedoom {
+            g.doomstat.gamedescription = "Freedoom: Phase 1";
+        } else if g.doomstat.gamemode == retail {
+            g.doomstat.gamedescription = "The Ultimate DOOM";
+        } else if g.doomstat.gamemode == registered {
+            g.doomstat.gamedescription = "DOOM Registered";
+        } else if g.doomstat.gamemode == shareware {
+            g.doomstat.gamedescription = "DOOM Shareware";
         }
-    } else if is_freedoom != 0 {
-        if is_freedm != 0 {
-            g.doomstat.gamedescription = GetGameName(g, 
-                b"FreeDM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            );
-        } else {
-            g.doomstat.gamedescription = GetGameName(g, 
-                b"Freedoom: Phase 2\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char,
-            );
-        }
-    } else if (if g.doomstat.gamemission as ::core::ffi::c_uint
-        == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
-    {
-        doom as ::core::ffi::c_int as ::core::ffi::c_uint
-    } else {
-        (if g.doomstat.gamemission as ::core::ffi::c_uint
-            == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
-        {
-            doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
-        } else {
-            g.doomstat.gamemission as ::core::ffi::c_uint
-        })
-    }) == doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
-    {
-        g.doomstat.gamedescription = GetGameName(g, 
-            b"DOOM 2: Hell on Earth\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
-    } else if (if g.doomstat.gamemission as ::core::ffi::c_uint
-        == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
-    {
-        doom as ::core::ffi::c_int as ::core::ffi::c_uint
-    } else {
-        (if g.doomstat.gamemission as ::core::ffi::c_uint
-            == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
-        {
-            doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
-        } else {
-            g.doomstat.gamemission as ::core::ffi::c_uint
-        })
-    }) == pack_plut as ::core::ffi::c_int as ::core::ffi::c_uint
-    {
-        g.doomstat.gamedescription = GetGameName(g, 
-            b"DOOM 2: Plutonia Experiment\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
-    } else if (if g.doomstat.gamemission as ::core::ffi::c_uint
-        == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
-    {
-        doom as ::core::ffi::c_int as ::core::ffi::c_uint
-    } else {
-        (if g.doomstat.gamemission as ::core::ffi::c_uint
-            == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
-        {
-            doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
-        } else {
-            g.doomstat.gamemission as ::core::ffi::c_uint
-        })
-    }) == pack_tnt as ::core::ffi::c_int as ::core::ffi::c_uint
-    {
-        g.doomstat.gamedescription = GetGameName(g, 
-            b"DOOM 2: TNT - Evilution\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+    } else if is_freedoom {
+        g.doomstat.gamedescription = if is_freedm { "FreeDM" } else { "Freedoom: Phase 2" };
+    } else if mission == doom2 {
+        g.doomstat.gamedescription = "DOOM 2: Hell on Earth";
+    } else if mission == pack_plut {
+        g.doomstat.gamedescription = "DOOM 2: Plutonia Experiment";
+    } else if mission == pack_tnt {
+        g.doomstat.gamedescription = "DOOM 2: TNT - Evilution";
     }
 }
 unsafe extern "C" fn D_AddFile(g: &mut GameState, mut filename: *mut ::core::ffi::c_char) -> boolean {
@@ -666,27 +535,6 @@ unsafe extern "C" fn D_AddFile(g: &mut GameState, mut filename: *mut ::core::ffi
     ::std::print!(" adding {}\n", ::std::ffi::CStr::from_ptr(filename).to_string_lossy());
     handle = W_AddFile(g, filename);
     return (handle != NULL_0 as *mut wad_file_t) as ::core::ffi::c_int as boolean;
-}
-#[no_mangle]
-pub unsafe extern "C" fn PrintDehackedBanners(g: &mut GameState) {
-    let mut i: size_t = 0;
-    i = 0 as size_t;
-    while i
-        < (::core::mem::size_of::<[*mut ::core::ffi::c_char; 3]>() as usize)
-            .wrapping_div(::core::mem::size_of::<*mut ::core::ffi::c_char>() as usize)
-    {
-        let mut deh_s: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-        deh_s = g.d_main.copyright_banners[i as usize];
-        if deh_s != g.d_main.copyright_banners[i as usize] {
-            ::std::print!("{}", ::std::ffi::CStr::from_ptr(deh_s).to_string_lossy());
-            if *deh_s.offset(crate::src::cstr::strlen(deh_s).wrapping_sub(1 as size_t) as isize) as ::core::ffi::c_int
-                != '\n' as i32
-            {
-                ::std::print!("\n");
-            }
-        }
-        i = i.wrapping_add(1);
-    }
 }
 unsafe extern "C" fn InitGameVersion(g: &mut GameState) {
     let mut p: ::core::ffi::c_int = 0;
@@ -796,7 +644,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         Some(D_Endoom as unsafe extern "C" fn(&mut GameState) -> ()),
         false_0 as boolean,
     );
-    I_PrintBanner(PACKAGE_STRING.as_ptr() as *mut ::core::ffi::c_char);
+    I_PrintBanner(crate::src::cstr::as_str(PACKAGE_STRING.as_ptr()));
     ::std::print!("Z_Init: Init zone memory allocation daemon. \n");
     Z_Init(g);
     g.d_main.nomonsters = M_CheckParm(g, "-nomonsters") as boolean;
@@ -972,7 +820,6 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         ::std::print!(" WARNING: The loaded WAD file contains modified sprites or\n floor textures. You may want to use the '-merge' command\n line option instead of '-file'.\n");
     }
     I_PrintStartupBanner(g.doomstat.gamedescription);
-    PrintDehackedBanners(g);
     if W_CheckNumForName(g, "FREEDOOM") >= 0 as ::core::ffi::c_int
         && W_CheckNumForName(g, "FREEDM") < 0 as ::core::ffi::c_int
     {
@@ -1135,10 +982,8 @@ pub struct DMainState {
     pub demosequence: ::core::ffi::c_int,
     pub pagetic: ::core::ffi::c_int,
     pub pagename: *mut ::core::ffi::c_char,
-    pub banners: [*mut ::core::ffi::c_char; 7],
-    pub title: [::core::ffi::c_char; 128],
-    pub copyright_banners: [*mut ::core::ffi::c_char; 3],
-    pub gameversions: [C2RustUnnamed_5521963f; 10],
+        pub title: [::core::ffi::c_char; 128],
+        pub gameversions: [C2RustUnnamed_5521963f; 10],
     pub nomonsters: boolean,
 }
 impl DMainState {
@@ -1165,31 +1010,7 @@ impl DMainState {
             demosequence: 0,
             pagetic: 0,
             pagename: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
-            banners: [
-    b"                         DOOM 2: Hell on Earth v%i.%i                           \0"
-        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"                            DOOM Shareware Startup v%i.%i                           \0"
-        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"                            DOOM Registered Startup v%i.%i                           \0"
-        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"                          DOOM System Startup v%i.%i                          \0" as *const u8
-        as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"                         The Ultimate DOOM Startup v%i.%i                        \0"
-        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"                     DOOM 2: TNT - Evilution v%i.%i                           \0" as *const u8
-        as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"                   DOOM 2: Plutonia Experiment v%i.%i                           \0"
-        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-],
             title: [0; 128],
-            copyright_banners: [
-    b"===========================================================================\nATTENTION:  This version of DOOM has been modified.  If you would like to\nget a copy of the original game, call 1-800-IDGAMES or see the readme file.\n        You will not receive technical support for modified games.\n                      press enter to continue\n===========================================================================\n\0"
-        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"===========================================================================\n                 Commercial product - do not distribute!\n         Please report software piracy to the SPA: 1-800-388-PIR8\n===========================================================================\n\0"
-        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"===========================================================================\n                                Shareware!\n===========================================================================\n\0"
-        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-],
             gameversions: [
     C2RustUnnamed_5521963f {
         description: b"Doom 1.666\0" as *const u8 as *const ::core::ffi::c_char

@@ -275,8 +275,7 @@ pub unsafe extern "C" fn I_GetPaletteIndex(
 pub unsafe extern "C" fn I_BeginRead() {}
 #[no_mangle]
 pub unsafe extern "C" fn I_EndRead() {}
-#[no_mangle]
-pub unsafe extern "C" fn I_SetWindowTitle(mut title: *mut ::core::ffi::c_char) {
+pub fn I_SetWindowTitle(title: &str) {
     DG_SetWindowTitle(title);
 }
 #[no_mangle]
