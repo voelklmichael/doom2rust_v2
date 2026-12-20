@@ -9,7 +9,6 @@ use crate::src::z_zone::{Z_ChangeTag2, Z_ChangeUser, Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
 extern "C" {
     fn __ctype_toupper_loc() -> *mut *const __int32_t;
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn calloc(__nmemb: size_t, __size: size_t) -> *mut ::core::ffi::c_void;
     fn free(__ptr: *mut ::core::ffi::c_void);
     fn memcpy(
@@ -145,10 +144,7 @@ pub unsafe extern "C" fn W_AddFile(g: &mut GameState, mut filename: *mut ::core:
     let mut newnumlumps: ::core::ffi::c_int = 0;
     wad_file = W_OpenFile(g, filename);
     if wad_file.is_null() {
-        printf(
-            b" couldn't open %s\n\0" as *const u8 as *const ::core::ffi::c_char,
-            filename,
-        );
+        ::std::print!(" couldn't open {}\n", ::std::ffi::CStr::from_ptr(filename).to_string_lossy());
         return ::core::ptr::null_mut::<wad_file_t>();
     }
     newnumlumps = numlumps as ::core::ffi::c_int;

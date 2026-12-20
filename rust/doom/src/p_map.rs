@@ -16,11 +16,6 @@ use crate::src::s_sound::{S_StartSound};
 use crate::src::game::{GameState};
 extern "C" {
     static mut stderr: *mut FILE;
-    fn fprintf(
-        __stream: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
 }
 #[no_mangle]
@@ -1013,12 +1008,7 @@ unsafe extern "C" fn SpechitOverrun(g: &mut GameState, mut ld: *mut line_t) {
             g.p_map.nofit = addr as boolean;
         }
         _ => {
-            fprintf(
-                stderr,
-                b"SpechitOverrun: Warning: unable to emulatean overrun where numspechit=%i\n\0"
-                    as *const u8 as *const ::core::ffi::c_char,
-                g.p_map.numspechit,
-            );
+            ::std::eprint!("SpechitOverrun: Warning: unable to emulatean overrun where numspechit={}\n", g.p_map.numspechit);
         }
     };
 }

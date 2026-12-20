@@ -7,7 +7,6 @@ extern "C" {
         __format: *const ::core::ffi::c_char,
         ...
     ) -> ::core::ffi::c_int;
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn Z_ClearZone(mut zone: *mut memzone_t) {
@@ -196,50 +195,26 @@ pub unsafe extern "C" fn Z_DumpHeap(g: &mut GameState,
     mut hightag: ::core::ffi::c_int,
 ) {
     let mut block: *mut memblock_t = ::core::ptr::null_mut::<memblock_t>();
-    printf(
-        b"zone size: %i  location: %p\n\0" as *const u8 as *const ::core::ffi::c_char,
-        (*g.z_zone.mainzone).size,
-        g.z_zone.mainzone,
-    );
-    printf(
-        b"tag range: %i to %i\n\0" as *const u8 as *const ::core::ffi::c_char,
-        lowtag,
-        hightag,
-    );
+    ::std::print!("zone size: {} location: {:p}\n", (*g.z_zone.mainzone).size, g.z_zone.mainzone);
+    ::std::print!("tag range: {} to {}\n", lowtag, hightag);
     block = (*g.z_zone.mainzone).blocklist.next as *mut memblock_t;
     loop {
         if (*block).tag >= lowtag && (*block).tag <= hightag {
-            printf(
-                b"block:%p    size:%7i    user:%p    tag:%3i\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-                block,
-                (*block).size,
-                (*block).user,
-                (*block).tag,
-            );
+            ::std::print!("block:{:p} size:{:7} user:{:p} tag:{:3}\n", block, (*block).size, (*block).user, (*block).tag);
         }
         if (*block).next == &raw mut (*g.z_zone.mainzone).blocklist {
             break;
         }
         if (block as *mut byte).offset((*block).size as isize) != (*block).next as *mut byte {
-            printf(
-                b"ERROR: block size does not touch the next block\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-            );
+            ::std::print!("ERROR: block size does not touch the next block\n");
         }
         if (*(*block).next).prev != block {
-            printf(
-                b"ERROR: next block doesn't have proper back link\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-            );
+            ::std::print!("ERROR: next block doesn't have proper back link\n");
         }
         if (*block).tag == PU_FREE as ::core::ffi::c_int
             && (*(*block).next).tag == PU_FREE as ::core::ffi::c_int
         {
-            printf(
-                b"ERROR: two consecutive free blocks\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-            );
+            ::std::print!("ERROR: two consecutive free blocks\n");
         }
         block = (*block).next as *mut memblock_t;
     }

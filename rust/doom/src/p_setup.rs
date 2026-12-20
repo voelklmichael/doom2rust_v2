@@ -16,11 +16,6 @@ use crate::src::z_zone::{Z_FreeTags, Z_Malloc};
 use crate::src::game::{GameState};
 extern "C" {
     static mut stderr: *mut FILE;
-    fn fprintf(
-        __stream: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
     fn snprintf(
         __s: *mut ::core::ffi::c_char,
         __maxlen: size_t,
@@ -739,13 +734,7 @@ unsafe extern "C" fn PadRejectArray(g: &mut GameState, mut array: *mut byte, mut
         i = i.wrapping_add(1);
     }
     if len as usize > ::core::mem::size_of::<[::core::ffi::c_uint; 4]>() as usize {
-        fprintf(
-            stderr,
-            b"PadRejectArray: REJECT lump too short to pad! (%i > %i)\n\0" as *const u8
-                as *const ::core::ffi::c_char,
-            len,
-            ::core::mem::size_of::<[::core::ffi::c_uint; 4]>() as ::core::ffi::c_int,
-        );
+        ::std::eprint!("PadRejectArray: REJECT lump too short to pad! ({} > {})\n", len, ::core::mem::size_of::<[::core::ffi::c_uint; 4]>() as ::core::ffi::c_int);
         if M_CheckParm(g, 
             b"-reject_pad_with_ff\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,

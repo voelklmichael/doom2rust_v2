@@ -14,7 +14,6 @@ extern "C" {
         __c: ::core::ffi::c_int,
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_GetMakeTic(g: &mut GameState) -> ::core::ffi::c_int {
@@ -109,7 +108,7 @@ unsafe extern "C" fn D_Disconnected(g: &mut GameState) {
                 as *mut ::core::ffi::c_char,
         );
     }
-    printf(b"Disconnected from server.\n\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!("Disconnected from server.\n");
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_ReceiveTic(g: &mut GameState, mut ticcmds: *mut ticcmd_t, mut players_mask: *mut boolean) {
