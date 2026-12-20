@@ -8,7 +8,7 @@ use crate::src::doomstat::{gamedescription, gamemission, gamemode, gameversion, 
 use crate::src::f_finale::{F_Drawer};
 use crate::src::f_wipe::{wipe_EndScreen, wipe_ScreenWipe, wipe_StartScreen};
 use crate::src::g_game::{G_BeginRecording, G_CheckDemoStatus, G_DeferedPlayDemo, G_InitNew, G_LoadGame, G_RecordDemo, G_Responder, G_TimeDemo, G_VanillaVersionCode, consoleplayer, deathmatch, demoplayback, demorecording, displayplayer, gameaction, gamestate, netgame, nodrawers, paused, players, singledemo, testcontrols, testcontrols_mousespeed, timelimit, usergame, vanilla_demo_limit, vanilla_savegame_limit, viewactive};
-use crate::src::hu_stuff::{HU_Drawer, HU_Erase, HU_Init, chat_macros};
+use crate::src::hu_stuff::{HU_Drawer, HU_Erase, HU_Init};
 use crate::src::i_endoom::{I_Endoom};
 use crate::src::i_joystick::{I_BindJoystickVariables, I_InitJoystick};
 use crate::src::i_sound::{I_BindSoundVariables, I_InitMusic, I_InitSound};
@@ -377,7 +377,7 @@ pub unsafe extern "C" fn D_BindVariables() {
         );
         M_BindVariable(
             &raw mut buf as *mut ::core::ffi::c_char,
-            (&raw mut chat_macros as *mut *mut ::core::ffi::c_char).offset(i as isize)
+            (&raw mut GAME.hu_stuff.chat_macros as *mut *mut ::core::ffi::c_char).offset(i as isize)
                 as *mut *mut ::core::ffi::c_char as *mut ::core::ffi::c_void,
         );
         i += 1;

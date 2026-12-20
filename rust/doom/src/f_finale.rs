@@ -3,7 +3,6 @@ use crate::src::am_map::{automapactive};
 use crate::src::d_main::{wipegamestate};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{gameaction, gameepisode, gamemap, gamestate, players, viewactive};
-use crate::src::hu_stuff::{hu_font};
 use crate::src::i_video::{I_VideoBuffer};
 use crate::src::info::{mobjinfo, states};
 use crate::src::r_data::{firstspritelump};
@@ -253,11 +252,11 @@ pub unsafe extern "C" fn F_TextWrite() {
             if c < 0 as ::core::ffi::c_int || c > HU_FONTSIZE {
                 cx += 4 as ::core::ffi::c_int;
             } else {
-                w = (*hu_font[c as usize]).width as ::core::ffi::c_int;
+                w = (*GAME.hu_stuff.hu_font[c as usize]).width as ::core::ffi::c_int;
                 if cx + w > SCREENWIDTH {
                     break;
                 }
-                V_DrawPatch(cx, cy, hu_font[c as usize]);
+                V_DrawPatch(cx, cy, GAME.hu_stuff.hu_font[c as usize]);
                 cx += w;
             }
         }
@@ -536,7 +535,7 @@ pub unsafe extern "C" fn F_CastPrint(mut text: *mut ::core::ffi::c_char) {
         if c < 0 as ::core::ffi::c_int || c > HU_FONTSIZE {
             width += 4 as ::core::ffi::c_int;
         } else {
-            w = (*hu_font[c as usize]).width as ::core::ffi::c_int;
+            w = (*GAME.hu_stuff.hu_font[c as usize]).width as ::core::ffi::c_int;
             width += w;
         }
     }
@@ -571,8 +570,8 @@ pub unsafe extern "C" fn F_CastPrint(mut text: *mut ::core::ffi::c_char) {
         if c < 0 as ::core::ffi::c_int || c > HU_FONTSIZE {
             cx += 4 as ::core::ffi::c_int;
         } else {
-            w = (*hu_font[c as usize]).width as ::core::ffi::c_int;
-            V_DrawPatch(cx, 180 as ::core::ffi::c_int, hu_font[c as usize]);
+            w = (*GAME.hu_stuff.hu_font[c as usize]).width as ::core::ffi::c_int;
+            V_DrawPatch(cx, 180 as ::core::ffi::c_int, GAME.hu_stuff.hu_font[c as usize]);
             cx += w;
         }
     }

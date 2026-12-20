@@ -84,8 +84,8 @@ def find_static_defs(text):
 def extern_decls(text):
     """name -> (start, end) of single-line static declarations inside `extern "C" { }` blocks."""
     res = {}
-    for blk in re.finditer(r'^extern "C" \{\n.*?^\}\n', text, re.M | re.S):
-        for m in re.finditer(r'^    (?:pub )?static (?:mut )?(\w+): [^\n]*;\n', blk.group(), re.M):
+    for blk in re.finditer(r'^( *)extern "C" \{\n.*?^\1\}\n', text, re.M | re.S):
+        for m in re.finditer(r'^%s    (?:pub )?static (?:mut )?(\w+): [^\n]*;\n' % blk.group(1), blk.group(), re.M):
             res[m.group(1)] = (blk.start() + m.start(), blk.start() + m.end())
     return res
 
@@ -192,7 +192,7 @@ def main():
                 continue
             if nxt and nxt[1] == ':' : refuse(s, 'binding/field `%s:` in %s' % (s, p.name)); continue
             if nxt and nxt[1] == '@': refuse(s, 'pattern binding in ' + p.name); continue
-            if prev and prev[1] == 'mut' and i >= 2 and toks[i - 2][1] in ('&', 'raw', '&&'): prev = None
+            if prev and prev[1] in ('mut', 'const') and i >= 2 and toks[i - 2][1] in ('&', 'raw', '&&'): prev = None
             if prev and prev[1] in ('let', 'mut', 'ref', 'for', 'fn', 'struct', 'enum', 'const', 'static', 'type', 'union', 'mod', 'as'):
                 if not (prev[1] == 'as'): refuse(s, 'binding `%s %s` in %s' % (prev[1], s, p.name)); continue
             if prev and prev[1] == '|' and nxt and nxt[1] in ('|', ','): refuse(s, 'closure param in ' + p.name); continue
@@ -235,7 +235,7 @@ def main():
             t = files[p]
             for a, b, r in sorted(es, key=lambda e: (e[0], e[1]), reverse=True):
                 t = t[:a] + r + t[b:]
-            t = re.sub(r'^extern "C" \{\n\}\n', '', t, flags=re.M) if p != mpath else t
+            t = re.sub(r'^( *)extern "C" \{\n\1\}\n', '', t, flags=re.M) if p != mpath else t
             if p in needs_game and 'use crate::src::game::GAME;' not in t:
                 ms = list(re.finditer(r'^use [^;]*;\n', t, re.M))
                 line = 'use crate::src::game::GAME;\n'

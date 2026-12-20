@@ -4,7 +4,6 @@ use crate::src::d_loop::{gametic};
 use crate::src::d_main::{D_StartTitle, devparm};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot, consoleplayer, demoplayback, gamestate, netgame, players, testcontrols, usergame};
-use crate::src::hu_stuff::{chat_on, hu_font, message_dontfuckwithme};
 use crate::src::i_system::{I_Error, I_Quit};
 use crate::src::i_timer::{I_GetTime, I_WaitVBL};
 use crate::src::i_video::{I_SetPalette, usegamma};
@@ -1181,7 +1180,7 @@ pub unsafe extern "C" fn M_ChangeMessages(mut choice: ::core::ffi::c_int) {
         players[consoleplayer as usize].message =
             b"Messages ON\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     }
-    message_dontfuckwithme = true_0 as boolean;
+    GAME.hu_stuff.message_dontfuckwithme = true_0 as boolean;
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_EndGameResponse(mut key: ::core::ffi::c_int) {
@@ -1504,7 +1503,7 @@ pub unsafe extern "C" fn M_StringWidth(mut string: *mut ::core::ffi::c_char) -> 
         if c < 0 as ::core::ffi::c_int || c >= HU_FONTSIZE {
             w += 4 as ::core::ffi::c_int;
         } else {
-            w += (*hu_font[c as usize]).width as ::core::ffi::c_int;
+            w += (*GAME.hu_stuff.hu_font[c as usize]).width as ::core::ffi::c_int;
         }
         i = i.wrapping_add(1);
     }
@@ -1517,7 +1516,7 @@ pub unsafe extern "C" fn M_StringHeight(
     let mut i: size_t = 0;
     let mut h: ::core::ffi::c_int = 0;
     let mut height: ::core::ffi::c_int =
-        (*hu_font[0 as ::core::ffi::c_int as usize]).height as ::core::ffi::c_int;
+        (*GAME.hu_stuff.hu_font[0 as ::core::ffi::c_int as usize]).height as ::core::ffi::c_int;
     h = height;
     i = 0 as size_t;
     while i < strlen(string) {
@@ -1576,11 +1575,11 @@ pub unsafe extern "C" fn M_WriteText(
             if c < 0 as ::core::ffi::c_int || c >= HU_FONTSIZE {
                 cx += 4 as ::core::ffi::c_int;
             } else {
-                w = (*hu_font[c as usize]).width as ::core::ffi::c_int;
+                w = (*GAME.hu_stuff.hu_font[c as usize]).width as ::core::ffi::c_int;
                 if cx + w > SCREENWIDTH {
                     break;
                 }
-                V_DrawPatchDirect(cx, cy, hu_font[c as usize]);
+                V_DrawPatchDirect(cx, cy, GAME.hu_stuff.hu_font[c as usize]);
                 cx += w;
             }
         }
@@ -1805,14 +1804,14 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
     }
     if menuactive == 0 {
         if key == key_menu_decscreen {
-            if automapactive != 0 || chat_on != 0 {
+            if automapactive != 0 || GAME.hu_stuff.chat_on != 0 {
                 return false_0 as boolean;
             }
             M_SizeDisplay(0 as ::core::ffi::c_int);
             S_StartSound(NULL, sfx_stnmov as ::core::ffi::c_int);
             return true_0 as boolean;
         } else if key == key_menu_incscreen {
-            if automapactive != 0 || chat_on != 0 {
+            if automapactive != 0 || GAME.hu_stuff.chat_on != 0 {
                 return false_0 as boolean;
             }
             M_SizeDisplay(1 as ::core::ffi::c_int);
@@ -2079,7 +2078,7 @@ pub unsafe extern "C" fn M_Drawer() {
                 &raw mut string as *mut ::core::ffi::c_char,
             );
             y = (y as ::core::ffi::c_int
-                + (*hu_font[0 as ::core::ffi::c_int as usize]).height as ::core::ffi::c_int)
+                + (*GAME.hu_stuff.hu_font[0 as ::core::ffi::c_int as usize]).height as ::core::ffi::c_int)
                 as ::core::ffi::c_short;
         }
         return;
