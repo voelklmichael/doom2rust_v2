@@ -32,6 +32,7 @@ use crate::src::r_segs::RSegsState;
 use crate::src::doomgeneric_headless::DoomgenericHeadlessState;
 use crate::src::i_timer::ITimerState;
 use crate::src::m_config::MConfigState;
+use crate::src::p_maputl::PMaputlState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -66,6 +67,7 @@ pub struct GameState {
     pub doomgeneric_headless: DoomgenericHeadlessState,
     pub i_timer: ITimerState,
     pub m_config: MConfigState,
+    pub p_maputl: PMaputlState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -102,6 +104,7 @@ impl GameState {
             doomgeneric_headless: DoomgenericHeadlessState::new(),
             i_timer: ITimerState::new(),
             m_config: MConfigState::new(),
+            p_maputl: PMaputlState::new(),
         }
     }
 }

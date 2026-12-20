@@ -6,7 +6,7 @@ use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::m_misc::{M_StrToInt};
 use crate::src::m_random::{P_Random};
 use crate::src::p_inter::{P_DamageMobj, P_TouchSpecialThing};
-use crate::src::p_maputl::{P_AproxDistance, P_BlockLinesIterator, P_BlockThingsIterator, P_BoxOnLineSide, P_LineOpening, P_PathTraverse, P_PointOnLineSide, P_SetThingPosition, P_UnsetThingPosition, lowfloor, openbottom, openrange, opentop, trace};
+use crate::src::p_maputl::{P_AproxDistance, P_BlockLinesIterator, P_BlockThingsIterator, P_BoxOnLineSide, P_LineOpening, P_PathTraverse, P_PointOnLineSide, P_SetThingPosition, P_UnsetThingPosition, lowfloor, openbottom, openrange, opentop};
 use crate::src::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnBlood, P_SpawnMobj, P_SpawnPuff, P_SubstNullMobj};
 use crate::src::p_setup::{bmaporgx, bmaporgy, lines};
 use crate::src::p_sight::{P_CheckSight};
@@ -753,8 +753,8 @@ pub unsafe extern "C" fn PTR_ShootTraverse(mut in_0: *mut intercept_t) -> boolea
             }
         }
         frac = (*in_0).frac - FixedDiv(4 as fixed_t * FRACUNIT, attackrange);
-        x = trace.x + FixedMul(trace.dx, frac);
-        y = trace.y + FixedMul(trace.dy, frac);
+        x = GAME.p_maputl.trace.x + FixedMul(GAME.p_maputl.trace.dx, frac);
+        y = GAME.p_maputl.trace.y + FixedMul(GAME.p_maputl.trace.dy, frac);
         z = shootz + FixedMul(aimslope, FixedMul(frac, attackrange));
         if (*(*li).frontsector).ceilingpic as ::core::ffi::c_int == skyflatnum {
             if z > (*(*li).frontsector).ceilingheight {
@@ -786,8 +786,8 @@ pub unsafe extern "C" fn PTR_ShootTraverse(mut in_0: *mut intercept_t) -> boolea
             return true_0 as boolean;
         }
         frac = (*in_0).frac - FixedDiv(10 as fixed_t * FRACUNIT, attackrange);
-        x = trace.x + FixedMul(trace.dx, frac);
-        y = trace.y + FixedMul(trace.dy, frac);
+        x = GAME.p_maputl.trace.x + FixedMul(GAME.p_maputl.trace.dx, frac);
+        y = GAME.p_maputl.trace.y + FixedMul(GAME.p_maputl.trace.dy, frac);
         z = shootz + FixedMul(aimslope, FixedMul(frac, attackrange));
         if (*(*in_0).d.thing).flags & MF_NOBLOOD as ::core::ffi::c_int != 0 {
             P_SpawnPuff(x, y, z);
