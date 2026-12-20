@@ -13,8 +13,7 @@ pub unsafe extern "C" fn W_ParseCommandLine(g: &mut GameState) -> boolean {
         loop {
             p += 1;
             if !(p != g.m_argv.myargc
-                && *(g.m_argv.arg(p)).offset(0 as ::core::ffi::c_int as isize)
-                    as ::core::ffi::c_int
+                && g.m_argv.first_byte(p)
                     != '-' as i32)
             {
                 break;
