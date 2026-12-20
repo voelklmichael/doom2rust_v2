@@ -875,11 +875,7 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
                 P_AddThinker(g, &raw mut (*mobj).thinker);
             }
             _ => {
-                I_Error(g, 
-                    b"Unknown tclass %i in savegame\0" as *const u8 as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char,
-                    tclass as ::core::ffi::c_int,
-                );
+                I_Error(g, &::std::format!("Unknown tclass {} in savegame", tclass as ::core::ffi::c_int));
             }
         }
     }
@@ -1109,12 +1105,7 @@ pub unsafe extern "C" fn P_UnArchiveSpecials(g: &mut GameState) {
                 P_AddThinker(g, &raw mut (*glow).thinker);
             }
             _ => {
-                I_Error(g, 
-                    b"P_UnarchiveSpecials:Unknown tclass %i in savegame\0" as *const u8
-                        as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char,
-                    tclass as ::core::ffi::c_int,
-                );
+                I_Error(g, &::std::format!("P_UnarchiveSpecials:Unknown tclass {} in savegame", tclass as ::core::ffi::c_int));
             }
         }
     }

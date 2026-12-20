@@ -212,11 +212,7 @@ pub unsafe extern "C" fn S_StartSound(g: &mut GameState,
     origin = origin_p as *mut mobj_t;
     volume = g.s_sound.snd_SfxVolume;
     if sfx_id < 1 as ::core::ffi::c_int || sfx_id > NUMSFX as ::core::ffi::c_int {
-        I_Error(g, 
-            b"Bad sfx #: %d\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            sfx_id,
-        );
+        I_Error(g, &::std::format!("Bad sfx #: {}", sfx_id));
     }
     sfx = (&raw mut g.sounds.S_sfx as *mut sfxinfo_t).offset(sfx_id as isize) as *mut sfxinfo_t;
     if !(*sfx).link.is_null() {
@@ -335,22 +331,14 @@ pub unsafe extern "C" fn S_UpdateSounds(g: &mut GameState, mut listener: *mut mo
 #[no_mangle]
 pub unsafe extern "C" fn S_SetMusicVolume(g: &mut GameState, mut volume: ::core::ffi::c_int) {
     if volume < 0 as ::core::ffi::c_int || volume > 127 as ::core::ffi::c_int {
-        I_Error(g, 
-            b"Attempt to set music volume at %d\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            volume,
-        );
+        I_Error(g, &::std::format!("Attempt to set music volume at {}", volume));
     }
     I_SetMusicVolume(g, volume);
 }
 #[no_mangle]
 pub unsafe extern "C" fn S_SetSfxVolume(g: &mut GameState, mut volume: ::core::ffi::c_int) {
     if volume < 0 as ::core::ffi::c_int || volume > 127 as ::core::ffi::c_int {
-        I_Error(g, 
-            b"Attempt to set sfx volume at %d\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            volume,
-        );
+        I_Error(g, &::std::format!("Attempt to set sfx volume at {}", volume));
     }
     g.s_sound.snd_SfxVolume = volume;
 }
@@ -373,11 +361,7 @@ pub unsafe extern "C" fn S_ChangeMusic(g: &mut GameState,
         musicnum = mus_introa as ::core::ffi::c_int;
     }
     if musicnum <= mus_None as ::core::ffi::c_int || musicnum >= NUMMUSIC as ::core::ffi::c_int {
-        I_Error(g, 
-            b"Bad music number %d\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            musicnum,
-        );
+        I_Error(g, &::std::format!("Bad music number {}", musicnum));
     } else {
         music =
             (&raw mut g.sounds.S_music as *mut musicinfo_t).offset(musicnum as isize) as *mut musicinfo_t;

@@ -35,10 +35,7 @@ unsafe extern "C" fn ExtendLumpInfo(g: &mut GameState, mut newnumlumps: ::core::
         ::core::mem::size_of::<lumpinfo_t>() as size_t,
     ) as *mut lumpinfo_t;
     if newlumpinfo.is_null() {
-        I_Error(g, 
-            b"Couldn't realloc lumpinfo\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Couldn't realloc lumpinfo"));
     }
     i = 0 as ::core::ffi::c_uint;
     while i < numlumps && i < newnumlumps as ::core::ffi::c_uint {
@@ -121,12 +118,7 @@ pub unsafe extern "C" fn W_AddFile(g: &mut GameState, mut filename: *mut ::core:
                 4 as size_t,
             ) != 0
             {
-                I_Error(g, 
-                    b"Wad file %s doesn't have IWAD or PWAD id\n\0" as *const u8
-                        as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char,
-                    filename,
-                );
+                I_Error(g, &::std::format!("Wad file {} doesn't have IWAD or PWAD id\n", ::std::ffi::CStr::from_ptr(filename).to_string_lossy()));
             }
         }
         header.numlumps = header.numlumps;
@@ -219,22 +211,14 @@ pub unsafe extern "C" fn W_GetNumForName(g: &mut GameState, mut name: *mut ::cor
     let mut i: ::core::ffi::c_int = 0;
     i = W_CheckNumForName(g, name);
     if i < 0 as ::core::ffi::c_int {
-        I_Error(g, 
-            b"W_GetNumForName: %s not found!\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            name,
-        );
+        I_Error(g, &::std::format!("W_GetNumForName: {} not found!", ::std::ffi::CStr::from_ptr(name).to_string_lossy()));
     }
     return i;
 }
 #[no_mangle]
 pub unsafe extern "C" fn W_LumpLength(g: &mut GameState, mut lump: ::core::ffi::c_uint) -> ::core::ffi::c_int {
     if lump >= numlumps {
-        I_Error(g, 
-            b"W_LumpLength: %i >= numlumps\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            lump,
-        );
+        I_Error(g, &::std::format!("W_LumpLength: {} >= numlumps", lump));
     }
     return (*g.w_wad.lumpinfo.offset(lump as isize)).size;
 }
@@ -246,11 +230,7 @@ pub unsafe extern "C" fn W_ReadLump(g: &mut GameState,
     let mut c: ::core::ffi::c_int = 0;
     let mut l: *mut lumpinfo_t = ::core::ptr::null_mut::<lumpinfo_t>();
     if lump >= numlumps {
-        I_Error(g, 
-            b"W_ReadLump: %i >= numlumps\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            lump,
-        );
+        I_Error(g, &::std::format!("W_ReadLump: {} >= numlumps", lump));
     }
     l = g.w_wad.lumpinfo.offset(lump as isize);
     I_BeginRead();
@@ -261,13 +241,7 @@ pub unsafe extern "C" fn W_ReadLump(g: &mut GameState,
         (*l).size as size_t,
     ) as ::core::ffi::c_int;
     if c < (*l).size {
-        I_Error(g, 
-            b"W_ReadLump: only read %i of %i on lump %i\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            c,
-            (*l).size,
-            lump,
-        );
+        I_Error(g, &::std::format!("W_ReadLump: only read {} of {} on lump {}", c, (*l).size, lump));
     }
     I_EndRead();
 }
@@ -279,11 +253,7 @@ pub unsafe extern "C" fn W_CacheLumpNum(g: &mut GameState,
     let mut result: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut lump: *mut lumpinfo_t = ::core::ptr::null_mut::<lumpinfo_t>();
     if lumpnum as ::core::ffi::c_uint >= numlumps {
-        I_Error(g, 
-            b"W_CacheLumpNum: %i >= numlumps\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            lumpnum,
-        );
+        I_Error(g, &::std::format!("W_CacheLumpNum: {} >= numlumps", lumpnum));
     }
     lump = g.w_wad.lumpinfo.offset(lumpnum as isize) as *mut lumpinfo_t;
     if !(*(*lump).wad_file).mapped.is_null() {
@@ -318,11 +288,7 @@ pub unsafe extern "C" fn W_CacheLumpName(g: &mut GameState,
 pub unsafe extern "C" fn W_ReleaseLumpNum(g: &mut GameState, mut lumpnum: ::core::ffi::c_int) {
     let mut lump: *mut lumpinfo_t = ::core::ptr::null_mut::<lumpinfo_t>();
     if lumpnum as ::core::ffi::c_uint >= numlumps {
-        I_Error(g, 
-            b"W_ReleaseLumpNum: %i >= numlumps\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            lumpnum,
-        );
+        I_Error(g, &::std::format!("W_ReleaseLumpNum: {} >= numlumps", lumpnum));
     }
     lump = g.w_wad.lumpinfo.offset(lumpnum as isize) as *mut lumpinfo_t;
     if (*(*lump).wad_file).mapped.is_null() {
@@ -380,16 +346,7 @@ pub unsafe extern "C" fn W_CheckCorrectIWAD(g: &mut GameState, mut mission: Game
         {
             lumpnum = W_CheckNumForName(g.alias(), g.w_wad.unique_lumps[i as usize].lumpname);
             if lumpnum >= 0 as ::core::ffi::c_int {
-                I_Error(g.alias(), 
-                    b"\nYou are trying to use a %s IWAD file with the %s%s binary.\nThis isn't going to work.\nYou probably want to use the %s%s binary.\0"
-                        as *const u8 as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char,
-                    D_SuggestGameName(g.alias(), g.w_wad.unique_lumps[i as usize].mission, indetermined),
-                    PROGRAM_PREFIX.as_ptr(),
-                    D_GameMissionString(mission),
-                    PROGRAM_PREFIX.as_ptr(),
-                    D_GameMissionString(g.w_wad.unique_lumps[i as usize].mission),
-                );
+                I_Error(g.alias(), &::std::format!("\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.", ::std::ffi::CStr::from_ptr(D_SuggestGameName(g.alias(), g.w_wad.unique_lumps[i as usize].mission, indetermined)).to_string_lossy(), ::std::ffi::CStr::from_ptr(PROGRAM_PREFIX.as_ptr()).to_string_lossy(), ::std::ffi::CStr::from_ptr(D_GameMissionString(mission)).to_string_lossy(), ::std::ffi::CStr::from_ptr(PROGRAM_PREFIX.as_ptr()).to_string_lossy(), ::std::ffi::CStr::from_ptr(D_GameMissionString(g.w_wad.unique_lumps[i as usize].mission)).to_string_lossy()));
             }
         }
         i += 1;

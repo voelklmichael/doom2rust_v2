@@ -19,11 +19,7 @@ pub unsafe extern "C" fn P_GiveAmmo(g: &mut GameState,
         return false_0 as boolean;
     }
     if ammo as ::core::ffi::c_uint > NUMAMMO as ::core::ffi::c_int as ::core::ffi::c_uint {
-        I_Error(g, 
-            b"P_GiveAmmo: bad type %i\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            ammo as ::core::ffi::c_uint,
-        );
+        I_Error(g, &::std::format!("P_GiveAmmo: bad type {}", ammo as ::core::ffi::c_uint));
     }
     if (*player).ammo[ammo as usize] == (*player).maxammo[ammo as usize] {
         return false_0 as boolean;
@@ -610,10 +606,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
             sound = sfx_wpnup as ::core::ffi::c_int;
         }
         _ => {
-            I_Error(g, 
-                b"P_SpecialThing: Unknown gettable thing\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("P_SpecialThing: Unknown gettable thing"));
         }
     }
     if (*special).flags & MF_COUNTITEM as ::core::ffi::c_int != 0 {

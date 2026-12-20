@@ -43,7 +43,7 @@ pub unsafe extern "C" fn M_ReadFile(g: &mut GameState,
     let data = match ::std::fs::read(crate::src::cstr::to_path(name)) {
         Ok(d) => d,
         Err(_) => {
-            I_Error(g, b"Couldn't read file %s\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char, name);
+            I_Error(g, &::std::format!("Couldn't read file {}", ::std::ffi::CStr::from_ptr(name).to_string_lossy()));
             return 0;
         }
     };
@@ -157,11 +157,7 @@ pub unsafe extern "C" fn M_StringDuplicate(g: &mut GameState,
     let mut result: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     result = strdup(orig);
     if result.is_null() {
-        I_Error(g, 
-            b"Failed to duplicate string (length %i)\n\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            crate::src::cstr::strlen(orig),
-        );
+        I_Error(g, &::std::format!("Failed to duplicate string (length {})\n", crate::src::cstr::strlen(orig)));
     }
     return result;
 }
@@ -189,10 +185,7 @@ pub unsafe extern "C" fn M_StringReplace(g: &mut GameState,
     }
     result = malloc(result_len) as *mut ::core::ffi::c_char;
     if result.is_null() {
-        I_Error(g, 
-            b"M_StringReplace: Failed to allocate new string\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("M_StringReplace: Failed to allocate new string"));
         return ::core::ptr::null_mut::<::core::ffi::c_char>();
     }
     dst = result;
@@ -290,10 +283,7 @@ pub unsafe extern "C" fn M_StringJoin(g: &mut GameState,
     }
     result = malloc(result_len) as *mut ::core::ffi::c_char;
     if result.is_null() {
-        I_Error(g, 
-            b"M_StringJoin: Failed to allocate new string.\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("M_StringJoin: Failed to allocate new string."));
         return ::core::ptr::null_mut::<::core::ffi::c_char>();
     }
     M_StringCopy(result, s, result_len);

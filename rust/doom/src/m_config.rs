@@ -147,11 +147,7 @@ unsafe extern "C" fn GetDefaultForName(g: &mut GameState, mut name: *mut ::core:
         result = SearchCollection(&raw mut g.m_config.extra_defaults, name);
     }
     if result.is_null() {
-        I_Error(g, 
-            b"Unknown configuration variable: '%s'\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            name,
-        );
+        I_Error(g, &::std::format!("Unknown configuration variable: '{}'", ::std::ffi::CStr::from_ptr(name).to_string_lossy()));
     }
     return result;
 }

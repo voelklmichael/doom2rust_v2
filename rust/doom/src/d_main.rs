@@ -575,11 +575,7 @@ unsafe extern "C" fn SetMissionForPackName(g: &mut GameState, mut pack_name: *mu
         ::std::print!("\t{}\n", ::std::ffi::CStr::from_ptr(packs[i as usize].name).to_string_lossy());
         i += 1;
     }
-    I_Error(g, 
-        b"Unknown mission pack name: %s\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        pack_name,
-    );
+    I_Error(g, &::std::format!("Unknown mission pack name: {}", ::std::ffi::CStr::from_ptr(pack_name).to_string_lossy()));
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_IdentifyVersion(g: &mut GameState) {
@@ -608,10 +604,7 @@ pub unsafe extern "C" fn D_IdentifyVersion(g: &mut GameState) {
             }
         }
         if g.doomstat.gamemission as ::core::ffi::c_uint == none as ::core::ffi::c_int as ::core::ffi::c_uint {
-            I_Error(g, 
-                b"Unknown or invalid IWAD file.\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("Unknown or invalid IWAD file."));
         }
     }
     if (if g.doomstat.gamemission as ::core::ffi::c_uint
@@ -827,11 +820,7 @@ unsafe extern "C" fn InitGameVersion(g: &mut GameState) {
                 ::std::print!("\t{} ({})\n", ::std::ffi::CStr::from_ptr(g.d_main.gameversions[i as usize].cmdline).to_string_lossy(), ::std::ffi::CStr::from_ptr(g.d_main.gameversions[i as usize].description).to_string_lossy());
                 i += 1;
             }
-            I_Error(g.alias(), 
-                b"Unknown game version '%s'\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char,
-                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
-            );
+            I_Error(g.alias(), &::std::format!("Unknown game version '{}'", ::std::ffi::CStr::from_ptr(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize)).to_string_lossy()));
         }
     } else if g.doomstat.gamemission as ::core::ffi::c_uint
         == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -1000,10 +989,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         &raw mut g.doomstat.gamemission,
     );
     if g.d_main.iwadfile.is_null() {
-        I_Error(g, 
-            b"Game mode indeterminate.  No IWAD file was found.  Try\nspecifying one with the '-iwad' command line parameter.\n\0"
-                as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Game mode indeterminate. No IWAD file was found. Try\nspecifying one with the '-iwad' command line parameter.\n"));
     }
     g.doomstat.modifiedgame = false_0 as boolean;
     ::std::print!("W_Init: Init WADfiles.\n");
@@ -1098,10 +1084,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         let mut i: ::core::ffi::c_int = 0;
         if g.doomstat.gamemode as ::core::ffi::c_uint == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            I_Error(g, 
-                b"\nYou cannot -file with the shareware version. Register!\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("\nYou cannot -file with the shareware version. Register!"));
         }
         if g.doomstat.gamemode as ::core::ffi::c_uint
             == registered as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -1113,11 +1096,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
                         as *mut ::core::ffi::c_char,
                 ) < 0 as ::core::ffi::c_int
                 {
-                    I_Error(g, 
-                        b"\nThis is not the registered version.\0" as *const u8
-                            as *const ::core::ffi::c_char
-                            as *mut ::core::ffi::c_char,
-                    );
+                    I_Error(g, &::std::format!("\nThis is not the registered version."));
                 }
                 i += 1;
             }

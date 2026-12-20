@@ -589,13 +589,7 @@ pub unsafe extern "C" fn P_SpawnMapThing(g: &mut GameState, mut mthing: *mut map
         i += 1;
     }
     if i == NUMMOBJTYPES as ::core::ffi::c_int {
-        I_Error(g, 
-            b"P_SpawnMapThing: Unknown type %i at (%i, %i)\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            (*mthing).type_0 as ::core::ffi::c_int,
-            (*mthing).x as ::core::ffi::c_int,
-            (*mthing).y as ::core::ffi::c_int,
-        );
+        I_Error(g, &::std::format!("P_SpawnMapThing: Unknown type {} at ({}, {})", (*mthing).type_0 as ::core::ffi::c_int, (*mthing).x as ::core::ffi::c_int, (*mthing).y as ::core::ffi::c_int));
     }
     if g.g_game.deathmatch != 0 && g.info.mobjinfo[i as usize].flags & MF_NOTDMATCH as ::core::ffi::c_int != 0 {
         return;

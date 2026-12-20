@@ -677,13 +677,7 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
                     && g.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int
                         != (*cmd).consistancy as ::core::ffi::c_int
                 {
-                    I_Error(g.alias(), 
-                        b"consistency failure (%i should be %i)\0" as *const u8
-                            as *const ::core::ffi::c_char
-                            as *mut ::core::ffi::c_char,
-                        (*cmd).consistancy as ::core::ffi::c_int,
-                        g.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int,
-                    );
+                    I_Error(g.alias(), &::std::format!("consistency failure ({} should be {})", (*cmd).consistancy as ::core::ffi::c_int, g.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int));
                 }
                 if !g.g_game.players[i as usize].mo.is_null() {
                     g.g_game.consistancy[i as usize][buf as usize] = (*g.g_game.players[i as usize].mo).x as byte;
@@ -869,11 +863,7 @@ pub unsafe extern "C" fn G_CheckSpot(g: &mut GameState,
             ya = g.tables.finesine[an as usize];
         }
         _ => {
-            I_Error(g, 
-                b"G_CheckSpot: unexpected angle %d\n\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char,
-                an,
-            );
+            I_Error(g, &::std::format!("G_CheckSpot: unexpected angle {}\n", an));
             ya = 0 as ::core::ffi::c_int as fixed_t;
             xa = ya;
         }
@@ -900,11 +890,7 @@ pub unsafe extern "C" fn G_DeathMatchSpawnPlayer(g: &mut GameState, mut playernu
     selections = g.p_setup.deathmatch_p.offset_from(&raw mut g.p_setup.deathmatchstarts as *mut mapthing_t)
         as ::core::ffi::c_long as ::core::ffi::c_int;
     if selections < 4 as ::core::ffi::c_int {
-        I_Error(g, 
-            b"Only %i deathmatch spots, 4 required\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            selections,
-        );
+        I_Error(g, &::std::format!("Only {} deathmatch spots, 4 required", selections));
     }
     j = 0 as ::core::ffi::c_int;
     while j < 20 as ::core::ffi::c_int {
@@ -1200,10 +1186,7 @@ pub unsafe extern "C" fn G_DoLoadGame(g: &mut GameState) {
     P_UnArchiveThinkers(g);
     P_UnArchiveSpecials(g);
     if P_ReadSaveGameEOF(g) == 0 {
-        I_Error(g, 
-            b"Bad savegame\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Bad savegame"));
     }
     g.p_saveg.save_stream.take();
     if g.r_main.setsizeneeded != 0 {
@@ -1243,12 +1226,7 @@ pub unsafe extern "C" fn G_DoSaveGame(g: &mut GameState) {
         );
         g.p_saveg.save_stream = crate::src::p_saveg::SaveStream::open_write(&crate::src::cstr::to_path(recovery_savegame_file));
         if g.p_saveg.save_stream.is_none() {
-            I_Error(g, 
-                b"Failed to open either '%s' or '%s' to write savegame.\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-                temp_savegame_file,
-                recovery_savegame_file,
-            );
+            I_Error(g, &::std::format!("Failed to open either '{}' or '{}' to write savegame.", ::std::ffi::CStr::from_ptr(temp_savegame_file).to_string_lossy(), ::std::ffi::CStr::from_ptr(recovery_savegame_file).to_string_lossy()));
         }
     }
     g.p_saveg.savegame_error = false_0 as boolean;
@@ -1259,21 +1237,13 @@ pub unsafe extern "C" fn G_DoSaveGame(g: &mut GameState) {
     P_ArchiveSpecials(g);
     P_WriteSaveGameEOF(g);
     if g.g_game.vanilla_savegame_limit != 0 && g.p_saveg.save_stream.as_ref().map_or(0, |s| s.tell()) as ::core::ffi::c_long > SAVEGAMESIZE as ::core::ffi::c_long {
-        I_Error(g, 
-            b"Savegame buffer overrun\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Savegame buffer overrun"));
     }
     if let Some(s) = g.p_saveg.save_stream.take() {
         s.close();
     }
     if !recovery_savegame_file.is_null() {
-        I_Error(g, 
-            b"Failed to open savegame file '%s' for writing.\nBut your game has been saved to '%s' for recovery.\0"
-                as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            temp_savegame_file,
-            recovery_savegame_file,
-        );
+        I_Error(g, &::std::format!("Failed to open savegame file '{}' for writing.\nBut your game has been saved to '{}' for recovery.", ::std::ffi::CStr::from_ptr(temp_savegame_file).to_string_lossy(), ::std::ffi::CStr::from_ptr(recovery_savegame_file).to_string_lossy()));
     }
     let _ = ::std::fs::remove_file(crate::src::cstr::to_path(savegame_file));
     let _ = ::std::fs::rename(crate::src::cstr::to_path(temp_savegame_file), crate::src::cstr::to_path(savegame_file));
@@ -1564,10 +1534,7 @@ pub unsafe extern "C" fn G_RecordDemo(g: &mut GameState, mut name: *mut ::core::
 pub unsafe extern "C" fn G_VanillaVersionCode(g: &mut GameState) -> ::core::ffi::c_int {
     match g.doomstat.gameversion as ::core::ffi::c_uint {
         0 => {
-            I_Error(g, 
-                b"Doom 1.2 does not have a version code!\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("Doom 1.2 does not have a version code!"));
         }
         1 => {}
         2 => return 107 as ::core::ffi::c_int,
@@ -1767,13 +1734,7 @@ pub unsafe extern "C" fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
             / realtics as ::core::ffi::c_float;
         g.g_game.timingdemo = false_0 as boolean;
         g.g_game.demoplayback = false_0 as boolean;
-        I_Error(g.alias(), 
-            b"timed %i gametics in %i realtics (%f fps)\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            g.d_loop.gametic,
-            realtics,
-            fps as ::core::ffi::c_double,
-        );
+        I_Error(g.alias(), &::std::format!("timed {} gametics in {} realtics ({:.6} fps)", g.d_loop.gametic, realtics, fps as ::core::ffi::c_double));
     }
     if g.g_game.demoplayback != 0 {
         W_ReleaseLumpName(g.alias(), g.g_game.defdemoname);
@@ -1808,11 +1769,7 @@ pub unsafe extern "C" fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
         );
         Z_Free(g.alias(), g.g_game.demobuffer as *mut ::core::ffi::c_void);
         g.g_game.demorecording = false_0 as boolean;
-        I_Error(g.alias(), 
-            b"Demo %s recorded\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            g.g_game.demoname,
-        );
+        I_Error(g.alias(), &::std::format!("Demo {} recorded", ::std::ffi::CStr::from_ptr(g.g_game.demoname).to_string_lossy()));
     }
     return false_0 as boolean;
 }

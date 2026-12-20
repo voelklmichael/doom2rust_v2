@@ -158,12 +158,7 @@ pub unsafe extern "C" fn R_GenerateLookup(g: &mut GameState, mut texnum: ::core:
             if *g.r_data.texturecompositesize.offset(texnum as isize)
                 > 0x10000 as ::core::ffi::c_int - (*texture).height as ::core::ffi::c_int
             {
-                I_Error(g, 
-                    b"R_GenerateLookup: texture %i is >64k\0" as *const u8
-                        as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char,
-                    texnum,
-                );
+                I_Error(g, &::std::format!("R_GenerateLookup: texture {} is >64k", texnum));
             }
             *g.r_data.texturecompositesize.offset(texnum as isize) +=
                 (*texture).height as ::core::ffi::c_int;
@@ -379,10 +374,7 @@ pub unsafe extern "C" fn R_InitTextures(g: &mut GameState) {
         }
         offset = *directory;
         if offset > maxoff {
-            I_Error(g, 
-                b"R_InitTextures: bad texture directory\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("R_InitTextures: bad texture directory"));
         }
         mtexture = (maptex as *mut byte).offset(offset as isize) as *mut maptexture_t;
         let ref mut fresh0 = *g.r_data.textures.offset(i as isize);
@@ -411,12 +403,7 @@ pub unsafe extern "C" fn R_InitTextures(g: &mut GameState) {
             (*patch).originy = (*mpatch).originy;
             (*patch).patch = *patchlookup.offset((*mpatch).patch as isize);
             if (*patch).patch == -(1 as ::core::ffi::c_int) {
-                I_Error(g, 
-                    b"R_InitTextures: Missing patch in texture %s\0" as *const u8
-                        as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char,
-                    &raw mut (*texture).name as *mut ::core::ffi::c_char,
-                );
+                I_Error(g, &::std::format!("R_InitTextures: Missing patch in texture {}", ::std::ffi::CStr::from_ptr(&raw mut (*texture).name as *mut ::core::ffi::c_char).to_string_lossy()));
             }
             j += 1;
             mpatch = mpatch.offset(1);
@@ -572,11 +559,7 @@ pub unsafe extern "C" fn R_FlatNumForName(g: &mut GameState,
     if i == -(1 as ::core::ffi::c_int) {
         namet[8 as ::core::ffi::c_int as usize] = 0 as ::core::ffi::c_char;
         ::core::ptr::copy_nonoverlapping((name as *const ::core::ffi::c_void) as *const u8, (&raw mut namet as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void) as *mut u8, (8 as size_t) as usize);
-        I_Error(g, 
-            b"R_FlatNumForName: %s not found\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            &raw mut namet as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("R_FlatNumForName: {} not found", ::std::ffi::CStr::from_ptr(&raw mut namet as *mut ::core::ffi::c_char).to_string_lossy()));
     }
     return i - g.r_data.firstflat;
 }
@@ -612,11 +595,7 @@ pub unsafe extern "C" fn R_TextureNumForName(g: &mut GameState,
     let mut i: ::core::ffi::c_int = 0;
     i = R_CheckTextureNumForName(g, name);
     if i == -(1 as ::core::ffi::c_int) {
-        I_Error(g, 
-            b"R_TextureNumForName: %s not found\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            name,
-        );
+        I_Error(g, &::std::format!("R_TextureNumForName: {} not found", ::std::ffi::CStr::from_ptr(name).to_string_lossy()));
     }
     return i;
 }

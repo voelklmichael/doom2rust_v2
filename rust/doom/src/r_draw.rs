@@ -45,13 +45,7 @@ pub unsafe extern "C" fn R_DrawColumn(g: &mut GameState) {
         || g.r_draw.dc_yl < 0 as ::core::ffi::c_int
         || g.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(g.alias(), 
-            b"R_DrawColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            g.r_draw.dc_yl,
-            g.r_draw.dc_yh,
-            g.r_draw.dc_x,
-        );
+        I_Error(g.alias(), &::std::format!("R_DrawColumn: {} to {} at {}", g.r_draw.dc_yl, g.r_draw.dc_yh, g.r_draw.dc_x));
     }
     dest = g.r_draw.ylookup[g.r_draw.dc_yl as usize].offset(g.r_draw.columnofs[g.r_draw.dc_x as usize] as isize);
     fracstep = g.r_draw.dc_iscale;
@@ -86,13 +80,7 @@ pub unsafe extern "C" fn R_DrawColumnLow(g: &mut GameState) {
         || g.r_draw.dc_yl < 0 as ::core::ffi::c_int
         || g.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(g.alias(), 
-            b"R_DrawColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            g.r_draw.dc_yl,
-            g.r_draw.dc_yh,
-            g.r_draw.dc_x,
-        );
+        I_Error(g.alias(), &::std::format!("R_DrawColumn: {} to {} at {}", g.r_draw.dc_yl, g.r_draw.dc_yh, g.r_draw.dc_x));
     }
     x = g.r_draw.dc_x << 1 as ::core::ffi::c_int;
     dest = g.r_draw.ylookup[g.r_draw.dc_yl as usize].offset(g.r_draw.columnofs[x as usize] as isize);
@@ -136,13 +124,7 @@ pub unsafe extern "C" fn R_DrawFuzzColumn(g: &mut GameState) {
         || g.r_draw.dc_yl < 0 as ::core::ffi::c_int
         || g.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(g.alias(), 
-            b"R_DrawFuzzColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            g.r_draw.dc_yl,
-            g.r_draw.dc_yh,
-            g.r_draw.dc_x,
-        );
+        I_Error(g.alias(), &::std::format!("R_DrawFuzzColumn: {} to {} at {}", g.r_draw.dc_yl, g.r_draw.dc_yh, g.r_draw.dc_x));
     }
     dest = g.r_draw.ylookup[g.r_draw.dc_yl as usize].offset(g.r_draw.columnofs[g.r_draw.dc_x as usize] as isize);
     fracstep = g.r_draw.dc_iscale;
@@ -189,13 +171,7 @@ pub unsafe extern "C" fn R_DrawFuzzColumnLow(g: &mut GameState) {
         || g.r_draw.dc_yl < 0 as ::core::ffi::c_int
         || g.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(g.alias(), 
-            b"R_DrawFuzzColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            g.r_draw.dc_yl,
-            g.r_draw.dc_yh,
-            g.r_draw.dc_x,
-        );
+        I_Error(g.alias(), &::std::format!("R_DrawFuzzColumn: {} to {} at {}", g.r_draw.dc_yl, g.r_draw.dc_yh, g.r_draw.dc_x));
     }
     dest = g.r_draw.ylookup[g.r_draw.dc_yl as usize].offset(g.r_draw.columnofs[x as usize] as isize);
     dest2 =
@@ -241,13 +217,7 @@ pub unsafe extern "C" fn R_DrawTranslatedColumn(g: &mut GameState) {
         || g.r_draw.dc_yl < 0 as ::core::ffi::c_int
         || g.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(g.alias(), 
-            b"R_DrawColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            g.r_draw.dc_yl,
-            g.r_draw.dc_yh,
-            g.r_draw.dc_x,
-        );
+        I_Error(g.alias(), &::std::format!("R_DrawColumn: {} to {} at {}", g.r_draw.dc_yl, g.r_draw.dc_yh, g.r_draw.dc_x));
     }
     dest = g.r_draw.ylookup[g.r_draw.dc_yl as usize].offset(g.r_draw.columnofs[g.r_draw.dc_x as usize] as isize);
     fracstep = g.r_draw.dc_iscale;
@@ -283,13 +253,7 @@ pub unsafe extern "C" fn R_DrawTranslatedColumnLow(g: &mut GameState) {
         || g.r_draw.dc_yl < 0 as ::core::ffi::c_int
         || g.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(g.alias(), 
-            b"R_DrawColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            g.r_draw.dc_yl,
-            g.r_draw.dc_yh,
-            x,
-        );
+        I_Error(g.alias(), &::std::format!("R_DrawColumn: {} to {} at {}", g.r_draw.dc_yl, g.r_draw.dc_yh, x));
     }
     dest = g.r_draw.ylookup[g.r_draw.dc_yl as usize].offset(g.r_draw.columnofs[x as usize] as isize);
     dest2 =
@@ -358,13 +322,7 @@ pub unsafe extern "C" fn R_DrawSpan(g: &mut GameState) {
         || g.r_draw.ds_x2 >= SCREENWIDTH
         || g.r_draw.ds_y as ::core::ffi::c_uint > SCREENHEIGHT as ::core::ffi::c_uint
     {
-        I_Error(g.alias(), 
-            b"R_DrawSpan: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            g.r_draw.ds_x1,
-            g.r_draw.ds_x2,
-            g.r_draw.ds_y,
-        );
+        I_Error(g.alias(), &::std::format!("R_DrawSpan: {} to {} at {}", g.r_draw.ds_x1, g.r_draw.ds_x2, g.r_draw.ds_y));
     }
     position = (g.r_draw.ds_xfrac << 10 as ::core::ffi::c_int) as ::core::ffi::c_uint
         & 0xffff0000 as ::core::ffi::c_uint
@@ -405,13 +363,7 @@ pub unsafe extern "C" fn R_DrawSpanLow(g: &mut GameState) {
         || g.r_draw.ds_x2 >= SCREENWIDTH
         || g.r_draw.ds_y as ::core::ffi::c_uint > SCREENHEIGHT as ::core::ffi::c_uint
     {
-        I_Error(g.alias(), 
-            b"R_DrawSpan: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            g.r_draw.ds_x1,
-            g.r_draw.ds_x2,
-            g.r_draw.ds_y,
-        );
+        I_Error(g.alias(), &::std::format!("R_DrawSpan: {} to {} at {}", g.r_draw.ds_x1, g.r_draw.ds_x2, g.r_draw.ds_y));
     }
     position = (g.r_draw.ds_xfrac << 10 as ::core::ffi::c_int) as ::core::ffi::c_uint
         & 0xffff0000 as ::core::ffi::c_uint

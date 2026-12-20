@@ -11,3 +11,5 @@ One bullet per deviation: file/function, what changed, why. Oracle scenarios sta
 - `p_saveg.rs::SaveStream` / `g_game.rs::G_DoSaveGame,G_DoLoadGame`: save games are read fully into memory and written from a memory buffer on close (instead of per-byte `fread`/`fwrite`); on-disk format identical. A failed write mid-save is no longer detected per byte.
 - `m_menu.rs::M_ReadSaveStrings`: reads via `std::fs`; same partial-read behaviour for short files.
 - `doomgeneric_headless.rs` (`DG_INPUT` parser, `DG_TRACE`, `DG_DUMP`): script lines are tokenised with `split_ascii_whitespace` instead of `sscanf("%ld %15s %63s")` (lines over 255 bytes are no longer split); file-open errors are printed as `path: <io error>` instead of `perror` text; the trace file is line-buffered.
+- `i_system.rs::I_Error`: now `fn I_Error(g, &str) -> !` (call sites use `format!`); popup runs `/usr/bin/zenity --error --text=<msg>` via `std::process::Command` (no shell, so the shell-escaping helper is gone); stdout is flushed before exit; exit status is still 255 (`-1`).
+- `g_game.rs::G_CheckDemoStatus`: timedemo `%f` printed as `{:.6}` (identical to C `%f`).
