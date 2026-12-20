@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::d_loop::{D_InitNetGame, D_RegisterLoopCallbacks, D_StartNetGame};
 use crate::src::d_main::{D_DoAdvanceDemo, D_ProcessEvents};
-use crate::src::g_game::{G_BuildTiccmd, G_CheckDemoStatus, G_Ticker, consoleplayer, deathmatch, lowres_turn, timelimit};
+use crate::src::g_game::{G_BuildTiccmd, G_CheckDemoStatus, G_Ticker};
 use crate::src::m_argv::{M_CheckParm};
 use crate::src::m_menu::{M_Ticker};
 use crate::src::m_misc::{M_StringCopy};
@@ -25,7 +25,7 @@ unsafe extern "C" fn PlayerQuitGame(mut player: *mut player_t) {
         (exitmsg[7 as ::core::ffi::c_int as usize] as ::core::ffi::c_uint).wrapping_add(player_num)
             as ::core::ffi::c_char as ::core::ffi::c_char;
     GAME.g_game.playeringame[player_num as usize] = false_0 as boolean;
-    GAME.g_game.players[consoleplayer as usize].message = &raw mut exitmsg as *mut ::core::ffi::c_char;
+    GAME.g_game.players[GAME.g_game.consoleplayer as usize].message = &raw mut exitmsg as *mut ::core::ffi::c_char;
     if GAME.g_game.demorecording != 0 {
         G_CheckDemoStatus();
     }
@@ -47,18 +47,18 @@ unsafe extern "C" fn RunTic(mut cmds: *mut ticcmd_t, mut ingame: *mut boolean) {
 }
 unsafe extern "C" fn LoadGameSettings(mut settings: *mut net_gamesettings_t) {
     let mut i: ::core::ffi::c_uint = 0;
-    deathmatch = (*settings).deathmatch;
+    GAME.g_game.deathmatch = (*settings).deathmatch;
     GAME.d_main.startepisode = (*settings).episode;
     GAME.d_main.startmap = (*settings).map;
     GAME.d_main.startskill = (*settings).skill as skill_t;
     GAME.d_main.startloadgame = (*settings).loadgame;
-    lowres_turn = (*settings).lowres_turn as boolean;
+    GAME.g_game.lowres_turn = (*settings).lowres_turn as boolean;
     GAME.d_main.nomonsters = (*settings).nomonsters as boolean;
     GAME.d_main.fastparm = (*settings).fast_monsters as boolean;
     GAME.d_main.respawnparm = (*settings).respawn_monsters as boolean;
-    timelimit = (*settings).timelimit;
-    consoleplayer = (*settings).consoleplayer;
-    if lowres_turn != 0 {
+    GAME.g_game.timelimit = (*settings).timelimit;
+    GAME.g_game.consoleplayer = (*settings).consoleplayer;
+    if GAME.g_game.lowres_turn != 0 {
         printf(
             b"NOTE: Turning resolution is reduced; this is probably because there is a client recording a Vanilla demo.\n\0"
                 as *const u8 as *const ::core::ffi::c_char,
@@ -72,7 +72,7 @@ unsafe extern "C" fn LoadGameSettings(mut settings: *mut net_gamesettings_t) {
     }
 }
 unsafe extern "C" fn SaveGameSettings(mut settings: *mut net_gamesettings_t) {
-    (*settings).deathmatch = deathmatch;
+    (*settings).deathmatch = GAME.g_game.deathmatch;
     (*settings).episode = GAME.d_main.startepisode;
     (*settings).map = GAME.d_main.startmap;
     (*settings).skill = GAME.d_main.startskill as ::core::ffi::c_int;
@@ -81,7 +81,7 @@ unsafe extern "C" fn SaveGameSettings(mut settings: *mut net_gamesettings_t) {
     (*settings).nomonsters = GAME.d_main.nomonsters as ::core::ffi::c_int;
     (*settings).fast_monsters = GAME.d_main.fastparm as ::core::ffi::c_int;
     (*settings).respawn_monsters = GAME.d_main.respawnparm as ::core::ffi::c_int;
-    (*settings).timelimit = timelimit;
+    (*settings).timelimit = GAME.g_game.timelimit;
     (*settings).lowres_turn = (M_CheckParm(
         b"-record\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int
@@ -174,18 +174,18 @@ pub unsafe extern "C" fn D_CheckNetGame() {
         b"startskill %i  deathmatch: %i  startmap: %i  startepisode: %i\n\0" as *const u8
             as *const ::core::ffi::c_char,
         GAME.d_main.startskill as ::core::ffi::c_int,
-        deathmatch,
+        GAME.g_game.deathmatch,
         GAME.d_main.startmap,
         GAME.d_main.startepisode,
     );
     printf(
         b"player %i of %i (%i nodes)\n\0" as *const u8 as *const ::core::ffi::c_char,
-        consoleplayer + 1 as ::core::ffi::c_int,
+        GAME.g_game.consoleplayer + 1 as ::core::ffi::c_int,
         settings.num_players,
         settings.num_players,
     );
-    if timelimit > 0 as ::core::ffi::c_int && deathmatch != 0 {
-        if timelimit == 20 as ::core::ffi::c_int
+    if GAME.g_game.timelimit > 0 as ::core::ffi::c_int && GAME.g_game.deathmatch != 0 {
+        if GAME.g_game.timelimit == 20 as ::core::ffi::c_int
             && M_CheckParm(
                 b"-avg\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             ) != 0
@@ -197,9 +197,9 @@ pub unsafe extern "C" fn D_CheckNetGame() {
         } else {
             printf(
                 b"Levels will end after %d minute\0" as *const u8 as *const ::core::ffi::c_char,
-                timelimit,
+                GAME.g_game.timelimit,
             );
-            if timelimit > 1 as ::core::ffi::c_int {
+            if GAME.g_game.timelimit > 1 as ::core::ffi::c_int {
                 printf(b"s\0" as *const u8 as *const ::core::ffi::c_char);
             }
             printf(b".\n\0" as *const u8 as *const ::core::ffi::c_char);

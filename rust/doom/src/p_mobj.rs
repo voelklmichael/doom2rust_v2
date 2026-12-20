@@ -1,6 +1,6 @@
 use ::libc;
 use crate::types::*;
-use crate::src::g_game::{G_PlayerReborn, consoleplayer, deathmatch};
+use crate::src::g_game::{G_PlayerReborn};
 use crate::src::hu_stuff::{HU_Start};
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedMul};
@@ -439,7 +439,7 @@ pub unsafe extern "C" fn P_RespawnSpecials() {
     let mut mo: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     let mut mthing: *mut mapthing_t = ::core::ptr::null_mut::<mapthing_t>();
     let mut i: ::core::ffi::c_int = 0;
-    if deathmatch != 2 as ::core::ffi::c_int {
+    if GAME.g_game.deathmatch != 2 as ::core::ffi::c_int {
         return;
     }
     if GAME.p_mobj.iquehead == GAME.p_mobj.iquetail {
@@ -522,14 +522,14 @@ pub unsafe extern "C" fn P_SpawnPlayer(mut mthing: *mut mapthing_t) {
     (*p).fixedcolormap = 0 as ::core::ffi::c_int;
     (*p).viewheight = VIEWHEIGHT as fixed_t;
     P_SetupPsprites(p);
-    if deathmatch != 0 {
+    if GAME.g_game.deathmatch != 0 {
         i = 0 as ::core::ffi::c_int;
         while i < NUMCARDS as ::core::ffi::c_int {
             (*p).cards[i as usize] = true_0 as boolean;
             i += 1;
         }
     }
-    if (*mthing).type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int == consoleplayer {
+    if (*mthing).type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int == GAME.g_game.consoleplayer {
         ST_Start();
         HU_Start();
     }
@@ -562,7 +562,7 @@ pub unsafe extern "C" fn P_SpawnMapThing(mut mthing: *mut mapthing_t) {
     if (*mthing).type_0 as ::core::ffi::c_int <= 4 as ::core::ffi::c_int {
         playerstarts[((*mthing).type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int) as usize] =
             *mthing;
-        if deathmatch == 0 {
+        if GAME.g_game.deathmatch == 0 {
             P_SpawnPlayer(mthing);
         }
         return;
@@ -597,7 +597,7 @@ pub unsafe extern "C" fn P_SpawnMapThing(mut mthing: *mut mapthing_t) {
             (*mthing).y as ::core::ffi::c_int,
         );
     }
-    if deathmatch != 0 && GAME.info.mobjinfo[i as usize].flags & MF_NOTDMATCH as ::core::ffi::c_int != 0 {
+    if GAME.g_game.deathmatch != 0 && GAME.info.mobjinfo[i as usize].flags & MF_NOTDMATCH as ::core::ffi::c_int != 0 {
         return;
     }
     if GAME.d_main.nomonsters != 0

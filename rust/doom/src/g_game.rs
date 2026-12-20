@@ -66,26 +66,6 @@ unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi
         10 as ::core::ffi::c_int,
     ) as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub static mut timelimit: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut deathmatch: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut consoleplayer: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut lowres_turn: boolean = 0;
-#[no_mangle]
-pub static mut consistancy: [[byte; 128]; 4] = [[0; 128]; 4];
-#[no_mangle]
-pub static mut forwardmove: [fixed_t; 2] = [0x19 as ::core::ffi::c_int, 0x32 as ::core::ffi::c_int];
-#[no_mangle]
-pub static mut sidemove: [fixed_t; 2] = [0x18 as ::core::ffi::c_int, 0x28 as ::core::ffi::c_int];
-#[no_mangle]
-pub static mut angleturn: [fixed_t; 3] = [
-    640 as ::core::ffi::c_int,
-    1280 as ::core::ffi::c_int,
-    320 as ::core::ffi::c_int,
-];
 static mut weapon_keys: [*mut ::core::ffi::c_int; 8] = unsafe {
     [
         &raw const key_weapon1 as *mut ::core::ffi::c_int,
@@ -138,13 +118,13 @@ unsafe extern "C" fn WeaponSelectable(mut weapon: weapontype_t) -> boolean {
     {
         return false_0 as boolean;
     }
-    if GAME.g_game.players[consoleplayer as usize].weaponowned[weapon as usize] == 0 {
+    if GAME.g_game.players[GAME.g_game.consoleplayer as usize].weaponowned[weapon as usize] == 0 {
         return false_0 as boolean;
     }
     if weapon as ::core::ffi::c_uint == wp_fist as ::core::ffi::c_int as ::core::ffi::c_uint
-        && GAME.g_game.players[consoleplayer as usize].weaponowned[wp_chainsaw as ::core::ffi::c_int as usize]
+        && GAME.g_game.players[GAME.g_game.consoleplayer as usize].weaponowned[wp_chainsaw as ::core::ffi::c_int as usize]
             != 0
-        && GAME.g_game.players[consoleplayer as usize].powers[pw_strength as ::core::ffi::c_int as usize] == 0
+        && GAME.g_game.players[GAME.g_game.consoleplayer as usize].powers[pw_strength as ::core::ffi::c_int as usize] == 0
     {
         return false_0 as boolean;
     }
@@ -154,12 +134,12 @@ unsafe extern "C" fn G_NextWeapon(mut direction: ::core::ffi::c_int) -> ::core::
     let mut weapon: weapontype_t = wp_fist;
     let mut start_i: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
-    if GAME.g_game.players[consoleplayer as usize].pendingweapon as ::core::ffi::c_uint
+    if GAME.g_game.players[GAME.g_game.consoleplayer as usize].pendingweapon as ::core::ffi::c_uint
         == wp_nochange as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        weapon = GAME.g_game.players[consoleplayer as usize].readyweapon;
+        weapon = GAME.g_game.players[GAME.g_game.consoleplayer as usize].readyweapon;
     } else {
-        weapon = GAME.g_game.players[consoleplayer as usize].pendingweapon;
+        weapon = GAME.g_game.players[GAME.g_game.consoleplayer as usize].pendingweapon;
     }
     i = 0 as ::core::ffi::c_int;
     while (i as usize)
@@ -205,7 +185,7 @@ pub unsafe extern "C" fn G_BuildTiccmd(mut cmd: *mut ticcmd_t, mut maketic: ::co
         0 as ::core::ffi::c_int,
         ::core::mem::size_of::<ticcmd_t>() as size_t,
     );
-    (*cmd).consistancy = consistancy[consoleplayer as usize][(maketic % BACKUPTICS) as usize];
+    (*cmd).consistancy = GAME.g_game.consistancy[GAME.g_game.consoleplayer as usize][(maketic % BACKUPTICS) as usize];
     strafe = (GAME.g_game.gamekeydown[GAME.m_controls.key_strafe as usize] != 0
         || *GAME.g_game.mousebuttons.offset(GAME.m_controls.mousebstrafe as isize) != 0
         || *GAME.g_game.joybuttons.offset(GAME.m_controls.joybstrafe as isize) != 0) as ::core::ffi::c_int
@@ -232,64 +212,64 @@ pub unsafe extern "C" fn G_BuildTiccmd(mut cmd: *mut ticcmd_t, mut maketic: ::co
     }
     if strafe != 0 {
         if GAME.g_game.gamekeydown[GAME.m_controls.key_right as usize] != 0 {
-            side += sidemove[speed as usize] as ::core::ffi::c_int;
+            side += GAME.g_game.sidemove[speed as usize] as ::core::ffi::c_int;
         }
         if GAME.g_game.gamekeydown[GAME.m_controls.key_left as usize] != 0 {
-            side -= sidemove[speed as usize] as ::core::ffi::c_int;
+            side -= GAME.g_game.sidemove[speed as usize] as ::core::ffi::c_int;
         }
         if GAME.g_game.joyxmove > 0 as ::core::ffi::c_int {
-            side += sidemove[speed as usize] as ::core::ffi::c_int;
+            side += GAME.g_game.sidemove[speed as usize] as ::core::ffi::c_int;
         }
         if GAME.g_game.joyxmove < 0 as ::core::ffi::c_int {
-            side -= sidemove[speed as usize] as ::core::ffi::c_int;
+            side -= GAME.g_game.sidemove[speed as usize] as ::core::ffi::c_int;
         }
     } else {
         if GAME.g_game.gamekeydown[GAME.m_controls.key_right as usize] != 0 {
             (*cmd).angleturn = ((*cmd).angleturn as ::core::ffi::c_int
-                - angleturn[tspeed as usize] as ::core::ffi::c_int)
+                - GAME.g_game.angleturn[tspeed as usize] as ::core::ffi::c_int)
                 as ::core::ffi::c_short;
         }
         if GAME.g_game.gamekeydown[GAME.m_controls.key_left as usize] != 0 {
             (*cmd).angleturn = ((*cmd).angleturn as ::core::ffi::c_int
-                + angleturn[tspeed as usize] as ::core::ffi::c_int)
+                + GAME.g_game.angleturn[tspeed as usize] as ::core::ffi::c_int)
                 as ::core::ffi::c_short;
         }
         if GAME.g_game.joyxmove > 0 as ::core::ffi::c_int {
             (*cmd).angleturn = ((*cmd).angleturn as ::core::ffi::c_int
-                - angleturn[tspeed as usize] as ::core::ffi::c_int)
+                - GAME.g_game.angleturn[tspeed as usize] as ::core::ffi::c_int)
                 as ::core::ffi::c_short;
         }
         if GAME.g_game.joyxmove < 0 as ::core::ffi::c_int {
             (*cmd).angleturn = ((*cmd).angleturn as ::core::ffi::c_int
-                + angleturn[tspeed as usize] as ::core::ffi::c_int)
+                + GAME.g_game.angleturn[tspeed as usize] as ::core::ffi::c_int)
                 as ::core::ffi::c_short;
         }
     }
     if GAME.g_game.gamekeydown[GAME.m_controls.key_up as usize] != 0 {
-        forward += forwardmove[speed as usize] as ::core::ffi::c_int;
+        forward += GAME.g_game.forwardmove[speed as usize] as ::core::ffi::c_int;
     }
     if GAME.g_game.gamekeydown[GAME.m_controls.key_down as usize] != 0 {
-        forward -= forwardmove[speed as usize] as ::core::ffi::c_int;
+        forward -= GAME.g_game.forwardmove[speed as usize] as ::core::ffi::c_int;
     }
     if GAME.g_game.joyymove < 0 as ::core::ffi::c_int {
-        forward += forwardmove[speed as usize] as ::core::ffi::c_int;
+        forward += GAME.g_game.forwardmove[speed as usize] as ::core::ffi::c_int;
     }
     if GAME.g_game.joyymove > 0 as ::core::ffi::c_int {
-        forward -= forwardmove[speed as usize] as ::core::ffi::c_int;
+        forward -= GAME.g_game.forwardmove[speed as usize] as ::core::ffi::c_int;
     }
     if GAME.g_game.gamekeydown[GAME.m_controls.key_strafeleft as usize] != 0
         || *GAME.g_game.joybuttons.offset(GAME.m_controls.joybstrafeleft as isize) != 0
         || *GAME.g_game.mousebuttons.offset(GAME.m_controls.mousebstrafeleft as isize) != 0
         || GAME.g_game.joystrafemove < 0 as ::core::ffi::c_int
     {
-        side -= sidemove[speed as usize] as ::core::ffi::c_int;
+        side -= GAME.g_game.sidemove[speed as usize] as ::core::ffi::c_int;
     }
     if GAME.g_game.gamekeydown[GAME.m_controls.key_straferight as usize] != 0
         || *GAME.g_game.joybuttons.offset(GAME.m_controls.joybstraferight as isize) != 0
         || *GAME.g_game.mousebuttons.offset(GAME.m_controls.mousebstraferight as isize) != 0
         || GAME.g_game.joystrafemove > 0 as ::core::ffi::c_int
     {
-        side += sidemove[speed as usize] as ::core::ffi::c_int;
+        side += GAME.g_game.sidemove[speed as usize] as ::core::ffi::c_int;
     }
     (*cmd).chatchar = HU_dequeueChatChar() as byte;
     if GAME.g_game.gamekeydown[GAME.m_controls.key_fire as usize] != 0
@@ -336,10 +316,10 @@ pub unsafe extern "C" fn G_BuildTiccmd(mut cmd: *mut ticcmd_t, mut maketic: ::co
     }
     GAME.g_game.next_weapon = 0 as ::core::ffi::c_int;
     if *GAME.g_game.mousebuttons.offset(GAME.m_controls.mousebforward as isize) != 0 {
-        forward += forwardmove[speed as usize] as ::core::ffi::c_int;
+        forward += GAME.g_game.forwardmove[speed as usize] as ::core::ffi::c_int;
     }
     if *GAME.g_game.mousebuttons.offset(GAME.m_controls.mousebbackward as isize) != 0 {
-        forward -= forwardmove[speed as usize] as ::core::ffi::c_int;
+        forward -= GAME.g_game.forwardmove[speed as usize] as ::core::ffi::c_int;
     }
     if GAME.m_controls.dclick_use != 0 {
         if *GAME.g_game.mousebuttons.offset(GAME.m_controls.mousebforward as isize) != GAME.g_game.dclickstate
@@ -399,15 +379,15 @@ pub unsafe extern "C" fn G_BuildTiccmd(mut cmd: *mut ticcmd_t, mut maketic: ::co
     }
     GAME.g_game.mousey = 0 as ::core::ffi::c_int;
     GAME.g_game.mousex = GAME.g_game.mousey;
-    if forward > forwardmove[1 as ::core::ffi::c_int as usize] {
-        forward = forwardmove[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
-    } else if forward < -forwardmove[1 as ::core::ffi::c_int as usize] {
-        forward = -forwardmove[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
+    if forward > GAME.g_game.forwardmove[1 as ::core::ffi::c_int as usize] {
+        forward = GAME.g_game.forwardmove[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
+    } else if forward < -GAME.g_game.forwardmove[1 as ::core::ffi::c_int as usize] {
+        forward = -GAME.g_game.forwardmove[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
     }
-    if side > forwardmove[1 as ::core::ffi::c_int as usize] {
-        side = forwardmove[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
-    } else if side < -forwardmove[1 as ::core::ffi::c_int as usize] {
-        side = -forwardmove[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
+    if side > GAME.g_game.forwardmove[1 as ::core::ffi::c_int as usize] {
+        side = GAME.g_game.forwardmove[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
+    } else if side < -GAME.g_game.forwardmove[1 as ::core::ffi::c_int as usize] {
+        side = -GAME.g_game.forwardmove[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
     }
     (*cmd).forwardmove =
         ((*cmd).forwardmove as ::core::ffi::c_int + forward) as ::core::ffi::c_schar;
@@ -423,7 +403,7 @@ pub unsafe extern "C" fn G_BuildTiccmd(mut cmd: *mut ticcmd_t, mut maketic: ::co
             | BTS_SAVEGAME as ::core::ffi::c_int
             | GAME.g_game.savegameslot << BTS_SAVESHIFT as ::core::ffi::c_int) as byte;
     }
-    if lowres_turn != 0 {
+    if GAME.g_game.lowres_turn != 0 {
         static mut carry: ::core::ffi::c_short = 0 as ::core::ffi::c_short;
         let mut desired_angleturn: ::core::ffi::c_short = 0;
         desired_angleturn = ((*cmd).angleturn as ::core::ffi::c_int + carry as ::core::ffi::c_int)
@@ -485,7 +465,7 @@ pub unsafe extern "C" fn G_DoLoadLevel() {
         i += 1;
     }
     P_SetupLevel(GAME.g_game.gameepisode, GAME.g_game.gamemap, 0 as ::core::ffi::c_int, GAME.g_game.gameskill);
-    GAME.g_game.displayplayer = consoleplayer;
+    GAME.g_game.displayplayer = GAME.g_game.consoleplayer;
     GAME.g_game.gameaction = ga_nothing;
     Z_CheckHeap();
     memset(
@@ -512,7 +492,7 @@ pub unsafe extern "C" fn G_DoLoadLevel() {
         ::core::mem::size_of::<[boolean; 21]>() as size_t,
     );
     if GAME.g_game.testcontrols != 0 {
-        GAME.g_game.players[consoleplayer as usize].message = b"Press escape to quit.\0" as *const u8
+        GAME.g_game.players[GAME.g_game.consoleplayer as usize].message = b"Press escape to quit.\0" as *const u8
             as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char;
     }
@@ -560,14 +540,14 @@ pub unsafe extern "C" fn G_Responder(mut ev: *mut event_t) -> boolean {
         && (*ev).type_0 as ::core::ffi::c_uint
             == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
         && (*ev).data1 == GAME.m_controls.key_spy
-        && (GAME.g_game.singledemo != 0 || deathmatch == 0)
+        && (GAME.g_game.singledemo != 0 || GAME.g_game.deathmatch == 0)
     {
         loop {
             GAME.g_game.displayplayer += 1;
             if GAME.g_game.displayplayer == MAXPLAYERS {
                 GAME.g_game.displayplayer = 0 as ::core::ffi::c_int;
             }
-            if !(GAME.g_game.playeringame[GAME.g_game.displayplayer as usize] == 0 && GAME.g_game.displayplayer != consoleplayer) {
+            if !(GAME.g_game.playeringame[GAME.g_game.displayplayer as usize] == 0 && GAME.g_game.displayplayer != GAME.g_game.consoleplayer) {
                 break;
             }
         }
@@ -708,7 +688,7 @@ pub unsafe extern "C" fn G_Ticker() {
                     b"DOOM%02i.%s\0" as *const u8 as *const ::core::ffi::c_char
                         as *mut ::core::ffi::c_char,
                 );
-                GAME.g_game.players[consoleplayer as usize].message = b"screen shot\0" as *const u8
+                GAME.g_game.players[GAME.g_game.consoleplayer as usize].message = b"screen shot\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
                 GAME.g_game.gameaction = ga_nothing;
@@ -746,13 +726,13 @@ pub unsafe extern "C" fn G_Ticker() {
                     b"%s is turbo!\0" as *const u8 as *const ::core::ffi::c_char,
                     GAME.hu_stuff.player_names[i as usize],
                 );
-                GAME.g_game.players[consoleplayer as usize].message =
+                GAME.g_game.players[GAME.g_game.consoleplayer as usize].message =
                     &raw mut turbomessage as *mut ::core::ffi::c_char;
                 GAME.g_game.turbodetected[i as usize] = false_0 as boolean;
             }
             if GAME.g_game.netgame != 0 && GAME.g_game.netdemo == 0 && GAME.d_loop.gametic % GAME.d_loop.ticdup == 0 {
                 if GAME.d_loop.gametic > BACKUPTICS
-                    && consistancy[i as usize][buf as usize] as ::core::ffi::c_int
+                    && GAME.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int
                         != (*cmd).consistancy as ::core::ffi::c_int
                 {
                     I_Error(
@@ -760,13 +740,13 @@ pub unsafe extern "C" fn G_Ticker() {
                             as *const ::core::ffi::c_char
                             as *mut ::core::ffi::c_char,
                         (*cmd).consistancy as ::core::ffi::c_int,
-                        consistancy[i as usize][buf as usize] as ::core::ffi::c_int,
+                        GAME.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int,
                     );
                 }
                 if !GAME.g_game.players[i as usize].mo.is_null() {
-                    consistancy[i as usize][buf as usize] = (*GAME.g_game.players[i as usize].mo).x as byte;
+                    GAME.g_game.consistancy[i as usize][buf as usize] = (*GAME.g_game.players[i as usize].mo).x as byte;
                 } else {
-                    consistancy[i as usize][buf as usize] = GAME.m_random.rndindex as byte;
+                    GAME.g_game.consistancy[i as usize][buf as usize] = GAME.m_random.rndindex as byte;
                 }
             }
         }
@@ -982,7 +962,7 @@ pub unsafe extern "C" fn G_CheckSpot(
         (*(*ss).sector).floorheight,
         MT_TFOG,
     );
-    if GAME.g_game.players[consoleplayer as usize].viewz != 1 as ::core::ffi::c_int {
+    if GAME.g_game.players[GAME.g_game.consoleplayer as usize].viewz != 1 as ::core::ffi::c_int {
         S_StartSound(
             mo as *mut ::core::ffi::c_void,
             sfx_telept as ::core::ffi::c_int,
@@ -1033,7 +1013,7 @@ pub unsafe extern "C" fn G_DoReborn(mut playernum: ::core::ffi::c_int) {
         GAME.g_game.gameaction = ga_loadlevel;
     } else {
         (*GAME.g_game.players[playernum as usize].mo).player = ::core::ptr::null_mut::<player_s>();
-        if deathmatch != 0 {
+        if GAME.g_game.deathmatch != 0 {
             G_DeathMatchSpawnPlayer(playernum);
             return;
         }
@@ -1152,7 +1132,7 @@ pub unsafe extern "C" fn G_DoCompleted() {
             i += 1;
         }
     }
-    GAME.g_game.wminfo.didsecret = GAME.g_game.players[consoleplayer as usize].didsecret;
+    GAME.g_game.wminfo.didsecret = GAME.g_game.players[GAME.g_game.consoleplayer as usize].didsecret;
     GAME.g_game.wminfo.epsd = GAME.g_game.gameepisode - 1 as ::core::ffi::c_int;
     GAME.g_game.wminfo.last = GAME.g_game.gamemap - 1 as ::core::ffi::c_int;
     if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
@@ -1208,7 +1188,7 @@ pub unsafe extern "C" fn G_DoCompleted() {
     } else {
         GAME.g_game.wminfo.partime = TICRATE * GAME.g_game.cpars[GAME.g_game.gamemap as usize];
     }
-    GAME.g_game.wminfo.pnum = consoleplayer;
+    GAME.g_game.wminfo.pnum = GAME.g_game.consoleplayer;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
         GAME.g_game.wminfo.plyr[i as usize].in_0 = GAME.g_game.playeringame[i as usize];
@@ -1235,7 +1215,7 @@ pub unsafe extern "C" fn G_DoCompleted() {
 pub unsafe extern "C" fn G_WorldDone() {
     GAME.g_game.gameaction = ga_worlddone;
     if GAME.g_game.secretexit != 0 {
-        GAME.g_game.players[consoleplayer as usize].didsecret = true_0 as boolean;
+        GAME.g_game.players[GAME.g_game.consoleplayer as usize].didsecret = true_0 as boolean;
     }
     if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         let mut current_block_3: u64;
@@ -1390,7 +1370,7 @@ pub unsafe extern "C" fn G_DoSaveGame() {
         b"\0" as *const u8 as *const ::core::ffi::c_char,
         ::core::mem::size_of::<[::core::ffi::c_char; 32]>() as size_t,
     );
-    GAME.g_game.players[consoleplayer as usize].message =
+    GAME.g_game.players[GAME.g_game.consoleplayer as usize].message =
         b"game saved.\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     R_FillBackScreen();
 }
@@ -1410,14 +1390,14 @@ pub unsafe extern "C" fn G_DoNewGame() {
     GAME.g_game.demoplayback = false_0 as boolean;
     GAME.g_game.netdemo = false_0 as boolean;
     GAME.g_game.netgame = false_0 as boolean;
-    deathmatch = false_0;
+    GAME.g_game.deathmatch = false_0;
     GAME.g_game.playeringame[3 as ::core::ffi::c_int as usize] = 0 as boolean;
     GAME.g_game.playeringame[2 as ::core::ffi::c_int as usize] = GAME.g_game.playeringame[3 as ::core::ffi::c_int as usize];
     GAME.g_game.playeringame[1 as ::core::ffi::c_int as usize] = GAME.g_game.playeringame[2 as ::core::ffi::c_int as usize];
     GAME.d_main.respawnparm = false_0 as boolean;
     GAME.d_main.fastparm = false_0 as boolean;
     GAME.d_main.nomonsters = false_0 as boolean;
-    consoleplayer = 0 as ::core::ffi::c_int;
+    GAME.g_game.consoleplayer = 0 as ::core::ffi::c_int;
     G_InitNew(GAME.g_game.d_skill, GAME.g_game.d_episode, GAME.g_game.d_map);
     GAME.g_game.gameaction = ga_nothing;
 }
@@ -1698,7 +1678,7 @@ pub unsafe extern "C" fn G_BeginRecording() {
     GAME.g_game.longtics = (M_CheckParm(
         b"-longtics\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) != 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
-    lowres_turn = (GAME.g_game.longtics == 0) as ::core::ffi::c_int as boolean;
+    GAME.g_game.lowres_turn = (GAME.g_game.longtics == 0) as ::core::ffi::c_int as boolean;
     GAME.g_game.demo_p = GAME.g_game.demobuffer;
     if GAME.g_game.longtics != 0 {
         let fresh0 = GAME.g_game.demo_p;
@@ -1720,7 +1700,7 @@ pub unsafe extern "C" fn G_BeginRecording() {
     *fresh4 = GAME.g_game.gamemap as byte;
     let fresh5 = GAME.g_game.demo_p;
     GAME.g_game.demo_p = GAME.g_game.demo_p.offset(1);
-    *fresh5 = deathmatch as byte;
+    *fresh5 = GAME.g_game.deathmatch as byte;
     let fresh6 = GAME.g_game.demo_p;
     GAME.g_game.demo_p = GAME.g_game.demo_p.offset(1);
     *fresh6 = GAME.d_main.respawnparm as byte;
@@ -1732,7 +1712,7 @@ pub unsafe extern "C" fn G_BeginRecording() {
     *fresh8 = GAME.d_main.nomonsters as byte;
     let fresh9 = GAME.g_game.demo_p;
     GAME.g_game.demo_p = GAME.g_game.demo_p.offset(1);
-    *fresh9 = consoleplayer as byte;
+    *fresh9 = GAME.g_game.consoleplayer as byte;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
         let fresh10 = GAME.g_game.demo_p;
@@ -1829,7 +1809,7 @@ pub unsafe extern "C" fn G_DoPlayDemo() {
     map = *fresh27 as ::core::ffi::c_int;
     let fresh28 = GAME.g_game.demo_p;
     GAME.g_game.demo_p = GAME.g_game.demo_p.offset(1);
-    deathmatch = *fresh28 as ::core::ffi::c_int;
+    GAME.g_game.deathmatch = *fresh28 as ::core::ffi::c_int;
     let fresh29 = GAME.g_game.demo_p;
     GAME.g_game.demo_p = GAME.g_game.demo_p.offset(1);
     GAME.d_main.respawnparm = *fresh29 as boolean;
@@ -1841,7 +1821,7 @@ pub unsafe extern "C" fn G_DoPlayDemo() {
     GAME.d_main.nomonsters = *fresh31 as boolean;
     let fresh32 = GAME.g_game.demo_p;
     GAME.g_game.demo_p = GAME.g_game.demo_p.offset(1);
-    consoleplayer = *fresh32 as ::core::ffi::c_int;
+    GAME.g_game.consoleplayer = *fresh32 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
         let fresh33 = GAME.g_game.demo_p;
@@ -1902,7 +1882,7 @@ pub unsafe extern "C" fn G_CheckDemoStatus() -> boolean {
         GAME.g_game.demoplayback = false_0 as boolean;
         GAME.g_game.netdemo = false_0 as boolean;
         GAME.g_game.netgame = false_0 as boolean;
-        deathmatch = false_0;
+        GAME.g_game.deathmatch = false_0;
         GAME.g_game.playeringame[3 as ::core::ffi::c_int as usize] = 0 as boolean;
         GAME.g_game.playeringame[2 as ::core::ffi::c_int as usize] =
             GAME.g_game.playeringame[3 as ::core::ffi::c_int as usize];
@@ -1911,7 +1891,7 @@ pub unsafe extern "C" fn G_CheckDemoStatus() -> boolean {
         GAME.d_main.respawnparm = false_0 as boolean;
         GAME.d_main.fastparm = false_0 as boolean;
         GAME.d_main.nomonsters = false_0 as boolean;
-        consoleplayer = 0 as ::core::ffi::c_int;
+        GAME.g_game.consoleplayer = 0 as ::core::ffi::c_int;
         if GAME.g_game.singledemo != 0 {
             I_Quit();
         } else {
@@ -2021,6 +2001,14 @@ pub struct GGameState {
     pub d_episode: ::core::ffi::c_int,
     pub d_map: ::core::ffi::c_int,
     pub defdemoname: *mut ::core::ffi::c_char,
+    pub timelimit: ::core::ffi::c_int,
+    pub deathmatch: ::core::ffi::c_int,
+    pub consoleplayer: ::core::ffi::c_int,
+    pub lowres_turn: boolean,
+    pub consistancy: [[byte; 128]; 4],
+    pub forwardmove: [fixed_t; 2],
+    pub sidemove: [fixed_t; 2],
+    pub angleturn: [fixed_t; 3],
 }
 impl GGameState {
     pub const fn new() -> Self {
@@ -2275,6 +2263,18 @@ impl GGameState {
             d_episode: 0,
             d_map: 0,
             defdemoname: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+            timelimit: 0,
+            deathmatch: 0,
+            consoleplayer: 0,
+            lowres_turn: 0,
+            consistancy: [[0; 128]; 4],
+            forwardmove: [0x19 as ::core::ffi::c_int, 0x32 as ::core::ffi::c_int],
+            sidemove: [0x18 as ::core::ffi::c_int, 0x28 as ::core::ffi::c_int],
+            angleturn: [
+    640 as ::core::ffi::c_int,
+    1280 as ::core::ffi::c_int,
+    320 as ::core::ffi::c_int,
+],
         }
     }
 }

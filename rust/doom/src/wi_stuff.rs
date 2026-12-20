@@ -1,4 +1,4 @@
-use crate::src::g_game::{G_WorldDone, deathmatch};
+use crate::src::g_game::{G_WorldDone};
 use crate::src::m_misc::{M_StringCopy};
 use crate::src::m_random::{M_Random};
 use crate::src::s_sound::{S_ChangeMusic, S_StartSound};
@@ -1715,7 +1715,7 @@ pub unsafe extern "C" fn WI_Ticker() {
     WI_checkForAccelerate();
     match state as ::core::ffi::c_int {
         0 => {
-            if deathmatch != 0 {
+            if GAME.g_game.deathmatch != 0 {
                 WI_updateDeathmatchStats();
             } else if GAME.g_game.netgame != 0 {
                 WI_updateNetgameStats();
@@ -1861,7 +1861,7 @@ unsafe extern "C" fn WI_loadUnloadData(mut callback: load_callback_t) {
         b"WIOBJ\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) >= 0 as ::core::ffi::c_int
     {
-        if GAME.g_game.netgame != 0 && deathmatch == 0 {
+        if GAME.g_game.netgame != 0 && GAME.g_game.deathmatch == 0 {
             callback.expect("non-null function pointer")(
                 b"WIOBJ\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
                 &raw mut GAME.wi_stuff.items,
@@ -2008,7 +2008,7 @@ unsafe extern "C" fn WI_unloadCallback(
 pub unsafe extern "C" fn WI_Drawer() {
     match state as ::core::ffi::c_int {
         0 => {
-            if deathmatch != 0 {
+            if GAME.g_game.deathmatch != 0 {
                 WI_drawDeathmatchStats();
             } else if GAME.g_game.netgame != 0 {
                 WI_drawNetgameStats();
@@ -2053,7 +2053,7 @@ pub unsafe extern "C" fn WI_initVariables(mut wbstartstruct: *mut wbstartstruct_
 pub unsafe extern "C" fn WI_Start(mut wbstartstruct: *mut wbstartstruct_t) {
     WI_initVariables(wbstartstruct);
     WI_loadData();
-    if deathmatch != 0 {
+    if GAME.g_game.deathmatch != 0 {
         WI_initDeathmatchStats();
     } else if GAME.g_game.netgame != 0 {
         WI_initNetgameStats();

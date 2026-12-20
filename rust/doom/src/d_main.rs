@@ -6,7 +6,7 @@ use crate::src::d_loop::{D_StartGameLoop, NetUpdate, TryRunTics};
 use crate::src::d_net::{D_CheckNetGame, D_ConnectNetGame};
 use crate::src::f_finale::{F_Drawer};
 use crate::src::f_wipe::{wipe_EndScreen, wipe_ScreenWipe, wipe_StartScreen};
-use crate::src::g_game::{G_BeginRecording, G_CheckDemoStatus, G_DeferedPlayDemo, G_InitNew, G_LoadGame, G_RecordDemo, G_Responder, G_TimeDemo, G_VanillaVersionCode, consoleplayer, deathmatch, timelimit};
+use crate::src::g_game::{G_BeginRecording, G_CheckDemoStatus, G_DeferedPlayDemo, G_InitNew, G_LoadGame, G_RecordDemo, G_Responder, G_TimeDemo, G_VanillaVersionCode};
 use crate::src::hu_stuff::{HU_Drawer, HU_Erase, HU_Init};
 use crate::src::i_endoom::{I_Endoom};
 use crate::src::i_joystick::{I_BindJoystickVariables, I_InitJoystick};
@@ -359,7 +359,7 @@ pub unsafe extern "C" fn D_GrabMouseCallback() -> boolean {
 pub unsafe extern "C" fn doomgeneric_Tick() {
     I_StartFrame();
     TryRunTics();
-    S_UpdateSounds(GAME.g_game.players[consoleplayer as usize].mo);
+    S_UpdateSounds(GAME.g_game.players[GAME.g_game.consoleplayer as usize].mo);
     if GAME.i_video.screenvisible != 0 {
         D_Display();
     }
@@ -418,7 +418,7 @@ pub unsafe extern "C" fn D_AdvanceDemo() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_DoAdvanceDemo() {
-    GAME.g_game.players[consoleplayer as usize].playerstate = PST_LIVE;
+    GAME.g_game.players[GAME.g_game.consoleplayer as usize].playerstate = PST_LIVE;
     GAME.d_main.advancedemo = false_0 as boolean;
     GAME.g_game.usergame = false_0 as boolean;
     GAME.g_game.paused = false_0 as boolean;
@@ -999,13 +999,13 @@ pub unsafe extern "C" fn D_DoomMain() {
         b"-deathmatch\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) != 0
     {
-        deathmatch = 1 as ::core::ffi::c_int;
+        GAME.g_game.deathmatch = 1 as ::core::ffi::c_int;
     }
     if M_CheckParm(
         b"-altdeath\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) != 0
     {
-        deathmatch = 2 as ::core::ffi::c_int;
+        GAME.g_game.deathmatch = 2 as ::core::ffi::c_int;
     }
     if GAME.d_main.devparm != 0 {
         printf(D_DEVSTR.as_ptr());
@@ -1016,12 +1016,6 @@ pub unsafe extern "C" fn D_DoomMain() {
     );
     if p != 0 {
         let mut scale: ::core::ffi::c_int = 200 as ::core::ffi::c_int;
-        extern "C" {
-            static mut forwardmove: [::core::ffi::c_int; 2];
-        }
-        extern "C" {
-            static mut sidemove: [::core::ffi::c_int; 2];
-        }
         if p < GAME.m_argv.myargc - 1 as ::core::ffi::c_int {
             scale = atoi(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
         }
@@ -1035,14 +1029,14 @@ pub unsafe extern "C" fn D_DoomMain() {
             b"turbo scale: %i%%\n\0" as *const u8 as *const ::core::ffi::c_char,
             scale,
         );
-        forwardmove[0 as ::core::ffi::c_int as usize] =
-            forwardmove[0 as ::core::ffi::c_int as usize] * scale / 100 as ::core::ffi::c_int;
-        forwardmove[1 as ::core::ffi::c_int as usize] =
-            forwardmove[1 as ::core::ffi::c_int as usize] * scale / 100 as ::core::ffi::c_int;
-        sidemove[0 as ::core::ffi::c_int as usize] =
-            sidemove[0 as ::core::ffi::c_int as usize] * scale / 100 as ::core::ffi::c_int;
-        sidemove[1 as ::core::ffi::c_int as usize] =
-            sidemove[1 as ::core::ffi::c_int as usize] * scale / 100 as ::core::ffi::c_int;
+        GAME.g_game.forwardmove[0 as ::core::ffi::c_int as usize] =
+            GAME.g_game.forwardmove[0 as ::core::ffi::c_int as usize] * scale / 100 as ::core::ffi::c_int;
+        GAME.g_game.forwardmove[1 as ::core::ffi::c_int as usize] =
+            GAME.g_game.forwardmove[1 as ::core::ffi::c_int as usize] * scale / 100 as ::core::ffi::c_int;
+        GAME.g_game.sidemove[0 as ::core::ffi::c_int as usize] =
+            GAME.g_game.sidemove[0 as ::core::ffi::c_int as usize] * scale / 100 as ::core::ffi::c_int;
+        GAME.g_game.sidemove[1 as ::core::ffi::c_int as usize] =
+            GAME.g_game.sidemove[1 as ::core::ffi::c_int as usize] * scale / 100 as ::core::ffi::c_int;
     }
     printf(b"V_Init: allocate screens.\n\0" as *const u8 as *const ::core::ffi::c_char);
     V_Init();
@@ -1262,19 +1256,19 @@ pub unsafe extern "C" fn D_DoomMain() {
         GAME.d_main.startmap = 1 as ::core::ffi::c_int;
         GAME.d_main.autostart = true_0 as boolean;
     }
-    timelimit = 0 as ::core::ffi::c_int;
+    GAME.g_game.timelimit = 0 as ::core::ffi::c_int;
     p = M_CheckParmWithArgs(
         b"-timer\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
     if p != 0 {
-        timelimit = atoi(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+        GAME.g_game.timelimit = atoi(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
     }
     p = M_CheckParm(
         b"-avg\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     );
     if p != 0 {
-        timelimit = 20 as ::core::ffi::c_int;
+        GAME.g_game.timelimit = 20 as ::core::ffi::c_int;
     }
     p = M_CheckParmWithArgs(
         b"-warp\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,

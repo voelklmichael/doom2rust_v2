@@ -1,6 +1,5 @@
 use ::libc;
 use crate::types::*;
-use crate::src::g_game::{consoleplayer};
 use crate::src::p_mobj::{P_RespawnSpecials};
 use crate::src::p_spec::{P_UpdateSpecials};
 use crate::src::p_user::{P_PlayerThink};
@@ -59,7 +58,7 @@ pub unsafe extern "C" fn P_Ticker() {
     if GAME.g_game.netgame == 0
         && GAME.m_menu.menuactive != 0
         && GAME.g_game.demoplayback == 0
-        && GAME.g_game.players[consoleplayer as usize].viewz != 1 as ::core::ffi::c_int
+        && GAME.g_game.players[GAME.g_game.consoleplayer as usize].viewz != 1 as ::core::ffi::c_int
     {
         return;
     }

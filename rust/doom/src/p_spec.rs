@@ -1,4 +1,4 @@
-use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel, deathmatch, timelimit};
+use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel};
 use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::m_misc::{M_StrToInt};
@@ -1003,9 +1003,9 @@ pub unsafe extern "C" fn EV_DoDonut(mut line: *mut line_t) -> ::core::ffi::c_int
 pub unsafe extern "C" fn P_SpawnSpecials() {
     let mut sector: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut i: ::core::ffi::c_int = 0;
-    if timelimit > 0 as ::core::ffi::c_int && deathmatch != 0 {
+    if GAME.g_game.timelimit > 0 as ::core::ffi::c_int && GAME.g_game.deathmatch != 0 {
         GAME.p_spec.levelTimer = true_0 as boolean;
-        GAME.p_spec.levelTimeCount = timelimit * 60 as ::core::ffi::c_int * TICRATE;
+        GAME.p_spec.levelTimeCount = GAME.g_game.timelimit * 60 as ::core::ffi::c_int * TICRATE;
     } else {
         GAME.p_spec.levelTimer = false_0 as boolean;
     }
