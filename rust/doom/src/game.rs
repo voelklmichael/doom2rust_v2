@@ -43,6 +43,7 @@ use crate::src::st_stuff::StStuffState;
 use crate::src::m_menu::MMenuState;
 use crate::src::p_inter::PInterState;
 use crate::src::d_loop::DLoopState;
+use crate::src::p_map::PMapState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -88,6 +89,7 @@ pub struct GameState {
     pub m_menu: MMenuState,
     pub p_inter: PInterState,
     pub d_loop: DLoopState,
+    pub p_map: PMapState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -135,6 +137,7 @@ impl GameState {
             m_menu: MMenuState::new(),
             p_inter: PInterState::new(),
             d_loop: DLoopState::new(),
+            p_map: PMapState::new(),
         }
     }
 }
