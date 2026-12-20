@@ -4,7 +4,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
     g.sounds.S_sfx = [
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"none\0\0\0\0\0"),
+            name: *b"none\0\0\0\0\0",
             priority: 0 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -16,7 +16,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"pistol\0\0\0"),
+            name: *b"pistol\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -28,7 +28,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"shotgn\0\0\0"),
+            name: *b"shotgn\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -40,7 +40,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"sgcock\0\0\0"),
+            name: *b"sgcock\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -52,7 +52,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"dshtgn\0\0\0"),
+            name: *b"dshtgn\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -64,7 +64,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"dbopn\0\0\0\0"),
+            name: *b"dbopn\0\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -76,7 +76,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"dbcls\0\0\0\0"),
+            name: *b"dbcls\0\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -88,7 +88,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"dbload\0\0\0"),
+            name: *b"dbload\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -100,7 +100,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"plasma\0\0\0"),
+            name: *b"plasma\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -112,7 +112,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"bfg\0\0\0\0\0\0"),
+            name: *b"bfg\0\0\0\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -124,7 +124,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"sawup\0\0\0\0"),
+            name: *b"sawup\0\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -136,7 +136,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"sawidl\0\0\0"),
+            name: *b"sawidl\0\0\0",
             priority: 118 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -148,7 +148,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"sawful\0\0\0"),
+            name: *b"sawful\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -160,7 +160,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"sawhit\0\0\0"),
+            name: *b"sawhit\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -172,7 +172,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"rlaunc\0\0\0"),
+            name: *b"rlaunc\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -184,7 +184,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"rxplod\0\0\0"),
+            name: *b"rxplod\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -196,7 +196,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"firsht\0\0\0"),
+            name: *b"firsht\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -208,7 +208,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"firxpl\0\0\0"),
+            name: *b"firxpl\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -220,7 +220,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"pstart\0\0\0"),
+            name: *b"pstart\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -232,7 +232,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"pstop\0\0\0\0"),
+            name: *b"pstop\0\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -244,7 +244,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"doropn\0\0\0"),
+            name: *b"doropn\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -256,7 +256,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"dorcls\0\0\0"),
+            name: *b"dorcls\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -268,7 +268,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"stnmov\0\0\0"),
+            name: *b"stnmov\0\0\0",
             priority: 119 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -280,7 +280,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"swtchn\0\0\0"),
+            name: *b"swtchn\0\0\0",
             priority: 78 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -292,7 +292,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"swtchx\0\0\0"),
+            name: *b"swtchx\0\0\0",
             priority: 78 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -304,7 +304,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"plpain\0\0\0"),
+            name: *b"plpain\0\0\0",
             priority: 96 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -316,7 +316,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"dmpain\0\0\0"),
+            name: *b"dmpain\0\0\0",
             priority: 96 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -328,7 +328,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"popain\0\0\0"),
+            name: *b"popain\0\0\0",
             priority: 96 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -340,7 +340,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"vipain\0\0\0"),
+            name: *b"vipain\0\0\0",
             priority: 96 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -352,7 +352,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"mnpain\0\0\0"),
+            name: *b"mnpain\0\0\0",
             priority: 96 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -364,7 +364,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"pepain\0\0\0"),
+            name: *b"pepain\0\0\0",
             priority: 96 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -376,7 +376,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"slop\0\0\0\0\0"),
+            name: *b"slop\0\0\0\0\0",
             priority: 78 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -388,7 +388,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"itemup\0\0\0"),
+            name: *b"itemup\0\0\0",
             priority: 78 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -400,7 +400,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"wpnup\0\0\0\0"),
+            name: *b"wpnup\0\0\0\0",
             priority: 78 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -412,7 +412,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"oof\0\0\0\0\0\0"),
+            name: *b"oof\0\0\0\0\0\0",
             priority: 96 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -424,7 +424,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"telept\0\0\0"),
+            name: *b"telept\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -436,7 +436,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"posit1\0\0\0"),
+            name: *b"posit1\0\0\0",
             priority: 98 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -448,7 +448,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"posit2\0\0\0"),
+            name: *b"posit2\0\0\0",
             priority: 98 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -460,7 +460,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"posit3\0\0\0"),
+            name: *b"posit3\0\0\0",
             priority: 98 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -472,7 +472,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"bgsit1\0\0\0"),
+            name: *b"bgsit1\0\0\0",
             priority: 98 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -484,7 +484,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"bgsit2\0\0\0"),
+            name: *b"bgsit2\0\0\0",
             priority: 98 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -496,7 +496,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"sgtsit\0\0\0"),
+            name: *b"sgtsit\0\0\0",
             priority: 98 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -508,7 +508,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"cacsit\0\0\0"),
+            name: *b"cacsit\0\0\0",
             priority: 98 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -520,7 +520,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"brssit\0\0\0"),
+            name: *b"brssit\0\0\0",
             priority: 94 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -532,7 +532,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"cybsit\0\0\0"),
+            name: *b"cybsit\0\0\0",
             priority: 92 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -544,7 +544,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"spisit\0\0\0"),
+            name: *b"spisit\0\0\0",
             priority: 90 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -556,7 +556,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"bspsit\0\0\0"),
+            name: *b"bspsit\0\0\0",
             priority: 90 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -568,7 +568,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"kntsit\0\0\0"),
+            name: *b"kntsit\0\0\0",
             priority: 90 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -580,7 +580,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"vilsit\0\0\0"),
+            name: *b"vilsit\0\0\0",
             priority: 90 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -592,7 +592,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"mansit\0\0\0"),
+            name: *b"mansit\0\0\0",
             priority: 90 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -604,7 +604,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"pesit\0\0\0\0"),
+            name: *b"pesit\0\0\0\0",
             priority: 90 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -616,7 +616,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"sklatk\0\0\0"),
+            name: *b"sklatk\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -628,7 +628,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"sgtatk\0\0\0"),
+            name: *b"sgtatk\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -640,7 +640,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"skepch\0\0\0"),
+            name: *b"skepch\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -652,7 +652,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"vilatk\0\0\0"),
+            name: *b"vilatk\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -664,7 +664,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"claw\0\0\0\0\0"),
+            name: *b"claw\0\0\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -676,7 +676,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"skeswg\0\0\0"),
+            name: *b"skeswg\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -688,7 +688,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"pldeth\0\0\0"),
+            name: *b"pldeth\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -700,7 +700,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"pdiehi\0\0\0"),
+            name: *b"pdiehi\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -712,7 +712,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"podth1\0\0\0"),
+            name: *b"podth1\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -724,7 +724,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"podth2\0\0\0"),
+            name: *b"podth2\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -736,7 +736,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"podth3\0\0\0"),
+            name: *b"podth3\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -748,7 +748,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"bgdth1\0\0\0"),
+            name: *b"bgdth1\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -760,7 +760,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"bgdth2\0\0\0"),
+            name: *b"bgdth2\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -772,7 +772,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"sgtdth\0\0\0"),
+            name: *b"sgtdth\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -784,7 +784,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"cacdth\0\0\0"),
+            name: *b"cacdth\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -796,7 +796,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"skldth\0\0\0"),
+            name: *b"skldth\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -808,7 +808,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"brsdth\0\0\0"),
+            name: *b"brsdth\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -820,7 +820,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"cybdth\0\0\0"),
+            name: *b"cybdth\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -832,7 +832,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"spidth\0\0\0"),
+            name: *b"spidth\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -844,7 +844,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"bspdth\0\0\0"),
+            name: *b"bspdth\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -856,7 +856,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"vildth\0\0\0"),
+            name: *b"vildth\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -868,7 +868,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"kntdth\0\0\0"),
+            name: *b"kntdth\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -880,7 +880,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"pedth\0\0\0\0"),
+            name: *b"pedth\0\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -892,7 +892,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"skedth\0\0\0"),
+            name: *b"skedth\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -904,7 +904,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"posact\0\0\0"),
+            name: *b"posact\0\0\0",
             priority: 120 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -916,7 +916,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"bgact\0\0\0\0"),
+            name: *b"bgact\0\0\0\0",
             priority: 120 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -928,7 +928,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"dmact\0\0\0\0"),
+            name: *b"dmact\0\0\0\0",
             priority: 120 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -940,7 +940,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"bspact\0\0\0"),
+            name: *b"bspact\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -952,7 +952,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"bspwlk\0\0\0"),
+            name: *b"bspwlk\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -964,7 +964,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"vilact\0\0\0"),
+            name: *b"vilact\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -976,7 +976,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"noway\0\0\0\0"),
+            name: *b"noway\0\0\0\0",
             priority: 78 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -988,7 +988,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"barexp\0\0\0"),
+            name: *b"barexp\0\0\0",
             priority: 60 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1000,7 +1000,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"punch\0\0\0\0"),
+            name: *b"punch\0\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1012,7 +1012,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"hoof\0\0\0\0\0"),
+            name: *b"hoof\0\0\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1024,7 +1024,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"metal\0\0\0\0"),
+            name: *b"metal\0\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1036,7 +1036,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"chgun\0\0\0\0"),
+            name: *b"chgun\0\0\0\0",
             priority: 64 as ::core::ffi::c_int,
             link: (&raw mut g.sounds.S_sfx as *mut sfxinfo_t)
                 .offset(sfx_pistol as ::core::ffi::c_int as isize)
@@ -1050,7 +1050,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"tink\0\0\0\0\0"),
+            name: *b"tink\0\0\0\0\0",
             priority: 60 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1062,7 +1062,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"bdopn\0\0\0\0"),
+            name: *b"bdopn\0\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1074,7 +1074,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"bdcls\0\0\0\0"),
+            name: *b"bdcls\0\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1086,7 +1086,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"itmbk\0\0\0\0"),
+            name: *b"itmbk\0\0\0\0",
             priority: 100 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1098,7 +1098,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"flame\0\0\0\0"),
+            name: *b"flame\0\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1110,7 +1110,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"flamst\0\0\0"),
+            name: *b"flamst\0\0\0",
             priority: 32 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1122,7 +1122,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"getpow\0\0\0"),
+            name: *b"getpow\0\0\0",
             priority: 60 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1134,7 +1134,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"bospit\0\0\0"),
+            name: *b"bospit\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1146,7 +1146,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"boscub\0\0\0"),
+            name: *b"boscub\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1158,7 +1158,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"bossit\0\0\0"),
+            name: *b"bossit\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1170,7 +1170,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"bospn\0\0\0\0"),
+            name: *b"bospn\0\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1182,7 +1182,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"bosdth\0\0\0"),
+            name: *b"bosdth\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1194,7 +1194,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"manatk\0\0\0"),
+            name: *b"manatk\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1206,7 +1206,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"mandth\0\0\0"),
+            name: *b"mandth\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1218,7 +1218,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"sssit\0\0\0\0"),
+            name: *b"sssit\0\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1230,7 +1230,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"ssdth\0\0\0\0"),
+            name: *b"ssdth\0\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1242,7 +1242,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"keenpn\0\0\0"),
+            name: *b"keenpn\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1254,7 +1254,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"keendt\0\0\0"),
+            name: *b"keendt\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1266,7 +1266,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"skeact\0\0\0"),
+            name: *b"skeact\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1278,7 +1278,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"skesit\0\0\0"),
+            name: *b"skesit\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1290,7 +1290,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"skeatk\0\0\0"),
+            name: *b"skeatk\0\0\0",
             priority: 70 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
@@ -1302,7 +1302,7 @@ pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
         },
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-            name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"radio\0\0\0\0"),
+            name: *b"radio\0\0\0\0",
             priority: 60 as ::core::ffi::c_int,
             link: ::core::ptr::null_mut::<sfxinfo_t>(),
             pitch: -(1 as ::core::ffi::c_int),
