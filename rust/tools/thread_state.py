@@ -136,21 +136,27 @@ def main():
         for c in out: print(' '.join(c))
         return
 
-    # address-taken detection
+    # address-taken detection (on a copy with comments/strings/use-statements blanked)
+    def clean(s):
+        out, i = [], 0
+        while i < len(s):
+            k = lex_skip(s, i)
+            if k is not None:
+                out.append(re.sub(r'[^\n]', ' ', s[i:k])); i = k
+            else:
+                out.append(s[i]); i += 1
+        c = ''.join(out)
+        return re.sub(r'^(?:pub )?use [^;]*;', lambda m: re.sub(r'[^\n]', ' ', m.group(0)), c, flags=re.M)
     taken = set()
     for mod, s in files.items():
-        for m in re.finditer(r'\b(\w+)\b', s):
+        cs = clean(s)
+        for m in re.finditer(r'\b(\w+)\b', cs):
             nm = m.group(1)
             if nm not in names: continue
-            before = s[max(0, m.start() - 4):m.start()]
-            after = s[m.end():m.end() + 40].lstrip()
-            ls = s.rfind('\n', 0, m.start()) + 1
-            line = s[ls:s.find('\n', m.start())]
-            if line.lstrip().startswith('use '): continue
+            before = cs[max(0, m.start() - 4):m.start()]
+            after = cs[m.end():m.end() + 40].lstrip()
             if before.endswith('fn ') or after.startswith('('): continue
             if before.endswith('.'): continue
-            # inside a comment line?
-            if line.lstrip().startswith('//'): continue
             taken.add(nm)
 
     skipped = {}
