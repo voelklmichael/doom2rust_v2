@@ -2929,7 +2929,7 @@ pub const SCREENHEIGHT_4_3: ::core::ffi::c_int = 240 as ::core::ffi::c_int;
 #[repr(C)]
 pub struct sfxinfo_struct {
     pub tagname: *mut ::core::ffi::c_char,
-    pub name: [::core::ffi::c_char; 9],
+    pub name: [u8; 9],
     pub priority: ::core::ffi::c_int,
     pub link: *mut sfxinfo_t,
     pub pitch: ::core::ffi::c_int,
@@ -3107,7 +3107,7 @@ pub type int64_t = __int64_t;
 #[repr(C)]
 pub struct menuitem_t {
     pub status: ::core::ffi::c_short,
-    pub name: [::core::ffi::c_char; 10],
+    pub name: [u8; 10],
     pub routine: Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()>,
     pub alphaKey: ::core::ffi::c_char,
 }

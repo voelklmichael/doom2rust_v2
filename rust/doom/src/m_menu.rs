@@ -18,37 +18,37 @@ pub static mut MainMenu: [menuitem_t; 6] = unsafe {
     [
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_NGAME\0\0\0"),
+            name: *b"M_NGAME\0\0\0",
             routine: Some(M_NewGame as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'n' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_OPTION\0\0"),
+            name: *b"M_OPTION\0\0",
             routine: Some(M_Options as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'o' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_LOADG\0\0\0"),
+            name: *b"M_LOADG\0\0\0",
             routine: Some(M_LoadGame as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'l' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_SAVEG\0\0\0"),
+            name: *b"M_SAVEG\0\0\0",
             routine: Some(M_SaveGame as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 's' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_RDTHIS\0\0"),
+            name: *b"M_RDTHIS\0\0",
             routine: Some(M_ReadThis as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'r' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_QUITG\0\0\0"),
+            name: *b"M_QUITG\0\0\0",
             routine: Some(M_QuitDOOM as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'q' as i32 as ::core::ffi::c_char,
         },
@@ -71,25 +71,25 @@ pub static mut EpisodeMenu: [menuitem_t; 4] = unsafe {
     [
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_EPI1\0\0\0\0"),
+            name: *b"M_EPI1\0\0\0\0",
             routine: Some(M_Episode as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'k' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_EPI2\0\0\0\0"),
+            name: *b"M_EPI2\0\0\0\0",
             routine: Some(M_Episode as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 't' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_EPI3\0\0\0\0"),
+            name: *b"M_EPI3\0\0\0\0",
             routine: Some(M_Episode as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'i' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_EPI4\0\0\0\0"),
+            name: *b"M_EPI4\0\0\0\0",
             routine: Some(M_Episode as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 't' as i32 as ::core::ffi::c_char,
         },
@@ -112,31 +112,31 @@ pub static mut NewGameMenu: [menuitem_t; 5] = unsafe {
     [
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_JKILL\0\0\0"),
+            name: *b"M_JKILL\0\0\0",
             routine: Some(M_ChooseSkill as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'i' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_ROUGH\0\0\0"),
+            name: *b"M_ROUGH\0\0\0",
             routine: Some(M_ChooseSkill as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'h' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_HURT\0\0\0\0"),
+            name: *b"M_HURT\0\0\0\0",
             routine: Some(M_ChooseSkill as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'h' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_ULTRA\0\0\0"),
+            name: *b"M_ULTRA\0\0\0",
             routine: Some(M_ChooseSkill as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'u' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_NMARE\0\0\0"),
+            name: *b"M_NMARE\0\0\0",
             routine: Some(M_ChooseSkill as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'n' as i32 as ::core::ffi::c_char,
         },
@@ -159,53 +159,49 @@ pub static mut OptionsMenu: [menuitem_t; 8] = unsafe {
     [
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_ENDGAM\0\0"),
+            name: *b"M_ENDGAM\0\0",
             routine: Some(M_EndGame as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'e' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_MESSG\0\0\0"),
+            name: *b"M_MESSG\0\0\0",
             routine: Some(M_ChangeMessages as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'm' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_DETAIL\0\0"),
+            name: *b"M_DETAIL\0\0",
             routine: Some(M_ChangeDetail as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'g' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 2 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_SCRNSZ\0\0"),
+            name: *b"M_SCRNSZ\0\0",
             routine: Some(M_SizeDisplay as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 's' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: -(1 as ::core::ffi::c_int) as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-                *b"\0\0\0\0\0\0\0\0\0\0",
-            ),
+            name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
             alphaKey: '\0' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 2 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_MSENS\0\0\0"),
+            name: *b"M_MSENS\0\0\0",
             routine: Some(M_ChangeSensitivity as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'm' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: -(1 as ::core::ffi::c_int) as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-                *b"\0\0\0\0\0\0\0\0\0\0",
-            ),
+            name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
             alphaKey: '\0' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_SVOL\0\0\0\0"),
+            name: *b"M_SVOL\0\0\0\0",
             routine: Some(M_Sound as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 's' as i32 as ::core::ffi::c_char,
         },
@@ -227,9 +223,7 @@ pub static mut OptionsDef: menu_t = unsafe {
 pub static mut ReadMenu1: [menuitem_t; 1] = unsafe {
     [menuitem_t {
         status: 1 as ::core::ffi::c_short,
-        name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-            *b"\0\0\0\0\0\0\0\0\0\0",
-        ),
+        name: *b"\0\0\0\0\0\0\0\0\0\0",
         routine: Some(M_ReadThis2 as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
         alphaKey: 0 as ::core::ffi::c_char,
     }]
@@ -250,9 +244,7 @@ pub static mut ReadDef1: menu_t = unsafe {
 pub static mut ReadMenu2: [menuitem_t; 1] = unsafe {
     [menuitem_t {
         status: 1 as ::core::ffi::c_short,
-        name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-            *b"\0\0\0\0\0\0\0\0\0\0",
-        ),
+        name: *b"\0\0\0\0\0\0\0\0\0\0",
         routine: Some(M_FinishReadThis as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
         alphaKey: 0 as ::core::ffi::c_char,
     }]
@@ -274,29 +266,25 @@ pub static mut SoundMenu: [menuitem_t; 4] = unsafe {
     [
         menuitem_t {
             status: 2 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_SFXVOL\0\0"),
+            name: *b"M_SFXVOL\0\0",
             routine: Some(M_SfxVol as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 's' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: -(1 as ::core::ffi::c_int) as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-                *b"\0\0\0\0\0\0\0\0\0\0",
-            ),
+            name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
             alphaKey: '\0' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 2 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"M_MUSVOL\0\0"),
+            name: *b"M_MUSVOL\0\0",
             routine: Some(M_MusicVol as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: 'm' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: -(1 as ::core::ffi::c_int) as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-                *b"\0\0\0\0\0\0\0\0\0\0",
-            ),
+            name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
             alphaKey: '\0' as i32 as ::core::ffi::c_char,
         },
@@ -319,49 +307,37 @@ pub static mut LoadMenu: [menuitem_t; 6] = unsafe {
     [
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-                *b"\0\0\0\0\0\0\0\0\0\0",
-            ),
+            name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: '1' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-                *b"\0\0\0\0\0\0\0\0\0\0",
-            ),
+            name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: '2' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-                *b"\0\0\0\0\0\0\0\0\0\0",
-            ),
+            name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: '3' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-                *b"\0\0\0\0\0\0\0\0\0\0",
-            ),
+            name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: '4' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-                *b"\0\0\0\0\0\0\0\0\0\0",
-            ),
+            name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: '5' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-                *b"\0\0\0\0\0\0\0\0\0\0",
-            ),
+            name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: '6' as i32 as ::core::ffi::c_char,
         },
@@ -384,49 +360,37 @@ pub static mut SaveMenu: [menuitem_t; 6] = unsafe {
     [
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-                *b"\0\0\0\0\0\0\0\0\0\0",
-            ),
+            name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: '1' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-                *b"\0\0\0\0\0\0\0\0\0\0",
-            ),
+            name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: '2' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-                *b"\0\0\0\0\0\0\0\0\0\0",
-            ),
+            name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: '3' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-                *b"\0\0\0\0\0\0\0\0\0\0",
-            ),
+            name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: '4' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-                *b"\0\0\0\0\0\0\0\0\0\0",
-            ),
+            name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: '5' as i32 as ::core::ffi::c_char,
         },
         menuitem_t {
             status: 1 as ::core::ffi::c_short,
-            name: ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(
-                *b"\0\0\0\0\0\0\0\0\0\0",
-            ),
+            name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()),
             alphaKey: '6' as i32 as ::core::ffi::c_char,
         },
