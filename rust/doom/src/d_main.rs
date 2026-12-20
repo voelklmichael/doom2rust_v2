@@ -330,9 +330,7 @@ pub unsafe extern "C" fn D_DoAdvanceDemo(g: &mut GameState) {
             }
         }
         1 => {
-            G_DeferedPlayDemo(g, 
-                b"demo1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            );
+            G_DeferedPlayDemo(g, "demo1");
         }
         2 => {
             g.d_main.pagetic = 200 as ::core::ffi::c_int;
@@ -341,9 +339,7 @@ pub unsafe extern "C" fn D_DoAdvanceDemo(g: &mut GameState) {
                 "CREDIT";
         }
         3 => {
-            G_DeferedPlayDemo(g, 
-                b"demo2\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            );
+            G_DeferedPlayDemo(g, "demo2");
         }
         4 => {
             g.g_game.gamestate = GS_DEMOSCREEN;
@@ -365,14 +361,10 @@ pub unsafe extern "C" fn D_DoAdvanceDemo(g: &mut GameState) {
             }
         }
         5 => {
-            G_DeferedPlayDemo(g, 
-                b"demo3\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            );
+            G_DeferedPlayDemo(g, "demo3");
         }
         6 => {
-            G_DeferedPlayDemo(g, 
-                b"demo4\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            );
+            G_DeferedPlayDemo(g, "demo4");
         }
         _ => {}
     }
@@ -889,19 +881,19 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     }
     p = M_CheckParmWithArgs(g, "-record", 1 as ::core::ffi::c_int);
     if p != 0 {
-        G_RecordDemo(g.alias(), g.m_argv.arg((p + 1 as ::core::ffi::c_int)));
+        G_RecordDemo(g.alias(), crate::src::cstr::as_str(g.m_argv.arg((p + 1 as ::core::ffi::c_int))));
         g.d_main.autostart = true_0 as boolean;
     }
     p = M_CheckParmWithArgs(g, "-playdemo", 1 as ::core::ffi::c_int);
     if p != 0 {
         g.g_game.singledemo = true_0 as boolean;
-        G_DeferedPlayDemo(g, &raw mut demolumpname as *mut ::core::ffi::c_char);
+        G_DeferedPlayDemo(g, crate::src::cstr::as_str(&raw mut demolumpname as *mut ::core::ffi::c_char));
         D_DoomLoop(g);
         return;
     }
     p = M_CheckParmWithArgs(g, "-timedemo", 1 as ::core::ffi::c_int);
     if p != 0 {
-        G_TimeDemo(g, &raw mut demolumpname as *mut ::core::ffi::c_char);
+        G_TimeDemo(g, crate::src::cstr::as_str(&raw mut demolumpname as *mut ::core::ffi::c_char));
         D_DoomLoop(g);
         return;
     }

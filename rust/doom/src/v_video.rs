@@ -577,7 +577,7 @@ pub unsafe extern "C" fn WritePCXfile(g: &mut GameState,
         i += 1;
     }
     length = pack.offset_from(pcx as *mut byte) as ::core::ffi::c_long as ::core::ffi::c_int;
-    M_WriteFile(filename, pcx as *mut ::core::ffi::c_void, length);
+    M_WriteFile(crate::src::cstr::as_str(filename), pcx as *mut ::core::ffi::c_void, length);
     Z_Free(g, pcx as *mut ::core::ffi::c_void);
 }
 #[no_mangle]

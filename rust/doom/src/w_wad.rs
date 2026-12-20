@@ -162,7 +162,7 @@ pub unsafe extern "C" fn W_AddFile(g: &mut GameState, mut filename: *mut ::core:
     return wad_file;
 }
 /// strncasecmp(lump_name, name, 8) == 0 for a (possibly unterminated) 8 byte lump name.
-fn lumpname_matches(lump: &[::core::ffi::c_char; 8], name: &[u8]) -> bool {
+pub fn lumpname_matches(lump: &[::core::ffi::c_char; 8], name: &[u8]) -> bool {
     for i in 0..8 {
         let a = (lump[i] as u8).to_ascii_lowercase();
         let b = name.get(i).copied().unwrap_or(0).to_ascii_lowercase();

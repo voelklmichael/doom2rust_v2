@@ -36,16 +36,12 @@ pub unsafe extern "C" fn P_InitSwitchList(g: &mut GameState) {
             if g.p_switch.alphSwitchList[i as usize].episode as ::core::ffi::c_int <= episode {
                 let fresh0 = index;
                 index = index + 1;
-                g.p_switch.switchlist[fresh0 as usize] = R_TextureNumForName(g.alias(), 
-                    &raw mut (*(&raw mut g.p_switch.alphSwitchList as *mut switchlist_t).offset(i as isize))
-                        .name1 as *mut ::core::ffi::c_char,
-                );
+                g.p_switch.switchlist[fresh0 as usize] = R_TextureNumForName(g.alias(), crate::src::cstr::as_str(&raw mut (*(&raw mut g.p_switch.alphSwitchList as *mut switchlist_t).offset(i as isize))
+                        .name1 as *mut ::core::ffi::c_char));
                 let fresh1 = index;
                 index = index + 1;
-                g.p_switch.switchlist[fresh1 as usize] = R_TextureNumForName(g.alias(), 
-                    &raw mut (*(&raw mut g.p_switch.alphSwitchList as *mut switchlist_t).offset(i as isize))
-                        .name2 as *mut ::core::ffi::c_char,
-                );
+                g.p_switch.switchlist[fresh1 as usize] = R_TextureNumForName(g.alias(), crate::src::cstr::as_str(&raw mut (*(&raw mut g.p_switch.alphSwitchList as *mut switchlist_t).offset(i as isize))
+                        .name2 as *mut ::core::ffi::c_char));
             }
             i += 1;
         }

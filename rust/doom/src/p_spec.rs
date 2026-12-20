@@ -114,18 +114,18 @@ pub unsafe extern "C" fn P_InitPicAnims(g: &mut GameState) {
         endname = &raw mut (*(&raw mut g.p_spec.animdefs as *mut animdef_t).offset(i as isize)).endname
             as *mut ::core::ffi::c_char;
         if g.p_spec.animdefs[i as usize].istexture != 0 {
-            if R_CheckTextureNumForName(g, startname) == -(1 as ::core::ffi::c_int) {
+            if R_CheckTextureNumForName(g, crate::src::cstr::as_str(startname)) == -(1 as ::core::ffi::c_int) {
                 current_block_13 = 12237857397564741460;
             } else {
-                (*g.p_spec.lastanim).picnum = R_TextureNumForName(g, endname);
-                (*g.p_spec.lastanim).basepic = R_TextureNumForName(g, startname);
+                (*g.p_spec.lastanim).picnum = R_TextureNumForName(g, crate::src::cstr::as_str(endname));
+                (*g.p_spec.lastanim).basepic = R_TextureNumForName(g, crate::src::cstr::as_str(startname));
                 current_block_13 = 11650488183268122163;
             }
         } else if W_CheckNumForName(g, crate::src::cstr::as_str(startname)) == -(1 as ::core::ffi::c_int) {
             current_block_13 = 12237857397564741460;
         } else {
-            (*g.p_spec.lastanim).picnum = R_FlatNumForName(g, endname);
-            (*g.p_spec.lastanim).basepic = R_FlatNumForName(g, startname);
+            (*g.p_spec.lastanim).picnum = R_FlatNumForName(g, crate::src::cstr::as_str(endname));
+            (*g.p_spec.lastanim).basepic = R_FlatNumForName(g, crate::src::cstr::as_str(startname));
             current_block_13 = 11650488183268122163;
         }
         match current_block_13 {
