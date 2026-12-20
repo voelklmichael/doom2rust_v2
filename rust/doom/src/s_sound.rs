@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::doomstat::{gamemode};
 use crate::src::g_game::{consoleplayer, gameepisode, gamemap, players};
-use crate::src::i_sound::{I_GetSfxLumpNum, I_MusicIsPlaying, I_PauseSong, I_PlaySong, I_PrecacheSounds, I_RegisterSong, I_ResumeSong, I_SetMusicVolume, I_ShutdownMusic, I_ShutdownSound, I_SoundIsPlaying, I_StartSound, I_StopSong, I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams, snd_musicdevice};
+use crate::src::i_sound::{I_GetSfxLumpNum, I_MusicIsPlaying, I_PauseSong, I_PlaySong, I_PrecacheSounds, I_RegisterSong, I_ResumeSong, I_SetMusicVolume, I_ShutdownMusic, I_ShutdownSound, I_SoundIsPlaying, I_StartSound, I_StopSong, I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams};
 use crate::src::i_system::{I_AtExit, I_Error};
 use crate::src::m_fixed::{FixedMul};
 use crate::src::m_misc::{M_snprintf};
@@ -383,8 +383,8 @@ pub unsafe extern "C" fn S_ChangeMusic(
     let mut namebuf: [::core::ffi::c_char; 9] = [0; 9];
     let mut handle: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
     if musicnum == mus_intro as ::core::ffi::c_int
-        && (snd_musicdevice == SNDDEVICE_ADLIB as ::core::ffi::c_int
-            || snd_musicdevice == SNDDEVICE_SB as ::core::ffi::c_int)
+        && (GAME.i_sound.snd_musicdevice == SNDDEVICE_ADLIB as ::core::ffi::c_int
+            || GAME.i_sound.snd_musicdevice == SNDDEVICE_SB as ::core::ffi::c_int)
     {
         musicnum = mus_introa as ::core::ffi::c_int;
     }

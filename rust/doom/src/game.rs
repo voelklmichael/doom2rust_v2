@@ -19,6 +19,7 @@ use crate::src::doomgeneric::DoomgenericState;
 use crate::src::dummy::DummyState;
 use crate::src::f_finale::FFinaleState;
 use crate::src::i_input::IInputState;
+use crate::src::i_sound::ISoundState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -40,6 +41,7 @@ pub struct GameState {
     pub dummy: DummyState,
     pub f_finale: FFinaleState,
     pub i_input: IInputState,
+    pub i_sound: ISoundState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -63,6 +65,7 @@ impl GameState {
             dummy: DummyState::new(),
             f_finale: FFinaleState::new(),
             i_input: IInputState::new(),
+            i_sound: ISoundState::new(),
         }
     }
 }
