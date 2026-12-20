@@ -4,13 +4,13 @@ use crate::src::p_spec::{P_FindHighestCeilingSurrounding, P_FindSectorFromLineTa
 use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::z_zone::{Z_Malloc};
-use crate::src::game::{GAME, GameState};
+use crate::src::game::{GameState};
 #[no_mangle]
-pub unsafe extern "C" fn T_MoveCeiling(mut ceiling: *mut ceiling_t) {
+pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, mut ceiling: *mut ceiling_t) {
     let mut res: result_e = ok;
     match (*ceiling).direction {
         1 => {
-            res = T_MovePlane(&mut GAME, 
+            res = T_MovePlane(g, 
                 (*ceiling).sector,
                 (*ceiling).speed,
                 (*ceiling).topheight,
@@ -18,11 +18,11 @@ pub unsafe extern "C" fn T_MoveCeiling(mut ceiling: *mut ceiling_t) {
                 1 as ::core::ffi::c_int,
                 (*ceiling).direction,
             );
-            if GAME.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
+            if g.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
                 match (*ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {}
                     _ => {
-                        S_StartSound(&mut GAME, 
+                        S_StartSound(g, 
                             &raw mut (*(*ceiling).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_stnmov as ::core::ffi::c_int,
                         );
@@ -33,11 +33,11 @@ pub unsafe extern "C" fn T_MoveCeiling(mut ceiling: *mut ceiling_t) {
                 let mut current_block_7: u64;
                 match (*ceiling).type_0 as ::core::ffi::c_uint {
                     1 => {
-                        P_RemoveActiveCeiling(&mut GAME, ceiling);
+                        P_RemoveActiveCeiling(g, ceiling);
                         current_block_7 = 10599921512955367680;
                     }
                     5 => {
-                        S_StartSound(&mut GAME, 
+                        S_StartSound(g, 
                             &raw mut (*(*ceiling).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_pstop as ::core::ffi::c_int,
                         );
@@ -59,7 +59,7 @@ pub unsafe extern "C" fn T_MoveCeiling(mut ceiling: *mut ceiling_t) {
             }
         }
         -1 => {
-            res = T_MovePlane(&mut GAME, 
+            res = T_MovePlane(g, 
                 (*ceiling).sector,
                 (*ceiling).speed,
                 (*ceiling).bottomheight,
@@ -67,11 +67,11 @@ pub unsafe extern "C" fn T_MoveCeiling(mut ceiling: *mut ceiling_t) {
                 1 as ::core::ffi::c_int,
                 (*ceiling).direction,
             );
-            if GAME.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
+            if g.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
                 match (*ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {}
                     _ => {
-                        S_StartSound(&mut GAME, 
+                        S_StartSound(g, 
                             &raw mut (*(*ceiling).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_stnmov as ::core::ffi::c_int,
                         );
@@ -82,7 +82,7 @@ pub unsafe extern "C" fn T_MoveCeiling(mut ceiling: *mut ceiling_t) {
                 let mut current_block_19: u64;
                 match (*ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {
-                        S_StartSound(&mut GAME, 
+                        S_StartSound(g, 
                             &raw mut (*(*ceiling).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_pstop as ::core::ffi::c_int,
                         );
@@ -95,7 +95,7 @@ pub unsafe extern "C" fn T_MoveCeiling(mut ceiling: *mut ceiling_t) {
                         current_block_19 = 12984810581895796367;
                     }
                     2 | 0 => {
-                        P_RemoveActiveCeiling(&mut GAME, ceiling);
+                        P_RemoveActiveCeiling(g, ceiling);
                         current_block_19 = 16924917904204750491;
                     }
                     _ => {
@@ -164,10 +164,10 @@ pub unsafe extern "C" fn EV_DoCeiling(g: &mut GameState,
         P_AddThinker(g, &raw mut (*ceiling).thinker);
         (*sec).specialdata = ceiling as *mut ::core::ffi::c_void;
         (*ceiling).thinker.function.acp1 = ::core::mem::transmute::<
-            Option<unsafe extern "C" fn(*mut ceiling_t) -> ()>,
+            Option<unsafe extern "C" fn(&mut GameState, *mut ceiling_t) -> ()>,
             actionf_p1,
         >(Some(
-            T_MoveCeiling as unsafe extern "C" fn(*mut ceiling_t) -> (),
+            T_MoveCeiling as unsafe extern "C" fn(&mut GameState, *mut ceiling_t) -> (),
         ));
         (*ceiling).sector = sec;
         (*ceiling).crush = false_0 as boolean;
@@ -261,10 +261,10 @@ pub unsafe extern "C" fn P_ActivateInStasisCeiling(g: &mut GameState, mut line: 
         {
             (*g.p_ceilng.activeceilings[i as usize]).direction = (*g.p_ceilng.activeceilings[i as usize]).olddirection;
             (*g.p_ceilng.activeceilings[i as usize]).thinker.function.acp1 = ::core::mem::transmute::<
-                Option<unsafe extern "C" fn(*mut ceiling_t) -> ()>,
+                Option<unsafe extern "C" fn(&mut GameState, *mut ceiling_t) -> ()>,
                 actionf_p1,
             >(Some(
-                T_MoveCeiling as unsafe extern "C" fn(*mut ceiling_t) -> (),
+                T_MoveCeiling as unsafe extern "C" fn(&mut GameState, *mut ceiling_t) -> (),
             ));
         }
         i += 1;

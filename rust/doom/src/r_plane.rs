@@ -62,7 +62,7 @@ pub unsafe extern "C" fn R_MapPlane(g: &mut GameState,
     g.r_draw.ds_y = y;
     g.r_draw.ds_x1 = x1;
     g.r_draw.ds_x2 = x2;
-    g.r_main.spanfunc.expect("non-null function pointer")();
+    g.r_main.spanfunc.expect("non-null function pointer")(g);
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_ClearPlanes(g: &mut GameState) {
@@ -261,7 +261,7 @@ pub unsafe extern "C" fn R_DrawPlanes(g: &mut GameState) {
                             as ::core::ffi::c_int;
                         g.r_draw.dc_x = x;
                         g.r_draw.dc_source = R_GetColumn(g.alias(), g.r_sky.skytexture, angle);
-                        g.r_main.colfunc.expect("non-null function pointer")();
+                        g.r_main.colfunc.expect("non-null function pointer")(g);
                     }
                     x += 1;
                 }

@@ -5,7 +5,7 @@ use crate::src::p_spec::{P_FindLowestCeilingSurrounding, P_FindSectorFromLineTag
 use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::z_zone::{Z_Malloc};
-use crate::src::game::{GAME, GameState};
+use crate::src::game::{GameState};
 extern "C" {
     static mut stderr: *mut FILE;
     fn fprintf(
@@ -15,7 +15,7 @@ extern "C" {
     ) -> ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn T_VerticalDoor(mut door: *mut vldoor_t) {
+pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor_t) {
     let mut res: result_e = ok;
     match (*door).direction {
         0 => {
@@ -24,21 +24,21 @@ pub unsafe extern "C" fn T_VerticalDoor(mut door: *mut vldoor_t) {
                 match (*door).type_0 as ::core::ffi::c_uint {
                     5 => {
                         (*door).direction = -(1 as ::core::ffi::c_int);
-                        S_StartSound(&mut GAME, 
+                        S_StartSound(g, 
                             &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_bdcls as ::core::ffi::c_int,
                         );
                     }
                     0 => {
                         (*door).direction = -(1 as ::core::ffi::c_int);
-                        S_StartSound(&mut GAME, 
+                        S_StartSound(g, 
                             &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_dorcls as ::core::ffi::c_int,
                         );
                     }
                     1 => {
                         (*door).direction = 1 as ::core::ffi::c_int;
-                        S_StartSound(&mut GAME, 
+                        S_StartSound(g, 
                             &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_doropn as ::core::ffi::c_int,
                         );
@@ -54,7 +54,7 @@ pub unsafe extern "C" fn T_VerticalDoor(mut door: *mut vldoor_t) {
                     4 => {
                         (*door).direction = 1 as ::core::ffi::c_int;
                         (*door).type_0 = vld_normal;
-                        S_StartSound(&mut GAME, 
+                        S_StartSound(g, 
                             &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_doropn as ::core::ffi::c_int,
                         );
@@ -64,7 +64,7 @@ pub unsafe extern "C" fn T_VerticalDoor(mut door: *mut vldoor_t) {
             }
         }
         -1 => {
-            res = T_MovePlane(&mut GAME, 
+            res = T_MovePlane(g, 
                 (*door).sector,
                 (*door).speed,
                 (*(*door).sector).floorheight,
@@ -77,7 +77,7 @@ pub unsafe extern "C" fn T_VerticalDoor(mut door: *mut vldoor_t) {
                     5 | 7 => {
                         (*(*door).sector).specialdata = NULL;
                         P_RemoveThinker(&raw mut (*door).thinker);
-                        S_StartSound(&mut GAME, 
+                        S_StartSound(g, 
                             &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_bdcls as ::core::ffi::c_int,
                         );
@@ -99,7 +99,7 @@ pub unsafe extern "C" fn T_VerticalDoor(mut door: *mut vldoor_t) {
                     7 | 2 => {}
                     _ => {
                         (*door).direction = 1 as ::core::ffi::c_int;
-                        S_StartSound(&mut GAME, 
+                        S_StartSound(g, 
                             &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_doropn as ::core::ffi::c_int,
                         );
@@ -108,7 +108,7 @@ pub unsafe extern "C" fn T_VerticalDoor(mut door: *mut vldoor_t) {
             }
         }
         1 => {
-            res = T_MovePlane(&mut GAME, 
+            res = T_MovePlane(g, 
                 (*door).sector,
                 (*door).speed,
                 (*door).topheight,
@@ -220,10 +220,10 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
         P_AddThinker(g, &raw mut (*door).thinker);
         (*sec).specialdata = door as *mut ::core::ffi::c_void;
         (*door).thinker.function.acp1 = ::core::mem::transmute::<
-            Option<unsafe extern "C" fn(*mut vldoor_t) -> ()>,
+            Option<unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()>,
             actionf_p1,
         >(Some(
-            T_VerticalDoor as unsafe extern "C" fn(*mut vldoor_t) -> (),
+            T_VerticalDoor as unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> (),
         ));
         (*door).sector = sec;
         (*door).type_0 = type_0;
@@ -354,19 +354,19 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
                     }
                     if (*door).thinker.function.acp1
                         == ::core::mem::transmute::<
-                            Option<unsafe extern "C" fn(*mut vldoor_t) -> ()>,
+                            Option<unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()>,
                             actionf_p1,
                         >(Some(
-                            T_VerticalDoor as unsafe extern "C" fn(*mut vldoor_t) -> (),
+                            T_VerticalDoor as unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> (),
                         ))
                     {
                         (*door).direction = -(1 as ::core::ffi::c_int);
                     } else if (*door).thinker.function.acp1
                         == ::core::mem::transmute::<
-                            Option<unsafe extern "C" fn(*mut plat_t) -> ()>,
+                            Option<unsafe extern "C" fn(&mut GameState, *mut plat_t) -> ()>,
                             actionf_p1,
                         >(Some(
-                            T_PlatRaise as unsafe extern "C" fn(*mut plat_t) -> (),
+                            T_PlatRaise as unsafe extern "C" fn(&mut GameState, *mut plat_t) -> (),
                         ))
                     {
                         let mut plat: *mut plat_t = ::core::ptr::null_mut::<plat_t>();
@@ -415,8 +415,8 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
     P_AddThinker(g, &raw mut (*door).thinker);
     (*sec).specialdata = door as *mut ::core::ffi::c_void;
     (*door).thinker.function.acp1 =
-        ::core::mem::transmute::<Option<unsafe extern "C" fn(*mut vldoor_t) -> ()>, actionf_p1>(
-            Some(T_VerticalDoor as unsafe extern "C" fn(*mut vldoor_t) -> ()),
+        ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()>, actionf_p1>(
+            Some(T_VerticalDoor as unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()),
         );
     (*door).sector = sec;
     (*door).direction = 1 as ::core::ffi::c_int;
@@ -458,8 +458,8 @@ pub unsafe extern "C" fn P_SpawnDoorCloseIn30(g: &mut GameState, mut sec: *mut s
     (*sec).specialdata = door as *mut ::core::ffi::c_void;
     (*sec).special = 0 as ::core::ffi::c_short;
     (*door).thinker.function.acp1 =
-        ::core::mem::transmute::<Option<unsafe extern "C" fn(*mut vldoor_t) -> ()>, actionf_p1>(
-            Some(T_VerticalDoor as unsafe extern "C" fn(*mut vldoor_t) -> ()),
+        ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()>, actionf_p1>(
+            Some(T_VerticalDoor as unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()),
         );
     (*door).sector = sec;
     (*door).direction = 0 as ::core::ffi::c_int;
@@ -482,8 +482,8 @@ pub unsafe extern "C" fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState,
     (*sec).specialdata = door as *mut ::core::ffi::c_void;
     (*sec).special = 0 as ::core::ffi::c_short;
     (*door).thinker.function.acp1 =
-        ::core::mem::transmute::<Option<unsafe extern "C" fn(*mut vldoor_t) -> ()>, actionf_p1>(
-            Some(T_VerticalDoor as unsafe extern "C" fn(*mut vldoor_t) -> ()),
+        ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()>, actionf_p1>(
+            Some(T_VerticalDoor as unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()),
         );
     (*door).sector = sec;
     (*door).direction = 2 as ::core::ffi::c_int;

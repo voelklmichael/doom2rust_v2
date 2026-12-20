@@ -7,7 +7,7 @@ use crate::src::m_menu::{M_Ticker};
 use crate::src::m_misc::{M_StringCopy};
 use crate::src::w_checksum::{W_Checksum};
 use crate::src::w_wad::{W_CheckNumForName};
-use crate::src::game::{GAME, GameState};
+use crate::src::game::{GameState};
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
 }
@@ -27,23 +27,23 @@ unsafe extern "C" fn PlayerQuitGame(g: &mut GameState, mut player: *mut player_t
     g.g_game.playeringame[player_num as usize] = false_0 as boolean;
     g.g_game.players[g.g_game.consoleplayer as usize].message = &raw mut exitmsg as *mut ::core::ffi::c_char;
     if g.g_game.demorecording != 0 {
-        G_CheckDemoStatus();
+        G_CheckDemoStatus(g);
     }
 }
-unsafe extern "C" fn RunTic(mut cmds: *mut ticcmd_t, mut ingame: *mut boolean) {
+unsafe extern "C" fn RunTic(g: &mut GameState, mut cmds: *mut ticcmd_t, mut ingame: *mut boolean) {
     let mut i: ::core::ffi::c_uint = 0;
     i = 0 as ::core::ffi::c_uint;
     while i < MAXPLAYERS as ::core::ffi::c_uint {
-        if GAME.g_game.demoplayback == 0 && GAME.g_game.playeringame[i as usize] != 0 && *ingame.offset(i as isize) == 0 {
-            PlayerQuitGame(GAME.alias(), (&raw mut GAME.g_game.players as *mut player_t).offset(i as isize) as *mut player_t);
+        if g.g_game.demoplayback == 0 && g.g_game.playeringame[i as usize] != 0 && *ingame.offset(i as isize) == 0 {
+            PlayerQuitGame(g.alias(), (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t);
         }
         i = i.wrapping_add(1);
     }
-    GAME.d_net.netcmds = cmds;
-    if GAME.d_main.advancedemo != 0 {
-        D_DoAdvanceDemo(&mut GAME);
+    g.d_net.netcmds = cmds;
+    if g.d_main.advancedemo != 0 {
+        D_DoAdvanceDemo(g);
     }
-    G_Ticker(&mut GAME);
+    G_Ticker(g);
 }
 unsafe extern "C" fn LoadGameSettings(g: &mut GameState, mut settings: *mut net_gamesettings_t) {
     let mut i: ::core::ffi::c_uint = 0;
@@ -217,12 +217,12 @@ impl DNetState {
             netcmds: ::core::ptr::null::<ticcmd_t>() as *mut ticcmd_t,
             doom_loop_interface: unsafe {
     loop_interface_t {
-        ProcessEvents: Some(D_ProcessEvents as unsafe extern "C" fn() -> ()),
+        ProcessEvents: Some(D_ProcessEvents as unsafe extern "C" fn(&mut GameState) -> ()),
         BuildTiccmd: Some(
-            G_BuildTiccmd as unsafe extern "C" fn(*mut ticcmd_t, ::core::ffi::c_int) -> (),
+            G_BuildTiccmd as unsafe extern "C" fn(&mut GameState, *mut ticcmd_t, ::core::ffi::c_int) -> (),
         ),
-        RunTic: Some(RunTic as unsafe extern "C" fn(*mut ticcmd_t, *mut boolean) -> ()),
-        RunMenu: Some(M_Ticker as unsafe extern "C" fn() -> ()),
+        RunTic: Some(RunTic as unsafe extern "C" fn(&mut GameState, *mut ticcmd_t, *mut boolean) -> ()),
+        RunMenu: Some(M_Ticker as unsafe extern "C" fn(&mut GameState) -> ()),
     }
 },
         }

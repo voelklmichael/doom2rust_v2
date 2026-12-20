@@ -99,9 +99,9 @@ pub unsafe extern "C" fn M_SetConfigFilenames(g: &mut GameState,
     g.m_config.default_extra_config = extra_config;
 }
 #[no_mangle]
-pub unsafe extern "C" fn M_SaveDefaults() {
-    SaveDefaultCollection(&raw mut GAME.m_config.doom_defaults);
-    SaveDefaultCollection(&raw mut GAME.m_config.extra_defaults);
+pub unsafe extern "C" fn M_SaveDefaults(g: &mut GameState) {
+    SaveDefaultCollection(&raw mut g.m_config.doom_defaults);
+    SaveDefaultCollection(&raw mut g.m_config.extra_defaults);
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_SaveDefaultsAlternate(g: &mut GameState, 
@@ -114,7 +114,7 @@ pub unsafe extern "C" fn M_SaveDefaultsAlternate(g: &mut GameState,
     orig_extra = g.m_config.extra_defaults.filename;
     g.m_config.doom_defaults.filename = main_0;
     g.m_config.extra_defaults.filename = extra;
-    M_SaveDefaults();
+    M_SaveDefaults(g);
     g.m_config.doom_defaults.filename = orig_main;
     g.m_config.extra_defaults.filename = orig_extra;
 }

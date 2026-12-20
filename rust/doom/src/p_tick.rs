@@ -42,7 +42,7 @@ pub unsafe extern "C" fn P_RunThinkers(g: &mut GameState) {
             (*currentthinker)
                 .function
                 .acp1
-                .expect("non-null function pointer")(
+                .expect("non-null function pointer")(g, 
                 currentthinker as *mut ::core::ffi::c_void
             );
         }

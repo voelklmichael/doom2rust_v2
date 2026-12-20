@@ -630,7 +630,7 @@ unsafe extern "C" fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load
             b"STTNUM%d\0" as *const u8 as *const ::core::ffi::c_char,
             i,
         );
-        callback.expect("non-null function pointer")(
+        callback.expect("non-null function pointer")(g.alias(), 
             &raw mut namebuf as *mut ::core::ffi::c_char,
             (&raw mut g.st_stuff.tallnum as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
         );
@@ -640,13 +640,13 @@ unsafe extern "C" fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load
             b"STYSNUM%d\0" as *const u8 as *const ::core::ffi::c_char,
             i,
         );
-        callback.expect("non-null function pointer")(
+        callback.expect("non-null function pointer")(g.alias(), 
             &raw mut namebuf as *mut ::core::ffi::c_char,
             (&raw mut g.st_stuff.shortnum as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
         );
         i += 1;
     }
-    callback.expect("non-null function pointer")(
+    callback.expect("non-null function pointer")(g.alias(), 
         b"STTPRCNT\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut g.st_stuff.tallpercent,
     );
@@ -658,13 +658,13 @@ unsafe extern "C" fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load
             b"STKEYS%d\0" as *const u8 as *const ::core::ffi::c_char,
             i,
         );
-        callback.expect("non-null function pointer")(
+        callback.expect("non-null function pointer")(g.alias(), 
             &raw mut namebuf as *mut ::core::ffi::c_char,
             (&raw mut g.st_stuff.keys as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
         );
         i += 1;
     }
-    callback.expect("non-null function pointer")(
+    callback.expect("non-null function pointer")(g.alias(), 
         b"STARMS\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut g.st_stuff.armsbg,
     );
@@ -676,7 +676,7 @@ unsafe extern "C" fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load
             b"STGNUM%d\0" as *const u8 as *const ::core::ffi::c_char,
             i + 2 as ::core::ffi::c_int,
         );
-        callback.expect("non-null function pointer")(
+        callback.expect("non-null function pointer")(g.alias(), 
             &raw mut namebuf as *mut ::core::ffi::c_char,
             (&raw mut *(&raw mut g.st_stuff.arms as *mut [*mut patch_t; 2]).offset(i as isize)
                 as *mut *mut patch_t)
@@ -692,11 +692,11 @@ unsafe extern "C" fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load
         b"STFB%d\0" as *const u8 as *const ::core::ffi::c_char,
         g.g_game.consoleplayer,
     );
-    callback.expect("non-null function pointer")(
+    callback.expect("non-null function pointer")(g.alias(), 
         &raw mut namebuf as *mut ::core::ffi::c_char,
         &raw mut g.st_stuff.faceback,
     );
-    callback.expect("non-null function pointer")(
+    callback.expect("non-null function pointer")(g.alias(), 
         b"STBAR\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut g.st_stuff.sbar,
     );
@@ -712,7 +712,7 @@ unsafe extern "C" fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load
                 i,
                 j,
             );
-            callback.expect("non-null function pointer")(
+            callback.expect("non-null function pointer")(g.alias(), 
                 &raw mut namebuf as *mut ::core::ffi::c_char,
                 (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
             );
@@ -725,7 +725,7 @@ unsafe extern "C" fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load
             b"STFTR%d0\0" as *const u8 as *const ::core::ffi::c_char,
             i,
         );
-        callback.expect("non-null function pointer")(
+        callback.expect("non-null function pointer")(g.alias(), 
             &raw mut namebuf as *mut ::core::ffi::c_char,
             (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
         );
@@ -736,7 +736,7 @@ unsafe extern "C" fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load
             b"STFTL%d0\0" as *const u8 as *const ::core::ffi::c_char,
             i,
         );
-        callback.expect("non-null function pointer")(
+        callback.expect("non-null function pointer")(g.alias(), 
             &raw mut namebuf as *mut ::core::ffi::c_char,
             (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
         );
@@ -747,7 +747,7 @@ unsafe extern "C" fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load
             b"STFOUCH%d\0" as *const u8 as *const ::core::ffi::c_char,
             i,
         );
-        callback.expect("non-null function pointer")(
+        callback.expect("non-null function pointer")(g.alias(), 
             &raw mut namebuf as *mut ::core::ffi::c_char,
             (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
         );
@@ -758,7 +758,7 @@ unsafe extern "C" fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load
             b"STFEVL%d\0" as *const u8 as *const ::core::ffi::c_char,
             i,
         );
-        callback.expect("non-null function pointer")(
+        callback.expect("non-null function pointer")(g.alias(), 
             &raw mut namebuf as *mut ::core::ffi::c_char,
             (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
         );
@@ -769,34 +769,34 @@ unsafe extern "C" fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load
             b"STFKILL%d\0" as *const u8 as *const ::core::ffi::c_char,
             i,
         );
-        callback.expect("non-null function pointer")(
+        callback.expect("non-null function pointer")(g.alias(), 
             &raw mut namebuf as *mut ::core::ffi::c_char,
             (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
         );
         facenum += 1;
         i += 1;
     }
-    callback.expect("non-null function pointer")(
+    callback.expect("non-null function pointer")(g.alias(), 
         b"STFGOD0\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
     );
     facenum += 1;
-    callback.expect("non-null function pointer")(
+    callback.expect("non-null function pointer")(g.alias(), 
         b"STFDEAD0\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
     );
     facenum += 1;
 }
-unsafe extern "C" fn ST_loadCallback(
+unsafe extern "C" fn ST_loadCallback(g: &mut GameState, 
     mut lumpname: *mut ::core::ffi::c_char,
     mut variable: *mut *mut patch_t,
 ) {
-    *variable = W_CacheLumpName(&mut GAME, lumpname, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
+    *variable = W_CacheLumpName(g, lumpname, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
 }
 #[no_mangle]
 pub unsafe extern "C" fn ST_loadGraphics(g: &mut GameState) {
     ST_loadUnloadGraphics(g, Some(
-        ST_loadCallback as unsafe extern "C" fn(*mut ::core::ffi::c_char, *mut *mut patch_t) -> (),
+        ST_loadCallback as unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_char, *mut *mut patch_t) -> (),
     ));
 }
 #[no_mangle]
@@ -806,18 +806,18 @@ pub unsafe extern "C" fn ST_loadData(g: &mut GameState) {
     );
     ST_loadGraphics(g);
 }
-unsafe extern "C" fn ST_unloadCallback(
+unsafe extern "C" fn ST_unloadCallback(g: &mut GameState, 
     mut lumpname: *mut ::core::ffi::c_char,
     mut variable: *mut *mut patch_t,
 ) {
-    W_ReleaseLumpName(&mut GAME, lumpname);
+    W_ReleaseLumpName(g, lumpname);
     *variable = ::core::ptr::null_mut::<patch_t>();
 }
 #[no_mangle]
 pub unsafe extern "C" fn ST_unloadGraphics(g: &mut GameState) {
     ST_loadUnloadGraphics(g, Some(
         ST_unloadCallback
-            as unsafe extern "C" fn(*mut ::core::ffi::c_char, *mut *mut patch_t) -> (),
+            as unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_char, *mut *mut patch_t) -> (),
     ));
 }
 #[no_mangle]

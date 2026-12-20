@@ -44,16 +44,12 @@ unsafe extern "C" fn BuildNewTic(g: &mut GameState) -> boolean {
     };
     gameticdiv = g.d_loop.gametic / g.d_loop.ticdup;
     I_StartTic(g);
-    ::core::mem::transmute::<_, fn()>(
-        (*g.d_loop.loop_interface)
+    (*g.d_loop.loop_interface)
             .ProcessEvents
-            .expect("non-null function pointer"),
-    )();
-    ::core::mem::transmute::<_, fn()>(
-        (*g.d_loop.loop_interface)
+            .expect("non-null function pointer")(g);
+    (*g.d_loop.loop_interface)
             .RunMenu
-            .expect("non-null function pointer"),
-    )();
+            .expect("non-null function pointer")(g);
     if g.dummy.drone != 0 {
         return false_0 as boolean;
     }
@@ -74,7 +70,7 @@ unsafe extern "C" fn BuildNewTic(g: &mut GameState) -> boolean {
     );
     (*g.d_loop.loop_interface)
         .BuildTiccmd
-        .expect("non-null function pointer")(&raw mut cmd, g.d_loop.maketic);
+        .expect("non-null function pointer")(g.alias(), &raw mut cmd, g.d_loop.maketic);
     g.d_loop.ticdata[(g.d_loop.maketic % BACKUPTICS) as usize].cmds[g.d_loop.localplayer as usize] = cmd;
     g.d_loop.ticdata[(g.d_loop.maketic % BACKUPTICS) as usize].ingame[g.d_loop.localplayer as usize] = true_0 as boolean;
     g.d_loop.maketic += 1;
@@ -155,14 +151,14 @@ pub unsafe extern "C" fn D_StartNetGame(g: &mut GameState,
 pub unsafe extern "C" fn D_InitNetGame(g: &mut GameState, mut connect_data: *mut net_connect_data_t) -> boolean {
     let mut result: boolean = false_0 as boolean;
     I_AtExit(g, 
-        Some(D_QuitNetGame as unsafe extern "C" fn() -> ()),
+        Some(D_QuitNetGame as unsafe extern "C" fn(&mut GameState) -> ()),
         true_0 as boolean,
     );
     g.d_loop.player_class = (*connect_data).player_class;
     return result;
 }
 #[no_mangle]
-pub unsafe extern "C" fn D_QuitNetGame() {}
+pub unsafe extern "C" fn D_QuitNetGame(g: &mut GameState) {}
 unsafe extern "C" fn GetLowTic(g: &mut GameState) -> ::core::ffi::c_int {
     let mut lowtic: ::core::ffi::c_int = 0;
     lowtic = g.d_loop.maketic;
@@ -320,7 +316,7 @@ pub unsafe extern "C" fn TryRunTics(g: &mut GameState) {
                 &raw mut (*set).ingame as *mut boolean as *const ::core::ffi::c_void,
                 ::core::mem::size_of::<[boolean; 8]>() as size_t,
             );
-            (*g.d_loop.loop_interface).RunTic.expect("non-null function pointer")(
+            (*g.d_loop.loop_interface).RunTic.expect("non-null function pointer")(g, 
                 &raw mut (*set).cmds as *mut ticcmd_t,
                 &raw mut (*set).ingame as *mut boolean,
             );

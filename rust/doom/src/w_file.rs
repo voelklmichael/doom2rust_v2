@@ -12,7 +12,7 @@ pub unsafe extern "C" fn W_OpenFile(g: &mut GameState, mut path: *mut ::core::ff
         b"-mmap\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) == 0
     {
-        return stdc_wad_file.OpenFile.expect("non-null function pointer")(path);
+        return stdc_wad_file.OpenFile.expect("non-null function pointer")(g, path);
     }
     result = ::core::ptr::null_mut::<wad_file_t>();
     i = 0 as ::core::ffi::c_int;
@@ -22,7 +22,7 @@ pub unsafe extern "C" fn W_OpenFile(g: &mut GameState, mut path: *mut ::core::ff
     {
         result = (*wad_file_classes[i as usize])
             .OpenFile
-            .expect("non-null function pointer")(path);
+            .expect("non-null function pointer")(g, path);
         if !result.is_null() {
             break;
         }
@@ -31,13 +31,13 @@ pub unsafe extern "C" fn W_OpenFile(g: &mut GameState, mut path: *mut ::core::ff
     return result;
 }
 #[no_mangle]
-pub unsafe extern "C" fn W_CloseFile(mut wad: *mut wad_file_t) {
+pub unsafe extern "C" fn W_CloseFile(g: &mut GameState, mut wad: *mut wad_file_t) {
     (*(*wad).file_class)
         .CloseFile
-        .expect("non-null function pointer")(wad);
+        .expect("non-null function pointer")(g, wad);
 }
 #[no_mangle]
-pub unsafe extern "C" fn W_Read(
+pub unsafe extern "C" fn W_Read(g: &mut GameState, 
     mut wad: *mut wad_file_t,
     mut offset: ::core::ffi::c_uint,
     mut buffer: *mut ::core::ffi::c_void,
@@ -45,5 +45,5 @@ pub unsafe extern "C" fn W_Read(
 ) -> size_t {
     return (*(*wad).file_class)
         .Read
-        .expect("non-null function pointer")(wad, offset, buffer, buffer_len);
+        .expect("non-null function pointer")(g, wad, offset, buffer, buffer_len);
 }

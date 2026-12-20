@@ -160,7 +160,7 @@ pub unsafe extern "C" fn I_Quit(g: &mut GameState) {
     let mut entry: *mut atexit_listentry_t = ::core::ptr::null_mut::<atexit_listentry_t>();
     entry = g.i_system.exit_funcs;
     while !entry.is_null() {
-        (*entry).func.expect("non-null function pointer")();
+        (*entry).func.expect("non-null function pointer")(g);
         entry = (*entry).next;
     }
 }
@@ -263,7 +263,7 @@ pub unsafe extern "C" fn I_Error(g: &mut GameState, mut error: *mut ::core::ffi:
     entry = g.i_system.exit_funcs;
     while !entry.is_null() {
         if (*entry).run_on_error != 0 {
-            (*entry).func.expect("non-null function pointer")();
+            (*entry).func.expect("non-null function pointer")(g);
         }
         entry = (*entry).next;
     }

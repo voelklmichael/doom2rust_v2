@@ -959,10 +959,10 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
                     P_AddThinker(g, &raw mut (*floor).thinker);
                     (*s2).specialdata = floor as *mut ::core::ffi::c_void;
                     (*floor).thinker.function.acp1 = ::core::mem::transmute::<
-                        Option<unsafe extern "C" fn(*mut floormove_t) -> ()>,
+                        Option<unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> ()>,
                         actionf_p1,
                     >(Some(
-                        T_MoveFloor as unsafe extern "C" fn(*mut floormove_t) -> (),
+                        T_MoveFloor as unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> (),
                     ));
                     (*floor).type_0 = donutRaise;
                     (*floor).crush = false_0 as boolean;
@@ -980,10 +980,10 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
                     P_AddThinker(g, &raw mut (*floor).thinker);
                     (*s1).specialdata = floor as *mut ::core::ffi::c_void;
                     (*floor).thinker.function.acp1 = ::core::mem::transmute::<
-                        Option<unsafe extern "C" fn(*mut floormove_t) -> ()>,
+                        Option<unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> ()>,
                         actionf_p1,
                     >(Some(
-                        T_MoveFloor as unsafe extern "C" fn(*mut floormove_t) -> (),
+                        T_MoveFloor as unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> (),
                     ));
                     (*floor).type_0 = lowerFloor;
                     (*floor).crush = false_0 as boolean;
@@ -1027,7 +1027,7 @@ pub unsafe extern "C" fn P_SpawnSpecials(g: &mut GameState) {
                     (*sector).special = 4 as ::core::ffi::c_short;
                 }
                 8 => {
-                    P_SpawnGlowingLight(sector);
+                    P_SpawnGlowingLight(g, sector);
                 }
                 9 => {
                     g.g_game.totalsecret += 1;

@@ -282,7 +282,7 @@ pub unsafe extern "C" fn R_DrawMaskedColumn(g: &mut GameState, mut column: *mut 
             g.r_draw.dc_texturemid = (basetexturemid as ::core::ffi::c_int
                 - (((*column).topdelta as ::core::ffi::c_int) << FRACBITS))
                 as fixed_t;
-            g.r_main.colfunc.expect("non-null function pointer")();
+            g.r_main.colfunc.expect("non-null function pointer")(g);
         }
         column = (column as *mut byte)
             .offset((*column).length as ::core::ffi::c_int as isize)
