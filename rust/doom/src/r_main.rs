@@ -1,6 +1,5 @@
 use crate::src::d_loop::{NetUpdate};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::m_menu::{detailLevel, screenblocks};
 use crate::src::p_setup::{nodes, numnodes, subsectors};
 use crate::src::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
 use crate::src::r_data::{R_InitData, colormaps};
@@ -552,7 +551,7 @@ pub unsafe extern "C" fn R_Init() {
     printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
     R_InitTables();
     printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
-    R_SetViewSize(screenblocks, detailLevel);
+    R_SetViewSize(GAME.m_menu.screenblocks, GAME.m_menu.detailLevel);
     R_InitPlanes();
     printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
     R_InitLightTables();

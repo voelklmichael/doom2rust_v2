@@ -3,7 +3,6 @@ use crate::src::am_map::{automapactive};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{consoleplayer, gameepisode, gamemap, netgame, playeringame, players};
 use crate::src::hu_lib::{HUlib_addCharToTextLine, HUlib_addMessageToSText, HUlib_drawIText, HUlib_drawSText, HUlib_drawTextLine, HUlib_eraseIText, HUlib_eraseSText, HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText, HUlib_resetIText};
-use crate::src::m_menu::{showMessages};
 use crate::src::m_misc::{M_StringCopy};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::w_wad::{W_CacheLumpName};
@@ -165,7 +164,7 @@ pub unsafe extern "C" fn HU_Ticker() {
         GAME.hu_stuff.message_on = false_0 as boolean;
         GAME.hu_stuff.message_nottobefuckedwith = false_0 as boolean;
     }
-    if showMessages != 0 || GAME.hu_stuff.message_dontfuckwithme != 0 {
+    if GAME.m_menu.showMessages != 0 || GAME.hu_stuff.message_dontfuckwithme != 0 {
         if !(*GAME.hu_stuff.plr).message.is_null() && GAME.hu_stuff.message_nottobefuckedwith == 0
             || !(*GAME.hu_stuff.plr).message.is_null() && GAME.hu_stuff.message_dontfuckwithme != 0
         {
