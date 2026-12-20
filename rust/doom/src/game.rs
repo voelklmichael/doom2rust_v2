@@ -58,6 +58,7 @@ use crate::src::p_mobj::PMobjState;
 use crate::src::tables::TablesState;
 use crate::src::m_argv::MArgvState;
 use crate::src::p_tick::PTickState;
+use crate::src::doomstat::DoomstatState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -118,6 +119,7 @@ pub struct GameState {
     pub tables: TablesState,
     pub m_argv: MArgvState,
     pub p_tick: PTickState,
+    pub doomstat: DoomstatState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -180,6 +182,7 @@ impl GameState {
             tables: TablesState::new(),
             m_argv: MArgvState::new(),
             p_tick: PTickState::new(),
+            doomstat: DoomstatState::new(),
         }
     }
 }

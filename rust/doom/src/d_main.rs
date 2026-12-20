@@ -4,7 +4,7 @@ use crate::src::d_event::{D_PopEvent};
 use crate::src::d_iwad::{D_FindIWAD, D_SaveGameIWADName};
 use crate::src::d_loop::{D_StartGameLoop, NetUpdate, TryRunTics};
 use crate::src::d_net::{D_CheckNetGame, D_ConnectNetGame};
-use crate::src::doomstat::{gamedescription, gamemission, gamemode, gameversion, modifiedgame};
+use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::f_finale::{F_Drawer};
 use crate::src::f_wipe::{wipe_EndScreen, wipe_ScreenWipe, wipe_StartScreen};
 use crate::src::g_game::{G_BeginRecording, G_CheckDemoStatus, G_DeferedPlayDemo, G_InitNew, G_LoadGame, G_RecordDemo, G_Responder, G_TimeDemo, G_VanillaVersionCode, consoleplayer, deathmatch, demoplayback, demorecording, displayplayer, gameaction, gamestate, netgame, nodrawers, paused, players, singledemo, testcontrols, testcontrols_mousespeed, timelimit, usergame, vanilla_demo_limit, vanilla_savegame_limit, viewactive};
@@ -385,7 +385,7 @@ pub unsafe extern "C" fn D_DoomLoop() {
     }
     GAME.d_main.main_loop_started = true_0 as boolean;
     TryRunTics();
-    I_SetWindowTitle(gamedescription);
+    I_SetWindowTitle(GAME.doomstat.gamedescription);
     I_GraphicsCheckCommandLine();
     I_SetGrabMouseCallback(Some(
         D_GrabMouseCallback as unsafe extern "C" fn() -> boolean,
@@ -710,7 +710,7 @@ pub unsafe extern "C" fn D_SetGameDescription() {
     let mut is_freedm: boolean = (W_CheckNumForName(
         b"FREEDM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
-    gamedescription =
+    GAME.doomstat.gamedescription =
         b"Unknown\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     if (if gamemission as ::core::ffi::c_uint
         == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -727,39 +727,39 @@ pub unsafe extern "C" fn D_SetGameDescription() {
     }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         if is_freedoom != 0 {
-            gamedescription = GetGameName(
+            GAME.doomstat.gamedescription = GetGameName(
                 b"Freedoom: Phase 1\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
             );
         } else if gamemode as ::core::ffi::c_uint
             == retail as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            gamedescription = GetGameName(
+            GAME.doomstat.gamedescription = GetGameName(
                 b"The Ultimate DOOM\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
             );
         } else if gamemode as ::core::ffi::c_uint
             == registered as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            gamedescription = GetGameName(
+            GAME.doomstat.gamedescription = GetGameName(
                 b"DOOM Registered\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
             );
         } else if gamemode as ::core::ffi::c_uint
             == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            gamedescription = GetGameName(
+            GAME.doomstat.gamedescription = GetGameName(
                 b"DOOM Shareware\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
             );
         }
     } else if is_freedoom != 0 {
         if is_freedm != 0 {
-            gamedescription = GetGameName(
+            GAME.doomstat.gamedescription = GetGameName(
                 b"FreeDM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             );
         } else {
-            gamedescription = GetGameName(
+            GAME.doomstat.gamedescription = GetGameName(
                 b"Freedoom: Phase 2\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
             );
@@ -778,7 +778,7 @@ pub unsafe extern "C" fn D_SetGameDescription() {
         })
     }) == doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        gamedescription = GetGameName(
+        GAME.doomstat.gamedescription = GetGameName(
             b"DOOM 2: Hell on Earth\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
@@ -796,7 +796,7 @@ pub unsafe extern "C" fn D_SetGameDescription() {
         })
     }) == pack_plut as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        gamedescription = GetGameName(
+        GAME.doomstat.gamedescription = GetGameName(
             b"DOOM 2: Plutonia Experiment\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
@@ -814,7 +814,7 @@ pub unsafe extern "C" fn D_SetGameDescription() {
         })
     }) == pack_tnt as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        gamedescription = GetGameName(
+        GAME.doomstat.gamedescription = GetGameName(
             b"DOOM 2: TNT - Evilution\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
@@ -1076,7 +1076,7 @@ pub unsafe extern "C" fn D_DoomMain() {
                 as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         );
     }
-    modifiedgame = false_0 as boolean;
+    GAME.doomstat.modifiedgame = false_0 as boolean;
     printf(b"W_Init: Init WADfiles.\n\0" as *const u8 as *const ::core::ffi::c_char);
     D_AddFile(GAME.d_main.iwadfile);
     W_CheckCorrectIWAD(doom);
@@ -1092,7 +1092,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         );
         GAME.d_main.bfgedition = true_0 as boolean;
     }
-    modifiedgame = W_ParseCommandLine();
+    GAME.doomstat.modifiedgame = W_ParseCommandLine();
     p = M_CheckParmWithArgs(
         b"-playdemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
@@ -1151,7 +1151,7 @@ pub unsafe extern "C" fn D_DoomMain() {
     W_GenerateHashTable();
     D_SetGameDescription();
     GAME.d_main.savegamedir = M_GetSaveGameDir(D_SaveGameIWADName(gamemission));
-    if modifiedgame != 0 {
+    if GAME.doomstat.modifiedgame != 0 {
         let mut name: [[::core::ffi::c_char; 8]; 23] = [
             ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m1\0\0\0\0"),
             ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m2\0\0\0\0"),
@@ -1218,7 +1218,7 @@ pub unsafe extern "C" fn D_DoomMain() {
                 as *const u8 as *const ::core::ffi::c_char,
         );
     }
-    I_PrintStartupBanner(gamedescription);
+    I_PrintStartupBanner(GAME.doomstat.gamedescription);
     PrintDehackedBanners();
     if W_CheckNumForName(
         b"FREEDOOM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
