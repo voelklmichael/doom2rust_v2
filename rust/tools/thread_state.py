@@ -231,7 +231,7 @@ def main():
             arg = 'g' if ownf is not None and (ownf.name in conv or ownf.has_g) else '&mut GAME'
             close = match_close(s, m.end() - 1)
             inner = s[m.end():close]
-            if re.search(r'\bg\b|\bGAME\b', inner):  # other args touch the state: avoid E0499/E0503
+            if re.search(r'\bg\b|\bGAME\b', inner) or (newhave and re.search(r'\b(?:' + '|'.join(map(re.escape, newhave)) + r')\s*\(', inner)):  # other args touch the state: avoid E0499/E0503
                 arg = 'g.alias()' if arg == 'g' else 'GAME.alias()'
             edits[mod].append((m.end(), m.end(), arg + ("" if not inner.strip() else ", ")))
     # apply
