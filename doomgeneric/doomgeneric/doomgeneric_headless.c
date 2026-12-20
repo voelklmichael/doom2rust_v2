@@ -5,6 +5,7 @@
 //
 // Environment:
 //   DG_TICS  stop after this many game tics (default 350 = 10 s of game time)
+//   DG_DUMP  write the last frame to this file as a PPM image
 //   DG_INPUT input script: lines of "<tic> <down|up> <key>", '#' starts a
 //            comment. Events must be sorted by tic. <tic> is virtual-clock
 //            time in tics (35/s). <key> is a name (up, down, left, right,
@@ -118,6 +119,27 @@ static uint64_t hash_screen(void)
     return h;
 }
 
+static void dump_screen(const char *path)
+{
+#ifdef CMAP256
+    fprintf(stderr, "DG_DUMP is not supported with CMAP256\n");
+#else
+    FILE *f = fopen(path, "wb");
+    if (!f) {
+        perror(path);
+        exit(1);
+    }
+    fprintf(f, "P6\n%d %d\n255\n", DOOMGENERIC_RESX, DOOMGENERIC_RESY);
+    for (int i = 0; i < DOOMGENERIC_RESX * DOOMGENERIC_RESY; i++) {
+        pixel_t p = DG_ScreenBuffer[i];
+        fputc((p >> 16) & 0xff, f);
+        fputc((p >> 8) & 0xff, f);
+        fputc(p & 0xff, f);
+    }
+    fclose(f);
+#endif
+}
+
 int main(int argc, char **argv)
 {
     const char *env = getenv("DG_TICS");
@@ -136,6 +158,10 @@ int main(int argc, char **argv)
     doomgeneric_Create(argc, argv);
     while (gametic < max_tics)
         doomgeneric_Tick();
+
+    const char *dump = getenv("DG_DUMP");
+    if (dump)
+        dump_screen(dump);
 
     printf("tics=%d frames=%lu hash=%016llx\n", gametic, s_frames,
            (unsigned long long)hash_screen());
