@@ -1,4 +1,29 @@
-static mut rndtable: [::core::ffi::c_uchar; 256] = [
+use crate::src::game::GAME;
+#[no_mangle]
+pub unsafe extern "C" fn P_Random() -> ::core::ffi::c_int {
+    GAME.m_random.prndindex = GAME.m_random.prndindex + 1 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int;
+    return GAME.m_random.rndtable[GAME.m_random.prndindex as usize] as ::core::ffi::c_int;
+}
+#[no_mangle]
+pub unsafe extern "C" fn M_Random() -> ::core::ffi::c_int {
+    GAME.m_random.rndindex = GAME.m_random.rndindex + 1 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int;
+    return GAME.m_random.rndtable[GAME.m_random.rndindex as usize] as ::core::ffi::c_int;
+}
+#[no_mangle]
+pub unsafe extern "C" fn M_ClearRandom() {
+    GAME.m_random.prndindex = 0 as ::core::ffi::c_int;
+    GAME.m_random.rndindex = GAME.m_random.prndindex;
+}
+
+pub struct MRandomState {
+    pub rndtable: [::core::ffi::c_uchar; 256],
+    pub rndindex: ::core::ffi::c_int,
+    pub prndindex: ::core::ffi::c_int,
+}
+impl MRandomState {
+    pub const fn new() -> Self {
+        Self {
+            rndtable: [
     0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
     8 as ::core::ffi::c_int as ::core::ffi::c_uchar,
     109 as ::core::ffi::c_int as ::core::ffi::c_uchar,
@@ -255,23 +280,9 @@ static mut rndtable: [::core::ffi::c_uchar; 256] = [
     163 as ::core::ffi::c_int as ::core::ffi::c_uchar,
     236 as ::core::ffi::c_int as ::core::ffi::c_uchar,
     249 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-];
-#[no_mangle]
-pub static mut rndindex: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-#[no_mangle]
-pub static mut prndindex: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-#[no_mangle]
-pub unsafe extern "C" fn P_Random() -> ::core::ffi::c_int {
-    prndindex = prndindex + 1 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int;
-    return rndtable[prndindex as usize] as ::core::ffi::c_int;
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_Random() -> ::core::ffi::c_int {
-    rndindex = rndindex + 1 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int;
-    return rndtable[rndindex as usize] as ::core::ffi::c_int;
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_ClearRandom() {
-    prndindex = 0 as ::core::ffi::c_int;
-    rndindex = prndindex;
+],
+            rndindex: 0 as ::core::ffi::c_int,
+            prndindex: 0 as ::core::ffi::c_int,
+        }
+    }
 }
