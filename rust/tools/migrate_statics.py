@@ -163,7 +163,7 @@ def main():
         t = files[p]
         toks = list(lex(t))
         use_spans = [(m.start(), m.end()) for m in USE_RE.finditer(t)] + \
-                    [(m.start(), m.end()) for m in re.finditer(r'^use [^\n]*\n', t, re.M)]
+                    [(m.start(), m.end()) for m in re.finditer(r'^use [^;]*;\n', t, re.M)]
         def in_use(pos): return any(a <= pos < b for a, b in use_spans)
         inits = static_init_spans(t)
         defspans = [(d['start'], d['end']) for d in defs] if p == mpath else []
@@ -179,8 +179,9 @@ def main():
                 if k == 'str' and re.search(r'\{%s[}:]' % n, s): refuse(n, 'format interpolation in ' + p.name)
         for i, (k, s, a, b) in enumerate(toks):
             if k != 'id' or s not in sc: continue
-            if in_use(a) or any(x <= a < y for x, y in defspans): continue
             prev = toks[i - 1] if i else None
+            if in_use(a): continue
+            if any(x <= a < y for x, y in defspans) and prev and prev[1] == 'mut' and toks[i - 2][1] == 'static': continue
             nxt = toks[i + 1] if i + 1 < len(toks) else None
             if prev and prev[1] == '.' : continue
             if prev and prev[1] == '::':
@@ -236,7 +237,7 @@ def main():
                 t = t[:a] + r + t[b:]
             t = re.sub(r'^extern "C" \{\n\}\n', '', t, flags=re.M) if p != mpath else t
             if p in needs_game and 'use crate::src::game::GAME;' not in t:
-                ms = list(re.finditer(r'^use [^\n]*\n', t, re.M))
+                ms = list(re.finditer(r'^use [^;]*;\n', t, re.M))
                 line = 'use crate::src::game::GAME;\n'
                 if ms: t = t[:ms[-1].end()] + line + t[ms[-1].end():]
                 else: t = line + t
