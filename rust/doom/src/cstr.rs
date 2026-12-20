@@ -141,3 +141,9 @@ pub unsafe fn strtol(p: *const c_char, endp: *mut *mut c_char, mut base: c_int) 
 pub unsafe fn atoi(p: *const c_char) -> c_int {
     strtol(p, ::core::ptr::null_mut(), 10) as c_int
 }
+
+/// View a NUL-terminated C string as a filesystem path.
+pub unsafe fn to_path(p: *const c_char) -> ::std::path::PathBuf {
+    use ::std::os::unix::ffi::OsStrExt;
+    ::std::path::PathBuf::from(::std::ffi::OsStr::from_bytes(::core::ffi::CStr::from_ptr(p).to_bytes()))
+}

@@ -3,11 +3,6 @@ use crate::src::game::{GameState};
 use crate::src::i_system::{I_Error};
 use crate::src::z_zone::{Z_Malloc};
 extern "C" {
-    fn fclose(__stream: *mut FILE) -> ::core::ffi::c_int;
-    fn fopen(
-        __filename: *const ::core::ffi::c_char,
-        __modes: *const ::core::ffi::c_char,
-    ) -> *mut FILE;
     fn vsnprintf(
         __s: *mut ::core::ffi::c_char,
         __maxlen: size_t,
@@ -19,53 +14,17 @@ extern "C" {
         __format: *const ::core::ffi::c_char,
         ...
     ) -> ::core::ffi::c_int;
-    fn fread(
-        __ptr: *mut ::core::ffi::c_void,
-        __size: size_t,
-        __n: size_t,
-        __stream: *mut FILE,
-    ) -> ::core::ffi::c_ulong;
-    fn fwrite(
-        __ptr: *const ::core::ffi::c_void,
-        __size: size_t,
-        __n: size_t,
-        __s: *mut FILE,
-    ) -> ::core::ffi::c_ulong;
-    fn fseek(
-        __stream: *mut FILE,
-        __off: ::core::ffi::c_long,
-        __whence: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    fn ftell(__stream: *mut FILE) -> ::core::ffi::c_long;
     fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
     fn strdup(__s: *const ::core::ffi::c_char) -> *mut ::core::ffi::c_char;
-    fn __errno_location() -> *mut ::core::ffi::c_int;
-    fn mkdir(__path: *const ::core::ffi::c_char, __mode: __mode_t) -> ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_MakeDirectory(mut path: *mut ::core::ffi::c_char) {
-    mkdir(path, 0o755 as __mode_t);
+    let _ = ::std::fs::create_dir(crate::src::cstr::to_path(path));
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_FileExists(mut filename: *mut ::core::ffi::c_char) -> boolean {
-    let mut fstream: *mut FILE = ::core::ptr::null_mut::<FILE>();
-    fstream = fopen(filename, b"r\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
-    if !fstream.is_null() {
-        fclose(fstream);
-        return true_0 as boolean;
-    } else {
-        return (*__errno_location() == EISDIR) as ::core::ffi::c_int as boolean;
-    };
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_FileLength(mut handle: *mut FILE) -> ::core::ffi::c_long {
-    let mut savedpos: ::core::ffi::c_long = 0;
-    let mut length: ::core::ffi::c_long = 0;
-    savedpos = ftell(handle);
-    fseek(handle, 0 as ::core::ffi::c_long, SEEK_END);
-    length = ftell(handle);
-    fseek(handle, savedpos, SEEK_SET);
-    return length;
+    let p = crate::src::cstr::to_path(filename);
+    (::std::fs::File::open(&p).is_ok() || p.is_dir()) as ::core::ffi::c_int as boolean
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_WriteFile(
@@ -73,52 +32,24 @@ pub unsafe extern "C" fn M_WriteFile(
     mut source: *mut ::core::ffi::c_void,
     mut length: ::core::ffi::c_int,
 ) -> boolean {
-    let mut handle: *mut FILE = ::core::ptr::null_mut::<FILE>();
-    let mut count: ::core::ffi::c_int = 0;
-    handle = fopen(name, b"wb\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
-    if handle.is_null() {
-        return false_0 as boolean;
-    }
-    count = fwrite(source, 1 as size_t, length as size_t, handle) as ::core::ffi::c_int;
-    fclose(handle);
-    if count < length {
-        return false_0 as boolean;
-    }
-    return true_0 as boolean;
+    let data = ::core::slice::from_raw_parts(source as *const u8, length as usize);
+    ::std::fs::write(crate::src::cstr::to_path(name), data).is_ok() as ::core::ffi::c_int as boolean
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_ReadFile(g: &mut GameState, 
     mut name: *mut ::core::ffi::c_char,
     mut buffer: *mut *mut byte,
 ) -> ::core::ffi::c_int {
-    let mut handle: *mut FILE = ::core::ptr::null_mut::<FILE>();
-    let mut count: ::core::ffi::c_int = 0;
-    let mut length: ::core::ffi::c_int = 0;
-    let mut buf: *mut byte = ::core::ptr::null_mut::<byte>();
-    handle = fopen(name, b"rb\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
-    if handle.is_null() {
-        I_Error(g, 
-            b"Couldn't read file %s\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            name,
-        );
-    }
-    length = M_FileLength(handle) as ::core::ffi::c_int;
-    buf = Z_Malloc(g, length, PU_STATIC as ::core::ffi::c_int, NULL) as *mut byte;
-    count = fread(
-        buf as *mut ::core::ffi::c_void,
-        1 as size_t,
-        length as size_t,
-        handle,
-    ) as ::core::ffi::c_int;
-    fclose(handle);
-    if count < length {
-        I_Error(g, 
-            b"Couldn't read file %s\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            name,
-        );
-    }
+    let data = match ::std::fs::read(crate::src::cstr::to_path(name)) {
+        Ok(d) => d,
+        Err(_) => {
+            I_Error(g, b"Couldn't read file %s\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char, name);
+            return 0;
+        }
+    };
+    let length = data.len() as ::core::ffi::c_int;
+    let buf = Z_Malloc(g, length, PU_STATIC as ::core::ffi::c_int, NULL) as *mut byte;
+    ::core::ptr::copy_nonoverlapping(data.as_ptr(), buf, data.len());
     *buffer = buf;
     return length;
 }

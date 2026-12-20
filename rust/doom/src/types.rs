@@ -4024,7 +4024,7 @@ pub const MOUSE_SPEED_BOX_HEIGHT: ::core::ffi::c_int = 9 as ::core::ffi::c_int;
 #[repr(C)]
 pub struct stdc_wad_file_t {
     pub wad: wad_file_t,
-    pub fstream: *mut FILE,
+    pub fstream: usize,
 }
 #[derive(Copy, Clone)]
 #[repr(C, packed)]
