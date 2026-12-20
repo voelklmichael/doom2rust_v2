@@ -4,8 +4,6 @@ use crate::src::m_misc::{M_StringCopy};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::{GameState};
-extern "C" {
-}
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 #[no_mangle]
 pub unsafe extern "C" fn HU_Init(g: &mut GameState) {

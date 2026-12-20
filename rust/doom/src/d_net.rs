@@ -8,8 +8,6 @@ use crate::src::m_misc::{M_StringCopy};
 use crate::src::w_checksum::{W_Checksum};
 use crate::src::w_wad::{W_CheckNumForName};
 use crate::src::game::{GameState};
-extern "C" {
-}
 unsafe extern "C" fn PlayerQuitGame(g: &mut GameState, mut player: *mut player_t) {
     static mut exitmsg: [::core::ffi::c_char; 80] = [0; 80];
     let mut player_num: ::core::ffi::c_uint = 0;

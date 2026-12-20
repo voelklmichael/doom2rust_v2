@@ -3,8 +3,6 @@ use crate::src::d_iwad::{D_TryFindWADByName};
 use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::w_wad::{W_AddFile};
 use crate::src::game::{GameState};
-extern "C" {
-}
 #[no_mangle]
 pub unsafe extern "C" fn W_ParseCommandLine(g: &mut GameState) -> boolean {
     let mut modifiedgame: boolean = false_0 as boolean;

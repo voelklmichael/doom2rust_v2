@@ -12,8 +12,6 @@ use crate::src::v_video::{V_CopyRect, V_DrawPatch, V_RestoreBuffer, V_UseBuffer}
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_GetNumForName, W_ReleaseLumpName};
 use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::GameState;
-extern "C" {
-}
 pub const AM_MSGENTERED: ::core::ffi::c_int = 1634559232;
 pub const AM_MSGEXITED: ::core::ffi::c_int = 1634564096;
 #[no_mangle]

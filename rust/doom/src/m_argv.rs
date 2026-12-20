@@ -1,15 +1,5 @@
 use crate::types::*;
 use crate::src::game::{GameState};
-extern "C" {
-    fn strrchr(
-        __s: *const ::core::ffi::c_char,
-        __c: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_char;
-    fn strcasecmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-}
 #[no_mangle]
 pub unsafe extern "C" fn M_CheckParmWithArgs(g: &mut GameState, 
     mut check: *mut ::core::ffi::c_char,
@@ -18,7 +8,7 @@ pub unsafe extern "C" fn M_CheckParmWithArgs(g: &mut GameState,
     let mut i: ::core::ffi::c_int = 0;
     i = 1 as ::core::ffi::c_int;
     while i < g.m_argv.myargc - num_args {
-        if strcasecmp(check, *g.m_argv.myargv.offset(i as isize)) == 0 {
+        if crate::src::cstr::strcasecmp(check, *g.m_argv.myargv.offset(i as isize)) == 0 {
             return i;
         }
         i += 1;
@@ -51,7 +41,7 @@ pub unsafe extern "C" fn M_FindResponseFile(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn M_GetExecutableName(g: &mut GameState) -> *mut ::core::ffi::c_char {
     let mut sep: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    sep = strrchr(
+    sep = crate::src::cstr::strrchr(
         *g.m_argv.myargv.offset(0 as ::core::ffi::c_int as isize),
         DIR_SEPARATOR,
     );

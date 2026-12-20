@@ -8,47 +8,8 @@ use crate::src::w_file::{W_OpenFile, W_Read};
 use crate::src::z_zone::{Z_ChangeTag2, Z_ChangeUser, Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
 extern "C" {
-    fn __ctype_toupper_loc() -> *mut *const __int32_t;
     fn calloc(__nmemb: size_t, __size: size_t) -> *mut ::core::ffi::c_void;
     fn free(__ptr: *mut ::core::ffi::c_void);
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn strncpy(
-        __dest: *mut ::core::ffi::c_char,
-        __src: *const ::core::ffi::c_char,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_char;
-    fn strncmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-        __n: size_t,
-    ) -> ::core::ffi::c_int;
-    fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
-    fn strcasecmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-    fn strncasecmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-        __n: size_t,
-    ) -> ::core::ffi::c_int;
-}
-#[inline]
-unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int {
-    return if __c >= -(128 as ::core::ffi::c_int) && __c < 256 as ::core::ffi::c_int {
-        *(*__ctype_toupper_loc()).offset(__c as isize) as ::core::ffi::c_int
-    } else {
-        __c
-    };
 }
 #[no_mangle]
 pub static mut numlumps: ::core::ffi::c_uint = 0 as ::core::ffi::c_uint;
@@ -61,29 +22,7 @@ pub unsafe extern "C" fn W_LumpNameHash(mut s: *const ::core::ffi::c_char) -> ::
     {
         result = result << 5 as ::core::ffi::c_int
             ^ result
-            ^ ({
-                let mut __res: ::core::ffi::c_int = 0;
-                if ::core::mem::size_of::<::core::ffi::c_int>() as usize > 1 as usize {
-                    if 0 != 0 {
-                        let mut __c: ::core::ffi::c_int =
-                            *s.offset(i as isize) as ::core::ffi::c_int;
-                        __res = (if __c < -(128 as ::core::ffi::c_int)
-                            || __c > 255 as ::core::ffi::c_int
-                        {
-                            __c as __int32_t
-                        } else {
-                            *(*__ctype_toupper_loc()).offset(__c as isize)
-                        }) as ::core::ffi::c_int;
-                    } else {
-                        __res = toupper(*s.offset(i as isize) as ::core::ffi::c_int);
-                    }
-                } else {
-                    __res = *(*__ctype_toupper_loc())
-                        .offset(*s.offset(i as isize) as ::core::ffi::c_int as isize)
-                        as ::core::ffi::c_int;
-                }
-                __res
-            }) as ::core::ffi::c_uint;
+            ^ crate::src::cstr::toupper(*s.offset(i as isize) as ::core::ffi::c_int) as ::core::ffi::c_uint;
         i = i.wrapping_add(1);
     }
     return result;
@@ -103,11 +42,7 @@ unsafe extern "C" fn ExtendLumpInfo(g: &mut GameState, mut newnumlumps: ::core::
     }
     i = 0 as ::core::ffi::c_uint;
     while i < numlumps && i < newnumlumps as ::core::ffi::c_uint {
-        memcpy(
-            newlumpinfo.offset(i as isize) as *mut lumpinfo_t as *mut ::core::ffi::c_void,
-            g.w_wad.lumpinfo.offset(i as isize) as *mut lumpinfo_t as *const ::core::ffi::c_void,
-            ::core::mem::size_of::<lumpinfo_t>() as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping((g.w_wad.lumpinfo.offset(i as isize) as *mut lumpinfo_t as *const ::core::ffi::c_void) as *const u8, (newlumpinfo.offset(i as isize) as *mut lumpinfo_t as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<lumpinfo_t>() as size_t) as usize);
         if !(*newlumpinfo.offset(i as isize)).cache.is_null() {
             Z_ChangeUser(g, 
                 (*newlumpinfo.offset(i as isize)).cache,
@@ -148,9 +83,9 @@ pub unsafe extern "C" fn W_AddFile(g: &mut GameState, mut filename: *mut ::core:
         return ::core::ptr::null_mut::<wad_file_t>();
     }
     newnumlumps = numlumps as ::core::ffi::c_int;
-    if strcasecmp(
+    if crate::src::cstr::strcasecmp(
         filename
-            .offset(strlen(filename) as isize)
+            .offset(crate::src::cstr::strlen(filename) as isize)
             .offset(-(3 as ::core::ffi::c_int as isize)),
         b"wad\0" as *const u8 as *const ::core::ffi::c_char,
     ) != 0
@@ -174,13 +109,13 @@ pub unsafe extern "C" fn W_AddFile(g: &mut GameState, mut filename: *mut ::core:
             &raw mut header as *mut ::core::ffi::c_void,
             ::core::mem::size_of::<wadinfo_t>() as size_t,
         );
-        if strncmp(
+        if crate::src::cstr::strncmp(
             &raw mut header.identification as *mut ::core::ffi::c_char,
             b"IWAD\0" as *const u8 as *const ::core::ffi::c_char,
             4 as size_t,
         ) != 0
         {
-            if strncmp(
+            if crate::src::cstr::strncmp(
                 &raw mut header.identification as *mut ::core::ffi::c_char,
                 b"PWAD\0" as *const u8 as *const ::core::ffi::c_char,
                 4 as size_t,
@@ -222,7 +157,7 @@ pub unsafe extern "C" fn W_AddFile(g: &mut GameState, mut filename: *mut ::core:
         (*lump_p).position = (*filerover).filepos;
         (*lump_p).size = (*filerover).size;
         (*lump_p).cache = NULL;
-        strncpy(
+        crate::src::cstr::strncpy(
             &raw mut (*lump_p).name as *mut ::core::ffi::c_char,
             &raw mut (*filerover).name as *mut ::core::ffi::c_char,
             8 as size_t,
@@ -253,7 +188,7 @@ pub unsafe extern "C" fn W_CheckNumForName(g: &mut GameState,
         hash = W_LumpNameHash(name).wrapping_rem(numlumps) as ::core::ffi::c_int;
         lump_p = *g.w_wad.lumphash.offset(hash as isize);
         while !lump_p.is_null() {
-            if strncasecmp(
+            if crate::src::cstr::strncasecmp(
                 &raw mut (*lump_p).name as *mut ::core::ffi::c_char,
                 name,
                 8 as size_t,
@@ -266,7 +201,7 @@ pub unsafe extern "C" fn W_CheckNumForName(g: &mut GameState,
     } else {
         i = numlumps.wrapping_sub(1 as ::core::ffi::c_uint) as ::core::ffi::c_int;
         while i >= 0 as ::core::ffi::c_int {
-            if strncasecmp(
+            if crate::src::cstr::strncasecmp(
                 &raw mut (*g.w_wad.lumpinfo.offset(i as isize)).name as *mut ::core::ffi::c_char,
                 name,
                 8 as size_t,
@@ -416,11 +351,7 @@ pub unsafe extern "C" fn W_GenerateHashTable(g: &mut GameState) {
             PU_STATIC as ::core::ffi::c_int,
             NULL,
         ) as *mut *mut lumpinfo_t;
-        memset(
-            g.w_wad.lumphash as *mut ::core::ffi::c_void,
-            0 as ::core::ffi::c_int,
-            (::core::mem::size_of::<*mut lumpinfo_t>() as size_t).wrapping_mul(numlumps as size_t),
-        );
+        ::core::ptr::write_bytes((g.w_wad.lumphash as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, ((::core::mem::size_of::<*mut lumpinfo_t>() as size_t).wrapping_mul(numlumps as size_t)) as usize);
         i = 0 as ::core::ffi::c_uint;
         while i < numlumps {
             let mut hash: ::core::ffi::c_uint = 0;

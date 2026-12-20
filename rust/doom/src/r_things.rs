@@ -7,22 +7,6 @@ use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName};
 use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::{GameState};
 extern "C" {
-    fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn strncasecmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-        __n: size_t,
-    ) -> ::core::ffi::c_int;
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
     fn W_LumpLength(g: &mut GameState, lump: ::core::ffi::c_int) -> ::core::ffi::c_int;
 }
 #[no_mangle]
@@ -125,15 +109,11 @@ pub unsafe extern "C" fn R_InitSpriteDefs(g: &mut GameState, mut namelist: *mut 
     i = 0 as ::core::ffi::c_int;
     while i < g.r_things.numsprites {
         g.r_things.spritename = *namelist.offset(i as isize);
-        memset(
-            &raw mut g.r_things.sprtemp as *mut spriteframe_t as *mut ::core::ffi::c_void,
-            -(1 as ::core::ffi::c_int),
-            ::core::mem::size_of::<[spriteframe_t; 29]>() as size_t,
-        );
+        ::core::ptr::write_bytes((&raw mut g.r_things.sprtemp as *mut spriteframe_t as *mut ::core::ffi::c_void) as *mut u8, (-(1 as ::core::ffi::c_int)) as u8, (::core::mem::size_of::<[spriteframe_t; 29]>() as size_t) as usize);
         g.r_things.maxframe = -(1 as ::core::ffi::c_int);
         l = start + 1 as ::core::ffi::c_int;
         while l < end {
-            if strncasecmp(
+            if crate::src::cstr::strncasecmp(
                 &raw mut (*g.w_wad.lumpinfo.offset(l as isize)).name as *mut ::core::ffi::c_char,
                 g.r_things.spritename,
                 4 as size_t,
@@ -221,12 +201,8 @@ pub unsafe extern "C" fn R_InitSpriteDefs(g: &mut GameState, mut namelist: *mut 
                 PU_STATIC as ::core::ffi::c_int,
                 NULL,
             ) as *mut spriteframe_t;
-            memcpy(
-                (*g.r_things.sprites.offset(i as isize)).spriteframes as *mut ::core::ffi::c_void,
-                &raw mut g.r_things.sprtemp as *mut spriteframe_t as *const ::core::ffi::c_void,
-                (g.r_things.maxframe as size_t)
-                    .wrapping_mul(::core::mem::size_of::<spriteframe_t>() as size_t),
-            );
+            ::core::ptr::copy_nonoverlapping((&raw mut g.r_things.sprtemp as *mut spriteframe_t as *const ::core::ffi::c_void) as *const u8, ((*g.r_things.sprites.offset(i as isize)).spriteframes as *mut ::core::ffi::c_void) as *mut u8, ((g.r_things.maxframe as size_t)
+                    .wrapping_mul(::core::mem::size_of::<spriteframe_t>() as size_t)) as usize);
         }
         i += 1;
     }
@@ -318,7 +294,7 @@ pub unsafe extern "C" fn R_DrawVisSprite(g: &mut GameState,
                     as isize,
             );
     }
-    g.r_draw.dc_iscale = (abs((*vis).xiscale as ::core::ffi::c_int) >> g.r_main.detailshift) as fixed_t;
+    g.r_draw.dc_iscale = (((*vis).xiscale as ::core::ffi::c_int).wrapping_abs() >> g.r_main.detailshift) as fixed_t;
     g.r_draw.dc_texturemid = (*vis).texturemid;
     frac = (*vis).startfrac;
     g.r_things.spryscale = (*vis).scale;
@@ -375,7 +351,7 @@ pub unsafe extern "C" fn R_ProjectSprite(g: &mut GameState, mut thing: *mut mobj
     gxt = -FixedMul(tr_x, g.r_main.viewsin);
     gyt = FixedMul(tr_y, g.r_main.viewcos);
     tx = -(gyt + gxt);
-    if abs(tx as ::core::ffi::c_int) > tz << 2 as ::core::ffi::c_int {
+    if (tx as ::core::ffi::c_int).wrapping_abs() > tz << 2 as ::core::ffi::c_int {
         return;
     }
     if (*thing).sprite as ::core::ffi::c_uint >= g.r_things.numsprites as ::core::ffi::c_uint {

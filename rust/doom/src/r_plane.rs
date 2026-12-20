@@ -4,14 +4,6 @@ use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::r_data::{R_GetColumn};
 use crate::src::w_wad::{W_CacheLumpNum, W_ReleaseLumpNum};
 use crate::src::game::{GameState};
-extern "C" {
-    fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-}
 #[no_mangle]
 pub unsafe extern "C" fn R_InitPlanes() {}
 #[no_mangle]
@@ -76,11 +68,7 @@ pub unsafe extern "C" fn R_ClearPlanes(g: &mut GameState) {
     }
     g.r_plane.lastvisplane = &raw mut g.r_plane.visplanes as *mut visplane_t;
     g.r_plane.lastopening = &raw mut g.r_plane.openings as *mut ::core::ffi::c_short;
-    memset(
-        &raw mut g.r_plane.cachedheight as *mut fixed_t as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[fixed_t; 200]>() as size_t,
-    );
+    ::core::ptr::write_bytes((&raw mut g.r_plane.cachedheight as *mut fixed_t as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[fixed_t; 200]>() as size_t) as usize);
     angle = g.r_main.viewangle.wrapping_sub(ANG90 as angle_t) >> ANGLETOFINESHIFT;
     g.r_plane.basexscale = FixedDiv(*g.tables.finecosine.offset(angle as isize), g.r_main.centerxfrac);
     g.r_plane.baseyscale = -FixedDiv(g.tables.finesine[angle as usize], g.r_main.centerxfrac);
@@ -123,11 +111,7 @@ pub unsafe extern "C" fn R_FindPlane(g: &mut GameState,
     (*check).lightlevel = lightlevel;
     (*check).minx = SCREENWIDTH;
     (*check).maxx = -(1 as ::core::ffi::c_int);
-    memset(
-        &raw mut (*check).top as *mut byte as *mut ::core::ffi::c_void,
-        0xff as ::core::ffi::c_int,
-        ::core::mem::size_of::<[byte; 320]>() as size_t,
-    );
+    ::core::ptr::write_bytes((&raw mut (*check).top as *mut byte as *mut ::core::ffi::c_void) as *mut u8, (0xff as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[byte; 320]>() as size_t) as usize);
     return check;
 }
 #[no_mangle]
@@ -175,11 +159,7 @@ pub unsafe extern "C" fn R_CheckPlane(g: &mut GameState,
     pl = fresh0;
     (*pl).minx = start;
     (*pl).maxx = stop;
-    memset(
-        &raw mut (*pl).top as *mut byte as *mut ::core::ffi::c_void,
-        0xff as ::core::ffi::c_int,
-        ::core::mem::size_of::<[byte; 320]>() as size_t,
-    );
+    ::core::ptr::write_bytes((&raw mut (*pl).top as *mut byte as *mut ::core::ffi::c_void) as *mut u8, (0xff as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[byte; 320]>() as size_t) as usize);
     return pl;
 }
 #[no_mangle]
@@ -268,7 +248,7 @@ pub unsafe extern "C" fn R_DrawPlanes(g: &mut GameState) {
             } else {
                 lumpnum = g.r_data.firstflat + *g.r_data.flattranslation.offset((*pl).picnum as isize);
                 g.r_draw.ds_source = W_CacheLumpNum(g, lumpnum, PU_STATIC as ::core::ffi::c_int) as *mut byte;
-                g.r_plane.planeheight = abs((*pl).height as ::core::ffi::c_int - g.r_main.viewz as ::core::ffi::c_int)
+                g.r_plane.planeheight = ((*pl).height as ::core::ffi::c_int - g.r_main.viewz as ::core::ffi::c_int).wrapping_abs()
                     as fixed_t;
                 light = ((*pl).lightlevel >> LIGHTSEGSHIFT) + g.r_main.extralight;
                 if light >= LIGHTLEVELS {

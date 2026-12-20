@@ -12,7 +12,6 @@ use crate::src::v_video::{V_DrawPatchDirect};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::{GameState};
 extern "C" {
-    fn __ctype_toupper_loc() -> *mut *const __int32_t;
     static mut stderr: *mut FILE;
     fn fclose(__stream: *mut FILE) -> ::core::ffi::c_int;
     fn fopen(
@@ -25,19 +24,6 @@ extern "C" {
         __n: size_t,
         __stream: *mut FILE,
     ) -> ::core::ffi::c_ulong;
-    fn strcmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-    fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
-}
-#[inline]
-unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int {
-    return if __c >= -(128 as ::core::ffi::c_int) && __c < 256 as ::core::ffi::c_int {
-        *(*__ctype_toupper_loc()).offset(__c as isize) as ::core::ffi::c_int
-    } else {
-        __c
-    };
 }
 pub const KEY_ENTER: ::core::ffi::c_int = 13;
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 127;
@@ -657,7 +643,7 @@ pub unsafe extern "C" fn M_SaveSelect(g: &mut GameState, mut choice: ::core::ffi
             .offset(choice as isize) as *mut ::core::ffi::c_char,
         SAVESTRINGSIZE as size_t,
     );
-    if strcmp(
+    if crate::src::cstr::strcmp(
         &raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
             .offset(choice as isize) as *mut ::core::ffi::c_char,
         EMPTYSTRING.as_ptr(),
@@ -666,7 +652,7 @@ pub unsafe extern "C" fn M_SaveSelect(g: &mut GameState, mut choice: ::core::ffi
         g.m_menu.savegamestrings[choice as usize][0 as ::core::ffi::c_int as usize] =
             0 as ::core::ffi::c_char;
     }
-    g.m_menu.saveCharIndex = strlen(
+    g.m_menu.saveCharIndex = crate::src::cstr::strlen(
         &raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
             .offset(choice as isize) as *mut ::core::ffi::c_char,
     ) as ::core::ffi::c_int;
@@ -1332,29 +1318,8 @@ pub unsafe extern "C" fn M_StringWidth(g: &mut GameState, mut string: *mut ::cor
     let mut w: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     let mut c: ::core::ffi::c_int = 0;
     i = 0 as size_t;
-    while i < strlen(string) {
-        c = ({
-            let mut __res: ::core::ffi::c_int = 0;
-            if ::core::mem::size_of::<::core::ffi::c_char>() as usize > 1 as usize {
-                if 0 != 0 {
-                    let mut __c: ::core::ffi::c_int =
-                        *string.offset(i as isize) as ::core::ffi::c_int;
-                    __res =
-                        (if __c < -(128 as ::core::ffi::c_int) || __c > 255 as ::core::ffi::c_int {
-                            __c as __int32_t
-                        } else {
-                            *(*__ctype_toupper_loc()).offset(__c as isize)
-                        }) as ::core::ffi::c_int;
-                } else {
-                    __res = toupper(*string.offset(i as isize) as ::core::ffi::c_int);
-                }
-            } else {
-                __res = *(*__ctype_toupper_loc())
-                    .offset(*string.offset(i as isize) as ::core::ffi::c_int as isize)
-                    as ::core::ffi::c_int;
-            }
-            __res
-        }) - HU_FONTSTART;
+    while i < crate::src::cstr::strlen(string) {
+        c = crate::src::cstr::toupper(*string.offset(i as isize) as ::core::ffi::c_int) - HU_FONTSTART;
         if c < 0 as ::core::ffi::c_int || c >= HU_FONTSIZE {
             w += 4 as ::core::ffi::c_int;
         } else {
@@ -1374,7 +1339,7 @@ pub unsafe extern "C" fn M_StringHeight(g: &mut GameState,
         (*g.hu_stuff.hu_font[0 as ::core::ffi::c_int as usize]).height as ::core::ffi::c_int;
     h = height;
     i = 0 as size_t;
-    while i < strlen(string) {
+    while i < crate::src::cstr::strlen(string) {
         if *string.offset(i as isize) as ::core::ffi::c_int == '\n' as i32 {
             h += height;
         }
@@ -1407,26 +1372,7 @@ pub unsafe extern "C" fn M_WriteText(g: &mut GameState,
             cx = x;
             cy += 12 as ::core::ffi::c_int;
         } else {
-            c = ({
-                let mut __res: ::core::ffi::c_int = 0;
-                if ::core::mem::size_of::<::core::ffi::c_int>() as usize > 1 as usize {
-                    if 0 != 0 {
-                        let mut __c: ::core::ffi::c_int = c;
-                        __res = (if __c < -(128 as ::core::ffi::c_int)
-                            || __c > 255 as ::core::ffi::c_int
-                        {
-                            __c as __int32_t
-                        } else {
-                            *(*__ctype_toupper_loc()).offset(__c as isize)
-                        }) as ::core::ffi::c_int;
-                    } else {
-                        __res = toupper(c);
-                    }
-                } else {
-                    __res = *(*__ctype_toupper_loc()).offset(c as isize) as ::core::ffi::c_int;
-                }
-                __res
-            }) - HU_FONTSTART;
+            c = crate::src::cstr::toupper(c) - HU_FONTSTART;
             if c < 0 as ::core::ffi::c_int || c >= HU_FONTSIZE {
                 cx += 4 as ::core::ffi::c_int;
             } else {
@@ -1587,26 +1533,7 @@ pub unsafe extern "C" fn M_Responder(g: &mut GameState, mut ev: *mut event_t) ->
                 if g.i_input.vanilla_keyboard_mapping != 0 {
                     ch = key;
                 }
-                ch = ({
-                    let mut __res: ::core::ffi::c_int = 0;
-                    if ::core::mem::size_of::<::core::ffi::c_int>() as usize > 1 as usize {
-                        if 0 != 0 {
-                            let mut __c: ::core::ffi::c_int = ch;
-                            __res = (if __c < -(128 as ::core::ffi::c_int)
-                                || __c > 255 as ::core::ffi::c_int
-                            {
-                                __c as __int32_t
-                            } else {
-                                *(*__ctype_toupper_loc()).offset(__c as isize)
-                            }) as ::core::ffi::c_int;
-                        } else {
-                            __res = toupper(ch);
-                        }
-                    } else {
-                        __res = *(*__ctype_toupper_loc()).offset(ch as isize) as ::core::ffi::c_int;
-                    }
-                    __res
-                });
+                ch = crate::src::cstr::toupper(ch);
                 if !(ch != ' ' as i32
                     && (ch - HU_FONTSTART < 0 as ::core::ffi::c_int
                         || ch - HU_FONTSTART >= HU_FONTSIZE))
@@ -1892,7 +1819,7 @@ pub unsafe extern "C" fn M_Drawer(g: &mut GameState) {
         while *g.m_menu.messageString.offset(start as isize) as ::core::ffi::c_int != '\0' as i32 {
             let mut foundnewline: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
             i = 0 as ::core::ffi::c_uint;
-            while (i as size_t) < strlen(g.m_menu.messageString.offset(start as isize)) {
+            while (i as size_t) < crate::src::cstr::strlen(g.m_menu.messageString.offset(start as isize)) {
                 if *g.m_menu.messageString.offset((start as ::core::ffi::c_uint).wrapping_add(i) as isize)
                     as ::core::ffi::c_int
                     == '\n' as i32
@@ -1921,7 +1848,7 @@ pub unsafe extern "C" fn M_Drawer(g: &mut GameState) {
                     ::core::mem::size_of::<[::core::ffi::c_char; 80]>() as size_t,
                 );
                 start = (start as size_t)
-                    .wrapping_add(strlen(&raw mut string as *mut ::core::ffi::c_char))
+                    .wrapping_add(crate::src::cstr::strlen(&raw mut string as *mut ::core::ffi::c_char))
                     as ::core::ffi::c_int as ::core::ffi::c_int;
             }
             x = (SCREENWIDTH / 2 as ::core::ffi::c_int

@@ -28,23 +28,12 @@ extern "C" {
         __stream: *mut FILE,
     ) -> *mut ::core::ffi::c_char;
     fn perror(__s: *const ::core::ffi::c_char);
-    fn strtol(
-        __nptr: *const ::core::ffi::c_char,
-        __endptr: *mut *mut ::core::ffi::c_char,
-        __base: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_long;
     fn exit(__status: ::core::ffi::c_int) -> !;
     fn getenv(__name: *const ::core::ffi::c_char) -> *mut ::core::ffi::c_char;
-    fn strcmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-    fn strchr(__s: *const ::core::ffi::c_char, __c: ::core::ffi::c_int)
-        -> *mut ::core::ffi::c_char;
 }
 #[inline]
 unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
-    return strtol(
+    return crate::src::cstr::strtol(
         __nptr,
         NULL as *mut *mut ::core::ffi::c_char,
         10 as ::core::ffi::c_int,
@@ -205,7 +194,7 @@ unsafe extern "C" fn parse_key(mut name: *const ::core::ffi::c_char) -> ::core::
         < (::core::mem::size_of::<[C2RustUnnamed_c8b2ca9f; 28]>() as usize)
             .wrapping_div(::core::mem::size_of::<C2RustUnnamed_c8b2ca9f>() as usize)
     {
-        if strcmp(name, names[i as usize].name) == 0 as ::core::ffi::c_int {
+        if crate::src::cstr::strcmp(name, names[i as usize].name) == 0 as ::core::ffi::c_int {
             return names[i as usize].key;
         }
         i = i.wrapping_add(1);
@@ -217,7 +206,7 @@ unsafe extern "C" fn parse_key(mut name: *const ::core::ffi::c_char) -> ::core::
             as ::core::ffi::c_int;
     }
     let mut end: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut v: ::core::ffi::c_long = strtol(name, &raw mut end, 0 as ::core::ffi::c_int);
+    let mut v: ::core::ffi::c_long = crate::src::cstr::strtol(name, &raw mut end, 0 as ::core::ffi::c_int);
     if *end as ::core::ffi::c_int == 0 as ::core::ffi::c_int
         && v >= 0 as ::core::ffi::c_long
         && v < 256 as ::core::ffi::c_long
@@ -238,7 +227,7 @@ unsafe extern "C" fn load_pending(g: &mut GameState) {
         .is_null()
     {
         let mut hash: *mut ::core::ffi::c_char =
-            strchr(&raw mut line as *mut ::core::ffi::c_char, '#' as i32);
+            crate::src::cstr::strchr(&raw mut line as *mut ::core::ffi::c_char, '#' as i32);
         if !hash.is_null() {
             *hash = 0 as ::core::ffi::c_char;
         }
@@ -261,11 +250,11 @@ unsafe extern "C" fn load_pending(g: &mut GameState) {
             -(1 as ::core::ffi::c_int)
         };
         if k < 0 as ::core::ffi::c_int
-            || strcmp(
+            || crate::src::cstr::strcmp(
                 &raw mut dir as *mut ::core::ffi::c_char,
                 b"down\0" as *const u8 as *const ::core::ffi::c_char,
             ) != 0
-                && strcmp(
+                && crate::src::cstr::strcmp(
                     &raw mut dir as *mut ::core::ffi::c_char,
                     b"up\0" as *const u8 as *const ::core::ffi::c_char,
                 ) != 0
@@ -274,7 +263,7 @@ unsafe extern "C" fn load_pending(g: &mut GameState) {
             exit(1 as ::core::ffi::c_int);
         }
         g.doomgeneric_headless.s_pending_tic = tic;
-        g.doomgeneric_headless.s_pending_pressed = (strcmp(
+        g.doomgeneric_headless.s_pending_pressed = (crate::src::cstr::strcmp(
             &raw mut dir as *mut ::core::ffi::c_char,
             b"down\0" as *const u8 as *const ::core::ffi::c_char,
         ) == 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
@@ -336,7 +325,7 @@ unsafe fn main_0(
     let mut env: *const ::core::ffi::c_char =
         getenv(b"DG_TICS\0" as *const u8 as *const ::core::ffi::c_char);
     let mut max_tics: ::core::ffi::c_int = if !env.is_null() {
-        atoi(env)
+        crate::src::cstr::atoi(env)
     } else {
         350 as ::core::ffi::c_int
     };

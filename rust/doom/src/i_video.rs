@@ -5,27 +5,6 @@ use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::GameState;
-extern "C" {
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn strcmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-    fn strtol(
-        __nptr: *const ::core::ffi::c_char,
-        __endptr: *mut *mut ::core::ffi::c_char,
-        __base: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_long;
-}
 impl color {
     pub fn b(&self) -> uint32_t {
         self.b_g_r_a[0] as uint32_t
@@ -51,7 +30,7 @@ impl color {
 }
 #[inline]
 unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
-    return strtol(
+    return crate::src::cstr::strtol(
         __nptr,
         NULL as *mut *mut ::core::ffi::c_char,
         10 as ::core::ffi::c_int,
@@ -144,11 +123,7 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut gfxmodeparm: ::core::ffi::c_int = 0;
     let mut mode: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    memset(
-        &raw mut g.i_video.s_Fb as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<FB_ScreenInfo>() as size_t,
-    );
+    ::core::ptr::write_bytes((&raw mut g.i_video.s_Fb as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<FB_ScreenInfo>() as size_t) as usize);
     g.i_video.s_Fb.xres = DOOMGENERIC_RESX as uint32_t;
     g.i_video.s_Fb.yres = DOOMGENERIC_RESY as uint32_t;
     g.i_video.s_Fb.xres_virtual = g.i_video.s_Fb.xres;
@@ -162,7 +137,7 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
     } else {
         mode = b"rgba8888\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     }
-    if strcmp(
+    if crate::src::cstr::strcmp(
         mode,
         b"rgba8888\0" as *const u8 as *const ::core::ffi::c_char,
     ) == 0 as ::core::ffi::c_int
@@ -176,7 +151,7 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
         g.i_video.s_Fb.green.offset = 8 as uint32_t;
         g.i_video.s_Fb.red.offset = 16 as uint32_t;
         g.i_video.s_Fb.transp.offset = 24 as uint32_t;
-    } else if strcmp(mode, b"rgb565\0" as *const u8 as *const ::core::ffi::c_char)
+    } else if crate::src::cstr::strcmp(mode, b"rgb565\0" as *const u8 as *const ::core::ffi::c_char)
         == 0 as ::core::ffi::c_int
     {
         g.i_video.s_Fb.bits_per_pixel = 16 as uint32_t;
@@ -203,7 +178,7 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
         1 as ::core::ffi::c_int,
     );
     if i > 0 as ::core::ffi::c_int {
-        i = atoi(*g.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize));
+        i = crate::src::cstr::atoi(*g.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize));
         g.i_video.fb_scaling = i;
         ::std::print!("I_InitGraphics: Scaling factor: {}\n", g.i_video.fb_scaling);
     } else {
@@ -294,11 +269,7 @@ pub unsafe extern "C" fn I_FinishUpdate(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_ReadScreen(g: &mut GameState, mut scr: *mut byte) {
-    memcpy(
-        scr as *mut ::core::ffi::c_void,
-        g.i_video.I_VideoBuffer as *const ::core::ffi::c_void,
-        (SCREENWIDTH * SCREENHEIGHT) as size_t,
-    );
+    ::core::ptr::copy_nonoverlapping((g.i_video.I_VideoBuffer as *const ::core::ffi::c_void) as *const u8, (scr as *mut ::core::ffi::c_void) as *mut u8, ((SCREENWIDTH * SCREENHEIGHT) as size_t) as usize);
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_SetPalette(g: &mut GameState, mut palette: *mut byte) {

@@ -7,16 +7,6 @@ use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
 extern "C" {
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
     fn fabs(__x: ::core::ffi::c_double) -> ::core::ffi::c_double;
 }
 #[no_mangle]
@@ -73,11 +63,7 @@ pub unsafe extern "C" fn V_CopyRect(g: &mut GameState,
         .offset((SCREENWIDTH * desty) as isize)
         .offset(destx as isize);
     while height > 0 as ::core::ffi::c_int {
-        memcpy(
-            dest as *mut ::core::ffi::c_void,
-            src as *const ::core::ffi::c_void,
-            width as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping((src as *const ::core::ffi::c_void) as *const u8, (dest as *mut ::core::ffi::c_void) as *mut u8, (width as size_t) as usize);
         src = src.offset(SCREENWIDTH as isize);
         dest = dest.offset(SCREENWIDTH as isize);
         height -= 1;
@@ -531,11 +517,7 @@ pub unsafe extern "C" fn V_DrawBlock(g: &mut GameState,
         if !(fresh11 != 0) {
             break;
         }
-        memcpy(
-            dest as *mut ::core::ffi::c_void,
-            src as *const ::core::ffi::c_void,
-            width as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping((src as *const ::core::ffi::c_void) as *const u8, (dest as *mut ::core::ffi::c_void) as *mut u8, (width as size_t) as usize);
         src = src.offset(width as isize);
         dest = dest.offset(SCREENWIDTH as isize);
     }
@@ -623,11 +605,7 @@ pub unsafe extern "C" fn V_DrawBox(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_DrawRawScreen(g: &mut GameState, mut raw: *mut byte) {
-    memcpy(
-        g.v_video.dest_screen as *mut ::core::ffi::c_void,
-        raw as *const ::core::ffi::c_void,
-        (SCREENWIDTH * SCREENHEIGHT) as size_t,
-    );
+    ::core::ptr::copy_nonoverlapping((raw as *const ::core::ffi::c_void) as *const u8, (g.v_video.dest_screen as *mut ::core::ffi::c_void) as *mut u8, ((SCREENWIDTH * SCREENHEIGHT) as size_t) as usize);
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_Init() {}
@@ -668,19 +646,11 @@ pub unsafe extern "C" fn WritePCXfile(g: &mut GameState,
         (height - 1 as ::core::ffi::c_int) as ::core::ffi::c_short as ::core::ffi::c_ushort;
     (*pcx).hres = width as ::core::ffi::c_short as ::core::ffi::c_ushort;
     (*pcx).vres = height as ::core::ffi::c_short as ::core::ffi::c_ushort;
-    memset(
-        &raw mut (*pcx).palette as *mut ::core::ffi::c_uchar as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[::core::ffi::c_uchar; 48]>() as size_t,
-    );
+    ::core::ptr::write_bytes((&raw mut (*pcx).palette as *mut ::core::ffi::c_uchar as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_uchar; 48]>() as size_t) as usize);
     (*pcx).color_planes = 1 as ::core::ffi::c_char;
     (*pcx).bytes_per_line = width as ::core::ffi::c_short as ::core::ffi::c_ushort;
     (*pcx).palette_type = 2 as ::core::ffi::c_int as ::core::ffi::c_short as ::core::ffi::c_ushort;
-    memset(
-        &raw mut (*pcx).filler as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[::core::ffi::c_char; 58]>() as size_t,
-    );
+    ::core::ptr::write_bytes((&raw mut (*pcx).filler as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_char; 58]>() as size_t) as usize);
     pack = &raw mut (*pcx).data as *mut byte;
     i = 0 as ::core::ffi::c_int;
     while i < width * height {

@@ -9,11 +9,6 @@ use crate::src::w_wad::{W_CacheLumpName, W_ReleaseLumpName};
 use crate::src::game::GameState;
 extern "C" {
     static mut stderr: *mut FILE;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
 }
 pub const AM_MSGENTERED: ::core::ffi::c_int =
     AM_MSGHEADER | ('e' as i32) << 8 as ::core::ffi::c_int;
@@ -566,7 +561,7 @@ pub unsafe extern "C" fn AM_Ticker(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn AM_clearFB(g: &mut GameState, mut color: ::core::ffi::c_int) {
-    memset(g.am_map.fb as *mut ::core::ffi::c_void, color, (g.am_map.f_w * g.am_map.f_h) as size_t);
+    ::core::ptr::write_bytes((g.am_map.fb as *mut ::core::ffi::c_void) as *mut u8, (color) as u8, ((g.am_map.f_w * g.am_map.f_h) as size_t) as usize);
 }
 #[no_mangle]
 pub unsafe extern "C" fn AM_clipMline(g: &mut GameState, mut ml: *mut mline_t, mut fl: *mut fline_t) -> boolean {

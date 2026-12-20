@@ -38,47 +38,9 @@ extern "C" {
     ) -> ::core::ffi::c_int;
     fn ftell(__stream: *mut FILE) -> ::core::ffi::c_long;
     fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn strncpy(
-        __dest: *mut ::core::ffi::c_char,
-        __src: *const ::core::ffi::c_char,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_char;
-    fn strcmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-    fn strncmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-        __n: size_t,
-    ) -> ::core::ffi::c_int;
     fn strdup(__s: *const ::core::ffi::c_char) -> *mut ::core::ffi::c_char;
-    fn strstr(
-        __haystack: *const ::core::ffi::c_char,
-        __needle: *const ::core::ffi::c_char,
-    ) -> *mut ::core::ffi::c_char;
-    fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
-    fn strncasecmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-        __n: size_t,
-    ) -> ::core::ffi::c_int;
-    fn __ctype_toupper_loc() -> *mut *const __int32_t;
     fn __errno_location() -> *mut ::core::ffi::c_int;
     fn mkdir(__path: *const ::core::ffi::c_char, __mode: __mode_t) -> ::core::ffi::c_int;
-}
-#[inline]
-unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int {
-    return if __c >= -(128 as ::core::ffi::c_int) && __c < 256 as ::core::ffi::c_int {
-        *(*__ctype_toupper_loc()).offset(__c as isize) as ::core::ffi::c_int
-    } else {
-        __c
-    };
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_MakeDirectory(mut path: *mut ::core::ffi::c_char) {
@@ -201,7 +163,7 @@ pub unsafe extern "C" fn M_ExtractFileBase(
     let mut filename: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     let mut length: ::core::ffi::c_int = 0;
     src = path
-        .offset(strlen(path) as isize)
+        .offset(crate::src::cstr::strlen(path) as isize)
         .offset(-(1 as ::core::ffi::c_int as isize));
     while src != path
         && *src.offset(-(1 as ::core::ffi::c_int as isize)) as ::core::ffi::c_int != DIR_SEPARATOR
@@ -210,11 +172,7 @@ pub unsafe extern "C" fn M_ExtractFileBase(
     }
     filename = src;
     length = 0 as ::core::ffi::c_int;
-    memset(
-        dest as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        8 as size_t,
-    );
+    ::core::ptr::write_bytes((dest as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (8 as size_t) as usize);
     while *src as ::core::ffi::c_int != '\0' as i32 && *src as ::core::ffi::c_int != '.' as i32 {
         if length >= 8 as ::core::ffi::c_int {
             ::std::print!("Warning: Truncated '{}' lump name to '{:.8}'.\n", ::std::ffi::CStr::from_ptr(filename).to_string_lossy(), ::std::ffi::CStr::from_ptr(dest).to_string_lossy());
@@ -222,33 +180,9 @@ pub unsafe extern "C" fn M_ExtractFileBase(
         } else {
             let fresh3 = length;
             length = length + 1;
-            *dest.offset(fresh3 as isize) = ({
-                let mut __res: ::core::ffi::c_int = 0;
-                if ::core::mem::size_of::<::core::ffi::c_int>() as usize > 1 as usize {
-                    if 0 != 0 {
-                        let fresh0 = src;
-                        src = src.offset(1);
-                        let mut __c: ::core::ffi::c_int = *fresh0 as ::core::ffi::c_int;
-                        __res = (if __c < -(128 as ::core::ffi::c_int)
-                            || __c > 255 as ::core::ffi::c_int
-                        {
-                            __c as __int32_t
-                        } else {
-                            *(*__ctype_toupper_loc()).offset(__c as isize)
-                        }) as ::core::ffi::c_int;
-                    } else {
-                        let fresh1 = src;
-                        src = src.offset(1);
-                        __res = toupper(*fresh1 as ::core::ffi::c_int);
-                    }
-                } else {
-                    let fresh2 = src;
-                    src = src.offset(1);
-                    __res = *(*__ctype_toupper_loc()).offset(*fresh2 as ::core::ffi::c_int as isize)
-                        as ::core::ffi::c_int;
-                }
-                __res
-            }) as ::core::ffi::c_char;
+            let fresh1 = src;
+            src = src.offset(1);
+            *dest.offset(fresh3 as isize) = crate::src::cstr::toupper(*fresh1 as ::core::ffi::c_int) as ::core::ffi::c_char;
         }
     }
 }
@@ -257,26 +191,7 @@ pub unsafe extern "C" fn M_ForceUppercase(mut text: *mut ::core::ffi::c_char) {
     let mut p: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     p = text;
     while *p as ::core::ffi::c_int != '\0' as i32 {
-        *p = ({
-            let mut __res: ::core::ffi::c_int = 0;
-            if ::core::mem::size_of::<::core::ffi::c_char>() as usize > 1 as usize {
-                if 0 != 0 {
-                    let mut __c: ::core::ffi::c_int = *p as ::core::ffi::c_int;
-                    __res =
-                        (if __c < -(128 as ::core::ffi::c_int) || __c > 255 as ::core::ffi::c_int {
-                            __c as __int32_t
-                        } else {
-                            *(*__ctype_toupper_loc()).offset(__c as isize)
-                        }) as ::core::ffi::c_int;
-                } else {
-                    __res = toupper(*p as ::core::ffi::c_int);
-                }
-            } else {
-                __res = *(*__ctype_toupper_loc()).offset(*p as ::core::ffi::c_int as isize)
-                    as ::core::ffi::c_int;
-            }
-            __res
-        }) as ::core::ffi::c_char;
+        *p = crate::src::cstr::toupper(*p as ::core::ffi::c_int) as ::core::ffi::c_char;
         p = p.offset(1);
     }
 }
@@ -289,15 +204,15 @@ pub unsafe extern "C" fn M_StrCaseStr(
     let mut needle_len: ::core::ffi::c_uint = 0;
     let mut len: ::core::ffi::c_uint = 0;
     let mut i: ::core::ffi::c_uint = 0;
-    haystack_len = strlen(haystack) as ::core::ffi::c_uint;
-    needle_len = strlen(needle) as ::core::ffi::c_uint;
+    haystack_len = crate::src::cstr::strlen(haystack) as ::core::ffi::c_uint;
+    needle_len = crate::src::cstr::strlen(needle) as ::core::ffi::c_uint;
     if haystack_len < needle_len {
         return ::core::ptr::null_mut::<::core::ffi::c_char>();
     }
     len = haystack_len.wrapping_sub(needle_len);
     i = 0 as ::core::ffi::c_uint;
     while i <= len {
-        if strncasecmp(haystack.offset(i as isize), needle, needle_len as size_t) == 0 {
+        if crate::src::cstr::strncasecmp(haystack.offset(i as isize), needle, needle_len as size_t) == 0 {
             return haystack.offset(i as isize);
         }
         i = i.wrapping_add(1);
@@ -314,7 +229,7 @@ pub unsafe extern "C" fn M_StringDuplicate(g: &mut GameState,
         I_Error(g, 
             b"Failed to duplicate string (length %i)\n\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
-            strlen(orig),
+            crate::src::cstr::strlen(orig),
         );
     }
     return result;
@@ -328,18 +243,18 @@ pub unsafe extern "C" fn M_StringReplace(g: &mut GameState,
     let mut result: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     let mut dst: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     let mut p: *const ::core::ffi::c_char = ::core::ptr::null::<::core::ffi::c_char>();
-    let mut needle_len: size_t = strlen(needle);
+    let mut needle_len: size_t = crate::src::cstr::strlen(needle);
     let mut result_len: size_t = 0;
     let mut dst_len: size_t = 0;
-    result_len = strlen(haystack).wrapping_add(1 as size_t);
+    result_len = crate::src::cstr::strlen(haystack).wrapping_add(1 as size_t);
     p = haystack;
     loop {
-        p = strstr(p, needle);
+        p = crate::src::cstr::strstr(p, needle);
         if p.is_null() {
             break;
         }
         p = p.offset(needle_len as isize);
-        result_len = result_len.wrapping_add(strlen(replacement).wrapping_sub(needle_len));
+        result_len = result_len.wrapping_add(crate::src::cstr::strlen(replacement).wrapping_sub(needle_len));
     }
     result = malloc(result_len) as *mut ::core::ffi::c_char;
     if result.is_null() {
@@ -353,11 +268,11 @@ pub unsafe extern "C" fn M_StringReplace(g: &mut GameState,
     dst_len = result_len;
     p = haystack;
     while *p as ::core::ffi::c_int != '\0' as i32 {
-        if strncmp(p, needle, needle_len) == 0 {
+        if crate::src::cstr::strncmp(p, needle, needle_len) == 0 {
             M_StringCopy(dst, replacement, dst_len);
             p = p.offset(needle_len as isize);
-            dst = dst.offset(strlen(replacement) as isize);
-            dst_len = dst_len.wrapping_sub(strlen(replacement));
+            dst = dst.offset(crate::src::cstr::strlen(replacement) as isize);
+            dst_len = dst_len.wrapping_sub(crate::src::cstr::strlen(replacement));
         } else {
             *dst = *p;
             dst = dst.offset(1);
@@ -378,11 +293,11 @@ pub unsafe extern "C" fn M_StringCopy(
     if dest_size >= 1 as size_t {
         *dest.offset(dest_size.wrapping_sub(1 as size_t) as isize) =
             '\0' as i32 as ::core::ffi::c_char;
-        strncpy(dest, src, dest_size.wrapping_sub(1 as size_t));
+        crate::src::cstr::strncpy(dest, src, dest_size.wrapping_sub(1 as size_t));
     } else {
         return false_0 as boolean;
     }
-    len = strlen(dest);
+    len = crate::src::cstr::strlen(dest);
     return (*src.offset(len as isize) as ::core::ffi::c_int == '\0' as i32) as ::core::ffi::c_int
         as boolean;
 }
@@ -393,7 +308,7 @@ pub unsafe extern "C" fn M_StringConcat(
     mut dest_size: size_t,
 ) -> boolean {
     let mut offset: size_t = 0;
-    offset = strlen(dest);
+    offset = crate::src::cstr::strlen(dest);
     if offset > dest_size {
         offset = dest_size;
     }
@@ -408,8 +323,8 @@ pub unsafe extern "C" fn M_StringStartsWith(
     mut s: *const ::core::ffi::c_char,
     mut prefix: *const ::core::ffi::c_char,
 ) -> boolean {
-    return (strlen(s) > strlen(prefix)
-        && strncmp(s, prefix, strlen(prefix)) == 0 as ::core::ffi::c_int)
+    return (crate::src::cstr::strlen(s) > crate::src::cstr::strlen(prefix)
+        && crate::src::cstr::strncmp(s, prefix, crate::src::cstr::strlen(prefix)) == 0 as ::core::ffi::c_int)
         as ::core::ffi::c_int as boolean;
 }
 #[no_mangle]
@@ -417,10 +332,10 @@ pub unsafe extern "C" fn M_StringEndsWith(
     mut s: *const ::core::ffi::c_char,
     mut suffix: *const ::core::ffi::c_char,
 ) -> boolean {
-    return (strlen(s) >= strlen(suffix)
-        && strcmp(
-            s.offset(strlen(s) as isize)
-                .offset(-(strlen(suffix) as isize)),
+    return (crate::src::cstr::strlen(s) >= crate::src::cstr::strlen(suffix)
+        && crate::src::cstr::strcmp(
+            s.offset(crate::src::cstr::strlen(s) as isize)
+                .offset(-(crate::src::cstr::strlen(suffix) as isize)),
             suffix,
         ) == 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
 }
@@ -433,14 +348,14 @@ pub unsafe extern "C" fn M_StringJoin(g: &mut GameState,
     let mut v: *const ::core::ffi::c_char = ::core::ptr::null::<::core::ffi::c_char>();
     let mut args_0: ::core::ffi::VaListImpl;
     let mut result_len: size_t = 0;
-    result_len = strlen(s).wrapping_add(1 as size_t);
+    result_len = crate::src::cstr::strlen(s).wrapping_add(1 as size_t);
     args_0 = args.clone();
     loop {
         v = args_0.arg::<*const ::core::ffi::c_char>();
         if v.is_null() {
             break;
         }
-        result_len = result_len.wrapping_add(strlen(v));
+        result_len = result_len.wrapping_add(crate::src::cstr::strlen(v));
     }
     result = malloc(result_len) as *mut ::core::ffi::c_char;
     if result.is_null() {

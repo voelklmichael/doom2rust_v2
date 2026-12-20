@@ -27,23 +27,6 @@ use crate::src::wi_stuff::{WI_End, WI_Start, WI_Ticker};
 use crate::src::z_zone::{Z_CheckHeap, Z_Free, Z_Malloc};
 use crate::src::game::GameState;
 extern "C" {
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
-    fn strtol(
-        __nptr: *const ::core::ffi::c_char,
-        __endptr: *mut *mut ::core::ffi::c_char,
-        __base: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_long;
-    fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
     fn remove(__filename: *const ::core::ffi::c_char) -> ::core::ffi::c_int;
     fn rename(
         __old: *const ::core::ffi::c_char,
@@ -59,7 +42,7 @@ extern "C" {
 }
 #[inline]
 unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
-    return strtol(
+    return crate::src::cstr::strtol(
         __nptr,
         NULL as *mut *mut ::core::ffi::c_char,
         10 as ::core::ffi::c_int,
@@ -179,11 +162,7 @@ pub unsafe extern "C" fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t
     let mut tspeed: ::core::ffi::c_int = 0;
     let mut forward: ::core::ffi::c_int = 0;
     let mut side: ::core::ffi::c_int = 0;
-    memset(
-        cmd as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<ticcmd_t>() as size_t,
-    );
+    ::core::ptr::write_bytes((cmd as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<ticcmd_t>() as size_t) as usize);
     (*cmd).consistancy = g.g_game.consistancy[g.g_game.consoleplayer as usize][(maketic % BACKUPTICS) as usize];
     strafe = (g.g_game.gamekeydown[g.m_controls.key_strafe as usize] != 0
         || *g.g_game.mousebuttons.offset(g.m_controls.mousebstrafe as isize) != 0
@@ -455,23 +434,15 @@ pub unsafe extern "C" fn G_DoLoadLevel(g: &mut GameState) {
         {
             g.g_game.players[i as usize].playerstate = PST_REBORN;
         }
-        memset(
-            &raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(i as isize)).frags
-                as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void,
-            0 as ::core::ffi::c_int,
-            ::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t,
-        );
+        ::core::ptr::write_bytes((&raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(i as isize)).frags
+                as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t) as usize);
         i += 1;
     }
     P_SetupLevel(g.alias(), g.g_game.gameepisode, g.g_game.gamemap, 0 as ::core::ffi::c_int, g.g_game.gameskill);
     g.g_game.displayplayer = g.g_game.consoleplayer;
     g.g_game.gameaction = ga_nothing;
     Z_CheckHeap(g);
-    memset(
-        &raw mut g.g_game.gamekeydown as *mut boolean as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[boolean; 256]>() as size_t,
-    );
+    ::core::ptr::write_bytes((&raw mut g.g_game.gamekeydown as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[boolean; 256]>() as size_t) as usize);
     g.g_game.joystrafemove = 0 as ::core::ffi::c_int;
     g.g_game.joyymove = g.g_game.joystrafemove;
     g.g_game.joyxmove = g.g_game.joyymove;
@@ -480,16 +451,8 @@ pub unsafe extern "C" fn G_DoLoadLevel(g: &mut GameState) {
     g.g_game.paused = false_0 as boolean;
     g.g_game.sendsave = g.g_game.paused;
     g.g_game.sendpause = g.g_game.sendsave;
-    memset(
-        &raw mut g.g_game.mousearray as *mut boolean as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[boolean; 9]>() as size_t,
-    );
-    memset(
-        &raw mut g.g_game.joyarray as *mut boolean as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[boolean; 21]>() as size_t,
-    );
+    ::core::ptr::write_bytes((&raw mut g.g_game.mousearray as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[boolean; 9]>() as size_t) as usize);
+    ::core::ptr::write_bytes((&raw mut g.g_game.joyarray as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[boolean; 21]>() as size_t) as usize);
     if g.g_game.testcontrols != 0 {
         g.g_game.players[g.g_game.consoleplayer as usize].message = b"Press escape to quit.\0" as *const u8
             as *const ::core::ffi::c_char
@@ -592,7 +555,7 @@ pub unsafe extern "C" fn G_Responder(g: &mut GameState, mut ev: *mut event_t) ->
         && (*ev).type_0 as ::core::ffi::c_uint
             == ev_mouse as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        g.g_game.testcontrols_mousespeed = abs((*ev).data2);
+        g.g_game.testcontrols_mousespeed = ((*ev).data2).wrapping_abs();
     }
     if (*ev).type_0 as ::core::ffi::c_uint
         == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -700,11 +663,7 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
     while i < MAXPLAYERS {
         if g.g_game.playeringame[i as usize] != 0 {
             cmd = &raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(i as isize)).cmd;
-            memcpy(
-                cmd as *mut ::core::ffi::c_void,
-                g.d_net.netcmds.offset(i as isize) as *mut ticcmd_t as *const ::core::ffi::c_void,
-                ::core::mem::size_of::<ticcmd_t>() as size_t,
-            );
+            ::core::ptr::copy_nonoverlapping((g.d_net.netcmds.offset(i as isize) as *mut ticcmd_t as *const ::core::ffi::c_void) as *const u8, (cmd as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<ticcmd_t>() as size_t) as usize);
             if g.g_game.demoplayback != 0 {
                 G_ReadDemoTiccmd(g, cmd);
             }
@@ -818,16 +777,8 @@ pub unsafe extern "C" fn G_InitPlayer(g: &mut GameState, mut player: ::core::ffi
 pub unsafe extern "C" fn G_PlayerFinishLevel(g: &mut GameState, mut player: ::core::ffi::c_int) {
     let mut p: *mut player_t = ::core::ptr::null_mut::<player_t>();
     p = (&raw mut g.g_game.players as *mut player_t).offset(player as isize) as *mut player_t;
-    memset(
-        &raw mut (*p).powers as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[::core::ffi::c_int; 6]>() as size_t,
-    );
-    memset(
-        &raw mut (*p).cards as *mut boolean as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[boolean; 6]>() as size_t,
-    );
+    ::core::ptr::write_bytes((&raw mut (*p).powers as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_int; 6]>() as size_t) as usize);
+    ::core::ptr::write_bytes((&raw mut (*p).cards as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[boolean; 6]>() as size_t) as usize);
     (*(*p).mo).flags &= !(MF_SHADOW as ::core::ffi::c_int);
     (*p).extralight = 0 as ::core::ffi::c_int;
     (*p).fixedcolormap = 0 as ::core::ffi::c_int;
@@ -842,27 +793,15 @@ pub unsafe extern "C" fn G_PlayerReborn(g: &mut GameState, mut player: ::core::f
     let mut killcount: ::core::ffi::c_int = 0;
     let mut itemcount: ::core::ffi::c_int = 0;
     let mut secretcount: ::core::ffi::c_int = 0;
-    memcpy(
-        &raw mut frags as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void,
-        &raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(player as isize)).frags
-            as *mut ::core::ffi::c_int as *const ::core::ffi::c_void,
-        ::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t,
-    );
+    ::core::ptr::copy_nonoverlapping((&raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(player as isize)).frags
+            as *mut ::core::ffi::c_int as *const ::core::ffi::c_void) as *const u8, (&raw mut frags as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t) as usize);
     killcount = g.g_game.players[player as usize].killcount;
     itemcount = g.g_game.players[player as usize].itemcount;
     secretcount = g.g_game.players[player as usize].secretcount;
     p = (&raw mut g.g_game.players as *mut player_t).offset(player as isize) as *mut player_t;
-    memset(
-        p as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<player_t>() as size_t,
-    );
-    memcpy(
-        &raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(player as isize)).frags
-            as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void,
-        &raw mut frags as *mut ::core::ffi::c_int as *const ::core::ffi::c_void,
-        ::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t,
-    );
+    ::core::ptr::write_bytes((p as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<player_t>() as size_t) as usize);
+    ::core::ptr::copy_nonoverlapping((&raw mut frags as *mut ::core::ffi::c_int as *const ::core::ffi::c_void) as *const u8, (&raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(player as isize)).frags
+            as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t) as usize);
     g.g_game.players[player as usize].killcount = killcount;
     g.g_game.players[player as usize].itemcount = itemcount;
     g.g_game.players[player as usize].secretcount = secretcount;
@@ -1190,13 +1129,9 @@ pub unsafe extern "C" fn G_DoCompleted(g: &mut GameState) {
         g.g_game.wminfo.plyr[i as usize].sitems = g.g_game.players[i as usize].itemcount;
         g.g_game.wminfo.plyr[i as usize].ssecret = g.g_game.players[i as usize].secretcount;
         g.g_game.wminfo.plyr[i as usize].stime = g.p_tick.leveltime;
-        memcpy(
-            &raw mut (*(&raw mut g.g_game.wminfo.plyr as *mut wbplayerstruct_t).offset(i as isize)).frags
-                as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void,
-            &raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(i as isize)).frags
-                as *mut ::core::ffi::c_int as *const ::core::ffi::c_void,
-            ::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping((&raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(i as isize)).frags
+                as *mut ::core::ffi::c_int as *const ::core::ffi::c_void) as *const u8, (&raw mut (*(&raw mut g.g_game.wminfo.plyr as *mut wbplayerstruct_t).offset(i as isize)).frags
+                as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t) as usize);
         i += 1;
     }
     g.g_game.gamestate = GS_INTERMISSION;
@@ -1569,11 +1504,7 @@ unsafe extern "C" fn IncreaseDemoBuffer(g: &mut GameState) {
     ) as *mut byte;
     new_demop =
         new_demobuffer.offset(g.g_game.demo_p.offset_from(g.g_game.demobuffer) as ::core::ffi::c_long as isize);
-    memcpy(
-        new_demobuffer as *mut ::core::ffi::c_void,
-        g.g_game.demobuffer as *const ::core::ffi::c_void,
-        current_length as size_t,
-    );
+    ::core::ptr::copy_nonoverlapping((g.g_game.demobuffer as *const ::core::ffi::c_void) as *const u8, (new_demobuffer as *mut ::core::ffi::c_void) as *mut u8, (current_length as size_t) as usize);
     Z_Free(g.alias(), g.g_game.demobuffer as *mut ::core::ffi::c_void);
     g.g_game.demobuffer = new_demobuffer;
     g.g_game.demo_p = new_demop;
@@ -1625,7 +1556,7 @@ pub unsafe extern "C" fn G_RecordDemo(g: &mut GameState, mut name: *mut ::core::
     let mut i: ::core::ffi::c_int = 0;
     let mut maxsize: ::core::ffi::c_int = 0;
     g.g_game.usergame = false_0 as boolean;
-    demoname_size = strlen(name).wrapping_add(5 as size_t);
+    demoname_size = crate::src::cstr::strlen(name).wrapping_add(5 as size_t);
     g.g_game.demoname = Z_Malloc(g, 
         demoname_size as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
@@ -1638,7 +1569,7 @@ pub unsafe extern "C" fn G_RecordDemo(g: &mut GameState, mut name: *mut ::core::
         1 as ::core::ffi::c_int,
     );
     if i != 0 {
-        maxsize = atoi(*g.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize))
+        maxsize = crate::src::cstr::atoi(*g.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize))
             * 1024 as ::core::ffi::c_int;
     }
     g.g_game.demobuffer = Z_Malloc(g, maxsize, PU_STATIC as ::core::ffi::c_int, NULL_0) as *mut byte;

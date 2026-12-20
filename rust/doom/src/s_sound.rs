@@ -7,9 +7,6 @@ use crate::src::r_main::{R_PointToAngle2};
 use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, W_LumpLength, W_ReleaseLumpNum};
 use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::{GameState};
-extern "C" {
-    fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
-}
 #[no_mangle]
 pub unsafe extern "C" fn S_Init(g: &mut GameState, 
     mut sfxVolume_0: ::core::ffi::c_int,
@@ -170,8 +167,8 @@ unsafe extern "C" fn S_AdjustSoundParams(g: &mut GameState,
     let mut adx: fixed_t = 0;
     let mut ady: fixed_t = 0;
     let mut angle: angle_t = 0;
-    adx = abs((*listener).x as ::core::ffi::c_int - (*source).x as ::core::ffi::c_int) as fixed_t;
-    ady = abs((*listener).y as ::core::ffi::c_int - (*source).y as ::core::ffi::c_int) as fixed_t;
+    adx = ((*listener).x as ::core::ffi::c_int - (*source).x as ::core::ffi::c_int).wrapping_abs() as fixed_t;
+    ady = ((*listener).y as ::core::ffi::c_int - (*source).y as ::core::ffi::c_int).wrapping_abs() as fixed_t;
     approx_dist = adx + ady - ((if adx < ady { adx } else { ady }) >> 1 as ::core::ffi::c_int);
     if g.g_game.gamemap != 8 as ::core::ffi::c_int && approx_dist > S_CLIPPING_DIST {
         return 0 as ::core::ffi::c_int;

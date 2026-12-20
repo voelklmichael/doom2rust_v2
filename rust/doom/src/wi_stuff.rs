@@ -63,8 +63,6 @@ use crate::types::{
     wbstartstruct_t,
 };
 use crate::src::game::GameState;
-extern "C" {
-}
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct anim_t {

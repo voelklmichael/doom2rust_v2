@@ -3,11 +3,6 @@ use crate::src::m_argv::{M_CheckParmWithArgs, M_ParmExists};
 use crate::src::m_misc::{M_StrToInt, M_snprintf, M_vsnprintf};
 use crate::src::game::{GameState};
 extern "C" {
-    fn strtol(
-        __nptr: *const ::core::ffi::c_char,
-        __endptr: *mut *mut ::core::ffi::c_char,
-        __base: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_long;
     fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
     fn free(__ptr: *mut ::core::ffi::c_void);
     fn exit(__status: ::core::ffi::c_int) -> !;
@@ -22,22 +17,10 @@ extern "C" {
     ) -> ::core::ffi::c_int;
     fn putc(__c: ::core::ffi::c_int, __stream: *mut FILE) -> ::core::ffi::c_int;
     fn puts(__s: *const ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn strchr(__s: *const ::core::ffi::c_char, __c: ::core::ffi::c_int)
-        -> *mut ::core::ffi::c_char;
-    fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
-    fn strcasecmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
 }
 #[inline]
 unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
-    return strtol(
+    return crate::src::cstr::strtol(
         __nptr,
         NULL as *mut *mut ::core::ffi::c_char,
         10 as ::core::ffi::c_int,
@@ -98,7 +81,7 @@ pub unsafe extern "C" fn I_ZoneBase(g: &mut GameState, mut size: *mut ::core::ff
         1 as ::core::ffi::c_int,
     );
     if p > 0 as ::core::ffi::c_int {
-        default_ram = atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+        default_ram = crate::src::cstr::atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
         min_ram = default_ram;
     } else {
         default_ram = DEFAULT_RAM;
@@ -112,7 +95,7 @@ pub unsafe extern "C" fn I_ZoneBase(g: &mut GameState, mut size: *mut ::core::ff
 pub unsafe extern "C" fn I_PrintBanner(mut msg: *mut ::core::ffi::c_char) {
     let mut i: ::core::ffi::c_int = 0;
     let mut spaces: ::core::ffi::c_int =
-        (35 as size_t).wrapping_sub(strlen(msg).wrapping_div(2 as size_t)) as ::core::ffi::c_int;
+        (35 as size_t).wrapping_sub(crate::src::cstr::strlen(msg).wrapping_div(2 as size_t)) as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < spaces {
         putchar(' ' as i32);
@@ -163,7 +146,7 @@ unsafe extern "C" fn EscapeShellString(
     let mut r: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     let mut s: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     result = malloc(
-        strlen(string)
+        crate::src::cstr::strlen(string)
             .wrapping_mul(2 as size_t)
             .wrapping_add(3 as size_t),
     ) as *mut ::core::ffi::c_char;
@@ -172,7 +155,7 @@ unsafe extern "C" fn EscapeShellString(
     r = r.offset(1);
     s = string;
     while *s as ::core::ffi::c_int != '\0' as i32 {
-        if !strchr(
+        if !crate::src::cstr::strchr(
             b"$`\\!\0" as *const u8 as *const ::core::ffi::c_char,
             *s as ::core::ffi::c_int,
         )
@@ -200,8 +183,8 @@ unsafe extern "C" fn ZenityErrorBox(mut message: *mut ::core::ffi::c_char) -> ::
         return 0 as ::core::ffi::c_int;
     }
     escaped_message = EscapeShellString(message);
-    errorboxpath_size = strlen(ZENITY_BINARY.as_ptr())
-        .wrapping_add(strlen(escaped_message))
+    errorboxpath_size = crate::src::cstr::strlen(ZENITY_BINARY.as_ptr())
+        .wrapping_add(crate::src::cstr::strlen(escaped_message))
         .wrapping_add(19 as size_t);
     errorboxpath = malloc(errorboxpath_size) as *mut ::core::ffi::c_char;
     crate::src::m_misc::M_snprintf_str(errorboxpath, errorboxpath_size, &::std::format!("{} --error --text={}", ::std::ffi::CStr::from_ptr(ZENITY_BINARY.as_ptr()).to_string_lossy(), ::std::ffi::CStr::from_ptr(escaped_message).to_string_lossy()));
@@ -226,11 +209,7 @@ pub unsafe extern "C" fn I_Error(g: &mut GameState, mut error: *mut ::core::ffi:
     ::std::eprint!("\n\n");
     fflush(stderr);
     argptr = args.clone();
-    memset(
-        &raw mut msgbuf as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[::core::ffi::c_char; 512]>() as size_t,
-    );
+    ::core::ptr::write_bytes((&raw mut msgbuf as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_char; 512]>() as size_t) as usize);
     M_vsnprintf(
         &raw mut msgbuf as *mut ::core::ffi::c_char,
         ::core::mem::size_of::<[::core::ffi::c_char; 512]>() as size_t,
@@ -284,20 +263,20 @@ pub unsafe extern "C" fn I_GetMemoryValue(g: &mut GameState,
             1 as ::core::ffi::c_int,
         );
         if p > 0 as ::core::ffi::c_int {
-            if strcasecmp(
+            if crate::src::cstr::strcasecmp(
                 *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
                 b"dos622\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
             {
                 dos_mem_dump = &raw const mem_dump_dos622 as *const ::core::ffi::c_uchar;
             }
-            if strcasecmp(
+            if crate::src::cstr::strcasecmp(
                 *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
                 b"dos71\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
             {
                 dos_mem_dump = &raw const g.i_system.mem_dump_win98 as *const ::core::ffi::c_uchar;
-            } else if strcasecmp(
+            } else if crate::src::cstr::strcasecmp(
                 *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
                 b"dosbox\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
