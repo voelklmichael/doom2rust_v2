@@ -1,7 +1,6 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::r_bsp::{drawsegs, ds_p};
 use crate::src::r_data::{R_GetColumn, colormaps, firstflat, flattranslation};
 use crate::src::r_draw::{dc_colormap, dc_iscale, dc_source, dc_texturemid, dc_x, dc_yh, dc_yl, ds_colormap, ds_source, ds_x1, ds_x2, ds_xfrac, ds_xstep, ds_y, ds_yfrac, ds_ystep, viewheight, viewwidth};
 use crate::src::r_main::{centerxfrac, colfunc, detailshift, extralight, fixedcolormap, spanfunc, viewangle, viewx, viewy, viewz, xtoviewangle, zlight};
@@ -221,13 +220,13 @@ pub unsafe extern "C" fn R_DrawPlanes() {
     let mut stop: ::core::ffi::c_int = 0;
     let mut angle: ::core::ffi::c_int = 0;
     let mut lumpnum: ::core::ffi::c_int = 0;
-    if ds_p.offset_from(&raw mut drawsegs as *mut drawseg_t) as ::core::ffi::c_long
+    if GAME.r_bsp.ds_p.offset_from(&raw mut GAME.r_bsp.drawsegs as *mut drawseg_t) as ::core::ffi::c_long
         > MAXDRAWSEGS as ::core::ffi::c_long
     {
         I_Error(
             b"R_DrawPlanes: drawsegs overflow (%i)\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
-            ds_p.offset_from(&raw mut drawsegs as *mut drawseg_t) as ::core::ffi::c_long,
+            GAME.r_bsp.ds_p.offset_from(&raw mut GAME.r_bsp.drawsegs as *mut drawseg_t) as ::core::ffi::c_long,
         );
     }
     if GAME.r_plane.lastvisplane.offset_from(&raw mut GAME.r_plane.visplanes as *mut visplane_t) as ::core::ffi::c_long
