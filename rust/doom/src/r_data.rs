@@ -5,7 +5,6 @@ use crate::src::m_misc::{M_StringCopy};
 use crate::src::p_mobj::{P_MobjThinker};
 use crate::src::p_setup::{numsectors, numsides, sectors, sides};
 use crate::src::p_tick::{thinkercap};
-use crate::src::r_sky::{skytexture};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_CheckNumForName, W_GetNumForName, W_LumpLength, W_LumpNameHash, W_ReleaseLumpName, lumpinfo};
 use crate::src::z_zone::{Z_ChangeTag2, Z_Free, Z_Malloc};
 use crate::src::game::GAME;
@@ -790,7 +789,7 @@ pub unsafe extern "C" fn R_PrecacheLevel() {
             1 as ::core::ffi::c_char;
         i += 1;
     }
-    *texturepresent.offset(skytexture as isize) = 1 as ::core::ffi::c_char;
+    *texturepresent.offset(GAME.r_sky.skytexture as isize) = 1 as ::core::ffi::c_char;
     texturememory = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < numtextures {

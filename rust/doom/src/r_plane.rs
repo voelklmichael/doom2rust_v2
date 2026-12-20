@@ -3,7 +3,6 @@ use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::r_data::{R_GetColumn, colormaps, firstflat, flattranslation};
 use crate::src::r_main::{centerxfrac, colfunc, detailshift, extralight, fixedcolormap, spanfunc, viewangle, viewx, viewy, viewz, xtoviewangle, zlight};
-use crate::src::r_sky::{skyflatnum, skytexture, skytexturemid};
 use crate::src::tables::{finecosine, finesine};
 use crate::src::w_wad::{W_CacheLumpNum, W_ReleaseLumpNum};
 use crate::src::game::GAME;
@@ -95,7 +94,7 @@ pub unsafe extern "C" fn R_FindPlane(
     mut lightlevel: ::core::ffi::c_int,
 ) -> *mut visplane_t {
     let mut check: *mut visplane_t = ::core::ptr::null_mut::<visplane_t>();
-    if picnum == skyflatnum {
+    if picnum == GAME.r_sky.skyflatnum {
         height = 0 as ::core::ffi::c_int as fixed_t;
         lightlevel = 0 as ::core::ffi::c_int;
     }
@@ -250,10 +249,10 @@ pub unsafe extern "C" fn R_DrawPlanes() {
     pl = &raw mut GAME.r_plane.visplanes as *mut visplane_t;
     while pl < GAME.r_plane.lastvisplane {
         if !((*pl).minx > (*pl).maxx) {
-            if (*pl).picnum == skyflatnum {
+            if (*pl).picnum == GAME.r_sky.skyflatnum {
                 GAME.r_draw.dc_iscale = GAME.r_things.pspriteiscale >> detailshift;
                 GAME.r_draw.dc_colormap = colormaps;
-                GAME.r_draw.dc_texturemid = skytexturemid as fixed_t;
+                GAME.r_draw.dc_texturemid = GAME.r_sky.skytexturemid as fixed_t;
                 x = (*pl).minx;
                 while x <= (*pl).maxx {
                     GAME.r_draw.dc_yl = (*pl).top[x as usize] as ::core::ffi::c_int;
@@ -263,7 +262,7 @@ pub unsafe extern "C" fn R_DrawPlanes() {
                             >> ANGLETOSKYSHIFT)
                             as ::core::ffi::c_int;
                         GAME.r_draw.dc_x = x;
-                        GAME.r_draw.dc_source = R_GetColumn(skytexture, angle);
+                        GAME.r_draw.dc_source = R_GetColumn(GAME.r_sky.skytexture, angle);
                         colfunc.expect("non-null function pointer")();
                     }
                     x += 1;

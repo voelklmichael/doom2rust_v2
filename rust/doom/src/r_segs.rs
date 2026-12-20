@@ -4,7 +4,6 @@ use crate::src::r_bsp::{curline};
 use crate::src::r_data::{R_GetColumn, textureheight, texturetranslation};
 use crate::src::r_main::{R_PointToDist, R_ScaleFromGlobalAngle, centeryfrac, colfunc, extralight, fixedcolormap, scalelight, viewangle, viewz, xtoviewangle};
 use crate::src::r_plane::{R_CheckPlane};
-use crate::src::r_sky::{skyflatnum};
 use crate::src::r_things::{R_DrawMaskedColumn};
 use crate::src::tables::{finesine, finetangent};
 use crate::types::{
@@ -359,8 +358,8 @@ pub unsafe extern "C" fn R_StoreWallRange(
         }
         GAME.r_segs.worldhigh = ((*GAME.r_bsp.backsector).ceilingheight - viewz) as ::core::ffi::c_int;
         GAME.r_segs.worldlow = ((*GAME.r_bsp.backsector).floorheight - viewz) as ::core::ffi::c_int;
-        if (*GAME.r_bsp.frontsector).ceilingpic as ::core::ffi::c_int == skyflatnum
-            && (*GAME.r_bsp.backsector).ceilingpic as ::core::ffi::c_int == skyflatnum
+        if (*GAME.r_bsp.frontsector).ceilingpic as ::core::ffi::c_int == GAME.r_sky.skyflatnum
+            && (*GAME.r_bsp.backsector).ceilingpic as ::core::ffi::c_int == GAME.r_sky.skyflatnum
         {
             GAME.r_segs.worldtop = GAME.r_segs.worldhigh;
         }
@@ -462,7 +461,7 @@ pub unsafe extern "C" fn R_StoreWallRange(
         GAME.r_segs.markfloor = false_0 as boolean;
     }
     if (*GAME.r_bsp.frontsector).ceilingheight <= viewz
-        && (*GAME.r_bsp.frontsector).ceilingpic as ::core::ffi::c_int != skyflatnum
+        && (*GAME.r_bsp.frontsector).ceilingpic as ::core::ffi::c_int != GAME.r_sky.skyflatnum
     {
         GAME.r_segs.markceiling = false_0 as boolean;
     }

@@ -4,7 +4,6 @@ use crate::src::p_setup::{nodes, numsubsectors, segs, subsectors};
 use crate::src::r_main::{R_PointOnSide, R_PointToAngle, clipangle, sscount, viewangle, viewangletox, viewx, viewy, viewz};
 use crate::src::r_plane::{R_FindPlane};
 use crate::src::r_segs::{R_StoreWallRange};
-use crate::src::r_sky::{skyflatnum};
 use crate::src::r_things::{R_AddSprites};
 use crate::src::game::GAME;
 #[no_mangle]
@@ -298,7 +297,7 @@ pub unsafe extern "C" fn R_Subsector(mut num: ::core::ffi::c_int) {
         GAME.r_plane.floorplane = ::core::ptr::null_mut::<visplane_t>();
     }
     if (*GAME.r_bsp.frontsector).ceilingheight > viewz
-        || (*GAME.r_bsp.frontsector).ceilingpic as ::core::ffi::c_int == skyflatnum
+        || (*GAME.r_bsp.frontsector).ceilingpic as ::core::ffi::c_int == GAME.r_sky.skyflatnum
     {
         GAME.r_plane.ceilingplane = R_FindPlane(
             (*GAME.r_bsp.frontsector).ceilingheight,
