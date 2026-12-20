@@ -5,7 +5,6 @@ use crate::src::game::{GameState};
 extern "C" {
     static mut stdout: *mut FILE;
     fn fflush(__stream: *mut FILE) -> ::core::ffi::c_int;
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn puts(__s: *const ::core::ffi::c_char) -> ::core::ffi::c_int;
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -480,14 +479,11 @@ unsafe extern "C" fn I_InitStretchTables(g: &mut GameState, mut palette: *mut by
     if !g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].is_null() {
         return;
     }
-    printf(
-        b"I_InitStretchTables: Generating lookup tables..\0" as *const u8
-            as *const ::core::ffi::c_char,
-    );
+    ::std::print!("I_InitStretchTables: Generating lookup tables..");
     fflush(stdout);
     g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize] =
         GenerateStretchTable(g, palette, 20 as ::core::ffi::c_int);
-    printf(b"..\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!("..");
     fflush(stdout);
     g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize] =
         GenerateStretchTable(g, palette, 40 as ::core::ffi::c_int);
@@ -497,10 +493,7 @@ unsafe extern "C" fn I_InitSquashTable(g: &mut GameState, mut palette: *mut byte
     if !g.i_scale.half_stretch_table.is_null() {
         return;
     }
-    printf(
-        b"I_InitSquashTable: Generating lookup table..\0" as *const u8
-            as *const ::core::ffi::c_char,
-    );
+    ::std::print!("I_InitSquashTable: Generating lookup table..");
     fflush(stdout);
     g.i_scale.half_stretch_table = GenerateStretchTable(g, palette, 50 as ::core::ffi::c_int);
     puts(b"\0" as *const u8 as *const ::core::ffi::c_char);
@@ -510,10 +503,7 @@ pub unsafe extern "C" fn I_ResetScaleTables(g: &mut GameState, mut palette: *mut
     if !g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].is_null() {
         Z_Free(g.alias(), g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize] as *mut ::core::ffi::c_void);
         Z_Free(g.alias(), g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize] as *mut ::core::ffi::c_void);
-        printf(
-            b"I_ResetScaleTables: Regenerating lookup tables..\n\0" as *const u8
-                as *const ::core::ffi::c_char,
-        );
+        ::std::print!("I_ResetScaleTables: Regenerating lookup tables..\n");
         g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize] =
             GenerateStretchTable(g, palette, 20 as ::core::ffi::c_int);
         g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize] =
@@ -521,10 +511,7 @@ pub unsafe extern "C" fn I_ResetScaleTables(g: &mut GameState, mut palette: *mut
     }
     if !g.i_scale.half_stretch_table.is_null() {
         Z_Free(g.alias(), g.i_scale.half_stretch_table as *mut ::core::ffi::c_void);
-        printf(
-            b"I_ResetScaleTables: Regenerating lookup table..\n\0" as *const u8
-                as *const ::core::ffi::c_char,
-        );
+        ::std::print!("I_ResetScaleTables: Regenerating lookup table..\n");
         g.i_scale.half_stretch_table = GenerateStretchTable(g, palette, 50 as ::core::ffi::c_int);
     }
 }

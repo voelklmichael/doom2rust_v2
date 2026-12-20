@@ -19,11 +19,6 @@ extern "C" {
         __filename: *const ::core::ffi::c_char,
         __modes: *const ::core::ffi::c_char,
     ) -> *mut FILE;
-    fn fprintf(
-        __stream: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
     fn snprintf(
         __s: *mut ::core::ffi::c_char,
         __maxlen: size_t,
@@ -1022,11 +1017,7 @@ pub unsafe extern "C" fn M_Episode(g: &mut GameState, mut choice: ::core::ffi::c
     if g.doomstat.gamemode as ::core::ffi::c_uint == registered as ::core::ffi::c_int as ::core::ffi::c_uint
         && choice > 2 as ::core::ffi::c_int
     {
-        fprintf(
-            stderr,
-            b"M_Episode: 4th episode requires UltimateDOOM\n\0" as *const u8
-                as *const ::core::ffi::c_char,
-        );
+        ::std::eprint!("M_Episode: 4th episode requires UltimateDOOM\n");
         choice = 0 as ::core::ffi::c_int;
     }
     g.m_menu.epi = choice;

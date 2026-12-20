@@ -2,7 +2,6 @@ use crate::types::*;
 use crate::src::game::{GameState};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 extern "C" {
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
         __src: *const ::core::ffi::c_void,
@@ -37,7 +36,7 @@ pub unsafe extern "C" fn mem_fread(
     if (*stream).mode as ::core::ffi::c_uint
         != MODE_READ as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        printf(b"not a read stream\n\0" as *const u8 as *const ::core::ffi::c_char);
+        ::std::print!("not a read stream\n");
         return -(1 as ::core::ffi::c_int) as size_t;
     }
     items = nmemb;
@@ -164,10 +163,7 @@ pub unsafe extern "C" fn mem_fseek(
         (*stream).position = newpos;
         return 0 as ::core::ffi::c_int;
     } else {
-        printf(
-            b"Error seeking to %i\n\0" as *const u8 as *const ::core::ffi::c_char,
-            newpos,
-        );
+        ::std::print!("Error seeking to {}\n", newpos);
         return -(1 as ::core::ffi::c_int);
     };
 }

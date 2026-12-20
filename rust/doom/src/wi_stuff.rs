@@ -64,7 +64,6 @@ use crate::types::{
 };
 use crate::src::game::GameState;
 extern "C" {
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn snprintf(
         __s: *mut ::core::ffi::c_char,
         __maxlen: size_t,
@@ -707,10 +706,7 @@ pub unsafe extern "C" fn WI_drawOnLnode(g: &mut GameState, mut n: ::core::ffi::c
             *c.offset(i as isize),
         );
     } else {
-        printf(
-            b"Could not place patch on level %d\0" as *const u8 as *const ::core::ffi::c_char,
-            n + 1 as ::core::ffi::c_int,
-        );
+        ::std::print!("Could not place patch on level {}", n + 1 as ::core::ffi::c_int);
     };
 }
 #[no_mangle]

@@ -8,11 +8,6 @@ use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::{GameState};
 extern "C" {
     static mut stderr: *mut FILE;
-    fn fprintf(
-        __stream: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor_t) {
@@ -373,12 +368,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
                         plat = door as *mut plat_t;
                         (*plat).wait = -(1 as ::core::ffi::c_int);
                     } else {
-                        fprintf(
-                            stderr,
-                            b"EV_VerticalDoor: Tried to close something that wasn't a door.\n\0"
-                                as *const u8
-                                as *const ::core::ffi::c_char,
-                        );
+                        ::std::eprint!("EV_VerticalDoor: Tried to close something that wasn't a door.\n");
                         (*door).direction = -(1 as ::core::ffi::c_int);
                     }
                 }

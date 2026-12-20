@@ -15,12 +15,6 @@ extern "C" {
     static mut stdout: *mut FILE;
     static mut stderr: *mut FILE;
     fn fflush(__stream: *mut FILE) -> ::core::ffi::c_int;
-    fn fprintf(
-        __stream: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn vfprintf(
         __s: *mut FILE,
         __format: *const ::core::ffi::c_char,
@@ -111,11 +105,7 @@ pub unsafe extern "C" fn I_ZoneBase(g: &mut GameState, mut size: *mut ::core::ff
         min_ram = MIN_RAM;
     }
     zonemem = AutoAllocMemory(g, size, default_ram, min_ram);
-    printf(
-        b"zone memory: %p, %x allocated for zone\n\0" as *const u8 as *const ::core::ffi::c_char,
-        zonemem,
-        *size,
-    );
+    ::std::print!("zone memory: {:p}, {:x} allocated for zone\n", zonemem, *size);
     return zonemem;
 }
 #[no_mangle]
@@ -145,10 +135,7 @@ pub unsafe extern "C" fn I_PrintStartupBanner(mut gamedescription: *mut ::core::
     I_PrintDivider();
     I_PrintBanner(gamedescription);
     I_PrintDivider();
-    printf(
-        b" Doom Generic is free software, covered by the GNU General Public\n License.  There is NO warranty; not even for MERCHANTABILITY or FITNESS\n FOR A PARTICULAR PURPOSE. You are welcome to change and distribute\n copies under certain conditions. See the source for more information.\n\0"
-            as *const u8 as *const ::core::ffi::c_char,
-    );
+    ::std::print!(" Doom Generic is free software, covered by the GNU General Public\n License. There is NO warranty; not even for MERCHANTABILITY or FITNESS\n FOR A PARTICULAR PURPOSE. You are welcome to change and distribute\n copies under certain conditions. See the source for more information.\n");
     I_PrintDivider();
 }
 #[no_mangle]
@@ -236,17 +223,13 @@ pub unsafe extern "C" fn I_Error(g: &mut GameState, mut error: *mut ::core::ffi:
     let mut entry: *mut atexit_listentry_t = ::core::ptr::null_mut::<atexit_listentry_t>();
     let mut exit_gui_popup: boolean = 0;
     if g.i_system.already_quitting != 0 {
-        fprintf(
-            stderr,
-            b"Warning: recursive call to I_Error detected.\n\0" as *const u8
-                as *const ::core::ffi::c_char,
-        );
+        ::std::eprint!("Warning: recursive call to I_Error detected.\n");
     } else {
         g.i_system.already_quitting = true_0 as boolean;
     }
     argptr = args.clone();
     vfprintf(stderr, error, argptr.as_va_list());
-    fprintf(stderr, b"\n\n\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::eprint!("\n\n");
     fflush(stderr);
     argptr = args.clone();
     memset(

@@ -93,11 +93,6 @@ use crate::types::{
 use crate::src::game::{GameState};
 extern "C" {
     static mut stderr: *mut FILE;
-    fn fprintf(
-        __stream: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
     fn memset(
         __s: *mut ::core::ffi::c_void,
         __c: ::core::ffi::c_int,
@@ -885,13 +880,7 @@ unsafe extern "C" fn DonutOverrun(g: &mut GameState,
                 &raw mut tmp_s3_floorpic,
             );
             if tmp_s3_floorpic >= g.r_data.numflats {
-                fprintf(
-                    stderr,
-                    b"DonutOverrun: The second parameter for \"-donut\" switch should be greater than 0 and less than number of flats (%d). Using default value (%d) instead. \n\0"
-                        as *const u8 as *const ::core::ffi::c_char,
-                    g.r_data.numflats,
-                    DONUT_FLOORPIC_DEFAULT,
-                );
+                ::std::eprint!("DonutOverrun: The second parameter for \"-donut\" switch should be greater than 0 and less than number of flats ({}). Using default value ({}) instead. \n", g.r_data.numflats, DONUT_FLOORPIC_DEFAULT);
                 tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
             }
         }
@@ -927,11 +916,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
             s1,
         );
         if s2.is_null() {
-            fprintf(
-                stderr,
-                b"EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. \n\0"
-                    as *const u8 as *const ::core::ffi::c_char,
-            );
+            ::std::eprint!("EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. \n");
             break;
         } else {
             i = 0 as ::core::ffi::c_int;
@@ -941,11 +926,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
                     i += 1;
                 } else {
                     if s3.is_null() {
-                        fprintf(
-                            stderr,
-                            b"EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.\n\0"
-                                as *const u8 as *const ::core::ffi::c_char,
-                        );
+                        ::std::eprint!("EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.\n");
                         DonutOverrun(g, &raw mut s3_floorheight, &raw mut s3_floorpic, line, s1);
                     } else {
                         s3_floorheight = (*s3).floorheight;

@@ -4,7 +4,6 @@ use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::m_misc::{M_FileExists, M_StringJoin};
 use crate::src::game::{GameState};
 extern "C" {
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
     fn free(__ptr: *mut ::core::ffi::c_void);
     fn strcmp(
@@ -61,10 +60,7 @@ unsafe extern "C" fn CheckDirectoryHasIWAD(g: &mut GameState,
     } else {
         filename = M_StringJoin(g, dir, DIR_SEPARATOR_S.as_ptr(), iwadname, NULL);
     }
-    printf(
-        b"Trying IWAD file:%s\n\0" as *const u8 as *const ::core::ffi::c_char,
-        filename,
-    );
+    ::std::print!("Trying IWAD file:{}\n", ::std::ffi::CStr::from_ptr(filename).to_string_lossy());
     if M_FileExists(filename) != 0 {
         return filename;
     }
@@ -190,10 +186,7 @@ pub unsafe extern "C" fn D_FindIWAD(g: &mut GameState,
         }
         *mission = IdentifyIWADByName(g, result, mask);
     } else {
-        printf(
-            b"-iwad not specified, trying a few iwad names\n\0" as *const u8
-                as *const ::core::ffi::c_char,
-        );
+        ::std::print!("-iwad not specified, trying a few iwad names\n");
         result = ::core::ptr::null_mut::<::core::ffi::c_char>();
         BuildIWADDirList(g);
         i = 0 as ::core::ffi::c_int;

@@ -16,7 +16,6 @@ extern "C" {
         __format: *const ::core::ffi::c_char,
         ...
     ) -> ::core::ffi::c_int;
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn sscanf(
         __s: *const ::core::ffi::c_char,
         __format: *const ::core::ffi::c_char,
@@ -271,11 +270,7 @@ unsafe extern "C" fn load_pending(g: &mut GameState) {
                     b"up\0" as *const u8 as *const ::core::ffi::c_char,
                 ) != 0
         {
-            fprintf(
-                stderr,
-                b"DG_INPUT: bad line: %s\n\0" as *const u8 as *const ::core::ffi::c_char,
-                &raw mut line as *mut ::core::ffi::c_char,
-            );
+            ::std::eprint!("DG_INPUT: bad line: {}\n", ::std::ffi::CStr::from_ptr(&raw mut line as *mut ::core::ffi::c_char).to_string_lossy());
             exit(1 as ::core::ffi::c_int);
         }
         g.doomgeneric_headless.s_pending_tic = tic;
@@ -376,12 +371,8 @@ unsafe fn main_0(
     if !dump.is_null() {
         dump_screen(g, dump);
     }
-    printf(
-        b"tics=%d frames=%lu hash=%016llx\n\0" as *const u8 as *const ::core::ffi::c_char,
-        g.d_loop.gametic,
-        g.doomgeneric_headless.s_frames,
-        hash_screen(g) as ::core::ffi::c_ulonglong,
-    );
+    let final_hash = hash_screen(g) as ::core::ffi::c_ulonglong;
+    ::std::print!("tics={} frames={} hash={:016x}\n", g.d_loop.gametic, (g.doomgeneric_headless.s_frames) as u64, final_hash);
     return 0 as ::core::ffi::c_int;
 }
 pub fn main() {

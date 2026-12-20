@@ -372,10 +372,7 @@ pub unsafe extern "C" fn D_DoomLoop(g: &mut GameState) {
                 == ga_playdemo as ::core::ffi::c_int as ::core::ffi::c_uint
             || g.g_game.netgame != 0)
     {
-        printf(
-            b" WARNING: You are playing using one of the Doom Classic\n IWAD files shipped with the Doom 3: BFG Edition. These are\n known to be incompatible with the regular IWAD files and\n may cause demos and network games to get out of sync.\n\0"
-                as *const u8 as *const ::core::ffi::c_char,
-        );
+        ::std::print!(" WARNING: You are playing using one of the Doom Classic\n IWAD files shipped with the Doom 3: BFG Edition. These are\n known to be incompatible with the regular IWAD files and\n may cause demos and network games to get out of sync.\n");
     }
     if g.g_game.demorecording != 0 {
         G_BeginRecording(g);
@@ -608,16 +605,13 @@ unsafe extern "C" fn SetMissionForPackName(g: &mut GameState, mut pack_name: *mu
         }
         i += 1;
     }
-    printf(b"Valid mission packs are:\n\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!("Valid mission packs are:\n");
     i = 0 as ::core::ffi::c_int;
     while (i as usize)
         < (::core::mem::size_of::<[C2RustUnnamed_4ec6a346; 3]>() as usize)
             .wrapping_div(::core::mem::size_of::<C2RustUnnamed_4ec6a346>() as usize)
     {
-        printf(
-            b"\t%s\n\0" as *const u8 as *const ::core::ffi::c_char,
-            packs[i as usize].name,
-        );
+        ::std::print!("\t{}\n", ::std::ffi::CStr::from_ptr(packs[i as usize].name).to_string_lossy());
         i += 1;
     }
     I_Error(g, 
@@ -819,10 +813,7 @@ pub unsafe extern "C" fn D_SetGameDescription(g: &mut GameState) {
 }
 unsafe extern "C" fn D_AddFile(g: &mut GameState, mut filename: *mut ::core::ffi::c_char) -> boolean {
     let mut handle: *mut wad_file_t = ::core::ptr::null_mut::<wad_file_t>();
-    printf(
-        b" adding %s\n\0" as *const u8 as *const ::core::ffi::c_char,
-        filename,
-    );
+    ::std::print!(" adding {}\n", ::std::ffi::CStr::from_ptr(filename).to_string_lossy());
     handle = W_AddFile(g, filename);
     return (handle != NULL_0 as *mut wad_file_t) as ::core::ffi::c_int as boolean;
 }
@@ -837,11 +828,11 @@ pub unsafe extern "C" fn PrintDehackedBanners(g: &mut GameState) {
         let mut deh_s: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
         deh_s = g.d_main.copyright_banners[i as usize];
         if deh_s != g.d_main.copyright_banners[i as usize] {
-            printf(b"%s\0" as *const u8 as *const ::core::ffi::c_char, deh_s);
+            ::std::print!("{}", ::std::ffi::CStr::from_ptr(deh_s).to_string_lossy());
             if *deh_s.offset(strlen(deh_s).wrapping_sub(1 as size_t) as isize) as ::core::ffi::c_int
                 != '\n' as i32
             {
-                printf(b"\n\0" as *const u8 as *const ::core::ffi::c_char);
+                ::std::print!("\n");
             }
         }
         i = i.wrapping_add(1);
@@ -869,14 +860,10 @@ unsafe extern "C" fn InitGameVersion(g: &mut GameState) {
             }
         }
         if g.d_main.gameversions[i as usize].description.is_null() {
-            printf(b"Supported game versions:\n\0" as *const u8 as *const ::core::ffi::c_char);
+            ::std::print!("Supported game versions:\n");
             i = 0 as ::core::ffi::c_int;
             while !g.d_main.gameversions[i as usize].description.is_null() {
-                printf(
-                    b"\t%s (%s)\n\0" as *const u8 as *const ::core::ffi::c_char,
-                    g.d_main.gameversions[i as usize].cmdline,
-                    g.d_main.gameversions[i as usize].description,
-                );
+                ::std::print!("\t{} ({})\n", ::std::ffi::CStr::from_ptr(g.d_main.gameversions[i as usize].cmdline).to_string_lossy(), ::std::ffi::CStr::from_ptr(g.d_main.gameversions[i as usize].description).to_string_lossy());
                 i += 1;
             }
             I_Error(g.alias(), 
@@ -937,11 +924,7 @@ pub unsafe extern "C" fn PrintGameVersion(g: &mut GameState) {
         if g.d_main.gameversions[i as usize].version as ::core::ffi::c_uint
             == g.doomstat.gameversion as ::core::ffi::c_uint
         {
-            printf(
-                b"Emulating the behavior of the '%s' executable.\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-                g.d_main.gameversions[i as usize].description,
-            );
+            ::std::print!("Emulating the behavior of the '{}' executable.\n", ::std::ffi::CStr::from_ptr(g.d_main.gameversions[i as usize].description).to_string_lossy());
             break;
         } else {
             i += 1;
@@ -977,10 +960,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         false_0 as boolean,
     );
     I_PrintBanner(PACKAGE_STRING.as_ptr() as *mut ::core::ffi::c_char);
-    printf(
-        b"Z_Init: Init zone memory allocation daemon. \n\0" as *const u8
-            as *const ::core::ffi::c_char,
-    );
+    ::std::print!("Z_Init: Init zone memory allocation daemon. \n");
     Z_Init(g);
     g.d_main.nomonsters = M_CheckParm(g, 
         b"-nomonsters\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -1025,10 +1005,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         if scale > 400 as ::core::ffi::c_int {
             scale = 400 as ::core::ffi::c_int;
         }
-        printf(
-            b"turbo scale: %i%%\n\0" as *const u8 as *const ::core::ffi::c_char,
-            scale,
-        );
+        ::std::print!("turbo scale: {}%\n", scale);
         g.g_game.forwardmove[0 as ::core::ffi::c_int as usize] =
             g.g_game.forwardmove[0 as ::core::ffi::c_int as usize] * scale / 100 as ::core::ffi::c_int;
         g.g_game.forwardmove[1 as ::core::ffi::c_int as usize] =
@@ -1038,9 +1015,9 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         g.g_game.sidemove[1 as ::core::ffi::c_int as usize] =
             g.g_game.sidemove[1 as ::core::ffi::c_int as usize] * scale / 100 as ::core::ffi::c_int;
     }
-    printf(b"V_Init: allocate screens.\n\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!("V_Init: allocate screens.\n");
     V_Init();
-    printf(b"M_LoadDefaults: Load system defaults.\n\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!("M_LoadDefaults: Load system defaults.\n");
     M_SetConfigFilenames(g, 
         b"default.cfg\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         b"doomgenericdoom.cfg\0" as *const u8 as *const ::core::ffi::c_char
@@ -1068,7 +1045,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         );
     }
     g.doomstat.modifiedgame = false_0 as boolean;
-    printf(b"W_Init: Init WADfiles.\n\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!("W_Init: Init WADfiles.\n");
     D_AddFile(g.alias(), g.d_main.iwadfile);
     W_CheckCorrectIWAD(g, doom);
     D_IdentifyVersion(g);
@@ -1077,10 +1054,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         b"dmenupic\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) >= 0 as ::core::ffi::c_int
     {
-        printf(
-            b"BFG Edition: Using workarounds as needed.\n\0" as *const u8
-                as *const ::core::ffi::c_char,
-        );
+        ::std::print!("BFG Edition: Using workarounds as needed.\n");
         g.d_main.bfgedition = true_0 as boolean;
     }
     g.doomstat.modifiedgame = W_ParseCommandLine(g);
@@ -1128,10 +1102,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
                 ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t,
             );
         }
-        printf(
-            b"Playing demo %s.\n\0" as *const u8 as *const ::core::ffi::c_char,
-            &raw mut file as *mut ::core::ffi::c_char,
-        );
+        ::std::print!("Playing demo {}.\n", ::std::ffi::CStr::from_ptr(&raw mut file as *mut ::core::ffi::c_char).to_string_lossy());
     }
     I_AtExit(g, 
         ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState) -> boolean>, atexit_func_t>(Some(
@@ -1204,10 +1175,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         ) >= 0 as ::core::ffi::c_int
     {
         I_PrintDivider();
-        printf(
-            b" WARNING: The loaded WAD file contains modified sprites or\n floor textures.  You may want to use the '-merge' command\n line option instead of '-file'.\n\0"
-                as *const u8 as *const ::core::ffi::c_char,
-        );
+        ::std::print!(" WARNING: The loaded WAD file contains modified sprites or\n floor textures. You may want to use the '-merge' command\n line option instead of '-file'.\n");
     }
     I_PrintStartupBanner(g.doomstat.gamedescription);
     PrintDehackedBanners(g);
@@ -1218,13 +1186,10 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
             b"FREEDM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) < 0 as ::core::ffi::c_int
     {
-        printf(
-            b" WARNING: You are playing using one of the Freedoom IWAD\n files, which might not work in this port. See this page\n for more information on how to play using Freedoom:\n   http://www.chocolate-doom.org/wiki/index.php/Freedoom\n\0"
-                as *const u8 as *const ::core::ffi::c_char,
-        );
+        ::std::print!(" WARNING: You are playing using one of the Freedoom IWAD\n files, which might not work in this port. See this page\n for more information on how to play using Freedoom:\n http://www.chocolate-doom.org/wiki/index.php/Freedoom\n");
         I_PrintDivider();
     }
-    printf(b"I_Init: Setting up machine state.\n\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!("I_Init: Setting up machine state.\n");
     I_CheckIsScreensaver();
     I_InitTimer();
     I_InitJoystick();
@@ -1313,26 +1278,23 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     } else {
         g.d_main.startloadgame = -(1 as ::core::ffi::c_int);
     }
-    printf(b"M_Init: Init miscellaneous info.\n\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!("M_Init: Init miscellaneous info.\n");
     M_Init(g);
-    printf(b"R_Init: Init DOOM refresh daemon - \0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!("R_Init: Init DOOM refresh daemon - ");
     R_Init(g);
-    printf(b"\nP_Init: Init Playloop state.\n\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!("\nP_Init: Init Playloop state.\n");
     P_Init(g);
-    printf(b"S_Init: Setting up sound.\n\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!("S_Init: Setting up sound.\n");
     S_Init(g.alias(), 
         g.s_sound.sfxVolume * 8 as ::core::ffi::c_int,
         g.s_sound.musicVolume * 8 as ::core::ffi::c_int,
     );
-    printf(
-        b"D_CheckNetGame: Checking network game status.\n\0" as *const u8
-            as *const ::core::ffi::c_char,
-    );
+    ::std::print!("D_CheckNetGame: Checking network game status.\n");
     D_CheckNetGame(g);
     PrintGameVersion(g);
-    printf(b"HU_Init: Setting up heads up display.\n\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!("HU_Init: Setting up heads up display.\n");
     HU_Init(g);
-    printf(b"ST_Init: Init status bar.\n\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!("ST_Init: Init status bar.\n");
     ST_Init(g);
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         && W_CheckNumForName(g, 
@@ -1350,7 +1312,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
             Some(StatDump as unsafe extern "C" fn(&mut GameState) -> ()),
             true_0 as boolean,
         );
-        printf(b"External statistics registered.\n\0" as *const u8 as *const ::core::ffi::c_char);
+        ::std::print!("External statistics registered.\n");
     }
     p = M_CheckParmWithArgs(g, 
         b"-record\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
