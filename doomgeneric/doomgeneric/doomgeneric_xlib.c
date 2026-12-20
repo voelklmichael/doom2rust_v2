@@ -171,6 +171,29 @@ uint32_t DG_GetTicksMs()
     return (tp.tv_sec * 1000) + (tp.tv_usec / 1000); /* return milliseconds */
 }
 
+// DG_RECORD=file: append every key event handed to the game to <file> in the
+// format read by doomgeneric_headless (DG_INPUT), so a live session can be
+// replayed exactly.
+int D_GetMakeTic(void);
+
+static void recordKey(int pressed, unsigned char doomKey)
+{
+	static FILE* f = NULL;
+	static int opened = 0;
+	if (!opened)
+	{
+		const char* path = getenv("DG_RECORD");
+		opened = 1;
+		if (path)
+			f = fopen(path, "w");
+	}
+	if (f)
+	{
+		fprintf(f, "%d %s 0x%02x\n", D_GetMakeTic(), pressed ? "down" : "up", doomKey);
+		fflush(f);
+	}
+}
+
 int DG_GetKey(int* pressed, unsigned char* doomKey)
 {
 	if (s_KeyQueueReadIndex == s_KeyQueueWriteIndex)
@@ -187,6 +210,8 @@ int DG_GetKey(int* pressed, unsigned char* doomKey)
 
 		*pressed = keyData >> 8;
 		*doomKey = keyData & 0xFF;
+
+		recordKey(*pressed, *doomKey);
 
 		return 1;
 	}
