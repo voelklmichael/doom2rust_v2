@@ -24,7 +24,7 @@ use crate::src::p_saveg::{P_SaveGameFile};
 use crate::src::p_setup::{P_Init};
 use crate::src::r_draw::{R_DrawViewBorder, R_FillBackScreen};
 use crate::src::r_main::{R_ExecuteSetViewSize, R_Init, R_RenderPlayerView};
-use crate::src::s_sound::{S_Init, S_StartMusic, S_UpdateSounds, musicVolume, sfxVolume, snd_channels};
+use crate::src::s_sound::{S_Init, S_StartMusic, S_UpdateSounds};
 use crate::src::st_stuff::{ST_Drawer, ST_Init};
 use crate::src::statdump::{StatDump};
 use crate::src::v_video::{V_DrawMouseSpeedBox, V_DrawPatch, V_DrawPatchDirect, V_Init, V_RestoreBuffer};
@@ -292,11 +292,11 @@ pub unsafe extern "C" fn D_BindVariables() {
     );
     M_BindVariable(
         b"sfx_volume\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut sfxVolume as *mut ::core::ffi::c_void,
+        &raw mut GAME.s_sound.sfxVolume as *mut ::core::ffi::c_void,
     );
     M_BindVariable(
         b"music_volume\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut musicVolume as *mut ::core::ffi::c_void,
+        &raw mut GAME.s_sound.musicVolume as *mut ::core::ffi::c_void,
     );
     M_BindVariable(
         b"show_messages\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -312,7 +312,7 @@ pub unsafe extern "C" fn D_BindVariables() {
     );
     M_BindVariable(
         b"snd_channels\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut snd_channels as *mut ::core::ffi::c_void,
+        &raw mut GAME.s_sound.snd_channels as *mut ::core::ffi::c_void,
     );
     M_BindVariable(
         b"vanilla_savegame_limit\0" as *const u8 as *const ::core::ffi::c_char
@@ -1330,8 +1330,8 @@ pub unsafe extern "C" fn D_DoomMain() {
     P_Init();
     printf(b"S_Init: Setting up sound.\n\0" as *const u8 as *const ::core::ffi::c_char);
     S_Init(
-        sfxVolume * 8 as ::core::ffi::c_int,
-        musicVolume * 8 as ::core::ffi::c_int,
+        GAME.s_sound.sfxVolume * 8 as ::core::ffi::c_int,
+        GAME.s_sound.musicVolume * 8 as ::core::ffi::c_int,
     );
     printf(
         b"D_CheckNetGame: Checking network game status.\n\0" as *const u8
