@@ -2,6 +2,7 @@ use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs, myargv};
 use crate::src::m_misc::{M_MakeDirectory, M_StringJoin};
+use crate::src::game::GAME;
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn sscanf(
@@ -25,14 +26,303 @@ unsafe extern "C" fn atof(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi
     return strtod(__nptr, NULL as *mut *mut ::core::ffi::c_char);
 }
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 0x7f as ::core::ffi::c_int;
+unsafe extern "C" fn SearchCollection(
+    mut collection: *mut default_collection_t,
+    mut name: *mut ::core::ffi::c_char,
+) -> *mut default_t {
+    let mut i: ::core::ffi::c_int = 0;
+    i = 0 as ::core::ffi::c_int;
+    while i < (*collection).numdefaults {
+        if strcmp(name, (*(*collection).defaults.offset(i as isize)).name) == 0 {
+            return (*collection).defaults.offset(i as isize) as *mut default_t;
+        }
+        i += 1;
+    }
+    return ::core::ptr::null_mut::<default_t>();
+}
+unsafe extern "C" fn SaveDefaultCollection(mut collection: *mut default_collection_t) {}
+unsafe extern "C" fn ParseIntParameter(
+    mut strparm: *mut ::core::ffi::c_char,
+) -> ::core::ffi::c_int {
+    let mut parm: ::core::ffi::c_int = 0;
+    if *strparm.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int == '0' as i32
+        && *strparm.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int == 'x' as i32
+    {
+        sscanf(
+            strparm.offset(2 as ::core::ffi::c_int as isize),
+            b"%x\0" as *const u8 as *const ::core::ffi::c_char,
+            &raw mut parm,
+        );
+    } else {
+        sscanf(
+            strparm,
+            b"%i\0" as *const u8 as *const ::core::ffi::c_char,
+            &raw mut parm,
+        );
+    }
+    return parm;
+}
+unsafe extern "C" fn SetVariable(mut def: *mut default_t, mut value: *mut ::core::ffi::c_char) {
+    let mut intparm: ::core::ffi::c_int = 0;
+    match (*def).type_0 as ::core::ffi::c_uint {
+        2 => {
+            let ref mut fresh0 = *((*def).location as *mut *mut ::core::ffi::c_char);
+            *fresh0 = strdup(value);
+        }
+        0 | 1 => {
+            *((*def).location as *mut ::core::ffi::c_int) = ParseIntParameter(value);
+        }
+        4 => {
+            intparm = ParseIntParameter(value);
+            (*def).untranslated = intparm;
+            if intparm >= 0 as ::core::ffi::c_int && intparm < 128 as ::core::ffi::c_int {
+                intparm = GAME.m_config.scantokey[intparm as usize];
+            } else {
+                intparm = 0 as ::core::ffi::c_int;
+            }
+            (*def).original_translated = intparm;
+            *((*def).location as *mut ::core::ffi::c_int) = intparm;
+        }
+        3 => {
+            *((*def).location as *mut ::core::ffi::c_float) = atof(value) as ::core::ffi::c_float;
+        }
+        _ => {}
+    };
+}
+unsafe extern "C" fn LoadDefaultCollection(mut collection: *mut default_collection_t) {}
 #[no_mangle]
-pub static mut configdir: *mut ::core::ffi::c_char =
-    ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char;
-static mut default_main_config: *mut ::core::ffi::c_char =
-    ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char;
-static mut default_extra_config: *mut ::core::ffi::c_char =
-    ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char;
-static mut doom_defaults_list: [default_t; 76] = [
+pub unsafe extern "C" fn M_SetConfigFilenames(
+    mut main_config: *mut ::core::ffi::c_char,
+    mut extra_config: *mut ::core::ffi::c_char,
+) {
+    GAME.m_config.default_main_config = main_config;
+    GAME.m_config.default_extra_config = extra_config;
+}
+#[no_mangle]
+pub unsafe extern "C" fn M_SaveDefaults() {
+    SaveDefaultCollection(&raw mut GAME.m_config.doom_defaults);
+    SaveDefaultCollection(&raw mut GAME.m_config.extra_defaults);
+}
+#[no_mangle]
+pub unsafe extern "C" fn M_SaveDefaultsAlternate(
+    mut main_0: *mut ::core::ffi::c_char,
+    mut extra: *mut ::core::ffi::c_char,
+) {
+    let mut orig_main: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
+    let mut orig_extra: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
+    orig_main = GAME.m_config.doom_defaults.filename;
+    orig_extra = GAME.m_config.extra_defaults.filename;
+    GAME.m_config.doom_defaults.filename = main_0;
+    GAME.m_config.extra_defaults.filename = extra;
+    M_SaveDefaults();
+    GAME.m_config.doom_defaults.filename = orig_main;
+    GAME.m_config.extra_defaults.filename = orig_extra;
+}
+#[no_mangle]
+pub unsafe extern "C" fn M_LoadDefaults() {
+    let mut i: ::core::ffi::c_int = 0;
+    i = M_CheckParmWithArgs(
+        b"-config\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        1 as ::core::ffi::c_int,
+    );
+    if i != 0 {
+        GAME.m_config.doom_defaults.filename = *myargv.offset((i + 1 as ::core::ffi::c_int) as isize);
+        printf(
+            b"\tdefault file: %s\n\0" as *const u8 as *const ::core::ffi::c_char,
+            GAME.m_config.doom_defaults.filename,
+        );
+    } else {
+        GAME.m_config.doom_defaults.filename = M_StringJoin(GAME.m_config.configdir, GAME.m_config.default_main_config, NULL_0);
+    }
+    printf(
+        b"saving config in %s\n\0" as *const u8 as *const ::core::ffi::c_char,
+        GAME.m_config.doom_defaults.filename,
+    );
+    i = M_CheckParmWithArgs(
+        b"-extraconfig\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        1 as ::core::ffi::c_int,
+    );
+    if i != 0 {
+        GAME.m_config.extra_defaults.filename = *myargv.offset((i + 1 as ::core::ffi::c_int) as isize);
+        printf(
+            b"        extra configuration file: %s\n\0" as *const u8 as *const ::core::ffi::c_char,
+            GAME.m_config.extra_defaults.filename,
+        );
+    } else {
+        GAME.m_config.extra_defaults.filename = M_StringJoin(GAME.m_config.configdir, GAME.m_config.default_extra_config, NULL_0);
+    }
+    LoadDefaultCollection(&raw mut GAME.m_config.doom_defaults);
+    LoadDefaultCollection(&raw mut GAME.m_config.extra_defaults);
+}
+unsafe extern "C" fn GetDefaultForName(mut name: *mut ::core::ffi::c_char) -> *mut default_t {
+    let mut result: *mut default_t = ::core::ptr::null_mut::<default_t>();
+    result = SearchCollection(&raw mut GAME.m_config.doom_defaults, name);
+    if result.is_null() {
+        result = SearchCollection(&raw mut GAME.m_config.extra_defaults, name);
+    }
+    if result.is_null() {
+        I_Error(
+            b"Unknown configuration variable: '%s'\0" as *const u8 as *const ::core::ffi::c_char
+                as *mut ::core::ffi::c_char,
+            name,
+        );
+    }
+    return result;
+}
+#[no_mangle]
+pub unsafe extern "C" fn M_BindVariable(
+    mut name: *mut ::core::ffi::c_char,
+    mut location: *mut ::core::ffi::c_void,
+) {
+    let mut variable: *mut default_t = ::core::ptr::null_mut::<default_t>();
+    variable = GetDefaultForName(name);
+    (*variable).location = location;
+    (*variable).bound = true_0 as boolean;
+}
+#[no_mangle]
+pub unsafe extern "C" fn M_SetVariable(
+    mut name: *mut ::core::ffi::c_char,
+    mut value: *mut ::core::ffi::c_char,
+) -> boolean {
+    let mut variable: *mut default_t = ::core::ptr::null_mut::<default_t>();
+    variable = GetDefaultForName(name);
+    if variable.is_null() || (*variable).bound == 0 {
+        return false_0 as boolean;
+    }
+    SetVariable(variable, value);
+    return true_0 as boolean;
+}
+#[no_mangle]
+pub unsafe extern "C" fn M_GetIntVariable(
+    mut name: *mut ::core::ffi::c_char,
+) -> ::core::ffi::c_int {
+    let mut variable: *mut default_t = ::core::ptr::null_mut::<default_t>();
+    variable = GetDefaultForName(name);
+    if variable.is_null()
+        || (*variable).bound == 0
+        || (*variable).type_0 as ::core::ffi::c_uint
+            != DEFAULT_INT as ::core::ffi::c_int as ::core::ffi::c_uint
+            && (*variable).type_0 as ::core::ffi::c_uint
+                != DEFAULT_INT_HEX as ::core::ffi::c_int as ::core::ffi::c_uint
+    {
+        return 0 as ::core::ffi::c_int;
+    }
+    return *((*variable).location as *mut ::core::ffi::c_int);
+}
+#[no_mangle]
+pub unsafe extern "C" fn M_GetStrVariable(
+    mut name: *mut ::core::ffi::c_char,
+) -> *const ::core::ffi::c_char {
+    let mut variable: *mut default_t = ::core::ptr::null_mut::<default_t>();
+    variable = GetDefaultForName(name);
+    if variable.is_null()
+        || (*variable).bound == 0
+        || (*variable).type_0 as ::core::ffi::c_uint
+            != DEFAULT_STRING as ::core::ffi::c_int as ::core::ffi::c_uint
+    {
+        return ::core::ptr::null::<::core::ffi::c_char>();
+    }
+    return *((*variable).location as *mut *const ::core::ffi::c_char);
+}
+#[no_mangle]
+pub unsafe extern "C" fn M_GetFloatVariable(
+    mut name: *mut ::core::ffi::c_char,
+) -> ::core::ffi::c_float {
+    let mut variable: *mut default_t = ::core::ptr::null_mut::<default_t>();
+    variable = GetDefaultForName(name);
+    if variable.is_null()
+        || (*variable).bound == 0
+        || (*variable).type_0 as ::core::ffi::c_uint
+            != DEFAULT_FLOAT as ::core::ffi::c_int as ::core::ffi::c_uint
+    {
+        return 0 as ::core::ffi::c_int as ::core::ffi::c_float;
+    }
+    return *((*variable).location as *mut ::core::ffi::c_float);
+}
+unsafe extern "C" fn GetDefaultConfigDir() -> *mut ::core::ffi::c_char {
+    let mut result: *mut ::core::ffi::c_char = malloc(2 as size_t) as *mut ::core::ffi::c_char;
+    *result.offset(0 as ::core::ffi::c_int as isize) = '.' as i32 as ::core::ffi::c_char;
+    *result.offset(1 as ::core::ffi::c_int as isize) = '\0' as i32 as ::core::ffi::c_char;
+    return result;
+}
+#[no_mangle]
+pub unsafe extern "C" fn M_SetConfigDir(mut dir: *mut ::core::ffi::c_char) {
+    if !dir.is_null() {
+        GAME.m_config.configdir = dir;
+    } else {
+        GAME.m_config.configdir = GetDefaultConfigDir();
+    }
+    if strcmp(GAME.m_config.configdir, b"\0" as *const u8 as *const ::core::ffi::c_char)
+        != 0 as ::core::ffi::c_int
+    {
+        printf(
+            b"Using %s for configuration and saves\n\0" as *const u8 as *const ::core::ffi::c_char,
+            GAME.m_config.configdir,
+        );
+    }
+    M_MakeDirectory(GAME.m_config.configdir);
+}
+#[no_mangle]
+pub unsafe extern "C" fn M_GetSaveGameDir(
+    mut iwadname: *mut ::core::ffi::c_char,
+) -> *mut ::core::ffi::c_char {
+    let mut savegamedir: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
+    if strcmp(GAME.m_config.configdir, b"\0" as *const u8 as *const ::core::ffi::c_char) == 0 {
+        savegamedir = strdup(b"\0" as *const u8 as *const ::core::ffi::c_char);
+    } else {
+        savegamedir = M_StringJoin(
+            GAME.m_config.configdir,
+            DIR_SEPARATOR_S.as_ptr(),
+            b".savegame/\0" as *const u8 as *const ::core::ffi::c_char,
+            NULL_0,
+        );
+        M_MakeDirectory(savegamedir);
+        printf(
+            b"Using %s for savegames\n\0" as *const u8 as *const ::core::ffi::c_char,
+            savegamedir,
+        );
+    }
+    return savegamedir;
+}
+unsafe extern "C" fn run_static_initializers() {
+    GAME.m_config.doom_defaults = default_collection_t {
+        defaults: &raw mut GAME.m_config.doom_defaults_list as *mut default_t,
+        numdefaults: (::core::mem::size_of::<[default_t; 76]>() as usize)
+            .wrapping_div(::core::mem::size_of::<default_t>() as usize)
+            as ::core::ffi::c_int,
+        filename: ::core::ptr::null_mut::<::core::ffi::c_char>(),
+    };
+    GAME.m_config.extra_defaults = default_collection_t {
+        defaults: &raw mut GAME.m_config.extra_defaults_list as *mut default_t,
+        numdefaults: (::core::mem::size_of::<[default_t; 119]>() as usize)
+            .wrapping_div(::core::mem::size_of::<default_t>() as usize)
+            as ::core::ffi::c_int,
+        filename: ::core::ptr::null_mut::<::core::ffi::c_char>(),
+    };
+}
+#[used]
+#[cfg_attr(target_os = "linux", link_section = ".init_array")]
+#[cfg_attr(target_os = "windows", link_section = ".CRT$XIB")]
+#[cfg_attr(target_os = "macos", link_section = "__DATA,__mod_init_func")]
+static INIT_ARRAY: [unsafe extern "C" fn(); 1] = [run_static_initializers];
+
+pub struct MConfigState {
+    pub configdir: *mut ::core::ffi::c_char,
+    pub default_main_config: *mut ::core::ffi::c_char,
+    pub default_extra_config: *mut ::core::ffi::c_char,
+    pub doom_defaults_list: [default_t; 76],
+    pub doom_defaults: default_collection_t,
+    pub extra_defaults_list: [default_t; 119],
+    pub extra_defaults: default_collection_t,
+    pub scantokey: [::core::ffi::c_int; 128],
+}
+impl MConfigState {
+    pub const fn new() -> Self {
+        Self {
+            configdir: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+            default_main_config: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+            default_extra_config: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+            doom_defaults_list: [
     default_t {
         name: b"mouse_sensitivity\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
@@ -695,13 +985,13 @@ static mut doom_defaults_list: [default_t; 76] = [
         original_translated: 0 as ::core::ffi::c_int,
         bound: false_0 as boolean,
     },
-];
-static mut doom_defaults: default_collection_t = default_collection_t {
+],
+            doom_defaults: default_collection_t {
     defaults: ::core::ptr::null::<default_t>() as *mut default_t,
     numdefaults: 0,
     filename: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
-};
-static mut extra_defaults_list: [default_t; 119] = [
+},
+            extra_defaults_list: [
     default_t {
         name: b"graphical_startup\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
@@ -1769,27 +2059,13 @@ static mut extra_defaults_list: [default_t; 119] = [
         original_translated: 0 as ::core::ffi::c_int,
         bound: false_0 as boolean,
     },
-];
-static mut extra_defaults: default_collection_t = default_collection_t {
+],
+            extra_defaults: default_collection_t {
     defaults: ::core::ptr::null::<default_t>() as *mut default_t,
     numdefaults: 0,
     filename: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
-};
-unsafe extern "C" fn SearchCollection(
-    mut collection: *mut default_collection_t,
-    mut name: *mut ::core::ffi::c_char,
-) -> *mut default_t {
-    let mut i: ::core::ffi::c_int = 0;
-    i = 0 as ::core::ffi::c_int;
-    while i < (*collection).numdefaults {
-        if strcmp(name, (*(*collection).defaults.offset(i as isize)).name) == 0 {
-            return (*collection).defaults.offset(i as isize) as *mut default_t;
-        }
-        i += 1;
-    }
-    return ::core::ptr::null_mut::<default_t>();
-}
-static mut scantokey: [::core::ffi::c_int; 128] = [
+},
+            scantokey: [
     0 as ::core::ffi::c_int,
     27 as ::core::ffi::c_int,
     '1' as i32,
@@ -1918,269 +2194,7 @@ static mut scantokey: [::core::ffi::c_int; 128] = [
     0 as ::core::ffi::c_int,
     KEY_PRTSCR,
     0 as ::core::ffi::c_int,
-];
-unsafe extern "C" fn SaveDefaultCollection(mut collection: *mut default_collection_t) {}
-unsafe extern "C" fn ParseIntParameter(
-    mut strparm: *mut ::core::ffi::c_char,
-) -> ::core::ffi::c_int {
-    let mut parm: ::core::ffi::c_int = 0;
-    if *strparm.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int == '0' as i32
-        && *strparm.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int == 'x' as i32
-    {
-        sscanf(
-            strparm.offset(2 as ::core::ffi::c_int as isize),
-            b"%x\0" as *const u8 as *const ::core::ffi::c_char,
-            &raw mut parm,
-        );
-    } else {
-        sscanf(
-            strparm,
-            b"%i\0" as *const u8 as *const ::core::ffi::c_char,
-            &raw mut parm,
-        );
-    }
-    return parm;
-}
-unsafe extern "C" fn SetVariable(mut def: *mut default_t, mut value: *mut ::core::ffi::c_char) {
-    let mut intparm: ::core::ffi::c_int = 0;
-    match (*def).type_0 as ::core::ffi::c_uint {
-        2 => {
-            let ref mut fresh0 = *((*def).location as *mut *mut ::core::ffi::c_char);
-            *fresh0 = strdup(value);
+],
         }
-        0 | 1 => {
-            *((*def).location as *mut ::core::ffi::c_int) = ParseIntParameter(value);
-        }
-        4 => {
-            intparm = ParseIntParameter(value);
-            (*def).untranslated = intparm;
-            if intparm >= 0 as ::core::ffi::c_int && intparm < 128 as ::core::ffi::c_int {
-                intparm = scantokey[intparm as usize];
-            } else {
-                intparm = 0 as ::core::ffi::c_int;
-            }
-            (*def).original_translated = intparm;
-            *((*def).location as *mut ::core::ffi::c_int) = intparm;
-        }
-        3 => {
-            *((*def).location as *mut ::core::ffi::c_float) = atof(value) as ::core::ffi::c_float;
-        }
-        _ => {}
-    };
-}
-unsafe extern "C" fn LoadDefaultCollection(mut collection: *mut default_collection_t) {}
-#[no_mangle]
-pub unsafe extern "C" fn M_SetConfigFilenames(
-    mut main_config: *mut ::core::ffi::c_char,
-    mut extra_config: *mut ::core::ffi::c_char,
-) {
-    default_main_config = main_config;
-    default_extra_config = extra_config;
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_SaveDefaults() {
-    SaveDefaultCollection(&raw mut doom_defaults);
-    SaveDefaultCollection(&raw mut extra_defaults);
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_SaveDefaultsAlternate(
-    mut main_0: *mut ::core::ffi::c_char,
-    mut extra: *mut ::core::ffi::c_char,
-) {
-    let mut orig_main: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut orig_extra: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    orig_main = doom_defaults.filename;
-    orig_extra = extra_defaults.filename;
-    doom_defaults.filename = main_0;
-    extra_defaults.filename = extra;
-    M_SaveDefaults();
-    doom_defaults.filename = orig_main;
-    extra_defaults.filename = orig_extra;
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_LoadDefaults() {
-    let mut i: ::core::ffi::c_int = 0;
-    i = M_CheckParmWithArgs(
-        b"-config\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
-    if i != 0 {
-        doom_defaults.filename = *myargv.offset((i + 1 as ::core::ffi::c_int) as isize);
-        printf(
-            b"\tdefault file: %s\n\0" as *const u8 as *const ::core::ffi::c_char,
-            doom_defaults.filename,
-        );
-    } else {
-        doom_defaults.filename = M_StringJoin(configdir, default_main_config, NULL_0);
     }
-    printf(
-        b"saving config in %s\n\0" as *const u8 as *const ::core::ffi::c_char,
-        doom_defaults.filename,
-    );
-    i = M_CheckParmWithArgs(
-        b"-extraconfig\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
-    if i != 0 {
-        extra_defaults.filename = *myargv.offset((i + 1 as ::core::ffi::c_int) as isize);
-        printf(
-            b"        extra configuration file: %s\n\0" as *const u8 as *const ::core::ffi::c_char,
-            extra_defaults.filename,
-        );
-    } else {
-        extra_defaults.filename = M_StringJoin(configdir, default_extra_config, NULL_0);
-    }
-    LoadDefaultCollection(&raw mut doom_defaults);
-    LoadDefaultCollection(&raw mut extra_defaults);
 }
-unsafe extern "C" fn GetDefaultForName(mut name: *mut ::core::ffi::c_char) -> *mut default_t {
-    let mut result: *mut default_t = ::core::ptr::null_mut::<default_t>();
-    result = SearchCollection(&raw mut doom_defaults, name);
-    if result.is_null() {
-        result = SearchCollection(&raw mut extra_defaults, name);
-    }
-    if result.is_null() {
-        I_Error(
-            b"Unknown configuration variable: '%s'\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            name,
-        );
-    }
-    return result;
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_BindVariable(
-    mut name: *mut ::core::ffi::c_char,
-    mut location: *mut ::core::ffi::c_void,
-) {
-    let mut variable: *mut default_t = ::core::ptr::null_mut::<default_t>();
-    variable = GetDefaultForName(name);
-    (*variable).location = location;
-    (*variable).bound = true_0 as boolean;
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_SetVariable(
-    mut name: *mut ::core::ffi::c_char,
-    mut value: *mut ::core::ffi::c_char,
-) -> boolean {
-    let mut variable: *mut default_t = ::core::ptr::null_mut::<default_t>();
-    variable = GetDefaultForName(name);
-    if variable.is_null() || (*variable).bound == 0 {
-        return false_0 as boolean;
-    }
-    SetVariable(variable, value);
-    return true_0 as boolean;
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_GetIntVariable(
-    mut name: *mut ::core::ffi::c_char,
-) -> ::core::ffi::c_int {
-    let mut variable: *mut default_t = ::core::ptr::null_mut::<default_t>();
-    variable = GetDefaultForName(name);
-    if variable.is_null()
-        || (*variable).bound == 0
-        || (*variable).type_0 as ::core::ffi::c_uint
-            != DEFAULT_INT as ::core::ffi::c_int as ::core::ffi::c_uint
-            && (*variable).type_0 as ::core::ffi::c_uint
-                != DEFAULT_INT_HEX as ::core::ffi::c_int as ::core::ffi::c_uint
-    {
-        return 0 as ::core::ffi::c_int;
-    }
-    return *((*variable).location as *mut ::core::ffi::c_int);
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_GetStrVariable(
-    mut name: *mut ::core::ffi::c_char,
-) -> *const ::core::ffi::c_char {
-    let mut variable: *mut default_t = ::core::ptr::null_mut::<default_t>();
-    variable = GetDefaultForName(name);
-    if variable.is_null()
-        || (*variable).bound == 0
-        || (*variable).type_0 as ::core::ffi::c_uint
-            != DEFAULT_STRING as ::core::ffi::c_int as ::core::ffi::c_uint
-    {
-        return ::core::ptr::null::<::core::ffi::c_char>();
-    }
-    return *((*variable).location as *mut *const ::core::ffi::c_char);
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_GetFloatVariable(
-    mut name: *mut ::core::ffi::c_char,
-) -> ::core::ffi::c_float {
-    let mut variable: *mut default_t = ::core::ptr::null_mut::<default_t>();
-    variable = GetDefaultForName(name);
-    if variable.is_null()
-        || (*variable).bound == 0
-        || (*variable).type_0 as ::core::ffi::c_uint
-            != DEFAULT_FLOAT as ::core::ffi::c_int as ::core::ffi::c_uint
-    {
-        return 0 as ::core::ffi::c_int as ::core::ffi::c_float;
-    }
-    return *((*variable).location as *mut ::core::ffi::c_float);
-}
-unsafe extern "C" fn GetDefaultConfigDir() -> *mut ::core::ffi::c_char {
-    let mut result: *mut ::core::ffi::c_char = malloc(2 as size_t) as *mut ::core::ffi::c_char;
-    *result.offset(0 as ::core::ffi::c_int as isize) = '.' as i32 as ::core::ffi::c_char;
-    *result.offset(1 as ::core::ffi::c_int as isize) = '\0' as i32 as ::core::ffi::c_char;
-    return result;
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_SetConfigDir(mut dir: *mut ::core::ffi::c_char) {
-    if !dir.is_null() {
-        configdir = dir;
-    } else {
-        configdir = GetDefaultConfigDir();
-    }
-    if strcmp(configdir, b"\0" as *const u8 as *const ::core::ffi::c_char)
-        != 0 as ::core::ffi::c_int
-    {
-        printf(
-            b"Using %s for configuration and saves\n\0" as *const u8 as *const ::core::ffi::c_char,
-            configdir,
-        );
-    }
-    M_MakeDirectory(configdir);
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_GetSaveGameDir(
-    mut iwadname: *mut ::core::ffi::c_char,
-) -> *mut ::core::ffi::c_char {
-    let mut savegamedir: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    if strcmp(configdir, b"\0" as *const u8 as *const ::core::ffi::c_char) == 0 {
-        savegamedir = strdup(b"\0" as *const u8 as *const ::core::ffi::c_char);
-    } else {
-        savegamedir = M_StringJoin(
-            configdir,
-            DIR_SEPARATOR_S.as_ptr(),
-            b".savegame/\0" as *const u8 as *const ::core::ffi::c_char,
-            NULL_0,
-        );
-        M_MakeDirectory(savegamedir);
-        printf(
-            b"Using %s for savegames\n\0" as *const u8 as *const ::core::ffi::c_char,
-            savegamedir,
-        );
-    }
-    return savegamedir;
-}
-unsafe extern "C" fn run_static_initializers() {
-    doom_defaults = default_collection_t {
-        defaults: &raw mut doom_defaults_list as *mut default_t,
-        numdefaults: (::core::mem::size_of::<[default_t; 76]>() as usize)
-            .wrapping_div(::core::mem::size_of::<default_t>() as usize)
-            as ::core::ffi::c_int,
-        filename: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-    };
-    extra_defaults = default_collection_t {
-        defaults: &raw mut extra_defaults_list as *mut default_t,
-        numdefaults: (::core::mem::size_of::<[default_t; 119]>() as usize)
-            .wrapping_div(::core::mem::size_of::<default_t>() as usize)
-            as ::core::ffi::c_int,
-        filename: ::core::ptr::null_mut::<::core::ffi::c_char>(),
-    };
-}
-#[used]
-#[cfg_attr(target_os = "linux", link_section = ".init_array")]
-#[cfg_attr(target_os = "windows", link_section = ".CRT$XIB")]
-#[cfg_attr(target_os = "macos", link_section = "__DATA,__mod_init_func")]
-static INIT_ARRAY: [unsafe extern "C" fn(); 1] = [run_static_initializers];
