@@ -449,7 +449,7 @@ pub unsafe extern "C" fn R_FillBackScreen(g: &mut GameState) {
     } else {
         name = name1;
     }
-    src = W_CacheLumpName(g, name, PU_CACHE as ::core::ffi::c_int) as *mut byte;
+    src = W_CacheLumpName(g, crate::src::cstr::as_str(name), PU_CACHE as ::core::ffi::c_int) as *mut byte;
     dest = g.r_draw.background_buffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT - SBARHEIGHT {
@@ -468,10 +468,7 @@ pub unsafe extern "C" fn R_FillBackScreen(g: &mut GameState) {
         y += 1;
     }
     V_UseBuffer(g.alias(), g.r_draw.background_buffer);
-    patch = W_CacheLumpName(g, 
-        b"brdr_t\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        PU_CACHE as ::core::ffi::c_int,
-    ) as *mut patch_t;
+    patch = W_CacheLumpName(g, "brdr_t", PU_CACHE as ::core::ffi::c_int) as *mut patch_t;
     x = 0 as ::core::ffi::c_int;
     while x < g.r_draw.scaledviewwidth {
         V_DrawPatch(g.alias(), 
@@ -481,19 +478,13 @@ pub unsafe extern "C" fn R_FillBackScreen(g: &mut GameState) {
         );
         x += 8 as ::core::ffi::c_int;
     }
-    patch = W_CacheLumpName(g, 
-        b"brdr_b\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        PU_CACHE as ::core::ffi::c_int,
-    ) as *mut patch_t;
+    patch = W_CacheLumpName(g, "brdr_b", PU_CACHE as ::core::ffi::c_int) as *mut patch_t;
     x = 0 as ::core::ffi::c_int;
     while x < g.r_draw.scaledviewwidth {
         V_DrawPatch(g.alias(), g.r_draw.viewwindowx + x, g.r_draw.viewwindowy + g.r_draw.viewheight, patch);
         x += 8 as ::core::ffi::c_int;
     }
-    patch = W_CacheLumpName(g, 
-        b"brdr_l\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        PU_CACHE as ::core::ffi::c_int,
-    ) as *mut patch_t;
+    patch = W_CacheLumpName(g, "brdr_l", PU_CACHE as ::core::ffi::c_int) as *mut patch_t;
     y = 0 as ::core::ffi::c_int;
     while y < g.r_draw.viewheight {
         V_DrawPatch(g.alias(), 
@@ -503,10 +494,7 @@ pub unsafe extern "C" fn R_FillBackScreen(g: &mut GameState) {
         );
         y += 8 as ::core::ffi::c_int;
     }
-    patch = W_CacheLumpName(g, 
-        b"brdr_r\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        PU_CACHE as ::core::ffi::c_int,
-    ) as *mut patch_t;
+    patch = W_CacheLumpName(g, "brdr_r", PU_CACHE as ::core::ffi::c_int) as *mut patch_t;
     y = 0 as ::core::ffi::c_int;
     while y < g.r_draw.viewheight {
         V_DrawPatch(g.alias(), g.r_draw.viewwindowx + g.r_draw.scaledviewwidth, g.r_draw.viewwindowy + y, patch);
@@ -515,34 +503,22 @@ pub unsafe extern "C" fn R_FillBackScreen(g: &mut GameState) {
     V_DrawPatch(g.alias(), 
         g.r_draw.viewwindowx - 8 as ::core::ffi::c_int,
         g.r_draw.viewwindowy - 8 as ::core::ffi::c_int,
-        W_CacheLumpName(g, 
-            b"brdr_tl\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            PU_CACHE as ::core::ffi::c_int,
-        ) as *mut patch_t,
+        W_CacheLumpName(g, "brdr_tl", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
     );
     V_DrawPatch(g.alias(), 
         g.r_draw.viewwindowx + g.r_draw.scaledviewwidth,
         g.r_draw.viewwindowy - 8 as ::core::ffi::c_int,
-        W_CacheLumpName(g, 
-            b"brdr_tr\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            PU_CACHE as ::core::ffi::c_int,
-        ) as *mut patch_t,
+        W_CacheLumpName(g, "brdr_tr", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
     );
     V_DrawPatch(g.alias(), 
         g.r_draw.viewwindowx - 8 as ::core::ffi::c_int,
         g.r_draw.viewwindowy + g.r_draw.viewheight,
-        W_CacheLumpName(g, 
-            b"brdr_bl\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            PU_CACHE as ::core::ffi::c_int,
-        ) as *mut patch_t,
+        W_CacheLumpName(g, "brdr_bl", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
     );
     V_DrawPatch(g.alias(), 
         g.r_draw.viewwindowx + g.r_draw.scaledviewwidth,
         g.r_draw.viewwindowy + g.r_draw.viewheight,
-        W_CacheLumpName(g, 
-            b"brdr_br\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            PU_CACHE as ::core::ffi::c_int,
-        ) as *mut patch_t,
+        W_CacheLumpName(g, "brdr_br", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
     );
     V_RestoreBuffer(g);
 }

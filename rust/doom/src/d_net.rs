@@ -97,9 +97,7 @@ unsafe extern "C" fn InitConnectData(g: &mut GameState, mut connect_data: *mut n
     (*connect_data).lowres_turn = (M_CheckParm(g, "-record") > 0 as ::core::ffi::c_int
         && M_CheckParm(g, "-longtics") == 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
     W_Checksum(g, &raw mut (*connect_data).wad_sha1sum as *mut byte);
-    (*connect_data).is_freedoom = (W_CheckNumForName(g, 
-        b"FREEDOOM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+    (*connect_data).is_freedoom = (W_CheckNumForName(g, "FREEDOOM") >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_ConnectNetGame(g: &mut GameState) {

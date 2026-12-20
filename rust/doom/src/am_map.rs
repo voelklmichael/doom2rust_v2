@@ -265,10 +265,7 @@ pub unsafe extern "C" fn AM_loadPics(g: &mut GameState) {
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
         crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("AMMNUM{}", i));
-        g.am_map.marknums[i as usize] = W_CacheLumpName(g, 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            PU_STATIC as ::core::ffi::c_int,
-        ) as *mut patch_t;
+        g.am_map.marknums[i as usize] = W_CacheLumpName(g, crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char), PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
         i += 1;
     }
 }
@@ -279,7 +276,7 @@ pub unsafe extern "C" fn AM_unloadPics(g: &mut GameState) {
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
         crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("AMMNUM{}", i));
-        W_ReleaseLumpName(g, &raw mut namebuf as *mut ::core::ffi::c_char);
+        W_ReleaseLumpName(g, crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char));
         i += 1;
     }
 }

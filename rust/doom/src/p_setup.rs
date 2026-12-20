@@ -769,7 +769,7 @@ pub unsafe extern "C" fn P_SetupLevel(g: &mut GameState,
         lumpname[3 as ::core::ffi::c_int as usize] = ('0' as i32 + map) as ::core::ffi::c_char;
         lumpname[4 as ::core::ffi::c_int as usize] = 0 as ::core::ffi::c_char;
     }
-    lumpnum = W_GetNumForName(g, &raw mut lumpname as *mut ::core::ffi::c_char);
+    lumpnum = W_GetNumForName(g, crate::src::cstr::as_str(&raw mut lumpname as *mut ::core::ffi::c_char));
     g.p_tick.leveltime = 0 as ::core::ffi::c_int;
     P_LoadBlockMap(g, lumpnum + ML_BLOCKMAP as ::core::ffi::c_int);
     P_LoadVertexes(g, lumpnum + ML_VERTEXES as ::core::ffi::c_int);
