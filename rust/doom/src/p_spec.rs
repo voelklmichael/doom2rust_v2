@@ -115,207 +115,40 @@ pub struct anim_t {
     pub speed: ::core::ffi::c_int,
 }
 #[no_mangle]
-pub static mut animdefs: [animdef_t; 23] = unsafe {
-    [
-        animdef_t {
-            istexture: false_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"NUKAGE3\0\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"NUKAGE1\0\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: false_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FWATER4\0\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FWATER1\0\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: false_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SWATER4\0\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SWATER1\0\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: false_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"LAVA4\0\0\0\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
-                *b"LAVA1\0\0\0\0",
-            ),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: false_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"BLOOD3\0\0\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
-                *b"BLOOD1\0\0\0",
-            ),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: false_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"RROCK08\0\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"RROCK05\0\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: false_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SLIME04\0\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SLIME01\0\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: false_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SLIME08\0\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SLIME05\0\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: false_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SLIME12\0\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SLIME09\0\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"BLODGR4\0\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"BLODGR1\0\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SLADRIP3\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SLADRIP1\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"BLODRIP4\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"BLODRIP1\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FIREWALL\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FIREWALA\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"GSTFONT3\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"GSTFONT1\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FIRELAVA\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FIRELAV3\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FIREMAG3\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FIREMAG1\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FIREBLU2\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FIREBLU1\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"ROCKRED3\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"ROCKRED1\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"BFALL4\0\0\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
-                *b"BFALL1\0\0\0",
-            ),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SFALL4\0\0\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
-                *b"SFALL1\0\0\0",
-            ),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"WFALL4\0\0\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
-                *b"WFALL1\0\0\0",
-            ),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"DBRAIN4\0\0"),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"DBRAIN1\0\0"),
-            speed: 8 as ::core::ffi::c_int,
-        },
-        animdef_t {
-            istexture: -(1 as ::core::ffi::c_int),
-            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
-                *b"\0\0\0\0\0\0\0\0\0",
-            ),
-            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
-                *b"\0\0\0\0\0\0\0\0\0",
-            ),
-            speed: 0 as ::core::ffi::c_int,
-        },
-    ]
-};
-#[no_mangle]
-pub static mut anims: [anim_t; 32] = [anim_t {
-    istexture: 0,
-    picnum: 0,
-    basepic: 0,
-    numpics: 0,
-    speed: 0,
-}; 32];
-#[no_mangle]
-pub static mut lastanim: *mut anim_t = ::core::ptr::null::<anim_t>() as *mut anim_t;
-#[no_mangle]
 pub unsafe extern "C" fn P_InitPicAnims() {
     let mut i: ::core::ffi::c_int = 0;
-    lastanim = &raw mut anims as *mut anim_t;
+    GAME.p_spec.lastanim = &raw mut GAME.p_spec.anims as *mut anim_t;
     let mut current_block_13: u64;
     i = 0 as ::core::ffi::c_int;
-    while animdefs[i as usize].istexture != -(1 as ::core::ffi::c_int) {
+    while GAME.p_spec.animdefs[i as usize].istexture != -(1 as ::core::ffi::c_int) {
         let mut startname: *mut ::core::ffi::c_char =
             ::core::ptr::null_mut::<::core::ffi::c_char>();
         let mut endname: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-        startname = &raw mut (*(&raw mut animdefs as *mut animdef_t).offset(i as isize)).startname
+        startname = &raw mut (*(&raw mut GAME.p_spec.animdefs as *mut animdef_t).offset(i as isize)).startname
             as *mut ::core::ffi::c_char;
-        endname = &raw mut (*(&raw mut animdefs as *mut animdef_t).offset(i as isize)).endname
+        endname = &raw mut (*(&raw mut GAME.p_spec.animdefs as *mut animdef_t).offset(i as isize)).endname
             as *mut ::core::ffi::c_char;
-        if animdefs[i as usize].istexture != 0 {
+        if GAME.p_spec.animdefs[i as usize].istexture != 0 {
             if R_CheckTextureNumForName(startname) == -(1 as ::core::ffi::c_int) {
                 current_block_13 = 12237857397564741460;
             } else {
-                (*lastanim).picnum = R_TextureNumForName(endname);
-                (*lastanim).basepic = R_TextureNumForName(startname);
+                (*GAME.p_spec.lastanim).picnum = R_TextureNumForName(endname);
+                (*GAME.p_spec.lastanim).basepic = R_TextureNumForName(startname);
                 current_block_13 = 11650488183268122163;
             }
         } else if W_CheckNumForName(startname) == -(1 as ::core::ffi::c_int) {
             current_block_13 = 12237857397564741460;
         } else {
-            (*lastanim).picnum = R_FlatNumForName(endname);
-            (*lastanim).basepic = R_FlatNumForName(startname);
+            (*GAME.p_spec.lastanim).picnum = R_FlatNumForName(endname);
+            (*GAME.p_spec.lastanim).basepic = R_FlatNumForName(startname);
             current_block_13 = 11650488183268122163;
         }
         match current_block_13 {
             11650488183268122163 => {
-                (*lastanim).istexture = animdefs[i as usize].istexture as boolean;
-                (*lastanim).numpics =
-                    (*lastanim).picnum - (*lastanim).basepic + 1 as ::core::ffi::c_int;
-                if (*lastanim).numpics < 2 as ::core::ffi::c_int {
+                (*GAME.p_spec.lastanim).istexture = GAME.p_spec.animdefs[i as usize].istexture as boolean;
+                (*GAME.p_spec.lastanim).numpics =
+                    (*GAME.p_spec.lastanim).picnum - (*GAME.p_spec.lastanim).basepic + 1 as ::core::ffi::c_int;
+                if (*GAME.p_spec.lastanim).numpics < 2 as ::core::ffi::c_int {
                     I_Error(
                         b"P_InitPicAnims: bad cycle from %s to %s\0" as *const u8
                             as *const ::core::ffi::c_char
@@ -324,8 +157,8 @@ pub unsafe extern "C" fn P_InitPicAnims() {
                         endname,
                     );
                 }
-                (*lastanim).speed = animdefs[i as usize].speed;
-                lastanim = lastanim.offset(1);
+                (*GAME.p_spec.lastanim).speed = GAME.p_spec.animdefs[i as usize].speed;
+                GAME.p_spec.lastanim = GAME.p_spec.lastanim.offset(1);
             }
             _ => {}
         }
@@ -941,23 +774,19 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(mut player: *mut player_t) {
     };
 }
 #[no_mangle]
-pub static mut levelTimer: boolean = 0;
-#[no_mangle]
-pub static mut levelTimeCount: ::core::ffi::c_int = 0;
-#[no_mangle]
 pub unsafe extern "C" fn P_UpdateSpecials() {
     let mut anim: *mut anim_t = ::core::ptr::null_mut::<anim_t>();
     let mut pic: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
     let mut line: *mut line_t = ::core::ptr::null_mut::<line_t>();
-    if levelTimer == true_0 as boolean {
-        levelTimeCount -= 1;
-        if levelTimeCount == 0 {
+    if GAME.p_spec.levelTimer == true_0 as boolean {
+        GAME.p_spec.levelTimeCount -= 1;
+        if GAME.p_spec.levelTimeCount == 0 {
             G_ExitLevel();
         }
     }
-    anim = &raw mut anims as *mut anim_t;
-    while anim < lastanim {
+    anim = &raw mut GAME.p_spec.anims as *mut anim_t;
+    while anim < GAME.p_spec.lastanim {
         i = (*anim).basepic;
         while i < (*anim).basepic + (*anim).numpics {
             pic = (*anim).basepic + (leveltime / (*anim).speed + i) % (*anim).numpics;
@@ -971,8 +800,8 @@ pub unsafe extern "C" fn P_UpdateSpecials() {
         anim = anim.offset(1);
     }
     i = 0 as ::core::ffi::c_int;
-    while i < numlinespecials as ::core::ffi::c_int {
-        line = linespeciallist[i as usize];
+    while i < GAME.p_spec.numlinespecials as ::core::ffi::c_int {
+        line = GAME.p_spec.linespeciallist[i as usize];
         match (*line).special as ::core::ffi::c_int {
             48 => {
                 let ref mut fresh0 = (*sides
@@ -1174,19 +1003,14 @@ pub unsafe extern "C" fn EV_DoDonut(mut line: *mut line_t) -> ::core::ffi::c_int
     return rtn;
 }
 #[no_mangle]
-pub static mut numlinespecials: ::core::ffi::c_short = 0;
-#[no_mangle]
-pub static mut linespeciallist: [*mut line_t; 64] =
-    [::core::ptr::null::<line_t>() as *mut line_t; 64];
-#[no_mangle]
 pub unsafe extern "C" fn P_SpawnSpecials() {
     let mut sector: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut i: ::core::ffi::c_int = 0;
     if timelimit > 0 as ::core::ffi::c_int && deathmatch != 0 {
-        levelTimer = true_0 as boolean;
-        levelTimeCount = timelimit * 60 as ::core::ffi::c_int * TICRATE;
+        GAME.p_spec.levelTimer = true_0 as boolean;
+        GAME.p_spec.levelTimeCount = timelimit * 60 as ::core::ffi::c_int * TICRATE;
     } else {
-        levelTimer = false_0 as boolean;
+        GAME.p_spec.levelTimer = false_0 as boolean;
     }
     sector = sectors;
     i = 0 as ::core::ffi::c_int;
@@ -1233,20 +1057,20 @@ pub unsafe extern "C" fn P_SpawnSpecials() {
         i += 1;
         sector = sector.offset(1);
     }
-    numlinespecials = 0 as ::core::ffi::c_short;
+    GAME.p_spec.numlinespecials = 0 as ::core::ffi::c_short;
     i = 0 as ::core::ffi::c_int;
     while i < numlines {
         match (*lines.offset(i as isize)).special as ::core::ffi::c_int {
             48 => {
-                if numlinespecials as ::core::ffi::c_int >= MAXLINEANIMS {
+                if GAME.p_spec.numlinespecials as ::core::ffi::c_int >= MAXLINEANIMS {
                     I_Error(
                         b"Too many scrolling wall linedefs! (Vanilla limit is 64)\0" as *const u8
                             as *const ::core::ffi::c_char
                             as *mut ::core::ffi::c_char,
                     );
                 }
-                linespeciallist[numlinespecials as usize] = lines.offset(i as isize) as *mut line_t;
-                numlinespecials += 1;
+                GAME.p_spec.linespeciallist[GAME.p_spec.numlinespecials as usize] = lines.offset(i as isize) as *mut line_t;
+                GAME.p_spec.numlinespecials += 1;
             }
             _ => {}
         }
@@ -1271,5 +1095,189 @@ pub unsafe extern "C" fn P_SpawnSpecials() {
             ::core::mem::size_of::<button_t>() as size_t,
         );
         i += 1;
+    }
+}
+
+pub struct PSpecState {
+    pub animdefs: [animdef_t; 23],
+    pub anims: [anim_t; 32],
+    pub lastanim: *mut anim_t,
+    pub levelTimer: boolean,
+    pub levelTimeCount: ::core::ffi::c_int,
+    pub numlinespecials: ::core::ffi::c_short,
+    pub linespeciallist: [*mut line_t; 64],
+}
+impl PSpecState {
+    pub const fn new() -> Self {
+        Self {
+            animdefs: unsafe {
+    [
+        animdef_t {
+            istexture: false_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"NUKAGE3\0\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"NUKAGE1\0\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: false_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FWATER4\0\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FWATER1\0\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: false_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SWATER4\0\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SWATER1\0\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: false_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"LAVA4\0\0\0\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
+                *b"LAVA1\0\0\0\0",
+            ),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: false_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"BLOOD3\0\0\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
+                *b"BLOOD1\0\0\0",
+            ),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: false_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"RROCK08\0\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"RROCK05\0\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: false_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SLIME04\0\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SLIME01\0\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: false_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SLIME08\0\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SLIME05\0\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: false_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SLIME12\0\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SLIME09\0\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: true_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"BLODGR4\0\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"BLODGR1\0\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: true_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SLADRIP3\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SLADRIP1\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: true_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"BLODRIP4\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"BLODRIP1\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: true_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FIREWALL\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FIREWALA\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: true_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"GSTFONT3\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"GSTFONT1\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: true_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FIRELAVA\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FIRELAV3\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: true_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FIREMAG3\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FIREMAG1\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: true_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FIREBLU2\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"FIREBLU1\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: true_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"ROCKRED3\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"ROCKRED1\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: true_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"BFALL4\0\0\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
+                *b"BFALL1\0\0\0",
+            ),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: true_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SFALL4\0\0\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
+                *b"SFALL1\0\0\0",
+            ),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: true_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"WFALL4\0\0\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
+                *b"WFALL1\0\0\0",
+            ),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: true_0,
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"DBRAIN4\0\0"),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"DBRAIN1\0\0"),
+            speed: 8 as ::core::ffi::c_int,
+        },
+        animdef_t {
+            istexture: -(1 as ::core::ffi::c_int),
+            endname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
+                *b"\0\0\0\0\0\0\0\0\0",
+            ),
+            startname: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
+                *b"\0\0\0\0\0\0\0\0\0",
+            ),
+            speed: 0 as ::core::ffi::c_int,
+        },
+    ]
+},
+            anims: [anim_t {
+    istexture: 0,
+    picnum: 0,
+    basepic: 0,
+    numpics: 0,
+    speed: 0,
+}; 32],
+            lastanim: ::core::ptr::null::<anim_t>() as *mut anim_t,
+            levelTimer: 0,
+            levelTimeCount: 0,
+            numlinespecials: 0,
+            linespeciallist: [::core::ptr::null::<line_t>() as *mut line_t; 64],
+        }
     }
 }
