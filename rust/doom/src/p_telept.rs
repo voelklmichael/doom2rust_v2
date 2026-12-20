@@ -34,10 +34,10 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
             while thinker != &raw mut g.p_tick.thinkercap {
                 if !((*thinker).function.acp1
                     != ::core::mem::transmute::<
-                        Option<unsafe extern "C" fn(*mut mobj_t) -> ()>,
+                        Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>,
                         actionf_p1,
                     >(Some(
-                        P_MobjThinker as unsafe extern "C" fn(*mut mobj_t) -> (),
+                        P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> (),
                     )))
                 {
                     m = thinker as *mut mobj_t;

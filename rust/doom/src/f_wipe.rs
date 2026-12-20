@@ -3,7 +3,7 @@ use crate::src::i_video::{I_ReadScreen};
 use crate::src::m_random::{M_Random};
 use crate::src::v_video::{V_DrawBlock, V_MarkRect};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
-use crate::src::game::{GAME, GameState};
+use crate::src::game::{GameState};
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -42,20 +42,20 @@ pub unsafe extern "C" fn wipe_shittyColMajorXform(g: &mut GameState,
     Z_Free(g, dest as *mut ::core::ffi::c_void);
 }
 #[no_mangle]
-pub unsafe extern "C" fn wipe_initColorXForm(
+pub unsafe extern "C" fn wipe_initColorXForm(g: &mut GameState, 
     mut width: ::core::ffi::c_int,
     mut height: ::core::ffi::c_int,
     mut ticks: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
     memcpy(
-        GAME.f_wipe.wipe_scr as *mut ::core::ffi::c_void,
-        GAME.f_wipe.wipe_scr_start as *const ::core::ffi::c_void,
+        g.f_wipe.wipe_scr as *mut ::core::ffi::c_void,
+        g.f_wipe.wipe_scr_start as *const ::core::ffi::c_void,
         (width * height) as size_t,
     );
     return 0 as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn wipe_doColorXForm(
+pub unsafe extern "C" fn wipe_doColorXForm(g: &mut GameState, 
     mut width: ::core::ffi::c_int,
     mut height: ::core::ffi::c_int,
     mut ticks: ::core::ffi::c_int,
@@ -65,9 +65,9 @@ pub unsafe extern "C" fn wipe_doColorXForm(
     let mut e: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut newval: ::core::ffi::c_int = 0;
     changed = false_0 as boolean;
-    w = GAME.f_wipe.wipe_scr;
-    e = GAME.f_wipe.wipe_scr_end;
-    while w != GAME.f_wipe.wipe_scr.offset((width * height) as isize) {
+    w = g.f_wipe.wipe_scr;
+    e = g.f_wipe.wipe_scr_end;
+    while w != g.f_wipe.wipe_scr.offset((width * height) as isize) {
         if *w as ::core::ffi::c_int != *e as ::core::ffi::c_int {
             if *w as ::core::ffi::c_int > *e as ::core::ffi::c_int {
                 newval = *w as ::core::ffi::c_int - ticks;
@@ -93,7 +93,7 @@ pub unsafe extern "C" fn wipe_doColorXForm(
     return (changed == 0) as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn wipe_exitColorXForm(
+pub unsafe extern "C" fn wipe_exitColorXForm(g: &mut GameState, 
     mut width: ::core::ffi::c_int,
     mut height: ::core::ffi::c_int,
     mut ticks: ::core::ffi::c_int,
@@ -101,7 +101,7 @@ pub unsafe extern "C" fn wipe_exitColorXForm(
     return 0 as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn wipe_initMelt(
+pub unsafe extern "C" fn wipe_initMelt(g: &mut GameState, 
     mut width: ::core::ffi::c_int,
     mut height: ::core::ffi::c_int,
     mut ticks: ::core::ffi::c_int,
@@ -109,42 +109,42 @@ pub unsafe extern "C" fn wipe_initMelt(
     let mut i: ::core::ffi::c_int = 0;
     let mut r: ::core::ffi::c_int = 0;
     memcpy(
-        GAME.f_wipe.wipe_scr as *mut ::core::ffi::c_void,
-        GAME.f_wipe.wipe_scr_start as *const ::core::ffi::c_void,
+        g.f_wipe.wipe_scr as *mut ::core::ffi::c_void,
+        g.f_wipe.wipe_scr_start as *const ::core::ffi::c_void,
         (width * height) as size_t,
     );
-    wipe_shittyColMajorXform(GAME.alias(), 
-        GAME.f_wipe.wipe_scr_start as *mut ::core::ffi::c_short,
+    wipe_shittyColMajorXform(g.alias(), 
+        g.f_wipe.wipe_scr_start as *mut ::core::ffi::c_short,
         width / 2 as ::core::ffi::c_int,
         height,
     );
-    wipe_shittyColMajorXform(GAME.alias(), 
-        GAME.f_wipe.wipe_scr_end as *mut ::core::ffi::c_short,
+    wipe_shittyColMajorXform(g.alias(), 
+        g.f_wipe.wipe_scr_end as *mut ::core::ffi::c_short,
         width / 2 as ::core::ffi::c_int,
         height,
     );
-    GAME.f_wipe.y = Z_Malloc(&mut GAME, 
+    g.f_wipe.y = Z_Malloc(g, 
         (width as usize).wrapping_mul(::core::mem::size_of::<::core::ffi::c_int>() as usize)
             as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut ::core::ffi::c_int;
-    *GAME.f_wipe.y.offset(0 as ::core::ffi::c_int as isize) = -(M_Random(&mut GAME) % 16 as ::core::ffi::c_int);
+    *g.f_wipe.y.offset(0 as ::core::ffi::c_int as isize) = -(M_Random(g) % 16 as ::core::ffi::c_int);
     i = 1 as ::core::ffi::c_int;
     while i < width {
-        r = M_Random(&mut GAME) % 3 as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
-        *GAME.f_wipe.y.offset(i as isize) = *GAME.f_wipe.y.offset((i - 1 as ::core::ffi::c_int) as isize) + r;
-        if *GAME.f_wipe.y.offset(i as isize) > 0 as ::core::ffi::c_int {
-            *GAME.f_wipe.y.offset(i as isize) = 0 as ::core::ffi::c_int;
-        } else if *GAME.f_wipe.y.offset(i as isize) == -(16 as ::core::ffi::c_int) {
-            *GAME.f_wipe.y.offset(i as isize) = -(15 as ::core::ffi::c_int);
+        r = M_Random(g) % 3 as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
+        *g.f_wipe.y.offset(i as isize) = *g.f_wipe.y.offset((i - 1 as ::core::ffi::c_int) as isize) + r;
+        if *g.f_wipe.y.offset(i as isize) > 0 as ::core::ffi::c_int {
+            *g.f_wipe.y.offset(i as isize) = 0 as ::core::ffi::c_int;
+        } else if *g.f_wipe.y.offset(i as isize) == -(16 as ::core::ffi::c_int) {
+            *g.f_wipe.y.offset(i as isize) = -(15 as ::core::ffi::c_int);
         }
         i += 1;
     }
     return 0 as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn wipe_doMelt(
+pub unsafe extern "C" fn wipe_doMelt(g: &mut GameState, 
     mut width: ::core::ffi::c_int,
     mut height: ::core::ffi::c_int,
     mut ticks: ::core::ffi::c_int,
@@ -165,24 +165,24 @@ pub unsafe extern "C" fn wipe_doMelt(
         }
         i = 0 as ::core::ffi::c_int;
         while i < width {
-            if *GAME.f_wipe.y.offset(i as isize) < 0 as ::core::ffi::c_int {
-                let ref mut fresh1 = *GAME.f_wipe.y.offset(i as isize);
+            if *g.f_wipe.y.offset(i as isize) < 0 as ::core::ffi::c_int {
+                let ref mut fresh1 = *g.f_wipe.y.offset(i as isize);
                 *fresh1 += 1;
                 done = false_0 as boolean;
-            } else if *GAME.f_wipe.y.offset(i as isize) < height {
-                dy = if *GAME.f_wipe.y.offset(i as isize) < 16 as ::core::ffi::c_int {
-                    *GAME.f_wipe.y.offset(i as isize) + 1 as ::core::ffi::c_int
+            } else if *g.f_wipe.y.offset(i as isize) < height {
+                dy = if *g.f_wipe.y.offset(i as isize) < 16 as ::core::ffi::c_int {
+                    *g.f_wipe.y.offset(i as isize) + 1 as ::core::ffi::c_int
                 } else {
                     8 as ::core::ffi::c_int
                 };
-                if *GAME.f_wipe.y.offset(i as isize) + dy >= height {
-                    dy = height - *GAME.f_wipe.y.offset(i as isize);
+                if *g.f_wipe.y.offset(i as isize) + dy >= height {
+                    dy = height - *g.f_wipe.y.offset(i as isize);
                 }
-                s = (GAME.f_wipe.wipe_scr_end as *mut ::core::ffi::c_short)
-                    .offset((i * height + *GAME.f_wipe.y.offset(i as isize)) as isize)
+                s = (g.f_wipe.wipe_scr_end as *mut ::core::ffi::c_short)
+                    .offset((i * height + *g.f_wipe.y.offset(i as isize)) as isize)
                     as *mut ::core::ffi::c_short;
-                d = (GAME.f_wipe.wipe_scr as *mut ::core::ffi::c_short)
-                    .offset((*GAME.f_wipe.y.offset(i as isize) * width + i) as isize)
+                d = (g.f_wipe.wipe_scr as *mut ::core::ffi::c_short)
+                    .offset((*g.f_wipe.y.offset(i as isize) * width + i) as isize)
                     as *mut ::core::ffi::c_short;
                 idx = 0 as ::core::ffi::c_int;
                 j = dy;
@@ -193,14 +193,14 @@ pub unsafe extern "C" fn wipe_doMelt(
                     idx += width;
                     j -= 1;
                 }
-                *GAME.f_wipe.y.offset(i as isize) += dy;
-                s = (GAME.f_wipe.wipe_scr_start as *mut ::core::ffi::c_short).offset((i * height) as isize)
+                *g.f_wipe.y.offset(i as isize) += dy;
+                s = (g.f_wipe.wipe_scr_start as *mut ::core::ffi::c_short).offset((i * height) as isize)
                     as *mut ::core::ffi::c_short;
-                d = (GAME.f_wipe.wipe_scr as *mut ::core::ffi::c_short)
-                    .offset((*GAME.f_wipe.y.offset(i as isize) * width + i) as isize)
+                d = (g.f_wipe.wipe_scr as *mut ::core::ffi::c_short)
+                    .offset((*g.f_wipe.y.offset(i as isize) * width + i) as isize)
                     as *mut ::core::ffi::c_short;
                 idx = 0 as ::core::ffi::c_int;
-                j = height - *GAME.f_wipe.y.offset(i as isize);
+                j = height - *g.f_wipe.y.offset(i as isize);
                 while j != 0 {
                     let fresh3 = s;
                     s = s.offset(1);
@@ -216,14 +216,14 @@ pub unsafe extern "C" fn wipe_doMelt(
     return done as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn wipe_exitMelt(
+pub unsafe extern "C" fn wipe_exitMelt(g: &mut GameState, 
     mut width: ::core::ffi::c_int,
     mut height: ::core::ffi::c_int,
     mut ticks: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
-    Z_Free(GAME.alias(), GAME.f_wipe.y as *mut ::core::ffi::c_void);
-    Z_Free(GAME.alias(), GAME.f_wipe.wipe_scr_start as *mut ::core::ffi::c_void);
-    Z_Free(GAME.alias(), GAME.f_wipe.wipe_scr_end as *mut ::core::ffi::c_void);
+    Z_Free(g.alias(), g.f_wipe.y as *mut ::core::ffi::c_void);
+    Z_Free(g.alias(), g.f_wipe.wipe_scr_start as *mut ::core::ffi::c_void);
+    Z_Free(g.alias(), g.f_wipe.wipe_scr_end as *mut ::core::ffi::c_void);
     return 0 as ::core::ffi::c_int;
 }
 #[no_mangle]
@@ -268,7 +268,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(g: &mut GameState,
 ) -> ::core::ffi::c_int {
     let mut rc: ::core::ffi::c_int = 0;
     static mut wipes: [Option<
-        unsafe extern "C" fn(
+        unsafe extern "C" fn(&mut GameState, 
             ::core::ffi::c_int,
             ::core::ffi::c_int,
             ::core::ffi::c_int,
@@ -277,7 +277,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(g: &mut GameState,
         [
             Some(
                 wipe_initColorXForm
-                    as unsafe extern "C" fn(
+                    as unsafe extern "C" fn(&mut GameState, 
                         ::core::ffi::c_int,
                         ::core::ffi::c_int,
                         ::core::ffi::c_int,
@@ -285,7 +285,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(g: &mut GameState,
             ),
             Some(
                 wipe_doColorXForm
-                    as unsafe extern "C" fn(
+                    as unsafe extern "C" fn(&mut GameState, 
                         ::core::ffi::c_int,
                         ::core::ffi::c_int,
                         ::core::ffi::c_int,
@@ -293,7 +293,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(g: &mut GameState,
             ),
             Some(
                 wipe_exitColorXForm
-                    as unsafe extern "C" fn(
+                    as unsafe extern "C" fn(&mut GameState, 
                         ::core::ffi::c_int,
                         ::core::ffi::c_int,
                         ::core::ffi::c_int,
@@ -301,7 +301,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(g: &mut GameState,
             ),
             Some(
                 wipe_initMelt
-                    as unsafe extern "C" fn(
+                    as unsafe extern "C" fn(&mut GameState, 
                         ::core::ffi::c_int,
                         ::core::ffi::c_int,
                         ::core::ffi::c_int,
@@ -309,7 +309,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(g: &mut GameState,
             ),
             Some(
                 wipe_doMelt
-                    as unsafe extern "C" fn(
+                    as unsafe extern "C" fn(&mut GameState, 
                         ::core::ffi::c_int,
                         ::core::ffi::c_int,
                         ::core::ffi::c_int,
@@ -317,7 +317,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(g: &mut GameState,
             ),
             Some(
                 wipe_exitMelt
-                    as unsafe extern "C" fn(
+                    as unsafe extern "C" fn(&mut GameState, 
                         ::core::ffi::c_int,
                         ::core::ffi::c_int,
                         ::core::ffi::c_int,
@@ -331,7 +331,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(g: &mut GameState,
         Some(
             (*(&raw mut wipes
                 as *mut Option<
-                    unsafe extern "C" fn(
+                    unsafe extern "C" fn(&mut GameState, 
                         ::core::ffi::c_int,
                         ::core::ffi::c_int,
                         ::core::ffi::c_int,
@@ -340,7 +340,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(g: &mut GameState,
                 .offset((wipeno * 3 as ::core::ffi::c_int) as isize))
             .expect("non-null function pointer"),
         )
-        .expect("non-null function pointer")(width, height, ticks);
+        .expect("non-null function pointer")(g, width, height, ticks);
     }
     V_MarkRect(g, 
         0 as ::core::ffi::c_int,
@@ -351,7 +351,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(g: &mut GameState,
     rc = Some(
         (*(&raw mut wipes
             as *mut Option<
-                unsafe extern "C" fn(
+                unsafe extern "C" fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -360,13 +360,13 @@ pub unsafe extern "C" fn wipe_ScreenWipe(g: &mut GameState,
             .offset((wipeno * 3 as ::core::ffi::c_int + 1 as ::core::ffi::c_int) as isize))
         .expect("non-null function pointer"),
     )
-    .expect("non-null function pointer")(width, height, ticks);
+    .expect("non-null function pointer")(g, width, height, ticks);
     if rc != 0 {
         g.f_wipe.go = 0 as boolean;
         Some(
             (*(&raw mut wipes
                 as *mut Option<
-                    unsafe extern "C" fn(
+                    unsafe extern "C" fn(&mut GameState, 
                         ::core::ffi::c_int,
                         ::core::ffi::c_int,
                         ::core::ffi::c_int,
@@ -375,7 +375,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(g: &mut GameState,
                 .offset((wipeno * 3 as ::core::ffi::c_int + 2 as ::core::ffi::c_int) as isize))
             .expect("non-null function pointer"),
         )
-        .expect("non-null function pointer")(width, height, ticks);
+        .expect("non-null function pointer")(g, width, height, ticks);
     }
     return (g.f_wipe.go == 0) as ::core::ffi::c_int;
 }

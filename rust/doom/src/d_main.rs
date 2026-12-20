@@ -31,7 +31,7 @@ use crate::src::w_main::{W_ParseCommandLine};
 use crate::src::w_wad::{W_AddFile, W_CacheLumpName, W_CheckCorrectIWAD, W_CheckNumForName, W_GenerateHashTable, numlumps};
 use crate::src::wi_stuff::{WI_Drawer};
 use crate::src::z_zone::{Z_Init, Z_Malloc};
-use crate::src::game::{GAME, GameState};
+use crate::src::game::{GameState};
 extern "C" {
     fn __ctype_b_loc() -> *mut *const ::core::ffi::c_ushort;
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
@@ -76,20 +76,20 @@ unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi
     ) as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn D_ProcessEvents() {
+pub unsafe extern "C" fn D_ProcessEvents(g: &mut GameState) {
     let mut ev: *mut event_t = ::core::ptr::null_mut::<event_t>();
-    if GAME.d_main.storedemo != 0 {
+    if g.d_main.storedemo != 0 {
         return;
     }
     loop {
-        ev = D_PopEvent(&mut GAME);
+        ev = D_PopEvent(g);
         if ev.is_null() {
             break;
         }
-        if M_Responder(&mut GAME, ev) != 0 {
+        if M_Responder(g, ev) != 0 {
             continue;
         }
-        G_Responder(&mut GAME, ev);
+        G_Responder(g, ev);
     }
 }
 #[no_mangle]
@@ -343,17 +343,17 @@ pub unsafe extern "C" fn D_BindVariables(g: &mut GameState) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn D_GrabMouseCallback() -> boolean {
-    if GAME.dummy.drone != 0 {
+pub unsafe extern "C" fn D_GrabMouseCallback(g: &mut GameState) -> boolean {
+    if g.dummy.drone != 0 {
         return false_0 as boolean;
     }
-    if GAME.m_menu.menuactive != 0 || GAME.g_game.paused != 0 {
+    if g.m_menu.menuactive != 0 || g.g_game.paused != 0 {
         return false_0 as boolean;
     }
-    return (GAME.g_game.gamestate as ::core::ffi::c_uint
+    return (g.g_game.gamestate as ::core::ffi::c_uint
         == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
-        && GAME.g_game.demoplayback == 0
-        && GAME.d_main.advancedemo == 0) as ::core::ffi::c_int as boolean;
+        && g.g_game.demoplayback == 0
+        && g.d_main.advancedemo == 0) as ::core::ffi::c_int as boolean;
 }
 #[no_mangle]
 pub unsafe extern "C" fn doomgeneric_Tick(g: &mut GameState) {
@@ -385,7 +385,7 @@ pub unsafe extern "C" fn D_DoomLoop(g: &mut GameState) {
     I_SetWindowTitle(g.doomstat.gamedescription);
     I_GraphicsCheckCommandLine();
     I_SetGrabMouseCallback(Some(
-        D_GrabMouseCallback as unsafe extern "C" fn() -> boolean,
+        D_GrabMouseCallback as unsafe extern "C" fn(&mut GameState) -> boolean,
     ));
     I_InitGraphics(g);
     I_EnableLoadingDisk();
@@ -948,19 +948,19 @@ pub unsafe extern "C" fn PrintGameVersion(g: &mut GameState) {
         }
     }
 }
-unsafe extern "C" fn D_Endoom() {
+unsafe extern "C" fn D_Endoom(g: &mut GameState) {
     let mut endoom: *mut byte = ::core::ptr::null_mut::<byte>();
-    if GAME.d_main.show_endoom == 0
-        || GAME.d_main.main_loop_started == 0
-        || GAME.i_video.screensaver_mode != 0
-        || M_CheckParm(&mut GAME, 
+    if g.d_main.show_endoom == 0
+        || g.d_main.main_loop_started == 0
+        || g.i_video.screensaver_mode != 0
+        || M_CheckParm(g, 
             b"-testcontrols\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         ) > 0 as ::core::ffi::c_int
     {
         return;
     }
-    endoom = W_CacheLumpName(&mut GAME, 
+    endoom = W_CacheLumpName(g, 
         b"ENDOOM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_STATIC as ::core::ffi::c_int,
     ) as *mut byte;
@@ -973,7 +973,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     let mut file: [::core::ffi::c_char; 256] = [0; 256];
     let mut demolumpname: [::core::ffi::c_char; 9] = [0; 9];
     I_AtExit(g, 
-        Some(D_Endoom as unsafe extern "C" fn() -> ()),
+        Some(D_Endoom as unsafe extern "C" fn(&mut GameState) -> ()),
         false_0 as boolean,
     );
     I_PrintBanner(PACKAGE_STRING.as_ptr() as *mut ::core::ffi::c_char);
@@ -1049,7 +1049,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     D_BindVariables(g);
     M_LoadDefaults(g);
     I_AtExit(g, 
-        Some(M_SaveDefaults as unsafe extern "C" fn() -> ()),
+        Some(M_SaveDefaults as unsafe extern "C" fn(&mut GameState) -> ()),
         false_0 as boolean,
     );
     g.d_main.iwadfile = D_FindIWAD(g.alias(), 
@@ -1134,8 +1134,8 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         );
     }
     I_AtExit(g, 
-        ::core::mem::transmute::<Option<unsafe extern "C" fn() -> boolean>, atexit_func_t>(Some(
-            G_CheckDemoStatus as unsafe extern "C" fn() -> boolean,
+        ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState) -> boolean>, atexit_func_t>(Some(
+            G_CheckDemoStatus as unsafe extern "C" fn(&mut GameState) -> boolean,
         )),
         true_0 as boolean,
     );
@@ -1347,7 +1347,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     ) != 0
     {
         I_AtExit(g, 
-            Some(StatDump as unsafe extern "C" fn() -> ()),
+            Some(StatDump as unsafe extern "C" fn(&mut GameState) -> ()),
             true_0 as boolean,
         );
         printf(b"External statistics registered.\n\0" as *const u8 as *const ::core::ffi::c_char);

@@ -103,7 +103,7 @@ pub unsafe extern "C" fn V_DrawPatch(g: &mut GameState,
     y -= (*patch).topoffset as ::core::ffi::c_int;
     x -= (*patch).leftoffset as ::core::ffi::c_int;
     if g.v_video.patchclip_callback.is_some() {
-        if g.v_video.patchclip_callback.expect("non-null function pointer")(patch, x, y) == 0 {
+        if g.v_video.patchclip_callback.expect("non-null function pointer")(g, patch, x, y) == 0 {
             return;
         }
     }
@@ -178,7 +178,7 @@ pub unsafe extern "C" fn V_DrawPatchFlipped(g: &mut GameState,
     y -= (*patch).topoffset as ::core::ffi::c_int;
     x -= (*patch).leftoffset as ::core::ffi::c_int;
     if g.v_video.patchclip_callback.is_some() {
-        if g.v_video.patchclip_callback.expect("non-null function pointer")(patch, x, y) == 0 {
+        if g.v_video.patchclip_callback.expect("non-null function pointer")(g, patch, x, y) == 0 {
             return;
         }
     }
@@ -317,7 +317,7 @@ pub unsafe extern "C" fn V_DrawXlaPatch(g: &mut GameState,
     y -= (*patch).topoffset as ::core::ffi::c_int;
     x -= (*patch).leftoffset as ::core::ffi::c_int;
     if g.v_video.patchclip_callback.is_some() {
-        if g.v_video.patchclip_callback.expect("non-null function pointer")(patch, x, y) == 0 {
+        if g.v_video.patchclip_callback.expect("non-null function pointer")(g, patch, x, y) == 0 {
             return;
         }
     }

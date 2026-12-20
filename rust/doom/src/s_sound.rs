@@ -6,7 +6,7 @@ use crate::src::m_misc::{M_snprintf};
 use crate::src::r_main::{R_PointToAngle2};
 use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, W_LumpLength, W_ReleaseLumpNum};
 use crate::src::z_zone::{Z_Malloc};
-use crate::src::game::{GAME, GameState};
+use crate::src::game::{GameState};
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
 }
@@ -43,13 +43,13 @@ pub unsafe extern "C" fn S_Init(g: &mut GameState,
         i += 1;
     }
     I_AtExit(g, 
-        Some(S_Shutdown as unsafe extern "C" fn() -> ()),
+        Some(S_Shutdown as unsafe extern "C" fn(&mut GameState) -> ()),
         true_0 as boolean,
     );
 }
 #[no_mangle]
-pub unsafe extern "C" fn S_Shutdown() {
-    I_ShutdownSound(&mut GAME);
+pub unsafe extern "C" fn S_Shutdown(g: &mut GameState) {
+    I_ShutdownSound(g);
     I_ShutdownMusic();
 }
 unsafe extern "C" fn S_StopChannel(g: &mut GameState, mut cnum: ::core::ffi::c_int) {

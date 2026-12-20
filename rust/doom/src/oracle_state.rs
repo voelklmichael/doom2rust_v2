@@ -25,8 +25,8 @@ pub unsafe extern "C" fn Oracle_StateHash(g: &mut GameState) -> uint64_t {
     let mut t: *mut thinker_t = g.p_tick.thinkercap.next as *mut thinker_t;
     while t != &raw mut g.p_tick.thinkercap {
         if !((*t).function.acp1
-            != ::core::mem::transmute::<Option<unsafe extern "C" fn(*mut mobj_t) -> ()>, actionf_p1>(
-                Some(P_MobjThinker as unsafe extern "C" fn(*mut mobj_t) -> ()),
+            != ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
+                Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
             ))
         {
             let mut m: *mut mobj_t = t as *mut mobj_t;

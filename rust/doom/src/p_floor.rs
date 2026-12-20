@@ -4,7 +4,7 @@ use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestCeilingSurro
 use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::z_zone::{Z_Malloc};
-use crate::src::game::{GAME, GameState};
+use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn T_MovePlane(g: &mut GameState, 
     mut sector: *mut sector_t,
@@ -113,9 +113,9 @@ pub unsafe extern "C" fn T_MovePlane(g: &mut GameState,
     return ok;
 }
 #[no_mangle]
-pub unsafe extern "C" fn T_MoveFloor(mut floor: *mut floormove_t) {
+pub unsafe extern "C" fn T_MoveFloor(g: &mut GameState, mut floor: *mut floormove_t) {
     let mut res: result_e = ok;
-    res = T_MovePlane(&mut GAME, 
+    res = T_MovePlane(g, 
         (*floor).sector,
         (*floor).speed,
         (*floor).floordestheight,
@@ -123,8 +123,8 @@ pub unsafe extern "C" fn T_MoveFloor(mut floor: *mut floormove_t) {
         0 as ::core::ffi::c_int,
         (*floor).direction,
     );
-    if GAME.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
-        S_StartSound(&mut GAME, 
+    if g.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
+        S_StartSound(g, 
             &raw mut (*(*floor).sector).soundorg as *mut ::core::ffi::c_void,
             sfx_stnmov as ::core::ffi::c_int,
         );
@@ -149,7 +149,7 @@ pub unsafe extern "C" fn T_MoveFloor(mut floor: *mut floormove_t) {
             }
         }
         P_RemoveThinker(&raw mut (*floor).thinker);
-        S_StartSound(&mut GAME, 
+        S_StartSound(g, 
             &raw mut (*(*floor).sector).soundorg as *mut ::core::ffi::c_void,
             sfx_pstop as ::core::ffi::c_int,
         );
@@ -185,10 +185,10 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
         P_AddThinker(g, &raw mut (*floor).thinker);
         (*sec).specialdata = floor as *mut ::core::ffi::c_void;
         (*floor).thinker.function.acp1 = ::core::mem::transmute::<
-            Option<unsafe extern "C" fn(*mut floormove_t) -> ()>,
+            Option<unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> ()>,
             actionf_p1,
         >(Some(
-            T_MoveFloor as unsafe extern "C" fn(*mut floormove_t) -> (),
+            T_MoveFloor as unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> (),
         ));
         (*floor).type_0 = floortype;
         (*floor).crush = false_0 as boolean;
@@ -394,10 +394,10 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
         P_AddThinker(g, &raw mut (*floor).thinker);
         (*sec).specialdata = floor as *mut ::core::ffi::c_void;
         (*floor).thinker.function.acp1 = ::core::mem::transmute::<
-            Option<unsafe extern "C" fn(*mut floormove_t) -> ()>,
+            Option<unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> ()>,
             actionf_p1,
         >(Some(
-            T_MoveFloor as unsafe extern "C" fn(*mut floormove_t) -> (),
+            T_MoveFloor as unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> (),
         ));
         (*floor).direction = 1 as ::core::ffi::c_int;
         (*floor).sector = sec;
@@ -444,10 +444,10 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
                                 (*sec).specialdata = floor as *mut ::core::ffi::c_void;
                                 (*floor).thinker.function.acp1 =
                                     ::core::mem::transmute::<
-                                        Option<unsafe extern "C" fn(*mut floormove_t) -> ()>,
+                                        Option<unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> ()>,
                                         actionf_p1,
                                     >(Some(
-                                        T_MoveFloor as unsafe extern "C" fn(*mut floormove_t) -> (),
+                                        T_MoveFloor as unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> (),
                                     ));
                                 (*floor).direction = 1 as ::core::ffi::c_int;
                                 (*floor).sector = sec;

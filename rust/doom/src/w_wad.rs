@@ -172,7 +172,7 @@ pub unsafe extern "C" fn W_AddFile(g: &mut GameState, mut filename: *mut ::core:
         );
         newnumlumps += 1;
     } else {
-        W_Read(
+        W_Read(g, 
             wad_file,
             0 as ::core::ffi::c_uint,
             &raw mut header as *mut ::core::ffi::c_void,
@@ -208,7 +208,7 @@ pub unsafe extern "C" fn W_AddFile(g: &mut GameState, mut filename: *mut ::core:
             PU_STATIC as ::core::ffi::c_int,
             ::core::ptr::null_mut::<::core::ffi::c_void>(),
         ) as *mut filelump_t;
-        W_Read(
+        W_Read(g, 
             wad_file,
             header.infotableofs as ::core::ffi::c_uint,
             fileinfo as *mut ::core::ffi::c_void,
@@ -323,7 +323,7 @@ pub unsafe extern "C" fn W_ReadLump(g: &mut GameState,
     }
     l = g.w_wad.lumpinfo.offset(lump as isize);
     I_BeginRead();
-    c = W_Read(
+    c = W_Read(g, 
         (*l).wad_file,
         (*l).position as ::core::ffi::c_uint,
         dest,

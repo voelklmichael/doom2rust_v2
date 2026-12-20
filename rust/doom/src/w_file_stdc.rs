@@ -1,5 +1,5 @@
 use crate::types::*;
-use crate::src::game::GAME;
+use crate::src::game::{GameState};
 use crate::src::m_misc::{M_FileLength};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 extern "C" {
@@ -20,14 +20,14 @@ extern "C" {
         __whence: ::core::ffi::c_int,
     ) -> ::core::ffi::c_int;
 }
-unsafe extern "C" fn W_StdC_OpenFile(mut path: *mut ::core::ffi::c_char) -> *mut wad_file_t {
+unsafe extern "C" fn W_StdC_OpenFile(g: &mut GameState, mut path: *mut ::core::ffi::c_char) -> *mut wad_file_t {
     let mut result: *mut stdc_wad_file_t = ::core::ptr::null_mut::<stdc_wad_file_t>();
     let mut fstream: *mut FILE = ::core::ptr::null_mut::<FILE>();
     fstream = fopen(path, b"rb\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
     if fstream.is_null() {
         return ::core::ptr::null_mut::<wad_file_t>();
     }
-    result = Z_Malloc(&mut GAME, 
+    result = Z_Malloc(g, 
         ::core::mem::size_of::<stdc_wad_file_t>() as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -38,14 +38,14 @@ unsafe extern "C" fn W_StdC_OpenFile(mut path: *mut ::core::ffi::c_char) -> *mut
     (*result).fstream = fstream;
     return &raw mut (*result).wad;
 }
-unsafe extern "C" fn W_StdC_CloseFile(mut wad: *mut wad_file_t) {
+unsafe extern "C" fn W_StdC_CloseFile(g: &mut GameState, mut wad: *mut wad_file_t) {
     let mut stdc_wad: *mut stdc_wad_file_t = ::core::ptr::null_mut::<stdc_wad_file_t>();
     stdc_wad = wad as *mut stdc_wad_file_t;
     fclose((*stdc_wad).fstream);
-    Z_Free(&mut GAME, stdc_wad as *mut ::core::ffi::c_void);
+    Z_Free(g, stdc_wad as *mut ::core::ffi::c_void);
 }
 #[no_mangle]
-pub unsafe extern "C" fn W_StdC_Read(
+pub unsafe extern "C" fn W_StdC_Read(g: &mut GameState, 
     mut wad: *mut wad_file_t,
     mut offset: ::core::ffi::c_uint,
     mut buffer: *mut ::core::ffi::c_void,
@@ -62,12 +62,12 @@ pub unsafe extern "C" fn W_StdC_Read(
 pub static mut stdc_wad_file: wad_file_class_t = unsafe {
     wad_file_class_t {
         OpenFile: Some(
-            W_StdC_OpenFile as unsafe extern "C" fn(*mut ::core::ffi::c_char) -> *mut wad_file_t,
+            W_StdC_OpenFile as unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_char) -> *mut wad_file_t,
         ),
-        CloseFile: Some(W_StdC_CloseFile as unsafe extern "C" fn(*mut wad_file_t) -> ()),
+        CloseFile: Some(W_StdC_CloseFile as unsafe extern "C" fn(&mut GameState, *mut wad_file_t) -> ()),
         Read: Some(
             W_StdC_Read
-                as unsafe extern "C" fn(
+                as unsafe extern "C" fn(&mut GameState, 
                     *mut wad_file_t,
                     ::core::ffi::c_uint,
                     *mut ::core::ffi::c_void,

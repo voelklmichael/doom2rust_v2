@@ -3,7 +3,7 @@ use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::p_pspr::{bulletslope};
 use crate::src::p_setup::{bmapheight, bmaporgx, bmaporgy, bmapwidth, playerstarts};
 use crate::src::r_main::{R_PointInSubsector};
-use crate::src::game::{GAME, GameState};
+use crate::src::game::{GameState};
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
 }
@@ -288,7 +288,7 @@ pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, mut thing: *mut m
 pub unsafe extern "C" fn P_BlockLinesIterator(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
-    mut func: Option<unsafe extern "C" fn(*mut line_t) -> boolean>,
+    mut func: Option<unsafe extern "C" fn(&mut GameState, *mut line_t) -> boolean>,
 ) -> boolean {
     let mut offset: ::core::ffi::c_int = 0;
     let mut list: *mut ::core::ffi::c_short = ::core::ptr::null_mut::<::core::ffi::c_short>();
@@ -307,7 +307,7 @@ pub unsafe extern "C" fn P_BlockLinesIterator(g: &mut GameState,
         ld = g.p_setup.lines.offset(*list as isize) as *mut line_t;
         if !((*ld).validcount == g.r_main.validcount) {
             (*ld).validcount = g.r_main.validcount;
-            if func.expect("non-null function pointer")(ld) == 0 {
+            if func.expect("non-null function pointer")(g, ld) == 0 {
                 return false_0 as boolean;
             }
         }
@@ -319,7 +319,7 @@ pub unsafe extern "C" fn P_BlockLinesIterator(g: &mut GameState,
 pub unsafe extern "C" fn P_BlockThingsIterator(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
-    mut func: Option<unsafe extern "C" fn(*mut mobj_t) -> boolean>,
+    mut func: Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> boolean>,
 ) -> boolean {
     let mut mobj: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     if x < 0 as ::core::ffi::c_int
@@ -331,7 +331,7 @@ pub unsafe extern "C" fn P_BlockThingsIterator(g: &mut GameState,
     }
     mobj = *g.p_setup.blocklinks.offset((y * bmapwidth + x) as isize);
     while !mobj.is_null() {
-        if func.expect("non-null function pointer")(mobj) == 0 {
+        if func.expect("non-null function pointer")(g, mobj) == 0 {
             return false_0 as boolean;
         }
         mobj = (*mobj).bnext as *mut mobj_t;
@@ -339,7 +339,7 @@ pub unsafe extern "C" fn P_BlockThingsIterator(g: &mut GameState,
     return true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn PIT_AddLineIntercepts(mut ld: *mut line_t) -> boolean {
+pub unsafe extern "C" fn PIT_AddLineIntercepts(g: &mut GameState, mut ld: *mut line_t) -> boolean {
     let mut s1: ::core::ffi::c_int = 0;
     let mut s2: ::core::ffi::c_int = 0;
     let mut frac: fixed_t = 0;
@@ -349,41 +349,41 @@ pub unsafe extern "C" fn PIT_AddLineIntercepts(mut ld: *mut line_t) -> boolean {
         dx: 0,
         dy: 0,
     };
-    if GAME.p_maputl.trace.dx > FRACUNIT * 16 as ::core::ffi::c_int
-        || GAME.p_maputl.trace.dy > FRACUNIT * 16 as ::core::ffi::c_int
-        || GAME.p_maputl.trace.dx < -FRACUNIT * 16 as ::core::ffi::c_int
-        || GAME.p_maputl.trace.dy < -FRACUNIT * 16 as ::core::ffi::c_int
+    if g.p_maputl.trace.dx > FRACUNIT * 16 as ::core::ffi::c_int
+        || g.p_maputl.trace.dy > FRACUNIT * 16 as ::core::ffi::c_int
+        || g.p_maputl.trace.dx < -FRACUNIT * 16 as ::core::ffi::c_int
+        || g.p_maputl.trace.dy < -FRACUNIT * 16 as ::core::ffi::c_int
     {
-        s1 = P_PointOnDivlineSide((*(*ld).v1).x, (*(*ld).v1).y, &raw mut GAME.p_maputl.trace);
-        s2 = P_PointOnDivlineSide((*(*ld).v2).x, (*(*ld).v2).y, &raw mut GAME.p_maputl.trace);
+        s1 = P_PointOnDivlineSide((*(*ld).v1).x, (*(*ld).v1).y, &raw mut g.p_maputl.trace);
+        s2 = P_PointOnDivlineSide((*(*ld).v2).x, (*(*ld).v2).y, &raw mut g.p_maputl.trace);
     } else {
-        s1 = P_PointOnLineSide(GAME.p_maputl.trace.x, GAME.p_maputl.trace.y, ld);
-        s2 = P_PointOnLineSide(GAME.p_maputl.trace.x + GAME.p_maputl.trace.dx, GAME.p_maputl.trace.y + GAME.p_maputl.trace.dy, ld);
+        s1 = P_PointOnLineSide(g.p_maputl.trace.x, g.p_maputl.trace.y, ld);
+        s2 = P_PointOnLineSide(g.p_maputl.trace.x + g.p_maputl.trace.dx, g.p_maputl.trace.y + g.p_maputl.trace.dy, ld);
     }
     if s1 == s2 {
         return true_0 as boolean;
     }
     P_MakeDivline(ld, &raw mut dl);
-    frac = P_InterceptVector(&raw mut GAME.p_maputl.trace, &raw mut dl);
+    frac = P_InterceptVector(&raw mut g.p_maputl.trace, &raw mut dl);
     if frac < 0 as ::core::ffi::c_int {
         return true_0 as boolean;
     }
-    if GAME.p_maputl.earlyout != 0 && frac < FRACUNIT && (*ld).backsector.is_null() {
+    if g.p_maputl.earlyout != 0 && frac < FRACUNIT && (*ld).backsector.is_null() {
         return false_0 as boolean;
     }
-    (*GAME.p_maputl.intercept_p).frac = frac;
-    (*GAME.p_maputl.intercept_p).isaline = true_0 as boolean;
-    (*GAME.p_maputl.intercept_p).d.line = ld;
+    (*g.p_maputl.intercept_p).frac = frac;
+    (*g.p_maputl.intercept_p).isaline = true_0 as boolean;
+    (*g.p_maputl.intercept_p).d.line = ld;
     InterceptsOverrun(
-        GAME.p_maputl.intercept_p.offset_from(&raw mut GAME.p_maputl.intercepts as *mut intercept_t) as ::core::ffi::c_long
+        g.p_maputl.intercept_p.offset_from(&raw mut g.p_maputl.intercepts as *mut intercept_t) as ::core::ffi::c_long
             as ::core::ffi::c_int,
-        GAME.p_maputl.intercept_p,
+        g.p_maputl.intercept_p,
     );
-    GAME.p_maputl.intercept_p = GAME.p_maputl.intercept_p.offset(1);
+    g.p_maputl.intercept_p = g.p_maputl.intercept_p.offset(1);
     return true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn PIT_AddThingIntercepts(mut thing: *mut mobj_t) -> boolean {
+pub unsafe extern "C" fn PIT_AddThingIntercepts(g: &mut GameState, mut thing: *mut mobj_t) -> boolean {
     let mut x1: fixed_t = 0;
     let mut y1: fixed_t = 0;
     let mut x2: fixed_t = 0;
@@ -399,7 +399,7 @@ pub unsafe extern "C" fn PIT_AddThingIntercepts(mut thing: *mut mobj_t) -> boole
     };
     let mut frac: fixed_t = 0;
     tracepositive =
-        (GAME.p_maputl.trace.dx ^ GAME.p_maputl.trace.dy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
+        (g.p_maputl.trace.dx ^ g.p_maputl.trace.dy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
     if tracepositive != 0 {
         x1 = (*thing).x - (*thing).radius;
         y1 = (*thing).y + (*thing).radius;
@@ -411,8 +411,8 @@ pub unsafe extern "C" fn PIT_AddThingIntercepts(mut thing: *mut mobj_t) -> boole
         x2 = (*thing).x + (*thing).radius;
         y2 = (*thing).y + (*thing).radius;
     }
-    s1 = P_PointOnDivlineSide(x1, y1, &raw mut GAME.p_maputl.trace);
-    s2 = P_PointOnDivlineSide(x2, y2, &raw mut GAME.p_maputl.trace);
+    s1 = P_PointOnDivlineSide(x1, y1, &raw mut g.p_maputl.trace);
+    s2 = P_PointOnDivlineSide(x2, y2, &raw mut g.p_maputl.trace);
     if s1 == s2 {
         return true_0 as boolean;
     }
@@ -420,19 +420,19 @@ pub unsafe extern "C" fn PIT_AddThingIntercepts(mut thing: *mut mobj_t) -> boole
     dl.y = y1;
     dl.dx = x2 - x1;
     dl.dy = y2 - y1;
-    frac = P_InterceptVector(&raw mut GAME.p_maputl.trace, &raw mut dl);
+    frac = P_InterceptVector(&raw mut g.p_maputl.trace, &raw mut dl);
     if frac < 0 as ::core::ffi::c_int {
         return true_0 as boolean;
     }
-    (*GAME.p_maputl.intercept_p).frac = frac;
-    (*GAME.p_maputl.intercept_p).isaline = false_0 as boolean;
-    (*GAME.p_maputl.intercept_p).d.thing = thing;
+    (*g.p_maputl.intercept_p).frac = frac;
+    (*g.p_maputl.intercept_p).isaline = false_0 as boolean;
+    (*g.p_maputl.intercept_p).d.thing = thing;
     InterceptsOverrun(
-        GAME.p_maputl.intercept_p.offset_from(&raw mut GAME.p_maputl.intercepts as *mut intercept_t) as ::core::ffi::c_long
+        g.p_maputl.intercept_p.offset_from(&raw mut g.p_maputl.intercepts as *mut intercept_t) as ::core::ffi::c_long
             as ::core::ffi::c_int,
-        GAME.p_maputl.intercept_p,
+        g.p_maputl.intercept_p,
     );
-    GAME.p_maputl.intercept_p = GAME.p_maputl.intercept_p.offset(1);
+    g.p_maputl.intercept_p = g.p_maputl.intercept_p.offset(1);
     return true_0 as boolean;
 }
 #[no_mangle]
@@ -465,7 +465,7 @@ pub unsafe extern "C" fn P_TraverseIntercepts(g: &mut GameState,
         if dist > maxfrac {
             return true_0 as boolean;
         }
-        if func.expect("non-null function pointer")(in_0) == 0 {
+        if func.expect("non-null function pointer")(g, in_0) == 0 {
             return false_0 as boolean;
         }
         (*in_0).frac = INT_MAX as fixed_t;
@@ -652,7 +652,7 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
     mut x2: fixed_t,
     mut y2: fixed_t,
     mut flags: ::core::ffi::c_int,
-    mut trav: Option<unsafe extern "C" fn(*mut intercept_t) -> boolean>,
+    mut trav: Option<unsafe extern "C" fn(&mut GameState, *mut intercept_t) -> boolean>,
 ) -> boolean {
     let mut xt1: fixed_t = 0;
     let mut yt1: fixed_t = 0;
@@ -749,7 +749,7 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
             if P_BlockLinesIterator(g, 
                 mapx,
                 mapy,
-                Some(PIT_AddLineIntercepts as unsafe extern "C" fn(*mut line_t) -> boolean),
+                Some(PIT_AddLineIntercepts as unsafe extern "C" fn(&mut GameState, *mut line_t) -> boolean),
             ) == 0
             {
                 return false_0 as boolean;
@@ -759,7 +759,7 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
             if P_BlockThingsIterator(g, 
                 mapx,
                 mapy,
-                Some(PIT_AddThingIntercepts as unsafe extern "C" fn(*mut mobj_t) -> boolean),
+                Some(PIT_AddThingIntercepts as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> boolean),
             ) == 0
             {
                 return false_0 as boolean;

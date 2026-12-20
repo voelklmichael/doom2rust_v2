@@ -20,7 +20,7 @@ use crate::types::{
     patch_t,
     size_t,
 };
-use crate::src::game::{GAME, GameState};
+use crate::src::game::{GameState};
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -39,33 +39,33 @@ unsafe fn dc_src(g: &mut GameState, i: isize) -> byte {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn R_DrawColumn() {
+pub unsafe extern "C" fn R_DrawColumn(g: &mut GameState) {
     let mut count: ::core::ffi::c_int = 0;
     let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut frac: fixed_t = 0;
     let mut fracstep: fixed_t = 0;
-    count = GAME.r_draw.dc_yh - GAME.r_draw.dc_yl;
+    count = g.r_draw.dc_yh - g.r_draw.dc_yl;
     if count < 0 as ::core::ffi::c_int {
         return;
     }
-    if GAME.r_draw.dc_x as ::core::ffi::c_uint >= SCREENWIDTH as ::core::ffi::c_uint
-        || GAME.r_draw.dc_yl < 0 as ::core::ffi::c_int
-        || GAME.r_draw.dc_yh >= SCREENHEIGHT
+    if g.r_draw.dc_x as ::core::ffi::c_uint >= SCREENWIDTH as ::core::ffi::c_uint
+        || g.r_draw.dc_yl < 0 as ::core::ffi::c_int
+        || g.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(GAME.alias(), 
+        I_Error(g.alias(), 
             b"R_DrawColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
-            GAME.r_draw.dc_yl,
-            GAME.r_draw.dc_yh,
-            GAME.r_draw.dc_x,
+            g.r_draw.dc_yl,
+            g.r_draw.dc_yh,
+            g.r_draw.dc_x,
         );
     }
-    dest = GAME.r_draw.ylookup[GAME.r_draw.dc_yl as usize].offset(GAME.r_draw.columnofs[GAME.r_draw.dc_x as usize] as isize);
-    fracstep = GAME.r_draw.dc_iscale;
-    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - GAME.r_main.centery as fixed_t) * fracstep;
+    dest = g.r_draw.ylookup[g.r_draw.dc_yl as usize].offset(g.r_draw.columnofs[g.r_draw.dc_x as usize] as isize);
+    fracstep = g.r_draw.dc_iscale;
+    frac = g.r_draw.dc_texturemid + (g.r_draw.dc_yl as fixed_t - g.r_main.centery as fixed_t) * fracstep;
     loop {
         *dest =
-            *GAME.r_draw.dc_colormap.offset(dc_src(&mut GAME, 
+            *g.r_draw.dc_colormap.offset(dc_src(g, 
                 (frac as ::core::ffi::c_int >> FRACBITS & 127 as ::core::ffi::c_int) as isize,
             ) as isize) as byte;
         dest = dest.offset(SCREENWIDTH as isize);
@@ -78,38 +78,38 @@ pub unsafe extern "C" fn R_DrawColumn() {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn R_DrawColumnLow() {
+pub unsafe extern "C" fn R_DrawColumnLow(g: &mut GameState) {
     let mut count: ::core::ffi::c_int = 0;
     let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut dest2: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut frac: fixed_t = 0;
     let mut fracstep: fixed_t = 0;
     let mut x: ::core::ffi::c_int = 0;
-    count = GAME.r_draw.dc_yh - GAME.r_draw.dc_yl;
+    count = g.r_draw.dc_yh - g.r_draw.dc_yl;
     if count < 0 as ::core::ffi::c_int {
         return;
     }
-    if GAME.r_draw.dc_x as ::core::ffi::c_uint >= SCREENWIDTH as ::core::ffi::c_uint
-        || GAME.r_draw.dc_yl < 0 as ::core::ffi::c_int
-        || GAME.r_draw.dc_yh >= SCREENHEIGHT
+    if g.r_draw.dc_x as ::core::ffi::c_uint >= SCREENWIDTH as ::core::ffi::c_uint
+        || g.r_draw.dc_yl < 0 as ::core::ffi::c_int
+        || g.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(GAME.alias(), 
+        I_Error(g.alias(), 
             b"R_DrawColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
-            GAME.r_draw.dc_yl,
-            GAME.r_draw.dc_yh,
-            GAME.r_draw.dc_x,
+            g.r_draw.dc_yl,
+            g.r_draw.dc_yh,
+            g.r_draw.dc_x,
         );
     }
-    x = GAME.r_draw.dc_x << 1 as ::core::ffi::c_int;
-    dest = GAME.r_draw.ylookup[GAME.r_draw.dc_yl as usize].offset(GAME.r_draw.columnofs[x as usize] as isize);
+    x = g.r_draw.dc_x << 1 as ::core::ffi::c_int;
+    dest = g.r_draw.ylookup[g.r_draw.dc_yl as usize].offset(g.r_draw.columnofs[x as usize] as isize);
     dest2 =
-        GAME.r_draw.ylookup[GAME.r_draw.dc_yl as usize].offset(GAME.r_draw.columnofs[(x + 1 as ::core::ffi::c_int) as usize] as isize);
-    fracstep = GAME.r_draw.dc_iscale;
-    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - GAME.r_main.centery as fixed_t) * fracstep;
+        g.r_draw.ylookup[g.r_draw.dc_yl as usize].offset(g.r_draw.columnofs[(x + 1 as ::core::ffi::c_int) as usize] as isize);
+    fracstep = g.r_draw.dc_iscale;
+    frac = g.r_draw.dc_texturemid + (g.r_draw.dc_yl as fixed_t - g.r_main.centery as fixed_t) * fracstep;
     loop {
         *dest =
-            *GAME.r_draw.dc_colormap.offset(dc_src(&mut GAME, 
+            *g.r_draw.dc_colormap.offset(dc_src(g, 
                 (frac as ::core::ffi::c_int >> FRACBITS & 127 as ::core::ffi::c_int) as isize,
             ) as isize) as byte;
         *dest2 = *dest;
@@ -124,45 +124,45 @@ pub unsafe extern "C" fn R_DrawColumnLow() {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn R_DrawFuzzColumn() {
+pub unsafe extern "C" fn R_DrawFuzzColumn(g: &mut GameState) {
     let mut count: ::core::ffi::c_int = 0;
     let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut frac: fixed_t = 0;
     let mut fracstep: fixed_t = 0;
-    if GAME.r_draw.dc_yl == 0 {
-        GAME.r_draw.dc_yl = 1 as ::core::ffi::c_int;
+    if g.r_draw.dc_yl == 0 {
+        g.r_draw.dc_yl = 1 as ::core::ffi::c_int;
     }
-    if GAME.r_draw.dc_yh == GAME.r_draw.viewheight - 1 as ::core::ffi::c_int {
-        GAME.r_draw.dc_yh = GAME.r_draw.viewheight - 2 as ::core::ffi::c_int;
+    if g.r_draw.dc_yh == g.r_draw.viewheight - 1 as ::core::ffi::c_int {
+        g.r_draw.dc_yh = g.r_draw.viewheight - 2 as ::core::ffi::c_int;
     }
-    count = GAME.r_draw.dc_yh - GAME.r_draw.dc_yl;
+    count = g.r_draw.dc_yh - g.r_draw.dc_yl;
     if count < 0 as ::core::ffi::c_int {
         return;
     }
-    if GAME.r_draw.dc_x as ::core::ffi::c_uint >= SCREENWIDTH as ::core::ffi::c_uint
-        || GAME.r_draw.dc_yl < 0 as ::core::ffi::c_int
-        || GAME.r_draw.dc_yh >= SCREENHEIGHT
+    if g.r_draw.dc_x as ::core::ffi::c_uint >= SCREENWIDTH as ::core::ffi::c_uint
+        || g.r_draw.dc_yl < 0 as ::core::ffi::c_int
+        || g.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(GAME.alias(), 
+        I_Error(g.alias(), 
             b"R_DrawFuzzColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
-            GAME.r_draw.dc_yl,
-            GAME.r_draw.dc_yh,
-            GAME.r_draw.dc_x,
+            g.r_draw.dc_yl,
+            g.r_draw.dc_yh,
+            g.r_draw.dc_x,
         );
     }
-    dest = GAME.r_draw.ylookup[GAME.r_draw.dc_yl as usize].offset(GAME.r_draw.columnofs[GAME.r_draw.dc_x as usize] as isize);
-    fracstep = GAME.r_draw.dc_iscale;
-    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - GAME.r_main.centery as fixed_t) * fracstep;
+    dest = g.r_draw.ylookup[g.r_draw.dc_yl as usize].offset(g.r_draw.columnofs[g.r_draw.dc_x as usize] as isize);
+    fracstep = g.r_draw.dc_iscale;
+    frac = g.r_draw.dc_texturemid + (g.r_draw.dc_yl as fixed_t - g.r_main.centery as fixed_t) * fracstep;
     loop {
-        *dest = *GAME.r_data.colormaps.offset(
+        *dest = *g.r_data.colormaps.offset(
             (6 as ::core::ffi::c_int * 256 as ::core::ffi::c_int
-                + *dest.offset(GAME.r_draw.fuzzoffset[GAME.r_draw.fuzzpos as usize] as isize) as ::core::ffi::c_int)
+                + *dest.offset(g.r_draw.fuzzoffset[g.r_draw.fuzzpos as usize] as isize) as ::core::ffi::c_int)
                 as isize,
         ) as byte;
-        GAME.r_draw.fuzzpos += 1;
-        if GAME.r_draw.fuzzpos == FUZZTABLE {
-            GAME.r_draw.fuzzpos = 0 as ::core::ffi::c_int;
+        g.r_draw.fuzzpos += 1;
+        if g.r_draw.fuzzpos == FUZZTABLE {
+            g.r_draw.fuzzpos = 0 as ::core::ffi::c_int;
         }
         dest = dest.offset(SCREENWIDTH as isize);
         frac += fracstep;
@@ -174,55 +174,55 @@ pub unsafe extern "C" fn R_DrawFuzzColumn() {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn R_DrawFuzzColumnLow() {
+pub unsafe extern "C" fn R_DrawFuzzColumnLow(g: &mut GameState) {
     let mut count: ::core::ffi::c_int = 0;
     let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut dest2: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut frac: fixed_t = 0;
     let mut fracstep: fixed_t = 0;
     let mut x: ::core::ffi::c_int = 0;
-    if GAME.r_draw.dc_yl == 0 {
-        GAME.r_draw.dc_yl = 1 as ::core::ffi::c_int;
+    if g.r_draw.dc_yl == 0 {
+        g.r_draw.dc_yl = 1 as ::core::ffi::c_int;
     }
-    if GAME.r_draw.dc_yh == GAME.r_draw.viewheight - 1 as ::core::ffi::c_int {
-        GAME.r_draw.dc_yh = GAME.r_draw.viewheight - 2 as ::core::ffi::c_int;
+    if g.r_draw.dc_yh == g.r_draw.viewheight - 1 as ::core::ffi::c_int {
+        g.r_draw.dc_yh = g.r_draw.viewheight - 2 as ::core::ffi::c_int;
     }
-    count = GAME.r_draw.dc_yh - GAME.r_draw.dc_yl;
+    count = g.r_draw.dc_yh - g.r_draw.dc_yl;
     if count < 0 as ::core::ffi::c_int {
         return;
     }
-    x = GAME.r_draw.dc_x << 1 as ::core::ffi::c_int;
+    x = g.r_draw.dc_x << 1 as ::core::ffi::c_int;
     if x as ::core::ffi::c_uint >= SCREENWIDTH as ::core::ffi::c_uint
-        || GAME.r_draw.dc_yl < 0 as ::core::ffi::c_int
-        || GAME.r_draw.dc_yh >= SCREENHEIGHT
+        || g.r_draw.dc_yl < 0 as ::core::ffi::c_int
+        || g.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(GAME.alias(), 
+        I_Error(g.alias(), 
             b"R_DrawFuzzColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
-            GAME.r_draw.dc_yl,
-            GAME.r_draw.dc_yh,
-            GAME.r_draw.dc_x,
+            g.r_draw.dc_yl,
+            g.r_draw.dc_yh,
+            g.r_draw.dc_x,
         );
     }
-    dest = GAME.r_draw.ylookup[GAME.r_draw.dc_yl as usize].offset(GAME.r_draw.columnofs[x as usize] as isize);
+    dest = g.r_draw.ylookup[g.r_draw.dc_yl as usize].offset(g.r_draw.columnofs[x as usize] as isize);
     dest2 =
-        GAME.r_draw.ylookup[GAME.r_draw.dc_yl as usize].offset(GAME.r_draw.columnofs[(x + 1 as ::core::ffi::c_int) as usize] as isize);
-    fracstep = GAME.r_draw.dc_iscale;
-    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - GAME.r_main.centery as fixed_t) * fracstep;
+        g.r_draw.ylookup[g.r_draw.dc_yl as usize].offset(g.r_draw.columnofs[(x + 1 as ::core::ffi::c_int) as usize] as isize);
+    fracstep = g.r_draw.dc_iscale;
+    frac = g.r_draw.dc_texturemid + (g.r_draw.dc_yl as fixed_t - g.r_main.centery as fixed_t) * fracstep;
     loop {
-        *dest = *GAME.r_data.colormaps.offset(
+        *dest = *g.r_data.colormaps.offset(
             (6 as ::core::ffi::c_int * 256 as ::core::ffi::c_int
-                + *dest.offset(GAME.r_draw.fuzzoffset[GAME.r_draw.fuzzpos as usize] as isize) as ::core::ffi::c_int)
+                + *dest.offset(g.r_draw.fuzzoffset[g.r_draw.fuzzpos as usize] as isize) as ::core::ffi::c_int)
                 as isize,
         ) as byte;
-        *dest2 = *GAME.r_data.colormaps.offset(
+        *dest2 = *g.r_data.colormaps.offset(
             (6 as ::core::ffi::c_int * 256 as ::core::ffi::c_int
-                + *dest2.offset(GAME.r_draw.fuzzoffset[GAME.r_draw.fuzzpos as usize] as isize) as ::core::ffi::c_int)
+                + *dest2.offset(g.r_draw.fuzzoffset[g.r_draw.fuzzpos as usize] as isize) as ::core::ffi::c_int)
                 as isize,
         ) as byte;
-        GAME.r_draw.fuzzpos += 1;
-        if GAME.r_draw.fuzzpos == FUZZTABLE {
-            GAME.r_draw.fuzzpos = 0 as ::core::ffi::c_int;
+        g.r_draw.fuzzpos += 1;
+        if g.r_draw.fuzzpos == FUZZTABLE {
+            g.r_draw.fuzzpos = 0 as ::core::ffi::c_int;
         }
         dest = dest.offset(SCREENWIDTH as isize);
         dest2 = dest2.offset(SCREENWIDTH as isize);
@@ -235,33 +235,33 @@ pub unsafe extern "C" fn R_DrawFuzzColumnLow() {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn R_DrawTranslatedColumn() {
+pub unsafe extern "C" fn R_DrawTranslatedColumn(g: &mut GameState) {
     let mut count: ::core::ffi::c_int = 0;
     let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut frac: fixed_t = 0;
     let mut fracstep: fixed_t = 0;
-    count = GAME.r_draw.dc_yh - GAME.r_draw.dc_yl;
+    count = g.r_draw.dc_yh - g.r_draw.dc_yl;
     if count < 0 as ::core::ffi::c_int {
         return;
     }
-    if GAME.r_draw.dc_x as ::core::ffi::c_uint >= SCREENWIDTH as ::core::ffi::c_uint
-        || GAME.r_draw.dc_yl < 0 as ::core::ffi::c_int
-        || GAME.r_draw.dc_yh >= SCREENHEIGHT
+    if g.r_draw.dc_x as ::core::ffi::c_uint >= SCREENWIDTH as ::core::ffi::c_uint
+        || g.r_draw.dc_yl < 0 as ::core::ffi::c_int
+        || g.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(GAME.alias(), 
+        I_Error(g.alias(), 
             b"R_DrawColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
-            GAME.r_draw.dc_yl,
-            GAME.r_draw.dc_yh,
-            GAME.r_draw.dc_x,
+            g.r_draw.dc_yl,
+            g.r_draw.dc_yh,
+            g.r_draw.dc_x,
         );
     }
-    dest = GAME.r_draw.ylookup[GAME.r_draw.dc_yl as usize].offset(GAME.r_draw.columnofs[GAME.r_draw.dc_x as usize] as isize);
-    fracstep = GAME.r_draw.dc_iscale;
-    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - GAME.r_main.centery as fixed_t) * fracstep;
+    dest = g.r_draw.ylookup[g.r_draw.dc_yl as usize].offset(g.r_draw.columnofs[g.r_draw.dc_x as usize] as isize);
+    fracstep = g.r_draw.dc_iscale;
+    frac = g.r_draw.dc_texturemid + (g.r_draw.dc_yl as fixed_t - g.r_main.centery as fixed_t) * fracstep;
     loop {
-        *dest = *GAME.r_draw.dc_colormap.offset(
-            *GAME.r_draw.dc_translation.offset(dc_src(&mut GAME, (frac >> FRACBITS) as isize) as isize)
+        *dest = *g.r_draw.dc_colormap.offset(
+            *g.r_draw.dc_translation.offset(dc_src(g, (frac >> FRACBITS) as isize) as isize)
                 as isize,
         ) as byte;
         dest = dest.offset(SCREENWIDTH as isize);
@@ -274,42 +274,42 @@ pub unsafe extern "C" fn R_DrawTranslatedColumn() {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn R_DrawTranslatedColumnLow() {
+pub unsafe extern "C" fn R_DrawTranslatedColumnLow(g: &mut GameState) {
     let mut count: ::core::ffi::c_int = 0;
     let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut dest2: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut frac: fixed_t = 0;
     let mut fracstep: fixed_t = 0;
     let mut x: ::core::ffi::c_int = 0;
-    count = GAME.r_draw.dc_yh - GAME.r_draw.dc_yl;
+    count = g.r_draw.dc_yh - g.r_draw.dc_yl;
     if count < 0 as ::core::ffi::c_int {
         return;
     }
-    x = GAME.r_draw.dc_x << 1 as ::core::ffi::c_int;
+    x = g.r_draw.dc_x << 1 as ::core::ffi::c_int;
     if x as ::core::ffi::c_uint >= SCREENWIDTH as ::core::ffi::c_uint
-        || GAME.r_draw.dc_yl < 0 as ::core::ffi::c_int
-        || GAME.r_draw.dc_yh >= SCREENHEIGHT
+        || g.r_draw.dc_yl < 0 as ::core::ffi::c_int
+        || g.r_draw.dc_yh >= SCREENHEIGHT
     {
-        I_Error(GAME.alias(), 
+        I_Error(g.alias(), 
             b"R_DrawColumn: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
-            GAME.r_draw.dc_yl,
-            GAME.r_draw.dc_yh,
+            g.r_draw.dc_yl,
+            g.r_draw.dc_yh,
             x,
         );
     }
-    dest = GAME.r_draw.ylookup[GAME.r_draw.dc_yl as usize].offset(GAME.r_draw.columnofs[x as usize] as isize);
+    dest = g.r_draw.ylookup[g.r_draw.dc_yl as usize].offset(g.r_draw.columnofs[x as usize] as isize);
     dest2 =
-        GAME.r_draw.ylookup[GAME.r_draw.dc_yl as usize].offset(GAME.r_draw.columnofs[(x + 1 as ::core::ffi::c_int) as usize] as isize);
-    fracstep = GAME.r_draw.dc_iscale;
-    frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - GAME.r_main.centery as fixed_t) * fracstep;
+        g.r_draw.ylookup[g.r_draw.dc_yl as usize].offset(g.r_draw.columnofs[(x + 1 as ::core::ffi::c_int) as usize] as isize);
+    fracstep = g.r_draw.dc_iscale;
+    frac = g.r_draw.dc_texturemid + (g.r_draw.dc_yl as fixed_t - g.r_main.centery as fixed_t) * fracstep;
     loop {
-        *dest = *GAME.r_draw.dc_colormap.offset(
-            *GAME.r_draw.dc_translation.offset(dc_src(&mut GAME, (frac >> FRACBITS) as isize) as isize)
+        *dest = *g.r_draw.dc_colormap.offset(
+            *g.r_draw.dc_translation.offset(dc_src(g, (frac >> FRACBITS) as isize) as isize)
                 as isize,
         ) as byte;
-        *dest2 = *GAME.r_draw.dc_colormap.offset(
-            *GAME.r_draw.dc_translation.offset(dc_src(&mut GAME, (frac >> FRACBITS) as isize) as isize)
+        *dest2 = *g.r_draw.dc_colormap.offset(
+            *g.r_draw.dc_translation.offset(dc_src(g, (frac >> FRACBITS) as isize) as isize)
                 as isize,
         ) as byte;
         dest = dest.offset(SCREENWIDTH as isize);
@@ -352,7 +352,7 @@ pub unsafe extern "C" fn R_InitTranslationTables(g: &mut GameState) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn R_DrawSpan() {
+pub unsafe extern "C" fn R_DrawSpan(g: &mut GameState) {
     let mut position: ::core::ffi::c_uint = 0;
     let mut step: ::core::ffi::c_uint = 0;
     let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
@@ -360,36 +360,36 @@ pub unsafe extern "C" fn R_DrawSpan() {
     let mut spot: ::core::ffi::c_int = 0;
     let mut xtemp: ::core::ffi::c_uint = 0;
     let mut ytemp: ::core::ffi::c_uint = 0;
-    if GAME.r_draw.ds_x2 < GAME.r_draw.ds_x1
-        || GAME.r_draw.ds_x1 < 0 as ::core::ffi::c_int
-        || GAME.r_draw.ds_x2 >= SCREENWIDTH
-        || GAME.r_draw.ds_y as ::core::ffi::c_uint > SCREENHEIGHT as ::core::ffi::c_uint
+    if g.r_draw.ds_x2 < g.r_draw.ds_x1
+        || g.r_draw.ds_x1 < 0 as ::core::ffi::c_int
+        || g.r_draw.ds_x2 >= SCREENWIDTH
+        || g.r_draw.ds_y as ::core::ffi::c_uint > SCREENHEIGHT as ::core::ffi::c_uint
     {
-        I_Error(GAME.alias(), 
+        I_Error(g.alias(), 
             b"R_DrawSpan: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
-            GAME.r_draw.ds_x1,
-            GAME.r_draw.ds_x2,
-            GAME.r_draw.ds_y,
+            g.r_draw.ds_x1,
+            g.r_draw.ds_x2,
+            g.r_draw.ds_y,
         );
     }
-    position = (GAME.r_draw.ds_xfrac << 10 as ::core::ffi::c_int) as ::core::ffi::c_uint
+    position = (g.r_draw.ds_xfrac << 10 as ::core::ffi::c_int) as ::core::ffi::c_uint
         & 0xffff0000 as ::core::ffi::c_uint
-        | (GAME.r_draw.ds_yfrac as ::core::ffi::c_int >> 6 as ::core::ffi::c_int & 0xffff as ::core::ffi::c_int)
+        | (g.r_draw.ds_yfrac as ::core::ffi::c_int >> 6 as ::core::ffi::c_int & 0xffff as ::core::ffi::c_int)
             as ::core::ffi::c_uint;
-    step = (GAME.r_draw.ds_xstep << 10 as ::core::ffi::c_int) as ::core::ffi::c_uint
+    step = (g.r_draw.ds_xstep << 10 as ::core::ffi::c_int) as ::core::ffi::c_uint
         & 0xffff0000 as ::core::ffi::c_uint
-        | (GAME.r_draw.ds_ystep as ::core::ffi::c_int >> 6 as ::core::ffi::c_int & 0xffff as ::core::ffi::c_int)
+        | (g.r_draw.ds_ystep as ::core::ffi::c_int >> 6 as ::core::ffi::c_int & 0xffff as ::core::ffi::c_int)
             as ::core::ffi::c_uint;
-    dest = GAME.r_draw.ylookup[GAME.r_draw.ds_y as usize].offset(GAME.r_draw.columnofs[GAME.r_draw.ds_x1 as usize] as isize);
-    count = GAME.r_draw.ds_x2 - GAME.r_draw.ds_x1;
+    dest = g.r_draw.ylookup[g.r_draw.ds_y as usize].offset(g.r_draw.columnofs[g.r_draw.ds_x1 as usize] as isize);
+    count = g.r_draw.ds_x2 - g.r_draw.ds_x1;
     loop {
         ytemp = position >> 4 as ::core::ffi::c_int & 0xfc0 as ::core::ffi::c_uint;
         xtemp = position >> 26 as ::core::ffi::c_int;
         spot = (xtemp | ytemp) as ::core::ffi::c_int;
         let fresh6 = dest;
         dest = dest.offset(1);
-        *fresh6 = *GAME.r_draw.ds_colormap.offset(*GAME.r_draw.ds_source.offset(spot as isize) as isize) as byte;
+        *fresh6 = *g.r_draw.ds_colormap.offset(*g.r_draw.ds_source.offset(spot as isize) as isize) as byte;
         position = position.wrapping_add(step);
         let fresh7 = count;
         count = count - 1;
@@ -399,7 +399,7 @@ pub unsafe extern "C" fn R_DrawSpan() {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn R_DrawSpanLow() {
+pub unsafe extern "C" fn R_DrawSpanLow(g: &mut GameState) {
     let mut position: ::core::ffi::c_uint = 0;
     let mut step: ::core::ffi::c_uint = 0;
     let mut xtemp: ::core::ffi::c_uint = 0;
@@ -407,41 +407,41 @@ pub unsafe extern "C" fn R_DrawSpanLow() {
     let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut count: ::core::ffi::c_int = 0;
     let mut spot: ::core::ffi::c_int = 0;
-    if GAME.r_draw.ds_x2 < GAME.r_draw.ds_x1
-        || GAME.r_draw.ds_x1 < 0 as ::core::ffi::c_int
-        || GAME.r_draw.ds_x2 >= SCREENWIDTH
-        || GAME.r_draw.ds_y as ::core::ffi::c_uint > SCREENHEIGHT as ::core::ffi::c_uint
+    if g.r_draw.ds_x2 < g.r_draw.ds_x1
+        || g.r_draw.ds_x1 < 0 as ::core::ffi::c_int
+        || g.r_draw.ds_x2 >= SCREENWIDTH
+        || g.r_draw.ds_y as ::core::ffi::c_uint > SCREENHEIGHT as ::core::ffi::c_uint
     {
-        I_Error(GAME.alias(), 
+        I_Error(g.alias(), 
             b"R_DrawSpan: %i to %i at %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
-            GAME.r_draw.ds_x1,
-            GAME.r_draw.ds_x2,
-            GAME.r_draw.ds_y,
+            g.r_draw.ds_x1,
+            g.r_draw.ds_x2,
+            g.r_draw.ds_y,
         );
     }
-    position = (GAME.r_draw.ds_xfrac << 10 as ::core::ffi::c_int) as ::core::ffi::c_uint
+    position = (g.r_draw.ds_xfrac << 10 as ::core::ffi::c_int) as ::core::ffi::c_uint
         & 0xffff0000 as ::core::ffi::c_uint
-        | (GAME.r_draw.ds_yfrac as ::core::ffi::c_int >> 6 as ::core::ffi::c_int & 0xffff as ::core::ffi::c_int)
+        | (g.r_draw.ds_yfrac as ::core::ffi::c_int >> 6 as ::core::ffi::c_int & 0xffff as ::core::ffi::c_int)
             as ::core::ffi::c_uint;
-    step = (GAME.r_draw.ds_xstep << 10 as ::core::ffi::c_int) as ::core::ffi::c_uint
+    step = (g.r_draw.ds_xstep << 10 as ::core::ffi::c_int) as ::core::ffi::c_uint
         & 0xffff0000 as ::core::ffi::c_uint
-        | (GAME.r_draw.ds_ystep as ::core::ffi::c_int >> 6 as ::core::ffi::c_int & 0xffff as ::core::ffi::c_int)
+        | (g.r_draw.ds_ystep as ::core::ffi::c_int >> 6 as ::core::ffi::c_int & 0xffff as ::core::ffi::c_int)
             as ::core::ffi::c_uint;
-    count = GAME.r_draw.ds_x2 - GAME.r_draw.ds_x1;
-    GAME.r_draw.ds_x1 <<= 1 as ::core::ffi::c_int;
-    GAME.r_draw.ds_x2 <<= 1 as ::core::ffi::c_int;
-    dest = GAME.r_draw.ylookup[GAME.r_draw.ds_y as usize].offset(GAME.r_draw.columnofs[GAME.r_draw.ds_x1 as usize] as isize);
+    count = g.r_draw.ds_x2 - g.r_draw.ds_x1;
+    g.r_draw.ds_x1 <<= 1 as ::core::ffi::c_int;
+    g.r_draw.ds_x2 <<= 1 as ::core::ffi::c_int;
+    dest = g.r_draw.ylookup[g.r_draw.ds_y as usize].offset(g.r_draw.columnofs[g.r_draw.ds_x1 as usize] as isize);
     loop {
         ytemp = position >> 4 as ::core::ffi::c_int & 0xfc0 as ::core::ffi::c_uint;
         xtemp = position >> 26 as ::core::ffi::c_int;
         spot = (xtemp | ytemp) as ::core::ffi::c_int;
         let fresh8 = dest;
         dest = dest.offset(1);
-        *fresh8 = *GAME.r_draw.ds_colormap.offset(*GAME.r_draw.ds_source.offset(spot as isize) as isize) as byte;
+        *fresh8 = *g.r_draw.ds_colormap.offset(*g.r_draw.ds_source.offset(spot as isize) as isize) as byte;
         let fresh9 = dest;
         dest = dest.offset(1);
-        *fresh9 = *GAME.r_draw.ds_colormap.offset(*GAME.r_draw.ds_source.offset(spot as isize) as isize) as byte;
+        *fresh9 = *g.r_draw.ds_colormap.offset(*g.r_draw.ds_source.offset(spot as isize) as isize) as byte;
         position = position.wrapping_add(step);
         let fresh10 = count;
         count = count - 1;

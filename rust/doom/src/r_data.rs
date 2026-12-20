@@ -749,8 +749,8 @@ pub unsafe extern "C" fn R_PrecacheLevel(g: &mut GameState) {
     th = g.p_tick.thinkercap.next as *mut thinker_t;
     while th != &raw mut g.p_tick.thinkercap {
         if (*th).function.acp1
-            == ::core::mem::transmute::<Option<unsafe extern "C" fn(*mut mobj_t) -> ()>, actionf_p1>(
-                Some(P_MobjThinker as unsafe extern "C" fn(*mut mobj_t) -> ()),
+            == ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
+                Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
             )
         {
             *spritepresent.offset((*(th as *mut mobj_t)).sprite as isize) =

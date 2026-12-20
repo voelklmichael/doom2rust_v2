@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::m_argv::{M_CheckParm};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
-use crate::src::game::{GAME, GameState};
+use crate::src::game::{GameState};
 extern "C" {
     static mut stdout: *mut FILE;
     fn fflush(__stream: *mut FILE) -> ::core::ffi::c_int;
@@ -28,7 +28,7 @@ pub unsafe extern "C" fn I_InitScale(g: &mut GameState,
     g.i_scale.dest_buffer = _dest_buffer;
     g.i_scale.dest_pitch = _dest_pitch;
 }
-unsafe extern "C" fn I_Scale1x(
+unsafe extern "C" fn I_Scale1x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -38,11 +38,11 @@ unsafe extern "C" fn I_Scale1x(
     let mut screenp: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut y: ::core::ffi::c_int = 0;
     let mut w: ::core::ffi::c_int = x2 - x1;
-    bufp = GAME.i_scale.src_buffer
+    bufp = g.i_scale.src_buffer
         .offset((y1 * SCREENWIDTH) as isize)
         .offset(x1 as isize);
-    screenp = GAME.i_scale.dest_buffer
-        .offset((y1 * GAME.i_scale.dest_pitch) as isize)
+    screenp = g.i_scale.dest_buffer
+        .offset((y1 * g.i_scale.dest_pitch) as isize)
         .offset(x1 as isize);
     y = y1;
     while y < y2 {
@@ -51,13 +51,13 @@ unsafe extern "C" fn I_Scale1x(
             bufp as *const ::core::ffi::c_void,
             w as size_t,
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1;
     }
     return true_0 as boolean;
 }
-unsafe extern "C" fn I_Scale2x(
+unsafe extern "C" fn I_Scale2x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -69,12 +69,12 @@ unsafe extern "C" fn I_Scale2x(
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
     let mut multi_pitch: ::core::ffi::c_int = 0;
-    multi_pitch = GAME.i_scale.dest_pitch * 2 as ::core::ffi::c_int;
-    bufp = GAME.i_scale.src_buffer
+    multi_pitch = g.i_scale.dest_pitch * 2 as ::core::ffi::c_int;
+    bufp = g.i_scale.src_buffer
         .offset((y1 * SCREENWIDTH) as isize)
         .offset(x1 as isize);
-    screenp = GAME.i_scale.dest_buffer.offset(((y1 * GAME.i_scale.dest_pitch + x1) * 2 as ::core::ffi::c_int) as isize);
-    screenp2 = screenp.offset(GAME.i_scale.dest_pitch as isize);
+    screenp = g.i_scale.dest_buffer.offset(((y1 * g.i_scale.dest_pitch + x1) * 2 as ::core::ffi::c_int) as isize);
+    screenp2 = screenp.offset(g.i_scale.dest_pitch as isize);
     y = y1;
     while y < y2 {
         let mut sp: *mut byte = ::core::ptr::null_mut::<byte>();
@@ -107,7 +107,7 @@ unsafe extern "C" fn I_Scale2x(
     }
     return true_0 as boolean;
 }
-unsafe extern "C" fn I_Scale3x(
+unsafe extern "C" fn I_Scale3x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -120,13 +120,13 @@ unsafe extern "C" fn I_Scale3x(
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
     let mut multi_pitch: ::core::ffi::c_int = 0;
-    multi_pitch = GAME.i_scale.dest_pitch * 3 as ::core::ffi::c_int;
-    bufp = GAME.i_scale.src_buffer
+    multi_pitch = g.i_scale.dest_pitch * 3 as ::core::ffi::c_int;
+    bufp = g.i_scale.src_buffer
         .offset((y1 * SCREENWIDTH) as isize)
         .offset(x1 as isize);
-    screenp = GAME.i_scale.dest_buffer.offset(((y1 * GAME.i_scale.dest_pitch + x1) * 3 as ::core::ffi::c_int) as isize);
-    screenp2 = screenp.offset(GAME.i_scale.dest_pitch as isize);
-    screenp3 = screenp.offset((GAME.i_scale.dest_pitch * 2 as ::core::ffi::c_int) as isize);
+    screenp = g.i_scale.dest_buffer.offset(((y1 * g.i_scale.dest_pitch + x1) * 3 as ::core::ffi::c_int) as isize);
+    screenp2 = screenp.offset(g.i_scale.dest_pitch as isize);
+    screenp3 = screenp.offset((g.i_scale.dest_pitch * 2 as ::core::ffi::c_int) as isize);
     y = y1;
     while y < y2 {
         let mut sp: *mut byte = ::core::ptr::null_mut::<byte>();
@@ -177,7 +177,7 @@ unsafe extern "C" fn I_Scale3x(
     }
     return true_0 as boolean;
 }
-unsafe extern "C" fn I_Scale4x(
+unsafe extern "C" fn I_Scale4x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -191,14 +191,14 @@ unsafe extern "C" fn I_Scale4x(
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
     let mut multi_pitch: ::core::ffi::c_int = 0;
-    multi_pitch = GAME.i_scale.dest_pitch * 4 as ::core::ffi::c_int;
-    bufp = GAME.i_scale.src_buffer
+    multi_pitch = g.i_scale.dest_pitch * 4 as ::core::ffi::c_int;
+    bufp = g.i_scale.src_buffer
         .offset((y1 * SCREENWIDTH) as isize)
         .offset(x1 as isize);
-    screenp = GAME.i_scale.dest_buffer.offset(((y1 * GAME.i_scale.dest_pitch + x1) * 4 as ::core::ffi::c_int) as isize);
-    screenp2 = screenp.offset(GAME.i_scale.dest_pitch as isize);
-    screenp3 = screenp.offset((GAME.i_scale.dest_pitch * 2 as ::core::ffi::c_int) as isize);
-    screenp4 = screenp.offset((GAME.i_scale.dest_pitch * 3 as ::core::ffi::c_int) as isize);
+    screenp = g.i_scale.dest_buffer.offset(((y1 * g.i_scale.dest_pitch + x1) * 4 as ::core::ffi::c_int) as isize);
+    screenp2 = screenp.offset(g.i_scale.dest_pitch as isize);
+    screenp3 = screenp.offset((g.i_scale.dest_pitch * 2 as ::core::ffi::c_int) as isize);
+    screenp4 = screenp.offset((g.i_scale.dest_pitch * 3 as ::core::ffi::c_int) as isize);
     y = y1;
     while y < y2 {
         let mut sp: *mut byte = ::core::ptr::null_mut::<byte>();
@@ -273,7 +273,7 @@ unsafe extern "C" fn I_Scale4x(
     }
     return true_0 as boolean;
 }
-unsafe extern "C" fn I_Scale5x(
+unsafe extern "C" fn I_Scale5x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -288,15 +288,15 @@ unsafe extern "C" fn I_Scale5x(
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
     let mut multi_pitch: ::core::ffi::c_int = 0;
-    multi_pitch = GAME.i_scale.dest_pitch * 5 as ::core::ffi::c_int;
-    bufp = GAME.i_scale.src_buffer
+    multi_pitch = g.i_scale.dest_pitch * 5 as ::core::ffi::c_int;
+    bufp = g.i_scale.src_buffer
         .offset((y1 * SCREENWIDTH) as isize)
         .offset(x1 as isize);
-    screenp = GAME.i_scale.dest_buffer.offset(((y1 * GAME.i_scale.dest_pitch + x1) * 5 as ::core::ffi::c_int) as isize);
-    screenp2 = screenp.offset(GAME.i_scale.dest_pitch as isize);
-    screenp3 = screenp.offset((GAME.i_scale.dest_pitch * 2 as ::core::ffi::c_int) as isize);
-    screenp4 = screenp.offset((GAME.i_scale.dest_pitch * 3 as ::core::ffi::c_int) as isize);
-    screenp5 = screenp.offset((GAME.i_scale.dest_pitch * 4 as ::core::ffi::c_int) as isize);
+    screenp = g.i_scale.dest_buffer.offset(((y1 * g.i_scale.dest_pitch + x1) * 5 as ::core::ffi::c_int) as isize);
+    screenp2 = screenp.offset(g.i_scale.dest_pitch as isize);
+    screenp3 = screenp.offset((g.i_scale.dest_pitch * 2 as ::core::ffi::c_int) as isize);
+    screenp4 = screenp.offset((g.i_scale.dest_pitch * 3 as ::core::ffi::c_int) as isize);
+    screenp5 = screenp.offset((g.i_scale.dest_pitch * 4 as ::core::ffi::c_int) as isize);
     y = y1;
     while y < y2 {
         let mut sp: *mut byte = ::core::ptr::null_mut::<byte>();
@@ -433,7 +433,7 @@ unsafe extern "C" fn FindNearestColor(
     }
     return best;
 }
-unsafe extern "C" fn GenerateStretchTable(
+unsafe extern "C" fn GenerateStretchTable(g: &mut GameState, 
     mut palette: *mut byte,
     mut pct: ::core::ffi::c_int,
 ) -> *mut byte {
@@ -445,7 +445,7 @@ unsafe extern "C" fn GenerateStretchTable(
     let mut b: ::core::ffi::c_int = 0;
     let mut col1: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut col2: *mut byte = ::core::ptr::null_mut::<byte>();
-    result = Z_Malloc(&mut GAME, 
+    result = Z_Malloc(g, 
         256 as ::core::ffi::c_int * 256 as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         NULL,
@@ -476,8 +476,8 @@ unsafe extern "C" fn GenerateStretchTable(
     }
     return result;
 }
-unsafe extern "C" fn I_InitStretchTables(mut palette: *mut byte) {
-    if !GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].is_null() {
+unsafe extern "C" fn I_InitStretchTables(g: &mut GameState, mut palette: *mut byte) {
+    if !g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].is_null() {
         return;
     }
     printf(
@@ -485,16 +485,16 @@ unsafe extern "C" fn I_InitStretchTables(mut palette: *mut byte) {
             as *const ::core::ffi::c_char,
     );
     fflush(stdout);
-    GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize] =
-        GenerateStretchTable(palette, 20 as ::core::ffi::c_int);
+    g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize] =
+        GenerateStretchTable(g, palette, 20 as ::core::ffi::c_int);
     printf(b"..\0" as *const u8 as *const ::core::ffi::c_char);
     fflush(stdout);
-    GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize] =
-        GenerateStretchTable(palette, 40 as ::core::ffi::c_int);
+    g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize] =
+        GenerateStretchTable(g, palette, 40 as ::core::ffi::c_int);
     puts(b"\0" as *const u8 as *const ::core::ffi::c_char);
 }
-unsafe extern "C" fn I_InitSquashTable(mut palette: *mut byte) {
-    if !GAME.i_scale.half_stretch_table.is_null() {
+unsafe extern "C" fn I_InitSquashTable(g: &mut GameState, mut palette: *mut byte) {
+    if !g.i_scale.half_stretch_table.is_null() {
         return;
     }
     printf(
@@ -502,7 +502,7 @@ unsafe extern "C" fn I_InitSquashTable(mut palette: *mut byte) {
             as *const ::core::ffi::c_char,
     );
     fflush(stdout);
-    GAME.i_scale.half_stretch_table = GenerateStretchTable(palette, 50 as ::core::ffi::c_int);
+    g.i_scale.half_stretch_table = GenerateStretchTable(g, palette, 50 as ::core::ffi::c_int);
     puts(b"\0" as *const u8 as *const ::core::ffi::c_char);
 }
 #[no_mangle]
@@ -515,9 +515,9 @@ pub unsafe extern "C" fn I_ResetScaleTables(g: &mut GameState, mut palette: *mut
                 as *const ::core::ffi::c_char,
         );
         g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize] =
-            GenerateStretchTable(palette, 20 as ::core::ffi::c_int);
+            GenerateStretchTable(g, palette, 20 as ::core::ffi::c_int);
         g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize] =
-            GenerateStretchTable(palette, 40 as ::core::ffi::c_int);
+            GenerateStretchTable(g, palette, 40 as ::core::ffi::c_int);
     }
     if !g.i_scale.half_stretch_table.is_null() {
         Z_Free(g.alias(), g.i_scale.half_stretch_table as *mut ::core::ffi::c_void);
@@ -525,7 +525,7 @@ pub unsafe extern "C" fn I_ResetScaleTables(g: &mut GameState, mut palette: *mut
             b"I_ResetScaleTables: Regenerating lookup table..\n\0" as *const u8
                 as *const ::core::ffi::c_char,
         );
-        g.i_scale.half_stretch_table = GenerateStretchTable(palette, 50 as ::core::ffi::c_int);
+        g.i_scale.half_stretch_table = GenerateStretchTable(g, palette, 50 as ::core::ffi::c_int);
     }
 }
 #[inline]
@@ -548,7 +548,7 @@ unsafe extern "C" fn WriteBlendedLine1x(
         x += 1;
     }
 }
-unsafe extern "C" fn I_Stretch1x(
+unsafe extern "C" fn I_Stretch1x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -564,11 +564,11 @@ unsafe extern "C" fn I_Stretch1x(
     {
         return false_0 as boolean;
     }
-    bufp = GAME.i_scale.src_buffer
+    bufp = g.i_scale.src_buffer
         .offset((y1 * SCREENWIDTH) as isize)
         .offset(x1 as isize);
-    screenp = GAME.i_scale.dest_buffer
-        .offset((y1 * GAME.i_scale.dest_pitch) as isize)
+    screenp = g.i_scale.dest_buffer
+        .offset((y1 * g.i_scale.dest_pitch) as isize)
         .offset(x1 as isize);
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
@@ -577,45 +577,45 @@ unsafe extern "C" fn I_Stretch1x(
             bufp as *const ::core::ffi::c_void,
             SCREENWIDTH as size_t,
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteBlendedLine1x(
             screenp,
             bufp,
             bufp.offset(SCREENWIDTH as isize),
-            GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize],
+            g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize],
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         WriteBlendedLine1x(
             screenp,
             bufp,
             bufp.offset(SCREENWIDTH as isize),
-            GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize],
+            g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize],
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         WriteBlendedLine1x(
             screenp,
             bufp.offset(SCREENWIDTH as isize),
             bufp,
-            GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize],
+            g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize],
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         WriteBlendedLine1x(
             screenp,
             bufp.offset(SCREENWIDTH as isize),
             bufp,
-            GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize],
+            g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize],
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         memcpy(
             screenp as *mut ::core::ffi::c_void,
             bufp as *const ::core::ffi::c_void,
             SCREENWIDTH as size_t,
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 5 as ::core::ffi::c_int;
     }
@@ -656,7 +656,7 @@ unsafe extern "C" fn WriteBlendedLine2x(
         x += 1;
     }
 }
-unsafe extern "C" fn I_Stretch2x(
+unsafe extern "C" fn I_Stretch2x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -672,62 +672,62 @@ unsafe extern "C" fn I_Stretch2x(
     {
         return false_0 as boolean;
     }
-    bufp = GAME.i_scale.src_buffer
+    bufp = g.i_scale.src_buffer
         .offset((y1 * SCREENWIDTH) as isize)
         .offset(x1 as isize);
-    screenp = GAME.i_scale.dest_buffer
-        .offset((y1 * GAME.i_scale.dest_pitch) as isize)
+    screenp = g.i_scale.dest_buffer
+        .offset((y1 * g.i_scale.dest_pitch) as isize)
         .offset(x1 as isize);
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
         WriteLine2x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine2x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteBlendedLine2x(
             screenp,
             bufp,
             bufp.offset(SCREENWIDTH as isize),
-            GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize],
+            g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize],
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         WriteLine2x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteBlendedLine2x(
             screenp,
             bufp.offset(SCREENWIDTH as isize),
             bufp,
-            GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize],
+            g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize],
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         WriteLine2x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine2x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteBlendedLine2x(
             screenp,
             bufp,
             bufp.offset(SCREENWIDTH as isize),
-            GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize],
+            g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize],
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         WriteLine2x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteBlendedLine2x(
             screenp,
             bufp.offset(SCREENWIDTH as isize),
             bufp,
-            GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize],
+            g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize],
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         WriteLine2x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine2x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 5 as ::core::ffi::c_int;
     }
@@ -770,7 +770,7 @@ unsafe extern "C" fn WriteBlendedLine3x(
         x += 1;
     }
 }
-unsafe extern "C" fn I_Stretch3x(
+unsafe extern "C" fn I_Stretch3x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -786,74 +786,74 @@ unsafe extern "C" fn I_Stretch3x(
     {
         return false_0 as boolean;
     }
-    bufp = GAME.i_scale.src_buffer
+    bufp = g.i_scale.src_buffer
         .offset((y1 * SCREENWIDTH) as isize)
         .offset(x1 as isize);
-    screenp = GAME.i_scale.dest_buffer
-        .offset((y1 * GAME.i_scale.dest_pitch) as isize)
+    screenp = g.i_scale.dest_buffer
+        .offset((y1 * g.i_scale.dest_pitch) as isize)
         .offset(x1 as isize);
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
         WriteLine3x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine3x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine3x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteBlendedLine3x(
             screenp,
             bufp.offset(SCREENWIDTH as isize),
             bufp,
-            GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize],
+            g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize],
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         WriteLine3x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine3x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine3x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteBlendedLine3x(
             screenp,
             bufp,
             bufp.offset(SCREENWIDTH as isize),
-            GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize],
+            g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize],
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         WriteLine3x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine3x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteBlendedLine3x(
             screenp,
             bufp.offset(SCREENWIDTH as isize),
             bufp,
-            GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize],
+            g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize],
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         WriteLine3x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine3x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine3x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteBlendedLine3x(
             screenp,
             bufp,
             bufp.offset(SCREENWIDTH as isize),
-            GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize],
+            g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize],
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         WriteLine3x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine3x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine3x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 5 as ::core::ffi::c_int;
     }
@@ -898,7 +898,7 @@ unsafe extern "C" fn WriteBlendedLine4x(
         x += 1;
     }
 }
-unsafe extern "C" fn I_Stretch4x(
+unsafe extern "C" fn I_Stretch4x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -914,86 +914,86 @@ unsafe extern "C" fn I_Stretch4x(
     {
         return false_0 as boolean;
     }
-    bufp = GAME.i_scale.src_buffer
+    bufp = g.i_scale.src_buffer
         .offset((y1 * SCREENWIDTH) as isize)
         .offset(x1 as isize);
-    screenp = GAME.i_scale.dest_buffer
-        .offset((y1 * GAME.i_scale.dest_pitch) as isize)
+    screenp = g.i_scale.dest_buffer
+        .offset((y1 * g.i_scale.dest_pitch) as isize)
         .offset(x1 as isize);
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteBlendedLine4x(
             screenp,
             bufp.offset(SCREENWIDTH as isize),
             bufp,
-            GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize],
+            g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize],
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteBlendedLine4x(
             screenp,
             bufp.offset(SCREENWIDTH as isize),
             bufp,
-            GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize],
+            g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize],
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteBlendedLine4x(
             screenp,
             bufp,
             bufp.offset(SCREENWIDTH as isize),
-            GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize],
+            g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize],
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteBlendedLine4x(
             screenp,
             bufp,
             bufp.offset(SCREENWIDTH as isize),
-            GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize],
+            g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize],
         );
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine4x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 5 as ::core::ffi::c_int;
     }
@@ -1014,7 +1014,7 @@ unsafe extern "C" fn WriteLine5x(mut dest: *mut byte, mut src: *mut byte) {
         x += 1;
     }
 }
-unsafe extern "C" fn I_Stretch5x(
+unsafe extern "C" fn I_Stretch5x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -1030,34 +1030,34 @@ unsafe extern "C" fn I_Stretch5x(
     {
         return false_0 as boolean;
     }
-    bufp = GAME.i_scale.src_buffer
+    bufp = g.i_scale.src_buffer
         .offset((y1 * SCREENWIDTH) as isize)
         .offset(x1 as isize);
-    screenp = GAME.i_scale.dest_buffer
-        .offset((y1 * GAME.i_scale.dest_pitch) as isize)
+    screenp = g.i_scale.dest_buffer
+        .offset((y1 * g.i_scale.dest_pitch) as isize)
         .offset(x1 as isize);
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
         WriteLine5x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine5x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine5x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine5x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine5x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteLine5x(screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1 as ::core::ffi::c_int;
     }
-    if M_CheckParm(&mut GAME, 
+    if M_CheckParm(g, 
         b"-scanline\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int
     {
-        screenp = GAME.i_scale.dest_buffer.offset((2 as ::core::ffi::c_int * GAME.i_scale.dest_pitch) as isize);
+        screenp = g.i_scale.dest_buffer.offset((2 as ::core::ffi::c_int * g.i_scale.dest_pitch) as isize);
         y = 0 as ::core::ffi::c_int;
         while y < 1198 as ::core::ffi::c_int {
             memset(
@@ -1065,7 +1065,7 @@ unsafe extern "C" fn I_Stretch5x(
                 0 as ::core::ffi::c_int,
                 1600 as size_t,
             );
-            screenp = screenp.offset((GAME.i_scale.dest_pitch * 3 as ::core::ffi::c_int) as isize);
+            screenp = screenp.offset((g.i_scale.dest_pitch * 3 as ::core::ffi::c_int) as isize);
             y += 3 as ::core::ffi::c_int;
         }
     }
@@ -1112,7 +1112,7 @@ unsafe extern "C" fn WriteSquashedLine1x(g: &mut GameState, mut dest: *mut byte,
         src = src.offset(5 as ::core::ffi::c_int as isize);
     }
 }
-unsafe extern "C" fn I_Squash1x(
+unsafe extern "C" fn I_Squash1x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -1128,12 +1128,12 @@ unsafe extern "C" fn I_Squash1x(
     {
         return false_0 as boolean;
     }
-    bufp = GAME.i_scale.src_buffer;
-    screenp = GAME.i_scale.dest_buffer;
+    bufp = g.i_scale.src_buffer;
+    screenp = g.i_scale.dest_buffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
-        WriteSquashedLine1x(&mut GAME, screenp, bufp);
-        screenp = screenp.offset(GAME.i_scale.dest_pitch as isize);
+        WriteSquashedLine1x(g, screenp, bufp);
+        screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1;
     }
@@ -1227,7 +1227,7 @@ unsafe extern "C" fn WriteSquashedLine2x(g: &mut GameState, mut dest: *mut byte,
         src = src.offset(5 as ::core::ffi::c_int as isize);
     }
 }
-unsafe extern "C" fn I_Squash2x(
+unsafe extern "C" fn I_Squash2x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -1243,12 +1243,12 @@ unsafe extern "C" fn I_Squash2x(
     {
         return false_0 as boolean;
     }
-    bufp = GAME.i_scale.src_buffer;
-    screenp = GAME.i_scale.dest_buffer;
+    bufp = g.i_scale.src_buffer;
+    screenp = g.i_scale.dest_buffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
-        WriteSquashedLine2x(&mut GAME, screenp, bufp);
-        screenp = screenp.offset((GAME.i_scale.dest_pitch * 2 as ::core::ffi::c_int) as isize);
+        WriteSquashedLine2x(g, screenp, bufp);
+        screenp = screenp.offset((g.i_scale.dest_pitch * 2 as ::core::ffi::c_int) as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1;
     }
@@ -1321,7 +1321,7 @@ unsafe extern "C" fn WriteSquashedLine3x(g: &mut GameState, mut dest: *mut byte,
         src = src.offset(2 as ::core::ffi::c_int as isize);
     }
 }
-unsafe extern "C" fn I_Squash3x(
+unsafe extern "C" fn I_Squash3x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -1337,12 +1337,12 @@ unsafe extern "C" fn I_Squash3x(
     {
         return false_0 as boolean;
     }
-    bufp = GAME.i_scale.src_buffer;
-    screenp = GAME.i_scale.dest_buffer;
+    bufp = g.i_scale.src_buffer;
+    screenp = g.i_scale.dest_buffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
-        WriteSquashedLine3x(&mut GAME, screenp, bufp);
-        screenp = screenp.offset((GAME.i_scale.dest_pitch * 3 as ::core::ffi::c_int) as isize);
+        WriteSquashedLine3x(g, screenp, bufp);
+        screenp = screenp.offset((g.i_scale.dest_pitch * 3 as ::core::ffi::c_int) as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1;
     }
@@ -1585,7 +1585,7 @@ unsafe extern "C" fn WriteSquashedLine4x(g: &mut GameState, mut dest: *mut byte,
         src = src.offset(5 as ::core::ffi::c_int as isize);
     }
 }
-unsafe extern "C" fn I_Squash4x(
+unsafe extern "C" fn I_Squash4x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -1601,12 +1601,12 @@ unsafe extern "C" fn I_Squash4x(
     {
         return false_0 as boolean;
     }
-    bufp = GAME.i_scale.src_buffer;
-    screenp = GAME.i_scale.dest_buffer;
+    bufp = g.i_scale.src_buffer;
+    screenp = g.i_scale.dest_buffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
-        WriteSquashedLine4x(&mut GAME, screenp, bufp);
-        screenp = screenp.offset((GAME.i_scale.dest_pitch * 4 as ::core::ffi::c_int) as isize);
+        WriteSquashedLine4x(g, screenp, bufp);
+        screenp = screenp.offset((g.i_scale.dest_pitch * 4 as ::core::ffi::c_int) as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1;
     }
@@ -1692,7 +1692,7 @@ unsafe extern "C" fn WriteSquashedLine5x(g: &mut GameState, mut dest: *mut byte,
         x += 1;
     }
 }
-unsafe extern "C" fn I_Squash5x(
+unsafe extern "C" fn I_Squash5x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -1708,12 +1708,12 @@ unsafe extern "C" fn I_Squash5x(
     {
         return false_0 as boolean;
     }
-    bufp = GAME.i_scale.src_buffer;
-    screenp = GAME.i_scale.dest_buffer;
+    bufp = g.i_scale.src_buffer;
+    screenp = g.i_scale.dest_buffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
-        WriteSquashedLine5x(&mut GAME, screenp, bufp);
-        screenp = screenp.offset((GAME.i_scale.dest_pitch * 5 as ::core::ffi::c_int) as isize);
+        WriteSquashedLine5x(g, screenp, bufp);
+        screenp = screenp.offset((g.i_scale.dest_pitch * 5 as ::core::ffi::c_int) as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1;
     }
@@ -1760,7 +1760,7 @@ impl IScaleState {
         InitMode: None,
         DrawScreen: Some(
             I_Scale1x
-                as unsafe extern "C" fn(
+                as unsafe extern "C" fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1777,7 +1777,7 @@ impl IScaleState {
         InitMode: None,
         DrawScreen: Some(
             I_Scale2x
-                as unsafe extern "C" fn(
+                as unsafe extern "C" fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1794,7 +1794,7 @@ impl IScaleState {
         InitMode: None,
         DrawScreen: Some(
             I_Scale3x
-                as unsafe extern "C" fn(
+                as unsafe extern "C" fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1811,7 +1811,7 @@ impl IScaleState {
         InitMode: None,
         DrawScreen: Some(
             I_Scale4x
-                as unsafe extern "C" fn(
+                as unsafe extern "C" fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1828,7 +1828,7 @@ impl IScaleState {
         InitMode: None,
         DrawScreen: Some(
             I_Scale5x
-                as unsafe extern "C" fn(
+                as unsafe extern "C" fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1842,10 +1842,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH,
         height: SCREENHEIGHT_4_3,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(*mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Stretch1x
-                as unsafe extern "C" fn(
+                as unsafe extern "C" fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1859,10 +1859,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH * 2 as ::core::ffi::c_int,
         height: SCREENHEIGHT_4_3 * 2 as ::core::ffi::c_int,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(*mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Stretch2x
-                as unsafe extern "C" fn(
+                as unsafe extern "C" fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1876,10 +1876,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH * 3 as ::core::ffi::c_int,
         height: SCREENHEIGHT_4_3 * 3 as ::core::ffi::c_int,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(*mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Stretch3x
-                as unsafe extern "C" fn(
+                as unsafe extern "C" fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1893,10 +1893,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH * 4 as ::core::ffi::c_int,
         height: SCREENHEIGHT_4_3 * 4 as ::core::ffi::c_int,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(*mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Stretch4x
-                as unsafe extern "C" fn(
+                as unsafe extern "C" fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1910,10 +1910,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH * 5 as ::core::ffi::c_int,
         height: SCREENHEIGHT_4_3 * 5 as ::core::ffi::c_int,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(*mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Stretch5x
-                as unsafe extern "C" fn(
+                as unsafe extern "C" fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1927,10 +1927,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH_4_3,
         height: SCREENHEIGHT,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(*mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Squash1x
-                as unsafe extern "C" fn(
+                as unsafe extern "C" fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1944,10 +1944,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH_4_3 * 2 as ::core::ffi::c_int,
         height: SCREENHEIGHT * 2 as ::core::ffi::c_int,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(*mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Squash2x
-                as unsafe extern "C" fn(
+                as unsafe extern "C" fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1961,10 +1961,10 @@ impl IScaleState {
     screen_mode_t {
         width: 800 as ::core::ffi::c_int,
         height: 600 as ::core::ffi::c_int,
-        InitMode: Some(I_InitSquashTable as unsafe extern "C" fn(*mut byte) -> ()),
+        InitMode: Some(I_InitSquashTable as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Squash3x
-                as unsafe extern "C" fn(
+                as unsafe extern "C" fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1978,10 +1978,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH_4_3 * 4 as ::core::ffi::c_int,
         height: SCREENHEIGHT * 4 as ::core::ffi::c_int,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(*mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Squash4x
-                as unsafe extern "C" fn(
+                as unsafe extern "C" fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1995,10 +1995,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH_4_3 * 5 as ::core::ffi::c_int,
         height: SCREENHEIGHT * 5 as ::core::ffi::c_int,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(*mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Squash5x
-                as unsafe extern "C" fn(
+                as unsafe extern "C" fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,

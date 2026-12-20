@@ -59,7 +59,7 @@ unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi
     ) as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn cmap_to_rgb565(
+pub unsafe extern "C" fn cmap_to_rgb565(g: &mut GameState, 
     mut out: *mut uint16_t,
     mut in_0: *mut uint8_t,
     mut in_pixels: ::core::ffi::c_int,
@@ -72,7 +72,7 @@ pub unsafe extern "C" fn cmap_to_rgb565(
     let mut b: uint16_t = 0;
     i = 0 as ::core::ffi::c_int;
     while i < in_pixels {
-        c = GAME.i_video.colors[*in_0 as usize];
+        c = g.i_video.colors[*in_0 as usize];
         r = (((c.r() as ::core::ffi::c_int >> 3 as ::core::ffi::c_int) as uint16_t
             as ::core::ffi::c_int)
             << 11 as ::core::ffi::c_int) as uint16_t;
@@ -86,7 +86,7 @@ pub unsafe extern "C" fn cmap_to_rgb565(
             as uint16_t;
         in_0 = in_0.offset(1);
         j = 0 as ::core::ffi::c_int;
-        while j < GAME.i_video.fb_scaling {
+        while j < g.i_video.fb_scaling {
             out = out.offset(1);
             j += 1;
         }

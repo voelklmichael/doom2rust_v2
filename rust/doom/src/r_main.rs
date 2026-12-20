@@ -398,25 +398,25 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize(g: &mut GameState) {
     g.r_main.centeryfrac = (g.r_main.centery << FRACBITS) as fixed_t;
     g.r_main.projection = g.r_main.centerxfrac;
     if g.r_main.detailshift == 0 {
-        g.r_main.basecolfunc = Some(R_DrawColumn as unsafe extern "C" fn() -> ())
-            as Option<unsafe extern "C" fn() -> ()>;
+        g.r_main.basecolfunc = Some(R_DrawColumn as unsafe extern "C" fn(&mut GameState) -> ())
+            as Option<unsafe extern "C" fn(&mut GameState) -> ()>;
         g.r_main.colfunc = g.r_main.basecolfunc;
-        g.r_main.fuzzcolfunc = Some(R_DrawFuzzColumn as unsafe extern "C" fn() -> ())
-            as Option<unsafe extern "C" fn() -> ()>;
-        g.r_main.transcolfunc = Some(R_DrawTranslatedColumn as unsafe extern "C" fn() -> ())
-            as Option<unsafe extern "C" fn() -> ()>;
-        g.r_main.spanfunc = Some(R_DrawSpan as unsafe extern "C" fn() -> ())
-            as Option<unsafe extern "C" fn() -> ()>;
+        g.r_main.fuzzcolfunc = Some(R_DrawFuzzColumn as unsafe extern "C" fn(&mut GameState) -> ())
+            as Option<unsafe extern "C" fn(&mut GameState) -> ()>;
+        g.r_main.transcolfunc = Some(R_DrawTranslatedColumn as unsafe extern "C" fn(&mut GameState) -> ())
+            as Option<unsafe extern "C" fn(&mut GameState) -> ()>;
+        g.r_main.spanfunc = Some(R_DrawSpan as unsafe extern "C" fn(&mut GameState) -> ())
+            as Option<unsafe extern "C" fn(&mut GameState) -> ()>;
     } else {
-        g.r_main.basecolfunc = Some(R_DrawColumnLow as unsafe extern "C" fn() -> ())
-            as Option<unsafe extern "C" fn() -> ()>;
+        g.r_main.basecolfunc = Some(R_DrawColumnLow as unsafe extern "C" fn(&mut GameState) -> ())
+            as Option<unsafe extern "C" fn(&mut GameState) -> ()>;
         g.r_main.colfunc = g.r_main.basecolfunc;
-        g.r_main.fuzzcolfunc = Some(R_DrawFuzzColumnLow as unsafe extern "C" fn() -> ())
-            as Option<unsafe extern "C" fn() -> ()>;
-        g.r_main.transcolfunc = Some(R_DrawTranslatedColumnLow as unsafe extern "C" fn() -> ())
-            as Option<unsafe extern "C" fn() -> ()>;
-        g.r_main.spanfunc = Some(R_DrawSpanLow as unsafe extern "C" fn() -> ())
-            as Option<unsafe extern "C" fn() -> ()>;
+        g.r_main.fuzzcolfunc = Some(R_DrawFuzzColumnLow as unsafe extern "C" fn(&mut GameState) -> ())
+            as Option<unsafe extern "C" fn(&mut GameState) -> ()>;
+        g.r_main.transcolfunc = Some(R_DrawTranslatedColumnLow as unsafe extern "C" fn(&mut GameState) -> ())
+            as Option<unsafe extern "C" fn(&mut GameState) -> ()>;
+        g.r_main.spanfunc = Some(R_DrawSpanLow as unsafe extern "C" fn(&mut GameState) -> ())
+            as Option<unsafe extern "C" fn(&mut GameState) -> ()>;
     }
     R_InitBuffer(g.alias(), g.r_draw.scaledviewwidth, g.r_draw.viewheight);
     R_InitTextureMapping(g);
@@ -576,11 +576,11 @@ pub struct RMainState {
     pub scalelightfixed: [*mut lighttable_t; 48],
     pub zlight: [[*mut lighttable_t; 128]; 16],
     pub extralight: ::core::ffi::c_int,
-    pub colfunc: Option<unsafe extern "C" fn() -> ()>,
-    pub basecolfunc: Option<unsafe extern "C" fn() -> ()>,
-    pub fuzzcolfunc: Option<unsafe extern "C" fn() -> ()>,
-    pub transcolfunc: Option<unsafe extern "C" fn() -> ()>,
-    pub spanfunc: Option<unsafe extern "C" fn() -> ()>,
+    pub colfunc: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
+    pub basecolfunc: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
+    pub fuzzcolfunc: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
+    pub transcolfunc: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
+    pub spanfunc: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
     pub setsizeneeded: boolean,
     pub setblocks: ::core::ffi::c_int,
     pub setdetail: ::core::ffi::c_int,

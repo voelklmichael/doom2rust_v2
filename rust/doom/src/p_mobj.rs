@@ -14,7 +14,7 @@ use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound, S_StopSound};
 use crate::src::st_stuff::{ST_Start};
 use crate::src::z_zone::{Z_Malloc};
-use crate::src::game::{GAME, GameState};
+use crate::src::game::{GameState};
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -42,7 +42,7 @@ pub unsafe extern "C" fn P_SetMobjState(g: &mut GameState, mut mobj: *mut mobj_t
         (*mobj).sprite = (*st).sprite;
         (*mobj).frame = (*st).frame;
         if (*st).action.acp1.is_some() {
-            (*st).action.acp1.expect("non-null function pointer")(mobj as *mut ::core::ffi::c_void);
+            (*st).action.acp1.expect("non-null function pointer")(g, mobj as *mut ::core::ffi::c_void);
         }
         state = (*st).nextstate;
         if !((*mobj).tics == 0) {
@@ -304,12 +304,12 @@ pub unsafe extern "C" fn P_NightmareRespawn(g: &mut GameState, mut mobj: *mut mo
     P_RemoveMobj(g, mobj);
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_MobjThinker(mut mobj: *mut mobj_t) {
+pub unsafe extern "C" fn P_MobjThinker(g: &mut GameState, mut mobj: *mut mobj_t) {
     if (*mobj).momx != 0
         || (*mobj).momy != 0
         || (*mobj).flags & MF_SKULLFLY as ::core::ffi::c_int != 0
     {
-        P_XYMovement(&mut GAME, mobj);
+        P_XYMovement(g, mobj);
         if (*mobj).thinker.function.acv
             == ::core::mem::transmute::<::libc::intptr_t, actionf_v>(
                 -(1 as ::core::ffi::c_int) as ::libc::intptr_t,
@@ -319,7 +319,7 @@ pub unsafe extern "C" fn P_MobjThinker(mut mobj: *mut mobj_t) {
         }
     }
     if (*mobj).z != (*mobj).floorz || (*mobj).momz != 0 {
-        P_ZMovement(&mut GAME, mobj);
+        P_ZMovement(g, mobj);
         if (*mobj).thinker.function.acv
             == ::core::mem::transmute::<::libc::intptr_t, actionf_v>(
                 -(1 as ::core::ffi::c_int) as ::libc::intptr_t,
@@ -331,7 +331,7 @@ pub unsafe extern "C" fn P_MobjThinker(mut mobj: *mut mobj_t) {
     if (*mobj).tics != -(1 as ::core::ffi::c_int) {
         (*mobj).tics -= 1;
         if (*mobj).tics == 0 {
-            if P_SetMobjState(&mut GAME, mobj, (*(*mobj).state).nextstate) == 0 {
+            if P_SetMobjState(g, mobj, (*(*mobj).state).nextstate) == 0 {
                 return;
             }
         }
@@ -339,20 +339,20 @@ pub unsafe extern "C" fn P_MobjThinker(mut mobj: *mut mobj_t) {
         if (*mobj).flags & MF_COUNTKILL as ::core::ffi::c_int == 0 {
             return;
         }
-        if GAME.g_game.respawnmonsters == 0 {
+        if g.g_game.respawnmonsters == 0 {
             return;
         }
         (*mobj).movecount += 1;
         if (*mobj).movecount < 12 as ::core::ffi::c_int * TICRATE {
             return;
         }
-        if GAME.p_tick.leveltime & 31 as ::core::ffi::c_int != 0 {
+        if g.p_tick.leveltime & 31 as ::core::ffi::c_int != 0 {
             return;
         }
-        if P_Random(&mut GAME) > 4 as ::core::ffi::c_int {
+        if P_Random(g) > 4 as ::core::ffi::c_int {
             return;
         }
-        P_NightmareRespawn(&mut GAME, mobj);
+        P_NightmareRespawn(g, mobj);
     };
 }
 #[no_mangle]
@@ -404,8 +404,8 @@ pub unsafe extern "C" fn P_SpawnMobj(g: &mut GameState,
         (*mobj).z = z;
     }
     (*mobj).thinker.function.acp1 =
-        ::core::mem::transmute::<Option<unsafe extern "C" fn(*mut mobj_t) -> ()>, actionf_p1>(
-            Some(P_MobjThinker as unsafe extern "C" fn(*mut mobj_t) -> ()),
+        ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
+            Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
         );
     P_AddThinker(g, &raw mut (*mobj).thinker);
     return mobj;
