@@ -1427,7 +1427,7 @@ pub unsafe extern "C" fn A_BossDeath(mut mo: *mut mobj_t) {
             _ => {}
         }
     }
-    G_ExitLevel();
+    G_ExitLevel(&mut GAME);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_Hoof(mut mo: *mut mobj_t) {
@@ -1545,7 +1545,7 @@ pub unsafe extern "C" fn A_BrainExplode(mut mo: *mut mobj_t) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_BrainDie(mut mo: *mut mobj_t) {
-    G_ExitLevel();
+    G_ExitLevel(&mut GAME);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_BrainSpit(mut mo: *mut mobj_t) {

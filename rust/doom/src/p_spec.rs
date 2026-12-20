@@ -496,7 +496,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
             (*line).special = 0 as ::core::ffi::c_short;
         }
         52 => {
-            G_ExitLevel();
+            G_ExitLevel(g);
         }
         53 => {
             EV_DoPlat(g, line, perpetualRaise, 0 as ::core::ffi::c_int);
@@ -551,7 +551,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
             (*line).special = 0 as ::core::ffi::c_short;
         }
         124 => {
-            G_SecretExitLevel();
+            G_SecretExitLevel(g);
         }
         125 => {
             if (*thing).player.is_null() {
@@ -760,7 +760,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
                 );
             }
             if (*player).health <= 10 as ::core::ffi::c_int {
-                G_ExitLevel();
+                G_ExitLevel(g);
             }
         }
         _ => {
@@ -781,7 +781,7 @@ pub unsafe extern "C" fn P_UpdateSpecials(g: &mut GameState) {
     if g.p_spec.levelTimer == true_0 as boolean {
         g.p_spec.levelTimeCount -= 1;
         if g.p_spec.levelTimeCount == 0 {
-            G_ExitLevel();
+            G_ExitLevel(g);
         }
     }
     anim = &raw mut g.p_spec.anims as *mut anim_t;

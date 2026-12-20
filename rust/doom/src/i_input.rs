@@ -45,7 +45,7 @@ pub unsafe extern "C" fn I_GetEvent(g: &mut GameState) {
     };
     let mut pressed: ::core::ffi::c_int = 0;
     let mut key: ::core::ffi::c_uchar = 0;
-    while DG_GetKey(&raw mut pressed, &raw mut key) != 0 {
+    while DG_GetKey(g, &raw mut pressed, &raw mut key) != 0 {
         UpdateShiftStatus(g, pressed, key);
         if pressed != 0 {
             event.type_0 = ev_keydown;

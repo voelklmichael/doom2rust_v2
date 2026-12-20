@@ -1,9 +1,9 @@
 use crate::types::*;
 use crate::src::doomgeneric_headless::{DG_GetTicksMs, DG_SleepMs};
-use crate::src::game::{GameState};
+use crate::src::game::{GAME, GameState};
 #[no_mangle]
 pub unsafe extern "C" fn I_GetTicks() -> ::core::ffi::c_int {
-    return DG_GetTicksMs() as ::core::ffi::c_int;
+    return DG_GetTicksMs(&mut GAME) as ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_GetTime(g: &mut GameState) -> ::core::ffi::c_int {
@@ -28,7 +28,7 @@ pub unsafe extern "C" fn I_GetTimeMS(g: &mut GameState) -> ::core::ffi::c_int {
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_Sleep(mut ms: ::core::ffi::c_int) {
-    DG_SleepMs(ms as uint32_t);
+    DG_SleepMs(&mut GAME, ms as uint32_t);
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_WaitVBL(mut count: ::core::ffi::c_int) {}

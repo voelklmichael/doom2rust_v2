@@ -498,7 +498,7 @@ pub unsafe extern "C" fn P_SpawnPlayer(g: &mut GameState, mut mthing: *mut mapth
     if (*p).playerstate as ::core::ffi::c_uint
         == PST_REBORN as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        G_PlayerReborn((*mthing).type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int);
+        G_PlayerReborn(g, (*mthing).type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int);
     }
     x = (((*mthing).x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     y = (((*mthing).y as ::core::ffi::c_int) << FRACBITS) as fixed_t;

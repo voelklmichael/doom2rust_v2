@@ -322,7 +322,7 @@ pub unsafe extern "C" fn I_FinishUpdate(g: &mut GameState) {
         }
         line_in = line_in.offset(SCREENWIDTH as isize);
     }
-    DG_DrawFrame();
+    DG_DrawFrame(g);
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_ReadScreen(g: &mut GameState, mut scr: *mut byte) {

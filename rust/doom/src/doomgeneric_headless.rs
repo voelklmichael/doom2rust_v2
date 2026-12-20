@@ -3,7 +3,7 @@ use crate::src::d_loop::{D_GetMakeTic};
 use crate::src::d_main::{doomgeneric_Tick};
 use crate::src::doomgeneric::{doomgeneric_Create};
 use crate::src::oracle_state::{Oracle_StateHash};
-use crate::src::game::GAME;
+use crate::src::game::{GAME, GameState};
 extern "C" {
     static mut stderr: *mut FILE;
     fn fclose(__stream: *mut FILE) -> ::core::ffi::c_int;
@@ -55,36 +55,36 @@ pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 0x7f as ::core::ffi::c_int;
 #[no_mangle]
 pub unsafe extern "C" fn DG_Init() {}
-unsafe extern "C" fn hash_screen() -> uint64_t {
+unsafe extern "C" fn hash_screen(g: &mut GameState) -> uint64_t {
     let mut h: uint64_t = 1469598103934665603 as uint64_t;
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     while i < DOOMGENERIC_RESX * DOOMGENERIC_RESY {
-        h ^= *GAME.doomgeneric.DG_ScreenBuffer.offset(i as isize) as uint64_t;
+        h ^= *g.doomgeneric.DG_ScreenBuffer.offset(i as isize) as uint64_t;
         h = h.wrapping_mul(1099511628211 as uint64_t);
         i += 1;
     }
     return h;
 }
 #[no_mangle]
-pub unsafe extern "C" fn DG_DrawFrame() {
-    GAME.doomgeneric_headless.s_frames = GAME.doomgeneric_headless.s_frames.wrapping_add(1);
-    if !GAME.doomgeneric_headless.s_trace.is_null() {
+pub unsafe extern "C" fn DG_DrawFrame(g: &mut GameState) {
+    g.doomgeneric_headless.s_frames = g.doomgeneric_headless.s_frames.wrapping_add(1);
+    if !g.doomgeneric_headless.s_trace.is_null() {
         fprintf(
-            GAME.doomgeneric_headless.s_trace,
+            g.doomgeneric_headless.s_trace,
             b"%d %016llx %016llx\n\0" as *const u8 as *const ::core::ffi::c_char,
-            GAME.d_loop.gametic,
-            hash_screen() as ::core::ffi::c_ulonglong,
-            Oracle_StateHash(&mut GAME) as ::core::ffi::c_ulonglong,
+            g.d_loop.gametic,
+            hash_screen(g) as ::core::ffi::c_ulonglong,
+            Oracle_StateHash(g) as ::core::ffi::c_ulonglong,
         );
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn DG_SleepMs(mut ms: uint32_t) {
-    GAME.doomgeneric_headless.s_now_ms = GAME.doomgeneric_headless.s_now_ms.wrapping_add(ms);
+pub unsafe extern "C" fn DG_SleepMs(g: &mut GameState, mut ms: uint32_t) {
+    g.doomgeneric_headless.s_now_ms = g.doomgeneric_headless.s_now_ms.wrapping_add(ms);
 }
 #[no_mangle]
-pub unsafe extern "C" fn DG_GetTicksMs() -> uint32_t {
-    return GAME.doomgeneric_headless.s_now_ms;
+pub unsafe extern "C" fn DG_GetTicksMs(g: &mut GameState) -> uint32_t {
+    return g.doomgeneric_headless.s_now_ms;
 }
 unsafe extern "C" fn parse_key(mut name: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
     static mut names: [C2RustUnnamed_c8b2ca9f; 28] = [
@@ -227,14 +227,14 @@ unsafe extern "C" fn parse_key(mut name: *const ::core::ffi::c_char) -> ::core::
     }
     return -(1 as ::core::ffi::c_int);
 }
-unsafe extern "C" fn load_pending() {
+unsafe extern "C" fn load_pending(g: &mut GameState) {
     let mut line: [::core::ffi::c_char; 256] = [0; 256];
-    GAME.doomgeneric_headless.s_have_pending = 0 as ::core::ffi::c_int;
-    while !GAME.doomgeneric_headless.s_script.is_null()
+    g.doomgeneric_headless.s_have_pending = 0 as ::core::ffi::c_int;
+    while !g.doomgeneric_headless.s_script.is_null()
         && !fgets(
             &raw mut line as *mut ::core::ffi::c_char,
             ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as ::core::ffi::c_int,
-            GAME.doomgeneric_headless.s_script,
+            g.doomgeneric_headless.s_script,
         )
         .is_null()
     {
@@ -278,33 +278,33 @@ unsafe extern "C" fn load_pending() {
             );
             exit(1 as ::core::ffi::c_int);
         }
-        GAME.doomgeneric_headless.s_pending_tic = tic;
-        GAME.doomgeneric_headless.s_pending_pressed = (strcmp(
+        g.doomgeneric_headless.s_pending_tic = tic;
+        g.doomgeneric_headless.s_pending_pressed = (strcmp(
             &raw mut dir as *mut ::core::ffi::c_char,
             b"down\0" as *const u8 as *const ::core::ffi::c_char,
         ) == 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
-        GAME.doomgeneric_headless.s_pending_key = k as ::core::ffi::c_uchar;
-        GAME.doomgeneric_headless.s_have_pending = 1 as ::core::ffi::c_int;
+        g.doomgeneric_headless.s_pending_key = k as ::core::ffi::c_uchar;
+        g.doomgeneric_headless.s_have_pending = 1 as ::core::ffi::c_int;
         return;
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn DG_GetKey(
+pub unsafe extern "C" fn DG_GetKey(g: &mut GameState, 
     mut pressed: *mut ::core::ffi::c_int,
     mut key: *mut ::core::ffi::c_uchar,
 ) -> ::core::ffi::c_int {
-    let mut now_tic: ::core::ffi::c_long = D_GetMakeTic() as ::core::ffi::c_long;
-    if GAME.doomgeneric_headless.s_have_pending == 0 || GAME.doomgeneric_headless.s_pending_tic > now_tic {
+    let mut now_tic: ::core::ffi::c_long = D_GetMakeTic(g) as ::core::ffi::c_long;
+    if g.doomgeneric_headless.s_have_pending == 0 || g.doomgeneric_headless.s_pending_tic > now_tic {
         return 0 as ::core::ffi::c_int;
     }
-    *pressed = GAME.doomgeneric_headless.s_pending_pressed;
-    *key = GAME.doomgeneric_headless.s_pending_key;
-    load_pending();
+    *pressed = g.doomgeneric_headless.s_pending_pressed;
+    *key = g.doomgeneric_headless.s_pending_key;
+    load_pending(g);
     return 1 as ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn DG_SetWindowTitle(mut title: *const ::core::ffi::c_char) {}
-unsafe extern "C" fn dump_screen(mut path: *const ::core::ffi::c_char) {
+unsafe extern "C" fn dump_screen(g: &mut GameState, mut path: *const ::core::ffi::c_char) {
     let mut f: *mut FILE =
         fopen(path, b"wb\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
     if f.is_null() {
@@ -319,7 +319,7 @@ unsafe extern "C" fn dump_screen(mut path: *const ::core::ffi::c_char) {
     );
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     while i < DOOMGENERIC_RESX * DOOMGENERIC_RESY {
-        let mut p: pixel_t = *GAME.doomgeneric.DG_ScreenBuffer.offset(i as isize);
+        let mut p: pixel_t = *g.doomgeneric.DG_ScreenBuffer.offset(i as isize);
         fputc(
             (p >> 16 as ::core::ffi::c_int & 0xff as pixel_t) as ::core::ffi::c_int,
             f,
@@ -352,7 +352,7 @@ unsafe fn main_0(
             perror(script);
             return 1 as ::core::ffi::c_int;
         }
-        load_pending();
+        load_pending(&mut GAME);
     }
     let mut trace: *const ::core::ffi::c_char =
         getenv(b"DG_TRACE\0" as *const u8 as *const ::core::ffi::c_char);
@@ -363,9 +363,9 @@ unsafe fn main_0(
             return 1 as ::core::ffi::c_int;
         }
     }
-    doomgeneric_Create(argc, argv);
+    doomgeneric_Create(&mut GAME, argc, argv);
     while GAME.d_loop.gametic < max_tics {
-        doomgeneric_Tick();
+        doomgeneric_Tick(&mut GAME);
     }
     if !GAME.doomgeneric_headless.s_trace.is_null() {
         fclose(GAME.doomgeneric_headless.s_trace);
@@ -373,13 +373,13 @@ unsafe fn main_0(
     let mut dump: *const ::core::ffi::c_char =
         getenv(b"DG_DUMP\0" as *const u8 as *const ::core::ffi::c_char);
     if !dump.is_null() {
-        dump_screen(dump);
+        dump_screen(&mut GAME, dump);
     }
     printf(
         b"tics=%d frames=%lu hash=%016llx\n\0" as *const u8 as *const ::core::ffi::c_char,
         GAME.d_loop.gametic,
         GAME.doomgeneric_headless.s_frames,
-        hash_screen() as ::core::ffi::c_ulonglong,
+        hash_screen(&mut GAME) as ::core::ffi::c_ulonglong,
     );
     return 0 as ::core::ffi::c_int;
 }

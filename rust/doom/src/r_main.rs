@@ -540,13 +540,13 @@ pub unsafe extern "C" fn R_RenderPlayerView(g: &mut GameState, mut player: *mut 
     R_ClearDrawSegs(g);
     R_ClearPlanes(g);
     R_ClearSprites(g);
-    NetUpdate();
+    NetUpdate(g);
     R_RenderBSPNode(g.alias(), g.p_setup.numnodes - 1 as ::core::ffi::c_int);
-    NetUpdate();
+    NetUpdate(g);
     R_DrawPlanes(g);
-    NetUpdate();
+    NetUpdate(g);
     R_DrawMasked(g);
-    NetUpdate();
+    NetUpdate(g);
 }
 
 pub struct RMainState {
