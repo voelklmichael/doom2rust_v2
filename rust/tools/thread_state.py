@@ -14,6 +14,7 @@ Re-runnable; already converted functions are recognised by their signature.
 import re, sys, pathlib, collections
 
 SRC = pathlib.Path(__file__).resolve().parent.parent / "doom" / "src"
+PTRCALL = re.compile(r'\.expect\("non-null function pointer"\)\s*\(')
 FNDEF = re.compile(r'^(?:pub )?(?:unsafe )?(?:extern "C" )?fn (\w+)\s*\(', re.M)
 PARAM = "g: &mut GameState"
 
@@ -98,6 +99,9 @@ def main():
     args = sys.argv[1:]
     order = '--order' in args
     mods = [a for a in args if not a.startswith('--')]
+    FP = '--fnptr' in args
+    EXCL = {'main_0', 'run_static_initializers'}
+    forced = set()
     files, fns = load()
     allfns = [f for l in fns.values() for f in l]
     byname = {n: l[0] for n, l in fns.items() if len(l) == 1}
@@ -165,7 +169,9 @@ def main():
     for n, f in byname.items():
         if f.mod not in mods or f.has_g: continue
         body = files[f.mod][f.bopen:f.bclose + 1]
-        if n in taken: skipped[n] = "address taken"; continue
+        if n in taken:
+            if FP and n not in EXCL: forced.add(n)
+            else: skipped[n] = "address taken"; continue
         pass
         if re.search(r'\bg\b', f.params + body) and 'GAME' not in body.replace('GAME', '', 0) and False: pass
         cand[n] = f
@@ -177,7 +183,7 @@ def main():
         for n, f in cand.items():
             if n in conv: continue
             body = files[f.mod][f.bopen:f.bclose + 1]
-            need = re.search(r'\bGAME\b', body) is not None
+            need = re.search(r'\bGAME\b', body) is not None or n in forced or (FP and PTRCALL.search(body) is not None)
             if not need:
                 tgt = have | set(conv)
                 need = any(True for _ in calls_in(files[f.mod], f.bopen, f.bclose, tgt))
@@ -234,6 +240,27 @@ def main():
             if re.search(r'\bg\b|\bGAME\b', inner) or (newhave and re.search(r'\b(?:' + '|'.join(map(re.escape, newhave)) + r')\s*\(', inner)):  # other args touch the state: avoid E0499/E0503
                 arg = 'g.alias()' if arg == 'g' else 'GAME.alias()'
             edits[mod].append((m.end(), m.end(), arg + ("" if not inner.strip() else ", ")))
+    if FP:
+        for mod in files:
+            s = files[mod]
+            own = sorted((f for f in allfns if f.mod == mod), key=lambda f: f.bopen)
+            # pointer types: add &mut GameState as first param
+            for m in re.finditer(r'unsafe extern "C" fn\(', s):
+                if s[m.start() - 1] == '[': continue
+                close = match_close(s, m.end() - 1)
+                inner = s[m.end():close]
+                edits[mod].append((m.end(), m.end(), "&mut GameState" + ("" if not inner.strip() else ", ")))
+            # calls through pointers
+            for m in PTRCALL.finditer(s):
+                close = match_close(s, m.end() - 1)
+                inner = s[m.end():close]
+                ownf = None
+                for f in own:
+                    if f.bopen <= m.start() <= f.bclose: ownf = f; break
+                arg = 'g' if ownf is not None and (ownf.name in conv or ownf.has_g) else '&mut GAME'
+                if re.search(r'\bg\b|\bGAME\b', inner) or (newhave and re.search(r'\b(?:' + '|'.join(map(re.escape, newhave)) + r')\s*\(', inner)):
+                    arg = 'g.alias()' if arg == 'g' else 'GAME.alias()'
+                edits[mod].append((m.end(), m.end(), arg + ("" if not inner.strip() else ", ")))
     # apply
     for mod, es in edits.items():
         s = files[mod]
