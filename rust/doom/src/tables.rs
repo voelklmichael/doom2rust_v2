@@ -1,4 +1,5 @@
 use crate::types::*;
+use crate::src::game::GAME;
 #[no_mangle]
 pub unsafe extern "C" fn SlopeDiv(
     mut num: ::core::ffi::c_uint,
@@ -16,8 +17,27 @@ pub unsafe extern "C" fn SlopeDiv(
         }
     };
 }
-#[no_mangle]
-pub static mut finetangent: [::core::ffi::c_int; 4096] = [
+unsafe extern "C" fn run_static_initializers() {
+    GAME.tables.finecosine = (&raw const GAME.tables.finesine as *const ::core::ffi::c_int)
+        .offset((FINEANGLES / 4 as ::core::ffi::c_int) as isize) as *const fixed_t;
+}
+#[used]
+#[cfg_attr(target_os = "linux", link_section = ".init_array")]
+#[cfg_attr(target_os = "windows", link_section = ".CRT$XIB")]
+#[cfg_attr(target_os = "macos", link_section = "__DATA,__mod_init_func")]
+static INIT_ARRAY: [unsafe extern "C" fn(); 1] = [run_static_initializers];
+
+pub struct TablesState {
+    pub finetangent: [::core::ffi::c_int; 4096],
+    pub finesine: [::core::ffi::c_int; 10240],
+    pub finecosine: *const fixed_t,
+    pub tantoangle: [angle_t; 2049],
+    pub gammatable: [[byte; 256]; 5],
+}
+impl TablesState {
+    pub const fn new() -> Self {
+        Self {
+            finetangent: [
     -(170910304 as ::core::ffi::c_int),
     -(56965752 as ::core::ffi::c_int),
     -(34178904 as ::core::ffi::c_int),
@@ -4114,9 +4134,8 @@ pub static mut finetangent: [::core::ffi::c_int; 4096] = [
     34178904 as ::core::ffi::c_int,
     56965752 as ::core::ffi::c_int,
     170910304 as ::core::ffi::c_int,
-];
-#[no_mangle]
-pub static mut finesine: [::core::ffi::c_int; 10240] = [
+],
+            finesine: [
     25 as ::core::ffi::c_int,
     75 as ::core::ffi::c_int,
     125 as ::core::ffi::c_int,
@@ -14357,11 +14376,9 @@ pub static mut finesine: [::core::ffi::c_int; 10240] = [
     65535 as ::core::ffi::c_int,
     65535 as ::core::ffi::c_int,
     65535 as ::core::ffi::c_int,
-];
-#[no_mangle]
-pub static mut finecosine: *const fixed_t = ::core::ptr::null::<fixed_t>();
-#[no_mangle]
-pub static mut tantoangle: [angle_t; 2049] = [
+],
+            finecosine: ::core::ptr::null::<fixed_t>(),
+            tantoangle: [
     0 as ::core::ffi::c_int as angle_t,
     333772 as ::core::ffi::c_int as angle_t,
     667544 as ::core::ffi::c_int as angle_t,
@@ -16411,9 +16428,8 @@ pub static mut tantoangle: [angle_t; 2049] = [
     536536992 as ::core::ffi::c_int as angle_t,
     536704000 as ::core::ffi::c_int as angle_t,
     536870912 as ::core::ffi::c_int as angle_t,
-];
-#[no_mangle]
-pub static mut gammatable: [[byte; 256]; 5] = [
+],
+            gammatable: [
     [
         1 as ::core::ffi::c_int as byte,
         2 as ::core::ffi::c_int as byte,
@@ -17704,13 +17720,7 @@ pub static mut gammatable: [[byte; 256]; 5] = [
         255 as ::core::ffi::c_int as byte,
         255 as ::core::ffi::c_int as byte,
     ],
-];
-unsafe extern "C" fn run_static_initializers() {
-    finecosine = (&raw const finesine as *const ::core::ffi::c_int)
-        .offset((FINEANGLES / 4 as ::core::ffi::c_int) as isize) as *const fixed_t;
+],
+        }
+    }
 }
-#[used]
-#[cfg_attr(target_os = "linux", link_section = ".init_array")]
-#[cfg_attr(target_os = "windows", link_section = ".CRT$XIB")]
-#[cfg_attr(target_os = "macos", link_section = "__DATA,__mod_init_func")]
-static INIT_ARRAY: [unsafe extern "C" fn(); 1] = [run_static_initializers];

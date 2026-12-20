@@ -5,7 +5,6 @@ use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::m_misc::{M_snprintf};
 use crate::src::p_setup::{bmaporgx, bmaporgy, lines, numlines, numsectors, numvertexes, sectors, vertexes};
 use crate::src::st_stuff::{ST_Responder};
-use crate::src::tables::{finecosine, finesine};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect};
 use crate::src::w_wad::{W_CacheLumpName, W_ReleaseLumpName};
 use crate::src::game::GAME;
@@ -927,10 +926,10 @@ pub unsafe extern "C" fn AM_drawWalls() {
 #[no_mangle]
 pub unsafe extern "C" fn AM_rotate(mut x: *mut fixed_t, mut y: *mut fixed_t, mut a: angle_t) {
     let mut tmpx: fixed_t = 0;
-    tmpx = FixedMul(*x, *finecosine.offset((a >> ANGLETOFINESHIFT) as isize))
-        - FixedMul(*y, finesine[(a >> ANGLETOFINESHIFT) as usize]);
-    *y = FixedMul(*x, finesine[(a >> ANGLETOFINESHIFT) as usize])
-        + FixedMul(*y, *finecosine.offset((a >> ANGLETOFINESHIFT) as isize));
+    tmpx = FixedMul(*x, *GAME.tables.finecosine.offset((a >> ANGLETOFINESHIFT) as isize))
+        - FixedMul(*y, GAME.tables.finesine[(a >> ANGLETOFINESHIFT) as usize]);
+    *y = FixedMul(*x, GAME.tables.finesine[(a >> ANGLETOFINESHIFT) as usize])
+        + FixedMul(*y, *GAME.tables.finecosine.offset((a >> ANGLETOFINESHIFT) as isize));
     *x = tmpx;
 }
 #[no_mangle]

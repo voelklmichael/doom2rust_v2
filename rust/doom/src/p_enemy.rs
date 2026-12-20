@@ -17,7 +17,6 @@ use crate::src::p_switch::{P_UseSpecialLine};
 use crate::src::p_tick::{thinkercap};
 use crate::src::r_main::{R_PointToAngle2, validcount};
 use crate::src::s_sound::{S_StartSound};
-use crate::src::tables::{finecosine, finesine};
 use crate::src::game::GAME;
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
@@ -836,9 +835,9 @@ pub unsafe extern "C" fn A_Tracer(mut actor: *mut mobj_t) {
     exact = (*actor).angle >> ANGLETOFINESHIFT;
     (*actor).momx = FixedMul(
         (*(*actor).info).speed as fixed_t,
-        *finecosine.offset(exact as isize),
+        *GAME.tables.finecosine.offset(exact as isize),
     );
-    (*actor).momy = FixedMul((*(*actor).info).speed as fixed_t, finesine[exact as usize]);
+    (*actor).momy = FixedMul((*(*actor).info).speed as fixed_t, GAME.tables.finesine[exact as usize]);
     dist = P_AproxDistance((*dest).x - (*actor).x, (*dest).y - (*actor).y);
     dist = (dist as ::core::ffi::c_int / (*(*actor).info).speed) as fixed_t;
     if dist < 1 as ::core::ffi::c_int {
@@ -1011,8 +1010,8 @@ pub unsafe extern "C" fn A_Fire(mut actor: *mut mobj_t) {
     }
     an = ((*dest).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_uint;
     P_UnsetThingPosition(actor);
-    (*actor).x = (*dest).x + FixedMul(24 as fixed_t * FRACUNIT, *finecosine.offset(an as isize));
-    (*actor).y = (*dest).y + FixedMul(24 as fixed_t * FRACUNIT, finesine[an as usize]);
+    (*actor).x = (*dest).x + FixedMul(24 as fixed_t * FRACUNIT, *GAME.tables.finecosine.offset(an as isize));
+    (*actor).y = (*dest).y + FixedMul(24 as fixed_t * FRACUNIT, GAME.tables.finesine[an as usize]);
     (*actor).z = (*dest).z;
     P_SetThingPosition(actor);
 }
@@ -1063,8 +1062,8 @@ pub unsafe extern "C" fn A_VileAttack(mut actor: *mut mobj_t) {
         return;
     }
     (*fire).x =
-        (*(*actor).target).x - FixedMul(24 as fixed_t * FRACUNIT, *finecosine.offset(an as isize));
-    (*fire).y = (*(*actor).target).y - FixedMul(24 as fixed_t * FRACUNIT, finesine[an as usize]);
+        (*(*actor).target).x - FixedMul(24 as fixed_t * FRACUNIT, *GAME.tables.finecosine.offset(an as isize));
+    (*fire).y = (*(*actor).target).y - FixedMul(24 as fixed_t * FRACUNIT, GAME.tables.finesine[an as usize]);
     P_RadiusAttack(fire, actor, 70 as ::core::ffi::c_int);
 }
 #[no_mangle]
@@ -1089,9 +1088,9 @@ pub unsafe extern "C" fn A_FatAttack1(mut actor: *mut mobj_t) {
     an = ((*mo).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_int;
     (*mo).momx = FixedMul(
         (*(*mo).info).speed as fixed_t,
-        *finecosine.offset(an as isize),
+        *GAME.tables.finecosine.offset(an as isize),
     );
-    (*mo).momy = FixedMul((*(*mo).info).speed as fixed_t, finesine[an as usize]);
+    (*mo).momy = FixedMul((*(*mo).info).speed as fixed_t, GAME.tables.finesine[an as usize]);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_FatAttack2(mut actor: *mut mobj_t) {
@@ -1109,9 +1108,9 @@ pub unsafe extern "C" fn A_FatAttack2(mut actor: *mut mobj_t) {
     an = ((*mo).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_int;
     (*mo).momx = FixedMul(
         (*(*mo).info).speed as fixed_t,
-        *finecosine.offset(an as isize),
+        *GAME.tables.finecosine.offset(an as isize),
     );
-    (*mo).momy = FixedMul((*(*mo).info).speed as fixed_t, finesine[an as usize]);
+    (*mo).momy = FixedMul((*(*mo).info).speed as fixed_t, GAME.tables.finesine[an as usize]);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_FatAttack3(mut actor: *mut mobj_t) {
@@ -1127,9 +1126,9 @@ pub unsafe extern "C" fn A_FatAttack3(mut actor: *mut mobj_t) {
     an = ((*mo).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_int;
     (*mo).momx = FixedMul(
         (*(*mo).info).speed as fixed_t,
-        *finecosine.offset(an as isize),
+        *GAME.tables.finecosine.offset(an as isize),
     );
-    (*mo).momy = FixedMul((*(*mo).info).speed as fixed_t, finesine[an as usize]);
+    (*mo).momy = FixedMul((*(*mo).info).speed as fixed_t, GAME.tables.finesine[an as usize]);
     mo = P_SpawnMissile(actor, target, MT_FATSHOT);
     (*mo).angle = (*mo)
         .angle
@@ -1137,9 +1136,9 @@ pub unsafe extern "C" fn A_FatAttack3(mut actor: *mut mobj_t) {
     an = ((*mo).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_int;
     (*mo).momx = FixedMul(
         (*(*mo).info).speed as fixed_t,
-        *finecosine.offset(an as isize),
+        *GAME.tables.finecosine.offset(an as isize),
     );
-    (*mo).momy = FixedMul((*(*mo).info).speed as fixed_t, finesine[an as usize]);
+    (*mo).momy = FixedMul((*(*mo).info).speed as fixed_t, GAME.tables.finesine[an as usize]);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_SkullAttack(mut actor: *mut mobj_t) {
@@ -1157,8 +1156,8 @@ pub unsafe extern "C" fn A_SkullAttack(mut actor: *mut mobj_t) {
     );
     A_FaceTarget(actor);
     an = (*actor).angle >> ANGLETOFINESHIFT;
-    (*actor).momx = FixedMul(SKULLSPEED, *finecosine.offset(an as isize));
-    (*actor).momy = FixedMul(SKULLSPEED, finesine[an as usize]);
+    (*actor).momx = FixedMul(SKULLSPEED, *GAME.tables.finecosine.offset(an as isize));
+    (*actor).momy = FixedMul(SKULLSPEED, GAME.tables.finesine[an as usize]);
     dist = P_AproxDistance((*dest).x - (*actor).x, (*dest).y - (*actor).y) as ::core::ffi::c_int;
     dist = dist / SKULLSPEED;
     if dist < 1 as ::core::ffi::c_int {
@@ -1201,8 +1200,8 @@ pub unsafe extern "C" fn A_PainShootSkull(mut actor: *mut mobj_t, mut angle: ang
         + 3 as ::core::ffi::c_int
             * ((*(*actor).info).radius + GAME.info.mobjinfo[MT_SKULL as ::core::ffi::c_int as usize].radius)
             / 2 as ::core::ffi::c_int;
-    x = (*actor).x + FixedMul(prestep as fixed_t, *finecosine.offset(an as isize));
-    y = (*actor).y + FixedMul(prestep as fixed_t, finesine[an as usize]);
+    x = (*actor).x + FixedMul(prestep as fixed_t, *GAME.tables.finecosine.offset(an as isize));
+    y = (*actor).y + FixedMul(prestep as fixed_t, GAME.tables.finesine[an as usize]);
     z = ((*actor).z as ::core::ffi::c_int + 8 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
     newmobj = P_SpawnMobj(x, y, z, MT_SKULL);
     if P_TryMove(newmobj, (*newmobj).x, (*newmobj).y) == 0 {

@@ -5,7 +5,7 @@ use crate::src::p_mobj::{P_MobjThinker, P_SpawnMobj};
 use crate::src::p_setup::{numsectors, sectors};
 use crate::src::p_tick::{thinkercap};
 use crate::src::s_sound::{S_StartSound};
-use crate::src::tables::{finecosine, finesine};
+use crate::src::game::GAME;
 #[no_mangle]
 pub unsafe extern "C" fn EV_Teleport(
     mut line: *mut line_t,
@@ -73,8 +73,8 @@ pub unsafe extern "C" fn EV_Teleport(
                             );
                             an = ((*m).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_uint;
                             fog = P_SpawnMobj(
-                                (*m).x + 20 as fixed_t * *finecosine.offset(an as isize),
-                                (*m).y + 20 as fixed_t * finesine[an as usize],
+                                (*m).x + 20 as fixed_t * *GAME.tables.finecosine.offset(an as isize),
+                                (*m).y + 20 as fixed_t * GAME.tables.finesine[an as usize],
                                 (*thing).z,
                                 MT_TFOG,
                             );

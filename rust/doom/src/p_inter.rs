@@ -9,7 +9,6 @@ use crate::src::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnMobj};
 use crate::src::p_pspr::{P_DropWeapon};
 use crate::src::r_main::{R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound};
-use crate::src::tables::{finecosine, finesine};
 use crate::src::game::GAME;
 #[no_mangle]
 pub static mut maxammo: [::core::ffi::c_int; 4] = [
@@ -754,8 +753,8 @@ pub unsafe extern "C" fn P_DamageMobj(
             thrust *= 4 as ::core::ffi::c_int;
         }
         ang >>= ANGLETOFINESHIFT;
-        (*target).momx += FixedMul(thrust, *finecosine.offset(ang as isize));
-        (*target).momy += FixedMul(thrust, finesine[ang as usize]);
+        (*target).momx += FixedMul(thrust, *GAME.tables.finecosine.offset(ang as isize));
+        (*target).momy += FixedMul(thrust, GAME.tables.finesine[ang as usize]);
     }
     if !player.is_null() {
         if (*(*(*target).subsector).sector).special as ::core::ffi::c_int

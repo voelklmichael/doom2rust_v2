@@ -15,7 +15,6 @@ use crate::src::p_tick::{P_AddThinker, P_RemoveThinker, leveltime};
 use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound, S_StopSound};
 use crate::src::st_stuff::{ST_Start};
-use crate::src::tables::{finecosine, finesine};
 use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::GAME;
 extern "C" {
@@ -766,9 +765,9 @@ pub unsafe extern "C" fn P_SpawnMissile(
     an >>= ANGLETOFINESHIFT;
     (*th).momx = FixedMul(
         (*(*th).info).speed as fixed_t,
-        *finecosine.offset(an as isize),
+        *GAME.tables.finecosine.offset(an as isize),
     );
-    (*th).momy = FixedMul((*(*th).info).speed as fixed_t, finesine[an as usize]);
+    (*th).momy = FixedMul((*(*th).info).speed as fixed_t, GAME.tables.finesine[an as usize]);
     dist = P_AproxDistance((*dest).x - (*source).x, (*dest).y - (*source).y) as ::core::ffi::c_int;
     dist = dist / (*(*th).info).speed;
     if dist < 1 as ::core::ffi::c_int {
@@ -814,11 +813,11 @@ pub unsafe extern "C" fn P_SpawnPlayerMissile(mut source: *mut mobj_t, mut type_
     (*th).angle = an;
     (*th).momx = FixedMul(
         (*(*th).info).speed as fixed_t,
-        *finecosine.offset((an >> ANGLETOFINESHIFT) as isize),
+        *GAME.tables.finecosine.offset((an >> ANGLETOFINESHIFT) as isize),
     );
     (*th).momy = FixedMul(
         (*(*th).info).speed as fixed_t,
-        finesine[(an >> ANGLETOFINESHIFT) as usize],
+        GAME.tables.finesine[(an >> ANGLETOFINESHIFT) as usize],
     );
     (*th).momz = FixedMul((*(*th).info).speed as fixed_t, slope);
     P_CheckMissileSpawn(th);
