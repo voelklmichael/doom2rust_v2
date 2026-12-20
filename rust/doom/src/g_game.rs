@@ -358,29 +358,22 @@ pub unsafe extern "C" fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t
 #[no_mangle]
 pub unsafe extern "C" fn G_DoLoadLevel(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    g.r_sky.skyflatnum = R_FlatNumForName(g, 
-        b"F_SKY1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    );
+    g.r_sky.skyflatnum = R_FlatNumForName(g, "F_SKY1");
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         && (g.doomstat.gameversion as ::core::ffi::c_uint
             == exe_final2 as ::core::ffi::c_int as ::core::ffi::c_uint
             || g.doomstat.gameversion as ::core::ffi::c_uint
                 == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint)
     {
-        let mut skytexturename: *mut ::core::ffi::c_char =
-            ::core::ptr::null_mut::<::core::ffi::c_char>();
+        let mut skytexturename: &str;
         if g.g_game.gamemap < 12 as ::core::ffi::c_int {
-            skytexturename =
-                b"SKY1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
+            skytexturename = "SKY1";
         } else if g.g_game.gamemap < 21 as ::core::ffi::c_int {
-            skytexturename =
-                b"SKY2\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
+            skytexturename = "SKY2";
         } else {
-            skytexturename =
-                b"SKY3\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
+            skytexturename = "SKY3";
         }
-        skytexturename = skytexturename;
-        g.r_sky.skytexture = R_TextureNumForName(g, skytexturename);
+            g.r_sky.skytexture = R_TextureNumForName(g, skytexturename);
     }
     g.g_game.levelstarttic = g.d_loop.gametic;
     if g.d_main.wipegamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -1239,8 +1232,7 @@ pub unsafe extern "C" fn G_InitNew(g: &mut GameState,
     mut episode: ::core::ffi::c_int,
     mut map: ::core::ffi::c_int,
 ) {
-    let mut skytexturename: *mut ::core::ffi::c_char =
-        ::core::ptr::null_mut::<::core::ffi::c_char>();
+    let mut skytexturename: &str;
     let mut i: ::core::ffi::c_int = 0;
     if g.g_game.paused != 0 {
         g.g_game.paused = false_0 as boolean;
@@ -1329,36 +1321,28 @@ pub unsafe extern "C" fn G_InitNew(g: &mut GameState,
     g.g_game.viewactive = true_0 as boolean;
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         if g.g_game.gamemap < 12 as ::core::ffi::c_int {
-            skytexturename =
-                b"SKY1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
+            skytexturename = "SKY1";
         } else if g.g_game.gamemap < 21 as ::core::ffi::c_int {
-            skytexturename =
-                b"SKY2\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
+            skytexturename = "SKY2";
         } else {
-            skytexturename =
-                b"SKY3\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
+            skytexturename = "SKY3";
         }
     } else {
         match g.g_game.gameepisode {
             2 => {
-                skytexturename = b"SKY2\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                skytexturename = "SKY2";
             }
             3 => {
-                skytexturename = b"SKY3\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                skytexturename = "SKY3";
             }
             4 => {
-                skytexturename = b"SKY4\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                skytexturename = "SKY4";
             }
             1 | _ => {
-                skytexturename = b"SKY1\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                skytexturename = "SKY1";
             }
         }
     }
-    skytexturename = skytexturename;
     g.r_sky.skytexture = R_TextureNumForName(g, skytexturename);
     G_DoLoadLevel(g);
 }
@@ -1453,19 +1437,11 @@ pub unsafe extern "C" fn G_WriteDemoTiccmd(g: &mut GameState, mut cmd: *mut ticc
     }
     G_ReadDemoTiccmd(g, cmd);
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_RecordDemo(g: &mut GameState, mut name: *mut ::core::ffi::c_char) {
-    let mut demoname_size: size_t = 0;
+pub unsafe fn G_RecordDemo(g: &mut GameState, name: &str) {
     let mut i: ::core::ffi::c_int = 0;
     let mut maxsize: ::core::ffi::c_int = 0;
     g.g_game.usergame = false_0 as boolean;
-    demoname_size = crate::src::cstr::strlen(name).wrapping_add(5 as size_t);
-    g.g_game.demoname = Z_Malloc(g, 
-        demoname_size as ::core::ffi::c_int,
-        PU_STATIC as ::core::ffi::c_int,
-        NULL_0,
-    ) as *mut ::core::ffi::c_char;
-    crate::src::m_misc::M_snprintf_str(g.g_game.demoname, demoname_size, &::std::format!("{}.lmp", ::std::ffi::CStr::from_ptr(name).to_string_lossy()));
+    g.g_game.demoname = ::std::format!("{}.lmp", name);
     maxsize = 0x20000 as ::core::ffi::c_int;
     i = M_CheckParmWithArgs(g, "-maxdemo", 1 as ::core::ffi::c_int);
     if i != 0 {
@@ -1537,8 +1513,8 @@ pub unsafe extern "C" fn G_BeginRecording(g: &mut GameState) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn G_DeferedPlayDemo(g: &mut GameState, mut name: *mut ::core::ffi::c_char) {
-    g.g_game.defdemoname = name;
+pub unsafe fn G_DeferedPlayDemo(g: &mut GameState, name: &str) {
+    g.g_game.defdemoname = name.to_string();
     g.g_game.gameaction = ga_playdemo;
 }
 unsafe extern "C" fn DemoVersionDescription(
@@ -1588,7 +1564,7 @@ pub unsafe extern "C" fn G_DoPlayDemo(g: &mut GameState) {
     let mut map: ::core::ffi::c_int = 0;
     let mut demoversion: ::core::ffi::c_int = 0;
     g.g_game.gameaction = ga_nothing;
-    g.g_game.demo_p = W_CacheLumpName(g.alias(), crate::src::cstr::as_str(g.g_game.defdemoname), PU_STATIC as ::core::ffi::c_int) as *mut byte;
+    g.g_game.demo_p = W_CacheLumpName(g.alias(), &g.g_game.defdemoname.clone(), PU_STATIC as ::core::ffi::c_int) as *mut byte;
     g.g_game.demobuffer = g.g_game.demo_p;
     let fresh24 = g.g_game.demo_p;
     g.g_game.demo_p = g.g_game.demo_p.offset(1);
@@ -1654,11 +1630,11 @@ pub unsafe extern "C" fn G_DoPlayDemo(g: &mut GameState) {
     g.g_game.demoplayback = true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn G_TimeDemo(g: &mut GameState, mut name: *mut ::core::ffi::c_char) {
+pub unsafe fn G_TimeDemo(g: &mut GameState, name: &str) {
     g.g_game.nodrawers = M_CheckParm(g, "-nodraw") as boolean;
     g.g_game.timingdemo = true_0 as boolean;
     g.d_loop.singletics = true_0 as boolean;
-    g.g_game.defdemoname = name;
+    g.g_game.defdemoname = name.to_string();
     g.g_game.gameaction = ga_playdemo;
 }
 #[no_mangle]
@@ -1676,7 +1652,7 @@ pub unsafe extern "C" fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
         I_Error(g.alias(), &::std::format!("timed {} gametics in {} realtics ({:.6} fps)", g.d_loop.gametic, realtics, fps as ::core::ffi::c_double));
     }
     if g.g_game.demoplayback != 0 {
-        W_ReleaseLumpName(g.alias(), crate::src::cstr::as_str(g.g_game.defdemoname));
+        W_ReleaseLumpName(g.alias(), &g.g_game.defdemoname.clone());
         g.g_game.demoplayback = false_0 as boolean;
         g.g_game.netdemo = false_0 as boolean;
         g.g_game.netgame = false_0 as boolean;
@@ -1701,14 +1677,10 @@ pub unsafe extern "C" fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
         let fresh11 = g.g_game.demo_p;
         g.g_game.demo_p = g.g_game.demo_p.offset(1);
         *fresh11 = DEMOMARKER as byte;
-        M_WriteFile(
-            g.g_game.demoname,
-            g.g_game.demobuffer as *mut ::core::ffi::c_void,
-            g.g_game.demo_p.offset_from(g.g_game.demobuffer) as ::core::ffi::c_long as ::core::ffi::c_int,
-        );
+        M_WriteFile(&g.g_game.demoname, g.g_game.demobuffer as *mut ::core::ffi::c_void, g.g_game.demo_p.offset_from(g.g_game.demobuffer) as ::core::ffi::c_long as ::core::ffi::c_int);
         Z_Free(g.alias(), g.g_game.demobuffer as *mut ::core::ffi::c_void);
         g.g_game.demorecording = false_0 as boolean;
-        I_Error(g.alias(), &::std::format!("Demo {} recorded", ::std::ffi::CStr::from_ptr(g.g_game.demoname).to_string_lossy()));
+        I_Error(g.alias(), &::std::format!("Demo {} recorded", g.g_game.demoname));
     }
     return false_0 as boolean;
 }
@@ -1744,7 +1716,7 @@ pub struct GGameState {
     pub totalkills: ::core::ffi::c_int,
     pub totalitems: ::core::ffi::c_int,
     pub totalsecret: ::core::ffi::c_int,
-    pub demoname: *mut ::core::ffi::c_char,
+    pub demoname: String,
     pub demorecording: boolean,
     pub longtics: boolean,
     pub demoplayback: boolean,
@@ -1789,7 +1761,7 @@ pub struct GGameState {
     pub d_skill: skill_t,
     pub d_episode: ::core::ffi::c_int,
     pub d_map: ::core::ffi::c_int,
-    pub defdemoname: *mut ::core::ffi::c_char,
+    pub defdemoname: String,
     pub timelimit: ::core::ffi::c_int,
     pub deathmatch: ::core::ffi::c_int,
     pub consoleplayer: ::core::ffi::c_int,
@@ -1878,7 +1850,7 @@ impl GGameState {
             totalkills: 0,
             totalitems: 0,
             totalsecret: 0,
-            demoname: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+            demoname: String::new(),
             demorecording: 0,
             longtics: 0,
             demoplayback: 0,
@@ -2051,7 +2023,7 @@ impl GGameState {
             d_skill: sk_baby,
             d_episode: 0,
             d_map: 0,
-            defdemoname: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+            defdemoname: String::new(),
             timelimit: 0,
             deathmatch: 0,
             consoleplayer: 0,

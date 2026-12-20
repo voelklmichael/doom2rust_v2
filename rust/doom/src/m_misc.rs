@@ -7,14 +7,13 @@ pub unsafe extern "C" fn M_FileExists(mut filename: *mut ::core::ffi::c_char) ->
     let p = crate::src::cstr::to_path(filename);
     (::std::fs::File::open(&p).is_ok() || p.is_dir()) as ::core::ffi::c_int as boolean
 }
-#[no_mangle]
-pub unsafe extern "C" fn M_WriteFile(
-    mut name: *mut ::core::ffi::c_char,
-    mut source: *mut ::core::ffi::c_void,
-    mut length: ::core::ffi::c_int,
+pub unsafe fn M_WriteFile(
+    name: &str,
+    source: *mut ::core::ffi::c_void,
+    length: ::core::ffi::c_int,
 ) -> boolean {
     let data = ::core::slice::from_raw_parts(source as *const u8, length as usize);
-    ::std::fs::write(crate::src::cstr::to_path(name), data).is_ok() as ::core::ffi::c_int as boolean
+    ::std::fs::write(name, data).is_ok() as ::core::ffi::c_int as boolean
 }
 pub fn M_TempFile(s: &str) -> String {
     ::std::format!("/tmp/{}", s)
