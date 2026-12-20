@@ -11,6 +11,7 @@ use crate::src::i_joystick::IJoystickState;
 use crate::src::oracle_state::OracleStateState;
 use crate::src::p_enemy::PEnemyState;
 use crate::src::p_user::PUserState;
+use crate::src::st_lib::StLibState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -24,6 +25,7 @@ pub struct GameState {
     pub oracle_state: OracleStateState,
     pub p_enemy: PEnemyState,
     pub p_user: PUserState,
+    pub st_lib: StLibState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -39,6 +41,7 @@ impl GameState {
             oracle_state: OracleStateState::new(),
             p_enemy: PEnemyState::new(),
             p_user: PUserState::new(),
+            st_lib: StLibState::new(),
         }
     }
 }

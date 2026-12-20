@@ -3,11 +3,10 @@ use crate::src::i_system::{I_Error};
 use crate::src::st_stuff::{st_backing_screen};
 use crate::src::v_video::{V_CopyRect, V_DrawPatch};
 use crate::src::w_wad::{W_CacheLumpName};
-#[no_mangle]
-pub static mut sttminus: *mut patch_t = ::core::ptr::null::<patch_t>() as *mut patch_t;
+use crate::src::game::GAME;
 #[no_mangle]
 pub unsafe extern "C" fn STlib_init() {
-    sttminus = W_CacheLumpName(
+    GAME.st_lib.sttminus = W_CacheLumpName(
         b"STTMINUS\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_STATIC as ::core::ffi::c_int,
     ) as *mut patch_t;
@@ -91,7 +90,7 @@ pub unsafe extern "C" fn STlib_drawNum(mut n: *mut st_number_t, mut refresh: boo
         num /= 10 as ::core::ffi::c_int;
     }
     if neg != 0 {
-        V_DrawPatch(x - 8 as ::core::ffi::c_int, (*n).y, sttminus);
+        V_DrawPatch(x - 8 as ::core::ffi::c_int, (*n).y, GAME.st_lib.sttminus);
     }
 }
 #[no_mangle]
@@ -207,5 +206,16 @@ pub unsafe extern "C" fn STlib_updateBinIcon(mut bi: *mut st_binicon_t, mut refr
             V_CopyRect(x, y - ST_Y, st_backing_screen, w, h, x, y);
         }
         (*bi).oldval = *(*bi).val;
+    }
+}
+
+pub struct StLibState {
+    pub sttminus: *mut patch_t,
+}
+impl StLibState {
+    pub const fn new() -> Self {
+        Self {
+            sttminus: ::core::ptr::null::<patch_t>() as *mut patch_t,
+        }
     }
 }
