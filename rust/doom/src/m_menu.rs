@@ -4,7 +4,7 @@ use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot, consoleplayer, demoplayback, gamestate, netgame, players, testcontrols, usergame};
 use crate::src::i_system::{I_Error, I_Quit};
 use crate::src::i_timer::{I_GetTime, I_WaitVBL};
-use crate::src::i_video::{I_SetPalette, usegamma};
+use crate::src::i_video::{I_SetPalette};
 use crate::src::m_misc::{M_StringCopy};
 use crate::src::p_saveg::{P_SaveGameFile};
 use crate::src::r_main::{R_SetViewSize};
@@ -1758,13 +1758,13 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
             M_QuitDOOM(0 as ::core::ffi::c_int);
             return true_0 as boolean;
         } else if key == GAME.m_controls.key_menu_gamma {
-            usegamma += 1;
-            if usegamma > 4 as ::core::ffi::c_int {
-                usegamma = 0 as ::core::ffi::c_int;
+            GAME.i_video.usegamma += 1;
+            if GAME.i_video.usegamma > 4 as ::core::ffi::c_int {
+                GAME.i_video.usegamma = 0 as ::core::ffi::c_int;
             }
             players[consoleplayer as usize].message =
                 &raw mut *(&raw mut GAME.m_menu.gammamsg as *mut [::core::ffi::c_char; 26])
-                    .offset(usegamma as isize) as *mut ::core::ffi::c_char;
+                    .offset(GAME.i_video.usegamma as isize) as *mut ::core::ffi::c_char;
             I_SetPalette(W_CacheLumpName(
                 b"PLAYPAL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
                 PU_CACHE as ::core::ffi::c_int,

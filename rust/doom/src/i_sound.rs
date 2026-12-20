@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::i_video::{screensaver_mode};
 use crate::src::m_argv::{M_CheckParm};
 use crate::src::m_config::{M_BindVariable};
 use crate::src::game::GAME;
@@ -56,7 +55,7 @@ pub unsafe extern "C" fn I_InitSound(mut use_sfx_prefix: boolean) {
     nomusic = (M_CheckParm(
         b"-nomusic\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
-    if nosound == 0 && screensaver_mode == 0 {
+    if nosound == 0 && GAME.i_video.screensaver_mode == 0 {
         nomusic == 0
             && (GAME.i_sound.snd_musicdevice == SNDDEVICE_GENMIDI as ::core::ffi::c_int
                 || GAME.i_sound.snd_musicdevice == SNDDEVICE_GUS as ::core::ffi::c_int);

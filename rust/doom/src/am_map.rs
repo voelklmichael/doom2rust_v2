@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::g_game::{consoleplayer, deathmatch, gameepisode, gamemap, netgame, playeringame, players, singledemo, viewactive};
-use crate::src::i_video::{I_VideoBuffer};
 use crate::src::m_cheat::{cht_CheckCheat};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::m_misc::{M_snprintf};
@@ -244,7 +243,7 @@ pub unsafe extern "C" fn AM_initVariables() {
         data4: 0,
     };
     GAME.am_map.automapactive = true_0 as boolean;
-    GAME.am_map.fb = I_VideoBuffer;
+    GAME.am_map.fb = GAME.i_video.I_VideoBuffer;
     GAME.am_map.f_oldloc.x = INT_MAX as fixed_t;
     GAME.am_map.amclock = 0 as ::core::ffi::c_int;
     GAME.am_map.lightlev = 0 as ::core::ffi::c_int;

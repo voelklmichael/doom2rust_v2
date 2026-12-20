@@ -1,5 +1,5 @@
 use crate::types::*;
-use crate::src::i_video::{I_ReadScreen, I_VideoBuffer};
+use crate::src::i_video::{I_ReadScreen};
 use crate::src::m_random::{M_Random};
 use crate::src::v_video::{V_DrawBlock, V_MarkRect};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
@@ -327,7 +327,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(
     };
     if GAME.f_wipe.go == 0 {
         GAME.f_wipe.go = 1 as boolean;
-        GAME.f_wipe.wipe_scr = I_VideoBuffer;
+        GAME.f_wipe.wipe_scr = GAME.i_video.I_VideoBuffer;
         Some(
             (*(&raw mut wipes
                 as *mut Option<

@@ -1,7 +1,6 @@
 use crate::types::*;
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{gameaction, gameepisode, gamemap, gamestate, players, viewactive};
-use crate::src::i_video::{I_VideoBuffer};
 use crate::src::r_data::{firstspritelump};
 use crate::src::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSound};
 use crate::src::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
@@ -176,7 +175,7 @@ pub unsafe extern "C" fn F_TextWrite() {
     let mut cx: ::core::ffi::c_int = 0;
     let mut cy: ::core::ffi::c_int = 0;
     src = W_CacheLumpName(GAME.f_finale.finaleflat, PU_CACHE as ::core::ffi::c_int) as *mut byte;
-    dest = I_VideoBuffer;
+    dest = GAME.i_video.I_VideoBuffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
         x = 0 as ::core::ffi::c_int;
@@ -614,7 +613,7 @@ pub unsafe extern "C" fn F_DrawPatchCol(
     let mut count: ::core::ffi::c_int = 0;
     column =
         (patch as *mut byte).offset((&raw const (*patch).columnofs as *const ::core::ffi::c_int).offset((col as isize)).read_unaligned() as isize) as *mut column_t;
-    desttop = I_VideoBuffer.offset(x as isize);
+    desttop = GAME.i_video.I_VideoBuffer.offset(x as isize);
     while (*column).topdelta as ::core::ffi::c_int != 0xff as ::core::ffi::c_int {
         source = (column as *mut byte).offset(3 as ::core::ffi::c_int as isize);
         dest = desttop.offset(((*column).topdelta as ::core::ffi::c_int * SCREENWIDTH) as isize);
