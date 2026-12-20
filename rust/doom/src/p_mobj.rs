@@ -393,7 +393,7 @@ pub unsafe extern "C" fn P_SpawnMobj(
     (*mobj).tics = (*st).tics;
     (*mobj).sprite = (*st).sprite;
     (*mobj).frame = (*st).frame;
-    P_SetThingPosition(mobj);
+    P_SetThingPosition(&mut GAME, mobj);
     (*mobj).floorz = (*(*(*mobj).subsector).sector).floorheight;
     (*mobj).ceilingz = (*(*(*mobj).subsector).sector).ceilingheight;
     if z == ONFLOORZ {
@@ -426,7 +426,7 @@ pub unsafe extern "C" fn P_RemoveMobj(mut mobj: *mut mobj_t) {
             GAME.p_mobj.iquetail = GAME.p_mobj.iquetail + 1 as ::core::ffi::c_int & ITEMQUESIZE - 1 as ::core::ffi::c_int;
         }
     }
-    P_UnsetThingPosition(mobj);
+    P_UnsetThingPosition(&mut GAME, mobj);
     S_StopSound(&mut GAME, mobj);
     P_RemoveThinker(mobj as *mut thinker_t);
 }

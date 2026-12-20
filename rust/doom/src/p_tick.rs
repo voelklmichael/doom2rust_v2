@@ -70,7 +70,7 @@ pub unsafe extern "C" fn P_Ticker() {
         i += 1;
     }
     P_RunThinkers();
-    P_UpdateSpecials();
+    P_UpdateSpecials(&mut GAME);
     P_RespawnSpecials();
     GAME.p_tick.leveltime += 1;
 }

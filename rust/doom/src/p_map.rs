@@ -90,7 +90,7 @@ pub unsafe extern "C" fn P_TeleportMove(
     while bx <= xh {
         by = yl;
         while by <= yh {
-            if P_BlockThingsIterator(
+            if P_BlockThingsIterator(&mut GAME, 
                 bx,
                 by,
                 Some(PIT_StompThing as unsafe extern "C" fn(*mut mobj_t) -> boolean),
@@ -102,12 +102,12 @@ pub unsafe extern "C" fn P_TeleportMove(
         }
         bx += 1;
     }
-    P_UnsetThingPosition(thing);
+    P_UnsetThingPosition(&mut GAME, thing);
     (*thing).floorz = GAME.p_map.tmfloorz;
     (*thing).ceilingz = GAME.p_map.tmceilingz;
     (*thing).x = x;
     (*thing).y = y;
-    P_SetThingPosition(thing);
+    P_SetThingPosition(&mut GAME, thing);
     return true_0 as boolean;
 }
 #[no_mangle]
@@ -287,7 +287,7 @@ pub unsafe extern "C" fn P_CheckPosition(
     while bx <= xh {
         by = yl;
         while by <= yh {
-            if P_BlockThingsIterator(
+            if P_BlockThingsIterator(&mut GAME, 
                 bx,
                 by,
                 Some(PIT_CheckThing as unsafe extern "C" fn(*mut mobj_t) -> boolean),
@@ -311,7 +311,7 @@ pub unsafe extern "C" fn P_CheckPosition(
     while bx <= xh {
         by = yl;
         while by <= yh {
-            if P_BlockLinesIterator(
+            if P_BlockLinesIterator(&mut GAME, 
                 bx,
                 by,
                 Some(PIT_CheckLine as unsafe extern "C" fn(*mut line_t) -> boolean),
@@ -361,14 +361,14 @@ pub unsafe extern "C" fn P_TryMove(
             return false_0 as boolean;
         }
     }
-    P_UnsetThingPosition(thing);
+    P_UnsetThingPosition(&mut GAME, thing);
     oldx = (*thing).x;
     oldy = (*thing).y;
     (*thing).floorz = GAME.p_map.tmfloorz;
     (*thing).ceilingz = GAME.p_map.tmceilingz;
     (*thing).x = x;
     (*thing).y = y;
-    P_SetThingPosition(thing);
+    P_SetThingPosition(&mut GAME, thing);
     if (*thing).flags & (MF_TELEPORT as ::core::ffi::c_int | MF_NOCLIP as ::core::ffi::c_int) == 0 {
         loop {
             let fresh0 = GAME.p_map.numspechit;
@@ -381,7 +381,7 @@ pub unsafe extern "C" fn P_TryMove(
             oldside = P_PointOnLineSide(oldx, oldy, ld);
             if side != oldside {
                 if (*ld).special != 0 {
-                    P_CrossSpecialLine(
+                    P_CrossSpecialLine(GAME.alias(), 
                         ld.offset_from(GAME.p_setup.lines) as ::core::ffi::c_long as ::core::ffi::c_int,
                         oldside,
                         thing,
@@ -509,7 +509,7 @@ pub unsafe extern "C" fn P_SlideMove(mut mo: *mut mobj_t) {
             traily = (*mo).y + (*mo).radius;
         }
         GAME.p_map.bestslidefrac = (FRACUNIT + 1 as ::core::ffi::c_int) as fixed_t;
-        P_PathTraverse(
+        P_PathTraverse(&mut GAME, 
             leadx,
             leady,
             leadx + (*mo).momx,
@@ -517,7 +517,7 @@ pub unsafe extern "C" fn P_SlideMove(mut mo: *mut mobj_t) {
             PT_ADDLINES,
             Some(PTR_SlideTraverse as unsafe extern "C" fn(*mut intercept_t) -> boolean),
         );
-        P_PathTraverse(
+        P_PathTraverse(&mut GAME, 
             trailx,
             leady,
             trailx + (*mo).momx,
@@ -525,7 +525,7 @@ pub unsafe extern "C" fn P_SlideMove(mut mo: *mut mobj_t) {
             PT_ADDLINES,
             Some(PTR_SlideTraverse as unsafe extern "C" fn(*mut intercept_t) -> boolean),
         );
-        P_PathTraverse(
+        P_PathTraverse(&mut GAME, 
             leadx,
             traily,
             leadx + (*mo).momx,
@@ -649,7 +649,7 @@ pub unsafe extern "C" fn PTR_ShootTraverse(mut in_0: *mut intercept_t) -> boolea
     if (*in_0).isaline != 0 {
         li = (*in_0).d.line;
         if (*li).special != 0 {
-            P_ShootSpecialLine(GAME.p_map.shootthing, li);
+            P_ShootSpecialLine(GAME.alias(), GAME.p_map.shootthing, li);
         }
         if !((*li).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
             P_LineOpening(li);
@@ -766,7 +766,7 @@ pub unsafe extern "C" fn P_AimLineAttack(
     GAME.p_sight.bottomslope = (-(100 as ::core::ffi::c_int) * FRACUNIT / 160 as ::core::ffi::c_int) as fixed_t;
     GAME.p_map.attackrange = distance;
     GAME.p_map.linetarget = ::core::ptr::null_mut::<mobj_t>();
-    P_PathTraverse(
+    P_PathTraverse(&mut GAME, 
         (*t1).x,
         (*t1).y,
         x2,
@@ -799,7 +799,7 @@ pub unsafe extern "C" fn P_LineAttack(
         + 8 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
     GAME.p_map.attackrange = distance;
     GAME.p_map.aimslope = slope;
-    P_PathTraverse(
+    P_PathTraverse(&mut GAME, 
         (*t1).x,
         (*t1).y,
         x2,
@@ -826,7 +826,7 @@ pub unsafe extern "C" fn PTR_UseTraverse(mut in_0: *mut intercept_t) -> boolean 
     if P_PointOnLineSide((*GAME.p_map.usething).x, (*GAME.p_map.usething).y, (*in_0).d.line) == 1 as ::core::ffi::c_int {
         side = 1 as ::core::ffi::c_int;
     }
-    P_UseSpecialLine(GAME.p_map.usething, (*in_0).d.line, side);
+    P_UseSpecialLine(GAME.alias(), GAME.p_map.usething, (*in_0).d.line, side);
     return false_0 as boolean;
 }
 #[no_mangle]
@@ -842,7 +842,7 @@ pub unsafe extern "C" fn P_UseLines(mut player: *mut player_t) {
     y1 = (*(*player).mo).y;
     x2 = x1 + (USERANGE >> FRACBITS) * *GAME.tables.finecosine.offset(angle as isize);
     y2 = y1 + (USERANGE >> FRACBITS) * GAME.tables.finesine[angle as usize];
-    P_PathTraverse(
+    P_PathTraverse(&mut GAME, 
         x1,
         y1,
         x2,
@@ -876,7 +876,7 @@ pub unsafe extern "C" fn PIT_RadiusAttack(mut thing: *mut mobj_t) -> boolean {
     if dist >= GAME.p_map.bombdamage {
         return true_0 as boolean;
     }
-    if P_CheckSight(thing, GAME.p_map.bombspot) != 0 {
+    if P_CheckSight(GAME.alias(), thing, GAME.p_map.bombspot) != 0 {
         P_DamageMobj(
             thing,
             GAME.p_map.bombspot,
@@ -911,7 +911,7 @@ pub unsafe extern "C" fn P_RadiusAttack(
     while y <= yh {
         x = xl;
         while x <= xh {
-            P_BlockThingsIterator(
+            P_BlockThingsIterator(&mut GAME, 
                 x,
                 y,
                 Some(PIT_RadiusAttack as unsafe extern "C" fn(*mut mobj_t) -> boolean),
@@ -970,7 +970,7 @@ pub unsafe extern "C" fn P_ChangeSector(mut sector: *mut sector_t, mut crunch: b
     while x <= (*sector).blockbox[BOXRIGHT as ::core::ffi::c_int as usize] {
         y = (*sector).blockbox[BOXBOTTOM as ::core::ffi::c_int as usize];
         while y <= (*sector).blockbox[BOXTOP as ::core::ffi::c_int as usize] {
-            P_BlockThingsIterator(
+            P_BlockThingsIterator(&mut GAME, 
                 x,
                 y,
                 Some(PIT_ChangeSector as unsafe extern "C" fn(*mut mobj_t) -> boolean),

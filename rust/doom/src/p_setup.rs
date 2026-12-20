@@ -866,15 +866,15 @@ pub unsafe extern "C" fn P_SetupLevel(
     }
     GAME.p_mobj.iquetail = 0 as ::core::ffi::c_int;
     GAME.p_mobj.iquehead = GAME.p_mobj.iquetail;
-    P_SpawnSpecials();
+    P_SpawnSpecials(&mut GAME);
     if GAME.g_game.precache != 0 {
         R_PrecacheLevel(&mut GAME);
     }
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_Init() {
-    P_InitSwitchList();
-    P_InitPicAnims();
+    P_InitSwitchList(&mut GAME);
+    P_InitPicAnims(&mut GAME);
     R_InitSprites(GAME.alias(), &raw mut GAME.info.sprnames as *mut *mut ::core::ffi::c_char);
 }
 

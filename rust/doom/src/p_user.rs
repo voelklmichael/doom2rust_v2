@@ -167,7 +167,7 @@ pub unsafe extern "C" fn P_PlayerThink(mut player: *mut player_t) {
     }
     P_CalcHeight(player);
     if (*(*(*(*player).mo).subsector).sector).special != 0 {
-        P_PlayerInSpecialSector(player);
+        P_PlayerInSpecialSector(&mut GAME, player);
     }
     if (*cmd).buttons as ::core::ffi::c_int & BT_SPECIAL as ::core::ffi::c_int != 0 {
         (*cmd).buttons = 0 as byte;
