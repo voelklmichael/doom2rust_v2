@@ -9,14 +9,13 @@ use crate::src::f_wipe::{wipe_EndScreen, wipe_ScreenWipe, wipe_StartScreen};
 use crate::src::g_game::{G_BeginRecording, G_CheckDemoStatus, G_DeferedPlayDemo, G_InitNew, G_LoadGame, G_RecordDemo, G_Responder, G_TimeDemo, G_VanillaVersionCode};
 use crate::src::hu_stuff::{HU_Drawer, HU_Erase, HU_Init};
 use crate::src::i_endoom::{I_Endoom};
-use crate::src::i_joystick::{I_BindJoystickVariables, I_InitJoystick};
-use crate::src::i_sound::{I_BindSoundVariables, I_InitMusic, I_InitSound};
+use crate::src::i_joystick::{I_InitJoystick};
+use crate::src::i_sound::{I_InitMusic, I_InitSound};
 use crate::src::i_system::{I_AtExit, I_Error, I_PrintBanner, I_PrintDivider, I_PrintStartupBanner};
 use crate::src::i_timer::{I_GetTime, I_InitTimer, I_Sleep};
-use crate::src::i_video::{I_BindVideoVariables, I_CheckIsScreensaver, I_DisplayFPSDots, I_EnableLoadingDisk, I_FinishUpdate, I_GraphicsCheckCommandLine, I_InitGraphics, I_SetGrabMouseCallback, I_SetPalette, I_SetWindowTitle, I_StartFrame, I_UpdateNoBlit};
+use crate::src::i_video::{I_CheckIsScreensaver, I_DisplayFPSDots, I_EnableLoadingDisk, I_FinishUpdate, I_GraphicsCheckCommandLine, I_InitGraphics, I_SetGrabMouseCallback, I_SetPalette, I_SetWindowTitle, I_StartFrame, I_UpdateNoBlit};
 use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs};
-use crate::src::m_config::{M_BindVariable, M_GetSaveGameDir, M_LoadDefaults, M_SaveDefaults, M_SetConfigDir, M_SetConfigFilenames};
-use crate::src::m_controls::{M_ApplyPlatformDefaults, M_BindBaseControls, M_BindChatControls, M_BindMapControls, M_BindMenuControls, M_BindWeaponControls};
+use crate::src::m_config::{M_GetSaveGameDir, M_LoadDefaults, M_SaveDefaults, M_SetConfigDir, M_SetConfigFilenames};
 use crate::src::m_menu::{M_Drawer, M_Init, M_Responder};
 use crate::src::m_misc::{M_StringCopy, M_StringEndsWith};
 use crate::src::p_saveg::{P_SaveGameFile};
@@ -219,74 +218,10 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_BindVariables(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
-    M_ApplyPlatformDefaults();
-    I_BindVideoVariables();
-    I_BindJoystickVariables(g);
-    I_BindSoundVariables(g);
-    M_BindBaseControls(g);
-    M_BindWeaponControls(g);
-    M_BindMapControls(g);
-    M_BindMenuControls(g);
-    M_BindChatControls(g, MAXPLAYERS as ::core::ffi::c_uint);
     g.m_controls.key_multi_msgplayer[0 as ::core::ffi::c_int as usize] = HUSTR_KEYGREEN;
     g.m_controls.key_multi_msgplayer[1 as ::core::ffi::c_int as usize] = HUSTR_KEYINDIGO;
     g.m_controls.key_multi_msgplayer[2 as ::core::ffi::c_int as usize] = HUSTR_KEYBROWN;
     g.m_controls.key_multi_msgplayer[3 as ::core::ffi::c_int as usize] = HUSTR_KEYRED;
-    M_BindVariable(g.alias(), 
-        b"mouse_sensitivity\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        &raw mut g.m_menu.mouseSensitivity as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"sfx_volume\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.s_sound.sfxVolume as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"music_volume\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.s_sound.musicVolume as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"show_messages\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.m_menu.showMessages as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"screenblocks\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.m_menu.screenblocks as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"detaillevel\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.m_menu.detailLevel as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"snd_channels\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.s_sound.snd_channels as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"vanilla_savegame_limit\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        &raw mut g.g_game.vanilla_savegame_limit as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"vanilla_demo_limit\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        &raw mut g.g_game.vanilla_demo_limit as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"show_endoom\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.d_main.show_endoom as *mut ::core::ffi::c_void,
-    );
-    i = 0 as ::core::ffi::c_int;
-    while i < 10 as ::core::ffi::c_int {
-        let mut buf: [::core::ffi::c_char; 12] = [0; 12];
-        crate::src::m_misc::M_snprintf_str(&raw mut buf as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 12]>() as size_t, &::std::format!("chatmacro{}", i));
-        M_BindVariable(g.alias(), 
-            &raw mut buf as *mut ::core::ffi::c_char,
-            (&raw mut g.hu_stuff.chat_macros as *mut *mut ::core::ffi::c_char).offset(i as isize)
-                as *mut *mut ::core::ffi::c_char as *mut ::core::ffi::c_void,
-        );
-        i += 1;
-    }
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_GrabMouseCallback(g: &mut GameState) -> boolean {
@@ -880,7 +815,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     if g.d_main.devparm != 0 {
         ::std::print!("{}", ::core::ffi::CStr::from_ptr(D_DEVSTR.as_ptr()).to_string_lossy());
     }
-    M_SetConfigDir(g, ::core::ptr::null_mut::<::core::ffi::c_char>());
+    M_SetConfigDir(g, None);
     p = M_CheckParm(g, "-turbo");
     if p != 0 {
         let mut scale: ::core::ffi::c_int = 200 as ::core::ffi::c_int;
@@ -906,11 +841,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     ::std::print!("V_Init: allocate screens.\n");
     V_Init();
     ::std::print!("M_LoadDefaults: Load system defaults.\n");
-    M_SetConfigFilenames(g, 
-        b"default.cfg\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        b"doomgenericdoom.cfg\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-    );
+    M_SetConfigFilenames(g, "default.cfg", "doomgenericdoom.cfg");
     D_BindVariables(g);
     M_LoadDefaults(g);
     I_AtExit(g, 
@@ -988,7 +919,8 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     );
     W_GenerateHashTable(g);
     D_SetGameDescription(g);
-    g.d_main.savegamedir = M_GetSaveGameDir(g.alias(), crate::src::cstr::leak_cstr(D_SaveGameIWADName(g.doomstat.gamemission)));
+    let sgdir = M_GetSaveGameDir(g, D_SaveGameIWADName(g.doomstat.gamemission));
+    g.d_main.savegamedir = crate::src::cstr::leak_cstr(&sgdir);
     if g.doomstat.modifiedgame != 0 {
         let mut name: [[::core::ffi::c_char; 8]; 23] = [
             ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m1\0\0\0\0"),

@@ -329,8 +329,6 @@ pub unsafe extern "C" fn I_SetGrabMouseCallback(mut func: grabmouse_callback_t) 
 #[no_mangle]
 pub unsafe extern "C" fn I_EnableLoadingDisk() {}
 #[no_mangle]
-pub unsafe extern "C" fn I_BindVideoVariables() {}
-#[no_mangle]
 pub unsafe extern "C" fn I_DisplayFPSDots(mut dots_on: boolean) {}
 #[no_mangle]
 pub unsafe extern "C" fn I_CheckIsScreensaver() {}
