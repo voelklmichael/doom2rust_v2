@@ -1,6 +1,5 @@
 use crate::src::d_loop::{NetUpdate};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::p_setup::{nodes, numnodes, subsectors};
 use crate::src::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
 use crate::src::r_data::{R_InitData};
 use crate::src::r_draw::{R_DrawColumn, R_DrawColumnLow, R_DrawFuzzColumn, R_DrawFuzzColumnLow, R_DrawSpan, R_DrawSpanLow, R_DrawTranslatedColumn, R_DrawTranslatedColumnLow, R_InitBuffer, R_InitTranslationTables};
@@ -494,16 +493,16 @@ pub unsafe extern "C" fn R_PointInSubsector(mut x: fixed_t, mut y: fixed_t) -> *
     let mut node: *mut node_t = ::core::ptr::null_mut::<node_t>();
     let mut side: ::core::ffi::c_int = 0;
     let mut nodenum: ::core::ffi::c_int = 0;
-    if numnodes == 0 {
-        return subsectors;
+    if GAME.p_setup.numnodes == 0 {
+        return GAME.p_setup.subsectors;
     }
-    nodenum = numnodes - 1 as ::core::ffi::c_int;
+    nodenum = GAME.p_setup.numnodes - 1 as ::core::ffi::c_int;
     while nodenum & NF_SUBSECTOR == 0 {
-        node = nodes.offset(nodenum as isize) as *mut node_t;
+        node = GAME.p_setup.nodes.offset(nodenum as isize) as *mut node_t;
         side = R_PointOnSide(x, y, node);
         nodenum = (*node).children[side as usize] as ::core::ffi::c_int;
     }
-    return subsectors.offset((nodenum & !NF_SUBSECTOR) as isize) as *mut subsector_t;
+    return GAME.p_setup.subsectors.offset((nodenum & !NF_SUBSECTOR) as isize) as *mut subsector_t;
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_SetupFrame(mut player: *mut player_t) {
@@ -544,7 +543,7 @@ pub unsafe extern "C" fn R_RenderPlayerView(mut player: *mut player_t) {
     R_ClearPlanes();
     R_ClearSprites();
     NetUpdate();
-    R_RenderBSPNode(numnodes - 1 as ::core::ffi::c_int);
+    R_RenderBSPNode(GAME.p_setup.numnodes - 1 as ::core::ffi::c_int);
     NetUpdate();
     R_DrawPlanes();
     NetUpdate();

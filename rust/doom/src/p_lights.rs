@@ -1,9 +1,9 @@
 use crate::types::*;
 use crate::src::m_random::{P_Random};
-use crate::src::p_setup::{numsectors, sectors};
 use crate::src::p_spec::{P_FindMinSurroundingLight, P_FindSectorFromLineTag, getNextSector};
 use crate::src::p_tick::{P_AddThinker};
 use crate::src::z_zone::{Z_Malloc};
+use crate::src::game::GAME;
 #[no_mangle]
 pub unsafe extern "C" fn T_FireFlicker(mut flick: *mut fireflicker_t) {
     let mut amount: ::core::ffi::c_int = 0;
@@ -137,7 +137,7 @@ pub unsafe extern "C" fn EV_StartLightStrobing(mut line: *mut line_t) {
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = sectors.offset(secnum as isize) as *mut sector_t;
+        sec = GAME.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
         if !(*sec).specialdata.is_null() {
             continue;
         }
@@ -152,9 +152,9 @@ pub unsafe extern "C" fn EV_TurnTagLightsOff(mut line: *mut line_t) {
     let mut sector: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut tsec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut templine: *mut line_t = ::core::ptr::null_mut::<line_t>();
-    sector = sectors;
+    sector = GAME.p_setup.sectors;
     j = 0 as ::core::ffi::c_int;
-    while j < numsectors {
+    while j < GAME.p_setup.numsectors {
         if (*sector).tag as ::core::ffi::c_int == (*line).tag as ::core::ffi::c_int {
             min = (*sector).lightlevel as ::core::ffi::c_int;
             i = 0 as ::core::ffi::c_int;
@@ -181,9 +181,9 @@ pub unsafe extern "C" fn EV_LightTurnOn(mut line: *mut line_t, mut bright: ::cor
     let mut sector: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut temp: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut templine: *mut line_t = ::core::ptr::null_mut::<line_t>();
-    sector = sectors;
+    sector = GAME.p_setup.sectors;
     i = 0 as ::core::ffi::c_int;
-    while i < numsectors {
+    while i < GAME.p_setup.numsectors {
         if (*sector).tag as ::core::ffi::c_int == (*line).tag as ::core::ffi::c_int {
             if bright == 0 {
                 j = 0 as ::core::ffi::c_int;

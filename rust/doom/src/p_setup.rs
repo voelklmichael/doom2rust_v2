@@ -35,64 +35,15 @@ extern "C" {
     ) -> *mut ::core::ffi::c_void;
 }
 #[no_mangle]
-pub static mut numvertexes: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut vertexes: *mut vertex_t = ::core::ptr::null::<vertex_t>() as *mut vertex_t;
-#[no_mangle]
-pub static mut numsegs: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut segs: *mut seg_t = ::core::ptr::null::<seg_t>() as *mut seg_t;
-#[no_mangle]
-pub static mut numsectors: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut sectors: *mut sector_t = ::core::ptr::null::<sector_t>() as *mut sector_t;
-#[no_mangle]
-pub static mut numsubsectors: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut subsectors: *mut subsector_t =
-    ::core::ptr::null::<subsector_t>() as *mut subsector_t;
-#[no_mangle]
-pub static mut numnodes: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut nodes: *mut node_t = ::core::ptr::null::<node_t>() as *mut node_t;
-#[no_mangle]
-pub static mut numlines: ::core::ffi::c_int = 0;
-#[no_mangle]
 pub static mut lines: *mut line_t = ::core::ptr::null::<line_t>() as *mut line_t;
-#[no_mangle]
-pub static mut numsides: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut sides: *mut side_t = ::core::ptr::null::<side_t>() as *mut side_t;
-static mut totallines: ::core::ffi::c_int = 0;
 #[no_mangle]
 pub static mut bmapwidth: ::core::ffi::c_int = 0;
 #[no_mangle]
 pub static mut bmapheight: ::core::ffi::c_int = 0;
 #[no_mangle]
-pub static mut blockmap: *mut ::core::ffi::c_short =
-    ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short;
-#[no_mangle]
-pub static mut blockmaplump: *mut ::core::ffi::c_short =
-    ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short;
-#[no_mangle]
 pub static mut bmaporgx: fixed_t = 0;
 #[no_mangle]
 pub static mut bmaporgy: fixed_t = 0;
-#[no_mangle]
-pub static mut blocklinks: *mut *mut mobj_t =
-    ::core::ptr::null::<*mut mobj_t>() as *mut *mut mobj_t;
-#[no_mangle]
-pub static mut rejectmatrix: *mut byte = ::core::ptr::null::<byte>() as *mut byte;
-#[no_mangle]
-pub static mut deathmatchstarts: [mapthing_t; 10] = [mapthing_t {
-    x: 0,
-    y: 0,
-    angle: 0,
-    type_0: 0,
-    options: 0,
-}; 10];
-#[no_mangle]
-pub static mut deathmatch_p: *mut mapthing_t = ::core::ptr::null::<mapthing_t>() as *mut mapthing_t;
 #[no_mangle]
 pub static mut playerstarts: [mapthing_t; 4] = [mapthing_t {
     x: 0,
@@ -107,20 +58,20 @@ pub unsafe extern "C" fn P_LoadVertexes(mut lump: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     let mut ml: *mut mapvertex_t = ::core::ptr::null_mut::<mapvertex_t>();
     let mut li: *mut vertex_t = ::core::ptr::null_mut::<vertex_t>();
-    numvertexes = (W_LumpLength(lump as ::core::ffi::c_uint) as usize)
+    GAME.p_setup.numvertexes = (W_LumpLength(lump as ::core::ffi::c_uint) as usize)
         .wrapping_div(::core::mem::size_of::<mapvertex_t>() as usize)
         as ::core::ffi::c_int;
-    vertexes = Z_Malloc(
-        (numvertexes as usize).wrapping_mul(::core::mem::size_of::<vertex_t>() as usize)
+    GAME.p_setup.vertexes = Z_Malloc(
+        (GAME.p_setup.numvertexes as usize).wrapping_mul(::core::mem::size_of::<vertex_t>() as usize)
             as ::core::ffi::c_int,
         PU_LEVEL as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut vertex_t;
     data = W_CacheLumpNum(lump, PU_STATIC as ::core::ffi::c_int) as *mut byte;
     ml = data as *mut mapvertex_t;
-    li = vertexes;
+    li = GAME.p_setup.vertexes;
     i = 0 as ::core::ffi::c_int;
-    while i < numvertexes {
+    while i < GAME.p_setup.numvertexes {
         (*li).x = (((*ml).x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*li).y = (((*ml).y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         i += 1;
@@ -189,27 +140,27 @@ pub unsafe extern "C" fn P_LoadSegs(mut lump: ::core::ffi::c_int) {
     let mut linedef: ::core::ffi::c_int = 0;
     let mut side: ::core::ffi::c_int = 0;
     let mut sidenum: ::core::ffi::c_int = 0;
-    numsegs = (W_LumpLength(lump as ::core::ffi::c_uint) as usize)
+    GAME.p_setup.numsegs = (W_LumpLength(lump as ::core::ffi::c_uint) as usize)
         .wrapping_div(::core::mem::size_of::<mapseg_t>() as usize)
         as ::core::ffi::c_int;
-    segs = Z_Malloc(
-        (numsegs as usize).wrapping_mul(::core::mem::size_of::<seg_t>() as usize)
+    GAME.p_setup.segs = Z_Malloc(
+        (GAME.p_setup.numsegs as usize).wrapping_mul(::core::mem::size_of::<seg_t>() as usize)
             as ::core::ffi::c_int,
         PU_LEVEL as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut seg_t;
     memset(
-        segs as *mut ::core::ffi::c_void,
+        GAME.p_setup.segs as *mut ::core::ffi::c_void,
         0 as ::core::ffi::c_int,
-        (numsegs as size_t).wrapping_mul(::core::mem::size_of::<seg_t>() as size_t),
+        (GAME.p_setup.numsegs as size_t).wrapping_mul(::core::mem::size_of::<seg_t>() as size_t),
     );
     data = W_CacheLumpNum(lump, PU_STATIC as ::core::ffi::c_int) as *mut byte;
     ml = data as *mut mapseg_t;
-    li = segs;
+    li = GAME.p_setup.segs;
     i = 0 as ::core::ffi::c_int;
-    while i < numsegs {
-        (*li).v1 = vertexes.offset((*ml).v1 as isize) as *mut vertex_t;
-        (*li).v2 = vertexes.offset((*ml).v2 as isize) as *mut vertex_t;
+    while i < GAME.p_setup.numsegs {
+        (*li).v1 = GAME.p_setup.vertexes.offset((*ml).v1 as isize) as *mut vertex_t;
+        (*li).v2 = GAME.p_setup.vertexes.offset((*ml).v2 as isize) as *mut vertex_t;
         (*li).angle = (((*ml).angle as ::core::ffi::c_int) << 16 as ::core::ffi::c_int) as angle_t;
         (*li).offset =
             (((*ml).offset as ::core::ffi::c_int) << 16 as ::core::ffi::c_int) as fixed_t;
@@ -217,17 +168,17 @@ pub unsafe extern "C" fn P_LoadSegs(mut lump: ::core::ffi::c_int) {
         ldef = lines.offset(linedef as isize) as *mut line_t;
         (*li).linedef = ldef;
         side = (*ml).side as ::core::ffi::c_int;
-        (*li).sidedef = sides.offset(
+        (*li).sidedef = GAME.p_setup.sides.offset(
             *(&raw mut (*ldef).sidenum as *mut ::core::ffi::c_short).offset(side as isize) as isize,
         ) as *mut side_t;
-        (*li).frontsector = (*sides.offset((*ldef).sidenum[side as usize] as isize)).sector;
+        (*li).frontsector = (*GAME.p_setup.sides.offset((*ldef).sidenum[side as usize] as isize)).sector;
         if (*ldef).flags as ::core::ffi::c_int & ML_TWOSIDED != 0 {
             sidenum =
                 (*ldef).sidenum[(side ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_int;
-            if sidenum < 0 as ::core::ffi::c_int || sidenum >= numsides {
+            if sidenum < 0 as ::core::ffi::c_int || sidenum >= GAME.p_setup.numsides {
                 (*li).backsector = GetSectorAtNullAddress();
             } else {
-                (*li).backsector = (*sides.offset(sidenum as isize)).sector;
+                (*li).backsector = (*GAME.p_setup.sides.offset(sidenum as isize)).sector;
             }
         } else {
             (*li).backsector = ::core::ptr::null_mut::<sector_t>();
@@ -244,11 +195,11 @@ pub unsafe extern "C" fn P_LoadSubsectors(mut lump: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     let mut ms: *mut mapsubsector_t = ::core::ptr::null_mut::<mapsubsector_t>();
     let mut ss: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
-    numsubsectors = (W_LumpLength(lump as ::core::ffi::c_uint) as usize)
+    GAME.p_setup.numsubsectors = (W_LumpLength(lump as ::core::ffi::c_uint) as usize)
         .wrapping_div(::core::mem::size_of::<mapsubsector_t>() as usize)
         as ::core::ffi::c_int;
-    subsectors = Z_Malloc(
-        (numsubsectors as usize).wrapping_mul(::core::mem::size_of::<subsector_t>() as usize)
+    GAME.p_setup.subsectors = Z_Malloc(
+        (GAME.p_setup.numsubsectors as usize).wrapping_mul(::core::mem::size_of::<subsector_t>() as usize)
             as ::core::ffi::c_int,
         PU_LEVEL as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -256,13 +207,13 @@ pub unsafe extern "C" fn P_LoadSubsectors(mut lump: ::core::ffi::c_int) {
     data = W_CacheLumpNum(lump, PU_STATIC as ::core::ffi::c_int) as *mut byte;
     ms = data as *mut mapsubsector_t;
     memset(
-        subsectors as *mut ::core::ffi::c_void,
+        GAME.p_setup.subsectors as *mut ::core::ffi::c_void,
         0 as ::core::ffi::c_int,
-        (numsubsectors as size_t).wrapping_mul(::core::mem::size_of::<subsector_t>() as size_t),
+        (GAME.p_setup.numsubsectors as size_t).wrapping_mul(::core::mem::size_of::<subsector_t>() as size_t),
     );
-    ss = subsectors;
+    ss = GAME.p_setup.subsectors;
     i = 0 as ::core::ffi::c_int;
-    while i < numsubsectors {
+    while i < GAME.p_setup.numsubsectors {
         (*ss).numlines = (*ms).numsegs;
         (*ss).firstline = (*ms).firstseg;
         i += 1;
@@ -277,25 +228,25 @@ pub unsafe extern "C" fn P_LoadSectors(mut lump: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     let mut ms: *mut mapsector_t = ::core::ptr::null_mut::<mapsector_t>();
     let mut ss: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
-    numsectors = (W_LumpLength(lump as ::core::ffi::c_uint) as usize)
+    GAME.p_setup.numsectors = (W_LumpLength(lump as ::core::ffi::c_uint) as usize)
         .wrapping_div(::core::mem::size_of::<mapsector_t>() as usize)
         as ::core::ffi::c_int;
-    sectors = Z_Malloc(
-        (numsectors as usize).wrapping_mul(::core::mem::size_of::<sector_t>() as usize)
+    GAME.p_setup.sectors = Z_Malloc(
+        (GAME.p_setup.numsectors as usize).wrapping_mul(::core::mem::size_of::<sector_t>() as usize)
             as ::core::ffi::c_int,
         PU_LEVEL as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut sector_t;
     memset(
-        sectors as *mut ::core::ffi::c_void,
+        GAME.p_setup.sectors as *mut ::core::ffi::c_void,
         0 as ::core::ffi::c_int,
-        (numsectors as size_t).wrapping_mul(::core::mem::size_of::<sector_t>() as size_t),
+        (GAME.p_setup.numsectors as size_t).wrapping_mul(::core::mem::size_of::<sector_t>() as size_t),
     );
     data = W_CacheLumpNum(lump, PU_STATIC as ::core::ffi::c_int) as *mut byte;
     ms = data as *mut mapsector_t;
-    ss = sectors;
+    ss = GAME.p_setup.sectors;
     i = 0 as ::core::ffi::c_int;
-    while i < numsectors {
+    while i < GAME.p_setup.numsectors {
         (*ss).floorheight = (((*ms).floorheight as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*ss).ceilingheight = (((*ms).ceilingheight as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*ss).floorpic = R_FlatNumForName(&raw mut (*ms).floorpic as *mut ::core::ffi::c_char)
@@ -320,20 +271,20 @@ pub unsafe extern "C" fn P_LoadNodes(mut lump: ::core::ffi::c_int) {
     let mut k: ::core::ffi::c_int = 0;
     let mut mn: *mut mapnode_t = ::core::ptr::null_mut::<mapnode_t>();
     let mut no: *mut node_t = ::core::ptr::null_mut::<node_t>();
-    numnodes = (W_LumpLength(lump as ::core::ffi::c_uint) as usize)
+    GAME.p_setup.numnodes = (W_LumpLength(lump as ::core::ffi::c_uint) as usize)
         .wrapping_div(::core::mem::size_of::<mapnode_t>() as usize)
         as ::core::ffi::c_int;
-    nodes = Z_Malloc(
-        (numnodes as usize).wrapping_mul(::core::mem::size_of::<node_t>() as usize)
+    GAME.p_setup.nodes = Z_Malloc(
+        (GAME.p_setup.numnodes as usize).wrapping_mul(::core::mem::size_of::<node_t>() as usize)
             as ::core::ffi::c_int,
         PU_LEVEL as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut node_t;
     data = W_CacheLumpNum(lump, PU_STATIC as ::core::ffi::c_int) as *mut byte;
     mn = data as *mut mapnode_t;
-    no = nodes;
+    no = GAME.p_setup.nodes;
     i = 0 as ::core::ffi::c_int;
-    while i < numnodes {
+    while i < GAME.p_setup.numnodes {
         (*no).x = (((*mn).x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*no).y = (((*mn).y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*no).dx = (((*mn).dx as ::core::ffi::c_int) << FRACBITS) as fixed_t;
@@ -486,11 +437,11 @@ pub unsafe extern "C" fn P_LoadLineDefs(mut lump: ::core::ffi::c_int) {
     let mut ld: *mut line_t = ::core::ptr::null_mut::<line_t>();
     let mut v1: *mut vertex_t = ::core::ptr::null_mut::<vertex_t>();
     let mut v2: *mut vertex_t = ::core::ptr::null_mut::<vertex_t>();
-    numlines = (W_LumpLength(lump as ::core::ffi::c_uint) as usize)
+    GAME.p_setup.numlines = (W_LumpLength(lump as ::core::ffi::c_uint) as usize)
         .wrapping_div(::core::mem::size_of::<maplinedef_t>() as usize)
         as ::core::ffi::c_int;
     lines = Z_Malloc(
-        (numlines as usize).wrapping_mul(::core::mem::size_of::<line_t>() as usize)
+        (GAME.p_setup.numlines as usize).wrapping_mul(::core::mem::size_of::<line_t>() as usize)
             as ::core::ffi::c_int,
         PU_LEVEL as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -498,19 +449,19 @@ pub unsafe extern "C" fn P_LoadLineDefs(mut lump: ::core::ffi::c_int) {
     memset(
         lines as *mut ::core::ffi::c_void,
         0 as ::core::ffi::c_int,
-        (numlines as size_t).wrapping_mul(::core::mem::size_of::<line_t>() as size_t),
+        (GAME.p_setup.numlines as size_t).wrapping_mul(::core::mem::size_of::<line_t>() as size_t),
     );
     data = W_CacheLumpNum(lump, PU_STATIC as ::core::ffi::c_int) as *mut byte;
     mld = data as *mut maplinedef_t;
     ld = lines;
     i = 0 as ::core::ffi::c_int;
-    while i < numlines {
+    while i < GAME.p_setup.numlines {
         (*ld).flags = (*mld).flags;
         (*ld).special = (*mld).special;
         (*ld).tag = (*mld).tag;
-        (*ld).v1 = vertexes.offset((*mld).v1 as isize) as *mut vertex_t;
+        (*ld).v1 = GAME.p_setup.vertexes.offset((*mld).v1 as isize) as *mut vertex_t;
         v1 = (*ld).v1;
-        (*ld).v2 = vertexes.offset((*mld).v2 as isize) as *mut vertex_t;
+        (*ld).v2 = GAME.p_setup.vertexes.offset((*mld).v2 as isize) as *mut vertex_t;
         v2 = (*ld).v2;
         (*ld).dx = (*v2).x - (*v1).x;
         (*ld).dy = (*v2).y - (*v1).y;
@@ -545,7 +496,7 @@ pub unsafe extern "C" fn P_LoadLineDefs(mut lump: ::core::ffi::c_int) {
             != -(1 as ::core::ffi::c_int)
         {
             (*ld).frontsector =
-                (*sides.offset((*ld).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector;
+                (*GAME.p_setup.sides.offset((*ld).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector;
         } else {
             (*ld).frontsector = ::core::ptr::null_mut::<sector_t>();
         }
@@ -553,7 +504,7 @@ pub unsafe extern "C" fn P_LoadLineDefs(mut lump: ::core::ffi::c_int) {
             != -(1 as ::core::ffi::c_int)
         {
             (*ld).backsector =
-                (*sides.offset((*ld).sidenum[1 as ::core::ffi::c_int as usize] as isize)).sector;
+                (*GAME.p_setup.sides.offset((*ld).sidenum[1 as ::core::ffi::c_int as usize] as isize)).sector;
         } else {
             (*ld).backsector = ::core::ptr::null_mut::<sector_t>();
         }
@@ -569,25 +520,25 @@ pub unsafe extern "C" fn P_LoadSideDefs(mut lump: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     let mut msd: *mut mapsidedef_t = ::core::ptr::null_mut::<mapsidedef_t>();
     let mut sd: *mut side_t = ::core::ptr::null_mut::<side_t>();
-    numsides = (W_LumpLength(lump as ::core::ffi::c_uint) as usize)
+    GAME.p_setup.numsides = (W_LumpLength(lump as ::core::ffi::c_uint) as usize)
         .wrapping_div(::core::mem::size_of::<mapsidedef_t>() as usize)
         as ::core::ffi::c_int;
-    sides = Z_Malloc(
-        (numsides as usize).wrapping_mul(::core::mem::size_of::<side_t>() as usize)
+    GAME.p_setup.sides = Z_Malloc(
+        (GAME.p_setup.numsides as usize).wrapping_mul(::core::mem::size_of::<side_t>() as usize)
             as ::core::ffi::c_int,
         PU_LEVEL as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut side_t;
     memset(
-        sides as *mut ::core::ffi::c_void,
+        GAME.p_setup.sides as *mut ::core::ffi::c_void,
         0 as ::core::ffi::c_int,
-        (numsides as size_t).wrapping_mul(::core::mem::size_of::<side_t>() as size_t),
+        (GAME.p_setup.numsides as size_t).wrapping_mul(::core::mem::size_of::<side_t>() as size_t),
     );
     data = W_CacheLumpNum(lump, PU_STATIC as ::core::ffi::c_int) as *mut byte;
     msd = data as *mut mapsidedef_t;
-    sd = sides;
+    sd = GAME.p_setup.sides;
     i = 0 as ::core::ffi::c_int;
-    while i < numsides {
+    while i < GAME.p_setup.numsides {
         (*sd).textureoffset = (((*msd).textureoffset as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*sd).rowoffset = (((*msd).rowoffset as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*sd).toptexture =
@@ -599,7 +550,7 @@ pub unsafe extern "C" fn P_LoadSideDefs(mut lump: ::core::ffi::c_int) {
         (*sd).midtexture =
             R_TextureNumForName(&raw mut (*msd).midtexture as *mut ::core::ffi::c_char)
                 as ::core::ffi::c_short;
-        (*sd).sector = sectors.offset((*msd).sector as isize) as *mut sector_t;
+        (*sd).sector = GAME.p_setup.sectors.offset((*msd).sector as isize) as *mut sector_t;
         i += 1;
         msd = msd.offset(1);
         sd = sd.offset(1);
@@ -613,34 +564,34 @@ pub unsafe extern "C" fn P_LoadBlockMap(mut lump: ::core::ffi::c_int) {
     let mut lumplen: ::core::ffi::c_int = 0;
     lumplen = W_LumpLength(lump as ::core::ffi::c_uint);
     count = lumplen / 2 as ::core::ffi::c_int;
-    blockmaplump =
+    GAME.p_setup.blockmaplump =
         Z_Malloc(lumplen, PU_LEVEL as ::core::ffi::c_int, NULL) as *mut ::core::ffi::c_short;
     W_ReadLump(
         lump as ::core::ffi::c_uint,
-        blockmaplump as *mut ::core::ffi::c_void,
+        GAME.p_setup.blockmaplump as *mut ::core::ffi::c_void,
     );
-    blockmap = blockmaplump.offset(4 as ::core::ffi::c_int as isize);
+    GAME.p_setup.blockmap = GAME.p_setup.blockmaplump.offset(4 as ::core::ffi::c_int as isize);
     i = 0 as ::core::ffi::c_int;
     while i < count {
-        *blockmaplump.offset(i as isize) = *blockmaplump.offset(i as isize);
+        *GAME.p_setup.blockmaplump.offset(i as isize) = *GAME.p_setup.blockmaplump.offset(i as isize);
         i += 1;
     }
-    bmaporgx = ((*blockmaplump.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
+    bmaporgx = ((*GAME.p_setup.blockmaplump.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
         << FRACBITS) as fixed_t;
-    bmaporgy = ((*blockmaplump.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
+    bmaporgy = ((*GAME.p_setup.blockmaplump.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
         << FRACBITS) as fixed_t;
-    bmapwidth = *blockmaplump.offset(2 as ::core::ffi::c_int as isize) as ::core::ffi::c_int;
-    bmapheight = *blockmaplump.offset(3 as ::core::ffi::c_int as isize) as ::core::ffi::c_int;
+    bmapwidth = *GAME.p_setup.blockmaplump.offset(2 as ::core::ffi::c_int as isize) as ::core::ffi::c_int;
+    bmapheight = *GAME.p_setup.blockmaplump.offset(3 as ::core::ffi::c_int as isize) as ::core::ffi::c_int;
     count = (::core::mem::size_of::<*mut mobj_t>() as usize)
         .wrapping_mul(bmapwidth as usize)
         .wrapping_mul(bmapheight as usize) as ::core::ffi::c_int;
-    blocklinks = Z_Malloc(
+    GAME.p_setup.blocklinks = Z_Malloc(
         count,
         PU_LEVEL as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut *mut mobj_t;
     memset(
-        blocklinks as *mut ::core::ffi::c_void,
+        GAME.p_setup.blocklinks as *mut ::core::ffi::c_void,
         0 as ::core::ffi::c_int,
         count as size_t,
     );
@@ -656,43 +607,43 @@ pub unsafe extern "C" fn P_GroupLines() {
     let mut seg: *mut seg_t = ::core::ptr::null_mut::<seg_t>();
     let mut bbox: [fixed_t; 4] = [0; 4];
     let mut block: ::core::ffi::c_int = 0;
-    ss = subsectors;
+    ss = GAME.p_setup.subsectors;
     i = 0 as ::core::ffi::c_int;
-    while i < numsubsectors {
-        seg = segs.offset((*ss).firstline as isize) as *mut seg_t;
+    while i < GAME.p_setup.numsubsectors {
+        seg = GAME.p_setup.segs.offset((*ss).firstline as isize) as *mut seg_t;
         (*ss).sector = (*(*seg).sidedef).sector;
         i += 1;
         ss = ss.offset(1);
     }
     li = lines;
-    totallines = 0 as ::core::ffi::c_int;
+    GAME.p_setup.totallines = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
-    while i < numlines {
-        totallines += 1;
+    while i < GAME.p_setup.numlines {
+        GAME.p_setup.totallines += 1;
         (*(*li).frontsector).linecount += 1;
         if !(*li).backsector.is_null() && (*li).backsector != (*li).frontsector {
             (*(*li).backsector).linecount += 1;
-            totallines += 1;
+            GAME.p_setup.totallines += 1;
         }
         i += 1;
         li = li.offset(1);
     }
     linebuffer = Z_Malloc(
-        (totallines as usize).wrapping_mul(::core::mem::size_of::<*mut line_t>() as usize)
+        (GAME.p_setup.totallines as usize).wrapping_mul(::core::mem::size_of::<*mut line_t>() as usize)
             as ::core::ffi::c_int,
         PU_LEVEL as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut *mut line_t;
     i = 0 as ::core::ffi::c_int;
-    while i < numsectors {
-        let ref mut fresh0 = (*sectors.offset(i as isize)).lines;
+    while i < GAME.p_setup.numsectors {
+        let ref mut fresh0 = (*GAME.p_setup.sectors.offset(i as isize)).lines;
         *fresh0 = linebuffer as *mut *mut line_s;
-        linebuffer = linebuffer.offset((*sectors.offset(i as isize)).linecount as isize);
-        (*sectors.offset(i as isize)).linecount = 0 as ::core::ffi::c_int;
+        linebuffer = linebuffer.offset((*GAME.p_setup.sectors.offset(i as isize)).linecount as isize);
+        (*GAME.p_setup.sectors.offset(i as isize)).linecount = 0 as ::core::ffi::c_int;
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;
-    while i < numlines {
+    while i < GAME.p_setup.numlines {
         li = lines.offset(i as isize) as *mut line_t;
         if !(*li).frontsector.is_null() {
             sector = (*li).frontsector;
@@ -708,9 +659,9 @@ pub unsafe extern "C" fn P_GroupLines() {
         }
         i += 1;
     }
-    sector = sectors;
+    sector = GAME.p_setup.sectors;
     i = 0 as ::core::ffi::c_int;
-    while i < numsectors {
+    while i < GAME.p_setup.numsectors {
         M_ClearBox(&raw mut bbox as *mut fixed_t);
         j = 0 as ::core::ffi::c_int;
         while j < (*sector).linecount {
@@ -773,7 +724,7 @@ unsafe extern "C" fn PadRejectArray(mut array: *mut byte, mut len: ::core::ffi::
     let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut padvalue: ::core::ffi::c_uint = 0;
     let mut rejectpad: [::core::ffi::c_uint; 4] = [
-        ((totallines * 4 as ::core::ffi::c_int + 3 as ::core::ffi::c_int
+        ((GAME.p_setup.totallines * 4 as ::core::ffi::c_int + 3 as ::core::ffi::c_int
             & !(3 as ::core::ffi::c_int))
             + 24 as ::core::ffi::c_int) as ::core::ffi::c_uint,
         0 as ::core::ffi::c_int as ::core::ffi::c_uint,
@@ -819,22 +770,22 @@ unsafe extern "C" fn PadRejectArray(mut array: *mut byte, mut len: ::core::ffi::
 unsafe extern "C" fn P_LoadReject(mut lumpnum: ::core::ffi::c_int) {
     let mut minlength: ::core::ffi::c_int = 0;
     let mut lumplen: ::core::ffi::c_int = 0;
-    minlength = (numsectors * numsectors + 7 as ::core::ffi::c_int) / 8 as ::core::ffi::c_int;
+    minlength = (GAME.p_setup.numsectors * GAME.p_setup.numsectors + 7 as ::core::ffi::c_int) / 8 as ::core::ffi::c_int;
     lumplen = W_LumpLength(lumpnum as ::core::ffi::c_uint);
     if lumplen >= minlength {
-        rejectmatrix = W_CacheLumpNum(lumpnum, PU_LEVEL as ::core::ffi::c_int) as *mut byte;
+        GAME.p_setup.rejectmatrix = W_CacheLumpNum(lumpnum, PU_LEVEL as ::core::ffi::c_int) as *mut byte;
     } else {
-        rejectmatrix = Z_Malloc(
+        GAME.p_setup.rejectmatrix = Z_Malloc(
             minlength,
             PU_LEVEL as ::core::ffi::c_int,
-            &raw mut rejectmatrix as *mut ::core::ffi::c_void,
+            &raw mut GAME.p_setup.rejectmatrix as *mut ::core::ffi::c_void,
         ) as *mut byte;
         W_ReadLump(
             lumpnum as ::core::ffi::c_uint,
-            rejectmatrix as *mut ::core::ffi::c_void,
+            GAME.p_setup.rejectmatrix as *mut ::core::ffi::c_void,
         );
         PadRejectArray(
-            rejectmatrix.offset(lumplen as isize),
+            GAME.p_setup.rejectmatrix.offset(lumplen as isize),
             (minlength - lumplen) as ::core::ffi::c_uint,
         );
     };
@@ -904,7 +855,7 @@ pub unsafe extern "C" fn P_SetupLevel(
     P_GroupLines();
     P_LoadReject(lumpnum + ML_REJECT as ::core::ffi::c_int);
     GAME.g_game.bodyqueslot = 0 as ::core::ffi::c_int;
-    deathmatch_p = &raw mut deathmatchstarts as *mut mapthing_t;
+    GAME.p_setup.deathmatch_p = &raw mut GAME.p_setup.deathmatchstarts as *mut mapthing_t;
     P_LoadThings(lumpnum + ML_THINGS as ::core::ffi::c_int);
     if deathmatch != 0 {
         i = 0 as ::core::ffi::c_int;
@@ -928,4 +879,59 @@ pub unsafe extern "C" fn P_Init() {
     P_InitSwitchList();
     P_InitPicAnims();
     R_InitSprites(&raw mut GAME.info.sprnames as *mut *mut ::core::ffi::c_char);
+}
+
+pub struct PSetupState {
+    pub numvertexes: ::core::ffi::c_int,
+    pub vertexes: *mut vertex_t,
+    pub numsegs: ::core::ffi::c_int,
+    pub segs: *mut seg_t,
+    pub numsectors: ::core::ffi::c_int,
+    pub sectors: *mut sector_t,
+    pub numsubsectors: ::core::ffi::c_int,
+    pub subsectors: *mut subsector_t,
+    pub numnodes: ::core::ffi::c_int,
+    pub nodes: *mut node_t,
+    pub numlines: ::core::ffi::c_int,
+    pub numsides: ::core::ffi::c_int,
+    pub sides: *mut side_t,
+    pub totallines: ::core::ffi::c_int,
+    pub blockmap: *mut ::core::ffi::c_short,
+    pub blockmaplump: *mut ::core::ffi::c_short,
+    pub blocklinks: *mut *mut mobj_t,
+    pub rejectmatrix: *mut byte,
+    pub deathmatchstarts: [mapthing_t; 10],
+    pub deathmatch_p: *mut mapthing_t,
+}
+impl PSetupState {
+    pub const fn new() -> Self {
+        Self {
+            numvertexes: 0,
+            vertexes: ::core::ptr::null::<vertex_t>() as *mut vertex_t,
+            numsegs: 0,
+            segs: ::core::ptr::null::<seg_t>() as *mut seg_t,
+            numsectors: 0,
+            sectors: ::core::ptr::null::<sector_t>() as *mut sector_t,
+            numsubsectors: 0,
+            subsectors: ::core::ptr::null::<subsector_t>() as *mut subsector_t,
+            numnodes: 0,
+            nodes: ::core::ptr::null::<node_t>() as *mut node_t,
+            numlines: 0,
+            numsides: 0,
+            sides: ::core::ptr::null::<side_t>() as *mut side_t,
+            totallines: 0,
+            blockmap: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
+            blockmaplump: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
+            blocklinks: ::core::ptr::null::<*mut mobj_t>() as *mut *mut mobj_t,
+            rejectmatrix: ::core::ptr::null::<byte>() as *mut byte,
+            deathmatchstarts: [mapthing_t {
+    x: 0,
+    y: 0,
+    angle: 0,
+    type_0: 0,
+    options: 0,
+}; 10],
+            deathmatch_p: ::core::ptr::null::<mapthing_t>() as *mut mapthing_t,
+        }
+    }
 }

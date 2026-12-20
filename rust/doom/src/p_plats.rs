@@ -2,7 +2,6 @@ use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_random::{P_Random};
 use crate::src::p_floor::{T_MovePlane};
-use crate::src::p_setup::{sectors, sides};
 use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestFloorSurrounding, P_FindNextHighestFloor, P_FindSectorFromLineTag};
 use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
 use crate::src::s_sound::{S_StartSound};
@@ -120,7 +119,7 @@ pub unsafe extern "C" fn EV_DoPlat(
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = sectors.offset(secnum as isize) as *mut sector_t;
+        sec = GAME.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
         if !(*sec).specialdata.is_null() {
             continue;
         }
@@ -143,7 +142,7 @@ pub unsafe extern "C" fn EV_DoPlat(
         match type_0 as ::core::ffi::c_uint {
             3 => {
                 (*plat).speed = (PLATSPEED / 2 as ::core::ffi::c_int) as fixed_t;
-                (*sec).floorpic = (*(*sides
+                (*sec).floorpic = (*(*GAME.p_setup.sides
                     .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                 .sector)
                     .floorpic;
@@ -159,7 +158,7 @@ pub unsafe extern "C" fn EV_DoPlat(
             }
             2 => {
                 (*plat).speed = (PLATSPEED / 2 as ::core::ffi::c_int) as fixed_t;
-                (*sec).floorpic = (*(*sides
+                (*sec).floorpic = (*(*GAME.p_setup.sides
                     .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                 .sector)
                     .floorpic;

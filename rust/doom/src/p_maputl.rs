@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::p_pspr::{bulletslope};
-use crate::src::p_setup::{blocklinks, blockmap, blockmaplump, bmapheight, bmaporgx, bmaporgy, bmapwidth, lines, playerstarts};
+use crate::src::p_setup::{bmapheight, bmaporgx, bmaporgy, bmapwidth, lines, playerstarts};
 use crate::src::r_main::{R_PointInSubsector, validcount};
 use crate::src::game::GAME;
 extern "C" {
@@ -239,7 +239,7 @@ pub unsafe extern "C" fn P_UnsetThingPosition(mut thing: *mut mobj_t) {
                 && blocky >= 0 as ::core::ffi::c_int
                 && blocky < bmapheight
             {
-                let ref mut fresh1 = *blocklinks.offset((blocky * bmapwidth + blockx) as isize);
+                let ref mut fresh1 = *GAME.p_setup.blocklinks.offset((blocky * bmapwidth + blockx) as isize);
                 *fresh1 = (*thing).bnext as *mut mobj_t;
             }
         }
@@ -271,7 +271,7 @@ pub unsafe extern "C" fn P_SetThingPosition(mut thing: *mut mobj_t) {
             && blocky >= 0 as ::core::ffi::c_int
             && blocky < bmapheight
         {
-            link = blocklinks.offset((blocky * bmapwidth + blockx) as isize) as *mut *mut mobj_t;
+            link = GAME.p_setup.blocklinks.offset((blocky * bmapwidth + blockx) as isize) as *mut *mut mobj_t;
             (*thing).bprev = ::core::ptr::null_mut::<mobj_s>();
             (*thing).bnext = *link as *mut mobj_s;
             if !(*link).is_null() {
@@ -301,8 +301,8 @@ pub unsafe extern "C" fn P_BlockLinesIterator(
         return true_0 as boolean;
     }
     offset = y * bmapwidth + x;
-    offset = *blockmap.offset(offset as isize) as ::core::ffi::c_int;
-    list = blockmaplump.offset(offset as isize);
+    offset = *GAME.p_setup.blockmap.offset(offset as isize) as ::core::ffi::c_int;
+    list = GAME.p_setup.blockmaplump.offset(offset as isize);
     while *list as ::core::ffi::c_int != -(1 as ::core::ffi::c_int) {
         ld = lines.offset(*list as isize) as *mut line_t;
         if !((*ld).validcount == validcount) {
@@ -329,7 +329,7 @@ pub unsafe extern "C" fn P_BlockThingsIterator(
     {
         return true_0 as boolean;
     }
-    mobj = *blocklinks.offset((y * bmapwidth + x) as isize);
+    mobj = *GAME.p_setup.blocklinks.offset((y * bmapwidth + x) as isize);
     while !mobj.is_null() {
         if func.expect("non-null function pointer")(mobj) == 0 {
             return false_0 as boolean;

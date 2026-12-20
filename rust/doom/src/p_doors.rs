@@ -1,11 +1,11 @@
 use crate::types::*;
 use crate::src::p_floor::{T_MovePlane};
 use crate::src::p_plats::{T_PlatRaise};
-use crate::src::p_setup::{sectors, sides};
 use crate::src::p_spec::{P_FindLowestCeilingSurrounding, P_FindSectorFromLineTag};
 use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::z_zone::{Z_Malloc};
+use crate::src::game::GAME;
 extern "C" {
     static mut stderr: *mut FILE;
     fn fprintf(
@@ -207,7 +207,7 @@ pub unsafe extern "C" fn EV_DoDoor(
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = sectors.offset(secnum as isize) as *mut sector_t;
+        sec = GAME.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
         if !(*sec).specialdata.is_null() {
             continue;
         }
@@ -341,7 +341,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(mut line: *mut line_t, mut thing: *mut 
         _ => {}
     }
     sec =
-        (*sides.offset((*line).sidenum[(side ^ 1 as ::core::ffi::c_int) as usize] as isize)).sector;
+        (*GAME.p_setup.sides.offset((*line).sidenum[(side ^ 1 as ::core::ffi::c_int) as usize] as isize)).sector;
     if !(*sec).specialdata.is_null() {
         door = (*sec).specialdata as *mut vldoor_t;
         match (*line).special as ::core::ffi::c_int {

@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error};
-use crate::src::p_setup::{nodes, numsubsectors, segs, subsectors};
 use crate::src::r_main::{R_PointOnSide, R_PointToAngle};
 use crate::src::r_plane::{R_FindPlane};
 use crate::src::r_segs::{R_StoreWallRange};
@@ -274,19 +273,19 @@ pub unsafe extern "C" fn R_Subsector(mut num: ::core::ffi::c_int) {
     let mut count: ::core::ffi::c_int = 0;
     let mut line: *mut seg_t = ::core::ptr::null_mut::<seg_t>();
     let mut sub: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
-    if num >= numsubsectors {
+    if num >= GAME.p_setup.numsubsectors {
         I_Error(
             b"R_Subsector: ss %i with numss = %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             num,
-            numsubsectors,
+            GAME.p_setup.numsubsectors,
         );
     }
     GAME.r_main.sscount += 1;
-    sub = subsectors.offset(num as isize) as *mut subsector_t;
+    sub = GAME.p_setup.subsectors.offset(num as isize) as *mut subsector_t;
     GAME.r_bsp.frontsector = (*sub).sector;
     count = (*sub).numlines as ::core::ffi::c_int;
-    line = segs.offset((*sub).firstline as isize) as *mut seg_t;
+    line = GAME.p_setup.segs.offset((*sub).firstline as isize) as *mut seg_t;
     if (*GAME.r_bsp.frontsector).floorheight < GAME.r_main.viewz {
         GAME.r_plane.floorplane = R_FindPlane(
             (*GAME.r_bsp.frontsector).floorheight,
@@ -330,7 +329,7 @@ pub unsafe extern "C" fn R_RenderBSPNode(mut bspnum: ::core::ffi::c_int) {
         }
         return;
     }
-    bsp = nodes.offset(bspnum as isize) as *mut node_t;
+    bsp = GAME.p_setup.nodes.offset(bspnum as isize) as *mut node_t;
     side = R_PointOnSide(GAME.r_main.viewx, GAME.r_main.viewy, bsp);
     R_RenderBSPNode((*bsp).children[side as usize] as ::core::ffi::c_int);
     if R_CheckBBox(

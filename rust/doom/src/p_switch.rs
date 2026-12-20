@@ -7,7 +7,6 @@ use crate::src::p_doors::{EV_DoDoor, EV_DoLockedDoor, EV_VerticalDoor};
 use crate::src::p_floor::{EV_BuildStairs, EV_DoFloor};
 use crate::src::p_lights::{EV_LightTurnOn};
 use crate::src::p_plats::{EV_DoPlat};
-use crate::src::p_setup::{sides};
 use crate::src::p_spec::{EV_DoDonut};
 use crate::src::r_data::{R_TextureNumForName};
 use crate::src::s_sound::{S_StartSound};
@@ -98,11 +97,11 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(
     if useAgain == 0 {
         (*line).special = 0 as ::core::ffi::c_short;
     }
-    texTop = (*sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).toptexture
+    texTop = (*GAME.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).toptexture
         as ::core::ffi::c_int;
-    texMid = (*sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).midtexture
+    texMid = (*GAME.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).midtexture
         as ::core::ffi::c_int;
-    texBot = (*sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
+    texBot = (*GAME.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
         .bottomtexture as ::core::ffi::c_int;
     sound = sfx_swtchn as ::core::ffi::c_int;
     if (*line).special as ::core::ffi::c_int == 11 as ::core::ffi::c_int {
@@ -115,7 +114,7 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(
                 (*(&raw mut GAME.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
                 sound,
             );
-            (*sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
+            (*GAME.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                 .toptexture =
                 GAME.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
             if useAgain != 0 {
@@ -127,7 +126,7 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(
                 (*(&raw mut GAME.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
                 sound,
             );
-            (*sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
+            (*GAME.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                 .midtexture =
                 GAME.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
             if useAgain != 0 {
@@ -139,7 +138,7 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(
                 (*(&raw mut GAME.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
                 sound,
             );
-            (*sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
+            (*GAME.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                 .bottomtexture =
                 GAME.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
             if useAgain != 0 {
