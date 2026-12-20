@@ -3,7 +3,7 @@ use crate::src::d_loop::{D_GetMakeTic};
 use crate::src::d_main::{doomgeneric_Tick};
 use crate::src::doomgeneric::{doomgeneric_Create};
 use crate::src::oracle_state::{Oracle_StateHash};
-use crate::src::game::{GAME, GameState};
+use crate::src::game::GameState;
 extern "C" {
     static mut stderr: *mut FILE;
     fn fclose(__stream: *mut FILE) -> ::core::ffi::c_int;
@@ -334,6 +334,7 @@ unsafe extern "C" fn dump_screen(g: &mut GameState, mut path: *const ::core::ffi
     fclose(f);
 }
 unsafe fn main_0(
+    g: &mut GameState,
     mut argc: ::core::ffi::c_int,
     mut argv: *mut *mut ::core::ffi::c_char,
 ) -> ::core::ffi::c_int {
@@ -347,39 +348,39 @@ unsafe fn main_0(
     let mut script: *const ::core::ffi::c_char =
         getenv(b"DG_INPUT\0" as *const u8 as *const ::core::ffi::c_char);
     if !script.is_null() {
-        GAME.doomgeneric_headless.s_script = fopen(script, b"r\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
-        if GAME.doomgeneric_headless.s_script.is_null() {
+        g.doomgeneric_headless.s_script = fopen(script, b"r\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
+        if g.doomgeneric_headless.s_script.is_null() {
             perror(script);
             return 1 as ::core::ffi::c_int;
         }
-        load_pending(&mut GAME);
+        load_pending(g);
     }
     let mut trace: *const ::core::ffi::c_char =
         getenv(b"DG_TRACE\0" as *const u8 as *const ::core::ffi::c_char);
     if !trace.is_null() {
-        GAME.doomgeneric_headless.s_trace = fopen(trace, b"w\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
-        if GAME.doomgeneric_headless.s_trace.is_null() {
+        g.doomgeneric_headless.s_trace = fopen(trace, b"w\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
+        if g.doomgeneric_headless.s_trace.is_null() {
             perror(trace);
             return 1 as ::core::ffi::c_int;
         }
     }
-    doomgeneric_Create(&mut GAME, argc, argv);
-    while GAME.d_loop.gametic < max_tics {
-        doomgeneric_Tick(&mut GAME);
+    doomgeneric_Create(g, argc, argv);
+    while g.d_loop.gametic < max_tics {
+        doomgeneric_Tick(g);
     }
-    if !GAME.doomgeneric_headless.s_trace.is_null() {
-        fclose(GAME.doomgeneric_headless.s_trace);
+    if !g.doomgeneric_headless.s_trace.is_null() {
+        fclose(g.doomgeneric_headless.s_trace);
     }
     let mut dump: *const ::core::ffi::c_char =
         getenv(b"DG_DUMP\0" as *const u8 as *const ::core::ffi::c_char);
     if !dump.is_null() {
-        dump_screen(&mut GAME, dump);
+        dump_screen(g, dump);
     }
     printf(
         b"tics=%d frames=%lu hash=%016llx\n\0" as *const u8 as *const ::core::ffi::c_char,
-        GAME.d_loop.gametic,
-        GAME.doomgeneric_headless.s_frames,
-        hash_screen(&mut GAME) as ::core::ffi::c_ulonglong,
+        g.d_loop.gametic,
+        g.doomgeneric_headless.s_frames,
+        hash_screen(g) as ::core::ffi::c_ulonglong,
     );
     return 0 as ::core::ffi::c_int;
 }
@@ -397,7 +398,9 @@ pub fn main() {
         .chain(::core::iter::once(::core::ptr::null_mut()))
         .collect();
     unsafe {
+        let state = GameState::new_leaked();
         ::std::process::exit(main_0(
+            state,
             (args_ptrs.len() - 1) as ::core::ffi::c_int,
             args_ptrs.as_mut_ptr() as *mut *mut ::core::ffi::c_char,
         ) as i32)

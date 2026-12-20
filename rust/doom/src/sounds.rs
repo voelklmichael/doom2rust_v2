@@ -1,7 +1,7 @@
 use crate::types::*;
-use crate::src::game::GAME;
-unsafe extern "C" fn run_static_initializers() {
-    GAME.sounds.S_sfx = [
+use crate::src::game::GameState;
+pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
+    g.sounds.S_sfx = [
         sfxinfo_struct {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"none\0\0\0\0\0"),
@@ -1038,7 +1038,7 @@ unsafe extern "C" fn run_static_initializers() {
             tagname: ::core::ptr::null_mut::<::core::ffi::c_char>(),
             name: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"chgun\0\0\0\0"),
             priority: 64 as ::core::ffi::c_int,
-            link: (&raw mut GAME.sounds.S_sfx as *mut sfxinfo_t)
+            link: (&raw mut g.sounds.S_sfx as *mut sfxinfo_t)
                 .offset(sfx_pistol as ::core::ffi::c_int as isize)
                 as *mut sfxinfo_t,
             pitch: 150 as ::core::ffi::c_int,
@@ -1314,11 +1314,6 @@ unsafe extern "C" fn run_static_initializers() {
         },
     ];
 }
-#[used]
-#[cfg_attr(target_os = "linux", link_section = ".init_array")]
-#[cfg_attr(target_os = "windows", link_section = ".CRT$XIB")]
-#[cfg_attr(target_os = "macos", link_section = "__DATA,__mod_init_func")]
-static INIT_ARRAY: [unsafe extern "C" fn(); 1] = [run_static_initializers];
 
 pub struct SoundsState {
     pub S_music: [musicinfo_t; 68],

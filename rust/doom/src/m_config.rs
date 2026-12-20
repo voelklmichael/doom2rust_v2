@@ -2,7 +2,7 @@ use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::m_misc::{M_MakeDirectory, M_StringJoin};
-use crate::src::game::{GAME, GameState};
+use crate::src::game::GameState;
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn sscanf(
@@ -284,27 +284,22 @@ pub unsafe extern "C" fn M_GetSaveGameDir(g: &mut GameState,
     }
     return savegamedir;
 }
-unsafe extern "C" fn run_static_initializers() {
-    GAME.m_config.doom_defaults = default_collection_t {
-        defaults: &raw mut GAME.m_config.doom_defaults_list as *mut default_t,
+pub unsafe extern "C" fn m_config_static_init(g: &mut GameState) {
+    g.m_config.doom_defaults = default_collection_t {
+        defaults: &raw mut g.m_config.doom_defaults_list as *mut default_t,
         numdefaults: (::core::mem::size_of::<[default_t; 76]>() as usize)
             .wrapping_div(::core::mem::size_of::<default_t>() as usize)
             as ::core::ffi::c_int,
         filename: ::core::ptr::null_mut::<::core::ffi::c_char>(),
     };
-    GAME.m_config.extra_defaults = default_collection_t {
-        defaults: &raw mut GAME.m_config.extra_defaults_list as *mut default_t,
+    g.m_config.extra_defaults = default_collection_t {
+        defaults: &raw mut g.m_config.extra_defaults_list as *mut default_t,
         numdefaults: (::core::mem::size_of::<[default_t; 119]>() as usize)
             .wrapping_div(::core::mem::size_of::<default_t>() as usize)
             as ::core::ffi::c_int,
         filename: ::core::ptr::null_mut::<::core::ffi::c_char>(),
     };
 }
-#[used]
-#[cfg_attr(target_os = "linux", link_section = ".init_array")]
-#[cfg_attr(target_os = "windows", link_section = ".CRT$XIB")]
-#[cfg_attr(target_os = "macos", link_section = "__DATA,__mod_init_func")]
-static INIT_ARRAY: [unsafe extern "C" fn(); 1] = [run_static_initializers];
 
 pub struct MConfigState {
     pub configdir: *mut ::core::ffi::c_char,

@@ -25,7 +25,7 @@ use crate::src::v_video::{V_ScreenShot};
 use crate::src::w_wad::{W_CacheLumpName, W_CheckNumForName, W_ReleaseLumpName};
 use crate::src::wi_stuff::{WI_End, WI_Start, WI_Ticker};
 use crate::src::z_zone::{Z_CheckHeap, Z_Free, Z_Malloc};
-use crate::src::game::{GAME, GameState};
+use crate::src::game::GameState;
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -1917,17 +1917,12 @@ pub unsafe extern "C" fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
     }
     return false_0 as boolean;
 }
-unsafe extern "C" fn run_static_initializers() {
-    GAME.g_game.joybuttons = (&raw mut GAME.g_game.joyarray as *mut boolean).offset(1 as ::core::ffi::c_int as isize)
+pub unsafe extern "C" fn g_game_static_init(g: &mut GameState) {
+    g.g_game.joybuttons = (&raw mut g.g_game.joyarray as *mut boolean).offset(1 as ::core::ffi::c_int as isize)
         as *mut boolean;
-    GAME.g_game.mousebuttons = (&raw mut GAME.g_game.mousearray as *mut boolean).offset(1 as ::core::ffi::c_int as isize)
+    g.g_game.mousebuttons = (&raw mut g.g_game.mousearray as *mut boolean).offset(1 as ::core::ffi::c_int as isize)
         as *mut boolean;
 }
-#[used]
-#[cfg_attr(target_os = "linux", link_section = ".init_array")]
-#[cfg_attr(target_os = "windows", link_section = ".CRT$XIB")]
-#[cfg_attr(target_os = "macos", link_section = "__DATA,__mod_init_func")]
-static INIT_ARRAY: [unsafe extern "C" fn(); 1] = [run_static_initializers];
 
 pub struct GGameState {
     pub oldgamestate: gamestate_t,

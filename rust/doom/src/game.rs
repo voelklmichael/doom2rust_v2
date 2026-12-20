@@ -136,6 +136,19 @@ pub struct GameState {
     pub i_system: ISystemState,
 }
 impl GameState {
+    /// The one game state, created at program start. It is leaked (never moved or freed):
+    /// some fields hold pointers into other fields, set up by the `*_static_init` functions.
+    pub unsafe fn new_leaked() -> &'static mut GameState {
+        let g: &'static mut GameState = Box::leak(Box::new(GameState::new()));
+        crate::src::am_map::am_map_static_init(g);
+        crate::src::g_game::g_game_static_init(g);
+        crate::src::m_config::m_config_static_init(g);
+        crate::src::sounds::sounds_static_init(g);
+        crate::src::st_stuff::st_stuff_static_init(g);
+        crate::src::tables::tables_static_init(g);
+        crate::src::wi_stuff::wi_stuff_static_init(g);
+        g
+    }
     /// Temporary: a `&mut GameState` detached from the borrow checker, for calls like
     /// `f(g.alias(), &raw mut g.x)`. Removed when the pointer args go away.
     #[inline(always)]
@@ -214,4 +227,3 @@ impl GameState {
     }
 }
 
-pub static mut GAME: GameState = GameState::new();

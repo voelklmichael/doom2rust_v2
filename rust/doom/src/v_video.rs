@@ -768,32 +768,32 @@ pub unsafe extern "C" fn V_DrawMouseSpeedBox(g: &mut GameState, mut speed: ::cor
     let mut original_speed: ::core::ffi::c_int = 0;
     let mut redline_x: ::core::ffi::c_int = 0;
     let mut linelen: ::core::ffi::c_int = 0;
-    bgcolor = I_GetPaletteIndex(
+    bgcolor = I_GetPaletteIndex(g,
         0x77 as ::core::ffi::c_int,
         0x77 as ::core::ffi::c_int,
         0x77 as ::core::ffi::c_int,
     );
-    bordercolor = I_GetPaletteIndex(
+    bordercolor = I_GetPaletteIndex(g,
         0x55 as ::core::ffi::c_int,
         0x55 as ::core::ffi::c_int,
         0x55 as ::core::ffi::c_int,
     );
-    red = I_GetPaletteIndex(
+    red = I_GetPaletteIndex(g,
         0xff as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
     );
-    black = I_GetPaletteIndex(
+    black = I_GetPaletteIndex(g,
         0 as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
     );
-    yellow = I_GetPaletteIndex(
+    yellow = I_GetPaletteIndex(g,
         0xff as ::core::ffi::c_int,
         0xff as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
     );
-    white = I_GetPaletteIndex(
+    white = I_GetPaletteIndex(g,
         0xff as ::core::ffi::c_int,
         0xff as ::core::ffi::c_int,
         0xff as ::core::ffi::c_int,
