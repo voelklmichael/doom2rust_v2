@@ -124,7 +124,7 @@ pub unsafe extern "C" fn F_Ticker(g: &mut GameState) {
     if g.f_finale.finalestage as ::core::ffi::c_uint
         == F_STAGE_TEXT as ::core::ffi::c_int as ::core::ffi::c_uint
         && g.f_finale.finalecount as size_t
-            > crate::src::cstr::strlen(g.f_finale.finaletext)
+            > (g.f_finale.finaletext.len() as size_t)
                 .wrapping_mul(TEXTSPEED as size_t)
                 .wrapping_add(TEXTWAIT as size_t)
     {
@@ -144,11 +144,11 @@ pub unsafe extern "C" fn F_TextWrite(g: &mut GameState) {
     let mut y: ::core::ffi::c_int = 0;
     let mut w: ::core::ffi::c_int = 0;
     let mut count: ::core::ffi::c_int = 0;
-    let mut ch: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
+    let mut ch = g.f_finale.finaletext.bytes();
     let mut c: ::core::ffi::c_int = 0;
     let mut cx: ::core::ffi::c_int = 0;
     let mut cy: ::core::ffi::c_int = 0;
-    src = W_CacheLumpName(g.alias(), crate::src::cstr::as_str(g.f_finale.finaleflat), PU_CACHE as ::core::ffi::c_int) as *mut byte;
+    src = W_CacheLumpName(g.alias(), g.f_finale.finaleflat, PU_CACHE as ::core::ffi::c_int) as *mut byte;
     dest = g.i_video.I_VideoBuffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
@@ -174,18 +174,15 @@ pub unsafe extern "C" fn F_TextWrite(g: &mut GameState) {
     );
     cx = 10 as ::core::ffi::c_int;
     cy = 10 as ::core::ffi::c_int;
-    ch = g.f_finale.finaletext;
     count = (g.f_finale.finalecount as ::core::ffi::c_int - 10 as ::core::ffi::c_int) / TEXTSPEED;
     if count < 0 as ::core::ffi::c_int {
         count = 0 as ::core::ffi::c_int;
     }
     while count != 0 {
-        let fresh2 = ch;
-        ch = ch.offset(1);
-        c = *fresh2 as ::core::ffi::c_int;
-        if c == 0 {
-            break;
-        }
+        c = match ch.next() {
+            Some(b) => b as ::core::ffi::c_int,
+            None => break,
+        };
         if c == '\n' as i32 {
             cx = 10 as ::core::ffi::c_int;
             cy += 11 as ::core::ffi::c_int;
@@ -238,7 +235,7 @@ pub unsafe extern "C" fn F_CastTicker(g: &mut GameState) {
     {
         g.f_finale.castnum += 1;
         g.f_finale.castdeath = false_0 as boolean;
-        if g.f_finale.castorder[g.f_finale.castnum as usize].name.is_null() {
+        if g.f_finale.castorder[g.f_finale.castnum as usize].name.is_empty() {
             g.f_finale.castnum = 0 as ::core::ffi::c_int;
         }
         if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].seesound != 0 {
@@ -440,43 +437,23 @@ pub unsafe extern "C" fn F_CastResponder(g: &mut GameState, mut ev: *mut event_t
     return true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn F_CastPrint(g: &mut GameState, mut text: *mut ::core::ffi::c_char) {
-    let mut ch: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut c: ::core::ffi::c_int = 0;
-    let mut cx: ::core::ffi::c_int = 0;
-    let mut w: ::core::ffi::c_int = 0;
+pub unsafe fn F_CastPrint(g: &mut GameState, text: &str) {
     let mut width: ::core::ffi::c_int = 0;
-    ch = text;
-    width = 0 as ::core::ffi::c_int;
-    while !ch.is_null() {
-        let fresh0 = ch;
-        ch = ch.offset(1);
-        c = *fresh0 as ::core::ffi::c_int;
-        if c == 0 {
-            break;
-        }
-        c = crate::src::cstr::toupper(c) - HU_FONTSTART;
+    for b in text.bytes() {
+        let c = crate::src::cstr::toupper(b as ::core::ffi::c_int) - HU_FONTSTART;
         if c < 0 as ::core::ffi::c_int || c > HU_FONTSIZE {
             width += 4 as ::core::ffi::c_int;
         } else {
-            w = (*g.hu_stuff.hu_font[c as usize]).width as ::core::ffi::c_int;
-            width += w;
+            width += (*g.hu_stuff.hu_font[c as usize]).width as ::core::ffi::c_int;
         }
     }
-    cx = 160 as ::core::ffi::c_int - width / 2 as ::core::ffi::c_int;
-    ch = text;
-    while !ch.is_null() {
-        let fresh1 = ch;
-        ch = ch.offset(1);
-        c = *fresh1 as ::core::ffi::c_int;
-        if c == 0 {
-            break;
-        }
-        c = crate::src::cstr::toupper(c) - HU_FONTSTART;
+    let mut cx = 160 as ::core::ffi::c_int - width / 2 as ::core::ffi::c_int;
+    for b in text.bytes() {
+        let c = crate::src::cstr::toupper(b as ::core::ffi::c_int) - HU_FONTSTART;
         if c < 0 as ::core::ffi::c_int || c > HU_FONTSIZE {
             cx += 4 as ::core::ffi::c_int;
         } else {
-            w = (*g.hu_stuff.hu_font[c as usize]).width as ::core::ffi::c_int;
+            let w = (*g.hu_stuff.hu_font[c as usize]).width as ::core::ffi::c_int;
             V_DrawPatch(g.alias(), cx, 180 as ::core::ffi::c_int, g.hu_stuff.hu_font[c as usize]);
             cx += w;
         }
@@ -610,7 +587,7 @@ pub unsafe extern "C" fn F_BunnyScroll(g: &mut GameState) {
     );
 }
 unsafe extern "C" fn F_ArtScreenDrawer(g: &mut GameState) {
-    let mut lumpname: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
+    let lumpname: &str;
     if g.g_game.gameepisode == 3 as ::core::ffi::c_int {
         F_BunnyScroll(g);
     } else {
@@ -619,28 +596,23 @@ unsafe extern "C" fn F_ArtScreenDrawer(g: &mut GameState) {
                 if g.doomstat.gamemode as ::core::ffi::c_uint
                     == retail as ::core::ffi::c_int as ::core::ffi::c_uint
                 {
-                    lumpname = b"CREDIT\0" as *const u8 as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char;
+                    lumpname = "CREDIT";
                 } else {
-                    lumpname = b"HELP2\0" as *const u8 as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char;
+                    lumpname = "HELP2";
                 }
             }
             2 => {
-                lumpname = b"VICTORY2\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                lumpname = "VICTORY2";
             }
             4 => {
-                lumpname = b"ENDPIC\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                lumpname = "ENDPIC";
             }
             _ => return,
         }
-        lumpname = lumpname;
         V_DrawPatch(g.alias(), 
             0 as ::core::ffi::c_int,
             0 as ::core::ffi::c_int,
-            W_CacheLumpName(g, crate::src::cstr::as_str(lumpname), PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
+            W_CacheLumpName(g, lumpname, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
         );
     };
 }
@@ -664,8 +636,8 @@ pub struct FFinaleState {
     pub finalestage: finalestage_t,
     pub finalecount: ::core::ffi::c_uint,
     pub textscreens: [textscreen_t; 22],
-    pub finaletext: *mut ::core::ffi::c_char,
-    pub finaleflat: *mut ::core::ffi::c_char,
+    pub finaletext: &'static str,
+    pub finaleflat: &'static str,
     pub castorder: [castinfo_t; 18],
     pub castnum: ::core::ffi::c_int,
     pub casttics: ::core::ffi::c_int,
@@ -685,252 +657,230 @@ impl FFinaleState {
         mission: doom,
         episode: 1 as ::core::ffi::c_int,
         level: 8 as ::core::ffi::c_int,
-        background: b"FLOOR4_8\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: E1TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "FLOOR4_8",
+        text: crate::src::cstr::const_str(&E1TEXT),
     },
     textscreen_t {
         mission: doom,
         episode: 2 as ::core::ffi::c_int,
         level: 8 as ::core::ffi::c_int,
-        background: b"SFLR6_1\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: E2TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "SFLR6_1",
+        text: crate::src::cstr::const_str(&E2TEXT),
     },
     textscreen_t {
         mission: doom,
         episode: 3 as ::core::ffi::c_int,
         level: 8 as ::core::ffi::c_int,
-        background: b"MFLR8_4\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: E3TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "MFLR8_4",
+        text: crate::src::cstr::const_str(&E3TEXT),
     },
     textscreen_t {
         mission: doom,
         episode: 4 as ::core::ffi::c_int,
         level: 8 as ::core::ffi::c_int,
-        background: b"MFLR8_3\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: E4TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "MFLR8_3",
+        text: crate::src::cstr::const_str(&E4TEXT),
     },
     textscreen_t {
         mission: doom2,
         episode: 1 as ::core::ffi::c_int,
         level: 6 as ::core::ffi::c_int,
-        background: b"SLIME16\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: C1TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "SLIME16",
+        text: crate::src::cstr::const_str(&C1TEXT),
     },
     textscreen_t {
         mission: doom2,
         episode: 1 as ::core::ffi::c_int,
         level: 11 as ::core::ffi::c_int,
-        background: b"RROCK14\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: C2TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "RROCK14",
+        text: crate::src::cstr::const_str(&C2TEXT),
     },
     textscreen_t {
         mission: doom2,
         episode: 1 as ::core::ffi::c_int,
         level: 20 as ::core::ffi::c_int,
-        background: b"RROCK07\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: C3TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "RROCK07",
+        text: crate::src::cstr::const_str(&C3TEXT),
     },
     textscreen_t {
         mission: doom2,
         episode: 1 as ::core::ffi::c_int,
         level: 30 as ::core::ffi::c_int,
-        background: b"RROCK17\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: C4TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "RROCK17",
+        text: crate::src::cstr::const_str(&C4TEXT),
     },
     textscreen_t {
         mission: doom2,
         episode: 1 as ::core::ffi::c_int,
         level: 15 as ::core::ffi::c_int,
-        background: b"RROCK13\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: C5TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "RROCK13",
+        text: crate::src::cstr::const_str(&C5TEXT),
     },
     textscreen_t {
         mission: doom2,
         episode: 1 as ::core::ffi::c_int,
         level: 31 as ::core::ffi::c_int,
-        background: b"RROCK19\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: C6TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "RROCK19",
+        text: crate::src::cstr::const_str(&C6TEXT),
     },
     textscreen_t {
         mission: pack_tnt,
         episode: 1 as ::core::ffi::c_int,
         level: 6 as ::core::ffi::c_int,
-        background: b"SLIME16\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: T1TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "SLIME16",
+        text: crate::src::cstr::const_str(&T1TEXT),
     },
     textscreen_t {
         mission: pack_tnt,
         episode: 1 as ::core::ffi::c_int,
         level: 11 as ::core::ffi::c_int,
-        background: b"RROCK14\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: T2TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "RROCK14",
+        text: crate::src::cstr::const_str(&T2TEXT),
     },
     textscreen_t {
         mission: pack_tnt,
         episode: 1 as ::core::ffi::c_int,
         level: 20 as ::core::ffi::c_int,
-        background: b"RROCK07\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: T3TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "RROCK07",
+        text: crate::src::cstr::const_str(&T3TEXT),
     },
     textscreen_t {
         mission: pack_tnt,
         episode: 1 as ::core::ffi::c_int,
         level: 30 as ::core::ffi::c_int,
-        background: b"RROCK17\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: T4TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "RROCK17",
+        text: crate::src::cstr::const_str(&T4TEXT),
     },
     textscreen_t {
         mission: pack_tnt,
         episode: 1 as ::core::ffi::c_int,
         level: 15 as ::core::ffi::c_int,
-        background: b"RROCK13\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: T5TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "RROCK13",
+        text: crate::src::cstr::const_str(&T5TEXT),
     },
     textscreen_t {
         mission: pack_tnt,
         episode: 1 as ::core::ffi::c_int,
         level: 31 as ::core::ffi::c_int,
-        background: b"RROCK19\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: T6TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "RROCK19",
+        text: crate::src::cstr::const_str(&T6TEXT),
     },
     textscreen_t {
         mission: pack_plut,
         episode: 1 as ::core::ffi::c_int,
         level: 6 as ::core::ffi::c_int,
-        background: b"SLIME16\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: P1TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "SLIME16",
+        text: crate::src::cstr::const_str(&P1TEXT),
     },
     textscreen_t {
         mission: pack_plut,
         episode: 1 as ::core::ffi::c_int,
         level: 11 as ::core::ffi::c_int,
-        background: b"RROCK14\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: P2TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "RROCK14",
+        text: crate::src::cstr::const_str(&P2TEXT),
     },
     textscreen_t {
         mission: pack_plut,
         episode: 1 as ::core::ffi::c_int,
         level: 20 as ::core::ffi::c_int,
-        background: b"RROCK07\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: P3TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "RROCK07",
+        text: crate::src::cstr::const_str(&P3TEXT),
     },
     textscreen_t {
         mission: pack_plut,
         episode: 1 as ::core::ffi::c_int,
         level: 30 as ::core::ffi::c_int,
-        background: b"RROCK17\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: P4TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "RROCK17",
+        text: crate::src::cstr::const_str(&P4TEXT),
     },
     textscreen_t {
         mission: pack_plut,
         episode: 1 as ::core::ffi::c_int,
         level: 15 as ::core::ffi::c_int,
-        background: b"RROCK13\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: P5TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "RROCK13",
+        text: crate::src::cstr::const_str(&P5TEXT),
     },
     textscreen_t {
         mission: pack_plut,
         episode: 1 as ::core::ffi::c_int,
         level: 31 as ::core::ffi::c_int,
-        background: b"RROCK19\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        text: P6TEXT.as_ptr() as *mut ::core::ffi::c_char,
+        background: "RROCK19",
+        text: crate::src::cstr::const_str(&P6TEXT),
     },
 ],
-            finaletext: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
-            finaleflat: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+            finaletext: "",
+            finaleflat: "",
             castorder: [
     castinfo_t {
-        name: CC_ZOMBIE.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_ZOMBIE),
         type_0: MT_POSSESSED,
     },
     castinfo_t {
-        name: CC_SHOTGUN.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_SHOTGUN),
         type_0: MT_SHOTGUY,
     },
     castinfo_t {
-        name: CC_HEAVY.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_HEAVY),
         type_0: MT_CHAINGUY,
     },
     castinfo_t {
-        name: CC_IMP.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_IMP),
         type_0: MT_TROOP,
     },
     castinfo_t {
-        name: CC_DEMON.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_DEMON),
         type_0: MT_SERGEANT,
     },
     castinfo_t {
-        name: CC_LOST.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_LOST),
         type_0: MT_SKULL,
     },
     castinfo_t {
-        name: CC_CACO.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_CACO),
         type_0: MT_HEAD,
     },
     castinfo_t {
-        name: CC_HELL.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_HELL),
         type_0: MT_KNIGHT,
     },
     castinfo_t {
-        name: CC_BARON.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_BARON),
         type_0: MT_BRUISER,
     },
     castinfo_t {
-        name: CC_ARACH.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_ARACH),
         type_0: MT_BABY,
     },
     castinfo_t {
-        name: CC_PAIN.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_PAIN),
         type_0: MT_PAIN,
     },
     castinfo_t {
-        name: CC_REVEN.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_REVEN),
         type_0: MT_UNDEAD,
     },
     castinfo_t {
-        name: CC_MANCU.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_MANCU),
         type_0: MT_FATSO,
     },
     castinfo_t {
-        name: CC_ARCH.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_ARCH),
         type_0: MT_VILE,
     },
     castinfo_t {
-        name: CC_SPIDER.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_SPIDER),
         type_0: MT_SPIDER,
     },
     castinfo_t {
-        name: CC_CYBER.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_CYBER),
         type_0: MT_CYBORG,
     },
     castinfo_t {
-        name: CC_HERO.as_ptr() as *mut ::core::ffi::c_char,
+        name: crate::src::cstr::const_str(&CC_HERO),
         type_0: MT_PLAYER,
     },
     castinfo_t {
-        name: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+        name: "",
         type_0: MT_PLAYER,
     },
 ],

@@ -373,3 +373,9 @@ pub unsafe fn as_str<'a>(p: *const c_char) -> &'a str {
         Err(e) => ::core::str::from_utf8_unchecked(&b[..e.valid_up_to()]),
     }
 }
+
+/// View a NUL-terminated constant byte array (as generated for C string constants) as `&'static str`
+/// (without the terminator). Const so it can be used in `const fn new()` initialisers.
+pub const fn const_str<const N: usize>(a: &'static [c_char; N]) -> &'static str {
+    unsafe { ::core::str::from_utf8_unchecked(::core::slice::from_raw_parts(a.as_ptr() as *const u8, N - 1)) }
+}
