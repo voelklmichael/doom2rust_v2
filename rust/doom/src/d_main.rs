@@ -919,8 +919,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     );
     W_GenerateHashTable(g);
     D_SetGameDescription(g);
-    let sgdir = M_GetSaveGameDir(g, D_SaveGameIWADName(g.doomstat.gamemission));
-    g.d_main.savegamedir = crate::src::cstr::leak_cstr(&sgdir);
+    g.d_main.savegamedir = M_GetSaveGameDir(g, D_SaveGameIWADName(g.doomstat.gamemission));
     if g.doomstat.modifiedgame != 0 {
         let mut name: [[::core::ffi::c_char; 8]; 23] = [
             ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m1\0\0\0\0"),
@@ -1100,12 +1099,8 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         return;
     }
     if g.d_main.startloadgame >= 0 as ::core::ffi::c_int {
-        M_StringCopy(
-            &raw mut file as *mut ::core::ffi::c_char,
-            P_SaveGameFile(g.alias(), g.d_main.startloadgame),
-            ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t,
-        );
-        G_LoadGame(g, &raw mut file as *mut ::core::ffi::c_char);
+        let savefile = P_SaveGameFile(g, g.d_main.startloadgame);
+        G_LoadGame(g, &savefile);
     }
     if g.g_game.gameaction as ::core::ffi::c_uint != ga_loadgame as ::core::ffi::c_int as ::core::ffi::c_uint
     {
@@ -1119,7 +1114,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
 }
 
 pub struct DMainState {
-    pub savegamedir: *mut ::core::ffi::c_char,
+    pub savegamedir: String,
     pub iwadfile: *mut ::core::ffi::c_char,
     pub devparm: boolean,
     pub respawnparm: boolean,
@@ -1149,7 +1144,7 @@ pub struct DMainState {
 impl DMainState {
     pub const fn new() -> Self {
         Self {
-            savegamedir: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+            savegamedir: String::new(),
             iwadfile: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
             devparm: 0,
             respawnparm: 0,

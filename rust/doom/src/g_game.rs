@@ -1122,22 +1122,15 @@ pub unsafe extern "C" fn G_DoWorldDone(g: &mut GameState) {
     g.g_game.gameaction = ga_nothing;
     g.g_game.viewactive = true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_LoadGame(g: &mut GameState, mut name: *mut ::core::ffi::c_char) {
-    M_StringCopy(
-        &raw mut g.g_game.savename as *mut ::core::ffi::c_char,
-        name,
-        ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t,
-    );
+pub unsafe fn G_LoadGame(g: &mut GameState, name: &str) {
+    g.g_game.savename = name.to_string();
     g.g_game.gameaction = ga_loadgame;
 }
 #[no_mangle]
 pub unsafe extern "C" fn G_DoLoadGame(g: &mut GameState) {
     let mut savedleveltime: ::core::ffi::c_int = 0;
     g.g_game.gameaction = ga_nothing;
-    g.p_saveg.save_stream = crate::src::p_saveg::SaveStream::open_read(&crate::src::cstr::to_path(
-        &raw mut g.g_game.savename as *mut ::core::ffi::c_char,
-    ));
+    g.p_saveg.save_stream = crate::src::p_saveg::SaveStream::open_read(::std::path::Path::new(&g.g_game.savename));
     if g.p_saveg.save_stream.is_none() {
         return;
     }
@@ -1177,25 +1170,17 @@ pub unsafe extern "C" fn G_SaveGame(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn G_DoSaveGame(g: &mut GameState) {
-    let mut savegame_file: *mut ::core::ffi::c_char =
-        ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut temp_savegame_file: *mut ::core::ffi::c_char =
-        ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut recovery_savegame_file: *mut ::core::ffi::c_char =
-        ::core::ptr::null_mut::<::core::ffi::c_char>();
-    recovery_savegame_file = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    temp_savegame_file = P_TempSaveGameFile(g);
-    savegame_file = P_SaveGameFile(g.alias(), g.g_game.savegameslot);
-    g.p_saveg.save_stream = crate::src::p_saveg::SaveStream::open_write(&crate::src::cstr::to_path(temp_savegame_file));
+    let mut recovery_savegame_file: Option<String> = None;
+    let temp_savegame_file = P_TempSaveGameFile(g);
+    let savegame_file = P_SaveGameFile(g, g.g_game.savegameslot);
+    g.p_saveg.save_stream = crate::src::p_saveg::SaveStream::open_write(::std::path::Path::new(&temp_savegame_file));
     if g.p_saveg.save_stream.is_none() {
-        recovery_savegame_file = M_TempFile(g, 
-            b"recovery.dsg\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
-        g.p_saveg.save_stream = crate::src::p_saveg::SaveStream::open_write(&crate::src::cstr::to_path(recovery_savegame_file));
+        let recovery = M_TempFile("recovery.dsg");
+        g.p_saveg.save_stream = crate::src::p_saveg::SaveStream::open_write(::std::path::Path::new(&recovery));
         if g.p_saveg.save_stream.is_none() {
-            I_Error(g, &::std::format!("Failed to open either '{}' or '{}' to write savegame.", ::std::ffi::CStr::from_ptr(temp_savegame_file).to_string_lossy(), ::std::ffi::CStr::from_ptr(recovery_savegame_file).to_string_lossy()));
+            I_Error(g, &::std::format!("Failed to open either '{}' or '{}' to write savegame.", temp_savegame_file, recovery));
         }
+        recovery_savegame_file = Some(recovery);
     }
     g.p_saveg.savegame_error = false_0 as boolean;
     P_WriteSaveGameHeader(g.alias(), &raw mut g.g_game.savedescription as *mut ::core::ffi::c_char);
@@ -1210,11 +1195,11 @@ pub unsafe extern "C" fn G_DoSaveGame(g: &mut GameState) {
     if let Some(s) = g.p_saveg.save_stream.take() {
         s.close();
     }
-    if !recovery_savegame_file.is_null() {
-        I_Error(g, &::std::format!("Failed to open savegame file '{}' for writing.\nBut your game has been saved to '{}' for recovery.", ::std::ffi::CStr::from_ptr(temp_savegame_file).to_string_lossy(), ::std::ffi::CStr::from_ptr(recovery_savegame_file).to_string_lossy()));
+    if let Some(recovery) = &recovery_savegame_file {
+        I_Error(g, &::std::format!("Failed to open savegame file '{}' for writing.\nBut your game has been saved to '{}' for recovery.", temp_savegame_file, recovery));
     }
-    let _ = ::std::fs::remove_file(crate::src::cstr::to_path(savegame_file));
-    let _ = ::std::fs::rename(crate::src::cstr::to_path(temp_savegame_file), crate::src::cstr::to_path(savegame_file));
+    let _ = ::std::fs::remove_file(&savegame_file);
+    let _ = ::std::fs::rename(&temp_savegame_file, &savegame_file);
     g.g_game.gameaction = ga_nothing;
     M_StringCopy(
         &raw mut g.g_game.savedescription as *mut ::core::ffi::c_char,
@@ -1804,7 +1789,7 @@ pub struct GGameState {
     pub pars: [[::core::ffi::c_int; 10]; 4],
     pub cpars: [::core::ffi::c_int; 32],
     pub secretexit: boolean,
-    pub savename: [::core::ffi::c_char; 256],
+    pub savename: String,
     pub d_skill: skill_t,
     pub d_episode: ::core::ffi::c_int,
     pub d_map: ::core::ffi::c_int,
@@ -2066,7 +2051,7 @@ impl GGameState {
     30 as ::core::ffi::c_int,
 ],
             secretexit: 0,
-            savename: [0; 256],
+            savename: String::new(),
             d_skill: sk_baby,
             d_episode: 0,
             d_map: 0,

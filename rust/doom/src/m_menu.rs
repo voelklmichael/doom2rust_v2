@@ -447,15 +447,10 @@ pub static mut SaveDef: menu_t = unsafe {
 #[no_mangle]
 pub unsafe extern "C" fn M_ReadSaveStrings(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    let mut name: [::core::ffi::c_char; 256] = [0; 256];
     i = 0 as ::core::ffi::c_int;
     while i < load_end as ::core::ffi::c_int {
-        M_StringCopy(
-            &raw mut name as *mut ::core::ffi::c_char,
-            P_SaveGameFile(g, i),
-            ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t,
-        );
-        let handle = ::std::fs::File::open(crate::src::cstr::to_path(&raw mut name as *mut ::core::ffi::c_char));
+        let name = P_SaveGameFile(g, i);
+        let handle = ::std::fs::File::open(&name);
         if let Err(_) = handle {
             M_StringCopy(
                 &raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
@@ -536,13 +531,8 @@ pub unsafe extern "C" fn M_DrawSaveLoadBorder(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_LoadSelect(g: &mut GameState, mut choice: ::core::ffi::c_int) {
-    let mut name: [::core::ffi::c_char; 256] = [0; 256];
-    M_StringCopy(
-        &raw mut name as *mut ::core::ffi::c_char,
-        P_SaveGameFile(g, choice),
-        ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t,
-    );
-    G_LoadGame(g, &raw mut name as *mut ::core::ffi::c_char);
+    let name = P_SaveGameFile(g, choice);
+    G_LoadGame(g, &name);
     M_ClearMenus(g);
 }
 #[no_mangle]

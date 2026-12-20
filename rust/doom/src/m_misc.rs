@@ -16,11 +16,8 @@ pub unsafe extern "C" fn M_WriteFile(
     let data = ::core::slice::from_raw_parts(source as *const u8, length as usize);
     ::std::fs::write(crate::src::cstr::to_path(name), data).is_ok() as ::core::ffi::c_int as boolean
 }
-#[no_mangle]
-pub unsafe extern "C" fn M_TempFile(g: &mut GameState, mut s: *mut ::core::ffi::c_char) -> *mut ::core::ffi::c_char {
-    let mut tempdir: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    tempdir = b"/tmp\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
-    return M_StringJoin(g, &[(tempdir) as *const ::core::ffi::c_char, DIR_SEPARATOR_S.as_ptr(), s]);
+pub fn M_TempFile(s: &str) -> String {
+    ::std::format!("/tmp/{}", s)
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_StrToInt(
