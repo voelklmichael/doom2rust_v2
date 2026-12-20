@@ -171,24 +171,13 @@ pub unsafe extern "C" fn I_GetMemoryValue(g: &mut GameState,
         i = 0 as ::core::ffi::c_int;
         p = M_CheckParmWithArgs(g, "-setmem", 1 as ::core::ffi::c_int);
         if p > 0 as ::core::ffi::c_int {
-            if crate::src::cstr::strcasecmp(
-                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
-                b"dos622\0" as *const u8 as *const ::core::ffi::c_char,
-            ) == 0
-            {
+            let setmem_arg = g.m_argv.args[(p + 1) as usize].clone();
+            if setmem_arg.eq_ignore_ascii_case("dos622") {
                 dos_mem_dump = &raw const mem_dump_dos622 as *const ::core::ffi::c_uchar;
             }
-            if crate::src::cstr::strcasecmp(
-                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
-                b"dos71\0" as *const u8 as *const ::core::ffi::c_char,
-            ) == 0
-            {
+            if setmem_arg.eq_ignore_ascii_case("dos71") {
                 dos_mem_dump = &raw const g.i_system.mem_dump_win98 as *const ::core::ffi::c_uchar;
-            } else if crate::src::cstr::strcasecmp(
-                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
-                b"dosbox\0" as *const u8 as *const ::core::ffi::c_char,
-            ) == 0
-            {
+            } else if setmem_arg.eq_ignore_ascii_case("dosbox") {
                 dos_mem_dump = &raw const g.i_system.mem_dump_dosbox as *const ::core::ffi::c_uchar;
             } else {
                 i = 0 as ::core::ffi::c_int;

@@ -75,7 +75,7 @@ pub unsafe extern "C" fn cmap_to_fb(g: &mut GameState,
 pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut gfxmodeparm: ::core::ffi::c_int = 0;
-    let mut mode: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
+    let mode: String;
     ::core::ptr::write_bytes((&raw mut g.i_video.s_Fb as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<FB_ScreenInfo>() as size_t) as usize);
     g.i_video.s_Fb.xres = DOOMGENERIC_RESX as uint32_t;
     g.i_video.s_Fb.yres = DOOMGENERIC_RESY as uint32_t;
@@ -83,15 +83,11 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
     g.i_video.s_Fb.yres_virtual = g.i_video.s_Fb.yres;
     gfxmodeparm = M_CheckParmWithArgs(g, "-gfxmode", 1 as ::core::ffi::c_int);
     if gfxmodeparm != 0 {
-        mode = g.m_argv.arg((gfxmodeparm + 1 as ::core::ffi::c_int));
+        mode = g.m_argv.args[(gfxmodeparm + 1) as usize].clone();
     } else {
-        mode = b"rgba8888\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
+        mode = String::from("rgba8888");
     }
-    if crate::src::cstr::strcmp(
-        mode,
-        b"rgba8888\0" as *const u8 as *const ::core::ffi::c_char,
-    ) == 0 as ::core::ffi::c_int
-    {
+    if mode == "rgba8888" {
         g.i_video.s_Fb.bits_per_pixel = 32 as uint32_t;
         g.i_video.s_Fb.blue.length = 8 as uint32_t;
         g.i_video.s_Fb.green.length = 8 as uint32_t;
@@ -101,9 +97,7 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
         g.i_video.s_Fb.green.offset = 8 as uint32_t;
         g.i_video.s_Fb.red.offset = 16 as uint32_t;
         g.i_video.s_Fb.transp.offset = 24 as uint32_t;
-    } else if crate::src::cstr::strcmp(mode, b"rgb565\0" as *const u8 as *const ::core::ffi::c_char)
-        == 0 as ::core::ffi::c_int
-    {
+    } else if mode == "rgb565" {
         g.i_video.s_Fb.bits_per_pixel = 16 as uint32_t;
         g.i_video.s_Fb.blue.length = 5 as uint32_t;
         g.i_video.s_Fb.green.length = 6 as uint32_t;
@@ -114,7 +108,7 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
         g.i_video.s_Fb.red.offset = 0 as uint32_t;
         g.i_video.s_Fb.transp.offset = 16 as uint32_t;
     } else {
-        I_Error(g, &::std::format!("Unknown gfxmode value: {}\n", ::std::ffi::CStr::from_ptr(mode).to_string_lossy()));
+        I_Error(g, &::std::format!("Unknown gfxmode value: {}\n", mode));
     }
     ::std::print!("I_InitGraphics: framebuffer: x_res: {}, y_res: {}, x_virtual: {}, y_virtual: {}, bpp: {}\n", g.i_video.s_Fb.xres, g.i_video.s_Fb.yres, g.i_video.s_Fb.xres_virtual, g.i_video.s_Fb.yres_virtual, g.i_video.s_Fb.bits_per_pixel);
     ::std::print!("I_InitGraphics: framebuffer: RGBA: {}{}{}{}, red_off: {}, green_off: {}, blue_off: {}, transp_off: {}\n", g.i_video.s_Fb.red.length, g.i_video.s_Fb.green.length, g.i_video.s_Fb.blue.length, g.i_video.s_Fb.transp.length, g.i_video.s_Fb.red.offset, g.i_video.s_Fb.green.offset, g.i_video.s_Fb.blue.offset, g.i_video.s_Fb.transp.offset);
