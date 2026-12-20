@@ -756,20 +756,16 @@ pub unsafe extern "C" fn P_SetupLevel(g: &mut GameState,
         PU_PURGELEVEL as ::core::ffi::c_int - 1 as ::core::ffi::c_int,
     );
     P_InitThinkers(g);
-    if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    let lumpname_s: String = if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         if map < 10 as ::core::ffi::c_int {
-            crate::src::m_misc::M_snprintf_str(&raw mut lumpname as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("map0{}", map));
+            ::std::format!("map0{}", map)
         } else {
-            crate::src::m_misc::M_snprintf_str(&raw mut lumpname as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("map{}", map));
+            ::std::format!("map{}", map)
         }
     } else {
-        lumpname[0 as ::core::ffi::c_int as usize] = 'E' as i32 as ::core::ffi::c_char;
-        lumpname[1 as ::core::ffi::c_int as usize] = ('0' as i32 + episode) as ::core::ffi::c_char;
-        lumpname[2 as ::core::ffi::c_int as usize] = 'M' as i32 as ::core::ffi::c_char;
-        lumpname[3 as ::core::ffi::c_int as usize] = ('0' as i32 + map) as ::core::ffi::c_char;
-        lumpname[4 as ::core::ffi::c_int as usize] = 0 as ::core::ffi::c_char;
-    }
-    lumpnum = W_GetNumForName(g, crate::src::cstr::as_str(&raw mut lumpname as *mut ::core::ffi::c_char));
+        ::std::format!("E{}M{}", ('0' as i32 + episode) as u8 as char, ('0' as i32 + map) as u8 as char)
+    };
+    lumpnum = W_GetNumForName(g, &lumpname_s);
     g.p_tick.leveltime = 0 as ::core::ffi::c_int;
     P_LoadBlockMap(g, lumpnum + ML_BLOCKMAP as ::core::ffi::c_int);
     P_LoadVertexes(g, lumpnum + ML_VERTEXES as ::core::ffi::c_int);

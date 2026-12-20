@@ -371,8 +371,8 @@ pub unsafe extern "C" fn S_ChangeMusic(g: &mut GameState,
     }
     S_StopMusic(g);
     if (*music).lumpnum == 0 {
-        crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t, &::std::format!("d_{}", (*music).name));
-        (*music).lumpnum = W_GetNumForName(g, crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char));
+        let namebuf_s: String = ::std::format!("d_{}", (*music).name);
+        (*music).lumpnum = W_GetNumForName(g, &namebuf_s);
     }
     (*music).data = W_CacheLumpNum(g, (*music).lumpnum, PU_STATIC as ::core::ffi::c_int);
     handle = I_RegisterSong(g.alias(), 
