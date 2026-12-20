@@ -1,5 +1,5 @@
 use crate::types::*;
-use crate::src::d_loop::{D_GetMakeTic, gametic};
+use crate::src::d_loop::{D_GetMakeTic};
 use crate::src::d_main::{doomgeneric_Tick};
 use crate::src::doomgeneric::{doomgeneric_Create};
 use crate::src::oracle_state::{Oracle_StateHash};
@@ -72,7 +72,7 @@ pub unsafe extern "C" fn DG_DrawFrame() {
         fprintf(
             GAME.doomgeneric_headless.s_trace,
             b"%d %016llx %016llx\n\0" as *const u8 as *const ::core::ffi::c_char,
-            gametic,
+            GAME.d_loop.gametic,
             hash_screen() as ::core::ffi::c_ulonglong,
             Oracle_StateHash() as ::core::ffi::c_ulonglong,
         );
@@ -364,7 +364,7 @@ unsafe fn main_0(
         }
     }
     doomgeneric_Create(argc, argv);
-    while gametic < max_tics {
+    while GAME.d_loop.gametic < max_tics {
         doomgeneric_Tick();
     }
     if !GAME.doomgeneric_headless.s_trace.is_null() {
@@ -377,7 +377,7 @@ unsafe fn main_0(
     }
     printf(
         b"tics=%d frames=%lu hash=%016llx\n\0" as *const u8 as *const ::core::ffi::c_char,
-        gametic,
+        GAME.d_loop.gametic,
         GAME.doomgeneric_headless.s_frames,
         hash_screen() as ::core::ffi::c_ulonglong,
     );

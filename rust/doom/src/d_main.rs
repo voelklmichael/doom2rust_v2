@@ -2,7 +2,7 @@ use crate::types::*;
 use crate::src::am_map::{AM_Drawer, automapactive};
 use crate::src::d_event::{D_PopEvent};
 use crate::src::d_iwad::{D_FindIWAD, D_SaveGameIWADName};
-use crate::src::d_loop::{D_StartGameLoop, NetUpdate, TryRunTics, gametic};
+use crate::src::d_loop::{D_StartGameLoop, NetUpdate, TryRunTics};
 use crate::src::d_net::{D_CheckNetGame, D_ConnectNetGame};
 use crate::src::doomstat::{gamedescription, gamemission, gamemode, gameversion, modifiedgame};
 use crate::src::f_finale::{F_Drawer};
@@ -169,13 +169,13 @@ pub unsafe extern "C" fn D_Display() {
         wipe = false_0 as boolean;
     }
     if gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
-        && gametic != 0
+        && GAME.d_loop.gametic != 0
     {
         HU_Erase();
     }
     match gamestate as ::core::ffi::c_uint {
         0 => {
-            if !(gametic == 0) {
+            if !(GAME.d_loop.gametic == 0) {
                 if automapactive != 0 {
                     AM_Drawer();
                 }
@@ -207,14 +207,14 @@ pub unsafe extern "C" fn D_Display() {
     I_UpdateNoBlit();
     if gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && automapactive == 0
-        && gametic != 0
+        && GAME.d_loop.gametic != 0
     {
         R_RenderPlayerView(
             (&raw mut players as *mut player_t).offset(displayplayer as isize) as *mut player_t,
         );
     }
     if gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
-        && gametic != 0
+        && GAME.d_loop.gametic != 0
     {
         HU_Drawer();
     }
