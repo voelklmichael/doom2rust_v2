@@ -1882,7 +1882,7 @@ pub struct _wad_file_s {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct wad_file_class_t {
-    pub OpenFile: Option<unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_char) -> *mut wad_file_t>,
+    pub OpenFile: Option<unsafe fn(&mut GameState, &str) -> *mut wad_file_t>,
     pub CloseFile: Option<unsafe extern "C" fn(&mut GameState, *mut wad_file_t) -> ()>,
     pub Read: Option<
         unsafe extern "C" fn(&mut GameState, 
