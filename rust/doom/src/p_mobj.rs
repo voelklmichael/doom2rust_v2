@@ -2,7 +2,7 @@ use ::libc;
 use crate::types::*;
 use crate::src::d_main::{nomonsters};
 use crate::src::doomstat::{gameversion};
-use crate::src::g_game::{G_PlayerReborn, consoleplayer, deathmatch, gameskill, netgame, playeringame, players, respawnmonsters, totalitems, totalkills};
+use crate::src::g_game::{G_PlayerReborn, consoleplayer, deathmatch};
 use crate::src::hu_stuff::{HU_Start};
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedMul};
@@ -341,7 +341,7 @@ pub unsafe extern "C" fn P_MobjThinker(mut mobj: *mut mobj_t) {
         if (*mobj).flags & MF_COUNTKILL as ::core::ffi::c_int == 0 {
             return;
         }
-        if respawnmonsters == 0 {
+        if GAME.g_game.respawnmonsters == 0 {
             return;
         }
         (*mobj).movecount += 1;
@@ -386,7 +386,7 @@ pub unsafe extern "C" fn P_SpawnMobj(
     (*mobj).height = (*info).height as fixed_t;
     (*mobj).flags = (*info).flags;
     (*mobj).health = (*info).spawnhealth;
-    if gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int {
+    if GAME.g_game.gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int {
         (*mobj).reactiontime = (*info).reactiontime;
     }
     (*mobj).lastlook = P_Random() % MAXPLAYERS;
@@ -489,12 +489,12 @@ pub unsafe extern "C" fn P_SpawnPlayer(mut mthing: *mut mapthing_t) {
     if (*mthing).type_0 as ::core::ffi::c_int == 0 as ::core::ffi::c_int {
         return;
     }
-    if playeringame[((*mthing).type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int) as usize]
+    if GAME.g_game.playeringame[((*mthing).type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int) as usize]
         == 0
     {
         return;
     }
-    p = (&raw mut players as *mut player_t)
+    p = (&raw mut GAME.g_game.players as *mut player_t)
         .offset(((*mthing).type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int) as isize)
         as *mut player_t;
     if (*p).playerstate as ::core::ffi::c_uint
@@ -569,16 +569,16 @@ pub unsafe extern "C" fn P_SpawnMapThing(mut mthing: *mut mapthing_t) {
         }
         return;
     }
-    if netgame == 0 && (*mthing).options as ::core::ffi::c_int & 16 as ::core::ffi::c_int != 0 {
+    if GAME.g_game.netgame == 0 && (*mthing).options as ::core::ffi::c_int & 16 as ::core::ffi::c_int != 0 {
         return;
     }
-    if gameskill as ::core::ffi::c_int == sk_baby as ::core::ffi::c_int {
+    if GAME.g_game.gameskill as ::core::ffi::c_int == sk_baby as ::core::ffi::c_int {
         bit = 1 as ::core::ffi::c_int;
-    } else if gameskill as ::core::ffi::c_int == sk_nightmare as ::core::ffi::c_int {
+    } else if GAME.g_game.gameskill as ::core::ffi::c_int == sk_nightmare as ::core::ffi::c_int {
         bit = 4 as ::core::ffi::c_int;
     } else {
         bit =
-            (1 as ::core::ffi::c_int) << gameskill as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
+            (1 as ::core::ffi::c_int) << GAME.g_game.gameskill as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
     }
     if (*mthing).options as ::core::ffi::c_int & bit == 0 {
         return;
@@ -621,10 +621,10 @@ pub unsafe extern "C" fn P_SpawnMapThing(mut mthing: *mut mapthing_t) {
         (*mobj).tics = 1 as ::core::ffi::c_int + P_Random() % (*mobj).tics;
     }
     if (*mobj).flags & MF_COUNTKILL as ::core::ffi::c_int != 0 {
-        totalkills += 1;
+        GAME.g_game.totalkills += 1;
     }
     if (*mobj).flags & MF_COUNTITEM as ::core::ffi::c_int != 0 {
-        totalitems += 1;
+        GAME.g_game.totalitems += 1;
     }
     (*mobj).angle =
         (ANG45 * ((*mthing).angle as ::core::ffi::c_int / 45 as ::core::ffi::c_int)) as angle_t;

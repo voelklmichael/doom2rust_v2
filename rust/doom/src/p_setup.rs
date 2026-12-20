@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::doomstat::{gamemode};
-use crate::src::g_game::{G_DeathMatchSpawnPlayer, bodyqueslot, consoleplayer, deathmatch, playeringame, players, precache, totalitems, totalkills, totalsecret, wminfo};
+use crate::src::g_game::{G_DeathMatchSpawnPlayer, consoleplayer, deathmatch};
 use crate::src::i_system::{I_GetMemoryValue};
 use crate::src::m_argv::{M_CheckParm};
 use crate::src::m_bbox::{M_AddToBox, M_ClearBox};
@@ -849,19 +849,19 @@ pub unsafe extern "C" fn P_SetupLevel(
     let mut i: ::core::ffi::c_int = 0;
     let mut lumpname: [::core::ffi::c_char; 9] = [0; 9];
     let mut lumpnum: ::core::ffi::c_int = 0;
-    wminfo.maxfrags = 0 as ::core::ffi::c_int;
-    totalsecret = wminfo.maxfrags;
-    totalitems = totalsecret;
-    totalkills = totalitems;
-    wminfo.partime = 180 as ::core::ffi::c_int;
+    GAME.g_game.wminfo.maxfrags = 0 as ::core::ffi::c_int;
+    GAME.g_game.totalsecret = GAME.g_game.wminfo.maxfrags;
+    GAME.g_game.totalitems = GAME.g_game.totalsecret;
+    GAME.g_game.totalkills = GAME.g_game.totalitems;
+    GAME.g_game.wminfo.partime = 180 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        players[i as usize].itemcount = 0 as ::core::ffi::c_int;
-        players[i as usize].secretcount = players[i as usize].itemcount;
-        players[i as usize].killcount = players[i as usize].secretcount;
+        GAME.g_game.players[i as usize].itemcount = 0 as ::core::ffi::c_int;
+        GAME.g_game.players[i as usize].secretcount = GAME.g_game.players[i as usize].itemcount;
+        GAME.g_game.players[i as usize].killcount = GAME.g_game.players[i as usize].secretcount;
         i += 1;
     }
-    players[consoleplayer as usize].viewz = 1 as ::core::ffi::c_int as fixed_t;
+    GAME.g_game.players[consoleplayer as usize].viewz = 1 as ::core::ffi::c_int as fixed_t;
     S_Start();
     Z_FreeTags(
         PU_LEVEL as ::core::ffi::c_int,
@@ -903,14 +903,14 @@ pub unsafe extern "C" fn P_SetupLevel(
     P_LoadSegs(lumpnum + ML_SEGS as ::core::ffi::c_int);
     P_GroupLines();
     P_LoadReject(lumpnum + ML_REJECT as ::core::ffi::c_int);
-    bodyqueslot = 0 as ::core::ffi::c_int;
+    GAME.g_game.bodyqueslot = 0 as ::core::ffi::c_int;
     deathmatch_p = &raw mut deathmatchstarts as *mut mapthing_t;
     P_LoadThings(lumpnum + ML_THINGS as ::core::ffi::c_int);
     if deathmatch != 0 {
         i = 0 as ::core::ffi::c_int;
         while i < MAXPLAYERS {
-            if playeringame[i as usize] != 0 {
-                players[i as usize].mo = ::core::ptr::null_mut::<mobj_t>();
+            if GAME.g_game.playeringame[i as usize] != 0 {
+                GAME.g_game.players[i as usize].mo = ::core::ptr::null_mut::<mobj_t>();
                 G_DeathMatchSpawnPlayer(i);
             }
             i += 1;
@@ -919,7 +919,7 @@ pub unsafe extern "C" fn P_SetupLevel(
     GAME.p_mobj.iquetail = 0 as ::core::ffi::c_int;
     GAME.p_mobj.iquehead = GAME.p_mobj.iquetail;
     P_SpawnSpecials();
-    if precache != 0 {
+    if GAME.g_game.precache != 0 {
         R_PrecacheLevel();
     }
 }

@@ -2,7 +2,7 @@ use crate::types::*;
 use crate::src::d_loop::{D_InitNetGame, D_RegisterLoopCallbacks, D_StartNetGame};
 use crate::src::d_main::{D_DoAdvanceDemo, D_ProcessEvents, nomonsters};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
-use crate::src::g_game::{G_BuildTiccmd, G_CheckDemoStatus, G_Ticker, consoleplayer, deathmatch, demoplayback, demorecording, lowres_turn, netgame, playeringame, players, timelimit};
+use crate::src::g_game::{G_BuildTiccmd, G_CheckDemoStatus, G_Ticker, consoleplayer, deathmatch, lowres_turn, timelimit};
 use crate::src::m_argv::{M_CheckParm};
 use crate::src::m_menu::{M_Ticker};
 use crate::src::m_misc::{M_StringCopy};
@@ -15,7 +15,7 @@ extern "C" {
 unsafe extern "C" fn PlayerQuitGame(mut player: *mut player_t) {
     static mut exitmsg: [::core::ffi::c_char; 80] = [0; 80];
     let mut player_num: ::core::ffi::c_uint = 0;
-    player_num = player.offset_from(&raw mut players as *mut player_t) as ::core::ffi::c_long
+    player_num = player.offset_from(&raw mut GAME.g_game.players as *mut player_t) as ::core::ffi::c_long
         as ::core::ffi::c_uint;
     M_StringCopy(
         &raw mut exitmsg as *mut ::core::ffi::c_char,
@@ -25,9 +25,9 @@ unsafe extern "C" fn PlayerQuitGame(mut player: *mut player_t) {
     exitmsg[7 as ::core::ffi::c_int as usize] =
         (exitmsg[7 as ::core::ffi::c_int as usize] as ::core::ffi::c_uint).wrapping_add(player_num)
             as ::core::ffi::c_char as ::core::ffi::c_char;
-    playeringame[player_num as usize] = false_0 as boolean;
-    players[consoleplayer as usize].message = &raw mut exitmsg as *mut ::core::ffi::c_char;
-    if demorecording != 0 {
+    GAME.g_game.playeringame[player_num as usize] = false_0 as boolean;
+    GAME.g_game.players[consoleplayer as usize].message = &raw mut exitmsg as *mut ::core::ffi::c_char;
+    if GAME.g_game.demorecording != 0 {
         G_CheckDemoStatus();
     }
 }
@@ -35,8 +35,8 @@ unsafe extern "C" fn RunTic(mut cmds: *mut ticcmd_t, mut ingame: *mut boolean) {
     let mut i: ::core::ffi::c_uint = 0;
     i = 0 as ::core::ffi::c_uint;
     while i < MAXPLAYERS as ::core::ffi::c_uint {
-        if demoplayback == 0 && playeringame[i as usize] != 0 && *ingame.offset(i as isize) == 0 {
-            PlayerQuitGame((&raw mut players as *mut player_t).offset(i as isize) as *mut player_t);
+        if GAME.g_game.demoplayback == 0 && GAME.g_game.playeringame[i as usize] != 0 && *ingame.offset(i as isize) == 0 {
+            PlayerQuitGame((&raw mut GAME.g_game.players as *mut player_t).offset(i as isize) as *mut player_t);
         }
         i = i.wrapping_add(1);
     }
@@ -67,7 +67,7 @@ unsafe extern "C" fn LoadGameSettings(mut settings: *mut net_gamesettings_t) {
     }
     i = 0 as ::core::ffi::c_uint;
     while i < MAXPLAYERS as ::core::ffi::c_uint {
-        playeringame[i as usize] =
+        GAME.g_game.playeringame[i as usize] =
             (i < (*settings).num_players as ::core::ffi::c_uint) as ::core::ffi::c_int as boolean;
         i = i.wrapping_add(1);
     }
@@ -134,12 +134,12 @@ pub unsafe extern "C" fn D_ConnectNetGame() {
         player_class: 0,
     };
     InitConnectData(&raw mut connect_data);
-    netgame = D_InitNetGame(&raw mut connect_data);
+    GAME.g_game.netgame = D_InitNetGame(&raw mut connect_data);
     if M_CheckParm(
         b"-solo-net\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int
     {
-        netgame = true_0 as boolean;
+        GAME.g_game.netgame = true_0 as boolean;
     }
 }
 #[no_mangle]
@@ -164,7 +164,7 @@ pub unsafe extern "C" fn D_CheckNetGame() {
         consoleplayer: 0,
         player_classes: [0; 8],
     };
-    if netgame != 0 {
+    if GAME.g_game.netgame != 0 {
         GAME.d_main.autostart = true_0 as boolean;
     }
     D_RegisterLoopCallbacks(&raw mut GAME.d_net.doom_loop_interface);

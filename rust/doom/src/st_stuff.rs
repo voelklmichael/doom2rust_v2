@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
-use crate::src::g_game::{G_DeferedInitNew, consoleplayer, deathmatch, gameskill, netgame, players};
+use crate::src::g_game::{G_DeferedInitNew, consoleplayer, deathmatch};
 use crate::src::i_video::{I_SetPalette};
 use crate::src::m_cheat::{cht_CheckCheat, cht_GetParam};
 use crate::src::m_misc::{M_snprintf};
@@ -28,7 +28,7 @@ pub unsafe extern "C" fn ST_refreshBackground() {
     if GAME.st_stuff.st_statusbaron != 0 {
         V_UseBuffer(GAME.st_stuff.st_backing_screen);
         V_DrawPatch(ST_X, 0 as ::core::ffi::c_int, GAME.st_stuff.sbar);
-        if netgame != 0 {
+        if GAME.g_game.netgame != 0 {
             V_DrawPatch(ST_FX, 0 as ::core::ffi::c_int, GAME.st_stuff.faceback);
         }
         V_RestoreBuffer();
@@ -63,7 +63,7 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
     } else if (*ev).type_0 as ::core::ffi::c_uint
         == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        if netgame == 0 && gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int {
+        if GAME.g_game.netgame == 0 && GAME.g_game.gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int {
             if cht_CheckCheat(&raw mut GAME.st_stuff.cheat_god, (*ev).data2 as ::core::ffi::c_char) != 0 {
                 (*GAME.st_stuff.plyr).cheats ^= CF_GODMODE as ::core::ffi::c_int;
                 if (*GAME.st_stuff.plyr).cheats & CF_GODMODE as ::core::ffi::c_int != 0 {
@@ -256,14 +256,14 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
                     &raw mut buf_0 as *mut ::core::ffi::c_char,
                     ::core::mem::size_of::<[::core::ffi::c_char; 52]>() as size_t,
                     b"ang=0x%x;x,y=(0x%x,0x%x)\0" as *const u8 as *const ::core::ffi::c_char,
-                    (*players[consoleplayer as usize].mo).angle,
-                    (*players[consoleplayer as usize].mo).x,
-                    (*players[consoleplayer as usize].mo).y,
+                    (*GAME.g_game.players[consoleplayer as usize].mo).angle,
+                    (*GAME.g_game.players[consoleplayer as usize].mo).x,
+                    (*GAME.g_game.players[consoleplayer as usize].mo).y,
                 );
                 (*GAME.st_stuff.plyr).message = &raw mut buf_0 as *mut ::core::ffi::c_char;
             }
         }
-        if netgame == 0
+        if GAME.g_game.netgame == 0
             && cht_CheckCheat(&raw mut GAME.st_stuff.cheat_clev, (*ev).data2 as ::core::ffi::c_char) != 0
         {
             let mut buf_1: [::core::ffi::c_char; 3] = [0; 3];
@@ -322,7 +322,7 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
             }
             (*GAME.st_stuff.plyr).message = b"Changing Level...\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char;
-            G_DeferedInitNew(gameskill, epsd, map);
+            G_DeferedInitNew(GAME.g_game.gameskill, epsd, map);
         }
     }
     return false_0 as boolean;
@@ -829,7 +829,7 @@ pub unsafe extern "C" fn ST_unloadData() {
 pub unsafe extern "C" fn ST_initData() {
     let mut i: ::core::ffi::c_int = 0;
     GAME.st_stuff.st_firsttime = true_0 as boolean;
-    GAME.st_stuff.plyr = (&raw mut players as *mut player_t).offset(consoleplayer as isize) as *mut player_t;
+    GAME.st_stuff.plyr = (&raw mut GAME.g_game.players as *mut player_t).offset(consoleplayer as isize) as *mut player_t;
     GAME.st_stuff.st_clock = 0 as ::core::ffi::c_uint;
     GAME.st_stuff.st_chatstate = StartChatState;
     GAME.st_stuff.st_gamestate = FirstPersonState;

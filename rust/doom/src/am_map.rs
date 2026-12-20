@@ -1,5 +1,5 @@
 use crate::types::*;
-use crate::src::g_game::{consoleplayer, deathmatch, gameepisode, gamemap, netgame, playeringame, players, singledemo, viewactive};
+use crate::src::g_game::{consoleplayer, deathmatch};
 use crate::src::m_cheat::{cht_CheckCheat};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::m_misc::{M_snprintf};
@@ -252,15 +252,15 @@ pub unsafe extern "C" fn AM_initVariables() {
     GAME.am_map.mtof_zoommul = FRACUNIT as fixed_t;
     GAME.am_map.m_w = FixedMul((GAME.am_map.f_w as fixed_t) << 16 as ::core::ffi::c_int, GAME.am_map.scale_ftom);
     GAME.am_map.m_h = FixedMul((GAME.am_map.f_h as fixed_t) << 16 as ::core::ffi::c_int, GAME.am_map.scale_ftom);
-    if playeringame[consoleplayer as usize] != 0 {
-        GAME.am_map.plr = (&raw mut players as *mut player_t).offset(consoleplayer as isize) as *mut player_t;
+    if GAME.g_game.playeringame[consoleplayer as usize] != 0 {
+        GAME.am_map.plr = (&raw mut GAME.g_game.players as *mut player_t).offset(consoleplayer as isize) as *mut player_t;
     } else {
-        GAME.am_map.plr = (&raw mut players as *mut player_t).offset(0 as ::core::ffi::c_int as isize)
+        GAME.am_map.plr = (&raw mut GAME.g_game.players as *mut player_t).offset(0 as ::core::ffi::c_int as isize)
             as *mut player_t;
         pnum = 0 as ::core::ffi::c_int;
         while pnum < MAXPLAYERS {
-            if playeringame[pnum as usize] != 0 {
-                GAME.am_map.plr = (&raw mut players as *mut player_t).offset(pnum as isize) as *mut player_t;
+            if GAME.g_game.playeringame[pnum as usize] != 0 {
+                GAME.am_map.plr = (&raw mut GAME.g_game.players as *mut player_t).offset(pnum as isize) as *mut player_t;
                 break;
             } else {
                 pnum += 1;
@@ -363,10 +363,10 @@ pub unsafe extern "C" fn AM_Start() {
         AM_Stop();
     }
     GAME.am_map.stopped = false_0 as boolean;
-    if lastlevel != gamemap || lastepisode != gameepisode {
+    if lastlevel != GAME.g_game.gamemap || lastepisode != GAME.g_game.gameepisode {
         AM_LevelInit();
-        lastlevel = gamemap;
-        lastepisode = gameepisode;
+        lastlevel = GAME.g_game.gamemap;
+        lastepisode = GAME.g_game.gameepisode;
     }
     AM_initVariables();
     AM_loadPics();
@@ -396,7 +396,7 @@ pub unsafe extern "C" fn AM_Responder(mut ev: *mut event_t) -> boolean {
             && (*ev).data1 == GAME.m_controls.key_map_toggle
         {
             AM_Start();
-            viewactive = false_0 as boolean;
+            GAME.g_game.viewactive = false_0 as boolean;
             rc = true_0;
         }
     } else if (*ev).type_0 as ::core::ffi::c_uint
@@ -436,7 +436,7 @@ pub unsafe extern "C" fn AM_Responder(mut ev: *mut event_t) -> boolean {
             GAME.am_map.ftom_zoommul = M_ZOOMOUT as fixed_t;
         } else if key == GAME.m_controls.key_map_toggle {
             bigstate = 0 as ::core::ffi::c_int;
-            viewactive = true_0 as boolean;
+            GAME.g_game.viewactive = true_0 as boolean;
             AM_Stop();
         } else if key == GAME.m_controls.key_map_maxzoom {
             bigstate = (bigstate == 0) as ::core::ffi::c_int;
@@ -982,7 +982,7 @@ pub unsafe extern "C" fn AM_drawPlayers() {
     static mut their_colors: [::core::ffi::c_int; 4] = [GREENS, GRAYS, BROWNS, REDS];
     let mut their_color: ::core::ffi::c_int = -(1 as ::core::ffi::c_int);
     let mut color: ::core::ffi::c_int = 0;
-    if netgame == 0 {
+    if GAME.g_game.netgame == 0 {
         if GAME.am_map.cheating != 0 {
             AM_drawLineCharacter(
                 &raw mut GAME.am_map.cheat_player_arrow as *mut mline_t,
@@ -1013,9 +1013,9 @@ pub unsafe extern "C" fn AM_drawPlayers() {
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
         their_color += 1;
-        p = (&raw mut players as *mut player_t).offset(i as isize) as *mut player_t;
-        if !(deathmatch != 0 && singledemo == 0 && p != GAME.am_map.plr) {
-            if !(playeringame[i as usize] == 0) {
+        p = (&raw mut GAME.g_game.players as *mut player_t).offset(i as isize) as *mut player_t;
+        if !(deathmatch != 0 && GAME.g_game.singledemo == 0 && p != GAME.am_map.plr) {
+            if !(GAME.g_game.playeringame[i as usize] == 0) {
                 if (*p).powers[pw_invisibility as ::core::ffi::c_int as usize] != 0 {
                     color = 246 as ::core::ffi::c_int;
                 } else {

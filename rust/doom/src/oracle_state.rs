@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::g_game::{gameepisode, gamemap, gamestate, playeringame, players};
 use crate::src::p_mobj::{P_MobjThinker};
 use crate::src::game::GAME;
 unsafe extern "C" fn mix(mut v: uint32_t) {
@@ -14,13 +13,13 @@ unsafe extern "C" fn mix(mut v: uint32_t) {
 #[no_mangle]
 pub unsafe extern "C" fn Oracle_StateHash() -> uint64_t {
     GAME.oracle_state.h = 1469598103934665603 as uint64_t;
-    mix(gamestate as uint32_t);
-    mix(gamemap as uint32_t);
-    mix(gameepisode as uint32_t);
+    mix(GAME.g_game.gamestate as uint32_t);
+    mix(GAME.g_game.gamemap as uint32_t);
+    mix(GAME.g_game.gameepisode as uint32_t);
     mix(GAME.p_tick.leveltime as uint32_t);
     mix(GAME.m_random.prndindex as uint32_t);
     mix(GAME.m_random.rndindex as uint32_t);
-    if gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint {
         return GAME.oracle_state.h;
     }
     let mut t: *mut thinker_t = GAME.p_tick.thinkercap.next as *mut thinker_t;
@@ -54,9 +53,9 @@ pub unsafe extern "C" fn Oracle_StateHash() -> uint64_t {
     }
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        if !(playeringame[i as usize] == 0) {
+        if !(GAME.g_game.playeringame[i as usize] == 0) {
             let mut p: *mut player_t =
-                (&raw mut players as *mut player_t).offset(i as isize) as *mut player_t;
+                (&raw mut GAME.g_game.players as *mut player_t).offset(i as isize) as *mut player_t;
             mix((*p).playerstate as uint32_t);
             mix((*p).health as uint32_t);
             mix((*p).armorpoints as uint32_t);

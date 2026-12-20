@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
-use crate::src::g_game::{gameaction, gameepisode, gamemap, gamestate, players, viewactive};
 use crate::src::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSound};
 use crate::src::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum};
@@ -31,9 +30,9 @@ unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int 
 #[no_mangle]
 pub unsafe extern "C" fn F_StartFinale() {
     let mut i: size_t = 0;
-    gameaction = ga_nothing;
-    gamestate = GS_FINALE;
-    viewactive = false_0 as boolean;
+    GAME.g_game.gameaction = ga_nothing;
+    GAME.g_game.gamestate = GS_FINALE;
+    GAME.g_game.viewactive = false_0 as boolean;
     GAME.am_map.automapactive = false_0 as boolean;
     if (if gamemission as ::core::ffi::c_uint
         == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -93,8 +92,8 @@ pub unsafe extern "C" fn F_StartFinale() {
                     gamemission as ::core::ffi::c_uint
                 })
             }) != doom as ::core::ffi::c_int as ::core::ffi::c_uint
-                || gameepisode == (*screen).episode)
-            && gamemap == (*screen).level
+                || GAME.g_game.gameepisode == (*screen).episode)
+            && GAME.g_game.gamemap == (*screen).level
         {
             GAME.f_finale.finaletext = (*screen).text;
             GAME.f_finale.finaleflat = (*screen).background;
@@ -123,16 +122,16 @@ pub unsafe extern "C" fn F_Ticker() {
     {
         i = 0 as size_t;
         while i < MAXPLAYERS as size_t {
-            if players[i as usize].cmd.buttons != 0 {
+            if GAME.g_game.players[i as usize].cmd.buttons != 0 {
                 break;
             }
             i = i.wrapping_add(1);
         }
         if i < MAXPLAYERS as size_t {
-            if gamemap == 30 as ::core::ffi::c_int {
+            if GAME.g_game.gamemap == 30 as ::core::ffi::c_int {
                 F_StartCast();
             } else {
-                gameaction = ga_worlddone;
+                GAME.g_game.gameaction = ga_worlddone;
             }
         }
     }
@@ -156,7 +155,7 @@ pub unsafe extern "C" fn F_Ticker() {
         GAME.f_finale.finalecount = 0 as ::core::ffi::c_uint;
         GAME.f_finale.finalestage = F_STAGE_ARTSCREEN;
         GAME.d_main.wipegamestate = 4294967295 as gamestate_t;
-        if gameepisode == 3 as ::core::ffi::c_int {
+        if GAME.g_game.gameepisode == 3 as ::core::ffi::c_int {
             S_StartMusic(mus_bunny as ::core::ffi::c_int);
         }
     }
@@ -719,10 +718,10 @@ pub unsafe extern "C" fn F_BunnyScroll() {
 }
 unsafe extern "C" fn F_ArtScreenDrawer() {
     let mut lumpname: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    if gameepisode == 3 as ::core::ffi::c_int {
+    if GAME.g_game.gameepisode == 3 as ::core::ffi::c_int {
         F_BunnyScroll();
     } else {
-        match gameepisode {
+        match GAME.g_game.gameepisode {
             1 => {
                 if gamemode as ::core::ffi::c_uint
                     == retail as ::core::ffi::c_int as ::core::ffi::c_uint

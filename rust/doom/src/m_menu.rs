@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::d_main::{D_StartTitle};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
-use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot, consoleplayer, demoplayback, gamestate, netgame, players, testcontrols, usergame};
+use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot, consoleplayer};
 use crate::src::i_system::{I_Error, I_Quit};
 use crate::src::i_timer::{I_GetTime, I_WaitVBL};
 use crate::src::i_video::{I_SetPalette};
@@ -598,7 +598,7 @@ pub unsafe extern "C" fn M_LoadSelect(mut choice: ::core::ffi::c_int) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_LoadGame(mut choice: ::core::ffi::c_int) {
-    if netgame != 0 {
+    if GAME.g_game.netgame != 0 {
         M_StartMessage(
             b"you can't do load while in a net game!\n\npress a key.\0" as *const u8
                 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -685,7 +685,7 @@ pub unsafe extern "C" fn M_SaveSelect(mut choice: ::core::ffi::c_int) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_SaveGame(mut choice: ::core::ffi::c_int) {
-    if usergame == 0 {
+    if GAME.g_game.usergame == 0 {
         M_StartMessage(
             b"you can't save if you aren't playing!\n\npress a key.\0" as *const u8
                 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -694,7 +694,7 @@ pub unsafe extern "C" fn M_SaveGame(mut choice: ::core::ffi::c_int) {
         );
         return;
     }
-    if gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint {
         return;
     }
     M_SetupNextMenu(&raw mut SaveDef);
@@ -709,11 +709,11 @@ pub unsafe extern "C" fn M_QuickSaveResponse(mut key: ::core::ffi::c_int) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_QuickSave() {
-    if usergame == 0 {
+    if GAME.g_game.usergame == 0 {
         S_StartSound(NULL, sfx_oof as ::core::ffi::c_int);
         return;
     }
-    if gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if GAME.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint {
         return;
     }
     if GAME.m_menu.quickSaveSlot < 0 as ::core::ffi::c_int {
@@ -751,7 +751,7 @@ pub unsafe extern "C" fn M_QuickLoadResponse(mut key: ::core::ffi::c_int) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_QuickLoad() {
-    if netgame != 0 {
+    if GAME.g_game.netgame != 0 {
         M_StartMessage(
             b"you can't quickload during a netgame!\n\npress a key.\0" as *const u8
                 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -942,7 +942,7 @@ pub unsafe extern "C" fn M_DrawNewGame() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_NewGame(mut choice: ::core::ffi::c_int) {
-    if netgame != 0 && demoplayback == 0 {
+    if GAME.g_game.netgame != 0 && GAME.g_game.demoplayback == 0 {
         M_StartMessage(
             b"you can't start a new game\nwhile in a network game.\n\npress a key.\0" as *const u8
                 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -1083,11 +1083,11 @@ pub unsafe extern "C" fn M_ChangeMessages(mut choice: ::core::ffi::c_int) {
     choice = 0 as ::core::ffi::c_int;
     GAME.m_menu.showMessages = 1 as ::core::ffi::c_int - GAME.m_menu.showMessages;
     if GAME.m_menu.showMessages == 0 {
-        players[consoleplayer as usize].message = b"Messages OFF\0" as *const u8
+        GAME.g_game.players[consoleplayer as usize].message = b"Messages OFF\0" as *const u8
             as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char;
     } else {
-        players[consoleplayer as usize].message =
+        GAME.g_game.players[consoleplayer as usize].message =
             b"Messages ON\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     }
     GAME.hu_stuff.message_dontfuckwithme = true_0 as boolean;
@@ -1104,11 +1104,11 @@ pub unsafe extern "C" fn M_EndGameResponse(mut key: ::core::ffi::c_int) {
 #[no_mangle]
 pub unsafe extern "C" fn M_EndGame(mut choice: ::core::ffi::c_int) {
     choice = 0 as ::core::ffi::c_int;
-    if usergame == 0 {
+    if GAME.g_game.usergame == 0 {
         S_StartSound(NULL, sfx_oof as ::core::ffi::c_int);
         return;
     }
-    if netgame != 0 {
+    if GAME.g_game.netgame != 0 {
         M_StartMessage(
             b"you can't end a netgame!\n\npress a key.\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
@@ -1157,7 +1157,7 @@ pub unsafe extern "C" fn M_QuitResponse(mut key: ::core::ffi::c_int) {
     if key != GAME.m_controls.key_menu_confirm {
         return;
     }
-    if netgame == 0 {
+    if GAME.g_game.netgame == 0 {
         if gamemode as ::core::ffi::c_uint
             == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         {
@@ -1240,10 +1240,10 @@ pub unsafe extern "C" fn M_ChangeDetail(mut choice: ::core::ffi::c_int) {
     GAME.m_menu.detailLevel = 1 as ::core::ffi::c_int - GAME.m_menu.detailLevel;
     R_SetViewSize(GAME.m_menu.screenblocks, GAME.m_menu.detailLevel);
     if GAME.m_menu.detailLevel == 0 {
-        players[consoleplayer as usize].message =
+        GAME.g_game.players[consoleplayer as usize].message =
             b"High detail\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     } else {
-        players[consoleplayer as usize].message =
+        GAME.g_game.players[consoleplayer as usize].message =
             b"Low detail\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     };
 }
@@ -1488,7 +1488,7 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
     static mut lasty: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     static mut mousex: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     static mut lastx: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-    if testcontrols != 0 {
+    if GAME.g_game.testcontrols != 0 {
         if (*ev).type_0 as ::core::ffi::c_uint
             == ev_quit as ::core::ffi::c_int as ::core::ffi::c_uint
             || (*ev).type_0 as ::core::ffi::c_uint
@@ -1762,7 +1762,7 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
             if GAME.i_video.usegamma > 4 as ::core::ffi::c_int {
                 GAME.i_video.usegamma = 0 as ::core::ffi::c_int;
             }
-            players[consoleplayer as usize].message =
+            GAME.g_game.players[consoleplayer as usize].message =
                 &raw mut *(&raw mut GAME.m_menu.gammamsg as *mut [::core::ffi::c_char; 26])
                     .offset(GAME.i_video.usegamma as isize) as *mut ::core::ffi::c_char;
             I_SetPalette(W_CacheLumpName(

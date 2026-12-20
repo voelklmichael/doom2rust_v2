@@ -1,5 +1,5 @@
 use crate::types::*;
-use crate::src::g_game::{G_VanillaVersionCode, gameepisode, gamemap, gameskill, playeringame, players};
+use crate::src::g_game::{G_VanillaVersionCode};
 use crate::src::i_system::{I_Error};
 use crate::src::m_misc::{M_StringJoin, M_snprintf};
 use crate::src::p_ceilng::{P_AddActiveCeiling, T_MoveCeiling};
@@ -253,7 +253,7 @@ unsafe extern "C" fn saveg_read_mobj_t(mut str: *mut mobj_t) {
     (*str).threshold = saveg_read32();
     pl = saveg_read32();
     if pl > 0 as ::core::ffi::c_int {
-        (*str).player = (&raw mut players as *mut player_t)
+        (*str).player = (&raw mut GAME.g_game.players as *mut player_t)
             .offset((pl - 1 as ::core::ffi::c_int) as isize)
             as *mut player_t as *mut player_s;
         (*(*str).player).mo = str;
@@ -301,7 +301,7 @@ unsafe extern "C" fn saveg_write_mobj_t(mut str: *mut mobj_t) {
     saveg_write32((*str).threshold);
     if !(*str).player.is_null() {
         saveg_write32(
-            ((*str).player.offset_from(&raw mut players as *mut player_t) as ::core::ffi::c_long
+            ((*str).player.offset_from(&raw mut GAME.g_game.players as *mut player_t) as ::core::ffi::c_long
                 + 1 as ::core::ffi::c_long) as ::core::ffi::c_int,
         );
     } else {
@@ -673,12 +673,12 @@ pub unsafe extern "C" fn P_WriteSaveGameHeader(mut description: *mut ::core::ffi
         saveg_write8(name[i as usize] as byte);
         i += 1;
     }
-    saveg_write8(gameskill as byte);
-    saveg_write8(gameepisode as byte);
-    saveg_write8(gamemap as byte);
+    saveg_write8(GAME.g_game.gameskill as byte);
+    saveg_write8(GAME.g_game.gameepisode as byte);
+    saveg_write8(GAME.g_game.gamemap as byte);
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        saveg_write8(playeringame[i as usize] as byte);
+        saveg_write8(GAME.g_game.playeringame[i as usize] as byte);
         i += 1;
     }
     saveg_write8((GAME.p_tick.leveltime >> 16 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte);
@@ -721,12 +721,12 @@ pub unsafe extern "C" fn P_ReadSaveGameHeader() -> boolean {
     {
         return false_0 as boolean;
     }
-    gameskill = saveg_read8() as skill_t;
-    gameepisode = saveg_read8() as ::core::ffi::c_int;
-    gamemap = saveg_read8() as ::core::ffi::c_int;
+    GAME.g_game.gameskill = saveg_read8() as skill_t;
+    GAME.g_game.gameepisode = saveg_read8() as ::core::ffi::c_int;
+    GAME.g_game.gamemap = saveg_read8() as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        playeringame[i as usize] = saveg_read8() as boolean;
+        GAME.g_game.playeringame[i as usize] = saveg_read8() as boolean;
         i += 1;
     }
     a = saveg_read8();
@@ -752,10 +752,10 @@ pub unsafe extern "C" fn P_ArchivePlayers() {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        if !(playeringame[i as usize] == 0) {
+        if !(GAME.g_game.playeringame[i as usize] == 0) {
             saveg_write_pad();
             saveg_write_player_t(
-                (&raw mut players as *mut player_t).offset(i as isize) as *mut player_t
+                (&raw mut GAME.g_game.players as *mut player_t).offset(i as isize) as *mut player_t
             );
         }
         i += 1;
@@ -766,14 +766,14 @@ pub unsafe extern "C" fn P_UnArchivePlayers() {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        if !(playeringame[i as usize] == 0) {
+        if !(GAME.g_game.playeringame[i as usize] == 0) {
             saveg_read_pad();
             saveg_read_player_t(
-                (&raw mut players as *mut player_t).offset(i as isize) as *mut player_t
+                (&raw mut GAME.g_game.players as *mut player_t).offset(i as isize) as *mut player_t
             );
-            players[i as usize].mo = ::core::ptr::null_mut::<mobj_t>();
-            players[i as usize].message = ::core::ptr::null_mut::<::core::ffi::c_char>();
-            players[i as usize].attacker = ::core::ptr::null_mut::<mobj_t>();
+            GAME.g_game.players[i as usize].mo = ::core::ptr::null_mut::<mobj_t>();
+            GAME.g_game.players[i as usize].message = ::core::ptr::null_mut::<::core::ffi::c_char>();
+            GAME.g_game.players[i as usize].attacker = ::core::ptr::null_mut::<mobj_t>();
         }
         i += 1;
     }

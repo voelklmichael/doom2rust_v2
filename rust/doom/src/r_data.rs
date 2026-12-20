@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::g_game::{demoplayback};
 use crate::src::i_system::{I_ConsoleStdout, I_Error};
 use crate::src::m_misc::{M_StringCopy};
 use crate::src::p_mobj::{P_MobjThinker};
@@ -678,7 +677,7 @@ pub unsafe extern "C" fn R_PrecacheLevel() {
     let mut texture: *mut texture_t = ::core::ptr::null_mut::<texture_t>();
     let mut th: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
     let mut sf: *mut spriteframe_t = ::core::ptr::null_mut::<spriteframe_t>();
-    if demoplayback != 0 {
+    if GAME.g_game.demoplayback != 0 {
         return;
     }
     flatpresent =

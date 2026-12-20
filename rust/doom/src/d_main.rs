@@ -7,7 +7,7 @@ use crate::src::d_net::{D_CheckNetGame, D_ConnectNetGame};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::f_finale::{F_Drawer};
 use crate::src::f_wipe::{wipe_EndScreen, wipe_ScreenWipe, wipe_StartScreen};
-use crate::src::g_game::{G_BeginRecording, G_CheckDemoStatus, G_DeferedPlayDemo, G_InitNew, G_LoadGame, G_RecordDemo, G_Responder, G_TimeDemo, G_VanillaVersionCode, consoleplayer, deathmatch, demoplayback, demorecording, displayplayer, gameaction, gamestate, netgame, nodrawers, paused, players, singledemo, testcontrols, testcontrols_mousespeed, timelimit, usergame, vanilla_demo_limit, vanilla_savegame_limit, viewactive};
+use crate::src::g_game::{G_BeginRecording, G_CheckDemoStatus, G_DeferedPlayDemo, G_InitNew, G_LoadGame, G_RecordDemo, G_Responder, G_TimeDemo, G_VanillaVersionCode, consoleplayer, deathmatch, timelimit};
 use crate::src::hu_stuff::{HU_Drawer, HU_Erase, HU_Init};
 use crate::src::i_endoom::{I_Endoom};
 use crate::src::i_joystick::{I_BindJoystickVariables, I_InitJoystick};
@@ -110,7 +110,7 @@ pub unsafe extern "C" fn D_Display() {
     let mut done: boolean = 0;
     let mut wipe: boolean = 0;
     let mut redrawsbar: boolean = 0;
-    if nodrawers != 0 {
+    if GAME.g_game.nodrawers != 0 {
         return;
     }
     redrawsbar = false_0 as boolean;
@@ -119,7 +119,7 @@ pub unsafe extern "C" fn D_Display() {
         oldgamestate = 4294967295 as gamestate_t;
         borderdrawcount = 3 as ::core::ffi::c_int;
     }
-    if gamestate as ::core::ffi::c_uint != GAME.d_main.wipegamestate as ::core::ffi::c_uint {
+    if GAME.g_game.gamestate as ::core::ffi::c_uint != GAME.d_main.wipegamestate as ::core::ffi::c_uint {
         wipe = true_0 as boolean;
         wipe_StartScreen(
             0 as ::core::ffi::c_int,
@@ -130,12 +130,12 @@ pub unsafe extern "C" fn D_Display() {
     } else {
         wipe = false_0 as boolean;
     }
-    if gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && GAME.d_loop.gametic != 0
     {
         HU_Erase();
     }
-    match gamestate as ::core::ffi::c_uint {
+    match GAME.g_game.gamestate as ::core::ffi::c_uint {
         0 => {
             if !(GAME.d_loop.gametic == 0) {
                 if GAME.am_map.automapactive != 0 {
@@ -167,35 +167,35 @@ pub unsafe extern "C" fn D_Display() {
         _ => {}
     }
     I_UpdateNoBlit();
-    if gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && GAME.am_map.automapactive == 0
         && GAME.d_loop.gametic != 0
     {
         R_RenderPlayerView(
-            (&raw mut players as *mut player_t).offset(displayplayer as isize) as *mut player_t,
+            (&raw mut GAME.g_game.players as *mut player_t).offset(GAME.g_game.displayplayer as isize) as *mut player_t,
         );
     }
-    if gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && GAME.d_loop.gametic != 0
     {
         HU_Drawer();
     }
-    if gamestate as ::core::ffi::c_uint != oldgamestate as ::core::ffi::c_uint
-        && gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.g_game.gamestate as ::core::ffi::c_uint != oldgamestate as ::core::ffi::c_uint
+        && GAME.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         I_SetPalette(W_CacheLumpName(
             b"PLAYPAL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             PU_CACHE as ::core::ffi::c_int,
         ) as *mut byte);
     }
-    if gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && oldgamestate as ::core::ffi::c_uint
             != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         viewactivestate = false_0 as boolean;
         R_FillBackScreen();
     }
-    if gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && GAME.am_map.automapactive == 0
         && GAME.r_draw.scaledviewwidth != 320 as ::core::ffi::c_int
     {
@@ -207,15 +207,15 @@ pub unsafe extern "C" fn D_Display() {
             borderdrawcount -= 1;
         }
     }
-    if testcontrols != 0 {
-        V_DrawMouseSpeedBox(testcontrols_mousespeed);
+    if GAME.g_game.testcontrols != 0 {
+        V_DrawMouseSpeedBox(GAME.g_game.testcontrols_mousespeed);
     }
     menuactivestate = GAME.m_menu.menuactive;
-    viewactivestate = viewactive;
+    viewactivestate = GAME.g_game.viewactive;
     inhelpscreensstate = GAME.m_menu.inhelpscreens;
-    GAME.d_main.wipegamestate = gamestate;
+    GAME.d_main.wipegamestate = GAME.g_game.gamestate;
     oldgamestate = GAME.d_main.wipegamestate;
-    if paused != 0 {
+    if GAME.g_game.paused != 0 {
         if GAME.am_map.automapactive != 0 {
             y = 4 as ::core::ffi::c_int;
         } else {
@@ -317,12 +317,12 @@ pub unsafe extern "C" fn D_BindVariables() {
     M_BindVariable(
         b"vanilla_savegame_limit\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
-        &raw mut vanilla_savegame_limit as *mut ::core::ffi::c_void,
+        &raw mut GAME.g_game.vanilla_savegame_limit as *mut ::core::ffi::c_void,
     );
     M_BindVariable(
         b"vanilla_demo_limit\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
-        &raw mut vanilla_demo_limit as *mut ::core::ffi::c_void,
+        &raw mut GAME.g_game.vanilla_demo_limit as *mut ::core::ffi::c_void,
     );
     M_BindVariable(
         b"show_endoom\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -350,19 +350,19 @@ pub unsafe extern "C" fn D_GrabMouseCallback() -> boolean {
     if GAME.dummy.drone != 0 {
         return false_0 as boolean;
     }
-    if GAME.m_menu.menuactive != 0 || paused != 0 {
+    if GAME.m_menu.menuactive != 0 || GAME.g_game.paused != 0 {
         return false_0 as boolean;
     }
-    return (gamestate as ::core::ffi::c_uint
+    return (GAME.g_game.gamestate as ::core::ffi::c_uint
         == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
-        && demoplayback == 0
+        && GAME.g_game.demoplayback == 0
         && GAME.d_main.advancedemo == 0) as ::core::ffi::c_int as boolean;
 }
 #[no_mangle]
 pub unsafe extern "C" fn doomgeneric_Tick() {
     I_StartFrame();
     TryRunTics();
-    S_UpdateSounds(players[consoleplayer as usize].mo);
+    S_UpdateSounds(GAME.g_game.players[consoleplayer as usize].mo);
     if GAME.i_video.screenvisible != 0 {
         D_Display();
     }
@@ -370,17 +370,17 @@ pub unsafe extern "C" fn doomgeneric_Tick() {
 #[no_mangle]
 pub unsafe extern "C" fn D_DoomLoop() {
     if GAME.d_main.bfgedition != 0
-        && (demorecording != 0
-            || gameaction as ::core::ffi::c_uint
+        && (GAME.g_game.demorecording != 0
+            || GAME.g_game.gameaction as ::core::ffi::c_uint
                 == ga_playdemo as ::core::ffi::c_int as ::core::ffi::c_uint
-            || netgame != 0)
+            || GAME.g_game.netgame != 0)
     {
         printf(
             b" WARNING: You are playing using one of the Doom Classic\n IWAD files shipped with the Doom 3: BFG Edition. These are\n known to be incompatible with the regular IWAD files and\n may cause demos and network games to get out of sync.\n\0"
                 as *const u8 as *const ::core::ffi::c_char,
         );
     }
-    if demorecording != 0 {
+    if GAME.g_game.demorecording != 0 {
         G_BeginRecording();
     }
     GAME.d_main.main_loop_started = true_0 as boolean;
@@ -395,8 +395,8 @@ pub unsafe extern "C" fn D_DoomLoop() {
     V_RestoreBuffer();
     R_ExecuteSetViewSize();
     D_StartGameLoop();
-    if testcontrols != 0 {
-        GAME.d_main.wipegamestate = gamestate;
+    if GAME.g_game.testcontrols != 0 {
+        GAME.d_main.wipegamestate = GAME.g_game.gamestate;
     }
     doomgeneric_Tick();
 }
@@ -421,11 +421,11 @@ pub unsafe extern "C" fn D_AdvanceDemo() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_DoAdvanceDemo() {
-    players[consoleplayer as usize].playerstate = PST_LIVE;
+    GAME.g_game.players[consoleplayer as usize].playerstate = PST_LIVE;
     GAME.d_main.advancedemo = false_0 as boolean;
-    usergame = false_0 as boolean;
-    paused = false_0 as boolean;
-    gameaction = ga_nothing;
+    GAME.g_game.usergame = false_0 as boolean;
+    GAME.g_game.paused = false_0 as boolean;
+    GAME.g_game.gameaction = ga_nothing;
     if gameversion as ::core::ffi::c_uint
         == exe_ultimate as ::core::ffi::c_int as ::core::ffi::c_uint
         || gameversion as ::core::ffi::c_uint
@@ -444,7 +444,7 @@ pub unsafe extern "C" fn D_DoAdvanceDemo() {
             } else {
                 GAME.d_main.pagetic = 170 as ::core::ffi::c_int;
             }
-            gamestate = GS_DEMOSCREEN;
+            GAME.g_game.gamestate = GS_DEMOSCREEN;
             GAME.d_main.pagename = b"TITLEPIC\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char;
             if gamemode as ::core::ffi::c_uint
@@ -462,7 +462,7 @@ pub unsafe extern "C" fn D_DoAdvanceDemo() {
         }
         2 => {
             GAME.d_main.pagetic = 200 as ::core::ffi::c_int;
-            gamestate = GS_DEMOSCREEN;
+            GAME.g_game.gamestate = GS_DEMOSCREEN;
             GAME.d_main.pagename =
                 b"CREDIT\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
         }
@@ -472,7 +472,7 @@ pub unsafe extern "C" fn D_DoAdvanceDemo() {
             );
         }
         4 => {
-            gamestate = GS_DEMOSCREEN;
+            GAME.g_game.gamestate = GS_DEMOSCREEN;
             if gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             {
@@ -520,7 +520,7 @@ pub unsafe extern "C" fn D_DoAdvanceDemo() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_StartTitle() {
-    gameaction = ga_nothing;
+    GAME.g_game.gameaction = ga_nothing;
     GAME.d_main.demosequence = -(1 as ::core::ffi::c_int);
     D_AdvanceDemo();
 }
@@ -1311,7 +1311,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         GAME.d_main.startepisode = 1 as ::core::ffi::c_int;
         GAME.d_main.startmap = 1 as ::core::ffi::c_int;
         GAME.d_main.autostart = true_0 as boolean;
-        testcontrols = true_0 as boolean;
+        GAME.g_game.testcontrols = true_0 as boolean;
     }
     p = M_CheckParmWithArgs(
         b"-loadgame\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -1374,7 +1374,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         1 as ::core::ffi::c_int,
     );
     if p != 0 {
-        singledemo = true_0 as boolean;
+        GAME.g_game.singledemo = true_0 as boolean;
         G_DeferedPlayDemo(&raw mut demolumpname as *mut ::core::ffi::c_char);
         D_DoomLoop();
         return;
@@ -1396,9 +1396,9 @@ pub unsafe extern "C" fn D_DoomMain() {
         );
         G_LoadGame(&raw mut file as *mut ::core::ffi::c_char);
     }
-    if gameaction as ::core::ffi::c_uint != ga_loadgame as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.g_game.gameaction as ::core::ffi::c_uint != ga_loadgame as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        if GAME.d_main.autostart != 0 || netgame != 0 {
+        if GAME.d_main.autostart != 0 || GAME.g_game.netgame != 0 {
             G_InitNew(GAME.d_main.startskill, GAME.d_main.startepisode, GAME.d_main.startmap);
         } else {
             D_StartTitle();
