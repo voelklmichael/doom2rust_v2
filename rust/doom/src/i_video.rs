@@ -133,14 +133,12 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
     g.i_video.screenvisible = true_0 as boolean;
     crate::src::i_input::I_InitInput();
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_StartFrame() {}
+pub fn I_StartFrame() {}
 #[no_mangle]
 pub unsafe extern "C" fn I_StartTic(g: &mut GameState) {
     I_GetEvent(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_UpdateNoBlit() {}
+pub fn I_UpdateNoBlit() {}
 #[no_mangle]
 pub unsafe extern "C" fn I_FinishUpdate(g: &mut GameState) {
     let mut y: ::core::ffi::c_int = 0;
@@ -227,8 +225,7 @@ pub unsafe extern "C" fn I_SetPalette(g: &mut GameState, mut palette: *mut byte)
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_GetPaletteIndex(
+pub fn I_GetPaletteIndex(
     g: &mut GameState,
     mut r: ::core::ffi::c_int,
     mut gl: ::core::ffi::c_int,
@@ -265,23 +262,16 @@ pub unsafe extern "C" fn I_GetPaletteIndex(
     }
     return best;
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_BeginRead() {}
-#[no_mangle]
-pub unsafe extern "C" fn I_EndRead() {}
+pub fn I_BeginRead() {}
+pub fn I_EndRead() {}
 pub fn I_SetWindowTitle(title: &str) {
     DG_SetWindowTitle(title);
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_GraphicsCheckCommandLine() {}
-#[no_mangle]
-pub unsafe extern "C" fn I_SetGrabMouseCallback(mut func: grabmouse_callback_t) {}
-#[no_mangle]
-pub unsafe extern "C" fn I_EnableLoadingDisk() {}
-#[no_mangle]
-pub unsafe extern "C" fn I_DisplayFPSDots(mut dots_on: boolean) {}
-#[no_mangle]
-pub unsafe extern "C" fn I_CheckIsScreensaver() {}
+pub fn I_GraphicsCheckCommandLine() {}
+pub fn I_SetGrabMouseCallback(mut func: grabmouse_callback_t) {}
+pub fn I_EnableLoadingDisk() {}
+pub fn I_DisplayFPSDots(mut dots_on: boolean) {}
+pub fn I_CheckIsScreensaver() {}
 
 pub struct IVideoState {
     pub s_Fb: FB_ScreenInfo,

@@ -39,7 +39,7 @@ unsafe extern "C" fn InitSfxModule(g: &mut GameState, mut use_sfx_prefix: boolea
         i += 1;
     }
 }
-unsafe extern "C" fn InitMusicModule() {}
+fn InitMusicModule() {}
 #[no_mangle]
 pub unsafe extern "C" fn I_InitSound(g: &mut GameState, mut use_sfx_prefix: boolean) {
     let mut nosound: boolean = 0;
@@ -167,8 +167,7 @@ pub unsafe extern "C" fn I_InitMusic(g: &mut GameState) {
         (*g.i_sound.music_module).Init.expect("non-null function pointer")(g);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_ShutdownMusic() {}
+pub fn I_ShutdownMusic() {}
 #[no_mangle]
 pub unsafe extern "C" fn I_SetMusicVolume(g: &mut GameState, mut volume: ::core::ffi::c_int) {
     if !g.i_sound.music_module.is_null() {

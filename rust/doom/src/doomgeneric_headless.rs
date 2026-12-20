@@ -6,8 +6,7 @@ use crate::src::oracle_state::{Oracle_StateHash};
 use crate::src::game::GameState;
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 0x7f as ::core::ffi::c_int;
-#[no_mangle]
-pub unsafe extern "C" fn DG_Init() {}
+pub fn DG_Init() {}
 unsafe extern "C" fn hash_screen(g: &mut GameState) -> uint64_t {
     let mut h: uint64_t = 1469598103934665603 as uint64_t;
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
@@ -32,12 +31,10 @@ pub unsafe extern "C" fn DG_DrawFrame(g: &mut GameState) {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn DG_SleepMs(g: &mut GameState, mut ms: uint32_t) {
+pub fn DG_SleepMs(g: &mut GameState, mut ms: uint32_t) {
     g.doomgeneric_headless.s_now_ms = g.doomgeneric_headless.s_now_ms.wrapping_add(ms);
 }
-#[no_mangle]
-pub unsafe extern "C" fn DG_GetTicksMs(g: &mut GameState) -> uint32_t {
+pub fn DG_GetTicksMs(g: &mut GameState) -> uint32_t {
     return g.doomgeneric_headless.s_now_ms;
 }
 fn parse_key(name: &str) -> ::core::ffi::c_int {
@@ -94,7 +91,7 @@ fn parse_key(name: &str) -> ::core::ffi::c_int {
         _ => -(1 as ::core::ffi::c_int),
     }
 }
-unsafe extern "C" fn load_pending(g: &mut GameState) {
+fn load_pending(g: &mut GameState) {
     use ::std::io::BufRead;
     g.doomgeneric_headless.s_have_pending = 0 as ::core::ffi::c_int;
     loop {
