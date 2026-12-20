@@ -557,12 +557,12 @@ unsafe extern "C" fn saveg_write_glow_t(g: &mut GameState, mut str: *mut glow_t)
     saveg_write32(g, (*str).direction);
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_WriteSaveGameHeader(g: &mut GameState, mut description: *mut ::core::ffi::c_char) {
+pub unsafe fn P_WriteSaveGameHeader(g: &mut GameState, description: &str) {
     let mut name: [::core::ffi::c_char; 16] = [0; 16];
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
-    while *description.offset(i as isize) as ::core::ffi::c_int != '\0' as i32 {
-        saveg_write8(g, *description.offset(i as isize) as byte);
+    for b in description.bytes().take_while(|&b| b != 0) {
+        saveg_write8(g, b as byte);
         i += 1;
     }
     while i < SAVESTRINGSIZE {

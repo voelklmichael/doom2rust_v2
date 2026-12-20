@@ -600,10 +600,7 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
                 G_DoWorldDone(g);
             }
             9 => {
-                V_ScreenShot(g, 
-                    b"DOOM%02i.%s\0" as *const u8 as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char,
-                );
+                V_ScreenShot(g);
                 g.g_game.players[g.g_game.consoleplayer as usize].message = Some("screen shot");
                 g.g_game.gameaction = ga_nothing;
             }
@@ -670,12 +667,8 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
                         }
                     }
                     2 => {
-                        if g.g_game.savedescription[0 as ::core::ffi::c_int as usize] == 0 {
-                            M_StringCopy(
-                                &raw mut g.g_game.savedescription as *mut ::core::ffi::c_char,
-                                b"NET g\0" as *const u8 as *const ::core::ffi::c_char,
-                                ::core::mem::size_of::<[::core::ffi::c_char; 32]>() as size_t,
-                            );
+                        if g.g_game.savedescription.is_empty() {
+                            g.g_game.savedescription = String::from("NET g");
                         }
                         g.g_game.savegameslot = (g.g_game.players[i as usize].cmd.buttons as ::core::ffi::c_int
                             & BTS_SAVEMASK as ::core::ffi::c_int)
@@ -1145,16 +1138,10 @@ pub unsafe extern "C" fn G_DoLoadGame(g: &mut GameState) {
     R_FillBackScreen(g);
 }
 #[no_mangle]
-pub unsafe extern "C" fn G_SaveGame(g: &mut GameState, 
-    mut slot: ::core::ffi::c_int,
-    mut description: *mut ::core::ffi::c_char,
-) {
+pub unsafe fn G_SaveGame(g: &mut GameState, slot: ::core::ffi::c_int, description: &str) {
     g.g_game.savegameslot = slot;
-    M_StringCopy(
-        &raw mut g.g_game.savedescription as *mut ::core::ffi::c_char,
-        description,
-        ::core::mem::size_of::<[::core::ffi::c_char; 32]>() as size_t,
-    );
+    // vanilla copied into a 32 byte buffer
+    g.g_game.savedescription = String::from_utf8_lossy(&description.as_bytes()[..description.len().min(31)]).into_owned();
     g.g_game.sendsave = true_0 as boolean;
 }
 #[no_mangle]
@@ -1172,7 +1159,7 @@ pub unsafe extern "C" fn G_DoSaveGame(g: &mut GameState) {
         recovery_savegame_file = Some(recovery);
     }
     g.p_saveg.savegame_error = false_0 as boolean;
-    P_WriteSaveGameHeader(g.alias(), &raw mut g.g_game.savedescription as *mut ::core::ffi::c_char);
+    { let d = g.g_game.savedescription.clone(); P_WriteSaveGameHeader(g.alias(), &d); }
     P_ArchivePlayers(g);
     P_ArchiveWorld(g);
     P_ArchiveThinkers(g);
@@ -1190,11 +1177,7 @@ pub unsafe extern "C" fn G_DoSaveGame(g: &mut GameState) {
     let _ = ::std::fs::remove_file(&savegame_file);
     let _ = ::std::fs::rename(&temp_savegame_file, &savegame_file);
     g.g_game.gameaction = ga_nothing;
-    M_StringCopy(
-        &raw mut g.g_game.savedescription as *mut ::core::ffi::c_char,
-        b"\0" as *const u8 as *const ::core::ffi::c_char,
-        ::core::mem::size_of::<[::core::ffi::c_char; 32]>() as size_t,
-    );
+    g.g_game.savedescription.clear();
     g.g_game.players[g.g_game.consoleplayer as usize].message =
         Some("game saved.");
     R_FillBackScreen(g);
@@ -1517,44 +1500,22 @@ pub unsafe fn G_DeferedPlayDemo(g: &mut GameState, name: &str) {
     g.g_game.defdemoname = name.to_string();
     g.g_game.gameaction = ga_playdemo;
 }
-unsafe extern "C" fn DemoVersionDescription(
-    mut version: ::core::ffi::c_int,
-) -> *mut ::core::ffi::c_char {
-    static mut resultbuf: [::core::ffi::c_char; 16] = [0; 16];
+fn DemoVersionDescription(version: ::core::ffi::c_int) -> String {
     match version {
-        104 => {
-            return b"v1.4\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+        104 => String::from("v1.4"),
+        105 => String::from("v1.5"),
+        106 => String::from("v1.6/v1.666"),
+        107 => String::from("v1.7/v1.7a"),
+        108 => String::from("v1.8"),
+        109 => String::from("v1.9"),
+        _ => {
+            if version >= 0 && version <= 4 {
+                String::from("v1.0/v1.1/v1.2")
+            } else {
+                ::std::format!("{}.{} (unknown)", version / 100 as ::core::ffi::c_int, version % 100 as ::core::ffi::c_int)
+            }
         }
-        105 => {
-            return b"v1.5\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
-        }
-        106 => {
-            return b"v1.6/v1.666\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
-        }
-        107 => {
-            return b"v1.7/v1.7a\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
-        }
-        108 => {
-            return b"v1.8\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
-        }
-        109 => {
-            return b"v1.9\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
-        }
-        _ => {}
     }
-    if version >= 0 as ::core::ffi::c_int && version <= 4 as ::core::ffi::c_int {
-        return b"v1.0/v1.1/v1.2\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char;
-    } else {
-        crate::src::m_misc::M_snprintf_str(&raw mut resultbuf as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t, &::std::format!("{}.{} (unknown)", version / 100 as ::core::ffi::c_int, version % 100 as ::core::ffi::c_int));
-        return &raw mut resultbuf as *mut ::core::ffi::c_char;
-    };
 }
 #[no_mangle]
 pub unsafe extern "C" fn G_DoPlayDemo(g: &mut GameState) {
@@ -1574,14 +1535,11 @@ pub unsafe extern "C" fn G_DoPlayDemo(g: &mut GameState) {
     } else if demoversion == DOOM_191_VERSION {
         g.g_game.longtics = true_0 as boolean;
     } else {
-        let mut message: *mut ::core::ffi::c_char = b"Demo is from a different game version!\n(read %i, should be %i)\n\n*** You may need to upgrade your version of Doom to v1.9. ***\n    See: https://www.doomworld.com/classicdoom/info/patches.php\n    This appears to be %s.\0"
-            as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
-        let _ = message;
         ::std::print!(
             "Demo is from a different game version!\n(read {}, should be {})\n\n*** You may need to upgrade your version of Doom to v1.9. ***\n    See: https://www.doomworld.com/classicdoom/info/patches.php\n    This appears to be {}.",
             demoversion,
             G_VanillaVersionCode(g),
-            ::core::ffi::CStr::from_ptr(DemoVersionDescription(demoversion)).to_string_lossy()
+            DemoVersionDescription(demoversion)
         );
     }
     let fresh25 = g.g_game.demo_p;
@@ -1749,7 +1707,7 @@ pub struct GGameState {
     pub joyarray: [boolean; 21],
     pub joybuttons: *mut boolean,
     pub savegameslot: ::core::ffi::c_int,
-    pub savedescription: [::core::ffi::c_char; 32],
+    pub savedescription: String,
     pub bodyque: [*mut mobj_t; 32],
     pub bodyqueslot: ::core::ffi::c_int,
     pub vanilla_savegame_limit: ::core::ffi::c_int,
@@ -1940,7 +1898,7 @@ impl GGameState {
             joyarray: [0; 21],
             joybuttons: ::core::ptr::null::<boolean>() as *mut boolean,
             savegameslot: 0,
-            savedescription: [0; 32],
+            savedescription: String::new(),
             bodyque: [::core::ptr::null::<mobj_t>() as *mut mobj_t; 32],
             bodyqueslot: 0,
             vanilla_savegame_limit: 1 as ::core::ffi::c_int,
