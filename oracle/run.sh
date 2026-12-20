@@ -2,8 +2,9 @@
 # Usage: oracle/run.sh <quick|full> [c|rust|update]
 #
 #   quick  scenario "quick" (first ~900 tics of the recorded run)
-#   full   scenarios "full" (recorded run: E1M1 to death in E1M2) and
-#          "saveload" (save, walk, load)
+#   full   scenarios "full" (recorded run: E1M1 to death in E1M2),
+#          "saveload" (save, walk, load), "weapons" (idkfa/iddqd, every weapon)
+#          and "demos" (no input: the three attract-mode demos play)
 #
 # Each scenario oracle/<s>.txt (input script) runs for oracle/<s>.tics tics and
 # the per-frame trace (frame hash + game-state hash) is compared by sha256
@@ -19,7 +20,7 @@ cd "$(dirname "$0")/.."
 root=$PWD
 set_=${1:?quick|full}
 mode=${2:-c}
-case $set_ in quick) scenarios="quick";; full) scenarios="full saveload";; *) echo "quick|full" >&2; exit 2;; esac
+case $set_ in quick) scenarios="quick";; full) scenarios="full saveload weapons demos";; *) echo "quick|full" >&2; exit 2;; esac
 wad=${DG_WAD:-$HOME/Downloads/Doom1.WAD}
 [ -f "$wad" ] || wad=/run/user/1000/doc/2d83d3b0/Downloads/Doom1.WAD
 out=$(mktemp -d)
