@@ -63,6 +63,11 @@ static ticcmd_set_t ticdata[BACKUPTICS];
 
 static int maketic;
 
+int D_GetMakeTic(void)
+{
+    return maketic;
+}
+
 // The number of complete tics received from the server so far.
 
 static int recvtic;
