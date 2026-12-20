@@ -3,7 +3,7 @@ use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::r_main::{R_PointOnSegSide, R_PointToAngle, validcount};
 use crate::src::r_segs::{R_RenderMaskedSegRange};
-use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, lumpinfo};
+use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName};
 use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::GAME;
 extern "C" {
@@ -134,20 +134,20 @@ pub unsafe extern "C" fn R_InitSpriteDefs(mut namelist: *mut *mut ::core::ffi::c
         l = start + 1 as ::core::ffi::c_int;
         while l < end {
             if strncasecmp(
-                &raw mut (*lumpinfo.offset(l as isize)).name as *mut ::core::ffi::c_char,
+                &raw mut (*GAME.w_wad.lumpinfo.offset(l as isize)).name as *mut ::core::ffi::c_char,
                 GAME.r_things.spritename,
                 4 as size_t,
             ) == 0
             {
-                frame = (*lumpinfo.offset(l as isize)).name[4 as ::core::ffi::c_int as usize]
+                frame = (*GAME.w_wad.lumpinfo.offset(l as isize)).name[4 as ::core::ffi::c_int as usize]
                     as ::core::ffi::c_int
                     - 'A' as i32;
-                rotation = (*lumpinfo.offset(l as isize)).name[5 as ::core::ffi::c_int as usize]
+                rotation = (*GAME.w_wad.lumpinfo.offset(l as isize)).name[5 as ::core::ffi::c_int as usize]
                     as ::core::ffi::c_int
                     - '0' as i32;
                 if GAME.doomstat.modifiedgame != 0 {
                     patched = W_GetNumForName(
-                        &raw mut (*lumpinfo.offset(l as isize)).name as *mut ::core::ffi::c_char,
+                        &raw mut (*GAME.w_wad.lumpinfo.offset(l as isize)).name as *mut ::core::ffi::c_char,
                     );
                 } else {
                     patched = l;
@@ -158,11 +158,11 @@ pub unsafe extern "C" fn R_InitSpriteDefs(mut namelist: *mut *mut ::core::ffi::c
                     rotation as ::core::ffi::c_uint,
                     false_0 as boolean,
                 );
-                if (*lumpinfo.offset(l as isize)).name[6 as ::core::ffi::c_int as usize] != 0 {
-                    frame = (*lumpinfo.offset(l as isize)).name[6 as ::core::ffi::c_int as usize]
+                if (*GAME.w_wad.lumpinfo.offset(l as isize)).name[6 as ::core::ffi::c_int as usize] != 0 {
+                    frame = (*GAME.w_wad.lumpinfo.offset(l as isize)).name[6 as ::core::ffi::c_int as usize]
                         as ::core::ffi::c_int
                         - 'A' as i32;
-                    rotation = (*lumpinfo.offset(l as isize)).name[7 as ::core::ffi::c_int as usize]
+                    rotation = (*GAME.w_wad.lumpinfo.offset(l as isize)).name[7 as ::core::ffi::c_int as usize]
                         as ::core::ffi::c_int
                         - '0' as i32;
                     R_InstallSpriteLump(

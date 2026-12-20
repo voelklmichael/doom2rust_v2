@@ -29,7 +29,7 @@ use crate::src::st_stuff::{ST_Drawer, ST_Init};
 use crate::src::statdump::{StatDump};
 use crate::src::v_video::{V_DrawMouseSpeedBox, V_DrawPatch, V_DrawPatchDirect, V_Init, V_RestoreBuffer};
 use crate::src::w_main::{W_ParseCommandLine};
-use crate::src::w_wad::{W_AddFile, W_CacheLumpName, W_CheckCorrectIWAD, W_CheckNumForName, W_GenerateHashTable, lumpinfo, numlumps};
+use crate::src::w_wad::{W_AddFile, W_CacheLumpName, W_CheckCorrectIWAD, W_CheckNumForName, W_GenerateHashTable, numlumps};
 use crate::src::wi_stuff::{WI_Drawer};
 use crate::src::z_zone::{Z_Init, Z_Malloc};
 use crate::src::game::GAME;
@@ -636,7 +636,7 @@ pub unsafe extern "C" fn D_IdentifyVersion() {
         i = 0 as ::core::ffi::c_uint;
         while i < numlumps {
             if strncasecmp(
-                &raw mut (*lumpinfo.offset(i as isize)).name as *mut ::core::ffi::c_char,
+                &raw mut (*GAME.w_wad.lumpinfo.offset(i as isize)).name as *mut ::core::ffi::c_char,
                 b"MAP01\0" as *const u8 as *const ::core::ffi::c_char,
                 8 as size_t,
             ) == 0
@@ -644,7 +644,7 @@ pub unsafe extern "C" fn D_IdentifyVersion() {
                 gamemission = doom2;
                 break;
             } else if strncasecmp(
-                &raw mut (*lumpinfo.offset(i as isize)).name as *mut ::core::ffi::c_char,
+                &raw mut (*GAME.w_wad.lumpinfo.offset(i as isize)).name as *mut ::core::ffi::c_char,
                 b"E1M1\0" as *const u8 as *const ::core::ffi::c_char,
                 8 as size_t,
             ) == 0
@@ -1125,7 +1125,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         if D_AddFile(&raw mut file as *mut ::core::ffi::c_char) != 0 {
             M_StringCopy(
                 &raw mut demolumpname as *mut ::core::ffi::c_char,
-                &raw mut (*lumpinfo
+                &raw mut (*GAME.w_wad.lumpinfo
                     .offset(numlumps.wrapping_sub(1 as ::core::ffi::c_uint) as isize))
                 .name as *mut ::core::ffi::c_char,
                 ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t,

@@ -2,7 +2,7 @@ use crate::types::*;
 use crate::src::i_system::{I_ConsoleStdout, I_Error};
 use crate::src::m_misc::{M_StringCopy};
 use crate::src::p_mobj::{P_MobjThinker};
-use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_CheckNumForName, W_GetNumForName, W_LumpLength, W_LumpNameHash, W_ReleaseLumpName, lumpinfo};
+use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_CheckNumForName, W_GetNumForName, W_LumpLength, W_LumpNameHash, W_ReleaseLumpName};
 use crate::src::z_zone::{Z_ChangeTag2, Z_Free, Z_Malloc};
 use crate::src::game::GAME;
 extern "C" {
@@ -699,7 +699,7 @@ pub unsafe extern "C" fn R_PrecacheLevel() {
     while i < GAME.r_data.numflats {
         if *flatpresent.offset(i as isize) != 0 {
             lump = GAME.r_data.firstflat + i;
-            GAME.r_data.flatmemory += (*lumpinfo.offset(lump as isize)).size;
+            GAME.r_data.flatmemory += (*GAME.w_wad.lumpinfo.offset(lump as isize)).size;
             W_CacheLumpNum(lump, PU_CACHE as ::core::ffi::c_int);
         }
         i += 1;
@@ -731,7 +731,7 @@ pub unsafe extern "C" fn R_PrecacheLevel() {
             j = 0 as ::core::ffi::c_int;
             while j < (*texture).patchcount as ::core::ffi::c_int {
                 lump = (*(&raw mut (*texture).patches as *mut texpatch_t).offset(j as isize)).patch;
-                GAME.r_data.texturememory += (*lumpinfo.offset(lump as isize)).size;
+                GAME.r_data.texturememory += (*GAME.w_wad.lumpinfo.offset(lump as isize)).size;
                 W_CacheLumpNum(lump, PU_CACHE as ::core::ffi::c_int);
                 j += 1;
             }
@@ -770,7 +770,7 @@ pub unsafe extern "C" fn R_PrecacheLevel() {
                 k = 0 as ::core::ffi::c_int;
                 while k < 8 as ::core::ffi::c_int {
                     lump = GAME.r_data.firstspritelump + (*sf).lump[k as usize] as ::core::ffi::c_int;
-                    GAME.r_data.spritememory += (*lumpinfo.offset(lump as isize)).size;
+                    GAME.r_data.spritememory += (*GAME.w_wad.lumpinfo.offset(lump as isize)).size;
                     W_CacheLumpNum(lump, PU_CACHE as ::core::ffi::c_int);
                     k += 1;
                 }
