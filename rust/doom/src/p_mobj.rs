@@ -31,8 +31,6 @@ extern "C" {
     ) -> *mut ::core::ffi::c_void;
 }
 #[no_mangle]
-pub static mut test: ::core::ffi::c_int = 0;
-#[no_mangle]
 pub unsafe extern "C" fn P_SetMobjState(mut mobj: *mut mobj_t, mut state: statenum_t) -> boolean {
     let mut st: *mut state_t = ::core::ptr::null_mut::<state_t>();
     loop {
@@ -416,20 +414,6 @@ pub unsafe extern "C" fn P_SpawnMobj(
     return mobj;
 }
 #[no_mangle]
-pub static mut itemrespawnque: [mapthing_t; 128] = [mapthing_t {
-    x: 0,
-    y: 0,
-    angle: 0,
-    type_0: 0,
-    options: 0,
-}; 128];
-#[no_mangle]
-pub static mut itemrespawntime: [::core::ffi::c_int; 128] = [0; 128];
-#[no_mangle]
-pub static mut iquehead: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut iquetail: ::core::ffi::c_int = 0;
-#[no_mangle]
 pub unsafe extern "C" fn P_RemoveMobj(mut mobj: *mut mobj_t) {
     if (*mobj).flags & MF_SPECIAL as ::core::ffi::c_int != 0
         && (*mobj).flags & MF_DROPPED as ::core::ffi::c_int == 0
@@ -438,11 +422,11 @@ pub unsafe extern "C" fn P_RemoveMobj(mut mobj: *mut mobj_t) {
         && (*mobj).type_0 as ::core::ffi::c_uint
             != MT_INS as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        itemrespawnque[iquehead as usize] = (*mobj).spawnpoint;
-        itemrespawntime[iquehead as usize] = leveltime;
-        iquehead = iquehead + 1 as ::core::ffi::c_int & ITEMQUESIZE - 1 as ::core::ffi::c_int;
-        if iquehead == iquetail {
-            iquetail = iquetail + 1 as ::core::ffi::c_int & ITEMQUESIZE - 1 as ::core::ffi::c_int;
+        GAME.p_mobj.itemrespawnque[GAME.p_mobj.iquehead as usize] = (*mobj).spawnpoint;
+        GAME.p_mobj.itemrespawntime[GAME.p_mobj.iquehead as usize] = leveltime;
+        GAME.p_mobj.iquehead = GAME.p_mobj.iquehead + 1 as ::core::ffi::c_int & ITEMQUESIZE - 1 as ::core::ffi::c_int;
+        if GAME.p_mobj.iquehead == GAME.p_mobj.iquetail {
+            GAME.p_mobj.iquetail = GAME.p_mobj.iquetail + 1 as ::core::ffi::c_int & ITEMQUESIZE - 1 as ::core::ffi::c_int;
         }
     }
     P_UnsetThingPosition(mobj);
@@ -461,14 +445,14 @@ pub unsafe extern "C" fn P_RespawnSpecials() {
     if deathmatch != 2 as ::core::ffi::c_int {
         return;
     }
-    if iquehead == iquetail {
+    if GAME.p_mobj.iquehead == GAME.p_mobj.iquetail {
         return;
     }
-    if leveltime - itemrespawntime[iquetail as usize] < 30 as ::core::ffi::c_int * TICRATE {
+    if leveltime - GAME.p_mobj.itemrespawntime[GAME.p_mobj.iquetail as usize] < 30 as ::core::ffi::c_int * TICRATE {
         return;
     }
     mthing =
-        (&raw mut itemrespawnque as *mut mapthing_t).offset(iquetail as isize) as *mut mapthing_t;
+        (&raw mut GAME.p_mobj.itemrespawnque as *mut mapthing_t).offset(GAME.p_mobj.iquetail as isize) as *mut mapthing_t;
     x = (((*mthing).x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     y = (((*mthing).y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     ss = R_PointInSubsector(x, y);
@@ -493,7 +477,7 @@ pub unsafe extern "C" fn P_RespawnSpecials() {
     (*mo).spawnpoint = *mthing;
     (*mo).angle =
         (ANG45 * ((*mthing).angle as ::core::ffi::c_int / 45 as ::core::ffi::c_int)) as angle_t;
-    iquetail = iquetail + 1 as ::core::ffi::c_int & ITEMQUESIZE - 1 as ::core::ffi::c_int;
+    GAME.p_mobj.iquetail = GAME.p_mobj.iquetail + 1 as ::core::ffi::c_int & ITEMQUESIZE - 1 as ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_SpawnPlayer(mut mthing: *mut mapthing_t) {
@@ -838,4 +822,29 @@ pub unsafe extern "C" fn P_SpawnPlayerMissile(mut source: *mut mobj_t, mut type_
     );
     (*th).momz = FixedMul((*(*th).info).speed as fixed_t, slope);
     P_CheckMissileSpawn(th);
+}
+
+pub struct PMobjState {
+    pub test: ::core::ffi::c_int,
+    pub itemrespawnque: [mapthing_t; 128],
+    pub itemrespawntime: [::core::ffi::c_int; 128],
+    pub iquehead: ::core::ffi::c_int,
+    pub iquetail: ::core::ffi::c_int,
+}
+impl PMobjState {
+    pub const fn new() -> Self {
+        Self {
+            test: 0,
+            itemrespawnque: [mapthing_t {
+    x: 0,
+    y: 0,
+    angle: 0,
+    type_0: 0,
+    options: 0,
+}; 128],
+            itemrespawntime: [0; 128],
+            iquehead: 0,
+            iquetail: 0,
+        }
+    }
 }

@@ -5,7 +5,7 @@ use crate::src::i_system::{I_GetMemoryValue};
 use crate::src::m_argv::{M_CheckParm};
 use crate::src::m_bbox::{M_AddToBox, M_ClearBox};
 use crate::src::m_fixed::{FixedDiv};
-use crate::src::p_mobj::{P_SpawnMapThing, iquehead, iquetail};
+use crate::src::p_mobj::{P_SpawnMapThing};
 use crate::src::p_spec::{P_InitPicAnims, P_SpawnSpecials};
 use crate::src::p_switch::{P_InitSwitchList};
 use crate::src::p_tick::{P_InitThinkers, leveltime};
@@ -916,8 +916,8 @@ pub unsafe extern "C" fn P_SetupLevel(
             i += 1;
         }
     }
-    iquetail = 0 as ::core::ffi::c_int;
-    iquehead = iquetail;
+    GAME.p_mobj.iquetail = 0 as ::core::ffi::c_int;
+    GAME.p_mobj.iquehead = GAME.p_mobj.iquetail;
     P_SpawnSpecials();
     if precache != 0 {
         R_PrecacheLevel();
