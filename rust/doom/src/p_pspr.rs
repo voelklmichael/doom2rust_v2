@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::d_items::{weaponinfo};
 use crate::src::doomstat::{gamemode};
 use crate::src::info::{states};
 use crate::src::m_fixed::{FixedMul};
@@ -12,6 +11,7 @@ use crate::src::p_tick::{leveltime};
 use crate::src::r_main::{R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::tables::{finecosine, finesine};
+use crate::src::game::GAME;
 #[no_mangle]
 pub unsafe extern "C" fn P_SetPsprite(
     mut player: *mut player_t,
@@ -81,7 +81,7 @@ pub unsafe extern "C" fn P_BringUpWeapon(mut player: *mut player_t) {
             sfx_sawup as ::core::ffi::c_int,
         );
     }
-    newstate = weaponinfo[(*player).pendingweapon as usize].upstate as statenum_t;
+    newstate = GAME.d_items.weaponinfo[(*player).pendingweapon as usize].upstate as statenum_t;
     (*player).pendingweapon = wp_nochange;
     (*player).psprites[ps_weapon as ::core::ffi::c_int as usize].sy =
         (128 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
@@ -91,7 +91,7 @@ pub unsafe extern "C" fn P_BringUpWeapon(mut player: *mut player_t) {
 pub unsafe extern "C" fn P_CheckAmmo(mut player: *mut player_t) -> boolean {
     let mut ammo: ammotype_t = am_clip;
     let mut count: ::core::ffi::c_int = 0;
-    ammo = weaponinfo[(*player).readyweapon as usize].ammo;
+    ammo = GAME.d_items.weaponinfo[(*player).readyweapon as usize].ammo;
     if (*player).readyweapon as ::core::ffi::c_uint
         == wp_bfg as ::core::ffi::c_int as ::core::ffi::c_uint
     {
@@ -155,7 +155,7 @@ pub unsafe extern "C" fn P_CheckAmmo(mut player: *mut player_t) -> boolean {
     P_SetPsprite(
         player,
         ps_weapon as ::core::ffi::c_int,
-        weaponinfo[(*player).readyweapon as usize].downstate as statenum_t,
+        GAME.d_items.weaponinfo[(*player).readyweapon as usize].downstate as statenum_t,
     );
     return false_0 as boolean;
 }
@@ -166,7 +166,7 @@ pub unsafe extern "C" fn P_FireWeapon(mut player: *mut player_t) {
         return;
     }
     P_SetMobjState((*player).mo, S_PLAY_ATK1);
-    newstate = weaponinfo[(*player).readyweapon as usize].atkstate as statenum_t;
+    newstate = GAME.d_items.weaponinfo[(*player).readyweapon as usize].atkstate as statenum_t;
     P_SetPsprite(player, ps_weapon as ::core::ffi::c_int, newstate);
     P_NoiseAlert((*player).mo, (*player).mo);
 }
@@ -175,7 +175,7 @@ pub unsafe extern "C" fn P_DropWeapon(mut player: *mut player_t) {
     P_SetPsprite(
         player,
         ps_weapon as ::core::ffi::c_int,
-        weaponinfo[(*player).readyweapon as usize].downstate as statenum_t,
+        GAME.d_items.weaponinfo[(*player).readyweapon as usize].downstate as statenum_t,
     );
 }
 #[no_mangle]
@@ -206,7 +206,7 @@ pub unsafe extern "C" fn A_WeaponReady(mut player: *mut player_t, mut psp: *mut 
         != wp_nochange as ::core::ffi::c_int as ::core::ffi::c_uint
         || (*player).health == 0
     {
-        newstate = weaponinfo[(*player).readyweapon as usize].downstate as statenum_t;
+        newstate = GAME.d_items.weaponinfo[(*player).readyweapon as usize].downstate as statenum_t;
         P_SetPsprite(player, ps_weapon as ::core::ffi::c_int, newstate);
         return;
     }
@@ -274,7 +274,7 @@ pub unsafe extern "C" fn A_Raise(mut player: *mut player_t, mut psp: *mut pspdef
         return;
     }
     (*psp).sy = (32 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
-    newstate = weaponinfo[(*player).readyweapon as usize].readystate as statenum_t;
+    newstate = GAME.d_items.weaponinfo[(*player).readyweapon as usize].readystate as statenum_t;
     P_SetPsprite(player, ps_weapon as ::core::ffi::c_int, newstate);
 }
 #[no_mangle]
@@ -283,7 +283,7 @@ pub unsafe extern "C" fn A_GunFlash(mut player: *mut player_t, mut psp: *mut psp
     P_SetPsprite(
         player,
         ps_flash as ::core::ffi::c_int,
-        weaponinfo[(*player).readyweapon as usize].flashstate as statenum_t,
+        GAME.d_items.weaponinfo[(*player).readyweapon as usize].flashstate as statenum_t,
     );
 }
 #[no_mangle]
@@ -384,7 +384,7 @@ unsafe extern "C" fn DecreaseAmmo(
 pub unsafe extern "C" fn A_FireMissile(mut player: *mut player_t, mut psp: *mut pspdef_t) {
     DecreaseAmmo(
         player,
-        weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
+        GAME.d_items.weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
         1 as ::core::ffi::c_int,
     );
     P_SpawnPlayerMissile((*player).mo, MT_ROCKET);
@@ -393,7 +393,7 @@ pub unsafe extern "C" fn A_FireMissile(mut player: *mut player_t, mut psp: *mut 
 pub unsafe extern "C" fn A_FireBFG(mut player: *mut player_t, mut psp: *mut pspdef_t) {
     DecreaseAmmo(
         player,
-        weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
+        GAME.d_items.weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
         deh_bfg_cells_per_shot,
     );
     P_SpawnPlayerMissile((*player).mo, MT_BFG);
@@ -402,13 +402,13 @@ pub unsafe extern "C" fn A_FireBFG(mut player: *mut player_t, mut psp: *mut pspd
 pub unsafe extern "C" fn A_FirePlasma(mut player: *mut player_t, mut psp: *mut pspdef_t) {
     DecreaseAmmo(
         player,
-        weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
+        GAME.d_items.weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
         1 as ::core::ffi::c_int,
     );
     P_SetPsprite(
         player,
         ps_flash as ::core::ffi::c_int,
-        (weaponinfo[(*player).readyweapon as usize].flashstate
+        (GAME.d_items.weaponinfo[(*player).readyweapon as usize].flashstate
             + (P_Random() & 1 as ::core::ffi::c_int)) as statenum_t,
     );
     P_SpawnPlayerMissile((*player).mo, MT_PLASMA);
@@ -452,13 +452,13 @@ pub unsafe extern "C" fn A_FirePistol(mut player: *mut player_t, mut psp: *mut p
     P_SetMobjState((*player).mo, S_PLAY_ATK2);
     DecreaseAmmo(
         player,
-        weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
+        GAME.d_items.weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
         1 as ::core::ffi::c_int,
     );
     P_SetPsprite(
         player,
         ps_flash as ::core::ffi::c_int,
-        weaponinfo[(*player).readyweapon as usize].flashstate as statenum_t,
+        GAME.d_items.weaponinfo[(*player).readyweapon as usize].flashstate as statenum_t,
     );
     P_BulletSlope((*player).mo);
     P_GunShot(
@@ -476,13 +476,13 @@ pub unsafe extern "C" fn A_FireShotgun(mut player: *mut player_t, mut psp: *mut 
     P_SetMobjState((*player).mo, S_PLAY_ATK2);
     DecreaseAmmo(
         player,
-        weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
+        GAME.d_items.weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
         1 as ::core::ffi::c_int,
     );
     P_SetPsprite(
         player,
         ps_flash as ::core::ffi::c_int,
-        weaponinfo[(*player).readyweapon as usize].flashstate as statenum_t,
+        GAME.d_items.weaponinfo[(*player).readyweapon as usize].flashstate as statenum_t,
     );
     P_BulletSlope((*player).mo);
     i = 0 as ::core::ffi::c_int;
@@ -503,13 +503,13 @@ pub unsafe extern "C" fn A_FireShotgun2(mut player: *mut player_t, mut psp: *mut
     P_SetMobjState((*player).mo, S_PLAY_ATK2);
     DecreaseAmmo(
         player,
-        weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
+        GAME.d_items.weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
         2 as ::core::ffi::c_int,
     );
     P_SetPsprite(
         player,
         ps_flash as ::core::ffi::c_int,
-        weaponinfo[(*player).readyweapon as usize].flashstate as statenum_t,
+        GAME.d_items.weaponinfo[(*player).readyweapon as usize].flashstate as statenum_t,
     );
     P_BulletSlope((*player).mo);
     i = 0 as ::core::ffi::c_int;
@@ -536,13 +536,13 @@ pub unsafe extern "C" fn A_FireCGun(mut player: *mut player_t, mut psp: *mut psp
         (*player).mo as *mut ::core::ffi::c_void,
         sfx_pistol as ::core::ffi::c_int,
     );
-    if (*player).ammo[weaponinfo[(*player).readyweapon as usize].ammo as usize] == 0 {
+    if (*player).ammo[GAME.d_items.weaponinfo[(*player).readyweapon as usize].ammo as usize] == 0 {
         return;
     }
     P_SetMobjState((*player).mo, S_PLAY_ATK2);
     DecreaseAmmo(
         player,
-        weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
+        GAME.d_items.weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
         1 as ::core::ffi::c_int,
     );
     P_SetPsprite(
@@ -550,7 +550,7 @@ pub unsafe extern "C" fn A_FireCGun(mut player: *mut player_t, mut psp: *mut psp
         ps_flash as ::core::ffi::c_int,
         (*psp)
             .state
-            .offset(weaponinfo[(*player).readyweapon as usize].flashstate as isize)
+            .offset(GAME.d_items.weaponinfo[(*player).readyweapon as usize].flashstate as isize)
             .offset_from(
                 (&raw mut states as *mut state_t).offset(S_CHAIN1 as ::core::ffi::c_int as isize)
                     as *mut state_t,

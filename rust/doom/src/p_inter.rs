@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::am_map::{AM_Stop, automapactive};
-use crate::src::d_items::{weaponinfo};
 use crate::src::doomstat::{gamemode, gameversion};
 use crate::src::g_game::{consoleplayer, deathmatch, gameskill, netgame, players};
 use crate::src::i_system::{I_Error, I_Tactile};
@@ -12,6 +11,7 @@ use crate::src::p_pspr::{P_DropWeapon};
 use crate::src::r_main::{R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::tables::{finecosine, finesine};
+use crate::src::game::GAME;
 #[no_mangle]
 pub static mut maxammo: [::core::ffi::c_int; 4] = [
     200 as ::core::ffi::c_int,
@@ -128,13 +128,13 @@ pub unsafe extern "C" fn P_GiveWeapon(
         if deathmatch != 0 {
             P_GiveAmmo(
                 player,
-                weaponinfo[weapon as usize].ammo,
+                GAME.d_items.weaponinfo[weapon as usize].ammo,
                 5 as ::core::ffi::c_int,
             );
         } else {
             P_GiveAmmo(
                 player,
-                weaponinfo[weapon as usize].ammo,
+                GAME.d_items.weaponinfo[weapon as usize].ammo,
                 2 as ::core::ffi::c_int,
             );
         }
@@ -146,19 +146,19 @@ pub unsafe extern "C" fn P_GiveWeapon(
         }
         return false_0 as boolean;
     }
-    if weaponinfo[weapon as usize].ammo as ::core::ffi::c_uint
+    if GAME.d_items.weaponinfo[weapon as usize].ammo as ::core::ffi::c_uint
         != am_noammo as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         if dropped != 0 {
             gaveammo = P_GiveAmmo(
                 player,
-                weaponinfo[weapon as usize].ammo,
+                GAME.d_items.weaponinfo[weapon as usize].ammo,
                 1 as ::core::ffi::c_int,
             );
         } else {
             gaveammo = P_GiveAmmo(
                 player,
-                weaponinfo[weapon as usize].ammo,
+                GAME.d_items.weaponinfo[weapon as usize].ammo,
                 2 as ::core::ffi::c_int,
             );
         }

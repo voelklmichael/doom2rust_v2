@@ -1,6 +1,12 @@
 use crate::types::*;
-#[no_mangle]
-pub static mut weaponinfo: [weaponinfo_t; 9] = [
+
+pub struct DItemsState {
+    pub weaponinfo: [weaponinfo_t; 9],
+}
+impl DItemsState {
+    pub const fn new() -> Self {
+        Self {
+            weaponinfo: [
     weaponinfo_t {
         ammo: am_noammo,
         upstate: S_PUNCHUP as ::core::ffi::c_int,
@@ -73,4 +79,7 @@ pub static mut weaponinfo: [weaponinfo_t; 9] = [
         atkstate: S_DSGUN1 as ::core::ffi::c_int,
         flashstate: S_DSGUNFLASH1 as ::core::ffi::c_int,
     },
-];
+],
+        }
+    }
+}

@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::am_map::{automapactive};
-use crate::src::d_items::{weaponinfo};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{G_DeferedInitNew, consoleplayer, deathmatch, gameskill, netgame, players};
 use crate::src::i_video::{I_SetPalette};
@@ -14,6 +13,7 @@ use crate::src::st_lib::{STlib_init, STlib_initBinIcon, STlib_initMultIcon, STli
 use crate::src::v_video::{V_CopyRect, V_DrawPatch, V_RestoreBuffer, V_UseBuffer};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_GetNumForName, W_ReleaseLumpName};
 use crate::src::z_zone::{Z_Malloc};
+use crate::src::game::GAME;
 extern "C" {
     fn snprintf(
         __s: *mut ::core::ffi::c_char,
@@ -685,13 +685,13 @@ pub unsafe extern "C" fn ST_updateFaceWidget() {
 pub unsafe extern "C" fn ST_updateWidgets() {
     static mut largeammo: ::core::ffi::c_int = 1994 as ::core::ffi::c_int;
     let mut i: ::core::ffi::c_int = 0;
-    if weaponinfo[(*plyr).readyweapon as usize].ammo as ::core::ffi::c_uint
+    if GAME.d_items.weaponinfo[(*plyr).readyweapon as usize].ammo as ::core::ffi::c_uint
         == am_noammo as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         w_ready.num = &raw mut largeammo;
     } else {
         w_ready.num = (&raw mut (*plyr).ammo as *mut ::core::ffi::c_int).offset(
-            (*(&raw mut weaponinfo as *mut weaponinfo_t).offset((*plyr).readyweapon as isize)).ammo
+            (*(&raw mut GAME.d_items.weaponinfo as *mut weaponinfo_t).offset((*plyr).readyweapon as isize)).ammo
                 as isize,
         ) as *mut ::core::ffi::c_int;
     }
@@ -1087,7 +1087,7 @@ pub unsafe extern "C" fn ST_createWidgets() {
         ST_AMMOY,
         &raw mut tallnum as *mut *mut patch_t,
         (&raw mut (*plyr).ammo as *mut ::core::ffi::c_int).offset(
-            (*(&raw mut weaponinfo as *mut weaponinfo_t).offset((*plyr).readyweapon as isize)).ammo
+            (*(&raw mut GAME.d_items.weaponinfo as *mut weaponinfo_t).offset((*plyr).readyweapon as isize)).ammo
                 as isize,
         ) as *mut ::core::ffi::c_int,
         &raw mut st_statusbaron,
