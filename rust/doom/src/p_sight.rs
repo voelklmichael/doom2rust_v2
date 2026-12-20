@@ -3,25 +3,7 @@ use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::p_setup::{nodes, numnodes, numsectors, numsubsectors, rejectmatrix, sectors, segs, subsectors};
 use crate::src::r_main::{validcount};
-#[no_mangle]
-pub static mut sightzstart: fixed_t = 0;
-#[no_mangle]
-pub static mut topslope: fixed_t = 0;
-#[no_mangle]
-pub static mut bottomslope: fixed_t = 0;
-#[no_mangle]
-pub static mut strace: divline_t = divline_t {
-    x: 0,
-    y: 0,
-    dx: 0,
-    dy: 0,
-};
-#[no_mangle]
-pub static mut t2x: fixed_t = 0;
-#[no_mangle]
-pub static mut t2y: fixed_t = 0;
-#[no_mangle]
-pub static mut sightcounts: [::core::ffi::c_int; 2] = [0; 2];
+use crate::src::game::GAME;
 #[no_mangle]
 pub unsafe extern "C" fn P_DivlineSide(
     mut x: fixed_t,
@@ -119,15 +101,15 @@ pub unsafe extern "C" fn P_CrossSubsector(mut num: ::core::ffi::c_int) -> boolea
             (*line).validcount = validcount;
             v1 = (*line).v1;
             v2 = (*line).v2;
-            s1 = P_DivlineSide((*v1).x, (*v1).y, &raw mut strace);
-            s2 = P_DivlineSide((*v2).x, (*v2).y, &raw mut strace);
+            s1 = P_DivlineSide((*v1).x, (*v1).y, &raw mut GAME.p_sight.strace);
+            s2 = P_DivlineSide((*v2).x, (*v2).y, &raw mut GAME.p_sight.strace);
             if !(s1 == s2) {
                 divl.x = (*v1).x;
                 divl.y = (*v1).y;
                 divl.dx = (*v2).x - (*v1).x;
                 divl.dy = (*v2).y - (*v1).y;
-                s1 = P_DivlineSide(strace.x, strace.y, &raw mut divl);
-                s2 = P_DivlineSide(t2x, t2y, &raw mut divl);
+                s1 = P_DivlineSide(GAME.p_sight.strace.x, GAME.p_sight.strace.y, &raw mut divl);
+                s2 = P_DivlineSide(GAME.p_sight.t2x, GAME.p_sight.t2y, &raw mut divl);
                 if !(s1 == s2) {
                     if (*line).backsector.is_null() {
                         return false_0 as boolean;
@@ -153,20 +135,20 @@ pub unsafe extern "C" fn P_CrossSubsector(mut num: ::core::ffi::c_int) -> boolea
                         if openbottom >= opentop {
                             return false_0 as boolean;
                         }
-                        frac = P_InterceptVector2(&raw mut strace, &raw mut divl);
+                        frac = P_InterceptVector2(&raw mut GAME.p_sight.strace, &raw mut divl);
                         if (*front).floorheight != (*back).floorheight {
-                            slope = FixedDiv(openbottom - sightzstart, frac);
-                            if slope > bottomslope {
-                                bottomslope = slope;
+                            slope = FixedDiv(openbottom - GAME.p_sight.sightzstart, frac);
+                            if slope > GAME.p_sight.bottomslope {
+                                GAME.p_sight.bottomslope = slope;
                             }
                         }
                         if (*front).ceilingheight != (*back).ceilingheight {
-                            slope = FixedDiv(opentop - sightzstart, frac);
-                            if slope < topslope {
-                                topslope = slope;
+                            slope = FixedDiv(opentop - GAME.p_sight.sightzstart, frac);
+                            if slope < GAME.p_sight.topslope {
+                                GAME.p_sight.topslope = slope;
                             }
                         }
-                        if topslope <= bottomslope {
+                        if GAME.p_sight.topslope <= GAME.p_sight.bottomslope {
                             return false_0 as boolean;
                         }
                     }
@@ -190,14 +172,14 @@ pub unsafe extern "C" fn P_CrossBSPNode(mut bspnum: ::core::ffi::c_int) -> boole
         }
     }
     bsp = nodes.offset(bspnum as isize) as *mut node_t;
-    side = P_DivlineSide(strace.x, strace.y, bsp as *mut divline_t);
+    side = P_DivlineSide(GAME.p_sight.strace.x, GAME.p_sight.strace.y, bsp as *mut divline_t);
     if side == 2 as ::core::ffi::c_int {
         side = 0 as ::core::ffi::c_int;
     }
     if P_CrossBSPNode((*bsp).children[side as usize] as ::core::ffi::c_int) == 0 {
         return false_0 as boolean;
     }
-    if side == P_DivlineSide(t2x, t2y, bsp as *mut divline_t) {
+    if side == P_DivlineSide(GAME.p_sight.t2x, GAME.p_sight.t2y, bsp as *mut divline_t) {
         return true_0 as boolean;
     }
     return P_CrossBSPNode(
@@ -219,19 +201,47 @@ pub unsafe extern "C" fn P_CheckSight(mut t1: *mut mobj_t, mut t2: *mut mobj_t) 
     bytenum = pnum >> 3 as ::core::ffi::c_int;
     bitnum = (1 as ::core::ffi::c_int) << (pnum & 7 as ::core::ffi::c_int);
     if *rejectmatrix.offset(bytenum as isize) as ::core::ffi::c_int & bitnum != 0 {
-        sightcounts[0 as ::core::ffi::c_int as usize] += 1;
+        GAME.p_sight.sightcounts[0 as ::core::ffi::c_int as usize] += 1;
         return false_0 as boolean;
     }
-    sightcounts[1 as ::core::ffi::c_int as usize] += 1;
+    GAME.p_sight.sightcounts[1 as ::core::ffi::c_int as usize] += 1;
     validcount += 1;
-    sightzstart = (*t1).z + (*t1).height - ((*t1).height >> 2 as ::core::ffi::c_int);
-    topslope = (*t2).z + (*t2).height - sightzstart;
-    bottomslope = (*t2).z - sightzstart;
-    strace.x = (*t1).x;
-    strace.y = (*t1).y;
-    t2x = (*t2).x;
-    t2y = (*t2).y;
-    strace.dx = (*t2).x - (*t1).x;
-    strace.dy = (*t2).y - (*t1).y;
+    GAME.p_sight.sightzstart = (*t1).z + (*t1).height - ((*t1).height >> 2 as ::core::ffi::c_int);
+    GAME.p_sight.topslope = (*t2).z + (*t2).height - GAME.p_sight.sightzstart;
+    GAME.p_sight.bottomslope = (*t2).z - GAME.p_sight.sightzstart;
+    GAME.p_sight.strace.x = (*t1).x;
+    GAME.p_sight.strace.y = (*t1).y;
+    GAME.p_sight.t2x = (*t2).x;
+    GAME.p_sight.t2y = (*t2).y;
+    GAME.p_sight.strace.dx = (*t2).x - (*t1).x;
+    GAME.p_sight.strace.dy = (*t2).y - (*t1).y;
     return P_CrossBSPNode(numnodes - 1 as ::core::ffi::c_int);
+}
+
+pub struct PSightState {
+    pub sightzstart: fixed_t,
+    pub topslope: fixed_t,
+    pub bottomslope: fixed_t,
+    pub strace: divline_t,
+    pub t2x: fixed_t,
+    pub t2y: fixed_t,
+    pub sightcounts: [::core::ffi::c_int; 2],
+}
+impl PSightState {
+    pub const fn new() -> Self {
+        Self {
+            sightzstart: 0,
+            topslope: 0,
+            bottomslope: 0,
+            strace: divline_t {
+    x: 0,
+    y: 0,
+    dx: 0,
+    dy: 0,
+},
+            t2x: 0,
+            t2y: 0,
+            sightcounts: [0; 2],
+        }
+    }
 }
