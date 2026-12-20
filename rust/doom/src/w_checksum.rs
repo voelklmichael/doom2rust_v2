@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::m_misc::{M_StringCopy};
 use crate::src::sha1::{SHA1_Final, SHA1_Init, SHA1_UpdateInt32, SHA1_UpdateString};
-use crate::src::w_wad::{lumpinfo, numlumps};
+use crate::src::w_wad::{numlumps};
 use crate::src::game::GAME;
 extern "C" {
     fn realloc(__ptr: *mut ::core::ffi::c_void, __size: size_t) -> *mut ::core::ffi::c_void;
@@ -64,7 +64,7 @@ pub unsafe extern "C" fn W_Checksum(mut digest: *mut byte) {
     while i < numlumps {
         ChecksumAddLump(
             &raw mut sha1_context,
-            lumpinfo.offset(i as isize) as *mut lumpinfo_t,
+            GAME.w_wad.lumpinfo.offset(i as isize) as *mut lumpinfo_t,
         );
         i = i.wrapping_add(1);
     }

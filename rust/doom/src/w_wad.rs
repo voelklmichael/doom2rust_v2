@@ -6,6 +6,7 @@ use crate::src::i_video::{I_BeginRead, I_EndRead};
 use crate::src::m_misc::{M_ExtractFileBase};
 use crate::src::w_file::{W_OpenFile, W_Read};
 use crate::src::z_zone::{Z_ChangeTag2, Z_ChangeUser, Z_Free, Z_Malloc};
+use crate::src::game::GAME;
 extern "C" {
     fn __ctype_toupper_loc() -> *mut *const __int32_t;
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
@@ -51,11 +52,7 @@ unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int 
     };
 }
 #[no_mangle]
-pub static mut lumpinfo: *mut lumpinfo_t = ::core::ptr::null::<lumpinfo_t>() as *mut lumpinfo_t;
-#[no_mangle]
 pub static mut numlumps: ::core::ffi::c_uint = 0 as ::core::ffi::c_uint;
-static mut lumphash: *mut *mut lumpinfo_t =
-    ::core::ptr::null::<*mut lumpinfo_t>() as *mut *mut lumpinfo_t;
 #[no_mangle]
 pub unsafe extern "C" fn W_LumpNameHash(mut s: *const ::core::ffi::c_char) -> ::core::ffi::c_uint {
     let mut result: ::core::ffi::c_uint = 5381 as ::core::ffi::c_uint;
@@ -109,7 +106,7 @@ unsafe extern "C" fn ExtendLumpInfo(mut newnumlumps: ::core::ffi::c_int) {
     while i < numlumps && i < newnumlumps as ::core::ffi::c_uint {
         memcpy(
             newlumpinfo.offset(i as isize) as *mut lumpinfo_t as *mut ::core::ffi::c_void,
-            lumpinfo.offset(i as isize) as *mut lumpinfo_t as *const ::core::ffi::c_void,
+            GAME.w_wad.lumpinfo.offset(i as isize) as *mut lumpinfo_t as *const ::core::ffi::c_void,
             ::core::mem::size_of::<lumpinfo_t>() as size_t,
         );
         if !(*newlumpinfo.offset(i as isize)).cache.is_null() {
@@ -118,17 +115,17 @@ unsafe extern "C" fn ExtendLumpInfo(mut newnumlumps: ::core::ffi::c_int) {
                 &raw mut (*newlumpinfo.offset(i as isize)).cache,
             );
         }
-        if !(*lumpinfo.offset(i as isize)).next.is_null() {
+        if !(*GAME.w_wad.lumpinfo.offset(i as isize)).next.is_null() {
             let mut nextlumpnum: ::core::ffi::c_int =
-                (*lumpinfo.offset(i as isize)).next.offset_from(lumpinfo) as ::core::ffi::c_long
+                (*GAME.w_wad.lumpinfo.offset(i as isize)).next.offset_from(GAME.w_wad.lumpinfo) as ::core::ffi::c_long
                     as ::core::ffi::c_int;
             let ref mut fresh0 = (*newlumpinfo.offset(i as isize)).next;
             *fresh0 = newlumpinfo.offset(nextlumpnum as isize) as *mut lumpinfo_t;
         }
         i = i.wrapping_add(1);
     }
-    free(lumpinfo as *mut ::core::ffi::c_void);
-    lumpinfo = newlumpinfo;
+    free(GAME.w_wad.lumpinfo as *mut ::core::ffi::c_void);
+    GAME.w_wad.lumpinfo = newlumpinfo;
     numlumps = newnumlumps as ::core::ffi::c_uint;
 }
 #[no_mangle]
@@ -221,7 +218,7 @@ pub unsafe extern "C" fn W_AddFile(mut filename: *mut ::core::ffi::c_char) -> *m
     }
     startlump = numlumps as ::core::ffi::c_int;
     ExtendLumpInfo(newnumlumps);
-    lump_p = lumpinfo.offset(startlump as isize) as *mut lumpinfo_t;
+    lump_p = GAME.w_wad.lumpinfo.offset(startlump as isize) as *mut lumpinfo_t;
     filerover = fileinfo;
     i = startlump as ::core::ffi::c_uint;
     while i < numlumps {
@@ -239,9 +236,9 @@ pub unsafe extern "C" fn W_AddFile(mut filename: *mut ::core::ffi::c_char) -> *m
         i = i.wrapping_add(1);
     }
     Z_Free(fileinfo as *mut ::core::ffi::c_void);
-    if !lumphash.is_null() {
-        Z_Free(lumphash as *mut ::core::ffi::c_void);
-        lumphash = ::core::ptr::null_mut::<*mut lumpinfo_t>();
+    if !GAME.w_wad.lumphash.is_null() {
+        Z_Free(GAME.w_wad.lumphash as *mut ::core::ffi::c_void);
+        GAME.w_wad.lumphash = ::core::ptr::null_mut::<*mut lumpinfo_t>();
     }
     return wad_file;
 }
@@ -255,10 +252,10 @@ pub unsafe extern "C" fn W_CheckNumForName(
 ) -> ::core::ffi::c_int {
     let mut lump_p: *mut lumpinfo_t = ::core::ptr::null_mut::<lumpinfo_t>();
     let mut i: ::core::ffi::c_int = 0;
-    if !lumphash.is_null() {
+    if !GAME.w_wad.lumphash.is_null() {
         let mut hash: ::core::ffi::c_int = 0;
         hash = W_LumpNameHash(name).wrapping_rem(numlumps) as ::core::ffi::c_int;
-        lump_p = *lumphash.offset(hash as isize);
+        lump_p = *GAME.w_wad.lumphash.offset(hash as isize);
         while !lump_p.is_null() {
             if strncasecmp(
                 &raw mut (*lump_p).name as *mut ::core::ffi::c_char,
@@ -266,7 +263,7 @@ pub unsafe extern "C" fn W_CheckNumForName(
                 8 as size_t,
             ) == 0
             {
-                return lump_p.offset_from(lumpinfo) as ::core::ffi::c_long as ::core::ffi::c_int;
+                return lump_p.offset_from(GAME.w_wad.lumpinfo) as ::core::ffi::c_long as ::core::ffi::c_int;
             }
             lump_p = (*lump_p).next;
         }
@@ -274,7 +271,7 @@ pub unsafe extern "C" fn W_CheckNumForName(
         i = numlumps.wrapping_sub(1 as ::core::ffi::c_uint) as ::core::ffi::c_int;
         while i >= 0 as ::core::ffi::c_int {
             if strncasecmp(
-                &raw mut (*lumpinfo.offset(i as isize)).name as *mut ::core::ffi::c_char,
+                &raw mut (*GAME.w_wad.lumpinfo.offset(i as isize)).name as *mut ::core::ffi::c_char,
                 name,
                 8 as size_t,
             ) == 0
@@ -308,7 +305,7 @@ pub unsafe extern "C" fn W_LumpLength(mut lump: ::core::ffi::c_uint) -> ::core::
             lump,
         );
     }
-    return (*lumpinfo.offset(lump as isize)).size;
+    return (*GAME.w_wad.lumpinfo.offset(lump as isize)).size;
 }
 #[no_mangle]
 pub unsafe extern "C" fn W_ReadLump(
@@ -324,7 +321,7 @@ pub unsafe extern "C" fn W_ReadLump(
             lump,
         );
     }
-    l = lumpinfo.offset(lump as isize);
+    l = GAME.w_wad.lumpinfo.offset(lump as isize);
     I_BeginRead();
     c = W_Read(
         (*l).wad_file,
@@ -357,7 +354,7 @@ pub unsafe extern "C" fn W_CacheLumpNum(
             lumpnum,
         );
     }
-    lump = lumpinfo.offset(lumpnum as isize) as *mut lumpinfo_t;
+    lump = GAME.w_wad.lumpinfo.offset(lumpnum as isize) as *mut lumpinfo_t;
     if !(*(*lump).wad_file).mapped.is_null() {
         result = (*(*lump).wad_file).mapped.offset((*lump).position as isize);
     } else if !(*lump).cache.is_null() {
@@ -396,7 +393,7 @@ pub unsafe extern "C" fn W_ReleaseLumpNum(mut lumpnum: ::core::ffi::c_int) {
             lumpnum,
         );
     }
-    lump = lumpinfo.offset(lumpnum as isize) as *mut lumpinfo_t;
+    lump = GAME.w_wad.lumpinfo.offset(lumpnum as isize) as *mut lumpinfo_t;
     if (*(*lump).wad_file).mapped.is_null() {
         Z_ChangeTag2(
             (*lump).cache,
@@ -413,18 +410,18 @@ pub unsafe extern "C" fn W_ReleaseLumpName(mut name: *mut ::core::ffi::c_char) {
 #[no_mangle]
 pub unsafe extern "C" fn W_GenerateHashTable() {
     let mut i: ::core::ffi::c_uint = 0;
-    if !lumphash.is_null() {
-        Z_Free(lumphash as *mut ::core::ffi::c_void);
+    if !GAME.w_wad.lumphash.is_null() {
+        Z_Free(GAME.w_wad.lumphash as *mut ::core::ffi::c_void);
     }
     if numlumps > 0 as ::core::ffi::c_uint {
-        lumphash = Z_Malloc(
+        GAME.w_wad.lumphash = Z_Malloc(
             (::core::mem::size_of::<*mut lumpinfo_t>() as usize).wrapping_mul(numlumps as usize)
                 as ::core::ffi::c_int,
             PU_STATIC as ::core::ffi::c_int,
             NULL,
         ) as *mut *mut lumpinfo_t;
         memset(
-            lumphash as *mut ::core::ffi::c_void,
+            GAME.w_wad.lumphash as *mut ::core::ffi::c_void,
             0 as ::core::ffi::c_int,
             (::core::mem::size_of::<*mut lumpinfo_t>() as size_t).wrapping_mul(numlumps as size_t),
         );
@@ -432,18 +429,57 @@ pub unsafe extern "C" fn W_GenerateHashTable() {
         while i < numlumps {
             let mut hash: ::core::ffi::c_uint = 0;
             hash = W_LumpNameHash(
-                &raw mut (*lumpinfo.offset(i as isize)).name as *mut ::core::ffi::c_char,
+                &raw mut (*GAME.w_wad.lumpinfo.offset(i as isize)).name as *mut ::core::ffi::c_char,
             )
             .wrapping_rem(numlumps);
-            let ref mut fresh1 = (*lumpinfo.offset(i as isize)).next;
-            *fresh1 = *lumphash.offset(hash as isize);
-            let ref mut fresh2 = *lumphash.offset(hash as isize);
-            *fresh2 = lumpinfo.offset(i as isize) as *mut lumpinfo_t;
+            let ref mut fresh1 = (*GAME.w_wad.lumpinfo.offset(i as isize)).next;
+            *fresh1 = *GAME.w_wad.lumphash.offset(hash as isize);
+            let ref mut fresh2 = *GAME.w_wad.lumphash.offset(hash as isize);
+            *fresh2 = GAME.w_wad.lumpinfo.offset(i as isize) as *mut lumpinfo_t;
             i = i.wrapping_add(1);
         }
     }
 }
-static mut unique_lumps: [C2RustUnnamed_3b60098b; 4] = [
+#[no_mangle]
+pub unsafe extern "C" fn W_CheckCorrectIWAD(mut mission: GameMission_t) {
+    let mut i: ::core::ffi::c_int = 0;
+    let mut lumpnum: ::core::ffi::c_int = 0;
+    i = 0 as ::core::ffi::c_int;
+    while (i as usize)
+        < (::core::mem::size_of::<[C2RustUnnamed_3b60098b; 4]>() as usize)
+            .wrapping_div(::core::mem::size_of::<C2RustUnnamed_3b60098b>() as usize)
+    {
+        if mission as ::core::ffi::c_uint != GAME.w_wad.unique_lumps[i as usize].mission as ::core::ffi::c_uint
+        {
+            lumpnum = W_CheckNumForName(GAME.w_wad.unique_lumps[i as usize].lumpname);
+            if lumpnum >= 0 as ::core::ffi::c_int {
+                I_Error(
+                    b"\nYou are trying to use a %s IWAD file with the %s%s binary.\nThis isn't going to work.\nYou probably want to use the %s%s binary.\0"
+                        as *const u8 as *const ::core::ffi::c_char
+                        as *mut ::core::ffi::c_char,
+                    D_SuggestGameName(GAME.w_wad.unique_lumps[i as usize].mission, indetermined),
+                    PROGRAM_PREFIX.as_ptr(),
+                    D_GameMissionString(mission),
+                    PROGRAM_PREFIX.as_ptr(),
+                    D_GameMissionString(GAME.w_wad.unique_lumps[i as usize].mission),
+                );
+            }
+        }
+        i += 1;
+    }
+}
+
+pub struct WWadState {
+    pub lumpinfo: *mut lumpinfo_t,
+    pub lumphash: *mut *mut lumpinfo_t,
+    pub unique_lumps: [C2RustUnnamed_3b60098b; 4],
+}
+impl WWadState {
+    pub const fn new() -> Self {
+        Self {
+            lumpinfo: ::core::ptr::null::<lumpinfo_t>() as *mut lumpinfo_t,
+            lumphash: ::core::ptr::null::<*mut lumpinfo_t>() as *mut *mut lumpinfo_t,
+            unique_lumps: [
     C2RustUnnamed_3b60098b {
         mission: doom,
         lumpname: b"POSSA1\0" as *const u8 as *const ::core::ffi::c_char
@@ -464,32 +500,7 @@ static mut unique_lumps: [C2RustUnnamed_3b60098b; 4] = [
         lumpname: b"AGRDA1\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
     },
-];
-#[no_mangle]
-pub unsafe extern "C" fn W_CheckCorrectIWAD(mut mission: GameMission_t) {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut lumpnum: ::core::ffi::c_int = 0;
-    i = 0 as ::core::ffi::c_int;
-    while (i as usize)
-        < (::core::mem::size_of::<[C2RustUnnamed_3b60098b; 4]>() as usize)
-            .wrapping_div(::core::mem::size_of::<C2RustUnnamed_3b60098b>() as usize)
-    {
-        if mission as ::core::ffi::c_uint != unique_lumps[i as usize].mission as ::core::ffi::c_uint
-        {
-            lumpnum = W_CheckNumForName(unique_lumps[i as usize].lumpname);
-            if lumpnum >= 0 as ::core::ffi::c_int {
-                I_Error(
-                    b"\nYou are trying to use a %s IWAD file with the %s%s binary.\nThis isn't going to work.\nYou probably want to use the %s%s binary.\0"
-                        as *const u8 as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char,
-                    D_SuggestGameName(unique_lumps[i as usize].mission, indetermined),
-                    PROGRAM_PREFIX.as_ptr(),
-                    D_GameMissionString(mission),
-                    PROGRAM_PREFIX.as_ptr(),
-                    D_GameMissionString(unique_lumps[i as usize].mission),
-                );
-            }
+],
         }
-        i += 1;
     }
 }
