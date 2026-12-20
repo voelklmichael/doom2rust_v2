@@ -40,33 +40,8 @@ pub unsafe fn strcasecmp(a: *const c_char, b: *const c_char) -> c_int {
 pub unsafe fn strncasecmp(a: *const c_char, b: *const c_char, n: usize) -> c_int {
     cmp_n(a, b, n, true)
 }
-pub unsafe fn strchr(p: *const c_char, c: c_int) -> *mut c_char {
-    let c = c as u8;
-    let mut q = p;
-    loop {
-        if *q as u8 == c {
-            return q as *mut c_char;
-        }
-        if *q == 0 {
-            return ::core::ptr::null_mut();
-        }
-        q = q.add(1);
-    }
-}
-pub unsafe fn strrchr(p: *const c_char, c: c_int) -> *mut c_char {
-    let c = c as u8;
-    let mut q = p;
-    let mut found: *mut c_char = ::core::ptr::null_mut();
-    loop {
-        if *q as u8 == c {
-            found = q as *mut c_char;
-        }
-        if *q == 0 {
-            return found;
-        }
-        q = q.add(1);
-    }
-}
+
+
 pub unsafe fn strstr(h: *const c_char, n: *const c_char) -> *mut c_char {
     let nl = strlen(n);
     let mut q = h;
@@ -95,9 +70,7 @@ pub unsafe fn strncpy(d: *mut c_char, s: *const c_char, n: usize) -> *mut c_char
 pub fn toupper(c: c_int) -> c_int {
     if (b'a' as c_int..=b'z' as c_int).contains(&c) { c - 32 } else { c }
 }
-pub fn tolower(c: c_int) -> c_int {
-    if (b'A' as c_int..=b'Z' as c_int).contains(&c) { c + 32 } else { c }
-}
+
 /// strtol with C semantics (base 0, 2..=36), saturating.
 pub unsafe fn strtol(p: *const c_char, endp: *mut *mut c_char, mut base: c_int) -> c_long {
     let mut q = p;
@@ -195,14 +168,7 @@ pub unsafe fn realloc(p: *mut ::core::ffi::c_void, n: usize) -> *mut ::core::ffi
     free(p);
     q
 }
-pub unsafe fn strdup(s: *const c_char) -> *mut c_char {
-    let n = strlen(s) + 1;
-    let q = malloc(n) as *mut c_char;
-    if !q.is_null() {
-        ::core::ptr::copy_nonoverlapping(s, q, n);
-    }
-    q
-}
+
 
 // ---- minimal sscanf/strtod replacements used by the config code ----
 fn skip_ws(b: &[u8], mut i: usize) -> usize {
@@ -243,10 +209,6 @@ fn scan_int(b: &[u8], i: usize, mut base: u32) -> Option<(i32, usize)> {
 }
 unsafe fn bytes<'a>(p: *const c_char) -> &'a [u8] {
     ::core::ffi::CStr::from_ptr(p).to_bytes()
-}
-/// `sscanf(s, "%x", &v)` (base 16), `"%i"` (base 0), `"%d"` (base 10), `"%o"` (base 8).
-pub unsafe fn sscanf_int(s: *const c_char, base: u32) -> Option<i32> {
-    scan_int(bytes(s), 0, base).map(|r| r.0)
 }
 /// Vanilla `M_StrToInt`: " 0x%x" / " 0X%x" / " 0%o" / " %d", first that matches.
 pub unsafe fn str_to_int(s: *const c_char) -> Option<i32> {
@@ -306,59 +268,6 @@ pub unsafe fn atof(p: *const c_char) -> f64 {
     ::core::str::from_utf8(&b[start..i]).ok().and_then(|t| t.parse::<f64>().ok()).unwrap_or(0.0)
 }
 
-/// Argument for the runtime printf-style formatter [`format_c`].
-pub enum CArg {
-    Int(c_int),
-    Str(*const c_char),
-}
-/// Runtime formatter for C format strings coming from data (dehacked / screenshot names):
-/// supports `%d %i %s %%` with `-`/`0` flags and a width.
-pub unsafe fn format_c(fmt: *const c_char, args: &[CArg]) -> String {
-    let f = bytes(fmt);
-    let mut out: Vec<u8> = Vec::new();
-    let (mut i, mut ai) = (0, 0);
-    while i < f.len() {
-        if f[i] != b'%' {
-            out.push(f[i]);
-            i += 1;
-            continue;
-        }
-        i += 1;
-        let (mut left, mut zero) = (false, false);
-        while i < f.len() && (f[i] == b'-' || f[i] == b'0') {
-            if f[i] == b'-' { left = true } else { zero = true }
-            i += 1;
-        }
-        let mut width = 0usize;
-        while i < f.len() && f[i].is_ascii_digit() {
-            width = width * 10 + (f[i] - b'0') as usize;
-            i += 1;
-        }
-        let conv = f.get(i).copied().unwrap_or(b'%');
-        i += 1;
-        let body: Vec<u8> = match (conv, args.get(ai)) {
-            (b'%', _) => { out.push(b'%'); continue; }
-            (b'd' | b'i', Some(CArg::Int(v))) => { ai += 1; v.to_string().into_bytes() }
-            (b's', Some(CArg::Str(p))) => { ai += 1; bytes(*p).to_vec() }
-            _ => continue,
-        };
-        let pad = width.saturating_sub(body.len());
-        if left {
-            out.extend_from_slice(&body);
-            out.extend(::core::iter::repeat(b' ').take(pad));
-        } else if zero && conv != b's' {
-            let (sign, digits) = if body.first() == Some(&b'-') { (&body[..1], &body[1..]) } else { (&body[..0], &body[..]) };
-            out.extend_from_slice(sign);
-            out.extend(::core::iter::repeat(b'0').take(pad));
-            out.extend_from_slice(digits);
-        } else {
-            out.extend(::core::iter::repeat(b' ').take(pad));
-            out.extend_from_slice(&body);
-        }
-    }
-    String::from_utf8_lossy(&out).into_owned()
-}
-
 /// Turn a Rust string into a heap C string that is never freed (for the few consumers that
 /// still keep `*mut c_char` for the whole run; removed together with those consumers).
 pub fn leak_cstr(s: &str) -> *mut c_char {
@@ -372,11 +281,6 @@ pub unsafe fn as_str<'a>(p: *const c_char) -> &'a str {
         Ok(s) => s,
         Err(e) => ::core::str::from_utf8_unchecked(&b[..e.valid_up_to()]),
     }
-}
-
-/// Leak a `String` as `&'static str` (used for rare dynamic player messages).
-pub fn leak_str(s: String) -> &'static str {
-    Box::leak(s.into_boxed_str())
 }
 
 /// Copy `s` into the C buffer `dst` of `n` bytes (like `M_StringCopy`: truncating, always NUL terminated).
