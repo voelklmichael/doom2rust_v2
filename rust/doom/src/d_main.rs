@@ -17,7 +17,7 @@ use crate::src::i_timer::{I_GetTime, I_InitTimer, I_Sleep};
 use crate::src::i_video::{I_BindVideoVariables, I_CheckIsScreensaver, I_DisplayFPSDots, I_EnableLoadingDisk, I_FinishUpdate, I_GraphicsCheckCommandLine, I_InitGraphics, I_SetGrabMouseCallback, I_SetPalette, I_SetWindowTitle, I_StartFrame, I_UpdateNoBlit, screensaver_mode, screenvisible};
 use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs, myargc, myargv};
 use crate::src::m_config::{M_BindVariable, M_GetSaveGameDir, M_LoadDefaults, M_SaveDefaults, M_SetConfigDir, M_SetConfigFilenames};
-use crate::src::m_controls::{M_ApplyPlatformDefaults, M_BindBaseControls, M_BindChatControls, M_BindMapControls, M_BindMenuControls, M_BindWeaponControls, key_multi_msgplayer};
+use crate::src::m_controls::{M_ApplyPlatformDefaults, M_BindBaseControls, M_BindChatControls, M_BindMapControls, M_BindMenuControls, M_BindWeaponControls};
 use crate::src::m_menu::{M_Drawer, M_Init, M_Responder, detailLevel, inhelpscreens, menuactive, mouseSensitivity, screenblocks, showMessages};
 use crate::src::m_misc::{M_StringCopy, M_StringEndsWith, M_snprintf};
 use crate::src::p_saveg::{P_SaveGameFile};
@@ -319,10 +319,10 @@ pub unsafe extern "C" fn D_BindVariables() {
     M_BindMapControls();
     M_BindMenuControls();
     M_BindChatControls(MAXPLAYERS as ::core::ffi::c_uint);
-    key_multi_msgplayer[0 as ::core::ffi::c_int as usize] = HUSTR_KEYGREEN;
-    key_multi_msgplayer[1 as ::core::ffi::c_int as usize] = HUSTR_KEYINDIGO;
-    key_multi_msgplayer[2 as ::core::ffi::c_int as usize] = HUSTR_KEYBROWN;
-    key_multi_msgplayer[3 as ::core::ffi::c_int as usize] = HUSTR_KEYRED;
+    GAME.m_controls.key_multi_msgplayer[0 as ::core::ffi::c_int as usize] = HUSTR_KEYGREEN;
+    GAME.m_controls.key_multi_msgplayer[1 as ::core::ffi::c_int as usize] = HUSTR_KEYINDIGO;
+    GAME.m_controls.key_multi_msgplayer[2 as ::core::ffi::c_int as usize] = HUSTR_KEYBROWN;
+    GAME.m_controls.key_multi_msgplayer[3 as ::core::ffi::c_int as usize] = HUSTR_KEYRED;
     M_BindVariable(
         b"mouse_sensitivity\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
