@@ -57,6 +57,7 @@ use crate::src::v_video::VVideoState;
 use crate::src::p_mobj::PMobjState;
 use crate::src::tables::TablesState;
 use crate::src::m_argv::MArgvState;
+use crate::src::w_file_stdc::WFileStdcState;
 use crate::src::p_tick::PTickState;
 use crate::src::doomstat::DoomstatState;
 use crate::src::r_main::RMainState;
@@ -125,6 +126,7 @@ pub struct GameState {
     pub p_mobj: PMobjState,
     pub tables: TablesState,
     pub m_argv: MArgvState,
+    pub w_file_stdc: WFileStdcState,
     pub p_tick: PTickState,
     pub doomstat: DoomstatState,
     pub r_main: RMainState,
@@ -142,7 +144,6 @@ impl GameState {
         let g: &'static mut GameState = Box::leak(Box::new(GameState::new()));
         crate::src::am_map::am_map_static_init(g);
         crate::src::g_game::g_game_static_init(g);
-        crate::src::m_config::m_config_static_init(g);
         crate::src::sounds::sounds_static_init(g);
         crate::src::st_stuff::st_stuff_static_init(g);
         crate::src::tables::tables_static_init(g);
@@ -214,6 +215,7 @@ impl GameState {
             p_mobj: PMobjState::new(),
             tables: TablesState::new(),
             m_argv: MArgvState::new(),
+            w_file_stdc: WFileStdcState::new(),
             p_tick: PTickState::new(),
             doomstat: DoomstatState::new(),
             r_main: RMainState::new(),

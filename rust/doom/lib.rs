@@ -4,13 +4,9 @@
 #![allow(non_upper_case_globals)]
 #![allow(unused_assignments)]
 #![allow(unused_mut)]
-#![feature(c_variadic)]
 #![feature(extern_types)]
 #![feature(raw_ref_op)]
 #![feature(const_mut_refs)]
-
-#[macro_use]
-extern crate libc;
 
 #[path = "src/types.rs"]
 pub mod types;
@@ -46,6 +42,7 @@ pub mod src {
     pub mod i_timer;
     pub mod i_video;
     pub mod info;
+    pub mod cstr;
     pub mod m_argv;
     pub mod m_bbox;
     pub mod m_cheat;

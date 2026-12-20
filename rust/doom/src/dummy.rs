@@ -1,6 +1,4 @@
 use crate::types::*;
-#[no_mangle]
-pub unsafe extern "C" fn I_InitTimidityConfig() {}
 
 pub struct DummyState {
     pub net_client_connected: boolean,

@@ -1,47 +1,35 @@
 use crate::types::*;
 use crate::src::game::{GameState};
-use crate::src::m_misc::{M_FileLength};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
-extern "C" {
-    fn fclose(__stream: *mut FILE) -> ::core::ffi::c_int;
-    fn fopen(
-        __filename: *const ::core::ffi::c_char,
-        __modes: *const ::core::ffi::c_char,
-    ) -> *mut FILE;
-    fn fread(
-        __ptr: *mut ::core::ffi::c_void,
-        __size: size_t,
-        __n: size_t,
-        __stream: *mut FILE,
-    ) -> ::core::ffi::c_ulong;
-    fn fseek(
-        __stream: *mut FILE,
-        __off: ::core::ffi::c_long,
-        __whence: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-}
 unsafe extern "C" fn W_StdC_OpenFile(g: &mut GameState, mut path: *mut ::core::ffi::c_char) -> *mut wad_file_t {
-    let mut result: *mut stdc_wad_file_t = ::core::ptr::null_mut::<stdc_wad_file_t>();
-    let mut fstream: *mut FILE = ::core::ptr::null_mut::<FILE>();
-    fstream = fopen(path, b"rb\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
-    if fstream.is_null() {
-        return ::core::ptr::null_mut::<wad_file_t>();
-    }
-    result = Z_Malloc(g, 
+    let file = match ::std::fs::File::open(crate::src::cstr::to_path(path)) {
+        Ok(f) => f,
+        Err(_) => return ::core::ptr::null_mut::<wad_file_t>(),
+    };
+    let length = match file.metadata() {
+        Ok(m) => m.len() as ::core::ffi::c_uint,
+        Err(_) => return ::core::ptr::null_mut::<wad_file_t>(),
+    };
+    let result = Z_Malloc(g, 
         ::core::mem::size_of::<stdc_wad_file_t>() as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut stdc_wad_file_t;
     (*result).wad.file_class = &raw mut stdc_wad_file;
     (*result).wad.mapped = ::core::ptr::null_mut::<byte>();
-    (*result).wad.length = M_FileLength(fstream) as ::core::ffi::c_uint;
-    (*result).fstream = fstream;
+    (*result).wad.length = length;
+    // The File lives in GameState; the zone-allocated struct only holds its slot index.
+    let files = &mut g.w_file_stdc.files;
+    let slot = match files.iter().position(|f| f.is_none()) {
+        Some(i) => { files[i] = Some(file); i }
+        None => { files.push(Some(file)); files.len() - 1 }
+    };
+    (*result).fstream = slot;
     return &raw mut (*result).wad;
 }
 unsafe extern "C" fn W_StdC_CloseFile(g: &mut GameState, mut wad: *mut wad_file_t) {
-    let mut stdc_wad: *mut stdc_wad_file_t = ::core::ptr::null_mut::<stdc_wad_file_t>();
-    stdc_wad = wad as *mut stdc_wad_file_t;
-    fclose((*stdc_wad).fstream);
+    let stdc_wad = wad as *mut stdc_wad_file_t;
+    g.w_file_stdc.files[(*stdc_wad).fstream] = None;
     Z_Free(g, stdc_wad as *mut ::core::ffi::c_void);
 }
 #[no_mangle]
@@ -51,12 +39,25 @@ pub unsafe extern "C" fn W_StdC_Read(g: &mut GameState,
     mut buffer: *mut ::core::ffi::c_void,
     mut buffer_len: size_t,
 ) -> size_t {
-    let mut stdc_wad: *mut stdc_wad_file_t = ::core::ptr::null_mut::<stdc_wad_file_t>();
-    let mut result: size_t = 0;
-    stdc_wad = wad as *mut stdc_wad_file_t;
-    fseek((*stdc_wad).fstream, offset as ::core::ffi::c_long, SEEK_SET);
-    result = fread(buffer, 1 as size_t, buffer_len, (*stdc_wad).fstream) as size_t;
-    return result;
+    use ::std::io::{Read, Seek, SeekFrom};
+    let stdc_wad = wad as *mut stdc_wad_file_t;
+    let file = match g.w_file_stdc.files[(*stdc_wad).fstream].as_mut() {
+        Some(f) => f,
+        None => return 0,
+    };
+    if file.seek(SeekFrom::Start(offset as u64)).is_err() {
+        return 0;
+    }
+    let buf = ::core::slice::from_raw_parts_mut(buffer as *mut u8, buffer_len as usize);
+    // fread semantics: keep reading until the buffer is full or EOF/error.
+    let mut total = 0usize;
+    while total < buf.len() {
+        match file.read(&mut buf[total..]) {
+            Ok(0) | Err(_) => break,
+            Ok(n) => total += n,
+        }
+    }
+    return total as size_t;
 }
 #[no_mangle]
 pub static mut stdc_wad_file: wad_file_class_t = unsafe {
@@ -76,3 +77,12 @@ pub static mut stdc_wad_file: wad_file_class_t = unsafe {
         ),
     }
 };
+
+pub struct WFileStdcState {
+    pub files: Vec<Option<::std::fs::File>>,
+}
+impl WFileStdcState {
+    pub const fn new() -> Self {
+        Self { files: Vec::new() }
+    }
+}

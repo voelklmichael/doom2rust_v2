@@ -1,17 +1,4 @@
 use crate::types::*;
-extern "C" {
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
-}
 #[no_mangle]
 pub unsafe extern "C" fn SHA1_Init(mut hd: *mut sha1_context_t) {
     (*hd).h0 = 0x67452301 as uint32_t;
@@ -1263,11 +1250,7 @@ pub unsafe extern "C" fn SHA1_Final(mut digest: *mut byte, mut hd: *mut sha1_con
             (*hd).buf[fresh11 as usize] = 0 as byte;
         }
         SHA1_Update(hd, ::core::ptr::null_mut::<byte>(), 0 as size_t);
-        memset(
-            &raw mut (*hd).buf as *mut byte as *mut ::core::ffi::c_void,
-            0 as ::core::ffi::c_int,
-            56 as size_t,
-        );
+        ::core::ptr::write_bytes((&raw mut (*hd).buf as *mut byte as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (56 as size_t) as usize);
     }
     (*hd).buf[56 as ::core::ffi::c_int as usize] = (msb >> 24 as ::core::ffi::c_int) as byte;
     (*hd).buf[57 as ::core::ffi::c_int as usize] = (msb >> 16 as ::core::ffi::c_int) as byte;
@@ -1339,11 +1322,7 @@ pub unsafe extern "C" fn SHA1_Final(mut digest: *mut byte, mut hd: *mut sha1_con
     let fresh31 = p;
     p = p.offset(1);
     *fresh31 = (*hd).h4 as byte;
-    memcpy(
-        digest as *mut ::core::ffi::c_void,
-        &raw mut (*hd).buf as *mut byte as *const ::core::ffi::c_void,
-        ::core::mem::size_of::<sha1_digest_t>() as size_t,
-    );
+    ::core::ptr::copy_nonoverlapping((&raw mut (*hd).buf as *mut byte as *const ::core::ffi::c_void) as *const u8, (digest as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<sha1_digest_t>() as size_t) as usize);
 }
 #[no_mangle]
 pub unsafe extern "C" fn SHA1_UpdateInt32(
@@ -1368,6 +1347,6 @@ pub unsafe extern "C" fn SHA1_UpdateString(
     SHA1_Update(
         context,
         str as *mut byte,
-        strlen(str).wrapping_add(1 as size_t),
+        crate::src::cstr::strlen(str).wrapping_add(1 as size_t),
     );
 }

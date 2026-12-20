@@ -1,48 +1,8 @@
 use crate::src::game::{GameState};
-extern "C" {
-    pub type _IO_wide_data;
-    pub type _IO_codecvt;
-    pub type _IO_marker;
-}
 pub type size_t = usize;
 pub type __uint8_t = u8;
 pub type __off_t = ::core::ffi::c_long;
 pub type __off64_t = ::core::ffi::c_long;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct _IO_FILE {
-    pub _flags: ::core::ffi::c_int,
-    pub _IO_read_ptr: *mut ::core::ffi::c_char,
-    pub _IO_read_end: *mut ::core::ffi::c_char,
-    pub _IO_read_base: *mut ::core::ffi::c_char,
-    pub _IO_write_base: *mut ::core::ffi::c_char,
-    pub _IO_write_ptr: *mut ::core::ffi::c_char,
-    pub _IO_write_end: *mut ::core::ffi::c_char,
-    pub _IO_buf_base: *mut ::core::ffi::c_char,
-    pub _IO_buf_end: *mut ::core::ffi::c_char,
-    pub _IO_save_base: *mut ::core::ffi::c_char,
-    pub _IO_backup_base: *mut ::core::ffi::c_char,
-    pub _IO_save_end: *mut ::core::ffi::c_char,
-    pub _markers: *mut _IO_marker,
-    pub _chain: *mut _IO_FILE,
-    pub _fileno: ::core::ffi::c_int,
-    pub _flags2: ::core::ffi::c_int,
-    pub _old_offset: __off_t,
-    pub _cur_column: ::core::ffi::c_ushort,
-    pub _vtable_offset: ::core::ffi::c_schar,
-    pub _shortbuf: [::core::ffi::c_char; 1],
-    pub _lock: *mut ::core::ffi::c_void,
-    pub _offset: __off64_t,
-    pub _codecvt: *mut _IO_codecvt,
-    pub _wide_data: *mut _IO_wide_data,
-    pub _freeres_list: *mut _IO_FILE,
-    pub _freeres_buf: *mut ::core::ffi::c_void,
-    pub __pad5: size_t,
-    pub _mode: ::core::ffi::c_int,
-    pub _unused2: [::core::ffi::c_char; 20],
-}
-pub type _IO_lock_t = ();
-pub type FILE = _IO_FILE;
 pub type uint8_t = __uint8_t;
 pub type boolean = ::core::ffi::c_uint;
 pub type byte = uint8_t;
@@ -118,6 +78,9 @@ pub type think_t = actionf_t;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct thinker_s {
+    /// Unused; keeps the 24-byte C layout so zone-block sizes (and thus zone fragmentation, which
+    /// the oracle's frame hashes are sensitive to via uninitialised texture memory) stay identical.
+    pub _links: [usize; 2],
     pub function: think_t,
 }
 pub type thinker_t = thinker_s;
@@ -1719,14 +1682,6 @@ pub const retail: GameMode_t = 3;
 pub const commercial: GameMode_t = 2;
 pub const registered: GameMode_t = 1;
 pub const shareware: GameMode_t = 0;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct iwad_t {
-    pub name: *mut ::core::ffi::c_char,
-    pub mission: GameMission_t,
-    pub mode: GameMode_t,
-    pub description: *mut ::core::ffi::c_char,
-}
 pub const FILES_DIR: [::core::ffi::c_char; 2] =
     unsafe { ::core::mem::transmute::<[u8; 2], [::core::ffi::c_char; 2]>(*b".\0") };
 pub const DIR_SEPARATOR: ::core::ffi::c_int = '/' as i32;
@@ -4022,7 +3977,7 @@ pub const MOUSE_SPEED_BOX_HEIGHT: ::core::ffi::c_int = 9 as ::core::ffi::c_int;
 #[repr(C)]
 pub struct stdc_wad_file_t {
     pub wad: wad_file_t,
-    pub fstream: *mut FILE,
+    pub fstream: usize,
 }
 #[derive(Copy, Clone)]
 #[repr(C, packed)]

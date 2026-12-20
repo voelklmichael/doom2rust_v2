@@ -2,21 +2,8 @@ use crate::types::*;
 use crate::src::r_draw::{R_VideoErase};
 use crate::src::v_video::{V_DrawPatchDirect};
 use crate::src::game::{GameState};
-extern "C" {
-    fn __ctype_toupper_loc() -> *mut *const __int32_t;
-}
-#[inline]
-unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int {
-    return if __c >= -(128 as ::core::ffi::c_int) && __c < 256 as ::core::ffi::c_int {
-        *(*__ctype_toupper_loc()).offset(__c as isize) as ::core::ffi::c_int
-    } else {
-        __c
-    };
-}
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 0x7f as ::core::ffi::c_int;
-#[no_mangle]
-pub unsafe extern "C" fn HUlib_init() {}
 #[no_mangle]
 pub unsafe extern "C" fn HUlib_clearTextLine(mut t: *mut hu_textline_t) {
     (*t).len = 0 as ::core::ffi::c_int;
@@ -73,27 +60,7 @@ pub unsafe extern "C" fn HUlib_drawTextLine(g: &mut GameState, mut l: *mut hu_te
     x = (*l).x;
     i = 0 as ::core::ffi::c_int;
     while i < (*l).len {
-        c = ({
-            let mut __res: ::core::ffi::c_int = 0;
-            if ::core::mem::size_of::<::core::ffi::c_int>() as usize > 1 as usize {
-                if 0 != 0 {
-                    let mut __c: ::core::ffi::c_int = (*l).l[i as usize] as ::core::ffi::c_int;
-                    __res =
-                        (if __c < -(128 as ::core::ffi::c_int) || __c > 255 as ::core::ffi::c_int {
-                            __c as __int32_t
-                        } else {
-                            *(*__ctype_toupper_loc()).offset(__c as isize)
-                        }) as ::core::ffi::c_int;
-                } else {
-                    __res = toupper((*l).l[i as usize] as ::core::ffi::c_int);
-                }
-            } else {
-                __res = *(*__ctype_toupper_loc())
-                    .offset((*l).l[i as usize] as ::core::ffi::c_int as isize)
-                    as ::core::ffi::c_int;
-            }
-            __res
-        }) as ::core::ffi::c_uchar;
+        c = crate::src::cstr::toupper((*l).l[i as usize] as ::core::ffi::c_int) as ::core::ffi::c_uchar;
         if c as ::core::ffi::c_int != ' ' as i32
             && c as ::core::ffi::c_int >= (*l).sc
             && c as ::core::ffi::c_int <= '_' as i32
@@ -279,52 +246,16 @@ pub unsafe extern "C" fn HUlib_delCharFromIText(mut it: *mut hu_itext_t) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn HUlib_eraseLineFromIText(mut it: *mut hu_itext_t) {
-    while (*it).lm != (*it).l.len {
-        HUlib_delCharFromTextLine(&raw mut (*it).l);
-    }
-}
-#[no_mangle]
 pub unsafe extern "C" fn HUlib_resetIText(mut it: *mut hu_itext_t) {
     (*it).lm = 0 as ::core::ffi::c_int;
     HUlib_clearTextLine(&raw mut (*it).l);
-}
-#[no_mangle]
-pub unsafe extern "C" fn HUlib_addPrefixToIText(
-    mut it: *mut hu_itext_t,
-    mut str: *mut ::core::ffi::c_char,
-) {
-    while *str != 0 {
-        let fresh3 = str;
-        str = str.offset(1);
-        HUlib_addCharToTextLine(&raw mut (*it).l, *fresh3);
-    }
-    (*it).lm = (*it).l.len;
 }
 #[no_mangle]
 pub unsafe extern "C" fn HUlib_keyInIText(
     mut it: *mut hu_itext_t,
     mut ch: ::core::ffi::c_uchar,
 ) -> boolean {
-    ch = ({
-        let mut __res: ::core::ffi::c_int = 0;
-        if ::core::mem::size_of::<::core::ffi::c_uchar>() as usize > 1 as usize {
-            if 0 != 0 {
-                let mut __c: ::core::ffi::c_int = ch as ::core::ffi::c_int;
-                __res = (if __c < -(128 as ::core::ffi::c_int) || __c > 255 as ::core::ffi::c_int {
-                    __c as __int32_t
-                } else {
-                    *(*__ctype_toupper_loc()).offset(__c as isize)
-                }) as ::core::ffi::c_int;
-            } else {
-                __res = toupper(ch as ::core::ffi::c_int);
-            }
-        } else {
-            __res = *(*__ctype_toupper_loc()).offset(ch as ::core::ffi::c_int as isize)
-                as ::core::ffi::c_int;
-        }
-        __res
-    }) as ::core::ffi::c_uchar;
+    ch = crate::src::cstr::toupper(ch as ::core::ffi::c_int) as ::core::ffi::c_uchar;
     if ch as ::core::ffi::c_int >= ' ' as i32 && ch as ::core::ffi::c_int <= '_' as i32 {
         HUlib_addCharToTextLine(&raw mut (*it).l, ch as ::core::ffi::c_char);
     } else if ch as ::core::ffi::c_int == KEY_BACKSPACE {

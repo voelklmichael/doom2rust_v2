@@ -8,9 +8,6 @@ use crate::src::m_misc::{M_StringCopy};
 use crate::src::w_checksum::{W_Checksum};
 use crate::src::w_wad::{W_CheckNumForName};
 use crate::src::game::{GameState};
-extern "C" {
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
-}
 unsafe extern "C" fn PlayerQuitGame(g: &mut GameState, mut player: *mut player_t) {
     static mut exitmsg: [::core::ffi::c_char; 80] = [0; 80];
     let mut player_num: ::core::ffi::c_uint = 0;
@@ -59,10 +56,7 @@ unsafe extern "C" fn LoadGameSettings(g: &mut GameState, mut settings: *mut net_
     g.g_game.timelimit = (*settings).timelimit;
     g.g_game.consoleplayer = (*settings).consoleplayer;
     if g.g_game.lowres_turn != 0 {
-        printf(
-            b"NOTE: Turning resolution is reduced; this is probably because there is a client recording a Vanilla demo.\n\0"
-                as *const u8 as *const ::core::ffi::c_char,
-        );
+        ::std::print!("NOTE: Turning resolution is reduced; this is probably because there is a client recording a Vanilla demo.\n");
     }
     i = 0 as ::core::ffi::c_uint;
     while i < MAXPLAYERS as ::core::ffi::c_uint {
@@ -82,42 +76,28 @@ unsafe extern "C" fn SaveGameSettings(g: &mut GameState, mut settings: *mut net_
     (*settings).fast_monsters = g.d_main.fastparm as ::core::ffi::c_int;
     (*settings).respawn_monsters = g.d_main.respawnparm as ::core::ffi::c_int;
     (*settings).timelimit = g.g_game.timelimit;
-    (*settings).lowres_turn = (M_CheckParm(g, 
-        b"-record\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) > 0 as ::core::ffi::c_int
-        && M_CheckParm(g, 
-            b"-longtics\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        ) == 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+    (*settings).lowres_turn = (M_CheckParm(g, "-record") > 0 as ::core::ffi::c_int
+        && M_CheckParm(g, "-longtics") == 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
 }
 unsafe extern "C" fn InitConnectData(g: &mut GameState, mut connect_data: *mut net_connect_data_t) {
     (*connect_data).max_players = MAXPLAYERS;
     (*connect_data).drone = false_0;
-    if M_CheckParm(g, 
-        b"-left\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) > 0 as ::core::ffi::c_int
+    if M_CheckParm(g, "-left") > 0 as ::core::ffi::c_int
     {
         g.r_main.viewangleoffset = ANG90;
         (*connect_data).drone = true_0;
     }
-    if M_CheckParm(g, 
-        b"-right\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) > 0 as ::core::ffi::c_int
+    if M_CheckParm(g, "-right") > 0 as ::core::ffi::c_int
     {
         g.r_main.viewangleoffset = ANG270 as ::core::ffi::c_int;
         (*connect_data).drone = true_0;
     }
     (*connect_data).gamemode = g.doomstat.gamemode as ::core::ffi::c_int;
     (*connect_data).gamemission = g.doomstat.gamemission as ::core::ffi::c_int;
-    (*connect_data).lowres_turn = (M_CheckParm(g, 
-        b"-record\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) > 0 as ::core::ffi::c_int
-        && M_CheckParm(g, 
-            b"-longtics\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        ) == 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+    (*connect_data).lowres_turn = (M_CheckParm(g, "-record") > 0 as ::core::ffi::c_int
+        && M_CheckParm(g, "-longtics") == 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
     W_Checksum(g, &raw mut (*connect_data).wad_sha1sum as *mut byte);
-    (*connect_data).is_freedoom = (W_CheckNumForName(g, 
-        b"FREEDOOM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+    (*connect_data).is_freedoom = (W_CheckNumForName(g, "FREEDOOM") >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_ConnectNetGame(g: &mut GameState) {
@@ -134,9 +114,7 @@ pub unsafe extern "C" fn D_ConnectNetGame(g: &mut GameState) {
     };
     InitConnectData(g, &raw mut connect_data);
     g.g_game.netgame = D_InitNetGame(g, &raw mut connect_data);
-    if M_CheckParm(g, 
-        b"-solo-net\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) > 0 as ::core::ffi::c_int
+    if M_CheckParm(g, "-solo-net") > 0 as ::core::ffi::c_int
     {
         g.g_game.netgame = true_0 as boolean;
     }
@@ -170,39 +148,19 @@ pub unsafe extern "C" fn D_CheckNetGame(g: &mut GameState) {
     SaveGameSettings(g, &raw mut settings);
     D_StartNetGame(g, &raw mut settings, None);
     LoadGameSettings(g, &raw mut settings);
-    printf(
-        b"startskill %i  deathmatch: %i  startmap: %i  startepisode: %i\n\0" as *const u8
-            as *const ::core::ffi::c_char,
-        g.d_main.startskill as ::core::ffi::c_int,
-        g.g_game.deathmatch,
-        g.d_main.startmap,
-        g.d_main.startepisode,
-    );
-    printf(
-        b"player %i of %i (%i nodes)\n\0" as *const u8 as *const ::core::ffi::c_char,
-        g.g_game.consoleplayer + 1 as ::core::ffi::c_int,
-        settings.num_players,
-        settings.num_players,
-    );
+    ::std::print!("startskill {} deathmatch: {} startmap: {} startepisode: {}\n", g.d_main.startskill as ::core::ffi::c_int, g.g_game.deathmatch, g.d_main.startmap, g.d_main.startepisode);
+    ::std::print!("player {} of {} ({} nodes)\n", g.g_game.consoleplayer + 1 as ::core::ffi::c_int, settings.num_players, settings.num_players);
     if g.g_game.timelimit > 0 as ::core::ffi::c_int && g.g_game.deathmatch != 0 {
         if g.g_game.timelimit == 20 as ::core::ffi::c_int
-            && M_CheckParm(g, 
-                b"-avg\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            ) != 0
+            && M_CheckParm(g, "-avg") != 0
         {
-            printf(
-                b"Austin Virtual Gaming: Levels will end after 20 minutes\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-            );
+            ::std::print!("Austin Virtual Gaming: Levels will end after 20 minutes\n");
         } else {
-            printf(
-                b"Levels will end after %d minute\0" as *const u8 as *const ::core::ffi::c_char,
-                g.g_game.timelimit,
-            );
+            ::std::print!("Levels will end after {} minute", g.g_game.timelimit);
             if g.g_game.timelimit > 1 as ::core::ffi::c_int {
-                printf(b"s\0" as *const u8 as *const ::core::ffi::c_char);
+                ::std::print!("s");
             }
-            printf(b".\n\0" as *const u8 as *const ::core::ffi::c_char);
+            ::std::print!(".\n");
         }
     }
 }

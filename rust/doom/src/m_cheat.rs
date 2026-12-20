@@ -1,23 +1,15 @@
 use crate::types::*;
-extern "C" {
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
-}
 #[no_mangle]
 pub unsafe extern "C" fn cht_CheckCheat(
     mut cht: *mut cheatseq_t,
     mut key: ::core::ffi::c_char,
 ) -> ::core::ffi::c_int {
     if (*cht).parameter_chars > 0 as ::core::ffi::c_int
-        && strlen(&raw mut (*cht).sequence as *mut ::core::ffi::c_char) < (*cht).sequence_len
+        && crate::src::cstr::strlen(&raw mut (*cht).sequence as *mut ::core::ffi::c_char) < (*cht).sequence_len
     {
         return false_0;
     }
-    if (*cht).chars_read < strlen(&raw mut (*cht).sequence as *mut ::core::ffi::c_char) {
+    if (*cht).chars_read < crate::src::cstr::strlen(&raw mut (*cht).sequence as *mut ::core::ffi::c_char) {
         if key as ::core::ffi::c_int
             == (*cht).sequence[(*cht).chars_read as usize] as ::core::ffi::c_int
         {
@@ -30,7 +22,7 @@ pub unsafe extern "C" fn cht_CheckCheat(
         (*cht).parameter_buf[(*cht).param_chars_read as usize] = key;
         (*cht).param_chars_read += 1;
     }
-    if (*cht).chars_read >= strlen(&raw mut (*cht).sequence as *mut ::core::ffi::c_char)
+    if (*cht).chars_read >= crate::src::cstr::strlen(&raw mut (*cht).sequence as *mut ::core::ffi::c_char)
         && (*cht).param_chars_read >= (*cht).parameter_chars
     {
         (*cht).param_chars_read = 0 as ::core::ffi::c_int;
@@ -44,9 +36,5 @@ pub unsafe extern "C" fn cht_GetParam(
     mut cht: *mut cheatseq_t,
     mut buffer: *mut ::core::ffi::c_char,
 ) {
-    memcpy(
-        buffer as *mut ::core::ffi::c_void,
-        &raw mut (*cht).parameter_buf as *mut ::core::ffi::c_char as *const ::core::ffi::c_void,
-        (*cht).parameter_chars as size_t,
-    );
+    ::core::ptr::copy_nonoverlapping((&raw mut (*cht).parameter_buf as *mut ::core::ffi::c_char as *const ::core::ffi::c_void) as *const u8, (buffer as *mut ::core::ffi::c_void) as *mut u8, ((*cht).parameter_chars as size_t) as usize);
 }

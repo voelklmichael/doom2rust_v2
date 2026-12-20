@@ -1,63 +1,12 @@
 use crate::types::*;
 use crate::src::m_argv::{M_CheckParmWithArgs, M_ParmExists};
-use crate::src::m_misc::{M_StrToInt, M_snprintf, M_vsnprintf};
+use crate::src::m_misc::{M_StrToInt};
 use crate::src::game::{GameState};
-extern "C" {
-    fn strtol(
-        __nptr: *const ::core::ffi::c_char,
-        __endptr: *mut *mut ::core::ffi::c_char,
-        __base: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_long;
-    fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
-    fn free(__ptr: *mut ::core::ffi::c_void);
-    fn exit(__status: ::core::ffi::c_int) -> !;
-    fn system(__command: *const ::core::ffi::c_char) -> ::core::ffi::c_int;
-    static mut stdout: *mut FILE;
-    static mut stderr: *mut FILE;
-    fn fflush(__stream: *mut FILE) -> ::core::ffi::c_int;
-    fn fprintf(
-        __stream: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
-    fn vfprintf(
-        __s: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        __arg: ::core::ffi::VaList,
-    ) -> ::core::ffi::c_int;
-    fn putc(__c: ::core::ffi::c_int, __stream: *mut FILE) -> ::core::ffi::c_int;
-    fn puts(__s: *const ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn strchr(__s: *const ::core::ffi::c_char, __c: ::core::ffi::c_int)
-        -> *mut ::core::ffi::c_char;
-    fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
-    fn strcasecmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-}
-#[inline]
-unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
-    return strtol(
-        __nptr,
-        NULL as *mut *mut ::core::ffi::c_char,
-        10 as ::core::ffi::c_int,
-    ) as ::core::ffi::c_int;
-}
-#[inline]
-unsafe extern "C" fn putchar(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int {
-    return putc(__c, stdout);
-}
 #[no_mangle]
 pub unsafe extern "C" fn I_AtExit(g: &mut GameState, mut func: atexit_func_t, mut run_on_error: boolean) {
     let mut entry: *mut atexit_listentry_t = ::core::ptr::null_mut::<atexit_listentry_t>();
     entry =
-        malloc(::core::mem::size_of::<atexit_listentry_t>() as size_t) as *mut atexit_listentry_t;
+        crate::src::cstr::malloc(::core::mem::size_of::<atexit_listentry_t>() as size_t) as *mut atexit_listentry_t;
     (*entry).func = func;
     (*entry).run_on_error = run_on_error;
     (*entry).next = g.i_system.exit_funcs;
@@ -79,14 +28,10 @@ unsafe extern "C" fn AutoAllocMemory(g: &mut GameState,
     zonemem = ::core::ptr::null_mut::<byte>();
     while zonemem.is_null() {
         if default_ram < min_ram {
-            I_Error(g, 
-                b"Unable to allocate %i MiB of RAM for zone\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-                default_ram,
-            );
+            I_Error(g, &::std::format!("Unable to allocate {} MiB of RAM for zone", default_ram));
         }
         *size = default_ram * 1024 as ::core::ffi::c_int * 1024 as ::core::ffi::c_int;
-        zonemem = malloc(*size as size_t) as *mut byte;
+        zonemem = crate::src::cstr::malloc(*size as size_t) as *mut byte;
         if zonemem.is_null() {
             default_ram -= 1 as ::core::ffi::c_int;
         }
@@ -99,56 +44,46 @@ pub unsafe extern "C" fn I_ZoneBase(g: &mut GameState, mut size: *mut ::core::ff
     let mut min_ram: ::core::ffi::c_int = 0;
     let mut default_ram: ::core::ffi::c_int = 0;
     let mut p: ::core::ffi::c_int = 0;
-    p = M_CheckParmWithArgs(g, 
-        b"-mb\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    p = M_CheckParmWithArgs(g, "-mb", 1 as ::core::ffi::c_int);
     if p > 0 as ::core::ffi::c_int {
-        default_ram = atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+        default_ram = crate::src::cstr::atoi(g.m_argv.arg((p + 1 as ::core::ffi::c_int)));
         min_ram = default_ram;
     } else {
         default_ram = DEFAULT_RAM;
         min_ram = MIN_RAM;
     }
     zonemem = AutoAllocMemory(g, size, default_ram, min_ram);
-    printf(
-        b"zone memory: %p, %x allocated for zone\n\0" as *const u8 as *const ::core::ffi::c_char,
-        zonemem,
-        *size,
-    );
+    ::std::print!("zone memory: {:p}, {:x} allocated for zone\n", zonemem, *size);
     return zonemem;
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_PrintBanner(mut msg: *mut ::core::ffi::c_char) {
+pub fn I_PrintBanner(msg: &str) {
     let mut i: ::core::ffi::c_int = 0;
     let mut spaces: ::core::ffi::c_int =
-        (35 as size_t).wrapping_sub(strlen(msg).wrapping_div(2 as size_t)) as ::core::ffi::c_int;
+        (35 as size_t).wrapping_sub((msg.len() as size_t).wrapping_div(2 as size_t)) as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < spaces {
-        putchar(' ' as i32);
+        ::std::print!(" ");
         i += 1;
     }
-    puts(msg);
+    ::std::println!("{}", msg);
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_PrintDivider() {
+pub fn I_PrintDivider() {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < 75 as ::core::ffi::c_int {
-        putchar('=' as i32);
+        ::std::print!("=");
         i += 1;
     }
-    putchar('\n' as i32);
+    ::std::println!();
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_PrintStartupBanner(mut gamedescription: *mut ::core::ffi::c_char) {
+pub fn I_PrintStartupBanner(gamedescription: &str) {
     I_PrintDivider();
     I_PrintBanner(gamedescription);
     I_PrintDivider();
-    printf(
-        b" Doom Generic is free software, covered by the GNU General Public\n License.  There is NO warranty; not even for MERCHANTABILITY or FITNESS\n FOR A PARTICULAR PURPOSE. You are welcome to change and distribute\n copies under certain conditions. See the source for more information.\n\0"
-            as *const u8 as *const ::core::ffi::c_char,
-    );
+    ::std::print!(" Doom Generic is free software, covered by the GNU General Public\n License. There is NO warranty; not even for MERCHANTABILITY or FITNESS\n FOR A PARTICULAR PURPOSE. You are welcome to change and distribute\n copies under certain conditions. See the source for more information.\n");
     I_PrintDivider();
 }
 #[no_mangle]
@@ -164,116 +99,47 @@ pub unsafe extern "C" fn I_Quit(g: &mut GameState) {
         entry = (*entry).next;
     }
 }
-unsafe extern "C" fn ZenityAvailable() -> ::core::ffi::c_int {
-    return (system(
-        b"/usr/bin/zenity --help >/dev/null 2>&1\0" as *const u8 as *const ::core::ffi::c_char,
-    ) == 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
-}
-unsafe extern "C" fn EscapeShellString(
-    mut string: *mut ::core::ffi::c_char,
-) -> *mut ::core::ffi::c_char {
-    let mut result: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut r: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut s: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    result = malloc(
-        strlen(string)
-            .wrapping_mul(2 as size_t)
-            .wrapping_add(3 as size_t),
-    ) as *mut ::core::ffi::c_char;
-    r = result;
-    *r = '"' as i32 as ::core::ffi::c_char;
-    r = r.offset(1);
-    s = string;
-    while *s as ::core::ffi::c_int != '\0' as i32 {
-        if !strchr(
-            b"$`\\!\0" as *const u8 as *const ::core::ffi::c_char,
-            *s as ::core::ffi::c_int,
-        )
-        .is_null()
-        {
-            *r = '\\' as i32 as ::core::ffi::c_char;
-            r = r.offset(1);
-        }
-        *r = *s;
-        r = r.offset(1);
-        s = s.offset(1);
+/// Show `message` in a zenity error dialog if zenity is installed; returns its exit status.
+fn ZenityErrorBox(message: &str) -> ::core::ffi::c_int {
+    let zenity = ::std::path::Path::new("/usr/bin/zenity");
+    if !zenity.exists() {
+        return 0;
     }
-    *r = '"' as i32 as ::core::ffi::c_char;
-    r = r.offset(1);
-    *r = '\0' as i32 as ::core::ffi::c_char;
-    return result;
+    ::std::process::Command::new(zenity)
+        .arg("--error")
+        .arg(::std::format!("--text={}", message))
+        .stdout(::std::process::Stdio::null())
+        .stderr(::std::process::Stdio::null())
+        .status()
+        .map_or(-1, |s| s.code().unwrap_or(-1))
 }
-unsafe extern "C" fn ZenityErrorBox(mut message: *mut ::core::ffi::c_char) -> ::core::ffi::c_int {
-    let mut result: ::core::ffi::c_int = 0;
-    let mut escaped_message: *mut ::core::ffi::c_char =
-        ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut errorboxpath: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    static mut errorboxpath_size: size_t = 0;
-    if ZenityAvailable() == 0 {
-        return 0 as ::core::ffi::c_int;
-    }
-    escaped_message = EscapeShellString(message);
-    errorboxpath_size = strlen(ZENITY_BINARY.as_ptr())
-        .wrapping_add(strlen(escaped_message))
-        .wrapping_add(19 as size_t);
-    errorboxpath = malloc(errorboxpath_size) as *mut ::core::ffi::c_char;
-    M_snprintf(
-        errorboxpath,
-        errorboxpath_size,
-        b"%s --error --text=%s\0" as *const u8 as *const ::core::ffi::c_char,
-        ZENITY_BINARY.as_ptr(),
-        escaped_message,
-    );
-    result = system(errorboxpath);
-    free(errorboxpath as *mut ::core::ffi::c_void);
-    free(escaped_message as *mut ::core::ffi::c_void);
-    return result;
-}
-#[no_mangle]
-pub unsafe extern "C" fn I_Error(g: &mut GameState, mut error: *mut ::core::ffi::c_char, mut args: ...) {
-    let mut msgbuf: [::core::ffi::c_char; 512] = [0; 512];
-    let mut argptr: ::core::ffi::VaListImpl;
-    let mut entry: *mut atexit_listentry_t = ::core::ptr::null_mut::<atexit_listentry_t>();
-    let mut exit_gui_popup: boolean = 0;
+pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
+    use ::std::io::Write;
     if g.i_system.already_quitting != 0 {
-        fprintf(
-            stderr,
-            b"Warning: recursive call to I_Error detected.\n\0" as *const u8
-                as *const ::core::ffi::c_char,
-        );
+        ::std::eprint!("Warning: recursive call to I_Error detected.\n");
     } else {
         g.i_system.already_quitting = true_0 as boolean;
     }
-    argptr = args.clone();
-    vfprintf(stderr, error, argptr.as_va_list());
-    fprintf(stderr, b"\n\n\0" as *const u8 as *const ::core::ffi::c_char);
-    fflush(stderr);
-    argptr = args.clone();
-    memset(
-        &raw mut msgbuf as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[::core::ffi::c_char; 512]>() as size_t,
-    );
-    M_vsnprintf(
-        &raw mut msgbuf as *mut ::core::ffi::c_char,
-        ::core::mem::size_of::<[::core::ffi::c_char; 512]>() as size_t,
-        error,
-        argptr.as_va_list(),
-    );
-    entry = g.i_system.exit_funcs;
-    while !entry.is_null() {
-        if (*entry).run_on_error != 0 {
-            (*entry).func.expect("non-null function pointer")(g);
+    ::std::eprint!("{}\n\n", msg);
+    let _ = ::std::io::stderr().flush();
+    let _ = ::std::io::stdout().flush();
+    unsafe {
+        let mut entry = g.i_system.exit_funcs;
+        while !entry.is_null() {
+            if (*entry).run_on_error != 0 {
+                (*entry).func.expect("non-null function pointer")(g);
+            }
+            entry = (*entry).next;
         }
-        entry = (*entry).next;
+        let exit_gui_popup = crate::src::m_argv::M_ParmExists(g, "-nogui") == 0;
+        if exit_gui_popup && I_ConsoleStdout() == 0 {
+            // C truncated the popup text to the 512 byte msgbuf.
+            let mut end = msg.len().min(511);
+            while !msg.is_char_boundary(end) { end -= 1; }
+            ZenityErrorBox(&msg[..end]);
+        }
     }
-    exit_gui_popup = (M_ParmExists(g, 
-        b"-nogui\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) == 0) as ::core::ffi::c_int as boolean;
-    if exit_gui_popup != 0 && I_ConsoleStdout() == 0 {
-        ZenityErrorBox(&raw mut msgbuf as *mut ::core::ffi::c_char);
-    }
-    exit(-(1 as ::core::ffi::c_int));
+    ::std::process::exit(-1)
 }
 static mut mem_dump_dos622: [::core::ffi::c_uchar; 10] = [
     0x57 as ::core::ffi::c_int as ::core::ffi::c_uchar,
@@ -302,26 +168,23 @@ pub unsafe extern "C" fn I_GetMemoryValue(g: &mut GameState,
         let mut val: ::core::ffi::c_int = 0;
         firsttime = false_0 as boolean;
         i = 0 as ::core::ffi::c_int;
-        p = M_CheckParmWithArgs(g, 
-            b"-setmem\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            1 as ::core::ffi::c_int,
-        );
+        p = M_CheckParmWithArgs(g, "-setmem", 1 as ::core::ffi::c_int);
         if p > 0 as ::core::ffi::c_int {
-            if strcasecmp(
-                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+            if crate::src::cstr::strcasecmp(
+                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
                 b"dos622\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
             {
                 dos_mem_dump = &raw const mem_dump_dos622 as *const ::core::ffi::c_uchar;
             }
-            if strcasecmp(
-                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+            if crate::src::cstr::strcasecmp(
+                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
                 b"dos71\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
             {
                 dos_mem_dump = &raw const g.i_system.mem_dump_win98 as *const ::core::ffi::c_uchar;
-            } else if strcasecmp(
-                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+            } else if crate::src::cstr::strcasecmp(
+                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
                 b"dosbox\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
             {
@@ -331,13 +194,13 @@ pub unsafe extern "C" fn I_GetMemoryValue(g: &mut GameState,
                 while i < DOS_MEM_DUMP_SIZE {
                     p += 1;
                     if p >= g.m_argv.myargc
-                        || *(*g.m_argv.myargv.offset(p as isize)).offset(0 as ::core::ffi::c_int as isize)
+                        || *(g.m_argv.arg(p)).offset(0 as ::core::ffi::c_int as isize)
                             as ::core::ffi::c_int
                             == '-' as i32
                     {
                         break;
                     }
-                    M_StrToInt(*g.m_argv.myargv.offset(p as isize), &raw mut val);
+                    M_StrToInt(g.m_argv.arg(p), &raw mut val);
                     let fresh0 = i;
                     i = i + 1;
                     g.i_system.mem_dump_custom[fresh0 as usize] = val as ::core::ffi::c_uchar;

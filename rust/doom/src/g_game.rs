@@ -8,7 +8,7 @@ use crate::src::i_timer::{I_GetTime};
 use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs};
 use crate::src::m_controls::{key_weapon1, key_weapon2, key_weapon3, key_weapon4, key_weapon5, key_weapon6, key_weapon7, key_weapon8};
 use crate::src::m_menu::{M_StartControlPanel};
-use crate::src::m_misc::{M_StringCopy, M_TempFile, M_WriteFile, M_snprintf};
+use crate::src::m_misc::{M_StringCopy, M_TempFile, M_WriteFile};
 use crate::src::m_random::{M_ClearRandom, P_Random};
 use crate::src::p_map::{P_CheckPosition};
 use crate::src::p_mobj::{P_RemoveMobj, P_SpawnMobj, P_SpawnPlayer};
@@ -26,45 +26,6 @@ use crate::src::w_wad::{W_CacheLumpName, W_CheckNumForName, W_ReleaseLumpName};
 use crate::src::wi_stuff::{WI_End, WI_Start, WI_Ticker};
 use crate::src::z_zone::{Z_CheckHeap, Z_Free, Z_Malloc};
 use crate::src::game::GameState;
-extern "C" {
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
-    fn strtol(
-        __nptr: *const ::core::ffi::c_char,
-        __endptr: *mut *mut ::core::ffi::c_char,
-        __base: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_long;
-    fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn remove(__filename: *const ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn rename(
-        __old: *const ::core::ffi::c_char,
-        __new: *const ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-    fn fclose(__stream: *mut FILE) -> ::core::ffi::c_int;
-    fn fopen(
-        __filename: *const ::core::ffi::c_char,
-        __modes: *const ::core::ffi::c_char,
-    ) -> *mut FILE;
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
-    fn ftell(__stream: *mut FILE) -> ::core::ffi::c_long;
-}
-#[inline]
-unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
-    return strtol(
-        __nptr,
-        NULL as *mut *mut ::core::ffi::c_char,
-        10 as ::core::ffi::c_int,
-    ) as ::core::ffi::c_int;
-}
 static mut weapon_keys: [*mut ::core::ffi::c_int; 8] = unsafe {
     [
         &raw const key_weapon1 as *mut ::core::ffi::c_int,
@@ -77,21 +38,6 @@ static mut weapon_keys: [*mut ::core::ffi::c_int; 8] = unsafe {
         &raw const key_weapon8 as *mut ::core::ffi::c_int,
     ]
 };
-#[no_mangle]
-pub unsafe extern "C" fn G_CmdChecksum(mut cmd: *mut ticcmd_t) -> ::core::ffi::c_int {
-    let mut i: size_t = 0;
-    let mut sum: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-    i = 0 as size_t;
-    while i
-        < (::core::mem::size_of::<ticcmd_t>() as usize)
-            .wrapping_div(4 as usize)
-            .wrapping_sub(1 as usize)
-    {
-        sum += *(cmd as *mut ::core::ffi::c_int).offset(i as isize);
-        i = i.wrapping_add(1);
-    }
-    return sum;
-}
 unsafe extern "C" fn WeaponSelectable(g: &mut GameState, mut weapon: weapontype_t) -> boolean {
     if weapon as ::core::ffi::c_uint == wp_supershotgun as ::core::ffi::c_int as ::core::ffi::c_uint
         && (if g.doomstat.gamemission as ::core::ffi::c_uint
@@ -179,11 +125,7 @@ pub unsafe extern "C" fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t
     let mut tspeed: ::core::ffi::c_int = 0;
     let mut forward: ::core::ffi::c_int = 0;
     let mut side: ::core::ffi::c_int = 0;
-    memset(
-        cmd as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<ticcmd_t>() as size_t,
-    );
+    ::core::ptr::write_bytes((cmd as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<ticcmd_t>() as size_t) as usize);
     (*cmd).consistancy = g.g_game.consistancy[g.g_game.consoleplayer as usize][(maketic % BACKUPTICS) as usize];
     strafe = (g.g_game.gamekeydown[g.m_controls.key_strafe as usize] != 0
         || *g.g_game.mousebuttons.offset(g.m_controls.mousebstrafe as isize) != 0
@@ -455,23 +397,15 @@ pub unsafe extern "C" fn G_DoLoadLevel(g: &mut GameState) {
         {
             g.g_game.players[i as usize].playerstate = PST_REBORN;
         }
-        memset(
-            &raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(i as isize)).frags
-                as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void,
-            0 as ::core::ffi::c_int,
-            ::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t,
-        );
+        ::core::ptr::write_bytes((&raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(i as isize)).frags
+                as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t) as usize);
         i += 1;
     }
     P_SetupLevel(g.alias(), g.g_game.gameepisode, g.g_game.gamemap, 0 as ::core::ffi::c_int, g.g_game.gameskill);
     g.g_game.displayplayer = g.g_game.consoleplayer;
     g.g_game.gameaction = ga_nothing;
     Z_CheckHeap(g);
-    memset(
-        &raw mut g.g_game.gamekeydown as *mut boolean as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[boolean; 256]>() as size_t,
-    );
+    ::core::ptr::write_bytes((&raw mut g.g_game.gamekeydown as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[boolean; 256]>() as size_t) as usize);
     g.g_game.joystrafemove = 0 as ::core::ffi::c_int;
     g.g_game.joyymove = g.g_game.joystrafemove;
     g.g_game.joyxmove = g.g_game.joyymove;
@@ -480,16 +414,8 @@ pub unsafe extern "C" fn G_DoLoadLevel(g: &mut GameState) {
     g.g_game.paused = false_0 as boolean;
     g.g_game.sendsave = g.g_game.paused;
     g.g_game.sendpause = g.g_game.sendsave;
-    memset(
-        &raw mut g.g_game.mousearray as *mut boolean as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[boolean; 9]>() as size_t,
-    );
-    memset(
-        &raw mut g.g_game.joyarray as *mut boolean as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[boolean; 21]>() as size_t,
-    );
+    ::core::ptr::write_bytes((&raw mut g.g_game.mousearray as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[boolean; 9]>() as size_t) as usize);
+    ::core::ptr::write_bytes((&raw mut g.g_game.joyarray as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[boolean; 21]>() as size_t) as usize);
     if g.g_game.testcontrols != 0 {
         g.g_game.players[g.g_game.consoleplayer as usize].message = b"Press escape to quit.\0" as *const u8
             as *const ::core::ffi::c_char
@@ -592,7 +518,7 @@ pub unsafe extern "C" fn G_Responder(g: &mut GameState, mut ev: *mut event_t) ->
         && (*ev).type_0 as ::core::ffi::c_uint
             == ev_mouse as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        g.g_game.testcontrols_mousespeed = abs((*ev).data2);
+        g.g_game.testcontrols_mousespeed = ((*ev).data2).wrapping_abs();
     }
     if (*ev).type_0 as ::core::ffi::c_uint
         == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -700,11 +626,7 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
     while i < MAXPLAYERS {
         if g.g_game.playeringame[i as usize] != 0 {
             cmd = &raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(i as isize)).cmd;
-            memcpy(
-                cmd as *mut ::core::ffi::c_void,
-                g.d_net.netcmds.offset(i as isize) as *mut ticcmd_t as *const ::core::ffi::c_void,
-                ::core::mem::size_of::<ticcmd_t>() as size_t,
-            );
+            ::core::ptr::copy_nonoverlapping((g.d_net.netcmds.offset(i as isize) as *mut ticcmd_t as *const ::core::ffi::c_void) as *const u8, (cmd as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<ticcmd_t>() as size_t) as usize);
             if g.g_game.demoplayback != 0 {
                 G_ReadDemoTiccmd(g, cmd);
             }
@@ -719,12 +641,7 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
                 && g.g_game.turbodetected[i as usize] != 0
             {
                 static mut turbomessage: [::core::ffi::c_char; 80] = [0; 80];
-                M_snprintf(
-                    &raw mut turbomessage as *mut ::core::ffi::c_char,
-                    ::core::mem::size_of::<[::core::ffi::c_char; 80]>() as size_t,
-                    b"%s is turbo!\0" as *const u8 as *const ::core::ffi::c_char,
-                    g.hu_stuff.player_names[i as usize],
-                );
+                crate::src::m_misc::M_snprintf_str(&raw mut turbomessage as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 80]>() as size_t, &::std::format!("{} is turbo!", ::std::ffi::CStr::from_ptr(g.hu_stuff.player_names[i as usize]).to_string_lossy()));
                 g.g_game.players[g.g_game.consoleplayer as usize].message =
                     &raw mut turbomessage as *mut ::core::ffi::c_char;
                 g.g_game.turbodetected[i as usize] = false_0 as boolean;
@@ -734,13 +651,7 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
                     && g.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int
                         != (*cmd).consistancy as ::core::ffi::c_int
                 {
-                    I_Error(g.alias(), 
-                        b"consistency failure (%i should be %i)\0" as *const u8
-                            as *const ::core::ffi::c_char
-                            as *mut ::core::ffi::c_char,
-                        (*cmd).consistancy as ::core::ffi::c_int,
-                        g.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int,
-                    );
+                    I_Error(g.alias(), &::std::format!("consistency failure ({} should be {})", (*cmd).consistancy as ::core::ffi::c_int, g.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int));
                 }
                 if !g.g_game.players[i as usize].mo.is_null() {
                     g.g_game.consistancy[i as usize][buf as usize] = (*g.g_game.players[i as usize].mo).x as byte;
@@ -816,23 +727,11 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
     };
 }
 #[no_mangle]
-pub unsafe extern "C" fn G_InitPlayer(g: &mut GameState, mut player: ::core::ffi::c_int) {
-    G_PlayerReborn(g, player);
-}
-#[no_mangle]
 pub unsafe extern "C" fn G_PlayerFinishLevel(g: &mut GameState, mut player: ::core::ffi::c_int) {
     let mut p: *mut player_t = ::core::ptr::null_mut::<player_t>();
     p = (&raw mut g.g_game.players as *mut player_t).offset(player as isize) as *mut player_t;
-    memset(
-        &raw mut (*p).powers as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[::core::ffi::c_int; 6]>() as size_t,
-    );
-    memset(
-        &raw mut (*p).cards as *mut boolean as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[boolean; 6]>() as size_t,
-    );
+    ::core::ptr::write_bytes((&raw mut (*p).powers as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_int; 6]>() as size_t) as usize);
+    ::core::ptr::write_bytes((&raw mut (*p).cards as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[boolean; 6]>() as size_t) as usize);
     (*(*p).mo).flags &= !(MF_SHADOW as ::core::ffi::c_int);
     (*p).extralight = 0 as ::core::ffi::c_int;
     (*p).fixedcolormap = 0 as ::core::ffi::c_int;
@@ -847,27 +746,15 @@ pub unsafe extern "C" fn G_PlayerReborn(g: &mut GameState, mut player: ::core::f
     let mut killcount: ::core::ffi::c_int = 0;
     let mut itemcount: ::core::ffi::c_int = 0;
     let mut secretcount: ::core::ffi::c_int = 0;
-    memcpy(
-        &raw mut frags as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void,
-        &raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(player as isize)).frags
-            as *mut ::core::ffi::c_int as *const ::core::ffi::c_void,
-        ::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t,
-    );
+    ::core::ptr::copy_nonoverlapping((&raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(player as isize)).frags
+            as *mut ::core::ffi::c_int as *const ::core::ffi::c_void) as *const u8, (&raw mut frags as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t) as usize);
     killcount = g.g_game.players[player as usize].killcount;
     itemcount = g.g_game.players[player as usize].itemcount;
     secretcount = g.g_game.players[player as usize].secretcount;
     p = (&raw mut g.g_game.players as *mut player_t).offset(player as isize) as *mut player_t;
-    memset(
-        p as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<player_t>() as size_t,
-    );
-    memcpy(
-        &raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(player as isize)).frags
-            as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void,
-        &raw mut frags as *mut ::core::ffi::c_int as *const ::core::ffi::c_void,
-        ::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t,
-    );
+    ::core::ptr::write_bytes((p as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<player_t>() as size_t) as usize);
+    ::core::ptr::copy_nonoverlapping((&raw mut frags as *mut ::core::ffi::c_int as *const ::core::ffi::c_void) as *const u8, (&raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(player as isize)).frags
+            as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t) as usize);
     g.g_game.players[player as usize].killcount = killcount;
     g.g_game.players[player as usize].itemcount = itemcount;
     g.g_game.players[player as usize].secretcount = secretcount;
@@ -946,11 +833,7 @@ pub unsafe extern "C" fn G_CheckSpot(g: &mut GameState,
             ya = g.tables.finesine[an as usize];
         }
         _ => {
-            I_Error(g, 
-                b"G_CheckSpot: unexpected angle %d\n\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char,
-                an,
-            );
+            I_Error(g, &::std::format!("G_CheckSpot: unexpected angle {}\n", an));
             ya = 0 as ::core::ffi::c_int as fixed_t;
             xa = ya;
         }
@@ -977,11 +860,7 @@ pub unsafe extern "C" fn G_DeathMatchSpawnPlayer(g: &mut GameState, mut playernu
     selections = g.p_setup.deathmatch_p.offset_from(&raw mut g.p_setup.deathmatchstarts as *mut mapthing_t)
         as ::core::ffi::c_long as ::core::ffi::c_int;
     if selections < 4 as ::core::ffi::c_int {
-        I_Error(g, 
-            b"Only %i deathmatch spots, 4 required\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            selections,
-        );
+        I_Error(g, &::std::format!("Only {} deathmatch spots, 4 required", selections));
     }
     j = 0 as ::core::ffi::c_int;
     while j < 20 as ::core::ffi::c_int {
@@ -1065,9 +944,7 @@ pub unsafe extern "C" fn G_ExitLevel(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn G_SecretExitLevel(g: &mut GameState) {
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
-        && W_CheckNumForName(g, 
-            b"map31\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        ) < 0 as ::core::ffi::c_int
+        && W_CheckNumForName(g, "map31") < 0 as ::core::ffi::c_int
     {
         g.g_game.secretexit = false_0 as boolean;
     } else {
@@ -1195,13 +1072,9 @@ pub unsafe extern "C" fn G_DoCompleted(g: &mut GameState) {
         g.g_game.wminfo.plyr[i as usize].sitems = g.g_game.players[i as usize].itemcount;
         g.g_game.wminfo.plyr[i as usize].ssecret = g.g_game.players[i as usize].secretcount;
         g.g_game.wminfo.plyr[i as usize].stime = g.p_tick.leveltime;
-        memcpy(
-            &raw mut (*(&raw mut g.g_game.wminfo.plyr as *mut wbplayerstruct_t).offset(i as isize)).frags
-                as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void,
-            &raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(i as isize)).frags
-                as *mut ::core::ffi::c_int as *const ::core::ffi::c_void,
-            ::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping((&raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(i as isize)).frags
+                as *mut ::core::ffi::c_int as *const ::core::ffi::c_void) as *const u8, (&raw mut (*(&raw mut g.g_game.wminfo.plyr as *mut wbplayerstruct_t).offset(i as isize)).frags
+                as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t) as usize);
         i += 1;
     }
     g.g_game.gamestate = GS_INTERMISSION;
@@ -1249,29 +1122,21 @@ pub unsafe extern "C" fn G_DoWorldDone(g: &mut GameState) {
     g.g_game.gameaction = ga_nothing;
     g.g_game.viewactive = true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_LoadGame(g: &mut GameState, mut name: *mut ::core::ffi::c_char) {
-    M_StringCopy(
-        &raw mut g.g_game.savename as *mut ::core::ffi::c_char,
-        name,
-        ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t,
-    );
+pub unsafe fn G_LoadGame(g: &mut GameState, name: &str) {
+    g.g_game.savename = name.to_string();
     g.g_game.gameaction = ga_loadgame;
 }
 #[no_mangle]
 pub unsafe extern "C" fn G_DoLoadGame(g: &mut GameState) {
     let mut savedleveltime: ::core::ffi::c_int = 0;
     g.g_game.gameaction = ga_nothing;
-    g.p_saveg.save_stream = fopen(
-        &raw mut g.g_game.savename as *mut ::core::ffi::c_char,
-        b"rb\0" as *const u8 as *const ::core::ffi::c_char,
-    ) as *mut FILE;
-    if g.p_saveg.save_stream.is_null() {
+    g.p_saveg.save_stream = crate::src::p_saveg::SaveStream::open_read(::std::path::Path::new(&g.g_game.savename));
+    if g.p_saveg.save_stream.is_none() {
         return;
     }
     g.p_saveg.savegame_error = false_0 as boolean;
     if P_ReadSaveGameHeader(g) == 0 {
-        fclose(g.p_saveg.save_stream);
+        g.p_saveg.save_stream.take();
         return;
     }
     savedleveltime = g.p_tick.leveltime;
@@ -1282,12 +1147,9 @@ pub unsafe extern "C" fn G_DoLoadGame(g: &mut GameState) {
     P_UnArchiveThinkers(g);
     P_UnArchiveSpecials(g);
     if P_ReadSaveGameEOF(g) == 0 {
-        I_Error(g, 
-            b"Bad savegame\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Bad savegame"));
     }
-    fclose(g.p_saveg.save_stream);
+    g.p_saveg.save_stream.take();
     if g.r_main.setsizeneeded != 0 {
         R_ExecuteSetViewSize(g);
     }
@@ -1308,36 +1170,17 @@ pub unsafe extern "C" fn G_SaveGame(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn G_DoSaveGame(g: &mut GameState) {
-    let mut savegame_file: *mut ::core::ffi::c_char =
-        ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut temp_savegame_file: *mut ::core::ffi::c_char =
-        ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut recovery_savegame_file: *mut ::core::ffi::c_char =
-        ::core::ptr::null_mut::<::core::ffi::c_char>();
-    recovery_savegame_file = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    temp_savegame_file = P_TempSaveGameFile(g);
-    savegame_file = P_SaveGameFile(g.alias(), g.g_game.savegameslot);
-    g.p_saveg.save_stream = fopen(
-        temp_savegame_file,
-        b"wb\0" as *const u8 as *const ::core::ffi::c_char,
-    ) as *mut FILE;
-    if g.p_saveg.save_stream.is_null() {
-        recovery_savegame_file = M_TempFile(g, 
-            b"recovery.dsg\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
-        g.p_saveg.save_stream = fopen(
-            recovery_savegame_file,
-            b"wb\0" as *const u8 as *const ::core::ffi::c_char,
-        ) as *mut FILE;
-        if g.p_saveg.save_stream.is_null() {
-            I_Error(g, 
-                b"Failed to open either '%s' or '%s' to write savegame.\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-                temp_savegame_file,
-                recovery_savegame_file,
-            );
+    let mut recovery_savegame_file: Option<String> = None;
+    let temp_savegame_file = P_TempSaveGameFile(g);
+    let savegame_file = P_SaveGameFile(g, g.g_game.savegameslot);
+    g.p_saveg.save_stream = crate::src::p_saveg::SaveStream::open_write(::std::path::Path::new(&temp_savegame_file));
+    if g.p_saveg.save_stream.is_none() {
+        let recovery = M_TempFile("recovery.dsg");
+        g.p_saveg.save_stream = crate::src::p_saveg::SaveStream::open_write(::std::path::Path::new(&recovery));
+        if g.p_saveg.save_stream.is_none() {
+            I_Error(g, &::std::format!("Failed to open either '{}' or '{}' to write savegame.", temp_savegame_file, recovery));
         }
+        recovery_savegame_file = Some(recovery);
     }
     g.p_saveg.savegame_error = false_0 as boolean;
     P_WriteSaveGameHeader(g.alias(), &raw mut g.g_game.savedescription as *mut ::core::ffi::c_char);
@@ -1346,23 +1189,17 @@ pub unsafe extern "C" fn G_DoSaveGame(g: &mut GameState) {
     P_ArchiveThinkers(g);
     P_ArchiveSpecials(g);
     P_WriteSaveGameEOF(g);
-    if g.g_game.vanilla_savegame_limit != 0 && ftell(g.p_saveg.save_stream) > SAVEGAMESIZE as ::core::ffi::c_long {
-        I_Error(g, 
-            b"Savegame buffer overrun\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+    if g.g_game.vanilla_savegame_limit != 0 && g.p_saveg.save_stream.as_ref().map_or(0, |s| s.tell()) as ::core::ffi::c_long > SAVEGAMESIZE as ::core::ffi::c_long {
+        I_Error(g, &::std::format!("Savegame buffer overrun"));
     }
-    fclose(g.p_saveg.save_stream);
-    if !recovery_savegame_file.is_null() {
-        I_Error(g, 
-            b"Failed to open savegame file '%s' for writing.\nBut your game has been saved to '%s' for recovery.\0"
-                as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            temp_savegame_file,
-            recovery_savegame_file,
-        );
+    if let Some(s) = g.p_saveg.save_stream.take() {
+        s.close();
     }
-    remove(savegame_file);
-    rename(temp_savegame_file, savegame_file);
+    if let Some(recovery) = &recovery_savegame_file {
+        I_Error(g, &::std::format!("Failed to open savegame file '{}' for writing.\nBut your game has been saved to '{}' for recovery.", temp_savegame_file, recovery));
+    }
+    let _ = ::std::fs::remove_file(&savegame_file);
+    let _ = ::std::fs::rename(&temp_savegame_file, &savegame_file);
     g.g_game.gameaction = ga_nothing;
     M_StringCopy(
         &raw mut g.g_game.savedescription as *mut ::core::ffi::c_char,
@@ -1574,11 +1411,7 @@ unsafe extern "C" fn IncreaseDemoBuffer(g: &mut GameState) {
     ) as *mut byte;
     new_demop =
         new_demobuffer.offset(g.g_game.demo_p.offset_from(g.g_game.demobuffer) as ::core::ffi::c_long as isize);
-    memcpy(
-        new_demobuffer as *mut ::core::ffi::c_void,
-        g.g_game.demobuffer as *const ::core::ffi::c_void,
-        current_length as size_t,
-    );
+    ::core::ptr::copy_nonoverlapping((g.g_game.demobuffer as *const ::core::ffi::c_void) as *const u8, (new_demobuffer as *mut ::core::ffi::c_void) as *mut u8, (current_length as size_t) as usize);
     Z_Free(g.alias(), g.g_game.demobuffer as *mut ::core::ffi::c_void);
     g.g_game.demobuffer = new_demobuffer;
     g.g_game.demo_p = new_demop;
@@ -1630,25 +1463,17 @@ pub unsafe extern "C" fn G_RecordDemo(g: &mut GameState, mut name: *mut ::core::
     let mut i: ::core::ffi::c_int = 0;
     let mut maxsize: ::core::ffi::c_int = 0;
     g.g_game.usergame = false_0 as boolean;
-    demoname_size = strlen(name).wrapping_add(5 as size_t);
+    demoname_size = crate::src::cstr::strlen(name).wrapping_add(5 as size_t);
     g.g_game.demoname = Z_Malloc(g, 
         demoname_size as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         NULL_0,
     ) as *mut ::core::ffi::c_char;
-    M_snprintf(
-        g.g_game.demoname,
-        demoname_size,
-        b"%s.lmp\0" as *const u8 as *const ::core::ffi::c_char,
-        name,
-    );
+    crate::src::m_misc::M_snprintf_str(g.g_game.demoname, demoname_size, &::std::format!("{}.lmp", ::std::ffi::CStr::from_ptr(name).to_string_lossy()));
     maxsize = 0x20000 as ::core::ffi::c_int;
-    i = M_CheckParmWithArgs(g, 
-        b"-maxdemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    i = M_CheckParmWithArgs(g, "-maxdemo", 1 as ::core::ffi::c_int);
     if i != 0 {
-        maxsize = atoi(*g.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize))
+        maxsize = crate::src::cstr::atoi(g.m_argv.arg((i + 1 as ::core::ffi::c_int)))
             * 1024 as ::core::ffi::c_int;
     }
     g.g_game.demobuffer = Z_Malloc(g, maxsize, PU_STATIC as ::core::ffi::c_int, NULL_0) as *mut byte;
@@ -1659,10 +1484,7 @@ pub unsafe extern "C" fn G_RecordDemo(g: &mut GameState, mut name: *mut ::core::
 pub unsafe extern "C" fn G_VanillaVersionCode(g: &mut GameState) -> ::core::ffi::c_int {
     match g.doomstat.gameversion as ::core::ffi::c_uint {
         0 => {
-            I_Error(g, 
-                b"Doom 1.2 does not have a version code!\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("Doom 1.2 does not have a version code!"));
         }
         1 => {}
         2 => return 107 as ::core::ffi::c_int,
@@ -1674,9 +1496,7 @@ pub unsafe extern "C" fn G_VanillaVersionCode(g: &mut GameState) -> ::core::ffi:
 #[no_mangle]
 pub unsafe extern "C" fn G_BeginRecording(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    g.g_game.longtics = (M_CheckParm(g, 
-        b"-longtics\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) != 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
+    g.g_game.longtics = (M_CheckParm(g, "-longtics") != 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
     g.g_game.lowres_turn = (g.g_game.longtics == 0) as ::core::ffi::c_int as boolean;
     g.g_game.demo_p = g.g_game.demobuffer;
     if g.g_game.longtics != 0 {
@@ -1760,13 +1580,7 @@ unsafe extern "C" fn DemoVersionDescription(
         return b"v1.0/v1.1/v1.2\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char;
     } else {
-        M_snprintf(
-            &raw mut resultbuf as *mut ::core::ffi::c_char,
-            ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t,
-            b"%i.%i (unknown)\0" as *const u8 as *const ::core::ffi::c_char,
-            version / 100 as ::core::ffi::c_int,
-            version % 100 as ::core::ffi::c_int,
-        );
+        crate::src::m_misc::M_snprintf_str(&raw mut resultbuf as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t, &::std::format!("{}.{} (unknown)", version / 100 as ::core::ffi::c_int, version % 100 as ::core::ffi::c_int));
         return &raw mut resultbuf as *mut ::core::ffi::c_char;
     };
 }
@@ -1778,7 +1592,7 @@ pub unsafe extern "C" fn G_DoPlayDemo(g: &mut GameState) {
     let mut map: ::core::ffi::c_int = 0;
     let mut demoversion: ::core::ffi::c_int = 0;
     g.g_game.gameaction = ga_nothing;
-    g.g_game.demo_p = W_CacheLumpName(g.alias(), g.g_game.defdemoname, PU_STATIC as ::core::ffi::c_int) as *mut byte;
+    g.g_game.demo_p = W_CacheLumpName(g.alias(), crate::src::cstr::as_str(g.g_game.defdemoname), PU_STATIC as ::core::ffi::c_int) as *mut byte;
     g.g_game.demobuffer = g.g_game.demo_p;
     let fresh24 = g.g_game.demo_p;
     g.g_game.demo_p = g.g_game.demo_p.offset(1);
@@ -1790,11 +1604,12 @@ pub unsafe extern "C" fn G_DoPlayDemo(g: &mut GameState) {
     } else {
         let mut message: *mut ::core::ffi::c_char = b"Demo is from a different game version!\n(read %i, should be %i)\n\n*** You may need to upgrade your version of Doom to v1.9. ***\n    See: https://www.doomworld.com/classicdoom/info/patches.php\n    This appears to be %s.\0"
             as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
-        printf(
-            message,
+        let _ = message;
+        ::std::print!(
+            "Demo is from a different game version!\n(read {}, should be {})\n\n*** You may need to upgrade your version of Doom to v1.9. ***\n    See: https://www.doomworld.com/classicdoom/info/patches.php\n    This appears to be {}.",
             demoversion,
             G_VanillaVersionCode(g),
-            DemoVersionDescription(demoversion),
+            ::core::ffi::CStr::from_ptr(DemoVersionDescription(demoversion)).to_string_lossy()
         );
     }
     let fresh25 = g.g_game.demo_p;
@@ -1829,12 +1644,8 @@ pub unsafe extern "C" fn G_DoPlayDemo(g: &mut GameState) {
         i += 1;
     }
     if g.g_game.playeringame[1 as ::core::ffi::c_int as usize] != 0
-        || M_CheckParm(g, 
-            b"-solo-net\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        ) > 0 as ::core::ffi::c_int
-        || M_CheckParm(g, 
-            b"-netdemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        ) > 0 as ::core::ffi::c_int
+        || M_CheckParm(g, "-solo-net") > 0 as ::core::ffi::c_int
+        || M_CheckParm(g, "-netdemo") > 0 as ::core::ffi::c_int
     {
         g.g_game.netgame = true_0 as boolean;
         g.g_game.netdemo = true_0 as boolean;
@@ -1848,9 +1659,7 @@ pub unsafe extern "C" fn G_DoPlayDemo(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn G_TimeDemo(g: &mut GameState, mut name: *mut ::core::ffi::c_char) {
-    g.g_game.nodrawers = M_CheckParm(g, 
-        b"-nodraw\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) as boolean;
+    g.g_game.nodrawers = M_CheckParm(g, "-nodraw") as boolean;
     g.g_game.timingdemo = true_0 as boolean;
     g.d_loop.singletics = true_0 as boolean;
     g.g_game.defdemoname = name;
@@ -1868,16 +1677,10 @@ pub unsafe extern "C" fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
             / realtics as ::core::ffi::c_float;
         g.g_game.timingdemo = false_0 as boolean;
         g.g_game.demoplayback = false_0 as boolean;
-        I_Error(g.alias(), 
-            b"timed %i gametics in %i realtics (%f fps)\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            g.d_loop.gametic,
-            realtics,
-            fps as ::core::ffi::c_double,
-        );
+        I_Error(g.alias(), &::std::format!("timed {} gametics in {} realtics ({:.6} fps)", g.d_loop.gametic, realtics, fps as ::core::ffi::c_double));
     }
     if g.g_game.demoplayback != 0 {
-        W_ReleaseLumpName(g.alias(), g.g_game.defdemoname);
+        W_ReleaseLumpName(g.alias(), crate::src::cstr::as_str(g.g_game.defdemoname));
         g.g_game.demoplayback = false_0 as boolean;
         g.g_game.netdemo = false_0 as boolean;
         g.g_game.netgame = false_0 as boolean;
@@ -1909,11 +1712,7 @@ pub unsafe extern "C" fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
         );
         Z_Free(g.alias(), g.g_game.demobuffer as *mut ::core::ffi::c_void);
         g.g_game.demorecording = false_0 as boolean;
-        I_Error(g.alias(), 
-            b"Demo %s recorded\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            g.g_game.demoname,
-        );
+        I_Error(g.alias(), &::std::format!("Demo {} recorded", ::std::ffi::CStr::from_ptr(g.g_game.demoname).to_string_lossy()));
     }
     return false_0 as boolean;
 }
@@ -1990,7 +1789,7 @@ pub struct GGameState {
     pub pars: [[::core::ffi::c_int; 10]; 4],
     pub cpars: [::core::ffi::c_int; 32],
     pub secretexit: boolean,
-    pub savename: [::core::ffi::c_char; 256],
+    pub savename: String,
     pub d_skill: skill_t,
     pub d_episode: ::core::ffi::c_int,
     pub d_map: ::core::ffi::c_int,
@@ -2252,7 +2051,7 @@ impl GGameState {
     30 as ::core::ffi::c_int,
 ],
             secretexit: 0,
-            savename: [0; 256],
+            savename: String::new(),
             d_skill: sk_baby,
             d_episode: 0,
             d_map: 0,

@@ -1,4 +1,23 @@
-# Deviations from vanilla Doom behaviour
+# Deviations from vanilla / C reference behaviour
 
-One bullet per deviation: file/function and why.
+One bullet per deviation: file/function, what changed, why. Oracle scenarios stay bit-identical.
 
+- `m_misc.rs::M_FileExists`: uses `File::open` / `is_dir` instead of `fopen("r")` + `errno == EISDIR` (same result for files and directories; no errno global).
+- `m_misc.rs::M_ReadFile`: reads the whole file with `std::fs::read` (no `ftell`/`fread` size race); error path is unchanged (`I_Error`).
+- `m_misc.rs::M_MakeDirectory`: `create_dir` (mode follows umask default 0o777 instead of explicit 0o755).
+- `m_fixed.rs`, `g_game.rs`: `abs()` -> `wrapping_abs()`; C `abs(INT_MIN)` is undefined behaviour, now it wraps.
+- `cstr.rs::strtol`: saturates like C; no `errno` is set.
+- `i_system.rs`/`d_main.rs`: `printf` output is written via Rust `print!` (stdout is line buffered by std rather than fully buffered by libc when redirected); text unchanged.
+- `p_saveg.rs::SaveStream` / `g_game.rs::G_DoSaveGame,G_DoLoadGame`: save games are read fully into memory and written from a memory buffer on close (instead of per-byte `fread`/`fwrite`); on-disk format identical. A failed write mid-save is no longer detected per byte.
+- `m_menu.rs::M_ReadSaveStrings`: reads via `std::fs`; same partial-read behaviour for short files.
+- `doomgeneric_headless.rs` (`DG_INPUT` parser, `DG_TRACE`, `DG_DUMP`): script lines are tokenised with `split_ascii_whitespace` instead of `sscanf("%ld %15s %63s")` (lines over 255 bytes are no longer split); file-open errors are printed as `path: <io error>` instead of `perror` text; the trace file is line-buffered.
+- `i_system.rs::I_Error`: now `fn I_Error(g, &str) -> !` (call sites use `format!`); popup runs `/usr/bin/zenity --error --text=<msg>` via `std::process::Command` (no shell, so the shell-escaping helper is gone); stdout is flushed before exit; exit status is still 255 (`-1`).
+- `g_game.rs::G_CheckDemoStatus`: timedemo `%f` printed as `{:.6}` (identical to C `%f`).
+- `m_config.rs::ParseIntParameter`, `m_misc.rs::M_StrToInt`, `cstr.rs::atof/sscanf_int`: hand-written scanners replace `sscanf`/`strtod` (decimal floats only; no hex-float/inf/nan; integer overflow wraps instead of the libc behaviour).
+- `m_misc.rs::M_StringJoin`: takes a slice instead of NULL-terminated varargs.
+- `v_video.rs::V_ScreenShot`, `d_main.rs::D_GetGameName`: data-driven printf formats are evaluated by `cstr::format_c` (supports `%d %i %s %%`, `-`/`0` flags, width) instead of libc `snprintf`.
+- Cargo: the `libc` crate dependency is removed (`intptr_t` -> `isize`, allocator on `std::alloc`).
+- `d_iwad.rs`: rewritten in safe Rust (`String`/`&str`); IWAD search dirs are `['.']` as before; `D_FindAllIWADs` (unused) and the DOS/Windows dir lists were dropped.
+- `m_config.rs`, `m_controls.rs`, `i_joystick.rs`, `i_sound.rs`, `i_video.rs`, `d_main.rs::D_BindVariables`: the configuration-variable binding table (`M_BindVariable`, ~145 calls, default_t tables) was removed. In this port `M_LoadDefaults`/`M_SaveDefaults` were already no-ops, so the table had no observable effect; variables keep their built-in defaults. Config file names and the savegame directory logic are kept (config dir join keeps the original no-separator behaviour).
+- Dead code: 66 never-called functions (cdmus, memio, V_Load*Table, Z_DumpHeap, M_StrCaseStr, ...) were deleted (rust/tools/rm_dead_fns.py); no behaviour change.
+- `d_main.rs`: removed the dehacked banner substitution (`GetGameName`, `PrintDehackedBanners`, `banners` tables): their guard compared a pointer with itself and never fired in this port.

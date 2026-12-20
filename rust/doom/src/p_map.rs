@@ -14,15 +14,6 @@ use crate::src::p_switch::{P_UseSpecialLine};
 use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::game::{GameState};
-extern "C" {
-    static mut stderr: *mut FILE;
-    fn fprintf(
-        __stream: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
-}
 #[no_mangle]
 pub unsafe extern "C" fn PIT_StompThing(g: &mut GameState, mut thing: *mut mobj_t) -> boolean {
     let mut blockdist: fixed_t = 0;
@@ -30,8 +21,8 @@ pub unsafe extern "C" fn PIT_StompThing(g: &mut GameState, mut thing: *mut mobj_
         return true_0 as boolean;
     }
     blockdist = (*thing).radius + (*g.p_map.tmthing).radius;
-    if abs((*thing).x as ::core::ffi::c_int - g.p_map.tmx as ::core::ffi::c_int) >= blockdist
-        || abs((*thing).y as ::core::ffi::c_int - g.p_map.tmy as ::core::ffi::c_int) >= blockdist
+    if ((*thing).x as ::core::ffi::c_int - g.p_map.tmx as ::core::ffi::c_int).wrapping_abs() >= blockdist
+        || ((*thing).y as ::core::ffi::c_int - g.p_map.tmy as ::core::ffi::c_int).wrapping_abs() >= blockdist
     {
         return true_0 as boolean;
     }
@@ -172,8 +163,8 @@ pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, mut thing: *mut mobj_
         return true_0 as boolean;
     }
     blockdist = (*thing).radius + (*g.p_map.tmthing).radius;
-    if abs((*thing).x as ::core::ffi::c_int - g.p_map.tmx as ::core::ffi::c_int) >= blockdist
-        || abs((*thing).y as ::core::ffi::c_int - g.p_map.tmy as ::core::ffi::c_int) >= blockdist
+    if ((*thing).x as ::core::ffi::c_int - g.p_map.tmx as ::core::ffi::c_int).wrapping_abs() >= blockdist
+        || ((*thing).y as ::core::ffi::c_int - g.p_map.tmy as ::core::ffi::c_int).wrapping_abs() >= blockdist
     {
         return true_0 as boolean;
     }
@@ -450,10 +441,7 @@ pub unsafe extern "C" fn P_HitSlideLine(g: &mut GameState, mut ld: *mut line_t) 
 pub unsafe extern "C" fn PTR_SlideTraverse(g: &mut GameState, mut in_0: *mut intercept_t) -> boolean {
     let mut li: *mut line_t = ::core::ptr::null_mut::<line_t>();
     if (*in_0).isaline == 0 {
-        I_Error(g, 
-            b"PTR_SlideTraverse: not a line?\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("PTR_SlideTraverse: not a line?"));
     }
     li = (*in_0).d.line;
     if (*li).flags as ::core::ffi::c_int & ML_TWOSIDED == 0 {
@@ -866,8 +854,8 @@ pub unsafe extern "C" fn PIT_RadiusAttack(g: &mut GameState, mut thing: *mut mob
     {
         return true_0 as boolean;
     }
-    dx = abs((*thing).x as ::core::ffi::c_int - (*g.p_map.bombspot).x as ::core::ffi::c_int) as fixed_t;
-    dy = abs((*thing).y as ::core::ffi::c_int - (*g.p_map.bombspot).y as ::core::ffi::c_int) as fixed_t;
+    dx = ((*thing).x as ::core::ffi::c_int - (*g.p_map.bombspot).x as ::core::ffi::c_int).wrapping_abs() as fixed_t;
+    dy = ((*thing).y as ::core::ffi::c_int - (*g.p_map.bombspot).y as ::core::ffi::c_int).wrapping_abs() as fixed_t;
     dist = if dx > dy { dx } else { dy };
     dist = dist - (*thing).radius >> FRACBITS;
     if dist < 0 as ::core::ffi::c_int {
@@ -986,13 +974,10 @@ unsafe extern "C" fn SpechitOverrun(g: &mut GameState, mut ld: *mut line_t) {
     let mut addr: ::core::ffi::c_uint = 0;
     if baseaddr == 0 as ::core::ffi::c_uint {
         let mut p: ::core::ffi::c_int = 0;
-        p = M_CheckParmWithArgs(g, 
-            b"-spechit\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            1 as ::core::ffi::c_int,
-        );
+        p = M_CheckParmWithArgs(g, "-spechit", 1 as ::core::ffi::c_int);
         if p > 0 as ::core::ffi::c_int {
             M_StrToInt(
-                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
                 &raw mut baseaddr as *mut ::core::ffi::c_int,
             );
         } else {
@@ -1013,12 +998,7 @@ unsafe extern "C" fn SpechitOverrun(g: &mut GameState, mut ld: *mut line_t) {
             g.p_map.nofit = addr as boolean;
         }
         _ => {
-            fprintf(
-                stderr,
-                b"SpechitOverrun: Warning: unable to emulatean overrun where numspechit=%i\n\0"
-                    as *const u8 as *const ::core::ffi::c_char,
-                g.p_map.numspechit,
-            );
+            ::std::eprint!("SpechitOverrun: Warning: unable to emulatean overrun where numspechit={}\n", g.p_map.numspechit);
         }
     };
 }

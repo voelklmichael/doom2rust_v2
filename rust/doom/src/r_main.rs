@@ -43,29 +43,6 @@ use crate::types::{
     true_0,
 };
 use crate::src::game::{GameState};
-extern "C" {
-    fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
-}
-#[no_mangle]
-pub unsafe extern "C" fn R_AddPointToBox(
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut box_0: *mut fixed_t,
-) {
-    if x < *box_0.offset(BOXLEFT as ::core::ffi::c_int as isize) {
-        *box_0.offset(BOXLEFT as ::core::ffi::c_int as isize) = x as fixed_t;
-    }
-    if x > *box_0.offset(BOXRIGHT as ::core::ffi::c_int as isize) {
-        *box_0.offset(BOXRIGHT as ::core::ffi::c_int as isize) = x as fixed_t;
-    }
-    if y < *box_0.offset(BOXBOTTOM as ::core::ffi::c_int as isize) {
-        *box_0.offset(BOXBOTTOM as ::core::ffi::c_int as isize) = y as fixed_t;
-    }
-    if y > *box_0.offset(BOXTOP as ::core::ffi::c_int as isize) {
-        *box_0.offset(BOXTOP as ::core::ffi::c_int as isize) = y as fixed_t;
-    }
-}
 #[no_mangle]
 pub unsafe extern "C" fn R_PointOnSide(
     mut x: fixed_t,
@@ -231,8 +208,8 @@ pub unsafe extern "C" fn R_PointToDist(g: &mut GameState, mut x: fixed_t, mut y:
     let mut temp: fixed_t = 0;
     let mut dist: fixed_t = 0;
     let mut frac: fixed_t = 0;
-    dx = abs(x as ::core::ffi::c_int - g.r_main.viewx as ::core::ffi::c_int) as fixed_t;
-    dy = abs(y as ::core::ffi::c_int - g.r_main.viewy as ::core::ffi::c_int) as fixed_t;
+    dx = (x as ::core::ffi::c_int - g.r_main.viewx as ::core::ffi::c_int).wrapping_abs() as fixed_t;
+    dy = (y as ::core::ffi::c_int - g.r_main.viewy as ::core::ffi::c_int).wrapping_abs() as fixed_t;
     if dy > dx {
         temp = dx;
         dx = dy;
@@ -431,7 +408,7 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize(g: &mut GameState) {
     while i < g.r_draw.viewheight {
         dy = (((i - g.r_draw.viewheight / 2 as ::core::ffi::c_int) << FRACBITS)
             + FRACUNIT / 2 as ::core::ffi::c_int) as fixed_t;
-        dy = abs(dy as ::core::ffi::c_int) as fixed_t;
+        dy = (dy as ::core::ffi::c_int).wrapping_abs() as fixed_t;
         g.r_plane.yslope[i as usize] = FixedDiv(
             ((g.r_draw.viewwidth as fixed_t) << g.r_main.detailshift) / 2 as fixed_t * FRACUNIT,
             dy,
@@ -440,10 +417,8 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize(g: &mut GameState) {
     }
     i = 0 as ::core::ffi::c_int;
     while i < g.r_draw.viewwidth {
-        cosadj = abs(
-            *g.tables.finecosine.offset((g.r_main.xtoviewangle[i as usize] >> ANGLETOFINESHIFT) as isize)
-                as ::core::ffi::c_int,
-        ) as fixed_t;
+        cosadj = (*g.tables.finecosine.offset((g.r_main.xtoviewangle[i as usize] >> ANGLETOFINESHIFT) as isize)
+                as ::core::ffi::c_int).wrapping_abs() as fixed_t;
         g.r_plane.distscale[i as usize] = FixedDiv(FRACUNIT, cosadj);
         i += 1;
     }
@@ -471,19 +446,19 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn R_Init(g: &mut GameState) {
     R_InitData(g);
-    printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!(".");
     R_InitPointToAngle();
-    printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!(".");
     R_InitTables();
-    printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!(".");
     R_SetViewSize(g.alias(), g.m_menu.screenblocks, g.m_menu.detailLevel);
     R_InitPlanes();
-    printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!(".");
     R_InitLightTables(g);
-    printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!(".");
     R_InitSkyMap(g);
     R_InitTranslationTables(g);
-    printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!(".");
     g.r_main.framecount = 0 as ::core::ffi::c_int;
 }
 #[no_mangle]

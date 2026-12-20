@@ -1,7 +1,6 @@
 use crate::types::*;
 use crate::src::g_game::{G_VanillaVersionCode};
 use crate::src::i_system::{I_Error};
-use crate::src::m_misc::{M_StringJoin, M_snprintf};
 use crate::src::p_ceilng::{P_AddActiveCeiling, T_MoveCeiling};
 use crate::src::p_doors::{T_VerticalDoor};
 use crate::src::p_floor::{T_MoveFloor};
@@ -12,116 +11,29 @@ use crate::src::p_plats::{P_AddActivePlat, T_PlatRaise};
 use crate::src::p_tick::{P_AddThinker, P_InitThinkers};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
-extern "C" {
-    static mut stderr: *mut FILE;
-    fn fprintf(
-        __stream: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn snprintf(
-        __s: *mut ::core::ffi::c_char,
-        __maxlen: size_t,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn fread(
-        __ptr: *mut ::core::ffi::c_void,
-        __size: size_t,
-        __n: size_t,
-        __stream: *mut FILE,
-    ) -> ::core::ffi::c_ulong;
-    fn fwrite(
-        __ptr: *const ::core::ffi::c_void,
-        __size: size_t,
-        __n: size_t,
-        __s: *mut FILE,
-    ) -> ::core::ffi::c_ulong;
-    fn ftell(__stream: *mut FILE) -> ::core::ffi::c_long;
-    fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn strcmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-    fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
+pub fn P_TempSaveGameFile(g: &mut GameState) -> String {
+    ::std::format!("{}temp.dsg", g.d_main.savegamedir)
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_TempSaveGameFile(g: &mut GameState) -> *mut ::core::ffi::c_char {
-    static mut filename: *mut ::core::ffi::c_char =
-        ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char;
-    if filename.is_null() {
-        filename = M_StringJoin(g.alias(), 
-            g.d_main.savegamedir,
-            b"temp.dsg\0" as *const u8 as *const ::core::ffi::c_char,
-            NULL,
-        );
-    }
-    return filename;
-}
-#[no_mangle]
-pub unsafe extern "C" fn P_SaveGameFile(g: &mut GameState, mut slot: ::core::ffi::c_int) -> *mut ::core::ffi::c_char {
-    static mut filename: *mut ::core::ffi::c_char =
-        ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char;
-    static mut filename_size: size_t = 0 as size_t;
-    let mut basename: [::core::ffi::c_char; 32] = [0; 32];
-    if filename.is_null() {
-        filename_size = strlen(g.d_main.savegamedir).wrapping_add(32 as size_t);
-        filename = malloc(filename_size) as *mut ::core::ffi::c_char;
-    }
-    snprintf(
-        &raw mut basename as *mut ::core::ffi::c_char,
-        32 as size_t,
-        b"doomsav%d.dsg\0" as *const u8 as *const ::core::ffi::c_char,
-        slot,
-    );
-    M_snprintf(
-        filename,
-        filename_size,
-        b"%s%s\0" as *const u8 as *const ::core::ffi::c_char,
-        g.d_main.savegamedir,
-        &raw mut basename as *mut ::core::ffi::c_char,
-    );
-    return filename;
+pub fn P_SaveGameFile(g: &mut GameState, slot: ::core::ffi::c_int) -> String {
+    ::std::format!("{}doomsav{}.dsg", g.d_main.savegamedir, slot)
 }
 unsafe extern "C" fn saveg_read8(g: &mut GameState) -> byte {
     let mut result: byte = 0;
-    if fread(
-        &raw mut result as *mut ::core::ffi::c_void,
-        1 as size_t,
-        1 as size_t,
-        g.p_saveg.save_stream,
-    ) < 1 as ::core::ffi::c_ulong
-    {
+    match g.p_saveg.save_stream.as_mut().and_then(|s| s.read8()) {
+        Some(b) => result = b,
+        None => {
         if g.p_saveg.savegame_error == 0 {
-            fprintf(
-                stderr,
-                b"saveg_read8: Unexpected end of file while reading save game\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-            );
+            ::std::eprint!("saveg_read8: Unexpected end of file while reading save game\n");
             g.p_saveg.savegame_error = true_0 as boolean;
+        }
         }
     }
     return result;
 }
 unsafe extern "C" fn saveg_write8(g: &mut GameState, mut value: byte) {
-    if fwrite(
-        &raw mut value as *const ::core::ffi::c_void,
-        1 as size_t,
-        1 as size_t,
-        g.p_saveg.save_stream,
-    ) < 1 as ::core::ffi::c_ulong
-    {
+    if !g.p_saveg.save_stream.as_mut().map_or(false, |s| s.write8(value)) {
         if g.p_saveg.savegame_error == 0 {
-            fprintf(
-                stderr,
-                b"saveg_write8: Error while writing save game\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-            );
+            ::std::eprint!("saveg_write8: Error while writing save game\n");
             g.p_saveg.savegame_error = true_0 as boolean;
         }
     }
@@ -157,7 +69,7 @@ unsafe extern "C" fn saveg_read_pad(g: &mut GameState) {
     let mut pos: ::core::ffi::c_ulong = 0;
     let mut padding: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
-    pos = ftell(g.p_saveg.save_stream) as ::core::ffi::c_ulong;
+    pos = g.p_saveg.save_stream.as_ref().map_or(0, |s| s.tell()) as ::core::ffi::c_ulong;
     padding = ((4 as ::core::ffi::c_ulong).wrapping_sub(pos & 3 as ::core::ffi::c_ulong)
         & 3 as ::core::ffi::c_ulong) as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
@@ -170,7 +82,7 @@ unsafe extern "C" fn saveg_write_pad(g: &mut GameState) {
     let mut pos: ::core::ffi::c_ulong = 0;
     let mut padding: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
-    pos = ftell(g.p_saveg.save_stream) as ::core::ffi::c_ulong;
+    pos = g.p_saveg.save_stream.as_ref().map_or(0, |s| s.tell()) as ::core::ffi::c_ulong;
     padding = ((4 as ::core::ffi::c_ulong).wrapping_sub(pos & 3 as ::core::ffi::c_ulong)
         & 3 as ::core::ffi::c_ulong) as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
@@ -657,17 +569,8 @@ pub unsafe extern "C" fn P_WriteSaveGameHeader(g: &mut GameState, mut descriptio
         saveg_write8(g, 0 as byte);
         i += 1;
     }
-    memset(
-        &raw mut name as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t,
-    );
-    M_snprintf(
-        &raw mut name as *mut ::core::ffi::c_char,
-        ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t,
-        b"version %i\0" as *const u8 as *const ::core::ffi::c_char,
-        G_VanillaVersionCode(g),
-    );
+    ::core::ptr::write_bytes((&raw mut name as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t) as usize);
+    crate::src::m_misc::M_snprintf_str(&raw mut name as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t, &::std::format!("version {}", G_VanillaVersionCode(g)));
     i = 0 as ::core::ffi::c_int;
     while i < VERSIONSIZE {
         saveg_write8(g, name[i as usize] as byte);
@@ -703,18 +606,9 @@ pub unsafe extern "C" fn P_ReadSaveGameHeader(g: &mut GameState) -> boolean {
         read_vcheck[i as usize] = saveg_read8(g) as ::core::ffi::c_char;
         i += 1;
     }
-    memset(
-        &raw mut vcheck as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t,
-    );
-    M_snprintf(
-        &raw mut vcheck as *mut ::core::ffi::c_char,
-        ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t,
-        b"version %i\0" as *const u8 as *const ::core::ffi::c_char,
-        G_VanillaVersionCode(g),
-    );
-    if strcmp(
+    ::core::ptr::write_bytes((&raw mut vcheck as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t) as usize);
+    crate::src::m_misc::M_snprintf_str(&raw mut vcheck as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t, &::std::format!("version {}", G_VanillaVersionCode(g)));
+    if crate::src::cstr::strcmp(
         &raw mut read_vcheck as *mut ::core::ffi::c_char,
         &raw mut vcheck as *mut ::core::ffi::c_char,
     ) != 0 as ::core::ffi::c_int
@@ -945,11 +839,7 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
                 P_AddThinker(g, &raw mut (*mobj).thinker);
             }
             _ => {
-                I_Error(g, 
-                    b"Unknown tclass %i in savegame\0" as *const u8 as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char,
-                    tclass as ::core::ffi::c_int,
-                );
+                I_Error(g, &::std::format!("Unknown tclass {} in savegame", tclass as ::core::ffi::c_int));
             }
         }
     }
@@ -1183,19 +1073,50 @@ pub unsafe extern "C" fn P_UnArchiveSpecials(g: &mut GameState) {
                 P_AddThinker(g, &raw mut (*glow).thinker);
             }
             _ => {
-                I_Error(g, 
-                    b"P_UnarchiveSpecials:Unknown tclass %i in savegame\0" as *const u8
-                        as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char,
-                    tclass as ::core::ffi::c_int,
-                );
+                I_Error(g, &::std::format!("P_UnarchiveSpecials:Unknown tclass {} in savegame", tclass as ::core::ffi::c_int));
             }
         }
     }
 }
 
+/// In-memory savegame stream: loads the whole file for reading, buffers writes until `close`.
+pub struct SaveStream {
+    data: Vec<u8>,
+    pos: usize,
+    out: Option<::std::fs::File>,
+}
+impl SaveStream {
+    pub fn open_read(path: &::std::path::Path) -> Option<Self> {
+        Some(Self { data: ::std::fs::read(path).ok()?, pos: 0, out: None })
+    }
+    pub fn open_write(path: &::std::path::Path) -> Option<Self> {
+        Some(Self { data: Vec::new(), pos: 0, out: Some(::std::fs::File::create(path).ok()?) })
+    }
+    pub fn read8(&mut self) -> Option<u8> {
+        let b = *self.data.get(self.pos)?;
+        self.pos += 1;
+        Some(b)
+    }
+    pub fn write8(&mut self, b: u8) -> bool {
+        if self.out.is_none() { return false; }
+        self.data.push(b);
+        self.pos += 1;
+        true
+    }
+    pub fn tell(&self) -> usize {
+        self.pos
+    }
+    /// Flush buffered writes (no-op for read streams).
+    pub fn close(mut self) {
+        use ::std::io::Write;
+        if let Some(f) = self.out.as_mut() {
+            let _ = f.write_all(&self.data);
+        }
+    }
+}
+
 pub struct PSavegState {
-    pub save_stream: *mut FILE,
+    pub save_stream: Option<SaveStream>,
     pub savegamelength: ::core::ffi::c_int,
     pub savegame_error: boolean,
     pub specials_e: C2RustUnnamed_tc_endspecials,
@@ -1203,7 +1124,7 @@ pub struct PSavegState {
 impl PSavegState {
     pub const fn new() -> Self {
         Self {
-            save_stream: ::core::ptr::null::<FILE>() as *mut FILE,
+            save_stream: None,
             savegamelength: 0,
             savegame_error: 0,
             specials_e: tc_ceiling,

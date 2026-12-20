@@ -83,12 +83,7 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
     let mut frac: fixed_t = 0;
     let mut slope: fixed_t = 0;
     if num >= g.p_setup.numsubsectors {
-        I_Error(g.alias(), 
-            b"P_CrossSubsector: ss %i with numss = %i\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            num,
-            g.p_setup.numsubsectors,
-        );
+        I_Error(g.alias(), &::std::format!("P_CrossSubsector: ss {} with numss = {}", num, g.p_setup.numsubsectors));
     }
     sub = g.p_setup.subsectors.offset(num as isize) as *mut subsector_t;
     count = (*sub).numlines as ::core::ffi::c_int;

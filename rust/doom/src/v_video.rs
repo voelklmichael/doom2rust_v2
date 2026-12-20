@@ -2,23 +2,10 @@ use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::i_video::{I_GetPaletteIndex};
 use crate::src::m_bbox::{M_AddToBox};
-use crate::src::m_misc::{M_FileExists, M_WriteFile, M_snprintf};
+use crate::src::m_misc::{M_FileExists, M_WriteFile};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
-extern "C" {
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn fabs(__x: ::core::ffi::c_double) -> ::core::ffi::c_double;
-}
 #[no_mangle]
 pub unsafe extern "C" fn V_MarkRect(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
@@ -60,10 +47,7 @@ pub unsafe extern "C" fn V_CopyRect(g: &mut GameState,
         || desty < 0 as ::core::ffi::c_int
         || desty + height > SCREENHEIGHT
     {
-        I_Error(g, 
-            b"Bad V_CopyRect\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Bad V_CopyRect"));
     }
     V_MarkRect(g, destx, desty, width, height);
     src = source
@@ -73,19 +57,11 @@ pub unsafe extern "C" fn V_CopyRect(g: &mut GameState,
         .offset((SCREENWIDTH * desty) as isize)
         .offset(destx as isize);
     while height > 0 as ::core::ffi::c_int {
-        memcpy(
-            dest as *mut ::core::ffi::c_void,
-            src as *const ::core::ffi::c_void,
-            width as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping((src as *const ::core::ffi::c_void) as *const u8, (dest as *mut ::core::ffi::c_void) as *mut u8, (width as size_t) as usize);
         src = src.offset(SCREENWIDTH as isize);
         dest = dest.offset(SCREENWIDTH as isize);
         height -= 1;
     }
-}
-#[no_mangle]
-pub unsafe extern "C" fn V_SetPatchClipCallback(g: &mut GameState, mut func: vpatchclipfunc_t) {
-    g.v_video.patchclip_callback = func;
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_DrawPatch(g: &mut GameState, 
@@ -112,16 +88,7 @@ pub unsafe extern "C" fn V_DrawPatch(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
     {
-        I_Error(g, 
-            b"Bad V_DrawPatch x=%i y=%i patch.width=%i patch.height=%i topoffset=%i leftoffset=%i\0"
-                as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            x,
-            y,
-            (*patch).width as ::core::ffi::c_int,
-            (*patch).height as ::core::ffi::c_int,
-            (*patch).topoffset as ::core::ffi::c_int,
-            (*patch).leftoffset as ::core::ffi::c_int,
-        );
+        I_Error(g, &::std::format!("Bad V_DrawPatch x={} y={} patch.width={} patch.height={} topoffset={} leftoffset={}", x, y, (*patch).width as ::core::ffi::c_int, (*patch).height as ::core::ffi::c_int, (*patch).topoffset as ::core::ffi::c_int, (*patch).leftoffset as ::core::ffi::c_int));
     }
     V_MarkRect(g, 
         x,
@@ -187,10 +154,7 @@ pub unsafe extern "C" fn V_DrawPatchFlipped(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
     {
-        I_Error(g, 
-            b"Bad V_DrawPatchFlipped\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Bad V_DrawPatchFlipped"));
     }
     V_MarkRect(g, 
         x,
@@ -260,10 +224,7 @@ pub unsafe extern "C" fn V_DrawTLPatch(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
     {
-        I_Error(g, 
-            b"Bad V_DrawTLPatch\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Bad V_DrawTLPatch"));
     }
     col = 0 as ::core::ffi::c_int;
     desttop = g.v_video.dest_screen
@@ -302,62 +263,6 @@ pub unsafe extern "C" fn V_DrawTLPatch(g: &mut GameState,
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn V_DrawXlaPatch(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut patch: *mut patch_t,
-) {
-    let mut count: ::core::ffi::c_int = 0;
-    let mut col: ::core::ffi::c_int = 0;
-    let mut column: *mut column_t = ::core::ptr::null_mut::<column_t>();
-    let mut desttop: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut source: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut w: ::core::ffi::c_int = 0;
-    y -= (*patch).topoffset as ::core::ffi::c_int;
-    x -= (*patch).leftoffset as ::core::ffi::c_int;
-    if g.v_video.patchclip_callback.is_some() {
-        if g.v_video.patchclip_callback.expect("non-null function pointer")(g, patch, x, y) == 0 {
-            return;
-        }
-    }
-    col = 0 as ::core::ffi::c_int;
-    desttop = g.v_video.dest_screen
-        .offset((y * SCREENWIDTH) as isize)
-        .offset(x as isize);
-    w = (*patch).width as ::core::ffi::c_int;
-    while col < w {
-        column =
-            (patch as *mut byte).offset((&raw const (*patch).columnofs as *const ::core::ffi::c_int).offset((col as isize)).read_unaligned() as isize) as *mut column_t;
-        while (*column).topdelta as ::core::ffi::c_int != 0xff as ::core::ffi::c_int {
-            source = (column as *mut byte).offset(3 as ::core::ffi::c_int as isize);
-            dest =
-                desttop.offset(((*column).topdelta as ::core::ffi::c_int * SCREENWIDTH) as isize);
-            count = (*column).length as ::core::ffi::c_int;
-            loop {
-                let fresh10 = count;
-                count = count - 1;
-                if !(fresh10 != 0) {
-                    break;
-                }
-                *dest = *g.v_video.xlatab.offset(
-                    (*dest as ::core::ffi::c_int
-                        + ((*source as ::core::ffi::c_int) << 8 as ::core::ffi::c_int))
-                        as isize,
-                );
-                source = source.offset(1);
-                dest = dest.offset(SCREENWIDTH as isize);
-            }
-            column = (column as *mut byte)
-                .offset((*column).length as ::core::ffi::c_int as isize)
-                .offset(4 as ::core::ffi::c_int as isize) as *mut column_t;
-        }
-        x += 1;
-        col += 1;
-        desttop = desttop.offset(1);
-    }
-}
-#[no_mangle]
 pub unsafe extern "C" fn V_DrawAltTLPatch(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
@@ -377,10 +282,7 @@ pub unsafe extern "C" fn V_DrawAltTLPatch(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
     {
-        I_Error(g, 
-            b"Bad V_DrawAltTLPatch\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Bad V_DrawAltTLPatch"));
     }
     col = 0 as ::core::ffi::c_int;
     desttop = g.v_video.dest_screen
@@ -440,10 +342,7 @@ pub unsafe extern "C" fn V_DrawShadowedPatch(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
     {
-        I_Error(g, 
-            b"Bad V_DrawShadowedPatch\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Bad V_DrawShadowedPatch"));
     }
     col = 0 as ::core::ffi::c_int;
     desttop = g.v_video.dest_screen
@@ -489,20 +388,6 @@ pub unsafe extern "C" fn V_DrawShadowedPatch(g: &mut GameState,
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn V_LoadTintTable(g: &mut GameState) {
-    g.v_video.tinttable = W_CacheLumpName(g, 
-        b"TINTTAB\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        PU_STATIC as ::core::ffi::c_int,
-    ) as *mut byte;
-}
-#[no_mangle]
-pub unsafe extern "C" fn V_LoadXlaTable(g: &mut GameState) {
-    g.v_video.xlatab = W_CacheLumpName(g, 
-        b"XLATAB\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        PU_STATIC as ::core::ffi::c_int,
-    ) as *mut byte;
-}
-#[no_mangle]
 pub unsafe extern "C" fn V_DrawBlock(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
@@ -516,10 +401,7 @@ pub unsafe extern "C" fn V_DrawBlock(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + height > SCREENHEIGHT
     {
-        I_Error(g, 
-            b"Bad V_DrawBlock\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Bad V_DrawBlock"));
     }
     V_MarkRect(g, x, y, width, height);
     dest = g.v_video.dest_screen
@@ -531,11 +413,7 @@ pub unsafe extern "C" fn V_DrawBlock(g: &mut GameState,
         if !(fresh11 != 0) {
             break;
         }
-        memcpy(
-            dest as *mut ::core::ffi::c_void,
-            src as *const ::core::ffi::c_void,
-            width as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping((src as *const ::core::ffi::c_void) as *const u8, (dest as *mut ::core::ffi::c_void) as *mut u8, (width as size_t) as usize);
         src = src.offset(width as isize);
         dest = dest.offset(SCREENWIDTH as isize);
     }
@@ -622,14 +500,6 @@ pub unsafe extern "C" fn V_DrawBox(g: &mut GameState,
     V_DrawVertLine(g, x + w - 1 as ::core::ffi::c_int, y, h, c);
 }
 #[no_mangle]
-pub unsafe extern "C" fn V_DrawRawScreen(g: &mut GameState, mut raw: *mut byte) {
-    memcpy(
-        g.v_video.dest_screen as *mut ::core::ffi::c_void,
-        raw as *const ::core::ffi::c_void,
-        (SCREENWIDTH * SCREENHEIGHT) as size_t,
-    );
-}
-#[no_mangle]
 pub unsafe extern "C" fn V_Init() {}
 #[no_mangle]
 pub unsafe extern "C" fn V_UseBuffer(g: &mut GameState, mut buffer: *mut byte) {
@@ -668,19 +538,11 @@ pub unsafe extern "C" fn WritePCXfile(g: &mut GameState,
         (height - 1 as ::core::ffi::c_int) as ::core::ffi::c_short as ::core::ffi::c_ushort;
     (*pcx).hres = width as ::core::ffi::c_short as ::core::ffi::c_ushort;
     (*pcx).vres = height as ::core::ffi::c_short as ::core::ffi::c_ushort;
-    memset(
-        &raw mut (*pcx).palette as *mut ::core::ffi::c_uchar as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[::core::ffi::c_uchar; 48]>() as size_t,
-    );
+    ::core::ptr::write_bytes((&raw mut (*pcx).palette as *mut ::core::ffi::c_uchar as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_uchar; 48]>() as size_t) as usize);
     (*pcx).color_planes = 1 as ::core::ffi::c_char;
     (*pcx).bytes_per_line = width as ::core::ffi::c_short as ::core::ffi::c_ushort;
     (*pcx).palette_type = 2 as ::core::ffi::c_int as ::core::ffi::c_short as ::core::ffi::c_ushort;
-    memset(
-        &raw mut (*pcx).filler as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<[::core::ffi::c_char; 58]>() as size_t,
-    );
+    ::core::ptr::write_bytes((&raw mut (*pcx).filler as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_char; 58]>() as size_t) as usize);
     pack = &raw mut (*pcx).data as *mut byte;
     i = 0 as ::core::ffi::c_int;
     while i < width * height {
@@ -726,12 +588,13 @@ pub unsafe extern "C" fn V_ScreenShot(g: &mut GameState, mut format: *mut ::core
     ext = b"pcx\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     i = 0 as ::core::ffi::c_int;
     while i <= 99 as ::core::ffi::c_int {
-        M_snprintf(
+        crate::src::m_misc::M_snprintf_str(
             &raw mut lbmname as *mut ::core::ffi::c_char,
             ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t,
-            format,
-            i,
-            ext,
+            &crate::src::cstr::format_c(format, &[
+                crate::src::cstr::CArg::Int(i),
+                crate::src::cstr::CArg::Str(ext),
+            ]),
         );
         if M_FileExists(&raw mut lbmname as *mut ::core::ffi::c_char) == 0 {
             break;
@@ -739,20 +602,14 @@ pub unsafe extern "C" fn V_ScreenShot(g: &mut GameState, mut format: *mut ::core
         i += 1;
     }
     if i == 100 as ::core::ffi::c_int {
-        I_Error(g, 
-            b"V_ScreenShot: Couldn't create a PCX\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("V_ScreenShot: Couldn't create a PCX"));
     }
     WritePCXfile(g.alias(), 
         &raw mut lbmname as *mut ::core::ffi::c_char,
         g.i_video.I_VideoBuffer,
         SCREENWIDTH,
         SCREENHEIGHT,
-        W_CacheLumpName(g, 
-            b"PLAYPAL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            PU_CACHE as ::core::ffi::c_int,
-        ) as *mut byte,
+        W_CacheLumpName(g, "PLAYPAL", PU_CACHE as ::core::ffi::c_int) as *mut byte,
     );
 }
 #[no_mangle]
@@ -799,10 +656,10 @@ pub unsafe extern "C" fn V_DrawMouseSpeedBox(g: &mut GameState, mut speed: ::cor
         0xff as ::core::ffi::c_int,
     );
     if g.i_video.usemouse == 0
-        || fabs(
-            (g.i_video.mouse_acceleration - 1 as ::core::ffi::c_int as ::core::ffi::c_float)
-                as ::core::ffi::c_double,
-        ) < 0.01f64
+        || ((g.i_video.mouse_acceleration - 1 as ::core::ffi::c_int as ::core::ffi::c_float)
+            as ::core::ffi::c_double)
+            .abs()
+            < 0.01f64
     {
         return;
     }

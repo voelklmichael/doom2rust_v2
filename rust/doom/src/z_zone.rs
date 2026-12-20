@@ -1,31 +1,6 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error, I_ZoneBase};
 use crate::src::game::{GameState};
-extern "C" {
-    fn fprintf(
-        __stream: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
-}
-#[no_mangle]
-pub unsafe extern "C" fn Z_ClearZone(mut zone: *mut memzone_t) {
-    let mut block: *mut memblock_t = ::core::ptr::null_mut::<memblock_t>();
-    block = (zone as *mut byte).offset(::core::mem::size_of::<memzone_t>() as usize as isize)
-        as *mut memblock_t;
-    (*zone).blocklist.prev = block as *mut memblock_s;
-    (*zone).blocklist.next = (*zone).blocklist.prev;
-    (*zone).blocklist.user = zone as *mut ::core::ffi::c_void as *mut *mut ::core::ffi::c_void;
-    (*zone).blocklist.tag = PU_STATIC as ::core::ffi::c_int;
-    (*zone).rover = block;
-    (*block).next = &raw mut (*zone).blocklist as *mut memblock_s;
-    (*block).prev = (*block).next;
-    (*block).tag = PU_FREE as ::core::ffi::c_int;
-    (*block).size = ((*zone).size as usize)
-        .wrapping_sub(::core::mem::size_of::<memzone_t>() as usize)
-        as ::core::ffi::c_int;
-}
 #[no_mangle]
 pub unsafe extern "C" fn Z_Init(g: &mut GameState) {
     let mut block: *mut memblock_t = ::core::ptr::null_mut::<memblock_t>();
@@ -54,10 +29,7 @@ pub unsafe extern "C" fn Z_Free(g: &mut GameState, mut ptr: *mut ::core::ffi::c_
     block = (ptr as *mut byte).offset(-(::core::mem::size_of::<memblock_t>() as usize as isize))
         as *mut memblock_t;
     if (*block).id != ZONEID {
-        I_Error(g, 
-            b"Z_Free: freed a pointer without ZONEID\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Z_Free: freed a pointer without ZONEID"));
     }
     if (*block).tag != PU_FREE as ::core::ffi::c_int && !(*block).user.is_null() {
         *(*block).user = ::core::ptr::null_mut::<::core::ffi::c_void>();
@@ -112,11 +84,7 @@ pub unsafe extern "C" fn Z_Malloc(g: &mut GameState,
     start = (*base).prev as *mut memblock_t;
     loop {
         if rover == start {
-            I_Error(g, 
-                b"Z_Malloc: failed on allocation of %i bytes\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-                size,
-            );
+            I_Error(g, &::std::format!("Z_Malloc: failed on allocation of {} bytes", size));
         }
         if (*rover).tag != PU_FREE as ::core::ffi::c_int {
             if (*rover).tag < PU_PURGELEVEL as ::core::ffi::c_int {
@@ -152,10 +120,7 @@ pub unsafe extern "C" fn Z_Malloc(g: &mut GameState,
         (*base).size = size;
     }
     if user.is_null() && tag >= PU_PURGELEVEL as ::core::ffi::c_int {
-        I_Error(g, 
-            b"Z_Malloc: an owner is required for purgable blocks\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Z_Malloc: an owner is required for purgable blocks"));
     }
     (*base).user = user as *mut *mut ::core::ffi::c_void;
     (*base).tag = tag;
@@ -191,132 +156,20 @@ pub unsafe extern "C" fn Z_FreeTags(g: &mut GameState,
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn Z_DumpHeap(g: &mut GameState, 
-    mut lowtag: ::core::ffi::c_int,
-    mut hightag: ::core::ffi::c_int,
-) {
-    let mut block: *mut memblock_t = ::core::ptr::null_mut::<memblock_t>();
-    printf(
-        b"zone size: %i  location: %p\n\0" as *const u8 as *const ::core::ffi::c_char,
-        (*g.z_zone.mainzone).size,
-        g.z_zone.mainzone,
-    );
-    printf(
-        b"tag range: %i to %i\n\0" as *const u8 as *const ::core::ffi::c_char,
-        lowtag,
-        hightag,
-    );
-    block = (*g.z_zone.mainzone).blocklist.next as *mut memblock_t;
-    loop {
-        if (*block).tag >= lowtag && (*block).tag <= hightag {
-            printf(
-                b"block:%p    size:%7i    user:%p    tag:%3i\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-                block,
-                (*block).size,
-                (*block).user,
-                (*block).tag,
-            );
-        }
-        if (*block).next == &raw mut (*g.z_zone.mainzone).blocklist {
-            break;
-        }
-        if (block as *mut byte).offset((*block).size as isize) != (*block).next as *mut byte {
-            printf(
-                b"ERROR: block size does not touch the next block\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-            );
-        }
-        if (*(*block).next).prev != block {
-            printf(
-                b"ERROR: next block doesn't have proper back link\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-            );
-        }
-        if (*block).tag == PU_FREE as ::core::ffi::c_int
-            && (*(*block).next).tag == PU_FREE as ::core::ffi::c_int
-        {
-            printf(
-                b"ERROR: two consecutive free blocks\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-            );
-        }
-        block = (*block).next as *mut memblock_t;
-    }
-}
-#[no_mangle]
-pub unsafe extern "C" fn Z_FileDumpHeap(g: &mut GameState, mut f: *mut FILE) {
-    let mut block: *mut memblock_t = ::core::ptr::null_mut::<memblock_t>();
-    fprintf(
-        f,
-        b"zone size: %i  location: %p\n\0" as *const u8 as *const ::core::ffi::c_char,
-        (*g.z_zone.mainzone).size,
-        g.z_zone.mainzone,
-    );
-    block = (*g.z_zone.mainzone).blocklist.next as *mut memblock_t;
-    loop {
-        fprintf(
-            f,
-            b"block:%p    size:%7i    user:%p    tag:%3i\n\0" as *const u8
-                as *const ::core::ffi::c_char,
-            block,
-            (*block).size,
-            (*block).user,
-            (*block).tag,
-        );
-        if (*block).next == &raw mut (*g.z_zone.mainzone).blocklist {
-            break;
-        }
-        if (block as *mut byte).offset((*block).size as isize) != (*block).next as *mut byte {
-            fprintf(
-                f,
-                b"ERROR: block size does not touch the next block\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-            );
-        }
-        if (*(*block).next).prev != block {
-            fprintf(
-                f,
-                b"ERROR: next block doesn't have proper back link\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-            );
-        }
-        if (*block).tag == PU_FREE as ::core::ffi::c_int
-            && (*(*block).next).tag == PU_FREE as ::core::ffi::c_int
-        {
-            fprintf(
-                f,
-                b"ERROR: two consecutive free blocks\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-            );
-        }
-        block = (*block).next as *mut memblock_t;
-    }
-}
-#[no_mangle]
 pub unsafe extern "C" fn Z_CheckHeap(g: &mut GameState) {
     let mut block: *mut memblock_t = ::core::ptr::null_mut::<memblock_t>();
     block = (*g.z_zone.mainzone).blocklist.next as *mut memblock_t;
     while !((*block).next == &raw mut (*g.z_zone.mainzone).blocklist) {
         if (block as *mut byte).offset((*block).size as isize) != (*block).next as *mut byte {
-            I_Error(g, 
-                b"Z_CheckHeap: block size does not touch the next block\n\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("Z_CheckHeap: block size does not touch the next block\n"));
         }
         if (*(*block).next).prev != block {
-            I_Error(g, 
-                b"Z_CheckHeap: next block doesn't have proper back link\n\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("Z_CheckHeap: next block doesn't have proper back link\n"));
         }
         if (*block).tag == PU_FREE as ::core::ffi::c_int
             && (*(*block).next).tag == PU_FREE as ::core::ffi::c_int
         {
-            I_Error(g, 
-                b"Z_CheckHeap: two consecutive free blocks\n\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("Z_CheckHeap: two consecutive free blocks\n"));
         }
         block = (*block).next as *mut memblock_t;
     }
@@ -332,20 +185,10 @@ pub unsafe extern "C" fn Z_ChangeTag2(g: &mut GameState,
     block = (ptr as *mut byte).offset(-(::core::mem::size_of::<memblock_t>() as usize as isize))
         as *mut memblock_t;
     if (*block).id != ZONEID {
-        I_Error(g, 
-            b"%s:%i: Z_ChangeTag: block without a ZONEID!\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            file,
-            line,
-        );
+        I_Error(g, &::std::format!("{}:{}: Z_ChangeTag: block without a ZONEID!", ::std::ffi::CStr::from_ptr(file).to_string_lossy(), line));
     }
     if tag >= PU_PURGELEVEL as ::core::ffi::c_int && (*block).user.is_null() {
-        I_Error(g, 
-            b"%s:%i: Z_ChangeTag: an owner is required for purgable blocks\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            file,
-            line,
-        );
+        I_Error(g, &::std::format!("{}:{}: Z_ChangeTag: an owner is required for purgable blocks", ::std::ffi::CStr::from_ptr(file).to_string_lossy(), line));
     }
     (*block).tag = tag;
 }
@@ -358,33 +201,10 @@ pub unsafe extern "C" fn Z_ChangeUser(g: &mut GameState,
     block = (ptr as *mut byte).offset(-(::core::mem::size_of::<memblock_t>() as usize as isize))
         as *mut memblock_t;
     if (*block).id != ZONEID {
-        I_Error(g, 
-            b"Z_ChangeUser: Tried to change user for invalid block!\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Z_ChangeUser: Tried to change user for invalid block!"));
     }
     (*block).user = user;
     *user = ptr;
-}
-#[no_mangle]
-pub unsafe extern "C" fn Z_FreeMemory(g: &mut GameState) -> ::core::ffi::c_int {
-    let mut block: *mut memblock_t = ::core::ptr::null_mut::<memblock_t>();
-    let mut free: ::core::ffi::c_int = 0;
-    free = 0 as ::core::ffi::c_int;
-    block = (*g.z_zone.mainzone).blocklist.next as *mut memblock_t;
-    while block != &raw mut (*g.z_zone.mainzone).blocklist {
-        if (*block).tag == PU_FREE as ::core::ffi::c_int
-            || (*block).tag >= PU_PURGELEVEL as ::core::ffi::c_int
-        {
-            free += (*block).size;
-        }
-        block = (*block).next as *mut memblock_t;
-    }
-    return free;
-}
-#[no_mangle]
-pub unsafe extern "C" fn Z_ZoneSize(g: &mut GameState) -> ::core::ffi::c_uint {
-    return (*g.z_zone.mainzone).size as ::core::ffi::c_uint;
 }
 
 pub struct ZZoneState {

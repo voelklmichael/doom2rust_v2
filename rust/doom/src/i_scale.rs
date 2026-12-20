@@ -2,32 +2,6 @@ use crate::types::*;
 use crate::src::m_argv::{M_CheckParm};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
-extern "C" {
-    static mut stdout: *mut FILE;
-    fn fflush(__stream: *mut FILE) -> ::core::ffi::c_int;
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
-    fn puts(__s: *const ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-}
-#[no_mangle]
-pub unsafe extern "C" fn I_InitScale(g: &mut GameState, 
-    mut _src_buffer: *mut byte,
-    mut _dest_buffer: *mut byte,
-    mut _dest_pitch: ::core::ffi::c_int,
-) {
-    g.i_scale.src_buffer = _src_buffer;
-    g.i_scale.dest_buffer = _dest_buffer;
-    g.i_scale.dest_pitch = _dest_pitch;
-}
 unsafe extern "C" fn I_Scale1x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
@@ -46,11 +20,7 @@ unsafe extern "C" fn I_Scale1x(g: &mut GameState,
         .offset(x1 as isize);
     y = y1;
     while y < y2 {
-        memcpy(
-            screenp as *mut ::core::ffi::c_void,
-            bufp as *const ::core::ffi::c_void,
-            w as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping((bufp as *const ::core::ffi::c_void) as *const u8, (screenp as *mut ::core::ffi::c_void) as *mut u8, (w as size_t) as usize);
         screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1;
@@ -480,40 +450,31 @@ unsafe extern "C" fn I_InitStretchTables(g: &mut GameState, mut palette: *mut by
     if !g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].is_null() {
         return;
     }
-    printf(
-        b"I_InitStretchTables: Generating lookup tables..\0" as *const u8
-            as *const ::core::ffi::c_char,
-    );
-    fflush(stdout);
+    ::std::print!("I_InitStretchTables: Generating lookup tables..");
+    let _ = ::std::io::Write::flush(&mut ::std::io::stdout());
     g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize] =
         GenerateStretchTable(g, palette, 20 as ::core::ffi::c_int);
-    printf(b"..\0" as *const u8 as *const ::core::ffi::c_char);
-    fflush(stdout);
+    ::std::print!("..");
+    let _ = ::std::io::Write::flush(&mut ::std::io::stdout());
     g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize] =
         GenerateStretchTable(g, palette, 40 as ::core::ffi::c_int);
-    puts(b"\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::println!();
 }
 unsafe extern "C" fn I_InitSquashTable(g: &mut GameState, mut palette: *mut byte) {
     if !g.i_scale.half_stretch_table.is_null() {
         return;
     }
-    printf(
-        b"I_InitSquashTable: Generating lookup table..\0" as *const u8
-            as *const ::core::ffi::c_char,
-    );
-    fflush(stdout);
+    ::std::print!("I_InitSquashTable: Generating lookup table..");
+    let _ = ::std::io::Write::flush(&mut ::std::io::stdout());
     g.i_scale.half_stretch_table = GenerateStretchTable(g, palette, 50 as ::core::ffi::c_int);
-    puts(b"\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::println!();
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_ResetScaleTables(g: &mut GameState, mut palette: *mut byte) {
     if !g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].is_null() {
         Z_Free(g.alias(), g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize] as *mut ::core::ffi::c_void);
         Z_Free(g.alias(), g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize] as *mut ::core::ffi::c_void);
-        printf(
-            b"I_ResetScaleTables: Regenerating lookup tables..\n\0" as *const u8
-                as *const ::core::ffi::c_char,
-        );
+        ::std::print!("I_ResetScaleTables: Regenerating lookup tables..\n");
         g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize] =
             GenerateStretchTable(g, palette, 20 as ::core::ffi::c_int);
         g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize] =
@@ -521,10 +482,7 @@ pub unsafe extern "C" fn I_ResetScaleTables(g: &mut GameState, mut palette: *mut
     }
     if !g.i_scale.half_stretch_table.is_null() {
         Z_Free(g.alias(), g.i_scale.half_stretch_table as *mut ::core::ffi::c_void);
-        printf(
-            b"I_ResetScaleTables: Regenerating lookup table..\n\0" as *const u8
-                as *const ::core::ffi::c_char,
-        );
+        ::std::print!("I_ResetScaleTables: Regenerating lookup table..\n");
         g.i_scale.half_stretch_table = GenerateStretchTable(g, palette, 50 as ::core::ffi::c_int);
     }
 }
@@ -572,11 +530,7 @@ unsafe extern "C" fn I_Stretch1x(g: &mut GameState,
         .offset(x1 as isize);
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
-        memcpy(
-            screenp as *mut ::core::ffi::c_void,
-            bufp as *const ::core::ffi::c_void,
-            SCREENWIDTH as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping((bufp as *const ::core::ffi::c_void) as *const u8, (screenp as *mut ::core::ffi::c_void) as *mut u8, (SCREENWIDTH as size_t) as usize);
         screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteBlendedLine1x(
             screenp,
@@ -610,11 +564,7 @@ unsafe extern "C" fn I_Stretch1x(g: &mut GameState,
         );
         screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
-        memcpy(
-            screenp as *mut ::core::ffi::c_void,
-            bufp as *const ::core::ffi::c_void,
-            SCREENWIDTH as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping((bufp as *const ::core::ffi::c_void) as *const u8, (screenp as *mut ::core::ffi::c_void) as *mut u8, (SCREENWIDTH as size_t) as usize);
         screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 5 as ::core::ffi::c_int;
@@ -1053,18 +1003,12 @@ unsafe extern "C" fn I_Stretch5x(g: &mut GameState,
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1 as ::core::ffi::c_int;
     }
-    if M_CheckParm(g, 
-        b"-scanline\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) > 0 as ::core::ffi::c_int
+    if M_CheckParm(g, "-scanline") > 0 as ::core::ffi::c_int
     {
         screenp = g.i_scale.dest_buffer.offset((2 as ::core::ffi::c_int * g.i_scale.dest_pitch) as isize);
         y = 0 as ::core::ffi::c_int;
         while y < 1198 as ::core::ffi::c_int {
-            memset(
-                screenp as *mut ::core::ffi::c_void,
-                0 as ::core::ffi::c_int,
-                1600 as size_t,
-            );
+            ::core::ptr::write_bytes((screenp as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (1600 as size_t) as usize);
             screenp = screenp.offset((g.i_scale.dest_pitch * 3 as ::core::ffi::c_int) as isize);
             y += 3 as ::core::ffi::c_int;
         }

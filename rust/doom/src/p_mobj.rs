@@ -1,4 +1,3 @@
-use ::libc;
 use crate::types::*;
 use crate::src::g_game::{G_PlayerReborn};
 use crate::src::hu_stuff::{HU_Start};
@@ -15,18 +14,6 @@ use crate::src::s_sound::{S_StartSound, S_StopSound};
 use crate::src::st_stuff::{ST_Start};
 use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::{GameState};
-extern "C" {
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-}
 #[no_mangle]
 pub unsafe extern "C" fn P_SetMobjState(g: &mut GameState, mut mobj: *mut mobj_t, mut state: statenum_t) -> boolean {
     let mut st: *mut state_t = ::core::ptr::null_mut::<state_t>();
@@ -311,8 +298,8 @@ pub unsafe extern "C" fn P_MobjThinker(g: &mut GameState, mut mobj: *mut mobj_t)
     {
         P_XYMovement(g, mobj);
         if (*mobj).thinker.function.acv
-            == ::core::mem::transmute::<::libc::intptr_t, actionf_v>(
-                -(1 as ::core::ffi::c_int) as ::libc::intptr_t,
+            == ::core::mem::transmute::<isize, actionf_v>(
+                -(1 as ::core::ffi::c_int) as isize,
             )
         {
             return;
@@ -321,8 +308,8 @@ pub unsafe extern "C" fn P_MobjThinker(g: &mut GameState, mut mobj: *mut mobj_t)
     if (*mobj).z != (*mobj).floorz || (*mobj).momz != 0 {
         P_ZMovement(g, mobj);
         if (*mobj).thinker.function.acv
-            == ::core::mem::transmute::<::libc::intptr_t, actionf_v>(
-                -(1 as ::core::ffi::c_int) as ::libc::intptr_t,
+            == ::core::mem::transmute::<isize, actionf_v>(
+                -(1 as ::core::ffi::c_int) as isize,
             )
         {
             return;
@@ -370,11 +357,7 @@ pub unsafe extern "C" fn P_SpawnMobj(g: &mut GameState,
         PU_LEVEL as ::core::ffi::c_int,
         NULL,
     ) as *mut mobj_t;
-    memset(
-        mobj as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<mobj_t>() as size_t,
-    );
+    ::core::ptr::write_bytes((mobj as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<mobj_t>() as size_t) as usize);
     info = (&raw mut g.info.mobjinfo as *mut mobjinfo_t).offset(type_0 as isize) as *mut mobjinfo_t;
     (*mobj).type_0 = type_0;
     (*mobj).info = info;
@@ -547,11 +530,7 @@ pub unsafe extern "C" fn P_SpawnMapThing(g: &mut GameState, mut mthing: *mut map
             < (&raw mut g.p_setup.deathmatchstarts as *mut mapthing_t)
                 .offset(10 as ::core::ffi::c_int as isize) as *mut mapthing_t
         {
-            memcpy(
-                g.p_setup.deathmatch_p as *mut ::core::ffi::c_void,
-                mthing as *const ::core::ffi::c_void,
-                ::core::mem::size_of::<mapthing_t>() as size_t,
-            );
+            ::core::ptr::copy_nonoverlapping((mthing as *const ::core::ffi::c_void) as *const u8, (g.p_setup.deathmatch_p as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<mapthing_t>() as size_t) as usize);
             g.p_setup.deathmatch_p = g.p_setup.deathmatch_p.offset(1);
         }
         return;
@@ -589,13 +568,7 @@ pub unsafe extern "C" fn P_SpawnMapThing(g: &mut GameState, mut mthing: *mut map
         i += 1;
     }
     if i == NUMMOBJTYPES as ::core::ffi::c_int {
-        I_Error(g, 
-            b"P_SpawnMapThing: Unknown type %i at (%i, %i)\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            (*mthing).type_0 as ::core::ffi::c_int,
-            (*mthing).x as ::core::ffi::c_int,
-            (*mthing).y as ::core::ffi::c_int,
-        );
+        I_Error(g, &::std::format!("P_SpawnMapThing: Unknown type {} at ({}, {})", (*mthing).type_0 as ::core::ffi::c_int, (*mthing).x as ::core::ffi::c_int, (*mthing).y as ::core::ffi::c_int));
     }
     if g.g_game.deathmatch != 0 && g.info.mobjinfo[i as usize].flags & MF_NOTDMATCH as ::core::ffi::c_int != 0 {
         return;
@@ -683,6 +656,7 @@ pub unsafe extern "C" fn P_SubstNullMobj(mut mobj: *mut mobj_t) -> *mut mobj_t {
     if mobj.is_null() {
         static mut dummy_mobj: mobj_t = mobj_s {
             thinker: thinker_s {
+                _links: [0; 2],
                 function: actionf_t { acv: None },
             },
             x: 0,

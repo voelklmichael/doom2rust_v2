@@ -1,26 +1,13 @@
 use crate::types::*;
 use crate::src::m_argv::{M_ParmExists};
 use crate::src::game::{GameState};
-extern "C" {
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-}
 #[no_mangle]
 pub unsafe extern "C" fn StatCopy(g: &mut GameState, mut stats: *mut wbstartstruct_t) {
-    if M_ParmExists(g, 
-        b"-statdump\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) != 0
+    if M_ParmExists(g, "-statdump") != 0
         && g.statdump.num_captured_stats < MAX_CAPTURES
     {
-        memcpy(
-            (&raw mut g.statdump.captured_stats as *mut wbstartstruct_t).offset(g.statdump.num_captured_stats as isize)
-                as *mut wbstartstruct_t as *mut ::core::ffi::c_void,
-            stats as *const ::core::ffi::c_void,
-            ::core::mem::size_of::<wbstartstruct_t>() as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping((stats as *const ::core::ffi::c_void) as *const u8, ((&raw mut g.statdump.captured_stats as *mut wbstartstruct_t).offset(g.statdump.num_captured_stats as isize)
+                as *mut wbstartstruct_t as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<wbstartstruct_t>() as size_t) as usize);
         g.statdump.num_captured_stats += 1;
     }
 }

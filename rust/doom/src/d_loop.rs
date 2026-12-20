@@ -3,19 +3,6 @@ use crate::src::i_system::{I_AtExit, I_Error};
 use crate::src::i_timer::{I_GetTime, I_GetTimeMS, I_Sleep};
 use crate::src::i_video::{I_StartTic};
 use crate::src::game::{GameState};
-extern "C" {
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
-}
 #[no_mangle]
 pub unsafe extern "C" fn D_GetMakeTic(g: &mut GameState) -> ::core::ffi::c_int {
     return g.d_loop.maketic;
@@ -63,11 +50,7 @@ unsafe extern "C" fn BuildNewTic(g: &mut GameState) -> boolean {
     } else if g.d_loop.maketic - gameticdiv >= 5 as ::core::ffi::c_int {
         return false_0 as boolean;
     }
-    memset(
-        &raw mut cmd as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<ticcmd_t>() as size_t,
-    );
+    ::core::ptr::write_bytes((&raw mut cmd as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<ticcmd_t>() as size_t) as usize);
     (*g.d_loop.loop_interface)
         .BuildTiccmd
         .expect("non-null function pointer")(g.alias(), &raw mut cmd, g.d_loop.maketic);
@@ -101,33 +84,6 @@ pub unsafe extern "C" fn NetUpdate(g: &mut GameState) {
         }
         i += 1;
     }
-}
-unsafe extern "C" fn D_Disconnected(g: &mut GameState) {
-    if g.dummy.drone != 0 {
-        I_Error(g, 
-            b"Disconnected from server in drone mode.\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
-    }
-    printf(b"Disconnected from server.\n\0" as *const u8 as *const ::core::ffi::c_char);
-}
-#[no_mangle]
-pub unsafe extern "C" fn D_ReceiveTic(g: &mut GameState, mut ticcmds: *mut ticcmd_t, mut players_mask: *mut boolean) {
-    let mut i: ::core::ffi::c_int = 0;
-    if ticcmds.is_null() && players_mask.is_null() {
-        D_Disconnected(g);
-        return;
-    }
-    i = 0 as ::core::ffi::c_int;
-    while i < NET_MAXPLAYERS {
-        if !(g.dummy.drone == 0 && i == g.d_loop.localplayer) {
-            g.d_loop.ticdata[(g.d_loop.recvtic % BACKUPTICS) as usize].cmds[i as usize] = *ticcmds.offset(i as isize);
-            g.d_loop.ticdata[(g.d_loop.recvtic % BACKUPTICS) as usize].ingame[i as usize] =
-                *players_mask.offset(i as isize);
-        }
-        i += 1;
-    }
-    g.d_loop.recvtic += 1;
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_StartGameLoop(g: &mut GameState) {
@@ -278,10 +234,7 @@ pub unsafe extern "C" fn TryRunTics(g: &mut GameState) {
         NetUpdate(g);
         lowtic = GetLowTic(g);
         if lowtic < g.d_loop.gametic / g.d_loop.ticdup {
-            I_Error(g, 
-                b"TryRunTics: lowtic < gametic\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("TryRunTics: lowtic < gametic"));
         }
         if I_GetTime(g) / g.d_loop.ticdup - entertic > 0 as ::core::ffi::c_int {
             return;
@@ -306,16 +259,9 @@ pub unsafe extern "C" fn TryRunTics(g: &mut GameState) {
         i = 0 as ::core::ffi::c_int;
         while i < g.d_loop.ticdup {
             if g.d_loop.gametic / g.d_loop.ticdup > lowtic {
-                I_Error(g, 
-                    b"gametic>lowtic\0" as *const u8 as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char,
-                );
+                I_Error(g, &::std::format!("gametic>lowtic"));
             }
-            memcpy(
-                &raw mut g.d_loop.local_playeringame as *mut boolean as *mut ::core::ffi::c_void,
-                &raw mut (*set).ingame as *mut boolean as *const ::core::ffi::c_void,
-                ::core::mem::size_of::<[boolean; 8]>() as size_t,
-            );
+            ::core::ptr::copy_nonoverlapping((&raw mut (*set).ingame as *mut boolean as *const ::core::ffi::c_void) as *const u8, (&raw mut g.d_loop.local_playeringame as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<[boolean; 8]>() as size_t) as usize);
             (*g.d_loop.loop_interface).RunTic.expect("non-null function pointer")(g, 
                 &raw mut (*set).cmds as *mut ticcmd_t,
                 &raw mut (*set).ingame as *mut boolean,

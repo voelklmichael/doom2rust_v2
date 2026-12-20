@@ -21,7 +21,6 @@ use crate::types::{
     DONUT_FLOORHEIGHT_DEFAULT,
     DONUT_FLOORPIC_DEFAULT,
     FASTDARK,
-    FILE,
     FLOORSPEED,
     FRACUNIT,
     INT_MAX,
@@ -91,19 +90,6 @@ use crate::types::{
     vldoor_e,
 };
 use crate::src::game::{GameState};
-extern "C" {
-    static mut stderr: *mut FILE;
-    fn fprintf(
-        __stream: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-}
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct anim_t {
@@ -135,7 +121,7 @@ pub unsafe extern "C" fn P_InitPicAnims(g: &mut GameState) {
                 (*g.p_spec.lastanim).basepic = R_TextureNumForName(g, startname);
                 current_block_13 = 11650488183268122163;
             }
-        } else if W_CheckNumForName(g, startname) == -(1 as ::core::ffi::c_int) {
+        } else if W_CheckNumForName(g, crate::src::cstr::as_str(startname)) == -(1 as ::core::ffi::c_int) {
             current_block_13 = 12237857397564741460;
         } else {
             (*g.p_spec.lastanim).picnum = R_FlatNumForName(g, endname);
@@ -148,13 +134,7 @@ pub unsafe extern "C" fn P_InitPicAnims(g: &mut GameState) {
                 (*g.p_spec.lastanim).numpics =
                     (*g.p_spec.lastanim).picnum - (*g.p_spec.lastanim).basepic + 1 as ::core::ffi::c_int;
                 if (*g.p_spec.lastanim).numpics < 2 as ::core::ffi::c_int {
-                    I_Error(g, 
-                        b"P_InitPicAnims: bad cycle from %s to %s\0" as *const u8
-                            as *const ::core::ffi::c_char
-                            as *mut ::core::ffi::c_char,
-                        startname,
-                        endname,
-                    );
+                    I_Error(g, &::std::format!("P_InitPicAnims: bad cycle from {} to {}", ::std::ffi::CStr::from_ptr(startname).to_string_lossy(), ::std::ffi::CStr::from_ptr(endname).to_string_lossy()));
                 }
                 (*g.p_spec.lastanim).speed = g.p_spec.animdefs[i as usize].speed;
                 g.p_spec.lastanim = g.p_spec.lastanim.offset(1);
@@ -276,11 +256,7 @@ pub unsafe extern "C" fn P_FindNextHighestFloor(g: &mut GameState,
                 if h == MAX_ADJOINING_SECTORS + 1 as ::core::ffi::c_int {
                     height = (*other).floorheight;
                 } else if h == MAX_ADJOINING_SECTORS + 2 as ::core::ffi::c_int {
-                    I_Error(g, 
-                        b"Sector with more than 22 adjoining sectors. Vanilla will crash here\0"
-                            as *const u8 as *const ::core::ffi::c_char
-                            as *mut ::core::ffi::c_char,
-                    );
+                    I_Error(g, &::std::format!("Sector with more than 22 adjoining sectors. Vanilla will crash here"));
                 }
                 let fresh1 = h;
                 h = h + 1;
@@ -764,11 +740,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             }
         }
         _ => {
-            I_Error(g, 
-                b"P_PlayerInSpecialSector: unknown special %i\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-                (*sector).special as ::core::ffi::c_int,
-            );
+            I_Error(g, &::std::format!("P_PlayerInSpecialSector: unknown special {}", (*sector).special as ::core::ffi::c_int));
         }
     };
 }
@@ -846,12 +818,8 @@ pub unsafe extern "C" fn P_UpdateSpecials(g: &mut GameState) {
                         as *mut ::core::ffi::c_void,
                     sfx_swtchn as ::core::ffi::c_int,
                 );
-                memset(
-                    (&raw mut g.p_switch.buttonlist as *mut button_t).offset(i as isize) as *mut button_t
-                        as *mut ::core::ffi::c_void,
-                    0 as ::core::ffi::c_int,
-                    ::core::mem::size_of::<button_t>() as size_t,
-                );
+                ::core::ptr::write_bytes(((&raw mut g.p_switch.buttonlist as *mut button_t).offset(i as isize) as *mut button_t
+                        as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<button_t>() as size_t) as usize);
             }
         }
         i += 1;
@@ -871,27 +839,18 @@ unsafe extern "C" fn DonutOverrun(g: &mut GameState,
         first = 0 as ::core::ffi::c_int;
         tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
         tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
-        p = M_CheckParmWithArgs(g, 
-            b"-donut\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            2 as ::core::ffi::c_int,
-        );
+        p = M_CheckParmWithArgs(g, "-donut", 2 as ::core::ffi::c_int);
         if p > 0 as ::core::ffi::c_int {
             M_StrToInt(
-                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
                 &raw mut tmp_s3_floorheight,
             );
             M_StrToInt(
-                *g.m_argv.myargv.offset((p + 2 as ::core::ffi::c_int) as isize),
+                g.m_argv.arg((p + 2 as ::core::ffi::c_int)),
                 &raw mut tmp_s3_floorpic,
             );
             if tmp_s3_floorpic >= g.r_data.numflats {
-                fprintf(
-                    stderr,
-                    b"DonutOverrun: The second parameter for \"-donut\" switch should be greater than 0 and less than number of flats (%d). Using default value (%d) instead. \n\0"
-                        as *const u8 as *const ::core::ffi::c_char,
-                    g.r_data.numflats,
-                    DONUT_FLOORPIC_DEFAULT,
-                );
+                ::std::eprint!("DonutOverrun: The second parameter for \"-donut\" switch should be greater than 0 and less than number of flats ({}). Using default value ({}) instead. \n", g.r_data.numflats, DONUT_FLOORPIC_DEFAULT);
                 tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
             }
         }
@@ -927,11 +886,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
             s1,
         );
         if s2.is_null() {
-            fprintf(
-                stderr,
-                b"EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. \n\0"
-                    as *const u8 as *const ::core::ffi::c_char,
-            );
+            ::std::eprint!("EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. \n");
             break;
         } else {
             i = 0 as ::core::ffi::c_int;
@@ -941,11 +896,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
                     i += 1;
                 } else {
                     if s3.is_null() {
-                        fprintf(
-                            stderr,
-                            b"EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.\n\0"
-                                as *const u8 as *const ::core::ffi::c_char,
-                        );
+                        ::std::eprint!("EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.\n");
                         DonutOverrun(g, &raw mut s3_floorheight, &raw mut s3_floorpic, line, s1);
                     } else {
                         s3_floorheight = (*s3).floorheight;
@@ -1059,11 +1010,7 @@ pub unsafe extern "C" fn P_SpawnSpecials(g: &mut GameState) {
         match (*g.p_setup.lines.offset(i as isize)).special as ::core::ffi::c_int {
             48 => {
                 if g.p_spec.numlinespecials as ::core::ffi::c_int >= MAXLINEANIMS {
-                    I_Error(g, 
-                        b"Too many scrolling wall linedefs! (Vanilla limit is 64)\0" as *const u8
-                            as *const ::core::ffi::c_char
-                            as *mut ::core::ffi::c_char,
-                    );
+                    I_Error(g, &::std::format!("Too many scrolling wall linedefs! (Vanilla limit is 64)"));
                 }
                 g.p_spec.linespeciallist[g.p_spec.numlinespecials as usize] = g.p_setup.lines.offset(i as isize) as *mut line_t;
                 g.p_spec.numlinespecials += 1;
@@ -1084,12 +1031,8 @@ pub unsafe extern "C" fn P_SpawnSpecials(g: &mut GameState) {
     }
     i = 0 as ::core::ffi::c_int;
     while i < MAXBUTTONS {
-        memset(
-            (&raw mut g.p_switch.buttonlist as *mut button_t).offset(i as isize) as *mut button_t
-                as *mut ::core::ffi::c_void,
-            0 as ::core::ffi::c_int,
-            ::core::mem::size_of::<button_t>() as size_t,
-        );
+        ::core::ptr::write_bytes(((&raw mut g.p_switch.buttonlist as *mut button_t).offset(i as isize) as *mut button_t
+                as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<button_t>() as size_t) as usize);
         i += 1;
     }
 }

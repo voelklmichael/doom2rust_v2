@@ -2,14 +2,11 @@ use crate::types::*;
 use crate::src::i_sound::{I_GetSfxLumpNum, I_MusicIsPlaying, I_PauseSong, I_PlaySong, I_PrecacheSounds, I_RegisterSong, I_ResumeSong, I_SetMusicVolume, I_ShutdownMusic, I_ShutdownSound, I_SoundIsPlaying, I_StartSound, I_StopSong, I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams};
 use crate::src::i_system::{I_AtExit, I_Error};
 use crate::src::m_fixed::{FixedMul};
-use crate::src::m_misc::{M_snprintf};
+
 use crate::src::r_main::{R_PointToAngle2};
 use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, W_LumpLength, W_ReleaseLumpNum};
 use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::{GameState};
-extern "C" {
-    fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
-}
 #[no_mangle]
 pub unsafe extern "C" fn S_Init(g: &mut GameState, 
     mut sfxVolume_0: ::core::ffi::c_int,
@@ -170,8 +167,8 @@ unsafe extern "C" fn S_AdjustSoundParams(g: &mut GameState,
     let mut adx: fixed_t = 0;
     let mut ady: fixed_t = 0;
     let mut angle: angle_t = 0;
-    adx = abs((*listener).x as ::core::ffi::c_int - (*source).x as ::core::ffi::c_int) as fixed_t;
-    ady = abs((*listener).y as ::core::ffi::c_int - (*source).y as ::core::ffi::c_int) as fixed_t;
+    adx = ((*listener).x as ::core::ffi::c_int - (*source).x as ::core::ffi::c_int).wrapping_abs() as fixed_t;
+    ady = ((*listener).y as ::core::ffi::c_int - (*source).y as ::core::ffi::c_int).wrapping_abs() as fixed_t;
     approx_dist = adx + ady - ((if adx < ady { adx } else { ady }) >> 1 as ::core::ffi::c_int);
     if g.g_game.gamemap != 8 as ::core::ffi::c_int && approx_dist > S_CLIPPING_DIST {
         return 0 as ::core::ffi::c_int;
@@ -215,11 +212,7 @@ pub unsafe extern "C" fn S_StartSound(g: &mut GameState,
     origin = origin_p as *mut mobj_t;
     volume = g.s_sound.snd_SfxVolume;
     if sfx_id < 1 as ::core::ffi::c_int || sfx_id > NUMSFX as ::core::ffi::c_int {
-        I_Error(g, 
-            b"Bad sfx #: %d\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            sfx_id,
-        );
+        I_Error(g, &::std::format!("Bad sfx #: {}", sfx_id));
     }
     sfx = (&raw mut g.sounds.S_sfx as *mut sfxinfo_t).offset(sfx_id as isize) as *mut sfxinfo_t;
     if !(*sfx).link.is_null() {
@@ -338,22 +331,14 @@ pub unsafe extern "C" fn S_UpdateSounds(g: &mut GameState, mut listener: *mut mo
 #[no_mangle]
 pub unsafe extern "C" fn S_SetMusicVolume(g: &mut GameState, mut volume: ::core::ffi::c_int) {
     if volume < 0 as ::core::ffi::c_int || volume > 127 as ::core::ffi::c_int {
-        I_Error(g, 
-            b"Attempt to set music volume at %d\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            volume,
-        );
+        I_Error(g, &::std::format!("Attempt to set music volume at {}", volume));
     }
     I_SetMusicVolume(g, volume);
 }
 #[no_mangle]
 pub unsafe extern "C" fn S_SetSfxVolume(g: &mut GameState, mut volume: ::core::ffi::c_int) {
     if volume < 0 as ::core::ffi::c_int || volume > 127 as ::core::ffi::c_int {
-        I_Error(g, 
-            b"Attempt to set sfx volume at %d\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            volume,
-        );
+        I_Error(g, &::std::format!("Attempt to set sfx volume at {}", volume));
     }
     g.s_sound.snd_SfxVolume = volume;
 }
@@ -376,11 +361,7 @@ pub unsafe extern "C" fn S_ChangeMusic(g: &mut GameState,
         musicnum = mus_introa as ::core::ffi::c_int;
     }
     if musicnum <= mus_None as ::core::ffi::c_int || musicnum >= NUMMUSIC as ::core::ffi::c_int {
-        I_Error(g, 
-            b"Bad music number %d\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-            musicnum,
-        );
+        I_Error(g, &::std::format!("Bad music number {}", musicnum));
     } else {
         music =
             (&raw mut g.sounds.S_music as *mut musicinfo_t).offset(musicnum as isize) as *mut musicinfo_t;
@@ -390,13 +371,8 @@ pub unsafe extern "C" fn S_ChangeMusic(g: &mut GameState,
     }
     S_StopMusic(g);
     if (*music).lumpnum == 0 {
-        M_snprintf(
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t,
-            b"d_%s\0" as *const u8 as *const ::core::ffi::c_char,
-            (*music).name,
-        );
-        (*music).lumpnum = W_GetNumForName(g, &raw mut namebuf as *mut ::core::ffi::c_char);
+        crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t, &::std::format!("d_{}", ::std::ffi::CStr::from_ptr((*music).name).to_string_lossy()));
+        (*music).lumpnum = W_GetNumForName(g, crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char));
     }
     (*music).data = W_CacheLumpNum(g, (*music).lumpnum, PU_STATIC as ::core::ffi::c_int);
     handle = I_RegisterSong(g.alias(), 
@@ -406,10 +382,6 @@ pub unsafe extern "C" fn S_ChangeMusic(g: &mut GameState,
     (*music).handle = handle;
     I_PlaySong(g, handle, looping as boolean);
     g.s_sound.mus_playing = music;
-}
-#[no_mangle]
-pub unsafe extern "C" fn S_MusicPlaying(g: &mut GameState) -> boolean {
-    return I_MusicIsPlaying(g);
 }
 #[no_mangle]
 pub unsafe extern "C" fn S_StopMusic(g: &mut GameState) {

@@ -5,10 +5,7 @@ use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn STlib_init(g: &mut GameState) {
-    g.st_lib.sttminus = W_CacheLumpName(g, 
-        b"STTMINUS\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        PU_STATIC as ::core::ffi::c_int,
-    ) as *mut patch_t;
+    g.st_lib.sttminus = W_CacheLumpName(g, "STTMINUS", PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
 }
 #[no_mangle]
 pub unsafe extern "C" fn STlib_initNum(
@@ -50,10 +47,7 @@ pub unsafe extern "C" fn STlib_drawNum(g: &mut GameState, mut n: *mut st_number_
     }
     x = (*n).x - numdigits * w;
     if (*n).y - ST_Y < 0 as ::core::ffi::c_int {
-        I_Error(g, 
-            b"drawNum: n->y - ST_Y < 0\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("drawNum: n->y - ST_Y < 0"));
     }
     V_CopyRect(g.alias(), 
         x,
@@ -155,10 +149,7 @@ pub unsafe extern "C" fn STlib_updateMultIcon(g: &mut GameState, mut mi: *mut st
             w = (**(*mi).p.offset((*mi).oldinum as isize)).width as ::core::ffi::c_int;
             h = (**(*mi).p.offset((*mi).oldinum as isize)).height as ::core::ffi::c_int;
             if y - ST_Y < 0 as ::core::ffi::c_int {
-                I_Error(g, 
-                    b"updateMultIcon: y - ST_Y < 0\0" as *const u8 as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char,
-                );
+                I_Error(g, &::std::format!("updateMultIcon: y - ST_Y < 0"));
             }
             V_CopyRect(g.alias(), x, y - ST_Y, g.st_stuff.st_backing_screen, w, h, x, y);
         }
@@ -194,10 +185,7 @@ pub unsafe extern "C" fn STlib_updateBinIcon(g: &mut GameState, mut bi: *mut st_
         w = (*(*bi).p).width as ::core::ffi::c_int;
         h = (*(*bi).p).height as ::core::ffi::c_int;
         if y - ST_Y < 0 as ::core::ffi::c_int {
-            I_Error(g, 
-                b"updateBinIcon: y - ST_Y < 0\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("updateBinIcon: y - ST_Y < 0"));
         }
         if *(*bi).val != 0 {
             V_DrawPatch(g, (*bi).x, (*bi).y, (*bi).p);

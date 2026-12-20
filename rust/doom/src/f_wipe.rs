@@ -4,13 +4,6 @@ use crate::src::m_random::{M_Random};
 use crate::src::v_video::{V_DrawBlock, V_MarkRect};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
-extern "C" {
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-}
 #[no_mangle]
 pub unsafe extern "C" fn wipe_shittyColMajorXform(g: &mut GameState, 
     mut array: *mut ::core::ffi::c_short,
@@ -34,11 +27,7 @@ pub unsafe extern "C" fn wipe_shittyColMajorXform(g: &mut GameState,
         }
         y_0 += 1;
     }
-    memcpy(
-        array as *mut ::core::ffi::c_void,
-        dest as *const ::core::ffi::c_void,
-        (width * height * 2 as ::core::ffi::c_int) as size_t,
-    );
+    ::core::ptr::copy_nonoverlapping((dest as *const ::core::ffi::c_void) as *const u8, (array as *mut ::core::ffi::c_void) as *mut u8, ((width * height * 2 as ::core::ffi::c_int) as size_t) as usize);
     Z_Free(g, dest as *mut ::core::ffi::c_void);
 }
 #[no_mangle]
@@ -47,11 +36,7 @@ pub unsafe extern "C" fn wipe_initColorXForm(g: &mut GameState,
     mut height: ::core::ffi::c_int,
     mut ticks: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
-    memcpy(
-        g.f_wipe.wipe_scr as *mut ::core::ffi::c_void,
-        g.f_wipe.wipe_scr_start as *const ::core::ffi::c_void,
-        (width * height) as size_t,
-    );
+    ::core::ptr::copy_nonoverlapping((g.f_wipe.wipe_scr_start as *const ::core::ffi::c_void) as *const u8, (g.f_wipe.wipe_scr as *mut ::core::ffi::c_void) as *mut u8, ((width * height) as size_t) as usize);
     return 0 as ::core::ffi::c_int;
 }
 #[no_mangle]
@@ -108,11 +93,7 @@ pub unsafe extern "C" fn wipe_initMelt(g: &mut GameState,
 ) -> ::core::ffi::c_int {
     let mut i: ::core::ffi::c_int = 0;
     let mut r: ::core::ffi::c_int = 0;
-    memcpy(
-        g.f_wipe.wipe_scr as *mut ::core::ffi::c_void,
-        g.f_wipe.wipe_scr_start as *const ::core::ffi::c_void,
-        (width * height) as size_t,
-    );
+    ::core::ptr::copy_nonoverlapping((g.f_wipe.wipe_scr_start as *const ::core::ffi::c_void) as *const u8, (g.f_wipe.wipe_scr as *mut ::core::ffi::c_void) as *mut u8, ((width * height) as size_t) as usize);
     wipe_shittyColMajorXform(g.alias(), 
         g.f_wipe.wipe_scr_start as *mut ::core::ffi::c_short,
         width / 2 as ::core::ffi::c_int,

@@ -1,31 +1,12 @@
 use crate::types::*;
 use crate::src::m_cheat::{cht_CheckCheat};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::m_misc::{M_snprintf};
+
 use crate::src::p_setup::{bmaporgx, bmaporgy};
 use crate::src::st_stuff::{ST_Responder};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect};
 use crate::src::w_wad::{W_CacheLumpName, W_ReleaseLumpName};
 use crate::src::game::GameState;
-extern "C" {
-    static mut stderr: *mut FILE;
-    fn fprintf(
-        __stream: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn snprintf(
-        __s: *mut ::core::ffi::c_char,
-        __maxlen: size_t,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-}
 pub const AM_MSGENTERED: ::core::ffi::c_int =
     AM_MSGHEADER | ('e' as i32) << 8 as ::core::ffi::c_int;
 pub const AM_MSGEXITED: ::core::ffi::c_int = AM_MSGHEADER | ('x' as i32) << 8 as ::core::ffi::c_int;
@@ -95,31 +76,6 @@ pub static mut thintriangle_guy: [mline_t; 3] = [
         },
     },
 ];
-#[no_mangle]
-pub unsafe extern "C" fn AM_getIslope(mut ml: *mut mline_t, mut is: *mut islope_t) {
-    let mut dx: ::core::ffi::c_int = 0;
-    let mut dy: ::core::ffi::c_int = 0;
-    dy = ((*ml).a.y - (*ml).b.y) as ::core::ffi::c_int;
-    dx = ((*ml).b.x - (*ml).a.x) as ::core::ffi::c_int;
-    if dy == 0 {
-        (*is).islp = (if dx < 0 as ::core::ffi::c_int {
-            -INT_MAX
-        } else {
-            INT_MAX
-        }) as fixed_t;
-    } else {
-        (*is).islp = FixedDiv(dx as fixed_t, dy as fixed_t);
-    }
-    if dx == 0 {
-        (*is).slp = (if dy < 0 as ::core::ffi::c_int {
-            -INT_MAX
-        } else {
-            INT_MAX
-        }) as fixed_t;
-    } else {
-        (*is).slp = FixedDiv(dy as fixed_t, dx as fixed_t);
-    };
-}
 #[no_mangle]
 pub unsafe extern "C" fn AM_activateNewScale(g: &mut GameState) {
     g.am_map.m_x += g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int;
@@ -283,16 +239,8 @@ pub unsafe extern "C" fn AM_loadPics(g: &mut GameState) {
     let mut namebuf: [::core::ffi::c_char; 9] = [0; 9];
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
-        snprintf(
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            9 as size_t,
-            b"AMMNUM%d\0" as *const u8 as *const ::core::ffi::c_char,
-            i,
-        );
-        g.am_map.marknums[i as usize] = W_CacheLumpName(g, 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            PU_STATIC as ::core::ffi::c_int,
-        ) as *mut patch_t;
+        crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("AMMNUM{}", i));
+        g.am_map.marknums[i as usize] = W_CacheLumpName(g, crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char), PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
         i += 1;
     }
 }
@@ -302,13 +250,8 @@ pub unsafe extern "C" fn AM_unloadPics(g: &mut GameState) {
     let mut namebuf: [::core::ffi::c_char; 9] = [0; 9];
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
-        snprintf(
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            9 as size_t,
-            b"AMMNUM%d\0" as *const u8 as *const ::core::ffi::c_char,
-            i,
-        );
-        W_ReleaseLumpName(g, &raw mut namebuf as *mut ::core::ffi::c_char);
+        crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("AMMNUM{}", i));
+        W_ReleaseLumpName(g, crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char));
         i += 1;
     }
 }
@@ -465,13 +408,7 @@ pub unsafe extern "C" fn AM_Responder(g: &mut GameState, mut ev: *mut event_t) -
                     as *mut ::core::ffi::c_char;
             }
         } else if key == g.m_controls.key_map_mark {
-            M_snprintf(
-                &raw mut buffer as *mut ::core::ffi::c_char,
-                ::core::mem::size_of::<[::core::ffi::c_char; 20]>() as size_t,
-                b"%s %d\0" as *const u8 as *const ::core::ffi::c_char,
-                b"Marked Spot\0" as *const u8 as *const ::core::ffi::c_char,
-                g.am_map.markpointnum,
-            );
+            crate::src::m_misc::M_snprintf_str(&raw mut buffer as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 20]>() as size_t, &::std::format!("{} {}", ::std::ffi::CStr::from_ptr(b"Marked Spot\0" as *const u8 as *const ::core::ffi::c_char).to_string_lossy(), g.am_map.markpointnum));
             (*g.am_map.plr).message = &raw mut buffer as *mut ::core::ffi::c_char;
             AM_addMark(g);
         } else if key == g.m_controls.key_map_clearmark {
@@ -549,33 +486,6 @@ pub unsafe extern "C" fn AM_doFollowPlayer(g: &mut GameState) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn AM_updateLightLev(g: &mut GameState) {
-    static mut nexttic: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-    static mut litelevels: [::core::ffi::c_int; 8] = [
-        0 as ::core::ffi::c_int,
-        4 as ::core::ffi::c_int,
-        7 as ::core::ffi::c_int,
-        10 as ::core::ffi::c_int,
-        12 as ::core::ffi::c_int,
-        14 as ::core::ffi::c_int,
-        15 as ::core::ffi::c_int,
-        15 as ::core::ffi::c_int,
-    ];
-    static mut litelevelscnt: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-    if g.am_map.amclock > nexttic {
-        let fresh1 = litelevelscnt;
-        litelevelscnt = litelevelscnt + 1;
-        g.am_map.lightlev = litelevels[fresh1 as usize];
-        if litelevelscnt as usize
-            == (::core::mem::size_of::<[::core::ffi::c_int; 8]>() as usize)
-                .wrapping_div(::core::mem::size_of::<::core::ffi::c_int>() as usize)
-        {
-            litelevelscnt = 0 as ::core::ffi::c_int;
-        }
-        nexttic = g.am_map.amclock + 6 as ::core::ffi::c_int - g.am_map.amclock % 6 as ::core::ffi::c_int;
-    }
-}
-#[no_mangle]
 pub unsafe extern "C" fn AM_Ticker(g: &mut GameState) {
     if g.am_map.automapactive == 0 {
         return;
@@ -593,7 +503,7 @@ pub unsafe extern "C" fn AM_Ticker(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn AM_clearFB(g: &mut GameState, mut color: ::core::ffi::c_int) {
-    memset(g.am_map.fb as *mut ::core::ffi::c_void, color, (g.am_map.f_w * g.am_map.f_h) as size_t);
+    ::core::ptr::write_bytes((g.am_map.fb as *mut ::core::ffi::c_void) as *mut u8, (color) as u8, ((g.am_map.f_w * g.am_map.f_h) as size_t) as usize);
 }
 #[no_mangle]
 pub unsafe extern "C" fn AM_clipMline(g: &mut GameState, mut ml: *mut mline_t, mut fl: *mut fline_t) -> boolean {
@@ -752,11 +662,7 @@ pub unsafe extern "C" fn AM_drawFline(g: &mut GameState, mut fl: *mut fline_t, m
     {
         let fresh0 = fuck;
         fuck = fuck + 1;
-        fprintf(
-            stderr,
-            b"fuck %d \r\0" as *const u8 as *const ::core::ffi::c_char,
-            fresh0,
-        );
+        ::std::eprint!("fuck {} \r", fresh0);
         return;
     }
     dx = (*fl).b.x - (*fl).a.x;

@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::m_argv::{M_CheckParm};
-use crate::src::m_config::{M_BindVariable};
 use crate::src::game::{GameState};
 unsafe extern "C" fn SndDeviceInList(
     mut device: snddevice_t,
@@ -46,15 +45,9 @@ pub unsafe extern "C" fn I_InitSound(g: &mut GameState, mut use_sfx_prefix: bool
     let mut nosound: boolean = 0;
     let mut nosfx: boolean = 0;
     let mut nomusic: boolean = 0;
-    nosound = (M_CheckParm(g, 
-        b"-nosound\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) > 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
-    nosfx = (M_CheckParm(g, 
-        b"-nosfx\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) > 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
-    nomusic = (M_CheckParm(g, 
-        b"-nomusic\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) > 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
+    nosound = (M_CheckParm(g, "-nosound") > 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
+    nosfx = (M_CheckParm(g, "-nosfx") > 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
+    nomusic = (M_CheckParm(g, "-nomusic") > 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
     if nosound == 0 && g.i_video.screensaver_mode == 0 {
         nomusic == 0
             && (g.i_sound.snd_musicdevice == SNDDEVICE_GENMIDI as ::core::ffi::c_int
@@ -242,56 +235,6 @@ pub unsafe extern "C" fn I_MusicIsPlaying(g: &mut GameState) -> boolean {
     } else {
         return false_0 as boolean;
     };
-}
-#[no_mangle]
-pub unsafe extern "C" fn I_BindSoundVariables(g: &mut GameState) {
-    extern "C" {
-        static mut use_libsamplerate: ::core::ffi::c_int;
-    }
-    extern "C" {
-        static mut libsamplerate_scale: ::core::ffi::c_float;
-    }
-    M_BindVariable(g.alias(), 
-        b"snd_musicdevice\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.i_sound.snd_musicdevice as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"snd_sfxdevice\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.i_sound.snd_sfxdevice as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"snd_sbport\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.i_sound.snd_sbport as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"snd_sbirq\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.i_sound.snd_sbirq as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"snd_sbdma\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.i_sound.snd_sbdma as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"snd_mport\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.i_sound.snd_mport as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"snd_maxslicetime_ms\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        &raw mut g.i_sound.snd_maxslicetime_ms as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"snd_musiccmd\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.i_sound.snd_musiccmd as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"snd_samplerate\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.i_sound.snd_samplerate as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"snd_cachesize\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.i_sound.snd_cachesize as *mut ::core::ffi::c_void,
-    );
 }
 
 pub struct ISoundState {
