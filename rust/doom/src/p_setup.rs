@@ -15,7 +15,6 @@ use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, W_LumpLength, W_ReadLum
 use crate::src::z_zone::{Z_FreeTags, Z_Malloc};
 use crate::src::game::{GameState};
 extern "C" {
-    static mut stderr: *mut FILE;
     fn memset(
         __s: *mut ::core::ffi::c_void,
         __c: ::core::ffi::c_int,

@@ -26,9 +26,6 @@ use crate::src::w_wad::{W_CacheLumpName, W_CheckNumForName, W_ReleaseLumpName};
 use crate::src::wi_stuff::{WI_End, WI_Start, WI_Ticker};
 use crate::src::z_zone::{Z_CheckHeap, Z_Free, Z_Malloc};
 use crate::src::game::GameState;
-extern "C" {
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
-}
 #[inline]
 unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
     return crate::src::cstr::strtol(
@@ -1656,11 +1653,12 @@ pub unsafe extern "C" fn G_DoPlayDemo(g: &mut GameState) {
     } else {
         let mut message: *mut ::core::ffi::c_char = b"Demo is from a different game version!\n(read %i, should be %i)\n\n*** You may need to upgrade your version of Doom to v1.9. ***\n    See: https://www.doomworld.com/classicdoom/info/patches.php\n    This appears to be %s.\0"
             as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
-        printf(
-            message,
+        let _ = message;
+        ::std::print!(
+            "Demo is from a different game version!\n(read {}, should be {})\n\n*** You may need to upgrade your version of Doom to v1.9. ***\n    See: https://www.doomworld.com/classicdoom/info/patches.php\n    This appears to be {}.",
             demoversion,
             G_VanillaVersionCode(g),
-            DemoVersionDescription(demoversion),
+            ::core::ffi::CStr::from_ptr(DemoVersionDescription(demoversion)).to_string_lossy()
         );
     }
     let fresh25 = g.g_game.demo_p;

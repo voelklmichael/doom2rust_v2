@@ -6,9 +6,6 @@ use crate::src::m_misc::{M_FileExists, M_WriteFile, M_snprintf};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
-extern "C" {
-    fn fabs(__x: ::core::ffi::c_double) -> ::core::ffi::c_double;
-}
 #[no_mangle]
 pub unsafe extern "C" fn V_MarkRect(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
@@ -739,10 +736,10 @@ pub unsafe extern "C" fn V_DrawMouseSpeedBox(g: &mut GameState, mut speed: ::cor
         0xff as ::core::ffi::c_int,
     );
     if g.i_video.usemouse == 0
-        || fabs(
-            (g.i_video.mouse_acceleration - 1 as ::core::ffi::c_int as ::core::ffi::c_float)
-                as ::core::ffi::c_double,
-        ) < 0.01f64
+        || ((g.i_video.mouse_acceleration - 1 as ::core::ffi::c_int as ::core::ffi::c_float)
+            as ::core::ffi::c_double)
+            .abs()
+            < 0.01f64
     {
         return;
     }

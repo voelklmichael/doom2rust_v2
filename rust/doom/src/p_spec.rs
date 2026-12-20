@@ -92,7 +92,6 @@ use crate::types::{
 };
 use crate::src::game::{GameState};
 extern "C" {
-    static mut stderr: *mut FILE;
     fn memset(
         __s: *mut ::core::ffi::c_void,
         __c: ::core::ffi::c_int,

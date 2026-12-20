@@ -11,9 +11,6 @@ use crate::src::s_sound::{S_SetMusicVolume, S_SetSfxVolume, S_StartSound};
 use crate::src::v_video::{V_DrawPatchDirect};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::{GameState};
-extern "C" {
-    static mut stderr: *mut FILE;
-}
 pub const KEY_ENTER: ::core::ffi::c_int = 13;
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 127;
 #[no_mangle]
