@@ -1497,7 +1497,6 @@ pub unsafe extern "C" fn M_Drawer(g: &mut GameState) {
     static mut y: ::core::ffi::c_short = 0;
     let mut i: ::core::ffi::c_uint = 0;
     let mut max: ::core::ffi::c_uint = 0;
-    let mut string: [::core::ffi::c_char; 80] = [0; 80];
     let mut name: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     let mut start: ::core::ffi::c_int = 0;
     g.m_menu.inhelpscreens = false_0 as boolean;

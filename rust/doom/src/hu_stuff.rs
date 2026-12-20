@@ -9,7 +9,6 @@ pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 pub unsafe extern "C" fn HU_Init(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
-    let mut buffer: [::core::ffi::c_char; 9] = [0; 9];
     j = HU_FONTSTART;
     i = 0 as ::core::ffi::c_int;
     while i < HU_FONTSIZE {

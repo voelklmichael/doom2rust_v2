@@ -351,7 +351,6 @@ pub unsafe extern "C" fn S_ChangeMusic(g: &mut GameState,
     mut looping: ::core::ffi::c_int,
 ) {
     let mut music: *mut musicinfo_t = ::core::ptr::null_mut::<musicinfo_t>();
-    let mut namebuf: [::core::ffi::c_char; 9] = [0; 9];
     let mut handle: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
     if musicnum == mus_intro as ::core::ffi::c_int
         && (g.i_sound.snd_musicdevice == SNDDEVICE_ADLIB as ::core::ffi::c_int

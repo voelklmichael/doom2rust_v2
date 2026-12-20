@@ -1714,7 +1714,6 @@ pub unsafe extern "C" fn WI_Ticker(g: &mut GameState) {
 unsafe extern "C" fn WI_loadUnloadData(g: &mut GameState, mut callback: load_callback_t) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
-    let mut name: [::core::ffi::c_char; 9] = [0; 9];
     let mut a: *mut anim_t = ::core::ptr::null_mut::<anim_t>();
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         i = 0 as ::core::ffi::c_int;
