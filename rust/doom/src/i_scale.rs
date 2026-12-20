@@ -441,7 +441,7 @@ unsafe extern "C" fn GenerateStretchTable(
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
     let mut r: ::core::ffi::c_int = 0;
-    let mut g: ::core::ffi::c_int = 0;
+    let mut gl: ::core::ffi::c_int = 0;
     let mut b: ::core::ffi::c_int = 0;
     let mut col1: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut col2: *mut byte = ::core::ptr::null_mut::<byte>();
@@ -460,7 +460,7 @@ unsafe extern "C" fn GenerateStretchTable(
                 + *col2.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                     * (100 as ::core::ffi::c_int - pct))
                 / 100 as ::core::ffi::c_int;
-            g = (*col1.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int * pct
+            gl = (*col1.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int * pct
                 + *col2.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                     * (100 as ::core::ffi::c_int - pct))
                 / 100 as ::core::ffi::c_int;
@@ -469,7 +469,7 @@ unsafe extern "C" fn GenerateStretchTable(
                     * (100 as ::core::ffi::c_int - pct))
                 / 100 as ::core::ffi::c_int;
             *result.offset((x * 256 as ::core::ffi::c_int + y) as isize) =
-                FindNearestColor(palette, r, g, b) as byte;
+                FindNearestColor(palette, r, gl, b) as byte;
             y += 1;
         }
         x += 1;

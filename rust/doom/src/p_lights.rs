@@ -205,26 +205,26 @@ pub unsafe extern "C" fn EV_LightTurnOn(g: &mut GameState, mut line: *mut line_t
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn T_Glow(mut g: *mut glow_t) {
-    match (*g).direction {
+pub unsafe extern "C" fn T_Glow(mut gl: *mut glow_t) {
+    match (*gl).direction {
         -1 => {
-            (*(*g).sector).lightlevel = ((*(*g).sector).lightlevel as ::core::ffi::c_int
+            (*(*gl).sector).lightlevel = ((*(*gl).sector).lightlevel as ::core::ffi::c_int
                 - GLOWSPEED) as ::core::ffi::c_short;
-            if (*(*g).sector).lightlevel as ::core::ffi::c_int <= (*g).minlight {
-                (*(*g).sector).lightlevel = ((*(*g).sector).lightlevel as ::core::ffi::c_int
+            if (*(*gl).sector).lightlevel as ::core::ffi::c_int <= (*gl).minlight {
+                (*(*gl).sector).lightlevel = ((*(*gl).sector).lightlevel as ::core::ffi::c_int
                     + GLOWSPEED)
                     as ::core::ffi::c_short;
-                (*g).direction = 1 as ::core::ffi::c_int;
+                (*gl).direction = 1 as ::core::ffi::c_int;
             }
         }
         1 => {
-            (*(*g).sector).lightlevel = ((*(*g).sector).lightlevel as ::core::ffi::c_int
+            (*(*gl).sector).lightlevel = ((*(*gl).sector).lightlevel as ::core::ffi::c_int
                 + GLOWSPEED) as ::core::ffi::c_short;
-            if (*(*g).sector).lightlevel as ::core::ffi::c_int >= (*g).maxlight {
-                (*(*g).sector).lightlevel = ((*(*g).sector).lightlevel as ::core::ffi::c_int
+            if (*(*gl).sector).lightlevel as ::core::ffi::c_int >= (*gl).maxlight {
+                (*(*gl).sector).lightlevel = ((*(*gl).sector).lightlevel as ::core::ffi::c_int
                     - GLOWSPEED)
                     as ::core::ffi::c_short;
-                (*g).direction = -(1 as ::core::ffi::c_int);
+                (*gl).direction = -(1 as ::core::ffi::c_int);
             }
         }
         _ => {}
@@ -232,20 +232,20 @@ pub unsafe extern "C" fn T_Glow(mut g: *mut glow_t) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_SpawnGlowingLight(mut sector: *mut sector_t) {
-    let mut g: *mut glow_t = ::core::ptr::null_mut::<glow_t>();
-    g = Z_Malloc(&mut GAME, 
+    let mut gl: *mut glow_t = ::core::ptr::null_mut::<glow_t>();
+    gl = Z_Malloc(&mut GAME, 
         ::core::mem::size_of::<glow_t>() as ::core::ffi::c_int,
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut glow_t;
-    P_AddThinker(GAME.alias(), &raw mut (*g).thinker);
-    (*g).sector = sector;
-    (*g).minlight = P_FindMinSurroundingLight(sector, (*sector).lightlevel as ::core::ffi::c_int);
-    (*g).maxlight = (*sector).lightlevel as ::core::ffi::c_int;
-    (*g).thinker.function.acp1 = ::core::mem::transmute::<
+    P_AddThinker(GAME.alias(), &raw mut (*gl).thinker);
+    (*gl).sector = sector;
+    (*gl).minlight = P_FindMinSurroundingLight(sector, (*sector).lightlevel as ::core::ffi::c_int);
+    (*gl).maxlight = (*sector).lightlevel as ::core::ffi::c_int;
+    (*gl).thinker.function.acp1 = ::core::mem::transmute::<
         Option<unsafe extern "C" fn(*mut glow_t) -> ()>,
         actionf_p1,
     >(Some(T_Glow as unsafe extern "C" fn(*mut glow_t) -> ()));
-    (*g).direction = -(1 as ::core::ffi::c_int);
+    (*gl).direction = -(1 as ::core::ffi::c_int);
     (*sector).special = 0 as ::core::ffi::c_short;
 }

@@ -241,7 +241,7 @@ unsafe extern "C" fn saveg_read_mobj_t(g: &mut GameState, mut str: *mut mobj_t) 
     (*str).info = saveg_readp() as *mut mobjinfo_t;
     (*str).tics = saveg_read32();
     (*str).state = (&raw mut g.info.states as *mut state_t)
-        .offset((saveg_read32 as unsafe extern "C" fn() -> ::core::ffi::c_int)() as isize)
+        .offset(saveg_read32() as isize)
         as *mut state_t;
     (*str).flags = saveg_read32();
     (*str).health = saveg_read32();

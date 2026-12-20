@@ -68,7 +68,7 @@ pub unsafe extern "C" fn cmap_to_rgb565(
     let mut j: ::core::ffi::c_int = 0;
     let mut c: color = color { b_g_r_a: [0; 4] };
     let mut r: uint16_t = 0;
-    let mut g: uint16_t = 0;
+    let mut gl: uint16_t = 0;
     let mut b: uint16_t = 0;
     i = 0 as ::core::ffi::c_int;
     while i < in_pixels {
@@ -76,13 +76,13 @@ pub unsafe extern "C" fn cmap_to_rgb565(
         r = (((c.r() as ::core::ffi::c_int >> 3 as ::core::ffi::c_int) as uint16_t
             as ::core::ffi::c_int)
             << 11 as ::core::ffi::c_int) as uint16_t;
-        g = (((c.g() as ::core::ffi::c_int >> 2 as ::core::ffi::c_int) as uint16_t
+        gl = (((c.g() as ::core::ffi::c_int >> 2 as ::core::ffi::c_int) as uint16_t
             as ::core::ffi::c_int)
             << 5 as ::core::ffi::c_int) as uint16_t;
         b = (((c.b() as ::core::ffi::c_int >> 3 as ::core::ffi::c_int) as uint16_t
             as ::core::ffi::c_int)
             << 0 as ::core::ffi::c_int) as uint16_t;
-        *out = (r as ::core::ffi::c_int | g as ::core::ffi::c_int | b as ::core::ffi::c_int)
+        *out = (r as ::core::ffi::c_int | gl as ::core::ffi::c_int | b as ::core::ffi::c_int)
             as uint16_t;
         in_0 = in_0.offset(1);
         j = 0 as ::core::ffi::c_int;
@@ -362,7 +362,7 @@ pub unsafe extern "C" fn I_SetPalette(g: &mut GameState, mut palette: *mut byte)
 #[no_mangle]
 pub unsafe extern "C" fn I_GetPaletteIndex(
     mut r: ::core::ffi::c_int,
-    mut g: ::core::ffi::c_int,
+    mut gl: ::core::ffi::c_int,
     mut b: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
     let mut best: ::core::ffi::c_int = 0;
@@ -383,7 +383,7 @@ pub unsafe extern "C" fn I_GetPaletteIndex(
         color.b =
             (0x1f as ::core::ffi::c_int & GAME.i_video.rgb565_palette[i as usize] as ::core::ffi::c_int) as byte;
         diff = (r - color.r as ::core::ffi::c_int) * (r - color.r as ::core::ffi::c_int)
-            + (g - color.g as ::core::ffi::c_int) * (g - color.g as ::core::ffi::c_int)
+            + (gl - color.g as ::core::ffi::c_int) * (gl - color.g as ::core::ffi::c_int)
             + (b - color.b as ::core::ffi::c_int) * (b - color.b as ::core::ffi::c_int);
         if diff < best_diff {
             best = i;
