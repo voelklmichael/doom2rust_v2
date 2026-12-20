@@ -12,6 +12,7 @@ use crate::src::oracle_state::OracleStateState;
 use crate::src::p_enemy::PEnemyState;
 use crate::src::p_user::PUserState;
 use crate::src::st_lib::StLibState;
+use crate::src::w_checksum::WChecksumState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -26,6 +27,7 @@ pub struct GameState {
     pub p_enemy: PEnemyState,
     pub p_user: PUserState,
     pub st_lib: StLibState,
+    pub w_checksum: WChecksumState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -42,6 +44,7 @@ impl GameState {
             p_enemy: PEnemyState::new(),
             p_user: PUserState::new(),
             st_lib: StLibState::new(),
+            w_checksum: WChecksumState::new(),
         }
     }
 }
