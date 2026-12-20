@@ -6,8 +6,6 @@ use crate::src::r_segs::{R_StoreWallRange};
 use crate::src::r_things::{R_AddSprites};
 use crate::src::game::GAME;
 #[no_mangle]
-pub static mut curline: *mut seg_t = ::core::ptr::null::<seg_t>() as *mut seg_t;
-#[no_mangle]
 pub unsafe extern "C" fn R_ClearDrawSegs() {
     GAME.r_bsp.ds_p = &raw mut GAME.r_bsp.drawsegs as *mut drawseg_t;
 }
@@ -132,7 +130,7 @@ pub unsafe extern "C" fn R_AddLine(mut line: *mut seg_t) {
     let mut angle2: angle_t = 0;
     let mut span: angle_t = 0;
     let mut tspan: angle_t = 0;
-    curline = line;
+    GAME.r_bsp.curline = line;
     angle1 = R_PointToAngle((*(*line).v1).x, (*(*line).v1).y);
     angle2 = R_PointToAngle((*(*line).v2).x, (*(*line).v2).y);
     span = angle1.wrapping_sub(angle2);
@@ -179,7 +177,7 @@ pub unsafe extern "C" fn R_AddLine(mut line: *mut seg_t) {
                         == (*GAME.r_bsp.frontsector).floorpic as ::core::ffi::c_int
                     && (*GAME.r_bsp.backsector).lightlevel as ::core::ffi::c_int
                         == (*GAME.r_bsp.frontsector).lightlevel as ::core::ffi::c_int
-                    && (*(*curline).sidedef).midtexture as ::core::ffi::c_int
+                    && (*(*GAME.r_bsp.curline).sidedef).midtexture as ::core::ffi::c_int
                         == 0 as ::core::ffi::c_int
                 {
                     return;
@@ -353,6 +351,7 @@ pub struct RBspState {
     pub newend: *mut cliprange_t,
     pub solidsegs: [cliprange_t; 32],
     pub checkcoord: [[::core::ffi::c_int; 4]; 12],
+    pub curline: *mut seg_t,
 }
 impl RBspState {
     pub const fn new() -> Self {
@@ -437,6 +436,7 @@ impl RBspState {
     ],
     [0; 4],
 ],
+            curline: ::core::ptr::null::<seg_t>() as *mut seg_t,
         }
     }
 }

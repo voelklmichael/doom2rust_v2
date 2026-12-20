@@ -1,6 +1,5 @@
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedMul};
-use crate::src::r_bsp::{curline};
 use crate::src::r_data::{R_GetColumn};
 use crate::src::r_main::{R_PointToDist, R_ScaleFromGlobalAngle};
 use crate::src::r_plane::{R_CheckPlane};
@@ -63,14 +62,14 @@ pub unsafe extern "C" fn R_RenderMaskedSegRange(
     let mut col: *mut column_t = ::core::ptr::null_mut::<column_t>();
     let mut lightnum: ::core::ffi::c_int = 0;
     let mut texnum: ::core::ffi::c_int = 0;
-    curline = (*ds).curline;
-    GAME.r_bsp.frontsector = (*curline).frontsector;
-    GAME.r_bsp.backsector = (*curline).backsector;
-    texnum = *GAME.r_data.texturetranslation.offset((*(*curline).sidedef).midtexture as isize);
+    GAME.r_bsp.curline = (*ds).curline;
+    GAME.r_bsp.frontsector = (*GAME.r_bsp.curline).frontsector;
+    GAME.r_bsp.backsector = (*GAME.r_bsp.curline).backsector;
+    texnum = *GAME.r_data.texturetranslation.offset((*(*GAME.r_bsp.curline).sidedef).midtexture as isize);
     lightnum = ((*GAME.r_bsp.frontsector).lightlevel as ::core::ffi::c_int >> LIGHTSEGSHIFT) + GAME.r_main.extralight;
-    if (*(*curline).v1).y == (*(*curline).v2).y {
+    if (*(*GAME.r_bsp.curline).v1).y == (*(*GAME.r_bsp.curline).v2).y {
         lightnum -= 1;
-    } else if (*(*curline).v1).x == (*(*curline).v2).x {
+    } else if (*(*GAME.r_bsp.curline).v1).x == (*(*GAME.r_bsp.curline).v2).x {
         lightnum += 1;
     }
     if lightnum < 0 as ::core::ffi::c_int {
@@ -90,7 +89,7 @@ pub unsafe extern "C" fn R_RenderMaskedSegRange(
     GAME.r_things.spryscale = (*ds).scale1 + (x1 as fixed_t - (*ds).x1 as fixed_t) * GAME.r_segs.rw_scalestep;
     GAME.r_things.mfloorclip = (*ds).sprbottomclip;
     GAME.r_things.mceilingclip = (*ds).sprtopclip;
-    if (*(*curline).linedef).flags as ::core::ffi::c_int & ML_DONTPEGBOTTOM != 0 {
+    if (*(*GAME.r_bsp.curline).linedef).flags as ::core::ffi::c_int & ML_DONTPEGBOTTOM != 0 {
         GAME.r_draw.dc_texturemid = if (*GAME.r_bsp.frontsector).floorheight > (*GAME.r_bsp.backsector).floorheight {
             (*GAME.r_bsp.frontsector).floorheight
         } else {
@@ -105,7 +104,7 @@ pub unsafe extern "C" fn R_RenderMaskedSegRange(
         };
         GAME.r_draw.dc_texturemid = GAME.r_draw.dc_texturemid - GAME.r_main.viewz;
     }
-    GAME.r_draw.dc_texturemid += (*(*curline).sidedef).rowoffset;
+    GAME.r_draw.dc_texturemid += (*(*GAME.r_bsp.curline).sidedef).rowoffset;
     if !GAME.r_main.fixedcolormap.is_null() {
         GAME.r_draw.dc_colormap = GAME.r_main.fixedcolormap;
     }
@@ -274,23 +273,23 @@ pub unsafe extern "C" fn R_StoreWallRange(
             stop,
         );
     }
-    GAME.r_bsp.sidedef = (*curline).sidedef;
-    GAME.r_bsp.linedef = (*curline).linedef;
+    GAME.r_bsp.sidedef = (*GAME.r_bsp.curline).sidedef;
+    GAME.r_bsp.linedef = (*GAME.r_bsp.curline).linedef;
     (*GAME.r_bsp.linedef).flags = ((*GAME.r_bsp.linedef).flags as ::core::ffi::c_int | ML_MAPPED) as ::core::ffi::c_short;
-    GAME.r_segs.rw_normalangle = (*curline).angle.wrapping_add(ANG90 as angle_t);
+    GAME.r_segs.rw_normalangle = (*GAME.r_bsp.curline).angle.wrapping_add(ANG90 as angle_t);
     offsetangle =
         abs(GAME.r_segs.rw_normalangle.wrapping_sub(GAME.r_segs.rw_angle1 as angle_t) as ::core::ffi::c_int) as angle_t;
     if offsetangle > ANG90 as angle_t {
         offsetangle = ANG90 as angle_t;
     }
     distangle = (ANG90 as angle_t).wrapping_sub(offsetangle);
-    hyp = R_PointToDist((*(*curline).v1).x, (*(*curline).v1).y);
+    hyp = R_PointToDist((*(*GAME.r_bsp.curline).v1).x, (*(*GAME.r_bsp.curline).v1).y);
     sineval = GAME.tables.finesine[(distangle >> ANGLETOFINESHIFT) as usize];
     GAME.r_segs.rw_distance = FixedMul(hyp, sineval);
     GAME.r_segs.rw_x = start;
     (*GAME.r_bsp.ds_p).x1 = GAME.r_segs.rw_x;
     (*GAME.r_bsp.ds_p).x2 = stop;
-    (*GAME.r_bsp.ds_p).curline = curline;
+    (*GAME.r_bsp.ds_p).curline = GAME.r_bsp.curline;
     GAME.r_segs.rw_stopx = stop + 1 as ::core::ffi::c_int;
     GAME.r_segs.rw_scale = R_ScaleFromGlobalAngle(GAME.r_main.viewangle.wrapping_add(GAME.r_main.xtoviewangle[start as usize]));
     (*GAME.r_bsp.ds_p).scale1 = GAME.r_segs.rw_scale;
@@ -429,16 +428,16 @@ pub unsafe extern "C" fn R_StoreWallRange(
         if GAME.r_segs.rw_normalangle.wrapping_sub(GAME.r_segs.rw_angle1 as angle_t) < ANG180 {
             GAME.r_segs.rw_offset = -GAME.r_segs.rw_offset;
         }
-        GAME.r_segs.rw_offset += (*GAME.r_bsp.sidedef).textureoffset + (*curline).offset;
+        GAME.r_segs.rw_offset += (*GAME.r_bsp.sidedef).textureoffset + (*GAME.r_bsp.curline).offset;
         GAME.r_segs.rw_centerangle = (ANG90 as angle_t)
             .wrapping_add(GAME.r_main.viewangle)
             .wrapping_sub(GAME.r_segs.rw_normalangle);
         if GAME.r_main.fixedcolormap.is_null() {
             lightnum =
                 ((*GAME.r_bsp.frontsector).lightlevel as ::core::ffi::c_int >> LIGHTSEGSHIFT) + GAME.r_main.extralight;
-            if (*(*curline).v1).y == (*(*curline).v2).y {
+            if (*(*GAME.r_bsp.curline).v1).y == (*(*GAME.r_bsp.curline).v2).y {
                 lightnum -= 1;
-            } else if (*(*curline).v1).x == (*(*curline).v2).x {
+            } else if (*(*GAME.r_bsp.curline).v1).x == (*(*GAME.r_bsp.curline).v2).x {
                 lightnum += 1;
             }
             if lightnum < 0 as ::core::ffi::c_int {
