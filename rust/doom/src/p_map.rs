@@ -14,7 +14,6 @@ use crate::src::p_spec::{P_CrossSpecialLine, P_ShootSpecialLine};
 use crate::src::p_switch::{P_UseSpecialLine};
 use crate::src::p_tick::{leveltime};
 use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2, validcount};
-use crate::src::r_sky::{skyflatnum};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::tables::{finecosine, finesine};
 use crate::src::game::GAME;
@@ -706,12 +705,12 @@ pub unsafe extern "C" fn PTR_ShootTraverse(mut in_0: *mut intercept_t) -> boolea
         x = GAME.p_maputl.trace.x + FixedMul(GAME.p_maputl.trace.dx, frac);
         y = GAME.p_maputl.trace.y + FixedMul(GAME.p_maputl.trace.dy, frac);
         z = GAME.p_map.shootz + FixedMul(GAME.p_map.aimslope, FixedMul(frac, GAME.p_map.attackrange));
-        if (*(*li).frontsector).ceilingpic as ::core::ffi::c_int == skyflatnum {
+        if (*(*li).frontsector).ceilingpic as ::core::ffi::c_int == GAME.r_sky.skyflatnum {
             if z > (*(*li).frontsector).ceilingheight {
                 return false_0 as boolean;
             }
             if !(*li).backsector.is_null()
-                && (*(*li).backsector).ceilingpic as ::core::ffi::c_int == skyflatnum
+                && (*(*li).backsector).ceilingpic as ::core::ffi::c_int == GAME.r_sky.skyflatnum
             {
                 return false_0 as boolean;
             }

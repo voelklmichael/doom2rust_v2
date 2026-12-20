@@ -14,7 +14,6 @@ use crate::src::p_pspr::{P_SetupPsprites};
 use crate::src::p_setup::{deathmatch_p, deathmatchstarts, playerstarts};
 use crate::src::p_tick::{P_AddThinker, P_RemoveThinker, leveltime};
 use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
-use crate::src::r_sky::{skyflatnum};
 use crate::src::s_sound::{S_StartSound, S_StopSound};
 use crate::src::st_stuff::{ST_Start};
 use crate::src::tables::{finecosine, finesine};
@@ -125,7 +124,7 @@ pub unsafe extern "C" fn P_XYMovement(mut mo: *mut mobj_t) {
             } else if (*mo).flags & MF_MISSILE as ::core::ffi::c_int != 0 {
                 if !GAME.p_map.ceilingline.is_null()
                     && !(*GAME.p_map.ceilingline).backsector.is_null()
-                    && (*(*GAME.p_map.ceilingline).backsector).ceilingpic as ::core::ffi::c_int == skyflatnum
+                    && (*(*GAME.p_map.ceilingline).backsector).ceilingpic as ::core::ffi::c_int == GAME.r_sky.skyflatnum
                 {
                     P_RemoveMobj(mo);
                     return;

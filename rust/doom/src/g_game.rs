@@ -21,7 +21,6 @@ use crate::src::p_tick::{P_Ticker, leveltime};
 use crate::src::r_data::{R_FlatNumForName, R_TextureNumForName};
 use crate::src::r_draw::{R_FillBackScreen};
 use crate::src::r_main::{R_ExecuteSetViewSize, R_PointInSubsector, setsizeneeded};
-use crate::src::r_sky::{skyflatnum, skytexture};
 use crate::src::s_sound::{S_PauseSound, S_ResumeSound, S_StartSound};
 use crate::src::st_stuff::{ST_Responder, ST_Ticker};
 use crate::src::statdump::{StatCopy};
@@ -656,7 +655,7 @@ pub unsafe extern "C" fn G_BuildTiccmd(mut cmd: *mut ticcmd_t, mut maketic: ::co
 #[no_mangle]
 pub unsafe extern "C" fn G_DoLoadLevel() {
     let mut i: ::core::ffi::c_int = 0;
-    skyflatnum = R_FlatNumForName(
+    GAME.r_sky.skyflatnum = R_FlatNumForName(
         b"F_SKY1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     );
     if gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -678,7 +677,7 @@ pub unsafe extern "C" fn G_DoLoadLevel() {
                 b"SKY3\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
         }
         skytexturename = skytexturename;
-        skytexture = R_TextureNumForName(skytexturename);
+        GAME.r_sky.skytexture = R_TextureNumForName(skytexturename);
     }
     levelstarttic = GAME.d_loop.gametic;
     if wipegamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -1851,7 +1850,7 @@ pub unsafe extern "C" fn G_InitNew(
         }
     }
     skytexturename = skytexturename;
-    skytexture = R_TextureNumForName(skytexturename);
+    GAME.r_sky.skytexture = R_TextureNumForName(skytexturename);
     G_DoLoadLevel();
 }
 #[no_mangle]
