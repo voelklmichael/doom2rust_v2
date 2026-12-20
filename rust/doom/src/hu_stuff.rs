@@ -145,11 +145,10 @@ pub unsafe extern "C" fn HU_Ticker(g: &mut GameState) {
         if (*g.hu_stuff.plr).message.is_some() && g.hu_stuff.message_nottobefuckedwith == 0
             || (*g.hu_stuff.plr).message.is_some() && g.hu_stuff.message_dontfuckwithme != 0
         {
-            let msg = ::std::ffi::CString::new((*g.hu_stuff.plr).message.unwrap_or("")).unwrap_or_default();
             HUlib_addMessageToSText(
                 &raw mut g.hu_stuff.w_message,
-                ::core::ptr::null_mut::<::core::ffi::c_char>(),
-                msg.as_ptr() as *mut ::core::ffi::c_char,
+                None,
+                (*g.hu_stuff.plr).message.unwrap_or(""),
             );
             (*g.hu_stuff.plr).message = None;
             g.hu_stuff.message_on = true_0 as boolean;
@@ -182,12 +181,12 @@ pub unsafe extern "C" fn HU_Ticker(g: &mut GameState) {
                             {
                                 HUlib_addMessageToSText(
                                     &raw mut g.hu_stuff.w_message,
-                                    g.hu_stuff.player_names[i as usize],
-                                    &raw mut (*(&raw mut g.hu_stuff.w_inputbuffer as *mut hu_itext_t)
+                                    Some(g.hu_stuff.player_names[i as usize]),
+                                    crate::src::cstr::as_str(&raw mut (*(&raw mut g.hu_stuff.w_inputbuffer as *mut hu_itext_t)
                                         .offset(i as isize))
                                     .l
                                     .l
-                                        as *mut ::core::ffi::c_char,
+                                        as *mut ::core::ffi::c_char),
                                 );
                                 g.hu_stuff.message_nottobefuckedwith = true_0 as boolean;
                                 g.hu_stuff.message_on = true_0 as boolean;
@@ -242,7 +241,6 @@ pub unsafe extern "C" fn HU_dequeueChatChar(g: &mut GameState) -> ::core::ffi::c
 #[no_mangle]
 pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -> boolean {
     static mut lastmessage: [::core::ffi::c_char; 81] = [0; 81];
-    let mut macromessage: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     let mut eatkey: boolean = false_0 as boolean;
     static mut altdown: boolean = false_0 as boolean;
     let mut c: ::core::ffi::c_uchar = 0;
@@ -312,19 +310,17 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
         if c as ::core::ffi::c_int > 9 as ::core::ffi::c_int {
             return false_0 as boolean;
         }
-        macromessage = g.hu_stuff.chat_macros[c as usize];
+        let macromessage = g.hu_stuff.chat_macros[c as usize];
         HU_queueChatChar(g, KEY_ENTER as ::core::ffi::c_char);
-        while *macromessage != 0 {
-            let fresh2 = macromessage;
-            macromessage = macromessage.offset(1);
-            HU_queueChatChar(g, *fresh2);
+        for b in macromessage.bytes() {
+            HU_queueChatChar(g, b as ::core::ffi::c_char);
         }
         HU_queueChatChar(g, KEY_ENTER as ::core::ffi::c_char);
         g.hu_stuff.chat_on = false_0 as boolean;
-        M_StringCopy(
+        crate::src::cstr::copy_str(
             &raw mut lastmessage as *mut ::core::ffi::c_char,
             g.hu_stuff.chat_macros[c as usize],
-            ::core::mem::size_of::<[::core::ffi::c_char; 81]>() as size_t,
+            81,
         );
         (*g.hu_stuff.plr).message = Some(crate::src::cstr::as_str(&raw mut lastmessage as *mut ::core::ffi::c_char));
         eatkey = true_0 as boolean;
@@ -352,8 +348,8 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
 }
 
 pub struct HuStuffState {
-    pub chat_macros: [*mut ::core::ffi::c_char; 10],
-    pub player_names: [*mut ::core::ffi::c_char; 4],
+    pub chat_macros: [&'static str; 10],
+    pub player_names: [&'static str; 4],
     pub chat_char: ::core::ffi::c_char,
     pub plr: *mut player_t,
     pub hu_font: [*mut patch_t; 63],
@@ -379,22 +375,22 @@ impl HuStuffState {
     pub const fn new() -> Self {
         Self {
             chat_macros: [
-    HUSTR_CHATMACRO0.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO1.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO2.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO3.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO4.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO5.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO6.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO7.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO8.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO9.as_ptr() as *mut ::core::ffi::c_char,
+    HUSTR_CHATMACRO0,
+    HUSTR_CHATMACRO1,
+    HUSTR_CHATMACRO2,
+    HUSTR_CHATMACRO3,
+    HUSTR_CHATMACRO4,
+    HUSTR_CHATMACRO5,
+    HUSTR_CHATMACRO6,
+    HUSTR_CHATMACRO7,
+    HUSTR_CHATMACRO8,
+    HUSTR_CHATMACRO9,
 ],
             player_names: [
-    HUSTR_PLRGREEN.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_PLRINDIGO.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_PLRBROWN.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_PLRRED.as_ptr() as *mut ::core::ffi::c_char,
+    HUSTR_PLRGREEN,
+    HUSTR_PLRINDIGO,
+    HUSTR_PLRBROWN,
+    HUSTR_PLRRED,
 ],
             chat_char: 0,
             plr: ::core::ptr::null::<player_t>() as *mut player_t,

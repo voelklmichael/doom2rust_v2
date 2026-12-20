@@ -627,7 +627,7 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
                 && g.g_game.turbodetected[i as usize] != 0
             {
                 static mut turbomessage: [::core::ffi::c_char; 80] = [0; 80];
-                crate::src::m_misc::M_snprintf_str(&raw mut turbomessage as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 80]>() as size_t, &::std::format!("{} is turbo!", ::std::ffi::CStr::from_ptr(g.hu_stuff.player_names[i as usize]).to_string_lossy()));
+                crate::src::m_misc::M_snprintf_str(&raw mut turbomessage as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 80]>() as size_t, &::std::format!("{} is turbo!", g.hu_stuff.player_names[i as usize]));
                 g.g_game.players[g.g_game.consoleplayer as usize].message =
                     Some(crate::src::cstr::as_str(&raw mut turbomessage as *mut ::core::ffi::c_char));
                 g.g_game.turbodetected[i as usize] = false_0 as boolean;
