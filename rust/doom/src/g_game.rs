@@ -16,7 +16,7 @@ use crate::src::m_random::{M_ClearRandom, P_Random};
 use crate::src::p_inter::{maxammo};
 use crate::src::p_map::{P_CheckPosition};
 use crate::src::p_mobj::{P_RemoveMobj, P_SpawnMobj, P_SpawnPlayer};
-use crate::src::p_saveg::{P_ArchivePlayers, P_ArchiveSpecials, P_ArchiveThinkers, P_ArchiveWorld, P_ReadSaveGameEOF, P_ReadSaveGameHeader, P_SaveGameFile, P_TempSaveGameFile, P_UnArchivePlayers, P_UnArchiveSpecials, P_UnArchiveThinkers, P_UnArchiveWorld, P_WriteSaveGameEOF, P_WriteSaveGameHeader, save_stream, savegame_error};
+use crate::src::p_saveg::{P_ArchivePlayers, P_ArchiveSpecials, P_ArchiveThinkers, P_ArchiveWorld, P_ReadSaveGameEOF, P_ReadSaveGameHeader, P_SaveGameFile, P_TempSaveGameFile, P_UnArchivePlayers, P_UnArchiveSpecials, P_UnArchiveThinkers, P_UnArchiveWorld, P_WriteSaveGameEOF, P_WriteSaveGameHeader};
 use crate::src::p_setup::{P_SetupLevel, deathmatch_p, deathmatchstarts, playerstarts};
 use crate::src::p_tick::{P_Ticker, leveltime};
 use crate::src::r_data::{R_FlatNumForName, R_TextureNumForName};
@@ -1585,16 +1585,16 @@ pub unsafe extern "C" fn G_LoadGame(mut name: *mut ::core::ffi::c_char) {
 pub unsafe extern "C" fn G_DoLoadGame() {
     let mut savedleveltime: ::core::ffi::c_int = 0;
     gameaction = ga_nothing;
-    save_stream = fopen(
+    GAME.p_saveg.save_stream = fopen(
         &raw mut savename as *mut ::core::ffi::c_char,
         b"rb\0" as *const u8 as *const ::core::ffi::c_char,
     ) as *mut FILE;
-    if save_stream.is_null() {
+    if GAME.p_saveg.save_stream.is_null() {
         return;
     }
-    savegame_error = false_0 as boolean;
+    GAME.p_saveg.savegame_error = false_0 as boolean;
     if P_ReadSaveGameHeader() == 0 {
-        fclose(save_stream);
+        fclose(GAME.p_saveg.save_stream);
         return;
     }
     savedleveltime = leveltime;
@@ -1610,7 +1610,7 @@ pub unsafe extern "C" fn G_DoLoadGame() {
                 as *mut ::core::ffi::c_char,
         );
     }
-    fclose(save_stream);
+    fclose(GAME.p_saveg.save_stream);
     if setsizeneeded != 0 {
         R_ExecuteSetViewSize();
     }
@@ -1640,20 +1640,20 @@ pub unsafe extern "C" fn G_DoSaveGame() {
     recovery_savegame_file = ::core::ptr::null_mut::<::core::ffi::c_char>();
     temp_savegame_file = P_TempSaveGameFile();
     savegame_file = P_SaveGameFile(savegameslot);
-    save_stream = fopen(
+    GAME.p_saveg.save_stream = fopen(
         temp_savegame_file,
         b"wb\0" as *const u8 as *const ::core::ffi::c_char,
     ) as *mut FILE;
-    if save_stream.is_null() {
+    if GAME.p_saveg.save_stream.is_null() {
         recovery_savegame_file = M_TempFile(
             b"recovery.dsg\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
-        save_stream = fopen(
+        GAME.p_saveg.save_stream = fopen(
             recovery_savegame_file,
             b"wb\0" as *const u8 as *const ::core::ffi::c_char,
         ) as *mut FILE;
-        if save_stream.is_null() {
+        if GAME.p_saveg.save_stream.is_null() {
             I_Error(
                 b"Failed to open either '%s' or '%s' to write savegame.\0" as *const u8
                     as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -1662,20 +1662,20 @@ pub unsafe extern "C" fn G_DoSaveGame() {
             );
         }
     }
-    savegame_error = false_0 as boolean;
+    GAME.p_saveg.savegame_error = false_0 as boolean;
     P_WriteSaveGameHeader(&raw mut savedescription as *mut ::core::ffi::c_char);
     P_ArchivePlayers();
     P_ArchiveWorld();
     P_ArchiveThinkers();
     P_ArchiveSpecials();
     P_WriteSaveGameEOF();
-    if vanilla_savegame_limit != 0 && ftell(save_stream) > SAVEGAMESIZE as ::core::ffi::c_long {
+    if vanilla_savegame_limit != 0 && ftell(GAME.p_saveg.save_stream) > SAVEGAMESIZE as ::core::ffi::c_long {
         I_Error(
             b"Savegame buffer overrun\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         );
     }
-    fclose(save_stream);
+    fclose(GAME.p_saveg.save_stream);
     if !recovery_savegame_file.is_null() {
         I_Error(
             b"Failed to open savegame file '%s' for writing.\nBut your game has been saved to '%s' for recovery.\0"

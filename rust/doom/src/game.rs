@@ -26,6 +26,7 @@ use crate::src::wi_stuff::WiStuffState;
 use crate::src::d_items::DItemsState;
 use crate::src::d_iwad::DIwadState;
 use crate::src::p_ceilng::PCeilngState;
+use crate::src::p_saveg::PSavegState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -54,6 +55,7 @@ pub struct GameState {
     pub d_items: DItemsState,
     pub d_iwad: DIwadState,
     pub p_ceilng: PCeilngState,
+    pub p_saveg: PSavegState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -84,6 +86,7 @@ impl GameState {
             d_items: DItemsState::new(),
             d_iwad: DIwadState::new(),
             p_ceilng: PCeilngState::new(),
+            p_saveg: PSavegState::new(),
         }
     }
 }
