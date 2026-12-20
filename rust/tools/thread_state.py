@@ -166,7 +166,7 @@ def main():
         if f.mod not in mods or f.has_g: continue
         body = files[f.mod][f.bopen:f.bclose + 1]
         if n in taken: skipped[n] = "address taken"; continue
-        if f.variadic: skipped[n] = "variadic"; continue
+        pass
         if re.search(r'\bg\b', f.params + body) and 'GAME' not in body.replace('GAME', '', 0) and False: pass
         cand[n] = f
     # fixpoint
