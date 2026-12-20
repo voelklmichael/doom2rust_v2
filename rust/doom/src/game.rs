@@ -10,6 +10,7 @@ use crate::src::f_wipe::FWipeState;
 use crate::src::i_joystick::IJoystickState;
 use crate::src::oracle_state::OracleStateState;
 use crate::src::p_enemy::PEnemyState;
+use crate::src::p_user::PUserState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -22,6 +23,7 @@ pub struct GameState {
     pub i_joystick: IJoystickState,
     pub oracle_state: OracleStateState,
     pub p_enemy: PEnemyState,
+    pub p_user: PUserState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -36,6 +38,7 @@ impl GameState {
             i_joystick: IJoystickState::new(),
             oracle_state: OracleStateState::new(),
             p_enemy: PEnemyState::new(),
+            p_user: PUserState::new(),
         }
     }
 }
