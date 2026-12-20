@@ -973,12 +973,10 @@ pub unsafe extern "C" fn M_ChangeMessages(g: &mut GameState, mut choice: ::core:
     choice = 0 as ::core::ffi::c_int;
     g.m_menu.showMessages = 1 as ::core::ffi::c_int - g.m_menu.showMessages;
     if g.m_menu.showMessages == 0 {
-        g.g_game.players[g.g_game.consoleplayer as usize].message = b"Messages OFF\0" as *const u8
-            as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char;
+        g.g_game.players[g.g_game.consoleplayer as usize].message = Some("Messages OFF");
     } else {
         g.g_game.players[g.g_game.consoleplayer as usize].message =
-            b"Messages ON\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
+            Some("Messages ON");
     }
     g.hu_stuff.message_dontfuckwithme = true_0 as boolean;
 }
@@ -1126,10 +1124,10 @@ pub unsafe extern "C" fn M_ChangeDetail(g: &mut GameState, mut choice: ::core::f
     R_SetViewSize(g.alias(), g.m_menu.screenblocks, g.m_menu.detailLevel);
     if g.m_menu.detailLevel == 0 {
         g.g_game.players[g.g_game.consoleplayer as usize].message =
-            b"High detail\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
+            Some("High detail");
     } else {
         g.g_game.players[g.g_game.consoleplayer as usize].message =
-            b"Low detail\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
+            Some("Low detail");
     };
 }
 #[no_mangle]
@@ -1548,9 +1546,10 @@ pub unsafe extern "C" fn M_Responder(g: &mut GameState, mut ev: *mut event_t) ->
             if g.i_video.usegamma > 4 as ::core::ffi::c_int {
                 g.i_video.usegamma = 0 as ::core::ffi::c_int;
             }
-            g.g_game.players[g.g_game.consoleplayer as usize].message =
+            g.g_game.players[g.g_game.consoleplayer as usize].message = Some(crate::src::cstr::as_str(
                 &raw mut *(&raw mut g.m_menu.gammamsg as *mut [::core::ffi::c_char; 26])
-                    .offset(g.i_video.usegamma as isize) as *mut ::core::ffi::c_char;
+                    .offset(g.i_video.usegamma as isize) as *mut ::core::ffi::c_char,
+            ));
             I_SetPalette(g.alias(), W_CacheLumpName(g, "PLAYPAL", PU_CACHE as ::core::ffi::c_int) as *mut byte);
             return true_0 as boolean;
         }

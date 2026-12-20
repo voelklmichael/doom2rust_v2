@@ -142,15 +142,16 @@ pub unsafe extern "C" fn HU_Ticker(g: &mut GameState) {
         g.hu_stuff.message_nottobefuckedwith = false_0 as boolean;
     }
     if g.m_menu.showMessages != 0 || g.hu_stuff.message_dontfuckwithme != 0 {
-        if !(*g.hu_stuff.plr).message.is_null() && g.hu_stuff.message_nottobefuckedwith == 0
-            || !(*g.hu_stuff.plr).message.is_null() && g.hu_stuff.message_dontfuckwithme != 0
+        if (*g.hu_stuff.plr).message.is_some() && g.hu_stuff.message_nottobefuckedwith == 0
+            || (*g.hu_stuff.plr).message.is_some() && g.hu_stuff.message_dontfuckwithme != 0
         {
+            let msg = ::std::ffi::CString::new((*g.hu_stuff.plr).message.unwrap_or("")).unwrap_or_default();
             HUlib_addMessageToSText(
                 &raw mut g.hu_stuff.w_message,
                 ::core::ptr::null_mut::<::core::ffi::c_char>(),
-                (*g.hu_stuff.plr).message,
+                msg.as_ptr() as *mut ::core::ffi::c_char,
             );
-            (*g.hu_stuff.plr).message = ::core::ptr::null_mut::<::core::ffi::c_char>();
+            (*g.hu_stuff.plr).message = None;
             g.hu_stuff.message_on = true_0 as boolean;
             g.hu_stuff.message_counter = HU_MSGTIMEOUT;
             g.hu_stuff.message_nottobefuckedwith = g.hu_stuff.message_dontfuckwithme;
@@ -221,8 +222,7 @@ pub unsafe extern "C" fn HU_Ticker(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn HU_queueChatChar(g: &mut GameState, mut c: ::core::ffi::c_char) {
     if g.hu_stuff.head + 1 as ::core::ffi::c_int & QUEUESIZE - 1 as ::core::ffi::c_int == g.hu_stuff.tail {
-        (*g.hu_stuff.plr).message = b"[Message unsent]\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char;
+        (*g.hu_stuff.plr).message = Some("[Message unsent]");
     } else {
         g.hu_stuff.chatchars[g.hu_stuff.head as usize] = c;
         g.hu_stuff.head = g.hu_stuff.head + 1 as ::core::ffi::c_int & QUEUESIZE - 1 as ::core::ffi::c_int;
@@ -292,25 +292,15 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
                     } else if i == g.g_game.consoleplayer {
                         num_nobrainers += 1;
                         if num_nobrainers < 3 as ::core::ffi::c_int {
-                            (*g.hu_stuff.plr).message = b"You mumble to yourself\0" as *const u8
-                                as *const ::core::ffi::c_char
-                                as *mut ::core::ffi::c_char;
+                            (*g.hu_stuff.plr).message = Some("You mumble to yourself");
                         } else if num_nobrainers < 6 as ::core::ffi::c_int {
-                            (*g.hu_stuff.plr).message = b"Who's there?\0" as *const u8
-                                as *const ::core::ffi::c_char
-                                as *mut ::core::ffi::c_char;
+                            (*g.hu_stuff.plr).message = Some("Who's there?");
                         } else if num_nobrainers < 9 as ::core::ffi::c_int {
-                            (*g.hu_stuff.plr).message = b"You scare yourself\0" as *const u8
-                                as *const ::core::ffi::c_char
-                                as *mut ::core::ffi::c_char;
+                            (*g.hu_stuff.plr).message = Some("You scare yourself");
                         } else if num_nobrainers < 32 as ::core::ffi::c_int {
-                            (*g.hu_stuff.plr).message = b"You start to rave\0" as *const u8
-                                as *const ::core::ffi::c_char
-                                as *mut ::core::ffi::c_char;
+                            (*g.hu_stuff.plr).message = Some("You start to rave");
                         } else {
-                            (*g.hu_stuff.plr).message = b"You've lost it...\0" as *const u8
-                                as *const ::core::ffi::c_char
-                                as *mut ::core::ffi::c_char;
+                            (*g.hu_stuff.plr).message = Some("You've lost it...");
                         }
                     }
                 }
@@ -336,7 +326,7 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
             g.hu_stuff.chat_macros[c as usize],
             ::core::mem::size_of::<[::core::ffi::c_char; 81]>() as size_t,
         );
-        (*g.hu_stuff.plr).message = &raw mut lastmessage as *mut ::core::ffi::c_char;
+        (*g.hu_stuff.plr).message = Some(crate::src::cstr::as_str(&raw mut lastmessage as *mut ::core::ffi::c_char));
         eatkey = true_0 as boolean;
     } else {
         c = (*ev).data2 as ::core::ffi::c_uchar;
@@ -352,7 +342,7 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
                     &raw mut g.hu_stuff.w_chat.l.l as *mut ::core::ffi::c_char,
                     ::core::mem::size_of::<[::core::ffi::c_char; 81]>() as size_t,
                 );
-                (*g.hu_stuff.plr).message = &raw mut lastmessage as *mut ::core::ffi::c_char;
+                (*g.hu_stuff.plr).message = Some(crate::src::cstr::as_str(&raw mut lastmessage as *mut ::core::ffi::c_char));
             }
         } else if c as ::core::ffi::c_int == KEY_ESCAPE {
             g.hu_stuff.chat_on = false_0 as boolean;

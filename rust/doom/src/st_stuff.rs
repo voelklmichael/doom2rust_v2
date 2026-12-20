@@ -62,13 +62,9 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                         (*(*g.st_stuff.plyr).mo).health = 100 as ::core::ffi::c_int;
                     }
                     (*g.st_stuff.plyr).health = deh_god_mode_health;
-                    (*g.st_stuff.plyr).message = b"Degreelessness Mode On\0" as *const u8
-                        as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char;
+                    (*g.st_stuff.plyr).message = Some("Degreelessness Mode On");
                 } else {
-                    (*g.st_stuff.plyr).message = b"Degreelessness Mode Off\0" as *const u8
-                        as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char;
+                    (*g.st_stuff.plyr).message = Some("Degreelessness Mode Off");
                 }
             } else if cht_CheckCheat(&raw mut g.st_stuff.cheat_ammonokey, (*ev).data2 as ::core::ffi::c_char)
                 != 0
@@ -85,9 +81,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                     (*g.st_stuff.plyr).ammo[i as usize] = (*g.st_stuff.plyr).maxammo[i as usize];
                     i += 1;
                 }
-                (*g.st_stuff.plyr).message = b"Ammo (no keys) Added\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*g.st_stuff.plyr).message = Some("Ammo (no keys) Added");
             } else if cht_CheckCheat(&raw mut g.st_stuff.cheat_ammo, (*ev).data2 as ::core::ffi::c_char) != 0 {
                 (*g.st_stuff.plyr).armorpoints = deh_idkfa_armor;
                 (*g.st_stuff.plyr).armortype = deh_idkfa_armor_class;
@@ -106,14 +100,11 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                     (*g.st_stuff.plyr).cards[i as usize] = true_0 as boolean;
                     i += 1;
                 }
-                (*g.st_stuff.plyr).message = b"Very Happy Ammo Added\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*g.st_stuff.plyr).message = Some("Very Happy Ammo Added");
             } else if cht_CheckCheat(&raw mut g.st_stuff.cheat_mus, (*ev).data2 as ::core::ffi::c_char) != 0 {
                 let mut buf: [::core::ffi::c_char; 3] = [0; 3];
                 let mut musnum: ::core::ffi::c_int = 0;
-                (*g.st_stuff.plyr).message = b"Music Change\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*g.st_stuff.plyr).message = Some("Music Change");
                 cht_GetParam(&raw mut g.st_stuff.cheat_mus, &raw mut buf as *mut ::core::ffi::c_char);
                 if g.doomstat.gamemode as ::core::ffi::c_uint
                     == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -133,9 +124,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                         - '0' as i32
                         > 35 as ::core::ffi::c_int
                     {
-                        (*g.st_stuff.plyr).message = b"IMPOSSIBLE SELECTION\0" as *const u8
-                            as *const ::core::ffi::c_char
-                            as *mut ::core::ffi::c_char;
+                        (*g.st_stuff.plyr).message = Some("IMPOSSIBLE SELECTION");
                     } else {
                         S_ChangeMusic(g, musnum, 1 as ::core::ffi::c_int);
                     }
@@ -152,9 +141,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                         - '1' as i32
                         > 31 as ::core::ffi::c_int
                     {
-                        (*g.st_stuff.plyr).message = b"IMPOSSIBLE SELECTION\0" as *const u8
-                            as *const ::core::ffi::c_char
-                            as *mut ::core::ffi::c_char;
+                        (*g.st_stuff.plyr).message = Some("IMPOSSIBLE SELECTION");
                     } else {
                         S_ChangeMusic(g, musnum, 1 as ::core::ffi::c_int);
                     }
@@ -193,13 +180,9 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
             {
                 (*g.st_stuff.plyr).cheats ^= CF_NOCLIP as ::core::ffi::c_int;
                 if (*g.st_stuff.plyr).cheats & CF_NOCLIP as ::core::ffi::c_int != 0 {
-                    (*g.st_stuff.plyr).message = b"No Clipping Mode ON\0" as *const u8
-                        as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char;
+                    (*g.st_stuff.plyr).message = Some("No Clipping Mode ON");
                 } else {
-                    (*g.st_stuff.plyr).message = b"No Clipping Mode OFF\0" as *const u8
-                        as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char;
+                    (*g.st_stuff.plyr).message = Some("No Clipping Mode OFF");
                 }
             }
             i = 0 as ::core::ffi::c_int;
@@ -217,9 +200,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                     } else {
                         (*g.st_stuff.plyr).powers[i as usize] = 0 as ::core::ffi::c_int;
                     }
-                    (*g.st_stuff.plyr).message = b"Power-up Toggled\0" as *const u8
-                        as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char;
+                    (*g.st_stuff.plyr).message = Some("Power-up Toggled");
                 }
                 i += 1;
             }
@@ -229,22 +210,18 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                 (*ev).data2 as ::core::ffi::c_char,
             ) != 0
             {
-                (*g.st_stuff.plyr).message = b"inVuln, Str, Inviso, Rad, Allmap, or Lite-amp\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*g.st_stuff.plyr).message = Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp");
             } else if cht_CheckCheat(&raw mut g.st_stuff.cheat_choppers, (*ev).data2 as ::core::ffi::c_char)
                 != 0
             {
                 (*g.st_stuff.plyr).weaponowned[wp_chainsaw as ::core::ffi::c_int as usize] = true_0 as boolean;
                 (*g.st_stuff.plyr).powers[pw_invulnerability as ::core::ffi::c_int as usize] = true_0;
-                (*g.st_stuff.plyr).message = b"... doesn't suck - GM\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*g.st_stuff.plyr).message = Some("... doesn't suck - GM");
             } else if cht_CheckCheat(&raw mut g.st_stuff.cheat_mypos, (*ev).data2 as ::core::ffi::c_char) != 0
             {
                 static mut buf_0: [::core::ffi::c_char; 52] = [0; 52];
                 crate::src::m_misc::M_snprintf_str(&raw mut buf_0 as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 52]>() as size_t, &::std::format!("ang=0x{:x};x,y=(0x{:x},0x{:x})", (*g.g_game.players[g.g_game.consoleplayer as usize].mo).angle, (*g.g_game.players[g.g_game.consoleplayer as usize].mo).x, (*g.g_game.players[g.g_game.consoleplayer as usize].mo).y));
-                (*g.st_stuff.plyr).message = &raw mut buf_0 as *mut ::core::ffi::c_char;
+                (*g.st_stuff.plyr).message = Some(crate::src::cstr::as_str(&raw mut buf_0 as *mut ::core::ffi::c_char));
             }
         }
         if g.g_game.netgame == 0
@@ -304,8 +281,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
             {
                 return false_0 as boolean;
             }
-            (*g.st_stuff.plyr).message = b"Changing Level...\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*g.st_stuff.plyr).message = Some("Changing Level...");
             G_DeferedInitNew(g.alias(), g.g_game.gameskill, epsd, map);
         }
     }

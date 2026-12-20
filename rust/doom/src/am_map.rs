@@ -392,29 +392,24 @@ pub unsafe extern "C" fn AM_Responder(g: &mut GameState, mut ev: *mut event_t) -
             g.am_map.followplayer = (g.am_map.followplayer == 0) as ::core::ffi::c_int;
             g.am_map.f_oldloc.x = INT_MAX as fixed_t;
             if g.am_map.followplayer != 0 {
-                (*g.am_map.plr).message = b"Follow Mode ON\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*g.am_map.plr).message = Some("Follow Mode ON");
             } else {
-                (*g.am_map.plr).message = b"Follow Mode OFF\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*g.am_map.plr).message = Some("Follow Mode OFF");
             }
         } else if key == g.m_controls.key_map_grid {
             g.am_map.grid = (g.am_map.grid == 0) as ::core::ffi::c_int;
             if g.am_map.grid != 0 {
-                (*g.am_map.plr).message = b"Grid ON\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*g.am_map.plr).message = Some("Grid ON");
             } else {
-                (*g.am_map.plr).message = b"Grid OFF\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*g.am_map.plr).message = Some("Grid OFF");
             }
         } else if key == g.m_controls.key_map_mark {
             crate::src::m_misc::M_snprintf_str(&raw mut buffer as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 20]>() as size_t, &::std::format!("{} {}", ::std::ffi::CStr::from_ptr(b"Marked Spot\0" as *const u8 as *const ::core::ffi::c_char).to_string_lossy(), g.am_map.markpointnum));
-            (*g.am_map.plr).message = &raw mut buffer as *mut ::core::ffi::c_char;
+            (*g.am_map.plr).message = Some(crate::src::cstr::as_str(&raw mut buffer as *mut ::core::ffi::c_char));
             AM_addMark(g);
         } else if key == g.m_controls.key_map_clearmark {
             AM_clearMarks(g);
-            (*g.am_map.plr).message = b"All Marks Cleared\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*g.am_map.plr).message = Some("All Marks Cleared");
         } else {
             rc = false_0;
         }

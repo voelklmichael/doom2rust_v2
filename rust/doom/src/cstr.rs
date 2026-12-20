@@ -379,3 +379,8 @@ pub unsafe fn as_str<'a>(p: *const c_char) -> &'a str {
 pub const fn const_str<const N: usize>(a: &'static [c_char; N]) -> &'static str {
     unsafe { ::core::str::from_utf8_unchecked(::core::slice::from_raw_parts(a.as_ptr() as *const u8, N - 1)) }
 }
+
+/// Leak a `String` as `&'static str` (used for rare dynamic player messages).
+pub fn leak_str(s: String) -> &'static str {
+    Box::leak(s.into_boxed_str())
+}

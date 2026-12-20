@@ -313,7 +313,8 @@ unsafe extern "C" fn saveg_read_player_t(g: &mut GameState, mut str: *mut player
     (*str).killcount = saveg_read32(g);
     (*str).itemcount = saveg_read32(g);
     (*str).secretcount = saveg_read32(g);
-    (*str).message = saveg_readp(g) as *mut ::core::ffi::c_char;
+    saveg_readp(g);
+    (*str).message = None;
     (*str).damagecount = saveg_read32(g);
     (*str).bonuscount = saveg_read32(g);
     (*str).attacker = saveg_readp(g) as *mut mobj_t;
@@ -381,7 +382,7 @@ unsafe extern "C" fn saveg_write_player_t(g: &mut GameState, mut str: *mut playe
     saveg_write32(g, (*str).killcount);
     saveg_write32(g, (*str).itemcount);
     saveg_write32(g, (*str).secretcount);
-    saveg_writep(g, (*str).message as *mut ::core::ffi::c_void);
+    saveg_writep(g, ::core::ptr::null_mut::<::core::ffi::c_void>());
     saveg_write32(g, (*str).damagecount);
     saveg_write32(g, (*str).bonuscount);
     saveg_writep(g, (*str).attacker as *mut ::core::ffi::c_void);
@@ -665,7 +666,7 @@ pub unsafe extern "C" fn P_UnArchivePlayers(g: &mut GameState) {
                 (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t
             );
             g.g_game.players[i as usize].mo = ::core::ptr::null_mut::<mobj_t>();
-            g.g_game.players[i as usize].message = ::core::ptr::null_mut::<::core::ffi::c_char>();
+            g.g_game.players[i as usize].message = None;
             g.g_game.players[i as usize].attacker = ::core::ptr::null_mut::<mobj_t>();
         }
         i += 1;
