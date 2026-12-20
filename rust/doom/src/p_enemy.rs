@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::d_loop::{gametic};
 use crate::src::d_main::{fastparm};
 use crate::src::doomstat::{gamemode, gameversion};
 use crate::src::g_game::{G_ExitLevel, gameepisode, gamemap, gameskill, netgame, playeringame, players};
@@ -803,7 +802,7 @@ pub unsafe extern "C" fn A_Tracer(mut actor: *mut mobj_t) {
     let mut slope: fixed_t = 0;
     let mut dest: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     let mut th: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
-    if gametic & 3 as ::core::ffi::c_int != 0 {
+    if GAME.d_loop.gametic & 3 as ::core::ffi::c_int != 0 {
         return;
     }
     P_SpawnPuff((*actor).x, (*actor).y, (*actor).z);

@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::am_map::{AM_Responder, AM_Stop, AM_Ticker, automapactive};
-use crate::src::d_loop::{gametic, singletics, ticdup};
 use crate::src::d_main::{D_AdvanceDemo, D_PageTicker, fastparm, nomonsters, respawnparm, wipegamestate};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::f_finale::{F_Responder, F_StartFinale, F_Ticker};
@@ -441,7 +440,7 @@ pub unsafe extern "C" fn G_BuildTiccmd(mut cmd: *mut ticcmd_t, mut maketic: ::co
         || gamekeydown[GAME.m_controls.key_right as usize] != 0
         || gamekeydown[GAME.m_controls.key_left as usize] != 0
     {
-        turnheld += ticdup;
+        turnheld += GAME.d_loop.ticdup;
     } else {
         turnheld = 0 as ::core::ffi::c_int;
     }
@@ -577,7 +576,7 @@ pub unsafe extern "C" fn G_BuildTiccmd(mut cmd: *mut ticcmd_t, mut maketic: ::co
                 dclicktime = 0 as ::core::ffi::c_int;
             }
         } else {
-            dclicktime += ticdup;
+            dclicktime += GAME.d_loop.ticdup;
             if dclicktime > 20 as ::core::ffi::c_int {
                 dclicks = 0 as ::core::ffi::c_int;
                 dclickstate = 0 as boolean;
@@ -599,7 +598,7 @@ pub unsafe extern "C" fn G_BuildTiccmd(mut cmd: *mut ticcmd_t, mut maketic: ::co
                 dclicktime2 = 0 as ::core::ffi::c_int;
             }
         } else {
-            dclicktime2 += ticdup;
+            dclicktime2 += GAME.d_loop.ticdup;
             if dclicktime2 > 20 as ::core::ffi::c_int {
                 dclicks2 = 0 as ::core::ffi::c_int;
                 dclickstate2 = 0 as boolean;
@@ -681,7 +680,7 @@ pub unsafe extern "C" fn G_DoLoadLevel() {
         skytexturename = skytexturename;
         skytexture = R_TextureNumForName(skytexturename);
     }
-    levelstarttic = gametic;
+    levelstarttic = GAME.d_loop.gametic;
     if wipegamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         wipegamestate = 4294967295 as gamestate_t;
@@ -936,7 +935,7 @@ pub unsafe extern "C" fn G_Ticker() {
             0 | _ => {}
         }
     }
-    buf = gametic / ticdup % BACKUPTICS;
+    buf = GAME.d_loop.gametic / GAME.d_loop.ticdup % BACKUPTICS;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
         if playeringame[i as usize] != 0 {
@@ -955,8 +954,8 @@ pub unsafe extern "C" fn G_Ticker() {
             if (*cmd).forwardmove as ::core::ffi::c_int > TURBOTHRESHOLD {
                 turbodetected[i as usize] = true_0 as boolean;
             }
-            if gametic & 31 as ::core::ffi::c_int == 0 as ::core::ffi::c_int
-                && (gametic >> 5 as ::core::ffi::c_int) % MAXPLAYERS == i
+            if GAME.d_loop.gametic & 31 as ::core::ffi::c_int == 0 as ::core::ffi::c_int
+                && (GAME.d_loop.gametic >> 5 as ::core::ffi::c_int) % MAXPLAYERS == i
                 && turbodetected[i as usize] != 0
             {
                 static mut turbomessage: [::core::ffi::c_char; 80] = [0; 80];
@@ -970,8 +969,8 @@ pub unsafe extern "C" fn G_Ticker() {
                     &raw mut turbomessage as *mut ::core::ffi::c_char;
                 turbodetected[i as usize] = false_0 as boolean;
             }
-            if netgame != 0 && netdemo == 0 && gametic % ticdup == 0 {
-                if gametic > BACKUPTICS
+            if netgame != 0 && netdemo == 0 && GAME.d_loop.gametic % GAME.d_loop.ticdup == 0 {
+                if GAME.d_loop.gametic > BACKUPTICS
                     && consistancy[i as usize][buf as usize] as ::core::ffi::c_int
                         != (*cmd).consistancy as ::core::ffi::c_int
                 {
@@ -2181,7 +2180,7 @@ pub unsafe extern "C" fn G_TimeDemo(mut name: *mut ::core::ffi::c_char) {
         b"-nodraw\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) as boolean;
     timingdemo = true_0 as boolean;
-    singletics = true_0 as boolean;
+    GAME.d_loop.singletics = true_0 as boolean;
     defdemoname = name;
     gameaction = ga_playdemo;
 }
@@ -2193,14 +2192,14 @@ pub unsafe extern "C" fn G_CheckDemoStatus() -> boolean {
         let mut realtics: ::core::ffi::c_int = 0;
         endtime = I_GetTime();
         realtics = endtime - starttime;
-        fps = gametic as ::core::ffi::c_float * TICRATE as ::core::ffi::c_float
+        fps = GAME.d_loop.gametic as ::core::ffi::c_float * TICRATE as ::core::ffi::c_float
             / realtics as ::core::ffi::c_float;
         timingdemo = false_0 as boolean;
         demoplayback = false_0 as boolean;
         I_Error(
             b"timed %i gametics in %i realtics (%f fps)\0" as *const u8
                 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            gametic,
+            GAME.d_loop.gametic,
             realtics,
             fps as ::core::ffi::c_double,
         );

@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::am_map::{automapactive};
-use crate::src::d_loop::{gametic};
 use crate::src::d_main::{D_StartTitle, devparm};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot, consoleplayer, demoplayback, gamestate, netgame, players, testcontrols, usergame};
@@ -1166,12 +1165,12 @@ pub unsafe extern "C" fn M_QuitResponse(mut key: ::core::ffi::c_int) {
             S_StartSound(
                 NULL,
                 GAME.m_menu.quitsounds2
-                    [(gametic >> 2 as ::core::ffi::c_int & 7 as ::core::ffi::c_int) as usize],
+                    [(GAME.d_loop.gametic >> 2 as ::core::ffi::c_int & 7 as ::core::ffi::c_int) as usize],
             );
         } else {
             S_StartSound(
                 NULL,
-                GAME.m_menu.quitsounds[(gametic >> 2 as ::core::ffi::c_int & 7 as ::core::ffi::c_int) as usize],
+                GAME.m_menu.quitsounds[(GAME.d_loop.gametic >> 2 as ::core::ffi::c_int & 7 as ::core::ffi::c_int) as usize],
             );
         }
         I_WaitVBL(105 as ::core::ffi::c_int);
@@ -1199,7 +1198,7 @@ unsafe extern "C" fn M_SelectEndMessage() -> *mut ::core::ffi::c_char {
     } else {
         endmsg = &raw mut GAME.dstrings.doom2_endmsg as *mut *mut ::core::ffi::c_char;
     }
-    return *endmsg.offset((gametic % NUM_QUITMESSAGES) as isize);
+    return *endmsg.offset((GAME.d_loop.gametic % NUM_QUITMESSAGES) as isize);
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_QuitDOOM(mut choice: ::core::ffi::c_int) {
