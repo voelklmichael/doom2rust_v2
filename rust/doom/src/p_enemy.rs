@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::d_main::{fastparm};
 use crate::src::doomstat::{gamemode, gameversion};
 use crate::src::g_game::{G_ExitLevel, gameepisode, gamemap, gameskill, netgame, playeringame, players};
 use crate::src::i_system::{I_Error};
@@ -525,7 +524,7 @@ pub unsafe extern "C" fn A_Chase(mut actor: *mut mobj_t) {
     }
     if (*actor).flags & MF_JUSTATTACKED as ::core::ffi::c_int != 0 {
         (*actor).flags &= !(MF_JUSTATTACKED as ::core::ffi::c_int);
-        if gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int && fastparm == 0 {
+        if gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int && GAME.d_main.fastparm == 0 {
             P_NewChaseDir(actor);
         }
         return;
@@ -542,7 +541,7 @@ pub unsafe extern "C" fn A_Chase(mut actor: *mut mobj_t) {
     }
     if (*(*actor).info).missilestate != 0 {
         if !((gameskill as ::core::ffi::c_int) < sk_nightmare as ::core::ffi::c_int
-            && fastparm == 0
+            && GAME.d_main.fastparm == 0
             && (*actor).movecount != 0)
         {
             if !(P_CheckMissileRange(actor) == 0) {

@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::d_main::{savegamedir};
 use crate::src::g_game::{G_VanillaVersionCode, gameepisode, gamemap, gameskill, playeringame, players};
 use crate::src::i_system::{I_Error};
 use crate::src::info::{mobjinfo, states};
@@ -59,7 +58,7 @@ pub unsafe extern "C" fn P_TempSaveGameFile() -> *mut ::core::ffi::c_char {
         ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char;
     if filename.is_null() {
         filename = M_StringJoin(
-            savegamedir,
+            GAME.d_main.savegamedir,
             b"temp.dsg\0" as *const u8 as *const ::core::ffi::c_char,
             NULL,
         );
@@ -73,7 +72,7 @@ pub unsafe extern "C" fn P_SaveGameFile(mut slot: ::core::ffi::c_int) -> *mut ::
     static mut filename_size: size_t = 0 as size_t;
     let mut basename: [::core::ffi::c_char; 32] = [0; 32];
     if filename.is_null() {
-        filename_size = strlen(savegamedir).wrapping_add(32 as size_t);
+        filename_size = strlen(GAME.d_main.savegamedir).wrapping_add(32 as size_t);
         filename = malloc(filename_size) as *mut ::core::ffi::c_char;
     }
     snprintf(
@@ -86,7 +85,7 @@ pub unsafe extern "C" fn P_SaveGameFile(mut slot: ::core::ffi::c_int) -> *mut ::
         filename,
         filename_size,
         b"%s%s\0" as *const u8 as *const ::core::ffi::c_char,
-        savegamedir,
+        GAME.d_main.savegamedir,
         &raw mut basename as *mut ::core::ffi::c_char,
     );
     return filename;

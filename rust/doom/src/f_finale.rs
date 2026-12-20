@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::d_main::{wipegamestate};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{gameaction, gameepisode, gamemap, gamestate, players, viewactive};
 use crate::src::i_video::{I_VideoBuffer};
@@ -159,7 +158,7 @@ pub unsafe extern "C" fn F_Ticker() {
     {
         GAME.f_finale.finalecount = 0 as ::core::ffi::c_uint;
         GAME.f_finale.finalestage = F_STAGE_ARTSCREEN;
-        wipegamestate = 4294967295 as gamestate_t;
+        GAME.d_main.wipegamestate = 4294967295 as gamestate_t;
         if gameepisode == 3 as ::core::ffi::c_int {
             S_StartMusic(mus_bunny as ::core::ffi::c_int);
         }
@@ -263,7 +262,7 @@ pub unsafe extern "C" fn F_TextWrite() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn F_StartCast() {
-    wipegamestate = 4294967295 as gamestate_t;
+    GAME.d_main.wipegamestate = 4294967295 as gamestate_t;
     GAME.f_finale.castnum = 0 as ::core::ffi::c_int;
     GAME.f_finale.caststate = (&raw mut states as *mut state_t).offset(
         (*(&raw mut mobjinfo as *mut mobjinfo_t).offset(

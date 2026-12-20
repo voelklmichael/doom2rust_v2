@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::am_map::{AM_Responder, AM_Stop, AM_Ticker};
-use crate::src::d_main::{D_AdvanceDemo, D_PageTicker, fastparm, nomonsters, respawnparm, wipegamestate};
+use crate::src::d_main::{D_AdvanceDemo, D_PageTicker, nomonsters};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::f_finale::{F_Responder, F_StartFinale, F_Ticker};
 use crate::src::hu_stuff::{HU_Responder, HU_Ticker, HU_dequeueChatChar};
@@ -680,9 +680,9 @@ pub unsafe extern "C" fn G_DoLoadLevel() {
         GAME.r_sky.skytexture = R_TextureNumForName(skytexturename);
     }
     levelstarttic = GAME.d_loop.gametic;
-    if wipegamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
+    if GAME.d_main.wipegamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        wipegamestate = 4294967295 as gamestate_t;
+        GAME.d_main.wipegamestate = 4294967295 as gamestate_t;
     }
     gamestate = GS_LEVEL;
     i = 0 as ::core::ffi::c_int;
@@ -1717,8 +1717,8 @@ pub unsafe extern "C" fn G_DoNewGame() {
     playeringame[3 as ::core::ffi::c_int as usize] = 0 as boolean;
     playeringame[2 as ::core::ffi::c_int as usize] = playeringame[3 as ::core::ffi::c_int as usize];
     playeringame[1 as ::core::ffi::c_int as usize] = playeringame[2 as ::core::ffi::c_int as usize];
-    respawnparm = false_0 as boolean;
-    fastparm = false_0 as boolean;
+    GAME.d_main.respawnparm = false_0 as boolean;
+    GAME.d_main.fastparm = false_0 as boolean;
     nomonsters = false_0 as boolean;
     consoleplayer = 0 as ::core::ffi::c_int;
     G_InitNew(d_skill, d_episode, d_map);
@@ -1769,12 +1769,12 @@ pub unsafe extern "C" fn G_InitNew(
         map = 9 as ::core::ffi::c_int;
     }
     M_ClearRandom();
-    if skill as ::core::ffi::c_int == sk_nightmare as ::core::ffi::c_int || respawnparm != 0 {
+    if skill as ::core::ffi::c_int == sk_nightmare as ::core::ffi::c_int || GAME.d_main.respawnparm != 0 {
         respawnmonsters = true_0 as boolean;
     } else {
         respawnmonsters = false_0 as boolean;
     }
-    if fastparm != 0
+    if GAME.d_main.fastparm != 0
         || skill as ::core::ffi::c_int == sk_nightmare as ::core::ffi::c_int
             && gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int
     {
@@ -2026,10 +2026,10 @@ pub unsafe extern "C" fn G_BeginRecording() {
     *fresh5 = deathmatch as byte;
     let fresh6 = demo_p;
     demo_p = demo_p.offset(1);
-    *fresh6 = respawnparm as byte;
+    *fresh6 = GAME.d_main.respawnparm as byte;
     let fresh7 = demo_p;
     demo_p = demo_p.offset(1);
-    *fresh7 = fastparm as byte;
+    *fresh7 = GAME.d_main.fastparm as byte;
     let fresh8 = demo_p;
     demo_p = demo_p.offset(1);
     *fresh8 = nomonsters as byte;
@@ -2138,10 +2138,10 @@ pub unsafe extern "C" fn G_DoPlayDemo() {
     deathmatch = *fresh28 as ::core::ffi::c_int;
     let fresh29 = demo_p;
     demo_p = demo_p.offset(1);
-    respawnparm = *fresh29 as boolean;
+    GAME.d_main.respawnparm = *fresh29 as boolean;
     let fresh30 = demo_p;
     demo_p = demo_p.offset(1);
-    fastparm = *fresh30 as boolean;
+    GAME.d_main.fastparm = *fresh30 as boolean;
     let fresh31 = demo_p;
     demo_p = demo_p.offset(1);
     nomonsters = *fresh31 as boolean;
@@ -2214,8 +2214,8 @@ pub unsafe extern "C" fn G_CheckDemoStatus() -> boolean {
             playeringame[3 as ::core::ffi::c_int as usize];
         playeringame[1 as ::core::ffi::c_int as usize] =
             playeringame[2 as ::core::ffi::c_int as usize];
-        respawnparm = false_0 as boolean;
-        fastparm = false_0 as boolean;
+        GAME.d_main.respawnparm = false_0 as boolean;
+        GAME.d_main.fastparm = false_0 as boolean;
         nomonsters = false_0 as boolean;
         consoleplayer = 0 as ::core::ffi::c_int;
         if singledemo != 0 {
