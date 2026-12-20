@@ -20,28 +20,20 @@ extern "C" {
     fn fabs(__x: ::core::ffi::c_double) -> ::core::ffi::c_double;
 }
 #[no_mangle]
-pub static mut tinttable: *mut byte = ::core::ptr::null::<byte>() as *mut byte;
-#[no_mangle]
-pub static mut xlatab: *mut byte = ::core::ptr::null::<byte>() as *mut byte;
-static mut dest_screen: *mut byte = ::core::ptr::null::<byte>() as *mut byte;
-#[no_mangle]
-pub static mut dirtybox: [::core::ffi::c_int; 4] = [0; 4];
-static mut patchclip_callback: vpatchclipfunc_t = None;
-#[no_mangle]
 pub unsafe extern "C" fn V_MarkRect(
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut width: ::core::ffi::c_int,
     mut height: ::core::ffi::c_int,
 ) {
-    if dest_screen == GAME.i_video.I_VideoBuffer {
+    if GAME.v_video.dest_screen == GAME.i_video.I_VideoBuffer {
         M_AddToBox(
-            &raw mut dirtybox as *mut fixed_t,
+            &raw mut GAME.v_video.dirtybox as *mut fixed_t,
             x as fixed_t,
             y as fixed_t,
         );
         M_AddToBox(
-            &raw mut dirtybox as *mut fixed_t,
+            &raw mut GAME.v_video.dirtybox as *mut fixed_t,
             x as fixed_t + width as fixed_t - 1 as fixed_t,
             y as fixed_t + height as fixed_t - 1 as fixed_t,
         );
@@ -77,7 +69,7 @@ pub unsafe extern "C" fn V_CopyRect(
     src = source
         .offset((SCREENWIDTH * srcy) as isize)
         .offset(srcx as isize);
-    dest = dest_screen
+    dest = GAME.v_video.dest_screen
         .offset((SCREENWIDTH * desty) as isize)
         .offset(destx as isize);
     while height > 0 as ::core::ffi::c_int {
@@ -93,7 +85,7 @@ pub unsafe extern "C" fn V_CopyRect(
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_SetPatchClipCallback(mut func: vpatchclipfunc_t) {
-    patchclip_callback = func;
+    GAME.v_video.patchclip_callback = func;
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_DrawPatch(
@@ -110,8 +102,8 @@ pub unsafe extern "C" fn V_DrawPatch(
     let mut w: ::core::ffi::c_int = 0;
     y -= (*patch).topoffset as ::core::ffi::c_int;
     x -= (*patch).leftoffset as ::core::ffi::c_int;
-    if patchclip_callback.is_some() {
-        if patchclip_callback.expect("non-null function pointer")(patch, x, y) == 0 {
+    if GAME.v_video.patchclip_callback.is_some() {
+        if GAME.v_video.patchclip_callback.expect("non-null function pointer")(patch, x, y) == 0 {
             return;
         }
     }
@@ -138,7 +130,7 @@ pub unsafe extern "C" fn V_DrawPatch(
         (*patch).height as ::core::ffi::c_int,
     );
     col = 0 as ::core::ffi::c_int;
-    desttop = dest_screen
+    desttop = GAME.v_video.dest_screen
         .offset((y * SCREENWIDTH) as isize)
         .offset(x as isize);
     w = (*patch).width as ::core::ffi::c_int;
@@ -185,8 +177,8 @@ pub unsafe extern "C" fn V_DrawPatchFlipped(
     let mut w: ::core::ffi::c_int = 0;
     y -= (*patch).topoffset as ::core::ffi::c_int;
     x -= (*patch).leftoffset as ::core::ffi::c_int;
-    if patchclip_callback.is_some() {
-        if patchclip_callback.expect("non-null function pointer")(patch, x, y) == 0 {
+    if GAME.v_video.patchclip_callback.is_some() {
+        if GAME.v_video.patchclip_callback.expect("non-null function pointer")(patch, x, y) == 0 {
             return;
         }
     }
@@ -207,7 +199,7 @@ pub unsafe extern "C" fn V_DrawPatchFlipped(
         (*patch).height as ::core::ffi::c_int,
     );
     col = 0 as ::core::ffi::c_int;
-    desttop = dest_screen
+    desttop = GAME.v_video.dest_screen
         .offset((y * SCREENWIDTH) as isize)
         .offset(x as isize);
     w = (*patch).width as ::core::ffi::c_int;
@@ -274,7 +266,7 @@ pub unsafe extern "C" fn V_DrawTLPatch(
         );
     }
     col = 0 as ::core::ffi::c_int;
-    desttop = dest_screen
+    desttop = GAME.v_video.dest_screen
         .offset((y * SCREENWIDTH) as isize)
         .offset(x as isize);
     w = (*patch).width as ::core::ffi::c_int;
@@ -294,7 +286,7 @@ pub unsafe extern "C" fn V_DrawTLPatch(
                 }
                 let fresh5 = source;
                 source = source.offset(1);
-                *dest = *tinttable.offset(
+                *dest = *GAME.v_video.tinttable.offset(
                     (((*dest as ::core::ffi::c_int) << 8 as ::core::ffi::c_int)
                         + *fresh5 as ::core::ffi::c_int) as isize,
                 );
@@ -324,13 +316,13 @@ pub unsafe extern "C" fn V_DrawXlaPatch(
     let mut w: ::core::ffi::c_int = 0;
     y -= (*patch).topoffset as ::core::ffi::c_int;
     x -= (*patch).leftoffset as ::core::ffi::c_int;
-    if patchclip_callback.is_some() {
-        if patchclip_callback.expect("non-null function pointer")(patch, x, y) == 0 {
+    if GAME.v_video.patchclip_callback.is_some() {
+        if GAME.v_video.patchclip_callback.expect("non-null function pointer")(patch, x, y) == 0 {
             return;
         }
     }
     col = 0 as ::core::ffi::c_int;
-    desttop = dest_screen
+    desttop = GAME.v_video.dest_screen
         .offset((y * SCREENWIDTH) as isize)
         .offset(x as isize);
     w = (*patch).width as ::core::ffi::c_int;
@@ -348,7 +340,7 @@ pub unsafe extern "C" fn V_DrawXlaPatch(
                 if !(fresh10 != 0) {
                     break;
                 }
-                *dest = *xlatab.offset(
+                *dest = *GAME.v_video.xlatab.offset(
                     (*dest as ::core::ffi::c_int
                         + ((*source as ::core::ffi::c_int) << 8 as ::core::ffi::c_int))
                         as isize,
@@ -391,7 +383,7 @@ pub unsafe extern "C" fn V_DrawAltTLPatch(
         );
     }
     col = 0 as ::core::ffi::c_int;
-    desttop = dest_screen
+    desttop = GAME.v_video.dest_screen
         .offset((y * SCREENWIDTH) as isize)
         .offset(x as isize);
     w = (*patch).width as ::core::ffi::c_int;
@@ -411,7 +403,7 @@ pub unsafe extern "C" fn V_DrawAltTLPatch(
                 }
                 let fresh7 = source;
                 source = source.offset(1);
-                *dest = *tinttable.offset(
+                *dest = *GAME.v_video.tinttable.offset(
                     (((*dest as ::core::ffi::c_int) << 8 as ::core::ffi::c_int)
                         + *fresh7 as ::core::ffi::c_int) as isize,
                 );
@@ -454,10 +446,10 @@ pub unsafe extern "C" fn V_DrawShadowedPatch(
         );
     }
     col = 0 as ::core::ffi::c_int;
-    desttop = dest_screen
+    desttop = GAME.v_video.dest_screen
         .offset((y * SCREENWIDTH) as isize)
         .offset(x as isize);
-    desttop2 = dest_screen
+    desttop2 = GAME.v_video.dest_screen
         .offset(((y + 2 as ::core::ffi::c_int) * SCREENWIDTH) as isize)
         .offset(x as isize)
         .offset(2 as ::core::ffi::c_int as isize);
@@ -478,7 +470,7 @@ pub unsafe extern "C" fn V_DrawShadowedPatch(
                 if !(fresh8 != 0) {
                     break;
                 }
-                *dest2 = *tinttable
+                *dest2 = *GAME.v_video.tinttable
                     .offset(((*dest2 as ::core::ffi::c_int) << 8 as ::core::ffi::c_int) as isize);
                 dest2 = dest2.offset(SCREENWIDTH as isize);
                 let fresh9 = source;
@@ -498,14 +490,14 @@ pub unsafe extern "C" fn V_DrawShadowedPatch(
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_LoadTintTable() {
-    tinttable = W_CacheLumpName(
+    GAME.v_video.tinttable = W_CacheLumpName(
         b"TINTTAB\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_STATIC as ::core::ffi::c_int,
     ) as *mut byte;
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_LoadXlaTable() {
-    xlatab = W_CacheLumpName(
+    GAME.v_video.xlatab = W_CacheLumpName(
         b"XLATAB\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_STATIC as ::core::ffi::c_int,
     ) as *mut byte;
@@ -530,7 +522,7 @@ pub unsafe extern "C" fn V_DrawBlock(
         );
     }
     V_MarkRect(x, y, width, height);
-    dest = dest_screen
+    dest = GAME.v_video.dest_screen
         .offset((y * SCREENWIDTH) as isize)
         .offset(x as isize);
     loop {
@@ -632,7 +624,7 @@ pub unsafe extern "C" fn V_DrawBox(
 #[no_mangle]
 pub unsafe extern "C" fn V_DrawRawScreen(mut raw: *mut byte) {
     memcpy(
-        dest_screen as *mut ::core::ffi::c_void,
+        GAME.v_video.dest_screen as *mut ::core::ffi::c_void,
         raw as *const ::core::ffi::c_void,
         (SCREENWIDTH * SCREENHEIGHT) as size_t,
     );
@@ -641,11 +633,11 @@ pub unsafe extern "C" fn V_DrawRawScreen(mut raw: *mut byte) {
 pub unsafe extern "C" fn V_Init() {}
 #[no_mangle]
 pub unsafe extern "C" fn V_UseBuffer(mut buffer: *mut byte) {
-    dest_screen = buffer;
+    GAME.v_video.dest_screen = buffer;
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_RestoreBuffer() {
-    dest_screen = GAME.i_video.I_VideoBuffer;
+    GAME.v_video.dest_screen = GAME.i_video.I_VideoBuffer;
 }
 #[no_mangle]
 pub unsafe extern "C" fn WritePCXfile(
@@ -876,4 +868,23 @@ pub unsafe extern "C" fn V_DrawMouseSpeedBox(mut speed: ::core::ffi::c_int) {
         MOUSE_SPEED_BOX_HEIGHT - 2 as ::core::ffi::c_int,
         red,
     );
+}
+
+pub struct VVideoState {
+    pub tinttable: *mut byte,
+    pub xlatab: *mut byte,
+    pub dest_screen: *mut byte,
+    pub dirtybox: [::core::ffi::c_int; 4],
+    pub patchclip_callback: vpatchclipfunc_t,
+}
+impl VVideoState {
+    pub const fn new() -> Self {
+        Self {
+            tinttable: ::core::ptr::null::<byte>() as *mut byte,
+            xlatab: ::core::ptr::null::<byte>() as *mut byte,
+            dest_screen: ::core::ptr::null::<byte>() as *mut byte,
+            dirtybox: [0; 4],
+            patchclip_callback: None,
+        }
+    }
 }
