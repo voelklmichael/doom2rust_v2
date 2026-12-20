@@ -4,7 +4,7 @@ use crate::src::g_game::{G_VanillaVersionCode, gameepisode, gamemap, gameskill, 
 use crate::src::i_system::{I_Error};
 use crate::src::info::{mobjinfo, states};
 use crate::src::m_misc::{M_StringJoin, M_snprintf};
-use crate::src::p_ceilng::{P_AddActiveCeiling, T_MoveCeiling, activeceilings};
+use crate::src::p_ceilng::{P_AddActiveCeiling, T_MoveCeiling};
 use crate::src::p_doors::{T_VerticalDoor};
 use crate::src::p_floor::{T_MoveFloor};
 use crate::src::p_lights::{T_Glow, T_LightFlash, T_StrobeFlash};
@@ -14,6 +14,7 @@ use crate::src::p_plats::{P_AddActivePlat, T_PlatRaise};
 use crate::src::p_setup::{lines, numlines, numsectors, sectors, sides};
 use crate::src::p_tick::{P_AddThinker, P_InitThinkers, leveltime, thinkercap};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
+use crate::src::game::GAME;
 extern "C" {
     static mut stderr: *mut FILE;
     fn fprintf(
@@ -966,7 +967,7 @@ pub unsafe extern "C" fn P_ArchiveSpecials() {
         if (*th).function.acv.is_none() {
             i = 0 as ::core::ffi::c_int;
             while i < MAXCEILINGS {
-                if activeceilings[i as usize] == th as *mut ceiling_t {
+                if GAME.p_ceilng.activeceilings[i as usize] == th as *mut ceiling_t {
                     break;
                 }
                 i += 1;

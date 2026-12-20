@@ -3,7 +3,7 @@ use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs, myargv};
 use crate::src::m_misc::{M_StrToInt};
 use crate::src::m_random::{P_Random};
-use crate::src::p_ceilng::{EV_CeilingCrushStop, EV_DoCeiling, activeceilings};
+use crate::src::p_ceilng::{EV_CeilingCrushStop, EV_DoCeiling};
 use crate::src::p_doors::{EV_DoDoor, P_SpawnDoorCloseIn30, P_SpawnDoorRaiseIn5Mins};
 use crate::src::p_floor::{EV_BuildStairs, EV_DoFloor, T_MoveFloor};
 use crate::src::p_inter::{P_DamageMobj};
@@ -91,6 +91,7 @@ use crate::types::{
     vld_open,
     vldoor_e,
 };
+use crate::src::game::GAME;
 extern "C" {
     static mut stderr: *mut FILE;
     fn fprintf(
@@ -1253,7 +1254,7 @@ pub unsafe extern "C" fn P_SpawnSpecials() {
     }
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
-        activeceilings[i as usize] = ::core::ptr::null_mut::<ceiling_t>();
+        GAME.p_ceilng.activeceilings[i as usize] = ::core::ptr::null_mut::<ceiling_t>();
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;
