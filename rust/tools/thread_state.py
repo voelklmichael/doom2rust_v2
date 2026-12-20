@@ -215,6 +215,12 @@ def main():
             for m in re.finditer(r'&mut GAME\b|\bGAME\b', body):
                 tok = m.group(0)
                 edits[mod].append((f.bopen + m.start(), f.bopen + m.end(), 'g'))
+        # extern-block declarations of converted functions
+        for m in re.finditer(r'^[ \t]+(?:pub )?fn (\w+)\s*\(', s, re.M):
+            if m.group(1) in convset:
+                close = match_close(s, m.end() - 1)
+                inner = s[m.end():close]
+                edits[mod].append((m.end(), m.end(), PARAM + ("" if not inner.strip() else ", ")))
         # call sites of functions converted in this run
         for m in calls_in(s, 0, len(s), convset):
             if m.start() > 0 and s[m.start() - 1] == '.': continue
