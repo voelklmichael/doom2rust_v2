@@ -21,6 +21,7 @@ use crate::src::f_finale::FFinaleState;
 use crate::src::i_input::IInputState;
 use crate::src::i_sound::ISoundState;
 use crate::src::p_sight::PSightState;
+use crate::src::statdump::StatdumpState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -44,6 +45,7 @@ pub struct GameState {
     pub i_input: IInputState,
     pub i_sound: ISoundState,
     pub p_sight: PSightState,
+    pub statdump: StatdumpState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -69,6 +71,7 @@ impl GameState {
             i_input: IInputState::new(),
             i_sound: ISoundState::new(),
             p_sight: PSightState::new(),
+            statdump: StatdumpState::new(),
         }
     }
 }
