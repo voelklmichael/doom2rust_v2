@@ -15,50 +15,50 @@ use crate::src::p_sight::{P_CheckSight};
 use crate::src::p_switch::{P_UseSpecialLine};
 use crate::src::r_main::{R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound};
-use crate::src::game::GAME;
+use crate::src::game::{GAME, GameState};
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_RecursiveSound(
+pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState, 
     mut sec: *mut sector_t,
     mut soundblocks: ::core::ffi::c_int,
 ) {
     let mut i: ::core::ffi::c_int = 0;
     let mut check: *mut line_t = ::core::ptr::null_mut::<line_t>();
     let mut other: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
-    if (*sec).validcount == GAME.r_main.validcount
+    if (*sec).validcount == g.r_main.validcount
         && (*sec).soundtraversed <= soundblocks + 1 as ::core::ffi::c_int
     {
         return;
     }
-    (*sec).validcount = GAME.r_main.validcount;
+    (*sec).validcount = g.r_main.validcount;
     (*sec).soundtraversed = soundblocks + 1 as ::core::ffi::c_int;
-    (*sec).soundtarget = GAME.p_enemy.soundtarget;
+    (*sec).soundtarget = g.p_enemy.soundtarget;
     i = 0 as ::core::ffi::c_int;
     while i < (*sec).linecount {
         check = *(*sec).lines.offset(i as isize) as *mut line_t;
         if !((*check).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
             P_LineOpening(check);
             if !(openrange <= 0 as ::core::ffi::c_int) {
-                if (*GAME.p_setup.sides.offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize))
+                if (*g.p_setup.sides.offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                     .sector
                     == sec
                 {
-                    other = (*GAME.p_setup.sides
+                    other = (*g.p_setup.sides
                         .offset((*check).sidenum[1 as ::core::ffi::c_int as usize] as isize))
                     .sector;
                 } else {
-                    other = (*GAME.p_setup.sides
+                    other = (*g.p_setup.sides
                         .offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                     .sector;
                 }
                 if (*check).flags as ::core::ffi::c_int & ML_SOUNDBLOCK != 0 {
                     if soundblocks == 0 {
-                        P_RecursiveSound(other, 1 as ::core::ffi::c_int);
+                        P_RecursiveSound(g, other, 1 as ::core::ffi::c_int);
                     }
                 } else {
-                    P_RecursiveSound(other, soundblocks);
+                    P_RecursiveSound(g, other, soundblocks);
                 }
             }
         }
@@ -66,13 +66,13 @@ pub unsafe extern "C" fn P_RecursiveSound(
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_NoiseAlert(mut target: *mut mobj_t, mut emmiter: *mut mobj_t) {
-    GAME.p_enemy.soundtarget = target;
-    GAME.r_main.validcount += 1;
-    P_RecursiveSound((*(*emmiter).subsector).sector, 0 as ::core::ffi::c_int);
+pub unsafe extern "C" fn P_NoiseAlert(g: &mut GameState, mut target: *mut mobj_t, mut emmiter: *mut mobj_t) {
+    g.p_enemy.soundtarget = target;
+    g.r_main.validcount += 1;
+    P_RecursiveSound(g, (*(*emmiter).subsector).sector, 0 as ::core::ffi::c_int);
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_CheckMeleeRange(mut actor: *mut mobj_t) -> boolean {
+pub unsafe extern "C" fn P_CheckMeleeRange(g: &mut GameState, mut actor: *mut mobj_t) -> boolean {
     let mut pl: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     let mut dist: fixed_t = 0;
     if (*actor).target.is_null() {
@@ -83,15 +83,15 @@ pub unsafe extern "C" fn P_CheckMeleeRange(mut actor: *mut mobj_t) -> boolean {
     if dist >= MELEERANGE - 20 as ::core::ffi::c_int * FRACUNIT + (*(*pl).info).radius {
         return false_0 as boolean;
     }
-    if P_CheckSight(&mut GAME, actor, (*actor).target as *mut mobj_t) == 0 {
+    if P_CheckSight(g, actor, (*actor).target as *mut mobj_t) == 0 {
         return false_0 as boolean;
     }
     return true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_CheckMissileRange(mut actor: *mut mobj_t) -> boolean {
+pub unsafe extern "C" fn P_CheckMissileRange(g: &mut GameState, mut actor: *mut mobj_t) -> boolean {
     let mut dist: fixed_t = 0;
-    if P_CheckSight(&mut GAME, actor, (*actor).target as *mut mobj_t) == 0 {
+    if P_CheckSight(g, actor, (*actor).target as *mut mobj_t) == 0 {
         return false_0 as boolean;
     }
     if (*actor).flags & MF_JUSTHIT as ::core::ffi::c_int != 0 {
@@ -143,13 +143,13 @@ pub unsafe extern "C" fn P_CheckMissileRange(mut actor: *mut mobj_t) -> boolean 
     {
         dist = 160 as ::core::ffi::c_int as fixed_t;
     }
-    if P_Random(&mut GAME) < dist {
+    if P_Random(g) < dist {
         return false_0 as boolean;
     }
     return true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_Move(mut actor: *mut mobj_t) -> boolean {
+pub unsafe extern "C" fn P_Move(g: &mut GameState, mut actor: *mut mobj_t) -> boolean {
     let mut tryx: fixed_t = 0;
     let mut tryy: fixed_t = 0;
     let mut ld: *mut line_t = ::core::ptr::null_mut::<line_t>();
@@ -164,12 +164,12 @@ pub unsafe extern "C" fn P_Move(mut actor: *mut mobj_t) -> boolean {
                 as *mut ::core::ffi::c_char,
         );
     }
-    tryx = (*actor).x + (*(*actor).info).speed as fixed_t * GAME.p_enemy.xspeed[(*actor).movedir as usize];
-    tryy = (*actor).y + (*(*actor).info).speed as fixed_t * GAME.p_enemy.yspeed[(*actor).movedir as usize];
-    try_ok = P_TryMove(actor, tryx, tryy);
+    tryx = (*actor).x + (*(*actor).info).speed as fixed_t * g.p_enemy.xspeed[(*actor).movedir as usize];
+    tryy = (*actor).y + (*(*actor).info).speed as fixed_t * g.p_enemy.yspeed[(*actor).movedir as usize];
+    try_ok = P_TryMove(g, actor, tryx, tryy);
     if try_ok == 0 {
-        if (*actor).flags & MF_FLOAT as ::core::ffi::c_int != 0 && GAME.p_map.floatok != 0 {
-            if (*actor).z < GAME.p_map.tmfloorz {
+        if (*actor).flags & MF_FLOAT as ::core::ffi::c_int != 0 && g.p_map.floatok != 0 {
+            if (*actor).z < g.p_map.tmfloorz {
                 (*actor).z += FLOATSPEED;
             } else {
                 (*actor).z -= FLOATSPEED;
@@ -177,19 +177,19 @@ pub unsafe extern "C" fn P_Move(mut actor: *mut mobj_t) -> boolean {
             (*actor).flags |= MF_INFLOAT as ::core::ffi::c_int;
             return true_0 as boolean;
         }
-        if GAME.p_map.numspechit == 0 {
+        if g.p_map.numspechit == 0 {
             return false_0 as boolean;
         }
         (*actor).movedir = DI_NODIR as ::core::ffi::c_int;
         good = false_0 as boolean;
         loop {
-            let fresh0 = GAME.p_map.numspechit;
-            GAME.p_map.numspechit = GAME.p_map.numspechit - 1;
+            let fresh0 = g.p_map.numspechit;
+            g.p_map.numspechit = g.p_map.numspechit - 1;
             if !(fresh0 != 0) {
                 break;
             }
-            ld = GAME.p_map.spechit[GAME.p_map.numspechit as usize];
-            if P_UseSpecialLine(&mut GAME, actor, ld, 0 as ::core::ffi::c_int) != 0 {
+            ld = g.p_map.spechit[g.p_map.numspechit as usize];
+            if P_UseSpecialLine(g, actor, ld, 0 as ::core::ffi::c_int) != 0 {
                 good = true_0 as boolean;
             }
         }
@@ -203,15 +203,15 @@ pub unsafe extern "C" fn P_Move(mut actor: *mut mobj_t) -> boolean {
     return true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_TryWalk(mut actor: *mut mobj_t) -> boolean {
-    if P_Move(actor) == 0 {
+pub unsafe extern "C" fn P_TryWalk(g: &mut GameState, mut actor: *mut mobj_t) -> boolean {
+    if P_Move(g, actor) == 0 {
         return false_0 as boolean;
     }
-    (*actor).movecount = P_Random(&mut GAME) & 15 as ::core::ffi::c_int;
+    (*actor).movecount = P_Random(g) & 15 as ::core::ffi::c_int;
     return true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_NewChaseDir(mut actor: *mut mobj_t) {
+pub unsafe extern "C" fn P_NewChaseDir(g: &mut GameState, mut actor: *mut mobj_t) {
     let mut deltax: fixed_t = 0;
     let mut deltay: fixed_t = 0;
     let mut d: [dirtype_t; 3] = [DI_EAST; 3];
@@ -225,7 +225,7 @@ pub unsafe extern "C" fn P_NewChaseDir(mut actor: *mut mobj_t) {
         );
     }
     olddir = (*actor).movedir as dirtype_t;
-    turnaround = GAME.p_enemy.opposite[olddir as usize];
+    turnaround = g.p_enemy.opposite[olddir as usize];
     deltax = (*(*actor).target).x - (*actor).x;
     deltay = (*(*actor).target).y - (*actor).y;
     if deltax > 10 as ::core::ffi::c_int * FRACUNIT {
@@ -247,15 +247,15 @@ pub unsafe extern "C" fn P_NewChaseDir(mut actor: *mut mobj_t) {
         && d[2 as ::core::ffi::c_int as usize] as ::core::ffi::c_uint
             != DI_NODIR as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        (*actor).movedir = GAME.p_enemy.diags[((((deltay < 0 as ::core::ffi::c_int) as ::core::ffi::c_int)
+        (*actor).movedir = g.p_enemy.diags[((((deltay < 0 as ::core::ffi::c_int) as ::core::ffi::c_int)
             << 1 as ::core::ffi::c_int)
             + (deltax > 0 as ::core::ffi::c_int) as ::core::ffi::c_int)
             as usize] as ::core::ffi::c_int;
-        if (*actor).movedir != turnaround as ::core::ffi::c_int && P_TryWalk(actor) != 0 {
+        if (*actor).movedir != turnaround as ::core::ffi::c_int && P_TryWalk(g, actor) != 0 {
             return;
         }
     }
-    if P_Random(&mut GAME) > 200 as ::core::ffi::c_int
+    if P_Random(g) > 200 as ::core::ffi::c_int
         || abs(deltay as ::core::ffi::c_int) > abs(deltax as ::core::ffi::c_int)
     {
         tdir = d[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
@@ -276,7 +276,7 @@ pub unsafe extern "C" fn P_NewChaseDir(mut actor: *mut mobj_t) {
         != DI_NODIR as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         (*actor).movedir = d[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
-        if P_TryWalk(actor) != 0 {
+        if P_TryWalk(g, actor) != 0 {
             return;
         }
     }
@@ -284,22 +284,22 @@ pub unsafe extern "C" fn P_NewChaseDir(mut actor: *mut mobj_t) {
         != DI_NODIR as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         (*actor).movedir = d[2 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
-        if P_TryWalk(actor) != 0 {
+        if P_TryWalk(g, actor) != 0 {
             return;
         }
     }
     if olddir as ::core::ffi::c_uint != DI_NODIR as ::core::ffi::c_int as ::core::ffi::c_uint {
         (*actor).movedir = olddir as ::core::ffi::c_int;
-        if P_TryWalk(actor) != 0 {
+        if P_TryWalk(g, actor) != 0 {
             return;
         }
     }
-    if P_Random(&mut GAME) & 1 as ::core::ffi::c_int != 0 {
+    if P_Random(g) & 1 as ::core::ffi::c_int != 0 {
         tdir = DI_EAST as ::core::ffi::c_int;
         while tdir <= DI_SOUTHEAST as ::core::ffi::c_int {
             if tdir != turnaround as ::core::ffi::c_int {
                 (*actor).movedir = tdir;
-                if P_TryWalk(actor) != 0 {
+                if P_TryWalk(g, actor) != 0 {
                     return;
                 }
             }
@@ -310,7 +310,7 @@ pub unsafe extern "C" fn P_NewChaseDir(mut actor: *mut mobj_t) {
         while tdir != DI_EAST as ::core::ffi::c_int - 1 as ::core::ffi::c_int {
             if tdir != turnaround as ::core::ffi::c_int {
                 (*actor).movedir = tdir;
-                if P_TryWalk(actor) != 0 {
+                if P_TryWalk(g, actor) != 0 {
                     return;
                 }
             }
@@ -319,14 +319,14 @@ pub unsafe extern "C" fn P_NewChaseDir(mut actor: *mut mobj_t) {
     }
     if turnaround as ::core::ffi::c_uint != DI_NODIR as ::core::ffi::c_int as ::core::ffi::c_uint {
         (*actor).movedir = turnaround as ::core::ffi::c_int;
-        if P_TryWalk(actor) != 0 {
+        if P_TryWalk(g, actor) != 0 {
             return;
         }
     }
     (*actor).movedir = DI_NODIR as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_LookForPlayers(
+pub unsafe extern "C" fn P_LookForPlayers(g: &mut GameState, 
     mut actor: *mut mobj_t,
     mut allaround: boolean,
 ) -> boolean {
@@ -339,18 +339,18 @@ pub unsafe extern "C" fn P_LookForPlayers(
     stop = (*actor).lastlook - 1 as ::core::ffi::c_int & 3 as ::core::ffi::c_int;
     let mut current_block_9: u64;
     loop {
-        if !(GAME.g_game.playeringame[(*actor).lastlook as usize] == 0) {
+        if !(g.g_game.playeringame[(*actor).lastlook as usize] == 0) {
             let fresh1 = c;
             c = c + 1;
             if fresh1 == 2 as ::core::ffi::c_int || (*actor).lastlook == stop {
                 return false_0 as boolean;
             }
-            player = (&raw mut GAME.g_game.players as *mut player_t).offset((*actor).lastlook as isize)
+            player = (&raw mut g.g_game.players as *mut player_t).offset((*actor).lastlook as isize)
                 as *mut player_t;
             if !((*player).health <= 0 as ::core::ffi::c_int) {
-                if !(P_CheckSight(&mut GAME, actor, (*player).mo) == 0) {
+                if !(P_CheckSight(g, actor, (*player).mo) == 0) {
                     if allaround == 0 {
-                        an = R_PointToAngle2(&mut GAME, 
+                        an = R_PointToAngle2(g, 
                             (*actor).x,
                             (*actor).y,
                             (*(*player).mo).x,
@@ -449,7 +449,7 @@ pub unsafe extern "C" fn A_Look(mut actor: *mut mobj_t) {
     }
     match current_block {
         15619007995458559411 => {
-            if P_LookForPlayers(actor, false_0 as boolean) == 0 {
+            if P_LookForPlayers(&mut GAME, actor, false_0 as boolean) == 0 {
                 return;
             }
         }
@@ -478,7 +478,7 @@ pub unsafe extern "C" fn A_Look(mut actor: *mut mobj_t) {
             S_StartSound(&mut GAME, actor as *mut ::core::ffi::c_void, sound);
         }
     }
-    P_SetMobjState(actor, (*(*actor).info).seestate as statenum_t);
+    P_SetMobjState(&mut GAME, actor, (*(*actor).info).seestate as statenum_t);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_Chase(mut actor: *mut mobj_t) {
@@ -512,27 +512,27 @@ pub unsafe extern "C" fn A_Chase(mut actor: *mut mobj_t) {
     if (*actor).target.is_null()
         || (*(*actor).target).flags & MF_SHOOTABLE as ::core::ffi::c_int == 0
     {
-        if P_LookForPlayers(actor, true_0 as boolean) != 0 {
+        if P_LookForPlayers(&mut GAME, actor, true_0 as boolean) != 0 {
             return;
         }
-        P_SetMobjState(actor, (*(*actor).info).spawnstate as statenum_t);
+        P_SetMobjState(&mut GAME, actor, (*(*actor).info).spawnstate as statenum_t);
         return;
     }
     if (*actor).flags & MF_JUSTATTACKED as ::core::ffi::c_int != 0 {
         (*actor).flags &= !(MF_JUSTATTACKED as ::core::ffi::c_int);
         if GAME.g_game.gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int && GAME.d_main.fastparm == 0 {
-            P_NewChaseDir(actor);
+            P_NewChaseDir(&mut GAME, actor);
         }
         return;
     }
-    if (*(*actor).info).meleestate != 0 && P_CheckMeleeRange(actor) != 0 {
+    if (*(*actor).info).meleestate != 0 && P_CheckMeleeRange(&mut GAME, actor) != 0 {
         if (*(*actor).info).attacksound != 0 {
             S_StartSound(&mut GAME, 
                 actor as *mut ::core::ffi::c_void,
                 (*(*actor).info).attacksound,
             );
         }
-        P_SetMobjState(actor, (*(*actor).info).meleestate as statenum_t);
+        P_SetMobjState(&mut GAME, actor, (*(*actor).info).meleestate as statenum_t);
         return;
     }
     if (*(*actor).info).missilestate != 0 {
@@ -540,8 +540,8 @@ pub unsafe extern "C" fn A_Chase(mut actor: *mut mobj_t) {
             && GAME.d_main.fastparm == 0
             && (*actor).movecount != 0)
         {
-            if !(P_CheckMissileRange(actor) == 0) {
-                P_SetMobjState(actor, (*(*actor).info).missilestate as statenum_t);
+            if !(P_CheckMissileRange(&mut GAME, actor) == 0) {
+                P_SetMobjState(&mut GAME, actor, (*(*actor).info).missilestate as statenum_t);
                 (*actor).flags |= MF_JUSTATTACKED as ::core::ffi::c_int;
                 return;
             }
@@ -551,13 +551,13 @@ pub unsafe extern "C" fn A_Chase(mut actor: *mut mobj_t) {
         && (*actor).threshold == 0
         && P_CheckSight(&mut GAME, actor, (*actor).target as *mut mobj_t) == 0
     {
-        if P_LookForPlayers(actor, true_0 as boolean) != 0 {
+        if P_LookForPlayers(&mut GAME, actor, true_0 as boolean) != 0 {
             return;
         }
     }
     (*actor).movecount -= 1;
-    if (*actor).movecount < 0 as ::core::ffi::c_int || P_Move(actor) == 0 {
-        P_NewChaseDir(actor);
+    if (*actor).movecount < 0 as ::core::ffi::c_int || P_Move(&mut GAME, actor) == 0 {
+        P_NewChaseDir(&mut GAME, actor);
     }
     if (*(*actor).info).activesound != 0 && P_Random(&mut GAME) < 3 as ::core::ffi::c_int {
         S_StartSound(&mut GAME, 
@@ -594,7 +594,7 @@ pub unsafe extern "C" fn A_PosAttack(mut actor: *mut mobj_t) {
     }
     A_FaceTarget(actor);
     angle = (*actor).angle as ::core::ffi::c_int;
-    slope = P_AimLineAttack(actor, angle as angle_t, MISSILERANGE) as ::core::ffi::c_int;
+    slope = P_AimLineAttack(&mut GAME, actor, angle as angle_t, MISSILERANGE) as ::core::ffi::c_int;
     S_StartSound(&mut GAME, 
         actor as *mut ::core::ffi::c_void,
         sfx_pistol as ::core::ffi::c_int,
@@ -602,7 +602,7 @@ pub unsafe extern "C" fn A_PosAttack(mut actor: *mut mobj_t) {
     angle += P_Random(&mut GAME) - P_Random(&mut GAME) << 20 as ::core::ffi::c_int;
     damage =
         (P_Random(&mut GAME) % 5 as ::core::ffi::c_int + 1 as ::core::ffi::c_int) * 3 as ::core::ffi::c_int;
-    P_LineAttack(
+    P_LineAttack(&mut GAME, 
         actor,
         angle as angle_t,
         MISSILERANGE,
@@ -626,13 +626,13 @@ pub unsafe extern "C" fn A_SPosAttack(mut actor: *mut mobj_t) {
     );
     A_FaceTarget(actor);
     bangle = (*actor).angle as ::core::ffi::c_int;
-    slope = P_AimLineAttack(actor, bangle as angle_t, MISSILERANGE) as ::core::ffi::c_int;
+    slope = P_AimLineAttack(&mut GAME, actor, bangle as angle_t, MISSILERANGE) as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < 3 as ::core::ffi::c_int {
         angle = bangle + (P_Random(&mut GAME) - P_Random(&mut GAME) << 20 as ::core::ffi::c_int);
         damage = (P_Random(&mut GAME) % 5 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * 3 as ::core::ffi::c_int;
-        P_LineAttack(
+        P_LineAttack(&mut GAME, 
             actor,
             angle as angle_t,
             MISSILERANGE,
@@ -657,11 +657,11 @@ pub unsafe extern "C" fn A_CPosAttack(mut actor: *mut mobj_t) {
     );
     A_FaceTarget(actor);
     bangle = (*actor).angle as ::core::ffi::c_int;
-    slope = P_AimLineAttack(actor, bangle as angle_t, MISSILERANGE) as ::core::ffi::c_int;
+    slope = P_AimLineAttack(&mut GAME, actor, bangle as angle_t, MISSILERANGE) as ::core::ffi::c_int;
     angle = bangle + (P_Random(&mut GAME) - P_Random(&mut GAME) << 20 as ::core::ffi::c_int);
     damage =
         (P_Random(&mut GAME) % 5 as ::core::ffi::c_int + 1 as ::core::ffi::c_int) * 3 as ::core::ffi::c_int;
-    P_LineAttack(
+    P_LineAttack(&mut GAME, 
         actor,
         angle as angle_t,
         MISSILERANGE,
@@ -679,7 +679,7 @@ pub unsafe extern "C" fn A_CPosRefire(mut actor: *mut mobj_t) {
         || (*(*actor).target).health <= 0 as ::core::ffi::c_int
         || P_CheckSight(&mut GAME, actor, (*actor).target as *mut mobj_t) == 0
     {
-        P_SetMobjState(actor, (*(*actor).info).seestate as statenum_t);
+        P_SetMobjState(&mut GAME, actor, (*(*actor).info).seestate as statenum_t);
     }
 }
 #[no_mangle]
@@ -692,7 +692,7 @@ pub unsafe extern "C" fn A_SpidRefire(mut actor: *mut mobj_t) {
         || (*(*actor).target).health <= 0 as ::core::ffi::c_int
         || P_CheckSight(&mut GAME, actor, (*actor).target as *mut mobj_t) == 0
     {
-        P_SetMobjState(actor, (*(*actor).info).seestate as statenum_t);
+        P_SetMobjState(&mut GAME, actor, (*(*actor).info).seestate as statenum_t);
     }
 }
 #[no_mangle]
@@ -701,7 +701,7 @@ pub unsafe extern "C" fn A_BspiAttack(mut actor: *mut mobj_t) {
         return;
     }
     A_FaceTarget(actor);
-    P_SpawnMissile(actor, (*actor).target as *mut mobj_t, MT_ARACHPLAZ);
+    P_SpawnMissile(&mut GAME, actor, (*actor).target as *mut mobj_t, MT_ARACHPLAZ);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_TroopAttack(mut actor: *mut mobj_t) {
@@ -710,17 +710,17 @@ pub unsafe extern "C" fn A_TroopAttack(mut actor: *mut mobj_t) {
         return;
     }
     A_FaceTarget(actor);
-    if P_CheckMeleeRange(actor) != 0 {
+    if P_CheckMeleeRange(&mut GAME, actor) != 0 {
         S_StartSound(&mut GAME, 
             actor as *mut ::core::ffi::c_void,
             sfx_claw as ::core::ffi::c_int,
         );
         damage = (P_Random(&mut GAME) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * 3 as ::core::ffi::c_int;
-        P_DamageMobj((*actor).target as *mut mobj_t, actor, actor, damage);
+        P_DamageMobj(&mut GAME, (*actor).target as *mut mobj_t, actor, actor, damage);
         return;
     }
-    P_SpawnMissile(actor, (*actor).target as *mut mobj_t, MT_TROOPSHOT);
+    P_SpawnMissile(&mut GAME, actor, (*actor).target as *mut mobj_t, MT_TROOPSHOT);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_SargAttack(mut actor: *mut mobj_t) {
@@ -729,10 +729,10 @@ pub unsafe extern "C" fn A_SargAttack(mut actor: *mut mobj_t) {
         return;
     }
     A_FaceTarget(actor);
-    if P_CheckMeleeRange(actor) != 0 {
+    if P_CheckMeleeRange(&mut GAME, actor) != 0 {
         damage = (P_Random(&mut GAME) % 10 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * 4 as ::core::ffi::c_int;
-        P_DamageMobj((*actor).target as *mut mobj_t, actor, actor, damage);
+        P_DamageMobj(&mut GAME, (*actor).target as *mut mobj_t, actor, actor, damage);
     }
 }
 #[no_mangle]
@@ -742,13 +742,13 @@ pub unsafe extern "C" fn A_HeadAttack(mut actor: *mut mobj_t) {
         return;
     }
     A_FaceTarget(actor);
-    if P_CheckMeleeRange(actor) != 0 {
+    if P_CheckMeleeRange(&mut GAME, actor) != 0 {
         damage = (P_Random(&mut GAME) % 6 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * 10 as ::core::ffi::c_int;
-        P_DamageMobj((*actor).target as *mut mobj_t, actor, actor, damage);
+        P_DamageMobj(&mut GAME, (*actor).target as *mut mobj_t, actor, actor, damage);
         return;
     }
-    P_SpawnMissile(actor, (*actor).target as *mut mobj_t, MT_HEADSHOT);
+    P_SpawnMissile(&mut GAME, actor, (*actor).target as *mut mobj_t, MT_HEADSHOT);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_CyberAttack(mut actor: *mut mobj_t) {
@@ -756,7 +756,7 @@ pub unsafe extern "C" fn A_CyberAttack(mut actor: *mut mobj_t) {
         return;
     }
     A_FaceTarget(actor);
-    P_SpawnMissile(actor, (*actor).target as *mut mobj_t, MT_ROCKET);
+    P_SpawnMissile(&mut GAME, actor, (*actor).target as *mut mobj_t, MT_ROCKET);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_BruisAttack(mut actor: *mut mobj_t) {
@@ -764,17 +764,17 @@ pub unsafe extern "C" fn A_BruisAttack(mut actor: *mut mobj_t) {
     if (*actor).target.is_null() {
         return;
     }
-    if P_CheckMeleeRange(actor) != 0 {
+    if P_CheckMeleeRange(&mut GAME, actor) != 0 {
         S_StartSound(&mut GAME, 
             actor as *mut ::core::ffi::c_void,
             sfx_claw as ::core::ffi::c_int,
         );
         damage = (P_Random(&mut GAME) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * 10 as ::core::ffi::c_int;
-        P_DamageMobj((*actor).target as *mut mobj_t, actor, actor, damage);
+        P_DamageMobj(&mut GAME, (*actor).target as *mut mobj_t, actor, actor, damage);
         return;
     }
-    P_SpawnMissile(actor, (*actor).target as *mut mobj_t, MT_BRUISERSHOT);
+    P_SpawnMissile(&mut GAME, actor, (*actor).target as *mut mobj_t, MT_BRUISERSHOT);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_SkelMissile(mut actor: *mut mobj_t) {
@@ -784,7 +784,7 @@ pub unsafe extern "C" fn A_SkelMissile(mut actor: *mut mobj_t) {
     }
     A_FaceTarget(actor);
     (*actor).z += 16 as ::core::ffi::c_int * FRACUNIT;
-    mo = P_SpawnMissile(actor, (*actor).target as *mut mobj_t, MT_TRACER);
+    mo = P_SpawnMissile(&mut GAME, actor, (*actor).target as *mut mobj_t, MT_TRACER);
     (*actor).z -= 16 as ::core::ffi::c_int * FRACUNIT;
     (*mo).x += (*mo).momx;
     (*mo).y += (*mo).momy;
@@ -800,8 +800,8 @@ pub unsafe extern "C" fn A_Tracer(mut actor: *mut mobj_t) {
     if GAME.d_loop.gametic & 3 as ::core::ffi::c_int != 0 {
         return;
     }
-    P_SpawnPuff((*actor).x, (*actor).y, (*actor).z);
-    th = P_SpawnMobj(
+    P_SpawnPuff(&mut GAME, (*actor).x, (*actor).y, (*actor).z);
+    th = P_SpawnMobj(&mut GAME, 
         (*actor).x - (*actor).momx,
         (*actor).y - (*actor).momy,
         (*actor).z,
@@ -866,14 +866,14 @@ pub unsafe extern "C" fn A_SkelFist(mut actor: *mut mobj_t) {
         return;
     }
     A_FaceTarget(actor);
-    if P_CheckMeleeRange(actor) != 0 {
+    if P_CheckMeleeRange(&mut GAME, actor) != 0 {
         damage = (P_Random(&mut GAME) % 10 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * 6 as ::core::ffi::c_int;
         S_StartSound(&mut GAME, 
             actor as *mut ::core::ffi::c_void,
             sfx_skepch as ::core::ffi::c_int,
         );
-        P_DamageMobj((*actor).target as *mut mobj_t, actor, actor, damage);
+        P_DamageMobj(&mut GAME, (*actor).target as *mut mobj_t, actor, actor, damage);
     }
 }
 #[no_mangle]
@@ -899,7 +899,7 @@ pub unsafe extern "C" fn PIT_VileCheck(mut thing: *mut mobj_t) -> boolean {
     (*GAME.p_enemy.corpsehit).momy = 0 as ::core::ffi::c_int as fixed_t;
     (*GAME.p_enemy.corpsehit).momx = (*GAME.p_enemy.corpsehit).momy;
     (*GAME.p_enemy.corpsehit).height <<= 2 as ::core::ffi::c_int;
-    check = P_CheckPosition(GAME.p_enemy.corpsehit, (*GAME.p_enemy.corpsehit).x, (*GAME.p_enemy.corpsehit).y);
+    check = P_CheckPosition(GAME.alias(), GAME.p_enemy.corpsehit, (*GAME.p_enemy.corpsehit).x, (*GAME.p_enemy.corpsehit).y);
     (*GAME.p_enemy.corpsehit).height >>= 2 as ::core::ffi::c_int;
     if check == 0 {
         return true_0 as boolean;
@@ -950,13 +950,13 @@ pub unsafe extern "C" fn A_VileChase(mut actor: *mut mobj_t) {
                     (*actor).target = GAME.p_enemy.corpsehit as *mut mobj_s;
                     A_FaceTarget(actor);
                     (*actor).target = temp as *mut mobj_s;
-                    P_SetMobjState(actor, S_VILE_HEAL1);
+                    P_SetMobjState(&mut GAME, actor, S_VILE_HEAL1);
                     S_StartSound(GAME.alias(), 
                         GAME.p_enemy.corpsehit as *mut ::core::ffi::c_void,
                         sfx_slop as ::core::ffi::c_int,
                     );
                     info = (*GAME.p_enemy.corpsehit).info;
-                    P_SetMobjState(GAME.p_enemy.corpsehit, (*info).raisestate as statenum_t);
+                    P_SetMobjState(GAME.alias(), GAME.p_enemy.corpsehit, (*info).raisestate as statenum_t);
                     (*GAME.p_enemy.corpsehit).height <<= 2 as ::core::ffi::c_int;
                     (*GAME.p_enemy.corpsehit).flags = (*info).flags;
                     (*GAME.p_enemy.corpsehit).health = (*info).spawnhealth;
@@ -1020,7 +1020,7 @@ pub unsafe extern "C" fn A_VileTarget(mut actor: *mut mobj_t) {
         return;
     }
     A_FaceTarget(actor);
-    fog = P_SpawnMobj(
+    fog = P_SpawnMobj(&mut GAME, 
         (*(*actor).target).x,
         (*(*actor).target).x,
         (*(*actor).target).z,
@@ -1046,7 +1046,7 @@ pub unsafe extern "C" fn A_VileAttack(mut actor: *mut mobj_t) {
         actor as *mut ::core::ffi::c_void,
         sfx_barexp as ::core::ffi::c_int,
     );
-    P_DamageMobj(
+    P_DamageMobj(&mut GAME, 
         (*actor).target as *mut mobj_t,
         actor,
         actor,
@@ -1062,7 +1062,7 @@ pub unsafe extern "C" fn A_VileAttack(mut actor: *mut mobj_t) {
     (*fire).x =
         (*(*actor).target).x - FixedMul(24 as fixed_t * FRACUNIT, *GAME.tables.finecosine.offset(an as isize));
     (*fire).y = (*(*actor).target).y - FixedMul(24 as fixed_t * FRACUNIT, GAME.tables.finesine[an as usize]);
-    P_RadiusAttack(fire, actor, 70 as ::core::ffi::c_int);
+    P_RadiusAttack(&mut GAME, fire, actor, 70 as ::core::ffi::c_int);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_FatRaise(mut actor: *mut mobj_t) {
@@ -1080,8 +1080,8 @@ pub unsafe extern "C" fn A_FatAttack1(mut actor: *mut mobj_t) {
     A_FaceTarget(actor);
     (*actor).angle = (*actor).angle.wrapping_add(FATSPREAD as angle_t);
     target = P_SubstNullMobj((*actor).target as *mut mobj_t);
-    P_SpawnMissile(actor, target, MT_FATSHOT);
-    mo = P_SpawnMissile(actor, target, MT_FATSHOT);
+    P_SpawnMissile(&mut GAME, actor, target, MT_FATSHOT);
+    mo = P_SpawnMissile(&mut GAME, actor, target, MT_FATSHOT);
     (*mo).angle = (*mo).angle.wrapping_add(FATSPREAD as angle_t);
     an = ((*mo).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_int;
     (*mo).momx = FixedMul(
@@ -1098,8 +1098,8 @@ pub unsafe extern "C" fn A_FatAttack2(mut actor: *mut mobj_t) {
     A_FaceTarget(actor);
     (*actor).angle = (*actor).angle.wrapping_sub(FATSPREAD as angle_t);
     target = P_SubstNullMobj((*actor).target as *mut mobj_t);
-    P_SpawnMissile(actor, target, MT_FATSHOT);
-    mo = P_SpawnMissile(actor, target, MT_FATSHOT);
+    P_SpawnMissile(&mut GAME, actor, target, MT_FATSHOT);
+    mo = P_SpawnMissile(&mut GAME, actor, target, MT_FATSHOT);
     (*mo).angle = (*mo)
         .angle
         .wrapping_sub((FATSPREAD * 2 as ::core::ffi::c_int) as angle_t);
@@ -1117,7 +1117,7 @@ pub unsafe extern "C" fn A_FatAttack3(mut actor: *mut mobj_t) {
     let mut an: ::core::ffi::c_int = 0;
     A_FaceTarget(actor);
     target = P_SubstNullMobj((*actor).target as *mut mobj_t);
-    mo = P_SpawnMissile(actor, target, MT_FATSHOT);
+    mo = P_SpawnMissile(&mut GAME, actor, target, MT_FATSHOT);
     (*mo).angle = (*mo)
         .angle
         .wrapping_sub((FATSPREAD / 2 as ::core::ffi::c_int) as angle_t);
@@ -1127,7 +1127,7 @@ pub unsafe extern "C" fn A_FatAttack3(mut actor: *mut mobj_t) {
         *GAME.tables.finecosine.offset(an as isize),
     );
     (*mo).momy = FixedMul((*(*mo).info).speed as fixed_t, GAME.tables.finesine[an as usize]);
-    mo = P_SpawnMissile(actor, target, MT_FATSHOT);
+    mo = P_SpawnMissile(&mut GAME, actor, target, MT_FATSHOT);
     (*mo).angle = (*mo)
         .angle
         .wrapping_add((FATSPREAD / 2 as ::core::ffi::c_int) as angle_t);
@@ -1167,7 +1167,7 @@ pub unsafe extern "C" fn A_SkullAttack(mut actor: *mut mobj_t) {
         / dist) as fixed_t;
 }
 #[no_mangle]
-pub unsafe extern "C" fn A_PainShootSkull(mut actor: *mut mobj_t, mut angle: angle_t) {
+pub unsafe extern "C" fn A_PainShootSkull(g: &mut GameState, mut actor: *mut mobj_t, mut angle: angle_t) {
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
     let mut z: fixed_t = 0;
@@ -1177,8 +1177,8 @@ pub unsafe extern "C" fn A_PainShootSkull(mut actor: *mut mobj_t, mut angle: ang
     let mut count: ::core::ffi::c_int = 0;
     let mut currentthinker: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
     count = 0 as ::core::ffi::c_int;
-    currentthinker = GAME.p_tick.thinkercap.next as *mut thinker_t;
-    while currentthinker != &raw mut GAME.p_tick.thinkercap {
+    currentthinker = g.p_tick.thinkercap.next as *mut thinker_t;
+    while currentthinker != &raw mut g.p_tick.thinkercap {
         if (*currentthinker).function.acp1
             == ::core::mem::transmute::<Option<unsafe extern "C" fn(*mut mobj_t) -> ()>, actionf_p1>(
                 Some(P_MobjThinker as unsafe extern "C" fn(*mut mobj_t) -> ()),
@@ -1196,14 +1196,14 @@ pub unsafe extern "C" fn A_PainShootSkull(mut actor: *mut mobj_t, mut angle: ang
     an = angle >> ANGLETOFINESHIFT;
     prestep = 4 as ::core::ffi::c_int * FRACUNIT
         + 3 as ::core::ffi::c_int
-            * ((*(*actor).info).radius + GAME.info.mobjinfo[MT_SKULL as ::core::ffi::c_int as usize].radius)
+            * ((*(*actor).info).radius + g.info.mobjinfo[MT_SKULL as ::core::ffi::c_int as usize].radius)
             / 2 as ::core::ffi::c_int;
-    x = (*actor).x + FixedMul(prestep as fixed_t, *GAME.tables.finecosine.offset(an as isize));
-    y = (*actor).y + FixedMul(prestep as fixed_t, GAME.tables.finesine[an as usize]);
+    x = (*actor).x + FixedMul(prestep as fixed_t, *g.tables.finecosine.offset(an as isize));
+    y = (*actor).y + FixedMul(prestep as fixed_t, g.tables.finesine[an as usize]);
     z = ((*actor).z as ::core::ffi::c_int + 8 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
-    newmobj = P_SpawnMobj(x, y, z, MT_SKULL);
-    if P_TryMove(newmobj, (*newmobj).x, (*newmobj).y) == 0 {
-        P_DamageMobj(newmobj, actor, actor, 10000 as ::core::ffi::c_int);
+    newmobj = P_SpawnMobj(g, x, y, z, MT_SKULL);
+    if P_TryMove(g, newmobj, (*newmobj).x, (*newmobj).y) == 0 {
+        P_DamageMobj(g, newmobj, actor, actor, 10000 as ::core::ffi::c_int);
         return;
     }
     (*newmobj).target = (*actor).target;
@@ -1215,14 +1215,14 @@ pub unsafe extern "C" fn A_PainAttack(mut actor: *mut mobj_t) {
         return;
     }
     A_FaceTarget(actor);
-    A_PainShootSkull(actor, (*actor).angle);
+    A_PainShootSkull(&mut GAME, actor, (*actor).angle);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_PainDie(mut actor: *mut mobj_t) {
     A_Fall(actor);
-    A_PainShootSkull(actor, (*actor).angle.wrapping_add(ANG90 as angle_t));
-    A_PainShootSkull(actor, (*actor).angle.wrapping_add(ANG180));
-    A_PainShootSkull(actor, (*actor).angle.wrapping_add(ANG270));
+    A_PainShootSkull(&mut GAME, actor, (*actor).angle.wrapping_add(ANG90 as angle_t));
+    A_PainShootSkull(&mut GAME, actor, (*actor).angle.wrapping_add(ANG180));
+    A_PainShootSkull(&mut GAME, actor, (*actor).angle.wrapping_add(ANG270));
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_Scream(mut actor: *mut mobj_t) {
@@ -1271,56 +1271,56 @@ pub unsafe extern "C" fn A_Fall(mut actor: *mut mobj_t) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_Explode(mut thingy: *mut mobj_t) {
-    P_RadiusAttack(
+    P_RadiusAttack(&mut GAME, 
         thingy,
         (*thingy).target as *mut mobj_t,
         128 as ::core::ffi::c_int,
     );
 }
-unsafe extern "C" fn CheckBossEnd(mut motype: mobjtype_t) -> boolean {
-    if (GAME.doomstat.gameversion as ::core::ffi::c_uint)
+unsafe extern "C" fn CheckBossEnd(g: &mut GameState, mut motype: mobjtype_t) -> boolean {
+    if (g.doomstat.gameversion as ::core::ffi::c_uint)
         < exe_ultimate as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        if GAME.g_game.gamemap != 8 as ::core::ffi::c_int {
+        if g.g_game.gamemap != 8 as ::core::ffi::c_int {
             return false_0 as boolean;
         }
         if motype as ::core::ffi::c_uint == MT_BRUISER as ::core::ffi::c_int as ::core::ffi::c_uint
-            && GAME.g_game.gameepisode != 1 as ::core::ffi::c_int
+            && g.g_game.gameepisode != 1 as ::core::ffi::c_int
         {
             return false_0 as boolean;
         }
         return true_0 as boolean;
     } else {
-        match GAME.g_game.gameepisode {
+        match g.g_game.gameepisode {
             1 => {
-                return (GAME.g_game.gamemap == 8 as ::core::ffi::c_int
+                return (g.g_game.gamemap == 8 as ::core::ffi::c_int
                     && motype as ::core::ffi::c_uint
                         == MT_BRUISER as ::core::ffi::c_int as ::core::ffi::c_uint)
                     as ::core::ffi::c_int as boolean;
             }
             2 => {
-                return (GAME.g_game.gamemap == 8 as ::core::ffi::c_int
+                return (g.g_game.gamemap == 8 as ::core::ffi::c_int
                     && motype as ::core::ffi::c_uint
                         == MT_CYBORG as ::core::ffi::c_int as ::core::ffi::c_uint)
                     as ::core::ffi::c_int as boolean;
             }
             3 => {
-                return (GAME.g_game.gamemap == 8 as ::core::ffi::c_int
+                return (g.g_game.gamemap == 8 as ::core::ffi::c_int
                     && motype as ::core::ffi::c_uint
                         == MT_SPIDER as ::core::ffi::c_int as ::core::ffi::c_uint)
                     as ::core::ffi::c_int as boolean;
             }
             4 => {
-                return (GAME.g_game.gamemap == 6 as ::core::ffi::c_int
+                return (g.g_game.gamemap == 6 as ::core::ffi::c_int
                     && motype as ::core::ffi::c_uint
                         == MT_CYBORG as ::core::ffi::c_int as ::core::ffi::c_uint
-                    || GAME.g_game.gamemap == 8 as ::core::ffi::c_int
+                    || g.g_game.gamemap == 8 as ::core::ffi::c_int
                         && motype as ::core::ffi::c_uint
                             == MT_SPIDER as ::core::ffi::c_int as ::core::ffi::c_uint)
                     as ::core::ffi::c_int as boolean;
             }
             _ => {
-                return (GAME.g_game.gamemap == 8 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
+                return (g.g_game.gamemap == 8 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
             }
         }
     };
@@ -1357,7 +1357,7 @@ pub unsafe extern "C" fn A_BossDeath(mut mo: *mut mobj_t) {
         {
             return;
         }
-    } else if CheckBossEnd((*mo).type_0) == 0 {
+    } else if CheckBossEnd(&mut GAME, (*mo).type_0) == 0 {
         return;
     }
     i = 0 as ::core::ffi::c_int;
@@ -1515,9 +1515,9 @@ pub unsafe extern "C" fn A_BrainScream(mut mo: *mut mobj_t) {
     while x < (*mo).x as ::core::ffi::c_int + 320 as ::core::ffi::c_int * FRACUNIT {
         y = (*mo).y as ::core::ffi::c_int - 320 as ::core::ffi::c_int * FRACUNIT;
         z = 128 as ::core::ffi::c_int + P_Random(&mut GAME) * 2 as ::core::ffi::c_int * FRACUNIT;
-        th = P_SpawnMobj(x as fixed_t, y as fixed_t, z as fixed_t, MT_ROCKET);
+        th = P_SpawnMobj(&mut GAME, x as fixed_t, y as fixed_t, z as fixed_t, MT_ROCKET);
         (*th).momz = (P_Random(&mut GAME) * 512 as ::core::ffi::c_int) as fixed_t;
-        P_SetMobjState(th, S_BRAINEXPLODE1);
+        P_SetMobjState(&mut GAME, th, S_BRAINEXPLODE1);
         (*th).tics -= P_Random(&mut GAME) & 7 as ::core::ffi::c_int;
         if (*th).tics < 1 as ::core::ffi::c_int {
             (*th).tics = 1 as ::core::ffi::c_int;
@@ -1535,9 +1535,9 @@ pub unsafe extern "C" fn A_BrainExplode(mut mo: *mut mobj_t) {
     x = (*mo).x as ::core::ffi::c_int + (P_Random(&mut GAME) - P_Random(&mut GAME)) * 2048 as ::core::ffi::c_int;
     y = (*mo).y as ::core::ffi::c_int;
     z = 128 as ::core::ffi::c_int + P_Random(&mut GAME) * 2 as ::core::ffi::c_int * FRACUNIT;
-    th = P_SpawnMobj(x as fixed_t, y as fixed_t, z as fixed_t, MT_ROCKET);
+    th = P_SpawnMobj(&mut GAME, x as fixed_t, y as fixed_t, z as fixed_t, MT_ROCKET);
     (*th).momz = (P_Random(&mut GAME) * 512 as ::core::ffi::c_int) as fixed_t;
-    P_SetMobjState(th, S_BRAINEXPLODE1);
+    P_SetMobjState(&mut GAME, th, S_BRAINEXPLODE1);
     (*th).tics -= P_Random(&mut GAME) & 7 as ::core::ffi::c_int;
     if (*th).tics < 1 as ::core::ffi::c_int {
         (*th).tics = 1 as ::core::ffi::c_int;
@@ -1558,7 +1558,7 @@ pub unsafe extern "C" fn A_BrainSpit(mut mo: *mut mobj_t) {
     }
     targ = GAME.p_enemy.braintargets[GAME.p_enemy.braintargeton as usize];
     GAME.p_enemy.braintargeton = (GAME.p_enemy.braintargeton + 1 as ::core::ffi::c_int) % GAME.p_enemy.numbraintargets;
-    newmobj = P_SpawnMissile(mo, targ, MT_SPAWNSHOT);
+    newmobj = P_SpawnMissile(&mut GAME, mo, targ, MT_SPAWNSHOT);
     (*newmobj).target = targ as *mut mobj_s;
     (*newmobj).reactiontime = ((*targ).y as ::core::ffi::c_int - (*mo).y as ::core::ffi::c_int)
         / (*newmobj).momy as ::core::ffi::c_int
@@ -1585,7 +1585,7 @@ pub unsafe extern "C" fn A_SpawnFly(mut mo: *mut mobj_t) {
         return;
     }
     targ = P_SubstNullMobj((*mo).target as *mut mobj_t);
-    fog = P_SpawnMobj((*targ).x, (*targ).y, (*targ).z, MT_SPAWNFIRE);
+    fog = P_SpawnMobj(&mut GAME, (*targ).x, (*targ).y, (*targ).z, MT_SPAWNFIRE);
     S_StartSound(&mut GAME, 
         fog as *mut ::core::ffi::c_void,
         sfx_telept as ::core::ffi::c_int,
@@ -1614,12 +1614,12 @@ pub unsafe extern "C" fn A_SpawnFly(mut mo: *mut mobj_t) {
     } else {
         type_0 = MT_BRUISER;
     }
-    newmobj = P_SpawnMobj((*targ).x, (*targ).y, (*targ).z, type_0);
-    if P_LookForPlayers(newmobj, true_0 as boolean) != 0 {
-        P_SetMobjState(newmobj, (*(*newmobj).info).seestate as statenum_t);
+    newmobj = P_SpawnMobj(&mut GAME, (*targ).x, (*targ).y, (*targ).z, type_0);
+    if P_LookForPlayers(&mut GAME, newmobj, true_0 as boolean) != 0 {
+        P_SetMobjState(&mut GAME, newmobj, (*(*newmobj).info).seestate as statenum_t);
     }
-    P_TeleportMove(newmobj, (*newmobj).x, (*newmobj).y);
-    P_RemoveMobj(mo);
+    P_TeleportMove(&mut GAME, newmobj, (*newmobj).x, (*newmobj).y);
+    P_RemoveMobj(&mut GAME, mo);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_PlayerScream(mut mo: *mut mobj_t) {

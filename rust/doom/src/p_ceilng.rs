@@ -161,7 +161,7 @@ pub unsafe extern "C" fn EV_DoCeiling(g: &mut GameState,
             PU_LEVSPEC as ::core::ffi::c_int,
             ::core::ptr::null_mut::<::core::ffi::c_void>(),
         ) as *mut ceiling_t;
-        P_AddThinker(&raw mut (*ceiling).thinker);
+        P_AddThinker(g, &raw mut (*ceiling).thinker);
         (*sec).specialdata = ceiling as *mut ::core::ffi::c_void;
         (*ceiling).thinker.function.acp1 = ::core::mem::transmute::<
             Option<unsafe extern "C" fn(*mut ceiling_t) -> ()>,

@@ -4,18 +4,18 @@ use crate::src::p_mobj::{P_RespawnSpecials};
 use crate::src::p_spec::{P_UpdateSpecials};
 use crate::src::p_user::{P_PlayerThink};
 use crate::src::z_zone::{Z_Free};
-use crate::src::game::GAME;
+use crate::src::game::{GameState};
 #[no_mangle]
-pub unsafe extern "C" fn P_InitThinkers() {
-    GAME.p_tick.thinkercap.next = &raw mut GAME.p_tick.thinkercap as *mut thinker_s;
-    GAME.p_tick.thinkercap.prev = GAME.p_tick.thinkercap.next;
+pub unsafe extern "C" fn P_InitThinkers(g: &mut GameState) {
+    g.p_tick.thinkercap.next = &raw mut g.p_tick.thinkercap as *mut thinker_s;
+    g.p_tick.thinkercap.prev = g.p_tick.thinkercap.next;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_AddThinker(mut thinker: *mut thinker_t) {
-    (*GAME.p_tick.thinkercap.prev).next = thinker as *mut thinker_s;
-    (*thinker).next = &raw mut GAME.p_tick.thinkercap as *mut thinker_s;
-    (*thinker).prev = GAME.p_tick.thinkercap.prev;
-    GAME.p_tick.thinkercap.prev = thinker as *mut thinker_s;
+pub unsafe extern "C" fn P_AddThinker(g: &mut GameState, mut thinker: *mut thinker_t) {
+    (*g.p_tick.thinkercap.prev).next = thinker as *mut thinker_s;
+    (*thinker).next = &raw mut g.p_tick.thinkercap as *mut thinker_s;
+    (*thinker).prev = g.p_tick.thinkercap.prev;
+    g.p_tick.thinkercap.prev = thinker as *mut thinker_s;
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_RemoveThinker(mut thinker: *mut thinker_t) {
@@ -26,10 +26,10 @@ pub unsafe extern "C" fn P_RemoveThinker(mut thinker: *mut thinker_t) {
 #[no_mangle]
 pub unsafe extern "C" fn P_AllocateThinker(mut thinker: *mut thinker_t) {}
 #[no_mangle]
-pub unsafe extern "C" fn P_RunThinkers() {
+pub unsafe extern "C" fn P_RunThinkers(g: &mut GameState) {
     let mut currentthinker: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
-    currentthinker = GAME.p_tick.thinkercap.next as *mut thinker_t;
-    while currentthinker != &raw mut GAME.p_tick.thinkercap {
+    currentthinker = g.p_tick.thinkercap.next as *mut thinker_t;
+    while currentthinker != &raw mut g.p_tick.thinkercap {
         if (*currentthinker).function.acv
             == ::core::mem::transmute::<::libc::intptr_t, actionf_v>(
                 -(1 as ::core::ffi::c_int) as ::libc::intptr_t,
@@ -37,7 +37,7 @@ pub unsafe extern "C" fn P_RunThinkers() {
         {
             (*(*currentthinker).next).prev = (*currentthinker).prev;
             (*(*currentthinker).prev).next = (*currentthinker).next;
-            Z_Free(&mut GAME, currentthinker as *mut ::core::ffi::c_void);
+            Z_Free(g, currentthinker as *mut ::core::ffi::c_void);
         } else if (*currentthinker).function.acp1.is_some() {
             (*currentthinker)
                 .function
@@ -50,29 +50,29 @@ pub unsafe extern "C" fn P_RunThinkers() {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_Ticker() {
+pub unsafe extern "C" fn P_Ticker(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    if GAME.g_game.paused != 0 {
+    if g.g_game.paused != 0 {
         return;
     }
-    if GAME.g_game.netgame == 0
-        && GAME.m_menu.menuactive != 0
-        && GAME.g_game.demoplayback == 0
-        && GAME.g_game.players[GAME.g_game.consoleplayer as usize].viewz != 1 as ::core::ffi::c_int
+    if g.g_game.netgame == 0
+        && g.m_menu.menuactive != 0
+        && g.g_game.demoplayback == 0
+        && g.g_game.players[g.g_game.consoleplayer as usize].viewz != 1 as ::core::ffi::c_int
     {
         return;
     }
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        if GAME.g_game.playeringame[i as usize] != 0 {
-            P_PlayerThink((&raw mut GAME.g_game.players as *mut player_t).offset(i as isize) as *mut player_t);
+        if g.g_game.playeringame[i as usize] != 0 {
+            P_PlayerThink(g.alias(), (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t);
         }
         i += 1;
     }
-    P_RunThinkers();
-    P_UpdateSpecials(&mut GAME);
-    P_RespawnSpecials();
-    GAME.p_tick.leveltime += 1;
+    P_RunThinkers(g);
+    P_UpdateSpecials(g);
+    P_RespawnSpecials(g);
+    g.p_tick.leveltime += 1;
 }
 
 pub struct PTickState {

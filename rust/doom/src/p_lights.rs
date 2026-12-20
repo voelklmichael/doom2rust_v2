@@ -28,7 +28,7 @@ pub unsafe extern "C" fn P_SpawnFireFlicker(g: &mut GameState, mut sector: *mut 
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut fireflicker_t;
-    P_AddThinker(&raw mut (*flick).thinker);
+    P_AddThinker(g, &raw mut (*flick).thinker);
     (*flick).thinker.function.acp1 = ::core::mem::transmute::<
         Option<unsafe extern "C" fn(*mut fireflicker_t) -> ()>,
         actionf_p1,
@@ -65,7 +65,7 @@ pub unsafe extern "C" fn P_SpawnLightFlash(g: &mut GameState, mut sector: *mut s
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut lightflash_t;
-    P_AddThinker(&raw mut (*flash).thinker);
+    P_AddThinker(g, &raw mut (*flash).thinker);
     (*flash).thinker.function.acp1 = ::core::mem::transmute::<
         Option<unsafe extern "C" fn(*mut lightflash_t) -> ()>,
         actionf_p1,
@@ -106,7 +106,7 @@ pub unsafe extern "C" fn P_SpawnStrobeFlash(g: &mut GameState,
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut strobe_t;
-    P_AddThinker(&raw mut (*flash).thinker);
+    P_AddThinker(g, &raw mut (*flash).thinker);
     (*flash).sector = sector;
     (*flash).darktime = fastOrSlow;
     (*flash).brighttime = STROBEBRIGHT;
@@ -238,7 +238,7 @@ pub unsafe extern "C" fn P_SpawnGlowingLight(mut sector: *mut sector_t) {
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut glow_t;
-    P_AddThinker(&raw mut (*g).thinker);
+    P_AddThinker(GAME.alias(), &raw mut (*g).thinker);
     (*g).sector = sector;
     (*g).minlight = P_FindMinSurroundingLight(sector, (*sector).lightlevel as ::core::ffi::c_int);
     (*g).maxlight = (*sector).lightlevel as ::core::ffi::c_int;

@@ -1318,7 +1318,7 @@ pub unsafe extern "C" fn D_DoomMain() {
     printf(b"R_Init: Init DOOM refresh daemon - \0" as *const u8 as *const ::core::ffi::c_char);
     R_Init(&mut GAME);
     printf(b"\nP_Init: Init Playloop state.\n\0" as *const u8 as *const ::core::ffi::c_char);
-    P_Init();
+    P_Init(&mut GAME);
     printf(b"S_Init: Setting up sound.\n\0" as *const u8 as *const ::core::ffi::c_char);
     S_Init(GAME.alias(), 
         GAME.s_sound.sfxVolume * 8 as ::core::ffi::c_int,
@@ -1382,7 +1382,7 @@ pub unsafe extern "C" fn D_DoomMain() {
     if GAME.d_main.startloadgame >= 0 as ::core::ffi::c_int {
         M_StringCopy(
             &raw mut file as *mut ::core::ffi::c_char,
-            P_SaveGameFile(GAME.d_main.startloadgame),
+            P_SaveGameFile(GAME.alias(), GAME.d_main.startloadgame),
             ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t,
         );
         G_LoadGame(&raw mut file as *mut ::core::ffi::c_char);
