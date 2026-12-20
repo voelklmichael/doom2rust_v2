@@ -1,8 +1,8 @@
 use crate::types::*;
-use crate::src::dummy::{drone, net_client_connected};
 use crate::src::i_system::{I_AtExit, I_Error};
 use crate::src::i_timer::{I_GetTime, I_GetTimeMS, I_Sleep};
 use crate::src::i_video::{I_StartTic};
+use crate::src::game::GAME;
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -86,11 +86,11 @@ unsafe extern "C" fn BuildNewTic() -> boolean {
             .RunMenu
             .expect("non-null function pointer"),
     )();
-    if drone != 0 {
+    if GAME.dummy.drone != 0 {
         return false_0 as boolean;
     }
     if new_sync != 0 {
-        if net_client_connected == 0 && maketic - gameticdiv > 2 as ::core::ffi::c_int {
+        if GAME.dummy.net_client_connected == 0 && maketic - gameticdiv > 2 as ::core::ffi::c_int {
             return false_0 as boolean;
         }
         if maketic - gameticdiv > 8 as ::core::ffi::c_int {
@@ -141,7 +141,7 @@ pub unsafe extern "C" fn NetUpdate() {
     }
 }
 unsafe extern "C" fn D_Disconnected() {
-    if drone != 0 {
+    if GAME.dummy.drone != 0 {
         I_Error(
             b"Disconnected from server in drone mode.\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
@@ -158,7 +158,7 @@ pub unsafe extern "C" fn D_ReceiveTic(mut ticcmds: *mut ticcmd_t, mut players_ma
     }
     i = 0 as ::core::ffi::c_int;
     while i < NET_MAXPLAYERS {
-        if !(drone == 0 && i == localplayer) {
+        if !(GAME.dummy.drone == 0 && i == localplayer) {
             ticdata[(recvtic % BACKUPTICS) as usize].cmds[i as usize] = *ticcmds.offset(i as isize);
             ticdata[(recvtic % BACKUPTICS) as usize].ingame[i as usize] =
                 *players_mask.offset(i as isize);
@@ -240,7 +240,7 @@ unsafe extern "C" fn OldNetSync() {
 unsafe extern "C" fn PlayersInGame() -> boolean {
     let mut result: boolean = false_0 as boolean;
     let mut i: ::core::ffi::c_uint = 0;
-    if net_client_connected != 0 {
+    if GAME.dummy.net_client_connected != 0 {
         i = 0 as ::core::ffi::c_uint;
         while i < NET_MAXPLAYERS as ::core::ffi::c_uint {
             result = (result != 0 || local_playeringame[i as usize] != 0) as ::core::ffi::c_int
@@ -248,7 +248,7 @@ unsafe extern "C" fn PlayersInGame() -> boolean {
             i = i.wrapping_add(1);
         }
     }
-    if drone == 0 {
+    if GAME.dummy.drone == 0 {
         result = true_0 as boolean;
     }
     return result;
@@ -308,7 +308,7 @@ pub unsafe extern "C" fn TryRunTics() {
         if counts < 1 as ::core::ffi::c_int {
             counts = 1 as ::core::ffi::c_int;
         }
-        if net_client_connected != 0 {
+        if GAME.dummy.net_client_connected != 0 {
             OldNetSync();
         }
     }
@@ -341,7 +341,7 @@ pub unsafe extern "C" fn TryRunTics() {
         }
         set = (&raw mut ticdata as *mut ticcmd_set_t)
             .offset((gametic / ticdup % BACKUPTICS) as isize) as *mut ticcmd_set_t;
-        if net_client_connected == 0 {
+        if GAME.dummy.net_client_connected == 0 {
             SinglePlayerClear(set);
         }
         i = 0 as ::core::ffi::c_int;

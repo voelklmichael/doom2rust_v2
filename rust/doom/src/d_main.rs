@@ -5,7 +5,6 @@ use crate::src::d_iwad::{D_FindIWAD, D_SaveGameIWADName};
 use crate::src::d_loop::{D_StartGameLoop, NetUpdate, TryRunTics, gametic};
 use crate::src::d_net::{D_CheckNetGame, D_ConnectNetGame};
 use crate::src::doomstat::{gamedescription, gamemission, gamemode, gameversion, modifiedgame};
-use crate::src::dummy::{drone};
 use crate::src::f_finale::{F_Drawer};
 use crate::src::f_wipe::{wipe_EndScreen, wipe_ScreenWipe, wipe_StartScreen};
 use crate::src::g_game::{G_BeginRecording, G_CheckDemoStatus, G_DeferedPlayDemo, G_InitNew, G_LoadGame, G_RecordDemo, G_Responder, G_TimeDemo, G_VanillaVersionCode, consoleplayer, deathmatch, demoplayback, demorecording, displayplayer, gameaction, gamestate, netgame, nodrawers, paused, players, singledemo, testcontrols, testcontrols_mousespeed, timelimit, usergame, vanilla_demo_limit, vanilla_savegame_limit, viewactive};
@@ -33,6 +32,7 @@ use crate::src::w_main::{W_ParseCommandLine};
 use crate::src::w_wad::{W_AddFile, W_CacheLumpName, W_CheckCorrectIWAD, W_CheckNumForName, W_GenerateHashTable, lumpinfo, numlumps};
 use crate::src::wi_stuff::{WI_Drawer};
 use crate::src::z_zone::{Z_Init, Z_Malloc};
+use crate::src::game::GAME;
 extern "C" {
     fn __ctype_b_loc() -> *mut *const ::core::ffi::c_ushort;
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
@@ -385,7 +385,7 @@ pub unsafe extern "C" fn D_BindVariables() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_GrabMouseCallback() -> boolean {
-    if drone != 0 {
+    if GAME.dummy.drone != 0 {
         return false_0 as boolean;
     }
     if menuactive != 0 || paused != 0 {
