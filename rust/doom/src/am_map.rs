@@ -6,7 +6,7 @@ use crate::src::p_setup::{bmaporgx, bmaporgy};
 use crate::src::st_stuff::{ST_Responder};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect};
 use crate::src::w_wad::{W_CacheLumpName, W_ReleaseLumpName};
-use crate::src::game::{GAME, GameState};
+use crate::src::game::GameState;
 extern "C" {
     static mut stderr: *mut FILE;
     fn fprintf(
@@ -1112,8 +1112,8 @@ pub unsafe extern "C" fn AM_Drawer(g: &mut GameState) {
     AM_drawMarks(g);
     V_MarkRect(g.alias(), g.am_map.f_x, g.am_map.f_y, g.am_map.f_w, g.am_map.f_h);
 }
-unsafe extern "C" fn run_static_initializers() {
-    GAME.am_map.cheat_amap = cheatseq_t {
+pub unsafe extern "C" fn am_map_static_init(g: &mut GameState) {
+    g.am_map.cheat_amap = cheatseq_t {
         sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
             *b"iddt\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         ),
@@ -1125,11 +1125,6 @@ unsafe extern "C" fn run_static_initializers() {
         parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
     };
 }
-#[used]
-#[cfg_attr(target_os = "linux", link_section = ".init_array")]
-#[cfg_attr(target_os = "windows", link_section = ".CRT$XIB")]
-#[cfg_attr(target_os = "macos", link_section = "__DATA,__mod_init_func")]
-static INIT_ARRAY: [unsafe extern "C" fn(); 1] = [run_static_initializers];
 
 pub struct AmMapState {
     pub player_arrow: [mline_t; 7],

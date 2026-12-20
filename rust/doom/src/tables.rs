@@ -1,5 +1,5 @@
 use crate::types::*;
-use crate::src::game::GAME;
+use crate::src::game::GameState;
 #[no_mangle]
 pub unsafe extern "C" fn SlopeDiv(
     mut num: ::core::ffi::c_uint,
@@ -17,15 +17,10 @@ pub unsafe extern "C" fn SlopeDiv(
         }
     };
 }
-unsafe extern "C" fn run_static_initializers() {
-    GAME.tables.finecosine = (&raw const GAME.tables.finesine as *const ::core::ffi::c_int)
+pub unsafe extern "C" fn tables_static_init(g: &mut GameState) {
+    g.tables.finecosine = (&raw const g.tables.finesine as *const ::core::ffi::c_int)
         .offset((FINEANGLES / 4 as ::core::ffi::c_int) as isize) as *const fixed_t;
 }
-#[used]
-#[cfg_attr(target_os = "linux", link_section = ".init_array")]
-#[cfg_attr(target_os = "windows", link_section = ".CRT$XIB")]
-#[cfg_attr(target_os = "macos", link_section = "__DATA,__mod_init_func")]
-static INIT_ARRAY: [unsafe extern "C" fn(); 1] = [run_static_initializers];
 
 pub struct TablesState {
     pub finetangent: [::core::ffi::c_int; 4096],

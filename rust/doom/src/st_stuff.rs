@@ -11,7 +11,7 @@ use crate::src::st_lib::{STlib_init, STlib_initBinIcon, STlib_initMultIcon, STli
 use crate::src::v_video::{V_CopyRect, V_DrawPatch, V_RestoreBuffer, V_UseBuffer};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_GetNumForName, W_ReleaseLumpName};
 use crate::src::z_zone::{Z_Malloc};
-use crate::src::game::{GAME, GameState};
+use crate::src::game::GameState;
 extern "C" {
     fn snprintf(
         __s: *mut ::core::ffi::c_char,
@@ -1070,8 +1070,8 @@ pub unsafe extern "C" fn ST_Init(g: &mut GameState) {
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut byte;
 }
-unsafe extern "C" fn run_static_initializers() {
-    GAME.st_stuff.cheat_clev = cheatseq_t {
+pub unsafe extern "C" fn st_stuff_static_init(g: &mut GameState) {
+    g.st_stuff.cheat_clev = cheatseq_t {
         sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
             *b"idclev\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         ),
@@ -1082,7 +1082,7 @@ unsafe extern "C" fn run_static_initializers() {
         param_chars_read: 0 as ::core::ffi::c_int,
         parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
     };
-    GAME.st_stuff.cheat_mypos = cheatseq_t {
+    g.st_stuff.cheat_mypos = cheatseq_t {
         sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
             *b"idmypos\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         ),
@@ -1093,7 +1093,7 @@ unsafe extern "C" fn run_static_initializers() {
         param_chars_read: 0 as ::core::ffi::c_int,
         parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
     };
-    GAME.st_stuff.cheat_choppers = cheatseq_t {
+    g.st_stuff.cheat_choppers = cheatseq_t {
         sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
             *b"idchoppers\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         ),
@@ -1104,7 +1104,7 @@ unsafe extern "C" fn run_static_initializers() {
         param_chars_read: 0 as ::core::ffi::c_int,
         parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
     };
-    GAME.st_stuff.cheat_powerup = [
+    g.st_stuff.cheat_powerup = [
         cheatseq_t {
             sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
                 *b"idbeholdv\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
@@ -1197,7 +1197,7 @@ unsafe extern "C" fn run_static_initializers() {
             ),
         },
     ];
-    GAME.st_stuff.cheat_commercial_noclip = cheatseq_t {
+    g.st_stuff.cheat_commercial_noclip = cheatseq_t {
         sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
             *b"idclip\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         ),
@@ -1208,7 +1208,7 @@ unsafe extern "C" fn run_static_initializers() {
         param_chars_read: 0 as ::core::ffi::c_int,
         parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
     };
-    GAME.st_stuff.cheat_noclip = cheatseq_t {
+    g.st_stuff.cheat_noclip = cheatseq_t {
         sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
             *b"idspispopd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         ),
@@ -1219,7 +1219,7 @@ unsafe extern "C" fn run_static_initializers() {
         param_chars_read: 0 as ::core::ffi::c_int,
         parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
     };
-    GAME.st_stuff.cheat_mus = cheatseq_t {
+    g.st_stuff.cheat_mus = cheatseq_t {
         sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
             *b"idmus\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         ),
@@ -1230,7 +1230,7 @@ unsafe extern "C" fn run_static_initializers() {
         param_chars_read: 0 as ::core::ffi::c_int,
         parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
     };
-    GAME.st_stuff.cheat_ammo = cheatseq_t {
+    g.st_stuff.cheat_ammo = cheatseq_t {
         sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
             *b"idkfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         ),
@@ -1241,7 +1241,7 @@ unsafe extern "C" fn run_static_initializers() {
         param_chars_read: 0 as ::core::ffi::c_int,
         parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
     };
-    GAME.st_stuff.cheat_ammonokey = cheatseq_t {
+    g.st_stuff.cheat_ammonokey = cheatseq_t {
         sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
             *b"idfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         ),
@@ -1252,7 +1252,7 @@ unsafe extern "C" fn run_static_initializers() {
         param_chars_read: 0 as ::core::ffi::c_int,
         parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
     };
-    GAME.st_stuff.cheat_god = cheatseq_t {
+    g.st_stuff.cheat_god = cheatseq_t {
         sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
             *b"iddqd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         ),
@@ -1264,11 +1264,6 @@ unsafe extern "C" fn run_static_initializers() {
         parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
     };
 }
-#[used]
-#[cfg_attr(target_os = "linux", link_section = ".init_array")]
-#[cfg_attr(target_os = "windows", link_section = ".CRT$XIB")]
-#[cfg_attr(target_os = "macos", link_section = "__DATA,__mod_init_func")]
-static INIT_ARRAY: [unsafe extern "C" fn(); 1] = [run_static_initializers];
 
 pub struct StStuffState {
     pub st_backing_screen: *mut byte,

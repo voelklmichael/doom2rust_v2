@@ -62,7 +62,7 @@ use crate::types::{
     wbplayerstruct_t,
     wbstartstruct_t,
 };
-use crate::src::game::{GAME, GameState};
+use crate::src::game::GameState;
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn snprintf(
@@ -2056,8 +2056,8 @@ pub unsafe extern "C" fn WI_Start(g: &mut GameState, mut wbstartstruct: *mut wbs
         WI_initStats(g);
     };
 }
-unsafe extern "C" fn run_static_initializers() {
-    GAME.wi_stuff.NUMANIMS = [
+pub unsafe extern "C" fn wi_stuff_static_init(g: &mut GameState) {
+    g.wi_stuff.NUMANIMS = [
         (::core::mem::size_of::<[anim_t; 10]>() as usize)
             .wrapping_div(::core::mem::size_of::<anim_t>() as usize) as ::core::ffi::c_int,
         (::core::mem::size_of::<[anim_t; 9]>() as usize)
@@ -2067,11 +2067,6 @@ unsafe extern "C" fn run_static_initializers() {
         0,
     ];
 }
-#[used]
-#[cfg_attr(target_os = "linux", link_section = ".init_array")]
-#[cfg_attr(target_os = "windows", link_section = ".CRT$XIB")]
-#[cfg_attr(target_os = "macos", link_section = "__DATA,__mod_init_func")]
-static INIT_ARRAY: [unsafe extern "C" fn(); 1] = [run_static_initializers];
 
 pub struct WiStuffState {
     pub lnodes: [[point_t; 9]; 4],
