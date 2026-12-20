@@ -36,12 +36,10 @@ TOK = re.compile(r'''
 ''', re.S | re.X)
 
 def lex(text):
-    out = []
     for m in TOK.finditer(text):
         k = m.lastgroup
         if k in ('lc', 'bc'): continue
-        out.append((k, m.group(), m.start(), m.end()))
-    return out
+        yield (k, m.group(), m.start(), m.end())
 
 def camel(m):
     return ''.join(p.capitalize() for p in m.split('_'))
@@ -83,6 +81,14 @@ def find_static_defs(text):
                          start=m.start(), end=endpos, attrs=attrs.strip()))
     return defs
 
+def extern_decls(text):
+    """name -> (start, end) of single-line static declarations inside `extern "C" { }` blocks."""
+    res = {}
+    for blk in re.finditer(r'^extern "C" \{\n.*?^\}\n', text, re.M | re.S):
+        for m in re.finditer(r'^    (?:pub )?static (?:mut )?(\w+): [^\n]*;\n', blk.group(), re.M):
+            res[m.group(1)] = (blk.start() + m.start(), blk.start() + m.end())
+    return res
+
 def static_init_spans(text):
     """Spans (start,end) of every top-level static initialiser (all statics)."""
     spans = []
@@ -119,8 +125,12 @@ def main():
     for d in defs:
         if (mod, d['name']) in skip: refuse(d['name'], 'listed in skip file')
         if d['attrs'] and d['attrs'] != '#[no_mangle]': refuse(d['name'], 'attribute ' + d['attrs'])
-        for k, s, a, b in lex(d['init']):
-            if k == 'id' and s in all_static: refuse(d['name'], 'initialiser references static ' + s)
+        it = list(lex(d['init']))
+        for j, (k, s, a, b) in enumerate(it):
+            if k != 'id' or s not in all_static: continue
+            if j and it[j - 1][1] in ('.', '::'): continue
+            if j + 1 < len(it) and it[j + 1][1] == ':': continue   # struct literal key
+            refuse(d['name'], 'initialiser references static ' + s)
 
     # which files see which names
     scope = {}   # path -> set(names)
@@ -139,25 +149,32 @@ def main():
                     if it.split(' as ')[0].strip() in names: refuse(it.split(' as ')[0].strip(), 'imported with alias in ' + p.name)
                 elif it in names: sc.add(it)
         if p == mpath: sc |= set(names)
+        for n, (a, b) in extern_decls(t).items():
+            if n in names and p != mpath: sc.add(n)
         # fully qualified paths
         for n in names:
             if re.search(r'crate::src::%s::%s\b' % (mod, n), t): sc.add(n)
         if sc: scope[p] = sc; uses[p] = ul
 
     edits = {p: [] for p in files}
+    extdel = []
     needs_game = set()
     for p, sc in scope.items():
         t = files[p]
-        toks = lex(t)
+        toks = list(lex(t))
         use_spans = [(m.start(), m.end()) for m in USE_RE.finditer(t)] + \
                     [(m.start(), m.end()) for m in re.finditer(r'^use [^\n]*\n', t, re.M)]
         def in_use(pos): return any(a <= pos < b for a, b in use_spans)
         inits = static_init_spans(t)
         defspans = [(d['start'], d['end']) for d in defs] if p == mpath else []
+        if p != mpath: defspans += list(extern_decls(t).values())
         # indented declarations / format-string interpolation
         for n in sc:
-            if re.search(r'^\s+(?:pub )?static (?:mut )?%s:' % n, t, re.M):
-                refuse(n, 'local/extern declaration in ' + p.name)
+            ed = extern_decls(t).get(n)
+            for m_ in re.finditer(r'^\s+(?:pub )?static (?:mut )?%s:' % n, t, re.M):
+                if not (ed and p != mpath and ed[0] <= m_.start() < ed[1]):
+                    refuse(n, 'local/unparsed extern declaration in ' + p.name)
+            if ed and p != mpath: extdel.append((p, n, ed))
             for k, s, a, b in toks:
                 if k == 'str' and re.search(r'\{%s[}:]' % n, s): refuse(n, 'format interpolation in ' + p.name)
         for i, (k, s, a, b) in enumerate(toks):
@@ -174,6 +191,7 @@ def main():
                 continue
             if nxt and nxt[1] == ':' : refuse(s, 'binding/field `%s:` in %s' % (s, p.name)); continue
             if nxt and nxt[1] == '@': refuse(s, 'pattern binding in ' + p.name); continue
+            if prev and prev[1] == 'mut' and i >= 2 and toks[i - 2][1] in ('&', 'raw', '&&'): prev = None
             if prev and prev[1] in ('let', 'mut', 'ref', 'for', 'fn', 'struct', 'enum', 'const', 'static', 'type', 'union', 'mod', 'as'):
                 if not (prev[1] == 'as'): refuse(s, 'binding `%s %s` in %s' % (prev[1], s, p.name)); continue
             if prev and prev[1] == '|' and nxt and nxt[1] in ('|', ','): refuse(s, 'closure param in ' + p.name); continue
@@ -188,6 +206,8 @@ def main():
         edits[p] = [e for e in edits[p] if e[2].rsplit('.', 1)[1] not in refused]
 
     if moved:
+        for p, n, ed in extdel:
+            if n in moved_names: edits[p].append((ed[0], ed[1], ''))
         # definitions removed
         for d in moved: edits[mpath].append((d['start'], d['end'], ''))
         # use items
@@ -214,6 +234,7 @@ def main():
             t = files[p]
             for a, b, r in sorted(es, key=lambda e: (e[0], e[1]), reverse=True):
                 t = t[:a] + r + t[b:]
+            t = re.sub(r'^extern "C" \{\n\}\n', '', t, flags=re.M) if p != mpath else t
             if p in needs_game and 'use crate::src::game::GAME;' not in t:
                 ms = list(re.finditer(r'^use [^\n]*\n', t, re.M))
                 line = 'use crate::src::game::GAME;\n'
