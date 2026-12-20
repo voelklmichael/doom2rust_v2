@@ -667,7 +667,7 @@ pub unsafe extern "C" fn P_KillMobj(g: &mut GameState, mut source: *mut mobj_t, 
             == (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.consoleplayer as isize) as *mut player_t
             && g.am_map.automapactive != 0
         {
-            AM_Stop();
+            AM_Stop(g);
         }
     }
     if (*target).health < -(*(*target).info).spawnhealth && (*(*target).info).xdeathstate != 0 {

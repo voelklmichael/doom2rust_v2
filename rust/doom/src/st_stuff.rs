@@ -11,7 +11,7 @@ use crate::src::st_lib::{STlib_init, STlib_initBinIcon, STlib_initMultIcon, STli
 use crate::src::v_video::{V_CopyRect, V_DrawPatch, V_RestoreBuffer, V_UseBuffer};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_GetNumForName, W_ReleaseLumpName};
 use crate::src::z_zone::{Z_Malloc};
-use crate::src::game::GAME;
+use crate::src::game::{GAME, GameState};
 extern "C" {
     fn snprintf(
         __s: *mut ::core::ffi::c_char,
@@ -23,18 +23,18 @@ extern "C" {
 pub const AM_MSGENTERED: ::core::ffi::c_int = 1634559232;
 pub const AM_MSGEXITED: ::core::ffi::c_int = 1634564096;
 #[no_mangle]
-pub unsafe extern "C" fn ST_refreshBackground() {
-    if GAME.st_stuff.st_statusbaron != 0 {
-        V_UseBuffer(GAME.alias(), GAME.st_stuff.st_backing_screen);
-        V_DrawPatch(GAME.alias(), ST_X, 0 as ::core::ffi::c_int, GAME.st_stuff.sbar);
-        if GAME.g_game.netgame != 0 {
-            V_DrawPatch(GAME.alias(), ST_FX, 0 as ::core::ffi::c_int, GAME.st_stuff.faceback);
+pub unsafe extern "C" fn ST_refreshBackground(g: &mut GameState) {
+    if g.st_stuff.st_statusbaron != 0 {
+        V_UseBuffer(g.alias(), g.st_stuff.st_backing_screen);
+        V_DrawPatch(g.alias(), ST_X, 0 as ::core::ffi::c_int, g.st_stuff.sbar);
+        if g.g_game.netgame != 0 {
+            V_DrawPatch(g.alias(), ST_FX, 0 as ::core::ffi::c_int, g.st_stuff.faceback);
         }
-        V_RestoreBuffer(&mut GAME);
-        V_CopyRect(GAME.alias(), 
+        V_RestoreBuffer(g);
+        V_CopyRect(g.alias(), 
             ST_X,
             0 as ::core::ffi::c_int,
-            GAME.st_stuff.st_backing_screen,
+            g.st_stuff.st_backing_screen,
             ST_WIDTH,
             ST_HEIGHT,
             ST_X,
@@ -43,7 +43,7 @@ pub unsafe extern "C" fn ST_refreshBackground() {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
+pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -> boolean {
     let mut i: ::core::ffi::c_int = 0;
     if (*ev).type_0 as ::core::ffi::c_uint == ev_keyup as ::core::ffi::c_int as ::core::ffi::c_uint
         && (*ev).data1 as ::core::ffi::c_uint & 0xffff0000 as ::core::ffi::c_uint
@@ -51,81 +51,81 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
     {
         match (*ev).data1 {
             AM_MSGENTERED => {
-                GAME.st_stuff.st_gamestate = AutomapState;
-                GAME.st_stuff.st_firsttime = true_0 as boolean;
+                g.st_stuff.st_gamestate = AutomapState;
+                g.st_stuff.st_firsttime = true_0 as boolean;
             }
             AM_MSGEXITED => {
-                GAME.st_stuff.st_gamestate = FirstPersonState;
+                g.st_stuff.st_gamestate = FirstPersonState;
             }
             _ => {}
         }
     } else if (*ev).type_0 as ::core::ffi::c_uint
         == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        if GAME.g_game.netgame == 0 && GAME.g_game.gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int {
-            if cht_CheckCheat(&raw mut GAME.st_stuff.cheat_god, (*ev).data2 as ::core::ffi::c_char) != 0 {
-                (*GAME.st_stuff.plyr).cheats ^= CF_GODMODE as ::core::ffi::c_int;
-                if (*GAME.st_stuff.plyr).cheats & CF_GODMODE as ::core::ffi::c_int != 0 {
-                    if !(*GAME.st_stuff.plyr).mo.is_null() {
-                        (*(*GAME.st_stuff.plyr).mo).health = 100 as ::core::ffi::c_int;
+        if g.g_game.netgame == 0 && g.g_game.gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int {
+            if cht_CheckCheat(&raw mut g.st_stuff.cheat_god, (*ev).data2 as ::core::ffi::c_char) != 0 {
+                (*g.st_stuff.plyr).cheats ^= CF_GODMODE as ::core::ffi::c_int;
+                if (*g.st_stuff.plyr).cheats & CF_GODMODE as ::core::ffi::c_int != 0 {
+                    if !(*g.st_stuff.plyr).mo.is_null() {
+                        (*(*g.st_stuff.plyr).mo).health = 100 as ::core::ffi::c_int;
                     }
-                    (*GAME.st_stuff.plyr).health = deh_god_mode_health;
-                    (*GAME.st_stuff.plyr).message = b"Degreelessness Mode On\0" as *const u8
+                    (*g.st_stuff.plyr).health = deh_god_mode_health;
+                    (*g.st_stuff.plyr).message = b"Degreelessness Mode On\0" as *const u8
                         as *const ::core::ffi::c_char
                         as *mut ::core::ffi::c_char;
                 } else {
-                    (*GAME.st_stuff.plyr).message = b"Degreelessness Mode Off\0" as *const u8
+                    (*g.st_stuff.plyr).message = b"Degreelessness Mode Off\0" as *const u8
                         as *const ::core::ffi::c_char
                         as *mut ::core::ffi::c_char;
                 }
-            } else if cht_CheckCheat(&raw mut GAME.st_stuff.cheat_ammonokey, (*ev).data2 as ::core::ffi::c_char)
+            } else if cht_CheckCheat(&raw mut g.st_stuff.cheat_ammonokey, (*ev).data2 as ::core::ffi::c_char)
                 != 0
             {
-                (*GAME.st_stuff.plyr).armorpoints = deh_idfa_armor;
-                (*GAME.st_stuff.plyr).armortype = deh_idfa_armor_class;
+                (*g.st_stuff.plyr).armorpoints = deh_idfa_armor;
+                (*g.st_stuff.plyr).armortype = deh_idfa_armor_class;
                 i = 0 as ::core::ffi::c_int;
                 while i < NUMWEAPONS as ::core::ffi::c_int {
-                    (*GAME.st_stuff.plyr).weaponowned[i as usize] = true_0 as boolean;
+                    (*g.st_stuff.plyr).weaponowned[i as usize] = true_0 as boolean;
                     i += 1;
                 }
                 i = 0 as ::core::ffi::c_int;
                 while i < NUMAMMO as ::core::ffi::c_int {
-                    (*GAME.st_stuff.plyr).ammo[i as usize] = (*GAME.st_stuff.plyr).maxammo[i as usize];
+                    (*g.st_stuff.plyr).ammo[i as usize] = (*g.st_stuff.plyr).maxammo[i as usize];
                     i += 1;
                 }
-                (*GAME.st_stuff.plyr).message = b"Ammo (no keys) Added\0" as *const u8
+                (*g.st_stuff.plyr).message = b"Ammo (no keys) Added\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-            } else if cht_CheckCheat(&raw mut GAME.st_stuff.cheat_ammo, (*ev).data2 as ::core::ffi::c_char) != 0 {
-                (*GAME.st_stuff.plyr).armorpoints = deh_idkfa_armor;
-                (*GAME.st_stuff.plyr).armortype = deh_idkfa_armor_class;
+            } else if cht_CheckCheat(&raw mut g.st_stuff.cheat_ammo, (*ev).data2 as ::core::ffi::c_char) != 0 {
+                (*g.st_stuff.plyr).armorpoints = deh_idkfa_armor;
+                (*g.st_stuff.plyr).armortype = deh_idkfa_armor_class;
                 i = 0 as ::core::ffi::c_int;
                 while i < NUMWEAPONS as ::core::ffi::c_int {
-                    (*GAME.st_stuff.plyr).weaponowned[i as usize] = true_0 as boolean;
+                    (*g.st_stuff.plyr).weaponowned[i as usize] = true_0 as boolean;
                     i += 1;
                 }
                 i = 0 as ::core::ffi::c_int;
                 while i < NUMAMMO as ::core::ffi::c_int {
-                    (*GAME.st_stuff.plyr).ammo[i as usize] = (*GAME.st_stuff.plyr).maxammo[i as usize];
+                    (*g.st_stuff.plyr).ammo[i as usize] = (*g.st_stuff.plyr).maxammo[i as usize];
                     i += 1;
                 }
                 i = 0 as ::core::ffi::c_int;
                 while i < NUMCARDS as ::core::ffi::c_int {
-                    (*GAME.st_stuff.plyr).cards[i as usize] = true_0 as boolean;
+                    (*g.st_stuff.plyr).cards[i as usize] = true_0 as boolean;
                     i += 1;
                 }
-                (*GAME.st_stuff.plyr).message = b"Very Happy Ammo Added\0" as *const u8
+                (*g.st_stuff.plyr).message = b"Very Happy Ammo Added\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-            } else if cht_CheckCheat(&raw mut GAME.st_stuff.cheat_mus, (*ev).data2 as ::core::ffi::c_char) != 0 {
+            } else if cht_CheckCheat(&raw mut g.st_stuff.cheat_mus, (*ev).data2 as ::core::ffi::c_char) != 0 {
                 let mut buf: [::core::ffi::c_char; 3] = [0; 3];
                 let mut musnum: ::core::ffi::c_int = 0;
-                (*GAME.st_stuff.plyr).message = b"Music Change\0" as *const u8 as *const ::core::ffi::c_char
+                (*g.st_stuff.plyr).message = b"Music Change\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-                cht_GetParam(&raw mut GAME.st_stuff.cheat_mus, &raw mut buf as *mut ::core::ffi::c_char);
-                if GAME.doomstat.gamemode as ::core::ffi::c_uint
+                cht_GetParam(&raw mut g.st_stuff.cheat_mus, &raw mut buf as *mut ::core::ffi::c_char);
+                if g.doomstat.gamemode as ::core::ffi::c_uint
                     == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
-                    || (GAME.doomstat.gameversion as ::core::ffi::c_uint)
+                    || (g.doomstat.gameversion as ::core::ffi::c_uint)
                         < exe_ultimate as ::core::ffi::c_int as ::core::ffi::c_uint
                 {
                     musnum = mus_runnin as ::core::ffi::c_int
@@ -141,11 +141,11 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
                         - '0' as i32
                         > 35 as ::core::ffi::c_int
                     {
-                        (*GAME.st_stuff.plyr).message = b"IMPOSSIBLE SELECTION\0" as *const u8
+                        (*g.st_stuff.plyr).message = b"IMPOSSIBLE SELECTION\0" as *const u8
                             as *const ::core::ffi::c_char
                             as *mut ::core::ffi::c_char;
                     } else {
-                        S_ChangeMusic(&mut GAME, musnum, 1 as ::core::ffi::c_int);
+                        S_ChangeMusic(g, musnum, 1 as ::core::ffi::c_int);
                     }
                 } else {
                     musnum = mus_e1m1 as ::core::ffi::c_int
@@ -160,52 +160,52 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
                         - '1' as i32
                         > 31 as ::core::ffi::c_int
                     {
-                        (*GAME.st_stuff.plyr).message = b"IMPOSSIBLE SELECTION\0" as *const u8
+                        (*g.st_stuff.plyr).message = b"IMPOSSIBLE SELECTION\0" as *const u8
                             as *const ::core::ffi::c_char
                             as *mut ::core::ffi::c_char;
                     } else {
-                        S_ChangeMusic(&mut GAME, musnum, 1 as ::core::ffi::c_int);
+                        S_ChangeMusic(g, musnum, 1 as ::core::ffi::c_int);
                     }
                 }
-            } else if (if GAME.doomstat.gamemission as ::core::ffi::c_uint
+            } else if (if g.doomstat.gamemission as ::core::ffi::c_uint
                 == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 doom as ::core::ffi::c_int as ::core::ffi::c_uint
             } else {
-                (if GAME.doomstat.gamemission as ::core::ffi::c_uint
+                (if g.doomstat.gamemission as ::core::ffi::c_uint
                     == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
                 {
                     doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
                 } else {
-                    GAME.doomstat.gamemission as ::core::ffi::c_uint
+                    g.doomstat.gamemission as ::core::ffi::c_uint
                 })
             }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
-                && cht_CheckCheat(&raw mut GAME.st_stuff.cheat_noclip, (*ev).data2 as ::core::ffi::c_char) != 0
-                || (if GAME.doomstat.gamemission as ::core::ffi::c_uint
+                && cht_CheckCheat(&raw mut g.st_stuff.cheat_noclip, (*ev).data2 as ::core::ffi::c_char) != 0
+                || (if g.doomstat.gamemission as ::core::ffi::c_uint
                     == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
                 {
                     doom as ::core::ffi::c_int as ::core::ffi::c_uint
                 } else {
-                    (if GAME.doomstat.gamemission as ::core::ffi::c_uint
+                    (if g.doomstat.gamemission as ::core::ffi::c_uint
                         == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
                     {
                         doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
                     } else {
-                        GAME.doomstat.gamemission as ::core::ffi::c_uint
+                        g.doomstat.gamemission as ::core::ffi::c_uint
                     })
                 }) != doom as ::core::ffi::c_int as ::core::ffi::c_uint
                     && cht_CheckCheat(
-                        &raw mut GAME.st_stuff.cheat_commercial_noclip,
+                        &raw mut g.st_stuff.cheat_commercial_noclip,
                         (*ev).data2 as ::core::ffi::c_char,
                     ) != 0
             {
-                (*GAME.st_stuff.plyr).cheats ^= CF_NOCLIP as ::core::ffi::c_int;
-                if (*GAME.st_stuff.plyr).cheats & CF_NOCLIP as ::core::ffi::c_int != 0 {
-                    (*GAME.st_stuff.plyr).message = b"No Clipping Mode ON\0" as *const u8
+                (*g.st_stuff.plyr).cheats ^= CF_NOCLIP as ::core::ffi::c_int;
+                if (*g.st_stuff.plyr).cheats & CF_NOCLIP as ::core::ffi::c_int != 0 {
+                    (*g.st_stuff.plyr).message = b"No Clipping Mode ON\0" as *const u8
                         as *const ::core::ffi::c_char
                         as *mut ::core::ffi::c_char;
                 } else {
-                    (*GAME.st_stuff.plyr).message = b"No Clipping Mode OFF\0" as *const u8
+                    (*g.st_stuff.plyr).message = b"No Clipping Mode OFF\0" as *const u8
                         as *const ::core::ffi::c_char
                         as *mut ::core::ffi::c_char;
                 }
@@ -213,66 +213,66 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
             i = 0 as ::core::ffi::c_int;
             while i < 6 as ::core::ffi::c_int {
                 if cht_CheckCheat(
-                    (&raw mut GAME.st_stuff.cheat_powerup as *mut cheatseq_t).offset(i as isize)
+                    (&raw mut g.st_stuff.cheat_powerup as *mut cheatseq_t).offset(i as isize)
                         as *mut cheatseq_t,
                     (*ev).data2 as ::core::ffi::c_char,
                 ) != 0
                 {
-                    if (*GAME.st_stuff.plyr).powers[i as usize] == 0 {
-                        P_GivePower(GAME.st_stuff.plyr, i);
+                    if (*g.st_stuff.plyr).powers[i as usize] == 0 {
+                        P_GivePower(g.st_stuff.plyr, i);
                     } else if i != pw_strength as ::core::ffi::c_int {
-                        (*GAME.st_stuff.plyr).powers[i as usize] = 1 as ::core::ffi::c_int;
+                        (*g.st_stuff.plyr).powers[i as usize] = 1 as ::core::ffi::c_int;
                     } else {
-                        (*GAME.st_stuff.plyr).powers[i as usize] = 0 as ::core::ffi::c_int;
+                        (*g.st_stuff.plyr).powers[i as usize] = 0 as ::core::ffi::c_int;
                     }
-                    (*GAME.st_stuff.plyr).message = b"Power-up Toggled\0" as *const u8
+                    (*g.st_stuff.plyr).message = b"Power-up Toggled\0" as *const u8
                         as *const ::core::ffi::c_char
                         as *mut ::core::ffi::c_char;
                 }
                 i += 1;
             }
             if cht_CheckCheat(
-                (&raw mut GAME.st_stuff.cheat_powerup as *mut cheatseq_t).offset(6 as ::core::ffi::c_int as isize)
+                (&raw mut g.st_stuff.cheat_powerup as *mut cheatseq_t).offset(6 as ::core::ffi::c_int as isize)
                     as *mut cheatseq_t,
                 (*ev).data2 as ::core::ffi::c_char,
             ) != 0
             {
-                (*GAME.st_stuff.plyr).message = b"inVuln, Str, Inviso, Rad, Allmap, or Lite-amp\0" as *const u8
+                (*g.st_stuff.plyr).message = b"inVuln, Str, Inviso, Rad, Allmap, or Lite-amp\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-            } else if cht_CheckCheat(&raw mut GAME.st_stuff.cheat_choppers, (*ev).data2 as ::core::ffi::c_char)
+            } else if cht_CheckCheat(&raw mut g.st_stuff.cheat_choppers, (*ev).data2 as ::core::ffi::c_char)
                 != 0
             {
-                (*GAME.st_stuff.plyr).weaponowned[wp_chainsaw as ::core::ffi::c_int as usize] = true_0 as boolean;
-                (*GAME.st_stuff.plyr).powers[pw_invulnerability as ::core::ffi::c_int as usize] = true_0;
-                (*GAME.st_stuff.plyr).message = b"... doesn't suck - GM\0" as *const u8
+                (*g.st_stuff.plyr).weaponowned[wp_chainsaw as ::core::ffi::c_int as usize] = true_0 as boolean;
+                (*g.st_stuff.plyr).powers[pw_invulnerability as ::core::ffi::c_int as usize] = true_0;
+                (*g.st_stuff.plyr).message = b"... doesn't suck - GM\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-            } else if cht_CheckCheat(&raw mut GAME.st_stuff.cheat_mypos, (*ev).data2 as ::core::ffi::c_char) != 0
+            } else if cht_CheckCheat(&raw mut g.st_stuff.cheat_mypos, (*ev).data2 as ::core::ffi::c_char) != 0
             {
                 static mut buf_0: [::core::ffi::c_char; 52] = [0; 52];
                 M_snprintf(
                     &raw mut buf_0 as *mut ::core::ffi::c_char,
                     ::core::mem::size_of::<[::core::ffi::c_char; 52]>() as size_t,
                     b"ang=0x%x;x,y=(0x%x,0x%x)\0" as *const u8 as *const ::core::ffi::c_char,
-                    (*GAME.g_game.players[GAME.g_game.consoleplayer as usize].mo).angle,
-                    (*GAME.g_game.players[GAME.g_game.consoleplayer as usize].mo).x,
-                    (*GAME.g_game.players[GAME.g_game.consoleplayer as usize].mo).y,
+                    (*g.g_game.players[g.g_game.consoleplayer as usize].mo).angle,
+                    (*g.g_game.players[g.g_game.consoleplayer as usize].mo).x,
+                    (*g.g_game.players[g.g_game.consoleplayer as usize].mo).y,
                 );
-                (*GAME.st_stuff.plyr).message = &raw mut buf_0 as *mut ::core::ffi::c_char;
+                (*g.st_stuff.plyr).message = &raw mut buf_0 as *mut ::core::ffi::c_char;
             }
         }
-        if GAME.g_game.netgame == 0
-            && cht_CheckCheat(&raw mut GAME.st_stuff.cheat_clev, (*ev).data2 as ::core::ffi::c_char) != 0
+        if g.g_game.netgame == 0
+            && cht_CheckCheat(&raw mut g.st_stuff.cheat_clev, (*ev).data2 as ::core::ffi::c_char) != 0
         {
             let mut buf_1: [::core::ffi::c_char; 3] = [0; 3];
             let mut epsd: ::core::ffi::c_int = 0;
             let mut map: ::core::ffi::c_int = 0;
             cht_GetParam(
-                &raw mut GAME.st_stuff.cheat_clev,
+                &raw mut g.st_stuff.cheat_clev,
                 &raw mut buf_1 as *mut ::core::ffi::c_char,
             );
-            if GAME.doomstat.gamemode as ::core::ffi::c_uint
+            if g.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 epsd = 1 as ::core::ffi::c_int;
@@ -284,7 +284,7 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
                 epsd = buf_1[0 as ::core::ffi::c_int as usize] as ::core::ffi::c_int - '0' as i32;
                 map = buf_1[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int - '0' as i32;
             }
-            if GAME.doomstat.gameversion as ::core::ffi::c_uint
+            if g.doomstat.gameversion as ::core::ffi::c_uint
                 == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 epsd = 1 as ::core::ffi::c_int;
@@ -295,46 +295,46 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
             if map < 1 as ::core::ffi::c_int {
                 return false_0 as boolean;
             }
-            if GAME.doomstat.gamemode as ::core::ffi::c_uint
+            if g.doomstat.gamemode as ::core::ffi::c_uint
                 == retail as ::core::ffi::c_int as ::core::ffi::c_uint
                 && (epsd > 4 as ::core::ffi::c_int || map > 9 as ::core::ffi::c_int)
             {
                 return false_0 as boolean;
             }
-            if GAME.doomstat.gamemode as ::core::ffi::c_uint
+            if g.doomstat.gamemode as ::core::ffi::c_uint
                 == registered as ::core::ffi::c_int as ::core::ffi::c_uint
                 && (epsd > 3 as ::core::ffi::c_int || map > 9 as ::core::ffi::c_int)
             {
                 return false_0 as boolean;
             }
-            if GAME.doomstat.gamemode as ::core::ffi::c_uint
+            if g.doomstat.gamemode as ::core::ffi::c_uint
                 == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
                 && (epsd > 1 as ::core::ffi::c_int || map > 9 as ::core::ffi::c_int)
             {
                 return false_0 as boolean;
             }
-            if GAME.doomstat.gamemode as ::core::ffi::c_uint
+            if g.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
                 && (epsd > 1 as ::core::ffi::c_int || map > 40 as ::core::ffi::c_int)
             {
                 return false_0 as boolean;
             }
-            (*GAME.st_stuff.plyr).message = b"Changing Level...\0" as *const u8 as *const ::core::ffi::c_char
+            (*g.st_stuff.plyr).message = b"Changing Level...\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char;
-            G_DeferedInitNew(GAME.alias(), GAME.g_game.gameskill, epsd, map);
+            G_DeferedInitNew(g.alias(), g.g_game.gameskill, epsd, map);
         }
     }
     return false_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_calcPainOffset() -> ::core::ffi::c_int {
+pub unsafe extern "C" fn ST_calcPainOffset(g: &mut GameState) -> ::core::ffi::c_int {
     let mut health: ::core::ffi::c_int = 0;
     static mut lastcalc: ::core::ffi::c_int = 0;
     static mut oldhealth: ::core::ffi::c_int = -(1 as ::core::ffi::c_int);
-    health = if (*GAME.st_stuff.plyr).health > 100 as ::core::ffi::c_int {
+    health = if (*g.st_stuff.plyr).health > 100 as ::core::ffi::c_int {
         100 as ::core::ffi::c_int
     } else {
-        (*GAME.st_stuff.plyr).health
+        (*g.st_stuff.plyr).health
     };
     if health != oldhealth {
         lastcalc = ST_FACESTRIDE
@@ -344,7 +344,7 @@ pub unsafe extern "C" fn ST_calcPainOffset() -> ::core::ffi::c_int {
     return lastcalc;
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_updateFaceWidget() {
+pub unsafe extern "C" fn ST_updateFaceWidget(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut badguyangle: angle_t = 0;
     let mut diffang: angle_t = 0;
@@ -352,86 +352,86 @@ pub unsafe extern "C" fn ST_updateFaceWidget() {
     static mut priority: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     let mut doevilgrin: boolean = 0;
     if priority < 10 as ::core::ffi::c_int {
-        if (*GAME.st_stuff.plyr).health == 0 {
+        if (*g.st_stuff.plyr).health == 0 {
             priority = 9 as ::core::ffi::c_int;
-            GAME.st_stuff.st_faceindex = ST_DEADFACE;
-            GAME.st_stuff.st_facecount = 1 as ::core::ffi::c_int;
+            g.st_stuff.st_faceindex = ST_DEADFACE;
+            g.st_stuff.st_facecount = 1 as ::core::ffi::c_int;
         }
     }
     if priority < 9 as ::core::ffi::c_int {
-        if (*GAME.st_stuff.plyr).bonuscount != 0 {
+        if (*g.st_stuff.plyr).bonuscount != 0 {
             doevilgrin = false_0 as boolean;
             i = 0 as ::core::ffi::c_int;
             while i < NUMWEAPONS as ::core::ffi::c_int {
-                if GAME.st_stuff.oldweaponsowned[i as usize] != (*GAME.st_stuff.plyr).weaponowned[i as usize] {
+                if g.st_stuff.oldweaponsowned[i as usize] != (*g.st_stuff.plyr).weaponowned[i as usize] {
                     doevilgrin = true_0 as boolean;
-                    GAME.st_stuff.oldweaponsowned[i as usize] = (*GAME.st_stuff.plyr).weaponowned[i as usize];
+                    g.st_stuff.oldweaponsowned[i as usize] = (*g.st_stuff.plyr).weaponowned[i as usize];
                 }
                 i += 1;
             }
             if doevilgrin != 0 {
                 priority = 8 as ::core::ffi::c_int;
-                GAME.st_stuff.st_facecount = ST_EVILGRINCOUNT;
-                GAME.st_stuff.st_faceindex = ST_calcPainOffset() + ST_EVILGRINOFFSET;
+                g.st_stuff.st_facecount = ST_EVILGRINCOUNT;
+                g.st_stuff.st_faceindex = ST_calcPainOffset(g) + ST_EVILGRINOFFSET;
             }
         }
     }
     if priority < 8 as ::core::ffi::c_int {
-        if (*GAME.st_stuff.plyr).damagecount != 0 && !(*GAME.st_stuff.plyr).attacker.is_null() && (*GAME.st_stuff.plyr).attacker != (*GAME.st_stuff.plyr).mo
+        if (*g.st_stuff.plyr).damagecount != 0 && !(*g.st_stuff.plyr).attacker.is_null() && (*g.st_stuff.plyr).attacker != (*g.st_stuff.plyr).mo
         {
             priority = 7 as ::core::ffi::c_int;
-            if (*GAME.st_stuff.plyr).health - GAME.st_stuff.st_oldhealth > ST_MUCHPAIN {
-                GAME.st_stuff.st_facecount = ST_TURNCOUNT;
-                GAME.st_stuff.st_faceindex = ST_calcPainOffset() + ST_OUCHOFFSET;
+            if (*g.st_stuff.plyr).health - g.st_stuff.st_oldhealth > ST_MUCHPAIN {
+                g.st_stuff.st_facecount = ST_TURNCOUNT;
+                g.st_stuff.st_faceindex = ST_calcPainOffset(g) + ST_OUCHOFFSET;
             } else {
-                badguyangle = R_PointToAngle2(GAME.alias(), 
-                    (*(*GAME.st_stuff.plyr).mo).x,
-                    (*(*GAME.st_stuff.plyr).mo).y,
-                    (*(*GAME.st_stuff.plyr).attacker).x,
-                    (*(*GAME.st_stuff.plyr).attacker).y,
+                badguyangle = R_PointToAngle2(g.alias(), 
+                    (*(*g.st_stuff.plyr).mo).x,
+                    (*(*g.st_stuff.plyr).mo).y,
+                    (*(*g.st_stuff.plyr).attacker).x,
+                    (*(*g.st_stuff.plyr).attacker).y,
                 );
-                if badguyangle > (*(*GAME.st_stuff.plyr).mo).angle {
-                    diffang = badguyangle.wrapping_sub((*(*GAME.st_stuff.plyr).mo).angle);
+                if badguyangle > (*(*g.st_stuff.plyr).mo).angle {
+                    diffang = badguyangle.wrapping_sub((*(*g.st_stuff.plyr).mo).angle);
                     i = (diffang > ANG180) as ::core::ffi::c_int;
                 } else {
-                    diffang = (*(*GAME.st_stuff.plyr).mo).angle.wrapping_sub(badguyangle);
+                    diffang = (*(*g.st_stuff.plyr).mo).angle.wrapping_sub(badguyangle);
                     i = (diffang <= ANG180) as ::core::ffi::c_int;
                 }
-                GAME.st_stuff.st_facecount = ST_TURNCOUNT;
-                GAME.st_stuff.st_faceindex = ST_calcPainOffset();
+                g.st_stuff.st_facecount = ST_TURNCOUNT;
+                g.st_stuff.st_faceindex = ST_calcPainOffset(g);
                 if diffang < ANG45 as angle_t {
-                    GAME.st_stuff.st_faceindex += ST_RAMPAGEOFFSET;
+                    g.st_stuff.st_faceindex += ST_RAMPAGEOFFSET;
                 } else if i != 0 {
-                    GAME.st_stuff.st_faceindex += ST_TURNOFFSET;
+                    g.st_stuff.st_faceindex += ST_TURNOFFSET;
                 } else {
-                    GAME.st_stuff.st_faceindex += ST_TURNOFFSET + 1 as ::core::ffi::c_int;
+                    g.st_stuff.st_faceindex += ST_TURNOFFSET + 1 as ::core::ffi::c_int;
                 }
             }
         }
     }
     if priority < 7 as ::core::ffi::c_int {
-        if (*GAME.st_stuff.plyr).damagecount != 0 {
-            if (*GAME.st_stuff.plyr).health - GAME.st_stuff.st_oldhealth > ST_MUCHPAIN {
+        if (*g.st_stuff.plyr).damagecount != 0 {
+            if (*g.st_stuff.plyr).health - g.st_stuff.st_oldhealth > ST_MUCHPAIN {
                 priority = 7 as ::core::ffi::c_int;
-                GAME.st_stuff.st_facecount = ST_TURNCOUNT;
-                GAME.st_stuff.st_faceindex = ST_calcPainOffset() + ST_OUCHOFFSET;
+                g.st_stuff.st_facecount = ST_TURNCOUNT;
+                g.st_stuff.st_faceindex = ST_calcPainOffset(g) + ST_OUCHOFFSET;
             } else {
                 priority = 6 as ::core::ffi::c_int;
-                GAME.st_stuff.st_facecount = ST_TURNCOUNT;
-                GAME.st_stuff.st_faceindex = ST_calcPainOffset() + ST_RAMPAGEOFFSET;
+                g.st_stuff.st_facecount = ST_TURNCOUNT;
+                g.st_stuff.st_faceindex = ST_calcPainOffset(g) + ST_RAMPAGEOFFSET;
             }
         }
     }
     if priority < 6 as ::core::ffi::c_int {
-        if (*GAME.st_stuff.plyr).attackdown != 0 {
+        if (*g.st_stuff.plyr).attackdown != 0 {
             if lastattackdown == -(1 as ::core::ffi::c_int) {
                 lastattackdown = ST_RAMPAGEDELAY;
             } else {
                 lastattackdown -= 1;
                 if lastattackdown == 0 {
                     priority = 5 as ::core::ffi::c_int;
-                    GAME.st_stuff.st_faceindex = ST_calcPainOffset() + ST_RAMPAGEOFFSET;
-                    GAME.st_stuff.st_facecount = 1 as ::core::ffi::c_int;
+                    g.st_stuff.st_faceindex = ST_calcPainOffset(g) + ST_RAMPAGEOFFSET;
+                    g.st_stuff.st_facecount = 1 as ::core::ffi::c_int;
                     lastattackdown = 1 as ::core::ffi::c_int;
                 }
             }
@@ -440,84 +440,84 @@ pub unsafe extern "C" fn ST_updateFaceWidget() {
         }
     }
     if priority < 5 as ::core::ffi::c_int {
-        if (*GAME.st_stuff.plyr).cheats & CF_GODMODE as ::core::ffi::c_int != 0
-            || (*GAME.st_stuff.plyr).powers[pw_invulnerability as ::core::ffi::c_int as usize] != 0
+        if (*g.st_stuff.plyr).cheats & CF_GODMODE as ::core::ffi::c_int != 0
+            || (*g.st_stuff.plyr).powers[pw_invulnerability as ::core::ffi::c_int as usize] != 0
         {
             priority = 4 as ::core::ffi::c_int;
-            GAME.st_stuff.st_faceindex = ST_GODFACE;
-            GAME.st_stuff.st_facecount = 1 as ::core::ffi::c_int;
+            g.st_stuff.st_faceindex = ST_GODFACE;
+            g.st_stuff.st_facecount = 1 as ::core::ffi::c_int;
         }
     }
-    if GAME.st_stuff.st_facecount == 0 {
-        GAME.st_stuff.st_faceindex = ST_calcPainOffset() + GAME.st_stuff.st_randomnumber % 3 as ::core::ffi::c_int;
-        GAME.st_stuff.st_facecount = ST_STRAIGHTFACECOUNT;
+    if g.st_stuff.st_facecount == 0 {
+        g.st_stuff.st_faceindex = ST_calcPainOffset(g) + g.st_stuff.st_randomnumber % 3 as ::core::ffi::c_int;
+        g.st_stuff.st_facecount = ST_STRAIGHTFACECOUNT;
         priority = 0 as ::core::ffi::c_int;
     }
-    GAME.st_stuff.st_facecount -= 1;
+    g.st_stuff.st_facecount -= 1;
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_updateWidgets() {
+pub unsafe extern "C" fn ST_updateWidgets(g: &mut GameState) {
     static mut largeammo: ::core::ffi::c_int = 1994 as ::core::ffi::c_int;
     let mut i: ::core::ffi::c_int = 0;
-    if GAME.d_items.weaponinfo[(*GAME.st_stuff.plyr).readyweapon as usize].ammo as ::core::ffi::c_uint
+    if g.d_items.weaponinfo[(*g.st_stuff.plyr).readyweapon as usize].ammo as ::core::ffi::c_uint
         == am_noammo as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        GAME.st_stuff.w_ready.num = &raw mut largeammo;
+        g.st_stuff.w_ready.num = &raw mut largeammo;
     } else {
-        GAME.st_stuff.w_ready.num = (&raw mut (*GAME.st_stuff.plyr).ammo as *mut ::core::ffi::c_int).offset(
-            (*(&raw mut GAME.d_items.weaponinfo as *mut weaponinfo_t).offset((*GAME.st_stuff.plyr).readyweapon as isize)).ammo
+        g.st_stuff.w_ready.num = (&raw mut (*g.st_stuff.plyr).ammo as *mut ::core::ffi::c_int).offset(
+            (*(&raw mut g.d_items.weaponinfo as *mut weaponinfo_t).offset((*g.st_stuff.plyr).readyweapon as isize)).ammo
                 as isize,
         ) as *mut ::core::ffi::c_int;
     }
-    GAME.st_stuff.w_ready.data = (*GAME.st_stuff.plyr).readyweapon as ::core::ffi::c_int;
+    g.st_stuff.w_ready.data = (*g.st_stuff.plyr).readyweapon as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < 3 as ::core::ffi::c_int {
-        GAME.st_stuff.keyboxes[i as usize] = if (*GAME.st_stuff.plyr).cards[i as usize] != 0 {
+        g.st_stuff.keyboxes[i as usize] = if (*g.st_stuff.plyr).cards[i as usize] != 0 {
             i
         } else {
             -(1 as ::core::ffi::c_int)
         };
-        if (*GAME.st_stuff.plyr).cards[(i + 3 as ::core::ffi::c_int) as usize] != 0 {
-            GAME.st_stuff.keyboxes[i as usize] = i + 3 as ::core::ffi::c_int;
+        if (*g.st_stuff.plyr).cards[(i + 3 as ::core::ffi::c_int) as usize] != 0 {
+            g.st_stuff.keyboxes[i as usize] = i + 3 as ::core::ffi::c_int;
         }
         i += 1;
     }
-    ST_updateFaceWidget();
-    GAME.st_stuff.st_notdeathmatch = (GAME.g_game.deathmatch == 0) as ::core::ffi::c_int as boolean;
-    GAME.st_stuff.st_armson = (GAME.st_stuff.st_statusbaron != 0 && GAME.g_game.deathmatch == 0) as ::core::ffi::c_int as boolean;
-    GAME.st_stuff.st_fragson = (GAME.g_game.deathmatch != 0 && GAME.st_stuff.st_statusbaron != 0) as ::core::ffi::c_int as boolean;
-    GAME.st_stuff.st_fragscount = 0 as ::core::ffi::c_int;
+    ST_updateFaceWidget(g);
+    g.st_stuff.st_notdeathmatch = (g.g_game.deathmatch == 0) as ::core::ffi::c_int as boolean;
+    g.st_stuff.st_armson = (g.st_stuff.st_statusbaron != 0 && g.g_game.deathmatch == 0) as ::core::ffi::c_int as boolean;
+    g.st_stuff.st_fragson = (g.g_game.deathmatch != 0 && g.st_stuff.st_statusbaron != 0) as ::core::ffi::c_int as boolean;
+    g.st_stuff.st_fragscount = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        if i != GAME.g_game.consoleplayer {
-            GAME.st_stuff.st_fragscount += (*GAME.st_stuff.plyr).frags[i as usize];
+        if i != g.g_game.consoleplayer {
+            g.st_stuff.st_fragscount += (*g.st_stuff.plyr).frags[i as usize];
         } else {
-            GAME.st_stuff.st_fragscount -= (*GAME.st_stuff.plyr).frags[i as usize];
+            g.st_stuff.st_fragscount -= (*g.st_stuff.plyr).frags[i as usize];
         }
         i += 1;
     }
-    GAME.st_stuff.st_msgcounter -= 1;
-    if GAME.st_stuff.st_msgcounter == 0 {
-        GAME.st_stuff.st_chat = GAME.st_stuff.st_oldchat;
+    g.st_stuff.st_msgcounter -= 1;
+    if g.st_stuff.st_msgcounter == 0 {
+        g.st_stuff.st_chat = g.st_stuff.st_oldchat;
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_Ticker() {
-    GAME.st_stuff.st_clock = GAME.st_stuff.st_clock.wrapping_add(1);
-    GAME.st_stuff.st_randomnumber = M_Random(&mut GAME);
-    ST_updateWidgets();
-    GAME.st_stuff.st_oldhealth = (*GAME.st_stuff.plyr).health;
+pub unsafe extern "C" fn ST_Ticker(g: &mut GameState) {
+    g.st_stuff.st_clock = g.st_stuff.st_clock.wrapping_add(1);
+    g.st_stuff.st_randomnumber = M_Random(g);
+    ST_updateWidgets(g);
+    g.st_stuff.st_oldhealth = (*g.st_stuff.plyr).health;
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_doPaletteStuff() {
+pub unsafe extern "C" fn ST_doPaletteStuff(g: &mut GameState) {
     let mut palette: ::core::ffi::c_int = 0;
     let mut pal: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut cnt: ::core::ffi::c_int = 0;
     let mut bzc: ::core::ffi::c_int = 0;
-    cnt = (*GAME.st_stuff.plyr).damagecount;
-    if (*GAME.st_stuff.plyr).powers[pw_strength as ::core::ffi::c_int as usize] != 0 {
+    cnt = (*g.st_stuff.plyr).damagecount;
+    if (*g.st_stuff.plyr).powers[pw_strength as ::core::ffi::c_int as usize] != 0 {
         bzc = 12 as ::core::ffi::c_int
-            - ((*GAME.st_stuff.plyr).powers[pw_strength as ::core::ffi::c_int as usize]
+            - ((*g.st_stuff.plyr).powers[pw_strength as ::core::ffi::c_int as usize]
                 >> 6 as ::core::ffi::c_int);
         if bzc > cnt {
             cnt = bzc;
@@ -529,95 +529,95 @@ pub unsafe extern "C" fn ST_doPaletteStuff() {
             palette = NUMREDPALS - 1 as ::core::ffi::c_int;
         }
         palette += STARTREDPALS;
-    } else if (*GAME.st_stuff.plyr).bonuscount != 0 {
-        palette = (*GAME.st_stuff.plyr).bonuscount + 7 as ::core::ffi::c_int >> 3 as ::core::ffi::c_int;
+    } else if (*g.st_stuff.plyr).bonuscount != 0 {
+        palette = (*g.st_stuff.plyr).bonuscount + 7 as ::core::ffi::c_int >> 3 as ::core::ffi::c_int;
         if palette >= NUMBONUSPALS {
             palette = NUMBONUSPALS - 1 as ::core::ffi::c_int;
         }
         palette += STARTBONUSPALS;
-    } else if (*GAME.st_stuff.plyr).powers[pw_ironfeet as ::core::ffi::c_int as usize]
+    } else if (*g.st_stuff.plyr).powers[pw_ironfeet as ::core::ffi::c_int as usize]
         > 4 as ::core::ffi::c_int * 32 as ::core::ffi::c_int
-        || (*GAME.st_stuff.plyr).powers[pw_ironfeet as ::core::ffi::c_int as usize] & 8 as ::core::ffi::c_int != 0
+        || (*g.st_stuff.plyr).powers[pw_ironfeet as ::core::ffi::c_int as usize] & 8 as ::core::ffi::c_int != 0
     {
         palette = RADIATIONPAL;
     } else {
         palette = 0 as ::core::ffi::c_int;
     }
-    if GAME.doomstat.gameversion as ::core::ffi::c_uint == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint
+    if g.doomstat.gameversion as ::core::ffi::c_uint == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint
         && palette >= STARTREDPALS
         && palette < STARTREDPALS + NUMREDPALS
     {
         palette = RADIATIONPAL;
     }
-    if palette != GAME.st_stuff.st_palette {
-        GAME.st_stuff.st_palette = palette;
-        pal = (W_CacheLumpNum(GAME.alias(), GAME.st_stuff.lu_palette, PU_CACHE as ::core::ffi::c_int) as *mut byte)
+    if palette != g.st_stuff.st_palette {
+        g.st_stuff.st_palette = palette;
+        pal = (W_CacheLumpNum(g.alias(), g.st_stuff.lu_palette, PU_CACHE as ::core::ffi::c_int) as *mut byte)
             .offset((palette * 768 as ::core::ffi::c_int) as isize);
-        I_SetPalette(&mut GAME, pal);
+        I_SetPalette(g, pal);
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_drawWidgets(mut refresh: boolean) {
+pub unsafe extern "C" fn ST_drawWidgets(g: &mut GameState, mut refresh: boolean) {
     let mut i: ::core::ffi::c_int = 0;
-    GAME.st_stuff.st_armson = (GAME.st_stuff.st_statusbaron != 0 && GAME.g_game.deathmatch == 0) as ::core::ffi::c_int as boolean;
-    GAME.st_stuff.st_fragson = (GAME.g_game.deathmatch != 0 && GAME.st_stuff.st_statusbaron != 0) as ::core::ffi::c_int as boolean;
-    STlib_updateNum(&raw mut GAME.st_stuff.w_ready, refresh);
+    g.st_stuff.st_armson = (g.st_stuff.st_statusbaron != 0 && g.g_game.deathmatch == 0) as ::core::ffi::c_int as boolean;
+    g.st_stuff.st_fragson = (g.g_game.deathmatch != 0 && g.st_stuff.st_statusbaron != 0) as ::core::ffi::c_int as boolean;
+    STlib_updateNum(g.alias(), &raw mut g.st_stuff.w_ready, refresh);
     i = 0 as ::core::ffi::c_int;
     while i < 4 as ::core::ffi::c_int {
-        STlib_updateNum(
-            (&raw mut GAME.st_stuff.w_ammo as *mut st_number_t).offset(i as isize) as *mut st_number_t,
+        STlib_updateNum(g.alias(), 
+            (&raw mut g.st_stuff.w_ammo as *mut st_number_t).offset(i as isize) as *mut st_number_t,
             refresh,
         );
-        STlib_updateNum(
-            (&raw mut GAME.st_stuff.w_maxammo as *mut st_number_t).offset(i as isize) as *mut st_number_t,
+        STlib_updateNum(g.alias(), 
+            (&raw mut g.st_stuff.w_maxammo as *mut st_number_t).offset(i as isize) as *mut st_number_t,
             refresh,
         );
         i += 1;
     }
-    STlib_updatePercent(&raw mut GAME.st_stuff.w_health, refresh as ::core::ffi::c_int);
-    STlib_updatePercent(&raw mut GAME.st_stuff.w_armor, refresh as ::core::ffi::c_int);
-    STlib_updateBinIcon(&raw mut GAME.st_stuff.w_armsbg, refresh);
+    STlib_updatePercent(g.alias(), &raw mut g.st_stuff.w_health, refresh as ::core::ffi::c_int);
+    STlib_updatePercent(g.alias(), &raw mut g.st_stuff.w_armor, refresh as ::core::ffi::c_int);
+    STlib_updateBinIcon(g.alias(), &raw mut g.st_stuff.w_armsbg, refresh);
     i = 0 as ::core::ffi::c_int;
     while i < 6 as ::core::ffi::c_int {
-        STlib_updateMultIcon(
-            (&raw mut GAME.st_stuff.w_arms as *mut st_multicon_t).offset(i as isize) as *mut st_multicon_t,
+        STlib_updateMultIcon(g.alias(), 
+            (&raw mut g.st_stuff.w_arms as *mut st_multicon_t).offset(i as isize) as *mut st_multicon_t,
             refresh,
         );
         i += 1;
     }
-    STlib_updateMultIcon(&raw mut GAME.st_stuff.w_faces, refresh);
+    STlib_updateMultIcon(g.alias(), &raw mut g.st_stuff.w_faces, refresh);
     i = 0 as ::core::ffi::c_int;
     while i < 3 as ::core::ffi::c_int {
-        STlib_updateMultIcon(
-            (&raw mut GAME.st_stuff.w_keyboxes as *mut st_multicon_t).offset(i as isize) as *mut st_multicon_t,
+        STlib_updateMultIcon(g.alias(), 
+            (&raw mut g.st_stuff.w_keyboxes as *mut st_multicon_t).offset(i as isize) as *mut st_multicon_t,
             refresh,
         );
         i += 1;
     }
-    STlib_updateNum(&raw mut GAME.st_stuff.w_frags, refresh);
+    STlib_updateNum(g.alias(), &raw mut g.st_stuff.w_frags, refresh);
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_doRefresh() {
-    GAME.st_stuff.st_firsttime = false_0 as boolean;
-    ST_refreshBackground();
-    ST_drawWidgets(true_0 as boolean);
+pub unsafe extern "C" fn ST_doRefresh(g: &mut GameState) {
+    g.st_stuff.st_firsttime = false_0 as boolean;
+    ST_refreshBackground(g);
+    ST_drawWidgets(g, true_0 as boolean);
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_diffDraw() {
-    ST_drawWidgets(false_0 as boolean);
+pub unsafe extern "C" fn ST_diffDraw(g: &mut GameState) {
+    ST_drawWidgets(g, false_0 as boolean);
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_Drawer(mut fullscreen: boolean, mut refresh: boolean) {
-    GAME.st_stuff.st_statusbaron = (fullscreen == 0 || GAME.am_map.automapactive != 0) as ::core::ffi::c_int as boolean;
-    GAME.st_stuff.st_firsttime = (GAME.st_stuff.st_firsttime != 0 || refresh != 0) as ::core::ffi::c_int as boolean;
-    ST_doPaletteStuff();
-    if GAME.st_stuff.st_firsttime != 0 {
-        ST_doRefresh();
+pub unsafe extern "C" fn ST_Drawer(g: &mut GameState, mut fullscreen: boolean, mut refresh: boolean) {
+    g.st_stuff.st_statusbaron = (fullscreen == 0 || g.am_map.automapactive != 0) as ::core::ffi::c_int as boolean;
+    g.st_stuff.st_firsttime = (g.st_stuff.st_firsttime != 0 || refresh != 0) as ::core::ffi::c_int as boolean;
+    ST_doPaletteStuff(g);
+    if g.st_stuff.st_firsttime != 0 {
+        ST_doRefresh(g);
     } else {
-        ST_diffDraw();
+        ST_diffDraw(g);
     };
 }
-unsafe extern "C" fn ST_loadUnloadGraphics(mut callback: load_callback_t) {
+unsafe extern "C" fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load_callback_t) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut facenum: ::core::ffi::c_int = 0;
@@ -632,7 +632,7 @@ unsafe extern "C" fn ST_loadUnloadGraphics(mut callback: load_callback_t) {
         );
         callback.expect("non-null function pointer")(
             &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut GAME.st_stuff.tallnum as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
+            (&raw mut g.st_stuff.tallnum as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
         );
         snprintf(
             &raw mut namebuf as *mut ::core::ffi::c_char,
@@ -642,13 +642,13 @@ unsafe extern "C" fn ST_loadUnloadGraphics(mut callback: load_callback_t) {
         );
         callback.expect("non-null function pointer")(
             &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut GAME.st_stuff.shortnum as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
+            (&raw mut g.st_stuff.shortnum as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
         );
         i += 1;
     }
     callback.expect("non-null function pointer")(
         b"STTPRCNT\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut GAME.st_stuff.tallpercent,
+        &raw mut g.st_stuff.tallpercent,
     );
     i = 0 as ::core::ffi::c_int;
     while i < NUMCARDS as ::core::ffi::c_int {
@@ -660,13 +660,13 @@ unsafe extern "C" fn ST_loadUnloadGraphics(mut callback: load_callback_t) {
         );
         callback.expect("non-null function pointer")(
             &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut GAME.st_stuff.keys as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
+            (&raw mut g.st_stuff.keys as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
         );
         i += 1;
     }
     callback.expect("non-null function pointer")(
         b"STARMS\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut GAME.st_stuff.armsbg,
+        &raw mut g.st_stuff.armsbg,
     );
     i = 0 as ::core::ffi::c_int;
     while i < 6 as ::core::ffi::c_int {
@@ -678,27 +678,27 @@ unsafe extern "C" fn ST_loadUnloadGraphics(mut callback: load_callback_t) {
         );
         callback.expect("non-null function pointer")(
             &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut *(&raw mut GAME.st_stuff.arms as *mut [*mut patch_t; 2]).offset(i as isize)
+            (&raw mut *(&raw mut g.st_stuff.arms as *mut [*mut patch_t; 2]).offset(i as isize)
                 as *mut *mut patch_t)
                 .offset(0 as ::core::ffi::c_int as isize) as *mut *mut patch_t,
         );
-        GAME.st_stuff.arms[i as usize][1 as ::core::ffi::c_int as usize] =
-            GAME.st_stuff.shortnum[(i + 2 as ::core::ffi::c_int) as usize];
+        g.st_stuff.arms[i as usize][1 as ::core::ffi::c_int as usize] =
+            g.st_stuff.shortnum[(i + 2 as ::core::ffi::c_int) as usize];
         i += 1;
     }
     snprintf(
         &raw mut namebuf as *mut ::core::ffi::c_char,
         9 as size_t,
         b"STFB%d\0" as *const u8 as *const ::core::ffi::c_char,
-        GAME.g_game.consoleplayer,
+        g.g_game.consoleplayer,
     );
     callback.expect("non-null function pointer")(
         &raw mut namebuf as *mut ::core::ffi::c_char,
-        &raw mut GAME.st_stuff.faceback,
+        &raw mut g.st_stuff.faceback,
     );
     callback.expect("non-null function pointer")(
         b"STBAR\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut GAME.st_stuff.sbar,
+        &raw mut g.st_stuff.sbar,
     );
     facenum = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
@@ -714,7 +714,7 @@ unsafe extern "C" fn ST_loadUnloadGraphics(mut callback: load_callback_t) {
             );
             callback.expect("non-null function pointer")(
                 &raw mut namebuf as *mut ::core::ffi::c_char,
-                (&raw mut GAME.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
+                (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
             );
             facenum += 1;
             j += 1;
@@ -727,7 +727,7 @@ unsafe extern "C" fn ST_loadUnloadGraphics(mut callback: load_callback_t) {
         );
         callback.expect("non-null function pointer")(
             &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut GAME.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
+            (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
         );
         facenum += 1;
         snprintf(
@@ -738,7 +738,7 @@ unsafe extern "C" fn ST_loadUnloadGraphics(mut callback: load_callback_t) {
         );
         callback.expect("non-null function pointer")(
             &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut GAME.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
+            (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
         );
         facenum += 1;
         snprintf(
@@ -749,7 +749,7 @@ unsafe extern "C" fn ST_loadUnloadGraphics(mut callback: load_callback_t) {
         );
         callback.expect("non-null function pointer")(
             &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut GAME.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
+            (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
         );
         facenum += 1;
         snprintf(
@@ -760,7 +760,7 @@ unsafe extern "C" fn ST_loadUnloadGraphics(mut callback: load_callback_t) {
         );
         callback.expect("non-null function pointer")(
             &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut GAME.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
+            (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
         );
         facenum += 1;
         snprintf(
@@ -771,19 +771,19 @@ unsafe extern "C" fn ST_loadUnloadGraphics(mut callback: load_callback_t) {
         );
         callback.expect("non-null function pointer")(
             &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut GAME.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
+            (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
         );
         facenum += 1;
         i += 1;
     }
     callback.expect("non-null function pointer")(
         b"STFGOD0\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        (&raw mut GAME.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
+        (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
     );
     facenum += 1;
     callback.expect("non-null function pointer")(
         b"STFDEAD0\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        (&raw mut GAME.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
+        (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
     );
     facenum += 1;
 }
@@ -794,17 +794,17 @@ unsafe extern "C" fn ST_loadCallback(
     *variable = W_CacheLumpName(&mut GAME, lumpname, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_loadGraphics() {
-    ST_loadUnloadGraphics(Some(
+pub unsafe extern "C" fn ST_loadGraphics(g: &mut GameState) {
+    ST_loadUnloadGraphics(g, Some(
         ST_loadCallback as unsafe extern "C" fn(*mut ::core::ffi::c_char, *mut *mut patch_t) -> (),
     ));
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_loadData() {
-    GAME.st_stuff.lu_palette = W_GetNumForName(&mut GAME, 
+pub unsafe extern "C" fn ST_loadData(g: &mut GameState) {
+    g.st_stuff.lu_palette = W_GetNumForName(g, 
         b"PLAYPAL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     );
-    ST_loadGraphics();
+    ST_loadGraphics(g);
 }
 unsafe extern "C" fn ST_unloadCallback(
     mut lumpname: *mut ::core::ffi::c_char,
@@ -814,257 +814,257 @@ unsafe extern "C" fn ST_unloadCallback(
     *variable = ::core::ptr::null_mut::<patch_t>();
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_unloadGraphics() {
-    ST_loadUnloadGraphics(Some(
+pub unsafe extern "C" fn ST_unloadGraphics(g: &mut GameState) {
+    ST_loadUnloadGraphics(g, Some(
         ST_unloadCallback
             as unsafe extern "C" fn(*mut ::core::ffi::c_char, *mut *mut patch_t) -> (),
     ));
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_unloadData() {
-    ST_unloadGraphics();
+pub unsafe extern "C" fn ST_unloadData(g: &mut GameState) {
+    ST_unloadGraphics(g);
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_initData() {
+pub unsafe extern "C" fn ST_initData(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    GAME.st_stuff.st_firsttime = true_0 as boolean;
-    GAME.st_stuff.plyr = (&raw mut GAME.g_game.players as *mut player_t).offset(GAME.g_game.consoleplayer as isize) as *mut player_t;
-    GAME.st_stuff.st_clock = 0 as ::core::ffi::c_uint;
-    GAME.st_stuff.st_chatstate = StartChatState;
-    GAME.st_stuff.st_gamestate = FirstPersonState;
-    GAME.st_stuff.st_statusbaron = true_0 as boolean;
-    GAME.st_stuff.st_chat = false_0 as boolean;
-    GAME.st_stuff.st_oldchat = GAME.st_stuff.st_chat;
-    GAME.st_stuff.st_cursoron = false_0 as boolean;
-    GAME.st_stuff.st_faceindex = 0 as ::core::ffi::c_int;
-    GAME.st_stuff.st_palette = -(1 as ::core::ffi::c_int);
-    GAME.st_stuff.st_oldhealth = -(1 as ::core::ffi::c_int);
+    g.st_stuff.st_firsttime = true_0 as boolean;
+    g.st_stuff.plyr = (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.consoleplayer as isize) as *mut player_t;
+    g.st_stuff.st_clock = 0 as ::core::ffi::c_uint;
+    g.st_stuff.st_chatstate = StartChatState;
+    g.st_stuff.st_gamestate = FirstPersonState;
+    g.st_stuff.st_statusbaron = true_0 as boolean;
+    g.st_stuff.st_chat = false_0 as boolean;
+    g.st_stuff.st_oldchat = g.st_stuff.st_chat;
+    g.st_stuff.st_cursoron = false_0 as boolean;
+    g.st_stuff.st_faceindex = 0 as ::core::ffi::c_int;
+    g.st_stuff.st_palette = -(1 as ::core::ffi::c_int);
+    g.st_stuff.st_oldhealth = -(1 as ::core::ffi::c_int);
     i = 0 as ::core::ffi::c_int;
     while i < NUMWEAPONS as ::core::ffi::c_int {
-        GAME.st_stuff.oldweaponsowned[i as usize] = (*GAME.st_stuff.plyr).weaponowned[i as usize];
+        g.st_stuff.oldweaponsowned[i as usize] = (*g.st_stuff.plyr).weaponowned[i as usize];
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;
     while i < 3 as ::core::ffi::c_int {
-        GAME.st_stuff.keyboxes[i as usize] = -(1 as ::core::ffi::c_int);
+        g.st_stuff.keyboxes[i as usize] = -(1 as ::core::ffi::c_int);
         i += 1;
     }
-    STlib_init();
+    STlib_init(g);
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_createWidgets() {
+pub unsafe extern "C" fn ST_createWidgets(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     STlib_initNum(
-        &raw mut GAME.st_stuff.w_ready,
+        &raw mut g.st_stuff.w_ready,
         ST_AMMOX,
         ST_AMMOY,
-        &raw mut GAME.st_stuff.tallnum as *mut *mut patch_t,
-        (&raw mut (*GAME.st_stuff.plyr).ammo as *mut ::core::ffi::c_int).offset(
-            (*(&raw mut GAME.d_items.weaponinfo as *mut weaponinfo_t).offset((*GAME.st_stuff.plyr).readyweapon as isize)).ammo
+        &raw mut g.st_stuff.tallnum as *mut *mut patch_t,
+        (&raw mut (*g.st_stuff.plyr).ammo as *mut ::core::ffi::c_int).offset(
+            (*(&raw mut g.d_items.weaponinfo as *mut weaponinfo_t).offset((*g.st_stuff.plyr).readyweapon as isize)).ammo
                 as isize,
         ) as *mut ::core::ffi::c_int,
-        &raw mut GAME.st_stuff.st_statusbaron,
+        &raw mut g.st_stuff.st_statusbaron,
         ST_AMMOWIDTH,
     );
-    GAME.st_stuff.w_ready.data = (*GAME.st_stuff.plyr).readyweapon as ::core::ffi::c_int;
+    g.st_stuff.w_ready.data = (*g.st_stuff.plyr).readyweapon as ::core::ffi::c_int;
     STlib_initPercent(
-        &raw mut GAME.st_stuff.w_health,
+        &raw mut g.st_stuff.w_health,
         ST_HEALTHX,
         ST_HEALTHY,
-        &raw mut GAME.st_stuff.tallnum as *mut *mut patch_t,
-        &raw mut (*GAME.st_stuff.plyr).health,
-        &raw mut GAME.st_stuff.st_statusbaron,
-        GAME.st_stuff.tallpercent,
+        &raw mut g.st_stuff.tallnum as *mut *mut patch_t,
+        &raw mut (*g.st_stuff.plyr).health,
+        &raw mut g.st_stuff.st_statusbaron,
+        g.st_stuff.tallpercent,
     );
     STlib_initBinIcon(
-        &raw mut GAME.st_stuff.w_armsbg,
+        &raw mut g.st_stuff.w_armsbg,
         ST_ARMSBGX,
         ST_ARMSBGY,
-        GAME.st_stuff.armsbg,
-        &raw mut GAME.st_stuff.st_notdeathmatch,
-        &raw mut GAME.st_stuff.st_statusbaron,
+        g.st_stuff.armsbg,
+        &raw mut g.st_stuff.st_notdeathmatch,
+        &raw mut g.st_stuff.st_statusbaron,
     );
     i = 0 as ::core::ffi::c_int;
     while i < 6 as ::core::ffi::c_int {
         STlib_initMultIcon(
-            (&raw mut GAME.st_stuff.w_arms as *mut st_multicon_t).offset(i as isize) as *mut st_multicon_t,
+            (&raw mut g.st_stuff.w_arms as *mut st_multicon_t).offset(i as isize) as *mut st_multicon_t,
             ST_ARMSX + i % 3 as ::core::ffi::c_int * ST_ARMSXSPACE,
             ST_ARMSY + i / 3 as ::core::ffi::c_int * ST_ARMSYSPACE,
-            &raw mut *(&raw mut GAME.st_stuff.arms as *mut [*mut patch_t; 2]).offset(i as isize)
+            &raw mut *(&raw mut g.st_stuff.arms as *mut [*mut patch_t; 2]).offset(i as isize)
                 as *mut *mut patch_t,
-            (&raw mut (*GAME.st_stuff.plyr).weaponowned as *mut boolean)
+            (&raw mut (*g.st_stuff.plyr).weaponowned as *mut boolean)
                 .offset((i + 1 as ::core::ffi::c_int) as isize) as *mut boolean
                 as *mut ::core::ffi::c_int,
-            &raw mut GAME.st_stuff.st_armson,
+            &raw mut g.st_stuff.st_armson,
         );
         i += 1;
     }
     STlib_initNum(
-        &raw mut GAME.st_stuff.w_frags,
+        &raw mut g.st_stuff.w_frags,
         ST_FRAGSX,
         ST_FRAGSY,
-        &raw mut GAME.st_stuff.tallnum as *mut *mut patch_t,
-        &raw mut GAME.st_stuff.st_fragscount,
-        &raw mut GAME.st_stuff.st_fragson,
+        &raw mut g.st_stuff.tallnum as *mut *mut patch_t,
+        &raw mut g.st_stuff.st_fragscount,
+        &raw mut g.st_stuff.st_fragson,
         ST_FRAGSWIDTH,
     );
     STlib_initMultIcon(
-        &raw mut GAME.st_stuff.w_faces,
+        &raw mut g.st_stuff.w_faces,
         ST_FACESX,
         ST_FACESY,
-        &raw mut GAME.st_stuff.faces as *mut *mut patch_t,
-        &raw mut GAME.st_stuff.st_faceindex,
-        &raw mut GAME.st_stuff.st_statusbaron,
+        &raw mut g.st_stuff.faces as *mut *mut patch_t,
+        &raw mut g.st_stuff.st_faceindex,
+        &raw mut g.st_stuff.st_statusbaron,
     );
     STlib_initPercent(
-        &raw mut GAME.st_stuff.w_armor,
+        &raw mut g.st_stuff.w_armor,
         ST_ARMORX,
         ST_ARMORY,
-        &raw mut GAME.st_stuff.tallnum as *mut *mut patch_t,
-        &raw mut (*GAME.st_stuff.plyr).armorpoints,
-        &raw mut GAME.st_stuff.st_statusbaron,
-        GAME.st_stuff.tallpercent,
+        &raw mut g.st_stuff.tallnum as *mut *mut patch_t,
+        &raw mut (*g.st_stuff.plyr).armorpoints,
+        &raw mut g.st_stuff.st_statusbaron,
+        g.st_stuff.tallpercent,
     );
     STlib_initMultIcon(
-        (&raw mut GAME.st_stuff.w_keyboxes as *mut st_multicon_t).offset(0 as ::core::ffi::c_int as isize)
+        (&raw mut g.st_stuff.w_keyboxes as *mut st_multicon_t).offset(0 as ::core::ffi::c_int as isize)
             as *mut st_multicon_t,
         ST_KEY0X,
         ST_KEY0Y,
-        &raw mut GAME.st_stuff.keys as *mut *mut patch_t,
-        (&raw mut GAME.st_stuff.keyboxes as *mut ::core::ffi::c_int).offset(0 as ::core::ffi::c_int as isize)
+        &raw mut g.st_stuff.keys as *mut *mut patch_t,
+        (&raw mut g.st_stuff.keyboxes as *mut ::core::ffi::c_int).offset(0 as ::core::ffi::c_int as isize)
             as *mut ::core::ffi::c_int,
-        &raw mut GAME.st_stuff.st_statusbaron,
+        &raw mut g.st_stuff.st_statusbaron,
     );
     STlib_initMultIcon(
-        (&raw mut GAME.st_stuff.w_keyboxes as *mut st_multicon_t).offset(1 as ::core::ffi::c_int as isize)
+        (&raw mut g.st_stuff.w_keyboxes as *mut st_multicon_t).offset(1 as ::core::ffi::c_int as isize)
             as *mut st_multicon_t,
         ST_KEY1X,
         ST_KEY1Y,
-        &raw mut GAME.st_stuff.keys as *mut *mut patch_t,
-        (&raw mut GAME.st_stuff.keyboxes as *mut ::core::ffi::c_int).offset(1 as ::core::ffi::c_int as isize)
+        &raw mut g.st_stuff.keys as *mut *mut patch_t,
+        (&raw mut g.st_stuff.keyboxes as *mut ::core::ffi::c_int).offset(1 as ::core::ffi::c_int as isize)
             as *mut ::core::ffi::c_int,
-        &raw mut GAME.st_stuff.st_statusbaron,
+        &raw mut g.st_stuff.st_statusbaron,
     );
     STlib_initMultIcon(
-        (&raw mut GAME.st_stuff.w_keyboxes as *mut st_multicon_t).offset(2 as ::core::ffi::c_int as isize)
+        (&raw mut g.st_stuff.w_keyboxes as *mut st_multicon_t).offset(2 as ::core::ffi::c_int as isize)
             as *mut st_multicon_t,
         ST_KEY2X,
         ST_KEY2Y,
-        &raw mut GAME.st_stuff.keys as *mut *mut patch_t,
-        (&raw mut GAME.st_stuff.keyboxes as *mut ::core::ffi::c_int).offset(2 as ::core::ffi::c_int as isize)
+        &raw mut g.st_stuff.keys as *mut *mut patch_t,
+        (&raw mut g.st_stuff.keyboxes as *mut ::core::ffi::c_int).offset(2 as ::core::ffi::c_int as isize)
             as *mut ::core::ffi::c_int,
-        &raw mut GAME.st_stuff.st_statusbaron,
+        &raw mut g.st_stuff.st_statusbaron,
     );
     STlib_initNum(
-        (&raw mut GAME.st_stuff.w_ammo as *mut st_number_t).offset(0 as ::core::ffi::c_int as isize)
+        (&raw mut g.st_stuff.w_ammo as *mut st_number_t).offset(0 as ::core::ffi::c_int as isize)
             as *mut st_number_t,
         ST_AMMO0X,
         ST_AMMO0Y,
-        &raw mut GAME.st_stuff.shortnum as *mut *mut patch_t,
-        (&raw mut (*GAME.st_stuff.plyr).ammo as *mut ::core::ffi::c_int).offset(0 as ::core::ffi::c_int as isize)
+        &raw mut g.st_stuff.shortnum as *mut *mut patch_t,
+        (&raw mut (*g.st_stuff.plyr).ammo as *mut ::core::ffi::c_int).offset(0 as ::core::ffi::c_int as isize)
             as *mut ::core::ffi::c_int,
-        &raw mut GAME.st_stuff.st_statusbaron,
+        &raw mut g.st_stuff.st_statusbaron,
         ST_AMMO0WIDTH,
     );
     STlib_initNum(
-        (&raw mut GAME.st_stuff.w_ammo as *mut st_number_t).offset(1 as ::core::ffi::c_int as isize)
+        (&raw mut g.st_stuff.w_ammo as *mut st_number_t).offset(1 as ::core::ffi::c_int as isize)
             as *mut st_number_t,
         ST_AMMO1X,
         ST_AMMO1Y,
-        &raw mut GAME.st_stuff.shortnum as *mut *mut patch_t,
-        (&raw mut (*GAME.st_stuff.plyr).ammo as *mut ::core::ffi::c_int).offset(1 as ::core::ffi::c_int as isize)
+        &raw mut g.st_stuff.shortnum as *mut *mut patch_t,
+        (&raw mut (*g.st_stuff.plyr).ammo as *mut ::core::ffi::c_int).offset(1 as ::core::ffi::c_int as isize)
             as *mut ::core::ffi::c_int,
-        &raw mut GAME.st_stuff.st_statusbaron,
+        &raw mut g.st_stuff.st_statusbaron,
         ST_AMMO1WIDTH,
     );
     STlib_initNum(
-        (&raw mut GAME.st_stuff.w_ammo as *mut st_number_t).offset(2 as ::core::ffi::c_int as isize)
+        (&raw mut g.st_stuff.w_ammo as *mut st_number_t).offset(2 as ::core::ffi::c_int as isize)
             as *mut st_number_t,
         ST_AMMO2X,
         ST_AMMO2Y,
-        &raw mut GAME.st_stuff.shortnum as *mut *mut patch_t,
-        (&raw mut (*GAME.st_stuff.plyr).ammo as *mut ::core::ffi::c_int).offset(2 as ::core::ffi::c_int as isize)
+        &raw mut g.st_stuff.shortnum as *mut *mut patch_t,
+        (&raw mut (*g.st_stuff.plyr).ammo as *mut ::core::ffi::c_int).offset(2 as ::core::ffi::c_int as isize)
             as *mut ::core::ffi::c_int,
-        &raw mut GAME.st_stuff.st_statusbaron,
+        &raw mut g.st_stuff.st_statusbaron,
         ST_AMMO2WIDTH,
     );
     STlib_initNum(
-        (&raw mut GAME.st_stuff.w_ammo as *mut st_number_t).offset(3 as ::core::ffi::c_int as isize)
+        (&raw mut g.st_stuff.w_ammo as *mut st_number_t).offset(3 as ::core::ffi::c_int as isize)
             as *mut st_number_t,
         ST_AMMO3X,
         ST_AMMO3Y,
-        &raw mut GAME.st_stuff.shortnum as *mut *mut patch_t,
-        (&raw mut (*GAME.st_stuff.plyr).ammo as *mut ::core::ffi::c_int).offset(3 as ::core::ffi::c_int as isize)
+        &raw mut g.st_stuff.shortnum as *mut *mut patch_t,
+        (&raw mut (*g.st_stuff.plyr).ammo as *mut ::core::ffi::c_int).offset(3 as ::core::ffi::c_int as isize)
             as *mut ::core::ffi::c_int,
-        &raw mut GAME.st_stuff.st_statusbaron,
+        &raw mut g.st_stuff.st_statusbaron,
         ST_AMMO3WIDTH,
     );
     STlib_initNum(
-        (&raw mut GAME.st_stuff.w_maxammo as *mut st_number_t).offset(0 as ::core::ffi::c_int as isize)
+        (&raw mut g.st_stuff.w_maxammo as *mut st_number_t).offset(0 as ::core::ffi::c_int as isize)
             as *mut st_number_t,
         ST_MAXAMMO0X,
         ST_MAXAMMO0Y,
-        &raw mut GAME.st_stuff.shortnum as *mut *mut patch_t,
-        (&raw mut (*GAME.st_stuff.plyr).maxammo as *mut ::core::ffi::c_int)
+        &raw mut g.st_stuff.shortnum as *mut *mut patch_t,
+        (&raw mut (*g.st_stuff.plyr).maxammo as *mut ::core::ffi::c_int)
             .offset(0 as ::core::ffi::c_int as isize) as *mut ::core::ffi::c_int,
-        &raw mut GAME.st_stuff.st_statusbaron,
+        &raw mut g.st_stuff.st_statusbaron,
         ST_MAXAMMO0WIDTH,
     );
     STlib_initNum(
-        (&raw mut GAME.st_stuff.w_maxammo as *mut st_number_t).offset(1 as ::core::ffi::c_int as isize)
+        (&raw mut g.st_stuff.w_maxammo as *mut st_number_t).offset(1 as ::core::ffi::c_int as isize)
             as *mut st_number_t,
         ST_MAXAMMO1X,
         ST_MAXAMMO1Y,
-        &raw mut GAME.st_stuff.shortnum as *mut *mut patch_t,
-        (&raw mut (*GAME.st_stuff.plyr).maxammo as *mut ::core::ffi::c_int)
+        &raw mut g.st_stuff.shortnum as *mut *mut patch_t,
+        (&raw mut (*g.st_stuff.plyr).maxammo as *mut ::core::ffi::c_int)
             .offset(1 as ::core::ffi::c_int as isize) as *mut ::core::ffi::c_int,
-        &raw mut GAME.st_stuff.st_statusbaron,
+        &raw mut g.st_stuff.st_statusbaron,
         ST_MAXAMMO1WIDTH,
     );
     STlib_initNum(
-        (&raw mut GAME.st_stuff.w_maxammo as *mut st_number_t).offset(2 as ::core::ffi::c_int as isize)
+        (&raw mut g.st_stuff.w_maxammo as *mut st_number_t).offset(2 as ::core::ffi::c_int as isize)
             as *mut st_number_t,
         ST_MAXAMMO2X,
         ST_MAXAMMO2Y,
-        &raw mut GAME.st_stuff.shortnum as *mut *mut patch_t,
-        (&raw mut (*GAME.st_stuff.plyr).maxammo as *mut ::core::ffi::c_int)
+        &raw mut g.st_stuff.shortnum as *mut *mut patch_t,
+        (&raw mut (*g.st_stuff.plyr).maxammo as *mut ::core::ffi::c_int)
             .offset(2 as ::core::ffi::c_int as isize) as *mut ::core::ffi::c_int,
-        &raw mut GAME.st_stuff.st_statusbaron,
+        &raw mut g.st_stuff.st_statusbaron,
         ST_MAXAMMO2WIDTH,
     );
     STlib_initNum(
-        (&raw mut GAME.st_stuff.w_maxammo as *mut st_number_t).offset(3 as ::core::ffi::c_int as isize)
+        (&raw mut g.st_stuff.w_maxammo as *mut st_number_t).offset(3 as ::core::ffi::c_int as isize)
             as *mut st_number_t,
         ST_MAXAMMO3X,
         ST_MAXAMMO3Y,
-        &raw mut GAME.st_stuff.shortnum as *mut *mut patch_t,
-        (&raw mut (*GAME.st_stuff.plyr).maxammo as *mut ::core::ffi::c_int)
+        &raw mut g.st_stuff.shortnum as *mut *mut patch_t,
+        (&raw mut (*g.st_stuff.plyr).maxammo as *mut ::core::ffi::c_int)
             .offset(3 as ::core::ffi::c_int as isize) as *mut ::core::ffi::c_int,
-        &raw mut GAME.st_stuff.st_statusbaron,
+        &raw mut g.st_stuff.st_statusbaron,
         ST_MAXAMMO3WIDTH,
     );
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_Start() {
-    if GAME.st_stuff.st_stopped == 0 {
-        ST_Stop();
+pub unsafe extern "C" fn ST_Start(g: &mut GameState) {
+    if g.st_stuff.st_stopped == 0 {
+        ST_Stop(g);
     }
-    ST_initData();
-    ST_createWidgets();
-    GAME.st_stuff.st_stopped = false_0 as boolean;
+    ST_initData(g);
+    ST_createWidgets(g);
+    g.st_stuff.st_stopped = false_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_Stop() {
-    if GAME.st_stuff.st_stopped != 0 {
+pub unsafe extern "C" fn ST_Stop(g: &mut GameState) {
+    if g.st_stuff.st_stopped != 0 {
         return;
     }
-    I_SetPalette(GAME.alias(), W_CacheLumpNum(GAME.alias(), GAME.st_stuff.lu_palette, PU_CACHE as ::core::ffi::c_int) as *mut byte);
-    GAME.st_stuff.st_stopped = true_0 as boolean;
+    I_SetPalette(g.alias(), W_CacheLumpNum(g.alias(), g.st_stuff.lu_palette, PU_CACHE as ::core::ffi::c_int) as *mut byte);
+    g.st_stuff.st_stopped = true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_Init() {
-    ST_loadData();
-    GAME.st_stuff.st_backing_screen = Z_Malloc(&mut GAME, 
+pub unsafe extern "C" fn ST_Init(g: &mut GameState) {
+    ST_loadData(g);
+    g.st_stuff.st_backing_screen = Z_Malloc(g, 
         ST_WIDTH * ST_HEIGHT,
         PU_STATIC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),

@@ -270,7 +270,7 @@ pub unsafe extern "C" fn G_BuildTiccmd(mut cmd: *mut ticcmd_t, mut maketic: ::co
     {
         side += GAME.g_game.sidemove[speed as usize] as ::core::ffi::c_int;
     }
-    (*cmd).chatchar = HU_dequeueChatChar() as byte;
+    (*cmd).chatchar = HU_dequeueChatChar(&mut GAME) as byte;
     if GAME.g_game.gamekeydown[GAME.m_controls.key_fire as usize] != 0
         || *GAME.g_game.mousebuttons.offset(GAME.m_controls.mousebfire as isize) != 0
         || *GAME.g_game.joybuttons.offset(GAME.m_controls.joybfire as isize) != 0
@@ -567,24 +567,24 @@ pub unsafe extern "C" fn G_Responder(g: &mut GameState, mut ev: *mut event_t) ->
                 == ev_joystick as ::core::ffi::c_int as ::core::ffi::c_uint
                 && (*ev).data1 != 0
         {
-            M_StartControlPanel();
+            M_StartControlPanel(g);
             return true_0 as boolean;
         }
         return false_0 as boolean;
     }
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint {
-        if HU_Responder(ev) != 0 {
+        if HU_Responder(g, ev) != 0 {
             return true_0 as boolean;
         }
-        if ST_Responder(ev) != 0 {
+        if ST_Responder(g, ev) != 0 {
             return true_0 as boolean;
         }
-        if AM_Responder(ev) != 0 {
+        if AM_Responder(g, ev) != 0 {
             return true_0 as boolean;
         }
     }
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_FINALE as ::core::ffi::c_int as ::core::ffi::c_uint {
-        if F_Responder(ev) != 0 {
+        if F_Responder(g, ev) != 0 {
             return true_0 as boolean;
         }
     }
@@ -677,7 +677,7 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
                 G_DoCompleted(g);
             }
             7 => {
-                F_StartFinale();
+                F_StartFinale(g);
             }
             8 => {
                 G_DoWorldDone(g);
@@ -793,21 +793,21 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
         && g.g_game.gamestate as ::core::ffi::c_uint
             != GS_INTERMISSION as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        WI_End();
+        WI_End(g);
     }
     g.g_game.oldgamestate = g.g_game.gamestate;
     match g.g_game.gamestate as ::core::ffi::c_uint {
         0 => {
             P_Ticker(g);
-            ST_Ticker();
-            AM_Ticker();
-            HU_Ticker();
+            ST_Ticker(g);
+            AM_Ticker(g);
+            HU_Ticker(g);
         }
         1 => {
-            WI_Ticker();
+            WI_Ticker(g);
         }
         2 => {
-            F_Ticker();
+            F_Ticker(g);
         }
         3 => {
             D_PageTicker(g);
@@ -1087,7 +1087,7 @@ pub unsafe extern "C" fn G_DoCompleted(g: &mut GameState) {
         i += 1;
     }
     if g.am_map.automapactive != 0 {
-        AM_Stop();
+        AM_Stop(g);
     }
     if g.doomstat.gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         if g.doomstat.gameversion as ::core::ffi::c_uint
@@ -1208,7 +1208,7 @@ pub unsafe extern "C" fn G_DoCompleted(g: &mut GameState) {
     g.g_game.viewactive = false_0 as boolean;
     g.am_map.automapactive = false_0 as boolean;
     StatCopy(g.alias(), &raw mut g.g_game.wminfo);
-    WI_Start(&raw mut g.g_game.wminfo);
+    WI_Start(g.alias(), &raw mut g.g_game.wminfo);
 }
 #[no_mangle]
 pub unsafe extern "C" fn G_WorldDone(g: &mut GameState) {
@@ -1235,7 +1235,7 @@ pub unsafe extern "C" fn G_WorldDone(g: &mut GameState) {
         }
         match current_block_3 {
             13866612752861702745 => {
-                F_StartFinale();
+                F_StartFinale(g);
             }
             _ => {}
         }
