@@ -1,11 +1,11 @@
 use crate::types::*;
-use crate::src::doomgeneric::{DG_ScreenBuffer};
 use crate::src::doomgeneric_headless::{DG_DrawFrame, DG_SetWindowTitle};
 use crate::src::i_input::{I_GetEvent};
 use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs, myargv};
 use crate::src::tables::{gammatable};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
+use crate::src::game::GAME;
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn memcpy(
@@ -338,7 +338,7 @@ pub unsafe extern "C" fn I_FinishUpdate() {
         .wrapping_div(8 as uint32_t)
         .wrapping_sub(x_offset as uint32_t) as ::core::ffi::c_int;
     line_in = I_VideoBuffer as *mut ::core::ffi::c_uchar;
-    line_out = DG_ScreenBuffer as *mut ::core::ffi::c_uchar;
+    line_out = GAME.doomgeneric.DG_ScreenBuffer as *mut ::core::ffi::c_uchar;
     y = SCREENHEIGHT;
     loop {
         let fresh3 = y;

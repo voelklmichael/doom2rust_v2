@@ -1,8 +1,9 @@
 use crate::types::*;
 use crate::src::d_loop::{D_GetMakeTic, gametic};
 use crate::src::d_main::{doomgeneric_Tick};
-use crate::src::doomgeneric::{DG_ScreenBuffer, doomgeneric_Create};
+use crate::src::doomgeneric::{doomgeneric_Create};
 use crate::src::oracle_state::{Oracle_StateHash};
+use crate::src::game::GAME;
 extern "C" {
     static mut stderr: *mut FILE;
     fn fclose(__stream: *mut FILE) -> ::core::ffi::c_int;
@@ -60,7 +61,7 @@ unsafe extern "C" fn hash_screen() -> uint64_t {
     let mut h: uint64_t = 1469598103934665603 as uint64_t;
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     while i < DOOMGENERIC_RESX * DOOMGENERIC_RESY {
-        h ^= *DG_ScreenBuffer.offset(i as isize) as uint64_t;
+        h ^= *GAME.doomgeneric.DG_ScreenBuffer.offset(i as isize) as uint64_t;
         h = h.wrapping_mul(1099511628211 as uint64_t);
         i += 1;
     }
@@ -326,7 +327,7 @@ unsafe extern "C" fn dump_screen(mut path: *const ::core::ffi::c_char) {
     );
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     while i < DOOMGENERIC_RESX * DOOMGENERIC_RESY {
-        let mut p: pixel_t = *DG_ScreenBuffer.offset(i as isize);
+        let mut p: pixel_t = *GAME.doomgeneric.DG_ScreenBuffer.offset(i as isize);
         fputc(
             (p >> 16 as ::core::ffi::c_int & 0xff as pixel_t) as ::core::ffi::c_int,
             f,
