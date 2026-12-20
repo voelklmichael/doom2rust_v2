@@ -9,13 +9,6 @@ use crate::src::r_main::{R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::game::GAME;
 #[no_mangle]
-pub static mut maxammo: [::core::ffi::c_int; 4] = [
-    200 as ::core::ffi::c_int,
-    50 as ::core::ffi::c_int,
-    300 as ::core::ffi::c_int,
-    50 as ::core::ffi::c_int,
-];
-#[no_mangle]
 pub unsafe extern "C" fn P_GiveAmmo(
     mut player: *mut player_t,
     mut ammo: ammotype_t,
@@ -838,6 +831,7 @@ pub unsafe extern "C" fn P_DamageMobj(
 
 pub struct PInterState {
     pub clipammo: [::core::ffi::c_int; 4],
+    pub maxammo: [::core::ffi::c_int; 4],
 }
 impl PInterState {
     pub const fn new() -> Self {
@@ -847,6 +841,12 @@ impl PInterState {
     4 as ::core::ffi::c_int,
     20 as ::core::ffi::c_int,
     1 as ::core::ffi::c_int,
+],
+            maxammo: [
+    200 as ::core::ffi::c_int,
+    50 as ::core::ffi::c_int,
+    300 as ::core::ffi::c_int,
+    50 as ::core::ffi::c_int,
 ],
         }
     }
