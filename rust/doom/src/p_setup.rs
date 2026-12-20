@@ -16,12 +16,6 @@ use crate::src::z_zone::{Z_FreeTags, Z_Malloc};
 use crate::src::game::{GameState};
 extern "C" {
     static mut stderr: *mut FILE;
-    fn snprintf(
-        __s: *mut ::core::ffi::c_char,
-        __maxlen: size_t,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
     fn memset(
         __s: *mut ::core::ffi::c_void,
         __c: ::core::ffi::c_int,
@@ -807,19 +801,9 @@ pub unsafe extern "C" fn P_SetupLevel(g: &mut GameState,
     P_InitThinkers(g);
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         if map < 10 as ::core::ffi::c_int {
-            snprintf(
-                &raw mut lumpname as *mut ::core::ffi::c_char,
-                9 as size_t,
-                b"map0%i\0" as *const u8 as *const ::core::ffi::c_char,
-                map,
-            );
+            crate::src::m_misc::M_snprintf_str(&raw mut lumpname as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("map0{}", map));
         } else {
-            snprintf(
-                &raw mut lumpname as *mut ::core::ffi::c_char,
-                9 as size_t,
-                b"map%i\0" as *const u8 as *const ::core::ffi::c_char,
-                map,
-            );
+            crate::src::m_misc::M_snprintf_str(&raw mut lumpname as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("map{}", map));
         }
     } else {
         lumpname[0 as ::core::ffi::c_int as usize] = 'E' as i32 as ::core::ffi::c_char;

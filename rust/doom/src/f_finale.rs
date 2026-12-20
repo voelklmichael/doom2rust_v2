@@ -4,12 +4,6 @@ use crate::src::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum};
 use crate::src::game::{GameState};
 extern "C" {
-    fn snprintf(
-        __s: *mut ::core::ffi::c_char,
-        __maxlen: size_t,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
     fn __ctype_toupper_loc() -> *mut *const __int32_t;
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -698,12 +692,7 @@ pub unsafe extern "C" fn F_BunnyScroll(g: &mut GameState) {
         S_StartSound(g, NULL, sfx_pistol as ::core::ffi::c_int);
         laststage = stage;
     }
-    snprintf(
-        &raw mut name as *mut ::core::ffi::c_char,
-        10 as size_t,
-        b"END%i\0" as *const u8 as *const ::core::ffi::c_char,
-        stage,
-    );
+    crate::src::m_misc::M_snprintf_str(&raw mut name as *mut ::core::ffi::c_char, 10 as size_t, &::std::format!("END{}", stage));
     V_DrawPatch(g.alias(), 
         (SCREENWIDTH - 13 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
             / 2 as ::core::ffi::c_int,

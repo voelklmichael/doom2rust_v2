@@ -534,12 +534,7 @@ pub unsafe extern "C" fn M_BindChatControls(g: &mut GameState, mut num_players: 
     );
     i = 0 as ::core::ffi::c_uint;
     while i < num_players {
-        M_snprintf(
-            &raw mut name as *mut ::core::ffi::c_char,
-            ::core::mem::size_of::<[::core::ffi::c_char; 32]>() as size_t,
-            b"key_multi_msgplayer%i\0" as *const u8 as *const ::core::ffi::c_char,
-            i.wrapping_add(1 as ::core::ffi::c_uint),
-        );
+        crate::src::m_misc::M_snprintf_str(&raw mut name as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 32]>() as size_t, &::std::format!("key_multi_msgplayer{}", i.wrapping_add(1 as ::core::ffi::c_uint)));
         M_BindVariable(g.alias(), 
             &raw mut name as *mut ::core::ffi::c_char,
             (&raw mut g.m_controls.key_multi_msgplayer as *mut ::core::ffi::c_int).offset(i as isize)

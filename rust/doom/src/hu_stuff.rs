@@ -5,12 +5,6 @@ use crate::src::s_sound::{S_StartSound};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::{GameState};
 extern "C" {
-    fn snprintf(
-        __s: *mut ::core::ffi::c_char,
-        __maxlen: size_t,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
 }
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 #[no_mangle]
@@ -23,12 +17,7 @@ pub unsafe extern "C" fn HU_Init(g: &mut GameState) {
     while i < HU_FONTSIZE {
         let fresh0 = j;
         j = j + 1;
-        snprintf(
-            &raw mut buffer as *mut ::core::ffi::c_char,
-            9 as size_t,
-            b"STCFN%.3d\0" as *const u8 as *const ::core::ffi::c_char,
-            fresh0,
-        );
+        crate::src::m_misc::M_snprintf_str(&raw mut buffer as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STCFN{:03}", fresh0));
         g.hu_stuff.hu_font[i as usize] = W_CacheLumpName(g, 
             &raw mut buffer as *mut ::core::ffi::c_char,
             PU_STATIC as ::core::ffi::c_int,

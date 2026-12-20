@@ -39,7 +39,8 @@ def convert(fmt, args):
         if '0' in flags and conv != 's' and '-' not in flags: spec += '0'
         if '-' in flags and conv != 's': spec += '<'
         if width: spec += width
-        if prec: spec += '.' + prec
+        if prec and conv in 'diuxX': spec = spec.replace('0','',1) if spec.startswith('0') else spec; spec = '0' + prec
+        elif prec: spec += '.' + prec
         if conv in 'di': t = ''; e = a
         elif conv == 'u': t = ''; e = f'({a}) as u32' if not ln else f'({a}) as u64'
         elif conv == 'x': t = 'x'; e = a
@@ -59,7 +60,7 @@ def convert(fmt, args):
 def process(src):
     n = 0
     res, i = '', 0
-    pat = re.compile(r'(?<![A-Za-z0-9_])(f?printf)\(')
+    pat = re.compile(r'(?<![A-Za-z0-9_])(f?printf|M_snprintf|snprintf)\(')
     while True:
         m = pat.search(src, i)
         if not m: res += src[i:]; break
@@ -76,10 +77,14 @@ def process(src):
             j += 1
         body = src[m.end():j-1]
         rest = src[j:j+1]
+        snp = m.group(1) in ('M_snprintf', 'snprintf')
         # skip extern decls (body starts with '__')
         args = split_args(body)
         macro = 'print'
-        ok = rest == ';' and args
+        ok = (rest == ';' or snp) and args and not args[0].startswith('__')
+        if snp:
+            ok = ok and len(args) >= 3
+            if ok: bufa, lena = args[0], args[1]; args = args[2:]
         if ok and m.group(1) == 'fprintf':
             if args[0] == 'stderr': macro = 'eprint'; args = args[1:]
             else: ok = False
@@ -94,13 +99,16 @@ def process(src):
         if not ok:
             res += src[i:j]; i = j; continue
         # literal %s args that are b"..\0" literals could remain as CStr::from_ptr on a literal; fine
+        if snp:
+            res += src[i:m.start()] + f'crate::src::m_misc::M_snprintf_str({bufa}, {lena}, &::std::format!("{fmt}"' + ''.join(', ' + a for a in na) + '))'
+            i = j; n += 1; continue
         call = f'::std::{macro}!("{fmt}"' + ''.join(', ' + a for a in na) + ')'
         res += src[i:m.start()] + call
         i = j; n += 1
     return res, n
 
 def drop_decls(src):
-    for name in ('printf', 'fprintf'):
+    for name in ('printf', 'fprintf', 'snprintf'):
         if re.search(r'(?<![A-Za-z0-9_])' + name + r'\(', re.sub(r'\n\s*fn ' + name + r'\([^;]*;', '', src)): continue
         src = re.sub(r'\n\s*fn ' + name + r'\([^;]*;', '', src)
     return src

@@ -493,3 +493,15 @@ pub unsafe extern "C" fn M_snprintf(
     result = M_vsnprintf(buf, buf_len, s, args_0.as_va_list());
     return result;
 }
+
+/// snprintf into a C buffer from an already formatted Rust string (truncating, NUL-terminated).
+/// Returns the untruncated length, like snprintf.
+pub unsafe fn M_snprintf_str(buf: *mut ::core::ffi::c_char, buf_len: size_t, s: &str) -> ::core::ffi::c_int {
+    let b = s.as_bytes();
+    if buf_len > 0 {
+        let n = core::cmp::min(b.len(), buf_len as usize - 1);
+        core::ptr::copy_nonoverlapping(b.as_ptr(), buf as *mut u8, n);
+        *buf.add(n) = 0;
+    }
+    b.len() as ::core::ffi::c_int
+}

@@ -50,12 +50,7 @@ pub unsafe extern "C" fn I_BindJoystickVariables(g: &mut GameState) {
     i = 0 as ::core::ffi::c_int;
     while i < NUM_VIRTUAL_BUTTONS {
         let mut name: [::core::ffi::c_char; 32] = [0; 32];
-        M_snprintf(
-            &raw mut name as *mut ::core::ffi::c_char,
-            ::core::mem::size_of::<[::core::ffi::c_char; 32]>() as size_t,
-            b"joystick_physical_button%i\0" as *const u8 as *const ::core::ffi::c_char,
-            i,
-        );
+        crate::src::m_misc::M_snprintf_str(&raw mut name as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 32]>() as size_t, &::std::format!("joystick_physical_button{}", i));
         M_BindVariable(g.alias(), 
             &raw mut name as *mut ::core::ffi::c_char,
             (&raw mut g.i_joystick.joystick_physical_buttons as *mut ::core::ffi::c_int).offset(i as isize)
