@@ -951,7 +951,7 @@ pub unsafe extern "C" fn EV_DoDonut(mut line: *mut line_t) -> ::core::ffi::c_int
                         s3_floorheight = (*s3).floorheight;
                         s3_floorpic = (*s3).floorpic;
                     }
-                    floor = Z_Malloc(
+                    floor = Z_Malloc(&mut GAME, 
                         ::core::mem::size_of::<floormove_t>() as ::core::ffi::c_int,
                         PU_LEVSPEC as ::core::ffi::c_int,
                         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -972,7 +972,7 @@ pub unsafe extern "C" fn EV_DoDonut(mut line: *mut line_t) -> ::core::ffi::c_int
                     (*floor).texture = s3_floorpic;
                     (*floor).newspecial = 0 as ::core::ffi::c_int;
                     (*floor).floordestheight = s3_floorheight;
-                    floor = Z_Malloc(
+                    floor = Z_Malloc(&mut GAME, 
                         ::core::mem::size_of::<floormove_t>() as ::core::ffi::c_int,
                         PU_LEVSPEC as ::core::ffi::c_int,
                         ::core::ptr::null_mut::<::core::ffi::c_void>(),

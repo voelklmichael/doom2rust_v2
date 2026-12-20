@@ -490,14 +490,14 @@ pub unsafe extern "C" fn V_DrawShadowedPatch(
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_LoadTintTable() {
-    GAME.v_video.tinttable = W_CacheLumpName(
+    GAME.v_video.tinttable = W_CacheLumpName(&mut GAME, 
         b"TINTTAB\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_STATIC as ::core::ffi::c_int,
     ) as *mut byte;
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_LoadXlaTable() {
-    GAME.v_video.xlatab = W_CacheLumpName(
+    GAME.v_video.xlatab = W_CacheLumpName(&mut GAME, 
         b"XLATAB\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_STATIC as ::core::ffi::c_int,
     ) as *mut byte;
@@ -651,7 +651,7 @@ pub unsafe extern "C" fn WritePCXfile(
     let mut length: ::core::ffi::c_int = 0;
     let mut pcx: *mut pcx_t = ::core::ptr::null_mut::<pcx_t>();
     let mut pack: *mut byte = ::core::ptr::null_mut::<byte>();
-    pcx = Z_Malloc(
+    pcx = Z_Malloc(&mut GAME, 
         width * height * 2 as ::core::ffi::c_int + 1000 as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         NULL,
@@ -716,7 +716,7 @@ pub unsafe extern "C" fn WritePCXfile(
     }
     length = pack.offset_from(pcx as *mut byte) as ::core::ffi::c_long as ::core::ffi::c_int;
     M_WriteFile(filename, pcx as *mut ::core::ffi::c_void, length);
-    Z_Free(pcx as *mut ::core::ffi::c_void);
+    Z_Free(&mut GAME, pcx as *mut ::core::ffi::c_void);
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_ScreenShot(mut format: *mut ::core::ffi::c_char) {
@@ -749,7 +749,7 @@ pub unsafe extern "C" fn V_ScreenShot(mut format: *mut ::core::ffi::c_char) {
         GAME.i_video.I_VideoBuffer,
         SCREENWIDTH,
         SCREENHEIGHT,
-        W_CacheLumpName(
+        W_CacheLumpName(&mut GAME, 
             b"PLAYPAL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             PU_CACHE as ::core::ffi::c_int,
         ) as *mut byte,

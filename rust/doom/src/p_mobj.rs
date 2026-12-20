@@ -365,7 +365,7 @@ pub unsafe extern "C" fn P_SpawnMobj(
     let mut mobj: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     let mut st: *mut state_t = ::core::ptr::null_mut::<state_t>();
     let mut info: *mut mobjinfo_t = ::core::ptr::null_mut::<mobjinfo_t>();
-    mobj = Z_Malloc(
+    mobj = Z_Malloc(&mut GAME, 
         ::core::mem::size_of::<mobj_t>() as ::core::ffi::c_int,
         PU_LEVEL as ::core::ffi::c_int,
         NULL,

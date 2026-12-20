@@ -267,7 +267,7 @@ pub unsafe extern "C" fn R_DrawPlanes() {
                 }
             } else {
                 lumpnum = GAME.r_data.firstflat + *GAME.r_data.flattranslation.offset((*pl).picnum as isize);
-                GAME.r_draw.ds_source = W_CacheLumpNum(lumpnum, PU_STATIC as ::core::ffi::c_int) as *mut byte;
+                GAME.r_draw.ds_source = W_CacheLumpNum(&mut GAME, lumpnum, PU_STATIC as ::core::ffi::c_int) as *mut byte;
                 GAME.r_plane.planeheight = abs((*pl).height as ::core::ffi::c_int - GAME.r_main.viewz as ::core::ffi::c_int)
                     as fixed_t;
                 light = ((*pl).lightlevel >> LIGHTSEGSHIFT) + GAME.r_main.extralight;
@@ -293,7 +293,7 @@ pub unsafe extern "C" fn R_DrawPlanes() {
                     );
                     x += 1;
                 }
-                W_ReleaseLumpNum(lumpnum);
+                W_ReleaseLumpNum(&mut GAME, lumpnum);
             }
         }
         pl = pl.offset(1);

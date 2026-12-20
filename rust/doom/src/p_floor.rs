@@ -177,7 +177,7 @@ pub unsafe extern "C" fn EV_DoFloor(
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
-        floor = Z_Malloc(
+        floor = Z_Malloc(&mut GAME, 
             ::core::mem::size_of::<floormove_t>() as ::core::ffi::c_int,
             PU_LEVSPEC as ::core::ffi::c_int,
             ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -386,7 +386,7 @@ pub unsafe extern "C" fn EV_BuildStairs(
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
-        floor = Z_Malloc(
+        floor = Z_Malloc(&mut GAME, 
             ::core::mem::size_of::<floormove_t>() as ::core::ffi::c_int,
             PU_LEVSPEC as ::core::ffi::c_int,
             ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -435,7 +435,7 @@ pub unsafe extern "C" fn EV_BuildStairs(
                             if (*tsec).specialdata.is_null() {
                                 sec = tsec;
                                 secnum = newsecnum;
-                                floor = Z_Malloc(
+                                floor = Z_Malloc(&mut GAME, 
                                     ::core::mem::size_of::<floormove_t>() as ::core::ffi::c_int,
                                     PU_LEVSPEC as ::core::ffi::c_int,
                                     ::core::ptr::null_mut::<::core::ffi::c_void>(),

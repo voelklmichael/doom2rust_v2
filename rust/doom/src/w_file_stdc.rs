@@ -1,4 +1,5 @@
 use crate::types::*;
+use crate::src::game::GAME;
 use crate::src::m_misc::{M_FileLength};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 extern "C" {
@@ -26,7 +27,7 @@ unsafe extern "C" fn W_StdC_OpenFile(mut path: *mut ::core::ffi::c_char) -> *mut
     if fstream.is_null() {
         return ::core::ptr::null_mut::<wad_file_t>();
     }
-    result = Z_Malloc(
+    result = Z_Malloc(&mut GAME, 
         ::core::mem::size_of::<stdc_wad_file_t>() as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -41,7 +42,7 @@ unsafe extern "C" fn W_StdC_CloseFile(mut wad: *mut wad_file_t) {
     let mut stdc_wad: *mut stdc_wad_file_t = ::core::ptr::null_mut::<stdc_wad_file_t>();
     stdc_wad = wad as *mut stdc_wad_file_t;
     fclose((*stdc_wad).fstream);
-    Z_Free(stdc_wad as *mut ::core::ffi::c_void);
+    Z_Free(&mut GAME, stdc_wad as *mut ::core::ffi::c_void);
 }
 #[no_mangle]
 pub unsafe extern "C" fn W_StdC_Read(

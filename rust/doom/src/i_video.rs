@@ -245,7 +245,7 @@ pub unsafe extern "C" fn I_InitGraphics() {
             GAME.i_video.fb_scaling,
         );
     }
-    GAME.i_video.I_VideoBuffer = Z_Malloc(
+    GAME.i_video.I_VideoBuffer = Z_Malloc(&mut GAME, 
         SCREENWIDTH * SCREENHEIGHT,
         PU_STATIC as ::core::ffi::c_int,
         NULL,
@@ -259,7 +259,7 @@ pub unsafe extern "C" fn I_InitGraphics() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_ShutdownGraphics() {
-    Z_Free(GAME.i_video.I_VideoBuffer as *mut ::core::ffi::c_void);
+    Z_Free(GAME.alias(), GAME.i_video.I_VideoBuffer as *mut ::core::ffi::c_void);
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_StartFrame() {}

@@ -22,7 +22,7 @@ pub unsafe extern "C" fn S_Init(
     );
     S_SetSfxVolume(sfxVolume_0);
     S_SetMusicVolume(musicVolume_0);
-    GAME.s_sound.channels = Z_Malloc(
+    GAME.s_sound.channels = Z_Malloc(GAME.alias(), 
         (GAME.s_sound.snd_channels as usize).wrapping_mul(::core::mem::size_of::<channel_t>() as usize)
             as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
@@ -396,12 +396,12 @@ pub unsafe extern "C" fn S_ChangeMusic(
             b"d_%s\0" as *const u8 as *const ::core::ffi::c_char,
             (*music).name,
         );
-        (*music).lumpnum = W_GetNumForName(&raw mut namebuf as *mut ::core::ffi::c_char);
+        (*music).lumpnum = W_GetNumForName(&mut GAME, &raw mut namebuf as *mut ::core::ffi::c_char);
     }
-    (*music).data = W_CacheLumpNum((*music).lumpnum, PU_STATIC as ::core::ffi::c_int);
+    (*music).data = W_CacheLumpNum(&mut GAME, (*music).lumpnum, PU_STATIC as ::core::ffi::c_int);
     handle = I_RegisterSong(
         (*music).data,
-        W_LumpLength((*music).lumpnum as ::core::ffi::c_uint),
+        W_LumpLength(&mut GAME, (*music).lumpnum as ::core::ffi::c_uint),
     );
     (*music).handle = handle;
     I_PlaySong(handle, looping as boolean);
@@ -419,7 +419,7 @@ pub unsafe extern "C" fn S_StopMusic() {
         }
         I_StopSong();
         I_UnRegisterSong((*GAME.s_sound.mus_playing).handle);
-        W_ReleaseLumpNum((*GAME.s_sound.mus_playing).lumpnum);
+        W_ReleaseLumpNum(GAME.alias(), (*GAME.s_sound.mus_playing).lumpnum);
         (*GAME.s_sound.mus_playing).data = NULL;
         GAME.s_sound.mus_playing = ::core::ptr::null_mut::<musicinfo_t>();
     }

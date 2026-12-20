@@ -171,7 +171,7 @@ pub unsafe extern "C" fn F_TextWrite() {
     let mut c: ::core::ffi::c_int = 0;
     let mut cx: ::core::ffi::c_int = 0;
     let mut cy: ::core::ffi::c_int = 0;
-    src = W_CacheLumpName(GAME.f_finale.finaleflat, PU_CACHE as ::core::ffi::c_int) as *mut byte;
+    src = W_CacheLumpName(GAME.alias(), GAME.f_finale.finaleflat, PU_CACHE as ::core::ffi::c_int) as *mut byte;
     dest = GAME.i_video.I_VideoBuffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
@@ -578,7 +578,7 @@ pub unsafe extern "C" fn F_CastDrawer() {
     V_DrawPatch(
         0 as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
-        W_CacheLumpName(
+        W_CacheLumpName(&mut GAME, 
             b"BOSSBACK\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             PU_CACHE as ::core::ffi::c_int,
         ) as *mut patch_t,
@@ -590,7 +590,7 @@ pub unsafe extern "C" fn F_CastDrawer() {
         .offset(((*GAME.f_finale.caststate).frame & FF_FRAMEMASK) as isize) as *mut spriteframe_t;
     lump = (*sprframe).lump[0 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
     flip = (*sprframe).flip[0 as ::core::ffi::c_int as usize] as boolean;
-    patch = W_CacheLumpNum(lump + GAME.r_data.firstspritelump, PU_CACHE as ::core::ffi::c_int) as *mut patch_t;
+    patch = W_CacheLumpNum(GAME.alias(), lump + GAME.r_data.firstspritelump, PU_CACHE as ::core::ffi::c_int) as *mut patch_t;
     if flip != 0 {
         V_DrawPatchFlipped(160 as ::core::ffi::c_int, 170 as ::core::ffi::c_int, patch);
     } else {
@@ -640,11 +640,11 @@ pub unsafe extern "C" fn F_BunnyScroll() {
     let mut name: [::core::ffi::c_char; 10] = [0; 10];
     let mut stage: ::core::ffi::c_int = 0;
     static mut laststage: ::core::ffi::c_int = 0;
-    p1 = W_CacheLumpName(
+    p1 = W_CacheLumpName(&mut GAME, 
         b"PFUB2\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_LEVEL as ::core::ffi::c_int,
     ) as *mut patch_t;
-    p2 = W_CacheLumpName(
+    p2 = W_CacheLumpName(&mut GAME, 
         b"PFUB1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_LEVEL as ::core::ffi::c_int,
     ) as *mut patch_t;
@@ -680,7 +680,7 @@ pub unsafe extern "C" fn F_BunnyScroll() {
                 / 2 as ::core::ffi::c_int,
             (SCREENHEIGHT - 8 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
                 / 2 as ::core::ffi::c_int,
-            W_CacheLumpName(
+            W_CacheLumpName(&mut GAME, 
                 b"END0\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
                 PU_CACHE as ::core::ffi::c_int,
             ) as *mut patch_t,
@@ -709,7 +709,7 @@ pub unsafe extern "C" fn F_BunnyScroll() {
             / 2 as ::core::ffi::c_int,
         (SCREENHEIGHT - 8 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
             / 2 as ::core::ffi::c_int,
-        W_CacheLumpName(
+        W_CacheLumpName(&mut GAME, 
             &raw mut name as *mut ::core::ffi::c_char,
             PU_CACHE as ::core::ffi::c_int,
         ) as *mut patch_t,
@@ -746,7 +746,7 @@ unsafe extern "C" fn F_ArtScreenDrawer() {
         V_DrawPatch(
             0 as ::core::ffi::c_int,
             0 as ::core::ffi::c_int,
-            W_CacheLumpName(lumpname, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
+            W_CacheLumpName(&mut GAME, lumpname, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
         );
     };
 }

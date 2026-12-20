@@ -5,7 +5,7 @@ use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::GAME;
 #[no_mangle]
 pub unsafe extern "C" fn STlib_init() {
-    GAME.st_lib.sttminus = W_CacheLumpName(
+    GAME.st_lib.sttminus = W_CacheLumpName(&mut GAME, 
         b"STTMINUS\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_STATIC as ::core::ffi::c_int,
     ) as *mut patch_t;
