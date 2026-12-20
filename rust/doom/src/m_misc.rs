@@ -14,8 +14,6 @@ extern "C" {
         __format: *const ::core::ffi::c_char,
         ...
     ) -> ::core::ffi::c_int;
-    fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
-    fn strdup(__s: *const ::core::ffi::c_char) -> *mut ::core::ffi::c_char;
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_MakeDirectory(mut path: *mut ::core::ffi::c_char) {
@@ -155,7 +153,7 @@ pub unsafe extern "C" fn M_StringDuplicate(g: &mut GameState,
     mut orig: *const ::core::ffi::c_char,
 ) -> *mut ::core::ffi::c_char {
     let mut result: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    result = strdup(orig);
+    result = crate::src::cstr::strdup(orig);
     if result.is_null() {
         I_Error(g, &::std::format!("Failed to duplicate string (length {})\n", crate::src::cstr::strlen(orig)));
     }
@@ -183,7 +181,7 @@ pub unsafe extern "C" fn M_StringReplace(g: &mut GameState,
         p = p.offset(needle_len as isize);
         result_len = result_len.wrapping_add(crate::src::cstr::strlen(replacement).wrapping_sub(needle_len));
     }
-    result = malloc(result_len) as *mut ::core::ffi::c_char;
+    result = crate::src::cstr::malloc(result_len) as *mut ::core::ffi::c_char;
     if result.is_null() {
         I_Error(g, &::std::format!("M_StringReplace: Failed to allocate new string"));
         return ::core::ptr::null_mut::<::core::ffi::c_char>();
@@ -281,7 +279,7 @@ pub unsafe extern "C" fn M_StringJoin(g: &mut GameState,
         }
         result_len = result_len.wrapping_add(crate::src::cstr::strlen(v));
     }
-    result = malloc(result_len) as *mut ::core::ffi::c_char;
+    result = crate::src::cstr::malloc(result_len) as *mut ::core::ffi::c_char;
     if result.is_null() {
         I_Error(g, &::std::format!("M_StringJoin: Failed to allocate new string."));
         return ::core::ptr::null_mut::<::core::ffi::c_char>();

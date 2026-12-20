@@ -4,7 +4,6 @@ use crate::src::sha1::{SHA1_Final, SHA1_Init, SHA1_UpdateInt32, SHA1_UpdateStrin
 use crate::src::w_wad::{numlumps};
 use crate::src::game::{GameState};
 extern "C" {
-    fn realloc(__ptr: *mut ::core::ffi::c_void, __size: size_t) -> *mut ::core::ffi::c_void;
 }
 unsafe extern "C" fn GetFileNumber(g: &mut GameState, mut handle: *mut wad_file_t) -> ::core::ffi::c_int {
     let mut i: ::core::ffi::c_int = 0;
@@ -16,7 +15,7 @@ unsafe extern "C" fn GetFileNumber(g: &mut GameState, mut handle: *mut wad_file_
         }
         i += 1;
     }
-    g.w_checksum.open_wadfiles = realloc(
+    g.w_checksum.open_wadfiles = crate::src::cstr::realloc(
         g.w_checksum.open_wadfiles as *mut ::core::ffi::c_void,
         (::core::mem::size_of::<*mut wad_file_t>() as size_t)
             .wrapping_mul((g.w_checksum.num_open_wadfiles + 1 as ::core::ffi::c_int) as size_t),

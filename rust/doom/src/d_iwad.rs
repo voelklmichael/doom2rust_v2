@@ -4,9 +4,6 @@ use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::m_misc::{M_FileExists, M_StringJoin};
 use crate::src::game::{GameState};
 extern "C" {
-    fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
-    fn free(__ptr: *mut ::core::ffi::c_void);
-    fn strdup(__s: *const ::core::ffi::c_char) -> *mut ::core::ffi::c_char;
 }
 unsafe extern "C" fn AddIWADDir(g: &mut GameState, mut dir: *mut ::core::ffi::c_char) {
     if g.d_iwad.num_iwad_dirs < MAX_IWAD_DIRS {
@@ -40,10 +37,10 @@ unsafe extern "C" fn CheckDirectoryHasIWAD(g: &mut GameState,
 ) -> *mut ::core::ffi::c_char {
     let mut filename: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     if DirIsFile(dir, iwadname) != 0 && M_FileExists(dir) != 0 {
-        return strdup(dir);
+        return crate::src::cstr::strdup(dir);
     }
     if crate::src::cstr::strcmp(dir, b".\0" as *const u8 as *const ::core::ffi::c_char) == 0 {
-        filename = strdup(iwadname);
+        filename = crate::src::cstr::strdup(iwadname);
     } else {
         filename = M_StringJoin(g, dir, DIR_SEPARATOR_S.as_ptr(), iwadname, NULL);
     }
@@ -51,7 +48,7 @@ unsafe extern "C" fn CheckDirectoryHasIWAD(g: &mut GameState,
     if M_FileExists(filename) != 0 {
         return filename;
     }
-    free(filename as *mut ::core::ffi::c_void);
+    crate::src::cstr::free(filename as *mut ::core::ffi::c_void);
     return ::core::ptr::null_mut::<::core::ffi::c_char>();
 }
 unsafe extern "C" fn SearchDirectoryForIWAD(g: &mut GameState, 
@@ -125,13 +122,13 @@ pub unsafe extern "C" fn D_FindWADByName(g: &mut GameState,
     i = 0 as ::core::ffi::c_int;
     while i < g.d_iwad.num_iwad_dirs {
         if DirIsFile(g.d_iwad.iwad_dirs[i as usize], name) != 0 && M_FileExists(g.d_iwad.iwad_dirs[i as usize]) != 0 {
-            return strdup(g.d_iwad.iwad_dirs[i as usize]);
+            return crate::src::cstr::strdup(g.d_iwad.iwad_dirs[i as usize]);
         }
         path = M_StringJoin(g.alias(), g.d_iwad.iwad_dirs[i as usize], DIR_SEPARATOR_S.as_ptr(), name, NULL);
         if M_FileExists(path) != 0 {
             return path;
         }
-        free(path as *mut ::core::ffi::c_void);
+        crate::src::cstr::free(path as *mut ::core::ffi::c_void);
         i += 1;
     }
     return ::core::ptr::null_mut::<::core::ffi::c_char>();
@@ -186,7 +183,7 @@ pub unsafe extern "C" fn D_FindAllIWADs(g: &mut GameState, mut mask: ::core::ffi
     let mut result_len: ::core::ffi::c_int = 0;
     let mut filename: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     let mut i: ::core::ffi::c_int = 0;
-    result = malloc(
+    result = crate::src::cstr::malloc(
         (::core::mem::size_of::<*mut iwad_t>() as size_t).wrapping_mul(
             (::core::mem::size_of::<[iwad_t; 14]>() as size_t)
                 .wrapping_div(::core::mem::size_of::<iwad_t>() as size_t)

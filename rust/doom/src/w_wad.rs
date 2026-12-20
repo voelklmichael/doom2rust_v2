@@ -8,8 +8,6 @@ use crate::src::w_file::{W_OpenFile, W_Read};
 use crate::src::z_zone::{Z_ChangeTag2, Z_ChangeUser, Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
 extern "C" {
-    fn calloc(__nmemb: size_t, __size: size_t) -> *mut ::core::ffi::c_void;
-    fn free(__ptr: *mut ::core::ffi::c_void);
 }
 #[no_mangle]
 pub static mut numlumps: ::core::ffi::c_uint = 0 as ::core::ffi::c_uint;
@@ -30,7 +28,7 @@ pub unsafe extern "C" fn W_LumpNameHash(mut s: *const ::core::ffi::c_char) -> ::
 unsafe extern "C" fn ExtendLumpInfo(g: &mut GameState, mut newnumlumps: ::core::ffi::c_int) {
     let mut newlumpinfo: *mut lumpinfo_t = ::core::ptr::null_mut::<lumpinfo_t>();
     let mut i: ::core::ffi::c_uint = 0;
-    newlumpinfo = calloc(
+    newlumpinfo = crate::src::cstr::calloc(
         newnumlumps as size_t,
         ::core::mem::size_of::<lumpinfo_t>() as size_t,
     ) as *mut lumpinfo_t;
@@ -55,7 +53,7 @@ unsafe extern "C" fn ExtendLumpInfo(g: &mut GameState, mut newnumlumps: ::core::
         }
         i = i.wrapping_add(1);
     }
-    free(g.w_wad.lumpinfo as *mut ::core::ffi::c_void);
+    crate::src::cstr::free(g.w_wad.lumpinfo as *mut ::core::ffi::c_void);
     g.w_wad.lumpinfo = newlumpinfo;
     numlumps = newnumlumps as ::core::ffi::c_uint;
 }
