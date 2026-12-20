@@ -282,3 +282,26 @@ pub unsafe fn copy_str(dst: *mut c_char, s: &str, n: usize) {
     ::core::ptr::copy_nonoverlapping(s.as_ptr(), dst as *mut u8, k);
     *dst.add(k) = 0;
 }
+
+static INTERNED: ::std::sync::Mutex<::std::collections::BTreeSet<&'static str>> =
+    ::std::sync::Mutex::new(::std::collections::BTreeSet::new());
+/// Return a `&'static str` equal to `s`; each distinct string is leaked at most once
+/// (used for the rare dynamic player messages, which `player_t.message` stores by reference).
+pub fn intern(s: &str) -> &'static str {
+    let mut set = INTERNED.lock().unwrap();
+    if let Some(&e) = set.get(s) {
+        return e;
+    }
+    let e: &'static str = Box::leak(s.to_string().into_boxed_str());
+    set.insert(e);
+    e
+}
+
+/// `s` truncated to at most `n` bytes (on a char boundary).
+pub fn trunc(s: &str, n: usize) -> &str {
+    let mut k = s.len().min(n);
+    while !s.is_char_boundary(k) {
+        k -= 1;
+    }
+    &s[..k]
+}

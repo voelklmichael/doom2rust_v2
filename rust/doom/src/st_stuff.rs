@@ -219,9 +219,8 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                 (*g.st_stuff.plyr).message = Some("... doesn't suck - GM");
             } else if cht_CheckCheat(&raw mut g.st_stuff.cheat_mypos, (*ev).data2 as ::core::ffi::c_char) != 0
             {
-                static mut buf_0: [::core::ffi::c_char; 52] = [0; 52];
-                crate::src::m_misc::M_snprintf_str(&raw mut buf_0 as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 52]>() as size_t, &::std::format!("ang=0x{:x};x,y=(0x{:x},0x{:x})", (*g.g_game.players[g.g_game.consoleplayer as usize].mo).angle, (*g.g_game.players[g.g_game.consoleplayer as usize].mo).x, (*g.g_game.players[g.g_game.consoleplayer as usize].mo).y));
-                (*g.st_stuff.plyr).message = Some(crate::src::cstr::as_str(&raw mut buf_0 as *mut ::core::ffi::c_char));
+                let buf_0 = ::std::format!("ang=0x{:x};x,y=(0x{:x},0x{:x})", (*g.g_game.players[g.g_game.consoleplayer as usize].mo).angle, (*g.g_game.players[g.g_game.consoleplayer as usize].mo).x, (*g.g_game.players[g.g_game.consoleplayer as usize].mo).y);
+                (*g.st_stuff.plyr).message = Some(crate::src::cstr::intern(&buf_0));
             }
         }
         if g.g_game.netgame == 0

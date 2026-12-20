@@ -9,20 +9,11 @@ use crate::src::w_checksum::{W_Checksum};
 use crate::src::w_wad::{W_CheckNumForName};
 use crate::src::game::{GameState};
 unsafe extern "C" fn PlayerQuitGame(g: &mut GameState, mut player: *mut player_t) {
-    static mut exitmsg: [::core::ffi::c_char; 80] = [0; 80];
-    let mut player_num: ::core::ffi::c_uint = 0;
-    player_num = player.offset_from(&raw mut g.g_game.players as *mut player_t) as ::core::ffi::c_long
-        as ::core::ffi::c_uint;
-    M_StringCopy(
-        &raw mut exitmsg as *mut ::core::ffi::c_char,
-        b"Player 1 left the game\0" as *const u8 as *const ::core::ffi::c_char,
-        ::core::mem::size_of::<[::core::ffi::c_char; 80]>() as size_t,
-    );
-    exitmsg[7 as ::core::ffi::c_int as usize] =
-        (exitmsg[7 as ::core::ffi::c_int as usize] as ::core::ffi::c_uint).wrapping_add(player_num)
-            as ::core::ffi::c_char as ::core::ffi::c_char;
+    let player_num: ::core::ffi::c_uint =
+        player.offset_from(&raw mut g.g_game.players as *mut player_t) as ::core::ffi::c_long as ::core::ffi::c_uint;
+    let exitmsg = ::std::format!("Player {} left the game", ((b'1' as ::core::ffi::c_uint).wrapping_add(player_num) as u8) as char);
     g.g_game.playeringame[player_num as usize] = false_0 as boolean;
-    g.g_game.players[g.g_game.consoleplayer as usize].message = Some(crate::src::cstr::as_str(&raw mut exitmsg as *mut ::core::ffi::c_char));
+    g.g_game.players[g.g_game.consoleplayer as usize].message = Some(crate::src::cstr::intern(&exitmsg));
     if g.g_game.demorecording != 0 {
         G_CheckDemoStatus(g);
     }
