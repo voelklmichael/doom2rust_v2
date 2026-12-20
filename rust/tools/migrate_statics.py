@@ -180,6 +180,12 @@ def main():
             if ed and p != mpath: extdel.append((p, n, ed))
             for k, s, a, b in toks:
                 if k == 'str' and re.search(r'\{%s[}:]' % n, s): refuse(n, 'format interpolation in ' + p.name)
+        inner = []   # innermost open bracket (text) before each token
+        stack = []
+        for k, s, a, b in toks:
+            inner.append(stack[-1] if stack else '')
+            if k == 'op' and s in '([{': stack.append(s)
+            elif k == 'op' and s in ')]}' and stack: stack.pop()
         for i, (k, s, a, b) in enumerate(toks):
             if k != 'id' or s not in sc: continue
             prev = toks[i - 1] if i else None
@@ -193,6 +199,7 @@ def main():
                     edits[p].append((toks[i - 6][2], b, 'GAME.%s.%s' % (mod, s))); needs_game.add(p)
                     if any(x <= a < y for x, y in inits): refuse(s, 'used in static initialiser in ' + p.name)
                 continue
+            if nxt and nxt[1] == ':' and inner[i] == '{' and prev and prev[1] in ('{', ',', 'pub'): continue   # struct field key
             if nxt and nxt[1] == ':' : refuse(s, 'binding/field `%s:` in %s' % (s, p.name)); continue
             if nxt and nxt[1] == '@': refuse(s, 'pattern binding in ' + p.name); continue
             if prev and prev[1] in ('mut', 'const') and i >= 2 and toks[i - 2][1] in ('&', 'raw', '&&'): prev = None
@@ -224,13 +231,22 @@ def main():
                 edits[p].append((a, b, new))
         # state struct
         cm = camel(mod) + 'State'
-        s = '\npub struct %s {\n' % cm
-        for d in moved: s += '    pub %s: %s,\n' % (d['name'], d['ty'])
-        s += '}\nimpl %s {\n    pub const fn new() -> Self {\n        Self {\n' % cm
-        for d in moved: s += '            %s: %s,\n' % (d['name'], d['init'])
-        s += '        }\n    }\n}\n'
-        if not mtext.endswith('\n'): s = '\n' + s
-        edits[mpath].append((len(mtext), len(mtext), s))
+        ex = re.search(r'pub struct %s \{\n(.*?)\}\nimpl %s \{\n    pub const fn new\(\) -> Self \{\n        Self \{\n(.*?)        \}\n    \}\n\}\n' % (cm, cm), mtext, re.S)
+        if ex:
+            blk = 'pub struct %s {\n%s' % (cm, ex.group(1)) + ''.join('    pub %s: %s,\n' % (d['name'], d['ty']) for d in moved)
+            blk += '}\nimpl %s {\n    pub const fn new() -> Self {\n        Self {\n%s' % (cm, ex.group(2))
+            blk += ''.join('            %s: %s,\n' % (d['name'], d['init']) for d in moved) + '        }\n    }\n}\n'
+            edits[mpath].append((ex.start(), ex.end(), blk))
+            s = None
+        else:
+          s = '\npub struct %s {\n' % cm
+        if s is not None:
+            for d in moved: s += '    pub %s: %s,\n' % (d['name'], d['ty'])
+            s += '}\nimpl %s {\n    pub const fn new() -> Self {\n        Self {\n' % cm
+            for d in moved: s += '            %s: %s,\n' % (d['name'], d['init'])
+            s += '        }\n    }\n}\n'
+            if not mtext.endswith('\n'): s = '\n' + s
+            edits[mpath].append((len(mtext), len(mtext), s))
         needs_game.add(mpath) if any(e[2].startswith('GAME.') for e in edits[mpath]) else None
         out = {}
         for p, es in edits.items():

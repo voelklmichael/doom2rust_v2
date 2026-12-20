@@ -22,113 +22,6 @@ extern "C" {
         __s2: *const ::core::ffi::c_char,
     ) -> ::core::ffi::c_int;
 }
-static mut iwads: [iwad_t; 14] = [
-    iwad_t {
-        name: b"doom2.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        mission: doom2,
-        mode: commercial,
-        description: b"Doom II\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-    },
-    iwad_t {
-        name: b"plutonia.wad\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        mission: pack_plut,
-        mode: commercial,
-        description: b"Final Doom: Plutonia Experiment\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-    },
-    iwad_t {
-        name: b"tnt.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        mission: pack_tnt,
-        mode: commercial,
-        description: b"Final Doom: TNT: Evilution\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-    },
-    iwad_t {
-        name: b"doom.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        mission: doom,
-        mode: retail,
-        description: b"Doom\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-    },
-    iwad_t {
-        name: b"doom1.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        mission: doom,
-        mode: shareware,
-        description: b"Doom Shareware\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-    },
-    iwad_t {
-        name: b"chex.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        mission: pack_chex,
-        mode: shareware,
-        description: b"Chex Quest\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-    },
-    iwad_t {
-        name: b"hacx.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        mission: pack_hacx,
-        mode: commercial,
-        description: b"Hacx\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-    },
-    iwad_t {
-        name: b"freedm.wad\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        mission: doom2,
-        mode: commercial,
-        description: b"FreeDM\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-    },
-    iwad_t {
-        name: b"freedoom2.wad\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        mission: doom2,
-        mode: commercial,
-        description: b"Freedoom: Phase 2\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-    },
-    iwad_t {
-        name: b"freedoom1.wad\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        mission: doom,
-        mode: retail,
-        description: b"Freedoom: Phase 1\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-    },
-    iwad_t {
-        name: b"heretic.wad\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        mission: heretic,
-        mode: retail,
-        description: b"Heretic\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-    },
-    iwad_t {
-        name: b"heretic1.wad\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        mission: heretic,
-        mode: shareware,
-        description: b"Heretic Shareware\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-    },
-    iwad_t {
-        name: b"hexen.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        mission: hexen,
-        mode: commercial,
-        description: b"Hexen\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-    },
-    iwad_t {
-        name: b"strife1.wad\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        mission: strife,
-        mode: commercial,
-        description: b"Strife\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-    },
-];
 unsafe extern "C" fn AddIWADDir(mut dir: *mut ::core::ffi::c_char) {
     if GAME.d_iwad.num_iwad_dirs < MAX_IWAD_DIRS {
         GAME.d_iwad.iwad_dirs[GAME.d_iwad.num_iwad_dirs as usize] = dir;
@@ -190,12 +83,12 @@ unsafe extern "C" fn SearchDirectoryForIWAD(
         < (::core::mem::size_of::<[iwad_t; 14]>() as usize)
             .wrapping_div(::core::mem::size_of::<iwad_t>() as usize)
     {
-        if !((1 as ::core::ffi::c_int) << iwads[i as usize].mission as ::core::ffi::c_uint & mask
+        if !((1 as ::core::ffi::c_int) << GAME.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint & mask
             == 0 as ::core::ffi::c_int)
         {
-            filename = CheckDirectoryHasIWAD(dir, iwads[i as usize].name);
+            filename = CheckDirectoryHasIWAD(dir, GAME.d_iwad.iwads[i as usize].name);
             if !filename.is_null() {
-                *mission = iwads[i as usize].mission;
+                *mission = GAME.d_iwad.iwads[i as usize].mission;
                 return filename;
             }
         }
@@ -220,11 +113,11 @@ unsafe extern "C" fn IdentifyIWADByName(
         < (::core::mem::size_of::<[iwad_t; 14]>() as usize)
             .wrapping_div(::core::mem::size_of::<iwad_t>() as usize)
     {
-        if !((1 as ::core::ffi::c_int) << iwads[i as usize].mission as ::core::ffi::c_uint & mask
+        if !((1 as ::core::ffi::c_int) << GAME.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint & mask
             == 0 as ::core::ffi::c_int)
         {
-            if strcasecmp(name, iwads[i as usize].name) == 0 {
-                mission = iwads[i as usize].mission;
+            if strcasecmp(name, GAME.d_iwad.iwads[i as usize].name) == 0 {
+                mission = GAME.d_iwad.iwads[i as usize].mission;
                 break;
             }
         }
@@ -330,13 +223,13 @@ pub unsafe extern "C" fn D_FindAllIWADs(mut mask: ::core::ffi::c_int) -> *mut *c
         < (::core::mem::size_of::<[iwad_t; 14]>() as usize)
             .wrapping_div(::core::mem::size_of::<iwad_t>() as usize)
     {
-        if !((1 as ::core::ffi::c_int) << iwads[i as usize].mission as ::core::ffi::c_uint & mask
+        if !((1 as ::core::ffi::c_int) << GAME.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint & mask
             == 0 as ::core::ffi::c_int)
         {
-            filename = D_FindWADByName(iwads[i as usize].name);
+            filename = D_FindWADByName(GAME.d_iwad.iwads[i as usize].name);
             if !filename.is_null() {
                 let ref mut fresh0 = *result.offset(result_len as isize);
-                *fresh0 = (&raw const iwads as *const iwad_t).offset(i as isize) as *const iwad_t;
+                *fresh0 = (&raw const GAME.d_iwad.iwads as *const iwad_t).offset(i as isize) as *const iwad_t;
                 result_len += 1;
             }
         }
@@ -356,8 +249,8 @@ pub unsafe extern "C" fn D_SaveGameIWADName(
         < (::core::mem::size_of::<[iwad_t; 14]>() as usize)
             .wrapping_div(::core::mem::size_of::<iwad_t>() as usize)
     {
-        if gamemission as ::core::ffi::c_uint == iwads[i as usize].mission as ::core::ffi::c_uint {
-            return iwads[i as usize].name;
+        if gamemission as ::core::ffi::c_uint == GAME.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint {
+            return GAME.d_iwad.iwads[i as usize].name;
         }
         i = i.wrapping_add(1);
     }
@@ -374,10 +267,10 @@ pub unsafe extern "C" fn D_SuggestIWADName(
         < (::core::mem::size_of::<[iwad_t; 14]>() as usize)
             .wrapping_div(::core::mem::size_of::<iwad_t>() as usize)
     {
-        if iwads[i as usize].mission as ::core::ffi::c_uint == mission as ::core::ffi::c_uint
-            && iwads[i as usize].mode as ::core::ffi::c_uint == mode as ::core::ffi::c_uint
+        if GAME.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint == mission as ::core::ffi::c_uint
+            && GAME.d_iwad.iwads[i as usize].mode as ::core::ffi::c_uint == mode as ::core::ffi::c_uint
         {
-            return iwads[i as usize].name;
+            return GAME.d_iwad.iwads[i as usize].name;
         }
         i += 1;
     }
@@ -394,12 +287,12 @@ pub unsafe extern "C" fn D_SuggestGameName(
         < (::core::mem::size_of::<[iwad_t; 14]>() as usize)
             .wrapping_div(::core::mem::size_of::<iwad_t>() as usize)
     {
-        if iwads[i as usize].mission as ::core::ffi::c_uint == mission as ::core::ffi::c_uint
+        if GAME.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint == mission as ::core::ffi::c_uint
             && (mode as ::core::ffi::c_uint
                 == indetermined as ::core::ffi::c_int as ::core::ffi::c_uint
-                || iwads[i as usize].mode as ::core::ffi::c_uint == mode as ::core::ffi::c_uint)
+                || GAME.d_iwad.iwads[i as usize].mode as ::core::ffi::c_uint == mode as ::core::ffi::c_uint)
         {
-            return iwads[i as usize].description;
+            return GAME.d_iwad.iwads[i as usize].description;
         }
         i += 1;
     }
@@ -411,6 +304,7 @@ pub struct DIwadState {
     pub iwad_dirs_built: boolean,
     pub iwad_dirs: [*mut ::core::ffi::c_char; 128],
     pub num_iwad_dirs: ::core::ffi::c_int,
+    pub iwads: [iwad_t; 14],
 }
 impl DIwadState {
     pub const fn new() -> Self {
@@ -418,6 +312,113 @@ impl DIwadState {
             iwad_dirs_built: false_0 as boolean,
             iwad_dirs: [::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char; 128],
             num_iwad_dirs: 0 as ::core::ffi::c_int,
+            iwads: [
+    iwad_t {
+        name: b"doom2.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        mission: doom2,
+        mode: commercial,
+        description: b"Doom II\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+    },
+    iwad_t {
+        name: b"plutonia.wad\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        mission: pack_plut,
+        mode: commercial,
+        description: b"Final Doom: Plutonia Experiment\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+    },
+    iwad_t {
+        name: b"tnt.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        mission: pack_tnt,
+        mode: commercial,
+        description: b"Final Doom: TNT: Evilution\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+    },
+    iwad_t {
+        name: b"doom.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        mission: doom,
+        mode: retail,
+        description: b"Doom\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+    },
+    iwad_t {
+        name: b"doom1.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        mission: doom,
+        mode: shareware,
+        description: b"Doom Shareware\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+    },
+    iwad_t {
+        name: b"chex.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        mission: pack_chex,
+        mode: shareware,
+        description: b"Chex Quest\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+    },
+    iwad_t {
+        name: b"hacx.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        mission: pack_hacx,
+        mode: commercial,
+        description: b"Hacx\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+    },
+    iwad_t {
+        name: b"freedm.wad\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        mission: doom2,
+        mode: commercial,
+        description: b"FreeDM\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+    },
+    iwad_t {
+        name: b"freedoom2.wad\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        mission: doom2,
+        mode: commercial,
+        description: b"Freedoom: Phase 2\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+    },
+    iwad_t {
+        name: b"freedoom1.wad\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        mission: doom,
+        mode: retail,
+        description: b"Freedoom: Phase 1\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+    },
+    iwad_t {
+        name: b"heretic.wad\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        mission: heretic,
+        mode: retail,
+        description: b"Heretic\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+    },
+    iwad_t {
+        name: b"heretic1.wad\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        mission: heretic,
+        mode: shareware,
+        description: b"Heretic Shareware\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+    },
+    iwad_t {
+        name: b"hexen.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        mission: hexen,
+        mode: commercial,
+        description: b"Hexen\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+    },
+    iwad_t {
+        name: b"strife1.wad\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        mission: strife,
+        mode: commercial,
+        description: b"Strife\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+    },
+],
         }
     }
 }
