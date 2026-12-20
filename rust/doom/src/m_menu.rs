@@ -8,7 +8,7 @@ use crate::src::i_video::{I_SetPalette};
 use crate::src::m_misc::{M_StringCopy};
 use crate::src::p_saveg::{P_SaveGameFile};
 use crate::src::r_main::{R_SetViewSize};
-use crate::src::s_sound::{S_SetMusicVolume, S_SetSfxVolume, S_StartSound, musicVolume, sfxVolume};
+use crate::src::s_sound::{S_SetMusicVolume, S_SetSfxVolume, S_StartSound};
 use crate::src::v_video::{V_DrawPatchDirect};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::GAME;
@@ -862,14 +862,14 @@ pub unsafe extern "C" fn M_DrawSound() {
         SoundDef.y as ::core::ffi::c_int
             + LINEHEIGHT * (sfx_vol as ::core::ffi::c_int + 1 as ::core::ffi::c_int),
         16 as ::core::ffi::c_int,
-        sfxVolume,
+        GAME.s_sound.sfxVolume,
     );
     M_DrawThermo(
         SoundDef.x as ::core::ffi::c_int,
         SoundDef.y as ::core::ffi::c_int
             + LINEHEIGHT * (music_vol as ::core::ffi::c_int + 1 as ::core::ffi::c_int),
         16 as ::core::ffi::c_int,
-        musicVolume,
+        GAME.s_sound.musicVolume,
     );
 }
 #[no_mangle]
@@ -880,35 +880,35 @@ pub unsafe extern "C" fn M_Sound(mut choice: ::core::ffi::c_int) {
 pub unsafe extern "C" fn M_SfxVol(mut choice: ::core::ffi::c_int) {
     match choice {
         0 => {
-            if sfxVolume != 0 {
-                sfxVolume -= 1;
+            if GAME.s_sound.sfxVolume != 0 {
+                GAME.s_sound.sfxVolume -= 1;
             }
         }
         1 => {
-            if sfxVolume < 15 as ::core::ffi::c_int {
-                sfxVolume += 1;
+            if GAME.s_sound.sfxVolume < 15 as ::core::ffi::c_int {
+                GAME.s_sound.sfxVolume += 1;
             }
         }
         _ => {}
     }
-    S_SetSfxVolume(sfxVolume * 8 as ::core::ffi::c_int);
+    S_SetSfxVolume(GAME.s_sound.sfxVolume * 8 as ::core::ffi::c_int);
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_MusicVol(mut choice: ::core::ffi::c_int) {
     match choice {
         0 => {
-            if musicVolume != 0 {
-                musicVolume -= 1;
+            if GAME.s_sound.musicVolume != 0 {
+                GAME.s_sound.musicVolume -= 1;
             }
         }
         1 => {
-            if musicVolume < 15 as ::core::ffi::c_int {
-                musicVolume += 1;
+            if GAME.s_sound.musicVolume < 15 as ::core::ffi::c_int {
+                GAME.s_sound.musicVolume += 1;
             }
         }
         _ => {}
     }
-    S_SetMusicVolume(musicVolume * 8 as ::core::ffi::c_int);
+    S_SetMusicVolume(GAME.s_sound.musicVolume * 8 as ::core::ffi::c_int);
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_DrawMainMenu() {

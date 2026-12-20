@@ -62,6 +62,7 @@ use crate::src::doomstat::DoomstatState;
 use crate::src::r_main::RMainState;
 use crate::src::g_game::GGameState;
 use crate::src::p_setup::PSetupState;
+use crate::src::s_sound::SSoundState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -126,6 +127,7 @@ pub struct GameState {
     pub r_main: RMainState,
     pub g_game: GGameState,
     pub p_setup: PSetupState,
+    pub s_sound: SSoundState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -192,6 +194,7 @@ impl GameState {
             r_main: RMainState::new(),
             g_game: GGameState::new(),
             p_setup: PSetupState::new(),
+            s_sound: SSoundState::new(),
         }
     }
 }
