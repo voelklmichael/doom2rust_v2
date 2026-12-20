@@ -573,7 +573,6 @@ unsafe extern "C" fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut facenum: ::core::ffi::c_int = 0;
-    let mut namebuf: [::core::ffi::c_char; 9] = [0; 9];
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
         let namebuf_s: String = ::std::format!("STTNUM{}", i);

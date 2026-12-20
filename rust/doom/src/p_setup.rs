@@ -735,7 +735,6 @@ pub unsafe extern "C" fn P_SetupLevel(g: &mut GameState,
     mut skill: skill_t,
 ) {
     let mut i: ::core::ffi::c_int = 0;
-    let mut lumpname: [::core::ffi::c_char; 9] = [0; 9];
     let mut lumpnum: ::core::ffi::c_int = 0;
     g.g_game.wminfo.maxfrags = 0 as ::core::ffi::c_int;
     g.g_game.totalsecret = g.g_game.wminfo.maxfrags;

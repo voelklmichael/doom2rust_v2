@@ -232,7 +232,6 @@ pub unsafe extern "C" fn AM_initVariables(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn AM_loadPics(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    let mut namebuf: [::core::ffi::c_char; 9] = [0; 9];
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
         let namebuf_s: String = ::std::format!("AMMNUM{}", i);
@@ -243,7 +242,6 @@ pub unsafe extern "C" fn AM_loadPics(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn AM_unloadPics(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    let mut namebuf: [::core::ffi::c_char; 9] = [0; 9];
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
         let namebuf_s: String = ::std::format!("AMMNUM{}", i);

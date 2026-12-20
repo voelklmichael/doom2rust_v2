@@ -525,7 +525,6 @@ pub unsafe extern "C" fn F_BunnyScroll(g: &mut GameState) {
     let mut x: ::core::ffi::c_int = 0;
     let mut p1: *mut patch_t = ::core::ptr::null_mut::<patch_t>();
     let mut p2: *mut patch_t = ::core::ptr::null_mut::<patch_t>();
-    let mut name: [::core::ffi::c_char; 10] = [0; 10];
     let mut stage: ::core::ffi::c_int = 0;
     static mut laststage: ::core::ffi::c_int = 0;
     p1 = W_CacheLumpName(g, "PFUB2", PU_LEVEL as ::core::ffi::c_int) as *mut patch_t;
