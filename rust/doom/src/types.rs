@@ -54,12 +54,12 @@ pub struct event_t {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct cheatseq_t {
-    pub sequence: [::core::ffi::c_char; 25],
+    pub sequence: [u8; 25],
     pub sequence_len: size_t,
     pub parameter_chars: ::core::ffi::c_int,
     pub chars_read: size_t,
     pub param_chars_read: ::core::ffi::c_int,
-    pub parameter_buf: [::core::ffi::c_char; 5],
+    pub parameter_buf: [u8; 5],
 }
 pub type fixed_t = ::core::ffi::c_int;
 pub type angle_t = ::core::ffi::c_uint;
