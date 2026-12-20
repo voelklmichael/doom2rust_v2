@@ -56,7 +56,7 @@ unsafe extern "C" fn ExtendLumpInfo(g: &mut GameState, mut newnumlumps: ::core::
     numlumps = newnumlumps as ::core::ffi::c_uint;
 }
 #[no_mangle]
-pub unsafe extern "C" fn W_AddFile(g: &mut GameState, mut filename: *mut ::core::ffi::c_char) -> *mut wad_file_t {
+pub unsafe fn W_AddFile(g: &mut GameState, filename: &str) -> *mut wad_file_t {
     let mut header: wadinfo_t = wadinfo_t {
         identification: [0; 4],
         numlumps: 0,
@@ -72,17 +72,11 @@ pub unsafe extern "C" fn W_AddFile(g: &mut GameState, mut filename: *mut ::core:
     let mut newnumlumps: ::core::ffi::c_int = 0;
     wad_file = W_OpenFile(g, filename);
     if wad_file.is_null() {
-        ::std::print!(" couldn't open {}\n", ::std::ffi::CStr::from_ptr(filename).to_string_lossy());
+        ::std::print!(" couldn't open {}\n", filename);
         return ::core::ptr::null_mut::<wad_file_t>();
     }
     newnumlumps = numlumps as ::core::ffi::c_int;
-    if crate::src::cstr::strcasecmp(
-        filename
-            .offset(crate::src::cstr::strlen(filename) as isize)
-            .offset(-(3 as ::core::ffi::c_int as isize)),
-        b"wad\0" as *const u8 as *const ::core::ffi::c_char,
-    ) != 0
-    {
+    if !(filename.len() >= 3 && filename.as_bytes()[filename.len() - 3..].eq_ignore_ascii_case(b"wad")) {
         fileinfo = Z_Malloc(g, 
             ::core::mem::size_of::<filelump_t>() as ::core::ffi::c_int,
             PU_STATIC as ::core::ffi::c_int,
@@ -90,10 +84,7 @@ pub unsafe extern "C" fn W_AddFile(g: &mut GameState, mut filename: *mut ::core:
         ) as *mut filelump_t;
         (*fileinfo).filepos = 0 as ::core::ffi::c_int;
         (*fileinfo).size = (*wad_file).length as ::core::ffi::c_int;
-        M_ExtractFileBase(
-            filename,
-            &raw mut (*fileinfo).name as *mut ::core::ffi::c_char,
-        );
+        M_ExtractFileBase(filename, &mut (*fileinfo).name);
         newnumlumps += 1;
     } else {
         W_Read(g, 
@@ -114,7 +105,7 @@ pub unsafe extern "C" fn W_AddFile(g: &mut GameState, mut filename: *mut ::core:
                 4 as size_t,
             ) != 0
             {
-                I_Error(g, &::std::format!("Wad file {} doesn't have IWAD or PWAD id\n", ::std::ffi::CStr::from_ptr(filename).to_string_lossy()));
+                I_Error(g, &::std::format!("Wad file {} doesn't have IWAD or PWAD id\n", filename));
             }
         }
         header.numlumps = header.numlumps;

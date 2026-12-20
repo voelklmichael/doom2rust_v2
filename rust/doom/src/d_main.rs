@@ -17,7 +17,7 @@ use crate::src::i_video::{I_CheckIsScreensaver, I_DisplayFPSDots, I_EnableLoadin
 use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs};
 use crate::src::m_config::{M_GetSaveGameDir, M_LoadDefaults, M_SaveDefaults, M_SetConfigDir, M_SetConfigFilenames};
 use crate::src::m_menu::{M_Drawer, M_Init, M_Responder};
-use crate::src::m_misc::{M_StringCopy, M_StringEndsWith};
+
 use crate::src::p_saveg::{P_SaveGameFile};
 use crate::src::p_setup::{P_Init};
 use crate::src::r_draw::{R_DrawViewBorder, R_FillBackScreen};
@@ -490,9 +490,9 @@ pub unsafe fn D_SetGameDescription(g: &mut GameState) {
         g.doomstat.gamedescription = "DOOM 2: TNT - Evilution";
     }
 }
-unsafe extern "C" fn D_AddFile(g: &mut GameState, mut filename: *mut ::core::ffi::c_char) -> boolean {
+unsafe fn D_AddFile(g: &mut GameState, filename: &str) -> boolean {
     let mut handle: *mut wad_file_t = ::core::ptr::null_mut::<wad_file_t>();
-    ::std::print!(" adding {}\n", ::std::ffi::CStr::from_ptr(filename).to_string_lossy());
+    ::std::print!(" adding {}\n", filename);
     handle = W_AddFile(g, filename);
     return (handle != NULL_0 as *mut wad_file_t) as ::core::ffi::c_int as boolean;
 }
@@ -590,8 +590,7 @@ unsafe extern "C" fn D_Endoom(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     let mut p: ::core::ffi::c_int = 0;
-    let mut file: [::core::ffi::c_char; 256] = [0; 256];
-    let mut demolumpname: [::core::ffi::c_char; 9] = [0; 9];
+    let mut demolumpname = String::new();
     I_AtExit(g, 
         Some(D_Endoom as unsafe extern "C" fn(&mut GameState) -> ()),
         false_0 as boolean,
@@ -657,16 +656,13 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         | (1 as ::core::ffi::c_int) << pack_hacx as ::core::ffi::c_int;
     let found = D_FindIWAD(g, iwad_mask, &mut mission);
     g.doomstat.gamemission = mission;
-    g.d_main.iwadfile = match found {
-        Some(f) => crate::src::cstr::leak_cstr(&f),
-        None => ::core::ptr::null_mut(),
-    };
-    if g.d_main.iwadfile.is_null() {
+    g.d_main.iwadfile = found.unwrap_or_default();
+    if g.d_main.iwadfile.is_empty() {
         I_Error(g, &::std::format!("Game mode indeterminate. No IWAD file was found. Try\nspecifying one with the '-iwad' command line parameter.\n"));
     }
     g.doomstat.modifiedgame = false_0 as boolean;
     ::std::print!("W_Init: Init WADfiles.\n");
-    D_AddFile(g.alias(), g.d_main.iwadfile);
+    { let iwad = g.d_main.iwadfile.clone(); D_AddFile(g, &iwad); }
     W_CheckCorrectIWAD(g, doom);
     D_IdentifyVersion(g);
     InitGameVersion(g);
@@ -681,35 +677,15 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         p = M_CheckParmWithArgs(g, "-timedemo", 1 as ::core::ffi::c_int);
     }
     if p != 0 {
-        if M_StringEndsWith(
-            g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
-            b".lmp\0" as *const u8 as *const ::core::ffi::c_char,
-        ) != 0
-        {
-            M_StringCopy(
-                &raw mut file as *mut ::core::ffi::c_char,
-                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
-                ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t,
-            );
+        let arg = g.m_argv.args[(p + 1) as usize].clone();
+        let file = if arg.ends_with(".lmp") { arg.clone() } else { ::std::format!("{}.lmp", arg) };
+        if D_AddFile(g, &file) != 0 {
+            let l = &*g.w_wad.lumpinfo.offset(numlumps.wrapping_sub(1 as ::core::ffi::c_uint) as isize);
+            demolumpname = crate::src::cstr::as_str(&l.name as *const _ as *mut ::core::ffi::c_char).chars().take(8).collect();
         } else {
-            crate::src::m_misc::M_snprintf_str(&raw mut file as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t, &::std::format!("{}.lmp", ::std::ffi::CStr::from_ptr(g.m_argv.arg((p + 1 as ::core::ffi::c_int))).to_string_lossy()));
+            demolumpname = arg.chars().take(8).collect();
         }
-        if D_AddFile(g, &raw mut file as *mut ::core::ffi::c_char) != 0 {
-            M_StringCopy(
-                &raw mut demolumpname as *mut ::core::ffi::c_char,
-                &raw mut (*g.w_wad.lumpinfo
-                    .offset(numlumps.wrapping_sub(1 as ::core::ffi::c_uint) as isize))
-                .name as *mut ::core::ffi::c_char,
-                ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t,
-            );
-        } else {
-            M_StringCopy(
-                &raw mut demolumpname as *mut ::core::ffi::c_char,
-                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
-                ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t,
-            );
-        }
-        ::std::print!("Playing demo {}.\n", ::std::ffi::CStr::from_ptr(&raw mut file as *mut ::core::ffi::c_char).to_string_lossy());
+        ::std::print!("Playing demo {}.\n", file);
     }
     I_AtExit(g, 
         ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState) -> boolean>, atexit_func_t>(Some(
@@ -886,13 +862,13 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     p = M_CheckParmWithArgs(g, "-playdemo", 1 as ::core::ffi::c_int);
     if p != 0 {
         g.g_game.singledemo = true_0 as boolean;
-        G_DeferedPlayDemo(g, crate::src::cstr::as_str(&raw mut demolumpname as *mut ::core::ffi::c_char));
+        G_DeferedPlayDemo(g, &demolumpname);
         D_DoomLoop(g);
         return;
     }
     p = M_CheckParmWithArgs(g, "-timedemo", 1 as ::core::ffi::c_int);
     if p != 0 {
-        G_TimeDemo(g, crate::src::cstr::as_str(&raw mut demolumpname as *mut ::core::ffi::c_char));
+        G_TimeDemo(g, &demolumpname);
         D_DoomLoop(g);
         return;
     }
@@ -913,7 +889,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
 
 pub struct DMainState {
     pub savegamedir: String,
-    pub iwadfile: *mut ::core::ffi::c_char,
+    pub iwadfile: String,
     pub devparm: boolean,
     pub respawnparm: boolean,
     pub fastparm: boolean,
@@ -940,7 +916,7 @@ impl DMainState {
     pub const fn new() -> Self {
         Self {
             savegamedir: String::new(),
-            iwadfile: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+            iwadfile: String::new(),
             devparm: 0,
             respawnparm: 0,
             fastparm: 0,
