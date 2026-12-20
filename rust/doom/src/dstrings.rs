@@ -1,5 +1,12 @@
-#[no_mangle]
-pub static mut doom1_endmsg: [*mut ::core::ffi::c_char; 8] = [
+
+pub struct DstringsState {
+    pub doom1_endmsg: [*mut ::core::ffi::c_char; 8],
+    pub doom2_endmsg: [*mut ::core::ffi::c_char; 8],
+}
+impl DstringsState {
+    pub const fn new() -> Self {
+        Self {
+            doom1_endmsg: [
     b"are you sure you want to\nquit this great game?\0" as *const u8 as *const ::core::ffi::c_char
         as *mut ::core::ffi::c_char,
     b"please don't leave, there's more\ndemons to toast!\0" as *const u8
@@ -16,9 +23,8 @@ pub static mut doom1_endmsg: [*mut ::core::ffi::c_char; 8] = [
         as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     b"go ahead and leave. see if i care.\0" as *const u8 as *const ::core::ffi::c_char
         as *mut ::core::ffi::c_char,
-];
-#[no_mangle]
-pub static mut doom2_endmsg: [*mut ::core::ffi::c_char; 8] = [
+],
+            doom2_endmsg: [
     b"are you sure you want to\nquit this great game?\0" as *const u8 as *const ::core::ffi::c_char
         as *mut ::core::ffi::c_char,
     b"you want to quit?\nthen, thou hast lost an eighth!\0" as *const u8
@@ -35,4 +41,7 @@ pub static mut doom2_endmsg: [*mut ::core::ffi::c_char; 8] = [
         as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     b"you're lucky i don't smack\nyou for thinking about leaving.\0" as *const u8
         as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-];
+],
+        }
+    }
+}

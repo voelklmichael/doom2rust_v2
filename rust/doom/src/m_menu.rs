@@ -16,6 +16,7 @@ use crate::src::r_main::{R_SetViewSize};
 use crate::src::s_sound::{S_SetMusicVolume, S_SetSfxVolume, S_StartSound, musicVolume, sfxVolume};
 use crate::src::v_video::{V_DrawPatchDirect};
 use crate::src::w_wad::{W_CacheLumpName};
+use crate::src::game::GAME;
 extern "C" {
     fn __ctype_toupper_loc() -> *mut *const __int32_t;
     static mut stderr: *mut FILE;
@@ -46,8 +47,6 @@ extern "C" {
         __s2: *const ::core::ffi::c_char,
     ) -> ::core::ffi::c_int;
     fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
-    static mut doom1_endmsg: [*mut ::core::ffi::c_char; 0];
-    static mut doom2_endmsg: [*mut ::core::ffi::c_char; 0];
 }
 #[inline]
 unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int {
@@ -1308,9 +1307,9 @@ unsafe extern "C" fn M_SelectEndMessage() -> *mut ::core::ffi::c_char {
         })
     }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        endmsg = &raw mut doom1_endmsg as *mut *mut ::core::ffi::c_char;
+        endmsg = &raw mut GAME.dstrings.doom1_endmsg as *mut *mut ::core::ffi::c_char;
     } else {
-        endmsg = &raw mut doom2_endmsg as *mut *mut ::core::ffi::c_char;
+        endmsg = &raw mut GAME.dstrings.doom2_endmsg as *mut *mut ::core::ffi::c_char;
     }
     return *endmsg.offset((gametic % NUM_QUITMESSAGES) as isize);
 }
