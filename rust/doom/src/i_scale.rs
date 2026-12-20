@@ -2,16 +2,6 @@ use crate::types::*;
 use crate::src::m_argv::{M_CheckParm};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn I_InitScale(g: &mut GameState, 
-    mut _src_buffer: *mut byte,
-    mut _dest_buffer: *mut byte,
-    mut _dest_pitch: ::core::ffi::c_int,
-) {
-    g.i_scale.src_buffer = _src_buffer;
-    g.i_scale.dest_buffer = _dest_buffer;
-    g.i_scale.dest_pitch = _dest_pitch;
-}
 unsafe extern "C" fn I_Scale1x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,

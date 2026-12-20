@@ -161,10 +161,6 @@ pub unsafe extern "C" fn W_AddFile(g: &mut GameState, mut filename: *mut ::core:
     }
     return wad_file;
 }
-#[no_mangle]
-pub unsafe extern "C" fn W_NumLumps() -> ::core::ffi::c_int {
-    return numlumps as ::core::ffi::c_int;
-}
 /// strncasecmp(lump_name, name, 8) == 0 for a (possibly unterminated) 8 byte lump name.
 fn lumpname_matches(lump: &[::core::ffi::c_char; 8], name: &[u8]) -> bool {
     for i in 0..8 {

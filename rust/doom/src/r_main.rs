@@ -44,25 +44,6 @@ use crate::types::{
 };
 use crate::src::game::{GameState};
 #[no_mangle]
-pub unsafe extern "C" fn R_AddPointToBox(
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut box_0: *mut fixed_t,
-) {
-    if x < *box_0.offset(BOXLEFT as ::core::ffi::c_int as isize) {
-        *box_0.offset(BOXLEFT as ::core::ffi::c_int as isize) = x as fixed_t;
-    }
-    if x > *box_0.offset(BOXRIGHT as ::core::ffi::c_int as isize) {
-        *box_0.offset(BOXRIGHT as ::core::ffi::c_int as isize) = x as fixed_t;
-    }
-    if y < *box_0.offset(BOXBOTTOM as ::core::ffi::c_int as isize) {
-        *box_0.offset(BOXBOTTOM as ::core::ffi::c_int as isize) = y as fixed_t;
-    }
-    if y > *box_0.offset(BOXTOP as ::core::ffi::c_int as isize) {
-        *box_0.offset(BOXTOP as ::core::ffi::c_int as isize) = y as fixed_t;
-    }
-}
-#[no_mangle]
 pub unsafe extern "C" fn R_PointOnSide(
     mut x: fixed_t,
     mut y: fixed_t,

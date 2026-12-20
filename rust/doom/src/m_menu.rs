@@ -1199,22 +1199,6 @@ pub unsafe extern "C" fn M_DrawThermo(g: &mut GameState,
     );
 }
 #[no_mangle]
-pub unsafe extern "C" fn M_DrawEmptyCell(g: &mut GameState, mut menu: *mut menu_t, mut item: ::core::ffi::c_int) {
-    V_DrawPatchDirect(g.alias(), 
-        (*menu).x as ::core::ffi::c_int - 10 as ::core::ffi::c_int,
-        (*menu).y as ::core::ffi::c_int + item * LINEHEIGHT - 1 as ::core::ffi::c_int,
-        W_CacheLumpName(g, "M_CELL1", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_DrawSelCell(g: &mut GameState, mut menu: *mut menu_t, mut item: ::core::ffi::c_int) {
-    V_DrawPatchDirect(g.alias(), 
-        (*menu).x as ::core::ffi::c_int - 10 as ::core::ffi::c_int,
-        (*menu).y as ::core::ffi::c_int + item * LINEHEIGHT - 1 as ::core::ffi::c_int,
-        W_CacheLumpName(g, "M_CELL2", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
-}
-#[no_mangle]
 pub unsafe extern "C" fn M_StartMessage(g: &mut GameState, 
     mut string: *mut ::core::ffi::c_char,
     mut routine: *mut ::core::ffi::c_void,
@@ -1229,11 +1213,6 @@ pub unsafe extern "C" fn M_StartMessage(g: &mut GameState,
     >(routine);
     g.m_menu.messageNeedsInput = input;
     g.m_menu.menuactive = true_0 as boolean;
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_StopMessage(g: &mut GameState) {
-    g.m_menu.menuactive = g.m_menu.messageLastMenuActive as boolean;
-    g.m_menu.messageToPrint = 0 as ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_StringWidth(g: &mut GameState, mut string: *mut ::core::ffi::c_char) -> ::core::ffi::c_int {

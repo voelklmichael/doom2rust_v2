@@ -29,41 +29,6 @@ impl color {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn cmap_to_rgb565(g: &mut GameState, 
-    mut out: *mut uint16_t,
-    mut in_0: *mut uint8_t,
-    mut in_pixels: ::core::ffi::c_int,
-) {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut j: ::core::ffi::c_int = 0;
-    let mut c: color = color { b_g_r_a: [0; 4] };
-    let mut r: uint16_t = 0;
-    let mut gl: uint16_t = 0;
-    let mut b: uint16_t = 0;
-    i = 0 as ::core::ffi::c_int;
-    while i < in_pixels {
-        c = g.i_video.colors[*in_0 as usize];
-        r = (((c.r() as ::core::ffi::c_int >> 3 as ::core::ffi::c_int) as uint16_t
-            as ::core::ffi::c_int)
-            << 11 as ::core::ffi::c_int) as uint16_t;
-        gl = (((c.g() as ::core::ffi::c_int >> 2 as ::core::ffi::c_int) as uint16_t
-            as ::core::ffi::c_int)
-            << 5 as ::core::ffi::c_int) as uint16_t;
-        b = (((c.b() as ::core::ffi::c_int >> 3 as ::core::ffi::c_int) as uint16_t
-            as ::core::ffi::c_int)
-            << 0 as ::core::ffi::c_int) as uint16_t;
-        *out = (r as ::core::ffi::c_int | gl as ::core::ffi::c_int | b as ::core::ffi::c_int)
-            as uint16_t;
-        in_0 = in_0.offset(1);
-        j = 0 as ::core::ffi::c_int;
-        while j < g.i_video.fb_scaling {
-            out = out.offset(1);
-            j += 1;
-        }
-        i += 1;
-    }
-}
-#[no_mangle]
 pub unsafe extern "C" fn cmap_to_fb(g: &mut GameState, 
     mut out: *mut uint8_t,
     mut in_0: *mut uint8_t,
@@ -177,10 +142,6 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
         fn I_InitInput_0();
     }
     I_InitInput_0();
-}
-#[no_mangle]
-pub unsafe extern "C" fn I_ShutdownGraphics(g: &mut GameState) {
-    Z_Free(g.alias(), g.i_video.I_VideoBuffer as *mut ::core::ffi::c_void);
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_StartFrame() {}

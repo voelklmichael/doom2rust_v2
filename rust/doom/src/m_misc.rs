@@ -3,10 +3,6 @@ use crate::src::game::{GameState};
 use crate::src::i_system::{I_Error};
 use crate::src::z_zone::{Z_Malloc};
 #[no_mangle]
-pub unsafe extern "C" fn M_MakeDirectory(mut path: *mut ::core::ffi::c_char) {
-    let _ = ::std::fs::create_dir(crate::src::cstr::to_path(path));
-}
-#[no_mangle]
 pub unsafe extern "C" fn M_FileExists(mut filename: *mut ::core::ffi::c_char) -> boolean {
     let p = crate::src::cstr::to_path(filename);
     (::std::fs::File::open(&p).is_ok() || p.is_dir()) as ::core::ffi::c_int as boolean
@@ -19,24 +15,6 @@ pub unsafe extern "C" fn M_WriteFile(
 ) -> boolean {
     let data = ::core::slice::from_raw_parts(source as *const u8, length as usize);
     ::std::fs::write(crate::src::cstr::to_path(name), data).is_ok() as ::core::ffi::c_int as boolean
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_ReadFile(g: &mut GameState, 
-    mut name: *mut ::core::ffi::c_char,
-    mut buffer: *mut *mut byte,
-) -> ::core::ffi::c_int {
-    let data = match ::std::fs::read(crate::src::cstr::to_path(name)) {
-        Ok(d) => d,
-        Err(_) => {
-            I_Error(g, &::std::format!("Couldn't read file {}", ::std::ffi::CStr::from_ptr(name).to_string_lossy()));
-            return 0;
-        }
-    };
-    let length = data.len() as ::core::ffi::c_int;
-    let buf = Z_Malloc(g, length, PU_STATIC as ::core::ffi::c_int, NULL) as *mut byte;
-    ::core::ptr::copy_nonoverlapping(data.as_ptr(), buf, data.len());
-    *buffer = buf;
-    return length;
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_TempFile(g: &mut GameState, mut s: *mut ::core::ffi::c_char) -> *mut ::core::ffi::c_char {
@@ -88,50 +66,6 @@ pub unsafe extern "C" fn M_ExtractFileBase(
             *dest.offset(fresh3 as isize) = crate::src::cstr::toupper(*fresh1 as ::core::ffi::c_int) as ::core::ffi::c_char;
         }
     }
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_ForceUppercase(mut text: *mut ::core::ffi::c_char) {
-    let mut p: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    p = text;
-    while *p as ::core::ffi::c_int != '\0' as i32 {
-        *p = crate::src::cstr::toupper(*p as ::core::ffi::c_int) as ::core::ffi::c_char;
-        p = p.offset(1);
-    }
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_StrCaseStr(
-    mut haystack: *mut ::core::ffi::c_char,
-    mut needle: *mut ::core::ffi::c_char,
-) -> *mut ::core::ffi::c_char {
-    let mut haystack_len: ::core::ffi::c_uint = 0;
-    let mut needle_len: ::core::ffi::c_uint = 0;
-    let mut len: ::core::ffi::c_uint = 0;
-    let mut i: ::core::ffi::c_uint = 0;
-    haystack_len = crate::src::cstr::strlen(haystack) as ::core::ffi::c_uint;
-    needle_len = crate::src::cstr::strlen(needle) as ::core::ffi::c_uint;
-    if haystack_len < needle_len {
-        return ::core::ptr::null_mut::<::core::ffi::c_char>();
-    }
-    len = haystack_len.wrapping_sub(needle_len);
-    i = 0 as ::core::ffi::c_uint;
-    while i <= len {
-        if crate::src::cstr::strncasecmp(haystack.offset(i as isize), needle, needle_len as size_t) == 0 {
-            return haystack.offset(i as isize);
-        }
-        i = i.wrapping_add(1);
-    }
-    return ::core::ptr::null_mut::<::core::ffi::c_char>();
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_StringDuplicate(g: &mut GameState, 
-    mut orig: *const ::core::ffi::c_char,
-) -> *mut ::core::ffi::c_char {
-    let mut result: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    result = crate::src::cstr::strdup(orig);
-    if result.is_null() {
-        I_Error(g, &::std::format!("Failed to duplicate string (length {})\n", crate::src::cstr::strlen(orig)));
-    }
-    return result;
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_StringReplace(g: &mut GameState, 
@@ -213,15 +147,6 @@ pub unsafe extern "C" fn M_StringConcat(
         src,
         dest_size.wrapping_sub(offset),
     );
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_StringStartsWith(
-    mut s: *const ::core::ffi::c_char,
-    mut prefix: *const ::core::ffi::c_char,
-) -> boolean {
-    return (crate::src::cstr::strlen(s) > crate::src::cstr::strlen(prefix)
-        && crate::src::cstr::strncmp(s, prefix, crate::src::cstr::strlen(prefix)) == 0 as ::core::ffi::c_int)
-        as ::core::ffi::c_int as boolean;
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_StringEndsWith(

@@ -64,10 +64,6 @@ pub unsafe extern "C" fn V_CopyRect(g: &mut GameState,
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn V_SetPatchClipCallback(g: &mut GameState, mut func: vpatchclipfunc_t) {
-    g.v_video.patchclip_callback = func;
-}
-#[no_mangle]
 pub unsafe extern "C" fn V_DrawPatch(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
@@ -267,62 +263,6 @@ pub unsafe extern "C" fn V_DrawTLPatch(g: &mut GameState,
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn V_DrawXlaPatch(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut patch: *mut patch_t,
-) {
-    let mut count: ::core::ffi::c_int = 0;
-    let mut col: ::core::ffi::c_int = 0;
-    let mut column: *mut column_t = ::core::ptr::null_mut::<column_t>();
-    let mut desttop: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut source: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut w: ::core::ffi::c_int = 0;
-    y -= (*patch).topoffset as ::core::ffi::c_int;
-    x -= (*patch).leftoffset as ::core::ffi::c_int;
-    if g.v_video.patchclip_callback.is_some() {
-        if g.v_video.patchclip_callback.expect("non-null function pointer")(g, patch, x, y) == 0 {
-            return;
-        }
-    }
-    col = 0 as ::core::ffi::c_int;
-    desttop = g.v_video.dest_screen
-        .offset((y * SCREENWIDTH) as isize)
-        .offset(x as isize);
-    w = (*patch).width as ::core::ffi::c_int;
-    while col < w {
-        column =
-            (patch as *mut byte).offset((&raw const (*patch).columnofs as *const ::core::ffi::c_int).offset((col as isize)).read_unaligned() as isize) as *mut column_t;
-        while (*column).topdelta as ::core::ffi::c_int != 0xff as ::core::ffi::c_int {
-            source = (column as *mut byte).offset(3 as ::core::ffi::c_int as isize);
-            dest =
-                desttop.offset(((*column).topdelta as ::core::ffi::c_int * SCREENWIDTH) as isize);
-            count = (*column).length as ::core::ffi::c_int;
-            loop {
-                let fresh10 = count;
-                count = count - 1;
-                if !(fresh10 != 0) {
-                    break;
-                }
-                *dest = *g.v_video.xlatab.offset(
-                    (*dest as ::core::ffi::c_int
-                        + ((*source as ::core::ffi::c_int) << 8 as ::core::ffi::c_int))
-                        as isize,
-                );
-                source = source.offset(1);
-                dest = dest.offset(SCREENWIDTH as isize);
-            }
-            column = (column as *mut byte)
-                .offset((*column).length as ::core::ffi::c_int as isize)
-                .offset(4 as ::core::ffi::c_int as isize) as *mut column_t;
-        }
-        x += 1;
-        col += 1;
-        desttop = desttop.offset(1);
-    }
-}
-#[no_mangle]
 pub unsafe extern "C" fn V_DrawAltTLPatch(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
@@ -448,14 +388,6 @@ pub unsafe extern "C" fn V_DrawShadowedPatch(g: &mut GameState,
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn V_LoadTintTable(g: &mut GameState) {
-    g.v_video.tinttable = W_CacheLumpName(g, "TINTTAB", PU_STATIC as ::core::ffi::c_int) as *mut byte;
-}
-#[no_mangle]
-pub unsafe extern "C" fn V_LoadXlaTable(g: &mut GameState) {
-    g.v_video.xlatab = W_CacheLumpName(g, "XLATAB", PU_STATIC as ::core::ffi::c_int) as *mut byte;
-}
-#[no_mangle]
 pub unsafe extern "C" fn V_DrawBlock(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
@@ -566,10 +498,6 @@ pub unsafe extern "C" fn V_DrawBox(g: &mut GameState,
     V_DrawHorizLine(g, x, y + h - 1 as ::core::ffi::c_int, w, c);
     V_DrawVertLine(g, x, y, h, c);
     V_DrawVertLine(g, x + w - 1 as ::core::ffi::c_int, y, h, c);
-}
-#[no_mangle]
-pub unsafe extern "C" fn V_DrawRawScreen(g: &mut GameState, mut raw: *mut byte) {
-    ::core::ptr::copy_nonoverlapping((raw as *const ::core::ffi::c_void) as *const u8, (g.v_video.dest_screen as *mut ::core::ffi::c_void) as *mut u8, ((SCREENWIDTH * SCREENHEIGHT) as size_t) as usize);
 }
 #[no_mangle]
 pub unsafe extern "C" fn V_Init() {}

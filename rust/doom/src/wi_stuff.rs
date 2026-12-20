@@ -599,10 +599,6 @@ pub unsafe extern "C" fn WI_slamBackground(g: &mut GameState) {
     V_DrawPatch(g.alias(), 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, g.wi_stuff.background);
 }
 #[no_mangle]
-pub unsafe extern "C" fn WI_Responder(mut ev: *mut event_t) -> boolean {
-    return false_0 as boolean;
-}
-#[no_mangle]
 pub unsafe extern "C" fn WI_drawLF(g: &mut GameState) {
     let mut y: ::core::ffi::c_int = WI_TITLEY;
     if g.doomstat.gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint

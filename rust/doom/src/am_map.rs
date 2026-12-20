@@ -77,31 +77,6 @@ pub static mut thintriangle_guy: [mline_t; 3] = [
     },
 ];
 #[no_mangle]
-pub unsafe extern "C" fn AM_getIslope(mut ml: *mut mline_t, mut is: *mut islope_t) {
-    let mut dx: ::core::ffi::c_int = 0;
-    let mut dy: ::core::ffi::c_int = 0;
-    dy = ((*ml).a.y - (*ml).b.y) as ::core::ffi::c_int;
-    dx = ((*ml).b.x - (*ml).a.x) as ::core::ffi::c_int;
-    if dy == 0 {
-        (*is).islp = (if dx < 0 as ::core::ffi::c_int {
-            -INT_MAX
-        } else {
-            INT_MAX
-        }) as fixed_t;
-    } else {
-        (*is).islp = FixedDiv(dx as fixed_t, dy as fixed_t);
-    }
-    if dx == 0 {
-        (*is).slp = (if dy < 0 as ::core::ffi::c_int {
-            -INT_MAX
-        } else {
-            INT_MAX
-        }) as fixed_t;
-    } else {
-        (*is).slp = FixedDiv(dy as fixed_t, dx as fixed_t);
-    };
-}
-#[no_mangle]
 pub unsafe extern "C" fn AM_activateNewScale(g: &mut GameState) {
     g.am_map.m_x += g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int;
     g.am_map.m_y += g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int;
@@ -508,33 +483,6 @@ pub unsafe extern "C" fn AM_doFollowPlayer(g: &mut GameState) {
         g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
         g.am_map.f_oldloc.x = (*(*g.am_map.plr).mo).x;
         g.am_map.f_oldloc.y = (*(*g.am_map.plr).mo).y;
-    }
-}
-#[no_mangle]
-pub unsafe extern "C" fn AM_updateLightLev(g: &mut GameState) {
-    static mut nexttic: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-    static mut litelevels: [::core::ffi::c_int; 8] = [
-        0 as ::core::ffi::c_int,
-        4 as ::core::ffi::c_int,
-        7 as ::core::ffi::c_int,
-        10 as ::core::ffi::c_int,
-        12 as ::core::ffi::c_int,
-        14 as ::core::ffi::c_int,
-        15 as ::core::ffi::c_int,
-        15 as ::core::ffi::c_int,
-    ];
-    static mut litelevelscnt: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-    if g.am_map.amclock > nexttic {
-        let fresh1 = litelevelscnt;
-        litelevelscnt = litelevelscnt + 1;
-        g.am_map.lightlev = litelevels[fresh1 as usize];
-        if litelevelscnt as usize
-            == (::core::mem::size_of::<[::core::ffi::c_int; 8]>() as usize)
-                .wrapping_div(::core::mem::size_of::<::core::ffi::c_int>() as usize)
-        {
-            litelevelscnt = 0 as ::core::ffi::c_int;
-        }
-        nexttic = g.am_map.amclock + 6 as ::core::ffi::c_int - g.am_map.amclock % 6 as ::core::ffi::c_int;
     }
 }
 #[no_mangle]

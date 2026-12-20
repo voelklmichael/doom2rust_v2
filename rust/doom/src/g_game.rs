@@ -38,21 +38,6 @@ static mut weapon_keys: [*mut ::core::ffi::c_int; 8] = unsafe {
         &raw const key_weapon8 as *mut ::core::ffi::c_int,
     ]
 };
-#[no_mangle]
-pub unsafe extern "C" fn G_CmdChecksum(mut cmd: *mut ticcmd_t) -> ::core::ffi::c_int {
-    let mut i: size_t = 0;
-    let mut sum: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-    i = 0 as size_t;
-    while i
-        < (::core::mem::size_of::<ticcmd_t>() as usize)
-            .wrapping_div(4 as usize)
-            .wrapping_sub(1 as usize)
-    {
-        sum += *(cmd as *mut ::core::ffi::c_int).offset(i as isize);
-        i = i.wrapping_add(1);
-    }
-    return sum;
-}
 unsafe extern "C" fn WeaponSelectable(g: &mut GameState, mut weapon: weapontype_t) -> boolean {
     if weapon as ::core::ffi::c_uint == wp_supershotgun as ::core::ffi::c_int as ::core::ffi::c_uint
         && (if g.doomstat.gamemission as ::core::ffi::c_uint
@@ -740,10 +725,6 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
         }
         _ => {}
     };
-}
-#[no_mangle]
-pub unsafe extern "C" fn G_InitPlayer(g: &mut GameState, mut player: ::core::ffi::c_int) {
-    G_PlayerReborn(g, player);
 }
 #[no_mangle]
 pub unsafe extern "C" fn G_PlayerFinishLevel(g: &mut GameState, mut player: ::core::ffi::c_int) {
