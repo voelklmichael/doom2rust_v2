@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::r_main::{R_PointOnSegSide, R_PointToAngle, validcount};
+use crate::src::r_main::{R_PointOnSegSide, R_PointToAngle};
 use crate::src::r_segs::{R_RenderMaskedSegRange};
 use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName};
 use crate::src::z_zone::{Z_Malloc};
@@ -473,10 +473,10 @@ pub unsafe extern "C" fn R_ProjectSprite(mut thing: *mut mobj_t) {
 pub unsafe extern "C" fn R_AddSprites(mut sec: *mut sector_t) {
     let mut thing: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     let mut lightnum: ::core::ffi::c_int = 0;
-    if (*sec).validcount == validcount {
+    if (*sec).validcount == GAME.r_main.validcount {
         return;
     }
-    (*sec).validcount = validcount;
+    (*sec).validcount = GAME.r_main.validcount;
     lightnum = ((*sec).lightlevel as ::core::ffi::c_int >> LIGHTSEGSHIFT) + GAME.r_main.extralight;
     if lightnum < 0 as ::core::ffi::c_int {
         GAME.r_things.spritelights = &raw mut *(&raw mut GAME.r_main.scalelight as *mut [*mut lighttable_t; 48])

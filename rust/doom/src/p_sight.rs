@@ -1,7 +1,6 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::r_main::{validcount};
 use crate::src::game::GAME;
 #[no_mangle]
 pub unsafe extern "C" fn P_DivlineSide(
@@ -96,8 +95,8 @@ pub unsafe extern "C" fn P_CrossSubsector(mut num: ::core::ffi::c_int) -> boolea
     seg = GAME.p_setup.segs.offset((*sub).firstline as isize) as *mut seg_t;
     while count != 0 {
         line = (*seg).linedef;
-        if !((*line).validcount == validcount) {
-            (*line).validcount = validcount;
+        if !((*line).validcount == GAME.r_main.validcount) {
+            (*line).validcount = GAME.r_main.validcount;
             v1 = (*line).v1;
             v2 = (*line).v2;
             s1 = P_DivlineSide((*v1).x, (*v1).y, &raw mut GAME.p_sight.strace);
@@ -204,7 +203,7 @@ pub unsafe extern "C" fn P_CheckSight(mut t1: *mut mobj_t, mut t2: *mut mobj_t) 
         return false_0 as boolean;
     }
     GAME.p_sight.sightcounts[1 as ::core::ffi::c_int as usize] += 1;
-    validcount += 1;
+    GAME.r_main.validcount += 1;
     GAME.p_sight.sightzstart = (*t1).z + (*t1).height - ((*t1).height >> 2 as ::core::ffi::c_int);
     GAME.p_sight.topslope = (*t2).z + (*t2).height - GAME.p_sight.sightzstart;
     GAME.p_sight.bottomslope = (*t2).z - GAME.p_sight.sightzstart;

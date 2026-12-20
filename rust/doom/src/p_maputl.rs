@@ -2,7 +2,7 @@ use crate::types::*;
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::p_pspr::{bulletslope};
 use crate::src::p_setup::{bmapheight, bmaporgx, bmaporgy, bmapwidth, playerstarts};
-use crate::src::r_main::{R_PointInSubsector, validcount};
+use crate::src::r_main::{R_PointInSubsector};
 use crate::src::game::GAME;
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
@@ -305,8 +305,8 @@ pub unsafe extern "C" fn P_BlockLinesIterator(
     list = GAME.p_setup.blockmaplump.offset(offset as isize);
     while *list as ::core::ffi::c_int != -(1 as ::core::ffi::c_int) {
         ld = GAME.p_setup.lines.offset(*list as isize) as *mut line_t;
-        if !((*ld).validcount == validcount) {
-            (*ld).validcount = validcount;
+        if !((*ld).validcount == GAME.r_main.validcount) {
+            (*ld).validcount = GAME.r_main.validcount;
             if func.expect("non-null function pointer")(ld) == 0 {
                 return false_0 as boolean;
             }
@@ -669,7 +669,7 @@ pub unsafe extern "C" fn P_PathTraverse(
     let mut mapystep: ::core::ffi::c_int = 0;
     let mut count: ::core::ffi::c_int = 0;
     GAME.p_maputl.earlyout = (flags & PT_EARLYOUT) as boolean;
-    validcount += 1;
+    GAME.r_main.validcount += 1;
     GAME.p_maputl.intercept_p = &raw mut GAME.p_maputl.intercepts as *mut intercept_t;
     if x1 as ::core::ffi::c_int - bmaporgx as ::core::ffi::c_int
         & MAPBLOCKSIZE - 1 as ::core::ffi::c_int

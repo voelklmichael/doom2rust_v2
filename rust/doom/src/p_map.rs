@@ -11,7 +11,7 @@ use crate::src::p_setup::{bmaporgx, bmaporgy};
 use crate::src::p_sight::{P_CheckSight};
 use crate::src::p_spec::{P_CrossSpecialLine, P_ShootSpecialLine};
 use crate::src::p_switch::{P_UseSpecialLine};
-use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2, validcount};
+use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::game::GAME;
 extern "C" {
@@ -70,7 +70,7 @@ pub unsafe extern "C" fn P_TeleportMove(
     GAME.p_map.tmdropoffz = (*(*newsubsec).sector).floorheight;
     GAME.p_map.tmfloorz = GAME.p_map.tmdropoffz;
     GAME.p_map.tmceilingz = (*(*newsubsec).sector).ceilingheight;
-    validcount += 1;
+    GAME.r_main.validcount += 1;
     GAME.p_map.numspechit = 0 as ::core::ffi::c_int;
     xl = GAME.p_map.tmbbox[BOXLEFT as ::core::ffi::c_int as usize]
         - bmaporgx as ::core::ffi::c_int
@@ -264,7 +264,7 @@ pub unsafe extern "C" fn P_CheckPosition(
     GAME.p_map.tmdropoffz = (*(*newsubsec).sector).floorheight;
     GAME.p_map.tmfloorz = GAME.p_map.tmdropoffz;
     GAME.p_map.tmceilingz = (*(*newsubsec).sector).ceilingheight;
-    validcount += 1;
+    GAME.r_main.validcount += 1;
     GAME.p_map.numspechit = 0 as ::core::ffi::c_int;
     if GAME.p_map.tmflags & MF_NOCLIP as ::core::ffi::c_int != 0 {
         return true_0 as boolean;

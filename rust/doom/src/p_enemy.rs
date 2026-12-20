@@ -13,7 +13,7 @@ use crate::src::p_pspr::{A_ReFire};
 use crate::src::p_setup::{bmaporgx, bmaporgy};
 use crate::src::p_sight::{P_CheckSight};
 use crate::src::p_switch::{P_UseSpecialLine};
-use crate::src::r_main::{R_PointToAngle2, validcount};
+use crate::src::r_main::{R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::game::GAME;
 extern "C" {
@@ -27,12 +27,12 @@ pub unsafe extern "C" fn P_RecursiveSound(
     let mut i: ::core::ffi::c_int = 0;
     let mut check: *mut line_t = ::core::ptr::null_mut::<line_t>();
     let mut other: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
-    if (*sec).validcount == validcount
+    if (*sec).validcount == GAME.r_main.validcount
         && (*sec).soundtraversed <= soundblocks + 1 as ::core::ffi::c_int
     {
         return;
     }
-    (*sec).validcount = validcount;
+    (*sec).validcount = GAME.r_main.validcount;
     (*sec).soundtraversed = soundblocks + 1 as ::core::ffi::c_int;
     (*sec).soundtarget = GAME.p_enemy.soundtarget;
     i = 0 as ::core::ffi::c_int;
@@ -68,7 +68,7 @@ pub unsafe extern "C" fn P_RecursiveSound(
 #[no_mangle]
 pub unsafe extern "C" fn P_NoiseAlert(mut target: *mut mobj_t, mut emmiter: *mut mobj_t) {
     GAME.p_enemy.soundtarget = target;
-    validcount += 1;
+    GAME.r_main.validcount += 1;
     P_RecursiveSound((*(*emmiter).subsector).sector, 0 as ::core::ffi::c_int);
 }
 #[no_mangle]
