@@ -2,13 +2,13 @@ use crate::types::*;
 use crate::src::doomstat::{modifiedgame};
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::r_bsp::{drawsegs, ds_p};
 use crate::src::r_data::{colormaps, firstspritelump, lastspritelump, spriteoffset, spritetopoffset, spritewidth};
 use crate::src::r_draw::{dc_colormap, dc_iscale, dc_source, dc_srcend, dc_texturemid, dc_translation, dc_x, dc_yh, dc_yl, translationtables, viewheight, viewwidth};
 use crate::src::r_main::{R_PointOnSegSide, R_PointToAngle, basecolfunc, centerxfrac, centeryfrac, colfunc, detailshift, extralight, fixedcolormap, fuzzcolfunc, projection, scalelight, transcolfunc, validcount, viewangleoffset, viewcos, viewplayer, viewsin, viewx, viewy, viewz};
 use crate::src::r_segs::{R_RenderMaskedSegRange};
 use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, lumpinfo};
 use crate::src::z_zone::{Z_Malloc};
+use crate::src::game::GAME;
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
     fn strncasecmp(
@@ -815,8 +815,8 @@ pub unsafe extern "C" fn R_DrawSprite(mut spr: *mut vissprite_t) {
         clipbot[x as usize] = cliptop[x as usize];
         x += 1;
     }
-    ds = ds_p.offset(-(1 as ::core::ffi::c_int as isize));
-    while ds >= &raw mut drawsegs as *mut drawseg_t {
+    ds = GAME.r_bsp.ds_p.offset(-(1 as ::core::ffi::c_int as isize));
+    while ds >= &raw mut GAME.r_bsp.drawsegs as *mut drawseg_t {
         if !((*ds).x1 > (*spr).x2
             || (*ds).x2 < (*spr).x1
             || (*ds).silhouette == 0 && (*ds).maskedtexturecol.is_null())
@@ -911,8 +911,8 @@ pub unsafe extern "C" fn R_DrawMasked() {
             spr = (*spr).next as *mut vissprite_t;
         }
     }
-    ds = ds_p.offset(-(1 as ::core::ffi::c_int as isize));
-    while ds >= &raw mut drawsegs as *mut drawseg_t {
+    ds = GAME.r_bsp.ds_p.offset(-(1 as ::core::ffi::c_int as isize));
+    while ds >= &raw mut GAME.r_bsp.drawsegs as *mut drawseg_t {
         if !(*ds).maskedtexturecol.is_null() {
             R_RenderMaskedSegRange(ds, (*ds).x1, (*ds).x2);
         }
