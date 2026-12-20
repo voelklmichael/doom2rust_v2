@@ -88,6 +88,13 @@ fixed_t			dc_texturemid;
 
 // first pixel in a column (possibly virtual) 
 byte*			dc_source;		
+// If set, column reads at or past this address return 0 instead of whatever
+// follows the lump in memory (a zone block header, which holds pointers and so
+// varies between runs). Vanilla reads these bytes; this only makes them
+// deterministic. Set by R_DrawVisSprite.
+byte*			dc_srcend;
+
+#define DC_SOURCE(i) (dc_srcend && dc_source + (i) >= dc_srcend ? 0 : dc_source[i])
 
 // just for profiling 
 int			dccount;
@@ -136,7 +143,7 @@ void R_DrawColumn (void)
     {
 	// Re-map color indices from wall texture column
 	//  using a lighting/special effects LUT.
-	*dest = dc_colormap[dc_source[(frac>>FRACBITS)&127]];
+	*dest = dc_colormap[DC_SOURCE((frac>>FRACBITS)&127)];
 	
 	dest += SCREENWIDTH; 
 	frac += fracstep;
@@ -242,7 +249,7 @@ void R_DrawColumnLow (void)
     do 
     {
 	// Hack. Does not work corretly.
-	*dest2 = *dest = dc_colormap[dc_source[(frac>>FRACBITS)&127]];
+	*dest2 = *dest = dc_colormap[DC_SOURCE((frac>>FRACBITS)&127)];
 	dest += SCREENWIDTH;
 	dest2 += SCREENWIDTH;
 	frac += fracstep; 
@@ -458,7 +465,7 @@ void R_DrawTranslatedColumn (void)
 	//  used with PLAY sprites.
 	// Thus the "green" ramp of the player 0 sprite
 	//  is mapped to gray, red, black/indigo. 
-	*dest = dc_colormap[dc_translation[dc_source[frac>>FRACBITS]]];
+	*dest = dc_colormap[dc_translation[DC_SOURCE(frac>>FRACBITS)]];
 	dest += SCREENWIDTH;
 	
 	frac += fracstep; 
@@ -508,8 +515,8 @@ void R_DrawTranslatedColumnLow (void)
 	//  used with PLAY sprites.
 	// Thus the "green" ramp of the player 0 sprite
 	//  is mapped to gray, red, black/indigo. 
-	*dest = dc_colormap[dc_translation[dc_source[frac>>FRACBITS]]];
-	*dest2 = dc_colormap[dc_translation[dc_source[frac>>FRACBITS]]];
+	*dest = dc_colormap[dc_translation[DC_SOURCE(frac>>FRACBITS)]];
+	*dest2 = dc_colormap[dc_translation[DC_SOURCE(frac>>FRACBITS)]];
 	dest += SCREENWIDTH;
 	dest2 += SCREENWIDTH;
 	

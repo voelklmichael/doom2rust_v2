@@ -398,6 +398,7 @@ R_DrawVisSprite
 	
 	
     patch = W_CacheLumpNum (vis->patch+firstspritelump, PU_CACHE);
+    dc_srcend = (byte *)patch + W_LumpLength (vis->patch+firstspritelump);
 
     dc_colormap = vis->colormap;
     
@@ -431,6 +432,7 @@ R_DrawVisSprite
 	R_DrawMaskedColumn (column);
     }
 
+    dc_srcend = NULL;
     colfunc = basecolfunc;
 }
 
