@@ -4,8 +4,7 @@ use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::r_data::{R_GetColumn};
 use crate::src::w_wad::{W_CacheLumpNum, W_ReleaseLumpNum};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn R_InitPlanes() {}
+pub fn R_InitPlanes() {}
 #[no_mangle]
 pub unsafe extern "C" fn R_MapPlane(g: &mut GameState, 
     mut y: ::core::ffi::c_int,

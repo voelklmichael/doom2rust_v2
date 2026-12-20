@@ -20,8 +20,7 @@ pub unsafe extern "C" fn HU_Init(g: &mut GameState) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn HU_Stop(g: &mut GameState) {
+pub fn HU_Stop(g: &mut GameState) {
     g.hu_stuff.headsupactive = false_0 as boolean;
 }
 #[no_mangle]
@@ -227,8 +226,7 @@ pub unsafe extern "C" fn HU_queueChatChar(g: &mut GameState, mut c: ::core::ffi:
         g.hu_stuff.head = g.hu_stuff.head + 1 as ::core::ffi::c_int & QUEUESIZE - 1 as ::core::ffi::c_int;
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn HU_dequeueChatChar(g: &mut GameState) -> ::core::ffi::c_char {
+pub fn HU_dequeueChatChar(g: &mut GameState) -> ::core::ffi::c_char {
     let mut c: ::core::ffi::c_char = 0;
     if g.hu_stuff.head != g.hu_stuff.tail {
         c = g.hu_stuff.chatchars[g.hu_stuff.tail as usize];

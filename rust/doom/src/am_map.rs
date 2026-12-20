@@ -76,8 +76,7 @@ pub static mut thintriangle_guy: [mline_t; 3] = [
         },
     },
 ];
-#[no_mangle]
-pub unsafe extern "C" fn AM_activateNewScale(g: &mut GameState) {
+pub fn AM_activateNewScale(g: &mut GameState) {
     g.am_map.m_x += g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int;
     g.am_map.m_y += g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int;
     g.am_map.m_w = FixedMul((g.am_map.f_w as fixed_t) << 16 as ::core::ffi::c_int, g.am_map.scale_ftom);
@@ -87,8 +86,7 @@ pub unsafe extern "C" fn AM_activateNewScale(g: &mut GameState) {
     g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
     g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_saveScaleAndLoc(g: &mut GameState) {
+pub fn AM_saveScaleAndLoc(g: &mut GameState) {
     g.am_map.old_m_x = g.am_map.m_x;
     g.am_map.old_m_y = g.am_map.m_y;
     g.am_map.old_m_w = g.am_map.m_w;
@@ -112,8 +110,7 @@ pub unsafe extern "C" fn AM_restoreScaleAndLoc(g: &mut GameState) {
     g.am_map.scale_mtof = FixedDiv((g.am_map.f_w as fixed_t) << FRACBITS, g.am_map.m_w);
     g.am_map.scale_ftom = FixedDiv(FRACUNIT, g.am_map.scale_mtof);
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_addMark(g: &mut GameState) {
+pub fn AM_addMark(g: &mut GameState) {
     g.am_map.markpoints[g.am_map.markpointnum as usize].x = (g.am_map.m_x as ::core::ffi::c_int
         + g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int)
         as fixed_t;
@@ -157,8 +154,7 @@ pub unsafe extern "C" fn AM_findMinMaxBoundaries(g: &mut GameState) {
         2 as fixed_t * 16 as fixed_t * FRACUNIT,
     );
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_changeWindowLoc(g: &mut GameState) {
+pub fn AM_changeWindowLoc(g: &mut GameState) {
     if g.am_map.m_paninc.x != 0 || g.am_map.m_paninc.y != 0 {
         g.am_map.followplayer = 0 as ::core::ffi::c_int;
         g.am_map.f_oldloc.x = INT_MAX as fixed_t;
@@ -255,8 +251,7 @@ pub unsafe extern "C" fn AM_unloadPics(g: &mut GameState) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_clearMarks(g: &mut GameState) {
+pub fn AM_clearMarks(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < AM_NUMMARKPOINTS {
@@ -313,14 +308,12 @@ pub unsafe extern "C" fn AM_Start(g: &mut GameState) {
     AM_initVariables(g);
     AM_loadPics(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_minOutWindowScale(g: &mut GameState) {
+pub fn AM_minOutWindowScale(g: &mut GameState) {
     g.am_map.scale_mtof = g.am_map.min_scale_mtof;
     g.am_map.scale_ftom = FixedDiv(FRACUNIT, g.am_map.scale_mtof);
     AM_activateNewScale(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_maxOutWindowScale(g: &mut GameState) {
+pub fn AM_maxOutWindowScale(g: &mut GameState) {
     g.am_map.scale_mtof = g.am_map.max_scale_mtof;
     g.am_map.scale_ftom = FixedDiv(FRACUNIT, g.am_map.scale_mtof);
     AM_activateNewScale(g);
@@ -446,8 +439,7 @@ pub unsafe extern "C" fn AM_Responder(g: &mut GameState, mut ev: *mut event_t) -
     }
     return rc as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_changeWindowScale(g: &mut GameState) {
+pub fn AM_changeWindowScale(g: &mut GameState) {
     g.am_map.scale_mtof = FixedMul(g.am_map.scale_mtof, g.am_map.mtof_zoommul);
     g.am_map.scale_ftom = FixedDiv(FRACUNIT, g.am_map.scale_mtof);
     if g.am_map.scale_mtof < g.am_map.min_scale_mtof {
@@ -1012,7 +1004,7 @@ pub unsafe extern "C" fn AM_Drawer(g: &mut GameState) {
     AM_drawMarks(g);
     V_MarkRect(g.alias(), g.am_map.f_x, g.am_map.f_y, g.am_map.f_w, g.am_map.f_h);
 }
-pub unsafe extern "C" fn am_map_static_init(g: &mut GameState) {
+pub fn am_map_static_init(g: &mut GameState) {
     g.am_map.cheat_amap = cheatseq_t {
         sequence: *b"iddt\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 5]>() as size_t)

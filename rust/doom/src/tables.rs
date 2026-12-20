@@ -1,7 +1,6 @@
 use crate::types::*;
 use crate::src::game::GameState;
-#[no_mangle]
-pub unsafe extern "C" fn SlopeDiv(
+pub fn SlopeDiv(
     mut num: ::core::ffi::c_uint,
     mut den: ::core::ffi::c_uint,
 ) -> ::core::ffi::c_int {
