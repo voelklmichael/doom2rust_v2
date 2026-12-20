@@ -413,7 +413,7 @@ pub unsafe extern "C" fn AM_Responder(g: &mut GameState, mut ev: *mut event_t) -
             rc = false_0;
         }
         if g.g_game.deathmatch == 0
-            && cht_CheckCheat(&raw mut g.am_map.cheat_amap, (*ev).data2 as ::core::ffi::c_char) != 0
+            && cht_CheckCheat(&mut g.am_map.cheat_amap, (*ev).data2 as ::core::ffi::c_char) != 0
         {
             rc = false_0;
             g.am_map.cheating = (g.am_map.cheating + 1 as ::core::ffi::c_int) % 3 as ::core::ffi::c_int;
