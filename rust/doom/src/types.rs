@@ -3781,7 +3781,7 @@ pub const BASEYCENTER: ::core::ffi::c_int = 100 as ::core::ffi::c_int;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct musicinfo_t {
-    pub name: *mut ::core::ffi::c_char,
+    pub name: &'static str,
     pub lumpnum: ::core::ffi::c_int,
     pub data: *mut ::core::ffi::c_void,
     pub handle: *mut ::core::ffi::c_void,
