@@ -1,4 +1,10 @@
 use crate::types::*;
+use crate::src::i_system::{I_Error};
+use crate::src::i_video::{I_GetPaletteIndex, I_VideoBuffer, mouse_acceleration, mouse_threshold};
+use crate::src::m_bbox::{M_AddToBox};
+use crate::src::m_misc::{M_FileExists, M_WriteFile, M_snprintf};
+use crate::src::w_wad::{W_CacheLumpName};
+use crate::src::z_zone::{Z_Free, Z_Malloc};
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -11,38 +17,6 @@ extern "C" {
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
     fn fabs(__x: ::core::ffi::c_double) -> ::core::ffi::c_double;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn I_GetPaletteIndex(
-        r: ::core::ffi::c_int,
-        g: ::core::ffi::c_int,
-        b: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    static mut mouse_acceleration: ::core::ffi::c_float;
-    static mut mouse_threshold: ::core::ffi::c_int;
-    static mut I_VideoBuffer: *mut byte;
-    fn M_AddToBox(box_0: *mut fixed_t, x: fixed_t, y: fixed_t);
-    fn M_WriteFile(
-        name: *mut ::core::ffi::c_char,
-        source: *mut ::core::ffi::c_void,
-        length: ::core::ffi::c_int,
-    ) -> boolean;
-    fn M_FileExists(file: *mut ::core::ffi::c_char) -> boolean;
-    fn M_snprintf(
-        buf: *mut ::core::ffi::c_char,
-        buf_len: size_t,
-        s: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn Z_Free(ptr: *mut ::core::ffi::c_void);
-    fn W_CacheLumpName(
-        name: *mut ::core::ffi::c_char,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
 }
 #[no_mangle]
 pub static mut tinttable: *mut byte = ::core::ptr::null::<byte>() as *mut byte;

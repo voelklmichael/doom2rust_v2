@@ -1,4 +1,19 @@
 use crate::types::*;
+use crate::src::d_main::{savegamedir};
+use crate::src::g_game::{G_VanillaVersionCode, gameepisode, gamemap, gameskill, playeringame, players};
+use crate::src::i_system::{I_Error};
+use crate::src::info::{mobjinfo, states};
+use crate::src::m_misc::{M_StringJoin, M_snprintf};
+use crate::src::p_ceilng::{P_AddActiveCeiling, T_MoveCeiling, activeceilings};
+use crate::src::p_doors::{T_VerticalDoor};
+use crate::src::p_floor::{T_MoveFloor};
+use crate::src::p_lights::{T_Glow, T_LightFlash, T_StrobeFlash};
+use crate::src::p_maputl::{P_SetThingPosition};
+use crate::src::p_mobj::{P_MobjThinker, P_RemoveMobj};
+use crate::src::p_plats::{P_AddActivePlat, T_PlatRaise};
+use crate::src::p_setup::{lines, numlines, numsectors, sectors, sides};
+use crate::src::p_tick::{P_AddThinker, P_InitThinkers, leveltime, thinkercap};
+use crate::src::z_zone::{Z_Free, Z_Malloc};
 extern "C" {
     static mut stderr: *mut FILE;
     fn fprintf(
@@ -26,13 +41,6 @@ extern "C" {
     ) -> ::core::ffi::c_ulong;
     fn ftell(__stream: *mut FILE) -> ::core::ffi::c_long;
     fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn Z_Free(ptr: *mut ::core::ffi::c_void);
     fn memset(
         __s: *mut ::core::ffi::c_void,
         __c: ::core::ffi::c_int,
@@ -43,44 +51,6 @@ extern "C" {
         __s2: *const ::core::ffi::c_char,
     ) -> ::core::ffi::c_int;
     fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
-    static mut states: [state_t; 967];
-    static mut mobjinfo: [mobjinfo_t; 137];
-    static mut numsectors: ::core::ffi::c_int;
-    static mut sectors: *mut sector_t;
-    static mut numlines: ::core::ffi::c_int;
-    static mut lines: *mut line_t;
-    static mut sides: *mut side_t;
-    static mut thinkercap: thinker_t;
-    fn P_InitThinkers();
-    fn P_AddThinker(thinker: *mut thinker_t);
-    fn P_RemoveMobj(th: *mut mobj_t);
-    fn P_MobjThinker(mobj: *mut mobj_t);
-    fn P_SetThingPosition(thing: *mut mobj_t);
-    fn T_LightFlash(flash: *mut lightflash_t);
-    fn T_StrobeFlash(flash: *mut strobe_t);
-    fn T_Glow(g: *mut glow_t);
-    fn T_PlatRaise(plat: *mut plat_t);
-    fn P_AddActivePlat(plat: *mut plat_t);
-    fn T_VerticalDoor(door: *mut vldoor_t);
-    static mut activeceilings: [*mut ceiling_t; 30];
-    fn T_MoveCeiling(ceiling: *mut ceiling_t);
-    fn P_AddActiveCeiling(c: *mut ceiling_t);
-    fn T_MoveFloor(floor: *mut floormove_t);
-    static mut gameskill: skill_t;
-    static mut gameepisode: ::core::ffi::c_int;
-    static mut gamemap: ::core::ffi::c_int;
-    static mut leveltime: ::core::ffi::c_int;
-    static mut players: [player_t; 4];
-    static mut playeringame: [boolean; 4];
-    static mut savegamedir: *mut ::core::ffi::c_char;
-    fn G_VanillaVersionCode() -> ::core::ffi::c_int;
-    fn M_StringJoin(s: *const ::core::ffi::c_char, ...) -> *mut ::core::ffi::c_char;
-    fn M_snprintf(
-        buf: *mut ::core::ffi::c_char,
-        buf_len: size_t,
-        s: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
 }
 #[no_mangle]
 pub static mut save_stream: *mut FILE = ::core::ptr::null::<FILE>() as *mut FILE;

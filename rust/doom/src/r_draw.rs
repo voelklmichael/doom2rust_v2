@@ -1,3 +1,11 @@
+use crate::src::doomstat::{gamemode};
+use crate::src::i_system::{I_Error};
+use crate::src::i_video::{I_VideoBuffer};
+use crate::src::r_data::{colormaps};
+use crate::src::r_main::{centery};
+use crate::src::v_video::{V_DrawPatch, V_MarkRect, V_RestoreBuffer, V_UseBuffer};
+use crate::src::w_wad::{W_CacheLumpName};
+use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::types::{
     FRACBITS,
     FUZZOFF,
@@ -22,30 +30,6 @@ extern "C" {
         __src: *const ::core::ffi::c_void,
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn Z_Free(ptr: *mut ::core::ffi::c_void);
-    fn W_CacheLumpName(
-        name: *mut ::core::ffi::c_char,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    static mut I_VideoBuffer: *mut byte;
-    static mut colormaps: *mut lighttable_t;
-    static mut centery: ::core::ffi::c_int;
-    fn V_DrawPatch(x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t);
-    fn V_MarkRect(
-        x: ::core::ffi::c_int,
-        y: ::core::ffi::c_int,
-        width: ::core::ffi::c_int,
-        height: ::core::ffi::c_int,
-    );
-    fn V_UseBuffer(buffer: *mut byte);
-    fn V_RestoreBuffer();
-    static mut gamemode: GameMode_t;
 }
 #[no_mangle]
 pub static mut viewimage: *mut byte = ::core::ptr::null::<byte>() as *mut byte;

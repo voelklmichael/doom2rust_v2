@@ -1,4 +1,6 @@
 use crate::types::*;
+use crate::src::m_misc::{M_FileLength};
+use crate::src::z_zone::{Z_Free, Z_Malloc};
 extern "C" {
     fn fclose(__stream: *mut FILE) -> ::core::ffi::c_int;
     fn fopen(
@@ -16,13 +18,6 @@ extern "C" {
         __off: ::core::ffi::c_long,
         __whence: ::core::ffi::c_int,
     ) -> ::core::ffi::c_int;
-    fn M_FileLength(handle: *mut FILE) -> ::core::ffi::c_long;
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn Z_Free(ptr: *mut ::core::ffi::c_void);
 }
 unsafe extern "C" fn W_StdC_OpenFile(mut path: *mut ::core::ffi::c_char) -> *mut wad_file_t {
     let mut result: *mut stdc_wad_file_t = ::core::ptr::null_mut::<stdc_wad_file_t>();

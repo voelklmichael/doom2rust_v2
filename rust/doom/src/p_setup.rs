@@ -1,11 +1,20 @@
 use crate::types::*;
+use crate::src::doomstat::{gamemode};
+use crate::src::g_game::{G_DeathMatchSpawnPlayer, bodyqueslot, consoleplayer, deathmatch, playeringame, players, precache, totalitems, totalkills, totalsecret, wminfo};
+use crate::src::i_system::{I_GetMemoryValue};
+use crate::src::m_argv::{M_CheckParm};
+use crate::src::m_bbox::{M_AddToBox, M_ClearBox};
+use crate::src::m_fixed::{FixedDiv};
+use crate::src::p_mobj::{P_SpawnMapThing, iquehead, iquetail};
+use crate::src::p_spec::{P_InitPicAnims, P_SpawnSpecials};
+use crate::src::p_switch::{P_InitSwitchList};
+use crate::src::p_tick::{P_InitThinkers, leveltime};
+use crate::src::r_data::{R_FlatNumForName, R_PrecacheLevel, R_TextureNumForName};
+use crate::src::r_things::{R_InitSprites};
+use crate::src::s_sound::{S_Start};
+use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, W_LumpLength, W_ReadLump, W_ReleaseLumpNum};
+use crate::src::z_zone::{Z_FreeTags, Z_Malloc};
 extern "C" {
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn Z_FreeTags(lowtag: ::core::ffi::c_int, hightag: ::core::ffi::c_int);
     static mut stderr: *mut FILE;
     fn fprintf(
         __stream: *mut FILE,
@@ -18,54 +27,12 @@ extern "C" {
         __format: *const ::core::ffi::c_char,
         ...
     ) -> ::core::ffi::c_int;
-    fn M_CheckParm(check: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn FixedDiv(a: fixed_t, b: fixed_t) -> fixed_t;
-    fn M_ClearBox(box_0: *mut fixed_t);
-    fn M_AddToBox(box_0: *mut fixed_t, x: fixed_t, y: fixed_t);
     fn memset(
         __s: *mut ::core::ffi::c_void,
         __c: ::core::ffi::c_int,
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
-    fn G_DeathMatchSpawnPlayer(playernum: ::core::ffi::c_int);
-    fn I_GetMemoryValue(
-        offset: ::core::ffi::c_uint,
-        value: *mut ::core::ffi::c_void,
-        size: ::core::ffi::c_int,
-    ) -> boolean;
-    fn W_GetNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn W_LumpLength(lump: ::core::ffi::c_uint) -> ::core::ffi::c_int;
-    fn W_ReadLump(lump: ::core::ffi::c_uint, dest: *mut ::core::ffi::c_void);
-    fn W_CacheLumpNum(
-        lump: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    fn W_ReleaseLumpNum(lump: ::core::ffi::c_int);
     static mut sprnames: [*mut ::core::ffi::c_char; 0];
-    fn P_SpawnMapThing(mthing: *mut mapthing_t);
-    fn R_PrecacheLevel();
-    fn R_FlatNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn R_TextureNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn R_InitSprites(namelist: *mut *mut ::core::ffi::c_char);
-    fn P_InitThinkers();
-    static mut iquehead: ::core::ffi::c_int;
-    static mut iquetail: ::core::ffi::c_int;
-    fn P_InitPicAnims();
-    fn P_SpawnSpecials();
-    fn P_InitSwitchList();
-    fn S_Start();
-    static mut gamemode: GameMode_t;
-    static mut deathmatch: ::core::ffi::c_int;
-    static mut consoleplayer: ::core::ffi::c_int;
-    static mut totalkills: ::core::ffi::c_int;
-    static mut totalitems: ::core::ffi::c_int;
-    static mut totalsecret: ::core::ffi::c_int;
-    static mut leveltime: ::core::ffi::c_int;
-    static mut players: [player_t; 4];
-    static mut playeringame: [boolean; 4];
-    static mut wminfo: wbstartstruct_t;
-    static mut precache: boolean;
-    static mut bodyqueslot: ::core::ffi::c_int;
 }
 #[no_mangle]
 pub static mut numvertexes: ::core::ffi::c_int = 0;

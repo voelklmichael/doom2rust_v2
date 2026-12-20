@@ -1,4 +1,6 @@
 use crate::types::*;
+use crate::src::m_argv::{M_CheckParmWithArgs, M_ParmExists, myargc, myargv};
+use crate::src::m_misc::{M_StrToInt, M_snprintf, M_vsnprintf};
 extern "C" {
     fn strtol(
         __nptr: *const ::core::ffi::c_char,
@@ -36,26 +38,6 @@ extern "C" {
     fn strcasecmp(
         __s1: *const ::core::ffi::c_char,
         __s2: *const ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-    static mut myargc: ::core::ffi::c_int;
-    static mut myargv: *mut *mut ::core::ffi::c_char;
-    fn M_CheckParmWithArgs(
-        check: *mut ::core::ffi::c_char,
-        num_args: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    fn M_ParmExists(check: *mut ::core::ffi::c_char) -> boolean;
-    fn M_StrToInt(str: *const ::core::ffi::c_char, result: *mut ::core::ffi::c_int) -> boolean;
-    fn M_vsnprintf(
-        buf: *mut ::core::ffi::c_char,
-        buf_len: size_t,
-        s: *const ::core::ffi::c_char,
-        args: ::core::ffi::VaList,
-    ) -> ::core::ffi::c_int;
-    fn M_snprintf(
-        buf: *mut ::core::ffi::c_char,
-        buf_len: size_t,
-        s: *const ::core::ffi::c_char,
-        ...
     ) -> ::core::ffi::c_int;
 }
 #[inline]

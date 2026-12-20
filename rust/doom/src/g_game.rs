@@ -1,4 +1,37 @@
 use crate::types::*;
+use crate::src::am_map::{AM_Responder, AM_Stop, AM_Ticker, automapactive};
+use crate::src::d_loop::{gametic, singletics, ticdup};
+use crate::src::d_main::{D_AdvanceDemo, D_PageTicker, fastparm, nomonsters, respawnparm, wipegamestate};
+use crate::src::d_net::{netcmds};
+use crate::src::doomstat::{gamemission, gamemode, gameversion};
+use crate::src::f_finale::{F_Responder, F_StartFinale, F_Ticker};
+use crate::src::hu_stuff::{HU_Responder, HU_Ticker, HU_dequeueChatChar};
+use crate::src::i_system::{I_Error, I_Quit};
+use crate::src::i_timer::{I_GetTime};
+use crate::src::info::{mobjinfo, states};
+use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs, myargv};
+use crate::src::m_controls::{dclick_use, joybfire, joybnextweapon, joybprevweapon, joybspeed, joybstrafe, joybstrafeleft, joybstraferight, joybuse, key_demo_quit, key_down, key_fire, key_left, key_nextweapon, key_pause, key_prevweapon, key_right, key_speed, key_spy, key_strafe, key_strafeleft, key_straferight, key_up, key_use, key_weapon1, key_weapon2, key_weapon3, key_weapon4, key_weapon5, key_weapon6, key_weapon7, key_weapon8, mousebbackward, mousebfire, mousebforward, mousebnextweapon, mousebprevweapon, mousebstrafe, mousebstrafeleft, mousebstraferight, mousebuse};
+use crate::src::m_menu::{M_StartControlPanel, mouseSensitivity};
+use crate::src::m_misc::{M_StringCopy, M_TempFile, M_WriteFile, M_snprintf};
+use crate::src::m_random::{M_ClearRandom, P_Random, rndindex};
+use crate::src::p_inter::{maxammo};
+use crate::src::p_map::{P_CheckPosition};
+use crate::src::p_mobj::{P_RemoveMobj, P_SpawnMobj, P_SpawnPlayer};
+use crate::src::p_saveg::{P_ArchivePlayers, P_ArchiveSpecials, P_ArchiveThinkers, P_ArchiveWorld, P_ReadSaveGameEOF, P_ReadSaveGameHeader, P_SaveGameFile, P_TempSaveGameFile, P_UnArchivePlayers, P_UnArchiveSpecials, P_UnArchiveThinkers, P_UnArchiveWorld, P_WriteSaveGameEOF, P_WriteSaveGameHeader, save_stream, savegame_error};
+use crate::src::p_setup::{P_SetupLevel, deathmatch_p, deathmatchstarts, playerstarts};
+use crate::src::p_tick::{P_Ticker, leveltime};
+use crate::src::r_data::{R_FlatNumForName, R_TextureNumForName};
+use crate::src::r_draw::{R_FillBackScreen};
+use crate::src::r_main::{R_ExecuteSetViewSize, R_PointInSubsector, setsizeneeded};
+use crate::src::r_sky::{skyflatnum, skytexture};
+use crate::src::s_sound::{S_PauseSound, S_ResumeSound, S_StartSound};
+use crate::src::st_stuff::{ST_Responder, ST_Ticker};
+use crate::src::statdump::{StatCopy};
+use crate::src::tables::{finecosine, finesine, finetangent};
+use crate::src::v_video::{V_ScreenShot};
+use crate::src::w_wad::{W_CacheLumpName, W_CheckNumForName, W_ReleaseLumpName};
+use crate::src::wi_stuff::{WI_End, WI_Start, WI_Ticker};
+use crate::src::z_zone::{Z_CheckHeap, Z_Free, Z_Malloc};
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -29,169 +62,6 @@ extern "C" {
     ) -> *mut FILE;
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn ftell(__stream: *mut FILE) -> ::core::ffi::c_long;
-    fn I_GetTime() -> ::core::ffi::c_int;
-    static mut singletics: boolean;
-    static mut ticdup: ::core::ffi::c_int;
-    static mut gametic: ::core::ffi::c_int;
-    static finesine: [fixed_t; 10240];
-    static mut finecosine: *const fixed_t;
-    static finetangent: [fixed_t; 4096];
-    static mut states: [state_t; 967];
-    static mut mobjinfo: [mobjinfo_t; 137];
-    static mut nomonsters: boolean;
-    static mut respawnparm: boolean;
-    static mut fastparm: boolean;
-    static mut gamemode: GameMode_t;
-    static mut gamemission: GameMission_t;
-    static mut gameversion: GameVersion_t;
-    static mut automapactive: boolean;
-    static mut leveltime: ::core::ffi::c_int;
-    static mut deathmatchstarts: [mapthing_t; 10];
-    static mut deathmatch_p: *mut mapthing_t;
-    static mut playerstarts: [mapthing_t; 4];
-    static mut wipegamestate: gamestate_t;
-    static mut mouseSensitivity: ::core::ffi::c_int;
-    static mut skyflatnum: ::core::ffi::c_int;
-    static mut rndindex: ::core::ffi::c_int;
-    static mut netcmds: *mut ticcmd_t;
-    fn P_SpawnPlayer(mthing: *mut mapthing_t);
-    static mut setsizeneeded: boolean;
-    fn R_ExecuteSetViewSize();
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn Z_Free(ptr: *mut ::core::ffi::c_void);
-    fn Z_CheckHeap();
-    static mut myargv: *mut *mut ::core::ffi::c_char;
-    fn M_CheckParm(check: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn M_CheckParmWithArgs(
-        check: *mut ::core::ffi::c_char,
-        num_args: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    static mut key_right: ::core::ffi::c_int;
-    static mut key_left: ::core::ffi::c_int;
-    static mut key_up: ::core::ffi::c_int;
-    static mut key_down: ::core::ffi::c_int;
-    static mut key_strafeleft: ::core::ffi::c_int;
-    static mut key_straferight: ::core::ffi::c_int;
-    static mut key_fire: ::core::ffi::c_int;
-    static mut key_use: ::core::ffi::c_int;
-    static mut key_strafe: ::core::ffi::c_int;
-    static mut key_speed: ::core::ffi::c_int;
-    static mut key_pause: ::core::ffi::c_int;
-    static mut key_weapon1: ::core::ffi::c_int;
-    static mut key_weapon2: ::core::ffi::c_int;
-    static mut key_weapon3: ::core::ffi::c_int;
-    static mut key_weapon4: ::core::ffi::c_int;
-    static mut key_weapon5: ::core::ffi::c_int;
-    static mut key_weapon6: ::core::ffi::c_int;
-    static mut key_weapon7: ::core::ffi::c_int;
-    static mut key_weapon8: ::core::ffi::c_int;
-    static mut key_demo_quit: ::core::ffi::c_int;
-    static mut key_spy: ::core::ffi::c_int;
-    static mut key_prevweapon: ::core::ffi::c_int;
-    static mut key_nextweapon: ::core::ffi::c_int;
-    static mut mousebfire: ::core::ffi::c_int;
-    static mut mousebstrafe: ::core::ffi::c_int;
-    static mut mousebforward: ::core::ffi::c_int;
-    static mut mousebstrafeleft: ::core::ffi::c_int;
-    static mut mousebstraferight: ::core::ffi::c_int;
-    static mut mousebbackward: ::core::ffi::c_int;
-    static mut mousebuse: ::core::ffi::c_int;
-    static mut mousebprevweapon: ::core::ffi::c_int;
-    static mut mousebnextweapon: ::core::ffi::c_int;
-    static mut joybfire: ::core::ffi::c_int;
-    static mut joybstrafe: ::core::ffi::c_int;
-    static mut joybuse: ::core::ffi::c_int;
-    static mut joybspeed: ::core::ffi::c_int;
-    static mut joybstrafeleft: ::core::ffi::c_int;
-    static mut joybstraferight: ::core::ffi::c_int;
-    static mut joybprevweapon: ::core::ffi::c_int;
-    static mut joybnextweapon: ::core::ffi::c_int;
-    static mut dclick_use: ::core::ffi::c_int;
-    fn M_WriteFile(
-        name: *mut ::core::ffi::c_char,
-        source: *mut ::core::ffi::c_void,
-        length: ::core::ffi::c_int,
-    ) -> boolean;
-    fn M_TempFile(s: *mut ::core::ffi::c_char) -> *mut ::core::ffi::c_char;
-    fn M_StringCopy(
-        dest: *mut ::core::ffi::c_char,
-        src: *const ::core::ffi::c_char,
-        dest_size: size_t,
-    ) -> boolean;
-    fn M_snprintf(
-        buf: *mut ::core::ffi::c_char,
-        buf_len: size_t,
-        s: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn M_StartControlPanel();
-    fn P_Random() -> ::core::ffi::c_int;
-    fn M_ClearRandom();
-    fn I_Quit();
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn P_SetupLevel(
-        episode: ::core::ffi::c_int,
-        map: ::core::ffi::c_int,
-        playermask: ::core::ffi::c_int,
-        skill: skill_t,
-    );
-    fn P_TempSaveGameFile() -> *mut ::core::ffi::c_char;
-    fn P_SaveGameFile(slot: ::core::ffi::c_int) -> *mut ::core::ffi::c_char;
-    fn P_ReadSaveGameHeader() -> boolean;
-    fn P_WriteSaveGameHeader(description: *mut ::core::ffi::c_char);
-    fn P_ReadSaveGameEOF() -> boolean;
-    fn P_WriteSaveGameEOF();
-    fn P_ArchivePlayers();
-    fn P_UnArchivePlayers();
-    fn P_ArchiveWorld();
-    fn P_UnArchiveWorld();
-    fn P_ArchiveThinkers();
-    fn P_UnArchiveThinkers();
-    fn P_ArchiveSpecials();
-    fn P_UnArchiveSpecials();
-    static mut save_stream: *mut FILE;
-    static mut savegame_error: boolean;
-    fn P_Ticker();
-    fn D_PageTicker();
-    fn D_AdvanceDemo();
-    fn WI_Ticker();
-    fn WI_Start(wbstartstruct: *mut wbstartstruct_t);
-    fn WI_End();
-    fn HU_Responder(ev: *mut event_t) -> boolean;
-    fn HU_Ticker();
-    fn HU_dequeueChatChar() -> ::core::ffi::c_char;
-    fn ST_Responder(ev: *mut event_t) -> boolean;
-    fn ST_Ticker();
-    fn AM_Responder(ev: *mut event_t) -> boolean;
-    fn AM_Ticker();
-    fn AM_Stop();
-    fn StatCopy(stats: *mut wbstartstruct_t);
-    fn V_ScreenShot(format: *mut ::core::ffi::c_char);
-    fn W_CheckNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn W_CacheLumpName(
-        name: *mut ::core::ffi::c_char,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    fn W_ReleaseLumpName(name: *mut ::core::ffi::c_char);
-    fn R_FlatNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn R_TextureNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn R_PointInSubsector(x: fixed_t, y: fixed_t) -> *mut subsector_t;
-    fn R_FillBackScreen();
-    fn P_SpawnMobj(x: fixed_t, y: fixed_t, z: fixed_t, type_0: mobjtype_t) -> *mut mobj_t;
-    fn P_RemoveMobj(th: *mut mobj_t);
-    fn P_CheckPosition(thing: *mut mobj_t, x: fixed_t, y: fixed_t) -> boolean;
-    static mut maxammo: [::core::ffi::c_int; 4];
-    fn S_StartSound(origin: *mut ::core::ffi::c_void, sound_id: ::core::ffi::c_int);
-    fn S_PauseSound();
-    fn S_ResumeSound();
-    static mut skytexture: ::core::ffi::c_int;
-    fn F_Responder(ev: *mut event_t) -> boolean;
-    fn F_Ticker();
-    fn F_StartFinale();
 }
 #[inline]
 unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {

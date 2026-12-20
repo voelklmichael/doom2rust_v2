@@ -1,17 +1,9 @@
 use crate::types::*;
-extern "C" {
-    static mut states: [state_t; 967];
-    static mut gameepisode: ::core::ffi::c_int;
-    static mut gamemap: ::core::ffi::c_int;
-    static mut leveltime: ::core::ffi::c_int;
-    static mut gamestate: gamestate_t;
-    static mut players: [player_t; 4];
-    static mut playeringame: [boolean; 4];
-    static mut rndindex: ::core::ffi::c_int;
-    static mut thinkercap: thinker_t;
-    fn P_MobjThinker(mobj: *mut mobj_t);
-    static mut prndindex: ::core::ffi::c_int;
-}
+use crate::src::g_game::{gameepisode, gamemap, gamestate, playeringame, players};
+use crate::src::info::{states};
+use crate::src::m_random::{prndindex, rndindex};
+use crate::src::p_mobj::{P_MobjThinker};
+use crate::src::p_tick::{leveltime, thinkercap};
 static mut h: uint64_t = 0;
 unsafe extern "C" fn mix(mut v: uint32_t) {
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;

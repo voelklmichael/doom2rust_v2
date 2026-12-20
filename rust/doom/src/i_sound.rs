@@ -1,9 +1,7 @@
 use crate::types::*;
-extern "C" {
-    static mut screensaver_mode: boolean;
-    fn M_CheckParm(check: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn M_BindVariable(name: *mut ::core::ffi::c_char, variable: *mut ::core::ffi::c_void);
-}
+use crate::src::i_video::{screensaver_mode};
+use crate::src::m_argv::{M_CheckParm};
+use crate::src::m_config::{M_BindVariable};
 #[no_mangle]
 pub static mut snd_samplerate: ::core::ffi::c_int = 44100 as ::core::ffi::c_int;
 #[no_mangle]

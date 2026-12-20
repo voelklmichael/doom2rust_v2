@@ -1,4 +1,6 @@
 use crate::types::*;
+use crate::src::m_argv::{M_CheckParm};
+use crate::src::z_zone::{Z_Free, Z_Malloc};
 extern "C" {
     static mut stdout: *mut FILE;
     fn fflush(__stream: *mut FILE) -> ::core::ffi::c_int;
@@ -14,13 +16,6 @@ extern "C" {
         __c: ::core::ffi::c_int,
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
-    fn M_CheckParm(check: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn Z_Free(ptr: *mut ::core::ffi::c_void);
 }
 static mut src_buffer: *mut byte = ::core::ptr::null::<byte>() as *mut byte;
 static mut dest_buffer: *mut byte = ::core::ptr::null::<byte>() as *mut byte;

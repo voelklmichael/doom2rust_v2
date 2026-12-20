@@ -1,4 +1,38 @@
 use crate::types::*;
+use crate::src::am_map::{AM_Drawer, automapactive};
+use crate::src::d_event::{D_PopEvent};
+use crate::src::d_iwad::{D_FindIWAD, D_SaveGameIWADName};
+use crate::src::d_loop::{D_StartGameLoop, NetUpdate, TryRunTics, gametic};
+use crate::src::d_net::{D_CheckNetGame, D_ConnectNetGame};
+use crate::src::doomstat::{gamedescription, gamemission, gamemode, gameversion, modifiedgame};
+use crate::src::dummy::{drone};
+use crate::src::f_finale::{F_Drawer};
+use crate::src::f_wipe::{wipe_EndScreen, wipe_ScreenWipe, wipe_StartScreen};
+use crate::src::g_game::{G_BeginRecording, G_CheckDemoStatus, G_DeferedPlayDemo, G_InitNew, G_LoadGame, G_RecordDemo, G_Responder, G_TimeDemo, G_VanillaVersionCode, consoleplayer, deathmatch, demoplayback, demorecording, displayplayer, gameaction, gamestate, netgame, nodrawers, paused, players, singledemo, testcontrols, testcontrols_mousespeed, timelimit, usergame, vanilla_demo_limit, vanilla_savegame_limit, viewactive};
+use crate::src::hu_stuff::{HU_Drawer, HU_Erase, HU_Init, chat_macros};
+use crate::src::i_endoom::{I_Endoom};
+use crate::src::i_joystick::{I_BindJoystickVariables, I_InitJoystick};
+use crate::src::i_sound::{I_BindSoundVariables, I_InitMusic, I_InitSound};
+use crate::src::i_system::{I_AtExit, I_Error, I_PrintBanner, I_PrintDivider, I_PrintStartupBanner};
+use crate::src::i_timer::{I_GetTime, I_InitTimer, I_Sleep};
+use crate::src::i_video::{I_BindVideoVariables, I_CheckIsScreensaver, I_DisplayFPSDots, I_EnableLoadingDisk, I_FinishUpdate, I_GraphicsCheckCommandLine, I_InitGraphics, I_SetGrabMouseCallback, I_SetPalette, I_SetWindowTitle, I_StartFrame, I_UpdateNoBlit, screensaver_mode, screenvisible};
+use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs, myargc, myargv};
+use crate::src::m_config::{M_BindVariable, M_GetSaveGameDir, M_LoadDefaults, M_SaveDefaults, M_SetConfigDir, M_SetConfigFilenames};
+use crate::src::m_controls::{M_ApplyPlatformDefaults, M_BindBaseControls, M_BindChatControls, M_BindMapControls, M_BindMenuControls, M_BindWeaponControls, key_multi_msgplayer};
+use crate::src::m_menu::{M_Drawer, M_Init, M_Responder, detailLevel, inhelpscreens, menuactive, mouseSensitivity, screenblocks, showMessages};
+use crate::src::m_misc::{M_StringCopy, M_StringEndsWith, M_snprintf};
+use crate::src::p_saveg::{P_SaveGameFile};
+use crate::src::p_setup::{P_Init};
+use crate::src::r_draw::{R_DrawViewBorder, R_FillBackScreen, scaledviewwidth, viewheight, viewwindowx, viewwindowy};
+use crate::src::r_main::{R_ExecuteSetViewSize, R_Init, R_RenderPlayerView, setsizeneeded};
+use crate::src::s_sound::{S_Init, S_StartMusic, S_UpdateSounds, musicVolume, sfxVolume, snd_channels};
+use crate::src::st_stuff::{ST_Drawer, ST_Init};
+use crate::src::statdump::{StatDump};
+use crate::src::v_video::{V_DrawMouseSpeedBox, V_DrawPatch, V_DrawPatchDirect, V_Init, V_RestoreBuffer};
+use crate::src::w_main::{W_ParseCommandLine};
+use crate::src::w_wad::{W_AddFile, W_CacheLumpName, W_CheckCorrectIWAD, W_CheckNumForName, W_GenerateHashTable, lumpinfo, numlumps};
+use crate::src::wi_stuff::{WI_Drawer};
+use crate::src::z_zone::{Z_Init, Z_Malloc};
 extern "C" {
     fn __ctype_b_loc() -> *mut *const ::core::ffi::c_ushort;
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
@@ -33,198 +67,6 @@ extern "C" {
         __s2: *const ::core::ffi::c_char,
         __n: size_t,
     ) -> ::core::ffi::c_int;
-    fn I_GetTime() -> ::core::ffi::c_int;
-    fn I_Sleep(ms: ::core::ffi::c_int);
-    fn I_InitTimer();
-    fn NetUpdate();
-    fn TryRunTics();
-    fn D_StartGameLoop();
-    static mut gametic: ::core::ffi::c_int;
-    static mut gamemode: GameMode_t;
-    static mut gamemission: GameMission_t;
-    static mut gameversion: GameVersion_t;
-    static mut gamedescription: *mut ::core::ffi::c_char;
-    static mut modifiedgame: boolean;
-    static mut timelimit: ::core::ffi::c_int;
-    static mut netgame: boolean;
-    static mut deathmatch: ::core::ffi::c_int;
-    static mut sfxVolume: ::core::ffi::c_int;
-    static mut musicVolume: ::core::ffi::c_int;
-    static mut automapactive: boolean;
-    static mut menuactive: boolean;
-    static mut paused: boolean;
-    static mut viewactive: boolean;
-    static mut nodrawers: boolean;
-    static mut testcontrols: boolean;
-    static mut testcontrols_mousespeed: ::core::ffi::c_int;
-    static mut consoleplayer: ::core::ffi::c_int;
-    static mut displayplayer: ::core::ffi::c_int;
-    static mut usergame: boolean;
-    static mut demoplayback: boolean;
-    static mut demorecording: boolean;
-    static mut singledemo: boolean;
-    static mut gamestate: gamestate_t;
-    static mut players: [player_t; 4];
-    static mut mouseSensitivity: ::core::ffi::c_int;
-    fn I_InitSound(use_sfx_prefix: boolean);
-    fn I_InitMusic();
-    fn I_BindSoundVariables();
-    fn D_FindIWAD(
-        mask: ::core::ffi::c_int,
-        mission: *mut GameMission_t,
-    ) -> *mut ::core::ffi::c_char;
-    fn D_SaveGameIWADName(gamemission_0: GameMission_t) -> *mut ::core::ffi::c_char;
-    fn Z_Init();
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn W_ParseCommandLine() -> boolean;
-    static mut lumpinfo: *mut lumpinfo_t;
-    static mut numlumps: ::core::ffi::c_uint;
-    fn W_AddFile(filename: *mut ::core::ffi::c_char) -> *mut wad_file_t;
-    fn W_CheckNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn W_CacheLumpName(
-        name: *mut ::core::ffi::c_char,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    fn W_GenerateHashTable();
-    fn W_CheckCorrectIWAD(mission: GameMission_t);
-    fn S_Init(sfxVolume_0: ::core::ffi::c_int, musicVolume_0: ::core::ffi::c_int);
-    fn S_StartMusic(music_id: ::core::ffi::c_int);
-    fn S_UpdateSounds(listener: *mut mobj_t);
-    static mut snd_channels: ::core::ffi::c_int;
-    fn V_Init();
-    fn V_DrawPatch(x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t);
-    fn V_DrawPatchDirect(x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t);
-    fn V_RestoreBuffer();
-    fn V_DrawMouseSpeedBox(speed: ::core::ffi::c_int);
-    fn D_PopEvent() -> *mut event_t;
-    fn F_Drawer();
-    fn wipe_StartScreen(
-        x: ::core::ffi::c_int,
-        y: ::core::ffi::c_int,
-        width: ::core::ffi::c_int,
-        height: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    fn wipe_EndScreen(
-        x: ::core::ffi::c_int,
-        y: ::core::ffi::c_int,
-        width: ::core::ffi::c_int,
-        height: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    fn wipe_ScreenWipe(
-        wipeno: ::core::ffi::c_int,
-        x: ::core::ffi::c_int,
-        y: ::core::ffi::c_int,
-        width: ::core::ffi::c_int,
-        height: ::core::ffi::c_int,
-        ticks: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    static mut myargc: ::core::ffi::c_int;
-    static mut myargv: *mut *mut ::core::ffi::c_char;
-    fn M_CheckParm(check: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn M_CheckParmWithArgs(
-        check: *mut ::core::ffi::c_char,
-        num_args: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    fn M_LoadDefaults();
-    fn M_SaveDefaults();
-    fn M_SetConfigDir(dir: *mut ::core::ffi::c_char);
-    fn M_BindVariable(name: *mut ::core::ffi::c_char, variable: *mut ::core::ffi::c_void);
-    fn M_SetConfigFilenames(
-        main_config: *mut ::core::ffi::c_char,
-        extra_config: *mut ::core::ffi::c_char,
-    );
-    fn M_GetSaveGameDir(iwadname: *mut ::core::ffi::c_char) -> *mut ::core::ffi::c_char;
-    static mut key_multi_msgplayer: [::core::ffi::c_int; 8];
-    fn M_BindBaseControls();
-    fn M_BindWeaponControls();
-    fn M_BindMapControls();
-    fn M_BindMenuControls();
-    fn M_BindChatControls(num_players: ::core::ffi::c_uint);
-    fn M_ApplyPlatformDefaults();
-    fn M_StringCopy(
-        dest: *mut ::core::ffi::c_char,
-        src: *const ::core::ffi::c_char,
-        dest_size: size_t,
-    ) -> boolean;
-    fn M_StringEndsWith(
-        s: *const ::core::ffi::c_char,
-        suffix: *const ::core::ffi::c_char,
-    ) -> boolean;
-    fn M_snprintf(
-        buf: *mut ::core::ffi::c_char,
-        buf_len: size_t,
-        s: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn M_Responder(ev: *mut event_t) -> boolean;
-    fn M_Drawer();
-    fn M_Init();
-    static mut detailLevel: ::core::ffi::c_int;
-    static mut screenblocks: ::core::ffi::c_int;
-    fn P_SaveGameFile(slot: ::core::ffi::c_int) -> *mut ::core::ffi::c_char;
-    fn I_Endoom(data: *mut byte);
-    fn I_InitJoystick();
-    fn I_BindJoystickVariables();
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn I_AtExit(func: atexit_func_t, run_if_error: boolean);
-    fn I_PrintStartupBanner(gamedescription_0: *mut ::core::ffi::c_char);
-    fn I_PrintBanner(text: *mut ::core::ffi::c_char);
-    fn I_PrintDivider();
-    fn I_InitGraphics();
-    fn I_GraphicsCheckCommandLine();
-    fn I_SetPalette(palette: *mut byte);
-    fn I_UpdateNoBlit();
-    fn I_FinishUpdate();
-    fn I_SetWindowTitle(title_0: *mut ::core::ffi::c_char);
-    fn I_CheckIsScreensaver();
-    fn I_SetGrabMouseCallback(func: grabmouse_callback_t);
-    fn I_DisplayFPSDots(dots_on: boolean);
-    fn I_BindVideoVariables();
-    fn I_StartFrame();
-    fn I_EnableLoadingDisk();
-    static mut screenvisible: boolean;
-    static mut screensaver_mode: boolean;
-    fn G_InitNew(skill: skill_t, episode: ::core::ffi::c_int, map: ::core::ffi::c_int);
-    fn G_DeferedPlayDemo(demo: *mut ::core::ffi::c_char);
-    fn G_LoadGame(name: *mut ::core::ffi::c_char);
-    fn G_RecordDemo(name: *mut ::core::ffi::c_char);
-    fn G_BeginRecording();
-    fn G_TimeDemo(name: *mut ::core::ffi::c_char);
-    fn G_CheckDemoStatus() -> boolean;
-    fn G_Responder(ev: *mut event_t) -> boolean;
-    fn G_VanillaVersionCode() -> ::core::ffi::c_int;
-    static mut vanilla_savegame_limit: ::core::ffi::c_int;
-    static mut vanilla_demo_limit: ::core::ffi::c_int;
-    fn HU_Init();
-    fn HU_Drawer();
-    fn HU_Erase();
-    static mut chat_macros: [*mut ::core::ffi::c_char; 10];
-    fn WI_Drawer();
-    fn ST_Drawer(fullscreen: boolean, refresh: boolean);
-    fn ST_Init();
-    fn AM_Drawer();
-    static mut drone: boolean;
-    fn P_Init();
-    static mut scaledviewwidth: ::core::ffi::c_int;
-    static mut viewheight: ::core::ffi::c_int;
-    static mut viewwindowx: ::core::ffi::c_int;
-    static mut viewwindowy: ::core::ffi::c_int;
-    fn R_RenderPlayerView(player: *mut player_t);
-    fn R_Init();
-    fn R_FillBackScreen();
-    fn R_DrawViewBorder();
-    fn StatDump();
-    static mut gameaction: gameaction_t;
-    static mut inhelpscreens: boolean;
-    fn D_ConnectNetGame();
-    fn D_CheckNetGame();
-    static mut setsizeneeded: boolean;
-    static mut showMessages: ::core::ffi::c_int;
-    fn R_ExecuteSetViewSize();
 }
 #[inline]
 unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {

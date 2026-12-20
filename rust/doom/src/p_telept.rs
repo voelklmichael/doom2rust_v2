@@ -1,16 +1,11 @@
 use crate::types::*;
-extern "C" {
-    static finesine: [fixed_t; 10240];
-    static mut finecosine: *const fixed_t;
-    static mut gameversion: GameVersion_t;
-    fn S_StartSound(origin: *mut ::core::ffi::c_void, sound_id: ::core::ffi::c_int);
-    static mut numsectors: ::core::ffi::c_int;
-    static mut sectors: *mut sector_t;
-    static mut thinkercap: thinker_t;
-    fn P_SpawnMobj(x: fixed_t, y: fixed_t, z: fixed_t, type_0: mobjtype_t) -> *mut mobj_t;
-    fn P_MobjThinker(mobj: *mut mobj_t);
-    fn P_TeleportMove(thing: *mut mobj_t, x: fixed_t, y: fixed_t) -> boolean;
-}
+use crate::src::doomstat::{gameversion};
+use crate::src::p_map::{P_TeleportMove};
+use crate::src::p_mobj::{P_MobjThinker, P_SpawnMobj};
+use crate::src::p_setup::{numsectors, sectors};
+use crate::src::p_tick::{thinkercap};
+use crate::src::s_sound::{S_StartSound};
+use crate::src::tables::{finecosine, finesine};
 #[no_mangle]
 pub unsafe extern "C" fn EV_Teleport(
     mut line: *mut line_t,

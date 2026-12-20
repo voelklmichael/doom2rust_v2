@@ -1,29 +1,17 @@
 use crate::types::*;
-extern "C" {
-    static mut weaponinfo: [weaponinfo_t; 9];
-    fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t;
-    static finesine: [fixed_t; 10240];
-    static mut finecosine: *const fixed_t;
-    static mut states: [state_t; 967];
-    static mut gamemode: GameMode_t;
-    static mut gameversion: GameVersion_t;
-    static mut gameskill: skill_t;
-    static mut netgame: boolean;
-    static mut deathmatch: ::core::ffi::c_int;
-    static mut automapactive: boolean;
-    static mut consoleplayer: ::core::ffi::c_int;
-    static mut players: [player_t; 4];
-    fn P_Random() -> ::core::ffi::c_int;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn I_Tactile(on: ::core::ffi::c_int, off: ::core::ffi::c_int, total: ::core::ffi::c_int);
-    fn AM_Stop();
-    fn R_PointToAngle2(x1: fixed_t, y1: fixed_t, x2: fixed_t, y2: fixed_t) -> angle_t;
-    fn P_DropWeapon(player: *mut player_t);
-    fn P_SpawnMobj(x: fixed_t, y: fixed_t, z: fixed_t, type_0: mobjtype_t) -> *mut mobj_t;
-    fn P_RemoveMobj(th: *mut mobj_t);
-    fn P_SetMobjState(mobj: *mut mobj_t, state: statenum_t) -> boolean;
-    fn S_StartSound(origin: *mut ::core::ffi::c_void, sound_id: ::core::ffi::c_int);
-}
+use crate::src::am_map::{AM_Stop, automapactive};
+use crate::src::d_items::{weaponinfo};
+use crate::src::doomstat::{gamemode, gameversion};
+use crate::src::g_game::{consoleplayer, deathmatch, gameskill, netgame, players};
+use crate::src::i_system::{I_Error, I_Tactile};
+use crate::src::info::{states};
+use crate::src::m_fixed::{FixedMul};
+use crate::src::m_random::{P_Random};
+use crate::src::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnMobj};
+use crate::src::p_pspr::{P_DropWeapon};
+use crate::src::r_main::{R_PointToAngle2};
+use crate::src::s_sound::{S_StartSound};
+use crate::src::tables::{finecosine, finesine};
 #[no_mangle]
 pub static mut maxammo: [::core::ffi::c_int; 4] = [
     200 as ::core::ffi::c_int,

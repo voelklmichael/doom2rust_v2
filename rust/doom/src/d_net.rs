@@ -1,44 +1,16 @@
 use crate::types::*;
+use crate::src::d_loop::{D_InitNetGame, D_RegisterLoopCallbacks, D_StartNetGame};
+use crate::src::d_main::{D_DoAdvanceDemo, D_ProcessEvents, autostart, fastparm, nomonsters, respawnparm, startepisode, startloadgame, startmap, startskill};
+use crate::src::doomstat::{gamemission, gamemode, gameversion};
+use crate::src::g_game::{G_BuildTiccmd, G_CheckDemoStatus, G_Ticker, consoleplayer, deathmatch, demoplayback, demorecording, lowres_turn, netgame, playeringame, players, timelimit};
+use crate::src::m_argv::{M_CheckParm};
+use crate::src::m_menu::{M_Ticker};
+use crate::src::m_misc::{M_StringCopy};
+use crate::src::r_main::{viewangleoffset};
+use crate::src::w_checksum::{W_Checksum};
+use crate::src::w_wad::{W_CheckNumForName};
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
-    fn D_ProcessEvents();
-    fn D_DoAdvanceDemo();
-    fn M_CheckParm(check: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn M_Ticker();
-    fn M_StringCopy(
-        dest: *mut ::core::ffi::c_char,
-        src: *const ::core::ffi::c_char,
-        dest_size: size_t,
-    ) -> boolean;
-    fn G_CheckDemoStatus() -> boolean;
-    fn G_BuildTiccmd(cmd: *mut ticcmd_t, maketic: ::core::ffi::c_int);
-    fn G_Ticker();
-    fn D_RegisterLoopCallbacks(i: *mut loop_interface_t);
-    fn D_InitNetGame(connect_data: *mut net_connect_data_t) -> boolean;
-    fn D_StartNetGame(settings: *mut net_gamesettings_t, callback: netgame_startup_callback_t);
-    static mut nomonsters: boolean;
-    static mut respawnparm: boolean;
-    static mut fastparm: boolean;
-    static mut gamemode: GameMode_t;
-    static mut gamemission: GameMission_t;
-    static mut gameversion: GameVersion_t;
-    static mut startskill: skill_t;
-    static mut startepisode: ::core::ffi::c_int;
-    static mut startmap: ::core::ffi::c_int;
-    static mut startloadgame: ::core::ffi::c_int;
-    static mut autostart: boolean;
-    static mut timelimit: ::core::ffi::c_int;
-    static mut netgame: boolean;
-    static mut deathmatch: ::core::ffi::c_int;
-    static mut viewangleoffset: ::core::ffi::c_int;
-    static mut consoleplayer: ::core::ffi::c_int;
-    static mut demoplayback: boolean;
-    static mut demorecording: boolean;
-    static mut lowres_turn: boolean;
-    static mut players: [player_t; 4];
-    static mut playeringame: [boolean; 4];
-    fn W_Checksum(digest: *mut byte);
-    fn W_CheckNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
 }
 #[no_mangle]
 pub static mut netcmds: *mut ticcmd_t = ::core::ptr::null::<ticcmd_t>() as *mut ticcmd_t;

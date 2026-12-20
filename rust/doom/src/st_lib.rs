@@ -1,22 +1,8 @@
 use crate::types::*;
-extern "C" {
-    fn V_CopyRect(
-        srcx: ::core::ffi::c_int,
-        srcy: ::core::ffi::c_int,
-        source: *mut byte,
-        width: ::core::ffi::c_int,
-        height: ::core::ffi::c_int,
-        destx: ::core::ffi::c_int,
-        desty: ::core::ffi::c_int,
-    );
-    fn V_DrawPatch(x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t);
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn W_CacheLumpName(
-        name: *mut ::core::ffi::c_char,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    static mut st_backing_screen: *mut byte;
-}
+use crate::src::i_system::{I_Error};
+use crate::src::st_stuff::{st_backing_screen};
+use crate::src::v_video::{V_CopyRect, V_DrawPatch};
+use crate::src::w_wad::{W_CacheLumpName};
 #[no_mangle]
 pub static mut sttminus: *mut patch_t = ::core::ptr::null::<patch_t>() as *mut patch_t;
 #[no_mangle]

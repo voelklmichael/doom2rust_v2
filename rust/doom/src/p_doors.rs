@@ -1,4 +1,11 @@
 use crate::types::*;
+use crate::src::p_floor::{T_MovePlane};
+use crate::src::p_plats::{T_PlatRaise};
+use crate::src::p_setup::{sectors, sides};
+use crate::src::p_spec::{P_FindLowestCeilingSurrounding, P_FindSectorFromLineTag};
+use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
+use crate::src::s_sound::{S_StartSound};
+use crate::src::z_zone::{Z_Malloc};
 extern "C" {
     static mut stderr: *mut FILE;
     fn fprintf(
@@ -6,27 +13,6 @@ extern "C" {
         __format: *const ::core::ffi::c_char,
         ...
     ) -> ::core::ffi::c_int;
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    static mut sectors: *mut sector_t;
-    static mut sides: *mut side_t;
-    fn P_AddThinker(thinker: *mut thinker_t);
-    fn P_RemoveThinker(thinker: *mut thinker_t);
-    fn P_FindLowestCeilingSurrounding(sec: *mut sector_t) -> fixed_t;
-    fn P_FindSectorFromLineTag(line: *mut line_t, start: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn T_PlatRaise(plat: *mut plat_t);
-    fn T_MovePlane(
-        sector: *mut sector_t,
-        speed: fixed_t,
-        dest: fixed_t,
-        crush: boolean,
-        floorOrCeiling: ::core::ffi::c_int,
-        direction: ::core::ffi::c_int,
-    ) -> result_e;
-    fn S_StartSound(origin: *mut ::core::ffi::c_void, sound_id: ::core::ffi::c_int);
 }
 #[no_mangle]
 pub unsafe extern "C" fn T_VerticalDoor(mut door: *mut vldoor_t) {

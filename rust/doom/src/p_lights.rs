@@ -1,21 +1,9 @@
 use crate::types::*;
-extern "C" {
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn P_Random() -> ::core::ffi::c_int;
-    static mut numsectors: ::core::ffi::c_int;
-    static mut sectors: *mut sector_t;
-    fn P_AddThinker(thinker: *mut thinker_t);
-    fn P_FindSectorFromLineTag(line: *mut line_t, start: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn P_FindMinSurroundingLight(
-        sector: *mut sector_t,
-        max: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-    fn getNextSector(line: *mut line_t, sec: *mut sector_t) -> *mut sector_t;
-}
+use crate::src::m_random::{P_Random};
+use crate::src::p_setup::{numsectors, sectors};
+use crate::src::p_spec::{P_FindMinSurroundingLight, P_FindSectorFromLineTag, getNextSector};
+use crate::src::p_tick::{P_AddThinker};
+use crate::src::z_zone::{Z_Malloc};
 #[no_mangle]
 pub unsafe extern "C" fn T_FireFlicker(mut flick: *mut fireflicker_t) {
     let mut amount: ::core::ffi::c_int = 0;

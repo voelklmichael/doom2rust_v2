@@ -1,4 +1,5 @@
 use crate::types::*;
+use crate::src::i_system::{I_Error, I_ZoneBase};
 extern "C" {
     fn fprintf(
         __stream: *mut FILE,
@@ -6,8 +7,6 @@ extern "C" {
         ...
     ) -> ::core::ffi::c_int;
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
-    fn I_ZoneBase(size: *mut ::core::ffi::c_int) -> *mut byte;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
 }
 #[no_mangle]
 pub static mut mainzone: *mut memzone_t = ::core::ptr::null::<memzone_t>() as *mut memzone_t;

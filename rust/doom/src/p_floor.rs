@@ -1,34 +1,11 @@
 use crate::types::*;
-extern "C" {
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    static mut textureheight: *mut fixed_t;
-    static mut sectors: *mut sector_t;
-    fn P_AddThinker(thinker: *mut thinker_t);
-    fn P_RemoveThinker(thinker: *mut thinker_t);
-    fn P_ChangeSector(sector: *mut sector_t, crunch: boolean) -> boolean;
-    fn twoSided(sector: ::core::ffi::c_int, line: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn getSector(
-        currentSector: ::core::ffi::c_int,
-        line: ::core::ffi::c_int,
-        side: ::core::ffi::c_int,
-    ) -> *mut sector_t;
-    fn getSide(
-        currentSector: ::core::ffi::c_int,
-        line: ::core::ffi::c_int,
-        side: ::core::ffi::c_int,
-    ) -> *mut side_t;
-    fn P_FindLowestFloorSurrounding(sec: *mut sector_t) -> fixed_t;
-    fn P_FindHighestFloorSurrounding(sec: *mut sector_t) -> fixed_t;
-    fn P_FindNextHighestFloor(sec: *mut sector_t, currentheight: ::core::ffi::c_int) -> fixed_t;
-    fn P_FindLowestCeilingSurrounding(sec: *mut sector_t) -> fixed_t;
-    fn P_FindSectorFromLineTag(line: *mut line_t, start: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn S_StartSound(origin: *mut ::core::ffi::c_void, sound_id: ::core::ffi::c_int);
-    static mut leveltime: ::core::ffi::c_int;
-}
+use crate::src::p_map::{P_ChangeSector};
+use crate::src::p_setup::{sectors};
+use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestCeilingSurrounding, P_FindLowestFloorSurrounding, P_FindNextHighestFloor, P_FindSectorFromLineTag, getSector, getSide, twoSided};
+use crate::src::p_tick::{P_AddThinker, P_RemoveThinker, leveltime};
+use crate::src::r_data::{textureheight};
+use crate::src::s_sound::{S_StartSound};
+use crate::src::z_zone::{Z_Malloc};
 #[no_mangle]
 pub unsafe extern "C" fn T_MovePlane(
     mut sector: *mut sector_t,

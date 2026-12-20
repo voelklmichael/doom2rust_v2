@@ -1,4 +1,14 @@
 use crate::types::*;
+use crate::src::g_game::{demoplayback};
+use crate::src::i_system::{I_ConsoleStdout, I_Error};
+use crate::src::m_misc::{M_StringCopy};
+use crate::src::p_mobj::{P_MobjThinker};
+use crate::src::p_setup::{numsectors, numsides, sectors, sides};
+use crate::src::p_tick::{thinkercap};
+use crate::src::r_sky::{skytexture};
+use crate::src::r_things::{numsprites, sprites};
+use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_CheckNumForName, W_GetNumForName, W_LumpLength, W_LumpNameHash, W_ReleaseLumpName, lumpinfo};
+use crate::src::z_zone::{Z_ChangeTag2, Z_Free, Z_Malloc};
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn strncasecmp(
@@ -6,34 +16,6 @@ extern "C" {
         __s2: *const ::core::ffi::c_char,
         __n: size_t,
     ) -> ::core::ffi::c_int;
-    fn I_ConsoleStdout() -> boolean;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn Z_Free(ptr: *mut ::core::ffi::c_void);
-    fn Z_ChangeTag2(
-        ptr: *mut ::core::ffi::c_void,
-        tag: ::core::ffi::c_int,
-        file: *mut ::core::ffi::c_char,
-        line: ::core::ffi::c_int,
-    );
-    static mut lumpinfo: *mut lumpinfo_t;
-    fn W_CheckNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn W_GetNumForName(name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn W_LumpLength(lump: ::core::ffi::c_uint) -> ::core::ffi::c_int;
-    fn W_CacheLumpNum(
-        lump: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    fn W_CacheLumpName(
-        name: *mut ::core::ffi::c_char,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    fn W_LumpNameHash(s: *const ::core::ffi::c_char) -> ::core::ffi::c_uint;
-    fn W_ReleaseLumpName(name: *mut ::core::ffi::c_char);
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
         __src: *const ::core::ffi::c_void,
@@ -44,21 +26,6 @@ extern "C" {
         __c: ::core::ffi::c_int,
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
-    fn M_StringCopy(
-        dest: *mut ::core::ffi::c_char,
-        src: *const ::core::ffi::c_char,
-        dest_size: size_t,
-    ) -> boolean;
-    static mut numsprites: ::core::ffi::c_int;
-    static mut sprites: *mut spritedef_t;
-    static mut numsectors: ::core::ffi::c_int;
-    static mut sectors: *mut sector_t;
-    static mut numsides: ::core::ffi::c_int;
-    static mut sides: *mut side_t;
-    static mut thinkercap: thinker_t;
-    fn P_MobjThinker(mobj: *mut mobj_t);
-    static mut demoplayback: boolean;
-    static mut skytexture: ::core::ffi::c_int;
 }
 #[no_mangle]
 pub static mut firstflat: ::core::ffi::c_int = 0;

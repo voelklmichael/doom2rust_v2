@@ -1,31 +1,12 @@
 use crate::types::*;
-extern "C" {
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn Z_Malloc(
-        size: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-        ptr: *mut ::core::ffi::c_void,
-    ) -> *mut ::core::ffi::c_void;
-    fn P_Random() -> ::core::ffi::c_int;
-    static mut sectors: *mut sector_t;
-    static mut sides: *mut side_t;
-    fn P_AddThinker(thinker: *mut thinker_t);
-    fn P_RemoveThinker(thinker: *mut thinker_t);
-    fn P_FindLowestFloorSurrounding(sec: *mut sector_t) -> fixed_t;
-    fn P_FindHighestFloorSurrounding(sec: *mut sector_t) -> fixed_t;
-    fn P_FindNextHighestFloor(sec: *mut sector_t, currentheight: ::core::ffi::c_int) -> fixed_t;
-    fn P_FindSectorFromLineTag(line: *mut line_t, start: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn T_MovePlane(
-        sector: *mut sector_t,
-        speed: fixed_t,
-        dest: fixed_t,
-        crush: boolean,
-        floorOrCeiling: ::core::ffi::c_int,
-        direction: ::core::ffi::c_int,
-    ) -> result_e;
-    fn S_StartSound(origin: *mut ::core::ffi::c_void, sound_id: ::core::ffi::c_int);
-    static mut leveltime: ::core::ffi::c_int;
-}
+use crate::src::i_system::{I_Error};
+use crate::src::m_random::{P_Random};
+use crate::src::p_floor::{T_MovePlane};
+use crate::src::p_setup::{sectors, sides};
+use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestFloorSurrounding, P_FindNextHighestFloor, P_FindSectorFromLineTag};
+use crate::src::p_tick::{P_AddThinker, P_RemoveThinker, leveltime};
+use crate::src::s_sound::{S_StartSound};
+use crate::src::z_zone::{Z_Malloc};
 #[no_mangle]
 pub static mut activeplats: [*mut plat_t; 30] = [::core::ptr::null::<plat_t>() as *mut plat_t; 30];
 #[no_mangle]

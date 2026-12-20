@@ -1,61 +1,21 @@
 use crate::types::*;
+use crate::src::i_system::{I_Error};
+use crate::src::m_fixed::{FixedDiv, FixedMul};
+use crate::src::r_bsp::{drawsegs, ds_p};
+use crate::src::r_data::{R_GetColumn, colormaps, firstflat, flattranslation};
+use crate::src::r_draw::{dc_colormap, dc_iscale, dc_source, dc_texturemid, dc_x, dc_yh, dc_yl, ds_colormap, ds_source, ds_x1, ds_x2, ds_xfrac, ds_xstep, ds_y, ds_yfrac, ds_ystep, viewheight, viewwidth};
+use crate::src::r_main::{centerxfrac, colfunc, detailshift, extralight, fixedcolormap, spanfunc, viewangle, viewx, viewy, viewz, xtoviewangle, zlight};
+use crate::src::r_sky::{skyflatnum, skytexture, skytexturemid};
+use crate::src::r_things::{pspriteiscale};
+use crate::src::tables::{finecosine, finesine};
+use crate::src::w_wad::{W_CacheLumpNum, W_ReleaseLumpNum};
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn I_Error(error: *mut ::core::ffi::c_char, ...);
-    fn W_CacheLumpNum(
-        lump: ::core::ffi::c_int,
-        tag: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_void;
-    fn W_ReleaseLumpNum(lump: ::core::ffi::c_int);
     fn memset(
         __s: *mut ::core::ffi::c_void,
         __c: ::core::ffi::c_int,
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
-    fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t;
-    fn FixedDiv(a: fixed_t, b: fixed_t) -> fixed_t;
-    static finesine: [fixed_t; 10240];
-    static mut finecosine: *const fixed_t;
-    static mut skyflatnum: ::core::ffi::c_int;
-    static mut colormaps: *mut lighttable_t;
-    static mut viewwidth: ::core::ffi::c_int;
-    static mut viewheight: ::core::ffi::c_int;
-    static mut firstflat: ::core::ffi::c_int;
-    static mut flattranslation: *mut ::core::ffi::c_int;
-    static mut viewx: fixed_t;
-    static mut viewy: fixed_t;
-    static mut viewz: fixed_t;
-    static mut viewangle: angle_t;
-    static mut xtoviewangle: [angle_t; 321];
-    fn R_GetColumn(tex: ::core::ffi::c_int, col: ::core::ffi::c_int) -> *mut byte;
-    static mut centerxfrac: fixed_t;
-    static mut zlight: [[*mut lighttable_t; 128]; 16];
-    static mut extralight: ::core::ffi::c_int;
-    static mut fixedcolormap: *mut lighttable_t;
-    static mut detailshift: ::core::ffi::c_int;
-    static mut colfunc: Option<unsafe extern "C" fn() -> ()>;
-    static mut spanfunc: Option<unsafe extern "C" fn() -> ()>;
-    static mut drawsegs: [drawseg_t; 256];
-    static mut ds_p: *mut drawseg_t;
-    static mut pspriteiscale: fixed_t;
-    static mut dc_colormap: *mut lighttable_t;
-    static mut dc_x: ::core::ffi::c_int;
-    static mut dc_yl: ::core::ffi::c_int;
-    static mut dc_yh: ::core::ffi::c_int;
-    static mut dc_iscale: fixed_t;
-    static mut dc_texturemid: fixed_t;
-    static mut dc_source: *mut byte;
-    static mut ds_y: ::core::ffi::c_int;
-    static mut ds_x1: ::core::ffi::c_int;
-    static mut ds_x2: ::core::ffi::c_int;
-    static mut ds_colormap: *mut lighttable_t;
-    static mut ds_xfrac: fixed_t;
-    static mut ds_yfrac: fixed_t;
-    static mut ds_xstep: fixed_t;
-    static mut ds_ystep: fixed_t;
-    static mut ds_source: *mut byte;
-    static mut skytexture: ::core::ffi::c_int;
-    static mut skytexturemid: ::core::ffi::c_int;
 }
 #[no_mangle]
 pub static mut floorfunc: planefunction_t = None;

@@ -1,18 +1,11 @@
 use ::libc;
 use crate::types::*;
-extern "C" {
-    fn Z_Free(ptr: *mut ::core::ffi::c_void);
-    fn P_PlayerThink(player: *mut player_t);
-    fn P_RespawnSpecials();
-    fn P_UpdateSpecials();
-    static mut netgame: boolean;
-    static mut menuactive: boolean;
-    static mut paused: boolean;
-    static mut consoleplayer: ::core::ffi::c_int;
-    static mut demoplayback: boolean;
-    static mut players: [player_t; 4];
-    static mut playeringame: [boolean; 4];
-}
+use crate::src::g_game::{consoleplayer, demoplayback, netgame, paused, playeringame, players};
+use crate::src::m_menu::{menuactive};
+use crate::src::p_mobj::{P_RespawnSpecials};
+use crate::src::p_spec::{P_UpdateSpecials};
+use crate::src::p_user::{P_PlayerThink};
+use crate::src::z_zone::{Z_Free};
 #[no_mangle]
 pub static mut leveltime: ::core::ffi::c_int = 0;
 #[no_mangle]
