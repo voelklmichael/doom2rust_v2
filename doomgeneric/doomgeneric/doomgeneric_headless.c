@@ -34,15 +34,13 @@ static unsigned long s_frames = 0;
 
 void DG_Init() {}
 
+// FNV-1a over whole pixels (not bytes): 4x fewer multiplies, it runs per frame.
 static uint64_t hash_screen(void)
 {
     uint64_t h = 1469598103934665603ULL;
     for (int i = 0; i < DOOMGENERIC_RESX * DOOMGENERIC_RESY; i++) {
-        pixel_t p = DG_ScreenBuffer[i];
-        for (size_t b = 0; b < sizeof(p); b++) {
-            h ^= (p >> (8 * b)) & 0xff;
-            h *= 1099511628211ULL;
-        }
+        h ^= (uint64_t)DG_ScreenBuffer[i];
+        h *= 1099511628211ULL;
     }
     return h;
 }
