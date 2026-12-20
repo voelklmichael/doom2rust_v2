@@ -33,9 +33,6 @@ use crate::src::wi_stuff::{WI_Drawer};
 use crate::src::z_zone::{Z_Init, Z_Malloc};
 use crate::src::game::{GameState};
 extern "C" {
-    fn __ctype_b_loc() -> *mut *const ::core::ffi::c_ushort;
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
-    fn exit(__status: ::core::ffi::c_int) -> !;
 }
 #[inline]
 unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
@@ -513,21 +510,13 @@ unsafe extern "C" fn GetGameName(g: &mut GameState,
             );
             while *gamename.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 != '\0' as i32
-                && *(*__ctype_b_loc()).offset(*gamename.offset(0 as ::core::ffi::c_int as isize)
-                    as ::core::ffi::c_int as isize) as ::core::ffi::c_int
-                    & _ISspace as ::core::ffi::c_int as ::core::ffi::c_ushort as ::core::ffi::c_int
-                    != 0
+                && crate::src::cstr::isspace(*gamename.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
             {
                 ::core::ptr::copy((gamename.offset(1 as ::core::ffi::c_int as isize) as *const ::core::ffi::c_void) as *const u8, (gamename as *mut ::core::ffi::c_void) as *mut u8, (gamename_size.wrapping_sub(1 as size_t)) as usize);
             }
             while *gamename.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 != '\0' as i32
-                && *(*__ctype_b_loc()).offset(
-                    *gamename.offset(crate::src::cstr::strlen(gamename).wrapping_sub(1 as size_t) as isize)
-                        as ::core::ffi::c_int as isize,
-                ) as ::core::ffi::c_int
-                    & _ISspace as ::core::ffi::c_int as ::core::ffi::c_ushort as ::core::ffi::c_int
-                    != 0
+                && crate::src::cstr::isspace(*gamename.offset(crate::src::cstr::strlen(gamename).wrapping_sub(1 as size_t) as isize) as ::core::ffi::c_int)
             {
                 *gamename.offset(crate::src::cstr::strlen(gamename).wrapping_sub(1 as size_t) as isize) =
                     '\0' as i32 as ::core::ffi::c_char;
@@ -898,7 +887,7 @@ unsafe extern "C" fn D_Endoom(g: &mut GameState) {
         PU_STATIC as ::core::ffi::c_int,
     ) as *mut byte;
     I_Endoom(endoom);
-    exit(0 as ::core::ffi::c_int);
+    ::std::process::exit(0);
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
@@ -938,7 +927,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         g.g_game.deathmatch = 2 as ::core::ffi::c_int;
     }
     if g.d_main.devparm != 0 {
-        printf(D_DEVSTR.as_ptr());
+        ::std::print!("{}", ::core::ffi::CStr::from_ptr(D_DEVSTR.as_ptr()).to_string_lossy());
     }
     M_SetConfigDir(g, ::core::ptr::null_mut::<::core::ffi::c_char>());
     p = M_CheckParm(g, 

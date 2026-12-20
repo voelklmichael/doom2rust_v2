@@ -147,3 +147,6 @@ pub unsafe fn to_path(p: *const c_char) -> ::std::path::PathBuf {
     use ::std::os::unix::ffi::OsStrExt;
     ::std::path::PathBuf::from(::std::ffi::OsStr::from_bytes(::core::ffi::CStr::from_ptr(p).to_bytes()))
 }
+pub fn isspace(c: c_int) -> bool {
+    matches!(c, 0x20 | 0x09..=0x0d)
+}

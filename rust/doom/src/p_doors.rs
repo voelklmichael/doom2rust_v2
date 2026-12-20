@@ -6,9 +6,6 @@ use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::{GameState};
-extern "C" {
-    static mut stderr: *mut FILE;
-}
 #[no_mangle]
 pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor_t) {
     let mut res: result_e = ok;

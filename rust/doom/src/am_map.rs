@@ -7,9 +7,6 @@ use crate::src::st_stuff::{ST_Responder};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect};
 use crate::src::w_wad::{W_CacheLumpName, W_ReleaseLumpName};
 use crate::src::game::GameState;
-extern "C" {
-    static mut stderr: *mut FILE;
-}
 pub const AM_MSGENTERED: ::core::ffi::c_int =
     AM_MSGHEADER | ('e' as i32) << 8 as ::core::ffi::c_int;
 pub const AM_MSGEXITED: ::core::ffi::c_int = AM_MSGHEADER | ('x' as i32) << 8 as ::core::ffi::c_int;

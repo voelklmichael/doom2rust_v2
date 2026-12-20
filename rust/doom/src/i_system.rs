@@ -5,18 +5,6 @@ use crate::src::game::{GameState};
 extern "C" {
     fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
     fn free(__ptr: *mut ::core::ffi::c_void);
-    fn exit(__status: ::core::ffi::c_int) -> !;
-    fn system(__command: *const ::core::ffi::c_char) -> ::core::ffi::c_int;
-    static mut stdout: *mut FILE;
-    static mut stderr: *mut FILE;
-    fn fflush(__stream: *mut FILE) -> ::core::ffi::c_int;
-    fn vfprintf(
-        __s: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        __arg: ::core::ffi::VaList,
-    ) -> ::core::ffi::c_int;
-    fn putc(__c: ::core::ffi::c_int, __stream: *mut FILE) -> ::core::ffi::c_int;
-    fn puts(__s: *const ::core::ffi::c_char) -> ::core::ffi::c_int;
 }
 #[inline]
 unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
@@ -25,10 +13,6 @@ unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi
         NULL as *mut *mut ::core::ffi::c_char,
         10 as ::core::ffi::c_int,
     ) as ::core::ffi::c_int;
-}
-#[inline]
-unsafe extern "C" fn putchar(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int {
-    return putc(__c, stdout);
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_AtExit(g: &mut GameState, mut func: atexit_func_t, mut run_on_error: boolean) {
@@ -94,20 +78,20 @@ pub unsafe extern "C" fn I_PrintBanner(mut msg: *mut ::core::ffi::c_char) {
         (35 as size_t).wrapping_sub(crate::src::cstr::strlen(msg).wrapping_div(2 as size_t)) as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < spaces {
-        putchar(' ' as i32);
+        ::std::print!(" ");
         i += 1;
     }
-    puts(msg);
+    ::std::println!("{}", ::core::ffi::CStr::from_ptr(msg).to_string_lossy());
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_PrintDivider() {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < 75 as ::core::ffi::c_int {
-        putchar('=' as i32);
+        ::std::print!("=");
         i += 1;
     }
-    putchar('\n' as i32);
+    ::std::println!();
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_PrintStartupBanner(mut gamedescription: *mut ::core::ffi::c_char) {
