@@ -7,6 +7,7 @@
 #![feature(c_variadic)]
 #![feature(extern_types)]
 #![feature(raw_ref_op)]
+#![feature(const_mut_refs)]
 
 #[macro_use]
 extern crate libc;

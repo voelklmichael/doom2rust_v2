@@ -1974,9 +1974,7 @@ pub unsafe extern "C" fn M_Drawer(g: &mut GameState) {
         return;
     }
     if (*g.m_menu.currentMenu).routine.is_some() {
-        ::core::mem::transmute::<_, fn()>(
-            (*g.m_menu.currentMenu).routine.expect("non-null function pointer"),
-        )();
+        (*g.m_menu.currentMenu).routine.expect("non-null function pointer")();
     }
     x = (*g.m_menu.currentMenu).x;
     y = (*g.m_menu.currentMenu).y;

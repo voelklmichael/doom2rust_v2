@@ -44,16 +44,12 @@ unsafe extern "C" fn BuildNewTic(g: &mut GameState) -> boolean {
     };
     gameticdiv = g.d_loop.gametic / g.d_loop.ticdup;
     I_StartTic(g);
-    ::core::mem::transmute::<_, fn()>(
-        (*g.d_loop.loop_interface)
+    (*g.d_loop.loop_interface)
             .ProcessEvents
-            .expect("non-null function pointer"),
-    )();
-    ::core::mem::transmute::<_, fn()>(
-        (*g.d_loop.loop_interface)
+            .expect("non-null function pointer")();
+    (*g.d_loop.loop_interface)
             .RunMenu
-            .expect("non-null function pointer"),
-    )();
+            .expect("non-null function pointer")();
     if g.dummy.drone != 0 {
         return false_0 as boolean;
     }
