@@ -12,8 +12,7 @@ pub unsafe extern "C" fn I_AtExit(g: &mut GameState, mut func: atexit_func_t, mu
     (*entry).next = g.i_system.exit_funcs;
     g.i_system.exit_funcs = entry;
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_Tactile(
+pub fn I_Tactile(
     mut on: ::core::ffi::c_int,
     mut off: ::core::ffi::c_int,
     mut total: ::core::ffi::c_int,
@@ -86,8 +85,7 @@ pub fn I_PrintStartupBanner(gamedescription: &str) {
     ::std::print!(" Doom Generic is free software, covered by the GNU General Public\n License. There is NO warranty; not even for MERCHANTABILITY or FITNESS\n FOR A PARTICULAR PURPOSE. You are welcome to change and distribute\n copies under certain conditions. See the source for more information.\n");
     I_PrintDivider();
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_ConsoleStdout() -> boolean {
+pub fn I_ConsoleStdout() -> boolean {
     return 0 as boolean;
 }
 #[no_mangle]

@@ -2,10 +2,10 @@ use crate::types::*;
 use crate::src::d_event::{D_PostEvent};
 use crate::src::doomgeneric_headless::{DG_GetKey};
 use crate::src::game::{GameState};
-unsafe extern "C" fn TranslateKey(mut key: ::core::ffi::c_uchar) -> ::core::ffi::c_uchar {
+fn TranslateKey(mut key: ::core::ffi::c_uchar) -> ::core::ffi::c_uchar {
     return key;
 }
-unsafe extern "C" fn GetTypedChar(g: &mut GameState, mut key: ::core::ffi::c_uchar) -> ::core::ffi::c_uchar {
+fn GetTypedChar(g: &mut GameState, mut key: ::core::ffi::c_uchar) -> ::core::ffi::c_uchar {
     key = TranslateKey(key);
     if g.i_input.shiftdown > 0 as ::core::ffi::c_int {
         if key as ::core::ffi::c_int >= 0 as ::core::ffi::c_int
@@ -20,7 +20,7 @@ unsafe extern "C" fn GetTypedChar(g: &mut GameState, mut key: ::core::ffi::c_uch
     }
     return key;
 }
-unsafe extern "C" fn UpdateShiftStatus(g: &mut GameState, 
+fn UpdateShiftStatus(g: &mut GameState, 
     mut pressed: ::core::ffi::c_int,
     mut key: ::core::ffi::c_uchar,
 ) {
@@ -65,8 +65,7 @@ pub unsafe extern "C" fn I_GetEvent(g: &mut GameState) {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_InitInput() {}
+pub fn I_InitInput() {}
 
 pub struct IInputState {
     pub vanilla_keyboard_mapping: ::core::ffi::c_int,
