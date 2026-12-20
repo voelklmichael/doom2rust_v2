@@ -416,11 +416,11 @@ pub unsafe extern "C" fn M_ReadSaveStrings(g: &mut GameState) {
         let name = P_SaveGameFile(g, i);
         let handle = ::std::fs::File::open(&name);
         if let Err(_) = handle {
-            M_StringCopy(
+            crate::src::cstr::copy_str(
                 &raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
                     .offset(i as isize) as *mut ::core::ffi::c_char,
-                EMPTYSTRING.as_ptr(),
-                SAVESTRINGSIZE as size_t,
+                EMPTYSTRING,
+                SAVESTRINGSIZE as usize,
             );
             LoadMenu[i as usize].status = 0 as ::core::ffi::c_short;
         } else {
@@ -550,11 +550,10 @@ pub unsafe extern "C" fn M_SaveSelect(g: &mut GameState, mut choice: ::core::ffi
             .offset(choice as isize) as *mut ::core::ffi::c_char,
         SAVESTRINGSIZE as size_t,
     );
-    if crate::src::cstr::strcmp(
+    if crate::src::cstr::as_str(
         &raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
             .offset(choice as isize) as *mut ::core::ffi::c_char,
-        EMPTYSTRING.as_ptr(),
-    ) == 0
+    ) == EMPTYSTRING
     {
         g.m_menu.savegamestrings[choice as usize][0 as ::core::ffi::c_int as usize] =
             0 as ::core::ffi::c_char;
@@ -1391,10 +1390,7 @@ pub unsafe extern "C" fn M_Responder(g: &mut GameState, mut ev: *mut event_t) ->
             if g.i_video.usegamma > 4 as ::core::ffi::c_int {
                 g.i_video.usegamma = 0 as ::core::ffi::c_int;
             }
-            g.g_game.players[g.g_game.consoleplayer as usize].message = Some(crate::src::cstr::as_str(
-                &raw mut *(&raw mut g.m_menu.gammamsg as *mut [::core::ffi::c_char; 26])
-                    .offset(g.i_video.usegamma as isize) as *mut ::core::ffi::c_char,
-            ));
+            g.g_game.players[g.g_game.consoleplayer as usize].message = Some(g.m_menu.gammamsg[g.i_video.usegamma as usize]);
             I_SetPalette(g.alias(), W_CacheLumpName(g, "PLAYPAL", PU_CACHE as ::core::ffi::c_int) as *mut byte);
             return true_0 as boolean;
         }
@@ -1654,7 +1650,7 @@ pub struct MMenuState {
     pub messageLastMenuActive: ::core::ffi::c_int,
     pub messageNeedsInput: boolean,
     pub messageRoutine: Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()>,
-    pub gammamsg: [[::core::ffi::c_char; 26]; 5],
+    pub gammamsg: [&'static str; 5],
     pub saveStringEnter: ::core::ffi::c_int,
     pub saveSlot: ::core::ffi::c_int,
     pub saveCharIndex: ::core::ffi::c_int,

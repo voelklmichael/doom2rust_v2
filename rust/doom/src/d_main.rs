@@ -596,7 +596,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         Some(D_Endoom as unsafe extern "C" fn(&mut GameState) -> ()),
         false_0 as boolean,
     );
-    I_PrintBanner(crate::src::cstr::as_str(PACKAGE_STRING.as_ptr()));
+    I_PrintBanner(PACKAGE_STRING);
     ::std::print!("Z_Init: Init zone memory allocation daemon. \n");
     Z_Init(g);
     g.d_main.nomonsters = M_CheckParm(g, "-nomonsters") as boolean;
@@ -613,7 +613,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         g.g_game.deathmatch = 2 as ::core::ffi::c_int;
     }
     if g.d_main.devparm != 0 {
-        ::std::print!("{}", ::core::ffi::CStr::from_ptr(D_DEVSTR.as_ptr()).to_string_lossy());
+        ::std::print!("{}", D_DEVSTR);
     }
     M_SetConfigDir(g, None);
     p = M_CheckParm(g, "-turbo");

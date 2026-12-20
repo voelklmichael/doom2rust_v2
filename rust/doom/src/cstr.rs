@@ -374,13 +374,17 @@ pub unsafe fn as_str<'a>(p: *const c_char) -> &'a str {
     }
 }
 
-/// View a NUL-terminated constant byte array (as generated for C string constants) as `&'static str`
-/// (without the terminator). Const so it can be used in `const fn new()` initialisers.
-pub const fn const_str<const N: usize>(a: &'static [c_char; N]) -> &'static str {
-    unsafe { ::core::str::from_utf8_unchecked(::core::slice::from_raw_parts(a.as_ptr() as *const u8, N - 1)) }
-}
-
 /// Leak a `String` as `&'static str` (used for rare dynamic player messages).
 pub fn leak_str(s: String) -> &'static str {
     Box::leak(s.into_boxed_str())
+}
+
+/// Copy `s` into the C buffer `dst` of `n` bytes (like `M_StringCopy`: truncating, always NUL terminated).
+pub unsafe fn copy_str(dst: *mut c_char, s: &str, n: usize) {
+    if n == 0 {
+        return;
+    }
+    let k = s.len().min(n - 1);
+    ::core::ptr::copy_nonoverlapping(s.as_ptr(), dst as *mut u8, k);
+    *dst.add(k) = 0;
 }

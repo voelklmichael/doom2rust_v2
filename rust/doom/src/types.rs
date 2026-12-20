@@ -1681,11 +1681,7 @@ pub const retail: GameMode_t = 3;
 pub const commercial: GameMode_t = 2;
 pub const registered: GameMode_t = 1;
 pub const shareware: GameMode_t = 0;
-pub const FILES_DIR: [::core::ffi::c_char; 2] =
-    unsafe { ::core::mem::transmute::<[u8; 2], [::core::ffi::c_char; 2]>(*b".\0") };
 pub const DIR_SEPARATOR: ::core::ffi::c_int = '/' as i32;
-pub const DIR_SEPARATOR_S: [::core::ffi::c_char; 2] =
-    unsafe { ::core::mem::transmute::<[u8; 2], [::core::ffi::c_char; 2]>(*b"/\0") };
 pub const MAX_IWAD_DIRS: ::core::ffi::c_int = 128 as ::core::ffi::c_int;
 pub type C2RustUnnamed_BTS_SAVESHIFT = ::core::ffi::c_uint;
 pub const BTS_SAVESHIFT: C2RustUnnamed_BTS_SAVESHIFT = 2;
@@ -1928,12 +1924,8 @@ pub struct C2RustUnnamed_5521963f {
     pub version: GameVersion_t,
 }
 pub const NULL_0: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
-pub const PACKAGE_STRING: [::core::ffi::c_char; 17] = unsafe {
-    ::core::mem::transmute::<[u8; 17], [::core::ffi::c_char; 17]>(*b"Doom Generic 0.1\0")
-};
-pub const D_DEVSTR: [::core::ffi::c_char; 22] = unsafe {
-    ::core::mem::transmute::<[u8; 22], [::core::ffi::c_char; 22]>(*b"Development mode ON.\n\0")
-};
+pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
+pub const D_DEVSTR: &str = "Development mode ON.\n";
 pub const HUSTR_KEYGREEN: ::core::ffi::c_int = 'g' as i32;
 pub const HUSTR_KEYINDIGO: ::core::ffi::c_int = 'i' as i32;
 pub const HUSTR_KEYBROWN: ::core::ffi::c_int = 'b' as i32;
@@ -2144,218 +2136,45 @@ pub struct castinfo_t {
     pub name: &'static str,
     pub type_0: mobjtype_t,
 }
-pub const E1TEXT: [::core::ffi::c_char; 441] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 441],
-        [::core::ffi::c_char; 441],
-    >(
-        *b"Once you beat the big badasses and\nclean out the moon base you're supposed\nto win, aren't you? Aren't you? Where's\nyour fat reward and ticket home? What\nthe hell is this? It's not supposed to\nend this way!\n\nIt stinks like rotten meat, but looks\nlike the lost Deimos base.  Looks like\nyou're stuck on The Shores of Hell.\nThe only way out is through.\n\nTo continue the DOOM experience, play\nThe Shores of Hell and its amazing\nsequel, Inferno!\n\0",
-    )
-};
-pub const E2TEXT: [::core::ffi::c_char; 467] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 467],
-        [::core::ffi::c_char; 467],
-    >(
-        *b"You've done it! The hideous cyber-\ndemon lord that ruled the lost Deimos\nmoon base has been slain and you\nare triumphant! But ... where are\nyou? You clamber to the edge of the\nmoon and look down to see the awful\ntruth.\n\nDeimos floats above Hell itself!\nYou've never heard of anyone escaping\nfrom Hell, but you'll make the bastards\nsorry they ever heard of you! Quickly,\nyou rappel down to  the surface of\nHell.\n\nNow, it's on to the final chapter of\nDOOM! -- Inferno.\0",
-    )
-};
-pub const E3TEXT: [::core::ffi::c_char; 493] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 493],
-        [::core::ffi::c_char; 493],
-    >(
-        *b"The loathsome spiderdemon that\nmasterminded the invasion of the moon\nbases and caused so much death has had\nits ass kicked for all time.\n\nA hidden doorway opens and you enter.\nYou've proven too tough for Hell to\ncontain, and now Hell at last plays\nfair -- for you emerge from the door\nto see the green fields of Earth!\nHome at last.\n\nYou wonder what's been happening on\nEarth while you were battling evil\nunleashed. It's good that no Hell-\nspawn could have come through that\ndoor with you ...\0",
-    )
-};
-pub const E4TEXT: [::core::ffi::c_char; 504] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 504],
-        [::core::ffi::c_char; 504],
-    >(
-        *b"the spider mastermind must have sent forth\nits legions of hellspawn before your\nfinal confrontation with that terrible\nbeast from hell.  but you stepped forward\nand brought forth eternal damnation and\nsuffering upon the horde as a true hero\nwould in the face of something so evil.\n\nbesides, someone was gonna pay for what\nhappened to daisy, your pet rabbit.\n\nbut now, you see spread before you more\npotential pain and gibbitude as a nation\nof demons run amok among our cities.\n\nnext stop, hell on earth!\0",
-    )
-};
-pub const C1TEXT: [::core::ffi::c_char; 406] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 406],
-        [::core::ffi::c_char; 406],
-    >(
-        *b"YOU HAVE ENTERED DEEPLY INTO THE INFESTED\nSTARPORT. BUT SOMETHING IS WRONG. THE\nMONSTERS HAVE BROUGHT THEIR OWN REALITY\nWITH THEM, AND THE STARPORT'S TECHNOLOGY\nIS BEING SUBVERTED BY THEIR PRESENCE.\n\nAHEAD, YOU SEE AN OUTPOST OF HELL, A\nFORTIFIED ZONE. IF YOU CAN GET PAST IT,\nYOU CAN PENETRATE INTO THE HAUNTED HEART\nOF THE STARBASE AND FIND THE CONTROLLING\nSWITCH WHICH HOLDS EARTH'S POPULATION\nHOSTAGE.\0",
-    )
-};
-pub const C2TEXT: [::core::ffi::c_char; 618] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 618],
-        [::core::ffi::c_char; 618],
-    >(
-        *b"YOU HAVE WON! YOUR VICTORY HAS ENABLED\nHUMANKIND TO EVACUATE EARTH AND ESCAPE\nTHE NIGHTMARE.  NOW YOU ARE THE ONLY\nHUMAN LEFT ON THE FACE OF THE PLANET.\nCANNIBAL MUTATIONS, CARNIVOROUS ALIENS,\nAND EVIL SPIRITS ARE YOUR ONLY NEIGHBORS.\nYOU SIT BACK AND WAIT FOR DEATH, CONTENT\nTHAT YOU HAVE SAVED YOUR SPECIES.\n\nBUT THEN, EARTH CONTROL BEAMS DOWN A\nMESSAGE FROM SPACE: \"SENSORS HAVE LOCATED\nTHE SOURCE OF THE ALIEN INVASION. IF YOU\nGO THERE, YOU MAY BE ABLE TO BLOCK THEIR\nENTRY.  THE ALIEN BASE IS IN THE HEART OF\nYOUR OWN HOME CITY, NOT FAR FROM THE\nSTARPORT.\" SLOWLY AND PAINFULLY YOU GET\nUP AND RETURN TO THE FRAY.\0",
-    )
-};
-pub const C3TEXT: [::core::ffi::c_char; 313] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 313],
-        [::core::ffi::c_char; 313],
-    >(
-        *b"YOU ARE AT THE CORRUPT HEART OF THE CITY,\nSURROUNDED BY THE CORPSES OF YOUR ENEMIES.\nYOU SEE NO WAY TO DESTROY THE CREATURES'\nENTRYWAY ON THIS SIDE, SO YOU CLENCH YOUR\nTEETH AND PLUNGE THROUGH IT.\n\nTHERE MUST BE A WAY TO CLOSE IT ON THE\nOTHER SIDE. WHAT DO YOU CARE IF YOU'VE\nGOT TO GO THROUGH HELL TO GET TO IT?\0",
-    )
-};
-pub const C4TEXT: [::core::ffi::c_char; 495] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 495],
-        [::core::ffi::c_char; 495],
-    >(
-        *b"THE HORRENDOUS VISAGE OF THE BIGGEST\nDEMON YOU'VE EVER SEEN CRUMBLES BEFORE\nYOU, AFTER YOU PUMP YOUR ROCKETS INTO\nHIS EXPOSED BRAIN. THE MONSTER SHRIVELS\nUP AND DIES, ITS THRASHING LIMBS\nDEVASTATING UNTOLD MILES OF HELL'S\nSURFACE.\n\nYOU'VE DONE IT. THE INVASION IS OVER.\nEARTH IS SAVED. HELL IS A WRECK. YOU\nWONDER WHERE BAD FOLKS WILL GO WHEN THEY\nDIE, NOW. WIPING THE SWEAT FROM YOUR\nFOREHEAD YOU BEGIN THE LONG TREK BACK\nHOME. REBUILDING EARTH OUGHT TO BE A\nLOT MORE FUN THAN RUINING IT WAS.\n\0",
-    )
-};
-pub const C5TEXT: [::core::ffi::c_char; 165] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 165],
-        [::core::ffi::c_char; 165],
-    >(
-        *b"CONGRATULATIONS, YOU'VE FOUND THE SECRET\nLEVEL! LOOKS LIKE IT'S BEEN BUILT BY\nHUMANS, RATHER THAN DEMONS. YOU WONDER\nWHO THE INMATES OF THIS CORNER OF HELL\nWILL BE.\0",
-    )
-};
-pub const C6TEXT: [::core::ffi::c_char; 93] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 93],
-        [::core::ffi::c_char; 93],
-    >(
-        *b"CONGRATULATIONS, YOU'VE FOUND THE\nSUPER SECRET LEVEL!  YOU'D BETTER\nBLAZE THROUGH THIS ONE!\n\0",
-    )
-};
-pub const P1TEXT: [::core::ffi::c_char; 434] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 434],
-        [::core::ffi::c_char; 434],
-    >(
-        *b"You gloat over the steaming carcass of the\nGuardian.  With its death, you've wrested\nthe Accelerator from the stinking claws\nof Hell.  You relax and glance around the\nroom.  Damn!  There was supposed to be at\nleast one working prototype, but you can't\nsee it. The demons must have taken it.\n\nYou must find the prototype, or all your\nstruggles will have been wasted. Keep\nmoving, keep fighting, keep killing.\nOh yes, keep living, too.\0",
-    )
-};
-pub const P2TEXT: [::core::ffi::c_char; 194] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 194],
-        [::core::ffi::c_char; 194],
-    >(
-        *b"Even the deadly Arch-Vile labyrinth could\nnot stop you, and you've gotten to the\nprototype Accelerator which is soon\nefficiently and permanently deactivated.\n\nYou're good at that kind of thing.\0",
-    )
-};
-pub const P3TEXT: [::core::ffi::c_char; 329] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 329],
-        [::core::ffi::c_char; 329],
-    >(
-        *b"You've bashed and battered your way into\nthe heart of the devil-hive.  Time for a\nSearch-and-Destroy mission, aimed at the\nGatekeeper, whose foul offspring is\ncascading to Earth.  Yeah, he's bad. But\nyou know who's worse!\n\nGrinning evilly, you check your gear, and\nget ready to give the bastard a little Hell\nof your own making!\0",
-    )
-};
-pub const P4TEXT: [::core::ffi::c_char; 461] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 461],
-        [::core::ffi::c_char; 461],
-    >(
-        *b"The Gatekeeper's evil face is splattered\nall over the place.  As its tattered corpse\ncollapses, an inverted Gate forms and\nsucks down the shards of the last\nprototype Accelerator, not to mention the\nfew remaining demons.  You're done. Hell\nhas gone back to pounding bad dead folks \ninstead of good live ones.  Remember to\ntell your grandkids to put a rocket\nlauncher in your coffin. If you go to Hell\nwhen you die, you'll need it for some\nfinal cleaning-up ...\0",
-    )
-};
-pub const P5TEXT: [::core::ffi::c_char; 160] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 160],
-        [::core::ffi::c_char; 160],
-    >(
-        *b"You've found the second-hardest level we\ngot. Hope you have a saved game a level or\ntwo previous.  If not, be prepared to die\naplenty. For master marines only.\0",
-    )
-};
-pub const P6TEXT: [::core::ffi::c_char; 107] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 107],
-        [::core::ffi::c_char; 107],
-    >(
-        *b"Betcha wondered just what WAS the hardest\nlevel we had ready for ya?  Now you know.\nNo one gets out alive.\0",
-    )
-};
-pub const T1TEXT: [::core::ffi::c_char; 390] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 390],
-        [::core::ffi::c_char; 390],
-    >(
-        *b"You've fought your way out of the infested\nexperimental labs.   It seems that UAC has\nonce again gulped it down.  With their\nhigh turnover, it must be hard for poor\nold UAC to buy corporate health insurance\nnowadays..\n\nAhead lies the military complex, now\nswarming with diseased horrors hot to get\ntheir teeth into you. With luck, the\ncomplex still has some warlike ordnance\nlaying around.\0",
-    )
-};
-pub const T2TEXT: [::core::ffi::c_char; 311] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 311],
-        [::core::ffi::c_char; 311],
-    >(
-        *b"You hear the grinding of heavy machinery\nahead.  You sure hope they're not stamping\nout new hellspawn, but you're ready to\nream out a whole herd if you have to.\nThey might be planning a blood feast, but\nyou feel about as mean as two thousand\nmaniacs packed into one mad killer.\n\nYou don't plan to go down easy.\0",
-    )
-};
-pub const T3TEXT: [::core::ffi::c_char; 310] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 310],
-        [::core::ffi::c_char; 310],
-    >(
-        *b"The vista opening ahead looks real damn\nfamiliar. Smells familiar, too -- like\nfried excrement. You didn't like this\nplace before, and you sure as hell ain't\nplanning to like it now. The more you\nbrood on it, the madder you get.\nHefting your gun, an evil grin trickles\nonto your face. Time to take some names.\0",
-    )
-};
-pub const T4TEXT: [::core::ffi::c_char; 386] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 386],
-        [::core::ffi::c_char; 386],
-    >(
-        *b"Suddenly, all is silent, from one horizon\nto the other. The agonizing echo of Hell\nfades away, the nightmare sky turns to\nblue, the heaps of monster corpses start \nto evaporate along with the evil stench \nthat filled the air. Jeeze, maybe you've\ndone it. Have you really won?\n\nSomething rumbles in the distance.\nA blue light begins to glow inside the\nruined skull of the demon-spitter.\0",
-    )
-};
-pub const T5TEXT: [::core::ffi::c_char; 174] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 174],
-        [::core::ffi::c_char; 174],
-    >(
-        *b"What now? Looks totally different. Kind\nof like King Tut's condo. Well,\nwhatever's here can't be any worse\nthan usual. Can it?  Or maybe it's best\nto let sleeping gods lie..\0",
-    )
-};
-pub const T6TEXT: [::core::ffi::c_char; 354] = unsafe {
-    ::core::mem::transmute::<
-        [u8; 354],
-        [::core::ffi::c_char; 354],
-    >(
-        *b"Time for a vacation. You've burst the\nbowels of hell and by golly you're ready\nfor a break. You mutter to yourself,\nMaybe someone else can kick Hell's ass\nnext time around. Ahead lies a quiet town,\nwith peaceful flowing water, quaint\nbuildings, and presumably no Hellspawn.\n\nAs you step off the transport, you hear\nthe stomp of a cyberdemon's iron shoe.\0",
-    )
-};
-pub const CC_ZOMBIE: [::core::ffi::c_char; 10] =
-    unsafe { ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"ZOMBIEMAN\0") };
-pub const CC_SHOTGUN: [::core::ffi::c_char; 12] =
-    unsafe { ::core::mem::transmute::<[u8; 12], [::core::ffi::c_char; 12]>(*b"SHOTGUN GUY\0") };
-pub const CC_HEAVY: [::core::ffi::c_char; 18] = unsafe {
-    ::core::mem::transmute::<[u8; 18], [::core::ffi::c_char; 18]>(*b"HEAVY WEAPON DUDE\0")
-};
-pub const CC_IMP: [::core::ffi::c_char; 4] =
-    unsafe { ::core::mem::transmute::<[u8; 4], [::core::ffi::c_char; 4]>(*b"IMP\0") };
-pub const CC_DEMON: [::core::ffi::c_char; 6] =
-    unsafe { ::core::mem::transmute::<[u8; 6], [::core::ffi::c_char; 6]>(*b"DEMON\0") };
-pub const CC_LOST: [::core::ffi::c_char; 10] =
-    unsafe { ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"LOST SOUL\0") };
-pub const CC_CACO: [::core::ffi::c_char; 10] =
-    unsafe { ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"CACODEMON\0") };
-pub const CC_HELL: [::core::ffi::c_char; 12] =
-    unsafe { ::core::mem::transmute::<[u8; 12], [::core::ffi::c_char; 12]>(*b"HELL KNIGHT\0") };
-pub const CC_BARON: [::core::ffi::c_char; 14] =
-    unsafe { ::core::mem::transmute::<[u8; 14], [::core::ffi::c_char; 14]>(*b"BARON OF HELL\0") };
-pub const CC_ARACH: [::core::ffi::c_char; 12] =
-    unsafe { ::core::mem::transmute::<[u8; 12], [::core::ffi::c_char; 12]>(*b"ARACHNOTRON\0") };
-pub const CC_PAIN: [::core::ffi::c_char; 15] =
-    unsafe { ::core::mem::transmute::<[u8; 15], [::core::ffi::c_char; 15]>(*b"PAIN ELEMENTAL\0") };
-pub const CC_REVEN: [::core::ffi::c_char; 9] =
-    unsafe { ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"REVENANT\0") };
-pub const CC_MANCU: [::core::ffi::c_char; 9] =
-    unsafe { ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"MANCUBUS\0") };
-pub const CC_ARCH: [::core::ffi::c_char; 10] =
-    unsafe { ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"ARCH-VILE\0") };
-pub const CC_SPIDER: [::core::ffi::c_char; 22] = unsafe {
-    ::core::mem::transmute::<[u8; 22], [::core::ffi::c_char; 22]>(*b"THE SPIDER MASTERMIND\0")
-};
-pub const CC_CYBER: [::core::ffi::c_char; 15] =
-    unsafe { ::core::mem::transmute::<[u8; 15], [::core::ffi::c_char; 15]>(*b"THE CYBERDEMON\0") };
-pub const CC_HERO: [::core::ffi::c_char; 9] =
-    unsafe { ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"OUR HERO\0") };
+pub const E1TEXT: &str = "Once you beat the big badasses and\nclean out the moon base you're supposed\nto win, aren't you? Aren't you? Where's\nyour fat reward and ticket home? What\nthe hell is this? It's not supposed to\nend this way!\n\nIt stinks like rotten meat, but looks\nlike the lost Deimos base.  Looks like\nyou're stuck on The Shores of Hell.\nThe only way out is through.\n\nTo continue the DOOM experience, play\nThe Shores of Hell and its amazing\nsequel, Inferno!\n";
+pub const E2TEXT: &str = "You've done it! The hideous cyber-\ndemon lord that ruled the lost Deimos\nmoon base has been slain and you\nare triumphant! But ... where are\nyou? You clamber to the edge of the\nmoon and look down to see the awful\ntruth.\n\nDeimos floats above Hell itself!\nYou've never heard of anyone escaping\nfrom Hell, but you'll make the bastards\nsorry they ever heard of you! Quickly,\nyou rappel down to  the surface of\nHell.\n\nNow, it's on to the final chapter of\nDOOM! -- Inferno.";
+pub const E3TEXT: &str = "The loathsome spiderdemon that\nmasterminded the invasion of the moon\nbases and caused so much death has had\nits ass kicked for all time.\n\nA hidden doorway opens and you enter.\nYou've proven too tough for Hell to\ncontain, and now Hell at last plays\nfair -- for you emerge from the door\nto see the green fields of Earth!\nHome at last.\n\nYou wonder what's been happening on\nEarth while you were battling evil\nunleashed. It's good that no Hell-\nspawn could have come through that\ndoor with you ...";
+pub const E4TEXT: &str = "the spider mastermind must have sent forth\nits legions of hellspawn before your\nfinal confrontation with that terrible\nbeast from hell.  but you stepped forward\nand brought forth eternal damnation and\nsuffering upon the horde as a true hero\nwould in the face of something so evil.\n\nbesides, someone was gonna pay for what\nhappened to daisy, your pet rabbit.\n\nbut now, you see spread before you more\npotential pain and gibbitude as a nation\nof demons run amok among our cities.\n\nnext stop, hell on earth!";
+pub const C1TEXT: &str = "YOU HAVE ENTERED DEEPLY INTO THE INFESTED\nSTARPORT. BUT SOMETHING IS WRONG. THE\nMONSTERS HAVE BROUGHT THEIR OWN REALITY\nWITH THEM, AND THE STARPORT'S TECHNOLOGY\nIS BEING SUBVERTED BY THEIR PRESENCE.\n\nAHEAD, YOU SEE AN OUTPOST OF HELL, A\nFORTIFIED ZONE. IF YOU CAN GET PAST IT,\nYOU CAN PENETRATE INTO THE HAUNTED HEART\nOF THE STARBASE AND FIND THE CONTROLLING\nSWITCH WHICH HOLDS EARTH'S POPULATION\nHOSTAGE.";
+pub const C2TEXT: &str = "YOU HAVE WON! YOUR VICTORY HAS ENABLED\nHUMANKIND TO EVACUATE EARTH AND ESCAPE\nTHE NIGHTMARE.  NOW YOU ARE THE ONLY\nHUMAN LEFT ON THE FACE OF THE PLANET.\nCANNIBAL MUTATIONS, CARNIVOROUS ALIENS,\nAND EVIL SPIRITS ARE YOUR ONLY NEIGHBORS.\nYOU SIT BACK AND WAIT FOR DEATH, CONTENT\nTHAT YOU HAVE SAVED YOUR SPECIES.\n\nBUT THEN, EARTH CONTROL BEAMS DOWN A\nMESSAGE FROM SPACE: \"SENSORS HAVE LOCATED\nTHE SOURCE OF THE ALIEN INVASION. IF YOU\nGO THERE, YOU MAY BE ABLE TO BLOCK THEIR\nENTRY.  THE ALIEN BASE IS IN THE HEART OF\nYOUR OWN HOME CITY, NOT FAR FROM THE\nSTARPORT.\" SLOWLY AND PAINFULLY YOU GET\nUP AND RETURN TO THE FRAY.";
+pub const C3TEXT: &str = "YOU ARE AT THE CORRUPT HEART OF THE CITY,\nSURROUNDED BY THE CORPSES OF YOUR ENEMIES.\nYOU SEE NO WAY TO DESTROY THE CREATURES'\nENTRYWAY ON THIS SIDE, SO YOU CLENCH YOUR\nTEETH AND PLUNGE THROUGH IT.\n\nTHERE MUST BE A WAY TO CLOSE IT ON THE\nOTHER SIDE. WHAT DO YOU CARE IF YOU'VE\nGOT TO GO THROUGH HELL TO GET TO IT?";
+pub const C4TEXT: &str = "THE HORRENDOUS VISAGE OF THE BIGGEST\nDEMON YOU'VE EVER SEEN CRUMBLES BEFORE\nYOU, AFTER YOU PUMP YOUR ROCKETS INTO\nHIS EXPOSED BRAIN. THE MONSTER SHRIVELS\nUP AND DIES, ITS THRASHING LIMBS\nDEVASTATING UNTOLD MILES OF HELL'S\nSURFACE.\n\nYOU'VE DONE IT. THE INVASION IS OVER.\nEARTH IS SAVED. HELL IS A WRECK. YOU\nWONDER WHERE BAD FOLKS WILL GO WHEN THEY\nDIE, NOW. WIPING THE SWEAT FROM YOUR\nFOREHEAD YOU BEGIN THE LONG TREK BACK\nHOME. REBUILDING EARTH OUGHT TO BE A\nLOT MORE FUN THAN RUINING IT WAS.\n";
+pub const C5TEXT: &str = "CONGRATULATIONS, YOU'VE FOUND THE SECRET\nLEVEL! LOOKS LIKE IT'S BEEN BUILT BY\nHUMANS, RATHER THAN DEMONS. YOU WONDER\nWHO THE INMATES OF THIS CORNER OF HELL\nWILL BE.";
+pub const C6TEXT: &str = "CONGRATULATIONS, YOU'VE FOUND THE\nSUPER SECRET LEVEL!  YOU'D BETTER\nBLAZE THROUGH THIS ONE!\n";
+pub const P1TEXT: &str = "You gloat over the steaming carcass of the\nGuardian.  With its death, you've wrested\nthe Accelerator from the stinking claws\nof Hell.  You relax and glance around the\nroom.  Damn!  There was supposed to be at\nleast one working prototype, but you can't\nsee it. The demons must have taken it.\n\nYou must find the prototype, or all your\nstruggles will have been wasted. Keep\nmoving, keep fighting, keep killing.\nOh yes, keep living, too.";
+pub const P2TEXT: &str = "Even the deadly Arch-Vile labyrinth could\nnot stop you, and you've gotten to the\nprototype Accelerator which is soon\nefficiently and permanently deactivated.\n\nYou're good at that kind of thing.";
+pub const P3TEXT: &str = "You've bashed and battered your way into\nthe heart of the devil-hive.  Time for a\nSearch-and-Destroy mission, aimed at the\nGatekeeper, whose foul offspring is\ncascading to Earth.  Yeah, he's bad. But\nyou know who's worse!\n\nGrinning evilly, you check your gear, and\nget ready to give the bastard a little Hell\nof your own making!";
+pub const P4TEXT: &str = "The Gatekeeper's evil face is splattered\nall over the place.  As its tattered corpse\ncollapses, an inverted Gate forms and\nsucks down the shards of the last\nprototype Accelerator, not to mention the\nfew remaining demons.  You're done. Hell\nhas gone back to pounding bad dead folks \ninstead of good live ones.  Remember to\ntell your grandkids to put a rocket\nlauncher in your coffin. If you go to Hell\nwhen you die, you'll need it for some\nfinal cleaning-up ...";
+pub const P5TEXT: &str = "You've found the second-hardest level we\ngot. Hope you have a saved game a level or\ntwo previous.  If not, be prepared to die\naplenty. For master marines only.";
+pub const P6TEXT: &str = "Betcha wondered just what WAS the hardest\nlevel we had ready for ya?  Now you know.\nNo one gets out alive.";
+pub const T1TEXT: &str = "You've fought your way out of the infested\nexperimental labs.   It seems that UAC has\nonce again gulped it down.  With their\nhigh turnover, it must be hard for poor\nold UAC to buy corporate health insurance\nnowadays..\n\nAhead lies the military complex, now\nswarming with diseased horrors hot to get\ntheir teeth into you. With luck, the\ncomplex still has some warlike ordnance\nlaying around.";
+pub const T2TEXT: &str = "You hear the grinding of heavy machinery\nahead.  You sure hope they're not stamping\nout new hellspawn, but you're ready to\nream out a whole herd if you have to.\nThey might be planning a blood feast, but\nyou feel about as mean as two thousand\nmaniacs packed into one mad killer.\n\nYou don't plan to go down easy.";
+pub const T3TEXT: &str = "The vista opening ahead looks real damn\nfamiliar. Smells familiar, too -- like\nfried excrement. You didn't like this\nplace before, and you sure as hell ain't\nplanning to like it now. The more you\nbrood on it, the madder you get.\nHefting your gun, an evil grin trickles\nonto your face. Time to take some names.";
+pub const T4TEXT: &str = "Suddenly, all is silent, from one horizon\nto the other. The agonizing echo of Hell\nfades away, the nightmare sky turns to\nblue, the heaps of monster corpses start \nto evaporate along with the evil stench \nthat filled the air. Jeeze, maybe you've\ndone it. Have you really won?\n\nSomething rumbles in the distance.\nA blue light begins to glow inside the\nruined skull of the demon-spitter.";
+pub const T5TEXT: &str = "What now? Looks totally different. Kind\nof like King Tut's condo. Well,\nwhatever's here can't be any worse\nthan usual. Can it?  Or maybe it's best\nto let sleeping gods lie..";
+pub const T6TEXT: &str = "Time for a vacation. You've burst the\nbowels of hell and by golly you're ready\nfor a break. You mutter to yourself,\nMaybe someone else can kick Hell's ass\nnext time around. Ahead lies a quiet town,\nwith peaceful flowing water, quaint\nbuildings, and presumably no Hellspawn.\n\nAs you step off the transport, you hear\nthe stomp of a cyberdemon's iron shoe.";
+pub const CC_ZOMBIE: &str = "ZOMBIEMAN";
+pub const CC_SHOTGUN: &str = "SHOTGUN GUY";
+pub const CC_HEAVY: &str = "HEAVY WEAPON DUDE";
+pub const CC_IMP: &str = "IMP";
+pub const CC_DEMON: &str = "DEMON";
+pub const CC_LOST: &str = "LOST SOUL";
+pub const CC_CACO: &str = "CACODEMON";
+pub const CC_HELL: &str = "HELL KNIGHT";
+pub const CC_BARON: &str = "BARON OF HELL";
+pub const CC_ARACH: &str = "ARACHNOTRON";
+pub const CC_PAIN: &str = "PAIN ELEMENTAL";
+pub const CC_REVEN: &str = "REVENANT";
+pub const CC_MANCU: &str = "MANCUBUS";
+pub const CC_ARCH: &str = "ARCH-VILE";
+pub const CC_SPIDER: &str = "THE SPIDER MASTERMIND";
+pub const CC_CYBER: &str = "THE CYBERDEMON";
+pub const CC_HERO: &str = "OUR HERO";
 pub const FF_FRAMEMASK: ::core::ffi::c_int = 0x7fff as ::core::ffi::c_int;
 pub const TEXTSPEED: ::core::ffi::c_int = 3 as ::core::ffi::c_int;
 pub const TEXTWAIT: ::core::ffi::c_int = 250 as ::core::ffi::c_int;
@@ -2473,436 +2292,152 @@ pub const HU_MSGX: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
 pub const HU_MSGY: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
 pub const HU_MSGHEIGHT: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
 pub const HU_MSGTIMEOUT: ::core::ffi::c_int = 4 as ::core::ffi::c_int * TICRATE;
-pub const HUSTR_E1M1: [::core::ffi::c_char; 13] =
-    unsafe { ::core::mem::transmute::<[u8; 13], [::core::ffi::c_char; 13]>(*b"E1M1: Hangar\0") };
-pub const HUSTR_E1M2: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"E1M2: Nuclear Plant\0")
-};
-pub const HUSTR_E1M3: [::core::ffi::c_char; 21] = unsafe {
-    ::core::mem::transmute::<[u8; 21], [::core::ffi::c_char; 21]>(*b"E1M3: Toxin Refinery\0")
-};
-pub const HUSTR_E1M4: [::core::ffi::c_char; 22] = unsafe {
-    ::core::mem::transmute::<[u8; 22], [::core::ffi::c_char; 22]>(*b"E1M4: Command Control\0")
-};
-pub const HUSTR_E1M5: [::core::ffi::c_char; 17] = unsafe {
-    ::core::mem::transmute::<[u8; 17], [::core::ffi::c_char; 17]>(*b"E1M5: Phobos Lab\0")
-};
-pub const HUSTR_E1M6: [::core::ffi::c_char; 25] = unsafe {
-    ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(*b"E1M6: Central Processing\0")
-};
-pub const HUSTR_E1M7: [::core::ffi::c_char; 23] = unsafe {
-    ::core::mem::transmute::<[u8; 23], [::core::ffi::c_char; 23]>(*b"E1M7: Computer Station\0")
-};
-pub const HUSTR_E1M8: [::core::ffi::c_char; 21] = unsafe {
-    ::core::mem::transmute::<[u8; 21], [::core::ffi::c_char; 21]>(*b"E1M8: Phobos Anomaly\0")
-};
-pub const HUSTR_E1M9: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"E1M9: Military Base\0")
-};
-pub const HUSTR_E2M1: [::core::ffi::c_char; 21] = unsafe {
-    ::core::mem::transmute::<[u8; 21], [::core::ffi::c_char; 21]>(*b"E2M1: Deimos Anomaly\0")
-};
-pub const HUSTR_E2M2: [::core::ffi::c_char; 23] = unsafe {
-    ::core::mem::transmute::<[u8; 23], [::core::ffi::c_char; 23]>(*b"E2M2: Containment Area\0")
-};
-pub const HUSTR_E2M3: [::core::ffi::c_char; 15] =
-    unsafe { ::core::mem::transmute::<[u8; 15], [::core::ffi::c_char; 15]>(*b"E2M3: Refinery\0") };
-pub const HUSTR_E2M4: [::core::ffi::c_char; 17] = unsafe {
-    ::core::mem::transmute::<[u8; 17], [::core::ffi::c_char; 17]>(*b"E2M4: Deimos Lab\0")
-};
-pub const HUSTR_E2M5: [::core::ffi::c_char; 21] = unsafe {
-    ::core::mem::transmute::<[u8; 21], [::core::ffi::c_char; 21]>(*b"E2M5: Command Center\0")
-};
-pub const HUSTR_E2M6: [::core::ffi::c_char; 26] = unsafe {
-    ::core::mem::transmute::<[u8; 26], [::core::ffi::c_char; 26]>(*b"E2M6: Halls of the Damned\0")
-};
-pub const HUSTR_E2M7: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"E2M7: Spawning Vats\0")
-};
-pub const HUSTR_E2M8: [::core::ffi::c_char; 21] = unsafe {
-    ::core::mem::transmute::<[u8; 21], [::core::ffi::c_char; 21]>(*b"E2M8: Tower of Babel\0")
-};
-pub const HUSTR_E2M9: [::core::ffi::c_char; 26] = unsafe {
-    ::core::mem::transmute::<[u8; 26], [::core::ffi::c_char; 26]>(*b"E2M9: Fortress of Mystery\0")
-};
-pub const HUSTR_E3M1: [::core::ffi::c_char; 16] =
-    unsafe { ::core::mem::transmute::<[u8; 16], [::core::ffi::c_char; 16]>(*b"E3M1: Hell Keep\0") };
-pub const HUSTR_E3M2: [::core::ffi::c_char; 24] = unsafe {
-    ::core::mem::transmute::<[u8; 24], [::core::ffi::c_char; 24]>(*b"E3M2: Slough of Despair\0")
-};
-pub const HUSTR_E3M3: [::core::ffi::c_char; 18] = unsafe {
-    ::core::mem::transmute::<[u8; 18], [::core::ffi::c_char; 18]>(*b"E3M3: Pandemonium\0")
-};
-pub const HUSTR_E3M4: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"E3M4: House of Pain\0")
-};
-pub const HUSTR_E3M5: [::core::ffi::c_char; 23] = unsafe {
-    ::core::mem::transmute::<[u8; 23], [::core::ffi::c_char; 23]>(*b"E3M5: Unholy Cathedral\0")
-};
-pub const HUSTR_E3M6: [::core::ffi::c_char; 17] = unsafe {
-    ::core::mem::transmute::<[u8; 17], [::core::ffi::c_char; 17]>(*b"E3M6: Mt. Erebus\0")
-};
-pub const HUSTR_E3M7: [::core::ffi::c_char; 12] =
-    unsafe { ::core::mem::transmute::<[u8; 12], [::core::ffi::c_char; 12]>(*b"E3M7: Limbo\0") };
-pub const HUSTR_E3M8: [::core::ffi::c_char; 10] =
-    unsafe { ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"E3M8: Dis\0") };
-pub const HUSTR_E3M9: [::core::ffi::c_char; 14] =
-    unsafe { ::core::mem::transmute::<[u8; 14], [::core::ffi::c_char; 14]>(*b"E3M9: Warrens\0") };
-pub const HUSTR_E4M1: [::core::ffi::c_char; 19] = unsafe {
-    ::core::mem::transmute::<[u8; 19], [::core::ffi::c_char; 19]>(*b"E4M1: Hell Beneath\0")
-};
-pub const HUSTR_E4M2: [::core::ffi::c_char; 21] = unsafe {
-    ::core::mem::transmute::<[u8; 21], [::core::ffi::c_char; 21]>(*b"E4M2: Perfect Hatred\0")
-};
-pub const HUSTR_E4M3: [::core::ffi::c_char; 23] = unsafe {
-    ::core::mem::transmute::<[u8; 23], [::core::ffi::c_char; 23]>(*b"E4M3: Sever The Wicked\0")
-};
-pub const HUSTR_E4M4: [::core::ffi::c_char; 18] = unsafe {
-    ::core::mem::transmute::<[u8; 18], [::core::ffi::c_char; 18]>(*b"E4M4: Unruly Evil\0")
-};
-pub const HUSTR_E4M5: [::core::ffi::c_char; 23] = unsafe {
-    ::core::mem::transmute::<[u8; 23], [::core::ffi::c_char; 23]>(*b"E4M5: They Will Repent\0")
-};
-pub const HUSTR_E4M6: [::core::ffi::c_char; 28] = unsafe {
-    ::core::mem::transmute::<[u8; 28], [::core::ffi::c_char; 28]>(*b"E4M6: Against Thee Wickedly\0")
-};
-pub const HUSTR_E4M7: [::core::ffi::c_char; 24] = unsafe {
-    ::core::mem::transmute::<[u8; 24], [::core::ffi::c_char; 24]>(*b"E4M7: And Hell Followed\0")
-};
-pub const HUSTR_E4M8: [::core::ffi::c_char; 21] = unsafe {
-    ::core::mem::transmute::<[u8; 21], [::core::ffi::c_char; 21]>(*b"E4M8: Unto The Cruel\0")
-};
-pub const HUSTR_E4M9: [::core::ffi::c_char; 11] =
-    unsafe { ::core::mem::transmute::<[u8; 11], [::core::ffi::c_char; 11]>(*b"E4M9: Fear\0") };
-pub const HUSTR_1: [::core::ffi::c_char; 18] = unsafe {
-    ::core::mem::transmute::<[u8; 18], [::core::ffi::c_char; 18]>(*b"level 1: entryway\0")
-};
-pub const HUSTR_2: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"level 2: underhalls\0")
-};
-pub const HUSTR_3: [::core::ffi::c_char; 21] = unsafe {
-    ::core::mem::transmute::<[u8; 21], [::core::ffi::c_char; 21]>(*b"level 3: the gantlet\0")
-};
-pub const HUSTR_4: [::core::ffi::c_char; 19] = unsafe {
-    ::core::mem::transmute::<[u8; 19], [::core::ffi::c_char; 19]>(*b"level 4: the focus\0")
-};
-pub const HUSTR_5: [::core::ffi::c_char; 27] = unsafe {
-    ::core::mem::transmute::<[u8; 27], [::core::ffi::c_char; 27]>(*b"level 5: the waste tunnels\0")
-};
-pub const HUSTR_6: [::core::ffi::c_char; 21] = unsafe {
-    ::core::mem::transmute::<[u8; 21], [::core::ffi::c_char; 21]>(*b"level 6: the crusher\0")
-};
-pub const HUSTR_7: [::core::ffi::c_char; 21] = unsafe {
-    ::core::mem::transmute::<[u8; 21], [::core::ffi::c_char; 21]>(*b"level 7: dead simple\0")
-};
-pub const HUSTR_8: [::core::ffi::c_char; 26] = unsafe {
-    ::core::mem::transmute::<[u8; 26], [::core::ffi::c_char; 26]>(*b"level 8: tricks and traps\0")
-};
-pub const HUSTR_9: [::core::ffi::c_char; 17] = unsafe {
-    ::core::mem::transmute::<[u8; 17], [::core::ffi::c_char; 17]>(*b"level 9: the pit\0")
-};
-pub const HUSTR_10: [::core::ffi::c_char; 25] = unsafe {
-    ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(*b"level 10: refueling base\0")
-};
-pub const HUSTR_11: [::core::ffi::c_char; 30] = unsafe {
-    ::core::mem::transmute::<[u8; 30], [::core::ffi::c_char; 30]>(
-        *b"level 11: 'o' of destruction!\0",
-    )
-};
-pub const HUSTR_12: [::core::ffi::c_char; 22] = unsafe {
-    ::core::mem::transmute::<[u8; 22], [::core::ffi::c_char; 22]>(*b"level 12: the factory\0")
-};
-pub const HUSTR_13: [::core::ffi::c_char; 19] = unsafe {
-    ::core::mem::transmute::<[u8; 19], [::core::ffi::c_char; 19]>(*b"level 13: downtown\0")
-};
-pub const HUSTR_14: [::core::ffi::c_char; 26] = unsafe {
-    ::core::mem::transmute::<[u8; 26], [::core::ffi::c_char; 26]>(*b"level 14: the inmost dens\0")
-};
-pub const HUSTR_15: [::core::ffi::c_char; 26] = unsafe {
-    ::core::mem::transmute::<[u8; 26], [::core::ffi::c_char; 26]>(*b"level 15: industrial zone\0")
-};
-pub const HUSTR_16: [::core::ffi::c_char; 18] = unsafe {
-    ::core::mem::transmute::<[u8; 18], [::core::ffi::c_char; 18]>(*b"level 16: suburbs\0")
-};
-pub const HUSTR_17: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"level 17: tenements\0")
-};
-pub const HUSTR_18: [::core::ffi::c_char; 24] = unsafe {
-    ::core::mem::transmute::<[u8; 24], [::core::ffi::c_char; 24]>(*b"level 18: the courtyard\0")
-};
-pub const HUSTR_19: [::core::ffi::c_char; 22] = unsafe {
-    ::core::mem::transmute::<[u8; 22], [::core::ffi::c_char; 22]>(*b"level 19: the citadel\0")
-};
-pub const HUSTR_20: [::core::ffi::c_char; 18] = unsafe {
-    ::core::mem::transmute::<[u8; 18], [::core::ffi::c_char; 18]>(*b"level 20: gotcha!\0")
-};
-pub const HUSTR_21: [::core::ffi::c_char; 18] = unsafe {
-    ::core::mem::transmute::<[u8; 18], [::core::ffi::c_char; 18]>(*b"level 21: nirvana\0")
-};
-pub const HUSTR_22: [::core::ffi::c_char; 24] = unsafe {
-    ::core::mem::transmute::<[u8; 24], [::core::ffi::c_char; 24]>(*b"level 22: the catacombs\0")
-};
-pub const HUSTR_23: [::core::ffi::c_char; 25] = unsafe {
-    ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(*b"level 23: barrels o' fun\0")
-};
-pub const HUSTR_24: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"level 24: the chasm\0")
-};
-pub const HUSTR_25: [::core::ffi::c_char; 21] = unsafe {
-    ::core::mem::transmute::<[u8; 21], [::core::ffi::c_char; 21]>(*b"level 25: bloodfalls\0")
-};
-pub const HUSTR_26: [::core::ffi::c_char; 30] = unsafe {
-    ::core::mem::transmute::<[u8; 30], [::core::ffi::c_char; 30]>(
-        *b"level 26: the abandoned mines\0",
-    )
-};
-pub const HUSTR_27: [::core::ffi::c_char; 24] = unsafe {
-    ::core::mem::transmute::<[u8; 24], [::core::ffi::c_char; 24]>(*b"level 27: monster condo\0")
-};
-pub const HUSTR_28: [::core::ffi::c_char; 27] = unsafe {
-    ::core::mem::transmute::<[u8; 27], [::core::ffi::c_char; 27]>(*b"level 28: the spirit world\0")
-};
-pub const HUSTR_29: [::core::ffi::c_char; 25] = unsafe {
-    ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(*b"level 29: the living end\0")
-};
-pub const HUSTR_30: [::core::ffi::c_char; 22] = unsafe {
-    ::core::mem::transmute::<[u8; 22], [::core::ffi::c_char; 22]>(*b"level 30: icon of sin\0")
-};
-pub const HUSTR_31: [::core::ffi::c_char; 22] = unsafe {
-    ::core::mem::transmute::<[u8; 22], [::core::ffi::c_char; 22]>(*b"level 31: wolfenstein\0")
-};
-pub const HUSTR_32: [::core::ffi::c_char; 17] = unsafe {
-    ::core::mem::transmute::<[u8; 17], [::core::ffi::c_char; 17]>(*b"level 32: grosse\0")
-};
-pub const PHUSTR_1: [::core::ffi::c_char; 15] =
-    unsafe { ::core::mem::transmute::<[u8; 15], [::core::ffi::c_char; 15]>(*b"level 1: congo\0") };
-pub const PHUSTR_2: [::core::ffi::c_char; 23] = unsafe {
-    ::core::mem::transmute::<[u8; 23], [::core::ffi::c_char; 23]>(*b"level 2: well of souls\0")
-};
-pub const PHUSTR_3: [::core::ffi::c_char; 15] =
-    unsafe { ::core::mem::transmute::<[u8; 15], [::core::ffi::c_char; 15]>(*b"level 3: aztec\0") };
-pub const PHUSTR_4: [::core::ffi::c_char; 15] =
-    unsafe { ::core::mem::transmute::<[u8; 15], [::core::ffi::c_char; 15]>(*b"level 4: caged\0") };
-pub const PHUSTR_5: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"level 5: ghost town\0")
-};
-pub const PHUSTR_6: [::core::ffi::c_char; 22] = unsafe {
-    ::core::mem::transmute::<[u8; 22], [::core::ffi::c_char; 22]>(*b"level 6: baron's lair\0")
-};
-pub const PHUSTR_7: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"level 7: caughtyard\0")
-};
-pub const PHUSTR_8: [::core::ffi::c_char; 15] =
-    unsafe { ::core::mem::transmute::<[u8; 15], [::core::ffi::c_char; 15]>(*b"level 8: realm\0") };
-pub const PHUSTR_9: [::core::ffi::c_char; 19] = unsafe {
-    ::core::mem::transmute::<[u8; 19], [::core::ffi::c_char; 19]>(*b"level 9: abattoire\0")
-};
-pub const PHUSTR_10: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"level 10: onslaught\0")
-};
-pub const PHUSTR_11: [::core::ffi::c_char; 17] = unsafe {
-    ::core::mem::transmute::<[u8; 17], [::core::ffi::c_char; 17]>(*b"level 11: hunted\0")
-};
-pub const PHUSTR_12: [::core::ffi::c_char; 16] =
-    unsafe { ::core::mem::transmute::<[u8; 16], [::core::ffi::c_char; 16]>(*b"level 12: speed\0") };
-pub const PHUSTR_13: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"level 13: the crypt\0")
-};
-pub const PHUSTR_14: [::core::ffi::c_char; 18] = unsafe {
-    ::core::mem::transmute::<[u8; 18], [::core::ffi::c_char; 18]>(*b"level 14: genesis\0")
-};
-pub const PHUSTR_15: [::core::ffi::c_char; 23] = unsafe {
-    ::core::mem::transmute::<[u8; 23], [::core::ffi::c_char; 23]>(*b"level 15: the twilight\0")
-};
-pub const PHUSTR_16: [::core::ffi::c_char; 19] = unsafe {
-    ::core::mem::transmute::<[u8; 19], [::core::ffi::c_char; 19]>(*b"level 16: the omen\0")
-};
-pub const PHUSTR_17: [::core::ffi::c_char; 19] = unsafe {
-    ::core::mem::transmute::<[u8; 19], [::core::ffi::c_char; 19]>(*b"level 17: compound\0")
-};
-pub const PHUSTR_18: [::core::ffi::c_char; 22] = unsafe {
-    ::core::mem::transmute::<[u8; 22], [::core::ffi::c_char; 22]>(*b"level 18: neurosphere\0")
-};
-pub const PHUSTR_19: [::core::ffi::c_char; 14] =
-    unsafe { ::core::mem::transmute::<[u8; 14], [::core::ffi::c_char; 14]>(*b"level 19: nme\0") };
-pub const PHUSTR_20: [::core::ffi::c_char; 27] = unsafe {
-    ::core::mem::transmute::<[u8; 27], [::core::ffi::c_char; 27]>(*b"level 20: the death domain\0")
-};
-pub const PHUSTR_21: [::core::ffi::c_char; 17] = unsafe {
-    ::core::mem::transmute::<[u8; 17], [::core::ffi::c_char; 17]>(*b"level 21: slayer\0")
-};
-pub const PHUSTR_22: [::core::ffi::c_char; 29] = unsafe {
-    ::core::mem::transmute::<[u8; 29], [::core::ffi::c_char; 29]>(
-        *b"level 22: impossible mission\0",
-    )
-};
-pub const PHUSTR_23: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"level 23: tombstone\0")
-};
-pub const PHUSTR_24: [::core::ffi::c_char; 29] = unsafe {
-    ::core::mem::transmute::<[u8; 29], [::core::ffi::c_char; 29]>(
-        *b"level 24: the final frontier\0",
-    )
-};
-pub const PHUSTR_25: [::core::ffi::c_char; 33] = unsafe {
-    ::core::mem::transmute::<[u8; 33], [::core::ffi::c_char; 33]>(
-        *b"level 25: the temple of darkness\0",
-    )
-};
-pub const PHUSTR_26: [::core::ffi::c_char; 17] = unsafe {
-    ::core::mem::transmute::<[u8; 17], [::core::ffi::c_char; 17]>(*b"level 26: bunker\0")
-};
-pub const PHUSTR_27: [::core::ffi::c_char; 22] = unsafe {
-    ::core::mem::transmute::<[u8; 22], [::core::ffi::c_char; 22]>(*b"level 27: anti-christ\0")
-};
-pub const PHUSTR_28: [::core::ffi::c_char; 21] = unsafe {
-    ::core::mem::transmute::<[u8; 21], [::core::ffi::c_char; 21]>(*b"level 28: the sewers\0")
-};
-pub const PHUSTR_29: [::core::ffi::c_char; 28] = unsafe {
-    ::core::mem::transmute::<[u8; 28], [::core::ffi::c_char; 28]>(*b"level 29: odyssey of noises\0")
-};
-pub const PHUSTR_30: [::core::ffi::c_char; 30] = unsafe {
-    ::core::mem::transmute::<[u8; 30], [::core::ffi::c_char; 30]>(
-        *b"level 30: the gateway of hell\0",
-    )
-};
-pub const PHUSTR_31: [::core::ffi::c_char; 19] = unsafe {
-    ::core::mem::transmute::<[u8; 19], [::core::ffi::c_char; 19]>(*b"level 31: cyberden\0")
-};
-pub const PHUSTR_32: [::core::ffi::c_char; 18] = unsafe {
-    ::core::mem::transmute::<[u8; 18], [::core::ffi::c_char; 18]>(*b"level 32: go 2 it\0")
-};
-pub const THUSTR_1: [::core::ffi::c_char; 24] = unsafe {
-    ::core::mem::transmute::<[u8; 24], [::core::ffi::c_char; 24]>(*b"level 1: system control\0")
-};
-pub const THUSTR_2: [::core::ffi::c_char; 19] = unsafe {
-    ::core::mem::transmute::<[u8; 19], [::core::ffi::c_char; 19]>(*b"level 2: human bbq\0")
-};
-pub const THUSTR_3: [::core::ffi::c_char; 23] = unsafe {
-    ::core::mem::transmute::<[u8; 23], [::core::ffi::c_char; 23]>(*b"level 3: power control\0")
-};
-pub const THUSTR_4: [::core::ffi::c_char; 18] = unsafe {
-    ::core::mem::transmute::<[u8; 18], [::core::ffi::c_char; 18]>(*b"level 4: wormhole\0")
-};
-pub const THUSTR_5: [::core::ffi::c_char; 16] =
-    unsafe { ::core::mem::transmute::<[u8; 16], [::core::ffi::c_char; 16]>(*b"level 5: hanger\0") };
-pub const THUSTR_6: [::core::ffi::c_char; 21] = unsafe {
-    ::core::mem::transmute::<[u8; 21], [::core::ffi::c_char; 21]>(*b"level 6: open season\0")
-};
-pub const THUSTR_7: [::core::ffi::c_char; 16] =
-    unsafe { ::core::mem::transmute::<[u8; 16], [::core::ffi::c_char; 16]>(*b"level 7: prison\0") };
-pub const THUSTR_8: [::core::ffi::c_char; 15] =
-    unsafe { ::core::mem::transmute::<[u8; 15], [::core::ffi::c_char; 15]>(*b"level 8: metal\0") };
-pub const THUSTR_9: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"level 9: stronghold\0")
-};
-pub const THUSTR_10: [::core::ffi::c_char; 21] = unsafe {
-    ::core::mem::transmute::<[u8; 21], [::core::ffi::c_char; 21]>(*b"level 10: redemption\0")
-};
-pub const THUSTR_11: [::core::ffi::c_char; 27] = unsafe {
-    ::core::mem::transmute::<[u8; 27], [::core::ffi::c_char; 27]>(*b"level 11: storage facility\0")
-};
-pub const THUSTR_12: [::core::ffi::c_char; 17] = unsafe {
-    ::core::mem::transmute::<[u8; 17], [::core::ffi::c_char; 17]>(*b"level 12: crater\0")
-};
-pub const THUSTR_13: [::core::ffi::c_char; 28] = unsafe {
-    ::core::mem::transmute::<[u8; 28], [::core::ffi::c_char; 28]>(*b"level 13: nukage processing\0")
-};
-pub const THUSTR_14: [::core::ffi::c_char; 22] = unsafe {
-    ::core::mem::transmute::<[u8; 22], [::core::ffi::c_char; 22]>(*b"level 14: steel works\0")
-};
-pub const THUSTR_15: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"level 15: dead zone\0")
-};
-pub const THUSTR_16: [::core::ffi::c_char; 26] = unsafe {
-    ::core::mem::transmute::<[u8; 26], [::core::ffi::c_char; 26]>(*b"level 16: deepest reaches\0")
-};
-pub const THUSTR_17: [::core::ffi::c_char; 26] = unsafe {
-    ::core::mem::transmute::<[u8; 26], [::core::ffi::c_char; 26]>(*b"level 17: processing area\0")
-};
-pub const THUSTR_18: [::core::ffi::c_char; 15] =
-    unsafe { ::core::mem::transmute::<[u8; 15], [::core::ffi::c_char; 15]>(*b"level 18: mill\0") };
-pub const THUSTR_19: [::core::ffi::c_char; 30] = unsafe {
-    ::core::mem::transmute::<[u8; 30], [::core::ffi::c_char; 30]>(
-        *b"level 19: shipping/respawning\0",
-    )
-};
-pub const THUSTR_20: [::core::ffi::c_char; 29] = unsafe {
-    ::core::mem::transmute::<[u8; 29], [::core::ffi::c_char; 29]>(
-        *b"level 20: central processing\0",
-    )
-};
-pub const THUSTR_21: [::core::ffi::c_char; 32] = unsafe {
-    ::core::mem::transmute::<[u8; 32], [::core::ffi::c_char; 32]>(
-        *b"level 21: administration center\0",
-    )
-};
-pub const THUSTR_22: [::core::ffi::c_char; 18] = unsafe {
-    ::core::mem::transmute::<[u8; 18], [::core::ffi::c_char; 18]>(*b"level 22: habitat\0")
-};
-pub const THUSTR_23: [::core::ffi::c_char; 31] = unsafe {
-    ::core::mem::transmute::<[u8; 31], [::core::ffi::c_char; 31]>(
-        *b"level 23: lunar mining project\0",
-    )
-};
-pub const THUSTR_24: [::core::ffi::c_char; 17] = unsafe {
-    ::core::mem::transmute::<[u8; 17], [::core::ffi::c_char; 17]>(*b"level 24: quarry\0")
-};
-pub const THUSTR_25: [::core::ffi::c_char; 22] = unsafe {
-    ::core::mem::transmute::<[u8; 22], [::core::ffi::c_char; 22]>(*b"level 25: baron's den\0")
-};
-pub const THUSTR_26: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"level 26: ballistyx\0")
-};
-pub const THUSTR_27: [::core::ffi::c_char; 21] = unsafe {
-    ::core::mem::transmute::<[u8; 21], [::core::ffi::c_char; 21]>(*b"level 27: mount pain\0")
-};
-pub const THUSTR_28: [::core::ffi::c_char; 15] =
-    unsafe { ::core::mem::transmute::<[u8; 15], [::core::ffi::c_char; 15]>(*b"level 28: heck\0") };
-pub const THUSTR_29: [::core::ffi::c_char; 21] = unsafe {
-    ::core::mem::transmute::<[u8; 21], [::core::ffi::c_char; 21]>(*b"level 29: river styx\0")
-};
-pub const THUSTR_30: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"level 30: last call\0")
-};
-pub const THUSTR_31: [::core::ffi::c_char; 18] = unsafe {
-    ::core::mem::transmute::<[u8; 18], [::core::ffi::c_char; 18]>(*b"level 31: pharaoh\0")
-};
-pub const THUSTR_32: [::core::ffi::c_char; 20] = unsafe {
-    ::core::mem::transmute::<[u8; 20], [::core::ffi::c_char; 20]>(*b"level 32: caribbean\0")
-};
-pub const HUSTR_CHATMACRO1: [::core::ffi::c_char; 24] = unsafe {
-    ::core::mem::transmute::<[u8; 24], [::core::ffi::c_char; 24]>(*b"I'm ready to kick butt!\0")
-};
-pub const HUSTR_CHATMACRO2: [::core::ffi::c_char; 8] =
-    unsafe { ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"I'm OK.\0") };
-pub const HUSTR_CHATMACRO3: [::core::ffi::c_char; 26] = unsafe {
-    ::core::mem::transmute::<[u8; 26], [::core::ffi::c_char; 26]>(*b"I'm not looking too good!\0")
-};
-pub const HUSTR_CHATMACRO4: [::core::ffi::c_char; 6] =
-    unsafe { ::core::mem::transmute::<[u8; 6], [::core::ffi::c_char; 6]>(*b"Help!\0") };
-pub const HUSTR_CHATMACRO5: [::core::ffi::c_char; 10] =
-    unsafe { ::core::mem::transmute::<[u8; 10], [::core::ffi::c_char; 10]>(*b"You suck!\0") };
-pub const HUSTR_CHATMACRO6: [::core::ffi::c_char; 22] = unsafe {
-    ::core::mem::transmute::<[u8; 22], [::core::ffi::c_char; 22]>(*b"Next time, scumbag...\0")
-};
-pub const HUSTR_CHATMACRO7: [::core::ffi::c_char; 11] =
-    unsafe { ::core::mem::transmute::<[u8; 11], [::core::ffi::c_char; 11]>(*b"Come here!\0") };
-pub const HUSTR_CHATMACRO8: [::core::ffi::c_char; 22] = unsafe {
-    ::core::mem::transmute::<[u8; 22], [::core::ffi::c_char; 22]>(*b"I'll take care of it.\0")
-};
-pub const HUSTR_CHATMACRO9: [::core::ffi::c_char; 4] =
-    unsafe { ::core::mem::transmute::<[u8; 4], [::core::ffi::c_char; 4]>(*b"Yes\0") };
-pub const HUSTR_CHATMACRO0: [::core::ffi::c_char; 3] =
-    unsafe { ::core::mem::transmute::<[u8; 3], [::core::ffi::c_char; 3]>(*b"No\0") };
-pub const HUSTR_PLRGREEN: [::core::ffi::c_char; 8] =
-    unsafe { ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"Green: \0") };
-pub const HUSTR_PLRINDIGO: [::core::ffi::c_char; 9] =
-    unsafe { ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"Indigo: \0") };
-pub const HUSTR_PLRBROWN: [::core::ffi::c_char; 8] =
-    unsafe { ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"Brown: \0") };
-pub const HUSTR_PLRRED: [::core::ffi::c_char; 6] =
-    unsafe { ::core::mem::transmute::<[u8; 6], [::core::ffi::c_char; 6]>(*b"Red: \0") };
+pub const HUSTR_E1M1: &str = "E1M1: Hangar";
+pub const HUSTR_E1M2: &str = "E1M2: Nuclear Plant";
+pub const HUSTR_E1M3: &str = "E1M3: Toxin Refinery";
+pub const HUSTR_E1M4: &str = "E1M4: Command Control";
+pub const HUSTR_E1M5: &str = "E1M5: Phobos Lab";
+pub const HUSTR_E1M6: &str = "E1M6: Central Processing";
+pub const HUSTR_E1M7: &str = "E1M7: Computer Station";
+pub const HUSTR_E1M8: &str = "E1M8: Phobos Anomaly";
+pub const HUSTR_E1M9: &str = "E1M9: Military Base";
+pub const HUSTR_E2M1: &str = "E2M1: Deimos Anomaly";
+pub const HUSTR_E2M2: &str = "E2M2: Containment Area";
+pub const HUSTR_E2M3: &str = "E2M3: Refinery";
+pub const HUSTR_E2M4: &str = "E2M4: Deimos Lab";
+pub const HUSTR_E2M5: &str = "E2M5: Command Center";
+pub const HUSTR_E2M6: &str = "E2M6: Halls of the Damned";
+pub const HUSTR_E2M7: &str = "E2M7: Spawning Vats";
+pub const HUSTR_E2M8: &str = "E2M8: Tower of Babel";
+pub const HUSTR_E2M9: &str = "E2M9: Fortress of Mystery";
+pub const HUSTR_E3M1: &str = "E3M1: Hell Keep";
+pub const HUSTR_E3M2: &str = "E3M2: Slough of Despair";
+pub const HUSTR_E3M3: &str = "E3M3: Pandemonium";
+pub const HUSTR_E3M4: &str = "E3M4: House of Pain";
+pub const HUSTR_E3M5: &str = "E3M5: Unholy Cathedral";
+pub const HUSTR_E3M6: &str = "E3M6: Mt. Erebus";
+pub const HUSTR_E3M7: &str = "E3M7: Limbo";
+pub const HUSTR_E3M8: &str = "E3M8: Dis";
+pub const HUSTR_E3M9: &str = "E3M9: Warrens";
+pub const HUSTR_E4M1: &str = "E4M1: Hell Beneath";
+pub const HUSTR_E4M2: &str = "E4M2: Perfect Hatred";
+pub const HUSTR_E4M3: &str = "E4M3: Sever The Wicked";
+pub const HUSTR_E4M4: &str = "E4M4: Unruly Evil";
+pub const HUSTR_E4M5: &str = "E4M5: They Will Repent";
+pub const HUSTR_E4M6: &str = "E4M6: Against Thee Wickedly";
+pub const HUSTR_E4M7: &str = "E4M7: And Hell Followed";
+pub const HUSTR_E4M8: &str = "E4M8: Unto The Cruel";
+pub const HUSTR_E4M9: &str = "E4M9: Fear";
+pub const HUSTR_1: &str = "level 1: entryway";
+pub const HUSTR_2: &str = "level 2: underhalls";
+pub const HUSTR_3: &str = "level 3: the gantlet";
+pub const HUSTR_4: &str = "level 4: the focus";
+pub const HUSTR_5: &str = "level 5: the waste tunnels";
+pub const HUSTR_6: &str = "level 6: the crusher";
+pub const HUSTR_7: &str = "level 7: dead simple";
+pub const HUSTR_8: &str = "level 8: tricks and traps";
+pub const HUSTR_9: &str = "level 9: the pit";
+pub const HUSTR_10: &str = "level 10: refueling base";
+pub const HUSTR_11: &str = "level 11: 'o' of destruction!";
+pub const HUSTR_12: &str = "level 12: the factory";
+pub const HUSTR_13: &str = "level 13: downtown";
+pub const HUSTR_14: &str = "level 14: the inmost dens";
+pub const HUSTR_15: &str = "level 15: industrial zone";
+pub const HUSTR_16: &str = "level 16: suburbs";
+pub const HUSTR_17: &str = "level 17: tenements";
+pub const HUSTR_18: &str = "level 18: the courtyard";
+pub const HUSTR_19: &str = "level 19: the citadel";
+pub const HUSTR_20: &str = "level 20: gotcha!";
+pub const HUSTR_21: &str = "level 21: nirvana";
+pub const HUSTR_22: &str = "level 22: the catacombs";
+pub const HUSTR_23: &str = "level 23: barrels o' fun";
+pub const HUSTR_24: &str = "level 24: the chasm";
+pub const HUSTR_25: &str = "level 25: bloodfalls";
+pub const HUSTR_26: &str = "level 26: the abandoned mines";
+pub const HUSTR_27: &str = "level 27: monster condo";
+pub const HUSTR_28: &str = "level 28: the spirit world";
+pub const HUSTR_29: &str = "level 29: the living end";
+pub const HUSTR_30: &str = "level 30: icon of sin";
+pub const HUSTR_31: &str = "level 31: wolfenstein";
+pub const HUSTR_32: &str = "level 32: grosse";
+pub const PHUSTR_1: &str = "level 1: congo";
+pub const PHUSTR_2: &str = "level 2: well of souls";
+pub const PHUSTR_3: &str = "level 3: aztec";
+pub const PHUSTR_4: &str = "level 4: caged";
+pub const PHUSTR_5: &str = "level 5: ghost town";
+pub const PHUSTR_6: &str = "level 6: baron's lair";
+pub const PHUSTR_7: &str = "level 7: caughtyard";
+pub const PHUSTR_8: &str = "level 8: realm";
+pub const PHUSTR_9: &str = "level 9: abattoire";
+pub const PHUSTR_10: &str = "level 10: onslaught";
+pub const PHUSTR_11: &str = "level 11: hunted";
+pub const PHUSTR_12: &str = "level 12: speed";
+pub const PHUSTR_13: &str = "level 13: the crypt";
+pub const PHUSTR_14: &str = "level 14: genesis";
+pub const PHUSTR_15: &str = "level 15: the twilight";
+pub const PHUSTR_16: &str = "level 16: the omen";
+pub const PHUSTR_17: &str = "level 17: compound";
+pub const PHUSTR_18: &str = "level 18: neurosphere";
+pub const PHUSTR_19: &str = "level 19: nme";
+pub const PHUSTR_20: &str = "level 20: the death domain";
+pub const PHUSTR_21: &str = "level 21: slayer";
+pub const PHUSTR_22: &str = "level 22: impossible mission";
+pub const PHUSTR_23: &str = "level 23: tombstone";
+pub const PHUSTR_24: &str = "level 24: the final frontier";
+pub const PHUSTR_25: &str = "level 25: the temple of darkness";
+pub const PHUSTR_26: &str = "level 26: bunker";
+pub const PHUSTR_27: &str = "level 27: anti-christ";
+pub const PHUSTR_28: &str = "level 28: the sewers";
+pub const PHUSTR_29: &str = "level 29: odyssey of noises";
+pub const PHUSTR_30: &str = "level 30: the gateway of hell";
+pub const PHUSTR_31: &str = "level 31: cyberden";
+pub const PHUSTR_32: &str = "level 32: go 2 it";
+pub const THUSTR_1: &str = "level 1: system control";
+pub const THUSTR_2: &str = "level 2: human bbq";
+pub const THUSTR_3: &str = "level 3: power control";
+pub const THUSTR_4: &str = "level 4: wormhole";
+pub const THUSTR_5: &str = "level 5: hanger";
+pub const THUSTR_6: &str = "level 6: open season";
+pub const THUSTR_7: &str = "level 7: prison";
+pub const THUSTR_8: &str = "level 8: metal";
+pub const THUSTR_9: &str = "level 9: stronghold";
+pub const THUSTR_10: &str = "level 10: redemption";
+pub const THUSTR_11: &str = "level 11: storage facility";
+pub const THUSTR_12: &str = "level 12: crater";
+pub const THUSTR_13: &str = "level 13: nukage processing";
+pub const THUSTR_14: &str = "level 14: steel works";
+pub const THUSTR_15: &str = "level 15: dead zone";
+pub const THUSTR_16: &str = "level 16: deepest reaches";
+pub const THUSTR_17: &str = "level 17: processing area";
+pub const THUSTR_18: &str = "level 18: mill";
+pub const THUSTR_19: &str = "level 19: shipping/respawning";
+pub const THUSTR_20: &str = "level 20: central processing";
+pub const THUSTR_21: &str = "level 21: administration center";
+pub const THUSTR_22: &str = "level 22: habitat";
+pub const THUSTR_23: &str = "level 23: lunar mining project";
+pub const THUSTR_24: &str = "level 24: quarry";
+pub const THUSTR_25: &str = "level 25: baron's den";
+pub const THUSTR_26: &str = "level 26: ballistyx";
+pub const THUSTR_27: &str = "level 27: mount pain";
+pub const THUSTR_28: &str = "level 28: heck";
+pub const THUSTR_29: &str = "level 29: river styx";
+pub const THUSTR_30: &str = "level 30: last call";
+pub const THUSTR_31: &str = "level 31: pharaoh";
+pub const THUSTR_32: &str = "level 32: caribbean";
+pub const HUSTR_CHATMACRO1: &str = "I'm ready to kick butt!";
+pub const HUSTR_CHATMACRO2: &str = "I'm OK.";
+pub const HUSTR_CHATMACRO3: &str = "I'm not looking too good!";
+pub const HUSTR_CHATMACRO4: &str = "Help!";
+pub const HUSTR_CHATMACRO5: &str = "You suck!";
+pub const HUSTR_CHATMACRO6: &str = "Next time, scumbag...";
+pub const HUSTR_CHATMACRO7: &str = "Come here!";
+pub const HUSTR_CHATMACRO8: &str = "I'll take care of it.";
+pub const HUSTR_CHATMACRO9: &str = "Yes";
+pub const HUSTR_CHATMACRO0: &str = "No";
+pub const HUSTR_PLRGREEN: &str = "Green: ";
+pub const HUSTR_PLRINDIGO: &str = "Indigo: ";
+pub const HUSTR_PLRBROWN: &str = "Brown: ";
+pub const HUSTR_PLRRED: &str = "Red: ";
 pub const HU_TITLEX: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
 pub const HU_INPUTX: ::core::ffi::c_int = HU_MSGX;
 pub const QUEUESIZE: ::core::ffi::c_int = 128 as ::core::ffi::c_int;
@@ -3019,8 +2554,6 @@ pub struct atexit_listentry_s {
 }
 pub const DEFAULT_RAM: ::core::ffi::c_int = 6 as ::core::ffi::c_int;
 pub const MIN_RAM: ::core::ffi::c_int = 6 as ::core::ffi::c_int;
-pub const ZENITY_BINARY: [::core::ffi::c_char; 16] =
-    unsafe { ::core::mem::transmute::<[u8; 16], [::core::ffi::c_char; 16]>(*b"/usr/bin/zenity\0") };
 pub const DOS_MEM_DUMP_SIZE: ::core::ffi::c_int = 10 as ::core::ffi::c_int;
 pub type __uint16_t = u16;
 pub type uint16_t = __uint16_t;
@@ -3175,25 +2708,12 @@ pub const load3: C2RustUnnamed_load_end = 2;
 pub const load2: C2RustUnnamed_load_end = 1;
 pub const load1: C2RustUnnamed_load_end = 0;
 pub const KEY_NUMLOCK: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int + 0x45 as ::core::ffi::c_int;
-pub const GAMMALVL0: [::core::ffi::c_char; 26] = unsafe {
-    ::core::mem::transmute::<[u8; 26], [::core::ffi::c_char; 26]>(
-        *b"Gamma correction OFF\0\0\0\0\0\0",
-    )
-};
-pub const GAMMALVL1: [::core::ffi::c_char; 26] = unsafe {
-    ::core::mem::transmute::<[u8; 26], [::core::ffi::c_char; 26]>(*b"Gamma correction level 1\0\0")
-};
-pub const GAMMALVL2: [::core::ffi::c_char; 26] = unsafe {
-    ::core::mem::transmute::<[u8; 26], [::core::ffi::c_char; 26]>(*b"Gamma correction level 2\0\0")
-};
-pub const GAMMALVL3: [::core::ffi::c_char; 26] = unsafe {
-    ::core::mem::transmute::<[u8; 26], [::core::ffi::c_char; 26]>(*b"Gamma correction level 3\0\0")
-};
-pub const GAMMALVL4: [::core::ffi::c_char; 26] = unsafe {
-    ::core::mem::transmute::<[u8; 26], [::core::ffi::c_char; 26]>(*b"Gamma correction level 4\0\0")
-};
-pub const EMPTYSTRING: [::core::ffi::c_char; 11] =
-    unsafe { ::core::mem::transmute::<[u8; 11], [::core::ffi::c_char; 11]>(*b"empty slot\0") };
+pub const GAMMALVL0: &str = "Gamma correction OFF";
+pub const GAMMALVL1: &str = "Gamma correction level 1";
+pub const GAMMALVL2: &str = "Gamma correction level 2";
+pub const GAMMALVL3: &str = "Gamma correction level 3";
+pub const GAMMALVL4: &str = "Gamma correction level 4";
+pub const EMPTYSTRING: &str = "empty slot";
 pub const NUM_QUITMESSAGES: ::core::ffi::c_int = 8 as ::core::ffi::c_int;
 pub const SAVESTRINGSIZE: ::core::ffi::c_int = 24 as ::core::ffi::c_int;
 pub const SKULLXOFF: ::core::ffi::c_int = -(32 as ::core::ffi::c_int);
@@ -3997,8 +3517,7 @@ pub struct C2RustUnnamed_3b60098b {
     pub mission: GameMission_t,
     pub lumpname: *mut ::core::ffi::c_char,
 }
-pub const PROGRAM_PREFIX: [::core::ffi::c_char; 12] =
-    unsafe { ::core::mem::transmute::<[u8; 12], [::core::ffi::c_char; 12]>(*b"doomgeneric\0") };
+pub const PROGRAM_PREFIX: &str = "doomgeneric";
 pub type stateenum_t = ::core::ffi::c_int;
 pub const ShowNextLoc: stateenum_t = 1;
 pub const StatCount: stateenum_t = 0;
