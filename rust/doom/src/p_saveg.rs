@@ -13,20 +13,6 @@ use crate::src::p_tick::{P_AddThinker, P_InitThinkers};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
 extern "C" {
-    static mut stderr: *mut FILE;
-    fn fread(
-        __ptr: *mut ::core::ffi::c_void,
-        __size: size_t,
-        __n: size_t,
-        __stream: *mut FILE,
-    ) -> ::core::ffi::c_ulong;
-    fn fwrite(
-        __ptr: *const ::core::ffi::c_void,
-        __size: size_t,
-        __n: size_t,
-        __s: *mut FILE,
-    ) -> ::core::ffi::c_ulong;
-    fn ftell(__stream: *mut FILE) -> ::core::ffi::c_long;
     fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
     fn memset(
         __s: *mut ::core::ffi::c_void,
@@ -68,28 +54,19 @@ pub unsafe extern "C" fn P_SaveGameFile(g: &mut GameState, mut slot: ::core::ffi
 }
 unsafe extern "C" fn saveg_read8(g: &mut GameState) -> byte {
     let mut result: byte = 0;
-    if fread(
-        &raw mut result as *mut ::core::ffi::c_void,
-        1 as size_t,
-        1 as size_t,
-        g.p_saveg.save_stream,
-    ) < 1 as ::core::ffi::c_ulong
-    {
+    match g.p_saveg.save_stream.as_mut().and_then(|s| s.read8()) {
+        Some(b) => result = b,
+        None => {
         if g.p_saveg.savegame_error == 0 {
             ::std::eprint!("saveg_read8: Unexpected end of file while reading save game\n");
             g.p_saveg.savegame_error = true_0 as boolean;
+        }
         }
     }
     return result;
 }
 unsafe extern "C" fn saveg_write8(g: &mut GameState, mut value: byte) {
-    if fwrite(
-        &raw mut value as *const ::core::ffi::c_void,
-        1 as size_t,
-        1 as size_t,
-        g.p_saveg.save_stream,
-    ) < 1 as ::core::ffi::c_ulong
-    {
+    if !g.p_saveg.save_stream.as_mut().map_or(false, |s| s.write8(value)) {
         if g.p_saveg.savegame_error == 0 {
             ::std::eprint!("saveg_write8: Error while writing save game\n");
             g.p_saveg.savegame_error = true_0 as boolean;
@@ -127,7 +104,7 @@ unsafe extern "C" fn saveg_read_pad(g: &mut GameState) {
     let mut pos: ::core::ffi::c_ulong = 0;
     let mut padding: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
-    pos = ftell(g.p_saveg.save_stream) as ::core::ffi::c_ulong;
+    pos = g.p_saveg.save_stream.as_ref().map_or(0, |s| s.tell()) as ::core::ffi::c_ulong;
     padding = ((4 as ::core::ffi::c_ulong).wrapping_sub(pos & 3 as ::core::ffi::c_ulong)
         & 3 as ::core::ffi::c_ulong) as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
@@ -140,7 +117,7 @@ unsafe extern "C" fn saveg_write_pad(g: &mut GameState) {
     let mut pos: ::core::ffi::c_ulong = 0;
     let mut padding: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
-    pos = ftell(g.p_saveg.save_stream) as ::core::ffi::c_ulong;
+    pos = g.p_saveg.save_stream.as_ref().map_or(0, |s| s.tell()) as ::core::ffi::c_ulong;
     padding = ((4 as ::core::ffi::c_ulong).wrapping_sub(pos & 3 as ::core::ffi::c_ulong)
         & 3 as ::core::ffi::c_ulong) as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
@@ -1143,8 +1120,44 @@ pub unsafe extern "C" fn P_UnArchiveSpecials(g: &mut GameState) {
     }
 }
 
+/// In-memory savegame stream: loads the whole file for reading, buffers writes until `close`.
+pub struct SaveStream {
+    data: Vec<u8>,
+    pos: usize,
+    out: Option<::std::fs::File>,
+}
+impl SaveStream {
+    pub fn open_read(path: &::std::path::Path) -> Option<Self> {
+        Some(Self { data: ::std::fs::read(path).ok()?, pos: 0, out: None })
+    }
+    pub fn open_write(path: &::std::path::Path) -> Option<Self> {
+        Some(Self { data: Vec::new(), pos: 0, out: Some(::std::fs::File::create(path).ok()?) })
+    }
+    pub fn read8(&mut self) -> Option<u8> {
+        let b = *self.data.get(self.pos)?;
+        self.pos += 1;
+        Some(b)
+    }
+    pub fn write8(&mut self, b: u8) -> bool {
+        if self.out.is_none() { return false; }
+        self.data.push(b);
+        self.pos += 1;
+        true
+    }
+    pub fn tell(&self) -> usize {
+        self.pos
+    }
+    /// Flush buffered writes (no-op for read streams).
+    pub fn close(mut self) {
+        use ::std::io::Write;
+        if let Some(f) = self.out.as_mut() {
+            let _ = f.write_all(&self.data);
+        }
+    }
+}
+
 pub struct PSavegState {
-    pub save_stream: *mut FILE,
+    pub save_stream: Option<SaveStream>,
     pub savegamelength: ::core::ffi::c_int,
     pub savegame_error: boolean,
     pub specials_e: C2RustUnnamed_tc_endspecials,
@@ -1152,7 +1165,7 @@ pub struct PSavegState {
 impl PSavegState {
     pub const fn new() -> Self {
         Self {
-            save_stream: ::core::ptr::null::<FILE>() as *mut FILE,
+            save_stream: None,
             savegamelength: 0,
             savegame_error: 0,
             specials_e: tc_ceiling,

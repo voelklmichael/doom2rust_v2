@@ -13,17 +13,6 @@ use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::{GameState};
 extern "C" {
     static mut stderr: *mut FILE;
-    fn fclose(__stream: *mut FILE) -> ::core::ffi::c_int;
-    fn fopen(
-        __filename: *const ::core::ffi::c_char,
-        __modes: *const ::core::ffi::c_char,
-    ) -> *mut FILE;
-    fn fread(
-        __ptr: *mut ::core::ffi::c_void,
-        __size: size_t,
-        __n: size_t,
-        __stream: *mut FILE,
-    ) -> ::core::ffi::c_ulong;
 }
 pub const KEY_ENTER: ::core::ffi::c_int = 13;
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 127;
@@ -460,7 +449,6 @@ pub static mut SaveDef: menu_t = unsafe {
 };
 #[no_mangle]
 pub unsafe extern "C" fn M_ReadSaveStrings(g: &mut GameState) {
-    let mut handle: *mut FILE = ::core::ptr::null_mut::<FILE>();
     let mut i: ::core::ffi::c_int = 0;
     let mut name: [::core::ffi::c_char; 256] = [0; 256];
     i = 0 as ::core::ffi::c_int;
@@ -470,11 +458,8 @@ pub unsafe extern "C" fn M_ReadSaveStrings(g: &mut GameState) {
             P_SaveGameFile(g, i),
             ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t,
         );
-        handle = fopen(
-            &raw mut name as *mut ::core::ffi::c_char,
-            b"rb\0" as *const u8 as *const ::core::ffi::c_char,
-        ) as *mut FILE;
-        if handle.is_null() {
+        let handle = ::std::fs::File::open(crate::src::cstr::to_path(&raw mut name as *mut ::core::ffi::c_char));
+        if let Err(_) = handle {
             M_StringCopy(
                 &raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
                     .offset(i as isize) as *mut ::core::ffi::c_char,
@@ -483,14 +468,20 @@ pub unsafe extern "C" fn M_ReadSaveStrings(g: &mut GameState) {
             );
             LoadMenu[i as usize].status = 0 as ::core::ffi::c_short;
         } else {
-            fread(
-                (&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24]).offset(i as isize)
-                    as *mut [::core::ffi::c_char; 24] as *mut ::core::ffi::c_void,
-                1 as size_t,
-                SAVESTRINGSIZE as size_t,
-                handle,
+            use ::std::io::Read;
+            let dst = ::core::slice::from_raw_parts_mut(
+                (&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24]).offset(i as isize) as *mut u8,
+                SAVESTRINGSIZE as usize,
             );
-            fclose(handle);
+            let mut total = 0;
+            if let Ok(mut f) = handle {
+                while total < dst.len() {
+                    match f.read(&mut dst[total..]) {
+                        Ok(0) | Err(_) => break,
+                        Ok(n) => total += n,
+                    }
+                }
+            }
             LoadMenu[i as usize].status = 1 as ::core::ffi::c_short;
         }
         i += 1;

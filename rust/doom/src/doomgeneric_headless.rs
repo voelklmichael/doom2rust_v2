@@ -4,41 +4,6 @@ use crate::src::d_main::{doomgeneric_Tick};
 use crate::src::doomgeneric::{doomgeneric_Create};
 use crate::src::oracle_state::{Oracle_StateHash};
 use crate::src::game::GameState;
-extern "C" {
-    static mut stderr: *mut FILE;
-    fn fclose(__stream: *mut FILE) -> ::core::ffi::c_int;
-    fn fopen(
-        __filename: *const ::core::ffi::c_char,
-        __modes: *const ::core::ffi::c_char,
-    ) -> *mut FILE;
-    fn fprintf(
-        __stream: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn sscanf(
-        __s: *const ::core::ffi::c_char,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn fputc(__c: ::core::ffi::c_int, __stream: *mut FILE) -> ::core::ffi::c_int;
-    fn fgets(
-        __s: *mut ::core::ffi::c_char,
-        __n: ::core::ffi::c_int,
-        __stream: *mut FILE,
-    ) -> *mut ::core::ffi::c_char;
-    fn perror(__s: *const ::core::ffi::c_char);
-    fn exit(__status: ::core::ffi::c_int) -> !;
-    fn getenv(__name: *const ::core::ffi::c_char) -> *mut ::core::ffi::c_char;
-}
-#[inline]
-unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
-    return crate::src::cstr::strtol(
-        __nptr,
-        NULL as *mut *mut ::core::ffi::c_char,
-        10 as ::core::ffi::c_int,
-    ) as ::core::ffi::c_int;
-}
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 0x7f as ::core::ffi::c_int;
 #[no_mangle]
@@ -56,14 +21,15 @@ unsafe extern "C" fn hash_screen(g: &mut GameState) -> uint64_t {
 #[no_mangle]
 pub unsafe extern "C" fn DG_DrawFrame(g: &mut GameState) {
     g.doomgeneric_headless.s_frames = g.doomgeneric_headless.s_frames.wrapping_add(1);
-    if !g.doomgeneric_headless.s_trace.is_null() {
-        fprintf(
-            g.doomgeneric_headless.s_trace,
-            b"%d %016llx %016llx\n\0" as *const u8 as *const ::core::ffi::c_char,
-            g.d_loop.gametic,
-            hash_screen(g) as ::core::ffi::c_ulonglong,
-            Oracle_StateHash(g) as ::core::ffi::c_ulonglong,
-        );
+    if g.doomgeneric_headless.s_trace.is_some() {
+        let tic = g.d_loop.gametic;
+        let fh = hash_screen(g) as ::core::ffi::c_ulonglong;
+        let sh = Oracle_StateHash(g) as ::core::ffi::c_ulonglong;
+        let line = ::std::format!("{} {:016x} {:016x}\n", tic, fh, sh);
+        if let Some(t) = g.doomgeneric_headless.s_trace.as_mut() {
+            use ::std::io::Write;
+            let _ = t.write_all(line.as_bytes());
+        }
     }
 }
 #[no_mangle]
@@ -216,57 +182,46 @@ unsafe extern "C" fn parse_key(mut name: *const ::core::ffi::c_char) -> ::core::
     return -(1 as ::core::ffi::c_int);
 }
 unsafe extern "C" fn load_pending(g: &mut GameState) {
-    let mut line: [::core::ffi::c_char; 256] = [0; 256];
+    use ::std::io::BufRead;
     g.doomgeneric_headless.s_have_pending = 0 as ::core::ffi::c_int;
-    while !g.doomgeneric_headless.s_script.is_null()
-        && !fgets(
-            &raw mut line as *mut ::core::ffi::c_char,
-            ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as ::core::ffi::c_int,
-            g.doomgeneric_headless.s_script,
-        )
-        .is_null()
-    {
-        let mut hash: *mut ::core::ffi::c_char =
-            crate::src::cstr::strchr(&raw mut line as *mut ::core::ffi::c_char, '#' as i32);
-        if !hash.is_null() {
-            *hash = 0 as ::core::ffi::c_char;
+    loop {
+        let mut raw: Vec<u8> = Vec::new();
+        match g.doomgeneric_headless.s_script.as_mut() {
+            Some(r) => match r.read_until(b'\n', &mut raw) {
+                Ok(n) if n > 0 => {}
+                _ => break,
+            },
+            None => break,
         }
-        let mut tic: ::core::ffi::c_long = 0;
-        let mut dir: [::core::ffi::c_char; 16] = [0; 16];
-        let mut key: [::core::ffi::c_char; 64] = [0; 64];
-        let mut n: ::core::ffi::c_int = sscanf(
-            &raw mut line as *mut ::core::ffi::c_char,
-            b"%ld %15s %63s\0" as *const u8 as *const ::core::ffi::c_char,
-            &raw mut tic,
-            &raw mut dir as *mut ::core::ffi::c_char,
-            &raw mut key as *mut ::core::ffi::c_char,
-        );
-        if n == 0 as ::core::ffi::c_int || n == EOF {
-            continue;
+        let line_full = raw.clone();
+        if let Some(p) = raw.iter().position(|&c| c == b'#') {
+            raw.truncate(p);
         }
-        let mut k: ::core::ffi::c_int = if n == 3 as ::core::ffi::c_int {
-            parse_key(&raw mut key as *mut ::core::ffi::c_char)
-        } else {
-            -(1 as ::core::ffi::c_int)
+        let text = String::from_utf8_lossy(&raw).into_owned();
+        let mut toks = text.split_ascii_whitespace();
+        let tic: ::core::ffi::c_long = match toks.next().and_then(|t| t.parse().ok()) {
+            Some(v) => v,
+            None => continue,
         };
-        if k < 0 as ::core::ffi::c_int
-            || crate::src::cstr::strcmp(
-                &raw mut dir as *mut ::core::ffi::c_char,
-                b"down\0" as *const u8 as *const ::core::ffi::c_char,
-            ) != 0
-                && crate::src::cstr::strcmp(
-                    &raw mut dir as *mut ::core::ffi::c_char,
-                    b"up\0" as *const u8 as *const ::core::ffi::c_char,
-                ) != 0
-        {
-            ::std::eprint!("DG_INPUT: bad line: {}\n", ::std::ffi::CStr::from_ptr(&raw mut line as *mut ::core::ffi::c_char).to_string_lossy());
-            exit(1 as ::core::ffi::c_int);
+        let dir: Option<String> = toks.next().map(|t| t.chars().take(15).collect());
+        let key: Option<String> = toks.next().map(|t| t.chars().take(63).collect());
+        let k: ::core::ffi::c_int = match (&dir, &key) {
+            (Some(_), Some(key)) => {
+                let mut kb = [0 as ::core::ffi::c_char; 64];
+                for (i, c) in key.bytes().enumerate() {
+                    kb[i] = c as ::core::ffi::c_char;
+                }
+                parse_key(kb.as_ptr())
+            }
+            _ => -(1 as ::core::ffi::c_int),
+        };
+        let dir_s = dir.as_deref().unwrap_or("");
+        if k < 0 as ::core::ffi::c_int || (dir_s != "down" && dir_s != "up") {
+            ::std::eprint!("DG_INPUT: bad line: {}\n", String::from_utf8_lossy(&line_full[..line_full.iter().position(|&c| c == b'#').unwrap_or(line_full.len())]));
+            ::std::process::exit(1);
         }
         g.doomgeneric_headless.s_pending_tic = tic;
-        g.doomgeneric_headless.s_pending_pressed = (crate::src::cstr::strcmp(
-            &raw mut dir as *mut ::core::ffi::c_char,
-            b"down\0" as *const u8 as *const ::core::ffi::c_char,
-        ) == 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+        g.doomgeneric_headless.s_pending_pressed = (dir_s == "down") as ::core::ffi::c_int;
         g.doomgeneric_headless.s_pending_key = k as ::core::ffi::c_uchar;
         g.doomgeneric_headless.s_have_pending = 1 as ::core::ffi::c_int;
         return;
@@ -288,77 +243,58 @@ pub unsafe extern "C" fn DG_GetKey(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn DG_SetWindowTitle(mut title: *const ::core::ffi::c_char) {}
-unsafe extern "C" fn dump_screen(g: &mut GameState, mut path: *const ::core::ffi::c_char) {
-    let mut f: *mut FILE =
-        fopen(path, b"wb\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
-    if f.is_null() {
-        perror(path);
-        exit(1 as ::core::ffi::c_int);
-    }
-    fprintf(
-        f,
-        b"P6\n%d %d\n255\n\0" as *const u8 as *const ::core::ffi::c_char,
-        DOOMGENERIC_RESX,
-        DOOMGENERIC_RESY,
-    );
+unsafe fn dump_screen(g: &mut GameState, path: &::std::path::Path) {
+    use ::std::io::Write;
+    let mut out: Vec<u8> = ::std::format!("P6\n{} {}\n255\n", DOOMGENERIC_RESX, DOOMGENERIC_RESY).into_bytes();
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     while i < DOOMGENERIC_RESX * DOOMGENERIC_RESY {
-        let mut p: pixel_t = *g.doomgeneric.DG_ScreenBuffer.offset(i as isize);
-        fputc(
-            (p >> 16 as ::core::ffi::c_int & 0xff as pixel_t) as ::core::ffi::c_int,
-            f,
-        );
-        fputc(
-            (p >> 8 as ::core::ffi::c_int & 0xff as pixel_t) as ::core::ffi::c_int,
-            f,
-        );
-        fputc((p & 0xff as pixel_t) as ::core::ffi::c_int, f);
+        let p: pixel_t = *g.doomgeneric.DG_ScreenBuffer.offset(i as isize);
+        out.push((p >> 16 as ::core::ffi::c_int & 0xff as pixel_t) as u8);
+        out.push((p >> 8 as ::core::ffi::c_int & 0xff as pixel_t) as u8);
+        out.push((p & 0xff as pixel_t) as u8);
         i += 1;
     }
-    fclose(f);
+    let res = ::std::fs::File::create(path).and_then(|mut f| f.write_all(&out));
+    if let Err(e) = res {
+        ::std::eprintln!("{}: {}", path.display(), e);
+        ::std::process::exit(1);
+    }
 }
 unsafe fn main_0(
     g: &mut GameState,
     mut argc: ::core::ffi::c_int,
     mut argv: *mut *mut ::core::ffi::c_char,
 ) -> ::core::ffi::c_int {
-    let mut env: *const ::core::ffi::c_char =
-        getenv(b"DG_TICS\0" as *const u8 as *const ::core::ffi::c_char);
-    let mut max_tics: ::core::ffi::c_int = if !env.is_null() {
-        crate::src::cstr::atoi(env)
-    } else {
-        350 as ::core::ffi::c_int
+    let max_tics: ::core::ffi::c_int = match ::std::env::var("DG_TICS") {
+        Ok(v) => crate::src::cstr::atoi(::std::ffi::CString::new(v).unwrap_or_default().as_ptr()),
+        Err(_) => 350 as ::core::ffi::c_int,
     };
-    let mut script: *const ::core::ffi::c_char =
-        getenv(b"DG_INPUT\0" as *const u8 as *const ::core::ffi::c_char);
-    if !script.is_null() {
-        g.doomgeneric_headless.s_script = fopen(script, b"r\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
-        if g.doomgeneric_headless.s_script.is_null() {
-            perror(script);
-            return 1 as ::core::ffi::c_int;
+    if let Some(script) = ::std::env::var_os("DG_INPUT") {
+        match ::std::fs::File::open(&script) {
+            Ok(f) => g.doomgeneric_headless.s_script = Some(::std::io::BufReader::new(f)),
+            Err(e) => {
+                ::std::eprintln!("{}: {}", script.to_string_lossy(), e);
+                return 1 as ::core::ffi::c_int;
+            }
         }
         load_pending(g);
     }
-    let mut trace: *const ::core::ffi::c_char =
-        getenv(b"DG_TRACE\0" as *const u8 as *const ::core::ffi::c_char);
-    if !trace.is_null() {
-        g.doomgeneric_headless.s_trace = fopen(trace, b"w\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
-        if g.doomgeneric_headless.s_trace.is_null() {
-            perror(trace);
-            return 1 as ::core::ffi::c_int;
+    if let Some(trace) = ::std::env::var_os("DG_TRACE") {
+        match ::std::fs::File::create(&trace) {
+            Ok(f) => g.doomgeneric_headless.s_trace = Some(::std::io::LineWriter::new(f)),
+            Err(e) => {
+                ::std::eprintln!("{}: {}", trace.to_string_lossy(), e);
+                return 1 as ::core::ffi::c_int;
+            }
         }
     }
     doomgeneric_Create(g, argc, argv);
     while g.d_loop.gametic < max_tics {
         doomgeneric_Tick(g);
     }
-    if !g.doomgeneric_headless.s_trace.is_null() {
-        fclose(g.doomgeneric_headless.s_trace);
-    }
-    let mut dump: *const ::core::ffi::c_char =
-        getenv(b"DG_DUMP\0" as *const u8 as *const ::core::ffi::c_char);
-    if !dump.is_null() {
-        dump_screen(g, dump);
+    g.doomgeneric_headless.s_trace = None;
+    if let Some(dump) = ::std::env::var_os("DG_DUMP") {
+        dump_screen(g, ::std::path::Path::new(&dump));
     }
     let final_hash = hash_screen(g) as ::core::ffi::c_ulonglong;
     ::std::print!("tics={} frames={} hash={:016x}\n", g.d_loop.gametic, (g.doomgeneric_headless.s_frames) as u64, final_hash);
@@ -390,8 +326,8 @@ pub fn main() {
 pub struct DoomgenericHeadlessState {
     pub s_now_ms: uint32_t,
     pub s_frames: ::core::ffi::c_ulong,
-    pub s_trace: *mut FILE,
-    pub s_script: *mut FILE,
+    pub s_trace: Option<::std::io::LineWriter<::std::fs::File>>,
+    pub s_script: Option<::std::io::BufReader<::std::fs::File>>,
     pub s_have_pending: ::core::ffi::c_int,
     pub s_pending_tic: ::core::ffi::c_long,
     pub s_pending_pressed: ::core::ffi::c_int,
@@ -402,8 +338,8 @@ impl DoomgenericHeadlessState {
         Self {
             s_now_ms: 1000 as uint32_t,
             s_frames: 0 as ::core::ffi::c_ulong,
-            s_trace: ::core::ptr::null::<FILE>() as *mut FILE,
-            s_script: ::core::ptr::null::<FILE>() as *mut FILE,
+            s_trace: None,
+            s_script: None,
             s_have_pending: 0 as ::core::ffi::c_int,
             s_pending_tic: 0,
             s_pending_pressed: 0,
