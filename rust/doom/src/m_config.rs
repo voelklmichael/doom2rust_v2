@@ -3,21 +3,6 @@ use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::m_misc::{M_MakeDirectory, M_StringJoin};
 use crate::src::game::GameState;
-extern "C" {
-    fn sscanf(
-        __s: *const ::core::ffi::c_char,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-    fn strtod(
-        __nptr: *const ::core::ffi::c_char,
-        __endptr: *mut *mut ::core::ffi::c_char,
-    ) -> ::core::ffi::c_double;
-}
-#[inline]
-unsafe extern "C" fn atof(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_double {
-    return strtod(__nptr, NULL as *mut *mut ::core::ffi::c_char);
-}
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 0x7f as ::core::ffi::c_int;
 unsafe extern "C" fn SearchCollection(
     mut collection: *mut default_collection_t,
@@ -41,17 +26,11 @@ unsafe extern "C" fn ParseIntParameter(
     if *strparm.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int == '0' as i32
         && *strparm.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int == 'x' as i32
     {
-        sscanf(
-            strparm.offset(2 as ::core::ffi::c_int as isize),
-            b"%x\0" as *const u8 as *const ::core::ffi::c_char,
-            &raw mut parm,
-        );
-    } else {
-        sscanf(
-            strparm,
-            b"%i\0" as *const u8 as *const ::core::ffi::c_char,
-            &raw mut parm,
-        );
+        if let Some(v) = crate::src::cstr::sscanf_int(strparm.offset(2 as ::core::ffi::c_int as isize), 16) {
+            parm = v;
+        }
+    } else if let Some(v) = crate::src::cstr::sscanf_int(strparm, 0) {
+        parm = v;
     }
     return parm;
 }
@@ -77,7 +56,7 @@ unsafe extern "C" fn SetVariable(g: &mut GameState, mut def: *mut default_t, mut
             *((*def).location as *mut ::core::ffi::c_int) = intparm;
         }
         3 => {
-            *((*def).location as *mut ::core::ffi::c_float) = atof(value) as ::core::ffi::c_float;
+            *((*def).location as *mut ::core::ffi::c_float) = crate::src::cstr::atof(value) as ::core::ffi::c_float;
         }
         _ => {}
     };
@@ -122,7 +101,7 @@ pub unsafe extern "C" fn M_LoadDefaults(g: &mut GameState) {
         g.m_config.doom_defaults.filename = *g.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize);
         ::std::print!("\tdefault file: {}\n", ::std::ffi::CStr::from_ptr(g.m_config.doom_defaults.filename).to_string_lossy());
     } else {
-        g.m_config.doom_defaults.filename = M_StringJoin(g.alias(), g.m_config.configdir, g.m_config.default_main_config, NULL_0);
+        g.m_config.doom_defaults.filename = M_StringJoin(g.alias(), &[(g.m_config.configdir) as *const ::core::ffi::c_char, g.m_config.default_main_config]);
     }
     ::std::print!("saving config in {}\n", ::std::ffi::CStr::from_ptr(g.m_config.doom_defaults.filename).to_string_lossy());
     i = M_CheckParmWithArgs(g, 
@@ -133,7 +112,7 @@ pub unsafe extern "C" fn M_LoadDefaults(g: &mut GameState) {
         g.m_config.extra_defaults.filename = *g.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize);
         ::std::print!(" extra configuration file: {}\n", ::std::ffi::CStr::from_ptr(g.m_config.extra_defaults.filename).to_string_lossy());
     } else {
-        g.m_config.extra_defaults.filename = M_StringJoin(g.alias(), g.m_config.configdir, g.m_config.default_extra_config, NULL_0);
+        g.m_config.extra_defaults.filename = M_StringJoin(g.alias(), &[(g.m_config.configdir) as *const ::core::ffi::c_char, g.m_config.default_extra_config]);
     }
     LoadDefaultCollection(&raw mut g.m_config.doom_defaults);
     LoadDefaultCollection(&raw mut g.m_config.extra_defaults);
@@ -247,12 +226,7 @@ pub unsafe extern "C" fn M_GetSaveGameDir(g: &mut GameState,
     if crate::src::cstr::strcmp(g.m_config.configdir, b"\0" as *const u8 as *const ::core::ffi::c_char) == 0 {
         savegamedir = crate::src::cstr::strdup(b"\0" as *const u8 as *const ::core::ffi::c_char);
     } else {
-        savegamedir = M_StringJoin(g.alias(), 
-            g.m_config.configdir,
-            DIR_SEPARATOR_S.as_ptr(),
-            b".savegame/\0" as *const u8 as *const ::core::ffi::c_char,
-            NULL_0,
-        );
+        savegamedir = M_StringJoin(g.alias(), &[(g.m_config.configdir) as *const ::core::ffi::c_char, DIR_SEPARATOR_S.as_ptr(), b".savegame/\0" as *const u8 as *const ::core::ffi::c_char]);
         M_MakeDirectory(savegamedir);
         ::std::print!("Using {} for savegames\n", ::std::ffi::CStr::from_ptr(savegamedir).to_string_lossy());
     }

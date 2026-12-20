@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::m_config::{M_BindVariable};
-use crate::src::m_misc::{M_snprintf};
+
 use crate::src::game::{GameState};
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 0x7f as ::core::ffi::c_int;

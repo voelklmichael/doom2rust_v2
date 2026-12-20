@@ -203,3 +203,158 @@ pub unsafe fn strdup(s: *const c_char) -> *mut c_char {
     }
     q
 }
+
+// ---- minimal sscanf/strtod replacements used by the config code ----
+fn skip_ws(b: &[u8], mut i: usize) -> usize {
+    while i < b.len() && isspace(b[i] as c_int) {
+        i += 1;
+    }
+    i
+}
+/// Scan one integer like sscanf `%d`/`%x`/`%o`/`%i` (base 0 = auto), after optional whitespace.
+fn scan_int(b: &[u8], i: usize, mut base: u32) -> Option<(i32, usize)> {
+    let mut i = skip_ws(b, i);
+    let mut neg = false;
+    if i < b.len() && (b[i] == b'-' || b[i] == b'+') {
+        neg = b[i] == b'-';
+        i += 1;
+    }
+    let has_0x = i + 2 < b.len() + 0 && b[i] == b'0' && (b[i + 1] | 0x20) == b'x' && (b[i + 2] as char).is_ascii_hexdigit();
+    if (base == 0 || base == 16) && has_0x {
+        i += 2;
+        base = 16;
+    } else if base == 0 {
+        base = if i < b.len() && b[i] == b'0' { 8 } else { 10 };
+    }
+    let start = i;
+    let mut v: u64 = 0;
+    while i < b.len() {
+        match (b[i] as char).to_digit(base) {
+            Some(d) => v = v.wrapping_mul(base as u64).wrapping_add(d as u64),
+            None => break,
+        }
+        i += 1;
+    }
+    if i == start {
+        return None;
+    }
+    let v = if neg { (v as i64).wrapping_neg() } else { v as i64 };
+    Some((v as i32, i))
+}
+unsafe fn bytes<'a>(p: *const c_char) -> &'a [u8] {
+    ::core::ffi::CStr::from_ptr(p).to_bytes()
+}
+/// `sscanf(s, "%x", &v)` (base 16), `"%i"` (base 0), `"%d"` (base 10), `"%o"` (base 8).
+pub unsafe fn sscanf_int(s: *const c_char, base: u32) -> Option<i32> {
+    scan_int(bytes(s), 0, base).map(|r| r.0)
+}
+/// Vanilla `M_StrToInt`: " 0x%x" / " 0X%x" / " 0%o" / " %d", first that matches.
+pub unsafe fn str_to_int(s: *const c_char) -> Option<i32> {
+    let b = bytes(s);
+    let lit = |lit: &[u8]| -> Option<usize> {
+        let i = skip_ws(b, 0);
+        if b.len() >= i + lit.len() && &b[i..i + lit.len()] == lit { Some(i + lit.len()) } else { None }
+    };
+    if let Some(i) = lit(b"0x") {
+        if let Some((v, _)) = scan_int(b, i, 16) { return Some(v); }
+    }
+    if let Some(i) = lit(b"0X") {
+        if let Some((v, _)) = scan_int(b, i, 16) { return Some(v); }
+    }
+    if let Some(i) = lit(b"0") {
+        if let Some((v, _)) = scan_int(b, i, 8) { return Some(v); }
+    }
+    scan_int(b, 0, 10).map(|r| r.0)
+}
+/// atof/strtod for plain decimal floats (no hex floats / inf / nan).
+pub unsafe fn atof(p: *const c_char) -> f64 {
+    let b = bytes(p);
+    let mut i = skip_ws(b, 0);
+    let start = i;
+    if i < b.len() && (b[i] == b'-' || b[i] == b'+') {
+        i += 1;
+    }
+    let ds = i;
+    while i < b.len() && b[i].is_ascii_digit() {
+        i += 1;
+    }
+    let mut nd = i - ds;
+    if i < b.len() && b[i] == b'.' {
+        i += 1;
+        let fs = i;
+        while i < b.len() && b[i].is_ascii_digit() {
+            i += 1;
+        }
+        nd += i - fs;
+    }
+    if nd == 0 {
+        return 0.0;
+    }
+    if i < b.len() && (b[i] | 0x20) == b'e' {
+        let mut j = i + 1;
+        if j < b.len() && (b[j] == b'-' || b[j] == b'+') {
+            j += 1;
+        }
+        let es = j;
+        while j < b.len() && b[j].is_ascii_digit() {
+            j += 1;
+        }
+        if j > es {
+            i = j;
+        }
+    }
+    ::core::str::from_utf8(&b[start..i]).ok().and_then(|t| t.parse::<f64>().ok()).unwrap_or(0.0)
+}
+
+/// Argument for the runtime printf-style formatter [`format_c`].
+pub enum CArg {
+    Int(c_int),
+    Str(*const c_char),
+}
+/// Runtime formatter for C format strings coming from data (dehacked / screenshot names):
+/// supports `%d %i %s %%` with `-`/`0` flags and a width.
+pub unsafe fn format_c(fmt: *const c_char, args: &[CArg]) -> String {
+    let f = bytes(fmt);
+    let mut out: Vec<u8> = Vec::new();
+    let (mut i, mut ai) = (0, 0);
+    while i < f.len() {
+        if f[i] != b'%' {
+            out.push(f[i]);
+            i += 1;
+            continue;
+        }
+        i += 1;
+        let (mut left, mut zero) = (false, false);
+        while i < f.len() && (f[i] == b'-' || f[i] == b'0') {
+            if f[i] == b'-' { left = true } else { zero = true }
+            i += 1;
+        }
+        let mut width = 0usize;
+        while i < f.len() && f[i].is_ascii_digit() {
+            width = width * 10 + (f[i] - b'0') as usize;
+            i += 1;
+        }
+        let conv = f.get(i).copied().unwrap_or(b'%');
+        i += 1;
+        let body: Vec<u8> = match (conv, args.get(ai)) {
+            (b'%', _) => { out.push(b'%'); continue; }
+            (b'd' | b'i', Some(CArg::Int(v))) => { ai += 1; v.to_string().into_bytes() }
+            (b's', Some(CArg::Str(p))) => { ai += 1; bytes(*p).to_vec() }
+            _ => continue,
+        };
+        let pad = width.saturating_sub(body.len());
+        if left {
+            out.extend_from_slice(&body);
+            out.extend(::core::iter::repeat(b' ').take(pad));
+        } else if zero && conv != b's' {
+            let (sign, digits) = if body.first() == Some(&b'-') { (&body[..1], &body[1..]) } else { (&body[..0], &body[..]) };
+            out.extend_from_slice(sign);
+            out.extend(::core::iter::repeat(b'0').take(pad));
+            out.extend_from_slice(digits);
+        } else {
+            out.extend(::core::iter::repeat(b' ').take(pad));
+            out.extend_from_slice(&body);
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}

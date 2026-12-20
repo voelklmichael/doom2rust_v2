@@ -2,7 +2,7 @@ use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::i_video::{I_GetPaletteIndex};
 use crate::src::m_bbox::{M_AddToBox};
-use crate::src::m_misc::{M_FileExists, M_WriteFile, M_snprintf};
+use crate::src::m_misc::{M_FileExists, M_WriteFile};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
@@ -666,12 +666,13 @@ pub unsafe extern "C" fn V_ScreenShot(g: &mut GameState, mut format: *mut ::core
     ext = b"pcx\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     i = 0 as ::core::ffi::c_int;
     while i <= 99 as ::core::ffi::c_int {
-        M_snprintf(
+        crate::src::m_misc::M_snprintf_str(
             &raw mut lbmname as *mut ::core::ffi::c_char,
             ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t,
-            format,
-            i,
-            ext,
+            &crate::src::cstr::format_c(format, &[
+                crate::src::cstr::CArg::Int(i),
+                crate::src::cstr::CArg::Str(ext),
+            ]),
         );
         if M_FileExists(&raw mut lbmname as *mut ::core::ffi::c_char) == 0 {
             break;

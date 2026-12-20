@@ -2,7 +2,7 @@ use crate::types::*;
 use crate::src::i_sound::{I_GetSfxLumpNum, I_MusicIsPlaying, I_PauseSong, I_PlaySong, I_PrecacheSounds, I_RegisterSong, I_ResumeSong, I_SetMusicVolume, I_ShutdownMusic, I_ShutdownSound, I_SoundIsPlaying, I_StartSound, I_StopSong, I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams};
 use crate::src::i_system::{I_AtExit, I_Error};
 use crate::src::m_fixed::{FixedMul};
-use crate::src::m_misc::{M_snprintf};
+
 use crate::src::r_main::{R_PointToAngle2};
 use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, W_LumpLength, W_ReleaseLumpNum};
 use crate::src::z_zone::{Z_Malloc};

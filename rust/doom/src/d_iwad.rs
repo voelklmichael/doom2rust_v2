@@ -42,7 +42,7 @@ unsafe extern "C" fn CheckDirectoryHasIWAD(g: &mut GameState,
     if crate::src::cstr::strcmp(dir, b".\0" as *const u8 as *const ::core::ffi::c_char) == 0 {
         filename = crate::src::cstr::strdup(iwadname);
     } else {
-        filename = M_StringJoin(g, dir, DIR_SEPARATOR_S.as_ptr(), iwadname, NULL);
+        filename = M_StringJoin(g, &[(dir) as *const ::core::ffi::c_char, DIR_SEPARATOR_S.as_ptr(), iwadname]);
     }
     ::std::print!("Trying IWAD file:{}\n", ::std::ffi::CStr::from_ptr(filename).to_string_lossy());
     if M_FileExists(filename) != 0 {
@@ -124,7 +124,7 @@ pub unsafe extern "C" fn D_FindWADByName(g: &mut GameState,
         if DirIsFile(g.d_iwad.iwad_dirs[i as usize], name) != 0 && M_FileExists(g.d_iwad.iwad_dirs[i as usize]) != 0 {
             return crate::src::cstr::strdup(g.d_iwad.iwad_dirs[i as usize]);
         }
-        path = M_StringJoin(g.alias(), g.d_iwad.iwad_dirs[i as usize], DIR_SEPARATOR_S.as_ptr(), name, NULL);
+        path = M_StringJoin(g.alias(), &[(g.d_iwad.iwad_dirs[i as usize]) as *const ::core::ffi::c_char, DIR_SEPARATOR_S.as_ptr(), name]);
         if M_FileExists(path) != 0 {
             return path;
         }

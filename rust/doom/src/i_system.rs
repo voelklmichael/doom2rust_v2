@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::m_argv::{M_CheckParmWithArgs, M_ParmExists};
-use crate::src::m_misc::{M_StrToInt, M_snprintf, M_vsnprintf};
+use crate::src::m_misc::{M_StrToInt};
 use crate::src::game::{GameState};
 extern "C" {
 }

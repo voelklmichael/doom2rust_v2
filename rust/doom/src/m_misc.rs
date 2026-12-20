@@ -2,19 +2,6 @@ use crate::types::*;
 use crate::src::game::{GameState};
 use crate::src::i_system::{I_Error};
 use crate::src::z_zone::{Z_Malloc};
-extern "C" {
-    fn vsnprintf(
-        __s: *mut ::core::ffi::c_char,
-        __maxlen: size_t,
-        __format: *const ::core::ffi::c_char,
-        __arg: ::core::ffi::VaList,
-    ) -> ::core::ffi::c_int;
-    fn sscanf(
-        __s: *const ::core::ffi::c_char,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
-}
 #[no_mangle]
 pub unsafe extern "C" fn M_MakeDirectory(mut path: *mut ::core::ffi::c_char) {
     let _ = ::std::fs::create_dir(crate::src::cstr::to_path(path));
@@ -55,33 +42,20 @@ pub unsafe extern "C" fn M_ReadFile(g: &mut GameState,
 pub unsafe extern "C" fn M_TempFile(g: &mut GameState, mut s: *mut ::core::ffi::c_char) -> *mut ::core::ffi::c_char {
     let mut tempdir: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     tempdir = b"/tmp\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
-    return M_StringJoin(g, tempdir, DIR_SEPARATOR_S.as_ptr(), s, NULL);
+    return M_StringJoin(g, &[(tempdir) as *const ::core::ffi::c_char, DIR_SEPARATOR_S.as_ptr(), s]);
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_StrToInt(
     mut str: *const ::core::ffi::c_char,
     mut result: *mut ::core::ffi::c_int,
 ) -> boolean {
-    return (sscanf(
-        str,
-        b" 0x%x\0" as *const u8 as *const ::core::ffi::c_char,
-        result,
-    ) == 1 as ::core::ffi::c_int
-        || sscanf(
-            str,
-            b" 0X%x\0" as *const u8 as *const ::core::ffi::c_char,
-            result,
-        ) == 1 as ::core::ffi::c_int
-        || sscanf(
-            str,
-            b" 0%o\0" as *const u8 as *const ::core::ffi::c_char,
-            result,
-        ) == 1 as ::core::ffi::c_int
-        || sscanf(
-            str,
-            b" %d\0" as *const u8 as *const ::core::ffi::c_char,
-            result,
-        ) == 1 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
+    match crate::src::cstr::str_to_int(str) {
+        Some(v) => {
+            *result = v;
+            true_0 as boolean
+        }
+        None => false_0 as boolean,
+    }
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_ExtractFileBase(
@@ -261,70 +235,21 @@ pub unsafe extern "C" fn M_StringEndsWith(
             suffix,
         ) == 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn M_StringJoin(g: &mut GameState, 
-    mut s: *const ::core::ffi::c_char,
-    mut args: ...
+pub unsafe fn M_StringJoin(g: &mut GameState, 
+    mut parts: &[*const ::core::ffi::c_char],
 ) -> *mut ::core::ffi::c_char {
-    let mut result: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut v: *const ::core::ffi::c_char = ::core::ptr::null::<::core::ffi::c_char>();
-    let mut args_0: ::core::ffi::VaListImpl;
-    let mut result_len: size_t = 0;
-    result_len = crate::src::cstr::strlen(s).wrapping_add(1 as size_t);
-    args_0 = args.clone();
-    loop {
-        v = args_0.arg::<*const ::core::ffi::c_char>();
-        if v.is_null() {
-            break;
-        }
+    let mut result_len: size_t = 1 as size_t;
+    for &v in parts {
         result_len = result_len.wrapping_add(crate::src::cstr::strlen(v));
     }
-    result = crate::src::cstr::malloc(result_len) as *mut ::core::ffi::c_char;
+    let result = crate::src::cstr::malloc(result_len) as *mut ::core::ffi::c_char;
     if result.is_null() {
         I_Error(g, &::std::format!("M_StringJoin: Failed to allocate new string."));
-        return ::core::ptr::null_mut::<::core::ffi::c_char>();
     }
-    M_StringCopy(result, s, result_len);
-    args_0 = args.clone();
-    loop {
-        v = args_0.arg::<*const ::core::ffi::c_char>();
-        if v.is_null() {
-            break;
-        }
+    M_StringCopy(result, parts[0], result_len);
+    for &v in &parts[1..] {
         M_StringConcat(result, v, result_len);
     }
-    return result;
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_vsnprintf(
-    mut buf: *mut ::core::ffi::c_char,
-    mut buf_len: size_t,
-    mut s: *const ::core::ffi::c_char,
-    mut args: ::core::ffi::VaList,
-) -> ::core::ffi::c_int {
-    let mut result: ::core::ffi::c_int = 0;
-    if buf_len < 1 as size_t {
-        return 0 as ::core::ffi::c_int;
-    }
-    result = vsnprintf(buf, buf_len, s, args.as_va_list());
-    if result < 0 as ::core::ffi::c_int || result as size_t >= buf_len {
-        *buf.offset(buf_len.wrapping_sub(1 as size_t) as isize) =
-            '\0' as i32 as ::core::ffi::c_char;
-        result = buf_len.wrapping_sub(1 as size_t) as ::core::ffi::c_int;
-    }
-    return result;
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_snprintf(
-    mut buf: *mut ::core::ffi::c_char,
-    mut buf_len: size_t,
-    mut s: *const ::core::ffi::c_char,
-    mut args: ...
-) -> ::core::ffi::c_int {
-    let mut args_0: ::core::ffi::VaListImpl;
-    let mut result: ::core::ffi::c_int = 0;
-    args_0 = args.clone();
-    result = M_vsnprintf(buf, buf_len, s, args_0.as_va_list());
     return result;
 }
 

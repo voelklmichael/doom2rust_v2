@@ -1,4 +1,3 @@
-use ::libc;
 use crate::types::*;
 use crate::src::g_game::{G_PlayerReborn};
 use crate::src::hu_stuff::{HU_Start};
@@ -301,8 +300,8 @@ pub unsafe extern "C" fn P_MobjThinker(g: &mut GameState, mut mobj: *mut mobj_t)
     {
         P_XYMovement(g, mobj);
         if (*mobj).thinker.function.acv
-            == ::core::mem::transmute::<::libc::intptr_t, actionf_v>(
-                -(1 as ::core::ffi::c_int) as ::libc::intptr_t,
+            == ::core::mem::transmute::<isize, actionf_v>(
+                -(1 as ::core::ffi::c_int) as isize,
             )
         {
             return;
@@ -311,8 +310,8 @@ pub unsafe extern "C" fn P_MobjThinker(g: &mut GameState, mut mobj: *mut mobj_t)
     if (*mobj).z != (*mobj).floorz || (*mobj).momz != 0 {
         P_ZMovement(g, mobj);
         if (*mobj).thinker.function.acv
-            == ::core::mem::transmute::<::libc::intptr_t, actionf_v>(
-                -(1 as ::core::ffi::c_int) as ::libc::intptr_t,
+            == ::core::mem::transmute::<isize, actionf_v>(
+                -(1 as ::core::ffi::c_int) as isize,
             )
         {
             return;
