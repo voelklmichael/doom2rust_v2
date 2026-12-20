@@ -1,5 +1,5 @@
 use crate::types::*;
-use crate::src::d_main::{D_StartTitle, devparm};
+use crate::src::d_main::{D_StartTitle};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot, consoleplayer, demoplayback, gamestate, netgame, players, testcontrols, usergame};
 use crate::src::i_system::{I_Error, I_Quit};
@@ -1684,7 +1684,7 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
         S_StartSound(NULL, sfx_swtchx as ::core::ffi::c_int);
         return true_0 as boolean;
     }
-    if devparm != 0 && key == GAME.m_controls.key_menu_help
+    if GAME.d_main.devparm != 0 && key == GAME.m_controls.key_menu_help
         || key != 0 as ::core::ffi::c_int && key == GAME.m_controls.key_menu_screenshot
     {
         G_ScreenShot();

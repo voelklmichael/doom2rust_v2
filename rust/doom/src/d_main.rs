@@ -77,47 +77,11 @@ unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi
     ) as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub static mut savegamedir: *mut ::core::ffi::c_char =
-    ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char;
-#[no_mangle]
-pub static mut iwadfile: *mut ::core::ffi::c_char =
-    ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char;
-#[no_mangle]
-pub static mut devparm: boolean = 0;
-#[no_mangle]
 pub static mut nomonsters: boolean = 0;
-#[no_mangle]
-pub static mut respawnparm: boolean = 0;
-#[no_mangle]
-pub static mut fastparm: boolean = 0;
-#[no_mangle]
-pub static mut startskill: skill_t = sk_baby;
-#[no_mangle]
-pub static mut startepisode: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut startmap: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut autostart: boolean = 0;
-#[no_mangle]
-pub static mut startloadgame: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut advancedemo: boolean = 0;
-#[no_mangle]
-pub static mut storedemo: boolean = 0;
-#[no_mangle]
-pub static mut bfgedition: boolean = 0;
-#[no_mangle]
-pub static mut main_loop_started: boolean = false_0 as boolean;
-#[no_mangle]
-pub static mut wadfile: [::core::ffi::c_char; 1024] = [0; 1024];
-#[no_mangle]
-pub static mut mapdir: [::core::ffi::c_char; 1024] = [0; 1024];
-#[no_mangle]
-pub static mut show_endoom: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
 #[no_mangle]
 pub unsafe extern "C" fn D_ProcessEvents() {
     let mut ev: *mut event_t = ::core::ptr::null_mut::<event_t>();
-    if storedemo != 0 {
+    if GAME.d_main.storedemo != 0 {
         return;
     }
     loop {
@@ -131,8 +95,6 @@ pub unsafe extern "C" fn D_ProcessEvents() {
         G_Responder(ev);
     }
 }
-#[no_mangle]
-pub static mut wipegamestate: gamestate_t = GS_DEMOSCREEN;
 #[no_mangle]
 pub unsafe extern "C" fn D_Display() {
     static mut viewactivestate: boolean = false_0 as boolean;
@@ -157,7 +119,7 @@ pub unsafe extern "C" fn D_Display() {
         oldgamestate = 4294967295 as gamestate_t;
         borderdrawcount = 3 as ::core::ffi::c_int;
     }
-    if gamestate as ::core::ffi::c_uint != wipegamestate as ::core::ffi::c_uint {
+    if gamestate as ::core::ffi::c_uint != GAME.d_main.wipegamestate as ::core::ffi::c_uint {
         wipe = true_0 as boolean;
         wipe_StartScreen(
             0 as ::core::ffi::c_int,
@@ -251,8 +213,8 @@ pub unsafe extern "C" fn D_Display() {
     menuactivestate = GAME.m_menu.menuactive;
     viewactivestate = viewactive;
     inhelpscreensstate = GAME.m_menu.inhelpscreens;
-    wipegamestate = gamestate;
-    oldgamestate = wipegamestate;
+    GAME.d_main.wipegamestate = gamestate;
+    oldgamestate = GAME.d_main.wipegamestate;
     if paused != 0 {
         if GAME.am_map.automapactive != 0 {
             y = 4 as ::core::ffi::c_int;
@@ -364,7 +326,7 @@ pub unsafe extern "C" fn D_BindVariables() {
     );
     M_BindVariable(
         b"show_endoom\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut show_endoom as *mut ::core::ffi::c_void,
+        &raw mut GAME.d_main.show_endoom as *mut ::core::ffi::c_void,
     );
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
@@ -394,7 +356,7 @@ pub unsafe extern "C" fn D_GrabMouseCallback() -> boolean {
     return (gamestate as ::core::ffi::c_uint
         == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && demoplayback == 0
-        && advancedemo == 0) as ::core::ffi::c_int as boolean;
+        && GAME.d_main.advancedemo == 0) as ::core::ffi::c_int as boolean;
 }
 #[no_mangle]
 pub unsafe extern "C" fn doomgeneric_Tick() {
@@ -407,7 +369,7 @@ pub unsafe extern "C" fn doomgeneric_Tick() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_DoomLoop() {
-    if bfgedition != 0
+    if GAME.d_main.bfgedition != 0
         && (demorecording != 0
             || gameaction as ::core::ffi::c_uint
                 == ga_playdemo as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -421,7 +383,7 @@ pub unsafe extern "C" fn D_DoomLoop() {
     if demorecording != 0 {
         G_BeginRecording();
     }
-    main_loop_started = true_0 as boolean;
+    GAME.d_main.main_loop_started = true_0 as boolean;
     TryRunTics();
     I_SetWindowTitle(gamedescription);
     I_GraphicsCheckCommandLine();
@@ -434,21 +396,14 @@ pub unsafe extern "C" fn D_DoomLoop() {
     R_ExecuteSetViewSize();
     D_StartGameLoop();
     if testcontrols != 0 {
-        wipegamestate = gamestate;
+        GAME.d_main.wipegamestate = gamestate;
     }
     doomgeneric_Tick();
 }
 #[no_mangle]
-pub static mut demosequence: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut pagetic: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut pagename: *mut ::core::ffi::c_char =
-    ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char;
-#[no_mangle]
 pub unsafe extern "C" fn D_PageTicker() {
-    pagetic -= 1;
-    if pagetic < 0 as ::core::ffi::c_int {
+    GAME.d_main.pagetic -= 1;
+    if GAME.d_main.pagetic < 0 as ::core::ffi::c_int {
         D_AdvanceDemo();
     }
 }
@@ -457,17 +412,17 @@ pub unsafe extern "C" fn D_PageDrawer() {
     V_DrawPatch(
         0 as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
-        W_CacheLumpName(pagename, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
+        W_CacheLumpName(GAME.d_main.pagename, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
     );
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_AdvanceDemo() {
-    advancedemo = true_0 as boolean;
+    GAME.d_main.advancedemo = true_0 as boolean;
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_DoAdvanceDemo() {
     players[consoleplayer as usize].playerstate = PST_LIVE;
-    advancedemo = false_0 as boolean;
+    GAME.d_main.advancedemo = false_0 as boolean;
     usergame = false_0 as boolean;
     paused = false_0 as boolean;
     gameaction = ga_nothing;
@@ -476,21 +431,21 @@ pub unsafe extern "C" fn D_DoAdvanceDemo() {
         || gameversion as ::core::ffi::c_uint
             == exe_final as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        demosequence = (demosequence + 1 as ::core::ffi::c_int) % 7 as ::core::ffi::c_int;
+        GAME.d_main.demosequence = (GAME.d_main.demosequence + 1 as ::core::ffi::c_int) % 7 as ::core::ffi::c_int;
     } else {
-        demosequence = (demosequence + 1 as ::core::ffi::c_int) % 6 as ::core::ffi::c_int;
+        GAME.d_main.demosequence = (GAME.d_main.demosequence + 1 as ::core::ffi::c_int) % 6 as ::core::ffi::c_int;
     }
-    match demosequence {
+    match GAME.d_main.demosequence {
         0 => {
             if gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             {
-                pagetic = TICRATE * 11 as ::core::ffi::c_int;
+                GAME.d_main.pagetic = TICRATE * 11 as ::core::ffi::c_int;
             } else {
-                pagetic = 170 as ::core::ffi::c_int;
+                GAME.d_main.pagetic = 170 as ::core::ffi::c_int;
             }
             gamestate = GS_DEMOSCREEN;
-            pagename = b"TITLEPIC\0" as *const u8 as *const ::core::ffi::c_char
+            GAME.d_main.pagename = b"TITLEPIC\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char;
             if gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -506,9 +461,9 @@ pub unsafe extern "C" fn D_DoAdvanceDemo() {
             );
         }
         2 => {
-            pagetic = 200 as ::core::ffi::c_int;
+            GAME.d_main.pagetic = 200 as ::core::ffi::c_int;
             gamestate = GS_DEMOSCREEN;
-            pagename =
+            GAME.d_main.pagename =
                 b"CREDIT\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
         }
         3 => {
@@ -521,19 +476,19 @@ pub unsafe extern "C" fn D_DoAdvanceDemo() {
             if gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             {
-                pagetic = TICRATE * 11 as ::core::ffi::c_int;
-                pagename = b"TITLEPIC\0" as *const u8 as *const ::core::ffi::c_char
+                GAME.d_main.pagetic = TICRATE * 11 as ::core::ffi::c_int;
+                GAME.d_main.pagename = b"TITLEPIC\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
                 S_StartMusic(mus_dm2ttl as ::core::ffi::c_int);
             } else {
-                pagetic = 200 as ::core::ffi::c_int;
+                GAME.d_main.pagetic = 200 as ::core::ffi::c_int;
                 if gamemode as ::core::ffi::c_uint
                     == retail as ::core::ffi::c_int as ::core::ffi::c_uint
                 {
-                    pagename = b"CREDIT\0" as *const u8 as *const ::core::ffi::c_char
+                    GAME.d_main.pagename = b"CREDIT\0" as *const u8 as *const ::core::ffi::c_char
                         as *mut ::core::ffi::c_char;
                 } else {
-                    pagename = b"HELP2\0" as *const u8 as *const ::core::ffi::c_char
+                    GAME.d_main.pagename = b"HELP2\0" as *const u8 as *const ::core::ffi::c_char
                         as *mut ::core::ffi::c_char;
                 }
             }
@@ -550,41 +505,25 @@ pub unsafe extern "C" fn D_DoAdvanceDemo() {
         }
         _ => {}
     }
-    if bfgedition != 0
+    if GAME.d_main.bfgedition != 0
         && strcasecmp(
-            pagename,
+            GAME.d_main.pagename,
             b"TITLEPIC\0" as *const u8 as *const ::core::ffi::c_char,
         ) == 0
         && W_CheckNumForName(
             b"titlepic\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) < 0 as ::core::ffi::c_int
     {
-        pagename =
+        GAME.d_main.pagename =
             b"INTERPIC\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     }
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_StartTitle() {
     gameaction = ga_nothing;
-    demosequence = -(1 as ::core::ffi::c_int);
+    GAME.d_main.demosequence = -(1 as ::core::ffi::c_int);
     D_AdvanceDemo();
 }
-static mut banners: [*mut ::core::ffi::c_char; 7] = [
-    b"                         DOOM 2: Hell on Earth v%i.%i                           \0"
-        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"                            DOOM Shareware Startup v%i.%i                           \0"
-        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"                            DOOM Registered Startup v%i.%i                           \0"
-        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"                          DOOM System Startup v%i.%i                          \0" as *const u8
-        as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"                         The Ultimate DOOM Startup v%i.%i                        \0"
-        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"                     DOOM 2: TNT - Evilution v%i.%i                           \0" as *const u8
-        as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"                   DOOM 2: Plutonia Experiment v%i.%i                           \0"
-        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-];
 unsafe extern "C" fn GetGameName(
     mut gamename: *mut ::core::ffi::c_char,
 ) -> *mut ::core::ffi::c_char {
@@ -595,8 +534,8 @@ unsafe extern "C" fn GetGameName(
         < (::core::mem::size_of::<[*mut ::core::ffi::c_char; 7]>() as usize)
             .wrapping_div(::core::mem::size_of::<*mut ::core::ffi::c_char>() as usize)
     {
-        deh_sub = banners[i as usize];
-        if deh_sub != banners[i as usize] {
+        deh_sub = GAME.d_main.banners[i as usize];
+        if deh_sub != GAME.d_main.banners[i as usize] {
             let mut gamename_size: size_t = 0;
             let mut version: ::core::ffi::c_int = 0;
             gamename_size = strlen(deh_sub).wrapping_add(10 as size_t);
@@ -881,8 +820,6 @@ pub unsafe extern "C" fn D_SetGameDescription() {
         );
     }
 }
-#[no_mangle]
-pub static mut title: [::core::ffi::c_char; 128] = [0; 128];
 unsafe extern "C" fn D_AddFile(mut filename: *mut ::core::ffi::c_char) -> boolean {
     let mut handle: *mut wad_file_t = ::core::ptr::null_mut::<wad_file_t>();
     printf(
@@ -892,14 +829,6 @@ unsafe extern "C" fn D_AddFile(mut filename: *mut ::core::ffi::c_char) -> boolea
     handle = W_AddFile(filename);
     return (handle != NULL_0 as *mut wad_file_t) as ::core::ffi::c_int as boolean;
 }
-static mut copyright_banners: [*mut ::core::ffi::c_char; 3] = [
-    b"===========================================================================\nATTENTION:  This version of DOOM has been modified.  If you would like to\nget a copy of the original game, call 1-800-IDGAMES or see the readme file.\n        You will not receive technical support for modified games.\n                      press enter to continue\n===========================================================================\n\0"
-        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"===========================================================================\n                 Commercial product - do not distribute!\n         Please report software piracy to the SPA: 1-800-388-PIR8\n===========================================================================\n\0"
-        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"===========================================================================\n                                Shareware!\n===========================================================================\n\0"
-        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-];
 #[no_mangle]
 pub unsafe extern "C" fn PrintDehackedBanners() {
     let mut i: size_t = 0;
@@ -909,8 +838,8 @@ pub unsafe extern "C" fn PrintDehackedBanners() {
             .wrapping_div(::core::mem::size_of::<*mut ::core::ffi::c_char>() as usize)
     {
         let mut deh_s: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-        deh_s = copyright_banners[i as usize];
-        if deh_s != copyright_banners[i as usize] {
+        deh_s = GAME.d_main.copyright_banners[i as usize];
+        if deh_s != GAME.d_main.copyright_banners[i as usize] {
             printf(b"%s\0" as *const u8 as *const ::core::ffi::c_char, deh_s);
             if *deh_s.offset(strlen(deh_s).wrapping_sub(1 as size_t) as isize) as ::core::ffi::c_int
                 != '\n' as i32
@@ -921,68 +850,6 @@ pub unsafe extern "C" fn PrintDehackedBanners() {
         i = i.wrapping_add(1);
     }
 }
-static mut gameversions: [C2RustUnnamed_5521963f; 10] = [
-    C2RustUnnamed_5521963f {
-        description: b"Doom 1.666\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        cmdline: b"1.666\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        version: exe_doom_1_666,
-    },
-    C2RustUnnamed_5521963f {
-        description: b"Doom 1.7/1.7a\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        cmdline: b"1.7\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        version: exe_doom_1_7,
-    },
-    C2RustUnnamed_5521963f {
-        description: b"Doom 1.8\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        cmdline: b"1.8\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        version: exe_doom_1_8,
-    },
-    C2RustUnnamed_5521963f {
-        description: b"Doom 1.9\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        cmdline: b"1.9\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        version: exe_doom_1_9,
-    },
-    C2RustUnnamed_5521963f {
-        description: b"Hacx\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        cmdline: b"hacx\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        version: exe_hacx,
-    },
-    C2RustUnnamed_5521963f {
-        description: b"Ultimate Doom\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        cmdline: b"ultimate\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        version: exe_ultimate,
-    },
-    C2RustUnnamed_5521963f {
-        description: b"Final Doom\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        cmdline: b"final\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        version: exe_final,
-    },
-    C2RustUnnamed_5521963f {
-        description: b"Final Doom (alt)\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        cmdline: b"final2\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        version: exe_final2,
-    },
-    C2RustUnnamed_5521963f {
-        description: b"Chex Quest\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        cmdline: b"chex\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        version: exe_chex,
-    },
-    C2RustUnnamed_5521963f {
-        description: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
-        cmdline: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
-        version: exe_doom_1_2,
-    },
-];
 unsafe extern "C" fn InitGameVersion() {
     let mut p: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
@@ -992,26 +859,26 @@ unsafe extern "C" fn InitGameVersion() {
     );
     if p != 0 {
         i = 0 as ::core::ffi::c_int;
-        while !gameversions[i as usize].description.is_null() {
+        while !GAME.d_main.gameversions[i as usize].description.is_null() {
             if strcmp(
                 *myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
-                gameversions[i as usize].cmdline,
+                GAME.d_main.gameversions[i as usize].cmdline,
             ) == 0
             {
-                gameversion = gameversions[i as usize].version;
+                gameversion = GAME.d_main.gameversions[i as usize].version;
                 break;
             } else {
                 i += 1;
             }
         }
-        if gameversions[i as usize].description.is_null() {
+        if GAME.d_main.gameversions[i as usize].description.is_null() {
             printf(b"Supported game versions:\n\0" as *const u8 as *const ::core::ffi::c_char);
             i = 0 as ::core::ffi::c_int;
-            while !gameversions[i as usize].description.is_null() {
+            while !GAME.d_main.gameversions[i as usize].description.is_null() {
                 printf(
                     b"\t%s (%s)\n\0" as *const u8 as *const ::core::ffi::c_char,
-                    gameversions[i as usize].cmdline,
-                    gameversions[i as usize].description,
+                    GAME.d_main.gameversions[i as usize].cmdline,
+                    GAME.d_main.gameversions[i as usize].description,
                 );
                 i += 1;
             }
@@ -1069,14 +936,14 @@ unsafe extern "C" fn InitGameVersion() {
 pub unsafe extern "C" fn PrintGameVersion() {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
-    while !gameversions[i as usize].description.is_null() {
-        if gameversions[i as usize].version as ::core::ffi::c_uint
+    while !GAME.d_main.gameversions[i as usize].description.is_null() {
+        if GAME.d_main.gameversions[i as usize].version as ::core::ffi::c_uint
             == gameversion as ::core::ffi::c_uint
         {
             printf(
                 b"Emulating the behavior of the '%s' executable.\n\0" as *const u8
                     as *const ::core::ffi::c_char,
-                gameversions[i as usize].description,
+                GAME.d_main.gameversions[i as usize].description,
             );
             break;
         } else {
@@ -1086,8 +953,8 @@ pub unsafe extern "C" fn PrintGameVersion() {
 }
 unsafe extern "C" fn D_Endoom() {
     let mut endoom: *mut byte = ::core::ptr::null_mut::<byte>();
-    if show_endoom == 0
-        || main_loop_started == 0
+    if GAME.d_main.show_endoom == 0
+        || GAME.d_main.main_loop_started == 0
         || screensaver_mode != 0
         || M_CheckParm(
             b"-testcontrols\0" as *const u8 as *const ::core::ffi::c_char
@@ -1121,16 +988,16 @@ pub unsafe extern "C" fn D_DoomMain() {
     nomonsters = M_CheckParm(
         b"-nomonsters\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) as boolean;
-    respawnparm = M_CheckParm(
+    GAME.d_main.respawnparm = M_CheckParm(
         b"-respawn\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) as boolean;
-    fastparm = M_CheckParm(
+    GAME.d_main.fastparm = M_CheckParm(
         b"-fast\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) as boolean;
-    devparm = M_CheckParm(
+    GAME.d_main.devparm = M_CheckParm(
         b"-devparm\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) as boolean;
-    I_DisplayFPSDots(devparm);
+    I_DisplayFPSDots(GAME.d_main.devparm);
     if M_CheckParm(
         b"-deathmatch\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) != 0
@@ -1143,7 +1010,7 @@ pub unsafe extern "C" fn D_DoomMain() {
     {
         deathmatch = 2 as ::core::ffi::c_int;
     }
-    if devparm != 0 {
+    if GAME.d_main.devparm != 0 {
         printf(D_DEVSTR.as_ptr());
     }
     M_SetConfigDir(::core::ptr::null_mut::<::core::ffi::c_char>());
@@ -1194,7 +1061,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         Some(M_SaveDefaults as unsafe extern "C" fn() -> ()),
         false_0 as boolean,
     );
-    iwadfile = D_FindIWAD(
+    GAME.d_main.iwadfile = D_FindIWAD(
         (1 as ::core::ffi::c_int) << doom as ::core::ffi::c_int
             | (1 as ::core::ffi::c_int) << doom2 as ::core::ffi::c_int
             | (1 as ::core::ffi::c_int) << pack_tnt as ::core::ffi::c_int
@@ -1203,7 +1070,7 @@ pub unsafe extern "C" fn D_DoomMain() {
             | (1 as ::core::ffi::c_int) << pack_hacx as ::core::ffi::c_int,
         &raw mut gamemission,
     );
-    if iwadfile.is_null() {
+    if GAME.d_main.iwadfile.is_null() {
         I_Error(
             b"Game mode indeterminate.  No IWAD file was found.  Try\nspecifying one with the '-iwad' command line parameter.\n\0"
                 as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -1211,7 +1078,7 @@ pub unsafe extern "C" fn D_DoomMain() {
     }
     modifiedgame = false_0 as boolean;
     printf(b"W_Init: Init WADfiles.\n\0" as *const u8 as *const ::core::ffi::c_char);
-    D_AddFile(iwadfile);
+    D_AddFile(GAME.d_main.iwadfile);
     W_CheckCorrectIWAD(doom);
     D_IdentifyVersion();
     InitGameVersion();
@@ -1223,7 +1090,7 @@ pub unsafe extern "C" fn D_DoomMain() {
             b"BFG Edition: Using workarounds as needed.\n\0" as *const u8
                 as *const ::core::ffi::c_char,
         );
-        bfgedition = true_0 as boolean;
+        GAME.d_main.bfgedition = true_0 as boolean;
     }
     modifiedgame = W_ParseCommandLine();
     p = M_CheckParmWithArgs(
@@ -1283,7 +1150,7 @@ pub unsafe extern "C" fn D_DoomMain() {
     );
     W_GenerateHashTable();
     D_SetGameDescription();
-    savegamedir = M_GetSaveGameDir(D_SaveGameIWADName(gamemission));
+    GAME.d_main.savegamedir = M_GetSaveGameDir(D_SaveGameIWADName(gamemission));
     if modifiedgame != 0 {
         let mut name: [[::core::ffi::c_char; 8]; 23] = [
             ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m1\0\0\0\0"),
@@ -1373,30 +1240,30 @@ pub unsafe extern "C" fn D_DoomMain() {
     I_InitSound(true_0 as boolean);
     I_InitMusic();
     D_ConnectNetGame();
-    startskill = sk_medium;
-    startepisode = 1 as ::core::ffi::c_int;
-    startmap = 1 as ::core::ffi::c_int;
-    autostart = false_0 as boolean;
+    GAME.d_main.startskill = sk_medium;
+    GAME.d_main.startepisode = 1 as ::core::ffi::c_int;
+    GAME.d_main.startmap = 1 as ::core::ffi::c_int;
+    GAME.d_main.autostart = false_0 as boolean;
     p = M_CheckParmWithArgs(
         b"-skill\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
     if p != 0 {
-        startskill = (*(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize))
+        GAME.d_main.startskill = (*(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize))
             .offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
             - '1' as i32) as skill_t;
-        autostart = true_0 as boolean;
+        GAME.d_main.autostart = true_0 as boolean;
     }
     p = M_CheckParmWithArgs(
         b"-episode\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
     if p != 0 {
-        startepisode = *(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize))
+        GAME.d_main.startepisode = *(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize))
             .offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
             - '0' as i32;
-        startmap = 1 as ::core::ffi::c_int;
-        autostart = true_0 as boolean;
+        GAME.d_main.startmap = 1 as ::core::ffi::c_int;
+        GAME.d_main.autostart = true_0 as boolean;
     }
     timelimit = 0 as ::core::ffi::c_int;
     p = M_CheckParmWithArgs(
@@ -1420,30 +1287,30 @@ pub unsafe extern "C" fn D_DoomMain() {
         if gamemode as ::core::ffi::c_uint
             == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            startmap = atoi(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+            GAME.d_main.startmap = atoi(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
         } else {
-            startepisode = *(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize))
+            GAME.d_main.startepisode = *(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize))
                 .offset(0 as ::core::ffi::c_int as isize)
                 as ::core::ffi::c_int
                 - '0' as i32;
             if (p + 2 as ::core::ffi::c_int) < myargc {
-                startmap = *(*myargv.offset((p + 2 as ::core::ffi::c_int) as isize))
+                GAME.d_main.startmap = *(*myargv.offset((p + 2 as ::core::ffi::c_int) as isize))
                     .offset(0 as ::core::ffi::c_int as isize)
                     as ::core::ffi::c_int
                     - '0' as i32;
             } else {
-                startmap = 1 as ::core::ffi::c_int;
+                GAME.d_main.startmap = 1 as ::core::ffi::c_int;
             }
         }
-        autostart = true_0 as boolean;
+        GAME.d_main.autostart = true_0 as boolean;
     }
     p = M_CheckParm(
         b"-testcontrols\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     );
     if p > 0 as ::core::ffi::c_int {
-        startepisode = 1 as ::core::ffi::c_int;
-        startmap = 1 as ::core::ffi::c_int;
-        autostart = true_0 as boolean;
+        GAME.d_main.startepisode = 1 as ::core::ffi::c_int;
+        GAME.d_main.startmap = 1 as ::core::ffi::c_int;
+        GAME.d_main.autostart = true_0 as boolean;
         testcontrols = true_0 as boolean;
     }
     p = M_CheckParmWithArgs(
@@ -1451,9 +1318,9 @@ pub unsafe extern "C" fn D_DoomMain() {
         1 as ::core::ffi::c_int,
     );
     if p != 0 {
-        startloadgame = atoi(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+        GAME.d_main.startloadgame = atoi(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
     } else {
-        startloadgame = -(1 as ::core::ffi::c_int);
+        GAME.d_main.startloadgame = -(1 as ::core::ffi::c_int);
     }
     printf(b"M_Init: Init miscellaneous info.\n\0" as *const u8 as *const ::core::ffi::c_char);
     M_Init();
@@ -1481,7 +1348,7 @@ pub unsafe extern "C" fn D_DoomMain() {
             b"map01\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) < 0 as ::core::ffi::c_int
     {
-        storedemo = true_0 as boolean;
+        GAME.d_main.storedemo = true_0 as boolean;
     }
     if M_CheckParmWithArgs(
         b"-statdump\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -1500,7 +1367,7 @@ pub unsafe extern "C" fn D_DoomMain() {
     );
     if p != 0 {
         G_RecordDemo(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
-        autostart = true_0 as boolean;
+        GAME.d_main.autostart = true_0 as boolean;
     }
     p = M_CheckParmWithArgs(
         b"-playdemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -1521,21 +1388,163 @@ pub unsafe extern "C" fn D_DoomMain() {
         D_DoomLoop();
         return;
     }
-    if startloadgame >= 0 as ::core::ffi::c_int {
+    if GAME.d_main.startloadgame >= 0 as ::core::ffi::c_int {
         M_StringCopy(
             &raw mut file as *mut ::core::ffi::c_char,
-            P_SaveGameFile(startloadgame),
+            P_SaveGameFile(GAME.d_main.startloadgame),
             ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t,
         );
         G_LoadGame(&raw mut file as *mut ::core::ffi::c_char);
     }
     if gameaction as ::core::ffi::c_uint != ga_loadgame as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        if autostart != 0 || netgame != 0 {
-            G_InitNew(startskill, startepisode, startmap);
+        if GAME.d_main.autostart != 0 || netgame != 0 {
+            G_InitNew(GAME.d_main.startskill, GAME.d_main.startepisode, GAME.d_main.startmap);
         } else {
             D_StartTitle();
         }
     }
     D_DoomLoop();
+}
+
+pub struct DMainState {
+    pub savegamedir: *mut ::core::ffi::c_char,
+    pub iwadfile: *mut ::core::ffi::c_char,
+    pub devparm: boolean,
+    pub respawnparm: boolean,
+    pub fastparm: boolean,
+    pub startskill: skill_t,
+    pub startepisode: ::core::ffi::c_int,
+    pub startmap: ::core::ffi::c_int,
+    pub autostart: boolean,
+    pub startloadgame: ::core::ffi::c_int,
+    pub advancedemo: boolean,
+    pub storedemo: boolean,
+    pub bfgedition: boolean,
+    pub main_loop_started: boolean,
+    pub wadfile: [::core::ffi::c_char; 1024],
+    pub mapdir: [::core::ffi::c_char; 1024],
+    pub show_endoom: ::core::ffi::c_int,
+    pub wipegamestate: gamestate_t,
+    pub demosequence: ::core::ffi::c_int,
+    pub pagetic: ::core::ffi::c_int,
+    pub pagename: *mut ::core::ffi::c_char,
+    pub banners: [*mut ::core::ffi::c_char; 7],
+    pub title: [::core::ffi::c_char; 128],
+    pub copyright_banners: [*mut ::core::ffi::c_char; 3],
+    pub gameversions: [C2RustUnnamed_5521963f; 10],
+}
+impl DMainState {
+    pub const fn new() -> Self {
+        Self {
+            savegamedir: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+            iwadfile: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+            devparm: 0,
+            respawnparm: 0,
+            fastparm: 0,
+            startskill: sk_baby,
+            startepisode: 0,
+            startmap: 0,
+            autostart: 0,
+            startloadgame: 0,
+            advancedemo: 0,
+            storedemo: 0,
+            bfgedition: 0,
+            main_loop_started: false_0 as boolean,
+            wadfile: [0; 1024],
+            mapdir: [0; 1024],
+            show_endoom: 1 as ::core::ffi::c_int,
+            wipegamestate: GS_DEMOSCREEN,
+            demosequence: 0,
+            pagetic: 0,
+            pagename: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+            banners: [
+    b"                         DOOM 2: Hell on Earth v%i.%i                           \0"
+        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+    b"                            DOOM Shareware Startup v%i.%i                           \0"
+        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+    b"                            DOOM Registered Startup v%i.%i                           \0"
+        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+    b"                          DOOM System Startup v%i.%i                          \0" as *const u8
+        as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+    b"                         The Ultimate DOOM Startup v%i.%i                        \0"
+        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+    b"                     DOOM 2: TNT - Evilution v%i.%i                           \0" as *const u8
+        as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+    b"                   DOOM 2: Plutonia Experiment v%i.%i                           \0"
+        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+],
+            title: [0; 128],
+            copyright_banners: [
+    b"===========================================================================\nATTENTION:  This version of DOOM has been modified.  If you would like to\nget a copy of the original game, call 1-800-IDGAMES or see the readme file.\n        You will not receive technical support for modified games.\n                      press enter to continue\n===========================================================================\n\0"
+        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+    b"===========================================================================\n                 Commercial product - do not distribute!\n         Please report software piracy to the SPA: 1-800-388-PIR8\n===========================================================================\n\0"
+        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+    b"===========================================================================\n                                Shareware!\n===========================================================================\n\0"
+        as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+],
+            gameversions: [
+    C2RustUnnamed_5521963f {
+        description: b"Doom 1.666\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        cmdline: b"1.666\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        version: exe_doom_1_666,
+    },
+    C2RustUnnamed_5521963f {
+        description: b"Doom 1.7/1.7a\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        cmdline: b"1.7\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        version: exe_doom_1_7,
+    },
+    C2RustUnnamed_5521963f {
+        description: b"Doom 1.8\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        cmdline: b"1.8\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        version: exe_doom_1_8,
+    },
+    C2RustUnnamed_5521963f {
+        description: b"Doom 1.9\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        cmdline: b"1.9\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        version: exe_doom_1_9,
+    },
+    C2RustUnnamed_5521963f {
+        description: b"Hacx\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        cmdline: b"hacx\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        version: exe_hacx,
+    },
+    C2RustUnnamed_5521963f {
+        description: b"Ultimate Doom\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        cmdline: b"ultimate\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        version: exe_ultimate,
+    },
+    C2RustUnnamed_5521963f {
+        description: b"Final Doom\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        cmdline: b"final\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        version: exe_final,
+    },
+    C2RustUnnamed_5521963f {
+        description: b"Final Doom (alt)\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        cmdline: b"final2\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        version: exe_final2,
+    },
+    C2RustUnnamed_5521963f {
+        description: b"Chex Quest\0" as *const u8 as *const ::core::ffi::c_char
+            as *mut ::core::ffi::c_char,
+        cmdline: b"chex\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        version: exe_chex,
+    },
+    C2RustUnnamed_5521963f {
+        description: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+        cmdline: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+        version: exe_doom_1_2,
+    },
+],
+        }
+    }
 }

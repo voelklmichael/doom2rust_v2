@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::d_loop::{D_InitNetGame, D_RegisterLoopCallbacks, D_StartNetGame};
-use crate::src::d_main::{D_DoAdvanceDemo, D_ProcessEvents, autostart, fastparm, nomonsters, respawnparm, startepisode, startloadgame, startmap, startskill};
+use crate::src::d_main::{D_DoAdvanceDemo, D_ProcessEvents, nomonsters};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{G_BuildTiccmd, G_CheckDemoStatus, G_Ticker, consoleplayer, deathmatch, demoplayback, demorecording, lowres_turn, netgame, playeringame, players, timelimit};
 use crate::src::m_argv::{M_CheckParm};
@@ -33,9 +33,6 @@ unsafe extern "C" fn PlayerQuitGame(mut player: *mut player_t) {
     }
 }
 unsafe extern "C" fn RunTic(mut cmds: *mut ticcmd_t, mut ingame: *mut boolean) {
-    extern "C" {
-        static mut advancedemo: boolean;
-    }
     let mut i: ::core::ffi::c_uint = 0;
     i = 0 as ::core::ffi::c_uint;
     while i < MAXPLAYERS as ::core::ffi::c_uint {
@@ -45,7 +42,7 @@ unsafe extern "C" fn RunTic(mut cmds: *mut ticcmd_t, mut ingame: *mut boolean) {
         i = i.wrapping_add(1);
     }
     GAME.d_net.netcmds = cmds;
-    if advancedemo != 0 {
+    if GAME.d_main.advancedemo != 0 {
         D_DoAdvanceDemo();
     }
     G_Ticker();
@@ -53,14 +50,14 @@ unsafe extern "C" fn RunTic(mut cmds: *mut ticcmd_t, mut ingame: *mut boolean) {
 unsafe extern "C" fn LoadGameSettings(mut settings: *mut net_gamesettings_t) {
     let mut i: ::core::ffi::c_uint = 0;
     deathmatch = (*settings).deathmatch;
-    startepisode = (*settings).episode;
-    startmap = (*settings).map;
-    startskill = (*settings).skill as skill_t;
-    startloadgame = (*settings).loadgame;
+    GAME.d_main.startepisode = (*settings).episode;
+    GAME.d_main.startmap = (*settings).map;
+    GAME.d_main.startskill = (*settings).skill as skill_t;
+    GAME.d_main.startloadgame = (*settings).loadgame;
     lowres_turn = (*settings).lowres_turn as boolean;
     nomonsters = (*settings).nomonsters as boolean;
-    fastparm = (*settings).fast_monsters as boolean;
-    respawnparm = (*settings).respawn_monsters as boolean;
+    GAME.d_main.fastparm = (*settings).fast_monsters as boolean;
+    GAME.d_main.respawnparm = (*settings).respawn_monsters as boolean;
     timelimit = (*settings).timelimit;
     consoleplayer = (*settings).consoleplayer;
     if lowres_turn != 0 {
@@ -78,14 +75,14 @@ unsafe extern "C" fn LoadGameSettings(mut settings: *mut net_gamesettings_t) {
 }
 unsafe extern "C" fn SaveGameSettings(mut settings: *mut net_gamesettings_t) {
     (*settings).deathmatch = deathmatch;
-    (*settings).episode = startepisode;
-    (*settings).map = startmap;
-    (*settings).skill = startskill as ::core::ffi::c_int;
-    (*settings).loadgame = startloadgame;
+    (*settings).episode = GAME.d_main.startepisode;
+    (*settings).map = GAME.d_main.startmap;
+    (*settings).skill = GAME.d_main.startskill as ::core::ffi::c_int;
+    (*settings).loadgame = GAME.d_main.startloadgame;
     (*settings).gameversion = gameversion as ::core::ffi::c_int;
     (*settings).nomonsters = nomonsters as ::core::ffi::c_int;
-    (*settings).fast_monsters = fastparm as ::core::ffi::c_int;
-    (*settings).respawn_monsters = respawnparm as ::core::ffi::c_int;
+    (*settings).fast_monsters = GAME.d_main.fastparm as ::core::ffi::c_int;
+    (*settings).respawn_monsters = GAME.d_main.respawnparm as ::core::ffi::c_int;
     (*settings).timelimit = timelimit;
     (*settings).lowres_turn = (M_CheckParm(
         b"-record\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -169,7 +166,7 @@ pub unsafe extern "C" fn D_CheckNetGame() {
         player_classes: [0; 8],
     };
     if netgame != 0 {
-        autostart = true_0 as boolean;
+        GAME.d_main.autostart = true_0 as boolean;
     }
     D_RegisterLoopCallbacks(&raw mut GAME.d_net.doom_loop_interface);
     SaveGameSettings(&raw mut settings);
@@ -178,10 +175,10 @@ pub unsafe extern "C" fn D_CheckNetGame() {
     printf(
         b"startskill %i  deathmatch: %i  startmap: %i  startepisode: %i\n\0" as *const u8
             as *const ::core::ffi::c_char,
-        startskill as ::core::ffi::c_int,
+        GAME.d_main.startskill as ::core::ffi::c_int,
         deathmatch,
-        startmap,
-        startepisode,
+        GAME.d_main.startmap,
+        GAME.d_main.startepisode,
     );
     printf(
         b"player %i of %i (%i nodes)\n\0" as *const u8 as *const ::core::ffi::c_char,
