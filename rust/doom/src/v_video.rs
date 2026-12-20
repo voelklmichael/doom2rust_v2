@@ -50,10 +50,7 @@ pub unsafe extern "C" fn V_CopyRect(g: &mut GameState,
         || desty < 0 as ::core::ffi::c_int
         || desty + height > SCREENHEIGHT
     {
-        I_Error(g, 
-            b"Bad V_CopyRect\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Bad V_CopyRect"));
     }
     V_MarkRect(g, destx, desty, width, height);
     src = source
@@ -98,16 +95,7 @@ pub unsafe extern "C" fn V_DrawPatch(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
     {
-        I_Error(g, 
-            b"Bad V_DrawPatch x=%i y=%i patch.width=%i patch.height=%i topoffset=%i leftoffset=%i\0"
-                as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            x,
-            y,
-            (*patch).width as ::core::ffi::c_int,
-            (*patch).height as ::core::ffi::c_int,
-            (*patch).topoffset as ::core::ffi::c_int,
-            (*patch).leftoffset as ::core::ffi::c_int,
-        );
+        I_Error(g, &::std::format!("Bad V_DrawPatch x={} y={} patch.width={} patch.height={} topoffset={} leftoffset={}", x, y, (*patch).width as ::core::ffi::c_int, (*patch).height as ::core::ffi::c_int, (*patch).topoffset as ::core::ffi::c_int, (*patch).leftoffset as ::core::ffi::c_int));
     }
     V_MarkRect(g, 
         x,
@@ -173,10 +161,7 @@ pub unsafe extern "C" fn V_DrawPatchFlipped(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
     {
-        I_Error(g, 
-            b"Bad V_DrawPatchFlipped\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Bad V_DrawPatchFlipped"));
     }
     V_MarkRect(g, 
         x,
@@ -246,10 +231,7 @@ pub unsafe extern "C" fn V_DrawTLPatch(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
     {
-        I_Error(g, 
-            b"Bad V_DrawTLPatch\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Bad V_DrawTLPatch"));
     }
     col = 0 as ::core::ffi::c_int;
     desttop = g.v_video.dest_screen
@@ -363,10 +345,7 @@ pub unsafe extern "C" fn V_DrawAltTLPatch(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
     {
-        I_Error(g, 
-            b"Bad V_DrawAltTLPatch\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Bad V_DrawAltTLPatch"));
     }
     col = 0 as ::core::ffi::c_int;
     desttop = g.v_video.dest_screen
@@ -426,10 +405,7 @@ pub unsafe extern "C" fn V_DrawShadowedPatch(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
     {
-        I_Error(g, 
-            b"Bad V_DrawShadowedPatch\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Bad V_DrawShadowedPatch"));
     }
     col = 0 as ::core::ffi::c_int;
     desttop = g.v_video.dest_screen
@@ -502,10 +478,7 @@ pub unsafe extern "C" fn V_DrawBlock(g: &mut GameState,
         || y < 0 as ::core::ffi::c_int
         || y + height > SCREENHEIGHT
     {
-        I_Error(g, 
-            b"Bad V_DrawBlock\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Bad V_DrawBlock"));
     }
     V_MarkRect(g, x, y, width, height);
     dest = g.v_video.dest_screen
@@ -709,10 +682,7 @@ pub unsafe extern "C" fn V_ScreenShot(g: &mut GameState, mut format: *mut ::core
         i += 1;
     }
     if i == 100 as ::core::ffi::c_int {
-        I_Error(g, 
-            b"V_ScreenShot: Couldn't create a PCX\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("V_ScreenShot: Couldn't create a PCX"));
     }
     WritePCXfile(g.alias(), 
         &raw mut lbmname as *mut ::core::ffi::c_char,

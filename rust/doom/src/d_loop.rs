@@ -87,10 +87,7 @@ pub unsafe extern "C" fn NetUpdate(g: &mut GameState) {
 }
 unsafe extern "C" fn D_Disconnected(g: &mut GameState) {
     if g.dummy.drone != 0 {
-        I_Error(g, 
-            b"Disconnected from server in drone mode.\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Disconnected from server in drone mode."));
     }
     ::std::print!("Disconnected from server.\n");
 }
@@ -261,10 +258,7 @@ pub unsafe extern "C" fn TryRunTics(g: &mut GameState) {
         NetUpdate(g);
         lowtic = GetLowTic(g);
         if lowtic < g.d_loop.gametic / g.d_loop.ticdup {
-            I_Error(g, 
-                b"TryRunTics: lowtic < gametic\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("TryRunTics: lowtic < gametic"));
         }
         if I_GetTime(g) / g.d_loop.ticdup - entertic > 0 as ::core::ffi::c_int {
             return;
@@ -289,10 +283,7 @@ pub unsafe extern "C" fn TryRunTics(g: &mut GameState) {
         i = 0 as ::core::ffi::c_int;
         while i < g.d_loop.ticdup {
             if g.d_loop.gametic / g.d_loop.ticdup > lowtic {
-                I_Error(g, 
-                    b"gametic>lowtic\0" as *const u8 as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char,
-                );
+                I_Error(g, &::std::format!("gametic>lowtic"));
             }
             ::core::ptr::copy_nonoverlapping((&raw mut (*set).ingame as *mut boolean as *const ::core::ffi::c_void) as *const u8, (&raw mut g.d_loop.local_playeringame as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<[boolean; 8]>() as size_t) as usize);
             (*g.d_loop.loop_interface).RunTic.expect("non-null function pointer")(g, 

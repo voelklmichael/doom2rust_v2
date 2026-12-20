@@ -18,31 +18,17 @@ pub unsafe extern "C" fn R_InstallSpriteLump(g: &mut GameState,
 ) {
     let mut r: ::core::ffi::c_int = 0;
     if frame >= 29 as ::core::ffi::c_uint || rotation > 8 as ::core::ffi::c_uint {
-        I_Error(g, 
-            b"R_InstallSpriteLump: Bad frame characters in lump %i\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            lump,
-        );
+        I_Error(g, &::std::format!("R_InstallSpriteLump: Bad frame characters in lump {}", lump));
     }
     if frame as ::core::ffi::c_int > g.r_things.maxframe {
         g.r_things.maxframe = frame as ::core::ffi::c_int;
     }
     if rotation == 0 as ::core::ffi::c_uint {
         if g.r_things.sprtemp[frame as usize].rotate == false_0 as boolean {
-            I_Error(g.alias(), 
-                b"R_InitSprites: Sprite %s frame %c has multip rot=0 lump\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-                g.r_things.spritename,
-                ('A' as i32 as ::core::ffi::c_uint).wrapping_add(frame),
-            );
+            I_Error(g.alias(), &::std::format!("R_InitSprites: Sprite {} frame {} has multip rot=0 lump", ::std::ffi::CStr::from_ptr(g.r_things.spritename).to_string_lossy(), ((('A' as i32 as ::core::ffi::c_uint).wrapping_add(frame)) as u8 as char)));
         }
         if g.r_things.sprtemp[frame as usize].rotate == true_0 as boolean {
-            I_Error(g.alias(), 
-                b"R_InitSprites: Sprite %s frame %c has rotations and a rot=0 lump\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-                g.r_things.spritename,
-                ('A' as i32 as ::core::ffi::c_uint).wrapping_add(frame),
-            );
+            I_Error(g.alias(), &::std::format!("R_InitSprites: Sprite {} frame {} has rotations and a rot=0 lump", ::std::ffi::CStr::from_ptr(g.r_things.spritename).to_string_lossy(), ((('A' as i32 as ::core::ffi::c_uint).wrapping_add(frame)) as u8 as char)));
         }
         g.r_things.sprtemp[frame as usize].rotate = false_0 as boolean;
         r = 0 as ::core::ffi::c_int;
@@ -55,25 +41,14 @@ pub unsafe extern "C" fn R_InstallSpriteLump(g: &mut GameState,
         return;
     }
     if g.r_things.sprtemp[frame as usize].rotate == false_0 as boolean {
-        I_Error(g.alias(), 
-            b"R_InitSprites: Sprite %s frame %c has rotations and a rot=0 lump\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            g.r_things.spritename,
-            ('A' as i32 as ::core::ffi::c_uint).wrapping_add(frame),
-        );
+        I_Error(g.alias(), &::std::format!("R_InitSprites: Sprite {} frame {} has rotations and a rot=0 lump", ::std::ffi::CStr::from_ptr(g.r_things.spritename).to_string_lossy(), ((('A' as i32 as ::core::ffi::c_uint).wrapping_add(frame)) as u8 as char)));
     }
     g.r_things.sprtemp[frame as usize].rotate = true_0 as boolean;
     rotation = rotation.wrapping_sub(1);
     if g.r_things.sprtemp[frame as usize].lump[rotation as usize] as ::core::ffi::c_int
         != -(1 as ::core::ffi::c_int)
     {
-        I_Error(g.alias(), 
-            b"R_InitSprites: Sprite %s : %c : %c has two lumps mapped to it\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            g.r_things.spritename,
-            ('A' as i32 as ::core::ffi::c_uint).wrapping_add(frame),
-            ('1' as i32 as ::core::ffi::c_uint).wrapping_add(rotation),
-        );
+        I_Error(g.alias(), &::std::format!("R_InitSprites: Sprite {} : {} : {} has two lumps mapped to it", ::std::ffi::CStr::from_ptr(g.r_things.spritename).to_string_lossy(), ((('A' as i32 as ::core::ffi::c_uint).wrapping_add(frame)) as u8 as char), ((('1' as i32 as ::core::ffi::c_uint).wrapping_add(rotation)) as u8 as char)));
     }
     g.r_things.sprtemp[frame as usize].lump[rotation as usize] =
         (lump - g.r_data.firstspritelump) as ::core::ffi::c_short;
@@ -163,13 +138,7 @@ pub unsafe extern "C" fn R_InitSpriteDefs(g: &mut GameState, mut namelist: *mut 
             while frame < g.r_things.maxframe {
                 match g.r_things.sprtemp[frame as usize].rotate as ::core::ffi::c_int {
                     -1 => {
-                        I_Error(g.alias(), 
-                            b"R_InitSprites: No patches found for %s frame %c\0" as *const u8
-                                as *const ::core::ffi::c_char
-                                as *mut ::core::ffi::c_char,
-                            g.r_things.spritename,
-                            frame + 'A' as i32,
-                        );
+                        I_Error(g.alias(), &::std::format!("R_InitSprites: No patches found for {} frame {}", ::std::ffi::CStr::from_ptr(g.r_things.spritename).to_string_lossy(), ((frame + 'A' as i32) as u8 as char)));
                     }
                     1 => {
                         rotation = 0 as ::core::ffi::c_int;
@@ -177,14 +146,7 @@ pub unsafe extern "C" fn R_InitSpriteDefs(g: &mut GameState, mut namelist: *mut 
                             if g.r_things.sprtemp[frame as usize].lump[rotation as usize] as ::core::ffi::c_int
                                 == -(1 as ::core::ffi::c_int)
                             {
-                                I_Error(g.alias(), 
-                                    b"R_InitSprites: Sprite %s frame %c is missing rotations\0"
-                                        as *const u8
-                                        as *const ::core::ffi::c_char
-                                        as *mut ::core::ffi::c_char,
-                                    g.r_things.spritename,
-                                    frame + 'A' as i32,
-                                );
+                                I_Error(g.alias(), &::std::format!("R_InitSprites: Sprite {} frame {} is missing rotations", ::std::ffi::CStr::from_ptr(g.r_things.spritename).to_string_lossy(), ((frame + 'A' as i32) as u8 as char)));
                             }
                             rotation += 1;
                         }
@@ -305,10 +267,7 @@ pub unsafe extern "C" fn R_DrawVisSprite(g: &mut GameState,
         if texturecolumn < 0 as ::core::ffi::c_int
             || texturecolumn >= (*patch).width as ::core::ffi::c_int
         {
-            I_Error(g, 
-                b"R_DrawSpriteRange: bad texturecolumn\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("R_DrawSpriteRange: bad texturecolumn"));
         }
         column = (patch as *mut byte).offset((&raw const (*patch).columnofs as *const ::core::ffi::c_int).offset((texturecolumn as isize)).read_unaligned() as isize)
             as *mut column_t;
@@ -355,20 +314,11 @@ pub unsafe extern "C" fn R_ProjectSprite(g: &mut GameState, mut thing: *mut mobj
         return;
     }
     if (*thing).sprite as ::core::ffi::c_uint >= g.r_things.numsprites as ::core::ffi::c_uint {
-        I_Error(g, 
-            b"R_ProjectSprite: invalid sprite number %i \0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            (*thing).sprite as ::core::ffi::c_uint,
-        );
+        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite number {} ", (*thing).sprite as ::core::ffi::c_uint));
     }
     sprdef = g.r_things.sprites.offset((*thing).sprite as isize) as *mut spritedef_t;
     if (*thing).frame & FF_FRAMEMASK >= (*sprdef).numframes {
-        I_Error(g, 
-            b"R_ProjectSprite: invalid sprite frame %i : %i \0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            (*thing).sprite as ::core::ffi::c_uint,
-            (*thing).frame,
-        );
+        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite frame {} : {} ", (*thing).sprite as ::core::ffi::c_uint, (*thing).frame));
     }
     sprframe = (*sprdef)
         .spriteframes
@@ -500,20 +450,11 @@ pub unsafe extern "C" fn R_DrawPSprite(g: &mut GameState, mut psp: *mut pspdef_t
         mobjflags: 0,
     };
     if (*(*psp).state).sprite as ::core::ffi::c_uint >= g.r_things.numsprites as ::core::ffi::c_uint {
-        I_Error(g, 
-            b"R_ProjectSprite: invalid sprite number %i \0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            (*(*psp).state).sprite as ::core::ffi::c_uint,
-        );
+        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite number {} ", (*(*psp).state).sprite as ::core::ffi::c_uint));
     }
     sprdef = g.r_things.sprites.offset((*(*psp).state).sprite as isize) as *mut spritedef_t;
     if (*(*psp).state).frame & FF_FRAMEMASK >= (*sprdef).numframes {
-        I_Error(g, 
-            b"R_ProjectSprite: invalid sprite frame %i : %i \0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            (*(*psp).state).sprite as ::core::ffi::c_uint,
-            (*(*psp).state).frame,
-        );
+        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite frame {} : {} ", (*(*psp).state).sprite as ::core::ffi::c_uint, (*(*psp).state).frame));
     }
     sprframe = (*sprdef)
         .spriteframes

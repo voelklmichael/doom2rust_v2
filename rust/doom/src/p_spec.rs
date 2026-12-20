@@ -143,13 +143,7 @@ pub unsafe extern "C" fn P_InitPicAnims(g: &mut GameState) {
                 (*g.p_spec.lastanim).numpics =
                     (*g.p_spec.lastanim).picnum - (*g.p_spec.lastanim).basepic + 1 as ::core::ffi::c_int;
                 if (*g.p_spec.lastanim).numpics < 2 as ::core::ffi::c_int {
-                    I_Error(g, 
-                        b"P_InitPicAnims: bad cycle from %s to %s\0" as *const u8
-                            as *const ::core::ffi::c_char
-                            as *mut ::core::ffi::c_char,
-                        startname,
-                        endname,
-                    );
+                    I_Error(g, &::std::format!("P_InitPicAnims: bad cycle from {} to {}", ::std::ffi::CStr::from_ptr(startname).to_string_lossy(), ::std::ffi::CStr::from_ptr(endname).to_string_lossy()));
                 }
                 (*g.p_spec.lastanim).speed = g.p_spec.animdefs[i as usize].speed;
                 g.p_spec.lastanim = g.p_spec.lastanim.offset(1);
@@ -271,11 +265,7 @@ pub unsafe extern "C" fn P_FindNextHighestFloor(g: &mut GameState,
                 if h == MAX_ADJOINING_SECTORS + 1 as ::core::ffi::c_int {
                     height = (*other).floorheight;
                 } else if h == MAX_ADJOINING_SECTORS + 2 as ::core::ffi::c_int {
-                    I_Error(g, 
-                        b"Sector with more than 22 adjoining sectors. Vanilla will crash here\0"
-                            as *const u8 as *const ::core::ffi::c_char
-                            as *mut ::core::ffi::c_char,
-                    );
+                    I_Error(g, &::std::format!("Sector with more than 22 adjoining sectors. Vanilla will crash here"));
                 }
                 let fresh1 = h;
                 h = h + 1;
@@ -759,11 +749,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             }
         }
         _ => {
-            I_Error(g, 
-                b"P_PlayerInSpecialSector: unknown special %i\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-                (*sector).special as ::core::ffi::c_int,
-            );
+            I_Error(g, &::std::format!("P_PlayerInSpecialSector: unknown special {}", (*sector).special as ::core::ffi::c_int));
         }
     };
 }
@@ -1040,11 +1026,7 @@ pub unsafe extern "C" fn P_SpawnSpecials(g: &mut GameState) {
         match (*g.p_setup.lines.offset(i as isize)).special as ::core::ffi::c_int {
             48 => {
                 if g.p_spec.numlinespecials as ::core::ffi::c_int >= MAXLINEANIMS {
-                    I_Error(g, 
-                        b"Too many scrolling wall linedefs! (Vanilla limit is 64)\0" as *const u8
-                            as *const ::core::ffi::c_char
-                            as *mut ::core::ffi::c_char,
-                    );
+                    I_Error(g, &::std::format!("Too many scrolling wall linedefs! (Vanilla limit is 64)"));
                 }
                 g.p_spec.linespeciallist[g.p_spec.numlinespecials as usize] = g.p_setup.lines.offset(i as isize) as *mut line_t;
                 g.p_spec.numlinespecials += 1;

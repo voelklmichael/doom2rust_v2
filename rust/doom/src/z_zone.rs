@@ -53,10 +53,7 @@ pub unsafe extern "C" fn Z_Free(g: &mut GameState, mut ptr: *mut ::core::ffi::c_
     block = (ptr as *mut byte).offset(-(::core::mem::size_of::<memblock_t>() as usize as isize))
         as *mut memblock_t;
     if (*block).id != ZONEID {
-        I_Error(g, 
-            b"Z_Free: freed a pointer without ZONEID\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Z_Free: freed a pointer without ZONEID"));
     }
     if (*block).tag != PU_FREE as ::core::ffi::c_int && !(*block).user.is_null() {
         *(*block).user = ::core::ptr::null_mut::<::core::ffi::c_void>();
@@ -111,11 +108,7 @@ pub unsafe extern "C" fn Z_Malloc(g: &mut GameState,
     start = (*base).prev as *mut memblock_t;
     loop {
         if rover == start {
-            I_Error(g, 
-                b"Z_Malloc: failed on allocation of %i bytes\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-                size,
-            );
+            I_Error(g, &::std::format!("Z_Malloc: failed on allocation of {} bytes", size));
         }
         if (*rover).tag != PU_FREE as ::core::ffi::c_int {
             if (*rover).tag < PU_PURGELEVEL as ::core::ffi::c_int {
@@ -151,10 +144,7 @@ pub unsafe extern "C" fn Z_Malloc(g: &mut GameState,
         (*base).size = size;
     }
     if user.is_null() && tag >= PU_PURGELEVEL as ::core::ffi::c_int {
-        I_Error(g, 
-            b"Z_Malloc: an owner is required for purgable blocks\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Z_Malloc: an owner is required for purgable blocks"));
     }
     (*base).user = user as *mut *mut ::core::ffi::c_void;
     (*base).tag = tag;
@@ -274,24 +264,15 @@ pub unsafe extern "C" fn Z_CheckHeap(g: &mut GameState) {
     block = (*g.z_zone.mainzone).blocklist.next as *mut memblock_t;
     while !((*block).next == &raw mut (*g.z_zone.mainzone).blocklist) {
         if (block as *mut byte).offset((*block).size as isize) != (*block).next as *mut byte {
-            I_Error(g, 
-                b"Z_CheckHeap: block size does not touch the next block\n\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("Z_CheckHeap: block size does not touch the next block\n"));
         }
         if (*(*block).next).prev != block {
-            I_Error(g, 
-                b"Z_CheckHeap: next block doesn't have proper back link\n\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("Z_CheckHeap: next block doesn't have proper back link\n"));
         }
         if (*block).tag == PU_FREE as ::core::ffi::c_int
             && (*(*block).next).tag == PU_FREE as ::core::ffi::c_int
         {
-            I_Error(g, 
-                b"Z_CheckHeap: two consecutive free blocks\n\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("Z_CheckHeap: two consecutive free blocks\n"));
         }
         block = (*block).next as *mut memblock_t;
     }
@@ -307,20 +288,10 @@ pub unsafe extern "C" fn Z_ChangeTag2(g: &mut GameState,
     block = (ptr as *mut byte).offset(-(::core::mem::size_of::<memblock_t>() as usize as isize))
         as *mut memblock_t;
     if (*block).id != ZONEID {
-        I_Error(g, 
-            b"%s:%i: Z_ChangeTag: block without a ZONEID!\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            file,
-            line,
-        );
+        I_Error(g, &::std::format!("{}:{}: Z_ChangeTag: block without a ZONEID!", ::std::ffi::CStr::from_ptr(file).to_string_lossy(), line));
     }
     if tag >= PU_PURGELEVEL as ::core::ffi::c_int && (*block).user.is_null() {
-        I_Error(g, 
-            b"%s:%i: Z_ChangeTag: an owner is required for purgable blocks\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            file,
-            line,
-        );
+        I_Error(g, &::std::format!("{}:{}: Z_ChangeTag: an owner is required for purgable blocks", ::std::ffi::CStr::from_ptr(file).to_string_lossy(), line));
     }
     (*block).tag = tag;
 }
@@ -333,10 +304,7 @@ pub unsafe extern "C" fn Z_ChangeUser(g: &mut GameState,
     block = (ptr as *mut byte).offset(-(::core::mem::size_of::<memblock_t>() as usize as isize))
         as *mut memblock_t;
     if (*block).id != ZONEID {
-        I_Error(g, 
-            b"Z_ChangeUser: Tried to change user for invalid block!\0" as *const u8
-                as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        );
+        I_Error(g, &::std::format!("Z_ChangeUser: Tried to change user for invalid block!"));
     }
     (*block).user = user;
     *user = ptr;

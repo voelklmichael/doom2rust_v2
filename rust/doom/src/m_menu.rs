@@ -773,10 +773,7 @@ pub unsafe extern "C" fn M_DrawReadThis1(g: &mut GameState) {
                 b"HELP\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
         }
         _ => {
-            I_Error(g, 
-                b"Unhandled game version\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char,
-            );
+            I_Error(g, &::std::format!("Unhandled game version"));
         }
     }
     lumpname = lumpname;

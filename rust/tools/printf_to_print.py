@@ -2,7 +2,7 @@
 """Rewrite C printf/fprintf(stderr,..) calls with literal formats to print!/eprint!.
 usage: printf_to_print.py file.rs..."""
 import re, sys
-LIT = re.compile(r'^b"((?:[^"\\]|\\.)*)\\0"\s+as\s+\*const\s+u8\s+as\s+\*const\s+::core::ffi::c_char$', re.S)
+LIT = re.compile(r'^b"((?:[^"\\]|\\.)*)\\0"\s+as\s+\*const\s+u8\s+as\s+\*const\s+::core::ffi::c_char(?:\s+as\s+\*mut\s+::core::ffi::c_char)?$', re.S)
 SPEC = re.compile(r'%([-+ #0]*)(\d+)?(?:\.(\d+))?(hh|h|ll|l|z|j|t)?([diuxXscpf%])')
 
 def split_args(s):
@@ -60,7 +60,7 @@ def convert(fmt, args):
 def process(src):
     n = 0
     res, i = '', 0
-    pat = re.compile(r'(?<![A-Za-z0-9_])(f?printf|M_snprintf|snprintf)\(')
+    pat = re.compile(r'(?<![A-Za-z0-9_])(f?printf|M_snprintf|snprintf|I_Error)\(')
     while True:
         m = pat.search(src, i)
         if not m: res += src[i:]; break
@@ -78,10 +78,14 @@ def process(src):
         body = src[m.end():j-1]
         rest = src[j:j+1]
         snp = m.group(1) in ('M_snprintf', 'snprintf')
+        ierr = m.group(1) == 'I_Error'
         # skip extern decls (body starts with '__')
         args = split_args(body)
         macro = 'print'
-        ok = (rest == ';' or snp) and args and not args[0].startswith('__')
+        ok = (rest == ';' or snp or ierr) and args and not args[0].startswith('__')
+        if ierr:
+            ok = ok and len(args) >= 2 and not args[0].startswith('mut ')
+            if ok: ge = args[0]; args = args[1:]
         if snp:
             ok = ok and len(args) >= 3
             if ok: bufa, lena = args[0], args[1]; args = args[2:]
@@ -99,6 +103,9 @@ def process(src):
         if not ok:
             res += src[i:j]; i = j; continue
         # literal %s args that are b"..\0" literals could remain as CStr::from_ptr on a literal; fine
+        if ierr:
+            res += src[i:m.start()] + f'I_Error({ge}, &::std::format!("{fmt}"' + ''.join(', ' + a for a in na) + '))'
+            i = j; n += 1; continue
         if snp:
             res += src[i:m.start()] + f'crate::src::m_misc::M_snprintf_str({bufa}, {lena}, &::std::format!("{fmt}"' + ''.join(', ' + a for a in na) + '))'
             i = j; n += 1; continue

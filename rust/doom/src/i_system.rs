@@ -56,11 +56,7 @@ unsafe extern "C" fn AutoAllocMemory(g: &mut GameState,
     zonemem = ::core::ptr::null_mut::<byte>();
     while zonemem.is_null() {
         if default_ram < min_ram {
-            I_Error(g, 
-                b"Unable to allocate %i MiB of RAM for zone\0" as *const u8
-                    as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-                default_ram,
-            );
+            I_Error(g, &::std::format!("Unable to allocate {} MiB of RAM for zone", default_ram));
         }
         *size = default_ram * 1024 as ::core::ffi::c_int * 1024 as ::core::ffi::c_int;
         zonemem = malloc(*size as size_t) as *mut byte;
@@ -134,102 +130,49 @@ pub unsafe extern "C" fn I_Quit(g: &mut GameState) {
         entry = (*entry).next;
     }
 }
-unsafe extern "C" fn ZenityAvailable() -> ::core::ffi::c_int {
-    return (system(
-        b"/usr/bin/zenity --help >/dev/null 2>&1\0" as *const u8 as *const ::core::ffi::c_char,
-    ) == 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
-}
-unsafe extern "C" fn EscapeShellString(
-    mut string: *mut ::core::ffi::c_char,
-) -> *mut ::core::ffi::c_char {
-    let mut result: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut r: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut s: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    result = malloc(
-        crate::src::cstr::strlen(string)
-            .wrapping_mul(2 as size_t)
-            .wrapping_add(3 as size_t),
-    ) as *mut ::core::ffi::c_char;
-    r = result;
-    *r = '"' as i32 as ::core::ffi::c_char;
-    r = r.offset(1);
-    s = string;
-    while *s as ::core::ffi::c_int != '\0' as i32 {
-        if !crate::src::cstr::strchr(
-            b"$`\\!\0" as *const u8 as *const ::core::ffi::c_char,
-            *s as ::core::ffi::c_int,
-        )
-        .is_null()
-        {
-            *r = '\\' as i32 as ::core::ffi::c_char;
-            r = r.offset(1);
-        }
-        *r = *s;
-        r = r.offset(1);
-        s = s.offset(1);
+/// Show `message` in a zenity error dialog if zenity is installed; returns its exit status.
+fn ZenityErrorBox(message: &str) -> ::core::ffi::c_int {
+    let zenity = ::std::path::Path::new("/usr/bin/zenity");
+    if !zenity.exists() {
+        return 0;
     }
-    *r = '"' as i32 as ::core::ffi::c_char;
-    r = r.offset(1);
-    *r = '\0' as i32 as ::core::ffi::c_char;
-    return result;
+    ::std::process::Command::new(zenity)
+        .arg("--error")
+        .arg(::std::format!("--text={}", message))
+        .stdout(::std::process::Stdio::null())
+        .stderr(::std::process::Stdio::null())
+        .status()
+        .map_or(-1, |s| s.code().unwrap_or(-1))
 }
-unsafe extern "C" fn ZenityErrorBox(mut message: *mut ::core::ffi::c_char) -> ::core::ffi::c_int {
-    let mut result: ::core::ffi::c_int = 0;
-    let mut escaped_message: *mut ::core::ffi::c_char =
-        ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut errorboxpath: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    static mut errorboxpath_size: size_t = 0;
-    if ZenityAvailable() == 0 {
-        return 0 as ::core::ffi::c_int;
-    }
-    escaped_message = EscapeShellString(message);
-    errorboxpath_size = crate::src::cstr::strlen(ZENITY_BINARY.as_ptr())
-        .wrapping_add(crate::src::cstr::strlen(escaped_message))
-        .wrapping_add(19 as size_t);
-    errorboxpath = malloc(errorboxpath_size) as *mut ::core::ffi::c_char;
-    crate::src::m_misc::M_snprintf_str(errorboxpath, errorboxpath_size, &::std::format!("{} --error --text={}", ::std::ffi::CStr::from_ptr(ZENITY_BINARY.as_ptr()).to_string_lossy(), ::std::ffi::CStr::from_ptr(escaped_message).to_string_lossy()));
-    result = system(errorboxpath);
-    free(errorboxpath as *mut ::core::ffi::c_void);
-    free(escaped_message as *mut ::core::ffi::c_void);
-    return result;
-}
-#[no_mangle]
-pub unsafe extern "C" fn I_Error(g: &mut GameState, mut error: *mut ::core::ffi::c_char, mut args: ...) {
-    let mut msgbuf: [::core::ffi::c_char; 512] = [0; 512];
-    let mut argptr: ::core::ffi::VaListImpl;
-    let mut entry: *mut atexit_listentry_t = ::core::ptr::null_mut::<atexit_listentry_t>();
-    let mut exit_gui_popup: boolean = 0;
+pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
+    use ::std::io::Write;
     if g.i_system.already_quitting != 0 {
         ::std::eprint!("Warning: recursive call to I_Error detected.\n");
     } else {
         g.i_system.already_quitting = true_0 as boolean;
     }
-    argptr = args.clone();
-    vfprintf(stderr, error, argptr.as_va_list());
-    ::std::eprint!("\n\n");
-    fflush(stderr);
-    argptr = args.clone();
-    ::core::ptr::write_bytes((&raw mut msgbuf as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_char; 512]>() as size_t) as usize);
-    M_vsnprintf(
-        &raw mut msgbuf as *mut ::core::ffi::c_char,
-        ::core::mem::size_of::<[::core::ffi::c_char; 512]>() as size_t,
-        error,
-        argptr.as_va_list(),
-    );
-    entry = g.i_system.exit_funcs;
-    while !entry.is_null() {
-        if (*entry).run_on_error != 0 {
-            (*entry).func.expect("non-null function pointer")(g);
+    ::std::eprint!("{}\n\n", msg);
+    let _ = ::std::io::stderr().flush();
+    let _ = ::std::io::stdout().flush();
+    unsafe {
+        let mut entry = g.i_system.exit_funcs;
+        while !entry.is_null() {
+            if (*entry).run_on_error != 0 {
+                (*entry).func.expect("non-null function pointer")(g);
+            }
+            entry = (*entry).next;
         }
-        entry = (*entry).next;
+        let exit_gui_popup = crate::src::m_argv::M_ParmExists(g, 
+            b"-nogui\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+        ) == 0;
+        if exit_gui_popup && I_ConsoleStdout() == 0 {
+            // C truncated the popup text to the 512 byte msgbuf.
+            let mut end = msg.len().min(511);
+            while !msg.is_char_boundary(end) { end -= 1; }
+            ZenityErrorBox(&msg[..end]);
+        }
     }
-    exit_gui_popup = (M_ParmExists(g, 
-        b"-nogui\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) == 0) as ::core::ffi::c_int as boolean;
-    if exit_gui_popup != 0 && I_ConsoleStdout() == 0 {
-        ZenityErrorBox(&raw mut msgbuf as *mut ::core::ffi::c_char);
-    }
-    exit(-(1 as ::core::ffi::c_int));
+    ::std::process::exit(-1)
 }
 static mut mem_dump_dos622: [::core::ffi::c_uchar; 10] = [
     0x57 as ::core::ffi::c_int as ::core::ffi::c_uchar,

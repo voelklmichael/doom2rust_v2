@@ -78,10 +78,7 @@ pub unsafe extern "C" fn P_StartButton(g: &mut GameState,
         }
         i += 1;
     }
-    I_Error(g, 
-        b"P_StartButton: no button slots left!\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-    );
+    I_Error(g, &::std::format!("P_StartButton: no button slots left!"));
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState, 
