@@ -115,7 +115,7 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
     ::std::print!("I_InitGraphics: DOOM screen size: w x h: {} x {}\n", SCREENWIDTH, SCREENHEIGHT);
     i = M_CheckParmWithArgs(g, "-scaling", 1 as ::core::ffi::c_int);
     if i > 0 as ::core::ffi::c_int {
-        i = crate::src::cstr::atoi(g.m_argv.arg((i + 1 as ::core::ffi::c_int)));
+        i = crate::src::cstr::atoi_str(&g.m_argv.args[(i + 1 as ::core::ffi::c_int) as usize]);
         g.i_video.fb_scaling = i;
         ::std::print!("I_InitGraphics: Scaling factor: {}\n", g.i_video.fb_scaling);
     } else {

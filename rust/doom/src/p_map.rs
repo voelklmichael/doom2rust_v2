@@ -976,10 +976,7 @@ unsafe extern "C" fn SpechitOverrun(g: &mut GameState, mut ld: *mut line_t) {
         let mut p: ::core::ffi::c_int = 0;
         p = M_CheckParmWithArgs(g, "-spechit", 1 as ::core::ffi::c_int);
         if p > 0 as ::core::ffi::c_int {
-            M_StrToInt(
-                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
-                &raw mut baseaddr as *mut ::core::ffi::c_int,
-            );
+            { let mut tmp = baseaddr as ::core::ffi::c_int; M_StrToInt(&g.m_argv.args[(p + 1 as ::core::ffi::c_int) as usize], &mut tmp); baseaddr = tmp as _; }
         } else {
             baseaddr = DEFAULT_SPECHIT_MAGIC as ::core::ffi::c_uint;
         }

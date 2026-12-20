@@ -46,7 +46,7 @@ pub unsafe extern "C" fn I_ZoneBase(g: &mut GameState, mut size: *mut ::core::ff
     let mut p: ::core::ffi::c_int = 0;
     p = M_CheckParmWithArgs(g, "-mb", 1 as ::core::ffi::c_int);
     if p > 0 as ::core::ffi::c_int {
-        default_ram = crate::src::cstr::atoi(g.m_argv.arg((p + 1 as ::core::ffi::c_int)));
+        default_ram = crate::src::cstr::atoi_str(&g.m_argv.args[(p + 1 as ::core::ffi::c_int) as usize]);
         min_ram = default_ram;
     } else {
         default_ram = DEFAULT_RAM;
@@ -190,7 +190,7 @@ pub unsafe extern "C" fn I_GetMemoryValue(g: &mut GameState,
                     {
                         break;
                     }
-                    M_StrToInt(g.m_argv.arg(p), &raw mut val);
+                    M_StrToInt(&g.m_argv.args[(p) as usize], &mut val);
                     let fresh0 = i;
                     i = i + 1;
                     g.i_system.mem_dump_custom[fresh0 as usize] = val as ::core::ffi::c_uchar;

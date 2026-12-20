@@ -1428,7 +1428,7 @@ pub unsafe fn G_RecordDemo(g: &mut GameState, name: &str) {
     maxsize = 0x20000 as ::core::ffi::c_int;
     i = M_CheckParmWithArgs(g, "-maxdemo", 1 as ::core::ffi::c_int);
     if i != 0 {
-        maxsize = crate::src::cstr::atoi(g.m_argv.arg((i + 1 as ::core::ffi::c_int)))
+        maxsize = crate::src::cstr::atoi_str(&g.m_argv.args[(i + 1 as ::core::ffi::c_int) as usize])
             * 1024 as ::core::ffi::c_int;
     }
     g.g_game.demobuffer = Z_Malloc(g, maxsize, PU_STATIC as ::core::ffi::c_int, NULL_0) as *mut byte;

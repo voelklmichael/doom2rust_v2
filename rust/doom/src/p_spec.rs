@@ -841,14 +841,8 @@ unsafe extern "C" fn DonutOverrun(g: &mut GameState,
         tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
         p = M_CheckParmWithArgs(g, "-donut", 2 as ::core::ffi::c_int);
         if p > 0 as ::core::ffi::c_int {
-            M_StrToInt(
-                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
-                &raw mut tmp_s3_floorheight,
-            );
-            M_StrToInt(
-                g.m_argv.arg((p + 2 as ::core::ffi::c_int)),
-                &raw mut tmp_s3_floorpic,
-            );
+            M_StrToInt(&g.m_argv.args[(p + 1 as ::core::ffi::c_int) as usize], &mut tmp_s3_floorheight);
+            M_StrToInt(&g.m_argv.args[(p + 2 as ::core::ffi::c_int) as usize], &mut tmp_s3_floorpic);
             if tmp_s3_floorpic >= g.r_data.numflats {
                 ::std::eprint!("DonutOverrun: The second parameter for \"-donut\" switch should be greater than 0 and less than number of flats ({}). Using default value ({}) instead. \n", g.r_data.numflats, DONUT_FLOORPIC_DEFAULT);
                 tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
