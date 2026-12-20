@@ -9,19 +9,18 @@ use crate::src::z_zone::{Z_ChangeTag2, Z_ChangeUser, Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub static mut numlumps: ::core::ffi::c_uint = 0 as ::core::ffi::c_uint;
-#[no_mangle]
-pub unsafe extern "C" fn W_LumpNameHash(mut s: *const ::core::ffi::c_char) -> ::core::ffi::c_uint {
-    let mut result: ::core::ffi::c_uint = 5381 as ::core::ffi::c_uint;
-    let mut i: ::core::ffi::c_uint = 0;
-    i = 0 as ::core::ffi::c_uint;
-    while i < 8 as ::core::ffi::c_uint && *s.offset(i as isize) as ::core::ffi::c_int != '\0' as i32
-    {
-        result = result << 5 as ::core::ffi::c_int
-            ^ result
-            ^ crate::src::cstr::toupper(*s.offset(i as isize) as ::core::ffi::c_int) as ::core::ffi::c_uint;
-        i = i.wrapping_add(1);
+pub fn W_LumpNameHash(s: &[::core::ffi::c_char; 8]) -> ::core::ffi::c_uint {
+    let mut result: ::core::ffi::c_uint = 5381;
+    for &c in s.iter() {
+        if c == 0 {
+            break;
+        }
+        // `toupper` on the sign-extended char, like the C code
+        let uc = (c as ::core::ffi::c_int as u8).to_ascii_uppercase();
+        let uc = if (c as ::core::ffi::c_int) < 0 { c as ::core::ffi::c_int } else { uc as ::core::ffi::c_int };
+        result = result << 5 ^ result ^ uc as ::core::ffi::c_uint;
     }
-    return result;
+    result
 }
 unsafe extern "C" fn ExtendLumpInfo(g: &mut GameState, mut newnumlumps: ::core::ffi::c_int) {
     let mut newlumpinfo: *mut lumpinfo_t = ::core::ptr::null_mut::<lumpinfo_t>();
@@ -290,9 +289,7 @@ pub unsafe extern "C" fn W_GenerateHashTable(g: &mut GameState) {
         i = 0 as ::core::ffi::c_uint;
         while i < numlumps {
             let mut hash: ::core::ffi::c_uint = 0;
-            hash = W_LumpNameHash(
-                &raw mut (*g.w_wad.lumpinfo.offset(i as isize)).name as *mut ::core::ffi::c_char,
-            )
+            hash = W_LumpNameHash(&(*g.w_wad.lumpinfo.offset(i as isize)).name)
             .wrapping_rem(numlumps);
             let ref mut fresh1 = (*g.w_wad.lumpinfo.offset(i as isize)).next;
             *fresh1 = *g.w_wad.lumphash.offset(hash as isize);
