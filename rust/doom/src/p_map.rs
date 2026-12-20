@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::g_game::{gamemap};
 use crate::src::i_system::{I_Error};
-use crate::src::m_argv::{M_CheckParmWithArgs, myargv};
+use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::m_misc::{M_StrToInt};
 use crate::src::m_random::{P_Random};
@@ -994,7 +994,7 @@ unsafe extern "C" fn SpechitOverrun(mut ld: *mut line_t) {
         );
         if p > 0 as ::core::ffi::c_int {
             M_StrToInt(
-                *myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                *GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
                 &raw mut baseaddr as *mut ::core::ffi::c_int,
             );
         } else {

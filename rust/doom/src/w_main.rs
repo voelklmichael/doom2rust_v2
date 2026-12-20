@@ -1,7 +1,8 @@
 use crate::types::*;
 use crate::src::d_iwad::{D_TryFindWADByName};
-use crate::src::m_argv::{M_CheckParmWithArgs, myargc, myargv};
+use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::w_wad::{W_AddFile};
+use crate::src::game::GAME;
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
 }
@@ -17,8 +18,8 @@ pub unsafe extern "C" fn W_ParseCommandLine() -> boolean {
         modifiedgame = true_0 as boolean;
         loop {
             p += 1;
-            if !(p != myargc
-                && *(*myargv.offset(p as isize)).offset(0 as ::core::ffi::c_int as isize)
+            if !(p != GAME.m_argv.myargc
+                && *(*GAME.m_argv.myargv.offset(p as isize)).offset(0 as ::core::ffi::c_int as isize)
                     as ::core::ffi::c_int
                     != '-' as i32)
             {
@@ -26,7 +27,7 @@ pub unsafe extern "C" fn W_ParseCommandLine() -> boolean {
             }
             let mut filename: *mut ::core::ffi::c_char =
                 ::core::ptr::null_mut::<::core::ffi::c_char>();
-            filename = D_TryFindWADByName(*myargv.offset(p as isize));
+            filename = D_TryFindWADByName(*GAME.m_argv.myargv.offset(p as isize));
             printf(
                 b" adding %s\n\0" as *const u8 as *const ::core::ffi::c_char,
                 filename,

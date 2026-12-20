@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::d_main::{D_DoomMain};
 use crate::src::doomgeneric_headless::{DG_Init};
-use crate::src::m_argv::{M_FindResponseFile, myargc, myargv};
+use crate::src::m_argv::{M_FindResponseFile};
 use crate::src::game::GAME;
 extern "C" {
     fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
@@ -11,8 +11,8 @@ pub unsafe extern "C" fn doomgeneric_Create(
     mut argc: ::core::ffi::c_int,
     mut argv: *mut *mut ::core::ffi::c_char,
 ) {
-    myargc = argc;
-    myargv = argv;
+    GAME.m_argv.myargc = argc;
+    GAME.m_argv.myargv = argv;
     M_FindResponseFile();
     GAME.doomgeneric.DG_ScreenBuffer =
         malloc((DOOMGENERIC_RESX * DOOMGENERIC_RESY * 4 as ::core::ffi::c_int) as size_t)

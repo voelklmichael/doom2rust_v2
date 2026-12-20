@@ -2,7 +2,7 @@ use crate::types::*;
 use crate::src::doomgeneric_headless::{DG_DrawFrame, DG_SetWindowTitle};
 use crate::src::i_input::{I_GetEvent};
 use crate::src::i_system::{I_Error};
-use crate::src::m_argv::{M_CheckParmWithArgs, myargv};
+use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::GAME;
 extern "C" {
@@ -159,7 +159,7 @@ pub unsafe extern "C" fn I_InitGraphics() {
         1 as ::core::ffi::c_int,
     );
     if gfxmodeparm != 0 {
-        mode = *myargv.offset((gfxmodeparm + 1 as ::core::ffi::c_int) as isize);
+        mode = *GAME.m_argv.myargv.offset((gfxmodeparm + 1 as ::core::ffi::c_int) as isize);
     } else {
         mode = b"rgba8888\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     }
@@ -228,7 +228,7 @@ pub unsafe extern "C" fn I_InitGraphics() {
         1 as ::core::ffi::c_int,
     );
     if i > 0 as ::core::ffi::c_int {
-        i = atoi(*myargv.offset((i + 1 as ::core::ffi::c_int) as isize));
+        i = atoi(*GAME.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize));
         GAME.i_video.fb_scaling = i;
         printf(
             b"I_InitGraphics: Scaling factor: %d\n\0" as *const u8 as *const ::core::ffi::c_char,

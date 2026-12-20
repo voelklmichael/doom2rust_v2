@@ -1,6 +1,6 @@
 use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel, deathmatch, timelimit, totalsecret};
 use crate::src::i_system::{I_Error};
-use crate::src::m_argv::{M_CheckParmWithArgs, myargv};
+use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::m_misc::{M_StrToInt};
 use crate::src::m_random::{P_Random};
 use crate::src::p_ceilng::{EV_CeilingCrushStop, EV_DoCeiling};
@@ -878,11 +878,11 @@ unsafe extern "C" fn DonutOverrun(
         );
         if p > 0 as ::core::ffi::c_int {
             M_StrToInt(
-                *myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                *GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
                 &raw mut tmp_s3_floorheight,
             );
             M_StrToInt(
-                *myargv.offset((p + 2 as ::core::ffi::c_int) as isize),
+                *GAME.m_argv.myargv.offset((p + 2 as ::core::ffi::c_int) as isize),
                 &raw mut tmp_s3_floorpic,
             );
             if tmp_s3_floorpic >= GAME.r_data.numflats {

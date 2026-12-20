@@ -15,7 +15,7 @@ use crate::src::i_sound::{I_BindSoundVariables, I_InitMusic, I_InitSound};
 use crate::src::i_system::{I_AtExit, I_Error, I_PrintBanner, I_PrintDivider, I_PrintStartupBanner};
 use crate::src::i_timer::{I_GetTime, I_InitTimer, I_Sleep};
 use crate::src::i_video::{I_BindVideoVariables, I_CheckIsScreensaver, I_DisplayFPSDots, I_EnableLoadingDisk, I_FinishUpdate, I_GraphicsCheckCommandLine, I_InitGraphics, I_SetGrabMouseCallback, I_SetPalette, I_SetWindowTitle, I_StartFrame, I_UpdateNoBlit};
-use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs, myargc, myargv};
+use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs};
 use crate::src::m_config::{M_BindVariable, M_GetSaveGameDir, M_LoadDefaults, M_SaveDefaults, M_SetConfigDir, M_SetConfigFilenames};
 use crate::src::m_controls::{M_ApplyPlatformDefaults, M_BindBaseControls, M_BindChatControls, M_BindMapControls, M_BindMenuControls, M_BindWeaponControls};
 use crate::src::m_menu::{M_Drawer, M_Init, M_Responder};
@@ -697,7 +697,7 @@ pub unsafe extern "C" fn D_IdentifyVersion() {
             1 as ::core::ffi::c_int,
         );
         if p > 0 as ::core::ffi::c_int {
-            SetMissionForPackName(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+            SetMissionForPackName(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
         }
     };
 }
@@ -861,7 +861,7 @@ unsafe extern "C" fn InitGameVersion() {
         i = 0 as ::core::ffi::c_int;
         while !GAME.d_main.gameversions[i as usize].description.is_null() {
             if strcmp(
-                *myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                *GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
                 GAME.d_main.gameversions[i as usize].cmdline,
             ) == 0
             {
@@ -885,7 +885,7 @@ unsafe extern "C" fn InitGameVersion() {
             I_Error(
                 b"Unknown game version '%s'\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char,
-                *myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                *GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
             );
         }
     } else if gamemission as ::core::ffi::c_uint
@@ -1025,8 +1025,8 @@ pub unsafe extern "C" fn D_DoomMain() {
         extern "C" {
             static mut sidemove: [::core::ffi::c_int; 2];
         }
-        if p < myargc - 1 as ::core::ffi::c_int {
-            scale = atoi(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+        if p < GAME.m_argv.myargc - 1 as ::core::ffi::c_int {
+            scale = atoi(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
         }
         if scale < 10 as ::core::ffi::c_int {
             scale = 10 as ::core::ffi::c_int;
@@ -1105,13 +1105,13 @@ pub unsafe extern "C" fn D_DoomMain() {
     }
     if p != 0 {
         if M_StringEndsWith(
-            *myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+            *GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
             b".lmp\0" as *const u8 as *const ::core::ffi::c_char,
         ) != 0
         {
             M_StringCopy(
                 &raw mut file as *mut ::core::ffi::c_char,
-                *myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                *GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
                 ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t,
             );
         } else {
@@ -1119,7 +1119,7 @@ pub unsafe extern "C" fn D_DoomMain() {
                 &raw mut file as *mut ::core::ffi::c_char,
                 ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t,
                 b"%s.lmp\0" as *const u8 as *const ::core::ffi::c_char,
-                *myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                *GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
             );
         }
         if D_AddFile(&raw mut file as *mut ::core::ffi::c_char) != 0 {
@@ -1133,7 +1133,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         } else {
             M_StringCopy(
                 &raw mut demolumpname as *mut ::core::ffi::c_char,
-                *myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                *GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
                 ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t,
             );
         }
@@ -1249,7 +1249,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         1 as ::core::ffi::c_int,
     );
     if p != 0 {
-        GAME.d_main.startskill = (*(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize))
+        GAME.d_main.startskill = (*(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize))
             .offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
             - '1' as i32) as skill_t;
         GAME.d_main.autostart = true_0 as boolean;
@@ -1259,7 +1259,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         1 as ::core::ffi::c_int,
     );
     if p != 0 {
-        GAME.d_main.startepisode = *(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize))
+        GAME.d_main.startepisode = *(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize))
             .offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
             - '0' as i32;
         GAME.d_main.startmap = 1 as ::core::ffi::c_int;
@@ -1271,7 +1271,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         1 as ::core::ffi::c_int,
     );
     if p != 0 {
-        timelimit = atoi(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+        timelimit = atoi(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
     }
     p = M_CheckParm(
         b"-avg\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -1287,14 +1287,14 @@ pub unsafe extern "C" fn D_DoomMain() {
         if gamemode as ::core::ffi::c_uint
             == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            GAME.d_main.startmap = atoi(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+            GAME.d_main.startmap = atoi(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
         } else {
-            GAME.d_main.startepisode = *(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize))
+            GAME.d_main.startepisode = *(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize))
                 .offset(0 as ::core::ffi::c_int as isize)
                 as ::core::ffi::c_int
                 - '0' as i32;
-            if (p + 2 as ::core::ffi::c_int) < myargc {
-                GAME.d_main.startmap = *(*myargv.offset((p + 2 as ::core::ffi::c_int) as isize))
+            if (p + 2 as ::core::ffi::c_int) < GAME.m_argv.myargc {
+                GAME.d_main.startmap = *(*GAME.m_argv.myargv.offset((p + 2 as ::core::ffi::c_int) as isize))
                     .offset(0 as ::core::ffi::c_int as isize)
                     as ::core::ffi::c_int
                     - '0' as i32;
@@ -1318,7 +1318,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         1 as ::core::ffi::c_int,
     );
     if p != 0 {
-        GAME.d_main.startloadgame = atoi(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+        GAME.d_main.startloadgame = atoi(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
     } else {
         GAME.d_main.startloadgame = -(1 as ::core::ffi::c_int);
     }
@@ -1366,7 +1366,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         1 as ::core::ffi::c_int,
     );
     if p != 0 {
-        G_RecordDemo(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+        G_RecordDemo(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
         GAME.d_main.autostart = true_0 as boolean;
     }
     p = M_CheckParmWithArgs(
