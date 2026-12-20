@@ -170,7 +170,7 @@ unsafe fn dump_screen(g: &mut GameState, path: &::std::path::Path) {
 }
 unsafe fn main_0(g: &mut GameState, args: Vec<String>) -> ::core::ffi::c_int {
     let max_tics: ::core::ffi::c_int = match ::std::env::var("DG_TICS") {
-        Ok(v) => crate::src::cstr::atoi(::std::ffi::CString::new(v).unwrap_or_default().as_ptr()),
+        Ok(v) => crate::src::cstr::atoi_str(&v),
         Err(_) => 350 as ::core::ffi::c_int,
     };
     if let Some(script) = ::std::env::var_os("DG_INPUT") {

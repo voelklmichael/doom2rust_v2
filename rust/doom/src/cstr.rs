@@ -28,33 +28,17 @@ unsafe fn cmp_n(a: *const c_char, b: *const c_char, n: usize, fold: bool) -> c_i
     }
     0
 }
-pub unsafe fn strcmp(a: *const c_char, b: *const c_char) -> c_int {
-    cmp_n(a, b, usize::MAX, false)
-}
+
 pub unsafe fn strncmp(a: *const c_char, b: *const c_char, n: usize) -> c_int {
     cmp_n(a, b, n, false)
 }
-pub unsafe fn strcasecmp(a: *const c_char, b: *const c_char) -> c_int {
-    cmp_n(a, b, usize::MAX, true)
-}
+
 pub unsafe fn strncasecmp(a: *const c_char, b: *const c_char, n: usize) -> c_int {
     cmp_n(a, b, n, true)
 }
 
 
-pub unsafe fn strstr(h: *const c_char, n: *const c_char) -> *mut c_char {
-    let nl = strlen(n);
-    let mut q = h;
-    loop {
-        if strncmp(q, n, nl) == 0 {
-            return q as *mut c_char;
-        }
-        if *q == 0 {
-            return ::core::ptr::null_mut();
-        }
-        q = q.add(1);
-    }
-}
+
 pub unsafe fn strncpy(d: *mut c_char, s: *const c_char, n: usize) -> *mut c_char {
     let mut i = 0usize;
     while i < n && *s.add(i) != 0 {
@@ -114,11 +98,23 @@ pub unsafe fn strtol(p: *const c_char, endp: *mut *mut c_char, mut base: c_int) 
 pub unsafe fn atoi(p: *const c_char) -> c_int {
     strtol(p, ::core::ptr::null_mut(), 10) as c_int
 }
-
-/// View a NUL-terminated C string as a filesystem path.
-pub unsafe fn to_path(p: *const c_char) -> ::std::path::PathBuf {
-    use ::std::os::unix::ffi::OsStrExt;
-    ::std::path::PathBuf::from(::std::ffi::OsStr::from_bytes(::core::ffi::CStr::from_ptr(p).to_bytes()))
+/// `atoi` for a Rust string: optional whitespace and sign, then decimal digits (saturating like strtol).
+pub fn atoi_str(s: &str) -> c_int {
+    let b = s.as_bytes();
+    let mut i = 0;
+    while i < b.len() && isspace(b[i] as c_int) {
+        i += 1;
+    }
+    let neg = i < b.len() && b[i] == b'-';
+    if i < b.len() && (b[i] == b'-' || b[i] == b'+') {
+        i += 1;
+    }
+    let mut acc: i64 = 0;
+    while i < b.len() && b[i].is_ascii_digit() {
+        acc = acc.saturating_mul(10).saturating_add((b[i] - b'0') as i64);
+        i += 1;
+    }
+    (if neg { -acc } else { acc }) as c_int
 }
 pub fn isspace(c: c_int) -> bool {
     matches!(c, 0x20 | 0x09..=0x0d)
@@ -211,8 +207,8 @@ unsafe fn bytes<'a>(p: *const c_char) -> &'a [u8] {
     ::core::ffi::CStr::from_ptr(p).to_bytes()
 }
 /// Vanilla `M_StrToInt`: " 0x%x" / " 0X%x" / " 0%o" / " %d", first that matches.
-pub unsafe fn str_to_int(s: *const c_char) -> Option<i32> {
-    let b = bytes(s);
+pub fn str_to_int(s: &str) -> Option<i32> {
+    let b = s.as_bytes();
     let lit = |lit: &[u8]| -> Option<usize> {
         let i = skip_ws(b, 0);
         if b.len() >= i + lit.len() && &b[i..i + lit.len()] == lit { Some(i + lit.len()) } else { None }
@@ -266,12 +262,6 @@ pub unsafe fn atof(p: *const c_char) -> f64 {
         }
     }
     ::core::str::from_utf8(&b[start..i]).ok().and_then(|t| t.parse::<f64>().ok()).unwrap_or(0.0)
-}
-
-/// Turn a Rust string into a heap C string that is never freed (for the few consumers that
-/// still keep `*mut c_char` for the whole run; removed together with those consumers).
-pub fn leak_cstr(s: &str) -> *mut c_char {
-    ::std::ffi::CString::new(s.replace('\0', "")).unwrap_or_default().into_raw()
 }
 /// Borrow a C string as `&str`; stops at the first invalid UTF-8 byte (so ASCII names that are
 /// followed by garbage, e.g. unterminated 8 byte lump names, still work).

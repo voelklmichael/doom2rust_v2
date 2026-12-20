@@ -609,7 +609,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     if p != 0 {
         let mut scale: ::core::ffi::c_int = 200 as ::core::ffi::c_int;
         if p < g.m_argv.myargc - 1 as ::core::ffi::c_int {
-            scale = crate::src::cstr::atoi(g.m_argv.arg((p + 1 as ::core::ffi::c_int)));
+            scale = crate::src::cstr::atoi_str(&g.m_argv.args[(p + 1 as ::core::ffi::c_int) as usize]);
         }
         if scale < 10 as ::core::ffi::c_int {
             scale = 10 as ::core::ffi::c_int;
@@ -772,7 +772,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     g.g_game.timelimit = 0 as ::core::ffi::c_int;
     p = M_CheckParmWithArgs(g, "-timer", 1 as ::core::ffi::c_int);
     if p != 0 {
-        g.g_game.timelimit = crate::src::cstr::atoi(g.m_argv.arg((p + 1 as ::core::ffi::c_int)));
+        g.g_game.timelimit = crate::src::cstr::atoi_str(&g.m_argv.args[(p + 1 as ::core::ffi::c_int) as usize]);
     }
     p = M_CheckParm(g, "-avg");
     if p != 0 {
@@ -783,7 +783,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         if g.doomstat.gamemode as ::core::ffi::c_uint
             == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            g.d_main.startmap = crate::src::cstr::atoi(g.m_argv.arg((p + 1 as ::core::ffi::c_int)));
+            g.d_main.startmap = crate::src::cstr::atoi_str(&g.m_argv.args[(p + 1 as ::core::ffi::c_int) as usize]);
         } else {
             g.d_main.startepisode = *(g.m_argv.arg((p + 1 as ::core::ffi::c_int)))
                 .offset(0 as ::core::ffi::c_int as isize)
@@ -809,7 +809,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     }
     p = M_CheckParmWithArgs(g, "-loadgame", 1 as ::core::ffi::c_int);
     if p != 0 {
-        g.d_main.startloadgame = crate::src::cstr::atoi(g.m_argv.arg((p + 1 as ::core::ffi::c_int)));
+        g.d_main.startloadgame = crate::src::cstr::atoi_str(&g.m_argv.args[(p + 1 as ::core::ffi::c_int) as usize]);
     } else {
         g.d_main.startloadgame = -(1 as ::core::ffi::c_int);
     }

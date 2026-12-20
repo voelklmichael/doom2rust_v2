@@ -17,11 +17,7 @@ pub unsafe fn M_WriteFile(
 pub fn M_TempFile(s: &str) -> String {
     ::std::format!("/tmp/{}", s)
 }
-#[no_mangle]
-pub unsafe extern "C" fn M_StrToInt(
-    mut str: *const ::core::ffi::c_char,
-    mut result: *mut ::core::ffi::c_int,
-) -> boolean {
+pub fn M_StrToInt(str: &str, result: &mut ::core::ffi::c_int) -> boolean {
     match crate::src::cstr::str_to_int(str) {
         Some(v) => {
             *result = v;
