@@ -3,10 +3,11 @@ use crate::src::i_system::{I_Error};
 use crate::src::p_setup::{nodes, numsubsectors, segs, subsectors};
 use crate::src::r_draw::{viewwidth};
 use crate::src::r_main::{R_PointOnSide, R_PointToAngle, clipangle, sscount, viewangle, viewangletox, viewx, viewy, viewz};
-use crate::src::r_plane::{R_FindPlane, ceilingplane, floorplane};
+use crate::src::r_plane::{R_FindPlane};
 use crate::src::r_segs::{R_StoreWallRange, rw_angle1};
 use crate::src::r_sky::{skyflatnum};
 use crate::src::r_things::{R_AddSprites};
+use crate::src::game::GAME;
 #[no_mangle]
 pub static mut curline: *mut seg_t = ::core::ptr::null::<seg_t>() as *mut seg_t;
 #[no_mangle]
@@ -378,24 +379,24 @@ pub unsafe extern "C" fn R_Subsector(mut num: ::core::ffi::c_int) {
     count = (*sub).numlines as ::core::ffi::c_int;
     line = segs.offset((*sub).firstline as isize) as *mut seg_t;
     if (*frontsector).floorheight < viewz {
-        floorplane = R_FindPlane(
+        GAME.r_plane.floorplane = R_FindPlane(
             (*frontsector).floorheight,
             (*frontsector).floorpic as ::core::ffi::c_int,
             (*frontsector).lightlevel as ::core::ffi::c_int,
         );
     } else {
-        floorplane = ::core::ptr::null_mut::<visplane_t>();
+        GAME.r_plane.floorplane = ::core::ptr::null_mut::<visplane_t>();
     }
     if (*frontsector).ceilingheight > viewz
         || (*frontsector).ceilingpic as ::core::ffi::c_int == skyflatnum
     {
-        ceilingplane = R_FindPlane(
+        GAME.r_plane.ceilingplane = R_FindPlane(
             (*frontsector).ceilingheight,
             (*frontsector).ceilingpic as ::core::ffi::c_int,
             (*frontsector).lightlevel as ::core::ffi::c_int,
         );
     } else {
-        ceilingplane = ::core::ptr::null_mut::<visplane_t>();
+        GAME.r_plane.ceilingplane = ::core::ptr::null_mut::<visplane_t>();
     }
     R_AddSprites(frontsector);
     loop {

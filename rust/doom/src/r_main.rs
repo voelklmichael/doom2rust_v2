@@ -5,7 +5,7 @@ use crate::src::p_setup::{nodes, numnodes, subsectors};
 use crate::src::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
 use crate::src::r_data::{R_InitData, colormaps};
 use crate::src::r_draw::{R_DrawColumn, R_DrawColumnLow, R_DrawFuzzColumn, R_DrawFuzzColumnLow, R_DrawSpan, R_DrawSpanLow, R_DrawTranslatedColumn, R_DrawTranslatedColumnLow, R_InitBuffer, R_InitTranslationTables, scaledviewwidth, viewheight, viewwidth};
-use crate::src::r_plane::{R_ClearPlanes, R_DrawPlanes, R_InitPlanes, distscale, yslope};
+use crate::src::r_plane::{R_ClearPlanes, R_DrawPlanes, R_InitPlanes};
 use crate::src::r_segs::{rw_distance, rw_normalangle, walllights};
 use crate::src::r_sky::{R_InitSkyMap};
 use crate::src::r_things::{R_ClearSprites, R_DrawMasked, pspriteiscale, pspritescale, screenheightarray};
@@ -45,6 +45,7 @@ use crate::types::{
     subsector_t,
     true_0,
 };
+use crate::src::game::GAME;
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
@@ -508,7 +509,7 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize() {
         dy = (((i - viewheight / 2 as ::core::ffi::c_int) << FRACBITS)
             + FRACUNIT / 2 as ::core::ffi::c_int) as fixed_t;
         dy = abs(dy as ::core::ffi::c_int) as fixed_t;
-        yslope[i as usize] = FixedDiv(
+        GAME.r_plane.yslope[i as usize] = FixedDiv(
             ((viewwidth as fixed_t) << detailshift) / 2 as fixed_t * FRACUNIT,
             dy,
         );
@@ -520,7 +521,7 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize() {
             *finecosine.offset((xtoviewangle[i as usize] >> ANGLETOFINESHIFT) as isize)
                 as ::core::ffi::c_int,
         ) as fixed_t;
-        distscale[i as usize] = FixedDiv(FRACUNIT, cosadj);
+        GAME.r_plane.distscale[i as usize] = FixedDiv(FRACUNIT, cosadj);
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;
