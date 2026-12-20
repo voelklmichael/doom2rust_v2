@@ -5,7 +5,6 @@ use crate::src::d_main::{D_StartTitle, devparm};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot, consoleplayer, demoplayback, gamestate, netgame, players, testcontrols, usergame};
 use crate::src::hu_stuff::{chat_on, hu_font, message_dontfuckwithme};
-use crate::src::i_input::{vanilla_keyboard_mapping};
 use crate::src::i_system::{I_Error, I_Quit};
 use crate::src::i_timer::{I_GetTime, I_WaitVBL};
 use crate::src::i_video::{I_SetPalette, usegamma};
@@ -1731,7 +1730,7 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
                 }
             }
             _ => {
-                if vanilla_keyboard_mapping != 0 {
+                if GAME.i_input.vanilla_keyboard_mapping != 0 {
                     ch = key;
                 }
                 ch = ({
