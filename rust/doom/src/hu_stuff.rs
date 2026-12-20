@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::hu_lib::{HUlib_addCharToTextLine, HUlib_addMessageToSText, HUlib_drawIText, HUlib_drawSText, HUlib_drawTextLine, HUlib_eraseIText, HUlib_eraseSText, HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText, HUlib_resetIText};
-use crate::src::m_misc::{M_StringCopy};
+
 use crate::src::s_sound::{S_StartSound};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::{GameState};

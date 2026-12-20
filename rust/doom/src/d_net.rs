@@ -4,7 +4,7 @@ use crate::src::d_main::{D_DoAdvanceDemo, D_ProcessEvents};
 use crate::src::g_game::{G_BuildTiccmd, G_CheckDemoStatus, G_Ticker};
 use crate::src::m_argv::{M_CheckParm};
 use crate::src::m_menu::{M_Ticker};
-use crate::src::m_misc::{M_StringCopy};
+
 use crate::src::w_checksum::{W_Checksum};
 use crate::src::w_wad::{W_CheckNumForName};
 use crate::src::game::{GameState};

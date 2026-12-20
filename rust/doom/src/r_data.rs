@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::i_system::{I_ConsoleStdout, I_Error};
-use crate::src::m_misc::{M_StringCopy};
+
 use crate::src::p_mobj::{P_MobjThinker};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_CheckNumForName, W_GetNumForName, W_LumpLength, W_LumpNameHash, W_ReleaseLumpName};
 use crate::src::z_zone::{Z_ChangeTag2, Z_Free, Z_Malloc};
@@ -87,12 +87,7 @@ pub unsafe extern "C" fn R_GenerateComposite(g: &mut GameState, mut texnum: ::co
         i += 1;
         patch = patch.offset(1);
     }
-    Z_ChangeTag2(g, 
-        block as *mut ::core::ffi::c_void,
-        PU_CACHE as ::core::ffi::c_int,
-        b"r_data.c\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        286 as ::core::ffi::c_int,
-    );
+    Z_ChangeTag2(g, block as *mut ::core::ffi::c_void, PU_CACHE as ::core::ffi::c_int, "r_data.c", 286 as ::core::ffi::c_int);
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_GenerateLookup(g: &mut GameState, mut texnum: ::core::ffi::c_int) {

@@ -1339,14 +1339,8 @@ pub unsafe extern "C" fn SHA1_UpdateInt32(
     buf[3 as ::core::ffi::c_int as usize] = (val & 0xff as ::core::ffi::c_uint) as byte;
     SHA1_Update(context, &raw mut buf as *mut byte, 4 as size_t);
 }
-#[no_mangle]
-pub unsafe extern "C" fn SHA1_UpdateString(
-    mut context: *mut sha1_context_t,
-    mut str: *mut ::core::ffi::c_char,
-) {
-    SHA1_Update(
-        context,
-        str as *mut byte,
-        crate::src::cstr::strlen(str).wrapping_add(1 as size_t),
-    );
+pub unsafe fn SHA1_UpdateString(context: *mut sha1_context_t, str: &str) {
+    let mut bytes = str.as_bytes().to_vec();
+    bytes.push(0);
+    SHA1_Update(context, bytes.as_mut_ptr(), bytes.len() as size_t);
 }

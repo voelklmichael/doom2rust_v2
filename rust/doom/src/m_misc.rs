@@ -43,24 +43,6 @@ pub fn M_ExtractFileBase(path: &str, dest: &mut [::core::ffi::c_char; 8]) {
         length += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn M_StringCopy(
-    mut dest: *mut ::core::ffi::c_char,
-    mut src: *const ::core::ffi::c_char,
-    mut dest_size: size_t,
-) -> boolean {
-    let mut len: size_t = 0;
-    if dest_size >= 1 as size_t {
-        *dest.offset(dest_size.wrapping_sub(1 as size_t) as isize) =
-            '\0' as i32 as ::core::ffi::c_char;
-        crate::src::cstr::strncpy(dest, src, dest_size.wrapping_sub(1 as size_t));
-    } else {
-        return false_0 as boolean;
-    }
-    len = crate::src::cstr::strlen(dest);
-    return (*src.offset(len as isize) as ::core::ffi::c_int == '\0' as i32) as ::core::ffi::c_int
-        as boolean;
-}
 
 /// snprintf into a C buffer from an already formatted Rust string (truncating, NUL-terminated).
 /// Returns the untruncated length, like snprintf.

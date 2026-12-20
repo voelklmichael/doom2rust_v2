@@ -250,12 +250,7 @@ pub unsafe extern "C" fn W_CacheLumpNum(g: &mut GameState,
         result = (*(*lump).wad_file).mapped.offset((*lump).position as isize);
     } else if !(*lump).cache.is_null() {
         result = (*lump).cache as *mut byte;
-        Z_ChangeTag2(g, 
-            (*lump).cache,
-            tag,
-            b"w_wad.c\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            410 as ::core::ffi::c_int,
-        );
+        Z_ChangeTag2(g, (*lump).cache, tag, "w_wad.c", 410 as ::core::ffi::c_int);
     } else {
         (*lump).cache = Z_Malloc(g.alias(), 
             W_LumpLength(g, lumpnum as ::core::ffi::c_uint),
@@ -281,12 +276,7 @@ pub unsafe extern "C" fn W_ReleaseLumpNum(g: &mut GameState, mut lumpnum: ::core
     }
     lump = g.w_wad.lumpinfo.offset(lumpnum as isize) as *mut lumpinfo_t;
     if (*(*lump).wad_file).mapped.is_null() {
-        Z_ChangeTag2(g, 
-            (*lump).cache,
-            PU_CACHE as ::core::ffi::c_int,
-            b"w_wad.c\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            461 as ::core::ffi::c_int,
-        );
+        Z_ChangeTag2(g, (*lump).cache, PU_CACHE as ::core::ffi::c_int, "w_wad.c", 461 as ::core::ffi::c_int);
     }
 }
 pub unsafe fn W_ReleaseLumpName(g: &mut GameState, name: &str) {
