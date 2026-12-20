@@ -384,10 +384,6 @@ pub unsafe extern "C" fn S_ChangeMusic(g: &mut GameState,
     g.s_sound.mus_playing = music;
 }
 #[no_mangle]
-pub unsafe extern "C" fn S_MusicPlaying(g: &mut GameState) -> boolean {
-    return I_MusicIsPlaying(g);
-}
-#[no_mangle]
 pub unsafe extern "C" fn S_StopMusic(g: &mut GameState) {
     if !g.s_sound.mus_playing.is_null() {
         if g.s_sound.mus_paused != 0 {

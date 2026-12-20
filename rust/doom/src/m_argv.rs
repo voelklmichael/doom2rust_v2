@@ -22,10 +22,6 @@ pub fn M_CheckParm(g: &mut GameState, check: &str) -> ::core::ffi::c_int {
 /// Response files (`@file`) are not supported in this port (same as the C port, where
 /// LoadResponseFile was a stub).
 pub fn M_FindResponseFile(_g: &mut GameState) {}
-pub fn M_GetExecutableName(g: &GameState) -> &str {
-    let a = g.m_argv.args[0].as_str();
-    a.rsplit('/').next().unwrap_or(a)
-}
 
 pub struct MArgvState {
     pub myargc: ::core::ffi::c_int,

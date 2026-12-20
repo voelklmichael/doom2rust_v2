@@ -108,9 +108,6 @@ pub fn D_FindIWAD(g: &mut GameState, mask: ::core::ffi::c_int, mission: &mut Gam
 pub fn D_SaveGameIWADName(gamemission: GameMission_t) -> &'static str {
     IWADS.iter().find(|w| w.mission == gamemission).map_or("unknown.wad", |w| w.name)
 }
-pub fn D_SuggestIWADName(mission: GameMission_t, mode: GameMode_t) -> &'static str {
-    IWADS.iter().find(|w| w.mission == mission && w.mode == mode).map_or("unknown.wad", |w| w.name)
-}
 pub fn D_SuggestGameName(mission: GameMission_t, mode: GameMode_t) -> &'static str {
     IWADS
         .iter()

@@ -85,30 +85,6 @@ pub unsafe extern "C" fn NetUpdate(g: &mut GameState) {
         i += 1;
     }
 }
-unsafe extern "C" fn D_Disconnected(g: &mut GameState) {
-    if g.dummy.drone != 0 {
-        I_Error(g, &::std::format!("Disconnected from server in drone mode."));
-    }
-    ::std::print!("Disconnected from server.\n");
-}
-#[no_mangle]
-pub unsafe extern "C" fn D_ReceiveTic(g: &mut GameState, mut ticcmds: *mut ticcmd_t, mut players_mask: *mut boolean) {
-    let mut i: ::core::ffi::c_int = 0;
-    if ticcmds.is_null() && players_mask.is_null() {
-        D_Disconnected(g);
-        return;
-    }
-    i = 0 as ::core::ffi::c_int;
-    while i < NET_MAXPLAYERS {
-        if !(g.dummy.drone == 0 && i == g.d_loop.localplayer) {
-            g.d_loop.ticdata[(g.d_loop.recvtic % BACKUPTICS) as usize].cmds[i as usize] = *ticcmds.offset(i as isize);
-            g.d_loop.ticdata[(g.d_loop.recvtic % BACKUPTICS) as usize].ingame[i as usize] =
-                *players_mask.offset(i as isize);
-        }
-        i += 1;
-    }
-    g.d_loop.recvtic += 1;
-}
 #[no_mangle]
 pub unsafe extern "C" fn D_StartGameLoop(g: &mut GameState) {
     g.d_loop.lasttime = GetAdjustedTime(g) / g.d_loop.ticdup;

@@ -29,12 +29,6 @@ pub unsafe extern "C" fn W_OpenFile(g: &mut GameState, mut path: *mut ::core::ff
     return result;
 }
 #[no_mangle]
-pub unsafe extern "C" fn W_CloseFile(g: &mut GameState, mut wad: *mut wad_file_t) {
-    (*(*wad).file_class)
-        .CloseFile
-        .expect("non-null function pointer")(g, wad);
-}
-#[no_mangle]
 pub unsafe extern "C" fn W_Read(g: &mut GameState, 
     mut wad: *mut wad_file_t,
     mut offset: ::core::ffi::c_uint,

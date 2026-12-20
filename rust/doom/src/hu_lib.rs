@@ -5,8 +5,6 @@ use crate::src::game::{GameState};
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 0x7f as ::core::ffi::c_int;
 #[no_mangle]
-pub unsafe extern "C" fn HUlib_init() {}
-#[no_mangle]
 pub unsafe extern "C" fn HUlib_clearTextLine(mut t: *mut hu_textline_t) {
     (*t).len = 0 as ::core::ffi::c_int;
     (*t).l[0 as ::core::ffi::c_int as usize] = 0 as ::core::ffi::c_char;
@@ -248,27 +246,9 @@ pub unsafe extern "C" fn HUlib_delCharFromIText(mut it: *mut hu_itext_t) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn HUlib_eraseLineFromIText(mut it: *mut hu_itext_t) {
-    while (*it).lm != (*it).l.len {
-        HUlib_delCharFromTextLine(&raw mut (*it).l);
-    }
-}
-#[no_mangle]
 pub unsafe extern "C" fn HUlib_resetIText(mut it: *mut hu_itext_t) {
     (*it).lm = 0 as ::core::ffi::c_int;
     HUlib_clearTextLine(&raw mut (*it).l);
-}
-#[no_mangle]
-pub unsafe extern "C" fn HUlib_addPrefixToIText(
-    mut it: *mut hu_itext_t,
-    mut str: *mut ::core::ffi::c_char,
-) {
-    while *str != 0 {
-        let fresh3 = str;
-        str = str.offset(1);
-        HUlib_addCharToTextLine(&raw mut (*it).l, *fresh3);
-    }
-    (*it).lm = (*it).l.len;
 }
 #[no_mangle]
 pub unsafe extern "C" fn HUlib_keyInIText(
