@@ -34,6 +34,7 @@ use crate::src::i_timer::ITimerState;
 use crate::src::m_config::MConfigState;
 use crate::src::p_maputl::PMaputlState;
 use crate::src::p_plats::PPlatsState;
+use crate::src::p_switch::PSwitchState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -70,6 +71,7 @@ pub struct GameState {
     pub m_config: MConfigState,
     pub p_maputl: PMaputlState,
     pub p_plats: PPlatsState,
+    pub p_switch: PSwitchState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -108,6 +110,7 @@ impl GameState {
             m_config: MConfigState::new(),
             p_maputl: PMaputlState::new(),
             p_plats: PPlatsState::new(),
+            p_switch: PSwitchState::new(),
         }
     }
 }

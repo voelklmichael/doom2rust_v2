@@ -11,232 +11,7 @@ use crate::src::p_setup::{sides};
 use crate::src::p_spec::{EV_DoDonut};
 use crate::src::r_data::{R_TextureNumForName};
 use crate::src::s_sound::{S_StartSound};
-#[no_mangle]
-pub static mut alphSwitchList: [switchlist_t; 41] = unsafe {
-    [
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1BRCOM\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2BRCOM\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1BRN1\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2BRN1\0\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1BRN2\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2BRN2\0\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1BRNGN\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2BRNGN\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1BROWN\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2BROWN\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1COMM\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2COMM\0\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1COMP\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2COMP\0\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1DIRT\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2DIRT\0\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1EXIT\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2EXIT\0\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1GRAY\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2GRAY\0\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1GRAY1\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2GRAY1\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1METAL\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2METAL\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1PIPE\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2PIPE\0\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1SLAD\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2SLAD\0\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1STARG\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2STARG\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1STON1\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2STON1\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1STON2\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2STON2\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1STONE\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2STONE\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1STRTN\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2STRTN\0"),
-            episode: 1 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1BLUE\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2BLUE\0\0"),
-            episode: 2 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1CMT\0\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2CMT\0\0\0"),
-            episode: 2 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1GARG\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2GARG\0\0"),
-            episode: 2 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1GSTON\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2GSTON\0"),
-            episode: 2 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1HOT\0\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2HOT\0\0\0"),
-            episode: 2 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1LION\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2LION\0\0"),
-            episode: 2 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1SATYR\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2SATYR\0"),
-            episode: 2 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1SKIN\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2SKIN\0\0"),
-            episode: 2 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1VINE\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2VINE\0\0"),
-            episode: 2 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1WOOD\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2WOOD\0\0"),
-            episode: 2 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1PANEL\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2PANEL\0"),
-            episode: 3 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1ROCK\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2ROCK\0\0"),
-            episode: 3 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1MET2\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2MET2\0\0"),
-            episode: 3 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1WDMET\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2WDMET\0"),
-            episode: 3 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1BRIK\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2BRIK\0\0"),
-            episode: 3 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1MOD1\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2MOD1\0\0"),
-            episode: 3 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1ZIM\0\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2ZIM\0\0\0"),
-            episode: 3 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1STON6\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2STON6\0"),
-            episode: 3 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1TEK\0\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2TEK\0\0\0"),
-            episode: 3 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1MARB\0\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2MARB\0\0"),
-            episode: 3 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1SKULL\0"),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2SKULL\0"),
-            episode: 3 as ::core::ffi::c_short,
-        },
-        switchlist_t {
-            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
-                *b"\0\0\0\0\0\0\0\0\0",
-            ),
-            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
-                *b"\0\0\0\0\0\0\0\0\0",
-            ),
-            episode: 0 as ::core::ffi::c_short,
-        },
-    ]
-};
-#[no_mangle]
-pub static mut switchlist: [::core::ffi::c_int; 100] = [0; 100];
-#[no_mangle]
-pub static mut numswitches: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut buttonlist: [button_t; 16] = [button_t {
-    line: ::core::ptr::null::<line_t>() as *mut line_t,
-    where_0: top,
-    btexture: 0,
-    btimer: 0,
-    soundorg: ::core::ptr::null::<degenmobj_t>() as *mut degenmobj_t,
-}; 16];
+use crate::src::game::GAME;
 #[no_mangle]
 pub unsafe extern "C" fn P_InitSwitchList() {
     let mut i: ::core::ffi::c_int = 0;
@@ -255,22 +30,22 @@ pub unsafe extern "C" fn P_InitSwitchList() {
     index = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < MAXSWITCHES {
-        if alphSwitchList[i as usize].episode == 0 {
-            numswitches = index / 2 as ::core::ffi::c_int;
-            switchlist[index as usize] = -(1 as ::core::ffi::c_int);
+        if GAME.p_switch.alphSwitchList[i as usize].episode == 0 {
+            GAME.p_switch.numswitches = index / 2 as ::core::ffi::c_int;
+            GAME.p_switch.switchlist[index as usize] = -(1 as ::core::ffi::c_int);
             break;
         } else {
-            if alphSwitchList[i as usize].episode as ::core::ffi::c_int <= episode {
+            if GAME.p_switch.alphSwitchList[i as usize].episode as ::core::ffi::c_int <= episode {
                 let fresh0 = index;
                 index = index + 1;
-                switchlist[fresh0 as usize] = R_TextureNumForName(
-                    &raw mut (*(&raw mut alphSwitchList as *mut switchlist_t).offset(i as isize))
+                GAME.p_switch.switchlist[fresh0 as usize] = R_TextureNumForName(
+                    &raw mut (*(&raw mut GAME.p_switch.alphSwitchList as *mut switchlist_t).offset(i as isize))
                         .name1 as *mut ::core::ffi::c_char,
                 );
                 let fresh1 = index;
                 index = index + 1;
-                switchlist[fresh1 as usize] = R_TextureNumForName(
-                    &raw mut (*(&raw mut alphSwitchList as *mut switchlist_t).offset(i as isize))
+                GAME.p_switch.switchlist[fresh1 as usize] = R_TextureNumForName(
+                    &raw mut (*(&raw mut GAME.p_switch.alphSwitchList as *mut switchlist_t).offset(i as isize))
                         .name2 as *mut ::core::ffi::c_char,
                 );
             }
@@ -288,19 +63,19 @@ pub unsafe extern "C" fn P_StartButton(
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXBUTTONS {
-        if buttonlist[i as usize].btimer != 0 && buttonlist[i as usize].line == line {
+        if GAME.p_switch.buttonlist[i as usize].btimer != 0 && GAME.p_switch.buttonlist[i as usize].line == line {
             return;
         }
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;
     while i < MAXBUTTONS {
-        if buttonlist[i as usize].btimer == 0 {
-            buttonlist[i as usize].line = line;
-            buttonlist[i as usize].where_0 = w;
-            buttonlist[i as usize].btexture = texture;
-            buttonlist[i as usize].btimer = time;
-            buttonlist[i as usize].soundorg = &raw mut (*(*line).frontsector).soundorg;
+        if GAME.p_switch.buttonlist[i as usize].btimer == 0 {
+            GAME.p_switch.buttonlist[i as usize].line = line;
+            GAME.p_switch.buttonlist[i as usize].where_0 = w;
+            GAME.p_switch.buttonlist[i as usize].btexture = texture;
+            GAME.p_switch.buttonlist[i as usize].btimer = time;
+            GAME.p_switch.buttonlist[i as usize].soundorg = &raw mut (*(*line).frontsector).soundorg;
             return;
         }
         i += 1;
@@ -334,41 +109,41 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(
         sound = sfx_swtchx as ::core::ffi::c_int;
     }
     i = 0 as ::core::ffi::c_int;
-    while i < numswitches * 2 as ::core::ffi::c_int {
-        if switchlist[i as usize] == texTop {
+    while i < GAME.p_switch.numswitches * 2 as ::core::ffi::c_int {
+        if GAME.p_switch.switchlist[i as usize] == texTop {
             S_StartSound(
-                (*(&raw mut buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
+                (*(&raw mut GAME.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
                 sound,
             );
             (*sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                 .toptexture =
-                switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
+                GAME.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
             if useAgain != 0 {
-                P_StartButton(line, top, switchlist[i as usize], BUTTONTIME);
+                P_StartButton(line, top, GAME.p_switch.switchlist[i as usize], BUTTONTIME);
             }
             return;
-        } else if switchlist[i as usize] == texMid {
+        } else if GAME.p_switch.switchlist[i as usize] == texMid {
             S_StartSound(
-                (*(&raw mut buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
+                (*(&raw mut GAME.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
                 sound,
             );
             (*sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                 .midtexture =
-                switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
+                GAME.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
             if useAgain != 0 {
-                P_StartButton(line, middle, switchlist[i as usize], BUTTONTIME);
+                P_StartButton(line, middle, GAME.p_switch.switchlist[i as usize], BUTTONTIME);
             }
             return;
-        } else if switchlist[i as usize] == texBot {
+        } else if GAME.p_switch.switchlist[i as usize] == texBot {
             S_StartSound(
-                (*(&raw mut buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
+                (*(&raw mut GAME.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
                 sound,
             );
             (*sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                 .bottomtexture =
-                switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
+                GAME.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
             if useAgain != 0 {
-                P_StartButton(line, bottom, switchlist[i as usize], BUTTONTIME);
+                P_StartButton(line, bottom, GAME.p_switch.switchlist[i as usize], BUTTONTIME);
             }
             return;
         }
@@ -811,4 +586,239 @@ pub unsafe extern "C" fn P_UseSpecialLine(
         _ => {}
     }
     return true_0 as boolean;
+}
+
+pub struct PSwitchState {
+    pub alphSwitchList: [switchlist_t; 41],
+    pub switchlist: [::core::ffi::c_int; 100],
+    pub numswitches: ::core::ffi::c_int,
+    pub buttonlist: [button_t; 16],
+}
+impl PSwitchState {
+    pub const fn new() -> Self {
+        Self {
+            alphSwitchList: unsafe {
+    [
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1BRCOM\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2BRCOM\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1BRN1\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2BRN1\0\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1BRN2\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2BRN2\0\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1BRNGN\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2BRNGN\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1BROWN\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2BROWN\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1COMM\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2COMM\0\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1COMP\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2COMP\0\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1DIRT\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2DIRT\0\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1EXIT\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2EXIT\0\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1GRAY\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2GRAY\0\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1GRAY1\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2GRAY1\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1METAL\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2METAL\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1PIPE\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2PIPE\0\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1SLAD\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2SLAD\0\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1STARG\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2STARG\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1STON1\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2STON1\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1STON2\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2STON2\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1STONE\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2STONE\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1STRTN\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2STRTN\0"),
+            episode: 1 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1BLUE\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2BLUE\0\0"),
+            episode: 2 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1CMT\0\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2CMT\0\0\0"),
+            episode: 2 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1GARG\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2GARG\0\0"),
+            episode: 2 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1GSTON\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2GSTON\0"),
+            episode: 2 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1HOT\0\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2HOT\0\0\0"),
+            episode: 2 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1LION\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2LION\0\0"),
+            episode: 2 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1SATYR\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2SATYR\0"),
+            episode: 2 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1SKIN\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2SKIN\0\0"),
+            episode: 2 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1VINE\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2VINE\0\0"),
+            episode: 2 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1WOOD\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2WOOD\0\0"),
+            episode: 2 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1PANEL\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2PANEL\0"),
+            episode: 3 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1ROCK\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2ROCK\0\0"),
+            episode: 3 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1MET2\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2MET2\0\0"),
+            episode: 3 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1WDMET\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2WDMET\0"),
+            episode: 3 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1BRIK\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2BRIK\0\0"),
+            episode: 3 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1MOD1\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2MOD1\0\0"),
+            episode: 3 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1ZIM\0\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2ZIM\0\0\0"),
+            episode: 3 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1STON6\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2STON6\0"),
+            episode: 3 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1TEK\0\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2TEK\0\0\0"),
+            episode: 3 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1MARB\0\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2MARB\0\0"),
+            episode: 3 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW1SKULL\0"),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(*b"SW2SKULL\0"),
+            episode: 3 as ::core::ffi::c_short,
+        },
+        switchlist_t {
+            name1: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
+                *b"\0\0\0\0\0\0\0\0\0",
+            ),
+            name2: ::core::mem::transmute::<[u8; 9], [::core::ffi::c_char; 9]>(
+                *b"\0\0\0\0\0\0\0\0\0",
+            ),
+            episode: 0 as ::core::ffi::c_short,
+        },
+    ]
+},
+            switchlist: [0; 100],
+            numswitches: 0,
+            buttonlist: [button_t {
+    line: ::core::ptr::null::<line_t>() as *mut line_t,
+    where_0: top,
+    btexture: 0,
+    btimer: 0,
+    soundorg: ::core::ptr::null::<degenmobj_t>() as *mut degenmobj_t,
+}; 16],
+        }
+    }
 }
