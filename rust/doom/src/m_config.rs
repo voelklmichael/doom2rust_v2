@@ -93,23 +93,17 @@ pub unsafe extern "C" fn M_SaveDefaultsAlternate(g: &mut GameState,
 #[no_mangle]
 pub unsafe extern "C" fn M_LoadDefaults(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    i = M_CheckParmWithArgs(g, 
-        b"-config\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    i = M_CheckParmWithArgs(g, "-config", 1 as ::core::ffi::c_int);
     if i != 0 {
-        g.m_config.doom_defaults.filename = *g.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize);
+        g.m_config.doom_defaults.filename = g.m_argv.arg((i + 1 as ::core::ffi::c_int));
         ::std::print!("\tdefault file: {}\n", ::std::ffi::CStr::from_ptr(g.m_config.doom_defaults.filename).to_string_lossy());
     } else {
         g.m_config.doom_defaults.filename = M_StringJoin(g.alias(), &[(g.m_config.configdir) as *const ::core::ffi::c_char, g.m_config.default_main_config]);
     }
     ::std::print!("saving config in {}\n", ::std::ffi::CStr::from_ptr(g.m_config.doom_defaults.filename).to_string_lossy());
-    i = M_CheckParmWithArgs(g, 
-        b"-extraconfig\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    i = M_CheckParmWithArgs(g, "-extraconfig", 1 as ::core::ffi::c_int);
     if i != 0 {
-        g.m_config.extra_defaults.filename = *g.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize);
+        g.m_config.extra_defaults.filename = g.m_argv.arg((i + 1 as ::core::ffi::c_int));
         ::std::print!(" extra configuration file: {}\n", ::std::ffi::CStr::from_ptr(g.m_config.extra_defaults.filename).to_string_lossy());
     } else {
         g.m_config.extra_defaults.filename = M_StringJoin(g.alias(), &[(g.m_config.configdir) as *const ::core::ffi::c_char, g.m_config.default_extra_config]);

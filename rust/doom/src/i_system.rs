@@ -44,12 +44,9 @@ pub unsafe extern "C" fn I_ZoneBase(g: &mut GameState, mut size: *mut ::core::ff
     let mut min_ram: ::core::ffi::c_int = 0;
     let mut default_ram: ::core::ffi::c_int = 0;
     let mut p: ::core::ffi::c_int = 0;
-    p = M_CheckParmWithArgs(g, 
-        b"-mb\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    p = M_CheckParmWithArgs(g, "-mb", 1 as ::core::ffi::c_int);
     if p > 0 as ::core::ffi::c_int {
-        default_ram = crate::src::cstr::atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+        default_ram = crate::src::cstr::atoi(g.m_argv.arg((p + 1 as ::core::ffi::c_int)));
         min_ram = default_ram;
     } else {
         default_ram = DEFAULT_RAM;
@@ -134,9 +131,7 @@ pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
             }
             entry = (*entry).next;
         }
-        let exit_gui_popup = crate::src::m_argv::M_ParmExists(g, 
-            b"-nogui\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        ) == 0;
+        let exit_gui_popup = crate::src::m_argv::M_ParmExists(g, "-nogui") == 0;
         if exit_gui_popup && I_ConsoleStdout() == 0 {
             // C truncated the popup text to the 512 byte msgbuf.
             let mut end = msg.len().min(511);
@@ -173,26 +168,23 @@ pub unsafe extern "C" fn I_GetMemoryValue(g: &mut GameState,
         let mut val: ::core::ffi::c_int = 0;
         firsttime = false_0 as boolean;
         i = 0 as ::core::ffi::c_int;
-        p = M_CheckParmWithArgs(g, 
-            b"-setmem\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            1 as ::core::ffi::c_int,
-        );
+        p = M_CheckParmWithArgs(g, "-setmem", 1 as ::core::ffi::c_int);
         if p > 0 as ::core::ffi::c_int {
             if crate::src::cstr::strcasecmp(
-                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
                 b"dos622\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
             {
                 dos_mem_dump = &raw const mem_dump_dos622 as *const ::core::ffi::c_uchar;
             }
             if crate::src::cstr::strcasecmp(
-                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
                 b"dos71\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
             {
                 dos_mem_dump = &raw const g.i_system.mem_dump_win98 as *const ::core::ffi::c_uchar;
             } else if crate::src::cstr::strcasecmp(
-                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
                 b"dosbox\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
             {
@@ -202,13 +194,13 @@ pub unsafe extern "C" fn I_GetMemoryValue(g: &mut GameState,
                 while i < DOS_MEM_DUMP_SIZE {
                     p += 1;
                     if p >= g.m_argv.myargc
-                        || *(*g.m_argv.myargv.offset(p as isize)).offset(0 as ::core::ffi::c_int as isize)
+                        || *(g.m_argv.arg(p)).offset(0 as ::core::ffi::c_int as isize)
                             as ::core::ffi::c_int
                             == '-' as i32
                     {
                         break;
                     }
-                    M_StrToInt(*g.m_argv.myargv.offset(p as isize), &raw mut val);
+                    M_StrToInt(g.m_argv.arg(p), &raw mut val);
                     let fresh0 = i;
                     i = i + 1;
                     g.i_system.mem_dump_custom[fresh0 as usize] = val as ::core::ffi::c_uchar;

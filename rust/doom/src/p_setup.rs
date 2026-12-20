@@ -693,10 +693,7 @@ unsafe extern "C" fn PadRejectArray(g: &mut GameState, mut array: *mut byte, mut
     }
     if len as usize > ::core::mem::size_of::<[::core::ffi::c_uint; 4]>() as usize {
         ::std::eprint!("PadRejectArray: REJECT lump too short to pad! ({} > {})\n", len, ::core::mem::size_of::<[::core::ffi::c_uint; 4]>() as ::core::ffi::c_int);
-        if M_CheckParm(g, 
-            b"-reject_pad_with_ff\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        ) != 0
+        if M_CheckParm(g, "-reject_pad_with_ff") != 0
         {
             padvalue = 0xff as ::core::ffi::c_uint;
         } else {

@@ -152,12 +152,9 @@ pub unsafe extern "C" fn D_FindIWAD(g: &mut GameState,
     let mut iwadfile: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     let mut iwadparm: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
-    iwadparm = M_CheckParmWithArgs(g, 
-        b"-iwad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    iwadparm = M_CheckParmWithArgs(g, "-iwad", 1 as ::core::ffi::c_int);
     if iwadparm != 0 {
-        iwadfile = *g.m_argv.myargv.offset((iwadparm + 1 as ::core::ffi::c_int) as isize);
+        iwadfile = g.m_argv.arg((iwadparm + 1 as ::core::ffi::c_int));
         result = D_FindWADByName(g, iwadfile);
         if result.is_null() {
             I_Error(g, &::std::format!("IWAD file '{}' not found!", ::std::ffi::CStr::from_ptr(iwadfile).to_string_lossy()));

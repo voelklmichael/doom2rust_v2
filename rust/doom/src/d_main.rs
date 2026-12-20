@@ -617,12 +617,9 @@ pub unsafe extern "C" fn D_IdentifyVersion(g: &mut GameState) {
     } else {
         let mut p: ::core::ffi::c_int = 0;
         g.doomstat.gamemode = commercial;
-        p = M_CheckParmWithArgs(g, 
-            b"-pack\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            1 as ::core::ffi::c_int,
-        );
+        p = M_CheckParmWithArgs(g, "-pack", 1 as ::core::ffi::c_int);
         if p > 0 as ::core::ffi::c_int {
-            SetMissionForPackName(g.alias(), *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+            SetMissionForPackName(g.alias(), g.m_argv.arg((p + 1 as ::core::ffi::c_int)));
         }
     };
 }
@@ -775,15 +772,12 @@ pub unsafe extern "C" fn PrintDehackedBanners(g: &mut GameState) {
 unsafe extern "C" fn InitGameVersion(g: &mut GameState) {
     let mut p: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
-    p = M_CheckParmWithArgs(g, 
-        b"-gameversion\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    p = M_CheckParmWithArgs(g, "-gameversion", 1 as ::core::ffi::c_int);
     if p != 0 {
         i = 0 as ::core::ffi::c_int;
         while !g.d_main.gameversions[i as usize].description.is_null() {
             if crate::src::cstr::strcmp(
-                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
                 g.d_main.gameversions[i as usize].cmdline,
             ) == 0
             {
@@ -800,7 +794,7 @@ unsafe extern "C" fn InitGameVersion(g: &mut GameState) {
                 ::std::print!("\t{} ({})\n", ::std::ffi::CStr::from_ptr(g.d_main.gameversions[i as usize].cmdline).to_string_lossy(), ::std::ffi::CStr::from_ptr(g.d_main.gameversions[i as usize].description).to_string_lossy());
                 i += 1;
             }
-            I_Error(g.alias(), &::std::format!("Unknown game version '{}'", ::std::ffi::CStr::from_ptr(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize)).to_string_lossy()));
+            I_Error(g.alias(), &::std::format!("Unknown game version '{}'", ::std::ffi::CStr::from_ptr(g.m_argv.arg((p + 1 as ::core::ffi::c_int))).to_string_lossy()));
         }
     } else if g.doomstat.gamemission as ::core::ffi::c_uint
         == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -866,10 +860,7 @@ unsafe extern "C" fn D_Endoom(g: &mut GameState) {
     if g.d_main.show_endoom == 0
         || g.d_main.main_loop_started == 0
         || g.i_video.screensaver_mode != 0
-        || M_CheckParm(g, 
-            b"-testcontrols\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char,
-        ) > 0 as ::core::ffi::c_int
+        || M_CheckParm(g, "-testcontrols") > 0 as ::core::ffi::c_int
     {
         return;
     }
@@ -892,28 +883,16 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     I_PrintBanner(PACKAGE_STRING.as_ptr() as *mut ::core::ffi::c_char);
     ::std::print!("Z_Init: Init zone memory allocation daemon. \n");
     Z_Init(g);
-    g.d_main.nomonsters = M_CheckParm(g, 
-        b"-nomonsters\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) as boolean;
-    g.d_main.respawnparm = M_CheckParm(g, 
-        b"-respawn\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) as boolean;
-    g.d_main.fastparm = M_CheckParm(g, 
-        b"-fast\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) as boolean;
-    g.d_main.devparm = M_CheckParm(g, 
-        b"-devparm\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) as boolean;
+    g.d_main.nomonsters = M_CheckParm(g, "-nomonsters") as boolean;
+    g.d_main.respawnparm = M_CheckParm(g, "-respawn") as boolean;
+    g.d_main.fastparm = M_CheckParm(g, "-fast") as boolean;
+    g.d_main.devparm = M_CheckParm(g, "-devparm") as boolean;
     I_DisplayFPSDots(g.d_main.devparm);
-    if M_CheckParm(g, 
-        b"-deathmatch\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) != 0
+    if M_CheckParm(g, "-deathmatch") != 0
     {
         g.g_game.deathmatch = 1 as ::core::ffi::c_int;
     }
-    if M_CheckParm(g, 
-        b"-altdeath\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) != 0
+    if M_CheckParm(g, "-altdeath") != 0
     {
         g.g_game.deathmatch = 2 as ::core::ffi::c_int;
     }
@@ -921,13 +900,11 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         ::std::print!("{}", ::core::ffi::CStr::from_ptr(D_DEVSTR.as_ptr()).to_string_lossy());
     }
     M_SetConfigDir(g, ::core::ptr::null_mut::<::core::ffi::c_char>());
-    p = M_CheckParm(g, 
-        b"-turbo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    );
+    p = M_CheckParm(g, "-turbo");
     if p != 0 {
         let mut scale: ::core::ffi::c_int = 200 as ::core::ffi::c_int;
         if p < g.m_argv.myargc - 1 as ::core::ffi::c_int {
-            scale = crate::src::cstr::atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+            scale = crate::src::cstr::atoi(g.m_argv.arg((p + 1 as ::core::ffi::c_int)));
         }
         if scale < 10 as ::core::ffi::c_int {
             scale = 10 as ::core::ffi::c_int;
@@ -985,29 +962,23 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         g.d_main.bfgedition = true_0 as boolean;
     }
     g.doomstat.modifiedgame = W_ParseCommandLine(g);
-    p = M_CheckParmWithArgs(g, 
-        b"-playdemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    p = M_CheckParmWithArgs(g, "-playdemo", 1 as ::core::ffi::c_int);
     if p == 0 {
-        p = M_CheckParmWithArgs(g, 
-            b"-timedemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            1 as ::core::ffi::c_int,
-        );
+        p = M_CheckParmWithArgs(g, "-timedemo", 1 as ::core::ffi::c_int);
     }
     if p != 0 {
         if M_StringEndsWith(
-            *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+            g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
             b".lmp\0" as *const u8 as *const ::core::ffi::c_char,
         ) != 0
         {
             M_StringCopy(
                 &raw mut file as *mut ::core::ffi::c_char,
-                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
                 ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t,
             );
         } else {
-            crate::src::m_misc::M_snprintf_str(&raw mut file as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t, &::std::format!("{}.lmp", ::std::ffi::CStr::from_ptr(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize)).to_string_lossy()));
+            crate::src::m_misc::M_snprintf_str(&raw mut file as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t, &::std::format!("{}.lmp", ::std::ffi::CStr::from_ptr(g.m_argv.arg((p + 1 as ::core::ffi::c_int))).to_string_lossy()));
         }
         if D_AddFile(g, &raw mut file as *mut ::core::ffi::c_char) != 0 {
             M_StringCopy(
@@ -1020,7 +991,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         } else {
             M_StringCopy(
                 &raw mut demolumpname as *mut ::core::ffi::c_char,
-                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
                 ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t,
             );
         }
@@ -1115,57 +1086,43 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     g.d_main.startepisode = 1 as ::core::ffi::c_int;
     g.d_main.startmap = 1 as ::core::ffi::c_int;
     g.d_main.autostart = false_0 as boolean;
-    p = M_CheckParmWithArgs(g, 
-        b"-skill\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    p = M_CheckParmWithArgs(g, "-skill", 1 as ::core::ffi::c_int);
     if p != 0 {
-        g.d_main.startskill = (*(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize))
+        g.d_main.startskill = (*(g.m_argv.arg((p + 1 as ::core::ffi::c_int)))
             .offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
             - '1' as i32) as skill_t;
         g.d_main.autostart = true_0 as boolean;
     }
-    p = M_CheckParmWithArgs(g, 
-        b"-episode\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    p = M_CheckParmWithArgs(g, "-episode", 1 as ::core::ffi::c_int);
     if p != 0 {
-        g.d_main.startepisode = *(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize))
+        g.d_main.startepisode = *(g.m_argv.arg((p + 1 as ::core::ffi::c_int)))
             .offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
             - '0' as i32;
         g.d_main.startmap = 1 as ::core::ffi::c_int;
         g.d_main.autostart = true_0 as boolean;
     }
     g.g_game.timelimit = 0 as ::core::ffi::c_int;
-    p = M_CheckParmWithArgs(g, 
-        b"-timer\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    p = M_CheckParmWithArgs(g, "-timer", 1 as ::core::ffi::c_int);
     if p != 0 {
-        g.g_game.timelimit = crate::src::cstr::atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+        g.g_game.timelimit = crate::src::cstr::atoi(g.m_argv.arg((p + 1 as ::core::ffi::c_int)));
     }
-    p = M_CheckParm(g, 
-        b"-avg\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    );
+    p = M_CheckParm(g, "-avg");
     if p != 0 {
         g.g_game.timelimit = 20 as ::core::ffi::c_int;
     }
-    p = M_CheckParmWithArgs(g, 
-        b"-warp\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    p = M_CheckParmWithArgs(g, "-warp", 1 as ::core::ffi::c_int);
     if p != 0 {
         if g.doomstat.gamemode as ::core::ffi::c_uint
             == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            g.d_main.startmap = crate::src::cstr::atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+            g.d_main.startmap = crate::src::cstr::atoi(g.m_argv.arg((p + 1 as ::core::ffi::c_int)));
         } else {
-            g.d_main.startepisode = *(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize))
+            g.d_main.startepisode = *(g.m_argv.arg((p + 1 as ::core::ffi::c_int)))
                 .offset(0 as ::core::ffi::c_int as isize)
                 as ::core::ffi::c_int
                 - '0' as i32;
             if (p + 2 as ::core::ffi::c_int) < g.m_argv.myargc {
-                g.d_main.startmap = *(*g.m_argv.myargv.offset((p + 2 as ::core::ffi::c_int) as isize))
+                g.d_main.startmap = *(g.m_argv.arg((p + 2 as ::core::ffi::c_int)))
                     .offset(0 as ::core::ffi::c_int as isize)
                     as ::core::ffi::c_int
                     - '0' as i32;
@@ -1175,21 +1132,16 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         }
         g.d_main.autostart = true_0 as boolean;
     }
-    p = M_CheckParm(g, 
-        b"-testcontrols\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    );
+    p = M_CheckParm(g, "-testcontrols");
     if p > 0 as ::core::ffi::c_int {
         g.d_main.startepisode = 1 as ::core::ffi::c_int;
         g.d_main.startmap = 1 as ::core::ffi::c_int;
         g.d_main.autostart = true_0 as boolean;
         g.g_game.testcontrols = true_0 as boolean;
     }
-    p = M_CheckParmWithArgs(g, 
-        b"-loadgame\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    p = M_CheckParmWithArgs(g, "-loadgame", 1 as ::core::ffi::c_int);
     if p != 0 {
-        g.d_main.startloadgame = crate::src::cstr::atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+        g.d_main.startloadgame = crate::src::cstr::atoi(g.m_argv.arg((p + 1 as ::core::ffi::c_int)));
     } else {
         g.d_main.startloadgame = -(1 as ::core::ffi::c_int);
     }
@@ -1218,10 +1170,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     {
         g.d_main.storedemo = true_0 as boolean;
     }
-    if M_CheckParmWithArgs(g, 
-        b"-statdump\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    ) != 0
+    if M_CheckParmWithArgs(g, "-statdump", 1 as ::core::ffi::c_int) != 0
     {
         I_AtExit(g, 
             Some(StatDump as unsafe extern "C" fn(&mut GameState) -> ()),
@@ -1229,28 +1178,19 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         );
         ::std::print!("External statistics registered.\n");
     }
-    p = M_CheckParmWithArgs(g, 
-        b"-record\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    p = M_CheckParmWithArgs(g, "-record", 1 as ::core::ffi::c_int);
     if p != 0 {
-        G_RecordDemo(g.alias(), *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+        G_RecordDemo(g.alias(), g.m_argv.arg((p + 1 as ::core::ffi::c_int)));
         g.d_main.autostart = true_0 as boolean;
     }
-    p = M_CheckParmWithArgs(g, 
-        b"-playdemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    p = M_CheckParmWithArgs(g, "-playdemo", 1 as ::core::ffi::c_int);
     if p != 0 {
         g.g_game.singledemo = true_0 as boolean;
         G_DeferedPlayDemo(g, &raw mut demolumpname as *mut ::core::ffi::c_char);
         D_DoomLoop(g);
         return;
     }
-    p = M_CheckParmWithArgs(g, 
-        b"-timedemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    p = M_CheckParmWithArgs(g, "-timedemo", 1 as ::core::ffi::c_int);
     if p != 0 {
         G_TimeDemo(g, &raw mut demolumpname as *mut ::core::ffi::c_char);
         D_DoomLoop(g);

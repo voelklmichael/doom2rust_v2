@@ -116,12 +116,9 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
     g.i_video.s_Fb.yres = DOOMGENERIC_RESY as uint32_t;
     g.i_video.s_Fb.xres_virtual = g.i_video.s_Fb.xres;
     g.i_video.s_Fb.yres_virtual = g.i_video.s_Fb.yres;
-    gfxmodeparm = M_CheckParmWithArgs(g, 
-        b"-gfxmode\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    gfxmodeparm = M_CheckParmWithArgs(g, "-gfxmode", 1 as ::core::ffi::c_int);
     if gfxmodeparm != 0 {
-        mode = *g.m_argv.myargv.offset((gfxmodeparm + 1 as ::core::ffi::c_int) as isize);
+        mode = g.m_argv.arg((gfxmodeparm + 1 as ::core::ffi::c_int));
     } else {
         mode = b"rgba8888\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     }
@@ -157,12 +154,9 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
     ::std::print!("I_InitGraphics: framebuffer: x_res: {}, y_res: {}, x_virtual: {}, y_virtual: {}, bpp: {}\n", g.i_video.s_Fb.xres, g.i_video.s_Fb.yres, g.i_video.s_Fb.xres_virtual, g.i_video.s_Fb.yres_virtual, g.i_video.s_Fb.bits_per_pixel);
     ::std::print!("I_InitGraphics: framebuffer: RGBA: {}{}{}{}, red_off: {}, green_off: {}, blue_off: {}, transp_off: {}\n", g.i_video.s_Fb.red.length, g.i_video.s_Fb.green.length, g.i_video.s_Fb.blue.length, g.i_video.s_Fb.transp.length, g.i_video.s_Fb.red.offset, g.i_video.s_Fb.green.offset, g.i_video.s_Fb.blue.offset, g.i_video.s_Fb.transp.offset);
     ::std::print!("I_InitGraphics: DOOM screen size: w x h: {} x {}\n", SCREENWIDTH, SCREENHEIGHT);
-    i = M_CheckParmWithArgs(g, 
-        b"-scaling\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        1 as ::core::ffi::c_int,
-    );
+    i = M_CheckParmWithArgs(g, "-scaling", 1 as ::core::ffi::c_int);
     if i > 0 as ::core::ffi::c_int {
-        i = crate::src::cstr::atoi(*g.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize));
+        i = crate::src::cstr::atoi(g.m_argv.arg((i + 1 as ::core::ffi::c_int)));
         g.i_video.fb_scaling = i;
         ::std::print!("I_InitGraphics: Scaling factor: {}\n", g.i_video.fb_scaling);
     } else {

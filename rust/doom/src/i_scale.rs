@@ -1013,9 +1013,7 @@ unsafe extern "C" fn I_Stretch5x(g: &mut GameState,
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1 as ::core::ffi::c_int;
     }
-    if M_CheckParm(g, 
-        b"-scanline\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    ) > 0 as ::core::ffi::c_int
+    if M_CheckParm(g, "-scanline") > 0 as ::core::ffi::c_int
     {
         screenp = g.i_scale.dest_buffer.offset((2 as ::core::ffi::c_int * g.i_scale.dest_pitch) as isize);
         y = 0 as ::core::ffi::c_int;
