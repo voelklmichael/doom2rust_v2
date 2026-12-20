@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::m_config::{M_BindVariable};
 
 use crate::src::game::{GameState};
 #[no_mangle]
@@ -8,57 +7,6 @@ pub unsafe extern "C" fn I_ShutdownJoystick() {}
 pub unsafe extern "C" fn I_InitJoystick() {}
 #[no_mangle]
 pub unsafe extern "C" fn I_UpdateJoystick() {}
-#[no_mangle]
-pub unsafe extern "C" fn I_BindJoystickVariables(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
-    M_BindVariable(g.alias(), 
-        b"use_joystick\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.i_joystick.usejoystick as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"joystick_index\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.i_joystick.joystick_index as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"joystick_x_axis\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.i_joystick.joystick_x_axis as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"joystick_y_axis\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.i_joystick.joystick_y_axis as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"joystick_strafe_axis\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        &raw mut g.i_joystick.joystick_strafe_axis as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"joystick_x_invert\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        &raw mut g.i_joystick.joystick_x_invert as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"joystick_y_invert\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        &raw mut g.i_joystick.joystick_y_invert as *mut ::core::ffi::c_void,
-    );
-    M_BindVariable(g.alias(), 
-        b"joystick_strafe_invert\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
-        &raw mut g.i_joystick.joystick_strafe_invert as *mut ::core::ffi::c_void,
-    );
-    i = 0 as ::core::ffi::c_int;
-    while i < NUM_VIRTUAL_BUTTONS {
-        let mut name: [::core::ffi::c_char; 32] = [0; 32];
-        crate::src::m_misc::M_snprintf_str(&raw mut name as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 32]>() as size_t, &::std::format!("joystick_physical_button{}", i));
-        M_BindVariable(g.alias(), 
-            &raw mut name as *mut ::core::ffi::c_char,
-            (&raw mut g.i_joystick.joystick_physical_buttons as *mut ::core::ffi::c_int).offset(i as isize)
-                as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void,
-        );
-        i += 1;
-    }
-}
 
 pub struct IJoystickState {
     pub usejoystick: ::core::ffi::c_int,
