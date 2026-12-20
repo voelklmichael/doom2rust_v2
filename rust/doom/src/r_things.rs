@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::doomstat::{modifiedgame};
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::r_main::{R_PointOnSegSide, R_PointToAngle, basecolfunc, centerxfrac, centeryfrac, colfunc, detailshift, extralight, fixedcolormap, fuzzcolfunc, projection, scalelight, transcolfunc, validcount, viewangleoffset, viewcos, viewplayer, viewsin, viewx, viewy, viewz};
@@ -146,7 +145,7 @@ pub unsafe extern "C" fn R_InitSpriteDefs(mut namelist: *mut *mut ::core::ffi::c
                 rotation = (*lumpinfo.offset(l as isize)).name[5 as ::core::ffi::c_int as usize]
                     as ::core::ffi::c_int
                     - '0' as i32;
-                if modifiedgame != 0 {
+                if GAME.doomstat.modifiedgame != 0 {
                     patched = W_GetNumForName(
                         &raw mut (*lumpinfo.offset(l as isize)).name as *mut ::core::ffi::c_char,
                     );
