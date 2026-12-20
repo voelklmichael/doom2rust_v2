@@ -3,7 +3,7 @@ use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::p_pspr::{bulletslope};
 use crate::src::p_setup::{bmapheight, bmaporgx, bmaporgy, bmapwidth, playerstarts};
 use crate::src::r_main::{R_PointInSubsector};
-use crate::src::game::GAME;
+use crate::src::game::{GAME, GameState};
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
 }
@@ -212,7 +212,7 @@ pub unsafe extern "C" fn P_LineOpening(mut linedef: *mut line_t) {
     openrange = opentop - openbottom;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_UnsetThingPosition(mut thing: *mut mobj_t) {
+pub unsafe extern "C" fn P_UnsetThingPosition(g: &mut GameState, mut thing: *mut mobj_t) {
     let mut blockx: ::core::ffi::c_int = 0;
     let mut blocky: ::core::ffi::c_int = 0;
     if (*thing).flags & MF_NOSECTOR as ::core::ffi::c_int == 0 {
@@ -239,20 +239,20 @@ pub unsafe extern "C" fn P_UnsetThingPosition(mut thing: *mut mobj_t) {
                 && blocky >= 0 as ::core::ffi::c_int
                 && blocky < bmapheight
             {
-                let ref mut fresh1 = *GAME.p_setup.blocklinks.offset((blocky * bmapwidth + blockx) as isize);
+                let ref mut fresh1 = *g.p_setup.blocklinks.offset((blocky * bmapwidth + blockx) as isize);
                 *fresh1 = (*thing).bnext as *mut mobj_t;
             }
         }
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_SetThingPosition(mut thing: *mut mobj_t) {
+pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, mut thing: *mut mobj_t) {
     let mut ss: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
     let mut sec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut blockx: ::core::ffi::c_int = 0;
     let mut blocky: ::core::ffi::c_int = 0;
     let mut link: *mut *mut mobj_t = ::core::ptr::null_mut::<*mut mobj_t>();
-    ss = R_PointInSubsector(&mut GAME, (*thing).x, (*thing).y);
+    ss = R_PointInSubsector(g, (*thing).x, (*thing).y);
     (*thing).subsector = ss as *mut subsector_s;
     if (*thing).flags & MF_NOSECTOR as ::core::ffi::c_int == 0 {
         sec = (*ss).sector;
@@ -271,7 +271,7 @@ pub unsafe extern "C" fn P_SetThingPosition(mut thing: *mut mobj_t) {
             && blocky >= 0 as ::core::ffi::c_int
             && blocky < bmapheight
         {
-            link = GAME.p_setup.blocklinks.offset((blocky * bmapwidth + blockx) as isize) as *mut *mut mobj_t;
+            link = g.p_setup.blocklinks.offset((blocky * bmapwidth + blockx) as isize) as *mut *mut mobj_t;
             (*thing).bprev = ::core::ptr::null_mut::<mobj_s>();
             (*thing).bnext = *link as *mut mobj_s;
             if !(*link).is_null() {
@@ -285,7 +285,7 @@ pub unsafe extern "C" fn P_SetThingPosition(mut thing: *mut mobj_t) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_BlockLinesIterator(
+pub unsafe extern "C" fn P_BlockLinesIterator(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut func: Option<unsafe extern "C" fn(*mut line_t) -> boolean>,
@@ -301,12 +301,12 @@ pub unsafe extern "C" fn P_BlockLinesIterator(
         return true_0 as boolean;
     }
     offset = y * bmapwidth + x;
-    offset = *GAME.p_setup.blockmap.offset(offset as isize) as ::core::ffi::c_int;
-    list = GAME.p_setup.blockmaplump.offset(offset as isize);
+    offset = *g.p_setup.blockmap.offset(offset as isize) as ::core::ffi::c_int;
+    list = g.p_setup.blockmaplump.offset(offset as isize);
     while *list as ::core::ffi::c_int != -(1 as ::core::ffi::c_int) {
-        ld = GAME.p_setup.lines.offset(*list as isize) as *mut line_t;
-        if !((*ld).validcount == GAME.r_main.validcount) {
-            (*ld).validcount = GAME.r_main.validcount;
+        ld = g.p_setup.lines.offset(*list as isize) as *mut line_t;
+        if !((*ld).validcount == g.r_main.validcount) {
+            (*ld).validcount = g.r_main.validcount;
             if func.expect("non-null function pointer")(ld) == 0 {
                 return false_0 as boolean;
             }
@@ -316,7 +316,7 @@ pub unsafe extern "C" fn P_BlockLinesIterator(
     return true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_BlockThingsIterator(
+pub unsafe extern "C" fn P_BlockThingsIterator(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut func: Option<unsafe extern "C" fn(*mut mobj_t) -> boolean>,
@@ -329,7 +329,7 @@ pub unsafe extern "C" fn P_BlockThingsIterator(
     {
         return true_0 as boolean;
     }
-    mobj = *GAME.p_setup.blocklinks.offset((y * bmapwidth + x) as isize);
+    mobj = *g.p_setup.blocklinks.offset((y * bmapwidth + x) as isize);
     while !mobj.is_null() {
         if func.expect("non-null function pointer")(mobj) == 0 {
             return false_0 as boolean;
@@ -436,7 +436,7 @@ pub unsafe extern "C" fn PIT_AddThingIntercepts(mut thing: *mut mobj_t) -> boole
     return true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_TraverseIntercepts(
+pub unsafe extern "C" fn P_TraverseIntercepts(g: &mut GameState, 
     mut func: traverser_t,
     mut maxfrac: fixed_t,
 ) -> boolean {
@@ -444,7 +444,7 @@ pub unsafe extern "C" fn P_TraverseIntercepts(
     let mut dist: fixed_t = 0;
     let mut scan: *mut intercept_t = ::core::ptr::null_mut::<intercept_t>();
     let mut in_0: *mut intercept_t = ::core::ptr::null_mut::<intercept_t>();
-    count = GAME.p_maputl.intercept_p.offset_from(&raw mut GAME.p_maputl.intercepts as *mut intercept_t) as ::core::ffi::c_long
+    count = g.p_maputl.intercept_p.offset_from(&raw mut g.p_maputl.intercepts as *mut intercept_t) as ::core::ffi::c_long
         as ::core::ffi::c_int;
     in_0 = ::core::ptr::null_mut::<intercept_t>();
     loop {
@@ -454,8 +454,8 @@ pub unsafe extern "C" fn P_TraverseIntercepts(
             break;
         }
         dist = INT_MAX as fixed_t;
-        scan = &raw mut GAME.p_maputl.intercepts as *mut intercept_t;
-        while scan < GAME.p_maputl.intercept_p {
+        scan = &raw mut g.p_maputl.intercepts as *mut intercept_t;
+        while scan < g.p_maputl.intercept_p {
             if (*scan).frac < dist {
                 dist = (*scan).frac;
                 in_0 = scan;
@@ -646,7 +646,7 @@ unsafe extern "C" fn InterceptsOverrun(
     );
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_PathTraverse(
+pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState, 
     mut x1: fixed_t,
     mut y1: fixed_t,
     mut x2: fixed_t,
@@ -668,9 +668,9 @@ pub unsafe extern "C" fn P_PathTraverse(
     let mut mapxstep: ::core::ffi::c_int = 0;
     let mut mapystep: ::core::ffi::c_int = 0;
     let mut count: ::core::ffi::c_int = 0;
-    GAME.p_maputl.earlyout = (flags & PT_EARLYOUT) as boolean;
-    GAME.r_main.validcount += 1;
-    GAME.p_maputl.intercept_p = &raw mut GAME.p_maputl.intercepts as *mut intercept_t;
+    g.p_maputl.earlyout = (flags & PT_EARLYOUT) as boolean;
+    g.r_main.validcount += 1;
+    g.p_maputl.intercept_p = &raw mut g.p_maputl.intercepts as *mut intercept_t;
     if x1 as ::core::ffi::c_int - bmaporgx as ::core::ffi::c_int
         & MAPBLOCKSIZE - 1 as ::core::ffi::c_int
         == 0 as ::core::ffi::c_int
@@ -683,10 +683,10 @@ pub unsafe extern "C" fn P_PathTraverse(
     {
         y1 += FRACUNIT;
     }
-    GAME.p_maputl.trace.x = x1;
-    GAME.p_maputl.trace.y = y1;
-    GAME.p_maputl.trace.dx = x2 - x1;
-    GAME.p_maputl.trace.dy = y2 - y1;
+    g.p_maputl.trace.x = x1;
+    g.p_maputl.trace.y = y1;
+    g.p_maputl.trace.dx = x2 - x1;
+    g.p_maputl.trace.dy = y2 - y1;
     x1 -= bmaporgx;
     y1 -= bmaporgy;
     xt1 = x1 >> MAPBLOCKSHIFT;
@@ -746,7 +746,7 @@ pub unsafe extern "C" fn P_PathTraverse(
     count = 0 as ::core::ffi::c_int;
     while count < 64 as ::core::ffi::c_int {
         if flags & PT_ADDLINES != 0 {
-            if P_BlockLinesIterator(
+            if P_BlockLinesIterator(g, 
                 mapx,
                 mapy,
                 Some(PIT_AddLineIntercepts as unsafe extern "C" fn(*mut line_t) -> boolean),
@@ -756,7 +756,7 @@ pub unsafe extern "C" fn P_PathTraverse(
             }
         }
         if flags & PT_ADDTHINGS != 0 {
-            if P_BlockThingsIterator(
+            if P_BlockThingsIterator(g, 
                 mapx,
                 mapy,
                 Some(PIT_AddThingIntercepts as unsafe extern "C" fn(*mut mobj_t) -> boolean),
@@ -777,7 +777,7 @@ pub unsafe extern "C" fn P_PathTraverse(
         }
         count += 1;
     }
-    return P_TraverseIntercepts(trav as traverser_t, FRACUNIT);
+    return P_TraverseIntercepts(g, trav as traverser_t, FRACUNIT);
 }
 
 pub struct PMaputlState {

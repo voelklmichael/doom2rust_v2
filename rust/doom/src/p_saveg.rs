@@ -923,7 +923,7 @@ pub unsafe extern "C" fn P_UnArchiveThinkers() {
                 saveg_read_mobj_t(mobj);
                 (*mobj).target = ::core::ptr::null_mut::<mobj_s>();
                 (*mobj).tracer = ::core::ptr::null_mut::<mobj_s>();
-                P_SetThingPosition(mobj);
+                P_SetThingPosition(&mut GAME, mobj);
                 (*mobj).info = (&raw mut GAME.info.mobjinfo as *mut mobjinfo_t)
                     .offset((*mobj).type_0 as isize)
                     as *mut mobjinfo_t;
@@ -1068,7 +1068,7 @@ pub unsafe extern "C" fn P_UnArchiveSpecials() {
                     ));
                 }
                 P_AddThinker(&raw mut (*ceiling).thinker);
-                P_AddActiveCeiling(ceiling);
+                P_AddActiveCeiling(&mut GAME, ceiling);
             }
             1 => {
                 saveg_read_pad();
@@ -1122,7 +1122,7 @@ pub unsafe extern "C" fn P_UnArchiveSpecials() {
                     ));
                 }
                 P_AddThinker(&raw mut (*plat).thinker);
-                P_AddActivePlat(plat);
+                P_AddActivePlat(&mut GAME, plat);
             }
             4 => {
                 saveg_read_pad();

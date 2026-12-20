@@ -2,9 +2,9 @@ use crate::types::*;
 use crate::src::p_map::{P_TeleportMove};
 use crate::src::p_mobj::{P_MobjThinker, P_SpawnMobj};
 use crate::src::s_sound::{S_StartSound};
-use crate::src::game::GAME;
+use crate::src::game::{GameState};
 #[no_mangle]
-pub unsafe extern "C" fn EV_Teleport(
+pub unsafe extern "C" fn EV_Teleport(g: &mut GameState, 
     mut line: *mut line_t,
     mut side: ::core::ffi::c_int,
     mut thing: *mut mobj_t,
@@ -27,11 +27,11 @@ pub unsafe extern "C" fn EV_Teleport(
     }
     tag = (*line).tag as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
-    while i < GAME.p_setup.numsectors {
-        if (*GAME.p_setup.sectors.offset(i as isize)).tag as ::core::ffi::c_int == tag {
-            thinker = GAME.p_tick.thinkercap.next as *mut thinker_t;
-            thinker = GAME.p_tick.thinkercap.next as *mut thinker_t;
-            while thinker != &raw mut GAME.p_tick.thinkercap {
+    while i < g.p_setup.numsectors {
+        if (*g.p_setup.sectors.offset(i as isize)).tag as ::core::ffi::c_int == tag {
+            thinker = g.p_tick.thinkercap.next as *mut thinker_t;
+            thinker = g.p_tick.thinkercap.next as *mut thinker_t;
+            while thinker != &raw mut g.p_tick.thinkercap {
                 if !((*thinker).function.acp1
                     != ::core::mem::transmute::<
                         Option<unsafe extern "C" fn(*mut mobj_t) -> ()>,
@@ -45,7 +45,7 @@ pub unsafe extern "C" fn EV_Teleport(
                         != MT_TELEPORTMAN as ::core::ffi::c_int as ::core::ffi::c_uint)
                     {
                         sector = (*(*m).subsector).sector;
-                        if !(sector.offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long
+                        if !(sector.offset_from(g.p_setup.sectors) as ::core::ffi::c_long
                             != i as ::core::ffi::c_long)
                         {
                             oldx = (*thing).x;
@@ -54,7 +54,7 @@ pub unsafe extern "C" fn EV_Teleport(
                             if P_TeleportMove(thing, (*m).x, (*m).y) == 0 {
                                 return 0 as ::core::ffi::c_int;
                             }
-                            if GAME.doomstat.gameversion as ::core::ffi::c_uint
+                            if g.doomstat.gameversion as ::core::ffi::c_uint
                                 != exe_final as ::core::ffi::c_int as ::core::ffi::c_uint
                             {
                                 (*thing).z = (*thing).floorz;
@@ -64,18 +64,18 @@ pub unsafe extern "C" fn EV_Teleport(
                                     (*thing).z + (*(*thing).player).viewheight;
                             }
                             fog = P_SpawnMobj(oldx, oldy, oldz, MT_TFOG);
-                            S_StartSound(&mut GAME, 
+                            S_StartSound(g, 
                                 fog as *mut ::core::ffi::c_void,
                                 sfx_telept as ::core::ffi::c_int,
                             );
                             an = ((*m).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_uint;
                             fog = P_SpawnMobj(
-                                (*m).x + 20 as fixed_t * *GAME.tables.finecosine.offset(an as isize),
-                                (*m).y + 20 as fixed_t * GAME.tables.finesine[an as usize],
+                                (*m).x + 20 as fixed_t * *g.tables.finecosine.offset(an as isize),
+                                (*m).y + 20 as fixed_t * g.tables.finesine[an as usize],
                                 (*thing).z,
                                 MT_TFOG,
                             );
-                            S_StartSound(&mut GAME, 
+                            S_StartSound(g, 
                                 fog as *mut ::core::ffi::c_void,
                                 sfx_telept as ::core::ffi::c_int,
                             );

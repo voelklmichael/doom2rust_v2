@@ -9,18 +9,18 @@ use crate::src::p_plats::{EV_DoPlat};
 use crate::src::p_spec::{EV_DoDonut};
 use crate::src::r_data::{R_TextureNumForName};
 use crate::src::s_sound::{S_StartSound};
-use crate::src::game::GAME;
+use crate::src::game::{GameState};
 #[no_mangle]
-pub unsafe extern "C" fn P_InitSwitchList() {
+pub unsafe extern "C" fn P_InitSwitchList(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut index: ::core::ffi::c_int = 0;
     let mut episode: ::core::ffi::c_int = 0;
     episode = 1 as ::core::ffi::c_int;
-    if GAME.doomstat.gamemode as ::core::ffi::c_uint == registered as ::core::ffi::c_int as ::core::ffi::c_uint
-        || GAME.doomstat.gamemode as ::core::ffi::c_uint == retail as ::core::ffi::c_int as ::core::ffi::c_uint
+    if g.doomstat.gamemode as ::core::ffi::c_uint == registered as ::core::ffi::c_int as ::core::ffi::c_uint
+        || g.doomstat.gamemode as ::core::ffi::c_uint == retail as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         episode = 2 as ::core::ffi::c_int;
-    } else if GAME.doomstat.gamemode as ::core::ffi::c_uint
+    } else if g.doomstat.gamemode as ::core::ffi::c_uint
         == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         episode = 3 as ::core::ffi::c_int;
@@ -28,22 +28,22 @@ pub unsafe extern "C" fn P_InitSwitchList() {
     index = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < MAXSWITCHES {
-        if GAME.p_switch.alphSwitchList[i as usize].episode == 0 {
-            GAME.p_switch.numswitches = index / 2 as ::core::ffi::c_int;
-            GAME.p_switch.switchlist[index as usize] = -(1 as ::core::ffi::c_int);
+        if g.p_switch.alphSwitchList[i as usize].episode == 0 {
+            g.p_switch.numswitches = index / 2 as ::core::ffi::c_int;
+            g.p_switch.switchlist[index as usize] = -(1 as ::core::ffi::c_int);
             break;
         } else {
-            if GAME.p_switch.alphSwitchList[i as usize].episode as ::core::ffi::c_int <= episode {
+            if g.p_switch.alphSwitchList[i as usize].episode as ::core::ffi::c_int <= episode {
                 let fresh0 = index;
                 index = index + 1;
-                GAME.p_switch.switchlist[fresh0 as usize] = R_TextureNumForName(GAME.alias(), 
-                    &raw mut (*(&raw mut GAME.p_switch.alphSwitchList as *mut switchlist_t).offset(i as isize))
+                g.p_switch.switchlist[fresh0 as usize] = R_TextureNumForName(g.alias(), 
+                    &raw mut (*(&raw mut g.p_switch.alphSwitchList as *mut switchlist_t).offset(i as isize))
                         .name1 as *mut ::core::ffi::c_char,
                 );
                 let fresh1 = index;
                 index = index + 1;
-                GAME.p_switch.switchlist[fresh1 as usize] = R_TextureNumForName(GAME.alias(), 
-                    &raw mut (*(&raw mut GAME.p_switch.alphSwitchList as *mut switchlist_t).offset(i as isize))
+                g.p_switch.switchlist[fresh1 as usize] = R_TextureNumForName(g.alias(), 
+                    &raw mut (*(&raw mut g.p_switch.alphSwitchList as *mut switchlist_t).offset(i as isize))
                         .name2 as *mut ::core::ffi::c_char,
                 );
             }
@@ -52,7 +52,7 @@ pub unsafe extern "C" fn P_InitSwitchList() {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_StartButton(
+pub unsafe extern "C" fn P_StartButton(g: &mut GameState, 
     mut line: *mut line_t,
     mut w: bwhere_e,
     mut texture: ::core::ffi::c_int,
@@ -61,19 +61,19 @@ pub unsafe extern "C" fn P_StartButton(
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXBUTTONS {
-        if GAME.p_switch.buttonlist[i as usize].btimer != 0 && GAME.p_switch.buttonlist[i as usize].line == line {
+        if g.p_switch.buttonlist[i as usize].btimer != 0 && g.p_switch.buttonlist[i as usize].line == line {
             return;
         }
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;
     while i < MAXBUTTONS {
-        if GAME.p_switch.buttonlist[i as usize].btimer == 0 {
-            GAME.p_switch.buttonlist[i as usize].line = line;
-            GAME.p_switch.buttonlist[i as usize].where_0 = w;
-            GAME.p_switch.buttonlist[i as usize].btexture = texture;
-            GAME.p_switch.buttonlist[i as usize].btimer = time;
-            GAME.p_switch.buttonlist[i as usize].soundorg = &raw mut (*(*line).frontsector).soundorg;
+        if g.p_switch.buttonlist[i as usize].btimer == 0 {
+            g.p_switch.buttonlist[i as usize].line = line;
+            g.p_switch.buttonlist[i as usize].where_0 = w;
+            g.p_switch.buttonlist[i as usize].btexture = texture;
+            g.p_switch.buttonlist[i as usize].btimer = time;
+            g.p_switch.buttonlist[i as usize].soundorg = &raw mut (*(*line).frontsector).soundorg;
             return;
         }
         i += 1;
@@ -84,7 +84,7 @@ pub unsafe extern "C" fn P_StartButton(
     );
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_ChangeSwitchTexture(
+pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState, 
     mut line: *mut line_t,
     mut useAgain: ::core::ffi::c_int,
 ) {
@@ -96,52 +96,52 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(
     if useAgain == 0 {
         (*line).special = 0 as ::core::ffi::c_short;
     }
-    texTop = (*GAME.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).toptexture
+    texTop = (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).toptexture
         as ::core::ffi::c_int;
-    texMid = (*GAME.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).midtexture
+    texMid = (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).midtexture
         as ::core::ffi::c_int;
-    texBot = (*GAME.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
+    texBot = (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
         .bottomtexture as ::core::ffi::c_int;
     sound = sfx_swtchn as ::core::ffi::c_int;
     if (*line).special as ::core::ffi::c_int == 11 as ::core::ffi::c_int {
         sound = sfx_swtchx as ::core::ffi::c_int;
     }
     i = 0 as ::core::ffi::c_int;
-    while i < GAME.p_switch.numswitches * 2 as ::core::ffi::c_int {
-        if GAME.p_switch.switchlist[i as usize] == texTop {
-            S_StartSound(GAME.alias(), 
-                (*(&raw mut GAME.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
+    while i < g.p_switch.numswitches * 2 as ::core::ffi::c_int {
+        if g.p_switch.switchlist[i as usize] == texTop {
+            S_StartSound(g.alias(), 
+                (*(&raw mut g.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
                 sound,
             );
-            (*GAME.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
+            (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                 .toptexture =
-                GAME.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
+                g.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
             if useAgain != 0 {
-                P_StartButton(line, top, GAME.p_switch.switchlist[i as usize], BUTTONTIME);
+                P_StartButton(g.alias(), line, top, g.p_switch.switchlist[i as usize], BUTTONTIME);
             }
             return;
-        } else if GAME.p_switch.switchlist[i as usize] == texMid {
-            S_StartSound(GAME.alias(), 
-                (*(&raw mut GAME.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
+        } else if g.p_switch.switchlist[i as usize] == texMid {
+            S_StartSound(g.alias(), 
+                (*(&raw mut g.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
                 sound,
             );
-            (*GAME.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
+            (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                 .midtexture =
-                GAME.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
+                g.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
             if useAgain != 0 {
-                P_StartButton(line, middle, GAME.p_switch.switchlist[i as usize], BUTTONTIME);
+                P_StartButton(g.alias(), line, middle, g.p_switch.switchlist[i as usize], BUTTONTIME);
             }
             return;
-        } else if GAME.p_switch.switchlist[i as usize] == texBot {
-            S_StartSound(GAME.alias(), 
-                (*(&raw mut GAME.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
+        } else if g.p_switch.switchlist[i as usize] == texBot {
+            S_StartSound(g.alias(), 
+                (*(&raw mut g.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
                 sound,
             );
-            (*GAME.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
+            (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                 .bottomtexture =
-                GAME.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
+                g.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
             if useAgain != 0 {
-                P_StartButton(line, bottom, GAME.p_switch.switchlist[i as usize], BUTTONTIME);
+                P_StartButton(g.alias(), line, bottom, g.p_switch.switchlist[i as usize], BUTTONTIME);
             }
             return;
         }
@@ -149,7 +149,7 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_UseSpecialLine(
+pub unsafe extern "C" fn P_UseSpecialLine(g: &mut GameState, 
     mut thing: *mut mobj_t,
     mut line: *mut line_t,
     mut side: ::core::ffi::c_int,
@@ -224,150 +224,150 @@ pub unsafe extern "C" fn P_UseSpecialLine(
             current_block_108 = 5685082193716829935;
         }
         7 => {
-            if EV_BuildStairs(line, build8) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_BuildStairs(g, line, build8) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         9 => {
-            if EV_DoDonut(line) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoDonut(g, line) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         11 => {
-            P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             G_ExitLevel();
             current_block_108 = 16981061190961355901;
         }
         14 => {
-            if EV_DoPlat(line, raiseAndChange, 32 as ::core::ffi::c_int) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoPlat(g, line, raiseAndChange, 32 as ::core::ffi::c_int) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         15 => {
-            if EV_DoPlat(line, raiseAndChange, 24 as ::core::ffi::c_int) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoPlat(g, line, raiseAndChange, 24 as ::core::ffi::c_int) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         18 => {
-            if EV_DoFloor(line, raiseFloorToNearest) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoFloor(g, line, raiseFloorToNearest) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         20 => {
-            if EV_DoPlat(line, raiseToNearestAndChange, 0 as ::core::ffi::c_int) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoPlat(g, line, raiseToNearestAndChange, 0 as ::core::ffi::c_int) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         21 => {
-            if EV_DoPlat(line, downWaitUpStay, 0 as ::core::ffi::c_int) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoPlat(g, line, downWaitUpStay, 0 as ::core::ffi::c_int) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         23 => {
-            if EV_DoFloor(line, lowerFloorToLowest) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoFloor(g, line, lowerFloorToLowest) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         29 => {
-            if EV_DoDoor(line, vld_normal) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoDoor(g, line, vld_normal) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         41 => {
-            if EV_DoCeiling(line, lowerToFloor) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoCeiling(g, line, lowerToFloor) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         71 => {
-            if EV_DoFloor(line, turboLower) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoFloor(g, line, turboLower) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         49 => {
-            if EV_DoCeiling(line, crushAndRaise) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoCeiling(g, line, crushAndRaise) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         50 => {
-            if EV_DoDoor(line, vld_close) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoDoor(g, line, vld_close) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         51 => {
-            P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             G_SecretExitLevel();
             current_block_108 = 16981061190961355901;
         }
         55 => {
-            if EV_DoFloor(line, raiseFloorCrush) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoFloor(g, line, raiseFloorCrush) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         101 => {
-            if EV_DoFloor(line, raiseFloor) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoFloor(g, line, raiseFloor) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         102 => {
-            if EV_DoFloor(line, lowerFloor) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoFloor(g, line, lowerFloor) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         103 => {
-            if EV_DoDoor(line, vld_open) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoDoor(g, line, vld_open) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         111 => {
-            if EV_DoDoor(line, vld_blazeRaise) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoDoor(g, line, vld_blazeRaise) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         112 => {
-            if EV_DoDoor(line, vld_blazeOpen) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoDoor(g, line, vld_blazeOpen) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         113 => {
-            if EV_DoDoor(line, vld_blazeClose) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoDoor(g, line, vld_blazeClose) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         122 => {
-            if EV_DoPlat(line, blazeDWUS, 0 as ::core::ffi::c_int) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoPlat(g, line, blazeDWUS, 0 as ::core::ffi::c_int) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         127 => {
-            if EV_BuildStairs(line, turbo16) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_BuildStairs(g, line, turbo16) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         131 => {
-            if EV_DoFloor(line, raiseFloorTurbo) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoFloor(g, line, raiseFloorTurbo) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
@@ -378,122 +378,122 @@ pub unsafe extern "C" fn P_UseSpecialLine(
             current_block_108 = 6701821396040279031;
         }
         140 => {
-            if EV_DoFloor(line, raiseFloor512) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoFloor(g, line, raiseFloor512) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         42 => {
-            if EV_DoDoor(line, vld_close) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoDoor(g, line, vld_close) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         43 => {
-            if EV_DoCeiling(line, lowerToFloor) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoCeiling(g, line, lowerToFloor) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         45 => {
-            if EV_DoFloor(line, lowerFloor) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoFloor(g, line, lowerFloor) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         60 => {
-            if EV_DoFloor(line, lowerFloorToLowest) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoFloor(g, line, lowerFloorToLowest) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         61 => {
-            if EV_DoDoor(line, vld_open) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoDoor(g, line, vld_open) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         62 => {
-            if EV_DoPlat(line, downWaitUpStay, 1 as ::core::ffi::c_int) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoPlat(g, line, downWaitUpStay, 1 as ::core::ffi::c_int) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         63 => {
-            if EV_DoDoor(line, vld_normal) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoDoor(g, line, vld_normal) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         64 => {
-            if EV_DoFloor(line, raiseFloor) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoFloor(g, line, raiseFloor) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         66 => {
-            if EV_DoPlat(line, raiseAndChange, 24 as ::core::ffi::c_int) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoPlat(g, line, raiseAndChange, 24 as ::core::ffi::c_int) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         67 => {
-            if EV_DoPlat(line, raiseAndChange, 32 as ::core::ffi::c_int) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoPlat(g, line, raiseAndChange, 32 as ::core::ffi::c_int) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         65 => {
-            if EV_DoFloor(line, raiseFloorCrush) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoFloor(g, line, raiseFloorCrush) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         68 => {
-            if EV_DoPlat(line, raiseToNearestAndChange, 0 as ::core::ffi::c_int) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoPlat(g, line, raiseToNearestAndChange, 0 as ::core::ffi::c_int) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         69 => {
-            if EV_DoFloor(line, raiseFloorToNearest) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoFloor(g, line, raiseFloorToNearest) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         70 => {
-            if EV_DoFloor(line, turboLower) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoFloor(g, line, turboLower) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         114 => {
-            if EV_DoDoor(line, vld_blazeRaise) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoDoor(g, line, vld_blazeRaise) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         115 => {
-            if EV_DoDoor(line, vld_blazeOpen) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoDoor(g, line, vld_blazeOpen) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         116 => {
-            if EV_DoDoor(line, vld_blazeClose) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoDoor(g, line, vld_blazeClose) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         123 => {
-            if EV_DoPlat(line, blazeDWUS, 0 as ::core::ffi::c_int) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoPlat(g, line, blazeDWUS, 0 as ::core::ffi::c_int) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         132 => {
-            if EV_DoFloor(line, raiseFloorTurbo) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoFloor(g, line, raiseFloorTurbo) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
@@ -504,13 +504,13 @@ pub unsafe extern "C" fn P_UseSpecialLine(
             current_block_108 = 13435336783582280770;
         }
         138 => {
-            EV_LightTurnOn(line, 255 as ::core::ffi::c_int);
-            P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            EV_LightTurnOn(g, line, 255 as ::core::ffi::c_int);
+            P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             current_block_108 = 16981061190961355901;
         }
         139 => {
-            EV_LightTurnOn(line, 35 as ::core::ffi::c_int);
-            P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            EV_LightTurnOn(g, line, 35 as ::core::ffi::c_int);
+            P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             current_block_108 = 16981061190961355901;
         }
         _ => {
@@ -522,14 +522,14 @@ pub unsafe extern "C" fn P_UseSpecialLine(
             current_block_108 = 17897994839440848612;
         }
         6701821396040279031 => {
-            if EV_DoLockedDoor(line, vld_blazeOpen, thing) != 0 {
-                P_ChangeSwitchTexture(line, 0 as ::core::ffi::c_int);
+            if EV_DoLockedDoor(g, line, vld_blazeOpen, thing) != 0 {
+                P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
         13435336783582280770 => {
-            if EV_DoLockedDoor(line, vld_blazeOpen, thing) != 0 {
-                P_ChangeSwitchTexture(line, 1 as ::core::ffi::c_int);
+            if EV_DoLockedDoor(g, line, vld_blazeOpen, thing) != 0 {
+                P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
             }
             current_block_108 = 16981061190961355901;
         }
@@ -579,7 +579,7 @@ pub unsafe extern "C" fn P_UseSpecialLine(
     }
     match current_block_108 {
         5685082193716829935 => {
-            EV_VerticalDoor(line, thing);
+            EV_VerticalDoor(g, line, thing);
         }
         _ => {}
     }

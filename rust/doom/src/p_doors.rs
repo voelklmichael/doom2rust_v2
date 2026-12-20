@@ -5,7 +5,7 @@ use crate::src::p_spec::{P_FindLowestCeilingSurrounding, P_FindSectorFromLineTag
 use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::z_zone::{Z_Malloc};
-use crate::src::game::GAME;
+use crate::src::game::{GAME, GameState};
 extern "C" {
     static mut stderr: *mut FILE;
     fn fprintf(
@@ -134,7 +134,7 @@ pub unsafe extern "C" fn T_VerticalDoor(mut door: *mut vldoor_t) {
     };
 }
 #[no_mangle]
-pub unsafe extern "C" fn EV_DoLockedDoor(
+pub unsafe extern "C" fn EV_DoLockedDoor(g: &mut GameState, 
     mut line: *mut line_t,
     mut type_0: vldoor_e,
     mut thing: *mut mobj_t,
@@ -155,7 +155,7 @@ pub unsafe extern "C" fn EV_DoLockedDoor(
                 (*p).message = b"You need a blue key to activate this object\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-                S_StartSound(&mut GAME, NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
                 return 0 as ::core::ffi::c_int;
             }
         }
@@ -169,7 +169,7 @@ pub unsafe extern "C" fn EV_DoLockedDoor(
                 (*p).message = b"You need a red key to activate this object\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-                S_StartSound(&mut GAME, NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
                 return 0 as ::core::ffi::c_int;
             }
         }
@@ -183,16 +183,16 @@ pub unsafe extern "C" fn EV_DoLockedDoor(
                 (*p).message = b"You need a yellow key to activate this object\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-                S_StartSound(&mut GAME, NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
                 return 0 as ::core::ffi::c_int;
             }
         }
         _ => {}
     }
-    return EV_DoDoor(line, type_0);
+    return EV_DoDoor(g, line, type_0);
 }
 #[no_mangle]
-pub unsafe extern "C" fn EV_DoDoor(
+pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState, 
     mut line: *mut line_t,
     mut type_0: vldoor_e,
 ) -> ::core::ffi::c_int {
@@ -203,16 +203,16 @@ pub unsafe extern "C" fn EV_DoDoor(
     secnum = -(1 as ::core::ffi::c_int);
     rtn = 0 as ::core::ffi::c_int;
     loop {
-        secnum = P_FindSectorFromLineTag(line, secnum);
+        secnum = P_FindSectorFromLineTag(g, line, secnum);
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = GAME.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
+        sec = g.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
         if !(*sec).specialdata.is_null() {
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
-        door = Z_Malloc(&mut GAME, 
+        door = Z_Malloc(g, 
             ::core::mem::size_of::<vldoor_t>() as ::core::ffi::c_int,
             PU_LEVSPEC as ::core::ffi::c_int,
             ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -236,7 +236,7 @@ pub unsafe extern "C" fn EV_DoDoor(
                 (*door).direction = -(1 as ::core::ffi::c_int);
                 (*door).speed =
                     (FRACUNIT * 2 as ::core::ffi::c_int * 4 as ::core::ffi::c_int) as fixed_t;
-                S_StartSound(&mut GAME, 
+                S_StartSound(g, 
                     &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                     sfx_bdcls as ::core::ffi::c_int,
                 );
@@ -245,7 +245,7 @@ pub unsafe extern "C" fn EV_DoDoor(
                 (*door).topheight = P_FindLowestCeilingSurrounding(sec);
                 (*door).topheight -= 4 as ::core::ffi::c_int * FRACUNIT;
                 (*door).direction = -(1 as ::core::ffi::c_int);
-                S_StartSound(&mut GAME, 
+                S_StartSound(g, 
                     &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                     sfx_dorcls as ::core::ffi::c_int,
                 );
@@ -253,7 +253,7 @@ pub unsafe extern "C" fn EV_DoDoor(
             1 => {
                 (*door).topheight = (*sec).ceilingheight;
                 (*door).direction = -(1 as ::core::ffi::c_int);
-                S_StartSound(&mut GAME, 
+                S_StartSound(g, 
                     &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                     sfx_dorcls as ::core::ffi::c_int,
                 );
@@ -265,7 +265,7 @@ pub unsafe extern "C" fn EV_DoDoor(
                 (*door).speed =
                     (FRACUNIT * 2 as ::core::ffi::c_int * 4 as ::core::ffi::c_int) as fixed_t;
                 if (*door).topheight != (*sec).ceilingheight {
-                    S_StartSound(&mut GAME, 
+                    S_StartSound(g, 
                         &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                         sfx_bdopn as ::core::ffi::c_int,
                     );
@@ -276,7 +276,7 @@ pub unsafe extern "C" fn EV_DoDoor(
                 (*door).topheight = P_FindLowestCeilingSurrounding(sec);
                 (*door).topheight -= 4 as ::core::ffi::c_int * FRACUNIT;
                 if (*door).topheight != (*sec).ceilingheight {
-                    S_StartSound(&mut GAME, 
+                    S_StartSound(g, 
                         &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                         sfx_doropn as ::core::ffi::c_int,
                     );
@@ -288,7 +288,7 @@ pub unsafe extern "C" fn EV_DoDoor(
     return rtn;
 }
 #[no_mangle]
-pub unsafe extern "C" fn EV_VerticalDoor(mut line: *mut line_t, mut thing: *mut mobj_t) {
+pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_t, mut thing: *mut mobj_t) {
     let mut player: *mut player_t = ::core::ptr::null_mut::<player_t>();
     let mut sec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut door: *mut vldoor_t = ::core::ptr::null_mut::<vldoor_t>();
@@ -306,7 +306,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(mut line: *mut line_t, mut thing: *mut 
                 (*player).message = b"You need a blue key to open this door\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-                S_StartSound(&mut GAME, NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
                 return;
             }
         }
@@ -320,7 +320,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(mut line: *mut line_t, mut thing: *mut 
                 (*player).message = b"You need a yellow key to open this door\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-                S_StartSound(&mut GAME, NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
                 return;
             }
         }
@@ -334,14 +334,14 @@ pub unsafe extern "C" fn EV_VerticalDoor(mut line: *mut line_t, mut thing: *mut 
                 (*player).message = b"You need a red key to open this door\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-                S_StartSound(&mut GAME, NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
                 return;
             }
         }
         _ => {}
     }
     sec =
-        (*GAME.p_setup.sides.offset((*line).sidenum[(side ^ 1 as ::core::ffi::c_int) as usize] as isize)).sector;
+        (*g.p_setup.sides.offset((*line).sidenum[(side ^ 1 as ::core::ffi::c_int) as usize] as isize)).sector;
     if !(*sec).specialdata.is_null() {
         door = (*sec).specialdata as *mut vldoor_t;
         match (*line).special as ::core::ffi::c_int {
@@ -389,25 +389,25 @@ pub unsafe extern "C" fn EV_VerticalDoor(mut line: *mut line_t, mut thing: *mut 
     }
     match (*line).special as ::core::ffi::c_int {
         117 | 118 => {
-            S_StartSound(&mut GAME, 
+            S_StartSound(g, 
                 &raw mut (*sec).soundorg as *mut ::core::ffi::c_void,
                 sfx_bdopn as ::core::ffi::c_int,
             );
         }
         1 | 31 => {
-            S_StartSound(&mut GAME, 
+            S_StartSound(g, 
                 &raw mut (*sec).soundorg as *mut ::core::ffi::c_void,
                 sfx_doropn as ::core::ffi::c_int,
             );
         }
         _ => {
-            S_StartSound(&mut GAME, 
+            S_StartSound(g, 
                 &raw mut (*sec).soundorg as *mut ::core::ffi::c_void,
                 sfx_doropn as ::core::ffi::c_int,
             );
         }
     }
-    door = Z_Malloc(&mut GAME, 
+    door = Z_Malloc(g, 
         ::core::mem::size_of::<vldoor_t>() as ::core::ffi::c_int,
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -447,9 +447,9 @@ pub unsafe extern "C" fn EV_VerticalDoor(mut line: *mut line_t, mut thing: *mut 
     (*door).topheight -= 4 as ::core::ffi::c_int * FRACUNIT;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_SpawnDoorCloseIn30(mut sec: *mut sector_t) {
+pub unsafe extern "C" fn P_SpawnDoorCloseIn30(g: &mut GameState, mut sec: *mut sector_t) {
     let mut door: *mut vldoor_t = ::core::ptr::null_mut::<vldoor_t>();
-    door = Z_Malloc(&mut GAME, 
+    door = Z_Malloc(g, 
         ::core::mem::size_of::<vldoor_t>() as ::core::ffi::c_int,
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -468,12 +468,12 @@ pub unsafe extern "C" fn P_SpawnDoorCloseIn30(mut sec: *mut sector_t) {
     (*door).topcountdown = 30 as ::core::ffi::c_int * TICRATE;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_SpawnDoorRaiseIn5Mins(
+pub unsafe extern "C" fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState, 
     mut sec: *mut sector_t,
     mut secnum: ::core::ffi::c_int,
 ) {
     let mut door: *mut vldoor_t = ::core::ptr::null_mut::<vldoor_t>();
-    door = Z_Malloc(&mut GAME, 
+    door = Z_Malloc(g, 
         ::core::mem::size_of::<vldoor_t>() as ::core::ffi::c_int,
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),

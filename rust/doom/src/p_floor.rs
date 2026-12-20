@@ -4,7 +4,7 @@ use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestCeilingSurro
 use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::z_zone::{Z_Malloc};
-use crate::src::game::GAME;
+use crate::src::game::{GAME, GameState};
 #[no_mangle]
 pub unsafe extern "C" fn T_MovePlane(
     mut sector: *mut sector_t,
@@ -156,7 +156,7 @@ pub unsafe extern "C" fn T_MoveFloor(mut floor: *mut floormove_t) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn EV_DoFloor(
+pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState, 
     mut line: *mut line_t,
     mut floortype: floor_e,
 ) -> ::core::ffi::c_int {
@@ -168,16 +168,16 @@ pub unsafe extern "C" fn EV_DoFloor(
     secnum = -(1 as ::core::ffi::c_int);
     rtn = 0 as ::core::ffi::c_int;
     loop {
-        secnum = P_FindSectorFromLineTag(line, secnum);
+        secnum = P_FindSectorFromLineTag(g, line, secnum);
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = GAME.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
+        sec = g.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
         if !(*sec).specialdata.is_null() {
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
-        floor = Z_Malloc(&mut GAME, 
+        floor = Z_Malloc(g, 
             ::core::mem::size_of::<floormove_t>() as ::core::ffi::c_int,
             PU_LEVSPEC as ::core::ffi::c_int,
             ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -278,18 +278,18 @@ pub unsafe extern "C" fn EV_DoFloor(
                 (*floor).speed = FLOORSPEED as fixed_t;
                 i = 0 as ::core::ffi::c_int;
                 while i < (*sec).linecount {
-                    if twoSided(secnum, i) != 0 {
-                        side = getSide(secnum, i, 0 as ::core::ffi::c_int);
+                    if twoSided(g, secnum, i) != 0 {
+                        side = getSide(g, secnum, i, 0 as ::core::ffi::c_int);
                         if (*side).bottomtexture as ::core::ffi::c_int >= 0 as ::core::ffi::c_int {
-                            if *GAME.r_data.textureheight.offset((*side).bottomtexture as isize) < minsize {
-                                minsize = *GAME.r_data.textureheight.offset((*side).bottomtexture as isize)
+                            if *g.r_data.textureheight.offset((*side).bottomtexture as isize) < minsize {
+                                minsize = *g.r_data.textureheight.offset((*side).bottomtexture as isize)
                                     as ::core::ffi::c_int;
                             }
                         }
-                        side = getSide(secnum, i, 1 as ::core::ffi::c_int);
+                        side = getSide(g, secnum, i, 1 as ::core::ffi::c_int);
                         if (*side).bottomtexture as ::core::ffi::c_int >= 0 as ::core::ffi::c_int {
-                            if *GAME.r_data.textureheight.offset((*side).bottomtexture as isize) < minsize {
-                                minsize = *GAME.r_data.textureheight.offset((*side).bottomtexture as isize)
+                            if *g.r_data.textureheight.offset((*side).bottomtexture as isize) < minsize {
+                                minsize = *g.r_data.textureheight.offset((*side).bottomtexture as isize)
                                     as ::core::ffi::c_int;
                             }
                         }
@@ -308,20 +308,20 @@ pub unsafe extern "C" fn EV_DoFloor(
                 (*floor).texture = (*sec).floorpic;
                 i = 0 as ::core::ffi::c_int;
                 while i < (*sec).linecount {
-                    if twoSided(secnum, i) != 0 {
-                        if (*getSide(secnum, i, 0 as ::core::ffi::c_int))
+                    if twoSided(g, secnum, i) != 0 {
+                        if (*getSide(g, secnum, i, 0 as ::core::ffi::c_int))
                             .sector
-                            .offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long
+                            .offset_from(g.p_setup.sectors) as ::core::ffi::c_long
                             == secnum as ::core::ffi::c_long
                         {
-                            sec = getSector(secnum, i, 1 as ::core::ffi::c_int);
+                            sec = getSector(g, secnum, i, 1 as ::core::ffi::c_int);
                             if (*sec).floorheight == (*floor).floordestheight {
                                 (*floor).texture = (*sec).floorpic;
                                 (*floor).newspecial = (*sec).special as ::core::ffi::c_int;
                                 break;
                             }
                         } else {
-                            sec = getSector(secnum, i, 0 as ::core::ffi::c_int);
+                            sec = getSector(g, secnum, i, 0 as ::core::ffi::c_int);
                             if (*sec).floorheight == (*floor).floordestheight {
                                 (*floor).texture = (*sec).floorpic;
                                 (*floor).newspecial = (*sec).special as ::core::ffi::c_int;
@@ -358,7 +358,7 @@ pub unsafe extern "C" fn EV_DoFloor(
     return rtn;
 }
 #[no_mangle]
-pub unsafe extern "C" fn EV_BuildStairs(
+pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState, 
     mut line: *mut line_t,
     mut type_0: stair_e,
 ) -> ::core::ffi::c_int {
@@ -377,16 +377,16 @@ pub unsafe extern "C" fn EV_BuildStairs(
     secnum = -(1 as ::core::ffi::c_int);
     rtn = 0 as ::core::ffi::c_int;
     loop {
-        secnum = P_FindSectorFromLineTag(line, secnum);
+        secnum = P_FindSectorFromLineTag(g, line, secnum);
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = GAME.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
+        sec = g.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
         if !(*sec).specialdata.is_null() {
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
-        floor = Z_Malloc(&mut GAME, 
+        floor = Z_Malloc(g, 
             ::core::mem::size_of::<floormove_t>() as ::core::ffi::c_int,
             PU_LEVSPEC as ::core::ffi::c_int,
             ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -425,17 +425,17 @@ pub unsafe extern "C" fn EV_BuildStairs(
                 {
                     tsec = (**(*sec).lines.offset(i as isize)).frontsector;
                     newsecnum =
-                        tsec.offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
+                        tsec.offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
                     if !(secnum != newsecnum) {
                         tsec = (**(*sec).lines.offset(i as isize)).backsector;
                         newsecnum =
-                            tsec.offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
+                            tsec.offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
                         if !((*tsec).floorpic as ::core::ffi::c_int != texture) {
                             height += stairsize as ::core::ffi::c_int;
                             if (*tsec).specialdata.is_null() {
                                 sec = tsec;
                                 secnum = newsecnum;
-                                floor = Z_Malloc(&mut GAME, 
+                                floor = Z_Malloc(g, 
                                     ::core::mem::size_of::<floormove_t>() as ::core::ffi::c_int,
                                     PU_LEVSPEC as ::core::ffi::c_int,
                                     ::core::ptr::null_mut::<::core::ffi::c_void>(),

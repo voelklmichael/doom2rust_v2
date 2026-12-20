@@ -3,7 +3,7 @@ use crate::src::m_random::{P_Random};
 use crate::src::p_spec::{P_FindMinSurroundingLight, P_FindSectorFromLineTag, getNextSector};
 use crate::src::p_tick::{P_AddThinker};
 use crate::src::z_zone::{Z_Malloc};
-use crate::src::game::GAME;
+use crate::src::game::{GAME, GameState};
 #[no_mangle]
 pub unsafe extern "C" fn T_FireFlicker(mut flick: *mut fireflicker_t) {
     let mut amount: ::core::ffi::c_int = 0;
@@ -20,10 +20,10 @@ pub unsafe extern "C" fn T_FireFlicker(mut flick: *mut fireflicker_t) {
     (*flick).count = 4 as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_SpawnFireFlicker(mut sector: *mut sector_t) {
+pub unsafe extern "C" fn P_SpawnFireFlicker(g: &mut GameState, mut sector: *mut sector_t) {
     let mut flick: *mut fireflicker_t = ::core::ptr::null_mut::<fireflicker_t>();
     (*sector).special = 0 as ::core::ffi::c_short;
-    flick = Z_Malloc(&mut GAME, 
+    flick = Z_Malloc(g, 
         ::core::mem::size_of::<fireflicker_t>() as ::core::ffi::c_int,
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -57,10 +57,10 @@ pub unsafe extern "C" fn T_LightFlash(mut flash: *mut lightflash_t) {
     };
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_SpawnLightFlash(mut sector: *mut sector_t) {
+pub unsafe extern "C" fn P_SpawnLightFlash(g: &mut GameState, mut sector: *mut sector_t) {
     let mut flash: *mut lightflash_t = ::core::ptr::null_mut::<lightflash_t>();
     (*sector).special = 0 as ::core::ffi::c_short;
-    flash = Z_Malloc(&mut GAME, 
+    flash = Z_Malloc(g, 
         ::core::mem::size_of::<lightflash_t>() as ::core::ffi::c_int,
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -78,7 +78,7 @@ pub unsafe extern "C" fn P_SpawnLightFlash(mut sector: *mut sector_t) {
         P_FindMinSurroundingLight(sector, (*sector).lightlevel as ::core::ffi::c_int);
     (*flash).maxtime = 64 as ::core::ffi::c_int;
     (*flash).mintime = 7 as ::core::ffi::c_int;
-    (*flash).count = (P_Random(&mut GAME) & (*flash).maxtime) + 1 as ::core::ffi::c_int;
+    (*flash).count = (P_Random(g) & (*flash).maxtime) + 1 as ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn T_StrobeFlash(mut flash: *mut strobe_t) {
@@ -95,13 +95,13 @@ pub unsafe extern "C" fn T_StrobeFlash(mut flash: *mut strobe_t) {
     };
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_SpawnStrobeFlash(
+pub unsafe extern "C" fn P_SpawnStrobeFlash(g: &mut GameState, 
     mut sector: *mut sector_t,
     mut fastOrSlow: ::core::ffi::c_int,
     mut inSync: ::core::ffi::c_int,
 ) {
     let mut flash: *mut strobe_t = ::core::ptr::null_mut::<strobe_t>();
-    flash = Z_Malloc(&mut GAME, 
+    flash = Z_Malloc(g, 
         ::core::mem::size_of::<strobe_t>() as ::core::ffi::c_int,
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -122,39 +122,39 @@ pub unsafe extern "C" fn P_SpawnStrobeFlash(
     }
     (*sector).special = 0 as ::core::ffi::c_short;
     if inSync == 0 {
-        (*flash).count = (P_Random(&mut GAME) & 7 as ::core::ffi::c_int) + 1 as ::core::ffi::c_int;
+        (*flash).count = (P_Random(g) & 7 as ::core::ffi::c_int) + 1 as ::core::ffi::c_int;
     } else {
         (*flash).count = 1 as ::core::ffi::c_int;
     };
 }
 #[no_mangle]
-pub unsafe extern "C" fn EV_StartLightStrobing(mut line: *mut line_t) {
+pub unsafe extern "C" fn EV_StartLightStrobing(g: &mut GameState, mut line: *mut line_t) {
     let mut secnum: ::core::ffi::c_int = 0;
     let mut sec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     secnum = -(1 as ::core::ffi::c_int);
     loop {
-        secnum = P_FindSectorFromLineTag(line, secnum);
+        secnum = P_FindSectorFromLineTag(g, line, secnum);
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = GAME.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
+        sec = g.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
         if !(*sec).specialdata.is_null() {
             continue;
         }
-        P_SpawnStrobeFlash(sec, SLOWDARK, 0 as ::core::ffi::c_int);
+        P_SpawnStrobeFlash(g, sec, SLOWDARK, 0 as ::core::ffi::c_int);
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn EV_TurnTagLightsOff(mut line: *mut line_t) {
+pub unsafe extern "C" fn EV_TurnTagLightsOff(g: &mut GameState, mut line: *mut line_t) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut min: ::core::ffi::c_int = 0;
     let mut sector: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut tsec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut templine: *mut line_t = ::core::ptr::null_mut::<line_t>();
-    sector = GAME.p_setup.sectors;
+    sector = g.p_setup.sectors;
     j = 0 as ::core::ffi::c_int;
-    while j < GAME.p_setup.numsectors {
+    while j < g.p_setup.numsectors {
         if (*sector).tag as ::core::ffi::c_int == (*line).tag as ::core::ffi::c_int {
             min = (*sector).lightlevel as ::core::ffi::c_int;
             i = 0 as ::core::ffi::c_int;
@@ -175,15 +175,15 @@ pub unsafe extern "C" fn EV_TurnTagLightsOff(mut line: *mut line_t) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn EV_LightTurnOn(mut line: *mut line_t, mut bright: ::core::ffi::c_int) {
+pub unsafe extern "C" fn EV_LightTurnOn(g: &mut GameState, mut line: *mut line_t, mut bright: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut sector: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut temp: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut templine: *mut line_t = ::core::ptr::null_mut::<line_t>();
-    sector = GAME.p_setup.sectors;
+    sector = g.p_setup.sectors;
     i = 0 as ::core::ffi::c_int;
-    while i < GAME.p_setup.numsectors {
+    while i < g.p_setup.numsectors {
         if (*sector).tag as ::core::ffi::c_int == (*line).tag as ::core::ffi::c_int {
             if bright == 0 {
                 j = 0 as ::core::ffi::c_int;
