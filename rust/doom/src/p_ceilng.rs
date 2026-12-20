@@ -22,7 +22,7 @@ pub unsafe extern "C" fn T_MoveCeiling(mut ceiling: *mut ceiling_t) {
                 match (*ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {}
                     _ => {
-                        S_StartSound(
+                        S_StartSound(&mut GAME, 
                             &raw mut (*(*ceiling).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_stnmov as ::core::ffi::c_int,
                         );
@@ -37,7 +37,7 @@ pub unsafe extern "C" fn T_MoveCeiling(mut ceiling: *mut ceiling_t) {
                         current_block_7 = 10599921512955367680;
                     }
                     5 => {
-                        S_StartSound(
+                        S_StartSound(&mut GAME, 
                             &raw mut (*(*ceiling).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_pstop as ::core::ffi::c_int,
                         );
@@ -71,7 +71,7 @@ pub unsafe extern "C" fn T_MoveCeiling(mut ceiling: *mut ceiling_t) {
                 match (*ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {}
                     _ => {
-                        S_StartSound(
+                        S_StartSound(&mut GAME, 
                             &raw mut (*(*ceiling).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_stnmov as ::core::ffi::c_int,
                         );
@@ -82,7 +82,7 @@ pub unsafe extern "C" fn T_MoveCeiling(mut ceiling: *mut ceiling_t) {
                 let mut current_block_19: u64;
                 match (*ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {
-                        S_StartSound(
+                        S_StartSound(&mut GAME, 
                             &raw mut (*(*ceiling).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_pstop as ::core::ffi::c_int,
                         );

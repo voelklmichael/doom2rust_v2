@@ -814,7 +814,7 @@ pub unsafe extern "C" fn PTR_UseTraverse(mut in_0: *mut intercept_t) -> boolean 
     if (*(*in_0).d.line).special == 0 {
         P_LineOpening((*in_0).d.line);
         if openrange <= 0 as ::core::ffi::c_int {
-            S_StartSound(
+            S_StartSound(GAME.alias(), 
                 GAME.p_map.usething as *mut ::core::ffi::c_void,
                 sfx_noway as ::core::ffi::c_int,
             );

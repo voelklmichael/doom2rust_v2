@@ -24,21 +24,21 @@ pub unsafe extern "C" fn T_VerticalDoor(mut door: *mut vldoor_t) {
                 match (*door).type_0 as ::core::ffi::c_uint {
                     5 => {
                         (*door).direction = -(1 as ::core::ffi::c_int);
-                        S_StartSound(
+                        S_StartSound(&mut GAME, 
                             &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_bdcls as ::core::ffi::c_int,
                         );
                     }
                     0 => {
                         (*door).direction = -(1 as ::core::ffi::c_int);
-                        S_StartSound(
+                        S_StartSound(&mut GAME, 
                             &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_dorcls as ::core::ffi::c_int,
                         );
                     }
                     1 => {
                         (*door).direction = 1 as ::core::ffi::c_int;
-                        S_StartSound(
+                        S_StartSound(&mut GAME, 
                             &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_doropn as ::core::ffi::c_int,
                         );
@@ -54,7 +54,7 @@ pub unsafe extern "C" fn T_VerticalDoor(mut door: *mut vldoor_t) {
                     4 => {
                         (*door).direction = 1 as ::core::ffi::c_int;
                         (*door).type_0 = vld_normal;
-                        S_StartSound(
+                        S_StartSound(&mut GAME, 
                             &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_doropn as ::core::ffi::c_int,
                         );
@@ -77,7 +77,7 @@ pub unsafe extern "C" fn T_VerticalDoor(mut door: *mut vldoor_t) {
                     5 | 7 => {
                         (*(*door).sector).specialdata = NULL;
                         P_RemoveThinker(&raw mut (*door).thinker);
-                        S_StartSound(
+                        S_StartSound(&mut GAME, 
                             &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_bdcls as ::core::ffi::c_int,
                         );
@@ -99,7 +99,7 @@ pub unsafe extern "C" fn T_VerticalDoor(mut door: *mut vldoor_t) {
                     7 | 2 => {}
                     _ => {
                         (*door).direction = 1 as ::core::ffi::c_int;
-                        S_StartSound(
+                        S_StartSound(&mut GAME, 
                             &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_doropn as ::core::ffi::c_int,
                         );
@@ -155,7 +155,7 @@ pub unsafe extern "C" fn EV_DoLockedDoor(
                 (*p).message = b"You need a blue key to activate this object\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-                S_StartSound(NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(&mut GAME, NULL, sfx_oof as ::core::ffi::c_int);
                 return 0 as ::core::ffi::c_int;
             }
         }
@@ -169,7 +169,7 @@ pub unsafe extern "C" fn EV_DoLockedDoor(
                 (*p).message = b"You need a red key to activate this object\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-                S_StartSound(NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(&mut GAME, NULL, sfx_oof as ::core::ffi::c_int);
                 return 0 as ::core::ffi::c_int;
             }
         }
@@ -183,7 +183,7 @@ pub unsafe extern "C" fn EV_DoLockedDoor(
                 (*p).message = b"You need a yellow key to activate this object\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-                S_StartSound(NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(&mut GAME, NULL, sfx_oof as ::core::ffi::c_int);
                 return 0 as ::core::ffi::c_int;
             }
         }
@@ -236,7 +236,7 @@ pub unsafe extern "C" fn EV_DoDoor(
                 (*door).direction = -(1 as ::core::ffi::c_int);
                 (*door).speed =
                     (FRACUNIT * 2 as ::core::ffi::c_int * 4 as ::core::ffi::c_int) as fixed_t;
-                S_StartSound(
+                S_StartSound(&mut GAME, 
                     &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                     sfx_bdcls as ::core::ffi::c_int,
                 );
@@ -245,7 +245,7 @@ pub unsafe extern "C" fn EV_DoDoor(
                 (*door).topheight = P_FindLowestCeilingSurrounding(sec);
                 (*door).topheight -= 4 as ::core::ffi::c_int * FRACUNIT;
                 (*door).direction = -(1 as ::core::ffi::c_int);
-                S_StartSound(
+                S_StartSound(&mut GAME, 
                     &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                     sfx_dorcls as ::core::ffi::c_int,
                 );
@@ -253,7 +253,7 @@ pub unsafe extern "C" fn EV_DoDoor(
             1 => {
                 (*door).topheight = (*sec).ceilingheight;
                 (*door).direction = -(1 as ::core::ffi::c_int);
-                S_StartSound(
+                S_StartSound(&mut GAME, 
                     &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                     sfx_dorcls as ::core::ffi::c_int,
                 );
@@ -265,7 +265,7 @@ pub unsafe extern "C" fn EV_DoDoor(
                 (*door).speed =
                     (FRACUNIT * 2 as ::core::ffi::c_int * 4 as ::core::ffi::c_int) as fixed_t;
                 if (*door).topheight != (*sec).ceilingheight {
-                    S_StartSound(
+                    S_StartSound(&mut GAME, 
                         &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                         sfx_bdopn as ::core::ffi::c_int,
                     );
@@ -276,7 +276,7 @@ pub unsafe extern "C" fn EV_DoDoor(
                 (*door).topheight = P_FindLowestCeilingSurrounding(sec);
                 (*door).topheight -= 4 as ::core::ffi::c_int * FRACUNIT;
                 if (*door).topheight != (*sec).ceilingheight {
-                    S_StartSound(
+                    S_StartSound(&mut GAME, 
                         &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                         sfx_doropn as ::core::ffi::c_int,
                     );
@@ -306,7 +306,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(mut line: *mut line_t, mut thing: *mut 
                 (*player).message = b"You need a blue key to open this door\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-                S_StartSound(NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(&mut GAME, NULL, sfx_oof as ::core::ffi::c_int);
                 return;
             }
         }
@@ -320,7 +320,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(mut line: *mut line_t, mut thing: *mut 
                 (*player).message = b"You need a yellow key to open this door\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-                S_StartSound(NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(&mut GAME, NULL, sfx_oof as ::core::ffi::c_int);
                 return;
             }
         }
@@ -334,7 +334,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(mut line: *mut line_t, mut thing: *mut 
                 (*player).message = b"You need a red key to open this door\0" as *const u8
                     as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-                S_StartSound(NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(&mut GAME, NULL, sfx_oof as ::core::ffi::c_int);
                 return;
             }
         }
@@ -389,19 +389,19 @@ pub unsafe extern "C" fn EV_VerticalDoor(mut line: *mut line_t, mut thing: *mut 
     }
     match (*line).special as ::core::ffi::c_int {
         117 | 118 => {
-            S_StartSound(
+            S_StartSound(&mut GAME, 
                 &raw mut (*sec).soundorg as *mut ::core::ffi::c_void,
                 sfx_bdopn as ::core::ffi::c_int,
             );
         }
         1 | 31 => {
-            S_StartSound(
+            S_StartSound(&mut GAME, 
                 &raw mut (*sec).soundorg as *mut ::core::ffi::c_void,
                 sfx_doropn as ::core::ffi::c_int,
             );
         }
         _ => {
-            S_StartSound(
+            S_StartSound(&mut GAME, 
                 &raw mut (*sec).soundorg as *mut ::core::ffi::c_void,
                 sfx_doropn as ::core::ffi::c_int,
             );

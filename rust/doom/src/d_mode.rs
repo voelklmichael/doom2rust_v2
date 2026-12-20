@@ -1,7 +1,7 @@
 use crate::types::*;
-use crate::src::game::GAME;
+use crate::src::game::{GameState};
 #[no_mangle]
-pub unsafe extern "C" fn D_ValidGameMode(
+pub unsafe extern "C" fn D_ValidGameMode(g: &mut GameState, 
     mut mission: GameMission_t,
     mut mode: GameMode_t,
 ) -> boolean {
@@ -11,8 +11,8 @@ pub unsafe extern "C" fn D_ValidGameMode(
         < (::core::mem::size_of::<[C2RustUnnamed_37c25b23; 13]>() as usize)
             .wrapping_div(::core::mem::size_of::<C2RustUnnamed_37c25b23>() as usize)
     {
-        if GAME.d_mode.valid_modes[i as usize].mode as ::core::ffi::c_uint == mode as ::core::ffi::c_uint
-            && GAME.d_mode.valid_modes[i as usize].mission as ::core::ffi::c_uint
+        if g.d_mode.valid_modes[i as usize].mode as ::core::ffi::c_uint == mode as ::core::ffi::c_uint
+            && g.d_mode.valid_modes[i as usize].mission as ::core::ffi::c_uint
                 == mission as ::core::ffi::c_uint
         {
             return true_0 as boolean;
@@ -22,7 +22,7 @@ pub unsafe extern "C" fn D_ValidGameMode(
     return false_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn D_ValidEpisodeMap(
+pub unsafe extern "C" fn D_ValidEpisodeMap(g: &mut GameState, 
     mut mission: GameMission_t,
     mut mode: GameMode_t,
     mut episode: ::core::ffi::c_int,
@@ -47,13 +47,13 @@ pub unsafe extern "C" fn D_ValidEpisodeMap(
         < (::core::mem::size_of::<[C2RustUnnamed_37c25b23; 13]>() as usize)
             .wrapping_div(::core::mem::size_of::<C2RustUnnamed_37c25b23>() as usize)
     {
-        if mission as ::core::ffi::c_uint == GAME.d_mode.valid_modes[i as usize].mission as ::core::ffi::c_uint
-            && mode as ::core::ffi::c_uint == GAME.d_mode.valid_modes[i as usize].mode as ::core::ffi::c_uint
+        if mission as ::core::ffi::c_uint == g.d_mode.valid_modes[i as usize].mission as ::core::ffi::c_uint
+            && mode as ::core::ffi::c_uint == g.d_mode.valid_modes[i as usize].mode as ::core::ffi::c_uint
         {
             return (episode >= 1 as ::core::ffi::c_int
-                && episode <= GAME.d_mode.valid_modes[i as usize].episode
+                && episode <= g.d_mode.valid_modes[i as usize].episode
                 && map >= 1 as ::core::ffi::c_int
-                && map <= GAME.d_mode.valid_modes[i as usize].map) as ::core::ffi::c_int
+                && map <= g.d_mode.valid_modes[i as usize].map) as ::core::ffi::c_int
                 as boolean;
         }
         i += 1;
@@ -61,19 +61,19 @@ pub unsafe extern "C" fn D_ValidEpisodeMap(
     return false_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn D_GetNumEpisodes(
+pub unsafe extern "C" fn D_GetNumEpisodes(g: &mut GameState, 
     mut mission: GameMission_t,
     mut mode: GameMode_t,
 ) -> ::core::ffi::c_int {
     let mut episode: ::core::ffi::c_int = 0;
     episode = 1 as ::core::ffi::c_int;
-    while D_ValidEpisodeMap(mission, mode, episode, 1 as ::core::ffi::c_int) != 0 {
+    while D_ValidEpisodeMap(g, mission, mode, episode, 1 as ::core::ffi::c_int) != 0 {
         episode += 1;
     }
     return episode - 1 as ::core::ffi::c_int;
 }
 #[no_mangle]
-pub unsafe extern "C" fn D_ValidGameVersion(
+pub unsafe extern "C" fn D_ValidGameVersion(g: &mut GameState, 
     mut mission: GameMission_t,
     mut version: GameVersion_t,
 ) -> boolean {
@@ -91,9 +91,9 @@ pub unsafe extern "C" fn D_ValidGameVersion(
         < (::core::mem::size_of::<[C2RustUnnamed_e0fa9b9a; 10]>() as usize)
             .wrapping_div(::core::mem::size_of::<C2RustUnnamed_e0fa9b9a>() as usize)
     {
-        if GAME.d_mode.valid_versions[i as usize].mission as ::core::ffi::c_uint
+        if g.d_mode.valid_versions[i as usize].mission as ::core::ffi::c_uint
             == mission as ::core::ffi::c_uint
-            && GAME.d_mode.valid_versions[i as usize].version as ::core::ffi::c_uint
+            && g.d_mode.valid_versions[i as usize].version as ::core::ffi::c_uint
                 == version as ::core::ffi::c_uint
         {
             return true_0 as boolean;

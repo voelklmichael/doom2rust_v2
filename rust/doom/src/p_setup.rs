@@ -810,7 +810,7 @@ pub unsafe extern "C" fn P_SetupLevel(
         i += 1;
     }
     GAME.g_game.players[GAME.g_game.consoleplayer as usize].viewz = 1 as ::core::ffi::c_int as fixed_t;
-    S_Start();
+    S_Start(&mut GAME);
     Z_FreeTags(&mut GAME, 
         PU_LEVEL as ::core::ffi::c_int,
         PU_PURGELEVEL as ::core::ffi::c_int - 1 as ::core::ffi::c_int,

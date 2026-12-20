@@ -214,12 +214,12 @@ pub unsafe extern "C" fn HU_Ticker() {
                                 if GAME.doomstat.gamemode as ::core::ffi::c_uint
                                     == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
                                 {
-                                    S_StartSound(
+                                    S_StartSound(&mut GAME, 
                                         ::core::ptr::null_mut::<::core::ffi::c_void>(),
                                         sfx_radio as ::core::ffi::c_int,
                                     );
                                 } else {
-                                    S_StartSound(
+                                    S_StartSound(&mut GAME, 
                                         ::core::ptr::null_mut::<::core::ffi::c_void>(),
                                         sfx_tink as ::core::ffi::c_int,
                                     );

@@ -22,7 +22,7 @@ pub unsafe extern "C" fn D_GetMakeTic() -> ::core::ffi::c_int {
 }
 unsafe extern "C" fn GetAdjustedTime() -> ::core::ffi::c_int {
     let mut time_ms: ::core::ffi::c_int = 0;
-    time_ms = I_GetTimeMS();
+    time_ms = I_GetTimeMS(&mut GAME);
     if GAME.d_loop.new_sync != 0 {
         time_ms += GAME.d_loop.offsetms as ::core::ffi::c_int / FRACUNIT;
     }
@@ -43,7 +43,7 @@ unsafe extern "C" fn BuildNewTic() -> boolean {
         arti: 0,
     };
     gameticdiv = GAME.d_loop.gametic / GAME.d_loop.ticdup;
-    I_StartTic();
+    I_StartTic(&mut GAME);
     ::core::mem::transmute::<_, fn()>(
         (*GAME.d_loop.loop_interface)
             .ProcessEvents
@@ -248,7 +248,7 @@ pub unsafe extern "C" fn TryRunTics() {
     let mut realtics: ::core::ffi::c_int = 0;
     let mut availabletics: ::core::ffi::c_int = 0;
     let mut counts: ::core::ffi::c_int = 0;
-    entertic = I_GetTime() / GAME.d_loop.ticdup;
+    entertic = I_GetTime(&mut GAME) / GAME.d_loop.ticdup;
     realtics = entertic - oldentertics;
     oldentertics = entertic;
     if GAME.d_loop.singletics != 0 {
@@ -287,7 +287,7 @@ pub unsafe extern "C" fn TryRunTics() {
                     as *mut ::core::ffi::c_char,
             );
         }
-        if I_GetTime() / GAME.d_loop.ticdup - entertic > 0 as ::core::ffi::c_int {
+        if I_GetTime(&mut GAME) / GAME.d_loop.ticdup - entertic > 0 as ::core::ffi::c_int {
             return;
         }
         I_Sleep(1 as ::core::ffi::c_int);

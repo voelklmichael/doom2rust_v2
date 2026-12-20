@@ -481,7 +481,7 @@ pub unsafe extern "C" fn R_Init() {
     printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
     R_InitLightTables();
     printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
-    R_InitSkyMap();
+    R_InitSkyMap(&mut GAME);
     R_InitTranslationTables();
     printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
     GAME.r_main.framecount = 0 as ::core::ffi::c_int;

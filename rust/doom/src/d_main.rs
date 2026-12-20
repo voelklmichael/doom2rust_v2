@@ -82,7 +82,7 @@ pub unsafe extern "C" fn D_ProcessEvents() {
         return;
     }
     loop {
-        ev = D_PopEvent();
+        ev = D_PopEvent(&mut GAME);
         if ev.is_null() {
             break;
         }
@@ -180,7 +180,7 @@ pub unsafe extern "C" fn D_Display() {
     if GAME.g_game.gamestate as ::core::ffi::c_uint != oldgamestate as ::core::ffi::c_uint
         && GAME.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        I_SetPalette(W_CacheLumpName(&mut GAME, 
+        I_SetPalette(GAME.alias(), W_CacheLumpName(&mut GAME, 
             b"PLAYPAL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             PU_CACHE as ::core::ffi::c_int,
         ) as *mut byte);
@@ -205,7 +205,7 @@ pub unsafe extern "C" fn D_Display() {
         }
     }
     if GAME.g_game.testcontrols != 0 {
-        V_DrawMouseSpeedBox(GAME.g_game.testcontrols_mousespeed);
+        V_DrawMouseSpeedBox(GAME.alias(), GAME.g_game.testcontrols_mousespeed);
     }
     menuactivestate = GAME.m_menu.menuactive;
     viewactivestate = GAME.g_game.viewactive;
@@ -218,7 +218,7 @@ pub unsafe extern "C" fn D_Display() {
         } else {
             y = GAME.r_draw.viewwindowy + 4 as ::core::ffi::c_int;
         }
-        V_DrawPatchDirect(
+        V_DrawPatchDirect(GAME.alias(), 
             GAME.r_draw.viewwindowx + (GAME.r_draw.scaledviewwidth - 68 as ::core::ffi::c_int) / 2 as ::core::ffi::c_int,
             y,
             W_CacheLumpName(&mut GAME, 
@@ -230,7 +230,7 @@ pub unsafe extern "C" fn D_Display() {
     M_Drawer();
     NetUpdate();
     if wipe == 0 {
-        I_FinishUpdate();
+        I_FinishUpdate(&mut GAME);
         return;
     }
     wipe_EndScreen(
@@ -239,10 +239,10 @@ pub unsafe extern "C" fn D_Display() {
         SCREENWIDTH,
         SCREENHEIGHT,
     );
-    wipestart = I_GetTime() - 1 as ::core::ffi::c_int;
+    wipestart = I_GetTime(&mut GAME) - 1 as ::core::ffi::c_int;
     loop {
         loop {
-            nowtime = I_GetTime();
+            nowtime = I_GetTime(&mut GAME);
             tics = nowtime - wipestart;
             I_Sleep(1 as ::core::ffi::c_int);
             if !(tics <= 0 as ::core::ffi::c_int) {
@@ -260,7 +260,7 @@ pub unsafe extern "C" fn D_Display() {
         ) as boolean;
         I_UpdateNoBlit();
         M_Drawer();
-        I_FinishUpdate();
+        I_FinishUpdate(&mut GAME);
         if !(done == 0) {
             break;
         }
@@ -271,8 +271,8 @@ pub unsafe extern "C" fn D_BindVariables() {
     let mut i: ::core::ffi::c_int = 0;
     M_ApplyPlatformDefaults();
     I_BindVideoVariables();
-    I_BindJoystickVariables();
-    I_BindSoundVariables();
+    I_BindJoystickVariables(&mut GAME);
+    I_BindSoundVariables(&mut GAME);
     M_BindBaseControls(&mut GAME);
     M_BindWeaponControls(&mut GAME);
     M_BindMapControls(&mut GAME);
@@ -359,7 +359,7 @@ pub unsafe extern "C" fn D_GrabMouseCallback() -> boolean {
 pub unsafe extern "C" fn doomgeneric_Tick() {
     I_StartFrame();
     TryRunTics();
-    S_UpdateSounds(GAME.g_game.players[GAME.g_game.consoleplayer as usize].mo);
+    S_UpdateSounds(GAME.alias(), GAME.g_game.players[GAME.g_game.consoleplayer as usize].mo);
     if GAME.i_video.screenvisible != 0 {
         D_Display();
     }
@@ -387,9 +387,9 @@ pub unsafe extern "C" fn D_DoomLoop() {
     I_SetGrabMouseCallback(Some(
         D_GrabMouseCallback as unsafe extern "C" fn() -> boolean,
     ));
-    I_InitGraphics();
+    I_InitGraphics(&mut GAME);
     I_EnableLoadingDisk();
-    V_RestoreBuffer();
+    V_RestoreBuffer(&mut GAME);
     R_ExecuteSetViewSize();
     D_StartGameLoop();
     if GAME.g_game.testcontrols != 0 {
@@ -406,7 +406,7 @@ pub unsafe extern "C" fn D_PageTicker() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_PageDrawer() {
-    V_DrawPatch(
+    V_DrawPatch(GAME.alias(), 
         0 as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
         W_CacheLumpName(GAME.alias(), GAME.d_main.pagename, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
@@ -447,9 +447,9 @@ pub unsafe extern "C" fn D_DoAdvanceDemo() {
             if GAME.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             {
-                S_StartMusic(mus_dm2ttl as ::core::ffi::c_int);
+                S_StartMusic(&mut GAME, mus_dm2ttl as ::core::ffi::c_int);
             } else {
-                S_StartMusic(mus_intro as ::core::ffi::c_int);
+                S_StartMusic(&mut GAME, mus_intro as ::core::ffi::c_int);
             }
         }
         1 => {
@@ -476,7 +476,7 @@ pub unsafe extern "C" fn D_DoAdvanceDemo() {
                 GAME.d_main.pagetic = TICRATE * 11 as ::core::ffi::c_int;
                 GAME.d_main.pagename = b"TITLEPIC\0" as *const u8 as *const ::core::ffi::c_char
                     as *mut ::core::ffi::c_char;
-                S_StartMusic(mus_dm2ttl as ::core::ffi::c_int);
+                S_StartMusic(&mut GAME, mus_dm2ttl as ::core::ffi::c_int);
             } else {
                 GAME.d_main.pagetic = 200 as ::core::ffi::c_int;
                 if GAME.doomstat.gamemode as ::core::ffi::c_uint
@@ -1228,8 +1228,8 @@ pub unsafe extern "C" fn D_DoomMain() {
     I_CheckIsScreensaver();
     I_InitTimer();
     I_InitJoystick();
-    I_InitSound(true_0 as boolean);
-    I_InitMusic();
+    I_InitSound(&mut GAME, true_0 as boolean);
+    I_InitMusic(&mut GAME);
     D_ConnectNetGame();
     GAME.d_main.startskill = sk_medium;
     GAME.d_main.startepisode = 1 as ::core::ffi::c_int;
@@ -1320,7 +1320,7 @@ pub unsafe extern "C" fn D_DoomMain() {
     printf(b"\nP_Init: Init Playloop state.\n\0" as *const u8 as *const ::core::ffi::c_char);
     P_Init();
     printf(b"S_Init: Setting up sound.\n\0" as *const u8 as *const ::core::ffi::c_char);
-    S_Init(
+    S_Init(GAME.alias(), 
         GAME.s_sound.sfxVolume * 8 as ::core::ffi::c_int,
         GAME.s_sound.musicVolume * 8 as ::core::ffi::c_int,
     );

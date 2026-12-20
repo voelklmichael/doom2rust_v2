@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::m_argv::{M_CheckParm};
 use crate::src::m_config::{M_BindVariable};
-use crate::src::game::GAME;
+use crate::src::game::{GameState};
 unsafe extern "C" fn SndDeviceInList(
     mut device: snddevice_t,
     mut list: *mut snddevice_t,
@@ -17,23 +17,23 @@ unsafe extern "C" fn SndDeviceInList(
     }
     return false_0 as boolean;
 }
-unsafe extern "C" fn InitSfxModule(mut use_sfx_prefix: boolean) {
+unsafe extern "C" fn InitSfxModule(g: &mut GameState, mut use_sfx_prefix: boolean) {
     let mut i: ::core::ffi::c_int = 0;
-    GAME.i_sound.sound_module = ::core::ptr::null_mut::<sound_module_t>();
+    g.i_sound.sound_module = ::core::ptr::null_mut::<sound_module_t>();
     i = 0 as ::core::ffi::c_int;
-    while !GAME.i_sound.sound_modules[i as usize].is_null() {
+    while !g.i_sound.sound_modules[i as usize].is_null() {
         if SndDeviceInList(
-            GAME.i_sound.snd_sfxdevice as snddevice_t,
-            (*GAME.i_sound.sound_modules[i as usize]).sound_devices,
-            (*GAME.i_sound.sound_modules[i as usize]).num_sound_devices,
+            g.i_sound.snd_sfxdevice as snddevice_t,
+            (*g.i_sound.sound_modules[i as usize]).sound_devices,
+            (*g.i_sound.sound_modules[i as usize]).num_sound_devices,
         ) != 0
         {
-            if (*GAME.i_sound.sound_modules[i as usize])
+            if (*g.i_sound.sound_modules[i as usize])
                 .Init
                 .expect("non-null function pointer")(use_sfx_prefix)
                 != 0
             {
-                GAME.i_sound.sound_module = GAME.i_sound.sound_modules[i as usize];
+                g.i_sound.sound_module = g.i_sound.sound_modules[i as usize];
                 return;
             }
         }
@@ -42,25 +42,25 @@ unsafe extern "C" fn InitSfxModule(mut use_sfx_prefix: boolean) {
 }
 unsafe extern "C" fn InitMusicModule() {}
 #[no_mangle]
-pub unsafe extern "C" fn I_InitSound(mut use_sfx_prefix: boolean) {
+pub unsafe extern "C" fn I_InitSound(g: &mut GameState, mut use_sfx_prefix: boolean) {
     let mut nosound: boolean = 0;
     let mut nosfx: boolean = 0;
     let mut nomusic: boolean = 0;
-    nosound = (M_CheckParm(&mut GAME, 
+    nosound = (M_CheckParm(g, 
         b"-nosound\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
-    nosfx = (M_CheckParm(&mut GAME, 
+    nosfx = (M_CheckParm(g, 
         b"-nosfx\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
-    nomusic = (M_CheckParm(&mut GAME, 
+    nomusic = (M_CheckParm(g, 
         b"-nomusic\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
-    if nosound == 0 && GAME.i_video.screensaver_mode == 0 {
+    if nosound == 0 && g.i_video.screensaver_mode == 0 {
         nomusic == 0
-            && (GAME.i_sound.snd_musicdevice == SNDDEVICE_GENMIDI as ::core::ffi::c_int
-                || GAME.i_sound.snd_musicdevice == SNDDEVICE_GUS as ::core::ffi::c_int);
+            && (g.i_sound.snd_musicdevice == SNDDEVICE_GENMIDI as ::core::ffi::c_int
+                || g.i_sound.snd_musicdevice == SNDDEVICE_GUS as ::core::ffi::c_int);
         if nosfx == 0 {
-            InitSfxModule(use_sfx_prefix);
+            InitSfxModule(g, use_sfx_prefix);
         }
         if nomusic == 0 {
             InitMusicModule();
@@ -68,18 +68,18 @@ pub unsafe extern "C" fn I_InitSound(mut use_sfx_prefix: boolean) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_ShutdownSound() {
-    if !GAME.i_sound.sound_module.is_null() {
-        (*GAME.i_sound.sound_module).Shutdown.expect("non-null function pointer")();
+pub unsafe extern "C" fn I_ShutdownSound(g: &mut GameState) {
+    if !g.i_sound.sound_module.is_null() {
+        (*g.i_sound.sound_module).Shutdown.expect("non-null function pointer")();
     }
-    if !GAME.i_sound.music_module.is_null() {
-        (*GAME.i_sound.music_module).Shutdown.expect("non-null function pointer")();
+    if !g.i_sound.music_module.is_null() {
+        (*g.i_sound.music_module).Shutdown.expect("non-null function pointer")();
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_GetSfxLumpNum(mut sfxinfo: *mut sfxinfo_t) -> ::core::ffi::c_int {
-    if !GAME.i_sound.sound_module.is_null() {
-        return (*GAME.i_sound.sound_module)
+pub unsafe extern "C" fn I_GetSfxLumpNum(g: &mut GameState, mut sfxinfo: *mut sfxinfo_t) -> ::core::ffi::c_int {
+    if !g.i_sound.sound_module.is_null() {
+        return (*g.i_sound.sound_module)
             .GetSfxLumpNum
             .expect("non-null function pointer")(sfxinfo);
     } else {
@@ -87,12 +87,12 @@ pub unsafe extern "C" fn I_GetSfxLumpNum(mut sfxinfo: *mut sfxinfo_t) -> ::core:
     };
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_UpdateSound() {
-    if !GAME.i_sound.sound_module.is_null() {
-        (*GAME.i_sound.sound_module).Update.expect("non-null function pointer")();
+pub unsafe extern "C" fn I_UpdateSound(g: &mut GameState) {
+    if !g.i_sound.sound_module.is_null() {
+        (*g.i_sound.sound_module).Update.expect("non-null function pointer")();
     }
-    if !GAME.i_sound.music_module.is_null() && (*GAME.i_sound.music_module).Poll.is_some() {
-        (*GAME.i_sound.music_module).Poll.expect("non-null function pointer")();
+    if !g.i_sound.music_module.is_null() && (*g.i_sound.music_module).Poll.is_some() {
+        (*g.i_sound.music_module).Poll.expect("non-null function pointer")();
     }
 }
 unsafe extern "C" fn CheckVolumeSeparation(
@@ -111,28 +111,28 @@ unsafe extern "C" fn CheckVolumeSeparation(
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_UpdateSoundParams(
+pub unsafe extern "C" fn I_UpdateSoundParams(g: &mut GameState, 
     mut channel: ::core::ffi::c_int,
     mut vol: ::core::ffi::c_int,
     mut sep: ::core::ffi::c_int,
 ) {
-    if !GAME.i_sound.sound_module.is_null() {
+    if !g.i_sound.sound_module.is_null() {
         CheckVolumeSeparation(&raw mut vol, &raw mut sep);
-        (*GAME.i_sound.sound_module)
+        (*g.i_sound.sound_module)
             .UpdateSoundParams
             .expect("non-null function pointer")(channel, vol, sep);
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_StartSound(
+pub unsafe extern "C" fn I_StartSound(g: &mut GameState, 
     mut sfxinfo: *mut sfxinfo_t,
     mut channel: ::core::ffi::c_int,
     mut vol: ::core::ffi::c_int,
     mut sep: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
-    if !GAME.i_sound.sound_module.is_null() {
+    if !g.i_sound.sound_module.is_null() {
         CheckVolumeSeparation(&raw mut vol, &raw mut sep);
-        return (*GAME.i_sound.sound_module)
+        return (*g.i_sound.sound_module)
             .StartSound
             .expect("non-null function pointer")(sfxinfo, channel, vol, sep);
     } else {
@@ -140,17 +140,17 @@ pub unsafe extern "C" fn I_StartSound(
     };
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_StopSound(mut channel: ::core::ffi::c_int) {
-    if !GAME.i_sound.sound_module.is_null() {
-        (*GAME.i_sound.sound_module)
+pub unsafe extern "C" fn I_StopSound(g: &mut GameState, mut channel: ::core::ffi::c_int) {
+    if !g.i_sound.sound_module.is_null() {
+        (*g.i_sound.sound_module)
             .StopSound
             .expect("non-null function pointer")(channel);
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_SoundIsPlaying(mut channel: ::core::ffi::c_int) -> boolean {
-    if !GAME.i_sound.sound_module.is_null() {
-        return (*GAME.i_sound.sound_module)
+pub unsafe extern "C" fn I_SoundIsPlaying(g: &mut GameState, mut channel: ::core::ffi::c_int) -> boolean {
+    if !g.i_sound.sound_module.is_null() {
+        return (*g.i_sound.sound_module)
             .SoundIsPlaying
             .expect("non-null function pointer")(channel);
     } else {
@@ -158,55 +158,55 @@ pub unsafe extern "C" fn I_SoundIsPlaying(mut channel: ::core::ffi::c_int) -> bo
     };
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_PrecacheSounds(
+pub unsafe extern "C" fn I_PrecacheSounds(g: &mut GameState, 
     mut sounds: *mut sfxinfo_t,
     mut num_sounds: ::core::ffi::c_int,
 ) {
-    if !GAME.i_sound.sound_module.is_null() && (*GAME.i_sound.sound_module).CacheSounds.is_some() {
-        (*GAME.i_sound.sound_module)
+    if !g.i_sound.sound_module.is_null() && (*g.i_sound.sound_module).CacheSounds.is_some() {
+        (*g.i_sound.sound_module)
             .CacheSounds
             .expect("non-null function pointer")(sounds, num_sounds);
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_InitMusic() {
-    if !GAME.i_sound.music_module.is_null() {
-        (*GAME.i_sound.music_module).Init.expect("non-null function pointer")();
+pub unsafe extern "C" fn I_InitMusic(g: &mut GameState) {
+    if !g.i_sound.music_module.is_null() {
+        (*g.i_sound.music_module).Init.expect("non-null function pointer")();
     }
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_ShutdownMusic() {}
 #[no_mangle]
-pub unsafe extern "C" fn I_SetMusicVolume(mut volume: ::core::ffi::c_int) {
-    if !GAME.i_sound.music_module.is_null() {
-        (*GAME.i_sound.music_module)
+pub unsafe extern "C" fn I_SetMusicVolume(g: &mut GameState, mut volume: ::core::ffi::c_int) {
+    if !g.i_sound.music_module.is_null() {
+        (*g.i_sound.music_module)
             .SetMusicVolume
             .expect("non-null function pointer")(volume);
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_PauseSong() {
-    if !GAME.i_sound.music_module.is_null() {
-        (*GAME.i_sound.music_module)
+pub unsafe extern "C" fn I_PauseSong(g: &mut GameState) {
+    if !g.i_sound.music_module.is_null() {
+        (*g.i_sound.music_module)
             .PauseMusic
             .expect("non-null function pointer")();
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_ResumeSong() {
-    if !GAME.i_sound.music_module.is_null() {
-        (*GAME.i_sound.music_module)
+pub unsafe extern "C" fn I_ResumeSong(g: &mut GameState) {
+    if !g.i_sound.music_module.is_null() {
+        (*g.i_sound.music_module)
             .ResumeMusic
             .expect("non-null function pointer")();
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_RegisterSong(
+pub unsafe extern "C" fn I_RegisterSong(g: &mut GameState, 
     mut data: *mut ::core::ffi::c_void,
     mut len: ::core::ffi::c_int,
 ) -> *mut ::core::ffi::c_void {
-    if !GAME.i_sound.music_module.is_null() {
-        return (*GAME.i_sound.music_module)
+    if !g.i_sound.music_module.is_null() {
+        return (*g.i_sound.music_module)
             .RegisterSong
             .expect("non-null function pointer")(data, len);
     } else {
@@ -214,29 +214,29 @@ pub unsafe extern "C" fn I_RegisterSong(
     };
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_UnRegisterSong(mut handle: *mut ::core::ffi::c_void) {
-    if !GAME.i_sound.music_module.is_null() {
-        (*GAME.i_sound.music_module)
+pub unsafe extern "C" fn I_UnRegisterSong(g: &mut GameState, mut handle: *mut ::core::ffi::c_void) {
+    if !g.i_sound.music_module.is_null() {
+        (*g.i_sound.music_module)
             .UnRegisterSong
             .expect("non-null function pointer")(handle);
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_PlaySong(mut handle: *mut ::core::ffi::c_void, mut looping: boolean) {
-    if !GAME.i_sound.music_module.is_null() {
-        (*GAME.i_sound.music_module).PlaySong.expect("non-null function pointer")(handle, looping);
+pub unsafe extern "C" fn I_PlaySong(g: &mut GameState, mut handle: *mut ::core::ffi::c_void, mut looping: boolean) {
+    if !g.i_sound.music_module.is_null() {
+        (*g.i_sound.music_module).PlaySong.expect("non-null function pointer")(handle, looping);
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_StopSong() {
-    if !GAME.i_sound.music_module.is_null() {
-        (*GAME.i_sound.music_module).StopSong.expect("non-null function pointer")();
+pub unsafe extern "C" fn I_StopSong(g: &mut GameState) {
+    if !g.i_sound.music_module.is_null() {
+        (*g.i_sound.music_module).StopSong.expect("non-null function pointer")();
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_MusicIsPlaying() -> boolean {
-    if !GAME.i_sound.music_module.is_null() {
-        return (*GAME.i_sound.music_module)
+pub unsafe extern "C" fn I_MusicIsPlaying(g: &mut GameState) -> boolean {
+    if !g.i_sound.music_module.is_null() {
+        return (*g.i_sound.music_module)
             .MusicIsPlaying
             .expect("non-null function pointer")();
     } else {
@@ -244,53 +244,53 @@ pub unsafe extern "C" fn I_MusicIsPlaying() -> boolean {
     };
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_BindSoundVariables() {
+pub unsafe extern "C" fn I_BindSoundVariables(g: &mut GameState) {
     extern "C" {
         static mut use_libsamplerate: ::core::ffi::c_int;
     }
     extern "C" {
         static mut libsamplerate_scale: ::core::ffi::c_float;
     }
-    M_BindVariable(GAME.alias(), 
+    M_BindVariable(g.alias(), 
         b"snd_musicdevice\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut GAME.i_sound.snd_musicdevice as *mut ::core::ffi::c_void,
+        &raw mut g.i_sound.snd_musicdevice as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(GAME.alias(), 
+    M_BindVariable(g.alias(), 
         b"snd_sfxdevice\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut GAME.i_sound.snd_sfxdevice as *mut ::core::ffi::c_void,
+        &raw mut g.i_sound.snd_sfxdevice as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(GAME.alias(), 
+    M_BindVariable(g.alias(), 
         b"snd_sbport\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut GAME.i_sound.snd_sbport as *mut ::core::ffi::c_void,
+        &raw mut g.i_sound.snd_sbport as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(GAME.alias(), 
+    M_BindVariable(g.alias(), 
         b"snd_sbirq\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut GAME.i_sound.snd_sbirq as *mut ::core::ffi::c_void,
+        &raw mut g.i_sound.snd_sbirq as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(GAME.alias(), 
+    M_BindVariable(g.alias(), 
         b"snd_sbdma\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut GAME.i_sound.snd_sbdma as *mut ::core::ffi::c_void,
+        &raw mut g.i_sound.snd_sbdma as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(GAME.alias(), 
+    M_BindVariable(g.alias(), 
         b"snd_mport\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut GAME.i_sound.snd_mport as *mut ::core::ffi::c_void,
+        &raw mut g.i_sound.snd_mport as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(GAME.alias(), 
+    M_BindVariable(g.alias(), 
         b"snd_maxslicetime_ms\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
-        &raw mut GAME.i_sound.snd_maxslicetime_ms as *mut ::core::ffi::c_void,
+        &raw mut g.i_sound.snd_maxslicetime_ms as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(GAME.alias(), 
+    M_BindVariable(g.alias(), 
         b"snd_musiccmd\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut GAME.i_sound.snd_musiccmd as *mut ::core::ffi::c_void,
+        &raw mut g.i_sound.snd_musiccmd as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(GAME.alias(), 
+    M_BindVariable(g.alias(), 
         b"snd_samplerate\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut GAME.i_sound.snd_samplerate as *mut ::core::ffi::c_void,
+        &raw mut g.i_sound.snd_samplerate as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(GAME.alias(), 
+    M_BindVariable(g.alias(), 
         b"snd_cachesize\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut GAME.i_sound.snd_cachesize as *mut ::core::ffi::c_void,
+        &raw mut g.i_sound.snd_cachesize as *mut ::core::ffi::c_void,
     );
 }
 

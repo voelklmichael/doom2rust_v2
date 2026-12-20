@@ -74,7 +74,7 @@ pub unsafe extern "C" fn DG_DrawFrame() {
             b"%d %016llx %016llx\n\0" as *const u8 as *const ::core::ffi::c_char,
             GAME.d_loop.gametic,
             hash_screen() as ::core::ffi::c_ulonglong,
-            Oracle_StateHash() as ::core::ffi::c_ulonglong,
+            Oracle_StateHash(&mut GAME) as ::core::ffi::c_ulonglong,
         );
     }
 }

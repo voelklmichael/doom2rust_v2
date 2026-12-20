@@ -841,7 +841,7 @@ pub unsafe extern "C" fn P_UpdateSpecials() {
                     }
                     _ => {}
                 }
-                S_StartSound(
+                S_StartSound(GAME.alias(), 
                     &raw mut (*(&raw mut GAME.p_switch.buttonlist as *mut button_t).offset(i as isize)).soundorg
                         as *mut ::core::ffi::c_void,
                     sfx_swtchn as ::core::ffi::c_int,

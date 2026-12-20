@@ -1,18 +1,18 @@
 use crate::types::*;
-use crate::src::game::GAME;
+use crate::src::game::{GameState};
 #[no_mangle]
-pub unsafe extern "C" fn D_PostEvent(mut ev: *mut event_t) {
-    GAME.d_event.events[GAME.d_event.eventhead as usize] = *ev;
-    GAME.d_event.eventhead = (GAME.d_event.eventhead + 1 as ::core::ffi::c_int) % MAXEVENTS;
+pub unsafe extern "C" fn D_PostEvent(g: &mut GameState, mut ev: *mut event_t) {
+    g.d_event.events[g.d_event.eventhead as usize] = *ev;
+    g.d_event.eventhead = (g.d_event.eventhead + 1 as ::core::ffi::c_int) % MAXEVENTS;
 }
 #[no_mangle]
-pub unsafe extern "C" fn D_PopEvent() -> *mut event_t {
+pub unsafe extern "C" fn D_PopEvent(g: &mut GameState) -> *mut event_t {
     let mut result: *mut event_t = ::core::ptr::null_mut::<event_t>();
-    if GAME.d_event.eventtail == GAME.d_event.eventhead {
+    if g.d_event.eventtail == g.d_event.eventhead {
         return ::core::ptr::null_mut::<event_t>();
     }
-    result = (&raw mut GAME.d_event.events as *mut event_t).offset(GAME.d_event.eventtail as isize) as *mut event_t;
-    GAME.d_event.eventtail = (GAME.d_event.eventtail + 1 as ::core::ffi::c_int) % MAXEVENTS;
+    result = (&raw mut g.d_event.events as *mut event_t).offset(g.d_event.eventtail as isize) as *mut event_t;
+    g.d_event.eventtail = (g.d_event.eventtail + 1 as ::core::ffi::c_int) % MAXEVENTS;
     return result;
 }
 

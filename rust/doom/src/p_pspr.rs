@@ -68,7 +68,7 @@ pub unsafe extern "C" fn P_BringUpWeapon(mut player: *mut player_t) {
     if (*player).pendingweapon as ::core::ffi::c_uint
         == wp_chainsaw as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        S_StartSound(
+        S_StartSound(&mut GAME, 
             (*player).mo as *mut ::core::ffi::c_void,
             sfx_sawup as ::core::ffi::c_int,
         );
@@ -189,7 +189,7 @@ pub unsafe extern "C" fn A_WeaponReady(mut player: *mut player_t, mut psp: *mut 
             == (&raw mut GAME.info.states as *mut state_t).offset(S_SAW as ::core::ffi::c_int as isize)
                 as *mut state_t
     {
-        S_StartSound(
+        S_StartSound(&mut GAME, 
             (*player).mo as *mut ::core::ffi::c_void,
             sfx_sawidl as ::core::ffi::c_int,
         );
@@ -293,7 +293,7 @@ pub unsafe extern "C" fn A_Punch(mut player: *mut player_t, mut psp: *mut pspdef
     slope = P_AimLineAttack((*player).mo, angle, MELEERANGE) as ::core::ffi::c_int;
     P_LineAttack((*player).mo, angle, MELEERANGE, slope as fixed_t, damage);
     if !GAME.p_map.linetarget.is_null() {
-        S_StartSound(
+        S_StartSound(&mut GAME, 
             (*player).mo as *mut ::core::ffi::c_void,
             sfx_punch as ::core::ffi::c_int,
         );
@@ -323,13 +323,13 @@ pub unsafe extern "C" fn A_Saw(mut player: *mut player_t, mut psp: *mut pspdef_t
         damage,
     );
     if GAME.p_map.linetarget.is_null() {
-        S_StartSound(
+        S_StartSound(&mut GAME, 
             (*player).mo as *mut ::core::ffi::c_void,
             sfx_sawful as ::core::ffi::c_int,
         );
         return;
     }
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         (*player).mo as *mut ::core::ffi::c_void,
         sfx_sawhit as ::core::ffi::c_int,
     );
@@ -437,7 +437,7 @@ pub unsafe extern "C" fn P_GunShot(mut mo: *mut mobj_t, mut accurate: boolean) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_FirePistol(mut player: *mut player_t, mut psp: *mut pspdef_t) {
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         (*player).mo as *mut ::core::ffi::c_void,
         sfx_pistol as ::core::ffi::c_int,
     );
@@ -461,7 +461,7 @@ pub unsafe extern "C" fn A_FirePistol(mut player: *mut player_t, mut psp: *mut p
 #[no_mangle]
 pub unsafe extern "C" fn A_FireShotgun(mut player: *mut player_t, mut psp: *mut pspdef_t) {
     let mut i: ::core::ffi::c_int = 0;
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         (*player).mo as *mut ::core::ffi::c_void,
         sfx_shotgn as ::core::ffi::c_int,
     );
@@ -488,7 +488,7 @@ pub unsafe extern "C" fn A_FireShotgun2(mut player: *mut player_t, mut psp: *mut
     let mut i: ::core::ffi::c_int = 0;
     let mut angle: angle_t = 0;
     let mut damage: ::core::ffi::c_int = 0;
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         (*player).mo as *mut ::core::ffi::c_void,
         sfx_dshtgn as ::core::ffi::c_int,
     );
@@ -524,7 +524,7 @@ pub unsafe extern "C" fn A_FireShotgun2(mut player: *mut player_t, mut psp: *mut
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_FireCGun(mut player: *mut player_t, mut psp: *mut pspdef_t) {
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         (*player).mo as *mut ::core::ffi::c_void,
         sfx_pistol as ::core::ffi::c_int,
     );
@@ -608,7 +608,7 @@ pub unsafe extern "C" fn A_BFGSpray(mut mo: *mut mobj_t) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_BFGsound(mut player: *mut player_t, mut psp: *mut pspdef_t) {
-    S_StartSound(
+    S_StartSound(&mut GAME, 
         (*player).mo as *mut ::core::ffi::c_void,
         sfx_bfg as ::core::ffi::c_int,
     );
