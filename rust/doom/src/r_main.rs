@@ -6,7 +6,6 @@ use crate::src::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
 use crate::src::r_data::{R_InitData, colormaps};
 use crate::src::r_draw::{R_DrawColumn, R_DrawColumnLow, R_DrawFuzzColumn, R_DrawFuzzColumnLow, R_DrawSpan, R_DrawSpanLow, R_DrawTranslatedColumn, R_DrawTranslatedColumnLow, R_InitBuffer, R_InitTranslationTables, scaledviewwidth, viewheight, viewwidth};
 use crate::src::r_plane::{R_ClearPlanes, R_DrawPlanes, R_InitPlanes};
-use crate::src::r_segs::{rw_distance, rw_normalangle, walllights};
 use crate::src::r_sky::{R_InitSkyMap};
 use crate::src::r_things::{R_ClearSprites, R_DrawMasked, pspriteiscale, pspritescale, screenheightarray};
 use crate::src::tables::{SlopeDiv, finecosine, finesine, finetangent, tantoangle};
@@ -331,11 +330,11 @@ pub unsafe extern "C" fn R_ScaleFromGlobalAngle(mut visangle: angle_t) -> fixed_
     let mut num: fixed_t = 0;
     let mut den: ::core::ffi::c_int = 0;
     anglea = (ANG90 as angle_t).wrapping_add(visangle.wrapping_sub(viewangle));
-    angleb = (ANG90 as angle_t).wrapping_add(visangle.wrapping_sub(rw_normalangle));
+    angleb = (ANG90 as angle_t).wrapping_add(visangle.wrapping_sub(GAME.r_segs.rw_normalangle));
     sinea = finesine[(anglea >> ANGLETOFINESHIFT) as usize] as ::core::ffi::c_int;
     sineb = finesine[(angleb >> ANGLETOFINESHIFT) as usize] as ::core::ffi::c_int;
     num = FixedMul(projection, sineb as fixed_t) << detailshift;
-    den = FixedMul(rw_distance, sinea as fixed_t) as ::core::ffi::c_int;
+    den = FixedMul(GAME.r_segs.rw_distance, sinea as fixed_t) as ::core::ffi::c_int;
     if den > num >> 16 as ::core::ffi::c_int {
         scale = FixedDiv(num, den as fixed_t);
         if scale > 64 as ::core::ffi::c_int * FRACUNIT {
@@ -598,7 +597,7 @@ pub unsafe extern "C" fn R_SetupFrame(mut player: *mut player_t) {
             (((*player).fixedcolormap * 256 as ::core::ffi::c_int) as usize)
                 .wrapping_mul(::core::mem::size_of::<lighttable_t>() as usize) as isize,
         );
-        walllights = &raw mut scalelightfixed as *mut *mut lighttable_t;
+        GAME.r_segs.walllights = &raw mut scalelightfixed as *mut *mut lighttable_t;
         i = 0 as ::core::ffi::c_int;
         while i < MAXLIGHTSCALE {
             scalelightfixed[i as usize] = fixedcolormap;

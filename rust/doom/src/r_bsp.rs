@@ -4,7 +4,7 @@ use crate::src::p_setup::{nodes, numsubsectors, segs, subsectors};
 use crate::src::r_draw::{viewwidth};
 use crate::src::r_main::{R_PointOnSide, R_PointToAngle, clipangle, sscount, viewangle, viewangletox, viewx, viewy, viewz};
 use crate::src::r_plane::{R_FindPlane};
-use crate::src::r_segs::{R_StoreWallRange, rw_angle1};
+use crate::src::r_segs::{R_StoreWallRange};
 use crate::src::r_sky::{skyflatnum};
 use crate::src::r_things::{R_AddSprites};
 use crate::src::game::GAME;
@@ -171,7 +171,7 @@ pub unsafe extern "C" fn R_AddLine(mut line: *mut seg_t) {
     if span >= ANG180 {
         return;
     }
-    rw_angle1 = angle1 as ::core::ffi::c_int;
+    GAME.r_segs.rw_angle1 = angle1 as ::core::ffi::c_int;
     angle1 = angle1.wrapping_sub(viewangle);
     angle2 = angle2.wrapping_sub(viewangle);
     tspan = angle1.wrapping_add(clipangle);
