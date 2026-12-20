@@ -2135,13 +2135,13 @@ pub struct textscreen_t {
     pub mission: GameMission_t,
     pub episode: ::core::ffi::c_int,
     pub level: ::core::ffi::c_int,
-    pub background: *mut ::core::ffi::c_char,
-    pub text: *mut ::core::ffi::c_char,
+    pub background: &'static str,
+    pub text: &'static str,
 }
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct castinfo_t {
-    pub name: *mut ::core::ffi::c_char,
+    pub name: &'static str,
     pub type_0: mobjtype_t,
 }
 pub const E1TEXT: [::core::ffi::c_char; 441] = unsafe {
