@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error};
-use crate::src::st_stuff::{st_backing_screen};
 use crate::src::v_video::{V_CopyRect, V_DrawPatch};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::GAME;
@@ -59,7 +58,7 @@ pub unsafe extern "C" fn STlib_drawNum(mut n: *mut st_number_t, mut refresh: boo
     V_CopyRect(
         x,
         (*n).y - ST_Y,
-        st_backing_screen,
+        GAME.st_stuff.st_backing_screen,
         w * numdigits,
         h,
         x,
@@ -161,7 +160,7 @@ pub unsafe extern "C" fn STlib_updateMultIcon(mut mi: *mut st_multicon_t, mut re
                         as *mut ::core::ffi::c_char,
                 );
             }
-            V_CopyRect(x, y - ST_Y, st_backing_screen, w, h, x, y);
+            V_CopyRect(x, y - ST_Y, GAME.st_stuff.st_backing_screen, w, h, x, y);
         }
         V_DrawPatch((*mi).x, (*mi).y, *(*mi).p.offset(*(*mi).inum as isize));
         (*mi).oldinum = *(*mi).inum;
@@ -203,7 +202,7 @@ pub unsafe extern "C" fn STlib_updateBinIcon(mut bi: *mut st_binicon_t, mut refr
         if *(*bi).val != 0 {
             V_DrawPatch((*bi).x, (*bi).y, (*bi).p);
         } else {
-            V_CopyRect(x, y - ST_Y, st_backing_screen, w, h, x, y);
+            V_CopyRect(x, y - ST_Y, GAME.st_stuff.st_backing_screen, w, h, x, y);
         }
         (*bi).oldval = *(*bi).val;
     }
