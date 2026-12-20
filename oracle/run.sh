@@ -30,7 +30,8 @@ run_c() {
     doomgeneric/doomgeneric/doomgeneric_headless -iwad "$wad" -savedir "$out/save" >/dev/null 2>&1
 }
 run_rust() {
-  cargo build -q --release --manifest-path rust/Cargo.toml
+  # cd so rustup picks up rust/rust-toolchain.toml
+  (cd rust && cargo build -q --release)
   DG_TICS=$(cat oracle/$name.tics) DG_INPUT=oracle/$name.txt DG_TRACE=$1 \
     rust/target/release/doomgeneric_headless -iwad "$wad" -savedir "$out/save" >/dev/null 2>&1
 }
