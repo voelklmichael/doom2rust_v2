@@ -9,7 +9,6 @@ use crate::src::p_floor::{EV_BuildStairs, EV_DoFloor, T_MoveFloor};
 use crate::src::p_inter::{P_DamageMobj};
 use crate::src::p_lights::{EV_LightTurnOn, EV_StartLightStrobing, EV_TurnTagLightsOff, P_SpawnFireFlicker, P_SpawnGlowingLight, P_SpawnLightFlash, P_SpawnStrobeFlash};
 use crate::src::p_plats::{EV_DoPlat, EV_StopPlat};
-use crate::src::p_setup::{lines};
 use crate::src::p_switch::{P_ChangeSwitchTexture};
 use crate::src::p_telept::{EV_Teleport};
 use crate::src::p_tick::{P_AddThinker};
@@ -389,7 +388,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(
 ) {
     let mut line: *mut line_t = ::core::ptr::null_mut::<line_t>();
     let mut ok: ::core::ffi::c_int = 0;
-    line = lines.offset(linenum as isize) as *mut line_t;
+    line = GAME.p_setup.lines.offset(linenum as isize) as *mut line_t;
     if (*thing).player.is_null() {
         match (*thing).type_0 as ::core::ffi::c_uint {
             33 | 34 | 35 | 31 | 32 | 16 => return,
@@ -1057,7 +1056,7 @@ pub unsafe extern "C" fn P_SpawnSpecials() {
     GAME.p_spec.numlinespecials = 0 as ::core::ffi::c_short;
     i = 0 as ::core::ffi::c_int;
     while i < GAME.p_setup.numlines {
-        match (*lines.offset(i as isize)).special as ::core::ffi::c_int {
+        match (*GAME.p_setup.lines.offset(i as isize)).special as ::core::ffi::c_int {
             48 => {
                 if GAME.p_spec.numlinespecials as ::core::ffi::c_int >= MAXLINEANIMS {
                     I_Error(
@@ -1066,7 +1065,7 @@ pub unsafe extern "C" fn P_SpawnSpecials() {
                             as *mut ::core::ffi::c_char,
                     );
                 }
-                GAME.p_spec.linespeciallist[GAME.p_spec.numlinespecials as usize] = lines.offset(i as isize) as *mut line_t;
+                GAME.p_spec.linespeciallist[GAME.p_spec.numlinespecials as usize] = GAME.p_setup.lines.offset(i as isize) as *mut line_t;
                 GAME.p_spec.numlinespecials += 1;
             }
             _ => {}

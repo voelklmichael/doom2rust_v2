@@ -2,7 +2,7 @@ use crate::types::*;
 use crate::src::m_cheat::{cht_CheckCheat};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::m_misc::{M_snprintf};
-use crate::src::p_setup::{bmaporgx, bmaporgy, lines};
+use crate::src::p_setup::{bmaporgx, bmaporgy};
 use crate::src::st_stuff::{ST_Responder};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect};
 use crate::src::w_wad::{W_CacheLumpName, W_ReleaseLumpName};
@@ -881,33 +881,33 @@ pub unsafe extern "C" fn AM_drawWalls() {
     };
     i = 0 as ::core::ffi::c_int;
     while i < GAME.p_setup.numlines {
-        l.a.x = (*(*lines.offset(i as isize)).v1).x;
-        l.a.y = (*(*lines.offset(i as isize)).v1).y;
-        l.b.x = (*(*lines.offset(i as isize)).v2).x;
-        l.b.y = (*(*lines.offset(i as isize)).v2).y;
-        if GAME.am_map.cheating != 0 || (*lines.offset(i as isize)).flags as ::core::ffi::c_int & ML_MAPPED != 0
+        l.a.x = (*(*GAME.p_setup.lines.offset(i as isize)).v1).x;
+        l.a.y = (*(*GAME.p_setup.lines.offset(i as isize)).v1).y;
+        l.b.x = (*(*GAME.p_setup.lines.offset(i as isize)).v2).x;
+        l.b.y = (*(*GAME.p_setup.lines.offset(i as isize)).v2).y;
+        if GAME.am_map.cheating != 0 || (*GAME.p_setup.lines.offset(i as isize)).flags as ::core::ffi::c_int & ML_MAPPED != 0
         {
-            if !((*lines.offset(i as isize)).flags as ::core::ffi::c_int & LINE_NEVERSEE != 0
+            if !((*GAME.p_setup.lines.offset(i as isize)).flags as ::core::ffi::c_int & LINE_NEVERSEE != 0
                 && GAME.am_map.cheating == 0)
             {
-                if (*lines.offset(i as isize)).backsector.is_null() {
+                if (*GAME.p_setup.lines.offset(i as isize)).backsector.is_null() {
                     AM_drawMline(&raw mut l, WALLCOLORS + GAME.am_map.lightlev);
-                } else if (*lines.offset(i as isize)).special as ::core::ffi::c_int
+                } else if (*GAME.p_setup.lines.offset(i as isize)).special as ::core::ffi::c_int
                     == 39 as ::core::ffi::c_int
                 {
                     AM_drawMline(&raw mut l, WALLCOLORS + WALLRANGE / 2 as ::core::ffi::c_int);
-                } else if (*lines.offset(i as isize)).flags as ::core::ffi::c_int & ML_SECRET != 0 {
+                } else if (*GAME.p_setup.lines.offset(i as isize)).flags as ::core::ffi::c_int & ML_SECRET != 0 {
                     if GAME.am_map.cheating != 0 {
                         AM_drawMline(&raw mut l, SECRETWALLCOLORS + GAME.am_map.lightlev);
                     } else {
                         AM_drawMline(&raw mut l, WALLCOLORS + GAME.am_map.lightlev);
                     }
-                } else if (*(*lines.offset(i as isize)).backsector).floorheight
-                    != (*(*lines.offset(i as isize)).frontsector).floorheight
+                } else if (*(*GAME.p_setup.lines.offset(i as isize)).backsector).floorheight
+                    != (*(*GAME.p_setup.lines.offset(i as isize)).frontsector).floorheight
                 {
                     AM_drawMline(&raw mut l, FDWALLCOLORS + GAME.am_map.lightlev);
-                } else if (*(*lines.offset(i as isize)).backsector).ceilingheight
-                    != (*(*lines.offset(i as isize)).frontsector).ceilingheight
+                } else if (*(*GAME.p_setup.lines.offset(i as isize)).backsector).ceilingheight
+                    != (*(*GAME.p_setup.lines.offset(i as isize)).frontsector).ceilingheight
                 {
                     AM_drawMline(&raw mut l, CDWALLCOLORS + GAME.am_map.lightlev);
                 } else if GAME.am_map.cheating != 0 {
@@ -915,7 +915,7 @@ pub unsafe extern "C" fn AM_drawWalls() {
                 }
             }
         } else if (*GAME.am_map.plr).powers[pw_allmap as ::core::ffi::c_int as usize] != 0 {
-            if (*lines.offset(i as isize)).flags as ::core::ffi::c_int & LINE_NEVERSEE == 0 {
+            if (*GAME.p_setup.lines.offset(i as isize)).flags as ::core::ffi::c_int & LINE_NEVERSEE == 0 {
                 AM_drawMline(&raw mut l, GRAYS + 3 as ::core::ffi::c_int);
             }
         }
