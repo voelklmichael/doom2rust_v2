@@ -4,19 +4,18 @@ use crate::src::info::{states};
 use crate::src::p_mobj::{P_MobjThinker};
 use crate::src::p_tick::{leveltime, thinkercap};
 use crate::src::game::GAME;
-static mut h: uint64_t = 0;
 unsafe extern "C" fn mix(mut v: uint32_t) {
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     while i < 4 as ::core::ffi::c_int {
-        h ^= (v >> 8 as ::core::ffi::c_int * i & 0xff as uint32_t) as uint64_t;
-        h = (h as ::core::ffi::c_ulonglong).wrapping_mul(1099511628211 as ::core::ffi::c_ulonglong)
+        GAME.oracle_state.h ^= (v >> 8 as ::core::ffi::c_int * i & 0xff as uint32_t) as uint64_t;
+        GAME.oracle_state.h = (GAME.oracle_state.h as ::core::ffi::c_ulonglong).wrapping_mul(1099511628211 as ::core::ffi::c_ulonglong)
             as uint64_t as uint64_t;
         i += 1;
     }
 }
 #[no_mangle]
 pub unsafe extern "C" fn Oracle_StateHash() -> uint64_t {
-    h = 1469598103934665603 as uint64_t;
+    GAME.oracle_state.h = 1469598103934665603 as uint64_t;
     mix(gamestate as uint32_t);
     mix(gamemap as uint32_t);
     mix(gameepisode as uint32_t);
@@ -24,7 +23,7 @@ pub unsafe extern "C" fn Oracle_StateHash() -> uint64_t {
     mix(GAME.m_random.prndindex as uint32_t);
     mix(GAME.m_random.rndindex as uint32_t);
     if gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint {
-        return h;
+        return GAME.oracle_state.h;
     }
     let mut t: *mut thinker_t = thinkercap.next as *mut thinker_t;
     while t != &raw mut thinkercap {
@@ -94,5 +93,16 @@ pub unsafe extern "C" fn Oracle_StateHash() -> uint64_t {
         }
         i += 1;
     }
-    return h;
+    return GAME.oracle_state.h;
+}
+
+pub struct OracleStateState {
+    pub h: uint64_t,
+}
+impl OracleStateState {
+    pub const fn new() -> Self {
+        Self {
+            h: 0,
+        }
+    }
 }
