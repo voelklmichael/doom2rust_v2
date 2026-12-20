@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::g_game::{consoleplayer};
 use crate::src::hu_lib::{HUlib_addCharToTextLine, HUlib_addMessageToSText, HUlib_drawIText, HUlib_drawSText, HUlib_drawTextLine, HUlib_eraseIText, HUlib_eraseSText, HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText, HUlib_resetIText};
 use crate::src::m_misc::{M_StringCopy};
 use crate::src::s_sound::{S_StartSound};
@@ -48,7 +47,7 @@ pub unsafe extern "C" fn HU_Start() {
     if GAME.hu_stuff.headsupactive != 0 {
         HU_Stop();
     }
-    GAME.hu_stuff.plr = (&raw mut GAME.g_game.players as *mut player_t).offset(consoleplayer as isize) as *mut player_t;
+    GAME.hu_stuff.plr = (&raw mut GAME.g_game.players as *mut player_t).offset(GAME.g_game.consoleplayer as isize) as *mut player_t;
     GAME.hu_stuff.message_on = false_0 as boolean;
     GAME.hu_stuff.message_dontfuckwithme = false_0 as boolean;
     GAME.hu_stuff.message_nottobefuckedwith = false_0 as boolean;
@@ -182,7 +181,7 @@ pub unsafe extern "C" fn HU_Ticker() {
         i = 0 as ::core::ffi::c_int;
         while i < MAXPLAYERS {
             if !(GAME.g_game.playeringame[i as usize] == 0) {
-                if i != consoleplayer && {
+                if i != GAME.g_game.consoleplayer && {
                     c = GAME.g_game.players[i as usize].cmd.chatchar as ::core::ffi::c_char;
                     c as ::core::ffi::c_int != 0
                 } {
@@ -197,7 +196,7 @@ pub unsafe extern "C" fn HU_Ticker() {
                         if rc != 0 && c as ::core::ffi::c_int == KEY_ENTER {
                             if GAME.hu_stuff.w_inputbuffer[i as usize].l.len != 0
                                 && (GAME.hu_stuff.chat_dest[i as usize] as ::core::ffi::c_int
-                                    == consoleplayer + 1 as ::core::ffi::c_int
+                                    == GAME.g_game.consoleplayer + 1 as ::core::ffi::c_int
                                     || GAME.hu_stuff.chat_dest[i as usize] as ::core::ffi::c_int == HU_BROADCAST)
                             {
                                 HUlib_addMessageToSText(
@@ -304,13 +303,13 @@ pub unsafe extern "C" fn HU_Responder(mut ev: *mut event_t) -> boolean {
             i = 0 as ::core::ffi::c_int;
             while i < MAXPLAYERS {
                 if (*ev).data2 == GAME.m_controls.key_multi_msgplayer[i as usize] {
-                    if GAME.g_game.playeringame[i as usize] != 0 && i != consoleplayer {
+                    if GAME.g_game.playeringame[i as usize] != 0 && i != GAME.g_game.consoleplayer {
                         GAME.hu_stuff.chat_on = true_0 as boolean;
                         eatkey = GAME.hu_stuff.chat_on;
                         HUlib_resetIText(&raw mut GAME.hu_stuff.w_chat);
                         HU_queueChatChar((i + 1 as ::core::ffi::c_int) as ::core::ffi::c_char);
                         break;
-                    } else if i == consoleplayer {
+                    } else if i == GAME.g_game.consoleplayer {
                         num_nobrainers += 1;
                         if num_nobrainers < 3 as ::core::ffi::c_int {
                             (*GAME.hu_stuff.plr).message = b"You mumble to yourself\0" as *const u8

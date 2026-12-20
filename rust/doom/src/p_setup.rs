@@ -1,5 +1,5 @@
 use crate::types::*;
-use crate::src::g_game::{G_DeathMatchSpawnPlayer, consoleplayer, deathmatch};
+use crate::src::g_game::{G_DeathMatchSpawnPlayer};
 use crate::src::i_system::{I_GetMemoryValue};
 use crate::src::m_argv::{M_CheckParm};
 use crate::src::m_bbox::{M_AddToBox, M_ClearBox};
@@ -811,7 +811,7 @@ pub unsafe extern "C" fn P_SetupLevel(
         GAME.g_game.players[i as usize].killcount = GAME.g_game.players[i as usize].secretcount;
         i += 1;
     }
-    GAME.g_game.players[consoleplayer as usize].viewz = 1 as ::core::ffi::c_int as fixed_t;
+    GAME.g_game.players[GAME.g_game.consoleplayer as usize].viewz = 1 as ::core::ffi::c_int as fixed_t;
     S_Start();
     Z_FreeTags(
         PU_LEVEL as ::core::ffi::c_int,
@@ -856,7 +856,7 @@ pub unsafe extern "C" fn P_SetupLevel(
     GAME.g_game.bodyqueslot = 0 as ::core::ffi::c_int;
     GAME.p_setup.deathmatch_p = &raw mut GAME.p_setup.deathmatchstarts as *mut mapthing_t;
     P_LoadThings(lumpnum + ML_THINGS as ::core::ffi::c_int);
-    if deathmatch != 0 {
+    if GAME.g_game.deathmatch != 0 {
         i = 0 as ::core::ffi::c_int;
         while i < MAXPLAYERS {
             if GAME.g_game.playeringame[i as usize] != 0 {

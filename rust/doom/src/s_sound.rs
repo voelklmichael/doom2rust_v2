@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::g_game::{consoleplayer};
 use crate::src::i_sound::{I_GetSfxLumpNum, I_MusicIsPlaying, I_PauseSong, I_PlaySong, I_PrecacheSounds, I_RegisterSong, I_ResumeSong, I_SetMusicVolume, I_ShutdownMusic, I_ShutdownSound, I_SoundIsPlaying, I_StartSound, I_StopSong, I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams};
 use crate::src::i_system::{I_AtExit, I_Error};
 use crate::src::m_fixed::{FixedMul};
@@ -232,15 +231,15 @@ pub unsafe extern "C" fn S_StartSound(
             volume = GAME.s_sound.snd_SfxVolume;
         }
     }
-    if !origin.is_null() && origin != GAME.g_game.players[consoleplayer as usize].mo {
+    if !origin.is_null() && origin != GAME.g_game.players[GAME.g_game.consoleplayer as usize].mo {
         rc = S_AdjustSoundParams(
-            GAME.g_game.players[consoleplayer as usize].mo,
+            GAME.g_game.players[GAME.g_game.consoleplayer as usize].mo,
             origin,
             &raw mut volume,
             &raw mut sep,
         );
-        if (*origin).x == (*GAME.g_game.players[consoleplayer as usize].mo).x
-            && (*origin).y == (*GAME.g_game.players[consoleplayer as usize].mo).y
+        if (*origin).x == (*GAME.g_game.players[GAME.g_game.consoleplayer as usize].mo).x
+            && (*origin).y == (*GAME.g_game.players[GAME.g_game.consoleplayer as usize].mo).y
         {
             sep = NORM_SEP;
         }

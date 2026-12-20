@@ -1,5 +1,5 @@
 use crate::types::*;
-use crate::src::g_game::{G_DeferedInitNew, consoleplayer, deathmatch};
+use crate::src::g_game::{G_DeferedInitNew};
 use crate::src::i_video::{I_SetPalette};
 use crate::src::m_cheat::{cht_CheckCheat, cht_GetParam};
 use crate::src::m_misc::{M_snprintf};
@@ -255,9 +255,9 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
                     &raw mut buf_0 as *mut ::core::ffi::c_char,
                     ::core::mem::size_of::<[::core::ffi::c_char; 52]>() as size_t,
                     b"ang=0x%x;x,y=(0x%x,0x%x)\0" as *const u8 as *const ::core::ffi::c_char,
-                    (*GAME.g_game.players[consoleplayer as usize].mo).angle,
-                    (*GAME.g_game.players[consoleplayer as usize].mo).x,
-                    (*GAME.g_game.players[consoleplayer as usize].mo).y,
+                    (*GAME.g_game.players[GAME.g_game.consoleplayer as usize].mo).angle,
+                    (*GAME.g_game.players[GAME.g_game.consoleplayer as usize].mo).x,
+                    (*GAME.g_game.players[GAME.g_game.consoleplayer as usize].mo).y,
                 );
                 (*GAME.st_stuff.plyr).message = &raw mut buf_0 as *mut ::core::ffi::c_char;
             }
@@ -483,13 +483,13 @@ pub unsafe extern "C" fn ST_updateWidgets() {
         i += 1;
     }
     ST_updateFaceWidget();
-    GAME.st_stuff.st_notdeathmatch = (deathmatch == 0) as ::core::ffi::c_int as boolean;
-    GAME.st_stuff.st_armson = (GAME.st_stuff.st_statusbaron != 0 && deathmatch == 0) as ::core::ffi::c_int as boolean;
-    GAME.st_stuff.st_fragson = (deathmatch != 0 && GAME.st_stuff.st_statusbaron != 0) as ::core::ffi::c_int as boolean;
+    GAME.st_stuff.st_notdeathmatch = (GAME.g_game.deathmatch == 0) as ::core::ffi::c_int as boolean;
+    GAME.st_stuff.st_armson = (GAME.st_stuff.st_statusbaron != 0 && GAME.g_game.deathmatch == 0) as ::core::ffi::c_int as boolean;
+    GAME.st_stuff.st_fragson = (GAME.g_game.deathmatch != 0 && GAME.st_stuff.st_statusbaron != 0) as ::core::ffi::c_int as boolean;
     GAME.st_stuff.st_fragscount = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        if i != consoleplayer {
+        if i != GAME.g_game.consoleplayer {
             GAME.st_stuff.st_fragscount += (*GAME.st_stuff.plyr).frags[i as usize];
         } else {
             GAME.st_stuff.st_fragscount -= (*GAME.st_stuff.plyr).frags[i as usize];
@@ -559,8 +559,8 @@ pub unsafe extern "C" fn ST_doPaletteStuff() {
 #[no_mangle]
 pub unsafe extern "C" fn ST_drawWidgets(mut refresh: boolean) {
     let mut i: ::core::ffi::c_int = 0;
-    GAME.st_stuff.st_armson = (GAME.st_stuff.st_statusbaron != 0 && deathmatch == 0) as ::core::ffi::c_int as boolean;
-    GAME.st_stuff.st_fragson = (deathmatch != 0 && GAME.st_stuff.st_statusbaron != 0) as ::core::ffi::c_int as boolean;
+    GAME.st_stuff.st_armson = (GAME.st_stuff.st_statusbaron != 0 && GAME.g_game.deathmatch == 0) as ::core::ffi::c_int as boolean;
+    GAME.st_stuff.st_fragson = (GAME.g_game.deathmatch != 0 && GAME.st_stuff.st_statusbaron != 0) as ::core::ffi::c_int as boolean;
     STlib_updateNum(&raw mut GAME.st_stuff.w_ready, refresh);
     i = 0 as ::core::ffi::c_int;
     while i < 4 as ::core::ffi::c_int {
@@ -690,7 +690,7 @@ unsafe extern "C" fn ST_loadUnloadGraphics(mut callback: load_callback_t) {
         &raw mut namebuf as *mut ::core::ffi::c_char,
         9 as size_t,
         b"STFB%d\0" as *const u8 as *const ::core::ffi::c_char,
-        consoleplayer,
+        GAME.g_game.consoleplayer,
     );
     callback.expect("non-null function pointer")(
         &raw mut namebuf as *mut ::core::ffi::c_char,
@@ -828,7 +828,7 @@ pub unsafe extern "C" fn ST_unloadData() {
 pub unsafe extern "C" fn ST_initData() {
     let mut i: ::core::ffi::c_int = 0;
     GAME.st_stuff.st_firsttime = true_0 as boolean;
-    GAME.st_stuff.plyr = (&raw mut GAME.g_game.players as *mut player_t).offset(consoleplayer as isize) as *mut player_t;
+    GAME.st_stuff.plyr = (&raw mut GAME.g_game.players as *mut player_t).offset(GAME.g_game.consoleplayer as isize) as *mut player_t;
     GAME.st_stuff.st_clock = 0 as ::core::ffi::c_uint;
     GAME.st_stuff.st_chatstate = StartChatState;
     GAME.st_stuff.st_gamestate = FirstPersonState;

@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::d_main::{D_StartTitle};
-use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot, consoleplayer};
+use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot};
 use crate::src::i_system::{I_Error, I_Quit};
 use crate::src::i_timer::{I_GetTime, I_WaitVBL};
 use crate::src::i_video::{I_SetPalette};
@@ -1082,11 +1082,11 @@ pub unsafe extern "C" fn M_ChangeMessages(mut choice: ::core::ffi::c_int) {
     choice = 0 as ::core::ffi::c_int;
     GAME.m_menu.showMessages = 1 as ::core::ffi::c_int - GAME.m_menu.showMessages;
     if GAME.m_menu.showMessages == 0 {
-        GAME.g_game.players[consoleplayer as usize].message = b"Messages OFF\0" as *const u8
+        GAME.g_game.players[GAME.g_game.consoleplayer as usize].message = b"Messages OFF\0" as *const u8
             as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char;
     } else {
-        GAME.g_game.players[consoleplayer as usize].message =
+        GAME.g_game.players[GAME.g_game.consoleplayer as usize].message =
             b"Messages ON\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     }
     GAME.hu_stuff.message_dontfuckwithme = true_0 as boolean;
@@ -1239,10 +1239,10 @@ pub unsafe extern "C" fn M_ChangeDetail(mut choice: ::core::ffi::c_int) {
     GAME.m_menu.detailLevel = 1 as ::core::ffi::c_int - GAME.m_menu.detailLevel;
     R_SetViewSize(GAME.m_menu.screenblocks, GAME.m_menu.detailLevel);
     if GAME.m_menu.detailLevel == 0 {
-        GAME.g_game.players[consoleplayer as usize].message =
+        GAME.g_game.players[GAME.g_game.consoleplayer as usize].message =
             b"High detail\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     } else {
-        GAME.g_game.players[consoleplayer as usize].message =
+        GAME.g_game.players[GAME.g_game.consoleplayer as usize].message =
             b"Low detail\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     };
 }
@@ -1761,7 +1761,7 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
             if GAME.i_video.usegamma > 4 as ::core::ffi::c_int {
                 GAME.i_video.usegamma = 0 as ::core::ffi::c_int;
             }
-            GAME.g_game.players[consoleplayer as usize].message =
+            GAME.g_game.players[GAME.g_game.consoleplayer as usize].message =
                 &raw mut *(&raw mut GAME.m_menu.gammamsg as *mut [::core::ffi::c_char; 26])
                     .offset(GAME.i_video.usegamma as isize) as *mut ::core::ffi::c_char;
             I_SetPalette(W_CacheLumpName(
