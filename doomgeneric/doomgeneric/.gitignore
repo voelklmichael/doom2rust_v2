@@ -4,3 +4,4 @@ doomgeneric_headless.map
 /doomgeneric
 build/
 doomgeneric.map
+compile_commands.json
