@@ -5,12 +5,20 @@
 //
 // Environment:
 //   DG_TICS  stop after this many game tics (default 350 = 10 s of game time)
+//   DG_INPUT input script: lines of "<tic> <down|up> <key>", '#' starts a
+//            comment. Events must be sorted by tic. <tic> is virtual-clock
+//            time in tics (35/s). <key> is a name (up, down, left, right,
+//            fire, use, strafel, strafer, enter, escape, tab, space,
+//            backspace, shift, ctrl, alt, f1..f12), a single character, or a
+//            number (decimal or 0x..).
 // On exit prints "tics=<n> frames=<n> hash=<fnv1a of last frame>".
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "doomgeneric.h"
+#include "doomkeys.h"
 
 extern int gametic;
 
@@ -25,11 +33,74 @@ void DG_SleepMs(uint32_t ms) { s_now_ms += ms; }
 
 uint32_t DG_GetTicksMs() { return s_now_ms; }
 
+static FILE *s_script = NULL;
+static int s_have_pending = 0;
+static long s_pending_tic;
+static int s_pending_pressed;
+static unsigned char s_pending_key;
+
+static int parse_key(const char *name)
+{
+    static const struct { const char *name; int key; } names[] = {
+        {"up", KEY_UPARROW}, {"down", KEY_DOWNARROW},
+        {"left", KEY_LEFTARROW}, {"right", KEY_RIGHTARROW},
+        {"fire", KEY_FIRE}, {"use", KEY_USE},
+        {"strafel", KEY_STRAFE_L}, {"strafer", KEY_STRAFE_R},
+        {"enter", KEY_ENTER}, {"escape", KEY_ESCAPE}, {"tab", KEY_TAB},
+        {"space", ' '}, {"backspace", KEY_BACKSPACE},
+        {"shift", KEY_RSHIFT}, {"ctrl", KEY_RCTRL}, {"alt", KEY_RALT},
+        {"f1", KEY_F1}, {"f2", KEY_F2}, {"f3", KEY_F3}, {"f4", KEY_F4},
+        {"f5", KEY_F5}, {"f6", KEY_F6}, {"f7", KEY_F7}, {"f8", KEY_F8},
+        {"f9", KEY_F9}, {"f10", KEY_F10}, {"f11", KEY_F11}, {"f12", KEY_F12},
+    };
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++)
+        if (strcmp(name, names[i].name) == 0)
+            return names[i].key;
+    if (name[0] && !name[1])
+        return (unsigned char)name[0];
+    char *end;
+    long v = strtol(name, &end, 0);
+    if (*end == 0 && v >= 0 && v < 256)
+        return (int)v;
+    return -1;
+}
+
+// Load the next event from the script into the pending slot.
+static void load_pending(void)
+{
+    char line[256];
+    s_have_pending = 0;
+    while (s_script && fgets(line, sizeof(line), s_script)) {
+        char *hash = strchr(line, '#');
+        if (hash)
+            *hash = 0;
+        long tic;
+        char dir[16], key[64];
+        int n = sscanf(line, "%ld %15s %63s", &tic, dir, key);
+        if (n == 0 || n == EOF)
+            continue;
+        int k = n == 3 ? parse_key(key) : -1;
+        if (k < 0 || (strcmp(dir, "down") && strcmp(dir, "up"))) {
+            fprintf(stderr, "DG_INPUT: bad line: %s\n", line);
+            exit(1);
+        }
+        s_pending_tic = tic;
+        s_pending_pressed = strcmp(dir, "down") == 0;
+        s_pending_key = (unsigned char)k;
+        s_have_pending = 1;
+        return;
+    }
+}
+
 int DG_GetKey(int *pressed, unsigned char *key)
 {
-    (void)pressed;
-    (void)key;
-    return 0;
+    long now_tic = (long)(s_now_ms - 1000) * 35 / 1000;
+    if (!s_have_pending || s_pending_tic > now_tic)
+        return 0;
+    *pressed = s_pending_pressed;
+    *key = s_pending_key;
+    load_pending();
+    return 1;
 }
 
 void DG_SetWindowTitle(const char *title) { (void)title; }
@@ -51,6 +122,16 @@ int main(int argc, char **argv)
 {
     const char *env = getenv("DG_TICS");
     int max_tics = env ? atoi(env) : 350;
+
+    const char *script = getenv("DG_INPUT");
+    if (script) {
+        s_script = fopen(script, "r");
+        if (!s_script) {
+            perror(script);
+            return 1;
+        }
+        load_pending();
+    }
 
     doomgeneric_Create(argc, argv);
     while (gametic < max_tics)
