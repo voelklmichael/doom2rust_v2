@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::r_data::{R_GetColumn, colormaps, firstflat, flattranslation};
+use crate::src::r_data::{R_GetColumn};
 use crate::src::r_main::{centerxfrac, colfunc, detailshift, extralight, fixedcolormap, spanfunc, viewangle, viewx, viewy, viewz, xtoviewangle, zlight};
 use crate::src::tables::{finecosine, finesine};
 use crate::src::w_wad::{W_CacheLumpNum, W_ReleaseLumpNum};
@@ -251,7 +251,7 @@ pub unsafe extern "C" fn R_DrawPlanes() {
         if !((*pl).minx > (*pl).maxx) {
             if (*pl).picnum == GAME.r_sky.skyflatnum {
                 GAME.r_draw.dc_iscale = GAME.r_things.pspriteiscale >> detailshift;
-                GAME.r_draw.dc_colormap = colormaps;
+                GAME.r_draw.dc_colormap = GAME.r_data.colormaps;
                 GAME.r_draw.dc_texturemid = GAME.r_sky.skytexturemid as fixed_t;
                 x = (*pl).minx;
                 while x <= (*pl).maxx {
@@ -268,7 +268,7 @@ pub unsafe extern "C" fn R_DrawPlanes() {
                     x += 1;
                 }
             } else {
-                lumpnum = firstflat + *flattranslation.offset((*pl).picnum as isize);
+                lumpnum = GAME.r_data.firstflat + *GAME.r_data.flattranslation.offset((*pl).picnum as isize);
                 GAME.r_draw.ds_source = W_CacheLumpNum(lumpnum, PU_STATIC as ::core::ffi::c_int) as *mut byte;
                 GAME.r_plane.planeheight = abs((*pl).height as ::core::ffi::c_int - viewz as ::core::ffi::c_int)
                     as fixed_t;

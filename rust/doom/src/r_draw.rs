@@ -1,6 +1,5 @@
 use crate::src::doomstat::{gamemode};
 use crate::src::i_system::{I_Error};
-use crate::src::r_data::{colormaps};
 use crate::src::r_main::{centery};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect, V_RestoreBuffer, V_UseBuffer};
 use crate::src::w_wad::{W_CacheLumpName};
@@ -158,7 +157,7 @@ pub unsafe extern "C" fn R_DrawFuzzColumn() {
     fracstep = GAME.r_draw.dc_iscale;
     frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - centery as fixed_t) * fracstep;
     loop {
-        *dest = *colormaps.offset(
+        *dest = *GAME.r_data.colormaps.offset(
             (6 as ::core::ffi::c_int * 256 as ::core::ffi::c_int
                 + *dest.offset(GAME.r_draw.fuzzoffset[GAME.r_draw.fuzzpos as usize] as isize) as ::core::ffi::c_int)
                 as isize,
@@ -213,12 +212,12 @@ pub unsafe extern "C" fn R_DrawFuzzColumnLow() {
     fracstep = GAME.r_draw.dc_iscale;
     frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - centery as fixed_t) * fracstep;
     loop {
-        *dest = *colormaps.offset(
+        *dest = *GAME.r_data.colormaps.offset(
             (6 as ::core::ffi::c_int * 256 as ::core::ffi::c_int
                 + *dest.offset(GAME.r_draw.fuzzoffset[GAME.r_draw.fuzzpos as usize] as isize) as ::core::ffi::c_int)
                 as isize,
         ) as byte;
-        *dest2 = *colormaps.offset(
+        *dest2 = *GAME.r_data.colormaps.offset(
             (6 as ::core::ffi::c_int * 256 as ::core::ffi::c_int
                 + *dest2.offset(GAME.r_draw.fuzzoffset[GAME.r_draw.fuzzpos as usize] as isize) as ::core::ffi::c_int)
                 as isize,
