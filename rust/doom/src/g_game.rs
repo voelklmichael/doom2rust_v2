@@ -10,7 +10,7 @@ use crate::src::i_timer::{I_GetTime};
 use crate::src::info::{mobjinfo, states};
 use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs, myargv};
 use crate::src::m_controls::{key_weapon1, key_weapon2, key_weapon3, key_weapon4, key_weapon5, key_weapon6, key_weapon7, key_weapon8};
-use crate::src::m_menu::{M_StartControlPanel, mouseSensitivity};
+use crate::src::m_menu::{M_StartControlPanel};
 use crate::src::m_misc::{M_StringCopy, M_TempFile, M_WriteFile, M_snprintf};
 use crate::src::m_random::{M_ClearRandom, P_Random};
 use crate::src::p_inter::{maxammo};
@@ -863,9 +863,9 @@ pub unsafe extern "C" fn G_Responder(mut ev: *mut event_t) -> boolean {
         }
         2 => {
             SetMouseButtons((*ev).data1 as ::core::ffi::c_uint);
-            mousex = (*ev).data2 * (mouseSensitivity + 5 as ::core::ffi::c_int)
+            mousex = (*ev).data2 * (GAME.m_menu.mouseSensitivity + 5 as ::core::ffi::c_int)
                 / 10 as ::core::ffi::c_int;
-            mousey = (*ev).data3 * (mouseSensitivity + 5 as ::core::ffi::c_int)
+            mousey = (*ev).data3 * (GAME.m_menu.mouseSensitivity + 5 as ::core::ffi::c_int)
                 / 10 as ::core::ffi::c_int;
             return true_0 as boolean;
         }

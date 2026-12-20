@@ -18,7 +18,7 @@ use crate::src::i_video::{I_BindVideoVariables, I_CheckIsScreensaver, I_DisplayF
 use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs, myargc, myargv};
 use crate::src::m_config::{M_BindVariable, M_GetSaveGameDir, M_LoadDefaults, M_SaveDefaults, M_SetConfigDir, M_SetConfigFilenames};
 use crate::src::m_controls::{M_ApplyPlatformDefaults, M_BindBaseControls, M_BindChatControls, M_BindMapControls, M_BindMenuControls, M_BindWeaponControls};
-use crate::src::m_menu::{M_Drawer, M_Init, M_Responder, detailLevel, inhelpscreens, menuactive, mouseSensitivity, screenblocks, showMessages};
+use crate::src::m_menu::{M_Drawer, M_Init, M_Responder};
 use crate::src::m_misc::{M_StringCopy, M_StringEndsWith, M_snprintf};
 use crate::src::p_saveg::{P_SaveGameFile};
 use crate::src::p_setup::{P_Init};
@@ -182,7 +182,7 @@ pub unsafe extern "C" fn D_Display() {
                 if wipe != 0 || viewheight != 200 as ::core::ffi::c_int && fullscreen != 0 {
                     redrawsbar = true_0 as boolean;
                 }
-                if inhelpscreensstate != 0 && inhelpscreens == 0 {
+                if inhelpscreensstate != 0 && GAME.m_menu.inhelpscreens == 0 {
                     redrawsbar = true_0 as boolean;
                 }
                 ST_Drawer(
@@ -237,7 +237,7 @@ pub unsafe extern "C" fn D_Display() {
         && automapactive == 0
         && scaledviewwidth != 320 as ::core::ffi::c_int
     {
-        if menuactive != 0 || menuactivestate != 0 || viewactivestate == 0 {
+        if GAME.m_menu.menuactive != 0 || menuactivestate != 0 || viewactivestate == 0 {
             borderdrawcount = 3 as ::core::ffi::c_int;
         }
         if borderdrawcount != 0 {
@@ -248,9 +248,9 @@ pub unsafe extern "C" fn D_Display() {
     if testcontrols != 0 {
         V_DrawMouseSpeedBox(testcontrols_mousespeed);
     }
-    menuactivestate = menuactive;
+    menuactivestate = GAME.m_menu.menuactive;
     viewactivestate = viewactive;
-    inhelpscreensstate = inhelpscreens;
+    inhelpscreensstate = GAME.m_menu.inhelpscreens;
     wipegamestate = gamestate;
     oldgamestate = wipegamestate;
     if paused != 0 {
@@ -326,7 +326,7 @@ pub unsafe extern "C" fn D_BindVariables() {
     M_BindVariable(
         b"mouse_sensitivity\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
-        &raw mut mouseSensitivity as *mut ::core::ffi::c_void,
+        &raw mut GAME.m_menu.mouseSensitivity as *mut ::core::ffi::c_void,
     );
     M_BindVariable(
         b"sfx_volume\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -338,15 +338,15 @@ pub unsafe extern "C" fn D_BindVariables() {
     );
     M_BindVariable(
         b"show_messages\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut showMessages as *mut ::core::ffi::c_void,
+        &raw mut GAME.m_menu.showMessages as *mut ::core::ffi::c_void,
     );
     M_BindVariable(
         b"screenblocks\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut screenblocks as *mut ::core::ffi::c_void,
+        &raw mut GAME.m_menu.screenblocks as *mut ::core::ffi::c_void,
     );
     M_BindVariable(
         b"detaillevel\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut detailLevel as *mut ::core::ffi::c_void,
+        &raw mut GAME.m_menu.detailLevel as *mut ::core::ffi::c_void,
     );
     M_BindVariable(
         b"snd_channels\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -388,7 +388,7 @@ pub unsafe extern "C" fn D_GrabMouseCallback() -> boolean {
     if GAME.dummy.drone != 0 {
         return false_0 as boolean;
     }
-    if menuactive != 0 || paused != 0 {
+    if GAME.m_menu.menuactive != 0 || paused != 0 {
         return false_0 as boolean;
     }
     return (gamestate as ::core::ffi::c_uint

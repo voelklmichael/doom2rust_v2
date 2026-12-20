@@ -1,11 +1,11 @@
 use ::libc;
 use crate::types::*;
 use crate::src::g_game::{consoleplayer, demoplayback, netgame, paused, playeringame, players};
-use crate::src::m_menu::{menuactive};
 use crate::src::p_mobj::{P_RespawnSpecials};
 use crate::src::p_spec::{P_UpdateSpecials};
 use crate::src::p_user::{P_PlayerThink};
 use crate::src::z_zone::{Z_Free};
+use crate::src::game::GAME;
 #[no_mangle]
 pub static mut leveltime: ::core::ffi::c_int = 0;
 #[no_mangle]
@@ -65,7 +65,7 @@ pub unsafe extern "C" fn P_Ticker() {
         return;
     }
     if netgame == 0
-        && menuactive != 0
+        && GAME.m_menu.menuactive != 0
         && demoplayback == 0
         && players[consoleplayer as usize].viewz != 1 as ::core::ffi::c_int
     {
