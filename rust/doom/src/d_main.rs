@@ -756,15 +756,13 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     g.d_main.autostart = false_0 as boolean;
     p = M_CheckParmWithArgs(g, "-skill", 1 as ::core::ffi::c_int);
     if p != 0 {
-        g.d_main.startskill = (*(g.m_argv.arg((p + 1 as ::core::ffi::c_int)))
-            .offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
+        g.d_main.startskill = (g.m_argv.first_byte(p + 1 as ::core::ffi::c_int)
             - '1' as i32) as skill_t;
         g.d_main.autostart = true_0 as boolean;
     }
     p = M_CheckParmWithArgs(g, "-episode", 1 as ::core::ffi::c_int);
     if p != 0 {
-        g.d_main.startepisode = *(g.m_argv.arg((p + 1 as ::core::ffi::c_int)))
-            .offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
+        g.d_main.startepisode = g.m_argv.first_byte(p + 1 as ::core::ffi::c_int)
             - '0' as i32;
         g.d_main.startmap = 1 as ::core::ffi::c_int;
         g.d_main.autostart = true_0 as boolean;
@@ -785,14 +783,10 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         {
             g.d_main.startmap = crate::src::cstr::atoi_str(&g.m_argv.args[(p + 1 as ::core::ffi::c_int) as usize]);
         } else {
-            g.d_main.startepisode = *(g.m_argv.arg((p + 1 as ::core::ffi::c_int)))
-                .offset(0 as ::core::ffi::c_int as isize)
-                as ::core::ffi::c_int
+            g.d_main.startepisode = g.m_argv.first_byte(p + 1 as ::core::ffi::c_int)
                 - '0' as i32;
             if (p + 2 as ::core::ffi::c_int) < g.m_argv.myargc {
-                g.d_main.startmap = *(g.m_argv.arg((p + 2 as ::core::ffi::c_int)))
-                    .offset(0 as ::core::ffi::c_int as isize)
-                    as ::core::ffi::c_int
+                g.d_main.startmap = g.m_argv.first_byte(p + 2 as ::core::ffi::c_int)
                     - '0' as i32;
             } else {
                 g.d_main.startmap = 1 as ::core::ffi::c_int;
@@ -846,7 +840,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     }
     p = M_CheckParmWithArgs(g, "-record", 1 as ::core::ffi::c_int);
     if p != 0 {
-        G_RecordDemo(g.alias(), crate::src::cstr::as_str(g.m_argv.arg((p + 1 as ::core::ffi::c_int))));
+        G_RecordDemo(g.alias(), &g.m_argv.args[(p + 1) as usize].clone());
         g.d_main.autostart = true_0 as boolean;
     }
     p = M_CheckParmWithArgs(g, "-playdemo", 1 as ::core::ffi::c_int);

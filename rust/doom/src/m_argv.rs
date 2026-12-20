@@ -27,23 +27,17 @@ pub struct MArgvState {
     pub myargc: ::core::ffi::c_int,
     /// Command line arguments (index 0 = program name).
     pub args: Vec<String>,
-    /// NUL-terminated copies for the remaining C-string consumers; see [`MArgvState::arg`].
-    cargs: Vec<::std::ffi::CString>,
 }
 impl MArgvState {
     pub const fn new() -> Self {
-        Self { myargc: 0, args: Vec::new(), cargs: Vec::new() }
+        Self { myargc: 0, args: Vec::new() }
     }
     pub fn set(&mut self, args: Vec<String>) {
-        self.cargs = args
-            .iter()
-            .map(|a| ::std::ffi::CString::new(a.replace('\0', "")).unwrap_or_default())
-            .collect();
         self.myargc = args.len() as ::core::ffi::c_int;
         self.args = args;
     }
-    /// Argument `i` as a C string pointer (valid while the state is alive and unchanged).
-    pub fn arg(&self, i: ::core::ffi::c_int) -> *mut ::core::ffi::c_char {
-        self.cargs[i as usize].as_ptr() as *mut ::core::ffi::c_char
+    /// First byte of argument `i` (0 for an empty argument), like `argv[i][0]`.
+    pub fn first_byte(&self, i: ::core::ffi::c_int) -> ::core::ffi::c_int {
+        self.args[i as usize].bytes().next().unwrap_or(0) as ::core::ffi::c_int
     }
 }
