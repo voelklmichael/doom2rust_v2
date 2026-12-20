@@ -241,8 +241,7 @@ pub unsafe extern "C" fn DG_GetKey(g: &mut GameState,
     load_pending(g);
     return 1 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn DG_SetWindowTitle(mut title: *const ::core::ffi::c_char) {}
+pub fn DG_SetWindowTitle(_title: &str) {}
 unsafe fn dump_screen(g: &mut GameState, path: &::std::path::Path) {
     use ::std::io::Write;
     let mut out: Vec<u8> = ::std::format!("P6\n{} {}\n255\n", DOOMGENERIC_RESX, DOOMGENERIC_RESY).into_bytes();

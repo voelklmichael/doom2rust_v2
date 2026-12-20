@@ -57,19 +57,19 @@ pub unsafe extern "C" fn I_ZoneBase(g: &mut GameState, mut size: *mut ::core::ff
     return zonemem;
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_PrintBanner(mut msg: *mut ::core::ffi::c_char) {
+pub fn I_PrintBanner(msg: &str) {
     let mut i: ::core::ffi::c_int = 0;
     let mut spaces: ::core::ffi::c_int =
-        (35 as size_t).wrapping_sub(crate::src::cstr::strlen(msg).wrapping_div(2 as size_t)) as ::core::ffi::c_int;
+        (35 as size_t).wrapping_sub((msg.len() as size_t).wrapping_div(2 as size_t)) as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < spaces {
         ::std::print!(" ");
         i += 1;
     }
-    ::std::println!("{}", ::core::ffi::CStr::from_ptr(msg).to_string_lossy());
+    ::std::println!("{}", msg);
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_PrintDivider() {
+pub fn I_PrintDivider() {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < 75 as ::core::ffi::c_int {
@@ -79,7 +79,7 @@ pub unsafe extern "C" fn I_PrintDivider() {
     ::std::println!();
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_PrintStartupBanner(mut gamedescription: *mut ::core::ffi::c_char) {
+pub fn I_PrintStartupBanner(gamedescription: &str) {
     I_PrintDivider();
     I_PrintBanner(gamedescription);
     I_PrintDivider();
