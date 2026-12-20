@@ -144,9 +144,7 @@ pub unsafe extern "C" fn EV_DoLockedDoor(g: &mut GameState,
             if (*p).cards[it_bluecard as ::core::ffi::c_int as usize] == 0
                 && (*p).cards[it_blueskull as ::core::ffi::c_int as usize] == 0
             {
-                (*p).message = b"You need a blue key to activate this object\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*p).message = Some("You need a blue key to activate this object");
                 S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
                 return 0 as ::core::ffi::c_int;
             }
@@ -158,9 +156,7 @@ pub unsafe extern "C" fn EV_DoLockedDoor(g: &mut GameState,
             if (*p).cards[it_redcard as ::core::ffi::c_int as usize] == 0
                 && (*p).cards[it_redskull as ::core::ffi::c_int as usize] == 0
             {
-                (*p).message = b"You need a red key to activate this object\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*p).message = Some("You need a red key to activate this object");
                 S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
                 return 0 as ::core::ffi::c_int;
             }
@@ -172,9 +168,7 @@ pub unsafe extern "C" fn EV_DoLockedDoor(g: &mut GameState,
             if (*p).cards[it_yellowcard as ::core::ffi::c_int as usize] == 0
                 && (*p).cards[it_yellowskull as ::core::ffi::c_int as usize] == 0
             {
-                (*p).message = b"You need a yellow key to activate this object\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*p).message = Some("You need a yellow key to activate this object");
                 S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
                 return 0 as ::core::ffi::c_int;
             }
@@ -295,9 +289,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
             if (*player).cards[it_bluecard as ::core::ffi::c_int as usize] == 0
                 && (*player).cards[it_blueskull as ::core::ffi::c_int as usize] == 0
             {
-                (*player).message = b"You need a blue key to open this door\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*player).message = Some("You need a blue key to open this door");
                 S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
                 return;
             }
@@ -309,9 +301,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
             if (*player).cards[it_yellowcard as ::core::ffi::c_int as usize] == 0
                 && (*player).cards[it_yellowskull as ::core::ffi::c_int as usize] == 0
             {
-                (*player).message = b"You need a yellow key to open this door\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*player).message = Some("You need a yellow key to open this door");
                 S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
                 return;
             }
@@ -323,9 +313,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
             if (*player).cards[it_redcard as ::core::ffi::c_int as usize] == 0
                 && (*player).cards[it_redskull as ::core::ffi::c_int as usize] == 0
             {
-                (*player).message = b"You need a red key to open this door\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*player).message = Some("You need a red key to open this door");
                 S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
                 return;
             }

@@ -417,9 +417,7 @@ pub unsafe extern "C" fn G_DoLoadLevel(g: &mut GameState) {
     ::core::ptr::write_bytes((&raw mut g.g_game.mousearray as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[boolean; 9]>() as size_t) as usize);
     ::core::ptr::write_bytes((&raw mut g.g_game.joyarray as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[boolean; 21]>() as size_t) as usize);
     if g.g_game.testcontrols != 0 {
-        g.g_game.players[g.g_game.consoleplayer as usize].message = b"Press escape to quit.\0" as *const u8
-            as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char;
+        g.g_game.players[g.g_game.consoleplayer as usize].message = Some("Press escape to quit.");
     }
 }
 unsafe extern "C" fn SetJoyButtons(g: &mut GameState, mut buttons_mask: ::core::ffi::c_uint) {
@@ -613,9 +611,7 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
                     b"DOOM%02i.%s\0" as *const u8 as *const ::core::ffi::c_char
                         as *mut ::core::ffi::c_char,
                 );
-                g.g_game.players[g.g_game.consoleplayer as usize].message = b"screen shot\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                g.g_game.players[g.g_game.consoleplayer as usize].message = Some("screen shot");
                 g.g_game.gameaction = ga_nothing;
             }
             0 | _ => {}
@@ -643,7 +639,7 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
                 static mut turbomessage: [::core::ffi::c_char; 80] = [0; 80];
                 crate::src::m_misc::M_snprintf_str(&raw mut turbomessage as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 80]>() as size_t, &::std::format!("{} is turbo!", ::std::ffi::CStr::from_ptr(g.hu_stuff.player_names[i as usize]).to_string_lossy()));
                 g.g_game.players[g.g_game.consoleplayer as usize].message =
-                    &raw mut turbomessage as *mut ::core::ffi::c_char;
+                    Some(crate::src::cstr::as_str(&raw mut turbomessage as *mut ::core::ffi::c_char));
                 g.g_game.turbodetected[i as usize] = false_0 as boolean;
             }
             if g.g_game.netgame != 0 && g.g_game.netdemo == 0 && g.d_loop.gametic % g.d_loop.ticdup == 0 {
@@ -1207,7 +1203,7 @@ pub unsafe extern "C" fn G_DoSaveGame(g: &mut GameState) {
         ::core::mem::size_of::<[::core::ffi::c_char; 32]>() as size_t,
     );
     g.g_game.players[g.g_game.consoleplayer as usize].message =
-        b"game saved.\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
+        Some("game saved.");
     R_FillBackScreen(g);
 }
 #[no_mangle]
@@ -1861,7 +1857,7 @@ impl GGameState {
     killcount: 0,
     itemcount: 0,
     secretcount: 0,
-    message: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+    message: None,
     damagecount: 0,
     bonuscount: 0,
     attacker: ::core::ptr::null::<mobj_t>() as *mut mobj_t,

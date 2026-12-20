@@ -1446,7 +1446,7 @@ pub struct player_s {
     pub killcount: ::core::ffi::c_int,
     pub itemcount: ::core::ffi::c_int,
     pub secretcount: ::core::ffi::c_int,
-    pub message: *mut ::core::ffi::c_char,
+    pub message: Option<&'static str>,
     pub damagecount: ::core::ffi::c_int,
     pub bonuscount: ::core::ffi::c_int,
     pub attacker: *mut mobj_t,

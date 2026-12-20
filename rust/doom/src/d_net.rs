@@ -22,7 +22,7 @@ unsafe extern "C" fn PlayerQuitGame(g: &mut GameState, mut player: *mut player_t
         (exitmsg[7 as ::core::ffi::c_int as usize] as ::core::ffi::c_uint).wrapping_add(player_num)
             as ::core::ffi::c_char as ::core::ffi::c_char;
     g.g_game.playeringame[player_num as usize] = false_0 as boolean;
-    g.g_game.players[g.g_game.consoleplayer as usize].message = &raw mut exitmsg as *mut ::core::ffi::c_char;
+    g.g_game.players[g.g_game.consoleplayer as usize].message = Some(crate::src::cstr::as_str(&raw mut exitmsg as *mut ::core::ffi::c_char));
     if g.g_game.demorecording != 0 {
         G_CheckDemoStatus(g);
     }
