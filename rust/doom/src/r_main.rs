@@ -48,8 +48,6 @@ extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
 }
 #[no_mangle]
-pub static mut validcount: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
-#[no_mangle]
 pub unsafe extern "C" fn R_AddPointToBox(
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
@@ -533,7 +531,7 @@ pub unsafe extern "C" fn R_SetupFrame(mut player: *mut player_t) {
         GAME.r_main.fixedcolormap = ::core::ptr::null_mut::<lighttable_t>();
     }
     GAME.r_main.framecount += 1;
-    validcount += 1;
+    GAME.r_main.validcount += 1;
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_RenderPlayerView(mut player: *mut player_t) {
@@ -586,6 +584,7 @@ pub struct RMainState {
     pub setsizeneeded: boolean,
     pub setblocks: ::core::ffi::c_int,
     pub setdetail: ::core::ffi::c_int,
+    pub validcount: ::core::ffi::c_int,
 }
 impl RMainState {
     pub const fn new() -> Self {
@@ -624,6 +623,7 @@ impl RMainState {
             setsizeneeded: 0,
             setblocks: 0,
             setdetail: 0,
+            validcount: 1 as ::core::ffi::c_int,
         }
     }
 }
