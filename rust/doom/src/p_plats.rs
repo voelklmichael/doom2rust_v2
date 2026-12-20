@@ -7,8 +7,7 @@ use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestFloorSurroun
 use crate::src::p_tick::{P_AddThinker, P_RemoveThinker, leveltime};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::z_zone::{Z_Malloc};
-#[no_mangle]
-pub static mut activeplats: [*mut plat_t; 30] = [::core::ptr::null::<plat_t>() as *mut plat_t; 30];
+use crate::src::game::GAME;
 #[no_mangle]
 pub unsafe extern "C" fn T_PlatRaise(mut plat: *mut plat_t) {
     let mut res: result_e = ok;
@@ -229,13 +228,13 @@ pub unsafe extern "C" fn P_ActivateInStasis(mut tag: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLATS {
-        if !activeplats[i as usize].is_null()
-            && (*activeplats[i as usize]).tag == tag
-            && (*activeplats[i as usize]).status as ::core::ffi::c_uint
+        if !GAME.p_plats.activeplats[i as usize].is_null()
+            && (*GAME.p_plats.activeplats[i as usize]).tag == tag
+            && (*GAME.p_plats.activeplats[i as usize]).status as ::core::ffi::c_uint
                 == in_stasis as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            (*activeplats[i as usize]).status = (*activeplats[i as usize]).oldstatus;
-            (*activeplats[i as usize]).thinker.function.acp1 = ::core::mem::transmute::<
+            (*GAME.p_plats.activeplats[i as usize]).status = (*GAME.p_plats.activeplats[i as usize]).oldstatus;
+            (*GAME.p_plats.activeplats[i as usize]).thinker.function.acp1 = ::core::mem::transmute::<
                 Option<unsafe extern "C" fn(*mut plat_t) -> ()>,
                 actionf_p1,
             >(Some(
@@ -250,14 +249,14 @@ pub unsafe extern "C" fn EV_StopPlat(mut line: *mut line_t) {
     let mut j: ::core::ffi::c_int = 0;
     j = 0 as ::core::ffi::c_int;
     while j < MAXPLATS {
-        if !activeplats[j as usize].is_null()
-            && (*activeplats[j as usize]).status as ::core::ffi::c_uint
+        if !GAME.p_plats.activeplats[j as usize].is_null()
+            && (*GAME.p_plats.activeplats[j as usize]).status as ::core::ffi::c_uint
                 != in_stasis as ::core::ffi::c_int as ::core::ffi::c_uint
-            && (*activeplats[j as usize]).tag == (*line).tag as ::core::ffi::c_int
+            && (*GAME.p_plats.activeplats[j as usize]).tag == (*line).tag as ::core::ffi::c_int
         {
-            (*activeplats[j as usize]).oldstatus = (*activeplats[j as usize]).status;
-            (*activeplats[j as usize]).status = in_stasis;
-            (*activeplats[j as usize]).thinker.function.acv =
+            (*GAME.p_plats.activeplats[j as usize]).oldstatus = (*GAME.p_plats.activeplats[j as usize]).status;
+            (*GAME.p_plats.activeplats[j as usize]).status = in_stasis;
+            (*GAME.p_plats.activeplats[j as usize]).thinker.function.acv =
                 ::core::mem::transmute::<*mut ::core::ffi::c_void, actionf_v>(NULL);
         }
         j += 1;
@@ -268,8 +267,8 @@ pub unsafe extern "C" fn P_AddActivePlat(mut plat: *mut plat_t) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLATS {
-        if activeplats[i as usize].is_null() {
-            activeplats[i as usize] = plat;
+        if GAME.p_plats.activeplats[i as usize].is_null() {
+            GAME.p_plats.activeplats[i as usize] = plat;
             return;
         }
         i += 1;
@@ -284,12 +283,12 @@ pub unsafe extern "C" fn P_RemoveActivePlat(mut plat: *mut plat_t) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLATS {
-        if plat == activeplats[i as usize] {
-            (*(*activeplats[i as usize]).sector).specialdata = NULL;
+        if plat == GAME.p_plats.activeplats[i as usize] {
+            (*(*GAME.p_plats.activeplats[i as usize]).sector).specialdata = NULL;
             P_RemoveThinker(
-                &raw mut (**(&raw mut activeplats as *mut *mut plat_t).offset(i as isize)).thinker,
+                &raw mut (**(&raw mut GAME.p_plats.activeplats as *mut *mut plat_t).offset(i as isize)).thinker,
             );
-            activeplats[i as usize] = ::core::ptr::null_mut::<plat_t>();
+            GAME.p_plats.activeplats[i as usize] = ::core::ptr::null_mut::<plat_t>();
             return;
         }
         i += 1;
@@ -298,4 +297,15 @@ pub unsafe extern "C" fn P_RemoveActivePlat(mut plat: *mut plat_t) {
         b"P_RemoveActivePlat: can't find plat!\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
     );
+}
+
+pub struct PPlatsState {
+    pub activeplats: [*mut plat_t; 30],
+}
+impl PPlatsState {
+    pub const fn new() -> Self {
+        Self {
+            activeplats: [::core::ptr::null::<plat_t>() as *mut plat_t; 30],
+        }
+    }
 }
