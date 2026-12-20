@@ -237,7 +237,7 @@ pub unsafe extern "C" fn P_UseSpecialLine(g: &mut GameState,
         }
         11 => {
             P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
-            G_ExitLevel();
+            G_ExitLevel(g);
             current_block_108 = 16981061190961355901;
         }
         14 => {
@@ -308,7 +308,7 @@ pub unsafe extern "C" fn P_UseSpecialLine(g: &mut GameState,
         }
         51 => {
             P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
-            G_SecretExitLevel();
+            G_SecretExitLevel(g);
             current_block_108 = 16981061190961355901;
         }
         55 => {

@@ -321,7 +321,7 @@ pub unsafe extern "C" fn ST_Responder(mut ev: *mut event_t) -> boolean {
             }
             (*GAME.st_stuff.plyr).message = b"Changing Level...\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char;
-            G_DeferedInitNew(GAME.g_game.gameskill, epsd, map);
+            G_DeferedInitNew(GAME.alias(), GAME.g_game.gameskill, epsd, map);
         }
     }
     return false_0 as boolean;

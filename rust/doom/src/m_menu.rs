@@ -592,7 +592,7 @@ pub unsafe extern "C" fn M_LoadSelect(mut choice: ::core::ffi::c_int) {
         P_SaveGameFile(&mut GAME, choice),
         ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t,
     );
-    G_LoadGame(&raw mut name as *mut ::core::ffi::c_char);
+    G_LoadGame(&mut GAME, &raw mut name as *mut ::core::ffi::c_char);
     M_ClearMenus();
 }
 #[no_mangle]
@@ -648,7 +648,7 @@ pub unsafe extern "C" fn M_DrawSave() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_DoSave(mut slot: ::core::ffi::c_int) {
-    G_SaveGame(
+    G_SaveGame(GAME.alias(), 
         slot,
         &raw mut *(&raw mut GAME.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24]).offset(slot as isize)
             as *mut ::core::ffi::c_char,
@@ -975,7 +975,7 @@ pub unsafe extern "C" fn M_VerifyNightmare(mut key: ::core::ffi::c_int) {
     if key != GAME.m_controls.key_menu_confirm {
         return;
     }
-    G_DeferedInitNew(
+    G_DeferedInitNew(GAME.alias(), 
         nightmare as ::core::ffi::c_int as skill_t,
         GAME.m_menu.epi + 1 as ::core::ffi::c_int,
         1 as ::core::ffi::c_int,
@@ -998,7 +998,7 @@ pub unsafe extern "C" fn M_ChooseSkill(mut choice: ::core::ffi::c_int) {
         );
         return;
     }
-    G_DeferedInitNew(
+    G_DeferedInitNew(GAME.alias(), 
         choice as skill_t,
         GAME.m_menu.epi + 1 as ::core::ffi::c_int,
         1 as ::core::ffi::c_int,
@@ -1098,7 +1098,7 @@ pub unsafe extern "C" fn M_EndGameResponse(mut key: ::core::ffi::c_int) {
     }
     (*GAME.m_menu.currentMenu).lastOn = GAME.m_menu.itemOn;
     M_ClearMenus();
-    D_StartTitle();
+    D_StartTitle(&mut GAME);
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_EndGame(mut choice: ::core::ffi::c_int) {
@@ -1686,7 +1686,7 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
     if GAME.d_main.devparm != 0 && key == GAME.m_controls.key_menu_help
         || key != 0 as ::core::ffi::c_int && key == GAME.m_controls.key_menu_screenshot
     {
-        G_ScreenShot();
+        G_ScreenShot(&mut GAME);
         return true_0 as boolean;
     }
     if GAME.m_menu.menuactive == 0 {

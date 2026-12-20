@@ -665,7 +665,7 @@ pub unsafe extern "C" fn P_WriteSaveGameHeader(g: &mut GameState, mut descriptio
         &raw mut name as *mut ::core::ffi::c_char,
         ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t,
         b"version %i\0" as *const u8 as *const ::core::ffi::c_char,
-        G_VanillaVersionCode(),
+        G_VanillaVersionCode(g),
     );
     i = 0 as ::core::ffi::c_int;
     while i < VERSIONSIZE {
@@ -711,7 +711,7 @@ pub unsafe extern "C" fn P_ReadSaveGameHeader(g: &mut GameState) -> boolean {
         &raw mut vcheck as *mut ::core::ffi::c_char,
         ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t,
         b"version %i\0" as *const u8 as *const ::core::ffi::c_char,
-        G_VanillaVersionCode(),
+        G_VanillaVersionCode(g),
     );
     if strcmp(
         &raw mut read_vcheck as *mut ::core::ffi::c_char,

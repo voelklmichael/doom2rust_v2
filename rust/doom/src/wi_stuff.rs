@@ -922,7 +922,7 @@ pub unsafe extern "C" fn WI_updateNoState() {
     WI_updateAnimatedBack();
     GAME.wi_stuff.cnt -= 1;
     if GAME.wi_stuff.cnt == 0 {
-        G_WorldDone();
+        G_WorldDone(&mut GAME);
     }
 }
 #[no_mangle]

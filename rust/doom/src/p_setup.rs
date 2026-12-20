@@ -859,7 +859,7 @@ pub unsafe extern "C" fn P_SetupLevel(g: &mut GameState,
         while i < MAXPLAYERS {
             if g.g_game.playeringame[i as usize] != 0 {
                 g.g_game.players[i as usize].mo = ::core::ptr::null_mut::<mobj_t>();
-                G_DeathMatchSpawnPlayer(i);
+                G_DeathMatchSpawnPlayer(g, i);
             }
             i += 1;
         }
