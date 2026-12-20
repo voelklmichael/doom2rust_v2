@@ -586,122 +586,74 @@ unsafe extern "C" fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
         crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STTNUM{}", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut g.st_stuff.tallnum as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
-        );
+        callback.expect("non-null function pointer")(g.alias(), crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char), (&raw mut g.st_stuff.tallnum as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
         crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STYSNUM{}", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut g.st_stuff.shortnum as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
-        );
+        callback.expect("non-null function pointer")(g.alias(), crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char), (&raw mut g.st_stuff.shortnum as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
         i += 1;
     }
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"STTPRCNT\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.st_stuff.tallpercent,
-    );
+    callback.expect("non-null function pointer")(g.alias(), "STTPRCNT", &raw mut g.st_stuff.tallpercent);
     i = 0 as ::core::ffi::c_int;
     while i < NUMCARDS as ::core::ffi::c_int {
         crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STKEYS{}", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut g.st_stuff.keys as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
-        );
+        callback.expect("non-null function pointer")(g.alias(), crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char), (&raw mut g.st_stuff.keys as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
         i += 1;
     }
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"STARMS\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.st_stuff.armsbg,
-    );
+    callback.expect("non-null function pointer")(g.alias(), "STARMS", &raw mut g.st_stuff.armsbg);
     i = 0 as ::core::ffi::c_int;
     while i < 6 as ::core::ffi::c_int {
         crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STGNUM{}", i + 2 as ::core::ffi::c_int));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut *(&raw mut g.st_stuff.arms as *mut [*mut patch_t; 2]).offset(i as isize)
+        callback.expect("non-null function pointer")(g.alias(), crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char), (&raw mut *(&raw mut g.st_stuff.arms as *mut [*mut patch_t; 2]).offset(i as isize)
                 as *mut *mut patch_t)
-                .offset(0 as ::core::ffi::c_int as isize) as *mut *mut patch_t,
-        );
+                .offset(0 as ::core::ffi::c_int as isize) as *mut *mut patch_t);
         g.st_stuff.arms[i as usize][1 as ::core::ffi::c_int as usize] =
             g.st_stuff.shortnum[(i + 2 as ::core::ffi::c_int) as usize];
         i += 1;
     }
     crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STFB{}", g.g_game.consoleplayer));
-    callback.expect("non-null function pointer")(g.alias(), 
-        &raw mut namebuf as *mut ::core::ffi::c_char,
-        &raw mut g.st_stuff.faceback,
-    );
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"STBAR\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.st_stuff.sbar,
-    );
+    callback.expect("non-null function pointer")(g.alias(), crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char), &raw mut g.st_stuff.faceback);
+    callback.expect("non-null function pointer")(g.alias(), "STBAR", &raw mut g.st_stuff.sbar);
     facenum = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < ST_NUMPAINFACES {
         j = 0 as ::core::ffi::c_int;
         while j < ST_NUMSTRAIGHTFACES {
             crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STFST{}{}", i, j));
-            callback.expect("non-null function pointer")(g.alias(), 
-                &raw mut namebuf as *mut ::core::ffi::c_char,
-                (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
-            );
+            callback.expect("non-null function pointer")(g.alias(), crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char), (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
             facenum += 1;
             j += 1;
         }
         crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STFTR{}0", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
-        );
+        callback.expect("non-null function pointer")(g.alias(), crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char), (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
         facenum += 1;
         crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STFTL{}0", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
-        );
+        callback.expect("non-null function pointer")(g.alias(), crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char), (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
         facenum += 1;
         crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STFOUCH{}", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
-        );
+        callback.expect("non-null function pointer")(g.alias(), crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char), (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
         facenum += 1;
         crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STFEVL{}", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
-        );
+        callback.expect("non-null function pointer")(g.alias(), crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char), (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
         facenum += 1;
         crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STFKILL{}", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
-        );
+        callback.expect("non-null function pointer")(g.alias(), crate::src::cstr::as_str(&raw mut namebuf as *mut ::core::ffi::c_char), (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
         facenum += 1;
         i += 1;
     }
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"STFGOD0\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
-    );
+    callback.expect("non-null function pointer")(g.alias(), "STFGOD0", (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
     facenum += 1;
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"STFDEAD0\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
-    );
+    callback.expect("non-null function pointer")(g.alias(), "STFDEAD0", (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
     facenum += 1;
 }
-unsafe extern "C" fn ST_loadCallback(g: &mut GameState, 
-    mut lumpname: *mut ::core::ffi::c_char,
+unsafe fn ST_loadCallback(g: &mut GameState, 
+    lumpname: &str,
     mut variable: *mut *mut patch_t,
 ) {
-    *variable = W_CacheLumpName(g, crate::src::cstr::as_str(lumpname), PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
+    *variable = W_CacheLumpName(g, lumpname, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
 }
 #[no_mangle]
 pub unsafe extern "C" fn ST_loadGraphics(g: &mut GameState) {
     ST_loadUnloadGraphics(g, Some(
-        ST_loadCallback as unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_char, *mut *mut patch_t) -> (),
+        ST_loadCallback,
     ));
 }
 #[no_mangle]

@@ -3860,8 +3860,7 @@ pub type st_chatstateenum_t = ::core::ffi::c_uint;
 pub const GetChatState: st_chatstateenum_t = 2;
 pub const WaitDestState: st_chatstateenum_t = 1;
 pub const StartChatState: st_chatstateenum_t = 0;
-pub type load_callback_t =
-    Option<unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_char, *mut *mut patch_t) -> ()>;
+pub type load_callback_t = Option<unsafe fn(&mut GameState, &str, *mut *mut patch_t) -> ()>;
 pub const DEH_DEFAULT_GOD_MODE_HEALTH: ::core::ffi::c_int = 100 as ::core::ffi::c_int;
 pub const DEH_DEFAULT_IDFA_ARMOR: ::core::ffi::c_int = 200 as ::core::ffi::c_int;
 pub const DEH_DEFAULT_IDFA_ARMOR_CLASS: ::core::ffi::c_int = 2 as ::core::ffi::c_int;

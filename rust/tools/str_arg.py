@@ -6,7 +6,7 @@ exec(open(__file__.rsplit('/',1)[0]+'/_callparse.py').read())
 LIT=re.compile(r'^b"((?:[^"\\]|\\.)*)\\0"\s+as\s+\*const\s+u8\s+as\s+\*const\s+::core::ffi::c_char(?:\s+as\s+\*mut\s+::core::ffi::c_char)?$',re.S)
 specs=dict((a.split(':')[0],int(a.split(':')[1])) for a in sys.argv[1].split(','))
 skip=[sys.argv[i+1] for i,a in enumerate(sys.argv) if a=='--skip']
-pat=re.compile(r'(?<![A-Za-z0-9_.:])('+'|'.join(specs)+r')\(')
+pat=re.compile(r'(?<![A-Za-z0-9_.:])('+'|'.join(re.escape(k) for k in specs)+r')\(')
 for f in glob.glob('*.rs'):
     if f in skip: continue
     s=open(f).read(); res='';i=0;n=0
