@@ -343,7 +343,7 @@ pub unsafe extern "C" fn W_CheckCorrectIWAD(g: &mut GameState, mut mission: Game
         {
             lumpnum = W_CheckNumForName(g.alias(), crate::src::cstr::as_str(g.w_wad.unique_lumps[i as usize].lumpname));
             if lumpnum >= 0 as ::core::ffi::c_int {
-                I_Error(g.alias(), &::std::format!("\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.", D_SuggestGameName(g.w_wad.unique_lumps[i as usize].mission, indetermined), ::std::ffi::CStr::from_ptr(PROGRAM_PREFIX.as_ptr()).to_string_lossy(), ::std::ffi::CStr::from_ptr(D_GameMissionString(mission)).to_string_lossy(), ::std::ffi::CStr::from_ptr(PROGRAM_PREFIX.as_ptr()).to_string_lossy(), ::std::ffi::CStr::from_ptr(D_GameMissionString(g.w_wad.unique_lumps[i as usize].mission)).to_string_lossy()));
+                I_Error(g.alias(), &::std::format!("\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.", D_SuggestGameName(g.w_wad.unique_lumps[i as usize].mission, indetermined), ::std::ffi::CStr::from_ptr(PROGRAM_PREFIX.as_ptr()).to_string_lossy(), D_GameMissionString(mission), ::std::ffi::CStr::from_ptr(PROGRAM_PREFIX.as_ptr()).to_string_lossy(), D_GameMissionString(g.w_wad.unique_lumps[i as usize].mission)));
             }
         }
         i += 1;

@@ -989,9 +989,8 @@ pub unsafe extern "C" fn M_QuitResponse(g: &mut GameState, mut key: ::core::ffi:
     }
     I_Quit(g);
 }
-unsafe extern "C" fn M_SelectEndMessage(g: &mut GameState) -> *mut ::core::ffi::c_char {
-    let mut endmsg: *mut *mut ::core::ffi::c_char =
-        ::core::ptr::null_mut::<*mut ::core::ffi::c_char>();
+unsafe fn M_SelectEndMessage(g: &mut GameState) -> &'static str {
+    let endmsg: &[&'static str; 8];
     if (if g.doomstat.gamemission as ::core::ffi::c_uint
         == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
     {
@@ -1006,15 +1005,15 @@ unsafe extern "C" fn M_SelectEndMessage(g: &mut GameState) -> *mut ::core::ffi::
         })
     }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        endmsg = &raw mut g.dstrings.doom1_endmsg as *mut *mut ::core::ffi::c_char;
+        endmsg = &g.dstrings.doom1_endmsg;
     } else {
-        endmsg = &raw mut g.dstrings.doom2_endmsg as *mut *mut ::core::ffi::c_char;
+        endmsg = &g.dstrings.doom2_endmsg;
     }
-    return *endmsg.offset((g.d_loop.gametic % NUM_QUITMESSAGES) as isize);
+    return endmsg[(g.d_loop.gametic % NUM_QUITMESSAGES) as usize];
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_QuitDOOM(g: &mut GameState, mut choice: ::core::ffi::c_int) {
-    crate::src::m_misc::M_snprintf_str(&raw mut g.m_menu.endstring as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 160]>() as size_t, &::std::format!("{}\n\n(press y to quit to dos.)", ::std::ffi::CStr::from_ptr(M_SelectEndMessage(g)).to_string_lossy()));
+    crate::src::m_misc::M_snprintf_str(&raw mut g.m_menu.endstring as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 160]>() as size_t, &::std::format!("{}\n\n(press y to quit to dos.)", M_SelectEndMessage(g)));
     M_StartMessage(g.alias(), crate::src::cstr::as_str(&raw mut g.m_menu.endstring as *mut ::core::ffi::c_char), ::core::mem::transmute::<
             Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()>, *mut ::core::ffi::c_void, >(Some(
             M_QuitResponse as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> (),
