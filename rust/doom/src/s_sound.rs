@@ -42,7 +42,7 @@ pub unsafe extern "C" fn S_Init(
         (*(&raw mut GAME.sounds.S_sfx as *mut sfxinfo_t).offset(i as isize)).lumpnum = *fresh1;
         i += 1;
     }
-    I_AtExit(
+    I_AtExit(&mut GAME, 
         Some(S_Shutdown as unsafe extern "C" fn() -> ()),
         true_0 as boolean,
     );

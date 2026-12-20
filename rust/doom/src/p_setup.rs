@@ -113,12 +113,12 @@ pub unsafe extern "C" fn GetSectorAtNullAddress() -> *mut sector_t {
             0 as ::core::ffi::c_int,
             ::core::mem::size_of::<sector_t>() as size_t,
         );
-        I_GetMemoryValue(
+        I_GetMemoryValue(&mut GAME, 
             0 as ::core::ffi::c_uint,
             &raw mut null_sector.floorheight as *mut ::core::ffi::c_void,
             4 as ::core::ffi::c_int,
         );
-        I_GetMemoryValue(
+        I_GetMemoryValue(&mut GAME, 
             4 as ::core::ffi::c_uint,
             &raw mut null_sector.ceilingheight as *mut ::core::ffi::c_void,
             4 as ::core::ffi::c_int,
@@ -746,7 +746,7 @@ unsafe extern "C" fn PadRejectArray(mut array: *mut byte, mut len: ::core::ffi::
             len,
             ::core::mem::size_of::<[::core::ffi::c_uint; 4]>() as ::core::ffi::c_int,
         );
-        if M_CheckParm(
+        if M_CheckParm(&mut GAME, 
             b"-reject_pad_with_ff\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         ) != 0
@@ -811,7 +811,7 @@ pub unsafe extern "C" fn P_SetupLevel(
     }
     GAME.g_game.players[GAME.g_game.consoleplayer as usize].viewz = 1 as ::core::ffi::c_int as fixed_t;
     S_Start();
-    Z_FreeTags(
+    Z_FreeTags(&mut GAME, 
         PU_LEVEL as ::core::ffi::c_int,
         PU_PURGELEVEL as ::core::ffi::c_int - 1 as ::core::ffi::c_int,
     );

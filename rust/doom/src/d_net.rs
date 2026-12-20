@@ -82,24 +82,24 @@ unsafe extern "C" fn SaveGameSettings(mut settings: *mut net_gamesettings_t) {
     (*settings).fast_monsters = GAME.d_main.fastparm as ::core::ffi::c_int;
     (*settings).respawn_monsters = GAME.d_main.respawnparm as ::core::ffi::c_int;
     (*settings).timelimit = GAME.g_game.timelimit;
-    (*settings).lowres_turn = (M_CheckParm(
+    (*settings).lowres_turn = (M_CheckParm(&mut GAME, 
         b"-record\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int
-        && M_CheckParm(
+        && M_CheckParm(&mut GAME, 
             b"-longtics\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) == 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
 }
 unsafe extern "C" fn InitConnectData(mut connect_data: *mut net_connect_data_t) {
     (*connect_data).max_players = MAXPLAYERS;
     (*connect_data).drone = false_0;
-    if M_CheckParm(
+    if M_CheckParm(&mut GAME, 
         b"-left\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int
     {
         GAME.r_main.viewangleoffset = ANG90;
         (*connect_data).drone = true_0;
     }
-    if M_CheckParm(
+    if M_CheckParm(&mut GAME, 
         b"-right\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int
     {
@@ -108,14 +108,14 @@ unsafe extern "C" fn InitConnectData(mut connect_data: *mut net_connect_data_t) 
     }
     (*connect_data).gamemode = GAME.doomstat.gamemode as ::core::ffi::c_int;
     (*connect_data).gamemission = GAME.doomstat.gamemission as ::core::ffi::c_int;
-    (*connect_data).lowres_turn = (M_CheckParm(
+    (*connect_data).lowres_turn = (M_CheckParm(&mut GAME, 
         b"-record\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int
-        && M_CheckParm(
+        && M_CheckParm(&mut GAME, 
             b"-longtics\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) == 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
-    W_Checksum(&raw mut (*connect_data).wad_sha1sum as *mut byte);
-    (*connect_data).is_freedoom = (W_CheckNumForName(
+    W_Checksum(&mut GAME, &raw mut (*connect_data).wad_sha1sum as *mut byte);
+    (*connect_data).is_freedoom = (W_CheckNumForName(&mut GAME, 
         b"FREEDOOM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
 }
@@ -134,7 +134,7 @@ pub unsafe extern "C" fn D_ConnectNetGame() {
     };
     InitConnectData(&raw mut connect_data);
     GAME.g_game.netgame = D_InitNetGame(&raw mut connect_data);
-    if M_CheckParm(
+    if M_CheckParm(&mut GAME, 
         b"-solo-net\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int
     {
@@ -186,7 +186,7 @@ pub unsafe extern "C" fn D_CheckNetGame() {
     );
     if GAME.g_game.timelimit > 0 as ::core::ffi::c_int && GAME.g_game.deathmatch != 0 {
         if GAME.g_game.timelimit == 20 as ::core::ffi::c_int
-            && M_CheckParm(
+            && M_CheckParm(&mut GAME, 
                 b"-avg\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             ) != 0
         {

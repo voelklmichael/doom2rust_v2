@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::m_argv::{M_CheckParmWithArgs, M_ParmExists};
 use crate::src::m_misc::{M_StrToInt, M_snprintf, M_vsnprintf};
-use crate::src::game::GAME;
+use crate::src::game::{GAME, GameState};
 extern "C" {
     fn strtol(
         __nptr: *const ::core::ffi::c_char,
@@ -54,14 +54,14 @@ unsafe extern "C" fn putchar(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int 
     return putc(__c, stdout);
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_AtExit(mut func: atexit_func_t, mut run_on_error: boolean) {
+pub unsafe extern "C" fn I_AtExit(g: &mut GameState, mut func: atexit_func_t, mut run_on_error: boolean) {
     let mut entry: *mut atexit_listentry_t = ::core::ptr::null_mut::<atexit_listentry_t>();
     entry =
         malloc(::core::mem::size_of::<atexit_listentry_t>() as size_t) as *mut atexit_listentry_t;
     (*entry).func = func;
     (*entry).run_on_error = run_on_error;
-    (*entry).next = GAME.i_system.exit_funcs;
-    GAME.i_system.exit_funcs = entry;
+    (*entry).next = g.i_system.exit_funcs;
+    g.i_system.exit_funcs = entry;
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_Tactile(
@@ -94,17 +94,17 @@ unsafe extern "C" fn AutoAllocMemory(
     return zonemem;
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_ZoneBase(mut size: *mut ::core::ffi::c_int) -> *mut byte {
+pub unsafe extern "C" fn I_ZoneBase(g: &mut GameState, mut size: *mut ::core::ffi::c_int) -> *mut byte {
     let mut zonemem: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut min_ram: ::core::ffi::c_int = 0;
     let mut default_ram: ::core::ffi::c_int = 0;
     let mut p: ::core::ffi::c_int = 0;
-    p = M_CheckParmWithArgs(
+    p = M_CheckParmWithArgs(g, 
         b"-mb\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
     if p > 0 as ::core::ffi::c_int {
-        default_ram = atoi(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+        default_ram = atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
         min_ram = default_ram;
     } else {
         default_ram = DEFAULT_RAM;
@@ -156,9 +156,9 @@ pub unsafe extern "C" fn I_ConsoleStdout() -> boolean {
     return 0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn I_Quit() {
+pub unsafe extern "C" fn I_Quit(g: &mut GameState) {
     let mut entry: *mut atexit_listentry_t = ::core::ptr::null_mut::<atexit_listentry_t>();
-    entry = GAME.i_system.exit_funcs;
+    entry = g.i_system.exit_funcs;
     while !entry.is_null() {
         (*entry).func.expect("non-null function pointer")();
         entry = (*entry).next;
@@ -267,7 +267,7 @@ pub unsafe extern "C" fn I_Error(mut error: *mut ::core::ffi::c_char, mut args: 
         }
         entry = (*entry).next;
     }
-    exit_gui_popup = (M_ParmExists(
+    exit_gui_popup = (M_ParmExists(&mut GAME, 
         b"-nogui\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) == 0) as ::core::ffi::c_int as boolean;
     if exit_gui_popup != 0 && I_ConsoleStdout() == 0 {
@@ -290,7 +290,7 @@ static mut mem_dump_dos622: [::core::ffi::c_uchar; 10] = [
 static mut dos_mem_dump: *const ::core::ffi::c_uchar =
     unsafe { &raw const mem_dump_dos622 as *const ::core::ffi::c_uchar };
 #[no_mangle]
-pub unsafe extern "C" fn I_GetMemoryValue(
+pub unsafe extern "C" fn I_GetMemoryValue(g: &mut GameState, 
     mut offset: ::core::ffi::c_uint,
     mut value: *mut ::core::ffi::c_void,
     mut size: ::core::ffi::c_int,
@@ -302,48 +302,48 @@ pub unsafe extern "C" fn I_GetMemoryValue(
         let mut val: ::core::ffi::c_int = 0;
         firsttime = false_0 as boolean;
         i = 0 as ::core::ffi::c_int;
-        p = M_CheckParmWithArgs(
+        p = M_CheckParmWithArgs(g, 
             b"-setmem\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             1 as ::core::ffi::c_int,
         );
         if p > 0 as ::core::ffi::c_int {
             if strcasecmp(
-                *GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
                 b"dos622\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
             {
                 dos_mem_dump = &raw const mem_dump_dos622 as *const ::core::ffi::c_uchar;
             }
             if strcasecmp(
-                *GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
                 b"dos71\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
             {
-                dos_mem_dump = &raw const GAME.i_system.mem_dump_win98 as *const ::core::ffi::c_uchar;
+                dos_mem_dump = &raw const g.i_system.mem_dump_win98 as *const ::core::ffi::c_uchar;
             } else if strcasecmp(
-                *GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
                 b"dosbox\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
             {
-                dos_mem_dump = &raw const GAME.i_system.mem_dump_dosbox as *const ::core::ffi::c_uchar;
+                dos_mem_dump = &raw const g.i_system.mem_dump_dosbox as *const ::core::ffi::c_uchar;
             } else {
                 i = 0 as ::core::ffi::c_int;
                 while i < DOS_MEM_DUMP_SIZE {
                     p += 1;
-                    if p >= GAME.m_argv.myargc
-                        || *(*GAME.m_argv.myargv.offset(p as isize)).offset(0 as ::core::ffi::c_int as isize)
+                    if p >= g.m_argv.myargc
+                        || *(*g.m_argv.myargv.offset(p as isize)).offset(0 as ::core::ffi::c_int as isize)
                             as ::core::ffi::c_int
                             == '-' as i32
                     {
                         break;
                     }
-                    M_StrToInt(*GAME.m_argv.myargv.offset(p as isize), &raw mut val);
+                    M_StrToInt(*g.m_argv.myargv.offset(p as isize), &raw mut val);
                     let fresh0 = i;
                     i = i + 1;
-                    GAME.i_system.mem_dump_custom[fresh0 as usize] = val as ::core::ffi::c_uchar;
+                    g.i_system.mem_dump_custom[fresh0 as usize] = val as ::core::ffi::c_uchar;
                     i += 1;
                 }
-                dos_mem_dump = &raw mut GAME.i_system.mem_dump_custom as *mut ::core::ffi::c_uchar;
+                dos_mem_dump = &raw mut g.i_system.mem_dump_custom as *mut ::core::ffi::c_uchar;
             }
         }
     }

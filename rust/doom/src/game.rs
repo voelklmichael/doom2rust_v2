@@ -136,6 +136,12 @@ pub struct GameState {
     pub i_system: ISystemState,
 }
 impl GameState {
+    /// Temporary: a `&mut GameState` detached from the borrow checker, for calls like
+    /// `f(g.alias(), &raw mut g.x)`. Removed when the pointer args go away.
+    #[inline(always)]
+    pub unsafe fn alias<'a>(&mut self) -> &'a mut GameState {
+        &mut *(self as *mut GameState)
+    }
     pub const fn new() -> Self {
         Self {
             m_random: MRandomState::new(),

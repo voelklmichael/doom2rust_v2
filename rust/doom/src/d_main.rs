@@ -273,55 +273,55 @@ pub unsafe extern "C" fn D_BindVariables() {
     I_BindVideoVariables();
     I_BindJoystickVariables();
     I_BindSoundVariables();
-    M_BindBaseControls();
-    M_BindWeaponControls();
-    M_BindMapControls();
-    M_BindMenuControls();
-    M_BindChatControls(MAXPLAYERS as ::core::ffi::c_uint);
+    M_BindBaseControls(&mut GAME);
+    M_BindWeaponControls(&mut GAME);
+    M_BindMapControls(&mut GAME);
+    M_BindMenuControls(&mut GAME);
+    M_BindChatControls(&mut GAME, MAXPLAYERS as ::core::ffi::c_uint);
     GAME.m_controls.key_multi_msgplayer[0 as ::core::ffi::c_int as usize] = HUSTR_KEYGREEN;
     GAME.m_controls.key_multi_msgplayer[1 as ::core::ffi::c_int as usize] = HUSTR_KEYINDIGO;
     GAME.m_controls.key_multi_msgplayer[2 as ::core::ffi::c_int as usize] = HUSTR_KEYBROWN;
     GAME.m_controls.key_multi_msgplayer[3 as ::core::ffi::c_int as usize] = HUSTR_KEYRED;
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"mouse_sensitivity\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
         &raw mut GAME.m_menu.mouseSensitivity as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"sfx_volume\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.s_sound.sfxVolume as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"music_volume\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.s_sound.musicVolume as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"show_messages\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.m_menu.showMessages as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"screenblocks\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.m_menu.screenblocks as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"detaillevel\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.m_menu.detailLevel as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"snd_channels\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.s_sound.snd_channels as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"vanilla_savegame_limit\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
         &raw mut GAME.g_game.vanilla_savegame_limit as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"vanilla_demo_limit\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
         &raw mut GAME.g_game.vanilla_demo_limit as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"show_endoom\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.d_main.show_endoom as *mut ::core::ffi::c_void,
     );
@@ -334,7 +334,7 @@ pub unsafe extern "C" fn D_BindVariables() {
             b"chatmacro%i\0" as *const u8 as *const ::core::ffi::c_char,
             i,
         );
-        M_BindVariable(
+        M_BindVariable(GAME.alias(), 
             &raw mut buf as *mut ::core::ffi::c_char,
             (&raw mut GAME.hu_stuff.chat_macros as *mut *mut ::core::ffi::c_char).offset(i as isize)
                 as *mut *mut ::core::ffi::c_char as *mut ::core::ffi::c_void,
@@ -507,7 +507,7 @@ pub unsafe extern "C" fn D_DoAdvanceDemo() {
             GAME.d_main.pagename,
             b"TITLEPIC\0" as *const u8 as *const ::core::ffi::c_char,
         ) == 0
-        && W_CheckNumForName(
+        && W_CheckNumForName(&mut GAME, 
             b"titlepic\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) < 0 as ::core::ffi::c_int
     {
@@ -673,12 +673,12 @@ pub unsafe extern "C" fn D_IdentifyVersion() {
         })
     }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        if W_CheckNumForName(
+        if W_CheckNumForName(&mut GAME, 
             b"E4M1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) > 0 as ::core::ffi::c_int
         {
             GAME.doomstat.gamemode = retail;
-        } else if W_CheckNumForName(
+        } else if W_CheckNumForName(&mut GAME, 
             b"E3M1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) > 0 as ::core::ffi::c_int
         {
@@ -689,7 +689,7 @@ pub unsafe extern "C" fn D_IdentifyVersion() {
     } else {
         let mut p: ::core::ffi::c_int = 0;
         GAME.doomstat.gamemode = commercial;
-        p = M_CheckParmWithArgs(
+        p = M_CheckParmWithArgs(&mut GAME, 
             b"-pack\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             1 as ::core::ffi::c_int,
         );
@@ -700,11 +700,11 @@ pub unsafe extern "C" fn D_IdentifyVersion() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_SetGameDescription() {
-    let mut is_freedoom: boolean = (W_CheckNumForName(
+    let mut is_freedoom: boolean = (W_CheckNumForName(&mut GAME, 
         b"FREEDOOM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int
         as boolean;
-    let mut is_freedm: boolean = (W_CheckNumForName(
+    let mut is_freedm: boolean = (W_CheckNumForName(&mut GAME, 
         b"FREEDM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
     GAME.doomstat.gamedescription =
@@ -823,7 +823,7 @@ unsafe extern "C" fn D_AddFile(mut filename: *mut ::core::ffi::c_char) -> boolea
         b" adding %s\n\0" as *const u8 as *const ::core::ffi::c_char,
         filename,
     );
-    handle = W_AddFile(filename);
+    handle = W_AddFile(&mut GAME, filename);
     return (handle != NULL_0 as *mut wad_file_t) as ::core::ffi::c_int as boolean;
 }
 #[no_mangle]
@@ -850,7 +850,7 @@ pub unsafe extern "C" fn PrintDehackedBanners() {
 unsafe extern "C" fn InitGameVersion() {
     let mut p: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
-    p = M_CheckParmWithArgs(
+    p = M_CheckParmWithArgs(&mut GAME, 
         b"-gameversion\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
@@ -953,7 +953,7 @@ unsafe extern "C" fn D_Endoom() {
     if GAME.d_main.show_endoom == 0
         || GAME.d_main.main_loop_started == 0
         || GAME.i_video.screensaver_mode != 0
-        || M_CheckParm(
+        || M_CheckParm(&mut GAME, 
             b"-testcontrols\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
         ) > 0 as ::core::ffi::c_int
@@ -972,7 +972,7 @@ pub unsafe extern "C" fn D_DoomMain() {
     let mut p: ::core::ffi::c_int = 0;
     let mut file: [::core::ffi::c_char; 256] = [0; 256];
     let mut demolumpname: [::core::ffi::c_char; 9] = [0; 9];
-    I_AtExit(
+    I_AtExit(&mut GAME, 
         Some(D_Endoom as unsafe extern "C" fn() -> ()),
         false_0 as boolean,
     );
@@ -982,26 +982,26 @@ pub unsafe extern "C" fn D_DoomMain() {
             as *const ::core::ffi::c_char,
     );
     Z_Init();
-    GAME.d_main.nomonsters = M_CheckParm(
+    GAME.d_main.nomonsters = M_CheckParm(&mut GAME, 
         b"-nomonsters\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) as boolean;
-    GAME.d_main.respawnparm = M_CheckParm(
+    GAME.d_main.respawnparm = M_CheckParm(&mut GAME, 
         b"-respawn\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) as boolean;
-    GAME.d_main.fastparm = M_CheckParm(
+    GAME.d_main.fastparm = M_CheckParm(&mut GAME, 
         b"-fast\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) as boolean;
-    GAME.d_main.devparm = M_CheckParm(
+    GAME.d_main.devparm = M_CheckParm(&mut GAME, 
         b"-devparm\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) as boolean;
     I_DisplayFPSDots(GAME.d_main.devparm);
-    if M_CheckParm(
+    if M_CheckParm(&mut GAME, 
         b"-deathmatch\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) != 0
     {
         GAME.g_game.deathmatch = 1 as ::core::ffi::c_int;
     }
-    if M_CheckParm(
+    if M_CheckParm(&mut GAME, 
         b"-altdeath\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) != 0
     {
@@ -1010,8 +1010,8 @@ pub unsafe extern "C" fn D_DoomMain() {
     if GAME.d_main.devparm != 0 {
         printf(D_DEVSTR.as_ptr());
     }
-    M_SetConfigDir(::core::ptr::null_mut::<::core::ffi::c_char>());
-    p = M_CheckParm(
+    M_SetConfigDir(&mut GAME, ::core::ptr::null_mut::<::core::ffi::c_char>());
+    p = M_CheckParm(&mut GAME, 
         b"-turbo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     );
     if p != 0 {
@@ -1041,18 +1041,18 @@ pub unsafe extern "C" fn D_DoomMain() {
     printf(b"V_Init: allocate screens.\n\0" as *const u8 as *const ::core::ffi::c_char);
     V_Init();
     printf(b"M_LoadDefaults: Load system defaults.\n\0" as *const u8 as *const ::core::ffi::c_char);
-    M_SetConfigFilenames(
+    M_SetConfigFilenames(&mut GAME, 
         b"default.cfg\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         b"doomgenericdoom.cfg\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
     );
     D_BindVariables();
     M_LoadDefaults();
-    I_AtExit(
+    I_AtExit(&mut GAME, 
         Some(M_SaveDefaults as unsafe extern "C" fn() -> ()),
         false_0 as boolean,
     );
-    GAME.d_main.iwadfile = D_FindIWAD(
+    GAME.d_main.iwadfile = D_FindIWAD(GAME.alias(), 
         (1 as ::core::ffi::c_int) << doom as ::core::ffi::c_int
             | (1 as ::core::ffi::c_int) << doom2 as ::core::ffi::c_int
             | (1 as ::core::ffi::c_int) << pack_tnt as ::core::ffi::c_int
@@ -1070,10 +1070,10 @@ pub unsafe extern "C" fn D_DoomMain() {
     GAME.doomstat.modifiedgame = false_0 as boolean;
     printf(b"W_Init: Init WADfiles.\n\0" as *const u8 as *const ::core::ffi::c_char);
     D_AddFile(GAME.d_main.iwadfile);
-    W_CheckCorrectIWAD(doom);
+    W_CheckCorrectIWAD(&mut GAME, doom);
     D_IdentifyVersion();
     InitGameVersion();
-    if W_CheckNumForName(
+    if W_CheckNumForName(&mut GAME, 
         b"dmenupic\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) >= 0 as ::core::ffi::c_int
     {
@@ -1084,12 +1084,12 @@ pub unsafe extern "C" fn D_DoomMain() {
         GAME.d_main.bfgedition = true_0 as boolean;
     }
     GAME.doomstat.modifiedgame = W_ParseCommandLine();
-    p = M_CheckParmWithArgs(
+    p = M_CheckParmWithArgs(&mut GAME, 
         b"-playdemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
     if p == 0 {
-        p = M_CheckParmWithArgs(
+        p = M_CheckParmWithArgs(&mut GAME, 
             b"-timedemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             1 as ::core::ffi::c_int,
         );
@@ -1133,15 +1133,15 @@ pub unsafe extern "C" fn D_DoomMain() {
             &raw mut file as *mut ::core::ffi::c_char,
         );
     }
-    I_AtExit(
+    I_AtExit(&mut GAME, 
         ::core::mem::transmute::<Option<unsafe extern "C" fn() -> boolean>, atexit_func_t>(Some(
             G_CheckDemoStatus as unsafe extern "C" fn() -> boolean,
         )),
         true_0 as boolean,
     );
-    W_GenerateHashTable();
+    W_GenerateHashTable(&mut GAME);
     D_SetGameDescription();
-    GAME.d_main.savegamedir = M_GetSaveGameDir(D_SaveGameIWADName(GAME.doomstat.gamemission));
+    GAME.d_main.savegamedir = M_GetSaveGameDir(GAME.alias(), D_SaveGameIWADName(GAME.alias(), GAME.doomstat.gamemission));
     if GAME.doomstat.modifiedgame != 0 {
         let mut name: [[::core::ffi::c_char; 8]; 23] = [
             ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m1\0\0\0\0"),
@@ -1181,7 +1181,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         {
             i = 0 as ::core::ffi::c_int;
             while i < 23 as ::core::ffi::c_int {
-                if W_CheckNumForName(
+                if W_CheckNumForName(&mut GAME, 
                     &raw mut *(&raw mut name as *mut [::core::ffi::c_char; 8]).offset(i as isize)
                         as *mut ::core::ffi::c_char,
                 ) < 0 as ::core::ffi::c_int
@@ -1196,10 +1196,10 @@ pub unsafe extern "C" fn D_DoomMain() {
             }
         }
     }
-    if W_CheckNumForName(
+    if W_CheckNumForName(&mut GAME, 
         b"SS_START\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) >= 0 as ::core::ffi::c_int
-        || W_CheckNumForName(
+        || W_CheckNumForName(&mut GAME, 
             b"FF_END\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) >= 0 as ::core::ffi::c_int
     {
@@ -1211,10 +1211,10 @@ pub unsafe extern "C" fn D_DoomMain() {
     }
     I_PrintStartupBanner(GAME.doomstat.gamedescription);
     PrintDehackedBanners();
-    if W_CheckNumForName(
+    if W_CheckNumForName(&mut GAME, 
         b"FREEDOOM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) >= 0 as ::core::ffi::c_int
-        && W_CheckNumForName(
+        && W_CheckNumForName(&mut GAME, 
             b"FREEDM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) < 0 as ::core::ffi::c_int
     {
@@ -1235,7 +1235,7 @@ pub unsafe extern "C" fn D_DoomMain() {
     GAME.d_main.startepisode = 1 as ::core::ffi::c_int;
     GAME.d_main.startmap = 1 as ::core::ffi::c_int;
     GAME.d_main.autostart = false_0 as boolean;
-    p = M_CheckParmWithArgs(
+    p = M_CheckParmWithArgs(&mut GAME, 
         b"-skill\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
@@ -1245,7 +1245,7 @@ pub unsafe extern "C" fn D_DoomMain() {
             - '1' as i32) as skill_t;
         GAME.d_main.autostart = true_0 as boolean;
     }
-    p = M_CheckParmWithArgs(
+    p = M_CheckParmWithArgs(&mut GAME, 
         b"-episode\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
@@ -1257,20 +1257,20 @@ pub unsafe extern "C" fn D_DoomMain() {
         GAME.d_main.autostart = true_0 as boolean;
     }
     GAME.g_game.timelimit = 0 as ::core::ffi::c_int;
-    p = M_CheckParmWithArgs(
+    p = M_CheckParmWithArgs(&mut GAME, 
         b"-timer\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
     if p != 0 {
         GAME.g_game.timelimit = atoi(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
     }
-    p = M_CheckParm(
+    p = M_CheckParm(&mut GAME, 
         b"-avg\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     );
     if p != 0 {
         GAME.g_game.timelimit = 20 as ::core::ffi::c_int;
     }
-    p = M_CheckParmWithArgs(
+    p = M_CheckParmWithArgs(&mut GAME, 
         b"-warp\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
@@ -1295,7 +1295,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         }
         GAME.d_main.autostart = true_0 as boolean;
     }
-    p = M_CheckParm(
+    p = M_CheckParm(&mut GAME, 
         b"-testcontrols\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     );
     if p > 0 as ::core::ffi::c_int {
@@ -1304,7 +1304,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         GAME.d_main.autostart = true_0 as boolean;
         GAME.g_game.testcontrols = true_0 as boolean;
     }
-    p = M_CheckParmWithArgs(
+    p = M_CheckParmWithArgs(&mut GAME, 
         b"-loadgame\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
@@ -1335,24 +1335,24 @@ pub unsafe extern "C" fn D_DoomMain() {
     printf(b"ST_Init: Init status bar.\n\0" as *const u8 as *const ::core::ffi::c_char);
     ST_Init();
     if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
-        && W_CheckNumForName(
+        && W_CheckNumForName(&mut GAME, 
             b"map01\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) < 0 as ::core::ffi::c_int
     {
         GAME.d_main.storedemo = true_0 as boolean;
     }
-    if M_CheckParmWithArgs(
+    if M_CheckParmWithArgs(&mut GAME, 
         b"-statdump\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     ) != 0
     {
-        I_AtExit(
+        I_AtExit(&mut GAME, 
             Some(StatDump as unsafe extern "C" fn() -> ()),
             true_0 as boolean,
         );
         printf(b"External statistics registered.\n\0" as *const u8 as *const ::core::ffi::c_char);
     }
-    p = M_CheckParmWithArgs(
+    p = M_CheckParmWithArgs(&mut GAME, 
         b"-record\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
@@ -1360,7 +1360,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         G_RecordDemo(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
         GAME.d_main.autostart = true_0 as boolean;
     }
-    p = M_CheckParmWithArgs(
+    p = M_CheckParmWithArgs(&mut GAME, 
         b"-playdemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
@@ -1370,7 +1370,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         D_DoomLoop();
         return;
     }
-    p = M_CheckParmWithArgs(
+    p = M_CheckParmWithArgs(&mut GAME, 
         b"-timedemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );

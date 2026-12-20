@@ -1173,7 +1173,7 @@ pub unsafe extern "C" fn M_QuitResponse(mut key: ::core::ffi::c_int) {
         }
         I_WaitVBL(105 as ::core::ffi::c_int);
     }
-    I_Quit();
+    I_Quit(&mut GAME);
 }
 unsafe extern "C" fn M_SelectEndMessage() -> *mut ::core::ffi::c_char {
     let mut endmsg: *mut *mut ::core::ffi::c_char =
@@ -1494,7 +1494,7 @@ pub unsafe extern "C" fn M_Responder(mut ev: *mut event_t) -> boolean {
                 == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
                 && ((*ev).data1 == GAME.m_controls.key_menu_activate || (*ev).data1 == GAME.m_controls.key_menu_quit)
         {
-            I_Quit();
+            I_Quit(&mut GAME);
             return true_0 as boolean;
         }
         return false_0 as boolean;

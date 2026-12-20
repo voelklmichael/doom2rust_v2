@@ -154,7 +154,7 @@ pub unsafe extern "C" fn I_InitGraphics() {
     GAME.i_video.s_Fb.yres = DOOMGENERIC_RESY as uint32_t;
     GAME.i_video.s_Fb.xres_virtual = GAME.i_video.s_Fb.xres;
     GAME.i_video.s_Fb.yres_virtual = GAME.i_video.s_Fb.yres;
-    gfxmodeparm = M_CheckParmWithArgs(
+    gfxmodeparm = M_CheckParmWithArgs(&mut GAME, 
         b"-gfxmode\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
@@ -223,7 +223,7 @@ pub unsafe extern "C" fn I_InitGraphics() {
         SCREENWIDTH,
         SCREENHEIGHT,
     );
-    i = M_CheckParmWithArgs(
+    i = M_CheckParmWithArgs(&mut GAME, 
         b"-scaling\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );

@@ -1,4 +1,5 @@
 use crate::types::*;
+use crate::src::game::GAME;
 use crate::src::m_argv::{M_CheckParm};
 use crate::src::w_file_stdc::{stdc_wad_file};
 static mut wad_file_classes: [*mut wad_file_class_t; 1] =
@@ -7,7 +8,7 @@ static mut wad_file_classes: [*mut wad_file_class_t; 1] =
 pub unsafe extern "C" fn W_OpenFile(mut path: *mut ::core::ffi::c_char) -> *mut wad_file_t {
     let mut result: *mut wad_file_t = ::core::ptr::null_mut::<wad_file_t>();
     let mut i: ::core::ffi::c_int = 0;
-    if M_CheckParm(
+    if M_CheckParm(&mut GAME, 
         b"-mmap\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) == 0
     {

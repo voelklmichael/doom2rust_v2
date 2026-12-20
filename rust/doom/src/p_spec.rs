@@ -135,7 +135,7 @@ pub unsafe extern "C" fn P_InitPicAnims() {
                 (*GAME.p_spec.lastanim).basepic = R_TextureNumForName(startname);
                 current_block_13 = 11650488183268122163;
             }
-        } else if W_CheckNumForName(startname) == -(1 as ::core::ffi::c_int) {
+        } else if W_CheckNumForName(&mut GAME, startname) == -(1 as ::core::ffi::c_int) {
             current_block_13 = 12237857397564741460;
         } else {
             (*GAME.p_spec.lastanim).picnum = R_FlatNumForName(endname);
@@ -871,7 +871,7 @@ unsafe extern "C" fn DonutOverrun(
         first = 0 as ::core::ffi::c_int;
         tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
         tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
-        p = M_CheckParmWithArgs(
+        p = M_CheckParmWithArgs(&mut GAME, 
             b"-donut\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             2 as ::core::ffi::c_int,
         );

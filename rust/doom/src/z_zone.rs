@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error, I_ZoneBase};
-use crate::src::game::GAME;
+use crate::src::game::{GAME, GameState};
 extern "C" {
     fn fprintf(
         __stream: *mut FILE,
@@ -30,7 +30,7 @@ pub unsafe extern "C" fn Z_ClearZone(mut zone: *mut memzone_t) {
 pub unsafe extern "C" fn Z_Init() {
     let mut block: *mut memblock_t = ::core::ptr::null_mut::<memblock_t>();
     let mut size: ::core::ffi::c_int = 0;
-    GAME.z_zone.mainzone = I_ZoneBase(&raw mut size) as *mut memzone_t;
+    GAME.z_zone.mainzone = I_ZoneBase(&mut GAME, &raw mut size) as *mut memzone_t;
     (*GAME.z_zone.mainzone).size = size;
     block = (GAME.z_zone.mainzone as *mut byte).offset(::core::mem::size_of::<memzone_t>() as usize as isize)
         as *mut memblock_t;
@@ -169,14 +169,14 @@ pub unsafe extern "C" fn Z_Malloc(
     return result;
 }
 #[no_mangle]
-pub unsafe extern "C" fn Z_FreeTags(
+pub unsafe extern "C" fn Z_FreeTags(g: &mut GameState, 
     mut lowtag: ::core::ffi::c_int,
     mut hightag: ::core::ffi::c_int,
 ) {
     let mut block: *mut memblock_t = ::core::ptr::null_mut::<memblock_t>();
     let mut next: *mut memblock_t = ::core::ptr::null_mut::<memblock_t>();
-    block = (*GAME.z_zone.mainzone).blocklist.next as *mut memblock_t;
-    while block != &raw mut (*GAME.z_zone.mainzone).blocklist {
+    block = (*g.z_zone.mainzone).blocklist.next as *mut memblock_t;
+    while block != &raw mut (*g.z_zone.mainzone).blocklist {
         next = (*block).next as *mut memblock_t;
         if !((*block).tag == PU_FREE as ::core::ffi::c_int) {
             if (*block).tag >= lowtag && (*block).tag <= hightag {
@@ -191,22 +191,22 @@ pub unsafe extern "C" fn Z_FreeTags(
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn Z_DumpHeap(
+pub unsafe extern "C" fn Z_DumpHeap(g: &mut GameState, 
     mut lowtag: ::core::ffi::c_int,
     mut hightag: ::core::ffi::c_int,
 ) {
     let mut block: *mut memblock_t = ::core::ptr::null_mut::<memblock_t>();
     printf(
         b"zone size: %i  location: %p\n\0" as *const u8 as *const ::core::ffi::c_char,
-        (*GAME.z_zone.mainzone).size,
-        GAME.z_zone.mainzone,
+        (*g.z_zone.mainzone).size,
+        g.z_zone.mainzone,
     );
     printf(
         b"tag range: %i to %i\n\0" as *const u8 as *const ::core::ffi::c_char,
         lowtag,
         hightag,
     );
-    block = (*GAME.z_zone.mainzone).blocklist.next as *mut memblock_t;
+    block = (*g.z_zone.mainzone).blocklist.next as *mut memblock_t;
     loop {
         if (*block).tag >= lowtag && (*block).tag <= hightag {
             printf(
@@ -218,7 +218,7 @@ pub unsafe extern "C" fn Z_DumpHeap(
                 (*block).tag,
             );
         }
-        if (*block).next == &raw mut (*GAME.z_zone.mainzone).blocklist {
+        if (*block).next == &raw mut (*g.z_zone.mainzone).blocklist {
             break;
         }
         if (block as *mut byte).offset((*block).size as isize) != (*block).next as *mut byte {
@@ -245,15 +245,15 @@ pub unsafe extern "C" fn Z_DumpHeap(
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn Z_FileDumpHeap(mut f: *mut FILE) {
+pub unsafe extern "C" fn Z_FileDumpHeap(g: &mut GameState, mut f: *mut FILE) {
     let mut block: *mut memblock_t = ::core::ptr::null_mut::<memblock_t>();
     fprintf(
         f,
         b"zone size: %i  location: %p\n\0" as *const u8 as *const ::core::ffi::c_char,
-        (*GAME.z_zone.mainzone).size,
-        GAME.z_zone.mainzone,
+        (*g.z_zone.mainzone).size,
+        g.z_zone.mainzone,
     );
-    block = (*GAME.z_zone.mainzone).blocklist.next as *mut memblock_t;
+    block = (*g.z_zone.mainzone).blocklist.next as *mut memblock_t;
     loop {
         fprintf(
             f,
@@ -264,7 +264,7 @@ pub unsafe extern "C" fn Z_FileDumpHeap(mut f: *mut FILE) {
             (*block).user,
             (*block).tag,
         );
-        if (*block).next == &raw mut (*GAME.z_zone.mainzone).blocklist {
+        if (*block).next == &raw mut (*g.z_zone.mainzone).blocklist {
             break;
         }
         if (block as *mut byte).offset((*block).size as isize) != (*block).next as *mut byte {
@@ -367,12 +367,12 @@ pub unsafe extern "C" fn Z_ChangeUser(
     *user = ptr;
 }
 #[no_mangle]
-pub unsafe extern "C" fn Z_FreeMemory() -> ::core::ffi::c_int {
+pub unsafe extern "C" fn Z_FreeMemory(g: &mut GameState) -> ::core::ffi::c_int {
     let mut block: *mut memblock_t = ::core::ptr::null_mut::<memblock_t>();
     let mut free: ::core::ffi::c_int = 0;
     free = 0 as ::core::ffi::c_int;
-    block = (*GAME.z_zone.mainzone).blocklist.next as *mut memblock_t;
-    while block != &raw mut (*GAME.z_zone.mainzone).blocklist {
+    block = (*g.z_zone.mainzone).blocklist.next as *mut memblock_t;
+    while block != &raw mut (*g.z_zone.mainzone).blocklist {
         if (*block).tag == PU_FREE as ::core::ffi::c_int
             || (*block).tag >= PU_PURGELEVEL as ::core::ffi::c_int
         {
@@ -383,8 +383,8 @@ pub unsafe extern "C" fn Z_FreeMemory() -> ::core::ffi::c_int {
     return free;
 }
 #[no_mangle]
-pub unsafe extern "C" fn Z_ZoneSize() -> ::core::ffi::c_uint {
-    return (*GAME.z_zone.mainzone).size as ::core::ffi::c_uint;
+pub unsafe extern "C" fn Z_ZoneSize(g: &mut GameState) -> ::core::ffi::c_uint {
+    return (*g.z_zone.mainzone).size as ::core::ffi::c_uint;
 }
 
 pub struct ZZoneState {

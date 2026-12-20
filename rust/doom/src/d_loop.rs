@@ -154,7 +154,7 @@ pub unsafe extern "C" fn D_StartNetGame(
 #[no_mangle]
 pub unsafe extern "C" fn D_InitNetGame(mut connect_data: *mut net_connect_data_t) -> boolean {
     let mut result: boolean = false_0 as boolean;
-    I_AtExit(
+    I_AtExit(&mut GAME, 
         Some(D_QuitNetGame as unsafe extern "C" fn() -> ()),
         true_0 as boolean,
     );

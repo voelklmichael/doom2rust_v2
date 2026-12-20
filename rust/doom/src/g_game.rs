@@ -1065,7 +1065,7 @@ pub unsafe extern "C" fn G_ExitLevel() {
 #[no_mangle]
 pub unsafe extern "C" fn G_SecretExitLevel() {
     if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
-        && W_CheckNumForName(
+        && W_CheckNumForName(&mut GAME, 
             b"map31\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) < 0 as ::core::ffi::c_int
     {
@@ -1643,7 +1643,7 @@ pub unsafe extern "C" fn G_RecordDemo(mut name: *mut ::core::ffi::c_char) {
         name,
     );
     maxsize = 0x20000 as ::core::ffi::c_int;
-    i = M_CheckParmWithArgs(
+    i = M_CheckParmWithArgs(&mut GAME, 
         b"-maxdemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
@@ -1674,7 +1674,7 @@ pub unsafe extern "C" fn G_VanillaVersionCode() -> ::core::ffi::c_int {
 #[no_mangle]
 pub unsafe extern "C" fn G_BeginRecording() {
     let mut i: ::core::ffi::c_int = 0;
-    GAME.g_game.longtics = (M_CheckParm(
+    GAME.g_game.longtics = (M_CheckParm(&mut GAME, 
         b"-longtics\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) != 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
     GAME.g_game.lowres_turn = (GAME.g_game.longtics == 0) as ::core::ffi::c_int as boolean;
@@ -1829,10 +1829,10 @@ pub unsafe extern "C" fn G_DoPlayDemo() {
         i += 1;
     }
     if GAME.g_game.playeringame[1 as ::core::ffi::c_int as usize] != 0
-        || M_CheckParm(
+        || M_CheckParm(&mut GAME, 
             b"-solo-net\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) > 0 as ::core::ffi::c_int
-        || M_CheckParm(
+        || M_CheckParm(&mut GAME, 
             b"-netdemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         ) > 0 as ::core::ffi::c_int
     {
@@ -1848,7 +1848,7 @@ pub unsafe extern "C" fn G_DoPlayDemo() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn G_TimeDemo(mut name: *mut ::core::ffi::c_char) {
-    GAME.g_game.nodrawers = M_CheckParm(
+    GAME.g_game.nodrawers = M_CheckParm(&mut GAME, 
         b"-nodraw\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) as boolean;
     GAME.g_game.timingdemo = true_0 as boolean;
@@ -1892,7 +1892,7 @@ pub unsafe extern "C" fn G_CheckDemoStatus() -> boolean {
         GAME.d_main.nomonsters = false_0 as boolean;
         GAME.g_game.consoleplayer = 0 as ::core::ffi::c_int;
         if GAME.g_game.singledemo != 0 {
-            I_Quit();
+            I_Quit(&mut GAME);
         } else {
             D_AdvanceDemo();
         }

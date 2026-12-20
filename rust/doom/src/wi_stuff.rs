@@ -1857,7 +1857,7 @@ unsafe extern "C" fn WI_loadUnloadData(mut callback: load_callback_t) {
         b"WISCRT2\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.wi_stuff.sp_secret,
     );
-    if W_CheckNumForName(
+    if W_CheckNumForName(&mut GAME, 
         b"WIOBJ\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) >= 0 as ::core::ffi::c_int
     {
