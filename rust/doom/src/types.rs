@@ -3514,7 +3514,7 @@ pub struct wadinfo_t {
 #[repr(C)]
 pub struct C2RustUnnamed_3b60098b {
     pub mission: GameMission_t,
-    pub lumpname: *mut ::core::ffi::c_char,
+    pub lumpname: &'static str,
 }
 pub const PROGRAM_PREFIX: &str = "doomgeneric";
 pub type stateenum_t = ::core::ffi::c_int;

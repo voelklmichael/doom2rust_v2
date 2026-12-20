@@ -332,7 +332,7 @@ pub unsafe extern "C" fn W_CheckCorrectIWAD(g: &mut GameState, mut mission: Game
     {
         if mission as ::core::ffi::c_uint != g.w_wad.unique_lumps[i as usize].mission as ::core::ffi::c_uint
         {
-            lumpnum = W_CheckNumForName(g.alias(), crate::src::cstr::as_str(g.w_wad.unique_lumps[i as usize].lumpname));
+            lumpnum = W_CheckNumForName(g.alias(), g.w_wad.unique_lumps[i as usize].lumpname);
             if lumpnum >= 0 as ::core::ffi::c_int {
                 I_Error(g.alias(), &::std::format!("\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.", D_SuggestGameName(g.w_wad.unique_lumps[i as usize].mission, indetermined), PROGRAM_PREFIX, D_GameMissionString(mission), PROGRAM_PREFIX, D_GameMissionString(g.w_wad.unique_lumps[i as usize].mission)));
             }
@@ -354,23 +354,19 @@ impl WWadState {
             unique_lumps: [
     C2RustUnnamed_3b60098b {
         mission: doom,
-        lumpname: b"POSSA1\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
+        lumpname: "POSSA1",
     },
     C2RustUnnamed_3b60098b {
         mission: heretic,
-        lumpname: b"IMPXA1\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
+        lumpname: "IMPXA1",
     },
     C2RustUnnamed_3b60098b {
         mission: hexen,
-        lumpname: b"ETTNA1\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
+        lumpname: "ETTNA1",
     },
     C2RustUnnamed_3b60098b {
         mission: strife,
-        lumpname: b"AGRDA1\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char,
+        lumpname: "AGRDA1",
     },
 ],
         }

@@ -252,13 +252,11 @@ pub unsafe extern "C" fn R_InitTextures(g: &mut GameState) {
     ) as *mut ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < nummappatches {
-        M_StringCopy(
-            &raw mut name as *mut ::core::ffi::c_char,
-            name_p.offset((i * 8 as ::core::ffi::c_int) as isize),
-            ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t,
-        );
-        *patchlookup.offset(i as isize) =
-            W_CheckNumForName(g, crate::src::cstr::as_str(&raw mut name as *mut ::core::ffi::c_char));
+        // PNAMES entries are 8 byte, possibly unterminated names
+        let raw = ::core::slice::from_raw_parts(name_p.offset((i * 8 as ::core::ffi::c_int) as isize) as *const u8, 8);
+        let n = raw.iter().position(|&c| c == 0).unwrap_or(8);
+        let name = String::from_utf8_lossy(&raw[..n]).into_owned();
+        *patchlookup.offset(i as isize) = W_CheckNumForName(g, &name);
         i += 1;
     }
     W_ReleaseLumpName(g, "PNAMES");
