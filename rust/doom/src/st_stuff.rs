@@ -504,7 +504,7 @@ pub unsafe extern "C" fn ST_updateWidgets() {
 #[no_mangle]
 pub unsafe extern "C" fn ST_Ticker() {
     GAME.st_stuff.st_clock = GAME.st_stuff.st_clock.wrapping_add(1);
-    GAME.st_stuff.st_randomnumber = M_Random();
+    GAME.st_stuff.st_randomnumber = M_Random(&mut GAME);
     ST_updateWidgets();
     GAME.st_stuff.st_oldhealth = (*GAME.st_stuff.plyr).health;
 }

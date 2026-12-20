@@ -129,10 +129,10 @@ pub unsafe extern "C" fn wipe_initMelt(
         PU_STATIC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut ::core::ffi::c_int;
-    *GAME.f_wipe.y.offset(0 as ::core::ffi::c_int as isize) = -(M_Random() % 16 as ::core::ffi::c_int);
+    *GAME.f_wipe.y.offset(0 as ::core::ffi::c_int as isize) = -(M_Random(&mut GAME) % 16 as ::core::ffi::c_int);
     i = 1 as ::core::ffi::c_int;
     while i < width {
-        r = M_Random() % 3 as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
+        r = M_Random(&mut GAME) % 3 as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
         *GAME.f_wipe.y.offset(i as isize) = *GAME.f_wipe.y.offset((i - 1 as ::core::ffi::c_int) as isize) + r;
         if *GAME.f_wipe.y.offset(i as isize) > 0 as ::core::ffi::c_int {
             *GAME.f_wipe.y.offset(i as isize) = 0 as ::core::ffi::c_int;

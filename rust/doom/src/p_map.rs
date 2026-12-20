@@ -181,7 +181,7 @@ pub unsafe extern "C" fn PIT_CheckThing(mut thing: *mut mobj_t) -> boolean {
         return true_0 as boolean;
     }
     if (*GAME.p_map.tmthing).flags & MF_SKULLFLY as ::core::ffi::c_int != 0 {
-        damage = (P_Random() % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
+        damage = (P_Random(&mut GAME) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * (*(*GAME.p_map.tmthing).info).damage;
         P_DamageMobj(thing, GAME.p_map.tmthing, GAME.p_map.tmthing, damage);
         (*GAME.p_map.tmthing).flags &= !(MF_SKULLFLY as ::core::ffi::c_int);
@@ -224,7 +224,7 @@ pub unsafe extern "C" fn PIT_CheckThing(mut thing: *mut mobj_t) -> boolean {
             return ((*thing).flags & MF_SOLID as ::core::ffi::c_int == 0) as ::core::ffi::c_int
                 as boolean;
         }
-        damage = (P_Random() % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
+        damage = (P_Random(&mut GAME) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * (*(*GAME.p_map.tmthing).info).damage;
         P_DamageMobj(thing, GAME.p_map.tmthing, (*GAME.p_map.tmthing).target as *mut mobj_t, damage);
         return false_0 as boolean;
@@ -955,8 +955,8 @@ pub unsafe extern "C" fn PIT_ChangeSector(mut thing: *mut mobj_t) -> boolean {
             (*thing).z + (*thing).height / 2 as fixed_t,
             MT_BLOOD,
         );
-        (*mo).momx = (P_Random() - P_Random() << 12 as ::core::ffi::c_int) as fixed_t;
-        (*mo).momy = (P_Random() - P_Random() << 12 as ::core::ffi::c_int) as fixed_t;
+        (*mo).momx = (P_Random(&mut GAME) - P_Random(&mut GAME) << 12 as ::core::ffi::c_int) as fixed_t;
+        (*mo).momy = (P_Random(&mut GAME) - P_Random(&mut GAME) << 12 as ::core::ffi::c_int) as fixed_t;
     }
     return true_0 as boolean;
 }

@@ -57,7 +57,7 @@ pub unsafe extern "C" fn P_ExplodeMissile(mut mo: *mut mobj_t) {
     (*mo).momy = (*mo).momz;
     (*mo).momx = (*mo).momy;
     P_SetMobjState(mo, GAME.info.mobjinfo[(*mo).type_0 as usize].deathstate as statenum_t);
-    (*mo).tics -= P_Random() & 3 as ::core::ffi::c_int;
+    (*mo).tics -= P_Random(&mut GAME) & 3 as ::core::ffi::c_int;
     if (*mo).tics < 1 as ::core::ffi::c_int {
         (*mo).tics = 1 as ::core::ffi::c_int;
     }
@@ -349,7 +349,7 @@ pub unsafe extern "C" fn P_MobjThinker(mut mobj: *mut mobj_t) {
         if GAME.p_tick.leveltime & 31 as ::core::ffi::c_int != 0 {
             return;
         }
-        if P_Random() > 4 as ::core::ffi::c_int {
+        if P_Random(&mut GAME) > 4 as ::core::ffi::c_int {
             return;
         }
         P_NightmareRespawn(mobj);
@@ -387,7 +387,7 @@ pub unsafe extern "C" fn P_SpawnMobj(
     if GAME.g_game.gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int {
         (*mobj).reactiontime = (*info).reactiontime;
     }
-    (*mobj).lastlook = P_Random() % MAXPLAYERS;
+    (*mobj).lastlook = P_Random(&mut GAME) % MAXPLAYERS;
     st = (&raw mut GAME.info.states as *mut state_t).offset((*info).spawnstate as isize) as *mut state_t;
     (*mobj).state = st;
     (*mobj).tics = (*st).tics;
@@ -616,7 +616,7 @@ pub unsafe extern "C" fn P_SpawnMapThing(mut mthing: *mut mapthing_t) {
     mobj = P_SpawnMobj(x, y, z, i as mobjtype_t);
     (*mobj).spawnpoint = *mthing;
     if (*mobj).tics > 0 as ::core::ffi::c_int {
-        (*mobj).tics = 1 as ::core::ffi::c_int + P_Random() % (*mobj).tics;
+        (*mobj).tics = 1 as ::core::ffi::c_int + P_Random(&mut GAME) % (*mobj).tics;
     }
     if (*mobj).flags & MF_COUNTKILL as ::core::ffi::c_int != 0 {
         GAME.g_game.totalkills += 1;
@@ -633,10 +633,10 @@ pub unsafe extern "C" fn P_SpawnMapThing(mut mthing: *mut mapthing_t) {
 #[no_mangle]
 pub unsafe extern "C" fn P_SpawnPuff(mut x: fixed_t, mut y: fixed_t, mut z: fixed_t) {
     let mut th: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
-    z += P_Random() - P_Random() << 10 as ::core::ffi::c_int;
+    z += P_Random(&mut GAME) - P_Random(&mut GAME) << 10 as ::core::ffi::c_int;
     th = P_SpawnMobj(x, y, z, MT_PUFF);
     (*th).momz = FRACUNIT as fixed_t;
-    (*th).tics -= P_Random() & 3 as ::core::ffi::c_int;
+    (*th).tics -= P_Random(&mut GAME) & 3 as ::core::ffi::c_int;
     if (*th).tics < 1 as ::core::ffi::c_int {
         (*th).tics = 1 as ::core::ffi::c_int;
     }
@@ -652,10 +652,10 @@ pub unsafe extern "C" fn P_SpawnBlood(
     mut damage: ::core::ffi::c_int,
 ) {
     let mut th: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
-    z += P_Random() - P_Random() << 10 as ::core::ffi::c_int;
+    z += P_Random(&mut GAME) - P_Random(&mut GAME) << 10 as ::core::ffi::c_int;
     th = P_SpawnMobj(x, y, z, MT_BLOOD);
     (*th).momz = (FRACUNIT * 2 as ::core::ffi::c_int) as fixed_t;
-    (*th).tics -= P_Random() & 3 as ::core::ffi::c_int;
+    (*th).tics -= P_Random(&mut GAME) & 3 as ::core::ffi::c_int;
     if (*th).tics < 1 as ::core::ffi::c_int {
         (*th).tics = 1 as ::core::ffi::c_int;
     }
@@ -667,7 +667,7 @@ pub unsafe extern "C" fn P_SpawnBlood(
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_CheckMissileSpawn(mut th: *mut mobj_t) {
-    (*th).tics -= P_Random() & 3 as ::core::ffi::c_int;
+    (*th).tics -= P_Random(&mut GAME) & 3 as ::core::ffi::c_int;
     if (*th).tics < 1 as ::core::ffi::c_int {
         (*th).tics = 1 as ::core::ffi::c_int;
     }
@@ -757,7 +757,7 @@ pub unsafe extern "C" fn P_SpawnMissile(
     (*th).target = source as *mut mobj_s;
     an = R_PointToAngle2((*source).x, (*source).y, (*dest).x, (*dest).y);
     if (*dest).flags & MF_SHADOW as ::core::ffi::c_int != 0 {
-        an = an.wrapping_add((P_Random() - P_Random() << 20 as ::core::ffi::c_int) as angle_t);
+        an = an.wrapping_add((P_Random(&mut GAME) - P_Random(&mut GAME) << 20 as ::core::ffi::c_int) as angle_t);
     }
     (*th).angle = an;
     an >>= ANGLETOFINESHIFT;

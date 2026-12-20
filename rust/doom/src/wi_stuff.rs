@@ -731,11 +731,11 @@ pub unsafe extern "C" fn WI_initAnimatedBack() {
         if (*a).type_0 as ::core::ffi::c_uint
             == ANIM_ALWAYS as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            (*a).nexttic = GAME.wi_stuff.bcnt + 1 as ::core::ffi::c_int + M_Random() % (*a).period;
+            (*a).nexttic = GAME.wi_stuff.bcnt + 1 as ::core::ffi::c_int + M_Random(&mut GAME) % (*a).period;
         } else if (*a).type_0 as ::core::ffi::c_uint
             == ANIM_RANDOM as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            (*a).nexttic = GAME.wi_stuff.bcnt + 1 as ::core::ffi::c_int + (*a).data2 + M_Random() % (*a).data1;
+            (*a).nexttic = GAME.wi_stuff.bcnt + 1 as ::core::ffi::c_int + (*a).data2 + M_Random(&mut GAME) % (*a).data1;
         } else if (*a).type_0 as ::core::ffi::c_uint
             == ANIM_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         {
@@ -771,7 +771,7 @@ pub unsafe extern "C" fn WI_updateAnimatedBack() {
                     (*a).ctr += 1;
                     if (*a).ctr == (*a).nanims {
                         (*a).ctr = -(1 as ::core::ffi::c_int);
-                        (*a).nexttic = GAME.wi_stuff.bcnt + (*a).data2 + M_Random() % (*a).data1;
+                        (*a).nexttic = GAME.wi_stuff.bcnt + (*a).data2 + M_Random(&mut GAME) % (*a).data1;
                     } else {
                         (*a).nexttic = GAME.wi_stuff.bcnt + (*a).period;
                     }

@@ -283,13 +283,13 @@ pub unsafe extern "C" fn A_Punch(mut player: *mut player_t, mut psp: *mut pspdef
     let mut angle: angle_t = 0;
     let mut damage: ::core::ffi::c_int = 0;
     let mut slope: ::core::ffi::c_int = 0;
-    damage = (P_Random() % 10 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
+    damage = (P_Random(&mut GAME) % 10 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
         << 1 as ::core::ffi::c_int;
     if (*player).powers[pw_strength as ::core::ffi::c_int as usize] != 0 {
         damage *= 10 as ::core::ffi::c_int;
     }
     angle = (*(*player).mo).angle;
-    angle = angle.wrapping_add((P_Random() - P_Random() << 18 as ::core::ffi::c_int) as angle_t);
+    angle = angle.wrapping_add((P_Random(&mut GAME) - P_Random(&mut GAME) << 18 as ::core::ffi::c_int) as angle_t);
     slope = P_AimLineAttack((*player).mo, angle, MELEERANGE) as ::core::ffi::c_int;
     P_LineAttack((*player).mo, angle, MELEERANGE, slope as fixed_t, damage);
     if !GAME.p_map.linetarget.is_null() {
@@ -311,9 +311,9 @@ pub unsafe extern "C" fn A_Saw(mut player: *mut player_t, mut psp: *mut pspdef_t
     let mut damage: ::core::ffi::c_int = 0;
     let mut slope: ::core::ffi::c_int = 0;
     damage =
-        2 as ::core::ffi::c_int * (P_Random() % 10 as ::core::ffi::c_int + 1 as ::core::ffi::c_int);
+        2 as ::core::ffi::c_int * (P_Random(&mut GAME) % 10 as ::core::ffi::c_int + 1 as ::core::ffi::c_int);
     angle = (*(*player).mo).angle;
-    angle = angle.wrapping_add((P_Random() - P_Random() << 18 as ::core::ffi::c_int) as angle_t);
+    angle = angle.wrapping_add((P_Random(&mut GAME) - P_Random(&mut GAME) << 18 as ::core::ffi::c_int) as angle_t);
     slope = P_AimLineAttack((*player).mo, angle, MELEERANGE + 1 as fixed_t) as ::core::ffi::c_int;
     P_LineAttack(
         (*player).mo,
@@ -401,7 +401,7 @@ pub unsafe extern "C" fn A_FirePlasma(mut player: *mut player_t, mut psp: *mut p
         player,
         ps_flash as ::core::ffi::c_int,
         (GAME.d_items.weaponinfo[(*player).readyweapon as usize].flashstate
-            + (P_Random() & 1 as ::core::ffi::c_int)) as statenum_t,
+            + (P_Random(&mut GAME) & 1 as ::core::ffi::c_int)) as statenum_t,
     );
     P_SpawnPlayerMissile((*player).mo, MT_PLASMA);
 }
@@ -427,11 +427,11 @@ pub unsafe extern "C" fn P_GunShot(mut mo: *mut mobj_t, mut accurate: boolean) {
     let mut angle: angle_t = 0;
     let mut damage: ::core::ffi::c_int = 0;
     damage =
-        5 as ::core::ffi::c_int * (P_Random() % 3 as ::core::ffi::c_int + 1 as ::core::ffi::c_int);
+        5 as ::core::ffi::c_int * (P_Random(&mut GAME) % 3 as ::core::ffi::c_int + 1 as ::core::ffi::c_int);
     angle = (*mo).angle;
     if accurate == 0 {
         angle =
-            angle.wrapping_add((P_Random() - P_Random() << 18 as ::core::ffi::c_int) as angle_t);
+            angle.wrapping_add((P_Random(&mut GAME) - P_Random(&mut GAME) << 18 as ::core::ffi::c_int) as angle_t);
     }
     P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
 }
@@ -507,16 +507,16 @@ pub unsafe extern "C" fn A_FireShotgun2(mut player: *mut player_t, mut psp: *mut
     i = 0 as ::core::ffi::c_int;
     while i < 20 as ::core::ffi::c_int {
         damage = 5 as ::core::ffi::c_int
-            * (P_Random() % 3 as ::core::ffi::c_int + 1 as ::core::ffi::c_int);
+            * (P_Random(&mut GAME) % 3 as ::core::ffi::c_int + 1 as ::core::ffi::c_int);
         angle = (*(*player).mo).angle;
         angle =
-            angle.wrapping_add((P_Random() - P_Random() << 19 as ::core::ffi::c_int) as angle_t);
+            angle.wrapping_add((P_Random(&mut GAME) - P_Random(&mut GAME) << 19 as ::core::ffi::c_int) as angle_t);
         P_LineAttack(
             (*player).mo,
             angle,
             MISSILERANGE,
             bulletslope
-                + ((P_Random() as fixed_t - P_Random() as fixed_t) << 5 as ::core::ffi::c_int),
+                + ((P_Random(&mut GAME) as fixed_t - P_Random(&mut GAME) as fixed_t) << 5 as ::core::ffi::c_int),
             damage,
         );
         i += 1;
@@ -593,7 +593,7 @@ pub unsafe extern "C" fn A_BFGSpray(mut mo: *mut mobj_t) {
             damage = 0 as ::core::ffi::c_int;
             j = 0 as ::core::ffi::c_int;
             while j < 15 as ::core::ffi::c_int {
-                damage += (P_Random() & 7 as ::core::ffi::c_int) + 1 as ::core::ffi::c_int;
+                damage += (P_Random(&mut GAME) & 7 as ::core::ffi::c_int) + 1 as ::core::ffi::c_int;
                 j += 1;
             }
             P_DamageMobj(

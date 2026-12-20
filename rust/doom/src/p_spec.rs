@@ -733,7 +733,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(mut player: *mut player_t) {
         }
         16 | 4 => {
             if (*player).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0
-                || P_Random() < 5 as ::core::ffi::c_int
+                || P_Random(&mut GAME) < 5 as ::core::ffi::c_int
             {
                 if GAME.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(

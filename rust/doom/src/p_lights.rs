@@ -11,7 +11,7 @@ pub unsafe extern "C" fn T_FireFlicker(mut flick: *mut fireflicker_t) {
     if (*flick).count != 0 {
         return;
     }
-    amount = (P_Random() & 3 as ::core::ffi::c_int) * 16 as ::core::ffi::c_int;
+    amount = (P_Random(&mut GAME) & 3 as ::core::ffi::c_int) * 16 as ::core::ffi::c_int;
     if (*(*flick).sector).lightlevel as ::core::ffi::c_int - amount < (*flick).minlight {
         (*(*flick).sector).lightlevel = (*flick).minlight as ::core::ffi::c_short;
     } else {
@@ -50,10 +50,10 @@ pub unsafe extern "C" fn T_LightFlash(mut flash: *mut lightflash_t) {
     }
     if (*(*flash).sector).lightlevel as ::core::ffi::c_int == (*flash).maxlight {
         (*(*flash).sector).lightlevel = (*flash).minlight as ::core::ffi::c_short;
-        (*flash).count = (P_Random() & (*flash).mintime) + 1 as ::core::ffi::c_int;
+        (*flash).count = (P_Random(&mut GAME) & (*flash).mintime) + 1 as ::core::ffi::c_int;
     } else {
         (*(*flash).sector).lightlevel = (*flash).maxlight as ::core::ffi::c_short;
-        (*flash).count = (P_Random() & (*flash).maxtime) + 1 as ::core::ffi::c_int;
+        (*flash).count = (P_Random(&mut GAME) & (*flash).maxtime) + 1 as ::core::ffi::c_int;
     };
 }
 #[no_mangle]
@@ -78,7 +78,7 @@ pub unsafe extern "C" fn P_SpawnLightFlash(mut sector: *mut sector_t) {
         P_FindMinSurroundingLight(sector, (*sector).lightlevel as ::core::ffi::c_int);
     (*flash).maxtime = 64 as ::core::ffi::c_int;
     (*flash).mintime = 7 as ::core::ffi::c_int;
-    (*flash).count = (P_Random() & (*flash).maxtime) + 1 as ::core::ffi::c_int;
+    (*flash).count = (P_Random(&mut GAME) & (*flash).maxtime) + 1 as ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn T_StrobeFlash(mut flash: *mut strobe_t) {
@@ -122,7 +122,7 @@ pub unsafe extern "C" fn P_SpawnStrobeFlash(
     }
     (*sector).special = 0 as ::core::ffi::c_short;
     if inSync == 0 {
-        (*flash).count = (P_Random() & 7 as ::core::ffi::c_int) + 1 as ::core::ffi::c_int;
+        (*flash).count = (P_Random(&mut GAME) & 7 as ::core::ffi::c_int) + 1 as ::core::ffi::c_int;
     } else {
         (*flash).count = 1 as ::core::ffi::c_int;
     };
