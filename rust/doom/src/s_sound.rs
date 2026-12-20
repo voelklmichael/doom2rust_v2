@@ -335,8 +335,7 @@ pub unsafe extern "C" fn S_SetMusicVolume(g: &mut GameState, mut volume: ::core:
     }
     I_SetMusicVolume(g, volume);
 }
-#[no_mangle]
-pub unsafe extern "C" fn S_SetSfxVolume(g: &mut GameState, mut volume: ::core::ffi::c_int) {
+pub fn S_SetSfxVolume(g: &mut GameState, mut volume: ::core::ffi::c_int) {
     if volume < 0 as ::core::ffi::c_int || volume > 127 as ::core::ffi::c_int {
         I_Error(g, &::std::format!("Attempt to set sfx volume at {}", volume));
     }

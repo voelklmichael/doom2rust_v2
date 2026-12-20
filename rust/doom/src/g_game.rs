@@ -38,7 +38,7 @@ static mut weapon_keys: [*mut ::core::ffi::c_int; 8] = unsafe {
         &raw const key_weapon8 as *mut ::core::ffi::c_int,
     ]
 };
-unsafe extern "C" fn WeaponSelectable(g: &mut GameState, mut weapon: weapontype_t) -> boolean {
+fn WeaponSelectable(g: &mut GameState, mut weapon: weapontype_t) -> boolean {
     if weapon as ::core::ffi::c_uint == wp_supershotgun as ::core::ffi::c_int as ::core::ffi::c_uint
         && (if g.doomstat.gamemission as ::core::ffi::c_uint
             == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -912,12 +912,10 @@ pub unsafe extern "C" fn G_DoReborn(g: &mut GameState, mut playernum: ::core::ff
         );
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_ScreenShot(g: &mut GameState) {
+pub fn G_ScreenShot(g: &mut GameState) {
     g.g_game.gameaction = ga_screenshot;
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_ExitLevel(g: &mut GameState) {
+pub fn G_ExitLevel(g: &mut GameState) {
     g.g_game.secretexit = false_0 as boolean;
     g.g_game.gameaction = ga_completed;
 }
@@ -1180,8 +1178,7 @@ pub unsafe extern "C" fn G_DoSaveGame(g: &mut GameState) {
         Some("game saved.");
     R_FillBackScreen(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_DeferedInitNew(g: &mut GameState, 
+pub fn G_DeferedInitNew(g: &mut GameState, 
     mut skill: skill_t,
     mut episode: ::core::ffi::c_int,
     mut map: ::core::ffi::c_int,
@@ -1433,8 +1430,7 @@ pub unsafe fn G_RecordDemo(g: &mut GameState, name: &str) {
     g.g_game.demoend = g.g_game.demobuffer.offset(maxsize as isize);
     g.g_game.demorecording = true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_VanillaVersionCode(g: &mut GameState) -> ::core::ffi::c_int {
+pub fn G_VanillaVersionCode(g: &mut GameState) -> ::core::ffi::c_int {
     match g.doomstat.gameversion as ::core::ffi::c_uint {
         0 => {
             I_Error(g, &::std::format!("Doom 1.2 does not have a version code!"));

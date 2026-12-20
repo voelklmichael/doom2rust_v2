@@ -216,8 +216,7 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_BindVariables(g: &mut GameState) {
+pub fn D_BindVariables(g: &mut GameState) {
     g.m_controls.key_multi_msgplayer[0 as ::core::ffi::c_int as usize] = HUSTR_KEYGREEN;
     g.m_controls.key_multi_msgplayer[1 as ::core::ffi::c_int as usize] = HUSTR_KEYINDIGO;
     g.m_controls.key_multi_msgplayer[2 as ::core::ffi::c_int as usize] = HUSTR_KEYBROWN;
@@ -275,8 +274,7 @@ pub unsafe extern "C" fn D_DoomLoop(g: &mut GameState) {
     }
     doomgeneric_Tick(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_PageTicker(g: &mut GameState) {
+pub fn D_PageTicker(g: &mut GameState) {
     g.d_main.pagetic -= 1;
     if g.d_main.pagetic < 0 as ::core::ffi::c_int {
         D_AdvanceDemo(g);
@@ -290,8 +288,7 @@ pub unsafe extern "C" fn D_PageDrawer(g: &mut GameState) {
         W_CacheLumpName(g.alias(), g.d_main.pagename, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
     );
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_AdvanceDemo(g: &mut GameState) {
+pub fn D_AdvanceDemo(g: &mut GameState) {
     g.d_main.advancedemo = true_0 as boolean;
 }
 #[no_mangle]
@@ -376,8 +373,7 @@ pub unsafe extern "C" fn D_DoAdvanceDemo(g: &mut GameState) {
             "INTERPIC";
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_StartTitle(g: &mut GameState) {
+pub fn D_StartTitle(g: &mut GameState) {
     g.g_game.gameaction = ga_nothing;
     g.d_main.demosequence = -(1 as ::core::ffi::c_int);
     D_AdvanceDemo(g);
