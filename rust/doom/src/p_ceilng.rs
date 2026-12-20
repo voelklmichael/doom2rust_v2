@@ -5,9 +5,7 @@ use crate::src::p_spec::{P_FindHighestCeilingSurrounding, P_FindSectorFromLineTa
 use crate::src::p_tick::{P_AddThinker, P_RemoveThinker, leveltime};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::z_zone::{Z_Malloc};
-#[no_mangle]
-pub static mut activeceilings: [*mut ceiling_t; 30] =
-    [::core::ptr::null::<ceiling_t>() as *mut ceiling_t; 30];
+use crate::src::game::GAME;
 #[no_mangle]
 pub unsafe extern "C" fn T_MoveCeiling(mut ceiling: *mut ceiling_t) {
     let mut res: result_e = ok;
@@ -228,8 +226,8 @@ pub unsafe extern "C" fn P_AddActiveCeiling(mut c: *mut ceiling_t) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
-        if activeceilings[i as usize].is_null() {
-            activeceilings[i as usize] = c;
+        if GAME.p_ceilng.activeceilings[i as usize].is_null() {
+            GAME.p_ceilng.activeceilings[i as usize] = c;
             return;
         }
         i += 1;
@@ -240,13 +238,13 @@ pub unsafe extern "C" fn P_RemoveActiveCeiling(mut c: *mut ceiling_t) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
-        if activeceilings[i as usize] == c {
-            (*(*activeceilings[i as usize]).sector).specialdata = NULL;
+        if GAME.p_ceilng.activeceilings[i as usize] == c {
+            (*(*GAME.p_ceilng.activeceilings[i as usize]).sector).specialdata = NULL;
             P_RemoveThinker(
-                &raw mut (**(&raw mut activeceilings as *mut *mut ceiling_t).offset(i as isize))
+                &raw mut (**(&raw mut GAME.p_ceilng.activeceilings as *mut *mut ceiling_t).offset(i as isize))
                     .thinker,
             );
-            activeceilings[i as usize] = ::core::ptr::null_mut::<ceiling_t>();
+            GAME.p_ceilng.activeceilings[i as usize] = ::core::ptr::null_mut::<ceiling_t>();
             break;
         } else {
             i += 1;
@@ -258,12 +256,12 @@ pub unsafe extern "C" fn P_ActivateInStasisCeiling(mut line: *mut line_t) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
-        if !activeceilings[i as usize].is_null()
-            && (*activeceilings[i as usize]).tag == (*line).tag as ::core::ffi::c_int
-            && (*activeceilings[i as usize]).direction == 0 as ::core::ffi::c_int
+        if !GAME.p_ceilng.activeceilings[i as usize].is_null()
+            && (*GAME.p_ceilng.activeceilings[i as usize]).tag == (*line).tag as ::core::ffi::c_int
+            && (*GAME.p_ceilng.activeceilings[i as usize]).direction == 0 as ::core::ffi::c_int
         {
-            (*activeceilings[i as usize]).direction = (*activeceilings[i as usize]).olddirection;
-            (*activeceilings[i as usize]).thinker.function.acp1 = ::core::mem::transmute::<
+            (*GAME.p_ceilng.activeceilings[i as usize]).direction = (*GAME.p_ceilng.activeceilings[i as usize]).olddirection;
+            (*GAME.p_ceilng.activeceilings[i as usize]).thinker.function.acp1 = ::core::mem::transmute::<
                 Option<unsafe extern "C" fn(*mut ceiling_t) -> ()>,
                 actionf_p1,
             >(Some(
@@ -280,17 +278,28 @@ pub unsafe extern "C" fn EV_CeilingCrushStop(mut line: *mut line_t) -> ::core::f
     rtn = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
-        if !activeceilings[i as usize].is_null()
-            && (*activeceilings[i as usize]).tag == (*line).tag as ::core::ffi::c_int
-            && (*activeceilings[i as usize]).direction != 0 as ::core::ffi::c_int
+        if !GAME.p_ceilng.activeceilings[i as usize].is_null()
+            && (*GAME.p_ceilng.activeceilings[i as usize]).tag == (*line).tag as ::core::ffi::c_int
+            && (*GAME.p_ceilng.activeceilings[i as usize]).direction != 0 as ::core::ffi::c_int
         {
-            (*activeceilings[i as usize]).olddirection = (*activeceilings[i as usize]).direction;
-            (*activeceilings[i as usize]).thinker.function.acv =
+            (*GAME.p_ceilng.activeceilings[i as usize]).olddirection = (*GAME.p_ceilng.activeceilings[i as usize]).direction;
+            (*GAME.p_ceilng.activeceilings[i as usize]).thinker.function.acv =
                 ::core::mem::transmute::<*mut ::core::ffi::c_void, actionf_v>(NULL);
-            (*activeceilings[i as usize]).direction = 0 as ::core::ffi::c_int;
+            (*GAME.p_ceilng.activeceilings[i as usize]).direction = 0 as ::core::ffi::c_int;
             rtn = 1 as ::core::ffi::c_int;
         }
         i += 1;
     }
     return rtn;
+}
+
+pub struct PCeilngState {
+    pub activeceilings: [*mut ceiling_t; 30],
+}
+impl PCeilngState {
+    pub const fn new() -> Self {
+        Self {
+            activeceilings: [::core::ptr::null::<ceiling_t>() as *mut ceiling_t; 30],
+        }
+    }
 }
