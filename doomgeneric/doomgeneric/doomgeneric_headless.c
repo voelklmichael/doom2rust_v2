@@ -5,6 +5,8 @@
 //
 // Environment:
 //   DG_TICS  stop after this many game tics (default 350 = 10 s of game time)
+//   DG_TRACE write one line per rendered frame to this file:
+//            "<gametic> <frame hash> <game-state hash>"
 //   DG_DUMP  write the last frame to this file as a PPM image
 //   DG_INPUT input script: lines of "<tic> <down|up> <key>", '#' starts a
 //            comment. Events must be sorted by tic. <tic> is virtual-clock
@@ -22,13 +24,36 @@
 #include "doomkeys.h"
 
 extern int gametic;
+uint64_t Oracle_StateHash(void);
 
 static uint32_t s_now_ms = 1000;
 static unsigned long s_frames = 0;
 
 void DG_Init() {}
 
-void DG_DrawFrame() { s_frames++; }
+static uint64_t hash_screen(void)
+{
+    uint64_t h = 1469598103934665603ULL;
+    for (int i = 0; i < DOOMGENERIC_RESX * DOOMGENERIC_RESY; i++) {
+        pixel_t p = DG_ScreenBuffer[i];
+        for (size_t b = 0; b < sizeof(p); b++) {
+            h ^= (p >> (8 * b)) & 0xff;
+            h *= 1099511628211ULL;
+        }
+    }
+    return h;
+}
+
+static FILE *s_trace = NULL;
+
+void DG_DrawFrame()
+{
+    s_frames++;
+    if (s_trace)
+        fprintf(s_trace, "%d %016llx %016llx\n", gametic,
+                (unsigned long long)hash_screen(),
+                (unsigned long long)Oracle_StateHash());
+}
 
 void DG_SleepMs(uint32_t ms) { s_now_ms += ms; }
 
@@ -106,18 +131,6 @@ int DG_GetKey(int *pressed, unsigned char *key)
 
 void DG_SetWindowTitle(const char *title) { (void)title; }
 
-static uint64_t hash_screen(void)
-{
-    uint64_t h = 1469598103934665603ULL;
-    for (int i = 0; i < DOOMGENERIC_RESX * DOOMGENERIC_RESY; i++) {
-        pixel_t p = DG_ScreenBuffer[i];
-        for (size_t b = 0; b < sizeof(p); b++) {
-            h ^= (p >> (8 * b)) & 0xff;
-            h *= 1099511628211ULL;
-        }
-    }
-    return h;
-}
 
 static void dump_screen(const char *path)
 {
@@ -155,9 +168,21 @@ int main(int argc, char **argv)
         load_pending();
     }
 
+    const char *trace = getenv("DG_TRACE");
+    if (trace) {
+        s_trace = fopen(trace, "w");
+        if (!s_trace) {
+            perror(trace);
+            return 1;
+        }
+    }
+
     doomgeneric_Create(argc, argv);
     while (gametic < max_tics)
         doomgeneric_Tick();
+
+    if (s_trace)
+        fclose(s_trace);
 
     const char *dump = getenv("DG_DUMP");
     if (dump)
