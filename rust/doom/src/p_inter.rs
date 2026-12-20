@@ -20,13 +20,6 @@ pub static mut maxammo: [::core::ffi::c_int; 4] = [
     50 as ::core::ffi::c_int,
 ];
 #[no_mangle]
-pub static mut clipammo: [::core::ffi::c_int; 4] = [
-    10 as ::core::ffi::c_int,
-    4 as ::core::ffi::c_int,
-    20 as ::core::ffi::c_int,
-    1 as ::core::ffi::c_int,
-];
-#[no_mangle]
 pub unsafe extern "C" fn P_GiveAmmo(
     mut player: *mut player_t,
     mut ammo: ammotype_t,
@@ -47,9 +40,9 @@ pub unsafe extern "C" fn P_GiveAmmo(
         return false_0 as boolean;
     }
     if num != 0 {
-        num *= clipammo[ammo as usize];
+        num *= GAME.p_inter.clipammo[ammo as usize];
     } else {
-        num = clipammo[ammo as usize] / 2 as ::core::ffi::c_int;
+        num = GAME.p_inter.clipammo[ammo as usize] / 2 as ::core::ffi::c_int;
     }
     if gameskill as ::core::ffi::c_int == sk_baby as ::core::ffi::c_int
         || gameskill as ::core::ffi::c_int == sk_nightmare as ::core::ffi::c_int
@@ -843,6 +836,22 @@ pub unsafe extern "C" fn P_DamageMobj(
             && (*(*target).info).seestate != S_NULL as ::core::ffi::c_int
         {
             P_SetMobjState(target, (*(*target).info).seestate as statenum_t);
+        }
+    }
+}
+
+pub struct PInterState {
+    pub clipammo: [::core::ffi::c_int; 4],
+}
+impl PInterState {
+    pub const fn new() -> Self {
+        Self {
+            clipammo: [
+    10 as ::core::ffi::c_int,
+    4 as ::core::ffi::c_int,
+    20 as ::core::ffi::c_int,
+    1 as ::core::ffi::c_int,
+],
         }
     }
 }
