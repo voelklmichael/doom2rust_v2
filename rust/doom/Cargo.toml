@@ -15,6 +15,5 @@ name = "doomgeneric_headless"
 path = "main.rs"
 
 [dependencies]
-c2rust-bitfields = "0.22.1"
 libc = "0.2"
 

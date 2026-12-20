@@ -1,4 +1,3 @@
-use ::c2rust_bitfields;
 extern "C" {
     static mut myargv: *mut *mut ::core::ffi::c_char;
     fn M_CheckParmWithArgs(
@@ -68,14 +67,34 @@ pub struct FB_BitField {
     pub offset: uint32_t,
     pub length: uint32_t,
 }
-#[derive(Copy, Clone, BitfieldStruct)]
+#[derive(Copy, Clone)]
 #[repr(C)]
 pub struct color {
-    #[bitfield(name = "b", ty = "uint32_t", bits = "0..=7")]
-    #[bitfield(name = "g", ty = "uint32_t", bits = "8..=15")]
-    #[bitfield(name = "r", ty = "uint32_t", bits = "16..=23")]
-    #[bitfield(name = "a", ty = "uint32_t", bits = "24..=31")]
+    // bytes in memory order: b, g, r, a
     pub b_g_r_a: [u8; 4],
+}
+impl color {
+    pub fn b(&self) -> uint32_t {
+        self.b_g_r_a[0] as uint32_t
+    }
+    pub fn g(&self) -> uint32_t {
+        self.b_g_r_a[1] as uint32_t
+    }
+    pub fn r(&self) -> uint32_t {
+        self.b_g_r_a[2] as uint32_t
+    }
+    pub fn set_b(&mut self, v: uint32_t) {
+        self.b_g_r_a[0] = v as u8;
+    }
+    pub fn set_g(&mut self, v: uint32_t) {
+        self.b_g_r_a[1] = v as u8;
+    }
+    pub fn set_r(&mut self, v: uint32_t) {
+        self.b_g_r_a[2] = v as u8;
+    }
+    pub fn set_a(&mut self, v: uint32_t) {
+        self.b_g_r_a[3] = v as u8;
+    }
 }
 #[derive(Copy, Clone)]
 #[repr(C)]
