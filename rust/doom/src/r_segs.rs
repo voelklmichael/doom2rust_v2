@@ -1,7 +1,7 @@
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedMul};
 use crate::src::r_bsp::{curline};
-use crate::src::r_data::{R_GetColumn, textureheight, texturetranslation};
+use crate::src::r_data::{R_GetColumn};
 use crate::src::r_main::{R_PointToDist, R_ScaleFromGlobalAngle, centeryfrac, colfunc, extralight, fixedcolormap, scalelight, viewangle, viewz, xtoviewangle};
 use crate::src::r_plane::{R_CheckPlane};
 use crate::src::r_things::{R_DrawMaskedColumn};
@@ -67,7 +67,7 @@ pub unsafe extern "C" fn R_RenderMaskedSegRange(
     curline = (*ds).curline;
     GAME.r_bsp.frontsector = (*curline).frontsector;
     GAME.r_bsp.backsector = (*curline).backsector;
-    texnum = *texturetranslation.offset((*(*curline).sidedef).midtexture as isize);
+    texnum = *GAME.r_data.texturetranslation.offset((*(*curline).sidedef).midtexture as isize);
     lightnum = ((*GAME.r_bsp.frontsector).lightlevel as ::core::ffi::c_int >> LIGHTSEGSHIFT) + extralight;
     if (*(*curline).v1).y == (*(*curline).v2).y {
         lightnum -= 1;
@@ -97,7 +97,7 @@ pub unsafe extern "C" fn R_RenderMaskedSegRange(
         } else {
             (*GAME.r_bsp.backsector).floorheight
         };
-        GAME.r_draw.dc_texturemid = GAME.r_draw.dc_texturemid + *textureheight.offset(texnum as isize) - viewz;
+        GAME.r_draw.dc_texturemid = GAME.r_draw.dc_texturemid + *GAME.r_data.textureheight.offset(texnum as isize) - viewz;
     } else {
         GAME.r_draw.dc_texturemid = if (*GAME.r_bsp.frontsector).ceilingheight < (*GAME.r_bsp.backsector).ceilingheight {
             (*GAME.r_bsp.frontsector).ceilingheight
@@ -312,12 +312,12 @@ pub unsafe extern "C" fn R_StoreWallRange(
     GAME.r_segs.midtexture = toptexture;
     (*GAME.r_bsp.ds_p).maskedtexturecol = ::core::ptr::null_mut::<::core::ffi::c_short>();
     if GAME.r_bsp.backsector.is_null() {
-        GAME.r_segs.midtexture = *texturetranslation.offset((*GAME.r_bsp.sidedef).midtexture as isize);
+        GAME.r_segs.midtexture = *GAME.r_data.texturetranslation.offset((*GAME.r_bsp.sidedef).midtexture as isize);
         GAME.r_segs.markceiling = true_0 as boolean;
         GAME.r_segs.markfloor = GAME.r_segs.markceiling;
         if (*GAME.r_bsp.linedef).flags as ::core::ffi::c_int & ML_DONTPEGBOTTOM != 0 {
             vtop =
-                (*GAME.r_bsp.frontsector).floorheight + *textureheight.offset((*GAME.r_bsp.sidedef).midtexture as isize);
+                (*GAME.r_bsp.frontsector).floorheight + *GAME.r_data.textureheight.offset((*GAME.r_bsp.sidedef).midtexture as isize);
             GAME.r_segs.rw_midtexturemid = vtop - viewz;
         } else {
             GAME.r_segs.rw_midtexturemid = GAME.r_segs.worldtop as fixed_t;
@@ -390,17 +390,17 @@ pub unsafe extern "C" fn R_StoreWallRange(
             GAME.r_segs.markceiling = GAME.r_segs.markfloor;
         }
         if GAME.r_segs.worldhigh < GAME.r_segs.worldtop {
-            toptexture = *texturetranslation.offset((*GAME.r_bsp.sidedef).toptexture as isize);
+            toptexture = *GAME.r_data.texturetranslation.offset((*GAME.r_bsp.sidedef).toptexture as isize);
             if (*GAME.r_bsp.linedef).flags as ::core::ffi::c_int & ML_DONTPEGTOP != 0 {
                 GAME.r_segs.rw_toptexturemid = GAME.r_segs.worldtop as fixed_t;
             } else {
                 vtop = (*GAME.r_bsp.backsector).ceilingheight
-                    + *textureheight.offset((*GAME.r_bsp.sidedef).toptexture as isize);
+                    + *GAME.r_data.textureheight.offset((*GAME.r_bsp.sidedef).toptexture as isize);
                 GAME.r_segs.rw_toptexturemid = vtop - viewz;
             }
         }
         if GAME.r_segs.worldlow > GAME.r_segs.worldbottom {
-            GAME.r_segs.bottomtexture = *texturetranslation.offset((*GAME.r_bsp.sidedef).bottomtexture as isize);
+            GAME.r_segs.bottomtexture = *GAME.r_data.texturetranslation.offset((*GAME.r_bsp.sidedef).bottomtexture as isize);
             if (*GAME.r_bsp.linedef).flags as ::core::ffi::c_int & ML_DONTPEGBOTTOM != 0 {
                 GAME.r_segs.rw_bottomtexturemid = GAME.r_segs.worldtop as fixed_t;
             } else {

@@ -2,7 +2,7 @@ use crate::src::d_loop::{NetUpdate};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::p_setup::{nodes, numnodes, subsectors};
 use crate::src::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
-use crate::src::r_data::{R_InitData, colormaps};
+use crate::src::r_data::{R_InitData};
 use crate::src::r_draw::{R_DrawColumn, R_DrawColumnLow, R_DrawFuzzColumn, R_DrawFuzzColumnLow, R_DrawSpan, R_DrawSpanLow, R_DrawTranslatedColumn, R_DrawTranslatedColumnLow, R_InitBuffer, R_InitTranslationTables};
 use crate::src::r_plane::{R_ClearPlanes, R_DrawPlanes, R_InitPlanes};
 use crate::src::r_sky::{R_InitSkyMap};
@@ -427,7 +427,7 @@ pub unsafe extern "C" fn R_InitLightTables() {
                 level = NUMCOLORMAPS - 1 as ::core::ffi::c_int;
             }
             zlight[i as usize][j as usize] =
-                colormaps.offset((level * 256 as ::core::ffi::c_int) as isize);
+                GAME.r_data.colormaps.offset((level * 256 as ::core::ffi::c_int) as isize);
             j += 1;
         }
         i += 1;
@@ -537,7 +537,7 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize() {
                 level = NUMCOLORMAPS - 1 as ::core::ffi::c_int;
             }
             scalelight[i as usize][j as usize] =
-                colormaps.offset((level * 256 as ::core::ffi::c_int) as isize);
+                GAME.r_data.colormaps.offset((level * 256 as ::core::ffi::c_int) as isize);
             j += 1;
         }
         i += 1;
@@ -592,7 +592,7 @@ pub unsafe extern "C" fn R_SetupFrame(mut player: *mut player_t) {
     viewcos = *finecosine.offset((viewangle >> ANGLETOFINESHIFT) as isize);
     sscount = 0 as ::core::ffi::c_int;
     if (*player).fixedcolormap != 0 {
-        fixedcolormap = colormaps.offset(
+        fixedcolormap = GAME.r_data.colormaps.offset(
             (((*player).fixedcolormap * 256 as ::core::ffi::c_int) as usize)
                 .wrapping_mul(::core::mem::size_of::<lighttable_t>() as usize) as isize,
         );

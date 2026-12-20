@@ -13,7 +13,7 @@ use crate::src::p_setup::{lines, numlines, numsectors, sectors, sides};
 use crate::src::p_switch::{P_ChangeSwitchTexture};
 use crate::src::p_telept::{EV_Teleport};
 use crate::src::p_tick::{P_AddThinker, leveltime};
-use crate::src::r_data::{R_CheckTextureNumForName, R_FlatNumForName, R_TextureNumForName, flattranslation, texturetranslation};
+use crate::src::r_data::{R_CheckTextureNumForName, R_FlatNumForName, R_TextureNumForName};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::w_wad::{W_CheckNumForName};
 use crate::src::z_zone::{Z_Malloc};
@@ -791,9 +791,9 @@ pub unsafe extern "C" fn P_UpdateSpecials() {
         while i < (*anim).basepic + (*anim).numpics {
             pic = (*anim).basepic + (leveltime / (*anim).speed + i) % (*anim).numpics;
             if (*anim).istexture != 0 {
-                *texturetranslation.offset(i as isize) = pic;
+                *GAME.r_data.texturetranslation.offset(i as isize) = pic;
             } else {
-                *flattranslation.offset(i as isize) = pic;
+                *GAME.r_data.flattranslation.offset(i as isize) = pic;
             }
             i += 1;
         }
@@ -867,9 +867,6 @@ unsafe extern "C" fn DonutOverrun(
     static mut first: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
     static mut tmp_s3_floorheight: ::core::ffi::c_int = 0;
     static mut tmp_s3_floorpic: ::core::ffi::c_int = 0;
-    extern "C" {
-        static mut numflats: ::core::ffi::c_int;
-    }
     if first != 0 {
         let mut p: ::core::ffi::c_int = 0;
         first = 0 as ::core::ffi::c_int;
@@ -888,12 +885,12 @@ unsafe extern "C" fn DonutOverrun(
                 *myargv.offset((p + 2 as ::core::ffi::c_int) as isize),
                 &raw mut tmp_s3_floorpic,
             );
-            if tmp_s3_floorpic >= numflats {
+            if tmp_s3_floorpic >= GAME.r_data.numflats {
                 fprintf(
                     stderr,
                     b"DonutOverrun: The second parameter for \"-donut\" switch should be greater than 0 and less than number of flats (%d). Using default value (%d) instead. \n\0"
                         as *const u8 as *const ::core::ffi::c_char,
-                    numflats,
+                    GAME.r_data.numflats,
                     DONUT_FLOORPIC_DEFAULT,
                 );
                 tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;

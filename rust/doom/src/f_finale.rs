@@ -1,7 +1,6 @@
 use crate::types::*;
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{gameaction, gameepisode, gamemap, gamestate, players, viewactive};
-use crate::src::r_data::{firstspritelump};
 use crate::src::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSound};
 use crate::src::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum};
@@ -593,7 +592,7 @@ pub unsafe extern "C" fn F_CastDrawer() {
         .offset(((*GAME.f_finale.caststate).frame & FF_FRAMEMASK) as isize) as *mut spriteframe_t;
     lump = (*sprframe).lump[0 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
     flip = (*sprframe).flip[0 as ::core::ffi::c_int as usize] as boolean;
-    patch = W_CacheLumpNum(lump + firstspritelump, PU_CACHE as ::core::ffi::c_int) as *mut patch_t;
+    patch = W_CacheLumpNum(lump + GAME.r_data.firstspritelump, PU_CACHE as ::core::ffi::c_int) as *mut patch_t;
     if flip != 0 {
         V_DrawPatchFlipped(160 as ::core::ffi::c_int, 170 as ::core::ffi::c_int, patch);
     } else {

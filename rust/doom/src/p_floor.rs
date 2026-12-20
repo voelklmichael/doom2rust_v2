@@ -3,9 +3,9 @@ use crate::src::p_map::{P_ChangeSector};
 use crate::src::p_setup::{sectors};
 use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestCeilingSurrounding, P_FindLowestFloorSurrounding, P_FindNextHighestFloor, P_FindSectorFromLineTag, getSector, getSide, twoSided};
 use crate::src::p_tick::{P_AddThinker, P_RemoveThinker, leveltime};
-use crate::src::r_data::{textureheight};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::z_zone::{Z_Malloc};
+use crate::src::game::GAME;
 #[no_mangle]
 pub unsafe extern "C" fn T_MovePlane(
     mut sector: *mut sector_t,
@@ -282,15 +282,15 @@ pub unsafe extern "C" fn EV_DoFloor(
                     if twoSided(secnum, i) != 0 {
                         side = getSide(secnum, i, 0 as ::core::ffi::c_int);
                         if (*side).bottomtexture as ::core::ffi::c_int >= 0 as ::core::ffi::c_int {
-                            if *textureheight.offset((*side).bottomtexture as isize) < minsize {
-                                minsize = *textureheight.offset((*side).bottomtexture as isize)
+                            if *GAME.r_data.textureheight.offset((*side).bottomtexture as isize) < minsize {
+                                minsize = *GAME.r_data.textureheight.offset((*side).bottomtexture as isize)
                                     as ::core::ffi::c_int;
                             }
                         }
                         side = getSide(secnum, i, 1 as ::core::ffi::c_int);
                         if (*side).bottomtexture as ::core::ffi::c_int >= 0 as ::core::ffi::c_int {
-                            if *textureheight.offset((*side).bottomtexture as isize) < minsize {
-                                minsize = *textureheight.offset((*side).bottomtexture as isize)
+                            if *GAME.r_data.textureheight.offset((*side).bottomtexture as isize) < minsize {
+                                minsize = *GAME.r_data.textureheight.offset((*side).bottomtexture as isize)
                                     as ::core::ffi::c_int;
                             }
                         }
