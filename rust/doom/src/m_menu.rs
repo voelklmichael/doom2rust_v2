@@ -532,8 +532,8 @@ pub unsafe extern "C" fn M_DrawSave(g: &mut GameState) {
 pub unsafe extern "C" fn M_DoSave(g: &mut GameState, mut slot: ::core::ffi::c_int) {
     G_SaveGame(g.alias(), 
         slot,
-        &raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24]).offset(slot as isize)
-            as *mut ::core::ffi::c_char,
+        crate::src::cstr::as_str(&raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24]).offset(slot as isize)
+            as *mut ::core::ffi::c_char),
     );
     M_ClearMenus(g);
     if g.m_menu.quickSaveSlot == -(2 as ::core::ffi::c_int) {
