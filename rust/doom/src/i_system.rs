@@ -53,8 +53,6 @@ unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi
 unsafe extern "C" fn putchar(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int {
     return putc(__c, stdout);
 }
-static mut exit_funcs: *mut atexit_listentry_t =
-    ::core::ptr::null::<atexit_listentry_t>() as *mut atexit_listentry_t;
 #[no_mangle]
 pub unsafe extern "C" fn I_AtExit(mut func: atexit_func_t, mut run_on_error: boolean) {
     let mut entry: *mut atexit_listentry_t = ::core::ptr::null_mut::<atexit_listentry_t>();
@@ -62,8 +60,8 @@ pub unsafe extern "C" fn I_AtExit(mut func: atexit_func_t, mut run_on_error: boo
         malloc(::core::mem::size_of::<atexit_listentry_t>() as size_t) as *mut atexit_listentry_t;
     (*entry).func = func;
     (*entry).run_on_error = run_on_error;
-    (*entry).next = exit_funcs;
-    exit_funcs = entry;
+    (*entry).next = GAME.i_system.exit_funcs;
+    GAME.i_system.exit_funcs = entry;
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_Tactile(
@@ -160,7 +158,7 @@ pub unsafe extern "C" fn I_ConsoleStdout() -> boolean {
 #[no_mangle]
 pub unsafe extern "C" fn I_Quit() {
     let mut entry: *mut atexit_listentry_t = ::core::ptr::null_mut::<atexit_listentry_t>();
-    entry = exit_funcs;
+    entry = GAME.i_system.exit_funcs;
     while !entry.is_null() {
         (*entry).func.expect("non-null function pointer")();
         entry = (*entry).next;
@@ -231,21 +229,20 @@ unsafe extern "C" fn ZenityErrorBox(mut message: *mut ::core::ffi::c_char) -> ::
     free(escaped_message as *mut ::core::ffi::c_void);
     return result;
 }
-static mut already_quitting: boolean = false_0 as boolean;
 #[no_mangle]
 pub unsafe extern "C" fn I_Error(mut error: *mut ::core::ffi::c_char, mut args: ...) {
     let mut msgbuf: [::core::ffi::c_char; 512] = [0; 512];
     let mut argptr: ::core::ffi::VaListImpl;
     let mut entry: *mut atexit_listentry_t = ::core::ptr::null_mut::<atexit_listentry_t>();
     let mut exit_gui_popup: boolean = 0;
-    if already_quitting != 0 {
+    if GAME.i_system.already_quitting != 0 {
         fprintf(
             stderr,
             b"Warning: recursive call to I_Error detected.\n\0" as *const u8
                 as *const ::core::ffi::c_char,
         );
     } else {
-        already_quitting = true_0 as boolean;
+        GAME.i_system.already_quitting = true_0 as boolean;
     }
     argptr = args.clone();
     vfprintf(stderr, error, argptr.as_va_list());
@@ -263,7 +260,7 @@ pub unsafe extern "C" fn I_Error(mut error: *mut ::core::ffi::c_char, mut args: 
         error,
         argptr.as_va_list(),
     );
-    entry = exit_funcs;
+    entry = GAME.i_system.exit_funcs;
     while !entry.is_null() {
         if (*entry).run_on_error != 0 {
             (*entry).func.expect("non-null function pointer")();
@@ -290,31 +287,6 @@ static mut mem_dump_dos622: [::core::ffi::c_uchar; 10] = [
     0x16 as ::core::ffi::c_int as ::core::ffi::c_uchar,
     0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
 ];
-static mut mem_dump_win98: [::core::ffi::c_uchar; 10] = [
-    0x9e as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0xf as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0xc9 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0x65 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0x4 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0x70 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0x16 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-];
-static mut mem_dump_dosbox: [::core::ffi::c_uchar; 10] = [
-    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0xf1 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0x7 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-];
-static mut mem_dump_custom: [::core::ffi::c_uchar; 10] = [0; 10];
 static mut dos_mem_dump: *const ::core::ffi::c_uchar =
     unsafe { &raw const mem_dump_dos622 as *const ::core::ffi::c_uchar };
 #[no_mangle]
@@ -347,13 +319,13 @@ pub unsafe extern "C" fn I_GetMemoryValue(
                 b"dos71\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
             {
-                dos_mem_dump = &raw const mem_dump_win98 as *const ::core::ffi::c_uchar;
+                dos_mem_dump = &raw const GAME.i_system.mem_dump_win98 as *const ::core::ffi::c_uchar;
             } else if strcasecmp(
                 *GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
                 b"dosbox\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
             {
-                dos_mem_dump = &raw const mem_dump_dosbox as *const ::core::ffi::c_uchar;
+                dos_mem_dump = &raw const GAME.i_system.mem_dump_dosbox as *const ::core::ffi::c_uchar;
             } else {
                 i = 0 as ::core::ffi::c_int;
                 while i < DOS_MEM_DUMP_SIZE {
@@ -368,10 +340,10 @@ pub unsafe extern "C" fn I_GetMemoryValue(
                     M_StrToInt(*GAME.m_argv.myargv.offset(p as isize), &raw mut val);
                     let fresh0 = i;
                     i = i + 1;
-                    mem_dump_custom[fresh0 as usize] = val as ::core::ffi::c_uchar;
+                    GAME.i_system.mem_dump_custom[fresh0 as usize] = val as ::core::ffi::c_uchar;
                     i += 1;
                 }
-                dos_mem_dump = &raw mut mem_dump_custom as *mut ::core::ffi::c_uchar;
+                dos_mem_dump = &raw mut GAME.i_system.mem_dump_custom as *mut ::core::ffi::c_uchar;
             }
         }
     }
@@ -405,4 +377,45 @@ pub unsafe extern "C" fn I_GetMemoryValue(
         _ => {}
     }
     return false_0 as boolean;
+}
+
+pub struct ISystemState {
+    pub exit_funcs: *mut atexit_listentry_t,
+    pub already_quitting: boolean,
+    pub mem_dump_win98: [::core::ffi::c_uchar; 10],
+    pub mem_dump_dosbox: [::core::ffi::c_uchar; 10],
+    pub mem_dump_custom: [::core::ffi::c_uchar; 10],
+}
+impl ISystemState {
+    pub const fn new() -> Self {
+        Self {
+            exit_funcs: ::core::ptr::null::<atexit_listentry_t>() as *mut atexit_listentry_t,
+            already_quitting: false_0 as boolean,
+            mem_dump_win98: [
+    0x9e as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0xf as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0xc9 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0x65 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0x4 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0x70 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0x16 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+],
+            mem_dump_dosbox: [
+    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0xf1 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0x7 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
+],
+            mem_dump_custom: [0; 10],
+        }
+    }
 }
