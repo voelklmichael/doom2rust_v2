@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::am_map::{automapactive};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{G_DeferedInitNew, consoleplayer, deathmatch, gameskill, netgame, players};
 use crate::src::i_video::{I_SetPalette};
@@ -610,7 +609,7 @@ pub unsafe extern "C" fn ST_diffDraw() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn ST_Drawer(mut fullscreen: boolean, mut refresh: boolean) {
-    GAME.st_stuff.st_statusbaron = (fullscreen == 0 || automapactive != 0) as ::core::ffi::c_int as boolean;
+    GAME.st_stuff.st_statusbaron = (fullscreen == 0 || GAME.am_map.automapactive != 0) as ::core::ffi::c_int as boolean;
     GAME.st_stuff.st_firsttime = (GAME.st_stuff.st_firsttime != 0 || refresh != 0) as ::core::ffi::c_int as boolean;
     ST_doPaletteStuff();
     if GAME.st_stuff.st_firsttime != 0 {

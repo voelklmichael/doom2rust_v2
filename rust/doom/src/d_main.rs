@@ -1,5 +1,5 @@
 use crate::types::*;
-use crate::src::am_map::{AM_Drawer, automapactive};
+use crate::src::am_map::{AM_Drawer};
 use crate::src::d_event::{D_PopEvent};
 use crate::src::d_iwad::{D_FindIWAD, D_SaveGameIWADName};
 use crate::src::d_loop::{D_StartGameLoop, NetUpdate, TryRunTics};
@@ -176,7 +176,7 @@ pub unsafe extern "C" fn D_Display() {
     match gamestate as ::core::ffi::c_uint {
         0 => {
             if !(GAME.d_loop.gametic == 0) {
-                if automapactive != 0 {
+                if GAME.am_map.automapactive != 0 {
                     AM_Drawer();
                 }
                 if wipe != 0 || viewheight != 200 as ::core::ffi::c_int && fullscreen != 0 {
@@ -206,7 +206,7 @@ pub unsafe extern "C" fn D_Display() {
     }
     I_UpdateNoBlit();
     if gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
-        && automapactive == 0
+        && GAME.am_map.automapactive == 0
         && GAME.d_loop.gametic != 0
     {
         R_RenderPlayerView(
@@ -234,7 +234,7 @@ pub unsafe extern "C" fn D_Display() {
         R_FillBackScreen();
     }
     if gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
-        && automapactive == 0
+        && GAME.am_map.automapactive == 0
         && scaledviewwidth != 320 as ::core::ffi::c_int
     {
         if GAME.m_menu.menuactive != 0 || menuactivestate != 0 || viewactivestate == 0 {
@@ -254,7 +254,7 @@ pub unsafe extern "C" fn D_Display() {
     wipegamestate = gamestate;
     oldgamestate = wipegamestate;
     if paused != 0 {
-        if automapactive != 0 {
+        if GAME.am_map.automapactive != 0 {
             y = 4 as ::core::ffi::c_int;
         } else {
             y = viewwindowy + 4 as ::core::ffi::c_int;

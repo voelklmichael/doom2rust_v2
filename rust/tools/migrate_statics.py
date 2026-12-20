@@ -126,6 +126,9 @@ def main():
         if (mod, d['name']) in skip: refuse(d['name'], 'listed in skip file')
         if d['attrs'] and d['attrs'] != '#[no_mangle]': refuse(d['name'], 'attribute ' + d['attrs'])
         it = list(lex(d['init']))
+        if any(k == 'num' and ('.' in s_ or s_.endswith(('f32', 'f64'))) and not s_.startswith('0x') for k, s_, a, b in it) \
+           and any(k == 'op' and s_ in ('*', '/', '+', '-') for k, s_, a, b in it):
+            refuse(d['name'], 'floating-point arithmetic in initialiser (not const-evaluable)')
         for j, (k, s, a, b) in enumerate(it):
             if k != 'id' or s not in all_static: continue
             if j and it[j - 1][1] in ('.', '::'): continue

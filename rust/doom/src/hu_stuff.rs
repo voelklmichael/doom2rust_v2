@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::am_map::{automapactive};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::g_game::{consoleplayer, gameepisode, gamemap, netgame, playeringame, players};
 use crate::src::hu_lib::{HUlib_addCharToTextLine, HUlib_addMessageToSText, HUlib_drawIText, HUlib_drawSText, HUlib_drawTextLine, HUlib_eraseIText, HUlib_eraseSText, HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText, HUlib_resetIText};
@@ -142,7 +141,7 @@ pub unsafe extern "C" fn HU_Start() {
 pub unsafe extern "C" fn HU_Drawer() {
     HUlib_drawSText(&raw mut GAME.hu_stuff.w_message);
     HUlib_drawIText(&raw mut GAME.hu_stuff.w_chat);
-    if automapactive != 0 {
+    if GAME.am_map.automapactive != 0 {
         HUlib_drawTextLine(&raw mut GAME.hu_stuff.w_title, false_0 as boolean);
     }
 }
