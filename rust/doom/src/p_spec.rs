@@ -10,7 +10,7 @@ use crate::src::p_inter::{P_DamageMobj};
 use crate::src::p_lights::{EV_LightTurnOn, EV_StartLightStrobing, EV_TurnTagLightsOff, P_SpawnFireFlicker, P_SpawnGlowingLight, P_SpawnLightFlash, P_SpawnStrobeFlash};
 use crate::src::p_plats::{EV_DoPlat, EV_StopPlat};
 use crate::src::p_setup::{lines, numlines, numsectors, sectors, sides};
-use crate::src::p_switch::{P_ChangeSwitchTexture, buttonlist};
+use crate::src::p_switch::{P_ChangeSwitchTexture};
 use crate::src::p_telept::{EV_Teleport};
 use crate::src::p_tick::{P_AddThinker, leveltime};
 use crate::src::r_data::{R_CheckTextureNumForName, R_FlatNumForName, R_TextureNumForName, flattranslation, texturetranslation};
@@ -986,40 +986,40 @@ pub unsafe extern "C" fn P_UpdateSpecials() {
     }
     i = 0 as ::core::ffi::c_int;
     while i < MAXBUTTONS {
-        if buttonlist[i as usize].btimer != 0 {
-            buttonlist[i as usize].btimer -= 1;
-            if buttonlist[i as usize].btimer == 0 {
-                match buttonlist[i as usize].where_0 as ::core::ffi::c_uint {
+        if GAME.p_switch.buttonlist[i as usize].btimer != 0 {
+            GAME.p_switch.buttonlist[i as usize].btimer -= 1;
+            if GAME.p_switch.buttonlist[i as usize].btimer == 0 {
+                match GAME.p_switch.buttonlist[i as usize].where_0 as ::core::ffi::c_uint {
                     0 => {
                         (*sides.offset(
-                            (*buttonlist[i as usize].line).sidenum[0 as ::core::ffi::c_int as usize]
+                            (*GAME.p_switch.buttonlist[i as usize].line).sidenum[0 as ::core::ffi::c_int as usize]
                                 as isize,
                         ))
-                        .toptexture = buttonlist[i as usize].btexture as ::core::ffi::c_short;
+                        .toptexture = GAME.p_switch.buttonlist[i as usize].btexture as ::core::ffi::c_short;
                     }
                     1 => {
                         (*sides.offset(
-                            (*buttonlist[i as usize].line).sidenum[0 as ::core::ffi::c_int as usize]
+                            (*GAME.p_switch.buttonlist[i as usize].line).sidenum[0 as ::core::ffi::c_int as usize]
                                 as isize,
                         ))
-                        .midtexture = buttonlist[i as usize].btexture as ::core::ffi::c_short;
+                        .midtexture = GAME.p_switch.buttonlist[i as usize].btexture as ::core::ffi::c_short;
                     }
                     2 => {
                         (*sides.offset(
-                            (*buttonlist[i as usize].line).sidenum[0 as ::core::ffi::c_int as usize]
+                            (*GAME.p_switch.buttonlist[i as usize].line).sidenum[0 as ::core::ffi::c_int as usize]
                                 as isize,
                         ))
-                        .bottomtexture = buttonlist[i as usize].btexture as ::core::ffi::c_short;
+                        .bottomtexture = GAME.p_switch.buttonlist[i as usize].btexture as ::core::ffi::c_short;
                     }
                     _ => {}
                 }
                 S_StartSound(
-                    &raw mut (*(&raw mut buttonlist as *mut button_t).offset(i as isize)).soundorg
+                    &raw mut (*(&raw mut GAME.p_switch.buttonlist as *mut button_t).offset(i as isize)).soundorg
                         as *mut ::core::ffi::c_void,
                     sfx_swtchn as ::core::ffi::c_int,
                 );
                 memset(
-                    (&raw mut buttonlist as *mut button_t).offset(i as isize) as *mut button_t
+                    (&raw mut GAME.p_switch.buttonlist as *mut button_t).offset(i as isize) as *mut button_t
                         as *mut ::core::ffi::c_void,
                     0 as ::core::ffi::c_int,
                     ::core::mem::size_of::<button_t>() as size_t,
@@ -1265,7 +1265,7 @@ pub unsafe extern "C" fn P_SpawnSpecials() {
     i = 0 as ::core::ffi::c_int;
     while i < MAXBUTTONS {
         memset(
-            (&raw mut buttonlist as *mut button_t).offset(i as isize) as *mut button_t
+            (&raw mut GAME.p_switch.buttonlist as *mut button_t).offset(i as isize) as *mut button_t
                 as *mut ::core::ffi::c_void,
             0 as ::core::ffi::c_int,
             ::core::mem::size_of::<button_t>() as size_t,
