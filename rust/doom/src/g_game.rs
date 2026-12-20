@@ -16,7 +16,7 @@ use crate::src::p_map::{P_CheckPosition};
 use crate::src::p_mobj::{P_RemoveMobj, P_SpawnMobj, P_SpawnPlayer};
 use crate::src::p_saveg::{P_ArchivePlayers, P_ArchiveSpecials, P_ArchiveThinkers, P_ArchiveWorld, P_ReadSaveGameEOF, P_ReadSaveGameHeader, P_SaveGameFile, P_TempSaveGameFile, P_UnArchivePlayers, P_UnArchiveSpecials, P_UnArchiveThinkers, P_UnArchiveWorld, P_WriteSaveGameEOF, P_WriteSaveGameHeader};
 use crate::src::p_setup::{P_SetupLevel, deathmatch_p, deathmatchstarts, playerstarts};
-use crate::src::p_tick::{P_Ticker, leveltime};
+use crate::src::p_tick::{P_Ticker};
 use crate::src::r_data::{R_FlatNumForName, R_TextureNumForName};
 use crate::src::r_draw::{R_FillBackScreen};
 use crate::src::r_main::{R_ExecuteSetViewSize, R_PointInSubsector, setsizeneeded};
@@ -1508,7 +1508,7 @@ pub unsafe extern "C" fn G_DoCompleted() {
         wminfo.plyr[i as usize].skills = players[i as usize].killcount;
         wminfo.plyr[i as usize].sitems = players[i as usize].itemcount;
         wminfo.plyr[i as usize].ssecret = players[i as usize].secretcount;
-        wminfo.plyr[i as usize].stime = leveltime;
+        wminfo.plyr[i as usize].stime = GAME.p_tick.leveltime;
         memcpy(
             &raw mut (*(&raw mut wminfo.plyr as *mut wbplayerstruct_t).offset(i as isize)).frags
                 as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void,
@@ -1590,9 +1590,9 @@ pub unsafe extern "C" fn G_DoLoadGame() {
         fclose(GAME.p_saveg.save_stream);
         return;
     }
-    savedleveltime = leveltime;
+    savedleveltime = GAME.p_tick.leveltime;
     G_InitNew(gameskill, gameepisode, gamemap);
-    leveltime = savedleveltime;
+    GAME.p_tick.leveltime = savedleveltime;
     P_UnArchivePlayers();
     P_UnArchiveWorld();
     P_UnArchiveThinkers();

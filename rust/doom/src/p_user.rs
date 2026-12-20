@@ -5,7 +5,6 @@ use crate::src::p_map::{P_UseLines};
 use crate::src::p_mobj::{P_SetMobjState};
 use crate::src::p_pspr::{P_MovePsprites};
 use crate::src::p_spec::{P_PlayerInSpecialSector};
-use crate::src::p_tick::{leveltime};
 use crate::src::r_main::{R_PointToAngle2};
 use crate::src::game::GAME;
 #[no_mangle]
@@ -39,7 +38,7 @@ pub unsafe extern "C" fn P_CalcHeight(mut player: *mut player_t) {
         (*player).viewz = (*(*player).mo).z + (*player).viewheight;
         return;
     }
-    angle = FINEANGLES / 20 as ::core::ffi::c_int * leveltime & FINEMASK;
+    angle = FINEANGLES / 20 as ::core::ffi::c_int * GAME.p_tick.leveltime & FINEMASK;
     bob = FixedMul((*player).bob / 2 as fixed_t, GAME.tables.finesine[angle as usize]);
     if (*player).playerstate as ::core::ffi::c_uint
         == PST_LIVE as ::core::ffi::c_int as ::core::ffi::c_uint

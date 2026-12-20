@@ -3,7 +3,6 @@ use crate::src::doomstat::{gameversion};
 use crate::src::p_map::{P_TeleportMove};
 use crate::src::p_mobj::{P_MobjThinker, P_SpawnMobj};
 use crate::src::p_setup::{numsectors, sectors};
-use crate::src::p_tick::{thinkercap};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::game::GAME;
 #[no_mangle]
@@ -32,9 +31,9 @@ pub unsafe extern "C" fn EV_Teleport(
     i = 0 as ::core::ffi::c_int;
     while i < numsectors {
         if (*sectors.offset(i as isize)).tag as ::core::ffi::c_int == tag {
-            thinker = thinkercap.next as *mut thinker_t;
-            thinker = thinkercap.next as *mut thinker_t;
-            while thinker != &raw mut thinkercap {
+            thinker = GAME.p_tick.thinkercap.next as *mut thinker_t;
+            thinker = GAME.p_tick.thinkercap.next as *mut thinker_t;
+            while thinker != &raw mut GAME.p_tick.thinkercap {
                 if !((*thinker).function.acp1
                     != ::core::mem::transmute::<
                         Option<unsafe extern "C" fn(*mut mobj_t) -> ()>,

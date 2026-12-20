@@ -10,7 +10,7 @@ use crate::src::p_maputl::{P_SetThingPosition};
 use crate::src::p_mobj::{P_MobjThinker, P_RemoveMobj};
 use crate::src::p_plats::{P_AddActivePlat, T_PlatRaise};
 use crate::src::p_setup::{lines, numlines, numsectors, sectors, sides};
-use crate::src::p_tick::{P_AddThinker, P_InitThinkers, leveltime, thinkercap};
+use crate::src::p_tick::{P_AddThinker, P_InitThinkers};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::GAME;
 extern "C" {
@@ -681,9 +681,9 @@ pub unsafe extern "C" fn P_WriteSaveGameHeader(mut description: *mut ::core::ffi
         saveg_write8(playeringame[i as usize] as byte);
         i += 1;
     }
-    saveg_write8((leveltime >> 16 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte);
-    saveg_write8((leveltime >> 8 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte);
-    saveg_write8((leveltime & 0xff as ::core::ffi::c_int) as byte);
+    saveg_write8((GAME.p_tick.leveltime >> 16 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte);
+    saveg_write8((GAME.p_tick.leveltime >> 8 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte);
+    saveg_write8((GAME.p_tick.leveltime & 0xff as ::core::ffi::c_int) as byte);
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_ReadSaveGameHeader() -> boolean {
@@ -732,7 +732,7 @@ pub unsafe extern "C" fn P_ReadSaveGameHeader() -> boolean {
     a = saveg_read8();
     b = saveg_read8();
     c = saveg_read8();
-    leveltime = ((a as ::core::ffi::c_int) << 16 as ::core::ffi::c_int)
+    GAME.p_tick.leveltime = ((a as ::core::ffi::c_int) << 16 as ::core::ffi::c_int)
         + ((b as ::core::ffi::c_int) << 8 as ::core::ffi::c_int)
         + c as ::core::ffi::c_int;
     return true_0 as boolean;
@@ -874,8 +874,8 @@ pub unsafe extern "C" fn P_UnArchiveWorld() {
 #[no_mangle]
 pub unsafe extern "C" fn P_ArchiveThinkers() {
     let mut th: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
-    th = thinkercap.next as *mut thinker_t;
-    while th != &raw mut thinkercap {
+    th = GAME.p_tick.thinkercap.next as *mut thinker_t;
+    while th != &raw mut GAME.p_tick.thinkercap {
         if (*th).function.acp1
             == ::core::mem::transmute::<Option<unsafe extern "C" fn(*mut mobj_t) -> ()>, actionf_p1>(
                 Some(P_MobjThinker as unsafe extern "C" fn(*mut mobj_t) -> ()),
@@ -895,8 +895,8 @@ pub unsafe extern "C" fn P_UnArchiveThinkers() {
     let mut currentthinker: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
     let mut next: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
     let mut mobj: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
-    currentthinker = thinkercap.next as *mut thinker_t;
-    while currentthinker != &raw mut thinkercap {
+    currentthinker = GAME.p_tick.thinkercap.next as *mut thinker_t;
+    while currentthinker != &raw mut GAME.p_tick.thinkercap {
         next = (*currentthinker).next as *mut thinker_t;
         if (*currentthinker).function.acp1
             == ::core::mem::transmute::<Option<unsafe extern "C" fn(*mut mobj_t) -> ()>, actionf_p1>(
@@ -952,8 +952,8 @@ pub unsafe extern "C" fn P_UnArchiveThinkers() {
 pub unsafe extern "C" fn P_ArchiveSpecials() {
     let mut th: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
     let mut i: ::core::ffi::c_int = 0;
-    th = thinkercap.next as *mut thinker_t;
-    while th != &raw mut thinkercap {
+    th = GAME.p_tick.thinkercap.next as *mut thinker_t;
+    while th != &raw mut GAME.p_tick.thinkercap {
         if (*th).function.acv.is_none() {
             i = 0 as ::core::ffi::c_int;
             while i < MAXCEILINGS {

@@ -4,7 +4,7 @@ use crate::src::m_random::{P_Random};
 use crate::src::p_floor::{T_MovePlane};
 use crate::src::p_setup::{sectors, sides};
 use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestFloorSurrounding, P_FindNextHighestFloor, P_FindSectorFromLineTag};
-use crate::src::p_tick::{P_AddThinker, P_RemoveThinker, leveltime};
+use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::GAME;
@@ -26,7 +26,7 @@ pub unsafe extern "C" fn T_PlatRaise(mut plat: *mut plat_t) {
                 || (*plat).type_0 as ::core::ffi::c_uint
                     == raiseToNearestAndChange as ::core::ffi::c_int as ::core::ffi::c_uint
             {
-                if leveltime & 7 as ::core::ffi::c_int == 0 {
+                if GAME.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
                     S_StartSound(
                         &raw mut (*(*plat).sector).soundorg as *mut ::core::ffi::c_void,
                         sfx_stnmov as ::core::ffi::c_int,

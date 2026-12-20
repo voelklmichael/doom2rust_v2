@@ -11,7 +11,7 @@ use crate::src::p_map::{P_AimLineAttack, P_CheckPosition, P_SlideMove, P_TryMove
 use crate::src::p_maputl::{P_AproxDistance, P_SetThingPosition, P_UnsetThingPosition};
 use crate::src::p_pspr::{P_SetupPsprites};
 use crate::src::p_setup::{deathmatch_p, deathmatchstarts, playerstarts};
-use crate::src::p_tick::{P_AddThinker, P_RemoveThinker, leveltime};
+use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
 use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound, S_StopSound};
 use crate::src::st_stuff::{ST_Start};
@@ -348,7 +348,7 @@ pub unsafe extern "C" fn P_MobjThinker(mut mobj: *mut mobj_t) {
         if (*mobj).movecount < 12 as ::core::ffi::c_int * TICRATE {
             return;
         }
-        if leveltime & 31 as ::core::ffi::c_int != 0 {
+        if GAME.p_tick.leveltime & 31 as ::core::ffi::c_int != 0 {
             return;
         }
         if P_Random() > 4 as ::core::ffi::c_int {
@@ -422,7 +422,7 @@ pub unsafe extern "C" fn P_RemoveMobj(mut mobj: *mut mobj_t) {
             != MT_INS as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         GAME.p_mobj.itemrespawnque[GAME.p_mobj.iquehead as usize] = (*mobj).spawnpoint;
-        GAME.p_mobj.itemrespawntime[GAME.p_mobj.iquehead as usize] = leveltime;
+        GAME.p_mobj.itemrespawntime[GAME.p_mobj.iquehead as usize] = GAME.p_tick.leveltime;
         GAME.p_mobj.iquehead = GAME.p_mobj.iquehead + 1 as ::core::ffi::c_int & ITEMQUESIZE - 1 as ::core::ffi::c_int;
         if GAME.p_mobj.iquehead == GAME.p_mobj.iquetail {
             GAME.p_mobj.iquetail = GAME.p_mobj.iquetail + 1 as ::core::ffi::c_int & ITEMQUESIZE - 1 as ::core::ffi::c_int;
@@ -447,7 +447,7 @@ pub unsafe extern "C" fn P_RespawnSpecials() {
     if GAME.p_mobj.iquehead == GAME.p_mobj.iquetail {
         return;
     }
-    if leveltime - GAME.p_mobj.itemrespawntime[GAME.p_mobj.iquetail as usize] < 30 as ::core::ffi::c_int * TICRATE {
+    if GAME.p_tick.leveltime - GAME.p_mobj.itemrespawntime[GAME.p_mobj.iquetail as usize] < 30 as ::core::ffi::c_int * TICRATE {
         return;
     }
     mthing =

@@ -7,24 +7,16 @@ use crate::src::p_user::{P_PlayerThink};
 use crate::src::z_zone::{Z_Free};
 use crate::src::game::GAME;
 #[no_mangle]
-pub static mut leveltime: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut thinkercap: thinker_t = thinker_s {
-    prev: ::core::ptr::null::<thinker_s>() as *mut thinker_s,
-    next: ::core::ptr::null::<thinker_s>() as *mut thinker_s,
-    function: actionf_t { acv: None },
-};
-#[no_mangle]
 pub unsafe extern "C" fn P_InitThinkers() {
-    thinkercap.next = &raw mut thinkercap as *mut thinker_s;
-    thinkercap.prev = thinkercap.next;
+    GAME.p_tick.thinkercap.next = &raw mut GAME.p_tick.thinkercap as *mut thinker_s;
+    GAME.p_tick.thinkercap.prev = GAME.p_tick.thinkercap.next;
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_AddThinker(mut thinker: *mut thinker_t) {
-    (*thinkercap.prev).next = thinker as *mut thinker_s;
-    (*thinker).next = &raw mut thinkercap as *mut thinker_s;
-    (*thinker).prev = thinkercap.prev;
-    thinkercap.prev = thinker as *mut thinker_s;
+    (*GAME.p_tick.thinkercap.prev).next = thinker as *mut thinker_s;
+    (*thinker).next = &raw mut GAME.p_tick.thinkercap as *mut thinker_s;
+    (*thinker).prev = GAME.p_tick.thinkercap.prev;
+    GAME.p_tick.thinkercap.prev = thinker as *mut thinker_s;
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_RemoveThinker(mut thinker: *mut thinker_t) {
@@ -37,8 +29,8 @@ pub unsafe extern "C" fn P_AllocateThinker(mut thinker: *mut thinker_t) {}
 #[no_mangle]
 pub unsafe extern "C" fn P_RunThinkers() {
     let mut currentthinker: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
-    currentthinker = thinkercap.next as *mut thinker_t;
-    while currentthinker != &raw mut thinkercap {
+    currentthinker = GAME.p_tick.thinkercap.next as *mut thinker_t;
+    while currentthinker != &raw mut GAME.p_tick.thinkercap {
         if (*currentthinker).function.acv
             == ::core::mem::transmute::<::libc::intptr_t, actionf_v>(
                 -(1 as ::core::ffi::c_int) as ::libc::intptr_t,
@@ -81,5 +73,22 @@ pub unsafe extern "C" fn P_Ticker() {
     P_RunThinkers();
     P_UpdateSpecials();
     P_RespawnSpecials();
-    leveltime += 1;
+    GAME.p_tick.leveltime += 1;
+}
+
+pub struct PTickState {
+    pub leveltime: ::core::ffi::c_int,
+    pub thinkercap: thinker_t,
+}
+impl PTickState {
+    pub const fn new() -> Self {
+        Self {
+            leveltime: 0,
+            thinkercap: thinker_s {
+    prev: ::core::ptr::null::<thinker_s>() as *mut thinker_s,
+    next: ::core::ptr::null::<thinker_s>() as *mut thinker_s,
+    function: actionf_t { acv: None },
+},
+        }
+    }
 }
