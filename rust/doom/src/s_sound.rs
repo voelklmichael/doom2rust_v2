@@ -176,7 +176,7 @@ unsafe extern "C" fn S_AdjustSoundParams(g: &mut GameState,
     if g.g_game.gamemap != 8 as ::core::ffi::c_int && approx_dist > S_CLIPPING_DIST {
         return 0 as ::core::ffi::c_int;
     }
-    angle = R_PointToAngle2((*listener).x, (*listener).y, (*source).x, (*source).y);
+    angle = R_PointToAngle2(g, (*listener).x, (*listener).y, (*source).x, (*source).y);
     if angle > (*listener).angle {
         angle = angle.wrapping_sub((*listener).angle);
     } else {

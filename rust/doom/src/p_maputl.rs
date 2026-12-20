@@ -252,7 +252,7 @@ pub unsafe extern "C" fn P_SetThingPosition(mut thing: *mut mobj_t) {
     let mut blockx: ::core::ffi::c_int = 0;
     let mut blocky: ::core::ffi::c_int = 0;
     let mut link: *mut *mut mobj_t = ::core::ptr::null_mut::<*mut mobj_t>();
-    ss = R_PointInSubsector((*thing).x, (*thing).y);
+    ss = R_PointInSubsector(&mut GAME, (*thing).x, (*thing).y);
     (*thing).subsector = ss as *mut subsector_s;
     if (*thing).flags & MF_NOSECTOR as ::core::ffi::c_int == 0 {
         sec = (*ss).sector;

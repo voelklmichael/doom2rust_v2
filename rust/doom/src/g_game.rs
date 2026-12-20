@@ -416,7 +416,7 @@ pub unsafe extern "C" fn G_BuildTiccmd(mut cmd: *mut ticcmd_t, mut maketic: ::co
 #[no_mangle]
 pub unsafe extern "C" fn G_DoLoadLevel() {
     let mut i: ::core::ffi::c_int = 0;
-    GAME.r_sky.skyflatnum = R_FlatNumForName(
+    GAME.r_sky.skyflatnum = R_FlatNumForName(&mut GAME, 
         b"F_SKY1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     );
     if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -438,7 +438,7 @@ pub unsafe extern "C" fn G_DoLoadLevel() {
                 b"SKY3\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
         }
         skytexturename = skytexturename;
-        GAME.r_sky.skytexture = R_TextureNumForName(skytexturename);
+        GAME.r_sky.skytexture = R_TextureNumForName(&mut GAME, skytexturename);
     }
     GAME.g_game.levelstarttic = GAME.d_loop.gametic;
     if GAME.d_main.wipegamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -918,7 +918,7 @@ pub unsafe extern "C" fn G_CheckSpot(
     }
     GAME.g_game.bodyque[(GAME.g_game.bodyqueslot % BODYQUESIZE) as usize] = GAME.g_game.players[playernum as usize].mo;
     GAME.g_game.bodyqueslot += 1;
-    ss = R_PointInSubsector(x, y);
+    ss = R_PointInSubsector(&mut GAME, x, y);
     let mut xa: fixed_t = 0;
     let mut ya: fixed_t = 0;
     let mut an: ::core::ffi::c_int = 0;
@@ -1289,9 +1289,9 @@ pub unsafe extern "C" fn G_DoLoadGame() {
     }
     fclose(GAME.p_saveg.save_stream);
     if GAME.r_main.setsizeneeded != 0 {
-        R_ExecuteSetViewSize();
+        R_ExecuteSetViewSize(&mut GAME);
     }
-    R_FillBackScreen();
+    R_FillBackScreen(&mut GAME);
 }
 #[no_mangle]
 pub unsafe extern "C" fn G_SaveGame(
@@ -1371,7 +1371,7 @@ pub unsafe extern "C" fn G_DoSaveGame() {
     );
     GAME.g_game.players[GAME.g_game.consoleplayer as usize].message =
         b"game saved.\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
-    R_FillBackScreen();
+    R_FillBackScreen(&mut GAME);
 }
 #[no_mangle]
 pub unsafe extern "C" fn G_DeferedInitNew(
@@ -1526,7 +1526,7 @@ pub unsafe extern "C" fn G_InitNew(
         }
     }
     skytexturename = skytexturename;
-    GAME.r_sky.skytexture = R_TextureNumForName(skytexturename);
+    GAME.r_sky.skytexture = R_TextureNumForName(&mut GAME, skytexturename);
     G_DoLoadLevel();
 }
 #[no_mangle]

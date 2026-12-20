@@ -731,7 +731,7 @@ pub unsafe extern "C" fn P_DamageMobj(
             || (*(*source).player).readyweapon as ::core::ffi::c_uint
                 != wp_chainsaw as ::core::ffi::c_int as ::core::ffi::c_uint)
     {
-        ang = R_PointToAngle2((*inflictor).x, (*inflictor).y, (*target).x, (*target).y)
+        ang = R_PointToAngle2(&mut GAME, (*inflictor).x, (*inflictor).y, (*target).x, (*target).y)
             as ::core::ffi::c_uint;
         thrust = (damage * (FRACUNIT >> 3 as ::core::ffi::c_int) * 100 as ::core::ffi::c_int
             / (*(*target).info).mass) as fixed_t;

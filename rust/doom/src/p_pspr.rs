@@ -297,7 +297,7 @@ pub unsafe extern "C" fn A_Punch(mut player: *mut player_t, mut psp: *mut pspdef
             (*player).mo as *mut ::core::ffi::c_void,
             sfx_punch as ::core::ffi::c_int,
         );
-        (*(*player).mo).angle = R_PointToAngle2(
+        (*(*player).mo).angle = R_PointToAngle2(GAME.alias(), 
             (*(*player).mo).x,
             (*(*player).mo).y,
             (*GAME.p_map.linetarget).x,
@@ -333,7 +333,7 @@ pub unsafe extern "C" fn A_Saw(mut player: *mut player_t, mut psp: *mut pspdef_t
         (*player).mo as *mut ::core::ffi::c_void,
         sfx_sawhit as ::core::ffi::c_int,
     );
-    angle = R_PointToAngle2(
+    angle = R_PointToAngle2(GAME.alias(), 
         (*(*player).mo).x,
         (*(*player).mo).y,
         (*GAME.p_map.linetarget).x,

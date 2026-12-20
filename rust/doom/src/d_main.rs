@@ -112,7 +112,7 @@ pub unsafe extern "C" fn D_Display() {
     }
     redrawsbar = false_0 as boolean;
     if GAME.r_main.setsizeneeded != 0 {
-        R_ExecuteSetViewSize();
+        R_ExecuteSetViewSize(&mut GAME);
         oldgamestate = 4294967295 as gamestate_t;
         borderdrawcount = 3 as ::core::ffi::c_int;
     }
@@ -168,7 +168,7 @@ pub unsafe extern "C" fn D_Display() {
         && GAME.am_map.automapactive == 0
         && GAME.d_loop.gametic != 0
     {
-        R_RenderPlayerView(
+        R_RenderPlayerView(GAME.alias(), 
             (&raw mut GAME.g_game.players as *mut player_t).offset(GAME.g_game.displayplayer as isize) as *mut player_t,
         );
     }
@@ -190,7 +190,7 @@ pub unsafe extern "C" fn D_Display() {
             != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         viewactivestate = false_0 as boolean;
-        R_FillBackScreen();
+        R_FillBackScreen(&mut GAME);
     }
     if GAME.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && GAME.am_map.automapactive == 0
@@ -200,7 +200,7 @@ pub unsafe extern "C" fn D_Display() {
             borderdrawcount = 3 as ::core::ffi::c_int;
         }
         if borderdrawcount != 0 {
-            R_DrawViewBorder();
+            R_DrawViewBorder(&mut GAME);
             borderdrawcount -= 1;
         }
     }
@@ -390,7 +390,7 @@ pub unsafe extern "C" fn D_DoomLoop() {
     I_InitGraphics(&mut GAME);
     I_EnableLoadingDisk();
     V_RestoreBuffer(&mut GAME);
-    R_ExecuteSetViewSize();
+    R_ExecuteSetViewSize(&mut GAME);
     D_StartGameLoop();
     if GAME.g_game.testcontrols != 0 {
         GAME.d_main.wipegamestate = GAME.g_game.gamestate;
@@ -1316,7 +1316,7 @@ pub unsafe extern "C" fn D_DoomMain() {
     printf(b"M_Init: Init miscellaneous info.\n\0" as *const u8 as *const ::core::ffi::c_char);
     M_Init();
     printf(b"R_Init: Init DOOM refresh daemon - \0" as *const u8 as *const ::core::ffi::c_char);
-    R_Init();
+    R_Init(&mut GAME);
     printf(b"\nP_Init: Init Playloop state.\n\0" as *const u8 as *const ::core::ffi::c_char);
     P_Init();
     printf(b"S_Init: Setting up sound.\n\0" as *const u8 as *const ::core::ffi::c_char);

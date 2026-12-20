@@ -384,7 +384,7 @@ pub unsafe extern "C" fn ST_updateFaceWidget() {
                 GAME.st_stuff.st_facecount = ST_TURNCOUNT;
                 GAME.st_stuff.st_faceindex = ST_calcPainOffset() + ST_OUCHOFFSET;
             } else {
-                badguyangle = R_PointToAngle2(
+                badguyangle = R_PointToAngle2(GAME.alias(), 
                     (*(*GAME.st_stuff.plyr).mo).x,
                     (*(*GAME.st_stuff.plyr).mo).y,
                     (*(*GAME.st_stuff.plyr).attacker).x,
