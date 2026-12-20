@@ -9,11 +9,6 @@ use crate::src::w_wad::{W_CacheLumpName, W_ReleaseLumpName};
 use crate::src::game::GameState;
 extern "C" {
     static mut stderr: *mut FILE;
-    fn fprintf(
-        __stream: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
     fn snprintf(
         __s: *mut ::core::ffi::c_char,
         __maxlen: size_t,
@@ -752,11 +747,7 @@ pub unsafe extern "C" fn AM_drawFline(g: &mut GameState, mut fl: *mut fline_t, m
     {
         let fresh0 = fuck;
         fuck = fuck + 1;
-        fprintf(
-            stderr,
-            b"fuck %d \r\0" as *const u8 as *const ::core::ffi::c_char,
-            fresh0,
-        );
+        ::std::eprint!("fuck {} \r", fresh0);
         return;
     }
     dx = (*fl).b.x - (*fl).a.x;

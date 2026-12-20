@@ -6,7 +6,6 @@ use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_CheckNumForName, W_Ge
 use crate::src::z_zone::{Z_ChangeTag2, Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
 extern "C" {
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn strncasecmp(
         __s1: *const ::core::ffi::c_char,
         __s2: *const ::core::ffi::c_char,
@@ -174,11 +173,7 @@ pub unsafe extern "C" fn R_GenerateLookup(g: &mut GameState, mut texnum: ::core:
     x = 0 as ::core::ffi::c_int;
     while x < (*texture).width as ::core::ffi::c_int {
         if *patchcount.offset(x as isize) == 0 {
-            printf(
-                b"R_GenerateLookup: column without a patch (%s)\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-                &raw mut (*texture).name as *mut ::core::ffi::c_char,
-            );
+            ::std::print!("R_GenerateLookup: column without a patch ({})\n", ::std::ffi::CStr::from_ptr(&raw mut (*texture).name as *mut ::core::ffi::c_char).to_string_lossy());
             return;
         }
         if *patchcount.offset(x as isize) as ::core::ffi::c_int > 1 as ::core::ffi::c_int {
@@ -388,23 +383,23 @@ pub unsafe extern "C" fn R_InitTextures(g: &mut GameState) {
     temp3 = (temp2 - temp1 + 63 as ::core::ffi::c_int) / 64 as ::core::ffi::c_int
         + (g.r_data.numtextures + 63 as ::core::ffi::c_int) / 64 as ::core::ffi::c_int;
     if I_ConsoleStdout() != 0 {
-        printf(b"[\0" as *const u8 as *const ::core::ffi::c_char);
+        ::std::print!("[");
         i = 0 as ::core::ffi::c_int;
         while i < temp3 + 9 as ::core::ffi::c_int {
-            printf(b" \0" as *const u8 as *const ::core::ffi::c_char);
+            ::std::print!(" ");
             i += 1;
         }
-        printf(b"]\0" as *const u8 as *const ::core::ffi::c_char);
+        ::std::print!("]");
         i = 0 as ::core::ffi::c_int;
         while i < temp3 + 10 as ::core::ffi::c_int {
-            printf(b"\x08\0" as *const u8 as *const ::core::ffi::c_char);
+            ::std::print!("\x08");
             i += 1;
         }
     }
     i = 0 as ::core::ffi::c_int;
     while i < g.r_data.numtextures {
         if i & 63 as ::core::ffi::c_int == 0 {
-            printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+            ::std::print!(".");
         }
         if i == numtextures1 {
             maptex = maptex2;
@@ -570,7 +565,7 @@ pub unsafe extern "C" fn R_InitSpriteLumps(g: &mut GameState) {
     i = 0 as ::core::ffi::c_int;
     while i < g.r_data.numspritelumps {
         if i & 63 as ::core::ffi::c_int == 0 {
-            printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+            ::std::print!(".");
         }
         patch = W_CacheLumpNum(g.alias(), g.r_data.firstspritelump + i, PU_CACHE as ::core::ffi::c_int) as *mut patch_t;
         *g.r_data.spritewidth.offset(i as isize) =
@@ -593,11 +588,11 @@ pub unsafe extern "C" fn R_InitColormaps(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn R_InitData(g: &mut GameState) {
     R_InitTextures(g);
-    printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!(".");
     R_InitFlats(g);
-    printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!(".");
     R_InitSpriteLumps(g);
-    printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!(".");
     R_InitColormaps(g);
 }
 #[no_mangle]

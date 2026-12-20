@@ -14,11 +14,6 @@ use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
 extern "C" {
     static mut stderr: *mut FILE;
-    fn fprintf(
-        __stream: *mut FILE,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
     fn snprintf(
         __s: *mut ::core::ffi::c_char,
         __maxlen: size_t,
@@ -98,11 +93,7 @@ unsafe extern "C" fn saveg_read8(g: &mut GameState) -> byte {
     ) < 1 as ::core::ffi::c_ulong
     {
         if g.p_saveg.savegame_error == 0 {
-            fprintf(
-                stderr,
-                b"saveg_read8: Unexpected end of file while reading save game\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-            );
+            ::std::eprint!("saveg_read8: Unexpected end of file while reading save game\n");
             g.p_saveg.savegame_error = true_0 as boolean;
         }
     }
@@ -117,11 +108,7 @@ unsafe extern "C" fn saveg_write8(g: &mut GameState, mut value: byte) {
     ) < 1 as ::core::ffi::c_ulong
     {
         if g.p_saveg.savegame_error == 0 {
-            fprintf(
-                stderr,
-                b"saveg_write8: Error while writing save game\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-            );
+            ::std::eprint!("saveg_write8: Error while writing save game\n");
             g.p_saveg.savegame_error = true_0 as boolean;
         }
     }

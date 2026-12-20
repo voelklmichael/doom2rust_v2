@@ -6,7 +6,6 @@ use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::GameState;
 extern "C" {
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
         __src: *const ::core::ffi::c_void,
@@ -196,33 +195,9 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
             mode,
         );
     }
-    printf(
-        b"I_InitGraphics: framebuffer: x_res: %d, y_res: %d, x_virtual: %d, y_virtual: %d, bpp: %d\n\0"
-            as *const u8 as *const ::core::ffi::c_char,
-        g.i_video.s_Fb.xres,
-        g.i_video.s_Fb.yres,
-        g.i_video.s_Fb.xres_virtual,
-        g.i_video.s_Fb.yres_virtual,
-        g.i_video.s_Fb.bits_per_pixel,
-    );
-    printf(
-        b"I_InitGraphics: framebuffer: RGBA: %d%d%d%d, red_off: %d, green_off: %d, blue_off: %d, transp_off: %d\n\0"
-            as *const u8 as *const ::core::ffi::c_char,
-        g.i_video.s_Fb.red.length,
-        g.i_video.s_Fb.green.length,
-        g.i_video.s_Fb.blue.length,
-        g.i_video.s_Fb.transp.length,
-        g.i_video.s_Fb.red.offset,
-        g.i_video.s_Fb.green.offset,
-        g.i_video.s_Fb.blue.offset,
-        g.i_video.s_Fb.transp.offset,
-    );
-    printf(
-        b"I_InitGraphics: DOOM screen size: w x h: %d x %d\n\0" as *const u8
-            as *const ::core::ffi::c_char,
-        SCREENWIDTH,
-        SCREENHEIGHT,
-    );
+    ::std::print!("I_InitGraphics: framebuffer: x_res: {}, y_res: {}, x_virtual: {}, y_virtual: {}, bpp: {}\n", g.i_video.s_Fb.xres, g.i_video.s_Fb.yres, g.i_video.s_Fb.xres_virtual, g.i_video.s_Fb.yres_virtual, g.i_video.s_Fb.bits_per_pixel);
+    ::std::print!("I_InitGraphics: framebuffer: RGBA: {}{}{}{}, red_off: {}, green_off: {}, blue_off: {}, transp_off: {}\n", g.i_video.s_Fb.red.length, g.i_video.s_Fb.green.length, g.i_video.s_Fb.blue.length, g.i_video.s_Fb.transp.length, g.i_video.s_Fb.red.offset, g.i_video.s_Fb.green.offset, g.i_video.s_Fb.blue.offset, g.i_video.s_Fb.transp.offset);
+    ::std::print!("I_InitGraphics: DOOM screen size: w x h: {} x {}\n", SCREENWIDTH, SCREENHEIGHT);
     i = M_CheckParmWithArgs(g, 
         b"-scaling\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
@@ -230,20 +205,13 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
     if i > 0 as ::core::ffi::c_int {
         i = atoi(*g.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize));
         g.i_video.fb_scaling = i;
-        printf(
-            b"I_InitGraphics: Scaling factor: %d\n\0" as *const u8 as *const ::core::ffi::c_char,
-            g.i_video.fb_scaling,
-        );
+        ::std::print!("I_InitGraphics: Scaling factor: {}\n", g.i_video.fb_scaling);
     } else {
         g.i_video.fb_scaling = g.i_video.s_Fb.xres.wrapping_div(SCREENWIDTH as uint32_t) as ::core::ffi::c_int;
         if g.i_video.s_Fb.yres.wrapping_div(SCREENHEIGHT as uint32_t) < g.i_video.fb_scaling as uint32_t {
             g.i_video.fb_scaling = g.i_video.s_Fb.yres.wrapping_div(SCREENHEIGHT as uint32_t) as ::core::ffi::c_int;
         }
-        printf(
-            b"I_InitGraphics: Auto-scaling factor: %d\n\0" as *const u8
-                as *const ::core::ffi::c_char,
-            g.i_video.fb_scaling,
-        );
+        ::std::print!("I_InitGraphics: Auto-scaling factor: {}\n", g.i_video.fb_scaling);
     }
     g.i_video.I_VideoBuffer = Z_Malloc(g, 
         SCREENWIDTH * SCREENHEIGHT,
@@ -371,7 +339,7 @@ pub unsafe extern "C" fn I_GetPaletteIndex(
     let mut diff: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
     let mut color: col_t = col_t { r: 0, g: 0, b: 0 };
-    printf(b"I_GetPaletteIndex\n\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!("I_GetPaletteIndex\n");
     best = 0 as ::core::ffi::c_int;
     best_diff = INT_MAX;
     i = 0 as ::core::ffi::c_int;

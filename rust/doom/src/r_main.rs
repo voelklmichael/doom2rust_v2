@@ -45,7 +45,6 @@ use crate::types::{
 use crate::src::game::{GameState};
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_AddPointToBox(
@@ -471,19 +470,19 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn R_Init(g: &mut GameState) {
     R_InitData(g);
-    printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!(".");
     R_InitPointToAngle();
-    printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!(".");
     R_InitTables();
-    printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!(".");
     R_SetViewSize(g.alias(), g.m_menu.screenblocks, g.m_menu.detailLevel);
     R_InitPlanes();
-    printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!(".");
     R_InitLightTables(g);
-    printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!(".");
     R_InitSkyMap(g);
     R_InitTranslationTables(g);
-    printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
+    ::std::print!(".");
     g.r_main.framecount = 0 as ::core::ffi::c_int;
 }
 #[no_mangle]

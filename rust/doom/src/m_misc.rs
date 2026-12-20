@@ -8,7 +8,6 @@ extern "C" {
         __filename: *const ::core::ffi::c_char,
         __modes: *const ::core::ffi::c_char,
     ) -> *mut FILE;
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn vsnprintf(
         __s: *mut ::core::ffi::c_char,
         __maxlen: size_t,
@@ -218,12 +217,7 @@ pub unsafe extern "C" fn M_ExtractFileBase(
     );
     while *src as ::core::ffi::c_int != '\0' as i32 && *src as ::core::ffi::c_int != '.' as i32 {
         if length >= 8 as ::core::ffi::c_int {
-            printf(
-                b"Warning: Truncated '%s' lump name to '%.8s'.\n\0" as *const u8
-                    as *const ::core::ffi::c_char,
-                filename,
-                dest,
-            );
+            ::std::print!("Warning: Truncated '{}' lump name to '{:.8}'.\n", ::std::ffi::CStr::from_ptr(filename).to_string_lossy(), ::std::ffi::CStr::from_ptr(dest).to_string_lossy());
             break;
         } else {
             let fresh3 = length;

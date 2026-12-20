@@ -4,7 +4,6 @@ use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::w_wad::{W_AddFile};
 use crate::src::game::{GameState};
 extern "C" {
-    fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn W_ParseCommandLine(g: &mut GameState) -> boolean {
@@ -28,10 +27,7 @@ pub unsafe extern "C" fn W_ParseCommandLine(g: &mut GameState) -> boolean {
             let mut filename: *mut ::core::ffi::c_char =
                 ::core::ptr::null_mut::<::core::ffi::c_char>();
             filename = D_TryFindWADByName(g.alias(), *g.m_argv.myargv.offset(p as isize));
-            printf(
-                b" adding %s\n\0" as *const u8 as *const ::core::ffi::c_char,
-                filename,
-            );
+            ::std::print!(" adding {}\n", ::std::ffi::CStr::from_ptr(filename).to_string_lossy());
             W_AddFile(g, filename);
         }
     }
