@@ -17,6 +17,7 @@ use crate::src::d_event::DEventState;
 use crate::src::d_net::DNetState;
 use crate::src::doomgeneric::DoomgenericState;
 use crate::src::dummy::DummyState;
+use crate::src::f_finale::FFinaleState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -36,6 +37,7 @@ pub struct GameState {
     pub d_net: DNetState,
     pub doomgeneric: DoomgenericState,
     pub dummy: DummyState,
+    pub f_finale: FFinaleState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -57,6 +59,7 @@ impl GameState {
             d_net: DNetState::new(),
             doomgeneric: DoomgenericState::new(),
             dummy: DummyState::new(),
+            f_finale: FFinaleState::new(),
         }
     }
 }
