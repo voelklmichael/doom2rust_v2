@@ -5,12 +5,11 @@ use crate::src::p_setup::{bmapheight, bmaporgx, bmaporgy, bmapwidth, playerstart
 use crate::src::r_main::{R_PointInSubsector};
 use crate::src::game::{GameState};
 extern "C" {
-    fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_AproxDistance(mut dx: fixed_t, mut dy: fixed_t) -> fixed_t {
-    dx = abs(dx as ::core::ffi::c_int) as fixed_t;
-    dy = abs(dy as ::core::ffi::c_int) as fixed_t;
+    dx = (dx as ::core::ffi::c_int).wrapping_abs() as fixed_t;
+    dy = (dy as ::core::ffi::c_int).wrapping_abs() as fixed_t;
     if dx < dy {
         return dx + dy - (dx >> 1 as ::core::ffi::c_int);
     }
@@ -702,7 +701,7 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
             as fixed_t;
         ystep = FixedDiv(
             y2 - y1,
-            abs(x2 as ::core::ffi::c_int - x1 as ::core::ffi::c_int) as fixed_t,
+            (x2 as ::core::ffi::c_int - x1 as ::core::ffi::c_int).wrapping_abs() as fixed_t,
         );
     } else if xt2 < xt1 {
         mapxstep = -(1 as ::core::ffi::c_int);
@@ -710,7 +709,7 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
             as fixed_t;
         ystep = FixedDiv(
             y2 - y1,
-            abs(x2 as ::core::ffi::c_int - x1 as ::core::ffi::c_int) as fixed_t,
+            (x2 as ::core::ffi::c_int - x1 as ::core::ffi::c_int).wrapping_abs() as fixed_t,
         );
     } else {
         mapxstep = 0 as ::core::ffi::c_int;
@@ -725,7 +724,7 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
             as fixed_t;
         xstep = FixedDiv(
             x2 - x1,
-            abs(y2 as ::core::ffi::c_int - y1 as ::core::ffi::c_int) as fixed_t,
+            (y2 as ::core::ffi::c_int - y1 as ::core::ffi::c_int).wrapping_abs() as fixed_t,
         );
     } else if yt2 < yt1 {
         mapystep = -(1 as ::core::ffi::c_int);
@@ -733,7 +732,7 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
             as fixed_t;
         xstep = FixedDiv(
             x2 - x1,
-            abs(y2 as ::core::ffi::c_int - y1 as ::core::ffi::c_int) as fixed_t,
+            (y2 as ::core::ffi::c_int - y1 as ::core::ffi::c_int).wrapping_abs() as fixed_t,
         );
     } else {
         mapystep = 0 as ::core::ffi::c_int;

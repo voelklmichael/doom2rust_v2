@@ -15,7 +15,6 @@ use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::game::{GameState};
 extern "C" {
-    fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn PIT_StompThing(g: &mut GameState, mut thing: *mut mobj_t) -> boolean {
@@ -24,8 +23,8 @@ pub unsafe extern "C" fn PIT_StompThing(g: &mut GameState, mut thing: *mut mobj_
         return true_0 as boolean;
     }
     blockdist = (*thing).radius + (*g.p_map.tmthing).radius;
-    if abs((*thing).x as ::core::ffi::c_int - g.p_map.tmx as ::core::ffi::c_int) >= blockdist
-        || abs((*thing).y as ::core::ffi::c_int - g.p_map.tmy as ::core::ffi::c_int) >= blockdist
+    if ((*thing).x as ::core::ffi::c_int - g.p_map.tmx as ::core::ffi::c_int).wrapping_abs() >= blockdist
+        || ((*thing).y as ::core::ffi::c_int - g.p_map.tmy as ::core::ffi::c_int).wrapping_abs() >= blockdist
     {
         return true_0 as boolean;
     }
@@ -166,8 +165,8 @@ pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, mut thing: *mut mobj_
         return true_0 as boolean;
     }
     blockdist = (*thing).radius + (*g.p_map.tmthing).radius;
-    if abs((*thing).x as ::core::ffi::c_int - g.p_map.tmx as ::core::ffi::c_int) >= blockdist
-        || abs((*thing).y as ::core::ffi::c_int - g.p_map.tmy as ::core::ffi::c_int) >= blockdist
+    if ((*thing).x as ::core::ffi::c_int - g.p_map.tmx as ::core::ffi::c_int).wrapping_abs() >= blockdist
+        || ((*thing).y as ::core::ffi::c_int - g.p_map.tmy as ::core::ffi::c_int).wrapping_abs() >= blockdist
     {
         return true_0 as boolean;
     }
@@ -857,8 +856,8 @@ pub unsafe extern "C" fn PIT_RadiusAttack(g: &mut GameState, mut thing: *mut mob
     {
         return true_0 as boolean;
     }
-    dx = abs((*thing).x as ::core::ffi::c_int - (*g.p_map.bombspot).x as ::core::ffi::c_int) as fixed_t;
-    dy = abs((*thing).y as ::core::ffi::c_int - (*g.p_map.bombspot).y as ::core::ffi::c_int) as fixed_t;
+    dx = ((*thing).x as ::core::ffi::c_int - (*g.p_map.bombspot).x as ::core::ffi::c_int).wrapping_abs() as fixed_t;
+    dy = ((*thing).y as ::core::ffi::c_int - (*g.p_map.bombspot).y as ::core::ffi::c_int).wrapping_abs() as fixed_t;
     dist = if dx > dy { dx } else { dy };
     dist = dist - (*thing).radius >> FRACBITS;
     if dist < 0 as ::core::ffi::c_int {

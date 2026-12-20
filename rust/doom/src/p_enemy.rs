@@ -17,7 +17,6 @@ use crate::src::r_main::{R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::game::{GameState};
 extern "C" {
-    fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState, 
@@ -250,7 +249,7 @@ pub unsafe extern "C" fn P_NewChaseDir(g: &mut GameState, mut actor: *mut mobj_t
         }
     }
     if P_Random(g) > 200 as ::core::ffi::c_int
-        || abs(deltay as ::core::ffi::c_int) > abs(deltax as ::core::ffi::c_int)
+        || (deltay as ::core::ffi::c_int).wrapping_abs() > (deltax as ::core::ffi::c_int).wrapping_abs()
     {
         tdir = d[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
         d[1 as ::core::ffi::c_int as usize] = d[2 as ::core::ffi::c_int as usize];
@@ -884,8 +883,8 @@ pub unsafe extern "C" fn PIT_VileCheck(g: &mut GameState, mut thing: *mut mobj_t
         return true_0 as boolean;
     }
     maxdist = (*(*thing).info).radius + g.info.mobjinfo[MT_VILE as ::core::ffi::c_int as usize].radius;
-    if abs((*thing).x as ::core::ffi::c_int - g.p_enemy.viletryx as ::core::ffi::c_int) > maxdist
-        || abs((*thing).y as ::core::ffi::c_int - g.p_enemy.viletryy as ::core::ffi::c_int) > maxdist
+    if ((*thing).x as ::core::ffi::c_int - g.p_enemy.viletryx as ::core::ffi::c_int).wrapping_abs() > maxdist
+        || ((*thing).y as ::core::ffi::c_int - g.p_enemy.viletryy as ::core::ffi::c_int).wrapping_abs() > maxdist
     {
         return true_0 as boolean;
     }

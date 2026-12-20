@@ -16,16 +16,6 @@ use crate::src::st_stuff::{ST_Start};
 use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::{GameState};
 extern "C" {
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_SetMobjState(g: &mut GameState, mut mobj: *mut mobj_t, mut state: statenum_t) -> boolean {
@@ -370,11 +360,7 @@ pub unsafe extern "C" fn P_SpawnMobj(g: &mut GameState,
         PU_LEVEL as ::core::ffi::c_int,
         NULL,
     ) as *mut mobj_t;
-    memset(
-        mobj as *mut ::core::ffi::c_void,
-        0 as ::core::ffi::c_int,
-        ::core::mem::size_of::<mobj_t>() as size_t,
-    );
+    ::core::ptr::write_bytes((mobj as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<mobj_t>() as size_t) as usize);
     info = (&raw mut g.info.mobjinfo as *mut mobjinfo_t).offset(type_0 as isize) as *mut mobjinfo_t;
     (*mobj).type_0 = type_0;
     (*mobj).info = info;
@@ -547,11 +533,7 @@ pub unsafe extern "C" fn P_SpawnMapThing(g: &mut GameState, mut mthing: *mut map
             < (&raw mut g.p_setup.deathmatchstarts as *mut mapthing_t)
                 .offset(10 as ::core::ffi::c_int as isize) as *mut mapthing_t
         {
-            memcpy(
-                g.p_setup.deathmatch_p as *mut ::core::ffi::c_void,
-                mthing as *const ::core::ffi::c_void,
-                ::core::mem::size_of::<mapthing_t>() as size_t,
-            );
+            ::core::ptr::copy_nonoverlapping((mthing as *const ::core::ffi::c_void) as *const u8, (g.p_setup.deathmatch_p as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<mapthing_t>() as size_t) as usize);
             g.p_setup.deathmatch_p = g.p_setup.deathmatch_p.offset(1);
         }
         return;
