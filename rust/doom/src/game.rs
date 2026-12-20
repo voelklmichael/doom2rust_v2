@@ -64,6 +64,7 @@ use crate::src::g_game::GGameState;
 use crate::src::p_setup::PSetupState;
 use crate::src::s_sound::SSoundState;
 use crate::src::w_wad::WWadState;
+use crate::src::z_zone::ZZoneState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -130,6 +131,7 @@ pub struct GameState {
     pub p_setup: PSetupState,
     pub s_sound: SSoundState,
     pub w_wad: WWadState,
+    pub z_zone: ZZoneState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -198,6 +200,7 @@ impl GameState {
             p_setup: PSetupState::new(),
             s_sound: SSoundState::new(),
             w_wad: WWadState::new(),
+            z_zone: ZZoneState::new(),
         }
     }
 }
