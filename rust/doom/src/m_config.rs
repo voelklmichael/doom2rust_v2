@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error};
-use crate::src::m_argv::{M_CheckParmWithArgs, myargv};
+use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::m_misc::{M_MakeDirectory, M_StringJoin};
 use crate::src::game::GAME;
 extern "C" {
@@ -126,7 +126,7 @@ pub unsafe extern "C" fn M_LoadDefaults() {
         1 as ::core::ffi::c_int,
     );
     if i != 0 {
-        GAME.m_config.doom_defaults.filename = *myargv.offset((i + 1 as ::core::ffi::c_int) as isize);
+        GAME.m_config.doom_defaults.filename = *GAME.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize);
         printf(
             b"\tdefault file: %s\n\0" as *const u8 as *const ::core::ffi::c_char,
             GAME.m_config.doom_defaults.filename,
@@ -143,7 +143,7 @@ pub unsafe extern "C" fn M_LoadDefaults() {
         1 as ::core::ffi::c_int,
     );
     if i != 0 {
-        GAME.m_config.extra_defaults.filename = *myargv.offset((i + 1 as ::core::ffi::c_int) as isize);
+        GAME.m_config.extra_defaults.filename = *GAME.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize);
         printf(
             b"        extra configuration file: %s\n\0" as *const u8 as *const ::core::ffi::c_char,
             GAME.m_config.extra_defaults.filename,

@@ -6,7 +6,7 @@ use crate::src::f_finale::{F_Responder, F_StartFinale, F_Ticker};
 use crate::src::hu_stuff::{HU_Responder, HU_Ticker, HU_dequeueChatChar};
 use crate::src::i_system::{I_Error, I_Quit};
 use crate::src::i_timer::{I_GetTime};
-use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs, myargv};
+use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs};
 use crate::src::m_controls::{key_weapon1, key_weapon2, key_weapon3, key_weapon4, key_weapon5, key_weapon6, key_weapon7, key_weapon8};
 use crate::src::m_menu::{M_StartControlPanel};
 use crate::src::m_misc::{M_StringCopy, M_TempFile, M_WriteFile, M_snprintf};
@@ -1970,7 +1970,7 @@ pub unsafe extern "C" fn G_RecordDemo(mut name: *mut ::core::ffi::c_char) {
         1 as ::core::ffi::c_int,
     );
     if i != 0 {
-        maxsize = atoi(*myargv.offset((i + 1 as ::core::ffi::c_int) as isize))
+        maxsize = atoi(*GAME.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize))
             * 1024 as ::core::ffi::c_int;
     }
     demobuffer = Z_Malloc(maxsize, PU_STATIC as ::core::ffi::c_int, NULL_0) as *mut byte;

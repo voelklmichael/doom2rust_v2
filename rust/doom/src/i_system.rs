@@ -1,6 +1,7 @@
 use crate::types::*;
-use crate::src::m_argv::{M_CheckParmWithArgs, M_ParmExists, myargc, myargv};
+use crate::src::m_argv::{M_CheckParmWithArgs, M_ParmExists};
 use crate::src::m_misc::{M_StrToInt, M_snprintf, M_vsnprintf};
+use crate::src::game::GAME;
 extern "C" {
     fn strtol(
         __nptr: *const ::core::ffi::c_char,
@@ -105,7 +106,7 @@ pub unsafe extern "C" fn I_ZoneBase(mut size: *mut ::core::ffi::c_int) -> *mut b
         1 as ::core::ffi::c_int,
     );
     if p > 0 as ::core::ffi::c_int {
-        default_ram = atoi(*myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+        default_ram = atoi(*GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
         min_ram = default_ram;
     } else {
         default_ram = DEFAULT_RAM;
@@ -335,20 +336,20 @@ pub unsafe extern "C" fn I_GetMemoryValue(
         );
         if p > 0 as ::core::ffi::c_int {
             if strcasecmp(
-                *myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                *GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
                 b"dos622\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
             {
                 dos_mem_dump = &raw const mem_dump_dos622 as *const ::core::ffi::c_uchar;
             }
             if strcasecmp(
-                *myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                *GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
                 b"dos71\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
             {
                 dos_mem_dump = &raw const mem_dump_win98 as *const ::core::ffi::c_uchar;
             } else if strcasecmp(
-                *myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
+                *GAME.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
                 b"dosbox\0" as *const u8 as *const ::core::ffi::c_char,
             ) == 0
             {
@@ -357,14 +358,14 @@ pub unsafe extern "C" fn I_GetMemoryValue(
                 i = 0 as ::core::ffi::c_int;
                 while i < DOS_MEM_DUMP_SIZE {
                     p += 1;
-                    if p >= myargc
-                        || *(*myargv.offset(p as isize)).offset(0 as ::core::ffi::c_int as isize)
+                    if p >= GAME.m_argv.myargc
+                        || *(*GAME.m_argv.myargv.offset(p as isize)).offset(0 as ::core::ffi::c_int as isize)
                             as ::core::ffi::c_int
                             == '-' as i32
                     {
                         break;
                     }
-                    M_StrToInt(*myargv.offset(p as isize), &raw mut val);
+                    M_StrToInt(*GAME.m_argv.myargv.offset(p as isize), &raw mut val);
                     let fresh0 = i;
                     i = i + 1;
                     mem_dump_custom[fresh0 as usize] = val as ::core::ffi::c_uchar;

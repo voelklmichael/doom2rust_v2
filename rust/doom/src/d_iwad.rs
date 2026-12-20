@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error};
-use crate::src::m_argv::{M_CheckParmWithArgs, myargv};
+use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::m_misc::{M_FileExists, M_StringJoin};
 use crate::src::game::GAME;
 extern "C" {
@@ -286,7 +286,7 @@ pub unsafe extern "C" fn D_FindIWAD(
         1 as ::core::ffi::c_int,
     );
     if iwadparm != 0 {
-        iwadfile = *myargv.offset((iwadparm + 1 as ::core::ffi::c_int) as isize);
+        iwadfile = *GAME.m_argv.myargv.offset((iwadparm + 1 as ::core::ffi::c_int) as isize);
         result = D_FindWADByName(iwadfile);
         if result.is_null() {
             I_Error(
