@@ -936,15 +936,19 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         Some(M_SaveDefaults as unsafe extern "C" fn(&mut GameState) -> ()),
         false_0 as boolean,
     );
-    g.d_main.iwadfile = D_FindIWAD(g.alias(), 
-        (1 as ::core::ffi::c_int) << doom as ::core::ffi::c_int
-            | (1 as ::core::ffi::c_int) << doom2 as ::core::ffi::c_int
-            | (1 as ::core::ffi::c_int) << pack_tnt as ::core::ffi::c_int
-            | (1 as ::core::ffi::c_int) << pack_plut as ::core::ffi::c_int
-            | (1 as ::core::ffi::c_int) << pack_chex as ::core::ffi::c_int
-            | (1 as ::core::ffi::c_int) << pack_hacx as ::core::ffi::c_int,
-        &raw mut g.doomstat.gamemission,
-    );
+    let mut mission = g.doomstat.gamemission;
+    let iwad_mask = (1 as ::core::ffi::c_int) << doom as ::core::ffi::c_int
+        | (1 as ::core::ffi::c_int) << doom2 as ::core::ffi::c_int
+        | (1 as ::core::ffi::c_int) << pack_tnt as ::core::ffi::c_int
+        | (1 as ::core::ffi::c_int) << pack_plut as ::core::ffi::c_int
+        | (1 as ::core::ffi::c_int) << pack_chex as ::core::ffi::c_int
+        | (1 as ::core::ffi::c_int) << pack_hacx as ::core::ffi::c_int;
+    let found = D_FindIWAD(g, iwad_mask, &mut mission);
+    g.doomstat.gamemission = mission;
+    g.d_main.iwadfile = match found {
+        Some(f) => crate::src::cstr::leak_cstr(&f),
+        None => ::core::ptr::null_mut(),
+    };
     if g.d_main.iwadfile.is_null() {
         I_Error(g, &::std::format!("Game mode indeterminate. No IWAD file was found. Try\nspecifying one with the '-iwad' command line parameter.\n"));
     }
@@ -1005,7 +1009,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     );
     W_GenerateHashTable(g);
     D_SetGameDescription(g);
-    g.d_main.savegamedir = M_GetSaveGameDir(g.alias(), D_SaveGameIWADName(g.alias(), g.doomstat.gamemission));
+    g.d_main.savegamedir = M_GetSaveGameDir(g.alias(), crate::src::cstr::leak_cstr(D_SaveGameIWADName(g.doomstat.gamemission)));
     if g.doomstat.modifiedgame != 0 {
         let mut name: [[::core::ffi::c_char; 8]; 23] = [
             ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m1\0\0\0\0"),
