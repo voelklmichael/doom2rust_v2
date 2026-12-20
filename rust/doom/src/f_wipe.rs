@@ -1,3 +1,4 @@
+use crate::types::*;
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -27,26 +28,6 @@ extern "C" {
     );
     fn M_Random() -> ::core::ffi::c_int;
 }
-pub type size_t = usize;
-pub type __uint8_t = u8;
-pub type C2RustUnnamed = ::core::ffi::c_uint;
-pub const PU_NUM_TAGS: C2RustUnnamed = 9;
-pub const PU_CACHE: C2RustUnnamed = 8;
-pub const PU_PURGELEVEL: C2RustUnnamed = 7;
-pub const PU_LEVSPEC: C2RustUnnamed = 6;
-pub const PU_LEVEL: C2RustUnnamed = 5;
-pub const PU_FREE: C2RustUnnamed = 4;
-pub const PU_MUSIC: C2RustUnnamed = 3;
-pub const PU_SOUND: C2RustUnnamed = 2;
-pub const PU_STATIC: C2RustUnnamed = 1;
-pub type uint8_t = __uint8_t;
-pub type boolean = ::core::ffi::c_uint;
-pub type byte = uint8_t;
-pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
-pub const true_0: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
-pub const false_0: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-pub const SCREENWIDTH: ::core::ffi::c_int = 320 as ::core::ffi::c_int;
-pub const SCREENHEIGHT: ::core::ffi::c_int = 200 as ::core::ffi::c_int;
 static mut go: boolean = 0 as boolean;
 static mut wipe_scr_start: *mut byte = ::core::ptr::null::<byte>() as *mut byte;
 static mut wipe_scr_end: *mut byte = ::core::ptr::null::<byte>() as *mut byte;

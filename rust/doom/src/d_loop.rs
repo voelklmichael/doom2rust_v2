@@ -1,3 +1,4 @@
+use crate::types::*;
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -19,99 +20,6 @@ extern "C" {
     static mut net_client_connected: boolean;
     static mut drone: boolean;
 }
-pub type size_t = usize;
-pub type __uint8_t = u8;
-pub type uint8_t = __uint8_t;
-pub type boolean = ::core::ffi::c_uint;
-pub type byte = uint8_t;
-pub type C2RustUnnamed = ::core::ffi::c_uint;
-pub const BTS_SAVESHIFT: C2RustUnnamed = 2;
-pub const BTS_SAVEMASK: C2RustUnnamed = 28;
-pub const BTS_SAVEGAME: C2RustUnnamed = 2;
-pub const BTS_PAUSE: C2RustUnnamed = 1;
-pub const BT_WEAPONSHIFT: C2RustUnnamed = 3;
-pub const BT_WEAPONMASK: C2RustUnnamed = 56;
-pub const BT_CHANGE: C2RustUnnamed = 4;
-pub const BT_SPECIALMASK: C2RustUnnamed = 3;
-pub const BT_SPECIAL: C2RustUnnamed = 128;
-pub const BT_USE: C2RustUnnamed = 2;
-pub const BT_ATTACK: C2RustUnnamed = 1;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct ticcmd_t {
-    pub forwardmove: ::core::ffi::c_schar,
-    pub sidemove: ::core::ffi::c_schar,
-    pub angleturn: ::core::ffi::c_short,
-    pub chatchar: byte,
-    pub buttons: byte,
-    pub consistancy: byte,
-    pub buttons2: byte,
-    pub inventory: ::core::ffi::c_int,
-    pub lookfly: byte,
-    pub arti: byte,
-}
-pub type sha1_digest_t = [byte; 20];
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct net_connect_data_t {
-    pub gamemode: ::core::ffi::c_int,
-    pub gamemission: ::core::ffi::c_int,
-    pub lowres_turn: ::core::ffi::c_int,
-    pub drone: ::core::ffi::c_int,
-    pub max_players: ::core::ffi::c_int,
-    pub is_freedoom: ::core::ffi::c_int,
-    pub wad_sha1sum: sha1_digest_t,
-    pub deh_sha1sum: sha1_digest_t,
-    pub player_class: ::core::ffi::c_int,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct net_gamesettings_t {
-    pub ticdup: ::core::ffi::c_int,
-    pub extratics: ::core::ffi::c_int,
-    pub deathmatch: ::core::ffi::c_int,
-    pub episode: ::core::ffi::c_int,
-    pub nomonsters: ::core::ffi::c_int,
-    pub fast_monsters: ::core::ffi::c_int,
-    pub respawn_monsters: ::core::ffi::c_int,
-    pub map: ::core::ffi::c_int,
-    pub skill: ::core::ffi::c_int,
-    pub gameversion: ::core::ffi::c_int,
-    pub lowres_turn: ::core::ffi::c_int,
-    pub new_sync: ::core::ffi::c_int,
-    pub timelimit: ::core::ffi::c_int,
-    pub loadgame: ::core::ffi::c_int,
-    pub random: ::core::ffi::c_int,
-    pub num_players: ::core::ffi::c_int,
-    pub consoleplayer: ::core::ffi::c_int,
-    pub player_classes: [::core::ffi::c_int; 8],
-}
-pub type netgame_startup_callback_t =
-    Option<unsafe extern "C" fn(::core::ffi::c_int, ::core::ffi::c_int) -> boolean>;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct loop_interface_t {
-    pub ProcessEvents: Option<unsafe extern "C" fn() -> ()>,
-    pub BuildTiccmd: Option<unsafe extern "C" fn(*mut ticcmd_t, ::core::ffi::c_int) -> ()>,
-    pub RunTic: Option<unsafe extern "C" fn(*mut ticcmd_t, *mut boolean) -> ()>,
-    pub RunMenu: Option<unsafe extern "C" fn() -> ()>,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct ticcmd_set_t {
-    pub cmds: [ticcmd_t; 8],
-    pub ingame: [boolean; 8],
-}
-pub type fixed_t = ::core::ffi::c_int;
-pub type atexit_func_t = Option<unsafe extern "C" fn() -> ()>;
-pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
-pub const true_0: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
-pub const false_0: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-pub const NET_MAXPLAYERS: ::core::ffi::c_int = 8 as ::core::ffi::c_int;
-pub const BACKUPTICS: ::core::ffi::c_int = 128 as ::core::ffi::c_int;
-pub const TICRATE: ::core::ffi::c_int = 35 as ::core::ffi::c_int;
-pub const FRACBITS: ::core::ffi::c_int = 16 as ::core::ffi::c_int;
-pub const FRACUNIT: ::core::ffi::c_int = (1 as ::core::ffi::c_int) << FRACBITS;
 static mut ticdata: [ticcmd_set_t; 128] = [ticcmd_set_t {
     cmds: [ticcmd_t {
         forwardmove: 0,

@@ -1,3 +1,4 @@
+use crate::types::*;
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn memcpy(
@@ -12,34 +13,6 @@ extern "C" {
     ) -> *mut ::core::ffi::c_void;
     fn Z_Free(ptr: *mut ::core::ffi::c_void);
 }
-pub type size_t = usize;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct _MEMFILE {
-    pub buf: *mut ::core::ffi::c_uchar,
-    pub buflen: size_t,
-    pub alloced: size_t,
-    pub position: ::core::ffi::c_uint,
-    pub mode: memfile_mode_t,
-}
-pub type memfile_mode_t = ::core::ffi::c_uint;
-pub const MODE_WRITE: memfile_mode_t = 1;
-pub const MODE_READ: memfile_mode_t = 0;
-pub type MEMFILE = _MEMFILE;
-pub type mem_rel_t = ::core::ffi::c_uint;
-pub const MEM_SEEK_END: mem_rel_t = 2;
-pub const MEM_SEEK_CUR: mem_rel_t = 1;
-pub const MEM_SEEK_SET: mem_rel_t = 0;
-pub const PU_STATIC: C2RustUnnamed = 1;
-pub type C2RustUnnamed = ::core::ffi::c_uint;
-pub const PU_NUM_TAGS: C2RustUnnamed = 9;
-pub const PU_CACHE: C2RustUnnamed = 8;
-pub const PU_PURGELEVEL: C2RustUnnamed = 7;
-pub const PU_LEVSPEC: C2RustUnnamed = 6;
-pub const PU_LEVEL: C2RustUnnamed = 5;
-pub const PU_FREE: C2RustUnnamed = 4;
-pub const PU_MUSIC: C2RustUnnamed = 3;
-pub const PU_SOUND: C2RustUnnamed = 2;
 #[no_mangle]
 pub unsafe extern "C" fn mem_fopen_read(
     mut buf: *mut ::core::ffi::c_void,

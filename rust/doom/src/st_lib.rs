@@ -1,3 +1,4 @@
+use crate::types::*;
 extern "C" {
     fn V_CopyRect(
         srcx: ::core::ffi::c_int,
@@ -16,73 +17,6 @@ extern "C" {
     ) -> *mut ::core::ffi::c_void;
     static mut st_backing_screen: *mut byte;
 }
-pub type __uint8_t = u8;
-pub type uint8_t = __uint8_t;
-pub type boolean = ::core::ffi::c_uint;
-pub type byte = uint8_t;
-pub type C2RustUnnamed = ::core::ffi::c_uint;
-pub const PU_NUM_TAGS: C2RustUnnamed = 9;
-pub const PU_CACHE: C2RustUnnamed = 8;
-pub const PU_PURGELEVEL: C2RustUnnamed = 7;
-pub const PU_LEVSPEC: C2RustUnnamed = 6;
-pub const PU_LEVEL: C2RustUnnamed = 5;
-pub const PU_FREE: C2RustUnnamed = 4;
-pub const PU_MUSIC: C2RustUnnamed = 3;
-pub const PU_SOUND: C2RustUnnamed = 2;
-pub const PU_STATIC: C2RustUnnamed = 1;
-#[derive(Copy, Clone)]
-#[repr(C, packed)]
-pub struct patch_t {
-    pub width: ::core::ffi::c_short,
-    pub height: ::core::ffi::c_short,
-    pub leftoffset: ::core::ffi::c_short,
-    pub topoffset: ::core::ffi::c_short,
-    pub columnofs: [::core::ffi::c_int; 8],
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct st_number_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub width: ::core::ffi::c_int,
-    pub oldnum: ::core::ffi::c_int,
-    pub num: *mut ::core::ffi::c_int,
-    pub on: *mut boolean,
-    pub p: *mut *mut patch_t,
-    pub data: ::core::ffi::c_int,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct st_percent_t {
-    pub n: st_number_t,
-    pub p: *mut patch_t,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct st_multicon_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub oldinum: ::core::ffi::c_int,
-    pub inum: *mut ::core::ffi::c_int,
-    pub on: *mut boolean,
-    pub p: *mut *mut patch_t,
-    pub data: ::core::ffi::c_int,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct st_binicon_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub oldval: boolean,
-    pub val: *mut boolean,
-    pub on: *mut boolean,
-    pub p: *mut patch_t,
-    pub data: ::core::ffi::c_int,
-}
-pub const false_0: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-pub const ST_HEIGHT: ::core::ffi::c_int = 32 as ::core::ffi::c_int;
-pub const ST_Y: ::core::ffi::c_int = SCREENHEIGHT - ST_HEIGHT;
-pub const SCREENHEIGHT: ::core::ffi::c_int = 200 as ::core::ffi::c_int;
 #[no_mangle]
 pub static mut sttminus: *mut patch_t = ::core::ptr::null::<patch_t>() as *mut patch_t;
 #[no_mangle]

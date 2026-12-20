@@ -1,3 +1,4 @@
+use crate::types::*;
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -6,19 +7,6 @@ extern "C" {
     ) -> *mut ::core::ffi::c_void;
     fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
 }
-pub type size_t = usize;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct cheatseq_t {
-    pub sequence: [::core::ffi::c_char; 25],
-    pub sequence_len: size_t,
-    pub parameter_chars: ::core::ffi::c_int,
-    pub chars_read: size_t,
-    pub param_chars_read: ::core::ffi::c_int,
-    pub parameter_buf: [::core::ffi::c_char; 5],
-}
-pub const true_0: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
-pub const false_0: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
 #[no_mangle]
 pub unsafe extern "C" fn cht_CheckCheat(
     mut cht: *mut cheatseq_t,

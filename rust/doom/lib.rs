@@ -11,6 +11,9 @@
 #[macro_use]
 extern crate libc;
 
+#[path = "src/types.rs"]
+pub mod types;
+
 pub mod src {
     pub mod am_map;
     pub mod d_event;

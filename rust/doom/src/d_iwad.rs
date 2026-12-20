@@ -1,3 +1,4 @@
+use crate::types::*;
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
@@ -25,41 +26,6 @@ extern "C" {
     fn M_FileExists(file: *mut ::core::ffi::c_char) -> boolean;
     fn M_StringJoin(s: *const ::core::ffi::c_char, ...) -> *mut ::core::ffi::c_char;
 }
-pub type size_t = usize;
-pub type boolean = ::core::ffi::c_uint;
-pub type GameMission_t = ::core::ffi::c_uint;
-pub const none: GameMission_t = 9;
-pub const strife: GameMission_t = 8;
-pub const hexen: GameMission_t = 7;
-pub const heretic: GameMission_t = 6;
-pub const pack_hacx: GameMission_t = 5;
-pub const pack_chex: GameMission_t = 4;
-pub const pack_plut: GameMission_t = 3;
-pub const pack_tnt: GameMission_t = 2;
-pub const doom2: GameMission_t = 1;
-pub const doom: GameMission_t = 0;
-pub type GameMode_t = ::core::ffi::c_uint;
-pub const indetermined: GameMode_t = 4;
-pub const retail: GameMode_t = 3;
-pub const commercial: GameMode_t = 2;
-pub const registered: GameMode_t = 1;
-pub const shareware: GameMode_t = 0;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct iwad_t {
-    pub name: *mut ::core::ffi::c_char,
-    pub mission: GameMission_t,
-    pub mode: GameMode_t,
-    pub description: *mut ::core::ffi::c_char,
-}
-pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
-pub const FILES_DIR: [::core::ffi::c_char; 2] =
-    unsafe { ::core::mem::transmute::<[u8; 2], [::core::ffi::c_char; 2]>(*b".\0") };
-pub const true_0: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
-pub const false_0: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-pub const DIR_SEPARATOR: ::core::ffi::c_int = '/' as i32;
-pub const DIR_SEPARATOR_S: [::core::ffi::c_char; 2] =
-    unsafe { ::core::mem::transmute::<[u8; 2], [::core::ffi::c_char; 2]>(*b"/\0") };
 static mut iwads: [iwad_t; 14] = [
     iwad_t {
         name: b"doom2.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -167,7 +133,6 @@ static mut iwads: [iwad_t; 14] = [
             as *mut ::core::ffi::c_char,
     },
 ];
-pub const MAX_IWAD_DIRS: ::core::ffi::c_int = 128 as ::core::ffi::c_int;
 static mut iwad_dirs_built: boolean = false_0 as boolean;
 static mut iwad_dirs: [*mut ::core::ffi::c_char; 128] =
     [::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char; 128];

@@ -1,10 +1,8 @@
+use crate::types::*;
 extern "C" {
     fn DG_SleepMs(ms: uint32_t);
     fn DG_GetTicksMs() -> uint32_t;
 }
-pub type uint32_t = __uint32_t;
-pub type __uint32_t = u32;
-pub const TICRATE: ::core::ffi::c_int = 35 as ::core::ffi::c_int;
 static mut basetime: uint32_t = 0 as uint32_t;
 #[no_mangle]
 pub unsafe extern "C" fn I_GetTicks() -> ::core::ffi::c_int {

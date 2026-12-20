@@ -1,9 +1,4 @@
-pub type fixed_t = ::core::ffi::c_int;
-pub type C2RustUnnamed = ::core::ffi::c_uint;
-pub const BOXRIGHT: C2RustUnnamed = 3;
-pub const BOXLEFT: C2RustUnnamed = 2;
-pub const BOXBOTTOM: C2RustUnnamed = 1;
-pub const BOXTOP: C2RustUnnamed = 0;
+use crate::types::*;
 #[no_mangle]
 pub unsafe extern "C" fn M_ClearBox(mut box_0: *mut fixed_t) {
     let ref mut fresh0 = *box_0.offset(BOXRIGHT as ::core::ffi::c_int as isize);
@@ -26,6 +21,3 @@ pub unsafe extern "C" fn M_AddToBox(mut box_0: *mut fixed_t, mut x: fixed_t, mut
         *box_0.offset(BOXTOP as ::core::ffi::c_int as isize) = y;
     }
 }
-pub const __INT_MAX__: ::core::ffi::c_int = 2147483647 as ::core::ffi::c_int;
-pub const INT_MAX: ::core::ffi::c_int = __INT_MAX__;
-pub const INT_MIN: ::core::ffi::c_int = -__INT_MAX__ - 1 as ::core::ffi::c_int;

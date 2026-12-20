@@ -1,3 +1,4 @@
+use crate::types::*;
 extern "C" {
     static mut myargv: *mut *mut ::core::ffi::c_char;
     fn M_CheckParmWithArgs(
@@ -37,42 +38,6 @@ extern "C" {
     fn DG_SetWindowTitle(title: *const ::core::ffi::c_char);
     fn I_GetEvent();
 }
-pub type size_t = usize;
-pub type __uint8_t = u8;
-pub type __uint16_t = u16;
-pub type __uint32_t = u32;
-pub type uint8_t = __uint8_t;
-pub type uint16_t = __uint16_t;
-pub type uint32_t = __uint32_t;
-pub type boolean = ::core::ffi::c_uint;
-pub type byte = uint8_t;
-pub type grabmouse_callback_t = Option<unsafe extern "C" fn() -> boolean>;
-pub const PU_STATIC: C2RustUnnamed = 1;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct FB_ScreenInfo {
-    pub xres: uint32_t,
-    pub yres: uint32_t,
-    pub xres_virtual: uint32_t,
-    pub yres_virtual: uint32_t,
-    pub bits_per_pixel: uint32_t,
-    pub red: FB_BitField,
-    pub green: FB_BitField,
-    pub blue: FB_BitField,
-    pub transp: FB_BitField,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct FB_BitField {
-    pub offset: uint32_t,
-    pub length: uint32_t,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct color {
-    // bytes in memory order: b, g, r, a
-    pub b_g_r_a: [u8; 4],
-}
 impl color {
     pub fn b(&self) -> uint32_t {
         self.b_g_r_a[0] as uint32_t
@@ -96,29 +61,6 @@ impl color {
         self.b_g_r_a[3] = v as u8;
     }
 }
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct col_t {
-    pub r: byte,
-    pub g: byte,
-    pub b: byte,
-}
-pub type pixel_t = uint32_t;
-pub type C2RustUnnamed = ::core::ffi::c_uint;
-pub const PU_NUM_TAGS: C2RustUnnamed = 9;
-pub const PU_CACHE: C2RustUnnamed = 8;
-pub const PU_PURGELEVEL: C2RustUnnamed = 7;
-pub const PU_LEVSPEC: C2RustUnnamed = 6;
-pub const PU_LEVEL: C2RustUnnamed = 5;
-pub const PU_FREE: C2RustUnnamed = 4;
-pub const PU_MUSIC: C2RustUnnamed = 3;
-pub const PU_SOUND: C2RustUnnamed = 2;
-pub const true_0: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
-pub const false_0: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-pub const INT_MAX: ::core::ffi::c_int = __INT_MAX__;
-pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
-pub const SCREENWIDTH: ::core::ffi::c_int = 320 as ::core::ffi::c_int;
-pub const SCREENHEIGHT: ::core::ffi::c_int = 200 as ::core::ffi::c_int;
 #[inline]
 unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
     return strtol(
@@ -127,8 +69,6 @@ unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi
         10 as ::core::ffi::c_int,
     ) as ::core::ffi::c_int;
 }
-pub const DOOMGENERIC_RESX: ::core::ffi::c_int = 640 as ::core::ffi::c_int;
-pub const DOOMGENERIC_RESY: ::core::ffi::c_int = 400 as ::core::ffi::c_int;
 static mut s_Fb: FB_ScreenInfo = FB_ScreenInfo {
     xres: 0,
     yres: 0,
@@ -528,4 +468,3 @@ pub unsafe extern "C" fn I_BindVideoVariables() {}
 pub unsafe extern "C" fn I_DisplayFPSDots(mut dots_on: boolean) {}
 #[no_mangle]
 pub unsafe extern "C" fn I_CheckIsScreensaver() {}
-pub const __INT_MAX__: ::core::ffi::c_int = 2147483647 as ::core::ffi::c_int;

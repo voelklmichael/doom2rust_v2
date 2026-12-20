@@ -1,3 +1,4 @@
+use crate::types::*;
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -6,35 +7,6 @@ extern "C" {
     ) -> *mut ::core::ffi::c_void;
     fn M_ParmExists(check: *mut ::core::ffi::c_char) -> boolean;
 }
-pub type size_t = usize;
-pub type boolean = ::core::ffi::c_uint;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct wbplayerstruct_t {
-    pub in_0: boolean,
-    pub skills: ::core::ffi::c_int,
-    pub sitems: ::core::ffi::c_int,
-    pub ssecret: ::core::ffi::c_int,
-    pub stime: ::core::ffi::c_int,
-    pub frags: [::core::ffi::c_int; 4],
-    pub score: ::core::ffi::c_int,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct wbstartstruct_t {
-    pub epsd: ::core::ffi::c_int,
-    pub didsecret: boolean,
-    pub last: ::core::ffi::c_int,
-    pub next: ::core::ffi::c_int,
-    pub maxkills: ::core::ffi::c_int,
-    pub maxitems: ::core::ffi::c_int,
-    pub maxsecret: ::core::ffi::c_int,
-    pub maxfrags: ::core::ffi::c_int,
-    pub partime: ::core::ffi::c_int,
-    pub pnum: ::core::ffi::c_int,
-    pub plyr: [wbplayerstruct_t; 4],
-}
-pub const MAX_CAPTURES: ::core::ffi::c_int = 32 as ::core::ffi::c_int;
 static mut captured_stats: [wbstartstruct_t; 32] = [wbstartstruct_t {
     epsd: 0,
     didsecret: 0,
