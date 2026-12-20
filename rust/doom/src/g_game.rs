@@ -10,7 +10,6 @@ use crate::src::m_controls::{key_weapon1, key_weapon2, key_weapon3, key_weapon4,
 use crate::src::m_menu::{M_StartControlPanel};
 use crate::src::m_misc::{M_StringCopy, M_TempFile, M_WriteFile, M_snprintf};
 use crate::src::m_random::{M_ClearRandom, P_Random};
-use crate::src::p_inter::{maxammo};
 use crate::src::p_map::{P_CheckPosition};
 use crate::src::p_mobj::{P_RemoveMobj, P_SpawnMobj, P_SpawnPlayer};
 use crate::src::p_saveg::{P_ArchivePlayers, P_ArchiveSpecials, P_ArchiveThinkers, P_ArchiveWorld, P_ReadSaveGameEOF, P_ReadSaveGameHeader, P_SaveGameFile, P_TempSaveGameFile, P_UnArchivePlayers, P_UnArchiveSpecials, P_UnArchiveThinkers, P_UnArchiveWorld, P_WriteSaveGameEOF, P_WriteSaveGameHeader};
@@ -883,7 +882,7 @@ pub unsafe extern "C" fn G_PlayerReborn(mut player: ::core::ffi::c_int) {
     (*p).ammo[am_clip as ::core::ffi::c_int as usize] = deh_initial_bullets;
     i = 0 as ::core::ffi::c_int;
     while i < NUMAMMO as ::core::ffi::c_int {
-        (*p).maxammo[i as usize] = maxammo[i as usize];
+        (*p).maxammo[i as usize] = GAME.p_inter.maxammo[i as usize];
         i += 1;
     }
 }
