@@ -15,8 +15,8 @@ pub unsafe extern "C" fn HU_Init(g: &mut GameState) {
     while i < HU_FONTSIZE {
         let fresh0 = j;
         j = j + 1;
-        crate::src::m_misc::M_snprintf_str(&raw mut buffer as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STCFN{:03}", fresh0));
-        g.hu_stuff.hu_font[i as usize] = W_CacheLumpName(g, crate::src::cstr::as_str(&raw mut buffer as *mut ::core::ffi::c_char), PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
+        let buffer_s: String = ::std::format!("STCFN{:03}", fresh0);
+        g.hu_stuff.hu_font[i as usize] = W_CacheLumpName(g, &buffer_s, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
         i += 1;
     }
 }

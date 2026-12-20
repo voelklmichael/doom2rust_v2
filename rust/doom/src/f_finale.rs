@@ -577,13 +577,13 @@ pub unsafe extern "C" fn F_BunnyScroll(g: &mut GameState) {
         S_StartSound(g, NULL, sfx_pistol as ::core::ffi::c_int);
         laststage = stage;
     }
-    crate::src::m_misc::M_snprintf_str(&raw mut name as *mut ::core::ffi::c_char, 10 as size_t, &::std::format!("END{}", stage));
+    let name_s: String = ::std::format!("END{}", stage);
     V_DrawPatch(g.alias(), 
         (SCREENWIDTH - 13 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
             / 2 as ::core::ffi::c_int,
         (SCREENHEIGHT - 8 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
             / 2 as ::core::ffi::c_int,
-        W_CacheLumpName(g, crate::src::cstr::as_str(&raw mut name as *mut ::core::ffi::c_char), PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
+        W_CacheLumpName(g, &name_s, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
     );
 }
 unsafe extern "C" fn F_ArtScreenDrawer(g: &mut GameState) {
