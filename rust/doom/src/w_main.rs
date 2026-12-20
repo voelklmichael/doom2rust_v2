@@ -19,9 +19,8 @@ pub unsafe extern "C" fn W_ParseCommandLine(g: &mut GameState) -> boolean {
             {
                 break;
             }
-            let mut filename: *mut ::core::ffi::c_char =
-                ::core::ptr::null_mut::<::core::ffi::c_char>();
-            filename = D_TryFindWADByName(g.alias(), g.m_argv.arg(p));
+            let filename: *mut ::core::ffi::c_char =
+                crate::src::cstr::leak_cstr(&D_TryFindWADByName(&g.m_argv.args[p as usize]));
             ::std::print!(" adding {}\n", ::std::ffi::CStr::from_ptr(filename).to_string_lossy());
             W_AddFile(g, filename);
         }

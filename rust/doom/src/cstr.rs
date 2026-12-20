@@ -358,3 +358,13 @@ pub unsafe fn format_c(fmt: *const c_char, args: &[CArg]) -> String {
     }
     String::from_utf8_lossy(&out).into_owned()
 }
+
+/// Turn a Rust string into a heap C string that is never freed (for the few consumers that
+/// still keep `*mut c_char` for the whole run; removed together with those consumers).
+pub fn leak_cstr(s: &str) -> *mut c_char {
+    ::std::ffi::CString::new(s.replace('\0', "")).unwrap_or_default().into_raw()
+}
+/// Borrow a C string as `&str` (lossy: invalid UTF-8 yields an empty string).
+pub unsafe fn as_str<'a>(p: *const c_char) -> &'a str {
+    ::core::ffi::CStr::from_ptr(p).to_str().unwrap_or("")
+}

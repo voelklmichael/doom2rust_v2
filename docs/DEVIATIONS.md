@@ -17,3 +17,4 @@ One bullet per deviation: file/function, what changed, why. Oracle scenarios sta
 - `m_misc.rs::M_StringJoin`: takes a slice instead of NULL-terminated varargs.
 - `v_video.rs::V_ScreenShot`, `d_main.rs::D_GetGameName`: data-driven printf formats are evaluated by `cstr::format_c` (supports `%d %i %s %%`, `-`/`0` flags, width) instead of libc `snprintf`.
 - Cargo: the `libc` crate dependency is removed (`intptr_t` -> `isize`, allocator on `std::alloc`).
+- `d_iwad.rs`: rewritten in safe Rust (`String`/`&str`); IWAD search dirs are `['.']` as before; `D_FindAllIWADs` (unused) and the DOS/Windows dir lists were dropped.

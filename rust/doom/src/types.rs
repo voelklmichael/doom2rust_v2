@@ -1721,14 +1721,6 @@ pub const retail: GameMode_t = 3;
 pub const commercial: GameMode_t = 2;
 pub const registered: GameMode_t = 1;
 pub const shareware: GameMode_t = 0;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct iwad_t {
-    pub name: *mut ::core::ffi::c_char,
-    pub mission: GameMission_t,
-    pub mode: GameMode_t,
-    pub description: *mut ::core::ffi::c_char,
-}
 pub const FILES_DIR: [::core::ffi::c_char; 2] =
     unsafe { ::core::mem::transmute::<[u8; 2], [::core::ffi::c_char; 2]>(*b".\0") };
 pub const DIR_SEPARATOR: ::core::ffi::c_int = '/' as i32;
