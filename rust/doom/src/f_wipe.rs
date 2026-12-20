@@ -20,7 +20,7 @@ pub unsafe extern "C" fn wipe_shittyColMajorXform(
     let mut x: ::core::ffi::c_int = 0;
     let mut y_0: ::core::ffi::c_int = 0;
     let mut dest: *mut ::core::ffi::c_short = ::core::ptr::null_mut::<::core::ffi::c_short>();
-    dest = Z_Malloc(
+    dest = Z_Malloc(&mut GAME, 
         width * height * 2 as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -39,7 +39,7 @@ pub unsafe extern "C" fn wipe_shittyColMajorXform(
         dest as *const ::core::ffi::c_void,
         (width * height * 2 as ::core::ffi::c_int) as size_t,
     );
-    Z_Free(dest as *mut ::core::ffi::c_void);
+    Z_Free(&mut GAME, dest as *mut ::core::ffi::c_void);
 }
 #[no_mangle]
 pub unsafe extern "C" fn wipe_initColorXForm(
@@ -123,7 +123,7 @@ pub unsafe extern "C" fn wipe_initMelt(
         width / 2 as ::core::ffi::c_int,
         height,
     );
-    GAME.f_wipe.y = Z_Malloc(
+    GAME.f_wipe.y = Z_Malloc(&mut GAME, 
         (width as usize).wrapping_mul(::core::mem::size_of::<::core::ffi::c_int>() as usize)
             as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
@@ -221,9 +221,9 @@ pub unsafe extern "C" fn wipe_exitMelt(
     mut height: ::core::ffi::c_int,
     mut ticks: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
-    Z_Free(GAME.f_wipe.y as *mut ::core::ffi::c_void);
-    Z_Free(GAME.f_wipe.wipe_scr_start as *mut ::core::ffi::c_void);
-    Z_Free(GAME.f_wipe.wipe_scr_end as *mut ::core::ffi::c_void);
+    Z_Free(GAME.alias(), GAME.f_wipe.y as *mut ::core::ffi::c_void);
+    Z_Free(GAME.alias(), GAME.f_wipe.wipe_scr_start as *mut ::core::ffi::c_void);
+    Z_Free(GAME.alias(), GAME.f_wipe.wipe_scr_end as *mut ::core::ffi::c_void);
     return 0 as ::core::ffi::c_int;
 }
 #[no_mangle]
@@ -233,7 +233,7 @@ pub unsafe extern "C" fn wipe_StartScreen(
     mut width: ::core::ffi::c_int,
     mut height: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
-    GAME.f_wipe.wipe_scr_start = Z_Malloc(
+    GAME.f_wipe.wipe_scr_start = Z_Malloc(&mut GAME, 
         SCREENWIDTH * SCREENHEIGHT,
         PU_STATIC as ::core::ffi::c_int,
         NULL,
@@ -248,7 +248,7 @@ pub unsafe extern "C" fn wipe_EndScreen(
     mut width: ::core::ffi::c_int,
     mut height: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
-    GAME.f_wipe.wipe_scr_end = Z_Malloc(
+    GAME.f_wipe.wipe_scr_end = Z_Malloc(&mut GAME, 
         SCREENWIDTH * SCREENHEIGHT,
         PU_STATIC as ::core::ffi::c_int,
         NULL,

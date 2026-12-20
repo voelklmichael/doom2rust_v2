@@ -1,4 +1,5 @@
 use crate::types::*;
+use crate::src::game::GAME;
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
@@ -14,7 +15,7 @@ pub unsafe extern "C" fn mem_fopen_read(
     mut buflen: size_t,
 ) -> *mut MEMFILE {
     let mut file: *mut MEMFILE = ::core::ptr::null_mut::<MEMFILE>();
-    file = Z_Malloc(
+    file = Z_Malloc(&mut GAME, 
         ::core::mem::size_of::<MEMFILE>() as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -58,13 +59,13 @@ pub unsafe extern "C" fn mem_fread(
 #[no_mangle]
 pub unsafe extern "C" fn mem_fopen_write() -> *mut MEMFILE {
     let mut file: *mut MEMFILE = ::core::ptr::null_mut::<MEMFILE>();
-    file = Z_Malloc(
+    file = Z_Malloc(&mut GAME, 
         ::core::mem::size_of::<MEMFILE>() as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut MEMFILE;
     (*file).alloced = 1024 as size_t;
-    (*file).buf = Z_Malloc(
+    (*file).buf = Z_Malloc(&mut GAME, 
         (*file).alloced as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -90,7 +91,7 @@ pub unsafe extern "C" fn mem_fwrite(
     bytes = size.wrapping_mul(nmemb);
     while bytes > (*stream).alloced.wrapping_sub((*stream).position as size_t) {
         let mut newbuf: *mut ::core::ffi::c_uchar = ::core::ptr::null_mut::<::core::ffi::c_uchar>();
-        newbuf = Z_Malloc(
+        newbuf = Z_Malloc(&mut GAME, 
             (*stream).alloced.wrapping_mul(2 as size_t) as ::core::ffi::c_int,
             PU_STATIC as ::core::ffi::c_int,
             ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -100,7 +101,7 @@ pub unsafe extern "C" fn mem_fwrite(
             (*stream).buf as *const ::core::ffi::c_void,
             (*stream).alloced,
         );
-        Z_Free((*stream).buf as *mut ::core::ffi::c_void);
+        Z_Free(&mut GAME, (*stream).buf as *mut ::core::ffi::c_void);
         (*stream).buf = newbuf;
         (*stream).alloced = (*stream).alloced.wrapping_mul(2 as size_t);
     }
@@ -130,9 +131,9 @@ pub unsafe extern "C" fn mem_fclose(mut stream: *mut MEMFILE) {
     if (*stream).mode as ::core::ffi::c_uint
         == MODE_WRITE as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        Z_Free((*stream).buf as *mut ::core::ffi::c_void);
+        Z_Free(&mut GAME, (*stream).buf as *mut ::core::ffi::c_void);
     }
-    Z_Free(stream as *mut ::core::ffi::c_void);
+    Z_Free(&mut GAME, stream as *mut ::core::ffi::c_void);
 }
 #[no_mangle]
 pub unsafe extern "C" fn mem_ftell(mut stream: *mut MEMFILE) -> ::core::ffi::c_long {

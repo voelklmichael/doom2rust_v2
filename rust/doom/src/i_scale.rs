@@ -445,7 +445,7 @@ unsafe extern "C" fn GenerateStretchTable(
     let mut b: ::core::ffi::c_int = 0;
     let mut col1: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut col2: *mut byte = ::core::ptr::null_mut::<byte>();
-    result = Z_Malloc(
+    result = Z_Malloc(&mut GAME, 
         256 as ::core::ffi::c_int * 256 as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         NULL,
@@ -508,8 +508,8 @@ unsafe extern "C" fn I_InitSquashTable(mut palette: *mut byte) {
 #[no_mangle]
 pub unsafe extern "C" fn I_ResetScaleTables(mut palette: *mut byte) {
     if !GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].is_null() {
-        Z_Free(GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize] as *mut ::core::ffi::c_void);
-        Z_Free(GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize] as *mut ::core::ffi::c_void);
+        Z_Free(GAME.alias(), GAME.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize] as *mut ::core::ffi::c_void);
+        Z_Free(GAME.alias(), GAME.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize] as *mut ::core::ffi::c_void);
         printf(
             b"I_ResetScaleTables: Regenerating lookup tables..\n\0" as *const u8
                 as *const ::core::ffi::c_char,
@@ -520,7 +520,7 @@ pub unsafe extern "C" fn I_ResetScaleTables(mut palette: *mut byte) {
             GenerateStretchTable(palette, 40 as ::core::ffi::c_int);
     }
     if !GAME.i_scale.half_stretch_table.is_null() {
-        Z_Free(GAME.i_scale.half_stretch_table as *mut ::core::ffi::c_void);
+        Z_Free(GAME.alias(), GAME.i_scale.half_stretch_table as *mut ::core::ffi::c_void);
         printf(
             b"I_ResetScaleTables: Regenerating lookup table..\n\0" as *const u8
                 as *const ::core::ffi::c_char,

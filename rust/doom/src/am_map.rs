@@ -289,7 +289,7 @@ pub unsafe extern "C" fn AM_loadPics() {
             b"AMMNUM%d\0" as *const u8 as *const ::core::ffi::c_char,
             i,
         );
-        GAME.am_map.marknums[i as usize] = W_CacheLumpName(
+        GAME.am_map.marknums[i as usize] = W_CacheLumpName(&mut GAME, 
             &raw mut namebuf as *mut ::core::ffi::c_char,
             PU_STATIC as ::core::ffi::c_int,
         ) as *mut patch_t;
@@ -308,7 +308,7 @@ pub unsafe extern "C" fn AM_unloadPics() {
             b"AMMNUM%d\0" as *const u8 as *const ::core::ffi::c_char,
             i,
         );
-        W_ReleaseLumpName(&raw mut namebuf as *mut ::core::ffi::c_char);
+        W_ReleaseLumpName(&mut GAME, &raw mut namebuf as *mut ::core::ffi::c_char);
         i += 1;
     }
 }

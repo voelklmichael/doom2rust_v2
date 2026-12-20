@@ -136,21 +136,27 @@ def main():
         for c in out: print(' '.join(c))
         return
 
-    # address-taken detection
+    # address-taken detection (on a copy with comments/strings/use-statements blanked)
+    def clean(s):
+        out, i = [], 0
+        while i < len(s):
+            k = lex_skip(s, i)
+            if k is not None:
+                out.append(re.sub(r'[^\n]', ' ', s[i:k])); i = k
+            else:
+                out.append(s[i]); i += 1
+        c = ''.join(out)
+        return re.sub(r'^(?:pub )?use [^;]*;', lambda m: re.sub(r'[^\n]', ' ', m.group(0)), c, flags=re.M)
     taken = set()
     for mod, s in files.items():
-        for m in re.finditer(r'\b(\w+)\b', s):
+        cs = clean(s)
+        for m in re.finditer(r'\b(\w+)\b', cs):
             nm = m.group(1)
             if nm not in names: continue
-            before = s[max(0, m.start() - 4):m.start()]
-            after = s[m.end():m.end() + 40].lstrip()
-            ls = s.rfind('\n', 0, m.start()) + 1
-            line = s[ls:s.find('\n', m.start())]
-            if line.lstrip().startswith('use '): continue
+            before = cs[max(0, m.start() - 4):m.start()]
+            after = cs[m.end():m.end() + 40].lstrip()
             if before.endswith('fn ') or after.startswith('('): continue
             if before.endswith('.'): continue
-            # inside a comment line?
-            if line.lstrip().startswith('//'): continue
             taken.add(nm)
 
     skipped = {}
@@ -209,6 +215,12 @@ def main():
             for m in re.finditer(r'&mut GAME\b|\bGAME\b', body):
                 tok = m.group(0)
                 edits[mod].append((f.bopen + m.start(), f.bopen + m.end(), 'g'))
+        # extern-block declarations of converted functions
+        for m in re.finditer(r'^[ \t]+(?:pub )?fn (\w+)\s*\(', s, re.M):
+            if m.group(1) in convset:
+                close = match_close(s, m.end() - 1)
+                inner = s[m.end():close]
+                edits[mod].append((m.end(), m.end(), PARAM + ("" if not inner.strip() else ", ")))
         # call sites of functions converted in this run
         for m in calls_in(s, 0, len(s), convset):
             if m.start() > 0 and s[m.start() - 1] == '.': continue
@@ -219,7 +231,7 @@ def main():
             arg = 'g' if ownf is not None and (ownf.name in conv or ownf.has_g) else '&mut GAME'
             close = match_close(s, m.end() - 1)
             inner = s[m.end():close]
-            if re.search(r'\bg\b|\bGAME\b', inner):  # other args touch the state: avoid E0499/E0503
+            if re.search(r'\bg\b|\bGAME\b', inner) or (newhave and re.search(r'\b(?:' + '|'.join(map(re.escape, newhave)) + r')\s*\(', inner)):  # other args touch the state: avoid E0499/E0503
                 arg = 'g.alias()' if arg == 'g' else 'GAME.alias()'
             edits[mod].append((m.end(), m.end(), arg + ("" if not inner.strip() else ", ")))
     # apply

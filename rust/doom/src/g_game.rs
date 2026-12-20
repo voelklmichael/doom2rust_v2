@@ -466,7 +466,7 @@ pub unsafe extern "C" fn G_DoLoadLevel() {
     P_SetupLevel(GAME.g_game.gameepisode, GAME.g_game.gamemap, 0 as ::core::ffi::c_int, GAME.g_game.gameskill);
     GAME.g_game.displayplayer = GAME.g_game.consoleplayer;
     GAME.g_game.gameaction = ga_nothing;
-    Z_CheckHeap();
+    Z_CheckHeap(&mut GAME);
     memset(
         &raw mut GAME.g_game.gamekeydown as *mut boolean as *mut ::core::ffi::c_void,
         0 as ::core::ffi::c_int,
@@ -1567,7 +1567,7 @@ unsafe extern "C" fn IncreaseDemoBuffer() {
     let mut new_length: ::core::ffi::c_int = 0;
     current_length = GAME.g_game.demoend.offset_from(GAME.g_game.demobuffer) as ::core::ffi::c_long as ::core::ffi::c_int;
     new_length = current_length * 2 as ::core::ffi::c_int;
-    new_demobuffer = Z_Malloc(
+    new_demobuffer = Z_Malloc(&mut GAME, 
         new_length,
         PU_STATIC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -1579,7 +1579,7 @@ unsafe extern "C" fn IncreaseDemoBuffer() {
         GAME.g_game.demobuffer as *const ::core::ffi::c_void,
         current_length as size_t,
     );
-    Z_Free(GAME.g_game.demobuffer as *mut ::core::ffi::c_void);
+    Z_Free(GAME.alias(), GAME.g_game.demobuffer as *mut ::core::ffi::c_void);
     GAME.g_game.demobuffer = new_demobuffer;
     GAME.g_game.demo_p = new_demop;
     GAME.g_game.demoend = GAME.g_game.demobuffer.offset(new_length as isize);
@@ -1631,7 +1631,7 @@ pub unsafe extern "C" fn G_RecordDemo(mut name: *mut ::core::ffi::c_char) {
     let mut maxsize: ::core::ffi::c_int = 0;
     GAME.g_game.usergame = false_0 as boolean;
     demoname_size = strlen(name).wrapping_add(5 as size_t);
-    GAME.g_game.demoname = Z_Malloc(
+    GAME.g_game.demoname = Z_Malloc(&mut GAME, 
         demoname_size as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         NULL_0,
@@ -1651,7 +1651,7 @@ pub unsafe extern "C" fn G_RecordDemo(mut name: *mut ::core::ffi::c_char) {
         maxsize = atoi(*GAME.m_argv.myargv.offset((i + 1 as ::core::ffi::c_int) as isize))
             * 1024 as ::core::ffi::c_int;
     }
-    GAME.g_game.demobuffer = Z_Malloc(maxsize, PU_STATIC as ::core::ffi::c_int, NULL_0) as *mut byte;
+    GAME.g_game.demobuffer = Z_Malloc(&mut GAME, maxsize, PU_STATIC as ::core::ffi::c_int, NULL_0) as *mut byte;
     GAME.g_game.demoend = GAME.g_game.demobuffer.offset(maxsize as isize);
     GAME.g_game.demorecording = true_0 as boolean;
 }
@@ -1778,7 +1778,7 @@ pub unsafe extern "C" fn G_DoPlayDemo() {
     let mut map: ::core::ffi::c_int = 0;
     let mut demoversion: ::core::ffi::c_int = 0;
     GAME.g_game.gameaction = ga_nothing;
-    GAME.g_game.demo_p = W_CacheLumpName(GAME.g_game.defdemoname, PU_STATIC as ::core::ffi::c_int) as *mut byte;
+    GAME.g_game.demo_p = W_CacheLumpName(GAME.alias(), GAME.g_game.defdemoname, PU_STATIC as ::core::ffi::c_int) as *mut byte;
     GAME.g_game.demobuffer = GAME.g_game.demo_p;
     let fresh24 = GAME.g_game.demo_p;
     GAME.g_game.demo_p = GAME.g_game.demo_p.offset(1);
@@ -1877,7 +1877,7 @@ pub unsafe extern "C" fn G_CheckDemoStatus() -> boolean {
         );
     }
     if GAME.g_game.demoplayback != 0 {
-        W_ReleaseLumpName(GAME.g_game.defdemoname);
+        W_ReleaseLumpName(GAME.alias(), GAME.g_game.defdemoname);
         GAME.g_game.demoplayback = false_0 as boolean;
         GAME.g_game.netdemo = false_0 as boolean;
         GAME.g_game.netgame = false_0 as boolean;
@@ -1907,7 +1907,7 @@ pub unsafe extern "C" fn G_CheckDemoStatus() -> boolean {
             GAME.g_game.demobuffer as *mut ::core::ffi::c_void,
             GAME.g_game.demo_p.offset_from(GAME.g_game.demobuffer) as ::core::ffi::c_long as ::core::ffi::c_int,
         );
-        Z_Free(GAME.g_game.demobuffer as *mut ::core::ffi::c_void);
+        Z_Free(GAME.alias(), GAME.g_game.demobuffer as *mut ::core::ffi::c_void);
         GAME.g_game.demorecording = false_0 as boolean;
         I_Error(
             b"Demo %s recorded\0" as *const u8 as *const ::core::ffi::c_char

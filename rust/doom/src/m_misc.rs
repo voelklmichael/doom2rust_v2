@@ -1,4 +1,5 @@
 use crate::types::*;
+use crate::src::game::{GameState};
 use crate::src::i_system::{I_Error};
 use crate::src::z_zone::{Z_Malloc};
 extern "C" {
@@ -125,7 +126,7 @@ pub unsafe extern "C" fn M_WriteFile(
     return true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn M_ReadFile(
+pub unsafe extern "C" fn M_ReadFile(g: &mut GameState, 
     mut name: *mut ::core::ffi::c_char,
     mut buffer: *mut *mut byte,
 ) -> ::core::ffi::c_int {
@@ -142,7 +143,7 @@ pub unsafe extern "C" fn M_ReadFile(
         );
     }
     length = M_FileLength(handle) as ::core::ffi::c_int;
-    buf = Z_Malloc(length, PU_STATIC as ::core::ffi::c_int, NULL) as *mut byte;
+    buf = Z_Malloc(g, length, PU_STATIC as ::core::ffi::c_int, NULL) as *mut byte;
     count = fread(
         buf as *mut ::core::ffi::c_void,
         1 as size_t,

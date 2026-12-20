@@ -5,7 +5,7 @@ use crate::src::r_main::{R_PointOnSegSide, R_PointToAngle};
 use crate::src::r_segs::{R_RenderMaskedSegRange};
 use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName};
 use crate::src::z_zone::{Z_Malloc};
-use crate::src::game::GAME;
+use crate::src::game::{GAME, GameState};
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
     fn strncasecmp(
@@ -23,7 +23,7 @@ extern "C" {
         __c: ::core::ffi::c_int,
         __n: size_t,
     ) -> *mut ::core::ffi::c_void;
-    fn W_LumpLength(lump: ::core::ffi::c_int) -> ::core::ffi::c_int;
+    fn W_LumpLength(g: &mut GameState, lump: ::core::ffi::c_int) -> ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_InstallSpriteLump(
@@ -114,7 +114,7 @@ pub unsafe extern "C" fn R_InitSpriteDefs(mut namelist: *mut *mut ::core::ffi::c
     if GAME.r_things.numsprites == 0 {
         return;
     }
-    GAME.r_things.sprites = Z_Malloc(
+    GAME.r_things.sprites = Z_Malloc(GAME.alias(), 
         (GAME.r_things.numsprites as usize).wrapping_mul(::core::mem::size_of::<spritedef_t>() as usize)
             as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
@@ -146,7 +146,7 @@ pub unsafe extern "C" fn R_InitSpriteDefs(mut namelist: *mut *mut ::core::ffi::c
                     as ::core::ffi::c_int
                     - '0' as i32;
                 if GAME.doomstat.modifiedgame != 0 {
-                    patched = W_GetNumForName(
+                    patched = W_GetNumForName(GAME.alias(), 
                         &raw mut (*GAME.w_wad.lumpinfo.offset(l as isize)).name as *mut ::core::ffi::c_char,
                     );
                 } else {
@@ -215,7 +215,7 @@ pub unsafe extern "C" fn R_InitSpriteDefs(mut namelist: *mut *mut ::core::ffi::c
             }
             (*GAME.r_things.sprites.offset(i as isize)).numframes = GAME.r_things.maxframe;
             let ref mut fresh1 = (*GAME.r_things.sprites.offset(i as isize)).spriteframes;
-            *fresh1 = Z_Malloc(
+            *fresh1 = Z_Malloc(GAME.alias(), 
                 (GAME.r_things.maxframe as usize).wrapping_mul(::core::mem::size_of::<spriteframe_t>() as usize)
                     as ::core::ffi::c_int,
                 PU_STATIC as ::core::ffi::c_int,
@@ -300,11 +300,11 @@ pub unsafe extern "C" fn R_DrawVisSprite(
     let mut texturecolumn: ::core::ffi::c_int = 0;
     let mut frac: fixed_t = 0;
     let mut patch: *mut patch_t = ::core::ptr::null_mut::<patch_t>();
-    patch = W_CacheLumpNum(
+    patch = W_CacheLumpNum(GAME.alias(), 
         (*vis).patch + GAME.r_data.firstspritelump,
         PU_CACHE as ::core::ffi::c_int,
     ) as *mut patch_t;
-    GAME.r_draw.dc_srcend = (patch as *mut byte).offset(W_LumpLength((*vis).patch + GAME.r_data.firstspritelump) as isize);
+    GAME.r_draw.dc_srcend = (patch as *mut byte).offset(W_LumpLength(GAME.alias(), (*vis).patch + GAME.r_data.firstspritelump) as isize);
     GAME.r_draw.dc_colormap = (*vis).colormap;
     if GAME.r_draw.dc_colormap.is_null() {
         GAME.r_main.colfunc = GAME.r_main.fuzzcolfunc;

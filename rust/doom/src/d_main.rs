@@ -180,7 +180,7 @@ pub unsafe extern "C" fn D_Display() {
     if GAME.g_game.gamestate as ::core::ffi::c_uint != oldgamestate as ::core::ffi::c_uint
         && GAME.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        I_SetPalette(W_CacheLumpName(
+        I_SetPalette(W_CacheLumpName(&mut GAME, 
             b"PLAYPAL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             PU_CACHE as ::core::ffi::c_int,
         ) as *mut byte);
@@ -221,7 +221,7 @@ pub unsafe extern "C" fn D_Display() {
         V_DrawPatchDirect(
             GAME.r_draw.viewwindowx + (GAME.r_draw.scaledviewwidth - 68 as ::core::ffi::c_int) / 2 as ::core::ffi::c_int,
             y,
-            W_CacheLumpName(
+            W_CacheLumpName(&mut GAME, 
                 b"M_PAUSE\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
                 PU_CACHE as ::core::ffi::c_int,
             ) as *mut patch_t,
@@ -409,7 +409,7 @@ pub unsafe extern "C" fn D_PageDrawer() {
     V_DrawPatch(
         0 as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
-        W_CacheLumpName(GAME.d_main.pagename, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
+        W_CacheLumpName(GAME.alias(), GAME.d_main.pagename, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
     );
 }
 #[no_mangle]
@@ -536,7 +536,7 @@ unsafe extern "C" fn GetGameName(
             let mut gamename_size: size_t = 0;
             let mut version: ::core::ffi::c_int = 0;
             gamename_size = strlen(deh_sub).wrapping_add(10 as size_t);
-            gamename = Z_Malloc(
+            gamename = Z_Malloc(&mut GAME, 
                 gamename_size as ::core::ffi::c_int,
                 PU_STATIC as ::core::ffi::c_int,
                 ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -960,7 +960,7 @@ unsafe extern "C" fn D_Endoom() {
     {
         return;
     }
-    endoom = W_CacheLumpName(
+    endoom = W_CacheLumpName(&mut GAME, 
         b"ENDOOM\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_STATIC as ::core::ffi::c_int,
     ) as *mut byte;
@@ -981,7 +981,7 @@ pub unsafe extern "C" fn D_DoomMain() {
         b"Z_Init: Init zone memory allocation daemon. \n\0" as *const u8
             as *const ::core::ffi::c_char,
     );
-    Z_Init();
+    Z_Init(&mut GAME);
     GAME.d_main.nomonsters = M_CheckParm(&mut GAME, 
         b"-nomonsters\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) as boolean;
@@ -1047,7 +1047,7 @@ pub unsafe extern "C" fn D_DoomMain() {
             as *mut ::core::ffi::c_char,
     );
     D_BindVariables();
-    M_LoadDefaults();
+    M_LoadDefaults(&mut GAME);
     I_AtExit(&mut GAME, 
         Some(M_SaveDefaults as unsafe extern "C" fn() -> ()),
         false_0 as boolean,

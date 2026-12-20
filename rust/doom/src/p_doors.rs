@@ -212,7 +212,7 @@ pub unsafe extern "C" fn EV_DoDoor(
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
-        door = Z_Malloc(
+        door = Z_Malloc(&mut GAME, 
             ::core::mem::size_of::<vldoor_t>() as ::core::ffi::c_int,
             PU_LEVSPEC as ::core::ffi::c_int,
             ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -407,7 +407,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(mut line: *mut line_t, mut thing: *mut 
             );
         }
     }
-    door = Z_Malloc(
+    door = Z_Malloc(&mut GAME, 
         ::core::mem::size_of::<vldoor_t>() as ::core::ffi::c_int,
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -449,7 +449,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(mut line: *mut line_t, mut thing: *mut 
 #[no_mangle]
 pub unsafe extern "C" fn P_SpawnDoorCloseIn30(mut sec: *mut sector_t) {
     let mut door: *mut vldoor_t = ::core::ptr::null_mut::<vldoor_t>();
-    door = Z_Malloc(
+    door = Z_Malloc(&mut GAME, 
         ::core::mem::size_of::<vldoor_t>() as ::core::ffi::c_int,
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -473,7 +473,7 @@ pub unsafe extern "C" fn P_SpawnDoorRaiseIn5Mins(
     mut secnum: ::core::ffi::c_int,
 ) {
     let mut door: *mut vldoor_t = ::core::ptr::null_mut::<vldoor_t>();
-    door = Z_Malloc(
+    door = Z_Malloc(&mut GAME, 
         ::core::mem::size_of::<vldoor_t>() as ::core::ffi::c_int,
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),

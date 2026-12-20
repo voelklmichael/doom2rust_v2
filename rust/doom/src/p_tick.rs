@@ -37,7 +37,7 @@ pub unsafe extern "C" fn P_RunThinkers() {
         {
             (*(*currentthinker).next).prev = (*currentthinker).prev;
             (*(*currentthinker).prev).next = (*currentthinker).next;
-            Z_Free(currentthinker as *mut ::core::ffi::c_void);
+            Z_Free(&mut GAME, currentthinker as *mut ::core::ffi::c_void);
         } else if (*currentthinker).function.acp1.is_some() {
             (*currentthinker)
                 .function

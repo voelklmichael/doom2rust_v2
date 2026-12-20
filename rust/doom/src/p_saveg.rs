@@ -904,7 +904,7 @@ pub unsafe extern "C" fn P_UnArchiveThinkers() {
         {
             P_RemoveMobj(currentthinker as *mut mobj_t);
         } else {
-            Z_Free(currentthinker as *mut ::core::ffi::c_void);
+            Z_Free(&mut GAME, currentthinker as *mut ::core::ffi::c_void);
         }
         currentthinker = next;
     }
@@ -915,7 +915,7 @@ pub unsafe extern "C" fn P_UnArchiveThinkers() {
             0 => return,
             1 => {
                 saveg_read_pad();
-                mobj = Z_Malloc(
+                mobj = Z_Malloc(&mut GAME, 
                     ::core::mem::size_of::<mobj_t>() as ::core::ffi::c_int,
                     PU_LEVEL as ::core::ffi::c_int,
                     NULL,
@@ -1052,7 +1052,7 @@ pub unsafe extern "C" fn P_UnArchiveSpecials() {
             7 => return,
             0 => {
                 saveg_read_pad();
-                ceiling = Z_Malloc(
+                ceiling = Z_Malloc(&mut GAME, 
                     ::core::mem::size_of::<ceiling_t>() as ::core::ffi::c_int,
                     PU_LEVEL as ::core::ffi::c_int,
                     NULL,
@@ -1072,7 +1072,7 @@ pub unsafe extern "C" fn P_UnArchiveSpecials() {
             }
             1 => {
                 saveg_read_pad();
-                door = Z_Malloc(
+                door = Z_Malloc(&mut GAME, 
                     ::core::mem::size_of::<vldoor_t>() as ::core::ffi::c_int,
                     PU_LEVEL as ::core::ffi::c_int,
                     NULL,
@@ -1089,7 +1089,7 @@ pub unsafe extern "C" fn P_UnArchiveSpecials() {
             }
             2 => {
                 saveg_read_pad();
-                floor = Z_Malloc(
+                floor = Z_Malloc(&mut GAME, 
                     ::core::mem::size_of::<floormove_t>() as ::core::ffi::c_int,
                     PU_LEVEL as ::core::ffi::c_int,
                     NULL,
@@ -1106,7 +1106,7 @@ pub unsafe extern "C" fn P_UnArchiveSpecials() {
             }
             3 => {
                 saveg_read_pad();
-                plat = Z_Malloc(
+                plat = Z_Malloc(&mut GAME, 
                     ::core::mem::size_of::<plat_t>() as ::core::ffi::c_int,
                     PU_LEVEL as ::core::ffi::c_int,
                     NULL,
@@ -1126,7 +1126,7 @@ pub unsafe extern "C" fn P_UnArchiveSpecials() {
             }
             4 => {
                 saveg_read_pad();
-                flash = Z_Malloc(
+                flash = Z_Malloc(&mut GAME, 
                     ::core::mem::size_of::<lightflash_t>() as ::core::ffi::c_int,
                     PU_LEVEL as ::core::ffi::c_int,
                     NULL,
@@ -1142,7 +1142,7 @@ pub unsafe extern "C" fn P_UnArchiveSpecials() {
             }
             5 => {
                 saveg_read_pad();
-                strobe = Z_Malloc(
+                strobe = Z_Malloc(&mut GAME, 
                     ::core::mem::size_of::<strobe_t>() as ::core::ffi::c_int,
                     PU_LEVEL as ::core::ffi::c_int,
                     NULL,
@@ -1158,7 +1158,7 @@ pub unsafe extern "C" fn P_UnArchiveSpecials() {
             }
             6 => {
                 saveg_read_pad();
-                glow = Z_Malloc(
+                glow = Z_Malloc(&mut GAME, 
                     ::core::mem::size_of::<glow_t>() as ::core::ffi::c_int,
                     PU_LEVEL as ::core::ffi::c_int,
                     NULL,

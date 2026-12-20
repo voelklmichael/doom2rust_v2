@@ -551,7 +551,7 @@ pub unsafe extern "C" fn ST_doPaletteStuff() {
     }
     if palette != GAME.st_stuff.st_palette {
         GAME.st_stuff.st_palette = palette;
-        pal = (W_CacheLumpNum(GAME.st_stuff.lu_palette, PU_CACHE as ::core::ffi::c_int) as *mut byte)
+        pal = (W_CacheLumpNum(GAME.alias(), GAME.st_stuff.lu_palette, PU_CACHE as ::core::ffi::c_int) as *mut byte)
             .offset((palette * 768 as ::core::ffi::c_int) as isize);
         I_SetPalette(pal);
     }
@@ -791,7 +791,7 @@ unsafe extern "C" fn ST_loadCallback(
     mut lumpname: *mut ::core::ffi::c_char,
     mut variable: *mut *mut patch_t,
 ) {
-    *variable = W_CacheLumpName(lumpname, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
+    *variable = W_CacheLumpName(&mut GAME, lumpname, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
 }
 #[no_mangle]
 pub unsafe extern "C" fn ST_loadGraphics() {
@@ -801,7 +801,7 @@ pub unsafe extern "C" fn ST_loadGraphics() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn ST_loadData() {
-    GAME.st_stuff.lu_palette = W_GetNumForName(
+    GAME.st_stuff.lu_palette = W_GetNumForName(&mut GAME, 
         b"PLAYPAL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     );
     ST_loadGraphics();
@@ -810,7 +810,7 @@ unsafe extern "C" fn ST_unloadCallback(
     mut lumpname: *mut ::core::ffi::c_char,
     mut variable: *mut *mut patch_t,
 ) {
-    W_ReleaseLumpName(lumpname);
+    W_ReleaseLumpName(&mut GAME, lumpname);
     *variable = ::core::ptr::null_mut::<patch_t>();
 }
 #[no_mangle]
@@ -1058,13 +1058,13 @@ pub unsafe extern "C" fn ST_Stop() {
     if GAME.st_stuff.st_stopped != 0 {
         return;
     }
-    I_SetPalette(W_CacheLumpNum(GAME.st_stuff.lu_palette, PU_CACHE as ::core::ffi::c_int) as *mut byte);
+    I_SetPalette(W_CacheLumpNum(GAME.alias(), GAME.st_stuff.lu_palette, PU_CACHE as ::core::ffi::c_int) as *mut byte);
     GAME.st_stuff.st_stopped = true_0 as boolean;
 }
 #[no_mangle]
 pub unsafe extern "C" fn ST_Init() {
     ST_loadData();
-    GAME.st_stuff.st_backing_screen = Z_Malloc(
+    GAME.st_stuff.st_backing_screen = Z_Malloc(&mut GAME, 
         ST_WIDTH * ST_HEIGHT,
         PU_STATIC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),

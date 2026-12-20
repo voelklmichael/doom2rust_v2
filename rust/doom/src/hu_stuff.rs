@@ -29,7 +29,7 @@ pub unsafe extern "C" fn HU_Init() {
             b"STCFN%.3d\0" as *const u8 as *const ::core::ffi::c_char,
             fresh0,
         );
-        GAME.hu_stuff.hu_font[i as usize] = W_CacheLumpName(
+        GAME.hu_stuff.hu_font[i as usize] = W_CacheLumpName(&mut GAME, 
             &raw mut buffer as *mut ::core::ffi::c_char,
             PU_STATIC as ::core::ffi::c_int,
         ) as *mut patch_t;

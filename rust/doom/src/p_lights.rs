@@ -23,7 +23,7 @@ pub unsafe extern "C" fn T_FireFlicker(mut flick: *mut fireflicker_t) {
 pub unsafe extern "C" fn P_SpawnFireFlicker(mut sector: *mut sector_t) {
     let mut flick: *mut fireflicker_t = ::core::ptr::null_mut::<fireflicker_t>();
     (*sector).special = 0 as ::core::ffi::c_short;
-    flick = Z_Malloc(
+    flick = Z_Malloc(&mut GAME, 
         ::core::mem::size_of::<fireflicker_t>() as ::core::ffi::c_int,
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -60,7 +60,7 @@ pub unsafe extern "C" fn T_LightFlash(mut flash: *mut lightflash_t) {
 pub unsafe extern "C" fn P_SpawnLightFlash(mut sector: *mut sector_t) {
     let mut flash: *mut lightflash_t = ::core::ptr::null_mut::<lightflash_t>();
     (*sector).special = 0 as ::core::ffi::c_short;
-    flash = Z_Malloc(
+    flash = Z_Malloc(&mut GAME, 
         ::core::mem::size_of::<lightflash_t>() as ::core::ffi::c_int,
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -101,7 +101,7 @@ pub unsafe extern "C" fn P_SpawnStrobeFlash(
     mut inSync: ::core::ffi::c_int,
 ) {
     let mut flash: *mut strobe_t = ::core::ptr::null_mut::<strobe_t>();
-    flash = Z_Malloc(
+    flash = Z_Malloc(&mut GAME, 
         ::core::mem::size_of::<strobe_t>() as ::core::ffi::c_int,
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -233,7 +233,7 @@ pub unsafe extern "C" fn T_Glow(mut g: *mut glow_t) {
 #[no_mangle]
 pub unsafe extern "C" fn P_SpawnGlowingLight(mut sector: *mut sector_t) {
     let mut g: *mut glow_t = ::core::ptr::null_mut::<glow_t>();
-    g = Z_Malloc(
+    g = Z_Malloc(&mut GAME, 
         ::core::mem::size_of::<glow_t>() as ::core::ffi::c_int,
         PU_LEVSPEC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),

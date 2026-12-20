@@ -124,7 +124,7 @@ pub unsafe extern "C" fn EV_DoPlat(
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
-        plat = Z_Malloc(
+        plat = Z_Malloc(&mut GAME, 
             ::core::mem::size_of::<plat_t>() as ::core::ffi::c_int,
             PU_LEVSPEC as ::core::ffi::c_int,
             ::core::ptr::null_mut::<::core::ffi::c_void>(),

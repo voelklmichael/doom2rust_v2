@@ -325,7 +325,7 @@ pub unsafe extern "C" fn R_DrawTranslatedColumnLow() {
 #[no_mangle]
 pub unsafe extern "C" fn R_InitTranslationTables() {
     let mut i: ::core::ffi::c_int = 0;
-    GAME.r_draw.translationtables = Z_Malloc(
+    GAME.r_draw.translationtables = Z_Malloc(&mut GAME, 
         256 as ::core::ffi::c_int * 3 as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -487,13 +487,13 @@ pub unsafe extern "C" fn R_FillBackScreen() {
     let mut name: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     if GAME.r_draw.scaledviewwidth == SCREENWIDTH {
         if !GAME.r_draw.background_buffer.is_null() {
-            Z_Free(GAME.r_draw.background_buffer as *mut ::core::ffi::c_void);
+            Z_Free(GAME.alias(), GAME.r_draw.background_buffer as *mut ::core::ffi::c_void);
             GAME.r_draw.background_buffer = ::core::ptr::null_mut::<byte>();
         }
         return;
     }
     if GAME.r_draw.background_buffer.is_null() {
-        GAME.r_draw.background_buffer = Z_Malloc(
+        GAME.r_draw.background_buffer = Z_Malloc(&mut GAME, 
             SCREENWIDTH * (SCREENHEIGHT - SBARHEIGHT),
             PU_STATIC as ::core::ffi::c_int,
             NULL,
@@ -504,7 +504,7 @@ pub unsafe extern "C" fn R_FillBackScreen() {
     } else {
         name = name1;
     }
-    src = W_CacheLumpName(name, PU_CACHE as ::core::ffi::c_int) as *mut byte;
+    src = W_CacheLumpName(&mut GAME, name, PU_CACHE as ::core::ffi::c_int) as *mut byte;
     dest = GAME.r_draw.background_buffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT - SBARHEIGHT {
@@ -531,7 +531,7 @@ pub unsafe extern "C" fn R_FillBackScreen() {
         y += 1;
     }
     V_UseBuffer(GAME.r_draw.background_buffer);
-    patch = W_CacheLumpName(
+    patch = W_CacheLumpName(&mut GAME, 
         b"brdr_t\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_CACHE as ::core::ffi::c_int,
     ) as *mut patch_t;
@@ -544,7 +544,7 @@ pub unsafe extern "C" fn R_FillBackScreen() {
         );
         x += 8 as ::core::ffi::c_int;
     }
-    patch = W_CacheLumpName(
+    patch = W_CacheLumpName(&mut GAME, 
         b"brdr_b\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_CACHE as ::core::ffi::c_int,
     ) as *mut patch_t;
@@ -553,7 +553,7 @@ pub unsafe extern "C" fn R_FillBackScreen() {
         V_DrawPatch(GAME.r_draw.viewwindowx + x, GAME.r_draw.viewwindowy + GAME.r_draw.viewheight, patch);
         x += 8 as ::core::ffi::c_int;
     }
-    patch = W_CacheLumpName(
+    patch = W_CacheLumpName(&mut GAME, 
         b"brdr_l\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_CACHE as ::core::ffi::c_int,
     ) as *mut patch_t;
@@ -566,7 +566,7 @@ pub unsafe extern "C" fn R_FillBackScreen() {
         );
         y += 8 as ::core::ffi::c_int;
     }
-    patch = W_CacheLumpName(
+    patch = W_CacheLumpName(&mut GAME, 
         b"brdr_r\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_CACHE as ::core::ffi::c_int,
     ) as *mut patch_t;
@@ -578,7 +578,7 @@ pub unsafe extern "C" fn R_FillBackScreen() {
     V_DrawPatch(
         GAME.r_draw.viewwindowx - 8 as ::core::ffi::c_int,
         GAME.r_draw.viewwindowy - 8 as ::core::ffi::c_int,
-        W_CacheLumpName(
+        W_CacheLumpName(&mut GAME, 
             b"brdr_tl\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             PU_CACHE as ::core::ffi::c_int,
         ) as *mut patch_t,
@@ -586,7 +586,7 @@ pub unsafe extern "C" fn R_FillBackScreen() {
     V_DrawPatch(
         GAME.r_draw.viewwindowx + GAME.r_draw.scaledviewwidth,
         GAME.r_draw.viewwindowy - 8 as ::core::ffi::c_int,
-        W_CacheLumpName(
+        W_CacheLumpName(&mut GAME, 
             b"brdr_tr\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             PU_CACHE as ::core::ffi::c_int,
         ) as *mut patch_t,
@@ -594,7 +594,7 @@ pub unsafe extern "C" fn R_FillBackScreen() {
     V_DrawPatch(
         GAME.r_draw.viewwindowx - 8 as ::core::ffi::c_int,
         GAME.r_draw.viewwindowy + GAME.r_draw.viewheight,
-        W_CacheLumpName(
+        W_CacheLumpName(&mut GAME, 
             b"brdr_bl\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             PU_CACHE as ::core::ffi::c_int,
         ) as *mut patch_t,
@@ -602,7 +602,7 @@ pub unsafe extern "C" fn R_FillBackScreen() {
     V_DrawPatch(
         GAME.r_draw.viewwindowx + GAME.r_draw.scaledviewwidth,
         GAME.r_draw.viewwindowy + GAME.r_draw.viewheight,
-        W_CacheLumpName(
+        W_CacheLumpName(&mut GAME, 
             b"brdr_br\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             PU_CACHE as ::core::ffi::c_int,
         ) as *mut patch_t,
