@@ -1,0 +1,12 @@
+# Placeholder quick scenario: menu to new game E1M1, walk forward. Replaced by the recorded oracle.
+# start new game
+40 down enter
+42 up enter
+60 down enter
+62 up enter
+80 down enter
+82 up enter
+100 down enter
+102 up enter
+300 down up
+600 up up
