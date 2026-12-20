@@ -113,7 +113,7 @@ pub unsafe extern "C" fn P_DeathThink(mut player: *mut player_t) {
     GAME.p_user.onground = ((*(*player).mo).z <= (*(*player).mo).floorz) as ::core::ffi::c_int as boolean;
     P_CalcHeight(player);
     if !(*player).attacker.is_null() && (*player).attacker != (*player).mo {
-        angle = R_PointToAngle2(
+        angle = R_PointToAngle2(&mut GAME, 
             (*(*player).mo).x,
             (*(*player).mo).y,
             (*(*player).attacker).x,

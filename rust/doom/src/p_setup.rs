@@ -246,9 +246,9 @@ pub unsafe extern "C" fn P_LoadSectors(mut lump: ::core::ffi::c_int) {
     while i < GAME.p_setup.numsectors {
         (*ss).floorheight = (((*ms).floorheight as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*ss).ceilingheight = (((*ms).ceilingheight as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-        (*ss).floorpic = R_FlatNumForName(&raw mut (*ms).floorpic as *mut ::core::ffi::c_char)
+        (*ss).floorpic = R_FlatNumForName(&mut GAME, &raw mut (*ms).floorpic as *mut ::core::ffi::c_char)
             as ::core::ffi::c_short;
-        (*ss).ceilingpic = R_FlatNumForName(&raw mut (*ms).ceilingpic as *mut ::core::ffi::c_char)
+        (*ss).ceilingpic = R_FlatNumForName(&mut GAME, &raw mut (*ms).ceilingpic as *mut ::core::ffi::c_char)
             as ::core::ffi::c_short;
         (*ss).lightlevel = (*ms).lightlevel;
         (*ss).special = (*ms).special;
@@ -539,13 +539,13 @@ pub unsafe extern "C" fn P_LoadSideDefs(mut lump: ::core::ffi::c_int) {
         (*sd).textureoffset = (((*msd).textureoffset as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*sd).rowoffset = (((*msd).rowoffset as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*sd).toptexture =
-            R_TextureNumForName(&raw mut (*msd).toptexture as *mut ::core::ffi::c_char)
+            R_TextureNumForName(&mut GAME, &raw mut (*msd).toptexture as *mut ::core::ffi::c_char)
                 as ::core::ffi::c_short;
         (*sd).bottomtexture =
-            R_TextureNumForName(&raw mut (*msd).bottomtexture as *mut ::core::ffi::c_char)
+            R_TextureNumForName(&mut GAME, &raw mut (*msd).bottomtexture as *mut ::core::ffi::c_char)
                 as ::core::ffi::c_short;
         (*sd).midtexture =
-            R_TextureNumForName(&raw mut (*msd).midtexture as *mut ::core::ffi::c_char)
+            R_TextureNumForName(&mut GAME, &raw mut (*msd).midtexture as *mut ::core::ffi::c_char)
                 as ::core::ffi::c_short;
         (*sd).sector = GAME.p_setup.sectors.offset((*msd).sector as isize) as *mut sector_t;
         i += 1;
@@ -868,14 +868,14 @@ pub unsafe extern "C" fn P_SetupLevel(
     GAME.p_mobj.iquehead = GAME.p_mobj.iquetail;
     P_SpawnSpecials();
     if GAME.g_game.precache != 0 {
-        R_PrecacheLevel();
+        R_PrecacheLevel(&mut GAME);
     }
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_Init() {
     P_InitSwitchList();
     P_InitPicAnims();
-    R_InitSprites(&raw mut GAME.info.sprnames as *mut *mut ::core::ffi::c_char);
+    R_InitSprites(GAME.alias(), &raw mut GAME.info.sprnames as *mut *mut ::core::ffi::c_char);
 }
 
 pub struct PSetupState {

@@ -1237,7 +1237,7 @@ pub unsafe extern "C" fn M_ChangeSensitivity(mut choice: ::core::ffi::c_int) {
 pub unsafe extern "C" fn M_ChangeDetail(mut choice: ::core::ffi::c_int) {
     choice = 0 as ::core::ffi::c_int;
     GAME.m_menu.detailLevel = 1 as ::core::ffi::c_int - GAME.m_menu.detailLevel;
-    R_SetViewSize(GAME.m_menu.screenblocks, GAME.m_menu.detailLevel);
+    R_SetViewSize(GAME.alias(), GAME.m_menu.screenblocks, GAME.m_menu.detailLevel);
     if GAME.m_menu.detailLevel == 0 {
         GAME.g_game.players[GAME.g_game.consoleplayer as usize].message =
             b"High detail\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
@@ -1263,7 +1263,7 @@ pub unsafe extern "C" fn M_SizeDisplay(mut choice: ::core::ffi::c_int) {
         }
         _ => {}
     }
-    R_SetViewSize(GAME.m_menu.screenblocks, GAME.m_menu.detailLevel);
+    R_SetViewSize(GAME.alias(), GAME.m_menu.screenblocks, GAME.m_menu.detailLevel);
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_DrawThermo(

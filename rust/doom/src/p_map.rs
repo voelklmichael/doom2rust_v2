@@ -65,7 +65,7 @@ pub unsafe extern "C" fn P_TeleportMove(
     GAME.p_map.tmbbox[BOXBOTTOM as ::core::ffi::c_int as usize] = y - (*GAME.p_map.tmthing).radius;
     GAME.p_map.tmbbox[BOXRIGHT as ::core::ffi::c_int as usize] = x + (*GAME.p_map.tmthing).radius;
     GAME.p_map.tmbbox[BOXLEFT as ::core::ffi::c_int as usize] = x - (*GAME.p_map.tmthing).radius;
-    newsubsec = R_PointInSubsector(x, y);
+    newsubsec = R_PointInSubsector(&mut GAME, x, y);
     GAME.p_map.ceilingline = ::core::ptr::null_mut::<line_t>();
     GAME.p_map.tmdropoffz = (*(*newsubsec).sector).floorheight;
     GAME.p_map.tmfloorz = GAME.p_map.tmdropoffz;
@@ -259,7 +259,7 @@ pub unsafe extern "C" fn P_CheckPosition(
     GAME.p_map.tmbbox[BOXBOTTOM as ::core::ffi::c_int as usize] = y - (*GAME.p_map.tmthing).radius;
     GAME.p_map.tmbbox[BOXRIGHT as ::core::ffi::c_int as usize] = x + (*GAME.p_map.tmthing).radius;
     GAME.p_map.tmbbox[BOXLEFT as ::core::ffi::c_int as usize] = x - (*GAME.p_map.tmthing).radius;
-    newsubsec = R_PointInSubsector(x, y);
+    newsubsec = R_PointInSubsector(&mut GAME, x, y);
     GAME.p_map.ceilingline = ::core::ptr::null_mut::<line_t>();
     GAME.p_map.tmdropoffz = (*(*newsubsec).sector).floorheight;
     GAME.p_map.tmfloorz = GAME.p_map.tmdropoffz;
@@ -430,11 +430,11 @@ pub unsafe extern "C" fn P_HitSlideLine(mut ld: *mut line_t) {
         return;
     }
     side = P_PointOnLineSide((*GAME.p_map.slidemo).x, (*GAME.p_map.slidemo).y, ld);
-    lineangle = R_PointToAngle2(0 as fixed_t, 0 as fixed_t, (*ld).dx, (*ld).dy);
+    lineangle = R_PointToAngle2(&mut GAME, 0 as fixed_t, 0 as fixed_t, (*ld).dx, (*ld).dy);
     if side == 1 as ::core::ffi::c_int {
         lineangle = (lineangle as ::core::ffi::c_uint).wrapping_add(ANG180) as angle_t as angle_t;
     }
-    moveangle = R_PointToAngle2(0 as fixed_t, 0 as fixed_t, GAME.p_map.tmxmove, GAME.p_map.tmymove);
+    moveangle = R_PointToAngle2(GAME.alias(), 0 as fixed_t, 0 as fixed_t, GAME.p_map.tmxmove, GAME.p_map.tmymove);
     deltaangle = moveangle.wrapping_sub(lineangle);
     if deltaangle > ANG180 {
         deltaangle = (deltaangle as ::core::ffi::c_uint).wrapping_add(ANG180) as angle_t as angle_t;

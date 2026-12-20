@@ -281,7 +281,7 @@ pub unsafe extern "C" fn P_NightmareRespawn(mut mobj: *mut mobj_t) {
         mo as *mut ::core::ffi::c_void,
         sfx_telept as ::core::ffi::c_int,
     );
-    ss = R_PointInSubsector(x, y);
+    ss = R_PointInSubsector(&mut GAME, x, y);
     mo = P_SpawnMobj(x, y, (*(*ss).sector).floorheight, MT_TFOG);
     S_StartSound(&mut GAME, 
         mo as *mut ::core::ffi::c_void,
@@ -452,7 +452,7 @@ pub unsafe extern "C" fn P_RespawnSpecials() {
         (&raw mut GAME.p_mobj.itemrespawnque as *mut mapthing_t).offset(GAME.p_mobj.iquetail as isize) as *mut mapthing_t;
     x = (((*mthing).x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     y = (((*mthing).y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-    ss = R_PointInSubsector(x, y);
+    ss = R_PointInSubsector(&mut GAME, x, y);
     mo = P_SpawnMobj(x, y, (*(*ss).sector).floorheight, MT_IFOG);
     S_StartSound(&mut GAME, 
         mo as *mut ::core::ffi::c_void,
@@ -755,7 +755,7 @@ pub unsafe extern "C" fn P_SpawnMissile(
         S_StartSound(&mut GAME, th as *mut ::core::ffi::c_void, (*(*th).info).seesound);
     }
     (*th).target = source as *mut mobj_s;
-    an = R_PointToAngle2((*source).x, (*source).y, (*dest).x, (*dest).y);
+    an = R_PointToAngle2(&mut GAME, (*source).x, (*source).y, (*dest).x, (*dest).y);
     if (*dest).flags & MF_SHADOW as ::core::ffi::c_int != 0 {
         an = an.wrapping_add((P_Random(&mut GAME) - P_Random(&mut GAME) << 20 as ::core::ffi::c_int) as angle_t);
     }

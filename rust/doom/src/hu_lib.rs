@@ -136,10 +136,10 @@ pub unsafe extern "C" fn HUlib_eraseTextLine(mut l: *mut hu_textline_t) {
         yoffset = y * SCREENWIDTH;
         while y < (*l).y + lh {
             if y < GAME.r_draw.viewwindowy || y >= GAME.r_draw.viewwindowy + GAME.r_draw.viewheight {
-                R_VideoErase(yoffset as ::core::ffi::c_uint, SCREENWIDTH);
+                R_VideoErase(&mut GAME, yoffset as ::core::ffi::c_uint, SCREENWIDTH);
             } else {
-                R_VideoErase(yoffset as ::core::ffi::c_uint, GAME.r_draw.viewwindowx);
-                R_VideoErase(
+                R_VideoErase(GAME.alias(), yoffset as ::core::ffi::c_uint, GAME.r_draw.viewwindowx);
+                R_VideoErase(GAME.alias(), 
                     (yoffset + GAME.r_draw.viewwindowx + GAME.r_draw.viewwidth) as ::core::ffi::c_uint,
                     GAME.r_draw.viewwindowx,
                 );

@@ -350,7 +350,7 @@ pub unsafe extern "C" fn P_LookForPlayers(
             if !((*player).health <= 0 as ::core::ffi::c_int) {
                 if !(P_CheckSight(actor, (*player).mo) == 0) {
                     if allaround == 0 {
-                        an = R_PointToAngle2(
+                        an = R_PointToAngle2(&mut GAME, 
                             (*actor).x,
                             (*actor).y,
                             (*(*player).mo).x,
@@ -572,7 +572,7 @@ pub unsafe extern "C" fn A_FaceTarget(mut actor: *mut mobj_t) {
         return;
     }
     (*actor).flags &= !(MF_AMBUSH as ::core::ffi::c_int);
-    (*actor).angle = R_PointToAngle2(
+    (*actor).angle = R_PointToAngle2(&mut GAME, 
         (*actor).x,
         (*actor).y,
         (*(*actor).target).x,
@@ -816,7 +816,7 @@ pub unsafe extern "C" fn A_Tracer(mut actor: *mut mobj_t) {
     if dest.is_null() || (*dest).health <= 0 as ::core::ffi::c_int {
         return;
     }
-    exact = R_PointToAngle2((*actor).x, (*actor).y, (*dest).x, (*dest).y);
+    exact = R_PointToAngle2(&mut GAME, (*actor).x, (*actor).y, (*dest).x, (*dest).y);
     if exact != (*actor).angle {
         if exact.wrapping_sub((*actor).angle) > 0x80000000 as ::core::ffi::c_uint {
             (*actor).angle = (*actor).angle.wrapping_sub(GAME.p_enemy.TRACEANGLE as angle_t);

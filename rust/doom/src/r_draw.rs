@@ -20,7 +20,7 @@ use crate::types::{
     patch_t,
     size_t,
 };
-use crate::src::game::GAME;
+use crate::src::game::{GAME, GameState};
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -30,9 +30,9 @@ extern "C" {
 }
 // If set, column reads at or past this address return 0 (see r_draw.c).
 #[inline(always)]
-unsafe fn dc_src(i: isize) -> byte {
-    let p = GAME.r_draw.dc_source.offset(i);
-    if !GAME.r_draw.dc_srcend.is_null() && p >= GAME.r_draw.dc_srcend {
+unsafe fn dc_src(g: &mut GameState, i: isize) -> byte {
+    let p = g.r_draw.dc_source.offset(i);
+    if !g.r_draw.dc_srcend.is_null() && p >= g.r_draw.dc_srcend {
         0
     } else {
         *p
@@ -65,7 +65,7 @@ pub unsafe extern "C" fn R_DrawColumn() {
     frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - GAME.r_main.centery as fixed_t) * fracstep;
     loop {
         *dest =
-            *GAME.r_draw.dc_colormap.offset(dc_src(
+            *GAME.r_draw.dc_colormap.offset(dc_src(&mut GAME, 
                 (frac as ::core::ffi::c_int >> FRACBITS & 127 as ::core::ffi::c_int) as isize,
             ) as isize) as byte;
         dest = dest.offset(SCREENWIDTH as isize);
@@ -109,7 +109,7 @@ pub unsafe extern "C" fn R_DrawColumnLow() {
     frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - GAME.r_main.centery as fixed_t) * fracstep;
     loop {
         *dest =
-            *GAME.r_draw.dc_colormap.offset(dc_src(
+            *GAME.r_draw.dc_colormap.offset(dc_src(&mut GAME, 
                 (frac as ::core::ffi::c_int >> FRACBITS & 127 as ::core::ffi::c_int) as isize,
             ) as isize) as byte;
         *dest2 = *dest;
@@ -261,7 +261,7 @@ pub unsafe extern "C" fn R_DrawTranslatedColumn() {
     frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - GAME.r_main.centery as fixed_t) * fracstep;
     loop {
         *dest = *GAME.r_draw.dc_colormap.offset(
-            *GAME.r_draw.dc_translation.offset(dc_src((frac >> FRACBITS) as isize) as isize)
+            *GAME.r_draw.dc_translation.offset(dc_src(&mut GAME, (frac >> FRACBITS) as isize) as isize)
                 as isize,
         ) as byte;
         dest = dest.offset(SCREENWIDTH as isize);
@@ -305,11 +305,11 @@ pub unsafe extern "C" fn R_DrawTranslatedColumnLow() {
     frac = GAME.r_draw.dc_texturemid + (GAME.r_draw.dc_yl as fixed_t - GAME.r_main.centery as fixed_t) * fracstep;
     loop {
         *dest = *GAME.r_draw.dc_colormap.offset(
-            *GAME.r_draw.dc_translation.offset(dc_src((frac >> FRACBITS) as isize) as isize)
+            *GAME.r_draw.dc_translation.offset(dc_src(&mut GAME, (frac >> FRACBITS) as isize) as isize)
                 as isize,
         ) as byte;
         *dest2 = *GAME.r_draw.dc_colormap.offset(
-            *GAME.r_draw.dc_translation.offset(dc_src((frac >> FRACBITS) as isize) as isize)
+            *GAME.r_draw.dc_translation.offset(dc_src(&mut GAME, (frac >> FRACBITS) as isize) as isize)
                 as isize,
         ) as byte;
         dest = dest.offset(SCREENWIDTH as isize);
@@ -323,9 +323,9 @@ pub unsafe extern "C" fn R_DrawTranslatedColumnLow() {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn R_InitTranslationTables() {
+pub unsafe extern "C" fn R_InitTranslationTables(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    GAME.r_draw.translationtables = Z_Malloc(&mut GAME, 
+    g.r_draw.translationtables = Z_Malloc(g, 
         256 as ::core::ffi::c_int * 3 as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
@@ -333,20 +333,20 @@ pub unsafe extern "C" fn R_InitTranslationTables() {
     i = 0 as ::core::ffi::c_int;
     while i < 256 as ::core::ffi::c_int {
         if i >= 0x70 as ::core::ffi::c_int && i <= 0x7f as ::core::ffi::c_int {
-            *GAME.r_draw.translationtables.offset(i as isize) =
+            *g.r_draw.translationtables.offset(i as isize) =
                 (0x60 as ::core::ffi::c_int + (i & 0xf as ::core::ffi::c_int)) as byte;
-            *GAME.r_draw.translationtables.offset((i + 256 as ::core::ffi::c_int) as isize) =
+            *g.r_draw.translationtables.offset((i + 256 as ::core::ffi::c_int) as isize) =
                 (0x40 as ::core::ffi::c_int + (i & 0xf as ::core::ffi::c_int)) as byte;
-            *GAME.r_draw.translationtables.offset((i + 512 as ::core::ffi::c_int) as isize) =
+            *g.r_draw.translationtables.offset((i + 512 as ::core::ffi::c_int) as isize) =
                 (0x20 as ::core::ffi::c_int + (i & 0xf as ::core::ffi::c_int)) as byte;
         } else {
             let ref mut fresh11 =
-                *GAME.r_draw.translationtables.offset((i + 512 as ::core::ffi::c_int) as isize);
+                *g.r_draw.translationtables.offset((i + 512 as ::core::ffi::c_int) as isize);
             *fresh11 = i as byte;
             let ref mut fresh12 =
-                *GAME.r_draw.translationtables.offset((i + 256 as ::core::ffi::c_int) as isize);
+                *g.r_draw.translationtables.offset((i + 256 as ::core::ffi::c_int) as isize);
             *fresh12 = *fresh11;
-            *GAME.r_draw.translationtables.offset(i as isize) = *fresh12;
+            *g.r_draw.translationtables.offset(i as isize) = *fresh12;
         }
         i += 1;
     }
@@ -451,30 +451,30 @@ pub unsafe extern "C" fn R_DrawSpanLow() {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn R_InitBuffer(
+pub unsafe extern "C" fn R_InitBuffer(g: &mut GameState, 
     mut width: ::core::ffi::c_int,
     mut height: ::core::ffi::c_int,
 ) {
     let mut i: ::core::ffi::c_int = 0;
-    GAME.r_draw.viewwindowx = SCREENWIDTH - width >> 1 as ::core::ffi::c_int;
+    g.r_draw.viewwindowx = SCREENWIDTH - width >> 1 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < width {
-        GAME.r_draw.columnofs[i as usize] = GAME.r_draw.viewwindowx + i;
+        g.r_draw.columnofs[i as usize] = g.r_draw.viewwindowx + i;
         i += 1;
     }
     if width == SCREENWIDTH {
-        GAME.r_draw.viewwindowy = 0 as ::core::ffi::c_int;
+        g.r_draw.viewwindowy = 0 as ::core::ffi::c_int;
     } else {
-        GAME.r_draw.viewwindowy = SCREENHEIGHT - SBARHEIGHT - height >> 1 as ::core::ffi::c_int;
+        g.r_draw.viewwindowy = SCREENHEIGHT - SBARHEIGHT - height >> 1 as ::core::ffi::c_int;
     }
     i = 0 as ::core::ffi::c_int;
     while i < height {
-        GAME.r_draw.ylookup[i as usize] = GAME.i_video.I_VideoBuffer.offset(((i + GAME.r_draw.viewwindowy) * SCREENWIDTH) as isize);
+        g.r_draw.ylookup[i as usize] = g.i_video.I_VideoBuffer.offset(((i + g.r_draw.viewwindowy) * SCREENWIDTH) as isize);
         i += 1;
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn R_FillBackScreen() {
+pub unsafe extern "C" fn R_FillBackScreen(g: &mut GameState) {
     let mut src: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut x: ::core::ffi::c_int = 0;
@@ -485,27 +485,27 @@ pub unsafe extern "C" fn R_FillBackScreen() {
     let mut name2: *mut ::core::ffi::c_char =
         b"GRNROCK\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
     let mut name: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    if GAME.r_draw.scaledviewwidth == SCREENWIDTH {
-        if !GAME.r_draw.background_buffer.is_null() {
-            Z_Free(GAME.alias(), GAME.r_draw.background_buffer as *mut ::core::ffi::c_void);
-            GAME.r_draw.background_buffer = ::core::ptr::null_mut::<byte>();
+    if g.r_draw.scaledviewwidth == SCREENWIDTH {
+        if !g.r_draw.background_buffer.is_null() {
+            Z_Free(g.alias(), g.r_draw.background_buffer as *mut ::core::ffi::c_void);
+            g.r_draw.background_buffer = ::core::ptr::null_mut::<byte>();
         }
         return;
     }
-    if GAME.r_draw.background_buffer.is_null() {
-        GAME.r_draw.background_buffer = Z_Malloc(&mut GAME, 
+    if g.r_draw.background_buffer.is_null() {
+        g.r_draw.background_buffer = Z_Malloc(g, 
             SCREENWIDTH * (SCREENHEIGHT - SBARHEIGHT),
             PU_STATIC as ::core::ffi::c_int,
             NULL,
         ) as *mut byte;
     }
-    if GAME.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         name = name2;
     } else {
         name = name1;
     }
-    src = W_CacheLumpName(&mut GAME, name, PU_CACHE as ::core::ffi::c_int) as *mut byte;
-    dest = GAME.r_draw.background_buffer;
+    src = W_CacheLumpName(g, name, PU_CACHE as ::core::ffi::c_int) as *mut byte;
+    dest = g.r_draw.background_buffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT - SBARHEIGHT {
         x = 0 as ::core::ffi::c_int;
@@ -530,118 +530,118 @@ pub unsafe extern "C" fn R_FillBackScreen() {
         }
         y += 1;
     }
-    V_UseBuffer(GAME.alias(), GAME.r_draw.background_buffer);
-    patch = W_CacheLumpName(&mut GAME, 
+    V_UseBuffer(g.alias(), g.r_draw.background_buffer);
+    patch = W_CacheLumpName(g, 
         b"brdr_t\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_CACHE as ::core::ffi::c_int,
     ) as *mut patch_t;
     x = 0 as ::core::ffi::c_int;
-    while x < GAME.r_draw.scaledviewwidth {
-        V_DrawPatch(GAME.alias(), 
-            GAME.r_draw.viewwindowx + x,
-            GAME.r_draw.viewwindowy - 8 as ::core::ffi::c_int,
+    while x < g.r_draw.scaledviewwidth {
+        V_DrawPatch(g.alias(), 
+            g.r_draw.viewwindowx + x,
+            g.r_draw.viewwindowy - 8 as ::core::ffi::c_int,
             patch,
         );
         x += 8 as ::core::ffi::c_int;
     }
-    patch = W_CacheLumpName(&mut GAME, 
+    patch = W_CacheLumpName(g, 
         b"brdr_b\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_CACHE as ::core::ffi::c_int,
     ) as *mut patch_t;
     x = 0 as ::core::ffi::c_int;
-    while x < GAME.r_draw.scaledviewwidth {
-        V_DrawPatch(GAME.alias(), GAME.r_draw.viewwindowx + x, GAME.r_draw.viewwindowy + GAME.r_draw.viewheight, patch);
+    while x < g.r_draw.scaledviewwidth {
+        V_DrawPatch(g.alias(), g.r_draw.viewwindowx + x, g.r_draw.viewwindowy + g.r_draw.viewheight, patch);
         x += 8 as ::core::ffi::c_int;
     }
-    patch = W_CacheLumpName(&mut GAME, 
+    patch = W_CacheLumpName(g, 
         b"brdr_l\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_CACHE as ::core::ffi::c_int,
     ) as *mut patch_t;
     y = 0 as ::core::ffi::c_int;
-    while y < GAME.r_draw.viewheight {
-        V_DrawPatch(GAME.alias(), 
-            GAME.r_draw.viewwindowx - 8 as ::core::ffi::c_int,
-            GAME.r_draw.viewwindowy + y,
+    while y < g.r_draw.viewheight {
+        V_DrawPatch(g.alias(), 
+            g.r_draw.viewwindowx - 8 as ::core::ffi::c_int,
+            g.r_draw.viewwindowy + y,
             patch,
         );
         y += 8 as ::core::ffi::c_int;
     }
-    patch = W_CacheLumpName(&mut GAME, 
+    patch = W_CacheLumpName(g, 
         b"brdr_r\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         PU_CACHE as ::core::ffi::c_int,
     ) as *mut patch_t;
     y = 0 as ::core::ffi::c_int;
-    while y < GAME.r_draw.viewheight {
-        V_DrawPatch(GAME.alias(), GAME.r_draw.viewwindowx + GAME.r_draw.scaledviewwidth, GAME.r_draw.viewwindowy + y, patch);
+    while y < g.r_draw.viewheight {
+        V_DrawPatch(g.alias(), g.r_draw.viewwindowx + g.r_draw.scaledviewwidth, g.r_draw.viewwindowy + y, patch);
         y += 8 as ::core::ffi::c_int;
     }
-    V_DrawPatch(GAME.alias(), 
-        GAME.r_draw.viewwindowx - 8 as ::core::ffi::c_int,
-        GAME.r_draw.viewwindowy - 8 as ::core::ffi::c_int,
-        W_CacheLumpName(&mut GAME, 
+    V_DrawPatch(g.alias(), 
+        g.r_draw.viewwindowx - 8 as ::core::ffi::c_int,
+        g.r_draw.viewwindowy - 8 as ::core::ffi::c_int,
+        W_CacheLumpName(g, 
             b"brdr_tl\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             PU_CACHE as ::core::ffi::c_int,
         ) as *mut patch_t,
     );
-    V_DrawPatch(GAME.alias(), 
-        GAME.r_draw.viewwindowx + GAME.r_draw.scaledviewwidth,
-        GAME.r_draw.viewwindowy - 8 as ::core::ffi::c_int,
-        W_CacheLumpName(&mut GAME, 
+    V_DrawPatch(g.alias(), 
+        g.r_draw.viewwindowx + g.r_draw.scaledviewwidth,
+        g.r_draw.viewwindowy - 8 as ::core::ffi::c_int,
+        W_CacheLumpName(g, 
             b"brdr_tr\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             PU_CACHE as ::core::ffi::c_int,
         ) as *mut patch_t,
     );
-    V_DrawPatch(GAME.alias(), 
-        GAME.r_draw.viewwindowx - 8 as ::core::ffi::c_int,
-        GAME.r_draw.viewwindowy + GAME.r_draw.viewheight,
-        W_CacheLumpName(&mut GAME, 
+    V_DrawPatch(g.alias(), 
+        g.r_draw.viewwindowx - 8 as ::core::ffi::c_int,
+        g.r_draw.viewwindowy + g.r_draw.viewheight,
+        W_CacheLumpName(g, 
             b"brdr_bl\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             PU_CACHE as ::core::ffi::c_int,
         ) as *mut patch_t,
     );
-    V_DrawPatch(GAME.alias(), 
-        GAME.r_draw.viewwindowx + GAME.r_draw.scaledviewwidth,
-        GAME.r_draw.viewwindowy + GAME.r_draw.viewheight,
-        W_CacheLumpName(&mut GAME, 
+    V_DrawPatch(g.alias(), 
+        g.r_draw.viewwindowx + g.r_draw.scaledviewwidth,
+        g.r_draw.viewwindowy + g.r_draw.viewheight,
+        W_CacheLumpName(g, 
             b"brdr_br\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             PU_CACHE as ::core::ffi::c_int,
         ) as *mut patch_t,
     );
-    V_RestoreBuffer(&mut GAME);
+    V_RestoreBuffer(g);
 }
 #[no_mangle]
-pub unsafe extern "C" fn R_VideoErase(mut ofs: ::core::ffi::c_uint, mut count: ::core::ffi::c_int) {
-    if !GAME.r_draw.background_buffer.is_null() {
+pub unsafe extern "C" fn R_VideoErase(g: &mut GameState, mut ofs: ::core::ffi::c_uint, mut count: ::core::ffi::c_int) {
+    if !g.r_draw.background_buffer.is_null() {
         memcpy(
-            GAME.i_video.I_VideoBuffer.offset(ofs as isize) as *mut ::core::ffi::c_void,
-            GAME.r_draw.background_buffer.offset(ofs as isize) as *const ::core::ffi::c_void,
+            g.i_video.I_VideoBuffer.offset(ofs as isize) as *mut ::core::ffi::c_void,
+            g.r_draw.background_buffer.offset(ofs as isize) as *const ::core::ffi::c_void,
             count as size_t,
         );
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn R_DrawViewBorder() {
+pub unsafe extern "C" fn R_DrawViewBorder(g: &mut GameState) {
     let mut top: ::core::ffi::c_int = 0;
     let mut side: ::core::ffi::c_int = 0;
     let mut ofs: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
-    if GAME.r_draw.scaledviewwidth == SCREENWIDTH {
+    if g.r_draw.scaledviewwidth == SCREENWIDTH {
         return;
     }
-    top = (SCREENHEIGHT - SBARHEIGHT - GAME.r_draw.viewheight) / 2 as ::core::ffi::c_int;
-    side = (SCREENWIDTH - GAME.r_draw.scaledviewwidth) / 2 as ::core::ffi::c_int;
-    R_VideoErase(0 as ::core::ffi::c_uint, top * SCREENWIDTH + side);
-    ofs = (GAME.r_draw.viewheight + top) * SCREENWIDTH - side;
-    R_VideoErase(ofs as ::core::ffi::c_uint, top * SCREENWIDTH + side);
+    top = (SCREENHEIGHT - SBARHEIGHT - g.r_draw.viewheight) / 2 as ::core::ffi::c_int;
+    side = (SCREENWIDTH - g.r_draw.scaledviewwidth) / 2 as ::core::ffi::c_int;
+    R_VideoErase(g, 0 as ::core::ffi::c_uint, top * SCREENWIDTH + side);
+    ofs = (g.r_draw.viewheight + top) * SCREENWIDTH - side;
+    R_VideoErase(g, ofs as ::core::ffi::c_uint, top * SCREENWIDTH + side);
     ofs = top * SCREENWIDTH + SCREENWIDTH - side;
     side <<= 1 as ::core::ffi::c_int;
     i = 1 as ::core::ffi::c_int;
-    while i < GAME.r_draw.viewheight {
-        R_VideoErase(ofs as ::core::ffi::c_uint, side);
+    while i < g.r_draw.viewheight {
+        R_VideoErase(g, ofs as ::core::ffi::c_uint, side);
         ofs += SCREENWIDTH;
         i += 1;
     }
-    V_MarkRect(&mut GAME, 
+    V_MarkRect(g, 
         0 as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
         SCREENWIDTH,

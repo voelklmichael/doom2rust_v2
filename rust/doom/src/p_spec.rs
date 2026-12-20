@@ -128,18 +128,18 @@ pub unsafe extern "C" fn P_InitPicAnims() {
         endname = &raw mut (*(&raw mut GAME.p_spec.animdefs as *mut animdef_t).offset(i as isize)).endname
             as *mut ::core::ffi::c_char;
         if GAME.p_spec.animdefs[i as usize].istexture != 0 {
-            if R_CheckTextureNumForName(startname) == -(1 as ::core::ffi::c_int) {
+            if R_CheckTextureNumForName(&mut GAME, startname) == -(1 as ::core::ffi::c_int) {
                 current_block_13 = 12237857397564741460;
             } else {
-                (*GAME.p_spec.lastanim).picnum = R_TextureNumForName(endname);
-                (*GAME.p_spec.lastanim).basepic = R_TextureNumForName(startname);
+                (*GAME.p_spec.lastanim).picnum = R_TextureNumForName(&mut GAME, endname);
+                (*GAME.p_spec.lastanim).basepic = R_TextureNumForName(&mut GAME, startname);
                 current_block_13 = 11650488183268122163;
             }
         } else if W_CheckNumForName(&mut GAME, startname) == -(1 as ::core::ffi::c_int) {
             current_block_13 = 12237857397564741460;
         } else {
-            (*GAME.p_spec.lastanim).picnum = R_FlatNumForName(endname);
-            (*GAME.p_spec.lastanim).basepic = R_FlatNumForName(startname);
+            (*GAME.p_spec.lastanim).picnum = R_FlatNumForName(&mut GAME, endname);
+            (*GAME.p_spec.lastanim).basepic = R_FlatNumForName(&mut GAME, startname);
             current_block_13 = 11650488183268122163;
         }
         match current_block_13 {
