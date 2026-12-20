@@ -1,16 +1,19 @@
 use crate::types::*;
+fn seq_len(s: &[u8; 25]) -> size_t {
+    s.iter().position(|&c| c == 0).unwrap_or(25) as size_t
+}
 #[no_mangle]
 pub unsafe extern "C" fn cht_CheckCheat(
     mut cht: *mut cheatseq_t,
     mut key: ::core::ffi::c_char,
 ) -> ::core::ffi::c_int {
     if (*cht).parameter_chars > 0 as ::core::ffi::c_int
-        && crate::src::cstr::strlen(&raw mut (*cht).sequence as *mut ::core::ffi::c_char) < (*cht).sequence_len
+        && seq_len(&(*cht).sequence) < (*cht).sequence_len
     {
         return false_0;
     }
-    if (*cht).chars_read < crate::src::cstr::strlen(&raw mut (*cht).sequence as *mut ::core::ffi::c_char) {
-        if key as ::core::ffi::c_int
+    if (*cht).chars_read < seq_len(&(*cht).sequence) {
+        if key as u8 as ::core::ffi::c_int
             == (*cht).sequence[(*cht).chars_read as usize] as ::core::ffi::c_int
         {
             (*cht).chars_read = (*cht).chars_read.wrapping_add(1);
@@ -19,10 +22,10 @@ pub unsafe extern "C" fn cht_CheckCheat(
         }
         (*cht).param_chars_read = 0 as ::core::ffi::c_int;
     } else if (*cht).param_chars_read < (*cht).parameter_chars {
-        (*cht).parameter_buf[(*cht).param_chars_read as usize] = key;
+        (*cht).parameter_buf[(*cht).param_chars_read as usize] = key as u8;
         (*cht).param_chars_read += 1;
     }
-    if (*cht).chars_read >= crate::src::cstr::strlen(&raw mut (*cht).sequence as *mut ::core::ffi::c_char)
+    if (*cht).chars_read >= seq_len(&(*cht).sequence)
         && (*cht).param_chars_read >= (*cht).parameter_chars
     {
         (*cht).param_chars_read = 0 as ::core::ffi::c_int;

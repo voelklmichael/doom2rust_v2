@@ -1015,15 +1015,13 @@ pub unsafe extern "C" fn AM_Drawer(g: &mut GameState) {
 }
 pub unsafe extern "C" fn am_map_static_init(g: &mut GameState) {
     g.am_map.cheat_amap = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"iddt\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"iddt\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 5]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 0 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
 }
 

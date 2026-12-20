@@ -909,196 +909,150 @@ pub unsafe extern "C" fn ST_Init(g: &mut GameState) {
 }
 pub unsafe extern "C" fn st_stuff_static_init(g: &mut GameState) {
     g.st_stuff.cheat_clev = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"idclev\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"idclev\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 7]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 2 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_mypos = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"idmypos\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"idmypos\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 8]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 0 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_choppers = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"idchoppers\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"idchoppers\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 11]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 0 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_powerup = [
         cheatseq_t {
-            sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-                *b"idbeholdv\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            ),
+            sequence: *b"idbeholdv\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 10]>() as size_t)
                 .wrapping_sub(1 as size_t),
             parameter_chars: 0 as ::core::ffi::c_int,
             chars_read: 0 as size_t,
             param_chars_read: 0 as ::core::ffi::c_int,
-            parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(
-                *b"\0\0\0\0\0",
-            ),
+            parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
-            sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-                *b"idbeholds\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            ),
+            sequence: *b"idbeholds\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 10]>() as size_t)
                 .wrapping_sub(1 as size_t),
             parameter_chars: 0 as ::core::ffi::c_int,
             chars_read: 0 as size_t,
             param_chars_read: 0 as ::core::ffi::c_int,
-            parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(
-                *b"\0\0\0\0\0",
-            ),
+            parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
-            sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-                *b"idbeholdi\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            ),
+            sequence: *b"idbeholdi\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 10]>() as size_t)
                 .wrapping_sub(1 as size_t),
             parameter_chars: 0 as ::core::ffi::c_int,
             chars_read: 0 as size_t,
             param_chars_read: 0 as ::core::ffi::c_int,
-            parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(
-                *b"\0\0\0\0\0",
-            ),
+            parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
-            sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-                *b"idbeholdr\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            ),
+            sequence: *b"idbeholdr\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 10]>() as size_t)
                 .wrapping_sub(1 as size_t),
             parameter_chars: 0 as ::core::ffi::c_int,
             chars_read: 0 as size_t,
             param_chars_read: 0 as ::core::ffi::c_int,
-            parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(
-                *b"\0\0\0\0\0",
-            ),
+            parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
-            sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-                *b"idbeholda\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            ),
+            sequence: *b"idbeholda\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 10]>() as size_t)
                 .wrapping_sub(1 as size_t),
             parameter_chars: 0 as ::core::ffi::c_int,
             chars_read: 0 as size_t,
             param_chars_read: 0 as ::core::ffi::c_int,
-            parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(
-                *b"\0\0\0\0\0",
-            ),
+            parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
-            sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-                *b"idbeholdl\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            ),
+            sequence: *b"idbeholdl\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 10]>() as size_t)
                 .wrapping_sub(1 as size_t),
             parameter_chars: 0 as ::core::ffi::c_int,
             chars_read: 0 as size_t,
             param_chars_read: 0 as ::core::ffi::c_int,
-            parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(
-                *b"\0\0\0\0\0",
-            ),
+            parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
-            sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-                *b"idbehold\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            ),
+            sequence: *b"idbehold\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t)
                 .wrapping_sub(1 as size_t),
             parameter_chars: 0 as ::core::ffi::c_int,
             chars_read: 0 as size_t,
             param_chars_read: 0 as ::core::ffi::c_int,
-            parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(
-                *b"\0\0\0\0\0",
-            ),
+            parameter_buf: *b"\0\0\0\0\0",
         },
     ];
     g.st_stuff.cheat_commercial_noclip = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"idclip\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"idclip\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 7]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 0 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_noclip = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"idspispopd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"idspispopd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 11]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 0 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_mus = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"idmus\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"idmus\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 6]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 2 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_ammo = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"idkfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"idkfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 6]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 0 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_ammonokey = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"idfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"idfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 5]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 0 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_god = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"iddqd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"iddqd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 6]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 0 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
 }
 

@@ -721,30 +721,30 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     D_SetGameDescription(g);
     g.d_main.savegamedir = M_GetSaveGameDir(g, D_SaveGameIWADName(g.doomstat.gamemission));
     if g.doomstat.modifiedgame != 0 {
-        let mut name: [[::core::ffi::c_char; 8]; 23] = [
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m1\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m2\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m3\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m4\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m5\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m6\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m7\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m8\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e2m9\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e3m1\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e3m3\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e3m3\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e3m4\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e3m5\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e3m6\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e3m7\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e3m8\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"e3m9\0\0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"dphoof\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"bfgga0\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"heada1\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"cybra1\0\0"),
-            ::core::mem::transmute::<[u8; 8], [::core::ffi::c_char; 8]>(*b"spida1d1"),
+        let name: [&str; 23] = [
+            "e2m1",
+            "e2m2",
+            "e2m3",
+            "e2m4",
+            "e2m5",
+            "e2m6",
+            "e2m7",
+            "e2m8",
+            "e2m9",
+            "e3m1",
+            "e3m3",
+            "e3m3",
+            "e3m4",
+            "e3m5",
+            "e3m6",
+            "e3m7",
+            "e3m8",
+            "e3m9",
+            "dphoof",
+            "bfgga0",
+            "heada1",
+            "cybra1",
+            "spida1d1",
         ];
         let mut i: ::core::ffi::c_int = 0;
         if g.doomstat.gamemode as ::core::ffi::c_uint == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -756,8 +756,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         {
             i = 0 as ::core::ffi::c_int;
             while i < 23 as ::core::ffi::c_int {
-                if W_CheckNumForName(g, crate::src::cstr::as_str(&raw mut *(&raw mut name as *mut [::core::ffi::c_char; 8]).offset(i as isize)
-                        as *mut ::core::ffi::c_char)) < 0 as ::core::ffi::c_int
+                if W_CheckNumForName(g, name[i as usize]) < 0 as ::core::ffi::c_int
                 {
                     I_Error(g, &::std::format!("\nThis is not the registered version."));
                 }
