@@ -9,7 +9,7 @@ use crate::src::p_lights::{T_Glow, T_LightFlash, T_StrobeFlash};
 use crate::src::p_maputl::{P_SetThingPosition};
 use crate::src::p_mobj::{P_MobjThinker, P_RemoveMobj};
 use crate::src::p_plats::{P_AddActivePlat, T_PlatRaise};
-use crate::src::p_setup::{lines, numlines, numsectors, sectors, sides};
+use crate::src::p_setup::{lines};
 use crate::src::p_tick::{P_AddThinker, P_InitThinkers};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::GAME;
@@ -491,7 +491,7 @@ unsafe extern "C" fn saveg_read_ceiling_t(mut str: *mut ceiling_t) {
     saveg_read_thinker_t(&raw mut (*str).thinker);
     (*str).type_0 = saveg_read32() as ceiling_e;
     sector = saveg_read32();
-    (*str).sector = sectors.offset(sector as isize) as *mut sector_t;
+    (*str).sector = GAME.p_setup.sectors.offset(sector as isize) as *mut sector_t;
     (*str).bottomheight = saveg_read32() as fixed_t;
     (*str).topheight = saveg_read32() as fixed_t;
     (*str).speed = saveg_read32() as fixed_t;
@@ -503,7 +503,7 @@ unsafe extern "C" fn saveg_read_ceiling_t(mut str: *mut ceiling_t) {
 unsafe extern "C" fn saveg_write_ceiling_t(mut str: *mut ceiling_t) {
     saveg_write_thinker_t(&raw mut (*str).thinker);
     saveg_write32((*str).type_0 as ::core::ffi::c_int);
-    saveg_write32((*str).sector.offset_from(sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
+    saveg_write32((*str).sector.offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
     saveg_write32((*str).bottomheight as ::core::ffi::c_int);
     saveg_write32((*str).topheight as ::core::ffi::c_int);
     saveg_write32((*str).speed as ::core::ffi::c_int);
@@ -517,7 +517,7 @@ unsafe extern "C" fn saveg_read_vldoor_t(mut str: *mut vldoor_t) {
     saveg_read_thinker_t(&raw mut (*str).thinker);
     (*str).type_0 = saveg_read32() as vldoor_e;
     sector = saveg_read32();
-    (*str).sector = sectors.offset(sector as isize) as *mut sector_t;
+    (*str).sector = GAME.p_setup.sectors.offset(sector as isize) as *mut sector_t;
     (*str).topheight = saveg_read32() as fixed_t;
     (*str).speed = saveg_read32() as fixed_t;
     (*str).direction = saveg_read32();
@@ -527,7 +527,7 @@ unsafe extern "C" fn saveg_read_vldoor_t(mut str: *mut vldoor_t) {
 unsafe extern "C" fn saveg_write_vldoor_t(mut str: *mut vldoor_t) {
     saveg_write_thinker_t(&raw mut (*str).thinker);
     saveg_write32((*str).type_0 as ::core::ffi::c_int);
-    saveg_write32((*str).sector.offset_from(sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
+    saveg_write32((*str).sector.offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
     saveg_write32((*str).topheight as ::core::ffi::c_int);
     saveg_write32((*str).speed as ::core::ffi::c_int);
     saveg_write32((*str).direction);
@@ -540,7 +540,7 @@ unsafe extern "C" fn saveg_read_floormove_t(mut str: *mut floormove_t) {
     (*str).type_0 = saveg_read32() as floor_e;
     (*str).crush = saveg_read32() as boolean;
     sector = saveg_read32();
-    (*str).sector = sectors.offset(sector as isize) as *mut sector_t;
+    (*str).sector = GAME.p_setup.sectors.offset(sector as isize) as *mut sector_t;
     (*str).direction = saveg_read32();
     (*str).newspecial = saveg_read32();
     (*str).texture = saveg_read16();
@@ -551,7 +551,7 @@ unsafe extern "C" fn saveg_write_floormove_t(mut str: *mut floormove_t) {
     saveg_write_thinker_t(&raw mut (*str).thinker);
     saveg_write32((*str).type_0 as ::core::ffi::c_int);
     saveg_write32((*str).crush as ::core::ffi::c_int);
-    saveg_write32((*str).sector.offset_from(sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
+    saveg_write32((*str).sector.offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
     saveg_write32((*str).direction);
     saveg_write32((*str).newspecial);
     saveg_write16((*str).texture);
@@ -562,7 +562,7 @@ unsafe extern "C" fn saveg_read_plat_t(mut str: *mut plat_t) {
     let mut sector: ::core::ffi::c_int = 0;
     saveg_read_thinker_t(&raw mut (*str).thinker);
     sector = saveg_read32();
-    (*str).sector = sectors.offset(sector as isize) as *mut sector_t;
+    (*str).sector = GAME.p_setup.sectors.offset(sector as isize) as *mut sector_t;
     (*str).speed = saveg_read32() as fixed_t;
     (*str).low = saveg_read32() as fixed_t;
     (*str).high = saveg_read32() as fixed_t;
@@ -576,7 +576,7 @@ unsafe extern "C" fn saveg_read_plat_t(mut str: *mut plat_t) {
 }
 unsafe extern "C" fn saveg_write_plat_t(mut str: *mut plat_t) {
     saveg_write_thinker_t(&raw mut (*str).thinker);
-    saveg_write32((*str).sector.offset_from(sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
+    saveg_write32((*str).sector.offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
     saveg_write32((*str).speed as ::core::ffi::c_int);
     saveg_write32((*str).low as ::core::ffi::c_int);
     saveg_write32((*str).high as ::core::ffi::c_int);
@@ -592,7 +592,7 @@ unsafe extern "C" fn saveg_read_lightflash_t(mut str: *mut lightflash_t) {
     let mut sector: ::core::ffi::c_int = 0;
     saveg_read_thinker_t(&raw mut (*str).thinker);
     sector = saveg_read32();
-    (*str).sector = sectors.offset(sector as isize) as *mut sector_t;
+    (*str).sector = GAME.p_setup.sectors.offset(sector as isize) as *mut sector_t;
     (*str).count = saveg_read32();
     (*str).maxlight = saveg_read32();
     (*str).minlight = saveg_read32();
@@ -601,7 +601,7 @@ unsafe extern "C" fn saveg_read_lightflash_t(mut str: *mut lightflash_t) {
 }
 unsafe extern "C" fn saveg_write_lightflash_t(mut str: *mut lightflash_t) {
     saveg_write_thinker_t(&raw mut (*str).thinker);
-    saveg_write32((*str).sector.offset_from(sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
+    saveg_write32((*str).sector.offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
     saveg_write32((*str).count);
     saveg_write32((*str).maxlight);
     saveg_write32((*str).minlight);
@@ -612,7 +612,7 @@ unsafe extern "C" fn saveg_read_strobe_t(mut str: *mut strobe_t) {
     let mut sector: ::core::ffi::c_int = 0;
     saveg_read_thinker_t(&raw mut (*str).thinker);
     sector = saveg_read32();
-    (*str).sector = sectors.offset(sector as isize) as *mut sector_t;
+    (*str).sector = GAME.p_setup.sectors.offset(sector as isize) as *mut sector_t;
     (*str).count = saveg_read32();
     (*str).minlight = saveg_read32();
     (*str).maxlight = saveg_read32();
@@ -621,7 +621,7 @@ unsafe extern "C" fn saveg_read_strobe_t(mut str: *mut strobe_t) {
 }
 unsafe extern "C" fn saveg_write_strobe_t(mut str: *mut strobe_t) {
     saveg_write_thinker_t(&raw mut (*str).thinker);
-    saveg_write32((*str).sector.offset_from(sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
+    saveg_write32((*str).sector.offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
     saveg_write32((*str).count);
     saveg_write32((*str).minlight);
     saveg_write32((*str).maxlight);
@@ -632,14 +632,14 @@ unsafe extern "C" fn saveg_read_glow_t(mut str: *mut glow_t) {
     let mut sector: ::core::ffi::c_int = 0;
     saveg_read_thinker_t(&raw mut (*str).thinker);
     sector = saveg_read32();
-    (*str).sector = sectors.offset(sector as isize) as *mut sector_t;
+    (*str).sector = GAME.p_setup.sectors.offset(sector as isize) as *mut sector_t;
     (*str).minlight = saveg_read32();
     (*str).maxlight = saveg_read32();
     (*str).direction = saveg_read32();
 }
 unsafe extern "C" fn saveg_write_glow_t(mut str: *mut glow_t) {
     saveg_write_thinker_t(&raw mut (*str).thinker);
-    saveg_write32((*str).sector.offset_from(sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
+    saveg_write32((*str).sector.offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
     saveg_write32((*str).minlight);
     saveg_write32((*str).maxlight);
     saveg_write32((*str).direction);
@@ -786,8 +786,8 @@ pub unsafe extern "C" fn P_ArchiveWorld() {
     let mut li: *mut line_t = ::core::ptr::null_mut::<line_t>();
     let mut si: *mut side_t = ::core::ptr::null_mut::<side_t>();
     i = 0 as ::core::ffi::c_int;
-    sec = sectors;
-    while i < numsectors {
+    sec = GAME.p_setup.sectors;
+    while i < GAME.p_setup.numsectors {
         saveg_write16(((*sec).floorheight >> FRACBITS) as ::core::ffi::c_short);
         saveg_write16(((*sec).ceilingheight >> FRACBITS) as ::core::ffi::c_short);
         saveg_write16((*sec).floorpic);
@@ -800,14 +800,14 @@ pub unsafe extern "C" fn P_ArchiveWorld() {
     }
     i = 0 as ::core::ffi::c_int;
     li = lines;
-    while i < numlines {
+    while i < GAME.p_setup.numlines {
         saveg_write16((*li).flags);
         saveg_write16((*li).special);
         saveg_write16((*li).tag);
         j = 0 as ::core::ffi::c_int;
         while j < 2 as ::core::ffi::c_int {
             if !((*li).sidenum[j as usize] as ::core::ffi::c_int == -(1 as ::core::ffi::c_int)) {
-                si = sides.offset(
+                si = GAME.p_setup.sides.offset(
                     *(&raw mut (*li).sidenum as *mut ::core::ffi::c_short).offset(j as isize)
                         as isize,
                 ) as *mut side_t;
@@ -831,8 +831,8 @@ pub unsafe extern "C" fn P_UnArchiveWorld() {
     let mut li: *mut line_t = ::core::ptr::null_mut::<line_t>();
     let mut si: *mut side_t = ::core::ptr::null_mut::<side_t>();
     i = 0 as ::core::ffi::c_int;
-    sec = sectors;
-    while i < numsectors {
+    sec = GAME.p_setup.sectors;
+    while i < GAME.p_setup.numsectors {
         (*sec).floorheight = ((saveg_read16() as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*sec).ceilingheight = ((saveg_read16() as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*sec).floorpic = saveg_read16();
@@ -847,14 +847,14 @@ pub unsafe extern "C" fn P_UnArchiveWorld() {
     }
     i = 0 as ::core::ffi::c_int;
     li = lines;
-    while i < numlines {
+    while i < GAME.p_setup.numlines {
         (*li).flags = saveg_read16();
         (*li).special = saveg_read16();
         (*li).tag = saveg_read16();
         j = 0 as ::core::ffi::c_int;
         while j < 2 as ::core::ffi::c_int {
             if !((*li).sidenum[j as usize] as ::core::ffi::c_int == -(1 as ::core::ffi::c_int)) {
-                si = sides.offset(
+                si = GAME.p_setup.sides.offset(
                     *(&raw mut (*li).sidenum as *mut ::core::ffi::c_short).offset(j as isize)
                         as isize,
                 ) as *mut side_t;

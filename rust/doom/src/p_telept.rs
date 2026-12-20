@@ -2,7 +2,6 @@ use crate::types::*;
 use crate::src::doomstat::{gameversion};
 use crate::src::p_map::{P_TeleportMove};
 use crate::src::p_mobj::{P_MobjThinker, P_SpawnMobj};
-use crate::src::p_setup::{numsectors, sectors};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::game::GAME;
 #[no_mangle]
@@ -29,8 +28,8 @@ pub unsafe extern "C" fn EV_Teleport(
     }
     tag = (*line).tag as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
-    while i < numsectors {
-        if (*sectors.offset(i as isize)).tag as ::core::ffi::c_int == tag {
+    while i < GAME.p_setup.numsectors {
+        if (*GAME.p_setup.sectors.offset(i as isize)).tag as ::core::ffi::c_int == tag {
             thinker = GAME.p_tick.thinkercap.next as *mut thinker_t;
             thinker = GAME.p_tick.thinkercap.next as *mut thinker_t;
             while thinker != &raw mut GAME.p_tick.thinkercap {
@@ -47,7 +46,7 @@ pub unsafe extern "C" fn EV_Teleport(
                         != MT_TELEPORTMAN as ::core::ffi::c_int as ::core::ffi::c_uint)
                     {
                         sector = (*(*m).subsector).sector;
-                        if !(sector.offset_from(sectors) as ::core::ffi::c_long
+                        if !(sector.offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long
                             != i as ::core::ffi::c_long)
                         {
                             oldx = (*thing).x;

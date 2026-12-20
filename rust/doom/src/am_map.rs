@@ -3,7 +3,7 @@ use crate::src::g_game::{consoleplayer, deathmatch};
 use crate::src::m_cheat::{cht_CheckCheat};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::m_misc::{M_snprintf};
-use crate::src::p_setup::{bmaporgx, bmaporgy, lines, numlines, numsectors, numvertexes, sectors, vertexes};
+use crate::src::p_setup::{bmaporgx, bmaporgy, lines};
 use crate::src::st_stuff::{ST_Responder};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect};
 use crate::src::w_wad::{W_CacheLumpName, W_ReleaseLumpName};
@@ -177,16 +177,16 @@ pub unsafe extern "C" fn AM_findMinMaxBoundaries() {
     GAME.am_map.max_y = -INT_MAX as fixed_t;
     GAME.am_map.max_x = GAME.am_map.max_y;
     i = 0 as ::core::ffi::c_int;
-    while i < numvertexes {
-        if (*vertexes.offset(i as isize)).x < GAME.am_map.min_x {
-            GAME.am_map.min_x = (*vertexes.offset(i as isize)).x;
-        } else if (*vertexes.offset(i as isize)).x > GAME.am_map.max_x {
-            GAME.am_map.max_x = (*vertexes.offset(i as isize)).x;
+    while i < GAME.p_setup.numvertexes {
+        if (*GAME.p_setup.vertexes.offset(i as isize)).x < GAME.am_map.min_x {
+            GAME.am_map.min_x = (*GAME.p_setup.vertexes.offset(i as isize)).x;
+        } else if (*GAME.p_setup.vertexes.offset(i as isize)).x > GAME.am_map.max_x {
+            GAME.am_map.max_x = (*GAME.p_setup.vertexes.offset(i as isize)).x;
         }
-        if (*vertexes.offset(i as isize)).y < GAME.am_map.min_y {
-            GAME.am_map.min_y = (*vertexes.offset(i as isize)).y;
-        } else if (*vertexes.offset(i as isize)).y > GAME.am_map.max_y {
-            GAME.am_map.max_y = (*vertexes.offset(i as isize)).y;
+        if (*GAME.p_setup.vertexes.offset(i as isize)).y < GAME.am_map.min_y {
+            GAME.am_map.min_y = (*GAME.p_setup.vertexes.offset(i as isize)).y;
+        } else if (*GAME.p_setup.vertexes.offset(i as isize)).y > GAME.am_map.max_y {
+            GAME.am_map.max_y = (*GAME.p_setup.vertexes.offset(i as isize)).y;
         }
         i += 1;
     }
@@ -881,7 +881,7 @@ pub unsafe extern "C" fn AM_drawWalls() {
         b: mpoint_t { x: 0, y: 0 },
     };
     i = 0 as ::core::ffi::c_int;
-    while i < numlines {
+    while i < GAME.p_setup.numlines {
         l.a.x = (*(*lines.offset(i as isize)).v1).x;
         l.a.y = (*(*lines.offset(i as isize)).v1).y;
         l.b.x = (*(*lines.offset(i as isize)).v2).x;
@@ -1045,8 +1045,8 @@ pub unsafe extern "C" fn AM_drawThings(
     let mut i: ::core::ffi::c_int = 0;
     let mut t: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     i = 0 as ::core::ffi::c_int;
-    while i < numsectors {
-        t = (*sectors.offset(i as isize)).thinglist;
+    while i < GAME.p_setup.numsectors {
+        t = (*GAME.p_setup.sectors.offset(i as isize)).thinglist;
         while !t.is_null() {
             AM_drawLineCharacter(
                 &raw mut thintriangle_guy as *mut mline_t,

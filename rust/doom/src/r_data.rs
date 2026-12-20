@@ -2,7 +2,6 @@ use crate::types::*;
 use crate::src::i_system::{I_ConsoleStdout, I_Error};
 use crate::src::m_misc::{M_StringCopy};
 use crate::src::p_mobj::{P_MobjThinker};
-use crate::src::p_setup::{numsectors, numsides, sectors, sides};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_CheckNumForName, W_GetNumForName, W_LumpLength, W_LumpNameHash, W_ReleaseLumpName, lumpinfo};
 use crate::src::z_zone::{Z_ChangeTag2, Z_Free, Z_Malloc};
 use crate::src::game::GAME;
@@ -688,10 +687,10 @@ pub unsafe extern "C" fn R_PrecacheLevel() {
         GAME.r_data.numflats as size_t,
     );
     i = 0 as ::core::ffi::c_int;
-    while i < numsectors {
-        *flatpresent.offset((*sectors.offset(i as isize)).floorpic as isize) =
+    while i < GAME.p_setup.numsectors {
+        *flatpresent.offset((*GAME.p_setup.sectors.offset(i as isize)).floorpic as isize) =
             1 as ::core::ffi::c_char;
-        *flatpresent.offset((*sectors.offset(i as isize)).ceilingpic as isize) =
+        *flatpresent.offset((*GAME.p_setup.sectors.offset(i as isize)).ceilingpic as isize) =
             1 as ::core::ffi::c_char;
         i += 1;
     }
@@ -714,12 +713,12 @@ pub unsafe extern "C" fn R_PrecacheLevel() {
         GAME.r_data.numtextures as size_t,
     );
     i = 0 as ::core::ffi::c_int;
-    while i < numsides {
-        *texturepresent.offset((*sides.offset(i as isize)).toptexture as isize) =
+    while i < GAME.p_setup.numsides {
+        *texturepresent.offset((*GAME.p_setup.sides.offset(i as isize)).toptexture as isize) =
             1 as ::core::ffi::c_char;
-        *texturepresent.offset((*sides.offset(i as isize)).midtexture as isize) =
+        *texturepresent.offset((*GAME.p_setup.sides.offset(i as isize)).midtexture as isize) =
             1 as ::core::ffi::c_char;
-        *texturepresent.offset((*sides.offset(i as isize)).bottomtexture as isize) =
+        *texturepresent.offset((*GAME.p_setup.sides.offset(i as isize)).bottomtexture as isize) =
             1 as ::core::ffi::c_char;
         i += 1;
     }

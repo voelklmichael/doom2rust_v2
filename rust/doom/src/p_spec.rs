@@ -9,7 +9,7 @@ use crate::src::p_floor::{EV_BuildStairs, EV_DoFloor, T_MoveFloor};
 use crate::src::p_inter::{P_DamageMobj};
 use crate::src::p_lights::{EV_LightTurnOn, EV_StartLightStrobing, EV_TurnTagLightsOff, P_SpawnFireFlicker, P_SpawnGlowingLight, P_SpawnLightFlash, P_SpawnStrobeFlash};
 use crate::src::p_plats::{EV_DoPlat, EV_StopPlat};
-use crate::src::p_setup::{lines, numlines, numsectors, sectors, sides};
+use crate::src::p_setup::{lines};
 use crate::src::p_switch::{P_ChangeSwitchTexture};
 use crate::src::p_telept::{EV_Teleport};
 use crate::src::p_tick::{P_AddThinker};
@@ -171,8 +171,8 @@ pub unsafe extern "C" fn getSide(
     mut line: ::core::ffi::c_int,
     mut side: ::core::ffi::c_int,
 ) -> *mut side_t {
-    return sides.offset(
-        *(&raw mut (**(*sectors.offset(currentSector as isize))
+    return GAME.p_setup.sides.offset(
+        *(&raw mut (**(*GAME.p_setup.sectors.offset(currentSector as isize))
             .lines
             .offset(line as isize))
         .sidenum as *mut ::core::ffi::c_short)
@@ -185,8 +185,8 @@ pub unsafe extern "C" fn getSector(
     mut line: ::core::ffi::c_int,
     mut side: ::core::ffi::c_int,
 ) -> *mut sector_t {
-    return (*sides.offset(
-        (**(*sectors.offset(currentSector as isize))
+    return (*GAME.p_setup.sides.offset(
+        (**(*GAME.p_setup.sectors.offset(currentSector as isize))
             .lines
             .offset(line as isize))
         .sidenum[side as usize] as isize,
@@ -198,7 +198,7 @@ pub unsafe extern "C" fn twoSided(
     mut sector: ::core::ffi::c_int,
     mut line: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
-    return (**(*sectors.offset(sector as isize))
+    return (**(*GAME.p_setup.sectors.offset(sector as isize))
         .lines
         .offset(line as isize))
     .flags as ::core::ffi::c_int
@@ -348,8 +348,8 @@ pub unsafe extern "C" fn P_FindSectorFromLineTag(
 ) -> ::core::ffi::c_int {
     let mut i: ::core::ffi::c_int = 0;
     i = start + 1 as ::core::ffi::c_int;
-    while i < numsectors {
-        if (*sectors.offset(i as isize)).tag as ::core::ffi::c_int
+    while i < GAME.p_setup.numsectors {
+        if (*GAME.p_setup.sectors.offset(i as isize)).tag as ::core::ffi::c_int
             == (*line).tag as ::core::ffi::c_int
         {
             return i;
@@ -804,7 +804,7 @@ pub unsafe extern "C" fn P_UpdateSpecials() {
         line = GAME.p_spec.linespeciallist[i as usize];
         match (*line).special as ::core::ffi::c_int {
             48 => {
-                let ref mut fresh0 = (*sides
+                let ref mut fresh0 = (*GAME.p_setup.sides
                     .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                 .textureoffset;
                 *fresh0 += FRACUNIT;
@@ -820,21 +820,21 @@ pub unsafe extern "C" fn P_UpdateSpecials() {
             if GAME.p_switch.buttonlist[i as usize].btimer == 0 {
                 match GAME.p_switch.buttonlist[i as usize].where_0 as ::core::ffi::c_uint {
                     0 => {
-                        (*sides.offset(
+                        (*GAME.p_setup.sides.offset(
                             (*GAME.p_switch.buttonlist[i as usize].line).sidenum[0 as ::core::ffi::c_int as usize]
                                 as isize,
                         ))
                         .toptexture = GAME.p_switch.buttonlist[i as usize].btexture as ::core::ffi::c_short;
                     }
                     1 => {
-                        (*sides.offset(
+                        (*GAME.p_setup.sides.offset(
                             (*GAME.p_switch.buttonlist[i as usize].line).sidenum[0 as ::core::ffi::c_int as usize]
                                 as isize,
                         ))
                         .midtexture = GAME.p_switch.buttonlist[i as usize].btexture as ::core::ffi::c_short;
                     }
                     2 => {
-                        (*sides.offset(
+                        (*GAME.p_setup.sides.offset(
                             (*GAME.p_switch.buttonlist[i as usize].line).sidenum[0 as ::core::ffi::c_int as usize]
                                 as isize,
                         ))
@@ -918,7 +918,7 @@ pub unsafe extern "C" fn EV_DoDonut(mut line: *mut line_t) -> ::core::ffi::c_int
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        s1 = sectors.offset(secnum as isize) as *mut sector_t;
+        s1 = GAME.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
         if !(*s1).specialdata.is_null() {
             continue;
         }
@@ -1009,9 +1009,9 @@ pub unsafe extern "C" fn P_SpawnSpecials() {
     } else {
         GAME.p_spec.levelTimer = false_0 as boolean;
     }
-    sector = sectors;
+    sector = GAME.p_setup.sectors;
     i = 0 as ::core::ffi::c_int;
-    while i < numsectors {
+    while i < GAME.p_setup.numsectors {
         if !((*sector).special == 0) {
             match (*sector).special as ::core::ffi::c_int {
                 1 => {
@@ -1056,7 +1056,7 @@ pub unsafe extern "C" fn P_SpawnSpecials() {
     }
     GAME.p_spec.numlinespecials = 0 as ::core::ffi::c_short;
     i = 0 as ::core::ffi::c_int;
-    while i < numlines {
+    while i < GAME.p_setup.numlines {
         match (*lines.offset(i as isize)).special as ::core::ffi::c_int {
             48 => {
                 if GAME.p_spec.numlinespecials as ::core::ffi::c_int >= MAXLINEANIMS {

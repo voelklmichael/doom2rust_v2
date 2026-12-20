@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::p_map::{P_ChangeSector};
-use crate::src::p_setup::{sectors};
 use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestCeilingSurrounding, P_FindLowestFloorSurrounding, P_FindNextHighestFloor, P_FindSectorFromLineTag, getSector, getSide, twoSided};
 use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
 use crate::src::s_sound::{S_StartSound};
@@ -173,7 +172,7 @@ pub unsafe extern "C" fn EV_DoFloor(
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = sectors.offset(secnum as isize) as *mut sector_t;
+        sec = GAME.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
         if !(*sec).specialdata.is_null() {
             continue;
         }
@@ -312,7 +311,7 @@ pub unsafe extern "C" fn EV_DoFloor(
                     if twoSided(secnum, i) != 0 {
                         if (*getSide(secnum, i, 0 as ::core::ffi::c_int))
                             .sector
-                            .offset_from(sectors) as ::core::ffi::c_long
+                            .offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long
                             == secnum as ::core::ffi::c_long
                         {
                             sec = getSector(secnum, i, 1 as ::core::ffi::c_int);
@@ -382,7 +381,7 @@ pub unsafe extern "C" fn EV_BuildStairs(
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = sectors.offset(secnum as isize) as *mut sector_t;
+        sec = GAME.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
         if !(*sec).specialdata.is_null() {
             continue;
         }
@@ -426,11 +425,11 @@ pub unsafe extern "C" fn EV_BuildStairs(
                 {
                     tsec = (**(*sec).lines.offset(i as isize)).frontsector;
                     newsecnum =
-                        tsec.offset_from(sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
+                        tsec.offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
                     if !(secnum != newsecnum) {
                         tsec = (**(*sec).lines.offset(i as isize)).backsector;
                         newsecnum =
-                            tsec.offset_from(sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
+                            tsec.offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
                         if !((*tsec).floorpic as ::core::ffi::c_int != texture) {
                             height += stairsize as ::core::ffi::c_int;
                             if (*tsec).specialdata.is_null() {

@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::p_floor::{T_MovePlane};
-use crate::src::p_setup::{sectors};
 use crate::src::p_spec::{P_FindHighestCeilingSurrounding, P_FindSectorFromLineTag};
 use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
 use crate::src::s_sound::{S_StartSound};
@@ -152,7 +151,7 @@ pub unsafe extern "C" fn EV_DoCeiling(
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = sectors.offset(secnum as isize) as *mut sector_t;
+        sec = GAME.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
         if !(*sec).specialdata.is_null() {
             continue;
         }

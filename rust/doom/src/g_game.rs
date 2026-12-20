@@ -15,7 +15,7 @@ use crate::src::p_inter::{maxammo};
 use crate::src::p_map::{P_CheckPosition};
 use crate::src::p_mobj::{P_RemoveMobj, P_SpawnMobj, P_SpawnPlayer};
 use crate::src::p_saveg::{P_ArchivePlayers, P_ArchiveSpecials, P_ArchiveThinkers, P_ArchiveWorld, P_ReadSaveGameEOF, P_ReadSaveGameHeader, P_SaveGameFile, P_TempSaveGameFile, P_UnArchivePlayers, P_UnArchiveSpecials, P_UnArchiveThinkers, P_UnArchiveWorld, P_WriteSaveGameEOF, P_WriteSaveGameHeader};
-use crate::src::p_setup::{P_SetupLevel, deathmatch_p, deathmatchstarts, playerstarts};
+use crate::src::p_setup::{P_SetupLevel, playerstarts};
 use crate::src::p_tick::{P_Ticker};
 use crate::src::r_data::{R_FlatNumForName, R_TextureNumForName};
 use crate::src::r_draw::{R_FillBackScreen};
@@ -996,7 +996,7 @@ pub unsafe extern "C" fn G_DeathMatchSpawnPlayer(mut playernum: ::core::ffi::c_i
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut selections: ::core::ffi::c_int = 0;
-    selections = deathmatch_p.offset_from(&raw mut deathmatchstarts as *mut mapthing_t)
+    selections = GAME.p_setup.deathmatch_p.offset_from(&raw mut GAME.p_setup.deathmatchstarts as *mut mapthing_t)
         as ::core::ffi::c_long as ::core::ffi::c_int;
     if selections < 4 as ::core::ffi::c_int {
         I_Error(
@@ -1010,13 +1010,13 @@ pub unsafe extern "C" fn G_DeathMatchSpawnPlayer(mut playernum: ::core::ffi::c_i
         i = P_Random() % selections;
         if G_CheckSpot(
             playernum,
-            (&raw mut deathmatchstarts as *mut mapthing_t).offset(i as isize) as *mut mapthing_t,
+            (&raw mut GAME.p_setup.deathmatchstarts as *mut mapthing_t).offset(i as isize) as *mut mapthing_t,
         ) != 0
         {
-            deathmatchstarts[i as usize].type_0 =
+            GAME.p_setup.deathmatchstarts[i as usize].type_0 =
                 (playernum + 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
             P_SpawnPlayer(
-                (&raw mut deathmatchstarts as *mut mapthing_t).offset(i as isize)
+                (&raw mut GAME.p_setup.deathmatchstarts as *mut mapthing_t).offset(i as isize)
                     as *mut mapthing_t,
             );
             return;

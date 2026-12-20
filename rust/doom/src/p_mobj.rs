@@ -10,7 +10,7 @@ use crate::src::m_random::{P_Random};
 use crate::src::p_map::{P_AimLineAttack, P_CheckPosition, P_SlideMove, P_TryMove};
 use crate::src::p_maputl::{P_AproxDistance, P_SetThingPosition, P_UnsetThingPosition};
 use crate::src::p_pspr::{P_SetupPsprites};
-use crate::src::p_setup::{deathmatch_p, deathmatchstarts, playerstarts};
+use crate::src::p_setup::{playerstarts};
 use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
 use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound, S_StopSound};
@@ -545,16 +545,16 @@ pub unsafe extern "C" fn P_SpawnMapThing(mut mthing: *mut mapthing_t) {
     let mut y: fixed_t = 0;
     let mut z: fixed_t = 0;
     if (*mthing).type_0 as ::core::ffi::c_int == 11 as ::core::ffi::c_int {
-        if deathmatch_p
-            < (&raw mut deathmatchstarts as *mut mapthing_t)
+        if GAME.p_setup.deathmatch_p
+            < (&raw mut GAME.p_setup.deathmatchstarts as *mut mapthing_t)
                 .offset(10 as ::core::ffi::c_int as isize) as *mut mapthing_t
         {
             memcpy(
-                deathmatch_p as *mut ::core::ffi::c_void,
+                GAME.p_setup.deathmatch_p as *mut ::core::ffi::c_void,
                 mthing as *const ::core::ffi::c_void,
                 ::core::mem::size_of::<mapthing_t>() as size_t,
             );
-            deathmatch_p = deathmatch_p.offset(1);
+            GAME.p_setup.deathmatch_p = GAME.p_setup.deathmatch_p.offset(1);
         }
         return;
     }

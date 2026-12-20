@@ -1,7 +1,6 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::p_setup::{nodes, numnodes, numsectors, numsubsectors, rejectmatrix, sectors, segs, subsectors};
 use crate::src::r_main::{validcount};
 use crate::src::game::GAME;
 #[no_mangle]
@@ -84,17 +83,17 @@ pub unsafe extern "C" fn P_CrossSubsector(mut num: ::core::ffi::c_int) -> boolea
     let mut v2: *mut vertex_t = ::core::ptr::null_mut::<vertex_t>();
     let mut frac: fixed_t = 0;
     let mut slope: fixed_t = 0;
-    if num >= numsubsectors {
+    if num >= GAME.p_setup.numsubsectors {
         I_Error(
             b"P_CrossSubsector: ss %i with numss = %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,
             num,
-            numsubsectors,
+            GAME.p_setup.numsubsectors,
         );
     }
-    sub = subsectors.offset(num as isize) as *mut subsector_t;
+    sub = GAME.p_setup.subsectors.offset(num as isize) as *mut subsector_t;
     count = (*sub).numlines as ::core::ffi::c_int;
-    seg = segs.offset((*sub).firstline as isize) as *mut seg_t;
+    seg = GAME.p_setup.segs.offset((*sub).firstline as isize) as *mut seg_t;
     while count != 0 {
         line = (*seg).linedef;
         if !((*line).validcount == validcount) {
@@ -171,7 +170,7 @@ pub unsafe extern "C" fn P_CrossBSPNode(mut bspnum: ::core::ffi::c_int) -> boole
             return P_CrossSubsector(bspnum & !NF_SUBSECTOR);
         }
     }
-    bsp = nodes.offset(bspnum as isize) as *mut node_t;
+    bsp = GAME.p_setup.nodes.offset(bspnum as isize) as *mut node_t;
     side = P_DivlineSide(GAME.p_sight.strace.x, GAME.p_sight.strace.y, bsp as *mut divline_t);
     if side == 2 as ::core::ffi::c_int {
         side = 0 as ::core::ffi::c_int;
@@ -194,13 +193,13 @@ pub unsafe extern "C" fn P_CheckSight(mut t1: *mut mobj_t, mut t2: *mut mobj_t) 
     let mut bytenum: ::core::ffi::c_int = 0;
     let mut bitnum: ::core::ffi::c_int = 0;
     s1 =
-        (*(*t1).subsector).sector.offset_from(sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
+        (*(*t1).subsector).sector.offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
     s2 =
-        (*(*t2).subsector).sector.offset_from(sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
-    pnum = s1 * numsectors + s2;
+        (*(*t2).subsector).sector.offset_from(GAME.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
+    pnum = s1 * GAME.p_setup.numsectors + s2;
     bytenum = pnum >> 3 as ::core::ffi::c_int;
     bitnum = (1 as ::core::ffi::c_int) << (pnum & 7 as ::core::ffi::c_int);
-    if *rejectmatrix.offset(bytenum as isize) as ::core::ffi::c_int & bitnum != 0 {
+    if *GAME.p_setup.rejectmatrix.offset(bytenum as isize) as ::core::ffi::c_int & bitnum != 0 {
         GAME.p_sight.sightcounts[0 as ::core::ffi::c_int as usize] += 1;
         return false_0 as boolean;
     }
@@ -215,7 +214,7 @@ pub unsafe extern "C" fn P_CheckSight(mut t1: *mut mobj_t, mut t2: *mut mobj_t) 
     GAME.p_sight.t2y = (*t2).y;
     GAME.p_sight.strace.dx = (*t2).x - (*t1).x;
     GAME.p_sight.strace.dy = (*t2).y - (*t1).y;
-    return P_CrossBSPNode(numnodes - 1 as ::core::ffi::c_int);
+    return P_CrossBSPNode(GAME.p_setup.numnodes - 1 as ::core::ffi::c_int);
 }
 
 pub struct PSightState {

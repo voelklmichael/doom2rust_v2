@@ -11,7 +11,7 @@ use crate::src::p_map::{P_AimLineAttack, P_CheckPosition, P_LineAttack, P_Radius
 use crate::src::p_maputl::{P_AproxDistance, P_BlockThingsIterator, P_LineOpening, P_SetThingPosition, P_UnsetThingPosition, openrange};
 use crate::src::p_mobj::{P_MobjThinker, P_RemoveMobj, P_SetMobjState, P_SpawnMissile, P_SpawnMobj, P_SpawnPuff, P_SubstNullMobj};
 use crate::src::p_pspr::{A_ReFire};
-use crate::src::p_setup::{bmaporgx, bmaporgy, sides};
+use crate::src::p_setup::{bmaporgx, bmaporgy};
 use crate::src::p_sight::{P_CheckSight};
 use crate::src::p_switch::{P_UseSpecialLine};
 use crate::src::r_main::{R_PointToAngle2, validcount};
@@ -42,15 +42,15 @@ pub unsafe extern "C" fn P_RecursiveSound(
         if !((*check).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
             P_LineOpening(check);
             if !(openrange <= 0 as ::core::ffi::c_int) {
-                if (*sides.offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize))
+                if (*GAME.p_setup.sides.offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                     .sector
                     == sec
                 {
-                    other = (*sides
+                    other = (*GAME.p_setup.sides
                         .offset((*check).sidenum[1 as ::core::ffi::c_int as usize] as isize))
                     .sector;
                 } else {
-                    other = (*sides
+                    other = (*GAME.p_setup.sides
                         .offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                     .sector;
                 }
