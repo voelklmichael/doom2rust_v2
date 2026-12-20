@@ -1,5 +1,5 @@
 use crate::types::*;
-use crate::src::r_draw::{R_VideoErase, viewheight, viewwidth, viewwindowx, viewwindowy};
+use crate::src::r_draw::{R_VideoErase};
 use crate::src::v_video::{V_DrawPatchDirect};
 use crate::src::game::GAME;
 extern "C" {
@@ -129,19 +129,19 @@ pub unsafe extern "C" fn HUlib_eraseTextLine(mut l: *mut hu_textline_t) {
     let mut lh: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
     let mut yoffset: ::core::ffi::c_int = 0;
-    if GAME.am_map.automapactive == 0 && viewwindowx != 0 && (*l).needsupdate != 0 {
+    if GAME.am_map.automapactive == 0 && GAME.r_draw.viewwindowx != 0 && (*l).needsupdate != 0 {
         lh = (**(*l).f.offset(0 as ::core::ffi::c_int as isize)).height as ::core::ffi::c_int
             + 1 as ::core::ffi::c_int;
         y = (*l).y;
         yoffset = y * SCREENWIDTH;
         while y < (*l).y + lh {
-            if y < viewwindowy || y >= viewwindowy + viewheight {
+            if y < GAME.r_draw.viewwindowy || y >= GAME.r_draw.viewwindowy + GAME.r_draw.viewheight {
                 R_VideoErase(yoffset as ::core::ffi::c_uint, SCREENWIDTH);
             } else {
-                R_VideoErase(yoffset as ::core::ffi::c_uint, viewwindowx);
+                R_VideoErase(yoffset as ::core::ffi::c_uint, GAME.r_draw.viewwindowx);
                 R_VideoErase(
-                    (yoffset + viewwindowx + viewwidth) as ::core::ffi::c_uint,
-                    viewwindowx,
+                    (yoffset + GAME.r_draw.viewwindowx + GAME.r_draw.viewwidth) as ::core::ffi::c_uint,
+                    GAME.r_draw.viewwindowx,
                 );
             }
             y += 1;

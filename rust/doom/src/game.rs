@@ -46,6 +46,7 @@ use crate::src::d_loop::DLoopState;
 use crate::src::p_map::PMapState;
 use crate::src::r_things::RThingsState;
 use crate::src::am_map::AmMapState;
+use crate::src::r_draw::RDrawState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -94,6 +95,7 @@ pub struct GameState {
     pub p_map: PMapState,
     pub r_things: RThingsState,
     pub am_map: AmMapState,
+    pub r_draw: RDrawState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -144,6 +146,7 @@ impl GameState {
             p_map: PMapState::new(),
             r_things: RThingsState::new(),
             am_map: AmMapState::new(),
+            r_draw: RDrawState::new(),
         }
     }
 }

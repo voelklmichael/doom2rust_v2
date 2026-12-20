@@ -22,7 +22,7 @@ use crate::src::m_menu::{M_Drawer, M_Init, M_Responder};
 use crate::src::m_misc::{M_StringCopy, M_StringEndsWith, M_snprintf};
 use crate::src::p_saveg::{P_SaveGameFile};
 use crate::src::p_setup::{P_Init};
-use crate::src::r_draw::{R_DrawViewBorder, R_FillBackScreen, scaledviewwidth, viewheight, viewwindowx, viewwindowy};
+use crate::src::r_draw::{R_DrawViewBorder, R_FillBackScreen};
 use crate::src::r_main::{R_ExecuteSetViewSize, R_Init, R_RenderPlayerView, setsizeneeded};
 use crate::src::s_sound::{S_Init, S_StartMusic, S_UpdateSounds, musicVolume, sfxVolume, snd_channels};
 use crate::src::st_stuff::{ST_Drawer, ST_Init};
@@ -179,18 +179,18 @@ pub unsafe extern "C" fn D_Display() {
                 if GAME.am_map.automapactive != 0 {
                     AM_Drawer();
                 }
-                if wipe != 0 || viewheight != 200 as ::core::ffi::c_int && fullscreen != 0 {
+                if wipe != 0 || GAME.r_draw.viewheight != 200 as ::core::ffi::c_int && fullscreen != 0 {
                     redrawsbar = true_0 as boolean;
                 }
                 if inhelpscreensstate != 0 && GAME.m_menu.inhelpscreens == 0 {
                     redrawsbar = true_0 as boolean;
                 }
                 ST_Drawer(
-                    (viewheight == 200 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean,
+                    (GAME.r_draw.viewheight == 200 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean,
                     redrawsbar,
                 );
                 fullscreen =
-                    (viewheight == 200 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
+                    (GAME.r_draw.viewheight == 200 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
             }
         }
         1 => {
@@ -235,7 +235,7 @@ pub unsafe extern "C" fn D_Display() {
     }
     if gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && GAME.am_map.automapactive == 0
-        && scaledviewwidth != 320 as ::core::ffi::c_int
+        && GAME.r_draw.scaledviewwidth != 320 as ::core::ffi::c_int
     {
         if GAME.m_menu.menuactive != 0 || menuactivestate != 0 || viewactivestate == 0 {
             borderdrawcount = 3 as ::core::ffi::c_int;
@@ -257,10 +257,10 @@ pub unsafe extern "C" fn D_Display() {
         if GAME.am_map.automapactive != 0 {
             y = 4 as ::core::ffi::c_int;
         } else {
-            y = viewwindowy + 4 as ::core::ffi::c_int;
+            y = GAME.r_draw.viewwindowy + 4 as ::core::ffi::c_int;
         }
         V_DrawPatchDirect(
-            viewwindowx + (scaledviewwidth - 68 as ::core::ffi::c_int) / 2 as ::core::ffi::c_int,
+            GAME.r_draw.viewwindowx + (GAME.r_draw.scaledviewwidth - 68 as ::core::ffi::c_int) / 2 as ::core::ffi::c_int,
             y,
             W_CacheLumpName(
                 b"M_PAUSE\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
