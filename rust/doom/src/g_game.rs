@@ -23,7 +23,6 @@ use crate::src::r_main::{R_ExecuteSetViewSize, R_PointInSubsector, setsizeneeded
 use crate::src::s_sound::{S_PauseSound, S_ResumeSound, S_StartSound};
 use crate::src::st_stuff::{ST_Responder, ST_Ticker};
 use crate::src::statdump::{StatCopy};
-use crate::src::tables::{finecosine, finesine, finetangent};
 use crate::src::v_video::{V_ScreenShot};
 use crate::src::w_wad::{W_CacheLumpName, W_CheckNumForName, W_ReleaseLumpName};
 use crate::src::wi_stuff::{WI_End, WI_Start, WI_Ticker};
@@ -1164,24 +1163,24 @@ pub unsafe extern "C" fn G_CheckSpot(
         * ((*mthing).angle as ::core::ffi::c_int / 45 as ::core::ffi::c_int);
     match an {
         4096 => {
-            xa = finetangent[2048 as ::core::ffi::c_int as usize];
-            ya = finetangent[0 as ::core::ffi::c_int as usize];
+            xa = GAME.tables.finetangent[2048 as ::core::ffi::c_int as usize];
+            ya = GAME.tables.finetangent[0 as ::core::ffi::c_int as usize];
         }
         5120 => {
-            xa = finetangent[3072 as ::core::ffi::c_int as usize];
-            ya = finetangent[1024 as ::core::ffi::c_int as usize];
+            xa = GAME.tables.finetangent[3072 as ::core::ffi::c_int as usize];
+            ya = GAME.tables.finetangent[1024 as ::core::ffi::c_int as usize];
         }
         6144 => {
-            xa = finesine[0 as ::core::ffi::c_int as usize];
-            ya = finetangent[2048 as ::core::ffi::c_int as usize];
+            xa = GAME.tables.finesine[0 as ::core::ffi::c_int as usize];
+            ya = GAME.tables.finetangent[2048 as ::core::ffi::c_int as usize];
         }
         7168 => {
-            xa = finesine[1024 as ::core::ffi::c_int as usize];
-            ya = finetangent[3072 as ::core::ffi::c_int as usize];
+            xa = GAME.tables.finesine[1024 as ::core::ffi::c_int as usize];
+            ya = GAME.tables.finetangent[3072 as ::core::ffi::c_int as usize];
         }
         0 | 1024 | 2048 | 3072 => {
-            xa = *finecosine.offset(an as isize);
-            ya = finesine[an as usize];
+            xa = *GAME.tables.finecosine.offset(an as isize);
+            ya = GAME.tables.finesine[an as usize];
         }
         _ => {
             I_Error(

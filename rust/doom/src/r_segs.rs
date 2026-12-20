@@ -5,7 +5,6 @@ use crate::src::r_data::{R_GetColumn};
 use crate::src::r_main::{R_PointToDist, R_ScaleFromGlobalAngle, centeryfrac, colfunc, extralight, fixedcolormap, scalelight, viewangle, viewz, xtoviewangle};
 use crate::src::r_plane::{R_CheckPlane};
 use crate::src::r_things::{R_DrawMaskedColumn};
-use crate::src::tables::{finesine, finetangent};
 use crate::types::{
     ANG180,
     ANG90,
@@ -178,7 +177,7 @@ pub unsafe extern "C" fn R_RenderSegLoop() {
         }
         if GAME.r_segs.segtextured != 0 {
             angle = GAME.r_segs.rw_centerangle.wrapping_add(xtoviewangle[GAME.r_segs.rw_x as usize]) >> ANGLETOFINESHIFT;
-            texturecolumn = GAME.r_segs.rw_offset - FixedMul(finetangent[angle as usize], GAME.r_segs.rw_distance);
+            texturecolumn = GAME.r_segs.rw_offset - FixedMul(GAME.tables.finetangent[angle as usize], GAME.r_segs.rw_distance);
             texturecolumn >>= FRACBITS;
             index = (GAME.r_segs.rw_scale >> LIGHTSCALESHIFT) as ::core::ffi::c_uint;
             if index >= MAXLIGHTSCALE as ::core::ffi::c_uint {
@@ -286,7 +285,7 @@ pub unsafe extern "C" fn R_StoreWallRange(
     }
     distangle = (ANG90 as angle_t).wrapping_sub(offsetangle);
     hyp = R_PointToDist((*(*curline).v1).x, (*(*curline).v1).y);
-    sineval = finesine[(distangle >> ANGLETOFINESHIFT) as usize];
+    sineval = GAME.tables.finesine[(distangle >> ANGLETOFINESHIFT) as usize];
     GAME.r_segs.rw_distance = FixedMul(hyp, sineval);
     GAME.r_segs.rw_x = start;
     (*GAME.r_bsp.ds_p).x1 = GAME.r_segs.rw_x;
@@ -425,7 +424,7 @@ pub unsafe extern "C" fn R_StoreWallRange(
         if offsetangle > ANG90 as angle_t {
             offsetangle = ANG90 as angle_t;
         }
-        sineval = finesine[(offsetangle >> ANGLETOFINESHIFT) as usize];
+        sineval = GAME.tables.finesine[(offsetangle >> ANGLETOFINESHIFT) as usize];
         GAME.r_segs.rw_offset = FixedMul(hyp, sineval);
         if GAME.r_segs.rw_normalangle.wrapping_sub(GAME.r_segs.rw_angle1 as angle_t) < ANG180 {
             GAME.r_segs.rw_offset = -GAME.r_segs.rw_offset;

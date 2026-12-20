@@ -3,7 +3,6 @@ use crate::src::doomgeneric_headless::{DG_DrawFrame, DG_SetWindowTitle};
 use crate::src::i_input::{I_GetEvent};
 use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs, myargv};
-use crate::src::tables::{gammatable};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::GAME;
 extern "C" {
@@ -342,19 +341,19 @@ pub unsafe extern "C" fn I_SetPalette(mut palette: *mut byte) {
         let mut rhs = {
             let fresh0 = palette;
             palette = palette.offset(1);
-            gammatable[GAME.i_video.usegamma as usize][*fresh0 as usize] as uint32_t
+            GAME.tables.gammatable[GAME.i_video.usegamma as usize][*fresh0 as usize] as uint32_t
         } as uint32_t;
         GAME.i_video.colors[i as usize].set_r(rhs);
         let mut rhs_0 = {
             let fresh1 = palette;
             palette = palette.offset(1);
-            gammatable[GAME.i_video.usegamma as usize][*fresh1 as usize] as uint32_t
+            GAME.tables.gammatable[GAME.i_video.usegamma as usize][*fresh1 as usize] as uint32_t
         } as uint32_t;
         GAME.i_video.colors[i as usize].set_g(rhs_0);
         let mut rhs_1 = {
             let fresh2 = palette;
             palette = palette.offset(1);
-            gammatable[GAME.i_video.usegamma as usize][*fresh2 as usize] as uint32_t
+            GAME.tables.gammatable[GAME.i_video.usegamma as usize][*fresh2 as usize] as uint32_t
         } as uint32_t;
         GAME.i_video.colors[i as usize].set_b(rhs_1);
         i += 1;

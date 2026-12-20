@@ -55,6 +55,7 @@ use crate::src::i_video::IVideoState;
 use crate::src::r_data::RDataState;
 use crate::src::v_video::VVideoState;
 use crate::src::p_mobj::PMobjState;
+use crate::src::tables::TablesState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -112,6 +113,7 @@ pub struct GameState {
     pub r_data: RDataState,
     pub v_video: VVideoState,
     pub p_mobj: PMobjState,
+    pub tables: TablesState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -171,6 +173,7 @@ impl GameState {
             r_data: RDataState::new(),
             v_video: VVideoState::new(),
             p_mobj: PMobjState::new(),
+            tables: TablesState::new(),
         }
     }
 }

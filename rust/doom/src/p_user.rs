@@ -7,7 +7,6 @@ use crate::src::p_pspr::{P_MovePsprites};
 use crate::src::p_spec::{P_PlayerInSpecialSector};
 use crate::src::p_tick::{leveltime};
 use crate::src::r_main::{R_PointToAngle2};
-use crate::src::tables::{finecosine, finesine};
 use crate::src::game::GAME;
 #[no_mangle]
 pub unsafe extern "C" fn P_Thrust(
@@ -16,8 +15,8 @@ pub unsafe extern "C" fn P_Thrust(
     mut move_0: fixed_t,
 ) {
     angle >>= ANGLETOFINESHIFT;
-    (*(*player).mo).momx += FixedMul(move_0, *finecosine.offset(angle as isize));
-    (*(*player).mo).momy += FixedMul(move_0, finesine[angle as usize]);
+    (*(*player).mo).momx += FixedMul(move_0, *GAME.tables.finecosine.offset(angle as isize));
+    (*(*player).mo).momy += FixedMul(move_0, GAME.tables.finesine[angle as usize]);
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_CalcHeight(mut player: *mut player_t) {
@@ -41,7 +40,7 @@ pub unsafe extern "C" fn P_CalcHeight(mut player: *mut player_t) {
         return;
     }
     angle = FINEANGLES / 20 as ::core::ffi::c_int * leveltime & FINEMASK;
-    bob = FixedMul((*player).bob / 2 as fixed_t, finesine[angle as usize]);
+    bob = FixedMul((*player).bob / 2 as fixed_t, GAME.tables.finesine[angle as usize]);
     if (*player).playerstate as ::core::ffi::c_uint
         == PST_LIVE as ::core::ffi::c_int as ::core::ffi::c_uint
     {

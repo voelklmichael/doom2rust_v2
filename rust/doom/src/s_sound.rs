@@ -6,7 +6,6 @@ use crate::src::i_system::{I_AtExit, I_Error};
 use crate::src::m_fixed::{FixedMul};
 use crate::src::m_misc::{M_snprintf};
 use crate::src::r_main::{R_PointToAngle2};
-use crate::src::tables::{finesine};
 use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, W_LumpLength, W_ReleaseLumpNum};
 use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::GAME;
@@ -196,7 +195,7 @@ unsafe extern "C" fn S_AdjustSoundParams(
         angle = angle.wrapping_add((0xffffffff as angle_t).wrapping_sub((*listener).angle));
     }
     angle >>= ANGLETOFINESHIFT;
-    *sep = (128 as fixed_t - (FixedMul(S_STEREO_SWING, finesine[angle as usize]) >> FRACBITS))
+    *sep = (128 as fixed_t - (FixedMul(S_STEREO_SWING, GAME.tables.finesine[angle as usize]) >> FRACBITS))
         as ::core::ffi::c_int;
     if approx_dist < S_CLOSE_DIST {
         *vol = snd_SfxVolume;

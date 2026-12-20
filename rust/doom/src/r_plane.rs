@@ -3,7 +3,6 @@ use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::r_data::{R_GetColumn};
 use crate::src::r_main::{centerxfrac, colfunc, detailshift, extralight, fixedcolormap, spanfunc, viewangle, viewx, viewy, viewz, xtoviewangle, zlight};
-use crate::src::tables::{finecosine, finesine};
 use crate::src::w_wad::{W_CacheLumpNum, W_ReleaseLumpNum};
 use crate::src::game::GAME;
 extern "C" {
@@ -50,8 +49,8 @@ pub unsafe extern "C" fn R_MapPlane(
     }
     length = FixedMul(distance, GAME.r_plane.distscale[x1 as usize]);
     angle = viewangle.wrapping_add(xtoviewangle[x1 as usize]) >> ANGLETOFINESHIFT;
-    GAME.r_draw.ds_xfrac = viewx + FixedMul(*finecosine.offset(angle as isize), length);
-    GAME.r_draw.ds_yfrac = -viewy - FixedMul(finesine[angle as usize], length);
+    GAME.r_draw.ds_xfrac = viewx + FixedMul(*GAME.tables.finecosine.offset(angle as isize), length);
+    GAME.r_draw.ds_yfrac = -viewy - FixedMul(GAME.tables.finesine[angle as usize], length);
     if !fixedcolormap.is_null() {
         GAME.r_draw.ds_colormap = fixedcolormap;
     } else {
@@ -84,8 +83,8 @@ pub unsafe extern "C" fn R_ClearPlanes() {
         ::core::mem::size_of::<[fixed_t; 200]>() as size_t,
     );
     angle = viewangle.wrapping_sub(ANG90 as angle_t) >> ANGLETOFINESHIFT;
-    GAME.r_plane.basexscale = FixedDiv(*finecosine.offset(angle as isize), centerxfrac);
-    GAME.r_plane.baseyscale = -FixedDiv(finesine[angle as usize], centerxfrac);
+    GAME.r_plane.basexscale = FixedDiv(*GAME.tables.finecosine.offset(angle as isize), centerxfrac);
+    GAME.r_plane.baseyscale = -FixedDiv(GAME.tables.finesine[angle as usize], centerxfrac);
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_FindPlane(

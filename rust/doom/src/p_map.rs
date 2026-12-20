@@ -15,7 +15,6 @@ use crate::src::p_switch::{P_UseSpecialLine};
 use crate::src::p_tick::{leveltime};
 use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2, validcount};
 use crate::src::s_sound::{S_StartSound};
-use crate::src::tables::{finecosine, finesine};
 use crate::src::game::GAME;
 extern "C" {
     static mut stderr: *mut FILE;
@@ -445,9 +444,9 @@ pub unsafe extern "C" fn P_HitSlideLine(mut ld: *mut line_t) {
     lineangle >>= ANGLETOFINESHIFT;
     deltaangle >>= ANGLETOFINESHIFT;
     movelen = P_AproxDistance(GAME.p_map.tmxmove, GAME.p_map.tmymove);
-    newlen = FixedMul(movelen, *finecosine.offset(deltaangle as isize));
-    GAME.p_map.tmxmove = FixedMul(newlen, *finecosine.offset(lineangle as isize));
-    GAME.p_map.tmymove = FixedMul(newlen, finesine[lineangle as usize]);
+    newlen = FixedMul(movelen, *GAME.tables.finecosine.offset(deltaangle as isize));
+    GAME.p_map.tmxmove = FixedMul(newlen, *GAME.tables.finecosine.offset(lineangle as isize));
+    GAME.p_map.tmymove = FixedMul(newlen, GAME.tables.finesine[lineangle as usize]);
 }
 #[no_mangle]
 pub unsafe extern "C" fn PTR_SlideTraverse(mut in_0: *mut intercept_t) -> boolean {
@@ -760,8 +759,8 @@ pub unsafe extern "C" fn P_AimLineAttack(
     t1 = P_SubstNullMobj(t1);
     angle >>= ANGLETOFINESHIFT;
     GAME.p_map.shootthing = t1;
-    x2 = (*t1).x + (distance >> FRACBITS) * *finecosine.offset(angle as isize);
-    y2 = (*t1).y + (distance >> FRACBITS) * finesine[angle as usize];
+    x2 = (*t1).x + (distance >> FRACBITS) * *GAME.tables.finecosine.offset(angle as isize);
+    y2 = (*t1).y + (distance >> FRACBITS) * GAME.tables.finesine[angle as usize];
     GAME.p_map.shootz = ((*t1).z as ::core::ffi::c_int
         + ((*t1).height as ::core::ffi::c_int >> 1 as ::core::ffi::c_int)
         + 8 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
@@ -795,8 +794,8 @@ pub unsafe extern "C" fn P_LineAttack(
     angle >>= ANGLETOFINESHIFT;
     GAME.p_map.shootthing = t1;
     GAME.p_map.la_damage = damage;
-    x2 = (*t1).x + (distance >> FRACBITS) * *finecosine.offset(angle as isize);
-    y2 = (*t1).y + (distance >> FRACBITS) * finesine[angle as usize];
+    x2 = (*t1).x + (distance >> FRACBITS) * *GAME.tables.finecosine.offset(angle as isize);
+    y2 = (*t1).y + (distance >> FRACBITS) * GAME.tables.finesine[angle as usize];
     GAME.p_map.shootz = ((*t1).z as ::core::ffi::c_int
         + ((*t1).height as ::core::ffi::c_int >> 1 as ::core::ffi::c_int)
         + 8 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
@@ -843,8 +842,8 @@ pub unsafe extern "C" fn P_UseLines(mut player: *mut player_t) {
     angle = ((*(*player).mo).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_int;
     x1 = (*(*player).mo).x;
     y1 = (*(*player).mo).y;
-    x2 = x1 + (USERANGE >> FRACBITS) * *finecosine.offset(angle as isize);
-    y2 = y1 + (USERANGE >> FRACBITS) * finesine[angle as usize];
+    x2 = x1 + (USERANGE >> FRACBITS) * *GAME.tables.finecosine.offset(angle as isize);
+    y2 = y1 + (USERANGE >> FRACBITS) * GAME.tables.finesine[angle as usize];
     P_PathTraverse(
         x1,
         y1,

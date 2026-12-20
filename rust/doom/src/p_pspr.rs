@@ -9,7 +9,6 @@ use crate::src::p_mobj::{P_SetMobjState, P_SpawnMobj, P_SpawnPlayerMissile};
 use crate::src::p_tick::{leveltime};
 use crate::src::r_main::{R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound};
-use crate::src::tables::{finecosine, finesine};
 use crate::src::game::GAME;
 #[no_mangle]
 pub unsafe extern "C" fn P_SetPsprite(
@@ -54,11 +53,11 @@ pub unsafe extern "C" fn P_CalcSwing(mut player: *mut player_t) {
     let mut angle: ::core::ffi::c_int = 0;
     swing = (*player).bob;
     angle = FINEANGLES / 70 as ::core::ffi::c_int * leveltime & FINEMASK;
-    GAME.p_pspr.swingx = FixedMul(swing, finesine[angle as usize]);
+    GAME.p_pspr.swingx = FixedMul(swing, GAME.tables.finesine[angle as usize]);
     angle = FINEANGLES / 70 as ::core::ffi::c_int * leveltime
         + FINEANGLES / 2 as ::core::ffi::c_int
         & FINEMASK;
-    GAME.p_pspr.swingy = -FixedMul(GAME.p_pspr.swingx, finesine[angle as usize]);
+    GAME.p_pspr.swingy = -FixedMul(GAME.p_pspr.swingx, GAME.tables.finesine[angle as usize]);
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_BringUpWeapon(mut player: *mut player_t) {
@@ -220,9 +219,9 @@ pub unsafe extern "C" fn A_WeaponReady(mut player: *mut player_t, mut psp: *mut 
         (*player).attackdown = false_0;
     }
     angle = 128 as ::core::ffi::c_int * leveltime & FINEMASK;
-    (*psp).sx = FRACUNIT + FixedMul((*player).bob, *finecosine.offset(angle as isize));
+    (*psp).sx = FRACUNIT + FixedMul((*player).bob, *GAME.tables.finecosine.offset(angle as isize));
     angle &= FINEANGLES / 2 as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
-    (*psp).sy = 32 as fixed_t * FRACUNIT + FixedMul((*player).bob, finesine[angle as usize]);
+    (*psp).sy = 32 as fixed_t * FRACUNIT + FixedMul((*player).bob, GAME.tables.finesine[angle as usize]);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_ReFire(mut player: *mut player_t, mut psp: *mut pspdef_t) {
