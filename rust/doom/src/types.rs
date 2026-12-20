@@ -3133,8 +3133,8 @@ pub const NF_SUBSECTOR: ::core::ffi::c_int = 0x8000 as ::core::ffi::c_int;
 #[repr(C)]
 pub struct animdef_t {
     pub istexture: ::core::ffi::c_int,
-    pub endname: [::core::ffi::c_char; 9],
-    pub startname: [::core::ffi::c_char; 9],
+    pub endname: [u8; 9],
+    pub startname: [u8; 9],
     pub speed: ::core::ffi::c_int,
 }
 #[derive(Copy, Clone)]
@@ -3159,8 +3159,8 @@ pub const DONUT_FLOORPIC_DEFAULT: ::core::ffi::c_int = 0x16 as ::core::ffi::c_in
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct switchlist_t {
-    pub name1: [::core::ffi::c_char; 9],
-    pub name2: [::core::ffi::c_char; 9],
+    pub name1: [u8; 9],
+    pub name2: [u8; 9],
     pub episode: ::core::ffi::c_short,
 }
 pub const MAXSWITCHES: ::core::ffi::c_int = 50 as ::core::ffi::c_int;
