@@ -6,7 +6,6 @@ use crate::src::g_game::{G_BuildTiccmd, G_CheckDemoStatus, G_Ticker, consoleplay
 use crate::src::m_argv::{M_CheckParm};
 use crate::src::m_menu::{M_Ticker};
 use crate::src::m_misc::{M_StringCopy};
-use crate::src::r_main::{viewangleoffset};
 use crate::src::w_checksum::{W_Checksum};
 use crate::src::w_wad::{W_CheckNumForName};
 use crate::src::game::GAME;
@@ -98,14 +97,14 @@ unsafe extern "C" fn InitConnectData(mut connect_data: *mut net_connect_data_t) 
         b"-left\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int
     {
-        viewangleoffset = ANG90;
+        GAME.r_main.viewangleoffset = ANG90;
         (*connect_data).drone = true_0;
     }
     if M_CheckParm(
         b"-right\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int
     {
-        viewangleoffset = ANG270 as ::core::ffi::c_int;
+        GAME.r_main.viewangleoffset = ANG270 as ::core::ffi::c_int;
         (*connect_data).drone = true_0;
     }
     (*connect_data).gamemode = gamemode as ::core::ffi::c_int;

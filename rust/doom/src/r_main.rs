@@ -49,73 +49,7 @@ extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
 }
 #[no_mangle]
-pub static mut viewangleoffset: ::core::ffi::c_int = 0;
-#[no_mangle]
 pub static mut validcount: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
-#[no_mangle]
-pub static mut fixedcolormap: *mut lighttable_t =
-    ::core::ptr::null::<lighttable_t>() as *mut lighttable_t;
-#[no_mangle]
-pub static mut centerx: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut centery: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut centerxfrac: fixed_t = 0;
-#[no_mangle]
-pub static mut centeryfrac: fixed_t = 0;
-#[no_mangle]
-pub static mut projection: fixed_t = 0;
-#[no_mangle]
-pub static mut framecount: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut sscount: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut linecount: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut loopcount: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut viewx: fixed_t = 0;
-#[no_mangle]
-pub static mut viewy: fixed_t = 0;
-#[no_mangle]
-pub static mut viewz: fixed_t = 0;
-#[no_mangle]
-pub static mut viewangle: angle_t = 0;
-#[no_mangle]
-pub static mut viewcos: fixed_t = 0;
-#[no_mangle]
-pub static mut viewsin: fixed_t = 0;
-#[no_mangle]
-pub static mut viewplayer: *mut player_t = ::core::ptr::null::<player_t>() as *mut player_t;
-#[no_mangle]
-pub static mut detailshift: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut clipangle: angle_t = 0;
-#[no_mangle]
-pub static mut viewangletox: [::core::ffi::c_int; 4096] = [0; 4096];
-#[no_mangle]
-pub static mut xtoviewangle: [angle_t; 321] = [0; 321];
-#[no_mangle]
-pub static mut scalelight: [[*mut lighttable_t; 48]; 16] =
-    [[::core::ptr::null::<lighttable_t>() as *mut lighttable_t; 48]; 16];
-#[no_mangle]
-pub static mut scalelightfixed: [*mut lighttable_t; 48] =
-    [::core::ptr::null::<lighttable_t>() as *mut lighttable_t; 48];
-#[no_mangle]
-pub static mut zlight: [[*mut lighttable_t; 128]; 16] =
-    [[::core::ptr::null::<lighttable_t>() as *mut lighttable_t; 128]; 16];
-#[no_mangle]
-pub static mut extralight: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut colfunc: Option<unsafe extern "C" fn() -> ()> = None;
-#[no_mangle]
-pub static mut basecolfunc: Option<unsafe extern "C" fn() -> ()> = None;
-#[no_mangle]
-pub static mut fuzzcolfunc: Option<unsafe extern "C" fn() -> ()> = None;
-#[no_mangle]
-pub static mut transcolfunc: Option<unsafe extern "C" fn() -> ()> = None;
-#[no_mangle]
-pub static mut spanfunc: Option<unsafe extern "C" fn() -> ()> = None;
 #[no_mangle]
 pub unsafe extern "C" fn R_AddPointToBox(
     mut x: ::core::ffi::c_int,
@@ -222,8 +156,8 @@ pub unsafe extern "C" fn R_PointOnSegSide(
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_PointToAngle(mut x: fixed_t, mut y: fixed_t) -> angle_t {
-    x -= viewx;
-    y -= viewy;
+    x -= GAME.r_main.viewx;
+    y -= GAME.r_main.viewy;
     if x == 0 && y == 0 {
         return 0 as angle_t;
     }
@@ -288,8 +222,8 @@ pub unsafe extern "C" fn R_PointToAngle2(
     mut x2: fixed_t,
     mut y2: fixed_t,
 ) -> angle_t {
-    viewx = x1;
-    viewy = y1;
+    GAME.r_main.viewx = x1;
+    GAME.r_main.viewy = y1;
     return R_PointToAngle(x2, y2);
 }
 #[no_mangle]
@@ -300,8 +234,8 @@ pub unsafe extern "C" fn R_PointToDist(mut x: fixed_t, mut y: fixed_t) -> fixed_
     let mut temp: fixed_t = 0;
     let mut dist: fixed_t = 0;
     let mut frac: fixed_t = 0;
-    dx = abs(x as ::core::ffi::c_int - viewx as ::core::ffi::c_int) as fixed_t;
-    dy = abs(y as ::core::ffi::c_int - viewy as ::core::ffi::c_int) as fixed_t;
+    dx = abs(x as ::core::ffi::c_int - GAME.r_main.viewx as ::core::ffi::c_int) as fixed_t;
+    dy = abs(y as ::core::ffi::c_int - GAME.r_main.viewy as ::core::ffi::c_int) as fixed_t;
     if dy > dx {
         temp = dx;
         dx = dy;
@@ -328,11 +262,11 @@ pub unsafe extern "C" fn R_ScaleFromGlobalAngle(mut visangle: angle_t) -> fixed_
     let mut sineb: ::core::ffi::c_int = 0;
     let mut num: fixed_t = 0;
     let mut den: ::core::ffi::c_int = 0;
-    anglea = (ANG90 as angle_t).wrapping_add(visangle.wrapping_sub(viewangle));
+    anglea = (ANG90 as angle_t).wrapping_add(visangle.wrapping_sub(GAME.r_main.viewangle));
     angleb = (ANG90 as angle_t).wrapping_add(visangle.wrapping_sub(GAME.r_segs.rw_normalangle));
     sinea = GAME.tables.finesine[(anglea >> ANGLETOFINESHIFT) as usize] as ::core::ffi::c_int;
     sineb = GAME.tables.finesine[(angleb >> ANGLETOFINESHIFT) as usize] as ::core::ffi::c_int;
-    num = FixedMul(projection, sineb as fixed_t) << detailshift;
+    num = FixedMul(GAME.r_main.projection, sineb as fixed_t) << GAME.r_main.detailshift;
     den = FixedMul(GAME.r_segs.rw_distance, sinea as fixed_t) as ::core::ffi::c_int;
     if den > num >> 16 as ::core::ffi::c_int {
         scale = FixedDiv(num, den as fixed_t);
@@ -355,7 +289,7 @@ pub unsafe extern "C" fn R_InitTextureMapping() {
     let mut t: ::core::ffi::c_int = 0;
     let mut focallength: fixed_t = 0;
     focallength = FixedDiv(
-        centerxfrac,
+        GAME.r_main.centerxfrac,
         GAME.tables.finetangent[(FINEANGLES / 4 as ::core::ffi::c_int + FIELDOFVIEW / 2 as ::core::ffi::c_int)
             as usize],
     );
@@ -367,7 +301,7 @@ pub unsafe extern "C" fn R_InitTextureMapping() {
             t = GAME.r_draw.viewwidth + 1 as ::core::ffi::c_int;
         } else {
             t = FixedMul(GAME.tables.finetangent[i as usize], focallength) as ::core::ffi::c_int;
-            t = centerxfrac as ::core::ffi::c_int - t + FRACUNIT - 1 as ::core::ffi::c_int
+            t = GAME.r_main.centerxfrac as ::core::ffi::c_int - t + FRACUNIT - 1 as ::core::ffi::c_int
                 >> FRACBITS;
             if t < -(1 as ::core::ffi::c_int) {
                 t = -(1 as ::core::ffi::c_int);
@@ -375,30 +309,30 @@ pub unsafe extern "C" fn R_InitTextureMapping() {
                 t = GAME.r_draw.viewwidth + 1 as ::core::ffi::c_int;
             }
         }
-        viewangletox[i as usize] = t;
+        GAME.r_main.viewangletox[i as usize] = t;
         i += 1;
     }
     x = 0 as ::core::ffi::c_int;
     while x <= GAME.r_draw.viewwidth {
         i = 0 as ::core::ffi::c_int;
-        while viewangletox[i as usize] > x {
+        while GAME.r_main.viewangletox[i as usize] > x {
             i += 1;
         }
-        xtoviewangle[x as usize] = ((i << ANGLETOFINESHIFT) - ANG90) as angle_t;
+        GAME.r_main.xtoviewangle[x as usize] = ((i << ANGLETOFINESHIFT) - ANG90) as angle_t;
         x += 1;
     }
     i = 0 as ::core::ffi::c_int;
     while i < FINEANGLES / 2 as ::core::ffi::c_int {
         t = FixedMul(GAME.tables.finetangent[i as usize], focallength) as ::core::ffi::c_int;
-        t = centerx - t;
-        if viewangletox[i as usize] == -(1 as ::core::ffi::c_int) {
-            viewangletox[i as usize] = 0 as ::core::ffi::c_int;
-        } else if viewangletox[i as usize] == GAME.r_draw.viewwidth + 1 as ::core::ffi::c_int {
-            viewangletox[i as usize] = GAME.r_draw.viewwidth;
+        t = GAME.r_main.centerx - t;
+        if GAME.r_main.viewangletox[i as usize] == -(1 as ::core::ffi::c_int) {
+            GAME.r_main.viewangletox[i as usize] = 0 as ::core::ffi::c_int;
+        } else if GAME.r_main.viewangletox[i as usize] == GAME.r_draw.viewwidth + 1 as ::core::ffi::c_int {
+            GAME.r_main.viewangletox[i as usize] = GAME.r_draw.viewwidth;
         }
         i += 1;
     }
-    clipangle = xtoviewangle[0 as ::core::ffi::c_int as usize];
+    GAME.r_main.clipangle = GAME.r_main.xtoviewangle[0 as ::core::ffi::c_int as usize];
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_InitLightTables() {
@@ -426,7 +360,7 @@ pub unsafe extern "C" fn R_InitLightTables() {
             if level >= NUMCOLORMAPS {
                 level = NUMCOLORMAPS - 1 as ::core::ffi::c_int;
             }
-            zlight[i as usize][j as usize] =
+            GAME.r_main.zlight[i as usize][j as usize] =
                 GAME.r_data.colormaps.offset((level * 256 as ::core::ffi::c_int) as isize);
             j += 1;
         }
@@ -434,19 +368,13 @@ pub unsafe extern "C" fn R_InitLightTables() {
     }
 }
 #[no_mangle]
-pub static mut setsizeneeded: boolean = 0;
-#[no_mangle]
-pub static mut setblocks: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut setdetail: ::core::ffi::c_int = 0;
-#[no_mangle]
 pub unsafe extern "C" fn R_SetViewSize(
     mut blocks: ::core::ffi::c_int,
     mut detail: ::core::ffi::c_int,
 ) {
-    setsizeneeded = true_0 as boolean;
-    setblocks = blocks;
-    setdetail = detail;
+    GAME.r_main.setsizeneeded = true_0 as boolean;
+    GAME.r_main.setblocks = blocks;
+    GAME.r_main.setdetail = detail;
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_ExecuteSetViewSize() {
@@ -456,41 +384,41 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize() {
     let mut j: ::core::ffi::c_int = 0;
     let mut level: ::core::ffi::c_int = 0;
     let mut startmap: ::core::ffi::c_int = 0;
-    setsizeneeded = false_0 as boolean;
-    if setblocks == 11 as ::core::ffi::c_int {
+    GAME.r_main.setsizeneeded = false_0 as boolean;
+    if GAME.r_main.setblocks == 11 as ::core::ffi::c_int {
         GAME.r_draw.scaledviewwidth = SCREENWIDTH;
         GAME.r_draw.viewheight = SCREENHEIGHT;
     } else {
-        GAME.r_draw.scaledviewwidth = setblocks * 32 as ::core::ffi::c_int;
-        GAME.r_draw.viewheight = setblocks * 168 as ::core::ffi::c_int / 10 as ::core::ffi::c_int
+        GAME.r_draw.scaledviewwidth = GAME.r_main.setblocks * 32 as ::core::ffi::c_int;
+        GAME.r_draw.viewheight = GAME.r_main.setblocks * 168 as ::core::ffi::c_int / 10 as ::core::ffi::c_int
             & !(7 as ::core::ffi::c_int);
     }
-    detailshift = setdetail;
-    GAME.r_draw.viewwidth = GAME.r_draw.scaledviewwidth >> detailshift;
-    centery = GAME.r_draw.viewheight / 2 as ::core::ffi::c_int;
-    centerx = GAME.r_draw.viewwidth / 2 as ::core::ffi::c_int;
-    centerxfrac = (centerx << FRACBITS) as fixed_t;
-    centeryfrac = (centery << FRACBITS) as fixed_t;
-    projection = centerxfrac;
-    if detailshift == 0 {
-        basecolfunc = Some(R_DrawColumn as unsafe extern "C" fn() -> ())
+    GAME.r_main.detailshift = GAME.r_main.setdetail;
+    GAME.r_draw.viewwidth = GAME.r_draw.scaledviewwidth >> GAME.r_main.detailshift;
+    GAME.r_main.centery = GAME.r_draw.viewheight / 2 as ::core::ffi::c_int;
+    GAME.r_main.centerx = GAME.r_draw.viewwidth / 2 as ::core::ffi::c_int;
+    GAME.r_main.centerxfrac = (GAME.r_main.centerx << FRACBITS) as fixed_t;
+    GAME.r_main.centeryfrac = (GAME.r_main.centery << FRACBITS) as fixed_t;
+    GAME.r_main.projection = GAME.r_main.centerxfrac;
+    if GAME.r_main.detailshift == 0 {
+        GAME.r_main.basecolfunc = Some(R_DrawColumn as unsafe extern "C" fn() -> ())
             as Option<unsafe extern "C" fn() -> ()>;
-        colfunc = basecolfunc;
-        fuzzcolfunc = Some(R_DrawFuzzColumn as unsafe extern "C" fn() -> ())
+        GAME.r_main.colfunc = GAME.r_main.basecolfunc;
+        GAME.r_main.fuzzcolfunc = Some(R_DrawFuzzColumn as unsafe extern "C" fn() -> ())
             as Option<unsafe extern "C" fn() -> ()>;
-        transcolfunc = Some(R_DrawTranslatedColumn as unsafe extern "C" fn() -> ())
+        GAME.r_main.transcolfunc = Some(R_DrawTranslatedColumn as unsafe extern "C" fn() -> ())
             as Option<unsafe extern "C" fn() -> ()>;
-        spanfunc = Some(R_DrawSpan as unsafe extern "C" fn() -> ())
+        GAME.r_main.spanfunc = Some(R_DrawSpan as unsafe extern "C" fn() -> ())
             as Option<unsafe extern "C" fn() -> ()>;
     } else {
-        basecolfunc = Some(R_DrawColumnLow as unsafe extern "C" fn() -> ())
+        GAME.r_main.basecolfunc = Some(R_DrawColumnLow as unsafe extern "C" fn() -> ())
             as Option<unsafe extern "C" fn() -> ()>;
-        colfunc = basecolfunc;
-        fuzzcolfunc = Some(R_DrawFuzzColumnLow as unsafe extern "C" fn() -> ())
+        GAME.r_main.colfunc = GAME.r_main.basecolfunc;
+        GAME.r_main.fuzzcolfunc = Some(R_DrawFuzzColumnLow as unsafe extern "C" fn() -> ())
             as Option<unsafe extern "C" fn() -> ()>;
-        transcolfunc = Some(R_DrawTranslatedColumnLow as unsafe extern "C" fn() -> ())
+        GAME.r_main.transcolfunc = Some(R_DrawTranslatedColumnLow as unsafe extern "C" fn() -> ())
             as Option<unsafe extern "C" fn() -> ()>;
-        spanfunc = Some(R_DrawSpanLow as unsafe extern "C" fn() -> ())
+        GAME.r_main.spanfunc = Some(R_DrawSpanLow as unsafe extern "C" fn() -> ())
             as Option<unsafe extern "C" fn() -> ()>;
     }
     R_InitBuffer(GAME.r_draw.scaledviewwidth, GAME.r_draw.viewheight);
@@ -508,7 +436,7 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize() {
             + FRACUNIT / 2 as ::core::ffi::c_int) as fixed_t;
         dy = abs(dy as ::core::ffi::c_int) as fixed_t;
         GAME.r_plane.yslope[i as usize] = FixedDiv(
-            ((GAME.r_draw.viewwidth as fixed_t) << detailshift) / 2 as fixed_t * FRACUNIT,
+            ((GAME.r_draw.viewwidth as fixed_t) << GAME.r_main.detailshift) / 2 as fixed_t * FRACUNIT,
             dy,
         );
         i += 1;
@@ -516,7 +444,7 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize() {
     i = 0 as ::core::ffi::c_int;
     while i < GAME.r_draw.viewwidth {
         cosadj = abs(
-            *GAME.tables.finecosine.offset((xtoviewangle[i as usize] >> ANGLETOFINESHIFT) as isize)
+            *GAME.tables.finecosine.offset((GAME.r_main.xtoviewangle[i as usize] >> ANGLETOFINESHIFT) as isize)
                 as ::core::ffi::c_int,
         ) as fixed_t;
         GAME.r_plane.distscale[i as usize] = FixedDiv(FRACUNIT, cosadj);
@@ -529,14 +457,14 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize() {
                 / LIGHTLEVELS;
         j = 0 as ::core::ffi::c_int;
         while j < MAXLIGHTSCALE {
-            level = startmap - j * SCREENWIDTH / (GAME.r_draw.viewwidth << detailshift) / DISTMAP;
+            level = startmap - j * SCREENWIDTH / (GAME.r_draw.viewwidth << GAME.r_main.detailshift) / DISTMAP;
             if level < 0 as ::core::ffi::c_int {
                 level = 0 as ::core::ffi::c_int;
             }
             if level >= NUMCOLORMAPS {
                 level = NUMCOLORMAPS - 1 as ::core::ffi::c_int;
             }
-            scalelight[i as usize][j as usize] =
+            GAME.r_main.scalelight[i as usize][j as usize] =
                 GAME.r_data.colormaps.offset((level * 256 as ::core::ffi::c_int) as isize);
             j += 1;
         }
@@ -559,7 +487,7 @@ pub unsafe extern "C" fn R_Init() {
     R_InitSkyMap();
     R_InitTranslationTables();
     printf(b".\0" as *const u8 as *const ::core::ffi::c_char);
-    framecount = 0 as ::core::ffi::c_int;
+    GAME.r_main.framecount = 0 as ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_PointInSubsector(mut x: fixed_t, mut y: fixed_t) -> *mut subsector_t {
@@ -580,32 +508,32 @@ pub unsafe extern "C" fn R_PointInSubsector(mut x: fixed_t, mut y: fixed_t) -> *
 #[no_mangle]
 pub unsafe extern "C" fn R_SetupFrame(mut player: *mut player_t) {
     let mut i: ::core::ffi::c_int = 0;
-    viewplayer = player;
-    viewx = (*(*player).mo).x;
-    viewy = (*(*player).mo).y;
-    viewangle = (*(*player).mo)
+    GAME.r_main.viewplayer = player;
+    GAME.r_main.viewx = (*(*player).mo).x;
+    GAME.r_main.viewy = (*(*player).mo).y;
+    GAME.r_main.viewangle = (*(*player).mo)
         .angle
-        .wrapping_add(viewangleoffset as angle_t);
-    extralight = (*player).extralight;
-    viewz = (*player).viewz;
-    viewsin = GAME.tables.finesine[(viewangle >> ANGLETOFINESHIFT) as usize];
-    viewcos = *GAME.tables.finecosine.offset((viewangle >> ANGLETOFINESHIFT) as isize);
-    sscount = 0 as ::core::ffi::c_int;
+        .wrapping_add(GAME.r_main.viewangleoffset as angle_t);
+    GAME.r_main.extralight = (*player).extralight;
+    GAME.r_main.viewz = (*player).viewz;
+    GAME.r_main.viewsin = GAME.tables.finesine[(GAME.r_main.viewangle >> ANGLETOFINESHIFT) as usize];
+    GAME.r_main.viewcos = *GAME.tables.finecosine.offset((GAME.r_main.viewangle >> ANGLETOFINESHIFT) as isize);
+    GAME.r_main.sscount = 0 as ::core::ffi::c_int;
     if (*player).fixedcolormap != 0 {
-        fixedcolormap = GAME.r_data.colormaps.offset(
+        GAME.r_main.fixedcolormap = GAME.r_data.colormaps.offset(
             (((*player).fixedcolormap * 256 as ::core::ffi::c_int) as usize)
                 .wrapping_mul(::core::mem::size_of::<lighttable_t>() as usize) as isize,
         );
-        GAME.r_segs.walllights = &raw mut scalelightfixed as *mut *mut lighttable_t;
+        GAME.r_segs.walllights = &raw mut GAME.r_main.scalelightfixed as *mut *mut lighttable_t;
         i = 0 as ::core::ffi::c_int;
         while i < MAXLIGHTSCALE {
-            scalelightfixed[i as usize] = fixedcolormap;
+            GAME.r_main.scalelightfixed[i as usize] = GAME.r_main.fixedcolormap;
             i += 1;
         }
     } else {
-        fixedcolormap = ::core::ptr::null_mut::<lighttable_t>();
+        GAME.r_main.fixedcolormap = ::core::ptr::null_mut::<lighttable_t>();
     }
-    framecount += 1;
+    GAME.r_main.framecount += 1;
     validcount += 1;
 }
 #[no_mangle]
@@ -622,4 +550,81 @@ pub unsafe extern "C" fn R_RenderPlayerView(mut player: *mut player_t) {
     NetUpdate();
     R_DrawMasked();
     NetUpdate();
+}
+
+pub struct RMainState {
+    pub viewangleoffset: ::core::ffi::c_int,
+    pub fixedcolormap: *mut lighttable_t,
+    pub centerx: ::core::ffi::c_int,
+    pub centery: ::core::ffi::c_int,
+    pub centerxfrac: fixed_t,
+    pub centeryfrac: fixed_t,
+    pub projection: fixed_t,
+    pub framecount: ::core::ffi::c_int,
+    pub sscount: ::core::ffi::c_int,
+    pub linecount: ::core::ffi::c_int,
+    pub loopcount: ::core::ffi::c_int,
+    pub viewx: fixed_t,
+    pub viewy: fixed_t,
+    pub viewz: fixed_t,
+    pub viewangle: angle_t,
+    pub viewcos: fixed_t,
+    pub viewsin: fixed_t,
+    pub viewplayer: *mut player_t,
+    pub detailshift: ::core::ffi::c_int,
+    pub clipangle: angle_t,
+    pub viewangletox: [::core::ffi::c_int; 4096],
+    pub xtoviewangle: [angle_t; 321],
+    pub scalelight: [[*mut lighttable_t; 48]; 16],
+    pub scalelightfixed: [*mut lighttable_t; 48],
+    pub zlight: [[*mut lighttable_t; 128]; 16],
+    pub extralight: ::core::ffi::c_int,
+    pub colfunc: Option<unsafe extern "C" fn() -> ()>,
+    pub basecolfunc: Option<unsafe extern "C" fn() -> ()>,
+    pub fuzzcolfunc: Option<unsafe extern "C" fn() -> ()>,
+    pub transcolfunc: Option<unsafe extern "C" fn() -> ()>,
+    pub spanfunc: Option<unsafe extern "C" fn() -> ()>,
+    pub setsizeneeded: boolean,
+    pub setblocks: ::core::ffi::c_int,
+    pub setdetail: ::core::ffi::c_int,
+}
+impl RMainState {
+    pub const fn new() -> Self {
+        Self {
+            viewangleoffset: 0,
+            fixedcolormap: ::core::ptr::null::<lighttable_t>() as *mut lighttable_t,
+            centerx: 0,
+            centery: 0,
+            centerxfrac: 0,
+            centeryfrac: 0,
+            projection: 0,
+            framecount: 0,
+            sscount: 0,
+            linecount: 0,
+            loopcount: 0,
+            viewx: 0,
+            viewy: 0,
+            viewz: 0,
+            viewangle: 0,
+            viewcos: 0,
+            viewsin: 0,
+            viewplayer: ::core::ptr::null::<player_t>() as *mut player_t,
+            detailshift: 0,
+            clipangle: 0,
+            viewangletox: [0; 4096],
+            xtoviewangle: [0; 321],
+            scalelight: [[::core::ptr::null::<lighttable_t>() as *mut lighttable_t; 48]; 16],
+            scalelightfixed: [::core::ptr::null::<lighttable_t>() as *mut lighttable_t; 48],
+            zlight: [[::core::ptr::null::<lighttable_t>() as *mut lighttable_t; 128]; 16],
+            extralight: 0,
+            colfunc: None,
+            basecolfunc: None,
+            fuzzcolfunc: None,
+            transcolfunc: None,
+            spanfunc: None,
+            setsizeneeded: 0,
+            setblocks: 0,
+            setdetail: 0,
+        }
+    }
 }

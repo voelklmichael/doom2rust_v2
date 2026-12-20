@@ -19,7 +19,7 @@ use crate::src::p_setup::{P_SetupLevel, deathmatch_p, deathmatchstarts, playerst
 use crate::src::p_tick::{P_Ticker};
 use crate::src::r_data::{R_FlatNumForName, R_TextureNumForName};
 use crate::src::r_draw::{R_FillBackScreen};
-use crate::src::r_main::{R_ExecuteSetViewSize, R_PointInSubsector, setsizeneeded};
+use crate::src::r_main::{R_ExecuteSetViewSize, R_PointInSubsector};
 use crate::src::s_sound::{S_PauseSound, S_ResumeSound, S_StartSound};
 use crate::src::st_stuff::{ST_Responder, ST_Ticker};
 use crate::src::statdump::{StatCopy};
@@ -1604,7 +1604,7 @@ pub unsafe extern "C" fn G_DoLoadGame() {
         );
     }
     fclose(GAME.p_saveg.save_stream);
-    if setsizeneeded != 0 {
+    if GAME.r_main.setsizeneeded != 0 {
         R_ExecuteSetViewSize();
     }
     R_FillBackScreen();

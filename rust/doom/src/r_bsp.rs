@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::p_setup::{nodes, numsubsectors, segs, subsectors};
-use crate::src::r_main::{R_PointOnSide, R_PointToAngle, clipangle, sscount, viewangle, viewangletox, viewx, viewy, viewz};
+use crate::src::r_main::{R_PointOnSide, R_PointToAngle};
 use crate::src::r_plane::{R_FindPlane};
 use crate::src::r_segs::{R_StoreWallRange};
 use crate::src::r_things::{R_AddSprites};
@@ -141,28 +141,28 @@ pub unsafe extern "C" fn R_AddLine(mut line: *mut seg_t) {
         return;
     }
     GAME.r_segs.rw_angle1 = angle1 as ::core::ffi::c_int;
-    angle1 = angle1.wrapping_sub(viewangle);
-    angle2 = angle2.wrapping_sub(viewangle);
-    tspan = angle1.wrapping_add(clipangle);
-    if tspan > (2 as angle_t).wrapping_mul(clipangle) {
-        tspan = tspan.wrapping_sub((2 as angle_t).wrapping_mul(clipangle));
+    angle1 = angle1.wrapping_sub(GAME.r_main.viewangle);
+    angle2 = angle2.wrapping_sub(GAME.r_main.viewangle);
+    tspan = angle1.wrapping_add(GAME.r_main.clipangle);
+    if tspan > (2 as angle_t).wrapping_mul(GAME.r_main.clipangle) {
+        tspan = tspan.wrapping_sub((2 as angle_t).wrapping_mul(GAME.r_main.clipangle));
         if tspan >= span {
             return;
         }
-        angle1 = clipangle;
+        angle1 = GAME.r_main.clipangle;
     }
-    tspan = clipangle.wrapping_sub(angle2);
-    if tspan > (2 as angle_t).wrapping_mul(clipangle) {
-        tspan = tspan.wrapping_sub((2 as angle_t).wrapping_mul(clipangle));
+    tspan = GAME.r_main.clipangle.wrapping_sub(angle2);
+    if tspan > (2 as angle_t).wrapping_mul(GAME.r_main.clipangle) {
+        tspan = tspan.wrapping_sub((2 as angle_t).wrapping_mul(GAME.r_main.clipangle));
         if tspan >= span {
             return;
         }
-        angle2 = clipangle.wrapping_neg();
+        angle2 = GAME.r_main.clipangle.wrapping_neg();
     }
     angle1 = angle1.wrapping_add(ANG90 as angle_t) >> ANGLETOFINESHIFT;
     angle2 = angle2.wrapping_add(ANG90 as angle_t) >> ANGLETOFINESHIFT;
-    x1 = viewangletox[angle1 as usize];
-    x2 = viewangletox[angle2 as usize];
+    x1 = GAME.r_main.viewangletox[angle1 as usize];
+    x2 = GAME.r_main.viewangletox[angle2 as usize];
     if x1 == x2 {
         return;
     }
@@ -208,16 +208,16 @@ pub unsafe extern "C" fn R_CheckBBox(mut bspcoord: *mut fixed_t) -> boolean {
     let mut start: *mut cliprange_t = ::core::ptr::null_mut::<cliprange_t>();
     let mut sx1: ::core::ffi::c_int = 0;
     let mut sx2: ::core::ffi::c_int = 0;
-    if viewx <= *bspcoord.offset(BOXLEFT as ::core::ffi::c_int as isize) {
+    if GAME.r_main.viewx <= *bspcoord.offset(BOXLEFT as ::core::ffi::c_int as isize) {
         boxx = 0 as ::core::ffi::c_int;
-    } else if viewx < *bspcoord.offset(BOXRIGHT as ::core::ffi::c_int as isize) {
+    } else if GAME.r_main.viewx < *bspcoord.offset(BOXRIGHT as ::core::ffi::c_int as isize) {
         boxx = 1 as ::core::ffi::c_int;
     } else {
         boxx = 2 as ::core::ffi::c_int;
     }
-    if viewy >= *bspcoord.offset(BOXTOP as ::core::ffi::c_int as isize) {
+    if GAME.r_main.viewy >= *bspcoord.offset(BOXTOP as ::core::ffi::c_int as isize) {
         boxy = 0 as ::core::ffi::c_int;
-    } else if viewy > *bspcoord.offset(BOXBOTTOM as ::core::ffi::c_int as isize) {
+    } else if GAME.r_main.viewy > *bspcoord.offset(BOXBOTTOM as ::core::ffi::c_int as isize) {
         boxy = 1 as ::core::ffi::c_int;
     } else {
         boxy = 2 as ::core::ffi::c_int;
@@ -230,32 +230,32 @@ pub unsafe extern "C" fn R_CheckBBox(mut bspcoord: *mut fixed_t) -> boolean {
     y1 = *bspcoord.offset(GAME.r_bsp.checkcoord[boxpos as usize][1 as ::core::ffi::c_int as usize] as isize);
     x2 = *bspcoord.offset(GAME.r_bsp.checkcoord[boxpos as usize][2 as ::core::ffi::c_int as usize] as isize);
     y2 = *bspcoord.offset(GAME.r_bsp.checkcoord[boxpos as usize][3 as ::core::ffi::c_int as usize] as isize);
-    angle1 = R_PointToAngle(x1, y1).wrapping_sub(viewangle);
-    angle2 = R_PointToAngle(x2, y2).wrapping_sub(viewangle);
+    angle1 = R_PointToAngle(x1, y1).wrapping_sub(GAME.r_main.viewangle);
+    angle2 = R_PointToAngle(x2, y2).wrapping_sub(GAME.r_main.viewangle);
     span = angle1.wrapping_sub(angle2);
     if span >= ANG180 {
         return true_0 as boolean;
     }
-    tspan = angle1.wrapping_add(clipangle);
-    if tspan > (2 as angle_t).wrapping_mul(clipangle) {
-        tspan = tspan.wrapping_sub((2 as angle_t).wrapping_mul(clipangle));
+    tspan = angle1.wrapping_add(GAME.r_main.clipangle);
+    if tspan > (2 as angle_t).wrapping_mul(GAME.r_main.clipangle) {
+        tspan = tspan.wrapping_sub((2 as angle_t).wrapping_mul(GAME.r_main.clipangle));
         if tspan >= span {
             return false_0 as boolean;
         }
-        angle1 = clipangle;
+        angle1 = GAME.r_main.clipangle;
     }
-    tspan = clipangle.wrapping_sub(angle2);
-    if tspan > (2 as angle_t).wrapping_mul(clipangle) {
-        tspan = tspan.wrapping_sub((2 as angle_t).wrapping_mul(clipangle));
+    tspan = GAME.r_main.clipangle.wrapping_sub(angle2);
+    if tspan > (2 as angle_t).wrapping_mul(GAME.r_main.clipangle) {
+        tspan = tspan.wrapping_sub((2 as angle_t).wrapping_mul(GAME.r_main.clipangle));
         if tspan >= span {
             return false_0 as boolean;
         }
-        angle2 = clipangle.wrapping_neg();
+        angle2 = GAME.r_main.clipangle.wrapping_neg();
     }
     angle1 = angle1.wrapping_add(ANG90 as angle_t) >> ANGLETOFINESHIFT;
     angle2 = angle2.wrapping_add(ANG90 as angle_t) >> ANGLETOFINESHIFT;
-    sx1 = viewangletox[angle1 as usize];
-    sx2 = viewangletox[angle2 as usize];
+    sx1 = GAME.r_main.viewangletox[angle1 as usize];
+    sx2 = GAME.r_main.viewangletox[angle2 as usize];
     if sx1 == sx2 {
         return false_0 as boolean;
     }
@@ -282,12 +282,12 @@ pub unsafe extern "C" fn R_Subsector(mut num: ::core::ffi::c_int) {
             numsubsectors,
         );
     }
-    sscount += 1;
+    GAME.r_main.sscount += 1;
     sub = subsectors.offset(num as isize) as *mut subsector_t;
     GAME.r_bsp.frontsector = (*sub).sector;
     count = (*sub).numlines as ::core::ffi::c_int;
     line = segs.offset((*sub).firstline as isize) as *mut seg_t;
-    if (*GAME.r_bsp.frontsector).floorheight < viewz {
+    if (*GAME.r_bsp.frontsector).floorheight < GAME.r_main.viewz {
         GAME.r_plane.floorplane = R_FindPlane(
             (*GAME.r_bsp.frontsector).floorheight,
             (*GAME.r_bsp.frontsector).floorpic as ::core::ffi::c_int,
@@ -296,7 +296,7 @@ pub unsafe extern "C" fn R_Subsector(mut num: ::core::ffi::c_int) {
     } else {
         GAME.r_plane.floorplane = ::core::ptr::null_mut::<visplane_t>();
     }
-    if (*GAME.r_bsp.frontsector).ceilingheight > viewz
+    if (*GAME.r_bsp.frontsector).ceilingheight > GAME.r_main.viewz
         || (*GAME.r_bsp.frontsector).ceilingpic as ::core::ffi::c_int == GAME.r_sky.skyflatnum
     {
         GAME.r_plane.ceilingplane = R_FindPlane(
@@ -331,7 +331,7 @@ pub unsafe extern "C" fn R_RenderBSPNode(mut bspnum: ::core::ffi::c_int) {
         return;
     }
     bsp = nodes.offset(bspnum as isize) as *mut node_t;
-    side = R_PointOnSide(viewx, viewy, bsp);
+    side = R_PointOnSide(GAME.r_main.viewx, GAME.r_main.viewy, bsp);
     R_RenderBSPNode((*bsp).children[side as usize] as ::core::ffi::c_int);
     if R_CheckBBox(
         &raw mut *(&raw mut (*bsp).bbox as *mut [fixed_t; 4])
