@@ -75,8 +75,16 @@ extern "C" {
     fn A_SpawnFly();
     fn A_BrainExplode();
 }
-#[no_mangle]
-pub static mut sprnames: [*mut ::core::ffi::c_char; 139] = [
+
+pub struct InfoState {
+    pub sprnames: [*mut ::core::ffi::c_char; 139],
+    pub states: [state_t; 967],
+    pub mobjinfo: [mobjinfo_t; 137],
+}
+impl InfoState {
+    pub const fn new() -> Self {
+        Self {
+            sprnames: [
     b"TROO\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     b"SHTG\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     b"PUNG\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -216,9 +224,8 @@ pub static mut sprnames: [*mut ::core::ffi::c_char; 139] = [
     b"TLMP\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     b"TLP2\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
-];
-#[no_mangle]
-pub static mut states: [state_t; 967] = unsafe {
+],
+            states: unsafe {
     [
         state_t {
             sprite: SPR_TROO,
@@ -9304,9 +9311,8 @@ pub static mut states: [state_t; 967] = unsafe {
             misc2: 0 as ::core::ffi::c_int,
         },
     ]
-};
-#[no_mangle]
-pub static mut mobjinfo: [mobjinfo_t; 137] = [
+},
+            mobjinfo: [
     mobjinfo_t {
         doomednum: -(1 as ::core::ffi::c_int),
         spawnstate: S_PLAY as ::core::ffi::c_int,
@@ -12837,4 +12843,7 @@ pub static mut mobjinfo: [mobjinfo_t; 137] = [
         flags: MF_NOBLOCKMAP as ::core::ffi::c_int,
         raisestate: S_NULL as ::core::ffi::c_int,
     },
-];
+],
+        }
+    }
+}

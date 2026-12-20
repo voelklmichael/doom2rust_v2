@@ -3,7 +3,6 @@ use crate::src::am_map::{AM_Stop};
 use crate::src::doomstat::{gamemode, gameversion};
 use crate::src::g_game::{consoleplayer, deathmatch, gameskill, netgame, players};
 use crate::src::i_system::{I_Error, I_Tactile};
-use crate::src::info::{states};
 use crate::src::m_fixed::{FixedMul};
 use crate::src::m_random::{P_Random};
 use crate::src::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnMobj};
@@ -831,7 +830,7 @@ pub unsafe extern "C" fn P_DamageMobj(
         (*target).target = source as *mut mobj_s;
         (*target).threshold = BASETHRESHOLD;
         if (*target).state
-            == (&raw mut states as *mut state_t).offset((*(*target).info).spawnstate as isize)
+            == (&raw mut GAME.info.states as *mut state_t).offset((*(*target).info).spawnstate as isize)
                 as *mut state_t
             && (*(*target).info).seestate != S_NULL as ::core::ffi::c_int
         {

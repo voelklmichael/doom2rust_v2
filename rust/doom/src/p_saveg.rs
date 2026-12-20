@@ -1,7 +1,6 @@
 use crate::types::*;
 use crate::src::g_game::{G_VanillaVersionCode, gameepisode, gamemap, gameskill, playeringame, players};
 use crate::src::i_system::{I_Error};
-use crate::src::info::{mobjinfo, states};
 use crate::src::m_misc::{M_StringJoin, M_snprintf};
 use crate::src::p_ceilng::{P_AddActiveCeiling, T_MoveCeiling};
 use crate::src::p_doors::{T_VerticalDoor};
@@ -242,7 +241,7 @@ unsafe extern "C" fn saveg_read_mobj_t(mut str: *mut mobj_t) {
     (*str).type_0 = saveg_read32() as mobjtype_t;
     (*str).info = saveg_readp() as *mut mobjinfo_t;
     (*str).tics = saveg_read32();
-    (*str).state = (&raw mut states as *mut state_t)
+    (*str).state = (&raw mut GAME.info.states as *mut state_t)
         .offset((saveg_read32 as unsafe extern "C" fn() -> ::core::ffi::c_int)() as isize)
         as *mut state_t;
     (*str).flags = saveg_read32();
@@ -290,7 +289,7 @@ unsafe extern "C" fn saveg_write_mobj_t(mut str: *mut mobj_t) {
     saveg_writep((*str).info as *mut ::core::ffi::c_void);
     saveg_write32((*str).tics);
     saveg_write32(
-        (*str).state.offset_from(&raw mut states as *mut state_t) as ::core::ffi::c_long
+        (*str).state.offset_from(&raw mut GAME.info.states as *mut state_t) as ::core::ffi::c_long
             as ::core::ffi::c_int,
     );
     saveg_write32((*str).flags);
@@ -332,7 +331,7 @@ unsafe extern "C" fn saveg_read_pspdef_t(mut str: *mut pspdef_t) {
     let mut state: ::core::ffi::c_int = 0;
     state = saveg_read32();
     if state > 0 as ::core::ffi::c_int {
-        (*str).state = (&raw mut states as *mut state_t).offset(state as isize) as *mut state_t;
+        (*str).state = (&raw mut GAME.info.states as *mut state_t).offset(state as isize) as *mut state_t;
     } else {
         (*str).state = ::core::ptr::null_mut::<state_t>();
     }
@@ -342,7 +341,7 @@ unsafe extern "C" fn saveg_read_pspdef_t(mut str: *mut pspdef_t) {
 }
 unsafe extern "C" fn saveg_write_pspdef_t(mut str: *mut pspdef_t) {
     if !(*str).state.is_null() {
-        saveg_write32((*str).state.offset_from(&raw mut states as *mut state_t)
+        saveg_write32((*str).state.offset_from(&raw mut GAME.info.states as *mut state_t)
             as ::core::ffi::c_long as ::core::ffi::c_int);
     } else {
         saveg_write32(0 as ::core::ffi::c_int);
@@ -926,7 +925,7 @@ pub unsafe extern "C" fn P_UnArchiveThinkers() {
                 (*mobj).target = ::core::ptr::null_mut::<mobj_s>();
                 (*mobj).tracer = ::core::ptr::null_mut::<mobj_s>();
                 P_SetThingPosition(mobj);
-                (*mobj).info = (&raw mut mobjinfo as *mut mobjinfo_t)
+                (*mobj).info = (&raw mut GAME.info.mobjinfo as *mut mobjinfo_t)
                     .offset((*mobj).type_0 as isize)
                     as *mut mobjinfo_t;
                 (*mobj).floorz = (*(*(*mobj).subsector).sector).floorheight;
