@@ -92,11 +92,6 @@ use crate::types::{
 };
 use crate::src::game::{GameState};
 extern "C" {
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
 }
 #[derive(Copy, Clone)]
 #[repr(C)]
@@ -826,12 +821,8 @@ pub unsafe extern "C" fn P_UpdateSpecials(g: &mut GameState) {
                         as *mut ::core::ffi::c_void,
                     sfx_swtchn as ::core::ffi::c_int,
                 );
-                memset(
-                    (&raw mut g.p_switch.buttonlist as *mut button_t).offset(i as isize) as *mut button_t
-                        as *mut ::core::ffi::c_void,
-                    0 as ::core::ffi::c_int,
-                    ::core::mem::size_of::<button_t>() as size_t,
-                );
+                ::core::ptr::write_bytes(((&raw mut g.p_switch.buttonlist as *mut button_t).offset(i as isize) as *mut button_t
+                        as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<button_t>() as size_t) as usize);
             }
         }
         i += 1;
@@ -1046,12 +1037,8 @@ pub unsafe extern "C" fn P_SpawnSpecials(g: &mut GameState) {
     }
     i = 0 as ::core::ffi::c_int;
     while i < MAXBUTTONS {
-        memset(
-            (&raw mut g.p_switch.buttonlist as *mut button_t).offset(i as isize) as *mut button_t
-                as *mut ::core::ffi::c_void,
-            0 as ::core::ffi::c_int,
-            ::core::mem::size_of::<button_t>() as size_t,
-        );
+        ::core::ptr::write_bytes(((&raw mut g.p_switch.buttonlist as *mut button_t).offset(i as isize) as *mut button_t
+                as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<button_t>() as size_t) as usize);
         i += 1;
     }
 }
