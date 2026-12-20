@@ -67,6 +67,8 @@ extern "C" {
     static mut dc_iscale: fixed_t;
     static mut dc_texturemid: fixed_t;
     static mut dc_source: *mut byte;
+    static mut dc_srcend: *mut byte;
+    fn W_LumpLength(lump: ::core::ffi::c_int) -> ::core::ffi::c_int;
     static mut translationtables: *mut byte;
     static mut dc_translation: *mut byte;
     static mut modifiedgame: boolean;
@@ -2125,6 +2127,7 @@ pub unsafe extern "C" fn R_DrawVisSprite(
         (*vis).patch + firstspritelump,
         PU_CACHE as ::core::ffi::c_int,
     ) as *mut patch_t;
+    dc_srcend = (patch as *mut byte).offset(W_LumpLength((*vis).patch + firstspritelump) as isize);
     dc_colormap = (*vis).colormap;
     if dc_colormap.is_null() {
         colfunc = fuzzcolfunc;
@@ -2160,6 +2163,7 @@ pub unsafe extern "C" fn R_DrawVisSprite(
         dc_x += 1;
         frac += (*vis).xiscale;
     }
+    dc_srcend = ::core::ptr::null_mut::<byte>();
     colfunc = basecolfunc;
 }
 #[no_mangle]

@@ -99,6 +99,18 @@ pub static mut dc_iscale: fixed_t = 0;
 pub static mut dc_texturemid: fixed_t = 0;
 #[no_mangle]
 pub static mut dc_source: *mut byte = ::core::ptr::null::<byte>() as *mut byte;
+// If set, column reads at or past this address return 0 (see r_draw.c).
+#[no_mangle]
+pub static mut dc_srcend: *mut byte = ::core::ptr::null::<byte>() as *mut byte;
+#[inline(always)]
+unsafe fn dc_src(i: isize) -> byte {
+    let p = dc_source.offset(i);
+    if !dc_srcend.is_null() && p >= dc_srcend {
+        0
+    } else {
+        *p
+    }
+}
 #[no_mangle]
 pub static mut dccount: ::core::ffi::c_int = 0;
 #[no_mangle]
@@ -128,7 +140,7 @@ pub unsafe extern "C" fn R_DrawColumn() {
     frac = dc_texturemid + (dc_yl as fixed_t - centery as fixed_t) * fracstep;
     loop {
         *dest =
-            *dc_colormap.offset(*dc_source.offset(
+            *dc_colormap.offset(dc_src(
                 (frac as ::core::ffi::c_int >> FRACBITS & 127 as ::core::ffi::c_int) as isize,
             ) as isize) as byte;
         dest = dest.offset(SCREENWIDTH as isize);
@@ -172,7 +184,7 @@ pub unsafe extern "C" fn R_DrawColumnLow() {
     frac = dc_texturemid + (dc_yl as fixed_t - centery as fixed_t) * fracstep;
     loop {
         *dest =
-            *dc_colormap.offset(*dc_source.offset(
+            *dc_colormap.offset(dc_src(
                 (frac as ::core::ffi::c_int >> FRACBITS & 127 as ::core::ffi::c_int) as isize,
             ) as isize) as byte;
         *dest2 = *dest;
@@ -340,7 +352,7 @@ pub unsafe extern "C" fn R_DrawTranslatedColumn() {
     frac = dc_texturemid + (dc_yl as fixed_t - centery as fixed_t) * fracstep;
     loop {
         *dest = *dc_colormap.offset(
-            *dc_translation.offset(*dc_source.offset((frac >> FRACBITS) as isize) as isize)
+            *dc_translation.offset(dc_src((frac >> FRACBITS) as isize) as isize)
                 as isize,
         ) as byte;
         dest = dest.offset(SCREENWIDTH as isize);
@@ -384,11 +396,11 @@ pub unsafe extern "C" fn R_DrawTranslatedColumnLow() {
     frac = dc_texturemid + (dc_yl as fixed_t - centery as fixed_t) * fracstep;
     loop {
         *dest = *dc_colormap.offset(
-            *dc_translation.offset(*dc_source.offset((frac >> FRACBITS) as isize) as isize)
+            *dc_translation.offset(dc_src((frac >> FRACBITS) as isize) as isize)
                 as isize,
         ) as byte;
         *dest2 = *dc_colormap.offset(
-            *dc_translation.offset(*dc_source.offset((frac >> FRACBITS) as isize) as isize)
+            *dc_translation.offset(dc_src((frac >> FRACBITS) as isize) as isize)
                 as isize,
         ) as byte;
         dest = dest.offset(SCREENWIDTH as isize);

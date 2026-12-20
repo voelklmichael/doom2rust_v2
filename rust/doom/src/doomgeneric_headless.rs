@@ -143,15 +143,8 @@ unsafe extern "C" fn hash_screen() -> uint64_t {
     let mut h: uint64_t = 1469598103934665603 as uint64_t;
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     while i < DOOMGENERIC_RESX * DOOMGENERIC_RESY {
-        let mut p: pixel_t = *DG_ScreenBuffer.offset(i as isize);
-        let mut b: size_t = 0 as size_t;
-        while b < ::core::mem::size_of::<pixel_t>() as usize {
-            h ^= (p >> (8 as size_t).wrapping_mul(b) & 0xff as pixel_t) as uint64_t;
-            h = (h as ::core::ffi::c_ulonglong)
-                .wrapping_mul(1099511628211 as ::core::ffi::c_ulonglong) as uint64_t
-                as uint64_t;
-            b = b.wrapping_add(1);
-        }
+        h ^= *DG_ScreenBuffer.offset(i as isize) as uint64_t;
+        h = h.wrapping_mul(1099511628211 as uint64_t);
         i += 1;
     }
     return h;
