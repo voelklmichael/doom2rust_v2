@@ -402,20 +402,10 @@ pub unsafe extern "C" fn D_IdentifyVersion(g: &mut GameState) {
         let mut i: ::core::ffi::c_uint = 0;
         i = 0 as ::core::ffi::c_uint;
         while i < numlumps {
-            if crate::src::cstr::strncasecmp(
-                &raw mut (*g.w_wad.lumpinfo.offset(i as isize)).name as *mut ::core::ffi::c_char,
-                b"MAP01\0" as *const u8 as *const ::core::ffi::c_char,
-                8 as size_t,
-            ) == 0
-            {
+            if crate::src::w_wad::lumpname_matches(&(*g.w_wad.lumpinfo.offset(i as isize)).name, b"MAP01") {
                 g.doomstat.gamemission = doom2;
                 break;
-            } else if crate::src::cstr::strncasecmp(
-                &raw mut (*g.w_wad.lumpinfo.offset(i as isize)).name as *mut ::core::ffi::c_char,
-                b"E1M1\0" as *const u8 as *const ::core::ffi::c_char,
-                8 as size_t,
-            ) == 0
-            {
+            } else if crate::src::w_wad::lumpname_matches(&(*g.w_wad.lumpinfo.offset(i as isize)).name, b"E1M1") {
                 g.doomstat.gamemission = doom;
                 break;
             } else {
