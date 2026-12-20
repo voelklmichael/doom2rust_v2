@@ -23,3 +23,4 @@ One bullet per deviation: file/function, what changed, why. Oracle scenarios sta
 - `d_main.rs`: removed the dehacked banner substitution (`GetGameName`, `PrintDehackedBanners`, `banners` tables): their guard compared a pointer with itself and never fired in this port.
 - `i_system.rs::I_Error`: the zenity popup is skipped when the headless harness variables (`DG_TICS`/`DG_INPUT`/`DG_TRACE`) are set, so automated runs cannot block on a dialog.
 - `p_saveg.rs` (player_t.message): the player HUD message is `Option<&'static str>`; vanilla wrote the raw `char*` into the savegame (meaningless across runs). The save slot now stores a 0 pointer and ignores the value on load (messages are cleared on load anyway).
+- `m_menu.rs::M_Drawer` (message boxes): lines are drawn with `split_terminator('\n')`; a final line longer than 79 characters is truncated instead of wrapping into an extra line (vanilla used an 80 byte buffer). No vanilla message is that long.
