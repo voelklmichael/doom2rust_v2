@@ -195,9 +195,7 @@ unsafe extern "C" fn GenerateTextureHashTable(g: &mut GameState) {
     i = 0 as ::core::ffi::c_int;
     while i < g.r_data.numtextures {
         (**g.r_data.textures.offset(i as isize)).index = i;
-        key = W_LumpNameHash(
-            &raw mut (**g.r_data.textures.offset(i as isize)).name as *mut ::core::ffi::c_char,
-        )
+        key = W_LumpNameHash(&(**g.r_data.textures.offset(i as isize)).name)
         .wrapping_rem(g.r_data.numtextures as ::core::ffi::c_uint) as ::core::ffi::c_int;
         rover = g.r_data.textures_hashtable.offset(key as isize) as *mut *mut texture_t;
         while !(*rover).is_null() {
