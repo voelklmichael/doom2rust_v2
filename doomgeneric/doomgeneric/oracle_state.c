@@ -85,3 +85,33 @@ uint64_t Oracle_StateHash(void)
     }
     return h;
 }
+
+// Writes a line whenever something the oracle scenario cares about happens:
+// map change, player damage, kills, death. Called once per rendered frame.
+#include <stdio.h>
+
+void Oracle_LogEvents(FILE *f)
+{
+    static int last_map = -1, last_ep = -1, last_health = -1, last_kills = -1;
+    static int last_state = -1;
+    if (gamestate != GS_LEVEL) {
+        last_health = last_kills = -1;
+        return;
+    }
+    player_t *p = &players[consoleplayer];
+    if (gameepisode != last_ep || gamemap != last_map) {
+        fprintf(f, "%d map E%dM%d\n", gametic, gameepisode, gamemap);
+        last_ep = gameepisode;
+        last_map = gamemap;
+        last_health = last_kills = -1;
+    }
+    if (last_health >= 0 && p->health < last_health)
+        fprintf(f, "%d damage %d -> %d\n", gametic, last_health, p->health);
+    if (last_kills >= 0 && p->killcount > last_kills)
+        fprintf(f, "%d kills %d\n", gametic, p->killcount);
+    if (p->playerstate != last_state && p->playerstate == PST_DEAD)
+        fprintf(f, "%d dead\n", gametic);
+    last_state = p->playerstate;
+    last_health = p->health;
+    last_kills = p->killcount;
+}
