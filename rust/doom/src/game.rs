@@ -6,6 +6,7 @@ use crate::src::i_cdmus::ICdmusState;
 use crate::src::i_scale::IScaleState;
 use crate::src::sounds::SoundsState;
 use crate::src::d_mode::DModeState;
+use crate::src::f_wipe::FWipeState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -14,6 +15,7 @@ pub struct GameState {
     pub i_scale: IScaleState,
     pub sounds: SoundsState,
     pub d_mode: DModeState,
+    pub f_wipe: FWipeState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -24,6 +26,7 @@ impl GameState {
             i_scale: IScaleState::new(),
             sounds: SoundsState::new(),
             d_mode: DModeState::new(),
+            f_wipe: FWipeState::new(),
         }
     }
 }
