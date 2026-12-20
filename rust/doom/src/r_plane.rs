@@ -5,7 +5,6 @@ use crate::src::r_data::{R_GetColumn, colormaps, firstflat, flattranslation};
 use crate::src::r_draw::{dc_colormap, dc_iscale, dc_source, dc_texturemid, dc_x, dc_yh, dc_yl, ds_colormap, ds_source, ds_x1, ds_x2, ds_xfrac, ds_xstep, ds_y, ds_yfrac, ds_ystep, viewheight, viewwidth};
 use crate::src::r_main::{centerxfrac, colfunc, detailshift, extralight, fixedcolormap, spanfunc, viewangle, viewx, viewy, viewz, xtoviewangle, zlight};
 use crate::src::r_sky::{skyflatnum, skytexture, skytexturemid};
-use crate::src::r_things::{pspriteiscale};
 use crate::src::tables::{finecosine, finesine};
 use crate::src::w_wad::{W_CacheLumpNum, W_ReleaseLumpNum};
 use crate::src::game::GAME;
@@ -253,7 +252,7 @@ pub unsafe extern "C" fn R_DrawPlanes() {
     while pl < GAME.r_plane.lastvisplane {
         if !((*pl).minx > (*pl).maxx) {
             if (*pl).picnum == skyflatnum {
-                dc_iscale = pspriteiscale >> detailshift;
+                dc_iscale = GAME.r_things.pspriteiscale >> detailshift;
                 dc_colormap = colormaps;
                 dc_texturemid = skytexturemid as fixed_t;
                 x = (*pl).minx;

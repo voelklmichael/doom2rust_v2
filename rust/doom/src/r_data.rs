@@ -6,9 +6,9 @@ use crate::src::p_mobj::{P_MobjThinker};
 use crate::src::p_setup::{numsectors, numsides, sectors, sides};
 use crate::src::p_tick::{thinkercap};
 use crate::src::r_sky::{skytexture};
-use crate::src::r_things::{numsprites, sprites};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_CheckNumForName, W_GetNumForName, W_LumpLength, W_LumpNameHash, W_ReleaseLumpName, lumpinfo};
 use crate::src::z_zone::{Z_ChangeTag2, Z_Free, Z_Malloc};
+use crate::src::game::GAME;
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn strncasecmp(
@@ -808,11 +808,11 @@ pub unsafe extern "C" fn R_PrecacheLevel() {
     }
     Z_Free(texturepresent as *mut ::core::ffi::c_void);
     spritepresent =
-        Z_Malloc(numsprites, PU_STATIC as ::core::ffi::c_int, NULL) as *mut ::core::ffi::c_char;
+        Z_Malloc(GAME.r_things.numsprites, PU_STATIC as ::core::ffi::c_int, NULL) as *mut ::core::ffi::c_char;
     memset(
         spritepresent as *mut ::core::ffi::c_void,
         0 as ::core::ffi::c_int,
-        numsprites as size_t,
+        GAME.r_things.numsprites as size_t,
     );
     th = thinkercap.next as *mut thinker_t;
     while th != &raw mut thinkercap {
@@ -828,11 +828,11 @@ pub unsafe extern "C" fn R_PrecacheLevel() {
     }
     spritememory = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
-    while i < numsprites {
+    while i < GAME.r_things.numsprites {
         if !(*spritepresent.offset(i as isize) == 0) {
             j = 0 as ::core::ffi::c_int;
-            while j < (*sprites.offset(i as isize)).numframes {
-                sf = (*sprites.offset(i as isize))
+            while j < (*GAME.r_things.sprites.offset(i as isize)).numframes {
+                sf = (*GAME.r_things.sprites.offset(i as isize))
                     .spriteframes
                     .offset(j as isize) as *mut spriteframe_t;
                 k = 0 as ::core::ffi::c_int;

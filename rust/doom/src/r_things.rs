@@ -29,32 +29,6 @@ extern "C" {
     fn W_LumpLength(lump: ::core::ffi::c_int) -> ::core::ffi::c_int;
 }
 #[no_mangle]
-pub static mut pspritescale: fixed_t = 0;
-#[no_mangle]
-pub static mut pspriteiscale: fixed_t = 0;
-#[no_mangle]
-pub static mut spritelights: *mut *mut lighttable_t =
-    ::core::ptr::null::<*mut lighttable_t>() as *mut *mut lighttable_t;
-#[no_mangle]
-pub static mut negonearray: [::core::ffi::c_short; 320] = [0; 320];
-#[no_mangle]
-pub static mut screenheightarray: [::core::ffi::c_short; 320] = [0; 320];
-#[no_mangle]
-pub static mut sprites: *mut spritedef_t = ::core::ptr::null::<spritedef_t>() as *mut spritedef_t;
-#[no_mangle]
-pub static mut numsprites: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut sprtemp: [spriteframe_t; 29] = [spriteframe_t {
-    rotate: 0,
-    lump: [0; 8],
-    flip: [0; 8],
-}; 29];
-#[no_mangle]
-pub static mut maxframe: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut spritename: *mut ::core::ffi::c_char =
-    ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char;
-#[no_mangle]
 pub unsafe extern "C" fn R_InstallSpriteLump(
     mut lump: ::core::ffi::c_int,
     mut frame: ::core::ffi::c_uint,
@@ -69,60 +43,60 @@ pub unsafe extern "C" fn R_InstallSpriteLump(
             lump,
         );
     }
-    if frame as ::core::ffi::c_int > maxframe {
-        maxframe = frame as ::core::ffi::c_int;
+    if frame as ::core::ffi::c_int > GAME.r_things.maxframe {
+        GAME.r_things.maxframe = frame as ::core::ffi::c_int;
     }
     if rotation == 0 as ::core::ffi::c_uint {
-        if sprtemp[frame as usize].rotate == false_0 as boolean {
+        if GAME.r_things.sprtemp[frame as usize].rotate == false_0 as boolean {
             I_Error(
                 b"R_InitSprites: Sprite %s frame %c has multip rot=0 lump\0" as *const u8
                     as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-                spritename,
+                GAME.r_things.spritename,
                 ('A' as i32 as ::core::ffi::c_uint).wrapping_add(frame),
             );
         }
-        if sprtemp[frame as usize].rotate == true_0 as boolean {
+        if GAME.r_things.sprtemp[frame as usize].rotate == true_0 as boolean {
             I_Error(
                 b"R_InitSprites: Sprite %s frame %c has rotations and a rot=0 lump\0" as *const u8
                     as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-                spritename,
+                GAME.r_things.spritename,
                 ('A' as i32 as ::core::ffi::c_uint).wrapping_add(frame),
             );
         }
-        sprtemp[frame as usize].rotate = false_0 as boolean;
+        GAME.r_things.sprtemp[frame as usize].rotate = false_0 as boolean;
         r = 0 as ::core::ffi::c_int;
         while r < 8 as ::core::ffi::c_int {
-            sprtemp[frame as usize].lump[r as usize] =
+            GAME.r_things.sprtemp[frame as usize].lump[r as usize] =
                 (lump - firstspritelump) as ::core::ffi::c_short;
-            sprtemp[frame as usize].flip[r as usize] = flipped as byte;
+            GAME.r_things.sprtemp[frame as usize].flip[r as usize] = flipped as byte;
             r += 1;
         }
         return;
     }
-    if sprtemp[frame as usize].rotate == false_0 as boolean {
+    if GAME.r_things.sprtemp[frame as usize].rotate == false_0 as boolean {
         I_Error(
             b"R_InitSprites: Sprite %s frame %c has rotations and a rot=0 lump\0" as *const u8
                 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            spritename,
+            GAME.r_things.spritename,
             ('A' as i32 as ::core::ffi::c_uint).wrapping_add(frame),
         );
     }
-    sprtemp[frame as usize].rotate = true_0 as boolean;
+    GAME.r_things.sprtemp[frame as usize].rotate = true_0 as boolean;
     rotation = rotation.wrapping_sub(1);
-    if sprtemp[frame as usize].lump[rotation as usize] as ::core::ffi::c_int
+    if GAME.r_things.sprtemp[frame as usize].lump[rotation as usize] as ::core::ffi::c_int
         != -(1 as ::core::ffi::c_int)
     {
         I_Error(
             b"R_InitSprites: Sprite %s : %c : %c has two lumps mapped to it\0" as *const u8
                 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            spritename,
+            GAME.r_things.spritename,
             ('A' as i32 as ::core::ffi::c_uint).wrapping_add(frame),
             ('1' as i32 as ::core::ffi::c_uint).wrapping_add(rotation),
         );
     }
-    sprtemp[frame as usize].lump[rotation as usize] =
+    GAME.r_things.sprtemp[frame as usize].lump[rotation as usize] =
         (lump - firstspritelump) as ::core::ffi::c_short;
-    sprtemp[frame as usize].flip[rotation as usize] = flipped as byte;
+    GAME.r_things.sprtemp[frame as usize].flip[rotation as usize] = flipped as byte;
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_InitSpriteDefs(mut namelist: *mut *mut ::core::ffi::c_char) {
@@ -139,12 +113,12 @@ pub unsafe extern "C" fn R_InitSpriteDefs(mut namelist: *mut *mut ::core::ffi::c
     while !(*check).is_null() {
         check = check.offset(1);
     }
-    numsprites = check.offset_from(namelist) as ::core::ffi::c_long as ::core::ffi::c_int;
-    if numsprites == 0 {
+    GAME.r_things.numsprites = check.offset_from(namelist) as ::core::ffi::c_long as ::core::ffi::c_int;
+    if GAME.r_things.numsprites == 0 {
         return;
     }
-    sprites = Z_Malloc(
-        (numsprites as usize).wrapping_mul(::core::mem::size_of::<spritedef_t>() as usize)
+    GAME.r_things.sprites = Z_Malloc(
+        (GAME.r_things.numsprites as usize).wrapping_mul(::core::mem::size_of::<spritedef_t>() as usize)
             as ::core::ffi::c_int,
         PU_STATIC as ::core::ffi::c_int,
         NULL,
@@ -152,19 +126,19 @@ pub unsafe extern "C" fn R_InitSpriteDefs(mut namelist: *mut *mut ::core::ffi::c
     start = firstspritelump - 1 as ::core::ffi::c_int;
     end = lastspritelump + 1 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
-    while i < numsprites {
-        spritename = *namelist.offset(i as isize);
+    while i < GAME.r_things.numsprites {
+        GAME.r_things.spritename = *namelist.offset(i as isize);
         memset(
-            &raw mut sprtemp as *mut spriteframe_t as *mut ::core::ffi::c_void,
+            &raw mut GAME.r_things.sprtemp as *mut spriteframe_t as *mut ::core::ffi::c_void,
             -(1 as ::core::ffi::c_int),
             ::core::mem::size_of::<[spriteframe_t; 29]>() as size_t,
         );
-        maxframe = -(1 as ::core::ffi::c_int);
+        GAME.r_things.maxframe = -(1 as ::core::ffi::c_int);
         l = start + 1 as ::core::ffi::c_int;
         while l < end {
             if strncasecmp(
                 &raw mut (*lumpinfo.offset(l as isize)).name as *mut ::core::ffi::c_char,
-                spritename,
+                GAME.r_things.spritename,
                 4 as size_t,
             ) == 0
             {
@@ -204,26 +178,26 @@ pub unsafe extern "C" fn R_InitSpriteDefs(mut namelist: *mut *mut ::core::ffi::c
             }
             l += 1;
         }
-        if maxframe == -(1 as ::core::ffi::c_int) {
-            (*sprites.offset(i as isize)).numframes = 0 as ::core::ffi::c_int;
+        if GAME.r_things.maxframe == -(1 as ::core::ffi::c_int) {
+            (*GAME.r_things.sprites.offset(i as isize)).numframes = 0 as ::core::ffi::c_int;
         } else {
-            maxframe += 1;
+            GAME.r_things.maxframe += 1;
             frame = 0 as ::core::ffi::c_int;
-            while frame < maxframe {
-                match sprtemp[frame as usize].rotate as ::core::ffi::c_int {
+            while frame < GAME.r_things.maxframe {
+                match GAME.r_things.sprtemp[frame as usize].rotate as ::core::ffi::c_int {
                     -1 => {
                         I_Error(
                             b"R_InitSprites: No patches found for %s frame %c\0" as *const u8
                                 as *const ::core::ffi::c_char
                                 as *mut ::core::ffi::c_char,
-                            spritename,
+                            GAME.r_things.spritename,
                             frame + 'A' as i32,
                         );
                     }
                     1 => {
                         rotation = 0 as ::core::ffi::c_int;
                         while rotation < 8 as ::core::ffi::c_int {
-                            if sprtemp[frame as usize].lump[rotation as usize] as ::core::ffi::c_int
+                            if GAME.r_things.sprtemp[frame as usize].lump[rotation as usize] as ::core::ffi::c_int
                                 == -(1 as ::core::ffi::c_int)
                             {
                                 I_Error(
@@ -231,7 +205,7 @@ pub unsafe extern "C" fn R_InitSpriteDefs(mut namelist: *mut *mut ::core::ffi::c
                                         as *const u8
                                         as *const ::core::ffi::c_char
                                         as *mut ::core::ffi::c_char,
-                                    spritename,
+                                    GAME.r_things.spritename,
                                     frame + 'A' as i32,
                                 );
                             }
@@ -242,18 +216,18 @@ pub unsafe extern "C" fn R_InitSpriteDefs(mut namelist: *mut *mut ::core::ffi::c
                 }
                 frame += 1;
             }
-            (*sprites.offset(i as isize)).numframes = maxframe;
-            let ref mut fresh1 = (*sprites.offset(i as isize)).spriteframes;
+            (*GAME.r_things.sprites.offset(i as isize)).numframes = GAME.r_things.maxframe;
+            let ref mut fresh1 = (*GAME.r_things.sprites.offset(i as isize)).spriteframes;
             *fresh1 = Z_Malloc(
-                (maxframe as usize).wrapping_mul(::core::mem::size_of::<spriteframe_t>() as usize)
+                (GAME.r_things.maxframe as usize).wrapping_mul(::core::mem::size_of::<spriteframe_t>() as usize)
                     as ::core::ffi::c_int,
                 PU_STATIC as ::core::ffi::c_int,
                 NULL,
             ) as *mut spriteframe_t;
             memcpy(
-                (*sprites.offset(i as isize)).spriteframes as *mut ::core::ffi::c_void,
-                &raw mut sprtemp as *mut spriteframe_t as *const ::core::ffi::c_void,
-                (maxframe as size_t)
+                (*GAME.r_things.sprites.offset(i as isize)).spriteframes as *mut ::core::ffi::c_void,
+                &raw mut GAME.r_things.sprtemp as *mut spriteframe_t as *const ::core::ffi::c_void,
+                (GAME.r_things.maxframe as size_t)
                     .wrapping_mul(::core::mem::size_of::<spriteframe_t>() as size_t),
             );
         }
@@ -261,81 +235,30 @@ pub unsafe extern "C" fn R_InitSpriteDefs(mut namelist: *mut *mut ::core::ffi::c
     }
 }
 #[no_mangle]
-pub static mut vissprites: [vissprite_t; 128] = [vissprite_s {
-    prev: ::core::ptr::null::<vissprite_s>() as *mut vissprite_s,
-    next: ::core::ptr::null::<vissprite_s>() as *mut vissprite_s,
-    x1: 0,
-    x2: 0,
-    gx: 0,
-    gy: 0,
-    gz: 0,
-    gzt: 0,
-    startfrac: 0,
-    scale: 0,
-    xiscale: 0,
-    texturemid: 0,
-    patch: 0,
-    colormap: ::core::ptr::null::<lighttable_t>() as *mut lighttable_t,
-    mobjflags: 0,
-}; 128];
-#[no_mangle]
-pub static mut vissprite_p: *mut vissprite_t =
-    ::core::ptr::null::<vissprite_t>() as *mut vissprite_t;
-#[no_mangle]
-pub static mut newvissprite: ::core::ffi::c_int = 0;
-#[no_mangle]
 pub unsafe extern "C" fn R_InitSprites(mut namelist: *mut *mut ::core::ffi::c_char) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < SCREENWIDTH {
-        negonearray[i as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;
+        GAME.r_things.negonearray[i as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;
         i += 1;
     }
     R_InitSpriteDefs(namelist);
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_ClearSprites() {
-    vissprite_p = &raw mut vissprites as *mut vissprite_t;
+    GAME.r_things.vissprite_p = &raw mut GAME.r_things.vissprites as *mut vissprite_t;
 }
-#[no_mangle]
-pub static mut overflowsprite: vissprite_t = vissprite_s {
-    prev: ::core::ptr::null::<vissprite_s>() as *mut vissprite_s,
-    next: ::core::ptr::null::<vissprite_s>() as *mut vissprite_s,
-    x1: 0,
-    x2: 0,
-    gx: 0,
-    gy: 0,
-    gz: 0,
-    gzt: 0,
-    startfrac: 0,
-    scale: 0,
-    xiscale: 0,
-    texturemid: 0,
-    patch: 0,
-    colormap: ::core::ptr::null::<lighttable_t>() as *mut lighttable_t,
-    mobjflags: 0,
-};
 #[no_mangle]
 pub unsafe extern "C" fn R_NewVisSprite() -> *mut vissprite_t {
-    if vissprite_p
-        == (&raw mut vissprites as *mut vissprite_t).offset(MAXVISSPRITES as isize)
+    if GAME.r_things.vissprite_p
+        == (&raw mut GAME.r_things.vissprites as *mut vissprite_t).offset(MAXVISSPRITES as isize)
             as *mut vissprite_t
     {
-        return &raw mut overflowsprite;
+        return &raw mut GAME.r_things.overflowsprite;
     }
-    vissprite_p = vissprite_p.offset(1);
-    return vissprite_p.offset(-(1 as ::core::ffi::c_int as isize));
+    GAME.r_things.vissprite_p = GAME.r_things.vissprite_p.offset(1);
+    return GAME.r_things.vissprite_p.offset(-(1 as ::core::ffi::c_int as isize));
 }
-#[no_mangle]
-pub static mut mfloorclip: *mut ::core::ffi::c_short =
-    ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short;
-#[no_mangle]
-pub static mut mceilingclip: *mut ::core::ffi::c_short =
-    ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short;
-#[no_mangle]
-pub static mut spryscale: fixed_t = 0;
-#[no_mangle]
-pub static mut sprtopscreen: fixed_t = 0;
 #[no_mangle]
 pub unsafe extern "C" fn R_DrawMaskedColumn(mut column: *mut column_t) {
     let mut topscreen: ::core::ffi::c_int = 0;
@@ -343,19 +266,19 @@ pub unsafe extern "C" fn R_DrawMaskedColumn(mut column: *mut column_t) {
     let mut basetexturemid: fixed_t = 0;
     basetexturemid = dc_texturemid;
     while (*column).topdelta as ::core::ffi::c_int != 0xff as ::core::ffi::c_int {
-        topscreen = sprtopscreen as ::core::ffi::c_int
-            + spryscale as ::core::ffi::c_int * (*column).topdelta as ::core::ffi::c_int;
+        topscreen = GAME.r_things.sprtopscreen as ::core::ffi::c_int
+            + GAME.r_things.spryscale as ::core::ffi::c_int * (*column).topdelta as ::core::ffi::c_int;
         bottomscreen =
-            topscreen + spryscale as ::core::ffi::c_int * (*column).length as ::core::ffi::c_int;
+            topscreen + GAME.r_things.spryscale as ::core::ffi::c_int * (*column).length as ::core::ffi::c_int;
         dc_yl = topscreen + FRACUNIT - 1 as ::core::ffi::c_int >> FRACBITS;
         dc_yh = bottomscreen - 1 as ::core::ffi::c_int >> FRACBITS;
-        if dc_yh >= *mfloorclip.offset(dc_x as isize) as ::core::ffi::c_int {
+        if dc_yh >= *GAME.r_things.mfloorclip.offset(dc_x as isize) as ::core::ffi::c_int {
             dc_yh =
-                *mfloorclip.offset(dc_x as isize) as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
+                *GAME.r_things.mfloorclip.offset(dc_x as isize) as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
         }
-        if dc_yl <= *mceilingclip.offset(dc_x as isize) as ::core::ffi::c_int {
+        if dc_yl <= *GAME.r_things.mceilingclip.offset(dc_x as isize) as ::core::ffi::c_int {
             dc_yl =
-                *mceilingclip.offset(dc_x as isize) as ::core::ffi::c_int + 1 as ::core::ffi::c_int;
+                *GAME.r_things.mceilingclip.offset(dc_x as isize) as ::core::ffi::c_int + 1 as ::core::ffi::c_int;
         }
         if dc_yl <= dc_yh {
             dc_source = (column as *mut byte).offset(3 as ::core::ffi::c_int as isize);
@@ -401,8 +324,8 @@ pub unsafe extern "C" fn R_DrawVisSprite(
     dc_iscale = (abs((*vis).xiscale as ::core::ffi::c_int) >> detailshift) as fixed_t;
     dc_texturemid = (*vis).texturemid;
     frac = (*vis).startfrac;
-    spryscale = (*vis).scale;
-    sprtopscreen = centeryfrac - FixedMul(dc_texturemid, spryscale);
+    GAME.r_things.spryscale = (*vis).scale;
+    GAME.r_things.sprtopscreen = centeryfrac - FixedMul(dc_texturemid, GAME.r_things.spryscale);
     dc_x = (*vis).x1;
     while dc_x <= (*vis).x2 {
         texturecolumn = (frac >> FRACBITS) as ::core::ffi::c_int;
@@ -458,14 +381,14 @@ pub unsafe extern "C" fn R_ProjectSprite(mut thing: *mut mobj_t) {
     if abs(tx as ::core::ffi::c_int) > tz << 2 as ::core::ffi::c_int {
         return;
     }
-    if (*thing).sprite as ::core::ffi::c_uint >= numsprites as ::core::ffi::c_uint {
+    if (*thing).sprite as ::core::ffi::c_uint >= GAME.r_things.numsprites as ::core::ffi::c_uint {
         I_Error(
             b"R_ProjectSprite: invalid sprite number %i \0" as *const u8
                 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             (*thing).sprite as ::core::ffi::c_uint,
         );
     }
-    sprdef = sprites.offset((*thing).sprite as isize) as *mut spritedef_t;
+    sprdef = GAME.r_things.sprites.offset((*thing).sprite as isize) as *mut spritedef_t;
     if (*thing).frame & FF_FRAMEMASK >= (*sprdef).numframes {
         I_Error(
             b"R_ProjectSprite: invalid sprite frame %i : %i \0" as *const u8
@@ -546,7 +469,7 @@ pub unsafe extern "C" fn R_ProjectSprite(mut thing: *mut mobj_t) {
         if index >= MAXLIGHTSCALE {
             index = MAXLIGHTSCALE - 1 as ::core::ffi::c_int;
         }
-        (*vis).colormap = *spritelights.offset(index as isize);
+        (*vis).colormap = *GAME.r_things.spritelights.offset(index as isize);
     };
 }
 #[no_mangle]
@@ -559,15 +482,15 @@ pub unsafe extern "C" fn R_AddSprites(mut sec: *mut sector_t) {
     (*sec).validcount = validcount;
     lightnum = ((*sec).lightlevel as ::core::ffi::c_int >> LIGHTSEGSHIFT) + extralight;
     if lightnum < 0 as ::core::ffi::c_int {
-        spritelights = &raw mut *(&raw mut scalelight as *mut [*mut lighttable_t; 48])
+        GAME.r_things.spritelights = &raw mut *(&raw mut scalelight as *mut [*mut lighttable_t; 48])
             .offset(0 as ::core::ffi::c_int as isize)
             as *mut *mut lighttable_t;
     } else if lightnum >= LIGHTLEVELS {
-        spritelights = &raw mut *(&raw mut scalelight as *mut [*mut lighttable_t; 48])
+        GAME.r_things.spritelights = &raw mut *(&raw mut scalelight as *mut [*mut lighttable_t; 48])
             .offset((LIGHTLEVELS - 1 as ::core::ffi::c_int) as isize)
             as *mut *mut lighttable_t;
     } else {
-        spritelights = &raw mut *(&raw mut scalelight as *mut [*mut lighttable_t; 48])
+        GAME.r_things.spritelights = &raw mut *(&raw mut scalelight as *mut [*mut lighttable_t; 48])
             .offset(lightnum as isize) as *mut *mut lighttable_t;
     }
     thing = (*sec).thinglist;
@@ -603,14 +526,14 @@ pub unsafe extern "C" fn R_DrawPSprite(mut psp: *mut pspdef_t) {
         colormap: ::core::ptr::null::<lighttable_t>() as *mut lighttable_t,
         mobjflags: 0,
     };
-    if (*(*psp).state).sprite as ::core::ffi::c_uint >= numsprites as ::core::ffi::c_uint {
+    if (*(*psp).state).sprite as ::core::ffi::c_uint >= GAME.r_things.numsprites as ::core::ffi::c_uint {
         I_Error(
             b"R_ProjectSprite: invalid sprite number %i \0" as *const u8
                 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             (*(*psp).state).sprite as ::core::ffi::c_uint,
         );
     }
-    sprdef = sprites.offset((*(*psp).state).sprite as isize) as *mut spritedef_t;
+    sprdef = GAME.r_things.sprites.offset((*(*psp).state).sprite as isize) as *mut spritedef_t;
     if (*(*psp).state).frame & FF_FRAMEMASK >= (*sprdef).numframes {
         I_Error(
             b"R_ProjectSprite: invalid sprite frame %i : %i \0" as *const u8
@@ -627,12 +550,12 @@ pub unsafe extern "C" fn R_DrawPSprite(mut psp: *mut pspdef_t) {
     flip = (*sprframe).flip[0 as ::core::ffi::c_int as usize] as boolean;
     tx = ((*psp).sx as ::core::ffi::c_int - 160 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
     tx -= *spriteoffset.offset(lump as isize);
-    x1 = (centerxfrac + FixedMul(tx, pspritescale) >> FRACBITS) as ::core::ffi::c_int;
+    x1 = (centerxfrac + FixedMul(tx, GAME.r_things.pspritescale) >> FRACBITS) as ::core::ffi::c_int;
     if x1 > viewwidth {
         return;
     }
     tx += *spritewidth.offset(lump as isize);
-    x2 = (centerxfrac as ::core::ffi::c_int + FixedMul(tx, pspritescale) as ::core::ffi::c_int
+    x2 = (centerxfrac as ::core::ffi::c_int + FixedMul(tx, GAME.r_things.pspritescale) as ::core::ffi::c_int
         >> FRACBITS)
         - 1 as ::core::ffi::c_int;
     if x2 < 0 as ::core::ffi::c_int {
@@ -652,13 +575,13 @@ pub unsafe extern "C" fn R_DrawPSprite(mut psp: *mut pspdef_t) {
     } else {
         x2
     };
-    (*vis).scale = pspritescale << detailshift;
+    (*vis).scale = GAME.r_things.pspritescale << detailshift;
     if flip != 0 {
-        (*vis).xiscale = -pspriteiscale;
+        (*vis).xiscale = -GAME.r_things.pspriteiscale;
         (*vis).startfrac = (*spritewidth.offset(lump as isize) as ::core::ffi::c_int
             - 1 as ::core::ffi::c_int) as fixed_t;
     } else {
-        (*vis).xiscale = pspriteiscale;
+        (*vis).xiscale = GAME.r_things.pspriteiscale;
         (*vis).startfrac = 0 as ::core::ffi::c_int as fixed_t;
     }
     if (*vis).x1 > x1 {
@@ -677,7 +600,7 @@ pub unsafe extern "C" fn R_DrawPSprite(mut psp: *mut pspdef_t) {
     } else if (*(*psp).state).frame & FF_FULLBRIGHT != 0 {
         (*vis).colormap = colormaps;
     } else {
-        (*vis).colormap = *spritelights.offset((MAXLIGHTSCALE - 1 as ::core::ffi::c_int) as isize);
+        (*vis).colormap = *GAME.r_things.spritelights.offset((MAXLIGHTSCALE - 1 as ::core::ffi::c_int) as isize);
     }
     R_DrawVisSprite(vis, (*vis).x1, (*vis).x2);
 }
@@ -690,19 +613,19 @@ pub unsafe extern "C" fn R_DrawPlayerSprites() {
         >> LIGHTSEGSHIFT)
         + extralight;
     if lightnum < 0 as ::core::ffi::c_int {
-        spritelights = &raw mut *(&raw mut scalelight as *mut [*mut lighttable_t; 48])
+        GAME.r_things.spritelights = &raw mut *(&raw mut scalelight as *mut [*mut lighttable_t; 48])
             .offset(0 as ::core::ffi::c_int as isize)
             as *mut *mut lighttable_t;
     } else if lightnum >= LIGHTLEVELS {
-        spritelights = &raw mut *(&raw mut scalelight as *mut [*mut lighttable_t; 48])
+        GAME.r_things.spritelights = &raw mut *(&raw mut scalelight as *mut [*mut lighttable_t; 48])
             .offset((LIGHTLEVELS - 1 as ::core::ffi::c_int) as isize)
             as *mut *mut lighttable_t;
     } else {
-        spritelights = &raw mut *(&raw mut scalelight as *mut [*mut lighttable_t; 48])
+        GAME.r_things.spritelights = &raw mut *(&raw mut scalelight as *mut [*mut lighttable_t; 48])
             .offset(lightnum as isize) as *mut *mut lighttable_t;
     }
-    mfloorclip = &raw mut screenheightarray as *mut ::core::ffi::c_short;
-    mceilingclip = &raw mut negonearray as *mut ::core::ffi::c_short;
+    GAME.r_things.mfloorclip = &raw mut GAME.r_things.screenheightarray as *mut ::core::ffi::c_short;
+    GAME.r_things.mceilingclip = &raw mut GAME.r_things.negonearray as *mut ::core::ffi::c_short;
     i = 0 as ::core::ffi::c_int;
     psp = &raw mut (*viewplayer).psprites as *mut pspdef_t;
     while i < NUMPSPRITES as ::core::ffi::c_int {
@@ -713,24 +636,6 @@ pub unsafe extern "C" fn R_DrawPlayerSprites() {
         psp = psp.offset(1);
     }
 }
-#[no_mangle]
-pub static mut vsprsortedhead: vissprite_t = vissprite_s {
-    prev: ::core::ptr::null::<vissprite_s>() as *mut vissprite_s,
-    next: ::core::ptr::null::<vissprite_s>() as *mut vissprite_s,
-    x1: 0,
-    x2: 0,
-    gx: 0,
-    gy: 0,
-    gz: 0,
-    gzt: 0,
-    startfrac: 0,
-    scale: 0,
-    xiscale: 0,
-    texturemid: 0,
-    patch: 0,
-    colormap: ::core::ptr::null::<lighttable_t>() as *mut lighttable_t,
-    mobjflags: 0,
-};
 #[no_mangle]
 pub unsafe extern "C" fn R_SortVisSprites() {
     let mut i: ::core::ffi::c_int = 0;
@@ -755,28 +660,28 @@ pub unsafe extern "C" fn R_SortVisSprites() {
         mobjflags: 0,
     };
     let mut bestscale: fixed_t = 0;
-    count = vissprite_p.offset_from(&raw mut vissprites as *mut vissprite_t) as ::core::ffi::c_long
+    count = GAME.r_things.vissprite_p.offset_from(&raw mut GAME.r_things.vissprites as *mut vissprite_t) as ::core::ffi::c_long
         as ::core::ffi::c_int;
     unsorted.prev = &raw mut unsorted as *mut vissprite_s;
     unsorted.next = unsorted.prev;
     if count == 0 {
         return;
     }
-    ds = &raw mut vissprites as *mut vissprite_t;
-    while ds < vissprite_p {
+    ds = &raw mut GAME.r_things.vissprites as *mut vissprite_t;
+    while ds < GAME.r_things.vissprite_p {
         (*ds).next = ds.offset(1 as ::core::ffi::c_int as isize) as *mut vissprite_s;
         (*ds).prev = ds.offset(-(1 as ::core::ffi::c_int as isize)) as *mut vissprite_s;
         ds = ds.offset(1);
     }
-    vissprites[0 as ::core::ffi::c_int as usize].prev = &raw mut unsorted as *mut vissprite_s;
-    unsorted.next = (&raw mut vissprites as *mut vissprite_t)
+    GAME.r_things.vissprites[0 as ::core::ffi::c_int as usize].prev = &raw mut unsorted as *mut vissprite_s;
+    unsorted.next = (&raw mut GAME.r_things.vissprites as *mut vissprite_t)
         .offset(0 as ::core::ffi::c_int as isize) as *mut vissprite_t
         as *mut vissprite_s;
-    let ref mut fresh0 = (*vissprite_p.offset(-(1 as ::core::ffi::c_int as isize))).next;
+    let ref mut fresh0 = (*GAME.r_things.vissprite_p.offset(-(1 as ::core::ffi::c_int as isize))).next;
     *fresh0 = &raw mut unsorted as *mut vissprite_s;
-    unsorted.prev = vissprite_p.offset(-(1 as ::core::ffi::c_int as isize)) as *mut vissprite_s;
-    vsprsortedhead.prev = &raw mut vsprsortedhead as *mut vissprite_s;
-    vsprsortedhead.next = vsprsortedhead.prev;
+    unsorted.prev = GAME.r_things.vissprite_p.offset(-(1 as ::core::ffi::c_int as isize)) as *mut vissprite_s;
+    GAME.r_things.vsprsortedhead.prev = &raw mut GAME.r_things.vsprsortedhead as *mut vissprite_s;
+    GAME.r_things.vsprsortedhead.next = GAME.r_things.vsprsortedhead.prev;
     i = 0 as ::core::ffi::c_int;
     while i < count {
         bestscale = INT_MAX as fixed_t;
@@ -791,15 +696,13 @@ pub unsafe extern "C" fn R_SortVisSprites() {
         }
         (*(*best).next).prev = (*best).prev;
         (*(*best).prev).next = (*best).next;
-        (*best).next = &raw mut vsprsortedhead as *mut vissprite_s;
-        (*best).prev = vsprsortedhead.prev;
-        (*vsprsortedhead.prev).next = best as *mut vissprite_s;
-        vsprsortedhead.prev = best as *mut vissprite_s;
+        (*best).next = &raw mut GAME.r_things.vsprsortedhead as *mut vissprite_s;
+        (*best).prev = GAME.r_things.vsprsortedhead.prev;
+        (*GAME.r_things.vsprsortedhead.prev).next = best as *mut vissprite_s;
+        GAME.r_things.vsprsortedhead.prev = best as *mut vissprite_s;
         i += 1;
     }
 }
-static mut clipbot: [::core::ffi::c_short; 320] = [0; 320];
-static mut cliptop: [::core::ffi::c_short; 320] = [0; 320];
 #[no_mangle]
 pub unsafe extern "C" fn R_DrawSprite(mut spr: *mut vissprite_t) {
     let mut ds: *mut drawseg_t = ::core::ptr::null_mut::<drawseg_t>();
@@ -811,8 +714,8 @@ pub unsafe extern "C" fn R_DrawSprite(mut spr: *mut vissprite_t) {
     let mut silhouette: ::core::ffi::c_int = 0;
     x = (*spr).x1;
     while x <= (*spr).x2 {
-        cliptop[x as usize] = -(2 as ::core::ffi::c_int) as ::core::ffi::c_short;
-        clipbot[x as usize] = cliptop[x as usize];
+        GAME.r_things.cliptop[x as usize] = -(2 as ::core::ffi::c_int) as ::core::ffi::c_short;
+        GAME.r_things.clipbot[x as usize] = GAME.r_things.cliptop[x as usize];
         x += 1;
     }
     ds = GAME.r_bsp.ds_p.offset(-(1 as ::core::ffi::c_int as isize));
@@ -856,27 +759,27 @@ pub unsafe extern "C" fn R_DrawSprite(mut spr: *mut vissprite_t) {
                 if silhouette == 1 as ::core::ffi::c_int {
                     x = r1;
                     while x <= r2 {
-                        if clipbot[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
-                            clipbot[x as usize] = *(*ds).sprbottomclip.offset(x as isize);
+                        if GAME.r_things.clipbot[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
+                            GAME.r_things.clipbot[x as usize] = *(*ds).sprbottomclip.offset(x as isize);
                         }
                         x += 1;
                     }
                 } else if silhouette == 2 as ::core::ffi::c_int {
                     x = r1;
                     while x <= r2 {
-                        if cliptop[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
-                            cliptop[x as usize] = *(*ds).sprtopclip.offset(x as isize);
+                        if GAME.r_things.cliptop[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
+                            GAME.r_things.cliptop[x as usize] = *(*ds).sprtopclip.offset(x as isize);
                         }
                         x += 1;
                     }
                 } else if silhouette == 3 as ::core::ffi::c_int {
                     x = r1;
                     while x <= r2 {
-                        if clipbot[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
-                            clipbot[x as usize] = *(*ds).sprbottomclip.offset(x as isize);
+                        if GAME.r_things.clipbot[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
+                            GAME.r_things.clipbot[x as usize] = *(*ds).sprbottomclip.offset(x as isize);
                         }
-                        if cliptop[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
-                            cliptop[x as usize] = *(*ds).sprtopclip.offset(x as isize);
+                        if GAME.r_things.cliptop[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
+                            GAME.r_things.cliptop[x as usize] = *(*ds).sprtopclip.offset(x as isize);
                         }
                         x += 1;
                     }
@@ -887,16 +790,16 @@ pub unsafe extern "C" fn R_DrawSprite(mut spr: *mut vissprite_t) {
     }
     x = (*spr).x1;
     while x <= (*spr).x2 {
-        if clipbot[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
-            clipbot[x as usize] = viewheight as ::core::ffi::c_short;
+        if GAME.r_things.clipbot[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
+            GAME.r_things.clipbot[x as usize] = viewheight as ::core::ffi::c_short;
         }
-        if cliptop[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
-            cliptop[x as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;
+        if GAME.r_things.cliptop[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
+            GAME.r_things.cliptop[x as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;
         }
         x += 1;
     }
-    mfloorclip = &raw mut clipbot as *mut ::core::ffi::c_short;
-    mceilingclip = &raw mut cliptop as *mut ::core::ffi::c_short;
+    GAME.r_things.mfloorclip = &raw mut GAME.r_things.clipbot as *mut ::core::ffi::c_short;
+    GAME.r_things.mceilingclip = &raw mut GAME.r_things.cliptop as *mut ::core::ffi::c_short;
     R_DrawVisSprite(spr, (*spr).x1, (*spr).x2);
 }
 #[no_mangle]
@@ -904,9 +807,9 @@ pub unsafe extern "C" fn R_DrawMasked() {
     let mut spr: *mut vissprite_t = ::core::ptr::null_mut::<vissprite_t>();
     let mut ds: *mut drawseg_t = ::core::ptr::null_mut::<drawseg_t>();
     R_SortVisSprites();
-    if vissprite_p > &raw mut vissprites as *mut vissprite_t {
-        spr = vsprsortedhead.next as *mut vissprite_t;
-        while spr != &raw mut vsprsortedhead {
+    if GAME.r_things.vissprite_p > &raw mut GAME.r_things.vissprites as *mut vissprite_t {
+        spr = GAME.r_things.vsprsortedhead.next as *mut vissprite_t;
+        while spr != &raw mut GAME.r_things.vsprsortedhead {
             R_DrawSprite(spr);
             spr = (*spr).next as *mut vissprite_t;
         }
@@ -920,5 +823,108 @@ pub unsafe extern "C" fn R_DrawMasked() {
     }
     if viewangleoffset == 0 {
         R_DrawPlayerSprites();
+    }
+}
+
+pub struct RThingsState {
+    pub pspritescale: fixed_t,
+    pub pspriteiscale: fixed_t,
+    pub spritelights: *mut *mut lighttable_t,
+    pub negonearray: [::core::ffi::c_short; 320],
+    pub screenheightarray: [::core::ffi::c_short; 320],
+    pub sprites: *mut spritedef_t,
+    pub numsprites: ::core::ffi::c_int,
+    pub sprtemp: [spriteframe_t; 29],
+    pub maxframe: ::core::ffi::c_int,
+    pub spritename: *mut ::core::ffi::c_char,
+    pub vissprites: [vissprite_t; 128],
+    pub vissprite_p: *mut vissprite_t,
+    pub newvissprite: ::core::ffi::c_int,
+    pub overflowsprite: vissprite_t,
+    pub mfloorclip: *mut ::core::ffi::c_short,
+    pub mceilingclip: *mut ::core::ffi::c_short,
+    pub spryscale: fixed_t,
+    pub sprtopscreen: fixed_t,
+    pub vsprsortedhead: vissprite_t,
+    pub clipbot: [::core::ffi::c_short; 320],
+    pub cliptop: [::core::ffi::c_short; 320],
+}
+impl RThingsState {
+    pub const fn new() -> Self {
+        Self {
+            pspritescale: 0,
+            pspriteiscale: 0,
+            spritelights: ::core::ptr::null::<*mut lighttable_t>() as *mut *mut lighttable_t,
+            negonearray: [0; 320],
+            screenheightarray: [0; 320],
+            sprites: ::core::ptr::null::<spritedef_t>() as *mut spritedef_t,
+            numsprites: 0,
+            sprtemp: [spriteframe_t {
+    rotate: 0,
+    lump: [0; 8],
+    flip: [0; 8],
+}; 29],
+            maxframe: 0,
+            spritename: ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char,
+            vissprites: [vissprite_s {
+    prev: ::core::ptr::null::<vissprite_s>() as *mut vissprite_s,
+    next: ::core::ptr::null::<vissprite_s>() as *mut vissprite_s,
+    x1: 0,
+    x2: 0,
+    gx: 0,
+    gy: 0,
+    gz: 0,
+    gzt: 0,
+    startfrac: 0,
+    scale: 0,
+    xiscale: 0,
+    texturemid: 0,
+    patch: 0,
+    colormap: ::core::ptr::null::<lighttable_t>() as *mut lighttable_t,
+    mobjflags: 0,
+}; 128],
+            vissprite_p: ::core::ptr::null::<vissprite_t>() as *mut vissprite_t,
+            newvissprite: 0,
+            overflowsprite: vissprite_s {
+    prev: ::core::ptr::null::<vissprite_s>() as *mut vissprite_s,
+    next: ::core::ptr::null::<vissprite_s>() as *mut vissprite_s,
+    x1: 0,
+    x2: 0,
+    gx: 0,
+    gy: 0,
+    gz: 0,
+    gzt: 0,
+    startfrac: 0,
+    scale: 0,
+    xiscale: 0,
+    texturemid: 0,
+    patch: 0,
+    colormap: ::core::ptr::null::<lighttable_t>() as *mut lighttable_t,
+    mobjflags: 0,
+},
+            mfloorclip: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
+            mceilingclip: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
+            spryscale: 0,
+            sprtopscreen: 0,
+            vsprsortedhead: vissprite_s {
+    prev: ::core::ptr::null::<vissprite_s>() as *mut vissprite_s,
+    next: ::core::ptr::null::<vissprite_s>() as *mut vissprite_s,
+    x1: 0,
+    x2: 0,
+    gx: 0,
+    gy: 0,
+    gz: 0,
+    gzt: 0,
+    startfrac: 0,
+    scale: 0,
+    xiscale: 0,
+    texturemid: 0,
+    patch: 0,
+    colormap: ::core::ptr::null::<lighttable_t>() as *mut lighttable_t,
+    mobjflags: 0,
+},
+            clipbot: [0; 320],
+            cliptop: [0; 320],
+        }
     }
 }

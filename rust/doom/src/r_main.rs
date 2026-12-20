@@ -6,7 +6,7 @@ use crate::src::r_data::{R_InitData, colormaps};
 use crate::src::r_draw::{R_DrawColumn, R_DrawColumnLow, R_DrawFuzzColumn, R_DrawFuzzColumnLow, R_DrawSpan, R_DrawSpanLow, R_DrawTranslatedColumn, R_DrawTranslatedColumnLow, R_InitBuffer, R_InitTranslationTables, scaledviewwidth, viewheight, viewwidth};
 use crate::src::r_plane::{R_ClearPlanes, R_DrawPlanes, R_InitPlanes};
 use crate::src::r_sky::{R_InitSkyMap};
-use crate::src::r_things::{R_ClearSprites, R_DrawMasked, pspriteiscale, pspritescale, screenheightarray};
+use crate::src::r_things::{R_ClearSprites, R_DrawMasked};
 use crate::src::tables::{SlopeDiv, finecosine, finesine, finetangent, tantoangle};
 use crate::types::{
     ANG180,
@@ -495,11 +495,11 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize() {
     }
     R_InitBuffer(scaledviewwidth, viewheight);
     R_InitTextureMapping();
-    pspritescale = (FRACUNIT * viewwidth / SCREENWIDTH) as fixed_t;
-    pspriteiscale = (FRACUNIT * SCREENWIDTH / viewwidth) as fixed_t;
+    GAME.r_things.pspritescale = (FRACUNIT * viewwidth / SCREENWIDTH) as fixed_t;
+    GAME.r_things.pspriteiscale = (FRACUNIT * SCREENWIDTH / viewwidth) as fixed_t;
     i = 0 as ::core::ffi::c_int;
     while i < viewwidth {
-        screenheightarray[i as usize] = viewheight as ::core::ffi::c_short;
+        GAME.r_things.screenheightarray[i as usize] = viewheight as ::core::ffi::c_short;
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;

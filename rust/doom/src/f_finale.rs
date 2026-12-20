@@ -6,7 +6,6 @@ use crate::src::g_game::{gameaction, gameepisode, gamemap, gamestate, players, v
 use crate::src::i_video::{I_VideoBuffer};
 use crate::src::info::{mobjinfo, states};
 use crate::src::r_data::{firstspritelump};
-use crate::src::r_things::{sprites};
 use crate::src::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSound};
 use crate::src::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum};
@@ -592,7 +591,7 @@ pub unsafe extern "C" fn F_CastDrawer() {
         ) as *mut patch_t,
     );
     F_CastPrint(GAME.f_finale.castorder[GAME.f_finale.castnum as usize].name);
-    sprdef = sprites.offset((*GAME.f_finale.caststate).sprite as isize) as *mut spritedef_t;
+    sprdef = GAME.r_things.sprites.offset((*GAME.f_finale.caststate).sprite as isize) as *mut spritedef_t;
     sprframe = (*sprdef)
         .spriteframes
         .offset(((*GAME.f_finale.caststate).frame & FF_FRAMEMASK) as isize) as *mut spriteframe_t;

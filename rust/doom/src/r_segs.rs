@@ -6,7 +6,7 @@ use crate::src::r_draw::{dc_colormap, dc_iscale, dc_source, dc_texturemid, dc_x,
 use crate::src::r_main::{R_PointToDist, R_ScaleFromGlobalAngle, centeryfrac, colfunc, extralight, fixedcolormap, scalelight, viewangle, viewz, xtoviewangle};
 use crate::src::r_plane::{R_CheckPlane};
 use crate::src::r_sky::{skyflatnum};
-use crate::src::r_things::{R_DrawMaskedColumn, mceilingclip, mfloorclip, negonearray, screenheightarray, sprtopscreen, spryscale};
+use crate::src::r_things::{R_DrawMaskedColumn};
 use crate::src::tables::{finesine, finetangent};
 use crate::types::{
     ANG180,
@@ -90,9 +90,9 @@ pub unsafe extern "C" fn R_RenderMaskedSegRange(
     }
     GAME.r_segs.maskedtexturecol = (*ds).maskedtexturecol;
     GAME.r_segs.rw_scalestep = (*ds).scalestep;
-    spryscale = (*ds).scale1 + (x1 as fixed_t - (*ds).x1 as fixed_t) * GAME.r_segs.rw_scalestep;
-    mfloorclip = (*ds).sprbottomclip;
-    mceilingclip = (*ds).sprtopclip;
+    GAME.r_things.spryscale = (*ds).scale1 + (x1 as fixed_t - (*ds).x1 as fixed_t) * GAME.r_segs.rw_scalestep;
+    GAME.r_things.mfloorclip = (*ds).sprbottomclip;
+    GAME.r_things.mceilingclip = (*ds).sprtopclip;
     if (*(*curline).linedef).flags as ::core::ffi::c_int & ML_DONTPEGBOTTOM != 0 {
         dc_texturemid = if (*GAME.r_bsp.frontsector).floorheight > (*GAME.r_bsp.backsector).floorheight {
             (*GAME.r_bsp.frontsector).floorheight
@@ -116,15 +116,15 @@ pub unsafe extern "C" fn R_RenderMaskedSegRange(
     while dc_x <= x2 {
         if *GAME.r_segs.maskedtexturecol.offset(dc_x as isize) as ::core::ffi::c_int != SHRT_MAX {
             if fixedcolormap.is_null() {
-                index = (spryscale >> LIGHTSCALESHIFT) as ::core::ffi::c_uint;
+                index = (GAME.r_things.spryscale >> LIGHTSCALESHIFT) as ::core::ffi::c_uint;
                 if index >= MAXLIGHTSCALE as ::core::ffi::c_uint {
                     index = (MAXLIGHTSCALE - 1 as ::core::ffi::c_int) as ::core::ffi::c_uint;
                 }
                 dc_colormap = *GAME.r_segs.walllights.offset(index as isize);
             }
-            sprtopscreen = centeryfrac - FixedMul(dc_texturemid, spryscale);
+            GAME.r_things.sprtopscreen = centeryfrac - FixedMul(dc_texturemid, GAME.r_things.spryscale);
             dc_iscale = (0xffffffff as ::core::ffi::c_uint)
-                .wrapping_div(spryscale as ::core::ffi::c_uint) as fixed_t;
+                .wrapping_div(GAME.r_things.spryscale as ::core::ffi::c_uint) as fixed_t;
             col = R_GetColumn(
                 texnum,
                 *GAME.r_segs.maskedtexturecol.offset(dc_x as isize) as ::core::ffi::c_int,
@@ -133,7 +133,7 @@ pub unsafe extern "C" fn R_RenderMaskedSegRange(
             R_DrawMaskedColumn(col);
             *GAME.r_segs.maskedtexturecol.offset(dc_x as isize) = SHRT_MAX as ::core::ffi::c_short;
         }
-        spryscale += GAME.r_segs.rw_scalestep;
+        GAME.r_things.spryscale += GAME.r_segs.rw_scalestep;
         dc_x += 1;
     }
 }
@@ -326,8 +326,8 @@ pub unsafe extern "C" fn R_StoreWallRange(
         }
         GAME.r_segs.rw_midtexturemid += (*GAME.r_bsp.sidedef).rowoffset;
         (*GAME.r_bsp.ds_p).silhouette = SIL_BOTH;
-        (*GAME.r_bsp.ds_p).sprtopclip = &raw mut screenheightarray as *mut ::core::ffi::c_short;
-        (*GAME.r_bsp.ds_p).sprbottomclip = &raw mut negonearray as *mut ::core::ffi::c_short;
+        (*GAME.r_bsp.ds_p).sprtopclip = &raw mut GAME.r_things.screenheightarray as *mut ::core::ffi::c_short;
+        (*GAME.r_bsp.ds_p).sprbottomclip = &raw mut GAME.r_things.negonearray as *mut ::core::ffi::c_short;
         (*GAME.r_bsp.ds_p).bsilheight = INT_MAX as fixed_t;
         (*GAME.r_bsp.ds_p).tsilheight = INT_MIN as fixed_t;
     } else {
@@ -349,12 +349,12 @@ pub unsafe extern "C" fn R_StoreWallRange(
             (*GAME.r_bsp.ds_p).tsilheight = INT_MIN as fixed_t;
         }
         if (*GAME.r_bsp.backsector).ceilingheight <= (*GAME.r_bsp.frontsector).floorheight {
-            (*GAME.r_bsp.ds_p).sprbottomclip = &raw mut negonearray as *mut ::core::ffi::c_short;
+            (*GAME.r_bsp.ds_p).sprbottomclip = &raw mut GAME.r_things.negonearray as *mut ::core::ffi::c_short;
             (*GAME.r_bsp.ds_p).bsilheight = INT_MAX as fixed_t;
             (*GAME.r_bsp.ds_p).silhouette |= SIL_BOTTOM;
         }
         if (*GAME.r_bsp.backsector).floorheight >= (*GAME.r_bsp.frontsector).ceilingheight {
-            (*GAME.r_bsp.ds_p).sprtopclip = &raw mut screenheightarray as *mut ::core::ffi::c_short;
+            (*GAME.r_bsp.ds_p).sprtopclip = &raw mut GAME.r_things.screenheightarray as *mut ::core::ffi::c_short;
             (*GAME.r_bsp.ds_p).tsilheight = INT_MIN as fixed_t;
             (*GAME.r_bsp.ds_p).silhouette |= SIL_TOP;
         }
