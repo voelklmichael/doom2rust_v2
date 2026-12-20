@@ -719,12 +719,7 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
                 && g.g_game.turbodetected[i as usize] != 0
             {
                 static mut turbomessage: [::core::ffi::c_char; 80] = [0; 80];
-                M_snprintf(
-                    &raw mut turbomessage as *mut ::core::ffi::c_char,
-                    ::core::mem::size_of::<[::core::ffi::c_char; 80]>() as size_t,
-                    b"%s is turbo!\0" as *const u8 as *const ::core::ffi::c_char,
-                    g.hu_stuff.player_names[i as usize],
-                );
+                crate::src::m_misc::M_snprintf_str(&raw mut turbomessage as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 80]>() as size_t, &::std::format!("{} is turbo!", ::std::ffi::CStr::from_ptr(g.hu_stuff.player_names[i as usize]).to_string_lossy()));
                 g.g_game.players[g.g_game.consoleplayer as usize].message =
                     &raw mut turbomessage as *mut ::core::ffi::c_char;
                 g.g_game.turbodetected[i as usize] = false_0 as boolean;
@@ -1636,12 +1631,7 @@ pub unsafe extern "C" fn G_RecordDemo(g: &mut GameState, mut name: *mut ::core::
         PU_STATIC as ::core::ffi::c_int,
         NULL_0,
     ) as *mut ::core::ffi::c_char;
-    M_snprintf(
-        g.g_game.demoname,
-        demoname_size,
-        b"%s.lmp\0" as *const u8 as *const ::core::ffi::c_char,
-        name,
-    );
+    crate::src::m_misc::M_snprintf_str(g.g_game.demoname, demoname_size, &::std::format!("{}.lmp", ::std::ffi::CStr::from_ptr(name).to_string_lossy()));
     maxsize = 0x20000 as ::core::ffi::c_int;
     i = M_CheckParmWithArgs(g, 
         b"-maxdemo\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -1760,13 +1750,7 @@ unsafe extern "C" fn DemoVersionDescription(
         return b"v1.0/v1.1/v1.2\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char;
     } else {
-        M_snprintf(
-            &raw mut resultbuf as *mut ::core::ffi::c_char,
-            ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t,
-            b"%i.%i (unknown)\0" as *const u8 as *const ::core::ffi::c_char,
-            version / 100 as ::core::ffi::c_int,
-            version % 100 as ::core::ffi::c_int,
-        );
+        crate::src::m_misc::M_snprintf_str(&raw mut resultbuf as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t, &::std::format!("{}.{} (unknown)", version / 100 as ::core::ffi::c_int, version % 100 as ::core::ffi::c_int));
         return &raw mut resultbuf as *mut ::core::ffi::c_char;
     };
 }

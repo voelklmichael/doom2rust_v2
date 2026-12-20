@@ -204,13 +204,7 @@ unsafe extern "C" fn ZenityErrorBox(mut message: *mut ::core::ffi::c_char) -> ::
         .wrapping_add(strlen(escaped_message))
         .wrapping_add(19 as size_t);
     errorboxpath = malloc(errorboxpath_size) as *mut ::core::ffi::c_char;
-    M_snprintf(
-        errorboxpath,
-        errorboxpath_size,
-        b"%s --error --text=%s\0" as *const u8 as *const ::core::ffi::c_char,
-        ZENITY_BINARY.as_ptr(),
-        escaped_message,
-    );
+    crate::src::m_misc::M_snprintf_str(errorboxpath, errorboxpath_size, &::std::format!("{} --error --text={}", ::std::ffi::CStr::from_ptr(ZENITY_BINARY.as_ptr()).to_string_lossy(), ::std::ffi::CStr::from_ptr(escaped_message).to_string_lossy()));
     result = system(errorboxpath);
     free(errorboxpath as *mut ::core::ffi::c_void);
     free(escaped_message as *mut ::core::ffi::c_void);

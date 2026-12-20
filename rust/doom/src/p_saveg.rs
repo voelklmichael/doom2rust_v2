@@ -14,12 +14,6 @@ use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
 extern "C" {
     static mut stderr: *mut FILE;
-    fn snprintf(
-        __s: *mut ::core::ffi::c_char,
-        __maxlen: size_t,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
     fn fread(
         __ptr: *mut ::core::ffi::c_void,
         __size: size_t,
@@ -68,19 +62,8 @@ pub unsafe extern "C" fn P_SaveGameFile(g: &mut GameState, mut slot: ::core::ffi
         filename_size = strlen(g.d_main.savegamedir).wrapping_add(32 as size_t);
         filename = malloc(filename_size) as *mut ::core::ffi::c_char;
     }
-    snprintf(
-        &raw mut basename as *mut ::core::ffi::c_char,
-        32 as size_t,
-        b"doomsav%d.dsg\0" as *const u8 as *const ::core::ffi::c_char,
-        slot,
-    );
-    M_snprintf(
-        filename,
-        filename_size,
-        b"%s%s\0" as *const u8 as *const ::core::ffi::c_char,
-        g.d_main.savegamedir,
-        &raw mut basename as *mut ::core::ffi::c_char,
-    );
+    crate::src::m_misc::M_snprintf_str(&raw mut basename as *mut ::core::ffi::c_char, 32 as size_t, &::std::format!("doomsav{}.dsg", slot));
+    crate::src::m_misc::M_snprintf_str(filename, filename_size, &::std::format!("{}{}", ::std::ffi::CStr::from_ptr(g.d_main.savegamedir).to_string_lossy(), ::std::ffi::CStr::from_ptr(&raw mut basename as *mut ::core::ffi::c_char).to_string_lossy()));
     return filename;
 }
 unsafe extern "C" fn saveg_read8(g: &mut GameState) -> byte {
@@ -648,12 +631,7 @@ pub unsafe extern "C" fn P_WriteSaveGameHeader(g: &mut GameState, mut descriptio
         0 as ::core::ffi::c_int,
         ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t,
     );
-    M_snprintf(
-        &raw mut name as *mut ::core::ffi::c_char,
-        ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t,
-        b"version %i\0" as *const u8 as *const ::core::ffi::c_char,
-        G_VanillaVersionCode(g),
-    );
+    crate::src::m_misc::M_snprintf_str(&raw mut name as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t, &::std::format!("version {}", G_VanillaVersionCode(g)));
     i = 0 as ::core::ffi::c_int;
     while i < VERSIONSIZE {
         saveg_write8(g, name[i as usize] as byte);
@@ -694,12 +672,7 @@ pub unsafe extern "C" fn P_ReadSaveGameHeader(g: &mut GameState) -> boolean {
         0 as ::core::ffi::c_int,
         ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t,
     );
-    M_snprintf(
-        &raw mut vcheck as *mut ::core::ffi::c_char,
-        ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t,
-        b"version %i\0" as *const u8 as *const ::core::ffi::c_char,
-        G_VanillaVersionCode(g),
-    );
+    crate::src::m_misc::M_snprintf_str(&raw mut vcheck as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t, &::std::format!("version {}", G_VanillaVersionCode(g)));
     if strcmp(
         &raw mut read_vcheck as *mut ::core::ffi::c_char,
         &raw mut vcheck as *mut ::core::ffi::c_char,

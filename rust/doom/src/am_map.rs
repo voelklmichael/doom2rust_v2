@@ -9,12 +9,6 @@ use crate::src::w_wad::{W_CacheLumpName, W_ReleaseLumpName};
 use crate::src::game::GameState;
 extern "C" {
     static mut stderr: *mut FILE;
-    fn snprintf(
-        __s: *mut ::core::ffi::c_char,
-        __maxlen: size_t,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
     fn memset(
         __s: *mut ::core::ffi::c_void,
         __c: ::core::ffi::c_int,
@@ -278,12 +272,7 @@ pub unsafe extern "C" fn AM_loadPics(g: &mut GameState) {
     let mut namebuf: [::core::ffi::c_char; 9] = [0; 9];
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
-        snprintf(
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            9 as size_t,
-            b"AMMNUM%d\0" as *const u8 as *const ::core::ffi::c_char,
-            i,
-        );
+        crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("AMMNUM{}", i));
         g.am_map.marknums[i as usize] = W_CacheLumpName(g, 
             &raw mut namebuf as *mut ::core::ffi::c_char,
             PU_STATIC as ::core::ffi::c_int,
@@ -297,12 +286,7 @@ pub unsafe extern "C" fn AM_unloadPics(g: &mut GameState) {
     let mut namebuf: [::core::ffi::c_char; 9] = [0; 9];
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
-        snprintf(
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            9 as size_t,
-            b"AMMNUM%d\0" as *const u8 as *const ::core::ffi::c_char,
-            i,
-        );
+        crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("AMMNUM{}", i));
         W_ReleaseLumpName(g, &raw mut namebuf as *mut ::core::ffi::c_char);
         i += 1;
     }
@@ -460,13 +444,7 @@ pub unsafe extern "C" fn AM_Responder(g: &mut GameState, mut ev: *mut event_t) -
                     as *mut ::core::ffi::c_char;
             }
         } else if key == g.m_controls.key_map_mark {
-            M_snprintf(
-                &raw mut buffer as *mut ::core::ffi::c_char,
-                ::core::mem::size_of::<[::core::ffi::c_char; 20]>() as size_t,
-                b"%s %d\0" as *const u8 as *const ::core::ffi::c_char,
-                b"Marked Spot\0" as *const u8 as *const ::core::ffi::c_char,
-                g.am_map.markpointnum,
-            );
+            crate::src::m_misc::M_snprintf_str(&raw mut buffer as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 20]>() as size_t, &::std::format!("{} {}", ::std::ffi::CStr::from_ptr(b"Marked Spot\0" as *const u8 as *const ::core::ffi::c_char).to_string_lossy(), g.am_map.markpointnum));
             (*g.am_map.plr).message = &raw mut buffer as *mut ::core::ffi::c_char;
             AM_addMark(g);
         } else if key == g.m_controls.key_map_clearmark {

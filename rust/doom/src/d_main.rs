@@ -35,12 +35,6 @@ use crate::src::game::{GameState};
 extern "C" {
     fn __ctype_b_loc() -> *mut *const ::core::ffi::c_ushort;
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
-    fn snprintf(
-        __s: *mut ::core::ffi::c_char,
-        __maxlen: size_t,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
     fn strtol(
         __nptr: *const ::core::ffi::c_char,
         __endptr: *mut *mut ::core::ffi::c_char,
@@ -328,12 +322,7 @@ pub unsafe extern "C" fn D_BindVariables(g: &mut GameState) {
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
         let mut buf: [::core::ffi::c_char; 12] = [0; 12];
-        M_snprintf(
-            &raw mut buf as *mut ::core::ffi::c_char,
-            ::core::mem::size_of::<[::core::ffi::c_char; 12]>() as size_t,
-            b"chatmacro%i\0" as *const u8 as *const ::core::ffi::c_char,
-            i,
-        );
+        crate::src::m_misc::M_snprintf_str(&raw mut buf as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 12]>() as size_t, &::std::format!("chatmacro{}", i));
         M_BindVariable(g.alias(), 
             &raw mut buf as *mut ::core::ffi::c_char,
             (&raw mut g.hu_stuff.chat_macros as *mut *mut ::core::ffi::c_char).offset(i as isize)
@@ -1080,12 +1069,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
                 ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t,
             );
         } else {
-            snprintf(
-                &raw mut file as *mut ::core::ffi::c_char,
-                ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t,
-                b"%s.lmp\0" as *const u8 as *const ::core::ffi::c_char,
-                *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
-            );
+            crate::src::m_misc::M_snprintf_str(&raw mut file as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as size_t, &::std::format!("{}.lmp", ::std::ffi::CStr::from_ptr(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize)).to_string_lossy()));
         }
         if D_AddFile(g, &raw mut file as *mut ::core::ffi::c_char) != 0 {
             M_StringCopy(

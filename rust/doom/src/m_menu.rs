@@ -19,12 +19,6 @@ extern "C" {
         __filename: *const ::core::ffi::c_char,
         __modes: *const ::core::ffi::c_char,
     ) -> *mut FILE;
-    fn snprintf(
-        __s: *mut ::core::ffi::c_char,
-        __maxlen: size_t,
-        __format: *const ::core::ffi::c_char,
-        ...
-    ) -> ::core::ffi::c_int;
     fn fread(
         __ptr: *mut ::core::ffi::c_void,
         __size: size_t,
@@ -717,14 +711,8 @@ pub unsafe extern "C" fn M_QuickSave(g: &mut GameState) {
         g.m_menu.quickSaveSlot = -(2 as ::core::ffi::c_int);
         return;
     }
-    snprintf(
-        &raw mut g.m_menu.tempstring as *mut ::core::ffi::c_char,
-        80 as size_t,
-        b"quicksave over your game named\n\n'%s'?\n\npress y or n.\0" as *const u8
-            as *const ::core::ffi::c_char,
-        &raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
-            .offset(g.m_menu.quickSaveSlot as isize) as *mut ::core::ffi::c_char,
-    );
+    crate::src::m_misc::M_snprintf_str(&raw mut g.m_menu.tempstring as *mut ::core::ffi::c_char, 80 as size_t, &::std::format!("quicksave over your game named\n\n'{}'?\n\npress y or n.", ::std::ffi::CStr::from_ptr(&raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
+            .offset(g.m_menu.quickSaveSlot as isize) as *mut ::core::ffi::c_char).to_string_lossy()));
     M_StartMessage(g.alias(), 
         &raw mut g.m_menu.tempstring as *mut ::core::ffi::c_char,
         ::core::mem::transmute::<
@@ -763,14 +751,8 @@ pub unsafe extern "C" fn M_QuickLoad(g: &mut GameState) {
         );
         return;
     }
-    snprintf(
-        &raw mut g.m_menu.tempstring as *mut ::core::ffi::c_char,
-        80 as size_t,
-        b"do you want to quickload the game named\n\n'%s'?\n\npress y or n.\0" as *const u8
-            as *const ::core::ffi::c_char,
-        &raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
-            .offset(g.m_menu.quickSaveSlot as isize) as *mut ::core::ffi::c_char,
-    );
+    crate::src::m_misc::M_snprintf_str(&raw mut g.m_menu.tempstring as *mut ::core::ffi::c_char, 80 as size_t, &::std::format!("do you want to quickload the game named\n\n'{}'?\n\npress y or n.", ::std::ffi::CStr::from_ptr(&raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
+            .offset(g.m_menu.quickSaveSlot as isize) as *mut ::core::ffi::c_char).to_string_lossy()));
     M_StartMessage(g.alias(), 
         &raw mut g.m_menu.tempstring as *mut ::core::ffi::c_char,
         ::core::mem::transmute::<
@@ -1191,12 +1173,7 @@ unsafe extern "C" fn M_SelectEndMessage(g: &mut GameState) -> *mut ::core::ffi::
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_QuitDOOM(g: &mut GameState, mut choice: ::core::ffi::c_int) {
-    snprintf(
-        &raw mut g.m_menu.endstring as *mut ::core::ffi::c_char,
-        ::core::mem::size_of::<[::core::ffi::c_char; 160]>() as size_t,
-        b"%s\n\n(press y to quit to dos.)\0" as *const u8 as *const ::core::ffi::c_char,
-        M_SelectEndMessage(g),
-    );
+    crate::src::m_misc::M_snprintf_str(&raw mut g.m_menu.endstring as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 160]>() as size_t, &::std::format!("{}\n\n(press y to quit to dos.)", ::std::ffi::CStr::from_ptr(M_SelectEndMessage(g)).to_string_lossy()));
     M_StartMessage(g.alias(), 
         &raw mut g.m_menu.endstring as *mut ::core::ffi::c_char,
         ::core::mem::transmute::<
