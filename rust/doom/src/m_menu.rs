@@ -631,8 +631,7 @@ pub unsafe extern "C" fn M_QuickLoad(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_DrawReadThis1(g: &mut GameState) {
-    let mut lumpname: *mut ::core::ffi::c_char =
-        b"CREDIT\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
+    let mut lumpname: &str = "CREDIT";
     let mut skullx: ::core::ffi::c_int = 330 as ::core::ffi::c_int;
     let mut skully: ::core::ffi::c_int = 175 as ::core::ffi::c_int;
     g.m_menu.inhelpscreens = true_0 as boolean;
@@ -641,34 +640,31 @@ pub unsafe extern "C" fn M_DrawReadThis1(g: &mut GameState) {
             if g.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             {
-                lumpname = b"HELP\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                lumpname = "HELP";
                 skullx = 330 as ::core::ffi::c_int;
                 skully = 165 as ::core::ffi::c_int;
             } else {
-                lumpname = b"HELP2\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                lumpname = "HELP2";
                 skullx = 280 as ::core::ffi::c_int;
                 skully = 185 as ::core::ffi::c_int;
             }
         }
         6 | 9 => {
             lumpname =
-                b"HELP1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
+                "HELP1";
         }
         7 | 8 => {
             lumpname =
-                b"HELP\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
+                "HELP";
         }
         _ => {
             I_Error(g, &::std::format!("Unhandled game version"));
         }
     }
-    lumpname = lumpname;
     V_DrawPatchDirect(g.alias(), 
         0 as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
-        W_CacheLumpName(g, crate::src::cstr::as_str(lumpname), PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
+        W_CacheLumpName(g, lumpname, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
     );
     ReadDef1.x = skullx as ::core::ffi::c_short;
     ReadDef1.y = skully as ::core::ffi::c_short;
@@ -842,12 +838,12 @@ pub unsafe extern "C" fn M_DrawOptions(g: &mut GameState) {
     V_DrawPatchDirect(g.alias(), 
         OptionsDef.x as ::core::ffi::c_int + 175 as ::core::ffi::c_int,
         OptionsDef.y as ::core::ffi::c_int + LINEHEIGHT * detail as ::core::ffi::c_int,
-        W_CacheLumpName(g.alias(), crate::src::cstr::as_str(g.m_menu.detailNames[g.m_menu.detailLevel as usize]), PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
+        W_CacheLumpName(g.alias(), (g.m_menu.detailNames[g.m_menu.detailLevel as usize]), PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
     );
     V_DrawPatchDirect(g.alias(), 
         OptionsDef.x as ::core::ffi::c_int + 120 as ::core::ffi::c_int,
         OptionsDef.y as ::core::ffi::c_int + LINEHEIGHT * messages as ::core::ffi::c_int,
-        W_CacheLumpName(g.alias(), crate::src::cstr::as_str(g.m_menu.msgNames[g.m_menu.showMessages as usize]), PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
+        W_CacheLumpName(g.alias(), (g.m_menu.msgNames[g.m_menu.showMessages as usize]), PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
     );
     M_DrawThermo(g.alias(), 
         OptionsDef.x as ::core::ffi::c_int,
@@ -1584,7 +1580,7 @@ pub unsafe extern "C" fn M_Drawer(g: &mut GameState) {
         x as ::core::ffi::c_int + SKULLXOFF,
         (*g.m_menu.currentMenu).y as ::core::ffi::c_int - 5 as ::core::ffi::c_int
             + g.m_menu.itemOn as ::core::ffi::c_int * LINEHEIGHT,
-        W_CacheLumpName(g.alias(), crate::src::cstr::as_str(g.m_menu.skullName[g.m_menu.whichSkull as usize]), PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
+        W_CacheLumpName(g.alias(), (g.m_menu.skullName[g.m_menu.whichSkull as usize]), PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
     );
 }
 #[no_mangle]
@@ -1662,7 +1658,7 @@ pub struct MMenuState {
     pub itemOn: ::core::ffi::c_short,
     pub skullAnimCounter: ::core::ffi::c_short,
     pub whichSkull: ::core::ffi::c_short,
-    pub skullName: [*mut ::core::ffi::c_char; 2],
+    pub skullName: [&'static str; 2],
     pub currentMenu: *mut menu_t,
     pub main_e: C2RustUnnamed_main_end,
     pub episodes_e: C2RustUnnamed_ep1,
@@ -1674,8 +1670,8 @@ pub struct MMenuState {
     pub load_e: C2RustUnnamed_load_end,
     pub tempstring: [::core::ffi::c_char; 80],
     pub epi: ::core::ffi::c_int,
-    pub detailNames: [*mut ::core::ffi::c_char; 2],
-    pub msgNames: [*mut ::core::ffi::c_char; 2],
+    pub detailNames: [&'static str; 2],
+    pub msgNames: [&'static str; 2],
     pub quitsounds: [::core::ffi::c_int; 8],
     pub quitsounds2: [::core::ffi::c_int; 8],
 }
@@ -1708,8 +1704,8 @@ impl MMenuState {
             skullAnimCounter: 0,
             whichSkull: 0,
             skullName: [
-    b"M_SKULL1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"M_SKULL2\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+    "M_SKULL1",
+    "M_SKULL2",
 ],
             currentMenu: ::core::ptr::null::<menu_t>() as *mut menu_t,
             main_e: newgame,
@@ -1723,12 +1719,12 @@ impl MMenuState {
             tempstring: [0; 80],
             epi: 0,
             detailNames: [
-    b"M_GDHIGH\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"M_GDLOW\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+    "M_GDHIGH",
+    "M_GDLOW",
 ],
             msgNames: [
-    b"M_MSGOFF\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"M_MSGON\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+    "M_MSGOFF",
+    "M_MSGON",
 ],
             quitsounds: [
     sfx_pldeth as ::core::ffi::c_int,
