@@ -14,10 +14,6 @@ extern "C" {
         __endptr: *mut *mut ::core::ffi::c_char,
     ) -> ::core::ffi::c_double;
     fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
-    fn strcmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
     fn strdup(__s: *const ::core::ffi::c_char) -> *mut ::core::ffi::c_char;
 }
 #[inline]
@@ -32,7 +28,7 @@ unsafe extern "C" fn SearchCollection(
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < (*collection).numdefaults {
-        if strcmp(name, (*(*collection).defaults.offset(i as isize)).name) == 0 {
+        if crate::src::cstr::strcmp(name, (*(*collection).defaults.offset(i as isize)).name) == 0 {
             return (*collection).defaults.offset(i as isize) as *mut default_t;
         }
         i += 1;
@@ -242,7 +238,7 @@ pub unsafe extern "C" fn M_SetConfigDir(g: &mut GameState, mut dir: *mut ::core:
     } else {
         g.m_config.configdir = GetDefaultConfigDir();
     }
-    if strcmp(g.m_config.configdir, b"\0" as *const u8 as *const ::core::ffi::c_char)
+    if crate::src::cstr::strcmp(g.m_config.configdir, b"\0" as *const u8 as *const ::core::ffi::c_char)
         != 0 as ::core::ffi::c_int
     {
         ::std::print!("Using {} for configuration and saves\n", ::std::ffi::CStr::from_ptr(g.m_config.configdir).to_string_lossy());
@@ -254,7 +250,7 @@ pub unsafe extern "C" fn M_GetSaveGameDir(g: &mut GameState,
     mut iwadname: *mut ::core::ffi::c_char,
 ) -> *mut ::core::ffi::c_char {
     let mut savegamedir: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    if strcmp(g.m_config.configdir, b"\0" as *const u8 as *const ::core::ffi::c_char) == 0 {
+    if crate::src::cstr::strcmp(g.m_config.configdir, b"\0" as *const u8 as *const ::core::ffi::c_char) == 0 {
         savegamedir = strdup(b"\0" as *const u8 as *const ::core::ffi::c_char);
     } else {
         savegamedir = M_StringJoin(g.alias(), 

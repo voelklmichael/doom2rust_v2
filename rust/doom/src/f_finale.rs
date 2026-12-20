@@ -3,23 +3,6 @@ use crate::src::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSound};
 use crate::src::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum};
 use crate::src::game::{GameState};
-extern "C" {
-    fn __ctype_toupper_loc() -> *mut *const __int32_t;
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
-}
-#[inline]
-unsafe extern "C" fn toupper(mut __c: ::core::ffi::c_int) -> ::core::ffi::c_int {
-    return if __c >= -(128 as ::core::ffi::c_int) && __c < 256 as ::core::ffi::c_int {
-        *(*__ctype_toupper_loc()).offset(__c as isize) as ::core::ffi::c_int
-    } else {
-        __c
-    };
-}
 #[no_mangle]
 pub unsafe extern "C" fn F_StartFinale(g: &mut GameState) {
     let mut i: size_t = 0;
@@ -141,7 +124,7 @@ pub unsafe extern "C" fn F_Ticker(g: &mut GameState) {
     if g.f_finale.finalestage as ::core::ffi::c_uint
         == F_STAGE_TEXT as ::core::ffi::c_int as ::core::ffi::c_uint
         && g.f_finale.finalecount as size_t
-            > strlen(g.f_finale.finaletext)
+            > crate::src::cstr::strlen(g.f_finale.finaletext)
                 .wrapping_mul(TEXTSPEED as size_t)
                 .wrapping_add(TEXTWAIT as size_t)
     {
@@ -171,22 +154,14 @@ pub unsafe extern "C" fn F_TextWrite(g: &mut GameState) {
     while y < SCREENHEIGHT {
         x = 0 as ::core::ffi::c_int;
         while x < SCREENWIDTH / 64 as ::core::ffi::c_int {
-            memcpy(
-                dest as *mut ::core::ffi::c_void,
-                src.offset(((y & 63 as ::core::ffi::c_int) << 6 as ::core::ffi::c_int) as isize)
-                    as *const ::core::ffi::c_void,
-                64 as size_t,
-            );
+            ::core::ptr::copy_nonoverlapping((src.offset(((y & 63 as ::core::ffi::c_int) << 6 as ::core::ffi::c_int) as isize)
+                    as *const ::core::ffi::c_void) as *const u8, (dest as *mut ::core::ffi::c_void) as *mut u8, (64 as size_t) as usize);
             dest = dest.offset(64 as ::core::ffi::c_int as isize);
             x += 1;
         }
         if SCREENWIDTH & 63 as ::core::ffi::c_int != 0 {
-            memcpy(
-                dest as *mut ::core::ffi::c_void,
-                src.offset(((y & 63 as ::core::ffi::c_int) << 6 as ::core::ffi::c_int) as isize)
-                    as *const ::core::ffi::c_void,
-                (SCREENWIDTH & 63 as ::core::ffi::c_int) as size_t,
-            );
+            ::core::ptr::copy_nonoverlapping((src.offset(((y & 63 as ::core::ffi::c_int) << 6 as ::core::ffi::c_int) as isize)
+                    as *const ::core::ffi::c_void) as *const u8, (dest as *mut ::core::ffi::c_void) as *mut u8, ((SCREENWIDTH & 63 as ::core::ffi::c_int) as size_t) as usize);
             dest = dest.offset((SCREENWIDTH & 63 as ::core::ffi::c_int) as isize);
         }
         y += 1;
@@ -215,26 +190,7 @@ pub unsafe extern "C" fn F_TextWrite(g: &mut GameState) {
             cx = 10 as ::core::ffi::c_int;
             cy += 11 as ::core::ffi::c_int;
         } else {
-            c = ({
-                let mut __res: ::core::ffi::c_int = 0;
-                if ::core::mem::size_of::<::core::ffi::c_int>() as usize > 1 as usize {
-                    if 0 != 0 {
-                        let mut __c: ::core::ffi::c_int = c;
-                        __res = (if __c < -(128 as ::core::ffi::c_int)
-                            || __c > 255 as ::core::ffi::c_int
-                        {
-                            __c as __int32_t
-                        } else {
-                            *(*__ctype_toupper_loc()).offset(__c as isize)
-                        }) as ::core::ffi::c_int;
-                    } else {
-                        __res = toupper(c);
-                    }
-                } else {
-                    __res = *(*__ctype_toupper_loc()).offset(c as isize) as ::core::ffi::c_int;
-                }
-                __res
-            }) - HU_FONTSTART;
+            c = crate::src::cstr::toupper(c) - HU_FONTSTART;
             if c < 0 as ::core::ffi::c_int || c > HU_FONTSIZE {
                 cx += 4 as ::core::ffi::c_int;
             } else {
@@ -499,25 +455,7 @@ pub unsafe extern "C" fn F_CastPrint(g: &mut GameState, mut text: *mut ::core::f
         if c == 0 {
             break;
         }
-        c = ({
-            let mut __res: ::core::ffi::c_int = 0;
-            if ::core::mem::size_of::<::core::ffi::c_int>() as usize > 1 as usize {
-                if 0 != 0 {
-                    let mut __c: ::core::ffi::c_int = c;
-                    __res =
-                        (if __c < -(128 as ::core::ffi::c_int) || __c > 255 as ::core::ffi::c_int {
-                            __c as __int32_t
-                        } else {
-                            *(*__ctype_toupper_loc()).offset(__c as isize)
-                        }) as ::core::ffi::c_int;
-                } else {
-                    __res = toupper(c);
-                }
-            } else {
-                __res = *(*__ctype_toupper_loc()).offset(c as isize) as ::core::ffi::c_int;
-            }
-            __res
-        }) - HU_FONTSTART;
+        c = crate::src::cstr::toupper(c) - HU_FONTSTART;
         if c < 0 as ::core::ffi::c_int || c > HU_FONTSIZE {
             width += 4 as ::core::ffi::c_int;
         } else {
@@ -534,25 +472,7 @@ pub unsafe extern "C" fn F_CastPrint(g: &mut GameState, mut text: *mut ::core::f
         if c == 0 {
             break;
         }
-        c = ({
-            let mut __res: ::core::ffi::c_int = 0;
-            if ::core::mem::size_of::<::core::ffi::c_int>() as usize > 1 as usize {
-                if 0 != 0 {
-                    let mut __c: ::core::ffi::c_int = c;
-                    __res =
-                        (if __c < -(128 as ::core::ffi::c_int) || __c > 255 as ::core::ffi::c_int {
-                            __c as __int32_t
-                        } else {
-                            *(*__ctype_toupper_loc()).offset(__c as isize)
-                        }) as ::core::ffi::c_int;
-                } else {
-                    __res = toupper(c);
-                }
-            } else {
-                __res = *(*__ctype_toupper_loc()).offset(c as isize) as ::core::ffi::c_int;
-            }
-            __res
-        }) - HU_FONTSTART;
+        c = crate::src::cstr::toupper(c) - HU_FONTSTART;
         if c < 0 as ::core::ffi::c_int || c > HU_FONTSIZE {
             cx += 4 as ::core::ffi::c_int;
         } else {

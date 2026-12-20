@@ -42,14 +42,6 @@ use crate::types::{
     visplane_t,
 };
 use crate::src::game::{GameState};
-extern "C" {
-    fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-}
 #[no_mangle]
 pub static mut toptexture: ::core::ffi::c_int = 0;
 #[no_mangle]
@@ -278,7 +270,7 @@ pub unsafe extern "C" fn R_StoreWallRange(g: &mut GameState,
     (*g.r_bsp.linedef).flags = ((*g.r_bsp.linedef).flags as ::core::ffi::c_int | ML_MAPPED) as ::core::ffi::c_short;
     g.r_segs.rw_normalangle = (*g.r_bsp.curline).angle.wrapping_add(ANG90 as angle_t);
     offsetangle =
-        abs(g.r_segs.rw_normalangle.wrapping_sub(g.r_segs.rw_angle1 as angle_t) as ::core::ffi::c_int) as angle_t;
+        (g.r_segs.rw_normalangle.wrapping_sub(g.r_segs.rw_angle1 as angle_t) as ::core::ffi::c_int).wrapping_abs() as angle_t;
     if offsetangle > ANG90 as angle_t {
         offsetangle = ANG90 as angle_t;
     }
@@ -492,24 +484,16 @@ pub unsafe extern "C" fn R_StoreWallRange(g: &mut GameState,
     }
     R_RenderSegLoop(g);
     if ((*g.r_bsp.ds_p).silhouette & SIL_TOP != 0 || g.r_segs.maskedtexture != 0) && (*g.r_bsp.ds_p).sprtopclip.is_null() {
-        memcpy(
-            g.r_plane.lastopening as *mut ::core::ffi::c_void,
-            (&raw mut g.r_plane.ceilingclip as *mut ::core::ffi::c_short).offset(start as isize)
-                as *const ::core::ffi::c_void,
-            (2 as ::core::ffi::c_int * (g.r_segs.rw_stopx - start)) as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping(((&raw mut g.r_plane.ceilingclip as *mut ::core::ffi::c_short).offset(start as isize)
+                as *const ::core::ffi::c_void) as *const u8, (g.r_plane.lastopening as *mut ::core::ffi::c_void) as *mut u8, ((2 as ::core::ffi::c_int * (g.r_segs.rw_stopx - start)) as size_t) as usize);
         (*g.r_bsp.ds_p).sprtopclip = g.r_plane.lastopening.offset(-(start as isize));
         g.r_plane.lastopening = g.r_plane.lastopening.offset((g.r_segs.rw_stopx - start) as isize);
     }
     if ((*g.r_bsp.ds_p).silhouette & SIL_BOTTOM != 0 || g.r_segs.maskedtexture != 0)
         && (*g.r_bsp.ds_p).sprbottomclip.is_null()
     {
-        memcpy(
-            g.r_plane.lastopening as *mut ::core::ffi::c_void,
-            (&raw mut g.r_plane.floorclip as *mut ::core::ffi::c_short).offset(start as isize)
-                as *const ::core::ffi::c_void,
-            (2 as ::core::ffi::c_int * (g.r_segs.rw_stopx - start)) as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping(((&raw mut g.r_plane.floorclip as *mut ::core::ffi::c_short).offset(start as isize)
+                as *const ::core::ffi::c_void) as *const u8, (g.r_plane.lastopening as *mut ::core::ffi::c_void) as *mut u8, ((2 as ::core::ffi::c_int * (g.r_segs.rw_stopx - start)) as size_t) as usize);
         (*g.r_bsp.ds_p).sprbottomclip = g.r_plane.lastopening.offset(-(start as isize));
         g.r_plane.lastopening = g.r_plane.lastopening.offset((g.r_segs.rw_stopx - start) as isize);
     }

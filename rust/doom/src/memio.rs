@@ -1,13 +1,6 @@
 use crate::types::*;
 use crate::src::game::{GameState};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
-extern "C" {
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-}
 #[no_mangle]
 pub unsafe extern "C" fn mem_fopen_read(g: &mut GameState, 
     mut buf: *mut ::core::ffi::c_void,
@@ -46,11 +39,7 @@ pub unsafe extern "C" fn mem_fread(
             .wrapping_sub((*stream).position as size_t)
             .wrapping_div(size);
     }
-    memcpy(
-        buf,
-        (*stream).buf.offset((*stream).position as isize) as *const ::core::ffi::c_void,
-        items.wrapping_mul(size),
-    );
+    ::core::ptr::copy_nonoverlapping(((*stream).buf.offset((*stream).position as isize) as *const ::core::ffi::c_void) as *const u8, (buf) as *mut u8, (items.wrapping_mul(size)) as usize);
     (*stream).position = ((*stream).position as size_t).wrapping_add(items.wrapping_mul(size))
         as ::core::ffi::c_uint as ::core::ffi::c_uint;
     return items;
@@ -95,20 +84,12 @@ pub unsafe extern "C" fn mem_fwrite(g: &mut GameState,
             PU_STATIC as ::core::ffi::c_int,
             ::core::ptr::null_mut::<::core::ffi::c_void>(),
         ) as *mut ::core::ffi::c_uchar;
-        memcpy(
-            newbuf as *mut ::core::ffi::c_void,
-            (*stream).buf as *const ::core::ffi::c_void,
-            (*stream).alloced,
-        );
+        ::core::ptr::copy_nonoverlapping(((*stream).buf as *const ::core::ffi::c_void) as *const u8, (newbuf as *mut ::core::ffi::c_void) as *mut u8, ((*stream).alloced) as usize);
         Z_Free(g, (*stream).buf as *mut ::core::ffi::c_void);
         (*stream).buf = newbuf;
         (*stream).alloced = (*stream).alloced.wrapping_mul(2 as size_t);
     }
-    memcpy(
-        (*stream).buf.offset((*stream).position as isize) as *mut ::core::ffi::c_void,
-        ptr,
-        bytes,
-    );
+    ::core::ptr::copy_nonoverlapping((ptr) as *const u8, ((*stream).buf.offset((*stream).position as isize) as *mut ::core::ffi::c_void) as *mut u8, (bytes) as usize);
     (*stream).position = ((*stream).position as size_t).wrapping_add(bytes) as ::core::ffi::c_uint
         as ::core::ffi::c_uint;
     if (*stream).position as size_t > (*stream).buflen {

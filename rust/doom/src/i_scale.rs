@@ -6,16 +6,6 @@ extern "C" {
     static mut stdout: *mut FILE;
     fn fflush(__stream: *mut FILE) -> ::core::ffi::c_int;
     fn puts(__s: *const ::core::ffi::c_char) -> ::core::ffi::c_int;
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn memset(
-        __s: *mut ::core::ffi::c_void,
-        __c: ::core::ffi::c_int,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_InitScale(g: &mut GameState, 
@@ -45,11 +35,7 @@ unsafe extern "C" fn I_Scale1x(g: &mut GameState,
         .offset(x1 as isize);
     y = y1;
     while y < y2 {
-        memcpy(
-            screenp as *mut ::core::ffi::c_void,
-            bufp as *const ::core::ffi::c_void,
-            w as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping((bufp as *const ::core::ffi::c_void) as *const u8, (screenp as *mut ::core::ffi::c_void) as *mut u8, (w as size_t) as usize);
         screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1;
@@ -559,11 +545,7 @@ unsafe extern "C" fn I_Stretch1x(g: &mut GameState,
         .offset(x1 as isize);
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
-        memcpy(
-            screenp as *mut ::core::ffi::c_void,
-            bufp as *const ::core::ffi::c_void,
-            SCREENWIDTH as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping((bufp as *const ::core::ffi::c_void) as *const u8, (screenp as *mut ::core::ffi::c_void) as *mut u8, (SCREENWIDTH as size_t) as usize);
         screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         WriteBlendedLine1x(
             screenp,
@@ -597,11 +579,7 @@ unsafe extern "C" fn I_Stretch1x(g: &mut GameState,
         );
         screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
-        memcpy(
-            screenp as *mut ::core::ffi::c_void,
-            bufp as *const ::core::ffi::c_void,
-            SCREENWIDTH as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping((bufp as *const ::core::ffi::c_void) as *const u8, (screenp as *mut ::core::ffi::c_void) as *mut u8, (SCREENWIDTH as size_t) as usize);
         screenp = screenp.offset(g.i_scale.dest_pitch as isize);
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 5 as ::core::ffi::c_int;
@@ -1047,11 +1025,7 @@ unsafe extern "C" fn I_Stretch5x(g: &mut GameState,
         screenp = g.i_scale.dest_buffer.offset((2 as ::core::ffi::c_int * g.i_scale.dest_pitch) as isize);
         y = 0 as ::core::ffi::c_int;
         while y < 1198 as ::core::ffi::c_int {
-            memset(
-                screenp as *mut ::core::ffi::c_void,
-                0 as ::core::ffi::c_int,
-                1600 as size_t,
-            );
+            ::core::ptr::write_bytes((screenp as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (1600 as size_t) as usize);
             screenp = screenp.offset((g.i_scale.dest_pitch * 3 as ::core::ffi::c_int) as isize);
             y += 3 as ::core::ffi::c_int;
         }

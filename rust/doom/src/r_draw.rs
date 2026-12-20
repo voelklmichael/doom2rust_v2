@@ -21,13 +21,6 @@ use crate::types::{
     size_t,
 };
 use crate::src::game::{GameState};
-extern "C" {
-    fn memcpy(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-}
 // If set, column reads at or past this address return 0 (see r_draw.c).
 #[inline(always)]
 unsafe fn dc_src(g: &mut GameState, i: isize) -> byte {
@@ -510,22 +503,14 @@ pub unsafe extern "C" fn R_FillBackScreen(g: &mut GameState) {
     while y < SCREENHEIGHT - SBARHEIGHT {
         x = 0 as ::core::ffi::c_int;
         while x < SCREENWIDTH / 64 as ::core::ffi::c_int {
-            memcpy(
-                dest as *mut ::core::ffi::c_void,
-                src.offset(((y & 63 as ::core::ffi::c_int) << 6 as ::core::ffi::c_int) as isize)
-                    as *const ::core::ffi::c_void,
-                64 as size_t,
-            );
+            ::core::ptr::copy_nonoverlapping((src.offset(((y & 63 as ::core::ffi::c_int) << 6 as ::core::ffi::c_int) as isize)
+                    as *const ::core::ffi::c_void) as *const u8, (dest as *mut ::core::ffi::c_void) as *mut u8, (64 as size_t) as usize);
             dest = dest.offset(64 as ::core::ffi::c_int as isize);
             x += 1;
         }
         if SCREENWIDTH & 63 as ::core::ffi::c_int != 0 {
-            memcpy(
-                dest as *mut ::core::ffi::c_void,
-                src.offset(((y & 63 as ::core::ffi::c_int) << 6 as ::core::ffi::c_int) as isize)
-                    as *const ::core::ffi::c_void,
-                (SCREENWIDTH & 63 as ::core::ffi::c_int) as size_t,
-            );
+            ::core::ptr::copy_nonoverlapping((src.offset(((y & 63 as ::core::ffi::c_int) << 6 as ::core::ffi::c_int) as isize)
+                    as *const ::core::ffi::c_void) as *const u8, (dest as *mut ::core::ffi::c_void) as *mut u8, ((SCREENWIDTH & 63 as ::core::ffi::c_int) as size_t) as usize);
             dest = dest.offset((SCREENWIDTH & 63 as ::core::ffi::c_int) as isize);
         }
         y += 1;
@@ -612,11 +597,7 @@ pub unsafe extern "C" fn R_FillBackScreen(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn R_VideoErase(g: &mut GameState, mut ofs: ::core::ffi::c_uint, mut count: ::core::ffi::c_int) {
     if !g.r_draw.background_buffer.is_null() {
-        memcpy(
-            g.i_video.I_VideoBuffer.offset(ofs as isize) as *mut ::core::ffi::c_void,
-            g.r_draw.background_buffer.offset(ofs as isize) as *const ::core::ffi::c_void,
-            count as size_t,
-        );
+        ::core::ptr::copy_nonoverlapping((g.r_draw.background_buffer.offset(ofs as isize) as *const ::core::ffi::c_void) as *const u8, (g.i_video.I_VideoBuffer.offset(ofs as isize) as *mut ::core::ffi::c_void) as *mut u8, (count as size_t) as usize);
     }
 }
 #[no_mangle]

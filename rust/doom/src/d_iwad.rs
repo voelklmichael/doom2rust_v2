@@ -6,20 +6,7 @@ use crate::src::game::{GameState};
 extern "C" {
     fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
     fn free(__ptr: *mut ::core::ffi::c_void);
-    fn strcmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
     fn strdup(__s: *const ::core::ffi::c_char) -> *mut ::core::ffi::c_char;
-    fn strrchr(
-        __s: *const ::core::ffi::c_char,
-        __c: ::core::ffi::c_int,
-    ) -> *mut ::core::ffi::c_char;
-    fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
-    fn strcasecmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
 }
 unsafe extern "C" fn AddIWADDir(g: &mut GameState, mut dir: *mut ::core::ffi::c_char) {
     if g.d_iwad.num_iwad_dirs < MAX_IWAD_DIRS {
@@ -33,8 +20,8 @@ unsafe extern "C" fn DirIsFile(
 ) -> boolean {
     let mut path_len: size_t = 0;
     let mut filename_len: size_t = 0;
-    path_len = strlen(path);
-    filename_len = strlen(filename);
+    path_len = crate::src::cstr::strlen(path);
+    filename_len = crate::src::cstr::strlen(filename);
     return (path_len >= filename_len.wrapping_add(1 as size_t)
         && *path.offset(
             path_len
@@ -42,7 +29,7 @@ unsafe extern "C" fn DirIsFile(
                 .wrapping_sub(1 as size_t) as isize,
         ) as ::core::ffi::c_int
             == DIR_SEPARATOR
-        && strcasecmp(
+        && crate::src::cstr::strcasecmp(
             path.offset(path_len.wrapping_sub(filename_len) as isize) as *mut ::core::ffi::c_char,
             filename,
         ) == 0) as ::core::ffi::c_int as boolean;
@@ -55,7 +42,7 @@ unsafe extern "C" fn CheckDirectoryHasIWAD(g: &mut GameState,
     if DirIsFile(dir, iwadname) != 0 && M_FileExists(dir) != 0 {
         return strdup(dir);
     }
-    if strcmp(dir, b".\0" as *const u8 as *const ::core::ffi::c_char) == 0 {
+    if crate::src::cstr::strcmp(dir, b".\0" as *const u8 as *const ::core::ffi::c_char) == 0 {
         filename = strdup(iwadname);
     } else {
         filename = M_StringJoin(g, dir, DIR_SEPARATOR_S.as_ptr(), iwadname, NULL);
@@ -99,7 +86,7 @@ unsafe extern "C" fn IdentifyIWADByName(g: &mut GameState,
     let mut i: size_t = 0;
     let mut mission: GameMission_t = doom;
     let mut p: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    p = strrchr(name, DIR_SEPARATOR);
+    p = crate::src::cstr::strrchr(name, DIR_SEPARATOR);
     if !p.is_null() {
         name = p.offset(1 as ::core::ffi::c_int as isize);
     }
@@ -112,7 +99,7 @@ unsafe extern "C" fn IdentifyIWADByName(g: &mut GameState,
         if !((1 as ::core::ffi::c_int) << g.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint & mask
             == 0 as ::core::ffi::c_int)
         {
-            if strcasecmp(name, g.d_iwad.iwads[i as usize].name) == 0 {
+            if crate::src::cstr::strcasecmp(name, g.d_iwad.iwads[i as usize].name) == 0 {
                 mission = g.d_iwad.iwads[i as usize].mission;
                 break;
             }

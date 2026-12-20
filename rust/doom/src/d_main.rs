@@ -35,35 +35,11 @@ use crate::src::game::{GameState};
 extern "C" {
     fn __ctype_b_loc() -> *mut *const ::core::ffi::c_ushort;
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
-    fn strtol(
-        __nptr: *const ::core::ffi::c_char,
-        __endptr: *mut *mut ::core::ffi::c_char,
-        __base: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_long;
     fn exit(__status: ::core::ffi::c_int) -> !;
-    fn memmove(
-        __dest: *mut ::core::ffi::c_void,
-        __src: *const ::core::ffi::c_void,
-        __n: size_t,
-    ) -> *mut ::core::ffi::c_void;
-    fn strcmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-    fn strlen(__s: *const ::core::ffi::c_char) -> size_t;
-    fn strcasecmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-    fn strncasecmp(
-        __s1: *const ::core::ffi::c_char,
-        __s2: *const ::core::ffi::c_char,
-        __n: size_t,
-    ) -> ::core::ffi::c_int;
 }
 #[inline]
 unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
-    return strtol(
+    return crate::src::cstr::strtol(
         __nptr,
         NULL as *mut *mut ::core::ffi::c_char,
         10 as ::core::ffi::c_int,
@@ -489,7 +465,7 @@ pub unsafe extern "C" fn D_DoAdvanceDemo(g: &mut GameState) {
         _ => {}
     }
     if g.d_main.bfgedition != 0
-        && strcasecmp(
+        && crate::src::cstr::strcasecmp(
             g.d_main.pagename,
             b"TITLEPIC\0" as *const u8 as *const ::core::ffi::c_char,
         ) == 0
@@ -521,7 +497,7 @@ unsafe extern "C" fn GetGameName(g: &mut GameState,
         if deh_sub != g.d_main.banners[i as usize] {
             let mut gamename_size: size_t = 0;
             let mut version: ::core::ffi::c_int = 0;
-            gamename_size = strlen(deh_sub).wrapping_add(10 as size_t);
+            gamename_size = crate::src::cstr::strlen(deh_sub).wrapping_add(10 as size_t);
             gamename = Z_Malloc(g, 
                 gamename_size as ::core::ffi::c_int,
                 PU_STATIC as ::core::ffi::c_int,
@@ -542,22 +518,18 @@ unsafe extern "C" fn GetGameName(g: &mut GameState,
                     & _ISspace as ::core::ffi::c_int as ::core::ffi::c_ushort as ::core::ffi::c_int
                     != 0
             {
-                memmove(
-                    gamename as *mut ::core::ffi::c_void,
-                    gamename.offset(1 as ::core::ffi::c_int as isize) as *const ::core::ffi::c_void,
-                    gamename_size.wrapping_sub(1 as size_t),
-                );
+                ::core::ptr::copy((gamename.offset(1 as ::core::ffi::c_int as isize) as *const ::core::ffi::c_void) as *const u8, (gamename as *mut ::core::ffi::c_void) as *mut u8, (gamename_size.wrapping_sub(1 as size_t)) as usize);
             }
             while *gamename.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 != '\0' as i32
                 && *(*__ctype_b_loc()).offset(
-                    *gamename.offset(strlen(gamename).wrapping_sub(1 as size_t) as isize)
+                    *gamename.offset(crate::src::cstr::strlen(gamename).wrapping_sub(1 as size_t) as isize)
                         as ::core::ffi::c_int as isize,
                 ) as ::core::ffi::c_int
                     & _ISspace as ::core::ffi::c_int as ::core::ffi::c_ushort as ::core::ffi::c_int
                     != 0
             {
-                *gamename.offset(strlen(gamename).wrapping_sub(1 as size_t) as isize) =
+                *gamename.offset(crate::src::cstr::strlen(gamename).wrapping_sub(1 as size_t) as isize) =
                     '\0' as i32 as ::core::ffi::c_char;
             }
             return gamename;
@@ -588,7 +560,7 @@ unsafe extern "C" fn SetMissionForPackName(g: &mut GameState, mut pack_name: *mu
         < (::core::mem::size_of::<[C2RustUnnamed_4ec6a346; 3]>() as usize)
             .wrapping_div(::core::mem::size_of::<C2RustUnnamed_4ec6a346>() as usize)
     {
-        if strcasecmp(pack_name, packs[i as usize].name) == 0 {
+        if crate::src::cstr::strcasecmp(pack_name, packs[i as usize].name) == 0 {
             g.doomstat.gamemission = packs[i as usize].mission as GameMission_t;
             return;
         }
@@ -615,7 +587,7 @@ pub unsafe extern "C" fn D_IdentifyVersion(g: &mut GameState) {
         let mut i: ::core::ffi::c_uint = 0;
         i = 0 as ::core::ffi::c_uint;
         while i < numlumps {
-            if strncasecmp(
+            if crate::src::cstr::strncasecmp(
                 &raw mut (*g.w_wad.lumpinfo.offset(i as isize)).name as *mut ::core::ffi::c_char,
                 b"MAP01\0" as *const u8 as *const ::core::ffi::c_char,
                 8 as size_t,
@@ -623,7 +595,7 @@ pub unsafe extern "C" fn D_IdentifyVersion(g: &mut GameState) {
             {
                 g.doomstat.gamemission = doom2;
                 break;
-            } else if strncasecmp(
+            } else if crate::src::cstr::strncasecmp(
                 &raw mut (*g.w_wad.lumpinfo.offset(i as isize)).name as *mut ::core::ffi::c_char,
                 b"E1M1\0" as *const u8 as *const ::core::ffi::c_char,
                 8 as size_t,
@@ -818,7 +790,7 @@ pub unsafe extern "C" fn PrintDehackedBanners(g: &mut GameState) {
         deh_s = g.d_main.copyright_banners[i as usize];
         if deh_s != g.d_main.copyright_banners[i as usize] {
             ::std::print!("{}", ::std::ffi::CStr::from_ptr(deh_s).to_string_lossy());
-            if *deh_s.offset(strlen(deh_s).wrapping_sub(1 as size_t) as isize) as ::core::ffi::c_int
+            if *deh_s.offset(crate::src::cstr::strlen(deh_s).wrapping_sub(1 as size_t) as isize) as ::core::ffi::c_int
                 != '\n' as i32
             {
                 ::std::print!("\n");
@@ -837,7 +809,7 @@ unsafe extern "C" fn InitGameVersion(g: &mut GameState) {
     if p != 0 {
         i = 0 as ::core::ffi::c_int;
         while !g.d_main.gameversions[i as usize].description.is_null() {
-            if strcmp(
+            if crate::src::cstr::strcmp(
                 *g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize),
                 g.d_main.gameversions[i as usize].cmdline,
             ) == 0
@@ -986,7 +958,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     if p != 0 {
         let mut scale: ::core::ffi::c_int = 200 as ::core::ffi::c_int;
         if p < g.m_argv.myargc - 1 as ::core::ffi::c_int {
-            scale = atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+            scale = crate::src::cstr::atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
         }
         if scale < 10 as ::core::ffi::c_int {
             scale = 10 as ::core::ffi::c_int;
@@ -1211,7 +1183,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         1 as ::core::ffi::c_int,
     );
     if p != 0 {
-        g.g_game.timelimit = atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+        g.g_game.timelimit = crate::src::cstr::atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
     }
     p = M_CheckParm(g, 
         b"-avg\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
@@ -1227,7 +1199,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         if g.doomstat.gamemode as ::core::ffi::c_uint
             == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            g.d_main.startmap = atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+            g.d_main.startmap = crate::src::cstr::atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
         } else {
             g.d_main.startepisode = *(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize))
                 .offset(0 as ::core::ffi::c_int as isize)
@@ -1258,7 +1230,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         1 as ::core::ffi::c_int,
     );
     if p != 0 {
-        g.d_main.startloadgame = atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
+        g.d_main.startloadgame = crate::src::cstr::atoi(*g.m_argv.myargv.offset((p + 1 as ::core::ffi::c_int) as isize));
     } else {
         g.d_main.startloadgame = -(1 as ::core::ffi::c_int);
     }
