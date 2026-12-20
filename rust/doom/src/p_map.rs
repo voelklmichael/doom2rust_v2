@@ -9,7 +9,7 @@ use crate::src::p_inter::{P_DamageMobj, P_TouchSpecialThing};
 use crate::src::p_maputl::{P_AproxDistance, P_BlockLinesIterator, P_BlockThingsIterator, P_BoxOnLineSide, P_LineOpening, P_PathTraverse, P_PointOnLineSide, P_SetThingPosition, P_UnsetThingPosition, lowfloor, openbottom, openrange, opentop, trace};
 use crate::src::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnBlood, P_SpawnMobj, P_SpawnPuff, P_SubstNullMobj};
 use crate::src::p_setup::{bmaporgx, bmaporgy, lines};
-use crate::src::p_sight::{P_CheckSight, bottomslope, topslope};
+use crate::src::p_sight::{P_CheckSight};
 use crate::src::p_spec::{P_CrossSpecialLine, P_ShootSpecialLine};
 use crate::src::p_switch::{P_UseSpecialLine};
 use crate::src::p_tick::{leveltime};
@@ -17,6 +17,7 @@ use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2, validcount};
 use crate::src::r_sky::{skyflatnum};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::tables::{finecosine, finesine};
+use crate::src::game::GAME;
 extern "C" {
     static mut stderr: *mut FILE;
     fn fprintf(
@@ -642,19 +643,19 @@ pub unsafe extern "C" fn PTR_AimTraverse(mut in_0: *mut intercept_t) -> boolean 
             || (*(*li).frontsector).floorheight != (*(*li).backsector).floorheight
         {
             slope = FixedDiv(openbottom - shootz, dist);
-            if slope > bottomslope {
-                bottomslope = slope;
+            if slope > GAME.p_sight.bottomslope {
+                GAME.p_sight.bottomslope = slope;
             }
         }
         if (*li).backsector.is_null()
             || (*(*li).frontsector).ceilingheight != (*(*li).backsector).ceilingheight
         {
             slope = FixedDiv(opentop - shootz, dist);
-            if slope < topslope {
-                topslope = slope;
+            if slope < GAME.p_sight.topslope {
+                GAME.p_sight.topslope = slope;
             }
         }
-        if topslope <= bottomslope {
+        if GAME.p_sight.topslope <= GAME.p_sight.bottomslope {
             return false_0 as boolean;
         }
         return true_0 as boolean;
@@ -668,18 +669,18 @@ pub unsafe extern "C" fn PTR_AimTraverse(mut in_0: *mut intercept_t) -> boolean 
     }
     dist = FixedMul(attackrange, (*in_0).frac);
     thingtopslope = FixedDiv((*th).z + (*th).height - shootz, dist);
-    if thingtopslope < bottomslope {
+    if thingtopslope < GAME.p_sight.bottomslope {
         return true_0 as boolean;
     }
     thingbottomslope = FixedDiv((*th).z - shootz, dist);
-    if thingbottomslope > topslope {
+    if thingbottomslope > GAME.p_sight.topslope {
         return true_0 as boolean;
     }
-    if thingtopslope > topslope {
-        thingtopslope = topslope;
+    if thingtopslope > GAME.p_sight.topslope {
+        thingtopslope = GAME.p_sight.topslope;
     }
-    if thingbottomslope < bottomslope {
-        thingbottomslope = bottomslope;
+    if thingbottomslope < GAME.p_sight.bottomslope {
+        thingbottomslope = GAME.p_sight.bottomslope;
     }
     aimslope = ((thingtopslope as ::core::ffi::c_int + thingbottomslope as ::core::ffi::c_int)
         / 2 as ::core::ffi::c_int) as fixed_t;
@@ -815,8 +816,8 @@ pub unsafe extern "C" fn P_AimLineAttack(
     shootz = ((*t1).z as ::core::ffi::c_int
         + ((*t1).height as ::core::ffi::c_int >> 1 as ::core::ffi::c_int)
         + 8 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
-    topslope = (100 as ::core::ffi::c_int * FRACUNIT / 160 as ::core::ffi::c_int) as fixed_t;
-    bottomslope = (-(100 as ::core::ffi::c_int) * FRACUNIT / 160 as ::core::ffi::c_int) as fixed_t;
+    GAME.p_sight.topslope = (100 as ::core::ffi::c_int * FRACUNIT / 160 as ::core::ffi::c_int) as fixed_t;
+    GAME.p_sight.bottomslope = (-(100 as ::core::ffi::c_int) * FRACUNIT / 160 as ::core::ffi::c_int) as fixed_t;
     attackrange = distance;
     linetarget = ::core::ptr::null_mut::<mobj_t>();
     P_PathTraverse(
