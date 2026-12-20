@@ -13,8 +13,6 @@ extern "C" {
         __nptr: *const ::core::ffi::c_char,
         __endptr: *mut *mut ::core::ffi::c_char,
     ) -> ::core::ffi::c_double;
-    fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
-    fn strdup(__s: *const ::core::ffi::c_char) -> *mut ::core::ffi::c_char;
 }
 #[inline]
 unsafe extern "C" fn atof(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_double {
@@ -62,7 +60,7 @@ unsafe extern "C" fn SetVariable(g: &mut GameState, mut def: *mut default_t, mut
     match (*def).type_0 as ::core::ffi::c_uint {
         2 => {
             let ref mut fresh0 = *((*def).location as *mut *mut ::core::ffi::c_char);
-            *fresh0 = strdup(value);
+            *fresh0 = crate::src::cstr::strdup(value);
         }
         0 | 1 => {
             *((*def).location as *mut ::core::ffi::c_int) = ParseIntParameter(value);
@@ -222,7 +220,7 @@ pub unsafe extern "C" fn M_GetFloatVariable(g: &mut GameState,
     return *((*variable).location as *mut ::core::ffi::c_float);
 }
 unsafe extern "C" fn GetDefaultConfigDir() -> *mut ::core::ffi::c_char {
-    let mut result: *mut ::core::ffi::c_char = malloc(2 as size_t) as *mut ::core::ffi::c_char;
+    let mut result: *mut ::core::ffi::c_char = crate::src::cstr::malloc(2 as size_t) as *mut ::core::ffi::c_char;
     *result.offset(0 as ::core::ffi::c_int as isize) = '.' as i32 as ::core::ffi::c_char;
     *result.offset(1 as ::core::ffi::c_int as isize) = '\0' as i32 as ::core::ffi::c_char;
     return result;
@@ -247,7 +245,7 @@ pub unsafe extern "C" fn M_GetSaveGameDir(g: &mut GameState,
 ) -> *mut ::core::ffi::c_char {
     let mut savegamedir: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     if crate::src::cstr::strcmp(g.m_config.configdir, b"\0" as *const u8 as *const ::core::ffi::c_char) == 0 {
-        savegamedir = strdup(b"\0" as *const u8 as *const ::core::ffi::c_char);
+        savegamedir = crate::src::cstr::strdup(b"\0" as *const u8 as *const ::core::ffi::c_char);
     } else {
         savegamedir = M_StringJoin(g.alias(), 
             g.m_config.configdir,

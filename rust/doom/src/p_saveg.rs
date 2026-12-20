@@ -13,7 +13,6 @@ use crate::src::p_tick::{P_AddThinker, P_InitThinkers};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
 extern "C" {
-    fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_TempSaveGameFile(g: &mut GameState) -> *mut ::core::ffi::c_char {
@@ -36,7 +35,7 @@ pub unsafe extern "C" fn P_SaveGameFile(g: &mut GameState, mut slot: ::core::ffi
     let mut basename: [::core::ffi::c_char; 32] = [0; 32];
     if filename.is_null() {
         filename_size = crate::src::cstr::strlen(g.d_main.savegamedir).wrapping_add(32 as size_t);
-        filename = malloc(filename_size) as *mut ::core::ffi::c_char;
+        filename = crate::src::cstr::malloc(filename_size) as *mut ::core::ffi::c_char;
     }
     crate::src::m_misc::M_snprintf_str(&raw mut basename as *mut ::core::ffi::c_char, 32 as size_t, &::std::format!("doomsav{}.dsg", slot));
     crate::src::m_misc::M_snprintf_str(filename, filename_size, &::std::format!("{}{}", ::std::ffi::CStr::from_ptr(g.d_main.savegamedir).to_string_lossy(), ::std::ffi::CStr::from_ptr(&raw mut basename as *mut ::core::ffi::c_char).to_string_lossy()));

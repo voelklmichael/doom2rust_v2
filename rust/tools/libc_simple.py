@@ -3,7 +3,7 @@
 import re, sys
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 exec(open(__file__.rsplit('/', 1)[0] + '/_callparse.py').read())
-CSTR = ['strlen','strcmp','strncmp','strcasecmp','strncasecmp','strchr','strrchr','strstr','strncpy','toupper','tolower','strtol','atoi']
+CSTR = ['malloc','calloc','realloc','free','strdup','strlen','strcmp','strncmp','strcasecmp','strncasecmp','strchr','strrchr','strstr','strncpy','toupper','tolower','strtol','atoi']
 def rep_mem(name, a):
     if name == 'memcpy': return f'::core::ptr::copy_nonoverlapping(({a[1]}) as *const u8, ({a[0]}) as *mut u8, ({a[2]}) as usize)'
     if name == 'memmove': return f'::core::ptr::copy(({a[1]}) as *const u8, ({a[0]}) as *mut u8, ({a[2]}) as usize)'

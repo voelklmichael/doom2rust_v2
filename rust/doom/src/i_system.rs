@@ -3,8 +3,6 @@ use crate::src::m_argv::{M_CheckParmWithArgs, M_ParmExists};
 use crate::src::m_misc::{M_StrToInt, M_snprintf, M_vsnprintf};
 use crate::src::game::{GameState};
 extern "C" {
-    fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
-    fn free(__ptr: *mut ::core::ffi::c_void);
 }
 #[inline]
 unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
@@ -18,7 +16,7 @@ unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi
 pub unsafe extern "C" fn I_AtExit(g: &mut GameState, mut func: atexit_func_t, mut run_on_error: boolean) {
     let mut entry: *mut atexit_listentry_t = ::core::ptr::null_mut::<atexit_listentry_t>();
     entry =
-        malloc(::core::mem::size_of::<atexit_listentry_t>() as size_t) as *mut atexit_listentry_t;
+        crate::src::cstr::malloc(::core::mem::size_of::<atexit_listentry_t>() as size_t) as *mut atexit_listentry_t;
     (*entry).func = func;
     (*entry).run_on_error = run_on_error;
     (*entry).next = g.i_system.exit_funcs;
@@ -43,7 +41,7 @@ unsafe extern "C" fn AutoAllocMemory(g: &mut GameState,
             I_Error(g, &::std::format!("Unable to allocate {} MiB of RAM for zone", default_ram));
         }
         *size = default_ram * 1024 as ::core::ffi::c_int * 1024 as ::core::ffi::c_int;
-        zonemem = malloc(*size as size_t) as *mut byte;
+        zonemem = crate::src::cstr::malloc(*size as size_t) as *mut byte;
         if zonemem.is_null() {
             default_ram -= 1 as ::core::ffi::c_int;
         }

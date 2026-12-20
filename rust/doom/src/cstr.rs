@@ -150,3 +150,56 @@ pub unsafe fn to_path(p: *const c_char) -> ::std::path::PathBuf {
 pub fn isspace(c: c_int) -> bool {
     matches!(c, 0x20 | 0x09..=0x0d)
 }
+
+// ---- malloc family on top of std::alloc (16-byte header stores the size) ----
+const HDR: usize = 16;
+unsafe fn raw_alloc(n: usize, zero: bool) -> *mut ::core::ffi::c_void {
+    let layout = match ::std::alloc::Layout::from_size_align(n.saturating_add(HDR), 16) {
+        Ok(l) => l,
+        Err(_) => return ::core::ptr::null_mut(),
+    };
+    let p = if zero { ::std::alloc::alloc_zeroed(layout) } else { ::std::alloc::alloc(layout) };
+    if p.is_null() {
+        return ::core::ptr::null_mut();
+    }
+    *(p as *mut usize) = n;
+    p.add(HDR) as *mut ::core::ffi::c_void
+}
+pub unsafe fn malloc(n: usize) -> *mut ::core::ffi::c_void {
+    raw_alloc(n, false)
+}
+pub unsafe fn calloc(n: usize, m: usize) -> *mut ::core::ffi::c_void {
+    match n.checked_mul(m) {
+        Some(t) => raw_alloc(t, true),
+        None => ::core::ptr::null_mut(),
+    }
+}
+pub unsafe fn free(p: *mut ::core::ffi::c_void) {
+    if p.is_null() {
+        return;
+    }
+    let base = (p as *mut u8).sub(HDR);
+    let n = *(base as *mut usize);
+    ::std::alloc::dealloc(base, ::std::alloc::Layout::from_size_align_unchecked(n + HDR, 16));
+}
+pub unsafe fn realloc(p: *mut ::core::ffi::c_void, n: usize) -> *mut ::core::ffi::c_void {
+    if p.is_null() {
+        return malloc(n);
+    }
+    let old = *((p as *mut u8).sub(HDR) as *mut usize);
+    let q = malloc(n);
+    if q.is_null() {
+        return q;
+    }
+    ::core::ptr::copy_nonoverlapping(p as *const u8, q as *mut u8, old.min(n));
+    free(p);
+    q
+}
+pub unsafe fn strdup(s: *const c_char) -> *mut c_char {
+    let n = strlen(s) + 1;
+    let q = malloc(n) as *mut c_char;
+    if !q.is_null() {
+        ::core::ptr::copy_nonoverlapping(s, q, n);
+    }
+    q
+}
