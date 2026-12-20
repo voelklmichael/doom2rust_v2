@@ -1,57 +1,67 @@
 #!/bin/bash
-# Usage: oracle/run.sh <quick|full> [c|rust]
+# Usage: oracle/run.sh <quick|full> [c|rust|update]
 #
-# Runs scenario oracle/<name>.txt for oracle/<name>.tics tics against the C
-# reference (default) or the Rust port, and compares the per-frame trace
-# (frame hash + game-state hash) with the reference.
+#   quick  scenario "quick" (first ~900 tics of the recorded run)
+#   full   scenarios "full" (recorded run: E1M1 to death in E1M2) and
+#          "saveload" (save, walk, load)
 #
-#   oracle/<name>.sha256   committed expected sha256 of the C trace
-#   oracle/run.sh <name> update   regenerate it from C
+# Each scenario oracle/<s>.txt (input script) runs for oracle/<s>.tics tics and
+# the per-frame trace (frame hash + game-state hash) is compared by sha256
+# with oracle/<s>.sha256, which is generated from the C reference.
+#   c       run the C reference (default)
+#   rust    run the Rust port; on mismatch show the first diverging frame vs C
+#   update  regenerate oracle/<s>.sha256 from C
 #
-# WAD: $DG_WAD, default ~/Downloads/Doom1.WAD (shareware).
-# "full" runs at most once per hour (stamp in .oracle-full-stamp); FORCE=1 skips.
-set -euo pipefail
+# WAD: $DG_WAD, default the shareware Doom1.WAD from ~/Downloads.
+# "full" runs at most once per hour (stamp .oracle-full-stamp); FORCE=1 skips.
+set -uo pipefail
 cd "$(dirname "$0")/.."
-name=${1:?quick|full}
+root=$PWD
+set_=${1:?quick|full}
 mode=${2:-c}
+case $set_ in quick) scenarios="quick";; full) scenarios="full saveload";; *) echo "quick|full" >&2; exit 2;; esac
 wad=${DG_WAD:-$HOME/Downloads/Doom1.WAD}
 [ -f "$wad" ] || wad=/run/user/1000/doc/2d83d3b0/Downloads/Doom1.WAD
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 
-if [ "$name" = full ] && [ "$mode" != update ] && [ -z "${FORCE:-}" ] && [ -f .oracle-full-stamp ]; then
+if [ "$set_" = full ] && [ "$mode" != update ] && [ -z "${FORCE:-}" ] && [ -f .oracle-full-stamp ]; then
   age=$(( $(date +%s) - $(stat -c %Y .oracle-full-stamp) ))
   if [ "$age" -lt 3600 ]; then echo "full oracle ran ${age}s ago; use FORCE=1" >&2; exit 2; fi
 fi
 
-run_c() {
-  make -s -C doomgeneric/doomgeneric -f Makefile.headless >/dev/null
-  DG_TICS=$(cat oracle/$name.tics) DG_INPUT=oracle/$name.txt DG_TRACE=$1 \
-    doomgeneric/doomgeneric/doomgeneric_headless -iwad "$wad" -savedir "$out/save" >/dev/null 2>&1
-}
-run_rust() {
+make -s -C doomgeneric/doomgeneric -f Makefile.headless >/dev/null 2>&1 || { echo "C build failed" >&2; exit 1; }
+if [ "$mode" = rust ]; then
   # cd so rustup picks up rust/rust-toolchain.toml
-  (cd rust && cargo build -q --release)
-  DG_TICS=$(cat oracle/$name.tics) DG_INPUT=oracle/$name.txt DG_TRACE=$1 \
-    rust/target/release/doomgeneric_headless -iwad "$wad" -savedir "$out/save" >/dev/null 2>&1
+  (cd rust && cargo build -q --release 2>/dev/null) || { echo "Rust build failed" >&2; exit 1; }
+fi
+
+# run <c|rust> <scenario> <trace file>; runs in a fresh dir: saves/config go to cwd
+run() {
+  local bin=$root/doomgeneric/doomgeneric/doomgeneric_headless
+  [ "$1" = rust ] && bin=$root/rust/target/release/doomgeneric_headless
+  local d; d=$(mktemp -d -p "$out")
+  (cd "$d" && DG_TICS=$(cat "$root/oracle/$2.tics") DG_INPUT=$root/oracle/$2.txt DG_TRACE=$3 \
+     "$bin" -iwad "$wad" >/dev/null 2>&1)
 }
 
-mkdir -p "$out/save"
-if [ "$mode" = update ]; then
-  run_c "$out/c.txt"; sha256sum < "$out/c.txt" | cut -d' ' -f1 > oracle/$name.sha256
-  echo "updated oracle/$name.sha256"; exit 0
-fi
-if [ "$mode" = rust ]; then run_rust "$out/t.txt"; else run_c "$out/t.txt"; fi
-got=$(sha256sum < "$out/t.txt" | cut -d' ' -f1)
-if [ "$got" = "$(cat oracle/$name.sha256)" ]; then
-  echo "PASS $name ($mode)"
-  [ "$name" = full ] && touch .oracle-full-stamp
-  exit 0
-fi
-echo "FAIL $name ($mode)"
-if [ "$mode" = rust ]; then
-  run_c "$out/c.txt"
-  cmp "$out/c.txt" "$out/t.txt" | head -1 || true
-  diff <(cat "$out/c.txt") <(cat "$out/t.txt") | head -5
-fi
-exit 1
+rc=0
+for s in $scenarios; do
+  if [ "$mode" = update ]; then
+    run c "$s" "$out/$s.c"; sha256sum < "$out/$s.c" | cut -d' ' -f1 > "oracle/$s.sha256"
+    echo "updated oracle/$s.sha256"; continue
+  fi
+  run "$mode" "$s" "$out/$s.t"
+  if [ "$(sha256sum < "$out/$s.t" | cut -d' ' -f1)" = "$(cat oracle/$s.sha256)" ]; then
+    echo "PASS $s ($mode)"
+  else
+    echo "FAIL $s ($mode)"; rc=1
+    if [ "$mode" = rust ]; then
+      run c "$s" "$out/$s.c"
+      diff "$out/$s.c" "$out/$s.t" | head -4 | sed 's/^/  /'
+      echo "  first differing frame line: $(cmp "$out/$s.c" "$out/$s.t" 2>&1 | grep -o 'line [0-9]*')"
+    fi
+  fi
+done
+[ "$rc" = 0 ] && [ "$set_" = full ] && [ "$mode" != update ] && touch .oracle-full-stamp
+exit $rc
