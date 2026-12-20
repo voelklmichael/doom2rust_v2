@@ -53,8 +53,6 @@ unsafe extern "C" fn atoi(mut __nptr: *const ::core::ffi::c_char) -> ::core::ffi
 }
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 0x7f as ::core::ffi::c_int;
-static mut s_now_ms: uint32_t = 1000 as uint32_t;
-static mut s_frames: ::core::ffi::c_ulong = 0 as ::core::ffi::c_ulong;
 #[no_mangle]
 pub unsafe extern "C" fn DG_Init() {}
 unsafe extern "C" fn hash_screen() -> uint64_t {
@@ -67,13 +65,12 @@ unsafe extern "C" fn hash_screen() -> uint64_t {
     }
     return h;
 }
-static mut s_trace: *mut FILE = ::core::ptr::null::<FILE>() as *mut FILE;
 #[no_mangle]
 pub unsafe extern "C" fn DG_DrawFrame() {
-    s_frames = s_frames.wrapping_add(1);
-    if !s_trace.is_null() {
+    GAME.doomgeneric_headless.s_frames = GAME.doomgeneric_headless.s_frames.wrapping_add(1);
+    if !GAME.doomgeneric_headless.s_trace.is_null() {
         fprintf(
-            s_trace,
+            GAME.doomgeneric_headless.s_trace,
             b"%d %016llx %016llx\n\0" as *const u8 as *const ::core::ffi::c_char,
             gametic,
             hash_screen() as ::core::ffi::c_ulonglong,
@@ -83,17 +80,12 @@ pub unsafe extern "C" fn DG_DrawFrame() {
 }
 #[no_mangle]
 pub unsafe extern "C" fn DG_SleepMs(mut ms: uint32_t) {
-    s_now_ms = s_now_ms.wrapping_add(ms);
+    GAME.doomgeneric_headless.s_now_ms = GAME.doomgeneric_headless.s_now_ms.wrapping_add(ms);
 }
 #[no_mangle]
 pub unsafe extern "C" fn DG_GetTicksMs() -> uint32_t {
-    return s_now_ms;
+    return GAME.doomgeneric_headless.s_now_ms;
 }
-static mut s_script: *mut FILE = ::core::ptr::null::<FILE>() as *mut FILE;
-static mut s_have_pending: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-static mut s_pending_tic: ::core::ffi::c_long = 0;
-static mut s_pending_pressed: ::core::ffi::c_int = 0;
-static mut s_pending_key: ::core::ffi::c_uchar = 0;
 unsafe extern "C" fn parse_key(mut name: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
     static mut names: [C2RustUnnamed_c8b2ca9f; 28] = [
         C2RustUnnamed_c8b2ca9f {
@@ -237,12 +229,12 @@ unsafe extern "C" fn parse_key(mut name: *const ::core::ffi::c_char) -> ::core::
 }
 unsafe extern "C" fn load_pending() {
     let mut line: [::core::ffi::c_char; 256] = [0; 256];
-    s_have_pending = 0 as ::core::ffi::c_int;
-    while !s_script.is_null()
+    GAME.doomgeneric_headless.s_have_pending = 0 as ::core::ffi::c_int;
+    while !GAME.doomgeneric_headless.s_script.is_null()
         && !fgets(
             &raw mut line as *mut ::core::ffi::c_char,
             ::core::mem::size_of::<[::core::ffi::c_char; 256]>() as ::core::ffi::c_int,
-            s_script,
+            GAME.doomgeneric_headless.s_script,
         )
         .is_null()
     {
@@ -286,13 +278,13 @@ unsafe extern "C" fn load_pending() {
             );
             exit(1 as ::core::ffi::c_int);
         }
-        s_pending_tic = tic;
-        s_pending_pressed = (strcmp(
+        GAME.doomgeneric_headless.s_pending_tic = tic;
+        GAME.doomgeneric_headless.s_pending_pressed = (strcmp(
             &raw mut dir as *mut ::core::ffi::c_char,
             b"down\0" as *const u8 as *const ::core::ffi::c_char,
         ) == 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
-        s_pending_key = k as ::core::ffi::c_uchar;
-        s_have_pending = 1 as ::core::ffi::c_int;
+        GAME.doomgeneric_headless.s_pending_key = k as ::core::ffi::c_uchar;
+        GAME.doomgeneric_headless.s_have_pending = 1 as ::core::ffi::c_int;
         return;
     }
 }
@@ -302,11 +294,11 @@ pub unsafe extern "C" fn DG_GetKey(
     mut key: *mut ::core::ffi::c_uchar,
 ) -> ::core::ffi::c_int {
     let mut now_tic: ::core::ffi::c_long = D_GetMakeTic() as ::core::ffi::c_long;
-    if s_have_pending == 0 || s_pending_tic > now_tic {
+    if GAME.doomgeneric_headless.s_have_pending == 0 || GAME.doomgeneric_headless.s_pending_tic > now_tic {
         return 0 as ::core::ffi::c_int;
     }
-    *pressed = s_pending_pressed;
-    *key = s_pending_key;
+    *pressed = GAME.doomgeneric_headless.s_pending_pressed;
+    *key = GAME.doomgeneric_headless.s_pending_key;
     load_pending();
     return 1 as ::core::ffi::c_int;
 }
@@ -355,8 +347,8 @@ unsafe fn main_0(
     let mut script: *const ::core::ffi::c_char =
         getenv(b"DG_INPUT\0" as *const u8 as *const ::core::ffi::c_char);
     if !script.is_null() {
-        s_script = fopen(script, b"r\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
-        if s_script.is_null() {
+        GAME.doomgeneric_headless.s_script = fopen(script, b"r\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
+        if GAME.doomgeneric_headless.s_script.is_null() {
             perror(script);
             return 1 as ::core::ffi::c_int;
         }
@@ -365,8 +357,8 @@ unsafe fn main_0(
     let mut trace: *const ::core::ffi::c_char =
         getenv(b"DG_TRACE\0" as *const u8 as *const ::core::ffi::c_char);
     if !trace.is_null() {
-        s_trace = fopen(trace, b"w\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
-        if s_trace.is_null() {
+        GAME.doomgeneric_headless.s_trace = fopen(trace, b"w\0" as *const u8 as *const ::core::ffi::c_char) as *mut FILE;
+        if GAME.doomgeneric_headless.s_trace.is_null() {
             perror(trace);
             return 1 as ::core::ffi::c_int;
         }
@@ -375,8 +367,8 @@ unsafe fn main_0(
     while gametic < max_tics {
         doomgeneric_Tick();
     }
-    if !s_trace.is_null() {
-        fclose(s_trace);
+    if !GAME.doomgeneric_headless.s_trace.is_null() {
+        fclose(GAME.doomgeneric_headless.s_trace);
     }
     let mut dump: *const ::core::ffi::c_char =
         getenv(b"DG_DUMP\0" as *const u8 as *const ::core::ffi::c_char);
@@ -386,7 +378,7 @@ unsafe fn main_0(
     printf(
         b"tics=%d frames=%lu hash=%016llx\n\0" as *const u8 as *const ::core::ffi::c_char,
         gametic,
-        s_frames,
+        GAME.doomgeneric_headless.s_frames,
         hash_screen() as ::core::ffi::c_ulonglong,
     );
     return 0 as ::core::ffi::c_int;
@@ -409,5 +401,30 @@ pub fn main() {
             (args_ptrs.len() - 1) as ::core::ffi::c_int,
             args_ptrs.as_mut_ptr() as *mut *mut ::core::ffi::c_char,
         ) as i32)
+    }
+}
+
+pub struct DoomgenericHeadlessState {
+    pub s_now_ms: uint32_t,
+    pub s_frames: ::core::ffi::c_ulong,
+    pub s_trace: *mut FILE,
+    pub s_script: *mut FILE,
+    pub s_have_pending: ::core::ffi::c_int,
+    pub s_pending_tic: ::core::ffi::c_long,
+    pub s_pending_pressed: ::core::ffi::c_int,
+    pub s_pending_key: ::core::ffi::c_uchar,
+}
+impl DoomgenericHeadlessState {
+    pub const fn new() -> Self {
+        Self {
+            s_now_ms: 1000 as uint32_t,
+            s_frames: 0 as ::core::ffi::c_ulong,
+            s_trace: ::core::ptr::null::<FILE>() as *mut FILE,
+            s_script: ::core::ptr::null::<FILE>() as *mut FILE,
+            s_have_pending: 0 as ::core::ffi::c_int,
+            s_pending_tic: 0,
+            s_pending_pressed: 0,
+            s_pending_key: 0,
+        }
     }
 }
