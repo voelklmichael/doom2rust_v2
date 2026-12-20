@@ -13,7 +13,7 @@ pub unsafe extern "C" fn doomgeneric_Create(
 ) {
     GAME.m_argv.myargc = argc;
     GAME.m_argv.myargv = argv;
-    M_FindResponseFile();
+    M_FindResponseFile(&mut GAME);
     GAME.doomgeneric.DG_ScreenBuffer =
         malloc((DOOMGENERIC_RESX * DOOMGENERIC_RESY * 4 as ::core::ffi::c_int) as size_t)
             as *mut pixel_t;

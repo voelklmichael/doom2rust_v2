@@ -986,7 +986,7 @@ unsafe extern "C" fn SpechitOverrun(mut ld: *mut line_t) {
     let mut addr: ::core::ffi::c_uint = 0;
     if baseaddr == 0 as ::core::ffi::c_uint {
         let mut p: ::core::ffi::c_int = 0;
-        p = M_CheckParmWithArgs(
+        p = M_CheckParmWithArgs(&mut GAME, 
             b"-spechit\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             1 as ::core::ffi::c_int,
         );

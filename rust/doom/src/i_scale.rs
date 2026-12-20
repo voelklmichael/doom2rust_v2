@@ -1053,7 +1053,7 @@ unsafe extern "C" fn I_Stretch5x(
         bufp = bufp.offset(SCREENWIDTH as isize);
         y += 1 as ::core::ffi::c_int;
     }
-    if M_CheckParm(
+    if M_CheckParm(&mut GAME, 
         b"-scanline\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int
     {

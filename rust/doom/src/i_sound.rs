@@ -46,13 +46,13 @@ pub unsafe extern "C" fn I_InitSound(mut use_sfx_prefix: boolean) {
     let mut nosound: boolean = 0;
     let mut nosfx: boolean = 0;
     let mut nomusic: boolean = 0;
-    nosound = (M_CheckParm(
+    nosound = (M_CheckParm(&mut GAME, 
         b"-nosound\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
-    nosfx = (M_CheckParm(
+    nosfx = (M_CheckParm(&mut GAME, 
         b"-nosfx\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
-    nomusic = (M_CheckParm(
+    nomusic = (M_CheckParm(&mut GAME, 
         b"-nomusic\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) > 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
     if nosound == 0 && GAME.i_video.screensaver_mode == 0 {
@@ -251,44 +251,44 @@ pub unsafe extern "C" fn I_BindSoundVariables() {
     extern "C" {
         static mut libsamplerate_scale: ::core::ffi::c_float;
     }
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"snd_musicdevice\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.i_sound.snd_musicdevice as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"snd_sfxdevice\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.i_sound.snd_sfxdevice as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"snd_sbport\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.i_sound.snd_sbport as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"snd_sbirq\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.i_sound.snd_sbirq as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"snd_sbdma\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.i_sound.snd_sbdma as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"snd_mport\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.i_sound.snd_mport as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"snd_maxslicetime_ms\0" as *const u8 as *const ::core::ffi::c_char
             as *mut ::core::ffi::c_char,
         &raw mut GAME.i_sound.snd_maxslicetime_ms as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"snd_musiccmd\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.i_sound.snd_musiccmd as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"snd_samplerate\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.i_sound.snd_samplerate as *mut ::core::ffi::c_void,
     );
-    M_BindVariable(
+    M_BindVariable(GAME.alias(), 
         b"snd_cachesize\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         &raw mut GAME.i_sound.snd_cachesize as *mut ::core::ffi::c_void,
     );

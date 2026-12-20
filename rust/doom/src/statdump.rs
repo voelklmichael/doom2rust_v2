@@ -10,7 +10,7 @@ extern "C" {
 }
 #[no_mangle]
 pub unsafe extern "C" fn StatCopy(mut stats: *mut wbstartstruct_t) {
-    if M_ParmExists(
+    if M_ParmExists(&mut GAME, 
         b"-statdump\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) != 0
         && GAME.statdump.num_captured_stats < MAX_CAPTURES

@@ -2,7 +2,7 @@ use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::m_misc::{M_FileExists, M_StringJoin};
-use crate::src::game::GAME;
+use crate::src::game::{GameState};
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
     fn malloc(__size: size_t) -> *mut ::core::ffi::c_void;
@@ -22,10 +22,10 @@ extern "C" {
         __s2: *const ::core::ffi::c_char,
     ) -> ::core::ffi::c_int;
 }
-unsafe extern "C" fn AddIWADDir(mut dir: *mut ::core::ffi::c_char) {
-    if GAME.d_iwad.num_iwad_dirs < MAX_IWAD_DIRS {
-        GAME.d_iwad.iwad_dirs[GAME.d_iwad.num_iwad_dirs as usize] = dir;
-        GAME.d_iwad.num_iwad_dirs += 1;
+unsafe extern "C" fn AddIWADDir(g: &mut GameState, mut dir: *mut ::core::ffi::c_char) {
+    if g.d_iwad.num_iwad_dirs < MAX_IWAD_DIRS {
+        g.d_iwad.iwad_dirs[g.d_iwad.num_iwad_dirs as usize] = dir;
+        g.d_iwad.num_iwad_dirs += 1;
     }
 }
 unsafe extern "C" fn DirIsFile(
@@ -71,7 +71,7 @@ unsafe extern "C" fn CheckDirectoryHasIWAD(
     free(filename as *mut ::core::ffi::c_void);
     return ::core::ptr::null_mut::<::core::ffi::c_char>();
 }
-unsafe extern "C" fn SearchDirectoryForIWAD(
+unsafe extern "C" fn SearchDirectoryForIWAD(g: &mut GameState, 
     mut dir: *mut ::core::ffi::c_char,
     mut mask: ::core::ffi::c_int,
     mut mission: *mut GameMission_t,
@@ -83,12 +83,12 @@ unsafe extern "C" fn SearchDirectoryForIWAD(
         < (::core::mem::size_of::<[iwad_t; 14]>() as usize)
             .wrapping_div(::core::mem::size_of::<iwad_t>() as usize)
     {
-        if !((1 as ::core::ffi::c_int) << GAME.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint & mask
+        if !((1 as ::core::ffi::c_int) << g.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint & mask
             == 0 as ::core::ffi::c_int)
         {
-            filename = CheckDirectoryHasIWAD(dir, GAME.d_iwad.iwads[i as usize].name);
+            filename = CheckDirectoryHasIWAD(dir, g.d_iwad.iwads[i as usize].name);
             if !filename.is_null() {
-                *mission = GAME.d_iwad.iwads[i as usize].mission;
+                *mission = g.d_iwad.iwads[i as usize].mission;
                 return filename;
             }
         }
@@ -96,7 +96,7 @@ unsafe extern "C" fn SearchDirectoryForIWAD(
     }
     return ::core::ptr::null_mut::<::core::ffi::c_char>();
 }
-unsafe extern "C" fn IdentifyIWADByName(
+unsafe extern "C" fn IdentifyIWADByName(g: &mut GameState, 
     mut name: *mut ::core::ffi::c_char,
     mut mask: ::core::ffi::c_int,
 ) -> GameMission_t {
@@ -113,11 +113,11 @@ unsafe extern "C" fn IdentifyIWADByName(
         < (::core::mem::size_of::<[iwad_t; 14]>() as usize)
             .wrapping_div(::core::mem::size_of::<iwad_t>() as usize)
     {
-        if !((1 as ::core::ffi::c_int) << GAME.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint & mask
+        if !((1 as ::core::ffi::c_int) << g.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint & mask
             == 0 as ::core::ffi::c_int)
         {
-            if strcasecmp(name, GAME.d_iwad.iwads[i as usize].name) == 0 {
-                mission = GAME.d_iwad.iwads[i as usize].mission;
+            if strcasecmp(name, g.d_iwad.iwads[i as usize].name) == 0 {
+                mission = g.d_iwad.iwads[i as usize].mission;
                 break;
             }
         }
@@ -125,12 +125,12 @@ unsafe extern "C" fn IdentifyIWADByName(
     }
     return mission;
 }
-unsafe extern "C" fn BuildIWADDirList() {
-    AddIWADDir(FILES_DIR.as_ptr() as *mut ::core::ffi::c_char);
-    GAME.d_iwad.iwad_dirs_built = true_0 as boolean;
+unsafe extern "C" fn BuildIWADDirList(g: &mut GameState) {
+    AddIWADDir(g, FILES_DIR.as_ptr() as *mut ::core::ffi::c_char);
+    g.d_iwad.iwad_dirs_built = true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn D_FindWADByName(
+pub unsafe extern "C" fn D_FindWADByName(g: &mut GameState, 
     mut name: *mut ::core::ffi::c_char,
 ) -> *mut ::core::ffi::c_char {
     let mut path: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
@@ -138,13 +138,13 @@ pub unsafe extern "C" fn D_FindWADByName(
     if M_FileExists(name) != 0 {
         return name;
     }
-    BuildIWADDirList();
+    BuildIWADDirList(g);
     i = 0 as ::core::ffi::c_int;
-    while i < GAME.d_iwad.num_iwad_dirs {
-        if DirIsFile(GAME.d_iwad.iwad_dirs[i as usize], name) != 0 && M_FileExists(GAME.d_iwad.iwad_dirs[i as usize]) != 0 {
-            return strdup(GAME.d_iwad.iwad_dirs[i as usize]);
+    while i < g.d_iwad.num_iwad_dirs {
+        if DirIsFile(g.d_iwad.iwad_dirs[i as usize], name) != 0 && M_FileExists(g.d_iwad.iwad_dirs[i as usize]) != 0 {
+            return strdup(g.d_iwad.iwad_dirs[i as usize]);
         }
-        path = M_StringJoin(GAME.d_iwad.iwad_dirs[i as usize], DIR_SEPARATOR_S.as_ptr(), name, NULL);
+        path = M_StringJoin(g.d_iwad.iwad_dirs[i as usize], DIR_SEPARATOR_S.as_ptr(), name, NULL);
         if M_FileExists(path) != 0 {
             return path;
         }
@@ -154,11 +154,11 @@ pub unsafe extern "C" fn D_FindWADByName(
     return ::core::ptr::null_mut::<::core::ffi::c_char>();
 }
 #[no_mangle]
-pub unsafe extern "C" fn D_TryFindWADByName(
+pub unsafe extern "C" fn D_TryFindWADByName(g: &mut GameState, 
     mut filename: *mut ::core::ffi::c_char,
 ) -> *mut ::core::ffi::c_char {
     let mut result: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    result = D_FindWADByName(filename);
+    result = D_FindWADByName(g, filename);
     if !result.is_null() {
         return result;
     } else {
@@ -166,7 +166,7 @@ pub unsafe extern "C" fn D_TryFindWADByName(
     };
 }
 #[no_mangle]
-pub unsafe extern "C" fn D_FindIWAD(
+pub unsafe extern "C" fn D_FindIWAD(g: &mut GameState, 
     mut mask: ::core::ffi::c_int,
     mut mission: *mut GameMission_t,
 ) -> *mut ::core::ffi::c_char {
@@ -174,13 +174,13 @@ pub unsafe extern "C" fn D_FindIWAD(
     let mut iwadfile: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     let mut iwadparm: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
-    iwadparm = M_CheckParmWithArgs(
+    iwadparm = M_CheckParmWithArgs(g, 
         b"-iwad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
     if iwadparm != 0 {
-        iwadfile = *GAME.m_argv.myargv.offset((iwadparm + 1 as ::core::ffi::c_int) as isize);
-        result = D_FindWADByName(iwadfile);
+        iwadfile = *g.m_argv.myargv.offset((iwadparm + 1 as ::core::ffi::c_int) as isize);
+        result = D_FindWADByName(g, iwadfile);
         if result.is_null() {
             I_Error(
                 b"IWAD file '%s' not found!\0" as *const u8 as *const ::core::ffi::c_char
@@ -188,24 +188,24 @@ pub unsafe extern "C" fn D_FindIWAD(
                 iwadfile,
             );
         }
-        *mission = IdentifyIWADByName(result, mask);
+        *mission = IdentifyIWADByName(g, result, mask);
     } else {
         printf(
             b"-iwad not specified, trying a few iwad names\n\0" as *const u8
                 as *const ::core::ffi::c_char,
         );
         result = ::core::ptr::null_mut::<::core::ffi::c_char>();
-        BuildIWADDirList();
+        BuildIWADDirList(g);
         i = 0 as ::core::ffi::c_int;
-        while result.is_null() && i < GAME.d_iwad.num_iwad_dirs {
-            result = SearchDirectoryForIWAD(GAME.d_iwad.iwad_dirs[i as usize], mask, mission);
+        while result.is_null() && i < g.d_iwad.num_iwad_dirs {
+            result = SearchDirectoryForIWAD(g.alias(), g.d_iwad.iwad_dirs[i as usize], mask, mission);
             i += 1;
         }
     }
     return result;
 }
 #[no_mangle]
-pub unsafe extern "C" fn D_FindAllIWADs(mut mask: ::core::ffi::c_int) -> *mut *const iwad_t {
+pub unsafe extern "C" fn D_FindAllIWADs(g: &mut GameState, mut mask: ::core::ffi::c_int) -> *mut *const iwad_t {
     let mut result: *mut *const iwad_t = ::core::ptr::null_mut::<*const iwad_t>();
     let mut result_len: ::core::ffi::c_int = 0;
     let mut filename: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
@@ -223,13 +223,13 @@ pub unsafe extern "C" fn D_FindAllIWADs(mut mask: ::core::ffi::c_int) -> *mut *c
         < (::core::mem::size_of::<[iwad_t; 14]>() as usize)
             .wrapping_div(::core::mem::size_of::<iwad_t>() as usize)
     {
-        if !((1 as ::core::ffi::c_int) << GAME.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint & mask
+        if !((1 as ::core::ffi::c_int) << g.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint & mask
             == 0 as ::core::ffi::c_int)
         {
-            filename = D_FindWADByName(GAME.d_iwad.iwads[i as usize].name);
+            filename = D_FindWADByName(g.alias(), g.d_iwad.iwads[i as usize].name);
             if !filename.is_null() {
                 let ref mut fresh0 = *result.offset(result_len as isize);
-                *fresh0 = (&raw const GAME.d_iwad.iwads as *const iwad_t).offset(i as isize) as *const iwad_t;
+                *fresh0 = (&raw const g.d_iwad.iwads as *const iwad_t).offset(i as isize) as *const iwad_t;
                 result_len += 1;
             }
         }
@@ -240,7 +240,7 @@ pub unsafe extern "C" fn D_FindAllIWADs(mut mask: ::core::ffi::c_int) -> *mut *c
     return result;
 }
 #[no_mangle]
-pub unsafe extern "C" fn D_SaveGameIWADName(
+pub unsafe extern "C" fn D_SaveGameIWADName(g: &mut GameState, 
     mut gamemission: GameMission_t,
 ) -> *mut ::core::ffi::c_char {
     let mut i: size_t = 0;
@@ -249,15 +249,15 @@ pub unsafe extern "C" fn D_SaveGameIWADName(
         < (::core::mem::size_of::<[iwad_t; 14]>() as usize)
             .wrapping_div(::core::mem::size_of::<iwad_t>() as usize)
     {
-        if gamemission as ::core::ffi::c_uint == GAME.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint {
-            return GAME.d_iwad.iwads[i as usize].name;
+        if gamemission as ::core::ffi::c_uint == g.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint {
+            return g.d_iwad.iwads[i as usize].name;
         }
         i = i.wrapping_add(1);
     }
     return b"unknown.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
 }
 #[no_mangle]
-pub unsafe extern "C" fn D_SuggestIWADName(
+pub unsafe extern "C" fn D_SuggestIWADName(g: &mut GameState, 
     mut mission: GameMission_t,
     mut mode: GameMode_t,
 ) -> *mut ::core::ffi::c_char {
@@ -267,17 +267,17 @@ pub unsafe extern "C" fn D_SuggestIWADName(
         < (::core::mem::size_of::<[iwad_t; 14]>() as usize)
             .wrapping_div(::core::mem::size_of::<iwad_t>() as usize)
     {
-        if GAME.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint == mission as ::core::ffi::c_uint
-            && GAME.d_iwad.iwads[i as usize].mode as ::core::ffi::c_uint == mode as ::core::ffi::c_uint
+        if g.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint == mission as ::core::ffi::c_uint
+            && g.d_iwad.iwads[i as usize].mode as ::core::ffi::c_uint == mode as ::core::ffi::c_uint
         {
-            return GAME.d_iwad.iwads[i as usize].name;
+            return g.d_iwad.iwads[i as usize].name;
         }
         i += 1;
     }
     return b"unknown.wad\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
 }
 #[no_mangle]
-pub unsafe extern "C" fn D_SuggestGameName(
+pub unsafe extern "C" fn D_SuggestGameName(g: &mut GameState, 
     mut mission: GameMission_t,
     mut mode: GameMode_t,
 ) -> *mut ::core::ffi::c_char {
@@ -287,12 +287,12 @@ pub unsafe extern "C" fn D_SuggestGameName(
         < (::core::mem::size_of::<[iwad_t; 14]>() as usize)
             .wrapping_div(::core::mem::size_of::<iwad_t>() as usize)
     {
-        if GAME.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint == mission as ::core::ffi::c_uint
+        if g.d_iwad.iwads[i as usize].mission as ::core::ffi::c_uint == mission as ::core::ffi::c_uint
             && (mode as ::core::ffi::c_uint
                 == indetermined as ::core::ffi::c_int as ::core::ffi::c_uint
-                || GAME.d_iwad.iwads[i as usize].mode as ::core::ffi::c_uint == mode as ::core::ffi::c_uint)
+                || g.d_iwad.iwads[i as usize].mode as ::core::ffi::c_uint == mode as ::core::ffi::c_uint)
         {
-            return GAME.d_iwad.iwads[i as usize].description;
+            return g.d_iwad.iwads[i as usize].description;
         }
         i += 1;
     }

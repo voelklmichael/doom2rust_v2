@@ -10,7 +10,7 @@ extern "C" {
 pub unsafe extern "C" fn W_ParseCommandLine() -> boolean {
     let mut modifiedgame: boolean = false_0 as boolean;
     let mut p: ::core::ffi::c_int = 0;
-    p = M_CheckParmWithArgs(
+    p = M_CheckParmWithArgs(&mut GAME, 
         b"-file\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
         1 as ::core::ffi::c_int,
     );
@@ -27,12 +27,12 @@ pub unsafe extern "C" fn W_ParseCommandLine() -> boolean {
             }
             let mut filename: *mut ::core::ffi::c_char =
                 ::core::ptr::null_mut::<::core::ffi::c_char>();
-            filename = D_TryFindWADByName(*GAME.m_argv.myargv.offset(p as isize));
+            filename = D_TryFindWADByName(GAME.alias(), *GAME.m_argv.myargv.offset(p as isize));
             printf(
                 b" adding %s\n\0" as *const u8 as *const ::core::ffi::c_char,
                 filename,
             );
-            W_AddFile(filename);
+            W_AddFile(&mut GAME, filename);
         }
     }
     return modifiedgame;

@@ -300,7 +300,7 @@ pub unsafe extern "C" fn R_InitTextures() {
             ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t,
         );
         *patchlookup.offset(i as isize) =
-            W_CheckNumForName(&raw mut name as *mut ::core::ffi::c_char);
+            W_CheckNumForName(&mut GAME, &raw mut name as *mut ::core::ffi::c_char);
         i += 1;
     }
     W_ReleaseLumpName(
@@ -316,7 +316,7 @@ pub unsafe extern "C" fn R_InitTextures() {
         b"TEXTURE1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) as ::core::ffi::c_uint);
     directory = maptex.offset(1 as ::core::ffi::c_int as isize);
-    if W_CheckNumForName(
+    if W_CheckNumForName(&mut GAME, 
         b"TEXTURE2\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
     ) != -(1 as ::core::ffi::c_int)
     {
@@ -606,7 +606,7 @@ pub unsafe extern "C" fn R_FlatNumForName(
 ) -> ::core::ffi::c_int {
     let mut i: ::core::ffi::c_int = 0;
     let mut namet: [::core::ffi::c_char; 9] = [0; 9];
-    i = W_CheckNumForName(name);
+    i = W_CheckNumForName(&mut GAME, name);
     if i == -(1 as ::core::ffi::c_int) {
         namet[8 as ::core::ffi::c_int as usize] = 0 as ::core::ffi::c_char;
         memcpy(
