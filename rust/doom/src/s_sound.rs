@@ -9,10 +9,9 @@ use crate::src::r_main::{R_PointToAngle2};
 use crate::src::tables::{finesine};
 use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, W_LumpLength, W_ReleaseLumpNum};
 use crate::src::z_zone::{Z_Malloc};
+use crate::src::game::GAME;
 extern "C" {
     fn abs(__x: ::core::ffi::c_int) -> ::core::ffi::c_int;
-    static mut S_sfx: [sfxinfo_t; 0];
-    static mut S_music: [musicinfo_t; 0];
 }
 static mut channels: *mut channel_t = ::core::ptr::null::<channel_t>() as *mut channel_t;
 #[no_mangle]
@@ -31,7 +30,7 @@ pub unsafe extern "C" fn S_Init(
 ) {
     let mut i: ::core::ffi::c_int = 0;
     I_PrecacheSounds(
-        &raw mut S_sfx as *mut sfxinfo_t,
+        &raw mut GAME.sounds.S_sfx as *mut sfxinfo_t,
         NUMSFX as ::core::ffi::c_int,
     );
     S_SetSfxVolume(sfxVolume_0);
@@ -51,9 +50,9 @@ pub unsafe extern "C" fn S_Init(
     mus_paused = 0 as boolean;
     i = 1 as ::core::ffi::c_int;
     while i < NUMSFX as ::core::ffi::c_int {
-        let ref mut fresh1 = (*(&raw mut S_sfx as *mut sfxinfo_t).offset(i as isize)).usefulness;
+        let ref mut fresh1 = (*(&raw mut GAME.sounds.S_sfx as *mut sfxinfo_t).offset(i as isize)).usefulness;
         *fresh1 = -(1 as ::core::ffi::c_int);
-        (*(&raw mut S_sfx as *mut sfxinfo_t).offset(i as isize)).lumpnum = *fresh1;
+        (*(&raw mut GAME.sounds.S_sfx as *mut sfxinfo_t).offset(i as isize)).lumpnum = *fresh1;
         i += 1;
     }
     I_AtExit(
@@ -235,7 +234,7 @@ pub unsafe extern "C" fn S_StartSound(
             sfx_id,
         );
     }
-    sfx = (&raw mut S_sfx as *mut sfxinfo_t).offset(sfx_id as isize) as *mut sfxinfo_t;
+    sfx = (&raw mut GAME.sounds.S_sfx as *mut sfxinfo_t).offset(sfx_id as isize) as *mut sfxinfo_t;
     if !(*sfx).link.is_null() {
         volume += (*sfx).volume;
         if volume < 1 as ::core::ffi::c_int {
@@ -397,7 +396,7 @@ pub unsafe extern "C" fn S_ChangeMusic(
         );
     } else {
         music =
-            (&raw mut S_music as *mut musicinfo_t).offset(musicnum as isize) as *mut musicinfo_t;
+            (&raw mut GAME.sounds.S_music as *mut musicinfo_t).offset(musicnum as isize) as *mut musicinfo_t;
     }
     if mus_playing == music {
         return;
