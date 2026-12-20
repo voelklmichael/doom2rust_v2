@@ -1,9 +1,9 @@
 use crate::types::*;
 use crate::src::g_game::{gameepisode, gamemap, gamestate, playeringame, players};
 use crate::src::info::{states};
-use crate::src::m_random::{prndindex, rndindex};
 use crate::src::p_mobj::{P_MobjThinker};
 use crate::src::p_tick::{leveltime, thinkercap};
+use crate::src::game::GAME;
 static mut h: uint64_t = 0;
 unsafe extern "C" fn mix(mut v: uint32_t) {
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
@@ -21,8 +21,8 @@ pub unsafe extern "C" fn Oracle_StateHash() -> uint64_t {
     mix(gamemap as uint32_t);
     mix(gameepisode as uint32_t);
     mix(leveltime as uint32_t);
-    mix(prndindex as uint32_t);
-    mix(rndindex as uint32_t);
+    mix(GAME.m_random.prndindex as uint32_t);
+    mix(GAME.m_random.rndindex as uint32_t);
     if gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint {
         return h;
     }

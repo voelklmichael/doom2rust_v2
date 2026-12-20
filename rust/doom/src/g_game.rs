@@ -13,7 +13,7 @@ use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs, myargv};
 use crate::src::m_controls::{dclick_use, joybfire, joybnextweapon, joybprevweapon, joybspeed, joybstrafe, joybstrafeleft, joybstraferight, joybuse, key_demo_quit, key_down, key_fire, key_left, key_nextweapon, key_pause, key_prevweapon, key_right, key_speed, key_spy, key_strafe, key_strafeleft, key_straferight, key_up, key_use, key_weapon1, key_weapon2, key_weapon3, key_weapon4, key_weapon5, key_weapon6, key_weapon7, key_weapon8, mousebbackward, mousebfire, mousebforward, mousebnextweapon, mousebprevweapon, mousebstrafe, mousebstrafeleft, mousebstraferight, mousebuse};
 use crate::src::m_menu::{M_StartControlPanel, mouseSensitivity};
 use crate::src::m_misc::{M_StringCopy, M_TempFile, M_WriteFile, M_snprintf};
-use crate::src::m_random::{M_ClearRandom, P_Random, rndindex};
+use crate::src::m_random::{M_ClearRandom, P_Random};
 use crate::src::p_inter::{maxammo};
 use crate::src::p_map::{P_CheckPosition};
 use crate::src::p_mobj::{P_RemoveMobj, P_SpawnMobj, P_SpawnPlayer};
@@ -32,6 +32,7 @@ use crate::src::v_video::{V_ScreenShot};
 use crate::src::w_wad::{W_CacheLumpName, W_CheckNumForName, W_ReleaseLumpName};
 use crate::src::wi_stuff::{WI_End, WI_Start, WI_Ticker};
 use crate::src::z_zone::{Z_CheckHeap, Z_Free, Z_Malloc};
+use crate::src::game::GAME;
 extern "C" {
     fn memcpy(
         __dest: *mut ::core::ffi::c_void,
@@ -989,7 +990,7 @@ pub unsafe extern "C" fn G_Ticker() {
                 if !players[i as usize].mo.is_null() {
                     consistancy[i as usize][buf as usize] = (*players[i as usize].mo).x as byte;
                 } else {
-                    consistancy[i as usize][buf as usize] = rndindex as byte;
+                    consistancy[i as usize][buf as usize] = GAME.m_random.rndindex as byte;
                 }
             }
         }
