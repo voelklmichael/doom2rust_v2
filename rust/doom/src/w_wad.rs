@@ -93,18 +93,9 @@ pub unsafe fn W_AddFile(g: &mut GameState, filename: &str) -> *mut wad_file_t {
             &raw mut header as *mut ::core::ffi::c_void,
             ::core::mem::size_of::<wadinfo_t>() as size_t,
         );
-        if crate::src::cstr::strncmp(
-            &raw mut header.identification as *mut ::core::ffi::c_char,
-            b"IWAD\0" as *const u8 as *const ::core::ffi::c_char,
-            4 as size_t,
-        ) != 0
-        {
-            if crate::src::cstr::strncmp(
-                &raw mut header.identification as *mut ::core::ffi::c_char,
-                b"PWAD\0" as *const u8 as *const ::core::ffi::c_char,
-                4 as size_t,
-            ) != 0
-            {
+        let ident: [u8; 4] = [header.identification[0] as u8, header.identification[1] as u8, header.identification[2] as u8, header.identification[3] as u8];
+        if &ident != b"IWAD" {
+            if &ident != b"PWAD" {
                 I_Error(g, &::std::format!("Wad file {} doesn't have IWAD or PWAD id\n", filename));
             }
         }
