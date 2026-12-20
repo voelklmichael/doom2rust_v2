@@ -2,7 +2,7 @@ use crate::types::*;
 use crate::src::g_game::{G_DeferedInitNew};
 use crate::src::i_video::{I_SetPalette};
 use crate::src::m_cheat::{cht_CheckCheat, cht_GetParam};
-use crate::src::m_misc::{M_snprintf};
+
 use crate::src::m_random::{M_Random};
 use crate::src::p_inter::{P_GivePower};
 use crate::src::r_main::{R_PointToAngle2};

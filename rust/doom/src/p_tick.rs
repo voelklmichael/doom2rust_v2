@@ -1,4 +1,3 @@
-use ::libc;
 use crate::types::*;
 use crate::src::p_mobj::{P_RespawnSpecials};
 use crate::src::p_spec::{P_UpdateSpecials};
@@ -19,8 +18,8 @@ pub unsafe extern "C" fn P_AddThinker(g: &mut GameState, mut thinker: *mut think
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_RemoveThinker(mut thinker: *mut thinker_t) {
-    (*thinker).function.acv = ::core::mem::transmute::<::libc::intptr_t, actionf_v>(
-        -(1 as ::core::ffi::c_int) as ::libc::intptr_t,
+    (*thinker).function.acv = ::core::mem::transmute::<isize, actionf_v>(
+        -(1 as ::core::ffi::c_int) as isize,
     );
 }
 #[no_mangle]
@@ -31,8 +30,8 @@ pub unsafe extern "C" fn P_RunThinkers(g: &mut GameState) {
     currentthinker = g.p_tick.thinkercap.next as *mut thinker_t;
     while currentthinker != &raw mut g.p_tick.thinkercap {
         if (*currentthinker).function.acv
-            == ::core::mem::transmute::<::libc::intptr_t, actionf_v>(
-                -(1 as ::core::ffi::c_int) as ::libc::intptr_t,
+            == ::core::mem::transmute::<isize, actionf_v>(
+                -(1 as ::core::ffi::c_int) as isize,
             )
         {
             (*(*currentthinker).next).prev = (*currentthinker).prev;

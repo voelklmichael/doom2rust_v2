@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::m_config::{M_BindVariable};
-use crate::src::m_misc::{M_snprintf};
+
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn I_ShutdownJoystick() {}

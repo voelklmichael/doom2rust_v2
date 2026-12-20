@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::g_game::{G_VanillaVersionCode};
 use crate::src::i_system::{I_Error};
-use crate::src::m_misc::{M_StringJoin, M_snprintf};
+use crate::src::m_misc::{M_StringJoin};
 use crate::src::p_ceilng::{P_AddActiveCeiling, T_MoveCeiling};
 use crate::src::p_doors::{T_VerticalDoor};
 use crate::src::p_floor::{T_MoveFloor};
@@ -19,11 +19,7 @@ pub unsafe extern "C" fn P_TempSaveGameFile(g: &mut GameState) -> *mut ::core::f
     static mut filename: *mut ::core::ffi::c_char =
         ::core::ptr::null::<::core::ffi::c_char>() as *mut ::core::ffi::c_char;
     if filename.is_null() {
-        filename = M_StringJoin(g.alias(), 
-            g.d_main.savegamedir,
-            b"temp.dsg\0" as *const u8 as *const ::core::ffi::c_char,
-            NULL,
-        );
+        filename = M_StringJoin(g.alias(), &[(g.d_main.savegamedir) as *const ::core::ffi::c_char, b"temp.dsg\0" as *const u8 as *const ::core::ffi::c_char]);
     }
     return filename;
 }

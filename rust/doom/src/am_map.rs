@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::m_cheat::{cht_CheckCheat};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::m_misc::{M_snprintf};
+
 use crate::src::p_setup::{bmaporgx, bmaporgy};
 use crate::src::st_stuff::{ST_Responder};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect};

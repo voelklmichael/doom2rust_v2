@@ -18,7 +18,7 @@ use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs};
 use crate::src::m_config::{M_BindVariable, M_GetSaveGameDir, M_LoadDefaults, M_SaveDefaults, M_SetConfigDir, M_SetConfigFilenames};
 use crate::src::m_controls::{M_ApplyPlatformDefaults, M_BindBaseControls, M_BindChatControls, M_BindMapControls, M_BindMenuControls, M_BindWeaponControls};
 use crate::src::m_menu::{M_Drawer, M_Init, M_Responder};
-use crate::src::m_misc::{M_StringCopy, M_StringEndsWith, M_snprintf};
+use crate::src::m_misc::{M_StringCopy, M_StringEndsWith};
 use crate::src::p_saveg::{P_SaveGameFile};
 use crate::src::p_setup::{P_Init};
 use crate::src::r_draw::{R_DrawViewBorder, R_FillBackScreen};
@@ -501,12 +501,13 @@ unsafe extern "C" fn GetGameName(g: &mut GameState,
                 ::core::ptr::null_mut::<::core::ffi::c_void>(),
             ) as *mut ::core::ffi::c_char;
             version = G_VanillaVersionCode(g);
-            M_snprintf(
+            crate::src::m_misc::M_snprintf_str(
                 gamename,
                 gamename_size,
-                deh_sub,
-                version / 100 as ::core::ffi::c_int,
-                version % 100 as ::core::ffi::c_int,
+                &crate::src::cstr::format_c(deh_sub, &[
+                    crate::src::cstr::CArg::Int(version / 100 as ::core::ffi::c_int),
+                    crate::src::cstr::CArg::Int(version % 100 as ::core::ffi::c_int),
+                ]),
             );
             while *gamename.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int
                 != '\0' as i32

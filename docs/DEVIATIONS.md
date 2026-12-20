@@ -13,3 +13,7 @@ One bullet per deviation: file/function, what changed, why. Oracle scenarios sta
 - `doomgeneric_headless.rs` (`DG_INPUT` parser, `DG_TRACE`, `DG_DUMP`): script lines are tokenised with `split_ascii_whitespace` instead of `sscanf("%ld %15s %63s")` (lines over 255 bytes are no longer split); file-open errors are printed as `path: <io error>` instead of `perror` text; the trace file is line-buffered.
 - `i_system.rs::I_Error`: now `fn I_Error(g, &str) -> !` (call sites use `format!`); popup runs `/usr/bin/zenity --error --text=<msg>` via `std::process::Command` (no shell, so the shell-escaping helper is gone); stdout is flushed before exit; exit status is still 255 (`-1`).
 - `g_game.rs::G_CheckDemoStatus`: timedemo `%f` printed as `{:.6}` (identical to C `%f`).
+- `m_config.rs::ParseIntParameter`, `m_misc.rs::M_StrToInt`, `cstr.rs::atof/sscanf_int`: hand-written scanners replace `sscanf`/`strtod` (decimal floats only; no hex-float/inf/nan; integer overflow wraps instead of the libc behaviour).
+- `m_misc.rs::M_StringJoin`: takes a slice instead of NULL-terminated varargs.
+- `v_video.rs::V_ScreenShot`, `d_main.rs::D_GetGameName`: data-driven printf formats are evaluated by `cstr::format_c` (supports `%d %i %s %%`, `-`/`0` flags, width) instead of libc `snprintf`.
+- Cargo: the `libc` crate dependency is removed (`intptr_t` -> `isize`, allocator on `std::alloc`).
