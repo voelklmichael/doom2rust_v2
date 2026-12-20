@@ -5,6 +5,7 @@ use crate::src::dstrings::DstringsState;
 use crate::src::i_cdmus::ICdmusState;
 use crate::src::i_scale::IScaleState;
 use crate::src::sounds::SoundsState;
+use crate::src::d_mode::DModeState;
 
 pub struct GameState {
     pub m_random: MRandomState,
@@ -12,6 +13,7 @@ pub struct GameState {
     pub i_cdmus: ICdmusState,
     pub i_scale: IScaleState,
     pub sounds: SoundsState,
+    pub d_mode: DModeState,
 }
 impl GameState {
     pub const fn new() -> Self {
@@ -21,6 +23,7 @@ impl GameState {
             i_cdmus: ICdmusState::new(),
             i_scale: IScaleState::new(),
             sounds: SoundsState::new(),
+            d_mode: DModeState::new(),
         }
     }
 }
