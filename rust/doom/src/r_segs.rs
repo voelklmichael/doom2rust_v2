@@ -2,7 +2,6 @@ use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedMul};
 use crate::src::r_bsp::{curline};
 use crate::src::r_data::{R_GetColumn, textureheight, texturetranslation};
-use crate::src::r_draw::{dc_colormap, dc_iscale, dc_source, dc_texturemid, dc_x, dc_yh, dc_yl, viewheight, viewwidth};
 use crate::src::r_main::{R_PointToDist, R_ScaleFromGlobalAngle, centeryfrac, colfunc, extralight, fixedcolormap, scalelight, viewangle, viewz, xtoviewangle};
 use crate::src::r_plane::{R_CheckPlane};
 use crate::src::r_sky::{skyflatnum};
@@ -94,47 +93,47 @@ pub unsafe extern "C" fn R_RenderMaskedSegRange(
     GAME.r_things.mfloorclip = (*ds).sprbottomclip;
     GAME.r_things.mceilingclip = (*ds).sprtopclip;
     if (*(*curline).linedef).flags as ::core::ffi::c_int & ML_DONTPEGBOTTOM != 0 {
-        dc_texturemid = if (*GAME.r_bsp.frontsector).floorheight > (*GAME.r_bsp.backsector).floorheight {
+        GAME.r_draw.dc_texturemid = if (*GAME.r_bsp.frontsector).floorheight > (*GAME.r_bsp.backsector).floorheight {
             (*GAME.r_bsp.frontsector).floorheight
         } else {
             (*GAME.r_bsp.backsector).floorheight
         };
-        dc_texturemid = dc_texturemid + *textureheight.offset(texnum as isize) - viewz;
+        GAME.r_draw.dc_texturemid = GAME.r_draw.dc_texturemid + *textureheight.offset(texnum as isize) - viewz;
     } else {
-        dc_texturemid = if (*GAME.r_bsp.frontsector).ceilingheight < (*GAME.r_bsp.backsector).ceilingheight {
+        GAME.r_draw.dc_texturemid = if (*GAME.r_bsp.frontsector).ceilingheight < (*GAME.r_bsp.backsector).ceilingheight {
             (*GAME.r_bsp.frontsector).ceilingheight
         } else {
             (*GAME.r_bsp.backsector).ceilingheight
         };
-        dc_texturemid = dc_texturemid - viewz;
+        GAME.r_draw.dc_texturemid = GAME.r_draw.dc_texturemid - viewz;
     }
-    dc_texturemid += (*(*curline).sidedef).rowoffset;
+    GAME.r_draw.dc_texturemid += (*(*curline).sidedef).rowoffset;
     if !fixedcolormap.is_null() {
-        dc_colormap = fixedcolormap;
+        GAME.r_draw.dc_colormap = fixedcolormap;
     }
-    dc_x = x1;
-    while dc_x <= x2 {
-        if *GAME.r_segs.maskedtexturecol.offset(dc_x as isize) as ::core::ffi::c_int != SHRT_MAX {
+    GAME.r_draw.dc_x = x1;
+    while GAME.r_draw.dc_x <= x2 {
+        if *GAME.r_segs.maskedtexturecol.offset(GAME.r_draw.dc_x as isize) as ::core::ffi::c_int != SHRT_MAX {
             if fixedcolormap.is_null() {
                 index = (GAME.r_things.spryscale >> LIGHTSCALESHIFT) as ::core::ffi::c_uint;
                 if index >= MAXLIGHTSCALE as ::core::ffi::c_uint {
                     index = (MAXLIGHTSCALE - 1 as ::core::ffi::c_int) as ::core::ffi::c_uint;
                 }
-                dc_colormap = *GAME.r_segs.walllights.offset(index as isize);
+                GAME.r_draw.dc_colormap = *GAME.r_segs.walllights.offset(index as isize);
             }
-            GAME.r_things.sprtopscreen = centeryfrac - FixedMul(dc_texturemid, GAME.r_things.spryscale);
-            dc_iscale = (0xffffffff as ::core::ffi::c_uint)
+            GAME.r_things.sprtopscreen = centeryfrac - FixedMul(GAME.r_draw.dc_texturemid, GAME.r_things.spryscale);
+            GAME.r_draw.dc_iscale = (0xffffffff as ::core::ffi::c_uint)
                 .wrapping_div(GAME.r_things.spryscale as ::core::ffi::c_uint) as fixed_t;
             col = R_GetColumn(
                 texnum,
-                *GAME.r_segs.maskedtexturecol.offset(dc_x as isize) as ::core::ffi::c_int,
+                *GAME.r_segs.maskedtexturecol.offset(GAME.r_draw.dc_x as isize) as ::core::ffi::c_int,
             )
             .offset(-(3 as ::core::ffi::c_int as isize)) as *mut column_t;
             R_DrawMaskedColumn(col);
-            *GAME.r_segs.maskedtexturecol.offset(dc_x as isize) = SHRT_MAX as ::core::ffi::c_short;
+            *GAME.r_segs.maskedtexturecol.offset(GAME.r_draw.dc_x as isize) = SHRT_MAX as ::core::ffi::c_short;
         }
         GAME.r_things.spryscale += GAME.r_segs.rw_scalestep;
-        dc_x += 1;
+        GAME.r_draw.dc_x += 1;
     }
 }
 #[no_mangle]
@@ -186,20 +185,20 @@ pub unsafe extern "C" fn R_RenderSegLoop() {
             if index >= MAXLIGHTSCALE as ::core::ffi::c_uint {
                 index = (MAXLIGHTSCALE - 1 as ::core::ffi::c_int) as ::core::ffi::c_uint;
             }
-            dc_colormap = *GAME.r_segs.walllights.offset(index as isize);
-            dc_x = GAME.r_segs.rw_x;
-            dc_iscale = (0xffffffff as ::core::ffi::c_uint)
+            GAME.r_draw.dc_colormap = *GAME.r_segs.walllights.offset(index as isize);
+            GAME.r_draw.dc_x = GAME.r_segs.rw_x;
+            GAME.r_draw.dc_iscale = (0xffffffff as ::core::ffi::c_uint)
                 .wrapping_div(GAME.r_segs.rw_scale as ::core::ffi::c_uint) as fixed_t;
         } else {
             texturecolumn = 0 as ::core::ffi::c_int as fixed_t;
         }
         if GAME.r_segs.midtexture != 0 {
-            dc_yl = yl;
-            dc_yh = yh;
-            dc_texturemid = GAME.r_segs.rw_midtexturemid;
-            dc_source = R_GetColumn(GAME.r_segs.midtexture, texturecolumn as ::core::ffi::c_int);
+            GAME.r_draw.dc_yl = yl;
+            GAME.r_draw.dc_yh = yh;
+            GAME.r_draw.dc_texturemid = GAME.r_segs.rw_midtexturemid;
+            GAME.r_draw.dc_source = R_GetColumn(GAME.r_segs.midtexture, texturecolumn as ::core::ffi::c_int);
             colfunc.expect("non-null function pointer")();
-            GAME.r_plane.ceilingclip[GAME.r_segs.rw_x as usize] = viewheight as ::core::ffi::c_short;
+            GAME.r_plane.ceilingclip[GAME.r_segs.rw_x as usize] = GAME.r_draw.viewheight as ::core::ffi::c_short;
             GAME.r_plane.floorclip[GAME.r_segs.rw_x as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;
         } else {
             if toptexture != 0 {
@@ -209,10 +208,10 @@ pub unsafe extern "C" fn R_RenderSegLoop() {
                     mid = GAME.r_plane.floorclip[GAME.r_segs.rw_x as usize] as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
                 }
                 if mid >= yl {
-                    dc_yl = yl;
-                    dc_yh = mid;
-                    dc_texturemid = GAME.r_segs.rw_toptexturemid;
-                    dc_source = R_GetColumn(toptexture, texturecolumn as ::core::ffi::c_int);
+                    GAME.r_draw.dc_yl = yl;
+                    GAME.r_draw.dc_yh = mid;
+                    GAME.r_draw.dc_texturemid = GAME.r_segs.rw_toptexturemid;
+                    GAME.r_draw.dc_source = R_GetColumn(toptexture, texturecolumn as ::core::ffi::c_int);
                     colfunc.expect("non-null function pointer")();
                     GAME.r_plane.ceilingclip[GAME.r_segs.rw_x as usize] = mid as ::core::ffi::c_short;
                 } else {
@@ -231,10 +230,10 @@ pub unsafe extern "C" fn R_RenderSegLoop() {
                         GAME.r_plane.ceilingclip[GAME.r_segs.rw_x as usize] as ::core::ffi::c_int + 1 as ::core::ffi::c_int;
                 }
                 if mid <= yh {
-                    dc_yl = mid;
-                    dc_yh = yh;
-                    dc_texturemid = GAME.r_segs.rw_bottomtexturemid;
-                    dc_source = R_GetColumn(GAME.r_segs.bottomtexture, texturecolumn as ::core::ffi::c_int);
+                    GAME.r_draw.dc_yl = mid;
+                    GAME.r_draw.dc_yh = yh;
+                    GAME.r_draw.dc_texturemid = GAME.r_segs.rw_bottomtexturemid;
+                    GAME.r_draw.dc_source = R_GetColumn(GAME.r_segs.bottomtexture, texturecolumn as ::core::ffi::c_int);
                     colfunc.expect("non-null function pointer")();
                     GAME.r_plane.floorclip[GAME.r_segs.rw_x as usize] = mid as ::core::ffi::c_short;
                 } else {
@@ -269,7 +268,7 @@ pub unsafe extern "C" fn R_StoreWallRange(
     {
         return;
     }
-    if start >= viewwidth || start > stop {
+    if start >= GAME.r_draw.viewwidth || start > stop {
         I_Error(
             b"Bad R_RenderWallRange: %i to %i\0" as *const u8 as *const ::core::ffi::c_char
                 as *mut ::core::ffi::c_char,

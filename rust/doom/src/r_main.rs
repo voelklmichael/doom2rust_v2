@@ -3,7 +3,7 @@ use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::p_setup::{nodes, numnodes, subsectors};
 use crate::src::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
 use crate::src::r_data::{R_InitData, colormaps};
-use crate::src::r_draw::{R_DrawColumn, R_DrawColumnLow, R_DrawFuzzColumn, R_DrawFuzzColumnLow, R_DrawSpan, R_DrawSpanLow, R_DrawTranslatedColumn, R_DrawTranslatedColumnLow, R_InitBuffer, R_InitTranslationTables, scaledviewwidth, viewheight, viewwidth};
+use crate::src::r_draw::{R_DrawColumn, R_DrawColumnLow, R_DrawFuzzColumn, R_DrawFuzzColumnLow, R_DrawSpan, R_DrawSpanLow, R_DrawTranslatedColumn, R_DrawTranslatedColumnLow, R_InitBuffer, R_InitTranslationTables};
 use crate::src::r_plane::{R_ClearPlanes, R_DrawPlanes, R_InitPlanes};
 use crate::src::r_sky::{R_InitSkyMap};
 use crate::src::r_things::{R_ClearSprites, R_DrawMasked};
@@ -364,22 +364,22 @@ pub unsafe extern "C" fn R_InitTextureMapping() {
         if finetangent[i as usize] > FRACUNIT * 2 as ::core::ffi::c_int {
             t = -(1 as ::core::ffi::c_int);
         } else if finetangent[i as usize] < -FRACUNIT * 2 as ::core::ffi::c_int {
-            t = viewwidth + 1 as ::core::ffi::c_int;
+            t = GAME.r_draw.viewwidth + 1 as ::core::ffi::c_int;
         } else {
             t = FixedMul(finetangent[i as usize], focallength) as ::core::ffi::c_int;
             t = centerxfrac as ::core::ffi::c_int - t + FRACUNIT - 1 as ::core::ffi::c_int
                 >> FRACBITS;
             if t < -(1 as ::core::ffi::c_int) {
                 t = -(1 as ::core::ffi::c_int);
-            } else if t > viewwidth + 1 as ::core::ffi::c_int {
-                t = viewwidth + 1 as ::core::ffi::c_int;
+            } else if t > GAME.r_draw.viewwidth + 1 as ::core::ffi::c_int {
+                t = GAME.r_draw.viewwidth + 1 as ::core::ffi::c_int;
             }
         }
         viewangletox[i as usize] = t;
         i += 1;
     }
     x = 0 as ::core::ffi::c_int;
-    while x <= viewwidth {
+    while x <= GAME.r_draw.viewwidth {
         i = 0 as ::core::ffi::c_int;
         while viewangletox[i as usize] > x {
             i += 1;
@@ -393,8 +393,8 @@ pub unsafe extern "C" fn R_InitTextureMapping() {
         t = centerx - t;
         if viewangletox[i as usize] == -(1 as ::core::ffi::c_int) {
             viewangletox[i as usize] = 0 as ::core::ffi::c_int;
-        } else if viewangletox[i as usize] == viewwidth + 1 as ::core::ffi::c_int {
-            viewangletox[i as usize] = viewwidth;
+        } else if viewangletox[i as usize] == GAME.r_draw.viewwidth + 1 as ::core::ffi::c_int {
+            viewangletox[i as usize] = GAME.r_draw.viewwidth;
         }
         i += 1;
     }
@@ -458,17 +458,17 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize() {
     let mut startmap: ::core::ffi::c_int = 0;
     setsizeneeded = false_0 as boolean;
     if setblocks == 11 as ::core::ffi::c_int {
-        scaledviewwidth = SCREENWIDTH;
-        viewheight = SCREENHEIGHT;
+        GAME.r_draw.scaledviewwidth = SCREENWIDTH;
+        GAME.r_draw.viewheight = SCREENHEIGHT;
     } else {
-        scaledviewwidth = setblocks * 32 as ::core::ffi::c_int;
-        viewheight = setblocks * 168 as ::core::ffi::c_int / 10 as ::core::ffi::c_int
+        GAME.r_draw.scaledviewwidth = setblocks * 32 as ::core::ffi::c_int;
+        GAME.r_draw.viewheight = setblocks * 168 as ::core::ffi::c_int / 10 as ::core::ffi::c_int
             & !(7 as ::core::ffi::c_int);
     }
     detailshift = setdetail;
-    viewwidth = scaledviewwidth >> detailshift;
-    centery = viewheight / 2 as ::core::ffi::c_int;
-    centerx = viewwidth / 2 as ::core::ffi::c_int;
+    GAME.r_draw.viewwidth = GAME.r_draw.scaledviewwidth >> detailshift;
+    centery = GAME.r_draw.viewheight / 2 as ::core::ffi::c_int;
+    centerx = GAME.r_draw.viewwidth / 2 as ::core::ffi::c_int;
     centerxfrac = (centerx << FRACBITS) as fixed_t;
     centeryfrac = (centery << FRACBITS) as fixed_t;
     projection = centerxfrac;
@@ -493,28 +493,28 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize() {
         spanfunc = Some(R_DrawSpanLow as unsafe extern "C" fn() -> ())
             as Option<unsafe extern "C" fn() -> ()>;
     }
-    R_InitBuffer(scaledviewwidth, viewheight);
+    R_InitBuffer(GAME.r_draw.scaledviewwidth, GAME.r_draw.viewheight);
     R_InitTextureMapping();
-    GAME.r_things.pspritescale = (FRACUNIT * viewwidth / SCREENWIDTH) as fixed_t;
-    GAME.r_things.pspriteiscale = (FRACUNIT * SCREENWIDTH / viewwidth) as fixed_t;
+    GAME.r_things.pspritescale = (FRACUNIT * GAME.r_draw.viewwidth / SCREENWIDTH) as fixed_t;
+    GAME.r_things.pspriteiscale = (FRACUNIT * SCREENWIDTH / GAME.r_draw.viewwidth) as fixed_t;
     i = 0 as ::core::ffi::c_int;
-    while i < viewwidth {
-        GAME.r_things.screenheightarray[i as usize] = viewheight as ::core::ffi::c_short;
+    while i < GAME.r_draw.viewwidth {
+        GAME.r_things.screenheightarray[i as usize] = GAME.r_draw.viewheight as ::core::ffi::c_short;
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;
-    while i < viewheight {
-        dy = (((i - viewheight / 2 as ::core::ffi::c_int) << FRACBITS)
+    while i < GAME.r_draw.viewheight {
+        dy = (((i - GAME.r_draw.viewheight / 2 as ::core::ffi::c_int) << FRACBITS)
             + FRACUNIT / 2 as ::core::ffi::c_int) as fixed_t;
         dy = abs(dy as ::core::ffi::c_int) as fixed_t;
         GAME.r_plane.yslope[i as usize] = FixedDiv(
-            ((viewwidth as fixed_t) << detailshift) / 2 as fixed_t * FRACUNIT,
+            ((GAME.r_draw.viewwidth as fixed_t) << detailshift) / 2 as fixed_t * FRACUNIT,
             dy,
         );
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;
-    while i < viewwidth {
+    while i < GAME.r_draw.viewwidth {
         cosadj = abs(
             *finecosine.offset((xtoviewangle[i as usize] >> ANGLETOFINESHIFT) as isize)
                 as ::core::ffi::c_int,
@@ -529,7 +529,7 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize() {
                 / LIGHTLEVELS;
         j = 0 as ::core::ffi::c_int;
         while j < MAXLIGHTSCALE {
-            level = startmap - j * SCREENWIDTH / (viewwidth << detailshift) / DISTMAP;
+            level = startmap - j * SCREENWIDTH / (GAME.r_draw.viewwidth << detailshift) / DISTMAP;
             if level < 0 as ::core::ffi::c_int {
                 level = 0 as ::core::ffi::c_int;
             }

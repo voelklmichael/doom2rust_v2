@@ -3,7 +3,6 @@ use crate::src::doomstat::{modifiedgame};
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::r_data::{colormaps, firstspritelump, lastspritelump, spriteoffset, spritetopoffset, spritewidth};
-use crate::src::r_draw::{dc_colormap, dc_iscale, dc_source, dc_srcend, dc_texturemid, dc_translation, dc_x, dc_yh, dc_yl, translationtables, viewheight, viewwidth};
 use crate::src::r_main::{R_PointOnSegSide, R_PointToAngle, basecolfunc, centerxfrac, centeryfrac, colfunc, detailshift, extralight, fixedcolormap, fuzzcolfunc, projection, scalelight, transcolfunc, validcount, viewangleoffset, viewcos, viewplayer, viewsin, viewx, viewy, viewz};
 use crate::src::r_segs::{R_RenderMaskedSegRange};
 use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, lumpinfo};
@@ -264,25 +263,25 @@ pub unsafe extern "C" fn R_DrawMaskedColumn(mut column: *mut column_t) {
     let mut topscreen: ::core::ffi::c_int = 0;
     let mut bottomscreen: ::core::ffi::c_int = 0;
     let mut basetexturemid: fixed_t = 0;
-    basetexturemid = dc_texturemid;
+    basetexturemid = GAME.r_draw.dc_texturemid;
     while (*column).topdelta as ::core::ffi::c_int != 0xff as ::core::ffi::c_int {
         topscreen = GAME.r_things.sprtopscreen as ::core::ffi::c_int
             + GAME.r_things.spryscale as ::core::ffi::c_int * (*column).topdelta as ::core::ffi::c_int;
         bottomscreen =
             topscreen + GAME.r_things.spryscale as ::core::ffi::c_int * (*column).length as ::core::ffi::c_int;
-        dc_yl = topscreen + FRACUNIT - 1 as ::core::ffi::c_int >> FRACBITS;
-        dc_yh = bottomscreen - 1 as ::core::ffi::c_int >> FRACBITS;
-        if dc_yh >= *GAME.r_things.mfloorclip.offset(dc_x as isize) as ::core::ffi::c_int {
-            dc_yh =
-                *GAME.r_things.mfloorclip.offset(dc_x as isize) as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
+        GAME.r_draw.dc_yl = topscreen + FRACUNIT - 1 as ::core::ffi::c_int >> FRACBITS;
+        GAME.r_draw.dc_yh = bottomscreen - 1 as ::core::ffi::c_int >> FRACBITS;
+        if GAME.r_draw.dc_yh >= *GAME.r_things.mfloorclip.offset(GAME.r_draw.dc_x as isize) as ::core::ffi::c_int {
+            GAME.r_draw.dc_yh =
+                *GAME.r_things.mfloorclip.offset(GAME.r_draw.dc_x as isize) as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
         }
-        if dc_yl <= *GAME.r_things.mceilingclip.offset(dc_x as isize) as ::core::ffi::c_int {
-            dc_yl =
-                *GAME.r_things.mceilingclip.offset(dc_x as isize) as ::core::ffi::c_int + 1 as ::core::ffi::c_int;
+        if GAME.r_draw.dc_yl <= *GAME.r_things.mceilingclip.offset(GAME.r_draw.dc_x as isize) as ::core::ffi::c_int {
+            GAME.r_draw.dc_yl =
+                *GAME.r_things.mceilingclip.offset(GAME.r_draw.dc_x as isize) as ::core::ffi::c_int + 1 as ::core::ffi::c_int;
         }
-        if dc_yl <= dc_yh {
-            dc_source = (column as *mut byte).offset(3 as ::core::ffi::c_int as isize);
-            dc_texturemid = (basetexturemid as ::core::ffi::c_int
+        if GAME.r_draw.dc_yl <= GAME.r_draw.dc_yh {
+            GAME.r_draw.dc_source = (column as *mut byte).offset(3 as ::core::ffi::c_int as isize);
+            GAME.r_draw.dc_texturemid = (basetexturemid as ::core::ffi::c_int
                 - (((*column).topdelta as ::core::ffi::c_int) << FRACBITS))
                 as fixed_t;
             colfunc.expect("non-null function pointer")();
@@ -291,7 +290,7 @@ pub unsafe extern "C" fn R_DrawMaskedColumn(mut column: *mut column_t) {
             .offset((*column).length as ::core::ffi::c_int as isize)
             .offset(4 as ::core::ffi::c_int as isize) as *mut column_t;
     }
-    dc_texturemid = basetexturemid;
+    GAME.r_draw.dc_texturemid = basetexturemid;
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_DrawVisSprite(
@@ -307,13 +306,13 @@ pub unsafe extern "C" fn R_DrawVisSprite(
         (*vis).patch + firstspritelump,
         PU_CACHE as ::core::ffi::c_int,
     ) as *mut patch_t;
-    dc_srcend = (patch as *mut byte).offset(W_LumpLength((*vis).patch + firstspritelump) as isize);
-    dc_colormap = (*vis).colormap;
-    if dc_colormap.is_null() {
+    GAME.r_draw.dc_srcend = (patch as *mut byte).offset(W_LumpLength((*vis).patch + firstspritelump) as isize);
+    GAME.r_draw.dc_colormap = (*vis).colormap;
+    if GAME.r_draw.dc_colormap.is_null() {
         colfunc = fuzzcolfunc;
     } else if (*vis).mobjflags & MF_TRANSLATION as ::core::ffi::c_int != 0 {
         colfunc = transcolfunc;
-        dc_translation = translationtables
+        GAME.r_draw.dc_translation = GAME.r_draw.translationtables
             .offset(-(256 as ::core::ffi::c_int as isize))
             .offset(
                 (((*vis).mobjflags & MF_TRANSLATION as ::core::ffi::c_int)
@@ -321,13 +320,13 @@ pub unsafe extern "C" fn R_DrawVisSprite(
                     as isize,
             );
     }
-    dc_iscale = (abs((*vis).xiscale as ::core::ffi::c_int) >> detailshift) as fixed_t;
-    dc_texturemid = (*vis).texturemid;
+    GAME.r_draw.dc_iscale = (abs((*vis).xiscale as ::core::ffi::c_int) >> detailshift) as fixed_t;
+    GAME.r_draw.dc_texturemid = (*vis).texturemid;
     frac = (*vis).startfrac;
     GAME.r_things.spryscale = (*vis).scale;
-    GAME.r_things.sprtopscreen = centeryfrac - FixedMul(dc_texturemid, GAME.r_things.spryscale);
-    dc_x = (*vis).x1;
-    while dc_x <= (*vis).x2 {
+    GAME.r_things.sprtopscreen = centeryfrac - FixedMul(GAME.r_draw.dc_texturemid, GAME.r_things.spryscale);
+    GAME.r_draw.dc_x = (*vis).x1;
+    while GAME.r_draw.dc_x <= (*vis).x2 {
         texturecolumn = (frac >> FRACBITS) as ::core::ffi::c_int;
         if texturecolumn < 0 as ::core::ffi::c_int
             || texturecolumn >= (*patch).width as ::core::ffi::c_int
@@ -340,10 +339,10 @@ pub unsafe extern "C" fn R_DrawVisSprite(
         column = (patch as *mut byte).offset((&raw const (*patch).columnofs as *const ::core::ffi::c_int).offset((texturecolumn as isize)).read_unaligned() as isize)
             as *mut column_t;
         R_DrawMaskedColumn(column);
-        dc_x += 1;
+        GAME.r_draw.dc_x += 1;
         frac += (*vis).xiscale;
     }
-    dc_srcend = ::core::ptr::null_mut::<byte>();
+    GAME.r_draw.dc_srcend = ::core::ptr::null_mut::<byte>();
     colfunc = basecolfunc;
 }
 #[no_mangle]
@@ -417,7 +416,7 @@ pub unsafe extern "C" fn R_ProjectSprite(mut thing: *mut mobj_t) {
     }
     tx -= *spriteoffset.offset(lump as isize);
     x1 = (centerxfrac + FixedMul(tx, xscale) >> FRACBITS) as ::core::ffi::c_int;
-    if x1 > viewwidth {
+    if x1 > GAME.r_draw.viewwidth {
         return;
     }
     tx += *spritewidth.offset(lump as isize);
@@ -440,8 +439,8 @@ pub unsafe extern "C" fn R_ProjectSprite(mut thing: *mut mobj_t) {
     } else {
         x1
     };
-    (*vis).x2 = if x2 >= viewwidth {
-        viewwidth - 1 as ::core::ffi::c_int
+    (*vis).x2 = if x2 >= GAME.r_draw.viewwidth {
+        GAME.r_draw.viewwidth - 1 as ::core::ffi::c_int
     } else {
         x2
     };
@@ -551,7 +550,7 @@ pub unsafe extern "C" fn R_DrawPSprite(mut psp: *mut pspdef_t) {
     tx = ((*psp).sx as ::core::ffi::c_int - 160 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
     tx -= *spriteoffset.offset(lump as isize);
     x1 = (centerxfrac + FixedMul(tx, GAME.r_things.pspritescale) >> FRACBITS) as ::core::ffi::c_int;
-    if x1 > viewwidth {
+    if x1 > GAME.r_draw.viewwidth {
         return;
     }
     tx += *spritewidth.offset(lump as isize);
@@ -570,8 +569,8 @@ pub unsafe extern "C" fn R_DrawPSprite(mut psp: *mut pspdef_t) {
     } else {
         x1
     };
-    (*vis).x2 = if x2 >= viewwidth {
-        viewwidth - 1 as ::core::ffi::c_int
+    (*vis).x2 = if x2 >= GAME.r_draw.viewwidth {
+        GAME.r_draw.viewwidth - 1 as ::core::ffi::c_int
     } else {
         x2
     };
@@ -791,7 +790,7 @@ pub unsafe extern "C" fn R_DrawSprite(mut spr: *mut vissprite_t) {
     x = (*spr).x1;
     while x <= (*spr).x2 {
         if GAME.r_things.clipbot[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
-            GAME.r_things.clipbot[x as usize] = viewheight as ::core::ffi::c_short;
+            GAME.r_things.clipbot[x as usize] = GAME.r_draw.viewheight as ::core::ffi::c_short;
         }
         if GAME.r_things.cliptop[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
             GAME.r_things.cliptop[x as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;

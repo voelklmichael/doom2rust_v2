@@ -1,7 +1,6 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::p_setup::{nodes, numsubsectors, segs, subsectors};
-use crate::src::r_draw::{viewwidth};
 use crate::src::r_main::{R_PointOnSide, R_PointToAngle, clipangle, sscount, viewangle, viewangletox, viewx, viewy, viewz};
 use crate::src::r_plane::{R_FindPlane};
 use crate::src::r_segs::{R_StoreWallRange};
@@ -123,7 +122,7 @@ pub unsafe extern "C" fn R_ClipPassWallSegment(
 pub unsafe extern "C" fn R_ClearClipSegs() {
     GAME.r_bsp.solidsegs[0 as ::core::ffi::c_int as usize].first = -(0x7fffffff as ::core::ffi::c_int);
     GAME.r_bsp.solidsegs[0 as ::core::ffi::c_int as usize].last = -(1 as ::core::ffi::c_int);
-    GAME.r_bsp.solidsegs[1 as ::core::ffi::c_int as usize].first = viewwidth;
+    GAME.r_bsp.solidsegs[1 as ::core::ffi::c_int as usize].first = GAME.r_draw.viewwidth;
     GAME.r_bsp.solidsegs[1 as ::core::ffi::c_int as usize].last = 0x7fffffff as ::core::ffi::c_int;
     GAME.r_bsp.newend = (&raw mut GAME.r_bsp.solidsegs as *mut cliprange_t).offset(2 as ::core::ffi::c_int as isize);
 }
