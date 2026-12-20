@@ -2,7 +2,6 @@ use crate::types::*;
 use crate::src::am_map::{AM_Responder, AM_Stop, AM_Ticker, automapactive};
 use crate::src::d_loop::{gametic, singletics, ticdup};
 use crate::src::d_main::{D_AdvanceDemo, D_PageTicker, fastparm, nomonsters, respawnparm, wipegamestate};
-use crate::src::d_net::{netcmds};
 use crate::src::doomstat::{gamemission, gamemode, gameversion};
 use crate::src::f_finale::{F_Responder, F_StartFinale, F_Ticker};
 use crate::src::hu_stuff::{HU_Responder, HU_Ticker, HU_dequeueChatChar};
@@ -944,7 +943,7 @@ pub unsafe extern "C" fn G_Ticker() {
             cmd = &raw mut (*(&raw mut players as *mut player_t).offset(i as isize)).cmd;
             memcpy(
                 cmd as *mut ::core::ffi::c_void,
-                netcmds.offset(i as isize) as *mut ticcmd_t as *const ::core::ffi::c_void,
+                GAME.d_net.netcmds.offset(i as isize) as *mut ticcmd_t as *const ::core::ffi::c_void,
                 ::core::mem::size_of::<ticcmd_t>() as size_t,
             );
             if demoplayback != 0 {

@@ -9,11 +9,10 @@ use crate::src::m_misc::{M_StringCopy};
 use crate::src::r_main::{viewangleoffset};
 use crate::src::w_checksum::{W_Checksum};
 use crate::src::w_wad::{W_CheckNumForName};
+use crate::src::game::GAME;
 extern "C" {
     fn printf(__format: *const ::core::ffi::c_char, ...) -> ::core::ffi::c_int;
 }
-#[no_mangle]
-pub static mut netcmds: *mut ticcmd_t = ::core::ptr::null::<ticcmd_t>() as *mut ticcmd_t;
 unsafe extern "C" fn PlayerQuitGame(mut player: *mut player_t) {
     static mut exitmsg: [::core::ffi::c_char; 80] = [0; 80];
     let mut player_num: ::core::ffi::c_uint = 0;
@@ -45,22 +44,12 @@ unsafe extern "C" fn RunTic(mut cmds: *mut ticcmd_t, mut ingame: *mut boolean) {
         }
         i = i.wrapping_add(1);
     }
-    netcmds = cmds;
+    GAME.d_net.netcmds = cmds;
     if advancedemo != 0 {
         D_DoAdvanceDemo();
     }
     G_Ticker();
 }
-static mut doom_loop_interface: loop_interface_t = unsafe {
-    loop_interface_t {
-        ProcessEvents: Some(D_ProcessEvents as unsafe extern "C" fn() -> ()),
-        BuildTiccmd: Some(
-            G_BuildTiccmd as unsafe extern "C" fn(*mut ticcmd_t, ::core::ffi::c_int) -> (),
-        ),
-        RunTic: Some(RunTic as unsafe extern "C" fn(*mut ticcmd_t, *mut boolean) -> ()),
-        RunMenu: Some(M_Ticker as unsafe extern "C" fn() -> ()),
-    }
-};
 unsafe extern "C" fn LoadGameSettings(mut settings: *mut net_gamesettings_t) {
     let mut i: ::core::ffi::c_uint = 0;
     deathmatch = (*settings).deathmatch;
@@ -182,7 +171,7 @@ pub unsafe extern "C" fn D_CheckNetGame() {
     if netgame != 0 {
         autostart = true_0 as boolean;
     }
-    D_RegisterLoopCallbacks(&raw mut doom_loop_interface);
+    D_RegisterLoopCallbacks(&raw mut GAME.d_net.doom_loop_interface);
     SaveGameSettings(&raw mut settings);
     D_StartNetGame(&raw mut settings, None);
     LoadGameSettings(&raw mut settings);
@@ -219,6 +208,28 @@ pub unsafe extern "C" fn D_CheckNetGame() {
                 printf(b"s\0" as *const u8 as *const ::core::ffi::c_char);
             }
             printf(b".\n\0" as *const u8 as *const ::core::ffi::c_char);
+        }
+    }
+}
+
+pub struct DNetState {
+    pub netcmds: *mut ticcmd_t,
+    pub doom_loop_interface: loop_interface_t,
+}
+impl DNetState {
+    pub const fn new() -> Self {
+        Self {
+            netcmds: ::core::ptr::null::<ticcmd_t>() as *mut ticcmd_t,
+            doom_loop_interface: unsafe {
+    loop_interface_t {
+        ProcessEvents: Some(D_ProcessEvents as unsafe extern "C" fn() -> ()),
+        BuildTiccmd: Some(
+            G_BuildTiccmd as unsafe extern "C" fn(*mut ticcmd_t, ::core::ffi::c_int) -> (),
+        ),
+        RunTic: Some(RunTic as unsafe extern "C" fn(*mut ticcmd_t, *mut boolean) -> ()),
+        RunMenu: Some(M_Ticker as unsafe extern "C" fn() -> ()),
+    }
+},
         }
     }
 }
