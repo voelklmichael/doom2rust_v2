@@ -409,36 +409,30 @@ pub static mut SaveDef: menu_t = unsafe {
     }
 };
 #[no_mangle]
-pub unsafe extern "C" fn M_ReadSaveStrings(g: &mut GameState) {
+pub unsafe fn M_ReadSaveStrings(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    i = 0 as ::core::ffi::c_int;
     while i < load_end as ::core::ffi::c_int {
         let name = P_SaveGameFile(g, i);
-        let handle = ::std::fs::File::open(&name);
-        if let Err(_) = handle {
-            crate::src::cstr::copy_str(
-                &raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
-                    .offset(i as isize) as *mut ::core::ffi::c_char,
-                EMPTYSTRING,
-                SAVESTRINGSIZE as usize,
-            );
-            LoadMenu[i as usize].status = 0 as ::core::ffi::c_short;
-        } else {
-            use ::std::io::Read;
-            let dst = ::core::slice::from_raw_parts_mut(
-                (&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24]).offset(i as isize) as *mut u8,
-                SAVESTRINGSIZE as usize,
-            );
-            let mut total = 0;
-            if let Ok(mut f) = handle {
+        match ::std::fs::File::open(&name) {
+            Err(_) => {
+                g.m_menu.savegamestrings[i as usize] = String::from(EMPTYSTRING);
+                LoadMenu[i as usize].status = 0 as ::core::ffi::c_short;
+            }
+            Ok(mut f) => {
+                use ::std::io::Read;
+                let mut dst = [0u8; SAVESTRINGSIZE as usize];
+                let mut total = 0;
                 while total < dst.len() {
                     match f.read(&mut dst[total..]) {
                         Ok(0) | Err(_) => break,
                         Ok(n) => total += n,
                     }
                 }
+                let n = dst.iter().position(|&c| c == 0).unwrap_or(dst.len());
+                g.m_menu.savegamestrings[i as usize] =
+                    dst[..n].iter().map(|&c| if c < 128 { c as char } else { '?' }).collect();
+                LoadMenu[i as usize].status = 1 as ::core::ffi::c_short;
             }
-            LoadMenu[i as usize].status = 1 as ::core::ffi::c_short;
         }
         i += 1;
     }
@@ -457,8 +451,7 @@ pub unsafe extern "C" fn M_DrawLoad(g: &mut GameState) {
             LoadDef.x as ::core::ffi::c_int,
             LoadDef.y as ::core::ffi::c_int + LINEHEIGHT * i,
         );
-        M_WriteText(g.alias(), LoadDef.x as ::core::ffi::c_int, LoadDef.y as ::core::ffi::c_int + LINEHEIGHT * i, crate::src::cstr::as_str(&raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
-                .offset(i as isize) as *mut ::core::ffi::c_char));
+        M_WriteText(g.alias(), LoadDef.x as ::core::ffi::c_int, LoadDef.y as ::core::ffi::c_int + LINEHEIGHT * i, &g.m_menu.savegamestrings[i as usize].clone());
         i += 1;
     }
 }
@@ -518,13 +511,11 @@ pub unsafe extern "C" fn M_DrawSave(g: &mut GameState) {
             LoadDef.x as ::core::ffi::c_int,
             LoadDef.y as ::core::ffi::c_int + LINEHEIGHT * i,
         );
-        M_WriteText(g.alias(), LoadDef.x as ::core::ffi::c_int, LoadDef.y as ::core::ffi::c_int + LINEHEIGHT * i, crate::src::cstr::as_str(&raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
-                .offset(i as isize) as *mut ::core::ffi::c_char));
+        M_WriteText(g.alias(), LoadDef.x as ::core::ffi::c_int, LoadDef.y as ::core::ffi::c_int + LINEHEIGHT * i, &g.m_menu.savegamestrings[i as usize].clone());
         i += 1;
     }
     if g.m_menu.saveStringEnter != 0 {
-        i = M_StringWidth(g.alias(), crate::src::cstr::as_str(&raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
-                .offset(g.m_menu.saveSlot as isize) as *mut ::core::ffi::c_char));
+        i = M_StringWidth(g.alias(), &g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].clone());
         M_WriteText(g.alias(), LoadDef.x as ::core::ffi::c_int + i, LoadDef.y as ::core::ffi::c_int + LINEHEIGHT * g.m_menu.saveSlot, "_");
     }
 }
@@ -532,8 +523,7 @@ pub unsafe extern "C" fn M_DrawSave(g: &mut GameState) {
 pub unsafe extern "C" fn M_DoSave(g: &mut GameState, mut slot: ::core::ffi::c_int) {
     G_SaveGame(g.alias(), 
         slot,
-        crate::src::cstr::as_str(&raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24]).offset(slot as isize)
-            as *mut ::core::ffi::c_char),
+        &g.m_menu.savegamestrings[slot as usize].clone(),
     );
     M_ClearMenus(g);
     if g.m_menu.quickSaveSlot == -(2 as ::core::ffi::c_int) {
@@ -544,24 +534,11 @@ pub unsafe extern "C" fn M_DoSave(g: &mut GameState, mut slot: ::core::ffi::c_in
 pub unsafe extern "C" fn M_SaveSelect(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     g.m_menu.saveStringEnter = 1 as ::core::ffi::c_int;
     g.m_menu.saveSlot = choice;
-    M_StringCopy(
-        &raw mut g.m_menu.saveOldString as *mut ::core::ffi::c_char,
-        &raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
-            .offset(choice as isize) as *mut ::core::ffi::c_char,
-        SAVESTRINGSIZE as size_t,
-    );
-    if crate::src::cstr::as_str(
-        &raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
-            .offset(choice as isize) as *mut ::core::ffi::c_char,
-    ) == EMPTYSTRING
-    {
-        g.m_menu.savegamestrings[choice as usize][0 as ::core::ffi::c_int as usize] =
-            0 as ::core::ffi::c_char;
+    g.m_menu.saveOldString = g.m_menu.savegamestrings[choice as usize].clone();
+    if g.m_menu.savegamestrings[choice as usize] == EMPTYSTRING {
+        g.m_menu.savegamestrings[choice as usize].clear();
     }
-    g.m_menu.saveCharIndex = crate::src::cstr::strlen(
-        &raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
-            .offset(choice as isize) as *mut ::core::ffi::c_char,
-    ) as ::core::ffi::c_int;
+    g.m_menu.saveCharIndex = g.m_menu.savegamestrings[choice as usize].len() as ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_SaveGame(g: &mut GameState, mut choice: ::core::ffi::c_int) {
@@ -598,9 +575,9 @@ pub unsafe extern "C" fn M_QuickSave(g: &mut GameState) {
         g.m_menu.quickSaveSlot = -(2 as ::core::ffi::c_int);
         return;
     }
-    crate::src::m_misc::M_snprintf_str(&raw mut g.m_menu.tempstring as *mut ::core::ffi::c_char, 80 as size_t, &::std::format!("quicksave over your game named\n\n'{}'?\n\npress y or n.", ::std::ffi::CStr::from_ptr(&raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
-            .offset(g.m_menu.quickSaveSlot as isize) as *mut ::core::ffi::c_char).to_string_lossy()));
-    M_StartMessage(g.alias(), crate::src::cstr::as_str(&raw mut g.m_menu.tempstring as *mut ::core::ffi::c_char), ::core::mem::transmute::<
+    let tempstring = ::std::format!("quicksave over your game named\n\n'{}'?\n\npress y or n.", g.m_menu.savegamestrings[g.m_menu.quickSaveSlot as usize]);
+    let tempstring = &tempstring[..tempstring.len().min(79)];
+    M_StartMessage(g.alias(), tempstring, ::core::mem::transmute::<
             Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()>, *mut ::core::ffi::c_void, >(Some(
             M_QuickSaveResponse as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> (),
         )), true_0 as boolean);
@@ -622,9 +599,9 @@ pub unsafe extern "C" fn M_QuickLoad(g: &mut GameState) {
         M_StartMessage(g, "you haven't picked a quicksave slot yet!\n\npress a key.", NULL, false_0 as boolean);
         return;
     }
-    crate::src::m_misc::M_snprintf_str(&raw mut g.m_menu.tempstring as *mut ::core::ffi::c_char, 80 as size_t, &::std::format!("do you want to quickload the game named\n\n'{}'?\n\npress y or n.", ::std::ffi::CStr::from_ptr(&raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
-            .offset(g.m_menu.quickSaveSlot as isize) as *mut ::core::ffi::c_char).to_string_lossy()));
-    M_StartMessage(g.alias(), crate::src::cstr::as_str(&raw mut g.m_menu.tempstring as *mut ::core::ffi::c_char), ::core::mem::transmute::<
+    let tempstring = ::std::format!("do you want to quickload the game named\n\n'{}'?\n\npress y or n.", g.m_menu.savegamestrings[g.m_menu.quickSaveSlot as usize]);
+    let tempstring = &tempstring[..tempstring.len().min(79)];
+    M_StartMessage(g.alias(), tempstring, ::core::mem::transmute::<
             Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()>, *mut ::core::ffi::c_void, >(Some(
             M_QuickLoadResponse as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> (),
         )), true_0 as boolean);
@@ -972,8 +949,8 @@ unsafe fn M_SelectEndMessage(g: &mut GameState) -> &'static str {
 }
 #[no_mangle]
 pub unsafe extern "C" fn M_QuitDOOM(g: &mut GameState, mut choice: ::core::ffi::c_int) {
-    crate::src::m_misc::M_snprintf_str(&raw mut g.m_menu.endstring as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 160]>() as size_t, &::std::format!("{}\n\n(press y to quit to dos.)", M_SelectEndMessage(g)));
-    M_StartMessage(g.alias(), crate::src::cstr::as_str(&raw mut g.m_menu.endstring as *mut ::core::ffi::c_char), ::core::mem::transmute::<
+    let endstring = ::std::format!("{}\n\n(press y to quit to dos.)", M_SelectEndMessage(g));
+    M_StartMessage(g.alias(), &endstring, ::core::mem::transmute::<
             Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()>, *mut ::core::ffi::c_void, >(Some(
             M_QuitResponse as unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> (),
         )), true_0 as boolean);
@@ -1242,22 +1219,16 @@ pub unsafe extern "C" fn M_Responder(g: &mut GameState, mut ev: *mut event_t) ->
             KEY_BACKSPACE => {
                 if g.m_menu.saveCharIndex > 0 as ::core::ffi::c_int {
                     g.m_menu.saveCharIndex -= 1;
-                    g.m_menu.savegamestrings[g.m_menu.saveSlot as usize][g.m_menu.saveCharIndex as usize] =
-                        0 as ::core::ffi::c_char;
+                    g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].truncate(g.m_menu.saveCharIndex as usize);
                 }
             }
             KEY_ESCAPE => {
                 g.m_menu.saveStringEnter = 0 as ::core::ffi::c_int;
-                M_StringCopy(
-                    &raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
-                        .offset(g.m_menu.saveSlot as isize) as *mut ::core::ffi::c_char,
-                    &raw mut g.m_menu.saveOldString as *mut ::core::ffi::c_char,
-                    SAVESTRINGSIZE as size_t,
-                );
+                g.m_menu.savegamestrings[g.m_menu.saveSlot as usize] = g.m_menu.saveOldString.clone();
             }
             KEY_ENTER => {
                 g.m_menu.saveStringEnter = 0 as ::core::ffi::c_int;
-                if g.m_menu.savegamestrings[g.m_menu.saveSlot as usize][0 as ::core::ffi::c_int as usize] != 0 {
+                if !g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].is_empty() {
                     M_DoSave(g.alias(), g.m_menu.saveSlot);
                 }
             }
@@ -1273,16 +1244,10 @@ pub unsafe extern "C" fn M_Responder(g: &mut GameState, mut ev: *mut event_t) ->
                     if ch >= 32 as ::core::ffi::c_int
                         && ch <= 127 as ::core::ffi::c_int
                         && g.m_menu.saveCharIndex < SAVESTRINGSIZE - 1 as ::core::ffi::c_int
-                        && M_StringWidth(g.alias(), crate::src::cstr::as_str(&raw mut *(&raw mut g.m_menu.savegamestrings as *mut [::core::ffi::c_char; 24])
-                                .offset(g.m_menu.saveSlot as isize)
-                                as *mut ::core::ffi::c_char)) < (SAVESTRINGSIZE - 2 as ::core::ffi::c_int) * 8 as ::core::ffi::c_int
+                        && M_StringWidth(g.alias(), &g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].clone()) < (SAVESTRINGSIZE - 2 as ::core::ffi::c_int) * 8 as ::core::ffi::c_int
                     {
-                        let fresh0 = g.m_menu.saveCharIndex;
-                        g.m_menu.saveCharIndex = g.m_menu.saveCharIndex + 1;
-                        g.m_menu.savegamestrings[g.m_menu.saveSlot as usize][fresh0 as usize] =
-                            ch as ::core::ffi::c_char;
-                        g.m_menu.savegamestrings[g.m_menu.saveSlot as usize][g.m_menu.saveCharIndex as usize] =
-                            0 as ::core::ffi::c_char;
+                        g.m_menu.saveCharIndex += 1;
+                        g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].push(ch as u8 as char);
                     }
                 }
             }
@@ -1650,11 +1615,10 @@ pub struct MMenuState {
     pub saveStringEnter: ::core::ffi::c_int,
     pub saveSlot: ::core::ffi::c_int,
     pub saveCharIndex: ::core::ffi::c_int,
-    pub saveOldString: [::core::ffi::c_char; 24],
+    pub saveOldString: String,
     pub inhelpscreens: boolean,
     pub menuactive: boolean,
-    pub savegamestrings: [[::core::ffi::c_char; 24]; 10],
-    pub endstring: [::core::ffi::c_char; 160],
+    pub savegamestrings: [String; 10],
     pub itemOn: ::core::ffi::c_short,
     pub skullAnimCounter: ::core::ffi::c_short,
     pub whichSkull: ::core::ffi::c_short,
@@ -1668,7 +1632,6 @@ pub struct MMenuState {
     pub read_e2: C2RustUnnamed_read2_end,
     pub sound_e: C2RustUnnamed_music_vol,
     pub load_e: C2RustUnnamed_load_end,
-    pub tempstring: [::core::ffi::c_char; 80],
     pub epi: ::core::ffi::c_int,
     pub detailNames: [&'static str; 2],
     pub msgNames: [&'static str; 2],
@@ -1695,11 +1658,10 @@ impl MMenuState {
             saveStringEnter: 0,
             saveSlot: 0,
             saveCharIndex: 0,
-            saveOldString: [0; 24],
+            saveOldString: String::new(),
             inhelpscreens: 0,
             menuactive: 0,
-            savegamestrings: [[0; 24]; 10],
-            endstring: [0; 160],
+            savegamestrings: [String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new()],
             itemOn: 0,
             skullAnimCounter: 0,
             whichSkull: 0,
@@ -1716,7 +1678,6 @@ impl MMenuState {
             read_e2: rdthsempty2,
             sound_e: sfx_vol,
             load_e: load1,
-            tempstring: [0; 80],
             epi: 0,
             detailNames: [
     "M_GDHIGH",
