@@ -49,8 +49,8 @@ Remaining blockers in the non-playsim files (all are calls into the playsim, or 
 1. `MobjRef::ptr()` raw pointers and playsim callees (`P_GivePower`, `R_PointToAngle2`, `R_RenderPlayerView`, `G_Responder`, `G_InitNew`, `G_WorldDone`,
    `TryRunTics`, `P_Init`, `R_Init`) make the game loop, menu responder, status bar updates, intermission ticker, automap and `I_Quit`'s exit-function chain
    (`atexit_func_t` is `unsafe fn`) unsafe: d_main, g_game, m_menu (`M_QuitResponse/M_Responder/M_Drawer`), st_stuff, wi_stuff, am_map, d_loop, d_net, i_system.
-2. `S_StartSound(origin: *mut c_void)` / `S_UpdateSounds` / `S_AdjustSoundParams` dereference the origin mobj: needs `MobjRef` origins from the playsim callers.
-3. `p_setup` lines/vertexes/sectors raw pointers read by am_map; `cstr::name8`/`as_str` (lump names are `[c_char; 8]`), `tables.finecosine` pointer,
+2. Done (#218): `S_StartSound`/`S_StopSound` take `SoundOrigin` (None / Mobj(MobjRef) / Sector(index)).
+3. Level geometry cross references are index refs (#221-#225): `SectorRef`/`VertexRef`/`LineRef`/`SideRef`/`SubsectorRef` (p_setup.rs; `.ptr(&g.p_setup)` resolves), `InfoRef`/`StateRef`/`PlayerRef` (arr_ref! macro, 0 = none) for mobj info/state/player and psprite state. Still raw: `seg.line`, `curline`, `sector.lines`, nodes, blockmap, `sectors`/`lines` base pointers themselves (am_map reads them); `cstr::name8`/`as_str` (lump names are `[c_char; 8]`), `tables.finecosine` pointer,
    `m_bbox` pointer args, `z_zone` (still used by p_setup/p_saveg/specials), `new_leaked`/`alias` (temporary).
 
 Tools: `rust/tools/localstatic_to_state.py` (function-local `static mut` -> GameState field), `dealias.py` (drop `g.alias()` from statement-level calls),
