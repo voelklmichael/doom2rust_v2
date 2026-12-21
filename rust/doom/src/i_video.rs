@@ -117,7 +117,7 @@ pub fn I_StartTic(g: &mut GameState) {
     I_GetEvent(g);
 }
 pub fn I_UpdateNoBlit() {}
-pub unsafe fn I_FinishUpdate(g: &mut GameState) {
+pub fn I_FinishUpdate(g: &mut GameState) {
     let bpp = g.i_video.s_Fb.bits_per_pixel;
     if bpp != 16 && bpp != 32 {
         I_Error(g, &::std::format!("No idea how to convert {} bpp pixels", bpp));
@@ -161,11 +161,6 @@ pub fn I_SetPaletteBytes(g: &mut GameState, palette: &[u8]) {
         c.set_g(gr);
         c.set_b(b);
     }
-}
-/// Legacy raw-pointer entry (callers not converted yet).
-pub unsafe fn I_SetPalette(g: &mut GameState, palette: *mut byte) {
-    let p = ::core::slice::from_raw_parts(palette as *const u8, 768).to_vec();
-    I_SetPaletteBytes(g, &p);
 }
 pub fn I_GetPaletteIndex(
     g: &mut GameState,

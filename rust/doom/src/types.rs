@@ -2251,13 +2251,12 @@ pub const SCREENHEIGHT_4_3: ::core::ffi::c_int = 240 as ::core::ffi::c_int;
 pub struct sfxinfo_struct {
     pub name: [u8; 9],
     pub priority: ::core::ffi::c_int,
-    pub link: *mut sfxinfo_t,
+    pub link: Option<usize>,
     pub pitch: ::core::ffi::c_int,
     pub volume: ::core::ffi::c_int,
     pub usefulness: ::core::ffi::c_int,
     pub lumpnum: ::core::ffi::c_int,
     pub numchannels: ::core::ffi::c_int,
-    pub driver_data: *mut ::core::ffi::c_void,
 }
 pub type sfxinfo_t = sfxinfo_struct;
 pub type snddevice_t = ::core::ffi::c_uint;
@@ -2925,13 +2924,12 @@ pub const BASEYCENTER: ::core::ffi::c_int = 100 as ::core::ffi::c_int;
 pub struct musicinfo_t {
     pub name: &'static str,
     pub lumpnum: ::core::ffi::c_int,
-    pub data: *mut ::core::ffi::c_void,
-    pub handle: *mut ::core::ffi::c_void,
+    pub handle: usize,
 }
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct channel_t {
-    pub sfxinfo: *mut sfxinfo_t,
+    pub sfxinfo: Option<usize>,
     pub origin: *mut mobj_t,
     pub handle: ::core::ffi::c_int,
 }
