@@ -44,8 +44,7 @@ pub unsafe extern "C" fn S_Init(g: &mut GameState,
         true_0 as boolean,
     );
 }
-#[no_mangle]
-pub unsafe fn S_Shutdown(g: &mut GameState) {
+pub fn S_Shutdown(g: &mut GameState) {
     I_ShutdownSound(g);
     I_ShutdownMusic();
 }
@@ -257,15 +256,13 @@ pub unsafe extern "C" fn S_StartSound(g: &mut GameState,
     }
     (*g.s_sound.channels.offset(cnum as isize)).handle = I_StartSound(g, sfx, cnum, volume, sep);
 }
-#[no_mangle]
-pub unsafe extern "C" fn S_PauseSound(g: &mut GameState) {
+pub fn S_PauseSound(g: &mut GameState) {
     if !g.s_sound.mus_playing.is_null() && g.s_sound.mus_paused == 0 {
         I_PauseSong(g);
         g.s_sound.mus_paused = true_0 as boolean;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn S_ResumeSound(g: &mut GameState) {
+pub fn S_ResumeSound(g: &mut GameState) {
     if !g.s_sound.mus_playing.is_null() && g.s_sound.mus_paused != 0 {
         I_ResumeSong(g);
         g.s_sound.mus_paused = false_0 as boolean;
@@ -328,8 +325,7 @@ pub unsafe extern "C" fn S_UpdateSounds(g: &mut GameState, mut listener: *mut mo
         cnum += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn S_SetMusicVolume(g: &mut GameState, mut volume: ::core::ffi::c_int) {
+pub fn S_SetMusicVolume(g: &mut GameState, mut volume: ::core::ffi::c_int) {
     if volume < 0 as ::core::ffi::c_int || volume > 127 as ::core::ffi::c_int {
         I_Error(g, &::std::format!("Attempt to set music volume at {}", volume));
     }

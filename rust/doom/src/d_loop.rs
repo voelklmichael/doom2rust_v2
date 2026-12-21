@@ -6,7 +6,7 @@ use crate::src::game::{GameState};
 pub fn D_GetMakeTic(g: &mut GameState) -> ::core::ffi::c_int {
     return g.d_loop.maketic;
 }
-unsafe extern "C" fn GetAdjustedTime(g: &mut GameState) -> ::core::ffi::c_int {
+fn GetAdjustedTime(g: &mut GameState) -> ::core::ffi::c_int {
     let mut time_ms: ::core::ffi::c_int = 0;
     time_ms = I_GetTimeMS(g);
     if g.d_loop.new_sync != 0 {
@@ -84,8 +84,7 @@ pub unsafe extern "C" fn NetUpdate(g: &mut GameState) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_StartGameLoop(g: &mut GameState) {
+pub fn D_StartGameLoop(g: &mut GameState) {
     g.d_loop.lasttime = GetAdjustedTime(g) / g.d_loop.ticdup;
 }
 #[no_mangle]

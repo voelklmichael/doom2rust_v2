@@ -1086,7 +1086,7 @@ pub unsafe extern "C" fn G_DoWorldDone(g: &mut GameState) {
     g.g_game.gameaction = ga_nothing;
     g.g_game.viewactive = true_0 as boolean;
 }
-pub unsafe fn G_LoadGame(g: &mut GameState, name: &str) {
+pub fn G_LoadGame(g: &mut GameState, name: &str) {
     g.g_game.savename = name.to_string();
     g.g_game.gameaction = ga_loadgame;
 }
@@ -1119,8 +1119,7 @@ pub unsafe extern "C" fn G_DoLoadGame(g: &mut GameState) {
     }
     R_FillBackScreen(g);
 }
-#[no_mangle]
-pub unsafe fn G_SaveGame(g: &mut GameState, slot: ::core::ffi::c_int, description: &str) {
+pub fn G_SaveGame(g: &mut GameState, slot: ::core::ffi::c_int, description: &str) {
     g.g_game.savegameslot = slot;
     // vanilla copied into a 32 byte buffer
     g.g_game.savedescription = String::from_utf8_lossy(&description.as_bytes()[..description.len().min(31)]).into_owned();
@@ -1475,8 +1474,7 @@ pub unsafe extern "C" fn G_BeginRecording(g: &mut GameState) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe fn G_DeferedPlayDemo(g: &mut GameState, name: &str) {
+pub fn G_DeferedPlayDemo(g: &mut GameState, name: &str) {
     g.g_game.defdemoname = name.to_string();
     g.g_game.gameaction = ga_playdemo;
 }
@@ -1567,8 +1565,7 @@ pub unsafe extern "C" fn G_DoPlayDemo(g: &mut GameState) {
     g.g_game.usergame = false_0 as boolean;
     g.g_game.demoplayback = true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe fn G_TimeDemo(g: &mut GameState, name: &str) {
+pub fn G_TimeDemo(g: &mut GameState, name: &str) {
     g.g_game.nodrawers = M_CheckParm(g, "-nodraw") as boolean;
     g.g_game.timingdemo = true_0 as boolean;
     g.d_loop.singletics = true_0 as boolean;

@@ -4,7 +4,7 @@ usage (from rust/doom/src): safe_fns.py file.rs [file.rs ...]"""
 import re,subprocess,sys,json
 files=sys.argv[1:]
 orig={f:open(f).read() for f in files}
-pat=re.compile(r'^(\s*)(#\[no_mangle\]\n\s*)?(pub )?unsafe extern "C" fn (\w+)',re.M)
+pat=re.compile(r'^(\s*)(#\[no_mangle\]\n\s*)?(pub )?unsafe (?:extern "C" )?fn (\w+)',re.M)
 def strip(txt,skip):
     def r(m):
         if (m.group(4)) in skip: return m.group(0)

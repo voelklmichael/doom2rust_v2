@@ -877,8 +877,7 @@ pub unsafe extern "C" fn WI_End(g: &mut GameState) {
         WI_unloadCallback,
     ));
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_initNoState(g: &mut GameState) {
+pub fn WI_initNoState(g: &mut GameState) {
     g.wi_stuff.state = NoState;
     g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
     g.wi_stuff.cnt = 10 as ::core::ffi::c_int;
