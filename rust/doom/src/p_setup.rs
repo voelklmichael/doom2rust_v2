@@ -259,28 +259,15 @@ pub unsafe fn P_LoadSideDefs(g: &mut GameState, lump: ::core::ffi::c_int) {
     }
     g.p_setup.sides = v;
 }
-pub unsafe fn P_LoadBlockMap(g: &mut GameState, mut lump: ::core::ffi::c_int) {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut count: ::core::ffi::c_int = 0;
-    let mut lumplen: ::core::ffi::c_int = 0;
-    lumplen = W_LumpLength(g, lump as ::core::ffi::c_uint);
-    count = lumplen / 2 as ::core::ffi::c_int;
-    g.p_setup.blockmaplump = level_lump(g, lump, 0) as *mut ::core::ffi::c_short;
-    g.p_setup.blockmap = g.p_setup.blockmaplump.offset(4 as ::core::ffi::c_int as isize);
-    i = 0 as ::core::ffi::c_int;
-    while i < count {
-        *g.p_setup.blockmaplump.offset(i as isize) = *g.p_setup.blockmaplump.offset(i as isize);
-        i += 1;
-    }
-    g.p_setup.bmaporgx = ((*g.p_setup.blockmaplump.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
-        << FRACBITS) as fixed_t;
-    g.p_setup.bmaporgy = ((*g.p_setup.blockmaplump.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
-        << FRACBITS) as fixed_t;
-    g.p_setup.bmapwidth = *g.p_setup.blockmaplump.offset(2 as ::core::ffi::c_int as isize) as ::core::ffi::c_int;
-    g.p_setup.bmapheight = *g.p_setup.blockmaplump.offset(3 as ::core::ffi::c_int as isize) as ::core::ffi::c_int;
-    count = (::core::mem::size_of::<*mut mobj_t>() as usize)
-        .wrapping_mul(g.p_setup.bmapwidth as usize)
-        .wrapping_mul(g.p_setup.bmapheight as usize) as ::core::ffi::c_int;
+pub fn P_LoadBlockMap(g: &mut GameState, lump: ::core::ffi::c_int) {
+    let d = W_LumpVec(g, lump);
+    g.p_setup.blockmaplump = (0..d.len() / 2).map(|i| rd16(&d, i * 2)).collect();
+    let h = |i: usize| g.p_setup.blockmaplump.get(i).copied().unwrap_or(0);
+    let (ox, oy, w, ht) = (h(0), h(1), h(2), h(3));
+    g.p_setup.bmaporgx = ((ox as ::core::ffi::c_int) << FRACBITS) as fixed_t;
+    g.p_setup.bmaporgy = ((oy as ::core::ffi::c_int) << FRACBITS) as fixed_t;
+    g.p_setup.bmapwidth = w as ::core::ffi::c_int;
+    g.p_setup.bmapheight = ht as ::core::ffi::c_int;
     g.p_setup.blocklinks = vec![MobjRef::NONE; (g.p_setup.bmapwidth as usize) * (g.p_setup.bmapheight as usize)];
 }
 pub fn P_GroupLines(g: &mut GameState) {
@@ -511,8 +498,7 @@ pub struct PSetupState {
     pub numsides: ::core::ffi::c_int,
     pub sides: Vec<side_t>,
     pub totallines: ::core::ffi::c_int,
-    pub blockmap: *mut ::core::ffi::c_short,
-    pub blockmaplump: *mut ::core::ffi::c_short,
+    pub blockmaplump: Vec<::core::ffi::c_short>,
     pub blocklinks: Vec<MobjRef>,
     pub rejectmatrix: *mut byte,
     pub deathmatchstarts: [mapthing_t; 10],
@@ -555,8 +541,7 @@ impl PSetupState {
             numsides: 0,
             sides: Vec::new(),
             totallines: 0,
-            blockmap: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
-            blockmaplump: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
+            blockmaplump: Vec::new(),
             blocklinks: Vec::new(),
             rejectmatrix: ::core::ptr::null::<byte>() as *mut byte,
             deathmatchstarts: [mapthing_t {

@@ -266,7 +266,6 @@ pub unsafe extern "C" fn P_BlockLinesIterator(g: &mut GameState,
     mut func: Option<unsafe extern "C" fn(&mut GameState, *mut line_t) -> boolean>,
 ) -> boolean {
     let mut offset: ::core::ffi::c_int = 0;
-    let mut list: *mut ::core::ffi::c_short = ::core::ptr::null_mut::<::core::ffi::c_short>();
     let mut ld: LineRef = LineRef::NONE;
     if x < 0 as ::core::ffi::c_int
         || y < 0 as ::core::ffi::c_int
@@ -276,17 +275,17 @@ pub unsafe extern "C" fn P_BlockLinesIterator(g: &mut GameState,
         return true_0 as boolean;
     }
     offset = y * g.p_setup.bmapwidth + x;
-    offset = *g.p_setup.blockmap.offset(offset as isize) as ::core::ffi::c_int;
-    list = g.p_setup.blockmaplump.offset(offset as isize);
-    while *list as ::core::ffi::c_int != -(1 as ::core::ffi::c_int) {
-        ld = LineRef(((*list) as usize) as i64);
+    offset = g.p_setup.blockmaplump.get(4 + offset as usize).copied().unwrap_or(-1) as ::core::ffi::c_int;
+    let mut list = offset as usize;
+    while g.p_setup.blockmaplump.get(list).copied().unwrap_or(-1) != -1 {
+        ld = LineRef(((g.p_setup.blockmaplump[list]) as usize) as i64);
         if !(ld.get(&g.p_setup).validcount == g.r_main.validcount) {
             ld.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
             if func.expect("non-null function pointer")(g, ld.ptr(&g.p_setup)) == 0 {
                 return false_0 as boolean;
             }
         }
-        list = list.offset(1);
+        list += 1;
     }
     return true_0 as boolean;
 }
