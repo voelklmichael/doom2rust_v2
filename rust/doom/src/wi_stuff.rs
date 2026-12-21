@@ -584,12 +584,10 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         state: 0 as ::core::ffi::c_int,
     },
 ];
-#[no_mangle]
-pub unsafe extern "C" fn WI_slamBackground(g: &mut GameState) {
+pub unsafe fn WI_slamBackground(g: &mut GameState) {
     V_DrawPatch(g.alias(), 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, g.wi_stuff.background);
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_drawLF(g: &mut GameState) {
+pub unsafe fn WI_drawLF(g: &mut GameState) {
     let mut y: ::core::ffi::c_int = WI_TITLEY;
     if g.doomstat.gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         || (*g.wi_stuff.wbs).last < g.wi_stuff.NUMCMAPS
@@ -630,8 +628,7 @@ pub unsafe extern "C" fn WI_drawLF(g: &mut GameState) {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_drawEL(g: &mut GameState) {
+pub unsafe fn WI_drawEL(g: &mut GameState) {
     let mut y: ::core::ffi::c_int = WI_TITLEY;
     V_DrawPatch(g.alias(), 
         (SCREENWIDTH - (*g.wi_stuff.entering).width as ::core::ffi::c_int) / 2 as ::core::ffi::c_int,
@@ -648,8 +645,7 @@ pub unsafe extern "C" fn WI_drawEL(g: &mut GameState) {
         *g.wi_stuff.lnames.offset((*g.wi_stuff.wbs).next as isize),
     );
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_drawOnLnode(g: &mut GameState, mut n: ::core::ffi::c_int, mut c: *mut *mut patch_t) {
+pub unsafe fn WI_drawOnLnode(g: &mut GameState, mut n: ::core::ffi::c_int, mut c: *mut *mut patch_t) {
     let mut i: ::core::ffi::c_int = 0;
     let mut left: ::core::ffi::c_int = 0;
     let mut top: ::core::ffi::c_int = 0;
@@ -687,8 +683,7 @@ pub unsafe extern "C" fn WI_drawOnLnode(g: &mut GameState, mut n: ::core::ffi::c
         ::std::print!("Could not place patch on level {}", n + 1 as ::core::ffi::c_int);
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_initAnimatedBack(g: &mut GameState) {
+pub unsafe fn WI_initAnimatedBack(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut a: *mut anim_t = ::core::ptr::null_mut::<anim_t>();
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
@@ -717,8 +712,7 @@ pub unsafe extern "C" fn WI_initAnimatedBack(g: &mut GameState) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_updateAnimatedBack(g: &mut GameState) {
+pub unsafe fn WI_updateAnimatedBack(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut a: *mut anim_t = ::core::ptr::null_mut::<anim_t>();
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
@@ -766,8 +760,7 @@ pub unsafe extern "C" fn WI_updateAnimatedBack(g: &mut GameState) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_drawAnimatedBack(g: &mut GameState) {
+pub unsafe fn WI_drawAnimatedBack(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut a: *mut anim_t = ::core::ptr::null_mut::<anim_t>();
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
@@ -785,8 +778,7 @@ pub unsafe extern "C" fn WI_drawAnimatedBack(g: &mut GameState) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_drawNum(g: &mut GameState, 
+pub unsafe fn WI_drawNum(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut n: ::core::ffi::c_int,
@@ -831,8 +823,7 @@ pub unsafe extern "C" fn WI_drawNum(g: &mut GameState,
     }
     return x;
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_drawPercent(g: &mut GameState, 
+pub unsafe fn WI_drawPercent(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut p_0: ::core::ffi::c_int,
@@ -843,8 +834,7 @@ pub unsafe extern "C" fn WI_drawPercent(g: &mut GameState,
     V_DrawPatch(g.alias(), x, y, g.wi_stuff.percent);
     WI_drawNum(g, x, y, p_0, -(1 as ::core::ffi::c_int));
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_drawTime(g: &mut GameState, 
+pub unsafe fn WI_drawTime(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut t: ::core::ffi::c_int,
@@ -871,8 +861,7 @@ pub unsafe extern "C" fn WI_drawTime(g: &mut GameState,
         V_DrawPatch(g.alias(), x - (*g.wi_stuff.sucks).width as ::core::ffi::c_int, y, g.wi_stuff.sucks);
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_End(g: &mut GameState) {
+pub unsafe fn WI_End(g: &mut GameState) {
     WI_loadUnloadData(g, Some(
         WI_unloadCallback,
     ));
@@ -882,23 +871,20 @@ pub fn WI_initNoState(g: &mut GameState) {
     g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
     g.wi_stuff.cnt = 10 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_updateNoState(g: &mut GameState) {
+pub unsafe fn WI_updateNoState(g: &mut GameState) {
     WI_updateAnimatedBack(g);
     g.wi_stuff.cnt -= 1;
     if g.wi_stuff.cnt == 0 {
         G_WorldDone(g);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_initShowNextLoc(g: &mut GameState) {
+pub unsafe fn WI_initShowNextLoc(g: &mut GameState) {
     g.wi_stuff.state = ShowNextLoc;
     g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
     g.wi_stuff.cnt = SHOWNEXTLOCDELAY * TICRATE;
     WI_initAnimatedBack(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_updateShowNextLoc(g: &mut GameState) {
+pub unsafe fn WI_updateShowNextLoc(g: &mut GameState) {
     WI_updateAnimatedBack(g);
     g.wi_stuff.cnt -= 1;
     if g.wi_stuff.cnt == 0 || g.wi_stuff.acceleratestage != 0 {
@@ -908,8 +894,7 @@ pub unsafe extern "C" fn WI_updateShowNextLoc(g: &mut GameState) {
             as ::core::ffi::c_int as boolean;
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_drawShowNextLoc(g: &mut GameState) {
+pub unsafe fn WI_drawShowNextLoc(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut last: ::core::ffi::c_int = 0;
     WI_slamBackground(g);
@@ -942,13 +927,11 @@ pub unsafe extern "C" fn WI_drawShowNextLoc(g: &mut GameState) {
         WI_drawEL(g);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_drawNoState(g: &mut GameState) {
+pub unsafe fn WI_drawNoState(g: &mut GameState) {
     g.wi_stuff.snl_pointeron = true_0 as boolean;
     WI_drawShowNextLoc(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_fragSum(g: &mut GameState, mut playernum: ::core::ffi::c_int) -> ::core::ffi::c_int {
+pub unsafe fn WI_fragSum(g: &mut GameState, mut playernum: ::core::ffi::c_int) -> ::core::ffi::c_int {
     let mut i: ::core::ffi::c_int = 0;
     let mut frags_0: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
@@ -961,8 +944,7 @@ pub unsafe extern "C" fn WI_fragSum(g: &mut GameState, mut playernum: ::core::ff
     frags_0 -= (*g.wi_stuff.plrs.offset(playernum as isize)).frags[playernum as usize];
     return frags_0;
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_initDeathmatchStats(g: &mut GameState) {
+pub unsafe fn WI_initDeathmatchStats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     g.wi_stuff.state = StatCount;
@@ -985,8 +967,7 @@ pub unsafe extern "C" fn WI_initDeathmatchStats(g: &mut GameState) {
     }
     WI_initAnimatedBack(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_updateDeathmatchStats(g: &mut GameState) {
+pub unsafe fn WI_updateDeathmatchStats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut stillticking: boolean = 0;
@@ -1085,8 +1066,7 @@ pub unsafe extern "C" fn WI_updateDeathmatchStats(g: &mut GameState) {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_drawDeathmatchStats(g: &mut GameState) {
+pub unsafe fn WI_drawDeathmatchStats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut x: ::core::ffi::c_int = 0;
@@ -1165,8 +1145,7 @@ pub unsafe extern "C" fn WI_drawDeathmatchStats(g: &mut GameState) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_initNetgameStats(g: &mut GameState) {
+pub unsafe fn WI_initNetgameStats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     g.wi_stuff.state = StatCount;
     g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
@@ -1186,8 +1165,7 @@ pub unsafe extern "C" fn WI_initNetgameStats(g: &mut GameState) {
     g.wi_stuff.dofrags = (g.wi_stuff.dofrags != 0) as ::core::ffi::c_int;
     WI_initAnimatedBack(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_updateNetgameStats(g: &mut GameState) {
+pub unsafe fn WI_updateNetgameStats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut fsum: ::core::ffi::c_int = 0;
     let mut stillticking: boolean = 0;
@@ -1363,8 +1341,7 @@ pub unsafe extern "C" fn WI_updateNetgameStats(g: &mut GameState) {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_drawNetgameStats(g: &mut GameState) {
+pub unsafe fn WI_drawNetgameStats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
@@ -1457,8 +1434,7 @@ pub unsafe extern "C" fn WI_drawNetgameStats(g: &mut GameState) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_initStats(g: &mut GameState) {
+pub unsafe fn WI_initStats(g: &mut GameState) {
     g.wi_stuff.state = StatCount;
     g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
     g.wi_stuff.sp_state = 1 as ::core::ffi::c_int;
@@ -1470,8 +1446,7 @@ pub unsafe extern "C" fn WI_initStats(g: &mut GameState) {
     g.wi_stuff.cnt_pause = TICRATE;
     WI_initAnimatedBack(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_updateStats(g: &mut GameState) {
+pub unsafe fn WI_updateStats(g: &mut GameState) {
     WI_updateAnimatedBack(g);
     if g.wi_stuff.acceleratestage != 0 && g.wi_stuff.sp_state != 10 as ::core::ffi::c_int {
         g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
@@ -1590,8 +1565,7 @@ pub unsafe extern "C" fn WI_updateStats(g: &mut GameState) {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_drawStats(g: &mut GameState) {
+pub unsafe fn WI_drawStats(g: &mut GameState) {
     let mut lh: ::core::ffi::c_int = 0;
     lh = 3 as ::core::ffi::c_int
         * (*g.wi_stuff.num[0 as ::core::ffi::c_int as usize]).height as ::core::ffi::c_int
@@ -1636,8 +1610,7 @@ pub unsafe extern "C" fn WI_drawStats(g: &mut GameState) {
         WI_drawTime(g.alias(), SCREENWIDTH - SP_TIMEX, SP_TIMEY, g.wi_stuff.cnt_par);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_checkForAccelerate(g: &mut GameState) {
+pub unsafe fn WI_checkForAccelerate(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut player: *mut player_t = ::core::ptr::null_mut::<player_t>();
     i = 0 as ::core::ffi::c_int;
@@ -1665,8 +1638,7 @@ pub unsafe extern "C" fn WI_checkForAccelerate(g: &mut GameState) {
         player = player.offset(1);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_Ticker(g: &mut GameState) {
+pub unsafe fn WI_Ticker(g: &mut GameState) {
     g.wi_stuff.bcnt += 1;
     if g.wi_stuff.bcnt == 1 as ::core::ffi::c_int {
         if g.doomstat.gamemode as ::core::ffi::c_uint
@@ -1697,7 +1669,7 @@ pub unsafe extern "C" fn WI_Ticker(g: &mut GameState) {
         _ => {}
     };
 }
-unsafe extern "C" fn WI_loadUnloadData(g: &mut GameState, mut callback: load_callback_t) {
+unsafe fn WI_loadUnloadData(g: &mut GameState, mut callback: load_callback_t) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut a: *mut anim_t = ::core::ptr::null_mut::<anim_t>();
@@ -1795,8 +1767,7 @@ unsafe fn WI_loadCallback(g: &mut GameState,
 ) {
     *variable = W_CacheLumpName(g, name, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_loadData(g: &mut GameState) {
+pub unsafe fn WI_loadData(g: &mut GameState) {
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         g.wi_stuff.NUMCMAPS = 32 as ::core::ffi::c_int;
         g.wi_stuff.lnames = Z_Malloc(g.alias(), 
@@ -1826,8 +1797,7 @@ unsafe fn WI_unloadCallback(g: &mut GameState,
     W_ReleaseLumpName(g, name);
     *variable = ::core::ptr::null_mut::<patch_t>();
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_Drawer(g: &mut GameState) {
+pub unsafe fn WI_Drawer(g: &mut GameState) {
     match g.wi_stuff.state as ::core::ffi::c_int {
         0 => {
             if g.g_game.deathmatch != 0 {
@@ -1847,8 +1817,7 @@ pub unsafe extern "C" fn WI_Drawer(g: &mut GameState) {
         _ => {}
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_initVariables(g: &mut GameState, mut wbstartstruct: *mut wbstartstruct_t) {
+pub unsafe fn WI_initVariables(g: &mut GameState, mut wbstartstruct: *mut wbstartstruct_t) {
     g.wi_stuff.wbs = wbstartstruct;
     g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
     g.wi_stuff.bcnt = 0 as ::core::ffi::c_int;
@@ -1871,8 +1840,7 @@ pub unsafe extern "C" fn WI_initVariables(g: &mut GameState, mut wbstartstruct: 
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn WI_Start(g: &mut GameState, mut wbstartstruct: *mut wbstartstruct_t) {
+pub unsafe fn WI_Start(g: &mut GameState, mut wbstartstruct: *mut wbstartstruct_t) {
     WI_initVariables(g, wbstartstruct);
     WI_loadData(g);
     if g.g_game.deathmatch != 0 {

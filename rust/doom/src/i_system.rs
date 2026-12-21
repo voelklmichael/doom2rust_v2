@@ -32,8 +32,7 @@ unsafe fn AutoAllocMemory(g: &mut GameState,
         default_ram -= 1 as ::core::ffi::c_int;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_ZoneBase(g: &mut GameState, mut size: *mut ::core::ffi::c_int) -> *mut byte {
+pub unsafe fn I_ZoneBase(g: &mut GameState, mut size: *mut ::core::ffi::c_int) -> *mut byte {
     let mut zonemem: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut min_ram: ::core::ffi::c_int = 0;
     let mut default_ram: ::core::ffi::c_int = 0;
@@ -83,8 +82,7 @@ pub fn I_PrintStartupBanner(gamedescription: &str) {
 pub fn I_ConsoleStdout() -> boolean {
     return 0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_Quit(g: &mut GameState) {
+pub unsafe fn I_Quit(g: &mut GameState) {
     // most recently registered first, like the C list
     let funcs = g.i_system.exit_funcs.clone();
     for (func, _) in funcs.iter().rev() {

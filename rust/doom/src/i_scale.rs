@@ -2,7 +2,7 @@ use crate::types::*;
 use crate::src::m_argv::{M_CheckParm};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
-unsafe extern "C" fn I_Scale1x(g: &mut GameState, 
+unsafe fn I_Scale1x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -27,7 +27,7 @@ unsafe extern "C" fn I_Scale1x(g: &mut GameState,
     }
     return true_0 as boolean;
 }
-unsafe extern "C" fn I_Scale2x(g: &mut GameState, 
+unsafe fn I_Scale2x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -77,7 +77,7 @@ unsafe extern "C" fn I_Scale2x(g: &mut GameState,
     }
     return true_0 as boolean;
 }
-unsafe extern "C" fn I_Scale3x(g: &mut GameState, 
+unsafe fn I_Scale3x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -147,7 +147,7 @@ unsafe extern "C" fn I_Scale3x(g: &mut GameState,
     }
     return true_0 as boolean;
 }
-unsafe extern "C" fn I_Scale4x(g: &mut GameState, 
+unsafe fn I_Scale4x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -243,7 +243,7 @@ unsafe extern "C" fn I_Scale4x(g: &mut GameState,
     }
     return true_0 as boolean;
 }
-unsafe extern "C" fn I_Scale5x(g: &mut GameState, 
+unsafe fn I_Scale5x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -371,7 +371,7 @@ unsafe extern "C" fn I_Scale5x(g: &mut GameState,
     }
     return true_0 as boolean;
 }
-unsafe extern "C" fn FindNearestColor(
+unsafe fn FindNearestColor(
     mut palette: *mut byte,
     mut r: ::core::ffi::c_int,
     mut g: ::core::ffi::c_int,
@@ -403,7 +403,7 @@ unsafe extern "C" fn FindNearestColor(
     }
     return best;
 }
-unsafe extern "C" fn GenerateStretchTable(g: &mut GameState, 
+unsafe fn GenerateStretchTable(g: &mut GameState, 
     mut palette: *mut byte,
     mut pct: ::core::ffi::c_int,
 ) -> *mut byte {
@@ -446,7 +446,7 @@ unsafe extern "C" fn GenerateStretchTable(g: &mut GameState,
     }
     return result;
 }
-unsafe extern "C" fn I_InitStretchTables(g: &mut GameState, mut palette: *mut byte) {
+unsafe fn I_InitStretchTables(g: &mut GameState, mut palette: *mut byte) {
     if !g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].is_null() {
         return;
     }
@@ -460,7 +460,7 @@ unsafe extern "C" fn I_InitStretchTables(g: &mut GameState, mut palette: *mut by
         GenerateStretchTable(g, palette, 40 as ::core::ffi::c_int);
     ::std::println!();
 }
-unsafe extern "C" fn I_InitSquashTable(g: &mut GameState, mut palette: *mut byte) {
+unsafe fn I_InitSquashTable(g: &mut GameState, mut palette: *mut byte) {
     if !g.i_scale.half_stretch_table.is_null() {
         return;
     }
@@ -469,8 +469,7 @@ unsafe extern "C" fn I_InitSquashTable(g: &mut GameState, mut palette: *mut byte
     g.i_scale.half_stretch_table = GenerateStretchTable(g, palette, 50 as ::core::ffi::c_int);
     ::std::println!();
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_ResetScaleTables(g: &mut GameState, mut palette: *mut byte) {
+pub unsafe fn I_ResetScaleTables(g: &mut GameState, mut palette: *mut byte) {
     if !g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize].is_null() {
         Z_Free(g.alias(), g.i_scale.stretch_tables[0 as ::core::ffi::c_int as usize] as *mut ::core::ffi::c_void);
         Z_Free(g.alias(), g.i_scale.stretch_tables[1 as ::core::ffi::c_int as usize] as *mut ::core::ffi::c_void);
@@ -487,7 +486,7 @@ pub unsafe extern "C" fn I_ResetScaleTables(g: &mut GameState, mut palette: *mut
     }
 }
 #[inline]
-unsafe extern "C" fn WriteBlendedLine1x(
+unsafe fn WriteBlendedLine1x(
     mut dest: *mut byte,
     mut src1: *mut byte,
     mut src2: *mut byte,
@@ -506,7 +505,7 @@ unsafe extern "C" fn WriteBlendedLine1x(
         x += 1;
     }
 }
-unsafe extern "C" fn I_Stretch1x(g: &mut GameState, 
+unsafe fn I_Stretch1x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -572,7 +571,7 @@ unsafe extern "C" fn I_Stretch1x(g: &mut GameState,
     return true_0 as boolean;
 }
 #[inline]
-unsafe extern "C" fn WriteLine2x(mut dest: *mut byte, mut src: *mut byte) {
+unsafe fn WriteLine2x(mut dest: *mut byte, mut src: *mut byte) {
     let mut x: ::core::ffi::c_int = 0;
     x = 0 as ::core::ffi::c_int;
     while x < SCREENWIDTH {
@@ -584,7 +583,7 @@ unsafe extern "C" fn WriteLine2x(mut dest: *mut byte, mut src: *mut byte) {
     }
 }
 #[inline]
-unsafe extern "C" fn WriteBlendedLine2x(
+unsafe fn WriteBlendedLine2x(
     mut dest: *mut byte,
     mut src1: *mut byte,
     mut src2: *mut byte,
@@ -606,7 +605,7 @@ unsafe extern "C" fn WriteBlendedLine2x(
         x += 1;
     }
 }
-unsafe extern "C" fn I_Stretch2x(g: &mut GameState, 
+unsafe fn I_Stretch2x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -684,7 +683,7 @@ unsafe extern "C" fn I_Stretch2x(g: &mut GameState,
     return true_0 as boolean;
 }
 #[inline]
-unsafe extern "C" fn WriteLine3x(mut dest: *mut byte, mut src: *mut byte) {
+unsafe fn WriteLine3x(mut dest: *mut byte, mut src: *mut byte) {
     let mut x: ::core::ffi::c_int = 0;
     x = 0 as ::core::ffi::c_int;
     while x < SCREENWIDTH {
@@ -697,7 +696,7 @@ unsafe extern "C" fn WriteLine3x(mut dest: *mut byte, mut src: *mut byte) {
     }
 }
 #[inline]
-unsafe extern "C" fn WriteBlendedLine3x(
+unsafe fn WriteBlendedLine3x(
     mut dest: *mut byte,
     mut src1: *mut byte,
     mut src2: *mut byte,
@@ -720,7 +719,7 @@ unsafe extern "C" fn WriteBlendedLine3x(
         x += 1;
     }
 }
-unsafe extern "C" fn I_Stretch3x(g: &mut GameState, 
+unsafe fn I_Stretch3x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -810,7 +809,7 @@ unsafe extern "C" fn I_Stretch3x(g: &mut GameState,
     return true_0 as boolean;
 }
 #[inline]
-unsafe extern "C" fn WriteLine4x(mut dest: *mut byte, mut src: *mut byte) {
+unsafe fn WriteLine4x(mut dest: *mut byte, mut src: *mut byte) {
     let mut x: ::core::ffi::c_int = 0;
     x = 0 as ::core::ffi::c_int;
     while x < SCREENWIDTH {
@@ -824,7 +823,7 @@ unsafe extern "C" fn WriteLine4x(mut dest: *mut byte, mut src: *mut byte) {
     }
 }
 #[inline]
-unsafe extern "C" fn WriteBlendedLine4x(
+unsafe fn WriteBlendedLine4x(
     mut dest: *mut byte,
     mut src1: *mut byte,
     mut src2: *mut byte,
@@ -848,7 +847,7 @@ unsafe extern "C" fn WriteBlendedLine4x(
         x += 1;
     }
 }
-unsafe extern "C" fn I_Stretch4x(g: &mut GameState, 
+unsafe fn I_Stretch4x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -950,7 +949,7 @@ unsafe extern "C" fn I_Stretch4x(g: &mut GameState,
     return true_0 as boolean;
 }
 #[inline]
-unsafe extern "C" fn WriteLine5x(mut dest: *mut byte, mut src: *mut byte) {
+unsafe fn WriteLine5x(mut dest: *mut byte, mut src: *mut byte) {
     let mut x: ::core::ffi::c_int = 0;
     x = 0 as ::core::ffi::c_int;
     while x < SCREENWIDTH {
@@ -964,7 +963,7 @@ unsafe extern "C" fn WriteLine5x(mut dest: *mut byte, mut src: *mut byte) {
         x += 1;
     }
 }
-unsafe extern "C" fn I_Stretch5x(g: &mut GameState, 
+unsafe fn I_Stretch5x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -1016,7 +1015,7 @@ unsafe extern "C" fn I_Stretch5x(g: &mut GameState,
     return true_0 as boolean;
 }
 #[inline]
-unsafe extern "C" fn WriteSquashedLine1x(g: &mut GameState, mut dest: *mut byte, mut src: *mut byte) {
+unsafe fn WriteSquashedLine1x(g: &mut GameState, mut dest: *mut byte, mut src: *mut byte) {
     let mut x: ::core::ffi::c_int = 0;
     x = 0 as ::core::ffi::c_int;
     while x < SCREENWIDTH {
@@ -1056,7 +1055,7 @@ unsafe extern "C" fn WriteSquashedLine1x(g: &mut GameState, mut dest: *mut byte,
         src = src.offset(5 as ::core::ffi::c_int as isize);
     }
 }
-unsafe extern "C" fn I_Squash1x(g: &mut GameState, 
+unsafe fn I_Squash1x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -1084,7 +1083,7 @@ unsafe extern "C" fn I_Squash1x(g: &mut GameState,
     return true_0 as boolean;
 }
 #[inline]
-unsafe extern "C" fn WriteSquashedLine2x(g: &mut GameState, mut dest: *mut byte, mut src: *mut byte) {
+unsafe fn WriteSquashedLine2x(g: &mut GameState, mut dest: *mut byte, mut src: *mut byte) {
     let mut dest2: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut x: ::core::ffi::c_int = 0;
     let mut c: ::core::ffi::c_int = 0;
@@ -1171,7 +1170,7 @@ unsafe extern "C" fn WriteSquashedLine2x(g: &mut GameState, mut dest: *mut byte,
         src = src.offset(5 as ::core::ffi::c_int as isize);
     }
 }
-unsafe extern "C" fn I_Squash2x(g: &mut GameState, 
+unsafe fn I_Squash2x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -1199,7 +1198,7 @@ unsafe extern "C" fn I_Squash2x(g: &mut GameState,
     return true_0 as boolean;
 }
 #[inline]
-unsafe extern "C" fn WriteSquashedLine3x(g: &mut GameState, mut dest: *mut byte, mut src: *mut byte) {
+unsafe fn WriteSquashedLine3x(g: &mut GameState, mut dest: *mut byte, mut src: *mut byte) {
     let mut dest2: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut dest3: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut x: ::core::ffi::c_int = 0;
@@ -1265,7 +1264,7 @@ unsafe extern "C" fn WriteSquashedLine3x(g: &mut GameState, mut dest: *mut byte,
         src = src.offset(2 as ::core::ffi::c_int as isize);
     }
 }
-unsafe extern "C" fn I_Squash3x(g: &mut GameState, 
+unsafe fn I_Squash3x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -1293,7 +1292,7 @@ unsafe extern "C" fn I_Squash3x(g: &mut GameState,
     return true_0 as boolean;
 }
 #[inline]
-unsafe extern "C" fn WriteSquashedLine4x(g: &mut GameState, mut dest: *mut byte, mut src: *mut byte) {
+unsafe fn WriteSquashedLine4x(g: &mut GameState, mut dest: *mut byte, mut src: *mut byte) {
     let mut x: ::core::ffi::c_int = 0;
     let mut c: ::core::ffi::c_int = 0;
     let mut dest2: *mut byte = ::core::ptr::null_mut::<byte>();
@@ -1529,7 +1528,7 @@ unsafe extern "C" fn WriteSquashedLine4x(g: &mut GameState, mut dest: *mut byte,
         src = src.offset(5 as ::core::ffi::c_int as isize);
     }
 }
-unsafe extern "C" fn I_Squash4x(g: &mut GameState, 
+unsafe fn I_Squash4x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -1557,7 +1556,7 @@ unsafe extern "C" fn I_Squash4x(g: &mut GameState,
     return true_0 as boolean;
 }
 #[inline]
-unsafe extern "C" fn WriteSquashedLine5x(g: &mut GameState, mut dest: *mut byte, mut src: *mut byte) {
+unsafe fn WriteSquashedLine5x(g: &mut GameState, mut dest: *mut byte, mut src: *mut byte) {
     let mut x: ::core::ffi::c_int = 0;
     let mut c: ::core::ffi::c_int = 0;
     let mut dest2: *mut byte = ::core::ptr::null_mut::<byte>();
@@ -1636,7 +1635,7 @@ unsafe extern "C" fn WriteSquashedLine5x(g: &mut GameState, mut dest: *mut byte,
         x += 1;
     }
 }
-unsafe extern "C" fn I_Squash5x(g: &mut GameState, 
+unsafe fn I_Squash5x(g: &mut GameState, 
     mut x1: ::core::ffi::c_int,
     mut y1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -1704,7 +1703,7 @@ impl IScaleState {
         InitMode: None,
         DrawScreen: Some(
             I_Scale1x
-                as unsafe extern "C" fn(&mut GameState, 
+                as unsafe fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1721,7 +1720,7 @@ impl IScaleState {
         InitMode: None,
         DrawScreen: Some(
             I_Scale2x
-                as unsafe extern "C" fn(&mut GameState, 
+                as unsafe fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1738,7 +1737,7 @@ impl IScaleState {
         InitMode: None,
         DrawScreen: Some(
             I_Scale3x
-                as unsafe extern "C" fn(&mut GameState, 
+                as unsafe fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1755,7 +1754,7 @@ impl IScaleState {
         InitMode: None,
         DrawScreen: Some(
             I_Scale4x
-                as unsafe extern "C" fn(&mut GameState, 
+                as unsafe fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1772,7 +1771,7 @@ impl IScaleState {
         InitMode: None,
         DrawScreen: Some(
             I_Scale5x
-                as unsafe extern "C" fn(&mut GameState, 
+                as unsafe fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1786,10 +1785,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH,
         height: SCREENHEIGHT_4_3,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Stretch1x
-                as unsafe extern "C" fn(&mut GameState, 
+                as unsafe fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1803,10 +1802,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH * 2 as ::core::ffi::c_int,
         height: SCREENHEIGHT_4_3 * 2 as ::core::ffi::c_int,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Stretch2x
-                as unsafe extern "C" fn(&mut GameState, 
+                as unsafe fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1820,10 +1819,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH * 3 as ::core::ffi::c_int,
         height: SCREENHEIGHT_4_3 * 3 as ::core::ffi::c_int,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Stretch3x
-                as unsafe extern "C" fn(&mut GameState, 
+                as unsafe fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1837,10 +1836,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH * 4 as ::core::ffi::c_int,
         height: SCREENHEIGHT_4_3 * 4 as ::core::ffi::c_int,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Stretch4x
-                as unsafe extern "C" fn(&mut GameState, 
+                as unsafe fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1854,10 +1853,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH * 5 as ::core::ffi::c_int,
         height: SCREENHEIGHT_4_3 * 5 as ::core::ffi::c_int,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Stretch5x
-                as unsafe extern "C" fn(&mut GameState, 
+                as unsafe fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1871,10 +1870,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH_4_3,
         height: SCREENHEIGHT,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Squash1x
-                as unsafe extern "C" fn(&mut GameState, 
+                as unsafe fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1888,10 +1887,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH_4_3 * 2 as ::core::ffi::c_int,
         height: SCREENHEIGHT * 2 as ::core::ffi::c_int,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Squash2x
-                as unsafe extern "C" fn(&mut GameState, 
+                as unsafe fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1905,10 +1904,10 @@ impl IScaleState {
     screen_mode_t {
         width: 800 as ::core::ffi::c_int,
         height: 600 as ::core::ffi::c_int,
-        InitMode: Some(I_InitSquashTable as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
+        InitMode: Some(I_InitSquashTable as unsafe fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Squash3x
-                as unsafe extern "C" fn(&mut GameState, 
+                as unsafe fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1922,10 +1921,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH_4_3 * 4 as ::core::ffi::c_int,
         height: SCREENHEIGHT * 4 as ::core::ffi::c_int,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Squash4x
-                as unsafe extern "C" fn(&mut GameState, 
+                as unsafe fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
@@ -1939,10 +1938,10 @@ impl IScaleState {
     screen_mode_t {
         width: SCREENWIDTH_4_3 * 5 as ::core::ffi::c_int,
         height: SCREENHEIGHT * 5 as ::core::ffi::c_int,
-        InitMode: Some(I_InitStretchTables as unsafe extern "C" fn(&mut GameState, *mut byte) -> ()),
+        InitMode: Some(I_InitStretchTables as unsafe fn(&mut GameState, *mut byte) -> ()),
         DrawScreen: Some(
             I_Squash5x
-                as unsafe extern "C" fn(&mut GameState, 
+                as unsafe fn(&mut GameState, 
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,
                     ::core::ffi::c_int,

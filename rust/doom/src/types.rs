@@ -1618,14 +1618,14 @@ pub struct net_gamesettings_t {
     pub player_classes: [::core::ffi::c_int; 8],
 }
 pub type netgame_startup_callback_t =
-    Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int, ::core::ffi::c_int) -> boolean>;
+    Option<unsafe fn(&mut GameState, ::core::ffi::c_int, ::core::ffi::c_int) -> boolean>;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct loop_interface_t {
-    pub ProcessEvents: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub BuildTiccmd: Option<unsafe extern "C" fn(&mut GameState, *mut ticcmd_t, ::core::ffi::c_int) -> ()>,
-    pub RunTic: Option<unsafe extern "C" fn(&mut GameState, *mut ticcmd_t, *mut boolean) -> ()>,
-    pub RunMenu: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
+    pub ProcessEvents: Option<unsafe fn(&mut GameState) -> ()>,
+    pub BuildTiccmd: Option<unsafe fn(&mut GameState, *mut ticcmd_t, ::core::ffi::c_int) -> ()>,
+    pub RunTic: Option<unsafe fn(&mut GameState, *mut ticcmd_t, *mut boolean) -> ()>,
+    pub RunMenu: Option<unsafe fn(&mut GameState) -> ()>,
 }
 #[derive(Copy, Clone)]
 #[repr(C)]
@@ -1716,7 +1716,7 @@ pub struct lumpinfo_s {
 pub type lumpinfo_t = lumpinfo_s;
 pub type C2RustUnnamed_wipe_NUMWIPES = ::core::ffi::c_uint;
 pub const wipe_Melt: C2RustUnnamed_wipe_NUMWIPES = 1;
-pub type grabmouse_callback_t = Option<unsafe extern "C" fn(&mut GameState) -> boolean>;
+pub type grabmouse_callback_t = Option<unsafe fn(&mut GameState) -> boolean>;
 pub const NULL_0: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
 pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
 pub const D_DEVSTR: &str = "Development mode ON.\n";
@@ -2199,9 +2199,9 @@ pub const QUEUESIZE: ::core::ffi::c_int = 128 as ::core::ffi::c_int;
 pub struct screen_mode_t {
     pub width: ::core::ffi::c_int,
     pub height: ::core::ffi::c_int,
-    pub InitMode: Option<unsafe extern "C" fn(&mut GameState, *mut byte) -> ()>,
+    pub InitMode: Option<unsafe fn(&mut GameState, *mut byte) -> ()>,
     pub DrawScreen: Option<
-        unsafe extern "C" fn(&mut GameState, 
+        unsafe fn(&mut GameState, 
             ::core::ffi::c_int,
             ::core::ffi::c_int,
             ::core::ffi::c_int,
@@ -2291,7 +2291,7 @@ pub type int64_t = __int64_t;
 pub struct menuitem_t {
     pub status: ::core::ffi::c_short,
     pub name: [u8; 10],
-    pub routine: Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()>,
+    pub routine: Option<unsafe fn(&mut GameState, ::core::ffi::c_int) -> ()>,
     pub alphaKey: ::core::ffi::c_char,
 }
 pub type menu_t = menu_s;
@@ -2301,7 +2301,7 @@ pub struct menu_s {
     /// index into `MMenuState::menus` (`MENU_*`)
     pub prevMenu: Option<usize>,
     pub items: Vec<menuitem_t>,
-    pub routine: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
+    pub routine: Option<unsafe fn(&mut GameState) -> ()>,
     pub x: ::core::ffi::c_short,
     pub y: ::core::ffi::c_short,
     pub lastOn: ::core::ffi::c_short,

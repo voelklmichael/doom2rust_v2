@@ -14,8 +14,7 @@ use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::GameState;
 pub const AM_MSGENTERED: ::core::ffi::c_int = 1634559232;
 pub const AM_MSGEXITED: ::core::ffi::c_int = 1634564096;
-#[no_mangle]
-pub unsafe extern "C" fn ST_refreshBackground(g: &mut GameState) {
+pub unsafe fn ST_refreshBackground(g: &mut GameState) {
     if g.st_stuff.st_statusbaron != 0 {
         V_UseBuffer(g.alias(), g.st_stuff.st_backing_screen);
         V_DrawPatch(g.alias(), ST_X, 0 as ::core::ffi::c_int, g.st_stuff.sbar);
@@ -34,8 +33,7 @@ pub unsafe extern "C" fn ST_refreshBackground(g: &mut GameState) {
         );
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
+pub unsafe fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     let mut i: ::core::ffi::c_int = 0;
     if ev.type_0 as ::core::ffi::c_uint == ev_keyup as ::core::ffi::c_int as ::core::ffi::c_uint
         && ev.data1 as ::core::ffi::c_uint & 0xffff0000 as ::core::ffi::c_uint
@@ -278,8 +276,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolea
     }
     return false_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_calcPainOffset(g: &mut GameState) -> ::core::ffi::c_int {
+pub unsafe fn ST_calcPainOffset(g: &mut GameState) -> ::core::ffi::c_int {
     let mut health: ::core::ffi::c_int = 0;
     health = if (*g.st_stuff.plyr).health > 100 as ::core::ffi::c_int {
         100 as ::core::ffi::c_int
@@ -293,8 +290,7 @@ pub unsafe extern "C" fn ST_calcPainOffset(g: &mut GameState) -> ::core::ffi::c_
     }
     return g.st_stuff.lastcalc;
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_updateFaceWidget(g: &mut GameState) {
+pub unsafe fn ST_updateFaceWidget(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut badguyangle: angle_t = 0;
     let mut diffang: angle_t = 0;
@@ -403,8 +399,7 @@ pub unsafe extern "C" fn ST_updateFaceWidget(g: &mut GameState) {
     }
     g.st_stuff.st_facecount -= 1;
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_updateWidgets(g: &mut GameState) {
+pub unsafe fn ST_updateWidgets(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     if g.d_items.weaponinfo[(*g.st_stuff.plyr).readyweapon as usize].ammo as ::core::ffi::c_uint
         == am_noammo as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -448,15 +443,13 @@ pub unsafe extern "C" fn ST_updateWidgets(g: &mut GameState) {
         g.st_stuff.st_chat = g.st_stuff.st_oldchat;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_Ticker(g: &mut GameState) {
+pub unsafe fn ST_Ticker(g: &mut GameState) {
     g.st_stuff.st_clock = g.st_stuff.st_clock.wrapping_add(1);
     g.st_stuff.st_randomnumber = M_Random(g);
     ST_updateWidgets(g);
     g.st_stuff.st_oldhealth = (*g.st_stuff.plyr).health;
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_doPaletteStuff(g: &mut GameState) {
+pub unsafe fn ST_doPaletteStuff(g: &mut GameState) {
     let mut palette: ::core::ffi::c_int = 0;
     let mut pal: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut cnt: ::core::ffi::c_int = 0;
@@ -503,8 +496,7 @@ pub unsafe extern "C" fn ST_doPaletteStuff(g: &mut GameState) {
         I_SetPalette(g, pal);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_drawWidgets(g: &mut GameState, mut refresh: boolean) {
+pub unsafe fn ST_drawWidgets(g: &mut GameState, mut refresh: boolean) {
     let mut i: ::core::ffi::c_int = 0;
     g.st_stuff.st_armson = (g.st_stuff.st_statusbaron != 0 && g.g_game.deathmatch == 0) as ::core::ffi::c_int as boolean;
     g.st_stuff.st_fragson = (g.g_game.deathmatch != 0 && g.st_stuff.st_statusbaron != 0) as ::core::ffi::c_int as boolean;
@@ -543,18 +535,15 @@ pub unsafe extern "C" fn ST_drawWidgets(g: &mut GameState, mut refresh: boolean)
     }
     STlib_updateNum(g.alias(), &raw mut g.st_stuff.w_frags, refresh);
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_doRefresh(g: &mut GameState) {
+pub unsafe fn ST_doRefresh(g: &mut GameState) {
     g.st_stuff.st_firsttime = false_0 as boolean;
     ST_refreshBackground(g);
     ST_drawWidgets(g, true_0 as boolean);
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_diffDraw(g: &mut GameState) {
+pub unsafe fn ST_diffDraw(g: &mut GameState) {
     ST_drawWidgets(g, false_0 as boolean);
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_Drawer(g: &mut GameState, mut fullscreen: boolean, mut refresh: boolean) {
+pub unsafe fn ST_Drawer(g: &mut GameState, mut fullscreen: boolean, mut refresh: boolean) {
     g.st_stuff.st_statusbaron = (fullscreen == 0 || g.am_map.automapactive != 0) as ::core::ffi::c_int as boolean;
     g.st_stuff.st_firsttime = (g.st_stuff.st_firsttime != 0 || refresh != 0) as ::core::ffi::c_int as boolean;
     ST_doPaletteStuff(g);
@@ -564,7 +553,7 @@ pub unsafe extern "C" fn ST_Drawer(g: &mut GameState, mut fullscreen: boolean, m
         ST_diffDraw(g);
     };
 }
-unsafe extern "C" fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load_callback_t) {
+unsafe fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load_callback_t) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut facenum: ::core::ffi::c_int = 0;
@@ -635,19 +624,16 @@ unsafe fn ST_loadCallback(g: &mut GameState,
 ) {
     *variable = W_CacheLumpName(g, lumpname, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_loadGraphics(g: &mut GameState) {
+pub unsafe fn ST_loadGraphics(g: &mut GameState) {
     ST_loadUnloadGraphics(g, Some(
         ST_loadCallback,
     ));
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_loadData(g: &mut GameState) {
+pub unsafe fn ST_loadData(g: &mut GameState) {
     g.st_stuff.lu_palette = W_GetNumForName(g, "PLAYPAL");
     ST_loadGraphics(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_initData(g: &mut GameState) {
+pub unsafe fn ST_initData(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     g.st_stuff.st_firsttime = true_0 as boolean;
     g.st_stuff.plyr = (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.consoleplayer as isize) as *mut player_t;
@@ -673,8 +659,7 @@ pub unsafe extern "C" fn ST_initData(g: &mut GameState) {
     }
     STlib_init(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_createWidgets(g: &mut GameState) {
+pub unsafe fn ST_createWidgets(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     STlib_initNum(
         &raw mut g.st_stuff.w_ready,
@@ -866,8 +851,7 @@ pub unsafe extern "C" fn ST_createWidgets(g: &mut GameState) {
         ST_MAXAMMO3WIDTH,
     );
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_Start(g: &mut GameState) {
+pub unsafe fn ST_Start(g: &mut GameState) {
     if g.st_stuff.st_stopped == 0 {
         ST_Stop(g);
     }
@@ -875,16 +859,14 @@ pub unsafe extern "C" fn ST_Start(g: &mut GameState) {
     ST_createWidgets(g);
     g.st_stuff.st_stopped = false_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_Stop(g: &mut GameState) {
+pub unsafe fn ST_Stop(g: &mut GameState) {
     if g.st_stuff.st_stopped != 0 {
         return;
     }
     I_SetPalette(g.alias(), W_CacheLumpNum(g.alias(), g.st_stuff.lu_palette, PU_CACHE as ::core::ffi::c_int) as *mut byte);
     g.st_stuff.st_stopped = true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn ST_Init(g: &mut GameState) {
+pub unsafe fn ST_Init(g: &mut GameState) {
     ST_loadData(g);
     g.st_stuff.st_backing_screen = Z_Malloc(g, 
         ST_WIDTH * ST_HEIGHT,
