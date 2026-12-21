@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Floor/ceiling visplane rendering (C: r_plane.c).
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};

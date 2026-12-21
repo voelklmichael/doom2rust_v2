@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Line-of-sight checks (C: p_sight.c).
 use crate::types::SegRef;
 use crate::types::{VertexRef, SubsectorRef};
 use crate::types::LineRef;

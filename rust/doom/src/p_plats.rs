@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Platforms (lifts) (C: p_plats.c).
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;

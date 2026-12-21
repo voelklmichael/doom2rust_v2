@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Movement clipping, collision, line attacks and radius damage (C: p_map.c).
 use crate::types::SubsectorRef;
 use crate::types::LineRef;
 use crate::types::MobjRef;

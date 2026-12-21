@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! System services: zone sizing, ticks, error/quit handling (C: i_system.c).
 use crate::types::*;
 use crate::src::m_argv::M_CheckParmWithArgs;
 use crate::src::m_misc::{M_StrToInt};

@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Configuration variable defaults, load and save (C: m_config.c).
 use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::game::GameState;
 

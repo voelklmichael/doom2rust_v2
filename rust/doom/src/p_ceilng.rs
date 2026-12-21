@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Ceiling movers: crushers and raising/lowering ceilings (C: p_ceilng.c).
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;

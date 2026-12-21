@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Thinker list and per-tic play simulation update (C: p_tick.c).
 use crate::types::*;
 use crate::src::p_mobj::{P_RespawnSpecials};
 use crate::src::p_spec::{P_UpdateSpecials};

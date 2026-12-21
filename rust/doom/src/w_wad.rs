@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! WAD file directory and lump access (C: w_wad.c).
 use crate::types::*;
 use crate::src::d_iwad::{D_SuggestGameName};
 use crate::src::d_mode::{D_GameMissionString};

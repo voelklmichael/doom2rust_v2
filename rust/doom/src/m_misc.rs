@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Miscellaneous file helpers: read/write, directories, string utils (C: m_misc.c).
 pub fn M_FileExists(filename: &str) -> bool {
     let p = ::std::path::Path::new(filename);
     ::std::fs::File::open(p).is_ok() || p.is_dir()

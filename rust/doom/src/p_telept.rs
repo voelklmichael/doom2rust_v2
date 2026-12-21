@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Teleporters (C: p_telept.c).
 use crate::types::{LineRef, SectorRef};
 use crate::types::MobjRef;
 use crate::types::*;

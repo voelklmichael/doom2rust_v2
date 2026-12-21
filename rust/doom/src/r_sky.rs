@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Sky texture setup (C: r_sky.c).
 use crate::types::*;
 use crate::src::game::{GameState};
 pub fn R_InitSkyMap(g: &mut GameState) {

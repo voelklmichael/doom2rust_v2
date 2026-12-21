@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Savegame serialisation of the play simulation (C: p_saveg.c).
 use crate::types::SubsectorRef;
 use crate::types::SectorRef;
 use crate::types::SpecialRef;

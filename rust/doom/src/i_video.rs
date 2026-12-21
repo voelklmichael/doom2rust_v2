@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Video backend stub: palette and framebuffer blit (C: i_video.c).
 use crate::types::*;
 use crate::src::doomgeneric_headless::{DG_DrawFrame, DG_SetWindowTitle};
 use crate::src::i_input::{I_GetEvent};

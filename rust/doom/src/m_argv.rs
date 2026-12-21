@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Command line argument lookup (C: m_argv.c).
 use crate::src::game::{GameState};
 
 /// Case-insensitive search for `check` in the command line (index 0 is the program name).

@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Sector/line specials, animated textures, scrollers (C: p_spec.c).
 use crate::types::SideRef;
 use crate::types::LineRef;
 use crate::types::PlayerRef;

@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Monster AI: look, chase, attack and special death actions (C: p_enemy.c).
 use crate::types::VertexRef;
 use crate::types::LineRef;
 use crate::types::SectorRef;

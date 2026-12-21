@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! BSP traversal and wall/sector clipping for rendering (C: r_bsp.c).
 use crate::types::SegRef;
 use crate::types::{SideRef, SubsectorRef};
 use crate::types::*;

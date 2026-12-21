@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Platform input stub, feeds scripted events (C: i_input.c).
 use crate::types::*;
 use crate::src::d_event::{D_PostEvent};
 use crate::src::doomgeneric_headless::{DG_GetKey};

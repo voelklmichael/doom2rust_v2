@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Game flow: new game, level transitions, demos, save/load and player input (C: g_game.c).
 use crate::types::SubsectorRef;
 use crate::types::MobjRef;
 use crate::types::*;

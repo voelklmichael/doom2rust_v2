@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Low-level column and span drawing routines (C: r_draw.c).
 #[allow(unused_imports)]
 use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
 use crate::src::i_system::{I_Error};

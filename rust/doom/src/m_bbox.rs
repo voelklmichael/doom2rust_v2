@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Bounding box helpers (C: m_bbox.c).
 use crate::types::*;
 pub fn M_ClearBox(box_0: &mut [fixed_t; 4]) {
     box_0[BOXRIGHT as usize] = INT_MIN;

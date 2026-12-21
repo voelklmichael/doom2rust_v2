@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Heads-up display widget library: text lines and input lines (C: hu_lib.c).
 use crate::types::*;
 #[allow(unused_imports)]
 use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};

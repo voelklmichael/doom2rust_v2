@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! doomgeneric entry points: create/tick and the framebuffer (C: doomgeneric.c).
 use crate::types::*;
 use crate::src::d_main::{D_DoomMain};
 use crate::src::doomgeneric_headless::{DG_Init};

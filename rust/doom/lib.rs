@@ -1,5 +1,9 @@
+//! Doom port: c2rust output of the C sources, hand-converted to safe Rust (`src/<module>.rs` mirrors `<module>.c`).
 #![forbid(unsafe_code)]
+// c2rust declares every local up front (`let mut x: i32 = 0;`) and assigns later: ~880 dead initial values.
+// Removing them needs per-function late-initialisation rewrites; kept until locals are restructured.
 #![allow(unused_assignments)]
+// Names deliberately match the C identifiers (e.g. `mobj_t`, `P_Random`, `MF_SOLID`) so the port stays greppable against the C tree.
 #![allow(non_camel_case_types)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]

@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! IWAD discovery and game mission/mode detection (C: d_iwad.c).
 use crate::types::*;
 use crate::src::game::{GameState};
 use crate::src::i_system::{I_Error};

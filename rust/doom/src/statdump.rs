@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Statistics dump on exit (C: statdump.c).
 use crate::types::*;
 use crate::src::m_argv::{M_ParmExists};
 use crate::src::game::{GameState};
