@@ -89,16 +89,8 @@ pub unsafe fn wipe_initMelt(g: &mut GameState,
     let mut i: ::core::ffi::c_int = 0;
     let mut r: ::core::ffi::c_int = 0;
     ::core::ptr::copy_nonoverlapping((g.f_wipe.wipe_scr_start as *const ::core::ffi::c_void) as *const u8, (g.f_wipe.wipe_scr as *mut ::core::ffi::c_void) as *mut u8, ((width * height) as size_t) as usize);
-    wipe_shittyColMajorXform(g.alias(), 
-        g.f_wipe.wipe_scr_start as *mut ::core::ffi::c_short,
-        width / 2 as ::core::ffi::c_int,
-        height,
-    );
-    wipe_shittyColMajorXform(g.alias(), 
-        g.f_wipe.wipe_scr_end as *mut ::core::ffi::c_short,
-        width / 2 as ::core::ffi::c_int,
-        height,
-    );
+    { let __a0 = g.f_wipe.wipe_scr_start as *mut ::core::ffi::c_short; wipe_shittyColMajorXform(g, __a0, width / 2 as ::core::ffi::c_int, height); };
+    { let __a0 = g.f_wipe.wipe_scr_end as *mut ::core::ffi::c_short; wipe_shittyColMajorXform(g, __a0, width / 2 as ::core::ffi::c_int, height); };
     g.f_wipe.y = Z_Malloc(g, 
         (width as usize).wrapping_mul(::core::mem::size_of::<::core::ffi::c_int>() as usize)
             as ::core::ffi::c_int,
@@ -195,9 +187,9 @@ pub unsafe fn wipe_exitMelt(g: &mut GameState,
     mut height: ::core::ffi::c_int,
     mut ticks: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
-    Z_Free(g.alias(), g.f_wipe.y as *mut ::core::ffi::c_void);
-    Z_Free(g.alias(), g.f_wipe.wipe_scr_start as *mut ::core::ffi::c_void);
-    Z_Free(g.alias(), g.f_wipe.wipe_scr_end as *mut ::core::ffi::c_void);
+    { let __a0 = g.f_wipe.y as *mut ::core::ffi::c_void; Z_Free(g, __a0); };
+    { let __a0 = g.f_wipe.wipe_scr_start as *mut ::core::ffi::c_void; Z_Free(g, __a0); };
+    { let __a0 = g.f_wipe.wipe_scr_end as *mut ::core::ffi::c_void; Z_Free(g, __a0); };
     return 0 as ::core::ffi::c_int;
 }
 pub unsafe fn wipe_StartScreen(g: &mut GameState, 
@@ -211,7 +203,7 @@ pub unsafe fn wipe_StartScreen(g: &mut GameState,
         PU_STATIC as ::core::ffi::c_int,
         NULL,
     ) as *mut byte;
-    I_ReadScreen(g.alias(), g.f_wipe.wipe_scr_start);
+    { let __a0 = g.f_wipe.wipe_scr_start; I_ReadScreen(g, __a0); };
     return 0 as ::core::ffi::c_int;
 }
 pub unsafe fn wipe_EndScreen(g: &mut GameState, 
@@ -225,8 +217,8 @@ pub unsafe fn wipe_EndScreen(g: &mut GameState,
         PU_STATIC as ::core::ffi::c_int,
         NULL,
     ) as *mut byte;
-    I_ReadScreen(g.alias(), g.f_wipe.wipe_scr_end);
-    V_DrawBlock(g.alias(), x, y_0, width, height, g.f_wipe.wipe_scr_start);
+    { let __a0 = g.f_wipe.wipe_scr_end; I_ReadScreen(g, __a0); };
+    { let __a4 = g.f_wipe.wipe_scr_start; V_DrawBlock(g, x, y_0, width, height, __a4); };
     return 0 as ::core::ffi::c_int;
 }
 pub unsafe fn wipe_ScreenWipe(g: &mut GameState, 

@@ -330,7 +330,7 @@ pub unsafe fn R_InitLightTables(g: &mut GameState) {
         i += 1;
     }
 }
-pub unsafe fn R_SetViewSize(g: &mut GameState, 
+pub fn R_SetViewSize(g: &mut GameState, 
     mut blocks: ::core::ffi::c_int,
     mut detail: ::core::ffi::c_int,
 ) {

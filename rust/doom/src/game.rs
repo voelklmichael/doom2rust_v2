@@ -141,7 +141,6 @@ impl GameState {
     pub unsafe fn new_leaked() -> &'static mut GameState {
         let g: &'static mut GameState = Box::leak(Box::new(GameState::new()));
         crate::src::am_map::am_map_static_init(g);
-        crate::src::g_game::g_game_static_init(g);
         crate::src::sounds::sounds_static_init(g);
         crate::src::st_stuff::st_stuff_static_init(g);
         crate::src::tables::tables_static_init(g);

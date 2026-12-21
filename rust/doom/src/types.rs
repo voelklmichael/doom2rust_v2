@@ -1350,6 +1350,63 @@ pub struct player_s {
     pub psprites: [pspdef_t; 2],
     pub didsecret: boolean,
 }
+impl player_s {
+    pub const fn zeroed() -> Self {
+        player_s {
+    mo: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
+    playerstate: PST_LIVE,
+    cmd: ticcmd_t {
+        forwardmove: 0,
+        sidemove: 0,
+        angleturn: 0,
+        chatchar: 0,
+        buttons: 0,
+        consistancy: 0,
+        buttons2: 0,
+        inventory: 0,
+        lookfly: 0,
+        arti: 0,
+    },
+    viewz: 0,
+    viewheight: 0,
+    deltaviewheight: 0,
+    bob: 0,
+    health: 0,
+    armorpoints: 0,
+    armortype: 0,
+    powers: [0; 6],
+    cards: [0; 6],
+    backpack: 0,
+    frags: [0; 4],
+    readyweapon: wp_fist,
+    pendingweapon: wp_fist,
+    weaponowned: [0; 9],
+    ammo: [0; 4],
+    maxammo: [0; 4],
+    attackdown: 0,
+    usedown: 0,
+    cheats: 0,
+    refire: 0,
+    killcount: 0,
+    itemcount: 0,
+    secretcount: 0,
+    message: None,
+    damagecount: 0,
+    bonuscount: 0,
+    attacker: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
+    extralight: 0,
+    fixedcolormap: 0,
+    colormap: 0,
+    psprites: [pspdef_t {
+        state: ::core::ptr::null::<state_t>() as *mut state_t,
+        tics: 0,
+        sx: 0,
+        sy: 0,
+    }; 2],
+    didsecret: 0,
+}
+    }
+}
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct pspdef_t {
@@ -1372,6 +1429,11 @@ pub struct ticcmd_t {
     pub inventory: ::core::ffi::c_int,
     pub lookfly: byte,
     pub arti: byte,
+}
+impl ticcmd_t {
+    pub const fn zeroed() -> Self {
+        Self { forwardmove: 0, sidemove: 0, angleturn: 0, chatchar: 0, buttons: 0, consistancy: 0, buttons2: 0, inventory: 0, lookfly: 0, arti: 0 }
+    }
 }
 pub type playerstate_t = ::core::ffi::c_uint;
 pub const PST_REBORN: playerstate_t = 2;
@@ -1620,12 +1682,11 @@ pub struct net_gamesettings_t {
 pub type netgame_startup_callback_t =
     Option<unsafe fn(&mut GameState, ::core::ffi::c_int, ::core::ffi::c_int) -> boolean>;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct loop_interface_t {
-    pub ProcessEvents: Option<unsafe fn(&mut GameState) -> ()>,
-    pub BuildTiccmd: Option<unsafe fn(&mut GameState, *mut ticcmd_t, ::core::ffi::c_int) -> ()>,
-    pub RunTic: Option<unsafe fn(&mut GameState, *mut ticcmd_t, *mut boolean) -> ()>,
-    pub RunMenu: Option<unsafe fn(&mut GameState) -> ()>,
+    pub ProcessEvents: unsafe fn(&mut GameState) -> (),
+    pub BuildTiccmd: unsafe fn(&mut GameState, &mut ticcmd_t, ::core::ffi::c_int) -> (),
+    pub RunTic: unsafe fn(&mut GameState, &ticcmd_set_t) -> (),
+    pub RunMenu: unsafe fn(&mut GameState) -> (),
 }
 #[derive(Copy, Clone)]
 #[repr(C)]
@@ -2909,46 +2970,6 @@ pub struct sha1_context_s {
     pub count: ::core::ffi::c_int,
 }
 pub type sha1_context_t = sha1_context_s;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct st_number_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub width: ::core::ffi::c_int,
-    pub oldnum: ::core::ffi::c_int,
-    pub num: *mut ::core::ffi::c_int,
-    pub on: *mut boolean,
-    pub p: *mut *mut patch_t,
-    pub data: ::core::ffi::c_int,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct st_percent_t {
-    pub n: st_number_t,
-    pub p: *mut patch_t,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct st_multicon_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub oldinum: ::core::ffi::c_int,
-    pub inum: *mut ::core::ffi::c_int,
-    pub on: *mut boolean,
-    pub p: *mut *mut patch_t,
-    pub data: ::core::ffi::c_int,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct st_binicon_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub oldval: boolean,
-    pub val: *mut boolean,
-    pub on: *mut boolean,
-    pub p: *mut patch_t,
-    pub data: ::core::ffi::c_int,
-}
 pub const ST_HEIGHT: ::core::ffi::c_int = 32 as ::core::ffi::c_int;
 pub const ST_Y: ::core::ffi::c_int = SCREENHEIGHT - ST_HEIGHT;
 pub type st_stateenum_t = ::core::ffi::c_uint;

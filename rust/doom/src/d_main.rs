@@ -87,10 +87,7 @@ pub unsafe fn D_Display(g: &mut GameState) {
                 if g.d_main.inhelpscreensstate != 0 && g.m_menu.inhelpscreens == 0 {
                     redrawsbar = true_0 as boolean;
                 }
-                ST_Drawer(g.alias(), 
-                    (g.r_draw.viewheight == 200 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean,
-                    redrawsbar,
-                );
+                { let __a0 = (g.r_draw.viewheight == 200 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean; ST_Drawer(g, __a0, redrawsbar); };
                 g.d_main.fullscreen =
                     (g.r_draw.viewheight == 200 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
             }
@@ -111,9 +108,7 @@ pub unsafe fn D_Display(g: &mut GameState) {
         && g.am_map.automapactive == 0
         && g.d_loop.gametic != 0
     {
-        R_RenderPlayerView(g.alias(), 
-            (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.displayplayer as isize) as *mut player_t,
-        );
+        { let __a0 = (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.displayplayer as isize) as *mut player_t; R_RenderPlayerView(g, __a0); };
     }
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && g.d_loop.gametic != 0
@@ -123,7 +118,7 @@ pub unsafe fn D_Display(g: &mut GameState) {
     if g.g_game.gamestate as ::core::ffi::c_uint != g.d_main.oldgamestate as ::core::ffi::c_uint
         && g.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        I_SetPalette(g.alias(), W_CacheLumpName(g, "PLAYPAL", PU_CACHE as ::core::ffi::c_int) as *mut byte);
+        { let __a0 = W_CacheLumpName(g, "PLAYPAL", PU_CACHE as ::core::ffi::c_int) as *mut byte; I_SetPalette(g, __a0); };
     }
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && g.d_main.oldgamestate as ::core::ffi::c_uint
@@ -145,7 +140,7 @@ pub unsafe fn D_Display(g: &mut GameState) {
         }
     }
     if g.g_game.testcontrols != 0 {
-        V_DrawMouseSpeedBox(g.alias(), g.g_game.testcontrols_mousespeed);
+        { let __a0 = g.g_game.testcontrols_mousespeed; V_DrawMouseSpeedBox(g, __a0); };
     }
     g.d_main.menuactivestate = g.m_menu.menuactive;
     g.d_main.viewactivestate = g.g_game.viewactive;
@@ -158,11 +153,7 @@ pub unsafe fn D_Display(g: &mut GameState) {
         } else {
             y = g.r_draw.viewwindowy + 4 as ::core::ffi::c_int;
         }
-        V_DrawPatchDirect(g.alias(), 
-            g.r_draw.viewwindowx + (g.r_draw.scaledviewwidth - 68 as ::core::ffi::c_int) / 2 as ::core::ffi::c_int,
-            y,
-            W_CacheLumpName(g, "M_PAUSE", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-        );
+        { let __a0 = g.r_draw.viewwindowx + (g.r_draw.scaledviewwidth - 68 as ::core::ffi::c_int) / 2 as ::core::ffi::c_int; let __a2 = W_CacheLumpName(g, "M_PAUSE", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, __a0, y, __a2); };
     }
     M_Drawer(g);
     NetUpdate(g);
@@ -224,7 +215,7 @@ pub unsafe fn D_GrabMouseCallback(g: &mut GameState) -> boolean {
 pub unsafe fn doomgeneric_Tick(g: &mut GameState) {
     I_StartFrame();
     TryRunTics(g);
-    S_UpdateSounds(g.alias(), g.g_game.players[g.g_game.consoleplayer as usize].mo);
+    { let __a0 = g.g_game.players[g.g_game.consoleplayer as usize].mo; S_UpdateSounds(g, __a0); };
     if g.i_video.screenvisible != 0 {
         D_Display(g);
     }
@@ -265,11 +256,7 @@ pub fn D_PageTicker(g: &mut GameState) {
     }
 }
 pub unsafe fn D_PageDrawer(g: &mut GameState) {
-    V_DrawPatch(g.alias(), 
-        0 as ::core::ffi::c_int,
-        0 as ::core::ffi::c_int,
-        W_CacheLumpName(g.alias(), g.d_main.pagename, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
+    { let __a2 = { let __a0 = g.d_main.pagename; W_CacheLumpName(g, __a0, PU_CACHE as ::core::ffi::c_int) as *mut patch_t }; V_DrawPatch(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
 }
 pub fn D_AdvanceDemo(g: &mut GameState) {
     g.d_main.advancedemo = true_0 as boolean;
@@ -421,7 +408,7 @@ pub unsafe fn D_IdentifyVersion(g: &mut GameState) {
         g.doomstat.gamemode = commercial;
         p = M_CheckParmWithArgs(g, "-pack", 1 as ::core::ffi::c_int);
         if p > 0 as ::core::ffi::c_int {
-            SetMissionForPackName(g.alias(), &g.m_argv.args[(p + 1) as usize].clone());
+            { let __a0 = &g.m_argv.args[(p + 1) as usize].clone(); SetMissionForPackName(g, __a0); };
         }
     };
 }
@@ -789,10 +776,7 @@ pub unsafe fn D_DoomMain(g: &mut GameState) {
     ::std::print!("\nP_Init: Init Playloop state.\n");
     P_Init(g);
     ::std::print!("S_Init: Setting up sound.\n");
-    S_Init(g.alias(), 
-        g.s_sound.sfxVolume * 8 as ::core::ffi::c_int,
-        g.s_sound.musicVolume * 8 as ::core::ffi::c_int,
-    );
+    { let __a0 = g.s_sound.sfxVolume * 8 as ::core::ffi::c_int; let __a1 = g.s_sound.musicVolume * 8 as ::core::ffi::c_int; S_Init(g, __a0, __a1); };
     ::std::print!("D_CheckNetGame: Checking network game status.\n");
     D_CheckNetGame(g);
     PrintGameVersion(g);
@@ -815,7 +799,7 @@ pub unsafe fn D_DoomMain(g: &mut GameState) {
     }
     p = M_CheckParmWithArgs(g, "-record", 1 as ::core::ffi::c_int);
     if p != 0 {
-        G_RecordDemo(g.alias(), &g.m_argv.args[(p + 1) as usize].clone());
+        { let __a0 = &g.m_argv.args[(p + 1) as usize].clone(); G_RecordDemo(g, __a0); };
         g.d_main.autostart = true_0 as boolean;
     }
     p = M_CheckParmWithArgs(g, "-playdemo", 1 as ::core::ffi::c_int);
@@ -838,7 +822,7 @@ pub unsafe fn D_DoomMain(g: &mut GameState) {
     if g.g_game.gameaction as ::core::ffi::c_uint != ga_loadgame as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         if g.d_main.autostart != 0 || g.g_game.netgame != 0 {
-            G_InitNew(g.alias(), g.d_main.startskill, g.d_main.startepisode, g.d_main.startmap);
+            { let __a0 = g.d_main.startskill; let __a1 = g.d_main.startepisode; let __a2 = g.d_main.startmap; G_InitNew(g, __a0, __a1, __a2); };
         } else {
             D_StartTitle(g);
         }
