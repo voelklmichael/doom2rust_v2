@@ -2,13 +2,7 @@
 //! Temporary: these disappear as C-string consumers are converted to &str/String.
 use ::core::ffi::{c_char, c_int, c_long};
 
-pub unsafe fn strlen(p: *const c_char) -> usize {
-    let mut n = 0usize;
-    while *p.add(n) != 0 {
-        n += 1;
-    }
-    n
-}
+
 unsafe fn cmp_n(a: *const c_char, b: *const c_char, n: usize, fold: bool) -> c_int {
     let mut i = 0usize;
     while i < n {
@@ -29,9 +23,7 @@ unsafe fn cmp_n(a: *const c_char, b: *const c_char, n: usize, fold: bool) -> c_i
     0
 }
 
-pub unsafe fn strncmp(a: *const c_char, b: *const c_char, n: usize) -> c_int {
-    cmp_n(a, b, n, false)
-}
+
 
 pub unsafe fn strncasecmp(a: *const c_char, b: *const c_char, n: usize) -> c_int {
     cmp_n(a, b, n, true)
@@ -119,52 +111,6 @@ pub fn atoi_str(s: &str) -> c_int {
 pub fn isspace(c: c_int) -> bool {
     matches!(c, 0x20 | 0x09..=0x0d)
 }
-
-// ---- malloc family on top of std::alloc (16-byte header stores the size) ----
-const HDR: usize = 16;
-unsafe fn raw_alloc(n: usize, zero: bool) -> *mut ::core::ffi::c_void {
-    let layout = match ::std::alloc::Layout::from_size_align(n.saturating_add(HDR), 16) {
-        Ok(l) => l,
-        Err(_) => return ::core::ptr::null_mut(),
-    };
-    let p = if zero { ::std::alloc::alloc_zeroed(layout) } else { ::std::alloc::alloc(layout) };
-    if p.is_null() {
-        return ::core::ptr::null_mut();
-    }
-    *(p as *mut usize) = n;
-    p.add(HDR) as *mut ::core::ffi::c_void
-}
-pub unsafe fn malloc(n: usize) -> *mut ::core::ffi::c_void {
-    raw_alloc(n, false)
-}
-pub unsafe fn calloc(n: usize, m: usize) -> *mut ::core::ffi::c_void {
-    match n.checked_mul(m) {
-        Some(t) => raw_alloc(t, true),
-        None => ::core::ptr::null_mut(),
-    }
-}
-pub unsafe fn free(p: *mut ::core::ffi::c_void) {
-    if p.is_null() {
-        return;
-    }
-    let base = (p as *mut u8).sub(HDR);
-    let n = *(base as *mut usize);
-    ::std::alloc::dealloc(base, ::std::alloc::Layout::from_size_align_unchecked(n + HDR, 16));
-}
-pub unsafe fn realloc(p: *mut ::core::ffi::c_void, n: usize) -> *mut ::core::ffi::c_void {
-    if p.is_null() {
-        return malloc(n);
-    }
-    let old = *((p as *mut u8).sub(HDR) as *mut usize);
-    let q = malloc(n);
-    if q.is_null() {
-        return q;
-    }
-    ::core::ptr::copy_nonoverlapping(p as *const u8, q as *mut u8, old.min(n));
-    free(p);
-    q
-}
-
 
 // ---- minimal sscanf/strtod replacements used by the config code ----
 fn skip_ws(b: &[u8], mut i: usize) -> usize {
@@ -273,16 +219,6 @@ pub unsafe fn as_str<'a>(p: *const c_char) -> &'a str {
     }
 }
 
-/// Copy `s` into the C buffer `dst` of `n` bytes (like `M_StringCopy`: truncating, always NUL terminated).
-pub unsafe fn copy_str(dst: *mut c_char, s: &str, n: usize) {
-    if n == 0 {
-        return;
-    }
-    let k = s.len().min(n - 1);
-    ::core::ptr::copy_nonoverlapping(s.as_ptr(), dst as *mut u8, k);
-    *dst.add(k) = 0;
-}
-
 static INTERNED: ::std::sync::Mutex<::std::collections::BTreeSet<&'static str>> =
     ::std::sync::Mutex::new(::std::collections::BTreeSet::new());
 /// Return a `&'static str` equal to `s`; each distinct string is leaked at most once
@@ -304,4 +240,15 @@ pub fn trunc(s: &str, n: usize) -> &str {
         k -= 1;
     }
     &s[..k]
+}
+
+/// Name stored in an 8 byte, possibly unterminated lump/texture name field (valid UTF-8 prefix up to the first NUL).
+pub fn name8(n: &[c_char; 8]) -> &str {
+    // SAFETY: c_char and u8 have the same size and alignment; the slice covers exactly the 8 field bytes.
+    let b: &[u8] = unsafe { ::core::slice::from_raw_parts(n.as_ptr() as *const u8, 8) };
+    let b = &b[..b.iter().position(|&c| c == 0).unwrap_or(8)];
+    match ::core::str::from_utf8(b) {
+        Ok(s) => s,
+        Err(e) => ::core::str::from_utf8(&b[..e.valid_up_to()]).unwrap_or(""),
+    }
 }

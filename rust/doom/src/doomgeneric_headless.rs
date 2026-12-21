@@ -11,7 +11,7 @@ unsafe extern "C" fn hash_screen(g: &mut GameState) -> uint64_t {
     let mut h: uint64_t = 1469598103934665603 as uint64_t;
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     while i < DOOMGENERIC_RESX * DOOMGENERIC_RESY {
-        h ^= *g.doomgeneric.DG_ScreenBuffer.offset(i as isize) as uint64_t;
+        h ^= g.doomgeneric.DG_ScreenBuffer[i as usize] as uint64_t;
         h = h.wrapping_mul(1099511628211 as uint64_t);
         i += 1;
     }
@@ -153,7 +153,7 @@ unsafe fn dump_screen(g: &mut GameState, path: &::std::path::Path) {
     let mut out: Vec<u8> = ::std::format!("P6\n{} {}\n255\n", DOOMGENERIC_RESX, DOOMGENERIC_RESY).into_bytes();
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     while i < DOOMGENERIC_RESX * DOOMGENERIC_RESY {
-        let p: pixel_t = *g.doomgeneric.DG_ScreenBuffer.offset(i as isize);
+        let p: pixel_t = g.doomgeneric.DG_ScreenBuffer[i as usize];
         out.push((p >> 16 as ::core::ffi::c_int & 0xff as pixel_t) as u8);
         out.push((p >> 8 as ::core::ffi::c_int & 0xff as pixel_t) as u8);
         out.push((p & 0xff as pixel_t) as u8);

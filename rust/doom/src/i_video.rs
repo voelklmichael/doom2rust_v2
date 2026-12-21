@@ -166,7 +166,7 @@ pub unsafe extern "C" fn I_FinishUpdate(g: &mut GameState) {
         .wrapping_div(8 as uint32_t)
         .wrapping_sub(x_offset as uint32_t) as ::core::ffi::c_int;
     line_in = g.i_video.I_VideoBuffer as *mut ::core::ffi::c_uchar;
-    line_out = g.doomgeneric.DG_ScreenBuffer as *mut ::core::ffi::c_uchar;
+    line_out = g.doomgeneric.DG_ScreenBuffer.as_mut_ptr() as *mut ::core::ffi::c_uchar;
     y = SCREENHEIGHT;
     loop {
         let fresh3 = y;
