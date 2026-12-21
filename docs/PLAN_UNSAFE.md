@@ -36,16 +36,22 @@ player pointers in am_map/hu_stuff/st_stuff (indices), `wbs`/`plrs` in wi_stuff 
 event queue (`event_t` by reference), loop interface/ticcmd (`&mut ticcmd_t`, `&ticcmd_set_t`), mouse/joy button arrays. Callback types
 (`loop_interface_t`, `menuitem_t.routine`, ...) are plain `unsafe fn` pointers (no C ABI); flip to `fn` when their targets are safe.
 
-DONE (zero `unsafe`): d_event, d_items, d_iwad, d_mode, doomdef, doomstat, dstrings, dummy, i_cdmus, i_endoom, i_input, i_joystick, i_sound,
-i_timer, m_argv, m_cheat, m_config, m_controls, memio, m_fixed, m_random, r_sky, statdump.
+DONE (zero `unsafe`): d_event, d_items, d_iwad, d_mode, doomdef, doomstat, dstrings, dummy, f_wipe, hu_lib, hu_stuff, i_cdmus, i_endoom, i_input,
+i_joystick, i_sound, i_timer, i_video, m_argv, m_cheat, m_config, m_controls, m_fixed, m_misc, m_random, oracle_state, r_data, r_draw, r_sky, sha1,
+sounds, statdump, st_lib, v_video, w_checksum, w_main (i_scale and memio were deleted).
 
-Remaining blockers in those files (all need other work):
-1. `patch_t`/lump pointers (`V_DrawPatch*`, `W_CacheLumpName(..) as *mut patch_t`, the `load_callback_t` out-pointer loaders in st_stuff/wi_stuff/hu_stuff) -> lump/patch rewrite.
-2. `g.alias()` (~200 uses left, mostly playsim) and `*mut mobj_t`/`*mut player_t` arguments into playsim functions (P_GivePower, P_CheckPosition, ...).
-3. `p_setup` lines/vertexes/sectors raw pointers read by am_map; `r_things` sprites in f_finale.
-4. Demo buffers (`demobuffer`/`demo_p`/`demoend`) are zone blocks; replacing them with `Vec<u8>` changes zone layout (frame hash is sensitive), do it together with the zone rewrite.
-5. `i_scale.rs` (73 `unsafe`) is the pointer-based screen scaler (dead for the headless build); delete or convert to slices.
-6. s_sound channels (`*mut channel_t` into GameState), w_file/w_checksum/m_misc (`wad_file_t`, zone memory).
+Done since: patches are `PatchH` lump handles (`W_Patch`, `patch_width`...; `V_DrawPatch*` take handles); lump copies via `W_LumpVec`/`W_LumpVecName`;
+frame buffer is only `g.i_video.video` (the raw `I_VideoBuffer` is gone; `Screen::{Video,Background,StBacking}` selects the V_Draw* target);
+f_wipe/I_FinishUpdate/I_SetPaletteBytes on slices; wi_stuff/st_stuff graphics loading without callbacks; sound channels/music by index;
+demo buffer is a `Vec<u8>`; SHA-1 safe.
+
+Remaining blockers in the non-playsim files (all are calls into the playsim, or `unsafe` kept at the boundary):
+1. `MobjRef::ptr()` raw pointers and playsim callees (`P_GivePower`, `R_PointToAngle2`, `R_RenderPlayerView`, `G_Responder`, `G_InitNew`, `G_WorldDone`,
+   `TryRunTics`, `P_Init`, `R_Init`) make the game loop, menu responder, status bar updates, intermission ticker, automap and `I_Quit`'s exit-function chain
+   (`atexit_func_t` is `unsafe fn`) unsafe: d_main, g_game, m_menu (`M_QuitResponse/M_Responder/M_Drawer`), st_stuff, wi_stuff, am_map, d_loop, d_net, i_system.
+2. `S_StartSound(origin: *mut c_void)` / `S_UpdateSounds` / `S_AdjustSoundParams` dereference the origin mobj: needs `MobjRef` origins from the playsim callers.
+3. `p_setup` lines/vertexes/sectors raw pointers read by am_map; `cstr::name8`/`as_str` (lump names are `[c_char; 8]`), `tables.finecosine` pointer,
+   `m_bbox` pointer args, `z_zone` (still used by p_setup/p_saveg/specials), `new_leaked`/`alias` (temporary).
 
 Tools: `rust/tools/localstatic_to_state.py` (function-local `static mut` -> GameState field), `dealias.py` (drop `g.alias()` from statement-level calls),
 `ptr_index.py` / `ptr_index_all.py` (`(*(&raw mut A as *mut T).offset(i))` -> `A[i]`), `safe_fns.py` (now also handles plain `unsafe fn`).

@@ -17,7 +17,7 @@ fn hash_screen(g: &mut GameState) -> uint64_t {
     }
     return h;
 }
-pub unsafe fn DG_DrawFrame(g: &mut GameState) {
+pub fn DG_DrawFrame(g: &mut GameState) {
     g.doomgeneric_headless.s_frames = g.doomgeneric_headless.s_frames.wrapping_add(1);
     if g.doomgeneric_headless.s_trace.is_some() {
         let tic = g.d_loop.gametic;
