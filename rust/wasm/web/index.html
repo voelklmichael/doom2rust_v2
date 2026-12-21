@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Doom (Rust, wasm)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #ddd; font: 14px sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  canvas { width: min(100vw, 133.33vh); aspect-ratio: 4 / 3; background: #000; image-rendering: pixelated; display: none; }
+  #start { text-align: center; }
+  #msg { color: #f88; margin-top: 1em; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="start">
+  <p>Pick a WAD file (e.g. the shareware <code>DOOM1.WAD</code>) to start.<br>
+     Arrows move, Ctrl fire, Space use, Shift run, Alt or , . strafe, Esc menu.</p>
+  <input type="file" id="wad">
+  <div id="msg"></div>
+</div>
+<canvas id="screen" width="640" height="400"></canvas>
+<script type="module">
+import init, { Game } from './pkg/doom_wasm.js';
+
+const msg = document.getElementById('msg');
+const canvas = document.getElementById('screen');
+const ctx = canvas.getContext('2d');
+
+async function start(wadBytes) {
+  await init();
+  const audio = new AudioContext();
+  const game = new Game(wadBytes, audio.sampleRate, performance.now());
+  document.getElementById('start').style.display = 'none';
+  canvas.style.display = 'block';
+
+  // sound: pull interleaved i16 stereo from the game
+  const node = audio.createScriptProcessor(1024, 0, 2);
+  node.onaudioprocess = (e) => {
+    const n = e.outputBuffer.length;
+    const pcm = game.render_audio(n);
+    const l = e.outputBuffer.getChannelData(0), r = e.outputBuffer.getChannelData(1);
+    for (let i = 0; i < n; i++) { l[i] = pcm[2 * i] / 32768; r[i] = pcm[2 * i + 1] / 32768; }
+  };
+  node.connect(audio.destination);
+  addEventListener('pointerdown', () => audio.resume());
+  addEventListener('keydown', () => audio.resume());
+
+  const key = (down) => (e) => {
+    if (e.repeat && down) { e.preventDefault(); return; }
+    game.key(e.code, down);
+    e.preventDefault();
+  };
+  addEventListener('keydown', key(true));
+  addEventListener('keyup', key(false));
+
+  const image = ctx.createImageData(game.width(), game.height());
+  function loop(now) {
+    try {
+      if (game.frame(now)) {
+        image.data.set(game.frame_rgba());
+        ctx.putImageData(image, 0, 0);
+      }
+      requestAnimationFrame(loop);
+    } catch (err) {
+      canvas.style.display = 'none';
+      document.getElementById('start').style.display = 'block';
+      msg.textContent = String(err);
+      node.disconnect();
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('wad').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  if (f) start(new Uint8Array(await f.arrayBuffer())).catch((err) => { msg.textContent = String(err); });
+});
+
+// a WAD served next to the page (e.g. ?wad=doom1.wad) starts without the file picker
+const wadUrl = new URLSearchParams(location.search).get('wad');
+if (wadUrl) {
+  const r = await fetch(wadUrl);
+  if (r.ok) start(new Uint8Array(await r.arrayBuffer())).catch((err) => { msg.textContent = String(err); });
+  else msg.textContent = `could not fetch ${wadUrl}`;
+}
+</script>
+</body>
+</html>

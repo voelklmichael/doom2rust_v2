@@ -17,3 +17,5 @@ Build/run: `cd rust && cargo build --release && ./target/release/doomgeneric_hea
 
 Play: `cd rust && cargo run --release -p doom-sdl -- -iwad Doom1.WAD`
 Keys: arrows move/turn, Ctrl fire, Space use, Shift run, Alt (or `,` `.`) strafe, Esc menu. No mouse yet.
+- `wasm/` (`doom-wasm`): the engine and audio in the browser. `wasm/build.sh` builds `wasm/web/pkg`; serve `wasm/web`
+  (e.g. `python3 -m http.server -d wasm/web`) and pick a WAD, or open `index.html?wad=doom1.wad`.
