@@ -155,7 +155,8 @@ unsafe extern "C" fn saveg_read_mobj_t(g: &mut GameState, mut str: *mut mobj_t) 
     (*str).health = saveg_read32(g);
     (*str).movedir = saveg_read32(g);
     (*str).movecount = saveg_read32(g);
-    (*str).target = saveg_readp(g) as *mut mobj_s;
+    saveg_readp(g);
+    (*str).target = MobjRef::NONE;
     (*str).reactiontime = saveg_read32(g);
     (*str).threshold = saveg_read32(g);
     pl = saveg_read32(g);
@@ -169,7 +170,8 @@ unsafe extern "C" fn saveg_read_mobj_t(g: &mut GameState, mut str: *mut mobj_t) 
     }
     (*str).lastlook = saveg_read32(g);
     saveg_read_mapthing_t(g, &raw mut (*str).spawnpoint);
-    (*str).tracer = saveg_readp(g) as *mut mobj_s;
+    saveg_readp(g);
+    (*str).tracer = MobjRef::NONE;
 }
 unsafe extern "C" fn saveg_write_mobj_t(g: &mut GameState, mut str: *mut mobj_t) {
     saveg_write_special_hdr(g, P_MobjThinker as usize, true);
@@ -203,7 +205,7 @@ unsafe extern "C" fn saveg_write_mobj_t(g: &mut GameState, mut str: *mut mobj_t)
     saveg_write32(g, (*str).health);
     saveg_write32(g, (*str).movedir);
     saveg_write32(g, (*str).movecount);
-    saveg_writep(g, (*str).target as *mut ::core::ffi::c_void);
+    saveg_writep(g, g.p_tick.mobj_ptr((*str).target) as *mut ::core::ffi::c_void);
     saveg_write32(g, (*str).reactiontime);
     saveg_write32(g, (*str).threshold);
     if !(*str).player.is_null() {
@@ -216,7 +218,7 @@ unsafe extern "C" fn saveg_write_mobj_t(g: &mut GameState, mut str: *mut mobj_t)
     }
     saveg_write32(g, (*str).lastlook);
     saveg_write_mapthing_t(g, &raw mut (*str).spawnpoint);
-    saveg_writep(g, (*str).tracer as *mut ::core::ffi::c_void);
+    saveg_writep(g, g.p_tick.mobj_ptr((*str).tracer) as *mut ::core::ffi::c_void);
 }
 unsafe extern "C" fn saveg_read_ticcmd_t(g: &mut GameState, mut str: *mut ticcmd_t) {
     (*str).forwardmove = saveg_read8(g) as ::core::ffi::c_schar;
@@ -800,8 +802,8 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
                 saveg_read_pad(g);
                 mobj = P_NewMobj(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_mobj_t(g, mobj);
-                (*mobj).target = ::core::ptr::null_mut::<mobj_s>();
-                (*mobj).tracer = ::core::ptr::null_mut::<mobj_s>();
+                (*mobj).target = MobjRef::NONE;
+                (*mobj).tracer = MobjRef::NONE;
                 P_SetThingPosition(g, mobj);
                 (*mobj).info = (&raw mut g.info.mobjinfo as *mut mobjinfo_t)
                     .offset((*mobj).type_0 as isize)

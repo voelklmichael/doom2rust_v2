@@ -15,6 +15,17 @@ use crate::src::game::{GameState};
 /// sensitive to via uninitialised texture memory) stays identical. Goes away with the zone allocator.
 pub const THINKER_HDR: usize = 24;
 
+/// Reference to a mobj stored in a mobj field (`target`, `tracer`, ...): its arena id + 1, 0 = none.
+/// Resolve with `PTickState::mobj_ptr`.
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub struct MobjRef(pub u32);
+impl MobjRef {
+    pub const NONE: MobjRef = MobjRef(0);
+    /// Reference to the mobj `m` points to (`m` must be an arena mobj or null).
+    pub unsafe fn of(m: *mut mobj_t) -> MobjRef {
+        if m.is_null() { MobjRef::NONE } else { MobjRef((*m).thinker.id + 1) }
+    }
+}
 /// Stable handle of a mobj in `g.p_tick.mobjs`. Ids are never reused within a level; a removed
 /// mobj stays in the arena (its data keeps being readable through stale references) until the level
 /// after the next one is set up.
@@ -101,6 +112,7 @@ pub unsafe extern "C" fn P_InitThinkers(g: &mut GameState) {
 pub unsafe fn P_NewMobj(g: &mut GameState, tag: ::core::ffi::c_int) -> *mut mobj_t {
     let zone = Z_Malloc(g, ::core::mem::size_of::<mobj_t>() as ::core::ffi::c_int, tag, ::core::ptr::null_mut());
     let mut b: Box<mobj_t> = Box::new(::core::mem::zeroed());
+    b.thinker.id = g.p_tick.mobjs.len() as ::core::ffi::c_uint;
     let p: *mut mobj_t = &mut *b;
     g.p_tick.mobjs.push(MobjEntry { mobj: b, zone });
     p
@@ -275,6 +287,13 @@ impl PTickState {
                 if m.thinker.removed != 0 { ::core::ptr::null_mut() } else { m as *const mobj_t as *mut thinker_t }
             }
             _ => ::core::ptr::null_mut(),
+        }
+    }
+    /// The mobj `r` refers to, or null (also for references into an earlier level's arena).
+    pub fn mobj_ptr(&self, r: MobjRef) -> *mut mobj_t {
+        match (r.0 as usize).checked_sub(1).and_then(|i| self.mobjs.get(i)) {
+            Some(e) => &*e.mobj as *const mobj_t as *mut mobj_t,
+            None => ::core::ptr::null_mut(),
         }
     }
     fn special_slot(&mut self, p: *const ::core::ffi::c_void) -> Option<&mut ThinkerSlot> {

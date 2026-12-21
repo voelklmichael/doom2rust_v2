@@ -746,7 +746,7 @@ pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState,
         && (*source).type_0 as ::core::ffi::c_uint
             != MT_VILE as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        (*target).target = source as *mut mobj_s;
+        (*target).target = MobjRef::of(source as *mut mobj_s);
         (*target).threshold = BASETHRESHOLD;
         if (*target).state
             == (&raw mut g.info.states as *mut state_t).offset((*(*target).info).spawnstate as isize)

@@ -175,12 +175,12 @@ pub unsafe extern "C" fn P_ZMovement(g: &mut GameState, mut mo: *mut mobj_t) {
             VIEWHEIGHT - (*(*mo).player).viewheight >> 3 as ::core::ffi::c_int;
     }
     (*mo).z += (*mo).momz;
-    if (*mo).flags & MF_FLOAT as ::core::ffi::c_int != 0 && !(*mo).target.is_null() {
+    if (*mo).flags & MF_FLOAT as ::core::ffi::c_int != 0 && !g.p_tick.mobj_ptr((*mo).target).is_null() {
         if (*mo).flags & MF_SKULLFLY as ::core::ffi::c_int == 0
             && (*mo).flags & MF_INFLOAT as ::core::ffi::c_int == 0
         {
-            dist = P_AproxDistance((*mo).x - (*(*mo).target).x, (*mo).y - (*(*mo).target).y);
-            delta = (*(*mo).target).z + ((*mo).height >> 1 as ::core::ffi::c_int) - (*mo).z;
+            dist = P_AproxDistance((*mo).x - (*g.p_tick.mobj_ptr((*mo).target)).x, (*mo).y - (*g.p_tick.mobj_ptr((*mo).target)).y);
+            delta = (*g.p_tick.mobj_ptr((*mo).target)).z + ((*mo).height >> 1 as ::core::ffi::c_int) - (*mo).z;
             if delta < 0 as ::core::ffi::c_int
                 && dist < -(delta as ::core::ffi::c_int * 3 as ::core::ffi::c_int)
             {
@@ -635,7 +635,7 @@ pub unsafe extern "C" fn P_CheckMissileSpawn(g: &mut GameState, mut th: *mut mob
 pub unsafe extern "C" fn P_SubstNullMobj(mut mobj: *mut mobj_t) -> *mut mobj_t {
     if mobj.is_null() {
         static mut dummy_mobj: mobj_t = mobj_s {
-            thinker: thinker_s { _links: [0; 2], removed: 0, _pad: 0 },
+            thinker: thinker_s { _links: [0; 2], removed: 0, id: 0 },
             x: 0,
             y: 0,
             z: 0,
@@ -663,7 +663,7 @@ pub unsafe extern "C" fn P_SubstNullMobj(mut mobj: *mut mobj_t) -> *mut mobj_t {
             health: 0,
             movedir: 0,
             movecount: 0,
-            target: ::core::ptr::null::<mobj_s>() as *mut mobj_s,
+            target: MobjRef::NONE,
             reactiontime: 0,
             threshold: 0,
             player: ::core::ptr::null::<player_s>() as *mut player_s,
@@ -675,7 +675,7 @@ pub unsafe extern "C" fn P_SubstNullMobj(mut mobj: *mut mobj_t) -> *mut mobj_t {
                 type_0: 0,
                 options: 0,
             },
-            tracer: ::core::ptr::null::<mobj_s>() as *mut mobj_s,
+            tracer: MobjRef::NONE,
         };
         dummy_mobj.x = 0 as ::core::ffi::c_int as fixed_t;
         dummy_mobj.y = 0 as ::core::ffi::c_int as fixed_t;
@@ -703,7 +703,7 @@ pub unsafe extern "C" fn P_SpawnMissile(g: &mut GameState,
     if (*(*th).info).seesound != 0 {
         S_StartSound(g, th as *mut ::core::ffi::c_void, (*(*th).info).seesound);
     }
-    (*th).target = source as *mut mobj_s;
+    (*th).target = MobjRef::of(source as *mut mobj_s);
     an = R_PointToAngle2(g, (*source).x, (*source).y, (*dest).x, (*dest).y);
     if (*dest).flags & MF_SHADOW as ::core::ffi::c_int != 0 {
         an = an.wrapping_add((P_Random(g) - P_Random(g) << 20 as ::core::ffi::c_int) as angle_t);
@@ -756,7 +756,7 @@ pub unsafe extern "C" fn P_SpawnPlayerMissile(g: &mut GameState, mut source: *mu
     if (*(*th).info).seesound != 0 {
         S_StartSound(g, th as *mut ::core::ffi::c_void, (*(*th).info).seesound);
     }
-    (*th).target = source as *mut mobj_s;
+    (*th).target = MobjRef::of(source as *mut mobj_s);
     (*th).angle = an;
     (*th).momx = FixedMul(
         (*(*th).info).speed as fixed_t,

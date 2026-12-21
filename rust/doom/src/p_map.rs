@@ -189,19 +189,19 @@ pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, mut thing: *mut mobj_
         if (*g.p_map.tmthing).z + (*g.p_map.tmthing).height < (*thing).z {
             return true_0 as boolean;
         }
-        if !(*g.p_map.tmthing).target.is_null()
-            && ((*(*g.p_map.tmthing).target).type_0 as ::core::ffi::c_uint
+        if !g.p_tick.mobj_ptr((*g.p_map.tmthing).target).is_null()
+            && ((*g.p_tick.mobj_ptr((*g.p_map.tmthing).target)).type_0 as ::core::ffi::c_uint
                 == (*thing).type_0 as ::core::ffi::c_uint
-                || (*(*g.p_map.tmthing).target).type_0 as ::core::ffi::c_uint
+                || (*g.p_tick.mobj_ptr((*g.p_map.tmthing).target)).type_0 as ::core::ffi::c_uint
                     == MT_KNIGHT as ::core::ffi::c_int as ::core::ffi::c_uint
                     && (*thing).type_0 as ::core::ffi::c_uint
                         == MT_BRUISER as ::core::ffi::c_int as ::core::ffi::c_uint
-                || (*(*g.p_map.tmthing).target).type_0 as ::core::ffi::c_uint
+                || (*g.p_tick.mobj_ptr((*g.p_map.tmthing).target)).type_0 as ::core::ffi::c_uint
                     == MT_BRUISER as ::core::ffi::c_int as ::core::ffi::c_uint
                     && (*thing).type_0 as ::core::ffi::c_uint
                         == MT_KNIGHT as ::core::ffi::c_int as ::core::ffi::c_uint)
         {
-            if thing == (*g.p_map.tmthing).target {
+            if thing == g.p_tick.mobj_ptr((*g.p_map.tmthing).target) {
                 return true_0 as boolean;
             }
             if (*thing).type_0 as ::core::ffi::c_uint
@@ -217,7 +217,7 @@ pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, mut thing: *mut mobj_
         }
         damage = (P_Random(g) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * (*(*g.p_map.tmthing).info).damage;
-        P_DamageMobj(g.alias(), thing, g.p_map.tmthing, (*g.p_map.tmthing).target as *mut mobj_t, damage);
+        P_DamageMobj(g.alias(), thing, g.p_map.tmthing, g.p_tick.mobj_ptr((*g.p_map.tmthing).target) as *mut mobj_t, damage);
         return false_0 as boolean;
     }
     if (*thing).flags & MF_SPECIAL as ::core::ffi::c_int != 0 {

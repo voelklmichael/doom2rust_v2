@@ -576,7 +576,7 @@ pub unsafe extern "C" fn A_BFGSpray(g: &mut GameState, mut mo: *mut mobj_t) {
             .wrapping_sub((ANG90 / 2 as ::core::ffi::c_int) as angle_t)
             .wrapping_add((ANG90 / 40 as ::core::ffi::c_int * i) as angle_t);
         P_AimLineAttack(g, 
-            (*mo).target as *mut mobj_t,
+            g.p_tick.mobj_ptr((*mo).target) as *mut mobj_t,
             an,
             16 as fixed_t * 64 as fixed_t * FRACUNIT,
         );
@@ -595,8 +595,8 @@ pub unsafe extern "C" fn A_BFGSpray(g: &mut GameState, mut mo: *mut mobj_t) {
             }
             P_DamageMobj(g.alias(), 
                 g.p_map.linetarget,
-                (*mo).target as *mut mobj_t,
-                (*mo).target as *mut mobj_t,
+                g.p_tick.mobj_ptr((*mo).target) as *mut mobj_t,
+                g.p_tick.mobj_ptr((*mo).target) as *mut mobj_t,
                 damage,
             );
         }

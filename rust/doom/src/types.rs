@@ -67,9 +67,11 @@ pub struct thinker_s {
     pub _links: [usize; 2],
     /// Set by `P_RemoveMobj`: the mobj is freed when `P_RunThinkers` reaches it (C: function == -1).
     pub removed: ::core::ffi::c_uint,
-    pub _pad: ::core::ffi::c_uint,
+    /// Index of this mobj in the arena `g.p_tick.mobjs` (see `MobjRef`).
+    pub id: ::core::ffi::c_uint,
 }
 pub type thinker_t = thinker_s;
+pub use crate::src::p_tick::MobjRef;
 #[derive(Copy, Clone)]
 #[repr(C, packed)]
 pub struct mapthing_t {
@@ -1294,13 +1296,13 @@ pub struct mobj_s {
     pub health: ::core::ffi::c_int,
     pub movedir: ::core::ffi::c_int,
     pub movecount: ::core::ffi::c_int,
-    pub target: *mut mobj_s,
+    pub target: MobjRef,
     pub reactiontime: ::core::ffi::c_int,
     pub threshold: ::core::ffi::c_int,
     pub player: *mut player_s,
     pub lastlook: ::core::ffi::c_int,
     pub spawnpoint: mapthing_t,
-    pub tracer: *mut mobj_s,
+    pub tracer: MobjRef,
 }
 #[derive(Copy, Clone)]
 #[repr(C)]

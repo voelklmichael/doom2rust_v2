@@ -73,7 +73,7 @@ pub unsafe extern "C" fn GetSectorAtNullAddress(g: &mut GameState) -> *mut secto
         soundtarget: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
         blockbox: [0; 4],
         soundorg: degenmobj_t {
-            thinker: thinker_s { _links: [0; 2], removed: 0, _pad: 0 },
+            thinker: thinker_s { _links: [0; 2], removed: 0, id: 0 },
             x: 0,
             y: 0,
             z: 0,
