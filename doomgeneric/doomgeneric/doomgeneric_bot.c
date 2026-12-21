@@ -1,0 +1,980 @@
+// Autopilot used to *generate* oracle input scripts (never part of the game).
+//
+// Linked into doomgeneric_bot (Makefile.bot) instead of a script reader: each
+// tic it looks at the live game state, decides which keys to hold and returns
+// the key events. Every event is also written to $DG_BOTOUT in the oracle
+// input-script format, so the run can be replayed by the normal headless
+// binary (the replay must give the same trace: that is what the oracle checks).
+//
+// The bot: new game E1M1 -> iddqd -> idclev <map> -> grid pathfinding over the
+// real sector geometry to touch every pickup, press switches / doors when
+// something is unreachable, then leave through the normal exit.
+//
+// Environment: DG_BOT_MAP=<ep><map> e.g. 11, 12 ... DG_BOTOUT, DG_BOTLOG (position trace)
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <stdint.h>
+
+#include "doomdef.h"
+#include "doomkeys.h"
+#include "doomstat.h"
+#include "d_player.h"
+#include "info.h"
+#include "p_local.h"
+#include "p_mobj.h"
+#include "p_spec.h"
+#include "r_state.h"
+#include "r_main.h"
+#include "m_fixed.h"
+
+extern thinker_t thinkercap;
+extern int leveltime;
+
+// ---------------------------------------------------------------- key output
+typedef struct { long tic; int pressed; int key; } ev_t;
+static ev_t q[4096]; static int qh, qt;
+static FILE *outf, *botlog;
+static int held[256];
+
+static const char *key_name(int k)
+{
+    static char b[8];
+    switch (k) {
+    case KEY_UPARROW: return "up"; case KEY_DOWNARROW: return "down";
+    case KEY_LEFTARROW: return "left"; case KEY_RIGHTARROW: return "right";
+    case KEY_FIRE: return "fire"; case KEY_USE: return "use";
+    case KEY_ENTER: return "enter"; case KEY_RSHIFT: return "shift";
+    case KEY_STRAFE_L: return "strafel"; case KEY_STRAFE_R: return "strafer";
+    }
+    if (k >= '0' && k <= 'z') { b[0] = k; b[1] = 0; return b; }
+    snprintf(b, sizeof b, "%d", k); return b;
+}
+
+static void emit(long tic, int pressed, int key)
+{
+    if (held[key] == pressed) return;
+    held[key] = pressed;
+    q[qt++ & 4095] = (ev_t){tic, pressed, key};
+    if (outf) fprintf(outf, "%ld %s %s\n", tic, pressed ? "down" : "up", key_name(key));
+}
+
+// scripted (future) events: menu, cheat typing
+static ev_t sched[256]; static int ns, si;
+static void sched_key(long tic, int key, int dur)
+{
+    sched[ns++] = (ev_t){tic, 1, key};
+    sched[ns++] = (ev_t){tic + dur, 0, key};
+}
+
+// ---------------------------------------------------------------- level data
+#define CS 8
+static int gx0, gy0, gw, gh;            // grid origin (map units) and size
+static unsigned char *blk, *nearw, *okc, *doorc, *softc, *solidc;
+static short *flr;
+static int *secg;                       // sector index at lattice points (spacing CS)
+static int sgw;
+static int *dist; static int *par;
+static int map_id = -1;
+static int dfront[512][4], dfn[512];
+static int *csecs; static short *samp; static unsigned char *ledge;
+static int *door_key;                   // per sector: -1 none, else key colour 0..2, 9 = keyless
+static short *cmin, *cfl; static int cur_lift_sec = -1, cur_lift_floor;
+static int *open_ceil; static unsigned char *remote_s, *lift_s; static int *lift_low; static unsigned char *lift_self;
+
+#define FI(x) ((x) >> 16)
+#define IDX(cx, cy) ((cy) * gw + (cx))
+
+static int manual_door(int s) { return s == 1 || (s >= 26 && s <= 28) || s == 31 || s == 32 || s == 33 || s == 34 || s == 117 || s == 118; }
+static int key_of(int s)
+{
+    switch (s) {
+    case 26: case 32: case 99: case 133: return 0;
+    case 27: case 34: case 136: case 137: return 1;
+    case 28: case 33: case 134: case 135: return 2;
+    }
+    return -1;
+}
+static int remote_door(int s)
+{
+    static const int r[] = {2,3,4,16,29,42,46,50,61,63,75,76,86,90,99,103,105,106,107,108,109,110,111,112,113,114,115,116,133,134,135,136,137};
+    for (unsigned i = 0; i < sizeof r / sizeof *r; i++) if (r[i] == s) return 1;
+    return 0;
+}
+static int lift_spec(int s) { return s == 10 || s == 21 || s == 62 || s == 88 || s == 120 || s == 121 || s == 122 || s == 123; }
+static int exit_normal(int s) { return s == 11 || s == 52; }
+static int exit_secret(int s) { return s == 51 || s == 124; }
+static int use_spec(int s)  // switch-type specials (S1/SR), excluding exits and doors
+{
+    static const int r[] = {46,24,47,7,9,14,15,18,20,21,23,29,33,41,42,43,45,49,50,55,60,61,62,63,64,66,67,68,69,70,71,78,99,101,102,103,111,112,113,114,115,116,118,122,123,127,131,132,133,134,135,136,137,138,139,140};
+    for (unsigned i = 0; i < sizeof r / sizeof *r; i++) if (r[i] == s) return 1;
+    return 0;
+}
+
+static void seg_dist_mark(unsigned char *m, line_t *l, double rad)
+{
+    double ax = FI(l->v1->x), ay = FI(l->v1->y), bx = FI(l->v2->x), by = FI(l->v2->y);
+    int c0 = (int)floor((fmin(ax, bx) - rad - gx0) / CS), c1 = (int)ceil((fmax(ax, bx) + rad - gx0) / CS);
+    int r0 = (int)floor((fmin(ay, by) - rad - gy0) / CS), r1 = (int)ceil((fmax(ay, by) + rad - gy0) / CS);
+    if (c0 < 0) c0 = 0; if (r0 < 0) r0 = 0; if (c1 >= gw) c1 = gw - 1; if (r1 >= gh) r1 = gh - 1;
+    double dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+    for (int cy = r0; cy <= r1; cy++)
+        for (int cx = c0; cx <= c1; cx++) {
+            double px = gx0 + cx * CS, py = gy0 + cy * CS;
+            double t = L2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / L2 : 0;
+            if (t < 0) t = 0; if (t > 1) t = 1;
+            double ex = ax + t * dx - px, ey = ay + t * dy - py;
+            if (ex * ex + ey * ey < rad * rad) m[IDX(cx, cy)] = 1;
+        }
+}
+
+static sector_t *sector_at(int x, int y) { return R_PointInSubsector(x << 16, y << 16)->sector; }
+
+static void level_init(void)
+{
+    free(blk); free(nearw); free(okc); free(doorc); free(softc); free(solidc); free(flr); free(secg); free(dist); free(par);
+    free(door_key); free(csecs); free(open_ceil); free(remote_s); free(lift_s);
+    int minx = 1 << 30, miny = 1 << 30, maxx = -(1 << 30), maxy = -(1 << 30);
+    for (int i = 0; i < numvertexes; i++) {
+        int x = FI(vertexes[i].x), y = FI(vertexes[i].y);
+        if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y;
+    }
+    gx0 = minx - 32; gy0 = miny - 32;
+    gw = (maxx - minx + 64) / CS + 2; gh = (maxy - miny + 64) / CS + 2;
+    size_t n = (size_t)gw * gh;
+    blk = calloc(n, 1); nearw = calloc(n, 1); okc = calloc(n, 1); doorc = calloc(n, 1); softc = calloc(n, 1); solidc = calloc(n, 1);
+    flr = calloc(n, sizeof(short)); dist = malloc(n * sizeof(int)); par = malloc(n * sizeof(int));
+    sgw = gw + 8; secg = malloc((size_t)sgw * (gh + 8) * sizeof(int));
+    for (int cy = -4; cy < gh + 4; cy++)
+        for (int cx = -4; cx < gw + 4; cx++) {
+            sector_t *s = sector_at(gx0 + cx * CS, gy0 + cy * CS);
+            secg[(cy + 4) * sgw + cx + 4] = s - sectors;
+        }
+    free(samp); samp = malloc(n * 5 * sizeof(short)); free(cmin); cmin = calloc(n, sizeof(short)); free(cfl); cfl = calloc(n, sizeof(short));
+    for (int cy = 0; cy < gh; cy++) for (int cx = 0; cx < gw; cx++) {
+        static const int ox[5] = {0, -15, 15, -15, 15}, oy[5] = {0, -15, -15, 15, 15};
+        for (int k = 0; k < 5; k++) samp[IDX(cx, cy) * 5 + k] = (short)(sector_at(gx0 + cx * CS + ox[k], gy0 + cy * CS + oy[k]) - sectors);
+    }
+    csecs = malloc(n * sizeof(int));
+    for (int cy = 0; cy < gh; cy++) for (int cx = 0; cx < gw; cx++) csecs[IDX(cx, cy)] = secg[(cy + 4) * sgw + cx + 4];
+    memset(dfn, 0, sizeof dfn);
+    free(ledge); ledge = calloc(n, 1);
+    { unsigned char *e = calloc(n, 1), *t = calloc(n, 1);
+      for (int cy = 1; cy < gh - 1; cy++) for (int cx = 1; cx < gw - 1; cx++) {
+          int c = IDX(cx, cy), fc = FI(sectors[csecs[c]].floorheight);
+          static const int d4[4][2] = {{1,0},{-1,0},{0,1},{0,-1}};
+          for (int k = 0; k < 4; k++) if (FI(sectors[csecs[IDX(cx + d4[k][0], cy + d4[k][1])]].floorheight) <= fc - 25) e[c] = 1;
+      }
+      for (int cy = 0; cy < gh; cy++) for (int cx = 0; cx < gw; cx++) if (e[IDX(cx, cy)])
+          for (int dx = -5; dx <= 5; dx++) { int x = cx + dx; if (x >= 0 && x < gw) t[IDX(x, cy)] = 1; }
+      for (int cy = 0; cy < gh; cy++) for (int cx = 0; cx < gw; cx++) if (t[IDX(cx, cy)])
+          for (int dy = -5; dy <= 5; dy++) { int y = cy + dy; if (y >= 0 && y < gh) ledge[IDX(cx, y)] = 1; }
+      free(e); free(t); }
+    door_key = malloc(numsectors * sizeof(int)); open_ceil = calloc(numsectors, sizeof(int));
+    remote_s = calloc(numsectors, 1); lift_s = calloc(numsectors, 1);
+    for (int i = 0; i < numsectors; i++) door_key[i] = -1;
+    for (int i = 0; i < numlines; i++) {
+        line_t *l = &lines[i];
+        if (!(l->flags & ML_TWOSIDED) || l->sidenum[1] == -1) {
+            seg_dist_mark(blk, l, 16.5); seg_dist_mark(nearw, l, 26);
+        } else if (l->flags & ML_BLOCKING) {
+            seg_dist_mark(blk, l, 16.5); seg_dist_mark(nearw, l, 26);
+        } else {
+            seg_dist_mark(nearw, l, 20);
+        }
+        if (manual_door(l->special) && l->backsector) {
+            int k = key_of(l->special);
+            door_key[l->backsector - sectors] = k < 0 ? 9 : k;
+            { int ds = l->backsector - sectors, fs = l->frontsector - sectors; if (ds < 512 && dfn[ds] < 4) dfront[ds][dfn[ds]++] = fs; }
+        }
+        if (l->special && l->tag) {
+            for (int s = 0; s < numsectors; s++) if (sectors[s].tag == l->tag) {
+                if (remote_door(l->special)) remote_s[s] = 1;
+                if (lift_spec(l->special)) lift_s[s] = 1;
+            }
+        }
+    }
+    free(lift_low); lift_low = calloc(numsectors, sizeof(int));
+    free(lift_self); lift_self = calloc(numsectors, 1);
+    for (int i = 0; i < numlines; i++) {
+        line_t *l = &lines[i];
+        if (l->special != 88 || !l->tag) continue;      // WR lift: crossing a border line of the lift pad lowers it
+        for (int s = 0; s < numsectors; s++)
+            if (lift_s[s] && sectors[s].tag == l->tag && (l->frontsector == &sectors[s] || l->backsector == &sectors[s])) lift_self[s] = 1;
+    }
+    for (int s = 0; s < numsectors; s++) {
+        if (!lift_s[s]) continue;
+        int low = 32767 << 16;
+        for (int j = 0; j < sectors[s].linecount; j++) {
+            line_t *l = sectors[s].lines[j];
+            sector_t *o = l->frontsector == &sectors[s] ? l->backsector : l->frontsector;
+            if (o && o->floorheight < low) low = o->floorheight;
+        }
+        lift_low[s] = low < sectors[s].floorheight ? low : sectors[s].floorheight;
+    }
+    for (int s = 0; s < numsectors; s++) {
+        if (door_key[s] < 0) continue;
+        int low = 32767 << 16;
+        for (int j = 0; j < sectors[s].linecount; j++) {
+            line_t *l = sectors[s].lines[j];
+            sector_t *o = l->frontsector == &sectors[s] ? l->backsector : l->frontsector;
+            if (o && o->ceilingheight < low) low = o->ceilingheight;
+        }
+        open_ceil[s] = low - (4 << 16);
+    }
+}
+
+static int have_key(int c) { player_t *p = &players[consoleplayer]; return p->cards[c] || p->cards[c + 3]; }
+
+static void rebuild(void)
+{
+    // static solid decorations / barrels block, live monsters are soft obstacles
+    memset(solidc, 0, (size_t)gw * gh); memset(softc, 0, (size_t)gw * gh);
+    for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next) {
+        if (t->function.acp1 != (actionf_p1)P_MobjThinker) continue;
+        mobj_t *m = (mobj_t *)t;
+        if (m == players[consoleplayer].mo || !(m->flags & MF_SOLID)) continue;
+        int r = FI(m->radius) + 15, mx = FI(m->x), my = FI(m->y);
+        unsigned char *dst = (m->flags & MF_COUNTKILL) ? softc : solidc;
+        if (m->type == MT_BARREL) dst = solidc;
+        for (int cy = (my - r - gy0) / CS; cy <= (my + r - gy0) / CS + 1; cy++)
+            for (int cx = (mx - r - gx0) / CS; cx <= (mx + r - gx0) / CS + 1; cx++)
+                if (cx >= 0 && cy >= 0 && cx < gw && cy < gh) {
+                    double ex = gx0 + cx * CS - mx, ey = gy0 + cy * CS - my;
+                    if (fabs(ex) < r && fabs(ey) < r) dst[IDX(cx, cy)] = 1;
+                }
+    }
+    static const int ox[5] = {0, -16, 16, -16, 16}, oy[5] = {0, -16, -16, 16, 16};
+    for (int cy = 0; cy < gh; cy++)
+        for (int cx = 0; cx < gw; cx++) {
+            int c = IDX(cx, cy);
+            okc[c] = 0; doorc[c] = 0;
+            int maxf = -32768 << 0, minc = 32767, isdoor = 0, bad = 0, lift = 0;
+            maxf = -32768;
+            for (int k = 0; k < 5; k++) {
+                int s = samp[c * 5 + k];
+                sector_t *sc = &sectors[s];
+                int f = FI(sc->floorheight), ce = FI(sc->ceilingheight);
+                if (door_key[s] >= 0 && ce - f < 56) {
+                    if (door_key[s] < 3 && !have_key(door_key[s])) bad = 1;
+                    isdoor = 1; ce = FI(open_ceil[s]);
+                }
+                if (lift_s[s]) { lift = 1; f = FI(lift_low[s]); }
+                if (f > maxf) maxf = f;
+                if (ce < minc) minc = ce;
+            }
+            flr[c] = (short)maxf; cmin[c] = (short)minc; cfl[c] = (short)FI(sectors[samp[c * 5]].floorheight);
+            if (blk[c] || bad || minc - maxf < 56) continue;
+            okc[c] = 1; doorc[c] = isdoor | (lift << 1);
+        }
+}
+
+// ---------------------------------------------------------------- Dijkstra
+typedef struct { int d, c; } hn_t;
+static hn_t *heap; static int hn, hcap;
+static void hpush(int d, int c)
+{
+    if (hn >= hcap) { hcap = hcap ? hcap * 2 : 1 << 16; heap = realloc(heap, hcap * sizeof *heap); }
+    int i = hn++;
+    while (i > 0 && heap[(i - 1) / 2].d > d) { heap[i] = heap[(i - 1) / 2]; i = (i - 1) / 2; }
+    heap[i] = (hn_t){d, c};
+}
+static hn_t hpop(void)
+{
+    hn_t r = heap[0], x = heap[--hn]; int i = 0;
+    for (;;) {
+        int ch = 2 * i + 1; if (ch >= hn) break;
+        if (ch + 1 < hn && heap[ch + 1].d < heap[ch].d) ch++;
+        if (heap[ch].d >= x.d) break;
+        heap[i] = heap[ch]; i = ch;
+    }
+    if (hn) heap[i] = x;
+    return r;
+}
+
+static unsigned char *tempblk; static long *tempexp;
+static int cell_of(int x, int y)
+{
+    int cx = (x - gx0 + CS / 2) / CS, cy = (y - gy0 + CS / 2) / CS;
+    if (cx < 0) cx = 0; if (cy < 0) cy = 0; if (cx >= gw) cx = gw - 1; if (cy >= gh) cy = gh - 1;
+    return IDX(cx, cy);
+}
+
+static int allow_drop, pass_mode;
+static void dijkstra(int start)
+{
+    { mobj_t *pm = players[consoleplayer].mo; sector_t *ps = pm->subsector->sector; int si = (int)(ps - sectors);
+      cur_lift_sec = (lift_s[si] && FI(ps->floorheight) - FI(lift_low[si]) > 8 && FI(pm->z) >= FI(ps->floorheight) - 8) ? si : -1; cur_lift_floor = FI(ps->floorheight); }
+    size_t n = (size_t)gw * gh;
+    for (size_t i = 0; i < n; i++) { dist[i] = 1 << 30; par[i] = -1; }
+    hn = 0; dist[start] = 0; hpush(0, start);
+    static const int dx[8] = {1, -1, 0, 0, 1, 1, -1, -1}, dy[8] = {0, 0, 1, -1, 1, -1, 1, -1};
+    while (hn) {
+        hn_t h = hpop(); int c = h.c;
+        if (h.d > dist[c]) continue;
+        int cx = c % gw, cy = c / gw;
+        for (int k = 0; k < 8; k++) {
+            int nx = cx + dx[k], ny = cy + dy[k];
+            if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
+            int nc = IDX(nx, ny);
+            if (!okc[nc] || (tempblk && tempblk[nc] && c != start)) continue;
+            if (k >= 4 && c != start && !(okc[IDX(cx + dx[k], cy)] && okc[IDX(cx, cy + dy[k])])) continue;
+            int fc = flr[c];
+            if (doorc[c] & 2) {
+                int ls = samp[c * 5];
+                if (lift_s[ls] && !lift_self[ls] && FI(sectors[ls].floorheight) - FI(lift_low[ls]) > 8) {
+                    fc = FI(sectors[ls].floorheight);
+                    if (!((doorc[nc] & 2) && samp[nc * 5] == ls) && cmin[nc] - fc < 56) continue;
+                }
+            }
+            int up = flr[nc] - fc;
+            if ((doorc[nc] & 2) && !(doorc[c] & 2)) { int ls = samp[nc * 5]; if (lift_s[ls] && !lift_self[ls] && FI(sectors[ls].floorheight) - FI(lift_low[ls]) > 8) up = FI(sectors[ls].floorheight) - fc; }
+            if (up > 24 && !((doorc[nc] | doorc[c]) & 2)) continue;
+            if (cfl[nc] - cfl[c] > 24 && !((doorc[nc] | doorc[c]) & 3)) continue;
+            { int sn = csecs[nc], sc = csecs[c];
+              if (sn != sc && sn < 512 && door_key[sn] >= 0 && FI(sectors[sn].ceilingheight - sectors[sn].floorheight) < 56) {
+                  int okf = 0; for (int q = 0; q < dfn[sn]; q++) if (dfront[sn][q] == sc) okf = 1;
+                  if (!okf) continue;
+              } }
+            if (up < -24 && !allow_drop && !((doorc[nc] | doorc[c]) & 2)) continue;
+            if (!allow_drop && !((doorc[nc] | doorc[c]) & 2) && FI(sectors[csecs[nc]].floorheight) < flr[nc] - 24) continue;
+            if (pass_mode == 0 && ledge[nc] && c != start) continue;
+            int cost = (ledge[nc] ? 30 : 0) + (k < 4 ? 10 : 14) + (nearw[nc] ? 6 : 0) + ((doorc[nc] & 1) ? 40 : 0) + (softc[nc] ? 25 : 0) + (solidc[nc] ? 300 : 0);
+            if (h.d + cost < dist[nc]) { dist[nc] = h.d + cost; par[nc] = c; hpush(dist[nc], nc); }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- goals
+typedef struct { int x, y, type; int done; int z; } item_t;
+static item_t items[600]; static int nitems;
+static unsigned char tried[2048];
+static unsigned char line_tried[8192];
+
+enum { G_NONE, G_ITEM, G_USE, G_EXIT_USE, G_EXIT_WALK, G_WALK };
+static int walking; static double walk_s0;
+static int walk_spec(int sp) { return sp && !use_spec(sp) && !exit_normal(sp) && !exit_secret(sp) && !manual_door(sp) && sp != 39 && sp != 97 && sp != 125 && sp != 126 && sp != 48; }
+static int plan_start = -1; static double dbg_tx, dbg_ty; static int dbg_j;
+static int lift_ahead = -1; static double lift_ahead_d; static int path_tx_flr;
+static int forced_line = -1, forced_lift = -1, forced_lift_f;
+static int forced_item = -1; static long forced_until, lift_cool;
+static int goal_kind = G_NONE, goal_idx = -1, goal_cell = -1;
+static double goal_fx, goal_fy;         // point to face / reach
+static long goal_since;
+static int use_count;
+
+static int enemies_total, kills_start;
+
+static void level_start_scan(void)
+{
+    nitems = 0; enemies_total = 0;
+    for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next) {
+        if (t->function.acp1 != (actionf_p1)P_MobjThinker) continue;
+        mobj_t *m = (mobj_t *)t;
+        if (m->flags & MF_COUNTKILL) enemies_total++;
+        if ((m->flags & MF_SPECIAL) && nitems < 600) items[nitems++] = (item_t){FI(m->x), FI(m->y), m->type, 0, FI(m->z)};
+    }
+    memset(line_tried, 0, sizeof line_tried);
+}
+
+// cell with minimal path distance within `rad` (max-norm) of point
+static int best_cell_near_z(double px, double py, int rad, int z)
+{
+    int best = -1, bd = 1 << 30;
+    int cx0 = (int)((px - rad - gx0) / CS), cx1 = (int)((px + rad - gx0) / CS) + 1;
+    int cy0 = (int)((py - rad - gy0) / CS), cy1 = (int)((py + rad - gy0) / CS) + 1;
+    for (int cy = cy0; cy <= cy1; cy++) for (int cx = cx0; cx <= cx1; cx++) {
+        if (cx < 0 || cy < 0 || cx >= gw || cy >= gh) continue;
+        double ex = gx0 + cx * CS - px, ey = gy0 + cy * CS - py;
+        if (fabs(ex) > rad || fabs(ey) > rad) continue;
+        int c = IDX(cx, cy);
+        if (z > -30000 && (flr[c] > z + 8 || flr[c] < z - 56)) continue;
+        if (okc[c] && dist[c] < bd) { bd = dist[c]; best = c; }
+    }
+    return best;
+}
+static int best_cell_near(double px, double py, int rad) { return best_cell_near_z(px, py, rad, -32768); }
+
+// standing cell in front of a line, ~24 units away, minimal path distance
+static int stand_cell_for_line(line_t *l, double *fx, double *fy)
+{
+    double ax = FI(l->v1->x), ay = FI(l->v1->y), bx = FI(l->v2->x), by = FI(l->v2->y);
+    double mx = (ax + bx) / 2, my = (ay + by) / 2, dx = bx - ax, dy = by - ay, len = sqrt(dx * dx + dy * dy);
+    if (len < 1) return -1;
+    double nx = dy / len, ny = -dx / len;       // front side normal
+    int best = -1, bd = 1 << 30;
+    for (int side = 0; side < 2; side++) {
+        if (side == 1 && l->sidenum[1] == -1) break;
+        double sx = side ? -nx : nx, sy = side ? -ny : ny;
+        for (double off = 20; off <= 44; off += 6)
+            for (double al = -0.5; al <= 0.5; al += 0.25) {
+                double px = mx + sx * off + dx / len * al * fmin(len, 40), py = my + sy * off + dy / len * al * fmin(len, 40);
+                int cx = (int)((px - gx0 + CS / 2) / CS), cy = (int)((py - gy0 + CS / 2) / CS);
+                if (cx < 0 || cy < 0 || cx >= gw || cy >= gh) continue;
+                int c = IDX(cx, cy);
+                if (okc[c] && dist[c] < bd) { bd = dist[c]; best = c; }
+            }
+    }
+    *fx = mx; *fy = my;
+    return best;
+}
+
+static long cur_tic;
+static int pick_cost;
+static int pick_goal(int stage)
+{
+    player_t *p = &players[consoleplayer]; mobj_t *mo = p->mo;
+    if (forced_line >= 0 && cur_tic >= forced_until) forced_line = -1;
+    if (stage == 0 && forced_line >= 0) {
+        line_t *fl = &lines[forced_line]; double tx, ty; int c = stand_cell_for_line(fl, &tx, &ty);
+        if (c >= 0 && dist[c] < (1 << 30)) { goal_kind = use_spec(fl->special) ? G_USE : G_WALK; walking = 0; goal_idx = forced_line; goal_cell = c; goal_fx = tx; goal_fy = ty; return 1; }
+    }
+    if (stage == 0 && forced_item >= 0) {
+        if (items[forced_item].done || cur_tic >= forced_until) forced_item = -1;
+        else {
+            int c = best_cell_near_z(items[forced_item].x, items[forced_item].y, 30, items[forced_item].z);
+            if (c >= 0) { goal_kind = G_ITEM; goal_idx = forced_item; goal_cell = c; goal_fx = items[forced_item].x; goal_fy = items[forced_item].y; return 1; }
+        }
+    }
+    // 1. nearest reachable untouched pickup
+    int best = -1, bd = 1 << 30, bc = -1;
+    for (int i = 0; i < nitems; i++) {
+        if (items[i].done || tried[i]) continue;
+        int c = best_cell_near_z(items[i].x, items[i].y, 30, items[i].z);
+        if (c >= 0 && dist[c] < bd) { bd = dist[c]; best = i; bc = c; }
+    }
+    pick_cost = bd;
+    if (stage == 0 && best >= 0) { goal_kind = G_ITEM; goal_idx = best; goal_cell = bc; goal_fx = items[best].x; goal_fy = items[best].y; return 1; }
+    // 2. anything unreachable left? then try switches / doors; otherwise exit
+    if (stage == 0) { goal_kind = G_NONE; return 0; }
+    int unreach = 0;
+    for (int i = 0; i < nitems; i++) if (!items[i].done && !tried[i]) unreach++;
+    (void)mo;
+    if (stage == 1 && unreach) {
+        int bl = -1; bd = 1 << 30; double fx = 0, fy = 0; int cell = -1;
+        for (int i = 0; i < numlines && i < 8192; i++) {
+            line_t *l = &lines[i];
+            if (line_tried[i] || !use_spec(l->special)) continue;
+            double tx, ty; int c = stand_cell_for_line(l, &tx, &ty);
+            if (c >= 0 && dist[c] < bd) { bd = dist[c]; bl = i; cell = c; fx = tx; fy = ty; }
+        }
+        if (bl >= 0) { goal_kind = G_USE; goal_idx = bl; goal_cell = cell; goal_fx = fx; goal_fy = fy; return 1; }
+        bd = 1 << 30;
+        for (int i = 0; i < numlines && i < 8192; i++) {
+            line_t *l = &lines[i];
+            if (line_tried[i] || !walk_spec(l->special)) continue;
+            double tx, ty; int c = stand_cell_for_line(l, &tx, &ty);
+            if (c >= 0 && dist[c] < bd) { bd = dist[c]; bl = i; cell = c; fx = tx; fy = ty; }
+        }
+        if (bl >= 0 && walk_spec(lines[bl].special)) { goal_kind = G_WALK; walking = 0; goal_idx = bl; goal_cell = cell; goal_fx = fx; goal_fy = fy; return 1; }
+    }
+    // 3. exit
+    if (stage == 1) { goal_kind = G_NONE; return 0; }
+    {
+        int bl = -1, kind = 0; bd = 1 << 30; double fx = 0, fy = 0; int cell = -1;
+        for (int i = 0; i < numlines && i < 8192; i++) {
+            line_t *l = &lines[i];
+            if (!exit_normal(l->special)) continue;
+            double tx, ty;
+            int c;
+            if (l->special == 11) c = stand_cell_for_line(l, &tx, &ty);
+            else { c = best_cell_near((FI(l->v1->x) + FI(l->v2->x)) / 2, (FI(l->v1->y) + FI(l->v2->y)) / 2, 24); tx = (FI(l->v1->x) + FI(l->v2->x)) / 2; ty = (FI(l->v1->y) + FI(l->v2->y)) / 2; }
+            if (c >= 0 && dist[c] < bd) { bd = dist[c]; bl = i; cell = c; fx = tx; fy = ty; kind = l->special == 11 ? G_EXIT_USE : G_EXIT_WALK; }
+        }
+        if (bl >= 0) { goal_kind = kind; goal_idx = bl; goal_cell = cell; goal_fx = fx; goal_fy = fy; return 1; }
+    }
+    goal_kind = G_NONE; return 0;
+}
+
+// ---------------------------------------------------------------- control
+#define BAM2DEG(a) ((double)(int32_t)(a) * 360.0 / 4294967296.0)
+static angle_t ang_to(double dx, double dy) { double a = atan2(dy, dx); if (a < 0) a += 2 * M_PI; return (angle_t)(uint32_t)(a / (2 * M_PI) * 4294967296.0); }
+static int turn_held, fwd_cnt;
+static long last_use_tic = -100, stuck_since;
+static double lastx, lasty; static long lastpos_tic;
+static int stuck_stage;
+static long wait_until, back_until, fire_until, fight_until; static mobj_t *fight_target;
+
+static long verb_from = -1;
+static int map_target = 11;
+static int phase;       // 0 menu, 1 wait level, 2 cheats, 3 wait clev, 4 play, 5 done
+static long phase_tic;
+static long done_tic;
+static int cheat_ok;
+static long next_plan, level_t0;
+
+static void release_all(long tic)
+{
+    emit(tic, 0, KEY_UPARROW); emit(tic, 0, KEY_LEFTARROW); emit(tic, 0, KEY_RIGHTARROW); emit(tic, 0, KEY_DOWNARROW);
+    emit(tic, 0, KEY_STRAFE_L); emit(tic, 0, KEY_STRAFE_R);
+    emit(tic, 0, KEY_RSHIFT); emit(tic, 0, KEY_USE); emit(tic, 0, KEY_FIRE);
+}
+
+static int los_clear(double x0, double y0, double x1, double y1)
+{
+    double d = hypot(x1 - x0, y1 - y0); int n = (int)(d / 4) + 1;
+    for (int i = 1; i <= n; i++) {
+        double t = (double)i / n;
+        int c = cell_of((int)(x0 + (x1 - x0) * t), (int)(y0 + (y1 - y0) * t));
+        if (!okc[c] || softc[c] || solidc[c]) return 0;
+        if (tempblk && tempblk[c]) return 0;
+        if (doorc[c] & 1) return 0;
+    }
+    return 1;
+}
+
+static void steer(long tic, double tx, double ty, int allow_run, int forward)
+{
+    mobj_t *mo = players[consoleplayer].mo;
+    double px = mo->x / 65536.0, py = mo->y / 65536.0;
+    double err = BAM2DEG(ang_to(tx - px, ty - py) - mo->angle);
+    int fastturn = (forced_item >= 0 && fabs(err) > 50 && turn_held >= 6);
+    double rate = turn_held < 6 ? 1.76 : (fastturn ? 7.03 : 3.52);
+    int turn = 0;
+    double db = rate * 0.75;
+    if (forward && allow_run && turn_held == 0 && !nearw[cell_of((int)px, (int)py)] && !ledge[cell_of((int)px, (int)py)]) db = 4.5;
+    if (forced_item >= 0 && forward) db = 10;
+    if (err > db) turn = 1; else if (err < -db) turn = -1;
+    int nw = nearw[cell_of((int)px, (int)py)] && forced_item < 0;
+    if (fabs(err) > (nw ? 9 : 20)) { allow_run = 0; forward = 0; }
+    if ((nw || ledge[cell_of((int)px, (int)py)]) && forced_item < 0) allow_run = 0;
+    emit(tic, turn > 0, KEY_LEFTARROW); emit(tic, turn < 0, KEY_RIGHTARROW);
+    turn_held = turn ? turn_held + 1 : 0;
+    fwd_cnt += forward;
+    emit(tic, forward, KEY_UPARROW);
+    emit(tic, (forward && allow_run && fabs(err) < (forced_item >= 0 ? 20 : 9) && (!turn || forced_item >= 0)) || (fastturn && turn), KEY_RSHIFT);
+}
+
+static int floor_clear(double ax, double ay, double bx, double by)
+{
+    double d = hypot(bx - ax, by - ay); int n = (int)(d / 6) + 1; int pf = FI(sector_at(ax, ay)->floorheight);
+    for (int i = 1; i <= n; i++) {
+        double t = (double)i / n; sector_t *sc = sector_at(ax + (bx - ax) * t, ay + (by - ay) * t); int f = FI(sc->floorheight);
+        if (abs(f - pf) > 24 && !lift_s[sc - sectors]) return 0;
+        pf = f;
+    }
+    return 1;
+}
+static int path_next(int from, int goal, double *tx, double *ty, int *steps)
+{
+    // walk back from goal to the cell adjacent to `from`; build list
+    static int pth[20000]; int n = 0;
+    for (int c = goal; c != -1 && n < 20000; c = par[c]) pth[n++] = c;
+    if (n < 2) return 0;
+    // pth[n-1] == from. choose farthest node within ~90 units with clear LOS
+    mobj_t *mo = players[consoleplayer].mo;
+    double px = mo->x / 65536.0, py = mo->y / 65536.0;
+    // nearest path node to the player (the tree is rooted at the plan-time start cell)
+    int j = n - 1; double bd = 1e18;
+    for (int i = n - 1; i >= 0 && i > n - 400; i--) {
+        double qx = gx0 + (pth[i] % gw) * CS, qy = gy0 + (pth[i] / gw) * CS; double d = hypot(qx - px, qy - py);
+        if (d < bd - 1) { bd = d; j = i; }
+    }
+    if (j == 0) return 0;
+    int pick = j - 1;
+    for (int i = j - 1; i >= 0 && i > j - 16; i--) {
+        double qx = gx0 + (pth[i] % gw) * CS, qy = gy0 + (pth[i] / gw) * CS;
+        if (hypot(qx - px, qy - py) > 100) break;
+        if (los_clear(px, py, qx, qy) && floor_clear(px, py, qx, qy)) pick = i;
+    }
+    for (int i = pick; i >= 0; i--) {   // never aim at a target closer than 28 units: heading flips wildly
+        double qx = gx0 + (pth[i] % gw) * CS, qy = gy0 + (pth[i] / gw) * CS;
+        pick = i;
+        if (hypot(qx - px, qy - py) >= 28) break;
+    }
+    lift_ahead = -1;
+    for (int i = j - 1; i >= 0 && i > j - 20; i--) {
+        int c = pth[i];
+        if (doorc[c] & 2) for (int k = 0; k < 5; k++) { int sc = samp[c * 5 + k]; if (lift_s[sc]) { lift_ahead = sc; lift_ahead_d = hypot(gx0 + (c % gw) * CS - px, gy0 + (c / gw) * CS - py); break; } }
+        if (lift_ahead >= 0) break;
+    }
+    path_tx_flr = flr[pth[j > 3 ? j - 3 : 0]];
+    *tx = gx0 + (pth[pick] % gw) * CS; *ty = gy0 + (pth[pick] / gw) * CS; *steps = n; dbg_tx = *tx; dbg_ty = *ty; dbg_j = j;
+    return 1;
+}
+
+static void plan_goal(long tic)
+{
+    mobj_t *mo = players[consoleplayer].mo;
+    rebuild();
+    int start = cell_of(FI(mo->x), FI(mo->y)); int actual_start = start;
+    // the cell under the player may be blocked by a solid thing / wall proximity: force it
+    okc[start] = 1;
+    { int any = 0, cx0 = start % gw, cy0 = start / gw;
+      for (int dy = -1; dy <= 1 && !any; dy++) for (int dx = -1; dx <= 1; dx++) if ((dx || dy) && okc[IDX(cx0 + dx, cy0 + dy)]) { any = 1; break; }
+      for (int r = 2; r <= 5 && !any; r++) {
+          int bd2 = 1 << 30, bc = -1;
+          for (int dy = -r; dy <= r; dy++) for (int dx = -r; dx <= r; dx++) {
+              int x = cx0 + dx, y = cy0 + dy; if (x < 0 || y < 0 || x >= gw || y >= gh) continue;
+              if (okc[IDX(x, y)] && dx * dx + dy * dy < bd2 && (dx || dy)) { bd2 = dx * dx + dy * dy; bc = IDX(x, y); }
+          }
+          if (bc >= 0) { start = bc; any = 1; }
+      } }
+    int ok0 = goal_kind, oi0 = goal_idx;
+    plan_start = (start != actual_start) ? start : -1;
+    {
+        { static int why_done; const char *w = getenv("DG_BOT_WHY");
+          if (w && !why_done && tic >= atol(w)) { why_done = 1;
+              for (int ps = 0; ps < 3; ps++) { pass_mode = ps ? 1 : 0; allow_drop = ps == 2; dijkstra(start);
+                  for (int i = 0; i < nitems; i++) if (!items[i].done) {
+                      int c = best_cell_near_z(items[i].x, items[i].y, 30, items[i].z);
+                      { int ic = cell_of(items[i].x, items[i].y); sector_t *isc = sector_at(items[i].x, items[i].y); if (ps == 0) fprintf(stderr, "whycell item %d ok=%d blk=%d flr=%d cmin=%d sec=%d f=%d c=%d solid=%d\n", i, okc[ic], blk[ic], flr[ic], cmin[ic], (int)(isc - sectors), FI(isc->floorheight), FI(isc->ceilingheight), solidc[ic]); }
+                      fprintf(stderr, "why pass%d item %d type=%d at %d,%d z=%d cell=%d dist=%d\n", ps, i, items[i].type, items[i].x, items[i].y, items[i].z, c, c >= 0 ? dist[c] : -1); } } } }
+        int got = 0;
+        static const int pm[3] = {0, 1, 1}, ad[3] = {0, 0, 1};
+        // items first: strict, then relaxed ledges, then allow drops
+        { int bestps = -1, bestcost = 1 << 30;
+          for (int ps = 0; ps < 3; ps++) {
+              pass_mode = pm[ps]; allow_drop = ad[ps]; dijkstra(start);
+              if (pick_goal(0)) { int cst = pick_cost + ps * 350 + (forced_item >= 0 || forced_line >= 0 ? -100000 : 0); if (cst < bestcost) { bestcost = cst; bestps = ps; } }
+              if (bestps == 0 && ps == 0 && pick_cost < 350) break;
+          }
+          if (bestps >= 0) { pass_mode = pm[bestps]; allow_drop = ad[bestps]; dijkstra(start); got = pick_goal(0); } }
+        // switches / walk triggers: no drops first, then with drops
+        for (int ps = 1; ps < 3 && !got; ps++) { pass_mode = pm[ps]; allow_drop = ad[ps]; dijkstra(start); got = pick_goal(1); }
+        // exit: no drops if possible
+        for (int ps = 1; ps < 3 && !got; ps++) { pass_mode = pm[ps]; allow_drop = ad[ps]; dijkstra(start); got = pick_goal(2); }
+        if (!got) goal_kind = G_NONE;
+    }
+    if (goal_kind != ok0 || goal_idx != oi0) { goal_since = tic; stuck_stage = 0; }
+    if (botlog) { fprintf(botlog, "# %ld goal kind=%d idx=%d cell=%d", tic, goal_kind, goal_idx, goal_cell); if (goal_kind == G_ITEM) fprintf(botlog, " item type=%d at %d,%d z=%d cellflr=%d", items[goal_idx].type, items[goal_idx].x, items[goal_idx].y, items[goal_idx].z, flr[goal_cell]); fprintf(botlog, "\n"); }
+    if (botlog && goal_kind == G_NONE) {
+        int reach = 0, un = 0, ex = 0; for (size_t i = 0; i < (size_t)gw * gh; i++) reach += dist[i] < (1 << 30);
+        for (int i = 0; i < nitems; i++) un += !items[i].done && !tried[i];
+        for (int i = 0; i < numlines; i++) if (exit_normal(lines[i].special)) ex++;
+        for (int k = 0; k < 8; k++) { static const int dx[8] = {1, -1, 0, 0, 1, 1, -1, -1}, dy[8] = {0, 0, 1, -1, 1, -1, 1, -1}; int nc = start + dx[k] + dy[k] * gw; fprintf(botlog, "#   nb%d ok=%d flr=%d door=%d temp=%d (me flr=%d)\n", k, okc[nc], flr[nc], doorc[nc], tempblk ? tempblk[nc] : -1, flr[start]); }
+        for (int i = 0; i < numlines && i < 8192; i++) { line_t *l = &lines[i]; if (!(walk_spec(l->special) || use_spec(l->special))) continue; double tx, ty; int c = stand_cell_for_line(l, &tx, &ty); fprintf(botlog, "#   cand line %d spec %d tried=%d cell=%d dist=%d\n", i, l->special, line_tried[i], c, c >= 0 ? dist[c] : -1); }
+        fprintf(botlog, "#   NONE: reachable cells=%d unvisited items=%d exits=%d start=%d ok=%d\n", reach, un, ex, start, okc[start]);
+    }
+}
+
+static long dump_at = -1;
+static void dump_grid(long tic, double px, double py)
+{
+    char fn[64]; snprintf(fn, sizeof fn, "grid_%ld.ppm", tic);
+    FILE *f = fopen(fn, "wb"); if (!f) return;
+    int Z = 3; fprintf(f, "P6\n%d %d\n255\n", gw * Z, gh * Z);
+    unsigned char *pth = calloc((size_t)gw * gh, 1);
+    for (int c = goal_cell, n = 0; c >= 0 && n < 20000; c = par[c], n++) pth[c] = 1;
+    int me = cell_of((int)px, (int)py);
+    for (int y = gh - 1; y >= 0; y--) for (int zy = 0; zy < Z; zy++) for (int x = 0; x < gw; x++) for (int zx = 0; zx < Z; zx++) {
+        int c = IDX(x, y); unsigned char r = 10, g = 10, b = 14;
+        if (okc[c]) { r = g = b = 60 + (nearw[c] ? 0 : 30); if (doorc[c] & 1) { r = 40; g = 160; b = 60; } if (doorc[c] & 2) { r = 40; g = 140; b = 160; } if (softc[c]) { r = 60; g = 60; b = 200; } }
+        else if (blk[c]) { r = 150; g = 30; b = 30; } else if (solidc[c]) { r = 200; g = 120; b = 30; }
+        else { r = 70; g = 40; b = 90; }
+        if (dist[c] < (1 << 30) && okc[c]) { g += 70; r = r > 20 ? r - 20 : r; }
+        if (pth[c]) { r = 0; g = 230; b = 230; }
+        if (c == goal_cell) { r = 255; g = 255; b = 0; }
+        if (c == me) { r = g = b = 255; }
+        fputc(r, f); fputc(g, f); fputc(b, f);
+    }
+    free(pth); fclose(f);
+    { int mcx = me % gw, mcy = me / gw;
+      for (int y = mcy + 8; y >= mcy - 8; y--) {
+        for (int x = mcx - 14; x <= mcx + 14; x++) {
+            if (x < 0 || y < 0 || x >= gw || y >= gh) { fputc(' ', stderr); continue; }
+            int c = IDX(x, y); char ch = '?';
+            if (c == me) ch = '@'; else if (blk[c]) ch = '#'; else if (solidc[c]) ch = 'S'; else if (!okc[c]) ch = 'x';
+            else if (doorc[c] & 2) ch = 'L'; else if (doorc[c] & 1) ch = 'D'; else ch = '.';
+            fputc(ch, stderr);
+        }
+        fputc(' ', stderr);
+        for (int x = mcx - 14; x <= mcx + 14; x++) {
+            if (x < 0 || y < 0 || x >= gw || y >= gh) { fputs("   ", stderr); continue; }
+            fprintf(stderr, "%3d", flr[IDX(x, y)]);
+        }
+        fputc('\n', stderr);
+      } }
+    fprintf(stderr, "dumped %s origin %d %d cell %d\n", fn, gx0, gy0, CS);
+}
+static void bot_play(long tic)
+{
+    cur_tic = tic;
+    player_t *p = &players[consoleplayer]; mobj_t *mo = p->mo;
+    if (gamestate != GS_LEVEL) {
+        if (phase == 4) { phase = 5; done_tic = tic; release_all(tic); }
+        return;
+    }
+    double px = mo->x / 65536.0, py = mo->y / 65536.0;
+    // touch detection
+    for (int i = 0; i < nitems; i++)
+        if (!items[i].done && fabs(items[i].x - px) < 34 && fabs(items[i].y - py) < 34 && items[i].z - FI(mo->z) <= 56 && items[i].z - FI(mo->z) >= -8) items[i].done = 1;
+    if (botlog && tic % 4 == 0) fprintf(botlog, "%ld %.1f %.1f %.1f\n", tic, px, py, BAM2DEG(mo->angle));
+
+    if (tempblk && tempexp) {
+        // expire temp blocks every 700 tics
+        static long last_clear; if (tic - last_clear > 700) { memset(tempblk, 0, (size_t)gw * gh); last_clear = tic; }
+    }
+    if (verb_from >= 0 && tic >= verb_from && botlog) fprintf(botlog, "V %ld %.0f %.0f ang=%.0f kind=%d idx=%d cell=%d me=%d dist=%d wait=%ld z=%d sf=%d sc=%d fwd=%d tgt=%.0f,%.0f j=%d l70=%d\n", tic, px, py, BAM2DEG(mo->angle), goal_kind, goal_idx, goal_cell, cell_of((int)px,(int)py), dist[cell_of((int)px,(int)py)], wait_until, FI(mo->z), FI(mo->subsector->sector->floorheight), FI(mo->subsector->sector->ceilingheight), fwd_cnt, dbg_tx, dbg_ty, dbg_j, numsectors > 70 ? FI(sectors[70].floorheight) : 0);
+    if (dump_at >= 0 && tic == dump_at) dump_grid(tic, px, py);
+    if (tic < wait_until) { emit(tic, 0, KEY_UPARROW); emit(tic, 0, KEY_RSHIFT); return; }
+    if (tic < fight_until && fight_target && fight_target->health > 0 && (fight_target->flags & MF_SHOOTABLE)) {
+        double fx = fight_target->x / 65536.0, fy = fight_target->y / 65536.0;
+        double err = BAM2DEG(ang_to(fx - px, fy - py) - mo->angle);
+        double rate = turn_held < 6 ? 1.76 : 3.52; int turn = 0;
+        if (err > rate * 0.6) turn = 1; else if (err < -rate * 0.6) turn = -1;
+        emit(tic, turn > 0, KEY_LEFTARROW); emit(tic, turn < 0, KEY_RIGHTARROW); turn_held = turn ? turn_held + 1 : 0;
+        emit(tic, 0, KEY_UPARROW); emit(tic, 0, KEY_RSHIFT); emit(tic, 0, KEY_DOWNARROW); emit(tic, 0, KEY_STRAFE_L); emit(tic, 0, KEY_STRAFE_R);
+        emit(tic, fabs(err) < 5, KEY_FIRE);
+        return;
+    }
+    emit(tic, 0, KEY_FIRE);
+    if (tic < fire_until) { emit(tic, 1, KEY_FIRE); emit(tic, 0, KEY_UPARROW); emit(tic, 0, KEY_RSHIFT); emit(tic, 0, KEY_LEFTARROW); emit(tic, 0, KEY_RIGHTARROW); return; }
+    emit(tic, 0, KEY_FIRE);
+    if (tic < back_until) { emit(tic, 0, KEY_UPARROW); emit(tic, 0, KEY_RSHIFT); emit(tic, 1, KEY_DOWNARROW); emit(tic, 0, KEY_LEFTARROW); emit(tic, 0, KEY_RIGHTARROW); return; }
+    emit(tic, 0, KEY_DOWNARROW);
+    if (goal_kind == G_NONE || tic >= next_plan) { plan_goal(tic); next_plan = tic + (forced_item >= 0 ? 40 : 105); }
+    if (goal_kind == G_NONE) { release_all(tic); return; }
+
+    // goal completion
+    if (forced_line >= 0 && forced_lift >= 0 && sectors[forced_lift].floorheight < forced_lift_f - (8 << 16)) {
+        forced_line = -1; forced_lift = -1; line_tried[goal_idx < 8192 ? goal_idx : 0] = 1; walking = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + 1; return;
+    }
+    if (goal_kind == G_ITEM && items[goal_idx].done) { goal_kind = G_NONE; next_plan = 0; return; }
+    static int pg_kind = -1, pg_idx = -1; static long pg_tic; static double pg_best;
+    { mobj_t *pm = players[consoleplayer].mo; double pd = hypot(goal_fx - pm->x / 65536.0, goal_fy - pm->y / 65536.0);
+      if (pg_kind != goal_kind || pg_idx != goal_idx) { pg_kind = goal_kind; pg_idx = goal_idx; pg_tic = tic; pg_best = pd; }
+      else if (pd < pg_best - 24) { pg_best = pd; pg_tic = tic; } }
+    if (tic - goal_since > 2500 || (goal_kind == G_ITEM && tic - pg_tic > 700 && tic - goal_since > 700)) {      // give up on this goal
+        if (goal_kind == G_ITEM) tried[goal_idx] = 1;
+        else if (goal_kind == G_USE || goal_kind == G_WALK) { line_tried[goal_idx] = 1; walking = 0; }
+        if (botlog) fprintf(botlog, "# %ld goal timeout kind=%d idx=%d\n", tic, goal_kind, goal_idx);
+        goal_kind = G_NONE; next_plan = 0; return;
+    }
+
+    int me = cell_of((int)px, (int)py);
+    double gcx = gx0 + (goal_cell % gw) * CS, gcy = gy0 + (goal_cell / gw) * CS;
+    int at_goal = hypot(gcx - px, gcy - py) < 14;
+    if (goal_kind == G_ITEM) at_goal = 0;           // items complete by touching
+    if (goal_kind == G_EXIT_WALK && hypot(goal_fx - px, goal_fy - py) < 10) at_goal = 1;
+    if (!at_goal && (goal_kind == G_USE || goal_kind == G_EXIT_USE) && hypot(gcx - px, gcy - py) < 14) at_goal = 1;
+
+    if (at_goal && (goal_kind == G_USE || goal_kind == G_EXIT_USE)) {
+        // face the line and press use
+        emit(tic, 0, KEY_UPARROW); emit(tic, 0, KEY_RSHIFT);
+        double err = BAM2DEG(ang_to(goal_fx - px, goal_fy - py) - mo->angle);
+        double rate = turn_held < 6 ? 1.76 : 3.52; int turn = 0;
+        if (err > rate * 0.75) turn = 1; else if (err < -rate * 0.75) turn = -1;
+        emit(tic, turn > 0, KEY_LEFTARROW); emit(tic, turn < 0, KEY_RIGHTARROW); turn_held = turn ? turn_held + 1 : 0;
+        if (!turn) {
+            int shoot = goal_kind == G_USE && (lines[goal_idx].special == 46 || lines[goal_idx].special == 24 || lines[goal_idx].special == 47);
+            if (shoot && !(use_count >= 5)) {      // gun trigger: fire in short bursts
+                if (tic - last_use_tic > 16) { emit(tic, 1, KEY_FIRE); last_use_tic = tic; use_count++; }
+                else if (tic - last_use_tic >= 3) emit(tic, 0, KEY_FIRE);
+                if (use_count >= 5 && tic - last_use_tic > 16) { forced_line = -1; line_tried[goal_idx] = 1; use_count = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + 70; }
+            } else if (shoot) { forced_line = -1; line_tried[goal_idx] = 1; use_count = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + 70; }
+            else if (tic - last_use_tic > 12) {
+                emit(tic, 1, KEY_USE); last_use_tic = tic; use_count++;
+                if (use_count >= 3) {
+                    forced_line = -1; line_tried[goal_idx] = 1; use_count = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + (forced_item >= 0 ? 2 : 70);
+                }
+            } else if (tic - last_use_tic >= 2) emit(tic, 0, KEY_USE);
+        }
+        return;
+    }
+    if (!at_goal && goal_kind == G_WALK && hypot(gcx - px, gcy - py) < 14) at_goal = 1;
+    if (goal_kind == G_WALK && (at_goal || walking)) {
+        line_t *l = &lines[goal_idx];
+        double ax = FI(l->v1->x), ay = FI(l->v1->y), dx = FI(l->v2->x) - ax, dy = FI(l->v2->y) - ay, len = sqrt(dx * dx + dy * dy);
+        double nx = dy / len, ny = -dx / len, mx = goal_fx, my = goal_fy;
+        double side = (px - mx) * nx + (py - my) * ny;
+        if (!walking) { walking = 1; walk_s0 = side >= 0 ? 1 : -1; }
+        if (walk_s0 * side < -10) { forced_line = -1; line_tried[goal_idx] = 1; walking = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + 2; return; }
+        steer(tic, mx - walk_s0 * nx * 30, my - walk_s0 * ny * 30, 0, 1);
+        return;
+    }
+    if (at_goal && goal_kind == G_EXIT_WALK) { goal_kind = G_NONE; return; }
+    emit(tic, 0, KEY_USE);
+
+    // path following
+    double tx, ty; int steps;
+    int target = goal_cell;
+    if (plan_start >= 0 && plan_start != me && cell_of((int)px, (int)py) != plan_start && hypot(gx0 + (plan_start % gw) * CS - px, gy0 + (plan_start / gw) * CS - py) < 48) {
+        steer(tic, gx0 + (plan_start % gw) * CS, gy0 + (plan_start / gw) * CS, 0, 1);
+        goto stuckchk;
+    }
+    if (goal_kind == G_ITEM && hypot(goal_fx - px, goal_fy - py) < 40 && los_clear(px, py, goal_fx, goal_fy)) { steer(tic, goal_fx, goal_fy, 0, 1); }
+    else if (dist[me] < (1 << 30) || me == cell_of((int)px, (int)py)) {
+        if (!path_next(me, target, &tx, &ty, &steps)) {
+            // in last cell: head for the goal point
+            steer(tic, goal_kind == G_EXIT_WALK ? goal_fx : gcx, goal_kind == G_EXIT_WALK ? goal_fy : gcy, 0, 1);
+        } else {
+            if (goal_kind == G_ITEM && lift_ahead >= 0 && lift_ahead_d < 90 && !lift_self[lift_ahead] && tic > lift_cool
+                && sectors[lift_ahead].floorheight - lift_low[lift_ahead] > (8 << 16) && FI(sectors[lift_ahead].floorheight) > FI(mo->z) + 24) {
+                int tl = -1;
+                for (int i = 0; i < numlines && i < 8192; i++) if (lift_spec(lines[i].special) && lines[i].tag == sectors[lift_ahead].tag) { tl = i; break; }
+                if (tl >= 0) {
+                    double fx, fy; int c = stand_cell_for_line(&lines[tl], &fx, &fy);
+                    if (c >= 0) {
+                        forced_item = goal_idx; forced_until = tic + 1500; lift_cool = tic + 400;
+                        line_tried[tl] = 0; goal_kind = use_spec(lines[tl].special) ? G_USE : G_WALK; goal_idx = tl; goal_cell = c; goal_fx = fx; goal_fy = fy; walking = 0; use_count = 0;
+                        forced_line = tl; forced_lift = lift_ahead; forced_lift_f = sectors[lift_ahead].floorheight; goal_since = tic; next_plan = 0;
+                        if (botlog) fprintf(botlog, "# %ld lift %d raised: triggering line %d (item %d forced)\n", tic, lift_ahead, tl, forced_item);
+                        return;
+                    }
+                }
+            }
+            // door ahead and closed -> open it, wait
+            int wait_door = 0;
+            for (int s = 0; s < 6; s++) {
+                double dxn = cos(mo->angle * 2 * M_PI / 4294967296.0), dyn = sin(mo->angle * 2 * M_PI / 4294967296.0);
+                int c = cell_of((int)(px + dxn * (16 + s * 8)), (int)(py + dyn * (16 + s * 8)));
+                if (doorc[c] & 1) {
+                    sector_t *sc = sector_at((int)(px + dxn * (16 + s * 8)), (int)(py + dyn * (16 + s * 8)));
+                    if (FI(sc->ceilingheight - sc->floorheight) < 56) wait_door = 1;
+                }
+            }
+            if (wait_door) {
+                if (tic - last_use_tic > 40) { emit(tic, 1, KEY_USE); last_use_tic = tic; }
+                else if (tic - last_use_tic >= 2) emit(tic, 0, KEY_USE);
+                steer(tic, tx, ty, 0, 0);
+            } else {
+                steer(tic, tx, ty, 1, 1);
+            }
+        }
+    }
+    stuckchk:
+    // stuck detection
+    { static long lift_on_since = -1;
+      if (lift_s[csecs[cell_of((int)px, (int)py)]]) {
+          if (lift_on_since < 0) lift_on_since = tic;
+          if (tic - lift_on_since < 160) { lastx = px; lasty = py; lastpos_tic = tic; fwd_cnt = 0; }
+      } else lift_on_since = -1; }
+    if (tic - lastpos_tic >= 20) {
+        double moved = hypot(px - lastx, py - lasty);
+        if (moved < 6 && fwd_cnt >= 14 && tic >= wait_until + 20) {
+            stuck_stage++;
+            if (botlog) {
+                fprintf(botlog, "# %ld stuck stage %d at %.0f %.0f ang=%.0f goal=%d/%d\n", tic, stuck_stage, px, py, BAM2DEG(mo->angle), goal_kind, goal_idx);
+                for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next) {
+                    if (t->function.acp1 != (actionf_p1)P_MobjThinker) continue;
+                    mobj_t *m = (mobj_t *)t; if (m == mo) continue;
+                    if (fabs(FI(m->x) - px) < 70 && fabs(FI(m->y) - py) < 70) fprintf(botlog, "#   mobj type=%d at %d,%d flags=%x health=%d\n", m->type, FI(m->x), FI(m->y), m->flags, m->health);
+                }
+                double dxn = cos(mo->angle * 2 * M_PI / 4294967296.0), dyn = sin(mo->angle * 2 * M_PI / 4294967296.0);
+                for (int dd = 12; dd <= 60; dd += 16) {
+                    sector_t *sc = sector_at((int)(px + dxn * dd), (int)(py + dyn * dd)); int c = cell_of((int)(px + dxn * dd), (int)(py + dyn * dd));
+                    fprintf(botlog, "#   +%d sec=%d f=%d c=%d ok=%d door=%d blk=%d solid=%d soft=%d key=%d\n", dd, (int)(sc - sectors), FI(sc->floorheight), FI(sc->ceilingheight), okc[c], doorc[c], blk[c], solidc[c], softc[c], door_key[sc - sectors]);
+                }
+            }
+            if (!tempblk) { tempblk = calloc((size_t)gw * gh, 1); tempexp = calloc(1, sizeof(long)); }
+            if (stuck_stage >= 2) {
+                double dxn = cos(mo->angle * 2 * M_PI / 4294967296.0), dyn = sin(mo->angle * 2 * M_PI / 4294967296.0);
+                int c = cell_of((int)(px + dxn * 22), (int)(py + dyn * 22));
+                tempblk[c] = 1;
+                if (stuck_stage >= 4) { goal_kind = G_NONE; next_plan = 0; }
+            }
+            { mobj_t *best = NULL; double bd = 120;
+              for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next) {
+                  if (t->function.acp1 != (actionf_p1)P_MobjThinker) continue;
+                  mobj_t *m = (mobj_t *)t; if (m == mo || !(m->flags & MF_SHOOTABLE) || m->health <= 0) continue;
+                  double d = hypot(FI(m->x) - px, FI(m->y) - py);
+                  if (d < bd) { bd = d; best = m; }
+              }
+              if (best) { fight_target = best; fight_until = tic + 200; if (botlog) fprintf(botlog, "# %ld fighting type=%d\n", tic, best->type); }
+              else if (stuck_stage >= 2) { fire_until = tic + 14; back_until = tic + 24; } }
+            emit(tic, 1, KEY_USE); last_use_tic = tic;
+        }
+        lastx = px; lasty = py; lastpos_tic = tic; fwd_cnt = 0;
+    }
+}
+
+// ---------------------------------------------------------------- driver
+static long last_tic = -1;
+static ev_t *rep; static int nrep, irep; static long rep_until = -1;
+static void load_replay(const char *path, long until)
+{
+    FILE *f = fopen(path, "r"); if (!f) { perror(path); exit(1); }
+    char line[128], d[16], k[32]; long t; rep = malloc(sizeof(ev_t) * 200000);
+    while (fgets(line, sizeof line, f)) {
+        if (sscanf(line, "%ld %15s %31s", &t, d, k) != 3 || t >= until) continue;
+        int key = k[1] ? (!strcmp(k, "up") ? KEY_UPARROW : !strcmp(k, "down") ? KEY_DOWNARROW : !strcmp(k, "left") ? KEY_LEFTARROW :
+                  !strcmp(k, "right") ? KEY_RIGHTARROW : !strcmp(k, "fire") ? KEY_FIRE : !strcmp(k, "use") ? KEY_USE :
+                  !strcmp(k, "enter") ? KEY_ENTER : !strcmp(k, "shift") ? KEY_RSHIFT : atoi(k)) : k[0];
+        rep[nrep++] = (ev_t){t, !strcmp(d, "down"), key};
+    }
+    fclose(f); rep_until = until;
+}
+
+int Bot_Done(void) { return phase == 5 && 0; }
+int Bot_Finished(long tic) { return phase == 5 && tic > done_tic + 220; }
+
+static void typestr(long t, const char *s)
+{
+    for (; *s; s++) { sched_key(t, *s, 2); t += 4; }
+    phase_tic = t;
+}
+
+static void bot_tick(long tic)
+{
+    if (!outf) {
+        const char *o = getenv("DG_BOTOUT"); if (o) outf = fopen(o, "w");
+        const char *l = getenv("DG_BOTLOG"); if (l) botlog = fopen(l, "w");
+        const char *m = getenv("DG_BOT_MAP"); if (m) map_target = atoi(m);
+        sched_key(40, KEY_ENTER, 2); sched_key(60, KEY_ENTER, 2); sched_key(80, KEY_ENTER, 2); sched_key(100, KEY_ENTER, 2);
+        phase = 0;
+        const char *rp = getenv("DG_BOT_REPLAY"); const char *rf = getenv("DG_BOT_FROM");
+        if (rp && rf) { load_replay(rp, atol(rf)); phase = 8; ns = si = 0; }
+        const char *du = getenv("DG_BOT_DUMP"); if (du) dump_at = atol(du);
+        const char *vb = getenv("DG_BOT_VERB"); if (vb) verb_from = atol(vb);
+    }
+    if (phase == 8) {
+        while (irep < nrep && rep[irep].tic <= tic) { emit(rep[irep].tic, rep[irep].pressed, rep[irep].key); irep++; }
+        if (tic >= rep_until) phase = 4;
+    }
+    while (si < ns && sched[si].tic <= tic) { emit(tic, sched[si].pressed, sched[si].key); si++; }
+    switch (phase) {
+    case 0:     // new game started: go to the target map first (idclev resets cheats)
+        if (tic > 110 && gamestate == GS_LEVEL && leveltime >= 5) {
+            if (map_target == 11) { typestr(tic + 2, "iddqdidkfa"); phase = 7; }
+            else {
+                char b[16]; snprintf(b, sizeof b, "idclev%d%d", map_target / 10, map_target % 10);
+                typestr(tic + 2, b); phase = 3;
+            }
+        }
+        break;
+    case 3:
+        if (tic > phase_tic + 10 && gamestate == GS_LEVEL && leveltime >= 5 && gameepisode == map_target / 10 && gamemap == map_target % 10) {
+            typestr(tic + 2, "iddqdidkfa"); phase = 7;
+        }
+        break;
+    case 7:
+        if (tic > phase_tic + 6) { phase = 4; level_t0 = tic; }
+        break;
+    }
+    if (phase == 4) {
+        static int inited;
+        if (!inited) {
+            // first play tic: scan the level
+            level_init(); level_start_scan(); inited = 1; next_plan = 0; goal_kind = G_NONE; lastpos_tic = tic;
+            if (getenv("DG_BOT_PROBE")) {
+                int x0, x1, y, st; sscanf(getenv("DG_BOT_PROBE"), "%d,%d,%d,%d", &x0, &x1, &y, &st);
+                rebuild();
+                for (int x = x0; x <= x1; x += st) {
+                    sector_t *sc = sector_at(x, y); int c = cell_of(x, y);
+                    fprintf(stderr, "probe x=%d y=%d sec=%d f=%d c=%d | cell ok=%d blk=%d solid=%d near=%d flr=%d ledge=%d door=%d\n", x, y, (int)(sc - sectors), FI(sc->floorheight), FI(sc->ceilingheight), okc[c], blk[c], solidc[c], nearw[c], flr[c], ledge[c], doorc[c]);
+                }
+            }
+            fprintf(stderr, "bot: E%dM%d grid %dx%d items=%d enemies=%d\n", gameepisode, gamemap, gw, gh, nitems, enemies_total);
+        }
+        bot_play(tic);
+    }
+}
+
+int Bot_GetKey(long now_tic, int *pressed, unsigned char *key)
+{
+    if (now_tic != last_tic) { last_tic = now_tic; bot_tick(now_tic); }
+    if (qh != qt) { ev_t e = q[qh++ & 4095]; *pressed = e.pressed; *key = (unsigned char)e.key; return 1; }
+    return 0;
+}
+
+void Bot_Summary(void)
+{
+    int got = 0; for (int i = 0; i < nitems; i++) got += items[i].done;
+    player_t *p = &players[consoleplayer];
+    fprintf(stderr, "bot: phase=%d done_tic=%ld items %d/%d kills=%d/%d secrets=%d health=%d\n", phase, done_tic, got, nitems, p->killcount, enemies_total, p->secretcount, p->health);
+    for (int i = 0; i < nitems; i++) if (!items[i].done) fprintf(stderr, "  missed item type=%d at %d,%d\n", items[i].type, items[i].x, items[i].y);
+    if (outf) fclose(outf);
+    if (botlog) fclose(botlog);
+}

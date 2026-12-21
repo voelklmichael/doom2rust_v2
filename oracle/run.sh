@@ -8,6 +8,7 @@
 #          (options menu, help screens, automap, HUD toggles, quit prompt),
 #          generated ones (oracle/gen.py): "levels" (all 9 maps), "cheats", "finale" (E1M8 boss to
 #          episode end), "monsters" (noclip tours killing monsters), "saveload2"; see oracle/README.md
+#          "e1m1_clear" (godmode bot run: all 52 pickups, exit; see oracle/BOT.md), "e1m2_clear" (E1M2, 104 of 106 pickups, exit)
 #
 # Each scenario oracle/<s>.txt (input script) runs for oracle/<s>.tics tics and
 # the per-frame trace (frame hash + reduced game-state hash) is compared by sha256
@@ -23,7 +24,7 @@ cd "$(dirname "$0")/.."
 root=$PWD
 set_=${1:?quick|full}
 mode=${2:-c}
-case $set_ in quick) scenarios="quick";; full) scenarios="full saveload weapons demos ui levels cheats finale monsters saveload2";; *) echo "quick|full" >&2; exit 2;; esac
+case $set_ in quick) scenarios="quick";; full) scenarios="full saveload weapons demos ui levels cheats finale monsters saveload2 e1m1_clear e1m2_clear";; *) echo "quick|full" >&2; exit 2;; esac
 scenarios=${SCEN:-$scenarios}   # SCEN="levels cheats": run only these scenarios of the set
 wad=${DG_WAD:-$HOME/Downloads/Doom1.WAD}
 [ -f "$wad" ] || wad=/run/user/1000/doc/2d83d3b0/Downloads/Doom1.WAD

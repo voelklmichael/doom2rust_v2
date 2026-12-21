@@ -127,9 +127,18 @@ static void load_pending(void)
     }
 }
 
+#ifdef DG_BOT
+int Bot_GetKey(long now_tic, int *pressed, unsigned char *key);
+int Bot_Finished(long tic);
+void Bot_Summary(void);
+#endif
+
 int DG_GetKey(int *pressed, unsigned char *key)
 {
     long now_tic = D_GetMakeTic();
+#ifdef DG_BOT
+    { int p; int r = Bot_GetKey(now_tic, &p, key); *pressed = p; return r; }
+#endif
     if (!s_have_pending || s_pending_tic > now_tic)
         return 0;
     *pressed = s_pending_pressed;
@@ -202,8 +211,15 @@ int main(int argc, char **argv)
     }
 
     doomgeneric_Create(argc, argv);
-    while (gametic < max_tics)
+    while (gametic < max_tics) {
         doomgeneric_Tick();
+#ifdef DG_BOT
+        if (Bot_Finished(gametic)) break;
+#endif
+    }
+#ifdef DG_BOT
+    Bot_Summary();
+#endif
 
     if (s_trace)
         fclose(s_trace);
