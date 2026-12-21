@@ -1,3 +1,4 @@
+use crate::types::SegRef;
 use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::LineRef;
 use crate::types::*;
@@ -64,7 +65,7 @@ pub unsafe extern "C" fn P_InterceptVector2(
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ffi::c_int) -> boolean {
-    let mut seg: *mut seg_t = ::core::ptr::null_mut::<seg_t>();
+    let mut seg: SegRef = SegRef::NONE;
     let mut line: LineRef = LineRef::NONE;
     let mut s1: ::core::ffi::c_int = 0;
     let mut s2: ::core::ffi::c_int = 0;
@@ -89,9 +90,9 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
     }
     sub = SubsectorRef(num as i64);
     count = sub.get(&g.p_setup).numlines as ::core::ffi::c_int;
-    seg = (g.p_setup.segs.as_ptr() as *mut seg_t).offset(sub.get(&g.p_setup).firstline as isize) as *mut seg_t;
+    seg = SegRef::of(&g.p_setup, (g.p_setup.segs.as_ptr() as *mut seg_t).offset(sub.get(&g.p_setup).firstline as isize) as *mut seg_t);
     while count != 0 {
-        line = (*seg).linedef;
+        line = seg.get(&g.p_setup).linedef;
         if !(line.get(&g.p_setup).validcount == g.r_main.validcount) {
             line.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
             v1 = line.get(&g.p_setup).v1;
@@ -112,8 +113,8 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
                     if line.get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED == 0 {
                         return false_0 as boolean;
                     }
-                    front = (*seg).frontsector;
-                    back = (*seg).backsector;
+                    front = seg.get(&g.p_setup).frontsector;
+                    back = seg.get(&g.p_setup).backsector;
                     if !(front.get(&g.p_setup).floorheight == back.get(&g.p_setup).floorheight
                         && front.get(&g.p_setup).ceilingheight == back.get(&g.p_setup).ceilingheight)
                     {
@@ -150,7 +151,7 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
                 }
             }
         }
-        seg = seg.offset(1);
+        seg = SegRef(seg.0 + 1);
         count -= 1;
     }
     return true_0 as boolean;

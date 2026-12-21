@@ -120,16 +120,16 @@ pub unsafe fn R_ClearClipSegs(g: &mut GameState) {
     g.r_bsp.solidsegs[1 as ::core::ffi::c_int as usize].last = 0x7fffffff as ::core::ffi::c_int;
     g.r_bsp.newend = (&raw mut g.r_bsp.solidsegs as *mut cliprange_t).offset(2 as ::core::ffi::c_int as isize);
 }
-pub unsafe fn R_AddLine(g: &mut GameState, mut line: *mut seg_t) {
+pub unsafe fn R_AddLine(g: &mut GameState, line: SegRef) {
     let mut x1: ::core::ffi::c_int = 0;
     let mut x2: ::core::ffi::c_int = 0;
     let mut angle1: angle_t = 0;
     let mut angle2: angle_t = 0;
     let mut span: angle_t = 0;
     let mut tspan: angle_t = 0;
-    g.r_bsp.curline = SegRef::of(&g.p_setup, line);
-    angle1 = R_PointToAngle(g, (*(*line).v1.ptr(&g.p_setup)).x, (*(*line).v1.ptr(&g.p_setup)).y);
-    angle2 = R_PointToAngle(g, (*(*line).v2.ptr(&g.p_setup)).x, (*(*line).v2.ptr(&g.p_setup)).y);
+    g.r_bsp.curline = line;
+    angle1 = R_PointToAngle(g, (*line.get(&g.p_setup).v1.ptr(&g.p_setup)).x, (*line.get(&g.p_setup).v1.ptr(&g.p_setup)).y);
+    angle2 = R_PointToAngle(g, (*line.get(&g.p_setup).v2.ptr(&g.p_setup)).x, (*line.get(&g.p_setup).v2.ptr(&g.p_setup)).y);
     span = angle1.wrapping_sub(angle2);
     if span >= ANG180 {
         return;
@@ -160,7 +160,7 @@ pub unsafe fn R_AddLine(g: &mut GameState, mut line: *mut seg_t) {
     if x1 == x2 {
         return;
     }
-    g.r_bsp.backsector = (*line).backsector;
+    g.r_bsp.backsector = line.get(&g.p_setup).backsector;
     if !g.r_bsp.backsector.is_none() {
         if !(g.r_bsp.backsector.get(&g.p_setup).ceilingheight <= g.r_bsp.frontsector.get(&g.p_setup).floorheight
             || g.r_bsp.backsector.get(&g.p_setup).floorheight >= g.r_bsp.frontsector.get(&g.p_setup).ceilingheight)
@@ -264,7 +264,7 @@ pub unsafe fn R_CheckBBox(g: &mut GameState, mut bspcoord: *mut fixed_t) -> bool
 }
 pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
     let mut count: ::core::ffi::c_int = 0;
-    let mut line: *mut seg_t = ::core::ptr::null_mut::<seg_t>();
+    let mut line: SegRef = SegRef::NONE;
     let mut sub: SubsectorRef = SubsectorRef::NONE;
     if num >= g.p_setup.numsubsectors {
         { let __a0 = &::std::format!("R_Subsector: ss {} with numss = {}", num, g.p_setup.numsubsectors); I_Error(g, __a0); };
@@ -273,7 +273,7 @@ pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
     sub = SubsectorRef(num as i64);
     g.r_bsp.frontsector = sub.get(&g.p_setup).sector;
     count = sub.get(&g.p_setup).numlines as ::core::ffi::c_int;
-    line = (g.p_setup.segs.as_ptr() as *mut seg_t).offset(sub.get(&g.p_setup).firstline as isize) as *mut seg_t;
+    line = SegRef::of(&g.p_setup, (g.p_setup.segs.as_ptr() as *mut seg_t).offset(sub.get(&g.p_setup).firstline as isize) as *mut seg_t);
     if g.r_bsp.frontsector.get(&g.p_setup).floorheight < g.r_main.viewz {
         g.r_plane.floorplane = { let __a0 = g.r_bsp.frontsector.get(&g.p_setup).floorheight; let __a1 = g.r_bsp.frontsector.get(&g.p_setup).floorpic as ::core::ffi::c_int; let __a2 = g.r_bsp.frontsector.get(&g.p_setup).lightlevel as ::core::ffi::c_int; R_FindPlane(g, __a0, __a1, __a2) };
     } else {
@@ -294,7 +294,7 @@ pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
             break;
         }
         R_AddLine(g, line);
-        line = line.offset(1);
+        line = SegRef(line.0 + 1);
     }
 }
 pub unsafe fn R_RenderBSPNode(g: &mut GameState, mut bspnum: ::core::ffi::c_int) {

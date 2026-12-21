@@ -1,3 +1,4 @@
+use crate::types::SegRef;
 use crate::types::{VertexRef, LineRef, SideRef, SubsectorRef, SectorRef};
 use crate::src::p_setup::PSetupState;
 use crate::src::d_loop::{NetUpdate};
@@ -87,7 +88,7 @@ pub unsafe fn R_PointOnSide(
 pub unsafe fn R_PointOnSegSide(ps: &PSetupState,
     mut x: fixed_t,
     mut y: fixed_t,
-    mut line: *mut seg_t,
+    line: SegRef,
 ) -> ::core::ffi::c_int {
     let mut lx: fixed_t = 0;
     let mut ly: fixed_t = 0;
@@ -97,10 +98,10 @@ pub unsafe fn R_PointOnSegSide(ps: &PSetupState,
     let mut dy: fixed_t = 0;
     let mut left: fixed_t = 0;
     let mut right: fixed_t = 0;
-    lx = (*(*line).v1.ptr(&(*ps))).x;
-    ly = (*(*line).v1.ptr(&(*ps))).y;
-    ldx = (*(*line).v2.ptr(&(*ps))).x - lx;
-    ldy = (*(*line).v2.ptr(&(*ps))).y - ly;
+    lx = (*line.get(ps).v1.ptr(&(*ps))).x;
+    ly = (*line.get(ps).v1.ptr(&(*ps))).y;
+    ldx = (*line.get(ps).v2.ptr(&(*ps))).x - lx;
+    ldy = (*line.get(ps).v2.ptr(&(*ps))).y - ly;
     if ldx == 0 {
         if x <= lx {
             return (ldy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
