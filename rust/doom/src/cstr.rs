@@ -1,7 +1,6 @@
 #![forbid(unsafe_code)]
 //! Pure-Rust replacements for the libc string functions (C locale semantics).
 //! Temporary: these disappear as C-string consumers are converted to &str/String.
-use ::core::ffi::{c_char, c_int};
 
 
 
@@ -12,17 +11,17 @@ use ::core::ffi::{c_char, c_int};
 
 
 
-pub fn toupper(c: c_int) -> c_int {
-    if (b'a' as c_int..=b'z' as c_int).contains(&c) { c - 32 } else { c }
+pub fn toupper(c: i32) -> i32 {
+    if (b'a' as i32..=b'z' as i32).contains(&c) { c - 32 } else { c }
 }
 
 
 
 /// `atoi` for a Rust string: optional whitespace and sign, then decimal digits (saturating like strtol).
-pub fn atoi_str(s: &str) -> c_int {
+pub fn atoi_str(s: &str) -> i32 {
     let b = s.as_bytes();
     let mut i = 0;
-    while i < b.len() && isspace(b[i] as c_int) {
+    while i < b.len() && isspace(b[i] as i32) {
         i += 1;
     }
     let neg = i < b.len() && b[i] == b'-';
@@ -34,15 +33,15 @@ pub fn atoi_str(s: &str) -> c_int {
         acc = acc.saturating_mul(10).saturating_add((b[i] - b'0') as i64);
         i += 1;
     }
-    (if neg { -acc } else { acc }) as c_int
+    (if neg { -acc } else { acc }) as i32
 }
-pub fn isspace(c: c_int) -> bool {
+pub fn isspace(c: i32) -> bool {
     matches!(c, 0x20 | 0x09..=0x0d)
 }
 
 // ---- minimal sscanf/strtod replacements used by the config code ----
 fn skip_ws(b: &[u8], mut i: usize) -> usize {
-    while i < b.len() && isspace(b[i] as c_int) {
+    while i < b.len() && isspace(b[i] as i32) {
         i += 1;
     }
     i
@@ -119,7 +118,7 @@ pub fn trunc(s: &str, n: usize) -> &str {
 }
 
 /// Name stored in an 8 byte, possibly unterminated lump/texture name field (valid UTF-8 prefix up to the first NUL).
-pub fn name8(n: &[c_char; 8]) -> &'static str {
+pub fn name8(n: &[i8; 8]) -> &'static str {
     let b: Vec<u8> = n.iter().map(|&c| c as u8).take_while(|&c| c != 0).collect();
     let s = match ::core::str::from_utf8(&b) {
         Ok(s) => s,

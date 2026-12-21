@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 use crate::types::*;
 pub fn D_GameMissionString(mission: GameMission_t) -> &'static str {
-    match mission as ::core::ffi::c_uint {
+    match mission {
         0 => {
             return "doom";
         }
@@ -46,80 +46,80 @@ impl DModeState {
     C2RustUnnamed_37c25b23 {
         mission: pack_chex,
         mode: shareware,
-        episode: 1 as ::core::ffi::c_int,
-        map: 5 as ::core::ffi::c_int,
+        episode: 1,
+        map: 5,
     },
     C2RustUnnamed_37c25b23 {
         mission: doom,
         mode: shareware,
-        episode: 1 as ::core::ffi::c_int,
-        map: 9 as ::core::ffi::c_int,
+        episode: 1,
+        map: 9,
     },
     C2RustUnnamed_37c25b23 {
         mission: doom,
         mode: registered,
-        episode: 3 as ::core::ffi::c_int,
-        map: 9 as ::core::ffi::c_int,
+        episode: 3,
+        map: 9,
     },
     C2RustUnnamed_37c25b23 {
         mission: doom,
         mode: retail,
-        episode: 4 as ::core::ffi::c_int,
-        map: 9 as ::core::ffi::c_int,
+        episode: 4,
+        map: 9,
     },
     C2RustUnnamed_37c25b23 {
         mission: doom2,
         mode: commercial,
-        episode: 1 as ::core::ffi::c_int,
-        map: 32 as ::core::ffi::c_int,
+        episode: 1,
+        map: 32,
     },
     C2RustUnnamed_37c25b23 {
         mission: pack_tnt,
         mode: commercial,
-        episode: 1 as ::core::ffi::c_int,
-        map: 32 as ::core::ffi::c_int,
+        episode: 1,
+        map: 32,
     },
     C2RustUnnamed_37c25b23 {
         mission: pack_plut,
         mode: commercial,
-        episode: 1 as ::core::ffi::c_int,
-        map: 32 as ::core::ffi::c_int,
+        episode: 1,
+        map: 32,
     },
     C2RustUnnamed_37c25b23 {
         mission: pack_hacx,
         mode: commercial,
-        episode: 1 as ::core::ffi::c_int,
-        map: 32 as ::core::ffi::c_int,
+        episode: 1,
+        map: 32,
     },
     C2RustUnnamed_37c25b23 {
         mission: heretic,
         mode: shareware,
-        episode: 1 as ::core::ffi::c_int,
-        map: 9 as ::core::ffi::c_int,
+        episode: 1,
+        map: 9,
     },
     C2RustUnnamed_37c25b23 {
         mission: heretic,
         mode: registered,
-        episode: 3 as ::core::ffi::c_int,
-        map: 9 as ::core::ffi::c_int,
+        episode: 3,
+        map: 9,
     },
     C2RustUnnamed_37c25b23 {
         mission: heretic,
         mode: retail,
-        episode: 5 as ::core::ffi::c_int,
-        map: 9 as ::core::ffi::c_int,
+        episode: 5,
+        map: 9,
     },
     C2RustUnnamed_37c25b23 {
         mission: hexen,
         mode: commercial,
-        episode: 1 as ::core::ffi::c_int,
-        map: 60 as ::core::ffi::c_int,
+        episode: 1,
+        map: 60,
     },
     C2RustUnnamed_37c25b23 {
         mission: strife,
         mode: commercial,
-        episode: 1 as ::core::ffi::c_int,
-        map: 34 as ::core::ffi::c_int,
+        episode: 1,
+        map: 34,
     },
 ],
             valid_versions: [

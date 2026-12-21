@@ -136,9 +136,9 @@ pub fn P_InitThinkers(g: &mut GameState) {
     g.p_tick.mobj_gen = (g.p_tick.mobj_gen + 1) & 0xff;
 }
 /// Allocates a zeroed mobj in the arena (not yet in the thinker list; see `P_AddThinker`).
-pub fn P_NewMobj(g: &mut GameState, _tag: ::core::ffi::c_int) -> MobjRef {
+pub fn P_NewMobj(g: &mut GameState, _tag: i32) -> MobjRef {
     let mut b: Box<mobj_t> = Box::new(crate::src::p_mobj::mobj_zero());
-    b.thinker.id = (g.p_tick.mobj_gen << 24) | g.p_tick.mobjs.len() as ::core::ffi::c_uint;
+    b.thinker.id = (g.p_tick.mobj_gen << 24) | g.p_tick.mobjs.len() as u32;
     let r = MobjRef(b.thinker.id as u64 + 1);
     g.p_tick.mobjs.push(MobjEntry { mobj: b });
     r
@@ -155,7 +155,7 @@ pub fn P_AddThinker(g: &mut GameState, mobj: MobjRef) {
 /// Adds a zero-initialised special (the caller fills in the fields) at the end of the thinker list and
 /// returns a pointer to its heap data, which stays valid until `P_RunThinkers` frees it after
 /// `P_RemoveSpecial`.
-pub fn P_AddSpecial<T: Special>(g: &mut GameState, _tag: ::core::ffi::c_int) -> SpecialRef {
+pub fn P_AddSpecial<T: Special>(g: &mut GameState, _tag: i32) -> SpecialRef {
     let b: Box<T> = Box::new(T::default());
     g.p_tick.next_serial += 1;
     let serial = g.p_tick.next_serial;
@@ -260,18 +260,18 @@ pub fn P_RunThinkers(g: &mut GameState) {
     g.p_tick.thinkers.retain(|t| !matches!(t.kind, Thinker::None));
 }
 pub fn P_Ticker(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
+    let mut i: i32 = 0;
     if g.g_game.paused != 0 {
         return;
     }
     if g.g_game.netgame == 0
         && g.m_menu.menuactive != 0
         && g.g_game.demoplayback == 0
-        && g.g_game.players[g.g_game.consoleplayer as usize].viewz != 1 as ::core::ffi::c_int
+        && g.g_game.players[g.g_game.consoleplayer as usize].viewz != 1
     {
         return;
     }
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < MAXPLAYERS {
         if g.g_game.playeringame[i as usize] != 0 {
             P_PlayerThink(g, PlayerRef::from_index(i as i64));
@@ -285,7 +285,7 @@ pub fn P_Ticker(g: &mut GameState) {
 }
 
 pub struct PTickState {
-    pub leveltime: ::core::ffi::c_int,
+    pub leveltime: i32,
     pub thinkers: Vec<ThinkerSlot>,
     pub mobjs: Vec<MobjEntry>,
     pub prev_mobjs: Vec<MobjEntry>,

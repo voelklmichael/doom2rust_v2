@@ -2,13 +2,13 @@
 use crate::types::*;
 use crate::src::game::{GameState};
 pub fn R_InitSkyMap(g: &mut GameState) {
-    g.r_sky.skytexturemid = 100 as ::core::ffi::c_int * FRACUNIT;
+    g.r_sky.skytexturemid = 100 * FRACUNIT;
 }
 
 pub struct RSkyState {
-    pub skyflatnum: ::core::ffi::c_int,
-    pub skytexture: ::core::ffi::c_int,
-    pub skytexturemid: ::core::ffi::c_int,
+    pub skyflatnum: i32,
+    pub skytexture: i32,
+    pub skytexturemid: i32,
 }
 impl RSkyState {
     pub const fn new() -> Self {

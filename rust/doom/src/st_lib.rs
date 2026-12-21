@@ -36,7 +36,7 @@ pub enum StFont {
     Arms(usize),
     Faces,
 }
-pub fn st_val(g: &GameState, v: StVal) -> ::core::ffi::c_int {
+pub fn st_val(g: &GameState, v: StVal) -> i32 {
     let plr = &g.g_game.players[g.st_stuff.plyr];
     match v {
         StVal::Ammo(i) => if i < 4 { plr.ammo[i] } else { g.st_stuff.largeammo },
@@ -46,8 +46,8 @@ pub fn st_val(g: &GameState, v: StVal) -> ::core::ffi::c_int {
         StVal::FragsCount => g.st_stuff.st_fragscount,
         StVal::FaceIndex => g.st_stuff.st_faceindex,
         StVal::KeyBox(i) => g.st_stuff.keyboxes[i],
-        StVal::WeaponOwned(i) => plr.weaponowned[i] as ::core::ffi::c_int,
-        StVal::NotDeathmatch => g.st_stuff.st_notdeathmatch as ::core::ffi::c_int,
+        StVal::WeaponOwned(i) => plr.weaponowned[i] as i32,
+        StVal::NotDeathmatch => g.st_stuff.st_notdeathmatch as i32,
     }
 }
 pub fn st_on(g: &GameState, o: StOn) -> bool {
@@ -69,14 +69,14 @@ pub fn st_font(g: &GameState, f: StFont) -> &[PatchH] {
 
 #[derive(Clone, Copy)]
 pub struct st_number_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub width: ::core::ffi::c_int,
-    pub oldnum: ::core::ffi::c_int,
+    pub x: i32,
+    pub y: i32,
+    pub width: i32,
+    pub oldnum: i32,
     pub num: StVal,
     pub on: StOn,
     pub p: StFont,
-    pub data: ::core::ffi::c_int,
+    pub data: i32,
 }
 impl st_number_t {
     pub const fn new() -> Self {
@@ -95,13 +95,13 @@ impl st_percent_t {
 }
 #[derive(Clone, Copy)]
 pub struct st_multicon_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub oldinum: ::core::ffi::c_int,
+    pub x: i32,
+    pub y: i32,
+    pub oldinum: i32,
     pub inum: StVal,
     pub on: StOn,
     pub p: StFont,
-    pub data: ::core::ffi::c_int,
+    pub data: i32,
 }
 impl st_multicon_t {
     pub const fn new() -> Self {
@@ -110,13 +110,13 @@ impl st_multicon_t {
 }
 #[derive(Clone, Copy)]
 pub struct st_binicon_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
+    pub x: i32,
+    pub y: i32,
     pub oldval: boolean,
     pub val: StVal,
     pub on: StOn,
     pub p: PatchH,
-    pub data: ::core::ffi::c_int,
+    pub data: i32,
 }
 impl st_binicon_t {
     pub const fn new() -> Self {
@@ -127,7 +127,7 @@ impl st_binicon_t {
 pub fn STlib_init(g: &mut GameState) {
     g.st_lib.sttminus = W_Patch(g, "STTMINUS");
 }
-pub fn STlib_initNum(n: &mut st_number_t, x: ::core::ffi::c_int, y: ::core::ffi::c_int, pl: StFont, num: StVal, on: StOn, width: ::core::ffi::c_int) {
+pub fn STlib_initNum(n: &mut st_number_t, x: i32, y: i32, pl: StFont, num: StVal, on: StOn, width: i32) {
     n.x = x;
     n.y = y;
     n.oldnum = 0;
@@ -138,12 +138,12 @@ pub fn STlib_initNum(n: &mut st_number_t, x: ::core::ffi::c_int, y: ::core::ffi:
 }
 /// Widgets are `Copy`: callers copy a widget out of `g`, call this, and store the result back.
 pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t, _refresh: boolean) -> st_number_t {
-    let mut numdigits: ::core::ffi::c_int = n.width;
+    let mut numdigits: i32 = n.width;
     let value = st_val(g, n.num);
-    let mut num: ::core::ffi::c_int = value;
+    let mut num: i32 = value;
     let font0 = st_font(g, n.p)[0];
-    let w: ::core::ffi::c_int = patch_width(g, font0);
-    let h: ::core::ffi::c_int = patch_height(g, font0);
+    let w: i32 = patch_width(g, font0);
+    let h: i32 = patch_height(g, font0);
     n.oldnum = value;
     let neg = num < 0;
     if neg {
@@ -189,18 +189,18 @@ pub fn STlib_updateNum(g: &mut GameState, n: st_number_t, refresh: boolean) -> s
     }
     n
 }
-pub fn STlib_initPercent(p: &mut st_percent_t, x: ::core::ffi::c_int, y: ::core::ffi::c_int, pl: StFont, num: StVal, on: StOn, percent: PatchH) {
+pub fn STlib_initPercent(p: &mut st_percent_t, x: i32, y: i32, pl: StFont, num: StVal, on: StOn, percent: PatchH) {
     STlib_initNum(&mut p.n, x, y, pl, num, on, 3);
     p.p = percent;
 }
-pub fn STlib_updatePercent(g: &mut GameState, mut per: st_percent_t, refresh: ::core::ffi::c_int) -> st_percent_t {
+pub fn STlib_updatePercent(g: &mut GameState, mut per: st_percent_t, refresh: i32) -> st_percent_t {
     if refresh != 0 && st_on(g, per.n.on) {
         V_DrawPatch(g, per.n.x, per.n.y, per.p);
     }
     per.n = STlib_updateNum(g, per.n, refresh as boolean);
     per
 }
-pub fn STlib_initMultIcon(i: &mut st_multicon_t, x: ::core::ffi::c_int, y: ::core::ffi::c_int, il: StFont, inum: StVal, on: StOn) {
+pub fn STlib_initMultIcon(i: &mut st_multicon_t, x: i32, y: i32, il: StFont, inum: StVal, on: StOn) {
     i.x = x;
     i.y = y;
     i.oldinum = -1;
@@ -228,7 +228,7 @@ pub fn STlib_updateMultIcon(g: &mut GameState, mut mi: st_multicon_t, refresh: b
     }
     mi
 }
-pub fn STlib_initBinIcon(b: &mut st_binicon_t, x: ::core::ffi::c_int, y: ::core::ffi::c_int, i: PatchH, val: StVal, on: StOn) {
+pub fn STlib_initBinIcon(b: &mut st_binicon_t, x: i32, y: i32, i: PatchH, val: StVal, on: StOn) {
     b.x = x;
     b.y = y;
     b.oldval = false_0 as boolean;

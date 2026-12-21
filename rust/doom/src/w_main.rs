@@ -6,8 +6,8 @@ use crate::src::w_wad::{W_AddFile};
 use crate::src::game::{GameState};
 pub fn W_ParseCommandLine(g: &mut GameState) -> boolean {
     let mut modifiedgame: boolean = false_0 as boolean;
-    let mut p: ::core::ffi::c_int = 0;
-    p = M_CheckParmWithArgs(g, "-file", 1 as ::core::ffi::c_int);
+    let mut p: i32 = 0;
+    p = M_CheckParmWithArgs(g, "-file", 1);
     if p != 0 {
         modifiedgame = true_0 as boolean;
         loop {

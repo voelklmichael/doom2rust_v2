@@ -16,8 +16,8 @@ pub fn D_PopEvent(g: &mut GameState) -> Option<event_t> {
 
 pub struct DEventState {
     pub events: [event_t; 64],
-    pub eventhead: ::core::ffi::c_int,
-    pub eventtail: ::core::ffi::c_int,
+    pub eventhead: i32,
+    pub eventtail: i32,
 }
 impl DEventState {
     pub const fn new() -> Self {

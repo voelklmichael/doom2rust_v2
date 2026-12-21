@@ -8,15 +8,15 @@ use crate::src::w_wad::{W_LumpData, W_ReleaseLumpNum};
 use crate::src::game::{GameState};
 pub fn R_InitPlanes() {}
 pub fn R_MapPlane(g: &mut GameState, 
-    y: ::core::ffi::c_int,
-    x1: ::core::ffi::c_int,
-    x2: ::core::ffi::c_int,
+    y: i32,
+    x1: i32,
+    x2: i32,
 ) {
     let mut angle: angle_t = 0;
     let mut distance: fixed_t = 0;
     let mut length: fixed_t = 0;
-    let mut index: ::core::ffi::c_uint = 0;
-    if x2 < x1 || x1 < 0 as ::core::ffi::c_int || x2 >= g.r_draw.viewwidth || y > g.r_draw.viewheight {
+    let mut index: u32 = 0;
+    if x2 < x1 || x1 < 0 || x2 >= g.r_draw.viewwidth || y > g.r_draw.viewheight {
         I_Error(g, &::std::format!("R_MapPlane: {}, {} at {}", x1, x2, y));
     }
     if g.r_plane.planeheight != g.r_plane.cachedheight[y as usize] {
@@ -39,9 +39,9 @@ pub fn R_MapPlane(g: &mut GameState,
     if g.r_main.fixedcolormap != CM_NULL {
         g.r_draw.ds_colormap = g.r_main.fixedcolormap;
     } else {
-        index = (distance >> LIGHTZSHIFT) as ::core::ffi::c_uint;
-        if index >= MAXLIGHTZ as ::core::ffi::c_uint {
-            index = (MAXLIGHTZ - 1 as ::core::ffi::c_int) as ::core::ffi::c_uint;
+        index = (distance >> LIGHTZSHIFT) as u32;
+        if index >= MAXLIGHTZ as u32 {
+            index = (MAXLIGHTZ - 1) as u32;
         }
         g.r_draw.ds_colormap = g.r_plane.planezlight[index as usize];
     }
@@ -51,12 +51,12 @@ pub fn R_MapPlane(g: &mut GameState,
     g.r_main.spanfunc.expect("non-null function pointer")(g);
 }
 pub fn R_ClearPlanes(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
+    let mut i: i32 = 0;
     let mut angle: angle_t = 0;
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < g.r_draw.viewwidth {
-        g.r_plane.floorclip[i as usize] = g.r_draw.viewheight as ::core::ffi::c_short;
-        g.r_plane.ceilingclip[i as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;
+        g.r_plane.floorclip[i as usize] = g.r_draw.viewheight as i16;
+        g.r_plane.ceilingclip[i as usize] = -1 as i16;
         i += 1;
     }
     g.r_plane.lastvisplane = 0;
@@ -66,7 +66,7 @@ pub fn R_ClearPlanes(g: &mut GameState) {
     g.r_plane.basexscale = FixedDiv(g.tables.finesine[2048 + (angle) as usize], g.r_main.centerxfrac);
     g.r_plane.baseyscale = -FixedDiv(g.tables.finesine[angle as usize], g.r_main.centerxfrac);
 }
-pub fn R_FindPlane(g: &mut GameState, mut height: fixed_t, picnum: ::core::ffi::c_int, mut lightlevel: ::core::ffi::c_int) -> usize {
+pub fn R_FindPlane(g: &mut GameState, mut height: fixed_t, picnum: i32, mut lightlevel: i32) -> usize {
     if picnum == g.r_sky.skyflatnum {
         height = 0;
         lightlevel = 0;
@@ -96,7 +96,7 @@ pub fn R_FindPlane(g: &mut GameState, mut height: fixed_t, picnum: ::core::ffi::
     p.top[1..321].fill(0xff);
     check
 }
-pub fn R_CheckPlane(g: &mut GameState, mut pl: usize, start: ::core::ffi::c_int, stop: ::core::ffi::c_int) -> usize {
+pub fn R_CheckPlane(g: &mut GameState, mut pl: usize, start: i32, stop: i32) -> usize {
     let (intrl, unionl) = if start < g.r_plane.visplanes[pl].minx { (g.r_plane.visplanes[pl].minx, start) } else { (start, g.r_plane.visplanes[pl].minx) };
     let (intrh, unionh) = if stop > g.r_plane.visplanes[pl].maxx { (g.r_plane.visplanes[pl].maxx, stop) } else { (stop, g.r_plane.visplanes[pl].maxx) };
     let mut x = intrl;
@@ -129,18 +129,18 @@ pub fn R_CheckPlane(g: &mut GameState, mut pl: usize, start: ::core::ffi::c_int,
     pl
 }
 pub fn R_MakeSpans(g: &mut GameState, 
-    x: ::core::ffi::c_int,
-    mut t1: ::core::ffi::c_int,
-    mut b1: ::core::ffi::c_int,
-    mut t2: ::core::ffi::c_int,
-    mut b2: ::core::ffi::c_int,
+    x: i32,
+    mut t1: i32,
+    mut b1: i32,
+    mut t2: i32,
+    mut b2: i32,
 ) {
     while t1 < t2 && t1 <= b1 {
-        { let __a1 = g.r_plane.spanstart[t1 as usize]; R_MapPlane(g, t1, __a1, x - 1 as ::core::ffi::c_int); };
+        { let __a1 = g.r_plane.spanstart[t1 as usize]; R_MapPlane(g, t1, __a1, x - 1); };
         t1 += 1;
     }
     while b1 > b2 && b1 >= t1 {
-        { let __a1 = g.r_plane.spanstart[b1 as usize]; R_MapPlane(g, b1, __a1, x - 1 as ::core::ffi::c_int); };
+        { let __a1 = g.r_plane.spanstart[b1 as usize]; R_MapPlane(g, b1, __a1, x - 1); };
         b1 -= 1;
     }
     while t2 < t1 && t2 <= b2 {
@@ -175,10 +175,10 @@ pub fn R_DrawPlanes(g: &mut GameState) {
             g.r_draw.dc_colormap = 0;
             g.r_draw.dc_texturemid = g.r_sky.skytexturemid as fixed_t;
             for x in minx..=maxx {
-                g.r_draw.dc_yl = g.r_plane.visplanes[pli].top[(x + 1) as usize] as ::core::ffi::c_int;
-                g.r_draw.dc_yh = g.r_plane.visplanes[pli].bottom[(x + 1) as usize] as ::core::ffi::c_int;
+                g.r_draw.dc_yl = g.r_plane.visplanes[pli].top[(x + 1) as usize] as i32;
+                g.r_draw.dc_yh = g.r_plane.visplanes[pli].bottom[(x + 1) as usize] as i32;
                 if g.r_draw.dc_yl <= g.r_draw.dc_yh {
-                    let angle = (g.r_main.viewangle.wrapping_add(g.r_main.xtoviewangle[x as usize]) >> ANGLETOSKYSHIFT) as ::core::ffi::c_int;
+                    let angle = (g.r_main.viewangle.wrapping_add(g.r_main.xtoviewangle[x as usize]) >> ANGLETOSKYSHIFT) as i32;
                     g.r_draw.dc_x = x;
                     (g.r_draw.dc_source, g.r_draw.dc_source_ofs) = R_GetColumn(g, g.r_sky.skytexture, angle);
                     g.r_main.colfunc.expect("non-null function pointer")(g);
@@ -186,9 +186,9 @@ pub fn R_DrawPlanes(g: &mut GameState) {
             }
         } else {
             let lumpnum = g.r_data.firstflat + g.r_data.flattranslation[picnum as usize];
-            W_LumpData(g, lumpnum as ::core::ffi::c_uint);
+            W_LumpData(g, lumpnum as u32);
             g.r_draw.ds_source = lumpnum as usize;
-            g.r_plane.planeheight = ((g.r_plane.visplanes[pli].height as ::core::ffi::c_int - g.r_main.viewz as ::core::ffi::c_int).wrapping_abs()) as fixed_t;
+            g.r_plane.planeheight = ((g.r_plane.visplanes[pli].height - g.r_main.viewz).wrapping_abs()) as fixed_t;
             let mut light = (g.r_plane.visplanes[pli].lightlevel >> LIGHTSEGSHIFT) + g.r_main.extralight;
             if light >= LIGHTLEVELS {
                 light = LIGHTLEVELS - 1;
@@ -203,7 +203,7 @@ pub fn R_DrawPlanes(g: &mut GameState) {
             for x in minx..=stop {
                 let (t1, b1, t2, b2) = {
                     let pl = &g.r_plane.visplanes[pli];
-                    (pl.top[x as usize] as ::core::ffi::c_int, pl.bottom[x as usize] as ::core::ffi::c_int, pl.top[(x + 1) as usize] as ::core::ffi::c_int, pl.bottom[(x + 1) as usize] as ::core::ffi::c_int)
+                    (pl.top[x as usize] as i32, pl.bottom[x as usize] as i32, pl.top[(x + 1) as usize] as i32, pl.bottom[(x + 1) as usize] as i32)
                 };
                 R_MakeSpans(g, x, t1, b1, t2, b2);
             }
@@ -218,10 +218,10 @@ pub fn R_DrawPlanes(g: &mut GameState) {
 #[derive(Clone, Copy)]
 pub struct Visplane {
     pub height: fixed_t,
-    pub picnum: ::core::ffi::c_int,
-    pub lightlevel: ::core::ffi::c_int,
-    pub minx: ::core::ffi::c_int,
-    pub maxx: ::core::ffi::c_int,
+    pub picnum: i32,
+    pub lightlevel: i32,
+    pub minx: i32,
+    pub maxx: i32,
     pub top: [byte; 322],
     pub bottom: [byte; 322],
 }
@@ -249,12 +249,12 @@ pub struct RPlaneState {
     pub floorplane: usize,
     pub ceilingplane: usize,
     /// openings (`CLIP_OPENINGS..`) followed by negonearray, screenheightarray, clipbot, cliptop
-    pub clipmem: [::core::ffi::c_short; CLIP_LEN],
+    pub clipmem: [i16; CLIP_LEN],
     pub lastopening: isize,
-    pub floorclip: [::core::ffi::c_short; 320],
-    pub ceilingclip: [::core::ffi::c_short; 320],
-    pub spanstart: [::core::ffi::c_int; 200],
-    pub spanstop: [::core::ffi::c_int; 200],
+    pub floorclip: [i16; 320],
+    pub ceilingclip: [i16; 320],
+    pub spanstart: [i32; 200],
+    pub spanstop: [i32; 200],
     pub planezlight: [usize; 128],
     pub planeheight: fixed_t,
     pub yslope: [fixed_t; 200],

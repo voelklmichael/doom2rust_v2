@@ -10,48 +10,48 @@ use crate::src::st_stuff::{ST_Responder};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect};
 use crate::src::w_wad::W_ReleaseLumpName;
 use crate::src::game::GameState;
-pub const AM_MSGENTERED: ::core::ffi::c_int =
-    AM_MSGHEADER | ('e' as i32) << 8 as ::core::ffi::c_int;
-pub const AM_MSGEXITED: ::core::ffi::c_int = AM_MSGHEADER | ('x' as i32) << 8 as ::core::ffi::c_int;
+pub const AM_MSGENTERED: i32 =
+    AM_MSGHEADER | ('e' as i32) << 8;
+pub const AM_MSGEXITED: i32 = AM_MSGHEADER | ('x' as i32) << 8;
 pub const THINTRIANGLE_GUY: [mline_t; 3] = [
     mline_t {
         a: mpoint_t {
-            x: (-0.5f64 * R as ::core::ffi::c_double) as fixed_t,
-            y: (-0.7f64 * R as ::core::ffi::c_double) as fixed_t,
+            x: (-0.5f64 * R as f64) as fixed_t,
+            y: (-0.7f64 * R as f64) as fixed_t,
         },
         b: mpoint_t {
-            x: (1 as ::core::ffi::c_int) << FRACBITS,
-            y: 0 as ::core::ffi::c_int,
+            x: 1 << FRACBITS,
+            y: 0,
         },
     },
     mline_t {
         a: mpoint_t {
-            x: (1 as ::core::ffi::c_int) << FRACBITS,
-            y: 0 as ::core::ffi::c_int,
+            x: 1 << FRACBITS,
+            y: 0,
         },
         b: mpoint_t {
-            x: (-0.5f64 * R as ::core::ffi::c_double) as fixed_t,
-            y: (0.7f64 * R as ::core::ffi::c_double) as fixed_t,
+            x: (-0.5f64 * R as f64) as fixed_t,
+            y: (0.7f64 * R as f64) as fixed_t,
         },
     },
     mline_t {
         a: mpoint_t {
-            x: (-0.5f64 * R as ::core::ffi::c_double) as fixed_t,
-            y: (0.7f64 * R as ::core::ffi::c_double) as fixed_t,
+            x: (-0.5f64 * R as f64) as fixed_t,
+            y: (0.7f64 * R as f64) as fixed_t,
         },
         b: mpoint_t {
-            x: (-0.5f64 * R as ::core::ffi::c_double) as fixed_t,
-            y: (-0.7f64 * R as ::core::ffi::c_double) as fixed_t,
+            x: (-0.5f64 * R as f64) as fixed_t,
+            y: (-0.7f64 * R as f64) as fixed_t,
         },
     },
 ];
 pub fn AM_activateNewScale(g: &mut GameState) {
-    g.am_map.m_x += g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int;
-    g.am_map.m_y += g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int;
-    g.am_map.m_w = FixedMul((g.am_map.f_w as fixed_t) << 16 as ::core::ffi::c_int, g.am_map.scale_ftom);
-    g.am_map.m_h = FixedMul((g.am_map.f_h as fixed_t) << 16 as ::core::ffi::c_int, g.am_map.scale_ftom);
-    g.am_map.m_x -= g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int;
-    g.am_map.m_y -= g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int;
+    g.am_map.m_x += g.am_map.m_w / 2;
+    g.am_map.m_y += g.am_map.m_h / 2;
+    g.am_map.m_w = FixedMul((g.am_map.f_w as fixed_t) << 16, g.am_map.scale_ftom);
+    g.am_map.m_h = FixedMul((g.am_map.f_h as fixed_t) << 16, g.am_map.scale_ftom);
+    g.am_map.m_x -= g.am_map.m_w / 2;
+    g.am_map.m_y -= g.am_map.m_h / 2;
     g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
     g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
 }
@@ -68,10 +68,10 @@ pub fn AM_restoreScaleAndLoc(g: &mut GameState) {
         g.am_map.m_x = g.am_map.old_m_x;
         g.am_map.m_y = g.am_map.old_m_y;
     } else {
-        g.am_map.m_x = (g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x as ::core::ffi::c_int
-            - g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
-        g.am_map.m_y = (g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y as ::core::ffi::c_int
-            - g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
+        g.am_map.m_x = (g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x
+            - g.am_map.m_w / 2) as fixed_t;
+        g.am_map.m_y = (g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y
+            - g.am_map.m_h / 2) as fixed_t;
     }
     g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
     g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
@@ -79,23 +79,23 @@ pub fn AM_restoreScaleAndLoc(g: &mut GameState) {
     g.am_map.scale_ftom = FixedDiv(FRACUNIT, g.am_map.scale_mtof);
 }
 pub fn AM_addMark(g: &mut GameState) {
-    g.am_map.markpoints[g.am_map.markpointnum as usize].x = (g.am_map.m_x as ::core::ffi::c_int
-        + g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int)
+    g.am_map.markpoints[g.am_map.markpointnum as usize].x = (g.am_map.m_x
+        + g.am_map.m_w / 2)
         as fixed_t;
-    g.am_map.markpoints[g.am_map.markpointnum as usize].y = (g.am_map.m_y as ::core::ffi::c_int
-        + g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int)
+    g.am_map.markpoints[g.am_map.markpointnum as usize].y = (g.am_map.m_y
+        + g.am_map.m_h / 2)
         as fixed_t;
-    g.am_map.markpointnum = (g.am_map.markpointnum + 1 as ::core::ffi::c_int) % AM_NUMMARKPOINTS;
+    g.am_map.markpointnum = (g.am_map.markpointnum + 1) % AM_NUMMARKPOINTS;
 }
 pub fn AM_findMinMaxBoundaries(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
+    let mut i: i32 = 0;
     let mut a: fixed_t = 0;
     let mut b: fixed_t = 0;
     g.am_map.min_y = INT_MAX as fixed_t;
     g.am_map.min_x = g.am_map.min_y;
     g.am_map.max_y = -INT_MAX as fixed_t;
     g.am_map.max_x = g.am_map.max_y;
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < g.p_setup.numvertexes {
         if g.p_setup.vertexes[(i) as usize].x < g.am_map.min_x {
             g.am_map.min_x = g.p_setup.vertexes[(i) as usize].x;
@@ -111,8 +111,8 @@ pub fn AM_findMinMaxBoundaries(g: &mut GameState) {
     }
     g.am_map.max_w = g.am_map.max_x - g.am_map.min_x;
     g.am_map.max_h = g.am_map.max_y - g.am_map.min_y;
-    g.am_map.min_w = (2 as ::core::ffi::c_int * 16 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
-    g.am_map.min_h = (2 as ::core::ffi::c_int * 16 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
+    g.am_map.min_w = (2 * 16 * FRACUNIT) as fixed_t;
+    g.am_map.min_h = (2 * 16 * FRACUNIT) as fixed_t;
     a = FixedDiv((g.am_map.f_w as fixed_t) << FRACBITS, g.am_map.max_w);
     b = FixedDiv((g.am_map.f_h as fixed_t) << FRACBITS, g.am_map.max_h);
     g.am_map.min_scale_mtof = if a < b { a } else { b };
@@ -123,56 +123,56 @@ pub fn AM_findMinMaxBoundaries(g: &mut GameState) {
 }
 pub fn AM_changeWindowLoc(g: &mut GameState) {
     if g.am_map.m_paninc.x != 0 || g.am_map.m_paninc.y != 0 {
-        g.am_map.followplayer = 0 as ::core::ffi::c_int;
+        g.am_map.followplayer = 0;
         g.am_map.f_oldloc.x = INT_MAX as fixed_t;
     }
     g.am_map.m_x += g.am_map.m_paninc.x;
     g.am_map.m_y += g.am_map.m_paninc.y;
-    if g.am_map.m_x as ::core::ffi::c_int + g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int > g.am_map.max_x {
-        g.am_map.m_x = (g.am_map.max_x as ::core::ffi::c_int - g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int)
+    if g.am_map.m_x + g.am_map.m_w / 2 > g.am_map.max_x {
+        g.am_map.m_x = (g.am_map.max_x - g.am_map.m_w / 2)
             as fixed_t;
-    } else if (g.am_map.m_x as ::core::ffi::c_int + g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int)
+    } else if (g.am_map.m_x + g.am_map.m_w / 2)
         < g.am_map.min_x
     {
-        g.am_map.m_x = (g.am_map.min_x as ::core::ffi::c_int - g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int)
+        g.am_map.m_x = (g.am_map.min_x - g.am_map.m_w / 2)
             as fixed_t;
     }
-    if g.am_map.m_y as ::core::ffi::c_int + g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int > g.am_map.max_y {
-        g.am_map.m_y = (g.am_map.max_y as ::core::ffi::c_int - g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int)
+    if g.am_map.m_y + g.am_map.m_h / 2 > g.am_map.max_y {
+        g.am_map.m_y = (g.am_map.max_y - g.am_map.m_h / 2)
             as fixed_t;
-    } else if (g.am_map.m_y as ::core::ffi::c_int + g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int)
+    } else if (g.am_map.m_y + g.am_map.m_h / 2)
         < g.am_map.min_y
     {
-        g.am_map.m_y = (g.am_map.min_y as ::core::ffi::c_int - g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int)
+        g.am_map.m_y = (g.am_map.min_y - g.am_map.m_h / 2)
             as fixed_t;
     }
     g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
     g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
 }
 pub fn AM_initVariables(g: &mut GameState) {
-    let mut pnum: ::core::ffi::c_int = 0;
+    let mut pnum: i32 = 0;
     let st_notify: event_t = event_t {
         type_0: ev_keyup,
         data1: AM_MSGENTERED,
-        data2: 0 as ::core::ffi::c_int,
-        data3: 0 as ::core::ffi::c_int,
+        data2: 0,
+        data3: 0,
         data4: 0,
     };
     g.am_map.automapactive = true_0 as boolean;
     g.am_map.f_oldloc.x = INT_MAX as fixed_t;
-    g.am_map.amclock = 0 as ::core::ffi::c_int;
-    g.am_map.lightlev = 0 as ::core::ffi::c_int;
-    g.am_map.m_paninc.y = 0 as ::core::ffi::c_int as fixed_t;
+    g.am_map.amclock = 0;
+    g.am_map.lightlev = 0;
+    g.am_map.m_paninc.y = 0 as fixed_t;
     g.am_map.m_paninc.x = g.am_map.m_paninc.y;
     g.am_map.ftom_zoommul = FRACUNIT as fixed_t;
     g.am_map.mtof_zoommul = FRACUNIT as fixed_t;
-    g.am_map.m_w = FixedMul((g.am_map.f_w as fixed_t) << 16 as ::core::ffi::c_int, g.am_map.scale_ftom);
-    g.am_map.m_h = FixedMul((g.am_map.f_h as fixed_t) << 16 as ::core::ffi::c_int, g.am_map.scale_ftom);
+    g.am_map.m_w = FixedMul((g.am_map.f_w as fixed_t) << 16, g.am_map.scale_ftom);
+    g.am_map.m_h = FixedMul((g.am_map.f_h as fixed_t) << 16, g.am_map.scale_ftom);
     if g.g_game.playeringame[g.g_game.consoleplayer as usize] != 0 {
         g.am_map.plr = (g.g_game.consoleplayer) as usize;
     } else {
-        g.am_map.plr = (0 as ::core::ffi::c_int) as usize;
-        pnum = 0 as ::core::ffi::c_int;
+        g.am_map.plr = 0 as usize;
+        pnum = 0;
         while pnum < MAXPLAYERS {
             if g.g_game.playeringame[pnum as usize] != 0 {
                 g.am_map.plr = (pnum) as usize;
@@ -182,10 +182,10 @@ pub fn AM_initVariables(g: &mut GameState) {
             }
         }
     }
-    g.am_map.m_x = (g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x as ::core::ffi::c_int
-        - g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
-    g.am_map.m_y = (g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y as ::core::ffi::c_int
-        - g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
+    g.am_map.m_x = (g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x
+        - g.am_map.m_w / 2) as fixed_t;
+    g.am_map.m_y = (g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y
+        - g.am_map.m_h / 2) as fixed_t;
     AM_changeWindowLoc(g);
     g.am_map.old_m_x = g.am_map.m_x;
     g.am_map.old_m_y = g.am_map.m_y;
@@ -194,35 +194,35 @@ pub fn AM_initVariables(g: &mut GameState) {
     ST_Responder(g, &st_notify);
 }
 pub fn AM_loadPics(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
-    i = 0 as ::core::ffi::c_int;
-    while i < 10 as ::core::ffi::c_int {
+    let mut i: i32 = 0;
+    i = 0;
+    while i < 10 {
         let namebuf_s: String = ::std::format!("AMMNUM{}", i);
         g.am_map.marknums[i as usize] = W_Patch(g, &namebuf_s);
         i += 1;
     }
 }
 pub fn AM_unloadPics(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
-    i = 0 as ::core::ffi::c_int;
-    while i < 10 as ::core::ffi::c_int {
+    let mut i: i32 = 0;
+    i = 0;
+    while i < 10 {
         let namebuf_s: String = ::std::format!("AMMNUM{}", i);
         W_ReleaseLumpName(g, &namebuf_s);
         i += 1;
     }
 }
 pub fn AM_clearMarks(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
-    i = 0 as ::core::ffi::c_int;
+    let mut i: i32 = 0;
+    i = 0;
     while i < AM_NUMMARKPOINTS {
-        g.am_map.markpoints[i as usize].x = -(1 as ::core::ffi::c_int) as fixed_t;
+        g.am_map.markpoints[i as usize].x = -1 as fixed_t;
         i += 1;
     }
-    g.am_map.markpointnum = 0 as ::core::ffi::c_int;
+    g.am_map.markpointnum = 0;
 }
 pub fn AM_LevelInit(g: &mut GameState) {
-    g.am_map.leveljuststarted = 0 as ::core::ffi::c_int;
-    g.am_map.f_y = 0 as ::core::ffi::c_int;
+    g.am_map.leveljuststarted = 0;
+    g.am_map.f_y = 0;
     g.am_map.f_x = g.am_map.f_y;
     g.am_map.f_w = g.am_map.finit_width;
     g.am_map.f_h = g.am_map.finit_height;
@@ -230,7 +230,7 @@ pub fn AM_LevelInit(g: &mut GameState) {
     AM_findMinMaxBoundaries(g);
     g.am_map.scale_mtof = FixedDiv(
         g.am_map.min_scale_mtof,
-        (0.7f64 * FRACUNIT as ::core::ffi::c_double) as fixed_t,
+        (0.7f64 * FRACUNIT as f64) as fixed_t,
     );
     if g.am_map.scale_mtof > g.am_map.max_scale_mtof {
         g.am_map.scale_mtof = g.am_map.min_scale_mtof;
@@ -240,9 +240,9 @@ pub fn AM_LevelInit(g: &mut GameState) {
 pub fn AM_Stop(g: &mut GameState) {
     let st_notify: event_t = event_t {
         type_0: ev_keydown,
-        data1: ev_keyup as ::core::ffi::c_int,
+        data1: ev_keyup as i32,
         data2: AM_MSGEXITED,
-        data3: 0 as ::core::ffi::c_int,
+        data3: 0,
         data4: 0,
     };
     AM_unloadPics(g);
@@ -274,44 +274,44 @@ pub fn AM_maxOutWindowScale(g: &mut GameState) {
     AM_activateNewScale(g);
 }
 pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> boolean {
-    let mut rc: ::core::ffi::c_int = 0;
-    let mut key: ::core::ffi::c_int = 0;
+    let mut rc: i32 = 0;
+    let mut key: i32 = 0;
     rc = false_0;
     if g.am_map.automapactive == 0 {
-        if ev.type_0 as ::core::ffi::c_uint
-            == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
+        if ev.type_0
+            == ev_keydown as i32 as u32
             && ev.data1 == g.m_controls.key_map_toggle
         {
             AM_Start(g);
             g.g_game.viewactive = false_0 as boolean;
             rc = true_0;
         }
-    } else if ev.type_0 as ::core::ffi::c_uint
-        == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
+    } else if ev.type_0
+        == ev_keydown as i32 as u32
     {
         rc = true_0;
         key = ev.data1;
         if key == g.m_controls.key_map_east {
             if g.am_map.followplayer == 0 {
-                g.am_map.m_paninc.x = FixedMul((4 as fixed_t) << 16 as ::core::ffi::c_int, g.am_map.scale_ftom);
+                g.am_map.m_paninc.x = FixedMul((4 as fixed_t) << 16, g.am_map.scale_ftom);
             } else {
                 rc = false_0;
             }
         } else if key == g.m_controls.key_map_west {
             if g.am_map.followplayer == 0 {
-                g.am_map.m_paninc.x = -FixedMul((4 as fixed_t) << 16 as ::core::ffi::c_int, g.am_map.scale_ftom);
+                g.am_map.m_paninc.x = -FixedMul((4 as fixed_t) << 16, g.am_map.scale_ftom);
             } else {
                 rc = false_0;
             }
         } else if key == g.m_controls.key_map_north {
             if g.am_map.followplayer == 0 {
-                g.am_map.m_paninc.y = FixedMul((4 as fixed_t) << 16 as ::core::ffi::c_int, g.am_map.scale_ftom);
+                g.am_map.m_paninc.y = FixedMul((4 as fixed_t) << 16, g.am_map.scale_ftom);
             } else {
                 rc = false_0;
             }
         } else if key == g.m_controls.key_map_south {
             if g.am_map.followplayer == 0 {
-                g.am_map.m_paninc.y = -FixedMul((4 as fixed_t) << 16 as ::core::ffi::c_int, g.am_map.scale_ftom);
+                g.am_map.m_paninc.y = -FixedMul((4 as fixed_t) << 16, g.am_map.scale_ftom);
             } else {
                 rc = false_0;
             }
@@ -322,11 +322,11 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             g.am_map.mtof_zoommul = M_ZOOMIN as fixed_t;
             g.am_map.ftom_zoommul = M_ZOOMOUT as fixed_t;
         } else if key == g.m_controls.key_map_toggle {
-            g.am_map.bigstate = 0 as ::core::ffi::c_int;
+            g.am_map.bigstate = 0;
             g.g_game.viewactive = true_0 as boolean;
             AM_Stop(g);
         } else if key == g.m_controls.key_map_maxzoom {
-            g.am_map.bigstate = (g.am_map.bigstate == 0) as ::core::ffi::c_int;
+            g.am_map.bigstate = (g.am_map.bigstate == 0) as i32;
             if g.am_map.bigstate != 0 {
                 AM_saveScaleAndLoc(g);
                 AM_minOutWindowScale(g);
@@ -334,7 +334,7 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 AM_restoreScaleAndLoc(g);
             }
         } else if key == g.m_controls.key_map_follow {
-            g.am_map.followplayer = (g.am_map.followplayer == 0) as ::core::ffi::c_int;
+            g.am_map.followplayer = (g.am_map.followplayer == 0) as i32;
             g.am_map.f_oldloc.x = INT_MAX as fixed_t;
             if g.am_map.followplayer != 0 {
                 g.g_game.players[g.am_map.plr].message = Some("Follow Mode ON");
@@ -342,7 +342,7 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 g.g_game.players[g.am_map.plr].message = Some("Follow Mode OFF");
             }
         } else if key == g.m_controls.key_map_grid {
-            g.am_map.grid = (g.am_map.grid == 0) as ::core::ffi::c_int;
+            g.am_map.grid = (g.am_map.grid == 0) as i32;
             if g.am_map.grid != 0 {
                 g.g_game.players[g.am_map.plr].message = Some("Grid ON");
             } else {
@@ -359,31 +359,31 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             rc = false_0;
         }
         if g.g_game.deathmatch == 0
-            && cht_CheckCheat(&mut g.am_map.cheat_amap, ev.data2 as ::core::ffi::c_char) != 0
+            && cht_CheckCheat(&mut g.am_map.cheat_amap, ev.data2 as i8) != 0
         {
             rc = false_0;
-            g.am_map.cheating = (g.am_map.cheating + 1 as ::core::ffi::c_int) % 3 as ::core::ffi::c_int;
+            g.am_map.cheating = (g.am_map.cheating + 1) % 3;
         }
-    } else if ev.type_0 as ::core::ffi::c_uint
-        == ev_keyup as ::core::ffi::c_int as ::core::ffi::c_uint
+    } else if ev.type_0
+        == ev_keyup as i32 as u32
     {
         rc = false_0;
         key = ev.data1;
         if key == g.m_controls.key_map_east {
             if g.am_map.followplayer == 0 {
-                g.am_map.m_paninc.x = 0 as ::core::ffi::c_int as fixed_t;
+                g.am_map.m_paninc.x = 0 as fixed_t;
             }
         } else if key == g.m_controls.key_map_west {
             if g.am_map.followplayer == 0 {
-                g.am_map.m_paninc.x = 0 as ::core::ffi::c_int as fixed_t;
+                g.am_map.m_paninc.x = 0 as fixed_t;
             }
         } else if key == g.m_controls.key_map_north {
             if g.am_map.followplayer == 0 {
-                g.am_map.m_paninc.y = 0 as ::core::ffi::c_int as fixed_t;
+                g.am_map.m_paninc.y = 0 as fixed_t;
             }
         } else if key == g.m_controls.key_map_south {
             if g.am_map.followplayer == 0 {
-                g.am_map.m_paninc.y = 0 as ::core::ffi::c_int as fixed_t;
+                g.am_map.m_paninc.y = 0 as fixed_t;
             }
         } else if key == g.m_controls.key_map_zoomout || key == g.m_controls.key_map_zoomin {
             g.am_map.mtof_zoommul = FRACUNIT as fixed_t;
@@ -406,17 +406,17 @@ pub fn AM_changeWindowScale(g: &mut GameState) {
 pub fn AM_doFollowPlayer(g: &mut GameState) {
     if g.am_map.f_oldloc.x != g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x || g.am_map.f_oldloc.y != g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y {
         g.am_map.m_x = (FixedMul(
-            (FixedMul(g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x, g.am_map.scale_mtof) >> 16 as ::core::ffi::c_int)
-                << 16 as ::core::ffi::c_int,
+            (FixedMul(g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x, g.am_map.scale_mtof) >> 16)
+                << 16,
             g.am_map.scale_ftom,
-        ) as ::core::ffi::c_int
-            - g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
+        ) as i32
+            - g.am_map.m_w / 2) as fixed_t;
         g.am_map.m_y = (FixedMul(
-            (FixedMul(g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y, g.am_map.scale_mtof) >> 16 as ::core::ffi::c_int)
-                << 16 as ::core::ffi::c_int,
+            (FixedMul(g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y, g.am_map.scale_mtof) >> 16)
+                << 16,
             g.am_map.scale_ftom,
-        ) as ::core::ffi::c_int
-            - g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
+        ) as i32
+            - g.am_map.m_h / 2) as fixed_t;
         g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
         g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
         g.am_map.f_oldloc.x = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x;
@@ -438,76 +438,76 @@ pub fn AM_Ticker(g: &mut GameState) {
         AM_changeWindowLoc(g);
     }
 }
-pub fn AM_clearFB(g: &mut GameState, color: ::core::ffi::c_int) {
+pub fn AM_clearFB(g: &mut GameState, color: i32) {
     let n = (g.am_map.f_w * g.am_map.f_h) as usize;
     g.i_video.video[..n].fill(color as u8);
 }
 pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> boolean {
-    let mut outcode1: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-    let mut outcode2: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-    let mut outside: ::core::ffi::c_int = 0;
+    let mut outcode1: i32 = 0;
+    let mut outcode2: i32 = 0;
+    let mut outside: i32 = 0;
     let mut tmp: fpoint_t = fpoint_t { x: 0, y: 0 };
-    let mut dx: ::core::ffi::c_int = 0;
-    let mut dy: ::core::ffi::c_int = 0;
+    let mut dx: i32 = 0;
+    let mut dy: i32 = 0;
     if ml.a.y > g.am_map.m_y2 {
-        outcode1 = TOP as ::core::ffi::c_int;
+        outcode1 = TOP as i32;
     } else if ml.a.y < g.am_map.m_y {
-        outcode1 = BOTTOM as ::core::ffi::c_int;
+        outcode1 = BOTTOM as i32;
     }
     if ml.b.y > g.am_map.m_y2 {
-        outcode2 = TOP as ::core::ffi::c_int;
+        outcode2 = TOP as i32;
     } else if ml.b.y < g.am_map.m_y {
-        outcode2 = BOTTOM as ::core::ffi::c_int;
+        outcode2 = BOTTOM as i32;
     }
     if outcode1 & outcode2 != 0 {
         return false_0 as boolean;
     }
     if ml.a.x < g.am_map.m_x {
-        outcode1 |= LEFT as ::core::ffi::c_int;
+        outcode1 |= LEFT as i32;
     } else if ml.a.x > g.am_map.m_x2 {
-        outcode1 |= RIGHT as ::core::ffi::c_int;
+        outcode1 |= RIGHT as i32;
     }
     if ml.b.x < g.am_map.m_x {
-        outcode2 |= LEFT as ::core::ffi::c_int;
+        outcode2 |= LEFT as i32;
     } else if ml.b.x > g.am_map.m_x2 {
-        outcode2 |= RIGHT as ::core::ffi::c_int;
+        outcode2 |= RIGHT as i32;
     }
     if outcode1 & outcode2 != 0 {
         return false_0 as boolean;
     }
     fl.a.x = (g.am_map.f_x as fixed_t
-        + (FixedMul(ml.a.x - g.am_map.m_x, g.am_map.scale_mtof) >> 16 as ::core::ffi::c_int))
-        as ::core::ffi::c_int;
+        + (FixedMul(ml.a.x - g.am_map.m_x, g.am_map.scale_mtof) >> 16))
+        as i32;
     fl.a.y = (g.am_map.f_y as fixed_t
-        + (g.am_map.f_h as fixed_t - (FixedMul(ml.a.y - g.am_map.m_y, g.am_map.scale_mtof) >> 16 as ::core::ffi::c_int)))
-        as ::core::ffi::c_int;
+        + (g.am_map.f_h as fixed_t - (FixedMul(ml.a.y - g.am_map.m_y, g.am_map.scale_mtof) >> 16)))
+        as i32;
     fl.b.x = (g.am_map.f_x as fixed_t
-        + (FixedMul(ml.b.x - g.am_map.m_x, g.am_map.scale_mtof) >> 16 as ::core::ffi::c_int))
-        as ::core::ffi::c_int;
+        + (FixedMul(ml.b.x - g.am_map.m_x, g.am_map.scale_mtof) >> 16))
+        as i32;
     fl.b.y = (g.am_map.f_y as fixed_t
-        + (g.am_map.f_h as fixed_t - (FixedMul(ml.b.y - g.am_map.m_y, g.am_map.scale_mtof) >> 16 as ::core::ffi::c_int)))
-        as ::core::ffi::c_int;
-    outcode1 = 0 as ::core::ffi::c_int;
-    if fl.a.y < 0 as ::core::ffi::c_int {
-        outcode1 |= TOP as ::core::ffi::c_int;
+        + (g.am_map.f_h as fixed_t - (FixedMul(ml.b.y - g.am_map.m_y, g.am_map.scale_mtof) >> 16)))
+        as i32;
+    outcode1 = 0;
+    if fl.a.y < 0 {
+        outcode1 |= TOP as i32;
     } else if fl.a.y >= g.am_map.f_h {
-        outcode1 |= BOTTOM as ::core::ffi::c_int;
+        outcode1 |= BOTTOM as i32;
     }
-    if fl.a.x < 0 as ::core::ffi::c_int {
-        outcode1 |= LEFT as ::core::ffi::c_int;
+    if fl.a.x < 0 {
+        outcode1 |= LEFT as i32;
     } else if fl.a.x >= g.am_map.f_w {
-        outcode1 |= RIGHT as ::core::ffi::c_int;
+        outcode1 |= RIGHT as i32;
     }
-    outcode2 = 0 as ::core::ffi::c_int;
-    if fl.b.y < 0 as ::core::ffi::c_int {
-        outcode2 |= TOP as ::core::ffi::c_int;
+    outcode2 = 0;
+    if fl.b.y < 0 {
+        outcode2 |= TOP as i32;
     } else if fl.b.y >= g.am_map.f_h {
-        outcode2 |= BOTTOM as ::core::ffi::c_int;
+        outcode2 |= BOTTOM as i32;
     }
-    if fl.b.x < 0 as ::core::ffi::c_int {
-        outcode2 |= LEFT as ::core::ffi::c_int;
+    if fl.b.x < 0 {
+        outcode2 |= LEFT as i32;
     } else if fl.b.x >= g.am_map.f_w {
-        outcode2 |= RIGHT as ::core::ffi::c_int;
+        outcode2 |= RIGHT as i32;
     }
     if outcode1 & outcode2 != 0 {
         return false_0 as boolean;
@@ -518,55 +518,55 @@ pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> boolea
         } else {
             outside = outcode2;
         }
-        if outside & TOP as ::core::ffi::c_int != 0 {
+        if outside & TOP as i32 != 0 {
             dy = fl.a.y - fl.b.y;
             dx = fl.b.x - fl.a.x;
             tmp.x = fl.a.x + dx * fl.a.y / dy;
-            tmp.y = 0 as ::core::ffi::c_int;
-        } else if outside & BOTTOM as ::core::ffi::c_int != 0 {
+            tmp.y = 0;
+        } else if outside & BOTTOM as i32 != 0 {
             dy = fl.a.y - fl.b.y;
             dx = fl.b.x - fl.a.x;
             tmp.x = fl.a.x + dx * (fl.a.y - g.am_map.f_h) / dy;
-            tmp.y = g.am_map.f_h - 1 as ::core::ffi::c_int;
-        } else if outside & RIGHT as ::core::ffi::c_int != 0 {
+            tmp.y = g.am_map.f_h - 1;
+        } else if outside & RIGHT as i32 != 0 {
             dy = fl.b.y - fl.a.y;
             dx = fl.b.x - fl.a.x;
-            tmp.y = fl.a.y + dy * (g.am_map.f_w - 1 as ::core::ffi::c_int - fl.a.x) / dx;
-            tmp.x = g.am_map.f_w - 1 as ::core::ffi::c_int;
-        } else if outside & LEFT as ::core::ffi::c_int != 0 {
+            tmp.y = fl.a.y + dy * (g.am_map.f_w - 1 - fl.a.x) / dx;
+            tmp.x = g.am_map.f_w - 1;
+        } else if outside & LEFT as i32 != 0 {
             dy = fl.b.y - fl.a.y;
             dx = fl.b.x - fl.a.x;
             tmp.y = fl.a.y + dy * -fl.a.x / dx;
-            tmp.x = 0 as ::core::ffi::c_int;
+            tmp.x = 0;
         } else {
-            tmp.x = 0 as ::core::ffi::c_int;
-            tmp.y = 0 as ::core::ffi::c_int;
+            tmp.x = 0;
+            tmp.y = 0;
         }
         if outside == outcode1 {
             fl.a = tmp;
-            outcode1 = 0 as ::core::ffi::c_int;
-            if fl.a.y < 0 as ::core::ffi::c_int {
-                outcode1 |= TOP as ::core::ffi::c_int;
+            outcode1 = 0;
+            if fl.a.y < 0 {
+                outcode1 |= TOP as i32;
             } else if fl.a.y >= g.am_map.f_h {
-                outcode1 |= BOTTOM as ::core::ffi::c_int;
+                outcode1 |= BOTTOM as i32;
             }
-            if fl.a.x < 0 as ::core::ffi::c_int {
-                outcode1 |= LEFT as ::core::ffi::c_int;
+            if fl.a.x < 0 {
+                outcode1 |= LEFT as i32;
             } else if fl.a.x >= g.am_map.f_w {
-                outcode1 |= RIGHT as ::core::ffi::c_int;
+                outcode1 |= RIGHT as i32;
             }
         } else {
             fl.b = tmp;
-            outcode2 = 0 as ::core::ffi::c_int;
-            if fl.b.y < 0 as ::core::ffi::c_int {
-                outcode2 |= TOP as ::core::ffi::c_int;
+            outcode2 = 0;
+            if fl.b.y < 0 {
+                outcode2 |= TOP as i32;
             } else if fl.b.y >= g.am_map.f_h {
-                outcode2 |= BOTTOM as ::core::ffi::c_int;
+                outcode2 |= BOTTOM as i32;
             }
-            if fl.b.x < 0 as ::core::ffi::c_int {
-                outcode2 |= LEFT as ::core::ffi::c_int;
+            if fl.b.x < 0 {
+                outcode2 |= LEFT as i32;
             } else if fl.b.x >= g.am_map.f_w {
-                outcode2 |= RIGHT as ::core::ffi::c_int;
+                outcode2 |= RIGHT as i32;
             }
         }
         if outcode1 & outcode2 != 0 {
@@ -575,23 +575,23 @@ pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> boolea
     }
     return true_0 as boolean;
 }
-pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: ::core::ffi::c_int) {
-    let mut x: ::core::ffi::c_int = 0;
-    let mut y: ::core::ffi::c_int = 0;
-    let mut dx: ::core::ffi::c_int = 0;
-    let mut dy: ::core::ffi::c_int = 0;
-    let mut sx: ::core::ffi::c_int = 0;
-    let mut sy: ::core::ffi::c_int = 0;
-    let mut ax: ::core::ffi::c_int = 0;
-    let mut ay: ::core::ffi::c_int = 0;
-    let mut d: ::core::ffi::c_int = 0;
-    if fl.a.x < 0 as ::core::ffi::c_int
+pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: i32) {
+    let mut x: i32 = 0;
+    let mut y: i32 = 0;
+    let mut dx: i32 = 0;
+    let mut dy: i32 = 0;
+    let mut sx: i32 = 0;
+    let mut sy: i32 = 0;
+    let mut ax: i32 = 0;
+    let mut ay: i32 = 0;
+    let mut d: i32 = 0;
+    if fl.a.x < 0
         || fl.a.x >= g.am_map.f_w
-        || fl.a.y < 0 as ::core::ffi::c_int
+        || fl.a.y < 0
         || fl.a.y >= g.am_map.f_h
-        || fl.b.x < 0 as ::core::ffi::c_int
+        || fl.b.x < 0
         || fl.b.x >= g.am_map.f_w
-        || fl.b.y < 0 as ::core::ffi::c_int
+        || fl.b.y < 0
         || fl.b.y >= g.am_map.f_h
     {
         let fresh0 = g.am_map.fuck;
@@ -600,39 +600,39 @@ pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: ::core::ffi::c_int) 
         return;
     }
     dx = fl.b.x - fl.a.x;
-    ax = 2 as ::core::ffi::c_int
-        * (if dx < 0 as ::core::ffi::c_int {
+    ax = 2
+        * (if dx < 0 {
             -dx
         } else {
             dx
         });
-    sx = if dx < 0 as ::core::ffi::c_int {
-        -(1 as ::core::ffi::c_int)
+    sx = if dx < 0 {
+        -1
     } else {
-        1 as ::core::ffi::c_int
+        1
     };
     dy = fl.b.y - fl.a.y;
-    ay = 2 as ::core::ffi::c_int
-        * (if dy < 0 as ::core::ffi::c_int {
+    ay = 2
+        * (if dy < 0 {
             -dy
         } else {
             dy
         });
-    sy = if dy < 0 as ::core::ffi::c_int {
-        -(1 as ::core::ffi::c_int)
+    sy = if dy < 0 {
+        -1
     } else {
-        1 as ::core::ffi::c_int
+        1
     };
     x = fl.a.x;
     y = fl.a.y;
     if ax > ay {
-        d = ay - ax / 2 as ::core::ffi::c_int;
+        d = ay - ax / 2;
         loop {
             g.i_video.video[(y * g.am_map.f_w + x) as usize] = color as byte;
             if x == fl.b.x {
                 return;
             }
-            if d >= 0 as ::core::ffi::c_int {
+            if d >= 0 {
                 y += sy;
                 d -= ax;
             }
@@ -640,13 +640,13 @@ pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: ::core::ffi::c_int) 
             d += ay;
         }
     } else {
-        d = ax - ay / 2 as ::core::ffi::c_int;
+        d = ax - ay / 2;
         loop {
             g.i_video.video[(y * g.am_map.f_w + x) as usize] = color as byte;
             if y == fl.b.y {
                 return;
             }
-            if d >= 0 as ::core::ffi::c_int {
+            if d >= 0 {
                 x += sx;
                 d -= ay;
             }
@@ -655,7 +655,7 @@ pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: ::core::ffi::c_int) 
         }
     };
 }
-pub fn AM_drawMline(g: &mut GameState, ml: &mline_t, color: ::core::ffi::c_int) {
+pub fn AM_drawMline(g: &mut GameState, ml: &mline_t, color: i32) {
     let mut fl: fline_t = fline_t {
         a: fpoint_t { x: 0, y: 0 },
         b: fpoint_t { x: 0, y: 0 },
@@ -664,7 +664,7 @@ pub fn AM_drawMline(g: &mut GameState, ml: &mline_t, color: ::core::ffi::c_int) 
         AM_drawFline(g, &fl, color);
     }
 }
-pub fn AM_drawGrid(g: &mut GameState, color: ::core::ffi::c_int) {
+pub fn AM_drawGrid(g: &mut GameState, color: i32) {
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
     let mut start: fixed_t = 0;
@@ -674,11 +674,11 @@ pub fn AM_drawGrid(g: &mut GameState, color: ::core::ffi::c_int) {
         b: mpoint_t { x: 0, y: 0 },
     };
     start = g.am_map.m_x;
-    if (start as ::core::ffi::c_int - g.p_setup.bmaporgx as ::core::ffi::c_int) % (MAPBLOCKUNITS << FRACBITS)
+    if (start as i32 - g.p_setup.bmaporgx) % (MAPBLOCKUNITS << FRACBITS)
         != 0
     {
         start += (MAPBLOCKUNITS << FRACBITS)
-            - (start as ::core::ffi::c_int - g.p_setup.bmaporgx as ::core::ffi::c_int)
+            - (start as i32 - g.p_setup.bmaporgx)
                 % (MAPBLOCKUNITS << FRACBITS);
     }
     end = g.am_map.m_x + g.am_map.m_w;
@@ -692,11 +692,11 @@ pub fn AM_drawGrid(g: &mut GameState, color: ::core::ffi::c_int) {
         x += MAPBLOCKUNITS << FRACBITS;
     }
     start = g.am_map.m_y;
-    if (start as ::core::ffi::c_int - g.p_setup.bmaporgy as ::core::ffi::c_int) % (MAPBLOCKUNITS << FRACBITS)
+    if (start as i32 - g.p_setup.bmaporgy) % (MAPBLOCKUNITS << FRACBITS)
         != 0
     {
         start += (MAPBLOCKUNITS << FRACBITS)
-            - (start as ::core::ffi::c_int - g.p_setup.bmaporgy as ::core::ffi::c_int)
+            - (start as i32 - g.p_setup.bmaporgy)
                 % (MAPBLOCKUNITS << FRACBITS);
     }
     end = g.am_map.m_y + g.am_map.m_h;
@@ -711,29 +711,29 @@ pub fn AM_drawGrid(g: &mut GameState, color: ::core::ffi::c_int) {
     }
 }
 pub fn AM_drawWalls(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
+    let mut i: i32 = 0;
     let mut l: mline_t = mline_t {
         a: mpoint_t { x: 0, y: 0 },
         b: mpoint_t { x: 0, y: 0 },
     };
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < g.p_setup.numlines {
         l.a.x = (g.p_setup.lines[(i) as usize].v1).get(&g.p_setup).x;
         l.a.y = (g.p_setup.lines[(i) as usize].v1).get(&g.p_setup).y;
         l.b.x = (g.p_setup.lines[(i) as usize].v2).get(&g.p_setup).x;
         l.b.y = (g.p_setup.lines[(i) as usize].v2).get(&g.p_setup).y;
-        if g.am_map.cheating != 0 || g.p_setup.lines[(i) as usize].flags as ::core::ffi::c_int & ML_MAPPED != 0
+        if g.am_map.cheating != 0 || g.p_setup.lines[(i) as usize].flags as i32 & ML_MAPPED != 0
         {
-            if !(g.p_setup.lines[(i) as usize].flags as ::core::ffi::c_int & LINE_NEVERSEE != 0
+            if !(g.p_setup.lines[(i) as usize].flags as i32 & LINE_NEVERSEE != 0
                 && g.am_map.cheating == 0)
             {
                 if g.p_setup.lines[(i) as usize].backsector.is_none() {
                     { let __a1 = WALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
-                } else if g.p_setup.lines[(i) as usize].special as ::core::ffi::c_int
-                    == 39 as ::core::ffi::c_int
+                } else if g.p_setup.lines[(i) as usize].special as i32
+                    == 39
                 {
-                    AM_drawMline(g, &l, WALLCOLORS + WALLRANGE / 2 as ::core::ffi::c_int);
-                } else if g.p_setup.lines[(i) as usize].flags as ::core::ffi::c_int & ML_SECRET != 0 {
+                    AM_drawMline(g, &l, WALLCOLORS + WALLRANGE / 2);
+                } else if g.p_setup.lines[(i) as usize].flags as i32 & ML_SECRET != 0 {
                     if g.am_map.cheating != 0 {
                         { let __a1 = SECRETWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
                     } else {
@@ -751,9 +751,9 @@ pub fn AM_drawWalls(g: &mut GameState) {
                     { let __a1 = TSWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
                 }
             }
-        } else if g.g_game.players[g.am_map.plr].powers[pw_allmap as ::core::ffi::c_int as usize] != 0 {
-            if g.p_setup.lines[(i) as usize].flags as ::core::ffi::c_int & LINE_NEVERSEE == 0 {
-                AM_drawMline(g, &l, GRAYS + 3 as ::core::ffi::c_int);
+        } else if g.g_game.players[g.am_map.plr].powers[pw_allmap as i32 as usize] != 0 {
+            if g.p_setup.lines[(i) as usize].flags as i32 & LINE_NEVERSEE == 0 {
+                AM_drawMline(g, &l, GRAYS + 3);
             }
         }
         i += 1;
@@ -771,16 +771,16 @@ pub fn AM_drawLineCharacter(g: &mut GameState,
     lineguy: &[mline_t],
     scale: fixed_t,
     angle: angle_t,
-    color: ::core::ffi::c_int,
+    color: i32,
     x: fixed_t,
     y: fixed_t,
 ) {
-    let mut i: ::core::ffi::c_int = 0;
+    let mut i: i32 = 0;
     let mut l: mline_t = mline_t {
         a: mpoint_t { x: 0, y: 0 },
         b: mpoint_t { x: 0, y: 0 },
     };
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while (i as usize) < lineguy.len() {
         l.a.x = lineguy[i as usize].a.x;
         l.a.y = lineguy[i as usize].a.y;
@@ -809,11 +809,11 @@ pub fn AM_drawLineCharacter(g: &mut GameState,
     }
 }
 pub fn AM_drawPlayers(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
+    let mut i: i32 = 0;
     let mut p: usize = 0;
-    let their_colors: [::core::ffi::c_int; 4] = [GREENS, GRAYS, BROWNS, REDS];
-    let mut their_color: ::core::ffi::c_int = -(1 as ::core::ffi::c_int);
-    let mut color: ::core::ffi::c_int = 0;
+    let their_colors: [i32; 4] = [GREENS, GRAYS, BROWNS, REDS];
+    let mut their_color: i32 = -1;
+    let mut color: i32 = 0;
     if g.g_game.netgame == 0 {
         if g.am_map.cheating != 0 {
             { let __a0 = g.am_map.cheat_player_arrow; let __a3 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).angle; let __a5 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x; let __a6 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y; AM_drawLineCharacter(g, &__a0, 0 as fixed_t, __a3, WHITE, __a5, __a6); };
@@ -822,14 +822,14 @@ pub fn AM_drawPlayers(g: &mut GameState) {
         }
         return;
     }
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < MAXPLAYERS {
         their_color += 1;
         p = (i) as usize;
         if !(g.g_game.deathmatch != 0 && g.g_game.singledemo == 0 && p != g.am_map.plr) {
             if !(g.g_game.playeringame[i as usize] == 0) {
-                if g.g_game.players[p].powers[pw_invisibility as ::core::ffi::c_int as usize] != 0 {
-                    color = 246 as ::core::ffi::c_int;
+                if g.g_game.players[p].powers[pw_invisibility as i32 as usize] != 0 {
+                    color = 246;
                 } else {
                     color = their_colors[their_color as usize];
                 }
@@ -840,12 +840,12 @@ pub fn AM_drawPlayers(g: &mut GameState) {
     }
 }
 pub fn AM_drawThings(g: &mut GameState, 
-    colors: ::core::ffi::c_int,
-    _colorrange: ::core::ffi::c_int,
+    colors: i32,
+    _colorrange: i32,
 ) {
-    let mut i: ::core::ffi::c_int = 0;
+    let mut i: i32 = 0;
     let mut t: MobjRef;
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < g.p_setup.numsectors {
         t = g.p_setup.sectors[(i) as usize].thinglist;
         while !t.is_none() {
@@ -857,23 +857,23 @@ pub fn AM_drawThings(g: &mut GameState,
     }
 }
 pub fn AM_drawMarks(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut fx: ::core::ffi::c_int = 0;
-    let mut fy: ::core::ffi::c_int = 0;
-    let mut w: ::core::ffi::c_int = 0;
-    let mut h: ::core::ffi::c_int = 0;
-    i = 0 as ::core::ffi::c_int;
+    let mut i: i32 = 0;
+    let mut fx: i32 = 0;
+    let mut fy: i32 = 0;
+    let mut w: i32 = 0;
+    let mut h: i32 = 0;
+    i = 0;
     while i < AM_NUMMARKPOINTS {
-        if g.am_map.markpoints[i as usize].x != -(1 as ::core::ffi::c_int) {
-            w = 5 as ::core::ffi::c_int;
-            h = 6 as ::core::ffi::c_int;
+        if g.am_map.markpoints[i as usize].x != -1 {
+            w = 5;
+            h = 6;
             fx = (g.am_map.f_x as fixed_t
                 + (FixedMul(g.am_map.markpoints[i as usize].x - g.am_map.m_x, g.am_map.scale_mtof)
-                    >> 16 as ::core::ffi::c_int)) as ::core::ffi::c_int;
+                    >> 16)) as i32;
             fy = (g.am_map.f_y as fixed_t
                 + (g.am_map.f_h as fixed_t
                     - (FixedMul(g.am_map.markpoints[i as usize].y - g.am_map.m_y, g.am_map.scale_mtof)
-                        >> 16 as ::core::ffi::c_int))) as ::core::ffi::c_int;
+                        >> 16))) as i32;
             if fx >= g.am_map.f_x && fx <= g.am_map.f_w - w && fy >= g.am_map.f_y && fy <= g.am_map.f_h - h {
                 { let __a2 = g.am_map.marknums[i as usize]; V_DrawPatch(g, fx, fy, __a2); };
             }
@@ -881,8 +881,8 @@ pub fn AM_drawMarks(g: &mut GameState) {
         i += 1;
     }
 }
-pub fn AM_drawCrosshair(g: &mut GameState, color: ::core::ffi::c_int) {
-    let at = (g.am_map.f_w * (g.am_map.f_h + 1 as ::core::ffi::c_int) / 2 as ::core::ffi::c_int) as usize;
+pub fn AM_drawCrosshair(g: &mut GameState, color: i32) {
+    let at = (g.am_map.f_w * (g.am_map.f_h + 1) / 2) as usize;
     g.i_video.video[at] = color as byte;
 }
 pub fn AM_Drawer(g: &mut GameState) {
@@ -895,7 +895,7 @@ pub fn AM_Drawer(g: &mut GameState) {
     }
     AM_drawWalls(g);
     AM_drawPlayers(g);
-    if g.am_map.cheating == 2 as ::core::ffi::c_int {
+    if g.am_map.cheating == 2 {
         AM_drawThings(g, THINGCOLORS, THINGRANGE);
     }
     AM_drawCrosshair(g, XHAIRCOLORS);
@@ -905,34 +905,34 @@ pub fn AM_Drawer(g: &mut GameState) {
 pub fn am_map_static_init(g: &mut GameState) {
     g.am_map.cheat_amap = cheatseq_t {
         sequence: *b"iddt\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 5]>() as size_t)
+        sequence_len: (::core::mem::size_of::<[i8; 5]>() as size_t)
             .wrapping_sub(1 as size_t),
-        parameter_chars: 0 as ::core::ffi::c_int,
+        parameter_chars: 0,
         chars_read: 0 as size_t,
-        param_chars_read: 0 as ::core::ffi::c_int,
+        param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
 }
 
 pub struct AmMapState {
-    pub fuck: ::core::ffi::c_int,
-    pub bigstate: ::core::ffi::c_int,
-    pub lastepisode: ::core::ffi::c_int,
-    pub lastlevel: ::core::ffi::c_int,
+    pub fuck: i32,
+    pub bigstate: i32,
+    pub lastepisode: i32,
+    pub lastlevel: i32,
     pub player_arrow: [mline_t; 7],
     pub cheat_player_arrow: [mline_t; 16],
-    pub cheating: ::core::ffi::c_int,
-    pub grid: ::core::ffi::c_int,
-    pub leveljuststarted: ::core::ffi::c_int,
+    pub cheating: i32,
+    pub grid: i32,
+    pub leveljuststarted: i32,
     pub automapactive: boolean,
-    pub finit_width: ::core::ffi::c_int,
-    pub finit_height: ::core::ffi::c_int,
-    pub f_x: ::core::ffi::c_int,
-    pub f_y: ::core::ffi::c_int,
-    pub f_w: ::core::ffi::c_int,
-    pub f_h: ::core::ffi::c_int,
-    pub lightlev: ::core::ffi::c_int,
-    pub amclock: ::core::ffi::c_int,
+    pub finit_width: i32,
+    pub finit_height: i32,
+    pub f_x: i32,
+    pub f_y: i32,
+    pub f_w: i32,
+    pub f_h: i32,
+    pub lightlev: i32,
+    pub amclock: i32,
     pub m_paninc: mpoint_t,
     pub mtof_zoommul: fixed_t,
     pub ftom_zoommul: fixed_t,
@@ -962,18 +962,18 @@ pub struct AmMapState {
     pub plr: usize,
     pub marknums: [PatchH; 10],
     pub markpoints: [mpoint_t; 10],
-    pub markpointnum: ::core::ffi::c_int,
-    pub followplayer: ::core::ffi::c_int,
+    pub markpointnum: i32,
+    pub followplayer: i32,
     pub cheat_amap: cheatseq_t,
     pub stopped: boolean,
 }
 impl AmMapState {
     pub const fn new() -> Self {
         Self {
-            fuck: 0 as ::core::ffi::c_int,
-            bigstate: 0 as ::core::ffi::c_int,
-            lastepisode: -(1 as ::core::ffi::c_int),
-            lastlevel: -(1 as ::core::ffi::c_int),
+            fuck: 0,
+            bigstate: 0,
+            lastepisode: -1,
+            lastlevel: -1,
             player_arrow: [
     mline_t {
         a: mpoint_t {
@@ -1208,12 +1208,12 @@ impl AmMapState {
         },
     },
 ],
-            cheating: 0 as ::core::ffi::c_int,
-            grid: 0 as ::core::ffi::c_int,
-            leveljuststarted: 1 as ::core::ffi::c_int,
+            cheating: 0,
+            grid: 0,
+            leveljuststarted: 1,
             automapactive: false_0 as boolean,
             finit_width: SCREENWIDTH,
-            finit_height: SCREENHEIGHT - 32 as ::core::ffi::c_int,
+            finit_height: SCREENHEIGHT - 32,
             f_x: 0,
             f_y: 0,
             f_w: 0,
@@ -1249,8 +1249,8 @@ impl AmMapState {
             plr: 0,
             marknums: [PatchH::NONE; 10],
             markpoints: [mpoint_t { x: 0, y: 0 }; 10],
-            markpointnum: 0 as ::core::ffi::c_int,
-            followplayer: 1 as ::core::ffi::c_int,
+            markpointnum: 0,
+            followplayer: 1,
             cheat_amap: cheatseq_t {
     sequence: [0; 25],
     sequence_len: 0,

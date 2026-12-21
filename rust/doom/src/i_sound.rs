@@ -6,34 +6,34 @@ use crate::src::game::{GameState};
 // `s_sound.rs` stay unchanged until a real backend exists.
 pub fn I_InitSound(_g: &mut GameState, _use_sfx_prefix: boolean) {}
 pub fn I_ShutdownSound(_g: &mut GameState) {}
-pub fn I_GetSfxLumpNum(_g: &mut GameState, _sfxinfo: usize) -> ::core::ffi::c_int {
-    0 as ::core::ffi::c_int
+pub fn I_GetSfxLumpNum(_g: &mut GameState, _sfxinfo: usize) -> i32 {
+    0
 }
 pub fn I_UpdateSound(_g: &mut GameState) {}
 pub fn I_UpdateSoundParams(
     _g: &mut GameState,
-    _channel: ::core::ffi::c_int,
-    _vol: ::core::ffi::c_int,
-    _sep: ::core::ffi::c_int,
+    _channel: i32,
+    _vol: i32,
+    _sep: i32,
 ) {
 }
 pub fn I_StartSound(
     _g: &mut GameState,
     _sfxinfo: usize,
-    _channel: ::core::ffi::c_int,
-    _vol: ::core::ffi::c_int,
-    _sep: ::core::ffi::c_int,
-) -> ::core::ffi::c_int {
-    0 as ::core::ffi::c_int
+    _channel: i32,
+    _vol: i32,
+    _sep: i32,
+) -> i32 {
+    0
 }
-pub fn I_StopSound(_g: &mut GameState, _channel: ::core::ffi::c_int) {}
-pub fn I_SoundIsPlaying(_g: &mut GameState, _channel: ::core::ffi::c_int) -> boolean {
+pub fn I_StopSound(_g: &mut GameState, _channel: i32) {}
+pub fn I_SoundIsPlaying(_g: &mut GameState, _channel: i32) -> boolean {
     false_0 as boolean
 }
-pub fn I_PrecacheSounds(_g: &mut GameState, _num_sounds: ::core::ffi::c_int) {}
+pub fn I_PrecacheSounds(_g: &mut GameState, _num_sounds: i32) {}
 pub fn I_InitMusic(_g: &mut GameState) {}
 pub fn I_ShutdownMusic() {}
-pub fn I_SetMusicVolume(_g: &mut GameState, _volume: ::core::ffi::c_int) {}
+pub fn I_SetMusicVolume(_g: &mut GameState, _volume: i32) {}
 pub fn I_PauseSong(_g: &mut GameState) {}
 pub fn I_ResumeSong(_g: &mut GameState) {}
 pub fn I_RegisterSong(_g: &mut GameState, _data: &[u8]) -> usize {
@@ -47,28 +47,28 @@ pub fn I_MusicIsPlaying(_g: &mut GameState) -> boolean {
 }
 
 pub struct ISoundState {
-    pub snd_samplerate: ::core::ffi::c_int,
-    pub snd_cachesize: ::core::ffi::c_int,
-    pub snd_maxslicetime_ms: ::core::ffi::c_int,
-    pub snd_musicdevice: ::core::ffi::c_int,
-    pub snd_sfxdevice: ::core::ffi::c_int,
-    pub snd_sbport: ::core::ffi::c_int,
-    pub snd_sbirq: ::core::ffi::c_int,
-    pub snd_sbdma: ::core::ffi::c_int,
-    pub snd_mport: ::core::ffi::c_int,
+    pub snd_samplerate: i32,
+    pub snd_cachesize: i32,
+    pub snd_maxslicetime_ms: i32,
+    pub snd_musicdevice: i32,
+    pub snd_sfxdevice: i32,
+    pub snd_sbport: i32,
+    pub snd_sbirq: i32,
+    pub snd_sbdma: i32,
+    pub snd_mport: i32,
 }
 impl ISoundState {
     pub const fn new() -> Self {
         Self {
-            snd_samplerate: 44100 as ::core::ffi::c_int,
-            snd_cachesize: 64 as ::core::ffi::c_int * 1024 as ::core::ffi::c_int * 1024 as ::core::ffi::c_int,
-            snd_maxslicetime_ms: 28 as ::core::ffi::c_int,
-            snd_musicdevice: SNDDEVICE_SB as ::core::ffi::c_int,
-            snd_sfxdevice: SNDDEVICE_SB as ::core::ffi::c_int,
-            snd_sbport: 0 as ::core::ffi::c_int,
-            snd_sbirq: 0 as ::core::ffi::c_int,
-            snd_sbdma: 0 as ::core::ffi::c_int,
-            snd_mport: 0 as ::core::ffi::c_int,
+            snd_samplerate: 44100,
+            snd_cachesize: 64 * 1024 * 1024,
+            snd_maxslicetime_ms: 28,
+            snd_musicdevice: SNDDEVICE_SB as i32,
+            snd_sfxdevice: SNDDEVICE_SB as i32,
+            snd_sbport: 0,
+            snd_sbirq: 0,
+            snd_sbdma: 0,
+            snd_mport: 0,
         }
     }
 }

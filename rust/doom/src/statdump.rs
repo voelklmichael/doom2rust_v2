@@ -12,7 +12,7 @@ pub fn StatDump(_g: &mut GameState) {}
 
 pub struct StatdumpState {
     pub captured_stats: [wbstartstruct_t; 32],
-    pub num_captured_stats: ::core::ffi::c_int,
+    pub num_captured_stats: i32,
 }
 impl StatdumpState {
     pub const fn new() -> Self {
@@ -38,7 +38,7 @@ impl StatdumpState {
         score: 0,
     }; 4],
 }; 32],
-            num_captured_stats: 0 as ::core::ffi::c_int,
+            num_captured_stats: 0,
         }
     }
 }

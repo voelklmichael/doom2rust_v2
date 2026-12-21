@@ -13,23 +13,23 @@ pub fn F_StartFinale(g: &mut GameState) {
     g.g_game.gamestate = GS_FINALE;
     g.g_game.viewactive = false_0 as boolean;
     g.am_map.automapactive = false_0 as boolean;
-    if (if g.doomstat.gamemission as ::core::ffi::c_uint
-        == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
+    if (if g.doomstat.gamemission
+        == pack_chex as i32 as u32
     {
-        doom as ::core::ffi::c_int as ::core::ffi::c_uint
+        doom as i32 as u32
     } else {
-        if g.doomstat.gamemission as ::core::ffi::c_uint
-            == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
+        if g.doomstat.gamemission
+            == pack_hacx as i32 as u32
         {
-            doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
+            doom2 as i32 as u32
         } else {
-            g.doomstat.gamemission as ::core::ffi::c_uint
+            g.doomstat.gamemission
         }
-    }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
+    }) == doom as i32 as u32
     {
-        S_ChangeMusic(g, mus_victor as ::core::ffi::c_int, true_0);
+        S_ChangeMusic(g, mus_victor as i32, true_0);
     } else {
-        S_ChangeMusic(g, mus_read_m as ::core::ffi::c_int, true_0);
+        S_ChangeMusic(g, mus_read_m as i32, true_0);
     }
     i = 0 as size_t;
     while i
@@ -37,39 +37,39 @@ pub fn F_StartFinale(g: &mut GameState) {
             .wrapping_div(::core::mem::size_of::<textscreen_t>() as usize)
     {
         let screen = &mut g.f_finale.textscreens[i as usize];
-        if g.doomstat.gameversion as ::core::ffi::c_uint
-            == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint
-            && screen.mission as ::core::ffi::c_uint
-                == doom as ::core::ffi::c_int as ::core::ffi::c_uint
+        if g.doomstat.gameversion
+            == exe_chex as i32 as u32
+            && screen.mission as u32
+                == doom as i32 as u32
         {
-            screen.level = 5 as ::core::ffi::c_int;
+            screen.level = 5;
         }
-        if (if g.doomstat.gamemission as ::core::ffi::c_uint
-            == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
+        if (if g.doomstat.gamemission
+            == pack_chex as i32 as u32
         {
-            doom as ::core::ffi::c_int as ::core::ffi::c_uint
+            doom as i32 as u32
         } else {
-            if g.doomstat.gamemission as ::core::ffi::c_uint
-                == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
+            if g.doomstat.gamemission
+                == pack_hacx as i32 as u32
             {
-                doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
+                doom2 as i32 as u32
             } else {
-                g.doomstat.gamemission as ::core::ffi::c_uint
+                g.doomstat.gamemission
             }
-        }) == screen.mission as ::core::ffi::c_uint
-            && ((if g.doomstat.gamemission as ::core::ffi::c_uint
-                == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
+        }) == screen.mission as u32
+            && ((if g.doomstat.gamemission
+                == pack_chex as i32 as u32
             {
-                doom as ::core::ffi::c_int as ::core::ffi::c_uint
+                doom as i32 as u32
             } else {
-                if g.doomstat.gamemission as ::core::ffi::c_uint
-                    == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
+                if g.doomstat.gamemission
+                    == pack_hacx as i32 as u32
                 {
-                    doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
+                    doom2 as i32 as u32
                 } else {
-                    g.doomstat.gamemission as ::core::ffi::c_uint
+                    g.doomstat.gamemission
                 }
-            }) != doom as ::core::ffi::c_int as ::core::ffi::c_uint
+            }) != doom as i32 as u32
                 || g.g_game.gameepisode == screen.episode)
             && g.g_game.gamemap == screen.level
         {
@@ -79,11 +79,11 @@ pub fn F_StartFinale(g: &mut GameState) {
         i = i.wrapping_add(1);
     }
     g.f_finale.finalestage = F_STAGE_TEXT;
-    g.f_finale.finalecount = 0 as ::core::ffi::c_uint;
+    g.f_finale.finalecount = 0_u32;
 }
 pub fn F_Responder(g: &mut GameState, event: &event_t) -> boolean {
-    if g.f_finale.finalestage as ::core::ffi::c_uint
-        == F_STAGE_CAST as ::core::ffi::c_int as ::core::ffi::c_uint
+    if g.f_finale.finalestage
+        == F_STAGE_CAST as i32 as u32
     {
         return F_CastResponder(g, event);
     }
@@ -91,8 +91,8 @@ pub fn F_Responder(g: &mut GameState, event: &event_t) -> boolean {
 }
 pub fn F_Ticker(g: &mut GameState) {
     let mut i: size_t = 0;
-    if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
-        && g.f_finale.finalecount > 50 as ::core::ffi::c_uint
+    if g.doomstat.gamemode == commercial as i32 as u32
+        && g.f_finale.finalecount > 50_u32
     {
         i = 0 as size_t;
         while i < MAXPLAYERS as size_t {
@@ -102,7 +102,7 @@ pub fn F_Ticker(g: &mut GameState) {
             i = i.wrapping_add(1);
         }
         if i < MAXPLAYERS as size_t {
-            if g.g_game.gamemap == 30 as ::core::ffi::c_int {
+            if g.g_game.gamemap == 30 {
                 F_StartCast(g);
             } else {
                 g.g_game.gameaction = ga_worlddone;
@@ -110,39 +110,39 @@ pub fn F_Ticker(g: &mut GameState) {
         }
     }
     g.f_finale.finalecount = g.f_finale.finalecount.wrapping_add(1);
-    if g.f_finale.finalestage as ::core::ffi::c_uint
-        == F_STAGE_CAST as ::core::ffi::c_int as ::core::ffi::c_uint
+    if g.f_finale.finalestage
+        == F_STAGE_CAST as i32 as u32
     {
         F_CastTicker(g);
         return;
     }
-    if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if g.doomstat.gamemode == commercial as i32 as u32 {
         return;
     }
-    if g.f_finale.finalestage as ::core::ffi::c_uint
-        == F_STAGE_TEXT as ::core::ffi::c_int as ::core::ffi::c_uint
+    if g.f_finale.finalestage
+        == F_STAGE_TEXT as i32 as u32
         && g.f_finale.finalecount as size_t
             > (g.f_finale.finaletext.len() as size_t)
                 .wrapping_mul(TEXTSPEED as size_t)
                 .wrapping_add(TEXTWAIT as size_t)
     {
-        g.f_finale.finalecount = 0 as ::core::ffi::c_uint;
+        g.f_finale.finalecount = 0_u32;
         g.f_finale.finalestage = F_STAGE_ARTSCREEN;
         g.d_main.wipegamestate = 4294967295 as gamestate_t;
-        if g.g_game.gameepisode == 3 as ::core::ffi::c_int {
-            S_StartMusic(g, mus_bunny as ::core::ffi::c_int);
+        if g.g_game.gameepisode == 3 {
+            S_StartMusic(g, mus_bunny as i32);
         }
     }
 }
 pub fn F_TextWrite(g: &mut GameState) {
-    let _x: ::core::ffi::c_int = 0;
-    let _y: ::core::ffi::c_int = 0;
-    let mut w: ::core::ffi::c_int = 0;
-    let mut count: ::core::ffi::c_int = 0;
+    let _x: i32 = 0;
+    let _y: i32 = 0;
+    let mut w: i32 = 0;
+    let mut count: i32 = 0;
     let mut ch = g.f_finale.finaletext.bytes();
-    let mut c: ::core::ffi::c_int = 0;
-    let mut cx: ::core::ffi::c_int = 0;
-    let mut cy: ::core::ffi::c_int = 0;
+    let mut c: i32 = 0;
+    let mut cx: i32 = 0;
+    let mut cy: i32 = 0;
     let src = W_LumpVecName(g, g.f_finale.finaleflat);
     for y in 0..SCREENHEIGHT as usize {
         for x in 0..SCREENWIDTH as usize {
@@ -150,29 +150,29 @@ pub fn F_TextWrite(g: &mut GameState) {
         }
     }
     V_MarkRect(g, 
-        0 as ::core::ffi::c_int,
-        0 as ::core::ffi::c_int,
+        0,
+        0,
         SCREENWIDTH,
         SCREENHEIGHT,
     );
-    cx = 10 as ::core::ffi::c_int;
-    cy = 10 as ::core::ffi::c_int;
-    count = (g.f_finale.finalecount as ::core::ffi::c_int - 10 as ::core::ffi::c_int) / TEXTSPEED;
-    if count < 0 as ::core::ffi::c_int {
-        count = 0 as ::core::ffi::c_int;
+    cx = 10;
+    cy = 10;
+    count = (g.f_finale.finalecount as i32 - 10) / TEXTSPEED;
+    if count < 0 {
+        count = 0;
     }
     while count != 0 {
         c = match ch.next() {
-            Some(b) => b as ::core::ffi::c_int,
+            Some(b) => b as i32,
             None => break,
         };
         if c == '\n' as i32 {
-            cx = 10 as ::core::ffi::c_int;
-            cy += 11 as ::core::ffi::c_int;
+            cx = 10;
+            cy += 11;
         } else {
             c = crate::src::cstr::toupper(c) - HU_FONTSTART;
-            if c < 0 as ::core::ffi::c_int || c > HU_FONTSIZE {
-                cx += 4 as ::core::ffi::c_int;
+            if c < 0 || c > HU_FONTSIZE {
+                cx += 4;
             } else {
                 w = patch_width(g, g.hu_stuff.hu_font[c as usize]);
                 if cx + w > SCREENWIDTH {
@@ -187,103 +187,103 @@ pub fn F_TextWrite(g: &mut GameState) {
 }
 pub fn F_StartCast(g: &mut GameState) {
     g.d_main.wipegamestate = 4294967295 as gamestate_t;
-    g.f_finale.castnum = 0 as ::core::ffi::c_int;
+    g.f_finale.castnum = 0;
     g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
         .seestate) as usize;
     g.f_finale.casttics = g.info.states[g.f_finale.caststate].tics;
     g.f_finale.castdeath = false_0 as boolean;
     g.f_finale.finalestage = F_STAGE_CAST;
-    g.f_finale.castframes = 0 as ::core::ffi::c_int;
-    g.f_finale.castonmelee = 0 as ::core::ffi::c_int;
+    g.f_finale.castframes = 0;
+    g.f_finale.castonmelee = 0;
     g.f_finale.castattacking = false_0 as boolean;
-    S_ChangeMusic(g, mus_evil as ::core::ffi::c_int, true_0);
+    S_ChangeMusic(g, mus_evil as i32, true_0);
 }
 pub fn F_CastTicker(g: &mut GameState) {
     let mut current_block: u64;
-    let mut st: ::core::ffi::c_int = 0;
-    let mut sfx: ::core::ffi::c_int = 0;
+    let mut st: i32 = 0;
+    let mut sfx: i32 = 0;
     g.f_finale.casttics -= 1;
-    if g.f_finale.casttics > 0 as ::core::ffi::c_int {
+    if g.f_finale.casttics > 0 {
         return;
     }
-    if g.info.states[g.f_finale.caststate].tics == -(1 as ::core::ffi::c_int)
-        || g.info.states[g.f_finale.caststate].nextstate as ::core::ffi::c_uint
-            == S_NULL as ::core::ffi::c_int as ::core::ffi::c_uint
+    if g.info.states[g.f_finale.caststate].tics == -1
+        || g.info.states[g.f_finale.caststate].nextstate
+            == S_NULL as i32 as u32
     {
         g.f_finale.castnum += 1;
         g.f_finale.castdeath = false_0 as boolean;
         if g.f_finale.castorder[g.f_finale.castnum as usize].name.is_empty() {
-            g.f_finale.castnum = 0 as ::core::ffi::c_int;
+            g.f_finale.castnum = 0;
         }
         if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].seesound != 0 {
             { let __a1 = g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].seesound;S_StartSoundNoOrigin(g, __a1); };
         }
         g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
             .seestate) as usize;
-        g.f_finale.castframes = 0 as ::core::ffi::c_int;
+        g.f_finale.castframes = 0;
         current_block = 1356832168064818221;
     } else if g.f_finale.caststate
-        == ((S_PLAY_ATK1 as ::core::ffi::c_int) as usize)
+        == ((S_PLAY_ATK1 as i32) as usize)
     {
         current_block = 9192626021345379930;
     } else {
-        st = g.info.states[g.f_finale.caststate].nextstate as ::core::ffi::c_int;
+        st = g.info.states[g.f_finale.caststate].nextstate as i32;
         g.f_finale.caststate = (st) as usize;
         g.f_finale.castframes += 1;
         match st {
             154 => {
-                sfx = sfx_dshtgn as ::core::ffi::c_int;
+                sfx = sfx_dshtgn as i32;
             }
             185 => {
-                sfx = sfx_pistol as ::core::ffi::c_int;
+                sfx = sfx_pistol as i32;
             }
             218 => {
-                sfx = sfx_shotgn as ::core::ffi::c_int;
+                sfx = sfx_shotgn as i32;
             }
             256 => {
-                sfx = sfx_vilatk as ::core::ffi::c_int;
+                sfx = sfx_vilatk as i32;
             }
             336 => {
-                sfx = sfx_skeswg as ::core::ffi::c_int;
+                sfx = sfx_skeswg as i32;
             }
             338 => {
-                sfx = sfx_skepch as ::core::ffi::c_int;
+                sfx = sfx_skepch as i32;
             }
             340 => {
-                sfx = sfx_skeatk as ::core::ffi::c_int;
+                sfx = sfx_skeatk as i32;
             }
             383 | 380 | 377 => {
-                sfx = sfx_firsht as ::core::ffi::c_int;
+                sfx = sfx_firsht as i32;
             }
             417 | 418 | 419 => {
-                sfx = sfx_shotgn as ::core::ffi::c_int;
+                sfx = sfx_shotgn as i32;
             }
             454 => {
-                sfx = sfx_claw as ::core::ffi::c_int;
+                sfx = sfx_claw as i32;
             }
             486 => {
-                sfx = sfx_sgtatk as ::core::ffi::c_int;
+                sfx = sfx_sgtatk as i32;
             }
             538 | 567 | 505 => {
-                sfx = sfx_firsht as ::core::ffi::c_int;
+                sfx = sfx_firsht as i32;
             }
             590 => {
-                sfx = sfx_sklatk as ::core::ffi::c_int;
+                sfx = sfx_sklatk as i32;
             }
             616 | 617 => {
-                sfx = sfx_shotgn as ::core::ffi::c_int;
+                sfx = sfx_shotgn as i32;
             }
             648 => {
-                sfx = sfx_plasma as ::core::ffi::c_int;
+                sfx = sfx_plasma as i32;
             }
             685 | 687 | 689 => {
-                sfx = sfx_rlaunc as ::core::ffi::c_int;
+                sfx = sfx_rlaunc as i32;
             }
             710 => {
-                sfx = sfx_sklatk as ::core::ffi::c_int;
+                sfx = sfx_sklatk as i32;
             }
             _ => {
-                sfx = 0 as ::core::ffi::c_int;
+                sfx = 0;
             }
         }
         if sfx != 0 {
@@ -293,7 +293,7 @@ pub fn F_CastTicker(g: &mut GameState) {
     }
     match current_block {
         1356832168064818221 => {
-            if g.f_finale.castframes == 12 as ::core::ffi::c_int {
+            if g.f_finale.castframes == 12 {
                 g.f_finale.castattacking = true_0 as boolean;
                 if g.f_finale.castonmelee != 0 {
                     g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
@@ -304,9 +304,9 @@ pub fn F_CastTicker(g: &mut GameState) {
                                 .type_0) as usize]
                         .missilestate) as usize;
                 }
-                g.f_finale.castonmelee ^= 1 as ::core::ffi::c_int;
+                g.f_finale.castonmelee ^= 1;
                 if g.f_finale.caststate
-                    == ((S_NULL as ::core::ffi::c_int) as usize)
+                    == ((S_NULL as i32) as usize)
                 {
                     if g.f_finale.castonmelee != 0 {
                         g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
@@ -320,7 +320,7 @@ pub fn F_CastTicker(g: &mut GameState) {
                 }
             }
             if g.f_finale.castattacking != 0 {
-                if g.f_finale.castframes == 24 as ::core::ffi::c_int
+                if g.f_finale.castframes == 24
                     || g.f_finale.caststate
                         == ((g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
                                     .type_0) as usize]
@@ -339,7 +339,7 @@ pub fn F_CastTicker(g: &mut GameState) {
     match current_block {
         9192626021345379930 => {
             g.f_finale.castattacking = false_0 as boolean;
-            g.f_finale.castframes = 0 as ::core::ffi::c_int;
+            g.f_finale.castframes = 0;
             g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0
                        ) as usize]
                 .seestate) as usize;
@@ -347,13 +347,13 @@ pub fn F_CastTicker(g: &mut GameState) {
         _ => {}
     }
     g.f_finale.casttics = g.info.states[g.f_finale.caststate].tics;
-    if g.f_finale.casttics == -(1 as ::core::ffi::c_int) {
-        g.f_finale.casttics = 15 as ::core::ffi::c_int;
+    if g.f_finale.casttics == -1 {
+        g.f_finale.casttics = 15;
     }
 }
 pub fn F_CastResponder(g: &mut GameState, ev: &event_t) -> boolean {
-    if ev.type_0 as ::core::ffi::c_uint
-        != ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
+    if ev.type_0
+        != ev_keydown as i32 as u32
     {
         return false_0 as boolean;
     }
@@ -364,7 +364,7 @@ pub fn F_CastResponder(g: &mut GameState, ev: &event_t) -> boolean {
     g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
         .deathstate) as usize;
     g.f_finale.casttics = g.info.states[g.f_finale.caststate].tics;
-    g.f_finale.castframes = 0 as ::core::ffi::c_int;
+    g.f_finale.castframes = 0;
     g.f_finale.castattacking = false_0 as boolean;
     if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].deathsound != 0 {
         { let __a1 = g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].deathsound;S_StartSoundNoOrigin(g, __a1); };
@@ -372,44 +372,44 @@ pub fn F_CastResponder(g: &mut GameState, ev: &event_t) -> boolean {
     return true_0 as boolean;
 }
 pub fn F_CastPrint(g: &mut GameState, text: &str) {
-    let mut width: ::core::ffi::c_int = 0;
+    let mut width: i32 = 0;
     for b in text.bytes() {
-        let c = crate::src::cstr::toupper(b as ::core::ffi::c_int) - HU_FONTSTART;
-        if c < 0 as ::core::ffi::c_int || c > HU_FONTSIZE {
-            width += 4 as ::core::ffi::c_int;
+        let c = crate::src::cstr::toupper(b as i32) - HU_FONTSTART;
+        if c < 0 || c > HU_FONTSIZE {
+            width += 4;
         } else {
             width += patch_width(g, g.hu_stuff.hu_font[c as usize]);
         }
     }
-    let mut cx = 160 as ::core::ffi::c_int - width / 2 as ::core::ffi::c_int;
+    let mut cx = 160 - width / 2;
     for b in text.bytes() {
-        let c = crate::src::cstr::toupper(b as ::core::ffi::c_int) - HU_FONTSTART;
-        if c < 0 as ::core::ffi::c_int || c > HU_FONTSIZE {
-            cx += 4 as ::core::ffi::c_int;
+        let c = crate::src::cstr::toupper(b as i32) - HU_FONTSTART;
+        if c < 0 || c > HU_FONTSIZE {
+            cx += 4;
         } else {
             let w = patch_width(g, g.hu_stuff.hu_font[c as usize]);
-            { let __a2 = g.hu_stuff.hu_font[c as usize]; V_DrawPatch(g, cx, 180 as ::core::ffi::c_int, __a2); };
+            { let __a2 = g.hu_stuff.hu_font[c as usize]; V_DrawPatch(g, cx, 180, __a2); };
             cx += w;
         }
     }
 }
 pub fn F_CastDrawer(g: &mut GameState) {
-    let mut lump: ::core::ffi::c_int = 0;
+    let mut lump: i32 = 0;
     let mut flip: boolean = 0;
     let mut patch: PatchH = PatchH::NONE;
-    { let __a2 = W_Patch(g, "BOSSBACK"); V_DrawPatch(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
+    { let __a2 = W_Patch(g, "BOSSBACK"); V_DrawPatch(g, 0, 0, __a2); };
     { let __a0 = g.f_finale.castorder[g.f_finale.castnum as usize].name; F_CastPrint(g, __a0); };
     let sprframe = g.r_things.sprites[g.info.states[g.f_finale.caststate].sprite as usize].spriteframes[(g.info.states[g.f_finale.caststate].frame & FF_FRAMEMASK) as usize];
-    lump = sprframe.lump[0] as ::core::ffi::c_int;
+    lump = sprframe.lump[0] as i32;
     flip = sprframe.flip[0] as boolean;
     patch = { let __a0 = lump + g.r_data.firstspritelump; W_PatchNum(g, __a0) };
     if flip != 0 {
-        V_DrawPatchFlipped(g, 160 as ::core::ffi::c_int, 170 as ::core::ffi::c_int, patch);
+        V_DrawPatchFlipped(g, 160, 170, patch);
     } else {
-        V_DrawPatch(g, 160 as ::core::ffi::c_int, 170 as ::core::ffi::c_int, patch);
+        V_DrawPatch(g, 160, 170, patch);
     };
 }
-pub fn F_DrawPatchCol(g: &mut GameState, x: ::core::ffi::c_int, patch: PatchH, col: ::core::ffi::c_int) {
+pub fn F_DrawPatchCol(g: &mut GameState, x: i32, patch: PatchH, col: i32) {
     let data = &g.w_wad.lumps[patch.0 as usize].data;
     let video = &mut g.i_video.video;
     let mut p = rd_i32(data, 8 + 4 * col as usize) as usize;
@@ -423,70 +423,70 @@ pub fn F_DrawPatchCol(g: &mut GameState, x: ::core::ffi::c_int, patch: PatchH, c
     }
 }
 pub fn F_BunnyScroll(g: &mut GameState) {
-    let mut scrolled: ::core::ffi::c_int = 0;
-    let mut x: ::core::ffi::c_int = 0;
+    let mut scrolled: i32 = 0;
+    let mut x: i32 = 0;
     let mut p1: PatchH = PatchH::NONE;
     let mut p2: PatchH = PatchH::NONE;
-    let mut stage: ::core::ffi::c_int = 0;
+    let mut stage: i32 = 0;
     p1 = W_Patch(g, "PFUB2");
     p2 = W_Patch(g, "PFUB1");
     V_MarkRect(g, 
-        0 as ::core::ffi::c_int,
-        0 as ::core::ffi::c_int,
+        0,
+        0,
         SCREENWIDTH,
         SCREENHEIGHT,
     );
-    scrolled = 320 as ::core::ffi::c_int
-        - (g.f_finale.finalecount as ::core::ffi::c_int - 230 as ::core::ffi::c_int) / 2 as ::core::ffi::c_int;
-    if scrolled > 320 as ::core::ffi::c_int {
-        scrolled = 320 as ::core::ffi::c_int;
+    scrolled = 320
+        - (g.f_finale.finalecount as i32 - 230) / 2;
+    if scrolled > 320 {
+        scrolled = 320;
     }
-    if scrolled < 0 as ::core::ffi::c_int {
-        scrolled = 0 as ::core::ffi::c_int;
+    if scrolled < 0 {
+        scrolled = 0;
     }
-    x = 0 as ::core::ffi::c_int;
+    x = 0;
     while x < SCREENWIDTH {
-        if x + scrolled < 320 as ::core::ffi::c_int {
+        if x + scrolled < 320 {
             F_DrawPatchCol(g, x, p1, x + scrolled);
         } else {
-            F_DrawPatchCol(g, x, p2, x + scrolled - 320 as ::core::ffi::c_int);
+            F_DrawPatchCol(g, x, p2, x + scrolled - 320);
         }
         x += 1;
     }
-    if g.f_finale.finalecount < 1130 as ::core::ffi::c_uint {
+    if g.f_finale.finalecount < 1130_u32 {
         return;
     }
-    if g.f_finale.finalecount < 1180 as ::core::ffi::c_uint {
-        { let __a2 = W_Patch(g, "END0"); V_DrawPatch(g, (SCREENWIDTH - 13 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
-                / 2 as ::core::ffi::c_int, (SCREENHEIGHT - 8 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
-                / 2 as ::core::ffi::c_int, __a2); };
-        g.f_finale.laststage = 0 as ::core::ffi::c_int;
+    if g.f_finale.finalecount < 1180_u32 {
+        { let __a2 = W_Patch(g, "END0"); V_DrawPatch(g, (SCREENWIDTH - 13 * 8)
+                / 2, (SCREENHEIGHT - 8 * 8)
+                / 2, __a2); };
+        g.f_finale.laststage = 0;
         return;
     }
     stage = g.f_finale.finalecount
-        .wrapping_sub(1180 as ::core::ffi::c_uint)
-        .wrapping_div(5 as ::core::ffi::c_uint) as ::core::ffi::c_int;
-    if stage > 6 as ::core::ffi::c_int {
-        stage = 6 as ::core::ffi::c_int;
+        .wrapping_sub(1180_u32)
+        .wrapping_div(5_u32) as i32;
+    if stage > 6 {
+        stage = 6;
     }
     if stage > g.f_finale.laststage {
-       S_StartSoundNoOrigin(g, sfx_pistol as ::core::ffi::c_int);
+       S_StartSoundNoOrigin(g, sfx_pistol as i32);
         g.f_finale.laststage = stage;
     }
     let name_s: String = ::std::format!("END{}", stage);
-    { let __a2 = W_Patch(g, &name_s); V_DrawPatch(g, (SCREENWIDTH - 13 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
-            / 2 as ::core::ffi::c_int, (SCREENHEIGHT - 8 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
-            / 2 as ::core::ffi::c_int, __a2); };
+    { let __a2 = W_Patch(g, &name_s); V_DrawPatch(g, (SCREENWIDTH - 13 * 8)
+            / 2, (SCREENHEIGHT - 8 * 8)
+            / 2, __a2); };
 }
 fn F_ArtScreenDrawer(g: &mut GameState) {
     let lumpname: &str;
-    if g.g_game.gameepisode == 3 as ::core::ffi::c_int {
+    if g.g_game.gameepisode == 3 {
         F_BunnyScroll(g);
     } else {
         match g.g_game.gameepisode {
             1 => {
-                if g.doomstat.gamemode as ::core::ffi::c_uint
-                    == retail as ::core::ffi::c_int as ::core::ffi::c_uint
+                if g.doomstat.gamemode
+                    == retail as i32 as u32
                 {
                     lumpname = "CREDIT";
                 } else {
@@ -501,11 +501,11 @@ fn F_ArtScreenDrawer(g: &mut GameState) {
             }
             _ => return,
         }
-        { let __a2 = W_Patch(g, lumpname); V_DrawPatch(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
+        { let __a2 = W_Patch(g, lumpname); V_DrawPatch(g, 0, 0, __a2); };
     };
 }
 pub fn F_Drawer(g: &mut GameState) {
-    match g.f_finale.finalestage as ::core::ffi::c_uint {
+    match g.f_finale.finalestage {
         2 => {
             F_CastDrawer(g);
         }
@@ -520,19 +520,19 @@ pub fn F_Drawer(g: &mut GameState) {
 }
 
 pub struct FFinaleState {
-    pub laststage: ::core::ffi::c_int,
+    pub laststage: i32,
     pub finalestage: finalestage_t,
-    pub finalecount: ::core::ffi::c_uint,
+    pub finalecount: u32,
     pub textscreens: [textscreen_t; 22],
     pub finaletext: &'static str,
     pub finaleflat: &'static str,
     pub castorder: [castinfo_t; 18],
-    pub castnum: ::core::ffi::c_int,
-    pub casttics: ::core::ffi::c_int,
+    pub castnum: i32,
+    pub casttics: i32,
     pub caststate: usize,
     pub castdeath: boolean,
-    pub castframes: ::core::ffi::c_int,
-    pub castonmelee: ::core::ffi::c_int,
+    pub castframes: i32,
+    pub castonmelee: i32,
     pub castattacking: boolean,
 }
 impl FFinaleState {
@@ -544,155 +544,155 @@ impl FFinaleState {
             textscreens: [
     textscreen_t {
         mission: doom,
-        episode: 1 as ::core::ffi::c_int,
-        level: 8 as ::core::ffi::c_int,
+        episode: 1,
+        level: 8,
         background: "FLOOR4_8",
         text: E1TEXT,
     },
     textscreen_t {
         mission: doom,
-        episode: 2 as ::core::ffi::c_int,
-        level: 8 as ::core::ffi::c_int,
+        episode: 2,
+        level: 8,
         background: "SFLR6_1",
         text: E2TEXT,
     },
     textscreen_t {
         mission: doom,
-        episode: 3 as ::core::ffi::c_int,
-        level: 8 as ::core::ffi::c_int,
+        episode: 3,
+        level: 8,
         background: "MFLR8_4",
         text: E3TEXT,
     },
     textscreen_t {
         mission: doom,
-        episode: 4 as ::core::ffi::c_int,
-        level: 8 as ::core::ffi::c_int,
+        episode: 4,
+        level: 8,
         background: "MFLR8_3",
         text: E4TEXT,
     },
     textscreen_t {
         mission: doom2,
-        episode: 1 as ::core::ffi::c_int,
-        level: 6 as ::core::ffi::c_int,
+        episode: 1,
+        level: 6,
         background: "SLIME16",
         text: C1TEXT,
     },
     textscreen_t {
         mission: doom2,
-        episode: 1 as ::core::ffi::c_int,
-        level: 11 as ::core::ffi::c_int,
+        episode: 1,
+        level: 11,
         background: "RROCK14",
         text: C2TEXT,
     },
     textscreen_t {
         mission: doom2,
-        episode: 1 as ::core::ffi::c_int,
-        level: 20 as ::core::ffi::c_int,
+        episode: 1,
+        level: 20,
         background: "RROCK07",
         text: C3TEXT,
     },
     textscreen_t {
         mission: doom2,
-        episode: 1 as ::core::ffi::c_int,
-        level: 30 as ::core::ffi::c_int,
+        episode: 1,
+        level: 30,
         background: "RROCK17",
         text: C4TEXT,
     },
     textscreen_t {
         mission: doom2,
-        episode: 1 as ::core::ffi::c_int,
-        level: 15 as ::core::ffi::c_int,
+        episode: 1,
+        level: 15,
         background: "RROCK13",
         text: C5TEXT,
     },
     textscreen_t {
         mission: doom2,
-        episode: 1 as ::core::ffi::c_int,
-        level: 31 as ::core::ffi::c_int,
+        episode: 1,
+        level: 31,
         background: "RROCK19",
         text: C6TEXT,
     },
     textscreen_t {
         mission: pack_tnt,
-        episode: 1 as ::core::ffi::c_int,
-        level: 6 as ::core::ffi::c_int,
+        episode: 1,
+        level: 6,
         background: "SLIME16",
         text: T1TEXT,
     },
     textscreen_t {
         mission: pack_tnt,
-        episode: 1 as ::core::ffi::c_int,
-        level: 11 as ::core::ffi::c_int,
+        episode: 1,
+        level: 11,
         background: "RROCK14",
         text: T2TEXT,
     },
     textscreen_t {
         mission: pack_tnt,
-        episode: 1 as ::core::ffi::c_int,
-        level: 20 as ::core::ffi::c_int,
+        episode: 1,
+        level: 20,
         background: "RROCK07",
         text: T3TEXT,
     },
     textscreen_t {
         mission: pack_tnt,
-        episode: 1 as ::core::ffi::c_int,
-        level: 30 as ::core::ffi::c_int,
+        episode: 1,
+        level: 30,
         background: "RROCK17",
         text: T4TEXT,
     },
     textscreen_t {
         mission: pack_tnt,
-        episode: 1 as ::core::ffi::c_int,
-        level: 15 as ::core::ffi::c_int,
+        episode: 1,
+        level: 15,
         background: "RROCK13",
         text: T5TEXT,
     },
     textscreen_t {
         mission: pack_tnt,
-        episode: 1 as ::core::ffi::c_int,
-        level: 31 as ::core::ffi::c_int,
+        episode: 1,
+        level: 31,
         background: "RROCK19",
         text: T6TEXT,
     },
     textscreen_t {
         mission: pack_plut,
-        episode: 1 as ::core::ffi::c_int,
-        level: 6 as ::core::ffi::c_int,
+        episode: 1,
+        level: 6,
         background: "SLIME16",
         text: P1TEXT,
     },
     textscreen_t {
         mission: pack_plut,
-        episode: 1 as ::core::ffi::c_int,
-        level: 11 as ::core::ffi::c_int,
+        episode: 1,
+        level: 11,
         background: "RROCK14",
         text: P2TEXT,
     },
     textscreen_t {
         mission: pack_plut,
-        episode: 1 as ::core::ffi::c_int,
-        level: 20 as ::core::ffi::c_int,
+        episode: 1,
+        level: 20,
         background: "RROCK07",
         text: P3TEXT,
     },
     textscreen_t {
         mission: pack_plut,
-        episode: 1 as ::core::ffi::c_int,
-        level: 30 as ::core::ffi::c_int,
+        episode: 1,
+        level: 30,
         background: "RROCK17",
         text: P4TEXT,
     },
     textscreen_t {
         mission: pack_plut,
-        episode: 1 as ::core::ffi::c_int,
-        level: 15 as ::core::ffi::c_int,
+        episode: 1,
+        level: 15,
         background: "RROCK13",
         text: P5TEXT,
     },
     textscreen_t {
         mission: pack_plut,
-        episode: 1 as ::core::ffi::c_int,
-        level: 31 as ::core::ffi::c_int,
+        episode: 1,
+        level: 31,
         background: "RROCK19",
         text: P6TEXT,
     },

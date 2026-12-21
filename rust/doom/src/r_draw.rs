@@ -220,7 +220,7 @@ pub fn R_DrawSpan(g: &mut GameState) {
 pub fn R_DrawSpanLow(g: &mut GameState) {
     draw_span(g, true);
 }
-pub fn R_InitBuffer(g: &mut GameState, width: ::core::ffi::c_int, height: ::core::ffi::c_int) {
+pub fn R_InitBuffer(g: &mut GameState, width: i32, height: i32) {
     g.r_draw.viewwindowx = SCREENWIDTH - width >> 1;
     for i in 0..width {
         g.r_draw.columnofs[i as usize] = g.r_draw.viewwindowx + i;
@@ -244,7 +244,7 @@ pub fn R_FillBackScreen(g: &mut GameState) {
     if g.r_draw.background_buffer.is_empty() {
         g.r_draw.background_buffer = vec![0u8; (SCREENWIDTH * (SCREENHEIGHT - SBARHEIGHT)) as usize];
     }
-    let name = if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint { name2 } else { name1 };
+    let name = if g.doomstat.gamemode == commercial as i32 as u32 { name2 } else { name1 };
     let lump = W_GetNumForName(g, name);
     let flat = &g.w_wad.lumps[lump as usize].data;
     let bg = &mut g.r_draw.background_buffer;
@@ -298,30 +298,30 @@ pub fn R_FillBackScreen(g: &mut GameState) {
     V_DrawPatch(g, g.r_draw.viewwindowx + g.r_draw.scaledviewwidth, g.r_draw.viewwindowy + g.r_draw.viewheight, p);
     V_RestoreBuffer(g);
 }
-pub fn R_VideoErase(g: &mut GameState, ofs: ::core::ffi::c_uint, count: ::core::ffi::c_int) {
+pub fn R_VideoErase(g: &mut GameState, ofs: u32, count: i32) {
     if !g.r_draw.background_buffer.is_empty() {
         let (o, c) = (ofs as usize, count as usize);
         g.i_video.video[o..o + c].copy_from_slice(&g.r_draw.background_buffer[o..o + c]);
     }
 }
 pub fn R_DrawViewBorder(g: &mut GameState) {
-    let mut top: ::core::ffi::c_int = 0;
-    let mut side: ::core::ffi::c_int = 0;
-    let mut ofs: ::core::ffi::c_int = 0;
-    let mut i: ::core::ffi::c_int = 0;
+    let mut top: i32 = 0;
+    let mut side: i32 = 0;
+    let mut ofs: i32 = 0;
+    let mut i: i32 = 0;
     if g.r_draw.scaledviewwidth == SCREENWIDTH {
         return;
     }
-    top = (SCREENHEIGHT - SBARHEIGHT - g.r_draw.viewheight) / 2 as ::core::ffi::c_int;
-    side = (SCREENWIDTH - g.r_draw.scaledviewwidth) / 2 as ::core::ffi::c_int;
-    R_VideoErase(g, 0 as ::core::ffi::c_uint, top * SCREENWIDTH + side);
+    top = (SCREENHEIGHT - SBARHEIGHT - g.r_draw.viewheight) / 2;
+    side = (SCREENWIDTH - g.r_draw.scaledviewwidth) / 2;
+    R_VideoErase(g, 0_u32, top * SCREENWIDTH + side);
     ofs = (g.r_draw.viewheight + top) * SCREENWIDTH - side;
-    R_VideoErase(g, ofs as ::core::ffi::c_uint, top * SCREENWIDTH + side);
+    R_VideoErase(g, ofs as u32, top * SCREENWIDTH + side);
     ofs = top * SCREENWIDTH + SCREENWIDTH - side;
-    side <<= 1 as ::core::ffi::c_int;
-    i = 1 as ::core::ffi::c_int;
+    side <<= 1;
+    i = 1;
     while i < g.r_draw.viewheight {
-        R_VideoErase(g, ofs as ::core::ffi::c_uint, side);
+        R_VideoErase(g, ofs as u32, side);
         ofs += SCREENWIDTH;
         i += 1;
     }
@@ -330,38 +330,38 @@ pub fn R_DrawViewBorder(g: &mut GameState) {
 
 pub struct RDrawState {
     pub viewimage: usize,
-    pub viewwidth: ::core::ffi::c_int,
-    pub scaledviewwidth: ::core::ffi::c_int,
-    pub viewheight: ::core::ffi::c_int,
-    pub viewwindowx: ::core::ffi::c_int,
-    pub viewwindowy: ::core::ffi::c_int,
+    pub viewwidth: i32,
+    pub scaledviewwidth: i32,
+    pub viewheight: i32,
+    pub viewwindowx: i32,
+    pub viewwindowy: i32,
     pub ylookup: [usize; 832],
-    pub columnofs: [::core::ffi::c_int; 1120],
+    pub columnofs: [i32; 1120],
     pub translations: [[byte; 256]; 3],
     pub background_buffer: Vec<u8>,
     pub dc_colormap: usize,
-    pub dc_x: ::core::ffi::c_int,
-    pub dc_yl: ::core::ffi::c_int,
-    pub dc_yh: ::core::ffi::c_int,
+    pub dc_x: i32,
+    pub dc_yl: i32,
+    pub dc_yh: i32,
     pub dc_iscale: fixed_t,
     pub dc_texturemid: fixed_t,
     pub dc_source: Src,
     pub dc_source_ofs: usize,
-    pub dccount: ::core::ffi::c_int,
-    pub fuzzoffset: [::core::ffi::c_int; 50],
-    pub fuzzpos: ::core::ffi::c_int,
+    pub dccount: i32,
+    pub fuzzoffset: [i32; 50],
+    pub fuzzpos: i32,
     pub dc_translation: usize,
     pub translationtables: Vec<u8>,
-    pub ds_y: ::core::ffi::c_int,
-    pub ds_x1: ::core::ffi::c_int,
-    pub ds_x2: ::core::ffi::c_int,
+    pub ds_y: i32,
+    pub ds_x1: i32,
+    pub ds_x2: i32,
     pub ds_colormap: usize,
     pub ds_xfrac: fixed_t,
     pub ds_yfrac: fixed_t,
     pub ds_xstep: fixed_t,
     pub ds_ystep: fixed_t,
     pub ds_source: usize,
-    pub dscount: ::core::ffi::c_int,
+    pub dscount: i32,
 }
 impl RDrawState {
     pub const fn new() -> Self {
@@ -392,7 +392,7 @@ impl RDrawState {
     -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, -FUZZOFF,
     -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF,
 ],
-            fuzzpos: 0 as ::core::ffi::c_int,
+            fuzzpos: 0,
             dc_translation: 0,
             translationtables: Vec::new(),
             ds_y: 0,

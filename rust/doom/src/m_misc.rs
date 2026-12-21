@@ -2,15 +2,15 @@
 use crate::types::*;
 pub fn M_FileExists(filename: &str) -> boolean {
     let p = ::std::path::Path::new(filename);
-    (::std::fs::File::open(p).is_ok() || p.is_dir()) as ::core::ffi::c_int as boolean
+    (::std::fs::File::open(p).is_ok() || p.is_dir()) as i32 as boolean
 }
 pub fn M_WriteFile(name: &str, source: &[u8]) -> boolean {
-    ::std::fs::write(name, source).is_ok() as ::core::ffi::c_int as boolean
+    ::std::fs::write(name, source).is_ok() as i32 as boolean
 }
 pub fn M_TempFile(s: &str) -> String {
     ::std::format!("/tmp/{}", s)
 }
-pub fn M_StrToInt(str: &str, result: &mut ::core::ffi::c_int) -> boolean {
+pub fn M_StrToInt(str: &str, result: &mut i32) -> boolean {
     match crate::src::cstr::str_to_int(str) {
         Some(v) => {
             *result = v;
@@ -19,7 +19,7 @@ pub fn M_StrToInt(str: &str, result: &mut ::core::ffi::c_int) -> boolean {
         None => false_0 as boolean,
     }
 }
-pub fn M_ExtractFileBase(path: &str, dest: &mut [::core::ffi::c_char; 8]) {
+pub fn M_ExtractFileBase(path: &str, dest: &mut [i8; 8]) {
     let filename = path.rsplit('/').next().unwrap_or(path);
     *dest = [0; 8];
     let mut length = 0usize;
@@ -32,7 +32,7 @@ pub fn M_ExtractFileBase(path: &str, dest: &mut [::core::ffi::c_char; 8]) {
             ::std::print!("Warning: Truncated '{}' lump name to '{}'.\n", filename, shown);
             break;
         }
-        dest[length] = b.to_ascii_uppercase() as ::core::ffi::c_char;
+        dest[length] = b.to_ascii_uppercase() as i8;
         length += 1;
     }
 }
