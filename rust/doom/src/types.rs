@@ -1195,7 +1195,7 @@ pub struct state_t {
     pub sprite: spritenum_t,
     pub frame: ::core::ffi::c_int,
     pub tics: ::core::ffi::c_int,
-    pub action: actionf_t,
+    pub action: crate::src::action::Action,
     pub nextstate: statenum_t,
     pub misc1: ::core::ffi::c_int,
     pub misc2: ::core::ffi::c_int,

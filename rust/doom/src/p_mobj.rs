@@ -27,9 +27,7 @@ pub unsafe extern "C" fn P_SetMobjState(g: &mut GameState, mut mobj: *mut mobj_t
         (*mobj).tics = (*st).tics;
         (*mobj).sprite = (*st).sprite;
         (*mobj).frame = (*st).frame;
-        if (*st).action.acp1.is_some() {
-            (*st).action.acp1.expect("non-null function pointer")(g, mobj as *mut ::core::ffi::c_void);
-        }
+        (*st).action.call_mobj(g, mobj);
         state = (*st).nextstate;
         if !((*mobj).tics == 0) {
             break;

@@ -29,11 +29,8 @@ pub unsafe extern "C" fn P_SetPsprite(g: &mut GameState,
                 (*psp).sx = ((*state).misc1 << FRACBITS) as fixed_t;
                 (*psp).sy = ((*state).misc2 << FRACBITS) as fixed_t;
             }
-            if (*state).action.acp2.is_some() {
-                (*state).action.acp2.expect("non-null function pointer")(g, 
-                    player as *mut ::core::ffi::c_void,
-                    psp as *mut ::core::ffi::c_void,
-                );
+            if (*state).action != crate::src::action::Action::None {
+                (*state).action.call_weapon(g, player, psp);
                 if (*psp).state.is_null() {
                     break;
                 }
