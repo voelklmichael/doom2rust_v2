@@ -2,26 +2,12 @@ use crate::types::*;
 use crate::src::sha1::{SHA1_Final, SHA1_Init, SHA1_UpdateInt32, SHA1_UpdateString};
 use crate::src::w_wad::{numlumps};
 use crate::src::game::{GameState};
-unsafe extern "C" fn GetFileNumber(g: &mut GameState, mut handle: *mut wad_file_t) -> ::core::ffi::c_int {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut result: ::core::ffi::c_int = 0;
-    i = 0 as ::core::ffi::c_int;
-    while i < g.w_checksum.num_open_wadfiles {
-        if *g.w_checksum.open_wadfiles.offset(i as isize) == handle {
-            return i;
-        }
-        i += 1;
+fn GetFileNumber(g: &mut GameState, handle: *mut wad_file_t) -> ::core::ffi::c_int {
+    if let Some(i) = g.w_checksum.open_wadfiles.iter().position(|&h| h == handle) {
+        return i as ::core::ffi::c_int;
     }
-    g.w_checksum.open_wadfiles = crate::src::cstr::realloc(
-        g.w_checksum.open_wadfiles as *mut ::core::ffi::c_void,
-        (::core::mem::size_of::<*mut wad_file_t>() as size_t)
-            .wrapping_mul((g.w_checksum.num_open_wadfiles + 1 as ::core::ffi::c_int) as size_t),
-    ) as *mut *mut wad_file_t;
-    let ref mut fresh0 = *g.w_checksum.open_wadfiles.offset(g.w_checksum.num_open_wadfiles as isize);
-    *fresh0 = handle;
-    result = g.w_checksum.num_open_wadfiles;
-    g.w_checksum.num_open_wadfiles += 1;
-    return result;
+    g.w_checksum.open_wadfiles.push(handle);
+    (g.w_checksum.open_wadfiles.len() - 1) as ::core::ffi::c_int
 }
 unsafe extern "C" fn ChecksumAddLump(g: &mut GameState, 
     mut sha1_context: *mut sha1_context_t,
@@ -51,7 +37,7 @@ pub unsafe extern "C" fn W_Checksum(g: &mut GameState, mut digest: *mut byte) {
     };
     let mut i: ::core::ffi::c_uint = 0;
     SHA1_Init(&raw mut sha1_context);
-    g.w_checksum.num_open_wadfiles = 0 as ::core::ffi::c_int;
+    g.w_checksum.open_wadfiles.clear();
     i = 0 as ::core::ffi::c_uint;
     while i < numlumps {
         ChecksumAddLump(g.alias(), 
@@ -64,14 +50,12 @@ pub unsafe extern "C" fn W_Checksum(g: &mut GameState, mut digest: *mut byte) {
 }
 
 pub struct WChecksumState {
-    pub open_wadfiles: *mut *mut wad_file_t,
-    pub num_open_wadfiles: ::core::ffi::c_int,
+    pub open_wadfiles: Vec<*mut wad_file_t>,
 }
 impl WChecksumState {
     pub const fn new() -> Self {
         Self {
-            open_wadfiles: ::core::ptr::null::<*mut wad_file_t>() as *mut *mut wad_file_t,
-            num_open_wadfiles: 0 as ::core::ffi::c_int,
+            open_wadfiles: Vec::new(),
         }
     }
 }
