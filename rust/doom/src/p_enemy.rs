@@ -31,7 +31,7 @@ pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState,
     }
     (*sec).validcount = g.r_main.validcount;
     (*sec).soundtraversed = soundblocks + 1 as ::core::ffi::c_int;
-    (*sec).soundtarget = MobjRef::of(g.p_enemy.soundtarget);
+    (*sec).soundtarget = g.p_enemy.soundtarget;
     i = 0 as ::core::ffi::c_int;
     while i < (*sec).linecount {
         check = *(*sec).lines.offset(i as isize) as *mut line_t;
@@ -64,7 +64,7 @@ pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_NoiseAlert(g: &mut GameState, mut target: *mut mobj_t, mut emmiter: *mut mobj_t) {
-    g.p_enemy.soundtarget = target;
+    g.p_enemy.soundtarget = MobjRef::of(target);
     g.r_main.validcount += 1;
     P_RecursiveSound(g, (*(*emmiter).subsector).sector, 0 as ::core::ffi::c_int);
 }
@@ -886,12 +886,12 @@ pub unsafe extern "C" fn PIT_VileCheck(g: &mut GameState, mut thing: *mut mobj_t
     {
         return true_0 as boolean;
     }
-    g.p_enemy.corpsehit = thing;
-    (*g.p_enemy.corpsehit).momy = 0 as ::core::ffi::c_int as fixed_t;
-    (*g.p_enemy.corpsehit).momx = (*g.p_enemy.corpsehit).momy;
-    (*g.p_enemy.corpsehit).height <<= 2 as ::core::ffi::c_int;
-    check = P_CheckPosition(g.alias(), g.p_enemy.corpsehit, (*g.p_enemy.corpsehit).x, (*g.p_enemy.corpsehit).y);
-    (*g.p_enemy.corpsehit).height >>= 2 as ::core::ffi::c_int;
+    g.p_enemy.corpsehit = MobjRef::of(thing);
+    (*g.p_enemy.corpsehit.ptr(&g.p_tick)).momy = 0 as ::core::ffi::c_int as fixed_t;
+    (*g.p_enemy.corpsehit.ptr(&g.p_tick)).momx = (*g.p_enemy.corpsehit.ptr(&g.p_tick)).momy;
+    (*g.p_enemy.corpsehit.ptr(&g.p_tick)).height <<= 2 as ::core::ffi::c_int;
+    check = P_CheckPosition(g.alias(), g.p_enemy.corpsehit.ptr(&g.p_tick), (*g.p_enemy.corpsehit.ptr(&g.p_tick)).x, (*g.p_enemy.corpsehit.ptr(&g.p_tick)).y);
+    (*g.p_enemy.corpsehit.ptr(&g.p_tick)).height >>= 2 as ::core::ffi::c_int;
     if check == 0 {
         return true_0 as boolean;
     }
@@ -938,20 +938,20 @@ pub unsafe extern "C" fn A_VileChase(g: &mut GameState, mut actor: *mut mobj_t) 
                 ) == 0
                 {
                     temp = g.p_tick.mobj_ptr((*actor).target) as *mut mobj_t;
-                    (*actor).target = MobjRef::of(g.p_enemy.corpsehit as *mut mobj_s);
+                    (*actor).target = MobjRef::of(g.p_enemy.corpsehit.ptr(&g.p_tick) as *mut mobj_s);
                     A_FaceTarget(g, actor);
                     (*actor).target = MobjRef::of(temp as *mut mobj_s);
                     P_SetMobjState(g, actor, S_VILE_HEAL1);
                     S_StartSound(g.alias(), 
-                        g.p_enemy.corpsehit as *mut ::core::ffi::c_void,
+                        g.p_enemy.corpsehit.ptr(&g.p_tick) as *mut ::core::ffi::c_void,
                         sfx_slop as ::core::ffi::c_int,
                     );
-                    info = (*g.p_enemy.corpsehit).info;
-                    P_SetMobjState(g.alias(), g.p_enemy.corpsehit, (*info).raisestate as statenum_t);
-                    (*g.p_enemy.corpsehit).height <<= 2 as ::core::ffi::c_int;
-                    (*g.p_enemy.corpsehit).flags = (*info).flags;
-                    (*g.p_enemy.corpsehit).health = (*info).spawnhealth;
-                    (*g.p_enemy.corpsehit).target = MobjRef::of(::core::ptr::null_mut::<mobj_s>());
+                    info = (*g.p_enemy.corpsehit.ptr(&g.p_tick)).info;
+                    P_SetMobjState(g.alias(), g.p_enemy.corpsehit.ptr(&g.p_tick), (*info).raisestate as statenum_t);
+                    (*g.p_enemy.corpsehit.ptr(&g.p_tick)).height <<= 2 as ::core::ffi::c_int;
+                    (*g.p_enemy.corpsehit.ptr(&g.p_tick)).flags = (*info).flags;
+                    (*g.p_enemy.corpsehit.ptr(&g.p_tick)).health = (*info).spawnhealth;
+                    (*g.p_enemy.corpsehit.ptr(&g.p_tick)).target = MobjRef::of(::core::ptr::null_mut::<mobj_s>());
                     return;
                 }
                 by += 1;
@@ -1625,11 +1625,11 @@ pub unsafe extern "C" fn A_PlayerScream(g: &mut GameState, mut mo: *mut mobj_t) 
 pub struct PEnemyState {
     pub opposite: [dirtype_t; 9],
     pub diags: [dirtype_t; 4],
-    pub soundtarget: *mut mobj_t,
+    pub soundtarget: MobjRef,
     pub xspeed: [fixed_t; 8],
     pub yspeed: [fixed_t; 8],
     pub TRACEANGLE: ::core::ffi::c_int,
-    pub corpsehit: *mut mobj_t,
+    pub corpsehit: MobjRef,
     pub vileobj: *mut mobj_t,
     pub viletryx: fixed_t,
     pub viletryy: fixed_t,
@@ -1652,7 +1652,7 @@ impl PEnemyState {
     DI_NODIR,
 ],
             diags: [DI_NORTHWEST, DI_NORTHEAST, DI_SOUTHWEST, DI_SOUTHEAST],
-            soundtarget: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
+            soundtarget: MobjRef::NONE,
             xspeed: [
     FRACUNIT,
     47000 as ::core::ffi::c_int,
@@ -1674,7 +1674,7 @@ impl PEnemyState {
     -(47000 as ::core::ffi::c_int),
 ],
             TRACEANGLE: 0xc000000 as ::core::ffi::c_int,
-            corpsehit: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
+            corpsehit: MobjRef::NONE,
             vileobj: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
             viletryx: 0,
             viletryy: 0,

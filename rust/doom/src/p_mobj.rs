@@ -735,15 +735,15 @@ pub unsafe extern "C" fn P_SpawnPlayerMissile(g: &mut GameState, mut source: *mu
     let mut slope: fixed_t = 0;
     an = (*source).angle;
     slope = P_AimLineAttack(g, source, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
-    if g.p_map.linetarget.is_null() {
+    if g.p_map.linetarget.ptr(&g.p_tick).is_null() {
         an = an.wrapping_add(((1 as ::core::ffi::c_int) << 26 as ::core::ffi::c_int) as angle_t);
         slope = P_AimLineAttack(g, source, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
-        if g.p_map.linetarget.is_null() {
+        if g.p_map.linetarget.ptr(&g.p_tick).is_null() {
             an =
                 an.wrapping_sub(((2 as ::core::ffi::c_int) << 26 as ::core::ffi::c_int) as angle_t);
             slope = P_AimLineAttack(g, source, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
         }
-        if g.p_map.linetarget.is_null() {
+        if g.p_map.linetarget.ptr(&g.p_tick).is_null() {
             an = (*source).angle;
             slope = 0 as ::core::ffi::c_int as fixed_t;
         }
