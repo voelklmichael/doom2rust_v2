@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::{LineRef, SectorRef};
 use crate::types::MobjRef;
 use crate::types::*;
@@ -5,9 +6,8 @@ use crate::src::p_map::{P_TeleportMove};
 use crate::src::p_mobj::{P_SpawnMobj};
 use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn EV_Teleport(g: &mut GameState, 
-    mut line: *mut line_t,
+pub fn EV_Teleport(g: &mut GameState, 
+    line: LineRef,
     mut side: ::core::ffi::c_int,
     thing: MobjRef,
 ) -> ::core::ffi::c_int {
@@ -27,7 +27,7 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
     if side == 1 as ::core::ffi::c_int {
         return 0 as ::core::ffi::c_int;
     }
-    tag = (*line).tag as ::core::ffi::c_int;
+    tag = line.get(&g.p_setup).tag as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
         if g.p_setup.sectors[(i) as usize].tag as ::core::ffi::c_int == tag {
@@ -43,7 +43,7 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
                     if !(g.p_tick.mobj(m).type_0 as ::core::ffi::c_uint
                         != MT_TELEPORTMAN as ::core::ffi::c_int as ::core::ffi::c_uint)
                     {
-                        sector = (*g.p_tick.mobj(m).subsector.ptr(&g.p_setup)).sector;
+                        sector = g.p_tick.mobj(m).subsector.get(&g.p_setup).sector;
                         if !(sector.0 as ::core::ffi::c_long
                             != i as ::core::ffi::c_long)
                         {

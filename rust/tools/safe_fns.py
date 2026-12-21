@@ -23,7 +23,7 @@ for g in glob.glob('*.rs'):
     casted.update(re.findall(r'(\w+)\s+as\s+(?:unsafe\s+)?extern "C" fn',open(g).read()))
     casted.update(re.findall(r'(\w+)\s+as\s+unsafe fn',open(g).read()))
 skip={f:set(casted) for f in files}
-for it in range(8):
+for it in range(40):
     for f in files: open(f,'w').write(strip(orig[f],skip[f]))
     r=subprocess.run(['cargo','build','--release','--message-format=json'],cwd='../..',capture_output=True,text=True)
     bad=0

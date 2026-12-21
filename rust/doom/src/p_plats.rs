@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
@@ -8,8 +9,7 @@ use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestFloorSurroun
 use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SetStasis};
 use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
+pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
     let mut res: result_e = ok;
     match g.p_tick.plat(plat).status as ::core::ffi::c_uint {
         0 => {
@@ -92,9 +92,8 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
         3 | _ => {}
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState, 
-    mut line: *mut line_t,
+pub fn EV_DoPlat(g: &mut GameState, 
+    line: LineRef,
     mut type_0: plattype_e,
     mut amount: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
@@ -106,7 +105,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
     rtn = 0 as ::core::ffi::c_int;
     match type_0 as ::core::ffi::c_uint {
         0 => {
-            P_ActivateInStasis(g, (*line).tag as ::core::ffi::c_int);
+            P_ActivateInStasis(g, line.get(&g.p_setup).tag as ::core::ffi::c_int);
         }
         _ => {}
     }
@@ -125,12 +124,11 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
         g.p_tick.plat_mut(plat).sector = sec;
         (g.p_tick.plat(plat).sector).get_mut(&mut g.p_setup).specialdata = plat;
         g.p_tick.plat_mut(plat).crush = false_0 as boolean;
-        g.p_tick.plat_mut(plat).tag = (*line).tag as ::core::ffi::c_int;
+        g.p_tick.plat_mut(plat).tag = line.get(&g.p_setup).tag as ::core::ffi::c_int;
         match type_0 as ::core::ffi::c_uint {
             3 => {
                 g.p_tick.plat_mut(plat).speed = (PLATSPEED / 2 as ::core::ffi::c_int) as fixed_t;
-                sec.get_mut(&mut g.p_setup).floorpic = ((*(g.p_setup.sides.as_ptr() as *mut side_t)
-                    .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector).get(&g.p_setup)
+                sec.get_mut(&mut g.p_setup).floorpic = (g.p_setup.sides[(line.get(&g.p_setup).sidenum[0 as ::core::ffi::c_int as usize]) as usize].sector).get(&g.p_setup)
                     .floorpic;
                 g.p_tick.plat_mut(plat).high =
                     P_FindNextHighestFloor(g, sec, sec.get(&g.p_setup).floorheight as ::core::ffi::c_int);
@@ -143,8 +141,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
             }
             2 => {
                 g.p_tick.plat_mut(plat).speed = (PLATSPEED / 2 as ::core::ffi::c_int) as fixed_t;
-                sec.get_mut(&mut g.p_setup).floorpic = ((*(g.p_setup.sides.as_ptr() as *mut side_t)
-                    .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector).get(&g.p_setup)
+                sec.get_mut(&mut g.p_setup).floorpic = (g.p_setup.sides[(line.get(&g.p_setup).sidenum[0 as ::core::ffi::c_int as usize]) as usize].sector).get(&g.p_setup)
                     .floorpic;
                 g.p_tick.plat_mut(plat).high =
                     (sec.get(&g.p_setup).floorheight as ::core::ffi::c_int + amount * FRACUNIT) as fixed_t;
@@ -217,15 +214,14 @@ pub fn P_ActivateInStasis(g: &mut GameState, mut tag: ::core::ffi::c_int) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn EV_StopPlat(g: &mut GameState, mut line: *mut line_t) {
+pub fn EV_StopPlat(g: &mut GameState, line: LineRef) {
     let mut j: ::core::ffi::c_int = 0;
     j = 0 as ::core::ffi::c_int;
     while j < MAXPLATS {
         if !g.p_plats.activeplats[j as usize].is_none()
             && g.p_tick.plat(g.p_plats.activeplats[j as usize]).status as ::core::ffi::c_uint
                 != in_stasis as ::core::ffi::c_int as ::core::ffi::c_uint
-            && g.p_tick.plat(g.p_plats.activeplats[j as usize]).tag == (*line).tag as ::core::ffi::c_int
+            && g.p_tick.plat(g.p_plats.activeplats[j as usize]).tag == line.get(&g.p_setup).tag as ::core::ffi::c_int
         {
             g.p_tick.plat_mut(g.p_plats.activeplats[j as usize]).oldstatus = g.p_tick.plat(g.p_plats.activeplats[j as usize]).status;
             g.p_tick.plat_mut(g.p_plats.activeplats[j as usize]).status = in_stasis;

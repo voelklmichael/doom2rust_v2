@@ -148,7 +148,7 @@ pub fn AM_changeWindowLoc(g: &mut GameState) {
     g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
     g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
 }
-pub unsafe fn AM_initVariables(g: &mut GameState) {
+pub fn AM_initVariables(g: &mut GameState) {
     let mut pnum: ::core::ffi::c_int = 0;
     let st_notify: event_t = event_t {
         type_0: ev_keyup,
@@ -236,7 +236,7 @@ pub fn AM_LevelInit(g: &mut GameState) {
     }
     g.am_map.scale_ftom = FixedDiv(FRACUNIT, g.am_map.scale_mtof);
 }
-pub unsafe fn AM_Stop(g: &mut GameState) {
+pub fn AM_Stop(g: &mut GameState) {
     let st_notify: event_t = event_t {
         type_0: ev_keydown,
         data1: ev_keyup as ::core::ffi::c_int,
@@ -249,7 +249,7 @@ pub unsafe fn AM_Stop(g: &mut GameState) {
     ST_Responder(g, &st_notify);
     g.am_map.stopped = true_0 as boolean;
 }
-pub unsafe fn AM_Start(g: &mut GameState) {
+pub fn AM_Start(g: &mut GameState) {
     if g.am_map.stopped == 0 {
         AM_Stop(g);
     }
@@ -272,7 +272,7 @@ pub fn AM_maxOutWindowScale(g: &mut GameState) {
     g.am_map.scale_ftom = FixedDiv(FRACUNIT, g.am_map.scale_mtof);
     AM_activateNewScale(g);
 }
-pub unsafe fn AM_Responder(g: &mut GameState, ev: &event_t) -> boolean {
+pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     let mut rc: ::core::ffi::c_int = 0;
     let mut key: ::core::ffi::c_int = 0;
     rc = false_0;

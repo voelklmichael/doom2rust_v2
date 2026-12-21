@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::SegRef;
 use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::LineRef;
@@ -5,38 +6,37 @@ use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn P_DivlineSide(
+pub fn P_DivlineSide(
     mut x: fixed_t,
     mut y: fixed_t,
-    mut node: *mut divline_t,
+    node: divline_t,
 ) -> ::core::ffi::c_int {
     let mut dx: fixed_t = 0;
     let mut dy: fixed_t = 0;
     let mut left: fixed_t = 0;
     let mut right: fixed_t = 0;
-    if (*node).dx == 0 {
-        if x == (*node).x {
+    if node.dx == 0 {
+        if x == node.x {
             return 2 as ::core::ffi::c_int;
         }
-        if x <= (*node).x {
-            return ((*node).dy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+        if x <= node.x {
+            return (node.dy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
         }
-        return ((*node).dy < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+        return (node.dy < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
     }
-    if (*node).dy == 0 {
-        if x == (*node).y {
+    if node.dy == 0 {
+        if x == node.y {
             return 2 as ::core::ffi::c_int;
         }
-        if y <= (*node).y {
-            return ((*node).dx < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+        if y <= node.y {
+            return (node.dx < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
         }
-        return ((*node).dx > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+        return (node.dx > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
     }
-    dx = x - (*node).x;
-    dy = y - (*node).y;
-    left = ((*node).dy >> FRACBITS) * (dx >> FRACBITS);
-    right = (dy >> FRACBITS) * ((*node).dx >> FRACBITS);
+    dx = x - node.x;
+    dy = y - node.y;
+    left = (node.dy >> FRACBITS) * (dx >> FRACBITS);
+    right = (dy >> FRACBITS) * (node.dx >> FRACBITS);
     if right < left {
         return 0 as ::core::ffi::c_int;
     }
@@ -45,26 +45,24 @@ pub unsafe extern "C" fn P_DivlineSide(
     }
     return 1 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_InterceptVector2(
-    mut v2: *mut divline_t,
-    mut v1: *mut divline_t,
+pub fn P_InterceptVector2(
+    v2: divline_t,
+    v1: divline_t,
 ) -> fixed_t {
     let mut frac: fixed_t = 0;
     let mut num: fixed_t = 0;
     let mut den: fixed_t = 0;
-    den = FixedMul((*v1).dy >> 8 as ::core::ffi::c_int, (*v2).dx)
-        - FixedMul((*v1).dx >> 8 as ::core::ffi::c_int, (*v2).dy);
+    den = FixedMul(v1.dy >> 8 as ::core::ffi::c_int, v2.dx)
+        - FixedMul(v1.dx >> 8 as ::core::ffi::c_int, v2.dy);
     if den == 0 as ::core::ffi::c_int {
         return 0 as fixed_t;
     }
-    num = FixedMul((*v1).x - (*v2).x >> 8 as ::core::ffi::c_int, (*v1).dy)
-        + FixedMul((*v2).y - (*v1).y >> 8 as ::core::ffi::c_int, (*v1).dx);
+    num = FixedMul(v1.x - v2.x >> 8 as ::core::ffi::c_int, v1.dy)
+        + FixedMul(v2.y - v1.y >> 8 as ::core::ffi::c_int, v1.dx);
     frac = FixedDiv(num, den);
     return frac;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ffi::c_int) -> boolean {
+pub fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ffi::c_int) -> boolean {
     let mut seg: SegRef = SegRef::NONE;
     let mut line: LineRef = LineRef::NONE;
     let mut s1: ::core::ffi::c_int = 0;
@@ -97,15 +95,15 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
             line.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
             v1 = line.get(&g.p_setup).v1;
             v2 = line.get(&g.p_setup).v2;
-            s1 = P_DivlineSide(v1.get(&g.p_setup).x, v1.get(&g.p_setup).y, &raw mut g.p_sight.strace);
-            s2 = P_DivlineSide(v2.get(&g.p_setup).x, v2.get(&g.p_setup).y, &raw mut g.p_sight.strace);
+            s1 = P_DivlineSide(v1.get(&g.p_setup).x, v1.get(&g.p_setup).y, g.p_sight.strace);
+            s2 = P_DivlineSide(v2.get(&g.p_setup).x, v2.get(&g.p_setup).y, g.p_sight.strace);
             if !(s1 == s2) {
                 divl.x = v1.get(&g.p_setup).x;
                 divl.y = v1.get(&g.p_setup).y;
                 divl.dx = v2.get(&g.p_setup).x - v1.get(&g.p_setup).x;
                 divl.dy = v2.get(&g.p_setup).y - v1.get(&g.p_setup).y;
-                s1 = P_DivlineSide(g.p_sight.strace.x, g.p_sight.strace.y, &raw mut divl);
-                s2 = P_DivlineSide(g.p_sight.t2x, g.p_sight.t2y, &raw mut divl);
+                s1 = P_DivlineSide(g.p_sight.strace.x, g.p_sight.strace.y, divl);
+                s2 = P_DivlineSide(g.p_sight.t2x, g.p_sight.t2y, divl);
                 if !(s1 == s2) {
                     if line.get(&g.p_setup).backsector.is_none() {
                         return false_0 as boolean;
@@ -131,7 +129,7 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
                         if g.p_maputl.openbottom >= g.p_maputl.opentop {
                             return false_0 as boolean;
                         }
-                        frac = P_InterceptVector2(&raw mut g.p_sight.strace, &raw mut divl);
+                        frac = P_InterceptVector2(g.p_sight.strace, divl);
                         if front.get(&g.p_setup).floorheight != back.get(&g.p_setup).floorheight {
                             slope = FixedDiv(g.p_maputl.openbottom - g.p_sight.sightzstart, frac);
                             if slope > g.p_sight.bottomslope {
@@ -156,9 +154,8 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
     }
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_CrossBSPNode(g: &mut GameState, mut bspnum: ::core::ffi::c_int) -> boolean {
-    let mut bsp: *mut node_t = ::core::ptr::null_mut::<node_t>();
+pub fn P_CrossBSPNode(g: &mut GameState, mut bspnum: ::core::ffi::c_int) -> boolean {
+    let bsp: node_t;
     let mut side: ::core::ffi::c_int = 0;
     if bspnum & NF_SUBSECTOR != 0 {
         if bspnum == -(1 as ::core::ffi::c_int) {
@@ -167,36 +164,35 @@ pub unsafe extern "C" fn P_CrossBSPNode(g: &mut GameState, mut bspnum: ::core::f
             return P_CrossSubsector(g, bspnum & !NF_SUBSECTOR);
         }
     }
-    bsp = (g.p_setup.nodes.as_ptr() as *mut node_t).offset(((bspnum) as usize) as isize);
-    side = P_DivlineSide(g.p_sight.strace.x, g.p_sight.strace.y, bsp as *mut divline_t);
+    bsp = g.p_setup.nodes[bspnum as usize];
+    side = P_DivlineSide(g.p_sight.strace.x, g.p_sight.strace.y, divline_t { x: bsp.x, y: bsp.y, dx: bsp.dx, dy: bsp.dy });
     if side == 2 as ::core::ffi::c_int {
         side = 0 as ::core::ffi::c_int;
     }
-    if P_CrossBSPNode(g, (*bsp).children[side as usize] as ::core::ffi::c_int) == 0 {
+    if P_CrossBSPNode(g, bsp.children[side as usize] as ::core::ffi::c_int) == 0 {
         return false_0 as boolean;
     }
-    if side == P_DivlineSide(g.p_sight.t2x, g.p_sight.t2y, bsp as *mut divline_t) {
+    if side == P_DivlineSide(g.p_sight.t2x, g.p_sight.t2y, divline_t { x: bsp.x, y: bsp.y, dx: bsp.dx, dy: bsp.dy }) {
         return true_0 as boolean;
     }
     return P_CrossBSPNode(g, 
-        (*bsp).children[(side ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_int,
+        bsp.children[(side ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_int,
     );
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> boolean {
+pub fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> boolean {
     let mut s1: ::core::ffi::c_int = 0;
     let mut s2: ::core::ffi::c_int = 0;
     let mut pnum: ::core::ffi::c_int = 0;
     let mut bytenum: ::core::ffi::c_int = 0;
     let mut bitnum: ::core::ffi::c_int = 0;
     s1 =
-        (g.p_tick.mobj(t1).subsector).get(&g.p_setup).sector.ptr(&g.p_setup).offset_from((g.p_setup.sectors.as_ptr() as *mut sector_t)) as ::core::ffi::c_long as ::core::ffi::c_int;
+        g.p_tick.mobj(t1).subsector.get(&g.p_setup).sector.0 as ::core::ffi::c_int;
     s2 =
-        (g.p_tick.mobj(t2).subsector).get(&g.p_setup).sector.ptr(&g.p_setup).offset_from((g.p_setup.sectors.as_ptr() as *mut sector_t)) as ::core::ffi::c_long as ::core::ffi::c_int;
+        g.p_tick.mobj(t2).subsector.get(&g.p_setup).sector.0 as ::core::ffi::c_int;
     pnum = s1 * g.p_setup.numsectors + s2;
     bytenum = pnum >> 3 as ::core::ffi::c_int;
     bitnum = (1 as ::core::ffi::c_int) << (pnum & 7 as ::core::ffi::c_int);
-    if *g.p_setup.rejectmatrix.offset(bytenum as isize) as ::core::ffi::c_int & bitnum != 0 {
+    if g.p_setup.rejectmatrix.get(bytenum as usize).copied().unwrap_or(0) as ::core::ffi::c_int & bitnum != 0 {
         g.p_sight.sightcounts[0 as ::core::ffi::c_int as usize] += 1;
         return false_0 as boolean;
     }

@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::LineRef;
 use crate::src::p_setup::PSetupState;
@@ -16,72 +17,70 @@ pub fn P_AproxDistance(mut dx: fixed_t, mut dy: fixed_t) -> fixed_t {
     }
     return dx + dy - (dy >> 1 as ::core::ffi::c_int);
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_PointOnLineSide(ps: &PSetupState,
+pub fn P_PointOnLineSide(ps: &PSetupState,
     mut x: fixed_t,
     mut y: fixed_t,
-    mut line: *mut line_t,
+    line: LineRef,
 ) -> ::core::ffi::c_int {
     let mut dx: fixed_t = 0;
     let mut dy: fixed_t = 0;
     let mut left: fixed_t = 0;
     let mut right: fixed_t = 0;
-    if (*line).dx == 0 {
-        if x <= (*(*line).v1.ptr(&(*ps))).x {
-            return ((*line).dy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+    if line.get(ps).dx == 0 {
+        if x <= line.get(ps).v1.get(ps).x {
+            return (line.get(ps).dy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
         }
-        return ((*line).dy < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+        return (line.get(ps).dy < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
     }
-    if (*line).dy == 0 {
-        if y <= (*(*line).v1.ptr(&(*ps))).y {
-            return ((*line).dx < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+    if line.get(ps).dy == 0 {
+        if y <= line.get(ps).v1.get(ps).y {
+            return (line.get(ps).dx < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
         }
-        return ((*line).dx > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+        return (line.get(ps).dx > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
     }
-    dx = x - (*(*line).v1.ptr(&(*ps))).x;
-    dy = y - (*(*line).v1.ptr(&(*ps))).y;
-    left = FixedMul((*line).dy >> FRACBITS, dx);
-    right = FixedMul(dy, (*line).dx >> FRACBITS);
+    dx = x - line.get(ps).v1.get(ps).x;
+    dy = y - line.get(ps).v1.get(ps).y;
+    left = FixedMul(line.get(ps).dy >> FRACBITS, dx);
+    right = FixedMul(dy, line.get(ps).dx >> FRACBITS);
     if right < left {
         return 0 as ::core::ffi::c_int;
     }
     return 1 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_BoxOnLineSide(ps: &PSetupState,
-    mut tmbox: *mut fixed_t,
-    mut ld: *mut line_t,
+pub fn P_BoxOnLineSide(ps: &PSetupState,
+    tmbox: &[fixed_t; 4],
+    ld: LineRef,
 ) -> ::core::ffi::c_int {
     let mut p1: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     let mut p2: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-    match (*ld).slopetype as ::core::ffi::c_uint {
+    match ld.get(ps).slopetype as ::core::ffi::c_uint {
         0 => {
-            p1 = (*tmbox.offset(BOXTOP as ::core::ffi::c_int as isize) > (*(*ld).v1.ptr(&(*ps))).y)
+            p1 = (tmbox[BOXTOP as usize] > ld.get(ps).v1.get(ps).y)
                 as ::core::ffi::c_int;
-            p2 = (*tmbox.offset(BOXBOTTOM as ::core::ffi::c_int as isize) > (*(*ld).v1.ptr(&(*ps))).y)
+            p2 = (tmbox[BOXBOTTOM as usize] > ld.get(ps).v1.get(ps).y)
                 as ::core::ffi::c_int;
-            if (*ld).dx < 0 as ::core::ffi::c_int {
+            if ld.get(ps).dx < 0 as ::core::ffi::c_int {
                 p1 ^= 1 as ::core::ffi::c_int;
                 p2 ^= 1 as ::core::ffi::c_int;
             }
         }
         1 => {
-            p1 = (*tmbox.offset(BOXRIGHT as ::core::ffi::c_int as isize) < (*(*ld).v1.ptr(&(*ps))).x)
+            p1 = (tmbox[BOXRIGHT as usize] < ld.get(ps).v1.get(ps).x)
                 as ::core::ffi::c_int;
-            p2 = (*tmbox.offset(BOXLEFT as ::core::ffi::c_int as isize) < (*(*ld).v1.ptr(&(*ps))).x)
+            p2 = (tmbox[BOXLEFT as usize] < ld.get(ps).v1.get(ps).x)
                 as ::core::ffi::c_int;
-            if (*ld).dy < 0 as ::core::ffi::c_int {
+            if ld.get(ps).dy < 0 as ::core::ffi::c_int {
                 p1 ^= 1 as ::core::ffi::c_int;
                 p2 ^= 1 as ::core::ffi::c_int;
             }
         }
         2 => {
-            p1 = { P_PointOnLineSide(&(*ps), *tmbox.offset(BOXLEFT as ::core::ffi::c_int as isize), *tmbox.offset(BOXTOP as ::core::ffi::c_int as isize), ld) };
-            p2 = { P_PointOnLineSide(&(*ps), *tmbox.offset(BOXRIGHT as ::core::ffi::c_int as isize), *tmbox.offset(BOXBOTTOM as ::core::ffi::c_int as isize), ld) };
+            p1 = { P_PointOnLineSide(&(*ps), tmbox[BOXLEFT as usize], tmbox[BOXTOP as usize], ld) };
+            p2 = { P_PointOnLineSide(&(*ps), tmbox[BOXRIGHT as usize], tmbox[BOXBOTTOM as usize], ld) };
         }
         3 => {
-            p1 = { P_PointOnLineSide(&(*ps), *tmbox.offset(BOXRIGHT as ::core::ffi::c_int as isize), *tmbox.offset(BOXTOP as ::core::ffi::c_int as isize), ld) };
-            p2 = { P_PointOnLineSide(&(*ps), *tmbox.offset(BOXLEFT as ::core::ffi::c_int as isize), *tmbox.offset(BOXBOTTOM as ::core::ffi::c_int as isize), ld) };
+            p1 = { P_PointOnLineSide(&(*ps), tmbox[BOXRIGHT as usize], tmbox[BOXTOP as usize], ld) };
+            p2 = { P_PointOnLineSide(&(*ps), tmbox[BOXLEFT as usize], tmbox[BOXBOTTOM as usize], ld) };
         }
         _ => {}
     }
@@ -90,89 +89,83 @@ pub unsafe extern "C" fn P_BoxOnLineSide(ps: &PSetupState,
     }
     return -(1 as ::core::ffi::c_int);
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_PointOnDivlineSide(
+pub fn P_PointOnDivlineSide(
     mut x: fixed_t,
     mut y: fixed_t,
-    mut line: *mut divline_t,
+    line: divline_t,
 ) -> ::core::ffi::c_int {
     let mut dx: fixed_t = 0;
     let mut dy: fixed_t = 0;
     let mut left: fixed_t = 0;
     let mut right: fixed_t = 0;
-    if (*line).dx == 0 {
-        if x <= (*line).x {
-            return ((*line).dy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+    if line.dx == 0 {
+        if x <= line.x {
+            return (line.dy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
         }
-        return ((*line).dy < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+        return (line.dy < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
     }
-    if (*line).dy == 0 {
-        if y <= (*line).y {
-            return ((*line).dx < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+    if line.dy == 0 {
+        if y <= line.y {
+            return (line.dx < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
         }
-        return ((*line).dx > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+        return (line.dx > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
     }
-    dx = x - (*line).x;
-    dy = y - (*line).y;
-    if ((*line).dy ^ (*line).dx ^ dx ^ dy) as ::core::ffi::c_uint
+    dx = x - line.x;
+    dy = y - line.y;
+    if (line.dy ^ line.dx ^ dx ^ dy) as ::core::ffi::c_uint
         & 0x80000000 as ::core::ffi::c_uint
         != 0
     {
-        if ((*line).dy ^ dx) as ::core::ffi::c_uint & 0x80000000 as ::core::ffi::c_uint != 0 {
+        if (line.dy ^ dx) as ::core::ffi::c_uint & 0x80000000 as ::core::ffi::c_uint != 0 {
             return 1 as ::core::ffi::c_int;
         }
         return 0 as ::core::ffi::c_int;
     }
     left = FixedMul(
-        (*line).dy >> 8 as ::core::ffi::c_int,
+        line.dy >> 8 as ::core::ffi::c_int,
         dx >> 8 as ::core::ffi::c_int,
     );
     right = FixedMul(
         dy >> 8 as ::core::ffi::c_int,
-        (*line).dx >> 8 as ::core::ffi::c_int,
+        line.dx >> 8 as ::core::ffi::c_int,
     );
     if right < left {
         return 0 as ::core::ffi::c_int;
     }
     return 1 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_MakeDivline(ps: &PSetupState,mut li: *mut line_t, mut dl: *mut divline_t) {
-    (*dl).x = (*(*li).v1.ptr(&(*ps))).x;
-    (*dl).y = (*(*li).v1.ptr(&(*ps))).y;
-    (*dl).dx = (*li).dx;
-    (*dl).dy = (*li).dy;
+pub fn P_MakeDivline(ps: &PSetupState, li: LineRef) -> divline_t {
+    let v1 = li.get(ps).v1.get(ps);
+    divline_t { x: v1.x, y: v1.y, dx: li.get(ps).dx, dy: li.get(ps).dy }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_InterceptVector(
-    mut v2: *mut divline_t,
-    mut v1: *mut divline_t,
+pub fn P_InterceptVector(
+    v2: divline_t,
+    v1: divline_t,
 ) -> fixed_t {
     let mut frac: fixed_t = 0;
     let mut num: fixed_t = 0;
     let mut den: fixed_t = 0;
-    den = FixedMul((*v1).dy >> 8 as ::core::ffi::c_int, (*v2).dx)
-        - FixedMul((*v1).dx >> 8 as ::core::ffi::c_int, (*v2).dy);
+    den = FixedMul(v1.dy >> 8 as ::core::ffi::c_int, v2.dx)
+        - FixedMul(v1.dx >> 8 as ::core::ffi::c_int, v2.dy);
     if den == 0 as ::core::ffi::c_int {
         return 0 as fixed_t;
     }
-    num = FixedMul((*v1).x - (*v2).x >> 8 as ::core::ffi::c_int, (*v1).dy)
-        + FixedMul((*v2).y - (*v1).y >> 8 as ::core::ffi::c_int, (*v1).dx);
+    num = FixedMul(v1.x - v2.x >> 8 as ::core::ffi::c_int, v1.dy)
+        + FixedMul(v2.y - v1.y >> 8 as ::core::ffi::c_int, v1.dx);
     frac = FixedDiv(num, den);
     return frac;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_LineOpening(g: &mut GameState, mut linedef: *mut line_t) {
+pub fn P_LineOpening(g: &mut GameState, linedef: LineRef) {
     let mut front: SectorRef = SectorRef::NONE;
     let mut back: SectorRef = SectorRef::NONE;
-    if (*linedef).sidenum[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int
+    if linedef.get(&g.p_setup).sidenum[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int
         == -(1 as ::core::ffi::c_int)
     {
         g.p_maputl.openrange = 0 as ::core::ffi::c_int as fixed_t;
         return;
     }
-    front = (*linedef).frontsector;
-    back = (*linedef).backsector;
+    front = linedef.get(&g.p_setup).frontsector;
+    back = linedef.get(&g.p_setup).backsector;
     if front.get(&g.p_setup).ceilingheight < back.get(&g.p_setup).ceilingheight {
         g.p_maputl.opentop = front.get(&g.p_setup).ceilingheight;
     } else {
@@ -219,8 +212,7 @@ pub fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
+pub fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
     let mut ss: SubsectorRef = SubsectorRef::NONE;
     let mut sec: SectorRef = SectorRef::NONE;
     let mut blockx: ::core::ffi::c_int = 0;
@@ -230,7 +222,7 @@ pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
     g.p_tick.mobj_mut(thing).subsector = ss;
     if g.p_tick.mobj(thing).flags & MF_NOSECTOR as ::core::ffi::c_int == 0 {
         sec = ss.get(&g.p_setup).sector;
-        g.p_tick.mobj_mut(thing).sprev = MobjRef::of(::core::ptr::null_mut::<mobj_s>());
+        g.p_tick.mobj_mut(thing).sprev = MobjRef::NONE;
         g.p_tick.mobj_mut(thing).snext = sec.get(&g.p_setup).thinglist;
         if !!g.p_tick.alive(sec.get(&g.p_setup).thinglist) {
             g.p_tick.mobj_mut(sec.get(&g.p_setup).thinglist).sprev = thing;
@@ -246,27 +238,25 @@ pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
             && blocky < g.p_setup.bmapheight
         {
             let idx = (blocky * g.p_setup.bmapwidth + blockx) as usize;
-            let head = g.p_setup.blocklinks[idx].ptr(&g.p_tick);
+            let head = g.p_setup.blocklinks[idx];
             g.p_tick.mobj_mut(thing).bprev = MobjRef::NONE;
             g.p_tick.mobj_mut(thing).bnext = g.p_setup.blocklinks[idx];
-            if !head.is_null() {
-                (*head).bprev = thing;
+            if !head.is_none() {
+                g.p_tick.mobj_mut(head).bprev = thing;
             }
             g.p_setup.blocklinks[idx] = thing;
         } else {
-            g.p_tick.mobj_mut(thing).bprev = MobjRef::of(::core::ptr::null_mut::<mobj_s>());
+            g.p_tick.mobj_mut(thing).bprev = MobjRef::NONE;
             g.p_tick.mobj_mut(thing).bnext = g.p_tick.mobj(thing).bprev;
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_BlockLinesIterator(g: &mut GameState, 
+pub fn P_BlockLinesIterator(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
-    mut func: Option<unsafe extern "C" fn(&mut GameState, *mut line_t) -> boolean>,
+    mut func: Option<fn(&mut GameState, LineRef) -> boolean>,
 ) -> boolean {
     let mut offset: ::core::ffi::c_int = 0;
-    let mut list: *mut ::core::ffi::c_short = ::core::ptr::null_mut::<::core::ffi::c_short>();
     let mut ld: LineRef = LineRef::NONE;
     if x < 0 as ::core::ffi::c_int
         || y < 0 as ::core::ffi::c_int
@@ -276,25 +266,24 @@ pub unsafe extern "C" fn P_BlockLinesIterator(g: &mut GameState,
         return true_0 as boolean;
     }
     offset = y * g.p_setup.bmapwidth + x;
-    offset = *g.p_setup.blockmap.offset(offset as isize) as ::core::ffi::c_int;
-    list = g.p_setup.blockmaplump.offset(offset as isize);
-    while *list as ::core::ffi::c_int != -(1 as ::core::ffi::c_int) {
-        ld = LineRef(((*list) as usize) as i64);
+    offset = g.p_setup.blockmaplump.get(4 + offset as usize).copied().unwrap_or(-1) as ::core::ffi::c_int;
+    let mut list = offset as usize;
+    while g.p_setup.blockmaplump.get(list).copied().unwrap_or(-1) != -1 {
+        ld = LineRef(((g.p_setup.blockmaplump[list]) as usize) as i64);
         if !(ld.get(&g.p_setup).validcount == g.r_main.validcount) {
             ld.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
-            if func.expect("non-null function pointer")(g, ld.ptr(&g.p_setup)) == 0 {
+            if func.expect("non-null function pointer")(g, ld) == 0 {
                 return false_0 as boolean;
             }
         }
-        list = list.offset(1);
+        list += 1;
     }
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_BlockThingsIterator(g: &mut GameState, 
+pub fn P_BlockThingsIterator(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
-    mut func: Option<unsafe extern "C" fn(&mut GameState, MobjRef) -> boolean>,
+    mut func: Option<fn(&mut GameState, MobjRef) -> boolean>,
 ) -> boolean {
     let mut mobj: MobjRef = MobjRef::NONE;
     if x < 0 as ::core::ffi::c_int
@@ -313,8 +302,7 @@ pub unsafe extern "C" fn P_BlockThingsIterator(g: &mut GameState,
     }
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn PIT_AddLineIntercepts(g: &mut GameState, mut ld: *mut line_t) -> boolean {
+pub fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -> boolean {
     let mut s1: ::core::ffi::c_int = 0;
     let mut s2: ::core::ffi::c_int = 0;
     let mut frac: fixed_t = 0;
@@ -329,8 +317,8 @@ pub unsafe extern "C" fn PIT_AddLineIntercepts(g: &mut GameState, mut ld: *mut l
         || g.p_maputl.trace.dx < -FRACUNIT * 16 as ::core::ffi::c_int
         || g.p_maputl.trace.dy < -FRACUNIT * 16 as ::core::ffi::c_int
     {
-        s1 = P_PointOnDivlineSide((*(*ld).v1.ptr(&g.p_setup)).x, (*(*ld).v1.ptr(&g.p_setup)).y, &raw mut g.p_maputl.trace);
-        s2 = P_PointOnDivlineSide((*(*ld).v2.ptr(&g.p_setup)).x, (*(*ld).v2.ptr(&g.p_setup)).y, &raw mut g.p_maputl.trace);
+        s1 = P_PointOnDivlineSide(ld.get(&g.p_setup).v1.get(&g.p_setup).x, ld.get(&g.p_setup).v1.get(&g.p_setup).y, g.p_maputl.trace);
+        s2 = P_PointOnDivlineSide(ld.get(&g.p_setup).v2.get(&g.p_setup).x, ld.get(&g.p_setup).v2.get(&g.p_setup).y, g.p_maputl.trace);
     } else {
         s1 = { let __a0 = g.p_maputl.trace.x; let __a1 = g.p_maputl.trace.y; P_PointOnLineSide(&g.p_setup, __a0, __a1, ld) };
         s2 = { let __a0 = g.p_maputl.trace.x + g.p_maputl.trace.dx; let __a1 = g.p_maputl.trace.y + g.p_maputl.trace.dy; P_PointOnLineSide(&g.p_setup, __a0, __a1, ld) };
@@ -338,27 +326,21 @@ pub unsafe extern "C" fn PIT_AddLineIntercepts(g: &mut GameState, mut ld: *mut l
     if s1 == s2 {
         return true_0 as boolean;
     }
-    { P_MakeDivline(&g.p_setup, ld, &raw mut dl); };
-    frac = P_InterceptVector(&raw mut g.p_maputl.trace, &raw mut dl);
+    dl = P_MakeDivline(&g.p_setup, ld);
+    frac = P_InterceptVector(g.p_maputl.trace, dl);
     if frac < 0 as ::core::ffi::c_int {
         return true_0 as boolean;
     }
-    if g.p_maputl.earlyout != 0 && frac < FRACUNIT && (*ld).backsector.is_none() {
+    if g.p_maputl.earlyout != 0 && frac < FRACUNIT && ld.get(&g.p_setup).backsector.is_none() {
         return false_0 as boolean;
     }
-    (*g.p_maputl.intercept_p).frac = frac;
-    (*g.p_maputl.intercept_p).isaline = true_0 as boolean;
-    (*g.p_maputl.intercept_p).d.line = ld;
-    InterceptsOverrun(g, 
-        g.p_maputl.intercept_p.offset_from(g.p_maputl.intercepts.as_ptr() as *mut intercept_t) as ::core::ffi::c_long
-            as ::core::ffi::c_int,
-        g.p_maputl.intercept_p,
-    );
-    g.p_maputl.intercept_p = g.p_maputl.intercept_p.offset(1);
+    let n = g.p_maputl.intercepts.len() as ::core::ffi::c_int;
+    let ic = intercept_t { frac, isaline: true_0 as boolean, d: C2RustUnnamed_98e6d6ff { thing: MobjRef::NONE, line: ld } };
+    g.p_maputl.intercepts.push(ic);
+    InterceptsOverrun(g, n, ic);
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> boolean {
+pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> boolean {
     let mut x1: fixed_t = 0;
     let mut y1: fixed_t = 0;
     let mut x2: fixed_t = 0;
@@ -386,8 +368,8 @@ pub unsafe extern "C" fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRe
         x2 = g.p_tick.mobj(thing).x + g.p_tick.mobj(thing).radius;
         y2 = g.p_tick.mobj(thing).y + g.p_tick.mobj(thing).radius;
     }
-    s1 = P_PointOnDivlineSide(x1, y1, &raw mut g.p_maputl.trace);
-    s2 = P_PointOnDivlineSide(x2, y2, &raw mut g.p_maputl.trace);
+    s1 = P_PointOnDivlineSide(x1, y1, g.p_maputl.trace);
+    s2 = P_PointOnDivlineSide(x2, y2, g.p_maputl.trace);
     if s1 == s2 {
         return true_0 as boolean;
     }
@@ -395,33 +377,24 @@ pub unsafe extern "C" fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRe
     dl.y = y1;
     dl.dx = x2 - x1;
     dl.dy = y2 - y1;
-    frac = P_InterceptVector(&raw mut g.p_maputl.trace, &raw mut dl);
+    frac = P_InterceptVector(g.p_maputl.trace, dl);
     if frac < 0 as ::core::ffi::c_int {
         return true_0 as boolean;
     }
-    (*g.p_maputl.intercept_p).frac = frac;
-    (*g.p_maputl.intercept_p).isaline = false_0 as boolean;
-    (*g.p_maputl.intercept_p).d.thing = thing;
-    InterceptsOverrun(g, 
-        g.p_maputl.intercept_p.offset_from(g.p_maputl.intercepts.as_ptr() as *mut intercept_t) as ::core::ffi::c_long
-            as ::core::ffi::c_int,
-        g.p_maputl.intercept_p,
-    );
-    g.p_maputl.intercept_p = g.p_maputl.intercept_p.offset(1);
+    let n = g.p_maputl.intercepts.len() as ::core::ffi::c_int;
+    let ic = intercept_t { frac, isaline: false_0 as boolean, d: C2RustUnnamed_98e6d6ff { thing, line: LineRef::NONE } };
+    g.p_maputl.intercepts.push(ic);
+    InterceptsOverrun(g, n, ic);
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_TraverseIntercepts(g: &mut GameState, 
+pub fn P_TraverseIntercepts(g: &mut GameState, 
     mut func: traverser_t,
     mut maxfrac: fixed_t,
 ) -> boolean {
     let mut count: ::core::ffi::c_int = 0;
     let mut dist: fixed_t = 0;
-    let mut scan: *mut intercept_t = ::core::ptr::null_mut::<intercept_t>();
-    let mut in_0: *mut intercept_t = ::core::ptr::null_mut::<intercept_t>();
-    count = g.p_maputl.intercept_p.offset_from(g.p_maputl.intercepts.as_ptr() as *mut intercept_t) as ::core::ffi::c_long
-        as ::core::ffi::c_int;
-    in_0 = ::core::ptr::null_mut::<intercept_t>();
+    let mut in_0: usize = 0;
+    let mut count = g.p_maputl.intercepts.len() as ::core::ffi::c_int;
     loop {
         let fresh0 = count;
         count = count - 1;
@@ -429,21 +402,20 @@ pub unsafe extern "C" fn P_TraverseIntercepts(g: &mut GameState,
             break;
         }
         dist = INT_MAX as fixed_t;
-        scan = &raw mut g.p_maputl.intercepts as *mut intercept_t;
-        while scan < g.p_maputl.intercept_p {
-            if (*scan).frac < dist {
-                dist = (*scan).frac;
-                in_0 = scan;
+        for (k, sc) in g.p_maputl.intercepts.iter().enumerate() {
+            if sc.frac < dist {
+                dist = sc.frac;
+                in_0 = k;
             }
-            scan = scan.offset(1);
         }
         if dist > maxfrac {
             return true_0 as boolean;
         }
-        if func.expect("non-null function pointer")(g, in_0) == 0 {
+        let ic = g.p_maputl.intercepts[in_0];
+        if func.expect("non-null function pointer")(g, ic) == 0 {
             return false_0 as boolean;
         }
-        (*in_0).frac = INT_MAX as fixed_t;
+        g.p_maputl.intercepts[in_0].frac = INT_MAX as fixed_t;
     }
     return true_0 as boolean;
 }
@@ -510,9 +482,9 @@ fn InterceptsMemoryOverrun(g: &mut GameState, location: ::core::ffi::c_int, valu
         }
     }
 }
-unsafe extern "C" fn InterceptsOverrun(g: &mut GameState,
+fn InterceptsOverrun(g: &mut GameState,
     mut num_intercepts: ::core::ffi::c_int,
-    mut intercept: *mut intercept_t,
+    intercept: intercept_t,
 ) {
     let mut location: ::core::ffi::c_int = 0;
     if num_intercepts <= MAXINTERCEPTS_ORIGINAL {
@@ -520,24 +492,23 @@ unsafe extern "C" fn InterceptsOverrun(g: &mut GameState,
     }
     location = (num_intercepts - MAXINTERCEPTS_ORIGINAL - 1 as ::core::ffi::c_int)
         * 12 as ::core::ffi::c_int;
-    InterceptsMemoryOverrun(g, location, (*intercept).frac as ::core::ffi::c_int);
+    InterceptsMemoryOverrun(g, location, intercept.frac as ::core::ffi::c_int);
     InterceptsMemoryOverrun(g,
         location + 4 as ::core::ffi::c_int,
-        (*intercept).isaline as ::core::ffi::c_int,
+        intercept.isaline as ::core::ffi::c_int,
     );
     InterceptsMemoryOverrun(g,
         location + 8 as ::core::ffi::c_int,
-        (*intercept).d.thing .0 as ::core::ffi::c_int,
+        (if intercept.isaline != 0 { intercept.d.line.0 } else { intercept.d.thing.0 as i64 }) as ::core::ffi::c_int,
     );
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState, 
+pub fn P_PathTraverse(g: &mut GameState, 
     mut x1: fixed_t,
     mut y1: fixed_t,
     mut x2: fixed_t,
     mut y2: fixed_t,
     mut flags: ::core::ffi::c_int,
-    mut trav: Option<unsafe extern "C" fn(&mut GameState, *mut intercept_t) -> boolean>,
+    mut trav: Option<fn(&mut GameState, intercept_t) -> boolean>,
 ) -> boolean {
     let mut xt1: fixed_t = 0;
     let mut yt1: fixed_t = 0;
@@ -555,7 +526,7 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
     let mut count: ::core::ffi::c_int = 0;
     g.p_maputl.earlyout = (flags & PT_EARLYOUT) as boolean;
     g.r_main.validcount += 1;
-    g.p_maputl.intercept_p = &raw mut g.p_maputl.intercepts as *mut intercept_t;
+    g.p_maputl.intercepts.clear();
     if x1 as ::core::ffi::c_int - g.p_setup.bmaporgx as ::core::ffi::c_int
         & MAPBLOCKSIZE - 1 as ::core::ffi::c_int
         == 0 as ::core::ffi::c_int
@@ -634,7 +605,7 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
             if P_BlockLinesIterator(g, 
                 mapx,
                 mapy,
-                Some(PIT_AddLineIntercepts as unsafe extern "C" fn(&mut GameState, *mut line_t) -> boolean),
+                Some(PIT_AddLineIntercepts),
             ) == 0
             {
                 return false_0 as boolean;
@@ -644,7 +615,7 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
             if P_BlockThingsIterator(g, 
                 mapx,
                 mapy,
-                Some(PIT_AddThingIntercepts as unsafe extern "C" fn(&mut GameState, MobjRef) -> boolean),
+                Some(PIT_AddThingIntercepts),
             ) == 0
             {
                 return false_0 as boolean;
@@ -662,12 +633,11 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
         }
         count += 1;
     }
-    return P_TraverseIntercepts(g, trav as traverser_t, FRACUNIT);
+    return P_TraverseIntercepts(g, trav, FRACUNIT);
 }
 
 pub struct PMaputlState {
-    pub intercepts: [intercept_t; 189],
-    pub intercept_p: *mut intercept_t,
+    pub intercepts: Vec<intercept_t>,
     pub trace: divline_t,
     pub earlyout: boolean,
     pub ptflags: ::core::ffi::c_int,
@@ -683,14 +653,7 @@ impl PMaputlState {
             openbottom: 0,
             openrange: 0,
             lowfloor: 0,
-            intercepts: [intercept_t {
-    frac: 0,
-    isaline: 0,
-    d: C2RustUnnamed_98e6d6ff {
-        thing: MobjRef::NONE,
-    },
-}; 189],
-            intercept_p: ::core::ptr::null::<intercept_t>() as *mut intercept_t,
+            intercepts: Vec::new(),
             trace: divline_t {
     x: 0,
     y: 0,

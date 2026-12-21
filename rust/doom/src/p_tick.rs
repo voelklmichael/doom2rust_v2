@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 use crate::src::p_mobj::{P_RespawnSpecials};
 use crate::src::p_spec::{P_UpdateSpecials};
@@ -13,7 +14,7 @@ use crate::src::game::{GameState};
 /// Reference to a mobj stored in a field (`target`, `tracer`, `player.mo`, ...): its arena id (generation << 24 | index) + 1, 0 = none.
 /// 8 bytes like the C pointer it replaces, so `mobj_t`/`sector_t` keep their C sizes (zone layout).
 /// Resolve with `PTickState::mobj_ptr`.
-#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
 #[repr(transparent)]
 pub struct MobjRef(pub u64);
 impl MobjRef {
@@ -22,10 +23,6 @@ impl MobjRef {
     /// The referenced mobj, or null.
     pub fn ptr(self, t: &PTickState) -> *mut mobj_t {
         t.mobj_ptr(self)
-    }
-    /// Reference to the mobj `m` points to (`m` must be an arena mobj or null).
-    pub unsafe fn of(m: *mut mobj_t) -> MobjRef {
-        if m.is_null() { MobjRef::NONE } else { MobjRef((*m).thinker.id as u64 + 1) }
     }
 }
 /// Stable handle of a mobj in `g.p_tick.mobjs`. Ids are never reused within a level; a removed
@@ -60,7 +57,7 @@ pub enum Sched {
 }
 /// Handle of a special (door, floor, ...) in the thinker list (its serial number, 0 = none); a
 /// handle of a freed special resolves to null. Used for `sector.specialdata`.
-#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
 #[repr(transparent)]
 pub struct SpecialRef(pub u64);
 impl SpecialRef {
@@ -88,7 +85,7 @@ impl Thinker {
     }
 }
 /// Special types that live in the thinker list.
-pub trait Special: Sized {
+pub trait Special: Sized + Default {
     fn wrap(b: Box<Self>) -> Thinker;
 }
 macro_rules! special {
@@ -139,17 +136,16 @@ pub fn P_InitThinkers(g: &mut GameState) {
     g.p_tick.mobj_gen = (g.p_tick.mobj_gen + 1) & 0xff;
 }
 /// Allocates a zeroed mobj in the arena (not yet in the thinker list; see `P_AddThinker`).
-pub unsafe fn P_NewMobj(g: &mut GameState, _tag: ::core::ffi::c_int) -> *mut mobj_t {
-    let mut b: Box<mobj_t> = Box::new(::core::mem::zeroed());
+pub fn P_NewMobj(g: &mut GameState, _tag: ::core::ffi::c_int) -> MobjRef {
+    let mut b: Box<mobj_t> = Box::new(crate::src::p_mobj::mobj_zero());
     b.thinker.id = (g.p_tick.mobj_gen << 24) | g.p_tick.mobjs.len() as ::core::ffi::c_uint;
-    let p: *mut mobj_t = &mut *b;
+    let r = MobjRef(b.thinker.id as u64 + 1);
     g.p_tick.mobjs.push(MobjEntry { mobj: b });
-    p
+    r
 }
 /// Adds a mobj created by `P_NewMobj` (its embedded `thinker_t` is the first field).
-pub fn P_AddThinker(g: &mut GameState, mut thinker: *mut thinker_t) {
-    let id = g.p_tick.mobjs.iter().rposition(|e| &*e.mobj as *const mobj_t as *const thinker_t == thinker as *const thinker_t)
-        .expect("P_AddThinker: mobj not in arena");
+pub fn P_AddThinker(g: &mut GameState, mobj: MobjRef) {
+    let id = (mobj.0 - 1) & 0xff_ffff;
     g.p_tick.thinkers.push(ThinkerSlot {
         serial: 0,
         kind: Thinker::Mobj(MobjId(id as u32)),
@@ -160,8 +156,7 @@ pub fn P_AddThinker(g: &mut GameState, mut thinker: *mut thinker_t) {
 /// returns a pointer to its heap data, which stays valid until `P_RunThinkers` frees it after
 /// `P_RemoveSpecial`.
 pub fn P_AddSpecial<T: Special>(g: &mut GameState, _tag: ::core::ffi::c_int) -> SpecialRef {
-    // SAFETY: the specials are plain-old-data structs for which all-zero is a valid value
-    let b: Box<T> = Box::new(unsafe { ::core::mem::zeroed() });
+    let b: Box<T> = Box::new(T::default());
     g.p_tick.next_serial += 1;
     let serial = g.p_tick.next_serial;
     g.p_tick.thinkers.push(ThinkerSlot { serial, kind: T::wrap(b), sched: Sched::Active });
@@ -206,8 +201,7 @@ pub fn P_SpecialKind(g: &mut GameState, p: SpecialRef) -> (SpecialKind, Sched) {
 pub fn P_IsStasis(g: &mut GameState, p: SpecialRef) -> bool {
     g.p_tick.special_slot(p).map_or(false, |s| s.sched == Sched::Stasis)
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_RunThinkers(g: &mut GameState) {
+pub fn P_RunThinkers(g: &mut GameState) {
     // Thinkers added while running are appended and run in the same pass (as in the linked list).
     enum Run {
         Skip,
@@ -245,11 +239,11 @@ pub unsafe extern "C" fn P_RunThinkers(g: &mut GameState) {
                 slot.kind = Thinker::None;
             }
             Run::Mobj(id) => {
-                let currentthinker = &mut *g.p_tick.mobjs[id.0 as usize].mobj as *mut mobj_t as *mut thinker_t;
-                if (*currentthinker).removed != 0 {
+                let th = g.p_tick.mobjs[id.0 as usize].mobj.thinker;
+                if th.removed != 0 {
                     g.p_tick.thinkers[i].kind = Thinker::None;
                 } else {
-                    P_MobjThinker(g, MobjRef::of(currentthinker as *mut mobj_t));
+                    P_MobjThinker(g, MobjRef(th.id as u64 + 1));
                 }
             }
             Run::Door(p) => T_VerticalDoor(g, p),
@@ -265,8 +259,7 @@ pub unsafe extern "C" fn P_RunThinkers(g: &mut GameState) {
     }
     g.p_tick.thinkers.retain(|t| !matches!(t.kind, Thinker::None));
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_Ticker(g: &mut GameState) {
+pub fn P_Ticker(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     if g.g_game.paused != 0 {
         return;
@@ -281,7 +274,7 @@ pub unsafe extern "C" fn P_Ticker(g: &mut GameState) {
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
         if g.g_game.playeringame[i as usize] != 0 {
-            { let __a0 = (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t; P_PlayerThink(g, PlayerRef::of(&g.g_game, __a0)); };
+            P_PlayerThink(g, PlayerRef::from_index(i as i64));
         }
         i += 1;
     }
@@ -297,6 +290,7 @@ pub struct PTickState {
     pub mobjs: Vec<MobjEntry>,
     pub prev_mobjs: Vec<MobjEntry>,
     /// Generation of the current arena (bits 24..32 of a mobj id): references from earlier levels resolve to none.
+    pub dummy_mobj: MobjRef,
     pub mobj_gen: u32,
     pub next_serial: u64,
 }
@@ -377,6 +371,7 @@ impl PTickState {
             thinkers: Vec::new(),
             mobjs: Vec::new(),
             prev_mobjs: Vec::new(),
+            dummy_mobj: MobjRef::NONE,
             mobj_gen: 0,
             next_serial: 0,
         }

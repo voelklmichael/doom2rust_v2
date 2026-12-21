@@ -26,7 +26,7 @@ pub fn ST_refreshBackground(g: &mut GameState) {
         V_CopyRect(g, ST_X, 0 as ::core::ffi::c_int, Screen::StBacking, ST_WIDTH, ST_HEIGHT, ST_X, ST_Y);
     }
 }
-pub unsafe fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
+pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     let mut i: ::core::ffi::c_int = 0;
     if ev.type_0 as ::core::ffi::c_uint == ev_keyup as ::core::ffi::c_int as ::core::ffi::c_uint
         && ev.data1 as ::core::ffi::c_uint & 0xffff0000 as ::core::ffi::c_uint
@@ -182,7 +182,7 @@ pub unsafe fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 ) != 0
                 {
                     if g.g_game.players[g.st_stuff.plyr].powers[i as usize] == 0 {
-                        { let pl = &raw mut g.g_game.players[g.st_stuff.plyr]; { P_GivePower(g, PlayerRef::of(&g.g_game, pl), i); }; }
+                        P_GivePower(g, PlayerRef::from_index(g.st_stuff.plyr as i64), i);
                     } else if i != pw_strength as ::core::ffi::c_int {
                         g.g_game.players[g.st_stuff.plyr].powers[i as usize] = 1 as ::core::ffi::c_int;
                     } else {

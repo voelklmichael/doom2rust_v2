@@ -59,7 +59,7 @@ pub struct cheatseq_t {
 pub type fixed_t = ::core::ffi::c_int;
 pub type angle_t = ::core::ffi::c_uint;
 
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct thinker_s {
     
@@ -74,7 +74,7 @@ pub use crate::src::p_tick::{MobjRef, SpecialRef};
 pub use crate::src::info::{StateRef, InfoRef};
 pub use crate::src::g_game::PlayerRef;
 pub use crate::src::p_setup::{SectorRef, VertexRef, LineRef, SideRef, SubsectorRef, SegRef};
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C, packed)]
 pub struct mapthing_t {
     pub x: ::core::ffi::c_short,
@@ -1267,7 +1267,7 @@ pub struct mobjinfo_t {
     pub flags: ::core::ffi::c_int,
     pub raisestate: ::core::ffi::c_int,
 }
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct mobj_s {
     pub thinker: thinker_t,
@@ -1434,14 +1434,14 @@ pub type playerstate_t = ::core::ffi::c_uint;
 pub const PST_REBORN: playerstate_t = 2;
 pub const PST_DEAD: playerstate_t = 1;
 pub const PST_LIVE: playerstate_t = 0;
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct subsector_s {
     pub sector: SectorRef,
     pub numlines: ::core::ffi::c_short,
     pub firstline: ::core::ffi::c_short,
 }
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct sector_t {
     pub floorheight: fixed_t,
@@ -1460,7 +1460,7 @@ pub struct sector_t {
     pub specialdata: SpecialRef,
     pub linecount: ::core::ffi::c_int,
 }
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct line_s {
     pub v1: VertexRef,
@@ -1489,7 +1489,7 @@ pub struct vertex_t {
     pub x: fixed_t,
     pub y: fixed_t,
 }
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct degenmobj_t {
     pub thinker: thinker_t,
@@ -2403,7 +2403,7 @@ pub const crushAndRaise: ceiling_e = 3;
 pub const lowerAndCrush: ceiling_e = 2;
 pub const raiseToHighest: ceiling_e = 1;
 pub const lowerToFloor: ceiling_e = 0;
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct ceiling_t {
     pub type_0: ceiling_e,
@@ -2422,7 +2422,7 @@ pub const pastdest: result_e = 2;
 pub const ok: result_e = 0;
 pub const CEILSPEED: ::core::ffi::c_int = FRACUNIT;
 pub const MAXCEILINGS: ::core::ffi::c_int = 30 as ::core::ffi::c_int;
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct side_t {
     pub textureoffset: fixed_t,
@@ -2443,7 +2443,7 @@ pub const raiseToNearestAndChange: plattype_e = 3;
 pub const raiseAndChange: plattype_e = 2;
 pub const downWaitUpStay: plattype_e = 1;
 pub const perpetualRaise: plattype_e = 0;
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct plat_t {
     pub sector: SectorRef,
@@ -2467,7 +2467,7 @@ pub const vld_open: vldoor_e = 3;
 pub const vld_close: vldoor_e = 2;
 pub const vld_close30ThenOpen: vldoor_e = 1;
 pub const vld_normal: vldoor_e = 0;
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct vldoor_t {
     pub type_0: vldoor_e,
@@ -2516,7 +2516,7 @@ pub const SKULLSPEED: ::core::ffi::c_int = 20 as ::core::ffi::c_int * FRACUNIT;
 pub type stair_e = ::core::ffi::c_uint;
 pub const turbo16: stair_e = 1;
 pub const build8: stair_e = 0;
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct floormove_t {
     pub type_0: floor_e,
@@ -2556,7 +2556,7 @@ pub const MAXHEALTH: ::core::ffi::c_int = 100 as ::core::ffi::c_int;
 pub const BASETHRESHOLD: ::core::ffi::c_int = 100 as ::core::ffi::c_int;
 pub const ONFLOORZ: ::core::ffi::c_int = INT_MIN;
 pub const BONUSADD: ::core::ffi::c_int = 6 as ::core::ffi::c_int;
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct fireflicker_t {
     pub sector: SectorRef,
@@ -2564,7 +2564,7 @@ pub struct fireflicker_t {
     pub maxlight: ::core::ffi::c_int,
     pub minlight: ::core::ffi::c_int,
 }
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct lightflash_t {
     pub sector: SectorRef,
@@ -2574,7 +2574,7 @@ pub struct lightflash_t {
     pub maxtime: ::core::ffi::c_int,
     pub mintime: ::core::ffi::c_int,
 }
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct strobe_t {
     pub sector: SectorRef,
@@ -2584,7 +2584,7 @@ pub struct strobe_t {
     pub darktime: ::core::ffi::c_int,
     pub brighttime: ::core::ffi::c_int,
 }
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct glow_t {
     pub sector: SectorRef,
@@ -2612,9 +2612,9 @@ pub struct intercept_t {
 }
 #[derive(Copy, Clone)]
 #[repr(C)]
-pub union C2RustUnnamed_98e6d6ff {
+pub struct C2RustUnnamed_98e6d6ff {
     pub thing: MobjRef,
-    pub line: *mut line_t,
+    pub line: LineRef,
 }
 pub const DEH_DEFAULT_SPECIES_INFIGHTING: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
 pub const deh_species_infighting: ::core::ffi::c_int = DEH_DEFAULT_SPECIES_INFIGHTING;
@@ -2625,7 +2625,7 @@ pub const PT_ADDLINES: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
 pub const PT_ADDTHINGS: ::core::ffi::c_int = 2 as ::core::ffi::c_int;
 pub const MAXSPECIALCROSS_ORIGINAL: ::core::ffi::c_int = 8 as ::core::ffi::c_int;
 pub const DEFAULT_SPECHIT_MAGIC: ::core::ffi::c_int = 0x1c09c98 as ::core::ffi::c_int;
-pub type traverser_t = Option<unsafe extern "C" fn(&mut GameState, *mut intercept_t) -> boolean>;
+pub type traverser_t = Option<fn(&mut GameState, intercept_t) -> boolean>;
 pub const MAPBLOCKSIZE: ::core::ffi::c_int = MAPBLOCKUNITS * FRACUNIT;
 pub const MAPBTOFRAC: ::core::ffi::c_int = MAPBLOCKSHIFT - FRACBITS;
 pub const MAXINTERCEPTS_ORIGINAL: ::core::ffi::c_int = 128 as ::core::ffi::c_int;
@@ -2738,7 +2738,7 @@ pub struct mapnode_t {
     pub bbox: [[::core::ffi::c_short; 4]; 2],
     pub children: [::core::ffi::c_ushort; 2],
 }
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct seg_t {
     pub v1: VertexRef,
@@ -2750,7 +2750,7 @@ pub struct seg_t {
     pub frontsector: crate::src::p_setup::SectorRef,
     pub backsector: crate::src::p_setup::SectorRef,
 }
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct node_t {
     pub x: fixed_t,
@@ -2772,7 +2772,7 @@ pub struct animdef_t {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct button_t {
-    pub line: *mut line_t,
+    pub line: LineRef,
     pub where_0: bwhere_e,
     pub btexture: ::core::ffi::c_int,
     pub btimer: ::core::ffi::c_int,

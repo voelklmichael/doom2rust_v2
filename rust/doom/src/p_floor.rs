@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
@@ -7,8 +8,7 @@ use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestCeilingSurro
 use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial};
 use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn T_MovePlane(g: &mut GameState, 
+pub fn T_MovePlane(g: &mut GameState, 
     sector: SectorRef,
     mut speed: fixed_t,
     mut dest: fixed_t,
@@ -114,8 +114,7 @@ pub unsafe extern "C" fn T_MovePlane(g: &mut GameState,
     }
     return ok;
 }
-#[no_mangle]
-pub unsafe extern "C" fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
+pub fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
     let mut res: result_e = ok;
     res = T_MovePlane(g, 
         g.p_tick.floor(floor).sector,
@@ -155,9 +154,8 @@ pub unsafe extern "C" fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
         );
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState, 
-    mut line: *mut line_t,
+pub fn EV_DoFloor(g: &mut GameState, 
+    line: LineRef,
     mut floortype: floor_e,
 ) -> ::core::ffi::c_int {
     let mut secnum: ::core::ffi::c_int = 0;
@@ -255,8 +253,8 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
                 g.p_tick.floor_mut(floor).floordestheight = ((g.p_tick.floor(floor).sector).get(&g.p_setup).floorheight as ::core::ffi::c_int
                     + 24 as ::core::ffi::c_int * FRACUNIT)
                     as fixed_t;
-                sec.get_mut(&mut g.p_setup).floorpic = ((*line).frontsector).get(&g.p_setup).floorpic;
-                sec.get_mut(&mut g.p_setup).special = ((*line).frontsector).get(&g.p_setup).special;
+                sec.get_mut(&mut g.p_setup).floorpic = (line.get(&g.p_setup).frontsector).get(&g.p_setup).floorpic;
+                sec.get_mut(&mut g.p_setup).special = (line.get(&g.p_setup).frontsector).get(&g.p_setup).special;
                 current_block_84 = 15514718523126015390;
             }
             5 => {
@@ -344,9 +342,8 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
     }
     return rtn;
 }
-#[no_mangle]
-pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState, 
-    mut line: *mut line_t,
+pub fn EV_BuildStairs(g: &mut GameState, 
+    line: LineRef,
     mut type_0: stair_e,
 ) -> ::core::ffi::c_int {
     let mut secnum: ::core::ffi::c_int = 0;
@@ -396,14 +393,14 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
             ok_0 = 0 as ::core::ffi::c_int;
             i = 0 as ::core::ffi::c_int;
             while i < sec.get(&g.p_setup).linecount {
-                if !((*sec.line(&g.p_setup, (i) as usize).ptr(&g.p_setup)).flags as ::core::ffi::c_int & ML_TWOSIDED
+                if !(sec.line(&g.p_setup, (i) as usize).get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED
                     == 0)
                 {
-                    tsec = (*sec.line(&g.p_setup, (i) as usize).ptr(&g.p_setup)).frontsector;
+                    tsec = sec.line(&g.p_setup, (i) as usize).get(&g.p_setup).frontsector;
                     newsecnum =
                         tsec.0 as ::core::ffi::c_long as ::core::ffi::c_int;
                     if !(secnum != newsecnum) {
-                        tsec = (*sec.line(&g.p_setup, (i) as usize).ptr(&g.p_setup)).backsector;
+                        tsec = sec.line(&g.p_setup, (i) as usize).get(&g.p_setup).backsector;
                         newsecnum =
                             tsec.0 as ::core::ffi::c_long as ::core::ffi::c_int;
                         if !(tsec.get(&g.p_setup).floorpic as ::core::ffi::c_int != texture) {

@@ -100,6 +100,32 @@ pub unsafe fn I_GetMemoryValue(g: &mut GameState,
     value: *mut ::core::ffi::c_void,
     size: ::core::ffi::c_int,
 ) -> boolean {
+    memdump_init(g);
+    let d = &g.i_system.dos_mem_dump;
+    let off = offset as usize;
+    match size {
+        1 => {
+            *(value as *mut u8) = d[off];
+            true_0 as boolean
+        }
+        2 => {
+            *(value as *mut u16) = u16::from_le_bytes([d[off], d[off + 1]]);
+            true_0 as boolean
+        }
+        4 => {
+            *(value as *mut u32) = u32::from_le_bytes([d[off], d[off + 1], d[off + 2], d[off + 3]]);
+            true_0 as boolean
+        }
+        _ => false_0 as boolean,
+    }
+}
+/// `size` (1, 2 or 4) bytes of the emulated DOS low memory at `offset`, little endian.
+pub fn I_MemoryValue(g: &mut GameState, offset: usize, size: usize) -> u32 {
+    memdump_init(g);
+    let d = &g.i_system.dos_mem_dump;
+    (0..size).fold(0u32, |v, k| v | (d[offset + k] as u32) << (8 * k))
+}
+fn memdump_init(g: &mut GameState) {
     if !g.i_system.memdump_initialised {
         g.i_system.memdump_initialised = true;
         let p = M_CheckParmWithArgs(g, "-setmem", 1 as ::core::ffi::c_int);
@@ -129,23 +155,6 @@ pub unsafe fn I_GetMemoryValue(g: &mut GameState,
                 g.i_system.dos_mem_dump = g.i_system.mem_dump_custom;
             }
         }
-    }
-    let d = &g.i_system.dos_mem_dump;
-    let off = offset as usize;
-    match size {
-        1 => {
-            *(value as *mut u8) = d[off];
-            true_0 as boolean
-        }
-        2 => {
-            *(value as *mut u16) = u16::from_le_bytes([d[off], d[off + 1]]);
-            true_0 as boolean
-        }
-        4 => {
-            *(value as *mut u32) = u32::from_le_bytes([d[off], d[off + 1], d[off + 2], d[off + 3]]);
-            true_0 as boolean
-        }
-        _ => false_0 as boolean,
     }
 }
 
