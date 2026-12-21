@@ -175,13 +175,13 @@ pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> bo
     }
     if g.p_tick.mobj(g.p_map.tmthing).flags & MF_SKULLFLY as ::core::ffi::c_int != 0 {
         damage = (P_Random(g) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
-            * (*g.p_tick.mobj(g.p_map.tmthing).info.ptr(&g.info)).damage;
+            * g.p_tick.mobj(g.p_map.tmthing).info.get(&g.info).damage;
         { let __a1 = g.p_map.tmthing; let __a2 = g.p_map.tmthing; P_DamageMobj(g, thing, __a1, __a2, damage); };
         g.p_tick.mobj_mut(g.p_map.tmthing).flags &= !(MF_SKULLFLY as ::core::ffi::c_int);
         g.p_tick.mobj_mut(g.p_map.tmthing).momz = 0 as ::core::ffi::c_int as fixed_t;
         g.p_tick.mobj_mut(g.p_map.tmthing).momy = g.p_tick.mobj(g.p_map.tmthing).momz;
         g.p_tick.mobj_mut(g.p_map.tmthing).momx = g.p_tick.mobj(g.p_map.tmthing).momy;
-        { let __a0 = g.p_map.tmthing; let __a1 = (*g.p_tick.mobj(g.p_map.tmthing).info.ptr(&g.info)).spawnstate as statenum_t; P_SetMobjState(g, __a0, __a1); };
+        { let __a0 = g.p_map.tmthing; let __a1 = g.p_tick.mobj(g.p_map.tmthing).info.get(&g.info).spawnstate as statenum_t; P_SetMobjState(g, __a0, __a1); };
         return false_0 as boolean;
     }
     if g.p_tick.mobj(g.p_map.tmthing).flags & MF_MISSILE as ::core::ffi::c_int != 0 {
@@ -218,7 +218,7 @@ pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> bo
                 as boolean;
         }
         damage = (P_Random(g) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
-            * (*g.p_tick.mobj(g.p_map.tmthing).info.ptr(&g.info)).damage;
+            * g.p_tick.mobj(g.p_map.tmthing).info.get(&g.info).damage;
         { let __a1 = g.p_map.tmthing; let __a2 = g.p_tick.mobj(g.p_map.tmthing).target; P_DamageMobj(g, thing, __a1, __a2, damage); };
         return false_0 as boolean;
     }
@@ -801,7 +801,7 @@ pub unsafe extern "C" fn PTR_UseTraverse(g: &mut GameState, mut in_0: *mut inter
     if (*(*in_0).d.line).special == 0 {
         P_LineOpening(g, (*in_0).d.line);
         if g.p_maputl.openrange <= 0 as ::core::ffi::c_int {
-            { let __a0 = SoundOrigin::mobj(g.p_map.usething.ptr(&g.p_tick)); S_StartSound(g, __a0, sfx_noway as ::core::ffi::c_int); };
+            { let __a0 = SoundOrigin::mobj(g.p_map.usething); S_StartSound(g, __a0, sfx_noway as ::core::ffi::c_int); };
             return false_0 as boolean;
         }
         return true_0 as boolean;

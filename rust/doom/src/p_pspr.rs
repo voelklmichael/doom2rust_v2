@@ -37,7 +37,7 @@ pub unsafe extern "C" fn P_SetPsprite(g: &mut GameState,
                     break;
                 }
             }
-            stnum = (*player.get(&g.g_game).psprites[psp].state.ptr(&g.info)).nextstate;
+            stnum = player.get(&g.g_game).psprites[psp].state.get(&g.info).nextstate;
             if !(player.get(&g.g_game).psprites[psp].tics == 0) {
                 break;
             }
@@ -67,7 +67,7 @@ pub unsafe extern "C" fn P_BringUpWeapon(g: &mut GameState, player: PlayerRef) {
     if player.get(&g.g_game).pendingweapon as ::core::ffi::c_uint
         == wp_chainsaw as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo.ptr(&g.p_tick)),
+        S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo),
             sfx_sawup as ::core::ffi::c_int,
         );
     }
@@ -179,7 +179,7 @@ pub unsafe extern "C" fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp
             == (&raw mut g.info.states as *mut state_t).offset(S_SAW as ::core::ffi::c_int as isize)
                 as *mut state_t
     {
-        S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo.ptr(&g.p_tick)),
+        S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo),
             sfx_sawidl as ::core::ffi::c_int,
         );
     }
@@ -278,7 +278,7 @@ pub unsafe extern "C" fn A_Punch(g: &mut GameState, player: PlayerRef, psp: usiz
     slope = P_AimLineAttack(g, player.get(&g.g_game).mo, angle, MELEERANGE) as ::core::ffi::c_int;
     P_LineAttack(g, player.get(&g.g_game).mo, angle, MELEERANGE, slope as fixed_t, damage);
     if !!g.p_tick.alive(g.p_map.linetarget) {
-        S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo.ptr(&g.p_tick)),
+        S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo),
             sfx_punch as ::core::ffi::c_int,
         );
         let (__x1, __y1, __x2, __y2) = (g.p_tick.mobj(player.get(&g.g_game).mo).x, g.p_tick.mobj(player.get(&g.g_game).mo).y, g.p_tick.mobj(g.p_map.linetarget).x, g.p_tick.mobj(g.p_map.linetarget).y);
@@ -304,12 +304,12 @@ pub unsafe extern "C" fn A_Saw(g: &mut GameState, player: PlayerRef, psp: usize)
         damage,
     );
     if !g.p_tick.alive(g.p_map.linetarget) {
-        S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo.ptr(&g.p_tick)),
+        S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo),
             sfx_sawful as ::core::ffi::c_int,
         );
         return;
     }
-    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo.ptr(&g.p_tick)),
+    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo),
         sfx_sawhit as ::core::ffi::c_int,
     );
     angle = { let __a0 = g.p_tick.mobj(player.get(&g.g_game).mo).x; let __a1 = g.p_tick.mobj(player.get(&g.g_game).mo).y; let __a2 = g.p_tick.mobj(g.p_map.linetarget).x; let __a3 = g.p_tick.mobj(g.p_map.linetarget).y; R_PointToAngle2(g, __a0, __a1, __a2, __a3) };
@@ -405,7 +405,7 @@ pub unsafe extern "C" fn P_GunShot(g: &mut GameState, mo: MobjRef, mut accurate:
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_FirePistol(g: &mut GameState, player: PlayerRef, psp: usize) {
-    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo.ptr(&g.p_tick)),
+    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo),
         sfx_pistol as ::core::ffi::c_int,
     );
     P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_ATK2);
@@ -424,7 +424,7 @@ pub unsafe extern "C" fn A_FirePistol(g: &mut GameState, player: PlayerRef, psp:
 #[no_mangle]
 pub unsafe extern "C" fn A_FireShotgun(g: &mut GameState, player: PlayerRef, psp: usize) {
     let mut i: ::core::ffi::c_int = 0;
-    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo.ptr(&g.p_tick)),
+    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo),
         sfx_shotgn as ::core::ffi::c_int,
     );
     P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_ATK2);
@@ -446,7 +446,7 @@ pub unsafe extern "C" fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, ps
     let mut i: ::core::ffi::c_int = 0;
     let mut angle: angle_t = 0;
     let mut damage: ::core::ffi::c_int = 0;
-    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo.ptr(&g.p_tick)),
+    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo),
         sfx_dshtgn as ::core::ffi::c_int,
     );
     P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_ATK2);
@@ -471,7 +471,7 @@ pub unsafe extern "C" fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, ps
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_FireCGun(g: &mut GameState, player: PlayerRef, psp: usize) {
-    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo.ptr(&g.p_tick)),
+    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo),
         sfx_pistol as ::core::ffi::c_int,
     );
     if player.get(&g.g_game).ammo[g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].ammo as usize] == 0 {
@@ -536,7 +536,7 @@ pub unsafe extern "C" fn A_BFGSpray(g: &mut GameState, mo: MobjRef) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_BFGsound(g: &mut GameState, player: PlayerRef, psp: usize) {
-    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo.ptr(&g.p_tick)),
+    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo),
         sfx_bfg as ::core::ffi::c_int,
     );
 }
@@ -564,7 +564,7 @@ pub unsafe extern "C" fn P_MovePsprites(g: &mut GameState, player: PlayerRef) {
             if player.get(&g.g_game).psprites[psp].tics != -(1 as ::core::ffi::c_int) {
                 player.get_mut(&mut g.g_game).psprites[psp].tics -= 1;
                 if player.get(&g.g_game).psprites[psp].tics == 0 {
-                    P_SetPsprite(g, player, i, (*player.get(&g.g_game).psprites[psp].state.ptr(&g.info)).nextstate);
+                    P_SetPsprite(g, player, i, player.get(&g.g_game).psprites[psp].state.get(&g.info).nextstate);
                 }
             }
         }

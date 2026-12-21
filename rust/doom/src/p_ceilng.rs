@@ -23,7 +23,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
                 match g.p_tick.ceiling(ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {}
                     _ => {
-                        S_StartSound(g, SoundOrigin::sector(g, g.p_tick.ceiling(ceiling).sector.ptr(&g.p_setup)),
+                        S_StartSound(g, SoundOrigin::sector(g.p_tick.ceiling(ceiling).sector),
                             sfx_stnmov as ::core::ffi::c_int,
                         );
                     }
@@ -37,7 +37,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
                         current_block_7 = 10599921512955367680;
                     }
                     5 => {
-                        S_StartSound(g, SoundOrigin::sector(g, g.p_tick.ceiling(ceiling).sector.ptr(&g.p_setup)),
+                        S_StartSound(g, SoundOrigin::sector(g.p_tick.ceiling(ceiling).sector),
                             sfx_pstop as ::core::ffi::c_int,
                         );
                         current_block_7 = 17225282106077580266;
@@ -70,7 +70,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
                 match g.p_tick.ceiling(ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {}
                     _ => {
-                        S_StartSound(g, SoundOrigin::sector(g, g.p_tick.ceiling(ceiling).sector.ptr(&g.p_setup)),
+                        S_StartSound(g, SoundOrigin::sector(g.p_tick.ceiling(ceiling).sector),
                             sfx_stnmov as ::core::ffi::c_int,
                         );
                     }
@@ -80,7 +80,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
                 let mut current_block_19: u64;
                 match g.p_tick.ceiling(ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {
-                        S_StartSound(g, SoundOrigin::sector(g, g.p_tick.ceiling(ceiling).sector.ptr(&g.p_setup)),
+                        S_StartSound(g, SoundOrigin::sector(g.p_tick.ceiling(ceiling).sector),
                             sfx_pstop as ::core::ffi::c_int,
                         );
                         current_block_19 = 6238849917041036143;

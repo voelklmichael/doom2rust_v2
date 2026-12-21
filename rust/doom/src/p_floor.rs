@@ -125,7 +125,7 @@ pub unsafe extern "C" fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
         g.p_tick.floor(floor).direction,
     );
     if g.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
-        S_StartSound(g, SoundOrigin::sector(g, g.p_tick.floor(floor).sector.ptr(&g.p_setup)),
+        S_StartSound(g, SoundOrigin::sector(g.p_tick.floor(floor).sector),
             sfx_stnmov as ::core::ffi::c_int,
         );
     }
@@ -149,7 +149,7 @@ pub unsafe extern "C" fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
             }
         }
         P_RemoveSpecial(g, floor);
-        S_StartSound(g, SoundOrigin::sector(g, g.p_tick.floor(floor).sector.ptr(&g.p_setup)),
+        S_StartSound(g, SoundOrigin::sector(g.p_tick.floor(floor).sector),
             sfx_pstop as ::core::ffi::c_int,
         );
     }

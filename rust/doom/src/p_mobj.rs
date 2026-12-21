@@ -47,8 +47,8 @@ pub unsafe extern "C" fn P_ExplodeMissile(g: &mut GameState, mo: MobjRef) {
         g.p_tick.mobj_mut(mo).tics = 1 as ::core::ffi::c_int;
     }
     g.p_tick.mobj_mut(mo).flags &= !(MF_MISSILE as ::core::ffi::c_int);
-    if (*g.p_tick.mobj(mo).info.ptr(&g.info)).deathsound != 0 {
-        S_StartSound(g, SoundOrigin::Mobj(mo), (*g.p_tick.mobj(mo).info.ptr(&g.info)).deathsound);
+    if g.p_tick.mobj(mo).info.get(&g.info).deathsound != 0 {
+        S_StartSound(g, SoundOrigin::Mobj(mo), g.p_tick.mobj(mo).info.get(&g.info).deathsound);
     }
 }
 #[no_mangle]
@@ -64,7 +64,7 @@ pub unsafe extern "C" fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
             g.p_tick.mobj_mut(mo).momz = 0 as ::core::ffi::c_int as fixed_t;
             g.p_tick.mobj_mut(mo).momy = g.p_tick.mobj(mo).momz;
             g.p_tick.mobj_mut(mo).momx = g.p_tick.mobj(mo).momy;
-            P_SetMobjState(g, mo, (*g.p_tick.mobj(mo).info.ptr(&g.info)).spawnstate as statenum_t);
+            P_SetMobjState(g, mo, g.p_tick.mobj(mo).info.get(&g.info).spawnstate as statenum_t);
         }
         return;
     }
@@ -270,7 +270,7 @@ pub unsafe extern "C" fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
         sfx_telept as ::core::ffi::c_int,
     );
     mthing = &raw mut g.p_tick.mobj_mut(mobj).spawnpoint;
-    if (*g.p_tick.mobj(mobj).info.ptr(&g.info)).flags & MF_SPAWNCEILING as ::core::ffi::c_int != 0 {
+    if g.p_tick.mobj(mobj).info.get(&g.info).flags & MF_SPAWNCEILING as ::core::ffi::c_int != 0 {
         z = ONCEILINGZ as fixed_t;
     } else {
         z = ONFLOORZ as fixed_t;
@@ -305,7 +305,7 @@ pub unsafe extern "C" fn P_MobjThinker(g: &mut GameState, mobj: MobjRef) {
     if g.p_tick.mobj(mobj).tics != -(1 as ::core::ffi::c_int) {
         g.p_tick.mobj_mut(mobj).tics -= 1;
         if g.p_tick.mobj(mobj).tics == 0 {
-            if P_SetMobjState(g, mobj, (*g.p_tick.mobj(mobj).state.ptr(&g.info)).nextstate) == 0 {
+            if P_SetMobjState(g, mobj, g.p_tick.mobj(mobj).state.get(&g.info).nextstate) == 0 {
                 return;
             }
         }
@@ -364,7 +364,7 @@ pub unsafe extern "C" fn P_SpawnMobj(g: &mut GameState,
     if z == ONFLOORZ {
         g.p_tick.mobj_mut(mobj).z = g.p_tick.mobj(mobj).floorz;
     } else if z == ONCEILINGZ {
-        g.p_tick.mobj_mut(mobj).z = (g.p_tick.mobj(mobj).ceilingz as ::core::ffi::c_int - (*g.p_tick.mobj(mobj).info.ptr(&g.info)).height) as fixed_t;
+        g.p_tick.mobj_mut(mobj).z = (g.p_tick.mobj(mobj).ceilingz as ::core::ffi::c_int - g.p_tick.mobj(mobj).info.get(&g.info).height) as fixed_t;
     } else {
         g.p_tick.mobj_mut(mobj).z = z;
     }
@@ -695,8 +695,8 @@ pub unsafe extern "C" fn P_SpawnMissile(g: &mut GameState,
         g.p_tick.mobj(source).z + 4 as fixed_t * 8 as fixed_t * FRACUNIT,
         type_0,
     );
-    if (*g.p_tick.mobj(th).info.ptr(&g.info)).seesound != 0 {
-        S_StartSound(g, SoundOrigin::Mobj(th), (*g.p_tick.mobj(th).info.ptr(&g.info)).seesound);
+    if g.p_tick.mobj(th).info.get(&g.info).seesound != 0 {
+        S_StartSound(g, SoundOrigin::Mobj(th), g.p_tick.mobj(th).info.get(&g.info).seesound);
     }
     g.p_tick.mobj_mut(th).target = source;
     an = R_PointToAngle2(g, g.p_tick.mobj(source).x, g.p_tick.mobj(source).y, g.p_tick.mobj(dest).x, g.p_tick.mobj(dest).y);
@@ -706,12 +706,12 @@ pub unsafe extern "C" fn P_SpawnMissile(g: &mut GameState,
     g.p_tick.mobj_mut(th).angle = an;
     an >>= ANGLETOFINESHIFT;
     g.p_tick.mobj_mut(th).momx = FixedMul(
-        (*g.p_tick.mobj(th).info.ptr(&g.info)).speed as fixed_t,
+        g.p_tick.mobj(th).info.get(&g.info).speed as fixed_t,
         g.tables.finesine[2048 + (an) as usize],
     );
-    g.p_tick.mobj_mut(th).momy = FixedMul((*g.p_tick.mobj(th).info.ptr(&g.info)).speed as fixed_t, g.tables.finesine[an as usize]);
+    g.p_tick.mobj_mut(th).momy = FixedMul(g.p_tick.mobj(th).info.get(&g.info).speed as fixed_t, g.tables.finesine[an as usize]);
     dist = P_AproxDistance(g.p_tick.mobj(dest).x - g.p_tick.mobj(source).x, g.p_tick.mobj(dest).y - g.p_tick.mobj(source).y) as ::core::ffi::c_int;
-    dist = dist / (*g.p_tick.mobj(th).info.ptr(&g.info)).speed;
+    dist = dist / g.p_tick.mobj(th).info.get(&g.info).speed;
     if dist < 1 as ::core::ffi::c_int {
         dist = 1 as ::core::ffi::c_int;
     }
@@ -748,20 +748,20 @@ pub unsafe extern "C" fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef
     z = (g.p_tick.mobj(source).z as ::core::ffi::c_int
         + 4 as ::core::ffi::c_int * 8 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
     th = P_SpawnMobj(g, x, y, z, type_0);
-    if (*g.p_tick.mobj(th).info.ptr(&g.info)).seesound != 0 {
-        S_StartSound(g, SoundOrigin::Mobj(th), (*g.p_tick.mobj(th).info.ptr(&g.info)).seesound);
+    if g.p_tick.mobj(th).info.get(&g.info).seesound != 0 {
+        S_StartSound(g, SoundOrigin::Mobj(th), g.p_tick.mobj(th).info.get(&g.info).seesound);
     }
     g.p_tick.mobj_mut(th).target = source;
     g.p_tick.mobj_mut(th).angle = an;
     g.p_tick.mobj_mut(th).momx = FixedMul(
-        (*g.p_tick.mobj(th).info.ptr(&g.info)).speed as fixed_t,
+        g.p_tick.mobj(th).info.get(&g.info).speed as fixed_t,
         g.tables.finesine[2048 + ((an >> ANGLETOFINESHIFT)) as usize],
     );
     g.p_tick.mobj_mut(th).momy = FixedMul(
-        (*g.p_tick.mobj(th).info.ptr(&g.info)).speed as fixed_t,
+        g.p_tick.mobj(th).info.get(&g.info).speed as fixed_t,
         g.tables.finesine[(an >> ANGLETOFINESHIFT) as usize],
     );
-    g.p_tick.mobj_mut(th).momz = FixedMul((*g.p_tick.mobj(th).info.ptr(&g.info)).speed as fixed_t, slope);
+    g.p_tick.mobj_mut(th).momz = FixedMul(g.p_tick.mobj(th).info.get(&g.info).speed as fixed_t, slope);
     P_CheckMissileSpawn(g, th);
 }
 

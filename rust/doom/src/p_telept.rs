@@ -57,9 +57,9 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
                             {
                                 g.p_tick.mobj_mut(thing).z = g.p_tick.mobj(thing).floorz;
                             }
-                            if !g.p_tick.mobj(thing).player.ptr(&g.g_game).is_null() {
-                                (*g.p_tick.mobj(thing).player.ptr(&g.g_game)).viewz =
-                                    g.p_tick.mobj(thing).z + (*g.p_tick.mobj(thing).player.ptr(&g.g_game)).viewheight;
+                            if !g.p_tick.mobj(thing).player.is_none() {
+                                g.p_tick.mobj(thing).player.get_mut(&mut g.g_game).viewz =
+                                    g.p_tick.mobj(thing).z + g.p_tick.mobj(thing).player.get(&g.g_game).viewheight;
                             }
                             fog = P_SpawnMobj(g, oldx, oldy, oldz, MT_TFOG);
                             S_StartSound(g, SoundOrigin::Mobj(fog),
@@ -70,7 +70,7 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
                             S_StartSound(g, SoundOrigin::Mobj(fog),
                                 sfx_telept as ::core::ffi::c_int,
                             );
-                            if !g.p_tick.mobj(thing).player.ptr(&g.g_game).is_null() {
+                            if !g.p_tick.mobj(thing).player.is_none() {
                                 g.p_tick.mobj_mut(thing).reactiontime = 18 as ::core::ffi::c_int;
                             }
                             g.p_tick.mobj_mut(thing).angle = g.p_tick.mobj(m).angle;

@@ -27,7 +27,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                     == raiseToNearestAndChange as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 if g.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
-                    S_StartSound(g, SoundOrigin::sector(g, g.p_tick.plat(plat).sector.ptr(&g.p_setup)),
+                    S_StartSound(g, SoundOrigin::sector(g.p_tick.plat(plat).sector),
                         sfx_stnmov as ::core::ffi::c_int,
                     );
                 }
@@ -37,7 +37,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
             {
                 g.p_tick.plat_mut(plat).count = g.p_tick.plat(plat).wait;
                 g.p_tick.plat_mut(plat).status = down;
-                S_StartSound(g, SoundOrigin::sector(g, g.p_tick.plat(plat).sector.ptr(&g.p_setup)),
+                S_StartSound(g, SoundOrigin::sector(g.p_tick.plat(plat).sector),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             } else if res as ::core::ffi::c_uint
@@ -45,7 +45,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
             {
                 g.p_tick.plat_mut(plat).count = g.p_tick.plat(plat).wait;
                 g.p_tick.plat_mut(plat).status = waiting;
-                S_StartSound(g, SoundOrigin::sector(g, g.p_tick.plat(plat).sector.ptr(&g.p_setup)),
+                S_StartSound(g, SoundOrigin::sector(g.p_tick.plat(plat).sector),
                     sfx_pstop as ::core::ffi::c_int,
                 );
                 match g.p_tick.plat(plat).type_0 as ::core::ffi::c_uint {
@@ -71,7 +71,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
             if res as ::core::ffi::c_uint == pastdest as ::core::ffi::c_int as ::core::ffi::c_uint {
                 g.p_tick.plat_mut(plat).count = g.p_tick.plat(plat).wait;
                 g.p_tick.plat_mut(plat).status = waiting;
-                S_StartSound(g, SoundOrigin::sector(g, g.p_tick.plat(plat).sector.ptr(&g.p_setup)),
+                S_StartSound(g, SoundOrigin::sector(g.p_tick.plat(plat).sector),
                     sfx_pstop as ::core::ffi::c_int,
                 );
             }
@@ -84,7 +84,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 } else {
                     g.p_tick.plat_mut(plat).status = down;
                 }
-                S_StartSound(g, SoundOrigin::sector(g, g.p_tick.plat(plat).sector.ptr(&g.p_setup)),
+                S_StartSound(g, SoundOrigin::sector(g.p_tick.plat(plat).sector),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             }
@@ -137,7 +137,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
                 g.p_tick.plat_mut(plat).wait = 0 as ::core::ffi::c_int;
                 g.p_tick.plat_mut(plat).status = up;
                 sec.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
-                S_StartSound(g, SoundOrigin::sector(g, sec.ptr(&g.p_setup)),
+                S_StartSound(g, SoundOrigin::sector(sec),
                     sfx_stnmov as ::core::ffi::c_int,
                 );
             }
@@ -150,7 +150,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
                     (sec.get(&g.p_setup).floorheight as ::core::ffi::c_int + amount * FRACUNIT) as fixed_t;
                 g.p_tick.plat_mut(plat).wait = 0 as ::core::ffi::c_int;
                 g.p_tick.plat_mut(plat).status = up;
-                S_StartSound(g, SoundOrigin::sector(g, sec.ptr(&g.p_setup)),
+                S_StartSound(g, SoundOrigin::sector(sec),
                     sfx_stnmov as ::core::ffi::c_int,
                 );
             }
@@ -163,7 +163,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
                 g.p_tick.plat_mut(plat).high = sec.get(&g.p_setup).floorheight;
                 g.p_tick.plat_mut(plat).wait = TICRATE * PLATWAIT;
                 g.p_tick.plat_mut(plat).status = down;
-                S_StartSound(g, SoundOrigin::sector(g, sec.ptr(&g.p_setup)),
+                S_StartSound(g, SoundOrigin::sector(sec),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             }
@@ -176,7 +176,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
                 g.p_tick.plat_mut(plat).high = sec.get(&g.p_setup).floorheight;
                 g.p_tick.plat_mut(plat).wait = TICRATE * PLATWAIT;
                 g.p_tick.plat_mut(plat).status = down;
-                S_StartSound(g, SoundOrigin::sector(g, sec.ptr(&g.p_setup)),
+                S_StartSound(g, SoundOrigin::sector(sec),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             }
@@ -192,7 +192,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
                 }
                 g.p_tick.plat_mut(plat).wait = TICRATE * PLATWAIT;
                 g.p_tick.plat_mut(plat).status = (P_Random(g) & 1 as ::core::ffi::c_int) as plat_e;
-                S_StartSound(g, SoundOrigin::sector(g, sec.ptr(&g.p_setup)),
+                S_StartSound(g, SoundOrigin::sector(sec),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             }

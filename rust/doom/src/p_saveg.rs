@@ -168,7 +168,7 @@ unsafe extern "C" fn saveg_read_mobj_t(g: &mut GameState, mut str: *mut mobj_t) 
     pl = saveg_read32(g);
     if pl > 0 as ::core::ffi::c_int {
         (*str).player = PlayerRef::from_index((pl - 1) as i64);
-        (*(*str).player.ptr(&g.g_game)).mo = MobjRef::of(str);
+        (*str).player.get_mut(&mut g.g_game).mo = MobjRef::of(str);
     } else {
         (*str).player = PlayerRef::of(&g.g_game, ::core::ptr::null_mut::<player_s>());
     }
@@ -210,7 +210,7 @@ unsafe extern "C" fn saveg_write_mobj_t(g: &mut GameState, mut str: *mut mobj_t)
     saveg_writep(g, g.p_tick.mobj_ptr((*str).target) as *mut ::core::ffi::c_void);
     saveg_write32(g, (*str).reactiontime);
     saveg_write32(g, (*str).threshold);
-    if !(*str).player.ptr(&g.g_game).is_null() {
+    if !(*str).player.is_none() {
         { let __a0 = ((*str).player.ptr(&g.g_game).offset_from(&raw mut g.g_game.players as *mut player_t) as ::core::ffi::c_long
                 + 1 as ::core::ffi::c_long) as ::core::ffi::c_int; saveg_write32(g, __a0); };
     } else {
@@ -249,7 +249,7 @@ unsafe extern "C" fn saveg_read_pspdef_t(g: &mut GameState, mut str: *mut pspdef
     (*str).sy = saveg_read32(g) as fixed_t;
 }
 unsafe extern "C" fn saveg_write_pspdef_t(g: &mut GameState, mut str: *mut pspdef_t) {
-    if !(*str).state.ptr(&g.info).is_null() {
+    if !(*str).state.is_none() {
         { let __a0 = (*str).state.ptr(&g.info).offset_from(&raw mut g.info.states as *mut state_t)
             as ::core::ffi::c_long as ::core::ffi::c_int; saveg_write32(g, __a0); };
     } else {

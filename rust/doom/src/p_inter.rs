@@ -578,10 +578,10 @@ pub unsafe extern "C" fn P_KillMobj(g: &mut GameState, source: MobjRef, target: 
             AM_Stop(g);
         }
     }
-    if g.p_tick.mobj(target).health < -(*g.p_tick.mobj(target).info.ptr(&g.info)).spawnhealth && (*g.p_tick.mobj(target).info.ptr(&g.info)).xdeathstate != 0 {
-        P_SetMobjState(g, target, (*g.p_tick.mobj(target).info.ptr(&g.info)).xdeathstate as statenum_t);
+    if g.p_tick.mobj(target).health < -g.p_tick.mobj(target).info.get(&g.info).spawnhealth && g.p_tick.mobj(target).info.get(&g.info).xdeathstate != 0 {
+        P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).xdeathstate as statenum_t);
     } else {
-        P_SetMobjState(g, target, (*g.p_tick.mobj(target).info.ptr(&g.info)).deathstate as statenum_t);
+        P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).deathstate as statenum_t);
     }
     g.p_tick.mobj_mut(target).tics -= P_Random(g) & 3 as ::core::ffi::c_int;
     if g.p_tick.mobj(target).tics < 1 as ::core::ffi::c_int {
@@ -642,7 +642,7 @@ pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState,
         ang = R_PointToAngle2(g, g.p_tick.mobj(inflictor).x, g.p_tick.mobj(inflictor).y, g.p_tick.mobj(target).x, g.p_tick.mobj(target).y)
             as ::core::ffi::c_uint;
         thrust = (damage * (FRACUNIT >> 3 as ::core::ffi::c_int) * 100 as ::core::ffi::c_int
-            / (*g.p_tick.mobj(target).info.ptr(&g.info)).mass) as fixed_t;
+            / g.p_tick.mobj(target).info.get(&g.info).mass) as fixed_t;
         if damage < 40 as ::core::ffi::c_int
             && damage > g.p_tick.mobj(target).health
             && g.p_tick.mobj(target).z - g.p_tick.mobj(inflictor).z > 64 as ::core::ffi::c_int * FRACUNIT
@@ -710,11 +710,11 @@ pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState,
         P_KillMobj(g, source, target);
         return;
     }
-    if P_Random(g) < (*g.p_tick.mobj(target).info.ptr(&g.info)).painchance
+    if P_Random(g) < g.p_tick.mobj(target).info.get(&g.info).painchance
         && g.p_tick.mobj(target).flags & MF_SKULLFLY as ::core::ffi::c_int == 0
     {
         g.p_tick.mobj_mut(target).flags |= MF_JUSTHIT as ::core::ffi::c_int;
-        P_SetMobjState(g, target, (*g.p_tick.mobj(target).info.ptr(&g.info)).painstate as statenum_t);
+        P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).painstate as statenum_t);
     }
     g.p_tick.mobj_mut(target).reactiontime = 0 as ::core::ffi::c_int;
     if (g.p_tick.mobj(target).threshold == 0
@@ -728,11 +728,11 @@ pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState,
         g.p_tick.mobj_mut(target).target = source;
         g.p_tick.mobj_mut(target).threshold = BASETHRESHOLD;
         if g.p_tick.mobj(target).state.ptr(&g.info)
-            == (&raw mut g.info.states as *mut state_t).offset((*g.p_tick.mobj(target).info.ptr(&g.info)).spawnstate as isize)
+            == (&raw mut g.info.states as *mut state_t).offset(g.p_tick.mobj(target).info.get(&g.info).spawnstate as isize)
                 as *mut state_t
-            && (*g.p_tick.mobj(target).info.ptr(&g.info)).seestate != S_NULL as ::core::ffi::c_int
+            && g.p_tick.mobj(target).info.get(&g.info).seestate != S_NULL as ::core::ffi::c_int
         {
-            P_SetMobjState(g, target, (*g.p_tick.mobj(target).info.ptr(&g.info)).seestate as statenum_t);
+            P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).seestate as statenum_t);
         }
     }
 }

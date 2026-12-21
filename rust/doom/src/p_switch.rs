@@ -71,7 +71,7 @@ pub unsafe extern "C" fn P_StartButton(g: &mut GameState,
             g.p_switch.buttonlist[i as usize].where_0 = w;
             g.p_switch.buttonlist[i as usize].btexture = texture;
             g.p_switch.buttonlist[i as usize].btimer = time;
-            g.p_switch.buttonlist[i as usize].soundorg = SoundOrigin::sector(g, (*line).frontsector.ptr(&g.p_setup));
+            g.p_switch.buttonlist[i as usize].soundorg = SoundOrigin::sector((*line).frontsector);
             return;
         }
         i += 1;
@@ -146,7 +146,7 @@ pub unsafe extern "C" fn P_UseSpecialLine(g: &mut GameState,
             _ => return false_0 as boolean,
         }
     }
-    if g.p_tick.mobj(thing).player.ptr(&g.g_game).is_null() {
+    if g.p_tick.mobj(thing).player.is_none() {
         if (*line).flags as ::core::ffi::c_int & ML_SECRET != 0 {
             return false_0 as boolean;
         }
