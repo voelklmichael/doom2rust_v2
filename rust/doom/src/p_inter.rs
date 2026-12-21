@@ -1,3 +1,4 @@
+use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::am_map::{AM_Stop};
 use crate::src::i_system::{I_Error, I_Tactile};
@@ -223,7 +224,9 @@ pub unsafe extern "C" fn P_GivePower(g: &mut GameState,
     return true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mut mobj_t, mut toucher: *mut mobj_t) {
+pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef) {
+    let mut special = special.ptr(&g.p_tick);
+    let mut toucher = toucher.ptr(&g.p_tick);
     let mut player: *mut player_t = ::core::ptr::null_mut::<player_t>();
     let mut i: ::core::ffi::c_int = 0;
     let mut delta: fixed_t = 0;
@@ -548,7 +551,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
     if (*special).flags & MF_COUNTITEM as ::core::ffi::c_int != 0 {
         (*player).itemcount += 1;
     }
-    P_RemoveMobj(g, special);
+    P_RemoveMobj(g, MobjRef::of(special));
     (*player).bonuscount += BONUSADD;
     if player == (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.consoleplayer as isize) as *mut player_t
     {
@@ -556,7 +559,9 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_KillMobj(g: &mut GameState, mut source: *mut mobj_t, mut target: *mut mobj_t) {
+pub unsafe extern "C" fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
+    let mut source = source.ptr(&g.p_tick);
+    let mut target = target.ptr(&g.p_tick);
     let mut item: mobjtype_t = MT_PLAYER;
     let mut mo: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     (*target).flags &= !(MF_SHOOTABLE as ::core::ffi::c_int
@@ -600,9 +605,9 @@ pub unsafe extern "C" fn P_KillMobj(g: &mut GameState, mut source: *mut mobj_t, 
         }
     }
     if (*target).health < -(*(*target).info).spawnhealth && (*(*target).info).xdeathstate != 0 {
-        P_SetMobjState(g, target, (*(*target).info).xdeathstate as statenum_t);
+        P_SetMobjState(g, MobjRef::of(target), (*(*target).info).xdeathstate as statenum_t);
     } else {
-        P_SetMobjState(g, target, (*(*target).info).deathstate as statenum_t);
+        P_SetMobjState(g, MobjRef::of(target), (*(*target).info).deathstate as statenum_t);
     }
     (*target).tics -= P_Random(g) & 3 as ::core::ffi::c_int;
     if (*target).tics < 1 as ::core::ffi::c_int {
@@ -628,11 +633,14 @@ pub unsafe extern "C" fn P_KillMobj(g: &mut GameState, mut source: *mut mobj_t, 
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState, 
-    mut target: *mut mobj_t,
-    mut inflictor: *mut mobj_t,
-    mut source: *mut mobj_t,
+    target: MobjRef,
+    inflictor: MobjRef,
+    source: MobjRef,
     mut damage: ::core::ffi::c_int,
 ) {
+    let mut target = target.ptr(&g.p_tick);
+    let mut inflictor = inflictor.ptr(&g.p_tick);
+    let mut source = source.ptr(&g.p_tick);
     let mut ang: ::core::ffi::c_uint = 0;
     let mut saved: ::core::ffi::c_int = 0;
     let mut player: *mut player_t = ::core::ptr::null_mut::<player_t>();
@@ -728,14 +736,14 @@ pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState,
     }
     (*target).health -= damage;
     if (*target).health <= 0 as ::core::ffi::c_int {
-        P_KillMobj(g, source, target);
+        P_KillMobj(g, MobjRef::of(source), MobjRef::of(target));
         return;
     }
     if P_Random(g) < (*(*target).info).painchance
         && (*target).flags & MF_SKULLFLY as ::core::ffi::c_int == 0
     {
         (*target).flags |= MF_JUSTHIT as ::core::ffi::c_int;
-        P_SetMobjState(g, target, (*(*target).info).painstate as statenum_t);
+        P_SetMobjState(g, MobjRef::of(target), (*(*target).info).painstate as statenum_t);
     }
     (*target).reactiontime = 0 as ::core::ffi::c_int;
     if ((*target).threshold == 0
@@ -753,7 +761,7 @@ pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState,
                 as *mut state_t
             && (*(*target).info).seestate != S_NULL as ::core::ffi::c_int
         {
-            P_SetMobjState(g, target, (*(*target).info).seestate as statenum_t);
+            P_SetMobjState(g, MobjRef::of(target), (*(*target).info).seestate as statenum_t);
         }
     }
 }

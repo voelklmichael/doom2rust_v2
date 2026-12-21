@@ -215,7 +215,7 @@ pub unsafe extern "C" fn P_RunThinkers(g: &mut GameState) {
                 if (*currentthinker).removed != 0 {
                     g.p_tick.thinkers[i].kind = Thinker::None;
                 } else {
-                    P_MobjThinker(g, currentthinker as *mut mobj_t);
+                    P_MobjThinker(g, MobjRef::of(currentthinker as *mut mobj_t));
                 }
             }
             Run::Door(p) => T_VerticalDoor(g, p),

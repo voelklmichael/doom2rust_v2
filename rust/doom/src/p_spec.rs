@@ -1,3 +1,4 @@
+use crate::types::MobjRef;
 use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel};
 use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs};
@@ -458,7 +459,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
             (*line).special = 0 as ::core::ffi::c_short;
         }
         39 => {
-            EV_Teleport(g, line, side, thing);
+            EV_Teleport(g, line, side, MobjRef::of(thing));
             (*line).special = 0 as ::core::ffi::c_short;
         }
         40 => {
@@ -530,7 +531,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
         }
         125 => {
             if (*thing).player.is_null() {
-                EV_Teleport(g, line, side, thing);
+                EV_Teleport(g, line, side, MobjRef::of(thing));
                 (*line).special = 0 as ::core::ffi::c_short;
             }
         }
@@ -612,7 +613,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
             EV_DoFloor(g, line, raiseToTexture);
         }
         97 => {
-            EV_Teleport(g, line, side, thing);
+            EV_Teleport(g, line, side, MobjRef::of(thing));
         }
         98 => {
             EV_DoFloor(g, line, turboLower);
@@ -631,7 +632,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
         }
         126 => {
             if (*thing).player.is_null() {
-                EV_Teleport(g, line, side, thing);
+                EV_Teleport(g, line, side, MobjRef::of(thing));
             }
         }
         128 => {
@@ -686,9 +687,9 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             if (*player).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0 {
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(g, 
-                        (*player).mo.ptr(&g.p_tick),
-                        ::core::ptr::null_mut::<mobj_t>(),
-                        ::core::ptr::null_mut::<mobj_t>(),
+                        MobjRef::of((*player).mo.ptr(&g.p_tick)),
+                        MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
+                        MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
                         10 as ::core::ffi::c_int,
                     );
                 }
@@ -698,9 +699,9 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             if (*player).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0 {
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(g, 
-                        (*player).mo.ptr(&g.p_tick),
-                        ::core::ptr::null_mut::<mobj_t>(),
-                        ::core::ptr::null_mut::<mobj_t>(),
+                        MobjRef::of((*player).mo.ptr(&g.p_tick)),
+                        MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
+                        MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
                         5 as ::core::ffi::c_int,
                     );
                 }
@@ -712,9 +713,9 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             {
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(g, 
-                        (*player).mo.ptr(&g.p_tick),
-                        ::core::ptr::null_mut::<mobj_t>(),
-                        ::core::ptr::null_mut::<mobj_t>(),
+                        MobjRef::of((*player).mo.ptr(&g.p_tick)),
+                        MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
+                        MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
                         20 as ::core::ffi::c_int,
                     );
                 }
@@ -728,9 +729,9 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             (*player).cheats &= !(CF_GODMODE as ::core::ffi::c_int);
             if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                 P_DamageMobj(g, 
-                    (*player).mo.ptr(&g.p_tick),
-                    ::core::ptr::null_mut::<mobj_t>(),
-                    ::core::ptr::null_mut::<mobj_t>(),
+                    MobjRef::of((*player).mo.ptr(&g.p_tick)),
+                    MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
+                    MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
                     20 as ::core::ffi::c_int,
                 );
             }

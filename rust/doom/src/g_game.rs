@@ -1,3 +1,4 @@
+use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::am_map::{AM_Responder, AM_Stop, AM_Ticker};
 use crate::src::d_main::{D_AdvanceDemo, D_PageTicker};
@@ -743,11 +744,11 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
     }
     x = (((*mthing).x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     y = (((*mthing).y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-    if P_CheckPosition(g.alias(), g.g_game.players[playernum as usize].mo.ptr(&g.p_tick), x, y) == 0 {
+    if P_CheckPosition(g.alias(), MobjRef::of(g.g_game.players[playernum as usize].mo.ptr(&g.p_tick)), x, y) == 0 {
         return false_0 as boolean;
     }
     if g.g_game.bodyqueslot >= BODYQUESIZE {
-        { let __a0 = g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize].ptr(&g.p_tick); P_RemoveMobj(g, __a0); };
+        { let __a0 = g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize].ptr(&g.p_tick); P_RemoveMobj(g, MobjRef::of(__a0)); };
     }
     g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize] = g.g_game.players[playernum as usize].mo;
     g.g_game.bodyqueslot += 1;

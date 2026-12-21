@@ -1,3 +1,4 @@
+use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::g_game::{G_VanillaVersionCode};
 use crate::src::i_system::{I_Error};
@@ -786,7 +787,7 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
             Thinker::Mobj(id) => {
                 let m: *mut mobj_t = &mut *g.p_tick.mobjs[id.0 as usize].mobj;
                 if (*m).thinker.removed == 0 {
-                    P_RemoveMobj(g, m)
+                    P_RemoveMobj(g, MobjRef::of(m))
                 }
             }
             _ => {}
@@ -803,7 +804,7 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
                 saveg_read_mobj_t(g, mobj);
                 (*mobj).target = MobjRef::NONE;
                 (*mobj).tracer = MobjRef::NONE;
-                P_SetThingPosition(g, mobj);
+                P_SetThingPosition(g, MobjRef::of(mobj));
                 (*mobj).info = (&raw mut g.info.mobjinfo as *mut mobjinfo_t)
                     .offset((*mobj).type_0 as isize)
                     as *mut mobjinfo_t;
