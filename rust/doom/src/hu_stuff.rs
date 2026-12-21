@@ -1,4 +1,6 @@
 use crate::types::*;
+#[allow(unused_imports)]
+use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
 use crate::src::hu_lib::{hu_itext_t, hu_stext_t, hu_textline_t, HUlib_addCharToTextLine, HUlib_addMessageToSText, HUlib_drawIText, HUlib_drawSText, HUlib_drawTextLine, HUlib_eraseIText, HUlib_eraseSText, HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText, HUlib_resetIText};
 
 use crate::src::s_sound::{S_StartSound};
@@ -14,7 +16,7 @@ pub unsafe fn HU_Init(g: &mut GameState) {
         let fresh0 = j;
         j = j + 1;
         let buffer_s: String = ::std::format!("STCFN{:03}", fresh0);
-        g.hu_stuff.hu_font[i as usize] = W_CacheLumpName(g, &buffer_s, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
+        g.hu_stuff.hu_font[i as usize] = W_Patch(g, &buffer_s);
         i += 1;
     }
 }
@@ -32,7 +34,7 @@ pub unsafe fn HU_Start(g: &mut GameState) {
     g.hu_stuff.message_dontfuckwithme = false_0 as boolean;
     g.hu_stuff.message_nottobefuckedwith = false_0 as boolean;
     g.hu_stuff.chat_on = false_0 as boolean;
-    let font_h = (*g.hu_stuff.hu_font[0]).height as ::core::ffi::c_int;
+    let font_h = patch_height(g, g.hu_stuff.hu_font[0]);
     HUlib_initSText(&mut g.hu_stuff.w_message, HU_MSGX, HU_MSGY, HU_MSGHEIGHT, font_h, HU_FONTSTART);
     HUlib_initTextLine(&mut g.hu_stuff.w_title, HU_TITLEX, 167 - font_h, HU_FONTSTART);
     match if g.doomstat.gamemission as ::core::ffi::c_uint
@@ -309,7 +311,7 @@ pub struct HuStuffState {
     pub player_names: [&'static str; 4],
     pub chat_char: ::core::ffi::c_char,
     pub plr: usize,
-    pub hu_font: [*mut patch_t; 63],
+    pub hu_font: [PatchH; 63],
     pub w_title: hu_textline_t,
     pub chat_on: boolean,
     pub w_chat: hu_itext_t,
@@ -353,7 +355,7 @@ impl HuStuffState {
 ],
             chat_char: 0,
             plr: 0,
-            hu_font: [::core::ptr::null::<patch_t>() as *mut patch_t; 63],
+            hu_font: [PatchH::NONE; 63],
             w_title: hu_textline_t::new(),
             chat_on: 0,
             w_chat: hu_itext_t::new(),

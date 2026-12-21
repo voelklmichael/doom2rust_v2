@@ -1,4 +1,6 @@
 use crate::types::*;
+#[allow(unused_imports)]
+use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
 use crate::src::r_draw::{R_VideoErase};
 use crate::src::v_video::{V_DrawPatchDirect};
 use crate::src::game::{GameState};
@@ -79,7 +81,7 @@ pub unsafe fn HUlib_drawTextLine(g: &mut GameState, l: &hu_textline_t, drawcurso
         let c = ch.to_ascii_uppercase() as ::core::ffi::c_int;
         if c != ' ' as i32 && c >= l.sc && c <= '_' as i32 {
             let patch = g.hu_stuff.hu_font[(c - l.sc) as usize];
-            let w = (*patch).width as ::core::ffi::c_int;
+            let w = patch_width(g, patch);
             if x + w > SCREENWIDTH {
                 break;
             }
@@ -94,14 +96,14 @@ pub unsafe fn HUlib_drawTextLine(g: &mut GameState, l: &hu_textline_t, drawcurso
     }
     if drawcursor != 0 {
         let cursor = g.hu_stuff.hu_font[('_' as i32 - l.sc) as usize];
-        if x + (*cursor).width as ::core::ffi::c_int <= SCREENWIDTH {
+        if x + patch_width(g, cursor) <= SCREENWIDTH {
             V_DrawPatchDirect(g, x, l.y, cursor);
         }
     }
 }
 pub unsafe fn HUlib_eraseTextLine(g: &mut GameState, l: &mut hu_textline_t) {
     if g.am_map.automapactive == 0 && g.r_draw.viewwindowx != 0 && l.needsupdate != 0 {
-        let lh = (*g.hu_stuff.hu_font[0]).height as ::core::ffi::c_int + 1;
+        let lh = patch_height(g, g.hu_stuff.hu_font[0]) + 1;
         let mut y = l.y;
         let mut yoffset = y * SCREENWIDTH;
         while y < l.y + lh {

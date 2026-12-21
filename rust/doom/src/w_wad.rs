@@ -151,6 +151,45 @@ pub fn W_LumpData(g: &mut GameState, lump: ::core::ffi::c_uint) -> &[u8] {
     }
     &g.w_wad.lumps[lump as usize].data
 }
+/// A copy of a lump's bytes (for callers that keep mutating the game state while reading).
+pub fn W_LumpVec(g: &mut GameState, lump: ::core::ffi::c_int) -> Vec<u8> {
+    if lump as ::core::ffi::c_uint >= g.w_wad.numlumps {
+        I_Error(g, &::std::format!("W_CacheLumpNum: {} >= numlumps", lump));
+    }
+    W_LumpData(g, lump as ::core::ffi::c_uint).to_vec()
+}
+pub fn W_LumpVecName(g: &mut GameState, name: &str) -> Vec<u8> {
+    let n = W_GetNumForName(g, name);
+    W_LumpVec(g, n)
+}
+/// Handle of a patch lump (the lump number); `PatchH::NONE` draws nothing.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct PatchH(pub i32);
+impl PatchH {
+    pub const NONE: PatchH = PatchH(-1);
+}
+pub fn W_Patch(g: &mut GameState, name: &str) -> PatchH {
+    PatchH(W_GetNumForName(g, name))
+}
+pub fn W_PatchNum(g: &mut GameState, lumpnum: ::core::ffi::c_int) -> PatchH {
+    if lumpnum as ::core::ffi::c_uint >= g.w_wad.numlumps {
+        I_Error(g, &::std::format!("W_CacheLumpNum: {} >= numlumps", lumpnum));
+    }
+    PatchH(lumpnum)
+}
+fn patch_field(g: &GameState, p: PatchH, at: usize) -> ::core::ffi::c_int {
+    if p.0 < 0 {
+        return 0;
+    }
+    match g.w_wad.lumps.get(p.0 as usize) {
+        Some(l) if l.data.len() >= at + 2 => i16::from_le_bytes([l.data[at], l.data[at + 1]]) as ::core::ffi::c_int,
+        _ => 0,
+    }
+}
+pub fn patch_width(g: &GameState, p: PatchH) -> ::core::ffi::c_int { patch_field(g, p, 0) }
+pub fn patch_height(g: &GameState, p: PatchH) -> ::core::ffi::c_int { patch_field(g, p, 2) }
+pub fn patch_leftoffset(g: &GameState, p: PatchH) -> ::core::ffi::c_int { patch_field(g, p, 4) }
+pub fn patch_topoffset(g: &GameState, p: PatchH) -> ::core::ffi::c_int { patch_field(g, p, 6) }
 /// Copies a lump to `dest` (which must hold at least its length).
 pub unsafe fn W_ReadLump(g: &mut GameState, lump: ::core::ffi::c_uint, dest: *mut ::core::ffi::c_void) {
     let d = W_LumpData(g, lump);

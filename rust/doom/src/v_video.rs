@@ -3,7 +3,7 @@ use crate::src::i_system::{I_Error};
 use crate::src::i_video::{I_GetPaletteIndex};
 use crate::src::m_misc::{M_FileExists};
 use crate::src::r_data::{rd_i16, rd_i32};
-use crate::src::w_wad::{W_GetNumForName, W_LumpData, W_LumpOfAddr};
+use crate::src::w_wad::{W_GetNumForName, W_LumpData, W_LumpOfAddr, PatchH};
 use crate::src::z_zone::ZZoneState;
 use crate::src::game::{GameState};
 
@@ -65,8 +65,22 @@ fn patch_header(d: &[u8]) -> (i32, i32, i32, i32) {
 }
 /// Draws a patch (a lump's data, addressed by pointer) at the current destination buffer.
 /// A pointer that is not the start of a lump draws nothing.
-fn draw_patch(g: &mut GameState, mut x: ::core::ffi::c_int, mut y: ::core::ffi::c_int, patch: *mut patch_t, flipped: bool) {
-    let lump = match W_LumpOfAddr(g, patch as usize) {
+/// Temporary: a patch given either as a handle or (legacy callers) as a pointer into lump memory.
+pub trait PatchArg {
+    fn lump(self, g: &mut GameState) -> Option<usize>;
+}
+impl PatchArg for PatchH {
+    fn lump(self, _g: &mut GameState) -> Option<usize> {
+        if self.0 < 0 { None } else { Some(self.0 as usize) }
+    }
+}
+impl PatchArg for *mut patch_t {
+    fn lump(self, g: &mut GameState) -> Option<usize> {
+        W_LumpOfAddr(g, self as usize)
+    }
+}
+fn draw_patch<P: PatchArg>(g: &mut GameState, mut x: ::core::ffi::c_int, mut y: ::core::ffi::c_int, patch: P, flipped: bool) {
+    let lump = match patch.lump(g) {
         Some(l) => l,
         None => return,
     };
@@ -104,13 +118,13 @@ fn draw_patch(g: &mut GameState, mut x: ::core::ffi::c_int, mut y: ::core::ffi::
         }
     }
 }
-pub fn V_DrawPatch(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t) {
+pub fn V_DrawPatch<P: PatchArg>(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: P) {
     draw_patch(g, x, y, patch, false);
 }
-pub fn V_DrawPatchFlipped(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t) {
+pub fn V_DrawPatchFlipped<P: PatchArg>(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: P) {
     draw_patch(g, x, y, patch, true);
 }
-pub fn V_DrawPatchDirect(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t) {
+pub fn V_DrawPatchDirect<P: PatchArg>(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: P) {
     V_DrawPatch(g, x, y, patch);
 }
 /// Copies a `width` x `height` block (tightly packed, at address `src`) to the current destination buffer.

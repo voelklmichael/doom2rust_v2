@@ -1,3 +1,5 @@
+#[allow(unused_imports)]
+use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
 use crate::src::g_game::{G_WorldDone};
 
 use crate::src::m_random::{M_Random};
@@ -72,7 +74,7 @@ pub struct anim_t {
     pub loc: point_t,
     pub data1: ::core::ffi::c_int,
     pub data2: ::core::ffi::c_int,
-    pub p: [*mut patch_t; 3],
+    pub p: [PatchH; 3],
     pub nexttic: ::core::ffi::c_int,
     pub lastdrawn: ::core::ffi::c_int,
     pub ctr: ::core::ffi::c_int,
@@ -90,9 +92,9 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data1: 0 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -110,9 +112,9 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data1: 0 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -130,9 +132,9 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data1: 0 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -150,9 +152,9 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data1: 0 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -170,9 +172,9 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data1: 0 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -190,9 +192,9 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data1: 0 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -210,9 +212,9 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data1: 0 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -230,9 +232,9 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data1: 0 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -250,9 +252,9 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data1: 0 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -270,9 +272,9 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data1: 0 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -292,9 +294,9 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data1: 1 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -312,9 +314,9 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data1: 2 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -332,9 +334,9 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data1: 3 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -352,9 +354,9 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data1: 4 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -372,9 +374,9 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data1: 5 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -392,9 +394,9 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data1: 6 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -412,9 +414,9 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data1: 7 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -432,9 +434,9 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data1: 8 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -452,9 +454,9 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data1: 8 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -474,9 +476,9 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         data1: 0 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -494,9 +496,9 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         data1: 0 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -514,9 +516,9 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         data1: 0 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -534,9 +536,9 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         data1: 0 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -554,9 +556,9 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         data1: 0 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -574,9 +576,9 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         data1: 0 as ::core::ffi::c_int,
         data2: 0 as ::core::ffi::c_int,
         p: [
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
-            ::core::ptr::null::<patch_t>() as *mut patch_t,
+            PatchH::NONE,
+            PatchH::NONE,
+            PatchH::NONE,
         ],
         nexttic: 0 as ::core::ffi::c_int,
         lastdrawn: 0 as ::core::ffi::c_int,
@@ -592,44 +594,29 @@ pub unsafe fn WI_drawLF(g: &mut GameState) {
     if g.doomstat.gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         || g.g_game.wminfo.last < g.wi_stuff.NUMCMAPS
     {
-        { let __a0 = (SCREENWIDTH - (**g.wi_stuff.lnames.offset(g.g_game.wminfo.last as isize)).width as ::core::ffi::c_int)
-                / 2 as ::core::ffi::c_int; let __a2 = *g.wi_stuff.lnames.offset(g.g_game.wminfo.last as isize); V_DrawPatch(g, __a0, y, __a2); };
+        { let __a0 = (SCREENWIDTH - patch_width(g, g.wi_stuff.lnames[g.g_game.wminfo.last as usize]))
+                / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.lnames[g.g_game.wminfo.last as usize]; V_DrawPatch(g, __a0, y, __a2); };
         y += 5 as ::core::ffi::c_int
-            * (**g.wi_stuff.lnames.offset(g.g_game.wminfo.last as isize)).height as ::core::ffi::c_int
+            * patch_height(g, g.wi_stuff.lnames[g.g_game.wminfo.last as usize])
             / 4 as ::core::ffi::c_int;
-        { let __a0 = (SCREENWIDTH - (*g.wi_stuff.finished).width as ::core::ffi::c_int) / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.finished; V_DrawPatch(g, __a0, y, __a2); };
+        { let __a0 = (SCREENWIDTH - patch_width(g, g.wi_stuff.finished)) / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.finished; V_DrawPatch(g, __a0, y, __a2); };
     } else if !(g.g_game.wminfo.last == g.wi_stuff.NUMCMAPS) {
         if g.g_game.wminfo.last > g.wi_stuff.NUMCMAPS {
-            let mut tmp: patch_t = patch_t {
-                width: SCREENWIDTH as ::core::ffi::c_short,
-                height: SCREENHEIGHT as ::core::ffi::c_short,
-                leftoffset: 1 as ::core::ffi::c_short,
-                topoffset: 1 as ::core::ffi::c_short,
-                columnofs: [
-                    0 as ::core::ffi::c_int,
-                    0 as ::core::ffi::c_int,
-                    0 as ::core::ffi::c_int,
-                    0 as ::core::ffi::c_int,
-                    0 as ::core::ffi::c_int,
-                    0 as ::core::ffi::c_int,
-                    0 as ::core::ffi::c_int,
-                    0 as ::core::ffi::c_int,
-                ],
-            };
-            V_DrawPatch(g, 0 as ::core::ffi::c_int, y, &raw mut tmp);
+            // vanilla drew a fake patch whose column table pointed into the stack (undefined behaviour); nothing sensible is drawn (see docs/DEVIATIONS.md)
+
         }
     }
 }
 pub unsafe fn WI_drawEL(g: &mut GameState) {
     let mut y: ::core::ffi::c_int = WI_TITLEY;
-    { let __a0 = (SCREENWIDTH - (*g.wi_stuff.entering).width as ::core::ffi::c_int) / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.entering; V_DrawPatch(g, __a0, y, __a2); };
+    { let __a0 = (SCREENWIDTH - patch_width(g, g.wi_stuff.entering)) / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.entering; V_DrawPatch(g, __a0, y, __a2); };
     y += 5 as ::core::ffi::c_int
-        * (**g.wi_stuff.lnames.offset(g.g_game.wminfo.next as isize)).height as ::core::ffi::c_int
+        * patch_height(g, g.wi_stuff.lnames[g.g_game.wminfo.next as usize])
         / 4 as ::core::ffi::c_int;
-    { let __a0 = (SCREENWIDTH - (**g.wi_stuff.lnames.offset(g.g_game.wminfo.next as isize)).width as ::core::ffi::c_int)
-            / 2 as ::core::ffi::c_int; let __a2 = *g.wi_stuff.lnames.offset(g.g_game.wminfo.next as isize); V_DrawPatch(g, __a0, y, __a2); };
+    { let __a0 = (SCREENWIDTH - patch_width(g, g.wi_stuff.lnames[g.g_game.wminfo.next as usize]))
+            / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.lnames[g.g_game.wminfo.next as usize]; V_DrawPatch(g, __a0, y, __a2); };
 }
-pub unsafe fn WI_drawOnLnode(g: &mut GameState, mut n: ::core::ffi::c_int, mut c: *mut *mut patch_t) {
+pub unsafe fn WI_drawOnLnode(g: &mut GameState, mut n: ::core::ffi::c_int, c: &[PatchH]) {
     let mut i: ::core::ffi::c_int = 0;
     let mut left: ::core::ffi::c_int = 0;
     let mut top: ::core::ffi::c_int = 0;
@@ -639,11 +626,11 @@ pub unsafe fn WI_drawOnLnode(g: &mut GameState, mut n: ::core::ffi::c_int, mut c
     i = 0 as ::core::ffi::c_int;
     loop {
         left = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].x
-            - (**c.offset(i as isize)).leftoffset as ::core::ffi::c_int;
+            - patch_leftoffset(g, c[i as usize]);
         top = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].y
-            - (**c.offset(i as isize)).topoffset as ::core::ffi::c_int;
-        right = left + (**c.offset(i as isize)).width as ::core::ffi::c_int;
-        bottom = top + (**c.offset(i as isize)).height as ::core::ffi::c_int;
+            - patch_topoffset(g, c[i as usize]);
+        right = left + patch_width(g, c[i as usize]);
+        bottom = top + patch_height(g, c[i as usize]);
         if left >= 0 as ::core::ffi::c_int
             && right < SCREENWIDTH
             && top >= 0 as ::core::ffi::c_int
@@ -653,12 +640,12 @@ pub unsafe fn WI_drawOnLnode(g: &mut GameState, mut n: ::core::ffi::c_int, mut c
         } else {
             i += 1;
         }
-        if !(fits == 0 && i != 2 as ::core::ffi::c_int && !(*c.offset(i as isize)).is_null()) {
+        if !(fits == 0 && i != 2 as ::core::ffi::c_int && c[i as usize] != PatchH::NONE) {
             break;
         }
     }
     if fits != 0 && i < 2 as ::core::ffi::c_int {
-        { let __a0 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].x; let __a1 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].y; V_DrawPatch(g, __a0, __a1, *c.offset(i as isize)); };
+        { let __a0 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].x; let __a1 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].y; V_DrawPatch(g, __a0, __a1, c[i as usize]); };
     } else {
         ::std::print!("Could not place patch on level {}", n + 1 as ::core::ffi::c_int);
     };
@@ -765,7 +752,7 @@ pub unsafe fn WI_drawNum(g: &mut GameState,
     mut digits: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
     let mut fontwidth: ::core::ffi::c_int =
-        (*g.wi_stuff.num[0 as ::core::ffi::c_int as usize]).width as ::core::ffi::c_int;
+        patch_width(g, g.wi_stuff.num[0 as ::core::ffi::c_int as usize]);
     let mut neg: ::core::ffi::c_int = 0;
     let mut temp: ::core::ffi::c_int = 0;
     if digits < 0 as ::core::ffi::c_int {
@@ -828,7 +815,7 @@ pub unsafe fn WI_drawTime(g: &mut GameState,
         div = 1 as ::core::ffi::c_int;
         loop {
             n = t / div % 60 as ::core::ffi::c_int;
-            x = WI_drawNum(g, x, y, n, 2 as ::core::ffi::c_int) - (*g.wi_stuff.colon).width as ::core::ffi::c_int;
+            x = WI_drawNum(g, x, y, n, 2 as ::core::ffi::c_int) - patch_width(g, g.wi_stuff.colon);
             div *= 60 as ::core::ffi::c_int;
             if div == 60 as ::core::ffi::c_int || t / div != 0 {
                 { let __a2 = g.wi_stuff.colon; V_DrawPatch(g, x, y, __a2); };
@@ -838,13 +825,11 @@ pub unsafe fn WI_drawTime(g: &mut GameState,
             }
         }
     } else {
-        { let __a0 = x - (*g.wi_stuff.sucks).width as ::core::ffi::c_int; let __a2 = g.wi_stuff.sucks; V_DrawPatch(g, __a0, y, __a2); };
+        { let __a0 = x - patch_width(g, g.wi_stuff.sucks); let __a2 = g.wi_stuff.sucks; V_DrawPatch(g, __a0, y, __a2); };
     };
 }
 pub unsafe fn WI_End(g: &mut GameState) {
-    WI_loadUnloadData(g, Some(
-        WI_unloadCallback,
-    ));
+    WI_loadUnloadData(g, false);
 }
 pub fn WI_initNoState(g: &mut GameState) {
     g.wi_stuff.state = NoState;
@@ -891,14 +876,14 @@ pub unsafe fn WI_drawShowNextLoc(g: &mut GameState) {
         };
         i = 0 as ::core::ffi::c_int;
         while i <= last {
-            { let __a1 = &raw mut g.wi_stuff.splat as *mut *mut patch_t; WI_drawOnLnode(g, i, __a1); };
+            { let __a1 = g.wi_stuff.splat; WI_drawOnLnode(g, i, &__a1); };
             i += 1;
         }
         if g.g_game.wminfo.didsecret != 0 {
-            { let __a1 = &raw mut g.wi_stuff.splat as *mut *mut patch_t; WI_drawOnLnode(g, 8 as ::core::ffi::c_int, __a1); };
+            { let __a1 = g.wi_stuff.splat; WI_drawOnLnode(g, 8 as ::core::ffi::c_int, &__a1); };
         }
         if g.wi_stuff.snl_pointeron != 0 {
-            { let __a0 = g.g_game.wminfo.next; let __a1 = &raw mut g.wi_stuff.yah as *mut *mut patch_t; WI_drawOnLnode(g, __a0, __a1); };
+            { let __a0 = g.g_game.wminfo.next; let __a1 = g.wi_stuff.yah; WI_drawOnLnode(g, __a0, &__a1); };
         }
     }
     if g.doomstat.gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -1055,7 +1040,7 @@ pub unsafe fn WI_drawDeathmatchStats(g: &mut GameState) {
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     WI_drawLF(g);
-    { let __a0 = DM_TOTALSX - (*g.wi_stuff.total).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.total; V_DrawPatch(g, __a0, DM_MATRIXY - WI_SPACINGY + 10 as ::core::ffi::c_int, __a2); };
+    { let __a0 = DM_TOTALSX - patch_width(g, g.wi_stuff.total) / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.total; V_DrawPatch(g, __a0, DM_MATRIXY - WI_SPACINGY + 10 as ::core::ffi::c_int, __a2); };
     { let __a2 = g.wi_stuff.killers; V_DrawPatch(g, DM_KILLERSX, DM_KILLERSY, __a2); };
     { let __a2 = g.wi_stuff.victims; V_DrawPatch(g, DM_VICTIMSX, DM_VICTIMSY, __a2); };
     x = DM_MATRIXX + DM_SPACINGX;
@@ -1064,19 +1049,19 @@ pub unsafe fn WI_drawDeathmatchStats(g: &mut GameState) {
     while i < MAXPLAYERS {
         if g.g_game.playeringame[i as usize] != 0 {
             V_DrawPatch(g, 
-                x - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int,
+                x - patch_width(g, g.wi_stuff.p[i as usize]) / 2 as ::core::ffi::c_int,
                 DM_MATRIXY - WI_SPACINGY,
                 g.wi_stuff.p[i as usize],
             );
             V_DrawPatch(g, 
-                DM_MATRIXX - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int,
+                DM_MATRIXX - patch_width(g, g.wi_stuff.p[i as usize]) / 2 as ::core::ffi::c_int,
                 y,
                 g.wi_stuff.p[i as usize],
             );
             if i == g.wi_stuff.me {
-                { let __a0 = x - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.bstar; V_DrawPatch(g, __a0, DM_MATRIXY - WI_SPACINGY, __a2); };
+                { let __a0 = x - patch_width(g, g.wi_stuff.p[i as usize]) / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.bstar; V_DrawPatch(g, __a0, DM_MATRIXY - WI_SPACINGY, __a2); };
                 { let __a0 = DM_MATRIXX
-                        - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.star; V_DrawPatch(g, __a0, y, __a2); };
+                        - patch_width(g, g.wi_stuff.p[i as usize]) / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.star; V_DrawPatch(g, __a0, y, __a2); };
             }
         }
         x += DM_SPACINGX;
@@ -1084,7 +1069,7 @@ pub unsafe fn WI_drawDeathmatchStats(g: &mut GameState) {
         i += 1;
     }
     y = DM_MATRIXY + 10 as ::core::ffi::c_int;
-    w = (*g.wi_stuff.num[0 as ::core::ffi::c_int as usize]).width as ::core::ffi::c_int;
+    w = patch_width(g, g.wi_stuff.num[0 as ::core::ffi::c_int as usize]);
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
         x = DM_MATRIXX + DM_SPACINGX;
@@ -1303,46 +1288,46 @@ pub unsafe fn WI_drawNetgameStats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
-    let mut pwidth: ::core::ffi::c_int = (*g.wi_stuff.percent).width as ::core::ffi::c_int;
+    let mut pwidth: ::core::ffi::c_int = patch_width(g, g.wi_stuff.percent);
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     WI_drawLF(g);
     { let __a0 = 32 as ::core::ffi::c_int
-            + (*g.wi_stuff.star).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int
+            + patch_width(g, g.wi_stuff.star) / 2 as ::core::ffi::c_int
             + 32 as ::core::ffi::c_int * (g.wi_stuff.dofrags == 0) as ::core::ffi::c_int
             + NG_SPACINGX
-            - (*g.wi_stuff.kills).width as ::core::ffi::c_int; let __a2 = g.wi_stuff.kills; V_DrawPatch(g, __a0, NG_STATSY, __a2); };
+            - patch_width(g, g.wi_stuff.kills); let __a2 = g.wi_stuff.kills; V_DrawPatch(g, __a0, NG_STATSY, __a2); };
     { let __a0 = 32 as ::core::ffi::c_int
-            + (*g.wi_stuff.star).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int
+            + patch_width(g, g.wi_stuff.star) / 2 as ::core::ffi::c_int
             + 32 as ::core::ffi::c_int * (g.wi_stuff.dofrags == 0) as ::core::ffi::c_int
             + 2 as ::core::ffi::c_int * NG_SPACINGX
-            - (*g.wi_stuff.items).width as ::core::ffi::c_int; let __a2 = g.wi_stuff.items; V_DrawPatch(g, __a0, NG_STATSY, __a2); };
+            - patch_width(g, g.wi_stuff.items); let __a2 = g.wi_stuff.items; V_DrawPatch(g, __a0, NG_STATSY, __a2); };
     { let __a0 = 32 as ::core::ffi::c_int
-            + (*g.wi_stuff.star).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int
+            + patch_width(g, g.wi_stuff.star) / 2 as ::core::ffi::c_int
             + 32 as ::core::ffi::c_int * (g.wi_stuff.dofrags == 0) as ::core::ffi::c_int
             + 3 as ::core::ffi::c_int * NG_SPACINGX
-            - (*g.wi_stuff.secret).width as ::core::ffi::c_int; let __a2 = g.wi_stuff.secret; V_DrawPatch(g, __a0, NG_STATSY, __a2); };
+            - patch_width(g, g.wi_stuff.secret); let __a2 = g.wi_stuff.secret; V_DrawPatch(g, __a0, NG_STATSY, __a2); };
     if g.wi_stuff.dofrags != 0 {
         { let __a0 = 32 as ::core::ffi::c_int
-                + (*g.wi_stuff.star).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int
+                + patch_width(g, g.wi_stuff.star) / 2 as ::core::ffi::c_int
                 + 32 as ::core::ffi::c_int * (g.wi_stuff.dofrags == 0) as ::core::ffi::c_int
                 + 4 as ::core::ffi::c_int * NG_SPACINGX
-                - (*g.wi_stuff.frags).width as ::core::ffi::c_int; let __a2 = g.wi_stuff.frags; V_DrawPatch(g, __a0, NG_STATSY, __a2); };
+                - patch_width(g, g.wi_stuff.frags); let __a2 = g.wi_stuff.frags; V_DrawPatch(g, __a0, NG_STATSY, __a2); };
     }
-    y = NG_STATSY + (*g.wi_stuff.kills).height as ::core::ffi::c_int;
+    y = NG_STATSY + patch_height(g, g.wi_stuff.kills);
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
         if !(g.g_game.playeringame[i as usize] == 0) {
             x = 32 as ::core::ffi::c_int
-                + (*g.wi_stuff.star).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int
+                + patch_width(g, g.wi_stuff.star) / 2 as ::core::ffi::c_int
                 + 32 as ::core::ffi::c_int * (g.wi_stuff.dofrags == 0) as ::core::ffi::c_int;
             V_DrawPatch(g, 
-                x - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int,
+                x - patch_width(g, g.wi_stuff.p[i as usize]),
                 y,
                 g.wi_stuff.p[i as usize],
             );
             if i == g.wi_stuff.me {
-                { let __a0 = x - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int; let __a2 = g.wi_stuff.star; V_DrawPatch(g, __a0, y, __a2); };
+                { let __a0 = x - patch_width(g, g.wi_stuff.p[i as usize]); let __a2 = g.wi_stuff.star; V_DrawPatch(g, __a0, y, __a2); };
             }
             x += NG_SPACINGX;
             { let __a2 = g.wi_stuff.cnt_kills[i as usize]; WI_drawPercent(g, x - pwidth, y + 10 as ::core::ffi::c_int, __a2); };
@@ -1493,7 +1478,7 @@ pub unsafe fn WI_updateStats(g: &mut GameState) {
 pub unsafe fn WI_drawStats(g: &mut GameState) {
     let mut lh: ::core::ffi::c_int = 0;
     lh = 3 as ::core::ffi::c_int
-        * (*g.wi_stuff.num[0 as ::core::ffi::c_int as usize]).height as ::core::ffi::c_int
+        * patch_height(g, g.wi_stuff.num[0 as ::core::ffi::c_int as usize])
         / 2 as ::core::ffi::c_int;
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
@@ -1570,129 +1555,89 @@ pub unsafe fn WI_Ticker(g: &mut GameState) {
         _ => {}
     };
 }
-unsafe fn WI_loadUnloadData(g: &mut GameState, mut callback: load_callback_t) {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut j: ::core::ffi::c_int = 0;
-    let mut a: *mut anim_t = ::core::ptr::null_mut::<anim_t>();
-    if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
-        i = 0 as ::core::ffi::c_int;
-        while i < g.wi_stuff.NUMCMAPS {
+fn wi_patch(g: &mut GameState, load: bool, name: &str) -> PatchH {
+    if load {
+        W_Patch(g, name)
+    } else {
+        W_ReleaseLumpName(g, name);
+        PatchH::NONE
+    }
+}
+/// Loads (`load`) or releases the intermission patches.
+fn WI_loadUnloadData(g: &mut GameState, load: bool) {
+    if g.doomstat.gamemode == commercial {
+        for i in 0..g.wi_stuff.NUMCMAPS {
             let name_s: String = ::std::format!("CWILV{:02}", i);
-            callback.expect("non-null function pointer")(g.alias(), &name_s, g.wi_stuff.lnames.offset(i as isize) as *mut *mut patch_t);
-            i += 1;
+            let p = wi_patch(g, load, &name_s);
+            g.wi_stuff.lnames[i as usize] = p;
         }
     } else {
-        i = 0 as ::core::ffi::c_int;
-        while i < NUMMAPS {
+        for i in 0..NUMMAPS {
             let name_s: String = ::std::format!("WILV{}{}", g.g_game.wminfo.epsd, i);
-            callback.expect("non-null function pointer")(g.alias(), &name_s, g.wi_stuff.lnames.offset(i as isize) as *mut *mut patch_t);
-            i += 1;
+            let p = wi_patch(g, load, &name_s);
+            g.wi_stuff.lnames[i as usize] = p;
         }
-        callback.expect("non-null function pointer")(g.alias(), "WIURH0", (&raw mut g.wi_stuff.yah as *mut *mut patch_t).offset(0 as ::core::ffi::c_int as isize)
-                as *mut *mut patch_t);
-        callback.expect("non-null function pointer")(g.alias(), "WIURH1", (&raw mut g.wi_stuff.yah as *mut *mut patch_t).offset(1 as ::core::ffi::c_int as isize)
-                as *mut *mut patch_t);
-        callback.expect("non-null function pointer")(g.alias(), "WISPLAT", (&raw mut g.wi_stuff.splat as *mut *mut patch_t).offset(0 as ::core::ffi::c_int as isize)
-                as *mut *mut patch_t);
-        if g.g_game.wminfo.epsd < 3 as ::core::ffi::c_int {
-            j = 0 as ::core::ffi::c_int;
-            while j < g.wi_stuff.NUMANIMS[g.g_game.wminfo.epsd as usize] {
-                a = g.wi_stuff.anims[g.g_game.wminfo.epsd as usize].as_mut_ptr().add(j as usize);
-                i = 0 as ::core::ffi::c_int;
-                while i < (*a).nanims {
-                    if g.g_game.wminfo.epsd != 1 as ::core::ffi::c_int || j != 8 as ::core::ffi::c_int {
-                        let name_s: String = ::std::format!("WIA{}{:02}{:02}", g.g_game.wminfo.epsd, j, i);
-                        callback.expect("non-null function pointer")(g, &name_s, (&raw mut (*a).p as *mut *mut patch_t).offset(i as isize)
-                                as *mut *mut patch_t);
+        g.wi_stuff.yah[0] = wi_patch(g, load, "WIURH0");
+        g.wi_stuff.yah[1] = wi_patch(g, load, "WIURH1");
+        g.wi_stuff.splat[0] = wi_patch(g, load, "WISPLAT");
+        if g.g_game.wminfo.epsd < 3 {
+            let e = g.g_game.wminfo.epsd as usize;
+            for j in 0..g.wi_stuff.NUMANIMS[e] as usize {
+                for i in 0..g.wi_stuff.anims[e][j].nanims as usize {
+                    if e != 1 || j != 8 {
+                        let name_s: String = ::std::format!("WIA{}{:02}{:02}", e, j, i);
+                        let p = wi_patch(g, load, &name_s);
+                        g.wi_stuff.anims[e][j].p[i] = p;
                     } else {
-                        (*a).p[i as usize] = g.wi_stuff.anims[1][4].p[i as usize];
+                        g.wi_stuff.anims[e][j].p[i] = g.wi_stuff.anims[1][4].p[i];
                     }
-                    i += 1;
                 }
-                j += 1;
             }
         }
     }
-    callback.expect("non-null function pointer")(g.alias(), "WIMINUS", &raw mut g.wi_stuff.wiminus);
-    i = 0 as ::core::ffi::c_int;
-    while i < 10 as ::core::ffi::c_int {
+    g.wi_stuff.wiminus = wi_patch(g, load, "WIMINUS");
+    for i in 0..10usize {
         let name_s: String = ::std::format!("WINUM{}", i);
-        callback.expect("non-null function pointer")(g.alias(), &name_s, (&raw mut g.wi_stuff.num as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
-        i += 1;
+        g.wi_stuff.num[i] = wi_patch(g, load, &name_s);
     }
-    callback.expect("non-null function pointer")(g.alias(), "WIPCNT", &raw mut g.wi_stuff.percent);
-    callback.expect("non-null function pointer")(g.alias(), "WIF", &raw mut g.wi_stuff.finished);
-    callback.expect("non-null function pointer")(g.alias(), "WIENTER", &raw mut g.wi_stuff.entering);
-    callback.expect("non-null function pointer")(g.alias(), "WIOSTK", &raw mut g.wi_stuff.kills);
-    callback.expect("non-null function pointer")(g.alias(), "WIOSTS", &raw mut g.wi_stuff.secret);
-    callback.expect("non-null function pointer")(g.alias(), "WISCRT2", &raw mut g.wi_stuff.sp_secret);
-    if W_CheckNumForName(g, "WIOBJ") >= 0 as ::core::ffi::c_int
-    {
-        if g.g_game.netgame != 0 && g.g_game.deathmatch == 0 {
-            callback.expect("non-null function pointer")(g.alias(), "WIOBJ", &raw mut g.wi_stuff.items);
-        } else {
-            callback.expect("non-null function pointer")(g.alias(), "WIOSTI", &raw mut g.wi_stuff.items);
-        }
-    } else {
-        callback.expect("non-null function pointer")(g.alias(), "WIOSTI", &raw mut g.wi_stuff.items);
-    }
-    callback.expect("non-null function pointer")(g.alias(), "WIFRGS", &raw mut g.wi_stuff.frags);
-    callback.expect("non-null function pointer")(g.alias(), "WICOLON", &raw mut g.wi_stuff.colon);
-    callback.expect("non-null function pointer")(g.alias(), "WITIME", &raw mut g.wi_stuff.timepatch);
-    callback.expect("non-null function pointer")(g.alias(), "WISUCKS", &raw mut g.wi_stuff.sucks);
-    callback.expect("non-null function pointer")(g.alias(), "WIPAR", &raw mut g.wi_stuff.par);
-    callback.expect("non-null function pointer")(g.alias(), "WIKILRS", &raw mut g.wi_stuff.killers);
-    callback.expect("non-null function pointer")(g.alias(), "WIVCTMS", &raw mut g.wi_stuff.victims);
-    callback.expect("non-null function pointer")(g.alias(), "WIMSTT", &raw mut g.wi_stuff.total);
-    i = 0 as ::core::ffi::c_int;
-    while i < MAXPLAYERS {
+    g.wi_stuff.percent = wi_patch(g, load, "WIPCNT");
+    g.wi_stuff.finished = wi_patch(g, load, "WIF");
+    g.wi_stuff.entering = wi_patch(g, load, "WIENTER");
+    g.wi_stuff.kills = wi_patch(g, load, "WIOSTK");
+    g.wi_stuff.secret = wi_patch(g, load, "WIOSTS");
+    g.wi_stuff.sp_secret = wi_patch(g, load, "WISCRT2");
+    let items = if W_CheckNumForName(g, "WIOBJ") >= 0 && g.g_game.netgame != 0 && g.g_game.deathmatch == 0 { "WIOBJ" } else { "WIOSTI" };
+    g.wi_stuff.items = wi_patch(g, load, items);
+    g.wi_stuff.frags = wi_patch(g, load, "WIFRGS");
+    g.wi_stuff.colon = wi_patch(g, load, "WICOLON");
+    g.wi_stuff.timepatch = wi_patch(g, load, "WITIME");
+    g.wi_stuff.sucks = wi_patch(g, load, "WISUCKS");
+    g.wi_stuff.par = wi_patch(g, load, "WIPAR");
+    g.wi_stuff.killers = wi_patch(g, load, "WIKILRS");
+    g.wi_stuff.victims = wi_patch(g, load, "WIVCTMS");
+    g.wi_stuff.total = wi_patch(g, load, "WIMSTT");
+    for i in 0..MAXPLAYERS as usize {
         let name_s: String = ::std::format!("STPB{}", i);
-        callback.expect("non-null function pointer")(g.alias(), &name_s, (&raw mut g.wi_stuff.p as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
-        let name_s: String = ::std::format!("WIBP{}", i + 1 as ::core::ffi::c_int);
-        callback.expect("non-null function pointer")(g.alias(), &name_s, (&raw mut g.wi_stuff.bp as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
-        i += 1;
+        g.wi_stuff.p[i] = wi_patch(g, load, &name_s);
+        let name_s: String = ::std::format!("WIBP{}", i + 1);
+        g.wi_stuff.bp[i] = wi_patch(g, load, &name_s);
     }
-    let name_s: String = if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
-        || (g.doomstat.gamemode as ::core::ffi::c_uint == retail as ::core::ffi::c_int as ::core::ffi::c_uint
-            && g.g_game.wminfo.epsd == 3 as ::core::ffi::c_int)
-    {
+    let name_s: String = if g.doomstat.gamemode == commercial || (g.doomstat.gamemode == retail && g.g_game.wminfo.epsd == 3) {
         ::std::string::String::from("INTERPIC")
     } else {
         ::std::format!("WIMAP{}", g.g_game.wminfo.epsd)
     };
-    callback.expect("non-null function pointer")(g.alias(), &name_s, &raw mut g.wi_stuff.background);
+    g.wi_stuff.background = wi_patch(g, load, &name_s);
 }
-unsafe fn WI_loadCallback(g: &mut GameState, 
-    name: &str,
-    mut variable: *mut *mut patch_t,
-) {
-    *variable = W_CacheLumpName(g, name, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
-}
-pub unsafe fn WI_loadData(g: &mut GameState) {
-    if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
-        g.wi_stuff.NUMCMAPS = 32 as ::core::ffi::c_int;
-        g.wi_stuff.lnames = { let __a0 = (::core::mem::size_of::<*mut patch_t>() as usize).wrapping_mul(g.wi_stuff.NUMCMAPS as usize)
-                as ::core::ffi::c_int; Z_Malloc(g, __a0, PU_STATIC as ::core::ffi::c_int, NULL) as *mut *mut patch_t };
-    } else {
-        g.wi_stuff.lnames = Z_Malloc(g, 
-            (::core::mem::size_of::<*mut patch_t>() as usize).wrapping_mul(NUMMAPS as usize)
-                as ::core::ffi::c_int,
-            PU_STATIC as ::core::ffi::c_int,
-            NULL,
-        ) as *mut *mut patch_t;
+pub fn WI_loadData(g: &mut GameState) {
+    let n = if g.doomstat.gamemode == commercial { 32 } else { NUMMAPS };
+    if g.doomstat.gamemode == commercial {
+        g.wi_stuff.NUMCMAPS = 32;
     }
-    WI_loadUnloadData(g, Some(
-        WI_loadCallback,
-    ));
-    g.wi_stuff.star = W_CacheLumpName(g, "STFST01", PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
-    g.wi_stuff.bstar = W_CacheLumpName(g, "STFDEAD0", PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
-}
-unsafe fn WI_unloadCallback(g: &mut GameState, 
-    name: &str,
-    mut variable: *mut *mut patch_t,
-) {
-    W_ReleaseLumpName(g, name);
-    *variable = ::core::ptr::null_mut::<patch_t>();
+    g.wi_stuff.lnames = vec![PatchH::NONE; n as usize];
+    WI_loadUnloadData(g, true);
+    g.wi_stuff.star = W_Patch(g, "STFST01");
+    g.wi_stuff.bstar = W_Patch(g, "STFDEAD0");
 }
 pub unsafe fn WI_Drawer(g: &mut GameState) {
     match g.wi_stuff.state as ::core::ffi::c_int {
@@ -1761,7 +1706,7 @@ pub fn wi_stuff_static_init(g: &mut GameState) {
 
 pub struct WiStuffState {
     pub anims: [Vec<anim_t>; 3],
-    pub p: [*mut patch_t; 4],
+    pub p: [PatchH; 4],
     pub state: stateenum_t,
     pub lnodes: [[point_t; 9]; 4],
     pub NUMANIMS: [::core::ffi::c_int; 4],
@@ -1777,30 +1722,30 @@ pub struct WiStuffState {
     pub cnt_par: ::core::ffi::c_int,
     pub cnt_pause: ::core::ffi::c_int,
     pub NUMCMAPS: ::core::ffi::c_int,
-    pub yah: [*mut patch_t; 3],
-    pub splat: [*mut patch_t; 2],
-    pub percent: *mut patch_t,
-    pub colon: *mut patch_t,
-    pub num: [*mut patch_t; 10],
-    pub wiminus: *mut patch_t,
-    pub finished: *mut patch_t,
-    pub entering: *mut patch_t,
-    pub sp_secret: *mut patch_t,
-    pub kills: *mut patch_t,
-    pub secret: *mut patch_t,
-    pub items: *mut patch_t,
-    pub frags: *mut patch_t,
-    pub timepatch: *mut patch_t,
-    pub par: *mut patch_t,
-    pub sucks: *mut patch_t,
-    pub killers: *mut patch_t,
-    pub victims: *mut patch_t,
-    pub total: *mut patch_t,
-    pub star: *mut patch_t,
-    pub bstar: *mut patch_t,
-    pub bp: [*mut patch_t; 4],
-    pub lnames: *mut *mut patch_t,
-    pub background: *mut patch_t,
+    pub yah: [PatchH; 3],
+    pub splat: [PatchH; 2],
+    pub percent: PatchH,
+    pub colon: PatchH,
+    pub num: [PatchH; 10],
+    pub wiminus: PatchH,
+    pub finished: PatchH,
+    pub entering: PatchH,
+    pub sp_secret: PatchH,
+    pub kills: PatchH,
+    pub secret: PatchH,
+    pub items: PatchH,
+    pub frags: PatchH,
+    pub timepatch: PatchH,
+    pub par: PatchH,
+    pub sucks: PatchH,
+    pub killers: PatchH,
+    pub victims: PatchH,
+    pub total: PatchH,
+    pub star: PatchH,
+    pub bstar: PatchH,
+    pub bp: [PatchH; 4],
+    pub lnames: Vec<PatchH>,
+    pub background: PatchH,
     pub snl_pointeron: boolean,
     pub dm_state: ::core::ffi::c_int,
     pub dm_frags: [[::core::ffi::c_int; 4]; 4],
@@ -1814,7 +1759,7 @@ impl WiStuffState {
     pub const fn new() -> Self {
         Self {
             anims: [Vec::new(), Vec::new(), Vec::new()],
-            p: [::core::ptr::null_mut(); 4],
+            p: [PatchH::NONE; 4],
             state: StatCount,
             lnodes: [
     [
@@ -1947,36 +1892,36 @@ impl WiStuffState {
             cnt_pause: 0,
             NUMCMAPS: 0,
             yah: [
-    ::core::ptr::null::<patch_t>() as *mut patch_t,
-    ::core::ptr::null::<patch_t>() as *mut patch_t,
-    ::core::ptr::null::<patch_t>() as *mut patch_t,
+    PatchH::NONE,
+    PatchH::NONE,
+    PatchH::NONE,
 ],
             splat: [
-    ::core::ptr::null::<patch_t>() as *mut patch_t,
-    ::core::ptr::null::<patch_t>() as *mut patch_t,
+    PatchH::NONE,
+    PatchH::NONE,
 ],
-            percent: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            colon: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            num: [::core::ptr::null::<patch_t>() as *mut patch_t; 10],
-            wiminus: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            finished: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            entering: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            sp_secret: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            kills: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            secret: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            items: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            frags: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            timepatch: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            par: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            sucks: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            killers: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            victims: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            total: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            star: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            bstar: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            bp: [::core::ptr::null::<patch_t>() as *mut patch_t; 4],
-            lnames: ::core::ptr::null::<*mut patch_t>() as *mut *mut patch_t,
-            background: ::core::ptr::null::<patch_t>() as *mut patch_t,
+            percent: PatchH::NONE,
+            colon: PatchH::NONE,
+            num: [PatchH::NONE; 10],
+            wiminus: PatchH::NONE,
+            finished: PatchH::NONE,
+            entering: PatchH::NONE,
+            sp_secret: PatchH::NONE,
+            kills: PatchH::NONE,
+            secret: PatchH::NONE,
+            items: PatchH::NONE,
+            frags: PatchH::NONE,
+            timepatch: PatchH::NONE,
+            par: PatchH::NONE,
+            sucks: PatchH::NONE,
+            killers: PatchH::NONE,
+            victims: PatchH::NONE,
+            total: PatchH::NONE,
+            star: PatchH::NONE,
+            bstar: PatchH::NONE,
+            bp: [PatchH::NONE; 4],
+            lnames: Vec::new(),
+            background: PatchH::NONE,
             snl_pointeron: false_0 as boolean,
             dm_state: 0,
             dm_frags: [[0; 4]; 4],

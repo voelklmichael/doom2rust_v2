@@ -1,7 +1,10 @@
 use crate::types::*;
+#[allow(unused_imports)]
+use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
 use crate::src::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSound};
 use crate::src::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
-use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum};
+use crate::src::w_wad::{W_LumpVecName};
+use crate::src::r_data::rd_i32;
 use crate::src::game::{GameState};
 pub unsafe fn F_StartFinale(g: &mut GameState) {
     let mut i: size_t = 0;
@@ -134,8 +137,6 @@ pub unsafe fn F_Ticker(g: &mut GameState) {
     }
 }
 pub unsafe fn F_TextWrite(g: &mut GameState) {
-    let mut src: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
     let mut w: ::core::ffi::c_int = 0;
@@ -144,23 +145,11 @@ pub unsafe fn F_TextWrite(g: &mut GameState) {
     let mut c: ::core::ffi::c_int = 0;
     let mut cx: ::core::ffi::c_int = 0;
     let mut cy: ::core::ffi::c_int = 0;
-    src = { let __a0 = g.f_finale.finaleflat; W_CacheLumpName(g, __a0, PU_CACHE as ::core::ffi::c_int) as *mut byte };
-    dest = g.i_video.I_VideoBuffer;
-    y = 0 as ::core::ffi::c_int;
-    while y < SCREENHEIGHT {
-        x = 0 as ::core::ffi::c_int;
-        while x < SCREENWIDTH / 64 as ::core::ffi::c_int {
-            ::core::ptr::copy_nonoverlapping((src.offset(((y & 63 as ::core::ffi::c_int) << 6 as ::core::ffi::c_int) as isize)
-                    as *const ::core::ffi::c_void) as *const u8, (dest as *mut ::core::ffi::c_void) as *mut u8, (64 as size_t) as usize);
-            dest = dest.offset(64 as ::core::ffi::c_int as isize);
-            x += 1;
+    let src = W_LumpVecName(g, g.f_finale.finaleflat);
+    for y in 0..SCREENHEIGHT as usize {
+        for x in 0..SCREENWIDTH as usize {
+            g.i_video.video[y * SCREENWIDTH as usize + x] = src[((y & 63) << 6) + (x & 63)];
         }
-        if SCREENWIDTH & 63 as ::core::ffi::c_int != 0 {
-            ::core::ptr::copy_nonoverlapping((src.offset(((y & 63 as ::core::ffi::c_int) << 6 as ::core::ffi::c_int) as isize)
-                    as *const ::core::ffi::c_void) as *const u8, (dest as *mut ::core::ffi::c_void) as *mut u8, ((SCREENWIDTH & 63 as ::core::ffi::c_int) as size_t) as usize);
-            dest = dest.offset((SCREENWIDTH & 63 as ::core::ffi::c_int) as isize);
-        }
-        y += 1;
     }
     V_MarkRect(g, 
         0 as ::core::ffi::c_int,
@@ -187,7 +176,7 @@ pub unsafe fn F_TextWrite(g: &mut GameState) {
             if c < 0 as ::core::ffi::c_int || c > HU_FONTSIZE {
                 cx += 4 as ::core::ffi::c_int;
             } else {
-                w = (*g.hu_stuff.hu_font[c as usize]).width as ::core::ffi::c_int;
+                w = patch_width(g, g.hu_stuff.hu_font[c as usize]);
                 if cx + w > SCREENWIDTH {
                     break;
                 }
@@ -392,7 +381,7 @@ pub unsafe fn F_CastPrint(g: &mut GameState, text: &str) {
         if c < 0 as ::core::ffi::c_int || c > HU_FONTSIZE {
             width += 4 as ::core::ffi::c_int;
         } else {
-            width += (*g.hu_stuff.hu_font[c as usize]).width as ::core::ffi::c_int;
+            width += patch_width(g, g.hu_stuff.hu_font[c as usize]);
         }
     }
     let mut cx = 160 as ::core::ffi::c_int - width / 2 as ::core::ffi::c_int;
@@ -401,7 +390,7 @@ pub unsafe fn F_CastPrint(g: &mut GameState, text: &str) {
         if c < 0 as ::core::ffi::c_int || c > HU_FONTSIZE {
             cx += 4 as ::core::ffi::c_int;
         } else {
-            let w = (*g.hu_stuff.hu_font[c as usize]).width as ::core::ffi::c_int;
+            let w = patch_width(g, g.hu_stuff.hu_font[c as usize]);
             { let __a2 = g.hu_stuff.hu_font[c as usize]; V_DrawPatch(g, cx, 180 as ::core::ffi::c_int, __a2); };
             cx += w;
         }
@@ -410,60 +399,40 @@ pub unsafe fn F_CastPrint(g: &mut GameState, text: &str) {
 pub unsafe fn F_CastDrawer(g: &mut GameState) {
     let mut lump: ::core::ffi::c_int = 0;
     let mut flip: boolean = 0;
-    let mut patch: *mut patch_t = ::core::ptr::null_mut::<patch_t>();
-    { let __a2 = W_CacheLumpName(g, "BOSSBACK", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatch(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
+    let mut patch: PatchH = PatchH::NONE;
+    { let __a2 = W_Patch(g, "BOSSBACK"); V_DrawPatch(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
     { let __a0 = g.f_finale.castorder[g.f_finale.castnum as usize].name; F_CastPrint(g, __a0); };
     let sprframe = g.r_things.sprites[g.info.states[g.f_finale.caststate].sprite as usize].spriteframes[(g.info.states[g.f_finale.caststate].frame & FF_FRAMEMASK) as usize];
     lump = sprframe.lump[0] as ::core::ffi::c_int;
     flip = sprframe.flip[0] as boolean;
-    patch = { let __a0 = lump + g.r_data.firstspritelump; W_CacheLumpNum(g, __a0, PU_CACHE as ::core::ffi::c_int) as *mut patch_t };
+    patch = { let __a0 = lump + g.r_data.firstspritelump; W_PatchNum(g, __a0) };
     if flip != 0 {
         V_DrawPatchFlipped(g, 160 as ::core::ffi::c_int, 170 as ::core::ffi::c_int, patch);
     } else {
         V_DrawPatch(g, 160 as ::core::ffi::c_int, 170 as ::core::ffi::c_int, patch);
     };
 }
-pub unsafe fn F_DrawPatchCol(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut patch: *mut patch_t,
-    mut col: ::core::ffi::c_int,
-) {
-    let mut column: *mut column_t = ::core::ptr::null_mut::<column_t>();
-    let mut source: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut desttop: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut count: ::core::ffi::c_int = 0;
-    column =
-        (patch as *mut byte).offset((&raw const (*patch).columnofs as *const ::core::ffi::c_int).offset((col as isize)).read_unaligned() as isize) as *mut column_t;
-    desttop = g.i_video.I_VideoBuffer.offset(x as isize);
-    while (*column).topdelta as ::core::ffi::c_int != 0xff as ::core::ffi::c_int {
-        source = (column as *mut byte).offset(3 as ::core::ffi::c_int as isize);
-        dest = desttop.offset(((*column).topdelta as ::core::ffi::c_int * SCREENWIDTH) as isize);
-        count = (*column).length as ::core::ffi::c_int;
-        loop {
-            let fresh3 = count;
-            count = count - 1;
-            if !(fresh3 != 0) {
-                break;
-            }
-            let fresh4 = source;
-            source = source.offset(1);
-            *dest = *fresh4;
-            dest = dest.offset(SCREENWIDTH as isize);
+pub fn F_DrawPatchCol(g: &mut GameState, x: ::core::ffi::c_int, patch: PatchH, col: ::core::ffi::c_int) {
+    let data = &g.w_wad.lumps[patch.0 as usize].data;
+    let video = &mut g.i_video.video;
+    let mut p = rd_i32(data, 8 + 4 * col as usize) as usize;
+    while data[p] != 0xff {
+        let topdelta = data[p] as usize;
+        let length = data[p + 1] as usize;
+        for k in 0..length {
+            video[(topdelta + k) * SCREENWIDTH as usize + x as usize] = data[p + 3 + k];
         }
-        column = (column as *mut byte)
-            .offset((*column).length as ::core::ffi::c_int as isize)
-            .offset(4 as ::core::ffi::c_int as isize) as *mut column_t;
+        p += length + 4;
     }
 }
 pub unsafe fn F_BunnyScroll(g: &mut GameState) {
     let mut scrolled: ::core::ffi::c_int = 0;
     let mut x: ::core::ffi::c_int = 0;
-    let mut p1: *mut patch_t = ::core::ptr::null_mut::<patch_t>();
-    let mut p2: *mut patch_t = ::core::ptr::null_mut::<patch_t>();
+    let mut p1: PatchH = PatchH::NONE;
+    let mut p2: PatchH = PatchH::NONE;
     let mut stage: ::core::ffi::c_int = 0;
-    p1 = W_CacheLumpName(g, "PFUB2", PU_LEVEL as ::core::ffi::c_int) as *mut patch_t;
-    p2 = W_CacheLumpName(g, "PFUB1", PU_LEVEL as ::core::ffi::c_int) as *mut patch_t;
+    p1 = W_Patch(g, "PFUB2");
+    p2 = W_Patch(g, "PFUB1");
     V_MarkRect(g, 
         0 as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
@@ -491,7 +460,7 @@ pub unsafe fn F_BunnyScroll(g: &mut GameState) {
         return;
     }
     if g.f_finale.finalecount < 1180 as ::core::ffi::c_uint {
-        { let __a2 = W_CacheLumpName(g, "END0", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatch(g, (SCREENWIDTH - 13 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
+        { let __a2 = W_Patch(g, "END0"); V_DrawPatch(g, (SCREENWIDTH - 13 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
                 / 2 as ::core::ffi::c_int, (SCREENHEIGHT - 8 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
                 / 2 as ::core::ffi::c_int, __a2); };
         g.f_finale.laststage = 0 as ::core::ffi::c_int;
@@ -508,7 +477,7 @@ pub unsafe fn F_BunnyScroll(g: &mut GameState) {
         g.f_finale.laststage = stage;
     }
     let name_s: String = ::std::format!("END{}", stage);
-    { let __a2 = W_CacheLumpName(g, &name_s, PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatch(g, (SCREENWIDTH - 13 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
+    { let __a2 = W_Patch(g, &name_s); V_DrawPatch(g, (SCREENWIDTH - 13 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
             / 2 as ::core::ffi::c_int, (SCREENHEIGHT - 8 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
             / 2 as ::core::ffi::c_int, __a2); };
 }
@@ -535,7 +504,7 @@ unsafe fn F_ArtScreenDrawer(g: &mut GameState) {
             }
             _ => return,
         }
-        { let __a2 = W_CacheLumpName(g, lumpname, PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatch(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
+        { let __a2 = W_Patch(g, lumpname); V_DrawPatch(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
     };
 }
 pub unsafe fn F_Drawer(g: &mut GameState) {
