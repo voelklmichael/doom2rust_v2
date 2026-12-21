@@ -650,9 +650,9 @@ pub fn WI_drawOnLnode(g: &mut GameState, mut n: ::core::ffi::c_int, c: &[PatchH]
         ::std::print!("Could not place patch on level {}", n + 1 as ::core::ffi::c_int);
     };
 }
-pub unsafe fn WI_initAnimatedBack(g: &mut GameState) {
+pub fn WI_initAnimatedBack(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    let mut a: *mut anim_t = ::core::ptr::null_mut::<anim_t>();
+    let mut a: anim_t;
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         return;
     }
@@ -661,27 +661,28 @@ pub unsafe fn WI_initAnimatedBack(g: &mut GameState) {
     }
     i = 0 as ::core::ffi::c_int;
     while i < g.wi_stuff.NUMANIMS[g.g_game.wminfo.epsd as usize] {
-        a = g.wi_stuff.anims[g.g_game.wminfo.epsd as usize].as_mut_ptr().add(i as usize);
-        (*a).ctr = -(1 as ::core::ffi::c_int);
-        if (*a).type_0 as ::core::ffi::c_uint
+        a = g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize];
+        a.ctr = -(1 as ::core::ffi::c_int);
+        if a.type_0 as ::core::ffi::c_uint
             == ANIM_ALWAYS as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            (*a).nexttic = g.wi_stuff.bcnt + 1 as ::core::ffi::c_int + M_Random(g) % (*a).period;
-        } else if (*a).type_0 as ::core::ffi::c_uint
+            a.nexttic = g.wi_stuff.bcnt + 1 as ::core::ffi::c_int + M_Random(g) % a.period;
+        } else if a.type_0 as ::core::ffi::c_uint
             == ANIM_RANDOM as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            (*a).nexttic = g.wi_stuff.bcnt + 1 as ::core::ffi::c_int + (*a).data2 + M_Random(g) % (*a).data1;
-        } else if (*a).type_0 as ::core::ffi::c_uint
+            a.nexttic = g.wi_stuff.bcnt + 1 as ::core::ffi::c_int + a.data2 + M_Random(g) % a.data1;
+        } else if a.type_0 as ::core::ffi::c_uint
             == ANIM_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            (*a).nexttic = g.wi_stuff.bcnt + 1 as ::core::ffi::c_int;
+            a.nexttic = g.wi_stuff.bcnt + 1 as ::core::ffi::c_int;
         }
+        g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize] = a;
         i += 1;
     }
 }
-pub unsafe fn WI_updateAnimatedBack(g: &mut GameState) {
+pub fn WI_updateAnimatedBack(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    let mut a: *mut anim_t = ::core::ptr::null_mut::<anim_t>();
+    let mut a: anim_t;
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         return;
     }
@@ -690,46 +691,47 @@ pub unsafe fn WI_updateAnimatedBack(g: &mut GameState) {
     }
     i = 0 as ::core::ffi::c_int;
     while i < g.wi_stuff.NUMANIMS[g.g_game.wminfo.epsd as usize] {
-        a = g.wi_stuff.anims[g.g_game.wminfo.epsd as usize].as_mut_ptr().add(i as usize);
-        if g.wi_stuff.bcnt == (*a).nexttic {
-            match (*a).type_0 as ::core::ffi::c_uint {
+        a = g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize];
+        if g.wi_stuff.bcnt == a.nexttic {
+            match a.type_0 as ::core::ffi::c_uint {
                 0 => {
-                    (*a).ctr += 1;
-                    if (*a).ctr >= (*a).nanims {
-                        (*a).ctr = 0 as ::core::ffi::c_int;
+                    a.ctr += 1;
+                    if a.ctr >= a.nanims {
+                        a.ctr = 0 as ::core::ffi::c_int;
                     }
-                    (*a).nexttic = g.wi_stuff.bcnt + (*a).period;
+                    a.nexttic = g.wi_stuff.bcnt + a.period;
                 }
                 1 => {
-                    (*a).ctr += 1;
-                    if (*a).ctr == (*a).nanims {
-                        (*a).ctr = -(1 as ::core::ffi::c_int);
-                        (*a).nexttic = g.wi_stuff.bcnt + (*a).data2 + M_Random(g) % (*a).data1;
+                    a.ctr += 1;
+                    if a.ctr == a.nanims {
+                        a.ctr = -(1 as ::core::ffi::c_int);
+                        a.nexttic = g.wi_stuff.bcnt + a.data2 + M_Random(g) % a.data1;
                     } else {
-                        (*a).nexttic = g.wi_stuff.bcnt + (*a).period;
+                        a.nexttic = g.wi_stuff.bcnt + a.period;
                     }
                 }
                 2 => {
                     if !(g.wi_stuff.state as ::core::ffi::c_int == StatCount as ::core::ffi::c_int
                         && i == 7 as ::core::ffi::c_int)
-                        && g.g_game.wminfo.next == (*a).data1
+                        && g.g_game.wminfo.next == a.data1
                     {
-                        (*a).ctr += 1;
-                        if (*a).ctr == (*a).nanims {
-                            (*a).ctr -= 1;
+                        a.ctr += 1;
+                        if a.ctr == a.nanims {
+                            a.ctr -= 1;
                         }
-                        (*a).nexttic = g.wi_stuff.bcnt + (*a).period;
+                        a.nexttic = g.wi_stuff.bcnt + a.period;
                     }
                 }
                 _ => {}
             }
         }
+        g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize] = a;
         i += 1;
     }
 }
-pub unsafe fn WI_drawAnimatedBack(g: &mut GameState) {
+pub fn WI_drawAnimatedBack(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    let mut a: *mut anim_t = ::core::ptr::null_mut::<anim_t>();
+    let mut a: anim_t;
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         return;
     }
@@ -738,10 +740,11 @@ pub unsafe fn WI_drawAnimatedBack(g: &mut GameState) {
     }
     i = 0 as ::core::ffi::c_int;
     while i < g.wi_stuff.NUMANIMS[g.g_game.wminfo.epsd as usize] {
-        a = g.wi_stuff.anims[g.g_game.wminfo.epsd as usize].as_mut_ptr().add(i as usize);
-        if (*a).ctr >= 0 as ::core::ffi::c_int {
-            V_DrawPatch(g, (*a).loc.x, (*a).loc.y, (*a).p[(*a).ctr as usize]);
+        a = g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize];
+        if a.ctr >= 0 as ::core::ffi::c_int {
+            V_DrawPatch(g, a.loc.x, a.loc.y, a.p[a.ctr as usize]);
         }
+        g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize] = a;
         i += 1;
     }
 }
@@ -843,13 +846,13 @@ pub unsafe fn WI_updateNoState(g: &mut GameState) {
         G_WorldDone(g);
     }
 }
-pub unsafe fn WI_initShowNextLoc(g: &mut GameState) {
+pub fn WI_initShowNextLoc(g: &mut GameState) {
     g.wi_stuff.state = ShowNextLoc;
     g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
     g.wi_stuff.cnt = SHOWNEXTLOCDELAY * TICRATE;
     WI_initAnimatedBack(g);
 }
-pub unsafe fn WI_updateShowNextLoc(g: &mut GameState) {
+pub fn WI_updateShowNextLoc(g: &mut GameState) {
     WI_updateAnimatedBack(g);
     g.wi_stuff.cnt -= 1;
     if g.wi_stuff.cnt == 0 || g.wi_stuff.acceleratestage != 0 {
@@ -859,7 +862,7 @@ pub unsafe fn WI_updateShowNextLoc(g: &mut GameState) {
             as ::core::ffi::c_int as boolean;
     };
 }
-pub unsafe fn WI_drawShowNextLoc(g: &mut GameState) {
+pub fn WI_drawShowNextLoc(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut last: ::core::ffi::c_int = 0;
     WI_slamBackground(g);
@@ -892,7 +895,7 @@ pub unsafe fn WI_drawShowNextLoc(g: &mut GameState) {
         WI_drawEL(g);
     }
 }
-pub unsafe fn WI_drawNoState(g: &mut GameState) {
+pub fn WI_drawNoState(g: &mut GameState) {
     g.wi_stuff.snl_pointeron = true_0 as boolean;
     WI_drawShowNextLoc(g);
 }
@@ -909,7 +912,7 @@ pub fn WI_fragSum(g: &mut GameState, mut playernum: ::core::ffi::c_int) -> ::cor
     frags_0 -= g.g_game.wminfo.plyr[playernum as usize].frags[playernum as usize];
     return frags_0;
 }
-pub unsafe fn WI_initDeathmatchStats(g: &mut GameState) {
+pub fn WI_initDeathmatchStats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     g.wi_stuff.state = StatCount;
@@ -1031,7 +1034,7 @@ pub unsafe fn WI_updateDeathmatchStats(g: &mut GameState) {
         }
     }
 }
-pub unsafe fn WI_drawDeathmatchStats(g: &mut GameState) {
+pub fn WI_drawDeathmatchStats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut x: ::core::ffi::c_int = 0;
@@ -1088,7 +1091,7 @@ pub unsafe fn WI_drawDeathmatchStats(g: &mut GameState) {
         i += 1;
     }
 }
-pub unsafe fn WI_initNetgameStats(g: &mut GameState) {
+pub fn WI_initNetgameStats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     g.wi_stuff.state = StatCount;
     g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
@@ -1284,7 +1287,7 @@ pub unsafe fn WI_updateNetgameStats(g: &mut GameState) {
         }
     }
 }
-pub unsafe fn WI_drawNetgameStats(g: &mut GameState) {
+pub fn WI_drawNetgameStats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
@@ -1344,7 +1347,7 @@ pub unsafe fn WI_drawNetgameStats(g: &mut GameState) {
         i += 1;
     }
 }
-pub unsafe fn WI_initStats(g: &mut GameState) {
+pub fn WI_initStats(g: &mut GameState) {
     g.wi_stuff.state = StatCount;
     g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
     g.wi_stuff.sp_state = 1 as ::core::ffi::c_int;
@@ -1475,7 +1478,7 @@ pub unsafe fn WI_updateStats(g: &mut GameState) {
         }
     }
 }
-pub unsafe fn WI_drawStats(g: &mut GameState) {
+pub fn WI_drawStats(g: &mut GameState) {
     let mut lh: ::core::ffi::c_int = 0;
     lh = 3 as ::core::ffi::c_int
         * patch_height(g, g.wi_stuff.num[0 as ::core::ffi::c_int as usize])
@@ -1639,7 +1642,7 @@ pub fn WI_loadData(g: &mut GameState) {
     g.wi_stuff.star = W_Patch(g, "STFST01");
     g.wi_stuff.bstar = W_Patch(g, "STFDEAD0");
 }
-pub unsafe fn WI_Drawer(g: &mut GameState) {
+pub fn WI_Drawer(g: &mut GameState) {
     match g.wi_stuff.state as ::core::ffi::c_int {
         0 => {
             if g.g_game.deathmatch != 0 {
@@ -1680,7 +1683,7 @@ pub fn WI_initVariables(g: &mut GameState) {
         }
     }
 }
-pub unsafe fn WI_Start(g: &mut GameState) {
+pub fn WI_Start(g: &mut GameState) {
     WI_initVariables(g);
     WI_loadData(g);
     if g.g_game.deathmatch != 0 {
