@@ -83,7 +83,7 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
     let mut frac: fixed_t = 0;
     let mut slope: fixed_t = 0;
     if num >= g.p_setup.numsubsectors {
-        I_Error(g.alias(), &::std::format!("P_CrossSubsector: ss {} with numss = {}", num, g.p_setup.numsubsectors));
+        { let __a0 = &::std::format!("P_CrossSubsector: ss {} with numss = {}", num, g.p_setup.numsubsectors); I_Error(g, __a0); };
     }
     sub = g.p_setup.subsectors.offset(num as isize) as *mut subsector_t;
     count = (*sub).numlines as ::core::ffi::c_int;
@@ -210,7 +210,7 @@ pub unsafe extern "C" fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRe
     g.p_sight.t2y = (*t2).y;
     g.p_sight.strace.dx = (*t2).x - (*t1).x;
     g.p_sight.strace.dy = (*t2).y - (*t1).y;
-    return P_CrossBSPNode(g.alias(), g.p_setup.numnodes - 1 as ::core::ffi::c_int);
+    return { let __a0 = g.p_setup.numnodes - 1 as ::core::ffi::c_int; P_CrossBSPNode(g, __a0) };
 }
 
 pub struct PSightState {

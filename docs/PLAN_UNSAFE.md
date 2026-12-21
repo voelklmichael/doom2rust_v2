@@ -51,7 +51,7 @@ Remaining blockers in the non-playsim files (all are calls into the playsim, or 
    (`atexit_func_t` is `unsafe fn`) unsafe: d_main, g_game, m_menu (`M_QuitResponse/M_Responder/M_Drawer`), st_stuff, wi_stuff, am_map, d_loop, d_net, i_system.
 2. Done (#218): `S_StartSound`/`S_StopSound` take `SoundOrigin` (None / Mobj(MobjRef) / Sector(index)).
 3. Level geometry cross references are index refs (#221-#225): `SectorRef`/`VertexRef`/`LineRef`/`SideRef`/`SubsectorRef` (p_setup.rs; `.ptr(&g.p_setup)` resolves), `InfoRef`/`StateRef`/`PlayerRef` (arr_ref! macro, 0 = none) for mobj info/state/player and psprite state. Still raw: `seg.line`, `curline`, `sector.lines`, nodes, blockmap, `sectors`/`lines` base pointers themselves (am_map reads them); `cstr::name8`/`as_str` (lump names are `[c_char; 8]`), `tables.finecosine` pointer,
-   `m_bbox` pointer args, `z_zone` (still used by p_setup/p_saveg/specials), `new_leaked`/`alias` (temporary).
+   `m_bbox` pointer args, `z_zone` (still used by p_setup/p_saveg/specials), `new_leaked` (temporary; `GameState::alias` is gone).
 
 Tools: `rust/tools/localstatic_to_state.py` (function-local `static mut` -> GameState field), `dealias.py` (drop `g.alias()` from statement-level calls),
 `ptr_index.py` / `ptr_index_all.py` (`(*(&raw mut A as *mut T).offset(i))` -> `A[i]`), `safe_fns.py` (now also handles plain `unsafe fn`).

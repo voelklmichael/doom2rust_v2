@@ -265,7 +265,7 @@ pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
     let mut line: *mut seg_t = ::core::ptr::null_mut::<seg_t>();
     let mut sub: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
     if num >= g.p_setup.numsubsectors {
-        I_Error(g.alias(), &::std::format!("R_Subsector: ss {} with numss = {}", num, g.p_setup.numsubsectors));
+        { let __a0 = &::std::format!("R_Subsector: ss {} with numss = {}", num, g.p_setup.numsubsectors); I_Error(g, __a0); };
     }
     g.r_main.sscount += 1;
     sub = g.p_setup.subsectors.offset(num as isize) as *mut subsector_t;
@@ -273,26 +273,18 @@ pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
     count = (*sub).numlines as ::core::ffi::c_int;
     line = g.p_setup.segs.offset((*sub).firstline as isize) as *mut seg_t;
     if (*g.r_bsp.frontsector).floorheight < g.r_main.viewz {
-        g.r_plane.floorplane = R_FindPlane(g.alias(), 
-            (*g.r_bsp.frontsector).floorheight,
-            (*g.r_bsp.frontsector).floorpic as ::core::ffi::c_int,
-            (*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int,
-        );
+        g.r_plane.floorplane = { let __a0 = (*g.r_bsp.frontsector).floorheight; let __a1 = (*g.r_bsp.frontsector).floorpic as ::core::ffi::c_int; let __a2 = (*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int; R_FindPlane(g, __a0, __a1, __a2) };
     } else {
         g.r_plane.floorplane = NOPLANE;
     }
     if (*g.r_bsp.frontsector).ceilingheight > g.r_main.viewz
         || (*g.r_bsp.frontsector).ceilingpic as ::core::ffi::c_int == g.r_sky.skyflatnum
     {
-        g.r_plane.ceilingplane = R_FindPlane(g.alias(), 
-            (*g.r_bsp.frontsector).ceilingheight,
-            (*g.r_bsp.frontsector).ceilingpic as ::core::ffi::c_int,
-            (*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int,
-        );
+        g.r_plane.ceilingplane = { let __a0 = (*g.r_bsp.frontsector).ceilingheight; let __a1 = (*g.r_bsp.frontsector).ceilingpic as ::core::ffi::c_int; let __a2 = (*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int; R_FindPlane(g, __a0, __a1, __a2) };
     } else {
         g.r_plane.ceilingplane = NOPLANE;
     }
-    R_AddSprites(g.alias(), g.r_bsp.frontsector);
+    { let __a0 = g.r_bsp.frontsector; R_AddSprites(g, __a0); };
     loop {
         let fresh1 = count;
         count = count - 1;

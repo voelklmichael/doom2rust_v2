@@ -43,7 +43,7 @@ pub unsafe extern "C" fn P_ExplodeMissile(g: &mut GameState, mo: MobjRef) {
     (*mo).momz = 0 as ::core::ffi::c_int as fixed_t;
     (*mo).momy = (*mo).momz;
     (*mo).momx = (*mo).momy;
-    P_SetMobjState(g.alias(), MobjRef::of(mo), g.info.mobjinfo[(*mo).type_0 as usize].deathstate as statenum_t);
+    { let __a1 = g.info.mobjinfo[(*mo).type_0 as usize].deathstate as statenum_t; P_SetMobjState(g, MobjRef::of(mo), __a1); };
     (*mo).tics -= P_Random(g) & 3 as ::core::ffi::c_int;
     if (*mo).tics < 1 as ::core::ffi::c_int {
         (*mo).tics = 1 as ::core::ffi::c_int;

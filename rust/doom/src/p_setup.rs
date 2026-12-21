@@ -498,10 +498,7 @@ pub unsafe extern "C" fn P_LoadBlockMap(g: &mut GameState, mut lump: ::core::ffi
     count = lumplen / 2 as ::core::ffi::c_int;
     g.p_setup.blockmaplump =
         level_alloc(g, (lumplen) as usize) as *mut ::core::ffi::c_short;
-    W_ReadLump(g.alias(), 
-        lump as ::core::ffi::c_uint,
-        g.p_setup.blockmaplump as *mut ::core::ffi::c_void,
-    );
+    { let __a1 = g.p_setup.blockmaplump as *mut ::core::ffi::c_void; W_ReadLump(g, lump as ::core::ffi::c_uint, __a1); };
     g.p_setup.blockmap = g.p_setup.blockmaplump.offset(4 as ::core::ffi::c_int as isize);
     i = 0 as ::core::ffi::c_int;
     while i < count {
@@ -682,14 +679,8 @@ unsafe extern "C" fn P_LoadReject(g: &mut GameState, mut lumpnum: ::core::ffi::c
         g.p_setup.rejectmatrix = W_CacheLumpNum(g, lumpnum, PU_LEVEL as ::core::ffi::c_int) as *mut byte;
     } else {
         g.p_setup.rejectmatrix = level_alloc(g, (minlength) as usize) as *mut byte;
-        W_ReadLump(g.alias(), 
-            lumpnum as ::core::ffi::c_uint,
-            g.p_setup.rejectmatrix as *mut ::core::ffi::c_void,
-        );
-        PadRejectArray(g.alias(), 
-            g.p_setup.rejectmatrix.offset(lumplen as isize),
-            (minlength - lumplen) as ::core::ffi::c_uint,
-        );
+        { let __a1 = g.p_setup.rejectmatrix as *mut ::core::ffi::c_void; W_ReadLump(g, lumpnum as ::core::ffi::c_uint, __a1); };
+        { let __a0 = g.p_setup.rejectmatrix.offset(lumplen as isize); PadRejectArray(g, __a0, (minlength - lumplen) as ::core::ffi::c_uint); };
     };
 }
 #[no_mangle]

@@ -135,11 +135,11 @@ pub unsafe fn R_MakeSpans(g: &mut GameState,
     mut b2: ::core::ffi::c_int,
 ) {
     while t1 < t2 && t1 <= b1 {
-        R_MapPlane(g.alias(), t1, g.r_plane.spanstart[t1 as usize], x - 1 as ::core::ffi::c_int);
+        { let __a1 = g.r_plane.spanstart[t1 as usize]; R_MapPlane(g, t1, __a1, x - 1 as ::core::ffi::c_int); };
         t1 += 1;
     }
     while b1 > b2 && b1 >= t1 {
-        R_MapPlane(g.alias(), b1, g.r_plane.spanstart[b1 as usize], x - 1 as ::core::ffi::c_int);
+        { let __a1 = g.r_plane.spanstart[b1 as usize]; R_MapPlane(g, b1, __a1, x - 1 as ::core::ffi::c_int); };
         b1 -= 1;
     }
     while t2 < t1 && t2 <= b2 {

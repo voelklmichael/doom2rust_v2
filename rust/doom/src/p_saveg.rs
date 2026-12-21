@@ -202,10 +202,8 @@ unsafe extern "C" fn saveg_write_mobj_t(g: &mut GameState, mut str: *mut mobj_t)
     saveg_write32(g, (*str).type_0 as ::core::ffi::c_int);
     saveg_writep(g, (*str).info.ptr(&g.info) as *mut ::core::ffi::c_void);
     saveg_write32(g, (*str).tics);
-    saveg_write32(g.alias(), 
-        (*str).state.ptr(&g.info).offset_from(&raw mut g.info.states as *mut state_t) as ::core::ffi::c_long
-            as ::core::ffi::c_int,
-    );
+    { let __a0 = (*str).state.ptr(&g.info).offset_from(&raw mut g.info.states as *mut state_t) as ::core::ffi::c_long
+            as ::core::ffi::c_int; saveg_write32(g, __a0); };
     saveg_write32(g, (*str).flags);
     saveg_write32(g, (*str).health);
     saveg_write32(g, (*str).movedir);
@@ -214,10 +212,8 @@ unsafe extern "C" fn saveg_write_mobj_t(g: &mut GameState, mut str: *mut mobj_t)
     saveg_write32(g, (*str).reactiontime);
     saveg_write32(g, (*str).threshold);
     if !(*str).player.ptr(&g.g_game).is_null() {
-        saveg_write32(g.alias(), 
-            ((*str).player.ptr(&g.g_game).offset_from(&raw mut g.g_game.players as *mut player_t) as ::core::ffi::c_long
-                + 1 as ::core::ffi::c_long) as ::core::ffi::c_int,
-        );
+        { let __a0 = ((*str).player.ptr(&g.g_game).offset_from(&raw mut g.g_game.players as *mut player_t) as ::core::ffi::c_long
+                + 1 as ::core::ffi::c_long) as ::core::ffi::c_int; saveg_write32(g, __a0); };
     } else {
         saveg_write32(g, 0 as ::core::ffi::c_int);
     }
@@ -255,8 +251,8 @@ unsafe extern "C" fn saveg_read_pspdef_t(g: &mut GameState, mut str: *mut pspdef
 }
 unsafe extern "C" fn saveg_write_pspdef_t(g: &mut GameState, mut str: *mut pspdef_t) {
     if !(*str).state.ptr(&g.info).is_null() {
-        saveg_write32(g.alias(), (*str).state.ptr(&g.info).offset_from(&raw mut g.info.states as *mut state_t)
-            as ::core::ffi::c_long as ::core::ffi::c_int);
+        { let __a0 = (*str).state.ptr(&g.info).offset_from(&raw mut g.info.states as *mut state_t)
+            as ::core::ffi::c_long as ::core::ffi::c_int; saveg_write32(g, __a0); };
     } else {
         saveg_write32(g, 0 as ::core::ffi::c_int);
     }
@@ -418,7 +414,7 @@ unsafe extern "C" fn saveg_read_ceiling_t(g: &mut GameState, mut str: *mut ceili
 }
 unsafe extern "C" fn saveg_write_ceiling_t(g: &mut GameState, mut str: *mut ceiling_t) {
     saveg_write32(g, (*str).type_0 as ::core::ffi::c_int);
-    saveg_write32(g.alias(), (*str).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
+    { let __a0 = (*str).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int; saveg_write32(g, __a0); };
     saveg_write32(g, (*str).bottomheight as ::core::ffi::c_int);
     saveg_write32(g, (*str).topheight as ::core::ffi::c_int);
     saveg_write32(g, (*str).speed as ::core::ffi::c_int);
@@ -440,7 +436,7 @@ unsafe extern "C" fn saveg_read_vldoor_t(g: &mut GameState, mut str: *mut vldoor
 }
 unsafe extern "C" fn saveg_write_vldoor_t(g: &mut GameState, mut str: *mut vldoor_t) {
     saveg_write32(g, (*str).type_0 as ::core::ffi::c_int);
-    saveg_write32(g.alias(), (*str).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
+    { let __a0 = (*str).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int; saveg_write32(g, __a0); };
     saveg_write32(g, (*str).topheight as ::core::ffi::c_int);
     saveg_write32(g, (*str).speed as ::core::ffi::c_int);
     saveg_write32(g, (*str).direction);
@@ -462,7 +458,7 @@ unsafe extern "C" fn saveg_read_floormove_t(g: &mut GameState, mut str: *mut flo
 unsafe extern "C" fn saveg_write_floormove_t(g: &mut GameState, mut str: *mut floormove_t) {
     saveg_write32(g, (*str).type_0 as ::core::ffi::c_int);
     saveg_write32(g, (*str).crush as ::core::ffi::c_int);
-    saveg_write32(g.alias(), (*str).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
+    { let __a0 = (*str).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int; saveg_write32(g, __a0); };
     saveg_write32(g, (*str).direction);
     saveg_write32(g, (*str).newspecial);
     saveg_write16(g, (*str).texture);
@@ -485,7 +481,7 @@ unsafe extern "C" fn saveg_read_plat_t(g: &mut GameState, mut str: *mut plat_t) 
     (*str).type_0 = saveg_read32(g) as plattype_e;
 }
 unsafe extern "C" fn saveg_write_plat_t(g: &mut GameState, mut str: *mut plat_t) {
-    saveg_write32(g.alias(), (*str).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
+    { let __a0 = (*str).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int; saveg_write32(g, __a0); };
     saveg_write32(g, (*str).speed as ::core::ffi::c_int);
     saveg_write32(g, (*str).low as ::core::ffi::c_int);
     saveg_write32(g, (*str).high as ::core::ffi::c_int);
@@ -508,7 +504,7 @@ unsafe extern "C" fn saveg_read_lightflash_t(g: &mut GameState, mut str: *mut li
     (*str).mintime = saveg_read32(g);
 }
 unsafe extern "C" fn saveg_write_lightflash_t(g: &mut GameState, mut str: *mut lightflash_t) {
-    saveg_write32(g.alias(), (*str).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
+    { let __a0 = (*str).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int; saveg_write32(g, __a0); };
     saveg_write32(g, (*str).count);
     saveg_write32(g, (*str).maxlight);
     saveg_write32(g, (*str).minlight);
@@ -526,7 +522,7 @@ unsafe extern "C" fn saveg_read_strobe_t(g: &mut GameState, mut str: *mut strobe
     (*str).brighttime = saveg_read32(g);
 }
 unsafe extern "C" fn saveg_write_strobe_t(g: &mut GameState, mut str: *mut strobe_t) {
-    saveg_write32(g.alias(), (*str).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
+    { let __a0 = (*str).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int; saveg_write32(g, __a0); };
     saveg_write32(g, (*str).count);
     saveg_write32(g, (*str).minlight);
     saveg_write32(g, (*str).maxlight);
@@ -542,7 +538,7 @@ unsafe extern "C" fn saveg_read_glow_t(g: &mut GameState, mut str: *mut glow_t) 
     (*str).direction = saveg_read32(g);
 }
 unsafe extern "C" fn saveg_write_glow_t(g: &mut GameState, mut str: *mut glow_t) {
-    saveg_write32(g.alias(), (*str).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
+    { let __a0 = (*str).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int; saveg_write32(g, __a0); };
     saveg_write32(g, (*str).minlight);
     saveg_write32(g, (*str).maxlight);
     saveg_write32(g, (*str).direction);
@@ -573,17 +569,17 @@ pub unsafe fn P_WriteSaveGameHeader(g: &mut GameState, description: &str) {
         saveg_write8(g, name[i as usize]);
         i += 1;
     }
-    saveg_write8(g.alias(), g.g_game.gameskill as byte);
-    saveg_write8(g.alias(), g.g_game.gameepisode as byte);
-    saveg_write8(g.alias(), g.g_game.gamemap as byte);
+    { let __a0 = g.g_game.gameskill as byte; saveg_write8(g, __a0); };
+    { let __a0 = g.g_game.gameepisode as byte; saveg_write8(g, __a0); };
+    { let __a0 = g.g_game.gamemap as byte; saveg_write8(g, __a0); };
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        saveg_write8(g.alias(), g.g_game.playeringame[i as usize] as byte);
+        { let __a0 = g.g_game.playeringame[i as usize] as byte; saveg_write8(g, __a0); };
         i += 1;
     }
-    saveg_write8(g.alias(), (g.p_tick.leveltime >> 16 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte);
-    saveg_write8(g.alias(), (g.p_tick.leveltime >> 8 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte);
-    saveg_write8(g.alias(), (g.p_tick.leveltime & 0xff as ::core::ffi::c_int) as byte);
+    { let __a0 = (g.p_tick.leveltime >> 16 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte; saveg_write8(g, __a0); };
+    { let __a0 = (g.p_tick.leveltime >> 8 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte; saveg_write8(g, __a0); };
+    { let __a0 = (g.p_tick.leveltime & 0xff as ::core::ffi::c_int) as byte; saveg_write8(g, __a0); };
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_ReadSaveGameHeader(g: &mut GameState) -> boolean {
@@ -639,9 +635,7 @@ pub unsafe extern "C" fn P_ArchivePlayers(g: &mut GameState) {
     while i < MAXPLAYERS {
         if !(g.g_game.playeringame[i as usize] == 0) {
             saveg_write_pad(g);
-            saveg_write_player_t(g.alias(), 
-                (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t
-            );
+            { let __a0 = (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t; saveg_write_player_t(g, __a0); };
         }
         i += 1;
     }
@@ -653,9 +647,7 @@ pub unsafe extern "C" fn P_UnArchivePlayers(g: &mut GameState) {
     while i < MAXPLAYERS {
         if !(g.g_game.playeringame[i as usize] == 0) {
             saveg_read_pad(g);
-            saveg_read_player_t(g.alias(), 
-                (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t
-            );
+            { let __a0 = (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t; saveg_read_player_t(g, __a0); };
             g.g_game.players[i as usize].mo = MobjRef::NONE;
             g.g_game.players[i as usize].message = None;
             g.g_game.players[i as usize].attacker = MobjRef::NONE;

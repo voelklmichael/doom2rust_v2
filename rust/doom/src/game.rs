@@ -146,12 +146,6 @@ impl GameState {
         crate::src::m_menu::m_menu_static_init(g);
         g
     }
-    /// Temporary: a `&mut GameState` detached from the borrow checker, for calls like
-    /// `f(g.alias(), &raw mut g.x)`. Removed when the pointer args go away.
-    #[inline(always)]
-    pub unsafe fn alias<'a>(&mut self) -> &'a mut GameState {
-        &mut *(self as *mut GameState)
-    }
     pub const fn new() -> Self {
         Self {
             m_random: MRandomState::new(),

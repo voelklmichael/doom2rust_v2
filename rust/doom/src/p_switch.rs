@@ -36,12 +36,14 @@ pub unsafe extern "C" fn P_InitSwitchList(g: &mut GameState) {
             if g.p_switch.alphSwitchList[i as usize].episode as ::core::ffi::c_int <= episode {
                 let fresh0 = index;
                 index = index + 1;
-                g.p_switch.switchlist[fresh0 as usize] = R_TextureNumForName(g.alias(), crate::src::cstr::as_str(&raw mut (*(&raw mut g.p_switch.alphSwitchList as *mut switchlist_t).offset(i as isize))
-                        .name1 as *mut ::core::ffi::c_char));
+                let __n = crate::src::cstr::as_str(&raw mut (*(&raw mut g.p_switch.alphSwitchList as *mut switchlist_t).offset(i as isize))
+                        .name1 as *mut ::core::ffi::c_char).to_string();
+                g.p_switch.switchlist[fresh0 as usize] = R_TextureNumForName(g, &__n);
                 let fresh1 = index;
                 index = index + 1;
-                g.p_switch.switchlist[fresh1 as usize] = R_TextureNumForName(g.alias(), crate::src::cstr::as_str(&raw mut (*(&raw mut g.p_switch.alphSwitchList as *mut switchlist_t).offset(i as isize))
-                        .name2 as *mut ::core::ffi::c_char));
+                let __n = crate::src::cstr::as_str(&raw mut (*(&raw mut g.p_switch.alphSwitchList as *mut switchlist_t).offset(i as isize))
+                        .name2 as *mut ::core::ffi::c_char).to_string();
+                g.p_switch.switchlist[fresh1 as usize] = R_TextureNumForName(g, &__n);
             }
             i += 1;
         }
@@ -102,36 +104,30 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState,
     i = 0 as ::core::ffi::c_int;
     while i < g.p_switch.numswitches * 2 as ::core::ffi::c_int {
         if g.p_switch.switchlist[i as usize] == texTop {
-            S_StartSound(g.alias(), g.p_switch.buttonlist[0].soundorg,
-                sound,
-            );
+            { let __a0 = g.p_switch.buttonlist[0].soundorg; S_StartSound(g, __a0, sound); };
             (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                 .toptexture =
                 g.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
             if useAgain != 0 {
-                P_StartButton(g.alias(), line, top, g.p_switch.switchlist[i as usize], BUTTONTIME);
+                { let __a2 = g.p_switch.switchlist[i as usize]; P_StartButton(g, line, top, __a2, BUTTONTIME); };
             }
             return;
         } else if g.p_switch.switchlist[i as usize] == texMid {
-            S_StartSound(g.alias(), g.p_switch.buttonlist[0].soundorg,
-                sound,
-            );
+            { let __a0 = g.p_switch.buttonlist[0].soundorg; S_StartSound(g, __a0, sound); };
             (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                 .midtexture =
                 g.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
             if useAgain != 0 {
-                P_StartButton(g.alias(), line, middle, g.p_switch.switchlist[i as usize], BUTTONTIME);
+                { let __a2 = g.p_switch.switchlist[i as usize]; P_StartButton(g, line, middle, __a2, BUTTONTIME); };
             }
             return;
         } else if g.p_switch.switchlist[i as usize] == texBot {
-            S_StartSound(g.alias(), g.p_switch.buttonlist[0].soundorg,
-                sound,
-            );
+            { let __a0 = g.p_switch.buttonlist[0].soundorg; S_StartSound(g, __a0, sound); };
             (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                 .bottomtexture =
                 g.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
             if useAgain != 0 {
-                P_StartButton(g.alias(), line, bottom, g.p_switch.switchlist[i as usize], BUTTONTIME);
+                { let __a2 = g.p_switch.switchlist[i as usize]; P_StartButton(g, line, bottom, __a2, BUTTONTIME); };
             }
             return;
         }

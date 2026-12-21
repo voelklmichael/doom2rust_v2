@@ -105,17 +105,9 @@ pub unsafe extern "C" fn P_GiveWeapon(g: &mut GameState,
         (*player).bonuscount += BONUSADD;
         (*player).weaponowned[weapon as usize] = true_0 as boolean;
         if g.g_game.deathmatch != 0 {
-            P_GiveAmmo(g.alias(), 
-                player,
-                g.d_items.weaponinfo[weapon as usize].ammo,
-                5 as ::core::ffi::c_int,
-            );
+            { let __a1 = g.d_items.weaponinfo[weapon as usize].ammo; P_GiveAmmo(g, player, __a1, 5 as ::core::ffi::c_int); };
         } else {
-            P_GiveAmmo(g.alias(), 
-                player,
-                g.d_items.weaponinfo[weapon as usize].ammo,
-                2 as ::core::ffi::c_int,
-            );
+            { let __a1 = g.d_items.weaponinfo[weapon as usize].ammo; P_GiveAmmo(g, player, __a1, 2 as ::core::ffi::c_int); };
         }
         (*player).pendingweapon = weapon;
         if player
@@ -129,17 +121,9 @@ pub unsafe extern "C" fn P_GiveWeapon(g: &mut GameState,
         != am_noammo as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         if dropped != 0 {
-            gaveammo = P_GiveAmmo(g.alias(), 
-                player,
-                g.d_items.weaponinfo[weapon as usize].ammo,
-                1 as ::core::ffi::c_int,
-            );
+            gaveammo = { let __a1 = g.d_items.weaponinfo[weapon as usize].ammo; P_GiveAmmo(g, player, __a1, 1 as ::core::ffi::c_int) };
         } else {
-            gaveammo = P_GiveAmmo(g.alias(), 
-                player,
-                g.d_items.weaponinfo[weapon as usize].ammo,
-                2 as ::core::ffi::c_int,
-            );
+            gaveammo = { let __a1 = g.d_items.weaponinfo[weapon as usize].ammo; P_GiveAmmo(g, player, __a1, 2 as ::core::ffi::c_int) };
         }
     } else {
         gaveammo = false_0 as boolean;
