@@ -2626,13 +2626,6 @@ pub const PT_ADDTHINGS: ::core::ffi::c_int = 2 as ::core::ffi::c_int;
 pub const MAXSPECIALCROSS_ORIGINAL: ::core::ffi::c_int = 8 as ::core::ffi::c_int;
 pub const DEFAULT_SPECHIT_MAGIC: ::core::ffi::c_int = 0x1c09c98 as ::core::ffi::c_int;
 pub type traverser_t = Option<unsafe extern "C" fn(&mut GameState, *mut intercept_t) -> boolean>;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct intercepts_overrun_t {
-    pub len: ::core::ffi::c_int,
-    pub addr: *mut ::core::ffi::c_void,
-    pub int16_array: boolean,
-}
 pub const MAPBLOCKSIZE: ::core::ffi::c_int = MAPBLOCKUNITS * FRACUNIT;
 pub const MAPBTOFRAC: ::core::ffi::c_int = MAPBLOCKSHIFT - FRACBITS;
 pub const MAXINTERCEPTS_ORIGINAL: ::core::ffi::c_int = 128 as ::core::ffi::c_int;

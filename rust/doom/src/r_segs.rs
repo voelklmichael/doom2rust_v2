@@ -42,8 +42,6 @@ use crate::types::{
     true_0,
 };
 use crate::src::game::{GameState};
-#[no_mangle]
-pub static mut toptexture: ::core::ffi::c_int = 0;
 pub unsafe fn R_RenderMaskedSegRange(g: &mut GameState, 
     ds: usize,
     mut x1: ::core::ffi::c_int,
@@ -181,7 +179,7 @@ pub unsafe fn R_RenderSegLoop(g: &mut GameState) {
             g.r_plane.ceilingclip[g.r_segs.rw_x as usize] = g.r_draw.viewheight as ::core::ffi::c_short;
             g.r_plane.floorclip[g.r_segs.rw_x as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;
         } else {
-            if toptexture != 0 {
+            if g.r_segs.toptexture != 0 {
                 mid = (g.r_segs.pixhigh >> HEIGHTBITS) as ::core::ffi::c_int;
                 g.r_segs.pixhigh += g.r_segs.pixhighstep;
                 if mid >= g.r_plane.floorclip[g.r_segs.rw_x as usize] as ::core::ffi::c_int {
@@ -191,7 +189,7 @@ pub unsafe fn R_RenderSegLoop(g: &mut GameState) {
                     g.r_draw.dc_yl = yl;
                     g.r_draw.dc_yh = mid;
                     g.r_draw.dc_texturemid = g.r_segs.rw_toptexturemid;
-                    (g.r_draw.dc_source, g.r_draw.dc_source_ofs) = R_GetColumn(g, toptexture, texturecolumn as ::core::ffi::c_int);
+                    (g.r_draw.dc_source, g.r_draw.dc_source_ofs) = R_GetColumn(g, g.r_segs.toptexture, texturecolumn as ::core::ffi::c_int);
                     g.r_main.colfunc.expect("non-null function pointer")(g);
                     g.r_plane.ceilingclip[g.r_segs.rw_x as usize] = mid as ::core::ffi::c_short;
                 } else {
@@ -283,8 +281,8 @@ pub unsafe fn R_StoreWallRange(g: &mut GameState,
     g.r_segs.worldbottom = ((*g.r_bsp.frontsector).floorheight - g.r_main.viewz) as ::core::ffi::c_int;
     g.r_segs.maskedtexture = 0 as boolean;
     g.r_segs.bottomtexture = g.r_segs.maskedtexture as ::core::ffi::c_int;
-    toptexture = g.r_segs.bottomtexture;
-    g.r_segs.midtexture = toptexture;
+    g.r_segs.toptexture = g.r_segs.bottomtexture;
+    g.r_segs.midtexture = g.r_segs.toptexture;
     g.r_bsp.drawsegs[g.r_bsp.ds_p].maskedtexturecol = CLIP_NULL;
     if g.r_bsp.backsector.is_null() {
         g.r_segs.midtexture = g.r_data.texturetranslation[(*g.r_bsp.sidedef).midtexture as usize];
@@ -365,7 +363,7 @@ pub unsafe fn R_StoreWallRange(g: &mut GameState,
             g.r_segs.markceiling = g.r_segs.markfloor;
         }
         if g.r_segs.worldhigh < g.r_segs.worldtop {
-            toptexture = g.r_data.texturetranslation[(*g.r_bsp.sidedef).toptexture as usize];
+            g.r_segs.toptexture = g.r_data.texturetranslation[(*g.r_bsp.sidedef).toptexture as usize];
             if (*g.r_bsp.linedef).flags as ::core::ffi::c_int & ML_DONTPEGTOP != 0 {
                 g.r_segs.rw_toptexturemid = g.r_segs.worldtop as fixed_t;
             } else {
@@ -391,7 +389,7 @@ pub unsafe fn R_StoreWallRange(g: &mut GameState,
             g.r_plane.lastopening += (g.r_segs.rw_stopx - g.r_segs.rw_x) as isize;
         }
     }
-    g.r_segs.segtextured = (g.r_segs.midtexture | toptexture | g.r_segs.bottomtexture) as boolean | g.r_segs.maskedtexture;
+    g.r_segs.segtextured = (g.r_segs.midtexture | g.r_segs.toptexture | g.r_segs.bottomtexture) as boolean | g.r_segs.maskedtexture;
     if g.r_segs.segtextured != 0 {
         offsetangle = g.r_segs.rw_normalangle.wrapping_sub(g.r_segs.rw_angle1 as angle_t);
         if offsetangle > ANG180 {
@@ -530,10 +528,12 @@ pub struct RSegsState {
     pub bottomstep: fixed_t,
     pub walllights: [usize; 48],
     pub maskedtexturecol: isize,
+    pub toptexture: ::core::ffi::c_int,
 }
 impl RSegsState {
     pub const fn new() -> Self {
         Self {
+            toptexture: 0,
             segtextured: 0,
             markfloor: 0,
             markceiling: 0,

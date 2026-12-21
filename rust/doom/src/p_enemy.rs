@@ -11,10 +11,10 @@ use crate::src::p_doors::{EV_DoDoor};
 use crate::src::p_floor::{EV_DoFloor};
 use crate::src::p_inter::{P_DamageMobj};
 use crate::src::p_map::{P_AimLineAttack, P_CheckPosition, P_LineAttack, P_RadiusAttack, P_TeleportMove, P_TryMove};
-use crate::src::p_maputl::{P_AproxDistance, P_BlockThingsIterator, P_LineOpening, P_SetThingPosition, P_UnsetThingPosition, openrange};
+use crate::src::p_maputl::{P_AproxDistance, P_BlockThingsIterator, P_LineOpening, P_SetThingPosition, P_UnsetThingPosition};
 use crate::src::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnMissile, P_SpawnMobj, P_SpawnPuff, P_SubstNullMobj};
 use crate::src::p_pspr::{A_ReFire};
-use crate::src::p_setup::{bmaporgx, bmaporgy};
+
 use crate::src::p_sight::{P_CheckSight};
 use crate::src::p_switch::{P_UseSpecialLine};
 use crate::src::r_main::{R_PointToAngle2};
@@ -41,7 +41,7 @@ pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState,
         check = sec.line(&g.p_setup, (i) as usize);
         if !(check.get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
             P_LineOpening(g, check.ptr(&g.p_setup));
-            if !(openrange <= 0 as ::core::ffi::c_int) {
+            if !(g.p_maputl.openrange <= 0 as ::core::ffi::c_int) {
                 if (*(g.p_setup.sides.as_ptr() as *mut side_t).offset(check.get(&g.p_setup).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup)
                     == sec.ptr(&g.p_setup)
                 {
@@ -904,17 +904,17 @@ pub unsafe extern "C" fn A_VileChase(g: &mut GameState, actor: MobjRef) {
         g.p_enemy.viletryy =
             g.p_tick.mobj(actor).y + (*g.p_tick.mobj(actor).info.ptr(&g.info)).speed as fixed_t * g.p_enemy.yspeed[g.p_tick.mobj(actor).movedir as usize];
         xl = g.p_enemy.viletryx as ::core::ffi::c_int
-            - bmaporgx as ::core::ffi::c_int
+            - g.p_setup.bmaporgx as ::core::ffi::c_int
             - 32 as ::core::ffi::c_int * FRACUNIT * 2 as ::core::ffi::c_int
             >> MAPBLOCKSHIFT;
-        xh = g.p_enemy.viletryx as ::core::ffi::c_int - bmaporgx as ::core::ffi::c_int
+        xh = g.p_enemy.viletryx as ::core::ffi::c_int - g.p_setup.bmaporgx as ::core::ffi::c_int
             + 32 as ::core::ffi::c_int * FRACUNIT * 2 as ::core::ffi::c_int
             >> MAPBLOCKSHIFT;
         yl = g.p_enemy.viletryy as ::core::ffi::c_int
-            - bmaporgy as ::core::ffi::c_int
+            - g.p_setup.bmaporgy as ::core::ffi::c_int
             - 32 as ::core::ffi::c_int * FRACUNIT * 2 as ::core::ffi::c_int
             >> MAPBLOCKSHIFT;
-        yh = g.p_enemy.viletryy as ::core::ffi::c_int - bmaporgy as ::core::ffi::c_int
+        yh = g.p_enemy.viletryy as ::core::ffi::c_int - g.p_setup.bmaporgy as ::core::ffi::c_int
             + 32 as ::core::ffi::c_int * FRACUNIT * 2 as ::core::ffi::c_int
             >> MAPBLOCKSHIFT;
         g.p_enemy.vileobj = actor;

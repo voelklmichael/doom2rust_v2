@@ -14,7 +14,7 @@ use crate::src::m_random::{M_ClearRandom, P_Random};
 use crate::src::p_map::{P_CheckPosition};
 use crate::src::p_mobj::{P_RemoveMobj, P_SpawnMobj, P_SpawnPlayer};
 use crate::src::p_saveg::{P_ArchivePlayers, P_ArchiveSpecials, P_ArchiveThinkers, P_ArchiveWorld, P_ReadSaveGameEOF, P_ReadSaveGameHeader, P_SaveGameFile, P_TempSaveGameFile, P_UnArchivePlayers, P_UnArchiveSpecials, P_UnArchiveThinkers, P_UnArchiveWorld, P_WriteSaveGameEOF, P_WriteSaveGameHeader};
-use crate::src::p_setup::{P_SetupLevel, playerstarts};
+use crate::src::p_setup::{P_SetupLevel};
 use crate::src::p_tick::{P_Ticker};
 use crate::src::r_data::{R_FlatNumForName, R_TextureNumForName};
 use crate::src::r_draw::{R_FillBackScreen};
@@ -823,7 +823,7 @@ pub unsafe fn G_DeathMatchSpawnPlayer(g: &mut GameState, mut playernum: ::core::
         j += 1;
     }
     P_SpawnPlayer(g, 
-        (&raw mut playerstarts as *mut mapthing_t).offset(playernum as isize) as *mut mapthing_t,
+        (g.p_setup.playerstarts.as_ptr() as *mut mapthing_t).offset(playernum as isize) as *mut mapthing_t,
     );
 }
 pub unsafe fn G_DoReborn(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
@@ -838,12 +838,12 @@ pub unsafe fn G_DoReborn(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
         }
         if G_CheckSpot(g, 
             playernum,
-            (&raw mut playerstarts as *mut mapthing_t).offset(playernum as isize)
+            (g.p_setup.playerstarts.as_ptr() as *mut mapthing_t).offset(playernum as isize)
                 as *mut mapthing_t,
         ) != 0
         {
             P_SpawnPlayer(g, 
-                (&raw mut playerstarts as *mut mapthing_t).offset(playernum as isize)
+                (g.p_setup.playerstarts.as_ptr() as *mut mapthing_t).offset(playernum as isize)
                     as *mut mapthing_t,
             );
             return;
@@ -852,23 +852,23 @@ pub unsafe fn G_DoReborn(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
         while i < MAXPLAYERS {
             if G_CheckSpot(g, 
                 playernum,
-                (&raw mut playerstarts as *mut mapthing_t).offset(i as isize) as *mut mapthing_t,
+                (g.p_setup.playerstarts.as_ptr() as *mut mapthing_t).offset(i as isize) as *mut mapthing_t,
             ) != 0
             {
-                playerstarts[i as usize].type_0 =
+                g.p_setup.playerstarts[i as usize].type_0 =
                     (playernum + 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
                 P_SpawnPlayer(g, 
-                    (&raw mut playerstarts as *mut mapthing_t).offset(i as isize)
+                    (g.p_setup.playerstarts.as_ptr() as *mut mapthing_t).offset(i as isize)
                         as *mut mapthing_t,
                 );
-                playerstarts[i as usize].type_0 =
+                g.p_setup.playerstarts[i as usize].type_0 =
                     (i + 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
                 return;
             }
             i += 1;
         }
         P_SpawnPlayer(g, 
-            (&raw mut playerstarts as *mut mapthing_t).offset(playernum as isize)
+            (g.p_setup.playerstarts.as_ptr() as *mut mapthing_t).offset(playernum as isize)
                 as *mut mapthing_t,
         );
     };

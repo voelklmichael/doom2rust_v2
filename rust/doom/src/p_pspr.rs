@@ -376,19 +376,17 @@ pub unsafe extern "C" fn A_FirePlasma(g: &mut GameState, player: PlayerRef, psp:
     P_SpawnPlayerMissile(g, player.get(&g.g_game).mo, MT_PLASMA);
 }
 #[no_mangle]
-pub static mut bulletslope: fixed_t = 0;
-#[no_mangle]
 pub unsafe extern "C" fn P_BulletSlope(g: &mut GameState, mo: MobjRef) {
     let mut an: angle_t = 0;
     an = g.p_tick.mobj(mo).angle;
-    bulletslope = P_AimLineAttack(g, mo, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
+    g.p_pspr.bulletslope = P_AimLineAttack(g, mo, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
     if !g.p_tick.alive(g.p_map.linetarget) {
         an = an.wrapping_add(((1 as ::core::ffi::c_int) << 26 as ::core::ffi::c_int) as angle_t);
-        bulletslope = P_AimLineAttack(g, mo, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
+        g.p_pspr.bulletslope = P_AimLineAttack(g, mo, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
         if !g.p_tick.alive(g.p_map.linetarget) {
             an =
                 an.wrapping_sub(((2 as ::core::ffi::c_int) << 26 as ::core::ffi::c_int) as angle_t);
-            bulletslope = P_AimLineAttack(g, mo, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
+            g.p_pspr.bulletslope = P_AimLineAttack(g, mo, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
         }
     }
 }
@@ -403,7 +401,7 @@ pub unsafe extern "C" fn P_GunShot(g: &mut GameState, mo: MobjRef, mut accurate:
         angle =
             angle.wrapping_add((P_Random(g) - P_Random(g) << 18 as ::core::ffi::c_int) as angle_t);
     }
-    P_LineAttack(g, mo, angle, MISSILERANGE, bulletslope, damage);
+    P_LineAttack(g, mo, angle, MISSILERANGE, g.p_pspr.bulletslope, damage);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_FirePistol(g: &mut GameState, player: PlayerRef, psp: usize) {
@@ -466,7 +464,7 @@ pub unsafe extern "C" fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, ps
         angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle;
         angle =
             angle.wrapping_add((P_Random(g) - P_Random(g) << 19 as ::core::ffi::c_int) as angle_t);
-        { let __a0 = player.get(&g.g_game).mo; let __a3 = bulletslope
+        { let __a0 = player.get(&g.g_game).mo; let __a3 = g.p_pspr.bulletslope
                 + ((P_Random(g) as fixed_t - P_Random(g) as fixed_t) << 5 as ::core::ffi::c_int); P_LineAttack(g, __a0, angle, MISSILERANGE, __a3, damage); };
         i += 1;
     }
@@ -582,10 +580,12 @@ pub unsafe extern "C" fn P_MovePsprites(g: &mut GameState, player: PlayerRef) {
 pub struct PPsprState {
     pub swingx: fixed_t,
     pub swingy: fixed_t,
+    pub bulletslope: fixed_t,
 }
 impl PPsprState {
     pub const fn new() -> Self {
         Self {
+            bulletslope: 0,
             swingx: 0,
             swingy: 0,
         }

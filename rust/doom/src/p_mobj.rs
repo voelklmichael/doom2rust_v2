@@ -8,7 +8,7 @@ use crate::src::m_random::{P_Random};
 use crate::src::p_map::{P_AimLineAttack, P_CheckPosition, P_SlideMove, P_TryMove};
 use crate::src::p_maputl::{P_AproxDistance, P_SetThingPosition, P_UnsetThingPosition};
 use crate::src::p_pspr::{P_SetupPsprites};
-use crate::src::p_setup::{playerstarts};
+
 use crate::src::p_tick::{P_AddThinker, P_NewMobj};
 use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::src::s_sound::{SoundOrigin, S_StartSound, S_StopSound};
@@ -514,7 +514,7 @@ pub unsafe extern "C" fn P_SpawnMapThing(g: &mut GameState, mut mthing: *mut map
         return;
     }
     if (*mthing).type_0 as ::core::ffi::c_int <= 4 as ::core::ffi::c_int {
-        playerstarts[((*mthing).type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int) as usize] =
+        g.p_setup.playerstarts[((*mthing).type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int) as usize] =
             *mthing;
         if g.g_game.deathmatch == 0 {
             P_SpawnPlayer(g, mthing);

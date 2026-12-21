@@ -3,8 +3,8 @@ use crate::src::p_setup::PSetupState;
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::p_pspr::{bulletslope};
-use crate::src::p_setup::{bmapheight, bmaporgx, bmaporgy, bmapwidth, playerstarts};
+
+
 use crate::src::r_main::{R_PointInSubsector};
 use crate::src::game::{GameState};
 #[no_mangle]
@@ -162,38 +162,30 @@ pub unsafe extern "C" fn P_InterceptVector(
     return frac;
 }
 #[no_mangle]
-pub static mut opentop: fixed_t = 0;
-#[no_mangle]
-pub static mut openbottom: fixed_t = 0;
-#[no_mangle]
-pub static mut openrange: fixed_t = 0;
-#[no_mangle]
-pub static mut lowfloor: fixed_t = 0;
-#[no_mangle]
 pub unsafe extern "C" fn P_LineOpening(g: &mut GameState, mut linedef: *mut line_t) {
     let mut front: SectorRef = SectorRef::NONE;
     let mut back: SectorRef = SectorRef::NONE;
     if (*linedef).sidenum[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int
         == -(1 as ::core::ffi::c_int)
     {
-        openrange = 0 as ::core::ffi::c_int as fixed_t;
+        g.p_maputl.openrange = 0 as ::core::ffi::c_int as fixed_t;
         return;
     }
     front = (*linedef).frontsector;
     back = (*linedef).backsector;
     if front.get(&g.p_setup).ceilingheight < back.get(&g.p_setup).ceilingheight {
-        opentop = front.get(&g.p_setup).ceilingheight;
+        g.p_maputl.opentop = front.get(&g.p_setup).ceilingheight;
     } else {
-        opentop = back.get(&g.p_setup).ceilingheight;
+        g.p_maputl.opentop = back.get(&g.p_setup).ceilingheight;
     }
     if front.get(&g.p_setup).floorheight > back.get(&g.p_setup).floorheight {
-        openbottom = front.get(&g.p_setup).floorheight;
-        lowfloor = back.get(&g.p_setup).floorheight;
+        g.p_maputl.openbottom = front.get(&g.p_setup).floorheight;
+        g.p_maputl.lowfloor = back.get(&g.p_setup).floorheight;
     } else {
-        openbottom = back.get(&g.p_setup).floorheight;
-        lowfloor = front.get(&g.p_setup).floorheight;
+        g.p_maputl.openbottom = back.get(&g.p_setup).floorheight;
+        g.p_maputl.lowfloor = front.get(&g.p_setup).floorheight;
     }
-    openrange = opentop - openbottom;
+    g.p_maputl.openrange = g.p_maputl.opentop - g.p_maputl.openbottom;
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
@@ -216,14 +208,14 @@ pub unsafe extern "C" fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef)
         if !!g.p_tick.alive(g.p_tick.mobj(thing).bprev) {
             g.p_tick.mobj_mut(g.p_tick.mobj(thing).bprev).bnext = g.p_tick.mobj(thing).bnext;
         } else {
-            blockx = (g.p_tick.mobj(thing).x - bmaporgx >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
-            blocky = (g.p_tick.mobj(thing).y - bmaporgy >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
+            blockx = (g.p_tick.mobj(thing).x - g.p_setup.bmaporgx >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
+            blocky = (g.p_tick.mobj(thing).y - g.p_setup.bmaporgy >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
             if blockx >= 0 as ::core::ffi::c_int
-                && blockx < bmapwidth
+                && blockx < g.p_setup.bmapwidth
                 && blocky >= 0 as ::core::ffi::c_int
-                && blocky < bmapheight
+                && blocky < g.p_setup.bmapheight
             {
-                g.p_setup.blocklinks[(blocky * bmapwidth + blockx) as usize] = g.p_tick.mobj(thing).bnext;
+                g.p_setup.blocklinks[(blocky * g.p_setup.bmapwidth + blockx) as usize] = g.p_tick.mobj(thing).bnext;
             }
         }
     }
@@ -247,14 +239,14 @@ pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
         sec.get_mut(&mut g.p_setup).thinglist = thing;
     }
     if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP as ::core::ffi::c_int == 0 {
-        blockx = (g.p_tick.mobj(thing).x - bmaporgx >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
-        blocky = (g.p_tick.mobj(thing).y - bmaporgy >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
+        blockx = (g.p_tick.mobj(thing).x - g.p_setup.bmaporgx >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
+        blocky = (g.p_tick.mobj(thing).y - g.p_setup.bmaporgy >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
         if blockx >= 0 as ::core::ffi::c_int
-            && blockx < bmapwidth
+            && blockx < g.p_setup.bmapwidth
             && blocky >= 0 as ::core::ffi::c_int
-            && blocky < bmapheight
+            && blocky < g.p_setup.bmapheight
         {
-            let idx = (blocky * bmapwidth + blockx) as usize;
+            let idx = (blocky * g.p_setup.bmapwidth + blockx) as usize;
             let head = g.p_setup.blocklinks[idx].ptr(&g.p_tick);
             g.p_tick.mobj_mut(thing).bprev = MobjRef::NONE;
             g.p_tick.mobj_mut(thing).bnext = g.p_setup.blocklinks[idx];
@@ -279,12 +271,12 @@ pub unsafe extern "C" fn P_BlockLinesIterator(g: &mut GameState,
     let mut ld: LineRef = LineRef::NONE;
     if x < 0 as ::core::ffi::c_int
         || y < 0 as ::core::ffi::c_int
-        || x >= bmapwidth
-        || y >= bmapheight
+        || x >= g.p_setup.bmapwidth
+        || y >= g.p_setup.bmapheight
     {
         return true_0 as boolean;
     }
-    offset = y * bmapwidth + x;
+    offset = y * g.p_setup.bmapwidth + x;
     offset = *g.p_setup.blockmap.offset(offset as isize) as ::core::ffi::c_int;
     list = g.p_setup.blockmaplump.offset(offset as isize);
     while *list as ::core::ffi::c_int != -(1 as ::core::ffi::c_int) {
@@ -308,12 +300,12 @@ pub unsafe extern "C" fn P_BlockThingsIterator(g: &mut GameState,
     let mut mobj: MobjRef = MobjRef::NONE;
     if x < 0 as ::core::ffi::c_int
         || y < 0 as ::core::ffi::c_int
-        || x >= bmapwidth
-        || y >= bmapheight
+        || x >= g.p_setup.bmapwidth
+        || y >= g.p_setup.bmapheight
     {
         return true_0 as boolean;
     }
-    mobj = g.p_setup.blocklinks[(y * bmapwidth + x) as usize];
+    mobj = g.p_setup.blocklinks[(y * g.p_setup.bmapwidth + x) as usize];
     while !mobj.is_none() {
         if func.expect("non-null function pointer")(g, mobj) == 0 {
             return false_0 as boolean;
@@ -358,8 +350,8 @@ pub unsafe extern "C" fn PIT_AddLineIntercepts(g: &mut GameState, mut ld: *mut l
     (*g.p_maputl.intercept_p).frac = frac;
     (*g.p_maputl.intercept_p).isaline = true_0 as boolean;
     (*g.p_maputl.intercept_p).d.line = ld;
-    InterceptsOverrun(
-        g.p_maputl.intercept_p.offset_from(&raw mut g.p_maputl.intercepts as *mut intercept_t) as ::core::ffi::c_long
+    InterceptsOverrun(g, 
+        g.p_maputl.intercept_p.offset_from(g.p_maputl.intercepts.as_ptr() as *mut intercept_t) as ::core::ffi::c_long
             as ::core::ffi::c_int,
         g.p_maputl.intercept_p,
     );
@@ -411,8 +403,8 @@ pub unsafe extern "C" fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRe
     (*g.p_maputl.intercept_p).frac = frac;
     (*g.p_maputl.intercept_p).isaline = false_0 as boolean;
     (*g.p_maputl.intercept_p).d.thing = thing;
-    InterceptsOverrun(
-        g.p_maputl.intercept_p.offset_from(&raw mut g.p_maputl.intercepts as *mut intercept_t) as ::core::ffi::c_long
+    InterceptsOverrun(g, 
+        g.p_maputl.intercept_p.offset_from(g.p_maputl.intercepts.as_ptr() as *mut intercept_t) as ::core::ffi::c_long
             as ::core::ffi::c_int,
         g.p_maputl.intercept_p,
     );
@@ -428,7 +420,7 @@ pub unsafe extern "C" fn P_TraverseIntercepts(g: &mut GameState,
     let mut dist: fixed_t = 0;
     let mut scan: *mut intercept_t = ::core::ptr::null_mut::<intercept_t>();
     let mut in_0: *mut intercept_t = ::core::ptr::null_mut::<intercept_t>();
-    count = g.p_maputl.intercept_p.offset_from(&raw mut g.p_maputl.intercepts as *mut intercept_t) as ::core::ffi::c_long
+    count = g.p_maputl.intercept_p.offset_from(g.p_maputl.intercepts.as_ptr() as *mut intercept_t) as ::core::ffi::c_long
         as ::core::ffi::c_int;
     in_0 = ::core::ptr::null_mut::<intercept_t>();
     loop {
@@ -456,160 +448,70 @@ pub unsafe extern "C" fn P_TraverseIntercepts(g: &mut GameState,
     }
     return true_0 as boolean;
 }
-static mut intercepts_overrun: [intercepts_overrun_t; 23] = unsafe {
-    [
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: NULL,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: NULL,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: NULL,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: &raw const lowfloor as *mut fixed_t as *mut ::core::ffi::c_void,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: &raw const openbottom as *mut fixed_t as *mut ::core::ffi::c_void,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: &raw const opentop as *mut fixed_t as *mut ::core::ffi::c_void,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: &raw const openrange as *mut fixed_t as *mut ::core::ffi::c_void,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: NULL,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 120 as ::core::ffi::c_int,
-            addr: NULL,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 8 as ::core::ffi::c_int,
-            addr: NULL,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: &raw const bulletslope as *mut fixed_t as *mut ::core::ffi::c_void,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: NULL,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: NULL,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: NULL,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 40 as ::core::ffi::c_int,
-            addr: &raw const playerstarts as *mut [mapthing_t; 4] as *mut ::core::ffi::c_void,
-            int16_array: true_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: NULL,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: &raw const bmapwidth as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: NULL,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: &raw const bmaporgx as *mut fixed_t as *mut ::core::ffi::c_void,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: &raw const bmaporgy as *mut fixed_t as *mut ::core::ffi::c_void,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: NULL,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 4 as ::core::ffi::c_int,
-            addr: &raw const bmapheight as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void,
-            int16_array: false_0 as boolean,
-        },
-        intercepts_overrun_t {
-            len: 0 as ::core::ffi::c_int,
-            addr: NULL,
-            int16_array: false_0 as boolean,
-        },
-    ]
-};
-unsafe extern "C" fn InterceptsMemoryOverrun(
-    mut location: ::core::ffi::c_int,
-    mut value: ::core::ffi::c_int,
-) {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut offset: ::core::ffi::c_int = 0;
-    let mut index: ::core::ffi::c_int = 0;
-    let mut addr: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
-    i = 0 as ::core::ffi::c_int;
-    offset = 0 as ::core::ffi::c_int;
-    while intercepts_overrun[i as usize].len != 0 as ::core::ffi::c_int {
-        if offset + intercepts_overrun[i as usize].len > location {
-            addr = intercepts_overrun[i as usize].addr;
-            if !addr.is_null() {
-                if intercepts_overrun[i as usize].int16_array != 0 {
-                    index = (location - offset) / 2 as ::core::ffi::c_int;
-                    *(addr as *mut ::core::ffi::c_short).offset(index as isize) =
-                        (value & 0xffff as ::core::ffi::c_int) as ::core::ffi::c_short;
-                    *(addr as *mut ::core::ffi::c_short)
-                        .offset((index + 1 as ::core::ffi::c_int) as isize) =
-                        (value >> 16 as ::core::ffi::c_int & 0xffff as ::core::ffi::c_int)
-                            as ::core::ffi::c_short;
-                } else {
-                    index = (location - offset) / 4 as ::core::ffi::c_int;
-                    *(addr as *mut ::core::ffi::c_int).offset(index as isize) = value;
+#[derive(Copy, Clone)]
+enum Ovr { None, LowFloor, OpenBottom, OpenTop, OpenRange, BulletSlope, PlayerStarts, BmapWidth, BmapOrgX, BmapOrgY, BmapHeight }
+/// Memory that follows `intercepts[]` in vanilla's data segment: (length in bytes, variable) pairs.
+const INTERCEPTS_OVERRUN: [(i32, Ovr); 23] = [
+    (4, Ovr::None),
+    (4, Ovr::None),
+    (4, Ovr::None),
+    (4, Ovr::LowFloor),
+    (4, Ovr::OpenBottom),
+    (4, Ovr::OpenTop),
+    (4, Ovr::OpenRange),
+    (4, Ovr::None),
+    (120, Ovr::None),
+    (8, Ovr::None),
+    (4, Ovr::BulletSlope),
+    (4, Ovr::None),
+    (4, Ovr::None),
+    (4, Ovr::None),
+    (40, Ovr::PlayerStarts),
+    (4, Ovr::None),
+    (4, Ovr::BmapWidth),
+    (4, Ovr::None),
+    (4, Ovr::BmapOrgX),
+    (4, Ovr::BmapOrgY),
+    (4, Ovr::None),
+    (4, Ovr::BmapHeight),
+    (0, Ovr::None),
+];
+fn InterceptsMemoryOverrun(g: &mut GameState, location: ::core::ffi::c_int, value: ::core::ffi::c_int) {
+    let mut i = 0usize;
+    let mut offset = 0;
+    while INTERCEPTS_OVERRUN[i].0 != 0 {
+        let (len, t) = INTERCEPTS_OVERRUN[i];
+        if offset + len > location {
+            match t {
+                Ovr::None => {}
+                Ovr::LowFloor => g.p_maputl.lowfloor = value,
+                Ovr::OpenBottom => g.p_maputl.openbottom = value,
+                Ovr::OpenTop => g.p_maputl.opentop = value,
+                Ovr::OpenRange => g.p_maputl.openrange = value,
+                Ovr::BulletSlope => g.p_pspr.bulletslope = value,
+                Ovr::BmapWidth => g.p_setup.bmapwidth = value,
+                Ovr::BmapOrgX => g.p_setup.bmaporgx = value,
+                Ovr::BmapOrgY => g.p_setup.bmaporgy = value,
+                Ovr::BmapHeight => g.p_setup.bmapheight = value,
+                Ovr::PlayerStarts => {
+                    let index = ((location - offset) / 2) as usize;
+                    let set = |g: &mut GameState, k: usize, v: i16| {
+                        if let Some(p) = g.p_setup.playerstarts.get_mut(k / 5) {
+                            match k % 5 { 0 => p.x = v, 1 => p.y = v, 2 => p.angle = v, 3 => p.type_0 = v, _ => p.options = v }
+                        }
+                    };
+                    set(g, index, (value & 0xffff) as i16);
+                    set(g, index + 1, ((value >> 16) & 0xffff) as i16);
                 }
             }
             break;
         } else {
-            offset += intercepts_overrun[i as usize].len;
+            offset += len;
             i += 1;
         }
     }
 }
-unsafe extern "C" fn InterceptsOverrun(
+unsafe extern "C" fn InterceptsOverrun(g: &mut GameState,
     mut num_intercepts: ::core::ffi::c_int,
     mut intercept: *mut intercept_t,
 ) {
@@ -619,12 +521,12 @@ unsafe extern "C" fn InterceptsOverrun(
     }
     location = (num_intercepts - MAXINTERCEPTS_ORIGINAL - 1 as ::core::ffi::c_int)
         * 12 as ::core::ffi::c_int;
-    InterceptsMemoryOverrun(location, (*intercept).frac as ::core::ffi::c_int);
-    InterceptsMemoryOverrun(
+    InterceptsMemoryOverrun(g, location, (*intercept).frac as ::core::ffi::c_int);
+    InterceptsMemoryOverrun(g,
         location + 4 as ::core::ffi::c_int,
         (*intercept).isaline as ::core::ffi::c_int,
     );
-    InterceptsMemoryOverrun(
+    InterceptsMemoryOverrun(g,
         location + 8 as ::core::ffi::c_int,
         (*intercept).d.thing .0 as ::core::ffi::c_int,
     );
@@ -655,13 +557,13 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
     g.p_maputl.earlyout = (flags & PT_EARLYOUT) as boolean;
     g.r_main.validcount += 1;
     g.p_maputl.intercept_p = &raw mut g.p_maputl.intercepts as *mut intercept_t;
-    if x1 as ::core::ffi::c_int - bmaporgx as ::core::ffi::c_int
+    if x1 as ::core::ffi::c_int - g.p_setup.bmaporgx as ::core::ffi::c_int
         & MAPBLOCKSIZE - 1 as ::core::ffi::c_int
         == 0 as ::core::ffi::c_int
     {
         x1 += FRACUNIT;
     }
-    if y1 as ::core::ffi::c_int - bmaporgy as ::core::ffi::c_int
+    if y1 as ::core::ffi::c_int - g.p_setup.bmaporgy as ::core::ffi::c_int
         & MAPBLOCKSIZE - 1 as ::core::ffi::c_int
         == 0 as ::core::ffi::c_int
     {
@@ -671,12 +573,12 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
     g.p_maputl.trace.y = y1;
     g.p_maputl.trace.dx = x2 - x1;
     g.p_maputl.trace.dy = y2 - y1;
-    x1 -= bmaporgx;
-    y1 -= bmaporgy;
+    x1 -= g.p_setup.bmaporgx;
+    y1 -= g.p_setup.bmaporgy;
     xt1 = x1 >> MAPBLOCKSHIFT;
     yt1 = y1 >> MAPBLOCKSHIFT;
-    x2 -= bmaporgx;
-    y2 -= bmaporgy;
+    x2 -= g.p_setup.bmaporgx;
+    y2 -= g.p_setup.bmaporgy;
     xt2 = x2 >> MAPBLOCKSHIFT;
     yt2 = y2 >> MAPBLOCKSHIFT;
     if xt2 > xt1 {
@@ -770,10 +672,18 @@ pub struct PMaputlState {
     pub trace: divline_t,
     pub earlyout: boolean,
     pub ptflags: ::core::ffi::c_int,
+    pub opentop: fixed_t,
+    pub openbottom: fixed_t,
+    pub openrange: fixed_t,
+    pub lowfloor: fixed_t,
 }
 impl PMaputlState {
     pub const fn new() -> Self {
         Self {
+            opentop: 0,
+            openbottom: 0,
+            openrange: 0,
+            lowfloor: 0,
             intercepts: [intercept_t {
     frac: 0,
     isaline: 0,

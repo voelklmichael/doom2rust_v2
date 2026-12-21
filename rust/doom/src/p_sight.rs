@@ -117,27 +117,27 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
                         && front.get(&g.p_setup).ceilingheight == back.get(&g.p_setup).ceilingheight)
                     {
                         if front.get(&g.p_setup).ceilingheight < back.get(&g.p_setup).ceilingheight {
-                            opentop = front.get(&g.p_setup).ceilingheight;
+                            g.p_maputl.opentop = front.get(&g.p_setup).ceilingheight;
                         } else {
-                            opentop = back.get(&g.p_setup).ceilingheight;
+                            g.p_maputl.opentop = back.get(&g.p_setup).ceilingheight;
                         }
                         if front.get(&g.p_setup).floorheight > back.get(&g.p_setup).floorheight {
-                            openbottom = front.get(&g.p_setup).floorheight;
+                            g.p_maputl.openbottom = front.get(&g.p_setup).floorheight;
                         } else {
-                            openbottom = back.get(&g.p_setup).floorheight;
+                            g.p_maputl.openbottom = back.get(&g.p_setup).floorheight;
                         }
-                        if openbottom >= opentop {
+                        if g.p_maputl.openbottom >= g.p_maputl.opentop {
                             return false_0 as boolean;
                         }
                         frac = P_InterceptVector2(&raw mut g.p_sight.strace, &raw mut divl);
                         if front.get(&g.p_setup).floorheight != back.get(&g.p_setup).floorheight {
-                            slope = FixedDiv(openbottom - g.p_sight.sightzstart, frac);
+                            slope = FixedDiv(g.p_maputl.openbottom - g.p_sight.sightzstart, frac);
                             if slope > g.p_sight.bottomslope {
                                 g.p_sight.bottomslope = slope;
                             }
                         }
                         if front.get(&g.p_setup).ceilingheight != back.get(&g.p_setup).ceilingheight {
-                            slope = FixedDiv(opentop - g.p_sight.sightzstart, frac);
+                            slope = FixedDiv(g.p_maputl.opentop - g.p_sight.sightzstart, frac);
                             if slope < g.p_sight.topslope {
                                 g.p_sight.topslope = slope;
                             }

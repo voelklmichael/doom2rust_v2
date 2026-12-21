@@ -4,7 +4,7 @@ use crate::types::*;
 use crate::src::m_cheat::{cht_CheckCheat};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 
-use crate::src::p_setup::{bmaporgx, bmaporgy};
+
 use crate::src::st_stuff::{ST_Responder};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect};
 use crate::src::w_wad::{W_CacheLumpName, W_ReleaseLumpName};
@@ -673,11 +673,11 @@ pub unsafe fn AM_drawGrid(g: &mut GameState, mut color: ::core::ffi::c_int) {
         b: mpoint_t { x: 0, y: 0 },
     };
     start = g.am_map.m_x;
-    if (start as ::core::ffi::c_int - bmaporgx as ::core::ffi::c_int) % (MAPBLOCKUNITS << FRACBITS)
+    if (start as ::core::ffi::c_int - g.p_setup.bmaporgx as ::core::ffi::c_int) % (MAPBLOCKUNITS << FRACBITS)
         != 0
     {
         start += (MAPBLOCKUNITS << FRACBITS)
-            - (start as ::core::ffi::c_int - bmaporgx as ::core::ffi::c_int)
+            - (start as ::core::ffi::c_int - g.p_setup.bmaporgx as ::core::ffi::c_int)
                 % (MAPBLOCKUNITS << FRACBITS);
     }
     end = g.am_map.m_x + g.am_map.m_w;
@@ -691,11 +691,11 @@ pub unsafe fn AM_drawGrid(g: &mut GameState, mut color: ::core::ffi::c_int) {
         x += MAPBLOCKUNITS << FRACBITS;
     }
     start = g.am_map.m_y;
-    if (start as ::core::ffi::c_int - bmaporgy as ::core::ffi::c_int) % (MAPBLOCKUNITS << FRACBITS)
+    if (start as ::core::ffi::c_int - g.p_setup.bmaporgy as ::core::ffi::c_int) % (MAPBLOCKUNITS << FRACBITS)
         != 0
     {
         start += (MAPBLOCKUNITS << FRACBITS)
-            - (start as ::core::ffi::c_int - bmaporgy as ::core::ffi::c_int)
+            - (start as ::core::ffi::c_int - g.p_setup.bmaporgy as ::core::ffi::c_int)
                 % (MAPBLOCKUNITS << FRACBITS);
     }
     end = g.am_map.m_y + g.am_map.m_h;

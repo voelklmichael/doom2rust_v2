@@ -16,22 +16,6 @@ use crate::src::s_sound::{S_Start};
 use crate::src::w_wad::{W_GetNumForName, W_LumpLength, W_LumpVec};
 use crate::src::z_zone::{Z_FreeTags};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub static mut bmapwidth: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut bmapheight: ::core::ffi::c_int = 0;
-#[no_mangle]
-pub static mut bmaporgx: fixed_t = 0;
-#[no_mangle]
-pub static mut bmaporgy: fixed_t = 0;
-#[no_mangle]
-pub static mut playerstarts: [mapthing_t; 4] = [mapthing_t {
-    x: 0,
-    y: 0,
-    angle: 0,
-    type_0: 0,
-    options: 0,
-}; 4];
 /// Zero-initialised, 16 byte aligned memory owned by the current level (freed one level later, like
 /// the arena of mobjs, since stale pointers may linger briefly).
 unsafe fn level_alloc(g: &mut GameState, bytes: usize) -> *mut u8 {
@@ -490,16 +474,16 @@ pub unsafe extern "C" fn P_LoadBlockMap(g: &mut GameState, mut lump: ::core::ffi
         *g.p_setup.blockmaplump.offset(i as isize) = *g.p_setup.blockmaplump.offset(i as isize);
         i += 1;
     }
-    bmaporgx = ((*g.p_setup.blockmaplump.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
+    g.p_setup.bmaporgx = ((*g.p_setup.blockmaplump.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
         << FRACBITS) as fixed_t;
-    bmaporgy = ((*g.p_setup.blockmaplump.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
+    g.p_setup.bmaporgy = ((*g.p_setup.blockmaplump.offset(1 as ::core::ffi::c_int as isize) as ::core::ffi::c_int)
         << FRACBITS) as fixed_t;
-    bmapwidth = *g.p_setup.blockmaplump.offset(2 as ::core::ffi::c_int as isize) as ::core::ffi::c_int;
-    bmapheight = *g.p_setup.blockmaplump.offset(3 as ::core::ffi::c_int as isize) as ::core::ffi::c_int;
+    g.p_setup.bmapwidth = *g.p_setup.blockmaplump.offset(2 as ::core::ffi::c_int as isize) as ::core::ffi::c_int;
+    g.p_setup.bmapheight = *g.p_setup.blockmaplump.offset(3 as ::core::ffi::c_int as isize) as ::core::ffi::c_int;
     count = (::core::mem::size_of::<*mut mobj_t>() as usize)
-        .wrapping_mul(bmapwidth as usize)
-        .wrapping_mul(bmapheight as usize) as ::core::ffi::c_int;
-    g.p_setup.blocklinks = vec![MobjRef::NONE; (bmapwidth as usize) * (bmapheight as usize)];
+        .wrapping_mul(g.p_setup.bmapwidth as usize)
+        .wrapping_mul(g.p_setup.bmapheight as usize) as ::core::ffi::c_int;
+    g.p_setup.blocklinks = vec![MobjRef::NONE; (g.p_setup.bmapwidth as usize) * (g.p_setup.bmapheight as usize)];
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
@@ -570,17 +554,17 @@ pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
         (*sector).soundorg.y = ((bbox[BOXTOP as ::core::ffi::c_int as usize]
             + bbox[BOXBOTTOM as ::core::ffi::c_int as usize])
             / 2 as ::core::ffi::c_int) as fixed_t;
-        block = bbox[BOXTOP as ::core::ffi::c_int as usize] - bmaporgy as ::core::ffi::c_int
+        block = bbox[BOXTOP as ::core::ffi::c_int as usize] - g.p_setup.bmaporgy as ::core::ffi::c_int
             + 32 as ::core::ffi::c_int * FRACUNIT
             >> MAPBLOCKSHIFT;
-        block = if block >= bmapheight {
-            bmapheight - 1 as ::core::ffi::c_int
+        block = if block >= g.p_setup.bmapheight {
+            g.p_setup.bmapheight - 1 as ::core::ffi::c_int
         } else {
             block
         };
         (*sector).blockbox[BOXTOP as ::core::ffi::c_int as usize] = block;
         block = bbox[BOXBOTTOM as ::core::ffi::c_int as usize]
-            - bmaporgy as ::core::ffi::c_int
+            - g.p_setup.bmaporgy as ::core::ffi::c_int
             - 32 as ::core::ffi::c_int * FRACUNIT
             >> MAPBLOCKSHIFT;
         block = if block < 0 as ::core::ffi::c_int {
@@ -589,17 +573,17 @@ pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
             block
         };
         (*sector).blockbox[BOXBOTTOM as ::core::ffi::c_int as usize] = block;
-        block = bbox[BOXRIGHT as ::core::ffi::c_int as usize] - bmaporgx as ::core::ffi::c_int
+        block = bbox[BOXRIGHT as ::core::ffi::c_int as usize] - g.p_setup.bmaporgx as ::core::ffi::c_int
             + 32 as ::core::ffi::c_int * FRACUNIT
             >> MAPBLOCKSHIFT;
-        block = if block >= bmapwidth {
-            bmapwidth - 1 as ::core::ffi::c_int
+        block = if block >= g.p_setup.bmapwidth {
+            g.p_setup.bmapwidth - 1 as ::core::ffi::c_int
         } else {
             block
         };
         (*sector).blockbox[BOXRIGHT as ::core::ffi::c_int as usize] = block;
         block = bbox[BOXLEFT as ::core::ffi::c_int as usize]
-            - bmaporgx as ::core::ffi::c_int
+            - g.p_setup.bmaporgx as ::core::ffi::c_int
             - 32 as ::core::ffi::c_int * FRACUNIT
             >> MAPBLOCKSHIFT;
         block = if block < 0 as ::core::ffi::c_int {
@@ -761,10 +745,26 @@ pub struct PSetupState {
     pub deathmatchstarts: [mapthing_t; 10],
     pub deathmatch_p: *mut mapthing_t,
     pub lines: Vec<line_t>,
+    pub bmapwidth: ::core::ffi::c_int,
+    pub bmapheight: ::core::ffi::c_int,
+    pub bmaporgx: fixed_t,
+    pub bmaporgy: fixed_t,
+    pub playerstarts: [mapthing_t; 4],
 }
 impl PSetupState {
     pub const fn new() -> Self {
         Self {
+            bmapwidth: 0,
+            bmapheight: 0,
+            bmaporgx: 0,
+            bmaporgy: 0,
+            playerstarts: [mapthing_t {
+    x: 0,
+    y: 0,
+    angle: 0,
+    type_0: 0,
+    options: 0,
+}; 4],
             level_mem: Vec::new(),
             prev_level_mem: Vec::new(),
             numvertexes: 0,
