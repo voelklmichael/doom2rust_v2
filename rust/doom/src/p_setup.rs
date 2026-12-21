@@ -540,12 +540,12 @@ pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
     sector = (g.p_setup.sectors.as_ptr() as *mut sector_t);
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
-        M_ClearBox(&raw mut bbox as *mut fixed_t);
+        M_ClearBox(&mut bbox);
         j = 0 as ::core::ffi::c_int;
         while j < (*sector).linecount {
             li = g.p_setup.sector_lines[i as usize][j as usize].ptr(&g.p_setup);
-            M_AddToBox(&raw mut bbox as *mut fixed_t, (*(*li).v1.ptr(&g.p_setup)).x, (*(*li).v1.ptr(&g.p_setup)).y);
-            M_AddToBox(&raw mut bbox as *mut fixed_t, (*(*li).v2.ptr(&g.p_setup)).x, (*(*li).v2.ptr(&g.p_setup)).y);
+            M_AddToBox(&mut bbox, (*(*li).v1.ptr(&g.p_setup)).x, (*(*li).v1.ptr(&g.p_setup)).y);
+            M_AddToBox(&mut bbox, (*(*li).v2.ptr(&g.p_setup)).x, (*(*li).v2.ptr(&g.p_setup)).y);
             j += 1;
         }
         (*sector).soundorg.x = ((bbox[BOXRIGHT as ::core::ffi::c_int as usize]
