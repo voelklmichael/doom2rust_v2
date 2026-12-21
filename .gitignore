@@ -1,2 +1,3 @@
 .oracle-full-stamp
 .claude/worktrees/
+__pycache__/
