@@ -658,21 +658,21 @@ pub unsafe extern "C" fn P_UnArchivePlayers(g: &mut GameState) {
 pub unsafe extern "C" fn P_ArchiveWorld(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
-    let mut sec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
+    let mut sec: SectorRef = SectorRef::NONE;
     let mut li: *mut line_t = ::core::ptr::null_mut::<line_t>();
     let mut si: *mut side_t = ::core::ptr::null_mut::<side_t>();
     i = 0 as ::core::ffi::c_int;
-    sec = g.p_setup.sectors.as_mut_ptr();
+    sec = SectorRef(0);
     while i < g.p_setup.numsectors {
-        saveg_write16(g, ((*sec).floorheight >> FRACBITS) as ::core::ffi::c_short);
-        saveg_write16(g, ((*sec).ceilingheight >> FRACBITS) as ::core::ffi::c_short);
-        saveg_write16(g, (*sec).floorpic);
-        saveg_write16(g, (*sec).ceilingpic);
-        saveg_write16(g, (*sec).lightlevel);
-        saveg_write16(g, (*sec).special);
-        saveg_write16(g, (*sec).tag);
+        saveg_write16(g, (sec.get(&g.p_setup).floorheight >> FRACBITS) as ::core::ffi::c_short);
+        saveg_write16(g, (sec.get(&g.p_setup).ceilingheight >> FRACBITS) as ::core::ffi::c_short);
+        saveg_write16(g, sec.get(&g.p_setup).floorpic);
+        saveg_write16(g, sec.get(&g.p_setup).ceilingpic);
+        saveg_write16(g, sec.get(&g.p_setup).lightlevel);
+        saveg_write16(g, sec.get(&g.p_setup).special);
+        saveg_write16(g, sec.get(&g.p_setup).tag);
         i += 1;
-        sec = sec.offset(1);
+        sec = SectorRef(sec.0 + 1);
     }
     i = 0 as ::core::ffi::c_int;
     li = g.p_setup.lines;
@@ -703,23 +703,23 @@ pub unsafe extern "C" fn P_ArchiveWorld(g: &mut GameState) {
 pub unsafe extern "C" fn P_UnArchiveWorld(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
-    let mut sec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
+    let mut sec: SectorRef = SectorRef::NONE;
     let mut li: *mut line_t = ::core::ptr::null_mut::<line_t>();
     let mut si: *mut side_t = ::core::ptr::null_mut::<side_t>();
     i = 0 as ::core::ffi::c_int;
-    sec = g.p_setup.sectors.as_mut_ptr();
+    sec = SectorRef(0);
     while i < g.p_setup.numsectors {
-        (*sec).floorheight = ((saveg_read16(g) as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-        (*sec).ceilingheight = ((saveg_read16(g) as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-        (*sec).floorpic = saveg_read16(g);
-        (*sec).ceilingpic = saveg_read16(g);
-        (*sec).lightlevel = saveg_read16(g);
-        (*sec).special = saveg_read16(g);
-        (*sec).tag = saveg_read16(g);
-        (*sec).specialdata = SpecialRef::NONE;
-        (*sec).soundtarget = MobjRef::NONE;
+        sec.get_mut(&mut g.p_setup).floorheight = ((saveg_read16(g) as ::core::ffi::c_int) << FRACBITS) as fixed_t;
+        sec.get_mut(&mut g.p_setup).ceilingheight = ((saveg_read16(g) as ::core::ffi::c_int) << FRACBITS) as fixed_t;
+        sec.get_mut(&mut g.p_setup).floorpic = saveg_read16(g);
+        sec.get_mut(&mut g.p_setup).ceilingpic = saveg_read16(g);
+        sec.get_mut(&mut g.p_setup).lightlevel = saveg_read16(g);
+        sec.get_mut(&mut g.p_setup).special = saveg_read16(g);
+        sec.get_mut(&mut g.p_setup).tag = saveg_read16(g);
+        sec.get_mut(&mut g.p_setup).specialdata = SpecialRef::NONE;
+        sec.get_mut(&mut g.p_setup).soundtarget = MobjRef::NONE;
         i += 1;
-        sec = sec.offset(1);
+        sec = SectorRef(sec.0 + 1);
     }
     i = 0 as ::core::ffi::c_int;
     li = g.p_setup.lines;
@@ -797,8 +797,8 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
                 (*mobj).tracer = MobjRef::NONE;
                 P_SetThingPosition(g, MobjRef::of(mobj));
                 (*mobj).info = InfoRef::from_index((*mobj).type_0 as i64);
-                (*mobj).floorz = (*(*(*mobj).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).floorheight;
-                (*mobj).ceilingz = (*(*(*mobj).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).ceilingheight;
+                (*mobj).floorz = ((*(*mobj).subsector.ptr(&g.p_setup)).sector).get(&g.p_setup).floorheight;
+                (*mobj).ceilingz = ((*(*mobj).subsector.ptr(&g.p_setup)).sector).get(&g.p_setup).ceilingheight;
                 P_AddThinker(g, &raw mut (*mobj).thinker);
             }
             _ => {
@@ -894,7 +894,7 @@ pub unsafe extern "C" fn P_UnArchiveSpecials(g: &mut GameState) {
                 let running = saveg_read_special_hdr(g);
                 ceiling = P_AddSpecial::<ceiling_t>(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_ceiling_t(g, ceiling);
-                (*(*ceiling).sector.ptr(&g.p_setup)).specialdata = g.p_tick.special_ref(ceiling as *const ::core::ffi::c_void);
+                ((*ceiling).sector).get_mut(&mut g.p_setup).specialdata = g.p_tick.special_ref(ceiling as *const ::core::ffi::c_void);
                 if !running {
                     P_SetStasis(g, ceiling as *const ::core::ffi::c_void, true);
                 }
@@ -905,21 +905,21 @@ pub unsafe extern "C" fn P_UnArchiveSpecials(g: &mut GameState) {
                 let _running = saveg_read_special_hdr(g);
                 door = P_AddSpecial::<vldoor_t>(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_vldoor_t(g, door);
-                (*(*door).sector.ptr(&g.p_setup)).specialdata = g.p_tick.special_ref(door as *const ::core::ffi::c_void);
+                ((*door).sector).get_mut(&mut g.p_setup).specialdata = g.p_tick.special_ref(door as *const ::core::ffi::c_void);
             }
             2 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
                 floor = P_AddSpecial::<floormove_t>(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_floormove_t(g, floor);
-                (*(*floor).sector.ptr(&g.p_setup)).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
+                ((*floor).sector).get_mut(&mut g.p_setup).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
             }
             3 => {
                 saveg_read_pad(g);
                 let running = saveg_read_special_hdr(g);
                 plat = P_AddSpecial::<plat_t>(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_plat_t(g, plat);
-                (*(*plat).sector.ptr(&g.p_setup)).specialdata = g.p_tick.special_ref(plat as *const ::core::ffi::c_void);
+                ((*plat).sector).get_mut(&mut g.p_setup).specialdata = g.p_tick.special_ref(plat as *const ::core::ffi::c_void);
                 if !running {
                     P_SetStasis(g, plat as *const ::core::ffi::c_void, true);
                 }

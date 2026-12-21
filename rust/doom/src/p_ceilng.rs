@@ -12,7 +12,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, mut ceiling: *mut ceil
     match (*ceiling).direction {
         1 => {
             res = T_MovePlane(g, 
-                (*ceiling).sector.ptr(&g.p_setup),
+                (*ceiling).sector,
                 (*ceiling).speed,
                 (*ceiling).topheight,
                 false_0 as boolean,
@@ -59,7 +59,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, mut ceiling: *mut ceil
         }
         -1 => {
             res = T_MovePlane(g, 
-                (*ceiling).sector.ptr(&g.p_setup),
+                (*ceiling).sector,
                 (*ceiling).speed,
                 (*ceiling).bottomheight,
                 (*ceiling).crush,
@@ -133,7 +133,7 @@ pub unsafe extern "C" fn EV_DoCeiling(g: &mut GameState,
 ) -> ::core::ffi::c_int {
     let mut secnum: ::core::ffi::c_int = 0;
     let mut rtn: ::core::ffi::c_int = 0;
-    let mut sec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
+    let mut sec: SectorRef = SectorRef::NONE;
     let mut ceiling: *mut ceiling_t = ::core::ptr::null_mut::<ceiling_t>();
     secnum = -(1 as ::core::ffi::c_int);
     rtn = 0 as ::core::ffi::c_int;
@@ -148,21 +148,21 @@ pub unsafe extern "C" fn EV_DoCeiling(g: &mut GameState,
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = g.p_setup.sectors.as_mut_ptr().offset(secnum as isize) as *mut sector_t;
-        if !(*sec).specialdata.is_none() {
+        sec = SectorRef(secnum as i64);
+        if !sec.get(&g.p_setup).specialdata.is_none() {
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
         ceiling = P_AddSpecial::<ceiling_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-        (*sec).specialdata = g.p_tick.special_ref(ceiling as *const ::core::ffi::c_void);
-        (*ceiling).sector = SectorRef::of(&g.p_setup, sec);
+        sec.get_mut(&mut g.p_setup).specialdata = g.p_tick.special_ref(ceiling as *const ::core::ffi::c_void);
+        (*ceiling).sector = sec;
         (*ceiling).crush = false_0 as boolean;
         let mut current_block_26: u64;
         match type_0 as ::core::ffi::c_uint {
             4 => {
                 (*ceiling).crush = true_0 as boolean;
-                (*ceiling).topheight = (*sec).ceilingheight;
-                (*ceiling).bottomheight = ((*sec).floorheight as ::core::ffi::c_int
+                (*ceiling).topheight = sec.get(&g.p_setup).ceilingheight;
+                (*ceiling).bottomheight = (sec.get(&g.p_setup).floorheight as ::core::ffi::c_int
                     + 8 as ::core::ffi::c_int * FRACUNIT)
                     as fixed_t;
                 (*ceiling).direction = -(1 as ::core::ffi::c_int);
@@ -171,7 +171,7 @@ pub unsafe extern "C" fn EV_DoCeiling(g: &mut GameState,
             }
             5 | 3 => {
                 (*ceiling).crush = true_0 as boolean;
-                (*ceiling).topheight = (*sec).ceilingheight;
+                (*ceiling).topheight = sec.get(&g.p_setup).ceilingheight;
                 current_block_26 = 15397886692596416018;
             }
             2 | 0 => {
@@ -189,7 +189,7 @@ pub unsafe extern "C" fn EV_DoCeiling(g: &mut GameState,
         }
         match current_block_26 {
             15397886692596416018 => {
-                (*ceiling).bottomheight = (*sec).floorheight;
+                (*ceiling).bottomheight = sec.get(&g.p_setup).floorheight;
                 if type_0 as ::core::ffi::c_uint
                     != lowerToFloor as ::core::ffi::c_int as ::core::ffi::c_uint
                 {
@@ -200,7 +200,7 @@ pub unsafe extern "C" fn EV_DoCeiling(g: &mut GameState,
             }
             _ => {}
         }
-        (*ceiling).tag = (*sec).tag as ::core::ffi::c_int;
+        (*ceiling).tag = sec.get(&g.p_setup).tag as ::core::ffi::c_int;
         (*ceiling).type_0 = type_0;
         P_AddActiveCeiling(g, ceiling);
     }
@@ -224,7 +224,7 @@ pub unsafe extern "C" fn P_RemoveActiveCeiling(g: &mut GameState, mut c: *mut ce
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
         if g.p_ceilng.activeceilings[i as usize] == g.p_tick.special_ref(c as *const ::core::ffi::c_void) {
-            (*(*(g.p_tick.special_ptr(g.p_ceilng.activeceilings[i as usize]) as *mut ceiling_t)).sector.ptr(&g.p_setup)).specialdata = SpecialRef::NONE;
+            ((*(g.p_tick.special_ptr(g.p_ceilng.activeceilings[i as usize]) as *mut ceiling_t)).sector).get_mut(&mut g.p_setup).specialdata = SpecialRef::NONE;
             P_RemoveSpecial(g, c as *const ::core::ffi::c_void);
             g.p_ceilng.activeceilings[i as usize] = SpecialRef::NONE;
             break;

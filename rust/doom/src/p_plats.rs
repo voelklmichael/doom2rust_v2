@@ -14,7 +14,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
     match (*plat).status as ::core::ffi::c_uint {
         0 => {
             res = T_MovePlane(g, 
-                (*plat).sector.ptr(&g.p_setup),
+                (*plat).sector,
                 (*plat).speed,
                 (*plat).high,
                 (*plat).crush,
@@ -61,7 +61,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
         }
         1 => {
             res = T_MovePlane(g, 
-                (*plat).sector.ptr(&g.p_setup),
+                (*plat).sector,
                 (*plat).speed,
                 (*plat).low,
                 false_0 as boolean,
@@ -79,7 +79,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
         2 => {
             (*plat).count -= 1;
             if (*plat).count == 0 {
-                if (*(*plat).sector.ptr(&g.p_setup)).floorheight == (*plat).low {
+                if ((*plat).sector).get(&g.p_setup).floorheight == (*plat).low {
                     (*plat).status = up;
                 } else {
                     (*plat).status = down;
@@ -101,7 +101,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
     let mut plat: *mut plat_t = ::core::ptr::null_mut::<plat_t>();
     let mut secnum: ::core::ffi::c_int = 0;
     let mut rtn: ::core::ffi::c_int = 0;
-    let mut sec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
+    let mut sec: SectorRef = SectorRef::NONE;
     secnum = -(1 as ::core::ffi::c_int);
     rtn = 0 as ::core::ffi::c_int;
     match type_0 as ::core::ffi::c_uint {
@@ -115,84 +115,84 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = g.p_setup.sectors.as_mut_ptr().offset(secnum as isize) as *mut sector_t;
-        if !(*sec).specialdata.is_none() {
+        sec = SectorRef(secnum as i64);
+        if !sec.get(&g.p_setup).specialdata.is_none() {
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
         plat = P_AddSpecial::<plat_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
         (*plat).type_0 = type_0;
-        (*plat).sector = SectorRef::of(&g.p_setup, sec);
-        (*(*plat).sector.ptr(&g.p_setup)).specialdata = g.p_tick.special_ref(plat as *const ::core::ffi::c_void);
+        (*plat).sector = sec;
+        ((*plat).sector).get_mut(&mut g.p_setup).specialdata = g.p_tick.special_ref(plat as *const ::core::ffi::c_void);
         (*plat).crush = false_0 as boolean;
         (*plat).tag = (*line).tag as ::core::ffi::c_int;
         match type_0 as ::core::ffi::c_uint {
             3 => {
                 (*plat).speed = (PLATSPEED / 2 as ::core::ffi::c_int) as fixed_t;
-                (*sec).floorpic = (*(*g.p_setup.sides
-                    .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup))
+                sec.get_mut(&mut g.p_setup).floorpic = ((*g.p_setup.sides
+                    .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector).get(&g.p_setup)
                     .floorpic;
                 (*plat).high =
-                    P_FindNextHighestFloor(g, sec, (*sec).floorheight as ::core::ffi::c_int);
+                    P_FindNextHighestFloor(g, sec, sec.get(&g.p_setup).floorheight as ::core::ffi::c_int);
                 (*plat).wait = 0 as ::core::ffi::c_int;
                 (*plat).status = up;
-                (*sec).special = 0 as ::core::ffi::c_short;
-                S_StartSound(g, SoundOrigin::sector(g, sec),
+                sec.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+                S_StartSound(g, SoundOrigin::sector(g, sec.ptr(&g.p_setup)),
                     sfx_stnmov as ::core::ffi::c_int,
                 );
             }
             2 => {
                 (*plat).speed = (PLATSPEED / 2 as ::core::ffi::c_int) as fixed_t;
-                (*sec).floorpic = (*(*g.p_setup.sides
-                    .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup))
+                sec.get_mut(&mut g.p_setup).floorpic = ((*g.p_setup.sides
+                    .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector).get(&g.p_setup)
                     .floorpic;
                 (*plat).high =
-                    ((*sec).floorheight as ::core::ffi::c_int + amount * FRACUNIT) as fixed_t;
+                    (sec.get(&g.p_setup).floorheight as ::core::ffi::c_int + amount * FRACUNIT) as fixed_t;
                 (*plat).wait = 0 as ::core::ffi::c_int;
                 (*plat).status = up;
-                S_StartSound(g, SoundOrigin::sector(g, sec),
+                S_StartSound(g, SoundOrigin::sector(g, sec.ptr(&g.p_setup)),
                     sfx_stnmov as ::core::ffi::c_int,
                 );
             }
             1 => {
                 (*plat).speed = (PLATSPEED * 4 as ::core::ffi::c_int) as fixed_t;
                 (*plat).low = P_FindLowestFloorSurrounding(g, sec);
-                if (*plat).low > (*sec).floorheight {
-                    (*plat).low = (*sec).floorheight;
+                if (*plat).low > sec.get(&g.p_setup).floorheight {
+                    (*plat).low = sec.get(&g.p_setup).floorheight;
                 }
-                (*plat).high = (*sec).floorheight;
+                (*plat).high = sec.get(&g.p_setup).floorheight;
                 (*plat).wait = TICRATE * PLATWAIT;
                 (*plat).status = down;
-                S_StartSound(g, SoundOrigin::sector(g, sec),
+                S_StartSound(g, SoundOrigin::sector(g, sec.ptr(&g.p_setup)),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             }
             4 => {
                 (*plat).speed = (PLATSPEED * 8 as ::core::ffi::c_int) as fixed_t;
                 (*plat).low = P_FindLowestFloorSurrounding(g, sec);
-                if (*plat).low > (*sec).floorheight {
-                    (*plat).low = (*sec).floorheight;
+                if (*plat).low > sec.get(&g.p_setup).floorheight {
+                    (*plat).low = sec.get(&g.p_setup).floorheight;
                 }
-                (*plat).high = (*sec).floorheight;
+                (*plat).high = sec.get(&g.p_setup).floorheight;
                 (*plat).wait = TICRATE * PLATWAIT;
                 (*plat).status = down;
-                S_StartSound(g, SoundOrigin::sector(g, sec),
+                S_StartSound(g, SoundOrigin::sector(g, sec.ptr(&g.p_setup)),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             }
             0 => {
                 (*plat).speed = PLATSPEED as fixed_t;
                 (*plat).low = P_FindLowestFloorSurrounding(g, sec);
-                if (*plat).low > (*sec).floorheight {
-                    (*plat).low = (*sec).floorheight;
+                if (*plat).low > sec.get(&g.p_setup).floorheight {
+                    (*plat).low = sec.get(&g.p_setup).floorheight;
                 }
                 (*plat).high = P_FindHighestFloorSurrounding(g, sec);
-                if (*plat).high < (*sec).floorheight {
-                    (*plat).high = (*sec).floorheight;
+                if (*plat).high < sec.get(&g.p_setup).floorheight {
+                    (*plat).high = sec.get(&g.p_setup).floorheight;
                 }
                 (*plat).wait = TICRATE * PLATWAIT;
                 (*plat).status = (P_Random(g) & 1 as ::core::ffi::c_int) as plat_e;
-                S_StartSound(g, SoundOrigin::sector(g, sec),
+                S_StartSound(g, SoundOrigin::sector(g, sec.ptr(&g.p_setup)),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             }
@@ -254,7 +254,7 @@ pub unsafe extern "C" fn P_RemoveActivePlat(g: &mut GameState, mut plat: *mut pl
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLATS {
         if g.p_tick.special_ref(plat as *const ::core::ffi::c_void) == g.p_plats.activeplats[i as usize] {
-            (*(*(g.p_tick.special_ptr(g.p_plats.activeplats[i as usize]) as *mut plat_t)).sector.ptr(&g.p_setup)).specialdata = SpecialRef::NONE;
+            ((*(g.p_tick.special_ptr(g.p_plats.activeplats[i as usize]) as *mut plat_t)).sector).get_mut(&mut g.p_setup).specialdata = SpecialRef::NONE;
             P_RemoveSpecial(g, plat as *const ::core::ffi::c_void);
             g.p_plats.activeplats[i as usize] = SpecialRef::NONE;
             return;

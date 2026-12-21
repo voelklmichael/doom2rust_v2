@@ -8,7 +8,7 @@ use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn T_MovePlane(g: &mut GameState, 
-    mut sector: *mut sector_t,
+    sector: SectorRef,
     mut speed: fixed_t,
     mut dest: fixed_t,
     mut crush: boolean,
@@ -20,45 +20,45 @@ pub unsafe extern "C" fn T_MovePlane(g: &mut GameState,
     match floorOrCeiling {
         0 => match direction {
             -1 => {
-                if (*sector).floorheight - speed < dest {
-                    lastpos = (*sector).floorheight;
-                    (*sector).floorheight = dest;
+                if sector.get(&g.p_setup).floorheight - speed < dest {
+                    lastpos = sector.get(&g.p_setup).floorheight;
+                    sector.get_mut(&mut g.p_setup).floorheight = dest;
                     flag = P_ChangeSector(g, sector, crush);
                     if flag == true_0 as boolean {
-                        (*sector).floorheight = lastpos;
+                        sector.get_mut(&mut g.p_setup).floorheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                     }
                     return pastdest;
                 } else {
-                    lastpos = (*sector).floorheight;
-                    (*sector).floorheight -= speed;
+                    lastpos = sector.get(&g.p_setup).floorheight;
+                    sector.get_mut(&mut g.p_setup).floorheight -= speed;
                     flag = P_ChangeSector(g, sector, crush);
                     if flag == true_0 as boolean {
-                        (*sector).floorheight = lastpos;
+                        sector.get_mut(&mut g.p_setup).floorheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                         return crushed;
                     }
                 }
             }
             1 => {
-                if (*sector).floorheight + speed > dest {
-                    lastpos = (*sector).floorheight;
-                    (*sector).floorheight = dest;
+                if sector.get(&g.p_setup).floorheight + speed > dest {
+                    lastpos = sector.get(&g.p_setup).floorheight;
+                    sector.get_mut(&mut g.p_setup).floorheight = dest;
                     flag = P_ChangeSector(g, sector, crush);
                     if flag == true_0 as boolean {
-                        (*sector).floorheight = lastpos;
+                        sector.get_mut(&mut g.p_setup).floorheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                     }
                     return pastdest;
                 } else {
-                    lastpos = (*sector).floorheight;
-                    (*sector).floorheight += speed;
+                    lastpos = sector.get(&g.p_setup).floorheight;
+                    sector.get_mut(&mut g.p_setup).floorheight += speed;
                     flag = P_ChangeSector(g, sector, crush);
                     if flag == true_0 as boolean {
                         if crush == true_0 as boolean {
                             return crushed;
                         }
-                        (*sector).floorheight = lastpos;
+                        sector.get_mut(&mut g.p_setup).floorheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                         return crushed;
                     }
@@ -68,42 +68,42 @@ pub unsafe extern "C" fn T_MovePlane(g: &mut GameState,
         },
         1 => match direction {
             -1 => {
-                if (*sector).ceilingheight - speed < dest {
-                    lastpos = (*sector).ceilingheight;
-                    (*sector).ceilingheight = dest;
+                if sector.get(&g.p_setup).ceilingheight - speed < dest {
+                    lastpos = sector.get(&g.p_setup).ceilingheight;
+                    sector.get_mut(&mut g.p_setup).ceilingheight = dest;
                     flag = P_ChangeSector(g, sector, crush);
                     if flag == true_0 as boolean {
-                        (*sector).ceilingheight = lastpos;
+                        sector.get_mut(&mut g.p_setup).ceilingheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                     }
                     return pastdest;
                 } else {
-                    lastpos = (*sector).ceilingheight;
-                    (*sector).ceilingheight -= speed;
+                    lastpos = sector.get(&g.p_setup).ceilingheight;
+                    sector.get_mut(&mut g.p_setup).ceilingheight -= speed;
                     flag = P_ChangeSector(g, sector, crush);
                     if flag == true_0 as boolean {
                         if crush == true_0 as boolean {
                             return crushed;
                         }
-                        (*sector).ceilingheight = lastpos;
+                        sector.get_mut(&mut g.p_setup).ceilingheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                         return crushed;
                     }
                 }
             }
             1 => {
-                if (*sector).ceilingheight + speed > dest {
-                    lastpos = (*sector).ceilingheight;
-                    (*sector).ceilingheight = dest;
+                if sector.get(&g.p_setup).ceilingheight + speed > dest {
+                    lastpos = sector.get(&g.p_setup).ceilingheight;
+                    sector.get_mut(&mut g.p_setup).ceilingheight = dest;
                     flag = P_ChangeSector(g, sector, crush);
                     if flag == true_0 as boolean {
-                        (*sector).ceilingheight = lastpos;
+                        sector.get_mut(&mut g.p_setup).ceilingheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                     }
                     return pastdest;
                 } else {
-                    lastpos = (*sector).ceilingheight;
-                    (*sector).ceilingheight += speed;
+                    lastpos = sector.get(&g.p_setup).ceilingheight;
+                    sector.get_mut(&mut g.p_setup).ceilingheight += speed;
                     flag = P_ChangeSector(g, sector, crush);
                 }
             }
@@ -117,7 +117,7 @@ pub unsafe extern "C" fn T_MovePlane(g: &mut GameState,
 pub unsafe extern "C" fn T_MoveFloor(g: &mut GameState, mut floor: *mut floormove_t) {
     let mut res: result_e = ok;
     res = T_MovePlane(g, 
-        (*floor).sector.ptr(&g.p_setup),
+        (*floor).sector,
         (*floor).speed,
         (*floor).floordestheight,
         (*floor).crush,
@@ -130,20 +130,20 @@ pub unsafe extern "C" fn T_MoveFloor(g: &mut GameState, mut floor: *mut floormov
         );
     }
     if res as ::core::ffi::c_uint == pastdest as ::core::ffi::c_int as ::core::ffi::c_uint {
-        (*(*floor).sector.ptr(&g.p_setup)).specialdata = SpecialRef::NONE;
+        ((*floor).sector).get_mut(&mut g.p_setup).specialdata = SpecialRef::NONE;
         if (*floor).direction == 1 as ::core::ffi::c_int {
             match (*floor).type_0 as ::core::ffi::c_uint {
                 11 => {
-                    (*(*floor).sector.ptr(&g.p_setup)).special = (*floor).newspecial as ::core::ffi::c_short;
-                    (*(*floor).sector.ptr(&g.p_setup)).floorpic = (*floor).texture;
+                    ((*floor).sector).get_mut(&mut g.p_setup).special = (*floor).newspecial as ::core::ffi::c_short;
+                    ((*floor).sector).get_mut(&mut g.p_setup).floorpic = (*floor).texture;
                 }
                 _ => {}
             }
         } else if (*floor).direction == -(1 as ::core::ffi::c_int) {
             match (*floor).type_0 as ::core::ffi::c_uint {
                 6 => {
-                    (*(*floor).sector.ptr(&g.p_setup)).special = (*floor).newspecial as ::core::ffi::c_short;
-                    (*(*floor).sector.ptr(&g.p_setup)).floorpic = (*floor).texture;
+                    ((*floor).sector).get_mut(&mut g.p_setup).special = (*floor).newspecial as ::core::ffi::c_short;
+                    ((*floor).sector).get_mut(&mut g.p_setup).floorpic = (*floor).texture;
                 }
                 _ => {}
             }
@@ -162,7 +162,7 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
     let mut secnum: ::core::ffi::c_int = 0;
     let mut rtn: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
-    let mut sec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
+    let mut sec: SectorRef = SectorRef::NONE;
     let mut floor: *mut floormove_t = ::core::ptr::null_mut::<floormove_t>();
     secnum = -(1 as ::core::ffi::c_int);
     rtn = 0 as ::core::ffi::c_int;
@@ -171,37 +171,37 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = g.p_setup.sectors.as_mut_ptr().offset(secnum as isize) as *mut sector_t;
-        if !(*sec).specialdata.is_none() {
+        sec = SectorRef(secnum as i64);
+        if !sec.get(&g.p_setup).specialdata.is_none() {
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
         floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-        (*sec).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
+        sec.get_mut(&mut g.p_setup).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
         (*floor).type_0 = floortype;
         (*floor).crush = false_0 as boolean;
         let mut current_block_84: u64;
         match floortype as ::core::ffi::c_uint {
             0 => {
                 (*floor).direction = -(1 as ::core::ffi::c_int);
-                (*floor).sector = SectorRef::of(&g.p_setup, sec);
+                (*floor).sector = sec;
                 (*floor).speed = FLOORSPEED as fixed_t;
                 (*floor).floordestheight = P_FindHighestFloorSurrounding(g, sec);
                 current_block_84 = 15514718523126015390;
             }
             1 => {
                 (*floor).direction = -(1 as ::core::ffi::c_int);
-                (*floor).sector = SectorRef::of(&g.p_setup, sec);
+                (*floor).sector = sec;
                 (*floor).speed = FLOORSPEED as fixed_t;
                 (*floor).floordestheight = P_FindLowestFloorSurrounding(g, sec);
                 current_block_84 = 15514718523126015390;
             }
             2 => {
                 (*floor).direction = -(1 as ::core::ffi::c_int);
-                (*floor).sector = SectorRef::of(&g.p_setup, sec);
+                (*floor).sector = sec;
                 (*floor).speed = (FLOORSPEED * 4 as ::core::ffi::c_int) as fixed_t;
                 (*floor).floordestheight = P_FindHighestFloorSurrounding(g, sec);
-                if (*floor).floordestheight != (*sec).floorheight {
+                if (*floor).floordestheight != sec.get(&g.p_setup).floorheight {
                     (*floor).floordestheight += 8 as ::core::ffi::c_int * FRACUNIT;
                 }
                 current_block_84 = 15514718523126015390;
@@ -215,57 +215,57 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
             }
             10 => {
                 (*floor).direction = 1 as ::core::ffi::c_int;
-                (*floor).sector = SectorRef::of(&g.p_setup, sec);
+                (*floor).sector = sec;
                 (*floor).speed = (FLOORSPEED * 4 as ::core::ffi::c_int) as fixed_t;
                 (*floor).floordestheight =
-                    P_FindNextHighestFloor(g, sec, (*sec).floorheight as ::core::ffi::c_int);
+                    P_FindNextHighestFloor(g, sec, sec.get(&g.p_setup).floorheight as ::core::ffi::c_int);
                 current_block_84 = 15514718523126015390;
             }
             4 => {
                 (*floor).direction = 1 as ::core::ffi::c_int;
-                (*floor).sector = SectorRef::of(&g.p_setup, sec);
+                (*floor).sector = sec;
                 (*floor).speed = FLOORSPEED as fixed_t;
                 (*floor).floordestheight =
-                    P_FindNextHighestFloor(g, sec, (*sec).floorheight as ::core::ffi::c_int);
+                    P_FindNextHighestFloor(g, sec, sec.get(&g.p_setup).floorheight as ::core::ffi::c_int);
                 current_block_84 = 15514718523126015390;
             }
             7 => {
                 (*floor).direction = 1 as ::core::ffi::c_int;
-                (*floor).sector = SectorRef::of(&g.p_setup, sec);
+                (*floor).sector = sec;
                 (*floor).speed = FLOORSPEED as fixed_t;
-                (*floor).floordestheight = ((*(*floor).sector.ptr(&g.p_setup)).floorheight as ::core::ffi::c_int
+                (*floor).floordestheight = (((*floor).sector).get(&g.p_setup).floorheight as ::core::ffi::c_int
                     + 24 as ::core::ffi::c_int * FRACUNIT)
                     as fixed_t;
                 current_block_84 = 15514718523126015390;
             }
             12 => {
                 (*floor).direction = 1 as ::core::ffi::c_int;
-                (*floor).sector = SectorRef::of(&g.p_setup, sec);
+                (*floor).sector = sec;
                 (*floor).speed = FLOORSPEED as fixed_t;
-                (*floor).floordestheight = ((*(*floor).sector.ptr(&g.p_setup)).floorheight as ::core::ffi::c_int
+                (*floor).floordestheight = (((*floor).sector).get(&g.p_setup).floorheight as ::core::ffi::c_int
                     + 512 as ::core::ffi::c_int * FRACUNIT)
                     as fixed_t;
                 current_block_84 = 15514718523126015390;
             }
             8 => {
                 (*floor).direction = 1 as ::core::ffi::c_int;
-                (*floor).sector = SectorRef::of(&g.p_setup, sec);
+                (*floor).sector = sec;
                 (*floor).speed = FLOORSPEED as fixed_t;
-                (*floor).floordestheight = ((*(*floor).sector.ptr(&g.p_setup)).floorheight as ::core::ffi::c_int
+                (*floor).floordestheight = (((*floor).sector).get(&g.p_setup).floorheight as ::core::ffi::c_int
                     + 24 as ::core::ffi::c_int * FRACUNIT)
                     as fixed_t;
-                (*sec).floorpic = (*(*line).frontsector.ptr(&g.p_setup)).floorpic;
-                (*sec).special = (*(*line).frontsector.ptr(&g.p_setup)).special;
+                sec.get_mut(&mut g.p_setup).floorpic = ((*line).frontsector).get(&g.p_setup).floorpic;
+                sec.get_mut(&mut g.p_setup).special = ((*line).frontsector).get(&g.p_setup).special;
                 current_block_84 = 15514718523126015390;
             }
             5 => {
                 let mut minsize: ::core::ffi::c_int = INT_MAX;
                 let mut side: *mut side_t = ::core::ptr::null_mut::<side_t>();
                 (*floor).direction = 1 as ::core::ffi::c_int;
-                (*floor).sector = SectorRef::of(&g.p_setup, sec);
+                (*floor).sector = sec;
                 (*floor).speed = FLOORSPEED as fixed_t;
                 i = 0 as ::core::ffi::c_int;
-                while i < (*sec).linecount {
+                while i < sec.get(&g.p_setup).linecount {
                     if twoSided(g, secnum, i) != 0 {
                         side = getSide(g, secnum, i, 0 as ::core::ffi::c_int);
                         if (*side).bottomtexture as ::core::ffi::c_int >= 0 as ::core::ffi::c_int {
@@ -285,33 +285,33 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
                     i += 1;
                 }
                 (*floor).floordestheight =
-                    ((*(*floor).sector.ptr(&g.p_setup)).floorheight as ::core::ffi::c_int + minsize) as fixed_t;
+                    (((*floor).sector).get(&g.p_setup).floorheight as ::core::ffi::c_int + minsize) as fixed_t;
                 current_block_84 = 15514718523126015390;
             }
             6 => {
                 (*floor).direction = -(1 as ::core::ffi::c_int);
-                (*floor).sector = SectorRef::of(&g.p_setup, sec);
+                (*floor).sector = sec;
                 (*floor).speed = FLOORSPEED as fixed_t;
                 (*floor).floordestheight = P_FindLowestFloorSurrounding(g, sec);
-                (*floor).texture = (*sec).floorpic;
+                (*floor).texture = sec.get(&g.p_setup).floorpic;
                 i = 0 as ::core::ffi::c_int;
-                while i < (*sec).linecount {
+                while i < sec.get(&g.p_setup).linecount {
                     if twoSided(g, secnum, i) != 0 {
                         if (*getSide(g, secnum, i, 0 as ::core::ffi::c_int)).sector.ptr(&g.p_setup)
                             .offset_from(g.p_setup.sectors.as_mut_ptr()) as ::core::ffi::c_long
                             == secnum as ::core::ffi::c_long
                         {
                             sec = getSector(g, secnum, i, 1 as ::core::ffi::c_int);
-                            if (*sec).floorheight == (*floor).floordestheight {
-                                (*floor).texture = (*sec).floorpic;
-                                (*floor).newspecial = (*sec).special as ::core::ffi::c_int;
+                            if sec.get(&g.p_setup).floorheight == (*floor).floordestheight {
+                                (*floor).texture = sec.get(&g.p_setup).floorpic;
+                                (*floor).newspecial = sec.get(&g.p_setup).special as ::core::ffi::c_int;
                                 break;
                             }
                         } else {
                             sec = getSector(g, secnum, i, 0 as ::core::ffi::c_int);
-                            if (*sec).floorheight == (*floor).floordestheight {
-                                (*floor).texture = (*sec).floorpic;
-                                (*floor).newspecial = (*sec).special as ::core::ffi::c_int;
+                            if sec.get(&g.p_setup).floorheight == (*floor).floordestheight {
+                                (*floor).texture = sec.get(&g.p_setup).floorpic;
+                                (*floor).newspecial = sec.get(&g.p_setup).special as ::core::ffi::c_int;
                                 break;
                             }
                         }
@@ -327,11 +327,11 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
         match current_block_84 {
             12700462564138604917 => {
                 (*floor).direction = 1 as ::core::ffi::c_int;
-                (*floor).sector = SectorRef::of(&g.p_setup, sec);
+                (*floor).sector = sec;
                 (*floor).speed = FLOORSPEED as fixed_t;
                 (*floor).floordestheight = P_FindLowestCeilingSurrounding(g, sec);
-                if (*floor).floordestheight > (*sec).ceilingheight {
-                    (*floor).floordestheight = (*sec).ceilingheight;
+                if (*floor).floordestheight > sec.get(&g.p_setup).ceilingheight {
+                    (*floor).floordestheight = sec.get(&g.p_setup).ceilingheight;
                 }
                 (*floor).floordestheight -= 8 as ::core::ffi::c_int
                     * FRACUNIT
@@ -356,8 +356,8 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
     let mut texture: ::core::ffi::c_int = 0;
     let mut ok_0: ::core::ffi::c_int = 0;
     let mut rtn: ::core::ffi::c_int = 0;
-    let mut sec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
-    let mut tsec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
+    let mut sec: SectorRef = SectorRef::NONE;
+    let mut tsec: SectorRef = SectorRef::NONE;
     let mut floor: *mut floormove_t = ::core::ptr::null_mut::<floormove_t>();
     let mut stairsize: fixed_t = 0 as fixed_t;
     let mut speed: fixed_t = 0 as fixed_t;
@@ -368,15 +368,15 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = g.p_setup.sectors.as_mut_ptr().offset(secnum as isize) as *mut sector_t;
-        if !(*sec).specialdata.is_none() {
+        sec = SectorRef(secnum as i64);
+        if !sec.get(&g.p_setup).specialdata.is_none() {
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
         floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-        (*sec).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
+        sec.get_mut(&mut g.p_setup).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
         (*floor).direction = 1 as ::core::ffi::c_int;
-        (*floor).sector = SectorRef::of(&g.p_setup, sec);
+        (*floor).sector = sec;
         match type_0 as ::core::ffi::c_uint {
             0 => {
                 speed = (FLOORSPEED / 4 as ::core::ffi::c_int) as fixed_t;
@@ -389,32 +389,32 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
             _ => {}
         }
         (*floor).speed = speed;
-        height = ((*sec).floorheight + stairsize) as ::core::ffi::c_int;
+        height = (sec.get(&g.p_setup).floorheight + stairsize) as ::core::ffi::c_int;
         (*floor).floordestheight = height as fixed_t;
-        texture = (*sec).floorpic as ::core::ffi::c_int;
+        texture = sec.get(&g.p_setup).floorpic as ::core::ffi::c_int;
         loop {
             ok_0 = 0 as ::core::ffi::c_int;
             i = 0 as ::core::ffi::c_int;
-            while i < (*sec).linecount {
-                if !((**(*sec).lines.offset(i as isize)).flags as ::core::ffi::c_int & ML_TWOSIDED
+            while i < sec.get(&g.p_setup).linecount {
+                if !((**sec.get(&g.p_setup).lines.offset(i as isize)).flags as ::core::ffi::c_int & ML_TWOSIDED
                     == 0)
                 {
-                    tsec = (**(*sec).lines.offset(i as isize)).frontsector.ptr(&g.p_setup);
+                    tsec = (**sec.get(&g.p_setup).lines.offset(i as isize)).frontsector;
                     newsecnum =
-                        tsec.offset_from(g.p_setup.sectors.as_mut_ptr()) as ::core::ffi::c_long as ::core::ffi::c_int;
+                        tsec.0 as ::core::ffi::c_long as ::core::ffi::c_int;
                     if !(secnum != newsecnum) {
-                        tsec = (**(*sec).lines.offset(i as isize)).backsector.ptr(&g.p_setup);
+                        tsec = (**sec.get(&g.p_setup).lines.offset(i as isize)).backsector;
                         newsecnum =
-                            tsec.offset_from(g.p_setup.sectors.as_mut_ptr()) as ::core::ffi::c_long as ::core::ffi::c_int;
-                        if !((*tsec).floorpic as ::core::ffi::c_int != texture) {
+                            tsec.0 as ::core::ffi::c_long as ::core::ffi::c_int;
+                        if !(tsec.get(&g.p_setup).floorpic as ::core::ffi::c_int != texture) {
                             height += stairsize as ::core::ffi::c_int;
-                            if (*tsec).specialdata.is_none() {
+                            if tsec.get(&g.p_setup).specialdata.is_none() {
                                 sec = tsec;
                                 secnum = newsecnum;
                                 floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-                                (*sec).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
+                                sec.get_mut(&mut g.p_setup).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
                                 (*floor).direction = 1 as ::core::ffi::c_int;
-                                (*floor).sector = SectorRef::of(&g.p_setup, sec);
+                                (*floor).sector = sec;
                                 (*floor).speed = speed;
                                 (*floor).floordestheight = height as fixed_t;
                                 ok_0 = 1 as ::core::ffi::c_int;

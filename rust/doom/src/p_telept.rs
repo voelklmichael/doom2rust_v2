@@ -16,7 +16,7 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
     let mut fog: MobjRef = MobjRef::NONE;
     let mut an: ::core::ffi::c_uint = 0;
     let mut thinker: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
-    let mut sector: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
+    let mut sector: SectorRef = SectorRef::NONE;
     let mut oldx: fixed_t = 0;
     let mut oldy: fixed_t = 0;
     let mut oldz: fixed_t = 0;
@@ -42,8 +42,8 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
                     if !(g.p_tick.mobj(m).type_0 as ::core::ffi::c_uint
                         != MT_TELEPORTMAN as ::core::ffi::c_int as ::core::ffi::c_uint)
                     {
-                        sector = (*g.p_tick.mobj(m).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup);
-                        if !(sector.offset_from(g.p_setup.sectors.as_mut_ptr()) as ::core::ffi::c_long
+                        sector = (*g.p_tick.mobj(m).subsector.ptr(&g.p_setup)).sector;
+                        if !(sector.0 as ::core::ffi::c_long
                             != i as ::core::ffi::c_long)
                         {
                             oldx = g.p_tick.mobj(thing).x;

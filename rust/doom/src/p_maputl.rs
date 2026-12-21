@@ -170,27 +170,27 @@ pub static mut openrange: fixed_t = 0;
 pub static mut lowfloor: fixed_t = 0;
 #[no_mangle]
 pub unsafe extern "C" fn P_LineOpening(g: &mut GameState, mut linedef: *mut line_t) {
-    let mut front: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
-    let mut back: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
+    let mut front: SectorRef = SectorRef::NONE;
+    let mut back: SectorRef = SectorRef::NONE;
     if (*linedef).sidenum[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int
         == -(1 as ::core::ffi::c_int)
     {
         openrange = 0 as ::core::ffi::c_int as fixed_t;
         return;
     }
-    front = (*linedef).frontsector.ptr(&g.p_setup);
-    back = (*linedef).backsector.ptr(&g.p_setup);
-    if (*front).ceilingheight < (*back).ceilingheight {
-        opentop = (*front).ceilingheight;
+    front = (*linedef).frontsector;
+    back = (*linedef).backsector;
+    if front.get(&g.p_setup).ceilingheight < back.get(&g.p_setup).ceilingheight {
+        opentop = front.get(&g.p_setup).ceilingheight;
     } else {
-        opentop = (*back).ceilingheight;
+        opentop = back.get(&g.p_setup).ceilingheight;
     }
-    if (*front).floorheight > (*back).floorheight {
-        openbottom = (*front).floorheight;
-        lowfloor = (*back).floorheight;
+    if front.get(&g.p_setup).floorheight > back.get(&g.p_setup).floorheight {
+        openbottom = front.get(&g.p_setup).floorheight;
+        lowfloor = back.get(&g.p_setup).floorheight;
     } else {
-        openbottom = (*back).floorheight;
-        lowfloor = (*front).floorheight;
+        openbottom = back.get(&g.p_setup).floorheight;
+        lowfloor = front.get(&g.p_setup).floorheight;
     }
     openrange = opentop - openbottom;
 }
@@ -205,7 +205,7 @@ pub unsafe extern "C" fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef)
         if !!g.p_tick.alive(g.p_tick.mobj(thing).sprev) {
             g.p_tick.mobj_mut(g.p_tick.mobj(thing).sprev).snext = g.p_tick.mobj(thing).snext;
         } else {
-            (*(*g.p_tick.mobj(thing).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).thinglist = g.p_tick.mobj(thing).snext;
+            ((*g.p_tick.mobj(thing).subsector.ptr(&g.p_setup)).sector).get_mut(&mut g.p_setup).thinglist = g.p_tick.mobj(thing).snext;
         }
     }
     if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP as ::core::ffi::c_int == 0 {
@@ -230,20 +230,20 @@ pub unsafe extern "C" fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef)
 #[no_mangle]
 pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
     let mut ss: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
-    let mut sec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
+    let mut sec: SectorRef = SectorRef::NONE;
     let mut blockx: ::core::ffi::c_int = 0;
     let mut blocky: ::core::ffi::c_int = 0;
     let mut link: *mut *mut mobj_t = ::core::ptr::null_mut::<*mut mobj_t>();
     ss = R_PointInSubsector(g, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y);
     g.p_tick.mobj_mut(thing).subsector = SubsectorRef::of(&g.p_setup, ss as *mut subsector_s);
     if g.p_tick.mobj(thing).flags & MF_NOSECTOR as ::core::ffi::c_int == 0 {
-        sec = (*ss).sector.ptr(&g.p_setup);
+        sec = (*ss).sector;
         g.p_tick.mobj_mut(thing).sprev = MobjRef::of(::core::ptr::null_mut::<mobj_s>());
-        g.p_tick.mobj_mut(thing).snext = (*sec).thinglist;
-        if !!g.p_tick.alive((*sec).thinglist) {
-            g.p_tick.mobj_mut((*sec).thinglist).sprev = thing;
+        g.p_tick.mobj_mut(thing).snext = sec.get(&g.p_setup).thinglist;
+        if !!g.p_tick.alive(sec.get(&g.p_setup).thinglist) {
+            g.p_tick.mobj_mut(sec.get(&g.p_setup).thinglist).sprev = thing;
         }
-        (*sec).thinglist = thing;
+        sec.get_mut(&mut g.p_setup).thinglist = thing;
     }
     if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP as ::core::ffi::c_int == 0 {
         blockx = (g.p_tick.mobj(thing).x - bmaporgx >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
@@ -351,7 +351,7 @@ pub unsafe extern "C" fn PIT_AddLineIntercepts(g: &mut GameState, mut ld: *mut l
     if frac < 0 as ::core::ffi::c_int {
         return true_0 as boolean;
     }
-    if g.p_maputl.earlyout != 0 && frac < FRACUNIT && (*ld).backsector.ptr(&g.p_setup).is_null() {
+    if g.p_maputl.earlyout != 0 && frac < FRACUNIT && (*ld).backsector.is_none() {
         return false_0 as boolean;
     }
     (*g.p_maputl.intercept_p).frac = frac;

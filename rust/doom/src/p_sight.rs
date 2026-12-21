@@ -68,8 +68,8 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
     let mut s2: ::core::ffi::c_int = 0;
     let mut count: ::core::ffi::c_int = 0;
     let mut sub: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
-    let mut front: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
-    let mut back: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
+    let mut front: SectorRef = SectorRef::NONE;
+    let mut back: SectorRef = SectorRef::NONE;
     let mut opentop: fixed_t = 0;
     let mut openbottom: fixed_t = 0;
     let mut divl: divline_t = divline_t {
@@ -104,38 +104,38 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
                 s1 = P_DivlineSide(g.p_sight.strace.x, g.p_sight.strace.y, &raw mut divl);
                 s2 = P_DivlineSide(g.p_sight.t2x, g.p_sight.t2y, &raw mut divl);
                 if !(s1 == s2) {
-                    if (*line).backsector.ptr(&g.p_setup).is_null() {
+                    if (*line).backsector.is_none() {
                         return false_0 as boolean;
                     }
                     if (*line).flags as ::core::ffi::c_int & ML_TWOSIDED == 0 {
                         return false_0 as boolean;
                     }
-                    front = (*seg).frontsector.ptr(&g.p_setup);
-                    back = (*seg).backsector.ptr(&g.p_setup);
-                    if !((*front).floorheight == (*back).floorheight
-                        && (*front).ceilingheight == (*back).ceilingheight)
+                    front = (*seg).frontsector;
+                    back = (*seg).backsector;
+                    if !(front.get(&g.p_setup).floorheight == back.get(&g.p_setup).floorheight
+                        && front.get(&g.p_setup).ceilingheight == back.get(&g.p_setup).ceilingheight)
                     {
-                        if (*front).ceilingheight < (*back).ceilingheight {
-                            opentop = (*front).ceilingheight;
+                        if front.get(&g.p_setup).ceilingheight < back.get(&g.p_setup).ceilingheight {
+                            opentop = front.get(&g.p_setup).ceilingheight;
                         } else {
-                            opentop = (*back).ceilingheight;
+                            opentop = back.get(&g.p_setup).ceilingheight;
                         }
-                        if (*front).floorheight > (*back).floorheight {
-                            openbottom = (*front).floorheight;
+                        if front.get(&g.p_setup).floorheight > back.get(&g.p_setup).floorheight {
+                            openbottom = front.get(&g.p_setup).floorheight;
                         } else {
-                            openbottom = (*back).floorheight;
+                            openbottom = back.get(&g.p_setup).floorheight;
                         }
                         if openbottom >= opentop {
                             return false_0 as boolean;
                         }
                         frac = P_InterceptVector2(&raw mut g.p_sight.strace, &raw mut divl);
-                        if (*front).floorheight != (*back).floorheight {
+                        if front.get(&g.p_setup).floorheight != back.get(&g.p_setup).floorheight {
                             slope = FixedDiv(openbottom - g.p_sight.sightzstart, frac);
                             if slope > g.p_sight.bottomslope {
                                 g.p_sight.bottomslope = slope;
                             }
                         }
-                        if (*front).ceilingheight != (*back).ceilingheight {
+                        if front.get(&g.p_setup).ceilingheight != back.get(&g.p_setup).ceilingheight {
                             slope = FixedDiv(opentop - g.p_sight.sightzstart, frac);
                             if slope < g.p_sight.topslope {
                                 g.p_sight.topslope = slope;

@@ -21,34 +21,34 @@ use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState, 
-    mut sec: *mut sector_t,
+    sec: SectorRef,
     mut soundblocks: ::core::ffi::c_int,
 ) {
     let mut i: ::core::ffi::c_int = 0;
     let mut check: *mut line_t = ::core::ptr::null_mut::<line_t>();
-    let mut other: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
-    if (*sec).validcount == g.r_main.validcount
-        && (*sec).soundtraversed <= soundblocks + 1 as ::core::ffi::c_int
+    let mut other: SectorRef = SectorRef::NONE;
+    if sec.get(&g.p_setup).validcount == g.r_main.validcount
+        && sec.get(&g.p_setup).soundtraversed <= soundblocks + 1 as ::core::ffi::c_int
     {
         return;
     }
-    (*sec).validcount = g.r_main.validcount;
-    (*sec).soundtraversed = soundblocks + 1 as ::core::ffi::c_int;
-    (*sec).soundtarget = g.p_enemy.soundtarget;
+    sec.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
+    sec.get_mut(&mut g.p_setup).soundtraversed = soundblocks + 1 as ::core::ffi::c_int;
+    sec.get_mut(&mut g.p_setup).soundtarget = g.p_enemy.soundtarget;
     i = 0 as ::core::ffi::c_int;
-    while i < (*sec).linecount {
-        check = *(*sec).lines.offset(i as isize) as *mut line_t;
+    while i < sec.get(&g.p_setup).linecount {
+        check = *sec.get(&g.p_setup).lines.offset(i as isize) as *mut line_t;
         if !((*check).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
             P_LineOpening(g, check);
             if !(openrange <= 0 as ::core::ffi::c_int) {
                 if (*g.p_setup.sides.offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup)
-                    == sec
+                    == sec.ptr(&g.p_setup)
                 {
-                    other = (*g.p_setup.sides
-                        .offset((*check).sidenum[1 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup);
+                    other = SectorRef::of(&g.p_setup, (*g.p_setup.sides
+                        .offset((*check).sidenum[1 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup));
                 } else {
-                    other = (*g.p_setup.sides
-                        .offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup);
+                    other = SectorRef::of(&g.p_setup, (*g.p_setup.sides
+                        .offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup));
                 }
                 if (*check).flags as ::core::ffi::c_int & ML_SOUNDBLOCK != 0 {
                     if soundblocks == 0 {
@@ -66,7 +66,7 @@ pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState,
 pub unsafe extern "C" fn P_NoiseAlert(g: &mut GameState, target: MobjRef, emmiter: MobjRef) {
     g.p_enemy.soundtarget = target;
     g.r_main.validcount += 1;
-    P_RecursiveSound(g, (*g.p_tick.mobj(emmiter).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup), 0 as ::core::ffi::c_int);
+    P_RecursiveSound(g, (*g.p_tick.mobj(emmiter).subsector.ptr(&g.p_setup)).sector, 0 as ::core::ffi::c_int);
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_CheckMeleeRange(g: &mut GameState, actor: MobjRef) -> boolean {
@@ -422,7 +422,7 @@ pub unsafe extern "C" fn A_Look(g: &mut GameState, actor: MobjRef) {
     let mut current_block: u64;
     let mut targ: MobjRef = MobjRef::NONE;
     g.p_tick.mobj_mut(actor).threshold = 0 as ::core::ffi::c_int;
-    targ = (*(*g.p_tick.mobj(actor).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).soundtarget;
+    targ = ((*g.p_tick.mobj(actor).subsector.ptr(&g.p_setup)).sector).get(&g.p_setup).soundtarget;
     if !targ.is_none() && g.p_tick.mobj(targ).flags & MF_SHOOTABLE as ::core::ffi::c_int != 0 {
         g.p_tick.mobj_mut(actor).target = targ;
         if g.p_tick.mobj(actor).flags & MF_AMBUSH as ::core::ffi::c_int != 0 {
