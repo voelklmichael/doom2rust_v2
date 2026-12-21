@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 use crate::src::d_iwad::{D_SuggestGameName};
 use crate::src::d_mode::{D_GameMissionString};
@@ -190,11 +191,6 @@ pub fn patch_width(g: &GameState, p: PatchH) -> ::core::ffi::c_int { patch_field
 pub fn patch_height(g: &GameState, p: PatchH) -> ::core::ffi::c_int { patch_field(g, p, 2) }
 pub fn patch_leftoffset(g: &GameState, p: PatchH) -> ::core::ffi::c_int { patch_field(g, p, 4) }
 pub fn patch_topoffset(g: &GameState, p: PatchH) -> ::core::ffi::c_int { patch_field(g, p, 6) }
-/// Copies a lump to `dest` (which must hold at least its length).
-pub unsafe fn W_ReadLump(g: &mut GameState, lump: ::core::ffi::c_uint, dest: *mut ::core::ffi::c_void) {
-    let d = W_LumpData(g, lump);
-    ::core::ptr::copy_nonoverlapping(d.as_ptr(), dest as *mut u8, d.len());
-}
 /// Pointer to the cached lump data (valid until the program exits; the tag is ignored,
 /// lumps are never purged).
 pub fn W_CacheLumpNum(g: &mut GameState, lumpnum: ::core::ffi::c_int, _tag: ::core::ffi::c_int) -> *mut ::core::ffi::c_void {

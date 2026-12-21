@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 use crate::src::i_system::{I_AtExit, I_Error};
 use crate::src::i_timer::{I_GetTime, I_GetTimeMS, I_Sleep};
@@ -14,7 +15,7 @@ fn GetAdjustedTime(g: &mut GameState) -> ::core::ffi::c_int {
     }
     return time_ms * TICRATE / 1000 as ::core::ffi::c_int;
 }
-unsafe fn BuildNewTic(g: &mut GameState) -> boolean {
+fn BuildNewTic(g: &mut GameState) -> boolean {
     let mut gameticdiv: ::core::ffi::c_int = 0;
     let mut cmd: ticcmd_t = ticcmd_t {
         forwardmove: 0,
@@ -53,7 +54,7 @@ unsafe fn BuildNewTic(g: &mut GameState) -> boolean {
     g.d_loop.maketic += 1;
     return true_0 as boolean;
 }
-pub unsafe fn NetUpdate(g: &mut GameState) {
+pub fn NetUpdate(g: &mut GameState) {
     let mut nowtime: ::core::ffi::c_int = 0;
     let mut newtics: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
@@ -103,7 +104,6 @@ pub fn D_InitNetGame(g: &mut GameState, connect_data: &mut net_connect_data_t) -
     g.d_loop.player_class = connect_data.player_class;
     return result;
 }
-#[no_mangle]
 pub fn D_QuitNetGame(_g: &mut GameState) {}
 fn GetLowTic(g: &mut GameState) -> ::core::ffi::c_int {
     let mut lowtic: ::core::ffi::c_int = 0;
@@ -173,7 +173,7 @@ fn SinglePlayerClear(localplayer: ::core::ffi::c_int, set: &mut ticcmd_set_t) {
         }
     }
 }
-pub unsafe fn TryRunTics(g: &mut GameState) {
+pub fn TryRunTics(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut lowtic: ::core::ffi::c_int = 0;
     let mut entertic: ::core::ffi::c_int = 0;

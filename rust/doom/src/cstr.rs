@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! Pure-Rust replacements for the libc string functions (C locale semantics).
 //! Temporary: these disappear as C-string consumers are converted to &str/String.
 use ::core::ffi::{c_char, c_int, c_long};
@@ -76,9 +77,6 @@ fn scan_int(b: &[u8], i: usize, mut base: u32) -> Option<(i32, usize)> {
     let v = if neg { (v as i64).wrapping_neg() } else { v as i64 };
     Some((v as i32, i))
 }
-unsafe fn bytes<'a>(p: *const c_char) -> &'a [u8] {
-    ::core::ffi::CStr::from_ptr(p).to_bytes()
-}
 /// Vanilla `M_StrToInt`: " 0x%x" / " 0X%x" / " 0%o" / " %d", first that matches.
 pub fn str_to_int(s: &str) -> Option<i32> {
     let b = s.as_bytes();
@@ -97,16 +95,6 @@ pub fn str_to_int(s: &str) -> Option<i32> {
     }
     scan_int(b, 0, 10).map(|r| r.0)
 }
-/// Borrow a C string as `&str`; stops at the first invalid UTF-8 byte (so ASCII names that are
-/// followed by garbage, e.g. unterminated 8 byte lump names, still work).
-pub unsafe fn as_str<'a>(p: *const c_char) -> &'a str {
-    let b = ::core::ffi::CStr::from_ptr(p).to_bytes();
-    match ::core::str::from_utf8(b) {
-        Ok(s) => s,
-        Err(e) => ::core::str::from_utf8_unchecked(&b[..e.valid_up_to()]),
-    }
-}
-
 static INTERNED: ::std::sync::Mutex<::std::collections::BTreeSet<&'static str>> =
     ::std::sync::Mutex::new(::std::collections::BTreeSet::new());
 /// Return a `&'static str` equal to `s`; each distinct string is leaked at most once

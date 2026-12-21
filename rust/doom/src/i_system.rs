@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 use crate::src::m_argv::{M_CheckParmWithArgs, M_ParmExists};
 use crate::src::m_misc::{M_StrToInt};
@@ -11,7 +12,6 @@ pub fn I_Tactile(
     mut total: ::core::ffi::c_int,
 ) {
 }
-#[no_mangle]
 pub fn I_PrintBanner(msg: &str) {
     let mut i: ::core::ffi::c_int = 0;
     let mut spaces: ::core::ffi::c_int =
@@ -23,7 +23,6 @@ pub fn I_PrintBanner(msg: &str) {
     }
     ::std::println!("{}", msg);
 }
-#[no_mangle]
 pub fn I_PrintDivider() {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
@@ -33,7 +32,6 @@ pub fn I_PrintDivider() {
     }
     ::std::println!();
 }
-#[no_mangle]
 pub fn I_PrintStartupBanner(gamedescription: &str) {
     I_PrintDivider();
     I_PrintBanner(gamedescription);
@@ -44,7 +42,7 @@ pub fn I_PrintStartupBanner(gamedescription: &str) {
 pub fn I_ConsoleStdout() -> boolean {
     return 0 as boolean;
 }
-pub unsafe fn I_Quit(g: &mut GameState) {
+pub fn I_Quit(g: &mut GameState) {
     // most recently registered first, like the C list
     let funcs = g.i_system.exit_funcs.clone();
     for (func, _) in funcs.iter().rev() {
@@ -75,7 +73,7 @@ pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
     ::std::eprint!("{}\n\n", msg);
     let _ = ::std::io::stderr().flush();
     let _ = ::std::io::stdout().flush();
-    unsafe {
+    {
         let funcs = g.i_system.exit_funcs.clone();
         for (func, run_on_error) in funcs.iter().rev() {
             if *run_on_error {
@@ -94,31 +92,6 @@ pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
     ::std::process::exit(-1)
 }
 const MEM_DUMP_DOS622: [u8; 10] = [0x57, 0x92, 0x19, 0, 0xf4, 0x06, 0x70, 0, 0x16, 0];
-/// Emulated DOS low memory (used for the "null sector" quirk of vanilla Doom); the dump is chosen by `-setmem`.
-pub unsafe fn I_GetMemoryValue(g: &mut GameState, 
-    offset: ::core::ffi::c_uint,
-    value: *mut ::core::ffi::c_void,
-    size: ::core::ffi::c_int,
-) -> boolean {
-    memdump_init(g);
-    let d = &g.i_system.dos_mem_dump;
-    let off = offset as usize;
-    match size {
-        1 => {
-            *(value as *mut u8) = d[off];
-            true_0 as boolean
-        }
-        2 => {
-            *(value as *mut u16) = u16::from_le_bytes([d[off], d[off + 1]]);
-            true_0 as boolean
-        }
-        4 => {
-            *(value as *mut u32) = u32::from_le_bytes([d[off], d[off + 1], d[off + 2], d[off + 3]]);
-            true_0 as boolean
-        }
-        _ => false_0 as boolean,
-    }
-}
 /// `size` (1, 2 or 4) bytes of the emulated DOS low memory at `offset`, little endian.
 pub fn I_MemoryValue(g: &mut GameState, offset: usize, size: usize) -> u32 {
     memdump_init(g);
