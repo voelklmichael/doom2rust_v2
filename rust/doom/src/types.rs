@@ -1936,11 +1936,10 @@ pub struct spriteframe_t {
     pub lump: [::core::ffi::c_short; 8],
     pub flip: [byte; 8],
 }
-#[derive(Copy, Clone)]
-#[repr(C)]
+#[derive(Clone)]
 pub struct spritedef_t {
     pub numframes: ::core::ffi::c_int,
-    pub spriteframes: *mut spriteframe_t,
+    pub spriteframes: Vec<spriteframe_t>,
 }
 pub type finalestage_t = ::core::ffi::c_uint;
 pub const F_STAGE_CAST: finalestage_t = 2;

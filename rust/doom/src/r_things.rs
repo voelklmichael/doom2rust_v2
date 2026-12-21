@@ -4,7 +4,6 @@ use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::r_main::{R_PointOnSegSide, R_PointToAngle};
 use crate::src::r_segs::{R_RenderMaskedSegRange};
 use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, W_LumpLength};
-use crate::src::z_zone::{Z_Malloc};
 use crate::src::r_draw::{Src, src_bytes, CM_NULL};
 use crate::src::r_plane::{CLIP_NULL, CLIP_NEGONE, CLIP_SCREENH, CLIP_BOT, CLIP_TOP};
 use crate::src::w_wad::W_LumpData;
@@ -65,18 +64,13 @@ pub unsafe fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
     if g.r_things.numsprites == 0 {
         return;
     }
-    g.r_things.sprites = Z_Malloc(g.alias(), 
-        (g.r_things.numsprites as usize).wrapping_mul(::core::mem::size_of::<spritedef_t>() as usize)
-            as ::core::ffi::c_int,
-        PU_STATIC as ::core::ffi::c_int,
-        NULL,
-    ) as *mut spritedef_t;
+    g.r_things.sprites = vec![spritedef_t { numframes: 0, spriteframes: Vec::new() }; g.r_things.numsprites as usize];
     start = g.r_data.firstspritelump - 1 as ::core::ffi::c_int;
     end = g.r_data.lastspritelump + 1 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < g.r_things.numsprites {
         g.r_things.spritename = namelist[i as usize];
-        ::core::ptr::write_bytes((&raw mut g.r_things.sprtemp as *mut spriteframe_t as *mut ::core::ffi::c_void) as *mut u8, (-(1 as ::core::ffi::c_int)) as u8, (::core::mem::size_of::<[spriteframe_t; 29]>() as size_t) as usize);
+        g.r_things.sprtemp = [spriteframe_t { rotate: boolean::MAX, lump: [-1; 8], flip: [0xff; 8] }; 29];
         g.r_things.maxframe = -(1 as ::core::ffi::c_int);
         l = start + 1 as ::core::ffi::c_int;
         while l < end {
@@ -120,7 +114,7 @@ pub unsafe fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
             l += 1;
         }
         if g.r_things.maxframe == -(1 as ::core::ffi::c_int) {
-            (*g.r_things.sprites.offset(i as isize)).numframes = 0 as ::core::ffi::c_int;
+            g.r_things.sprites[i as usize].numframes = 0;
         } else {
             g.r_things.maxframe += 1;
             frame = 0 as ::core::ffi::c_int;
@@ -144,16 +138,8 @@ pub unsafe fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
                 }
                 frame += 1;
             }
-            (*g.r_things.sprites.offset(i as isize)).numframes = g.r_things.maxframe;
-            let ref mut fresh1 = (*g.r_things.sprites.offset(i as isize)).spriteframes;
-            *fresh1 = Z_Malloc(g.alias(), 
-                (g.r_things.maxframe as usize).wrapping_mul(::core::mem::size_of::<spriteframe_t>() as usize)
-                    as ::core::ffi::c_int,
-                PU_STATIC as ::core::ffi::c_int,
-                NULL,
-            ) as *mut spriteframe_t;
-            ::core::ptr::copy_nonoverlapping((&raw mut g.r_things.sprtemp as *mut spriteframe_t as *const ::core::ffi::c_void) as *const u8, ((*g.r_things.sprites.offset(i as isize)).spriteframes as *mut ::core::ffi::c_void) as *mut u8, ((g.r_things.maxframe as size_t)
-                    .wrapping_mul(::core::mem::size_of::<spriteframe_t>() as size_t)) as usize);
+            g.r_things.sprites[i as usize].numframes = g.r_things.maxframe;
+            g.r_things.sprites[i as usize].spriteframes = g.r_things.sprtemp[..g.r_things.maxframe as usize].to_vec();
         }
         i += 1;
     }
@@ -255,8 +241,6 @@ pub unsafe fn R_ProjectSprite(g: &mut GameState, mut thing: *mut mobj_t) {
     let mut xscale: fixed_t = 0;
     let mut x1: ::core::ffi::c_int = 0;
     let mut x2: ::core::ffi::c_int = 0;
-    let mut sprdef: *mut spritedef_t = ::core::ptr::null_mut::<spritedef_t>();
-    let mut sprframe: *mut spriteframe_t = ::core::ptr::null_mut::<spriteframe_t>();
     let mut lump: ::core::ffi::c_int = 0;
     let mut rot: ::core::ffi::c_uint = 0;
     let mut flip: boolean = 0;
@@ -282,14 +266,12 @@ pub unsafe fn R_ProjectSprite(g: &mut GameState, mut thing: *mut mobj_t) {
     if (*thing).sprite as ::core::ffi::c_uint >= g.r_things.numsprites as ::core::ffi::c_uint {
         I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite number {} ", (*thing).sprite as ::core::ffi::c_uint));
     }
-    sprdef = g.r_things.sprites.offset((*thing).sprite as isize) as *mut spritedef_t;
-    if (*thing).frame & FF_FRAMEMASK >= (*sprdef).numframes {
+    let sprdef = &g.r_things.sprites[(*thing).sprite as usize];
+    if (*thing).frame & FF_FRAMEMASK >= sprdef.numframes {
         I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite frame {} : {} ", (*thing).sprite as ::core::ffi::c_uint, (*thing).frame));
     }
-    sprframe = (*sprdef)
-        .spriteframes
-        .offset(((*thing).frame & FF_FRAMEMASK) as isize) as *mut spriteframe_t;
-    if (*sprframe).rotate != 0 {
+    let sprframe = sprdef.spriteframes[((*thing).frame & FF_FRAMEMASK) as usize];
+    if sprframe.rotate != 0 {
         ang = R_PointToAngle(g, (*thing).x, (*thing).y);
         rot = (ang as ::core::ffi::c_uint)
             .wrapping_sub((*thing).angle as ::core::ffi::c_uint)
@@ -298,11 +280,11 @@ pub unsafe fn R_ProjectSprite(g: &mut GameState, mut thing: *mut mobj_t) {
                     .wrapping_mul(9 as ::core::ffi::c_uint),
             )
             >> 29 as ::core::ffi::c_int;
-        lump = (*sprframe).lump[rot as usize] as ::core::ffi::c_int;
-        flip = (*sprframe).flip[rot as usize] as boolean;
+        lump = sprframe.lump[rot as usize] as ::core::ffi::c_int;
+        flip = sprframe.flip[rot as usize] as boolean;
     } else {
-        lump = (*sprframe).lump[0 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
-        flip = (*sprframe).flip[0 as ::core::ffi::c_int as usize] as boolean;
+        lump = sprframe.lump[0] as ::core::ffi::c_int;
+        flip = sprframe.flip[0] as boolean;
     }
     tx -= g.r_data.spriteoffset[lump as usize];
     x1 = (g.r_main.centerxfrac + FixedMul(tx, xscale) >> FRACBITS) as ::core::ffi::c_int;
@@ -386,8 +368,6 @@ pub unsafe fn R_DrawPSprite(g: &mut GameState, mut psp: *mut pspdef_t) {
     let mut tx: fixed_t = 0;
     let mut x1: ::core::ffi::c_int = 0;
     let mut x2: ::core::ffi::c_int = 0;
-    let mut sprdef: *mut spritedef_t = ::core::ptr::null_mut::<spritedef_t>();
-    let mut sprframe: *mut spriteframe_t = ::core::ptr::null_mut::<spriteframe_t>();
     let mut lump: ::core::ffi::c_int = 0;
     let mut flip: boolean = 0;
     let mut vis: vissprite_t = vissprite_s {
@@ -408,16 +388,13 @@ pub unsafe fn R_DrawPSprite(g: &mut GameState, mut psp: *mut pspdef_t) {
     if (*(*psp).state).sprite as ::core::ffi::c_uint >= g.r_things.numsprites as ::core::ffi::c_uint {
         I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite number {} ", (*(*psp).state).sprite as ::core::ffi::c_uint));
     }
-    sprdef = g.r_things.sprites.offset((*(*psp).state).sprite as isize) as *mut spritedef_t;
-    if (*(*psp).state).frame & FF_FRAMEMASK >= (*sprdef).numframes {
+    let sprdef = &g.r_things.sprites[(*(*psp).state).sprite as usize];
+    if (*(*psp).state).frame & FF_FRAMEMASK >= sprdef.numframes {
         I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite frame {} : {} ", (*(*psp).state).sprite as ::core::ffi::c_uint, (*(*psp).state).frame));
     }
-    sprframe = (*sprdef)
-        .spriteframes
-        .offset(((*(*psp).state).frame & FF_FRAMEMASK) as isize)
-        as *mut spriteframe_t;
-    lump = (*sprframe).lump[0 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
-    flip = (*sprframe).flip[0 as ::core::ffi::c_int as usize] as boolean;
+    let sprframe = sprdef.spriteframes[((*(*psp).state).frame & FF_FRAMEMASK) as usize];
+    lump = sprframe.lump[0] as ::core::ffi::c_int;
+    flip = sprframe.flip[0] as boolean;
     tx = ((*psp).sx as ::core::ffi::c_int - 160 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
     tx -= g.r_data.spriteoffset[lump as usize];
     x1 = (g.r_main.centerxfrac + FixedMul(tx, g.r_things.pspritescale) >> FRACBITS) as ::core::ffi::c_int;
@@ -631,7 +608,7 @@ pub struct RThingsState {
     pub pspritescale: fixed_t,
     pub pspriteiscale: fixed_t,
     pub spritelights: [usize; 48],
-    pub sprites: *mut spritedef_t,
+    pub sprites: Vec<spritedef_t>,
     pub numsprites: ::core::ffi::c_int,
     pub sprtemp: [spriteframe_t; 29],
     pub maxframe: ::core::ffi::c_int,
@@ -651,7 +628,7 @@ impl RThingsState {
             pspritescale: 0,
             pspriteiscale: 0,
             spritelights: [0; 48],
-            sprites: ::core::ptr::null::<spritedef_t>() as *mut spritedef_t,
+            sprites: Vec::new(),
             numsprites: 0,
             sprtemp: [spriteframe_t {
     rotate: 0,

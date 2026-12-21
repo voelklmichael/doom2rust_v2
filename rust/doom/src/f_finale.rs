@@ -408,19 +408,14 @@ pub unsafe fn F_CastPrint(g: &mut GameState, text: &str) {
     }
 }
 pub unsafe fn F_CastDrawer(g: &mut GameState) {
-    let mut sprdef: *mut spritedef_t = ::core::ptr::null_mut::<spritedef_t>();
-    let mut sprframe: *mut spriteframe_t = ::core::ptr::null_mut::<spriteframe_t>();
     let mut lump: ::core::ffi::c_int = 0;
     let mut flip: boolean = 0;
     let mut patch: *mut patch_t = ::core::ptr::null_mut::<patch_t>();
     { let __a2 = W_CacheLumpName(g, "BOSSBACK", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatch(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
     { let __a0 = g.f_finale.castorder[g.f_finale.castnum as usize].name; F_CastPrint(g, __a0); };
-    sprdef = g.r_things.sprites.offset(g.info.states[g.f_finale.caststate].sprite as isize) as *mut spritedef_t;
-    sprframe = (*sprdef)
-        .spriteframes
-        .offset((g.info.states[g.f_finale.caststate].frame & FF_FRAMEMASK) as isize) as *mut spriteframe_t;
-    lump = (*sprframe).lump[0 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
-    flip = (*sprframe).flip[0 as ::core::ffi::c_int as usize] as boolean;
+    let sprframe = g.r_things.sprites[g.info.states[g.f_finale.caststate].sprite as usize].spriteframes[(g.info.states[g.f_finale.caststate].frame & FF_FRAMEMASK) as usize];
+    lump = sprframe.lump[0] as ::core::ffi::c_int;
+    flip = sprframe.flip[0] as boolean;
     patch = { let __a0 = lump + g.r_data.firstspritelump; W_CacheLumpNum(g, __a0, PU_CACHE as ::core::ffi::c_int) as *mut patch_t };
     if flip != 0 {
         V_DrawPatchFlipped(g, 160 as ::core::ffi::c_int, 170 as ::core::ffi::c_int, patch);
