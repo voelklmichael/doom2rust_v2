@@ -110,7 +110,7 @@ pub unsafe fn D_Display(g: &mut GameState) {
         && g.am_map.automapactive == 0
         && g.d_loop.gametic != 0
     {
-        { let __a0 = (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.displayplayer as isize) as *mut player_t; R_RenderPlayerView(g, __a0); };
+        R_RenderPlayerView(g, g.g_game.displayplayer as usize);
     }
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && g.d_loop.gametic != 0

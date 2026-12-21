@@ -10,117 +10,97 @@ use crate::src::game::{GameState};
 pub fn R_ClearDrawSegs(g: &mut GameState) {
     g.r_bsp.ds_p = 0;
 }
-pub unsafe fn R_ClipSolidWallSegment(g: &mut GameState, 
-    mut first: ::core::ffi::c_int,
-    mut last: ::core::ffi::c_int,
-) {
-    let mut current_block: u64;
-    let mut next: *mut cliprange_t = ::core::ptr::null_mut::<cliprange_t>();
-    let mut start: *mut cliprange_t = ::core::ptr::null_mut::<cliprange_t>();
-    start = &raw mut g.r_bsp.solidsegs as *mut cliprange_t;
-    while (*start).last < first - 1 as ::core::ffi::c_int {
-        start = start.offset(1);
+pub fn R_ClipSolidWallSegment(g: &mut GameState, first: ::core::ffi::c_int, last: ::core::ffi::c_int) {
+    let mut start = 0usize;
+    while g.r_bsp.solidsegs[start].last < first - 1 {
+        start += 1;
     }
-    if first < (*start).first {
-        if last < (*start).first - 1 as ::core::ffi::c_int {
+    if first < g.r_bsp.solidsegs[start].first {
+        if last < g.r_bsp.solidsegs[start].first - 1 {
             R_StoreWallRange(g, first, last);
-            next = g.r_bsp.newend;
-            g.r_bsp.newend = g.r_bsp.newend.offset(1);
+            let mut next = g.r_bsp.newend;
+            g.r_bsp.newend += 1;
             while next != start {
-                *next = *next.offset(-(1 as ::core::ffi::c_int as isize));
-                next = next.offset(-1);
+                g.r_bsp.solidsegs[next] = g.r_bsp.solidsegs[next - 1];
+                next -= 1;
             }
-            (*next).first = first;
-            (*next).last = last;
+            g.r_bsp.solidsegs[next].first = first;
+            g.r_bsp.solidsegs[next].last = last;
             return;
         }
-        R_StoreWallRange(g, first, (*start).first - 1 as ::core::ffi::c_int);
-        (*start).first = first;
+        let f = g.r_bsp.solidsegs[start].first - 1;
+        R_StoreWallRange(g, first, f);
+        g.r_bsp.solidsegs[start].first = first;
     }
-    if last <= (*start).last {
+    if last <= g.r_bsp.solidsegs[start].last {
         return;
     }
-    next = start;
-    loop {
-        if !(last
-            >= (*next.offset(1 as ::core::ffi::c_int as isize)).first - 1 as ::core::ffi::c_int)
-        {
-            current_block = 224731115979188411;
+    let mut next = start;
+    let mut merged = false;
+    while last >= g.r_bsp.solidsegs[next + 1].first - 1 {
+        let (a, b) = (g.r_bsp.solidsegs[next].last + 1, g.r_bsp.solidsegs[next + 1].first - 1);
+        R_StoreWallRange(g, a, b);
+        next += 1;
+        if last <= g.r_bsp.solidsegs[next].last {
+            g.r_bsp.solidsegs[start].last = g.r_bsp.solidsegs[next].last;
+            merged = true;
             break;
         }
-        R_StoreWallRange(g, 
-            (*next).last + 1 as ::core::ffi::c_int,
-            (*next.offset(1 as ::core::ffi::c_int as isize)).first - 1 as ::core::ffi::c_int,
-        );
-        next = next.offset(1);
-        if !(last <= (*next).last) {
-            continue;
-        }
-        (*start).last = (*next).last;
-        current_block = 8647883160013848903;
-        break;
     }
-    match current_block {
-        224731115979188411 => {
-            R_StoreWallRange(g, (*next).last + 1 as ::core::ffi::c_int, last);
-            (*start).last = last;
-        }
-        _ => {}
+    if !merged {
+        let a = g.r_bsp.solidsegs[next].last + 1;
+        R_StoreWallRange(g, a, last);
+        g.r_bsp.solidsegs[start].last = last;
     }
     if next == start {
         return;
     }
     loop {
-        let fresh0 = next;
-        next = next.offset(1);
-        if !(fresh0 != g.r_bsp.newend) {
+        let cur = next;
+        next += 1;
+        if cur == g.r_bsp.newend {
             break;
         }
-        start = start.offset(1);
-        *start = *next;
+        start += 1;
+        g.r_bsp.solidsegs[start] = g.r_bsp.solidsegs[next];
     }
-    g.r_bsp.newend = start.offset(1 as ::core::ffi::c_int as isize);
+    g.r_bsp.newend = start + 1;
 }
-pub unsafe fn R_ClipPassWallSegment(g: &mut GameState, 
-    mut first: ::core::ffi::c_int,
-    mut last: ::core::ffi::c_int,
-) {
-    let mut start: *mut cliprange_t = ::core::ptr::null_mut::<cliprange_t>();
-    start = &raw mut g.r_bsp.solidsegs as *mut cliprange_t;
-    while (*start).last < first - 1 as ::core::ffi::c_int {
-        start = start.offset(1);
+pub fn R_ClipPassWallSegment(g: &mut GameState, first: ::core::ffi::c_int, last: ::core::ffi::c_int) {
+    let mut start = 0usize;
+    while g.r_bsp.solidsegs[start].last < first - 1 {
+        start += 1;
     }
-    if first < (*start).first {
-        if last < (*start).first - 1 as ::core::ffi::c_int {
+    if first < g.r_bsp.solidsegs[start].first {
+        if last < g.r_bsp.solidsegs[start].first - 1 {
             R_StoreWallRange(g, first, last);
             return;
         }
-        R_StoreWallRange(g, first, (*start).first - 1 as ::core::ffi::c_int);
+        let f = g.r_bsp.solidsegs[start].first - 1;
+        R_StoreWallRange(g, first, f);
     }
-    if last <= (*start).last {
+    if last <= g.r_bsp.solidsegs[start].last {
         return;
     }
-    while last >= (*start.offset(1 as ::core::ffi::c_int as isize)).first - 1 as ::core::ffi::c_int
-    {
-        R_StoreWallRange(g, 
-            (*start).last + 1 as ::core::ffi::c_int,
-            (*start.offset(1 as ::core::ffi::c_int as isize)).first - 1 as ::core::ffi::c_int,
-        );
-        start = start.offset(1);
-        if last <= (*start).last {
+    while last >= g.r_bsp.solidsegs[start + 1].first - 1 {
+        let (a, b) = (g.r_bsp.solidsegs[start].last + 1, g.r_bsp.solidsegs[start + 1].first - 1);
+        R_StoreWallRange(g, a, b);
+        start += 1;
+        if last <= g.r_bsp.solidsegs[start].last {
             return;
         }
     }
-    R_StoreWallRange(g, (*start).last + 1 as ::core::ffi::c_int, last);
+    let a = g.r_bsp.solidsegs[start].last + 1;
+    R_StoreWallRange(g, a, last);
 }
-pub unsafe fn R_ClearClipSegs(g: &mut GameState) {
+pub fn R_ClearClipSegs(g: &mut GameState) {
     g.r_bsp.solidsegs[0 as ::core::ffi::c_int as usize].first = -(0x7fffffff as ::core::ffi::c_int);
     g.r_bsp.solidsegs[0 as ::core::ffi::c_int as usize].last = -(1 as ::core::ffi::c_int);
     g.r_bsp.solidsegs[1 as ::core::ffi::c_int as usize].first = g.r_draw.viewwidth;
     g.r_bsp.solidsegs[1 as ::core::ffi::c_int as usize].last = 0x7fffffff as ::core::ffi::c_int;
-    g.r_bsp.newend = (&raw mut g.r_bsp.solidsegs as *mut cliprange_t).offset(2 as ::core::ffi::c_int as isize);
+    g.r_bsp.newend = 2;
 }
-pub unsafe fn R_AddLine(g: &mut GameState, line: SegRef) {
+pub fn R_AddLine(g: &mut GameState, line: SegRef) {
     let mut x1: ::core::ffi::c_int = 0;
     let mut x2: ::core::ffi::c_int = 0;
     let mut angle1: angle_t = 0;
@@ -128,8 +108,8 @@ pub unsafe fn R_AddLine(g: &mut GameState, line: SegRef) {
     let mut span: angle_t = 0;
     let mut tspan: angle_t = 0;
     g.r_bsp.curline = line;
-    angle1 = R_PointToAngle(g, (*line.get(&g.p_setup).v1.ptr(&g.p_setup)).x, (*line.get(&g.p_setup).v1.ptr(&g.p_setup)).y);
-    angle2 = R_PointToAngle(g, (*line.get(&g.p_setup).v2.ptr(&g.p_setup)).x, (*line.get(&g.p_setup).v2.ptr(&g.p_setup)).y);
+    angle1 = R_PointToAngle(g, line.get(&g.p_setup).v1.get(&g.p_setup).x, line.get(&g.p_setup).v1.get(&g.p_setup).y);
+    angle2 = R_PointToAngle(g, line.get(&g.p_setup).v2.get(&g.p_setup).x, line.get(&g.p_setup).v2.get(&g.p_setup).y);
     span = angle1.wrapping_sub(angle2);
     if span >= ANG180 {
         return;
@@ -186,7 +166,7 @@ pub unsafe fn R_AddLine(g: &mut GameState, line: SegRef) {
     }
     R_ClipSolidWallSegment(g, x1, x2 - 1 as ::core::ffi::c_int);
 }
-pub unsafe fn R_CheckBBox(g: &mut GameState, mut bspcoord: *mut fixed_t) -> boolean {
+pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> boolean {
     let mut boxx: ::core::ffi::c_int = 0;
     let mut boxy: ::core::ffi::c_int = 0;
     let mut boxpos: ::core::ffi::c_int = 0;
@@ -198,19 +178,19 @@ pub unsafe fn R_CheckBBox(g: &mut GameState, mut bspcoord: *mut fixed_t) -> bool
     let mut angle2: angle_t = 0;
     let mut span: angle_t = 0;
     let mut tspan: angle_t = 0;
-    let mut start: *mut cliprange_t = ::core::ptr::null_mut::<cliprange_t>();
+    let mut start: usize;
     let mut sx1: ::core::ffi::c_int = 0;
     let mut sx2: ::core::ffi::c_int = 0;
-    if g.r_main.viewx <= *bspcoord.offset(BOXLEFT as ::core::ffi::c_int as isize) {
+    if g.r_main.viewx <= bspcoord[(BOXLEFT as ::core::ffi::c_int) as usize] {
         boxx = 0 as ::core::ffi::c_int;
-    } else if g.r_main.viewx < *bspcoord.offset(BOXRIGHT as ::core::ffi::c_int as isize) {
+    } else if g.r_main.viewx < bspcoord[(BOXRIGHT as ::core::ffi::c_int) as usize] {
         boxx = 1 as ::core::ffi::c_int;
     } else {
         boxx = 2 as ::core::ffi::c_int;
     }
-    if g.r_main.viewy >= *bspcoord.offset(BOXTOP as ::core::ffi::c_int as isize) {
+    if g.r_main.viewy >= bspcoord[(BOXTOP as ::core::ffi::c_int) as usize] {
         boxy = 0 as ::core::ffi::c_int;
-    } else if g.r_main.viewy > *bspcoord.offset(BOXBOTTOM as ::core::ffi::c_int as isize) {
+    } else if g.r_main.viewy > bspcoord[(BOXBOTTOM as ::core::ffi::c_int) as usize] {
         boxy = 1 as ::core::ffi::c_int;
     } else {
         boxy = 2 as ::core::ffi::c_int;
@@ -219,10 +199,10 @@ pub unsafe fn R_CheckBBox(g: &mut GameState, mut bspcoord: *mut fixed_t) -> bool
     if boxpos == 5 as ::core::ffi::c_int {
         return true_0 as boolean;
     }
-    x1 = *bspcoord.offset(g.r_bsp.checkcoord[boxpos as usize][0 as ::core::ffi::c_int as usize] as isize);
-    y1 = *bspcoord.offset(g.r_bsp.checkcoord[boxpos as usize][1 as ::core::ffi::c_int as usize] as isize);
-    x2 = *bspcoord.offset(g.r_bsp.checkcoord[boxpos as usize][2 as ::core::ffi::c_int as usize] as isize);
-    y2 = *bspcoord.offset(g.r_bsp.checkcoord[boxpos as usize][3 as ::core::ffi::c_int as usize] as isize);
+    x1 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][0 as ::core::ffi::c_int as usize]) as usize];
+    y1 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][1 as ::core::ffi::c_int as usize]) as usize];
+    x2 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][2 as ::core::ffi::c_int as usize]) as usize];
+    y2 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][3 as ::core::ffi::c_int as usize]) as usize];
     angle1 = R_PointToAngle(g, x1, y1).wrapping_sub(g.r_main.viewangle);
     angle2 = R_PointToAngle(g, x2, y2).wrapping_sub(g.r_main.viewangle);
     span = angle1.wrapping_sub(angle2);
@@ -253,16 +233,16 @@ pub unsafe fn R_CheckBBox(g: &mut GameState, mut bspcoord: *mut fixed_t) -> bool
         return false_0 as boolean;
     }
     sx2 -= 1;
-    start = &raw mut g.r_bsp.solidsegs as *mut cliprange_t;
-    while (*start).last < sx2 {
-        start = start.offset(1);
+    start = 0;
+    while g.r_bsp.solidsegs[start].last < sx2 {
+        start += 1;
     }
-    if sx1 >= (*start).first && sx2 <= (*start).last {
+    if sx1 >= g.r_bsp.solidsegs[start].first && sx2 <= g.r_bsp.solidsegs[start].last {
         return false_0 as boolean;
     }
     return true_0 as boolean;
 }
-pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
+pub fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
     let mut count: ::core::ffi::c_int = 0;
     let mut line: SegRef = SegRef::NONE;
     let mut sub: SubsectorRef = SubsectorRef::NONE;
@@ -286,7 +266,7 @@ pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
     } else {
         g.r_plane.ceilingplane = NOPLANE;
     }
-    { let __a0 = g.r_bsp.frontsector; R_AddSprites(g, SectorRef::of(&g.p_setup, __a0.ptr(&g.p_setup))); };
+    { let __a0 = g.r_bsp.frontsector; R_AddSprites(g, __a0); };
     loop {
         let fresh1 = count;
         count = count - 1;
@@ -297,28 +277,20 @@ pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
         line = SegRef(line.0 + 1);
     }
 }
-pub unsafe fn R_RenderBSPNode(g: &mut GameState, mut bspnum: ::core::ffi::c_int) {
-    let mut bsp: *mut node_t = ::core::ptr::null_mut::<node_t>();
-    let mut side: ::core::ffi::c_int = 0;
+pub fn R_RenderBSPNode(g: &mut GameState, bspnum: ::core::ffi::c_int) {
     if bspnum & NF_SUBSECTOR != 0 {
-        if bspnum == -(1 as ::core::ffi::c_int) {
-            R_Subsector(g, 0 as ::core::ffi::c_int);
+        if bspnum == -1 {
+            R_Subsector(g, 0);
         } else {
             R_Subsector(g, bspnum & !NF_SUBSECTOR);
         }
         return;
     }
-    bsp = (g.p_setup.nodes.as_ptr() as *mut node_t).offset(((bspnum) as usize) as isize);
-    side = R_PointOnSide(g.r_main.viewx, g.r_main.viewy, &*bsp);
-    R_RenderBSPNode(g, (*bsp).children[side as usize] as ::core::ffi::c_int);
-    if R_CheckBBox(g, 
-        &raw mut *(&raw mut (*bsp).bbox as *mut [fixed_t; 4])
-            .offset((side ^ 1 as ::core::ffi::c_int) as isize) as *mut fixed_t,
-    ) != 0
-    {
-        R_RenderBSPNode(g, 
-            (*bsp).children[(side ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_int,
-        );
+    let bsp = g.p_setup.nodes[bspnum as usize];
+    let side = R_PointOnSide(g.r_main.viewx, g.r_main.viewy, &bsp);
+    R_RenderBSPNode(g, bsp.children[side as usize] as ::core::ffi::c_int);
+    if R_CheckBBox(g, bsp.bbox[(side ^ 1) as usize]) != 0 {
+        R_RenderBSPNode(g, bsp.children[(side ^ 1) as usize] as ::core::ffi::c_int);
     }
 }
 
@@ -329,7 +301,7 @@ pub struct RBspState {
     pub backsector: SectorRef,
     pub drawsegs: [drawseg_t; 256],
     pub ds_p: usize,
-    pub newend: *mut cliprange_t,
+    pub newend: usize,
     pub solidsegs: [cliprange_t; 32],
     pub checkcoord: [[::core::ffi::c_int; 4]; 12],
     pub curline: SegRef,
@@ -356,7 +328,7 @@ impl RBspState {
     maskedtexturecol: crate::src::r_plane::CLIP_NULL,
 }; 256],
             ds_p: 0,
-            newend: ::core::ptr::null::<cliprange_t>() as *mut cliprange_t,
+            newend: 0,
             solidsegs: [cliprange_t { first: 0, last: 0 }; 32],
             checkcoord: [
     [
