@@ -1,7 +1,5 @@
 #![forbid(unsafe_code)]
 use crate::types::*;
-use crate::src::game::{GameState};
-use crate::src::i_system::{I_Error};
 pub fn M_FileExists(filename: &str) -> boolean {
     let p = ::std::path::Path::new(filename);
     (::std::fs::File::open(p).is_ok() || p.is_dir()) as ::core::ffi::c_int as boolean

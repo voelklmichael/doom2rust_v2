@@ -1,20 +1,20 @@
 #![forbid(unsafe_code)]
 use crate::types::*;
-use crate::src::m_argv::{M_CheckParmWithArgs, M_ParmExists};
+use crate::src::m_argv::M_CheckParmWithArgs;
 use crate::src::m_misc::{M_StrToInt};
 use crate::src::game::{GameState};
 pub fn I_AtExit(g: &mut GameState, func: atexit_func_t, run_on_error: boolean) {
     g.i_system.exit_funcs.push((func, run_on_error != 0));
 }
 pub fn I_Tactile(
-    mut on: ::core::ffi::c_int,
-    mut off: ::core::ffi::c_int,
-    mut total: ::core::ffi::c_int,
+    _on: ::core::ffi::c_int,
+    _off: ::core::ffi::c_int,
+    _total: ::core::ffi::c_int,
 ) {
 }
 pub fn I_PrintBanner(msg: &str) {
     let mut i: ::core::ffi::c_int = 0;
-    let mut spaces: ::core::ffi::c_int =
+    let spaces: ::core::ffi::c_int =
         (35 as size_t).wrapping_sub((msg.len() as size_t).wrapping_div(2 as size_t)) as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < spaces {

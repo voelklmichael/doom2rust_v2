@@ -19,8 +19,8 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> uint64_t {
     if g.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint {
         return h;
     }
-    let states_base = &raw const g.info.states as usize;
-    let state_size = ::core::mem::size_of::<state_t>();
+    let _states_base = &raw const g.info.states as usize;
+    let _state_size = ::core::mem::size_of::<state_t>();
     // Mobjs in thinker-list order (removed ones are skipped).
     for slot in g.p_tick.thinkers.iter() {
         if let Thinker::Mobj(id) = slot.kind {

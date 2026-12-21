@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-use crate::types::{VertexRef, SideRef, SubsectorRef};
+use crate::types::SubsectorRef;
 use crate::types::LineRef;
 use crate::types::MobjRef;
 use crate::types::*;
@@ -40,8 +40,8 @@ pub fn PIT_StompThing(g: &mut GameState, thing: MobjRef) -> boolean {
 }
 pub fn P_TeleportMove(g: &mut GameState, 
     thing: MobjRef,
-    mut x: fixed_t,
-    mut y: fixed_t,
+    x: fixed_t,
+    y: fixed_t,
 ) -> boolean {
     let mut xl: ::core::ffi::c_int = 0;
     let mut xh: ::core::ffi::c_int = 0;
@@ -231,8 +231,8 @@ pub fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> boolean {
 }
 pub fn P_CheckPosition(g: &mut GameState, 
     thing: MobjRef,
-    mut x: fixed_t,
-    mut y: fixed_t,
+    x: fixed_t,
+    y: fixed_t,
 ) -> boolean {
     let mut xl: ::core::ffi::c_int = 0;
     let mut xh: ::core::ffi::c_int = 0;
@@ -317,8 +317,8 @@ pub fn P_CheckPosition(g: &mut GameState,
 }
 pub fn P_TryMove(g: &mut GameState, 
     thing: MobjRef,
-    mut x: fixed_t,
-    mut y: fixed_t,
+    x: fixed_t,
+    y: fixed_t,
 ) -> boolean {
     let mut oldx: fixed_t = 0;
     let mut oldy: fixed_t = 0;
@@ -366,8 +366,8 @@ pub fn P_TryMove(g: &mut GameState,
                 break;
             }
             ld = g.p_map.spechit[g.p_map.numspechit as usize];
-            side = { P_PointOnLineSide(&g.p_setup, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y, ld) };
-            oldside = { P_PointOnLineSide(&g.p_setup, oldx, oldy, ld) };
+            side = P_PointOnLineSide(&g.p_setup, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y, ld);
+            oldside = P_PointOnLineSide(&g.p_setup, oldx, oldy, ld);
             if side != oldside {
                 if ld.get(&g.p_setup).special != 0 {
                     { let __a0 = ld.0 as ::core::ffi::c_int; P_CrossSpecialLine(g, __a0, oldside, thing); };
@@ -726,7 +726,7 @@ pub fn PTR_ShootTraverse(g: &mut GameState, in_0: intercept_t) -> boolean {
 pub fn P_AimLineAttack(g: &mut GameState, 
     mut t1: MobjRef,
     mut angle: angle_t,
-    mut distance: fixed_t,
+    distance: fixed_t,
 ) -> fixed_t {
     let mut x2: fixed_t = 0;
     let mut y2: fixed_t = 0;
@@ -758,9 +758,9 @@ pub fn P_AimLineAttack(g: &mut GameState,
 pub fn P_LineAttack(g: &mut GameState, 
     t1: MobjRef,
     mut angle: angle_t,
-    mut distance: fixed_t,
-    mut slope: fixed_t,
-    mut damage: ::core::ffi::c_int,
+    distance: fixed_t,
+    slope: fixed_t,
+    damage: ::core::ffi::c_int,
 ) {
     let mut x2: fixed_t = 0;
     let mut y2: fixed_t = 0;
@@ -854,7 +854,7 @@ pub fn PIT_RadiusAttack(g: &mut GameState, thing: MobjRef) -> boolean {
 pub fn P_RadiusAttack(g: &mut GameState, 
     spot: MobjRef,
     source: MobjRef,
-    mut damage: ::core::ffi::c_int,
+    damage: ::core::ffi::c_int,
 ) {
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
@@ -923,7 +923,7 @@ pub fn PIT_ChangeSector(g: &mut GameState, thing: MobjRef) -> boolean {
     }
     return true_0 as boolean;
 }
-pub fn P_ChangeSector(g: &mut GameState, sector: SectorRef, mut crunch: boolean) -> boolean {
+pub fn P_ChangeSector(g: &mut GameState, sector: SectorRef, crunch: boolean) -> boolean {
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
     g.p_map.nofit = false_0 as boolean;

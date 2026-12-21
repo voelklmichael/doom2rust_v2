@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-use crate::types::{VertexRef, SideRef, SubsectorRef};
+use crate::types::SubsectorRef;
 use crate::types::LineRef;
 use crate::src::p_setup::PSetupState;
 use crate::types::MobjRef;
@@ -18,8 +18,8 @@ pub fn P_AproxDistance(mut dx: fixed_t, mut dy: fixed_t) -> fixed_t {
     return dx + dy - (dy >> 1 as ::core::ffi::c_int);
 }
 pub fn P_PointOnLineSide(ps: &PSetupState,
-    mut x: fixed_t,
-    mut y: fixed_t,
+    x: fixed_t,
+    y: fixed_t,
     line: LineRef,
 ) -> ::core::ffi::c_int {
     let mut dx: fixed_t = 0;
@@ -75,12 +75,12 @@ pub fn P_BoxOnLineSide(ps: &PSetupState,
             }
         }
         2 => {
-            p1 = { P_PointOnLineSide(&(*ps), tmbox[BOXLEFT as usize], tmbox[BOXTOP as usize], ld) };
-            p2 = { P_PointOnLineSide(&(*ps), tmbox[BOXRIGHT as usize], tmbox[BOXBOTTOM as usize], ld) };
+            p1 = P_PointOnLineSide(&(*ps), tmbox[BOXLEFT as usize], tmbox[BOXTOP as usize], ld);
+            p2 = P_PointOnLineSide(&(*ps), tmbox[BOXRIGHT as usize], tmbox[BOXBOTTOM as usize], ld);
         }
         3 => {
-            p1 = { P_PointOnLineSide(&(*ps), tmbox[BOXRIGHT as usize], tmbox[BOXTOP as usize], ld) };
-            p2 = { P_PointOnLineSide(&(*ps), tmbox[BOXLEFT as usize], tmbox[BOXBOTTOM as usize], ld) };
+            p1 = P_PointOnLineSide(&(*ps), tmbox[BOXRIGHT as usize], tmbox[BOXTOP as usize], ld);
+            p2 = P_PointOnLineSide(&(*ps), tmbox[BOXLEFT as usize], tmbox[BOXBOTTOM as usize], ld);
         }
         _ => {}
     }
@@ -90,8 +90,8 @@ pub fn P_BoxOnLineSide(ps: &PSetupState,
     return -(1 as ::core::ffi::c_int);
 }
 pub fn P_PointOnDivlineSide(
-    mut x: fixed_t,
-    mut y: fixed_t,
+    x: fixed_t,
+    y: fixed_t,
     line: divline_t,
 ) -> ::core::ffi::c_int {
     let mut dx: fixed_t = 0;
@@ -217,7 +217,7 @@ pub fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
     let mut sec: SectorRef = SectorRef::NONE;
     let mut blockx: ::core::ffi::c_int = 0;
     let mut blocky: ::core::ffi::c_int = 0;
-    let mut link: *mut *mut mobj_t = ::core::ptr::null_mut::<*mut mobj_t>();
+    let _link: *mut *mut mobj_t = ::core::ptr::null_mut::<*mut mobj_t>();
     ss = R_PointInSubsector(g, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y);
     g.p_tick.mobj_mut(thing).subsector = ss;
     if g.p_tick.mobj(thing).flags & MF_NOSECTOR as ::core::ffi::c_int == 0 {
@@ -252,9 +252,9 @@ pub fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
     }
 }
 pub fn P_BlockLinesIterator(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut func: Option<fn(&mut GameState, LineRef) -> boolean>,
+    x: ::core::ffi::c_int,
+    y: ::core::ffi::c_int,
+    func: Option<fn(&mut GameState, LineRef) -> boolean>,
 ) -> boolean {
     let mut offset: ::core::ffi::c_int = 0;
     let mut ld: LineRef = LineRef::NONE;
@@ -281,9 +281,9 @@ pub fn P_BlockLinesIterator(g: &mut GameState,
     return true_0 as boolean;
 }
 pub fn P_BlockThingsIterator(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut func: Option<fn(&mut GameState, MobjRef) -> boolean>,
+    x: ::core::ffi::c_int,
+    y: ::core::ffi::c_int,
+    func: Option<fn(&mut GameState, MobjRef) -> boolean>,
 ) -> boolean {
     let mut mobj: MobjRef = MobjRef::NONE;
     if x < 0 as ::core::ffi::c_int
@@ -388,10 +388,10 @@ pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> boolean {
     return true_0 as boolean;
 }
 pub fn P_TraverseIntercepts(g: &mut GameState, 
-    mut func: traverser_t,
-    mut maxfrac: fixed_t,
+    func: traverser_t,
+    maxfrac: fixed_t,
 ) -> boolean {
-    let mut count: ::core::ffi::c_int = 0;
+    let _count: ::core::ffi::c_int = 0;
     let mut dist: fixed_t = 0;
     let mut in_0: usize = 0;
     let mut count = g.p_maputl.intercepts.len() as ::core::ffi::c_int;
@@ -483,7 +483,7 @@ fn InterceptsMemoryOverrun(g: &mut GameState, location: ::core::ffi::c_int, valu
     }
 }
 fn InterceptsOverrun(g: &mut GameState,
-    mut num_intercepts: ::core::ffi::c_int,
+    num_intercepts: ::core::ffi::c_int,
     intercept: intercept_t,
 ) {
     let mut location: ::core::ffi::c_int = 0;
@@ -507,8 +507,8 @@ pub fn P_PathTraverse(g: &mut GameState,
     mut y1: fixed_t,
     mut x2: fixed_t,
     mut y2: fixed_t,
-    mut flags: ::core::ffi::c_int,
-    mut trav: Option<fn(&mut GameState, intercept_t) -> boolean>,
+    flags: ::core::ffi::c_int,
+    trav: Option<fn(&mut GameState, intercept_t) -> boolean>,
 ) -> boolean {
     let mut xt1: fixed_t = 0;
     let mut yt1: fixed_t = 0;

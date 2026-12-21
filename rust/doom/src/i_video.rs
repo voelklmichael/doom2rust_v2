@@ -164,9 +164,9 @@ pub fn I_SetPaletteBytes(g: &mut GameState, palette: &[u8]) {
 }
 pub fn I_GetPaletteIndex(
     g: &mut GameState,
-    mut r: ::core::ffi::c_int,
-    mut gl: ::core::ffi::c_int,
-    mut b: ::core::ffi::c_int,
+    r: ::core::ffi::c_int,
+    gl: ::core::ffi::c_int,
+    b: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
     let mut best: ::core::ffi::c_int = 0;
     let mut best_diff: ::core::ffi::c_int = 0;
@@ -205,9 +205,9 @@ pub fn I_SetWindowTitle(title: &str) {
     DG_SetWindowTitle(title);
 }
 pub fn I_GraphicsCheckCommandLine() {}
-pub fn I_SetGrabMouseCallback(mut func: grabmouse_callback_t) {}
+pub fn I_SetGrabMouseCallback(_func: grabmouse_callback_t) {}
 pub fn I_EnableLoadingDisk() {}
-pub fn I_DisplayFPSDots(mut dots_on: boolean) {}
+pub fn I_DisplayFPSDots(_dots_on: boolean) {}
 pub fn I_CheckIsScreensaver() {}
 
 pub struct IVideoState {

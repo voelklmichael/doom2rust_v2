@@ -1,5 +1,4 @@
 #![forbid(unsafe_code)]
-use crate::types::SegRef;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedMul};
 use crate::src::r_data::{R_GetColumn};
@@ -32,25 +31,18 @@ use crate::types::{
     boolean,
     byte,
     column_t,
-    drawseg_t,
     false_0,
     fixed_t,
-    lighttable_t,
-    line_t,
-    sector_t,
-    seg_t,
-    side_t,
-    size_t,
     true_0,
 };
 use crate::src::game::{GameState};
 pub fn R_RenderMaskedSegRange(g: &mut GameState, 
     ds: usize,
-    mut x1: ::core::ffi::c_int,
-    mut x2: ::core::ffi::c_int,
+    x1: ::core::ffi::c_int,
+    x2: ::core::ffi::c_int,
 ) {
     let mut index: ::core::ffi::c_uint = 0;
-    let mut col: *mut column_t = ::core::ptr::null_mut::<column_t>();
+    let _col: *mut column_t = ::core::ptr::null_mut::<column_t>();
     let mut lightnum: ::core::ffi::c_int = 0;
     let mut texnum: ::core::ffi::c_int = 0;
     g.r_bsp.curline = g.r_bsp.drawsegs[ds].curline;
@@ -234,8 +226,8 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
     }
 }
 pub fn R_StoreWallRange(g: &mut GameState, 
-    mut start: ::core::ffi::c_int,
-    mut stop: ::core::ffi::c_int,
+    start: ::core::ffi::c_int,
+    stop: ::core::ffi::c_int,
 ) {
     let mut hyp: fixed_t = 0;
     let mut sineval: fixed_t = 0;

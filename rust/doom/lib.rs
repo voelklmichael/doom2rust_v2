@@ -1,10 +1,8 @@
 #![forbid(unsafe_code)]
-#![allow(dead_code)]
+#![allow(unused_assignments)]
 #![allow(non_camel_case_types)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
-#![allow(unused_mut)]
 
 #[path = "src/types.rs"]
 pub mod types;

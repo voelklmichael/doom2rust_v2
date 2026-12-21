@@ -2,8 +2,8 @@
 use crate::types::*;
 use crate::src::game::GameState;
 pub fn SlopeDiv(
-    mut num: ::core::ffi::c_uint,
-    mut den: ::core::ffi::c_uint,
+    num: ::core::ffi::c_uint,
+    den: ::core::ffi::c_uint,
 ) -> ::core::ffi::c_int {
     let mut ans: ::core::ffi::c_uint = 0;
     if den < 512 as ::core::ffi::c_uint {

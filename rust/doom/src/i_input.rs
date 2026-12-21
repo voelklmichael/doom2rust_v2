@@ -3,7 +3,7 @@ use crate::types::*;
 use crate::src::d_event::{D_PostEvent};
 use crate::src::doomgeneric_headless::{DG_GetKey};
 use crate::src::game::{GameState};
-fn TranslateKey(mut key: ::core::ffi::c_uchar) -> ::core::ffi::c_uchar {
+fn TranslateKey(key: ::core::ffi::c_uchar) -> ::core::ffi::c_uchar {
     return key;
 }
 fn GetTypedChar(g: &mut GameState, mut key: ::core::ffi::c_uchar) -> ::core::ffi::c_uchar {
@@ -22,8 +22,8 @@ fn GetTypedChar(g: &mut GameState, mut key: ::core::ffi::c_uchar) -> ::core::ffi
     return key;
 }
 fn UpdateShiftStatus(g: &mut GameState, 
-    mut pressed: ::core::ffi::c_int,
-    mut key: ::core::ffi::c_uchar,
+    pressed: ::core::ffi::c_int,
+    key: ::core::ffi::c_uchar,
 ) {
     let mut change: ::core::ffi::c_int = 0;
     if pressed != 0 {

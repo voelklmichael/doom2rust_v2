@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 use crate::types::SegRef;
-use crate::types::{VertexRef, SideRef, SubsectorRef};
+use crate::types::{SideRef, SubsectorRef};
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::r_main::{R_PointOnSide, R_PointToAngle};
@@ -243,7 +243,7 @@ pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> boolean {
     }
     return true_0 as boolean;
 }
-pub fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
+pub fn R_Subsector(g: &mut GameState, num: ::core::ffi::c_int) {
     let mut count: ::core::ffi::c_int = 0;
     let mut line: SegRef = SegRef::NONE;
     let mut sub: SubsectorRef = SubsectorRef::NONE;

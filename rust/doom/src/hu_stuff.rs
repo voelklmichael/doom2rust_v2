@@ -4,8 +4,7 @@ use crate::types::*;
 use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
 use crate::src::hu_lib::{hu_itext_t, hu_stext_t, hu_textline_t, HUlib_addCharToTextLine, HUlib_addMessageToSText, HUlib_drawIText, HUlib_drawSText, HUlib_drawTextLine, HUlib_eraseIText, HUlib_eraseSText, HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText, HUlib_resetIText};
 
-use crate::src::s_sound::{S_StartSound, S_StartSoundNoOrigin};
-use crate::src::w_wad::{W_CacheLumpName};
+use crate::src::s_sound::S_StartSoundNoOrigin;
 use crate::src::game::{GameState};
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 pub fn HU_Init(g: &mut GameState) {
@@ -25,7 +24,7 @@ pub fn HU_Stop(g: &mut GameState) {
     g.hu_stuff.headsupactive = false_0 as boolean;
 }
 pub fn HU_Start(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
+    let _i: ::core::ffi::c_int = 0;
     let mut s: &str = "";
     if g.hu_stuff.headsupactive != 0 {
         HU_Stop(g);
@@ -185,7 +184,7 @@ pub fn HU_Ticker(g: &mut GameState) {
         }
     }
 }
-pub fn HU_queueChatChar(g: &mut GameState, mut c: ::core::ffi::c_char) {
+pub fn HU_queueChatChar(g: &mut GameState, c: ::core::ffi::c_char) {
     if g.hu_stuff.head + 1 as ::core::ffi::c_int & QUEUESIZE - 1 as ::core::ffi::c_int == g.hu_stuff.tail {
         g.g_game.players[g.hu_stuff.plr].message = Some("[Message unsent]");
     } else {

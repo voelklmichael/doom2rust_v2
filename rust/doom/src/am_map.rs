@@ -8,7 +8,7 @@ use crate::src::m_fixed::{FixedDiv, FixedMul};
 
 use crate::src::st_stuff::{ST_Responder};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect};
-use crate::src::w_wad::{W_CacheLumpName, W_ReleaseLumpName};
+use crate::src::w_wad::W_ReleaseLumpName;
 use crate::src::game::GameState;
 pub const AM_MSGENTERED: ::core::ffi::c_int =
     AM_MSGHEADER | ('e' as i32) << 8 as ::core::ffi::c_int;
@@ -438,7 +438,7 @@ pub fn AM_Ticker(g: &mut GameState) {
         AM_changeWindowLoc(g);
     }
 }
-pub fn AM_clearFB(g: &mut GameState, mut color: ::core::ffi::c_int) {
+pub fn AM_clearFB(g: &mut GameState, color: ::core::ffi::c_int) {
     let n = (g.am_map.f_w * g.am_map.f_h) as usize;
     g.i_video.video[..n].fill(color as u8);
 }
@@ -575,7 +575,7 @@ pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> boolea
     }
     return true_0 as boolean;
 }
-pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, mut color: ::core::ffi::c_int) {
+pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: ::core::ffi::c_int) {
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
     let mut dx: ::core::ffi::c_int = 0;
@@ -655,7 +655,7 @@ pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, mut color: ::core::ffi::c_i
         }
     };
 }
-pub fn AM_drawMline(g: &mut GameState, ml: &mline_t, mut color: ::core::ffi::c_int) {
+pub fn AM_drawMline(g: &mut GameState, ml: &mline_t, color: ::core::ffi::c_int) {
     let mut fl: fline_t = fline_t {
         a: fpoint_t { x: 0, y: 0 },
         b: fpoint_t { x: 0, y: 0 },
@@ -664,7 +664,7 @@ pub fn AM_drawMline(g: &mut GameState, ml: &mline_t, mut color: ::core::ffi::c_i
         AM_drawFline(g, &fl, color);
     }
 }
-pub fn AM_drawGrid(g: &mut GameState, mut color: ::core::ffi::c_int) {
+pub fn AM_drawGrid(g: &mut GameState, color: ::core::ffi::c_int) {
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
     let mut start: fixed_t = 0;
@@ -769,11 +769,11 @@ pub fn AM_rotate(g: &mut GameState, x: &mut fixed_t, y: &mut fixed_t, a: angle_t
 }
 pub fn AM_drawLineCharacter(g: &mut GameState, 
     lineguy: &[mline_t],
-    mut scale: fixed_t,
-    mut angle: angle_t,
-    mut color: ::core::ffi::c_int,
-    mut x: fixed_t,
-    mut y: fixed_t,
+    scale: fixed_t,
+    angle: angle_t,
+    color: ::core::ffi::c_int,
+    x: fixed_t,
+    y: fixed_t,
 ) {
     let mut i: ::core::ffi::c_int = 0;
     let mut l: mline_t = mline_t {
@@ -811,7 +811,7 @@ pub fn AM_drawLineCharacter(g: &mut GameState,
 pub fn AM_drawPlayers(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut p: usize = 0;
-    let mut their_colors: [::core::ffi::c_int; 4] = [GREENS, GRAYS, BROWNS, REDS];
+    let their_colors: [::core::ffi::c_int; 4] = [GREENS, GRAYS, BROWNS, REDS];
     let mut their_color: ::core::ffi::c_int = -(1 as ::core::ffi::c_int);
     let mut color: ::core::ffi::c_int = 0;
     if g.g_game.netgame == 0 {
@@ -840,8 +840,8 @@ pub fn AM_drawPlayers(g: &mut GameState) {
     }
 }
 pub fn AM_drawThings(g: &mut GameState, 
-    mut colors: ::core::ffi::c_int,
-    mut colorrange: ::core::ffi::c_int,
+    colors: ::core::ffi::c_int,
+    _colorrange: ::core::ffi::c_int,
 ) {
     let mut i: ::core::ffi::c_int = 0;
     let mut t: MobjRef;
@@ -881,7 +881,7 @@ pub fn AM_drawMarks(g: &mut GameState) {
         i += 1;
     }
 }
-pub fn AM_drawCrosshair(g: &mut GameState, mut color: ::core::ffi::c_int) {
+pub fn AM_drawCrosshair(g: &mut GameState, color: ::core::ffi::c_int) {
     let at = (g.am_map.f_w * (g.am_map.f_h + 1 as ::core::ffi::c_int) / 2 as ::core::ffi::c_int) as usize;
     g.i_video.video[at] = color as byte;
 }

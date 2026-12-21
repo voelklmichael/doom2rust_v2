@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 //! Pure-Rust replacements for the libc string functions (C locale semantics).
 //! Temporary: these disappear as C-string consumers are converted to &str/String.
-use ::core::ffi::{c_char, c_int, c_long};
+use ::core::ffi::{c_char, c_int};
 
 
 

@@ -4,7 +4,6 @@ use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, 
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::v_video::{V_CopyRect, V_DrawPatch, Screen};
-use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::{GameState};
 
 /// Which game value a status bar widget displays (vanilla stored a raw `int *`).

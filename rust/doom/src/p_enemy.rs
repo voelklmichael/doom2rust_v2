@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-use crate::types::{VertexRef, SideRef, SubsectorRef};
+use crate::types::VertexRef;
 use crate::types::LineRef;
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
@@ -25,7 +25,7 @@ use crate::src::game::{GameState};
 use crate::src::p_setup::scratch_line;
 pub fn P_RecursiveSound(g: &mut GameState, 
     sec: SectorRef,
-    mut soundblocks: ::core::ffi::c_int,
+    soundblocks: ::core::ffi::c_int,
 ) {
     let mut i: ::core::ffi::c_int = 0;
     let mut check: LineRef = LineRef::NONE;
@@ -313,7 +313,7 @@ pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
 }
 pub fn P_LookForPlayers(g: &mut GameState, 
     actor: MobjRef,
-    mut allaround: boolean,
+    allaround: boolean,
 ) -> boolean {
     let mut c: ::core::ffi::c_int = 0;
     let mut stop: ::core::ffi::c_int = 0;
@@ -411,7 +411,7 @@ pub fn A_KeenDie(g: &mut GameState, mo: MobjRef) {
     { let __j = scratch_line(&mut g.p_setup, junk); EV_DoDoor(g, __j, vld_open); }
 }
 pub fn A_Look(g: &mut GameState, actor: MobjRef) {
-    let mut current_block: u64;
+    let current_block: u64;
     let mut targ: MobjRef = MobjRef::NONE;
     g.p_tick.mobj_mut(actor).threshold = 0 as ::core::ffi::c_int;
     targ = (g.p_tick.mobj(actor).subsector.get(&g.p_setup).sector).get(&g.p_setup).soundtarget;
@@ -1100,7 +1100,7 @@ pub fn A_SkullAttack(g: &mut GameState, actor: MobjRef) {
         - g.p_tick.mobj(actor).z as ::core::ffi::c_int)
         / dist) as fixed_t;
 }
-pub fn A_PainShootSkull(g: &mut GameState, actor: MobjRef, mut angle: angle_t) {
+pub fn A_PainShootSkull(g: &mut GameState, actor: MobjRef, angle: angle_t) {
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
     let mut z: fixed_t = 0;
@@ -1201,7 +1201,7 @@ pub fn A_Explode(g: &mut GameState, thingy: MobjRef) {
         128 as ::core::ffi::c_int,
     );
 }
-fn CheckBossEnd(g: &mut GameState, mut motype: mobjtype_t) -> boolean {
+fn CheckBossEnd(g: &mut GameState, motype: mobjtype_t) -> boolean {
     if (g.doomstat.gameversion as ::core::ffi::c_uint)
         < exe_ultimate as ::core::ffi::c_int as ::core::ffi::c_uint
     {
@@ -1370,12 +1370,12 @@ pub fn A_BabyMetal(g: &mut GameState, mo: MobjRef) {
     );
     A_Chase(g, mo);
 }
-pub fn A_OpenShotgun2(g: &mut GameState, player: PlayerRef, psp: usize) {
+pub fn A_OpenShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
     S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo),
         sfx_dbopn as ::core::ffi::c_int,
     );
 }
-pub fn A_LoadShotgun2(g: &mut GameState, player: PlayerRef, psp: usize) {
+pub fn A_LoadShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
     S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo),
         sfx_dbload as ::core::ffi::c_int,
     );
@@ -1386,7 +1386,7 @@ pub fn A_CloseShotgun2(g: &mut GameState, player: PlayerRef, psp: usize) {
     );
     A_ReFire(g, player, psp);
 }
-pub fn A_BrainAwake(g: &mut GameState, mo: MobjRef) {
+pub fn A_BrainAwake(g: &mut GameState, _mo: MobjRef) {
     let mut thinker: MobjRef = MobjRef::NONE;
     let mut m: MobjRef = MobjRef::NONE;
     g.p_enemy.numbraintargets = 0 as ::core::ffi::c_int;
@@ -1410,7 +1410,7 @@ pub fn A_BrainAwake(g: &mut GameState, mo: MobjRef) {
     }
     S_StartSound(g, SoundOrigin::None, sfx_bossit as ::core::ffi::c_int);
 }
-pub fn A_BrainPain(g: &mut GameState, mo: MobjRef) {
+pub fn A_BrainPain(g: &mut GameState, _mo: MobjRef) {
     S_StartSound(g, SoundOrigin::None, sfx_bospn as ::core::ffi::c_int);
 }
 pub fn A_BrainScream(g: &mut GameState, mo: MobjRef) {
@@ -1449,7 +1449,7 @@ pub fn A_BrainExplode(g: &mut GameState, mo: MobjRef) {
         g.p_tick.mobj_mut(th).tics = 1 as ::core::ffi::c_int;
     }
 }
-pub fn A_BrainDie(g: &mut GameState, mo: MobjRef) {
+pub fn A_BrainDie(g: &mut GameState, _mo: MobjRef) {
     G_ExitLevel(g);
 }
 pub fn A_BrainSpit(g: &mut GameState, mo: MobjRef) {

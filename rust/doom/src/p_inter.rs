@@ -12,7 +12,7 @@ use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
 pub fn P_GiveAmmo(g: &mut GameState, 
     player: PlayerRef,
-    mut ammo: ammotype_t,
+    ammo: ammotype_t,
     mut num: ::core::ffi::c_int,
 ) -> boolean {
     let mut oldammo: ::core::ffi::c_int = 0;
@@ -92,8 +92,8 @@ pub fn P_GiveAmmo(g: &mut GameState,
 }
 pub fn P_GiveWeapon(g: &mut GameState, 
     player: PlayerRef,
-    mut weapon: weapontype_t,
-    mut dropped: boolean,
+    weapon: weapontype_t,
+    dropped: boolean,
 ) -> boolean {
     let mut gaveammo: boolean = 0;
     let mut gaveweapon: boolean = 0;
@@ -138,7 +138,7 @@ pub fn P_GiveWeapon(g: &mut GameState,
 }
 pub fn P_GiveBody(g: &mut GameState,
     player: PlayerRef,
-    mut num: ::core::ffi::c_int,
+    num: ::core::ffi::c_int,
 ) -> boolean {
     if player.get(&g.g_game).health >= MAXHEALTH {
         return false_0 as boolean;
@@ -152,7 +152,7 @@ pub fn P_GiveBody(g: &mut GameState,
 }
 pub fn P_GiveArmor(g: &mut GameState,
     player: PlayerRef,
-    mut armortype: ::core::ffi::c_int,
+    armortype: ::core::ffi::c_int,
 ) -> boolean {
     let mut hits: ::core::ffi::c_int = 0;
     hits = armortype * 100 as ::core::ffi::c_int;
@@ -163,7 +163,7 @@ pub fn P_GiveArmor(g: &mut GameState,
     player.get_mut(&mut g.g_game).armorpoints = hits;
     return true_0 as boolean;
 }
-pub fn P_GiveCard(g: &mut GameState, player: PlayerRef, mut card: card_t) {
+pub fn P_GiveCard(g: &mut GameState, player: PlayerRef, card: card_t) {
     if player.get(&g.g_game).cards[card as usize] != 0 {
         return;
     }
@@ -172,7 +172,7 @@ pub fn P_GiveCard(g: &mut GameState, player: PlayerRef, mut card: card_t) {
 }
 pub fn P_GivePower(g: &mut GameState,
     player: PlayerRef,
-    mut power: ::core::ffi::c_int,
+    power: ::core::ffi::c_int,
 ) -> boolean {
     if power == pw_invulnerability as ::core::ffi::c_int {
         player.get_mut(&mut g.g_game).powers[power as usize] = INVULNTICS as ::core::ffi::c_int;
@@ -564,7 +564,7 @@ pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
         g.p_tick.mobj_mut(target).flags &= !(MF_SOLID as ::core::ffi::c_int);
         (g.p_tick.mobj(target).player).get_mut(&mut g.g_game).playerstate = PST_DEAD;
         P_DropWeapon(g, g.p_tick.mobj(target).player);
-        if g.p_tick.mobj(target).player == PlayerRef::from_index(((g.g_game.consoleplayer) as i64))
+        if g.p_tick.mobj(target).player == PlayerRef::from_index((g.g_game.consoleplayer) as i64)
             && g.am_map.automapactive != 0
         {
             AM_Stop(g);
@@ -718,7 +718,7 @@ pub fn P_DamageMobj(g: &mut GameState,
     {
         g.p_tick.mobj_mut(target).target = source;
         g.p_tick.mobj_mut(target).threshold = BASETHRESHOLD;
-        if g.p_tick.mobj(target).state == StateRef::from_index(((g.p_tick.mobj(target).info.get(&g.info).spawnstate) as i64))
+        if g.p_tick.mobj(target).state == StateRef::from_index((g.p_tick.mobj(target).info.get(&g.info).spawnstate) as i64)
             && g.p_tick.mobj(target).info.get(&g.info).seestate != S_NULL as ::core::ffi::c_int
         {
             P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).seestate as statenum_t);

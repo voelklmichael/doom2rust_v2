@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-use crate::types::{VertexRef, SideRef, SubsectorRef};
+use crate::types::SubsectorRef;
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::g_game::{G_PlayerReborn};
@@ -192,7 +192,7 @@ pub fn P_ZMovement(g: &mut GameState, mo: MobjRef) {
         }
     }
     if g.p_tick.mobj(mo).z <= g.p_tick.mobj(mo).floorz {
-        let mut correct_lost_soul_bounce: ::core::ffi::c_int = (g.doomstat.gameversion as ::core::ffi::c_uint
+        let correct_lost_soul_bounce: ::core::ffi::c_int = (g.doomstat.gameversion as ::core::ffi::c_uint
             >= exe_ultimate as ::core::ffi::c_int as ::core::ffi::c_uint)
             as ::core::ffi::c_int;
         if correct_lost_soul_bounce != 0 && g.p_tick.mobj(mo).flags & MF_SKULLFLY as ::core::ffi::c_int != 0 {
@@ -246,7 +246,7 @@ pub fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
     let mut z: fixed_t = 0;
     let mut ss: SubsectorRef = SubsectorRef::NONE;
     let mut mo: MobjRef = MobjRef::NONE;
-    let mut mthing: mapthing_t;
+    let mthing: mapthing_t;
     x = ((g.p_tick.mobj(mobj).spawnpoint.x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     y = ((g.p_tick.mobj(mobj).spawnpoint.y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     if P_CheckPosition(g, mobj, x, y) == 0 {
@@ -326,10 +326,10 @@ pub fn P_MobjThinker(g: &mut GameState, mobj: MobjRef) {
     };
 }
 pub fn P_SpawnMobj(g: &mut GameState, 
-    mut x: fixed_t,
-    mut y: fixed_t,
-    mut z: fixed_t,
-    mut type_0: mobjtype_t,
+    x: fixed_t,
+    y: fixed_t,
+    z: fixed_t,
+    type_0: mobjtype_t,
 ) -> MobjRef {
     let mut mobj: MobjRef = MobjRef::NONE;
     let mut st: state_t = g.info.states[0];
@@ -391,7 +391,7 @@ pub fn P_RespawnSpecials(g: &mut GameState) {
     let mut z: fixed_t = 0;
     let mut ss: SubsectorRef = SubsectorRef::NONE;
     let mut mo: MobjRef = MobjRef::NONE;
-    let mut mthing: mapthing_t;
+    let mthing: mapthing_t;
     let mut i: ::core::ffi::c_int = 0;
     if g.g_game.deathmatch != 2 as ::core::ffi::c_int {
         return;
@@ -565,7 +565,7 @@ pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
         g.p_tick.mobj_mut(mobj).flags |= MF_AMBUSH as ::core::ffi::c_int;
     }
 }
-pub fn P_SpawnPuff(g: &mut GameState, mut x: fixed_t, mut y: fixed_t, mut z: fixed_t) {
+pub fn P_SpawnPuff(g: &mut GameState, x: fixed_t, y: fixed_t, mut z: fixed_t) {
     let mut th: MobjRef = MobjRef::NONE;
     z += P_Random(g) - P_Random(g) << 10 as ::core::ffi::c_int;
     th = P_SpawnMobj(g, x, y, z, MT_PUFF);
@@ -579,10 +579,10 @@ pub fn P_SpawnPuff(g: &mut GameState, mut x: fixed_t, mut y: fixed_t, mut z: fix
     }
 }
 pub fn P_SpawnBlood(g: &mut GameState, 
-    mut x: fixed_t,
-    mut y: fixed_t,
+    x: fixed_t,
+    y: fixed_t,
     mut z: fixed_t,
-    mut damage: ::core::ffi::c_int,
+    damage: ::core::ffi::c_int,
 ) {
     let mut th: MobjRef = MobjRef::NONE;
     z += P_Random(g) - P_Random(g) << 10 as ::core::ffi::c_int;
@@ -674,7 +674,7 @@ pub fn P_SubstNullMobj(g: &mut GameState, mobj: MobjRef) -> MobjRef {
 pub fn P_SpawnMissile(g: &mut GameState, 
     source: MobjRef,
     dest: MobjRef,
-    mut type_0: mobjtype_t,
+    type_0: mobjtype_t,
 ) -> MobjRef {
     let mut th: MobjRef = MobjRef::NONE;
     let mut an: angle_t = 0;
@@ -710,7 +710,7 @@ pub fn P_SpawnMissile(g: &mut GameState,
     P_CheckMissileSpawn(g, th);
     return th;
 }
-pub fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef, mut type_0: mobjtype_t) {
+pub fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef, type_0: mobjtype_t) {
     let mut th: MobjRef = MobjRef::NONE;
     let mut an: angle_t = 0;
     let mut x: fixed_t = 0;

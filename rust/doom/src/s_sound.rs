@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
-use crate::types::{LineRef, SectorRef};
+use crate::types::SectorRef;
 use crate::types::*;
-use crate::src::i_sound::{I_GetSfxLumpNum, I_MusicIsPlaying, I_PauseSong, I_PlaySong, I_PrecacheSounds, I_RegisterSong, I_ResumeSong, I_SetMusicVolume, I_ShutdownMusic, I_ShutdownSound, I_SoundIsPlaying, I_StartSound, I_StopSong, I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams};
+use crate::src::i_sound::{I_GetSfxLumpNum, I_PauseSong, I_PlaySong, I_PrecacheSounds, I_RegisterSong, I_ResumeSong, I_SetMusicVolume, I_ShutdownMusic, I_ShutdownSound, I_SoundIsPlaying, I_StartSound, I_StopSong, I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams};
 use crate::src::i_system::{I_AtExit, I_Error};
 use crate::src::m_fixed::{FixedMul};
 
@@ -48,7 +48,7 @@ pub fn S_Start(g: &mut GameState) {
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         mnum = mus_runnin as ::core::ffi::c_int + g.g_game.gamemap - 1 as ::core::ffi::c_int;
     } else {
-        let mut spmus: [::core::ffi::c_int; 9] = [
+        let spmus: [::core::ffi::c_int; 9] = [
             mus_e3m4 as ::core::ffi::c_int,
             mus_e3m2 as ::core::ffi::c_int,
             mus_e3m3 as ::core::ffi::c_int,
@@ -280,13 +280,13 @@ pub fn S_UpdateSounds(g: &mut GameState, listener_ref: MobjRef) {
         }
     }
 }
-pub fn S_SetMusicVolume(g: &mut GameState, mut volume: ::core::ffi::c_int) {
+pub fn S_SetMusicVolume(g: &mut GameState, volume: ::core::ffi::c_int) {
     if volume < 0 as ::core::ffi::c_int || volume > 127 as ::core::ffi::c_int {
         I_Error(g, &::std::format!("Attempt to set music volume at {}", volume));
     }
     I_SetMusicVolume(g, volume);
 }
-pub fn S_SetSfxVolume(g: &mut GameState, mut volume: ::core::ffi::c_int) {
+pub fn S_SetSfxVolume(g: &mut GameState, volume: ::core::ffi::c_int) {
     if volume < 0 as ::core::ffi::c_int || volume > 127 as ::core::ffi::c_int {
         I_Error(g, &::std::format!("Attempt to set sfx volume at {}", volume));
     }

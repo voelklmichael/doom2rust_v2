@@ -3,19 +3,17 @@
 use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
 use crate::src::i_system::{I_Error};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect, V_RestoreBuffer, V_UseScreen, Screen};
-use crate::src::w_wad::{W_CacheLumpName, W_LumpData, W_GetNumForName};
+use crate::src::w_wad::W_GetNumForName;
 use crate::types::{
     FRACBITS,
     FUZZOFF,
     FUZZTABLE,
-    GameMode_t,
     SBARHEIGHT,
     SCREENHEIGHT,
     SCREENWIDTH,
     byte,
     commercial,
     fixed_t,
-    patch_t,
 };
 use crate::src::game::{GameState};
 use crate::src::w_wad::Lump;

@@ -12,7 +12,7 @@ use crate::src::r_main::{R_PointToAngle2};
 use crate::src::s_sound::{S_ChangeMusic};
 use crate::src::st_lib::{StFont, StOn, StVal, st_number_t, st_percent_t, st_multicon_t, st_binicon_t, STlib_init, STlib_initBinIcon, STlib_initMultIcon, STlib_initNum, STlib_initPercent, STlib_updateBinIcon, STlib_updateMultIcon, STlib_updateNum, STlib_updatePercent};
 use crate::src::v_video::{V_CopyRect, V_DrawPatch, V_RestoreBuffer, V_UseScreen, Screen};
-use crate::src::w_wad::{W_LumpVec, W_GetNumForName, W_ReleaseLumpName};
+use crate::src::w_wad::{W_LumpVec, W_GetNumForName};
 use crate::src::game::GameState;
 pub const AM_MSGENTERED: ::core::ffi::c_int = 1634559232;
 pub const AM_MSGEXITED: ::core::ffi::c_int = 1634564096;
@@ -143,13 +143,13 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             {
                 doom as ::core::ffi::c_int as ::core::ffi::c_uint
             } else {
-                (if g.doomstat.gamemission as ::core::ffi::c_uint
+                if g.doomstat.gamemission as ::core::ffi::c_uint
                     == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
                 {
                     doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
                 } else {
                     g.doomstat.gamemission as ::core::ffi::c_uint
-                })
+                }
             }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
                 && cht_CheckCheat(&mut g.st_stuff.cheat_noclip, ev.data2 as ::core::ffi::c_char) != 0
                 || (if g.doomstat.gamemission as ::core::ffi::c_uint
@@ -157,13 +157,13 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 {
                     doom as ::core::ffi::c_int as ::core::ffi::c_uint
                 } else {
-                    (if g.doomstat.gamemission as ::core::ffi::c_uint
+                    if g.doomstat.gamemission as ::core::ffi::c_uint
                         == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
                     {
                         doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
                     } else {
                         g.doomstat.gamemission as ::core::ffi::c_uint
-                    })
+                    }
                 }) != doom as ::core::ffi::c_int as ::core::ffi::c_uint
                     && cht_CheckCheat(&mut g.st_stuff.cheat_commercial_noclip,
                         ev.data2 as ::core::ffi::c_char,
@@ -433,7 +433,7 @@ pub fn ST_Ticker(g: &mut GameState) {
 }
 pub fn ST_doPaletteStuff(g: &mut GameState) {
     let mut palette: ::core::ffi::c_int = 0;
-    let mut pal: *mut byte = ::core::ptr::null_mut::<byte>();
+    let _pal: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut cnt: ::core::ffi::c_int = 0;
     let mut bzc: ::core::ffi::c_int = 0;
     cnt = g.g_game.players[g.st_stuff.plyr].damagecount;
@@ -479,8 +479,8 @@ pub fn ST_doPaletteStuff(g: &mut GameState) {
         I_SetPaletteBytes(g, &all[at..at + 768]);
     }
 }
-pub fn ST_drawWidgets(g: &mut GameState, mut refresh: boolean) {
-    let mut i: ::core::ffi::c_int = 0;
+pub fn ST_drawWidgets(g: &mut GameState, refresh: boolean) {
+    let _i: ::core::ffi::c_int = 0;
     g.st_stuff.st_armson = (g.st_stuff.st_statusbaron != 0 && g.g_game.deathmatch == 0) as ::core::ffi::c_int as boolean;
     g.st_stuff.st_fragson = (g.g_game.deathmatch != 0 && g.st_stuff.st_statusbaron != 0) as ::core::ffi::c_int as boolean;
     macro_rules! upd {
@@ -517,7 +517,7 @@ pub fn ST_doRefresh(g: &mut GameState) {
 pub fn ST_diffDraw(g: &mut GameState) {
     ST_drawWidgets(g, false_0 as boolean);
 }
-pub fn ST_Drawer(g: &mut GameState, mut fullscreen: boolean, mut refresh: boolean) {
+pub fn ST_Drawer(g: &mut GameState, fullscreen: boolean, refresh: boolean) {
     g.st_stuff.st_statusbaron = (fullscreen == 0 || g.am_map.automapactive != 0) as ::core::ffi::c_int as boolean;
     g.st_stuff.st_firsttime = (g.st_stuff.st_firsttime != 0 || refresh != 0) as ::core::ffi::c_int as boolean;
     ST_doPaletteStuff(g);

@@ -1,18 +1,15 @@
 #![forbid(unsafe_code)]
-use crate::types::{VertexRef, SideRef, SubsectorRef};
+use crate::types::SubsectorRef;
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::g_game::{G_VanillaVersionCode};
 use crate::src::i_system::{I_Error};
-use crate::src::p_ceilng::{P_AddActiveCeiling, T_MoveCeiling};
-use crate::src::p_doors::{T_VerticalDoor};
-use crate::src::p_floor::{T_MoveFloor};
-use crate::src::p_lights::{T_Glow, T_LightFlash, T_StrobeFlash};
+use crate::src::p_ceilng::P_AddActiveCeiling;
 use crate::src::p_maputl::{P_SetThingPosition};
-use crate::src::p_mobj::{P_MobjThinker, P_RemoveMobj};
-use crate::src::p_plats::{P_AddActivePlat, T_PlatRaise};
+use crate::src::p_mobj::P_RemoveMobj;
+use crate::src::p_plats::P_AddActivePlat;
 use crate::src::p_tick::{P_AddThinker, P_NewMobj, P_AddSpecial, P_InitThinkers, P_SetStasis, Sched, Thinker};
 use crate::src::game::{GameState};
 pub fn P_TempSaveGameFile(g: &mut GameState) -> String {
@@ -34,7 +31,7 @@ fn saveg_read8(g: &mut GameState) -> byte {
     }
     return result;
 }
-fn saveg_write8(g: &mut GameState, mut value: byte) {
+fn saveg_write8(g: &mut GameState, value: byte) {
     if !g.p_saveg.save_stream.as_mut().map_or(false, |s| s.write8(value)) {
         if g.p_saveg.savegame_error == 0 {
             ::std::eprint!("saveg_write8: Error while writing save game\n");
@@ -48,7 +45,7 @@ fn saveg_read16(g: &mut GameState) -> ::core::ffi::c_short {
     result |= (saveg_read8(g) as ::core::ffi::c_int) << 8 as ::core::ffi::c_int;
     return result as ::core::ffi::c_short;
 }
-fn saveg_write16(g: &mut GameState, mut value: ::core::ffi::c_short) {
+fn saveg_write16(g: &mut GameState, value: ::core::ffi::c_short) {
     saveg_write8(g, (value as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte);
     saveg_write8(g, 
         (value as ::core::ffi::c_int >> 8 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int)
@@ -63,7 +60,7 @@ fn saveg_read32(g: &mut GameState) -> ::core::ffi::c_int {
     result |= (saveg_read8(g) as ::core::ffi::c_int) << 24 as ::core::ffi::c_int;
     return result;
 }
-fn saveg_write32(g: &mut GameState, mut value: ::core::ffi::c_int) {
+fn saveg_write32(g: &mut GameState, value: ::core::ffi::c_int) {
     saveg_write8(g, (value & 0xff as ::core::ffi::c_int) as byte);
     saveg_write8(g, (value >> 8 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte);
     saveg_write8(g, (value >> 16 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte);
