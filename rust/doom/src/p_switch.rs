@@ -49,9 +49,9 @@ pub fn P_InitSwitchList(g: &mut GameState) {
 }
 pub fn P_StartButton(g: &mut GameState, 
     line: LineRef,
-    mut w: bwhere_e,
-    mut texture: ::core::ffi::c_int,
-    mut time: ::core::ffi::c_int,
+    w: bwhere_e,
+    texture: ::core::ffi::c_int,
+    time: ::core::ffi::c_int,
 ) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
@@ -77,7 +77,7 @@ pub fn P_StartButton(g: &mut GameState,
 }
 pub fn P_ChangeSwitchTexture(g: &mut GameState, 
     line: LineRef,
-    mut useAgain: ::core::ffi::c_int,
+    useAgain: ::core::ffi::c_int,
 ) {
     let mut texTop: ::core::ffi::c_int = 0;
     let mut texMid: ::core::ffi::c_int = 0;
@@ -127,7 +127,7 @@ pub fn P_ChangeSwitchTexture(g: &mut GameState,
 pub fn P_UseSpecialLine(g: &mut GameState, 
     thing: MobjRef,
     line: LineRef,
-    mut side: ::core::ffi::c_int,
+    side: ::core::ffi::c_int,
 ) -> boolean {
     if side != 0 {
         match line.get(&g.p_setup).special as ::core::ffi::c_int {

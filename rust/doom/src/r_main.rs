@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 use crate::types::SegRef;
-use crate::types::{VertexRef, LineRef, SideRef, SubsectorRef, SectorRef};
+use crate::types::SubsectorRef;
 use crate::src::p_setup::PSetupState;
 use crate::src::d_loop::{NetUpdate};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
@@ -16,10 +16,6 @@ use crate::types::{
     ANG270,
     ANG90,
     ANGLETOFINESHIFT,
-    BOXBOTTOM,
-    BOXLEFT,
-    BOXRIGHT,
-    BOXTOP,
     DBITS,
     DISTMAP,
     FIELDOFVIEW,
@@ -39,17 +35,13 @@ use crate::types::{
     boolean,
     false_0,
     fixed_t,
-    lighttable_t,
     node_t,
-    player_t,
-    seg_t,
-    subsector_t,
     true_0,
 };
 use crate::src::game::{GameState};
 pub fn R_PointOnSide(
-    mut x: fixed_t,
-    mut y: fixed_t,
+    x: fixed_t,
+    y: fixed_t,
     node: &node_t,
 ) -> ::core::ffi::c_int {
     let mut dx: fixed_t = 0;
@@ -87,8 +79,8 @@ pub fn R_PointOnSide(
     return 1 as ::core::ffi::c_int;
 }
 pub fn R_PointOnSegSide(ps: &PSetupState,
-    mut x: fixed_t,
-    mut y: fixed_t,
+    x: fixed_t,
+    y: fixed_t,
     line: SegRef,
 ) -> ::core::ffi::c_int {
     let mut lx: fixed_t = 0;
@@ -191,16 +183,16 @@ pub fn R_PointToAngle(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> angl
     };
 }
 pub fn R_PointToAngle2(g: &mut GameState, 
-    mut x1: fixed_t,
-    mut y1: fixed_t,
-    mut x2: fixed_t,
-    mut y2: fixed_t,
+    x1: fixed_t,
+    y1: fixed_t,
+    x2: fixed_t,
+    y2: fixed_t,
 ) -> angle_t {
     g.r_main.viewx = x1;
     g.r_main.viewy = y1;
     return R_PointToAngle(g, x2, y2);
 }
-pub fn R_PointToDist(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> fixed_t {
+pub fn R_PointToDist(g: &mut GameState, x: fixed_t, y: fixed_t) -> fixed_t {
     let mut angle: ::core::ffi::c_int = 0;
     let mut dx: fixed_t = 0;
     let mut dy: fixed_t = 0;
@@ -225,7 +217,7 @@ pub fn R_PointToDist(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> fixed
     return dist;
 }
 pub fn R_InitPointToAngle() {}
-pub fn R_ScaleFromGlobalAngle(g: &mut GameState, mut visangle: angle_t) -> fixed_t {
+pub fn R_ScaleFromGlobalAngle(g: &mut GameState, visangle: angle_t) -> fixed_t {
     let mut scale: fixed_t = 0;
     let mut anglea: angle_t = 0;
     let mut angleb: angle_t = 0;
@@ -335,8 +327,8 @@ pub fn R_InitLightTables(g: &mut GameState) {
     }
 }
 pub fn R_SetViewSize(g: &mut GameState, 
-    mut blocks: ::core::ffi::c_int,
-    mut detail: ::core::ffi::c_int,
+    blocks: ::core::ffi::c_int,
+    detail: ::core::ffi::c_int,
 ) {
     g.r_main.setsizeneeded = true_0 as boolean;
     g.r_main.setblocks = blocks;
@@ -442,7 +434,7 @@ pub fn R_Init(g: &mut GameState) {
     ::std::print!(".");
     g.r_main.framecount = 0 as ::core::ffi::c_int;
 }
-pub fn R_PointInSubsector(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> SubsectorRef {
+pub fn R_PointInSubsector(g: &mut GameState, x: fixed_t, y: fixed_t) -> SubsectorRef {
     if g.p_setup.numnodes == 0 {
         return SubsectorRef(0);
     }

@@ -1,5 +1,4 @@
 #![forbid(unsafe_code)]
-use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::m_fixed::{FixedMul};
 use crate::src::p_map::{P_UseLines};
@@ -11,7 +10,7 @@ use crate::src::game::{GameState};
 pub fn P_Thrust(g: &mut GameState, 
     player: PlayerRef,
     mut angle: angle_t,
-    mut move_0: fixed_t,
+    move_0: fixed_t,
 ) {
     angle >>= ANGLETOFINESHIFT;
     g.p_tick.mobj_mut(player.get(&g.g_game).mo).momx += FixedMul(move_0, g.tables.finesine[2048 + (angle) as usize]);
@@ -88,7 +87,7 @@ pub fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
         );
     }
     if (player.get(&g.g_game).cmd.forwardmove as ::core::ffi::c_int != 0 || player.get(&g.g_game).cmd.sidemove as ::core::ffi::c_int != 0)
-        && g.p_tick.mobj(player.get(&g.g_game).mo).state == StateRef::from_index(((S_PLAY as ::core::ffi::c_int) as i64))
+        && g.p_tick.mobj(player.get(&g.g_game).mo).state == StateRef::from_index((S_PLAY as ::core::ffi::c_int) as i64)
     {
         P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_RUN1);
     }

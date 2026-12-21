@@ -2,7 +2,7 @@
 use crate::types::*;
 #[allow(unused_imports)]
 use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
-use crate::src::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSoundNoOrigin, S_StartSound};
+use crate::src::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSoundNoOrigin};
 use crate::src::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
 use crate::src::w_wad::{W_LumpVecName};
 use crate::src::r_data::rd_i32;
@@ -18,13 +18,13 @@ pub fn F_StartFinale(g: &mut GameState) {
     {
         doom as ::core::ffi::c_int as ::core::ffi::c_uint
     } else {
-        (if g.doomstat.gamemission as ::core::ffi::c_uint
+        if g.doomstat.gamemission as ::core::ffi::c_uint
             == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
         } else {
             g.doomstat.gamemission as ::core::ffi::c_uint
-        })
+        }
     }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         S_ChangeMusic(g, mus_victor as ::core::ffi::c_int, true_0);
@@ -49,26 +49,26 @@ pub fn F_StartFinale(g: &mut GameState) {
         {
             doom as ::core::ffi::c_int as ::core::ffi::c_uint
         } else {
-            (if g.doomstat.gamemission as ::core::ffi::c_uint
+            if g.doomstat.gamemission as ::core::ffi::c_uint
                 == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
             } else {
                 g.doomstat.gamemission as ::core::ffi::c_uint
-            })
+            }
         }) == screen.mission as ::core::ffi::c_uint
             && ((if g.doomstat.gamemission as ::core::ffi::c_uint
                 == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 doom as ::core::ffi::c_int as ::core::ffi::c_uint
             } else {
-                (if g.doomstat.gamemission as ::core::ffi::c_uint
+                if g.doomstat.gamemission as ::core::ffi::c_uint
                     == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
                 {
                     doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
                 } else {
                     g.doomstat.gamemission as ::core::ffi::c_uint
-                })
+                }
             }) != doom as ::core::ffi::c_int as ::core::ffi::c_uint
                 || g.g_game.gameepisode == screen.episode)
             && g.g_game.gamemap == screen.level
@@ -78,8 +78,6 @@ pub fn F_StartFinale(g: &mut GameState) {
         }
         i = i.wrapping_add(1);
     }
-    g.f_finale.finaletext = g.f_finale.finaletext;
-    g.f_finale.finaleflat = g.f_finale.finaleflat;
     g.f_finale.finalestage = F_STAGE_TEXT;
     g.f_finale.finalecount = 0 as ::core::ffi::c_uint;
 }
@@ -137,8 +135,8 @@ pub fn F_Ticker(g: &mut GameState) {
     }
 }
 pub fn F_TextWrite(g: &mut GameState) {
-    let mut x: ::core::ffi::c_int = 0;
-    let mut y: ::core::ffi::c_int = 0;
+    let _x: ::core::ffi::c_int = 0;
+    let _y: ::core::ffi::c_int = 0;
     let mut w: ::core::ffi::c_int = 0;
     let mut count: ::core::ffi::c_int = 0;
     let mut ch = g.f_finale.finaletext.bytes();
@@ -190,8 +188,8 @@ pub fn F_TextWrite(g: &mut GameState) {
 pub fn F_StartCast(g: &mut GameState) {
     g.d_main.wipegamestate = 4294967295 as gamestate_t;
     g.f_finale.castnum = 0 as ::core::ffi::c_int;
-    g.f_finale.caststate = ((g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
-        .seestate) as usize);
+    g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
+        .seestate) as usize;
     g.f_finale.casttics = g.info.states[g.f_finale.caststate].tics;
     g.f_finale.castdeath = false_0 as boolean;
     g.f_finale.finalestage = F_STAGE_CAST;
@@ -220,8 +218,8 @@ pub fn F_CastTicker(g: &mut GameState) {
         if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].seesound != 0 {
             { let __a1 = g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].seesound;S_StartSoundNoOrigin(g, __a1); };
         }
-        g.f_finale.caststate = ((g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
-            .seestate) as usize);
+        g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
+            .seestate) as usize;
         g.f_finale.castframes = 0 as ::core::ffi::c_int;
         current_block = 1356832168064818221;
     } else if g.f_finale.caststate
@@ -230,7 +228,7 @@ pub fn F_CastTicker(g: &mut GameState) {
         current_block = 9192626021345379930;
     } else {
         st = g.info.states[g.f_finale.caststate].nextstate as ::core::ffi::c_int;
-        g.f_finale.caststate = ((st) as usize);
+        g.f_finale.caststate = (st) as usize;
         g.f_finale.castframes += 1;
         match st {
             154 => {
@@ -298,26 +296,26 @@ pub fn F_CastTicker(g: &mut GameState) {
             if g.f_finale.castframes == 12 as ::core::ffi::c_int {
                 g.f_finale.castattacking = true_0 as boolean;
                 if g.f_finale.castonmelee != 0 {
-                    g.f_finale.caststate = ((g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
+                    g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
                                 .type_0) as usize]
-                        .meleestate) as usize);
+                        .meleestate) as usize;
                 } else {
-                    g.f_finale.caststate = ((g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
+                    g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
                                 .type_0) as usize]
-                        .missilestate) as usize);
+                        .missilestate) as usize;
                 }
                 g.f_finale.castonmelee ^= 1 as ::core::ffi::c_int;
                 if g.f_finale.caststate
                     == ((S_NULL as ::core::ffi::c_int) as usize)
                 {
                     if g.f_finale.castonmelee != 0 {
-                        g.f_finale.caststate = ((g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
+                        g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
                                     .type_0) as usize]
-                            .meleestate) as usize);
+                            .meleestate) as usize;
                     } else {
-                        g.f_finale.caststate = ((g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
+                        g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
                                     .type_0) as usize]
-                            .missilestate) as usize);
+                            .missilestate) as usize;
                     }
                 }
             }
@@ -342,9 +340,9 @@ pub fn F_CastTicker(g: &mut GameState) {
         9192626021345379930 => {
             g.f_finale.castattacking = false_0 as boolean;
             g.f_finale.castframes = 0 as ::core::ffi::c_int;
-            g.f_finale.caststate = ((g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0
+            g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0
                        ) as usize]
-                .seestate) as usize);
+                .seestate) as usize;
         }
         _ => {}
     }
@@ -363,8 +361,8 @@ pub fn F_CastResponder(g: &mut GameState, ev: &event_t) -> boolean {
         return true_0 as boolean;
     }
     g.f_finale.castdeath = true_0 as boolean;
-    g.f_finale.caststate = ((g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
-        .deathstate) as usize);
+    g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
+        .deathstate) as usize;
     g.f_finale.casttics = g.info.states[g.f_finale.caststate].tics;
     g.f_finale.castframes = 0 as ::core::ffi::c_int;
     g.f_finale.castattacking = false_0 as boolean;

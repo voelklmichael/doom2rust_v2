@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-use crate::types::{VertexRef, SideRef, SubsectorRef};
+use crate::types::SideRef;
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
@@ -10,11 +10,11 @@ use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
 pub fn T_MovePlane(g: &mut GameState, 
     sector: SectorRef,
-    mut speed: fixed_t,
-    mut dest: fixed_t,
-    mut crush: boolean,
-    mut floorOrCeiling: ::core::ffi::c_int,
-    mut direction: ::core::ffi::c_int,
+    speed: fixed_t,
+    dest: fixed_t,
+    crush: boolean,
+    floorOrCeiling: ::core::ffi::c_int,
+    direction: ::core::ffi::c_int,
 ) -> result_e {
     let mut flag: boolean = 0;
     let mut lastpos: fixed_t = 0;
@@ -156,7 +156,7 @@ pub fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
 }
 pub fn EV_DoFloor(g: &mut GameState, 
     line: LineRef,
-    mut floortype: floor_e,
+    floortype: floor_e,
 ) -> ::core::ffi::c_int {
     let mut secnum: ::core::ffi::c_int = 0;
     let mut rtn: ::core::ffi::c_int = 0;
@@ -179,7 +179,7 @@ pub fn EV_DoFloor(g: &mut GameState,
         sec.get_mut(&mut g.p_setup).specialdata = floor;
         g.p_tick.floor_mut(floor).type_0 = floortype;
         g.p_tick.floor_mut(floor).crush = false_0 as boolean;
-        let mut current_block_84: u64;
+        let current_block_84: u64;
         match floortype as ::core::ffi::c_uint {
             0 => {
                 g.p_tick.floor_mut(floor).direction = -(1 as ::core::ffi::c_int);
@@ -344,7 +344,7 @@ pub fn EV_DoFloor(g: &mut GameState,
 }
 pub fn EV_BuildStairs(g: &mut GameState, 
     line: LineRef,
-    mut type_0: stair_e,
+    type_0: stair_e,
 ) -> ::core::ffi::c_int {
     let mut secnum: ::core::ffi::c_int = 0;
     let mut height: ::core::ffi::c_int = 0;

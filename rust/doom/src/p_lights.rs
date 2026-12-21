@@ -71,8 +71,8 @@ pub fn T_StrobeFlash(g: &mut GameState, flash: SpecialRef) {
 }
 pub fn P_SpawnStrobeFlash(g: &mut GameState, 
     sector: SectorRef,
-    mut fastOrSlow: ::core::ffi::c_int,
-    mut inSync: ::core::ffi::c_int,
+    fastOrSlow: ::core::ffi::c_int,
+    inSync: ::core::ffi::c_int,
 ) {
     let mut flash: SpecialRef = SpecialRef::NONE;
     flash = P_AddSpecial::<strobe_t>(g, PU_LEVSPEC as ::core::ffi::c_int);

@@ -4,9 +4,9 @@ use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, 
 use crate::src::g_game::{G_WorldDone};
 
 use crate::src::m_random::{M_Random};
-use crate::src::s_sound::{S_ChangeMusic, S_StartSound, S_StartSoundNoOrigin};
+use crate::src::s_sound::{S_ChangeMusic, S_StartSoundNoOrigin};
 use crate::src::v_video::{V_DrawPatch};
-use crate::src::w_wad::{W_CacheLumpName, W_CheckNumForName, W_ReleaseLumpName};
+use crate::src::w_wad::{W_CheckNumForName, W_ReleaseLumpName};
 use crate::types::{
     ANIM_ALWAYS,
     ANIM_LEVEL,
@@ -21,14 +21,11 @@ use crate::types::{
     DM_TOTALSX,
     DM_VICTIMSX,
     DM_VICTIMSY,
-    GameMode_t,
     MAXPLAYERS,
     NG_SPACINGX,
     NG_STATSY,
-    NULL,
     NUMMAPS,
     NoState,
-    PU_STATIC,
     SCREENHEIGHT,
     SCREENWIDTH,
     SHOWNEXTLOCDELAY,
@@ -44,13 +41,9 @@ use crate::types::{
     animenum_t,
     boolean,
     commercial,
-    event_t,
     false_0,
-    load_callback_t,
     mus_dm2int,
     mus_inter,
-    patch_t,
-    player_t,
     point_t,
     retail,
     sfx_barexp,
@@ -58,11 +51,8 @@ use crate::types::{
     sfx_pldeth,
     sfx_sgcock,
     sfx_slop,
-    size_t,
     stateenum_t,
     true_0,
-    wbplayerstruct_t,
-    wbstartstruct_t,
 };
 use crate::src::game::GameState;
 #[derive(Copy, Clone)]
@@ -616,7 +606,7 @@ pub fn WI_drawEL(g: &mut GameState) {
     { let __a0 = (SCREENWIDTH - patch_width(g, g.wi_stuff.lnames[g.g_game.wminfo.next as usize]))
             / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.lnames[g.g_game.wminfo.next as usize]; V_DrawPatch(g, __a0, y, __a2); };
 }
-pub fn WI_drawOnLnode(g: &mut GameState, mut n: ::core::ffi::c_int, c: &[PatchH]) {
+pub fn WI_drawOnLnode(g: &mut GameState, n: ::core::ffi::c_int, c: &[PatchH]) {
     let mut i: ::core::ffi::c_int = 0;
     let mut left: ::core::ffi::c_int = 0;
     let mut top: ::core::ffi::c_int = 0;
@@ -750,11 +740,11 @@ pub fn WI_drawAnimatedBack(g: &mut GameState) {
 }
 pub fn WI_drawNum(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
+    y: ::core::ffi::c_int,
     mut n: ::core::ffi::c_int,
     mut digits: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
-    let mut fontwidth: ::core::ffi::c_int =
+    let fontwidth: ::core::ffi::c_int =
         patch_width(g, g.wi_stuff.num[0 as ::core::ffi::c_int as usize]);
     let mut neg: ::core::ffi::c_int = 0;
     let mut temp: ::core::ffi::c_int = 0;
@@ -794,9 +784,9 @@ pub fn WI_drawNum(g: &mut GameState,
     return x;
 }
 pub fn WI_drawPercent(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut p_0: ::core::ffi::c_int,
+    x: ::core::ffi::c_int,
+    y: ::core::ffi::c_int,
+    p_0: ::core::ffi::c_int,
 ) {
     if p_0 < 0 as ::core::ffi::c_int {
         return;
@@ -806,8 +796,8 @@ pub fn WI_drawPercent(g: &mut GameState,
 }
 pub fn WI_drawTime(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut t: ::core::ffi::c_int,
+    y: ::core::ffi::c_int,
+    t: ::core::ffi::c_int,
 ) {
     let mut div: ::core::ffi::c_int = 0;
     let mut n: ::core::ffi::c_int = 0;
@@ -899,7 +889,7 @@ pub fn WI_drawNoState(g: &mut GameState) {
     g.wi_stuff.snl_pointeron = true_0 as boolean;
     WI_drawShowNextLoc(g);
 }
-pub fn WI_fragSum(g: &mut GameState, mut playernum: ::core::ffi::c_int) -> ::core::ffi::c_int {
+pub fn WI_fragSum(g: &mut GameState, playernum: ::core::ffi::c_int) -> ::core::ffi::c_int {
     let mut i: ::core::ffi::c_int = 0;
     let mut frags_0: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
@@ -1263,7 +1253,7 @@ pub fn WI_drawNetgameStats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
-    let mut pwidth: ::core::ffi::c_int = patch_width(g, g.wi_stuff.percent);
+    let pwidth: ::core::ffi::c_int = patch_width(g, g.wi_stuff.percent);
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     WI_drawLF(g);

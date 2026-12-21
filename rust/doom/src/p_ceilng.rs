@@ -30,7 +30,7 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
                 }
             }
             if res as ::core::ffi::c_uint == pastdest as ::core::ffi::c_int as ::core::ffi::c_uint {
-                let mut current_block_7: u64;
+                let current_block_7: u64;
                 match g.p_tick.ceiling(ceiling).type_0 as ::core::ffi::c_uint {
                     1 => {
                         P_RemoveActiveCeiling(g, ceiling);
@@ -128,7 +128,7 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
 }
 pub fn EV_DoCeiling(g: &mut GameState, 
     line: LineRef,
-    mut type_0: ceiling_e,
+    type_0: ceiling_e,
 ) -> ::core::ffi::c_int {
     let mut secnum: ::core::ffi::c_int = 0;
     let mut rtn: ::core::ffi::c_int = 0;
@@ -156,7 +156,7 @@ pub fn EV_DoCeiling(g: &mut GameState,
         sec.get_mut(&mut g.p_setup).specialdata = ceiling;
         g.p_tick.ceiling_mut(ceiling).sector = sec;
         g.p_tick.ceiling_mut(ceiling).crush = false_0 as boolean;
-        let mut current_block_26: u64;
+        let current_block_26: u64;
         match type_0 as ::core::ffi::c_uint {
             4 => {
                 g.p_tick.ceiling_mut(ceiling).crush = true_0 as boolean;

@@ -1,20 +1,20 @@
 #![forbid(unsafe_code)]
-use crate::types::{LineRef, SectorRef};
+use crate::types::SectorRef;
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::r_main::{R_PointOnSegSide, R_PointToAngle};
 use crate::src::r_segs::{R_RenderMaskedSegRange};
-use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, W_LumpLength};
+use crate::src::w_wad::W_GetNumForName;
 use crate::src::r_draw::{Src, src_bytes, CM_NULL};
 use crate::src::r_plane::{CLIP_NULL, CLIP_NEGONE, CLIP_SCREENH, CLIP_BOT, CLIP_TOP};
 use crate::src::w_wad::W_LumpData;
 use crate::src::game::{GameState};
 pub fn R_InstallSpriteLump(g: &mut GameState, 
-    mut lump: ::core::ffi::c_int,
-    mut frame: ::core::ffi::c_uint,
+    lump: ::core::ffi::c_int,
+    frame: ::core::ffi::c_uint,
     mut rotation: ::core::ffi::c_uint,
-    mut flipped: boolean,
+    flipped: boolean,
 ) {
     let mut r: ::core::ffi::c_int = 0;
     if frame >= 29 as ::core::ffi::c_uint || rotation > 8 as ::core::ffi::c_uint {
@@ -200,7 +200,7 @@ pub fn R_DrawMaskedColumn(g: &mut GameState, src: Src, col_ofs: usize) {
     }
     g.r_draw.dc_texturemid = basetexturemid;
 }
-pub fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t, x1: ::core::ffi::c_int, x2: ::core::ffi::c_int) {
+pub fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t, _x1: ::core::ffi::c_int, _x2: ::core::ffi::c_int) {
     let lump = (vis.patch + g.r_data.firstspritelump) as usize;
     W_LumpData(g, lump as ::core::ffi::c_uint);
     g.r_draw.dc_colormap = vis.colormap;
@@ -248,7 +248,7 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
     let mut rot: ::core::ffi::c_uint = 0;
     let mut flip: boolean = 0;
     let mut index: ::core::ffi::c_int = 0;
-    let mut vis: usize;
+    let vis: usize;
     let mut ang: angle_t = 0;
     let mut iscale: fixed_t = 0;
     tr_x = thing.x - g.r_main.viewx;

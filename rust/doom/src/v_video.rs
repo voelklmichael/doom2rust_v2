@@ -228,7 +228,7 @@ pub fn V_ScreenShot(g: &mut GameState) {
     let palette = W_LumpData(g, pl as ::core::ffi::c_uint).to_vec();
     WritePCXfile(&lbmname, &g.i_video.video, SCREENWIDTH, SCREENHEIGHT, &palette);
 }
-pub fn V_DrawMouseSpeedBox(g: &mut GameState, mut speed: ::core::ffi::c_int) {
+pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: ::core::ffi::c_int) {
     let mut bgcolor: ::core::ffi::c_int = 0;
     let mut bordercolor: ::core::ffi::c_int = 0;
     let mut red: ::core::ffi::c_int = 0;

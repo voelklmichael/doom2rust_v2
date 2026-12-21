@@ -1,14 +1,14 @@
 #![forbid(unsafe_code)]
 use crate::types::SegRef;
-use crate::types::{VertexRef, SideRef, SubsectorRef};
+use crate::types::{VertexRef, SubsectorRef};
 use crate::types::LineRef;
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::game::{GameState};
 pub fn P_DivlineSide(
-    mut x: fixed_t,
-    mut y: fixed_t,
+    x: fixed_t,
+    y: fixed_t,
     node: divline_t,
 ) -> ::core::ffi::c_int {
     let mut dx: fixed_t = 0;
@@ -62,7 +62,7 @@ pub fn P_InterceptVector2(
     frac = FixedDiv(num, den);
     return frac;
 }
-pub fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ffi::c_int) -> boolean {
+pub fn P_CrossSubsector(g: &mut GameState, num: ::core::ffi::c_int) -> boolean {
     let mut seg: SegRef = SegRef::NONE;
     let mut line: LineRef = LineRef::NONE;
     let mut s1: ::core::ffi::c_int = 0;
@@ -71,8 +71,8 @@ pub fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ffi::c_int) -> boole
     let mut sub: SubsectorRef = SubsectorRef::NONE;
     let mut front: SectorRef = SectorRef::NONE;
     let mut back: SectorRef = SectorRef::NONE;
-    let mut opentop: fixed_t = 0;
-    let mut openbottom: fixed_t = 0;
+    let _opentop: fixed_t = 0;
+    let _openbottom: fixed_t = 0;
     let mut divl: divline_t = divline_t {
         x: 0,
         y: 0,
@@ -154,7 +154,7 @@ pub fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ffi::c_int) -> boole
     }
     return true_0 as boolean;
 }
-pub fn P_CrossBSPNode(g: &mut GameState, mut bspnum: ::core::ffi::c_int) -> boolean {
+pub fn P_CrossBSPNode(g: &mut GameState, bspnum: ::core::ffi::c_int) -> boolean {
     let bsp: node_t;
     let mut side: ::core::ffi::c_int = 0;
     if bspnum & NF_SUBSECTOR != 0 {

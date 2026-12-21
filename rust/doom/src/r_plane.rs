@@ -8,9 +8,9 @@ use crate::src::w_wad::{W_LumpData, W_ReleaseLumpNum};
 use crate::src::game::{GameState};
 pub fn R_InitPlanes() {}
 pub fn R_MapPlane(g: &mut GameState, 
-    mut y: ::core::ffi::c_int,
-    mut x1: ::core::ffi::c_int,
-    mut x2: ::core::ffi::c_int,
+    y: ::core::ffi::c_int,
+    x1: ::core::ffi::c_int,
+    x2: ::core::ffi::c_int,
 ) {
     let mut angle: angle_t = 0;
     let mut distance: fixed_t = 0;
@@ -129,7 +129,7 @@ pub fn R_CheckPlane(g: &mut GameState, mut pl: usize, start: ::core::ffi::c_int,
     pl
 }
 pub fn R_MakeSpans(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
+    x: ::core::ffi::c_int,
     mut t1: ::core::ffi::c_int,
     mut b1: ::core::ffi::c_int,
     mut t2: ::core::ffi::c_int,

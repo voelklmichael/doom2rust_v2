@@ -94,8 +94,8 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
 }
 pub fn EV_DoPlat(g: &mut GameState, 
     line: LineRef,
-    mut type_0: plattype_e,
-    mut amount: ::core::ffi::c_int,
+    type_0: plattype_e,
+    amount: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
     let mut plat: SpecialRef = SpecialRef::NONE;
     let mut secnum: ::core::ffi::c_int = 0;
@@ -199,7 +199,7 @@ pub fn EV_DoPlat(g: &mut GameState,
     }
     return rtn;
 }
-pub fn P_ActivateInStasis(g: &mut GameState, mut tag: ::core::ffi::c_int) {
+pub fn P_ActivateInStasis(g: &mut GameState, tag: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLATS {

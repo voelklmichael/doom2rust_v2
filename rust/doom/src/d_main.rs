@@ -9,7 +9,7 @@ use crate::src::d_loop::{D_StartGameLoop, NetUpdate, TryRunTics};
 use crate::src::d_net::{D_CheckNetGame, D_ConnectNetGame};
 use crate::src::f_finale::{F_Drawer};
 use crate::src::f_wipe::{wipe_EndScreen, wipe_ScreenWipe, wipe_StartScreen};
-use crate::src::g_game::{G_BeginRecording, G_CheckDemoStatus, G_DeferedPlayDemo, G_InitNew, G_LoadGame, G_RecordDemo, G_Responder, G_TimeDemo, G_VanillaVersionCode};
+use crate::src::g_game::{G_BeginRecording, G_CheckDemoStatus, G_DeferedPlayDemo, G_InitNew, G_LoadGame, G_RecordDemo, G_Responder, G_TimeDemo};
 use crate::src::hu_stuff::{HU_Drawer, HU_Erase, HU_Init};
 use crate::src::i_endoom::{I_Endoom};
 use crate::src::i_joystick::{I_InitJoystick};
@@ -387,13 +387,13 @@ pub fn D_IdentifyVersion(g: &mut GameState) {
     {
         doom as ::core::ffi::c_int as ::core::ffi::c_uint
     } else {
-        (if g.doomstat.gamemission as ::core::ffi::c_uint
+        if g.doomstat.gamemission as ::core::ffi::c_uint
             == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
         } else {
             g.doomstat.gamemission as ::core::ffi::c_uint
-        })
+        }
     }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         if W_CheckNumForName(g, "E4M1") > 0 as ::core::ffi::c_int

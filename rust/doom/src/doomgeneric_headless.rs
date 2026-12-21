@@ -31,7 +31,7 @@ pub fn DG_DrawFrame(g: &mut GameState) {
         }
     }
 }
-pub fn DG_SleepMs(g: &mut GameState, mut ms: uint32_t) {
+pub fn DG_SleepMs(g: &mut GameState, ms: uint32_t) {
     g.doomgeneric_headless.s_now_ms = g.doomgeneric_headless.s_now_ms.wrapping_add(ms);
 }
 pub fn DG_GetTicksMs(g: &mut GameState) -> uint32_t {

@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-use crate::types::{VertexRef, SideRef, SubsectorRef};
+use crate::types::SubsectorRef;
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::am_map::{AM_Responder, AM_Stop, AM_Ticker};
@@ -28,20 +28,20 @@ use crate::src::v_video::{V_ScreenShot};
 use crate::src::w_wad::{W_LumpVecName, W_CheckNumForName, W_ReleaseLumpName};
 use crate::src::wi_stuff::{WI_End, WI_Start, WI_Ticker};
 use crate::src::game::GameState;
-fn WeaponSelectable(g: &mut GameState, mut weapon: weapontype_t) -> boolean {
+fn WeaponSelectable(g: &mut GameState, weapon: weapontype_t) -> boolean {
     if weapon as ::core::ffi::c_uint == wp_supershotgun as ::core::ffi::c_int as ::core::ffi::c_uint
         && (if g.doomstat.gamemission as ::core::ffi::c_uint
             == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             doom as ::core::ffi::c_int as ::core::ffi::c_uint
         } else {
-            (if g.doomstat.gamemission as ::core::ffi::c_uint
+            if g.doomstat.gamemission as ::core::ffi::c_uint
                 == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
             } else {
                 g.doomstat.gamemission as ::core::ffi::c_uint
-            })
+            }
         }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         return false_0 as boolean;
@@ -65,7 +65,7 @@ fn WeaponSelectable(g: &mut GameState, mut weapon: weapontype_t) -> boolean {
     }
     return true_0 as boolean;
 }
-fn G_NextWeapon(g: &mut GameState, mut direction: ::core::ffi::c_int) -> ::core::ffi::c_int {
+fn G_NextWeapon(g: &mut GameState, direction: ::core::ffi::c_int) -> ::core::ffi::c_int {
     let mut weapon: weapontype_t = wp_fist;
     let mut start_i: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
@@ -100,7 +100,7 @@ fn G_NextWeapon(g: &mut GameState, mut direction: ::core::ffi::c_int) -> ::core:
                 (::core::mem::size_of::<[C2RustUnnamed_8f3a1846; 9]>() as usize)
                     .wrapping_div(::core::mem::size_of::<C2RustUnnamed_8f3a1846>() as usize),
             ) as ::core::ffi::c_int;
-        if !(i != start_i && WeaponSelectable(g, { g.g_game.weapon_order_table[i as usize].weapon }) == 0) {
+        if !(i != start_i && WeaponSelectable(g, g.g_game.weapon_order_table[i as usize].weapon) == 0) {
             break;
         }
     }
@@ -230,7 +230,7 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: ::core::ffi
         while (i as usize)
             < (KEY_WEAPONS.len())
         {
-            let mut key: ::core::ffi::c_int = KEY_WEAPONS[i as usize];
+            let key: ::core::ffi::c_int = KEY_WEAPONS[i as usize];
             if g.g_game.gamekeydown[key as usize] != 0 {
                 cmd.buttons = (cmd.buttons as ::core::ffi::c_int
                     | BT_CHANGE as ::core::ffi::c_int) as byte;
@@ -351,7 +351,7 @@ pub fn G_DoLoadLevel(g: &mut GameState) {
             || g.doomstat.gameversion as ::core::ffi::c_uint
                 == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint)
     {
-        let mut skytexturename: &str;
+        let skytexturename: &str;
         if g.g_game.gamemap < 12 as ::core::ffi::c_int {
             skytexturename = "SKY1";
         } else if g.g_game.gamemap < 21 as ::core::ffi::c_int {
@@ -397,11 +397,11 @@ pub fn G_DoLoadLevel(g: &mut GameState) {
         g.g_game.players[g.g_game.consoleplayer as usize].message = Some("Press escape to quit.");
     }
 }
-fn SetJoyButtons(g: &mut GameState, mut buttons_mask: ::core::ffi::c_uint) {
+fn SetJoyButtons(g: &mut GameState, buttons_mask: ::core::ffi::c_uint) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAX_JOY_BUTTONS {
-        let mut button_on: ::core::ffi::c_int =
+        let button_on: ::core::ffi::c_int =
             (buttons_mask & ((1 as ::core::ffi::c_int) << i) as ::core::ffi::c_uint
                 != 0 as ::core::ffi::c_uint) as ::core::ffi::c_int;
         if g.g_game.joyarray[((i) + 1) as usize] == 0 && button_on != 0 {
@@ -415,11 +415,11 @@ fn SetJoyButtons(g: &mut GameState, mut buttons_mask: ::core::ffi::c_uint) {
         i += 1;
     }
 }
-fn SetMouseButtons(g: &mut GameState, mut buttons_mask: ::core::ffi::c_uint) {
+fn SetMouseButtons(g: &mut GameState, buttons_mask: ::core::ffi::c_uint) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAX_MOUSE_BUTTONS {
-        let mut button_on: ::core::ffi::c_uint =
+        let button_on: ::core::ffi::c_uint =
             (buttons_mask & ((1 as ::core::ffi::c_int) << i) as ::core::ffi::c_uint
                 != 0 as ::core::ffi::c_uint) as ::core::ffi::c_int
                 as ::core::ffi::c_uint;
@@ -720,7 +720,7 @@ pub fn G_PlayerReborn(g: &mut GameState, player: ::core::ffi::c_int) {
     p.maxammo = maxammo;
 }
 pub fn G_CheckSpot(g: &mut GameState, 
-    mut playernum: ::core::ffi::c_int,
+    playernum: ::core::ffi::c_int,
     mthing: mapthing_t,
 ) -> boolean {
     let mut x: fixed_t = 0;
@@ -780,8 +780,6 @@ pub fn G_CheckSpot(g: &mut GameState,
         }
         _ => {
             I_Error(g, &::std::format!("G_CheckSpot: unexpected angle {}\n", an));
-            ya = 0 as ::core::ffi::c_int as fixed_t;
-            xa = ya;
         }
     }
     mo = P_SpawnMobj(g, 
@@ -797,7 +795,7 @@ pub fn G_CheckSpot(g: &mut GameState,
     }
     return true_0 as boolean;
 }
-pub fn G_DeathMatchSpawnPlayer(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
+pub fn G_DeathMatchSpawnPlayer(g: &mut GameState, playernum: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut selections: ::core::ffi::c_int = 0;
@@ -822,7 +820,7 @@ pub fn G_DeathMatchSpawnPlayer(g: &mut GameState, mut playernum: ::core::ffi::c_
         g.p_setup.playerstarts[playernum as usize],
     );
 }
-pub fn G_DoReborn(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
+pub fn G_DoReborn(g: &mut GameState, playernum: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     if g.g_game.netgame == 0 {
         g.g_game.gameaction = ga_loadlevel;
@@ -1016,7 +1014,7 @@ pub fn G_WorldDone(g: &mut GameState) {
         g.g_game.players[g.g_game.consoleplayer as usize].didsecret = true_0 as boolean;
     }
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
-        let mut current_block_3: u64;
+        let current_block_3: u64;
         match g.g_game.gamemap {
             15 | 31 => {
                 if g.g_game.secretexit == 0 {
@@ -1123,9 +1121,9 @@ pub fn G_DoSaveGame(g: &mut GameState) {
     R_FillBackScreen(g);
 }
 pub fn G_DeferedInitNew(g: &mut GameState, 
-    mut skill: skill_t,
-    mut episode: ::core::ffi::c_int,
-    mut map: ::core::ffi::c_int,
+    skill: skill_t,
+    episode: ::core::ffi::c_int,
+    map: ::core::ffi::c_int,
 ) {
     g.g_game.d_skill = skill;
     g.g_game.d_episode = episode;
@@ -1152,7 +1150,7 @@ pub fn G_InitNew(g: &mut GameState,
     mut episode: ::core::ffi::c_int,
     mut map: ::core::ffi::c_int,
 ) {
-    let mut skytexturename: &str;
+    let skytexturename: &str;
     let mut i: ::core::ffi::c_int = 0;
     if g.g_game.paused != 0 {
         g.g_game.paused = false_0 as boolean;

@@ -84,7 +84,7 @@ pub fn D_StartGameLoop(g: &mut GameState) {
 }
 pub fn D_StartNetGame(g: &mut GameState, 
     settings: &mut net_gamesettings_t,
-    mut callback: netgame_startup_callback_t,
+    _callback: netgame_startup_callback_t,
 ) {
     settings.consoleplayer = 0 as ::core::ffi::c_int;
     settings.num_players = 1 as ::core::ffi::c_int;
@@ -96,7 +96,7 @@ pub fn D_StartNetGame(g: &mut GameState,
     g.d_loop.new_sync = settings.new_sync as boolean;
 }
 pub fn D_InitNetGame(g: &mut GameState, connect_data: &mut net_connect_data_t) -> boolean {
-    let mut result: boolean = false_0 as boolean;
+    let result: boolean = false_0 as boolean;
     I_AtExit(g, 
         D_QuitNetGame,
         true_0 as boolean,

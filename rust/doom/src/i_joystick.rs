@@ -1,7 +1,5 @@
 #![forbid(unsafe_code)]
-use crate::types::*;
 
-use crate::src::game::{GameState};
 pub fn I_InitJoystick() {}
 
 pub struct IJoystickState {

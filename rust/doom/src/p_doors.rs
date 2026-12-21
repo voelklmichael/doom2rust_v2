@@ -121,7 +121,7 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
 }
 pub fn EV_DoLockedDoor(g: &mut GameState, 
     line: LineRef,
-    mut type_0: vldoor_e,
+    type_0: vldoor_e,
     thing: MobjRef,
 ) -> ::core::ffi::c_int {
     let mut p: PlayerRef = PlayerRef::NONE;
@@ -172,7 +172,7 @@ pub fn EV_DoLockedDoor(g: &mut GameState,
 }
 pub fn EV_DoDoor(g: &mut GameState, 
     line: LineRef,
-    mut type_0: vldoor_e,
+    type_0: vldoor_e,
 ) -> ::core::ffi::c_int {
     let mut secnum: ::core::ffi::c_int = 0;
     let mut rtn: ::core::ffi::c_int = 0;
@@ -398,7 +398,7 @@ pub fn P_SpawnDoorCloseIn30(g: &mut GameState, sec: SectorRef) {
 }
 pub fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState, 
     sec: SectorRef,
-    mut secnum: ::core::ffi::c_int,
+    _secnum: ::core::ffi::c_int,
 ) {
     let mut door: SpecialRef = SpecialRef::NONE;
     door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as ::core::ffi::c_int);

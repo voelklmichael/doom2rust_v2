@@ -14,7 +14,7 @@ use crate::src::p_tick::{P_InitThinkers};
 use crate::src::r_data::{R_FlatNumForName, R_TextureNumForName};
 use crate::src::r_things::{R_InitSprites};
 use crate::src::s_sound::{S_Start};
-use crate::src::w_wad::{W_GetNumForName, W_LumpLength, W_LumpVec};
+use crate::src::w_wad::{W_GetNumForName, W_LumpVec};
 use crate::src::game::{GameState};
 /// A line outside the level's lines (index `numlines`) holding `l`, for the engine's "fake" trigger lines
 /// (`junk` in vanilla); only its `tag` is used.
@@ -170,7 +170,7 @@ pub fn P_LoadThings(g: &mut GameState, lump: ::core::ffi::c_int) {
     let (d, numthings) = lump_count(g, lump, 10);
     for i in 0..numthings {
         let o = i * 10;
-        let mut spawnthing = mapthing_t {
+        let spawnthing = mapthing_t {
             x: rd16(&d, o),
             y: rd16(&d, o + 2),
             angle: rd16(&d, o + 4),
@@ -375,10 +375,10 @@ fn P_LoadReject(g: &mut GameState, lumpnum: ::core::ffi::c_int) {
     g.p_setup.rejectmatrix = d;
 }
 pub fn P_SetupLevel(g: &mut GameState, 
-    mut episode: ::core::ffi::c_int,
-    mut map: ::core::ffi::c_int,
-    mut playermask: ::core::ffi::c_int,
-    mut skill: skill_t,
+    episode: ::core::ffi::c_int,
+    map: ::core::ffi::c_int,
+    _playermask: ::core::ffi::c_int,
+    _skill: skill_t,
 ) {
     let mut i: ::core::ffi::c_int = 0;
     let mut lumpnum: ::core::ffi::c_int = 0;

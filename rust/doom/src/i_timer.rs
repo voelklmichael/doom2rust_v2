@@ -24,10 +24,10 @@ pub fn I_GetTimeMS(g: &mut GameState) -> ::core::ffi::c_int {
     }
     return ticks.wrapping_sub(g.i_timer.basetime) as ::core::ffi::c_int;
 }
-pub fn I_Sleep(g: &mut GameState, mut ms: ::core::ffi::c_int) {
+pub fn I_Sleep(g: &mut GameState, ms: ::core::ffi::c_int) {
     DG_SleepMs(g, ms as uint32_t);
 }
-pub fn I_WaitVBL(mut count: ::core::ffi::c_int) {}
+pub fn I_WaitVBL(_count: ::core::ffi::c_int) {}
 pub fn I_InitTimer() {}
 
 pub struct ITimerState {

@@ -8,7 +8,7 @@ use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
 pub fn EV_Teleport(g: &mut GameState, 
     line: LineRef,
-    mut side: ::core::ffi::c_int,
+    side: ::core::ffi::c_int,
     thing: MobjRef,
 ) -> ::core::ffi::c_int {
     let mut i: ::core::ffi::c_int = 0;

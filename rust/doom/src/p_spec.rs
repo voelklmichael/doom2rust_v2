@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-use crate::types::{VertexRef, SideRef, SubsectorRef};
+use crate::types::SideRef;
 use crate::types::LineRef;
 use crate::types::PlayerRef;
 use crate::types::SectorRef;
@@ -12,7 +12,7 @@ use crate::src::m_misc::{M_StrToInt};
 use crate::src::m_random::{P_Random};
 use crate::src::p_ceilng::{EV_CeilingCrushStop, EV_DoCeiling};
 use crate::src::p_doors::{EV_DoDoor, P_SpawnDoorCloseIn30, P_SpawnDoorRaiseIn5Mins};
-use crate::src::p_floor::{EV_BuildStairs, EV_DoFloor, T_MoveFloor};
+use crate::src::p_floor::{EV_BuildStairs, EV_DoFloor};
 use crate::src::p_inter::{P_DamageMobj};
 use crate::src::p_lights::{EV_LightTurnOn, EV_StartLightStrobing, EV_TurnTagLightsOff, P_SpawnFireFlicker, P_SpawnGlowingLight, P_SpawnLightFlash, P_SpawnStrobeFlash};
 use crate::src::p_plats::{EV_DoPlat, EV_StopPlat};
@@ -36,7 +36,6 @@ use crate::types::{
     MAXPLATS,
     MAX_ADJOINING_SECTORS,
     ML_TWOSIDED,
-    NULL,
     PU_LEVSPEC,
     SLOWDARK,
     TICRATE,
@@ -45,26 +44,18 @@ use crate::types::{
     boolean,
     build8,
     button_t,
-    ceiling_e,
-    ceiling_t,
     crushAndRaise,
     donutRaise,
     downWaitUpStay,
     false_0,
     fastCrushAndRaise,
     fixed_t,
-    floor_e,
     floormove_t,
-    line_t,
     lowerAndChange,
     lowerAndCrush,
     lowerFloor,
     lowerFloorToLowest,
-    mobj_t,
     perpetualRaise,
-    plat_t,
-    plattype_e,
-    player_t,
     pw_ironfeet,
     raiseFloor,
     raiseFloor24,
@@ -75,13 +66,8 @@ use crate::types::{
     raiseToHighest,
     raiseToNearestAndChange,
     raiseToTexture,
-    sector_t,
     sfx_swtchn,
-    side_t,
     silentCrushAndRaise,
-    size_t,
-    stair_e,
-    thinker_t,
     true_0,
     turbo16,
     turboLower,
@@ -92,7 +78,6 @@ use crate::types::{
     vld_close30ThenOpen,
     vld_normal,
     vld_open,
-    vldoor_e,
 };
 use crate::src::game::{GameState};
 #[derive(Copy, Clone)]
@@ -141,24 +126,24 @@ pub fn P_InitPicAnims(g: &mut GameState) {
     }
 }
 pub fn getSide(g: &mut GameState,
-    mut currentSector: ::core::ffi::c_int,
-    mut line: ::core::ffi::c_int,
-    mut side: ::core::ffi::c_int,
+    currentSector: ::core::ffi::c_int,
+    line: ::core::ffi::c_int,
+    side: ::core::ffi::c_int,
 ) -> SideRef {
     let l = g.p_setup.sector_lines[currentSector as usize][line as usize].get(&g.p_setup).sidenum[side as usize];
     SideRef(l as i64)
 }
 pub fn getSector(g: &mut GameState,
-    mut currentSector: ::core::ffi::c_int,
-    mut line: ::core::ffi::c_int,
-    mut side: ::core::ffi::c_int,
+    currentSector: ::core::ffi::c_int,
+    line: ::core::ffi::c_int,
+    side: ::core::ffi::c_int,
 ) -> SectorRef {
     let l = g.p_setup.sector_lines[currentSector as usize][line as usize].get(&g.p_setup).sidenum[side as usize];
     g.p_setup.sides[l as usize].sector
 }
 pub fn twoSided(g: &mut GameState,
-    mut sector: ::core::ffi::c_int,
-    mut line: ::core::ffi::c_int,
+    sector: ::core::ffi::c_int,
+    line: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
     g.p_setup.sector_lines[sector as usize][line as usize].get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED
 }
@@ -212,7 +197,7 @@ pub fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed
 }
 pub fn P_FindNextHighestFloor(g: &mut GameState, 
     sec: SectorRef,
-    mut currentheight: ::core::ffi::c_int,
+    currentheight: ::core::ffi::c_int,
 ) -> fixed_t {
     let mut i: ::core::ffi::c_int = 0;
     let mut h: ::core::ffi::c_int = 0;
@@ -291,7 +276,7 @@ pub fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fix
 }
 pub fn P_FindSectorFromLineTag(g: &mut GameState, 
     line: LineRef,
-    mut start: ::core::ffi::c_int,
+    start: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
     let mut i: ::core::ffi::c_int = 0;
     i = start + 1 as ::core::ffi::c_int;
@@ -307,7 +292,7 @@ pub fn P_FindSectorFromLineTag(g: &mut GameState,
 }
 pub fn P_FindMinSurroundingLight(g: &mut GameState,
     sector: SectorRef,
-    mut max: ::core::ffi::c_int,
+    max: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
     let mut i: ::core::ffi::c_int = 0;
     let mut min: ::core::ffi::c_int = 0;
@@ -328,8 +313,8 @@ pub fn P_FindMinSurroundingLight(g: &mut GameState,
     return min;
 }
 pub fn P_CrossSpecialLine(g: &mut GameState, 
-    mut linenum: ::core::ffi::c_int,
-    mut side: ::core::ffi::c_int,
+    linenum: ::core::ffi::c_int,
+    side: ::core::ffi::c_int,
     thing: MobjRef,
 ) {
     let mut line: LineRef = LineRef::NONE;
@@ -770,7 +755,7 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
         i += 1;
     }
 }
-fn DonutOverrun(g: &mut GameState, line: LineRef, pillar_sector: SectorRef) -> (fixed_t, ::core::ffi::c_short) {
+fn DonutOverrun(g: &mut GameState, _line: LineRef, _pillar_sector: SectorRef) -> (fixed_t, ::core::ffi::c_short) {
     if g.p_spec.first != 0 {
         let mut p: ::core::ffi::c_int = 0;
         g.p_spec.first = 0 as ::core::ffi::c_int;
