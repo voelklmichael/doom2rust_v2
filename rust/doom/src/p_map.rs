@@ -117,7 +117,7 @@ pub unsafe extern "C" fn PIT_CheckLine(g: &mut GameState, mut ld: *mut line_t) -
     {
         return true_0 as boolean;
     }
-    if P_BoxOnLineSide(&raw mut g.p_map.tmbbox as *mut fixed_t, ld) != -(1 as ::core::ffi::c_int) {
+    if P_BoxOnLineSide(g.alias(), &raw mut g.p_map.tmbbox as *mut fixed_t, ld) != -(1 as ::core::ffi::c_int) {
         return true_0 as boolean;
     }
     if (*ld).backsector.ptr(&g.p_setup).is_null() {
@@ -374,8 +374,8 @@ pub unsafe extern "C" fn P_TryMove(g: &mut GameState,
                 break;
             }
             ld = g.p_map.spechit[g.p_map.numspechit as usize];
-            side = P_PointOnLineSide((*thing).x, (*thing).y, ld);
-            oldside = P_PointOnLineSide(oldx, oldy, ld);
+            side = P_PointOnLineSide(g.alias(), (*thing).x, (*thing).y, ld);
+            oldside = P_PointOnLineSide(g.alias(), oldx, oldy, ld);
             if side != oldside {
                 if (*ld).special != 0 {
                     P_CrossSpecialLine(g.alias(), 
@@ -427,7 +427,7 @@ pub unsafe extern "C" fn P_HitSlideLine(g: &mut GameState, mut ld: *mut line_t) 
         g.p_map.tmxmove = 0 as ::core::ffi::c_int as fixed_t;
         return;
     }
-    side = P_PointOnLineSide((*g.p_map.slidemo).x, (*g.p_map.slidemo).y, ld);
+    side = P_PointOnLineSide(g.alias(), (*g.p_map.slidemo).x, (*g.p_map.slidemo).y, ld);
     lineangle = R_PointToAngle2(g, 0 as fixed_t, 0 as fixed_t, (*ld).dx, (*ld).dy);
     if side == 1 as ::core::ffi::c_int {
         lineangle = (lineangle as ::core::ffi::c_uint).wrapping_add(ANG180) as angle_t as angle_t;
@@ -452,7 +452,7 @@ pub unsafe extern "C" fn PTR_SlideTraverse(g: &mut GameState, mut in_0: *mut int
     }
     li = (*in_0).d.line;
     if (*li).flags as ::core::ffi::c_int & ML_TWOSIDED == 0 {
-        if P_PointOnLineSide((*g.p_map.slidemo).x, (*g.p_map.slidemo).y, li) != 0 {
+        if P_PointOnLineSide(g.alias(), (*g.p_map.slidemo).x, (*g.p_map.slidemo).y, li) != 0 {
             return true_0 as boolean;
         }
     } else {
@@ -820,7 +820,7 @@ pub unsafe extern "C" fn PTR_UseTraverse(g: &mut GameState, mut in_0: *mut inter
         return true_0 as boolean;
     }
     side = 0 as ::core::ffi::c_int;
-    if P_PointOnLineSide((*g.p_map.usething.ptr(&g.p_tick)).x, (*g.p_map.usething.ptr(&g.p_tick)).y, (*in_0).d.line) == 1 as ::core::ffi::c_int {
+    if P_PointOnLineSide(g.alias(), (*g.p_map.usething.ptr(&g.p_tick)).x, (*g.p_map.usething.ptr(&g.p_tick)).y, (*in_0).d.line) == 1 as ::core::ffi::c_int {
         side = 1 as ::core::ffi::c_int;
     }
     P_UseSpecialLine(g.alias(), g.p_map.usething.ptr(&g.p_tick), (*in_0).d.line, side);

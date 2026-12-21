@@ -68,7 +68,7 @@ pub unsafe extern "C" fn P_NoiseAlert(g: &mut GameState, target: MobjRef, emmite
     let mut emmiter = emmiter.ptr(&g.p_tick);
     g.p_enemy.soundtarget = MobjRef::of(target);
     g.r_main.validcount += 1;
-    P_RecursiveSound(g, (*(*emmiter).subsector).sector.ptr(&g.p_setup), 0 as ::core::ffi::c_int);
+    P_RecursiveSound(g, (*(*emmiter).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup), 0 as ::core::ffi::c_int);
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_CheckMeleeRange(g: &mut GameState, actor: MobjRef) -> boolean {
@@ -391,8 +391,8 @@ pub unsafe extern "C" fn A_KeenDie(g: &mut GameState, mo: MobjRef) {
     let mut th: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
     let mut mo2: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     let mut junk: line_t = line_s {
-        v1: ::core::ptr::null_mut::<vertex_t>(),
-        v2: ::core::ptr::null_mut::<vertex_t>(),
+        v1: VertexRef::NONE,
+        v2: VertexRef::NONE,
         dx: 0,
         dy: 0,
         flags: 0,
@@ -433,7 +433,7 @@ pub unsafe extern "C" fn A_Look(g: &mut GameState, actor: MobjRef) {
     let mut current_block: u64;
     let mut targ: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     (*actor).threshold = 0 as ::core::ffi::c_int;
-    targ = (*(*(*actor).subsector).sector.ptr(&g.p_setup)).soundtarget.ptr(&g.p_tick);
+    targ = (*(*(*actor).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).soundtarget.ptr(&g.p_tick);
     if !targ.is_null() && (*targ).flags & MF_SHOOTABLE as ::core::ffi::c_int != 0 {
         (*actor).target = MobjRef::of(targ as *mut mobj_s);
         if (*actor).flags & MF_AMBUSH as ::core::ffi::c_int != 0 {
@@ -1352,8 +1352,8 @@ pub unsafe extern "C" fn A_BossDeath(g: &mut GameState, mo: MobjRef) {
     let mut th: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
     let mut mo2: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     let mut junk: line_t = line_s {
-        v1: ::core::ptr::null_mut::<vertex_t>(),
-        v2: ::core::ptr::null_mut::<vertex_t>(),
+        v1: VertexRef::NONE,
+        v2: VertexRef::NONE,
         dx: 0,
         dy: 0,
         flags: 0,

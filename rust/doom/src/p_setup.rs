@@ -127,18 +127,18 @@ pub unsafe extern "C" fn P_LoadSegs(g: &mut GameState, mut lump: ::core::ffi::c_
     li = g.p_setup.segs;
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsegs {
-        (*li).v1 = g.p_setup.vertexes.offset((*ml).v1 as isize) as *mut vertex_t;
-        (*li).v2 = g.p_setup.vertexes.offset((*ml).v2 as isize) as *mut vertex_t;
+        (*li).v1 = VertexRef::of(&g.p_setup, g.p_setup.vertexes.offset((*ml).v1 as isize) as *mut vertex_t);
+        (*li).v2 = VertexRef::of(&g.p_setup, g.p_setup.vertexes.offset((*ml).v2 as isize) as *mut vertex_t);
         (*li).angle = (((*ml).angle as ::core::ffi::c_int) << 16 as ::core::ffi::c_int) as angle_t;
         (*li).offset =
             (((*ml).offset as ::core::ffi::c_int) << 16 as ::core::ffi::c_int) as fixed_t;
         linedef = (*ml).linedef as ::core::ffi::c_int;
         ldef = g.p_setup.lines.offset(linedef as isize) as *mut line_t;
-        (*li).linedef = ldef;
+        (*li).linedef = LineRef::of(&g.p_setup, ldef);
         side = (*ml).side as ::core::ffi::c_int;
-        (*li).sidedef = g.p_setup.sides.offset(
+        (*li).sidedef = SideRef::of(&g.p_setup, g.p_setup.sides.offset(
             *(&raw mut (*ldef).sidenum as *mut ::core::ffi::c_short).offset(side as isize) as isize,
-        ) as *mut side_t;
+        ) as *mut side_t);
         (*li).frontsector = SectorRef::of(&g.p_setup, (*g.p_setup.sides.offset((*ldef).sidenum[side as usize] as isize)).sector.ptr(&g.p_setup));
         if (*ldef).flags as ::core::ffi::c_int & ML_TWOSIDED != 0 {
             sidenum =
@@ -399,10 +399,10 @@ pub unsafe extern "C" fn P_LoadLineDefs(g: &mut GameState, mut lump: ::core::ffi
         (*ld).flags = (*mld).flags;
         (*ld).special = (*mld).special;
         (*ld).tag = (*mld).tag;
-        (*ld).v1 = g.p_setup.vertexes.offset((*mld).v1 as isize) as *mut vertex_t;
-        v1 = (*ld).v1;
-        (*ld).v2 = g.p_setup.vertexes.offset((*mld).v2 as isize) as *mut vertex_t;
-        v2 = (*ld).v2;
+        (*ld).v1 = VertexRef::of(&g.p_setup, g.p_setup.vertexes.offset((*mld).v1 as isize) as *mut vertex_t);
+        v1 = (*ld).v1.ptr(&g.p_setup);
+        (*ld).v2 = VertexRef::of(&g.p_setup, g.p_setup.vertexes.offset((*mld).v2 as isize) as *mut vertex_t);
+        v2 = (*ld).v2.ptr(&g.p_setup);
         (*ld).dx = (*v2).x - (*v1).x;
         (*ld).dy = (*v2).y - (*v1).y;
         if (*ld).dx == 0 {
@@ -534,7 +534,7 @@ pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsubsectors {
         seg = g.p_setup.segs.offset((*ss).firstline as isize) as *mut seg_t;
-        (*ss).sector = SectorRef::of(&g.p_setup, (*(*seg).sidedef).sector.ptr(&g.p_setup));
+        (*ss).sector = SectorRef::of(&g.p_setup, (*(*seg).sidedef.ptr(&g.p_setup)).sector.ptr(&g.p_setup));
         i += 1;
         ss = ss.offset(1);
     }
@@ -585,8 +585,8 @@ pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
         j = 0 as ::core::ffi::c_int;
         while j < (*sector).linecount {
             li = *(*sector).lines.offset(j as isize) as *mut line_t;
-            M_AddToBox(&raw mut bbox as *mut fixed_t, (*(*li).v1).x, (*(*li).v1).y);
-            M_AddToBox(&raw mut bbox as *mut fixed_t, (*(*li).v2).x, (*(*li).v2).y);
+            M_AddToBox(&raw mut bbox as *mut fixed_t, (*(*li).v1.ptr(&g.p_setup)).x, (*(*li).v1.ptr(&g.p_setup)).y);
+            M_AddToBox(&raw mut bbox as *mut fixed_t, (*(*li).v2.ptr(&g.p_setup)).x, (*(*li).v2.ptr(&g.p_setup)).y);
             j += 1;
         }
         (*sector).soundorg.x = ((bbox[BOXRIGHT as ::core::ffi::c_int as usize]
@@ -842,3 +842,25 @@ impl SectorRef {
         if self == SectorRef::NONE { ::core::ptr::null_mut() } else { s.sectors.offset(self.0 as isize) }
     }
 }
+
+macro_rules! geom_ref {
+    ($name:ident, $ty:ty, $base:ident) => {
+        /// Index of an element of `g.p_setup.$base` (replaces a `*mut` into that array).
+        #[derive(Copy, Clone, PartialEq, Eq, Debug)]
+        #[repr(transparent)]
+        pub struct $name(pub i64);
+        impl $name {
+            pub const NONE: $name = $name(i64::MIN);
+            pub unsafe fn of(s: &PSetupState, p: *mut $ty) -> $name {
+                if p.is_null() { $name::NONE } else { $name(p.offset_from(s.$base) as i64) }
+            }
+            pub unsafe fn ptr(self, s: &PSetupState) -> *mut $ty {
+                if self == $name::NONE { ::core::ptr::null_mut() } else { s.$base.offset(self.0 as isize) }
+            }
+        }
+    };
+}
+geom_ref!(VertexRef, vertex_t, vertexes);
+geom_ref!(LineRef, line_t, lines);
+geom_ref!(SideRef, side_t, sides);
+geom_ref!(SubsectorRef, subsector_t, subsectors);
