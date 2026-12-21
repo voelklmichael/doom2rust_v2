@@ -1,15 +1,13 @@
 # Rust port
 
-`rust/doom` is the c2rust transpilation of the headless build (`Makefile.headless`).
+Cargo workspace:
 
-Regenerate (overwrites hand fixes!):
+- `engine/` (`doom-engine`): the game. `#![no_std]` + `alloc`, `#![forbid(unsafe_code)]`, no I/O of its own.
+  Everything it needs from the outside (files, console, clock, input, video, sound) goes through the
+  `Host` trait in `engine/src/host.rs`. Entry point: `Engine::new(host, args)` then `Engine::tick()`.
+  Originally the c2rust transpilation of the headless C build, since hand-converted to safe Rust.
+- `headless/` (`doom-headless`): oracle runner, a `Host` with scripted input and frame/state hashing
+  (`DG_TICS`, `DG_INPUT`, `DG_TRACE`, `DG_DUMP`).
 
-    python3 rust/gen_compile_commands.py
-    cd doomgeneric/doomgeneric && c2rust transpile compile_commands.json -e -o ../../rust/doom
-
-Build/run: `cd rust && cargo build --release && ./target/release/doomgeneric_headless -iwad DOOM1.WAD`
-(builds on stable Rust, no feature gates).
-
-Hand edits on top of the raw c2rust output: `main.rs` + `[[bin]]` in `doom/Cargo.toml`;
-`patch_t.columnofs` / `visplane_t.top|bottom` accesses beyond the declared array
-length (C flexible-array / padding-byte tricks) rewritten as raw-pointer accesses.
+Build/run: `cd rust && cargo build --release && ./target/release/doomgeneric_headless -iwad Doom1.WAD`
+(stable Rust).

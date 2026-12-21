@@ -1,0 +1,11 @@
+[package]
+name = "doom-engine"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[lib]
+name = "doom_engine"
+path = "src/lib.rs"
+
+[dependencies]

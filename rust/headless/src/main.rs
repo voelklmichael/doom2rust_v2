@@ -1,0 +1,264 @@
+#![forbid(unsafe_code)]
+//! Headless Doom runner: scripted input, frame hashing and per-frame state hashes for the oracle.
+//!
+//! Environment (like the C `doomgeneric_headless`): `DG_TICS` tics to run (default 350),
+//! `DG_INPUT` key script, `DG_TRACE` per-frame trace file, `DG_DUMP` final frame as PPM.
+use doom_engine::types::*;
+use doom_engine::{Engine, Frame, Host};
+use std::cell::Cell;
+use std::io::Write;
+use std::rc::Rc;
+
+const KEY_ENTER: i32 = 13;
+const KEY_BACKSPACE: i32 = 0x7f;
+
+struct Headless {
+    now_ms: u32,
+    frames: Rc<Cell<u64>>,
+    trace: Option<std::io::LineWriter<std::fs::File>>,
+    script: Option<std::io::BufReader<std::fs::File>>,
+    have_pending: bool,
+    pending_tic: i64,
+    pending_pressed: bool,
+    pending_key: u8,
+}
+
+fn parse_key(name: &str) -> i32 {
+    const NAMES: [(&str, i32); 28] = [
+        ("up", KEY_UPARROW),
+        ("down", KEY_DOWNARROW),
+        ("left", KEY_LEFTARROW),
+        ("right", KEY_RIGHTARROW),
+        ("fire", KEY_FIRE),
+        ("use", KEY_USE),
+        ("strafel", KEY_STRAFE_L),
+        ("strafer", KEY_STRAFE_R),
+        ("enter", KEY_ENTER),
+        ("escape", KEY_ESCAPE),
+        ("tab", KEY_TAB),
+        ("space", ' ' as i32),
+        ("backspace", KEY_BACKSPACE),
+        ("shift", KEY_RSHIFT),
+        ("ctrl", KEY_RCTRL),
+        ("alt", KEY_RALT),
+        ("f1", KEY_F1),
+        ("f2", KEY_F2),
+        ("f3", KEY_F3),
+        ("f4", KEY_F4),
+        ("f5", KEY_F5),
+        ("f6", KEY_F6),
+        ("f7", KEY_F7),
+        ("f8", KEY_F8),
+        ("f9", KEY_F9),
+        ("f10", KEY_F10),
+        ("f11", KEY_F11),
+        ("f12", KEY_F12),
+    ];
+    for (n, k) in NAMES.iter() {
+        if *n == name {
+            return *k;
+        }
+    }
+    let b = name.as_bytes();
+    if b.len() == 1 {
+        return b[0] as i32;
+    }
+    // strtol(name, &end, 0): optional sign, 0x hex, leading 0 octal, else decimal
+    let t = name.strip_prefix('+').unwrap_or(name);
+    let v = if let Some(x) = t.strip_prefix("0x").or_else(|| t.strip_prefix("0X")) {
+        i64::from_str_radix(x, 16).ok()
+    } else if t.len() > 1 && t.starts_with('0') {
+        i64::from_str_radix(&t[1..], 8).ok()
+    } else {
+        t.parse::<i64>().ok()
+    };
+    match v {
+        Some(v) if (0..256).contains(&v) => v as i32,
+        _ => -1,
+    }
+}
+fn load_pending(h: &mut Headless) {
+    use ::std::io::BufRead;
+    h.have_pending = false;
+    loop {
+        let mut raw: Vec<u8> = Vec::new();
+        match h.script.as_mut() {
+            Some(r) => match r.read_until(b'\n', &mut raw) {
+                Ok(n) if n > 0 => {}
+                _ => break,
+            },
+            None => break,
+        }
+        let line_full = raw.clone();
+        if let Some(p) = raw.iter().position(|&c| c == b'#') {
+            raw.truncate(p);
+        }
+        let text = String::from_utf8_lossy(&raw).into_owned();
+        let mut toks = text.split_ascii_whitespace();
+        let tic: i64 = match toks.next().and_then(|t| t.parse().ok()) {
+            Some(v) => v,
+            None => continue,
+        };
+        let dir: Option<String> = toks.next().map(|t| t.chars().take(15).collect());
+        let key: Option<String> = toks.next().map(|t| t.chars().take(63).collect());
+        let k: i32 = match (&dir, &key) {
+            (Some(_), Some(key)) => parse_key(key),
+            _ => -1,
+        };
+        let dir_s = dir.as_deref().unwrap_or("");
+        if k < 0 || (dir_s != "down" && dir_s != "up") {
+            eprintln!(
+                "DG_INPUT: bad line: {}",
+                String::from_utf8_lossy(
+                    &line_full[..line_full
+                        .iter()
+                        .position(|&c| c == b'#')
+                        .unwrap_or(line_full.len())]
+                )
+            );
+            ::std::process::exit(1);
+        }
+        h.pending_tic = tic;
+        h.pending_pressed = dir_s == "down";
+        h.pending_key = k as u8;
+        h.have_pending = true;
+        return;
+    }
+}
+
+fn hash_pixels(p: &[u32]) -> u64 {
+    let mut h: u64 = 1469598103934665603;
+    for &v in p {
+        h ^= v as u64;
+        h = h.wrapping_mul(1099511628211);
+    }
+    h
+}
+
+impl Host for Headless {
+    fn read_file(&mut self, path: &str) -> Option<Vec<u8>> {
+        std::fs::read(path).ok()
+    }
+    fn write_file(&mut self, path: &str, data: &[u8]) -> bool {
+        std::fs::write(path, data).is_ok()
+    }
+    fn remove_file(&mut self, path: &str) {
+        let _ = std::fs::remove_file(path);
+    }
+    fn rename_file(&mut self, from: &str, to: &str) {
+        let _ = std::fs::rename(from, to);
+    }
+    fn file_exists(&mut self, path: &str) -> bool {
+        let p = std::path::Path::new(path);
+        std::fs::File::open(p).is_ok() || p.is_dir()
+    }
+    fn create_dir(&mut self, path: &str) {
+        let _ = std::fs::create_dir(path);
+    }
+    fn print(&mut self, text: &str) {
+        print!("{text}");
+    }
+    fn eprint(&mut self, text: &str) {
+        eprint!("{text}");
+    }
+    fn fatal(&mut self, _msg: &str) -> ! {
+        let _ = std::io::stderr().flush();
+        let _ = std::io::stdout().flush();
+        std::process::exit(-1)
+    }
+    fn quit(&mut self) -> ! {
+        let _ = std::io::stdout().flush();
+        std::process::exit(0)
+    }
+    fn ticks_ms(&mut self) -> u32 {
+        self.now_ms
+    }
+    fn sleep_ms(&mut self, ms: u32) {
+        self.now_ms = self.now_ms.wrapping_add(ms);
+    }
+    fn poll_key(&mut self, make_tic: i32) -> Option<(bool, u8)> {
+        if !self.have_pending || self.pending_tic > make_tic as i64 {
+            return None;
+        }
+        let r = (self.pending_pressed, self.pending_key);
+        load_pending(self);
+        Some(r)
+    }
+    fn present(&mut self, frame: &Frame) {
+        self.frames.set(self.frames.get() + 1);
+        if let Some(t) = self.trace.as_mut() {
+            let line = format!(
+                "{} {:016x} {:016x}\n",
+                frame.tic,
+                hash_pixels(frame.pixels),
+                frame.state_hash
+            );
+            let _ = t.write_all(line.as_bytes());
+        }
+    }
+    fn wants_state_hash(&self) -> bool {
+        self.trace.is_some()
+    }
+}
+
+fn dump_screen(pixels: &[u32], path: &std::ffi::OsStr) {
+    let mut out: Vec<u8> = b"P6\n640 400\n255\n".to_vec();
+    for &p in pixels {
+        out.extend_from_slice(&[(p >> 16) as u8, (p >> 8) as u8, p as u8]);
+    }
+    if let Err(e) = std::fs::write(path, &out) {
+        eprintln!("{}: {}", path.to_string_lossy(), e);
+        std::process::exit(1);
+    }
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let max_tics: i32 = match std::env::var("DG_TICS") {
+        Ok(v) => v.trim().parse().unwrap_or(0),
+        Err(_) => 350,
+    };
+    let frames = Rc::new(Cell::new(0u64));
+    let mut h = Headless {
+        now_ms: 1000,
+        frames: frames.clone(),
+        trace: None,
+        script: None,
+        have_pending: false,
+        pending_tic: 0,
+        pending_pressed: false,
+        pending_key: 0,
+    };
+    if let Some(script) = std::env::var_os("DG_INPUT") {
+        match std::fs::File::open(&script) {
+            Ok(f) => h.script = Some(std::io::BufReader::new(f)),
+            Err(e) => {
+                eprintln!("{}: {}", script.to_string_lossy(), e);
+                std::process::exit(1);
+            }
+        }
+        load_pending(&mut h);
+    }
+    if let Some(trace) = std::env::var_os("DG_TRACE") {
+        match std::fs::File::create(&trace) {
+            Ok(f) => h.trace = Some(std::io::LineWriter::new(f)),
+            Err(e) => {
+                eprintln!("{}: {}", trace.to_string_lossy(), e);
+                std::process::exit(1);
+            }
+        }
+    }
+    let mut engine = Engine::new(Box::new(h), args);
+    while engine.gametic() < max_tics {
+        engine.tick();
+    }
+    if let Some(dump) = std::env::var_os("DG_DUMP") {
+        dump_screen(engine.screen(), &dump);
+    }
+    println!(
+        "tics={} frames={} hash={:016x}",
+        engine.gametic(),
+        frames.get(),
+        hash_pixels(engine.screen())
+    );
+}
