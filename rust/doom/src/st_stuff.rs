@@ -50,7 +50,7 @@ pub unsafe fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 g.g_game.players[g.st_stuff.plyr].cheats ^= CF_GODMODE as ::core::ffi::c_int;
                 if g.g_game.players[g.st_stuff.plyr].cheats & CF_GODMODE as ::core::ffi::c_int != 0 {
                     if !g.g_game.players[g.st_stuff.plyr].mo.ptr(&g.p_tick).is_null() {
-                        (*g.g_game.players[g.st_stuff.plyr].mo.ptr(&g.p_tick)).health = 100 as ::core::ffi::c_int;
+                        g.p_tick.mobj_mut(g.g_game.players[g.st_stuff.plyr].mo).health = 100 as ::core::ffi::c_int;
                     }
                     g.g_game.players[g.st_stuff.plyr].health = deh_god_mode_health;
                     g.g_game.players[g.st_stuff.plyr].message = Some("Degreelessness Mode On");
@@ -205,7 +205,7 @@ pub unsafe fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 g.g_game.players[g.st_stuff.plyr].message = Some("... doesn't suck - GM");
             } else if cht_CheckCheat(&mut g.st_stuff.cheat_mypos, ev.data2 as ::core::ffi::c_char) != 0
             {
-                let buf_0 = ::std::format!("ang=0x{:x};x,y=(0x{:x},0x{:x})", (*g.g_game.players[g.g_game.consoleplayer as usize].mo.ptr(&g.p_tick)).angle, (*g.g_game.players[g.g_game.consoleplayer as usize].mo.ptr(&g.p_tick)).x, (*g.g_game.players[g.g_game.consoleplayer as usize].mo.ptr(&g.p_tick)).y);
+                let buf_0 = ::std::format!("ang=0x{:x};x,y=(0x{:x},0x{:x})", g.p_tick.mobj(g.g_game.players[g.g_game.consoleplayer as usize].mo).angle, g.p_tick.mobj(g.g_game.players[g.g_game.consoleplayer as usize].mo).x, g.p_tick.mobj(g.g_game.players[g.g_game.consoleplayer as usize].mo).y);
                 g.g_game.players[g.st_stuff.plyr].message = Some(crate::src::cstr::intern(&buf_0));
             }
         }
@@ -283,7 +283,7 @@ pub fn ST_calcPainOffset(g: &mut GameState) -> ::core::ffi::c_int {
     }
     return g.st_stuff.lastcalc;
 }
-pub unsafe fn ST_updateFaceWidget(g: &mut GameState) {
+pub fn ST_updateFaceWidget(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut badguyangle: angle_t = 0;
     let mut diffang: angle_t = 0;
@@ -321,12 +321,12 @@ pub unsafe fn ST_updateFaceWidget(g: &mut GameState) {
                 g.st_stuff.st_facecount = ST_TURNCOUNT;
                 g.st_stuff.st_faceindex = ST_calcPainOffset(g) + ST_OUCHOFFSET;
             } else {
-                badguyangle = { let __a0 = (*g.g_game.players[g.st_stuff.plyr].mo.ptr(&g.p_tick)).x; let __a1 = (*g.g_game.players[g.st_stuff.plyr].mo.ptr(&g.p_tick)).y; let __a2 = (*g.g_game.players[g.st_stuff.plyr].attacker.ptr(&g.p_tick)).x; let __a3 = (*g.g_game.players[g.st_stuff.plyr].attacker.ptr(&g.p_tick)).y; R_PointToAngle2(g, __a0, __a1, __a2, __a3) };
-                if badguyangle > (*g.g_game.players[g.st_stuff.plyr].mo.ptr(&g.p_tick)).angle {
-                    diffang = badguyangle.wrapping_sub((*g.g_game.players[g.st_stuff.plyr].mo.ptr(&g.p_tick)).angle);
+                badguyangle = { let __a0 = g.p_tick.mobj(g.g_game.players[g.st_stuff.plyr].mo).x; let __a1 = g.p_tick.mobj(g.g_game.players[g.st_stuff.plyr].mo).y; let __a2 = g.p_tick.mobj(g.g_game.players[g.st_stuff.plyr].attacker).x; let __a3 = g.p_tick.mobj(g.g_game.players[g.st_stuff.plyr].attacker).y; R_PointToAngle2(g, __a0, __a1, __a2, __a3) };
+                if badguyangle > g.p_tick.mobj(g.g_game.players[g.st_stuff.plyr].mo).angle {
+                    diffang = badguyangle.wrapping_sub(g.p_tick.mobj(g.g_game.players[g.st_stuff.plyr].mo).angle);
                     i = (diffang > ANG180) as ::core::ffi::c_int;
                 } else {
-                    diffang = (*g.g_game.players[g.st_stuff.plyr].mo.ptr(&g.p_tick)).angle.wrapping_sub(badguyangle);
+                    diffang = g.p_tick.mobj(g.g_game.players[g.st_stuff.plyr].mo).angle.wrapping_sub(badguyangle);
                     i = (diffang <= ANG180) as ::core::ffi::c_int;
                 }
                 g.st_stuff.st_facecount = ST_TURNCOUNT;
@@ -387,7 +387,7 @@ pub unsafe fn ST_updateFaceWidget(g: &mut GameState) {
     }
     g.st_stuff.st_facecount -= 1;
 }
-pub unsafe fn ST_updateWidgets(g: &mut GameState) {
+pub fn ST_updateWidgets(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let ready_ammo = g.d_items.weaponinfo[g.g_game.players[g.st_stuff.plyr].readyweapon as usize].ammo as usize;
     // am_noammo (>= NUMAMMO) shows `largeammo`, see `st_val`
@@ -424,7 +424,7 @@ pub unsafe fn ST_updateWidgets(g: &mut GameState) {
         g.st_stuff.st_chat = g.st_stuff.st_oldchat;
     }
 }
-pub unsafe fn ST_Ticker(g: &mut GameState) {
+pub fn ST_Ticker(g: &mut GameState) {
     g.st_stuff.st_clock = g.st_stuff.st_clock.wrapping_add(1);
     g.st_stuff.st_randomnumber = M_Random(g);
     ST_updateWidgets(g);

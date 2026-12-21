@@ -112,28 +112,29 @@ fn S_GetChannel(g: &mut GameState, origin: SoundOrigin, sfxinfo: usize) -> ::cor
     c.origin = origin;
     cnum
 }
-unsafe fn S_AdjustSoundParams(g: &mut GameState, 
-    mut listener: *mut mobj_t,
+fn S_AdjustSoundParams(g: &mut GameState, 
+    listener: MobjRef,
     source: SoundOrigin,
-    mut vol: *mut ::core::ffi::c_int,
-    mut sep: *mut ::core::ffi::c_int,
+    vol: &mut ::core::ffi::c_int,
+    sep: &mut ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
+    let listener = *g.p_tick.mobj(listener);
     let (sx, sy) = origin_xy(g, source);
     let mut approx_dist: fixed_t = 0;
     let mut adx: fixed_t = 0;
     let mut ady: fixed_t = 0;
     let mut angle: angle_t = 0;
-    adx = ((*listener).x as ::core::ffi::c_int - sx as ::core::ffi::c_int).wrapping_abs() as fixed_t;
-    ady = ((*listener).y as ::core::ffi::c_int - sy as ::core::ffi::c_int).wrapping_abs() as fixed_t;
+    adx = (listener.x as ::core::ffi::c_int - sx as ::core::ffi::c_int).wrapping_abs() as fixed_t;
+    ady = (listener.y as ::core::ffi::c_int - sy as ::core::ffi::c_int).wrapping_abs() as fixed_t;
     approx_dist = adx + ady - ((if adx < ady { adx } else { ady }) >> 1 as ::core::ffi::c_int);
     if g.g_game.gamemap != 8 as ::core::ffi::c_int && approx_dist > S_CLIPPING_DIST {
         return 0 as ::core::ffi::c_int;
     }
-    angle = R_PointToAngle2(g, (*listener).x, (*listener).y, sx, sy);
-    if angle > (*listener).angle {
-        angle = angle.wrapping_sub((*listener).angle);
+    angle = R_PointToAngle2(g, listener.x, listener.y, sx, sy);
+    if angle > listener.angle {
+        angle = angle.wrapping_sub(listener.angle);
     } else {
-        angle = angle.wrapping_add((0xffffffff as angle_t).wrapping_sub((*listener).angle));
+        angle = angle.wrapping_add((0xffffffff as angle_t).wrapping_sub(listener.angle));
     }
     angle >>= ANGLETOFINESHIFT;
     *sep = (128 as fixed_t - (FixedMul(S_STEREO_SWING, g.tables.finesine[angle as usize]) >> FRACBITS))
@@ -184,10 +185,9 @@ fn origin_xy(g: &GameState, o: SoundOrigin) -> (fixed_t, fixed_t) {
 }
 /// `S_StartSound` without an origin (menus, intermission, HUD): always full volume, centred.
 pub fn S_StartSoundNoOrigin(g: &mut GameState, sfx_id: ::core::ffi::c_int) {
-    // SAFETY: a null origin is never dereferenced
-    unsafe { S_StartSound(g, SoundOrigin::None, sfx_id) }
+    S_StartSound(g, SoundOrigin::None, sfx_id)
 }
-pub unsafe fn S_StartSound(g: &mut GameState, origin: SoundOrigin, sfx_id: ::core::ffi::c_int) {
+pub fn S_StartSound(g: &mut GameState, origin: SoundOrigin, sfx_id: ::core::ffi::c_int) {
     let mut sep: ::core::ffi::c_int = 0;
     let mut volume = g.s_sound.snd_SfxVolume;
     if sfx_id < 1 || sfx_id > NUMSFX as ::core::ffi::c_int {
@@ -203,11 +203,12 @@ pub unsafe fn S_StartSound(g: &mut GameState, origin: SoundOrigin, sfx_id: ::cor
             volume = g.s_sound.snd_SfxVolume;
         }
     }
-    let console_mo = g.g_game.players[g.g_game.consoleplayer as usize].mo.ptr(&g.p_tick);
-    if origin != SoundOrigin::None && origin != SoundOrigin::mobj(MobjRef::of(console_mo)) {
-        let rc = S_AdjustSoundParams(g, console_mo, origin, &raw mut volume, &raw mut sep);
+    let console_mo = g.g_game.players[g.g_game.consoleplayer as usize].mo;
+    if origin != SoundOrigin::None && origin != SoundOrigin::mobj(console_mo) {
+        let rc = S_AdjustSoundParams(g, console_mo, origin, &mut volume, &mut sep);
         let (ox, oy) = origin_xy(g, origin);
-        if ox == (*console_mo).x && oy == (*console_mo).y {
+        let (cx, cy) = { let m = g.p_tick.mobj(console_mo); (m.x, m.y) };
+        if ox == cx && oy == cy {
             sep = NORM_SEP;
         }
         if rc == 0 {
@@ -244,8 +245,8 @@ pub fn S_ResumeSound(g: &mut GameState) {
         g.s_sound.mus_paused = false_0 as boolean;
     }
 }
-pub unsafe fn S_UpdateSounds(g: &mut GameState, listener_ref: MobjRef) {
-    let listener = g.p_tick.mobj_ptr(listener_ref);
+pub fn S_UpdateSounds(g: &mut GameState, listener_ref: MobjRef) {
+    let listener = listener_ref;
     I_UpdateSound(g);
     for cnum in 0..g.s_sound.snd_channels {
         let c = g.s_sound.channels[cnum as usize];
@@ -266,8 +267,8 @@ pub unsafe fn S_UpdateSounds(g: &mut GameState, listener_ref: MobjRef) {
                     volume = g.s_sound.snd_SfxVolume;
                 }
             }
-            if c.origin != SoundOrigin::None && SoundOrigin::mobj(MobjRef::of(listener)) != c.origin {
-                if S_AdjustSoundParams(g, listener, c.origin, &raw mut volume, &raw mut sep) == 0 {
+            if c.origin != SoundOrigin::None && SoundOrigin::mobj(listener) != c.origin {
+                if S_AdjustSoundParams(g, listener, c.origin, &mut volume, &mut sep) == 0 {
                     S_StopChannel(g, cnum);
                 } else {
                     I_UpdateSoundParams(g, c.handle, volume, sep);

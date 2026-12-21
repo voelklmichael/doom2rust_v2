@@ -839,7 +839,7 @@ pub fn WI_initNoState(g: &mut GameState) {
     g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
     g.wi_stuff.cnt = 10 as ::core::ffi::c_int;
 }
-pub unsafe fn WI_updateNoState(g: &mut GameState) {
+pub fn WI_updateNoState(g: &mut GameState) {
     WI_updateAnimatedBack(g);
     g.wi_stuff.cnt -= 1;
     if g.wi_stuff.cnt == 0 {
@@ -1451,35 +1451,30 @@ pub fn WI_drawStats(g: &mut GameState) {
         { let __a2 = g.wi_stuff.cnt_par; WI_drawTime(g, SCREENWIDTH - SP_TIMEX, SP_TIMEY, __a2); };
     }
 }
-pub unsafe fn WI_checkForAccelerate(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut player: *mut player_t = ::core::ptr::null_mut::<player_t>();
-    i = 0 as ::core::ffi::c_int;
-    player = &raw mut g.g_game.players as *mut player_t;
-    while i < MAXPLAYERS {
-        if g.g_game.playeringame[i as usize] != 0 {
-            if (*player).cmd.buttons as ::core::ffi::c_int & BT_ATTACK as ::core::ffi::c_int != 0 {
-                if (*player).attackdown == 0 {
-                    g.wi_stuff.acceleratestage = 1 as ::core::ffi::c_int;
+pub fn WI_checkForAccelerate(g: &mut GameState) {
+    for i in 0..MAXPLAYERS as usize {
+        if g.g_game.playeringame[i] != 0 {
+            let player = &mut g.g_game.players[i];
+            if player.cmd.buttons as ::core::ffi::c_int & BT_ATTACK as ::core::ffi::c_int != 0 {
+                if player.attackdown == 0 {
+                    g.wi_stuff.acceleratestage = 1;
                 }
-                (*player).attackdown = true_0;
+                player.attackdown = true_0;
             } else {
-                (*player).attackdown = false_0;
+                player.attackdown = false_0;
             }
-            if (*player).cmd.buttons as ::core::ffi::c_int & BT_USE as ::core::ffi::c_int != 0 {
-                if (*player).usedown == 0 {
-                    g.wi_stuff.acceleratestage = 1 as ::core::ffi::c_int;
+            if player.cmd.buttons as ::core::ffi::c_int & BT_USE as ::core::ffi::c_int != 0 {
+                if player.usedown == 0 {
+                    g.wi_stuff.acceleratestage = 1;
                 }
-                (*player).usedown = true_0;
+                player.usedown = true_0;
             } else {
-                (*player).usedown = false_0;
+                player.usedown = false_0;
             }
         }
-        i += 1;
-        player = player.offset(1);
     }
 }
-pub unsafe fn WI_Ticker(g: &mut GameState) {
+pub fn WI_Ticker(g: &mut GameState) {
     g.wi_stuff.bcnt += 1;
     if g.wi_stuff.bcnt == 1 as ::core::ffi::c_int {
         if g.doomstat.gamemode as ::core::ffi::c_uint
