@@ -2943,46 +2943,6 @@ pub struct sha1_context_s {
     pub count: ::core::ffi::c_int,
 }
 pub type sha1_context_t = sha1_context_s;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct st_number_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub width: ::core::ffi::c_int,
-    pub oldnum: ::core::ffi::c_int,
-    pub num: *mut ::core::ffi::c_int,
-    pub on: *mut boolean,
-    pub p: *mut *mut patch_t,
-    pub data: ::core::ffi::c_int,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct st_percent_t {
-    pub n: st_number_t,
-    pub p: *mut patch_t,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct st_multicon_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub oldinum: ::core::ffi::c_int,
-    pub inum: *mut ::core::ffi::c_int,
-    pub on: *mut boolean,
-    pub p: *mut *mut patch_t,
-    pub data: ::core::ffi::c_int,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct st_binicon_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub oldval: boolean,
-    pub val: *mut boolean,
-    pub on: *mut boolean,
-    pub p: *mut patch_t,
-    pub data: ::core::ffi::c_int,
-}
 pub const ST_HEIGHT: ::core::ffi::c_int = 32 as ::core::ffi::c_int;
 pub const ST_Y: ::core::ffi::c_int = SCREENHEIGHT - ST_HEIGHT;
 pub type st_stateenum_t = ::core::ffi::c_uint;
