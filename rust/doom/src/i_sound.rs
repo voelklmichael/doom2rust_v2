@@ -39,7 +39,7 @@ unsafe extern "C" fn InitSfxModule(g: &mut GameState, mut use_sfx_prefix: boolea
         i += 1;
     }
 }
-unsafe extern "C" fn InitMusicModule() {}
+fn InitMusicModule() {}
 #[no_mangle]
 pub unsafe extern "C" fn I_InitSound(g: &mut GameState, mut use_sfx_prefix: boolean) {
     let mut nosound: boolean = 0;
@@ -167,8 +167,7 @@ pub unsafe extern "C" fn I_InitMusic(g: &mut GameState) {
         (*g.i_sound.music_module).Init.expect("non-null function pointer")(g);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_ShutdownMusic() {}
+pub fn I_ShutdownMusic() {}
 #[no_mangle]
 pub unsafe extern "C" fn I_SetMusicVolume(g: &mut GameState, mut volume: ::core::ffi::c_int) {
     if !g.i_sound.music_module.is_null() {
@@ -241,7 +240,6 @@ pub struct ISoundState {
     pub snd_samplerate: ::core::ffi::c_int,
     pub snd_cachesize: ::core::ffi::c_int,
     pub snd_maxslicetime_ms: ::core::ffi::c_int,
-    pub snd_musiccmd: *mut ::core::ffi::c_char,
     pub sound_module: *mut sound_module_t,
     pub music_module: *mut music_module_t,
     pub snd_musicdevice: ::core::ffi::c_int,
@@ -258,7 +256,6 @@ impl ISoundState {
             snd_samplerate: 44100 as ::core::ffi::c_int,
             snd_cachesize: 64 as ::core::ffi::c_int * 1024 as ::core::ffi::c_int * 1024 as ::core::ffi::c_int,
             snd_maxslicetime_ms: 28 as ::core::ffi::c_int,
-            snd_musiccmd: b"\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
             sound_module: ::core::ptr::null::<sound_module_t>() as *mut sound_module_t,
             music_module: ::core::ptr::null::<music_module_t>() as *mut music_module_t,
             snd_musicdevice: SNDDEVICE_SB as ::core::ffi::c_int,

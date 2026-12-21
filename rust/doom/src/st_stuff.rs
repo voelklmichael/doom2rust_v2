@@ -55,22 +55,18 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
         == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         if g.g_game.netgame == 0 && g.g_game.gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int {
-            if cht_CheckCheat(&raw mut g.st_stuff.cheat_god, (*ev).data2 as ::core::ffi::c_char) != 0 {
+            if cht_CheckCheat(&mut g.st_stuff.cheat_god, (*ev).data2 as ::core::ffi::c_char) != 0 {
                 (*g.st_stuff.plyr).cheats ^= CF_GODMODE as ::core::ffi::c_int;
                 if (*g.st_stuff.plyr).cheats & CF_GODMODE as ::core::ffi::c_int != 0 {
                     if !(*g.st_stuff.plyr).mo.is_null() {
                         (*(*g.st_stuff.plyr).mo).health = 100 as ::core::ffi::c_int;
                     }
                     (*g.st_stuff.plyr).health = deh_god_mode_health;
-                    (*g.st_stuff.plyr).message = b"Degreelessness Mode On\0" as *const u8
-                        as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char;
+                    (*g.st_stuff.plyr).message = Some("Degreelessness Mode On");
                 } else {
-                    (*g.st_stuff.plyr).message = b"Degreelessness Mode Off\0" as *const u8
-                        as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char;
+                    (*g.st_stuff.plyr).message = Some("Degreelessness Mode Off");
                 }
-            } else if cht_CheckCheat(&raw mut g.st_stuff.cheat_ammonokey, (*ev).data2 as ::core::ffi::c_char)
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_ammonokey, (*ev).data2 as ::core::ffi::c_char)
                 != 0
             {
                 (*g.st_stuff.plyr).armorpoints = deh_idfa_armor;
@@ -85,10 +81,8 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                     (*g.st_stuff.plyr).ammo[i as usize] = (*g.st_stuff.plyr).maxammo[i as usize];
                     i += 1;
                 }
-                (*g.st_stuff.plyr).message = b"Ammo (no keys) Added\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
-            } else if cht_CheckCheat(&raw mut g.st_stuff.cheat_ammo, (*ev).data2 as ::core::ffi::c_char) != 0 {
+                (*g.st_stuff.plyr).message = Some("Ammo (no keys) Added");
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_ammo, (*ev).data2 as ::core::ffi::c_char) != 0 {
                 (*g.st_stuff.plyr).armorpoints = deh_idkfa_armor;
                 (*g.st_stuff.plyr).armortype = deh_idkfa_armor_class;
                 i = 0 as ::core::ffi::c_int;
@@ -106,15 +100,12 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                     (*g.st_stuff.plyr).cards[i as usize] = true_0 as boolean;
                     i += 1;
                 }
-                (*g.st_stuff.plyr).message = b"Very Happy Ammo Added\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
-            } else if cht_CheckCheat(&raw mut g.st_stuff.cheat_mus, (*ev).data2 as ::core::ffi::c_char) != 0 {
-                let mut buf: [::core::ffi::c_char; 3] = [0; 3];
+                (*g.st_stuff.plyr).message = Some("Very Happy Ammo Added");
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_mus, (*ev).data2 as ::core::ffi::c_char) != 0 {
+                let mut buf: [u8; 3] = [0; 3];
                 let mut musnum: ::core::ffi::c_int = 0;
-                (*g.st_stuff.plyr).message = b"Music Change\0" as *const u8 as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
-                cht_GetParam(&raw mut g.st_stuff.cheat_mus, &raw mut buf as *mut ::core::ffi::c_char);
+                (*g.st_stuff.plyr).message = Some("Music Change");
+                cht_GetParam(&g.st_stuff.cheat_mus, &mut buf);
                 if g.doomstat.gamemode as ::core::ffi::c_uint
                     == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
                     || (g.doomstat.gameversion as ::core::ffi::c_uint)
@@ -133,9 +124,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                         - '0' as i32
                         > 35 as ::core::ffi::c_int
                     {
-                        (*g.st_stuff.plyr).message = b"IMPOSSIBLE SELECTION\0" as *const u8
-                            as *const ::core::ffi::c_char
-                            as *mut ::core::ffi::c_char;
+                        (*g.st_stuff.plyr).message = Some("IMPOSSIBLE SELECTION");
                     } else {
                         S_ChangeMusic(g, musnum, 1 as ::core::ffi::c_int);
                     }
@@ -152,9 +141,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                         - '1' as i32
                         > 31 as ::core::ffi::c_int
                     {
-                        (*g.st_stuff.plyr).message = b"IMPOSSIBLE SELECTION\0" as *const u8
-                            as *const ::core::ffi::c_char
-                            as *mut ::core::ffi::c_char;
+                        (*g.st_stuff.plyr).message = Some("IMPOSSIBLE SELECTION");
                     } else {
                         S_ChangeMusic(g, musnum, 1 as ::core::ffi::c_int);
                     }
@@ -172,7 +159,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                     g.doomstat.gamemission as ::core::ffi::c_uint
                 })
             }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
-                && cht_CheckCheat(&raw mut g.st_stuff.cheat_noclip, (*ev).data2 as ::core::ffi::c_char) != 0
+                && cht_CheckCheat(&mut g.st_stuff.cheat_noclip, (*ev).data2 as ::core::ffi::c_char) != 0
                 || (if g.doomstat.gamemission as ::core::ffi::c_uint
                     == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
                 {
@@ -186,27 +173,20 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                         g.doomstat.gamemission as ::core::ffi::c_uint
                     })
                 }) != doom as ::core::ffi::c_int as ::core::ffi::c_uint
-                    && cht_CheckCheat(
-                        &raw mut g.st_stuff.cheat_commercial_noclip,
+                    && cht_CheckCheat(&mut g.st_stuff.cheat_commercial_noclip,
                         (*ev).data2 as ::core::ffi::c_char,
                     ) != 0
             {
                 (*g.st_stuff.plyr).cheats ^= CF_NOCLIP as ::core::ffi::c_int;
                 if (*g.st_stuff.plyr).cheats & CF_NOCLIP as ::core::ffi::c_int != 0 {
-                    (*g.st_stuff.plyr).message = b"No Clipping Mode ON\0" as *const u8
-                        as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char;
+                    (*g.st_stuff.plyr).message = Some("No Clipping Mode ON");
                 } else {
-                    (*g.st_stuff.plyr).message = b"No Clipping Mode OFF\0" as *const u8
-                        as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char;
+                    (*g.st_stuff.plyr).message = Some("No Clipping Mode OFF");
                 }
             }
             i = 0 as ::core::ffi::c_int;
             while i < 6 as ::core::ffi::c_int {
-                if cht_CheckCheat(
-                    (&raw mut g.st_stuff.cheat_powerup as *mut cheatseq_t).offset(i as isize)
-                        as *mut cheatseq_t,
+                if cht_CheckCheat(&mut g.st_stuff.cheat_powerup[i as usize],
                     (*ev).data2 as ::core::ffi::c_char,
                 ) != 0
                 {
@@ -217,46 +197,34 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                     } else {
                         (*g.st_stuff.plyr).powers[i as usize] = 0 as ::core::ffi::c_int;
                     }
-                    (*g.st_stuff.plyr).message = b"Power-up Toggled\0" as *const u8
-                        as *const ::core::ffi::c_char
-                        as *mut ::core::ffi::c_char;
+                    (*g.st_stuff.plyr).message = Some("Power-up Toggled");
                 }
                 i += 1;
             }
-            if cht_CheckCheat(
-                (&raw mut g.st_stuff.cheat_powerup as *mut cheatseq_t).offset(6 as ::core::ffi::c_int as isize)
-                    as *mut cheatseq_t,
+            if cht_CheckCheat(&mut g.st_stuff.cheat_powerup[6 as ::core::ffi::c_int as usize],
                 (*ev).data2 as ::core::ffi::c_char,
             ) != 0
             {
-                (*g.st_stuff.plyr).message = b"inVuln, Str, Inviso, Rad, Allmap, or Lite-amp\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
-            } else if cht_CheckCheat(&raw mut g.st_stuff.cheat_choppers, (*ev).data2 as ::core::ffi::c_char)
+                (*g.st_stuff.plyr).message = Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp");
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_choppers, (*ev).data2 as ::core::ffi::c_char)
                 != 0
             {
                 (*g.st_stuff.plyr).weaponowned[wp_chainsaw as ::core::ffi::c_int as usize] = true_0 as boolean;
                 (*g.st_stuff.plyr).powers[pw_invulnerability as ::core::ffi::c_int as usize] = true_0;
-                (*g.st_stuff.plyr).message = b"... doesn't suck - GM\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
-            } else if cht_CheckCheat(&raw mut g.st_stuff.cheat_mypos, (*ev).data2 as ::core::ffi::c_char) != 0
+                (*g.st_stuff.plyr).message = Some("... doesn't suck - GM");
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_mypos, (*ev).data2 as ::core::ffi::c_char) != 0
             {
-                static mut buf_0: [::core::ffi::c_char; 52] = [0; 52];
-                crate::src::m_misc::M_snprintf_str(&raw mut buf_0 as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 52]>() as size_t, &::std::format!("ang=0x{:x};x,y=(0x{:x},0x{:x})", (*g.g_game.players[g.g_game.consoleplayer as usize].mo).angle, (*g.g_game.players[g.g_game.consoleplayer as usize].mo).x, (*g.g_game.players[g.g_game.consoleplayer as usize].mo).y));
-                (*g.st_stuff.plyr).message = &raw mut buf_0 as *mut ::core::ffi::c_char;
+                let buf_0 = ::std::format!("ang=0x{:x};x,y=(0x{:x},0x{:x})", (*g.g_game.players[g.g_game.consoleplayer as usize].mo).angle, (*g.g_game.players[g.g_game.consoleplayer as usize].mo).x, (*g.g_game.players[g.g_game.consoleplayer as usize].mo).y);
+                (*g.st_stuff.plyr).message = Some(crate::src::cstr::intern(&buf_0));
             }
         }
         if g.g_game.netgame == 0
-            && cht_CheckCheat(&raw mut g.st_stuff.cheat_clev, (*ev).data2 as ::core::ffi::c_char) != 0
+            && cht_CheckCheat(&mut g.st_stuff.cheat_clev, (*ev).data2 as ::core::ffi::c_char) != 0
         {
-            let mut buf_1: [::core::ffi::c_char; 3] = [0; 3];
+            let mut buf_1: [u8; 3] = [0; 3];
             let mut epsd: ::core::ffi::c_int = 0;
             let mut map: ::core::ffi::c_int = 0;
-            cht_GetParam(
-                &raw mut g.st_stuff.cheat_clev,
-                &raw mut buf_1 as *mut ::core::ffi::c_char,
-            );
+            cht_GetParam(&g.st_stuff.cheat_clev, &mut buf_1);
             if g.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
             {
@@ -304,8 +272,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
             {
                 return false_0 as boolean;
             }
-            (*g.st_stuff.plyr).message = b"Changing Level...\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*g.st_stuff.plyr).message = Some("Changing Level...");
             G_DeferedInitNew(g.alias(), g.g_game.gameskill, epsd, map);
         }
     }
@@ -606,126 +573,77 @@ unsafe extern "C" fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut facenum: ::core::ffi::c_int = 0;
-    let mut namebuf: [::core::ffi::c_char; 9] = [0; 9];
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
-        crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STTNUM{}", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut g.st_stuff.tallnum as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
-        );
-        crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STYSNUM{}", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut g.st_stuff.shortnum as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
-        );
+        let namebuf_s: String = ::std::format!("STTNUM{}", i);
+        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.tallnum as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
+        let namebuf_s: String = ::std::format!("STYSNUM{}", i);
+        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.shortnum as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
         i += 1;
     }
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"STTPRCNT\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.st_stuff.tallpercent,
-    );
+    callback.expect("non-null function pointer")(g.alias(), "STTPRCNT", &raw mut g.st_stuff.tallpercent);
     i = 0 as ::core::ffi::c_int;
     while i < NUMCARDS as ::core::ffi::c_int {
-        crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STKEYS{}", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut g.st_stuff.keys as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
-        );
+        let namebuf_s: String = ::std::format!("STKEYS{}", i);
+        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.keys as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
         i += 1;
     }
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"STARMS\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.st_stuff.armsbg,
-    );
+    callback.expect("non-null function pointer")(g.alias(), "STARMS", &raw mut g.st_stuff.armsbg);
     i = 0 as ::core::ffi::c_int;
     while i < 6 as ::core::ffi::c_int {
-        crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STGNUM{}", i + 2 as ::core::ffi::c_int));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut *(&raw mut g.st_stuff.arms as *mut [*mut patch_t; 2]).offset(i as isize)
+        let namebuf_s: String = ::std::format!("STGNUM{}", i + 2 as ::core::ffi::c_int);
+        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut *(&raw mut g.st_stuff.arms as *mut [*mut patch_t; 2]).offset(i as isize)
                 as *mut *mut patch_t)
-                .offset(0 as ::core::ffi::c_int as isize) as *mut *mut patch_t,
-        );
+                .offset(0 as ::core::ffi::c_int as isize) as *mut *mut patch_t);
         g.st_stuff.arms[i as usize][1 as ::core::ffi::c_int as usize] =
             g.st_stuff.shortnum[(i + 2 as ::core::ffi::c_int) as usize];
         i += 1;
     }
-    crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STFB{}", g.g_game.consoleplayer));
-    callback.expect("non-null function pointer")(g.alias(), 
-        &raw mut namebuf as *mut ::core::ffi::c_char,
-        &raw mut g.st_stuff.faceback,
-    );
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"STBAR\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.st_stuff.sbar,
-    );
+    let namebuf_s: String = ::std::format!("STFB{}", g.g_game.consoleplayer);
+    callback.expect("non-null function pointer")(g.alias(), &namebuf_s, &raw mut g.st_stuff.faceback);
+    callback.expect("non-null function pointer")(g.alias(), "STBAR", &raw mut g.st_stuff.sbar);
     facenum = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < ST_NUMPAINFACES {
         j = 0 as ::core::ffi::c_int;
         while j < ST_NUMSTRAIGHTFACES {
-            crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STFST{}{}", i, j));
-            callback.expect("non-null function pointer")(g.alias(), 
-                &raw mut namebuf as *mut ::core::ffi::c_char,
-                (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
-            );
+            let namebuf_s: String = ::std::format!("STFST{}{}", i, j);
+            callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
             facenum += 1;
             j += 1;
         }
-        crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STFTR{}0", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
-        );
+        let namebuf_s: String = ::std::format!("STFTR{}0", i);
+        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
         facenum += 1;
-        crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STFTL{}0", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
-        );
+        let namebuf_s: String = ::std::format!("STFTL{}0", i);
+        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
         facenum += 1;
-        crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STFOUCH{}", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
-        );
+        let namebuf_s: String = ::std::format!("STFOUCH{}", i);
+        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
         facenum += 1;
-        crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STFEVL{}", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
-        );
+        let namebuf_s: String = ::std::format!("STFEVL{}", i);
+        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
         facenum += 1;
-        crate::src::m_misc::M_snprintf_str(&raw mut namebuf as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STFKILL{}", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut namebuf as *mut ::core::ffi::c_char,
-            (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
-        );
+        let namebuf_s: String = ::std::format!("STFKILL{}", i);
+        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
         facenum += 1;
         i += 1;
     }
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"STFGOD0\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
-    );
+    callback.expect("non-null function pointer")(g.alias(), "STFGOD0", (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
     facenum += 1;
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"STFDEAD0\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t,
-    );
+    callback.expect("non-null function pointer")(g.alias(), "STFDEAD0", (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
     facenum += 1;
 }
-unsafe extern "C" fn ST_loadCallback(g: &mut GameState, 
-    mut lumpname: *mut ::core::ffi::c_char,
+unsafe fn ST_loadCallback(g: &mut GameState, 
+    lumpname: &str,
     mut variable: *mut *mut patch_t,
 ) {
-    *variable = W_CacheLumpName(g, crate::src::cstr::as_str(lumpname), PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
+    *variable = W_CacheLumpName(g, lumpname, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
 }
 #[no_mangle]
 pub unsafe extern "C" fn ST_loadGraphics(g: &mut GameState) {
     ST_loadUnloadGraphics(g, Some(
-        ST_loadCallback as unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_char, *mut *mut patch_t) -> (),
+        ST_loadCallback,
     ));
 }
 #[no_mangle]
@@ -979,198 +897,152 @@ pub unsafe extern "C" fn ST_Init(g: &mut GameState) {
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut byte;
 }
-pub unsafe extern "C" fn st_stuff_static_init(g: &mut GameState) {
+pub fn st_stuff_static_init(g: &mut GameState) {
     g.st_stuff.cheat_clev = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"idclev\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"idclev\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 7]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 2 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_mypos = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"idmypos\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"idmypos\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 8]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 0 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_choppers = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"idchoppers\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"idchoppers\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 11]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 0 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_powerup = [
         cheatseq_t {
-            sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-                *b"idbeholdv\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            ),
+            sequence: *b"idbeholdv\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 10]>() as size_t)
                 .wrapping_sub(1 as size_t),
             parameter_chars: 0 as ::core::ffi::c_int,
             chars_read: 0 as size_t,
             param_chars_read: 0 as ::core::ffi::c_int,
-            parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(
-                *b"\0\0\0\0\0",
-            ),
+            parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
-            sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-                *b"idbeholds\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            ),
+            sequence: *b"idbeholds\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 10]>() as size_t)
                 .wrapping_sub(1 as size_t),
             parameter_chars: 0 as ::core::ffi::c_int,
             chars_read: 0 as size_t,
             param_chars_read: 0 as ::core::ffi::c_int,
-            parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(
-                *b"\0\0\0\0\0",
-            ),
+            parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
-            sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-                *b"idbeholdi\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            ),
+            sequence: *b"idbeholdi\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 10]>() as size_t)
                 .wrapping_sub(1 as size_t),
             parameter_chars: 0 as ::core::ffi::c_int,
             chars_read: 0 as size_t,
             param_chars_read: 0 as ::core::ffi::c_int,
-            parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(
-                *b"\0\0\0\0\0",
-            ),
+            parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
-            sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-                *b"idbeholdr\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            ),
+            sequence: *b"idbeholdr\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 10]>() as size_t)
                 .wrapping_sub(1 as size_t),
             parameter_chars: 0 as ::core::ffi::c_int,
             chars_read: 0 as size_t,
             param_chars_read: 0 as ::core::ffi::c_int,
-            parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(
-                *b"\0\0\0\0\0",
-            ),
+            parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
-            sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-                *b"idbeholda\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            ),
+            sequence: *b"idbeholda\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 10]>() as size_t)
                 .wrapping_sub(1 as size_t),
             parameter_chars: 0 as ::core::ffi::c_int,
             chars_read: 0 as size_t,
             param_chars_read: 0 as ::core::ffi::c_int,
-            parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(
-                *b"\0\0\0\0\0",
-            ),
+            parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
-            sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-                *b"idbeholdl\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            ),
+            sequence: *b"idbeholdl\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 10]>() as size_t)
                 .wrapping_sub(1 as size_t),
             parameter_chars: 0 as ::core::ffi::c_int,
             chars_read: 0 as size_t,
             param_chars_read: 0 as ::core::ffi::c_int,
-            parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(
-                *b"\0\0\0\0\0",
-            ),
+            parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
-            sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-                *b"idbehold\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            ),
+            sequence: *b"idbehold\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t)
                 .wrapping_sub(1 as size_t),
             parameter_chars: 0 as ::core::ffi::c_int,
             chars_read: 0 as size_t,
             param_chars_read: 0 as ::core::ffi::c_int,
-            parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(
-                *b"\0\0\0\0\0",
-            ),
+            parameter_buf: *b"\0\0\0\0\0",
         },
     ];
     g.st_stuff.cheat_commercial_noclip = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"idclip\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"idclip\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 7]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 0 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_noclip = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"idspispopd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"idspispopd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 11]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 0 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_mus = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"idmus\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"idmus\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 6]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 2 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_ammo = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"idkfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"idkfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 6]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 0 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_ammonokey = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"idfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"idfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 5]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 0 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_god = cheatseq_t {
-        sequence: ::core::mem::transmute::<[u8; 25], [::core::ffi::c_char; 25]>(
-            *b"iddqd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        ),
+        sequence: *b"iddqd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: (::core::mem::size_of::<[::core::ffi::c_char; 6]>() as size_t)
             .wrapping_sub(1 as size_t),
         parameter_chars: 0 as ::core::ffi::c_int,
         chars_read: 0 as size_t,
         param_chars_read: 0 as ::core::ffi::c_int,
-        parameter_buf: ::core::mem::transmute::<[u8; 5], [::core::ffi::c_char; 5]>(*b"\0\0\0\0\0"),
+        parameter_buf: *b"\0\0\0\0\0",
     };
 }
 

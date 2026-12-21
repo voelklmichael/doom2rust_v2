@@ -4,8 +4,7 @@ use crate::src::m_argv::{M_CheckParm};
 use crate::src::w_file_stdc::{stdc_wad_file};
 static mut wad_file_classes: [*mut wad_file_class_t; 1] =
     unsafe { [&raw const stdc_wad_file as *mut wad_file_class_t] };
-#[no_mangle]
-pub unsafe extern "C" fn W_OpenFile(g: &mut GameState, mut path: *mut ::core::ffi::c_char) -> *mut wad_file_t {
+pub unsafe fn W_OpenFile(g: &mut GameState, path: &str) -> *mut wad_file_t {
     let mut result: *mut wad_file_t = ::core::ptr::null_mut::<wad_file_t>();
     let mut i: ::core::ffi::c_int = 0;
     if M_CheckParm(g, "-mmap") == 0

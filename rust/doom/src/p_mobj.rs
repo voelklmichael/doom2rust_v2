@@ -498,7 +498,7 @@ pub unsafe extern "C" fn P_SpawnPlayer(g: &mut GameState, mut mthing: *mut mapth
     (*p).mo = mobj;
     (*p).playerstate = PST_LIVE;
     (*p).refire = 0 as ::core::ffi::c_int;
-    (*p).message = ::core::ptr::null_mut::<::core::ffi::c_char>();
+    (*p).message = None;
     (*p).damagecount = 0 as ::core::ffi::c_int;
     (*p).bonuscount = 0 as ::core::ffi::c_int;
     (*p).extralight = 0 as ::core::ffi::c_int;

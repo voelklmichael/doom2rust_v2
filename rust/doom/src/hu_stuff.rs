@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::hu_lib::{HUlib_addCharToTextLine, HUlib_addMessageToSText, HUlib_drawIText, HUlib_drawSText, HUlib_drawTextLine, HUlib_eraseIText, HUlib_eraseSText, HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText, HUlib_resetIText};
-use crate::src::m_misc::{M_StringCopy};
+
 use crate::src::s_sound::{S_StartSound};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::{GameState};
@@ -9,25 +9,23 @@ pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 pub unsafe extern "C" fn HU_Init(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
-    let mut buffer: [::core::ffi::c_char; 9] = [0; 9];
     j = HU_FONTSTART;
     i = 0 as ::core::ffi::c_int;
     while i < HU_FONTSIZE {
         let fresh0 = j;
         j = j + 1;
-        crate::src::m_misc::M_snprintf_str(&raw mut buffer as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STCFN{:03}", fresh0));
-        g.hu_stuff.hu_font[i as usize] = W_CacheLumpName(g, crate::src::cstr::as_str(&raw mut buffer as *mut ::core::ffi::c_char), PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
+        let buffer_s: String = ::std::format!("STCFN{:03}", fresh0);
+        g.hu_stuff.hu_font[i as usize] = W_CacheLumpName(g, &buffer_s, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn HU_Stop(g: &mut GameState) {
+pub fn HU_Stop(g: &mut GameState) {
     g.hu_stuff.headsupactive = false_0 as boolean;
 }
 #[no_mangle]
 pub unsafe extern "C" fn HU_Start(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    let mut s: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
+    let mut s: &str = "";
     if g.hu_stuff.headsupactive != 0 {
         HU_Stop(g);
     }
@@ -81,18 +79,14 @@ pub unsafe extern "C" fn HU_Start(g: &mut GameState) {
                 [(g.g_game.gamemap - 1 as ::core::ffi::c_int + 64 as ::core::ffi::c_int) as usize];
         }
         _ => {
-            s = b"Unknown level\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            s = "Unknown level";
         }
     }
     if g.doomstat.gameversion as ::core::ffi::c_uint == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint {
         s = g.hu_stuff.mapnames[(g.g_game.gamemap - 1 as ::core::ffi::c_int) as usize];
     }
-    s = s;
-    while *s != 0 {
-        let fresh1 = s;
-        s = s.offset(1);
-        HUlib_addCharToTextLine(&raw mut g.hu_stuff.w_title, *fresh1);
+    for b in s.bytes() {
+        HUlib_addCharToTextLine(&raw mut g.hu_stuff.w_title, b as ::core::ffi::c_char);
     }
     HUlib_initIText(
         &raw mut g.hu_stuff.w_chat,
@@ -146,15 +140,15 @@ pub unsafe extern "C" fn HU_Ticker(g: &mut GameState) {
         g.hu_stuff.message_nottobefuckedwith = false_0 as boolean;
     }
     if g.m_menu.showMessages != 0 || g.hu_stuff.message_dontfuckwithme != 0 {
-        if !(*g.hu_stuff.plr).message.is_null() && g.hu_stuff.message_nottobefuckedwith == 0
-            || !(*g.hu_stuff.plr).message.is_null() && g.hu_stuff.message_dontfuckwithme != 0
+        if (*g.hu_stuff.plr).message.is_some() && g.hu_stuff.message_nottobefuckedwith == 0
+            || (*g.hu_stuff.plr).message.is_some() && g.hu_stuff.message_dontfuckwithme != 0
         {
             HUlib_addMessageToSText(
                 &raw mut g.hu_stuff.w_message,
-                ::core::ptr::null_mut::<::core::ffi::c_char>(),
-                (*g.hu_stuff.plr).message,
+                None,
+                (*g.hu_stuff.plr).message.unwrap_or(""),
             );
-            (*g.hu_stuff.plr).message = ::core::ptr::null_mut::<::core::ffi::c_char>();
+            (*g.hu_stuff.plr).message = None;
             g.hu_stuff.message_on = true_0 as boolean;
             g.hu_stuff.message_counter = HU_MSGTIMEOUT;
             g.hu_stuff.message_nottobefuckedwith = g.hu_stuff.message_dontfuckwithme;
@@ -185,12 +179,12 @@ pub unsafe extern "C" fn HU_Ticker(g: &mut GameState) {
                             {
                                 HUlib_addMessageToSText(
                                     &raw mut g.hu_stuff.w_message,
-                                    g.hu_stuff.player_names[i as usize],
-                                    &raw mut (*(&raw mut g.hu_stuff.w_inputbuffer as *mut hu_itext_t)
+                                    Some(g.hu_stuff.player_names[i as usize]),
+                                    crate::src::cstr::as_str(&raw mut (*(&raw mut g.hu_stuff.w_inputbuffer as *mut hu_itext_t)
                                         .offset(i as isize))
                                     .l
                                     .l
-                                        as *mut ::core::ffi::c_char,
+                                        as *mut ::core::ffi::c_char),
                                 );
                                 g.hu_stuff.message_nottobefuckedwith = true_0 as boolean;
                                 g.hu_stuff.message_on = true_0 as boolean;
@@ -225,15 +219,13 @@ pub unsafe extern "C" fn HU_Ticker(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn HU_queueChatChar(g: &mut GameState, mut c: ::core::ffi::c_char) {
     if g.hu_stuff.head + 1 as ::core::ffi::c_int & QUEUESIZE - 1 as ::core::ffi::c_int == g.hu_stuff.tail {
-        (*g.hu_stuff.plr).message = b"[Message unsent]\0" as *const u8 as *const ::core::ffi::c_char
-            as *mut ::core::ffi::c_char;
+        (*g.hu_stuff.plr).message = Some("[Message unsent]");
     } else {
         g.hu_stuff.chatchars[g.hu_stuff.head as usize] = c;
         g.hu_stuff.head = g.hu_stuff.head + 1 as ::core::ffi::c_int & QUEUESIZE - 1 as ::core::ffi::c_int;
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn HU_dequeueChatChar(g: &mut GameState) -> ::core::ffi::c_char {
+pub fn HU_dequeueChatChar(g: &mut GameState) -> ::core::ffi::c_char {
     let mut c: ::core::ffi::c_char = 0;
     if g.hu_stuff.head != g.hu_stuff.tail {
         c = g.hu_stuff.chatchars[g.hu_stuff.tail as usize];
@@ -245,8 +237,6 @@ pub unsafe extern "C" fn HU_dequeueChatChar(g: &mut GameState) -> ::core::ffi::c
 }
 #[no_mangle]
 pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -> boolean {
-    static mut lastmessage: [::core::ffi::c_char; 81] = [0; 81];
-    let mut macromessage: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
     let mut eatkey: boolean = false_0 as boolean;
     static mut altdown: boolean = false_0 as boolean;
     let mut c: ::core::ffi::c_uchar = 0;
@@ -296,25 +286,15 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
                     } else if i == g.g_game.consoleplayer {
                         num_nobrainers += 1;
                         if num_nobrainers < 3 as ::core::ffi::c_int {
-                            (*g.hu_stuff.plr).message = b"You mumble to yourself\0" as *const u8
-                                as *const ::core::ffi::c_char
-                                as *mut ::core::ffi::c_char;
+                            (*g.hu_stuff.plr).message = Some("You mumble to yourself");
                         } else if num_nobrainers < 6 as ::core::ffi::c_int {
-                            (*g.hu_stuff.plr).message = b"Who's there?\0" as *const u8
-                                as *const ::core::ffi::c_char
-                                as *mut ::core::ffi::c_char;
+                            (*g.hu_stuff.plr).message = Some("Who's there?");
                         } else if num_nobrainers < 9 as ::core::ffi::c_int {
-                            (*g.hu_stuff.plr).message = b"You scare yourself\0" as *const u8
-                                as *const ::core::ffi::c_char
-                                as *mut ::core::ffi::c_char;
+                            (*g.hu_stuff.plr).message = Some("You scare yourself");
                         } else if num_nobrainers < 32 as ::core::ffi::c_int {
-                            (*g.hu_stuff.plr).message = b"You start to rave\0" as *const u8
-                                as *const ::core::ffi::c_char
-                                as *mut ::core::ffi::c_char;
+                            (*g.hu_stuff.plr).message = Some("You start to rave");
                         } else {
-                            (*g.hu_stuff.plr).message = b"You've lost it...\0" as *const u8
-                                as *const ::core::ffi::c_char
-                                as *mut ::core::ffi::c_char;
+                            (*g.hu_stuff.plr).message = Some("You've lost it...");
                         }
                     }
                 }
@@ -326,21 +306,15 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
         if c as ::core::ffi::c_int > 9 as ::core::ffi::c_int {
             return false_0 as boolean;
         }
-        macromessage = g.hu_stuff.chat_macros[c as usize];
+        let macromessage = g.hu_stuff.chat_macros[c as usize];
         HU_queueChatChar(g, KEY_ENTER as ::core::ffi::c_char);
-        while *macromessage != 0 {
-            let fresh2 = macromessage;
-            macromessage = macromessage.offset(1);
-            HU_queueChatChar(g, *fresh2);
+        for b in macromessage.bytes() {
+            HU_queueChatChar(g, b as ::core::ffi::c_char);
         }
         HU_queueChatChar(g, KEY_ENTER as ::core::ffi::c_char);
         g.hu_stuff.chat_on = false_0 as boolean;
-        M_StringCopy(
-            &raw mut lastmessage as *mut ::core::ffi::c_char,
-            g.hu_stuff.chat_macros[c as usize],
-            ::core::mem::size_of::<[::core::ffi::c_char; 81]>() as size_t,
-        );
-        (*g.hu_stuff.plr).message = &raw mut lastmessage as *mut ::core::ffi::c_char;
+        let m = g.hu_stuff.chat_macros[c as usize];
+        (*g.hu_stuff.plr).message = Some(crate::src::cstr::intern(crate::src::cstr::trunc(m, 80)));
         eatkey = true_0 as boolean;
     } else {
         c = (*ev).data2 as ::core::ffi::c_uchar;
@@ -351,12 +325,8 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
         if c as ::core::ffi::c_int == KEY_ENTER {
             g.hu_stuff.chat_on = false_0 as boolean;
             if g.hu_stuff.w_chat.l.len != 0 {
-                M_StringCopy(
-                    &raw mut lastmessage as *mut ::core::ffi::c_char,
-                    &raw mut g.hu_stuff.w_chat.l.l as *mut ::core::ffi::c_char,
-                    ::core::mem::size_of::<[::core::ffi::c_char; 81]>() as size_t,
-                );
-                (*g.hu_stuff.plr).message = &raw mut lastmessage as *mut ::core::ffi::c_char;
+                let typed = crate::src::cstr::as_str(&raw mut g.hu_stuff.w_chat.l.l as *mut ::core::ffi::c_char);
+                (*g.hu_stuff.plr).message = Some(crate::src::cstr::intern(crate::src::cstr::trunc(typed, 80)));
             }
         } else if c as ::core::ffi::c_int == KEY_ESCAPE {
             g.hu_stuff.chat_on = false_0 as boolean;
@@ -366,8 +336,8 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
 }
 
 pub struct HuStuffState {
-    pub chat_macros: [*mut ::core::ffi::c_char; 10],
-    pub player_names: [*mut ::core::ffi::c_char; 4],
+    pub chat_macros: [&'static str; 10],
+    pub player_names: [&'static str; 4],
     pub chat_char: ::core::ffi::c_char,
     pub plr: *mut player_t,
     pub hu_font: [*mut patch_t; 63],
@@ -383,8 +353,8 @@ pub struct HuStuffState {
     pub w_message: hu_stext_t,
     pub message_counter: ::core::ffi::c_int,
     pub headsupactive: boolean,
-    pub mapnames: [*mut ::core::ffi::c_char; 45],
-    pub mapnames_commercial: [*mut ::core::ffi::c_char; 96],
+    pub mapnames: [&'static str; 45],
+    pub mapnames_commercial: [&'static str; 96],
     pub chatchars: [::core::ffi::c_char; 128],
     pub head: ::core::ffi::c_int,
     pub tail: ::core::ffi::c_int,
@@ -393,22 +363,22 @@ impl HuStuffState {
     pub const fn new() -> Self {
         Self {
             chat_macros: [
-    HUSTR_CHATMACRO0.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO1.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO2.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO3.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO4.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO5.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO6.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO7.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO8.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_CHATMACRO9.as_ptr() as *mut ::core::ffi::c_char,
+    HUSTR_CHATMACRO0,
+    HUSTR_CHATMACRO1,
+    HUSTR_CHATMACRO2,
+    HUSTR_CHATMACRO3,
+    HUSTR_CHATMACRO4,
+    HUSTR_CHATMACRO5,
+    HUSTR_CHATMACRO6,
+    HUSTR_CHATMACRO7,
+    HUSTR_CHATMACRO8,
+    HUSTR_CHATMACRO9,
 ],
             player_names: [
-    HUSTR_PLRGREEN.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_PLRINDIGO.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_PLRBROWN.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_PLRRED.as_ptr() as *mut ::core::ffi::c_char,
+    HUSTR_PLRGREEN,
+    HUSTR_PLRINDIGO,
+    HUSTR_PLRBROWN,
+    HUSTR_PLRRED,
 ],
             chat_char: 0,
             plr: ::core::ptr::null::<player_t>() as *mut player_t,
@@ -474,149 +444,149 @@ impl HuStuffState {
             message_counter: 0,
             headsupactive: false_0 as boolean,
             mapnames: [
-    HUSTR_E1M1.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E1M2.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E1M3.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E1M4.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E1M5.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E1M6.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E1M7.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E1M8.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E1M9.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E2M1.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E2M2.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E2M3.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E2M4.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E2M5.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E2M6.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E2M7.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E2M8.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E2M9.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E3M1.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E3M2.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E3M3.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E3M4.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E3M5.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E3M6.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E3M7.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E3M8.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E3M9.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E4M1.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E4M2.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E4M3.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E4M4.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E4M5.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E4M6.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E4M7.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E4M8.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_E4M9.as_ptr() as *mut ::core::ffi::c_char,
-    b"NEWLEVEL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"NEWLEVEL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"NEWLEVEL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"NEWLEVEL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"NEWLEVEL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"NEWLEVEL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"NEWLEVEL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"NEWLEVEL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-    b"NEWLEVEL\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
+    HUSTR_E1M1,
+    HUSTR_E1M2,
+    HUSTR_E1M3,
+    HUSTR_E1M4,
+    HUSTR_E1M5,
+    HUSTR_E1M6,
+    HUSTR_E1M7,
+    HUSTR_E1M8,
+    HUSTR_E1M9,
+    HUSTR_E2M1,
+    HUSTR_E2M2,
+    HUSTR_E2M3,
+    HUSTR_E2M4,
+    HUSTR_E2M5,
+    HUSTR_E2M6,
+    HUSTR_E2M7,
+    HUSTR_E2M8,
+    HUSTR_E2M9,
+    HUSTR_E3M1,
+    HUSTR_E3M2,
+    HUSTR_E3M3,
+    HUSTR_E3M4,
+    HUSTR_E3M5,
+    HUSTR_E3M6,
+    HUSTR_E3M7,
+    HUSTR_E3M8,
+    HUSTR_E3M9,
+    HUSTR_E4M1,
+    HUSTR_E4M2,
+    HUSTR_E4M3,
+    HUSTR_E4M4,
+    HUSTR_E4M5,
+    HUSTR_E4M6,
+    HUSTR_E4M7,
+    HUSTR_E4M8,
+    HUSTR_E4M9,
+    "NEWLEVEL",
+    "NEWLEVEL",
+    "NEWLEVEL",
+    "NEWLEVEL",
+    "NEWLEVEL",
+    "NEWLEVEL",
+    "NEWLEVEL",
+    "NEWLEVEL",
+    "NEWLEVEL",
 ],
             mapnames_commercial: [
-    HUSTR_1.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_2.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_3.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_4.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_5.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_6.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_7.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_8.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_9.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_10.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_11.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_12.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_13.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_14.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_15.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_16.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_17.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_18.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_19.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_20.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_21.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_22.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_23.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_24.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_25.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_26.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_27.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_28.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_29.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_30.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_31.as_ptr() as *mut ::core::ffi::c_char,
-    HUSTR_32.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_1.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_2.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_3.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_4.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_5.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_6.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_7.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_8.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_9.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_10.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_11.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_12.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_13.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_14.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_15.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_16.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_17.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_18.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_19.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_20.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_21.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_22.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_23.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_24.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_25.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_26.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_27.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_28.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_29.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_30.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_31.as_ptr() as *mut ::core::ffi::c_char,
-    PHUSTR_32.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_1.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_2.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_3.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_4.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_5.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_6.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_7.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_8.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_9.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_10.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_11.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_12.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_13.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_14.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_15.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_16.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_17.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_18.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_19.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_20.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_21.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_22.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_23.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_24.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_25.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_26.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_27.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_28.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_29.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_30.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_31.as_ptr() as *mut ::core::ffi::c_char,
-    THUSTR_32.as_ptr() as *mut ::core::ffi::c_char,
+    HUSTR_1,
+    HUSTR_2,
+    HUSTR_3,
+    HUSTR_4,
+    HUSTR_5,
+    HUSTR_6,
+    HUSTR_7,
+    HUSTR_8,
+    HUSTR_9,
+    HUSTR_10,
+    HUSTR_11,
+    HUSTR_12,
+    HUSTR_13,
+    HUSTR_14,
+    HUSTR_15,
+    HUSTR_16,
+    HUSTR_17,
+    HUSTR_18,
+    HUSTR_19,
+    HUSTR_20,
+    HUSTR_21,
+    HUSTR_22,
+    HUSTR_23,
+    HUSTR_24,
+    HUSTR_25,
+    HUSTR_26,
+    HUSTR_27,
+    HUSTR_28,
+    HUSTR_29,
+    HUSTR_30,
+    HUSTR_31,
+    HUSTR_32,
+    PHUSTR_1,
+    PHUSTR_2,
+    PHUSTR_3,
+    PHUSTR_4,
+    PHUSTR_5,
+    PHUSTR_6,
+    PHUSTR_7,
+    PHUSTR_8,
+    PHUSTR_9,
+    PHUSTR_10,
+    PHUSTR_11,
+    PHUSTR_12,
+    PHUSTR_13,
+    PHUSTR_14,
+    PHUSTR_15,
+    PHUSTR_16,
+    PHUSTR_17,
+    PHUSTR_18,
+    PHUSTR_19,
+    PHUSTR_20,
+    PHUSTR_21,
+    PHUSTR_22,
+    PHUSTR_23,
+    PHUSTR_24,
+    PHUSTR_25,
+    PHUSTR_26,
+    PHUSTR_27,
+    PHUSTR_28,
+    PHUSTR_29,
+    PHUSTR_30,
+    PHUSTR_31,
+    PHUSTR_32,
+    THUSTR_1,
+    THUSTR_2,
+    THUSTR_3,
+    THUSTR_4,
+    THUSTR_5,
+    THUSTR_6,
+    THUSTR_7,
+    THUSTR_8,
+    THUSTR_9,
+    THUSTR_10,
+    THUSTR_11,
+    THUSTR_12,
+    THUSTR_13,
+    THUSTR_14,
+    THUSTR_15,
+    THUSTR_16,
+    THUSTR_17,
+    THUSTR_18,
+    THUSTR_19,
+    THUSTR_20,
+    THUSTR_21,
+    THUSTR_22,
+    THUSTR_23,
+    THUSTR_24,
+    THUSTR_25,
+    THUSTR_26,
+    THUSTR_27,
+    THUSTR_28,
+    THUSTR_29,
+    THUSTR_30,
+    THUSTR_31,
+    THUSTR_32,
 ],
             chatchars: [0; 128],
             head: 0 as ::core::ffi::c_int,

@@ -30,10 +30,8 @@ pub unsafe extern "C" fn I_GetTimeMS(g: &mut GameState) -> ::core::ffi::c_int {
 pub unsafe extern "C" fn I_Sleep(g: &mut GameState, mut ms: ::core::ffi::c_int) {
     DG_SleepMs(g, ms as uint32_t);
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_WaitVBL(mut count: ::core::ffi::c_int) {}
-#[no_mangle]
-pub unsafe extern "C" fn I_InitTimer() {}
+pub fn I_WaitVBL(mut count: ::core::ffi::c_int) {}
+pub fn I_InitTimer() {}
 
 pub struct ITimerState {
     pub basetime: uint32_t,

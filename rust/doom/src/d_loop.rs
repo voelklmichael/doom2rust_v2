@@ -3,8 +3,7 @@ use crate::src::i_system::{I_AtExit, I_Error};
 use crate::src::i_timer::{I_GetTime, I_GetTimeMS, I_Sleep};
 use crate::src::i_video::{I_StartTic};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn D_GetMakeTic(g: &mut GameState) -> ::core::ffi::c_int {
+pub fn D_GetMakeTic(g: &mut GameState) -> ::core::ffi::c_int {
     return g.d_loop.maketic;
 }
 unsafe extern "C" fn GetAdjustedTime(g: &mut GameState) -> ::core::ffi::c_int {
@@ -115,12 +114,12 @@ pub unsafe extern "C" fn D_InitNetGame(g: &mut GameState, mut connect_data: *mut
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_QuitNetGame(g: &mut GameState) {}
-unsafe extern "C" fn GetLowTic(g: &mut GameState) -> ::core::ffi::c_int {
+fn GetLowTic(g: &mut GameState) -> ::core::ffi::c_int {
     let mut lowtic: ::core::ffi::c_int = 0;
     lowtic = g.d_loop.maketic;
     return lowtic;
 }
-unsafe extern "C" fn OldNetSync(g: &mut GameState) {
+fn OldNetSync(g: &mut GameState) {
     let mut i: ::core::ffi::c_uint = 0;
     let mut keyplayer: ::core::ffi::c_int = -(1 as ::core::ffi::c_int);
     g.d_loop.frameon += 1;
@@ -152,7 +151,7 @@ unsafe extern "C" fn OldNetSync(g: &mut GameState) {
         }
     }
 }
-unsafe extern "C" fn PlayersInGame(g: &mut GameState) -> boolean {
+fn PlayersInGame(g: &mut GameState) -> boolean {
     let mut result: boolean = false_0 as boolean;
     let mut i: ::core::ffi::c_uint = 0;
     if g.dummy.net_client_connected != 0 {
@@ -273,8 +272,7 @@ pub unsafe extern "C" fn TryRunTics(g: &mut GameState) {
         NetUpdate(g);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_RegisterLoopCallbacks(g: &mut GameState, mut i: *mut loop_interface_t) {
+pub fn D_RegisterLoopCallbacks(g: &mut GameState, mut i: *mut loop_interface_t) {
     g.d_loop.loop_interface = i;
 }
 

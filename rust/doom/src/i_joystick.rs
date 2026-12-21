@@ -1,8 +1,7 @@
 use crate::types::*;
 
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn I_InitJoystick() {}
+pub fn I_InitJoystick() {}
 
 pub struct IJoystickState {
     pub usejoystick: ::core::ffi::c_int,

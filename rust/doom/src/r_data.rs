@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::i_system::{I_ConsoleStdout, I_Error};
-use crate::src::m_misc::{M_StringCopy};
+
 use crate::src::p_mobj::{P_MobjThinker};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_CheckNumForName, W_GetNumForName, W_LumpLength, W_LumpNameHash, W_ReleaseLumpName};
 use crate::src::z_zone::{Z_ChangeTag2, Z_Free, Z_Malloc};
@@ -87,12 +87,7 @@ pub unsafe extern "C" fn R_GenerateComposite(g: &mut GameState, mut texnum: ::co
         i += 1;
         patch = patch.offset(1);
     }
-    Z_ChangeTag2(g, 
-        block as *mut ::core::ffi::c_void,
-        PU_CACHE as ::core::ffi::c_int,
-        b"r_data.c\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        286 as ::core::ffi::c_int,
-    );
+    Z_ChangeTag2(g, block as *mut ::core::ffi::c_void, PU_CACHE as ::core::ffi::c_int, "r_data.c", 286 as ::core::ffi::c_int);
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_GenerateLookup(g: &mut GameState, mut texnum: ::core::ffi::c_int) {
@@ -200,9 +195,7 @@ unsafe extern "C" fn GenerateTextureHashTable(g: &mut GameState) {
     i = 0 as ::core::ffi::c_int;
     while i < g.r_data.numtextures {
         (**g.r_data.textures.offset(i as isize)).index = i;
-        key = W_LumpNameHash(
-            &raw mut (**g.r_data.textures.offset(i as isize)).name as *mut ::core::ffi::c_char,
-        )
+        key = W_LumpNameHash(&(**g.r_data.textures.offset(i as isize)).name)
         .wrapping_rem(g.r_data.numtextures as ::core::ffi::c_uint) as ::core::ffi::c_int;
         rover = g.r_data.textures_hashtable.offset(key as isize) as *mut *mut texture_t;
         while !(*rover).is_null() {
@@ -252,13 +245,11 @@ pub unsafe extern "C" fn R_InitTextures(g: &mut GameState) {
     ) as *mut ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < nummappatches {
-        M_StringCopy(
-            &raw mut name as *mut ::core::ffi::c_char,
-            name_p.offset((i * 8 as ::core::ffi::c_int) as isize),
-            ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t,
-        );
-        *patchlookup.offset(i as isize) =
-            W_CheckNumForName(g, crate::src::cstr::as_str(&raw mut name as *mut ::core::ffi::c_char));
+        // PNAMES entries are 8 byte, possibly unterminated names
+        let raw = ::core::slice::from_raw_parts(name_p.offset((i * 8 as ::core::ffi::c_int) as isize) as *const u8, 8);
+        let n = raw.iter().position(|&c| c == 0).unwrap_or(8);
+        let name = String::from_utf8_lossy(&raw[..n]).into_owned();
+        *patchlookup.offset(i as isize) = W_CheckNumForName(g, &name);
         i += 1;
     }
     W_ReleaseLumpName(g, "PNAMES");
@@ -514,53 +505,33 @@ pub unsafe extern "C" fn R_InitData(g: &mut GameState) {
     ::std::print!(".");
     R_InitColormaps(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_FlatNumForName(g: &mut GameState, 
-    mut name: *mut ::core::ffi::c_char,
-) -> ::core::ffi::c_int {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut namet: [::core::ffi::c_char; 9] = [0; 9];
-    i = W_CheckNumForName(g, crate::src::cstr::as_str(name));
+pub unsafe fn R_FlatNumForName(g: &mut GameState, name: &str) -> ::core::ffi::c_int {
+    let i = W_CheckNumForName(g, name);
     if i == -(1 as ::core::ffi::c_int) {
-        namet[8 as ::core::ffi::c_int as usize] = 0 as ::core::ffi::c_char;
-        ::core::ptr::copy_nonoverlapping((name as *const ::core::ffi::c_void) as *const u8, (&raw mut namet as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void) as *mut u8, (8 as size_t) as usize);
-        I_Error(g, &::std::format!("R_FlatNumForName: {} not found", ::std::ffi::CStr::from_ptr(&raw mut namet as *mut ::core::ffi::c_char).to_string_lossy()));
+        let shown = &name.as_bytes()[..name.len().min(8)];
+        I_Error(g, &::std::format!("R_FlatNumForName: {} not found", String::from_utf8_lossy(shown)));
     }
     return i - g.r_data.firstflat;
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_CheckTextureNumForName(g: &mut GameState, 
-    mut name: *mut ::core::ffi::c_char,
-) -> ::core::ffi::c_int {
-    let mut texture: *mut texture_t = ::core::ptr::null_mut::<texture_t>();
-    let mut key: ::core::ffi::c_int = 0;
-    if *name.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int == '-' as i32 {
+pub unsafe fn R_CheckTextureNumForName(g: &mut GameState, name: &str) -> ::core::ffi::c_int {
+    if name.as_bytes().first() == Some(&b'-') {
         return 0 as ::core::ffi::c_int;
     }
-    key =
-        W_LumpNameHash(name).wrapping_rem(g.r_data.numtextures as ::core::ffi::c_uint) as ::core::ffi::c_int;
-    texture = *g.r_data.textures_hashtable.offset(key as isize);
+    let key = crate::src::w_wad::W_LumpNameHash_str(name)
+        .wrapping_rem(g.r_data.numtextures as ::core::ffi::c_uint) as ::core::ffi::c_int;
+    let mut texture = *g.r_data.textures_hashtable.offset(key as isize);
     while !texture.is_null() {
-        if crate::src::cstr::strncasecmp(
-            &raw mut (*texture).name as *mut ::core::ffi::c_char,
-            name,
-            8 as size_t,
-        ) == 0
-        {
+        if crate::src::w_wad::lumpname_matches(&(*texture).name, name.as_bytes()) {
             return (*texture).index;
         }
         texture = (*texture).next;
     }
     return -(1 as ::core::ffi::c_int);
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_TextureNumForName(g: &mut GameState, 
-    mut name: *mut ::core::ffi::c_char,
-) -> ::core::ffi::c_int {
-    let mut i: ::core::ffi::c_int = 0;
-    i = R_CheckTextureNumForName(g, name);
+pub unsafe fn R_TextureNumForName(g: &mut GameState, name: &str) -> ::core::ffi::c_int {
+    let i = R_CheckTextureNumForName(g, name);
     if i == -(1 as ::core::ffi::c_int) {
-        I_Error(g, &::std::format!("R_TextureNumForName: {} not found", ::std::ffi::CStr::from_ptr(name).to_string_lossy()));
+        I_Error(g, &::std::format!("R_TextureNumForName: {} not found", name));
     }
     return i;
 }

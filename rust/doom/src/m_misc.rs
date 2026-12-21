@@ -2,28 +2,22 @@ use crate::types::*;
 use crate::src::game::{GameState};
 use crate::src::i_system::{I_Error};
 use crate::src::z_zone::{Z_Malloc};
-#[no_mangle]
-pub unsafe extern "C" fn M_FileExists(mut filename: *mut ::core::ffi::c_char) -> boolean {
-    let p = crate::src::cstr::to_path(filename);
-    (::std::fs::File::open(&p).is_ok() || p.is_dir()) as ::core::ffi::c_int as boolean
+pub fn M_FileExists(filename: &str) -> boolean {
+    let p = ::std::path::Path::new(filename);
+    (::std::fs::File::open(p).is_ok() || p.is_dir()) as ::core::ffi::c_int as boolean
 }
-#[no_mangle]
-pub unsafe extern "C" fn M_WriteFile(
-    mut name: *mut ::core::ffi::c_char,
-    mut source: *mut ::core::ffi::c_void,
-    mut length: ::core::ffi::c_int,
+pub unsafe fn M_WriteFile(
+    name: &str,
+    source: *mut ::core::ffi::c_void,
+    length: ::core::ffi::c_int,
 ) -> boolean {
     let data = ::core::slice::from_raw_parts(source as *const u8, length as usize);
-    ::std::fs::write(crate::src::cstr::to_path(name), data).is_ok() as ::core::ffi::c_int as boolean
+    ::std::fs::write(name, data).is_ok() as ::core::ffi::c_int as boolean
 }
 pub fn M_TempFile(s: &str) -> String {
     ::std::format!("/tmp/{}", s)
 }
-#[no_mangle]
-pub unsafe extern "C" fn M_StrToInt(
-    mut str: *const ::core::ffi::c_char,
-    mut result: *mut ::core::ffi::c_int,
-) -> boolean {
+pub fn M_StrToInt(str: &str, result: &mut ::core::ffi::c_int) -> boolean {
     match crate::src::cstr::str_to_int(str) {
         Some(v) => {
             *result = v;
@@ -32,147 +26,22 @@ pub unsafe extern "C" fn M_StrToInt(
         None => false_0 as boolean,
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn M_ExtractFileBase(
-    mut path: *mut ::core::ffi::c_char,
-    mut dest: *mut ::core::ffi::c_char,
-) {
-    let mut src: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut filename: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut length: ::core::ffi::c_int = 0;
-    src = path
-        .offset(crate::src::cstr::strlen(path) as isize)
-        .offset(-(1 as ::core::ffi::c_int as isize));
-    while src != path
-        && *src.offset(-(1 as ::core::ffi::c_int as isize)) as ::core::ffi::c_int != DIR_SEPARATOR
-    {
-        src = src.offset(-1);
-    }
-    filename = src;
-    length = 0 as ::core::ffi::c_int;
-    ::core::ptr::write_bytes((dest as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (8 as size_t) as usize);
-    while *src as ::core::ffi::c_int != '\0' as i32 && *src as ::core::ffi::c_int != '.' as i32 {
-        if length >= 8 as ::core::ffi::c_int {
-            ::std::print!("Warning: Truncated '{}' lump name to '{:.8}'.\n", ::std::ffi::CStr::from_ptr(filename).to_string_lossy(), ::std::ffi::CStr::from_ptr(dest).to_string_lossy());
-            break;
-        } else {
-            let fresh3 = length;
-            length = length + 1;
-            let fresh1 = src;
-            src = src.offset(1);
-            *dest.offset(fresh3 as isize) = crate::src::cstr::toupper(*fresh1 as ::core::ffi::c_int) as ::core::ffi::c_char;
-        }
-    }
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_StringReplace(g: &mut GameState, 
-    mut haystack: *const ::core::ffi::c_char,
-    mut needle: *const ::core::ffi::c_char,
-    mut replacement: *const ::core::ffi::c_char,
-) -> *mut ::core::ffi::c_char {
-    let mut result: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut dst: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut p: *const ::core::ffi::c_char = ::core::ptr::null::<::core::ffi::c_char>();
-    let mut needle_len: size_t = crate::src::cstr::strlen(needle);
-    let mut result_len: size_t = 0;
-    let mut dst_len: size_t = 0;
-    result_len = crate::src::cstr::strlen(haystack).wrapping_add(1 as size_t);
-    p = haystack;
-    loop {
-        p = crate::src::cstr::strstr(p, needle);
-        if p.is_null() {
+pub fn M_ExtractFileBase(path: &str, dest: &mut [::core::ffi::c_char; 8]) {
+    let filename = path.rsplit('/').next().unwrap_or(path);
+    *dest = [0; 8];
+    let mut length = 0usize;
+    for b in filename.bytes() {
+        if b == b'.' {
             break;
         }
-        p = p.offset(needle_len as isize);
-        result_len = result_len.wrapping_add(crate::src::cstr::strlen(replacement).wrapping_sub(needle_len));
-    }
-    result = crate::src::cstr::malloc(result_len) as *mut ::core::ffi::c_char;
-    if result.is_null() {
-        I_Error(g, &::std::format!("M_StringReplace: Failed to allocate new string"));
-        return ::core::ptr::null_mut::<::core::ffi::c_char>();
-    }
-    dst = result;
-    dst_len = result_len;
-    p = haystack;
-    while *p as ::core::ffi::c_int != '\0' as i32 {
-        if crate::src::cstr::strncmp(p, needle, needle_len) == 0 {
-            M_StringCopy(dst, replacement, dst_len);
-            p = p.offset(needle_len as isize);
-            dst = dst.offset(crate::src::cstr::strlen(replacement) as isize);
-            dst_len = dst_len.wrapping_sub(crate::src::cstr::strlen(replacement));
-        } else {
-            *dst = *p;
-            dst = dst.offset(1);
-            dst_len = dst_len.wrapping_sub(1);
-            p = p.offset(1);
+        if length >= 8 {
+            let shown: String = dest.iter().map(|&c| c as u8 as char).collect();
+            ::std::print!("Warning: Truncated '{}' lump name to '{}'.\n", filename, shown);
+            break;
         }
+        dest[length] = b.to_ascii_uppercase() as ::core::ffi::c_char;
+        length += 1;
     }
-    *dst = '\0' as i32 as ::core::ffi::c_char;
-    return result;
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_StringCopy(
-    mut dest: *mut ::core::ffi::c_char,
-    mut src: *const ::core::ffi::c_char,
-    mut dest_size: size_t,
-) -> boolean {
-    let mut len: size_t = 0;
-    if dest_size >= 1 as size_t {
-        *dest.offset(dest_size.wrapping_sub(1 as size_t) as isize) =
-            '\0' as i32 as ::core::ffi::c_char;
-        crate::src::cstr::strncpy(dest, src, dest_size.wrapping_sub(1 as size_t));
-    } else {
-        return false_0 as boolean;
-    }
-    len = crate::src::cstr::strlen(dest);
-    return (*src.offset(len as isize) as ::core::ffi::c_int == '\0' as i32) as ::core::ffi::c_int
-        as boolean;
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_StringConcat(
-    mut dest: *mut ::core::ffi::c_char,
-    mut src: *const ::core::ffi::c_char,
-    mut dest_size: size_t,
-) -> boolean {
-    let mut offset: size_t = 0;
-    offset = crate::src::cstr::strlen(dest);
-    if offset > dest_size {
-        offset = dest_size;
-    }
-    return M_StringCopy(
-        dest.offset(offset as isize),
-        src,
-        dest_size.wrapping_sub(offset),
-    );
-}
-#[no_mangle]
-pub unsafe extern "C" fn M_StringEndsWith(
-    mut s: *const ::core::ffi::c_char,
-    mut suffix: *const ::core::ffi::c_char,
-) -> boolean {
-    return (crate::src::cstr::strlen(s) >= crate::src::cstr::strlen(suffix)
-        && crate::src::cstr::strcmp(
-            s.offset(crate::src::cstr::strlen(s) as isize)
-                .offset(-(crate::src::cstr::strlen(suffix) as isize)),
-            suffix,
-        ) == 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
-}
-pub unsafe fn M_StringJoin(g: &mut GameState, 
-    mut parts: &[*const ::core::ffi::c_char],
-) -> *mut ::core::ffi::c_char {
-    let mut result_len: size_t = 1 as size_t;
-    for &v in parts {
-        result_len = result_len.wrapping_add(crate::src::cstr::strlen(v));
-    }
-    let result = crate::src::cstr::malloc(result_len) as *mut ::core::ffi::c_char;
-    if result.is_null() {
-        I_Error(g, &::std::format!("M_StringJoin: Failed to allocate new string."));
-    }
-    M_StringCopy(result, parts[0], result_len);
-    for &v in &parts[1..] {
-        M_StringConcat(result, v, result_len);
-    }
-    return result;
 }
 
 /// snprintf into a C buffer from an already formatted Rust string (truncating, NUL-terminated).

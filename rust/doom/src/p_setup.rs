@@ -210,9 +210,9 @@ pub unsafe extern "C" fn P_LoadSectors(g: &mut GameState, mut lump: ::core::ffi:
     while i < g.p_setup.numsectors {
         (*ss).floorheight = (((*ms).floorheight as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*ss).ceilingheight = (((*ms).ceilingheight as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-        (*ss).floorpic = R_FlatNumForName(g, &raw mut (*ms).floorpic as *mut ::core::ffi::c_char)
+        (*ss).floorpic = R_FlatNumForName(g, crate::src::cstr::as_str(&raw mut (*ms).floorpic as *mut ::core::ffi::c_char))
             as ::core::ffi::c_short;
-        (*ss).ceilingpic = R_FlatNumForName(g, &raw mut (*ms).ceilingpic as *mut ::core::ffi::c_char)
+        (*ss).ceilingpic = R_FlatNumForName(g, crate::src::cstr::as_str(&raw mut (*ms).ceilingpic as *mut ::core::ffi::c_char))
             as ::core::ffi::c_short;
         (*ss).lightlevel = (*ms).lightlevel;
         (*ss).special = (*ms).special;
@@ -495,13 +495,13 @@ pub unsafe extern "C" fn P_LoadSideDefs(g: &mut GameState, mut lump: ::core::ffi
         (*sd).textureoffset = (((*msd).textureoffset as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*sd).rowoffset = (((*msd).rowoffset as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*sd).toptexture =
-            R_TextureNumForName(g, &raw mut (*msd).toptexture as *mut ::core::ffi::c_char)
+            R_TextureNumForName(g, crate::src::cstr::as_str(&raw mut (*msd).toptexture as *mut ::core::ffi::c_char))
                 as ::core::ffi::c_short;
         (*sd).bottomtexture =
-            R_TextureNumForName(g, &raw mut (*msd).bottomtexture as *mut ::core::ffi::c_char)
+            R_TextureNumForName(g, crate::src::cstr::as_str(&raw mut (*msd).bottomtexture as *mut ::core::ffi::c_char))
                 as ::core::ffi::c_short;
         (*sd).midtexture =
-            R_TextureNumForName(g, &raw mut (*msd).midtexture as *mut ::core::ffi::c_char)
+            R_TextureNumForName(g, crate::src::cstr::as_str(&raw mut (*msd).midtexture as *mut ::core::ffi::c_char))
                 as ::core::ffi::c_short;
         (*sd).sector = g.p_setup.sectors.offset((*msd).sector as isize) as *mut sector_t;
         i += 1;
@@ -734,7 +734,6 @@ pub unsafe extern "C" fn P_SetupLevel(g: &mut GameState,
     mut skill: skill_t,
 ) {
     let mut i: ::core::ffi::c_int = 0;
-    let mut lumpname: [::core::ffi::c_char; 9] = [0; 9];
     let mut lumpnum: ::core::ffi::c_int = 0;
     g.g_game.wminfo.maxfrags = 0 as ::core::ffi::c_int;
     g.g_game.totalsecret = g.g_game.wminfo.maxfrags;
@@ -755,20 +754,16 @@ pub unsafe extern "C" fn P_SetupLevel(g: &mut GameState,
         PU_PURGELEVEL as ::core::ffi::c_int - 1 as ::core::ffi::c_int,
     );
     P_InitThinkers(g);
-    if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
+    let lumpname_s: String = if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         if map < 10 as ::core::ffi::c_int {
-            crate::src::m_misc::M_snprintf_str(&raw mut lumpname as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("map0{}", map));
+            ::std::format!("map0{}", map)
         } else {
-            crate::src::m_misc::M_snprintf_str(&raw mut lumpname as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("map{}", map));
+            ::std::format!("map{}", map)
         }
     } else {
-        lumpname[0 as ::core::ffi::c_int as usize] = 'E' as i32 as ::core::ffi::c_char;
-        lumpname[1 as ::core::ffi::c_int as usize] = ('0' as i32 + episode) as ::core::ffi::c_char;
-        lumpname[2 as ::core::ffi::c_int as usize] = 'M' as i32 as ::core::ffi::c_char;
-        lumpname[3 as ::core::ffi::c_int as usize] = ('0' as i32 + map) as ::core::ffi::c_char;
-        lumpname[4 as ::core::ffi::c_int as usize] = 0 as ::core::ffi::c_char;
-    }
-    lumpnum = W_GetNumForName(g, crate::src::cstr::as_str(&raw mut lumpname as *mut ::core::ffi::c_char));
+        ::std::format!("E{}M{}", ('0' as i32 + episode) as u8 as char, ('0' as i32 + map) as u8 as char)
+    };
+    lumpnum = W_GetNumForName(g, &lumpname_s);
     g.p_tick.leveltime = 0 as ::core::ffi::c_int;
     P_LoadBlockMap(g, lumpnum + ML_BLOCKMAP as ::core::ffi::c_int);
     P_LoadVertexes(g, lumpnum + ML_VERTEXES as ::core::ffi::c_int);
@@ -804,7 +799,7 @@ pub unsafe extern "C" fn P_SetupLevel(g: &mut GameState,
 pub unsafe extern "C" fn P_Init(g: &mut GameState) {
     P_InitSwitchList(g);
     P_InitPicAnims(g);
-    R_InitSprites(g.alias(), &raw mut g.info.sprnames as *mut *mut ::core::ffi::c_char);
+    { let names = g.info.sprnames; R_InitSprites(g, &names); }
 }
 
 pub struct PSetupState {

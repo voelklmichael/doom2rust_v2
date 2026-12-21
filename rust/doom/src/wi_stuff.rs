@@ -1,5 +1,5 @@
 use crate::src::g_game::{G_WorldDone};
-use crate::src::m_misc::{M_StringCopy};
+
 use crate::src::m_random::{M_Random};
 use crate::src::s_sound::{S_ChangeMusic, S_StartSound};
 use crate::src::v_video::{V_DrawPatch};
@@ -887,7 +887,7 @@ pub unsafe extern "C" fn WI_drawTime(g: &mut GameState,
 #[no_mangle]
 pub unsafe extern "C" fn WI_End(g: &mut GameState) {
     WI_loadUnloadData(g, Some(
-        WI_unloadCallback as unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_char, *mut *mut patch_t) -> (),
+        WI_unloadCallback,
     ));
 }
 #[no_mangle]
@@ -1714,43 +1714,27 @@ pub unsafe extern "C" fn WI_Ticker(g: &mut GameState) {
 unsafe extern "C" fn WI_loadUnloadData(g: &mut GameState, mut callback: load_callback_t) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
-    let mut name: [::core::ffi::c_char; 9] = [0; 9];
     let mut a: *mut anim_t = ::core::ptr::null_mut::<anim_t>();
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         i = 0 as ::core::ffi::c_int;
         while i < g.wi_stuff.NUMCMAPS {
-            crate::src::m_misc::M_snprintf_str(&raw mut name as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("CWILV{:02}", i));
-            callback.expect("non-null function pointer")(g.alias(), 
-                &raw mut name as *mut ::core::ffi::c_char,
-                g.wi_stuff.lnames.offset(i as isize) as *mut *mut patch_t,
-            );
+            let name_s: String = ::std::format!("CWILV{:02}", i);
+            callback.expect("non-null function pointer")(g.alias(), &name_s, g.wi_stuff.lnames.offset(i as isize) as *mut *mut patch_t);
             i += 1;
         }
     } else {
         i = 0 as ::core::ffi::c_int;
         while i < NUMMAPS {
-            crate::src::m_misc::M_snprintf_str(&raw mut name as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("WILV{}{}", (*g.wi_stuff.wbs).epsd, i));
-            callback.expect("non-null function pointer")(g.alias(), 
-                &raw mut name as *mut ::core::ffi::c_char,
-                g.wi_stuff.lnames.offset(i as isize) as *mut *mut patch_t,
-            );
+            let name_s: String = ::std::format!("WILV{}{}", (*g.wi_stuff.wbs).epsd, i);
+            callback.expect("non-null function pointer")(g.alias(), &name_s, g.wi_stuff.lnames.offset(i as isize) as *mut *mut patch_t);
             i += 1;
         }
-        callback.expect("non-null function pointer")(g.alias(), 
-            b"WIURH0\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            (&raw mut g.wi_stuff.yah as *mut *mut patch_t).offset(0 as ::core::ffi::c_int as isize)
-                as *mut *mut patch_t,
-        );
-        callback.expect("non-null function pointer")(g.alias(), 
-            b"WIURH1\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            (&raw mut g.wi_stuff.yah as *mut *mut patch_t).offset(1 as ::core::ffi::c_int as isize)
-                as *mut *mut patch_t,
-        );
-        callback.expect("non-null function pointer")(g.alias(), 
-            b"WISPLAT\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            (&raw mut g.wi_stuff.splat as *mut *mut patch_t).offset(0 as ::core::ffi::c_int as isize)
-                as *mut *mut patch_t,
-        );
+        callback.expect("non-null function pointer")(g.alias(), "WIURH0", (&raw mut g.wi_stuff.yah as *mut *mut patch_t).offset(0 as ::core::ffi::c_int as isize)
+                as *mut *mut patch_t);
+        callback.expect("non-null function pointer")(g.alias(), "WIURH1", (&raw mut g.wi_stuff.yah as *mut *mut patch_t).offset(1 as ::core::ffi::c_int as isize)
+                as *mut *mut patch_t);
+        callback.expect("non-null function pointer")(g.alias(), "WISPLAT", (&raw mut g.wi_stuff.splat as *mut *mut patch_t).offset(0 as ::core::ffi::c_int as isize)
+                as *mut *mut patch_t);
         if (*g.wi_stuff.wbs).epsd < 3 as ::core::ffi::c_int {
             j = 0 as ::core::ffi::c_int;
             while j < g.wi_stuff.NUMANIMS[(*g.wi_stuff.wbs).epsd as usize] {
@@ -1759,12 +1743,9 @@ unsafe extern "C" fn WI_loadUnloadData(g: &mut GameState, mut callback: load_cal
                 i = 0 as ::core::ffi::c_int;
                 while i < (*a).nanims {
                     if (*g.wi_stuff.wbs).epsd != 1 as ::core::ffi::c_int || j != 8 as ::core::ffi::c_int {
-                        crate::src::m_misc::M_snprintf_str(&raw mut name as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("WIA{}{:02}{:02}", (*g.wi_stuff.wbs).epsd, j, i));
-                        callback.expect("non-null function pointer")(g, 
-                            &raw mut name as *mut ::core::ffi::c_char,
-                            (&raw mut (*a).p as *mut *mut patch_t).offset(i as isize)
-                                as *mut *mut patch_t,
-                        );
+                        let name_s: String = ::std::format!("WIA{}{:02}{:02}", (*g.wi_stuff.wbs).epsd, j, i);
+                        callback.expect("non-null function pointer")(g, &name_s, (&raw mut (*a).p as *mut *mut patch_t).offset(i as isize)
+                                as *mut *mut patch_t);
                     } else {
                         (*a).p[i as usize] = (*anims[1 as ::core::ffi::c_int as usize]
                             .offset(4 as ::core::ffi::c_int as isize))
@@ -1776,135 +1757,60 @@ unsafe extern "C" fn WI_loadUnloadData(g: &mut GameState, mut callback: load_cal
             }
         }
     }
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"WIMINUS\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.wi_stuff.wiminus,
-    );
+    callback.expect("non-null function pointer")(g.alias(), "WIMINUS", &raw mut g.wi_stuff.wiminus);
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
-        crate::src::m_misc::M_snprintf_str(&raw mut name as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("WINUM{}", i));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut name as *mut ::core::ffi::c_char,
-            (&raw mut g.wi_stuff.num as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
-        );
+        let name_s: String = ::std::format!("WINUM{}", i);
+        callback.expect("non-null function pointer")(g.alias(), &name_s, (&raw mut g.wi_stuff.num as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
         i += 1;
     }
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"WIPCNT\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.wi_stuff.percent,
-    );
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"WIF\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.wi_stuff.finished,
-    );
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"WIENTER\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.wi_stuff.entering,
-    );
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"WIOSTK\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.wi_stuff.kills,
-    );
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"WIOSTS\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.wi_stuff.secret,
-    );
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"WISCRT2\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.wi_stuff.sp_secret,
-    );
+    callback.expect("non-null function pointer")(g.alias(), "WIPCNT", &raw mut g.wi_stuff.percent);
+    callback.expect("non-null function pointer")(g.alias(), "WIF", &raw mut g.wi_stuff.finished);
+    callback.expect("non-null function pointer")(g.alias(), "WIENTER", &raw mut g.wi_stuff.entering);
+    callback.expect("non-null function pointer")(g.alias(), "WIOSTK", &raw mut g.wi_stuff.kills);
+    callback.expect("non-null function pointer")(g.alias(), "WIOSTS", &raw mut g.wi_stuff.secret);
+    callback.expect("non-null function pointer")(g.alias(), "WISCRT2", &raw mut g.wi_stuff.sp_secret);
     if W_CheckNumForName(g, "WIOBJ") >= 0 as ::core::ffi::c_int
     {
         if g.g_game.netgame != 0 && g.g_game.deathmatch == 0 {
-            callback.expect("non-null function pointer")(g.alias(), 
-                b"WIOBJ\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-                &raw mut g.wi_stuff.items,
-            );
+            callback.expect("non-null function pointer")(g.alias(), "WIOBJ", &raw mut g.wi_stuff.items);
         } else {
-            callback.expect("non-null function pointer")(g.alias(), 
-                b"WIOSTI\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-                &raw mut g.wi_stuff.items,
-            );
+            callback.expect("non-null function pointer")(g.alias(), "WIOSTI", &raw mut g.wi_stuff.items);
         }
     } else {
-        callback.expect("non-null function pointer")(g.alias(), 
-            b"WIOSTI\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-            &raw mut g.wi_stuff.items,
-        );
+        callback.expect("non-null function pointer")(g.alias(), "WIOSTI", &raw mut g.wi_stuff.items);
     }
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"WIFRGS\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.wi_stuff.frags,
-    );
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"WICOLON\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.wi_stuff.colon,
-    );
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"WITIME\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.wi_stuff.timepatch,
-    );
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"WISUCKS\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.wi_stuff.sucks,
-    );
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"WIPAR\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.wi_stuff.par,
-    );
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"WIKILRS\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.wi_stuff.killers,
-    );
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"WIVCTMS\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.wi_stuff.victims,
-    );
-    callback.expect("non-null function pointer")(g.alias(), 
-        b"WIMSTT\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char,
-        &raw mut g.wi_stuff.total,
-    );
+    callback.expect("non-null function pointer")(g.alias(), "WIFRGS", &raw mut g.wi_stuff.frags);
+    callback.expect("non-null function pointer")(g.alias(), "WICOLON", &raw mut g.wi_stuff.colon);
+    callback.expect("non-null function pointer")(g.alias(), "WITIME", &raw mut g.wi_stuff.timepatch);
+    callback.expect("non-null function pointer")(g.alias(), "WISUCKS", &raw mut g.wi_stuff.sucks);
+    callback.expect("non-null function pointer")(g.alias(), "WIPAR", &raw mut g.wi_stuff.par);
+    callback.expect("non-null function pointer")(g.alias(), "WIKILRS", &raw mut g.wi_stuff.killers);
+    callback.expect("non-null function pointer")(g.alias(), "WIVCTMS", &raw mut g.wi_stuff.victims);
+    callback.expect("non-null function pointer")(g.alias(), "WIMSTT", &raw mut g.wi_stuff.total);
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        crate::src::m_misc::M_snprintf_str(&raw mut name as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("STPB{}", i));
-        callback.expect("non-null function pointer")(g, 
-            &raw mut name as *mut ::core::ffi::c_char,
-            (&raw mut p as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
-        );
-        crate::src::m_misc::M_snprintf_str(&raw mut name as *mut ::core::ffi::c_char, 9 as size_t, &::std::format!("WIBP{}", i + 1 as ::core::ffi::c_int));
-        callback.expect("non-null function pointer")(g.alias(), 
-            &raw mut name as *mut ::core::ffi::c_char,
-            (&raw mut g.wi_stuff.bp as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t,
-        );
+        let name_s: String = ::std::format!("STPB{}", i);
+        callback.expect("non-null function pointer")(g, &name_s, (&raw mut p as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
+        let name_s: String = ::std::format!("WIBP{}", i + 1 as ::core::ffi::c_int);
+        callback.expect("non-null function pointer")(g.alias(), &name_s, (&raw mut g.wi_stuff.bp as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
         i += 1;
     }
-    if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
-        M_StringCopy(
-            &raw mut name as *mut ::core::ffi::c_char,
-            b"INTERPIC\0" as *const u8 as *const ::core::ffi::c_char,
-            ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t,
-        );
-    } else if g.doomstat.gamemode as ::core::ffi::c_uint == retail as ::core::ffi::c_int as ::core::ffi::c_uint
-        && (*g.wi_stuff.wbs).epsd == 3 as ::core::ffi::c_int
+    let name_s: String = if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
+        || (g.doomstat.gamemode as ::core::ffi::c_uint == retail as ::core::ffi::c_int as ::core::ffi::c_uint
+            && (*g.wi_stuff.wbs).epsd == 3 as ::core::ffi::c_int)
     {
-        M_StringCopy(
-            &raw mut name as *mut ::core::ffi::c_char,
-            b"INTERPIC\0" as *const u8 as *const ::core::ffi::c_char,
-            ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t,
-        );
+        ::std::string::String::from("INTERPIC")
     } else {
-        crate::src::m_misc::M_snprintf_str(&raw mut name as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 9]>() as size_t, &::std::format!("WIMAP{}", (*g.wi_stuff.wbs).epsd));
-    }
-    callback.expect("non-null function pointer")(g.alias(), 
-        &raw mut name as *mut ::core::ffi::c_char,
-        &raw mut g.wi_stuff.background,
-    );
+        ::std::format!("WIMAP{}", (*g.wi_stuff.wbs).epsd)
+    };
+    callback.expect("non-null function pointer")(g.alias(), &name_s, &raw mut g.wi_stuff.background);
 }
-unsafe extern "C" fn WI_loadCallback(g: &mut GameState, 
-    mut name: *mut ::core::ffi::c_char,
+unsafe fn WI_loadCallback(g: &mut GameState, 
+    name: &str,
     mut variable: *mut *mut patch_t,
 ) {
-    *variable = W_CacheLumpName(g, crate::src::cstr::as_str(name), PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
+    *variable = W_CacheLumpName(g, name, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
 }
 #[no_mangle]
 pub unsafe extern "C" fn WI_loadData(g: &mut GameState) {
@@ -1925,16 +1831,16 @@ pub unsafe extern "C" fn WI_loadData(g: &mut GameState) {
         ) as *mut *mut patch_t;
     }
     WI_loadUnloadData(g, Some(
-        WI_loadCallback as unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_char, *mut *mut patch_t) -> (),
+        WI_loadCallback,
     ));
     g.wi_stuff.star = W_CacheLumpName(g, "STFST01", PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
     g.wi_stuff.bstar = W_CacheLumpName(g, "STFDEAD0", PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
 }
-unsafe extern "C" fn WI_unloadCallback(g: &mut GameState, 
-    mut name: *mut ::core::ffi::c_char,
+unsafe fn WI_unloadCallback(g: &mut GameState, 
+    name: &str,
     mut variable: *mut *mut patch_t,
 ) {
-    W_ReleaseLumpName(g, crate::src::cstr::as_str(name));
+    W_ReleaseLumpName(g, name);
     *variable = ::core::ptr::null_mut::<patch_t>();
 }
 #[no_mangle]
@@ -1994,7 +1900,7 @@ pub unsafe extern "C" fn WI_Start(g: &mut GameState, mut wbstartstruct: *mut wbs
         WI_initStats(g);
     };
 }
-pub unsafe extern "C" fn wi_stuff_static_init(g: &mut GameState) {
+pub fn wi_stuff_static_init(g: &mut GameState) {
     g.wi_stuff.NUMANIMS = [
         (::core::mem::size_of::<[anim_t; 10]>() as usize)
             .wrapping_div(::core::mem::size_of::<anim_t>() as usize) as ::core::ffi::c_int,

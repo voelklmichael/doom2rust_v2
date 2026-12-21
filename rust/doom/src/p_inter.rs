@@ -242,16 +242,13 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
             if P_GiveArmor(player, deh_green_armor_class) == 0 {
                 return;
             }
-            (*player).message = b"Picked up the armor.\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Picked up the armor.");
         }
         56 => {
             if P_GiveArmor(player, deh_blue_armor_class) == 0 {
                 return;
             }
-            (*player).message = b"Picked up the MegaArmor!\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Picked up the MegaArmor!");
         }
         60 => {
             (*player).health += 1;
@@ -259,9 +256,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
                 (*player).health = deh_max_health;
             }
             (*(*player).mo).health = (*player).health;
-            (*player).message = b"Picked up a health bonus.\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Picked up a health bonus.");
         }
         61 => {
             (*player).armorpoints += 1;
@@ -271,9 +266,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
             if (*player).armortype == 0 {
                 (*player).armortype = 1 as ::core::ffi::c_int;
             }
-            (*player).message = b"Picked up an armor bonus.\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Picked up an armor bonus.");
         }
         70 => {
             (*player).health += deh_soulsphere_health;
@@ -281,8 +274,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
                 (*player).health = deh_max_soulsphere;
             }
             (*(*player).mo).health = (*player).health;
-            (*player).message = b"Supercharge!\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Supercharge!");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         74 => {
@@ -294,15 +286,12 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
             (*player).health = deh_megasphere_health;
             (*(*player).mo).health = (*player).health;
             P_GiveArmor(player, 2 as ::core::ffi::c_int);
-            (*player).message = b"MegaSphere!\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("MegaSphere!");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         62 => {
             if (*player).cards[it_bluecard as ::core::ffi::c_int as usize] == 0 {
-                (*player).message = b"Picked up a blue keycard.\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*player).message = Some("Picked up a blue keycard.");
             }
             P_GiveCard(player, it_bluecard);
             if !(g.g_game.netgame == 0) {
@@ -311,9 +300,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
         }
         64 => {
             if (*player).cards[it_yellowcard as ::core::ffi::c_int as usize] == 0 {
-                (*player).message = b"Picked up a yellow keycard.\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*player).message = Some("Picked up a yellow keycard.");
             }
             P_GiveCard(player, it_yellowcard);
             if !(g.g_game.netgame == 0) {
@@ -322,9 +309,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
         }
         63 => {
             if (*player).cards[it_redcard as ::core::ffi::c_int as usize] == 0 {
-                (*player).message = b"Picked up a red keycard.\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*player).message = Some("Picked up a red keycard.");
             }
             P_GiveCard(player, it_redcard);
             if !(g.g_game.netgame == 0) {
@@ -333,9 +318,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
         }
         65 => {
             if (*player).cards[it_blueskull as ::core::ffi::c_int as usize] == 0 {
-                (*player).message = b"Picked up a blue skull key.\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*player).message = Some("Picked up a blue skull key.");
             }
             P_GiveCard(player, it_blueskull);
             if !(g.g_game.netgame == 0) {
@@ -344,9 +327,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
         }
         67 => {
             if (*player).cards[it_yellowskull as ::core::ffi::c_int as usize] == 0 {
-                (*player).message = b"Picked up a yellow skull key.\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*player).message = Some("Picked up a yellow skull key.");
             }
             P_GiveCard(player, it_yellowskull);
             if !(g.g_game.netgame == 0) {
@@ -355,9 +336,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
         }
         66 => {
             if (*player).cards[it_redskull as ::core::ffi::c_int as usize] == 0 {
-                (*player).message = b"Picked up a red skull key.\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*player).message = Some("Picked up a red skull key.");
             }
             P_GiveCard(player, it_redskull);
             if !(g.g_game.netgame == 0) {
@@ -368,38 +347,30 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
             if P_GiveBody(player, 10 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = b"Picked up a stimpack.\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Picked up a stimpack.");
         }
         69 => {
             if P_GiveBody(player, 25 as ::core::ffi::c_int) == 0 {
                 return;
             }
             if (*player).health < 25 as ::core::ffi::c_int {
-                (*player).message = b"Picked up a medikit that you REALLY need!\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*player).message = Some("Picked up a medikit that you REALLY need!");
             } else {
-                (*player).message = b"Picked up a medikit.\0" as *const u8
-                    as *const ::core::ffi::c_char
-                    as *mut ::core::ffi::c_char;
+                (*player).message = Some("Picked up a medikit.");
             }
         }
         71 => {
             if P_GivePower(player, pw_invulnerability as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = b"Invulnerability!\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Invulnerability!");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         72 => {
             if P_GivePower(player, pw_strength as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = b"Berserk!\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Berserk!");
             if (*player).readyweapon as ::core::ffi::c_uint
                 != wp_fist as ::core::ffi::c_int as ::core::ffi::c_uint
             {
@@ -411,34 +382,28 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
             if P_GivePower(player, pw_invisibility as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = b"Partial Invisibility\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Partial Invisibility");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         75 => {
             if P_GivePower(player, pw_ironfeet as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = b"Radiation Shielding Suit\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Radiation Shielding Suit");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         76 => {
             if P_GivePower(player, pw_allmap as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = b"Computer Area Map\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Computer Area Map");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         77 => {
             if P_GivePower(player, pw_infrared as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = b"Light Amplification Visor\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Light Amplification Visor");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         78 => {
@@ -449,63 +414,49 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
             } else if P_GiveAmmo(g, player, am_clip, 1 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = b"Picked up a clip.\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Picked up a clip.");
         }
         79 => {
             if P_GiveAmmo(g, player, am_clip, 5 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = b"Picked up a box of bullets.\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Picked up a box of bullets.");
         }
         80 => {
             if P_GiveAmmo(g, player, am_misl, 1 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = b"Picked up a rocket.\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Picked up a rocket.");
         }
         81 => {
             if P_GiveAmmo(g, player, am_misl, 5 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = b"Picked up a box of rockets.\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Picked up a box of rockets.");
         }
         82 => {
             if P_GiveAmmo(g, player, am_cell, 1 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = b"Picked up an energy cell.\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Picked up an energy cell.");
         }
         83 => {
             if P_GiveAmmo(g, player, am_cell, 5 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = b"Picked up an energy cell pack.\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Picked up an energy cell pack.");
         }
         84 => {
             if P_GiveAmmo(g, player, am_shell, 1 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = b"Picked up 4 shotgun shells.\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Picked up 4 shotgun shells.");
         }
         85 => {
             if P_GiveAmmo(g, player, am_shell, 5 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = b"Picked up a box of shotgun shells.\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Picked up a box of shotgun shells.");
         }
         86 => {
             if (*player).backpack == 0 {
@@ -521,17 +472,13 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
                 P_GiveAmmo(g, player, i as ammotype_t, 1 as ::core::ffi::c_int);
                 i += 1;
             }
-            (*player).message = b"Picked up a backpack full of ammo!\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("Picked up a backpack full of ammo!");
         }
         87 => {
             if P_GiveWeapon(g, player, wp_bfg, false_0 as boolean) == 0 {
                 return;
             }
-            (*player).message = b"You got the BFG9000!  Oh, yes.\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("You got the BFG9000!  Oh, yes.");
             sound = sfx_wpnup as ::core::ffi::c_int;
         }
         88 => {
@@ -544,36 +491,28 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
             {
                 return;
             }
-            (*player).message = b"You got the chaingun!\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("You got the chaingun!");
             sound = sfx_wpnup as ::core::ffi::c_int;
         }
         89 => {
             if P_GiveWeapon(g, player, wp_chainsaw, false_0 as boolean) == 0 {
                 return;
             }
-            (*player).message = b"A chainsaw!  Find some meat!\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("A chainsaw!  Find some meat!");
             sound = sfx_wpnup as ::core::ffi::c_int;
         }
         90 => {
             if P_GiveWeapon(g, player, wp_missile, false_0 as boolean) == 0 {
                 return;
             }
-            (*player).message = b"You got the rocket launcher!\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("You got the rocket launcher!");
             sound = sfx_wpnup as ::core::ffi::c_int;
         }
         91 => {
             if P_GiveWeapon(g, player, wp_plasma, false_0 as boolean) == 0 {
                 return;
             }
-            (*player).message = b"You got the plasma gun!\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("You got the plasma gun!");
             sound = sfx_wpnup as ::core::ffi::c_int;
         }
         92 => {
@@ -586,8 +525,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
             {
                 return;
             }
-            (*player).message = b"You got the shotgun!\0" as *const u8 as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("You got the shotgun!");
             sound = sfx_wpnup as ::core::ffi::c_int;
         }
         93 => {
@@ -600,9 +538,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
             {
                 return;
             }
-            (*player).message = b"You got the super shotgun!\0" as *const u8
-                as *const ::core::ffi::c_char
-                as *mut ::core::ffi::c_char;
+            (*player).message = Some("You got the super shotgun!");
             sound = sfx_wpnup as ::core::ffi::c_int;
         }
         _ => {

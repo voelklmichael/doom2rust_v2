@@ -12,8 +12,7 @@ pub unsafe extern "C" fn I_AtExit(g: &mut GameState, mut func: atexit_func_t, mu
     (*entry).next = g.i_system.exit_funcs;
     g.i_system.exit_funcs = entry;
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_Tactile(
+pub fn I_Tactile(
     mut on: ::core::ffi::c_int,
     mut off: ::core::ffi::c_int,
     mut total: ::core::ffi::c_int,
@@ -46,7 +45,7 @@ pub unsafe extern "C" fn I_ZoneBase(g: &mut GameState, mut size: *mut ::core::ff
     let mut p: ::core::ffi::c_int = 0;
     p = M_CheckParmWithArgs(g, "-mb", 1 as ::core::ffi::c_int);
     if p > 0 as ::core::ffi::c_int {
-        default_ram = crate::src::cstr::atoi(g.m_argv.arg((p + 1 as ::core::ffi::c_int)));
+        default_ram = crate::src::cstr::atoi_str(&g.m_argv.args[(p + 1 as ::core::ffi::c_int) as usize]);
         min_ram = default_ram;
     } else {
         default_ram = DEFAULT_RAM;
@@ -86,8 +85,7 @@ pub fn I_PrintStartupBanner(gamedescription: &str) {
     ::std::print!(" Doom Generic is free software, covered by the GNU General Public\n License. There is NO warranty; not even for MERCHANTABILITY or FITNESS\n FOR A PARTICULAR PURPOSE. You are welcome to change and distribute\n copies under certain conditions. See the source for more information.\n");
     I_PrintDivider();
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_ConsoleStdout() -> boolean {
+pub fn I_ConsoleStdout() -> boolean {
     return 0 as boolean;
 }
 #[no_mangle]
@@ -132,7 +130,8 @@ pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
             entry = (*entry).next;
         }
         let exit_gui_popup = crate::src::m_argv::M_ParmExists(g, "-nogui") == 0;
-        if exit_gui_popup && I_ConsoleStdout() == 0 {
+        let headless = ::std::env::var_os("DG_TICS").is_some() || ::std::env::var_os("DG_INPUT").is_some() || ::std::env::var_os("DG_TRACE").is_some();
+        if exit_gui_popup && I_ConsoleStdout() == 0 && !headless {
             // C truncated the popup text to the 512 byte msgbuf.
             let mut end = msg.len().min(511);
             while !msg.is_char_boundary(end) { end -= 1; }
@@ -170,37 +169,25 @@ pub unsafe extern "C" fn I_GetMemoryValue(g: &mut GameState,
         i = 0 as ::core::ffi::c_int;
         p = M_CheckParmWithArgs(g, "-setmem", 1 as ::core::ffi::c_int);
         if p > 0 as ::core::ffi::c_int {
-            if crate::src::cstr::strcasecmp(
-                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
-                b"dos622\0" as *const u8 as *const ::core::ffi::c_char,
-            ) == 0
-            {
+            let setmem_arg = g.m_argv.args[(p + 1) as usize].clone();
+            if setmem_arg.eq_ignore_ascii_case("dos622") {
                 dos_mem_dump = &raw const mem_dump_dos622 as *const ::core::ffi::c_uchar;
             }
-            if crate::src::cstr::strcasecmp(
-                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
-                b"dos71\0" as *const u8 as *const ::core::ffi::c_char,
-            ) == 0
-            {
+            if setmem_arg.eq_ignore_ascii_case("dos71") {
                 dos_mem_dump = &raw const g.i_system.mem_dump_win98 as *const ::core::ffi::c_uchar;
-            } else if crate::src::cstr::strcasecmp(
-                g.m_argv.arg((p + 1 as ::core::ffi::c_int)),
-                b"dosbox\0" as *const u8 as *const ::core::ffi::c_char,
-            ) == 0
-            {
+            } else if setmem_arg.eq_ignore_ascii_case("dosbox") {
                 dos_mem_dump = &raw const g.i_system.mem_dump_dosbox as *const ::core::ffi::c_uchar;
             } else {
                 i = 0 as ::core::ffi::c_int;
                 while i < DOS_MEM_DUMP_SIZE {
                     p += 1;
                     if p >= g.m_argv.myargc
-                        || *(g.m_argv.arg(p)).offset(0 as ::core::ffi::c_int as isize)
-                            as ::core::ffi::c_int
+                        || g.m_argv.first_byte(p)
                             == '-' as i32
                     {
                         break;
                     }
-                    M_StrToInt(g.m_argv.arg(p), &raw mut val);
+                    M_StrToInt(&g.m_argv.args[(p) as usize], &mut val);
                     let fresh0 = i;
                     i = i + 1;
                     g.i_system.mem_dump_custom[fresh0 as usize] = val as ::core::ffi::c_uchar;

@@ -1,8 +1,8 @@
 use crate::types::*;
 use crate::src::game::{GameState};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
-unsafe extern "C" fn W_StdC_OpenFile(g: &mut GameState, mut path: *mut ::core::ffi::c_char) -> *mut wad_file_t {
-    let file = match ::std::fs::File::open(crate::src::cstr::to_path(path)) {
+unsafe fn W_StdC_OpenFile(g: &mut GameState, path: &str) -> *mut wad_file_t {
+    let file = match ::std::fs::File::open(path) {
         Ok(f) => f,
         Err(_) => return ::core::ptr::null_mut::<wad_file_t>(),
     };
@@ -63,7 +63,7 @@ pub unsafe extern "C" fn W_StdC_Read(g: &mut GameState,
 pub static mut stdc_wad_file: wad_file_class_t = unsafe {
     wad_file_class_t {
         OpenFile: Some(
-            W_StdC_OpenFile as unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_char) -> *mut wad_file_t,
+            W_StdC_OpenFile as unsafe fn(&mut GameState, &str) -> *mut wad_file_t,
         ),
         CloseFile: Some(W_StdC_CloseFile as unsafe extern "C" fn(&mut GameState, *mut wad_file_t) -> ()),
         Read: Some(

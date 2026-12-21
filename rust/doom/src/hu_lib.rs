@@ -164,30 +164,12 @@ pub unsafe extern "C" fn HUlib_addLineToSText(mut s: *mut hu_stext_t) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn HUlib_addMessageToSText(
-    mut s: *mut hu_stext_t,
-    mut prefix: *mut ::core::ffi::c_char,
-    mut msg: *mut ::core::ffi::c_char,
-) {
+pub unsafe fn HUlib_addMessageToSText(s: *mut hu_stext_t, prefix: Option<&str>, msg: &str) {
     HUlib_addLineToSText(s);
-    if !prefix.is_null() {
-        while *prefix != 0 {
-            let fresh1 = prefix;
-            prefix = prefix.offset(1);
-            HUlib_addCharToTextLine(
-                (&raw mut (*s).l as *mut hu_textline_t).offset((*s).cl as isize)
-                    as *mut hu_textline_t,
-                *fresh1,
-            );
-        }
-    }
-    while *msg != 0 {
-        let fresh2 = msg;
-        msg = msg.offset(1);
+    for b in prefix.unwrap_or("").bytes().chain(msg.bytes()) {
         HUlib_addCharToTextLine(
             (&raw mut (*s).l as *mut hu_textline_t).offset((*s).cl as isize) as *mut hu_textline_t,
-            *fresh2,
+            b as ::core::ffi::c_char,
         );
     }
 }

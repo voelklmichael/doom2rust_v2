@@ -499,19 +499,16 @@ pub unsafe extern "C" fn V_DrawBox(g: &mut GameState,
     V_DrawVertLine(g, x, y, h, c);
     V_DrawVertLine(g, x + w - 1 as ::core::ffi::c_int, y, h, c);
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_Init() {}
-#[no_mangle]
-pub unsafe extern "C" fn V_UseBuffer(g: &mut GameState, mut buffer: *mut byte) {
+pub fn V_Init() {}
+pub fn V_UseBuffer(g: &mut GameState, mut buffer: *mut byte) {
     g.v_video.dest_screen = buffer;
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_RestoreBuffer(g: &mut GameState) {
+pub fn V_RestoreBuffer(g: &mut GameState) {
     g.v_video.dest_screen = g.i_video.I_VideoBuffer;
 }
 #[no_mangle]
-pub unsafe extern "C" fn WritePCXfile(g: &mut GameState, 
-    mut filename: *mut ::core::ffi::c_char,
+pub unsafe fn WritePCXfile(g: &mut GameState, 
+    filename: &str,
     mut data: *mut byte,
     mut width: ::core::ffi::c_int,
     mut height: ::core::ffi::c_int,
@@ -580,23 +577,12 @@ pub unsafe extern "C" fn WritePCXfile(g: &mut GameState,
     M_WriteFile(filename, pcx as *mut ::core::ffi::c_void, length);
     Z_Free(g, pcx as *mut ::core::ffi::c_void);
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_ScreenShot(g: &mut GameState, mut format: *mut ::core::ffi::c_char) {
+pub unsafe fn V_ScreenShot(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    let mut lbmname: [::core::ffi::c_char; 16] = [0; 16];
-    let mut ext: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    ext = b"pcx\0" as *const u8 as *const ::core::ffi::c_char as *mut ::core::ffi::c_char;
-    i = 0 as ::core::ffi::c_int;
+    let mut lbmname = String::new();
     while i <= 99 as ::core::ffi::c_int {
-        crate::src::m_misc::M_snprintf_str(
-            &raw mut lbmname as *mut ::core::ffi::c_char,
-            ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t,
-            &crate::src::cstr::format_c(format, &[
-                crate::src::cstr::CArg::Int(i),
-                crate::src::cstr::CArg::Str(ext),
-            ]),
-        );
-        if M_FileExists(&raw mut lbmname as *mut ::core::ffi::c_char) == 0 {
+        lbmname = ::std::format!("DOOM{:02}.pcx", i);
+        if M_FileExists(&lbmname) == 0 {
             break;
         }
         i += 1;
@@ -605,7 +591,7 @@ pub unsafe extern "C" fn V_ScreenShot(g: &mut GameState, mut format: *mut ::core
         I_Error(g, &::std::format!("V_ScreenShot: Couldn't create a PCX"));
     }
     WritePCXfile(g.alias(), 
-        &raw mut lbmname as *mut ::core::ffi::c_char,
+        &lbmname,
         g.i_video.I_VideoBuffer,
         SCREENWIDTH,
         SCREENHEIGHT,

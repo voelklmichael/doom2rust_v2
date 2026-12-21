@@ -1,7 +1,6 @@
 use crate::types::*;
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn R_InitSkyMap(g: &mut GameState) {
+pub fn R_InitSkyMap(g: &mut GameState) {
     g.r_sky.skytexturemid = 100 as ::core::ffi::c_int * FRACUNIT;
 }
 

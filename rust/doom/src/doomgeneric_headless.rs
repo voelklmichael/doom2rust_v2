@@ -6,8 +6,7 @@ use crate::src::oracle_state::{Oracle_StateHash};
 use crate::src::game::GameState;
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 0x7f as ::core::ffi::c_int;
-#[no_mangle]
-pub unsafe extern "C" fn DG_Init() {}
+pub fn DG_Init() {}
 unsafe extern "C" fn hash_screen(g: &mut GameState) -> uint64_t {
     let mut h: uint64_t = 1469598103934665603 as uint64_t;
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
@@ -32,156 +31,67 @@ pub unsafe extern "C" fn DG_DrawFrame(g: &mut GameState) {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn DG_SleepMs(g: &mut GameState, mut ms: uint32_t) {
+pub fn DG_SleepMs(g: &mut GameState, mut ms: uint32_t) {
     g.doomgeneric_headless.s_now_ms = g.doomgeneric_headless.s_now_ms.wrapping_add(ms);
 }
-#[no_mangle]
-pub unsafe extern "C" fn DG_GetTicksMs(g: &mut GameState) -> uint32_t {
+pub fn DG_GetTicksMs(g: &mut GameState) -> uint32_t {
     return g.doomgeneric_headless.s_now_ms;
 }
-unsafe extern "C" fn parse_key(mut name: *const ::core::ffi::c_char) -> ::core::ffi::c_int {
-    static mut names: [C2RustUnnamed_c8b2ca9f; 28] = [
-        C2RustUnnamed_c8b2ca9f {
-            name: b"up\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_UPARROW,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"down\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_DOWNARROW,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"left\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_LEFTARROW,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"right\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_RIGHTARROW,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"fire\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_FIRE,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"use\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_USE,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"strafel\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_STRAFE_L,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"strafer\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_STRAFE_R,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"enter\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_ENTER,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"escape\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_ESCAPE,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"tab\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_TAB,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"space\0" as *const u8 as *const ::core::ffi::c_char,
-            key: ' ' as i32,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"backspace\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_BACKSPACE,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"shift\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_RSHIFT,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"ctrl\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_RCTRL,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"alt\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_RALT,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"f1\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_F1,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"f2\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_F2,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"f3\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_F3,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"f4\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_F4,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"f5\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_F5,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"f6\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_F6,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"f7\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_F7,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"f8\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_F8,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"f9\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_F9,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"f10\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_F10,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"f11\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_F11,
-        },
-        C2RustUnnamed_c8b2ca9f {
-            name: b"f12\0" as *const u8 as *const ::core::ffi::c_char,
-            key: KEY_F12,
-        },
+fn parse_key(name: &str) -> ::core::ffi::c_int {
+    const NAMES: [(&str, ::core::ffi::c_int); 28] = [
+        ("up", KEY_UPARROW),
+        ("down", KEY_DOWNARROW),
+        ("left", KEY_LEFTARROW),
+        ("right", KEY_RIGHTARROW),
+        ("fire", KEY_FIRE),
+        ("use", KEY_USE),
+        ("strafel", KEY_STRAFE_L),
+        ("strafer", KEY_STRAFE_R),
+        ("enter", KEY_ENTER),
+        ("escape", KEY_ESCAPE),
+        ("tab", KEY_TAB),
+        ("space", ' ' as i32),
+        ("backspace", KEY_BACKSPACE),
+        ("shift", KEY_RSHIFT),
+        ("ctrl", KEY_RCTRL),
+        ("alt", KEY_RALT),
+        ("f1", KEY_F1),
+        ("f2", KEY_F2),
+        ("f3", KEY_F3),
+        ("f4", KEY_F4),
+        ("f5", KEY_F5),
+        ("f6", KEY_F6),
+        ("f7", KEY_F7),
+        ("f8", KEY_F8),
+        ("f9", KEY_F9),
+        ("f10", KEY_F10),
+        ("f11", KEY_F11),
+        ("f12", KEY_F12),
     ];
-    let mut i: size_t = 0 as size_t;
-    while i
-        < (::core::mem::size_of::<[C2RustUnnamed_c8b2ca9f; 28]>() as usize)
-            .wrapping_div(::core::mem::size_of::<C2RustUnnamed_c8b2ca9f>() as usize)
-    {
-        if crate::src::cstr::strcmp(name, names[i as usize].name) == 0 as ::core::ffi::c_int {
-            return names[i as usize].key;
+    for (n, k) in NAMES.iter() {
+        if *n == name {
+            return *k;
         }
-        i = i.wrapping_add(1);
     }
-    if *name.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_int != 0
-        && *name.offset(1 as ::core::ffi::c_int as isize) == 0
-    {
-        return *name.offset(0 as ::core::ffi::c_int as isize) as ::core::ffi::c_uchar
-            as ::core::ffi::c_int;
+    let b = name.as_bytes();
+    if b.len() == 1 {
+        return b[0] as ::core::ffi::c_int;
     }
-    let mut end: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-    let mut v: ::core::ffi::c_long = crate::src::cstr::strtol(name, &raw mut end, 0 as ::core::ffi::c_int);
-    if *end as ::core::ffi::c_int == 0 as ::core::ffi::c_int
-        && v >= 0 as ::core::ffi::c_long
-        && v < 256 as ::core::ffi::c_long
-    {
-        return v as ::core::ffi::c_int;
+    // strtol(name, &end, 0): optional sign, 0x hex, leading 0 octal, else decimal
+    let t = name.strip_prefix('+').unwrap_or(name);
+    let v = if let Some(x) = t.strip_prefix("0x").or_else(|| t.strip_prefix("0X")) {
+        i64::from_str_radix(x, 16).ok()
+    } else if t.len() > 1 && t.starts_with('0') {
+        i64::from_str_radix(&t[1..], 8).ok()
+    } else {
+        t.parse::<i64>().ok()
+    };
+    match v {
+        Some(v) if (0..256).contains(&v) => v as ::core::ffi::c_int,
+        _ => -(1 as ::core::ffi::c_int),
     }
-    return -(1 as ::core::ffi::c_int);
 }
-unsafe extern "C" fn load_pending(g: &mut GameState) {
+fn load_pending(g: &mut GameState) {
     use ::std::io::BufRead;
     g.doomgeneric_headless.s_have_pending = 0 as ::core::ffi::c_int;
     loop {
@@ -207,11 +117,7 @@ unsafe extern "C" fn load_pending(g: &mut GameState) {
         let key: Option<String> = toks.next().map(|t| t.chars().take(63).collect());
         let k: ::core::ffi::c_int = match (&dir, &key) {
             (Some(_), Some(key)) => {
-                let mut kb = [0 as ::core::ffi::c_char; 64];
-                for (i, c) in key.bytes().enumerate() {
-                    kb[i] = c as ::core::ffi::c_char;
-                }
-                parse_key(kb.as_ptr())
+                parse_key(key)
             }
             _ => -(1 as ::core::ffi::c_int),
         };
@@ -261,7 +167,7 @@ unsafe fn dump_screen(g: &mut GameState, path: &::std::path::Path) {
 }
 unsafe fn main_0(g: &mut GameState, args: Vec<String>) -> ::core::ffi::c_int {
     let max_tics: ::core::ffi::c_int = match ::std::env::var("DG_TICS") {
-        Ok(v) => crate::src::cstr::atoi(::std::ffi::CString::new(v).unwrap_or_default().as_ptr()),
+        Ok(v) => crate::src::cstr::atoi_str(&v),
         Err(_) => 350 as ::core::ffi::c_int,
     };
     if let Some(script) = ::std::env::var_os("DG_INPUT") {

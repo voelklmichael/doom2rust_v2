@@ -314,7 +314,8 @@ unsafe extern "C" fn saveg_read_player_t(g: &mut GameState, mut str: *mut player
     (*str).killcount = saveg_read32(g);
     (*str).itemcount = saveg_read32(g);
     (*str).secretcount = saveg_read32(g);
-    (*str).message = saveg_readp(g) as *mut ::core::ffi::c_char;
+    saveg_readp(g);
+    (*str).message = None;
     (*str).damagecount = saveg_read32(g);
     (*str).bonuscount = saveg_read32(g);
     (*str).attacker = saveg_readp(g) as *mut mobj_t;
@@ -382,7 +383,7 @@ unsafe extern "C" fn saveg_write_player_t(g: &mut GameState, mut str: *mut playe
     saveg_write32(g, (*str).killcount);
     saveg_write32(g, (*str).itemcount);
     saveg_write32(g, (*str).secretcount);
-    saveg_writep(g, (*str).message as *mut ::core::ffi::c_void);
+    saveg_writep(g, ::core::ptr::null_mut::<::core::ffi::c_void>());
     saveg_write32(g, (*str).damagecount);
     saveg_write32(g, (*str).bonuscount);
     saveg_writep(g, (*str).attacker as *mut ::core::ffi::c_void);
@@ -557,23 +558,29 @@ unsafe extern "C" fn saveg_write_glow_t(g: &mut GameState, mut str: *mut glow_t)
     saveg_write32(g, (*str).direction);
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_WriteSaveGameHeader(g: &mut GameState, mut description: *mut ::core::ffi::c_char) {
-    let mut name: [::core::ffi::c_char; 16] = [0; 16];
+/// "version NNN" zero padded to VERSIONSIZE bytes, as written to / compared with the savegame header.
+fn version_check_bytes(version: ::core::ffi::c_int) -> [u8; 16] {
+    let mut out = [0u8; 16];
+    let s = ::std::format!("version {}", version);
+    let n = s.len().min(15);
+    out[..n].copy_from_slice(&s.as_bytes()[..n]);
+    out
+}
+pub unsafe fn P_WriteSaveGameHeader(g: &mut GameState, description: &str) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
-    while *description.offset(i as isize) as ::core::ffi::c_int != '\0' as i32 {
-        saveg_write8(g, *description.offset(i as isize) as byte);
+    for b in description.bytes().take_while(|&b| b != 0) {
+        saveg_write8(g, b as byte);
         i += 1;
     }
     while i < SAVESTRINGSIZE {
         saveg_write8(g, 0 as byte);
         i += 1;
     }
-    ::core::ptr::write_bytes((&raw mut name as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t) as usize);
-    crate::src::m_misc::M_snprintf_str(&raw mut name as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t, &::std::format!("version {}", G_VanillaVersionCode(g)));
+    let name = version_check_bytes(G_VanillaVersionCode(g));
     i = 0 as ::core::ffi::c_int;
     while i < VERSIONSIZE {
-        saveg_write8(g, name[i as usize] as byte);
+        saveg_write8(g, name[i as usize]);
         i += 1;
     }
     saveg_write8(g.alias(), g.g_game.gameskill as byte);
@@ -594,8 +601,7 @@ pub unsafe extern "C" fn P_ReadSaveGameHeader(g: &mut GameState) -> boolean {
     let mut a: byte = 0;
     let mut b: byte = 0;
     let mut c: byte = 0;
-    let mut vcheck: [::core::ffi::c_char; 16] = [0; 16];
-    let mut read_vcheck: [::core::ffi::c_char; 16] = [0; 16];
+    let mut read_vcheck: [u8; 16] = [0; 16];
     i = 0 as ::core::ffi::c_int;
     while i < SAVESTRINGSIZE {
         saveg_read8(g);
@@ -603,16 +609,11 @@ pub unsafe extern "C" fn P_ReadSaveGameHeader(g: &mut GameState) -> boolean {
     }
     i = 0 as ::core::ffi::c_int;
     while i < VERSIONSIZE {
-        read_vcheck[i as usize] = saveg_read8(g) as ::core::ffi::c_char;
+        read_vcheck[i as usize] = saveg_read8(g);
         i += 1;
     }
-    ::core::ptr::write_bytes((&raw mut vcheck as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t) as usize);
-    crate::src::m_misc::M_snprintf_str(&raw mut vcheck as *mut ::core::ffi::c_char, ::core::mem::size_of::<[::core::ffi::c_char; 16]>() as size_t, &::std::format!("version {}", G_VanillaVersionCode(g)));
-    if crate::src::cstr::strcmp(
-        &raw mut read_vcheck as *mut ::core::ffi::c_char,
-        &raw mut vcheck as *mut ::core::ffi::c_char,
-    ) != 0 as ::core::ffi::c_int
-    {
+    let vcheck = version_check_bytes(G_VanillaVersionCode(g));
+    if read_vcheck != vcheck {
         return false_0 as boolean;
     }
     g.g_game.gameskill = saveg_read8(g) as skill_t;
@@ -666,7 +667,7 @@ pub unsafe extern "C" fn P_UnArchivePlayers(g: &mut GameState) {
                 (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t
             );
             g.g_game.players[i as usize].mo = ::core::ptr::null_mut::<mobj_t>();
-            g.g_game.players[i as usize].message = ::core::ptr::null_mut::<::core::ffi::c_char>();
+            g.g_game.players[i as usize].message = None;
             g.g_game.players[i as usize].attacker = ::core::ptr::null_mut::<mobj_t>();
         }
         i += 1;
