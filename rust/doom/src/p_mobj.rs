@@ -138,7 +138,7 @@ pub unsafe extern "C" fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
             || (*mo).momy > FRACUNIT / 4 as ::core::ffi::c_int
             || (*mo).momy < -FRACUNIT / 4 as ::core::ffi::c_int
         {
-            if (*mo).floorz != (*(*(*mo).subsector).sector).floorheight {
+            if (*mo).floorz != (*(*(*mo).subsector).sector.ptr(&g.p_setup)).floorheight {
                 return;
             }
         }
@@ -263,14 +263,14 @@ pub unsafe extern "C" fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
     mo = P_SpawnMobj(g, 
         (*mobj).x,
         (*mobj).y,
-        (*(*(*mobj).subsector).sector).floorheight,
+        (*(*(*mobj).subsector).sector.ptr(&g.p_setup)).floorheight,
         MT_TFOG,
     );
     S_StartSound(g, SoundOrigin::mobj(mo),
         sfx_telept as ::core::ffi::c_int,
     );
     ss = R_PointInSubsector(g, x, y);
-    mo = P_SpawnMobj(g, x, y, (*(*ss).sector).floorheight, MT_TFOG);
+    mo = P_SpawnMobj(g, x, y, (*(*ss).sector.ptr(&g.p_setup)).floorheight, MT_TFOG);
     S_StartSound(g, SoundOrigin::mobj(mo),
         sfx_telept as ::core::ffi::c_int,
     );
@@ -365,8 +365,8 @@ pub unsafe extern "C" fn P_SpawnMobj(g: &mut GameState,
     (*mobj).sprite = (*st).sprite;
     (*mobj).frame = (*st).frame;
     P_SetThingPosition(g, MobjRef::of(mobj));
-    (*mobj).floorz = (*(*(*mobj).subsector).sector).floorheight;
-    (*mobj).ceilingz = (*(*(*mobj).subsector).sector).ceilingheight;
+    (*mobj).floorz = (*(*(*mobj).subsector).sector.ptr(&g.p_setup)).floorheight;
+    (*mobj).ceilingz = (*(*(*mobj).subsector).sector.ptr(&g.p_setup)).ceilingheight;
     if z == ONFLOORZ {
         (*mobj).z = (*mobj).floorz;
     } else if z == ONCEILINGZ {
@@ -421,7 +421,7 @@ pub unsafe extern "C" fn P_RespawnSpecials(g: &mut GameState) {
     x = (((*mthing).x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     y = (((*mthing).y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     ss = R_PointInSubsector(g, x, y);
-    mo = P_SpawnMobj(g, x, y, (*(*ss).sector).floorheight, MT_IFOG);
+    mo = P_SpawnMobj(g, x, y, (*(*ss).sector.ptr(&g.p_setup)).floorheight, MT_IFOG);
     S_StartSound(g, SoundOrigin::mobj(mo),
         sfx_itmbk as ::core::ffi::c_int,
     );

@@ -43,7 +43,7 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
                     if !((*m).type_0 as ::core::ffi::c_uint
                         != MT_TELEPORTMAN as ::core::ffi::c_int as ::core::ffi::c_uint)
                     {
-                        sector = (*(*m).subsector).sector;
+                        sector = (*(*m).subsector).sector.ptr(&g.p_setup);
                         if !(sector.offset_from(g.p_setup.sectors) as ::core::ffi::c_long
                             != i as ::core::ffi::c_long)
                         {

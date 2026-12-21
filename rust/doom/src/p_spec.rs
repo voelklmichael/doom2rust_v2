@@ -1,3 +1,4 @@
+use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::MobjRef;
 use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel};
@@ -169,8 +170,7 @@ pub unsafe extern "C" fn getSector(g: &mut GameState,
             .lines
             .offset(line as isize))
         .sidenum[side as usize] as isize,
-    ))
-    .sector;
+    )).sector.ptr(&g.p_setup);
 }
 #[no_mangle]
 pub unsafe extern "C" fn twoSided(g: &mut GameState, 
@@ -678,7 +678,7 @@ pub unsafe extern "C" fn P_ShootSpecialLine(g: &mut GameState, mut thing: *mut m
 #[no_mangle]
 pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: *mut player_t) {
     let mut sector: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
-    sector = (*(*(*player).mo.ptr(&g.p_tick)).subsector).sector;
+    sector = (*(*(*player).mo.ptr(&g.p_tick)).subsector).sector.ptr(&g.p_setup);
     if (*(*player).mo.ptr(&g.p_tick)).z != (*sector).floorheight {
         return;
     }
@@ -899,7 +899,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
                     (*floor).type_0 = donutRaise;
                     (*floor).crush = false_0 as boolean;
                     (*floor).direction = 1 as ::core::ffi::c_int;
-                    (*floor).sector = s2;
+                    (*floor).sector = SectorRef::of(&g.p_setup, s2);
                     (*floor).speed = (FLOORSPEED / 2 as ::core::ffi::c_int) as fixed_t;
                     (*floor).texture = s3_floorpic;
                     (*floor).newspecial = 0 as ::core::ffi::c_int;
@@ -909,7 +909,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
                     (*floor).type_0 = lowerFloor;
                     (*floor).crush = false_0 as boolean;
                     (*floor).direction = -(1 as ::core::ffi::c_int);
-                    (*floor).sector = s1;
+                    (*floor).sector = SectorRef::of(&g.p_setup, s1);
                     (*floor).speed = (FLOORSPEED / 2 as ::core::ffi::c_int) as fixed_t;
                     (*floor).floordestheight = s3_floorheight;
                     break;

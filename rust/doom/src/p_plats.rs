@@ -1,3 +1,4 @@
+use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
 use crate::src::i_system::{I_Error};
@@ -13,7 +14,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
     match (*plat).status as ::core::ffi::c_uint {
         0 => {
             res = T_MovePlane(g, 
-                (*plat).sector,
+                (*plat).sector.ptr(&g.p_setup),
                 (*plat).speed,
                 (*plat).high,
                 (*plat).crush,
@@ -26,7 +27,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
                     == raiseToNearestAndChange as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 if g.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
-                    S_StartSound(g, SoundOrigin::sector(g, (*plat).sector),
+                    S_StartSound(g, SoundOrigin::sector(g, (*plat).sector.ptr(&g.p_setup)),
                         sfx_stnmov as ::core::ffi::c_int,
                     );
                 }
@@ -36,7 +37,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
             {
                 (*plat).count = (*plat).wait;
                 (*plat).status = down;
-                S_StartSound(g, SoundOrigin::sector(g, (*plat).sector),
+                S_StartSound(g, SoundOrigin::sector(g, (*plat).sector.ptr(&g.p_setup)),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             } else if res as ::core::ffi::c_uint
@@ -44,7 +45,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
             {
                 (*plat).count = (*plat).wait;
                 (*plat).status = waiting;
-                S_StartSound(g, SoundOrigin::sector(g, (*plat).sector),
+                S_StartSound(g, SoundOrigin::sector(g, (*plat).sector.ptr(&g.p_setup)),
                     sfx_pstop as ::core::ffi::c_int,
                 );
                 match (*plat).type_0 as ::core::ffi::c_uint {
@@ -60,7 +61,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
         }
         1 => {
             res = T_MovePlane(g, 
-                (*plat).sector,
+                (*plat).sector.ptr(&g.p_setup),
                 (*plat).speed,
                 (*plat).low,
                 false_0 as boolean,
@@ -70,7 +71,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
             if res as ::core::ffi::c_uint == pastdest as ::core::ffi::c_int as ::core::ffi::c_uint {
                 (*plat).count = (*plat).wait;
                 (*plat).status = waiting;
-                S_StartSound(g, SoundOrigin::sector(g, (*plat).sector),
+                S_StartSound(g, SoundOrigin::sector(g, (*plat).sector.ptr(&g.p_setup)),
                     sfx_pstop as ::core::ffi::c_int,
                 );
             }
@@ -78,12 +79,12 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
         2 => {
             (*plat).count -= 1;
             if (*plat).count == 0 {
-                if (*(*plat).sector).floorheight == (*plat).low {
+                if (*(*plat).sector.ptr(&g.p_setup)).floorheight == (*plat).low {
                     (*plat).status = up;
                 } else {
                     (*plat).status = down;
                 }
-                S_StartSound(g, SoundOrigin::sector(g, (*plat).sector),
+                S_StartSound(g, SoundOrigin::sector(g, (*plat).sector.ptr(&g.p_setup)),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             }
@@ -121,16 +122,15 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
         rtn = 1 as ::core::ffi::c_int;
         plat = P_AddSpecial::<plat_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
         (*plat).type_0 = type_0;
-        (*plat).sector = sec;
-        (*(*plat).sector).specialdata = g.p_tick.special_ref(plat as *const ::core::ffi::c_void);
+        (*plat).sector = SectorRef::of(&g.p_setup, sec);
+        (*(*plat).sector.ptr(&g.p_setup)).specialdata = g.p_tick.special_ref(plat as *const ::core::ffi::c_void);
         (*plat).crush = false_0 as boolean;
         (*plat).tag = (*line).tag as ::core::ffi::c_int;
         match type_0 as ::core::ffi::c_uint {
             3 => {
                 (*plat).speed = (PLATSPEED / 2 as ::core::ffi::c_int) as fixed_t;
                 (*sec).floorpic = (*(*g.p_setup.sides
-                    .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
-                .sector)
+                    .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup))
                     .floorpic;
                 (*plat).high =
                     P_FindNextHighestFloor(g, sec, (*sec).floorheight as ::core::ffi::c_int);
@@ -144,8 +144,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
             2 => {
                 (*plat).speed = (PLATSPEED / 2 as ::core::ffi::c_int) as fixed_t;
                 (*sec).floorpic = (*(*g.p_setup.sides
-                    .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
-                .sector)
+                    .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup))
                     .floorpic;
                 (*plat).high =
                     ((*sec).floorheight as ::core::ffi::c_int + amount * FRACUNIT) as fixed_t;
@@ -255,7 +254,7 @@ pub unsafe extern "C" fn P_RemoveActivePlat(g: &mut GameState, mut plat: *mut pl
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLATS {
         if g.p_tick.special_ref(plat as *const ::core::ffi::c_void) == g.p_plats.activeplats[i as usize] {
-            (*(*(g.p_tick.special_ptr(g.p_plats.activeplats[i as usize]) as *mut plat_t)).sector).specialdata = SpecialRef::NONE;
+            (*(*(g.p_tick.special_ptr(g.p_plats.activeplats[i as usize]) as *mut plat_t)).sector.ptr(&g.p_setup)).specialdata = SpecialRef::NONE;
             P_RemoveSpecial(g, plat as *const ::core::ffi::c_void);
             g.p_plats.activeplats[i as usize] = SpecialRef::NONE;
             return;

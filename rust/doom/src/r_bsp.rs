@@ -269,7 +269,7 @@ pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
     }
     g.r_main.sscount += 1;
     sub = g.p_setup.subsectors.offset(num as isize) as *mut subsector_t;
-    g.r_bsp.frontsector = (*sub).sector;
+    g.r_bsp.frontsector = (*sub).sector.ptr(&g.p_setup);
     count = (*sub).numlines as ::core::ffi::c_int;
     line = g.p_setup.segs.offset((*sub).firstline as isize) as *mut seg_t;
     if (*g.r_bsp.frontsector).floorheight < g.r_main.viewz {

@@ -1,3 +1,4 @@
+use crate::types::SectorRef;
 use crate::types::*;
 use crate::src::m_random::{P_Random};
 use crate::src::p_spec::{P_FindMinSurroundingLight, P_FindSectorFromLineTag, getNextSector};
@@ -11,10 +12,10 @@ pub unsafe extern "C" fn T_FireFlicker(g: &mut GameState, mut flick: *mut firefl
         return;
     }
     amount = (P_Random(g) & 3 as ::core::ffi::c_int) * 16 as ::core::ffi::c_int;
-    if (*(*flick).sector).lightlevel as ::core::ffi::c_int - amount < (*flick).minlight {
-        (*(*flick).sector).lightlevel = (*flick).minlight as ::core::ffi::c_short;
+    if (*(*flick).sector.ptr(&g.p_setup)).lightlevel as ::core::ffi::c_int - amount < (*flick).minlight {
+        (*(*flick).sector.ptr(&g.p_setup)).lightlevel = (*flick).minlight as ::core::ffi::c_short;
     } else {
-        (*(*flick).sector).lightlevel = ((*flick).maxlight - amount) as ::core::ffi::c_short;
+        (*(*flick).sector.ptr(&g.p_setup)).lightlevel = ((*flick).maxlight - amount) as ::core::ffi::c_short;
     }
     (*flick).count = 4 as ::core::ffi::c_int;
 }
@@ -23,7 +24,7 @@ pub unsafe extern "C" fn P_SpawnFireFlicker(g: &mut GameState, mut sector: *mut 
     let mut flick: *mut fireflicker_t = ::core::ptr::null_mut::<fireflicker_t>();
     (*sector).special = 0 as ::core::ffi::c_short;
     flick = P_AddSpecial::<fireflicker_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-    (*flick).sector = sector;
+    (*flick).sector = SectorRef::of(&g.p_setup, sector);
     (*flick).maxlight = (*sector).lightlevel as ::core::ffi::c_int;
     (*flick).minlight =
         P_FindMinSurroundingLight(g, sector, (*sector).lightlevel as ::core::ffi::c_int)
@@ -36,11 +37,11 @@ pub unsafe extern "C" fn T_LightFlash(g: &mut GameState, mut flash: *mut lightfl
     if (*flash).count != 0 {
         return;
     }
-    if (*(*flash).sector).lightlevel as ::core::ffi::c_int == (*flash).maxlight {
-        (*(*flash).sector).lightlevel = (*flash).minlight as ::core::ffi::c_short;
+    if (*(*flash).sector.ptr(&g.p_setup)).lightlevel as ::core::ffi::c_int == (*flash).maxlight {
+        (*(*flash).sector.ptr(&g.p_setup)).lightlevel = (*flash).minlight as ::core::ffi::c_short;
         (*flash).count = (P_Random(g) & (*flash).mintime) + 1 as ::core::ffi::c_int;
     } else {
-        (*(*flash).sector).lightlevel = (*flash).maxlight as ::core::ffi::c_short;
+        (*(*flash).sector.ptr(&g.p_setup)).lightlevel = (*flash).maxlight as ::core::ffi::c_short;
         (*flash).count = (P_Random(g) & (*flash).maxtime) + 1 as ::core::ffi::c_int;
     };
 }
@@ -49,7 +50,7 @@ pub unsafe extern "C" fn P_SpawnLightFlash(g: &mut GameState, mut sector: *mut s
     let mut flash: *mut lightflash_t = ::core::ptr::null_mut::<lightflash_t>();
     (*sector).special = 0 as ::core::ffi::c_short;
     flash = P_AddSpecial::<lightflash_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-    (*flash).sector = sector;
+    (*flash).sector = SectorRef::of(&g.p_setup, sector);
     (*flash).maxlight = (*sector).lightlevel as ::core::ffi::c_int;
     (*flash).minlight =
         P_FindMinSurroundingLight(g, sector, (*sector).lightlevel as ::core::ffi::c_int);
@@ -63,11 +64,11 @@ pub unsafe extern "C" fn T_StrobeFlash(g: &mut GameState, mut flash: *mut strobe
     if (*flash).count != 0 {
         return;
     }
-    if (*(*flash).sector).lightlevel as ::core::ffi::c_int == (*flash).minlight {
-        (*(*flash).sector).lightlevel = (*flash).maxlight as ::core::ffi::c_short;
+    if (*(*flash).sector.ptr(&g.p_setup)).lightlevel as ::core::ffi::c_int == (*flash).minlight {
+        (*(*flash).sector.ptr(&g.p_setup)).lightlevel = (*flash).maxlight as ::core::ffi::c_short;
         (*flash).count = (*flash).brighttime;
     } else {
-        (*(*flash).sector).lightlevel = (*flash).minlight as ::core::ffi::c_short;
+        (*(*flash).sector.ptr(&g.p_setup)).lightlevel = (*flash).minlight as ::core::ffi::c_short;
         (*flash).count = (*flash).darktime;
     };
 }
@@ -79,7 +80,7 @@ pub unsafe extern "C" fn P_SpawnStrobeFlash(g: &mut GameState,
 ) {
     let mut flash: *mut strobe_t = ::core::ptr::null_mut::<strobe_t>();
     flash = P_AddSpecial::<strobe_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-    (*flash).sector = sector;
+    (*flash).sector = SectorRef::of(&g.p_setup, sector);
     (*flash).darktime = fastOrSlow;
     (*flash).brighttime = STROBEBRIGHT;
     (*flash).maxlight = (*sector).lightlevel as ::core::ffi::c_int;
@@ -176,20 +177,20 @@ pub unsafe extern "C" fn EV_LightTurnOn(g: &mut GameState, mut line: *mut line_t
 pub unsafe extern "C" fn T_Glow(g: &mut GameState, mut gl: *mut glow_t) {
     match (*gl).direction {
         -1 => {
-            (*(*gl).sector).lightlevel = ((*(*gl).sector).lightlevel as ::core::ffi::c_int
+            (*(*gl).sector.ptr(&g.p_setup)).lightlevel = ((*(*gl).sector.ptr(&g.p_setup)).lightlevel as ::core::ffi::c_int
                 - GLOWSPEED) as ::core::ffi::c_short;
-            if (*(*gl).sector).lightlevel as ::core::ffi::c_int <= (*gl).minlight {
-                (*(*gl).sector).lightlevel = ((*(*gl).sector).lightlevel as ::core::ffi::c_int
+            if (*(*gl).sector.ptr(&g.p_setup)).lightlevel as ::core::ffi::c_int <= (*gl).minlight {
+                (*(*gl).sector.ptr(&g.p_setup)).lightlevel = ((*(*gl).sector.ptr(&g.p_setup)).lightlevel as ::core::ffi::c_int
                     + GLOWSPEED)
                     as ::core::ffi::c_short;
                 (*gl).direction = 1 as ::core::ffi::c_int;
             }
         }
         1 => {
-            (*(*gl).sector).lightlevel = ((*(*gl).sector).lightlevel as ::core::ffi::c_int
+            (*(*gl).sector.ptr(&g.p_setup)).lightlevel = ((*(*gl).sector.ptr(&g.p_setup)).lightlevel as ::core::ffi::c_int
                 + GLOWSPEED) as ::core::ffi::c_short;
-            if (*(*gl).sector).lightlevel as ::core::ffi::c_int >= (*gl).maxlight {
-                (*(*gl).sector).lightlevel = ((*(*gl).sector).lightlevel as ::core::ffi::c_int
+            if (*(*gl).sector.ptr(&g.p_setup)).lightlevel as ::core::ffi::c_int >= (*gl).maxlight {
+                (*(*gl).sector.ptr(&g.p_setup)).lightlevel = ((*(*gl).sector.ptr(&g.p_setup)).lightlevel as ::core::ffi::c_int
                     - GLOWSPEED)
                     as ::core::ffi::c_short;
                 (*gl).direction = -(1 as ::core::ffi::c_int);
@@ -202,7 +203,7 @@ pub unsafe extern "C" fn T_Glow(g: &mut GameState, mut gl: *mut glow_t) {
 pub unsafe extern "C" fn P_SpawnGlowingLight(g: &mut GameState, mut sector: *mut sector_t) {
     let mut gl: *mut glow_t = ::core::ptr::null_mut::<glow_t>();
     gl = P_AddSpecial::<glow_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-    (*gl).sector = sector;
+    (*gl).sector = SectorRef::of(&g.p_setup, sector);
     (*gl).minlight = P_FindMinSurroundingLight(g, sector, (*sector).lightlevel as ::core::ffi::c_int);
     (*gl).maxlight = (*sector).lightlevel as ::core::ffi::c_int;
     (*gl).direction = -(1 as ::core::ffi::c_int);

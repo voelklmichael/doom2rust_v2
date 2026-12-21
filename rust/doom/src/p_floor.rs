@@ -1,3 +1,4 @@
+use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
 use crate::src::p_map::{P_ChangeSector};
@@ -116,7 +117,7 @@ pub unsafe extern "C" fn T_MovePlane(g: &mut GameState,
 pub unsafe extern "C" fn T_MoveFloor(g: &mut GameState, mut floor: *mut floormove_t) {
     let mut res: result_e = ok;
     res = T_MovePlane(g, 
-        (*floor).sector,
+        (*floor).sector.ptr(&g.p_setup),
         (*floor).speed,
         (*floor).floordestheight,
         (*floor).crush,
@@ -124,31 +125,31 @@ pub unsafe extern "C" fn T_MoveFloor(g: &mut GameState, mut floor: *mut floormov
         (*floor).direction,
     );
     if g.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
-        S_StartSound(g, SoundOrigin::sector(g, (*floor).sector),
+        S_StartSound(g, SoundOrigin::sector(g, (*floor).sector.ptr(&g.p_setup)),
             sfx_stnmov as ::core::ffi::c_int,
         );
     }
     if res as ::core::ffi::c_uint == pastdest as ::core::ffi::c_int as ::core::ffi::c_uint {
-        (*(*floor).sector).specialdata = SpecialRef::NONE;
+        (*(*floor).sector.ptr(&g.p_setup)).specialdata = SpecialRef::NONE;
         if (*floor).direction == 1 as ::core::ffi::c_int {
             match (*floor).type_0 as ::core::ffi::c_uint {
                 11 => {
-                    (*(*floor).sector).special = (*floor).newspecial as ::core::ffi::c_short;
-                    (*(*floor).sector).floorpic = (*floor).texture;
+                    (*(*floor).sector.ptr(&g.p_setup)).special = (*floor).newspecial as ::core::ffi::c_short;
+                    (*(*floor).sector.ptr(&g.p_setup)).floorpic = (*floor).texture;
                 }
                 _ => {}
             }
         } else if (*floor).direction == -(1 as ::core::ffi::c_int) {
             match (*floor).type_0 as ::core::ffi::c_uint {
                 6 => {
-                    (*(*floor).sector).special = (*floor).newspecial as ::core::ffi::c_short;
-                    (*(*floor).sector).floorpic = (*floor).texture;
+                    (*(*floor).sector.ptr(&g.p_setup)).special = (*floor).newspecial as ::core::ffi::c_short;
+                    (*(*floor).sector.ptr(&g.p_setup)).floorpic = (*floor).texture;
                 }
                 _ => {}
             }
         }
         P_RemoveSpecial(g, floor as *const ::core::ffi::c_void);
-        S_StartSound(g, SoundOrigin::sector(g, (*floor).sector),
+        S_StartSound(g, SoundOrigin::sector(g, (*floor).sector.ptr(&g.p_setup)),
             sfx_pstop as ::core::ffi::c_int,
         );
     }
@@ -183,21 +184,21 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
         match floortype as ::core::ffi::c_uint {
             0 => {
                 (*floor).direction = -(1 as ::core::ffi::c_int);
-                (*floor).sector = sec;
+                (*floor).sector = SectorRef::of(&g.p_setup, sec);
                 (*floor).speed = FLOORSPEED as fixed_t;
                 (*floor).floordestheight = P_FindHighestFloorSurrounding(g, sec);
                 current_block_84 = 15514718523126015390;
             }
             1 => {
                 (*floor).direction = -(1 as ::core::ffi::c_int);
-                (*floor).sector = sec;
+                (*floor).sector = SectorRef::of(&g.p_setup, sec);
                 (*floor).speed = FLOORSPEED as fixed_t;
                 (*floor).floordestheight = P_FindLowestFloorSurrounding(g, sec);
                 current_block_84 = 15514718523126015390;
             }
             2 => {
                 (*floor).direction = -(1 as ::core::ffi::c_int);
-                (*floor).sector = sec;
+                (*floor).sector = SectorRef::of(&g.p_setup, sec);
                 (*floor).speed = (FLOORSPEED * 4 as ::core::ffi::c_int) as fixed_t;
                 (*floor).floordestheight = P_FindHighestFloorSurrounding(g, sec);
                 if (*floor).floordestheight != (*sec).floorheight {
@@ -214,7 +215,7 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
             }
             10 => {
                 (*floor).direction = 1 as ::core::ffi::c_int;
-                (*floor).sector = sec;
+                (*floor).sector = SectorRef::of(&g.p_setup, sec);
                 (*floor).speed = (FLOORSPEED * 4 as ::core::ffi::c_int) as fixed_t;
                 (*floor).floordestheight =
                     P_FindNextHighestFloor(g, sec, (*sec).floorheight as ::core::ffi::c_int);
@@ -222,7 +223,7 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
             }
             4 => {
                 (*floor).direction = 1 as ::core::ffi::c_int;
-                (*floor).sector = sec;
+                (*floor).sector = SectorRef::of(&g.p_setup, sec);
                 (*floor).speed = FLOORSPEED as fixed_t;
                 (*floor).floordestheight =
                     P_FindNextHighestFloor(g, sec, (*sec).floorheight as ::core::ffi::c_int);
@@ -230,27 +231,27 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
             }
             7 => {
                 (*floor).direction = 1 as ::core::ffi::c_int;
-                (*floor).sector = sec;
+                (*floor).sector = SectorRef::of(&g.p_setup, sec);
                 (*floor).speed = FLOORSPEED as fixed_t;
-                (*floor).floordestheight = ((*(*floor).sector).floorheight as ::core::ffi::c_int
+                (*floor).floordestheight = ((*(*floor).sector.ptr(&g.p_setup)).floorheight as ::core::ffi::c_int
                     + 24 as ::core::ffi::c_int * FRACUNIT)
                     as fixed_t;
                 current_block_84 = 15514718523126015390;
             }
             12 => {
                 (*floor).direction = 1 as ::core::ffi::c_int;
-                (*floor).sector = sec;
+                (*floor).sector = SectorRef::of(&g.p_setup, sec);
                 (*floor).speed = FLOORSPEED as fixed_t;
-                (*floor).floordestheight = ((*(*floor).sector).floorheight as ::core::ffi::c_int
+                (*floor).floordestheight = ((*(*floor).sector.ptr(&g.p_setup)).floorheight as ::core::ffi::c_int
                     + 512 as ::core::ffi::c_int * FRACUNIT)
                     as fixed_t;
                 current_block_84 = 15514718523126015390;
             }
             8 => {
                 (*floor).direction = 1 as ::core::ffi::c_int;
-                (*floor).sector = sec;
+                (*floor).sector = SectorRef::of(&g.p_setup, sec);
                 (*floor).speed = FLOORSPEED as fixed_t;
-                (*floor).floordestheight = ((*(*floor).sector).floorheight as ::core::ffi::c_int
+                (*floor).floordestheight = ((*(*floor).sector.ptr(&g.p_setup)).floorheight as ::core::ffi::c_int
                     + 24 as ::core::ffi::c_int * FRACUNIT)
                     as fixed_t;
                 (*sec).floorpic = (*(*line).frontsector.ptr(&g.p_setup)).floorpic;
@@ -261,7 +262,7 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
                 let mut minsize: ::core::ffi::c_int = INT_MAX;
                 let mut side: *mut side_t = ::core::ptr::null_mut::<side_t>();
                 (*floor).direction = 1 as ::core::ffi::c_int;
-                (*floor).sector = sec;
+                (*floor).sector = SectorRef::of(&g.p_setup, sec);
                 (*floor).speed = FLOORSPEED as fixed_t;
                 i = 0 as ::core::ffi::c_int;
                 while i < (*sec).linecount {
@@ -284,20 +285,19 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
                     i += 1;
                 }
                 (*floor).floordestheight =
-                    ((*(*floor).sector).floorheight as ::core::ffi::c_int + minsize) as fixed_t;
+                    ((*(*floor).sector.ptr(&g.p_setup)).floorheight as ::core::ffi::c_int + minsize) as fixed_t;
                 current_block_84 = 15514718523126015390;
             }
             6 => {
                 (*floor).direction = -(1 as ::core::ffi::c_int);
-                (*floor).sector = sec;
+                (*floor).sector = SectorRef::of(&g.p_setup, sec);
                 (*floor).speed = FLOORSPEED as fixed_t;
                 (*floor).floordestheight = P_FindLowestFloorSurrounding(g, sec);
                 (*floor).texture = (*sec).floorpic;
                 i = 0 as ::core::ffi::c_int;
                 while i < (*sec).linecount {
                     if twoSided(g, secnum, i) != 0 {
-                        if (*getSide(g, secnum, i, 0 as ::core::ffi::c_int))
-                            .sector
+                        if (*getSide(g, secnum, i, 0 as ::core::ffi::c_int)).sector.ptr(&g.p_setup)
                             .offset_from(g.p_setup.sectors) as ::core::ffi::c_long
                             == secnum as ::core::ffi::c_long
                         {
@@ -327,7 +327,7 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
         match current_block_84 {
             12700462564138604917 => {
                 (*floor).direction = 1 as ::core::ffi::c_int;
-                (*floor).sector = sec;
+                (*floor).sector = SectorRef::of(&g.p_setup, sec);
                 (*floor).speed = FLOORSPEED as fixed_t;
                 (*floor).floordestheight = P_FindLowestCeilingSurrounding(g, sec);
                 if (*floor).floordestheight > (*sec).ceilingheight {
@@ -376,7 +376,7 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
         floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
         (*sec).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
         (*floor).direction = 1 as ::core::ffi::c_int;
-        (*floor).sector = sec;
+        (*floor).sector = SectorRef::of(&g.p_setup, sec);
         match type_0 as ::core::ffi::c_uint {
             0 => {
                 speed = (FLOORSPEED / 4 as ::core::ffi::c_int) as fixed_t;
@@ -414,7 +414,7 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
                                 floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
                                 (*sec).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
                                 (*floor).direction = 1 as ::core::ffi::c_int;
-                                (*floor).sector = sec;
+                                (*floor).sector = SectorRef::of(&g.p_setup, sec);
                                 (*floor).speed = speed;
                                 (*floor).floordestheight = height as fixed_t;
                                 ok_0 = 1 as ::core::ffi::c_int;

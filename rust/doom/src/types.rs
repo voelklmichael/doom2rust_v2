@@ -1435,7 +1435,7 @@ pub const PST_LIVE: playerstate_t = 0;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct subsector_s {
-    pub sector: *mut sector_t,
+    pub sector: SectorRef,
     pub numlines: ::core::ffi::c_short,
     pub firstline: ::core::ffi::c_short,
 }
@@ -2406,7 +2406,7 @@ pub const lowerToFloor: ceiling_e = 0;
 #[repr(C)]
 pub struct ceiling_t {
     pub type_0: ceiling_e,
-    pub sector: *mut sector_t,
+    pub sector: SectorRef,
     pub bottomheight: fixed_t,
     pub topheight: fixed_t,
     pub speed: fixed_t,
@@ -2429,7 +2429,7 @@ pub struct side_t {
     pub toptexture: ::core::ffi::c_short,
     pub bottomtexture: ::core::ffi::c_short,
     pub midtexture: ::core::ffi::c_short,
-    pub sector: *mut sector_t,
+    pub sector: SectorRef,
 }
 pub type plat_e = ::core::ffi::c_uint;
 pub const in_stasis: plat_e = 3;
@@ -2445,7 +2445,7 @@ pub const perpetualRaise: plattype_e = 0;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct plat_t {
-    pub sector: *mut sector_t,
+    pub sector: SectorRef,
     pub speed: fixed_t,
     pub low: fixed_t,
     pub high: fixed_t,
@@ -2470,7 +2470,7 @@ pub const vld_normal: vldoor_e = 0;
 #[repr(C)]
 pub struct vldoor_t {
     pub type_0: vldoor_e,
-    pub sector: *mut sector_t,
+    pub sector: SectorRef,
     pub topheight: fixed_t,
     pub speed: fixed_t,
     pub direction: ::core::ffi::c_int,
@@ -2520,7 +2520,7 @@ pub const build8: stair_e = 0;
 pub struct floormove_t {
     pub type_0: floor_e,
     pub crush: boolean,
-    pub sector: *mut sector_t,
+    pub sector: SectorRef,
     pub direction: ::core::ffi::c_int,
     pub newspecial: ::core::ffi::c_int,
     pub texture: ::core::ffi::c_short,
@@ -2558,7 +2558,7 @@ pub const BONUSADD: ::core::ffi::c_int = 6 as ::core::ffi::c_int;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct fireflicker_t {
-    pub sector: *mut sector_t,
+    pub sector: SectorRef,
     pub count: ::core::ffi::c_int,
     pub maxlight: ::core::ffi::c_int,
     pub minlight: ::core::ffi::c_int,
@@ -2566,7 +2566,7 @@ pub struct fireflicker_t {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct lightflash_t {
-    pub sector: *mut sector_t,
+    pub sector: SectorRef,
     pub count: ::core::ffi::c_int,
     pub maxlight: ::core::ffi::c_int,
     pub minlight: ::core::ffi::c_int,
@@ -2576,7 +2576,7 @@ pub struct lightflash_t {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct strobe_t {
-    pub sector: *mut sector_t,
+    pub sector: SectorRef,
     pub count: ::core::ffi::c_int,
     pub minlight: ::core::ffi::c_int,
     pub maxlight: ::core::ffi::c_int,
@@ -2586,7 +2586,7 @@ pub struct strobe_t {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct glow_t {
-    pub sector: *mut sector_t,
+    pub sector: SectorRef,
     pub minlight: ::core::ffi::c_int,
     pub maxlight: ::core::ffi::c_int,
     pub direction: ::core::ffi::c_int,

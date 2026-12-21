@@ -1,3 +1,4 @@
+use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
 use crate::src::p_floor::{T_MovePlane};
@@ -15,19 +16,19 @@ pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor
                 match (*door).type_0 as ::core::ffi::c_uint {
                     5 => {
                         (*door).direction = -(1 as ::core::ffi::c_int);
-                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
+                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector.ptr(&g.p_setup)),
                             sfx_bdcls as ::core::ffi::c_int,
                         );
                     }
                     0 => {
                         (*door).direction = -(1 as ::core::ffi::c_int);
-                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
+                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector.ptr(&g.p_setup)),
                             sfx_dorcls as ::core::ffi::c_int,
                         );
                     }
                     1 => {
                         (*door).direction = 1 as ::core::ffi::c_int;
-                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
+                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector.ptr(&g.p_setup)),
                             sfx_doropn as ::core::ffi::c_int,
                         );
                     }
@@ -42,7 +43,7 @@ pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor
                     4 => {
                         (*door).direction = 1 as ::core::ffi::c_int;
                         (*door).type_0 = vld_normal;
-                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
+                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector.ptr(&g.p_setup)),
                             sfx_doropn as ::core::ffi::c_int,
                         );
                     }
@@ -52,9 +53,9 @@ pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor
         }
         -1 => {
             res = T_MovePlane(g, 
-                (*door).sector,
+                (*door).sector.ptr(&g.p_setup),
                 (*door).speed,
-                (*(*door).sector).floorheight,
+                (*(*door).sector.ptr(&g.p_setup)).floorheight,
                 false_0 as boolean,
                 1 as ::core::ffi::c_int,
                 (*door).direction,
@@ -62,14 +63,14 @@ pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor
             if res as ::core::ffi::c_uint == pastdest as ::core::ffi::c_int as ::core::ffi::c_uint {
                 match (*door).type_0 as ::core::ffi::c_uint {
                     5 | 7 => {
-                        (*(*door).sector).specialdata = SpecialRef::NONE;
+                        (*(*door).sector.ptr(&g.p_setup)).specialdata = SpecialRef::NONE;
                         P_RemoveSpecial(g, door as *const ::core::ffi::c_void);
-                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
+                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector.ptr(&g.p_setup)),
                             sfx_bdcls as ::core::ffi::c_int,
                         );
                     }
                     0 | 2 => {
-                        (*(*door).sector).specialdata = SpecialRef::NONE;
+                        (*(*door).sector.ptr(&g.p_setup)).specialdata = SpecialRef::NONE;
                         P_RemoveSpecial(g, door as *const ::core::ffi::c_void);
                     }
                     1 => {
@@ -85,7 +86,7 @@ pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor
                     7 | 2 => {}
                     _ => {
                         (*door).direction = 1 as ::core::ffi::c_int;
-                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
+                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector.ptr(&g.p_setup)),
                             sfx_doropn as ::core::ffi::c_int,
                         );
                     }
@@ -94,7 +95,7 @@ pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor
         }
         1 => {
             res = T_MovePlane(g, 
-                (*door).sector,
+                (*door).sector.ptr(&g.p_setup),
                 (*door).speed,
                 (*door).topheight,
                 false_0 as boolean,
@@ -108,7 +109,7 @@ pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor
                         (*door).topcountdown = (*door).topwait;
                     }
                     1 | 6 | 3 => {
-                        (*(*door).sector).specialdata = SpecialRef::NONE;
+                        (*(*door).sector.ptr(&g.p_setup)).specialdata = SpecialRef::NONE;
                         P_RemoveSpecial(g, door as *const ::core::ffi::c_void);
                     }
                     _ => {}
@@ -193,7 +194,7 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
         rtn = 1 as ::core::ffi::c_int;
         door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
         (*sec).specialdata = g.p_tick.special_ref(door as *const ::core::ffi::c_void);
-        (*door).sector = sec;
+        (*door).sector = SectorRef::of(&g.p_setup, sec);
         (*door).type_0 = type_0;
         (*door).topwait = VDOORWAIT;
         (*door).speed = (FRACUNIT * 2 as ::core::ffi::c_int) as fixed_t;
@@ -204,7 +205,7 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
                 (*door).direction = -(1 as ::core::ffi::c_int);
                 (*door).speed =
                     (FRACUNIT * 2 as ::core::ffi::c_int * 4 as ::core::ffi::c_int) as fixed_t;
-                S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
+                S_StartSound(g, SoundOrigin::sector(g, (*door).sector.ptr(&g.p_setup)),
                     sfx_bdcls as ::core::ffi::c_int,
                 );
             }
@@ -212,14 +213,14 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
                 (*door).topheight = P_FindLowestCeilingSurrounding(g, sec);
                 (*door).topheight -= 4 as ::core::ffi::c_int * FRACUNIT;
                 (*door).direction = -(1 as ::core::ffi::c_int);
-                S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
+                S_StartSound(g, SoundOrigin::sector(g, (*door).sector.ptr(&g.p_setup)),
                     sfx_dorcls as ::core::ffi::c_int,
                 );
             }
             1 => {
                 (*door).topheight = (*sec).ceilingheight;
                 (*door).direction = -(1 as ::core::ffi::c_int);
-                S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
+                S_StartSound(g, SoundOrigin::sector(g, (*door).sector.ptr(&g.p_setup)),
                     sfx_dorcls as ::core::ffi::c_int,
                 );
             }
@@ -230,7 +231,7 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
                 (*door).speed =
                     (FRACUNIT * 2 as ::core::ffi::c_int * 4 as ::core::ffi::c_int) as fixed_t;
                 if (*door).topheight != (*sec).ceilingheight {
-                    S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
+                    S_StartSound(g, SoundOrigin::sector(g, (*door).sector.ptr(&g.p_setup)),
                         sfx_bdopn as ::core::ffi::c_int,
                     );
                 }
@@ -240,7 +241,7 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
                 (*door).topheight = P_FindLowestCeilingSurrounding(g, sec);
                 (*door).topheight -= 4 as ::core::ffi::c_int * FRACUNIT;
                 if (*door).topheight != (*sec).ceilingheight {
-                    S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
+                    S_StartSound(g, SoundOrigin::sector(g, (*door).sector.ptr(&g.p_setup)),
                         sfx_doropn as ::core::ffi::c_int,
                     );
                 }
@@ -298,7 +299,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
         _ => {}
     }
     sec =
-        (*g.p_setup.sides.offset((*line).sidenum[(side ^ 1 as ::core::ffi::c_int) as usize] as isize)).sector;
+        (*g.p_setup.sides.offset((*line).sidenum[(side ^ 1 as ::core::ffi::c_int) as usize] as isize)).sector.ptr(&g.p_setup);
     if !(*sec).specialdata.is_none() {
         door = g.p_tick.special_ptr((*sec).specialdata) as *mut vldoor_t;
         match (*line).special as ::core::ffi::c_int {
@@ -360,7 +361,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
     }
     door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
     (*sec).specialdata = g.p_tick.special_ref(door as *const ::core::ffi::c_void);
-    (*door).sector = sec;
+    (*door).sector = SectorRef::of(&g.p_setup, sec);
     (*door).direction = 1 as ::core::ffi::c_int;
     (*door).speed = (FRACUNIT * 2 as ::core::ffi::c_int) as fixed_t;
     (*door).topwait = VDOORWAIT;
@@ -394,7 +395,7 @@ pub unsafe extern "C" fn P_SpawnDoorCloseIn30(g: &mut GameState, mut sec: *mut s
     door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
     (*sec).specialdata = g.p_tick.special_ref(door as *const ::core::ffi::c_void);
     (*sec).special = 0 as ::core::ffi::c_short;
-    (*door).sector = sec;
+    (*door).sector = SectorRef::of(&g.p_setup, sec);
     (*door).direction = 0 as ::core::ffi::c_int;
     (*door).type_0 = vld_normal;
     (*door).speed = (FRACUNIT * 2 as ::core::ffi::c_int) as fixed_t;
@@ -409,7 +410,7 @@ pub unsafe extern "C" fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState,
     door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
     (*sec).specialdata = g.p_tick.special_ref(door as *const ::core::ffi::c_void);
     (*sec).special = 0 as ::core::ffi::c_short;
-    (*door).sector = sec;
+    (*door).sector = SectorRef::of(&g.p_setup, sec);
     (*door).direction = 2 as ::core::ffi::c_int;
     (*door).type_0 = vld_raiseIn5Mins;
     (*door).speed = (FRACUNIT * 2 as ::core::ffi::c_int) as fixed_t;
