@@ -1,3 +1,4 @@
+use crate::types::LineRef;
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
@@ -63,7 +64,7 @@ pub unsafe extern "C" fn P_InterceptVector2(
 #[no_mangle]
 pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ffi::c_int) -> boolean {
     let mut seg: *mut seg_t = ::core::ptr::null_mut::<seg_t>();
-    let mut line: *mut line_t = ::core::ptr::null_mut::<line_t>();
+    let mut line: LineRef = LineRef::NONE;
     let mut s1: ::core::ffi::c_int = 0;
     let mut s2: ::core::ffi::c_int = 0;
     let mut count: ::core::ffi::c_int = 0;
@@ -89,11 +90,11 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
     count = (*sub).numlines as ::core::ffi::c_int;
     seg = (g.p_setup.segs.as_ptr() as *mut seg_t).offset((*sub).firstline as isize) as *mut seg_t;
     while count != 0 {
-        line = (*seg).linedef.ptr(&g.p_setup);
-        if !((*line).validcount == g.r_main.validcount) {
-            (*line).validcount = g.r_main.validcount;
-            v1 = (*line).v1.ptr(&g.p_setup);
-            v2 = (*line).v2.ptr(&g.p_setup);
+        line = (*seg).linedef;
+        if !(line.get(&g.p_setup).validcount == g.r_main.validcount) {
+            line.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
+            v1 = line.get(&g.p_setup).v1.ptr(&g.p_setup);
+            v2 = line.get(&g.p_setup).v2.ptr(&g.p_setup);
             s1 = P_DivlineSide((*v1).x, (*v1).y, &raw mut g.p_sight.strace);
             s2 = P_DivlineSide((*v2).x, (*v2).y, &raw mut g.p_sight.strace);
             if !(s1 == s2) {
@@ -104,10 +105,10 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
                 s1 = P_DivlineSide(g.p_sight.strace.x, g.p_sight.strace.y, &raw mut divl);
                 s2 = P_DivlineSide(g.p_sight.t2x, g.p_sight.t2y, &raw mut divl);
                 if !(s1 == s2) {
-                    if (*line).backsector.is_none() {
+                    if line.get(&g.p_setup).backsector.is_none() {
                         return false_0 as boolean;
                     }
-                    if (*line).flags as ::core::ffi::c_int & ML_TWOSIDED == 0 {
+                    if line.get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED == 0 {
                         return false_0 as boolean;
                     }
                     front = (*seg).frontsector;

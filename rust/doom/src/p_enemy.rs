@@ -1,3 +1,4 @@
+use crate::types::LineRef;
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::MobjRef;
@@ -25,7 +26,7 @@ pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState,
     mut soundblocks: ::core::ffi::c_int,
 ) {
     let mut i: ::core::ffi::c_int = 0;
-    let mut check: *mut line_t = ::core::ptr::null_mut::<line_t>();
+    let mut check: LineRef = LineRef::NONE;
     let mut other: SectorRef = SectorRef::NONE;
     if sec.get(&g.p_setup).validcount == g.r_main.validcount
         && sec.get(&g.p_setup).soundtraversed <= soundblocks + 1 as ::core::ffi::c_int
@@ -37,20 +38,20 @@ pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState,
     sec.get_mut(&mut g.p_setup).soundtarget = g.p_enemy.soundtarget;
     i = 0 as ::core::ffi::c_int;
     while i < sec.get(&g.p_setup).linecount {
-        check = sec.line(&g.p_setup, (i) as usize).ptr(&g.p_setup);
-        if !((*check).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
-            P_LineOpening(g, check);
+        check = sec.line(&g.p_setup, (i) as usize);
+        if !(check.get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
+            P_LineOpening(g, check.ptr(&g.p_setup));
             if !(openrange <= 0 as ::core::ffi::c_int) {
-                if (*(g.p_setup.sides.as_ptr() as *mut side_t).offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup)
+                if (*(g.p_setup.sides.as_ptr() as *mut side_t).offset(check.get(&g.p_setup).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup)
                     == sec.ptr(&g.p_setup)
                 {
                     other = SectorRef::of(&g.p_setup, (*(g.p_setup.sides.as_ptr() as *mut side_t)
-                        .offset((*check).sidenum[1 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup));
+                        .offset(check.get(&g.p_setup).sidenum[1 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup));
                 } else {
                     other = SectorRef::of(&g.p_setup, (*(g.p_setup.sides.as_ptr() as *mut side_t)
-                        .offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup));
+                        .offset(check.get(&g.p_setup).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup));
                 }
-                if (*check).flags as ::core::ffi::c_int & ML_SOUNDBLOCK != 0 {
+                if check.get(&g.p_setup).flags as ::core::ffi::c_int & ML_SOUNDBLOCK != 0 {
                     if soundblocks == 0 {
                         P_RecursiveSound(g, other, 1 as ::core::ffi::c_int);
                     }
@@ -149,7 +150,7 @@ pub unsafe extern "C" fn P_CheckMissileRange(g: &mut GameState, actor: MobjRef) 
 pub unsafe extern "C" fn P_Move(g: &mut GameState, actor: MobjRef) -> boolean {
     let mut tryx: fixed_t = 0;
     let mut tryy: fixed_t = 0;
-    let mut ld: *mut line_t = ::core::ptr::null_mut::<line_t>();
+    let mut ld: LineRef = LineRef::NONE;
     let mut try_ok: boolean = 0;
     let mut good: boolean = 0;
     if g.p_tick.mobj(actor).movedir == DI_NODIR as ::core::ffi::c_int {
@@ -182,8 +183,8 @@ pub unsafe extern "C" fn P_Move(g: &mut GameState, actor: MobjRef) -> boolean {
             if !(fresh0 != 0) {
                 break;
             }
-            ld = g.p_map.spechit[g.p_map.numspechit as usize];
-            if P_UseSpecialLine(g, actor, ld, 0 as ::core::ffi::c_int) != 0 {
+            ld = LineRef::of(&g.p_setup, g.p_map.spechit[g.p_map.numspechit as usize]);
+            if P_UseSpecialLine(g, actor, ld.ptr(&g.p_setup), 0 as ::core::ffi::c_int) != 0 {
                 good = true_0 as boolean;
             }
         }

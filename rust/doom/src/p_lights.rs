@@ -1,3 +1,4 @@
+use crate::types::LineRef;
 use crate::types::SectorRef;
 use crate::types::*;
 use crate::src::m_random::{P_Random};
@@ -120,7 +121,7 @@ pub unsafe extern "C" fn EV_TurnTagLightsOff(g: &mut GameState, mut line: *mut l
     let mut min: ::core::ffi::c_int = 0;
     let mut sector: SectorRef = SectorRef::NONE;
     let mut tsec: SectorRef = SectorRef::NONE;
-    let mut templine: *mut line_t = ::core::ptr::null_mut::<line_t>();
+    let mut templine: LineRef = LineRef::NONE;
     sector = SectorRef(0);
     j = 0 as ::core::ffi::c_int;
     while j < g.p_setup.numsectors {
@@ -128,8 +129,8 @@ pub unsafe extern "C" fn EV_TurnTagLightsOff(g: &mut GameState, mut line: *mut l
             min = sector.get(&g.p_setup).lightlevel as ::core::ffi::c_int;
             i = 0 as ::core::ffi::c_int;
             while i < sector.get(&g.p_setup).linecount {
-                templine = sector.line(&g.p_setup, (i) as usize).ptr(&g.p_setup);
-                tsec = getNextSector(g, templine, sector);
+                templine = sector.line(&g.p_setup, (i) as usize);
+                tsec = getNextSector(g, templine.ptr(&g.p_setup), sector);
                 if !tsec.is_none() {
                     if (tsec.get(&g.p_setup).lightlevel as ::core::ffi::c_int) < min {
                         min = tsec.get(&g.p_setup).lightlevel as ::core::ffi::c_int;
@@ -149,7 +150,7 @@ pub unsafe extern "C" fn EV_LightTurnOn(g: &mut GameState, mut line: *mut line_t
     let mut j: ::core::ffi::c_int = 0;
     let mut sector: SectorRef = SectorRef::NONE;
     let mut temp: SectorRef = SectorRef::NONE;
-    let mut templine: *mut line_t = ::core::ptr::null_mut::<line_t>();
+    let mut templine: LineRef = LineRef::NONE;
     sector = SectorRef(0);
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
@@ -157,8 +158,8 @@ pub unsafe extern "C" fn EV_LightTurnOn(g: &mut GameState, mut line: *mut line_t
             if bright == 0 {
                 j = 0 as ::core::ffi::c_int;
                 while j < sector.get(&g.p_setup).linecount {
-                    templine = sector.line(&g.p_setup, (j) as usize).ptr(&g.p_setup);
-                    temp = getNextSector(g, templine, sector);
+                    templine = sector.line(&g.p_setup, (j) as usize);
+                    temp = getNextSector(g, templine.ptr(&g.p_setup), sector);
                     if !temp.is_none() {
                         if temp.get(&g.p_setup).lightlevel as ::core::ffi::c_int > bright {
                             bright = temp.get(&g.p_setup).lightlevel as ::core::ffi::c_int;

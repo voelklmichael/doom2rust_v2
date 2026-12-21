@@ -1,3 +1,4 @@
+use crate::types::LineRef;
 use crate::src::p_setup::PSetupState;
 use crate::types::MobjRef;
 use crate::types::*;
@@ -275,7 +276,7 @@ pub unsafe extern "C" fn P_BlockLinesIterator(g: &mut GameState,
 ) -> boolean {
     let mut offset: ::core::ffi::c_int = 0;
     let mut list: *mut ::core::ffi::c_short = ::core::ptr::null_mut::<::core::ffi::c_short>();
-    let mut ld: *mut line_t = ::core::ptr::null_mut::<line_t>();
+    let mut ld: LineRef = LineRef::NONE;
     if x < 0 as ::core::ffi::c_int
         || y < 0 as ::core::ffi::c_int
         || x >= bmapwidth
@@ -287,10 +288,10 @@ pub unsafe extern "C" fn P_BlockLinesIterator(g: &mut GameState,
     offset = *g.p_setup.blockmap.offset(offset as isize) as ::core::ffi::c_int;
     list = g.p_setup.blockmaplump.offset(offset as isize);
     while *list as ::core::ffi::c_int != -(1 as ::core::ffi::c_int) {
-        ld = (g.p_setup.lines.as_ptr() as *mut line_t).offset(*list as isize) as *mut line_t;
-        if !((*ld).validcount == g.r_main.validcount) {
-            (*ld).validcount = g.r_main.validcount;
-            if func.expect("non-null function pointer")(g, ld) == 0 {
+        ld = LineRef::of(&g.p_setup, (g.p_setup.lines.as_ptr() as *mut line_t).offset(*list as isize) as *mut line_t);
+        if !(ld.get(&g.p_setup).validcount == g.r_main.validcount) {
+            ld.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
+            if func.expect("non-null function pointer")(g, ld.ptr(&g.p_setup)) == 0 {
                 return false_0 as boolean;
             }
         }
