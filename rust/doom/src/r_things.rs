@@ -1,3 +1,4 @@
+use crate::types::{LineRef, SectorRef};
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
@@ -343,14 +344,14 @@ pub unsafe fn R_ProjectSprite(g: &mut GameState, mut thing: *mut mobj_t) {
         g.r_things.vissprites[vis].colormap = g.r_things.spritelights[index as usize];
     };
 }
-pub unsafe fn R_AddSprites(g: &mut GameState, mut sec: *mut sector_t) {
+pub unsafe fn R_AddSprites(g: &mut GameState, sec: SectorRef) {
     let mut thing: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     let mut lightnum: ::core::ffi::c_int = 0;
-    if (*sec).validcount == g.r_main.validcount {
+    if sec.get(&g.p_setup).validcount == g.r_main.validcount {
         return;
     }
-    (*sec).validcount = g.r_main.validcount;
-    lightnum = ((*sec).lightlevel as ::core::ffi::c_int >> LIGHTSEGSHIFT) + g.r_main.extralight;
+    sec.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
+    lightnum = (sec.get(&g.p_setup).lightlevel as ::core::ffi::c_int >> LIGHTSEGSHIFT) + g.r_main.extralight;
     if lightnum < 0 as ::core::ffi::c_int {
         g.r_things.spritelights = g.r_main.scalelight[(0 as ::core::ffi::c_int) as usize];
     } else if lightnum >= LIGHTLEVELS {
@@ -358,7 +359,7 @@ pub unsafe fn R_AddSprites(g: &mut GameState, mut sec: *mut sector_t) {
     } else {
         g.r_things.spritelights = g.r_main.scalelight[(lightnum) as usize];
     }
-    thing = (*sec).thinglist.ptr(&g.p_tick);
+    thing = sec.get(&g.p_setup).thinglist.ptr(&g.p_tick);
     while !thing.is_null() {
         R_ProjectSprite(g, thing);
         thing = (*thing).snext.ptr(&g.p_tick) as *mut mobj_t;
@@ -454,7 +455,7 @@ pub unsafe fn R_DrawPlayerSprites(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut lightnum: ::core::ffi::c_int = 0;
     let mut psp: *mut pspdef_t = ::core::ptr::null_mut::<pspdef_t>();
-    lightnum = ((*(*(*(*g.r_main.viewplayer).mo.ptr(&g.p_tick)).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).lightlevel as ::core::ffi::c_int
+    lightnum = (((*(*(*g.r_main.viewplayer).mo.ptr(&g.p_tick)).subsector.ptr(&g.p_setup)).sector).get(&g.p_setup).lightlevel as ::core::ffi::c_int
         >> LIGHTSEGSHIFT)
         + g.r_main.extralight;
     if lightnum < 0 as ::core::ffi::c_int {

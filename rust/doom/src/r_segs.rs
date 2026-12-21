@@ -73,7 +73,7 @@ pub unsafe fn R_RenderMaskedSegRange(g: &mut GameState,
     g.r_things.spryscale = g.r_bsp.drawsegs[ds].scale1 + (x1 as fixed_t - g.r_bsp.drawsegs[ds].x1 as fixed_t) * g.r_segs.rw_scalestep;
     g.r_things.mfloorclip = g.r_bsp.drawsegs[ds].sprbottomclip;
     g.r_things.mceilingclip = g.r_bsp.drawsegs[ds].sprtopclip;
-    if (*(*g.r_bsp.curline).linedef.ptr(&g.p_setup)).flags as ::core::ffi::c_int & ML_DONTPEGBOTTOM != 0 {
+    if ((*g.r_bsp.curline).linedef).get(&g.p_setup).flags as ::core::ffi::c_int & ML_DONTPEGBOTTOM != 0 {
         g.r_draw.dc_texturemid = if (*g.r_bsp.frontsector).floorheight > (*g.r_bsp.backsector).floorheight {
             (*g.r_bsp.frontsector).floorheight
         } else {

@@ -726,7 +726,7 @@ pub unsafe fn AM_drawWalls(g: &mut GameState) {
             if !((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).flags as ::core::ffi::c_int & LINE_NEVERSEE != 0
                 && g.am_map.cheating == 0)
             {
-                if (*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).backsector.ptr(&g.p_setup).is_null() {
+                if (*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).backsector.is_none() {
                     { let __a1 = WALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
                 } else if (*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).special as ::core::ffi::c_int
                     == 39 as ::core::ffi::c_int
@@ -738,12 +738,12 @@ pub unsafe fn AM_drawWalls(g: &mut GameState) {
                     } else {
                         { let __a1 = WALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
                     }
-                } else if (*(*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).backsector.ptr(&g.p_setup)).floorheight
-                    != (*(*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).frontsector.ptr(&g.p_setup)).floorheight
+                } else if ((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).backsector).get(&g.p_setup).floorheight
+                    != ((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).frontsector).get(&g.p_setup).floorheight
                 {
                     { let __a1 = FDWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
-                } else if (*(*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).backsector.ptr(&g.p_setup)).ceilingheight
-                    != (*(*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).frontsector.ptr(&g.p_setup)).ceilingheight
+                } else if ((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).backsector).get(&g.p_setup).ceilingheight
+                    != ((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).frontsector).get(&g.p_setup).ceilingheight
                 {
                     { let __a1 = CDWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
                 } else if g.am_map.cheating != 0 {

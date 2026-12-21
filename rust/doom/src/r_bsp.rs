@@ -284,7 +284,7 @@ pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
     } else {
         g.r_plane.ceilingplane = NOPLANE;
     }
-    { let __a0 = g.r_bsp.frontsector; R_AddSprites(g, __a0); };
+    { let __a0 = g.r_bsp.frontsector; R_AddSprites(g, SectorRef::of(&g.p_setup, __a0)); };
     loop {
         let fresh1 = count;
         count = count - 1;

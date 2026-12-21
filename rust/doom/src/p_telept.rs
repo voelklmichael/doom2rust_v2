@@ -1,3 +1,4 @@
+use crate::types::{LineRef, SectorRef};
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::p_map::{P_TeleportMove};
