@@ -1350,6 +1350,63 @@ pub struct player_s {
     pub psprites: [pspdef_t; 2],
     pub didsecret: boolean,
 }
+impl player_s {
+    pub const fn zeroed() -> Self {
+        player_s {
+    mo: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
+    playerstate: PST_LIVE,
+    cmd: ticcmd_t {
+        forwardmove: 0,
+        sidemove: 0,
+        angleturn: 0,
+        chatchar: 0,
+        buttons: 0,
+        consistancy: 0,
+        buttons2: 0,
+        inventory: 0,
+        lookfly: 0,
+        arti: 0,
+    },
+    viewz: 0,
+    viewheight: 0,
+    deltaviewheight: 0,
+    bob: 0,
+    health: 0,
+    armorpoints: 0,
+    armortype: 0,
+    powers: [0; 6],
+    cards: [0; 6],
+    backpack: 0,
+    frags: [0; 4],
+    readyweapon: wp_fist,
+    pendingweapon: wp_fist,
+    weaponowned: [0; 9],
+    ammo: [0; 4],
+    maxammo: [0; 4],
+    attackdown: 0,
+    usedown: 0,
+    cheats: 0,
+    refire: 0,
+    killcount: 0,
+    itemcount: 0,
+    secretcount: 0,
+    message: None,
+    damagecount: 0,
+    bonuscount: 0,
+    attacker: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
+    extralight: 0,
+    fixedcolormap: 0,
+    colormap: 0,
+    psprites: [pspdef_t {
+        state: ::core::ptr::null::<state_t>() as *mut state_t,
+        tics: 0,
+        sx: 0,
+        sy: 0,
+    }; 2],
+    didsecret: 0,
+}
+    }
+}
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct pspdef_t {

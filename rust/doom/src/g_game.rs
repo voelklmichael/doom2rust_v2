@@ -374,15 +374,14 @@ pub unsafe fn G_DoLoadLevel(g: &mut GameState) {
         {
             g.g_game.players[i as usize].playerstate = PST_REBORN;
         }
-        ::core::ptr::write_bytes((&raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(i as isize)).frags
-                as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t) as usize);
+        g.g_game.players[(i) as usize].frags.fill(0);
         i += 1;
     }
     { let __a0 = g.g_game.gameepisode; let __a1 = g.g_game.gamemap; let __a3 = g.g_game.gameskill; P_SetupLevel(g, __a0, __a1, 0 as ::core::ffi::c_int, __a3); };
     g.g_game.displayplayer = g.g_game.consoleplayer;
     g.g_game.gameaction = ga_nothing;
     Z_CheckHeap(g);
-    ::core::ptr::write_bytes((&raw mut g.g_game.gamekeydown as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[boolean; 256]>() as size_t) as usize);
+    g.g_game.gamekeydown.fill(0);
     g.g_game.joystrafemove = 0 as ::core::ffi::c_int;
     g.g_game.joyymove = g.g_game.joystrafemove;
     g.g_game.joyxmove = g.g_game.joyymove;
@@ -391,8 +390,8 @@ pub unsafe fn G_DoLoadLevel(g: &mut GameState) {
     g.g_game.paused = false_0 as boolean;
     g.g_game.sendsave = g.g_game.paused;
     g.g_game.sendpause = g.g_game.sendsave;
-    ::core::ptr::write_bytes((&raw mut g.g_game.mousearray as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[boolean; 9]>() as size_t) as usize);
-    ::core::ptr::write_bytes((&raw mut g.g_game.joyarray as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[boolean; 21]>() as size_t) as usize);
+    g.g_game.mousearray.fill(0);
+    g.g_game.joyarray.fill(0);
     if g.g_game.testcontrols != 0 {
         g.g_game.players[g.g_game.consoleplayer as usize].message = Some("Press escape to quit.");
     }
@@ -593,7 +592,7 @@ pub unsafe fn G_Ticker(g: &mut GameState) {
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
         if g.g_game.playeringame[i as usize] != 0 {
-            cmd = &raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(i as isize)).cmd;
+            cmd = &raw mut g.g_game.players[(i) as usize].cmd;
             *cmd = g.d_net.netcmds[i as usize];
             if g.g_game.demoplayback != 0 {
                 G_ReadDemoTiccmd(g, cmd);
@@ -688,50 +687,38 @@ pub unsafe fn G_Ticker(g: &mut GameState) {
         _ => {}
     };
 }
-pub unsafe fn G_PlayerFinishLevel(g: &mut GameState, mut player: ::core::ffi::c_int) {
-    let mut p: *mut player_t = ::core::ptr::null_mut::<player_t>();
-    p = (&raw mut g.g_game.players as *mut player_t).offset(player as isize) as *mut player_t;
-    ::core::ptr::write_bytes((&raw mut (*p).powers as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_int; 6]>() as size_t) as usize);
-    ::core::ptr::write_bytes((&raw mut (*p).cards as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[boolean; 6]>() as size_t) as usize);
-    (*(*p).mo).flags &= !(MF_SHADOW as ::core::ffi::c_int);
-    (*p).extralight = 0 as ::core::ffi::c_int;
-    (*p).fixedcolormap = 0 as ::core::ffi::c_int;
-    (*p).damagecount = 0 as ::core::ffi::c_int;
-    (*p).bonuscount = 0 as ::core::ffi::c_int;
+pub unsafe fn G_PlayerFinishLevel(g: &mut GameState, player: ::core::ffi::c_int) {
+    let p = &mut g.g_game.players[player as usize];
+    p.powers.fill(0);
+    p.cards.fill(0);
+    (*p.mo).flags &= !(MF_SHADOW as ::core::ffi::c_int);
+    p.extralight = 0;
+    p.fixedcolormap = 0;
+    p.damagecount = 0;
+    p.bonuscount = 0;
 }
-pub unsafe fn G_PlayerReborn(g: &mut GameState, mut player: ::core::ffi::c_int) {
-    let mut p: *mut player_t = ::core::ptr::null_mut::<player_t>();
-    let mut i: ::core::ffi::c_int = 0;
-    let mut frags: [::core::ffi::c_int; 4] = [0; 4];
-    let mut killcount: ::core::ffi::c_int = 0;
-    let mut itemcount: ::core::ffi::c_int = 0;
-    let mut secretcount: ::core::ffi::c_int = 0;
-    ::core::ptr::copy_nonoverlapping((&raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(player as isize)).frags
-            as *mut ::core::ffi::c_int as *const ::core::ffi::c_void) as *const u8, (&raw mut frags as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t) as usize);
-    killcount = g.g_game.players[player as usize].killcount;
-    itemcount = g.g_game.players[player as usize].itemcount;
-    secretcount = g.g_game.players[player as usize].secretcount;
-    p = (&raw mut g.g_game.players as *mut player_t).offset(player as isize) as *mut player_t;
-    ::core::ptr::write_bytes((p as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<player_t>() as size_t) as usize);
-    ::core::ptr::copy_nonoverlapping((&raw mut frags as *mut ::core::ffi::c_int as *const ::core::ffi::c_void) as *const u8, (&raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(player as isize)).frags
-            as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t) as usize);
-    g.g_game.players[player as usize].killcount = killcount;
-    g.g_game.players[player as usize].itemcount = itemcount;
-    g.g_game.players[player as usize].secretcount = secretcount;
-    (*p).attackdown = true_0;
-    (*p).usedown = (*p).attackdown;
-    (*p).playerstate = PST_LIVE;
-    (*p).health = deh_initial_health;
-    (*p).pendingweapon = wp_pistol;
-    (*p).readyweapon = (*p).pendingweapon;
-    (*p).weaponowned[wp_fist as ::core::ffi::c_int as usize] = true_0 as boolean;
-    (*p).weaponowned[wp_pistol as ::core::ffi::c_int as usize] = true_0 as boolean;
-    (*p).ammo[am_clip as ::core::ffi::c_int as usize] = deh_initial_bullets;
-    i = 0 as ::core::ffi::c_int;
-    while i < NUMAMMO as ::core::ffi::c_int {
-        (*p).maxammo[i as usize] = g.p_inter.maxammo[i as usize];
-        i += 1;
+pub fn G_PlayerReborn(g: &mut GameState, player: ::core::ffi::c_int) {
+    let old = g.g_game.players[player as usize];
+    let mut maxammo = [0; 4];
+    for i in 0..NUMAMMO as usize {
+        maxammo[i] = g.p_inter.maxammo[i];
     }
+    let p = &mut g.g_game.players[player as usize];
+    *p = player_s::zeroed();
+    p.frags = old.frags;
+    p.killcount = old.killcount;
+    p.itemcount = old.itemcount;
+    p.secretcount = old.secretcount;
+    p.attackdown = true_0;
+    p.usedown = p.attackdown;
+    p.playerstate = PST_LIVE;
+    p.health = deh_initial_health;
+    p.pendingweapon = wp_pistol;
+    p.readyweapon = p.pendingweapon;
+    p.weaponowned[wp_fist as usize] = true_0 as boolean;
+    p.weaponowned[wp_pistol as usize] = true_0 as boolean;
+    p.ammo[am_clip as usize] = deh_initial_bullets;
+    p.maxammo = maxammo;
 }
 pub unsafe fn G_CheckSpot(g: &mut GameState, 
     mut playernum: ::core::ffi::c_int,
@@ -1023,9 +1010,7 @@ pub unsafe fn G_DoCompleted(g: &mut GameState) {
         g.g_game.wminfo.plyr[i as usize].sitems = g.g_game.players[i as usize].itemcount;
         g.g_game.wminfo.plyr[i as usize].ssecret = g.g_game.players[i as usize].secretcount;
         g.g_game.wminfo.plyr[i as usize].stime = g.p_tick.leveltime;
-        ::core::ptr::copy_nonoverlapping((&raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(i as isize)).frags
-                as *mut ::core::ffi::c_int as *const ::core::ffi::c_void) as *const u8, (&raw mut (*(&raw mut g.g_game.wminfo.plyr as *mut wbplayerstruct_t).offset(i as isize)).frags
-                as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t) as usize);
+        g.g_game.wminfo.plyr[i as usize].frags = g.g_game.players[i as usize].frags;
         i += 1;
     }
     g.g_game.gamestate = GS_INTERMISSION;
@@ -1696,59 +1681,7 @@ impl GGameState {
             viewactive: 0,
             netgame: 0,
             playeringame: [0; 4],
-            players: [player_s {
-    mo: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
-    playerstate: PST_LIVE,
-    cmd: ticcmd_t {
-        forwardmove: 0,
-        sidemove: 0,
-        angleturn: 0,
-        chatchar: 0,
-        buttons: 0,
-        consistancy: 0,
-        buttons2: 0,
-        inventory: 0,
-        lookfly: 0,
-        arti: 0,
-    },
-    viewz: 0,
-    viewheight: 0,
-    deltaviewheight: 0,
-    bob: 0,
-    health: 0,
-    armorpoints: 0,
-    armortype: 0,
-    powers: [0; 6],
-    cards: [0; 6],
-    backpack: 0,
-    frags: [0; 4],
-    readyweapon: wp_fist,
-    pendingweapon: wp_fist,
-    weaponowned: [0; 9],
-    ammo: [0; 4],
-    maxammo: [0; 4],
-    attackdown: 0,
-    usedown: 0,
-    cheats: 0,
-    refire: 0,
-    killcount: 0,
-    itemcount: 0,
-    secretcount: 0,
-    message: None,
-    damagecount: 0,
-    bonuscount: 0,
-    attacker: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
-    extralight: 0,
-    fixedcolormap: 0,
-    colormap: 0,
-    psprites: [pspdef_t {
-        state: ::core::ptr::null::<state_t>() as *mut state_t,
-        tics: 0,
-        sx: 0,
-        sy: 0,
-    }; 2],
-    didsecret: 0,
-}; 4],
+            players: [player_s::zeroed(); 4],
             turbodetected: [0; 4],
             displayplayer: 0,
             levelstarttic: 0,

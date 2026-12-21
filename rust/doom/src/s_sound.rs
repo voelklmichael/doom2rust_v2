@@ -26,9 +26,9 @@ pub unsafe fn S_Init(g: &mut GameState,
     g.s_sound.mus_paused = 0 as boolean;
     i = 1 as ::core::ffi::c_int;
     while i < NUMSFX as ::core::ffi::c_int {
-        let ref mut fresh1 = (*(&raw mut g.sounds.S_sfx as *mut sfxinfo_t).offset(i as isize)).usefulness;
+        let ref mut fresh1 = g.sounds.S_sfx[(i) as usize].usefulness;
         *fresh1 = -(1 as ::core::ffi::c_int);
-        (*(&raw mut g.sounds.S_sfx as *mut sfxinfo_t).offset(i as isize)).lumpnum = *fresh1;
+        g.sounds.S_sfx[(i) as usize].lumpnum = *fresh1;
         i += 1;
     }
     I_AtExit(g, 
