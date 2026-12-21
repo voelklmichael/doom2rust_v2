@@ -347,7 +347,7 @@ static void dijkstra(int start)
 }
 
 // ---------------------------------------------------------------- goals
-typedef struct { int x, y, type; int done; int z; } item_t;
+typedef struct { int x, y, type; int done; int z; mobj_t *mo; } item_t;
 static item_t items[600]; static int nitems;
 static unsigned char tried[2048];
 static unsigned char line_tried[8192];
@@ -373,7 +373,7 @@ static void level_start_scan(void)
         if (t->function.acp1 != (actionf_p1)P_MobjThinker) continue;
         mobj_t *m = (mobj_t *)t;
         if (m->flags & MF_COUNTKILL) enemies_total++;
-        if ((m->flags & MF_SPECIAL) && nitems < 600) items[nitems++] = (item_t){FI(m->x), FI(m->y), m->type, 0, FI(m->z)};
+        if ((m->flags & MF_SPECIAL) && nitems < 600) items[nitems++] = (item_t){FI(m->x), FI(m->y), m->type, 0, FI(m->z), m};
     }
     memset(line_tried, 0, sizeof line_tried);
 }
@@ -393,6 +393,12 @@ static int best_cell_near_z(double px, double py, int rad, int z)
         if (okc[c] && dist[c] < bd) { bd = dist[c]; best = c; }
     }
     return best;
+}
+// cell to stand in to pick up an item: within 30 units, else (touch range is 36) within 33
+static int best_cell_item(double px, double py, int z)
+{
+    int c = best_cell_near_z(px, py, 30, z);
+    return c >= 0 ? c : best_cell_near_z(px, py, 33, z);
 }
 static int best_cell_near(double px, double py, int rad) { return best_cell_near_z(px, py, rad, -32768); }
 
@@ -433,7 +439,7 @@ static int pick_goal(int stage)
     if (stage == 0 && forced_item >= 0) {
         if (items[forced_item].done || cur_tic >= forced_until) forced_item = -1;
         else {
-            int c = best_cell_near_z(items[forced_item].x, items[forced_item].y, 30, items[forced_item].z);
+            int c = best_cell_item(items[forced_item].x, items[forced_item].y, items[forced_item].z);
             if (c >= 0) { goal_kind = G_ITEM; goal_idx = forced_item; goal_cell = c; goal_fx = items[forced_item].x; goal_fy = items[forced_item].y; return 1; }
         }
     }
@@ -441,7 +447,7 @@ static int pick_goal(int stage)
     int best = -1, bd = 1 << 30, bc = -1;
     for (int i = 0; i < nitems; i++) {
         if (items[i].done || tried[i]) continue;
-        int c = best_cell_near_z(items[i].x, items[i].y, 30, items[i].z);
+        int c = best_cell_item(items[i].x, items[i].y, items[i].z);
         if (c >= 0 && dist[c] < bd) { bd = dist[c]; best = i; bc = c; }
     }
     pick_cost = bd;
@@ -524,6 +530,12 @@ static int los_clear(double x0, double y0, double x1, double y1)
     return 1;
 }
 
+static double tp(int i, const char *name, double def)
+{
+    static double v[16]; static int init[16];
+    if (!init[i]) { init[i] = 1; const char *e = getenv(name); v[i] = e ? atof(e) : def; }
+    return v[i];
+}
 static void steer(long tic, double tx, double ty, int allow_run, int forward)
 {
     mobj_t *mo = players[consoleplayer].mo;
@@ -533,17 +545,17 @@ static void steer(long tic, double tx, double ty, int allow_run, int forward)
     double rate = turn_held < 6 ? 1.76 : (fastturn ? 7.03 : 3.52);
     int turn = 0;
     double db = rate * 0.75;
-    if (forward && allow_run && turn_held == 0 && !nearw[cell_of((int)px, (int)py)] && !ledge[cell_of((int)px, (int)py)]) db = 4.5;
+    if (forward && allow_run && turn_held == 0 && !nearw[cell_of((int)px, (int)py)] && !ledge[cell_of((int)px, (int)py)]) db = tp(0, "P_DB", 4.5);
     if (forced_item >= 0 && forward) db = 10;
     if (err > db) turn = 1; else if (err < -db) turn = -1;
     int nw = nearw[cell_of((int)px, (int)py)] && forced_item < 0;
-    if (fabs(err) > (nw ? 9 : 20)) { allow_run = 0; forward = 0; }
+    if (fabs(err) > (nw ? tp(1, "P_NW", 9) : tp(2, "P_FWD", 20))) { allow_run = 0; forward = 0; }
     if ((nw || ledge[cell_of((int)px, (int)py)]) && forced_item < 0) allow_run = 0;
     emit(tic, turn > 0, KEY_LEFTARROW); emit(tic, turn < 0, KEY_RIGHTARROW);
     turn_held = turn ? turn_held + 1 : 0;
     fwd_cnt += forward;
     emit(tic, forward, KEY_UPARROW);
-    emit(tic, (forward && allow_run && fabs(err) < (forced_item >= 0 ? 20 : 9) && (!turn || forced_item >= 0)) || (fastturn && turn), KEY_RSHIFT);
+    emit(tic, (forward && allow_run && fabs(err) < (forced_item >= 0 ? 20 : tp(3, "P_RUN", 9)) && (!turn || forced_item >= 0 || (tp(4, "P_RT", 0) > 0 && turn_held <= tp(4, "P_RT", 0)))) || (fastturn && turn), KEY_RSHIFT);
 }
 
 static int floor_clear(double ax, double ay, double bx, double by)
@@ -594,8 +606,18 @@ static int path_next(int from, int goal, double *tx, double *ty, int *steps)
     return 1;
 }
 
+static void refresh_items(void)
+{
+    // items fall when their floor lowers (donut pillar, lifts): keep the live height
+    for (int i = 0; i < nitems; i++) {
+        if (items[i].done) continue;
+        mobj_t *m = items[i].mo; int nz = FI(m->z);
+        if (abs(nz - items[i].z) > 24 && (m->flags & MF_SPECIAL)) { if (botlog) fprintf(botlog, "# item %d z %d -> %d\n", i, items[i].z, nz); items[i].z = nz; }
+    }
+}
 static void plan_goal(long tic)
 {
+    refresh_items();
     mobj_t *mo = players[consoleplayer].mo;
     rebuild();
     int start = cell_of(FI(mo->x), FI(mo->y)); int actual_start = start;
@@ -618,7 +640,7 @@ static void plan_goal(long tic)
           if (w && !why_done && tic >= atol(w)) { why_done = 1;
               for (int ps = 0; ps < 3; ps++) { pass_mode = ps ? 1 : 0; allow_drop = ps == 2; dijkstra(start);
                   for (int i = 0; i < nitems; i++) if (!items[i].done) {
-                      int c = best_cell_near_z(items[i].x, items[i].y, 30, items[i].z);
+                      int c = best_cell_item(items[i].x, items[i].y, items[i].z);
                       { int ic = cell_of(items[i].x, items[i].y); sector_t *isc = sector_at(items[i].x, items[i].y); if (ps == 0) fprintf(stderr, "whycell item %d ok=%d blk=%d flr=%d cmin=%d sec=%d f=%d c=%d solid=%d\n", i, okc[ic], blk[ic], flr[ic], cmin[ic], (int)(isc - sectors), FI(isc->floorheight), FI(isc->ceilingheight), solidc[ic]); }
                       fprintf(stderr, "why pass%d item %d type=%d at %d,%d z=%d cell=%d dist=%d\n", ps, i, items[i].type, items[i].x, items[i].y, items[i].z, c, c >= 0 ? dist[c] : -1); } } } }
         int got = 0;
@@ -800,6 +822,29 @@ static void bot_play(long tic)
             // in last cell: head for the goal point
             steer(tic, goal_kind == G_EXIT_WALK ? goal_fx : gcx, goal_kind == G_EXIT_WALK ? goal_fy : gcy, 0, 1);
         } else {
+            {   // standing on a raised pad and the path leads down: press the pad's own lift switch (SR 62)
+                sector_t *ps = mo->subsector->sector; int psi = (int)(ps - sectors);
+                if (goal_kind != G_NONE && !(goal_kind == G_USE && goal_idx == forced_line) && lift_s[psi] && tic > lift_cool
+                    && FI(ps->floorheight) - FI(lift_low[psi]) > 8 && FI(mo->z) >= FI(ps->floorheight) - 8 && path_tx_flr < FI(mo->z) - 24) {
+                    int tl = -1;
+                    for (int i = 0; i < numlines && i < 8192; i++) {
+                        if (lines[i].tag != ps->tag) continue;
+                        if (!lift_self[psi] && lines[i].special == 62 && lines[i].frontsector == ps) { tl = i; break; }
+                        if (lift_self[psi] && lines[i].special == 88 && (lines[i].frontsector == ps || lines[i].backsector == ps)) { tl = i; break; }
+                    }
+                    if (tl >= 0) {
+                        double fx, fy; int c = stand_cell_for_line(&lines[tl], &fx, &fy);
+                        if (c >= 0) {
+                            if (goal_kind == G_ITEM) { forced_item = goal_idx; forced_until = tic + 1500; }
+                            lift_cool = tic + 300; line_tried[tl] = 0;
+                            goal_kind = use_spec(lines[tl].special) ? G_USE : G_WALK; goal_idx = tl; goal_cell = c; goal_fx = fx; goal_fy = fy; walking = 0; use_count = 0;
+                            forced_line = tl; forced_lift = psi; forced_lift_f = ps->floorheight; goal_since = tic; next_plan = 0;
+                            if (botlog) fprintf(botlog, "# %ld on raised pad %d: pressing switch line %d\n", tic, psi, tl);
+                            return;
+                        }
+                    }
+                }
+            }
             if (goal_kind == G_ITEM && lift_ahead >= 0 && lift_ahead_d < 90 && !lift_self[lift_ahead] && tic > lift_cool
                 && sectors[lift_ahead].floorheight - lift_low[lift_ahead] > (8 << 16) && FI(sectors[lift_ahead].floorheight) > FI(mo->z) + 24) {
                 int tl = -1;

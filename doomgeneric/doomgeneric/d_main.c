@@ -166,6 +166,10 @@ extern  boolean setsizeneeded;
 extern  int             showMessages;
 void R_ExecuteSetViewSize (void);
 
+// Headless oracle: no rendering at all (DG_NORENDER). The platform logs the frame instead.
+int dg_norender = 0;
+void __attribute__((weak)) DG_NoRenderFrame(void) {}
+
 void D_Display (void)
 {
     static  boolean		viewactivestate = false;
@@ -181,6 +185,12 @@ void D_Display (void)
     boolean			done;
     boolean			wipe;
     boolean			redrawsbar;
+
+    if (dg_norender)
+    {
+        DG_NoRenderFrame();
+        return;
+    }
 
     if (nodrawers)
     	return;                    // for comparative timing / profiling

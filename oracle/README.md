@@ -52,3 +52,12 @@ under 25 s of C time each.
 
 ## Rust status
 `docs/ORACLE_FINDINGS.md`.
+
+## Fast authoring: `DG_NORENDER=1`
+The C headless build (and the `DG_BOT` autopilot build) skips all drawing and the per-frame screen hash when
+`DG_NORENDER` is set. Gameplay is bit-identical to a normal run (compare `DG_POS` tic by tic), but the state hash in
+`DG_TRACE` differs (the screen melt and other drawing consume `M_Random`, which is part of the hash), so never use
+it to generate or check `.sha256` files. Speed: `e1m2_clear` (26300 tics) takes 23.5 s normally and 0.14 s with
+`DG_NORENDER`; the E1M2 bot run drops from ~100 s to ~10 s with an identical recorded script. Replaying a recorded
+prefix is therefore as cheap as loading a savegame (use `DG_BOT_REPLAY`/`DG_BOT_FROM` to hand over to the bot at a
+tic); vanilla savegames are not exact anyway (they drop monster targets and the RNG index).
