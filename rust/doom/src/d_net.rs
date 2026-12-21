@@ -11,20 +11,20 @@ use crate::src::w_wad::{W_CheckNumForName};
 use crate::src::game::{GameState};
 fn PlayerQuitGame(g: &mut GameState, player_num: usize) {
     let exitmsg = ::std::format!("Player {} left the game", ((b'1' as u32).wrapping_add(player_num as u32) as u8) as char);
-    g.g_game.playeringame[player_num] = false_0 as boolean;
+    g.g_game.playeringame[player_num] = false;
     g.g_game.players[g.g_game.consoleplayer as usize].message = Some(crate::src::cstr::intern(&exitmsg));
-    if g.g_game.demorecording != 0 {
+    if g.g_game.demorecording {
         G_CheckDemoStatus(g);
     }
 }
 fn RunTic(g: &mut GameState, set: &ticcmd_set_t) {
     for i in 0..MAXPLAYERS as usize {
-        if g.g_game.demoplayback == 0 && g.g_game.playeringame[i] != 0 && set.ingame[i] == 0 {
+        if !g.g_game.demoplayback && g.g_game.playeringame[i] && !set.ingame[i] {
             PlayerQuitGame(g, i);
         }
     }
     g.d_net.netcmds.copy_from_slice(&set.cmds[..MAXPLAYERS as usize]);
-    if g.d_main.advancedemo != 0 {
+    if g.d_main.advancedemo {
         D_DoAdvanceDemo(g);
     }
     G_Ticker(g);
@@ -36,19 +36,19 @@ fn LoadGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     g.d_main.startmap = settings.map;
     g.d_main.startskill = settings.skill as skill_t;
     g.d_main.startloadgame = settings.loadgame;
-    g.g_game.lowres_turn = settings.lowres_turn as boolean;
-    g.d_main.nomonsters = settings.nomonsters as boolean;
-    g.d_main.fastparm = settings.fast_monsters as boolean;
-    g.d_main.respawnparm = settings.respawn_monsters as boolean;
+    g.g_game.lowres_turn = (settings.lowres_turn) != 0;
+    g.d_main.nomonsters = (settings.nomonsters) != 0;
+    g.d_main.fastparm = (settings.fast_monsters) != 0;
+    g.d_main.respawnparm = (settings.respawn_monsters) != 0;
     g.g_game.timelimit = settings.timelimit;
     g.g_game.consoleplayer = settings.consoleplayer;
-    if g.g_game.lowres_turn != 0 {
+    if g.g_game.lowres_turn {
         ::std::print!("NOTE: Turning resolution is reduced; this is probably because there is a client recording a Vanilla demo.\n");
     }
     i = 0_u32;
     while i < MAXPLAYERS as u32 {
         g.g_game.playeringame[i as usize] =
-            (i < settings.num_players as u32) as i32 as boolean;
+            i < settings.num_players as u32;
         i = i.wrapping_add(1);
     }
 }
@@ -102,7 +102,7 @@ pub fn D_ConnectNetGame(g: &mut GameState) {
     g.g_game.netgame = D_InitNetGame(g, &mut connect_data);
     if M_CheckParm(g, "-solo-net") > 0
     {
-        g.g_game.netgame = true_0 as boolean;
+        g.g_game.netgame = true;
     }
 }
 pub fn D_CheckNetGame(g: &mut GameState) {
@@ -126,8 +126,8 @@ pub fn D_CheckNetGame(g: &mut GameState) {
         consoleplayer: 0,
         player_classes: [0; 8],
     };
-    if g.g_game.netgame != 0 {
-        g.d_main.autostart = true_0 as boolean;
+    if g.g_game.netgame {
+        g.d_main.autostart = true;
     }
     { let li = g.d_net.doom_loop_interface; D_RegisterLoopCallbacks(g, li); };
     SaveGameSettings(g, &mut settings);

@@ -14,7 +14,7 @@ pub fn R_InstallSpriteLump(g: &mut GameState,
     lump: i32,
     frame: u32,
     mut rotation: u32,
-    flipped: boolean,
+    flipped: bool,
 ) {
     let mut r: i32 = 0;
     if frame >= 29_u32 || rotation > 8_u32 {
@@ -24,13 +24,13 @@ pub fn R_InstallSpriteLump(g: &mut GameState,
         g.r_things.maxframe = frame as i32;
     }
     if rotation == 0_u32 {
-        if g.r_things.sprtemp[frame as usize].rotate == false_0 as boolean {
+        if g.r_things.sprtemp[frame as usize].rotate == 0 {
             { let __a0 = &::std::format!("R_InitSprites: Sprite {} frame {} has multip rot=0 lump", g.r_things.spritename, ((('A' as i32 as u32).wrapping_add(frame)) as u8 as char)); I_Error(g, __a0); };
         }
-        if g.r_things.sprtemp[frame as usize].rotate == true_0 as boolean {
+        if g.r_things.sprtemp[frame as usize].rotate == 1 {
             { let __a0 = &::std::format!("R_InitSprites: Sprite {} frame {} has rotations and a rot=0 lump", g.r_things.spritename, ((('A' as i32 as u32).wrapping_add(frame)) as u8 as char)); I_Error(g, __a0); };
         }
-        g.r_things.sprtemp[frame as usize].rotate = false_0 as boolean;
+        g.r_things.sprtemp[frame as usize].rotate = 0;
         r = 0;
         while r < 8 {
             g.r_things.sprtemp[frame as usize].lump[r as usize] =
@@ -40,10 +40,10 @@ pub fn R_InstallSpriteLump(g: &mut GameState,
         }
         return;
     }
-    if g.r_things.sprtemp[frame as usize].rotate == false_0 as boolean {
+    if g.r_things.sprtemp[frame as usize].rotate == 0 {
         { let __a0 = &::std::format!("R_InitSprites: Sprite {} frame {} has rotations and a rot=0 lump", g.r_things.spritename, ((('A' as i32 as u32).wrapping_add(frame)) as u8 as char)); I_Error(g, __a0); };
     }
-    g.r_things.sprtemp[frame as usize].rotate = true_0 as boolean;
+    g.r_things.sprtemp[frame as usize].rotate = 1;
     rotation = rotation.wrapping_sub(1);
     if g.r_things.sprtemp[frame as usize].lump[rotation as usize] as i32
         != -1
@@ -72,7 +72,7 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
     i = 0;
     while i < g.r_things.numsprites {
         g.r_things.spritename = namelist[i as usize];
-        g.r_things.sprtemp = [spriteframe_t { rotate: boolean::MAX, lump: [-1; 8], flip: [0xff; 8] }; 29];
+        g.r_things.sprtemp = [spriteframe_t { rotate: u32::MAX, lump: [-1; 8], flip: [0xff; 8] }; 29];
         g.r_things.maxframe = -1;
         l = start + 1;
         while l < end {
@@ -87,7 +87,7 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
                 rotation = g.w_wad.lumps[l as usize].name[5 as usize]
                     as i32
                     - '0' as i32;
-                if g.doomstat.modifiedgame != 0 {
+                if g.doomstat.modifiedgame {
                     patched = { let __a0 = crate::src::cstr::name8(&g.w_wad.lumps[l as usize].name).to_string(); W_GetNumForName(g, &__a0) };
                 } else {
                     patched = l;
@@ -96,7 +96,7 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
                     patched,
                     frame as u32,
                     rotation as u32,
-                    false_0 as boolean,
+                    false,
                 );
                 if g.w_wad.lumps[l as usize].name[6 as usize] != 0 {
                     frame = g.w_wad.lumps[l as usize].name[6 as usize]
@@ -109,7 +109,7 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
                         l,
                         frame as u32,
                         rotation as u32,
-                        true_0 as boolean,
+                        true,
                     );
                 }
             }
@@ -246,7 +246,7 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
     let mut x2: i32 = 0;
     let mut lump: i32 = 0;
     let mut rot: u32 = 0;
-    let mut flip: boolean = 0;
+    let mut flip: bool = false;
     let mut index: i32 = 0;
     let vis: usize;
     let mut ang: angle_t = 0;
@@ -284,10 +284,10 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
             )
             >> 29;
         lump = sprframe.lump[rot as usize] as i32;
-        flip = sprframe.flip[rot as usize] as boolean;
+        flip = (sprframe.flip[rot as usize]) != 0;
     } else {
         lump = sprframe.lump[0] as i32;
-        flip = sprframe.flip[0] as boolean;
+        flip = (sprframe.flip[0]) != 0;
     }
     tx -= g.r_data.spriteoffset[lump as usize];
     x1 = (g.r_main.centerxfrac + FixedMul(tx, xscale) >> FRACBITS) as i32;
@@ -320,7 +320,7 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
         x2
     };
     iscale = FixedDiv(FRACUNIT, xscale);
-    if flip != 0 {
+    if flip {
         g.r_things.vissprites[vis].startfrac = (g.r_data.spritewidth[lump as usize]
             - 1) as fixed_t;
         g.r_things.vissprites[vis].xiscale = -iscale;
@@ -373,7 +373,7 @@ pub fn R_DrawPSprite(g: &mut GameState, psp_index: usize) {
     let mut x1: i32 = 0;
     let mut x2: i32 = 0;
     let mut lump: i32 = 0;
-    let mut flip: boolean = 0;
+    let mut flip: bool = false;
     let mut vis: vissprite_t = vissprite_s {
         x1: 0,
         x2: 0,
@@ -398,7 +398,7 @@ pub fn R_DrawPSprite(g: &mut GameState, psp_index: usize) {
     }
     let sprframe = sprdef.spriteframes[(psp.state.get(&g.info).frame & FF_FRAMEMASK) as usize];
     lump = sprframe.lump[0] as i32;
-    flip = sprframe.flip[0] as boolean;
+    flip = (sprframe.flip[0]) != 0;
     tx = (psp.sx - 160 * FRACUNIT) as fixed_t;
     tx -= g.r_data.spriteoffset[lump as usize];
     x1 = (g.r_main.centerxfrac + FixedMul(tx, g.r_things.pspritescale) >> FRACBITS) as i32;
@@ -426,7 +426,7 @@ pub fn R_DrawPSprite(g: &mut GameState, psp_index: usize) {
         x2
     };
     vis.scale = g.r_things.pspritescale << g.r_main.detailshift;
-    if flip != 0 {
+    if flip {
         vis.xiscale = -g.r_things.pspriteiscale;
         vis.startfrac = (g.r_data.spritewidth[lump as usize]
             - 1) as fixed_t;

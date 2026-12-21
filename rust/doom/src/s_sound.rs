@@ -13,12 +13,12 @@ pub fn S_Init(g: &mut GameState, sfxVolume_0: i32, musicVolume_0: i32) {
     S_SetSfxVolume(g, sfxVolume_0);
     S_SetMusicVolume(g, musicVolume_0);
     g.s_sound.channels = vec![channel_t { sfxinfo: None, origin: SoundOrigin::None, handle: 0 }; g.s_sound.snd_channels as usize];
-    g.s_sound.mus_paused = 0 as boolean;
+    g.s_sound.mus_paused = (0) != 0;
     for i in 1..NUMSFX as usize {
         g.sounds.S_sfx[i].usefulness = -1;
         g.sounds.S_sfx[i].lumpnum = -1;
     }
-    I_AtExit(g, S_Shutdown, true_0 as boolean);
+    I_AtExit(g, S_Shutdown, true);
 }
 pub fn S_Shutdown(g: &mut GameState) {
     I_ShutdownSound(g);
@@ -27,7 +27,7 @@ pub fn S_Shutdown(g: &mut GameState) {
 fn S_StopChannel(g: &mut GameState, cnum: i32) {
     let c = g.s_sound.channels[cnum as usize];
     if let Some(sfx) = c.sfxinfo {
-        if I_SoundIsPlaying(g, c.handle) != 0 {
+        if I_SoundIsPlaying(g, c.handle) {
             I_StopSound(g, c.handle);
         }
         g.sounds.S_sfx[sfx].usefulness -= 1;
@@ -44,7 +44,7 @@ pub fn S_Start(g: &mut GameState) {
         }
         cnum += 1;
     }
-    g.s_sound.mus_paused = 0 as boolean;
+    g.s_sound.mus_paused = (0) != 0;
     if g.doomstat.gamemode == commercial as i32 as u32 {
         mnum = mus_runnin as i32 + g.g_game.gamemap - 1;
     } else {
@@ -235,15 +235,15 @@ pub fn S_StartSound(g: &mut GameState, origin: SoundOrigin, sfx_id: i32) {
     g.s_sound.channels[cnum as usize].handle = h;
 }
 pub fn S_PauseSound(g: &mut GameState) {
-    if g.s_sound.mus_playing.is_some() && g.s_sound.mus_paused == 0 {
+    if g.s_sound.mus_playing.is_some() && !g.s_sound.mus_paused {
         I_PauseSong(g);
-        g.s_sound.mus_paused = true_0 as boolean;
+        g.s_sound.mus_paused = true;
     }
 }
 pub fn S_ResumeSound(g: &mut GameState) {
-    if g.s_sound.mus_playing.is_some() && g.s_sound.mus_paused != 0 {
+    if g.s_sound.mus_playing.is_some() && g.s_sound.mus_paused {
         I_ResumeSong(g);
-        g.s_sound.mus_paused = false_0 as boolean;
+        g.s_sound.mus_paused = false;
     }
 }
 pub fn S_UpdateSounds(g: &mut GameState, listener_ref: MobjRef) {
@@ -255,7 +255,7 @@ pub fn S_UpdateSounds(g: &mut GameState, listener_ref: MobjRef) {
             Some(s) => s,
             None => continue,
         };
-        if I_SoundIsPlaying(g, c.handle) != 0 {
+        if I_SoundIsPlaying(g, c.handle) {
             let mut volume = g.s_sound.snd_SfxVolume;
             let mut sep = NORM_SEP;
             if g.sounds.S_sfx[sfx].link.is_some() {
@@ -318,12 +318,12 @@ pub fn S_ChangeMusic(g: &mut GameState, mut musicnum: i32, looping: i32) {
     let data = W_LumpVec(g, lumpnum);
     let handle = I_RegisterSong(g, &data);
     g.sounds.S_music[music].handle = handle;
-    I_PlaySong(g, handle, looping as boolean);
+    I_PlaySong(g, handle, (looping) != 0);
     g.s_sound.mus_playing = Some(music);
 }
 pub fn S_StopMusic(g: &mut GameState) {
     if let Some(m) = g.s_sound.mus_playing {
-        if g.s_sound.mus_paused != 0 {
+        if g.s_sound.mus_paused {
             I_ResumeSong(g);
         }
         I_StopSong(g);
@@ -339,7 +339,7 @@ pub struct SSoundState {
     pub sfxVolume: i32,
     pub musicVolume: i32,
     pub snd_SfxVolume: i32,
-    pub mus_paused: boolean,
+    pub mus_paused: bool,
     pub mus_playing: Option<usize>,
     pub snd_channels: i32,
 }
@@ -350,7 +350,7 @@ impl SSoundState {
             sfxVolume: 8,
             musicVolume: 8,
             snd_SfxVolume: 0,
-            mus_paused: 0,
+            mus_paused: false,
             mus_playing: None,
             snd_channels: 8,
         }

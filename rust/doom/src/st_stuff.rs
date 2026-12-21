@@ -17,17 +17,17 @@ use crate::src::game::GameState;
 pub const AM_MSGENTERED: i32 = 1634559232;
 pub const AM_MSGEXITED: i32 = 1634564096;
 pub fn ST_refreshBackground(g: &mut GameState) {
-    if g.st_stuff.st_statusbaron != 0 {
+    if g.st_stuff.st_statusbaron {
         V_UseScreen(g, Screen::StBacking);
         { let __a2 = g.st_stuff.sbar; V_DrawPatch(g, ST_X, 0, __a2); };
-        if g.g_game.netgame != 0 {
+        if g.g_game.netgame {
             { let __a2 = g.st_stuff.faceback; V_DrawPatch(g, ST_FX, 0, __a2); };
         }
         V_RestoreBuffer(g);
         V_CopyRect(g, ST_X, 0, Screen::StBacking, ST_WIDTH, ST_HEIGHT, ST_X, ST_Y);
     }
 }
-pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
+pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
     let mut i: i32 = 0;
     if ev.type_0 == ev_keyup as i32 as u32
         && ev.data1 as u32 & 0xffff0000_u32
@@ -36,7 +36,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
         match ev.data1 {
             AM_MSGENTERED => {
                 g.st_stuff.st_gamestate = AutomapState;
-                g.st_stuff.st_firsttime = true_0 as boolean;
+                g.st_stuff.st_firsttime = true;
             }
             AM_MSGEXITED => {
                 g.st_stuff.st_gamestate = FirstPersonState;
@@ -46,7 +46,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     } else if ev.type_0
         == ev_keydown as i32 as u32
     {
-        if g.g_game.netgame == 0 && g.g_game.gameskill != sk_nightmare {
+        if !g.g_game.netgame && g.g_game.gameskill != sk_nightmare {
             if cht_CheckCheat(&mut g.st_stuff.cheat_god, ev.data2 as i8) != 0 {
                 g.g_game.players[g.st_stuff.plyr].cheats ^= CF_GODMODE as i32;
                 if g.g_game.players[g.st_stuff.plyr].cheats & CF_GODMODE as i32 != 0 {
@@ -65,7 +65,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 g.g_game.players[g.st_stuff.plyr].armortype = deh_idfa_armor_class;
                 i = 0;
                 while i < NUMWEAPONS as i32 {
-                    g.g_game.players[g.st_stuff.plyr].weaponowned[i as usize] = true_0 as boolean;
+                    g.g_game.players[g.st_stuff.plyr].weaponowned[i as usize] = true;
                     i += 1;
                 }
                 i = 0;
@@ -79,7 +79,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 g.g_game.players[g.st_stuff.plyr].armortype = deh_idkfa_armor_class;
                 i = 0;
                 while i < NUMWEAPONS as i32 {
-                    g.g_game.players[g.st_stuff.plyr].weaponowned[i as usize] = true_0 as boolean;
+                    g.g_game.players[g.st_stuff.plyr].weaponowned[i as usize] = true;
                     i += 1;
                 }
                 i = 0;
@@ -89,7 +89,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 }
                 i = 0;
                 while i < NUMCARDS as i32 {
-                    g.g_game.players[g.st_stuff.plyr].cards[i as usize] = true_0 as boolean;
+                    g.g_game.players[g.st_stuff.plyr].cards[i as usize] = true;
                     i += 1;
                 }
                 g.g_game.players[g.st_stuff.plyr].message = Some("Very Happy Ammo Added");
@@ -201,7 +201,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             } else if cht_CheckCheat(&mut g.st_stuff.cheat_choppers, ev.data2 as i8)
                 != 0
             {
-                g.g_game.players[g.st_stuff.plyr].weaponowned[wp_chainsaw as i32 as usize] = true_0 as boolean;
+                g.g_game.players[g.st_stuff.plyr].weaponowned[wp_chainsaw as i32 as usize] = true;
                 g.g_game.players[g.st_stuff.plyr].powers[pw_invulnerability as i32 as usize] = true_0;
                 g.g_game.players[g.st_stuff.plyr].message = Some("... doesn't suck - GM");
             } else if cht_CheckCheat(&mut g.st_stuff.cheat_mypos, ev.data2 as i8) != 0
@@ -210,7 +210,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 g.g_game.players[g.st_stuff.plyr].message = Some(crate::src::cstr::intern(&buf_0));
             }
         }
-        if g.g_game.netgame == 0
+        if !g.g_game.netgame
             && cht_CheckCheat(&mut g.st_stuff.cheat_clev, ev.data2 as i8) != 0
         {
             let mut buf_1: [u8; 3] = [0; 3];
@@ -235,40 +235,40 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 epsd = 1;
             }
             if epsd < 1 {
-                return false_0 as boolean;
+                return false;
             }
             if map < 1 {
-                return false_0 as boolean;
+                return false;
             }
             if g.doomstat.gamemode
                 == retail as i32 as u32
                 && (epsd > 4 || map > 9)
             {
-                return false_0 as boolean;
+                return false;
             }
             if g.doomstat.gamemode
                 == registered as i32 as u32
                 && (epsd > 3 || map > 9)
             {
-                return false_0 as boolean;
+                return false;
             }
             if g.doomstat.gamemode
                 == shareware as i32 as u32
                 && (epsd > 1 || map > 9)
             {
-                return false_0 as boolean;
+                return false;
             }
             if g.doomstat.gamemode
                 == commercial as i32 as u32
                 && (epsd > 1 || map > 40)
             {
-                return false_0 as boolean;
+                return false;
             }
             g.g_game.players[g.st_stuff.plyr].message = Some("Changing Level...");
             { let __a0 = g.g_game.gameskill; G_DeferedInitNew(g, __a0, epsd, map); };
         }
     }
-    return false_0 as boolean;
+    return false;
 }
 pub fn ST_calcPainOffset(g: &mut GameState) -> i32 {
     let mut health: i32 = 0;
@@ -288,7 +288,7 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
     let mut i: i32 = 0;
     let mut badguyangle: angle_t = 0;
     let mut diffang: angle_t = 0;
-    let mut doevilgrin: boolean = 0;
+    let mut doevilgrin: bool = false;
     if g.st_stuff.priority < 10 {
         if g.g_game.players[g.st_stuff.plyr].health == 0 {
             g.st_stuff.priority = 9;
@@ -298,16 +298,16 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
     }
     if g.st_stuff.priority < 9 {
         if g.g_game.players[g.st_stuff.plyr].bonuscount != 0 {
-            doevilgrin = false_0 as boolean;
+            doevilgrin = false;
             i = 0;
             while i < NUMWEAPONS as i32 {
                 if g.st_stuff.oldweaponsowned[i as usize] != g.g_game.players[g.st_stuff.plyr].weaponowned[i as usize] {
-                    doevilgrin = true_0 as boolean;
+                    doevilgrin = true;
                     g.st_stuff.oldweaponsowned[i as usize] = g.g_game.players[g.st_stuff.plyr].weaponowned[i as usize];
                 }
                 i += 1;
             }
-            if doevilgrin != 0 {
+            if doevilgrin {
                 g.st_stuff.priority = 8;
                 g.st_stuff.st_facecount = ST_EVILGRINCOUNT;
                 g.st_stuff.st_faceindex = ST_calcPainOffset(g) + ST_EVILGRINOFFSET;
@@ -396,20 +396,20 @@ pub fn ST_updateWidgets(g: &mut GameState) {
     g.st_stuff.w_ready.data = g.g_game.players[g.st_stuff.plyr].readyweapon as i32;
     i = 0;
     while i < 3 {
-        g.st_stuff.keyboxes[i as usize] = if g.g_game.players[g.st_stuff.plyr].cards[i as usize] != 0 {
+        g.st_stuff.keyboxes[i as usize] = if g.g_game.players[g.st_stuff.plyr].cards[i as usize] {
             i
         } else {
             -1
         };
-        if g.g_game.players[g.st_stuff.plyr].cards[(i + 3) as usize] != 0 {
+        if g.g_game.players[g.st_stuff.plyr].cards[(i + 3) as usize] {
             g.st_stuff.keyboxes[i as usize] = i + 3;
         }
         i += 1;
     }
     ST_updateFaceWidget(g);
-    g.st_stuff.st_notdeathmatch = (g.g_game.deathmatch == 0) as i32 as boolean;
-    g.st_stuff.st_armson = (g.st_stuff.st_statusbaron != 0 && g.g_game.deathmatch == 0) as i32 as boolean;
-    g.st_stuff.st_fragson = (g.g_game.deathmatch != 0 && g.st_stuff.st_statusbaron != 0) as i32 as boolean;
+    g.st_stuff.st_notdeathmatch = g.g_game.deathmatch == 0;
+    g.st_stuff.st_armson = g.st_stuff.st_statusbaron && g.g_game.deathmatch == 0;
+    g.st_stuff.st_fragson = g.g_game.deathmatch != 0 && g.st_stuff.st_statusbaron;
     g.st_stuff.st_fragscount = 0;
     i = 0;
     while i < MAXPLAYERS {
@@ -479,10 +479,10 @@ pub fn ST_doPaletteStuff(g: &mut GameState) {
         I_SetPaletteBytes(g, &all[at..at + 768]);
     }
 }
-pub fn ST_drawWidgets(g: &mut GameState, refresh: boolean) {
+pub fn ST_drawWidgets(g: &mut GameState, refresh: bool) {
     let _i: i32 = 0;
-    g.st_stuff.st_armson = (g.st_stuff.st_statusbaron != 0 && g.g_game.deathmatch == 0) as i32 as boolean;
-    g.st_stuff.st_fragson = (g.g_game.deathmatch != 0 && g.st_stuff.st_statusbaron != 0) as i32 as boolean;
+    g.st_stuff.st_armson = g.st_stuff.st_statusbaron && g.g_game.deathmatch == 0;
+    g.st_stuff.st_fragson = g.g_game.deathmatch != 0 && g.st_stuff.st_statusbaron;
     macro_rules! upd {
         ($f:ident, $($place:tt)+) => {{
             let w = g.st_stuff.$($place)+;
@@ -510,18 +510,18 @@ pub fn ST_drawWidgets(g: &mut GameState, refresh: boolean) {
     upd!(STlib_updateNum, w_frags);
 }
 pub fn ST_doRefresh(g: &mut GameState) {
-    g.st_stuff.st_firsttime = false_0 as boolean;
+    g.st_stuff.st_firsttime = false;
     ST_refreshBackground(g);
-    ST_drawWidgets(g, true_0 as boolean);
+    ST_drawWidgets(g, true);
 }
 pub fn ST_diffDraw(g: &mut GameState) {
-    ST_drawWidgets(g, false_0 as boolean);
+    ST_drawWidgets(g, false);
 }
-pub fn ST_Drawer(g: &mut GameState, fullscreen: boolean, refresh: boolean) {
-    g.st_stuff.st_statusbaron = (fullscreen == 0 || g.am_map.automapactive != 0) as i32 as boolean;
-    g.st_stuff.st_firsttime = (g.st_stuff.st_firsttime != 0 || refresh != 0) as i32 as boolean;
+pub fn ST_Drawer(g: &mut GameState, fullscreen: bool, refresh: bool) {
+    g.st_stuff.st_statusbaron = !fullscreen || g.am_map.automapactive;
+    g.st_stuff.st_firsttime = g.st_stuff.st_firsttime || refresh;
     ST_doPaletteStuff(g);
-    if g.st_stuff.st_firsttime != 0 {
+    if g.st_stuff.st_firsttime {
         ST_doRefresh(g);
     } else {
         ST_diffDraw(g);
@@ -599,15 +599,15 @@ pub fn ST_loadData(g: &mut GameState) {
 }
 pub fn ST_initData(g: &mut GameState) {
     let mut i: i32 = 0;
-    g.st_stuff.st_firsttime = true_0 as boolean;
+    g.st_stuff.st_firsttime = true;
     g.st_stuff.plyr = (g.g_game.consoleplayer) as usize;
     g.st_stuff.st_clock = 0_u32;
     g.st_stuff.st_chatstate = StartChatState;
     g.st_stuff.st_gamestate = FirstPersonState;
-    g.st_stuff.st_statusbaron = true_0 as boolean;
-    g.st_stuff.st_chat = false_0 as boolean;
+    g.st_stuff.st_statusbaron = true;
+    g.st_stuff.st_chat = false;
     g.st_stuff.st_oldchat = g.st_stuff.st_chat;
-    g.st_stuff.st_cursoron = false_0 as boolean;
+    g.st_stuff.st_cursoron = false;
     g.st_stuff.st_faceindex = 0;
     g.st_stuff.st_palette = -1;
     g.st_stuff.st_oldhealth = -1;
@@ -660,19 +660,19 @@ pub fn ST_createWidgets(g: &mut GameState) {
     }
 }
 pub fn ST_Start(g: &mut GameState) {
-    if g.st_stuff.st_stopped == 0 {
+    if !g.st_stuff.st_stopped {
         ST_Stop(g);
     }
     ST_initData(g);
     ST_createWidgets(g);
-    g.st_stuff.st_stopped = false_0 as boolean;
+    g.st_stuff.st_stopped = false;
 }
 pub fn ST_Stop(g: &mut GameState) {
-    if g.st_stuff.st_stopped != 0 {
+    if g.st_stuff.st_stopped {
         return;
     }
     { let lump = g.st_stuff.lu_palette; let __a0 = W_LumpVec(g, lump); I_SetPaletteBytes(g, &__a0); };
-    g.st_stuff.st_stopped = true_0 as boolean;
+    g.st_stuff.st_stopped = true;
 }
 pub fn ST_Init(g: &mut GameState) {
     ST_loadData(g);
@@ -835,19 +835,19 @@ pub struct StStuffState {
     pub lastcalc: i32,
     pub st_backing_screen: Vec<u8>,
     pub plyr: usize,
-    pub st_firsttime: boolean,
+    pub st_firsttime: bool,
     pub lu_palette: i32,
     pub st_clock: u32,
     pub st_msgcounter: i32,
     pub st_chatstate: st_chatstateenum_t,
     pub st_gamestate: st_stateenum_t,
-    pub st_statusbaron: boolean,
-    pub st_chat: boolean,
-    pub st_oldchat: boolean,
-    pub st_cursoron: boolean,
-    pub st_notdeathmatch: boolean,
-    pub st_armson: boolean,
-    pub st_fragson: boolean,
+    pub st_statusbaron: bool,
+    pub st_chat: bool,
+    pub st_oldchat: bool,
+    pub st_cursoron: bool,
+    pub st_notdeathmatch: bool,
+    pub st_armson: bool,
+    pub st_fragson: bool,
     pub sbar: PatchH,
     pub tallnum: [PatchH; 10],
     pub tallpercent: PatchH,
@@ -869,7 +869,7 @@ pub struct StStuffState {
     pub w_maxammo: [st_number_t; 4],
     pub st_fragscount: i32,
     pub st_oldhealth: i32,
-    pub oldweaponsowned: [boolean; 9],
+    pub oldweaponsowned: [bool; 9],
     pub st_facecount: i32,
     pub st_faceindex: i32,
     pub keyboxes: [i32; 3],
@@ -885,7 +885,7 @@ pub struct StStuffState {
     pub cheat_clev: cheatseq_t,
     pub cheat_mypos: cheatseq_t,
     pub st_palette: i32,
-    pub st_stopped: boolean,
+    pub st_stopped: bool,
 }
 const ST_EMPTY_MULTI: st_multicon_t = st_multicon_t::new();
 const ST_EMPTY_NUM: st_number_t = st_number_t::new();
@@ -899,19 +899,19 @@ impl StStuffState {
             lastcalc: 0,
             st_backing_screen: Vec::new(),
             plyr: 0,
-            st_firsttime: 0,
+            st_firsttime: false,
             lu_palette: 0,
             st_clock: 0,
             st_msgcounter: 0,
             st_chatstate: StartChatState,
             st_gamestate: AutomapState,
-            st_statusbaron: 0,
-            st_chat: 0,
-            st_oldchat: 0,
-            st_cursoron: 0,
-            st_notdeathmatch: 0,
-            st_armson: 0,
-            st_fragson: 0,
+            st_statusbaron: false,
+            st_chat: false,
+            st_oldchat: false,
+            st_cursoron: false,
+            st_notdeathmatch: false,
+            st_armson: false,
+            st_fragson: false,
             sbar: PatchH::NONE,
             tallnum: [PatchH::NONE; 10],
             tallpercent: PatchH::NONE,
@@ -933,7 +933,7 @@ impl StStuffState {
             w_maxammo: [ST_EMPTY_NUM; 4],
             st_fragscount: 0,
             st_oldhealth: -1,
-            oldweaponsowned: [0; 9],
+            oldweaponsowned: [false; 9],
             st_facecount: 0,
             st_faceindex: 0,
             keyboxes: [0; 3],
@@ -1019,7 +1019,7 @@ impl StStuffState {
     parameter_buf: [0; 5],
 },
             st_palette: 0,
-            st_stopped: true_0 as boolean,
+            st_stopped: true,
         }
     }
 }

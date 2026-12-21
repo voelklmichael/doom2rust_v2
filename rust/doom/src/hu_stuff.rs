@@ -21,19 +21,19 @@ pub fn HU_Init(g: &mut GameState) {
     }
 }
 pub fn HU_Stop(g: &mut GameState) {
-    g.hu_stuff.headsupactive = false_0 as boolean;
+    g.hu_stuff.headsupactive = false;
 }
 pub fn HU_Start(g: &mut GameState) {
     let _i: i32 = 0;
     let mut s: &str = "";
-    if g.hu_stuff.headsupactive != 0 {
+    if g.hu_stuff.headsupactive {
         HU_Stop(g);
     }
     g.hu_stuff.plr = (g.g_game.consoleplayer) as usize;
-    g.hu_stuff.message_on = false_0 as boolean;
-    g.hu_stuff.message_dontfuckwithme = false_0 as boolean;
-    g.hu_stuff.message_nottobefuckedwith = false_0 as boolean;
-    g.hu_stuff.chat_on = false_0 as boolean;
+    g.hu_stuff.message_on = false;
+    g.hu_stuff.message_dontfuckwithme = false;
+    g.hu_stuff.message_nottobefuckedwith = false;
+    g.hu_stuff.chat_on = false;
     let font_h = patch_height(g, g.hu_stuff.hu_font[0]);
     HUlib_initSText(&mut g.hu_stuff.w_message, HU_MSGX, HU_MSGY, HU_MSGHEIGHT, font_h, HU_FONTSTART);
     HUlib_initTextLine(&mut g.hu_stuff.w_title, HU_TITLEX, 167 - font_h, HU_FONTSTART);
@@ -78,26 +78,26 @@ pub fn HU_Start(g: &mut GameState) {
     for i in 0..MAXPLAYERS as usize {
         HUlib_initIText(&mut g.hu_stuff.w_inputbuffer[i], 0, 0, 0);
     }
-    g.hu_stuff.headsupactive = true_0 as boolean;
+    g.hu_stuff.headsupactive = true;
 }
 pub fn HU_Drawer(g: &mut GameState) {
-    let msg_on = g.hu_stuff.message_on != 0;
-    let chat_on = g.hu_stuff.chat_on != 0;
+    let msg_on = g.hu_stuff.message_on;
+    let chat_on = g.hu_stuff.chat_on;
     let w = ::core::mem::take(&mut g.hu_stuff.w_message);
     HUlib_drawSText(g, &w, msg_on);
     g.hu_stuff.w_message = w;
     let w = ::core::mem::take(&mut g.hu_stuff.w_chat);
     HUlib_drawIText(g, &w, chat_on);
     g.hu_stuff.w_chat = w;
-    if g.am_map.automapactive != 0 {
+    if g.am_map.automapactive {
         let w = ::core::mem::take(&mut g.hu_stuff.w_title);
-        HUlib_drawTextLine(g, &w, false_0 as boolean);
+        HUlib_drawTextLine(g, &w, false);
         g.hu_stuff.w_title = w;
     }
 }
 pub fn HU_Erase(g: &mut GameState) {
-    let msg_on = g.hu_stuff.message_on != 0;
-    let chat_on = g.hu_stuff.chat_on != 0;
+    let msg_on = g.hu_stuff.message_on;
+    let chat_on = g.hu_stuff.chat_on;
     let mut w = ::core::mem::take(&mut g.hu_stuff.w_message);
     HUlib_eraseSText(g, &mut w, msg_on);
     g.hu_stuff.w_message = w;
@@ -116,12 +116,12 @@ pub fn HU_Ticker(g: &mut GameState) {
         g.hu_stuff.message_counter -= 1;
         g.hu_stuff.message_counter == 0
     } {
-        g.hu_stuff.message_on = false_0 as boolean;
-        g.hu_stuff.message_nottobefuckedwith = false_0 as boolean;
+        g.hu_stuff.message_on = false;
+        g.hu_stuff.message_nottobefuckedwith = false;
     }
-    if g.m_menu.showMessages != 0 || g.hu_stuff.message_dontfuckwithme != 0 {
-        if g.g_game.players[g.hu_stuff.plr].message.is_some() && g.hu_stuff.message_nottobefuckedwith == 0
-            || g.g_game.players[g.hu_stuff.plr].message.is_some() && g.hu_stuff.message_dontfuckwithme != 0
+    if g.m_menu.showMessages != 0 || g.hu_stuff.message_dontfuckwithme {
+        if g.g_game.players[g.hu_stuff.plr].message.is_some() && !g.hu_stuff.message_nottobefuckedwith
+            || g.g_game.players[g.hu_stuff.plr].message.is_some() && g.hu_stuff.message_dontfuckwithme
         {
             HUlib_addMessageToSText(
                 &mut g.hu_stuff.w_message,
@@ -129,16 +129,16 @@ pub fn HU_Ticker(g: &mut GameState) {
                 g.g_game.players[g.hu_stuff.plr].message.unwrap_or(""),
             );
             g.g_game.players[g.hu_stuff.plr].message = None;
-            g.hu_stuff.message_on = true_0 as boolean;
+            g.hu_stuff.message_on = true;
             g.hu_stuff.message_counter = HU_MSGTIMEOUT;
             g.hu_stuff.message_nottobefuckedwith = g.hu_stuff.message_dontfuckwithme;
-            g.hu_stuff.message_dontfuckwithme = 0 as boolean;
+            g.hu_stuff.message_dontfuckwithme = (0) != 0;
         }
     }
-    if g.g_game.netgame != 0 {
+    if g.g_game.netgame {
         i = 0;
         while i < MAXPLAYERS {
-            if !(g.g_game.playeringame[i as usize] == 0) {
+            if !(!g.g_game.playeringame[i as usize]) {
                 if i != g.g_game.consoleplayer && {
                     c = g.g_game.players[i as usize].cmd.chatchar as i8;
                     c as i32 != 0
@@ -161,8 +161,8 @@ pub fn HU_Ticker(g: &mut GameState) {
                                     Some(g.hu_stuff.player_names[i as usize]),
                                     &::std::string::String::from_utf8_lossy(&g.hu_stuff.w_inputbuffer[i as usize].l.l).into_owned(),
                                 );
-                                g.hu_stuff.message_nottobefuckedwith = true_0 as boolean;
-                                g.hu_stuff.message_on = true_0 as boolean;
+                                g.hu_stuff.message_nottobefuckedwith = true;
+                                g.hu_stuff.message_on = true;
                                 g.hu_stuff.message_counter = HU_MSGTIMEOUT;
                                 if g.doomstat.gamemode
                                     == commercial as i32 as u32
@@ -202,47 +202,45 @@ pub fn HU_dequeueChatChar(g: &mut GameState) -> i8 {
     }
     return c;
 }
-pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> boolean {
-    let mut eatkey: boolean = false_0 as boolean;
+pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
+    let mut eatkey: bool = false;
     let mut c: u8 = 0;
     let mut i: i32 = 0;
     let mut numplayers: i32 = 0;
     numplayers = 0;
     i = 0;
     while i < MAXPLAYERS {
-        numplayers = (numplayers as boolean).wrapping_add(g.g_game.playeringame[i as usize])
-            as i32;
+        numplayers = numplayers.wrapping_add(g.g_game.playeringame[i as usize] as i32);
         i += 1;
     }
     if ev.data1 == KEY_RSHIFT {
-        return false_0 as boolean;
+        return false;
     } else if ev.data1 == KEY_RALT || ev.data1 == KEY_LALT {
-        g.hu_stuff.altdown = (ev.type_0
-            == ev_keydown as i32 as u32)
-            as i32 as boolean;
-        return false_0 as boolean;
+        g.hu_stuff.altdown = ev.type_0
+            == ev_keydown as i32 as u32;
+        return false;
     }
     if ev.type_0
         != ev_keydown as i32 as u32
     {
-        return false_0 as boolean;
+        return false;
     }
-    if g.hu_stuff.chat_on == 0 {
+    if !g.hu_stuff.chat_on {
         if ev.data1 == g.m_controls.key_message_refresh {
-            g.hu_stuff.message_on = true_0 as boolean;
+            g.hu_stuff.message_on = true;
             g.hu_stuff.message_counter = HU_MSGTIMEOUT;
-            eatkey = true_0 as boolean;
-        } else if g.g_game.netgame != 0 && ev.data2 == g.m_controls.key_multi_msg {
-            g.hu_stuff.chat_on = true_0 as boolean;
+            eatkey = true;
+        } else if g.g_game.netgame && ev.data2 == g.m_controls.key_multi_msg {
+            g.hu_stuff.chat_on = true;
             eatkey = g.hu_stuff.chat_on;
             HUlib_resetIText(&mut g.hu_stuff.w_chat);
             HU_queueChatChar(g, HU_BROADCAST as i8);
-        } else if g.g_game.netgame != 0 && numplayers > 2 {
+        } else if g.g_game.netgame && numplayers > 2 {
             i = 0;
             while i < MAXPLAYERS {
                 if ev.data2 == g.m_controls.key_multi_msgplayer[i as usize] {
-                    if g.g_game.playeringame[i as usize] != 0 && i != g.g_game.consoleplayer {
-                        g.hu_stuff.chat_on = true_0 as boolean;
+                    if g.g_game.playeringame[i as usize] && i != g.g_game.consoleplayer {
+                        g.hu_stuff.chat_on = true;
                         eatkey = g.hu_stuff.chat_on;
                         HUlib_resetIText(&mut g.hu_stuff.w_chat);
                         HU_queueChatChar(g, (i + 1) as i8);
@@ -265,10 +263,10 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 i += 1;
             }
         }
-    } else if g.hu_stuff.altdown != 0 {
+    } else if g.hu_stuff.altdown {
         c = (ev.data1 - '0' as i32) as u8;
         if c as i32 > 9 {
-            return false_0 as boolean;
+            return false;
         }
         let macromessage = g.hu_stuff.chat_macros[c as usize];
         HU_queueChatChar(g, KEY_ENTER as i8);
@@ -276,25 +274,25 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             HU_queueChatChar(g, b as i8);
         }
         HU_queueChatChar(g, KEY_ENTER as i8);
-        g.hu_stuff.chat_on = false_0 as boolean;
+        g.hu_stuff.chat_on = false;
         let m = g.hu_stuff.chat_macros[c as usize];
         g.g_game.players[g.hu_stuff.plr].message = Some(crate::src::cstr::intern(crate::src::cstr::trunc(m, 80)));
-        eatkey = true_0 as boolean;
+        eatkey = true;
     } else {
         c = ev.data2 as u8;
         eatkey = HUlib_keyInIText(&mut g.hu_stuff.w_chat, c);
-        if eatkey != 0 {
+        if eatkey {
             HU_queueChatChar(g, c as i8);
         }
         if c as i32 == KEY_ENTER {
-            g.hu_stuff.chat_on = false_0 as boolean;
+            g.hu_stuff.chat_on = false;
             if !g.hu_stuff.w_chat.l.l.is_empty() {
                 let typed = ::std::string::String::from_utf8_lossy(&g.hu_stuff.w_chat.l.l).into_owned();
                 let typed = typed.as_str();
                 g.g_game.players[g.hu_stuff.plr].message = Some(crate::src::cstr::intern(crate::src::cstr::trunc(typed, 80)));
             }
         } else if c as i32 == KEY_ESCAPE {
-            g.hu_stuff.chat_on = false_0 as boolean;
+            g.hu_stuff.chat_on = false;
         }
     }
     return eatkey;
@@ -302,23 +300,23 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> boolean {
 
 pub struct HuStuffState {
     pub num_nobrainers: i32,
-    pub altdown: boolean,
+    pub altdown: bool,
     pub chat_macros: [&'static str; 10],
     pub player_names: [&'static str; 4],
     pub chat_char: i8,
     pub plr: usize,
     pub hu_font: [PatchH; 63],
     pub w_title: hu_textline_t,
-    pub chat_on: boolean,
+    pub chat_on: bool,
     pub w_chat: hu_itext_t,
     pub chat_dest: [i8; 4],
     pub w_inputbuffer: [hu_itext_t; 4],
-    pub message_on: boolean,
-    pub message_dontfuckwithme: boolean,
-    pub message_nottobefuckedwith: boolean,
+    pub message_on: bool,
+    pub message_dontfuckwithme: bool,
+    pub message_nottobefuckedwith: bool,
     pub w_message: hu_stext_t,
     pub message_counter: i32,
-    pub headsupactive: boolean,
+    pub headsupactive: bool,
     pub mapnames: [&'static str; 45],
     pub mapnames_commercial: [&'static str; 96],
     pub chatchars: [i8; 128],
@@ -330,7 +328,7 @@ impl HuStuffState {
     pub const fn new() -> Self {
         Self {
             num_nobrainers: 0,
-            altdown: false_0 as boolean,
+            altdown: false,
             chat_macros: [
     HUSTR_CHATMACRO0,
     HUSTR_CHATMACRO1,
@@ -353,16 +351,16 @@ impl HuStuffState {
             plr: 0,
             hu_font: [PatchH::NONE; 63],
             w_title: hu_textline_t::new(),
-            chat_on: 0,
+            chat_on: false,
             w_chat: hu_itext_t::new(),
             chat_dest: [0; 4],
             w_inputbuffer: [HU_EMPTY_ITEXT; 4],
-            message_on: 0,
-            message_dontfuckwithme: 0,
-            message_nottobefuckedwith: 0,
+            message_on: false,
+            message_dontfuckwithme: false,
+            message_nottobefuckedwith: false,
             w_message: hu_stext_t::new(),
             message_counter: 0,
-            headsupactive: false_0 as boolean,
+            headsupactive: false,
             mapnames: [
     HUSTR_E1M1,
     HUSTR_E1M2,

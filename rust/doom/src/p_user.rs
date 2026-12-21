@@ -25,7 +25,7 @@ pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
     if player.get(&g.g_game).bob > MAXBOB {
         player.get_mut(&mut g.g_game).bob = MAXBOB as fixed_t;
     }
-    if player.get(&g.g_game).cheats & CF_NOMOMENTUM as i32 != 0 || g.p_user.onground == 0 {
+    if player.get(&g.g_game).cheats & CF_NOMOMENTUM as i32 != 0 || !g.p_user.onground {
         player.get_mut(&mut g.g_game).viewz = (g.p_tick.mobj(player.get(&g.g_game).mo).z + VIEWHEIGHT) as fixed_t;
         if player.get(&g.g_game).viewz
             > g.p_tick.mobj(player.get(&g.g_game).mo).ceilingz - 4 * FRACUNIT
@@ -71,15 +71,15 @@ pub fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
     g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle.wrapping_add(
         ((player.get(&g.g_game).cmd.angleturn as i32) << 16) as angle_t,
     );
-    g.p_user.onground = (g.p_tick.mobj(player.get(&g.g_game).mo).z <= g.p_tick.mobj(player.get(&g.g_game).mo).floorz) as i32 as boolean;
-    if player.get(&g.g_game).cmd.forwardmove as i32 != 0 && g.p_user.onground != 0 {
+    g.p_user.onground = g.p_tick.mobj(player.get(&g.g_game).mo).z <= g.p_tick.mobj(player.get(&g.g_game).mo).floorz;
+    if player.get(&g.g_game).cmd.forwardmove as i32 != 0 && g.p_user.onground {
         P_Thrust(g, 
             player,
             g.p_tick.mobj(player.get(&g.g_game).mo).angle,
             player.get(&g.g_game).cmd.forwardmove as fixed_t * 2048 as fixed_t,
         );
     }
-    if player.get(&g.g_game).cmd.sidemove as i32 != 0 && g.p_user.onground != 0 {
+    if player.get(&g.g_game).cmd.sidemove as i32 != 0 && g.p_user.onground {
         P_Thrust(g, 
             player,
             g.p_tick.mobj(player.get(&g.g_game).mo).angle.wrapping_sub(ANG90 as angle_t),
@@ -103,7 +103,7 @@ pub fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
         player.get_mut(&mut g.g_game).viewheight = (6 * FRACUNIT) as fixed_t;
     }
     player.get_mut(&mut g.g_game).deltaviewheight = 0 as fixed_t;
-    g.p_user.onground = (g.p_tick.mobj(player.get(&g.g_game).mo).z <= g.p_tick.mobj(player.get(&g.g_game).mo).floorz) as i32 as boolean;
+    g.p_user.onground = g.p_tick.mobj(player.get(&g.g_game).mo).z <= g.p_tick.mobj(player.get(&g.g_game).mo).floorz;
     P_CalcHeight(g, player);
     if !!g.p_tick.alive(player.get(&g.g_game).attacker) && player.get(&g.g_game).attacker.ptr(&g.p_tick) != player.get(&g.g_game).mo.ptr(&g.p_tick) {
         angle = R_PointToAngle2(g, 
@@ -166,7 +166,7 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
         newweapon = ((player.get(&g.g_game).cmd.buttons as i32 & BT_WEAPONMASK as i32)
             >> BT_WEAPONSHIFT as i32) as weapontype_t;
         if newweapon as u32 == wp_fist as i32 as u32
-            && player.get(&g.g_game).weaponowned[wp_chainsaw as i32 as usize] != 0
+            && player.get(&g.g_game).weaponowned[wp_chainsaw as i32 as usize]
             && !(player.get(&g.g_game).readyweapon
                 == wp_chainsaw as i32 as u32
                 && player.get(&g.g_game).powers[pw_strength as i32 as usize] != 0)
@@ -177,13 +177,13 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
             == commercial as i32 as u32
             && newweapon as u32
                 == wp_shotgun as i32 as u32
-            && player.get(&g.g_game).weaponowned[wp_supershotgun as i32 as usize] != 0
+            && player.get(&g.g_game).weaponowned[wp_supershotgun as i32 as usize]
             && player.get(&g.g_game).readyweapon
                 != wp_supershotgun as i32 as u32
         {
             newweapon = wp_supershotgun;
         }
-        if player.get(&g.g_game).weaponowned[newweapon as usize] != 0
+        if player.get(&g.g_game).weaponowned[newweapon as usize]
             && newweapon as u32 != player.get(&g.g_game).readyweapon
         {
             if newweapon as u32
@@ -258,12 +258,12 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
 }
 
 pub struct PUserState {
-    pub onground: boolean,
+    pub onground: bool,
 }
 impl PUserState {
     pub const fn new() -> Self {
         Self {
-            onground: 0,
+            onground: false,
         }
     }
 }

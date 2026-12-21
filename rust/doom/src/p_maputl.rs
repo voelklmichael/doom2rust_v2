@@ -254,8 +254,8 @@ pub fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
 pub fn P_BlockLinesIterator(g: &mut GameState, 
     x: i32,
     y: i32,
-    func: Option<fn(&mut GameState, LineRef) -> boolean>,
-) -> boolean {
+    func: Option<fn(&mut GameState, LineRef) -> bool>,
+) -> bool {
     let mut offset: i32 = 0;
     let mut ld: LineRef = LineRef::NONE;
     if x < 0
@@ -263,7 +263,7 @@ pub fn P_BlockLinesIterator(g: &mut GameState,
         || x >= g.p_setup.bmapwidth
         || y >= g.p_setup.bmapheight
     {
-        return true_0 as boolean;
+        return true;
     }
     offset = y * g.p_setup.bmapwidth + x;
     offset = g.p_setup.blockmaplump.get(4 + offset as usize).copied().unwrap_or(-1) as i32;
@@ -272,37 +272,37 @@ pub fn P_BlockLinesIterator(g: &mut GameState,
         ld = LineRef(((g.p_setup.blockmaplump[list]) as usize) as i64);
         if !(ld.get(&g.p_setup).validcount == g.r_main.validcount) {
             ld.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
-            if func.expect("non-null function pointer")(g, ld) == 0 {
-                return false_0 as boolean;
+            if !func.expect("non-null function pointer")(g, ld) {
+                return false;
             }
         }
         list += 1;
     }
-    return true_0 as boolean;
+    return true;
 }
 pub fn P_BlockThingsIterator(g: &mut GameState, 
     x: i32,
     y: i32,
-    func: Option<fn(&mut GameState, MobjRef) -> boolean>,
-) -> boolean {
+    func: Option<fn(&mut GameState, MobjRef) -> bool>,
+) -> bool {
     let mut mobj: MobjRef = MobjRef::NONE;
     if x < 0
         || y < 0
         || x >= g.p_setup.bmapwidth
         || y >= g.p_setup.bmapheight
     {
-        return true_0 as boolean;
+        return true;
     }
     mobj = g.p_setup.blocklinks[(y * g.p_setup.bmapwidth + x) as usize];
     while !mobj.is_none() {
-        if func.expect("non-null function pointer")(g, mobj) == 0 {
-            return false_0 as boolean;
+        if !func.expect("non-null function pointer")(g, mobj) {
+            return false;
         }
         mobj = g.p_tick.mobj(mobj).bnext;
     }
-    return true_0 as boolean;
+    return true;
 }
-pub fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -> boolean {
+pub fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -> bool {
     let mut s1: i32 = 0;
     let mut s2: i32 = 0;
     let mut frac: fixed_t = 0;
@@ -324,30 +324,30 @@ pub fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -> boolean {
         s2 = { let __a0 = g.p_maputl.trace.x + g.p_maputl.trace.dx; let __a1 = g.p_maputl.trace.y + g.p_maputl.trace.dy; P_PointOnLineSide(&g.p_setup, __a0, __a1, ld) };
     }
     if s1 == s2 {
-        return true_0 as boolean;
+        return true;
     }
     dl = P_MakeDivline(&g.p_setup, ld);
     frac = P_InterceptVector(g.p_maputl.trace, dl);
     if frac < 0 {
-        return true_0 as boolean;
+        return true;
     }
-    if g.p_maputl.earlyout != 0 && frac < FRACUNIT && ld.get(&g.p_setup).backsector.is_none() {
-        return false_0 as boolean;
+    if g.p_maputl.earlyout && frac < FRACUNIT && ld.get(&g.p_setup).backsector.is_none() {
+        return false;
     }
     let n = g.p_maputl.intercepts.len() as i32;
-    let ic = intercept_t { frac, isaline: true_0 as boolean, d: C2RustUnnamed_98e6d6ff { thing: MobjRef::NONE, line: ld } };
+    let ic = intercept_t { frac, isaline: true, d: C2RustUnnamed_98e6d6ff { thing: MobjRef::NONE, line: ld } };
     g.p_maputl.intercepts.push(ic);
     InterceptsOverrun(g, n, ic);
-    return true_0 as boolean;
+    return true;
 }
-pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> boolean {
+pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
     let mut x1: fixed_t = 0;
     let mut y1: fixed_t = 0;
     let mut x2: fixed_t = 0;
     let mut y2: fixed_t = 0;
     let mut s1: i32 = 0;
     let mut s2: i32 = 0;
-    let mut tracepositive: boolean = 0;
+    let mut tracepositive: bool = false;
     let mut dl: divline_t = divline_t {
         x: 0,
         y: 0,
@@ -356,8 +356,8 @@ pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> boolean {
     };
     let mut frac: fixed_t = 0;
     tracepositive =
-        (g.p_maputl.trace.dx ^ g.p_maputl.trace.dy > 0) as i32 as boolean;
-    if tracepositive != 0 {
+        g.p_maputl.trace.dx ^ g.p_maputl.trace.dy > 0;
+    if tracepositive {
         x1 = g.p_tick.mobj(thing).x - g.p_tick.mobj(thing).radius;
         y1 = g.p_tick.mobj(thing).y + g.p_tick.mobj(thing).radius;
         x2 = g.p_tick.mobj(thing).x + g.p_tick.mobj(thing).radius;
@@ -371,7 +371,7 @@ pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> boolean {
     s1 = P_PointOnDivlineSide(x1, y1, g.p_maputl.trace);
     s2 = P_PointOnDivlineSide(x2, y2, g.p_maputl.trace);
     if s1 == s2 {
-        return true_0 as boolean;
+        return true;
     }
     dl.x = x1;
     dl.y = y1;
@@ -379,18 +379,18 @@ pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> boolean {
     dl.dy = y2 - y1;
     frac = P_InterceptVector(g.p_maputl.trace, dl);
     if frac < 0 {
-        return true_0 as boolean;
+        return true;
     }
     let n = g.p_maputl.intercepts.len() as i32;
-    let ic = intercept_t { frac, isaline: false_0 as boolean, d: C2RustUnnamed_98e6d6ff { thing, line: LineRef::NONE } };
+    let ic = intercept_t { frac, isaline: false, d: C2RustUnnamed_98e6d6ff { thing, line: LineRef::NONE } };
     g.p_maputl.intercepts.push(ic);
     InterceptsOverrun(g, n, ic);
-    return true_0 as boolean;
+    return true;
 }
 pub fn P_TraverseIntercepts(g: &mut GameState, 
     func: traverser_t,
     maxfrac: fixed_t,
-) -> boolean {
+) -> bool {
     let _count: i32 = 0;
     let mut dist: fixed_t = 0;
     let mut in_0: usize = 0;
@@ -409,15 +409,15 @@ pub fn P_TraverseIntercepts(g: &mut GameState,
             }
         }
         if dist > maxfrac {
-            return true_0 as boolean;
+            return true;
         }
         let ic = g.p_maputl.intercepts[in_0];
-        if func.expect("non-null function pointer")(g, ic) == 0 {
-            return false_0 as boolean;
+        if !func.expect("non-null function pointer")(g, ic) {
+            return false;
         }
         g.p_maputl.intercepts[in_0].frac = INT_MAX as fixed_t;
     }
-    return true_0 as boolean;
+    return true;
 }
 #[derive(Copy, Clone)]
 enum Ovr { None, LowFloor, OpenBottom, OpenTop, OpenRange, BulletSlope, PlayerStarts, BmapWidth, BmapOrgX, BmapOrgY, BmapHeight }
@@ -499,7 +499,7 @@ fn InterceptsOverrun(g: &mut GameState,
     );
     InterceptsMemoryOverrun(g,
         location + 8,
-        (if intercept.isaline != 0 { intercept.d.line.0 } else { intercept.d.thing.0 as i64 }) as i32,
+        (if intercept.isaline { intercept.d.line.0 } else { intercept.d.thing.0 as i64 }) as i32,
     );
 }
 pub fn P_PathTraverse(g: &mut GameState, 
@@ -508,8 +508,8 @@ pub fn P_PathTraverse(g: &mut GameState,
     mut x2: fixed_t,
     mut y2: fixed_t,
     flags: i32,
-    trav: Option<fn(&mut GameState, intercept_t) -> boolean>,
-) -> boolean {
+    trav: Option<fn(&mut GameState, intercept_t) -> bool>,
+) -> bool {
     let mut xt1: fixed_t = 0;
     let mut yt1: fixed_t = 0;
     let mut xt2: fixed_t = 0;
@@ -524,7 +524,7 @@ pub fn P_PathTraverse(g: &mut GameState,
     let mut mapxstep: i32 = 0;
     let mut mapystep: i32 = 0;
     let mut count: i32 = 0;
-    g.p_maputl.earlyout = (flags & PT_EARLYOUT) as boolean;
+    g.p_maputl.earlyout = ((flags & PT_EARLYOUT)) != 0;
     g.r_main.validcount += 1;
     g.p_maputl.intercepts.clear();
     if x1 - g.p_setup.bmaporgx
@@ -602,23 +602,23 @@ pub fn P_PathTraverse(g: &mut GameState,
     count = 0;
     while count < 64 {
         if flags & PT_ADDLINES != 0 {
-            if P_BlockLinesIterator(g, 
+            if !P_BlockLinesIterator(g, 
                 mapx,
                 mapy,
                 Some(PIT_AddLineIntercepts),
-            ) == 0
+            )
             {
-                return false_0 as boolean;
+                return false;
             }
         }
         if flags & PT_ADDTHINGS != 0 {
-            if P_BlockThingsIterator(g, 
+            if !P_BlockThingsIterator(g, 
                 mapx,
                 mapy,
                 Some(PIT_AddThingIntercepts),
-            ) == 0
+            )
             {
-                return false_0 as boolean;
+                return false;
             }
         }
         if mapx == xt2 && mapy == yt2 {
@@ -639,7 +639,7 @@ pub fn P_PathTraverse(g: &mut GameState,
 pub struct PMaputlState {
     pub intercepts: Vec<intercept_t>,
     pub trace: divline_t,
-    pub earlyout: boolean,
+    pub earlyout: bool,
     pub ptflags: i32,
     pub opentop: fixed_t,
     pub openbottom: fixed_t,
@@ -660,7 +660,7 @@ impl PMaputlState {
     dx: 0,
     dy: 0,
 },
-            earlyout: 0,
+            earlyout: false,
             ptflags: 0,
         }
     }

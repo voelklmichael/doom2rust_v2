@@ -32,11 +32,8 @@ use crate::types::{
     SCREENHEIGHT,
     SCREENWIDTH,
     angle_t,
-    boolean,
-    false_0,
     fixed_t,
     node_t,
-    true_0,
 };
 use crate::src::game::{GameState};
 pub fn R_PointOnSide(
@@ -330,7 +327,7 @@ pub fn R_SetViewSize(g: &mut GameState,
     blocks: i32,
     detail: i32,
 ) {
-    g.r_main.setsizeneeded = true_0 as boolean;
+    g.r_main.setsizeneeded = true;
     g.r_main.setblocks = blocks;
     g.r_main.setdetail = detail;
 }
@@ -341,7 +338,7 @@ pub fn R_ExecuteSetViewSize(g: &mut GameState) {
     let mut j: i32 = 0;
     let mut level: i32 = 0;
     let mut startmap: i32 = 0;
-    g.r_main.setsizeneeded = false_0 as boolean;
+    g.r_main.setsizeneeded = false;
     if g.r_main.setblocks == 11 {
         g.r_draw.scaledviewwidth = SCREENWIDTH;
         g.r_draw.viewheight = SCREENHEIGHT;
@@ -520,7 +517,7 @@ pub struct RMainState {
     pub fuzzcolfunc: Option<fn(&mut GameState)>,
     pub transcolfunc: Option<fn(&mut GameState)>,
     pub spanfunc: Option<fn(&mut GameState)>,
-    pub setsizeneeded: boolean,
+    pub setsizeneeded: bool,
     pub setblocks: i32,
     pub setdetail: i32,
     pub validcount: i32,
@@ -559,7 +556,7 @@ impl RMainState {
             fuzzcolfunc: None,
             transcolfunc: None,
             spanfunc: None,
-            setsizeneeded: 0,
+            setsizeneeded: false,
             setblocks: 0,
             setdetail: 0,
             validcount: 1,

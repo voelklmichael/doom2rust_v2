@@ -463,8 +463,8 @@ pub fn M_LoadSelect(g: &mut GameState, choice: i32) {
     M_ClearMenus(g);
 }
 pub fn M_LoadGame(g: &mut GameState, _choice: i32) {
-    if g.g_game.netgame != 0 {
-        M_StartMessage(g, "you can't do load while in a net game!\n\npress a key.", None, false_0 as boolean);
+    if g.g_game.netgame {
+        M_StartMessage(g, "you can't do load while in a net game!\n\npress a key.", None, false);
         return;
     }
     M_SetupNextMenu(g, MENU_LOAD);
@@ -504,8 +504,8 @@ pub fn M_SaveSelect(g: &mut GameState, choice: i32) {
     g.m_menu.saveCharIndex = g.m_menu.savegamestrings[choice as usize].len() as i32;
 }
 pub fn M_SaveGame(g: &mut GameState, _choice: i32) {
-    if g.g_game.usergame == 0 {
-        M_StartMessage(g, "you can't save if you aren't playing!\n\npress a key.", None, false_0 as boolean);
+    if !g.g_game.usergame {
+        M_StartMessage(g, "you can't save if you aren't playing!\n\npress a key.", None, false);
         return;
     }
     if g.g_game.gamestate != GS_LEVEL as i32 as u32 {
@@ -521,7 +521,7 @@ pub fn M_QuickSaveResponse(g: &mut GameState, key: i32) {
     }
 }
 pub fn M_QuickSave(g: &mut GameState) {
-    if g.g_game.usergame == 0 {
+    if !g.g_game.usergame {
        S_StartSoundNoOrigin(g, sfx_oof as i32);
         return;
     }
@@ -537,7 +537,7 @@ pub fn M_QuickSave(g: &mut GameState) {
     }
     let tempstring = ::std::format!("quicksave over your game named\n\n'{}'?\n\npress y or n.", g.m_menu.savegamestrings[g.m_menu.quickSaveSlot as usize]);
     let tempstring = &tempstring[..tempstring.len().min(79)];
-    { M_StartMessage(g, tempstring, Some(M_QuickSaveResponse), true_0 as boolean); };
+    { M_StartMessage(g, tempstring, Some(M_QuickSaveResponse), true); };
 }
 pub fn M_QuickLoadResponse(g: &mut GameState, key: i32) {
     if key == g.m_controls.key_menu_confirm {
@@ -546,23 +546,23 @@ pub fn M_QuickLoadResponse(g: &mut GameState, key: i32) {
     }
 }
 pub fn M_QuickLoad(g: &mut GameState) {
-    if g.g_game.netgame != 0 {
-        M_StartMessage(g, "you can't quickload during a netgame!\n\npress a key.", None, false_0 as boolean);
+    if g.g_game.netgame {
+        M_StartMessage(g, "you can't quickload during a netgame!\n\npress a key.", None, false);
         return;
     }
     if g.m_menu.quickSaveSlot < 0 {
-        M_StartMessage(g, "you haven't picked a quicksave slot yet!\n\npress a key.", None, false_0 as boolean);
+        M_StartMessage(g, "you haven't picked a quicksave slot yet!\n\npress a key.", None, false);
         return;
     }
     let tempstring = ::std::format!("do you want to quickload the game named\n\n'{}'?\n\npress y or n.", g.m_menu.savegamestrings[g.m_menu.quickSaveSlot as usize]);
     let tempstring = &tempstring[..tempstring.len().min(79)];
-    { M_StartMessage(g, tempstring, Some(M_QuickLoadResponse), true_0 as boolean); };
+    { M_StartMessage(g, tempstring, Some(M_QuickLoadResponse), true); };
 }
 pub fn M_DrawReadThis1(g: &mut GameState) {
     let mut lumpname: &str = "CREDIT";
     let mut skullx: i32 = 330;
     let mut skully: i32 = 175;
-    g.m_menu.inhelpscreens = true_0 as boolean;
+    g.m_menu.inhelpscreens = true;
     match g.doomstat.gameversion {
         1 | 2 | 3 | 4 | 5 => {
             if g.doomstat.gamemode
@@ -594,7 +594,7 @@ pub fn M_DrawReadThis1(g: &mut GameState) {
     g.m_menu.menus[MENU_READ1].y = skully as i16;
 }
 pub fn M_DrawReadThis2(g: &mut GameState) {
-    g.m_menu.inhelpscreens = true_0 as boolean;
+    g.m_menu.inhelpscreens = true;
     { let __a2 = W_Patch(g, "HELP1"); V_DrawPatchDirect(g, 0, 0, __a2); };
 }
 pub fn M_DrawSound(g: &mut GameState) {
@@ -647,8 +647,8 @@ pub fn M_DrawNewGame(g: &mut GameState) {
     { let __a2 = W_Patch(g, "M_SKILL"); V_DrawPatchDirect(g, 54, 38, __a2); };
 }
 pub fn M_NewGame(g: &mut GameState, _choice: i32) {
-    if g.g_game.netgame != 0 && g.g_game.demoplayback == 0 {
-        M_StartMessage(g, "you can't start a new game\nwhile in a network game.\n\npress a key.", None, false_0 as boolean);
+    if g.g_game.netgame && !g.g_game.demoplayback {
+        M_StartMessage(g, "you can't start a new game\nwhile in a network game.\n\npress a key.", None, false);
         return;
     }
     if g.doomstat.gamemode == commercial as i32 as u32
@@ -672,7 +672,7 @@ pub fn M_VerifyNightmare(g: &mut GameState, key: i32) {
 }
 pub fn M_ChooseSkill(g: &mut GameState, choice: i32) {
     if choice == nightmare as i32 {
-        M_StartMessage(g, "are you sure? this skill level\nisn't even remotely fair.\n\npress y or n.", Some(M_VerifyNightmare), true_0 as boolean);
+        M_StartMessage(g, "are you sure? this skill level\nisn't even remotely fair.\n\npress y or n.", Some(M_VerifyNightmare), true);
         return;
     }
     { let __a1 = g.m_menu.epi + 1; G_DeferedInitNew(g, choice as skill_t, __a1, 1); };
@@ -682,7 +682,7 @@ pub fn M_Episode(g: &mut GameState, choice: i32) {
     if g.doomstat.gamemode == shareware as i32 as u32
         && choice != 0
     {
-        M_StartMessage(g, "this is the shareware version of doom.\n\nyou need to order the entire trilogy.\n\npress a key.", None, false_0 as boolean);
+        M_StartMessage(g, "this is the shareware version of doom.\n\nyou need to order the entire trilogy.\n\npress a key.", None, false);
         M_SetupNextMenu(g, MENU_READ1);
         return;
     }
@@ -714,7 +714,7 @@ pub fn M_ChangeMessages(g: &mut GameState, _choice: i32) {
         g.g_game.players[g.g_game.consoleplayer as usize].message =
             Some("Messages ON");
     }
-    g.hu_stuff.message_dontfuckwithme = true_0 as boolean;
+    g.hu_stuff.message_dontfuckwithme = true;
 }
 pub fn M_EndGameResponse(g: &mut GameState, key: i32) {
     if key != g.m_controls.key_menu_confirm {
@@ -725,15 +725,15 @@ pub fn M_EndGameResponse(g: &mut GameState, key: i32) {
     D_StartTitle(g);
 }
 pub fn M_EndGame(g: &mut GameState, _choice: i32) {
-    if g.g_game.usergame == 0 {
+    if !g.g_game.usergame {
        S_StartSoundNoOrigin(g, sfx_oof as i32);
         return;
     }
-    if g.g_game.netgame != 0 {
-        M_StartMessage(g, "you can't end a netgame!\n\npress a key.", None, false_0 as boolean);
+    if g.g_game.netgame {
+        M_StartMessage(g, "you can't end a netgame!\n\npress a key.", None, false);
         return;
     }
-    M_StartMessage(g, "are you sure you want to end the game?\n\npress y or n.", Some(M_EndGameResponse), true_0 as boolean);
+    M_StartMessage(g, "are you sure you want to end the game?\n\npress y or n.", Some(M_EndGameResponse), true);
 }
 pub fn M_ReadThis(g: &mut GameState, _choice: i32) {
     M_SetupNextMenu(g, MENU_READ1);
@@ -756,7 +756,7 @@ pub fn M_QuitResponse(g: &mut GameState, key: i32) {
     if key != g.m_controls.key_menu_confirm {
         return;
     }
-    if g.g_game.netgame == 0 {
+    if !g.g_game.netgame {
         if g.doomstat.gamemode
             == commercial as i32 as u32
         {
@@ -793,7 +793,7 @@ fn M_SelectEndMessage(g: &mut GameState) -> &'static str {
 }
 pub fn M_QuitDOOM(g: &mut GameState, _choice: i32) {
     let endstring = ::std::format!("{}\n\n(press y to quit to dos.)", M_SelectEndMessage(g));
-    { M_StartMessage(g, &endstring, Some(M_QuitResponse), true_0 as boolean); };
+    { M_StartMessage(g, &endstring, Some(M_QuitResponse), true); };
 }
 pub fn M_ChangeSensitivity(g: &mut GameState, choice: i32) {
     match choice {
@@ -862,14 +862,14 @@ pub fn M_DrawThermo(g: &mut GameState,
 pub fn M_StartMessage(g: &mut GameState, 
     string: &str,
     routine: Option<fn(&mut GameState, i32)>,
-    input: boolean,
+    input: bool,
 ) {
     g.m_menu.messageLastMenuActive = g.m_menu.menuactive as i32;
     g.m_menu.messageToPrint = 1;
     g.m_menu.messageString = string.to_string();
     g.m_menu.messageRoutine = routine;
     g.m_menu.messageNeedsInput = input;
-    g.m_menu.menuactive = true_0 as boolean;
+    g.m_menu.menuactive = true;
 }
 pub fn M_StringWidth(g: &mut GameState, string: &str) -> i32 {
     let mut w: i32 = 0;
@@ -911,15 +911,14 @@ pub fn M_WriteText(g: &mut GameState, x: i32, y: i32, string: &str) {
         }
     }
 }
-fn IsNullKey(key: i32) -> boolean {
-    return (key == KEY_PAUSE || key == KEY_CAPSLOCK || key == KEY_SCRLCK || key == KEY_NUMLOCK)
-        as i32 as boolean;
+fn IsNullKey(key: i32) -> bool {
+    return key == KEY_PAUSE || key == KEY_CAPSLOCK || key == KEY_SCRLCK || key == KEY_NUMLOCK;
 }
-pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
+pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
     let mut ch: i32 = 0;
     let mut key: i32 = 0;
     let mut i: i32 = 0;
-    if g.g_game.testcontrols != 0 {
+    if g.g_game.testcontrols {
         if ev.type_0
             == ev_quit as i32 as u32
             || ev.type_0
@@ -927,12 +926,12 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 && (ev.data1 == g.m_controls.key_menu_activate || ev.data1 == g.m_controls.key_menu_quit)
         {
             I_Quit(g);
-            return true_0 as boolean;
+            return true;
         }
-        return false_0 as boolean;
+        return false;
     }
     if ev.type_0 == ev_quit as i32 as u32 {
-        if g.m_menu.menuactive != 0
+        if g.m_menu.menuactive
             && g.m_menu.messageToPrint != 0
             && g.m_menu.messageRoutine.is_some_and(|f| {
                 ::std::ptr::fn_addr_eq(f, M_QuitResponse as fn(&mut GameState, i32))
@@ -943,7 +942,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
             M_QuitDOOM(g, 0);
         }
-        return true_0 as boolean;
+        return true;
     }
     ch = 0;
     key = -1;
@@ -1022,7 +1021,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
         ch = ev.data2;
     }
     if key == -1 {
-        return false_0 as boolean;
+        return false;
     }
     if g.m_menu.saveStringEnter != 0 {
         match key {
@@ -1062,48 +1061,48 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 }
             }
         }
-        return true_0 as boolean;
+        return true;
     }
     if g.m_menu.messageToPrint != 0 {
-        if g.m_menu.messageNeedsInput != 0 {
+        if g.m_menu.messageNeedsInput {
             if key != ' ' as i32
                 && key != KEY_ESCAPE
                 && key != g.m_controls.key_menu_confirm
                 && key != g.m_controls.key_menu_abort
             {
-                return false_0 as boolean;
+                return false;
             }
         }
-        g.m_menu.menuactive = g.m_menu.messageLastMenuActive as boolean;
+        g.m_menu.menuactive = (g.m_menu.messageLastMenuActive) != 0;
         g.m_menu.messageToPrint = 0;
         if g.m_menu.messageRoutine.is_some() {
             g.m_menu.messageRoutine.expect("non-null function pointer")(g, key);
         }
-        g.m_menu.menuactive = false_0 as boolean;
+        g.m_menu.menuactive = false;
        S_StartSoundNoOrigin(g, sfx_swtchx as i32);
-        return true_0 as boolean;
+        return true;
     }
-    if g.d_main.devparm != 0 && key == g.m_controls.key_menu_help
+    if g.d_main.devparm && key == g.m_controls.key_menu_help
         || key != 0 && key == g.m_controls.key_menu_screenshot
     {
         G_ScreenShot(g);
-        return true_0 as boolean;
+        return true;
     }
-    if g.m_menu.menuactive == 0 {
+    if !g.m_menu.menuactive {
         if key == g.m_controls.key_menu_decscreen {
-            if g.am_map.automapactive != 0 || g.hu_stuff.chat_on != 0 {
-                return false_0 as boolean;
+            if g.am_map.automapactive || g.hu_stuff.chat_on {
+                return false;
             }
             M_SizeDisplay(g, 0);
            S_StartSoundNoOrigin(g, sfx_stnmov as i32);
-            return true_0 as boolean;
+            return true;
         } else if key == g.m_controls.key_menu_incscreen {
-            if g.am_map.automapactive != 0 || g.hu_stuff.chat_on != 0 {
-                return false_0 as boolean;
+            if g.am_map.automapactive || g.hu_stuff.chat_on {
+                return false;
             }
             M_SizeDisplay(g, 1);
            S_StartSoundNoOrigin(g, sfx_stnmov as i32);
-            return true_0 as boolean;
+            return true;
         } else if key == g.m_controls.key_menu_help {
             M_StartControlPanel(g);
             if g.doomstat.gamemode
@@ -1115,47 +1114,47 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             }
             g.m_menu.itemOn = 0_i16;
            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
-            return true_0 as boolean;
+            return true;
         } else if key == g.m_controls.key_menu_save {
             M_StartControlPanel(g);
            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
             M_SaveGame(g, 0);
-            return true_0 as boolean;
+            return true;
         } else if key == g.m_controls.key_menu_load {
             M_StartControlPanel(g);
            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
             M_LoadGame(g, 0);
-            return true_0 as boolean;
+            return true;
         } else if key == g.m_controls.key_menu_volume {
             M_StartControlPanel(g);
             g.m_menu.currentMenu = MENU_SOUND;
             g.m_menu.itemOn = sfx_vol as i32 as i16;
            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
-            return true_0 as boolean;
+            return true;
         } else if key == g.m_controls.key_menu_detail {
             M_ChangeDetail(g, 0);
            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
-            return true_0 as boolean;
+            return true;
         } else if key == g.m_controls.key_menu_qsave {
            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
             M_QuickSave(g);
-            return true_0 as boolean;
+            return true;
         } else if key == g.m_controls.key_menu_endgame {
            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
             M_EndGame(g, 0);
-            return true_0 as boolean;
+            return true;
         } else if key == g.m_controls.key_menu_messages {
             M_ChangeMessages(g, 0);
            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
-            return true_0 as boolean;
+            return true;
         } else if key == g.m_controls.key_menu_qload {
            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
             M_QuickLoad(g);
-            return true_0 as boolean;
+            return true;
         } else if key == g.m_controls.key_menu_quit {
            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
             M_QuitDOOM(g, 0);
-            return true_0 as boolean;
+            return true;
         } else if key == g.m_controls.key_menu_gamma {
             g.i_video.usegamma += 1;
             if g.i_video.usegamma > 4 {
@@ -1163,16 +1162,16 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             }
             g.g_game.players[g.g_game.consoleplayer as usize].message = Some(g.m_menu.gammamsg[g.i_video.usegamma as usize]);
             { let __a0 = W_LumpVecName(g, "PLAYPAL"); I_SetPaletteBytes(g, &__a0); };
-            return true_0 as boolean;
+            return true;
         }
     }
-    if g.m_menu.menuactive == 0 {
+    if !g.m_menu.menuactive {
         if key == g.m_controls.key_menu_activate {
             M_StartControlPanel(g);
            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
-            return true_0 as boolean;
+            return true;
         }
-        return false_0 as boolean;
+        return false;
     }
     if key == g.m_controls.key_menu_down {
         loop {
@@ -1190,7 +1189,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 break;
             }
         }
-        return true_0 as boolean;
+        return true;
     } else if key == g.m_controls.key_menu_up {
         loop {
             if g.m_menu.itemOn == 0 {
@@ -1206,7 +1205,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 break;
             }
         }
-        return true_0 as boolean;
+        return true;
     } else if key == g.m_controls.key_menu_left {
         if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
             .routine
@@ -1219,7 +1218,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 .routine
                 .expect("non-null function pointer")(g, 0);
         }
-        return true_0 as boolean;
+        return true;
     } else if key == g.m_controls.key_menu_right {
         if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
             .routine
@@ -1232,7 +1231,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 .routine
                 .expect("non-null function pointer")(g, 1);
         }
-        return true_0 as boolean;
+        return true;
     } else if key == g.m_controls.key_menu_forward {
         if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
             .routine
@@ -1256,12 +1255,12 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                S_StartSoundNoOrigin(g, sfx_pistol as i32);
             }
         }
-        return true_0 as boolean;
+        return true;
     } else if key == g.m_controls.key_menu_activate {
         g.m_menu.menus[g.m_menu.currentMenu].lastOn = g.m_menu.itemOn;
         M_ClearMenus(g);
        S_StartSoundNoOrigin(g, sfx_swtchx as i32);
-        return true_0 as boolean;
+        return true;
     } else if key == g.m_controls.key_menu_back {
         g.m_menu.menus[g.m_menu.currentMenu].lastOn = g.m_menu.itemOn;
         if !g.m_menu.menus[g.m_menu.currentMenu].prevMenu.is_none() {
@@ -1269,14 +1268,14 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             g.m_menu.itemOn = g.m_menu.menus[g.m_menu.currentMenu].lastOn;
            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
         }
-        return true_0 as boolean;
-    } else if ch != 0 || IsNullKey(key) != 0 {
+        return true;
+    } else if ch != 0 || IsNullKey(key) {
         i = g.m_menu.itemOn as i32 + 1;
         while i < g.m_menu.menus[g.m_menu.currentMenu].numitems as i32 {
             if g.m_menu.menus[g.m_menu.currentMenu].items[i as usize].alphaKey as i32 == ch {
                 g.m_menu.itemOn = i as i16;
                S_StartSoundNoOrigin(g, sfx_pstop as i32);
-                return true_0 as boolean;
+                return true;
             }
             i += 1;
         }
@@ -1285,18 +1284,18 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             if g.m_menu.menus[g.m_menu.currentMenu].items[i as usize].alphaKey as i32 == ch {
                 g.m_menu.itemOn = i as i16;
                S_StartSoundNoOrigin(g, sfx_pstop as i32);
-                return true_0 as boolean;
+                return true;
             }
             i += 1;
         }
     }
-    return false_0 as boolean;
+    return false;
 }
 pub fn M_StartControlPanel(g: &mut GameState) {
-    if g.m_menu.menuactive != 0 {
+    if g.m_menu.menuactive {
         return;
     }
-    g.m_menu.menuactive = 1 as boolean;
+    g.m_menu.menuactive = (1) != 0;
     g.m_menu.currentMenu = MENU_MAIN;
     g.m_menu.itemOn = g.m_menu.menus[g.m_menu.currentMenu].lastOn;
 }
@@ -1306,7 +1305,7 @@ pub fn M_Drawer(g: &mut GameState) {
     let mut i: u32 = 0;
     let mut max: u32 = 0;
     let _start: i32 = 0;
-    g.m_menu.inhelpscreens = false_0 as boolean;
+    g.m_menu.inhelpscreens = false;
     if g.m_menu.messageToPrint != 0 {
         let message = g.m_menu.messageString.clone();
         y = (SCREENHEIGHT / 2
@@ -1324,7 +1323,7 @@ pub fn M_Drawer(g: &mut GameState) {
         }
         return;
     }
-    if g.m_menu.menuactive == 0 {
+    if !g.m_menu.menuactive {
         return;
     }
     if g.m_menu.menus[g.m_menu.currentMenu].routine.is_some() {
@@ -1348,7 +1347,7 @@ pub fn M_Drawer(g: &mut GameState) {
             + g.m_menu.itemOn as i32 * LINEHEIGHT; let __a2 = { let __a0 = g.m_menu.skullName[g.m_menu.whichSkull as usize]; W_Patch(g, __a0) }; V_DrawPatchDirect(g, x as i32 + SKULLXOFF, __a1, __a2); };
 }
 pub fn M_ClearMenus(g: &mut GameState) {
-    g.m_menu.menuactive = 0 as boolean;
+    g.m_menu.menuactive = (0) != 0;
 }
 pub fn M_SetupNextMenu(g: &mut GameState, menudef: usize) {
     g.m_menu.currentMenu = menudef;
@@ -1364,7 +1363,7 @@ pub fn M_Ticker(g: &mut GameState) {
 }
 pub fn M_Init(g: &mut GameState) {
     g.m_menu.currentMenu = MENU_MAIN;
-    g.m_menu.menuactive = 0 as boolean;
+    g.m_menu.menuactive = (0) != 0;
     g.m_menu.itemOn = g.m_menu.menus[g.m_menu.currentMenu].lastOn;
     g.m_menu.whichSkull = 0_i16;
     g.m_menu.skullAnimCounter = 10_i16;
@@ -1410,15 +1409,15 @@ pub struct MMenuState {
     pub messx: i32,
     pub messy: i32,
     pub messageLastMenuActive: i32,
-    pub messageNeedsInput: boolean,
+    pub messageNeedsInput: bool,
     pub messageRoutine: Option<fn(&mut GameState, i32) -> ()>,
     pub gammamsg: [&'static str; 5],
     pub saveStringEnter: i32,
     pub saveSlot: i32,
     pub saveCharIndex: i32,
     pub saveOldString: String,
-    pub inhelpscreens: boolean,
-    pub menuactive: boolean,
+    pub inhelpscreens: bool,
+    pub menuactive: bool,
     pub savegamestrings: [String; 10],
     pub itemOn: i16,
     pub skullAnimCounter: i16,
@@ -1460,15 +1459,15 @@ impl MMenuState {
             messx: 0,
             messy: 0,
             messageLastMenuActive: 0,
-            messageNeedsInput: 0,
+            messageNeedsInput: false,
             messageRoutine: None,
             gammamsg: [GAMMALVL0, GAMMALVL1, GAMMALVL2, GAMMALVL3, GAMMALVL4],
             saveStringEnter: 0,
             saveSlot: 0,
             saveCharIndex: 0,
             saveOldString: String::new(),
-            inhelpscreens: 0,
-            menuactive: 0,
+            inhelpscreens: false,
+            menuactive: false,
             savegamestrings: [String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new()],
             itemOn: 0,
             skullAnimCounter: 0,

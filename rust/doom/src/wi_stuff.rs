@@ -39,7 +39,6 @@ use crate::types::{
     WI_SPACINGY,
     WI_TITLEY,
     animenum_t,
-    boolean,
     commercial,
     false_0,
     mus_dm2int,
@@ -612,7 +611,7 @@ pub fn WI_drawOnLnode(g: &mut GameState, n: i32, c: &[PatchH]) {
     let mut top: i32 = 0;
     let mut right: i32 = 0;
     let mut bottom: i32 = 0;
-    let mut fits: boolean = false_0 as boolean;
+    let mut fits: bool = false;
     i = 0;
     loop {
         left = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].x
@@ -626,15 +625,15 @@ pub fn WI_drawOnLnode(g: &mut GameState, n: i32, c: &[PatchH]) {
             && top >= 0
             && bottom < SCREENHEIGHT
         {
-            fits = true_0 as boolean;
+            fits = true;
         } else {
             i += 1;
         }
-        if !(fits == 0 && i != 2 && c[i as usize] != PatchH::NONE) {
+        if !(!fits && i != 2 && c[i as usize] != PatchH::NONE) {
             break;
         }
     }
-    if fits != 0 && i < 2 {
+    if fits && i < 2 {
         { let __a0 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].x; let __a1 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].y; V_DrawPatch(g, __a0, __a1, c[i as usize]); };
     } else {
         ::std::print!("Could not place patch on level {}", n + 1);
@@ -848,8 +847,7 @@ pub fn WI_updateShowNextLoc(g: &mut GameState) {
     if g.wi_stuff.cnt == 0 || g.wi_stuff.acceleratestage != 0 {
         WI_initNoState(g);
     } else {
-        g.wi_stuff.snl_pointeron = ((g.wi_stuff.cnt & 31) < 20)
-            as i32 as boolean;
+        g.wi_stuff.snl_pointeron = (g.wi_stuff.cnt & 31) < 20;
     };
 }
 pub fn WI_drawShowNextLoc(g: &mut GameState) {
@@ -872,10 +870,10 @@ pub fn WI_drawShowNextLoc(g: &mut GameState) {
             { let __a1 = g.wi_stuff.splat; WI_drawOnLnode(g, i, &__a1); };
             i += 1;
         }
-        if g.g_game.wminfo.didsecret != 0 {
+        if g.g_game.wminfo.didsecret {
             { let __a1 = g.wi_stuff.splat; WI_drawOnLnode(g, 8, &__a1); };
         }
-        if g.wi_stuff.snl_pointeron != 0 {
+        if g.wi_stuff.snl_pointeron {
             { let __a0 = g.g_game.wminfo.next; let __a1 = g.wi_stuff.yah; WI_drawOnLnode(g, __a0, &__a1); };
         }
     }
@@ -886,7 +884,7 @@ pub fn WI_drawShowNextLoc(g: &mut GameState) {
     }
 }
 pub fn WI_drawNoState(g: &mut GameState) {
-    g.wi_stuff.snl_pointeron = true_0 as boolean;
+    g.wi_stuff.snl_pointeron = true;
     WI_drawShowNextLoc(g);
 }
 pub fn WI_fragSum(g: &mut GameState, playernum: i32) -> i32 {
@@ -894,7 +892,7 @@ pub fn WI_fragSum(g: &mut GameState, playernum: i32) -> i32 {
     let mut frags_0: i32 = 0;
     i = 0;
     while i < MAXPLAYERS {
-        if g.g_game.playeringame[i as usize] != 0 && i != playernum {
+        if g.g_game.playeringame[i as usize] && i != playernum {
             frags_0 += g.g_game.wminfo.plyr[playernum as usize].frags[i as usize];
         }
         i += 1;
@@ -911,10 +909,10 @@ pub fn WI_initDeathmatchStats(g: &mut GameState) {
     g.wi_stuff.cnt_pause = TICRATE;
     i = 0;
     while i < MAXPLAYERS {
-        if g.g_game.playeringame[i as usize] != 0 {
+        if g.g_game.playeringame[i as usize] {
             j = 0;
             while j < MAXPLAYERS {
-                if g.g_game.playeringame[j as usize] != 0 {
+                if g.g_game.playeringame[j as usize] {
                     g.wi_stuff.dm_frags[i as usize][j as usize] = 0;
                 }
                 j += 1;
@@ -928,16 +926,16 @@ pub fn WI_initDeathmatchStats(g: &mut GameState) {
 pub fn WI_updateDeathmatchStats(g: &mut GameState) {
     let mut i: i32 = 0;
     let mut j: i32 = 0;
-    let mut stillticking: boolean = 0;
+    let mut stillticking: bool = false;
     WI_updateAnimatedBack(g);
     if g.wi_stuff.acceleratestage != 0 && g.wi_stuff.dm_state != 4 {
         g.wi_stuff.acceleratestage = 0;
         i = 0;
         while i < MAXPLAYERS {
-            if g.g_game.playeringame[i as usize] != 0 {
+            if g.g_game.playeringame[i as usize] {
                 j = 0;
                 while j < MAXPLAYERS {
-                    if g.g_game.playeringame[j as usize] != 0 {
+                    if g.g_game.playeringame[j as usize] {
                         g.wi_stuff.dm_frags[i as usize][j as usize] =
                             g.g_game.wminfo.plyr[i as usize].frags[j as usize];
                     }
@@ -956,13 +954,13 @@ pub fn WI_updateDeathmatchStats(g: &mut GameState) {
             S_StartSoundNoOrigin(g, sfx_pistol as i32,
             );
         }
-        stillticking = false_0 as boolean;
+        stillticking = false;
         i = 0;
         while i < MAXPLAYERS {
-            if g.g_game.playeringame[i as usize] != 0 {
+            if g.g_game.playeringame[i as usize] {
                 j = 0;
                 while j < MAXPLAYERS {
-                    if g.g_game.playeringame[j as usize] != 0
+                    if g.g_game.playeringame[j as usize]
                         && g.wi_stuff.dm_frags[i as usize][j as usize]
                             != g.g_game.wminfo.plyr[i as usize].frags[j as usize]
                     {
@@ -977,7 +975,7 @@ pub fn WI_updateDeathmatchStats(g: &mut GameState) {
                         if g.wi_stuff.dm_frags[i as usize][j as usize] < -99 {
                             g.wi_stuff.dm_frags[i as usize][j as usize] = -99;
                         }
-                        stillticking = true_0 as boolean;
+                        stillticking = true;
                     }
                     j += 1;
                 }
@@ -991,7 +989,7 @@ pub fn WI_updateDeathmatchStats(g: &mut GameState) {
             }
             i += 1;
         }
-        if stillticking == 0 {
+        if !stillticking {
             S_StartSoundNoOrigin(g, sfx_barexp as i32,
             );
             g.wi_stuff.dm_state += 1;
@@ -1032,7 +1030,7 @@ pub fn WI_drawDeathmatchStats(g: &mut GameState) {
     y = DM_MATRIXY;
     i = 0;
     while i < MAXPLAYERS {
-        if g.g_game.playeringame[i as usize] != 0 {
+        if g.g_game.playeringame[i as usize] {
             V_DrawPatch(g, 
                 x - patch_width(g, g.wi_stuff.p[i as usize]) / 2,
                 DM_MATRIXY - WI_SPACINGY,
@@ -1058,10 +1056,10 @@ pub fn WI_drawDeathmatchStats(g: &mut GameState) {
     i = 0;
     while i < MAXPLAYERS {
         x = DM_MATRIXX + DM_SPACINGX;
-        if g.g_game.playeringame[i as usize] != 0 {
+        if g.g_game.playeringame[i as usize] {
             j = 0;
             while j < MAXPLAYERS {
-                if g.g_game.playeringame[j as usize] != 0 {
+                if g.g_game.playeringame[j as usize] {
                     { let __a2 = g.wi_stuff.dm_frags[i as usize][j as usize]; WI_drawNum(g, x + w, y, __a2, 2); };
                 }
                 x += DM_SPACINGX;
@@ -1081,7 +1079,7 @@ pub fn WI_initNetgameStats(g: &mut GameState) {
     g.wi_stuff.cnt_pause = TICRATE;
     i = 0;
     while i < MAXPLAYERS {
-        if !(g.g_game.playeringame[i as usize] == 0) {
+        if !(!g.g_game.playeringame[i as usize]) {
             g.wi_stuff.cnt_frags[i as usize] = 0;
             g.wi_stuff.cnt_secret[i as usize] = g.wi_stuff.cnt_frags[i as usize];
             g.wi_stuff.cnt_items[i as usize] = g.wi_stuff.cnt_secret[i as usize];
@@ -1096,13 +1094,13 @@ pub fn WI_initNetgameStats(g: &mut GameState) {
 pub fn WI_updateNetgameStats(g: &mut GameState) {
     let mut i: i32 = 0;
     let mut fsum: i32 = 0;
-    let mut stillticking: boolean = 0;
+    let mut stillticking: bool = false;
     WI_updateAnimatedBack(g);
     if g.wi_stuff.acceleratestage != 0 && g.wi_stuff.ng_state != 10 {
         g.wi_stuff.acceleratestage = 0;
         i = 0;
         while i < MAXPLAYERS {
-            if !(g.g_game.playeringame[i as usize] == 0) {
+            if !(!g.g_game.playeringame[i as usize]) {
                 g.wi_stuff.cnt_kills[i as usize] =
                     g.g_game.wminfo.plyr[i as usize].skills * 100 / g.g_game.wminfo.maxkills;
                 g.wi_stuff.cnt_items[i as usize] =
@@ -1125,10 +1123,10 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
             S_StartSoundNoOrigin(g, sfx_pistol as i32,
             );
         }
-        stillticking = false_0 as boolean;
+        stillticking = false;
         i = 0;
         while i < MAXPLAYERS {
-            if !(g.g_game.playeringame[i as usize] == 0) {
+            if !(!g.g_game.playeringame[i as usize]) {
                 g.wi_stuff.cnt_kills[i as usize] += 2;
                 if g.wi_stuff.cnt_kills[i as usize]
                     >= g.g_game.wminfo.plyr[i as usize].skills * 100
@@ -1138,12 +1136,12 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
                         * 100
                         / g.g_game.wminfo.maxkills;
                 } else {
-                    stillticking = true_0 as boolean;
+                    stillticking = true;
                 }
             }
             i += 1;
         }
-        if stillticking == 0 {
+        if !stillticking {
             S_StartSoundNoOrigin(g, sfx_barexp as i32,
             );
             g.wi_stuff.ng_state += 1;
@@ -1153,10 +1151,10 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
             S_StartSoundNoOrigin(g, sfx_pistol as i32,
             );
         }
-        stillticking = false_0 as boolean;
+        stillticking = false;
         i = 0;
         while i < MAXPLAYERS {
-            if !(g.g_game.playeringame[i as usize] == 0) {
+            if !(!g.g_game.playeringame[i as usize]) {
                 g.wi_stuff.cnt_items[i as usize] += 2;
                 if g.wi_stuff.cnt_items[i as usize]
                     >= g.g_game.wminfo.plyr[i as usize].sitems * 100
@@ -1166,12 +1164,12 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
                         * 100
                         / g.g_game.wminfo.maxitems;
                 } else {
-                    stillticking = true_0 as boolean;
+                    stillticking = true;
                 }
             }
             i += 1;
         }
-        if stillticking == 0 {
+        if !stillticking {
             S_StartSoundNoOrigin(g, sfx_barexp as i32,
             );
             g.wi_stuff.ng_state += 1;
@@ -1181,10 +1179,10 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
             S_StartSoundNoOrigin(g, sfx_pistol as i32,
             );
         }
-        stillticking = false_0 as boolean;
+        stillticking = false;
         i = 0;
         while i < MAXPLAYERS {
-            if !(g.g_game.playeringame[i as usize] == 0) {
+            if !(!g.g_game.playeringame[i as usize]) {
                 g.wi_stuff.cnt_secret[i as usize] += 2;
                 if g.wi_stuff.cnt_secret[i as usize]
                     >= g.g_game.wminfo.plyr[i as usize].ssecret * 100
@@ -1194,12 +1192,12 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
                         * 100
                         / g.g_game.wminfo.maxsecret;
                 } else {
-                    stillticking = true_0 as boolean;
+                    stillticking = true;
                 }
             }
             i += 1;
         }
-        if stillticking == 0 {
+        if !stillticking {
             S_StartSoundNoOrigin(g, sfx_barexp as i32,
             );
             g.wi_stuff.ng_state += 1
@@ -1210,21 +1208,21 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
             S_StartSoundNoOrigin(g, sfx_pistol as i32,
             );
         }
-        stillticking = false_0 as boolean;
+        stillticking = false;
         i = 0;
         while i < MAXPLAYERS {
-            if !(g.g_game.playeringame[i as usize] == 0) {
+            if !(!g.g_game.playeringame[i as usize]) {
                 g.wi_stuff.cnt_frags[i as usize] += 1;
                 fsum = WI_fragSum(g, i);
                 if g.wi_stuff.cnt_frags[i as usize] >= fsum {
                     g.wi_stuff.cnt_frags[i as usize] = fsum;
                 } else {
-                    stillticking = true_0 as boolean;
+                    stillticking = true;
                 }
             }
             i += 1;
         }
-        if stillticking == 0 {
+        if !stillticking {
             S_StartSoundNoOrigin(g, sfx_pldeth as i32,
             );
             g.wi_stuff.ng_state += 1;
@@ -1282,7 +1280,7 @@ pub fn WI_drawNetgameStats(g: &mut GameState) {
     y = NG_STATSY + patch_height(g, g.wi_stuff.kills);
     i = 0;
     while i < MAXPLAYERS {
-        if !(g.g_game.playeringame[i as usize] == 0) {
+        if !(!g.g_game.playeringame[i as usize]) {
             x = 32
                 + patch_width(g, g.wi_stuff.star) / 2
                 + 32 * (g.wi_stuff.dofrags == 0) as i32;
@@ -1443,7 +1441,7 @@ pub fn WI_drawStats(g: &mut GameState) {
 }
 pub fn WI_checkForAccelerate(g: &mut GameState) {
     for i in 0..MAXPLAYERS as usize {
-        if g.g_game.playeringame[i] != 0 {
+        if g.g_game.playeringame[i] {
             let player = &mut g.g_game.players[i];
             if player.cmd.buttons as i32 & BT_ATTACK as i32 != 0 {
                 if player.attackdown == 0 {
@@ -1480,7 +1478,7 @@ pub fn WI_Ticker(g: &mut GameState) {
         0 => {
             if g.g_game.deathmatch != 0 {
                 WI_updateDeathmatchStats(g);
-            } else if g.g_game.netgame != 0 {
+            } else if g.g_game.netgame {
                 WI_updateNetgameStats(g);
             } else {
                 WI_updateStats(g);
@@ -1546,7 +1544,7 @@ fn WI_loadUnloadData(g: &mut GameState, load: bool) {
     g.wi_stuff.kills = wi_patch(g, load, "WIOSTK");
     g.wi_stuff.secret = wi_patch(g, load, "WIOSTS");
     g.wi_stuff.sp_secret = wi_patch(g, load, "WISCRT2");
-    let items = if W_CheckNumForName(g, "WIOBJ") >= 0 && g.g_game.netgame != 0 && g.g_game.deathmatch == 0 { "WIOBJ" } else { "WIOSTI" };
+    let items = if W_CheckNumForName(g, "WIOBJ") >= 0 && g.g_game.netgame && g.g_game.deathmatch == 0 { "WIOBJ" } else { "WIOSTI" };
     g.wi_stuff.items = wi_patch(g, load, items);
     g.wi_stuff.frags = wi_patch(g, load, "WIFRGS");
     g.wi_stuff.colon = wi_patch(g, load, "WICOLON");
@@ -1584,7 +1582,7 @@ pub fn WI_Drawer(g: &mut GameState) {
         0 => {
             if g.g_game.deathmatch != 0 {
                 WI_drawDeathmatchStats(g);
-            } else if g.g_game.netgame != 0 {
+            } else if g.g_game.netgame {
                 WI_drawNetgameStats(g);
             } else {
                 WI_drawStats(g);
@@ -1625,7 +1623,7 @@ pub fn WI_Start(g: &mut GameState) {
     WI_loadData(g);
     if g.g_game.deathmatch != 0 {
         WI_initDeathmatchStats(g);
-    } else if g.g_game.netgame != 0 {
+    } else if g.g_game.netgame {
         WI_initNetgameStats(g);
     } else {
         WI_initStats(g);
@@ -1686,7 +1684,7 @@ pub struct WiStuffState {
     pub bp: [PatchH; 4],
     pub lnames: Vec<PatchH>,
     pub background: PatchH,
-    pub snl_pointeron: boolean,
+    pub snl_pointeron: bool,
     pub dm_state: i32,
     pub dm_frags: [[i32; 4]; 4],
     pub dm_totals: [i32; 4],
@@ -1862,7 +1860,7 @@ impl WiStuffState {
             bp: [PatchH::NONE; 4],
             lnames: Vec::new(),
             background: PatchH::NONE,
-            snl_pointeron: false_0 as boolean,
+            snl_pointeron: false,
             dm_state: 0,
             dm_frags: [[0; 4]; 4],
             dm_totals: [0; 4],

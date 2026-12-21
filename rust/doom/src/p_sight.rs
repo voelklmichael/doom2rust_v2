@@ -62,7 +62,7 @@ pub fn P_InterceptVector2(
     frac = FixedDiv(num, den);
     return frac;
 }
-pub fn P_CrossSubsector(g: &mut GameState, num: i32) -> boolean {
+pub fn P_CrossSubsector(g: &mut GameState, num: i32) -> bool {
     let mut seg: SegRef = SegRef::NONE;
     let mut line: LineRef = LineRef::NONE;
     let mut s1: i32 = 0;
@@ -106,10 +106,10 @@ pub fn P_CrossSubsector(g: &mut GameState, num: i32) -> boolean {
                 s2 = P_DivlineSide(g.p_sight.t2x, g.p_sight.t2y, divl);
                 if !(s1 == s2) {
                     if line.get(&g.p_setup).backsector.is_none() {
-                        return false_0 as boolean;
+                        return false;
                     }
                     if line.get(&g.p_setup).flags as i32 & ML_TWOSIDED == 0 {
-                        return false_0 as boolean;
+                        return false;
                     }
                     front = seg.get(&g.p_setup).frontsector;
                     back = seg.get(&g.p_setup).backsector;
@@ -127,7 +127,7 @@ pub fn P_CrossSubsector(g: &mut GameState, num: i32) -> boolean {
                             g.p_maputl.openbottom = back.get(&g.p_setup).floorheight;
                         }
                         if g.p_maputl.openbottom >= g.p_maputl.opentop {
-                            return false_0 as boolean;
+                            return false;
                         }
                         frac = P_InterceptVector2(g.p_sight.strace, divl);
                         if front.get(&g.p_setup).floorheight != back.get(&g.p_setup).floorheight {
@@ -143,7 +143,7 @@ pub fn P_CrossSubsector(g: &mut GameState, num: i32) -> boolean {
                             }
                         }
                         if g.p_sight.topslope <= g.p_sight.bottomslope {
-                            return false_0 as boolean;
+                            return false;
                         }
                     }
                 }
@@ -152,9 +152,9 @@ pub fn P_CrossSubsector(g: &mut GameState, num: i32) -> boolean {
         seg = SegRef(seg.0 + 1);
         count -= 1;
     }
-    return true_0 as boolean;
+    return true;
 }
-pub fn P_CrossBSPNode(g: &mut GameState, bspnum: i32) -> boolean {
+pub fn P_CrossBSPNode(g: &mut GameState, bspnum: i32) -> bool {
     let bsp: node_t;
     let mut side: i32 = 0;
     if bspnum & NF_SUBSECTOR != 0 {
@@ -169,17 +169,17 @@ pub fn P_CrossBSPNode(g: &mut GameState, bspnum: i32) -> boolean {
     if side == 2 {
         side = 0;
     }
-    if P_CrossBSPNode(g, bsp.children[side as usize] as i32) == 0 {
-        return false_0 as boolean;
+    if !P_CrossBSPNode(g, bsp.children[side as usize] as i32) {
+        return false;
     }
     if side == P_DivlineSide(g.p_sight.t2x, g.p_sight.t2y, divline_t { x: bsp.x, y: bsp.y, dx: bsp.dx, dy: bsp.dy }) {
-        return true_0 as boolean;
+        return true;
     }
     return P_CrossBSPNode(g, 
         bsp.children[(side ^ 1) as usize] as i32,
     );
 }
-pub fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> boolean {
+pub fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> bool {
     let mut s1: i32 = 0;
     let mut s2: i32 = 0;
     let mut pnum: i32 = 0;
@@ -194,7 +194,7 @@ pub fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> boolean {
     bitnum = 1 << (pnum & 7);
     if g.p_setup.rejectmatrix.get(bytenum as usize).copied().unwrap_or(0) as i32 & bitnum != 0 {
         g.p_sight.sightcounts[0 as usize] += 1;
-        return false_0 as boolean;
+        return false;
     }
     g.p_sight.sightcounts[1 as usize] += 1;
     g.r_main.validcount += 1;

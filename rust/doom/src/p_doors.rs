@@ -56,7 +56,7 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
                 g.p_tick.door(door).sector,
                 g.p_tick.door(door).speed,
                 (g.p_tick.door(door).sector).get(&g.p_setup).floorheight,
-                false_0 as boolean,
+                false,
                 1,
                 g.p_tick.door(door).direction,
             );
@@ -98,7 +98,7 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
                 g.p_tick.door(door).sector,
                 g.p_tick.door(door).speed,
                 g.p_tick.door(door).topheight,
-                false_0 as boolean,
+                false,
                 1,
                 g.p_tick.door(door).direction,
             );
@@ -134,8 +134,8 @@ pub fn EV_DoLockedDoor(g: &mut GameState,
             if p.is_none() {
                 return 0;
             }
-            if p.get(&g.g_game).cards[it_bluecard as i32 as usize] == 0
-                && p.get(&g.g_game).cards[it_blueskull as i32 as usize] == 0
+            if !p.get(&g.g_game).cards[it_bluecard as i32 as usize]
+                && !p.get(&g.g_game).cards[it_blueskull as i32 as usize]
             {
                 p.get_mut(&mut g.g_game).message = Some("You need a blue key to activate this object");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
@@ -146,8 +146,8 @@ pub fn EV_DoLockedDoor(g: &mut GameState,
             if p.is_none() {
                 return 0;
             }
-            if p.get(&g.g_game).cards[it_redcard as i32 as usize] == 0
-                && p.get(&g.g_game).cards[it_redskull as i32 as usize] == 0
+            if !p.get(&g.g_game).cards[it_redcard as i32 as usize]
+                && !p.get(&g.g_game).cards[it_redskull as i32 as usize]
             {
                 p.get_mut(&mut g.g_game).message = Some("You need a red key to activate this object");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
@@ -158,8 +158,8 @@ pub fn EV_DoLockedDoor(g: &mut GameState,
             if p.is_none() {
                 return 0;
             }
-            if p.get(&g.g_game).cards[it_yellowcard as i32 as usize] == 0
-                && p.get(&g.g_game).cards[it_yellowskull as i32 as usize] == 0
+            if !p.get(&g.g_game).cards[it_yellowcard as i32 as usize]
+                && !p.get(&g.g_game).cards[it_yellowskull as i32 as usize]
             {
                 p.get_mut(&mut g.g_game).message = Some("You need a yellow key to activate this object");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
@@ -261,8 +261,8 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
             if player.is_none() {
                 return;
             }
-            if player.get(&g.g_game).cards[it_bluecard as i32 as usize] == 0
-                && player.get(&g.g_game).cards[it_blueskull as i32 as usize] == 0
+            if !player.get(&g.g_game).cards[it_bluecard as i32 as usize]
+                && !player.get(&g.g_game).cards[it_blueskull as i32 as usize]
             {
                 player.get_mut(&mut g.g_game).message = Some("You need a blue key to open this door");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
@@ -273,8 +273,8 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
             if player.is_none() {
                 return;
             }
-            if player.get(&g.g_game).cards[it_yellowcard as i32 as usize] == 0
-                && player.get(&g.g_game).cards[it_yellowskull as i32 as usize] == 0
+            if !player.get(&g.g_game).cards[it_yellowcard as i32 as usize]
+                && !player.get(&g.g_game).cards[it_yellowskull as i32 as usize]
             {
                 player.get_mut(&mut g.g_game).message = Some("You need a yellow key to open this door");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
@@ -285,8 +285,8 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
             if player.is_none() {
                 return;
             }
-            if player.get(&g.g_game).cards[it_redcard as i32 as usize] == 0
-                && player.get(&g.g_game).cards[it_redskull as i32 as usize] == 0
+            if !player.get(&g.g_game).cards[it_redcard as i32 as usize]
+                && !player.get(&g.g_game).cards[it_redskull as i32 as usize]
             {
                 player.get_mut(&mut g.g_game).message = Some("You need a red key to open this door");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as i32);

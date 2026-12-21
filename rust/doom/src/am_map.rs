@@ -158,7 +158,7 @@ pub fn AM_initVariables(g: &mut GameState) {
         data3: 0,
         data4: 0,
     };
-    g.am_map.automapactive = true_0 as boolean;
+    g.am_map.automapactive = true;
     g.am_map.f_oldloc.x = INT_MAX as fixed_t;
     g.am_map.amclock = 0;
     g.am_map.lightlev = 0;
@@ -168,13 +168,13 @@ pub fn AM_initVariables(g: &mut GameState) {
     g.am_map.mtof_zoommul = FRACUNIT as fixed_t;
     g.am_map.m_w = FixedMul((g.am_map.f_w as fixed_t) << 16, g.am_map.scale_ftom);
     g.am_map.m_h = FixedMul((g.am_map.f_h as fixed_t) << 16, g.am_map.scale_ftom);
-    if g.g_game.playeringame[g.g_game.consoleplayer as usize] != 0 {
+    if g.g_game.playeringame[g.g_game.consoleplayer as usize] {
         g.am_map.plr = (g.g_game.consoleplayer) as usize;
     } else {
         g.am_map.plr = 0 as usize;
         pnum = 0;
         while pnum < MAXPLAYERS {
-            if g.g_game.playeringame[pnum as usize] != 0 {
+            if g.g_game.playeringame[pnum as usize] {
                 g.am_map.plr = (pnum) as usize;
                 break;
             } else {
@@ -246,15 +246,15 @@ pub fn AM_Stop(g: &mut GameState) {
         data4: 0,
     };
     AM_unloadPics(g);
-    g.am_map.automapactive = false_0 as boolean;
+    g.am_map.automapactive = false;
     ST_Responder(g, &st_notify);
-    g.am_map.stopped = true_0 as boolean;
+    g.am_map.stopped = true;
 }
 pub fn AM_Start(g: &mut GameState) {
-    if g.am_map.stopped == 0 {
+    if !g.am_map.stopped {
         AM_Stop(g);
     }
-    g.am_map.stopped = false_0 as boolean;
+    g.am_map.stopped = false;
     if g.am_map.lastlevel != g.g_game.gamemap || g.am_map.lastepisode != g.g_game.gameepisode {
         AM_LevelInit(g);
         g.am_map.lastlevel = g.g_game.gamemap;
@@ -273,17 +273,17 @@ pub fn AM_maxOutWindowScale(g: &mut GameState) {
     g.am_map.scale_ftom = FixedDiv(FRACUNIT, g.am_map.scale_mtof);
     AM_activateNewScale(g);
 }
-pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> boolean {
+pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
     let mut rc: i32 = 0;
     let mut key: i32 = 0;
     rc = false_0;
-    if g.am_map.automapactive == 0 {
+    if !g.am_map.automapactive {
         if ev.type_0
             == ev_keydown as i32 as u32
             && ev.data1 == g.m_controls.key_map_toggle
         {
             AM_Start(g);
-            g.g_game.viewactive = false_0 as boolean;
+            g.g_game.viewactive = false;
             rc = true_0;
         }
     } else if ev.type_0
@@ -323,7 +323,7 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             g.am_map.ftom_zoommul = M_ZOOMOUT as fixed_t;
         } else if key == g.m_controls.key_map_toggle {
             g.am_map.bigstate = 0;
-            g.g_game.viewactive = true_0 as boolean;
+            g.g_game.viewactive = true;
             AM_Stop(g);
         } else if key == g.m_controls.key_map_maxzoom {
             g.am_map.bigstate = (g.am_map.bigstate == 0) as i32;
@@ -390,7 +390,7 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             g.am_map.ftom_zoommul = FRACUNIT as fixed_t;
         }
     }
-    return rc as boolean;
+    return (rc) != 0;
 }
 pub fn AM_changeWindowScale(g: &mut GameState) {
     g.am_map.scale_mtof = FixedMul(g.am_map.scale_mtof, g.am_map.mtof_zoommul);
@@ -424,7 +424,7 @@ pub fn AM_doFollowPlayer(g: &mut GameState) {
     }
 }
 pub fn AM_Ticker(g: &mut GameState) {
-    if g.am_map.automapactive == 0 {
+    if !g.am_map.automapactive {
         return;
     }
     g.am_map.amclock += 1;
@@ -442,7 +442,7 @@ pub fn AM_clearFB(g: &mut GameState, color: i32) {
     let n = (g.am_map.f_w * g.am_map.f_h) as usize;
     g.i_video.video[..n].fill(color as u8);
 }
-pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> boolean {
+pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> bool {
     let mut outcode1: i32 = 0;
     let mut outcode2: i32 = 0;
     let mut outside: i32 = 0;
@@ -460,7 +460,7 @@ pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> boolea
         outcode2 = BOTTOM as i32;
     }
     if outcode1 & outcode2 != 0 {
-        return false_0 as boolean;
+        return false;
     }
     if ml.a.x < g.am_map.m_x {
         outcode1 |= LEFT as i32;
@@ -473,7 +473,7 @@ pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> boolea
         outcode2 |= RIGHT as i32;
     }
     if outcode1 & outcode2 != 0 {
-        return false_0 as boolean;
+        return false;
     }
     fl.a.x = (g.am_map.f_x as fixed_t
         + (FixedMul(ml.a.x - g.am_map.m_x, g.am_map.scale_mtof) >> 16))
@@ -510,7 +510,7 @@ pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> boolea
         outcode2 |= RIGHT as i32;
     }
     if outcode1 & outcode2 != 0 {
-        return false_0 as boolean;
+        return false;
     }
     while outcode1 | outcode2 != 0 {
         if outcode1 != 0 {
@@ -570,10 +570,10 @@ pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> boolea
             }
         }
         if outcode1 & outcode2 != 0 {
-            return false_0 as boolean;
+            return false;
         }
     }
-    return true_0 as boolean;
+    return true;
 }
 pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: i32) {
     let mut x: i32 = 0;
@@ -660,7 +660,7 @@ pub fn AM_drawMline(g: &mut GameState, ml: &mline_t, color: i32) {
         a: fpoint_t { x: 0, y: 0 },
         b: fpoint_t { x: 0, y: 0 },
     };
-    if AM_clipMline(g, ml, &mut fl) != 0 {
+    if AM_clipMline(g, ml, &mut fl) {
         AM_drawFline(g, &fl, color);
     }
 }
@@ -814,7 +814,7 @@ pub fn AM_drawPlayers(g: &mut GameState) {
     let their_colors: [i32; 4] = [GREENS, GRAYS, BROWNS, REDS];
     let mut their_color: i32 = -1;
     let mut color: i32 = 0;
-    if g.g_game.netgame == 0 {
+    if !g.g_game.netgame {
         if g.am_map.cheating != 0 {
             { let __a0 = g.am_map.cheat_player_arrow; let __a3 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).angle; let __a5 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x; let __a6 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y; AM_drawLineCharacter(g, &__a0, 0 as fixed_t, __a3, WHITE, __a5, __a6); };
         } else {
@@ -826,8 +826,8 @@ pub fn AM_drawPlayers(g: &mut GameState) {
     while i < MAXPLAYERS {
         their_color += 1;
         p = (i) as usize;
-        if !(g.g_game.deathmatch != 0 && g.g_game.singledemo == 0 && p != g.am_map.plr) {
-            if !(g.g_game.playeringame[i as usize] == 0) {
+        if !(g.g_game.deathmatch != 0 && !g.g_game.singledemo && p != g.am_map.plr) {
+            if !(!g.g_game.playeringame[i as usize]) {
                 if g.g_game.players[p].powers[pw_invisibility as i32 as usize] != 0 {
                     color = 246;
                 } else {
@@ -886,7 +886,7 @@ pub fn AM_drawCrosshair(g: &mut GameState, color: i32) {
     g.i_video.video[at] = color as byte;
 }
 pub fn AM_Drawer(g: &mut GameState) {
-    if g.am_map.automapactive == 0 {
+    if !g.am_map.automapactive {
         return;
     }
     AM_clearFB(g, BACKGROUND);
@@ -924,7 +924,7 @@ pub struct AmMapState {
     pub cheating: i32,
     pub grid: i32,
     pub leveljuststarted: i32,
-    pub automapactive: boolean,
+    pub automapactive: bool,
     pub finit_width: i32,
     pub finit_height: i32,
     pub f_x: i32,
@@ -965,7 +965,7 @@ pub struct AmMapState {
     pub markpointnum: i32,
     pub followplayer: i32,
     pub cheat_amap: cheatseq_t,
-    pub stopped: boolean,
+    pub stopped: bool,
 }
 impl AmMapState {
     pub const fn new() -> Self {
@@ -1211,7 +1211,7 @@ impl AmMapState {
             cheating: 0,
             grid: 0,
             leveljuststarted: 1,
-            automapactive: false_0 as boolean,
+            automapactive: false,
             finit_width: SCREENWIDTH,
             finit_height: SCREENHEIGHT - 32,
             f_x: 0,
@@ -1259,7 +1259,7 @@ impl AmMapState {
     param_chars_read: 0,
     parameter_buf: [0; 5],
 },
-            stopped: true_0 as boolean,
+            stopped: true,
         }
     }
 }

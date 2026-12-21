@@ -1,22 +1,21 @@
 #![forbid(unsafe_code)]
-use crate::types::*;
-pub fn M_FileExists(filename: &str) -> boolean {
+pub fn M_FileExists(filename: &str) -> bool {
     let p = ::std::path::Path::new(filename);
-    (::std::fs::File::open(p).is_ok() || p.is_dir()) as i32 as boolean
+    ::std::fs::File::open(p).is_ok() || p.is_dir()
 }
-pub fn M_WriteFile(name: &str, source: &[u8]) -> boolean {
-    ::std::fs::write(name, source).is_ok() as i32 as boolean
+pub fn M_WriteFile(name: &str, source: &[u8]) -> bool {
+    ::std::fs::write(name, source).is_ok()
 }
 pub fn M_TempFile(s: &str) -> String {
     ::std::format!("/tmp/{}", s)
 }
-pub fn M_StrToInt(str: &str, result: &mut i32) -> boolean {
+pub fn M_StrToInt(str: &str, result: &mut i32) -> bool {
     match crate::src::cstr::str_to_int(str) {
         Some(v) => {
             *result = v;
-            true_0 as boolean
+            true
         }
-        None => false_0 as boolean,
+        None => false,
     }
 }
 pub fn M_ExtractFileBase(path: &str, dest: &mut [i8; 8]) {

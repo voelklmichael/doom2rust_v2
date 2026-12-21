@@ -28,12 +28,9 @@ use crate::types::{
     SIL_BOTTOM,
     SIL_TOP,
     angle_t,
-    boolean,
     byte,
     column_t,
-    false_0,
     fixed_t,
-    true_0,
 };
 use crate::src::game::{GameState};
 pub fn R_RenderMaskedSegRange(g: &mut GameState, 
@@ -123,7 +120,7 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
         if yl < g.r_plane.ceilingclip[g.r_segs.rw_x as usize] as i32 + 1 {
             yl = g.r_plane.ceilingclip[g.r_segs.rw_x as usize] as i32 + 1;
         }
-        if g.r_segs.markceiling != 0 {
+        if g.r_segs.markceiling {
             top = g.r_plane.ceilingclip[g.r_segs.rw_x as usize] as i32 + 1;
             bottom = yl - 1;
             if bottom >= g.r_plane.floorclip[g.r_segs.rw_x as usize] as i32 {
@@ -138,7 +135,7 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
         if yh >= g.r_plane.floorclip[g.r_segs.rw_x as usize] as i32 {
             yh = g.r_plane.floorclip[g.r_segs.rw_x as usize] as i32 - 1;
         }
-        if g.r_segs.markfloor != 0 {
+        if g.r_segs.markfloor {
             top = yh + 1;
             bottom = g.r_plane.floorclip[g.r_segs.rw_x as usize] as i32 - 1;
             if top <= g.r_plane.ceilingclip[g.r_segs.rw_x as usize] as i32 {
@@ -149,7 +146,7 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
                 g.r_plane.visplanes[g.r_plane.floorplane].bottom[(g.r_segs.rw_x + 1) as usize] = bottom as byte;
             }
         }
-        if g.r_segs.segtextured != 0 {
+        if g.r_segs.segtextured {
             angle = g.r_segs.rw_centerangle.wrapping_add(g.r_main.xtoviewangle[g.r_segs.rw_x as usize]) >> ANGLETOFINESHIFT;
             texturecolumn = g.r_segs.rw_offset - FixedMul(g.tables.finetangent[angle as usize], g.r_segs.rw_distance);
             texturecolumn >>= FRACBITS;
@@ -190,7 +187,7 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
                     g.r_plane.ceilingclip[g.r_segs.rw_x as usize] =
                         (yl - 1) as i16;
                 }
-            } else if g.r_segs.markceiling != 0 {
+            } else if g.r_segs.markceiling {
                 g.r_plane.ceilingclip[g.r_segs.rw_x as usize] = (yl - 1) as i16;
             }
             if g.r_segs.bottomtexture != 0 {
@@ -212,10 +209,10 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
                     g.r_plane.floorclip[g.r_segs.rw_x as usize] =
                         (yh + 1) as i16;
                 }
-            } else if g.r_segs.markfloor != 0 {
+            } else if g.r_segs.markfloor {
                 g.r_plane.floorclip[g.r_segs.rw_x as usize] = (yh + 1) as i16;
             }
-            if g.r_segs.maskedtexture != 0 {
+            if g.r_segs.maskedtexture {
                 g.r_plane.clipmem[(g.r_segs.maskedtexturecol + g.r_segs.rw_x as isize) as usize] = texturecolumn as i16;
             }
         }
@@ -273,14 +270,14 @@ pub fn R_StoreWallRange(g: &mut GameState,
     }
     g.r_segs.worldtop = g.r_bsp.frontsector.get(&g.p_setup).ceilingheight - g.r_main.viewz;
     g.r_segs.worldbottom = g.r_bsp.frontsector.get(&g.p_setup).floorheight - g.r_main.viewz;
-    g.r_segs.maskedtexture = 0 as boolean;
+    g.r_segs.maskedtexture = (0) != 0;
     g.r_segs.bottomtexture = g.r_segs.maskedtexture as i32;
     g.r_segs.toptexture = g.r_segs.bottomtexture;
     g.r_segs.midtexture = g.r_segs.toptexture;
     g.r_bsp.drawsegs[g.r_bsp.ds_p].maskedtexturecol = CLIP_NULL;
     if g.r_bsp.backsector.is_none() {
         g.r_segs.midtexture = g.r_data.texturetranslation[g.r_bsp.sidedef.get(&g.p_setup).midtexture as usize];
-        g.r_segs.markceiling = true_0 as boolean;
+        g.r_segs.markceiling = true;
         g.r_segs.markfloor = g.r_segs.markceiling;
         if g.r_bsp.linedef.get(&g.p_setup).flags as i32 & ML_DONTPEGBOTTOM != 0 {
             vtop =
@@ -336,9 +333,9 @@ pub fn R_StoreWallRange(g: &mut GameState,
             || g.r_bsp.backsector.get(&g.p_setup).lightlevel as i32
                 != g.r_bsp.frontsector.get(&g.p_setup).lightlevel as i32
         {
-            g.r_segs.markfloor = true_0 as boolean;
+            g.r_segs.markfloor = true;
         } else {
-            g.r_segs.markfloor = false_0 as boolean;
+            g.r_segs.markfloor = false;
         }
         if g.r_segs.worldhigh != g.r_segs.worldtop
             || g.r_bsp.backsector.get(&g.p_setup).ceilingpic as i32
@@ -346,14 +343,14 @@ pub fn R_StoreWallRange(g: &mut GameState,
             || g.r_bsp.backsector.get(&g.p_setup).lightlevel as i32
                 != g.r_bsp.frontsector.get(&g.p_setup).lightlevel as i32
         {
-            g.r_segs.markceiling = true_0 as boolean;
+            g.r_segs.markceiling = true;
         } else {
-            g.r_segs.markceiling = false_0 as boolean;
+            g.r_segs.markceiling = false;
         }
         if g.r_bsp.backsector.get(&g.p_setup).ceilingheight <= g.r_bsp.frontsector.get(&g.p_setup).floorheight
             || g.r_bsp.backsector.get(&g.p_setup).floorheight >= g.r_bsp.frontsector.get(&g.p_setup).ceilingheight
         {
-            g.r_segs.markfloor = true_0 as boolean;
+            g.r_segs.markfloor = true;
             g.r_segs.markceiling = g.r_segs.markfloor;
         }
         if g.r_segs.worldhigh < g.r_segs.worldtop {
@@ -377,14 +374,14 @@ pub fn R_StoreWallRange(g: &mut GameState,
         g.r_segs.rw_toptexturemid += g.r_bsp.sidedef.get(&g.p_setup).rowoffset;
         g.r_segs.rw_bottomtexturemid += g.r_bsp.sidedef.get(&g.p_setup).rowoffset;
         if g.r_bsp.sidedef.get(&g.p_setup).midtexture != 0 {
-            g.r_segs.maskedtexture = true_0 as boolean;
+            g.r_segs.maskedtexture = true;
             g.r_segs.maskedtexturecol = g.r_plane.lastopening - g.r_segs.rw_x as isize;
             g.r_bsp.drawsegs[g.r_bsp.ds_p].maskedtexturecol = g.r_segs.maskedtexturecol;
             g.r_plane.lastopening += (g.r_segs.rw_stopx - g.r_segs.rw_x) as isize;
         }
     }
-    g.r_segs.segtextured = (g.r_segs.midtexture | g.r_segs.toptexture | g.r_segs.bottomtexture) as boolean | g.r_segs.maskedtexture;
-    if g.r_segs.segtextured != 0 {
+    g.r_segs.segtextured = (((g.r_segs.midtexture | g.r_segs.toptexture | g.r_segs.bottomtexture)) != 0) | g.r_segs.maskedtexture;
+    if g.r_segs.segtextured {
         offsetangle = g.r_segs.rw_normalangle.wrapping_sub(g.r_segs.rw_angle1 as angle_t);
         if offsetangle > ANG180 {
             offsetangle = offsetangle.wrapping_neg();
@@ -419,12 +416,12 @@ pub fn R_StoreWallRange(g: &mut GameState,
         }
     }
     if g.r_bsp.frontsector.get(&g.p_setup).floorheight >= g.r_main.viewz {
-        g.r_segs.markfloor = false_0 as boolean;
+        g.r_segs.markfloor = false;
     }
     if g.r_bsp.frontsector.get(&g.p_setup).ceilingheight <= g.r_main.viewz
         && g.r_bsp.frontsector.get(&g.p_setup).ceilingpic as i32 != g.r_sky.skyflatnum
     {
-        g.r_segs.markceiling = false_0 as boolean;
+        g.r_segs.markceiling = false;
     }
     g.r_segs.worldtop >>= 4;
     g.r_segs.worldbottom >>= 4;
@@ -447,14 +444,14 @@ pub fn R_StoreWallRange(g: &mut GameState,
             g.r_segs.pixlowstep = -FixedMul(g.r_segs.rw_scalestep, g.r_segs.worldlow as fixed_t);
         }
     }
-    if g.r_segs.markceiling != 0 {
+    if g.r_segs.markceiling {
         g.r_plane.ceilingplane = R_CheckPlane(g, g.r_plane.ceilingplane, g.r_segs.rw_x, g.r_segs.rw_stopx - 1);
     }
-    if g.r_segs.markfloor != 0 {
+    if g.r_segs.markfloor {
         g.r_plane.floorplane = R_CheckPlane(g, g.r_plane.floorplane, g.r_segs.rw_x, g.r_segs.rw_stopx - 1);
     }
     R_RenderSegLoop(g);
-    if (g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette & SIL_TOP != 0 || g.r_segs.maskedtexture != 0) && g.r_bsp.drawsegs[g.r_bsp.ds_p].sprtopclip == CLIP_NULL {
+    if (g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette & SIL_TOP != 0 || g.r_segs.maskedtexture) && g.r_bsp.drawsegs[g.r_bsp.ds_p].sprtopclip == CLIP_NULL {
         {
             let n = (g.r_segs.rw_stopx - start) as usize;
             let dst = g.r_plane.lastopening as usize;
@@ -465,7 +462,7 @@ pub fn R_StoreWallRange(g: &mut GameState,
         g.r_bsp.drawsegs[g.r_bsp.ds_p].sprtopclip = g.r_plane.lastopening - start as isize;
         g.r_plane.lastopening += (g.r_segs.rw_stopx - start) as isize;
     }
-    if (g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette & SIL_BOTTOM != 0 || g.r_segs.maskedtexture != 0)
+    if (g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette & SIL_BOTTOM != 0 || g.r_segs.maskedtexture)
         && g.r_bsp.drawsegs[g.r_bsp.ds_p].sprbottomclip == CLIP_NULL
     {
         {
@@ -478,11 +475,11 @@ pub fn R_StoreWallRange(g: &mut GameState,
         g.r_bsp.drawsegs[g.r_bsp.ds_p].sprbottomclip = g.r_plane.lastopening - start as isize;
         g.r_plane.lastopening += (g.r_segs.rw_stopx - start) as isize;
     }
-    if g.r_segs.maskedtexture != 0 && g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette & SIL_TOP == 0 {
+    if g.r_segs.maskedtexture && g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette & SIL_TOP == 0 {
         g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette |= SIL_TOP;
         g.r_bsp.drawsegs[g.r_bsp.ds_p].tsilheight = INT_MIN as fixed_t;
     }
-    if g.r_segs.maskedtexture != 0 && g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette & SIL_BOTTOM == 0 {
+    if g.r_segs.maskedtexture && g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette & SIL_BOTTOM == 0 {
         g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette |= SIL_BOTTOM;
         g.r_bsp.drawsegs[g.r_bsp.ds_p].bsilheight = INT_MAX as fixed_t;
     }
@@ -490,10 +487,10 @@ pub fn R_StoreWallRange(g: &mut GameState,
 }
 
 pub struct RSegsState {
-    pub segtextured: boolean,
-    pub markfloor: boolean,
-    pub markceiling: boolean,
-    pub maskedtexture: boolean,
+    pub segtextured: bool,
+    pub markfloor: bool,
+    pub markceiling: bool,
+    pub maskedtexture: bool,
     pub bottomtexture: i32,
     pub midtexture: i32,
     pub rw_normalangle: angle_t,
@@ -528,10 +525,10 @@ impl RSegsState {
     pub const fn new() -> Self {
         Self {
             toptexture: 0,
-            segtextured: 0,
-            markfloor: 0,
-            markceiling: 0,
-            maskedtexture: 0,
+            segtextured: false,
+            markfloor: false,
+            markceiling: false,
+            maskedtexture: false,
             bottomtexture: 0,
             midtexture: 0,
             rw_normalangle: 0,

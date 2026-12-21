@@ -15,7 +15,7 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
                 g.p_tick.ceiling(ceiling).sector,
                 g.p_tick.ceiling(ceiling).speed,
                 g.p_tick.ceiling(ceiling).topheight,
-                false_0 as boolean,
+                false,
                 1,
                 g.p_tick.ceiling(ceiling).direction,
             );
@@ -155,11 +155,11 @@ pub fn EV_DoCeiling(g: &mut GameState,
         ceiling = P_AddSpecial::<ceiling_t>(g, PU_LEVSPEC as i32);
         sec.get_mut(&mut g.p_setup).specialdata = ceiling;
         g.p_tick.ceiling_mut(ceiling).sector = sec;
-        g.p_tick.ceiling_mut(ceiling).crush = false_0 as boolean;
+        g.p_tick.ceiling_mut(ceiling).crush = false;
         let current_block_26: u64;
         match type_0 {
             4 => {
-                g.p_tick.ceiling_mut(ceiling).crush = true_0 as boolean;
+                g.p_tick.ceiling_mut(ceiling).crush = true;
                 g.p_tick.ceiling_mut(ceiling).topheight = sec.get(&g.p_setup).ceilingheight;
                 g.p_tick.ceiling_mut(ceiling).bottomheight = (sec.get(&g.p_setup).floorheight
                     + 8 * FRACUNIT)
@@ -169,7 +169,7 @@ pub fn EV_DoCeiling(g: &mut GameState,
                 current_block_26 = 7056779235015430508;
             }
             5 | 3 => {
-                g.p_tick.ceiling_mut(ceiling).crush = true_0 as boolean;
+                g.p_tick.ceiling_mut(ceiling).crush = true;
                 g.p_tick.ceiling_mut(ceiling).topheight = sec.get(&g.p_setup).ceilingheight;
                 current_block_26 = 15397886692596416018;
             }

@@ -75,7 +75,7 @@ pub fn P_BringUpWeapon(g: &mut GameState, player: PlayerRef) {
         (128 * FRACUNIT) as fixed_t;
     P_SetPsprite(g, player, ps_weapon as i32, newstate);
 }
-pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> boolean {
+pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> bool {
     let mut ammo: ammotype_t = am_clip;
     let mut count: i32 = 0;
     ammo = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].ammo;
@@ -93,38 +93,38 @@ pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> boolean {
     if ammo as u32 == am_noammo as i32 as u32
         || player.get(&g.g_game).ammo[ammo as usize] >= count
     {
-        return true_0 as boolean;
+        return true;
     }
     loop {
-        if player.get(&g.g_game).weaponowned[wp_plasma as i32 as usize] != 0
+        if player.get(&g.g_game).weaponowned[wp_plasma as i32 as usize]
             && player.get(&g.g_game).ammo[am_cell as i32 as usize] != 0
             && g.doomstat.gamemode
                 != shareware as i32 as u32
         {
             player.get_mut(&mut g.g_game).pendingweapon = wp_plasma;
-        } else if player.get(&g.g_game).weaponowned[wp_supershotgun as i32 as usize] != 0
+        } else if player.get(&g.g_game).weaponowned[wp_supershotgun as i32 as usize]
             && player.get(&g.g_game).ammo[am_shell as i32 as usize] > 2
             && g.doomstat.gamemode
                 == commercial as i32 as u32
         {
             player.get_mut(&mut g.g_game).pendingweapon = wp_supershotgun;
-        } else if player.get(&g.g_game).weaponowned[wp_chaingun as i32 as usize] != 0
+        } else if player.get(&g.g_game).weaponowned[wp_chaingun as i32 as usize]
             && player.get(&g.g_game).ammo[am_clip as i32 as usize] != 0
         {
             player.get_mut(&mut g.g_game).pendingweapon = wp_chaingun;
-        } else if player.get(&g.g_game).weaponowned[wp_shotgun as i32 as usize] != 0
+        } else if player.get(&g.g_game).weaponowned[wp_shotgun as i32 as usize]
             && player.get(&g.g_game).ammo[am_shell as i32 as usize] != 0
         {
             player.get_mut(&mut g.g_game).pendingweapon = wp_shotgun;
         } else if player.get(&g.g_game).ammo[am_clip as i32 as usize] != 0 {
             player.get_mut(&mut g.g_game).pendingweapon = wp_pistol;
-        } else if player.get(&g.g_game).weaponowned[wp_chainsaw as i32 as usize] != 0 {
+        } else if player.get(&g.g_game).weaponowned[wp_chainsaw as i32 as usize] {
             player.get_mut(&mut g.g_game).pendingweapon = wp_chainsaw;
-        } else if player.get(&g.g_game).weaponowned[wp_missile as i32 as usize] != 0
+        } else if player.get(&g.g_game).weaponowned[wp_missile as i32 as usize]
             && player.get(&g.g_game).ammo[am_misl as i32 as usize] != 0
         {
             player.get_mut(&mut g.g_game).pendingweapon = wp_missile;
-        } else if player.get(&g.g_game).weaponowned[wp_bfg as i32 as usize] != 0
+        } else if player.get(&g.g_game).weaponowned[wp_bfg as i32 as usize]
             && player.get(&g.g_game).ammo[am_cell as i32 as usize] > 40
             && g.doomstat.gamemode
                 != shareware as i32 as u32
@@ -140,11 +140,11 @@ pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> boolean {
         }
     }
     { let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].downstate as statenum_t; P_SetPsprite(g, player, ps_weapon as i32, __a2); };
-    return false_0 as boolean;
+    return false;
 }
 pub fn P_FireWeapon(g: &mut GameState, player: PlayerRef) {
     let mut newstate: statenum_t = S_NULL;
-    if P_CheckAmmo(g, player) == 0 {
+    if !P_CheckAmmo(g, player) {
         return;
     }
     P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_ATK1);
@@ -367,13 +367,13 @@ pub fn P_BulletSlope(g: &mut GameState, mo: MobjRef) {
         }
     }
 }
-pub fn P_GunShot(g: &mut GameState, mo: MobjRef, accurate: boolean) {
+pub fn P_GunShot(g: &mut GameState, mo: MobjRef, accurate: bool) {
     let mut angle: angle_t = 0;
     let mut damage: i32 = 0;
     damage =
         5 * (P_Random(g) % 3 + 1);
     angle = g.p_tick.mobj(mo).angle;
-    if accurate == 0 {
+    if !accurate {
         angle =
             angle.wrapping_add((P_Random(g) - P_Random(g) << 18) as angle_t);
     }
@@ -393,7 +393,7 @@ pub fn A_FirePistol(g: &mut GameState, player: PlayerRef, _psp: usize) {
     P_BulletSlope(g, player.get(&g.g_game).mo);
     P_GunShot(g, 
         player.get(&g.g_game).mo,
-        (player.get(&g.g_game).refire == 0) as i32 as boolean,
+        player.get(&g.g_game).refire == 0,
     );
 }
 pub fn A_FireShotgun(g: &mut GameState, player: PlayerRef, _psp: usize) {
@@ -411,7 +411,7 @@ pub fn A_FireShotgun(g: &mut GameState, player: PlayerRef, _psp: usize) {
     P_BulletSlope(g, player.get(&g.g_game).mo);
     i = 0;
     while i < 7 {
-        P_GunShot(g, player.get(&g.g_game).mo, false_0 as boolean);
+        P_GunShot(g, player.get(&g.g_game).mo, false);
         i += 1;
     }
 }
@@ -461,7 +461,7 @@ pub fn A_FireCGun(g: &mut GameState, player: PlayerRef, psp: usize) {
     P_BulletSlope(g, player.get(&g.g_game).mo);
     P_GunShot(g, 
         player.get(&g.g_game).mo,
-        (player.get(&g.g_game).refire == 0) as i32 as boolean,
+        player.get(&g.g_game).refire == 0,
     );
 }
 pub fn A_Light0(g: &mut GameState, player: PlayerRef, _psp: usize) {

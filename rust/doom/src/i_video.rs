@@ -109,7 +109,7 @@ pub fn I_InitGraphics(g: &mut GameState) {
     // legacy raw view of the same buffer for code that has not been converted yet
     // (the Vec is never resized, so the pointer stays valid)
     g.i_video.I_VideoBuffer = g.i_video.video.as_mut_ptr();
-    g.i_video.screenvisible = true_0 as boolean;
+    g.i_video.screenvisible = true;
     crate::src::i_input::I_InitInput();
 }
 pub fn I_StartFrame() {}
@@ -207,7 +207,7 @@ pub fn I_SetWindowTitle(title: &str) {
 pub fn I_GraphicsCheckCommandLine() {}
 pub fn I_SetGrabMouseCallback(_func: grabmouse_callback_t) {}
 pub fn I_EnableLoadingDisk() {}
-pub fn I_DisplayFPSDots(_dots_on: boolean) {}
+pub fn I_DisplayFPSDots(_dots_on: bool) {}
 pub fn I_CheckIsScreensaver() {}
 
 pub struct IVideoState {
@@ -217,8 +217,8 @@ pub struct IVideoState {
     pub colors: [color; 256],
     pub video: Vec<u8>,
     pub I_VideoBuffer: *mut byte,
-    pub screensaver_mode: boolean,
-    pub screenvisible: boolean,
+    pub screensaver_mode: bool,
+    pub screenvisible: bool,
     pub mouse_acceleration: f32,
     pub mouse_threshold: i32,
     pub usegamma: i32,
@@ -255,8 +255,8 @@ impl IVideoState {
             colors: [color { b_g_r_a: [0; 4] }; 256],
             video: Vec::new(),
             I_VideoBuffer: ::core::ptr::null::<byte>() as *mut byte,
-            screensaver_mode: false_0 as boolean,
-            screenvisible: 0,
+            screensaver_mode: false,
+            screenvisible: false,
             mouse_acceleration: 2.0f32,
             mouse_threshold: 10,
             usegamma: 0,

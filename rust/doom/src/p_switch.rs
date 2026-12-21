@@ -128,16 +128,16 @@ pub fn P_UseSpecialLine(g: &mut GameState,
     thing: MobjRef,
     line: LineRef,
     side: i32,
-) -> boolean {
+) -> bool {
     if side != 0 {
         match line.get(&g.p_setup).special as i32 {
             124 => {}
-            _ => return false_0 as boolean,
+            _ => return false,
         }
     }
     if g.p_tick.mobj(thing).player.is_none() {
         if line.get(&g.p_setup).flags as i32 & ML_SECRET != 0 {
-            return false_0 as boolean;
+            return false;
         }
         let mut current_block_6: u64;
         match line.get(&g.p_setup).special as i32 {
@@ -153,7 +153,7 @@ pub fn P_UseSpecialLine(g: &mut GameState,
             34 => {
                 current_block_6 = 4277766904657099408;
             }
-            _ => return false_0 as boolean,
+            _ => return false,
         }
         match current_block_6 {
             11305664347990019861 => {
@@ -558,7 +558,7 @@ pub fn P_UseSpecialLine(g: &mut GameState,
         }
         _ => {}
     }
-    return true_0 as boolean;
+    return true;
 }
 
 pub struct PSwitchState {

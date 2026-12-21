@@ -16,13 +16,13 @@ use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::src::s_sound::{SoundOrigin, S_StartSound, S_StopSound};
 use crate::src::st_stuff::{ST_Start};
 use crate::src::game::{GameState};
-pub fn P_SetMobjState(g: &mut GameState, mobj: MobjRef, mut state: statenum_t) -> boolean {
+pub fn P_SetMobjState(g: &mut GameState, mobj: MobjRef, mut state: statenum_t) -> bool {
     let mut st: state_t = g.info.states[0];
     loop {
         if state == S_NULL as i32 as u32 {
             g.p_tick.mobj_mut(mobj).state = StateRef::NONE;
             P_RemoveMobj(g, mobj);
-            return false_0 as boolean;
+            return false;
         }
         st = g.info.states[(state) as usize];
         g.p_tick.mobj_mut(mobj).state = StateRef::from_index(state as i64);
@@ -35,7 +35,7 @@ pub fn P_SetMobjState(g: &mut GameState, mobj: MobjRef, mut state: statenum_t) -
             break;
         }
     }
-    return true_0 as boolean;
+    return true;
 }
 pub fn P_ExplodeMissile(g: &mut GameState, mo: MobjRef) {
     g.p_tick.mobj_mut(mo).momz = 0 as fixed_t;
@@ -96,7 +96,7 @@ pub fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
             ymove = 0 as fixed_t;
             xmove = ymove;
         }
-        if P_TryMove(g, mo, ptryx, ptryy) == 0 {
+        if !P_TryMove(g, mo, ptryx, ptryy) {
             if !g.p_tick.mobj(mo).player.is_none() {
                 P_SlideMove(g, mo);
             } else if g.p_tick.mobj(mo).flags & MF_MISSILE as i32 != 0 {
@@ -248,7 +248,7 @@ pub fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
     let mthing: mapthing_t;
     x = ((g.p_tick.mobj(mobj).spawnpoint.x as i32) << FRACBITS) as fixed_t;
     y = ((g.p_tick.mobj(mobj).spawnpoint.y as i32) << FRACBITS) as fixed_t;
-    if P_CheckPosition(g, mobj, x, y) == 0 {
+    if !P_CheckPosition(g, mobj, x, y) {
         return;
     }
     mo = P_SpawnMobj(g, 
@@ -300,7 +300,7 @@ pub fn P_MobjThinker(g: &mut GameState, mobj: MobjRef) {
     if g.p_tick.mobj(mobj).tics != -1 {
         g.p_tick.mobj_mut(mobj).tics -= 1;
         if g.p_tick.mobj(mobj).tics == 0 {
-            if P_SetMobjState(g, mobj, g.p_tick.mobj(mobj).state.get(&g.info).nextstate) == 0 {
+            if !P_SetMobjState(g, mobj, g.p_tick.mobj(mobj).state.get(&g.info).nextstate) {
                 return;
             }
         }
@@ -308,7 +308,7 @@ pub fn P_MobjThinker(g: &mut GameState, mobj: MobjRef) {
         if g.p_tick.mobj(mobj).flags & MF_COUNTKILL as i32 == 0 {
             return;
         }
-        if g.g_game.respawnmonsters == 0 {
+        if !g.g_game.respawnmonsters {
             return;
         }
         g.p_tick.mobj_mut(mobj).movecount += 1;
@@ -438,7 +438,7 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
         return;
     }
     if g.g_game.playeringame[(mthing.type_0 as i32 - 1) as usize]
-        == 0
+        == false
     {
         return;
     }
@@ -473,7 +473,7 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
     if g.g_game.deathmatch != 0 {
         i = 0;
         while i < NUMCARDS as i32 {
-            p.get_mut(&mut g.g_game).cards[i as usize] = true_0 as boolean;
+            p.get_mut(&mut g.g_game).cards[i as usize] = true;
             i += 1;
         }
     }
@@ -507,7 +507,7 @@ pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
         }
         return;
     }
-    if g.g_game.netgame == 0 && mthing.options as i32 & 16 != 0 {
+    if !g.g_game.netgame && mthing.options as i32 & 16 != 0 {
         return;
     }
     if g.g_game.gameskill == sk_baby {
@@ -534,7 +534,7 @@ pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
     if g.g_game.deathmatch != 0 && g.info.mobjinfo[i as usize].flags & MF_NOTDMATCH as i32 != 0 {
         return;
     }
-    if g.d_main.nomonsters != 0
+    if g.d_main.nomonsters
         && (i == MT_SKULL as i32
             || g.info.mobjinfo[i as usize].flags & MF_COUNTKILL as i32 != 0)
     {
@@ -605,7 +605,7 @@ pub fn P_CheckMissileSpawn(g: &mut GameState, th: MobjRef) {
     g.p_tick.mobj_mut(th).x += g.p_tick.mobj(th).momx >> 1;
     g.p_tick.mobj_mut(th).y += g.p_tick.mobj(th).momy >> 1;
     g.p_tick.mobj_mut(th).z += g.p_tick.mobj(th).momz >> 1;
-    if P_TryMove(g, th, g.p_tick.mobj(th).x, g.p_tick.mobj(th).y) == 0 {
+    if !P_TryMove(g, th, g.p_tick.mobj(th).x, g.p_tick.mobj(th).y) {
         P_ExplodeMissile(g, th);
     }
 }

@@ -68,33 +68,33 @@ pub fn P_NoiseAlert(g: &mut GameState, target: MobjRef, emmiter: MobjRef) {
     g.r_main.validcount += 1;
     P_RecursiveSound(g, g.p_tick.mobj(emmiter).subsector.get(&g.p_setup).sector, 0);
 }
-pub fn P_CheckMeleeRange(g: &mut GameState, actor: MobjRef) -> boolean {
+pub fn P_CheckMeleeRange(g: &mut GameState, actor: MobjRef) -> bool {
     let mut pl: MobjRef = MobjRef::NONE;
     let mut dist: fixed_t = 0;
     if !g.p_tick.alive(g.p_tick.mobj(actor).target) {
-        return false_0 as boolean;
+        return false;
     }
     pl = g.p_tick.mobj(actor).target;
     dist = P_AproxDistance(g.p_tick.mobj(pl).x - g.p_tick.mobj(actor).x, g.p_tick.mobj(pl).y - g.p_tick.mobj(actor).y);
     if dist >= MELEERANGE - 20 * FRACUNIT + g.p_tick.mobj(pl).info.get(&g.info).radius {
-        return false_0 as boolean;
+        return false;
     }
-    if P_CheckSight(g, actor, g.p_tick.mobj(actor).target) == 0 {
-        return false_0 as boolean;
+    if !P_CheckSight(g, actor, g.p_tick.mobj(actor).target) {
+        return false;
     }
-    return true_0 as boolean;
+    return true;
 }
-pub fn P_CheckMissileRange(g: &mut GameState, actor: MobjRef) -> boolean {
+pub fn P_CheckMissileRange(g: &mut GameState, actor: MobjRef) -> bool {
     let mut dist: fixed_t = 0;
-    if P_CheckSight(g, actor, g.p_tick.mobj(actor).target) == 0 {
-        return false_0 as boolean;
+    if !P_CheckSight(g, actor, g.p_tick.mobj(actor).target) {
+        return false;
     }
     if g.p_tick.mobj(actor).flags & MF_JUSTHIT as i32 != 0 {
         g.p_tick.mobj_mut(actor).flags &= !(MF_JUSTHIT as i32);
-        return true_0 as boolean;
+        return true;
     }
     if g.p_tick.mobj(actor).reactiontime != 0 {
-        return false_0 as boolean;
+        return false;
     }
     dist = (P_AproxDistance(
         g.p_tick.mobj(actor).x - g.p_tick.mobj(g.p_tick.mobj(actor).target).x,
@@ -109,14 +109,14 @@ pub fn P_CheckMissileRange(g: &mut GameState, actor: MobjRef) -> boolean {
         == MT_VILE as i32 as u32
     {
         if dist > 14 * 64 {
-            return false_0 as boolean;
+            return false;
         }
     }
     if g.p_tick.mobj(actor).type_0
         == MT_UNDEAD as i32 as u32
     {
         if dist < 196 {
-            return false_0 as boolean;
+            return false;
         }
         dist >>= 1;
     }
@@ -139,18 +139,18 @@ pub fn P_CheckMissileRange(g: &mut GameState, actor: MobjRef) -> boolean {
         dist = 160 as fixed_t;
     }
     if P_Random(g) < dist {
-        return false_0 as boolean;
+        return false;
     }
-    return true_0 as boolean;
+    return true;
 }
-pub fn P_Move(g: &mut GameState, actor: MobjRef) -> boolean {
+pub fn P_Move(g: &mut GameState, actor: MobjRef) -> bool {
     let mut tryx: fixed_t = 0;
     let mut tryy: fixed_t = 0;
     let mut ld: LineRef = LineRef::NONE;
-    let mut try_ok: boolean = 0;
-    let mut good: boolean = 0;
+    let mut try_ok: bool = false;
+    let mut good: bool = false;
     if g.p_tick.mobj(actor).movedir == DI_NODIR as i32 {
-        return false_0 as boolean;
+        return false;
     }
     if g.p_tick.mobj(actor).movedir as u32 >= 8_u32 {
         I_Error(g, &::std::format!("Weird actor->movedir!"));
@@ -158,21 +158,21 @@ pub fn P_Move(g: &mut GameState, actor: MobjRef) -> boolean {
     tryx = g.p_tick.mobj(actor).x + g.p_tick.mobj(actor).info.get(&g.info).speed as fixed_t * g.p_enemy.xspeed[g.p_tick.mobj(actor).movedir as usize];
     tryy = g.p_tick.mobj(actor).y + g.p_tick.mobj(actor).info.get(&g.info).speed as fixed_t * g.p_enemy.yspeed[g.p_tick.mobj(actor).movedir as usize];
     try_ok = P_TryMove(g, actor, tryx, tryy);
-    if try_ok == 0 {
-        if g.p_tick.mobj(actor).flags & MF_FLOAT as i32 != 0 && g.p_map.floatok != 0 {
+    if !try_ok {
+        if g.p_tick.mobj(actor).flags & MF_FLOAT as i32 != 0 && g.p_map.floatok {
             if g.p_tick.mobj(actor).z < g.p_map.tmfloorz {
                 g.p_tick.mobj_mut(actor).z += FLOATSPEED;
             } else {
                 g.p_tick.mobj_mut(actor).z -= FLOATSPEED;
             }
             g.p_tick.mobj_mut(actor).flags |= MF_INFLOAT as i32;
-            return true_0 as boolean;
+            return true;
         }
         if g.p_map.numspechit == 0 {
-            return false_0 as boolean;
+            return false;
         }
         g.p_tick.mobj_mut(actor).movedir = DI_NODIR as i32;
-        good = false_0 as boolean;
+        good = false;
         loop {
             let fresh0 = g.p_map.numspechit;
             g.p_map.numspechit = g.p_map.numspechit - 1;
@@ -180,8 +180,8 @@ pub fn P_Move(g: &mut GameState, actor: MobjRef) -> boolean {
                 break;
             }
             ld = g.p_map.spechit[g.p_map.numspechit as usize];
-            if P_UseSpecialLine(g, actor, ld, 0) != 0 {
-                good = true_0 as boolean;
+            if P_UseSpecialLine(g, actor, ld, 0) {
+                good = true;
             }
         }
         return good;
@@ -191,14 +191,14 @@ pub fn P_Move(g: &mut GameState, actor: MobjRef) -> boolean {
     if g.p_tick.mobj(actor).flags & MF_FLOAT as i32 == 0 {
         g.p_tick.mobj_mut(actor).z = g.p_tick.mobj(actor).floorz;
     }
-    return true_0 as boolean;
+    return true;
 }
-pub fn P_TryWalk(g: &mut GameState, actor: MobjRef) -> boolean {
-    if P_Move(g, actor) == 0 {
-        return false_0 as boolean;
+pub fn P_TryWalk(g: &mut GameState, actor: MobjRef) -> bool {
+    if !P_Move(g, actor) {
+        return false;
     }
     g.p_tick.mobj_mut(actor).movecount = P_Random(g) & 15;
-    return true_0 as boolean;
+    return true;
 }
 pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
     let mut deltax: fixed_t = 0;
@@ -237,7 +237,7 @@ pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
             << 1)
             + (deltax > 0) as i32)
             as usize] as i32;
-        if g.p_tick.mobj(actor).movedir != turnaround as i32 && P_TryWalk(g, actor) != 0 {
+        if g.p_tick.mobj(actor).movedir != turnaround as i32 && P_TryWalk(g, actor) {
             return;
         }
     }
@@ -262,7 +262,7 @@ pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
         != DI_NODIR as i32 as u32
     {
         g.p_tick.mobj_mut(actor).movedir = d[1 as usize] as i32;
-        if P_TryWalk(g, actor) != 0 {
+        if P_TryWalk(g, actor) {
             return;
         }
     }
@@ -270,13 +270,13 @@ pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
         != DI_NODIR as i32 as u32
     {
         g.p_tick.mobj_mut(actor).movedir = d[2 as usize] as i32;
-        if P_TryWalk(g, actor) != 0 {
+        if P_TryWalk(g, actor) {
             return;
         }
     }
     if olddir as u32 != DI_NODIR as i32 as u32 {
         g.p_tick.mobj_mut(actor).movedir = olddir as i32;
-        if P_TryWalk(g, actor) != 0 {
+        if P_TryWalk(g, actor) {
             return;
         }
     }
@@ -285,7 +285,7 @@ pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
         while tdir <= DI_SOUTHEAST as i32 {
             if tdir != turnaround as i32 {
                 g.p_tick.mobj_mut(actor).movedir = tdir;
-                if P_TryWalk(g, actor) != 0 {
+                if P_TryWalk(g, actor) {
                     return;
                 }
             }
@@ -296,7 +296,7 @@ pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
         while tdir != DI_EAST as i32 - 1 {
             if tdir != turnaround as i32 {
                 g.p_tick.mobj_mut(actor).movedir = tdir;
-                if P_TryWalk(g, actor) != 0 {
+                if P_TryWalk(g, actor) {
                     return;
                 }
             }
@@ -305,7 +305,7 @@ pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
     }
     if turnaround as u32 != DI_NODIR as i32 as u32 {
         g.p_tick.mobj_mut(actor).movedir = turnaround as i32;
-        if P_TryWalk(g, actor) != 0 {
+        if P_TryWalk(g, actor) {
             return;
         }
     }
@@ -313,8 +313,8 @@ pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
 }
 pub fn P_LookForPlayers(g: &mut GameState, 
     actor: MobjRef,
-    allaround: boolean,
-) -> boolean {
+    allaround: bool,
+) -> bool {
     let mut c: i32 = 0;
     let mut stop: i32 = 0;
     let mut player: PlayerRef = PlayerRef::NONE;
@@ -324,16 +324,16 @@ pub fn P_LookForPlayers(g: &mut GameState,
     stop = g.p_tick.mobj(actor).lastlook - 1 & 3;
     let mut current_block_9: u64;
     loop {
-        if !(g.g_game.playeringame[g.p_tick.mobj(actor).lastlook as usize] == 0) {
+        if !(!g.g_game.playeringame[g.p_tick.mobj(actor).lastlook as usize]) {
             let fresh1 = c;
             c = c + 1;
             if fresh1 == 2 || g.p_tick.mobj(actor).lastlook == stop {
-                return false_0 as boolean;
+                return false;
             }
             player = PlayerRef::from_index(g.p_tick.mobj(actor).lastlook as i64);
             if !(player.get(&g.g_game).health <= 0) {
-                if !(P_CheckSight(g, actor, player.get(&g.g_game).mo) == 0) {
-                    if allaround == 0 {
+                if !(!P_CheckSight(g, actor, player.get(&g.g_game).mo)) {
+                    if !allaround {
                         an = R_PointToAngle2(g, 
                             g.p_tick.mobj(actor).x,
                             g.p_tick.mobj(actor).y,
@@ -361,7 +361,7 @@ pub fn P_LookForPlayers(g: &mut GameState,
                         4644295000439058019 => {}
                         _ => {
                             g.p_tick.mobj_mut(actor).target = player.get(&g.g_game).mo;
-                            return true_0 as boolean;
+                            return true;
                         }
                     }
                 }
@@ -418,7 +418,7 @@ pub fn A_Look(g: &mut GameState, actor: MobjRef) {
     if !targ.is_none() && g.p_tick.mobj(targ).flags & MF_SHOOTABLE as i32 != 0 {
         g.p_tick.mobj_mut(actor).target = targ;
         if g.p_tick.mobj(actor).flags & MF_AMBUSH as i32 != 0 {
-            if P_CheckSight(g, actor, g.p_tick.mobj(actor).target) != 0 {
+            if P_CheckSight(g, actor, g.p_tick.mobj(actor).target) {
                 current_block = 11593087753477431509;
             } else {
                 current_block = 15619007995458559411;
@@ -431,7 +431,7 @@ pub fn A_Look(g: &mut GameState, actor: MobjRef) {
     }
     match current_block {
         15619007995458559411 => {
-            if P_LookForPlayers(g, actor, false_0 as boolean) == 0 {
+            if !P_LookForPlayers(g, actor, false) {
                 return;
             }
         }
@@ -493,7 +493,7 @@ pub fn A_Chase(g: &mut GameState, actor: MobjRef) {
     if !g.p_tick.alive(g.p_tick.mobj(actor).target)
         || g.p_tick.mobj(g.p_tick.mobj(actor).target).flags & MF_SHOOTABLE as i32 == 0
     {
-        if P_LookForPlayers(g, actor, true_0 as boolean) != 0 {
+        if P_LookForPlayers(g, actor, true) {
             return;
         }
         P_SetMobjState(g, actor, g.p_tick.mobj(actor).info.get(&g.info).spawnstate as statenum_t);
@@ -501,12 +501,12 @@ pub fn A_Chase(g: &mut GameState, actor: MobjRef) {
     }
     if g.p_tick.mobj(actor).flags & MF_JUSTATTACKED as i32 != 0 {
         g.p_tick.mobj_mut(actor).flags &= !(MF_JUSTATTACKED as i32);
-        if g.g_game.gameskill != sk_nightmare && g.d_main.fastparm == 0 {
+        if g.g_game.gameskill != sk_nightmare && !g.d_main.fastparm {
             P_NewChaseDir(g, actor);
         }
         return;
     }
-    if g.p_tick.mobj(actor).info.get(&g.info).meleestate != 0 && P_CheckMeleeRange(g, actor) != 0 {
+    if g.p_tick.mobj(actor).info.get(&g.info).meleestate != 0 && P_CheckMeleeRange(g, actor) {
         if g.p_tick.mobj(actor).info.get(&g.info).attacksound != 0 {
             S_StartSound(g, SoundOrigin::Mobj(actor),
                 g.p_tick.mobj(actor).info.get(&g.info).attacksound,
@@ -517,26 +517,26 @@ pub fn A_Chase(g: &mut GameState, actor: MobjRef) {
     }
     if g.p_tick.mobj(actor).info.get(&g.info).missilestate != 0 {
         if !(g.g_game.gameskill < sk_nightmare
-            && g.d_main.fastparm == 0
+            && !g.d_main.fastparm
             && g.p_tick.mobj(actor).movecount != 0)
         {
-            if !(P_CheckMissileRange(g, actor) == 0) {
+            if !(!P_CheckMissileRange(g, actor)) {
                 P_SetMobjState(g, actor, g.p_tick.mobj(actor).info.get(&g.info).missilestate as statenum_t);
                 g.p_tick.mobj_mut(actor).flags |= MF_JUSTATTACKED as i32;
                 return;
             }
         }
     }
-    if g.g_game.netgame != 0
+    if g.g_game.netgame
         && g.p_tick.mobj(actor).threshold == 0
-        && P_CheckSight(g, actor, g.p_tick.mobj(actor).target) == 0
+        && !P_CheckSight(g, actor, g.p_tick.mobj(actor).target)
     {
-        if P_LookForPlayers(g, actor, true_0 as boolean) != 0 {
+        if P_LookForPlayers(g, actor, true) {
             return;
         }
     }
     g.p_tick.mobj_mut(actor).movecount -= 1;
-    if g.p_tick.mobj(actor).movecount < 0 || P_Move(g, actor) == 0 {
+    if g.p_tick.mobj(actor).movecount < 0 || !P_Move(g, actor) {
         P_NewChaseDir(g, actor);
     }
     if g.p_tick.mobj(actor).info.get(&g.info).activesound != 0 && P_Random(g) < 3 {
@@ -648,7 +648,7 @@ pub fn A_CPosRefire(g: &mut GameState, actor: MobjRef) {
     }
     if !g.p_tick.alive(g.p_tick.mobj(actor).target)
         || g.p_tick.mobj(g.p_tick.mobj(actor).target).health <= 0
-        || P_CheckSight(g, actor, g.p_tick.mobj(actor).target) == 0
+        || !P_CheckSight(g, actor, g.p_tick.mobj(actor).target)
     {
         P_SetMobjState(g, actor, g.p_tick.mobj(actor).info.get(&g.info).seestate as statenum_t);
     }
@@ -660,7 +660,7 @@ pub fn A_SpidRefire(g: &mut GameState, actor: MobjRef) {
     }
     if !g.p_tick.alive(g.p_tick.mobj(actor).target)
         || g.p_tick.mobj(g.p_tick.mobj(actor).target).health <= 0
-        || P_CheckSight(g, actor, g.p_tick.mobj(actor).target) == 0
+        || !P_CheckSight(g, actor, g.p_tick.mobj(actor).target)
     {
         P_SetMobjState(g, actor, g.p_tick.mobj(actor).info.get(&g.info).seestate as statenum_t);
     }
@@ -678,7 +678,7 @@ pub fn A_TroopAttack(g: &mut GameState, actor: MobjRef) {
         return;
     }
     A_FaceTarget(g, actor);
-    if P_CheckMeleeRange(g, actor) != 0 {
+    if P_CheckMeleeRange(g, actor) {
         S_StartSound(g, SoundOrigin::Mobj(actor),
             sfx_claw as i32,
         );
@@ -695,7 +695,7 @@ pub fn A_SargAttack(g: &mut GameState, actor: MobjRef) {
         return;
     }
     A_FaceTarget(g, actor);
-    if P_CheckMeleeRange(g, actor) != 0 {
+    if P_CheckMeleeRange(g, actor) {
         damage = (P_Random(g) % 10 + 1)
             * 4;
         P_DamageMobj(g, g.p_tick.mobj(actor).target, actor, actor, damage);
@@ -707,7 +707,7 @@ pub fn A_HeadAttack(g: &mut GameState, actor: MobjRef) {
         return;
     }
     A_FaceTarget(g, actor);
-    if P_CheckMeleeRange(g, actor) != 0 {
+    if P_CheckMeleeRange(g, actor) {
         damage = (P_Random(g) % 6 + 1)
             * 10;
         P_DamageMobj(g, g.p_tick.mobj(actor).target, actor, actor, damage);
@@ -727,7 +727,7 @@ pub fn A_BruisAttack(g: &mut GameState, actor: MobjRef) {
     if !g.p_tick.alive(g.p_tick.mobj(actor).target) {
         return;
     }
-    if P_CheckMeleeRange(g, actor) != 0 {
+    if P_CheckMeleeRange(g, actor) {
         S_StartSound(g, SoundOrigin::Mobj(actor),
             sfx_claw as i32,
         );
@@ -823,7 +823,7 @@ pub fn A_SkelFist(g: &mut GameState, actor: MobjRef) {
         return;
     }
     A_FaceTarget(g, actor);
-    if P_CheckMeleeRange(g, actor) != 0 {
+    if P_CheckMeleeRange(g, actor) {
         damage = (P_Random(g) % 10 + 1)
             * 6;
         S_StartSound(g, SoundOrigin::Mobj(actor),
@@ -832,23 +832,23 @@ pub fn A_SkelFist(g: &mut GameState, actor: MobjRef) {
         P_DamageMobj(g, g.p_tick.mobj(actor).target, actor, actor, damage);
     }
 }
-pub fn PIT_VileCheck(g: &mut GameState, thing: MobjRef) -> boolean {
+pub fn PIT_VileCheck(g: &mut GameState, thing: MobjRef) -> bool {
     let mut maxdist: i32 = 0;
-    let mut check: boolean = 0;
+    let mut check: bool = false;
     if g.p_tick.mobj(thing).flags & MF_CORPSE as i32 == 0 {
-        return true_0 as boolean;
+        return true;
     }
     if g.p_tick.mobj(thing).tics != -1 {
-        return true_0 as boolean;
+        return true;
     }
     if g.p_tick.mobj(thing).info.get(&g.info).raisestate == S_NULL as i32 {
-        return true_0 as boolean;
+        return true;
     }
     maxdist = g.p_tick.mobj(thing).info.get(&g.info).radius + g.info.mobjinfo[MT_VILE as i32 as usize].radius;
     if (g.p_tick.mobj(thing).x - g.p_enemy.viletryx).wrapping_abs() > maxdist
         || (g.p_tick.mobj(thing).y - g.p_enemy.viletryy).wrapping_abs() > maxdist
     {
-        return true_0 as boolean;
+        return true;
     }
     g.p_enemy.corpsehit = thing;
     g.p_tick.mobj_mut(g.p_enemy.corpsehit).momy = 0 as fixed_t;
@@ -856,10 +856,10 @@ pub fn PIT_VileCheck(g: &mut GameState, thing: MobjRef) -> boolean {
     g.p_tick.mobj_mut(g.p_enemy.corpsehit).height <<= 2;
     check = { let __a0 = g.p_enemy.corpsehit; let __a1 = g.p_tick.mobj(g.p_enemy.corpsehit).x; let __a2 = g.p_tick.mobj(g.p_enemy.corpsehit).y; P_CheckPosition(g, __a0, __a1, __a2) };
     g.p_tick.mobj_mut(g.p_enemy.corpsehit).height >>= 2;
-    if check == 0 {
-        return true_0 as boolean;
+    if !check {
+        return true;
     }
-    return false_0 as boolean;
+    return false;
 }
 pub fn A_VileChase(g: &mut GameState, actor: MobjRef) {
     let mut xl: i32 = 0;
@@ -894,11 +894,11 @@ pub fn A_VileChase(g: &mut GameState, actor: MobjRef) {
         while bx <= xh {
             by = yl;
             while by <= yh {
-                if P_BlockThingsIterator(g, 
+                if !P_BlockThingsIterator(g, 
                     bx,
                     by,
                     Some(PIT_VileCheck),
-                ) == 0
+                )
                 {
                     temp = g.p_tick.mobj(actor).target;
                     g.p_tick.mobj_mut(actor).target = g.p_enemy.corpsehit;
@@ -947,7 +947,7 @@ pub fn A_Fire(g: &mut GameState, actor: MobjRef) {
         return;
     }
     target = P_SubstNullMobj(g, g.p_tick.mobj(actor).target);
-    if P_CheckSight(g, target, dest) == 0 {
+    if !P_CheckSight(g, target, dest) {
         return;
     }
     an = g.p_tick.mobj(dest).angle >> ANGLETOFINESHIFT;
@@ -981,7 +981,7 @@ pub fn A_VileAttack(g: &mut GameState, actor: MobjRef) {
         return;
     }
     A_FaceTarget(g, actor);
-    if P_CheckSight(g, actor, g.p_tick.mobj(actor).target) == 0 {
+    if !P_CheckSight(g, actor, g.p_tick.mobj(actor).target) {
         return;
     }
     S_StartSound(g, SoundOrigin::Mobj(actor),
@@ -1135,7 +1135,7 @@ pub fn A_PainShootSkull(g: &mut GameState, actor: MobjRef, angle: angle_t) {
     y = g.p_tick.mobj(actor).y + FixedMul(prestep as fixed_t, g.tables.finesine[an as usize]);
     z = (g.p_tick.mobj(actor).z + 8 * FRACUNIT) as fixed_t;
     newmobj = P_SpawnMobj(g, x, y, z, MT_SKULL);
-    if P_TryMove(g, newmobj, g.p_tick.mobj(newmobj).x, g.p_tick.mobj(newmobj).y) == 0 {
+    if !P_TryMove(g, newmobj, g.p_tick.mobj(newmobj).x, g.p_tick.mobj(newmobj).y) {
         P_DamageMobj(g, newmobj, actor, actor, 10000);
         return;
     }
@@ -1201,50 +1201,46 @@ pub fn A_Explode(g: &mut GameState, thingy: MobjRef) {
         128,
     );
 }
-fn CheckBossEnd(g: &mut GameState, motype: mobjtype_t) -> boolean {
+fn CheckBossEnd(g: &mut GameState, motype: mobjtype_t) -> bool {
     if g.doomstat.gameversion
         < exe_ultimate as i32 as u32
     {
         if g.g_game.gamemap != 8 {
-            return false_0 as boolean;
+            return false;
         }
         if motype == MT_BRUISER as i32 as u32
             && g.g_game.gameepisode != 1
         {
-            return false_0 as boolean;
+            return false;
         }
-        return true_0 as boolean;
+        return true;
     } else {
         match g.g_game.gameepisode {
             1 => {
-                return (g.g_game.gamemap == 8
+                return g.g_game.gamemap == 8
                     && motype
-                        == MT_BRUISER as i32 as u32)
-                    as i32 as boolean;
+                        == MT_BRUISER as i32 as u32;
             }
             2 => {
-                return (g.g_game.gamemap == 8
+                return g.g_game.gamemap == 8
                     && motype
-                        == MT_CYBORG as i32 as u32)
-                    as i32 as boolean;
+                        == MT_CYBORG as i32 as u32;
             }
             3 => {
-                return (g.g_game.gamemap == 8
+                return g.g_game.gamemap == 8
                     && motype
-                        == MT_SPIDER as i32 as u32)
-                    as i32 as boolean;
+                        == MT_SPIDER as i32 as u32;
             }
             4 => {
-                return (g.g_game.gamemap == 6
+                return g.g_game.gamemap == 6
                     && motype
                         == MT_CYBORG as i32 as u32
                     || g.g_game.gamemap == 8
                         && motype
-                            == MT_SPIDER as i32 as u32)
-                    as i32 as boolean;
+                            == MT_SPIDER as i32 as u32;
             }
             _ => {
-                return (g.g_game.gamemap == 8) as i32 as boolean;
+                return g.g_game.gamemap == 8;
             }
         }
     };
@@ -1280,12 +1276,12 @@ pub fn A_BossDeath(g: &mut GameState, mo: MobjRef) {
         {
             return;
         }
-    } else if CheckBossEnd(g, g.p_tick.mobj(mo).type_0) == 0 {
+    } else if !CheckBossEnd(g, g.p_tick.mobj(mo).type_0) {
         return;
     }
     i = 0;
     while i < MAXPLAYERS {
-        if g.g_game.playeringame[i as usize] != 0 && g.g_game.players[i as usize].health > 0 {
+        if g.g_game.playeringame[i as usize] && g.g_game.players[i as usize].health > 0 {
             break;
         }
         i += 1;
@@ -1514,7 +1510,7 @@ pub fn A_SpawnFly(g: &mut GameState, mo: MobjRef) {
         type_0 = MT_BRUISER;
     }
     newmobj = P_SpawnMobj(g, g.p_tick.mobj(targ).x, g.p_tick.mobj(targ).y, g.p_tick.mobj(targ).z, type_0);
-    if P_LookForPlayers(g, newmobj, true_0 as boolean) != 0 {
+    if P_LookForPlayers(g, newmobj, true) {
         P_SetMobjState(g, newmobj, g.p_tick.mobj(newmobj).info.get(&g.info).seestate as statenum_t);
     }
     P_TeleportMove(g, newmobj, g.p_tick.mobj(newmobj).x, g.p_tick.mobj(newmobj).y);

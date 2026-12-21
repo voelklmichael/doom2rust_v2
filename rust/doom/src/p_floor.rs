@@ -12,11 +12,11 @@ pub fn T_MovePlane(g: &mut GameState,
     sector: SectorRef,
     speed: fixed_t,
     dest: fixed_t,
-    crush: boolean,
+    crush: bool,
     floorOrCeiling: i32,
     direction: i32,
 ) -> result_e {
-    let mut flag: boolean = 0;
+    let mut flag: bool = false;
     let mut lastpos: fixed_t = 0;
     match floorOrCeiling {
         0 => match direction {
@@ -25,7 +25,7 @@ pub fn T_MovePlane(g: &mut GameState,
                     lastpos = sector.get(&g.p_setup).floorheight;
                     sector.get_mut(&mut g.p_setup).floorheight = dest;
                     flag = P_ChangeSector(g, sector, crush);
-                    if flag == true_0 as boolean {
+                    if flag {
                         sector.get_mut(&mut g.p_setup).floorheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                     }
@@ -34,7 +34,7 @@ pub fn T_MovePlane(g: &mut GameState,
                     lastpos = sector.get(&g.p_setup).floorheight;
                     sector.get_mut(&mut g.p_setup).floorheight -= speed;
                     flag = P_ChangeSector(g, sector, crush);
-                    if flag == true_0 as boolean {
+                    if flag {
                         sector.get_mut(&mut g.p_setup).floorheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                         return crushed;
@@ -46,7 +46,7 @@ pub fn T_MovePlane(g: &mut GameState,
                     lastpos = sector.get(&g.p_setup).floorheight;
                     sector.get_mut(&mut g.p_setup).floorheight = dest;
                     flag = P_ChangeSector(g, sector, crush);
-                    if flag == true_0 as boolean {
+                    if flag {
                         sector.get_mut(&mut g.p_setup).floorheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                     }
@@ -55,8 +55,8 @@ pub fn T_MovePlane(g: &mut GameState,
                     lastpos = sector.get(&g.p_setup).floorheight;
                     sector.get_mut(&mut g.p_setup).floorheight += speed;
                     flag = P_ChangeSector(g, sector, crush);
-                    if flag == true_0 as boolean {
-                        if crush == true_0 as boolean {
+                    if flag {
+                        if crush {
                             return crushed;
                         }
                         sector.get_mut(&mut g.p_setup).floorheight = lastpos;
@@ -73,7 +73,7 @@ pub fn T_MovePlane(g: &mut GameState,
                     lastpos = sector.get(&g.p_setup).ceilingheight;
                     sector.get_mut(&mut g.p_setup).ceilingheight = dest;
                     flag = P_ChangeSector(g, sector, crush);
-                    if flag == true_0 as boolean {
+                    if flag {
                         sector.get_mut(&mut g.p_setup).ceilingheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                     }
@@ -82,8 +82,8 @@ pub fn T_MovePlane(g: &mut GameState,
                     lastpos = sector.get(&g.p_setup).ceilingheight;
                     sector.get_mut(&mut g.p_setup).ceilingheight -= speed;
                     flag = P_ChangeSector(g, sector, crush);
-                    if flag == true_0 as boolean {
-                        if crush == true_0 as boolean {
+                    if flag {
+                        if crush {
                             return crushed;
                         }
                         sector.get_mut(&mut g.p_setup).ceilingheight = lastpos;
@@ -97,7 +97,7 @@ pub fn T_MovePlane(g: &mut GameState,
                     lastpos = sector.get(&g.p_setup).ceilingheight;
                     sector.get_mut(&mut g.p_setup).ceilingheight = dest;
                     flag = P_ChangeSector(g, sector, crush);
-                    if flag == true_0 as boolean {
+                    if flag {
                         sector.get_mut(&mut g.p_setup).ceilingheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                     }
@@ -178,7 +178,7 @@ pub fn EV_DoFloor(g: &mut GameState,
         floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as i32);
         sec.get_mut(&mut g.p_setup).specialdata = floor;
         g.p_tick.floor_mut(floor).type_0 = floortype;
-        g.p_tick.floor_mut(floor).crush = false_0 as boolean;
+        g.p_tick.floor_mut(floor).crush = false;
         let current_block_84: u64;
         match floortype {
             0 => {
@@ -206,7 +206,7 @@ pub fn EV_DoFloor(g: &mut GameState,
                 current_block_84 = 15514718523126015390;
             }
             9 => {
-                g.p_tick.floor_mut(floor).crush = true_0 as boolean;
+                g.p_tick.floor_mut(floor).crush = true;
                 current_block_84 = 12700462564138604917;
             }
             3 => {

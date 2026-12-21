@@ -185,7 +185,7 @@ pub fn R_InitTextures(g: &mut GameState) {
     let temp1 = W_GetNumForName(g, "S_START");
     let temp2 = W_GetNumForName(g, "S_END") - 1;
     let temp3 = (temp2 - temp1 + 63) / 64 + (numtextures + 63) / 64;
-    if I_ConsoleStdout() != 0 {
+    if I_ConsoleStdout() {
         ::std::print!("[");
         for _ in 0..temp3 + 9 {
             ::std::print!(" ");
