@@ -1,6 +1,8 @@
+#[allow(unused_imports)]
+use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
 use crate::types::*;
 use crate::src::i_system::{I_Error};
-use crate::src::v_video::{V_CopyRect, V_DrawPatch};
+use crate::src::v_video::{V_CopyRect, V_DrawPatch, Screen};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::{GameState};
 
@@ -55,7 +57,7 @@ pub fn st_on(g: &GameState, o: StOn) -> bool {
         StOn::FragsOn => g.st_stuff.st_fragson,
     }) != 0
 }
-pub fn st_font(g: &GameState, f: StFont) -> &[*mut patch_t] {
+pub fn st_font(g: &GameState, f: StFont) -> &[PatchH] {
     match f {
         StFont::Tall => &g.st_stuff.tallnum,
         StFont::Short => &g.st_stuff.shortnum,
@@ -84,11 +86,11 @@ impl st_number_t {
 #[derive(Clone, Copy)]
 pub struct st_percent_t {
     pub n: st_number_t,
-    pub p: *mut patch_t,
+    pub p: PatchH,
 }
 impl st_percent_t {
     pub const fn new() -> Self {
-        Self { n: st_number_t::new(), p: ::core::ptr::null_mut() }
+        Self { n: st_number_t::new(), p: PatchH::NONE }
     }
 }
 #[derive(Clone, Copy)]
@@ -113,17 +115,17 @@ pub struct st_binicon_t {
     pub oldval: boolean,
     pub val: StVal,
     pub on: StOn,
-    pub p: *mut patch_t,
+    pub p: PatchH,
     pub data: ::core::ffi::c_int,
 }
 impl st_binicon_t {
     pub const fn new() -> Self {
-        Self { x: 0, y: 0, oldval: 0, val: StVal::NotDeathmatch, on: StOn::StatusBar, p: ::core::ptr::null_mut(), data: 0 }
+        Self { x: 0, y: 0, oldval: 0, val: StVal::NotDeathmatch, on: StOn::StatusBar, p: PatchH::NONE, data: 0 }
     }
 }
 
 pub fn STlib_init(g: &mut GameState) {
-    g.st_lib.sttminus = W_CacheLumpName(g, "STTMINUS", PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
+    g.st_lib.sttminus = W_Patch(g, "STTMINUS");
 }
 pub fn STlib_initNum(n: &mut st_number_t, x: ::core::ffi::c_int, y: ::core::ffi::c_int, pl: StFont, num: StVal, on: StOn, width: ::core::ffi::c_int) {
     n.x = x;
@@ -135,13 +137,13 @@ pub fn STlib_initNum(n: &mut st_number_t, x: ::core::ffi::c_int, y: ::core::ffi:
     n.p = pl;
 }
 /// Widgets are `Copy`: callers copy a widget out of `g`, call this, and store the result back.
-pub unsafe fn STlib_drawNum(g: &mut GameState, mut n: st_number_t, _refresh: boolean) -> st_number_t {
+pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t, _refresh: boolean) -> st_number_t {
     let mut numdigits: ::core::ffi::c_int = n.width;
     let value = st_val(g, n.num);
     let mut num: ::core::ffi::c_int = value;
     let font0 = st_font(g, n.p)[0];
-    let w: ::core::ffi::c_int = (*font0).width as ::core::ffi::c_int;
-    let h: ::core::ffi::c_int = (*font0).height as ::core::ffi::c_int;
+    let w: ::core::ffi::c_int = patch_width(g, font0);
+    let h: ::core::ffi::c_int = patch_height(g, font0);
     n.oldnum = value;
     let neg = num < 0;
     if neg {
@@ -156,8 +158,7 @@ pub unsafe fn STlib_drawNum(g: &mut GameState, mut n: st_number_t, _refresh: boo
     if n.y - ST_Y < 0 {
         I_Error(g, &::std::format!("drawNum: n->y - ST_Y < 0"));
     }
-    let back = g.st_stuff.st_backing_screen;
-    V_CopyRect(g, x, n.y - ST_Y, back, w * numdigits, h, x, n.y);
+    V_CopyRect(g, x, n.y - ST_Y, Screen::StBacking, w * numdigits, h, x, n.y);
     if num == 1994 {
         return n;
     }
@@ -182,17 +183,17 @@ pub unsafe fn STlib_drawNum(g: &mut GameState, mut n: st_number_t, _refresh: boo
     }
     n
 }
-pub unsafe fn STlib_updateNum(g: &mut GameState, n: st_number_t, refresh: boolean) -> st_number_t {
+pub fn STlib_updateNum(g: &mut GameState, n: st_number_t, refresh: boolean) -> st_number_t {
     if st_on(g, n.on) {
         return STlib_drawNum(g, n, refresh);
     }
     n
 }
-pub fn STlib_initPercent(p: &mut st_percent_t, x: ::core::ffi::c_int, y: ::core::ffi::c_int, pl: StFont, num: StVal, on: StOn, percent: *mut patch_t) {
+pub fn STlib_initPercent(p: &mut st_percent_t, x: ::core::ffi::c_int, y: ::core::ffi::c_int, pl: StFont, num: StVal, on: StOn, percent: PatchH) {
     STlib_initNum(&mut p.n, x, y, pl, num, on, 3);
     p.p = percent;
 }
-pub unsafe fn STlib_updatePercent(g: &mut GameState, mut per: st_percent_t, refresh: ::core::ffi::c_int) -> st_percent_t {
+pub fn STlib_updatePercent(g: &mut GameState, mut per: st_percent_t, refresh: ::core::ffi::c_int) -> st_percent_t {
     if refresh != 0 && st_on(g, per.n.on) {
         V_DrawPatch(g, per.n.x, per.n.y, per.p);
     }
@@ -207,20 +208,19 @@ pub fn STlib_initMultIcon(i: &mut st_multicon_t, x: ::core::ffi::c_int, y: ::cor
     i.on = on;
     i.p = il;
 }
-pub unsafe fn STlib_updateMultIcon(g: &mut GameState, mut mi: st_multicon_t, refresh: boolean) -> st_multicon_t {
+pub fn STlib_updateMultIcon(g: &mut GameState, mut mi: st_multicon_t, refresh: boolean) -> st_multicon_t {
     let inum = st_val(g, mi.inum);
     if st_on(g, mi.on) && (mi.oldinum != inum || refresh != 0) && inum != -1 {
         if mi.oldinum != -1 {
             let old = st_font(g, mi.p)[mi.oldinum as usize];
-            let x = mi.x - (*old).leftoffset as ::core::ffi::c_int;
-            let y = mi.y - (*old).topoffset as ::core::ffi::c_int;
-            let w = (*old).width as ::core::ffi::c_int;
-            let h = (*old).height as ::core::ffi::c_int;
+            let x = mi.x - patch_leftoffset(g, old);
+            let y = mi.y - patch_topoffset(g, old);
+            let w = patch_width(g, old);
+            let h = patch_height(g, old);
             if y - ST_Y < 0 {
                 I_Error(g, &::std::format!("updateMultIcon: y - ST_Y < 0"));
             }
-            let back = g.st_stuff.st_backing_screen;
-            V_CopyRect(g, x, y - ST_Y, back, w, h, x, y);
+            V_CopyRect(g, x, y - ST_Y, Screen::StBacking, w, h, x, y);
         }
         let pat = st_font(g, mi.p)[inum as usize];
         V_DrawPatch(g, mi.x, mi.y, pat);
@@ -228,7 +228,7 @@ pub unsafe fn STlib_updateMultIcon(g: &mut GameState, mut mi: st_multicon_t, ref
     }
     mi
 }
-pub fn STlib_initBinIcon(b: &mut st_binicon_t, x: ::core::ffi::c_int, y: ::core::ffi::c_int, i: *mut patch_t, val: StVal, on: StOn) {
+pub fn STlib_initBinIcon(b: &mut st_binicon_t, x: ::core::ffi::c_int, y: ::core::ffi::c_int, i: PatchH, val: StVal, on: StOn) {
     b.x = x;
     b.y = y;
     b.oldval = false_0 as boolean;
@@ -236,21 +236,20 @@ pub fn STlib_initBinIcon(b: &mut st_binicon_t, x: ::core::ffi::c_int, y: ::core:
     b.on = on;
     b.p = i;
 }
-pub unsafe fn STlib_updateBinIcon(g: &mut GameState, mut bi: st_binicon_t, refresh: boolean) -> st_binicon_t {
+pub fn STlib_updateBinIcon(g: &mut GameState, mut bi: st_binicon_t, refresh: boolean) -> st_binicon_t {
     let val = st_val(g, bi.val) as boolean;
     if st_on(g, bi.on) && (bi.oldval != val || refresh != 0) {
-        let x = bi.x - (*bi.p).leftoffset as ::core::ffi::c_int;
-        let y = bi.y - (*bi.p).topoffset as ::core::ffi::c_int;
-        let w = (*bi.p).width as ::core::ffi::c_int;
-        let h = (*bi.p).height as ::core::ffi::c_int;
+        let x = bi.x - patch_leftoffset(g, bi.p);
+        let y = bi.y - patch_topoffset(g, bi.p);
+        let w = patch_width(g, bi.p);
+        let h = patch_height(g, bi.p);
         if y - ST_Y < 0 {
             I_Error(g, &::std::format!("updateBinIcon: y - ST_Y < 0"));
         }
         if val != 0 {
             V_DrawPatch(g, bi.x, bi.y, bi.p);
         } else {
-            let back = g.st_stuff.st_backing_screen;
-            V_CopyRect(g, x, y - ST_Y, back, w, h, x, y);
+            V_CopyRect(g, x, y - ST_Y, Screen::StBacking, w, h, x, y);
         }
         bi.oldval = val;
     }
@@ -258,12 +257,12 @@ pub unsafe fn STlib_updateBinIcon(g: &mut GameState, mut bi: st_binicon_t, refre
 }
 
 pub struct StLibState {
-    pub sttminus: *mut patch_t,
+    pub sttminus: PatchH,
 }
 impl StLibState {
     pub const fn new() -> Self {
         Self {
-            sttminus: ::core::ptr::null::<patch_t>() as *mut patch_t,
+            sttminus: PatchH::NONE,
         }
     }
 }

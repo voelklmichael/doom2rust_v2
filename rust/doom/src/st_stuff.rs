@@ -1,6 +1,8 @@
+#[allow(unused_imports)]
+use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
 use crate::types::*;
 use crate::src::g_game::{G_DeferedInitNew};
-use crate::src::i_video::{I_SetPalette};
+use crate::src::i_video::{I_SetPaletteBytes};
 use crate::src::m_cheat::{cht_CheckCheat, cht_GetParam};
 
 use crate::src::m_random::{M_Random};
@@ -8,21 +10,20 @@ use crate::src::p_inter::{P_GivePower};
 use crate::src::r_main::{R_PointToAngle2};
 use crate::src::s_sound::{S_ChangeMusic};
 use crate::src::st_lib::{StFont, StOn, StVal, st_number_t, st_percent_t, st_multicon_t, st_binicon_t, STlib_init, STlib_initBinIcon, STlib_initMultIcon, STlib_initNum, STlib_initPercent, STlib_updateBinIcon, STlib_updateMultIcon, STlib_updateNum, STlib_updatePercent};
-use crate::src::v_video::{V_CopyRect, V_DrawPatch, V_RestoreBuffer, V_UseBuffer};
-use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_GetNumForName, W_ReleaseLumpName};
-use crate::src::z_zone::{Z_Malloc};
+use crate::src::v_video::{V_CopyRect, V_DrawPatch, V_RestoreBuffer, V_UseScreen, Screen};
+use crate::src::w_wad::{W_LumpVec, W_GetNumForName, W_ReleaseLumpName};
 use crate::src::game::GameState;
 pub const AM_MSGENTERED: ::core::ffi::c_int = 1634559232;
 pub const AM_MSGEXITED: ::core::ffi::c_int = 1634564096;
-pub unsafe fn ST_refreshBackground(g: &mut GameState) {
+pub fn ST_refreshBackground(g: &mut GameState) {
     if g.st_stuff.st_statusbaron != 0 {
-        { let __a0 = g.st_stuff.st_backing_screen; V_UseBuffer(g, __a0); };
+        V_UseScreen(g, Screen::StBacking);
         { let __a2 = g.st_stuff.sbar; V_DrawPatch(g, ST_X, 0 as ::core::ffi::c_int, __a2); };
         if g.g_game.netgame != 0 {
             { let __a2 = g.st_stuff.faceback; V_DrawPatch(g, ST_FX, 0 as ::core::ffi::c_int, __a2); };
         }
         V_RestoreBuffer(g);
-        { let __a2 = g.st_stuff.st_backing_screen; V_CopyRect(g, ST_X, 0 as ::core::ffi::c_int, __a2, ST_WIDTH, ST_HEIGHT, ST_X, ST_Y); };
+        V_CopyRect(g, ST_X, 0 as ::core::ffi::c_int, Screen::StBacking, ST_WIDTH, ST_HEIGHT, ST_X, ST_Y);
     }
 }
 pub unsafe fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
@@ -429,7 +430,7 @@ pub unsafe fn ST_Ticker(g: &mut GameState) {
     ST_updateWidgets(g);
     g.st_stuff.st_oldhealth = g.g_game.players[g.st_stuff.plyr].health;
 }
-pub unsafe fn ST_doPaletteStuff(g: &mut GameState) {
+pub fn ST_doPaletteStuff(g: &mut GameState) {
     let mut palette: ::core::ffi::c_int = 0;
     let mut pal: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut cnt: ::core::ffi::c_int = 0;
@@ -471,12 +472,13 @@ pub unsafe fn ST_doPaletteStuff(g: &mut GameState) {
     }
     if palette != g.st_stuff.st_palette {
         g.st_stuff.st_palette = palette;
-        pal = (W_CacheLumpNum(g.alias(), g.st_stuff.lu_palette, PU_CACHE as ::core::ffi::c_int) as *mut byte)
-            .offset((palette * 768 as ::core::ffi::c_int) as isize);
-        I_SetPalette(g, pal);
+        let lump = g.st_stuff.lu_palette;
+        let all = W_LumpVec(g, lump);
+        let at = (palette * 768) as usize;
+        I_SetPaletteBytes(g, &all[at..at + 768]);
     }
 }
-pub unsafe fn ST_drawWidgets(g: &mut GameState, mut refresh: boolean) {
+pub fn ST_drawWidgets(g: &mut GameState, mut refresh: boolean) {
     let mut i: ::core::ffi::c_int = 0;
     g.st_stuff.st_armson = (g.st_stuff.st_statusbaron != 0 && g.g_game.deathmatch == 0) as ::core::ffi::c_int as boolean;
     g.st_stuff.st_fragson = (g.g_game.deathmatch != 0 && g.st_stuff.st_statusbaron != 0) as ::core::ffi::c_int as boolean;
@@ -506,15 +508,15 @@ pub unsafe fn ST_drawWidgets(g: &mut GameState, mut refresh: boolean) {
     }
     upd!(STlib_updateNum, w_frags);
 }
-pub unsafe fn ST_doRefresh(g: &mut GameState) {
+pub fn ST_doRefresh(g: &mut GameState) {
     g.st_stuff.st_firsttime = false_0 as boolean;
     ST_refreshBackground(g);
     ST_drawWidgets(g, true_0 as boolean);
 }
-pub unsafe fn ST_diffDraw(g: &mut GameState) {
+pub fn ST_diffDraw(g: &mut GameState) {
     ST_drawWidgets(g, false_0 as boolean);
 }
-pub unsafe fn ST_Drawer(g: &mut GameState, mut fullscreen: boolean, mut refresh: boolean) {
+pub fn ST_Drawer(g: &mut GameState, mut fullscreen: boolean, mut refresh: boolean) {
     g.st_stuff.st_statusbaron = (fullscreen == 0 || g.am_map.automapactive != 0) as ::core::ffi::c_int as boolean;
     g.st_stuff.st_firsttime = (g.st_stuff.st_firsttime != 0 || refresh != 0) as ::core::ffi::c_int as boolean;
     ST_doPaletteStuff(g);
@@ -524,87 +526,77 @@ pub unsafe fn ST_Drawer(g: &mut GameState, mut fullscreen: boolean, mut refresh:
         ST_diffDraw(g);
     };
 }
-unsafe fn ST_loadUnloadGraphics(g: &mut GameState, mut callback: load_callback_t) {
+fn ST_loadUnloadGraphics(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut facenum: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
         let namebuf_s: String = ::std::format!("STTNUM{}", i);
-        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.tallnum as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
+        g.st_stuff.tallnum[i as usize] = W_Patch(g, &namebuf_s);
         let namebuf_s: String = ::std::format!("STYSNUM{}", i);
-        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.shortnum as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
+        g.st_stuff.shortnum[i as usize] = W_Patch(g, &namebuf_s);
         i += 1;
     }
-    callback.expect("non-null function pointer")(g.alias(), "STTPRCNT", &raw mut g.st_stuff.tallpercent);
+    g.st_stuff.tallpercent = W_Patch(g, "STTPRCNT");
     i = 0 as ::core::ffi::c_int;
     while i < NUMCARDS as ::core::ffi::c_int {
         let namebuf_s: String = ::std::format!("STKEYS{}", i);
-        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.keys as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
+        g.st_stuff.keys[i as usize] = W_Patch(g, &namebuf_s);
         i += 1;
     }
-    callback.expect("non-null function pointer")(g.alias(), "STARMS", &raw mut g.st_stuff.armsbg);
+    g.st_stuff.armsbg = W_Patch(g, "STARMS");
     i = 0 as ::core::ffi::c_int;
     while i < 6 as ::core::ffi::c_int {
         let namebuf_s: String = ::std::format!("STGNUM{}", i + 2 as ::core::ffi::c_int);
-        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut *(&raw mut g.st_stuff.arms as *mut [*mut patch_t; 2]).offset(i as isize)
-                as *mut *mut patch_t)
-                .offset(0 as ::core::ffi::c_int as isize) as *mut *mut patch_t);
+        g.st_stuff.arms[i as usize][0] = W_Patch(g, &namebuf_s);
         g.st_stuff.arms[i as usize][1 as ::core::ffi::c_int as usize] =
             g.st_stuff.shortnum[(i + 2 as ::core::ffi::c_int) as usize];
         i += 1;
     }
     let namebuf_s: String = ::std::format!("STFB{}", g.g_game.consoleplayer);
-    callback.expect("non-null function pointer")(g.alias(), &namebuf_s, &raw mut g.st_stuff.faceback);
-    callback.expect("non-null function pointer")(g.alias(), "STBAR", &raw mut g.st_stuff.sbar);
+    g.st_stuff.faceback = W_Patch(g, &namebuf_s);
+    g.st_stuff.sbar = W_Patch(g, "STBAR");
     facenum = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < ST_NUMPAINFACES {
         j = 0 as ::core::ffi::c_int;
         while j < ST_NUMSTRAIGHTFACES {
             let namebuf_s: String = ::std::format!("STFST{}{}", i, j);
-            callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
+            g.st_stuff.faces[facenum as usize] = W_Patch(g, &namebuf_s);
             facenum += 1;
             j += 1;
         }
         let namebuf_s: String = ::std::format!("STFTR{}0", i);
-        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
+        g.st_stuff.faces[facenum as usize] = W_Patch(g, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::std::format!("STFTL{}0", i);
-        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
+        g.st_stuff.faces[facenum as usize] = W_Patch(g, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::std::format!("STFOUCH{}", i);
-        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
+        g.st_stuff.faces[facenum as usize] = W_Patch(g, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::std::format!("STFEVL{}", i);
-        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
+        g.st_stuff.faces[facenum as usize] = W_Patch(g, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::std::format!("STFKILL{}", i);
-        callback.expect("non-null function pointer")(g.alias(), &namebuf_s, (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
+        g.st_stuff.faces[facenum as usize] = W_Patch(g, &namebuf_s);
         facenum += 1;
         i += 1;
     }
-    callback.expect("non-null function pointer")(g.alias(), "STFGOD0", (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
+    g.st_stuff.faces[facenum as usize] = W_Patch(g, "STFGOD0");
     facenum += 1;
-    callback.expect("non-null function pointer")(g.alias(), "STFDEAD0", (&raw mut g.st_stuff.faces as *mut *mut patch_t).offset(facenum as isize) as *mut *mut patch_t);
+    g.st_stuff.faces[facenum as usize] = W_Patch(g, "STFDEAD0");
     facenum += 1;
 }
-unsafe fn ST_loadCallback(g: &mut GameState, 
-    lumpname: &str,
-    mut variable: *mut *mut patch_t,
-) {
-    *variable = W_CacheLumpName(g, lumpname, PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
+pub fn ST_loadGraphics(g: &mut GameState) {
+    ST_loadUnloadGraphics(g);
 }
-pub unsafe fn ST_loadGraphics(g: &mut GameState) {
-    ST_loadUnloadGraphics(g, Some(
-        ST_loadCallback,
-    ));
-}
-pub unsafe fn ST_loadData(g: &mut GameState) {
+pub fn ST_loadData(g: &mut GameState) {
     g.st_stuff.lu_palette = W_GetNumForName(g, "PLAYPAL");
     ST_loadGraphics(g);
 }
-pub unsafe fn ST_initData(g: &mut GameState) {
+pub fn ST_initData(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     g.st_stuff.st_firsttime = true_0 as boolean;
     g.st_stuff.plyr = (g.g_game.consoleplayer) as usize;
@@ -666,7 +658,7 @@ pub fn ST_createWidgets(g: &mut GameState) {
         STlib_initNum(&mut g.st_stuff.w_maxammo[i], ax, ay, StFont::Short, StVal::MaxAmmo(i), StOn::StatusBar, aw);
     }
 }
-pub unsafe fn ST_Start(g: &mut GameState) {
+pub fn ST_Start(g: &mut GameState) {
     if g.st_stuff.st_stopped == 0 {
         ST_Stop(g);
     }
@@ -674,20 +666,16 @@ pub unsafe fn ST_Start(g: &mut GameState) {
     ST_createWidgets(g);
     g.st_stuff.st_stopped = false_0 as boolean;
 }
-pub unsafe fn ST_Stop(g: &mut GameState) {
+pub fn ST_Stop(g: &mut GameState) {
     if g.st_stuff.st_stopped != 0 {
         return;
     }
-    { let __a0 = { let __a0 = g.st_stuff.lu_palette; W_CacheLumpNum(g, __a0, PU_CACHE as ::core::ffi::c_int) as *mut byte }; I_SetPalette(g, __a0); };
+    { let lump = g.st_stuff.lu_palette; let __a0 = W_LumpVec(g, lump); I_SetPaletteBytes(g, &__a0); };
     g.st_stuff.st_stopped = true_0 as boolean;
 }
-pub unsafe fn ST_Init(g: &mut GameState) {
+pub fn ST_Init(g: &mut GameState) {
     ST_loadData(g);
-    g.st_stuff.st_backing_screen = Z_Malloc(g, 
-        ST_WIDTH * ST_HEIGHT,
-        PU_STATIC as ::core::ffi::c_int,
-        ::core::ptr::null_mut::<::core::ffi::c_void>(),
-    ) as *mut byte;
+    g.st_stuff.st_backing_screen = vec![0u8; (ST_WIDTH * ST_HEIGHT) as usize];
 }
 pub fn st_stuff_static_init(g: &mut GameState) {
     g.st_stuff.cheat_clev = cheatseq_t {
@@ -844,7 +832,7 @@ pub struct StStuffState {
     pub lastattackdown: ::core::ffi::c_int,
     pub oldhealth: ::core::ffi::c_int,
     pub lastcalc: ::core::ffi::c_int,
-    pub st_backing_screen: *mut byte,
+    pub st_backing_screen: Vec<u8>,
     pub plyr: usize,
     pub st_firsttime: boolean,
     pub lu_palette: ::core::ffi::c_int,
@@ -859,15 +847,15 @@ pub struct StStuffState {
     pub st_notdeathmatch: boolean,
     pub st_armson: boolean,
     pub st_fragson: boolean,
-    pub sbar: *mut patch_t,
-    pub tallnum: [*mut patch_t; 10],
-    pub tallpercent: *mut patch_t,
-    pub shortnum: [*mut patch_t; 10],
-    pub keys: [*mut patch_t; 6],
-    pub faces: [*mut patch_t; 42],
-    pub faceback: *mut patch_t,
-    pub armsbg: *mut patch_t,
-    pub arms: [[*mut patch_t; 2]; 6],
+    pub sbar: PatchH,
+    pub tallnum: [PatchH; 10],
+    pub tallpercent: PatchH,
+    pub shortnum: [PatchH; 10],
+    pub keys: [PatchH; 6],
+    pub faces: [PatchH; 42],
+    pub faceback: PatchH,
+    pub armsbg: PatchH,
+    pub arms: [[PatchH; 2]; 6],
     pub w_ready: st_number_t,
     pub w_frags: st_number_t,
     pub w_health: st_percent_t,
@@ -908,7 +896,7 @@ impl StStuffState {
             lastattackdown: -(1 as ::core::ffi::c_int),
             oldhealth: -(1 as ::core::ffi::c_int),
             lastcalc: 0,
-            st_backing_screen: ::core::ptr::null::<byte>() as *mut byte,
+            st_backing_screen: Vec::new(),
             plyr: 0,
             st_firsttime: 0,
             lu_palette: 0,
@@ -923,15 +911,15 @@ impl StStuffState {
             st_notdeathmatch: 0,
             st_armson: 0,
             st_fragson: 0,
-            sbar: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            tallnum: [::core::ptr::null::<patch_t>() as *mut patch_t; 10],
-            tallpercent: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            shortnum: [::core::ptr::null::<patch_t>() as *mut patch_t; 10],
-            keys: [::core::ptr::null::<patch_t>() as *mut patch_t; 6],
-            faces: [::core::ptr::null::<patch_t>() as *mut patch_t; 42],
-            faceback: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            armsbg: ::core::ptr::null::<patch_t>() as *mut patch_t,
-            arms: [[::core::ptr::null::<patch_t>() as *mut patch_t; 2]; 6],
+            sbar: PatchH::NONE,
+            tallnum: [PatchH::NONE; 10],
+            tallpercent: PatchH::NONE,
+            shortnum: [PatchH::NONE; 10],
+            keys: [PatchH::NONE; 6],
+            faces: [PatchH::NONE; 42],
+            faceback: PatchH::NONE,
+            armsbg: PatchH::NONE,
+            arms: [[PatchH::NONE; 2]; 6],
             w_ready: st_number_t::new(),
             w_frags: st_number_t::new(),
             w_health: st_percent_t::new(),
