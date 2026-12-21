@@ -16,7 +16,6 @@ use crate::types::*;
 /// 8 bytes like the C pointer it replaces, so `mobj_t`/`sector_t` keep their C sizes (zone layout).
 /// Resolve with `PTickState::mobj_ptr`.
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
-#[repr(transparent)]
 pub struct MobjRef(pub u64);
 impl MobjRef {
     pub const NONE: MobjRef = MobjRef(0);
@@ -61,7 +60,6 @@ pub enum Sched {
 /// Handle of a special (door, floor, ...) in the thinker list (its serial number, 0 = none); a
 /// handle of a freed special resolves to null. Used for `sector.specialdata`.
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
-#[repr(transparent)]
 pub struct SpecialRef(pub u64);
 impl SpecialRef {
     pub const NONE: SpecialRef = SpecialRef(0);

@@ -17,7 +17,6 @@ use crate::types::{
 use crate::v_video::V_DrawPatch;
 use crate::w_wad::{W_CheckNumForName, W_ReleaseLumpName};
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct anim_t {
     pub type_0: animenum_t,
     pub period: i32,

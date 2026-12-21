@@ -37,7 +37,6 @@ use crate::types::{
 };
 use crate::w_wad::W_CheckNumForName;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct anim_t {
     pub istexture: bool,
     pub picnum: i32,

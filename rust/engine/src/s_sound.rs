@@ -169,7 +169,6 @@ fn S_AdjustSoundParams(
 }
 /// Where a sound comes from: nowhere (full volume, centred), a mobj, or a sector's sound origin.
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
-#[repr(u32)]
 pub enum SoundOrigin {
     None,
     Mobj(MobjRef),
