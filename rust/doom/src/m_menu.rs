@@ -429,7 +429,7 @@ pub fn M_ReadSaveStrings(g: &mut GameState) {
         i += 1;
     }
 }
-pub unsafe fn M_DrawLoad(g: &mut GameState) {
+pub fn M_DrawLoad(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     { let __a2 = W_Patch(g, "M_LOADG"); V_DrawPatchDirect(g, 72 as ::core::ffi::c_int, 28 as ::core::ffi::c_int, __a2); };
     i = 0 as ::core::ffi::c_int;
@@ -442,7 +442,7 @@ pub unsafe fn M_DrawLoad(g: &mut GameState) {
         i += 1;
     }
 }
-pub unsafe fn M_DrawSaveLoadBorder(g: &mut GameState, 
+pub fn M_DrawSaveLoadBorder(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
 ) {
@@ -461,15 +461,15 @@ pub fn M_LoadSelect(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     G_LoadGame(g, &name);
     M_ClearMenus(g);
 }
-pub unsafe fn M_LoadGame(g: &mut GameState, mut choice: ::core::ffi::c_int) {
+pub fn M_LoadGame(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     if g.g_game.netgame != 0 {
-        M_StartMessage(g, "you can't do load while in a net game!\n\npress a key.", NULL, false_0 as boolean);
+        M_StartMessage(g, "you can't do load while in a net game!\n\npress a key.", None, false_0 as boolean);
         return;
     }
     M_SetupNextMenu(g, MENU_LOAD);
     M_ReadSaveStrings(g);
 }
-pub unsafe fn M_DrawSave(g: &mut GameState) {
+pub fn M_DrawSave(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     { let __a2 = W_Patch(g, "M_SAVEG"); V_DrawPatchDirect(g, 72 as ::core::ffi::c_int, 28 as ::core::ffi::c_int, __a2); };
     i = 0 as ::core::ffi::c_int;
@@ -502,9 +502,9 @@ pub fn M_SaveSelect(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     }
     g.m_menu.saveCharIndex = g.m_menu.savegamestrings[choice as usize].len() as ::core::ffi::c_int;
 }
-pub unsafe fn M_SaveGame(g: &mut GameState, mut choice: ::core::ffi::c_int) {
+pub fn M_SaveGame(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     if g.g_game.usergame == 0 {
-        M_StartMessage(g, "you can't save if you aren't playing!\n\npress a key.", NULL, false_0 as boolean);
+        M_StartMessage(g, "you can't save if you aren't playing!\n\npress a key.", None, false_0 as boolean);
         return;
     }
     if g.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint {
@@ -536,10 +536,7 @@ pub unsafe fn M_QuickSave(g: &mut GameState) {
     }
     let tempstring = ::std::format!("quicksave over your game named\n\n'{}'?\n\npress y or n.", g.m_menu.savegamestrings[g.m_menu.quickSaveSlot as usize]);
     let tempstring = &tempstring[..tempstring.len().min(79)];
-    { M_StartMessage(g, tempstring, ::core::mem::transmute::<
-            Option<unsafe fn(&mut GameState, ::core::ffi::c_int) -> ()>, *mut ::core::ffi::c_void, >(Some(
-            M_QuickSaveResponse,
-        )), true_0 as boolean); };
+    { M_StartMessage(g, tempstring, Some(M_QuickSaveResponse), true_0 as boolean); };
 }
 pub unsafe fn M_QuickLoadResponse(g: &mut GameState, mut key: ::core::ffi::c_int) {
     if key == g.m_controls.key_menu_confirm {
@@ -547,23 +544,20 @@ pub unsafe fn M_QuickLoadResponse(g: &mut GameState, mut key: ::core::ffi::c_int
         S_StartSound(g, NULL, sfx_swtchx as ::core::ffi::c_int);
     }
 }
-pub unsafe fn M_QuickLoad(g: &mut GameState) {
+pub fn M_QuickLoad(g: &mut GameState) {
     if g.g_game.netgame != 0 {
-        M_StartMessage(g, "you can't quickload during a netgame!\n\npress a key.", NULL, false_0 as boolean);
+        M_StartMessage(g, "you can't quickload during a netgame!\n\npress a key.", None, false_0 as boolean);
         return;
     }
     if g.m_menu.quickSaveSlot < 0 as ::core::ffi::c_int {
-        M_StartMessage(g, "you haven't picked a quicksave slot yet!\n\npress a key.", NULL, false_0 as boolean);
+        M_StartMessage(g, "you haven't picked a quicksave slot yet!\n\npress a key.", None, false_0 as boolean);
         return;
     }
     let tempstring = ::std::format!("do you want to quickload the game named\n\n'{}'?\n\npress y or n.", g.m_menu.savegamestrings[g.m_menu.quickSaveSlot as usize]);
     let tempstring = &tempstring[..tempstring.len().min(79)];
-    { M_StartMessage(g, tempstring, ::core::mem::transmute::<
-            Option<unsafe fn(&mut GameState, ::core::ffi::c_int) -> ()>, *mut ::core::ffi::c_void, >(Some(
-            M_QuickLoadResponse,
-        )), true_0 as boolean); };
+    { M_StartMessage(g, tempstring, Some(M_QuickLoadResponse), true_0 as boolean); };
 }
-pub unsafe fn M_DrawReadThis1(g: &mut GameState) {
+pub fn M_DrawReadThis1(g: &mut GameState) {
     let mut lumpname: &str = "CREDIT";
     let mut skullx: ::core::ffi::c_int = 330 as ::core::ffi::c_int;
     let mut skully: ::core::ffi::c_int = 175 as ::core::ffi::c_int;
@@ -598,11 +592,11 @@ pub unsafe fn M_DrawReadThis1(g: &mut GameState) {
     g.m_menu.menus[MENU_READ1].x = skullx as ::core::ffi::c_short;
     g.m_menu.menus[MENU_READ1].y = skully as ::core::ffi::c_short;
 }
-pub unsafe fn M_DrawReadThis2(g: &mut GameState) {
+pub fn M_DrawReadThis2(g: &mut GameState) {
     g.m_menu.inhelpscreens = true_0 as boolean;
     { let __a2 = W_Patch(g, "HELP1"); V_DrawPatchDirect(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
 }
-pub unsafe fn M_DrawSound(g: &mut GameState) {
+pub fn M_DrawSound(g: &mut GameState) {
     { let __a2 = W_Patch(g, "M_SVOL"); V_DrawPatchDirect(g, 60 as ::core::ffi::c_int, 38 as ::core::ffi::c_int, __a2); };
     { let __a0 = g.m_menu.menus[MENU_SOUND].x as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_SOUND].y as ::core::ffi::c_int
             + LINEHEIGHT * (sfx_vol as ::core::ffi::c_int + 1 as ::core::ffi::c_int); let __a3 = g.s_sound.sfxVolume; M_DrawThermo(g, __a0, __a1, 16 as ::core::ffi::c_int, __a3); };
@@ -644,16 +638,16 @@ pub fn M_MusicVol(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     }
     { let __a0 = g.s_sound.musicVolume * 8 as ::core::ffi::c_int; S_SetMusicVolume(g, __a0); };
 }
-pub unsafe fn M_DrawMainMenu(g: &mut GameState) {
+pub fn M_DrawMainMenu(g: &mut GameState) {
     { let __a2 = W_Patch(g, "M_DOOM"); V_DrawPatchDirect(g, 94 as ::core::ffi::c_int, 2 as ::core::ffi::c_int, __a2); };
 }
-pub unsafe fn M_DrawNewGame(g: &mut GameState) {
+pub fn M_DrawNewGame(g: &mut GameState) {
     { let __a2 = W_Patch(g, "M_NEWG"); V_DrawPatchDirect(g, 96 as ::core::ffi::c_int, 14 as ::core::ffi::c_int, __a2); };
     { let __a2 = W_Patch(g, "M_SKILL"); V_DrawPatchDirect(g, 54 as ::core::ffi::c_int, 38 as ::core::ffi::c_int, __a2); };
 }
-pub unsafe fn M_NewGame(g: &mut GameState, mut choice: ::core::ffi::c_int) {
+pub fn M_NewGame(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     if g.g_game.netgame != 0 && g.g_game.demoplayback == 0 {
-        M_StartMessage(g, "you can't start a new game\nwhile in a network game.\n\npress a key.", NULL, false_0 as boolean);
+        M_StartMessage(g, "you can't start a new game\nwhile in a network game.\n\npress a key.", None, false_0 as boolean);
         return;
     }
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -665,7 +659,7 @@ pub unsafe fn M_NewGame(g: &mut GameState, mut choice: ::core::ffi::c_int) {
         M_SetupNextMenu(g, MENU_EPI);
     };
 }
-pub unsafe fn M_DrawEpisode(g: &mut GameState) {
+pub fn M_DrawEpisode(g: &mut GameState) {
     { let __a2 = W_Patch(g, "M_EPISOD"); V_DrawPatchDirect(g, 54 as ::core::ffi::c_int, 38 as ::core::ffi::c_int, __a2); };
 }
 pub fn M_VerifyNightmare(g: &mut GameState, mut key: ::core::ffi::c_int) {
@@ -675,22 +669,19 @@ pub fn M_VerifyNightmare(g: &mut GameState, mut key: ::core::ffi::c_int) {
     { let __a1 = g.m_menu.epi + 1 as ::core::ffi::c_int; G_DeferedInitNew(g, nightmare as ::core::ffi::c_int as skill_t, __a1, 1 as ::core::ffi::c_int); };
     M_ClearMenus(g);
 }
-pub unsafe fn M_ChooseSkill(g: &mut GameState, mut choice: ::core::ffi::c_int) {
+pub fn M_ChooseSkill(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     if choice == nightmare as ::core::ffi::c_int {
-        M_StartMessage(g, "are you sure? this skill level\nisn't even remotely fair.\n\npress y or n.", ::core::mem::transmute::<
-                Option<unsafe fn(&mut GameState, ::core::ffi::c_int) -> ()>, *mut ::core::ffi::c_void, >(Some(
-                M_VerifyNightmare,
-            )), true_0 as boolean);
+        M_StartMessage(g, "are you sure? this skill level\nisn't even remotely fair.\n\npress y or n.", Some(M_VerifyNightmare), true_0 as boolean);
         return;
     }
     { let __a1 = g.m_menu.epi + 1 as ::core::ffi::c_int; G_DeferedInitNew(g, choice as skill_t, __a1, 1 as ::core::ffi::c_int); };
     M_ClearMenus(g);
 }
-pub unsafe fn M_Episode(g: &mut GameState, mut choice: ::core::ffi::c_int) {
+pub fn M_Episode(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     if g.doomstat.gamemode as ::core::ffi::c_uint == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
         && choice != 0
     {
-        M_StartMessage(g, "this is the shareware version of doom.\n\nyou need to order the entire trilogy.\n\npress a key.", NULL, false_0 as boolean);
+        M_StartMessage(g, "this is the shareware version of doom.\n\nyou need to order the entire trilogy.\n\npress a key.", None, false_0 as boolean);
         M_SetupNextMenu(g, MENU_READ1);
         return;
     }
@@ -703,7 +694,7 @@ pub unsafe fn M_Episode(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     g.m_menu.epi = choice;
     M_SetupNextMenu(g, MENU_NEW);
 }
-pub unsafe fn M_DrawOptions(g: &mut GameState) {
+pub fn M_DrawOptions(g: &mut GameState) {
     { let __a2 = W_Patch(g, "M_OPTTTL"); V_DrawPatchDirect(g, 108 as ::core::ffi::c_int, 15 as ::core::ffi::c_int, __a2); };
     { let __a0 = g.m_menu.menus[MENU_OPTIONS].x as ::core::ffi::c_int + 175 as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_OPTIONS].y as ::core::ffi::c_int + LINEHEIGHT * detail as ::core::ffi::c_int; let __a2 = { let __a0 = (g.m_menu.detailNames[g.m_menu.detailLevel as usize]); W_Patch(g, __a0) }; V_DrawPatchDirect(g, __a0, __a1, __a2); };
     { let __a0 = g.m_menu.menus[MENU_OPTIONS].x as ::core::ffi::c_int + 120 as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_OPTIONS].y as ::core::ffi::c_int + LINEHEIGHT * messages as ::core::ffi::c_int; let __a2 = { let __a0 = (g.m_menu.msgNames[g.m_menu.showMessages as usize]); W_Patch(g, __a0) }; V_DrawPatchDirect(g, __a0, __a1, __a2); };
@@ -741,13 +732,10 @@ pub unsafe fn M_EndGame(g: &mut GameState, mut choice: ::core::ffi::c_int) {
         return;
     }
     if g.g_game.netgame != 0 {
-        M_StartMessage(g, "you can't end a netgame!\n\npress a key.", NULL, false_0 as boolean);
+        M_StartMessage(g, "you can't end a netgame!\n\npress a key.", None, false_0 as boolean);
         return;
     }
-    M_StartMessage(g, "are you sure you want to end the game?\n\npress y or n.", ::core::mem::transmute::<
-            Option<unsafe fn(&mut GameState, ::core::ffi::c_int) -> ()>, *mut ::core::ffi::c_void, >(Some(
-            M_EndGameResponse,
-        )), true_0 as boolean);
+    M_StartMessage(g, "are you sure you want to end the game?\n\npress y or n.", Some(M_EndGameResponse), true_0 as boolean);
 }
 pub fn M_ReadThis(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     choice = 0 as ::core::ffi::c_int;
@@ -808,12 +796,9 @@ fn M_SelectEndMessage(g: &mut GameState) -> &'static str {
     }
     return endmsg[(g.d_loop.gametic % NUM_QUITMESSAGES) as usize];
 }
-pub unsafe fn M_QuitDOOM(g: &mut GameState, mut choice: ::core::ffi::c_int) {
+pub fn M_QuitDOOM(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     let endstring = ::std::format!("{}\n\n(press y to quit to dos.)", M_SelectEndMessage(g));
-    { M_StartMessage(g, &endstring, ::core::mem::transmute::<
-            Option<unsafe fn(&mut GameState, ::core::ffi::c_int) -> ()>, *mut ::core::ffi::c_void, >(Some(
-            M_QuitResponse,
-        )), true_0 as boolean); };
+    { M_StartMessage(g, &endstring, Some(M_QuitResponse), true_0 as boolean); };
 }
 pub fn M_ChangeSensitivity(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     match choice {
@@ -860,7 +845,7 @@ pub fn M_SizeDisplay(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     }
     { let __a0 = g.m_menu.screenblocks; let __a1 = g.m_menu.detailLevel; R_SetViewSize(g, __a0, __a1); };
 }
-pub unsafe fn M_DrawThermo(g: &mut GameState, 
+pub fn M_DrawThermo(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut thermWidth: ::core::ffi::c_int,
@@ -880,22 +865,19 @@ pub unsafe fn M_DrawThermo(g: &mut GameState,
     { let __a2 = W_Patch(g, "M_THERMR"); V_DrawPatchDirect(g, xx, y, __a2); };
     { let __a2 = W_Patch(g, "M_THERMO"); V_DrawPatchDirect(g, x + 8 as ::core::ffi::c_int + thermDot * 8 as ::core::ffi::c_int, y, __a2); };
 }
-pub unsafe fn M_StartMessage(g: &mut GameState, 
+pub fn M_StartMessage(g: &mut GameState, 
     string: &str,
-    mut routine: *mut ::core::ffi::c_void,
-    mut input: boolean,
+    routine: Option<unsafe fn(&mut GameState, ::core::ffi::c_int)>,
+    input: boolean,
 ) {
     g.m_menu.messageLastMenuActive = g.m_menu.menuactive as ::core::ffi::c_int;
     g.m_menu.messageToPrint = 1 as ::core::ffi::c_int;
     g.m_menu.messageString = string.to_string();
-    g.m_menu.messageRoutine = ::core::mem::transmute::<
-        *mut ::core::ffi::c_void,
-        Option<unsafe fn(&mut GameState, ::core::ffi::c_int) -> ()>,
-    >(routine);
+    g.m_menu.messageRoutine = routine;
     g.m_menu.messageNeedsInput = input;
     g.m_menu.menuactive = true_0 as boolean;
 }
-pub unsafe fn M_StringWidth(g: &mut GameState, string: &str) -> ::core::ffi::c_int {
+pub fn M_StringWidth(g: &mut GameState, string: &str) -> ::core::ffi::c_int {
     let mut w: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     for b in string.bytes() {
         let c = crate::src::cstr::toupper(b as ::core::ffi::c_int) - HU_FONTSTART;
@@ -907,12 +889,12 @@ pub unsafe fn M_StringWidth(g: &mut GameState, string: &str) -> ::core::ffi::c_i
     }
     return w;
 }
-pub unsafe fn M_StringHeight(g: &mut GameState, string: &str) -> ::core::ffi::c_int {
+pub fn M_StringHeight(g: &mut GameState, string: &str) -> ::core::ffi::c_int {
     let height = patch_height(g, g.hu_stuff.hu_font[0 as ::core::ffi::c_int as usize]);
     let newlines = string.bytes().filter(|&b| b == b'\n').count() as ::core::ffi::c_int;
     height + height * newlines
 }
-pub unsafe fn M_WriteText(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, string: &str) {
+pub fn M_WriteText(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, string: &str) {
     let mut cx = x;
     let mut cy = y;
     for b in string.bytes() {
@@ -1077,7 +1059,7 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                     if ch >= 32 as ::core::ffi::c_int
                         && ch <= 127 as ::core::ffi::c_int
                         && g.m_menu.saveCharIndex < SAVESTRINGSIZE - 1 as ::core::ffi::c_int
-                        && M_StringWidth(g.alias(), &g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].clone()) < (SAVESTRINGSIZE - 2 as ::core::ffi::c_int) * 8 as ::core::ffi::c_int
+                        && M_StringWidth(g, &g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].clone()) < (SAVESTRINGSIZE - 2 as ::core::ffi::c_int) * 8 as ::core::ffi::c_int
                     {
                         g.m_menu.saveCharIndex += 1;
                         g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].push(ch as u8 as char);
@@ -1273,7 +1255,7 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             } else {
                 g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
                     .routine
-                    .expect("non-null function pointer")(g.alias(), 
+                    .expect("non-null function pointer")(g, 
                     g.m_menu.itemOn as ::core::ffi::c_int
                 );
                 S_StartSound(g, NULL, sfx_pistol as ::core::ffi::c_int);
@@ -1333,7 +1315,7 @@ pub unsafe fn M_Drawer(g: &mut GameState) {
     if g.m_menu.messageToPrint != 0 {
         let message = g.m_menu.messageString.clone();
         y = (SCREENHEIGHT / 2 as ::core::ffi::c_int
-            - M_StringHeight(g.alias(), &message) / 2 as ::core::ffi::c_int)
+            - M_StringHeight(g, &message) / 2 as ::core::ffi::c_int)
             as ::core::ffi::c_short;
         for line in message.split_terminator('\n') {
             // vanilla copied each line into an 80 byte buffer

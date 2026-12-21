@@ -7,7 +7,7 @@ use crate::src::s_sound::{S_StartSound};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::{GameState};
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
-pub unsafe fn HU_Init(g: &mut GameState) {
+pub fn HU_Init(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     j = HU_FONTSTART;
@@ -23,7 +23,7 @@ pub unsafe fn HU_Init(g: &mut GameState) {
 pub fn HU_Stop(g: &mut GameState) {
     g.hu_stuff.headsupactive = false_0 as boolean;
 }
-pub unsafe fn HU_Start(g: &mut GameState) {
+pub fn HU_Start(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut s: &str = "";
     if g.hu_stuff.headsupactive != 0 {
@@ -80,7 +80,7 @@ pub unsafe fn HU_Start(g: &mut GameState) {
     }
     g.hu_stuff.headsupactive = true_0 as boolean;
 }
-pub unsafe fn HU_Drawer(g: &mut GameState) {
+pub fn HU_Drawer(g: &mut GameState) {
     let msg_on = g.hu_stuff.message_on != 0;
     let chat_on = g.hu_stuff.chat_on != 0;
     let w = ::core::mem::take(&mut g.hu_stuff.w_message);
@@ -95,7 +95,7 @@ pub unsafe fn HU_Drawer(g: &mut GameState) {
         g.hu_stuff.w_title = w;
     }
 }
-pub unsafe fn HU_Erase(g: &mut GameState) {
+pub fn HU_Erase(g: &mut GameState) {
     let msg_on = g.hu_stuff.message_on != 0;
     let chat_on = g.hu_stuff.chat_on != 0;
     let mut w = ::core::mem::take(&mut g.hu_stuff.w_message);

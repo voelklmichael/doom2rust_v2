@@ -586,10 +586,10 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         state: 0 as ::core::ffi::c_int,
     },
 ];
-pub unsafe fn WI_slamBackground(g: &mut GameState) {
+pub fn WI_slamBackground(g: &mut GameState) {
     { let __a2 = g.wi_stuff.background; V_DrawPatch(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
 }
-pub unsafe fn WI_drawLF(g: &mut GameState) {
+pub fn WI_drawLF(g: &mut GameState) {
     let mut y: ::core::ffi::c_int = WI_TITLEY;
     if g.doomstat.gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         || g.g_game.wminfo.last < g.wi_stuff.NUMCMAPS
@@ -607,7 +607,7 @@ pub unsafe fn WI_drawLF(g: &mut GameState) {
         }
     }
 }
-pub unsafe fn WI_drawEL(g: &mut GameState) {
+pub fn WI_drawEL(g: &mut GameState) {
     let mut y: ::core::ffi::c_int = WI_TITLEY;
     { let __a0 = (SCREENWIDTH - patch_width(g, g.wi_stuff.entering)) / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.entering; V_DrawPatch(g, __a0, y, __a2); };
     y += 5 as ::core::ffi::c_int
@@ -616,7 +616,7 @@ pub unsafe fn WI_drawEL(g: &mut GameState) {
     { let __a0 = (SCREENWIDTH - patch_width(g, g.wi_stuff.lnames[g.g_game.wminfo.next as usize]))
             / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.lnames[g.g_game.wminfo.next as usize]; V_DrawPatch(g, __a0, y, __a2); };
 }
-pub unsafe fn WI_drawOnLnode(g: &mut GameState, mut n: ::core::ffi::c_int, c: &[PatchH]) {
+pub fn WI_drawOnLnode(g: &mut GameState, mut n: ::core::ffi::c_int, c: &[PatchH]) {
     let mut i: ::core::ffi::c_int = 0;
     let mut left: ::core::ffi::c_int = 0;
     let mut top: ::core::ffi::c_int = 0;
@@ -745,7 +745,7 @@ pub unsafe fn WI_drawAnimatedBack(g: &mut GameState) {
         i += 1;
     }
 }
-pub unsafe fn WI_drawNum(g: &mut GameState, 
+pub fn WI_drawNum(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut n: ::core::ffi::c_int,
@@ -790,7 +790,7 @@ pub unsafe fn WI_drawNum(g: &mut GameState,
     }
     return x;
 }
-pub unsafe fn WI_drawPercent(g: &mut GameState, 
+pub fn WI_drawPercent(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut p_0: ::core::ffi::c_int,
@@ -801,7 +801,7 @@ pub unsafe fn WI_drawPercent(g: &mut GameState,
     { let __a2 = g.wi_stuff.percent; V_DrawPatch(g, x, y, __a2); };
     WI_drawNum(g, x, y, p_0, -(1 as ::core::ffi::c_int));
 }
-pub unsafe fn WI_drawTime(g: &mut GameState, 
+pub fn WI_drawTime(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut t: ::core::ffi::c_int,
@@ -828,7 +828,7 @@ pub unsafe fn WI_drawTime(g: &mut GameState,
         { let __a0 = x - patch_width(g, g.wi_stuff.sucks); let __a2 = g.wi_stuff.sucks; V_DrawPatch(g, __a0, y, __a2); };
     };
 }
-pub unsafe fn WI_End(g: &mut GameState) {
+pub fn WI_End(g: &mut GameState) {
     WI_loadUnloadData(g, false);
 }
 pub fn WI_initNoState(g: &mut GameState) {
