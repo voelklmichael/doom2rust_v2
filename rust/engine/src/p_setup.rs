@@ -543,7 +543,6 @@ impl Default for PSetupState {
 /// Reference to a sector by its index in `(g.p_setup.sectors.as_ptr() as *mut sector_t)` (what `*mut sector_t` fields of lines,
 /// segs, ... were). Resolve with `.ptr(&g.p_setup)`.
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
-#[repr(transparent)]
 pub struct SectorRef(pub i64);
 impl SectorRef {
     pub const NONE: SectorRef = SectorRef(i64::MIN);
@@ -565,7 +564,6 @@ macro_rules! geom_ref {
     ($name:ident, $ty:ty, $base:ident) => {
         /// Index of an element of `g.p_setup.$base` (replaces a `*mut` into that array).
         #[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
-        #[repr(transparent)]
         pub struct $name(pub i64);
         impl $name {
             pub const NONE: $name = $name(i64::MIN);
@@ -626,7 +624,6 @@ macro_rules! arr_ref {
     ($name:ident, $ty:ty, $st:ty, $field:ident) => {
         /// Index into `$field` (replaces a `*mut` into that array).
         #[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
-        #[repr(transparent)]
         pub struct $name(pub i64);
         impl $name {
             /// 0 = none, otherwise index + 1 (so zeroed structs hold no reference).

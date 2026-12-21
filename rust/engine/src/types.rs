@@ -10,7 +10,6 @@ pub const PU_LEVEL: C2RustUnnamed_PU_NUM_TAGS = 5;
 pub const PU_FREE: C2RustUnnamed_PU_NUM_TAGS = 4;
 pub const PU_STATIC: C2RustUnnamed_PU_NUM_TAGS = 1;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum weapontype_t {
     wp_fist = 0,
     wp_pistol = 1,
@@ -44,7 +43,6 @@ impl weapontype_t {
 }
 pub use weapontype_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum powertype_t {
     pw_invulnerability = 0,
     pw_strength = 1,
@@ -70,7 +68,6 @@ impl powertype_t {
 }
 pub use powertype_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum evtype_t {
     ev_keydown = 0,
     ev_keyup = 1,
@@ -92,7 +89,6 @@ impl evtype_t {
 }
 pub use evtype_t::*;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct event_t {
     pub type_0: evtype_t,
     pub data1: i32,
@@ -101,7 +97,6 @@ pub struct event_t {
     pub data4: i32,
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct cheatseq_t {
     pub sequence: [u8; 25],
     pub sequence_len: usize,
@@ -114,7 +109,6 @@ pub type fixed_t = i32;
 pub type angle_t = u32;
 
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct thinker_s {
     /// `degenmobj_t`/`mobj_t` prefix layout stay identical.
     /// Set by `P_RemoveMobj`: the mobj is freed when `P_RunThinkers` reaches it (C: function == -1).
@@ -128,7 +122,6 @@ pub use crate::info::{InfoRef, StateRef};
 pub use crate::p_setup::{LineRef, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef};
 pub use crate::p_tick::{MobjRef, SpecialRef};
 #[derive(Copy, Clone, Default)]
-#[repr(C, packed)]
 pub struct mapthing_t {
     pub x: i16,
     pub y: i16,
@@ -1238,7 +1231,6 @@ pub const S_PUNCH: statenum_t = 2;
 pub const S_LIGHTDONE: statenum_t = 1;
 pub const S_NULL: statenum_t = 0;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct state_t {
     pub sprite: spritenum_t,
     pub frame: i32,
@@ -1294,7 +1286,6 @@ pub const MT_SHOTGUY: mobjtype_t = 2;
 pub const MT_POSSESSED: mobjtype_t = 1;
 pub const MT_PLAYER: mobjtype_t = 0;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct mobjinfo_t {
     pub doomednum: i32,
     pub spawnstate: i32,
@@ -1321,7 +1312,6 @@ pub struct mobjinfo_t {
     pub raisestate: i32,
 }
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct mobj_s {
     pub thinker: thinker_t,
     pub x: fixed_t,
@@ -1360,7 +1350,6 @@ pub struct mobj_s {
     pub tracer: MobjRef,
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct player_s {
     pub mo: MobjRef,
     pub playerstate: playerstate_t,
@@ -1456,7 +1445,6 @@ impl player_s {
     }
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct pspdef_t {
     pub state: StateRef,
     pub tics: i32,
@@ -1465,7 +1453,6 @@ pub struct pspdef_t {
 }
 pub type mobj_t = mobj_s;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct ticcmd_t {
     pub forwardmove: i8,
     pub sidemove: i8,
@@ -1495,7 +1482,6 @@ impl ticcmd_t {
     }
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum playerstate_t {
     PST_LIVE = 0,
     PST_DEAD = 1,
@@ -1513,14 +1499,12 @@ impl playerstate_t {
 }
 pub use playerstate_t::*;
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct subsector_s {
     pub sector: SectorRef,
     pub numlines: i16,
     pub firstline: i16,
 }
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct sector_t {
     pub floorheight: fixed_t,
     pub ceilingheight: fixed_t,
@@ -1539,7 +1523,6 @@ pub struct sector_t {
     pub linecount: i32,
 }
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct line_s {
     pub v1: VertexRef,
     pub v2: VertexRef,
@@ -1557,7 +1540,6 @@ pub struct line_s {
     pub specialdata: SpecialRef,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
-#[repr(u32)]
 pub enum slopetype_t {
     #[default]
     ST_HORIZONTAL = 0,
@@ -1578,13 +1560,11 @@ impl slopetype_t {
 }
 pub use slopetype_t::*;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct vertex_t {
     pub x: fixed_t,
     pub y: fixed_t,
 }
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct degenmobj_t {
     pub thinker: thinker_t,
     pub x: fixed_t,
@@ -1592,7 +1572,6 @@ pub struct degenmobj_t {
     pub z: fixed_t,
 }
 #[derive(Copy, Clone)]
-#[repr(C, packed)]
 pub struct patch_t {
     pub width: i16,
     pub height: i16,
@@ -1603,25 +1582,21 @@ pub struct patch_t {
 pub type line_t = line_s;
 pub type player_t = player_s;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct mpoint_t {
     pub x: fixed_t,
     pub y: fixed_t,
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct mline_t {
     pub a: mpoint_t,
     pub b: mpoint_t,
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct fline_t {
     pub a: fpoint_t,
     pub b: fpoint_t,
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct fpoint_t {
     pub x: i32,
     pub y: i32,
@@ -1679,7 +1654,6 @@ pub const __INT_MAX__: i32 = 2147483647;
 pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
 pub const MAXEVENTS: i32 = 64;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum ammotype_t {
     am_clip = 0,
     am_shell = 1,
@@ -1703,7 +1677,6 @@ impl ammotype_t {
 }
 pub use ammotype_t::*;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct weaponinfo_t {
     pub ammo: ammotype_t,
     pub upstate: i32,
@@ -1713,7 +1686,6 @@ pub struct weaponinfo_t {
     pub flashstate: i32,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum GameMission_t {
     doom = 0,
     doom2 = 1,
@@ -1745,7 +1717,6 @@ impl GameMission_t {
 }
 pub use GameMission_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum GameMode_t {
     shareware = 0,
     registered = 1,
@@ -1780,7 +1751,6 @@ pub const BT_USE: C2RustUnnamed_BTS_SAVESHIFT = 2;
 pub const BT_ATTACK: C2RustUnnamed_BTS_SAVESHIFT = 1;
 pub type sha1_digest_t = [byte; 20];
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct net_connect_data_t {
     pub gamemode: i32,
     pub gamemission: i32,
@@ -1793,7 +1763,6 @@ pub struct net_connect_data_t {
     pub player_class: i32,
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct net_gamesettings_t {
     pub ticdup: i32,
     pub extratics: i32,
@@ -1823,7 +1792,6 @@ pub struct loop_interface_t {
     pub RunMenu: fn(&mut GameState) -> (),
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct ticcmd_set_t {
     pub cmds: [ticcmd_t; 8],
     pub ingame: [bool; 8],
@@ -1833,7 +1801,6 @@ pub const NET_MAXPLAYERS: i32 = 8;
 pub const BACKUPTICS: i32 = 128;
 pub const TICRATE: i32 = 35;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum GameVersion_t {
     exe_doom_1_2 = 0,
     exe_doom_1_666 = 1,
@@ -1873,7 +1840,6 @@ impl GameVersion_t {
 }
 pub use GameVersion_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(i32)]
 pub enum skill_t {
     sk_baby = 0,
     sk_easy = 1,
@@ -1893,7 +1859,6 @@ impl skill_t {
 }
 pub use skill_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(i32)]
 pub enum gamestate_t {
     GS_FORCE_WIPE = -1,
     GS_LEVEL = 0,
@@ -1915,7 +1880,6 @@ impl gamestate_t {
 }
 pub use gamestate_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum gameaction_t {
     ga_nothing = 0,
     ga_loadlevel = 1,
@@ -1980,7 +1944,6 @@ pub const HUSTR_KEYINDIGO: i32 = 'i' as i32;
 pub const HUSTR_KEYBROWN: i32 = 'b' as i32;
 pub const HUSTR_KEYRED: i32 = 'r' as i32;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct C2RustUnnamed_37c25b23 {
     pub mission: GameMission_t,
     pub mode: GameMode_t,
@@ -1988,7 +1951,6 @@ pub struct C2RustUnnamed_37c25b23 {
     pub map: i32,
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct C2RustUnnamed_e0fa9b9a {
     pub mission: GameMission_t,
     pub version: GameVersion_t,
@@ -2025,7 +1987,6 @@ pub const KEY_RSHIFT: i32 = 0x80_i32 + 0x36_i32;
 pub const KEY_RCTRL: i32 = 0x80_i32 + 0x1d_i32;
 pub const KEY_RALT: i32 = 0x80_i32 + 0x38_i32;
 #[derive(Copy, Clone)]
-#[repr(C, packed)]
 pub struct post_t {
     pub topdelta: byte,
     pub length: byte,
@@ -2138,7 +2099,6 @@ pub const sfx_shotgn: C2RustUnnamed_NUMSFX = 2;
 pub const sfx_pistol: C2RustUnnamed_NUMSFX = 1;
 pub const sfx_None: C2RustUnnamed_NUMSFX = 0;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct spriteframe_t {
     pub rotate: u32,
     pub lump: [i16; 8],
@@ -2150,7 +2110,6 @@ pub struct spritedef_t {
     pub spriteframes: Vec<spriteframe_t>,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum finalestage_t {
     F_STAGE_TEXT = 0,
     F_STAGE_ARTSCREEN = 1,
@@ -2168,7 +2127,6 @@ impl finalestage_t {
 }
 pub use finalestage_t::*;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct textscreen_t {
     pub mission: GameMission_t,
     pub episode: i32,
@@ -2177,7 +2135,6 @@ pub struct textscreen_t {
     pub text: &'static str,
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct castinfo_t {
     pub name: &'static str,
     pub type_0: mobjtype_t,
@@ -2256,7 +2213,6 @@ pub const MF_SHOOTABLE: C2RustUnnamed_MF_TRANSSHIFT = 4;
 pub const MF_SOLID: C2RustUnnamed_MF_TRANSSHIFT = 2;
 pub const MF_SPECIAL: C2RustUnnamed_MF_TRANSSHIFT = 1;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct wbplayerstruct_t {
     pub in_0: bool,
     pub skills: i32,
@@ -2267,7 +2223,6 @@ pub struct wbplayerstruct_t {
     pub score: i32,
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct wbstartstruct_t {
     pub epsd: i32,
     pub didsecret: bool,
@@ -2283,7 +2238,6 @@ pub struct wbstartstruct_t {
 }
 pub type subsector_t = subsector_s;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct C2RustUnnamed_8f3a1846 {
     pub weapon: weapontype_t,
     pub weapon_num: weapontype_t,
@@ -2460,7 +2414,6 @@ pub const HU_INPUTX: i32 = HU_MSGX;
 pub const QUEUESIZE: i32 = 128;
 pub type DrawScreenFn = fn(&mut GameState, i32, i32, i32, i32) -> bool;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct screen_mode_t {
     pub width: i32,
     pub height: i32,
@@ -2471,7 +2424,6 @@ pub struct screen_mode_t {
 pub const SCREENWIDTH_4_3: i32 = 256;
 pub const SCREENHEIGHT_4_3: i32 = 240;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct sfxinfo_struct {
     pub name: [u8; 9],
     pub priority: i32,
@@ -2484,7 +2436,6 @@ pub struct sfxinfo_struct {
 }
 pub type sfxinfo_t = sfxinfo_struct;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum snddevice_t {
     SNDDEVICE_ADLIB = 2,
     SNDDEVICE_SB = 3,
@@ -2503,7 +2454,6 @@ pub const DEFAULT_RAM: i32 = 6;
 pub const MIN_RAM: i32 = 6;
 pub const DOS_MEM_DUMP_SIZE: i32 = 10;
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct FB_ScreenInfo {
     pub xres: u32,
     pub yres: u32,
@@ -2516,19 +2466,16 @@ pub struct FB_ScreenInfo {
     pub transp: FB_BitField,
 }
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct FB_BitField {
     pub offset: u32,
     pub length: u32,
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct color {
     // bytes in memory order: b, g, r, a
     pub b_g_r_a: [u8; 4],
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct col_t {
     pub r: byte,
     pub g: byte,
@@ -2552,7 +2499,6 @@ pub const KEY_INS: i32 = 0x80_i32 + 0x52_i32;
 pub const KEY_DEL: i32 = 0x80_i32 + 0x53_i32;
 pub const KEY_EQUALS: i32 = 0x3d_i32;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct menuitem_t {
     pub status: i16,
     pub name: [u8; 10],
@@ -2619,7 +2565,6 @@ pub const SAVESTRINGSIZE: i32 = 24;
 pub const SKULLXOFF: i32 = -32;
 pub const LINEHEIGHT: i32 = 16;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum card_t {
     it_bluecard = 0,
     it_yellowcard = 1,
@@ -2645,7 +2590,6 @@ impl card_t {
 }
 pub use card_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
-#[repr(u32)]
 pub enum ceiling_e {
     #[default]
     lowerToFloor = 0,
@@ -2670,7 +2614,6 @@ impl ceiling_e {
 }
 pub use ceiling_e::*;
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct ceiling_t {
     pub type_0: ceiling_e,
     pub sector: SectorRef,
@@ -2683,7 +2626,6 @@ pub struct ceiling_t {
     pub olddirection: i32,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum result_e {
     ok = 0,
     crushed = 1,
@@ -2703,7 +2645,6 @@ pub use result_e::*;
 pub const CEILSPEED: i32 = FRACUNIT;
 pub const MAXCEILINGS: i32 = 30;
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct side_t {
     pub textureoffset: fixed_t,
     pub rowoffset: fixed_t,
@@ -2713,7 +2654,6 @@ pub struct side_t {
     pub sector: SectorRef,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
-#[repr(u32)]
 pub enum plat_e {
     #[default]
     up = 0,
@@ -2734,7 +2674,6 @@ impl plat_e {
 }
 pub use plat_e::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
-#[repr(u32)]
 pub enum plattype_e {
     #[default]
     perpetualRaise = 0,
@@ -2757,7 +2696,6 @@ impl plattype_e {
 }
 pub use plattype_e::*;
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct plat_t {
     pub sector: SectorRef,
     pub speed: fixed_t,
@@ -2772,7 +2710,6 @@ pub struct plat_t {
     pub type_0: plattype_e,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
-#[repr(u32)]
 pub enum vldoor_e {
     #[default]
     vld_normal = 0,
@@ -2801,7 +2738,6 @@ impl vldoor_e {
 }
 pub use vldoor_e::*;
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct vldoor_t {
     pub type_0: vldoor_e,
     pub sector: SectorRef,
@@ -2813,7 +2749,6 @@ pub struct vldoor_t {
 }
 pub const VDOORWAIT: i32 = 150;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
-#[repr(u32)]
 pub enum floor_e {
     #[default]
     lowerFloor = 0,
@@ -2852,7 +2787,6 @@ impl floor_e {
 }
 pub use floor_e::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum dirtype_t {
     DI_EAST = 0,
     DI_NORTHEAST = 1,
@@ -2891,7 +2825,6 @@ pub const MISSILERANGE: i32 = 32 * 64 * FRACUNIT;
 pub const FATSPREAD: i32 = ANG90 / 8;
 pub const SKULLSPEED: i32 = 20 * FRACUNIT;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum stair_e {
     build8 = 0,
     turbo16 = 1,
@@ -2907,7 +2840,6 @@ impl stair_e {
 }
 pub use stair_e::*;
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct floormove_t {
     pub type_0: floor_e,
     pub crush: bool,
@@ -2947,7 +2879,6 @@ pub const BASETHRESHOLD: i32 = 100;
 pub const ONFLOORZ: i32 = INT_MIN;
 pub const BONUSADD: i32 = 6;
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct fireflicker_t {
     pub sector: SectorRef,
     pub count: i32,
@@ -2955,7 +2886,6 @@ pub struct fireflicker_t {
     pub minlight: i32,
 }
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct lightflash_t {
     pub sector: SectorRef,
     pub count: i32,
@@ -2965,7 +2895,6 @@ pub struct lightflash_t {
     pub mintime: i32,
 }
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct strobe_t {
     pub sector: SectorRef,
     pub count: i32,
@@ -2975,7 +2904,6 @@ pub struct strobe_t {
     pub brighttime: i32,
 }
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct glow_t {
     pub sector: SectorRef,
     pub minlight: i32,
@@ -2986,7 +2914,6 @@ pub const GLOWSPEED: i32 = 8;
 pub const STROBEBRIGHT: i32 = 5;
 pub const SLOWDARK: i32 = 35;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct divline_t {
     pub x: fixed_t,
     pub y: fixed_t,
@@ -2994,14 +2921,12 @@ pub struct divline_t {
     pub dy: fixed_t,
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct intercept_t {
     pub frac: fixed_t,
     pub isaline: bool,
     pub d: C2RustUnnamed_98e6d6ff,
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct C2RustUnnamed_98e6d6ff {
     pub thing: MobjRef,
     pub line: LineRef,
@@ -3066,13 +2991,11 @@ pub const ML_SIDEDEFS: C2RustUnnamed_ML_BLOCKMAP = 3;
 pub const ML_LINEDEFS: C2RustUnnamed_ML_BLOCKMAP = 2;
 pub const ML_THINGS: C2RustUnnamed_ML_BLOCKMAP = 1;
 #[derive(Copy, Clone)]
-#[repr(C, packed)]
 pub struct mapvertex_t {
     pub x: i16,
     pub y: i16,
 }
 #[derive(Copy, Clone)]
-#[repr(C, packed)]
 pub struct mapsidedef_t {
     pub textureoffset: i16,
     pub rowoffset: i16,
@@ -3082,7 +3005,6 @@ pub struct mapsidedef_t {
     pub sector: i16,
 }
 #[derive(Copy, Clone)]
-#[repr(C, packed)]
 pub struct maplinedef_t {
     pub v1: i16,
     pub v2: i16,
@@ -3092,7 +3014,6 @@ pub struct maplinedef_t {
     pub sidenum: [i16; 2],
 }
 #[derive(Copy, Clone)]
-#[repr(C, packed)]
 pub struct mapsector_t {
     pub floorheight: i16,
     pub ceilingheight: i16,
@@ -3103,13 +3024,11 @@ pub struct mapsector_t {
     pub tag: i16,
 }
 #[derive(Copy, Clone)]
-#[repr(C, packed)]
 pub struct mapsubsector_t {
     pub numsegs: i16,
     pub firstseg: i16,
 }
 #[derive(Copy, Clone)]
-#[repr(C, packed)]
 pub struct mapseg_t {
     pub v1: i16,
     pub v2: i16,
@@ -3119,7 +3038,6 @@ pub struct mapseg_t {
     pub offset: i16,
 }
 #[derive(Copy, Clone)]
-#[repr(C, packed)]
 pub struct mapnode_t {
     pub x: i16,
     pub y: i16,
@@ -3129,7 +3047,6 @@ pub struct mapnode_t {
     pub children: [u16; 2],
 }
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct seg_t {
     pub v1: VertexRef,
     pub v2: VertexRef,
@@ -3141,7 +3058,6 @@ pub struct seg_t {
     pub backsector: crate::p_setup::SectorRef,
 }
 #[derive(Copy, Clone, Default)]
-#[repr(C)]
 pub struct node_t {
     pub x: fixed_t,
     pub y: fixed_t,
@@ -3152,7 +3068,6 @@ pub struct node_t {
 }
 pub const NF_SUBSECTOR: i32 = 0x8000_i32;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct animdef_t {
     pub istexture: i32,
     pub endname: [u8; 9],
@@ -3160,7 +3075,6 @@ pub struct animdef_t {
     pub speed: i32,
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct button_t {
     pub line: LineRef,
     pub where_0: bwhere_e,
@@ -3169,7 +3083,6 @@ pub struct button_t {
     pub soundorg: crate::s_sound::SoundOrigin,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum bwhere_e {
     top = 0,
     middle = 1,
@@ -3193,7 +3106,6 @@ pub const MAX_ADJOINING_SECTORS: i32 = 20;
 pub const DONUT_FLOORHEIGHT_DEFAULT: i32 = 0;
 pub const DONUT_FLOORPIC_DEFAULT: i32 = 0x16_i32;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct switchlist_t {
     pub name1: [u8; 9],
     pub name2: [u8; 9],
@@ -3205,7 +3117,6 @@ pub const INVERSECOLORMAP: i32 = 32;
 pub const MAXBOB: i32 = 0x100000_i32;
 pub const ANG5: i32 = ANG90 / 18;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct drawseg_s {
     pub curline: SegRef,
     pub x1: i32,
@@ -3223,7 +3134,6 @@ pub struct drawseg_s {
 }
 pub type drawseg_t = drawseg_s;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct cliprange_t {
     pub first: i32,
     pub last: i32,
@@ -3231,7 +3141,6 @@ pub struct cliprange_t {
 pub type lighttable_t = byte;
 pub type texture_t = texture_s;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct texture_s {
     pub name: [i8; 8],
     pub width: i16,
@@ -3242,14 +3151,12 @@ pub struct texture_s {
     pub patches: [texpatch_t; 1],
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct texpatch_t {
     pub originx: i16,
     pub originy: i16,
     pub patch: i32,
 }
 #[derive(Copy, Clone)]
-#[repr(C, packed)]
 pub struct mappatch_t {
     pub originx: i16,
     pub originy: i16,
@@ -3258,7 +3165,6 @@ pub struct mappatch_t {
     pub colormap: i16,
 }
 #[derive(Copy, Clone)]
-#[repr(C, packed)]
 pub struct maptexture_t {
     pub name: [i8; 8],
     pub masked: i32,
@@ -3296,7 +3202,6 @@ pub const HEIGHTBITS: i32 = 12;
 pub const HEIGHTUNIT: i32 = 1 << HEIGHTBITS;
 pub const __SHRT_MAX__: i32 = 32767;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct vissprite_s {
     pub x1: i32,
     pub x2: i32,
@@ -3318,14 +3223,12 @@ pub const MAXVISSPRITES: i32 = 128;
 pub const MINZ: i32 = FRACUNIT * 4;
 pub const BASEYCENTER: i32 = 100;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct musicinfo_t {
     pub name: &'static str,
     pub lumpnum: i32,
     pub handle: usize,
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct channel_t {
     pub sfxinfo: Option<usize>,
     pub origin: crate::s_sound::SoundOrigin,
@@ -3337,7 +3240,6 @@ pub const S_ATTENUATOR: i32 = (S_CLIPPING_DIST - S_CLOSE_DIST) >> FRACBITS;
 pub const S_STEREO_SWING: i32 = 96 * FRACUNIT;
 pub const NORM_SEP: i32 = 128;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct sha1_context_s {
     pub h0: u32,
     pub h1: u32,
@@ -3352,7 +3254,6 @@ pub type sha1_context_t = sha1_context_s;
 pub const ST_HEIGHT: i32 = 32;
 pub const ST_Y: i32 = SCREENHEIGHT - ST_HEIGHT;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum st_stateenum_t {
     AutomapState = 0,
     FirstPersonState = 1,
@@ -3368,7 +3269,6 @@ impl st_stateenum_t {
 }
 pub use st_stateenum_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum st_chatstateenum_t {
     StartChatState = 0,
 }
@@ -3468,7 +3368,6 @@ pub const MAX_CAPTURES: i32 = 32;
 pub const SLOPERANGE: i32 = 2048;
 pub type vpatchclipfunc_t = Option<fn(&mut GameState, *mut patch_t, i32, i32) -> bool>;
 #[derive(Copy, Clone)]
-#[repr(C, packed)]
 pub struct pcx_t {
     pub manufacturer: i8,
     pub version: i8,
@@ -3491,21 +3390,18 @@ pub struct pcx_t {
 pub const MOUSE_SPEED_BOX_WIDTH: i32 = 120;
 pub const MOUSE_SPEED_BOX_HEIGHT: i32 = 9;
 #[derive(Copy, Clone)]
-#[repr(C, packed)]
 pub struct filelump_t {
     pub filepos: i32,
     pub size: i32,
     pub name: [i8; 8],
 }
 #[derive(Copy, Clone)]
-#[repr(C, packed)]
 pub struct wadinfo_t {
     pub identification: [i8; 4],
     pub numlumps: i32,
     pub infotableofs: i32,
 }
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct C2RustUnnamed_3b60098b {
     pub mission: GameMission_t,
     pub lumpname: &'static str,
@@ -3516,13 +3412,11 @@ pub const ShowNextLoc: stateenum_t = 1;
 pub const StatCount: stateenum_t = 0;
 pub const NoState: stateenum_t = -1;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct point_t {
     pub x: i32,
     pub y: i32,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[repr(u32)]
 pub enum animenum_t {
     ANIM_ALWAYS = 0,
     ANIM_RANDOM = 1,
@@ -3558,7 +3452,6 @@ pub const DM_VICTIMSX: i32 = 5;
 pub const DM_VICTIMSY: i32 = 50;
 pub const SHOWNEXTLOCDELAY: i32 = 4;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct memzone_t {
     pub size: i32,
     pub blocklist: memblock_t,
@@ -3566,7 +3459,6 @@ pub struct memzone_t {
 }
 pub type memblock_t = memblock_s;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct memblock_s {
     pub size: i32,
     pub user: *mut *mut ::core::ffi::c_void,
