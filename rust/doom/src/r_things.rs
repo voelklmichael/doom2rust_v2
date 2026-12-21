@@ -167,7 +167,7 @@ pub unsafe fn R_InitSprites(g: &mut GameState, namelist: &[&'static str]) {
     }
     R_InitSpriteDefs(g, namelist);
 }
-pub unsafe fn R_ClearSprites(g: &mut GameState) {
+pub fn R_ClearSprites(g: &mut GameState) {
     g.r_things.vissprite_p = 0;
 }
 /// Index of a new vissprite; at the limit the extra overflow slot (index MAXVISSPRITES) is reused.
@@ -180,7 +180,7 @@ pub fn R_NewVisSprite(g: &mut GameState) -> usize {
 }
 /// Draws the posts of the patch column starting at `col_ofs` in `src`; bytes outside the
 /// source read as 0xff (end of column).
-pub unsafe fn R_DrawMaskedColumn(g: &mut GameState, src: Src, col_ofs: usize) {
+pub fn R_DrawMaskedColumn(g: &mut GameState, src: Src, col_ofs: usize) {
     let basetexturemid = g.r_draw.dc_texturemid;
     let mut p = col_ofs;
     loop {
@@ -212,7 +212,7 @@ pub unsafe fn R_DrawMaskedColumn(g: &mut GameState, src: Src, col_ofs: usize) {
     }
     g.r_draw.dc_texturemid = basetexturemid;
 }
-pub unsafe fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t, x1: ::core::ffi::c_int, x2: ::core::ffi::c_int) {
+pub fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t, x1: ::core::ffi::c_int, x2: ::core::ffi::c_int) {
     let lump = (vis.patch + g.r_data.firstspritelump) as usize;
     W_LumpData(g, lump as ::core::ffi::c_uint);
     g.r_draw.dc_colormap = vis.colormap;

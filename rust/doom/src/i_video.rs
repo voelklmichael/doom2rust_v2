@@ -6,25 +6,25 @@ use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::GameState;
 impl color {
-    pub unsafe fn b(&self) -> uint32_t {
+    pub fn b(&self) -> uint32_t {
         self.b_g_r_a[0] as uint32_t
     }
-    pub unsafe fn g(&self) -> uint32_t {
+    pub fn g(&self) -> uint32_t {
         self.b_g_r_a[1] as uint32_t
     }
-    pub unsafe fn r(&self) -> uint32_t {
+    pub fn r(&self) -> uint32_t {
         self.b_g_r_a[2] as uint32_t
     }
-    pub unsafe fn set_b(&mut self, v: uint32_t) {
+    pub fn set_b(&mut self, v: uint32_t) {
         self.b_g_r_a[0] = v as u8;
     }
-    pub unsafe fn set_g(&mut self, v: uint32_t) {
+    pub fn set_g(&mut self, v: uint32_t) {
         self.b_g_r_a[1] = v as u8;
     }
-    pub unsafe fn set_r(&mut self, v: uint32_t) {
+    pub fn set_r(&mut self, v: uint32_t) {
         self.b_g_r_a[2] = v as u8;
     }
-    pub unsafe fn set_a(&mut self, v: uint32_t) {
+    pub fn set_a(&mut self, v: uint32_t) {
         self.b_g_r_a[3] = v as u8;
     }
 }
@@ -130,11 +130,11 @@ pub unsafe fn I_InitGraphics(g: &mut GameState) {
     g.i_video.screenvisible = true_0 as boolean;
     crate::src::i_input::I_InitInput();
 }
-pub unsafe fn I_StartFrame() {}
-pub unsafe fn I_StartTic(g: &mut GameState) {
+pub fn I_StartFrame() {}
+pub fn I_StartTic(g: &mut GameState) {
     I_GetEvent(g);
 }
-pub unsafe fn I_UpdateNoBlit() {}
+pub fn I_UpdateNoBlit() {}
 pub unsafe fn I_FinishUpdate(g: &mut GameState) {
     let mut y: ::core::ffi::c_int = 0;
     let mut x_offset: ::core::ffi::c_int = 0;

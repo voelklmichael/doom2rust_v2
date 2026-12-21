@@ -5,7 +5,7 @@ use crate::src::r_plane::{R_FindPlane, NOPLANE};
 use crate::src::r_segs::{R_StoreWallRange};
 use crate::src::r_things::{R_AddSprites};
 use crate::src::game::{GameState};
-pub unsafe fn R_ClearDrawSegs(g: &mut GameState) {
+pub fn R_ClearDrawSegs(g: &mut GameState) {
     g.r_bsp.ds_p = 0;
 }
 pub unsafe fn R_ClipSolidWallSegment(g: &mut GameState, 

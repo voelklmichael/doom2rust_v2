@@ -126,7 +126,7 @@ pub unsafe fn R_PointOnSegSide(
     }
     return 1 as ::core::ffi::c_int;
 }
-pub unsafe fn R_PointToAngle(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> angle_t {
+pub fn R_PointToAngle(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> angle_t {
     x -= g.r_main.viewx;
     y -= g.r_main.viewy;
     if x == 0 && y == 0 {
@@ -186,7 +186,7 @@ pub unsafe fn R_PointToAngle(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) 
         }
     };
 }
-pub unsafe fn R_PointToAngle2(g: &mut GameState, 
+pub fn R_PointToAngle2(g: &mut GameState, 
     mut x1: fixed_t,
     mut y1: fixed_t,
     mut x2: fixed_t,
@@ -196,7 +196,7 @@ pub unsafe fn R_PointToAngle2(g: &mut GameState,
     g.r_main.viewy = y1;
     return R_PointToAngle(g, x2, y2);
 }
-pub unsafe fn R_PointToDist(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> fixed_t {
+pub fn R_PointToDist(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> fixed_t {
     let mut angle: ::core::ffi::c_int = 0;
     let mut dx: fixed_t = 0;
     let mut dy: fixed_t = 0;
@@ -220,8 +220,8 @@ pub unsafe fn R_PointToDist(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -
     dist = FixedDiv(dx, g.tables.finesine[angle as usize]);
     return dist;
 }
-pub unsafe fn R_InitPointToAngle() {}
-pub unsafe fn R_ScaleFromGlobalAngle(g: &mut GameState, mut visangle: angle_t) -> fixed_t {
+pub fn R_InitPointToAngle() {}
+pub fn R_ScaleFromGlobalAngle(g: &mut GameState, mut visangle: angle_t) -> fixed_t {
     let mut scale: fixed_t = 0;
     let mut anglea: angle_t = 0;
     let mut angleb: angle_t = 0;
@@ -247,8 +247,8 @@ pub unsafe fn R_ScaleFromGlobalAngle(g: &mut GameState, mut visangle: angle_t) -
     }
     return scale;
 }
-pub unsafe fn R_InitTables() {}
-pub unsafe fn R_InitTextureMapping(g: &mut GameState) {
+pub fn R_InitTables() {}
+pub fn R_InitTextureMapping(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut x: ::core::ffi::c_int = 0;
     let mut t: ::core::ffi::c_int = 0;
@@ -299,7 +299,7 @@ pub unsafe fn R_InitTextureMapping(g: &mut GameState) {
     }
     g.r_main.clipangle = g.r_main.xtoviewangle[0 as ::core::ffi::c_int as usize];
 }
-pub unsafe fn R_InitLightTables(g: &mut GameState) {
+pub fn R_InitLightTables(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut level: ::core::ffi::c_int = 0;

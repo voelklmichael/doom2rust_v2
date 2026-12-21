@@ -5,7 +5,7 @@ use crate::src::r_data::{R_GetColumn};
 use crate::src::r_draw::CM_NULL;
 use crate::src::w_wad::{W_LumpData, W_ReleaseLumpNum};
 use crate::src::game::{GameState};
-pub unsafe fn R_InitPlanes() {}
+pub fn R_InitPlanes() {}
 pub unsafe fn R_MapPlane(g: &mut GameState, 
     mut y: ::core::ffi::c_int,
     mut x1: ::core::ffi::c_int,

@@ -233,7 +233,7 @@ pub fn R_InitBuffer(g: &mut GameState, width: ::core::ffi::c_int, height: ::core
         g.r_draw.ylookup[i as usize] = ((i + g.r_draw.viewwindowy) * SCREENWIDTH) as usize;
     }
 }
-pub unsafe fn R_FillBackScreen(g: &mut GameState) {
+pub fn R_FillBackScreen(g: &mut GameState) {
     let name1: &str = "FLOOR7_2";
     let name2: &str = "GRNROCK";
     if g.r_draw.scaledviewwidth == SCREENWIDTH {
@@ -325,7 +325,7 @@ pub fn R_DrawViewBorder(g: &mut GameState) {
         ofs += SCREENWIDTH;
         i += 1;
     }
-    unsafe { V_MarkRect(g, 0, 0, SCREENWIDTH, SCREENHEIGHT - SBARHEIGHT) };
+    V_MarkRect(g, 0, 0, SCREENWIDTH, SCREENHEIGHT - SBARHEIGHT);
 }
 
 pub struct RDrawState {
