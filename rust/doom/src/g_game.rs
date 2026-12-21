@@ -1034,7 +1034,7 @@ pub unsafe fn G_DoCompleted(g: &mut GameState) {
     g.g_game.viewactive = false_0 as boolean;
     g.am_map.automapactive = false_0 as boolean;
     StatCopy(g);
-    WI_Start(g.alias(), &raw mut g.g_game.wminfo);
+    WI_Start(g);
 }
 pub unsafe fn G_WorldDone(g: &mut GameState) {
     g.g_game.gameaction = ga_worlddone;

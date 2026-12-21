@@ -27,7 +27,7 @@ pub unsafe fn HU_Start(g: &mut GameState) {
     if g.hu_stuff.headsupactive != 0 {
         HU_Stop(g);
     }
-    g.hu_stuff.plr = (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.consoleplayer as isize) as *mut player_t;
+    g.hu_stuff.plr = (g.g_game.consoleplayer) as usize;
     g.hu_stuff.message_on = false_0 as boolean;
     g.hu_stuff.message_dontfuckwithme = false_0 as boolean;
     g.hu_stuff.message_nottobefuckedwith = false_0 as boolean;
@@ -118,15 +118,15 @@ pub unsafe fn HU_Ticker(g: &mut GameState) {
         g.hu_stuff.message_nottobefuckedwith = false_0 as boolean;
     }
     if g.m_menu.showMessages != 0 || g.hu_stuff.message_dontfuckwithme != 0 {
-        if (*g.hu_stuff.plr).message.is_some() && g.hu_stuff.message_nottobefuckedwith == 0
-            || (*g.hu_stuff.plr).message.is_some() && g.hu_stuff.message_dontfuckwithme != 0
+        if g.g_game.players[g.hu_stuff.plr].message.is_some() && g.hu_stuff.message_nottobefuckedwith == 0
+            || g.g_game.players[g.hu_stuff.plr].message.is_some() && g.hu_stuff.message_dontfuckwithme != 0
         {
             HUlib_addMessageToSText(
                 &mut g.hu_stuff.w_message,
                 None,
-                (*g.hu_stuff.plr).message.unwrap_or(""),
+                g.g_game.players[g.hu_stuff.plr].message.unwrap_or(""),
             );
-            (*g.hu_stuff.plr).message = None;
+            g.g_game.players[g.hu_stuff.plr].message = None;
             g.hu_stuff.message_on = true_0 as boolean;
             g.hu_stuff.message_counter = HU_MSGTIMEOUT;
             g.hu_stuff.message_nottobefuckedwith = g.hu_stuff.message_dontfuckwithme;
@@ -186,9 +186,9 @@ pub unsafe fn HU_Ticker(g: &mut GameState) {
         }
     }
 }
-pub unsafe fn HU_queueChatChar(g: &mut GameState, mut c: ::core::ffi::c_char) {
+pub fn HU_queueChatChar(g: &mut GameState, mut c: ::core::ffi::c_char) {
     if g.hu_stuff.head + 1 as ::core::ffi::c_int & QUEUESIZE - 1 as ::core::ffi::c_int == g.hu_stuff.tail {
-        (*g.hu_stuff.plr).message = Some("[Message unsent]");
+        g.g_game.players[g.hu_stuff.plr].message = Some("[Message unsent]");
     } else {
         g.hu_stuff.chatchars[g.hu_stuff.head as usize] = c;
         g.hu_stuff.head = g.hu_stuff.head + 1 as ::core::ffi::c_int & QUEUESIZE - 1 as ::core::ffi::c_int;
@@ -204,7 +204,7 @@ pub fn HU_dequeueChatChar(g: &mut GameState) -> ::core::ffi::c_char {
     }
     return c;
 }
-pub unsafe fn HU_Responder(g: &mut GameState, ev: &event_t) -> boolean {
+pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     let mut eatkey: boolean = false_0 as boolean;
     let mut c: ::core::ffi::c_uchar = 0;
     let mut i: ::core::ffi::c_int = 0;
@@ -252,15 +252,15 @@ pub unsafe fn HU_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                     } else if i == g.g_game.consoleplayer {
                         g.hu_stuff.num_nobrainers += 1;
                         if g.hu_stuff.num_nobrainers < 3 as ::core::ffi::c_int {
-                            (*g.hu_stuff.plr).message = Some("You mumble to yourself");
+                            g.g_game.players[g.hu_stuff.plr].message = Some("You mumble to yourself");
                         } else if g.hu_stuff.num_nobrainers < 6 as ::core::ffi::c_int {
-                            (*g.hu_stuff.plr).message = Some("Who's there?");
+                            g.g_game.players[g.hu_stuff.plr].message = Some("Who's there?");
                         } else if g.hu_stuff.num_nobrainers < 9 as ::core::ffi::c_int {
-                            (*g.hu_stuff.plr).message = Some("You scare yourself");
+                            g.g_game.players[g.hu_stuff.plr].message = Some("You scare yourself");
                         } else if g.hu_stuff.num_nobrainers < 32 as ::core::ffi::c_int {
-                            (*g.hu_stuff.plr).message = Some("You start to rave");
+                            g.g_game.players[g.hu_stuff.plr].message = Some("You start to rave");
                         } else {
-                            (*g.hu_stuff.plr).message = Some("You've lost it...");
+                            g.g_game.players[g.hu_stuff.plr].message = Some("You've lost it...");
                         }
                     }
                 }
@@ -280,7 +280,7 @@ pub unsafe fn HU_Responder(g: &mut GameState, ev: &event_t) -> boolean {
         HU_queueChatChar(g, KEY_ENTER as ::core::ffi::c_char);
         g.hu_stuff.chat_on = false_0 as boolean;
         let m = g.hu_stuff.chat_macros[c as usize];
-        (*g.hu_stuff.plr).message = Some(crate::src::cstr::intern(crate::src::cstr::trunc(m, 80)));
+        g.g_game.players[g.hu_stuff.plr].message = Some(crate::src::cstr::intern(crate::src::cstr::trunc(m, 80)));
         eatkey = true_0 as boolean;
     } else {
         c = ev.data2 as ::core::ffi::c_uchar;
@@ -293,7 +293,7 @@ pub unsafe fn HU_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             if !g.hu_stuff.w_chat.l.l.is_empty() {
                 let typed = ::std::string::String::from_utf8_lossy(&g.hu_stuff.w_chat.l.l).into_owned();
                 let typed = typed.as_str();
-                (*g.hu_stuff.plr).message = Some(crate::src::cstr::intern(crate::src::cstr::trunc(typed, 80)));
+                g.g_game.players[g.hu_stuff.plr].message = Some(crate::src::cstr::intern(crate::src::cstr::trunc(typed, 80)));
             }
         } else if c as ::core::ffi::c_int == KEY_ESCAPE {
             g.hu_stuff.chat_on = false_0 as boolean;
@@ -308,7 +308,7 @@ pub struct HuStuffState {
     pub chat_macros: [&'static str; 10],
     pub player_names: [&'static str; 4],
     pub chat_char: ::core::ffi::c_char,
-    pub plr: *mut player_t,
+    pub plr: usize,
     pub hu_font: [*mut patch_t; 63],
     pub w_title: hu_textline_t,
     pub chat_on: boolean,
@@ -352,7 +352,7 @@ impl HuStuffState {
     HUSTR_PLRRED,
 ],
             chat_char: 0,
-            plr: ::core::ptr::null::<player_t>() as *mut player_t,
+            plr: 0,
             hu_font: [::core::ptr::null::<patch_t>() as *mut patch_t; 63],
             w_title: hu_textline_t::new(),
             chat_on: 0,
