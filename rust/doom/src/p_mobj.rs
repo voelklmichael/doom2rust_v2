@@ -8,11 +8,10 @@ use crate::src::p_map::{P_AimLineAttack, P_CheckPosition, P_SlideMove, P_TryMove
 use crate::src::p_maputl::{P_AproxDistance, P_SetThingPosition, P_UnsetThingPosition};
 use crate::src::p_pspr::{P_SetupPsprites};
 use crate::src::p_setup::{playerstarts};
-use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
+use crate::src::p_tick::{P_AddThinker, P_NewMobj, P_RemoveThinker};
 use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound, S_StopSound};
 use crate::src::st_stuff::{ST_Start};
-use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn P_SetMobjState(g: &mut GameState, mut mobj: *mut mobj_t, mut state: statenum_t) -> boolean {
@@ -352,12 +351,7 @@ pub unsafe extern "C" fn P_SpawnMobj(g: &mut GameState,
     let mut mobj: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     let mut st: *mut state_t = ::core::ptr::null_mut::<state_t>();
     let mut info: *mut mobjinfo_t = ::core::ptr::null_mut::<mobjinfo_t>();
-    mobj = Z_Malloc(g, 
-        ::core::mem::size_of::<mobj_t>() as ::core::ffi::c_int,
-        PU_LEVEL as ::core::ffi::c_int,
-        NULL,
-    ) as *mut mobj_t;
-    ::core::ptr::write_bytes((mobj as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<mobj_t>() as size_t) as usize);
+    mobj = P_NewMobj(g, PU_LEVEL as ::core::ffi::c_int);
     info = (&raw mut g.info.mobjinfo as *mut mobjinfo_t).offset(type_0 as isize) as *mut mobjinfo_t;
     (*mobj).type_0 = type_0;
     (*mobj).info = info;

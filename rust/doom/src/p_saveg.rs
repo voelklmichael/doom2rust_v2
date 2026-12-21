@@ -8,7 +8,7 @@ use crate::src::p_lights::{T_Glow, T_LightFlash, T_StrobeFlash};
 use crate::src::p_maputl::{P_SetThingPosition};
 use crate::src::p_mobj::{P_MobjThinker, P_RemoveMobj};
 use crate::src::p_plats::{P_AddActivePlat, T_PlatRaise};
-use crate::src::p_tick::{P_AddThinker, P_AddSpecial, P_InitThinkers, P_SetStasis, Sched, Thinker};
+use crate::src::p_tick::{P_AddThinker, P_NewMobj, P_AddSpecial, P_InitThinkers, P_SetStasis, Sched, Thinker};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
 pub fn P_TempSaveGameFile(g: &mut GameState) -> String {
@@ -796,7 +796,10 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
         ti += 1;
         match slot.kind {
             Thinker::None => {}
-            Thinker::Mobj(m) => P_RemoveMobj(g, m),
+            Thinker::Mobj(id) => {
+                let m: *mut mobj_t = &mut *g.p_tick.mobjs[id.0 as usize].mobj;
+                P_RemoveMobj(g, m)
+            }
             _ => {
                 // Specials are dropped by P_InitThinkers; free their zone blocks like C did.
                 let zone = slot.zone;
@@ -811,11 +814,7 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
             0 => return,
             1 => {
                 saveg_read_pad(g);
-                mobj = Z_Malloc(g, 
-                    ::core::mem::size_of::<mobj_t>() as ::core::ffi::c_int,
-                    PU_LEVEL as ::core::ffi::c_int,
-                    NULL,
-                ) as *mut mobj_t;
+                mobj = P_NewMobj(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_mobj_t(g, mobj);
                 (*mobj).target = ::core::ptr::null_mut::<mobj_s>();
                 (*mobj).tracer = ::core::ptr::null_mut::<mobj_s>();

@@ -14,11 +14,21 @@ use crate::src::game::{GameState};
 /// sensitive to via uninitialised texture memory) stays identical. Goes away with the zone allocator.
 pub const THINKER_HDR: usize = 24;
 
+/// Stable handle of a mobj in `g.p_tick.mobjs`. Ids are never reused within a level; a removed
+/// mobj stays in the arena (its data keeps being readable through stale references) until the level
+/// after the next one is set up.
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub struct MobjId(pub u32);
+pub struct MobjEntry {
+    pub mobj: Box<mobj_t>,
+    /// Zone "shadow" block with the C block size (see `THINKER_HDR`); null once freed.
+    pub zone: *mut ::core::ffi::c_void,
+}
 /// One entry of the thinker list. Specials own their data; mobjs are still zone memory.
 pub enum Thinker {
     /// Slot freed during `P_RunThinkers` (compacted away at the end of the run).
     None,
-    Mobj(*mut mobj_t),
+    Mobj(MobjId),
     Door(Box<vldoor_t>),
     Floor(Box<floormove_t>),
     Ceiling(Box<ceiling_t>),
@@ -82,12 +92,25 @@ special!(glow_t, Glow);
 #[no_mangle]
 pub unsafe extern "C" fn P_InitThinkers(g: &mut GameState) {
     g.p_tick.thinkers.clear();
+    // Old mobjs may still be referenced for a moment (players[].mo of the previous level, ...):
+    // keep the previous arena alive for one more level.
+    g.p_tick.prev_mobjs = ::core::mem::take(&mut g.p_tick.mobjs);
 }
-/// Adds a mobj (its embedded `thinker_t` is the first field).
+/// Allocates a zeroed mobj in the arena (not yet in the thinker list; see `P_AddThinker`).
+pub unsafe fn P_NewMobj(g: &mut GameState, tag: ::core::ffi::c_int) -> *mut mobj_t {
+    let zone = Z_Malloc(g, ::core::mem::size_of::<mobj_t>() as ::core::ffi::c_int, tag, ::core::ptr::null_mut());
+    let mut b: Box<mobj_t> = Box::new(::core::mem::zeroed());
+    let p: *mut mobj_t = &mut *b;
+    g.p_tick.mobjs.push(MobjEntry { mobj: b, zone });
+    p
+}
+/// Adds a mobj created by `P_NewMobj` (its embedded `thinker_t` is the first field).
 #[no_mangle]
 pub unsafe extern "C" fn P_AddThinker(g: &mut GameState, mut thinker: *mut thinker_t) {
+    let id = g.p_tick.mobjs.iter().rposition(|e| &*e.mobj as *const mobj_t as *const thinker_t == thinker as *const thinker_t)
+        .expect("P_AddThinker: mobj not in arena");
     g.p_tick.thinkers.push(ThinkerSlot {
-        kind: Thinker::Mobj(thinker as *mut mobj_t),
+        kind: Thinker::Mobj(MobjId(id as u32)),
         sched: Sched::Active,
         zone: ::core::ptr::null_mut(),
     });
@@ -160,7 +183,7 @@ pub unsafe extern "C" fn P_RunThinkers(g: &mut GameState) {
     enum Run {
         Skip,
         Free,
-        Mobj(*mut mobj_t),
+        Mobj(MobjId),
         Door(*mut vldoor_t),
         Floor(*mut floormove_t),
         Ceiling(*mut ceiling_t),
@@ -175,7 +198,7 @@ pub unsafe extern "C" fn P_RunThinkers(g: &mut GameState) {
         let slot = &mut g.p_tick.thinkers[i];
         let run = match &mut slot.kind {
             Thinker::None => Run::Skip,
-            Thinker::Mobj(m) => Run::Mobj(*m),
+            Thinker::Mobj(id) => Run::Mobj(*id),
             _ if slot.sched == Sched::Removed => Run::Free,
             _ if slot.sched == Sched::Stasis => Run::Skip,
             Thinker::Door(b) => Run::Door(&mut **b),
@@ -194,15 +217,16 @@ pub unsafe extern "C" fn P_RunThinkers(g: &mut GameState) {
                 slot.kind = Thinker::None;
                 Z_Free(g, zone);
             }
-            Run::Mobj(m) => {
-                let currentthinker = m as *mut thinker_t;
+            Run::Mobj(id) => {
+                let currentthinker = &mut *g.p_tick.mobjs[id.0 as usize].mobj as *mut mobj_t as *mut thinker_t;
                 if (*currentthinker).function.acv
                     == ::core::mem::transmute::<isize, actionf_v>(
                         -(1 as ::core::ffi::c_int) as isize,
                     )
                 {
                     g.p_tick.thinkers[i].kind = Thinker::None;
-                    Z_Free(g, currentthinker as *mut ::core::ffi::c_void);
+                    let zone = ::core::mem::replace(&mut g.p_tick.mobjs[id.0 as usize].zone, ::core::ptr::null_mut());
+                    Z_Free(g, zone);
                 } else if (*currentthinker).function.acp1.is_some() {
                     (*currentthinker)
                         .function
@@ -254,12 +278,14 @@ pub unsafe extern "C" fn P_Ticker(g: &mut GameState) {
 pub struct PTickState {
     pub leveltime: ::core::ffi::c_int,
     pub thinkers: Vec<ThinkerSlot>,
+    pub mobjs: Vec<MobjEntry>,
+    pub prev_mobjs: Vec<MobjEntry>,
 }
 impl PTickState {
     /// The mobj's `thinker_t` at list index `i`, or null for freed slots and specials.
     pub fn thinker_ptr(&self, i: usize) -> *mut thinker_t {
         match self.thinkers[i].kind {
-            Thinker::Mobj(m) => m as *mut thinker_t,
+            Thinker::Mobj(id) => &*self.mobjs[id.0 as usize].mobj as *const mobj_t as *mut thinker_t,
             _ => ::core::ptr::null_mut(),
         }
     }
@@ -270,6 +296,8 @@ impl PTickState {
         Self {
             leveltime: 0,
             thinkers: Vec::new(),
+            mobjs: Vec::new(),
+            prev_mobjs: Vec::new(),
         }
     }
 }
