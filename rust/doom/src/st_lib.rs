@@ -122,7 +122,7 @@ impl st_binicon_t {
     }
 }
 
-pub unsafe fn STlib_init(g: &mut GameState) {
+pub fn STlib_init(g: &mut GameState) {
     g.st_lib.sttminus = W_CacheLumpName(g, "STTMINUS", PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
 }
 pub fn STlib_initNum(n: &mut st_number_t, x: ::core::ffi::c_int, y: ::core::ffi::c_int, pl: StFont, num: StVal, on: StOn, width: ::core::ffi::c_int) {

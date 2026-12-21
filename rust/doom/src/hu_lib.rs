@@ -1,4 +1,6 @@
 use crate::types::*;
+#[allow(unused_imports)]
+use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
 use crate::src::r_draw::{R_VideoErase};
 use crate::src::v_video::{V_DrawPatchDirect};
 use crate::src::game::{GameState};
@@ -73,13 +75,13 @@ pub fn HUlib_delCharFromTextLine(t: &mut hu_textline_t) -> boolean {
     t.needsupdate = 4;
     true_0 as boolean
 }
-pub unsafe fn HUlib_drawTextLine(g: &mut GameState, l: &hu_textline_t, drawcursor: boolean) {
+pub fn HUlib_drawTextLine(g: &mut GameState, l: &hu_textline_t, drawcursor: boolean) {
     let mut x: ::core::ffi::c_int = l.x;
     for &ch in l.l.iter() {
         let c = ch.to_ascii_uppercase() as ::core::ffi::c_int;
         if c != ' ' as i32 && c >= l.sc && c <= '_' as i32 {
             let patch = g.hu_stuff.hu_font[(c - l.sc) as usize];
-            let w = (*patch).width as ::core::ffi::c_int;
+            let w = patch_width(g, patch);
             if x + w > SCREENWIDTH {
                 break;
             }
@@ -94,14 +96,14 @@ pub unsafe fn HUlib_drawTextLine(g: &mut GameState, l: &hu_textline_t, drawcurso
     }
     if drawcursor != 0 {
         let cursor = g.hu_stuff.hu_font[('_' as i32 - l.sc) as usize];
-        if x + (*cursor).width as ::core::ffi::c_int <= SCREENWIDTH {
+        if x + patch_width(g, cursor) <= SCREENWIDTH {
             V_DrawPatchDirect(g, x, l.y, cursor);
         }
     }
 }
-pub unsafe fn HUlib_eraseTextLine(g: &mut GameState, l: &mut hu_textline_t) {
+pub fn HUlib_eraseTextLine(g: &mut GameState, l: &mut hu_textline_t) {
     if g.am_map.automapactive == 0 && g.r_draw.viewwindowx != 0 && l.needsupdate != 0 {
-        let lh = (*g.hu_stuff.hu_font[0]).height as ::core::ffi::c_int + 1;
+        let lh = patch_height(g, g.hu_stuff.hu_font[0]) + 1;
         let mut y = l.y;
         let mut yoffset = y * SCREENWIDTH;
         while y < l.y + lh {
@@ -145,7 +147,7 @@ pub fn HUlib_addMessageToSText(s: &mut hu_stext_t, prefix: Option<&str>, msg: &s
         HUlib_addCharToTextLine(&mut s.l[s.cl as usize], b);
     }
 }
-pub unsafe fn HUlib_drawSText(g: &mut GameState, s: &hu_stext_t, on: bool) {
+pub fn HUlib_drawSText(g: &mut GameState, s: &hu_stext_t, on: bool) {
     if !on {
         return;
     }
@@ -157,7 +159,7 @@ pub unsafe fn HUlib_drawSText(g: &mut GameState, s: &hu_stext_t, on: bool) {
         HUlib_drawTextLine(g, &s.l[idx as usize], false_0 as boolean);
     }
 }
-pub unsafe fn HUlib_eraseSText(g: &mut GameState, s: &mut hu_stext_t, on: bool) {
+pub fn HUlib_eraseSText(g: &mut GameState, s: &mut hu_stext_t, on: bool) {
     for i in 0..s.h {
         if s.laston != 0 && !on {
             s.l[i as usize].needsupdate = 4;
@@ -191,13 +193,13 @@ pub fn HUlib_keyInIText(it: &mut hu_itext_t, ch: u8) -> boolean {
     }
     true_0 as boolean
 }
-pub unsafe fn HUlib_drawIText(g: &mut GameState, it: &hu_itext_t, on: bool) {
+pub fn HUlib_drawIText(g: &mut GameState, it: &hu_itext_t, on: bool) {
     if !on {
         return;
     }
     HUlib_drawTextLine(g, &it.l, true_0 as boolean);
 }
-pub unsafe fn HUlib_eraseIText(g: &mut GameState, it: &mut hu_itext_t, on: bool) {
+pub fn HUlib_eraseIText(g: &mut GameState, it: &mut hu_itext_t, on: bool) {
     if it.laston != 0 && !on {
         it.l.needsupdate = 4;
     }

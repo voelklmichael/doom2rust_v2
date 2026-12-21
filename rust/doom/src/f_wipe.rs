@@ -1,363 +1,164 @@
 use crate::types::*;
-use crate::src::i_video::{I_ReadScreen};
 use crate::src::m_random::{M_Random};
 use crate::src::v_video::{V_DrawBlock, V_MarkRect};
-use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
-pub unsafe fn wipe_shittyColMajorXform(g: &mut GameState, 
-    mut array: *mut ::core::ffi::c_short,
-    mut width: ::core::ffi::c_int,
-    mut height: ::core::ffi::c_int,
-) {
-    let mut x: ::core::ffi::c_int = 0;
-    let mut y_0: ::core::ffi::c_int = 0;
-    let mut dest: *mut ::core::ffi::c_short = ::core::ptr::null_mut::<::core::ffi::c_short>();
-    dest = Z_Malloc(g, 
-        width * height * 2 as ::core::ffi::c_int,
-        PU_STATIC as ::core::ffi::c_int,
-        ::core::ptr::null_mut::<::core::ffi::c_void>(),
-    ) as *mut ::core::ffi::c_short;
-    y_0 = 0 as ::core::ffi::c_int;
-    while y_0 < height {
-        x = 0 as ::core::ffi::c_int;
-        while x < width {
-            *dest.offset((x * height + y_0) as isize) = *array.offset((y_0 * width + x) as isize);
-            x += 1;
+/// Packs a screen (row major bytes) into column-major 16 bit units (`width` units per row), like
+/// vanilla's `wipe_shittyColMajorXform` (which treated pixel pairs as shorts).
+fn wipe_shittyColMajorXform(bytes: &[u8], width: usize, height: usize) -> Vec<u16> {
+    let mut out = vec![0u16; width * height];
+    for y in 0..height {
+        for x in 0..width {
+            let at = (y * width + x) * 2;
+            out[x * height + y] = u16::from_ne_bytes([bytes[at], bytes[at + 1]]);
         }
-        y_0 += 1;
     }
-    ::core::ptr::copy_nonoverlapping((dest as *const ::core::ffi::c_void) as *const u8, (array as *mut ::core::ffi::c_void) as *mut u8, ((width * height * 2 as ::core::ffi::c_int) as size_t) as usize);
-    Z_Free(g, dest as *mut ::core::ffi::c_void);
+    out
 }
-pub unsafe fn wipe_initColorXForm(g: &mut GameState, 
-    mut width: ::core::ffi::c_int,
-    mut height: ::core::ffi::c_int,
-    mut ticks: ::core::ffi::c_int,
-) -> ::core::ffi::c_int {
-    ::core::ptr::copy_nonoverlapping((g.f_wipe.wipe_scr_start as *const ::core::ffi::c_void) as *const u8, (g.f_wipe.wipe_scr as *mut ::core::ffi::c_void) as *mut u8, ((width * height) as size_t) as usize);
-    return 0 as ::core::ffi::c_int;
+pub fn wipe_initColorXForm(g: &mut GameState, width: ::core::ffi::c_int, height: ::core::ffi::c_int, _ticks: ::core::ffi::c_int) -> ::core::ffi::c_int {
+    let n = (width * height) as usize;
+    g.i_video.video[..n].copy_from_slice(&g.f_wipe.wipe_scr_start[..n]);
+    0
 }
-pub unsafe fn wipe_doColorXForm(g: &mut GameState, 
-    mut width: ::core::ffi::c_int,
-    mut height: ::core::ffi::c_int,
-    mut ticks: ::core::ffi::c_int,
-) -> ::core::ffi::c_int {
-    let mut changed: boolean = 0;
-    let mut w: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut e: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut newval: ::core::ffi::c_int = 0;
-    changed = false_0 as boolean;
-    w = g.f_wipe.wipe_scr;
-    e = g.f_wipe.wipe_scr_end;
-    while w != g.f_wipe.wipe_scr.offset((width * height) as isize) {
-        if *w as ::core::ffi::c_int != *e as ::core::ffi::c_int {
-            if *w as ::core::ffi::c_int > *e as ::core::ffi::c_int {
-                newval = *w as ::core::ffi::c_int - ticks;
-                if newval < *e as ::core::ffi::c_int {
-                    *w = *e;
-                } else {
-                    *w = newval as byte;
+pub fn wipe_doColorXForm(g: &mut GameState, width: ::core::ffi::c_int, height: ::core::ffi::c_int, ticks: ::core::ffi::c_int) -> ::core::ffi::c_int {
+    let mut changed = false;
+    let n = (width * height) as usize;
+    for (w, &e) in g.i_video.video[..n].iter_mut().zip(g.f_wipe.wipe_scr_end[..n].iter()) {
+        let (wv, ev) = (*w as ::core::ffi::c_int, e as ::core::ffi::c_int);
+        if wv > ev {
+            let newval = wv - ticks;
+            *w = if newval < ev { e } else { newval as byte };
+            changed = true;
+        } else if wv < ev {
+            let newval = wv + ticks;
+            *w = if newval > ev { e } else { newval as byte };
+            changed = true;
+        }
+    }
+    (!changed) as ::core::ffi::c_int
+}
+pub fn wipe_exitColorXForm(_g: &mut GameState, _width: ::core::ffi::c_int, _height: ::core::ffi::c_int, _ticks: ::core::ffi::c_int) -> ::core::ffi::c_int {
+    0
+}
+pub fn wipe_initMelt(g: &mut GameState, width: ::core::ffi::c_int, height: ::core::ffi::c_int, _ticks: ::core::ffi::c_int) -> ::core::ffi::c_int {
+    let n = (width * height) as usize;
+    g.i_video.video[..n].copy_from_slice(&g.f_wipe.wipe_scr_start[..n]);
+    let (hw, h) = ((width / 2) as usize, height as usize);
+    g.f_wipe.start_s = wipe_shittyColMajorXform(&g.f_wipe.wipe_scr_start, hw, h);
+    g.f_wipe.end_s = wipe_shittyColMajorXform(&g.f_wipe.wipe_scr_end, hw, h);
+    let mut y = vec![0i32; width as usize];
+    y[0] = -(M_Random(g) % 16);
+    for i in 1..width as usize {
+        let r = M_Random(g) % 3 - 1;
+        y[i] = y[i - 1] + r;
+        if y[i] > 0 {
+            y[i] = 0;
+        } else if y[i] == -16 {
+            y[i] = -15;
+        }
+    }
+    g.f_wipe.y = y;
+    0
+}
+pub fn wipe_doMelt(g: &mut GameState, width: ::core::ffi::c_int, height: ::core::ffi::c_int, ticks: ::core::ffi::c_int) -> ::core::ffi::c_int {
+    let mut done = true;
+    let width = (width / 2) as usize;
+    let height_i = height;
+    let height = height as usize;
+    for _ in 0..ticks.max(0) {
+        for i in 0..width {
+            let yi = g.f_wipe.y[i];
+            if yi < 0 {
+                g.f_wipe.y[i] += 1;
+                done = false;
+            } else if yi < height_i {
+                let mut dy = if yi < 16 { yi + 1 } else { 8 };
+                if yi + dy >= height_i {
+                    dy = height_i - yi;
                 }
-                changed = true_0 as boolean;
-            } else if (*w as ::core::ffi::c_int) < *e as ::core::ffi::c_int {
-                newval = *w as ::core::ffi::c_int + ticks;
-                if newval > *e as ::core::ffi::c_int {
-                    *w = *e;
-                } else {
-                    *w = newval as byte;
-                }
-                changed = true_0 as boolean;
-            }
-        }
-        w = w.offset(1);
-        e = e.offset(1);
-    }
-    return (changed == 0) as ::core::ffi::c_int;
-}
-pub unsafe fn wipe_exitColorXForm(g: &mut GameState, 
-    mut width: ::core::ffi::c_int,
-    mut height: ::core::ffi::c_int,
-    mut ticks: ::core::ffi::c_int,
-) -> ::core::ffi::c_int {
-    return 0 as ::core::ffi::c_int;
-}
-pub unsafe fn wipe_initMelt(g: &mut GameState, 
-    mut width: ::core::ffi::c_int,
-    mut height: ::core::ffi::c_int,
-    mut ticks: ::core::ffi::c_int,
-) -> ::core::ffi::c_int {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut r: ::core::ffi::c_int = 0;
-    ::core::ptr::copy_nonoverlapping((g.f_wipe.wipe_scr_start as *const ::core::ffi::c_void) as *const u8, (g.f_wipe.wipe_scr as *mut ::core::ffi::c_void) as *mut u8, ((width * height) as size_t) as usize);
-    { let __a0 = g.f_wipe.wipe_scr_start as *mut ::core::ffi::c_short; wipe_shittyColMajorXform(g, __a0, width / 2 as ::core::ffi::c_int, height); };
-    { let __a0 = g.f_wipe.wipe_scr_end as *mut ::core::ffi::c_short; wipe_shittyColMajorXform(g, __a0, width / 2 as ::core::ffi::c_int, height); };
-    g.f_wipe.y = Z_Malloc(g, 
-        (width as usize).wrapping_mul(::core::mem::size_of::<::core::ffi::c_int>() as usize)
-            as ::core::ffi::c_int,
-        PU_STATIC as ::core::ffi::c_int,
-        ::core::ptr::null_mut::<::core::ffi::c_void>(),
-    ) as *mut ::core::ffi::c_int;
-    *g.f_wipe.y.offset(0 as ::core::ffi::c_int as isize) = -(M_Random(g) % 16 as ::core::ffi::c_int);
-    i = 1 as ::core::ffi::c_int;
-    while i < width {
-        r = M_Random(g) % 3 as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
-        *g.f_wipe.y.offset(i as isize) = *g.f_wipe.y.offset((i - 1 as ::core::ffi::c_int) as isize) + r;
-        if *g.f_wipe.y.offset(i as isize) > 0 as ::core::ffi::c_int {
-            *g.f_wipe.y.offset(i as isize) = 0 as ::core::ffi::c_int;
-        } else if *g.f_wipe.y.offset(i as isize) == -(16 as ::core::ffi::c_int) {
-            *g.f_wipe.y.offset(i as isize) = -(15 as ::core::ffi::c_int);
-        }
-        i += 1;
-    }
-    return 0 as ::core::ffi::c_int;
-}
-pub unsafe fn wipe_doMelt(g: &mut GameState, 
-    mut width: ::core::ffi::c_int,
-    mut height: ::core::ffi::c_int,
-    mut ticks: ::core::ffi::c_int,
-) -> ::core::ffi::c_int {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut j: ::core::ffi::c_int = 0;
-    let mut dy: ::core::ffi::c_int = 0;
-    let mut idx: ::core::ffi::c_int = 0;
-    let mut s: *mut ::core::ffi::c_short = ::core::ptr::null_mut::<::core::ffi::c_short>();
-    let mut d: *mut ::core::ffi::c_short = ::core::ptr::null_mut::<::core::ffi::c_short>();
-    let mut done: boolean = true_0 as boolean;
-    width /= 2 as ::core::ffi::c_int;
-    loop {
-        let fresh0 = ticks;
-        ticks = ticks - 1;
-        if !(fresh0 != 0) {
-            break;
-        }
-        i = 0 as ::core::ffi::c_int;
-        while i < width {
-            if *g.f_wipe.y.offset(i as isize) < 0 as ::core::ffi::c_int {
-                let ref mut fresh1 = *g.f_wipe.y.offset(i as isize);
-                *fresh1 += 1;
-                done = false_0 as boolean;
-            } else if *g.f_wipe.y.offset(i as isize) < height {
-                dy = if *g.f_wipe.y.offset(i as isize) < 16 as ::core::ffi::c_int {
-                    *g.f_wipe.y.offset(i as isize) + 1 as ::core::ffi::c_int
-                } else {
-                    8 as ::core::ffi::c_int
+                let video = &mut g.i_video.video;
+                // 16 bit units of the video buffer
+                let put = |video: &mut Vec<u8>, unit: usize, v: u16| {
+                    let b = v.to_ne_bytes();
+                    video[unit * 2] = b[0];
+                    video[unit * 2 + 1] = b[1];
                 };
-                if *g.f_wipe.y.offset(i as isize) + dy >= height {
-                    dy = height - *g.f_wipe.y.offset(i as isize);
+                let mut s = i * height + yi as usize;
+                let mut d = yi as usize * width + i;
+                for _ in 0..dy {
+                    put(video, d, g.f_wipe.end_s[s]);
+                    s += 1;
+                    d += width;
                 }
-                s = (g.f_wipe.wipe_scr_end as *mut ::core::ffi::c_short)
-                    .offset((i * height + *g.f_wipe.y.offset(i as isize)) as isize)
-                    as *mut ::core::ffi::c_short;
-                d = (g.f_wipe.wipe_scr as *mut ::core::ffi::c_short)
-                    .offset((*g.f_wipe.y.offset(i as isize) * width + i) as isize)
-                    as *mut ::core::ffi::c_short;
-                idx = 0 as ::core::ffi::c_int;
-                j = dy;
-                while j != 0 {
-                    let fresh2 = s;
-                    s = s.offset(1);
-                    *d.offset(idx as isize) = *fresh2;
-                    idx += width;
-                    j -= 1;
+                g.f_wipe.y[i] += dy;
+                let yi = g.f_wipe.y[i];
+                let mut s = i * height;
+                let mut d = yi as usize * width + i;
+                for _ in 0..(height_i - yi) {
+                    put(video, d, g.f_wipe.start_s[s]);
+                    s += 1;
+                    d += width;
                 }
-                *g.f_wipe.y.offset(i as isize) += dy;
-                s = (g.f_wipe.wipe_scr_start as *mut ::core::ffi::c_short).offset((i * height) as isize)
-                    as *mut ::core::ffi::c_short;
-                d = (g.f_wipe.wipe_scr as *mut ::core::ffi::c_short)
-                    .offset((*g.f_wipe.y.offset(i as isize) * width + i) as isize)
-                    as *mut ::core::ffi::c_short;
-                idx = 0 as ::core::ffi::c_int;
-                j = height - *g.f_wipe.y.offset(i as isize);
-                while j != 0 {
-                    let fresh3 = s;
-                    s = s.offset(1);
-                    *d.offset(idx as isize) = *fresh3;
-                    idx += width;
-                    j -= 1;
-                }
-                done = false_0 as boolean;
+                done = false;
             }
-            i += 1;
         }
     }
-    return done as ::core::ffi::c_int;
+    done as ::core::ffi::c_int
 }
-pub unsafe fn wipe_exitMelt(g: &mut GameState, 
-    mut width: ::core::ffi::c_int,
-    mut height: ::core::ffi::c_int,
-    mut ticks: ::core::ffi::c_int,
-) -> ::core::ffi::c_int {
-    { let __a0 = g.f_wipe.y as *mut ::core::ffi::c_void; Z_Free(g, __a0); };
-    { let __a0 = g.f_wipe.wipe_scr_start as *mut ::core::ffi::c_void; Z_Free(g, __a0); };
-    { let __a0 = g.f_wipe.wipe_scr_end as *mut ::core::ffi::c_void; Z_Free(g, __a0); };
-    return 0 as ::core::ffi::c_int;
+pub fn wipe_exitMelt(g: &mut GameState, _width: ::core::ffi::c_int, _height: ::core::ffi::c_int, _ticks: ::core::ffi::c_int) -> ::core::ffi::c_int {
+    g.f_wipe.y = Vec::new();
+    g.f_wipe.start_s = Vec::new();
+    g.f_wipe.end_s = Vec::new();
+    g.f_wipe.wipe_scr_start = Vec::new();
+    g.f_wipe.wipe_scr_end = Vec::new();
+    0
 }
-pub unsafe fn wipe_StartScreen(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y_0: ::core::ffi::c_int,
-    mut width: ::core::ffi::c_int,
-    mut height: ::core::ffi::c_int,
-) -> ::core::ffi::c_int {
-    g.f_wipe.wipe_scr_start = Z_Malloc(g, 
-        SCREENWIDTH * SCREENHEIGHT,
-        PU_STATIC as ::core::ffi::c_int,
-        NULL,
-    ) as *mut byte;
-    { let __a0 = g.f_wipe.wipe_scr_start; I_ReadScreen(g, __a0); };
-    return 0 as ::core::ffi::c_int;
+pub fn wipe_StartScreen(g: &mut GameState, _x: ::core::ffi::c_int, _y: ::core::ffi::c_int, _width: ::core::ffi::c_int, _height: ::core::ffi::c_int) -> ::core::ffi::c_int {
+    let n = (SCREENWIDTH * SCREENHEIGHT) as usize;
+    g.f_wipe.wipe_scr_start = g.i_video.video[..n].to_vec();
+    0
 }
-pub unsafe fn wipe_EndScreen(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y_0: ::core::ffi::c_int,
-    mut width: ::core::ffi::c_int,
-    mut height: ::core::ffi::c_int,
-) -> ::core::ffi::c_int {
-    g.f_wipe.wipe_scr_end = Z_Malloc(g, 
-        SCREENWIDTH * SCREENHEIGHT,
-        PU_STATIC as ::core::ffi::c_int,
-        NULL,
-    ) as *mut byte;
-    { let __a0 = g.f_wipe.wipe_scr_end; I_ReadScreen(g, __a0); };
-    { let __a4 = g.f_wipe.wipe_scr_start; V_DrawBlock(g, x, y_0, width, height, __a4); };
-    return 0 as ::core::ffi::c_int;
+pub fn wipe_EndScreen(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, width: ::core::ffi::c_int, height: ::core::ffi::c_int) -> ::core::ffi::c_int {
+    let n = (SCREENWIDTH * SCREENHEIGHT) as usize;
+    g.f_wipe.wipe_scr_end = g.i_video.video[..n].to_vec();
+    let start = g.f_wipe.wipe_scr_start.clone();
+    V_DrawBlock(g, x, y, width, height, &start);
+    0
 }
-pub unsafe fn wipe_ScreenWipe(g: &mut GameState, 
-    mut wipeno: ::core::ffi::c_int,
-    mut x: ::core::ffi::c_int,
-    mut y_0: ::core::ffi::c_int,
-    mut width: ::core::ffi::c_int,
-    mut height: ::core::ffi::c_int,
-    mut ticks: ::core::ffi::c_int,
-) -> ::core::ffi::c_int {
-    let mut rc: ::core::ffi::c_int = 0;
-    let mut wipes: [Option<
-        unsafe fn(&mut GameState, 
-            ::core::ffi::c_int,
-            ::core::ffi::c_int,
-            ::core::ffi::c_int,
-        ) -> ::core::ffi::c_int,
-    >; 6] = unsafe {
-        [
-            Some(
-                wipe_initColorXForm
-                    as unsafe fn(&mut GameState, 
-                        ::core::ffi::c_int,
-                        ::core::ffi::c_int,
-                        ::core::ffi::c_int,
-                    ) -> ::core::ffi::c_int,
-            ),
-            Some(
-                wipe_doColorXForm
-                    as unsafe fn(&mut GameState, 
-                        ::core::ffi::c_int,
-                        ::core::ffi::c_int,
-                        ::core::ffi::c_int,
-                    ) -> ::core::ffi::c_int,
-            ),
-            Some(
-                wipe_exitColorXForm
-                    as unsafe fn(&mut GameState, 
-                        ::core::ffi::c_int,
-                        ::core::ffi::c_int,
-                        ::core::ffi::c_int,
-                    ) -> ::core::ffi::c_int,
-            ),
-            Some(
-                wipe_initMelt
-                    as unsafe fn(&mut GameState, 
-                        ::core::ffi::c_int,
-                        ::core::ffi::c_int,
-                        ::core::ffi::c_int,
-                    ) -> ::core::ffi::c_int,
-            ),
-            Some(
-                wipe_doMelt
-                    as unsafe fn(&mut GameState, 
-                        ::core::ffi::c_int,
-                        ::core::ffi::c_int,
-                        ::core::ffi::c_int,
-                    ) -> ::core::ffi::c_int,
-            ),
-            Some(
-                wipe_exitMelt
-                    as unsafe fn(&mut GameState, 
-                        ::core::ffi::c_int,
-                        ::core::ffi::c_int,
-                        ::core::ffi::c_int,
-                    ) -> ::core::ffi::c_int,
-            ),
-        ]
-    };
+pub fn wipe_ScreenWipe(g: &mut GameState, wipeno: ::core::ffi::c_int, _x: ::core::ffi::c_int, _y: ::core::ffi::c_int, width: ::core::ffi::c_int, height: ::core::ffi::c_int, ticks: ::core::ffi::c_int) -> ::core::ffi::c_int {
+    let init = [wipe_initColorXForm, wipe_initMelt];
+    let doit = [wipe_doColorXForm, wipe_doMelt];
+    let exit = [wipe_exitColorXForm, wipe_exitMelt];
+    let w = wipeno as usize;
     if g.f_wipe.go == 0 {
         g.f_wipe.go = 1 as boolean;
-        g.f_wipe.wipe_scr = g.i_video.I_VideoBuffer;
-        Some(
-            (*(&raw mut wipes
-                as *mut Option<
-                    unsafe fn(&mut GameState, 
-                        ::core::ffi::c_int,
-                        ::core::ffi::c_int,
-                        ::core::ffi::c_int,
-                    ) -> ::core::ffi::c_int,
-                >)
-                .offset((wipeno * 3 as ::core::ffi::c_int) as isize))
-            .expect("non-null function pointer"),
-        )
-        .expect("non-null function pointer")(g, width, height, ticks);
+        init[w](g, width, height, ticks);
     }
-    V_MarkRect(g, 
-        0 as ::core::ffi::c_int,
-        0 as ::core::ffi::c_int,
-        width,
-        height,
-    );
-    rc = Some(
-        (*(&raw mut wipes
-            as *mut Option<
-                unsafe fn(&mut GameState, 
-                    ::core::ffi::c_int,
-                    ::core::ffi::c_int,
-                    ::core::ffi::c_int,
-                ) -> ::core::ffi::c_int,
-            >)
-            .offset((wipeno * 3 as ::core::ffi::c_int + 1 as ::core::ffi::c_int) as isize))
-        .expect("non-null function pointer"),
-    )
-    .expect("non-null function pointer")(g, width, height, ticks);
+    V_MarkRect(g, 0, 0, width, height);
+    let rc = doit[w](g, width, height, ticks);
     if rc != 0 {
         g.f_wipe.go = 0 as boolean;
-        Some(
-            (*(&raw mut wipes
-                as *mut Option<
-                    unsafe fn(&mut GameState, 
-                        ::core::ffi::c_int,
-                        ::core::ffi::c_int,
-                        ::core::ffi::c_int,
-                    ) -> ::core::ffi::c_int,
-                >)
-                .offset((wipeno * 3 as ::core::ffi::c_int + 2 as ::core::ffi::c_int) as isize))
-            .expect("non-null function pointer"),
-        )
-        .expect("non-null function pointer")(g, width, height, ticks);
+        exit[w](g, width, height, ticks);
     }
-    return (g.f_wipe.go == 0) as ::core::ffi::c_int;
+    (g.f_wipe.go == 0) as ::core::ffi::c_int
 }
 
 pub struct FWipeState {
     pub go: boolean,
-    pub wipe_scr_start: *mut byte,
-    pub wipe_scr_end: *mut byte,
-    pub wipe_scr: *mut byte,
-    pub y: *mut ::core::ffi::c_int,
+    pub wipe_scr_start: Vec<u8>,
+    pub wipe_scr_end: Vec<u8>,
+    pub start_s: Vec<u16>,
+    pub end_s: Vec<u16>,
+    pub y: Vec<::core::ffi::c_int>,
 }
 impl FWipeState {
     pub const fn new() -> Self {
         Self {
             go: 0 as boolean,
-            wipe_scr_start: ::core::ptr::null::<byte>() as *mut byte,
-            wipe_scr_end: ::core::ptr::null::<byte>() as *mut byte,
-            wipe_scr: ::core::ptr::null::<byte>() as *mut byte,
-            y: ::core::ptr::null::<::core::ffi::c_int>() as *mut ::core::ffi::c_int,
+            wipe_scr_start: Vec::new(),
+            wipe_scr_end: Vec::new(),
+            start_s: Vec::new(),
+            end_s: Vec::new(),
+            y: Vec::new(),
         }
     }
 }

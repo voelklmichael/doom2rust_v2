@@ -28,53 +28,35 @@ impl color {
         self.b_g_r_a[3] = v as u8;
     }
 }
-pub unsafe fn cmap_to_fb(g: &mut GameState, 
-    mut out: *mut uint8_t,
-    mut in_0: *mut uint8_t,
-    mut in_pixels: ::core::ffi::c_int,
-) {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut k: ::core::ffi::c_int = 0;
-    let mut c: color = color { b_g_r_a: [0; 4] };
-    let mut pix: uint32_t = 0;
-    i = 0 as ::core::ffi::c_int;
-    while i < in_pixels {
-        c = g.i_video.colors[*in_0 as usize];
+/// Converts `inp` palette indices to framebuffer pixels (each repeated `fb_scaling` times) into `out`;
+/// returns the number of bytes written.
+pub fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
+    let mut at = 0usize;
+    for &px in inp {
+        let c = g.i_video.colors[px as usize];
         if g.i_video.s_Fb.bits_per_pixel == 16 as uint32_t {
-            let mut p: uint16_t = ((c.r() as ::core::ffi::c_int & 0xf8 as ::core::ffi::c_int)
-                << 8 as ::core::ffi::c_int
-                | (c.g() as ::core::ffi::c_int & 0xfc as ::core::ffi::c_int)
-                    << 3 as ::core::ffi::c_int
-                | c.b() as ::core::ffi::c_int >> 3 as ::core::ffi::c_int)
-                as uint16_t;
-            k = 0 as ::core::ffi::c_int;
-            while k < g.i_video.fb_scaling {
-                *(out as *mut uint16_t) = p;
-                out = out.offset(2 as ::core::ffi::c_int as isize);
-                k += 1;
-            }
-        } else if g.i_video.s_Fb.bits_per_pixel == 32 as uint32_t {
-            pix = ((c.r() as ::core::ffi::c_int) << g.i_video.s_Fb.red.offset
-                | (c.g() as ::core::ffi::c_int) << g.i_video.s_Fb.green.offset
-                | (c.b() as ::core::ffi::c_int) << g.i_video.s_Fb.blue.offset) as uint32_t;
-            k = 0 as ::core::ffi::c_int;
-            while k < g.i_video.fb_scaling {
-                *(out as *mut uint32_t) = pix;
-                out = out.offset(4 as ::core::ffi::c_int as isize);
-                k += 1;
+            let p: uint16_t = (((c.r() as ::core::ffi::c_int & 0xf8) << 8) | ((c.g() as ::core::ffi::c_int & 0xfc) << 3) | (c.b() as ::core::ffi::c_int >> 3)) as uint16_t;
+            for _ in 0..g.i_video.fb_scaling {
+                out[at..at + 2].copy_from_slice(&p.to_ne_bytes());
+                at += 2;
             }
         } else {
-            { let __a0 = &::std::format!("No idea how to convert {} bpp pixels", g.i_video.s_Fb.bits_per_pixel); I_Error(g, __a0); };
+            let pix: uint32_t = (((c.r() as ::core::ffi::c_int) << g.i_video.s_Fb.red.offset)
+                | ((c.g() as ::core::ffi::c_int) << g.i_video.s_Fb.green.offset)
+                | ((c.b() as ::core::ffi::c_int) << g.i_video.s_Fb.blue.offset)) as uint32_t;
+            for _ in 0..g.i_video.fb_scaling {
+                out[at..at + 4].copy_from_slice(&pix.to_ne_bytes());
+                at += 4;
+            }
         }
-        in_0 = in_0.offset(1);
-        i += 1;
     }
+    at
 }
-pub unsafe fn I_InitGraphics(g: &mut GameState) {
+pub fn I_InitGraphics(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut gfxmodeparm: ::core::ffi::c_int = 0;
     let mode: String;
-    ::core::ptr::write_bytes((&raw mut g.i_video.s_Fb as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<FB_ScreenInfo>() as size_t) as usize);
+    g.i_video.s_Fb = FB_ScreenInfo::default();
     g.i_video.s_Fb.xres = DOOMGENERIC_RESX as uint32_t;
     g.i_video.s_Fb.yres = DOOMGENERIC_RESY as uint32_t;
     g.i_video.s_Fb.xres_virtual = g.i_video.s_Fb.xres;
@@ -136,87 +118,54 @@ pub fn I_StartTic(g: &mut GameState) {
 }
 pub fn I_UpdateNoBlit() {}
 pub unsafe fn I_FinishUpdate(g: &mut GameState) {
-    let mut y: ::core::ffi::c_int = 0;
-    let mut x_offset: ::core::ffi::c_int = 0;
-    let mut y_offset: ::core::ffi::c_int = 0;
-    let mut x_offset_end: ::core::ffi::c_int = 0;
-    let mut line_in: *mut ::core::ffi::c_uchar = ::core::ptr::null_mut::<::core::ffi::c_uchar>();
-    let mut line_out: *mut ::core::ffi::c_uchar = ::core::ptr::null_mut::<::core::ffi::c_uchar>();
-    y_offset = g.i_video.s_Fb
-        .yres
-        .wrapping_sub((SCREENHEIGHT * g.i_video.fb_scaling) as uint32_t)
-        .wrapping_mul(g.i_video.s_Fb.bits_per_pixel)
-        .wrapping_div(8 as uint32_t)
-        .wrapping_div(2 as uint32_t) as ::core::ffi::c_int;
-    x_offset = g.i_video.s_Fb
+    let bpp = g.i_video.s_Fb.bits_per_pixel;
+    if bpp != 16 && bpp != 32 {
+        I_Error(g, &::std::format!("No idea how to convert {} bpp pixels", bpp));
+    }
+    let x_offset = g.i_video.s_Fb
         .xres
         .wrapping_sub((SCREENWIDTH * g.i_video.fb_scaling) as uint32_t)
-        .wrapping_mul(g.i_video.s_Fb.bits_per_pixel)
+        .wrapping_mul(bpp)
         .wrapping_div(8 as uint32_t)
-        .wrapping_div(2 as uint32_t) as ::core::ffi::c_int;
-    x_offset_end = g.i_video.s_Fb
+        .wrapping_div(2 as uint32_t) as usize;
+    let x_offset_end = g.i_video.s_Fb
         .xres
         .wrapping_sub((SCREENWIDTH * g.i_video.fb_scaling) as uint32_t)
-        .wrapping_mul(g.i_video.s_Fb.bits_per_pixel)
+        .wrapping_mul(bpp)
         .wrapping_div(8 as uint32_t)
-        .wrapping_sub(x_offset as uint32_t) as ::core::ffi::c_int;
-    line_in = g.i_video.I_VideoBuffer as *mut ::core::ffi::c_uchar;
-    line_out = g.doomgeneric.DG_ScreenBuffer.as_mut_ptr() as *mut ::core::ffi::c_uchar;
-    y = SCREENHEIGHT;
-    loop {
-        let fresh3 = y;
-        y = y - 1;
-        if !(fresh3 != 0) {
-            break;
+        .wrapping_sub(x_offset as uint32_t) as usize;
+    // the frame buffer as bytes (pixels not covered by the scaled picture keep their old value)
+    let mut out: Vec<u8> = g.doomgeneric.DG_ScreenBuffer.iter().flat_map(|p| p.to_ne_bytes()).collect();
+    let mut pos = 0usize;
+    for y in 0..SCREENHEIGHT as usize {
+        let line = &g.i_video.video[y * SCREENWIDTH as usize..(y + 1) * SCREENWIDTH as usize];
+        for _ in 0..g.i_video.fb_scaling {
+            pos += x_offset;
+            cmap_to_fb(g, &mut out[pos..], line);
+            pos += ((SCREENWIDTH * g.i_video.fb_scaling) as uint32_t).wrapping_mul(bpp / 8) as usize + x_offset_end;
         }
-        let mut i: ::core::ffi::c_int = 0;
-        i = 0 as ::core::ffi::c_int;
-        while i < g.i_video.fb_scaling {
-            line_out = line_out.offset(x_offset as isize);
-            cmap_to_fb(g, 
-                line_out as *mut ::core::ffi::c_void as *mut uint8_t,
-                line_in as *mut ::core::ffi::c_void as *mut uint8_t,
-                SCREENWIDTH,
-            );
-            line_out = line_out.offset(
-                ((SCREENWIDTH * g.i_video.fb_scaling) as uint32_t)
-                    .wrapping_mul(g.i_video.s_Fb.bits_per_pixel.wrapping_div(8 as uint32_t))
-                    .wrapping_add(x_offset_end as uint32_t) as isize,
-            );
-            i += 1;
-        }
-        line_in = line_in.offset(SCREENWIDTH as isize);
+    }
+    for (p, c) in g.doomgeneric.DG_ScreenBuffer.iter_mut().zip(out.chunks_exact(4)) {
+        *p = pixel_t::from_ne_bytes([c[0], c[1], c[2], c[3]]);
     }
     DG_DrawFrame(g);
 }
-pub unsafe fn I_ReadScreen(g: &mut GameState, mut scr: *mut byte) {
-    ::core::ptr::copy_nonoverlapping((g.i_video.I_VideoBuffer as *const ::core::ffi::c_void) as *const u8, (scr as *mut ::core::ffi::c_void) as *mut u8, ((SCREENWIDTH * SCREENHEIGHT) as size_t) as usize);
-}
-pub unsafe fn I_SetPalette(g: &mut GameState, mut palette: *mut byte) {
-    let mut i: ::core::ffi::c_int = 0;
-    i = 0 as ::core::ffi::c_int;
-    while i < 256 as ::core::ffi::c_int {
-        g.i_video.colors[i as usize].set_a(0 as uint32_t as uint32_t);
-        let mut rhs = {
-            let fresh0 = palette;
-            palette = palette.offset(1);
-            g.tables.gammatable[g.i_video.usegamma as usize][*fresh0 as usize] as uint32_t
-        } as uint32_t;
-        g.i_video.colors[i as usize].set_r(rhs);
-        let mut rhs_0 = {
-            let fresh1 = palette;
-            palette = palette.offset(1);
-            g.tables.gammatable[g.i_video.usegamma as usize][*fresh1 as usize] as uint32_t
-        } as uint32_t;
-        g.i_video.colors[i as usize].set_g(rhs_0);
-        let mut rhs_1 = {
-            let fresh2 = palette;
-            palette = palette.offset(1);
-            g.tables.gammatable[g.i_video.usegamma as usize][*fresh2 as usize] as uint32_t
-        } as uint32_t;
-        g.i_video.colors[i as usize].set_b(rhs_1);
-        i += 1;
+/// `palette` holds 256 RGB triples.
+pub fn I_SetPaletteBytes(g: &mut GameState, palette: &[u8]) {
+    for i in 0..256usize {
+        let gamma = &g.tables.gammatable[g.i_video.usegamma as usize];
+        let (r, gr, b) = (gamma[palette[i * 3] as usize] as uint32_t, gamma[palette[i * 3 + 1] as usize] as uint32_t, gamma[palette[i * 3 + 2] as usize] as uint32_t);
+        let c = &mut g.i_video.colors[i];
+        c.set_a(0);
+        c.set_r(r);
+        c.set_g(gr);
+        c.set_b(b);
     }
+}
+/// Legacy raw-pointer entry (callers not converted yet).
+pub unsafe fn I_SetPalette(g: &mut GameState, palette: *mut byte) {
+    let p = ::core::slice::from_raw_parts(palette as *const u8, 768).to_vec();
+    I_SetPaletteBytes(g, &p);
 }
 pub fn I_GetPaletteIndex(
     g: &mut GameState,
