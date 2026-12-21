@@ -2,15 +2,15 @@
 use crate::types::*;
 pub fn D_GameMissionString(mission: GameMission_t) -> &'static str {
     match mission {
-        0 => "doom",
-        1 => "doom2",
-        2 => "tnt",
-        3 => "plutonia",
-        5 => "hacx",
-        4 => "chex",
-        6 => "heretic",
-        7 => "hexen",
-        8 => "strife",
+        doom => "doom",
+        doom2 => "doom2",
+        pack_tnt => "tnt",
+        pack_plut => "plutonia",
+        pack_hacx => "hacx",
+        pack_chex => "chex",
+        heretic => "heretic",
+        hexen => "hexen",
+        strife => "strife",
         _ => "none",
     }
 }

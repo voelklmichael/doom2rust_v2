@@ -45,7 +45,7 @@ pub fn EV_Teleport(g: &mut GameState, line: LineRef, side: i32, thing: MobjRef) 
                             if !P_TeleportMove(g, thing, g.p_tick.mobj(m).x, g.p_tick.mobj(m).y) {
                                 return 0;
                             }
-                            if g.doomstat.gameversion != exe_final as i32 as u32 {
+                            if g.doomstat.gameversion != exe_final {
                                 g.p_tick.mobj_mut(thing).z = g.p_tick.mobj(thing).floorz;
                             }
                             if !g.p_tick.mobj(thing).player.is_none() {

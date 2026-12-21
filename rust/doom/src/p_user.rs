@@ -194,26 +194,27 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
         player.get_mut(&mut g.g_game).cmd.buttons = 0 as byte;
     }
     if player.get(&g.g_game).cmd.buttons as i32 & BT_CHANGE as i32 != 0 {
-        newweapon = ((player.get(&g.g_game).cmd.buttons as i32 & BT_WEAPONMASK as i32)
-            >> BT_WEAPONSHIFT as i32) as weapontype_t;
-        if newweapon == wp_fist as i32 as u32
+        newweapon = weapontype_t::from_i32(
+            (player.get(&g.g_game).cmd.buttons as i32 & BT_WEAPONMASK as i32) >> BT_WEAPONSHIFT as i32,
+        );
+        if newweapon == wp_fist
             && player.get(&g.g_game).weaponowned[wp_chainsaw as i32 as usize]
-            && !(player.get(&g.g_game).readyweapon == wp_chainsaw as i32 as u32
+            && !(player.get(&g.g_game).readyweapon == wp_chainsaw
                 && player.get(&g.g_game).powers[pw_strength as i32 as usize] != 0)
         {
             newweapon = wp_chainsaw;
         }
-        if g.doomstat.gamemode == commercial as i32 as u32
-            && newweapon == wp_shotgun as i32 as u32
+        if g.doomstat.gamemode == commercial
+            && newweapon == wp_shotgun
             && player.get(&g.g_game).weaponowned[wp_supershotgun as i32 as usize]
-            && player.get(&g.g_game).readyweapon != wp_supershotgun as i32 as u32
+            && player.get(&g.g_game).readyweapon != wp_supershotgun
         {
             newweapon = wp_supershotgun;
         }
         if player.get(&g.g_game).weaponowned[newweapon as usize]
             && newweapon != player.get(&g.g_game).readyweapon
-            && (newweapon != wp_plasma as i32 as u32 && newweapon != wp_bfg as i32 as u32
-                || g.doomstat.gamemode != shareware as i32 as u32)
+            && (newweapon != wp_plasma && newweapon != wp_bfg
+                || g.doomstat.gamemode != shareware)
         {
             player.get_mut(&mut g.g_game).pendingweapon = newweapon;
         }

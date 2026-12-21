@@ -51,10 +51,10 @@ pub fn P_CalcSwing(g: &mut GameState, player: PlayerRef) {
     g.p_pspr.swingy = -FixedMul(g.p_pspr.swingx, g.tables.finesine[angle as usize]);
 }
 pub fn P_BringUpWeapon(g: &mut GameState, player: PlayerRef) {
-    if player.get(&g.g_game).pendingweapon == wp_nochange as i32 as u32 {
+    if player.get(&g.g_game).pendingweapon == wp_nochange {
         player.get_mut(&mut g.g_game).pendingweapon = player.get(&g.g_game).readyweapon;
     }
-    if player.get(&g.g_game).pendingweapon == wp_chainsaw as i32 as u32 {
+    if player.get(&g.g_game).pendingweapon == wp_chainsaw {
         S_StartSound(
             g,
             SoundOrigin::mobj(player.get(&g.g_game).mo),
@@ -69,25 +69,25 @@ pub fn P_BringUpWeapon(g: &mut GameState, player: PlayerRef) {
 }
 pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> bool {
     let ammo: ammotype_t = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].ammo;
-    let count: i32 = if player.get(&g.g_game).readyweapon == wp_bfg as i32 as u32 {
+    let count: i32 = if player.get(&g.g_game).readyweapon == wp_bfg {
         deh_bfg_cells_per_shot
-    } else if player.get(&g.g_game).readyweapon == wp_supershotgun as i32 as u32 {
+    } else if player.get(&g.g_game).readyweapon == wp_supershotgun {
         2
     } else {
         1
     };
-    if ammo == am_noammo as i32 as u32 || player.get(&g.g_game).ammo[ammo as usize] >= count {
+    if ammo == am_noammo || player.get(&g.g_game).ammo[ammo as usize] >= count {
         return true;
     }
     loop {
         if player.get(&g.g_game).weaponowned[wp_plasma as i32 as usize]
             && player.get(&g.g_game).ammo[am_cell as i32 as usize] != 0
-            && g.doomstat.gamemode != shareware as i32 as u32
+            && g.doomstat.gamemode != shareware
         {
             player.get_mut(&mut g.g_game).pendingweapon = wp_plasma;
         } else if player.get(&g.g_game).weaponowned[wp_supershotgun as i32 as usize]
             && player.get(&g.g_game).ammo[am_shell as i32 as usize] > 2
-            && g.doomstat.gamemode == commercial as i32 as u32
+            && g.doomstat.gamemode == commercial
         {
             player.get_mut(&mut g.g_game).pendingweapon = wp_supershotgun;
         } else if player.get(&g.g_game).weaponowned[wp_chaingun as i32 as usize]
@@ -108,13 +108,13 @@ pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> bool {
             player.get_mut(&mut g.g_game).pendingweapon = wp_missile;
         } else if player.get(&g.g_game).weaponowned[wp_bfg as i32 as usize]
             && player.get(&g.g_game).ammo[am_cell as i32 as usize] > 40
-            && g.doomstat.gamemode != shareware as i32 as u32
+            && g.doomstat.gamemode != shareware
         {
             player.get_mut(&mut g.g_game).pendingweapon = wp_bfg;
         } else {
             player.get_mut(&mut g.g_game).pendingweapon = wp_fist;
         }
-        if player.get(&g.g_game).pendingweapon != wp_nochange as i32 as u32 {
+        if player.get(&g.g_game).pendingweapon != wp_nochange {
             break;
         }
     }
@@ -152,7 +152,7 @@ pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
     {
         P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY);
     }
-    if player.get(&g.g_game).readyweapon == wp_chainsaw as i32 as u32
+    if player.get(&g.g_game).readyweapon == wp_chainsaw
         && player.get(&g.g_game).psprites[psp].state == StateRef::from_index((S_SAW as i32) as i64)
     {
         S_StartSound(
@@ -161,7 +161,7 @@ pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
             sfx_sawidl as i32,
         );
     }
-    if player.get(&g.g_game).pendingweapon != wp_nochange as i32 as u32
+    if player.get(&g.g_game).pendingweapon != wp_nochange
         || player.get(&g.g_game).health == 0
     {
         newstate = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].downstate
@@ -171,8 +171,8 @@ pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
     }
     if player.get(&g.g_game).cmd.buttons as i32 & BT_ATTACK as i32 != 0 {
         if player.get(&g.g_game).attackdown == 0
-            || player.get(&g.g_game).readyweapon != wp_missile as i32 as u32
-                && player.get(&g.g_game).readyweapon != wp_bfg as i32 as u32
+            || player.get(&g.g_game).readyweapon != wp_missile
+                && player.get(&g.g_game).readyweapon != wp_bfg
         {
             player.get_mut(&mut g.g_game).attackdown = true_0;
             P_FireWeapon(g, player);
@@ -193,7 +193,7 @@ pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
 }
 pub fn A_ReFire(g: &mut GameState, player: PlayerRef, _psp: usize) {
     if player.get(&g.g_game).cmd.buttons as i32 & BT_ATTACK as i32 != 0
-        && player.get(&g.g_game).pendingweapon == wp_nochange as i32 as u32
+        && player.get(&g.g_game).pendingweapon == wp_nochange
         && player.get(&g.g_game).health != 0
     {
         player.get_mut(&mut g.g_game).refire += 1;

@@ -200,7 +200,7 @@ pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
     if !g.p_tick.alive(g.p_tick.mobj(actor).target) {
         I_Error(g, "P_NewChaseDir: called with no target");
     }
-    let olddir: dirtype_t = g.p_tick.mobj(actor).movedir as dirtype_t;
+    let olddir: dirtype_t = dirtype_t::from_i32(g.p_tick.mobj(actor).movedir);
     let turnaround: dirtype_t = g.p_enemy.opposite[olddir as usize];
     let deltax: fixed_t = g.p_tick.mobj(g.p_tick.mobj(actor).target).x - g.p_tick.mobj(actor).x;
     let deltay: fixed_t = g.p_tick.mobj(g.p_tick.mobj(actor).target).y - g.p_tick.mobj(actor).y;
@@ -218,7 +218,7 @@ pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
     } else {
         d[2_usize] = DI_NODIR;
     }
-    if d[1_usize] != DI_NODIR as i32 as u32 && d[2_usize] != DI_NODIR as i32 as u32 {
+    if d[1_usize] != DI_NODIR && d[2_usize] != DI_NODIR {
         g.p_tick.mobj_mut(actor).movedir =
             g.p_enemy.diags[((((deltay < 0) as i32) << 1) + (deltax > 0) as i32) as usize] as i32;
         if g.p_tick.mobj(actor).movedir != turnaround as i32 && P_TryWalk(g, actor) {
@@ -228,7 +228,7 @@ pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
     if P_Random(g) > 200 || (deltay as i32).wrapping_abs() > (deltax as i32).wrapping_abs() {
         tdir = d[1_usize] as i32;
         d[1_usize] = d[2_usize];
-        d[2_usize] = tdir as dirtype_t;
+        d[2_usize] = dirtype_t::from_i32(tdir);
     }
     if d[1_usize] == turnaround {
         d[1_usize] = DI_NODIR;
@@ -236,19 +236,19 @@ pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
     if d[2_usize] == turnaround {
         d[2_usize] = DI_NODIR;
     }
-    if d[1_usize] != DI_NODIR as i32 as u32 {
+    if d[1_usize] != DI_NODIR {
         g.p_tick.mobj_mut(actor).movedir = d[1_usize] as i32;
         if P_TryWalk(g, actor) {
             return;
         }
     }
-    if d[2_usize] != DI_NODIR as i32 as u32 {
+    if d[2_usize] != DI_NODIR {
         g.p_tick.mobj_mut(actor).movedir = d[2_usize] as i32;
         if P_TryWalk(g, actor) {
             return;
         }
     }
-    if olddir != DI_NODIR as i32 as u32 {
+    if olddir != DI_NODIR {
         g.p_tick.mobj_mut(actor).movedir = olddir as i32;
         if P_TryWalk(g, actor) {
             return;
@@ -277,7 +277,7 @@ pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
             tdir -= 1;
         }
     }
-    if turnaround != DI_NODIR as i32 as u32 {
+    if turnaround != DI_NODIR {
         g.p_tick.mobj_mut(actor).movedir = turnaround as i32;
         if P_TryWalk(g, actor) {
             return;
@@ -1176,7 +1176,7 @@ pub fn A_Explode(g: &mut GameState, thingy: MobjRef) {
     P_RadiusAttack(g, thingy, g.p_tick.mobj(thingy).target, 128);
 }
 fn CheckBossEnd(g: &mut GameState, motype: mobjtype_t) -> bool {
-    if g.doomstat.gameversion < exe_ultimate as i32 as u32 {
+    if g.doomstat.gameversion < exe_ultimate {
         if g.g_game.gamemap != 8 {
             return false;
         }
@@ -1217,7 +1217,7 @@ pub fn A_BossDeath(g: &mut GameState, mo: MobjRef) {
         specialdata: SpecialRef::NONE,
     };
     let mut i: i32;
-    if g.doomstat.gamemode == commercial as i32 as u32 {
+    if g.doomstat.gamemode == commercial {
         if g.g_game.gamemap != 7 {
             return;
         }
@@ -1256,7 +1256,7 @@ pub fn A_BossDeath(g: &mut GameState, mo: MobjRef) {
             }
         }
     }
-    if g.doomstat.gamemode == commercial as i32 as u32 {
+    if g.doomstat.gamemode == commercial {
         if g.g_game.gamemap == 7 {
             if g.p_tick.mobj(mo).type_0 == MT_FATSO as i32 as u32 {
                 junk.tag = 666_i16;
@@ -1483,7 +1483,7 @@ pub fn A_SpawnFly(g: &mut GameState, mo: MobjRef) {
 }
 pub fn A_PlayerScream(g: &mut GameState, mo: MobjRef) {
     let mut sound: i32 = sfx_pldeth as i32;
-    if g.doomstat.gamemode == commercial as i32 as u32 && g.p_tick.mobj(mo).health < -50 {
+    if g.doomstat.gamemode == commercial && g.p_tick.mobj(mo).health < -50 {
         sound = sfx_pdiehi as i32;
     }
     S_StartSound(g, SoundOrigin::Mobj(mo), sound);

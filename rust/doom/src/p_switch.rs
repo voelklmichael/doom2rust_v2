@@ -16,11 +16,11 @@ pub fn P_InitSwitchList(g: &mut GameState) {
     let mut index: i32;
     let mut episode: i32;
     episode = 1;
-    if g.doomstat.gamemode == registered as i32 as u32
-        || g.doomstat.gamemode == retail as i32 as u32
+    if g.doomstat.gamemode == registered
+        || g.doomstat.gamemode == retail
     {
         episode = 2;
-    } else if g.doomstat.gamemode == commercial as i32 as u32 {
+    } else if g.doomstat.gamemode == commercial {
         episode = 3;
     }
     index = 0;

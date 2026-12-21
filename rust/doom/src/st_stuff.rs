@@ -118,8 +118,8 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 let musnum: i32;
                 g.g_game.players[g.st_stuff.plyr].message = Some("Music Change");
                 cht_GetParam(&g.st_stuff.cheat_mus, &mut buf);
-                if g.doomstat.gamemode == commercial as i32 as u32
-                    || g.doomstat.gameversion < exe_ultimate as i32 as u32
+                if g.doomstat.gamemode == commercial
+                    || g.doomstat.gameversion < exe_ultimate
                 {
                     musnum = mus_runnin as i32
                         + (buf[0_usize] as i32 - '0' as i32) * 10
@@ -145,21 +145,21 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                         S_ChangeMusic(g, musnum, 1);
                     }
                 }
-            } else if (if g.doomstat.gamemission == pack_chex as i32 as u32 {
-                doom as i32 as u32
-            } else if g.doomstat.gamemission == pack_hacx as i32 as u32 {
-                doom2 as i32 as u32
+            } else if (if g.doomstat.gamemission == pack_chex {
+                doom
+            } else if g.doomstat.gamemission == pack_hacx {
+                doom2
             } else {
                 g.doomstat.gamemission
-            }) == doom as i32 as u32
+            }) == doom
                 && cht_CheckCheat(&mut g.st_stuff.cheat_noclip, ev.data2 as i8) != 0
-                || (if g.doomstat.gamemission == pack_chex as i32 as u32 {
-                    doom as i32 as u32
-                } else if g.doomstat.gamemission == pack_hacx as i32 as u32 {
-                    doom2 as i32 as u32
+                || (if g.doomstat.gamemission == pack_chex {
+                    doom
+                } else if g.doomstat.gamemission == pack_hacx {
+                    doom2
                 } else {
                     g.doomstat.gamemission
-                }) != doom as i32 as u32
+                }) != doom
                     && cht_CheckCheat(&mut g.st_stuff.cheat_commercial_noclip, ev.data2 as i8) != 0
             {
                 g.g_game.players[g.st_stuff.plyr].cheats ^= CF_NOCLIP as i32;
@@ -212,7 +212,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
             let mut epsd: i32;
             let map: i32;
             cht_GetParam(&g.st_stuff.cheat_clev, &mut buf_1);
-            if g.doomstat.gamemode == commercial as i32 as u32 {
+            if g.doomstat.gamemode == commercial {
                 epsd = 1;
                 map =
                     (buf_1[0_usize] as i32 - '0' as i32) * 10 + buf_1[1_usize] as i32 - '0' as i32;
@@ -220,7 +220,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 epsd = buf_1[0_usize] as i32 - '0' as i32;
                 map = buf_1[1_usize] as i32 - '0' as i32;
             }
-            if g.doomstat.gameversion == exe_chex as i32 as u32 {
+            if g.doomstat.gameversion == exe_chex {
                 epsd = 1;
             }
             if epsd < 1 {
@@ -229,16 +229,16 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
             if map < 1 {
                 return false;
             }
-            if g.doomstat.gamemode == retail as i32 as u32 && (epsd > 4 || map > 9) {
+            if g.doomstat.gamemode == retail && (epsd > 4 || map > 9) {
                 return false;
             }
-            if g.doomstat.gamemode == registered as i32 as u32 && (epsd > 3 || map > 9) {
+            if g.doomstat.gamemode == registered && (epsd > 3 || map > 9) {
                 return false;
             }
-            if g.doomstat.gamemode == shareware as i32 as u32 && (epsd > 1 || map > 9) {
+            if g.doomstat.gamemode == shareware && (epsd > 1 || map > 9) {
                 return false;
             }
-            if g.doomstat.gamemode == commercial as i32 as u32 && (epsd > 1 || map > 40) {
+            if g.doomstat.gamemode == commercial && (epsd > 1 || map > 40) {
                 return false;
             }
             g.g_game.players[g.st_stuff.plyr].message = Some("Changing Level...");
@@ -453,7 +453,7 @@ pub fn ST_doPaletteStuff(g: &mut GameState) {
     } else {
         palette = 0;
     }
-    if g.doomstat.gameversion == exe_chex as i32 as u32
+    if g.doomstat.gameversion == exe_chex
         && (STARTREDPALS..STARTREDPALS + NUMREDPALS).contains(&palette)
     {
         palette = RADIATIONPAL;

@@ -369,7 +369,7 @@ pub fn WI_slamBackground(g: &mut GameState) {
 }
 pub fn WI_drawLF(g: &mut GameState) {
     let mut y: i32 = WI_TITLEY;
-    if g.doomstat.gamemode != commercial as i32 as u32 || g.g_game.wminfo.last < g.wi_stuff.NUMCMAPS
+    if g.doomstat.gamemode != commercial || g.g_game.wminfo.last < g.wi_stuff.NUMCMAPS
     {
         {
             let __a0 = (SCREENWIDTH
@@ -442,7 +442,7 @@ pub fn WI_drawOnLnode(g: &mut GameState, n: i32, c: &[PatchH]) {
 pub fn WI_initAnimatedBack(g: &mut GameState) {
     let mut i: i32;
     let mut a: anim_t;
-    if g.doomstat.gamemode == commercial as i32 as u32 {
+    if g.doomstat.gamemode == commercial {
         return;
     }
     if g.g_game.wminfo.epsd > 2 {
@@ -452,11 +452,11 @@ pub fn WI_initAnimatedBack(g: &mut GameState) {
     while i < g.wi_stuff.NUMANIMS[g.g_game.wminfo.epsd as usize] {
         a = g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize];
         a.ctr = -1;
-        if a.type_0 == ANIM_ALWAYS as i32 as u32 {
+        if a.type_0 == ANIM_ALWAYS {
             a.nexttic = g.wi_stuff.bcnt + 1 + M_Random(g) % a.period;
-        } else if a.type_0 == ANIM_RANDOM as i32 as u32 {
+        } else if a.type_0 == ANIM_RANDOM {
             a.nexttic = g.wi_stuff.bcnt + 1 + a.data2 + M_Random(g) % a.data1;
-        } else if a.type_0 == ANIM_LEVEL as i32 as u32 {
+        } else if a.type_0 == ANIM_LEVEL {
             a.nexttic = g.wi_stuff.bcnt + 1;
         }
         g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize] = a;
@@ -466,7 +466,7 @@ pub fn WI_initAnimatedBack(g: &mut GameState) {
 pub fn WI_updateAnimatedBack(g: &mut GameState) {
     let mut i: i32;
     let mut a: anim_t;
-    if g.doomstat.gamemode == commercial as i32 as u32 {
+    if g.doomstat.gamemode == commercial {
         return;
     }
     if g.g_game.wminfo.epsd > 2 {
@@ -477,14 +477,14 @@ pub fn WI_updateAnimatedBack(g: &mut GameState) {
         a = g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize];
         if g.wi_stuff.bcnt == a.nexttic {
             match a.type_0 {
-                0 => {
+                ANIM_ALWAYS => {
                     a.ctr += 1;
                     if a.ctr >= a.nanims {
                         a.ctr = 0;
                     }
                     a.nexttic = g.wi_stuff.bcnt + a.period;
                 }
-                1 => {
+                ANIM_RANDOM => {
                     a.ctr += 1;
                     if a.ctr == a.nanims {
                         a.ctr = -1;
@@ -493,7 +493,7 @@ pub fn WI_updateAnimatedBack(g: &mut GameState) {
                         a.nexttic = g.wi_stuff.bcnt + a.period;
                     }
                 }
-                2 if !(g.wi_stuff.state == StatCount && i == 7)
+                ANIM_LEVEL if !(g.wi_stuff.state == StatCount && i == 7)
                     && g.g_game.wminfo.next == a.data1 =>
                 {
                     a.ctr += 1;
@@ -512,7 +512,7 @@ pub fn WI_updateAnimatedBack(g: &mut GameState) {
 pub fn WI_drawAnimatedBack(g: &mut GameState) {
     let mut i: i32;
     let mut a: anim_t;
-    if g.doomstat.gamemode == commercial as i32 as u32 {
+    if g.doomstat.gamemode == commercial {
         return;
     }
     if g.g_game.wminfo.epsd > 2 {
@@ -648,7 +648,7 @@ pub fn WI_drawShowNextLoc(g: &mut GameState) {
     let last: i32;
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
-    if g.doomstat.gamemode != commercial as i32 as u32 {
+    if g.doomstat.gamemode != commercial {
         if g.g_game.wminfo.epsd > 2 {
             WI_drawEL(g);
             return;
@@ -680,7 +680,7 @@ pub fn WI_drawShowNextLoc(g: &mut GameState) {
             };
         }
     }
-    if g.doomstat.gamemode != commercial as i32 as u32 || g.g_game.wminfo.next != 30 {
+    if g.doomstat.gamemode != commercial || g.g_game.wminfo.next != 30 {
         WI_drawEL(g);
     }
 }
@@ -786,7 +786,7 @@ pub fn WI_updateDeathmatchStats(g: &mut GameState) {
     } else if g.wi_stuff.dm_state == 4 {
         if g.wi_stuff.acceleratestage != 0 {
             S_StartSoundNoOrigin(g, sfx_slop as i32);
-            if g.doomstat.gamemode == commercial as i32 as u32 {
+            if g.doomstat.gamemode == commercial {
                 WI_initNoState(g);
             } else {
                 WI_initShowNextLoc(g);
@@ -1024,7 +1024,7 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
     } else if g.wi_stuff.ng_state == 10 {
         if g.wi_stuff.acceleratestage != 0 {
             S_StartSoundNoOrigin(g, sfx_sgcock as i32);
-            if g.doomstat.gamemode == commercial as i32 as u32 {
+            if g.doomstat.gamemode == commercial {
                 WI_initNoState(g);
             } else {
                 WI_initShowNextLoc(g);
@@ -1218,7 +1218,7 @@ pub fn WI_updateStats(g: &mut GameState) {
     } else if g.wi_stuff.sp_state == 10 {
         if g.wi_stuff.acceleratestage != 0 {
             S_StartSoundNoOrigin(g, sfx_sgcock as i32);
-            if g.doomstat.gamemode == commercial as i32 as u32 {
+            if g.doomstat.gamemode == commercial {
                 WI_initNoState(g);
             } else {
                 WI_initShowNextLoc(g);
@@ -1306,7 +1306,7 @@ pub fn WI_checkForAccelerate(g: &mut GameState) {
 pub fn WI_Ticker(g: &mut GameState) {
     g.wi_stuff.bcnt += 1;
     if g.wi_stuff.bcnt == 1 {
-        if g.doomstat.gamemode == commercial as i32 as u32 {
+        if g.doomstat.gamemode == commercial {
             S_ChangeMusic(g, mus_dm2int as i32, true_0);
         } else {
             S_ChangeMusic(g, mus_inter as i32, true_0);
@@ -1462,7 +1462,7 @@ pub fn WI_initVariables(g: &mut GameState) {
     if g.g_game.wminfo.maxsecret == 0 {
         g.g_game.wminfo.maxsecret = 1;
     }
-    if g.doomstat.gamemode != retail as i32 as u32 && g.g_game.wminfo.epsd > 2 {
+    if g.doomstat.gamemode != retail && g.g_game.wminfo.epsd > 2 {
         g.g_game.wminfo.epsd -= 3;
     }
 }

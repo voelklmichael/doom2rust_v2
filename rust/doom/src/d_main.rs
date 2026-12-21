@@ -269,8 +269,8 @@ pub fn D_DoAdvanceDemo(g: &mut GameState) {
     g.g_game.usergame = false;
     g.g_game.paused = false;
     g.g_game.gameaction = ga_nothing;
-    if g.doomstat.gameversion == exe_ultimate as i32 as u32
-        || g.doomstat.gameversion == exe_final as i32 as u32
+    if g.doomstat.gameversion == exe_ultimate
+        || g.doomstat.gameversion == exe_final
     {
         g.d_main.demosequence = (g.d_main.demosequence + 1) % 7;
     } else {
@@ -278,14 +278,14 @@ pub fn D_DoAdvanceDemo(g: &mut GameState) {
     }
     match g.d_main.demosequence {
         0 => {
-            if g.doomstat.gamemode == commercial as i32 as u32 {
+            if g.doomstat.gamemode == commercial {
                 g.d_main.pagetic = TICRATE * 11;
             } else {
                 g.d_main.pagetic = 170;
             }
             g.g_game.gamestate = GS_DEMOSCREEN;
             g.d_main.pagename = "TITLEPIC";
-            if g.doomstat.gamemode == commercial as i32 as u32 {
+            if g.doomstat.gamemode == commercial {
                 S_StartMusic(g, mus_dm2ttl as i32);
             } else {
                 S_StartMusic(g, mus_intro as i32);
@@ -304,13 +304,13 @@ pub fn D_DoAdvanceDemo(g: &mut GameState) {
         }
         4 => {
             g.g_game.gamestate = GS_DEMOSCREEN;
-            if g.doomstat.gamemode == commercial as i32 as u32 {
+            if g.doomstat.gamemode == commercial {
                 g.d_main.pagetic = TICRATE * 11;
                 g.d_main.pagename = "TITLEPIC";
                 S_StartMusic(g, mus_dm2ttl as i32);
             } else {
                 g.d_main.pagetic = 200;
-                if g.doomstat.gamemode == retail as i32 as u32 {
+                if g.doomstat.gamemode == retail {
                     g.d_main.pagename = "CREDIT";
                 } else {
                     g.d_main.pagename = "HELP2";
@@ -356,7 +356,7 @@ fn SetMissionForPackName(g: &mut GameState, pack_name: &str) {
     );
 }
 pub fn D_IdentifyVersion(g: &mut GameState) {
-    if g.doomstat.gamemission == none as i32 as u32 {
+    if g.doomstat.gamemission == none {
         let mut i: u32;
         i = 0_u32;
         while i < g.w_wad.numlumps {
@@ -370,17 +370,17 @@ pub fn D_IdentifyVersion(g: &mut GameState) {
                 i = i.wrapping_add(1);
             }
         }
-        if g.doomstat.gamemission == none as i32 as u32 {
+        if g.doomstat.gamemission == none {
             I_Error(g, "Unknown or invalid IWAD file.");
         }
     }
-    if (if g.doomstat.gamemission == pack_chex as i32 as u32 {
-        doom as i32 as u32
-    } else if g.doomstat.gamemission == pack_hacx as i32 as u32 {
-        doom2 as i32 as u32
+    if (if g.doomstat.gamemission == pack_chex {
+        doom
+    } else if g.doomstat.gamemission == pack_hacx {
+        doom2
     } else {
         g.doomstat.gamemission
-    }) == doom as i32 as u32
+    }) == doom
     {
         if W_CheckNumForName(g, "E4M1") > 0 {
             g.doomstat.gamemode = retail;
@@ -466,32 +466,32 @@ fn InitGameVersion(g: &mut GameState) {
                 I_Error(g, &::std::format!("Unknown game version '{}'", arg));
             }
         }
-    } else if g.doomstat.gamemission == pack_chex as i32 as u32 {
+    } else if g.doomstat.gamemission == pack_chex {
         g.doomstat.gameversion = exe_chex;
-    } else if g.doomstat.gamemission == pack_hacx as i32 as u32 {
+    } else if g.doomstat.gamemission == pack_hacx {
         g.doomstat.gameversion = exe_hacx;
-    } else if g.doomstat.gamemode == shareware as i32 as u32
-        || g.doomstat.gamemode == registered as i32 as u32
+    } else if g.doomstat.gamemode == shareware
+        || g.doomstat.gamemode == registered
     {
         g.doomstat.gameversion = exe_doom_1_9;
-    } else if g.doomstat.gamemode == retail as i32 as u32 {
+    } else if g.doomstat.gamemode == retail {
         g.doomstat.gameversion = exe_ultimate;
-    } else if g.doomstat.gamemode == commercial as i32 as u32 {
-        if g.doomstat.gamemission == doom2 as i32 as u32 {
+    } else if g.doomstat.gamemode == commercial {
+        if g.doomstat.gamemission == doom2 {
             g.doomstat.gameversion = exe_doom_1_9;
         } else {
             g.doomstat.gameversion = exe_final;
         }
     }
-    if g.doomstat.gameversion < exe_ultimate as i32 as u32
-        && g.doomstat.gamemode == retail as i32 as u32
+    if g.doomstat.gameversion < exe_ultimate
+        && g.doomstat.gamemode == retail
     {
         g.doomstat.gamemode = registered;
     }
-    if g.doomstat.gameversion < exe_final as i32 as u32
-        && g.doomstat.gamemode == commercial as i32 as u32
-        && (g.doomstat.gamemission == pack_tnt as i32 as u32
-            || g.doomstat.gamemission == pack_plut as i32 as u32)
+    if g.doomstat.gameversion < exe_final
+        && g.doomstat.gamemode == commercial
+        && (g.doomstat.gamemission == pack_tnt
+            || g.doomstat.gamemission == pack_plut)
     {
         g.doomstat.gamemission = doom2;
     }
@@ -620,13 +620,13 @@ pub fn D_DoomMain(g: &mut GameState) {
             "cybra1", "spida1d1",
         ];
         let mut i: i32;
-        if g.doomstat.gamemode == shareware as i32 as u32 {
+        if g.doomstat.gamemode == shareware {
             I_Error(
                 g,
                 "\nYou cannot -file with the shareware version. Register!",
             );
         }
-        if g.doomstat.gamemode == registered as i32 as u32 {
+        if g.doomstat.gamemode == registered {
             i = 0;
             while i < 23 {
                 if W_CheckNumForName(g, name[i as usize]) < 0 {
@@ -678,7 +678,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     }
     p = M_CheckParmWithArgs(g, "-warp", 1);
     if p != 0 {
-        if g.doomstat.gamemode == commercial as i32 as u32 {
+        if g.doomstat.gamemode == commercial {
             g.d_main.startmap = crate::cstr::atoi_str(&g.m_argv.args[(p + 1) as usize]);
         } else {
             g.d_main.startepisode = g.m_argv.first_byte(p + 1) - '0' as i32;
@@ -722,7 +722,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     HU_Init(g);
     println!("ST_Init: Init status bar.");
     ST_Init(g);
-    if g.doomstat.gamemode == commercial as i32 as u32 && W_CheckNumForName(g, "map01") < 0 {
+    if g.doomstat.gamemode == commercial && W_CheckNumForName(g, "map01") < 0 {
         g.d_main.storedemo = true;
     }
     if M_CheckParmWithArgs(g, "-statdump", 1) != 0 {

@@ -53,31 +53,31 @@ pub fn HU_Start(g: &mut GameState) {
         167 - font_h,
         HU_FONTSTART,
     );
-    match if g.doomstat.gamemission == pack_chex as i32 as u32 {
-        doom as i32 as u32
-    } else if g.doomstat.gamemission == pack_hacx as i32 as u32 {
-        doom2 as i32 as u32
+    match if g.doomstat.gamemission == pack_chex {
+        doom
+    } else if g.doomstat.gamemission == pack_hacx {
+        doom2
     } else {
         g.doomstat.gamemission
     } {
-        0 => {
+        doom => {
             s = g.hu_stuff.mapnames
                 [((g.g_game.gameepisode - 1) * 9 + g.g_game.gamemap - 1) as usize];
         }
-        1 => {
+        doom2 => {
             s = g.hu_stuff.mapnames_commercial[(g.g_game.gamemap - 1) as usize];
         }
-        3 => {
+        pack_plut => {
             s = g.hu_stuff.mapnames_commercial[(g.g_game.gamemap - 1 + 32) as usize];
         }
-        2 => {
+        pack_tnt => {
             s = g.hu_stuff.mapnames_commercial[(g.g_game.gamemap - 1 + 64) as usize];
         }
         _ => {
             s = "Unknown level";
         }
     }
-    if g.doomstat.gameversion == exe_chex as i32 as u32 {
+    if g.doomstat.gameversion == exe_chex {
         s = g.hu_stuff.mapnames[(g.g_game.gamemap - 1) as usize];
     }
     for b in s.bytes() {
@@ -183,7 +183,7 @@ pub fn HU_Ticker(g: &mut GameState) {
                             g.hu_stuff.message_nottobefuckedwith = true;
                             g.hu_stuff.message_on = true;
                             g.hu_stuff.message_counter = HU_MSGTIMEOUT;
-                            if g.doomstat.gamemode == commercial as i32 as u32 {
+                            if g.doomstat.gamemode == commercial {
                                 S_StartSoundNoOrigin(g, sfx_radio as i32);
                             } else {
                                 S_StartSoundNoOrigin(g, sfx_tink as i32);
