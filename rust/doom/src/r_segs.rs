@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::SegRef;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedMul};
