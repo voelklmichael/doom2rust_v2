@@ -1090,23 +1090,23 @@ fn IsNullKey(mut key: ::core::ffi::c_int) -> boolean {
         as ::core::ffi::c_int as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn M_Responder(g: &mut GameState, mut ev: *mut event_t) -> boolean {
+pub unsafe extern "C" fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     let mut ch: ::core::ffi::c_int = 0;
     let mut key: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
     if g.g_game.testcontrols != 0 {
-        if (*ev).type_0 as ::core::ffi::c_uint
+        if ev.type_0 as ::core::ffi::c_uint
             == ev_quit as ::core::ffi::c_int as ::core::ffi::c_uint
-            || (*ev).type_0 as ::core::ffi::c_uint
+            || ev.type_0 as ::core::ffi::c_uint
                 == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
-                && ((*ev).data1 == g.m_controls.key_menu_activate || (*ev).data1 == g.m_controls.key_menu_quit)
+                && (ev.data1 == g.m_controls.key_menu_activate || ev.data1 == g.m_controls.key_menu_quit)
         {
             I_Quit(g);
             return true_0 as boolean;
         }
         return false_0 as boolean;
     }
-    if (*ev).type_0 as ::core::ffi::c_uint == ev_quit as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if ev.type_0 as ::core::ffi::c_uint == ev_quit as ::core::ffi::c_int as ::core::ffi::c_uint {
         if g.m_menu.menuactive != 0
             && g.m_menu.messageToPrint != 0
             && g.m_menu.messageRoutine
@@ -1121,43 +1121,43 @@ pub unsafe extern "C" fn M_Responder(g: &mut GameState, mut ev: *mut event_t) ->
     }
     ch = 0 as ::core::ffi::c_int;
     key = -(1 as ::core::ffi::c_int);
-    if (*ev).type_0 as ::core::ffi::c_uint
+    if ev.type_0 as ::core::ffi::c_uint
         == ev_joystick as ::core::ffi::c_int as ::core::ffi::c_uint
         && g.m_menu.joywait < I_GetTime(g)
     {
-        if (*ev).data3 < 0 as ::core::ffi::c_int {
+        if ev.data3 < 0 as ::core::ffi::c_int {
             key = g.m_controls.key_menu_up;
             g.m_menu.joywait = I_GetTime(g) + 5 as ::core::ffi::c_int;
-        } else if (*ev).data3 > 0 as ::core::ffi::c_int {
+        } else if ev.data3 > 0 as ::core::ffi::c_int {
             key = g.m_controls.key_menu_down;
             g.m_menu.joywait = I_GetTime(g) + 5 as ::core::ffi::c_int;
         }
-        if (*ev).data2 < 0 as ::core::ffi::c_int {
+        if ev.data2 < 0 as ::core::ffi::c_int {
             key = g.m_controls.key_menu_left;
             g.m_menu.joywait = I_GetTime(g) + 2 as ::core::ffi::c_int;
-        } else if (*ev).data2 > 0 as ::core::ffi::c_int {
+        } else if ev.data2 > 0 as ::core::ffi::c_int {
             key = g.m_controls.key_menu_right;
             g.m_menu.joywait = I_GetTime(g) + 2 as ::core::ffi::c_int;
         }
-        if (*ev).data1 & 1 as ::core::ffi::c_int != 0 {
+        if ev.data1 & 1 as ::core::ffi::c_int != 0 {
             key = g.m_controls.key_menu_forward;
             g.m_menu.joywait = I_GetTime(g) + 5 as ::core::ffi::c_int;
         }
-        if (*ev).data1 & 2 as ::core::ffi::c_int != 0 {
+        if ev.data1 & 2 as ::core::ffi::c_int != 0 {
             key = g.m_controls.key_menu_back;
             g.m_menu.joywait = I_GetTime(g) + 5 as ::core::ffi::c_int;
         }
         if g.m_controls.joybmenu >= 0 as ::core::ffi::c_int
-            && (*ev).data1 & (1 as ::core::ffi::c_int) << g.m_controls.joybmenu != 0 as ::core::ffi::c_int
+            && ev.data1 & (1 as ::core::ffi::c_int) << g.m_controls.joybmenu != 0 as ::core::ffi::c_int
         {
             key = g.m_controls.key_menu_activate;
             g.m_menu.joywait = I_GetTime(g) + 5 as ::core::ffi::c_int;
         }
-    } else if (*ev).type_0 as ::core::ffi::c_uint
+    } else if ev.type_0 as ::core::ffi::c_uint
         == ev_mouse as ::core::ffi::c_int as ::core::ffi::c_uint
         && g.m_menu.mousewait < I_GetTime(g)
     {
-        g.m_menu.mousey += (*ev).data3;
+        g.m_menu.mousey += ev.data3;
         if g.m_menu.mousey < g.m_menu.lasty - 30 as ::core::ffi::c_int {
             key = g.m_controls.key_menu_down;
             g.m_menu.mousewait = I_GetTime(g) + 5 as ::core::ffi::c_int;
@@ -1169,7 +1169,7 @@ pub unsafe extern "C" fn M_Responder(g: &mut GameState, mut ev: *mut event_t) ->
             g.m_menu.lasty += 30 as ::core::ffi::c_int;
             g.m_menu.mousey = g.m_menu.lasty;
         }
-        g.m_menu.mousex += (*ev).data2;
+        g.m_menu.mousex += ev.data2;
         if g.m_menu.mousex < g.m_menu.lastx - 30 as ::core::ffi::c_int {
             key = g.m_controls.key_menu_left;
             g.m_menu.mousewait = I_GetTime(g) + 5 as ::core::ffi::c_int;
@@ -1181,19 +1181,19 @@ pub unsafe extern "C" fn M_Responder(g: &mut GameState, mut ev: *mut event_t) ->
             g.m_menu.lastx += 30 as ::core::ffi::c_int;
             g.m_menu.mousex = g.m_menu.lastx;
         }
-        if (*ev).data1 & 1 as ::core::ffi::c_int != 0 {
+        if ev.data1 & 1 as ::core::ffi::c_int != 0 {
             key = g.m_controls.key_menu_forward;
             g.m_menu.mousewait = I_GetTime(g) + 15 as ::core::ffi::c_int;
         }
-        if (*ev).data1 & 2 as ::core::ffi::c_int != 0 {
+        if ev.data1 & 2 as ::core::ffi::c_int != 0 {
             key = g.m_controls.key_menu_back;
             g.m_menu.mousewait = I_GetTime(g) + 15 as ::core::ffi::c_int;
         }
-    } else if (*ev).type_0 as ::core::ffi::c_uint
+    } else if ev.type_0 as ::core::ffi::c_uint
         == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        key = (*ev).data1;
-        ch = (*ev).data2;
+        key = ev.data1;
+        ch = ev.data2;
     }
     if key == -(1 as ::core::ffi::c_int) {
         return false_0 as boolean;

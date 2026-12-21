@@ -133,19 +133,15 @@ fn load_pending(g: &mut GameState) {
         return;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn DG_GetKey(g: &mut GameState, 
-    mut pressed: *mut ::core::ffi::c_int,
-    mut key: *mut ::core::ffi::c_uchar,
-) -> ::core::ffi::c_int {
-    let mut now_tic: ::core::ffi::c_long = D_GetMakeTic(g) as ::core::ffi::c_long;
+/// Next pending key event `(pressed, key)` that is due, if any.
+pub fn DG_GetKey(g: &mut GameState) -> Option<(::core::ffi::c_int, ::core::ffi::c_uchar)> {
+    let now_tic: ::core::ffi::c_long = D_GetMakeTic(g) as ::core::ffi::c_long;
     if g.doomgeneric_headless.s_have_pending == 0 || g.doomgeneric_headless.s_pending_tic > now_tic {
-        return 0 as ::core::ffi::c_int;
+        return None;
     }
-    *pressed = g.doomgeneric_headless.s_pending_pressed;
-    *key = g.doomgeneric_headless.s_pending_key;
+    let r = (g.doomgeneric_headless.s_pending_pressed, g.doomgeneric_headless.s_pending_key);
     load_pending(g);
-    return 1 as ::core::ffi::c_int;
+    Some(r)
 }
 pub fn DG_SetWindowTitle(_title: &str) {}
 fn dump_screen(g: &mut GameState, path: &::std::path::Path) {

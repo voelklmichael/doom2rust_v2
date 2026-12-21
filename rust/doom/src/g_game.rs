@@ -437,11 +437,11 @@ unsafe extern "C" fn SetMouseButtons(g: &mut GameState, mut buttons_mask: ::core
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn G_Responder(g: &mut GameState, mut ev: *mut event_t) -> boolean {
+pub unsafe extern "C" fn G_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
-        && (*ev).type_0 as ::core::ffi::c_uint
+        && ev.type_0 as ::core::ffi::c_uint
             == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
-        && (*ev).data1 == g.m_controls.key_spy
+        && ev.data1 == g.m_controls.key_spy
         && (g.g_game.singledemo != 0 || g.g_game.deathmatch == 0)
     {
         loop {
@@ -461,14 +461,14 @@ pub unsafe extern "C" fn G_Responder(g: &mut GameState, mut ev: *mut event_t) ->
             || g.g_game.gamestate as ::core::ffi::c_uint
                 == GS_DEMOSCREEN as ::core::ffi::c_int as ::core::ffi::c_uint)
     {
-        if (*ev).type_0 as ::core::ffi::c_uint
+        if ev.type_0 as ::core::ffi::c_uint
             == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
-            || (*ev).type_0 as ::core::ffi::c_uint
+            || ev.type_0 as ::core::ffi::c_uint
                 == ev_mouse as ::core::ffi::c_int as ::core::ffi::c_uint
-                && (*ev).data1 != 0
-            || (*ev).type_0 as ::core::ffi::c_uint
+                && ev.data1 != 0
+            || ev.type_0 as ::core::ffi::c_uint
                 == ev_joystick as ::core::ffi::c_int as ::core::ffi::c_uint
-                && (*ev).data1 != 0
+                && ev.data1 != 0
         {
             M_StartControlPanel(g);
             return true_0 as boolean;
@@ -492,50 +492,50 @@ pub unsafe extern "C" fn G_Responder(g: &mut GameState, mut ev: *mut event_t) ->
         }
     }
     if g.g_game.testcontrols != 0
-        && (*ev).type_0 as ::core::ffi::c_uint
+        && ev.type_0 as ::core::ffi::c_uint
             == ev_mouse as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        g.g_game.testcontrols_mousespeed = ((*ev).data2).wrapping_abs();
+        g.g_game.testcontrols_mousespeed = (ev.data2).wrapping_abs();
     }
-    if (*ev).type_0 as ::core::ffi::c_uint
+    if ev.type_0 as ::core::ffi::c_uint
         == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
-        && (*ev).data1 == g.m_controls.key_prevweapon
+        && ev.data1 == g.m_controls.key_prevweapon
     {
         g.g_game.next_weapon = -(1 as ::core::ffi::c_int);
-    } else if (*ev).type_0 as ::core::ffi::c_uint
+    } else if ev.type_0 as ::core::ffi::c_uint
         == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
-        && (*ev).data1 == g.m_controls.key_nextweapon
+        && ev.data1 == g.m_controls.key_nextweapon
     {
         g.g_game.next_weapon = 1 as ::core::ffi::c_int;
     }
-    match (*ev).type_0 as ::core::ffi::c_uint {
+    match ev.type_0 as ::core::ffi::c_uint {
         0 => {
-            if (*ev).data1 == g.m_controls.key_pause {
+            if ev.data1 == g.m_controls.key_pause {
                 g.g_game.sendpause = true_0 as boolean;
-            } else if (*ev).data1 < NUMKEYS {
-                g.g_game.gamekeydown[(*ev).data1 as usize] = true_0 as boolean;
+            } else if ev.data1 < NUMKEYS {
+                g.g_game.gamekeydown[ev.data1 as usize] = true_0 as boolean;
             }
             return true_0 as boolean;
         }
         1 => {
-            if (*ev).data1 < NUMKEYS {
-                g.g_game.gamekeydown[(*ev).data1 as usize] = false_0 as boolean;
+            if ev.data1 < NUMKEYS {
+                g.g_game.gamekeydown[ev.data1 as usize] = false_0 as boolean;
             }
             return false_0 as boolean;
         }
         2 => {
-            SetMouseButtons(g, (*ev).data1 as ::core::ffi::c_uint);
-            g.g_game.mousex = (*ev).data2 * (g.m_menu.mouseSensitivity + 5 as ::core::ffi::c_int)
+            SetMouseButtons(g, ev.data1 as ::core::ffi::c_uint);
+            g.g_game.mousex = ev.data2 * (g.m_menu.mouseSensitivity + 5 as ::core::ffi::c_int)
                 / 10 as ::core::ffi::c_int;
-            g.g_game.mousey = (*ev).data3 * (g.m_menu.mouseSensitivity + 5 as ::core::ffi::c_int)
+            g.g_game.mousey = ev.data3 * (g.m_menu.mouseSensitivity + 5 as ::core::ffi::c_int)
                 / 10 as ::core::ffi::c_int;
             return true_0 as boolean;
         }
         3 => {
-            SetJoyButtons(g, (*ev).data1 as ::core::ffi::c_uint);
-            g.g_game.joyxmove = (*ev).data2;
-            g.g_game.joyymove = (*ev).data3;
-            g.g_game.joystrafemove = (*ev).data4;
+            SetJoyButtons(g, ev.data1 as ::core::ffi::c_uint);
+            g.g_game.joyxmove = ev.data2;
+            g.g_game.joyymove = ev.data3;
+            g.g_game.joystrafemove = ev.data4;
             return true_0 as boolean;
         }
         _ => {}
@@ -1044,7 +1044,7 @@ pub unsafe extern "C" fn G_DoCompleted(g: &mut GameState) {
     g.g_game.gamestate = GS_INTERMISSION;
     g.g_game.viewactive = false_0 as boolean;
     g.am_map.automapactive = false_0 as boolean;
-    StatCopy(g.alias(), &raw mut g.g_game.wminfo);
+    StatCopy(g);
     WI_Start(g.alias(), &raw mut g.g_game.wminfo);
 }
 #[no_mangle]

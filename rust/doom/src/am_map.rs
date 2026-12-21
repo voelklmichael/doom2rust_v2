@@ -151,7 +151,7 @@ pub fn AM_changeWindowLoc(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn AM_initVariables(g: &mut GameState) {
     let mut pnum: ::core::ffi::c_int = 0;
-    let mut st_notify: event_t = event_t {
+    let st_notify: event_t = event_t {
         type_0: ev_keyup,
         data1: AM_MSGENTERED,
         data2: 0 as ::core::ffi::c_int,
@@ -193,7 +193,7 @@ pub unsafe extern "C" fn AM_initVariables(g: &mut GameState) {
     g.am_map.old_m_y = g.am_map.m_y;
     g.am_map.old_m_w = g.am_map.m_w;
     g.am_map.old_m_h = g.am_map.m_h;
-    ST_Responder(g, &raw mut st_notify);
+    ST_Responder(g, &st_notify);
 }
 #[no_mangle]
 pub unsafe extern "C" fn AM_loadPics(g: &mut GameState) {
@@ -244,7 +244,7 @@ pub unsafe extern "C" fn AM_LevelInit(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn AM_Stop(g: &mut GameState) {
-    let mut st_notify: event_t = event_t {
+    let st_notify: event_t = event_t {
         type_0: ev_keydown,
         data1: ev_keyup as ::core::ffi::c_int,
         data2: AM_MSGEXITED,
@@ -253,7 +253,7 @@ pub unsafe extern "C" fn AM_Stop(g: &mut GameState) {
     };
     AM_unloadPics(g);
     g.am_map.automapactive = false_0 as boolean;
-    ST_Responder(g, &raw mut st_notify);
+    ST_Responder(g, &st_notify);
     g.am_map.stopped = true_0 as boolean;
 }
 #[no_mangle]
@@ -281,24 +281,24 @@ pub fn AM_maxOutWindowScale(g: &mut GameState) {
     AM_activateNewScale(g);
 }
 #[no_mangle]
-pub unsafe extern "C" fn AM_Responder(g: &mut GameState, mut ev: *mut event_t) -> boolean {
+pub unsafe extern "C" fn AM_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     let mut rc: ::core::ffi::c_int = 0;
     let mut key: ::core::ffi::c_int = 0;
     rc = false_0;
     if g.am_map.automapactive == 0 {
-        if (*ev).type_0 as ::core::ffi::c_uint
+        if ev.type_0 as ::core::ffi::c_uint
             == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
-            && (*ev).data1 == g.m_controls.key_map_toggle
+            && ev.data1 == g.m_controls.key_map_toggle
         {
             AM_Start(g);
             g.g_game.viewactive = false_0 as boolean;
             rc = true_0;
         }
-    } else if (*ev).type_0 as ::core::ffi::c_uint
+    } else if ev.type_0 as ::core::ffi::c_uint
         == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         rc = true_0;
-        key = (*ev).data1;
+        key = ev.data1;
         if key == g.m_controls.key_map_east {
             if g.am_map.followplayer == 0 {
                 g.am_map.m_paninc.x = FixedMul((4 as fixed_t) << 16 as ::core::ffi::c_int, g.am_map.scale_ftom);
@@ -367,16 +367,16 @@ pub unsafe extern "C" fn AM_Responder(g: &mut GameState, mut ev: *mut event_t) -
             rc = false_0;
         }
         if g.g_game.deathmatch == 0
-            && cht_CheckCheat(&mut g.am_map.cheat_amap, (*ev).data2 as ::core::ffi::c_char) != 0
+            && cht_CheckCheat(&mut g.am_map.cheat_amap, ev.data2 as ::core::ffi::c_char) != 0
         {
             rc = false_0;
             g.am_map.cheating = (g.am_map.cheating + 1 as ::core::ffi::c_int) % 3 as ::core::ffi::c_int;
         }
-    } else if (*ev).type_0 as ::core::ffi::c_uint
+    } else if ev.type_0 as ::core::ffi::c_uint
         == ev_keyup as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         rc = false_0;
-        key = (*ev).data1;
+        key = ev.data1;
         if key == g.m_controls.key_map_east {
             if g.am_map.followplayer == 0 {
                 g.am_map.m_paninc.x = 0 as ::core::ffi::c_int as fixed_t;

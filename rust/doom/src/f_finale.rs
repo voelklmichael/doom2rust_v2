@@ -82,7 +82,7 @@ pub unsafe extern "C" fn F_StartFinale(g: &mut GameState) {
     g.f_finale.finalecount = 0 as ::core::ffi::c_uint;
 }
 #[no_mangle]
-pub unsafe extern "C" fn F_Responder(g: &mut GameState, mut event: *mut event_t) -> boolean {
+pub unsafe extern "C" fn F_Responder(g: &mut GameState, event: &event_t) -> boolean {
     if g.f_finale.finalestage as ::core::ffi::c_uint
         == F_STAGE_CAST as ::core::ffi::c_int as ::core::ffi::c_uint
     {
@@ -409,8 +409,8 @@ pub unsafe extern "C" fn F_CastTicker(g: &mut GameState) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn F_CastResponder(g: &mut GameState, mut ev: *mut event_t) -> boolean {
-    if (*ev).type_0 as ::core::ffi::c_uint
+pub unsafe extern "C" fn F_CastResponder(g: &mut GameState, ev: &event_t) -> boolean {
+    if ev.type_0 as ::core::ffi::c_uint
         != ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         return false_0 as boolean;
