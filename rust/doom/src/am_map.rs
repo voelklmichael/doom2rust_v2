@@ -717,10 +717,10 @@ pub unsafe fn AM_drawWalls(g: &mut GameState) {
     };
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numlines {
-        l.a.x = (*(*g.p_setup.lines.offset(i as isize)).v1).x;
-        l.a.y = (*(*g.p_setup.lines.offset(i as isize)).v1).y;
-        l.b.x = (*(*g.p_setup.lines.offset(i as isize)).v2).x;
-        l.b.y = (*(*g.p_setup.lines.offset(i as isize)).v2).y;
+        l.a.x = (*(*g.p_setup.lines.offset(i as isize)).v1.ptr(&g.p_setup)).x;
+        l.a.y = (*(*g.p_setup.lines.offset(i as isize)).v1.ptr(&g.p_setup)).y;
+        l.b.x = (*(*g.p_setup.lines.offset(i as isize)).v2.ptr(&g.p_setup)).x;
+        l.b.y = (*(*g.p_setup.lines.offset(i as isize)).v2.ptr(&g.p_setup)).y;
         if g.am_map.cheating != 0 || (*g.p_setup.lines.offset(i as isize)).flags as ::core::ffi::c_int & ML_MAPPED != 0
         {
             if !((*g.p_setup.lines.offset(i as isize)).flags as ::core::ffi::c_int & LINE_NEVERSEE != 0

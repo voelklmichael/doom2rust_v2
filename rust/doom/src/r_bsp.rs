@@ -126,8 +126,8 @@ pub unsafe fn R_AddLine(g: &mut GameState, mut line: *mut seg_t) {
     let mut span: angle_t = 0;
     let mut tspan: angle_t = 0;
     g.r_bsp.curline = line;
-    angle1 = R_PointToAngle(g, (*(*line).v1).x, (*(*line).v1).y);
-    angle2 = R_PointToAngle(g, (*(*line).v2).x, (*(*line).v2).y);
+    angle1 = R_PointToAngle(g, (*(*line).v1.ptr(&g.p_setup)).x, (*(*line).v1.ptr(&g.p_setup)).y);
+    angle2 = R_PointToAngle(g, (*(*line).v2.ptr(&g.p_setup)).x, (*(*line).v2.ptr(&g.p_setup)).y);
     span = angle1.wrapping_sub(angle2);
     if span >= ANG180 {
         return;
@@ -172,7 +172,7 @@ pub unsafe fn R_AddLine(g: &mut GameState, mut line: *mut seg_t) {
                         == (*g.r_bsp.frontsector).floorpic as ::core::ffi::c_int
                     && (*g.r_bsp.backsector).lightlevel as ::core::ffi::c_int
                         == (*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int
-                    && (*(*g.r_bsp.curline).sidedef).midtexture as ::core::ffi::c_int
+                    && (*(*g.r_bsp.curline).sidedef.ptr(&g.p_setup)).midtexture as ::core::ffi::c_int
                         == 0 as ::core::ffi::c_int
                 {
                     return;

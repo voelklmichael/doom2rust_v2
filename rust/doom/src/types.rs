@@ -71,7 +71,7 @@ pub struct thinker_s {
 }
 pub type thinker_t = thinker_s;
 pub use crate::src::p_tick::{MobjRef, SpecialRef};
-pub use crate::src::p_setup::SectorRef;
+pub use crate::src::p_setup::{SectorRef, VertexRef, LineRef, SideRef, SubsectorRef};
 #[derive(Copy, Clone)]
 #[repr(C, packed)]
 pub struct mapthing_t {
@@ -1279,7 +1279,7 @@ pub struct mobj_s {
     pub frame: ::core::ffi::c_int,
     pub bnext: MobjRef,
     pub bprev: MobjRef,
-    pub subsector: *mut subsector_s,
+    pub subsector: SubsectorRef,
     pub floorz: fixed_t,
     pub ceilingz: fixed_t,
     pub radius: fixed_t,
@@ -1462,8 +1462,8 @@ pub struct sector_t {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct line_s {
-    pub v1: *mut vertex_t,
-    pub v2: *mut vertex_t,
+    pub v1: VertexRef,
+    pub v2: VertexRef,
     pub dx: fixed_t,
     pub dy: fixed_t,
     pub flags: ::core::ffi::c_short,
@@ -2747,12 +2747,12 @@ pub struct mapnode_t {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct seg_t {
-    pub v1: *mut vertex_t,
-    pub v2: *mut vertex_t,
+    pub v1: VertexRef,
+    pub v2: VertexRef,
     pub offset: fixed_t,
     pub angle: angle_t,
-    pub sidedef: *mut side_t,
-    pub linedef: *mut line_t,
+    pub sidedef: SideRef,
+    pub linedef: LineRef,
     pub frontsector: crate::src::p_setup::SectorRef,
     pub backsector: crate::src::p_setup::SectorRef,
 }

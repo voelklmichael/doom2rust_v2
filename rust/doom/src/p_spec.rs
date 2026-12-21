@@ -678,7 +678,7 @@ pub unsafe extern "C" fn P_ShootSpecialLine(g: &mut GameState, mut thing: *mut m
 #[no_mangle]
 pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: *mut player_t) {
     let mut sector: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
-    sector = (*(*(*player).mo.ptr(&g.p_tick)).subsector).sector.ptr(&g.p_setup);
+    sector = (*(*(*player).mo.ptr(&g.p_tick)).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup);
     if (*(*player).mo.ptr(&g.p_tick)).z != (*sector).floorheight {
         return;
     }

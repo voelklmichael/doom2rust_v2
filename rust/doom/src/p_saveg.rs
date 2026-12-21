@@ -143,7 +143,8 @@ unsafe extern "C" fn saveg_read_mobj_t(g: &mut GameState, mut str: *mut mobj_t) 
     (*str).bnext = MobjRef::NONE;
     saveg_readp(g);
     (*str).bprev = MobjRef::NONE;
-    (*str).subsector = saveg_readp(g) as *mut subsector_s;
+    saveg_readp(g);
+    (*str).subsector = SubsectorRef::NONE;
     (*str).floorz = saveg_read32(g) as fixed_t;
     (*str).ceilingz = saveg_read32(g) as fixed_t;
     (*str).radius = saveg_read32(g) as fixed_t;
@@ -192,7 +193,7 @@ unsafe extern "C" fn saveg_write_mobj_t(g: &mut GameState, mut str: *mut mobj_t)
     saveg_write32(g, (*str).frame);
     saveg_writep(g, (*str).bnext.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
     saveg_writep(g, (*str).bprev.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
-    saveg_writep(g, (*str).subsector as *mut ::core::ffi::c_void);
+    saveg_writep(g, (*str).subsector.ptr(&g.p_setup) as *mut ::core::ffi::c_void);
     saveg_write32(g, (*str).floorz as ::core::ffi::c_int);
     saveg_write32(g, (*str).ceilingz as ::core::ffi::c_int);
     saveg_write32(g, (*str).radius as ::core::ffi::c_int);
@@ -810,8 +811,8 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
                 (*mobj).info = (&raw mut g.info.mobjinfo as *mut mobjinfo_t)
                     .offset((*mobj).type_0 as isize)
                     as *mut mobjinfo_t;
-                (*mobj).floorz = (*(*(*mobj).subsector).sector.ptr(&g.p_setup)).floorheight;
-                (*mobj).ceilingz = (*(*(*mobj).subsector).sector.ptr(&g.p_setup)).ceilingheight;
+                (*mobj).floorz = (*(*(*mobj).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).floorheight;
+                (*mobj).ceilingz = (*(*(*mobj).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).ceilingheight;
                 P_AddThinker(g, &raw mut (*mobj).thinker);
             }
             _ => {
