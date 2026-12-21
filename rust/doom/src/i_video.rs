@@ -4,7 +4,6 @@ use crate::src::doomgeneric_headless::{DG_DrawFrame, DG_SetWindowTitle};
 use crate::src::i_input::{I_GetEvent};
 use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs};
-use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::GameState;
 impl color {
     pub fn b(&self) -> uint32_t {

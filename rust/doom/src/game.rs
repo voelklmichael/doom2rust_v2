@@ -63,7 +63,6 @@ use crate::src::g_game::GGameState;
 use crate::src::p_setup::PSetupState;
 use crate::src::s_sound::SSoundState;
 use crate::src::w_wad::WWadState;
-use crate::src::z_zone::ZZoneState;
 use crate::src::i_system::ISystemState;
 
 pub struct GameState {
@@ -130,13 +129,12 @@ pub struct GameState {
     pub p_setup: PSetupState,
     pub s_sound: SSoundState,
     pub w_wad: WWadState,
-    pub z_zone: ZZoneState,
     pub i_system: ISystemState,
 }
 impl GameState {
     /// The one game state, created at program start. It is leaked (never moved or freed):
     /// some fields hold pointers into other fields, set up by the `*_static_init` functions.
-    pub unsafe fn new_leaked() -> &'static mut GameState {
+    pub fn new_leaked() -> &'static mut GameState {
         let g: &'static mut GameState = Box::leak(Box::new(GameState::new()));
         crate::src::am_map::am_map_static_init(g);
         crate::src::sounds::sounds_static_init(g);
@@ -211,7 +209,6 @@ impl GameState {
             p_setup: PSetupState::new(),
             s_sound: SSoundState::new(),
             w_wad: WWadState::new(),
-            z_zone: ZZoneState::new(),
             i_system: ISystemState::new(),
         }
     }

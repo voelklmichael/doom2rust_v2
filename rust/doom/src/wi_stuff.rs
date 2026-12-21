@@ -6,7 +6,6 @@ use crate::src::m_random::{M_Random};
 use crate::src::s_sound::{S_ChangeMusic, S_StartSound, S_StartSoundNoOrigin};
 use crate::src::v_video::{V_DrawPatch};
 use crate::src::w_wad::{W_CacheLumpName, W_CheckNumForName, W_ReleaseLumpName};
-use crate::src::z_zone::{Z_Malloc};
 use crate::types::{
     ANIM_ALWAYS,
     ANIM_LEVEL,
