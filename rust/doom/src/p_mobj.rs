@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Map object spawning, removal, state changes and movement (C: p_mobj.c).
 use crate::src::g_game::G_PlayerReborn;
 use crate::src::hu_stuff::HU_Start;

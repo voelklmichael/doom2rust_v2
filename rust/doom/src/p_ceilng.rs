@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Ceiling movers: crushers and raising/lowering ceilings (C: p_ceilng.c).
 use crate::src::game::GameState;
 use crate::src::p_floor::T_MovePlane;

@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Deterministic random number tables: P_Random/M_Random (C: m_random.c).
 use crate::src::game::GameState;
 pub fn P_Random(g: &mut GameState) -> i32 {

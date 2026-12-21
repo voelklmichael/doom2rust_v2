@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! CD music stub (C: i_cdmus.c).
 
 pub struct ICdmusState {

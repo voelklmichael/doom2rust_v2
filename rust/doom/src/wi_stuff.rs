@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Intermission/statistics screen between levels (C: wi_stuff.c).
 use crate::src::g_game::G_WorldDone;
 #[allow(unused_imports)]

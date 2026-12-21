@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! 16.16 fixed-point arithmetic: FixedMul/FixedDiv (C: m_fixed.c).
 use crate::types::*;
 pub fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t {

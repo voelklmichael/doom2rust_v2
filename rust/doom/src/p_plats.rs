@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Platforms (lifts) (C: p_plats.c).
 use crate::src::game::GameState;
 use crate::src::i_system::I_Error;

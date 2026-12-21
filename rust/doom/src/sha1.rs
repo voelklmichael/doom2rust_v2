@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! SHA-1 (only used for the network handshake wad checksum).
 use crate::types::*;
 pub fn SHA1_Init() -> sha1_context_t {

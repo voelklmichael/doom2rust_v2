@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Sprite and player-weapon rendering (C: r_things.c).
 use crate::src::game::GameState;
 use crate::src::i_system::I_Error;

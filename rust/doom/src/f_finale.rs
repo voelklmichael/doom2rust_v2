@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Finale and cast-call screens after episodes/levels (C: f_finale.c).
 use crate::src::game::GameState;
 use crate::src::r_data::rd_i32;

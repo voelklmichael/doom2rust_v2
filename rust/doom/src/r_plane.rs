@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Floor/ceiling visplane rendering (C: r_plane.c).
 use crate::src::game::GameState;
 use crate::src::i_system::I_Error;

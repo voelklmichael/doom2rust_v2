@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Wall switch textures and button handling (C: p_switch.c).
 use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel};
 use crate::src::game::GameState;

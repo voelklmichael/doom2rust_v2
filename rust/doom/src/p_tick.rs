@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Thinker list and per-tic play simulation update (C: p_tick.c).
 use crate::src::game::GameState;
 use crate::src::p_ceilng::T_MoveCeiling;

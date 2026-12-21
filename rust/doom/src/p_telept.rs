@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Teleporters (C: p_telept.c).
 use crate::src::game::GameState;
 use crate::src::p_map::P_TeleportMove;

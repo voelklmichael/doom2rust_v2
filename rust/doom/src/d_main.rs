@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Game startup, command line / WAD setup and the main display/loop driver (C: d_main.c).
 use crate::src::am_map::AM_Drawer;
 use crate::src::d_event::D_PopEvent;

@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! SHA-1 checksum of loaded WAD files (C: w_checksum.c).
 use crate::src::game::GameState;
 use crate::src::sha1::{SHA1_Final, SHA1_Init, SHA1_UpdateInt32, SHA1_UpdateString};

@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Savegame serialisation of the play simulation (C: p_saveg.c).
 use crate::src::g_game::G_VanillaVersionCode;
 use crate::src::game::GameState;

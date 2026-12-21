@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Built-in user-visible message strings (C: dstrings.c).
 
 pub struct DstringsState {

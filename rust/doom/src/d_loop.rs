@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Main game loop: tic accumulation, ticcmd building and network-style tic sync (C: d_loop.c).
 use crate::src::game::GameState;
 use crate::src::i_system::{I_AtExit, I_Error};

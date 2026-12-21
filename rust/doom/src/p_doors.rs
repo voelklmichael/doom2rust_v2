@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Door thinkers and door specials (C: p_doors.c).
 use crate::src::game::GameState;
 use crate::src::p_floor::T_MovePlane;

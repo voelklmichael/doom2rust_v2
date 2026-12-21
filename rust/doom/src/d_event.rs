@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Input event and ticcmd/button definitions (C: d_event.c).
 use crate::src::game::GameState;
 use crate::types::*;

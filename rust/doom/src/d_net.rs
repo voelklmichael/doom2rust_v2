@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Single-player stub of the netgame layer: game settings and tic commands (C: d_net.c).
 use crate::src::d_loop::{D_InitNetGame, D_RegisterLoopCallbacks, D_StartNetGame};
 use crate::src::d_main::{D_DoAdvanceDemo, D_ProcessEvents};

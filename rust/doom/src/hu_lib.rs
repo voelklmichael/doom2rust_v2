@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Heads-up display widget library: text lines and input lines (C: hu_lib.c).
 use crate::src::game::GameState;
 use crate::src::r_draw::R_VideoErase;

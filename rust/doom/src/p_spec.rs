@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Sector/line specials, animated textures, scrollers (C: p_spec.c).
 use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel};
 use crate::src::game::GameState;

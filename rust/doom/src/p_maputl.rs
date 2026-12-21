@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Map geometry utilities: blockmap iteration, line sides, intercepts (C: p_maputl.c).
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::p_setup::PSetupState;

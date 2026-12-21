@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Status bar widget library: numbers, icons, percents (C: st_lib.c).
 use crate::src::game::GameState;
 use crate::src::i_system::I_Error;

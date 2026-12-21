@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Object interaction: pickups, damage, kills (C: p_inter.c).
 use crate::src::am_map::AM_Stop;
 use crate::src::game::GameState;

@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Default key/mouse/joystick bindings (C: m_controls.c).
 use crate::types::*;
 

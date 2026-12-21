@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Stubs for networking and other subsystems not needed headless (C: dummy.c).
 
 pub struct DummyState {

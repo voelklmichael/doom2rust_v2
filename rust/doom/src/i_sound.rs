@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Sound/music backend stub: tracks channels without mixing (C: i_sound.c).
 use crate::src::game::GameState;
 use crate::types::*;

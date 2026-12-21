@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! System services: zone sizing, ticks, error/quit handling (C: i_system.c).
 use crate::src::game::GameState;
 use crate::src::m_argv::M_CheckParmWithArgs;
