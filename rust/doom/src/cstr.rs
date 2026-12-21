@@ -11,18 +11,6 @@ use ::core::ffi::{c_char, c_int, c_long};
 
 
 
-pub unsafe fn strncpy(d: *mut c_char, s: *const c_char, n: usize) -> *mut c_char {
-    let mut i = 0usize;
-    while i < n && *s.add(i) != 0 {
-        *d.add(i) = *s.add(i);
-        i += 1;
-    }
-    while i < n {
-        *d.add(i) = 0;
-        i += 1;
-    }
-    d
-}
 pub fn toupper(c: c_int) -> c_int {
     if (b'a' as c_int..=b'z' as c_int).contains(&c) { c - 32 } else { c }
 }

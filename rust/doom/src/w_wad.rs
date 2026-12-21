@@ -129,11 +129,11 @@ pub unsafe fn W_AddFile(g: &mut GameState, filename: &str) -> *mut wad_file_t {
         (*lump_p).position = (*filerover).filepos;
         (*lump_p).size = (*filerover).size;
         (*lump_p).cache = NULL;
-        crate::src::cstr::strncpy(
-            &raw mut (*lump_p).name as *mut ::core::ffi::c_char,
-            &raw mut (*filerover).name as *mut ::core::ffi::c_char,
-            8 as size_t,
-        );
+        // strncpy(dst, src, 8): copy up to the NUL, zero pad the rest
+        let src_name = (*filerover).name;
+        let n = src_name.iter().position(|&c| c == 0).unwrap_or(8);
+        (*lump_p).name = [0; 8];
+        (*lump_p).name[..n].copy_from_slice(&src_name[..n]);
         lump_p = lump_p.offset(1);
         filerover = filerover.offset(1);
         i = i.wrapping_add(1);
