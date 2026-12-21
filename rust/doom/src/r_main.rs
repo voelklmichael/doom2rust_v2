@@ -444,15 +444,15 @@ pub unsafe fn R_PointInSubsector(g: &mut GameState, mut x: fixed_t, mut y: fixed
     let mut side: ::core::ffi::c_int = 0;
     let mut nodenum: ::core::ffi::c_int = 0;
     if g.p_setup.numnodes == 0 {
-        return g.p_setup.subsectors;
+        return (g.p_setup.subsectors.as_ptr() as *mut subsector_t);
     }
     nodenum = g.p_setup.numnodes - 1 as ::core::ffi::c_int;
     while nodenum & NF_SUBSECTOR == 0 {
-        node = g.p_setup.nodes.offset(nodenum as isize) as *mut node_t;
+        node = (g.p_setup.nodes.as_ptr() as *mut node_t).offset(nodenum as isize) as *mut node_t;
         side = R_PointOnSide(x, y, node);
         nodenum = (*node).children[side as usize] as ::core::ffi::c_int;
     }
-    return g.p_setup.subsectors.offset((nodenum & !NF_SUBSECTOR) as isize) as *mut subsector_t;
+    return (g.p_setup.subsectors.as_ptr() as *mut subsector_t).offset((nodenum & !NF_SUBSECTOR) as isize) as *mut subsector_t;
 }
 pub unsafe fn R_SetupFrame(g: &mut GameState, mut player: *mut player_t) {
     let mut i: ::core::ffi::c_int = 0;

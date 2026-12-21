@@ -299,7 +299,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
         _ => {}
     }
     sec =
-        (*g.p_setup.sides.offset((*line).sidenum[(side ^ 1 as ::core::ffi::c_int) as usize] as isize)).sector;
+        (*(g.p_setup.sides.as_ptr() as *mut side_t).offset((*line).sidenum[(side ^ 1 as ::core::ffi::c_int) as usize] as isize)).sector;
     if !sec.get(&g.p_setup).specialdata.is_none() {
         door = g.p_tick.special_ptr(sec.get(&g.p_setup).specialdata) as *mut vldoor_t;
         match (*line).special as ::core::ffi::c_int {

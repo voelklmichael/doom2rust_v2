@@ -41,13 +41,13 @@ pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState,
         if !((*check).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
             P_LineOpening(g, check);
             if !(openrange <= 0 as ::core::ffi::c_int) {
-                if (*g.p_setup.sides.offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup)
+                if (*(g.p_setup.sides.as_ptr() as *mut side_t).offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup)
                     == sec.ptr(&g.p_setup)
                 {
-                    other = SectorRef::of(&g.p_setup, (*g.p_setup.sides
+                    other = SectorRef::of(&g.p_setup, (*(g.p_setup.sides.as_ptr() as *mut side_t)
                         .offset((*check).sidenum[1 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup));
                 } else {
-                    other = SectorRef::of(&g.p_setup, (*g.p_setup.sides
+                    other = SectorRef::of(&g.p_setup, (*(g.p_setup.sides.as_ptr() as *mut side_t)
                         .offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup));
                 }
                 if (*check).flags as ::core::ffi::c_int & ML_SOUNDBLOCK != 0 {

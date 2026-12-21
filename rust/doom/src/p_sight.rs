@@ -85,9 +85,9 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
     if num >= g.p_setup.numsubsectors {
         { let __a0 = &::std::format!("P_CrossSubsector: ss {} with numss = {}", num, g.p_setup.numsubsectors); I_Error(g, __a0); };
     }
-    sub = g.p_setup.subsectors.offset(num as isize) as *mut subsector_t;
+    sub = (g.p_setup.subsectors.as_ptr() as *mut subsector_t).offset(num as isize) as *mut subsector_t;
     count = (*sub).numlines as ::core::ffi::c_int;
-    seg = g.p_setup.segs.offset((*sub).firstline as isize) as *mut seg_t;
+    seg = (g.p_setup.segs.as_ptr() as *mut seg_t).offset((*sub).firstline as isize) as *mut seg_t;
     while count != 0 {
         line = (*seg).linedef.ptr(&g.p_setup);
         if !((*line).validcount == g.r_main.validcount) {
@@ -164,7 +164,7 @@ pub unsafe extern "C" fn P_CrossBSPNode(g: &mut GameState, mut bspnum: ::core::f
             return P_CrossSubsector(g, bspnum & !NF_SUBSECTOR);
         }
     }
-    bsp = g.p_setup.nodes.offset(bspnum as isize) as *mut node_t;
+    bsp = (g.p_setup.nodes.as_ptr() as *mut node_t).offset(bspnum as isize) as *mut node_t;
     side = P_DivlineSide(g.p_sight.strace.x, g.p_sight.strace.y, bsp as *mut divline_t);
     if side == 2 as ::core::ffi::c_int {
         side = 0 as ::core::ffi::c_int;
@@ -187,9 +187,9 @@ pub unsafe extern "C" fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRe
     let mut bytenum: ::core::ffi::c_int = 0;
     let mut bitnum: ::core::ffi::c_int = 0;
     s1 =
-        (*g.p_tick.mobj(t1).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors.as_mut_ptr()) as ::core::ffi::c_long as ::core::ffi::c_int;
+        (*g.p_tick.mobj(t1).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from((g.p_setup.sectors.as_ptr() as *mut sector_t)) as ::core::ffi::c_long as ::core::ffi::c_int;
     s2 =
-        (*g.p_tick.mobj(t2).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors.as_mut_ptr()) as ::core::ffi::c_long as ::core::ffi::c_int;
+        (*g.p_tick.mobj(t2).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from((g.p_setup.sectors.as_ptr() as *mut sector_t)) as ::core::ffi::c_long as ::core::ffi::c_int;
     pnum = s1 * g.p_setup.numsectors + s2;
     bytenum = pnum >> 3 as ::core::ffi::c_int;
     bitnum = (1 as ::core::ffi::c_int) << (pnum & 7 as ::core::ffi::c_int);

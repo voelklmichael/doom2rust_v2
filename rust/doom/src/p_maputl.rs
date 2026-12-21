@@ -287,7 +287,7 @@ pub unsafe extern "C" fn P_BlockLinesIterator(g: &mut GameState,
     offset = *g.p_setup.blockmap.offset(offset as isize) as ::core::ffi::c_int;
     list = g.p_setup.blockmaplump.offset(offset as isize);
     while *list as ::core::ffi::c_int != -(1 as ::core::ffi::c_int) {
-        ld = g.p_setup.lines.offset(*list as isize) as *mut line_t;
+        ld = (g.p_setup.lines.as_ptr() as *mut line_t).offset(*list as isize) as *mut line_t;
         if !((*ld).validcount == g.r_main.validcount) {
             (*ld).validcount = g.r_main.validcount;
             if func.expect("non-null function pointer")(g, ld) == 0 {

@@ -298,7 +298,7 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
                 while i < sec.get(&g.p_setup).linecount {
                     if twoSided(g, secnum, i) != 0 {
                         if (*getSide(g, secnum, i, 0 as ::core::ffi::c_int)).sector.ptr(&g.p_setup)
-                            .offset_from(g.p_setup.sectors.as_mut_ptr()) as ::core::ffi::c_long
+                            .offset_from((g.p_setup.sectors.as_ptr() as *mut sector_t)) as ::core::ffi::c_long
                             == secnum as ::core::ffi::c_long
                         {
                             sec = getSector(g, secnum, i, 1 as ::core::ffi::c_int);

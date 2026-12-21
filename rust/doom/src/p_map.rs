@@ -373,7 +373,7 @@ pub unsafe extern "C" fn P_TryMove(g: &mut GameState,
             oldside = { P_PointOnLineSide(&g.p_setup, oldx, oldy, ld) };
             if side != oldside {
                 if (*ld).special != 0 {
-                    { let __a0 = ld.offset_from(g.p_setup.lines) as ::core::ffi::c_long as ::core::ffi::c_int; P_CrossSpecialLine(g, __a0, oldside, thing); };
+                    { let __a0 = ld.offset_from((g.p_setup.lines.as_ptr() as *mut line_t)) as ::core::ffi::c_long as ::core::ffi::c_int; P_CrossSpecialLine(g, __a0, oldside, thing); };
                 }
             }
         }
@@ -973,7 +973,7 @@ unsafe extern "C" fn SpechitOverrun(g: &mut GameState, mut ld: *mut line_t) {
         }
     }
     addr = (baseaddr as ::core::ffi::c_long
-        + ld.offset_from(g.p_setup.lines) as ::core::ffi::c_long * 0x3e as ::core::ffi::c_long)
+        + ld.offset_from((g.p_setup.lines.as_ptr() as *mut line_t)) as ::core::ffi::c_long * 0x3e as ::core::ffi::c_long)
         as ::core::ffi::c_uint;
     match g.p_map.numspechit {
         9 | 10 | 11 | 12 => {

@@ -675,7 +675,7 @@ pub unsafe extern "C" fn P_ArchiveWorld(g: &mut GameState) {
         sec = SectorRef(sec.0 + 1);
     }
     i = 0 as ::core::ffi::c_int;
-    li = g.p_setup.lines;
+    li = (g.p_setup.lines.as_ptr() as *mut line_t);
     while i < g.p_setup.numlines {
         saveg_write16(g, (*li).flags);
         saveg_write16(g, (*li).special);
@@ -683,7 +683,7 @@ pub unsafe extern "C" fn P_ArchiveWorld(g: &mut GameState) {
         j = 0 as ::core::ffi::c_int;
         while j < 2 as ::core::ffi::c_int {
             if !((*li).sidenum[j as usize] as ::core::ffi::c_int == -(1 as ::core::ffi::c_int)) {
-                si = g.p_setup.sides.offset(
+                si = (g.p_setup.sides.as_ptr() as *mut side_t).offset(
                     *(&raw mut (*li).sidenum as *mut ::core::ffi::c_short).offset(j as isize)
                         as isize,
                 ) as *mut side_t;
@@ -722,7 +722,7 @@ pub unsafe extern "C" fn P_UnArchiveWorld(g: &mut GameState) {
         sec = SectorRef(sec.0 + 1);
     }
     i = 0 as ::core::ffi::c_int;
-    li = g.p_setup.lines;
+    li = (g.p_setup.lines.as_ptr() as *mut line_t);
     while i < g.p_setup.numlines {
         (*li).flags = saveg_read16(g);
         (*li).special = saveg_read16(g);
@@ -730,7 +730,7 @@ pub unsafe extern "C" fn P_UnArchiveWorld(g: &mut GameState) {
         j = 0 as ::core::ffi::c_int;
         while j < 2 as ::core::ffi::c_int {
             if !((*li).sidenum[j as usize] as ::core::ffi::c_int == -(1 as ::core::ffi::c_int)) {
-                si = g.p_setup.sides.offset(
+                si = (g.p_setup.sides.as_ptr() as *mut side_t).offset(
                     *(&raw mut (*li).sidenum as *mut ::core::ffi::c_short).offset(j as isize)
                         as isize,
                 ) as *mut side_t;

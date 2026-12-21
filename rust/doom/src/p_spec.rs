@@ -152,8 +152,8 @@ pub unsafe extern "C" fn getSide(g: &mut GameState,
     mut line: ::core::ffi::c_int,
     mut side: ::core::ffi::c_int,
 ) -> *mut side_t {
-    return g.p_setup.sides.offset(
-        *(&raw mut (**(*g.p_setup.sectors.as_mut_ptr().offset(currentSector as isize))
+    return (g.p_setup.sides.as_ptr() as *mut side_t).offset(
+        *(&raw mut (**(*(g.p_setup.sectors.as_ptr() as *mut sector_t).offset(currentSector as isize))
             .lines
             .offset(line as isize))
         .sidenum as *mut ::core::ffi::c_short)
@@ -166,8 +166,8 @@ pub unsafe extern "C" fn getSector(g: &mut GameState,
     mut line: ::core::ffi::c_int,
     mut side: ::core::ffi::c_int,
 ) -> SectorRef {
-    return (*g.p_setup.sides.offset(
-        (**(*g.p_setup.sectors.as_mut_ptr().offset(currentSector as isize))
+    return (*(g.p_setup.sides.as_ptr() as *mut side_t).offset(
+        (**(*(g.p_setup.sectors.as_ptr() as *mut sector_t).offset(currentSector as isize))
             .lines
             .offset(line as isize))
         .sidenum[side as usize] as isize,
@@ -178,7 +178,7 @@ pub unsafe extern "C" fn twoSided(g: &mut GameState,
     mut sector: ::core::ffi::c_int,
     mut line: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
-    return (**(*g.p_setup.sectors.as_mut_ptr().offset(sector as isize))
+    return (**(*(g.p_setup.sectors.as_ptr() as *mut sector_t).offset(sector as isize))
         .lines
         .offset(line as isize))
     .flags as ::core::ffi::c_int
@@ -325,7 +325,7 @@ pub unsafe extern "C" fn P_FindSectorFromLineTag(g: &mut GameState,
     let mut i: ::core::ffi::c_int = 0;
     i = start + 1 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
-        if (*g.p_setup.sectors.as_mut_ptr().offset(i as isize)).tag as ::core::ffi::c_int
+        if (*(g.p_setup.sectors.as_ptr() as *mut sector_t).offset(i as isize)).tag as ::core::ffi::c_int
             == (*line).tag as ::core::ffi::c_int
         {
             return i;
@@ -365,7 +365,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
 ) {
     let mut line: *mut line_t = ::core::ptr::null_mut::<line_t>();
     let mut ok: ::core::ffi::c_int = 0;
-    line = g.p_setup.lines.offset(linenum as isize) as *mut line_t;
+    line = (g.p_setup.lines.as_ptr() as *mut line_t).offset(linenum as isize) as *mut line_t;
     if g.p_tick.mobj(thing).player.is_none() {
         match g.p_tick.mobj(thing).type_0 as ::core::ffi::c_uint {
             33 | 34 | 35 | 31 | 32 | 16 => return,
@@ -776,7 +776,7 @@ pub unsafe extern "C" fn P_UpdateSpecials(g: &mut GameState) {
         line = g.p_spec.linespeciallist[i as usize];
         match (*line).special as ::core::ffi::c_int {
             48 => {
-                let ref mut fresh0 = (*g.p_setup.sides
+                let ref mut fresh0 = (*(g.p_setup.sides.as_ptr() as *mut side_t)
                     .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                 .textureoffset;
                 *fresh0 += FRACUNIT;
@@ -792,21 +792,21 @@ pub unsafe extern "C" fn P_UpdateSpecials(g: &mut GameState) {
             if g.p_switch.buttonlist[i as usize].btimer == 0 {
                 match g.p_switch.buttonlist[i as usize].where_0 as ::core::ffi::c_uint {
                     0 => {
-                        (*g.p_setup.sides.offset(
+                        (*(g.p_setup.sides.as_ptr() as *mut side_t).offset(
                             (*g.p_switch.buttonlist[i as usize].line).sidenum[0 as ::core::ffi::c_int as usize]
                                 as isize,
                         ))
                         .toptexture = g.p_switch.buttonlist[i as usize].btexture as ::core::ffi::c_short;
                     }
                     1 => {
-                        (*g.p_setup.sides.offset(
+                        (*(g.p_setup.sides.as_ptr() as *mut side_t).offset(
                             (*g.p_switch.buttonlist[i as usize].line).sidenum[0 as ::core::ffi::c_int as usize]
                                 as isize,
                         ))
                         .midtexture = g.p_switch.buttonlist[i as usize].btexture as ::core::ffi::c_short;
                     }
                     2 => {
-                        (*g.p_setup.sides.offset(
+                        (*(g.p_setup.sides.as_ptr() as *mut side_t).offset(
                             (*g.p_switch.buttonlist[i as usize].line).sidenum[0 as ::core::ffi::c_int as usize]
                                 as isize,
                         ))
@@ -973,12 +973,12 @@ pub unsafe extern "C" fn P_SpawnSpecials(g: &mut GameState) {
     g.p_spec.numlinespecials = 0 as ::core::ffi::c_short;
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numlines {
-        match (*g.p_setup.lines.offset(i as isize)).special as ::core::ffi::c_int {
+        match (*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).special as ::core::ffi::c_int {
             48 => {
                 if g.p_spec.numlinespecials as ::core::ffi::c_int >= MAXLINEANIMS {
                     I_Error(g, &::std::format!("Too many scrolling wall linedefs! (Vanilla limit is 64)"));
                 }
-                g.p_spec.linespeciallist[g.p_spec.numlinespecials as usize] = g.p_setup.lines.offset(i as isize) as *mut line_t;
+                g.p_spec.linespeciallist[g.p_spec.numlinespecials as usize] = (g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize) as *mut line_t;
                 g.p_spec.numlinespecials += 1;
             }
             _ => {}

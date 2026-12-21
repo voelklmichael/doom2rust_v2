@@ -129,7 +129,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
         match type_0 as ::core::ffi::c_uint {
             3 => {
                 (*plat).speed = (PLATSPEED / 2 as ::core::ffi::c_int) as fixed_t;
-                sec.get_mut(&mut g.p_setup).floorpic = ((*g.p_setup.sides
+                sec.get_mut(&mut g.p_setup).floorpic = ((*(g.p_setup.sides.as_ptr() as *mut side_t)
                     .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector).get(&g.p_setup)
                     .floorpic;
                 (*plat).high =
@@ -143,7 +143,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
             }
             2 => {
                 (*plat).speed = (PLATSPEED / 2 as ::core::ffi::c_int) as fixed_t;
-                sec.get_mut(&mut g.p_setup).floorpic = ((*g.p_setup.sides
+                sec.get_mut(&mut g.p_setup).floorpic = ((*(g.p_setup.sides.as_ptr() as *mut side_t)
                     .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector).get(&g.p_setup)
                     .floorpic;
                 (*plat).high =

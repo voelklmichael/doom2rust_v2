@@ -268,10 +268,10 @@ pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
         { let __a0 = &::std::format!("R_Subsector: ss {} with numss = {}", num, g.p_setup.numsubsectors); I_Error(g, __a0); };
     }
     g.r_main.sscount += 1;
-    sub = g.p_setup.subsectors.offset(num as isize) as *mut subsector_t;
+    sub = (g.p_setup.subsectors.as_ptr() as *mut subsector_t).offset(num as isize) as *mut subsector_t;
     g.r_bsp.frontsector = (*sub).sector.ptr(&g.p_setup);
     count = (*sub).numlines as ::core::ffi::c_int;
-    line = g.p_setup.segs.offset((*sub).firstline as isize) as *mut seg_t;
+    line = (g.p_setup.segs.as_ptr() as *mut seg_t).offset((*sub).firstline as isize) as *mut seg_t;
     if (*g.r_bsp.frontsector).floorheight < g.r_main.viewz {
         g.r_plane.floorplane = { let __a0 = (*g.r_bsp.frontsector).floorheight; let __a1 = (*g.r_bsp.frontsector).floorpic as ::core::ffi::c_int; let __a2 = (*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int; R_FindPlane(g, __a0, __a1, __a2) };
     } else {
@@ -306,7 +306,7 @@ pub unsafe fn R_RenderBSPNode(g: &mut GameState, mut bspnum: ::core::ffi::c_int)
         }
         return;
     }
-    bsp = g.p_setup.nodes.offset(bspnum as isize) as *mut node_t;
+    bsp = (g.p_setup.nodes.as_ptr() as *mut node_t).offset(bspnum as isize) as *mut node_t;
     side = R_PointOnSide(g.r_main.viewx, g.r_main.viewy, bsp);
     R_RenderBSPNode(g, (*bsp).children[side as usize] as ::core::ffi::c_int);
     if R_CheckBBox(g, 
