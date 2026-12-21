@@ -115,3 +115,16 @@ void Oracle_LogEvents(FILE *f)
     last_health = p->health;
     last_kills = p->killcount;
 }
+
+// Debugging aid for scenario authoring (DG_POS): console player position, angle,
+// health, kills, weapon and ammo-less summary, once per rendered frame.
+void Oracle_LogPos(FILE *f)
+{
+    if (gamestate != GS_LEVEL)
+        return;
+    player_t *p = &players[consoleplayer];
+    if (!p->mo)
+        return;
+    fprintf(f, "%d %d %d %u %d %d %d %d\n", gametic, p->mo->x >> 16, p->mo->y >> 16,
+            (unsigned)p->mo->angle, p->health, p->killcount, p->itemcount, p->secretcount);
+}
