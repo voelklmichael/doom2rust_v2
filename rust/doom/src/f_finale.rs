@@ -136,7 +136,7 @@ pub unsafe fn F_Ticker(g: &mut GameState) {
         }
     }
 }
-pub unsafe fn F_TextWrite(g: &mut GameState) {
+pub fn F_TextWrite(g: &mut GameState) {
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
     let mut w: ::core::ffi::c_int = 0;
@@ -373,8 +373,7 @@ pub unsafe fn F_CastResponder(g: &mut GameState, ev: &event_t) -> boolean {
     }
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe fn F_CastPrint(g: &mut GameState, text: &str) {
+pub fn F_CastPrint(g: &mut GameState, text: &str) {
     let mut width: ::core::ffi::c_int = 0;
     for b in text.bytes() {
         let c = crate::src::cstr::toupper(b as ::core::ffi::c_int) - HU_FONTSTART;
@@ -396,7 +395,7 @@ pub unsafe fn F_CastPrint(g: &mut GameState, text: &str) {
         }
     }
 }
-pub unsafe fn F_CastDrawer(g: &mut GameState) {
+pub fn F_CastDrawer(g: &mut GameState) {
     let mut lump: ::core::ffi::c_int = 0;
     let mut flip: boolean = 0;
     let mut patch: PatchH = PatchH::NONE;
