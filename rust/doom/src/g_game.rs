@@ -218,7 +218,7 @@ pub unsafe fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t, mut maket
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && g.g_game.next_weapon != 0 as ::core::ffi::c_int
     {
-        i = G_NextWeapon(g.alias(), g.g_game.next_weapon);
+        i = { let __a0 = g.g_game.next_weapon; G_NextWeapon(g, __a0) };
         (*cmd).buttons =
             ((*cmd).buttons as ::core::ffi::c_int | BT_CHANGE as ::core::ffi::c_int) as byte;
         (*cmd).buttons = ((*cmd).buttons as ::core::ffi::c_int
@@ -378,7 +378,7 @@ pub unsafe fn G_DoLoadLevel(g: &mut GameState) {
                 as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_int; 4]>() as size_t) as usize);
         i += 1;
     }
-    P_SetupLevel(g.alias(), g.g_game.gameepisode, g.g_game.gamemap, 0 as ::core::ffi::c_int, g.g_game.gameskill);
+    { let __a0 = g.g_game.gameepisode; let __a1 = g.g_game.gamemap; let __a3 = g.g_game.gameskill; P_SetupLevel(g, __a0, __a1, 0 as ::core::ffi::c_int, __a3); };
     g.g_game.displayplayer = g.g_game.consoleplayer;
     g.g_game.gameaction = ga_nothing;
     Z_CheckHeap(g);
@@ -617,7 +617,7 @@ pub unsafe fn G_Ticker(g: &mut GameState) {
                     && g.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int
                         != (*cmd).consistancy as ::core::ffi::c_int
                 {
-                    I_Error(g.alias(), &::std::format!("consistency failure ({} should be {})", (*cmd).consistancy as ::core::ffi::c_int, g.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int));
+                    { let __a0 = &::std::format!("consistency failure ({} should be {})", (*cmd).consistancy as ::core::ffi::c_int, g.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int); I_Error(g, __a0); };
                 }
                 if !g.g_game.players[i as usize].mo.is_null() {
                     g.g_game.consistancy[i as usize][buf as usize] = (*g.g_game.players[i as usize].mo).x as byte;
@@ -760,7 +760,7 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
         return false_0 as boolean;
     }
     if g.g_game.bodyqueslot >= BODYQUESIZE {
-        P_RemoveMobj(g.alias(), g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize]);
+        { let __a0 = g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize]; P_RemoveMobj(g, __a0); };
     }
     g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize] = g.g_game.players[playernum as usize].mo;
     g.g_game.bodyqueslot += 1;
@@ -830,10 +830,8 @@ pub unsafe fn G_DeathMatchSpawnPlayer(g: &mut GameState, mut playernum: ::core::
         {
             g.p_setup.deathmatchstarts[i as usize].type_0 =
                 (playernum + 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
-            P_SpawnPlayer(g.alias(), 
-                (&raw mut g.p_setup.deathmatchstarts as *mut mapthing_t).offset(i as isize)
-                    as *mut mapthing_t,
-            );
+            { let __a0 = (&raw mut g.p_setup.deathmatchstarts as *mut mapthing_t).offset(i as isize)
+                    as *mut mapthing_t; P_SpawnPlayer(g, __a0); };
             return;
         }
         j += 1;
@@ -1090,7 +1088,7 @@ pub unsafe fn G_DoLoadGame(g: &mut GameState) {
         return;
     }
     savedleveltime = g.p_tick.leveltime;
-    G_InitNew(g.alias(), g.g_game.gameskill, g.g_game.gameepisode, g.g_game.gamemap);
+    { let __a0 = g.g_game.gameskill; let __a1 = g.g_game.gameepisode; let __a2 = g.g_game.gamemap; G_InitNew(g, __a0, __a1, __a2); };
     g.p_tick.leveltime = savedleveltime;
     P_UnArchivePlayers(g);
     P_UnArchiveWorld(g);
@@ -1125,7 +1123,7 @@ pub unsafe fn G_DoSaveGame(g: &mut GameState) {
         recovery_savegame_file = Some(recovery);
     }
     g.p_saveg.savegame_error = false_0 as boolean;
-    { let d = g.g_game.savedescription.clone(); P_WriteSaveGameHeader(g.alias(), &d); }
+    { let d = g.g_game.savedescription.clone(); { P_WriteSaveGameHeader(g, &d); }; }
     P_ArchivePlayers(g);
     P_ArchiveWorld(g);
     P_ArchiveThinkers(g);
@@ -1170,7 +1168,7 @@ pub unsafe fn G_DoNewGame(g: &mut GameState) {
     g.d_main.fastparm = false_0 as boolean;
     g.d_main.nomonsters = false_0 as boolean;
     g.g_game.consoleplayer = 0 as ::core::ffi::c_int;
-    G_InitNew(g.alias(), g.g_game.d_skill, g.g_game.d_episode, g.g_game.d_map);
+    { let __a0 = g.g_game.d_skill; let __a1 = g.g_game.d_episode; let __a2 = g.g_game.d_map; G_InitNew(g, __a0, __a1, __a2); };
     g.g_game.gameaction = ga_nothing;
 }
 pub unsafe fn G_InitNew(g: &mut GameState, 
@@ -1337,7 +1335,7 @@ unsafe fn IncreaseDemoBuffer(g: &mut GameState) {
     new_demop =
         new_demobuffer.offset(g.g_game.demo_p.offset_from(g.g_game.demobuffer) as ::core::ffi::c_long as isize);
     ::core::ptr::copy_nonoverlapping((g.g_game.demobuffer as *const ::core::ffi::c_void) as *const u8, (new_demobuffer as *mut ::core::ffi::c_void) as *mut u8, (current_length as size_t) as usize);
-    Z_Free(g.alias(), g.g_game.demobuffer as *mut ::core::ffi::c_void);
+    { let __a0 = g.g_game.demobuffer as *mut ::core::ffi::c_void; Z_Free(g, __a0); };
     g.g_game.demobuffer = new_demobuffer;
     g.g_game.demo_p = new_demop;
     g.g_game.demoend = g.g_game.demobuffer.offset(new_length as isize);
@@ -1482,7 +1480,7 @@ pub unsafe fn G_DoPlayDemo(g: &mut GameState) {
     let mut map: ::core::ffi::c_int = 0;
     let mut demoversion: ::core::ffi::c_int = 0;
     g.g_game.gameaction = ga_nothing;
-    g.g_game.demo_p = W_CacheLumpName(g.alias(), &g.g_game.defdemoname.clone(), PU_STATIC as ::core::ffi::c_int) as *mut byte;
+    g.g_game.demo_p = { let __a0 = &g.g_game.defdemoname.clone(); W_CacheLumpName(g, __a0, PU_STATIC as ::core::ffi::c_int) as *mut byte };
     g.g_game.demobuffer = g.g_game.demo_p;
     let fresh24 = g.g_game.demo_p;
     g.g_game.demo_p = g.g_game.demo_p.offset(1);
@@ -1562,10 +1560,10 @@ pub unsafe fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
             / realtics as ::core::ffi::c_float;
         g.g_game.timingdemo = false_0 as boolean;
         g.g_game.demoplayback = false_0 as boolean;
-        I_Error(g.alias(), &::std::format!("timed {} gametics in {} realtics ({:.6} fps)", g.d_loop.gametic, realtics, fps as ::core::ffi::c_double));
+        { let __a0 = &::std::format!("timed {} gametics in {} realtics ({:.6} fps)", g.d_loop.gametic, realtics, fps as ::core::ffi::c_double); I_Error(g, __a0); };
     }
     if g.g_game.demoplayback != 0 {
-        W_ReleaseLumpName(g.alias(), &g.g_game.defdemoname.clone());
+        { let __a0 = &g.g_game.defdemoname.clone(); W_ReleaseLumpName(g, __a0); };
         g.g_game.demoplayback = false_0 as boolean;
         g.g_game.netdemo = false_0 as boolean;
         g.g_game.netgame = false_0 as boolean;
@@ -1591,9 +1589,9 @@ pub unsafe fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
         g.g_game.demo_p = g.g_game.demo_p.offset(1);
         *fresh11 = DEMOMARKER as byte;
         M_WriteFile(&g.g_game.demoname, g.g_game.demobuffer as *mut ::core::ffi::c_void, g.g_game.demo_p.offset_from(g.g_game.demobuffer) as ::core::ffi::c_long as ::core::ffi::c_int);
-        Z_Free(g.alias(), g.g_game.demobuffer as *mut ::core::ffi::c_void);
+        { let __a0 = g.g_game.demobuffer as *mut ::core::ffi::c_void; Z_Free(g, __a0); };
         g.g_game.demorecording = false_0 as boolean;
-        I_Error(g.alias(), &::std::format!("Demo {} recorded", g.g_game.demoname));
+        { let __a0 = &::std::format!("Demo {} recorded", g.g_game.demoname); I_Error(g, __a0); };
     }
     return false_0 as boolean;
 }

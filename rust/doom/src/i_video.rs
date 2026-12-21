@@ -64,7 +64,7 @@ pub unsafe fn cmap_to_fb(g: &mut GameState,
                 k += 1;
             }
         } else {
-            I_Error(g.alias(), &::std::format!("No idea how to convert {} bpp pixels", g.i_video.s_Fb.bits_per_pixel));
+            { let __a0 = &::std::format!("No idea how to convert {} bpp pixels", g.i_video.s_Fb.bits_per_pixel); I_Error(g, __a0); };
         }
         in_0 = in_0.offset(1);
         i += 1;

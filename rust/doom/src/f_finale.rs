@@ -144,7 +144,7 @@ pub unsafe fn F_TextWrite(g: &mut GameState) {
     let mut c: ::core::ffi::c_int = 0;
     let mut cx: ::core::ffi::c_int = 0;
     let mut cy: ::core::ffi::c_int = 0;
-    src = W_CacheLumpName(g.alias(), g.f_finale.finaleflat, PU_CACHE as ::core::ffi::c_int) as *mut byte;
+    src = { let __a0 = g.f_finale.finaleflat; W_CacheLumpName(g, __a0, PU_CACHE as ::core::ffi::c_int) as *mut byte };
     dest = g.i_video.I_VideoBuffer;
     y = 0 as ::core::ffi::c_int;
     while y < SCREENHEIGHT {
@@ -191,7 +191,7 @@ pub unsafe fn F_TextWrite(g: &mut GameState) {
                 if cx + w > SCREENWIDTH {
                     break;
                 }
-                V_DrawPatch(g.alias(), cx, cy, g.hu_stuff.hu_font[c as usize]);
+                { let __a2 = g.hu_stuff.hu_font[c as usize]; V_DrawPatch(g, cx, cy, __a2); };
                 cx += w;
             }
         }
@@ -233,10 +233,7 @@ pub unsafe fn F_CastTicker(g: &mut GameState) {
             g.f_finale.castnum = 0 as ::core::ffi::c_int;
         }
         if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].seesound != 0 {
-            S_StartSound(g.alias(), 
-                NULL,
-                g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].seesound,
-            );
+            { let __a1 = g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].seesound; S_StartSound(g, NULL, __a1); };
         }
         g.f_finale.caststate = (&raw mut g.info.states as *mut state_t).offset(
             (*(&raw mut g.info.mobjinfo as *mut mobjinfo_t).offset(
@@ -422,10 +419,7 @@ pub unsafe fn F_CastResponder(g: &mut GameState, ev: &event_t) -> boolean {
     g.f_finale.castframes = 0 as ::core::ffi::c_int;
     g.f_finale.castattacking = false_0 as boolean;
     if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].deathsound != 0 {
-        S_StartSound(g.alias(), 
-            NULL,
-            g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].deathsound,
-        );
+        { let __a1 = g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].deathsound; S_StartSound(g, NULL, __a1); };
     }
     return true_0 as boolean;
 }
@@ -447,7 +441,7 @@ pub unsafe fn F_CastPrint(g: &mut GameState, text: &str) {
             cx += 4 as ::core::ffi::c_int;
         } else {
             let w = (*g.hu_stuff.hu_font[c as usize]).width as ::core::ffi::c_int;
-            V_DrawPatch(g.alias(), cx, 180 as ::core::ffi::c_int, g.hu_stuff.hu_font[c as usize]);
+            { let __a2 = g.hu_stuff.hu_font[c as usize]; V_DrawPatch(g, cx, 180 as ::core::ffi::c_int, __a2); };
             cx += w;
         }
     }
@@ -458,19 +452,15 @@ pub unsafe fn F_CastDrawer(g: &mut GameState) {
     let mut lump: ::core::ffi::c_int = 0;
     let mut flip: boolean = 0;
     let mut patch: *mut patch_t = ::core::ptr::null_mut::<patch_t>();
-    V_DrawPatch(g.alias(), 
-        0 as ::core::ffi::c_int,
-        0 as ::core::ffi::c_int,
-        W_CacheLumpName(g, "BOSSBACK", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
-    F_CastPrint(g.alias(), g.f_finale.castorder[g.f_finale.castnum as usize].name);
+    { let __a2 = W_CacheLumpName(g, "BOSSBACK", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatch(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
+    { let __a0 = g.f_finale.castorder[g.f_finale.castnum as usize].name; F_CastPrint(g, __a0); };
     sprdef = g.r_things.sprites.offset((*g.f_finale.caststate).sprite as isize) as *mut spritedef_t;
     sprframe = (*sprdef)
         .spriteframes
         .offset(((*g.f_finale.caststate).frame & FF_FRAMEMASK) as isize) as *mut spriteframe_t;
     lump = (*sprframe).lump[0 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
     flip = (*sprframe).flip[0 as ::core::ffi::c_int as usize] as boolean;
-    patch = W_CacheLumpNum(g.alias(), lump + g.r_data.firstspritelump, PU_CACHE as ::core::ffi::c_int) as *mut patch_t;
+    patch = { let __a0 = lump + g.r_data.firstspritelump; W_CacheLumpNum(g, __a0, PU_CACHE as ::core::ffi::c_int) as *mut patch_t };
     if flip != 0 {
         V_DrawPatchFlipped(g, 160 as ::core::ffi::c_int, 170 as ::core::ffi::c_int, patch);
     } else {
@@ -545,13 +535,9 @@ pub unsafe fn F_BunnyScroll(g: &mut GameState) {
         return;
     }
     if g.f_finale.finalecount < 1180 as ::core::ffi::c_uint {
-        V_DrawPatch(g.alias(), 
-            (SCREENWIDTH - 13 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
-                / 2 as ::core::ffi::c_int,
-            (SCREENHEIGHT - 8 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
-                / 2 as ::core::ffi::c_int,
-            W_CacheLumpName(g, "END0", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-        );
+        { let __a2 = W_CacheLumpName(g, "END0", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatch(g, (SCREENWIDTH - 13 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
+                / 2 as ::core::ffi::c_int, (SCREENHEIGHT - 8 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
+                / 2 as ::core::ffi::c_int, __a2); };
         g.f_finale.laststage = 0 as ::core::ffi::c_int;
         return;
     }
@@ -566,13 +552,9 @@ pub unsafe fn F_BunnyScroll(g: &mut GameState) {
         g.f_finale.laststage = stage;
     }
     let name_s: String = ::std::format!("END{}", stage);
-    V_DrawPatch(g.alias(), 
-        (SCREENWIDTH - 13 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
-            / 2 as ::core::ffi::c_int,
-        (SCREENHEIGHT - 8 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
-            / 2 as ::core::ffi::c_int,
-        W_CacheLumpName(g, &name_s, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
+    { let __a2 = W_CacheLumpName(g, &name_s, PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatch(g, (SCREENWIDTH - 13 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
+            / 2 as ::core::ffi::c_int, (SCREENHEIGHT - 8 as ::core::ffi::c_int * 8 as ::core::ffi::c_int)
+            / 2 as ::core::ffi::c_int, __a2); };
 }
 unsafe fn F_ArtScreenDrawer(g: &mut GameState) {
     let lumpname: &str;
@@ -597,11 +579,7 @@ unsafe fn F_ArtScreenDrawer(g: &mut GameState) {
             }
             _ => return,
         }
-        V_DrawPatch(g.alias(), 
-            0 as ::core::ffi::c_int,
-            0 as ::core::ffi::c_int,
-            W_CacheLumpName(g, lumpname, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-        );
+        { let __a2 = W_CacheLumpName(g, lumpname, PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatch(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
     };
 }
 pub unsafe fn F_Drawer(g: &mut GameState) {
