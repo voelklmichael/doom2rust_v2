@@ -21,15 +21,25 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
     if g.g_game.gamestate != GS_LEVEL {
         return h;
     }
-    let _states_base = &raw const g.info.states as usize;
-    let _state_size = ::core::mem::size_of::<state_t>();
-    // Mobjs in thinker-list order (removed ones are skipped).
-    for slot in g.p_tick.thinkers.iter() {
-        if let Thinker::Mobj(id) = slot.kind {
-            let m = &*g.p_tick.mobjs[id.0 as usize].mobj;
-            if m.thinker.removed != 0 {
-                continue;
-            }
+    // Number of live mobjs only (not the walk over them).
+    let nmobj = g
+        .p_tick
+        .thinkers
+        .iter()
+        .filter(|slot| match slot.kind {
+            Thinker::Mobj(id) => g.p_tick.mobjs[id.0 as usize].mobj.thinker.removed == 0,
+            _ => false,
+        })
+        .count();
+    mix(&mut h, nmobj as u32);
+    for i in 0..MAXPLAYERS as usize {
+        if !g.g_game.playeringame[i] {
+            continue;
+        }
+        let p = &g.g_game.players[i];
+        mix(&mut h, p.playerstate as u32);
+        if g.p_tick.alive(p.mo) {
+            let m = g.p_tick.mobj(p.mo);
             mix(&mut h, m.x as u32);
             mix(&mut h, m.y as u32);
             mix(&mut h, m.z as u32);
@@ -37,22 +47,7 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
             mix(&mut h, m.momx as u32);
             mix(&mut h, m.momy as u32);
             mix(&mut h, m.momz as u32);
-            mix(&mut h, m.type_0);
-            mix(&mut h, m.health as u32);
-            mix(&mut h, m.flags as u32);
-            mix(&mut h, m.state.index() as u32);
-            mix(&mut h, m.tics as u32);
-            mix(&mut h, m.movedir as u32);
-            mix(&mut h, m.movecount as u32);
-            mix(&mut h, m.reactiontime as u32);
         }
-    }
-    for i in 0..MAXPLAYERS as usize {
-        if !g.g_game.playeringame[i] {
-            continue;
-        }
-        let p = &g.g_game.players[i];
-        mix(&mut h, p.playerstate as u32);
         mix(&mut h, p.health as u32);
         mix(&mut h, p.armorpoints as u32);
         mix(&mut h, p.armortype as u32);
