@@ -18,7 +18,7 @@ use crate::src::z_zone::{Z_FreeTags};
 use crate::src::game::{GameState};
 /// Zero-initialised, 16 byte aligned memory owned by the current level (freed one level later, like
 /// the arena of mobjs, since stale pointers may linger briefly).
-unsafe fn level_alloc(g: &mut GameState, bytes: usize) -> *mut u8 {
+fn level_alloc(g: &mut GameState, bytes: usize) -> *mut u8 {
     let mut v = vec![0u128; bytes / 16 + 1];
     let p = v.as_mut_ptr() as *mut u8;
     g.p_setup.level_mem.push(v);

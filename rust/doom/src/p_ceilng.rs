@@ -126,8 +126,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
         0 | _ => {}
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn EV_DoCeiling(g: &mut GameState, 
+pub fn EV_DoCeiling(g: &mut GameState, 
     line: LineRef,
     mut type_0: ceiling_e,
 ) -> ::core::ffi::c_int {
@@ -231,8 +230,7 @@ pub fn P_RemoveActiveCeiling(g: &mut GameState, c: SpecialRef) {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_ActivateInStasisCeiling(g: &mut GameState, line: LineRef) {
+pub fn P_ActivateInStasisCeiling(g: &mut GameState, line: LineRef) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
@@ -246,8 +244,7 @@ pub unsafe extern "C" fn P_ActivateInStasisCeiling(g: &mut GameState, line: Line
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn EV_CeilingCrushStop(g: &mut GameState, line: LineRef) -> ::core::ffi::c_int {
+pub fn EV_CeilingCrushStop(g: &mut GameState, line: LineRef) -> ::core::ffi::c_int {
     let mut i: ::core::ffi::c_int = 0;
     let mut rtn: ::core::ffi::c_int = 0;
     rtn = 0 as ::core::ffi::c_int;

@@ -161,8 +161,7 @@ pub unsafe extern "C" fn P_InterceptVector(
     frac = FixedDiv(num, den);
     return frac;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_LineOpening(g: &mut GameState, linedef: LineRef) {
+pub fn P_LineOpening(g: &mut GameState, linedef: LineRef) {
     let mut front: SectorRef = SectorRef::NONE;
     let mut back: SectorRef = SectorRef::NONE;
     if linedef.get(&g.p_setup).sidenum[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int

@@ -170,8 +170,7 @@ pub fn twoSided(g: &mut GameState,
 ) -> ::core::ffi::c_int {
     g.p_setup.sector_lines[sector as usize][line as usize].get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED
 }
-#[no_mangle]
-pub unsafe extern "C" fn getNextSector(g: &mut GameState,
+pub fn getNextSector(g: &mut GameState,
     line: LineRef,
     sec: SectorRef,
 ) -> SectorRef {
@@ -183,8 +182,7 @@ pub unsafe extern "C" fn getNextSector(g: &mut GameState,
     }
     return line.get(&g.p_setup).frontsector;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
+pub fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
     let mut i: ::core::ffi::c_int = 0;
     let mut check: LineRef = LineRef::NONE;
     let mut other: SectorRef = SectorRef::NONE;
@@ -202,8 +200,7 @@ pub unsafe extern "C" fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: Se
     }
     return floor;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
+pub fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
     let mut i: ::core::ffi::c_int = 0;
     let mut check: LineRef = LineRef::NONE;
     let mut other: SectorRef = SectorRef::NONE;
@@ -221,8 +218,7 @@ pub unsafe extern "C" fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: S
     }
     return floor;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_FindNextHighestFloor(g: &mut GameState, 
+pub fn P_FindNextHighestFloor(g: &mut GameState, 
     sec: SectorRef,
     mut currentheight: ::core::ffi::c_int,
 ) -> fixed_t {
@@ -265,8 +261,7 @@ pub unsafe extern "C" fn P_FindNextHighestFloor(g: &mut GameState,
     }
     return min as fixed_t;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
+pub fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
     let mut i: ::core::ffi::c_int = 0;
     let mut check: LineRef = LineRef::NONE;
     let mut other: SectorRef = SectorRef::NONE;
@@ -284,8 +279,7 @@ pub unsafe extern "C" fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: 
     }
     return height;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
+pub fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
     let mut i: ::core::ffi::c_int = 0;
     let mut check: LineRef = LineRef::NONE;
     let mut other: SectorRef = SectorRef::NONE;
@@ -303,8 +297,7 @@ pub unsafe extern "C" fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec:
     }
     return height;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_FindSectorFromLineTag(g: &mut GameState, 
+pub fn P_FindSectorFromLineTag(g: &mut GameState, 
     line: LineRef,
     mut start: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
@@ -320,8 +313,7 @@ pub unsafe extern "C" fn P_FindSectorFromLineTag(g: &mut GameState,
     }
     return -(1 as ::core::ffi::c_int);
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_FindMinSurroundingLight(g: &mut GameState,
+pub fn P_FindMinSurroundingLight(g: &mut GameState,
     sector: SectorRef,
     mut max: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {

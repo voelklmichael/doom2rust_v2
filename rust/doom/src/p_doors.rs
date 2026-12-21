@@ -399,8 +399,7 @@ pub fn P_SpawnDoorCloseIn30(g: &mut GameState, sec: SectorRef) {
     g.p_tick.door_mut(door).speed = (FRACUNIT * 2 as ::core::ffi::c_int) as fixed_t;
     g.p_tick.door_mut(door).topcountdown = 30 as ::core::ffi::c_int * TICRATE;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState, 
+pub fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState, 
     sec: SectorRef,
     mut secnum: ::core::ffi::c_int,
 ) {

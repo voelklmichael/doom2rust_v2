@@ -217,8 +217,7 @@ pub fn P_ActivateInStasis(g: &mut GameState, mut tag: ::core::ffi::c_int) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn EV_StopPlat(g: &mut GameState, line: LineRef) {
+pub fn EV_StopPlat(g: &mut GameState, line: LineRef) {
     let mut j: ::core::ffi::c_int = 0;
     j = 0 as ::core::ffi::c_int;
     while j < MAXPLATS {

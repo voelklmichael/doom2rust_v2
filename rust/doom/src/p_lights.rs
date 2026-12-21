@@ -19,8 +19,7 @@ pub fn T_FireFlicker(g: &mut GameState, flick: SpecialRef) {
     }
     g.p_tick.flicker_mut(flick).count = 4 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_SpawnFireFlicker(g: &mut GameState, sector: SectorRef) {
+pub fn P_SpawnFireFlicker(g: &mut GameState, sector: SectorRef) {
     let mut flick: SpecialRef = SpecialRef::NONE;
     sector.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
     flick = P_AddSpecial::<fireflicker_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
@@ -44,8 +43,7 @@ pub fn T_LightFlash(g: &mut GameState, flash: SpecialRef) {
         g.p_tick.flash_mut(flash).count = (P_Random(g) & g.p_tick.flash(flash).maxtime) + 1 as ::core::ffi::c_int;
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_SpawnLightFlash(g: &mut GameState, sector: SectorRef) {
+pub fn P_SpawnLightFlash(g: &mut GameState, sector: SectorRef) {
     let mut flash: SpecialRef = SpecialRef::NONE;
     sector.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
     flash = P_AddSpecial::<lightflash_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
@@ -70,8 +68,7 @@ pub fn T_StrobeFlash(g: &mut GameState, flash: SpecialRef) {
         g.p_tick.strobe_mut(flash).count = g.p_tick.strobe(flash).darktime;
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_SpawnStrobeFlash(g: &mut GameState, 
+pub fn P_SpawnStrobeFlash(g: &mut GameState, 
     sector: SectorRef,
     mut fastOrSlow: ::core::ffi::c_int,
     mut inSync: ::core::ffi::c_int,
@@ -94,8 +91,7 @@ pub unsafe extern "C" fn P_SpawnStrobeFlash(g: &mut GameState,
         g.p_tick.strobe_mut(flash).count = 1 as ::core::ffi::c_int;
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn EV_StartLightStrobing(g: &mut GameState, line: LineRef) {
+pub fn EV_StartLightStrobing(g: &mut GameState, line: LineRef) {
     let mut secnum: ::core::ffi::c_int = 0;
     let mut sec: SectorRef = SectorRef::NONE;
     secnum = -(1 as ::core::ffi::c_int);
@@ -111,8 +107,7 @@ pub unsafe extern "C" fn EV_StartLightStrobing(g: &mut GameState, line: LineRef)
         P_SpawnStrobeFlash(g, sec, SLOWDARK, 0 as ::core::ffi::c_int);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn EV_TurnTagLightsOff(g: &mut GameState, line: LineRef) {
+pub fn EV_TurnTagLightsOff(g: &mut GameState, line: LineRef) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut min: ::core::ffi::c_int = 0;
@@ -141,8 +136,7 @@ pub unsafe extern "C" fn EV_TurnTagLightsOff(g: &mut GameState, line: LineRef) {
         sector = SectorRef(sector.0 + 1);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn EV_LightTurnOn(g: &mut GameState, line: LineRef, mut bright: ::core::ffi::c_int) {
+pub fn EV_LightTurnOn(g: &mut GameState, line: LineRef, mut bright: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut sector: SectorRef = SectorRef::NONE;
@@ -196,8 +190,7 @@ pub fn T_Glow(g: &mut GameState, gl: SpecialRef) {
         _ => {}
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_SpawnGlowingLight(g: &mut GameState, sector: SectorRef) {
+pub fn P_SpawnGlowingLight(g: &mut GameState, sector: SectorRef) {
     let mut gl: SpecialRef = SpecialRef::NONE;
     gl = P_AddSpecial::<glow_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
     g.p_tick.glow_mut(gl).sector = sector;

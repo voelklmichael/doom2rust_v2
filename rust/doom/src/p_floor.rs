@@ -155,8 +155,7 @@ pub unsafe extern "C" fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
         );
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState, 
+pub fn EV_DoFloor(g: &mut GameState, 
     line: LineRef,
     mut floortype: floor_e,
 ) -> ::core::ffi::c_int {
