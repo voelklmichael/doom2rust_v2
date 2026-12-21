@@ -535,12 +535,14 @@ pub unsafe extern "C" fn P_LoadBlockMap(g: &mut GameState, mut lump: ::core::ffi
     count = (::core::mem::size_of::<*mut mobj_t>() as usize)
         .wrapping_mul(bmapwidth as usize)
         .wrapping_mul(bmapheight as usize) as ::core::ffi::c_int;
-    g.p_setup.blocklinks = Z_Malloc(g, 
+    // The links live in a Vec; a zeroed zone block of the C size keeps the zone layout unchanged.
+    let shadow = Z_Malloc(g, 
         count,
         PU_LEVEL as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
-    ) as *mut *mut mobj_t;
-    ::core::ptr::write_bytes((g.p_setup.blocklinks as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (count as size_t) as usize);
+    );
+    ::core::ptr::write_bytes(shadow as *mut u8, 0u8, count as usize);
+    g.p_setup.blocklinks = vec![MobjRef::NONE; (bmapwidth as usize) * (bmapheight as usize)];
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
@@ -816,7 +818,7 @@ pub struct PSetupState {
     pub totallines: ::core::ffi::c_int,
     pub blockmap: *mut ::core::ffi::c_short,
     pub blockmaplump: *mut ::core::ffi::c_short,
-    pub blocklinks: *mut *mut mobj_t,
+    pub blocklinks: Vec<MobjRef>,
     pub rejectmatrix: *mut byte,
     pub deathmatchstarts: [mapthing_t; 10],
     pub deathmatch_p: *mut mapthing_t,
@@ -841,7 +843,7 @@ impl PSetupState {
             totallines: 0,
             blockmap: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
             blockmaplump: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
-            blocklinks: ::core::ptr::null::<*mut mobj_t>() as *mut *mut mobj_t,
+            blocklinks: Vec::new(),
             rejectmatrix: ::core::ptr::null::<byte>() as *mut byte,
             deathmatchstarts: [mapthing_t {
     x: 0,

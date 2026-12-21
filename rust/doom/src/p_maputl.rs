@@ -236,8 +236,7 @@ pub unsafe extern "C" fn P_UnsetThingPosition(g: &mut GameState, mut thing: *mut
                 && blocky >= 0 as ::core::ffi::c_int
                 && blocky < bmapheight
             {
-                let ref mut fresh1 = *g.p_setup.blocklinks.offset((blocky * bmapwidth + blockx) as isize);
-                *fresh1 = (*thing).bnext.ptr(&g.p_tick) as *mut mobj_t;
+                g.p_setup.blocklinks[(blocky * bmapwidth + blockx) as usize] = (*thing).bnext;
             }
         }
     }
@@ -268,13 +267,14 @@ pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, mut thing: *mut m
             && blocky >= 0 as ::core::ffi::c_int
             && blocky < bmapheight
         {
-            link = g.p_setup.blocklinks.offset((blocky * bmapwidth + blockx) as isize) as *mut *mut mobj_t;
-            (*thing).bprev = MobjRef::of(::core::ptr::null_mut::<mobj_s>());
-            (*thing).bnext = MobjRef::of(*link as *mut mobj_s);
-            if !(*link).is_null() {
-                (**link).bprev = MobjRef::of(thing as *mut mobj_s);
+            let idx = (blocky * bmapwidth + blockx) as usize;
+            let head = g.p_setup.blocklinks[idx].ptr(&g.p_tick);
+            (*thing).bprev = MobjRef::NONE;
+            (*thing).bnext = g.p_setup.blocklinks[idx];
+            if !head.is_null() {
+                (*head).bprev = MobjRef::of(thing as *mut mobj_s);
             }
-            *link = thing;
+            g.p_setup.blocklinks[idx] = MobjRef::of(thing);
         } else {
             (*thing).bprev = MobjRef::of(::core::ptr::null_mut::<mobj_s>());
             (*thing).bnext = MobjRef::of((*thing).bprev.ptr(&g.p_tick));
@@ -326,7 +326,7 @@ pub unsafe extern "C" fn P_BlockThingsIterator(g: &mut GameState,
     {
         return true_0 as boolean;
     }
-    mobj = *g.p_setup.blocklinks.offset((y * bmapwidth + x) as isize);
+    mobj = g.p_setup.blocklinks[(y * bmapwidth + x) as usize].ptr(&g.p_tick);
     while !mobj.is_null() {
         if func.expect("non-null function pointer")(g, mobj) == 0 {
             return false_0 as boolean;
