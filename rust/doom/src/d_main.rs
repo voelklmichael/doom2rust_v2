@@ -560,7 +560,10 @@ pub unsafe fn PrintGameVersion(g: &mut GameState) {
         }
     }
 }
-unsafe extern "C" fn D_Endoom(g: &mut GameState) {
+unsafe fn exit_check_demo_status(g: &mut GameState) {
+    G_CheckDemoStatus(g);
+}
+unsafe fn D_Endoom(g: &mut GameState) {
     let mut endoom: *mut byte = ::core::ptr::null_mut::<byte>();
     if g.d_main.show_endoom == 0
         || g.d_main.main_loop_started == 0
@@ -578,7 +581,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     let mut p: ::core::ffi::c_int = 0;
     let mut demolumpname = String::new();
     I_AtExit(g, 
-        Some(D_Endoom as unsafe extern "C" fn(&mut GameState) -> ()),
+        D_Endoom,
         false_0 as boolean,
     );
     I_PrintBanner(PACKAGE_STRING);
@@ -630,7 +633,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     D_BindVariables(g);
     M_LoadDefaults(g);
     I_AtExit(g, 
-        Some(M_SaveDefaults as unsafe extern "C" fn(&mut GameState) -> ()),
+        M_SaveDefaults,
         false_0 as boolean,
     );
     let mut mission = g.doomstat.gamemission;
@@ -674,9 +677,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         ::std::print!("Playing demo {}.\n", file);
     }
     I_AtExit(g, 
-        ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState) -> boolean>, atexit_func_t>(Some(
-            G_CheckDemoStatus as unsafe extern "C" fn(&mut GameState) -> boolean,
-        )),
+        exit_check_demo_status,
         true_0 as boolean,
     );
     W_GenerateHashTable(g);
@@ -829,7 +830,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     if M_CheckParmWithArgs(g, "-statdump", 1 as ::core::ffi::c_int) != 0
     {
         I_AtExit(g, 
-            Some(StatDump as unsafe extern "C" fn(&mut GameState) -> ()),
+            StatDump,
             true_0 as boolean,
         );
         ::std::print!("External statistics registered.\n");

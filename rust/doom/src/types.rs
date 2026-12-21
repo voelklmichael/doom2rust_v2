@@ -1633,7 +1633,7 @@ pub struct ticcmd_set_t {
     pub cmds: [ticcmd_t; 8],
     pub ingame: [boolean; 8],
 }
-pub type atexit_func_t = Option<unsafe extern "C" fn(&mut GameState) -> ()>;
+pub type atexit_func_t = unsafe fn(&mut GameState);
 pub const NET_MAXPLAYERS: ::core::ffi::c_int = 8 as ::core::ffi::c_int;
 pub const BACKUPTICS: ::core::ffi::c_int = 128 as ::core::ffi::c_int;
 pub const TICRATE: ::core::ffi::c_int = 35 as ::core::ffi::c_int;
@@ -2327,14 +2327,6 @@ pub struct __va_list_tag {
     pub fp_offset: ::core::ffi::c_uint,
     pub overflow_arg_area: *mut ::core::ffi::c_void,
     pub reg_save_area: *mut ::core::ffi::c_void,
-}
-pub type atexit_listentry_t = atexit_listentry_s;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct atexit_listentry_s {
-    pub func: atexit_func_t,
-    pub run_on_error: boolean,
-    pub next: *mut atexit_listentry_t,
 }
 pub const DEFAULT_RAM: ::core::ffi::c_int = 6 as ::core::ffi::c_int;
 pub const MIN_RAM: ::core::ffi::c_int = 6 as ::core::ffi::c_int;

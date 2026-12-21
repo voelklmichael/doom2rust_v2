@@ -40,12 +40,12 @@ pub unsafe extern "C" fn S_Init(g: &mut GameState,
         i += 1;
     }
     I_AtExit(g, 
-        Some(S_Shutdown as unsafe extern "C" fn(&mut GameState) -> ()),
+        S_Shutdown,
         true_0 as boolean,
     );
 }
 #[no_mangle]
-pub unsafe extern "C" fn S_Shutdown(g: &mut GameState) {
+pub unsafe fn S_Shutdown(g: &mut GameState) {
     I_ShutdownSound(g);
     I_ShutdownMusic();
 }

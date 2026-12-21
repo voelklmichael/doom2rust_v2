@@ -106,14 +106,14 @@ pub unsafe extern "C" fn D_StartNetGame(g: &mut GameState,
 pub unsafe extern "C" fn D_InitNetGame(g: &mut GameState, mut connect_data: *mut net_connect_data_t) -> boolean {
     let mut result: boolean = false_0 as boolean;
     I_AtExit(g, 
-        Some(D_QuitNetGame as unsafe extern "C" fn(&mut GameState) -> ()),
+        D_QuitNetGame,
         true_0 as boolean,
     );
     g.d_loop.player_class = (*connect_data).player_class;
     return result;
 }
 #[no_mangle]
-pub unsafe extern "C" fn D_QuitNetGame(g: &mut GameState) {}
+pub fn D_QuitNetGame(_g: &mut GameState) {}
 fn GetLowTic(g: &mut GameState) -> ::core::ffi::c_int {
     let mut lowtic: ::core::ffi::c_int = 0;
     lowtic = g.d_loop.maketic;

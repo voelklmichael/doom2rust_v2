@@ -2,15 +2,8 @@ use crate::types::*;
 use crate::src::m_argv::{M_CheckParmWithArgs, M_ParmExists};
 use crate::src::m_misc::{M_StrToInt};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn I_AtExit(g: &mut GameState, mut func: atexit_func_t, mut run_on_error: boolean) {
-    let mut entry: *mut atexit_listentry_t = ::core::ptr::null_mut::<atexit_listentry_t>();
-    entry =
-        crate::src::cstr::malloc(::core::mem::size_of::<atexit_listentry_t>() as size_t) as *mut atexit_listentry_t;
-    (*entry).func = func;
-    (*entry).run_on_error = run_on_error;
-    (*entry).next = g.i_system.exit_funcs;
-    g.i_system.exit_funcs = entry;
+pub fn I_AtExit(g: &mut GameState, func: atexit_func_t, run_on_error: boolean) {
+    g.i_system.exit_funcs.push((func, run_on_error != 0));
 }
 pub fn I_Tactile(
     mut on: ::core::ffi::c_int,
@@ -90,11 +83,10 @@ pub fn I_ConsoleStdout() -> boolean {
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_Quit(g: &mut GameState) {
-    let mut entry: *mut atexit_listentry_t = ::core::ptr::null_mut::<atexit_listentry_t>();
-    entry = g.i_system.exit_funcs;
-    while !entry.is_null() {
-        (*entry).func.expect("non-null function pointer")(g);
-        entry = (*entry).next;
+    // most recently registered first, like the C list
+    let funcs = g.i_system.exit_funcs.clone();
+    for (func, _) in funcs.iter().rev() {
+        func(g);
     }
 }
 /// Show `message` in a zenity error dialog if zenity is installed; returns its exit status.
@@ -122,12 +114,11 @@ pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
     let _ = ::std::io::stderr().flush();
     let _ = ::std::io::stdout().flush();
     unsafe {
-        let mut entry = g.i_system.exit_funcs;
-        while !entry.is_null() {
-            if (*entry).run_on_error != 0 {
-                (*entry).func.expect("non-null function pointer")(g);
+        let funcs = g.i_system.exit_funcs.clone();
+        for (func, run_on_error) in funcs.iter().rev() {
+            if *run_on_error {
+                func(g);
             }
-            entry = (*entry).next;
         }
         let exit_gui_popup = crate::src::m_argv::M_ParmExists(g, "-nogui") == 0;
         let headless = ::std::env::var_os("DG_TICS").is_some() || ::std::env::var_os("DG_INPUT").is_some() || ::std::env::var_os("DG_TRACE").is_some();
@@ -230,7 +221,7 @@ pub unsafe extern "C" fn I_GetMemoryValue(g: &mut GameState,
 }
 
 pub struct ISystemState {
-    pub exit_funcs: *mut atexit_listentry_t,
+    pub exit_funcs: Vec<(atexit_func_t, bool)>,
     pub already_quitting: boolean,
     pub mem_dump_win98: [::core::ffi::c_uchar; 10],
     pub mem_dump_dosbox: [::core::ffi::c_uchar; 10],
@@ -239,7 +230,7 @@ pub struct ISystemState {
 impl ISystemState {
     pub const fn new() -> Self {
         Self {
-            exit_funcs: ::core::ptr::null::<atexit_listentry_t>() as *mut atexit_listentry_t,
+            exit_funcs: Vec::new(),
             already_quitting: false_0 as boolean,
             mem_dump_win98: [
     0x9e as ::core::ffi::c_int as ::core::ffi::c_uchar,
