@@ -1,3 +1,4 @@
+use crate::types::SpecialRef;
 use crate::types::*;
 use crate::src::p_map::{P_ChangeSector};
 use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestCeilingSurrounding, P_FindLowestFloorSurrounding, P_FindNextHighestFloor, P_FindSectorFromLineTag, getSector, getSide, twoSided};
@@ -129,7 +130,7 @@ pub unsafe extern "C" fn T_MoveFloor(g: &mut GameState, mut floor: *mut floormov
         );
     }
     if res as ::core::ffi::c_uint == pastdest as ::core::ffi::c_int as ::core::ffi::c_uint {
-        (*(*floor).sector).specialdata = NULL;
+        (*(*floor).sector).specialdata = SpecialRef::NONE;
         if (*floor).direction == 1 as ::core::ffi::c_int {
             match (*floor).type_0 as ::core::ffi::c_uint {
                 11 => {
@@ -172,12 +173,12 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
             break;
         }
         sec = g.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
-        if !(*sec).specialdata.is_null() {
+        if !(*sec).specialdata.is_none() {
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
         floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-        (*sec).specialdata = floor as *mut ::core::ffi::c_void;
+        (*sec).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
         (*floor).type_0 = floortype;
         (*floor).crush = false_0 as boolean;
         let mut current_block_84: u64;
@@ -370,12 +371,12 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
             break;
         }
         sec = g.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
-        if !(*sec).specialdata.is_null() {
+        if !(*sec).specialdata.is_none() {
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
         floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-        (*sec).specialdata = floor as *mut ::core::ffi::c_void;
+        (*sec).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
         (*floor).direction = 1 as ::core::ffi::c_int;
         (*floor).sector = sec;
         match type_0 as ::core::ffi::c_uint {
@@ -409,11 +410,11 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
                             tsec.offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
                         if !((*tsec).floorpic as ::core::ffi::c_int != texture) {
                             height += stairsize as ::core::ffi::c_int;
-                            if (*tsec).specialdata.is_null() {
+                            if (*tsec).specialdata.is_none() {
                                 sec = tsec;
                                 secnum = newsecnum;
                                 floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-                                (*sec).specialdata = floor as *mut ::core::ffi::c_void;
+                                (*sec).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
                                 (*floor).direction = 1 as ::core::ffi::c_int;
                                 (*floor).sector = sec;
                                 (*floor).speed = speed;

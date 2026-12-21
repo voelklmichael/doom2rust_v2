@@ -62,16 +62,15 @@ pub type angle_t = ::core::ffi::c_uint;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct thinker_s {
-    /// Unused; the 24 byte C header (prev, next, function) is kept as padding so zone-block sizes and the
+    
     /// `degenmobj_t`/`mobj_t` prefix layout stay identical.
-    pub _links: [usize; 2],
     /// Set by `P_RemoveMobj`: the mobj is freed when `P_RunThinkers` reaches it (C: function == -1).
     pub removed: ::core::ffi::c_uint,
     /// Index of this mobj in the arena `g.p_tick.mobjs` (see `MobjRef`).
     pub id: ::core::ffi::c_uint,
 }
 pub type thinker_t = thinker_s;
-pub use crate::src::p_tick::MobjRef;
+pub use crate::src::p_tick::{MobjRef, SpecialRef};
 #[derive(Copy, Clone)]
 #[repr(C, packed)]
 pub struct mapthing_t {
@@ -1455,7 +1454,7 @@ pub struct sector_t {
     pub soundorg: degenmobj_t,
     pub validcount: ::core::ffi::c_int,
     pub thinglist: MobjRef,
-    pub specialdata: *mut ::core::ffi::c_void,
+    pub specialdata: SpecialRef,
     pub linecount: ::core::ffi::c_int,
     pub lines: *mut *mut line_s,
 }
@@ -1475,7 +1474,7 @@ pub struct line_s {
     pub frontsector: *mut sector_t,
     pub backsector: *mut sector_t,
     pub validcount: ::core::ffi::c_int,
-    pub specialdata: *mut ::core::ffi::c_void,
+    pub specialdata: SpecialRef,
 }
 pub type slopetype_t = ::core::ffi::c_uint;
 pub const ST_NEGATIVE: slopetype_t = 3;

@@ -1,3 +1,4 @@
+use crate::types::SpecialRef;
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_random::{P_Random};
@@ -119,14 +120,14 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
             break;
         }
         sec = g.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
-        if !(*sec).specialdata.is_null() {
+        if !(*sec).specialdata.is_none() {
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
         plat = P_AddSpecial::<plat_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
         (*plat).type_0 = type_0;
         (*plat).sector = sec;
-        (*(*plat).sector).specialdata = plat as *mut ::core::ffi::c_void;
+        (*(*plat).sector).specialdata = g.p_tick.special_ref(plat as *const ::core::ffi::c_void);
         (*plat).crush = false_0 as boolean;
         (*plat).tag = (*line).tag as ::core::ffi::c_int;
         match type_0 as ::core::ffi::c_uint {
@@ -264,7 +265,7 @@ pub unsafe extern "C" fn P_RemoveActivePlat(g: &mut GameState, mut plat: *mut pl
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLATS {
         if plat == g.p_plats.activeplats[i as usize] {
-            (*(*g.p_plats.activeplats[i as usize]).sector).specialdata = NULL;
+            (*(*g.p_plats.activeplats[i as usize]).sector).specialdata = SpecialRef::NONE;
             P_RemoveSpecial(g, plat as *const ::core::ffi::c_void);
             g.p_plats.activeplats[i as usize] = ::core::ptr::null_mut::<plat_t>();
             return;

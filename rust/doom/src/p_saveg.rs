@@ -1,3 +1,5 @@
+use crate::types::SpecialRef;
+use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::g_game::{G_VanillaVersionCode};
 use crate::src::i_system::{I_Error};
@@ -724,7 +726,7 @@ pub unsafe extern "C" fn P_UnArchiveWorld(g: &mut GameState) {
         (*sec).lightlevel = saveg_read16(g);
         (*sec).special = saveg_read16(g);
         (*sec).tag = saveg_read16(g);
-        (*sec).specialdata = ::core::ptr::null_mut::<::core::ffi::c_void>();
+        (*sec).specialdata = SpecialRef::NONE;
         (*sec).soundtarget = MobjRef::NONE;
         i += 1;
         sec = sec.offset(1);
@@ -785,18 +787,11 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
             Thinker::None => {}
             Thinker::Mobj(id) => {
                 let m: *mut mobj_t = &mut *g.p_tick.mobjs[id.0 as usize].mobj;
-                if (*m).thinker.removed != 0 {
-                    let zone = ::core::mem::replace(&mut g.p_tick.mobjs[id.0 as usize].zone, ::core::ptr::null_mut());
-                    Z_Free(g, zone);
-                } else {
-                    P_RemoveMobj(g, m)
+                if (*m).thinker.removed == 0 {
+                    P_RemoveMobj(g, MobjRef::of(m))
                 }
             }
-            _ => {
-                // Specials are dropped by P_InitThinkers; free their zone blocks like C did.
-                let zone = slot.zone;
-                Z_Free(g, zone);
-            }
+            _ => {}
         }
     }
     P_InitThinkers(g);
@@ -810,7 +805,7 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
                 saveg_read_mobj_t(g, mobj);
                 (*mobj).target = MobjRef::NONE;
                 (*mobj).tracer = MobjRef::NONE;
-                P_SetThingPosition(g, mobj);
+                P_SetThingPosition(g, MobjRef::of(mobj));
                 (*mobj).info = (&raw mut g.info.mobjinfo as *mut mobjinfo_t)
                     .offset((*mobj).type_0 as isize)
                     as *mut mobjinfo_t;
@@ -911,7 +906,7 @@ pub unsafe extern "C" fn P_UnArchiveSpecials(g: &mut GameState) {
                 let running = saveg_read_special_hdr(g);
                 ceiling = P_AddSpecial::<ceiling_t>(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_ceiling_t(g, ceiling);
-                (*(*ceiling).sector).specialdata = ceiling as *mut ::core::ffi::c_void;
+                (*(*ceiling).sector).specialdata = g.p_tick.special_ref(ceiling as *const ::core::ffi::c_void);
                 if !running {
                     P_SetStasis(g, ceiling as *const ::core::ffi::c_void, true);
                 }
@@ -922,21 +917,21 @@ pub unsafe extern "C" fn P_UnArchiveSpecials(g: &mut GameState) {
                 let _running = saveg_read_special_hdr(g);
                 door = P_AddSpecial::<vldoor_t>(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_vldoor_t(g, door);
-                (*(*door).sector).specialdata = door as *mut ::core::ffi::c_void;
+                (*(*door).sector).specialdata = g.p_tick.special_ref(door as *const ::core::ffi::c_void);
             }
             2 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
                 floor = P_AddSpecial::<floormove_t>(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_floormove_t(g, floor);
-                (*(*floor).sector).specialdata = floor as *mut ::core::ffi::c_void;
+                (*(*floor).sector).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
             }
             3 => {
                 saveg_read_pad(g);
                 let running = saveg_read_special_hdr(g);
                 plat = P_AddSpecial::<plat_t>(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_plat_t(g, plat);
-                (*(*plat).sector).specialdata = plat as *mut ::core::ffi::c_void;
+                (*(*plat).sector).specialdata = g.p_tick.special_ref(plat as *const ::core::ffi::c_void);
                 if !running {
                     P_SetStasis(g, plat as *const ::core::ffi::c_void, true);
                 }

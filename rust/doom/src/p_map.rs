@@ -1,3 +1,4 @@
+use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs};
@@ -15,7 +16,8 @@ use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::game::{GameState};
 #[no_mangle]
-pub unsafe extern "C" fn PIT_StompThing(g: &mut GameState, mut thing: *mut mobj_t) -> boolean {
+pub unsafe extern "C" fn PIT_StompThing(g: &mut GameState, thing: MobjRef) -> boolean {
+    let mut thing = thing.ptr(&g.p_tick);
     let mut blockdist: fixed_t = 0;
     if (*thing).flags & MF_SHOOTABLE as ::core::ffi::c_int == 0 {
         return true_0 as boolean;
@@ -32,15 +34,16 @@ pub unsafe extern "C" fn PIT_StompThing(g: &mut GameState, mut thing: *mut mobj_
     if (*g.p_map.tmthing.ptr(&g.p_tick)).player.is_null() && g.g_game.gamemap != 30 as ::core::ffi::c_int {
         return false_0 as boolean;
     }
-    P_DamageMobj(g.alias(), thing, g.p_map.tmthing.ptr(&g.p_tick), g.p_map.tmthing.ptr(&g.p_tick), 10000 as ::core::ffi::c_int);
+    P_DamageMobj(g.alias(), MobjRef::of(thing), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), 10000 as ::core::ffi::c_int);
     return true_0 as boolean;
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_TeleportMove(g: &mut GameState, 
-    mut thing: *mut mobj_t,
+    thing: MobjRef,
     mut x: fixed_t,
     mut y: fixed_t,
 ) -> boolean {
+    let mut thing = thing.ptr(&g.p_tick);
     let mut xl: ::core::ffi::c_int = 0;
     let mut xh: ::core::ffi::c_int = 0;
     let mut yl: ::core::ffi::c_int = 0;
@@ -84,7 +87,7 @@ pub unsafe extern "C" fn P_TeleportMove(g: &mut GameState,
             if P_BlockThingsIterator(g, 
                 bx,
                 by,
-                Some(PIT_StompThing as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> boolean),
+                Some(PIT_StompThing as unsafe extern "C" fn(&mut GameState, MobjRef) -> boolean),
             ) == 0
             {
                 return false_0 as boolean;
@@ -93,12 +96,12 @@ pub unsafe extern "C" fn P_TeleportMove(g: &mut GameState,
         }
         bx += 1;
     }
-    P_UnsetThingPosition(g, thing);
+    P_UnsetThingPosition(g, MobjRef::of(thing));
     (*thing).floorz = g.p_map.tmfloorz;
     (*thing).ceilingz = g.p_map.tmceilingz;
     (*thing).x = x;
     (*thing).y = y;
-    P_SetThingPosition(g, thing);
+    P_SetThingPosition(g, MobjRef::of(thing));
     return true_0 as boolean;
 }
 #[no_mangle]
@@ -150,7 +153,8 @@ pub unsafe extern "C" fn PIT_CheckLine(g: &mut GameState, mut ld: *mut line_t) -
     return true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, mut thing: *mut mobj_t) -> boolean {
+pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> boolean {
+    let mut thing = thing.ptr(&g.p_tick);
     let mut blockdist: fixed_t = 0;
     let mut solid: boolean = 0;
     let mut damage: ::core::ffi::c_int = 0;
@@ -174,12 +178,12 @@ pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, mut thing: *mut mobj_
     if (*g.p_map.tmthing.ptr(&g.p_tick)).flags & MF_SKULLFLY as ::core::ffi::c_int != 0 {
         damage = (P_Random(g) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * (*(*g.p_map.tmthing.ptr(&g.p_tick)).info).damage;
-        P_DamageMobj(g.alias(), thing, g.p_map.tmthing.ptr(&g.p_tick), g.p_map.tmthing.ptr(&g.p_tick), damage);
+        P_DamageMobj(g.alias(), MobjRef::of(thing), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), damage);
         (*g.p_map.tmthing.ptr(&g.p_tick)).flags &= !(MF_SKULLFLY as ::core::ffi::c_int);
         (*g.p_map.tmthing.ptr(&g.p_tick)).momz = 0 as ::core::ffi::c_int as fixed_t;
         (*g.p_map.tmthing.ptr(&g.p_tick)).momy = (*g.p_map.tmthing.ptr(&g.p_tick)).momz;
         (*g.p_map.tmthing.ptr(&g.p_tick)).momx = (*g.p_map.tmthing.ptr(&g.p_tick)).momy;
-        P_SetMobjState(g.alias(), g.p_map.tmthing.ptr(&g.p_tick), (*(*g.p_map.tmthing.ptr(&g.p_tick)).info).spawnstate as statenum_t);
+        P_SetMobjState(g.alias(), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), (*(*g.p_map.tmthing.ptr(&g.p_tick)).info).spawnstate as statenum_t);
         return false_0 as boolean;
     }
     if (*g.p_map.tmthing.ptr(&g.p_tick)).flags & MF_MISSILE as ::core::ffi::c_int != 0 {
@@ -217,13 +221,13 @@ pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, mut thing: *mut mobj_
         }
         damage = (P_Random(g) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * (*(*g.p_map.tmthing.ptr(&g.p_tick)).info).damage;
-        P_DamageMobj(g.alias(), thing, g.p_map.tmthing.ptr(&g.p_tick), g.p_tick.mobj_ptr((*g.p_map.tmthing.ptr(&g.p_tick)).target) as *mut mobj_t, damage);
+        P_DamageMobj(g.alias(), MobjRef::of(thing), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), MobjRef::of(g.p_tick.mobj_ptr((*g.p_map.tmthing.ptr(&g.p_tick)).target) as *mut mobj_t), damage);
         return false_0 as boolean;
     }
     if (*thing).flags & MF_SPECIAL as ::core::ffi::c_int != 0 {
         solid = ((*thing).flags & MF_SOLID as ::core::ffi::c_int) as boolean;
         if g.p_map.tmflags & MF_PICKUP as ::core::ffi::c_int != 0 {
-            P_TouchSpecialThing(g.alias(), thing, g.p_map.tmthing.ptr(&g.p_tick));
+            P_TouchSpecialThing(g.alias(), MobjRef::of(thing), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)));
         }
         return (solid == 0) as ::core::ffi::c_int as boolean;
     }
@@ -231,10 +235,11 @@ pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, mut thing: *mut mobj_
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_CheckPosition(g: &mut GameState, 
-    mut thing: *mut mobj_t,
+    thing: MobjRef,
     mut x: fixed_t,
     mut y: fixed_t,
 ) -> boolean {
+    let mut thing = thing.ptr(&g.p_tick);
     let mut xl: ::core::ffi::c_int = 0;
     let mut xh: ::core::ffi::c_int = 0;
     let mut yl: ::core::ffi::c_int = 0;
@@ -281,7 +286,7 @@ pub unsafe extern "C" fn P_CheckPosition(g: &mut GameState,
             if P_BlockThingsIterator(g, 
                 bx,
                 by,
-                Some(PIT_CheckThing as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> boolean),
+                Some(PIT_CheckThing as unsafe extern "C" fn(&mut GameState, MobjRef) -> boolean),
             ) == 0
             {
                 return false_0 as boolean;
@@ -318,17 +323,18 @@ pub unsafe extern "C" fn P_CheckPosition(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_TryMove(g: &mut GameState, 
-    mut thing: *mut mobj_t,
+    thing: MobjRef,
     mut x: fixed_t,
     mut y: fixed_t,
 ) -> boolean {
+    let mut thing = thing.ptr(&g.p_tick);
     let mut oldx: fixed_t = 0;
     let mut oldy: fixed_t = 0;
     let mut side: ::core::ffi::c_int = 0;
     let mut oldside: ::core::ffi::c_int = 0;
     let mut ld: *mut line_t = ::core::ptr::null_mut::<line_t>();
     g.p_map.floatok = false_0 as boolean;
-    if P_CheckPosition(g, thing, x, y) == 0 {
+    if P_CheckPosition(g, MobjRef::of(thing), x, y) == 0 {
         return false_0 as boolean;
     }
     if (*thing).flags & MF_NOCLIP as ::core::ffi::c_int == 0 {
@@ -352,14 +358,14 @@ pub unsafe extern "C" fn P_TryMove(g: &mut GameState,
             return false_0 as boolean;
         }
     }
-    P_UnsetThingPosition(g, thing);
+    P_UnsetThingPosition(g, MobjRef::of(thing));
     oldx = (*thing).x;
     oldy = (*thing).y;
     (*thing).floorz = g.p_map.tmfloorz;
     (*thing).ceilingz = g.p_map.tmceilingz;
     (*thing).x = x;
     (*thing).y = y;
-    P_SetThingPosition(g, thing);
+    P_SetThingPosition(g, MobjRef::of(thing));
     if (*thing).flags & (MF_TELEPORT as ::core::ffi::c_int | MF_NOCLIP as ::core::ffi::c_int) == 0 {
         loop {
             let fresh0 = g.p_map.numspechit;
@@ -384,10 +390,11 @@ pub unsafe extern "C" fn P_TryMove(g: &mut GameState,
     return true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_ThingHeightClip(g: &mut GameState, mut thing: *mut mobj_t) -> boolean {
+pub unsafe extern "C" fn P_ThingHeightClip(g: &mut GameState, thing: MobjRef) -> boolean {
+    let mut thing = thing.ptr(&g.p_tick);
     let mut onfloor: boolean = 0;
     onfloor = ((*thing).z == (*thing).floorz) as ::core::ffi::c_int as boolean;
-    P_CheckPosition(g, thing, (*thing).x, (*thing).y);
+    P_CheckPosition(g, MobjRef::of(thing), (*thing).x, (*thing).y);
     (*thing).floorz = g.p_map.tmfloorz;
     (*thing).ceilingz = g.p_map.tmceilingz;
     if onfloor != 0 {
@@ -467,7 +474,8 @@ pub unsafe extern "C" fn PTR_SlideTraverse(g: &mut GameState, mut in_0: *mut int
     return false_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_SlideMove(g: &mut GameState, mut mo: *mut mobj_t) {
+pub unsafe extern "C" fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
+    let mut mo = mo.ptr(&g.p_tick);
     let mut leadx: fixed_t = 0;
     let mut leady: fixed_t = 0;
     let mut trailx: fixed_t = 0;
@@ -528,7 +536,7 @@ pub unsafe extern "C" fn P_SlideMove(g: &mut GameState, mut mo: *mut mobj_t) {
         if g.p_map.bestslidefrac > 0 as ::core::ffi::c_int {
             newx = FixedMul((*mo).momx, g.p_map.bestslidefrac);
             newy = FixedMul((*mo).momy, g.p_map.bestslidefrac);
-            if P_TryMove(g, mo, (*mo).x + newx, (*mo).y + newy) == 0 {
+            if P_TryMove(g, MobjRef::of(mo), (*mo).x + newx, (*mo).y + newy) == 0 {
                 break;
             }
         }
@@ -546,13 +554,13 @@ pub unsafe extern "C" fn P_SlideMove(g: &mut GameState, mut mo: *mut mobj_t) {
         P_HitSlideLine(g.alias(), g.p_map.bestslideline);
         (*mo).momx = g.p_map.tmxmove;
         (*mo).momy = g.p_map.tmymove;
-        if P_TryMove(g.alias(), mo, (*mo).x + g.p_map.tmxmove, (*mo).y + g.p_map.tmymove) == 0 {
+        if P_TryMove(g.alias(), MobjRef::of(mo), (*mo).x + g.p_map.tmxmove, (*mo).y + g.p_map.tmymove) == 0 {
             continue;
         }
         return;
     }
-    if P_TryMove(g, mo, (*mo).x, (*mo).y + (*mo).momy) == 0 {
-        P_TryMove(g, mo, (*mo).x + (*mo).momx, (*mo).y);
+    if P_TryMove(g, MobjRef::of(mo), (*mo).x, (*mo).y + (*mo).momy) == 0 {
+        P_TryMove(g, MobjRef::of(mo), (*mo).x + (*mo).momx, (*mo).y);
     }
 }
 #[no_mangle]
@@ -729,17 +737,18 @@ pub unsafe extern "C" fn PTR_ShootTraverse(g: &mut GameState, mut in_0: *mut int
             P_SpawnBlood(g.alias(), x, y, z, g.p_map.la_damage);
         }
         if g.p_map.la_damage != 0 {
-            P_DamageMobj(g.alias(), th, g.p_map.shootthing.ptr(&g.p_tick), g.p_map.shootthing.ptr(&g.p_tick), g.p_map.la_damage);
+            P_DamageMobj(g.alias(), MobjRef::of(th), MobjRef::of(g.p_map.shootthing.ptr(&g.p_tick)), MobjRef::of(g.p_map.shootthing.ptr(&g.p_tick)), g.p_map.la_damage);
         }
         return false_0 as boolean;
     };
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_AimLineAttack(g: &mut GameState, 
-    mut t1: *mut mobj_t,
+    t1: MobjRef,
     mut angle: angle_t,
     mut distance: fixed_t,
 ) -> fixed_t {
+    let mut t1 = t1.ptr(&g.p_tick);
     let mut x2: fixed_t = 0;
     let mut y2: fixed_t = 0;
     t1 = P_SubstNullMobj(t1);
@@ -769,12 +778,13 @@ pub unsafe extern "C" fn P_AimLineAttack(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_LineAttack(g: &mut GameState, 
-    mut t1: *mut mobj_t,
+    t1: MobjRef,
     mut angle: angle_t,
     mut distance: fixed_t,
     mut slope: fixed_t,
     mut damage: ::core::ffi::c_int,
 ) {
+    let mut t1 = t1.ptr(&g.p_tick);
     let mut x2: fixed_t = 0;
     let mut y2: fixed_t = 0;
     angle >>= ANGLETOFINESHIFT;
@@ -840,7 +850,8 @@ pub unsafe extern "C" fn P_UseLines(g: &mut GameState, mut player: *mut player_t
     );
 }
 #[no_mangle]
-pub unsafe extern "C" fn PIT_RadiusAttack(g: &mut GameState, mut thing: *mut mobj_t) -> boolean {
+pub unsafe extern "C" fn PIT_RadiusAttack(g: &mut GameState, thing: MobjRef) -> boolean {
+    let mut thing = thing.ptr(&g.p_tick);
     let mut dx: fixed_t = 0;
     let mut dy: fixed_t = 0;
     let mut dist: fixed_t = 0;
@@ -864,11 +875,11 @@ pub unsafe extern "C" fn PIT_RadiusAttack(g: &mut GameState, mut thing: *mut mob
     if dist >= g.p_map.bombdamage {
         return true_0 as boolean;
     }
-    if P_CheckSight(g.alias(), thing, g.p_map.bombspot.ptr(&g.p_tick)) != 0 {
+    if P_CheckSight(g.alias(), MobjRef::of(thing), MobjRef::of(g.p_map.bombspot.ptr(&g.p_tick))) != 0 {
         P_DamageMobj(g.alias(), 
-            thing,
-            g.p_map.bombspot.ptr(&g.p_tick),
-            g.p_map.bombsource.ptr(&g.p_tick),
+            MobjRef::of(thing),
+            MobjRef::of(g.p_map.bombspot.ptr(&g.p_tick)),
+            MobjRef::of(g.p_map.bombsource.ptr(&g.p_tick)),
             g.p_map.bombdamage - dist as ::core::ffi::c_int,
         );
     }
@@ -876,10 +887,12 @@ pub unsafe extern "C" fn PIT_RadiusAttack(g: &mut GameState, mut thing: *mut mob
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_RadiusAttack(g: &mut GameState, 
-    mut spot: *mut mobj_t,
-    mut source: *mut mobj_t,
+    spot: MobjRef,
+    source: MobjRef,
     mut damage: ::core::ffi::c_int,
 ) {
+    let mut spot = spot.ptr(&g.p_tick);
+    let mut source = source.ptr(&g.p_tick);
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
     let mut xl: ::core::ffi::c_int = 0;
@@ -902,7 +915,7 @@ pub unsafe extern "C" fn P_RadiusAttack(g: &mut GameState,
             P_BlockThingsIterator(g, 
                 x,
                 y,
-                Some(PIT_RadiusAttack as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> boolean),
+                Some(PIT_RadiusAttack as unsafe extern "C" fn(&mut GameState, MobjRef) -> boolean),
             );
             x += 1;
         }
@@ -910,20 +923,21 @@ pub unsafe extern "C" fn P_RadiusAttack(g: &mut GameState,
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn PIT_ChangeSector(g: &mut GameState, mut thing: *mut mobj_t) -> boolean {
+pub unsafe extern "C" fn PIT_ChangeSector(g: &mut GameState, thing: MobjRef) -> boolean {
+    let mut thing = thing.ptr(&g.p_tick);
     let mut mo: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
-    if P_ThingHeightClip(g, thing) != 0 {
+    if P_ThingHeightClip(g, MobjRef::of(thing)) != 0 {
         return true_0 as boolean;
     }
     if (*thing).health <= 0 as ::core::ffi::c_int {
-        P_SetMobjState(g, thing, S_GIBS);
+        P_SetMobjState(g, MobjRef::of(thing), S_GIBS);
         (*thing).flags &= !(MF_SOLID as ::core::ffi::c_int);
         (*thing).height = 0 as ::core::ffi::c_int as fixed_t;
         (*thing).radius = 0 as ::core::ffi::c_int as fixed_t;
         return true_0 as boolean;
     }
     if (*thing).flags & MF_DROPPED as ::core::ffi::c_int != 0 {
-        P_RemoveMobj(g, thing);
+        P_RemoveMobj(g, MobjRef::of(thing));
         return true_0 as boolean;
     }
     if (*thing).flags & MF_SHOOTABLE as ::core::ffi::c_int == 0 {
@@ -932,9 +946,9 @@ pub unsafe extern "C" fn PIT_ChangeSector(g: &mut GameState, mut thing: *mut mob
     g.p_map.nofit = true_0 as boolean;
     if g.p_map.crushchange != 0 && g.p_tick.leveltime & 3 as ::core::ffi::c_int == 0 {
         P_DamageMobj(g, 
-            thing,
-            ::core::ptr::null_mut::<mobj_t>(),
-            ::core::ptr::null_mut::<mobj_t>(),
+            MobjRef::of(thing),
+            MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
+            MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
             10 as ::core::ffi::c_int,
         );
         mo = P_SpawnMobj(g, 
@@ -961,7 +975,7 @@ pub unsafe extern "C" fn P_ChangeSector(g: &mut GameState, mut sector: *mut sect
             P_BlockThingsIterator(g, 
                 x,
                 y,
-                Some(PIT_ChangeSector as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> boolean),
+                Some(PIT_ChangeSector as unsafe extern "C" fn(&mut GameState, MobjRef) -> boolean),
             );
             y += 1;
         }

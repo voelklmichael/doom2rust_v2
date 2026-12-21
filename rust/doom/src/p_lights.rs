@@ -106,7 +106,7 @@ pub unsafe extern "C" fn EV_StartLightStrobing(g: &mut GameState, mut line: *mut
             break;
         }
         sec = g.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
-        if !(*sec).specialdata.is_null() {
+        if !(*sec).specialdata.is_none() {
             continue;
         }
         P_SpawnStrobeFlash(g, sec, SLOWDARK, 0 as ::core::ffi::c_int);

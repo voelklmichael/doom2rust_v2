@@ -180,7 +180,9 @@ pub unsafe extern "C" fn P_CrossBSPNode(g: &mut GameState, mut bspnum: ::core::f
     );
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_CheckSight(g: &mut GameState, mut t1: *mut mobj_t, mut t2: *mut mobj_t) -> boolean {
+pub unsafe extern "C" fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> boolean {
+    let mut t1 = t1.ptr(&g.p_tick);
+    let mut t2 = t2.ptr(&g.p_tick);
     let mut s1: ::core::ffi::c_int = 0;
     let mut s2: ::core::ffi::c_int = 0;
     let mut pnum: ::core::ffi::c_int = 0;

@@ -1,3 +1,4 @@
+use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::m_fixed::{FixedMul};
 use crate::src::p_map::{P_UseLines};
@@ -95,7 +96,7 @@ pub unsafe extern "C" fn P_MovePlayer(g: &mut GameState, mut player: *mut player
             == (&raw mut g.info.states as *mut state_t).offset(S_PLAY as ::core::ffi::c_int as isize)
                 as *mut state_t
     {
-        P_SetMobjState(g, (*player).mo.ptr(&g.p_tick), S_PLAY_RUN1);
+        P_SetMobjState(g, MobjRef::of((*player).mo.ptr(&g.p_tick)), S_PLAY_RUN1);
     }
 }
 #[no_mangle]

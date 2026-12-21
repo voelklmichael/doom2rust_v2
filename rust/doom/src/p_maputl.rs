@@ -1,3 +1,4 @@
+use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::p_pspr::{bulletslope};
@@ -209,7 +210,8 @@ pub unsafe extern "C" fn P_LineOpening(mut linedef: *mut line_t) {
     openrange = opentop - openbottom;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_UnsetThingPosition(g: &mut GameState, mut thing: *mut mobj_t) {
+pub unsafe extern "C" fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
+    let mut thing = thing.ptr(&g.p_tick);
     let mut blockx: ::core::ffi::c_int = 0;
     let mut blocky: ::core::ffi::c_int = 0;
     if (*thing).flags & MF_NOSECTOR as ::core::ffi::c_int == 0 {
@@ -242,7 +244,8 @@ pub unsafe extern "C" fn P_UnsetThingPosition(g: &mut GameState, mut thing: *mut
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, mut thing: *mut mobj_t) {
+pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
+    let mut thing = thing.ptr(&g.p_tick);
     let mut ss: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
     let mut sec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut blockx: ::core::ffi::c_int = 0;
@@ -316,7 +319,7 @@ pub unsafe extern "C" fn P_BlockLinesIterator(g: &mut GameState,
 pub unsafe extern "C" fn P_BlockThingsIterator(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
-    mut func: Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> boolean>,
+    mut func: Option<unsafe extern "C" fn(&mut GameState, MobjRef) -> boolean>,
 ) -> boolean {
     let mut mobj: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     if x < 0 as ::core::ffi::c_int
@@ -328,7 +331,7 @@ pub unsafe extern "C" fn P_BlockThingsIterator(g: &mut GameState,
     }
     mobj = g.p_setup.blocklinks[(y * bmapwidth + x) as usize].ptr(&g.p_tick);
     while !mobj.is_null() {
-        if func.expect("non-null function pointer")(g, mobj) == 0 {
+        if func.expect("non-null function pointer")(g, MobjRef::of(mobj)) == 0 {
             return false_0 as boolean;
         }
         mobj = (*mobj).bnext.ptr(&g.p_tick) as *mut mobj_t;
@@ -380,7 +383,8 @@ pub unsafe extern "C" fn PIT_AddLineIntercepts(g: &mut GameState, mut ld: *mut l
     return true_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn PIT_AddThingIntercepts(g: &mut GameState, mut thing: *mut mobj_t) -> boolean {
+pub unsafe extern "C" fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> boolean {
+    let mut thing = thing.ptr(&g.p_tick);
     let mut x1: fixed_t = 0;
     let mut y1: fixed_t = 0;
     let mut x2: fixed_t = 0;
@@ -756,7 +760,7 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
             if P_BlockThingsIterator(g, 
                 mapx,
                 mapy,
-                Some(PIT_AddThingIntercepts as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> boolean),
+                Some(PIT_AddThingIntercepts as unsafe extern "C" fn(&mut GameState, MobjRef) -> boolean),
             ) == 0
             {
                 return false_0 as boolean;

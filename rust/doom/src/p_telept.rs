@@ -1,3 +1,4 @@
+use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::p_map::{P_TeleportMove};
 use crate::src::p_mobj::{P_SpawnMobj};
@@ -7,8 +8,9 @@ use crate::src::game::{GameState};
 pub unsafe extern "C" fn EV_Teleport(g: &mut GameState, 
     mut line: *mut line_t,
     mut side: ::core::ffi::c_int,
-    mut thing: *mut mobj_t,
+    thing: MobjRef,
 ) -> ::core::ffi::c_int {
+    let mut thing = thing.ptr(&g.p_tick);
     let mut i: ::core::ffi::c_int = 0;
     let mut tag: ::core::ffi::c_int = 0;
     let mut m: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
@@ -48,7 +50,7 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
                             oldx = (*thing).x;
                             oldy = (*thing).y;
                             oldz = (*thing).z;
-                            if P_TeleportMove(g, thing, (*m).x, (*m).y) == 0 {
+                            if P_TeleportMove(g, MobjRef::of(thing), (*m).x, (*m).y) == 0 {
                                 return 0 as ::core::ffi::c_int;
                             }
                             if g.doomstat.gameversion as ::core::ffi::c_uint
