@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::LineRef;
 use crate::types::PlayerRef;
@@ -103,7 +104,6 @@ pub struct anim_t {
     pub numpics: ::core::ffi::c_int,
     pub speed: ::core::ffi::c_int,
 }
-#[no_mangle]
 /// NUL-terminated byte name -> String.
 fn name_u8(n: &[u8]) -> String {
     let e = n.iter().position(|&c| c == 0).unwrap_or(n.len());
@@ -956,7 +956,7 @@ impl PSpecState {
             tmp_s3_floorpic: 0,
             tmp_s3_floorheight: 0,
             first: 1 as ::core::ffi::c_int,
-            animdefs: unsafe {
+            animdefs: {
     [
         animdef_t {
             istexture: false_0,

@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::m_fixed::{FixedMul};

@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::LineRef;
 use crate::src::p_setup::PSetupState;
@@ -481,7 +482,7 @@ fn InterceptsMemoryOverrun(g: &mut GameState, location: ::core::ffi::c_int, valu
         }
     }
 }
-extern "C" fn InterceptsOverrun(g: &mut GameState,
+fn InterceptsOverrun(g: &mut GameState,
     mut num_intercepts: ::core::ffi::c_int,
     intercept: intercept_t,
 ) {

@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::LineRef;
 use crate::types::MobjRef;
@@ -228,7 +229,6 @@ pub fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> boolean {
     }
     return (g.p_tick.mobj(thing).flags & MF_SOLID as ::core::ffi::c_int == 0) as ::core::ffi::c_int as boolean;
 }
-#[no_mangle]
 pub fn P_CheckPosition(g: &mut GameState, 
     thing: MobjRef,
     mut x: fixed_t,
@@ -377,7 +377,6 @@ pub fn P_TryMove(g: &mut GameState,
     }
     return true_0 as boolean;
 }
-#[no_mangle]
 pub fn P_ThingHeightClip(g: &mut GameState, thing: MobjRef) -> boolean {
     let mut onfloor: boolean = 0;
     onfloor = (g.p_tick.mobj(thing).z == g.p_tick.mobj(thing).floorz) as ::core::ffi::c_int as boolean;

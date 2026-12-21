@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::MobjRef;
 use crate::src::g_game::PlayerRef;
 use crate::types::*;

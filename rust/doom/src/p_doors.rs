@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;

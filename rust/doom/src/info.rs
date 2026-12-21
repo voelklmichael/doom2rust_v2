@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 use crate::src::game::{GameState};
 use crate::src::action::Action;
@@ -151,7 +152,7 @@ impl InfoState {
     "TLP2",
     "",
 ],
-            states: unsafe {
+            states: {
     [
         state_t {
             sprite: SPR_TROO,

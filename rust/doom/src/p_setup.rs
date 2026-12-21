@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::SpecialRef;
 use crate::types::MobjRef;
 use crate::types::*;
@@ -50,7 +51,6 @@ fn lump_count(g: &mut GameState, lump: ::core::ffi::c_int, size: usize) -> (Vec<
     let n = d.len() / size;
     (d, n)
 }
-#[no_mangle]
 pub fn P_LoadVertexes(g: &mut GameState, lump: ::core::ffi::c_int) {
     let (d, n) = lump_count(g, lump, 4);
     g.p_setup.numvertexes = n as ::core::ffi::c_int;

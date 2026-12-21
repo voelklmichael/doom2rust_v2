@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::{LineRef, SectorRef};
 use crate::types::MobjRef;
 use crate::types::*;

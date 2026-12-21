@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
@@ -538,7 +539,6 @@ fn saveg_write_glow_t(g: &mut GameState, str: &glow_t) {
     saveg_write32(g, str.maxlight);
     saveg_write32(g, str.direction);
 }
-#[no_mangle]
 /// "version NNN" zero padded to VERSIONSIZE bytes, as written to / compared with the savegame header.
 fn version_check_bytes(version: ::core::ffi::c_int) -> [u8; 16] {
     let mut out = [0u8; 16];
@@ -645,7 +645,6 @@ pub fn P_UnArchivePlayers(g: &mut GameState) {
         i += 1;
     }
 }
-#[no_mangle]
 pub fn P_ArchiveWorld(g: &mut GameState) {
     for i in 0..g.p_setup.numsectors as usize {
         let sec = g.p_setup.sectors[i];
@@ -674,7 +673,6 @@ pub fn P_ArchiveWorld(g: &mut GameState) {
         }
     }
 }
-#[no_mangle]
 pub fn P_UnArchiveWorld(g: &mut GameState) {
     for i in 0..g.p_setup.numsectors as usize {
         let floorheight = ((saveg_read16(g) as ::core::ffi::c_int) << FRACBITS) as fixed_t;

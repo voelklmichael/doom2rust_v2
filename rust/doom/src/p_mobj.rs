@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::MobjRef;
 use crate::types::*;
@@ -15,7 +16,6 @@ use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::src::s_sound::{SoundOrigin, S_StartSound, S_StopSound};
 use crate::src::st_stuff::{ST_Start};
 use crate::src::game::{GameState};
-#[no_mangle]
 pub fn P_SetMobjState(g: &mut GameState, mobj: MobjRef, mut state: statenum_t) -> boolean {
     let mut st: state_t = g.info.states[0];
     loop {
@@ -565,7 +565,6 @@ pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
         g.p_tick.mobj_mut(mobj).flags |= MF_AMBUSH as ::core::ffi::c_int;
     }
 }
-#[no_mangle]
 pub fn P_SpawnPuff(g: &mut GameState, mut x: fixed_t, mut y: fixed_t, mut z: fixed_t) {
     let mut th: MobjRef = MobjRef::NONE;
     z += P_Random(g) - P_Random(g) << 10 as ::core::ffi::c_int;
@@ -579,7 +578,6 @@ pub fn P_SpawnPuff(g: &mut GameState, mut x: fixed_t, mut y: fixed_t, mut z: fix
         P_SetMobjState(g, th, S_PUFF3);
     }
 }
-#[no_mangle]
 pub fn P_SpawnBlood(g: &mut GameState, 
     mut x: fixed_t,
     mut y: fixed_t,

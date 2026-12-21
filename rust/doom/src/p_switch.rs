@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel};
 use crate::src::i_system::{I_Error};
@@ -123,7 +124,6 @@ pub fn P_ChangeSwitchTexture(g: &mut GameState,
         i += 1;
     }
 }
-#[no_mangle]
 pub fn P_UseSpecialLine(g: &mut GameState, 
     thing: MobjRef,
     line: LineRef,
@@ -570,7 +570,7 @@ pub struct PSwitchState {
 impl PSwitchState {
     pub const fn new() -> Self {
         Self {
-            alphSwitchList: unsafe {
+            alphSwitchList: {
     [
         switchlist_t {
             name1: *b"SW1BRCOM\0",

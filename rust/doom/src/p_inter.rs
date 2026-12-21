@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::am_map::{AM_Stop};
@@ -596,7 +597,6 @@ pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
     mo = P_SpawnMobj(g, g.p_tick.mobj(target).x, g.p_tick.mobj(target).y, ONFLOORZ, item);
     g.p_tick.mobj_mut(mo).flags |= MF_DROPPED as ::core::ffi::c_int;
 }
-#[no_mangle]
 pub fn P_DamageMobj(g: &mut GameState, 
     target: MobjRef,
     inflictor: MobjRef,
