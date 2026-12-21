@@ -379,10 +379,10 @@ pub unsafe fn D_IdentifyVersion(g: &mut GameState) {
         let mut i: ::core::ffi::c_uint = 0;
         i = 0 as ::core::ffi::c_uint;
         while i < g.w_wad.numlumps {
-            if crate::src::w_wad::lumpname_matches(&(*g.w_wad.lumpinfo.offset(i as isize)).name, b"MAP01") {
+            if crate::src::w_wad::lumpname_matches(&g.w_wad.lumps[i as usize].name, b"MAP01") {
                 g.doomstat.gamemission = doom2;
                 break;
-            } else if crate::src::w_wad::lumpname_matches(&(*g.w_wad.lumpinfo.offset(i as isize)).name, b"E1M1") {
+            } else if crate::src::w_wad::lumpname_matches(&g.w_wad.lumps[i as usize].name, b"E1M1") {
                 g.doomstat.gamemission = doom;
                 break;
             } else {
@@ -458,10 +458,8 @@ pub unsafe fn D_SetGameDescription(g: &mut GameState) {
     }
 }
 unsafe fn D_AddFile(g: &mut GameState, filename: &str) -> boolean {
-    let mut handle: *mut wad_file_t = ::core::ptr::null_mut::<wad_file_t>();
     ::std::print!(" adding {}\n", filename);
-    handle = W_AddFile(g, filename);
-    return (handle != NULL_0 as *mut wad_file_t) as ::core::ffi::c_int as boolean;
+    return W_AddFile(g, filename) as ::core::ffi::c_int as boolean;
 }
 static GAME_VERSIONS: [(&str, &str, GameVersion_t); 10] = [
     ("Doom 1.666", "1.666", exe_doom_1_666),
@@ -649,7 +647,7 @@ pub unsafe fn D_DoomMain(g: &mut GameState) {
         let arg = g.m_argv.args[(p + 1) as usize].clone();
         let file = if arg.ends_with(".lmp") { arg.clone() } else { ::std::format!("{}.lmp", arg) };
         if D_AddFile(g, &file) != 0 {
-            let l = &*g.w_wad.lumpinfo.offset(g.w_wad.numlumps.wrapping_sub(1 as ::core::ffi::c_uint) as isize);
+            let l = g.w_wad.lumps.last().expect("lump just added");
             demolumpname = crate::src::cstr::name8(&l.name).chars().take(8).collect();
         } else {
             demolumpname = arg.chars().take(8).collect();

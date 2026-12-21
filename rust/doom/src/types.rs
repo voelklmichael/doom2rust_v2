@@ -1696,24 +1696,6 @@ pub const mus_e1m9: C2RustUnnamed_NUMMUSIC = 9;
 pub const mus_e1m5: C2RustUnnamed_NUMMUSIC = 5;
 pub const mus_e1m1: C2RustUnnamed_NUMMUSIC = 1;
 pub const mus_None: C2RustUnnamed_NUMMUSIC = 0;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct _wad_file_s {
-    pub mapped: *mut byte,
-    pub length: ::core::ffi::c_uint,
-}
-pub type wad_file_t = _wad_file_s;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct lumpinfo_s {
-    pub name: [::core::ffi::c_char; 8],
-    pub wad_file: *mut wad_file_t,
-    pub position: ::core::ffi::c_int,
-    pub size: ::core::ffi::c_int,
-    pub cache: *mut ::core::ffi::c_void,
-    pub next: *mut lumpinfo_t,
-}
-pub type lumpinfo_t = lumpinfo_s;
 pub type C2RustUnnamed_wipe_NUMWIPES = ::core::ffi::c_uint;
 pub const wipe_Melt: C2RustUnnamed_wipe_NUMWIPES = 1;
 pub type grabmouse_callback_t = Option<unsafe fn(&mut GameState) -> boolean>;
@@ -3101,12 +3083,6 @@ pub struct pcx_t {
 }
 pub const MOUSE_SPEED_BOX_WIDTH: ::core::ffi::c_int = 120 as ::core::ffi::c_int;
 pub const MOUSE_SPEED_BOX_HEIGHT: ::core::ffi::c_int = 9 as ::core::ffi::c_int;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct stdc_wad_file_t {
-    pub wad: wad_file_t,
-    pub fstream: usize,
-}
 #[derive(Copy, Clone)]
 #[repr(C, packed)]
 pub struct filelump_t {

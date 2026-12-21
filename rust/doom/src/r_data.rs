@@ -571,7 +571,7 @@ pub unsafe extern "C" fn R_PrecacheLevel(g: &mut GameState) {
     while i < g.r_data.numflats {
         if *flatpresent.offset(i as isize) != 0 {
             lump = g.r_data.firstflat + i;
-            g.r_data.flatmemory += (*g.w_wad.lumpinfo.offset(lump as isize)).size;
+            g.r_data.flatmemory += g.w_wad.lumps[lump as usize].size;
             W_CacheLumpNum(g, lump, PU_CACHE as ::core::ffi::c_int);
         }
         i += 1;
@@ -599,7 +599,7 @@ pub unsafe extern "C" fn R_PrecacheLevel(g: &mut GameState) {
             j = 0 as ::core::ffi::c_int;
             while j < (*texture).patchcount as ::core::ffi::c_int {
                 lump = (*(&raw mut (*texture).patches as *mut texpatch_t).offset(j as isize)).patch;
-                g.r_data.texturememory += (*g.w_wad.lumpinfo.offset(lump as isize)).size;
+                g.r_data.texturememory += g.w_wad.lumps[lump as usize].size;
                 W_CacheLumpNum(g, lump, PU_CACHE as ::core::ffi::c_int);
                 j += 1;
             }
@@ -638,7 +638,7 @@ pub unsafe extern "C" fn R_PrecacheLevel(g: &mut GameState) {
                 k = 0 as ::core::ffi::c_int;
                 while k < 8 as ::core::ffi::c_int {
                     lump = g.r_data.firstspritelump + (*sf).lump[k as usize] as ::core::ffi::c_int;
-                    g.r_data.spritememory += (*g.w_wad.lumpinfo.offset(lump as isize)).size;
+                    g.r_data.spritememory += g.w_wad.lumps[lump as usize].size;
                     W_CacheLumpNum(g, lump, PU_CACHE as ::core::ffi::c_int);
                     k += 1;
                 }

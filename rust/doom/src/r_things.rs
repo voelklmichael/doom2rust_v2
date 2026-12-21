@@ -80,18 +80,18 @@ pub unsafe fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
         l = start + 1 as ::core::ffi::c_int;
         while l < end {
             let lump_name4: [u8; 4] = {
-                let n = &(*g.w_wad.lumpinfo.offset(l as isize)).name;
+                let n = &g.w_wad.lumps[l as usize].name;
                 [n[0] as u8, n[1] as u8, n[2] as u8, n[3] as u8]
             };
             if lump_name4.eq_ignore_ascii_case(&g.r_things.spritename.as_bytes()[..4]) {
-                frame = (*g.w_wad.lumpinfo.offset(l as isize)).name[4 as ::core::ffi::c_int as usize]
+                frame = g.w_wad.lumps[l as usize].name[4 as ::core::ffi::c_int as usize]
                     as ::core::ffi::c_int
                     - 'A' as i32;
-                rotation = (*g.w_wad.lumpinfo.offset(l as isize)).name[5 as ::core::ffi::c_int as usize]
+                rotation = g.w_wad.lumps[l as usize].name[5 as ::core::ffi::c_int as usize]
                     as ::core::ffi::c_int
                     - '0' as i32;
                 if g.doomstat.modifiedgame != 0 {
-                    patched = W_GetNumForName(g.alias(), crate::src::cstr::name8(&(*g.w_wad.lumpinfo.offset(l as isize)).name));
+                    patched = W_GetNumForName(g.alias(), crate::src::cstr::name8(&g.w_wad.lumps[l as usize].name));
                 } else {
                     patched = l;
                 }
@@ -101,11 +101,11 @@ pub unsafe fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
                     rotation as ::core::ffi::c_uint,
                     false_0 as boolean,
                 );
-                if (*g.w_wad.lumpinfo.offset(l as isize)).name[6 as ::core::ffi::c_int as usize] != 0 {
-                    frame = (*g.w_wad.lumpinfo.offset(l as isize)).name[6 as ::core::ffi::c_int as usize]
+                if g.w_wad.lumps[l as usize].name[6 as ::core::ffi::c_int as usize] != 0 {
+                    frame = g.w_wad.lumps[l as usize].name[6 as ::core::ffi::c_int as usize]
                         as ::core::ffi::c_int
                         - 'A' as i32;
-                    rotation = (*g.w_wad.lumpinfo.offset(l as isize)).name[7 as ::core::ffi::c_int as usize]
+                    rotation = g.w_wad.lumps[l as usize].name[7 as ::core::ffi::c_int as usize]
                         as ::core::ffi::c_int
                         - '0' as i32;
                     R_InstallSpriteLump(g, 
