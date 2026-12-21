@@ -17,10 +17,6 @@ pub fn P_AproxDistance(mut dx: fixed_t, mut dy: fixed_t) -> fixed_t {
     dx + dy - (dy >> 1)
 }
 pub fn P_PointOnLineSide(ps: &PSetupState, x: fixed_t, y: fixed_t, line: LineRef) -> i32 {
-    let mut dx: fixed_t = 0;
-    let mut dy: fixed_t = 0;
-    let mut left: fixed_t = 0;
-    let mut right: fixed_t = 0;
     if line.get(ps).dx == 0 {
         if x <= line.get(ps).v1.get(ps).x {
             return (line.get(ps).dy > 0) as i32;
@@ -33,10 +29,10 @@ pub fn P_PointOnLineSide(ps: &PSetupState, x: fixed_t, y: fixed_t, line: LineRef
         }
         return (line.get(ps).dx > 0) as i32;
     }
-    dx = x - line.get(ps).v1.get(ps).x;
-    dy = y - line.get(ps).v1.get(ps).y;
-    left = FixedMul(line.get(ps).dy >> FRACBITS, dx);
-    right = FixedMul(dy, line.get(ps).dx >> FRACBITS);
+    let dx: fixed_t = x - line.get(ps).v1.get(ps).x;
+    let dy: fixed_t = y - line.get(ps).v1.get(ps).y;
+    let left: fixed_t = FixedMul(line.get(ps).dy >> FRACBITS, dx);
+    let right: fixed_t = FixedMul(dy, line.get(ps).dx >> FRACBITS);
     if right < left {
         return 0;
     }
@@ -63,22 +59,12 @@ pub fn P_BoxOnLineSide(ps: &PSetupState, tmbox: &[fixed_t; 4], ld: LineRef) -> i
             }
         }
         2 => {
-            p1 = P_PointOnLineSide(&(*ps), tmbox[BOXLEFT as usize], tmbox[BOXTOP as usize], ld);
-            p2 = P_PointOnLineSide(
-                &(*ps),
-                tmbox[BOXRIGHT as usize],
-                tmbox[BOXBOTTOM as usize],
-                ld,
-            );
+            p1 = P_PointOnLineSide(ps, tmbox[BOXLEFT as usize], tmbox[BOXTOP as usize], ld);
+            p2 = P_PointOnLineSide(ps, tmbox[BOXRIGHT as usize], tmbox[BOXBOTTOM as usize], ld);
         }
         3 => {
-            p1 = P_PointOnLineSide(&(*ps), tmbox[BOXRIGHT as usize], tmbox[BOXTOP as usize], ld);
-            p2 = P_PointOnLineSide(
-                &(*ps),
-                tmbox[BOXLEFT as usize],
-                tmbox[BOXBOTTOM as usize],
-                ld,
-            );
+            p1 = P_PointOnLineSide(ps, tmbox[BOXRIGHT as usize], tmbox[BOXTOP as usize], ld);
+            p2 = P_PointOnLineSide(ps, tmbox[BOXLEFT as usize], tmbox[BOXBOTTOM as usize], ld);
         }
         _ => {}
     }
@@ -88,10 +74,6 @@ pub fn P_BoxOnLineSide(ps: &PSetupState, tmbox: &[fixed_t; 4], ld: LineRef) -> i
     -1
 }
 pub fn P_PointOnDivlineSide(x: fixed_t, y: fixed_t, line: divline_t) -> i32 {
-    let mut dx: fixed_t = 0;
-    let mut dy: fixed_t = 0;
-    let mut left: fixed_t = 0;
-    let mut right: fixed_t = 0;
     if line.dx == 0 {
         if x <= line.x {
             return (line.dy > 0) as i32;
@@ -104,16 +86,16 @@ pub fn P_PointOnDivlineSide(x: fixed_t, y: fixed_t, line: divline_t) -> i32 {
         }
         return (line.dx > 0) as i32;
     }
-    dx = x - line.x;
-    dy = y - line.y;
+    let dx: fixed_t = x - line.x;
+    let dy: fixed_t = y - line.y;
     if (line.dy ^ line.dx ^ dx ^ dy) as u32 & 0x80000000_u32 != 0 {
         if (line.dy ^ dx) as u32 & 0x80000000_u32 != 0 {
             return 1;
         }
         return 0;
     }
-    left = FixedMul(line.dy >> 8, dx >> 8);
-    right = FixedMul(dy >> 8, line.dx >> 8);
+    let left: fixed_t = FixedMul(line.dy >> 8, dx >> 8);
+    let right: fixed_t = FixedMul(dy >> 8, line.dx >> 8);
     if right < left {
         return 0;
     }
@@ -129,26 +111,21 @@ pub fn P_MakeDivline(ps: &PSetupState, li: LineRef) -> divline_t {
     }
 }
 pub fn P_InterceptVector(v2: divline_t, v1: divline_t) -> fixed_t {
-    let mut frac: fixed_t = 0;
-    let mut num: fixed_t = 0;
-    let mut den: fixed_t = 0;
-    den = FixedMul(v1.dy >> 8, v2.dx) - FixedMul(v1.dx >> 8, v2.dy);
+    let den: fixed_t = FixedMul(v1.dy >> 8, v2.dx) - FixedMul(v1.dx >> 8, v2.dy);
     if den == 0 {
         return 0 as fixed_t;
     }
-    num = FixedMul((v1.x - v2.x) >> 8, v1.dy) + FixedMul((v2.y - v1.y) >> 8, v1.dx);
-    frac = FixedDiv(num, den);
+    let num: fixed_t = FixedMul((v1.x - v2.x) >> 8, v1.dy) + FixedMul((v2.y - v1.y) >> 8, v1.dx);
+    let frac: fixed_t = FixedDiv(num, den);
     frac
 }
 pub fn P_LineOpening(g: &mut GameState, linedef: LineRef) {
-    let mut front: SectorRef = SectorRef::NONE;
-    let mut back: SectorRef = SectorRef::NONE;
     if linedef.get(&g.p_setup).sidenum[1_usize] as i32 == -1 {
         g.p_maputl.openrange = 0 as fixed_t;
         return;
     }
-    front = linedef.get(&g.p_setup).frontsector;
-    back = linedef.get(&g.p_setup).backsector;
+    let front: SectorRef = linedef.get(&g.p_setup).frontsector;
+    let back: SectorRef = linedef.get(&g.p_setup).backsector;
     if front.get(&g.p_setup).ceilingheight < back.get(&g.p_setup).ceilingheight {
         g.p_maputl.opentop = front.get(&g.p_setup).ceilingheight;
     } else {
@@ -164,8 +141,8 @@ pub fn P_LineOpening(g: &mut GameState, linedef: LineRef) {
     g.p_maputl.openrange = g.p_maputl.opentop - g.p_maputl.openbottom;
 }
 pub fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
-    let mut blockx: i32 = 0;
-    let mut blocky: i32 = 0;
+    let blockx: i32;
+    let blocky: i32;
     if g.p_tick.mobj(thing).flags & MF_NOSECTOR as i32 == 0 {
         if !!g.p_tick.alive(g.p_tick.mobj(thing).snext) {
             g.p_tick.mobj_mut(g.p_tick.mobj(thing).snext).sprev = g.p_tick.mobj(thing).sprev;
@@ -199,12 +176,11 @@ pub fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
     }
 }
 pub fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
-    let mut ss: SubsectorRef = SubsectorRef::NONE;
-    let mut sec: SectorRef = SectorRef::NONE;
-    let mut blockx: i32 = 0;
-    let mut blocky: i32 = 0;
+    let sec: SectorRef;
+    let blockx: i32;
+    let blocky: i32;
     let _link: *mut *mut mobj_t = ::core::ptr::null_mut::<*mut mobj_t>();
-    ss = R_PointInSubsector(g, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y);
+    let ss: SubsectorRef = R_PointInSubsector(g, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y);
     g.p_tick.mobj_mut(thing).subsector = ss;
     if g.p_tick.mobj(thing).flags & MF_NOSECTOR as i32 == 0 {
         sec = ss.get(&g.p_setup).sector;
@@ -243,8 +219,8 @@ pub fn P_BlockLinesIterator(
     y: i32,
     func: Option<fn(&mut GameState, LineRef) -> bool>,
 ) -> bool {
-    let mut offset: i32 = 0;
-    let mut ld: LineRef = LineRef::NONE;
+    let mut offset: i32;
+    let mut ld: LineRef;
     if x < 0 || y < 0 || x >= g.p_setup.bmapwidth || y >= g.p_setup.bmapheight {
         return true;
     }
@@ -274,7 +250,7 @@ pub fn P_BlockThingsIterator(
     y: i32,
     func: Option<fn(&mut GameState, MobjRef) -> bool>,
 ) -> bool {
-    let mut mobj: MobjRef = MobjRef::NONE;
+    let mut mobj: MobjRef;
     if x < 0 || y < 0 || x >= g.p_setup.bmapwidth || y >= g.p_setup.bmapheight {
         return true;
     }
@@ -288,15 +264,9 @@ pub fn P_BlockThingsIterator(
     true
 }
 pub fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -> bool {
-    let mut s1: i32 = 0;
-    let mut s2: i32 = 0;
-    let mut frac: fixed_t = 0;
-    let mut dl: divline_t = divline_t {
-        x: 0,
-        y: 0,
-        dx: 0,
-        dy: 0,
-    };
+    let s1: i32;
+    let s2: i32;
+
     if g.p_maputl.trace.dx > FRACUNIT * 16
         || g.p_maputl.trace.dy > FRACUNIT * 16
         || g.p_maputl.trace.dx < -FRACUNIT * 16
@@ -327,8 +297,8 @@ pub fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -> bool {
     if s1 == s2 {
         return true;
     }
-    dl = P_MakeDivline(&g.p_setup, ld);
-    frac = P_InterceptVector(g.p_maputl.trace, dl);
+    let dl: divline_t = P_MakeDivline(&g.p_setup, ld);
+    let frac: fixed_t = P_InterceptVector(g.p_maputl.trace, dl);
     if frac < 0 {
         return true;
     }
@@ -349,21 +319,19 @@ pub fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -> bool {
     true
 }
 pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
-    let mut x1: fixed_t = 0;
-    let mut y1: fixed_t = 0;
-    let mut x2: fixed_t = 0;
-    let mut y2: fixed_t = 0;
-    let mut s1: i32 = 0;
-    let mut s2: i32 = 0;
-    let mut tracepositive: bool = false;
+    let x1: fixed_t;
+    let y1: fixed_t;
+    let x2: fixed_t;
+    let y2: fixed_t;
+
     let mut dl: divline_t = divline_t {
         x: 0,
         y: 0,
         dx: 0,
         dy: 0,
     };
-    let mut frac: fixed_t = 0;
-    tracepositive = g.p_maputl.trace.dx ^ g.p_maputl.trace.dy > 0;
+
+    let tracepositive: bool = g.p_maputl.trace.dx ^ g.p_maputl.trace.dy > 0;
     if tracepositive {
         x1 = g.p_tick.mobj(thing).x - g.p_tick.mobj(thing).radius;
         y1 = g.p_tick.mobj(thing).y + g.p_tick.mobj(thing).radius;
@@ -375,8 +343,8 @@ pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
         x2 = g.p_tick.mobj(thing).x + g.p_tick.mobj(thing).radius;
         y2 = g.p_tick.mobj(thing).y + g.p_tick.mobj(thing).radius;
     }
-    s1 = P_PointOnDivlineSide(x1, y1, g.p_maputl.trace);
-    s2 = P_PointOnDivlineSide(x2, y2, g.p_maputl.trace);
+    let s1: i32 = P_PointOnDivlineSide(x1, y1, g.p_maputl.trace);
+    let s2: i32 = P_PointOnDivlineSide(x2, y2, g.p_maputl.trace);
     if s1 == s2 {
         return true;
     }
@@ -384,7 +352,7 @@ pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
     dl.y = y1;
     dl.dx = x2 - x1;
     dl.dy = y2 - y1;
-    frac = P_InterceptVector(g.p_maputl.trace, dl);
+    let frac: fixed_t = P_InterceptVector(g.p_maputl.trace, dl);
     if frac < 0 {
         return true;
     }
@@ -403,7 +371,7 @@ pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
 }
 pub fn P_TraverseIntercepts(g: &mut GameState, func: traverser_t, maxfrac: fixed_t) -> bool {
     let _count: i32 = 0;
-    let mut dist: fixed_t = 0;
+    let mut dist: fixed_t;
     let mut in_0: usize = 0;
     let mut count = g.p_maputl.intercepts.len() as i32;
     loop {
@@ -512,11 +480,10 @@ fn InterceptsMemoryOverrun(g: &mut GameState, location: i32, value: i32) {
     }
 }
 fn InterceptsOverrun(g: &mut GameState, num_intercepts: i32, intercept: intercept_t) {
-    let mut location: i32 = 0;
     if num_intercepts <= MAXINTERCEPTS_ORIGINAL {
         return;
     }
-    location = (num_intercepts - MAXINTERCEPTS_ORIGINAL - 1) * 12;
+    let location: i32 = (num_intercepts - MAXINTERCEPTS_ORIGINAL - 1) * 12;
     InterceptsMemoryOverrun(g, location, intercept.frac);
     InterceptsMemoryOverrun(g, location + 4, intercept.isaline as i32);
     InterceptsMemoryOverrun(
@@ -538,20 +505,16 @@ pub fn P_PathTraverse(
     flags: i32,
     trav: Option<fn(&mut GameState, intercept_t) -> bool>,
 ) -> bool {
-    let mut xt1: fixed_t = 0;
-    let mut yt1: fixed_t = 0;
-    let mut xt2: fixed_t = 0;
-    let mut yt2: fixed_t = 0;
-    let mut xstep: fixed_t = 0;
-    let mut ystep: fixed_t = 0;
-    let mut partial: fixed_t = 0;
-    let mut xintercept: fixed_t = 0;
-    let mut yintercept: fixed_t = 0;
-    let mut mapx: i32 = 0;
-    let mut mapy: i32 = 0;
-    let mut mapxstep: i32 = 0;
-    let mut mapystep: i32 = 0;
-    let mut count: i32 = 0;
+    let xstep: fixed_t;
+    let ystep: fixed_t;
+    let mut partial: fixed_t;
+    let mut xintercept: fixed_t;
+    let mut yintercept: fixed_t;
+    let mut mapx: i32;
+    let mut mapy: i32;
+    let mapxstep: i32;
+    let mapystep: i32;
+    let mut count: i32;
     g.p_maputl.earlyout = (flags & PT_EARLYOUT) != 0;
     g.r_main.validcount += 1;
     g.p_maputl.intercepts.clear();
@@ -567,12 +530,12 @@ pub fn P_PathTraverse(
     g.p_maputl.trace.dy = y2 - y1;
     x1 -= g.p_setup.bmaporgx;
     y1 -= g.p_setup.bmaporgy;
-    xt1 = x1 >> MAPBLOCKSHIFT;
-    yt1 = y1 >> MAPBLOCKSHIFT;
+    let xt1: fixed_t = x1 >> MAPBLOCKSHIFT;
+    let yt1: fixed_t = y1 >> MAPBLOCKSHIFT;
     x2 -= g.p_setup.bmaporgx;
     y2 -= g.p_setup.bmaporgy;
-    xt2 = x2 >> MAPBLOCKSHIFT;
-    yt2 = y2 >> MAPBLOCKSHIFT;
+    let xt2: fixed_t = x2 >> MAPBLOCKSHIFT;
+    let yt2: fixed_t = y2 >> MAPBLOCKSHIFT;
     if xt2 > xt1 {
         mapxstep = 1;
         partial = FRACUNIT - ((x1 >> MAPBTOFRAC) & (FRACUNIT - 1));
@@ -657,5 +620,11 @@ impl PMaputlState {
             earlyout: false,
             ptflags: 0,
         }
+    }
+}
+
+impl Default for PMaputlState {
+    fn default() -> Self {
+        Self::new()
     }
 }

@@ -28,3 +28,9 @@ impl IJoystickState {
         }
     }
 }
+
+impl Default for IJoystickState {
+    fn default() -> Self {
+        Self::new()
+    }
+}

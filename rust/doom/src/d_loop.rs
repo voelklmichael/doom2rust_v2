@@ -8,7 +8,7 @@ pub fn D_GetMakeTic(g: &mut GameState) -> i32 {
     g.d_loop.maketic
 }
 fn GetAdjustedTime(g: &mut GameState) -> i32 {
-    let mut time_ms: i32 = 0;
+    let mut time_ms: i32;
     time_ms = I_GetTimeMS(g);
     if g.d_loop.new_sync {
         time_ms += g.d_loop.offsetms / FRACUNIT;
@@ -16,7 +16,6 @@ fn GetAdjustedTime(g: &mut GameState) -> i32 {
     time_ms * TICRATE / 1000
 }
 fn BuildNewTic(g: &mut GameState) -> bool {
-    let mut gameticdiv: i32 = 0;
     let mut cmd: ticcmd_t = ticcmd_t {
         forwardmove: 0,
         sidemove: 0,
@@ -29,7 +28,7 @@ fn BuildNewTic(g: &mut GameState) -> bool {
         lookfly: 0,
         arti: 0,
     };
-    gameticdiv = g.d_loop.gametic / g.d_loop.ticdup;
+    let gameticdiv: i32 = g.d_loop.gametic / g.d_loop.ticdup;
     I_StartTic(g);
     let li = g
         .d_loop
@@ -60,13 +59,12 @@ fn BuildNewTic(g: &mut GameState) -> bool {
     true
 }
 pub fn NetUpdate(g: &mut GameState) {
-    let mut nowtime: i32 = 0;
-    let mut newtics: i32 = 0;
-    let mut i: i32 = 0;
+    let mut newtics: i32;
+    let mut i: i32;
     if g.d_loop.singletics {
         return;
     }
-    nowtime = GetAdjustedTime(g) / g.d_loop.ticdup;
+    let nowtime: i32 = GetAdjustedTime(g) / g.d_loop.ticdup;
     newtics = nowtime - g.d_loop.lasttime;
     g.d_loop.lasttime = nowtime;
     if g.d_loop.skiptics <= newtics {
@@ -109,12 +107,11 @@ pub fn D_InitNetGame(g: &mut GameState, connect_data: &mut net_connect_data_t) -
 }
 pub fn D_QuitNetGame(_g: &mut GameState) {}
 fn GetLowTic(g: &mut GameState) -> i32 {
-    let mut lowtic: i32 = 0;
-    lowtic = g.d_loop.maketic;
+    let lowtic: i32 = g.d_loop.maketic;
     lowtic
 }
 fn OldNetSync(g: &mut GameState) {
-    let mut i: u32 = 0;
+    let mut i: u32;
     let mut keyplayer: i32 = -1;
     g.d_loop.frameon += 1;
     i = 0_u32;
@@ -147,7 +144,7 @@ fn OldNetSync(g: &mut GameState) {
 }
 fn PlayersInGame(g: &mut GameState) -> bool {
     let mut result: bool = false;
-    let mut i: u32 = 0;
+    let mut i: u32;
     if g.dummy.net_client_connected {
         i = 0_u32;
         while i < NET_MAXPLAYERS as u32 {
@@ -176,14 +173,12 @@ fn SinglePlayerClear(localplayer: i32, set: &mut ticcmd_set_t) {
     }
 }
 pub fn TryRunTics(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut lowtic: i32 = 0;
-    let mut entertic: i32 = 0;
-    let mut realtics: i32 = 0;
-    let mut availabletics: i32 = 0;
-    let mut counts: i32 = 0;
-    entertic = I_GetTime(g) / g.d_loop.ticdup;
-    realtics = entertic - g.d_loop.oldentertics;
+    let mut i: i32;
+    let mut lowtic: i32;
+
+    let mut counts: i32;
+    let entertic: i32 = I_GetTime(g) / g.d_loop.ticdup;
+    let realtics: i32 = entertic - g.d_loop.oldentertics;
     g.d_loop.oldentertics = entertic;
     if g.d_loop.singletics {
         BuildNewTic(g);
@@ -191,7 +186,7 @@ pub fn TryRunTics(g: &mut GameState) {
         NetUpdate(g);
     }
     lowtic = GetLowTic(g);
-    availabletics = lowtic - g.d_loop.gametic / g.d_loop.ticdup;
+    let availabletics: i32 = lowtic - g.d_loop.gametic / g.d_loop.ticdup;
     if g.d_loop.new_sync {
         counts = availabletics;
     } else {
@@ -316,5 +311,11 @@ impl DLoopState {
             frameskip: [0; 4],
             oldnettics: 0,
         }
+    }
+}
+
+impl Default for DLoopState {
+    fn default() -> Self {
+        Self::new()
     }
 }

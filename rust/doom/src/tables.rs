@@ -2,7 +2,7 @@
 use crate::src::game::GameState;
 use crate::types::*;
 pub fn SlopeDiv(num: u32, den: u32) -> i32 {
-    let mut ans: u32 = 0;
+    let ans: u32;
     if den < 512_u32 {
         SLOPERANGE
     } else {
@@ -1709,5 +1709,11 @@ impl TablesState {
                 ],
             ],
         }
+    }
+}
+
+impl Default for TablesState {
+    fn default() -> Self {
+        Self::new()
     }
 }

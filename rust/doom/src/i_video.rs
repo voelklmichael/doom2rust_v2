@@ -55,15 +55,14 @@ pub fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
     at
 }
 pub fn I_InitGraphics(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut gfxmodeparm: i32 = 0;
+    let mut i: i32;
 
     g.i_video.s_Fb = FB_ScreenInfo::default();
     g.i_video.s_Fb.xres = DOOMGENERIC_RESX as u32;
     g.i_video.s_Fb.yres = DOOMGENERIC_RESY as u32;
     g.i_video.s_Fb.xres_virtual = g.i_video.s_Fb.xres;
     g.i_video.s_Fb.yres_virtual = g.i_video.s_Fb.yres;
-    gfxmodeparm = M_CheckParmWithArgs(g, "-gfxmode", 1);
+    let gfxmodeparm: i32 = M_CheckParmWithArgs(g, "-gfxmode", 1);
     let mode: String = if gfxmodeparm != 0 {
         g.m_argv.args[(gfxmodeparm + 1) as usize].clone()
     } else {
@@ -200,10 +199,10 @@ pub fn I_SetPaletteBytes(g: &mut GameState, palette: &[u8]) {
     }
 }
 pub fn I_GetPaletteIndex(g: &mut GameState, r: i32, gl: i32, b: i32) -> i32 {
-    let mut best: i32 = 0;
-    let mut best_diff: i32 = 0;
-    let mut diff: i32 = 0;
-    let mut i: i32 = 0;
+    let mut best: i32;
+    let mut best_diff: i32;
+    let mut diff: i32;
+    let mut i: i32;
     let mut color: col_t = col_t { r: 0, g: 0, b: 0 };
     println!("I_GetPaletteIndex");
     best = 0;
@@ -290,5 +289,11 @@ impl IVideoState {
             usegamma: 0,
             rgb565_palette: [0; 256],
         }
+    }
+}
+
+impl Default for IVideoState {
+    fn default() -> Self {
+        Self::new()
     }
 }

@@ -66,3 +66,9 @@ impl ISoundState {
         }
     }
 }
+
+impl Default for ISoundState {
+    fn default() -> Self {
+        Self::new()
+    }
+}

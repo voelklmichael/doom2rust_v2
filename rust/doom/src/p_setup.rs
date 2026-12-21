@@ -388,8 +388,8 @@ fn P_LoadReject(g: &mut GameState, lumpnum: i32) {
     g.p_setup.rejectmatrix = d;
 }
 pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32, _skill: skill_t) {
-    let mut i: i32 = 0;
-    let mut lumpnum: i32 = 0;
+    let mut i: i32;
+
     g.g_game.wminfo.maxfrags = 0;
     g.g_game.totalsecret = g.g_game.wminfo.maxfrags;
     g.g_game.totalitems = g.g_game.totalsecret;
@@ -419,7 +419,7 @@ pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32,
             ('0' as i32 + map) as u8 as char
         )
     };
-    lumpnum = W_GetNumForName(g, &lumpname_s);
+    let lumpnum: i32 = W_GetNumForName(g, &lumpname_s);
     g.p_tick.leveltime = 0;
     P_LoadBlockMap(g, lumpnum + ML_BLOCKMAP as i32);
     P_LoadVertexes(g, lumpnum + ML_VERTEXES as i32);
@@ -533,6 +533,12 @@ impl PSetupState {
             deathmatch_n: 0,
             lines: Vec::new(),
         }
+    }
+}
+
+impl Default for PSetupState {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

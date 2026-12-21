@@ -75,3 +75,9 @@ impl MConfigState {
         }
     }
 }
+
+impl Default for MConfigState {
+    fn default() -> Self {
+        Self::new()
+    }
+}

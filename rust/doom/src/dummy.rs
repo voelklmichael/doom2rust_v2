@@ -12,3 +12,9 @@ impl DummyState {
         }
     }
 }
+
+impl Default for DummyState {
+    fn default() -> Self {
+        Self::new()
+    }
+}

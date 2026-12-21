@@ -22,10 +22,6 @@ use crate::types::{
     MAXLIGHTZ, NF_SUBSECTOR, NUMCOLORMAPS, SCREENHEIGHT, SCREENWIDTH,
 };
 pub fn R_PointOnSide(x: fixed_t, y: fixed_t, node: &node_t) -> i32 {
-    let mut dx: fixed_t = 0;
-    let mut dy: fixed_t = 0;
-    let mut left: fixed_t = 0;
-    let mut right: fixed_t = 0;
     if node.dx == 0 {
         if x <= node.x {
             return (node.dy > 0) as i32;
@@ -38,34 +34,26 @@ pub fn R_PointOnSide(x: fixed_t, y: fixed_t, node: &node_t) -> i32 {
         }
         return (node.dx > 0) as i32;
     }
-    dx = x - node.x;
-    dy = y - node.y;
+    let dx: fixed_t = x - node.x;
+    let dy: fixed_t = y - node.y;
     if (node.dy ^ node.dx ^ dx ^ dy) as u32 & 0x80000000_u32 != 0 {
         if (node.dy ^ dx) as u32 & 0x80000000_u32 != 0 {
             return 1;
         }
         return 0;
     }
-    left = FixedMul(node.dy >> FRACBITS, dx);
-    right = FixedMul(dy, node.dx >> FRACBITS);
+    let left: fixed_t = FixedMul(node.dy >> FRACBITS, dx);
+    let right: fixed_t = FixedMul(dy, node.dx >> FRACBITS);
     if right < left {
         return 0;
     }
     1
 }
 pub fn R_PointOnSegSide(ps: &PSetupState, x: fixed_t, y: fixed_t, line: SegRef) -> i32 {
-    let mut lx: fixed_t = 0;
-    let mut ly: fixed_t = 0;
-    let mut ldx: fixed_t = 0;
-    let mut ldy: fixed_t = 0;
-    let mut dx: fixed_t = 0;
-    let mut dy: fixed_t = 0;
-    let mut left: fixed_t = 0;
-    let mut right: fixed_t = 0;
-    lx = line.get(ps).v1.get(&(*ps)).x;
-    ly = line.get(ps).v1.get(&(*ps)).y;
-    ldx = line.get(ps).v2.get(&(*ps)).x - lx;
-    ldy = line.get(ps).v2.get(&(*ps)).y - ly;
+    let lx: fixed_t = line.get(ps).v1.get(ps).x;
+    let ly: fixed_t = line.get(ps).v1.get(ps).y;
+    let ldx: fixed_t = line.get(ps).v2.get(ps).x - lx;
+    let ldy: fixed_t = line.get(ps).v2.get(ps).y - ly;
     if ldx == 0 {
         if x <= lx {
             return (ldy > 0) as i32;
@@ -78,16 +66,16 @@ pub fn R_PointOnSegSide(ps: &PSetupState, x: fixed_t, y: fixed_t, line: SegRef) 
         }
         return (ldx > 0) as i32;
     }
-    dx = x - lx;
-    dy = y - ly;
+    let dx: fixed_t = x - lx;
+    let dy: fixed_t = y - ly;
     if (ldy ^ ldx ^ dx ^ dy) as u32 & 0x80000000_u32 != 0 {
         if (ldy ^ dx) as u32 & 0x80000000_u32 != 0 {
             return 1;
         }
         return 0;
     }
-    left = FixedMul(ldy >> FRACBITS, dx);
-    right = FixedMul(dy, ldx >> FRACBITS);
+    let left: fixed_t = FixedMul(ldy >> FRACBITS, dx);
+    let right: fixed_t = FixedMul(dy, ldx >> FRACBITS);
     if right < left {
         return 0;
     }
@@ -150,12 +138,10 @@ pub fn R_PointToAngle2(
     R_PointToAngle(g, x2, y2)
 }
 pub fn R_PointToDist(g: &mut GameState, x: fixed_t, y: fixed_t) -> fixed_t {
-    let mut angle: i32 = 0;
-    let mut dx: fixed_t = 0;
-    let mut dy: fixed_t = 0;
-    let mut temp: fixed_t = 0;
-    let mut dist: fixed_t = 0;
-    let mut frac: fixed_t = 0;
+    let mut dx: fixed_t;
+    let mut dy: fixed_t;
+    let temp: fixed_t;
+
     dx = (x - g.r_main.viewx).wrapping_abs();
     dy = (y - g.r_main.viewy).wrapping_abs();
     if dy > dx {
@@ -163,31 +149,28 @@ pub fn R_PointToDist(g: &mut GameState, x: fixed_t, y: fixed_t) -> fixed_t {
         dx = dy;
         dy = temp;
     }
-    if dx != 0 {
-        frac = FixedDiv(dy, dx);
+    let frac: fixed_t = if dx != 0 {
+        FixedDiv(dy, dx)
     } else {
-        frac = 0 as fixed_t;
-    }
-    angle = (g.tables.tantoangle[(frac >> DBITS) as usize].wrapping_add(ANG90 as angle_t)
+        0 as fixed_t
+    };
+    let angle: i32 = (g.tables.tantoangle[(frac >> DBITS) as usize].wrapping_add(ANG90 as angle_t)
         >> ANGLETOFINESHIFT) as i32;
-    dist = FixedDiv(dx, g.tables.finesine[angle as usize]);
+    let dist: fixed_t = FixedDiv(dx, g.tables.finesine[angle as usize]);
     dist
 }
 pub fn R_InitPointToAngle() {}
 pub fn R_ScaleFromGlobalAngle(g: &mut GameState, visangle: angle_t) -> fixed_t {
-    let mut scale: fixed_t = 0;
-    let mut anglea: angle_t = 0;
-    let mut angleb: angle_t = 0;
-    let mut sinea: i32 = 0;
-    let mut sineb: i32 = 0;
-    let mut num: fixed_t = 0;
-    let mut den: i32 = 0;
-    anglea = (ANG90 as angle_t).wrapping_add(visangle.wrapping_sub(g.r_main.viewangle));
-    angleb = (ANG90 as angle_t).wrapping_add(visangle.wrapping_sub(g.r_segs.rw_normalangle));
-    sinea = g.tables.finesine[(anglea >> ANGLETOFINESHIFT) as usize];
-    sineb = g.tables.finesine[(angleb >> ANGLETOFINESHIFT) as usize];
-    num = FixedMul(g.r_main.projection, sineb) << g.r_main.detailshift;
-    den = FixedMul(g.r_segs.rw_distance, sinea);
+    let mut scale: fixed_t;
+
+    let anglea: angle_t =
+        (ANG90 as angle_t).wrapping_add(visangle.wrapping_sub(g.r_main.viewangle));
+    let angleb: angle_t =
+        (ANG90 as angle_t).wrapping_add(visangle.wrapping_sub(g.r_segs.rw_normalangle));
+    let sinea: i32 = g.tables.finesine[(anglea >> ANGLETOFINESHIFT) as usize];
+    let sineb: i32 = g.tables.finesine[(angleb >> ANGLETOFINESHIFT) as usize];
+    let num: fixed_t = FixedMul(g.r_main.projection, sineb) << g.r_main.detailshift;
+    let den: i32 = FixedMul(g.r_segs.rw_distance, sinea);
     if den > num >> 16 {
         scale = FixedDiv(num, den);
         if scale > 64 * FRACUNIT {
@@ -202,11 +185,11 @@ pub fn R_ScaleFromGlobalAngle(g: &mut GameState, visangle: angle_t) -> fixed_t {
 }
 pub fn R_InitTables() {}
 pub fn R_InitTextureMapping(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut x: i32 = 0;
-    let mut t: i32 = 0;
-    let mut focallength: fixed_t = 0;
-    focallength = FixedDiv(
+    let mut i: i32;
+    let mut x: i32;
+    let mut t: i32;
+
+    let focallength: fixed_t = FixedDiv(
         g.r_main.centerxfrac,
         g.tables.finetangent[(FINEANGLES / 4 + FIELDOFVIEW / 2) as usize],
     );
@@ -239,8 +222,6 @@ pub fn R_InitTextureMapping(g: &mut GameState) {
     }
     i = 0;
     while i < FINEANGLES / 2 {
-        t = FixedMul(g.tables.finetangent[i as usize], focallength);
-        t = g.r_main.centerx - t;
         if g.r_main.viewangletox[i as usize] == -1 {
             g.r_main.viewangletox[i as usize] = 0;
         } else if g.r_main.viewangletox[i as usize] == g.r_draw.viewwidth + 1 {
@@ -251,11 +232,11 @@ pub fn R_InitTextureMapping(g: &mut GameState) {
     g.r_main.clipangle = g.r_main.xtoviewangle[0_usize];
 }
 pub fn R_InitLightTables(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut j: i32 = 0;
-    let mut level: i32 = 0;
-    let mut startmap: i32 = 0;
-    let mut scale: i32 = 0;
+    let mut i: i32;
+    let mut j: i32;
+    let mut level: i32;
+    let mut startmap: i32;
+    let mut scale: i32;
     i = 0;
     while i < LIGHTLEVELS {
         startmap = (LIGHTLEVELS - 1 - i) * 2 * NUMCOLORMAPS / LIGHTLEVELS;
@@ -282,12 +263,12 @@ pub fn R_SetViewSize(g: &mut GameState, blocks: i32, detail: i32) {
     g.r_main.setdetail = detail;
 }
 pub fn R_ExecuteSetViewSize(g: &mut GameState) {
-    let mut cosadj: fixed_t = 0;
-    let mut dy: fixed_t = 0;
-    let mut i: i32 = 0;
-    let mut j: i32 = 0;
-    let mut level: i32 = 0;
-    let mut startmap: i32 = 0;
+    let mut cosadj: fixed_t;
+    let mut dy: fixed_t;
+    let mut i: i32;
+    let mut j: i32;
+    let mut level: i32;
+    let mut startmap: i32;
     g.r_main.setsizeneeded = false;
     if g.r_main.setblocks == 11 {
         g.r_draw.scaledviewwidth = SCREENWIDTH;
@@ -401,7 +382,7 @@ pub fn R_PointInSubsector(g: &mut GameState, x: fixed_t, y: fixed_t) -> Subsecto
 }
 pub fn R_SetupFrame(g: &mut GameState, player_num: usize) {
     let player = g.g_game.players[player_num];
-    let mut i: i32 = 0;
+    let mut i: i32;
     g.r_main.viewplayer = player_num;
     g.r_main.viewx = g.p_tick.mobj(player.mo).x;
     g.r_main.viewy = g.p_tick.mobj(player.mo).y;
@@ -523,5 +504,11 @@ impl RMainState {
             setdetail: 0,
             validcount: 1,
         }
+    }
+}
+
+impl Default for RMainState {
+    fn default() -> Self {
+        Self::new()
     }
 }

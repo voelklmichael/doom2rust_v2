@@ -19,3 +19,9 @@ impl DoomstatState {
         }
     }
 }
+
+impl Default for DoomstatState {
+    fn default() -> Self {
+        Self::new()
+    }
+}

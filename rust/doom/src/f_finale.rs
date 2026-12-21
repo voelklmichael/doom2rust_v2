@@ -4,13 +4,10 @@ use crate::src::r_data::rd_i32;
 use crate::src::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSoundNoOrigin};
 use crate::src::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
 use crate::src::w_wad::W_LumpVecName;
-#[allow(unused_imports)]
-use crate::src::w_wad::{
-    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
-};
+use crate::src::w_wad::{patch_width, PatchH, W_Patch, W_PatchNum};
 use crate::types::*;
 pub fn F_StartFinale(g: &mut GameState) {
-    let mut i: usize = 0;
+    let mut i: usize;
     g.g_game.gameaction = ga_nothing;
     g.g_game.gamestate = GS_FINALE;
     g.g_game.viewactive = false;
@@ -69,7 +66,7 @@ pub fn F_Responder(g: &mut GameState, event: &event_t) -> bool {
     false
 }
 pub fn F_Ticker(g: &mut GameState) {
-    let mut i: usize = 0;
+    let mut i: usize;
     if g.doomstat.gamemode == commercial as i32 as u32 && g.f_finale.finalecount > 50_u32 {
         i = 0_usize;
         while i < MAXPLAYERS as usize {
@@ -113,12 +110,12 @@ pub fn F_Ticker(g: &mut GameState) {
 pub fn F_TextWrite(g: &mut GameState) {
     let _x: i32 = 0;
     let _y: i32 = 0;
-    let mut w: i32 = 0;
-    let mut count: i32 = 0;
+    let mut w: i32;
+    let mut count: i32;
     let mut ch = g.f_finale.finaletext.bytes();
-    let mut c: i32 = 0;
-    let mut cx: i32 = 0;
-    let mut cy: i32 = 0;
+    let mut c: i32;
+    let mut cx: i32;
+    let mut cy: i32;
     let src = W_LumpVecName(g, g.f_finale.finaleflat);
     for y in 0..SCREENHEIGHT as usize {
         for x in 0..SCREENWIDTH as usize {
@@ -175,8 +172,8 @@ pub fn F_StartCast(g: &mut GameState) {
 }
 pub fn F_CastTicker(g: &mut GameState) {
     let mut current_block: u64;
-    let mut st: i32 = 0;
-    let mut sfx: i32 = 0;
+    let st: i32;
+    let sfx: i32;
     g.f_finale.casttics -= 1;
     if g.f_finale.casttics > 0 {
         return;
@@ -379,9 +376,6 @@ pub fn F_CastPrint(g: &mut GameState, text: &str) {
     }
 }
 pub fn F_CastDrawer(g: &mut GameState) {
-    let mut lump: i32 = 0;
-    let mut flip: bool = false;
-    let mut patch: PatchH = PatchH::NONE;
     {
         let __a2 = W_Patch(g, "BOSSBACK");
         V_DrawPatch(g, 0, 0, __a2);
@@ -392,9 +386,9 @@ pub fn F_CastDrawer(g: &mut GameState) {
     };
     let sprframe = g.r_things.sprites[g.info.states[g.f_finale.caststate].sprite as usize]
         .spriteframes[(g.info.states[g.f_finale.caststate].frame & FF_FRAMEMASK) as usize];
-    lump = sprframe.lump[0] as i32;
-    flip = (sprframe.flip[0]) != 0;
-    patch = {
+    let lump: i32 = sprframe.lump[0] as i32;
+    let flip: bool = (sprframe.flip[0]) != 0;
+    let patch: PatchH = {
         let __a0 = lump + g.r_data.firstspritelump;
         W_PatchNum(g, __a0)
     };
@@ -418,13 +412,12 @@ pub fn F_DrawPatchCol(g: &mut GameState, x: i32, patch: PatchH, col: i32) {
     }
 }
 pub fn F_BunnyScroll(g: &mut GameState) {
-    let mut scrolled: i32 = 0;
-    let mut x: i32 = 0;
-    let mut p1: PatchH = PatchH::NONE;
-    let mut p2: PatchH = PatchH::NONE;
-    let mut stage: i32 = 0;
-    p1 = W_Patch(g, "PFUB2");
-    p2 = W_Patch(g, "PFUB1");
+    let mut scrolled: i32;
+    let mut x: i32;
+
+    let mut stage: i32;
+    let p1: PatchH = W_Patch(g, "PFUB2");
+    let p2: PatchH = W_Patch(g, "PFUB1");
     V_MarkRect(g, 0, 0, SCREENWIDTH, SCREENHEIGHT);
     scrolled = 320 - (g.f_finale.finalecount as i32 - 230) / 2;
     if scrolled > 320 {
@@ -785,5 +778,11 @@ impl FFinaleState {
             castonmelee: 0,
             castattacking: false,
         }
+    }
+}
+
+impl Default for FFinaleState {
+    fn default() -> Self {
+        Self::new()
     }
 }

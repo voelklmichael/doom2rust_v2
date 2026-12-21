@@ -5,7 +5,7 @@ use crate::src::m_argv::M_CheckParmWithArgs;
 use crate::src::w_wad::W_AddFile;
 pub fn W_ParseCommandLine(g: &mut GameState) -> bool {
     let mut modifiedgame: bool = false;
-    let mut p: i32 = 0;
+    let mut p: i32;
     p = M_CheckParmWithArgs(g, "-file", 1);
     if p != 0 {
         modifiedgame = true;

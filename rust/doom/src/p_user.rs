@@ -15,8 +15,6 @@ pub fn P_Thrust(g: &mut GameState, player: PlayerRef, mut angle: angle_t, move_0
         FixedMul(move_0, g.tables.finesine[angle as usize]);
 }
 pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
-    let mut angle: i32 = 0;
-    let mut bob: fixed_t = 0;
     player.get_mut(&mut g.g_game).bob = FixedMul(
         g.p_tick.mobj(player.get(&g.g_game).mo).momx,
         g.p_tick.mobj(player.get(&g.g_game).mo).momx,
@@ -41,8 +39,8 @@ pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
             g.p_tick.mobj(player.get(&g.g_game).mo).z + player.get(&g.g_game).viewheight;
         return;
     }
-    angle = (FINEANGLES / 20 * g.p_tick.leveltime) & FINEMASK;
-    bob = FixedMul(
+    let angle: i32 = (FINEANGLES / 20 * g.p_tick.leveltime) & FINEMASK;
+    let bob: fixed_t = FixedMul(
         player.get(&g.g_game).bob / 2 as fixed_t,
         g.tables.finesine[angle as usize],
     );
@@ -109,8 +107,8 @@ pub fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
     }
 }
 pub fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
-    let mut angle: angle_t = 0;
-    let mut delta: angle_t = 0;
+    let angle: angle_t;
+    let delta: angle_t;
     P_MovePsprites(g, player);
     if player.get(&g.g_game).viewheight > 6 * FRACUNIT {
         player.get_mut(&mut g.g_game).viewheight -= FRACUNIT;
@@ -159,7 +157,7 @@ pub fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
     }
 }
 pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
-    let mut newweapon: weapontype_t = wp_fist;
+    let mut newweapon: weapontype_t;
     if player.get(&g.g_game).cheats & CF_NOCLIP as i32 != 0 {
         g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags |= MF_NOCLIP as i32;
     } else {
@@ -280,5 +278,11 @@ pub struct PUserState {
 impl PUserState {
     pub const fn new() -> Self {
         Self { onground: false }
+    }
+}
+
+impl Default for PUserState {
+    fn default() -> Self {
+        Self::new()
     }
 }

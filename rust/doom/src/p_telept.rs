@@ -7,23 +7,23 @@ use crate::types::MobjRef;
 use crate::types::*;
 use crate::types::{LineRef, SectorRef};
 pub fn EV_Teleport(g: &mut GameState, line: LineRef, side: i32, thing: MobjRef) -> i32 {
-    let mut i: i32 = 0;
-    let mut tag: i32 = 0;
-    let mut m: MobjRef = MobjRef::NONE;
-    let mut fog: MobjRef = MobjRef::NONE;
-    let mut an: u32 = 0;
-    let mut thinker: MobjRef = MobjRef::NONE;
-    let mut sector: SectorRef = SectorRef::NONE;
-    let mut oldx: fixed_t = 0;
-    let mut oldy: fixed_t = 0;
-    let mut oldz: fixed_t = 0;
+    let mut i: i32;
+
+    let mut m: MobjRef;
+    let mut fog: MobjRef;
+    let an: u32;
+    let mut thinker: MobjRef;
+    let mut sector: SectorRef;
+    let oldx: fixed_t;
+    let oldy: fixed_t;
+    let oldz: fixed_t;
     if g.p_tick.mobj(thing).flags & MF_MISSILE as i32 != 0 {
         return 0;
     }
     if side == 1 {
         return 0;
     }
-    tag = line.get(&g.p_setup).tag as i32;
+    let tag: i32 = line.get(&g.p_setup).tag as i32;
     i = 0;
     while i < g.p_setup.numsectors {
         if g.p_setup.sectors[(i) as usize].tag as i32 == tag {

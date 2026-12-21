@@ -7,12 +7,11 @@ use crate::types::LineRef;
 use crate::types::SectorRef;
 use crate::types::*;
 pub fn T_FireFlicker(g: &mut GameState, flick: SpecialRef) {
-    let mut amount: i32 = 0;
     g.p_tick.flicker_mut(flick).count -= 1;
     if g.p_tick.flicker(flick).count != 0 {
         return;
     }
-    amount = (P_Random(g) & 3) * 16;
+    let amount: i32 = (P_Random(g) & 3) * 16;
     if (g.p_tick.flicker(flick).sector).get(&g.p_setup).lightlevel as i32 - amount
         < g.p_tick.flicker(flick).minlight
     {
@@ -27,9 +26,8 @@ pub fn T_FireFlicker(g: &mut GameState, flick: SpecialRef) {
     g.p_tick.flicker_mut(flick).count = 4;
 }
 pub fn P_SpawnFireFlicker(g: &mut GameState, sector: SectorRef) {
-    let mut flick: SpecialRef = SpecialRef::NONE;
     sector.get_mut(&mut g.p_setup).special = 0_i16;
-    flick = P_AddSpecial::<fireflicker_t>(g, PU_LEVSPEC as i32);
+    let flick: SpecialRef = P_AddSpecial::<fireflicker_t>(g, PU_LEVSPEC as i32);
     g.p_tick.flicker_mut(flick).sector = sector;
     g.p_tick.flicker_mut(flick).maxlight = sector.get(&g.p_setup).lightlevel as i32;
     g.p_tick.flicker_mut(flick).minlight =
@@ -56,9 +54,8 @@ pub fn T_LightFlash(g: &mut GameState, flash: SpecialRef) {
     };
 }
 pub fn P_SpawnLightFlash(g: &mut GameState, sector: SectorRef) {
-    let mut flash: SpecialRef = SpecialRef::NONE;
     sector.get_mut(&mut g.p_setup).special = 0_i16;
-    flash = P_AddSpecial::<lightflash_t>(g, PU_LEVSPEC as i32);
+    let flash: SpecialRef = P_AddSpecial::<lightflash_t>(g, PU_LEVSPEC as i32);
     g.p_tick.flash_mut(flash).sector = sector;
     g.p_tick.flash_mut(flash).maxlight = sector.get(&g.p_setup).lightlevel as i32;
     g.p_tick.flash_mut(flash).minlight =
@@ -87,8 +84,7 @@ pub fn T_StrobeFlash(g: &mut GameState, flash: SpecialRef) {
     };
 }
 pub fn P_SpawnStrobeFlash(g: &mut GameState, sector: SectorRef, fastOrSlow: i32, inSync: i32) {
-    let mut flash: SpecialRef = SpecialRef::NONE;
-    flash = P_AddSpecial::<strobe_t>(g, PU_LEVSPEC as i32);
+    let flash: SpecialRef = P_AddSpecial::<strobe_t>(g, PU_LEVSPEC as i32);
     g.p_tick.strobe_mut(flash).sector = sector;
     g.p_tick.strobe_mut(flash).darktime = fastOrSlow;
     g.p_tick.strobe_mut(flash).brighttime = STROBEBRIGHT;
@@ -106,8 +102,8 @@ pub fn P_SpawnStrobeFlash(g: &mut GameState, sector: SectorRef, fastOrSlow: i32,
     };
 }
 pub fn EV_StartLightStrobing(g: &mut GameState, line: LineRef) {
-    let mut secnum: i32 = 0;
-    let mut sec: SectorRef = SectorRef::NONE;
+    let mut secnum: i32;
+    let mut sec: SectorRef;
     secnum = -1;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
@@ -122,12 +118,12 @@ pub fn EV_StartLightStrobing(g: &mut GameState, line: LineRef) {
     }
 }
 pub fn EV_TurnTagLightsOff(g: &mut GameState, line: LineRef) {
-    let mut i: i32 = 0;
-    let mut j: i32 = 0;
-    let mut min: i32 = 0;
-    let mut sector: SectorRef = SectorRef::NONE;
-    let mut tsec: SectorRef = SectorRef::NONE;
-    let mut templine: LineRef = LineRef::NONE;
+    let mut i: i32;
+    let mut j: i32;
+    let mut min: i32;
+    let mut sector: SectorRef;
+    let mut tsec: SectorRef;
+    let mut templine: LineRef;
     sector = SectorRef(0);
     j = 0;
     while j < g.p_setup.numsectors {
@@ -149,11 +145,11 @@ pub fn EV_TurnTagLightsOff(g: &mut GameState, line: LineRef) {
     }
 }
 pub fn EV_LightTurnOn(g: &mut GameState, line: LineRef, mut bright: i32) {
-    let mut i: i32 = 0;
-    let mut j: i32 = 0;
-    let mut sector: SectorRef = SectorRef::NONE;
-    let mut temp: SectorRef = SectorRef::NONE;
-    let mut templine: LineRef = LineRef::NONE;
+    let mut i: i32;
+    let mut j: i32;
+    let mut sector: SectorRef;
+    let mut temp: SectorRef;
+    let mut templine: LineRef;
     sector = SectorRef(0);
     i = 0;
     while i < g.p_setup.numsectors {
@@ -211,8 +207,7 @@ pub fn T_Glow(g: &mut GameState, gl: SpecialRef) {
     };
 }
 pub fn P_SpawnGlowingLight(g: &mut GameState, sector: SectorRef) {
-    let mut gl: SpecialRef = SpecialRef::NONE;
-    gl = P_AddSpecial::<glow_t>(g, PU_LEVSPEC as i32);
+    let gl: SpecialRef = P_AddSpecial::<glow_t>(g, PU_LEVSPEC as i32);
     g.p_tick.glow_mut(gl).sector = sector;
     g.p_tick.glow_mut(gl).minlight =
         P_FindMinSurroundingLight(g, sector, sector.get(&g.p_setup).lightlevel as i32);

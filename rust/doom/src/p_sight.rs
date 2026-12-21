@@ -7,10 +7,6 @@ use crate::types::SegRef;
 use crate::types::*;
 use crate::types::{SubsectorRef, VertexRef};
 pub fn P_DivlineSide(x: fixed_t, y: fixed_t, node: divline_t) -> i32 {
-    let mut dx: fixed_t = 0;
-    let mut dy: fixed_t = 0;
-    let mut left: fixed_t = 0;
-    let mut right: fixed_t = 0;
     if node.dx == 0 {
         if x == node.x {
             return 2;
@@ -29,10 +25,10 @@ pub fn P_DivlineSide(x: fixed_t, y: fixed_t, node: divline_t) -> i32 {
         }
         return (node.dx > 0) as i32;
     }
-    dx = x - node.x;
-    dy = y - node.y;
-    left = (node.dy >> FRACBITS) * (dx >> FRACBITS);
-    right = (dy >> FRACBITS) * (node.dx >> FRACBITS);
+    let dx: fixed_t = x - node.x;
+    let dy: fixed_t = y - node.y;
+    let left: fixed_t = (node.dy >> FRACBITS) * (dx >> FRACBITS);
+    let right: fixed_t = (dy >> FRACBITS) * (node.dx >> FRACBITS);
     if right < left {
         return 0;
     }
@@ -42,26 +38,23 @@ pub fn P_DivlineSide(x: fixed_t, y: fixed_t, node: divline_t) -> i32 {
     1
 }
 pub fn P_InterceptVector2(v2: divline_t, v1: divline_t) -> fixed_t {
-    let mut frac: fixed_t = 0;
-    let mut num: fixed_t = 0;
-    let mut den: fixed_t = 0;
-    den = FixedMul(v1.dy >> 8, v2.dx) - FixedMul(v1.dx >> 8, v2.dy);
+    let den: fixed_t = FixedMul(v1.dy >> 8, v2.dx) - FixedMul(v1.dx >> 8, v2.dy);
     if den == 0 {
         return 0 as fixed_t;
     }
-    num = FixedMul((v1.x - v2.x) >> 8, v1.dy) + FixedMul((v2.y - v1.y) >> 8, v1.dx);
-    frac = FixedDiv(num, den);
+    let num: fixed_t = FixedMul((v1.x - v2.x) >> 8, v1.dy) + FixedMul((v2.y - v1.y) >> 8, v1.dx);
+    let frac: fixed_t = FixedDiv(num, den);
     frac
 }
 pub fn P_CrossSubsector(g: &mut GameState, num: i32) -> bool {
-    let mut seg: SegRef = SegRef::NONE;
-    let mut line: LineRef = LineRef::NONE;
-    let mut s1: i32 = 0;
-    let mut s2: i32 = 0;
-    let mut count: i32 = 0;
-    let mut sub: SubsectorRef = SubsectorRef::NONE;
-    let mut front: SectorRef = SectorRef::NONE;
-    let mut back: SectorRef = SectorRef::NONE;
+    let mut seg: SegRef;
+    let mut line: LineRef;
+    let mut s1: i32;
+    let mut s2: i32;
+    let mut count: i32;
+
+    let mut front: SectorRef;
+    let mut back: SectorRef;
     let _opentop: fixed_t = 0;
     let _openbottom: fixed_t = 0;
     let mut divl: divline_t = divline_t {
@@ -70,10 +63,10 @@ pub fn P_CrossSubsector(g: &mut GameState, num: i32) -> bool {
         dx: 0,
         dy: 0,
     };
-    let mut v1: VertexRef = VertexRef::NONE;
-    let mut v2: VertexRef = VertexRef::NONE;
-    let mut frac: fixed_t = 0;
-    let mut slope: fixed_t = 0;
+    let mut v1: VertexRef;
+    let mut v2: VertexRef;
+    let mut frac: fixed_t;
+    let mut slope: fixed_t;
     if num >= g.p_setup.numsubsectors {
         {
             let __a0 = &::std::format!(
@@ -84,7 +77,7 @@ pub fn P_CrossSubsector(g: &mut GameState, num: i32) -> bool {
             I_Error(g, __a0);
         };
     }
-    sub = SubsectorRef(num as i64);
+    let sub: SubsectorRef = SubsectorRef(num as i64);
     count = sub.get(&g.p_setup).numlines as i32;
     seg = SegRef(((sub.get(&g.p_setup).firstline) as usize) as i64);
     while count != 0 {
@@ -156,7 +149,7 @@ pub fn P_CrossSubsector(g: &mut GameState, num: i32) -> bool {
     true
 }
 pub fn P_CrossBSPNode(g: &mut GameState, bspnum: i32) -> bool {
-    let mut side: i32 = 0;
+    let mut side: i32;
     if bspnum & NF_SUBSECTOR != 0 {
         if bspnum == -1 {
             return P_CrossSubsector(g, 0);
@@ -198,16 +191,11 @@ pub fn P_CrossBSPNode(g: &mut GameState, bspnum: i32) -> bool {
     P_CrossBSPNode(g, bsp.children[(side ^ 1) as usize] as i32)
 }
 pub fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> bool {
-    let mut s1: i32 = 0;
-    let mut s2: i32 = 0;
-    let mut pnum: i32 = 0;
-    let mut bytenum: i32 = 0;
-    let mut bitnum: i32 = 0;
-    s1 = g.p_tick.mobj(t1).subsector.get(&g.p_setup).sector.0 as i32;
-    s2 = g.p_tick.mobj(t2).subsector.get(&g.p_setup).sector.0 as i32;
-    pnum = s1 * g.p_setup.numsectors + s2;
-    bytenum = pnum >> 3;
-    bitnum = 1 << (pnum & 7);
+    let s1: i32 = g.p_tick.mobj(t1).subsector.get(&g.p_setup).sector.0 as i32;
+    let s2: i32 = g.p_tick.mobj(t2).subsector.get(&g.p_setup).sector.0 as i32;
+    let pnum: i32 = s1 * g.p_setup.numsectors + s2;
+    let bytenum: i32 = pnum >> 3;
+    let bitnum: i32 = 1 << (pnum & 7);
     if g.p_setup
         .rejectmatrix
         .get(bytenum as usize)
@@ -262,5 +250,11 @@ impl PSightState {
             t2y: 0,
             sightcounts: [0; 2],
         }
+    }
+}
+
+impl Default for PSightState {
+    fn default() -> Self {
+        Self::new()
     }
 }

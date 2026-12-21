@@ -13,7 +13,7 @@ use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
 pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
-    let mut res: result_e = ok;
+    let res: result_e;
     match g.p_tick.plat(plat).status {
         0 => {
             res = T_MovePlane(
@@ -103,10 +103,10 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
     };
 }
 pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i32) -> i32 {
-    let mut plat: SpecialRef = SpecialRef::NONE;
-    let mut secnum: i32 = 0;
-    let mut rtn: i32 = 0;
-    let mut sec: SectorRef = SectorRef::NONE;
+    let mut plat: SpecialRef;
+    let mut secnum: i32;
+    let mut rtn: i32;
+    let mut sec: SectorRef;
     secnum = -1;
     rtn = 0;
     if type_0 == 0 {
@@ -198,7 +198,7 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
     rtn
 }
 pub fn P_ActivateInStasis(g: &mut GameState, tag: i32) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     i = 0;
     while i < MAXPLATS {
         if !g.p_plats.activeplats[i as usize].is_none()
@@ -213,7 +213,7 @@ pub fn P_ActivateInStasis(g: &mut GameState, tag: i32) {
     }
 }
 pub fn EV_StopPlat(g: &mut GameState, line: LineRef) {
-    let mut j: i32 = 0;
+    let mut j: i32;
     j = 0;
     while j < MAXPLATS {
         if !g.p_plats.activeplats[j as usize].is_none()
@@ -231,7 +231,7 @@ pub fn EV_StopPlat(g: &mut GameState, line: LineRef) {
     }
 }
 pub fn P_AddActivePlat(g: &mut GameState, plat: SpecialRef) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     i = 0;
     while i < MAXPLATS {
         if g.p_plats.activeplats[i as usize].is_none() {
@@ -243,7 +243,7 @@ pub fn P_AddActivePlat(g: &mut GameState, plat: SpecialRef) {
     I_Error(g, "P_AddActivePlat: no more plats!");
 }
 pub fn P_RemoveActivePlat(g: &mut GameState, plat: SpecialRef) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     i = 0;
     while i < MAXPLATS {
         if plat == g.p_plats.activeplats[i as usize] {
@@ -267,5 +267,11 @@ impl PPlatsState {
         Self {
             activeplats: [SpecialRef::NONE; 30],
         }
+    }
+}
+
+impl Default for PPlatsState {
+    fn default() -> Self {
+        Self::new()
     }
 }

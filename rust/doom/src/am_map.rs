@@ -1,10 +1,7 @@
 //! Automap: line/thing drawing, panning, zoom and marks (C: am_map.c).
 use crate::src::m_cheat::cht_CheckCheat;
 use crate::src::m_fixed::{FixedDiv, FixedMul};
-#[allow(unused_imports)]
-use crate::src::w_wad::{
-    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
-};
+use crate::src::w_wad::{PatchH, W_Patch};
 use crate::types::*;
 
 use crate::src::game::GameState;
@@ -82,9 +79,8 @@ pub fn AM_addMark(g: &mut GameState) {
     g.am_map.markpointnum = (g.am_map.markpointnum + 1) % AM_NUMMARKPOINTS;
 }
 pub fn AM_findMinMaxBoundaries(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut a: fixed_t = 0;
-    let mut b: fixed_t = 0;
+    let mut i: i32;
+
     g.am_map.min_y = INT_MAX;
     g.am_map.min_x = g.am_map.min_y;
     g.am_map.max_y = -INT_MAX;
@@ -107,8 +103,8 @@ pub fn AM_findMinMaxBoundaries(g: &mut GameState) {
     g.am_map.max_h = g.am_map.max_y - g.am_map.min_y;
     g.am_map.min_w = 2 * 16 * FRACUNIT;
     g.am_map.min_h = 2 * 16 * FRACUNIT;
-    a = FixedDiv((g.am_map.f_w as fixed_t) << FRACBITS, g.am_map.max_w);
-    b = FixedDiv((g.am_map.f_h as fixed_t) << FRACBITS, g.am_map.max_h);
+    let a: fixed_t = FixedDiv((g.am_map.f_w as fixed_t) << FRACBITS, g.am_map.max_w);
+    let b: fixed_t = FixedDiv((g.am_map.f_h as fixed_t) << FRACBITS, g.am_map.max_h);
     g.am_map.min_scale_mtof = if a < b { a } else { b };
     g.am_map.max_scale_mtof = FixedDiv((g.am_map.f_h as fixed_t) << FRACBITS, 2 * 16 * FRACUNIT);
 }
@@ -133,7 +129,7 @@ pub fn AM_changeWindowLoc(g: &mut GameState) {
     g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
 }
 pub fn AM_initVariables(g: &mut GameState) {
-    let mut pnum: i32 = 0;
+    let mut pnum: i32;
     let st_notify: event_t = event_t {
         type_0: ev_keyup,
         data1: AM_MSGENTERED,
@@ -175,7 +171,7 @@ pub fn AM_initVariables(g: &mut GameState) {
     ST_Responder(g, &st_notify);
 }
 pub fn AM_loadPics(g: &mut GameState) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     i = 0;
     while i < 10 {
         let namebuf_s: String = ::std::format!("AMMNUM{}", i);
@@ -184,7 +180,7 @@ pub fn AM_loadPics(g: &mut GameState) {
     }
 }
 pub fn AM_unloadPics(g: &mut GameState) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     i = 0;
     while i < 10 {
         let namebuf_s: String = ::std::format!("AMMNUM{}", i);
@@ -193,7 +189,7 @@ pub fn AM_unloadPics(g: &mut GameState) {
     }
 }
 pub fn AM_clearMarks(g: &mut GameState) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     i = 0;
     while i < AM_NUMMARKPOINTS {
         g.am_map.markpoints[i as usize].x = -1 as fixed_t;
@@ -255,8 +251,8 @@ pub fn AM_maxOutWindowScale(g: &mut GameState) {
     AM_activateNewScale(g);
 }
 pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
-    let mut rc: i32 = 0;
-    let mut key: i32 = 0;
+    let mut rc: i32;
+    let key: i32;
     rc = false_0;
     if !g.am_map.automapactive {
         if ev.type_0 == ev_keydown as i32 as u32 && ev.data1 == g.m_controls.key_map_toggle {
@@ -424,10 +420,10 @@ pub fn AM_clearFB(g: &mut GameState, color: i32) {
 pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> bool {
     let mut outcode1: i32 = 0;
     let mut outcode2: i32 = 0;
-    let mut outside: i32 = 0;
+    let mut outside: i32;
     let mut tmp: fpoint_t = fpoint_t { x: 0, y: 0 };
-    let mut dx: i32 = 0;
-    let mut dy: i32 = 0;
+    let mut dx: i32;
+    let mut dy: i32;
     if ml.a.y > g.am_map.m_y2 {
         outcode1 = TOP as i32;
     } else if ml.a.y < g.am_map.m_y {
@@ -549,15 +545,10 @@ pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> bool {
     true
 }
 pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: i32) {
-    let mut x: i32 = 0;
-    let mut y: i32 = 0;
-    let mut dx: i32 = 0;
-    let mut dy: i32 = 0;
-    let mut sx: i32 = 0;
-    let mut sy: i32 = 0;
-    let mut ax: i32 = 0;
-    let mut ay: i32 = 0;
-    let mut d: i32 = 0;
+    let mut x: i32;
+    let mut y: i32;
+
+    let mut d: i32;
     if fl.a.x < 0
         || fl.a.x >= g.am_map.f_w
         || fl.a.y < 0
@@ -572,12 +563,12 @@ pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: i32) {
         ::std::eprint!("g.am_map.fuck {} \r", fresh0);
         return;
     }
-    dx = fl.b.x - fl.a.x;
-    ax = 2 * (if dx < 0 { -dx } else { dx });
-    sx = if dx < 0 { -1 } else { 1 };
-    dy = fl.b.y - fl.a.y;
-    ay = 2 * (if dy < 0 { -dy } else { dy });
-    sy = if dy < 0 { -1 } else { 1 };
+    let dx: i32 = fl.b.x - fl.a.x;
+    let ax: i32 = 2 * (if dx < 0 { -dx } else { dx });
+    let sx: i32 = if dx < 0 { -1 } else { 1 };
+    let dy: i32 = fl.b.y - fl.a.y;
+    let ay: i32 = 2 * (if dy < 0 { -dy } else { dy });
+    let sy: i32 = if dy < 0 { -1 } else { 1 };
     x = fl.a.x;
     y = fl.a.y;
     if ax > ay {
@@ -620,10 +611,10 @@ pub fn AM_drawMline(g: &mut GameState, ml: &mline_t, color: i32) {
     }
 }
 pub fn AM_drawGrid(g: &mut GameState, color: i32) {
-    let mut x: fixed_t = 0;
-    let mut y: fixed_t = 0;
-    let mut start: fixed_t = 0;
-    let mut end: fixed_t = 0;
+    let mut x: fixed_t;
+    let mut y: fixed_t;
+    let mut start: fixed_t;
+    let mut end: fixed_t;
     let mut ml: mline_t = mline_t {
         a: mpoint_t { x: 0, y: 0 },
         b: mpoint_t { x: 0, y: 0 },
@@ -660,7 +651,7 @@ pub fn AM_drawGrid(g: &mut GameState, color: i32) {
     }
 }
 pub fn AM_drawWalls(g: &mut GameState) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     let mut l: mline_t = mline_t {
         a: mpoint_t { x: 0, y: 0 },
         b: mpoint_t { x: 0, y: 0 },
@@ -732,8 +723,7 @@ pub fn AM_drawWalls(g: &mut GameState) {
     }
 }
 pub fn AM_rotate(g: &mut GameState, x: &mut fixed_t, y: &mut fixed_t, a: angle_t) {
-    let mut tmpx: fixed_t = 0;
-    tmpx = FixedMul(
+    let tmpx: fixed_t = FixedMul(
         *x,
         g.tables.finesine[2048 + (a >> ANGLETOFINESHIFT) as usize],
     ) - FixedMul(*y, g.tables.finesine[(a >> ANGLETOFINESHIFT) as usize]);
@@ -753,7 +743,7 @@ pub fn AM_drawLineCharacter(
     x: fixed_t,
     y: fixed_t,
 ) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     let mut l: mline_t = mline_t {
         a: mpoint_t { x: 0, y: 0 },
         b: mpoint_t { x: 0, y: 0 },
@@ -787,11 +777,11 @@ pub fn AM_drawLineCharacter(
     }
 }
 pub fn AM_drawPlayers(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut p: usize = 0;
+    let mut i: i32;
+    let mut p: usize;
     let their_colors: [i32; 4] = [GREENS, GRAYS, BROWNS, REDS];
     let mut their_color: i32 = -1;
-    let mut color: i32 = 0;
+    let mut color: i32;
     if !g.g_game.netgame {
         if g.am_map.cheating != 0 {
             {
@@ -836,7 +826,7 @@ pub fn AM_drawPlayers(g: &mut GameState) {
     }
 }
 pub fn AM_drawThings(g: &mut GameState, colors: i32, _colorrange: i32) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     let mut t: MobjRef;
     i = 0;
     while i < g.p_setup.numsectors {
@@ -864,11 +854,11 @@ pub fn AM_drawThings(g: &mut GameState, colors: i32, _colorrange: i32) {
     }
 }
 pub fn AM_drawMarks(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut fx: i32 = 0;
-    let mut fy: i32 = 0;
-    let mut w: i32 = 0;
-    let mut h: i32 = 0;
+    let mut i: i32;
+    let mut fx: i32;
+    let mut fy: i32;
+    let mut w: i32;
+    let mut h: i32;
     i = 0;
     while i < AM_NUMMARKPOINTS {
         if g.am_map.markpoints[i as usize].x != -1 {
@@ -1251,5 +1241,11 @@ impl AmMapState {
             },
             stopped: true,
         }
+    }
+}
+
+impl Default for AmMapState {
+    fn default() -> Self {
+        Self::new()
     }
 }

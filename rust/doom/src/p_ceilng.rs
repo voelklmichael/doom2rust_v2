@@ -8,7 +8,7 @@ use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
 pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
-    let mut res: result_e = ok;
+    let res: result_e;
     match g.p_tick.ceiling(ceiling).direction {
         1 => {
             res = T_MovePlane(
@@ -121,10 +121,10 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
     };
 }
 pub fn EV_DoCeiling(g: &mut GameState, line: LineRef, type_0: ceiling_e) -> i32 {
-    let mut secnum: i32 = 0;
-    let mut rtn: i32 = 0;
-    let mut sec: SectorRef = SectorRef::NONE;
-    let mut ceiling: SpecialRef = SpecialRef::NONE;
+    let mut secnum: i32;
+    let mut rtn: i32;
+    let mut sec: SectorRef;
+    let mut ceiling: SpecialRef;
     secnum = -1;
     rtn = 0;
     if let 3..=5 = type_0 {
@@ -184,7 +184,7 @@ pub fn EV_DoCeiling(g: &mut GameState, line: LineRef, type_0: ceiling_e) -> i32 
     rtn
 }
 pub fn P_AddActiveCeiling(g: &mut GameState, c: SpecialRef) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     i = 0;
     while i < MAXCEILINGS {
         if g.p_ceilng.activeceilings[i as usize].is_none() {
@@ -195,7 +195,7 @@ pub fn P_AddActiveCeiling(g: &mut GameState, c: SpecialRef) {
     }
 }
 pub fn P_RemoveActiveCeiling(g: &mut GameState, c: SpecialRef) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     i = 0;
     while i < MAXCEILINGS {
         if g.p_ceilng.activeceilings[i as usize] == c {
@@ -213,7 +213,7 @@ pub fn P_RemoveActiveCeiling(g: &mut GameState, c: SpecialRef) {
     }
 }
 pub fn P_ActivateInStasisCeiling(g: &mut GameState, line: LineRef) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     i = 0;
     while i < MAXCEILINGS {
         if !g.p_ceilng.activeceilings[i as usize].is_none()
@@ -236,8 +236,8 @@ pub fn P_ActivateInStasisCeiling(g: &mut GameState, line: LineRef) {
     }
 }
 pub fn EV_CeilingCrushStop(g: &mut GameState, line: LineRef) -> i32 {
-    let mut i: i32 = 0;
-    let mut rtn: i32 = 0;
+    let mut i: i32;
+    let mut rtn: i32;
     rtn = 0;
     i = 0;
     while i < MAXCEILINGS {
@@ -274,5 +274,11 @@ impl PCeilngState {
         Self {
             activeceilings: [SpecialRef::NONE; 30],
         }
+    }
+}
+
+impl Default for PCeilngState {
+    fn default() -> Self {
+        Self::new()
     }
 }

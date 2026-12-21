@@ -1,8 +1,7 @@
 //! Intermission/statistics screen between levels (C: wi_stuff.c).
 use crate::src::g_game::G_WorldDone;
-#[allow(unused_imports)]
 use crate::src::w_wad::{
-    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
+    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch,
 };
 
 use crate::src::game::GameState;
@@ -409,11 +408,11 @@ pub fn WI_drawEL(g: &mut GameState) {
     };
 }
 pub fn WI_drawOnLnode(g: &mut GameState, n: i32, c: &[PatchH]) {
-    let mut i: i32 = 0;
-    let mut left: i32 = 0;
-    let mut top: i32 = 0;
-    let mut right: i32 = 0;
-    let mut bottom: i32 = 0;
+    let mut i: i32;
+    let mut left: i32;
+    let mut top: i32;
+    let mut right: i32;
+    let mut bottom: i32;
     let mut fits: bool = false;
     i = 0;
     loop {
@@ -443,7 +442,7 @@ pub fn WI_drawOnLnode(g: &mut GameState, n: i32, c: &[PatchH]) {
     };
 }
 pub fn WI_initAnimatedBack(g: &mut GameState) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     let mut a: anim_t;
     if g.doomstat.gamemode == commercial as i32 as u32 {
         return;
@@ -467,7 +466,7 @@ pub fn WI_initAnimatedBack(g: &mut GameState) {
     }
 }
 pub fn WI_updateAnimatedBack(g: &mut GameState) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     let mut a: anim_t;
     if g.doomstat.gamemode == commercial as i32 as u32 {
         return;
@@ -513,7 +512,7 @@ pub fn WI_updateAnimatedBack(g: &mut GameState) {
     }
 }
 pub fn WI_drawAnimatedBack(g: &mut GameState) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     let mut a: anim_t;
     if g.doomstat.gamemode == commercial as i32 as u32 {
         return;
@@ -533,8 +532,8 @@ pub fn WI_drawAnimatedBack(g: &mut GameState) {
 }
 pub fn WI_drawNum(g: &mut GameState, mut x: i32, y: i32, mut n: i32, mut digits: i32) -> i32 {
     let fontwidth: i32 = patch_width(g, g.wi_stuff.num[0_usize]);
-    let mut neg: i32 = 0;
-    let mut temp: i32 = 0;
+
+    let mut temp: i32;
     if digits < 0 {
         if n == 0 {
             digits = 1;
@@ -547,7 +546,7 @@ pub fn WI_drawNum(g: &mut GameState, mut x: i32, y: i32, mut n: i32, mut digits:
             }
         }
     }
-    neg = (n < 0) as i32;
+    let neg: i32 = (n < 0) as i32;
     if neg != 0 {
         n = -n;
     }
@@ -587,8 +586,8 @@ pub fn WI_drawPercent(g: &mut GameState, x: i32, y: i32, p_0: i32) {
     WI_drawNum(g, x, y, p_0, -1);
 }
 pub fn WI_drawTime(g: &mut GameState, mut x: i32, y: i32, t: i32) {
-    let mut div: i32 = 0;
-    let mut n: i32 = 0;
+    let mut div: i32;
+    let mut n: i32;
     if t < 0 {
         return;
     }
@@ -647,8 +646,8 @@ pub fn WI_updateShowNextLoc(g: &mut GameState) {
     };
 }
 pub fn WI_drawShowNextLoc(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut last: i32 = 0;
+    let mut i: i32;
+    let last: i32;
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     if g.doomstat.gamemode != commercial as i32 as u32 {
@@ -692,7 +691,7 @@ pub fn WI_drawNoState(g: &mut GameState) {
     WI_drawShowNextLoc(g);
 }
 pub fn WI_fragSum(g: &mut GameState, playernum: i32) -> i32 {
-    let mut i: i32 = 0;
+    let mut i: i32;
     let mut frags_0: i32 = 0;
     i = 0;
     while i < MAXPLAYERS {
@@ -705,8 +704,8 @@ pub fn WI_fragSum(g: &mut GameState, playernum: i32) -> i32 {
     frags_0
 }
 pub fn WI_initDeathmatchStats(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut j: i32 = 0;
+    let mut i: i32;
+    let mut j: i32;
     g.wi_stuff.state = StatCount;
     g.wi_stuff.acceleratestage = 0;
     g.wi_stuff.dm_state = 1;
@@ -728,9 +727,9 @@ pub fn WI_initDeathmatchStats(g: &mut GameState) {
     WI_initAnimatedBack(g);
 }
 pub fn WI_updateDeathmatchStats(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut j: i32 = 0;
-    let mut stillticking: bool = false;
+    let mut i: i32;
+    let mut j: i32;
+    let mut stillticking: bool;
     WI_updateAnimatedBack(g);
     if g.wi_stuff.acceleratestage != 0 && g.wi_stuff.dm_state != 4 {
         g.wi_stuff.acceleratestage = 0;
@@ -813,11 +812,11 @@ pub fn WI_updateDeathmatchStats(g: &mut GameState) {
     }
 }
 pub fn WI_drawDeathmatchStats(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut j: i32 = 0;
-    let mut x: i32 = 0;
-    let mut y: i32 = 0;
-    let mut w: i32 = 0;
+    let mut i: i32;
+    let mut j: i32;
+    let mut x: i32;
+    let mut y: i32;
+
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     WI_drawLF(g);
@@ -869,7 +868,7 @@ pub fn WI_drawDeathmatchStats(g: &mut GameState) {
         i += 1;
     }
     y = DM_MATRIXY + 10;
-    w = patch_width(g, g.wi_stuff.num[0_usize]);
+    let w: i32 = patch_width(g, g.wi_stuff.num[0_usize]);
     i = 0;
     while i < MAXPLAYERS {
         x = DM_MATRIXX + DM_SPACINGX;
@@ -895,7 +894,7 @@ pub fn WI_drawDeathmatchStats(g: &mut GameState) {
     }
 }
 pub fn WI_initNetgameStats(g: &mut GameState) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     g.wi_stuff.state = StatCount;
     g.wi_stuff.acceleratestage = 0;
     g.wi_stuff.ng_state = 1;
@@ -915,9 +914,9 @@ pub fn WI_initNetgameStats(g: &mut GameState) {
     WI_initAnimatedBack(g);
 }
 pub fn WI_updateNetgameStats(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut fsum: i32 = 0;
-    let mut stillticking: bool = false;
+    let mut i: i32;
+    let mut fsum: i32;
+    let mut stillticking: bool;
     WI_updateAnimatedBack(g);
     if g.wi_stuff.acceleratestage != 0 && g.wi_stuff.ng_state != 10 {
         g.wi_stuff.acceleratestage = 0;
@@ -1051,9 +1050,9 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
     }
 }
 pub fn WI_drawNetgameStats(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut x: i32 = 0;
-    let mut y: i32 = 0;
+    let mut i: i32;
+    let mut x: i32;
+    let mut y: i32;
     let pwidth: i32 = patch_width(g, g.wi_stuff.percent);
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
@@ -1245,8 +1244,7 @@ pub fn WI_updateStats(g: &mut GameState) {
     }
 }
 pub fn WI_drawStats(g: &mut GameState) {
-    let mut lh: i32 = 0;
-    lh = 3 * patch_height(g, g.wi_stuff.num[0_usize]) / 2;
+    let lh: i32 = 3 * patch_height(g, g.wi_stuff.num[0_usize]) / 2;
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     WI_drawLF(g);
@@ -1646,5 +1644,11 @@ impl WiStuffState {
             ng_state: 0,
             sp_state: 0,
         }
+    }
+}
+
+impl Default for WiStuffState {
+    fn default() -> Self {
+        Self::new()
     }
 }

@@ -44,3 +44,9 @@ impl MArgvState {
         self.args[i as usize].bytes().next().unwrap_or(0) as i32
     }
 }
+
+impl Default for MArgvState {
+    fn default() -> Self {
+        Self::new()
+    }
+}

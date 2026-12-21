@@ -8,7 +8,7 @@ pub fn I_AtExit(g: &mut GameState, func: atexit_func_t, run_on_error: bool) {
 }
 pub fn I_Tactile(_on: i32, _off: i32, _total: i32) {}
 pub fn I_PrintBanner(msg: &str) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     let spaces: i32 = 35_usize.wrapping_sub(msg.len().wrapping_div(2_usize)) as i32;
     i = 0;
     while i < spaces {
@@ -18,7 +18,7 @@ pub fn I_PrintBanner(msg: &str) {
     ::std::println!("{}", msg);
 }
 pub fn I_PrintDivider() {
-    let mut i: i32 = 0;
+    let mut i: i32;
     i = 0;
     while i < 75 {
         ::std::print!("=");
@@ -171,5 +171,11 @@ impl ISystemState {
             dos_mem_dump: MEM_DUMP_DOS622,
             memdump_initialised: false,
         }
+    }
+}
+
+impl Default for ISystemState {
+    fn default() -> Self {
+        Self::new()
     }
 }

@@ -347,3 +347,9 @@ impl WWadState {
         }
     }
 }
+
+impl Default for WWadState {
+    fn default() -> Self {
+        Self::new()
+    }
+}

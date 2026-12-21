@@ -8,10 +8,9 @@ use crate::src::w_wad::{W_LumpData, W_ReleaseLumpNum};
 use crate::types::*;
 pub fn R_InitPlanes() {}
 pub fn R_MapPlane(g: &mut GameState, y: i32, x1: i32, x2: i32) {
-    let mut angle: angle_t = 0;
-    let mut distance: fixed_t = 0;
-    let mut length: fixed_t = 0;
-    let mut index: u32 = 0;
+    let distance: fixed_t;
+
+    let mut index: u32;
     if x2 < x1 || x1 < 0 || x2 >= g.r_draw.viewwidth || y > g.r_draw.viewheight {
         I_Error(g, &::std::format!("R_MapPlane: {}, {} at {}", x1, x2, y));
     }
@@ -29,8 +28,8 @@ pub fn R_MapPlane(g: &mut GameState, y: i32, x1: i32, x2: i32) {
         g.r_draw.ds_xstep = g.r_plane.cachedxstep[y as usize];
         g.r_draw.ds_ystep = g.r_plane.cachedystep[y as usize];
     }
-    length = FixedMul(distance, g.r_plane.distscale[x1 as usize]);
-    angle = g
+    let length: fixed_t = FixedMul(distance, g.r_plane.distscale[x1 as usize]);
+    let angle: angle_t = g
         .r_main
         .viewangle
         .wrapping_add(g.r_main.xtoviewangle[x1 as usize])
@@ -53,8 +52,8 @@ pub fn R_MapPlane(g: &mut GameState, y: i32, x1: i32, x2: i32) {
     g.r_main.spanfunc.expect("non-null function pointer")(g);
 }
 pub fn R_ClearPlanes(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut angle: angle_t = 0;
+    let mut i: i32;
+
     i = 0;
     while i < g.r_draw.viewwidth {
         g.r_plane.floorclip[i as usize] = g.r_draw.viewheight as i16;
@@ -64,7 +63,7 @@ pub fn R_ClearPlanes(g: &mut GameState) {
     g.r_plane.lastvisplane = 0;
     g.r_plane.lastopening = CLIP_OPENINGS;
     g.r_plane.cachedheight = [0; 200];
-    angle = g.r_main.viewangle.wrapping_sub(ANG90 as angle_t) >> ANGLETOFINESHIFT;
+    let angle: angle_t = g.r_main.viewangle.wrapping_sub(ANG90 as angle_t) >> ANGLETOFINESHIFT;
     g.r_plane.basexscale = FixedDiv(
         g.tables.finesine[2048 + (angle) as usize],
         g.r_main.centerxfrac,
@@ -287,6 +286,12 @@ impl Visplane {
         }
     }
 }
+
+impl Default for Visplane {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 /// Null clip pointer (vanilla NULL `short *`).
 pub const CLIP_NULL: isize = isize::MIN;
 /// Layout of `RPlaneState::clipmem`: openings, then the fixed clip arrays of r_things.
@@ -349,5 +354,11 @@ impl RPlaneState {
             cachedxstep: [0; 200],
             cachedystep: [0; 200],
         }
+    }
+}
+
+impl Default for RPlaneState {
+    fn default() -> Self {
+        Self::new()
     }
 }
