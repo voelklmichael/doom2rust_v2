@@ -1,2 +1,2 @@
 use crate::types::*;
-pub fn I_Endoom(mut endoom_data: *mut byte) {}
+pub fn I_Endoom(_endoom_data: &[u8]) {}

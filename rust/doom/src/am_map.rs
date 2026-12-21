@@ -192,7 +192,7 @@ pub unsafe fn AM_initVariables(g: &mut GameState) {
     g.am_map.old_m_h = g.am_map.m_h;
     ST_Responder(g, &st_notify);
 }
-pub unsafe fn AM_loadPics(g: &mut GameState) {
+pub fn AM_loadPics(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
@@ -201,7 +201,7 @@ pub unsafe fn AM_loadPics(g: &mut GameState) {
         i += 1;
     }
 }
-pub unsafe fn AM_unloadPics(g: &mut GameState) {
+pub fn AM_unloadPics(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
@@ -437,11 +437,11 @@ pub unsafe fn AM_Ticker(g: &mut GameState) {
         AM_changeWindowLoc(g);
     }
 }
-pub unsafe fn AM_clearFB(g: &mut GameState, mut color: ::core::ffi::c_int) {
+pub fn AM_clearFB(g: &mut GameState, mut color: ::core::ffi::c_int) {
     let n = (g.am_map.f_w * g.am_map.f_h) as usize;
     g.i_video.video[..n].fill(color as u8);
 }
-pub unsafe fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> boolean {
+pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> boolean {
     let mut outcode1: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     let mut outcode2: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     let mut outside: ::core::ffi::c_int = 0;
@@ -574,7 +574,7 @@ pub unsafe fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) ->
     }
     return true_0 as boolean;
 }
-pub unsafe fn AM_drawFline(g: &mut GameState, fl: &fline_t, mut color: ::core::ffi::c_int) {
+pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, mut color: ::core::ffi::c_int) {
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
     let mut dx: ::core::ffi::c_int = 0;
@@ -654,7 +654,7 @@ pub unsafe fn AM_drawFline(g: &mut GameState, fl: &fline_t, mut color: ::core::f
         }
     };
 }
-pub unsafe fn AM_drawMline(g: &mut GameState, ml: &mline_t, mut color: ::core::ffi::c_int) {
+pub fn AM_drawMline(g: &mut GameState, ml: &mline_t, mut color: ::core::ffi::c_int) {
     let mut fl: fline_t = fline_t {
         a: fpoint_t { x: 0, y: 0 },
         b: fpoint_t { x: 0, y: 0 },
@@ -855,7 +855,7 @@ pub unsafe fn AM_drawThings(g: &mut GameState,
         i += 1;
     }
 }
-pub unsafe fn AM_drawMarks(g: &mut GameState) {
+pub fn AM_drawMarks(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut fx: ::core::ffi::c_int = 0;
     let mut fy: ::core::ffi::c_int = 0;
@@ -880,7 +880,7 @@ pub unsafe fn AM_drawMarks(g: &mut GameState) {
         i += 1;
     }
 }
-pub unsafe fn AM_drawCrosshair(g: &mut GameState, mut color: ::core::ffi::c_int) {
+pub fn AM_drawCrosshair(g: &mut GameState, mut color: ::core::ffi::c_int) {
     let at = (g.am_map.f_w * (g.am_map.f_h + 1 as ::core::ffi::c_int) / 2 as ::core::ffi::c_int) as usize;
     g.i_video.video[at] = color as byte;
 }
