@@ -189,9 +189,6 @@ pub unsafe fn I_FinishUpdate(g: &mut GameState) {
     }
     DG_DrawFrame(g);
 }
-pub unsafe fn I_ReadScreen(g: &mut GameState, mut scr: *mut byte) {
-    ::core::ptr::copy_nonoverlapping((g.i_video.I_VideoBuffer as *const ::core::ffi::c_void) as *const u8, (scr as *mut ::core::ffi::c_void) as *mut u8, ((SCREENWIDTH * SCREENHEIGHT) as size_t) as usize);
-}
 pub unsafe fn I_SetPalette(g: &mut GameState, mut palette: *mut byte) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;

@@ -128,15 +128,12 @@ pub fn V_DrawPatchDirect<P: PatchArg>(g: &mut GameState, x: ::core::ffi::c_int, 
     V_DrawPatch(g, x, y, patch);
 }
 /// Copies a `width` x `height` block (tightly packed, at address `src`) to the current destination buffer.
-pub fn V_DrawBlock(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, width: ::core::ffi::c_int, height: ::core::ffi::c_int, src: *mut byte) {
+pub fn V_DrawBlock(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, width: ::core::ffi::c_int, height: ::core::ffi::c_int, src: &[u8]) {
     if x < 0 || x + width > SCREENWIDTH || y < 0 || y + height > SCREENHEIGHT {
         I_Error(g, "Bad V_DrawBlock");
     }
     let n = (width * height).max(0) as usize;
-    let block: Vec<u8> = match buf_at(&mut g.i_video.video, &mut g.r_draw.background_buffer, &mut g.z_zone, src as usize) {
-        Some(s) => (0..n).map(|i| byte_at(s, i)).collect(),
-        None => vec![0; n],
-    };
+    let block: Vec<u8> = (0..n).map(|i| byte_at(src, i)).collect();
     let dp = g.v_video.dest_screen as usize;
     if let Some(dest) = buf_at(&mut g.i_video.video, &mut g.r_draw.background_buffer, &mut g.z_zone, dp) {
         for r in 0..height {
