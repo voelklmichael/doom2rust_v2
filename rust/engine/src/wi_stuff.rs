@@ -7,12 +7,12 @@ use crate::game::GameState;
 use crate::m_random::M_Random;
 use crate::s_sound::{S_ChangeMusic, S_StartSoundNoOrigin};
 use crate::types::{
-    animenum_t, commercial, false_0, mus_dm2int, mus_inter, point_t, retail, sfx_barexp,
-    sfx_pistol, sfx_pldeth, sfx_sgcock, sfx_slop, stateenum_t, true_0, NoState, ShowNextLoc,
-    StatCount, ANIM_ALWAYS, ANIM_LEVEL, ANIM_RANDOM, BT_ATTACK, BT_USE, DM_KILLERSX, DM_KILLERSY,
-    DM_MATRIXX, DM_MATRIXY, DM_SPACINGX, DM_TOTALSX, DM_VICTIMSX, DM_VICTIMSY, MAXPLAYERS,
-    NG_SPACINGX, NG_STATSY, NUMMAPS, SCREENHEIGHT, SCREENWIDTH, SHOWNEXTLOCDELAY, SP_STATSX,
-    SP_STATSY, SP_TIMEX, SP_TIMEY, TICRATE, WI_SPACINGY, WI_TITLEY,
+    animenum_t, commercial, mus_dm2int, mus_inter, point_t, retail, sfx_barexp, sfx_pistol,
+    sfx_pldeth, sfx_sgcock, sfx_slop, stateenum_t, NoState, ShowNextLoc, StatCount, ANIM_ALWAYS,
+    ANIM_LEVEL, ANIM_RANDOM, BT_ATTACK, BT_USE, DM_KILLERSX, DM_KILLERSY, DM_MATRIXX, DM_MATRIXY,
+    DM_SPACINGX, DM_TOTALSX, DM_VICTIMSX, DM_VICTIMSY, MAXPLAYERS, NG_SPACINGX, NG_STATSY, NUMMAPS,
+    SCREENHEIGHT, SCREENWIDTH, SHOWNEXTLOCDELAY, SP_STATSX, SP_STATSY, SP_TIMEX, SP_TIMEY, TICRATE,
+    WI_SPACINGY, WI_TITLEY,
 };
 use crate::v_video::V_DrawPatch;
 use crate::w_wad::{W_CheckNumForName, W_ReleaseLumpName};
@@ -1281,20 +1281,20 @@ pub fn WI_checkForAccelerate(g: &mut GameState) {
         if g.g_game.playeringame[i] {
             let player = &mut g.g_game.players[i];
             if player.cmd.buttons as i32 & BT_ATTACK as i32 != 0 {
-                if player.attackdown == 0 {
+                if !player.attackdown {
                     g.wi_stuff.acceleratestage = 1;
                 }
-                player.attackdown = true_0;
+                player.attackdown = true;
             } else {
-                player.attackdown = false_0;
+                player.attackdown = false;
             }
             if player.cmd.buttons as i32 & BT_USE as i32 != 0 {
-                if player.usedown == 0 {
+                if !player.usedown {
                     g.wi_stuff.acceleratestage = 1;
                 }
-                player.usedown = true_0;
+                player.usedown = true;
             } else {
-                player.usedown = false_0;
+                player.usedown = false;
             }
         }
     }
@@ -1303,9 +1303,9 @@ pub fn WI_Ticker(g: &mut GameState) {
     g.wi_stuff.bcnt += 1;
     if g.wi_stuff.bcnt == 1 {
         if g.doomstat.gamemode == commercial {
-            S_ChangeMusic(g, mus_dm2int as i32, true_0);
+            S_ChangeMusic(g, mus_dm2int as i32, true);
         } else {
-            S_ChangeMusic(g, mus_inter as i32, true_0);
+            S_ChangeMusic(g, mus_inter as i32, true);
         }
     }
     WI_checkForAccelerate(g);

@@ -642,7 +642,7 @@ pub fn G_PlayerReborn(g: &mut GameState, player: i32) {
     p.killcount = old.killcount;
     p.itemcount = old.itemcount;
     p.secretcount = old.secretcount;
-    p.attackdown = true_0;
+    p.attackdown = true;
     p.usedown = p.attackdown;
     p.playerstate = PST_LIVE;
     p.health = deh_initial_health;
@@ -1054,7 +1054,7 @@ pub fn G_DoNewGame(g: &mut GameState) {
     g.g_game.demoplayback = false;
     g.g_game.netdemo = false;
     g.g_game.netgame = false;
-    g.g_game.deathmatch = false_0;
+    g.g_game.deathmatch = 0;
     g.g_game.playeringame[3_usize] = false;
     g.g_game.playeringame[2_usize] = g.g_game.playeringame[3_usize];
     g.g_game.playeringame[1_usize] = g.g_game.playeringame[2_usize];
@@ -1364,7 +1364,7 @@ pub fn G_CheckDemoStatus(g: &mut GameState) -> bool {
         g.g_game.demoplayback = false;
         g.g_game.netdemo = false;
         g.g_game.netgame = false;
-        g.g_game.deathmatch = false_0;
+        g.g_game.deathmatch = 0;
         g.g_game.playeringame[3_usize] = false;
         g.g_game.playeringame[2_usize] = g.g_game.playeringame[3_usize];
         g.g_game.playeringame[1_usize] = g.g_game.playeringame[2_usize];

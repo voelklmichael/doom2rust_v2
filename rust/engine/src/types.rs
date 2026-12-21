@@ -1370,8 +1370,8 @@ pub struct player_s {
     pub weaponowned: [bool; 9],
     pub ammo: [i32; 4],
     pub maxammo: [i32; 4],
-    pub attackdown: i32,
-    pub usedown: i32,
+    pub attackdown: bool,
+    pub usedown: bool,
     pub cheats: i32,
     pub refire: i32,
     pub killcount: i32,
@@ -1420,8 +1420,8 @@ impl player_s {
             weaponowned: [false; 9],
             ammo: [0; 4],
             maxammo: [0; 4],
-            attackdown: 0,
-            usedown: 0,
+            attackdown: false,
+            usedown: false,
             cheats: 0,
             refire: 0,
             killcount: 0,
@@ -1606,8 +1606,6 @@ pub const LEFT: C2RustUnnamed_RIGHT = 1;
 pub const BOTTOM: C2RustUnnamed_RIGHT = 4;
 pub const TOP: C2RustUnnamed_RIGHT = 8;
 pub type C2RustUnnamed_RIGHT = u32;
-pub const true_0: i32 = 1;
-pub const false_0: i32 = 0;
 pub const INT_MAX: i32 = __INT_MAX__;
 pub const MAXPLAYERS: i32 = 4;
 pub const FRACBITS: i32 = 16;
@@ -1755,7 +1753,7 @@ pub struct net_connect_data_t {
     pub gamemode: i32,
     pub gamemission: i32,
     pub lowres_turn: i32,
-    pub drone: i32,
+    pub drone: bool,
     pub max_players: i32,
     pub is_freedoom: i32,
     pub wad_sha1sum: sha1_digest_t,
@@ -3069,7 +3067,7 @@ pub struct node_t {
 pub const NF_SUBSECTOR: i32 = 0x8000_i32;
 #[derive(Copy, Clone)]
 pub struct animdef_t {
-    pub istexture: i32,
+    pub istexture: Option<bool>,
     pub endname: [u8; 9],
     pub startname: [u8; 9],
     pub speed: i32,

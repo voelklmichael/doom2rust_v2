@@ -77,7 +77,7 @@ pub fn S_Start(g: &mut GameState) {
             mnum = spmus[(g.g_game.gamemap - 1) as usize];
         }
     }
-    S_ChangeMusic(g, mnum, true_0);
+    S_ChangeMusic(g, mnum, true);
 }
 pub fn S_StopSound(g: &mut GameState, origin: SoundOrigin) {
     for cnum in 0..g.s_sound.snd_channels {
@@ -321,9 +321,9 @@ pub fn S_SetSfxVolume(g: &mut GameState, volume: i32) {
     g.s_sound.snd_SfxVolume = volume;
 }
 pub fn S_StartMusic(g: &mut GameState, m_id: i32) {
-    S_ChangeMusic(g, m_id, false_0);
+    S_ChangeMusic(g, m_id, false);
 }
-pub fn S_ChangeMusic(g: &mut GameState, mut musicnum: i32, looping: i32) {
+pub fn S_ChangeMusic(g: &mut GameState, mut musicnum: i32, looping: bool) {
     if musicnum == mus_intro as i32
         && (g.i_sound.snd_musicdevice == SNDDEVICE_ADLIB as i32
             || g.i_sound.snd_musicdevice == SNDDEVICE_SB as i32)
@@ -346,7 +346,7 @@ pub fn S_ChangeMusic(g: &mut GameState, mut musicnum: i32, looping: i32) {
     let data = W_LumpVec(g, lumpnum);
     let handle = I_RegisterSong(g, &data);
     g.sounds.S_music[music].handle = handle;
-    I_PlaySong(g, handle, (looping) != 0);
+    I_PlaySong(g, handle, looping);
     g.s_sound.mus_playing = Some(music);
 }
 pub fn S_StopMusic(g: &mut GameState) {

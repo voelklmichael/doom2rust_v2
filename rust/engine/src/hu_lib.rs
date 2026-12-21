@@ -68,7 +68,7 @@ impl hu_itext_t {
 
 pub fn HUlib_clearTextLine(t: &mut hu_textline_t) {
     t.l.clear();
-    t.needsupdate = true_0;
+    t.needsupdate = 1;
 }
 pub fn HUlib_initTextLine(t: &mut hu_textline_t, x: i32, y: i32, sc: i32) {
     t.x = x;

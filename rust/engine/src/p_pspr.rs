@@ -168,16 +168,16 @@ pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
         return;
     }
     if player.get(&g.g_game).cmd.buttons as i32 & BT_ATTACK as i32 != 0 {
-        if player.get(&g.g_game).attackdown == 0
+        if !player.get(&g.g_game).attackdown
             || player.get(&g.g_game).readyweapon != wp_missile
                 && player.get(&g.g_game).readyweapon != wp_bfg
         {
-            player.get_mut(&mut g.g_game).attackdown = true_0;
+            player.get_mut(&mut g.g_game).attackdown = true;
             P_FireWeapon(g, player);
             return;
         }
     } else {
-        player.get_mut(&mut g.g_game).attackdown = false_0;
+        player.get_mut(&mut g.g_game).attackdown = false;
     }
     angle = (128 * g.p_tick.leveltime) & FINEMASK;
     player.get_mut(&mut g.g_game).psprites[psp].sx = FRACUNIT

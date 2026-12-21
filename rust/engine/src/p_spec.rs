@@ -25,15 +25,15 @@ use crate::types::SectorRef;
 use crate::types::SideRef;
 use crate::types::SpecialRef;
 use crate::types::{
-    animdef_t, blazeDWUS, build8, button_t, crushAndRaise, donutRaise, downWaitUpStay, false_0,
+    animdef_t, blazeDWUS, build8, button_t, crushAndRaise, donutRaise, downWaitUpStay,
     fastCrushAndRaise, fixed_t, floormove_t, lowerAndChange, lowerAndCrush, lowerFloor,
     lowerFloorToLowest, perpetualRaise, pw_ironfeet, raiseFloor, raiseFloor24,
     raiseFloor24AndChange, raiseFloorCrush, raiseFloorToNearest, raiseFloorTurbo, raiseToHighest,
-    raiseToNearestAndChange, raiseToTexture, sfx_swtchn, silentCrushAndRaise, true_0, turbo16,
-    turboLower, vld_blazeClose, vld_blazeOpen, vld_blazeRaise, vld_close, vld_close30ThenOpen,
-    vld_normal, vld_open, CF_GODMODE, DONUT_FLOORHEIGHT_DEFAULT, DONUT_FLOORPIC_DEFAULT, FASTDARK,
-    FLOORSPEED, FRACUNIT, INT_MAX, MAXBUTTONS, MAXCEILINGS, MAXLINEANIMS, MAXPLATS,
-    MAX_ADJOINING_SECTORS, ML_TWOSIDED, PU_LEVSPEC, SLOWDARK, TICRATE,
+    raiseToNearestAndChange, raiseToTexture, sfx_swtchn, silentCrushAndRaise, turbo16, turboLower,
+    vld_blazeClose, vld_blazeOpen, vld_blazeRaise, vld_close, vld_close30ThenOpen, vld_normal,
+    vld_open, CF_GODMODE, DONUT_FLOORHEIGHT_DEFAULT, DONUT_FLOORPIC_DEFAULT, FASTDARK, FLOORSPEED,
+    FRACUNIT, INT_MAX, MAXBUTTONS, MAXCEILINGS, MAXLINEANIMS, MAXPLATS, MAX_ADJOINING_SECTORS,
+    ML_TWOSIDED, PU_LEVSPEC, SLOWDARK, TICRATE,
 };
 use crate::w_wad::W_CheckNumForName;
 #[derive(Copy, Clone)]
@@ -52,12 +52,12 @@ fn name_u8(n: &[u8]) -> String {
 pub fn P_InitPicAnims(g: &mut GameState) {
     g.p_spec.anims.clear();
     let mut i = 0usize;
-    while g.p_spec.animdefs[i].istexture != -1 {
+    while g.p_spec.animdefs[i].istexture.is_some() {
         let d = g.p_spec.animdefs[i];
         let startname = name_u8(&d.startname);
         let endname = name_u8(&d.endname);
         let (picnum, basepic);
-        if d.istexture != 0 {
+        if d.istexture == Some(true) {
             if R_CheckTextureNumForName(g, &startname) == -1 {
                 i += 1;
                 continue;
@@ -84,7 +84,7 @@ pub fn P_InitPicAnims(g: &mut GameState) {
             );
         }
         g.p_spec.anims.push(anim_t {
-            istexture: ((d.istexture) != 0),
+            istexture: d.istexture == Some(true),
             picnum,
             basepic,
             numpics,
@@ -898,139 +898,139 @@ impl PSpecState {
             animdefs: {
                 [
                     animdef_t {
-                        istexture: false_0,
+                        istexture: Some(false),
                         endname: *b"NUKAGE3\0\0",
                         startname: *b"NUKAGE1\0\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: false_0,
+                        istexture: Some(false),
                         endname: *b"FWATER4\0\0",
                         startname: *b"FWATER1\0\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: false_0,
+                        istexture: Some(false),
                         endname: *b"SWATER4\0\0",
                         startname: *b"SWATER1\0\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: false_0,
+                        istexture: Some(false),
                         endname: *b"LAVA4\0\0\0\0",
                         startname: *b"LAVA1\0\0\0\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: false_0,
+                        istexture: Some(false),
                         endname: *b"BLOOD3\0\0\0",
                         startname: *b"BLOOD1\0\0\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: false_0,
+                        istexture: Some(false),
                         endname: *b"RROCK08\0\0",
                         startname: *b"RROCK05\0\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: false_0,
+                        istexture: Some(false),
                         endname: *b"SLIME04\0\0",
                         startname: *b"SLIME01\0\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: false_0,
+                        istexture: Some(false),
                         endname: *b"SLIME08\0\0",
                         startname: *b"SLIME05\0\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: false_0,
+                        istexture: Some(false),
                         endname: *b"SLIME12\0\0",
                         startname: *b"SLIME09\0\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: true_0,
+                        istexture: Some(true),
                         endname: *b"BLODGR4\0\0",
                         startname: *b"BLODGR1\0\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: true_0,
+                        istexture: Some(true),
                         endname: *b"SLADRIP3\0",
                         startname: *b"SLADRIP1\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: true_0,
+                        istexture: Some(true),
                         endname: *b"BLODRIP4\0",
                         startname: *b"BLODRIP1\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: true_0,
+                        istexture: Some(true),
                         endname: *b"FIREWALL\0",
                         startname: *b"FIREWALA\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: true_0,
+                        istexture: Some(true),
                         endname: *b"GSTFONT3\0",
                         startname: *b"GSTFONT1\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: true_0,
+                        istexture: Some(true),
                         endname: *b"FIRELAVA\0",
                         startname: *b"FIRELAV3\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: true_0,
+                        istexture: Some(true),
                         endname: *b"FIREMAG3\0",
                         startname: *b"FIREMAG1\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: true_0,
+                        istexture: Some(true),
                         endname: *b"FIREBLU2\0",
                         startname: *b"FIREBLU1\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: true_0,
+                        istexture: Some(true),
                         endname: *b"ROCKRED3\0",
                         startname: *b"ROCKRED1\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: true_0,
+                        istexture: Some(true),
                         endname: *b"BFALL4\0\0\0",
                         startname: *b"BFALL1\0\0\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: true_0,
+                        istexture: Some(true),
                         endname: *b"SFALL4\0\0\0",
                         startname: *b"SFALL1\0\0\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: true_0,
+                        istexture: Some(true),
                         endname: *b"WFALL4\0\0\0",
                         startname: *b"WFALL1\0\0\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: true_0,
+                        istexture: Some(true),
                         endname: *b"DBRAIN4\0\0",
                         startname: *b"DBRAIN1\0\0",
                         speed: 8,
                     },
                     animdef_t {
-                        istexture: -1,
+                        istexture: None,
                         endname: *b"\0\0\0\0\0\0\0\0\0",
                         startname: *b"\0\0\0\0\0\0\0\0\0",
                         speed: 0,
