@@ -27,19 +27,19 @@ pub unsafe extern "C" fn P_PointOnLineSide(ps: &PSetupState,
     let mut left: fixed_t = 0;
     let mut right: fixed_t = 0;
     if line.get(ps).dx == 0 {
-        if x <= (*line.get(ps).v1.ptr(&(*ps))).x {
+        if x <= line.get(ps).v1.get(ps).x {
             return (line.get(ps).dy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
         }
         return (line.get(ps).dy < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
     }
     if line.get(ps).dy == 0 {
-        if y <= (*line.get(ps).v1.ptr(&(*ps))).y {
+        if y <= line.get(ps).v1.get(ps).y {
             return (line.get(ps).dx < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
         }
         return (line.get(ps).dx > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
     }
-    dx = x - (*line.get(ps).v1.ptr(&(*ps))).x;
-    dy = y - (*line.get(ps).v1.ptr(&(*ps))).y;
+    dx = x - line.get(ps).v1.get(ps).x;
+    dy = y - line.get(ps).v1.get(ps).y;
     left = FixedMul(line.get(ps).dy >> FRACBITS, dx);
     right = FixedMul(dy, line.get(ps).dx >> FRACBITS);
     if right < left {
@@ -56,9 +56,9 @@ pub unsafe extern "C" fn P_BoxOnLineSide(ps: &PSetupState,
     let mut p2: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     match ld.get(ps).slopetype as ::core::ffi::c_uint {
         0 => {
-            p1 = (tmbox[BOXTOP as usize] > (*ld.get(ps).v1.ptr(&(*ps))).y)
+            p1 = (tmbox[BOXTOP as usize] > ld.get(ps).v1.get(ps).y)
                 as ::core::ffi::c_int;
-            p2 = (tmbox[BOXBOTTOM as usize] > (*ld.get(ps).v1.ptr(&(*ps))).y)
+            p2 = (tmbox[BOXBOTTOM as usize] > ld.get(ps).v1.get(ps).y)
                 as ::core::ffi::c_int;
             if ld.get(ps).dx < 0 as ::core::ffi::c_int {
                 p1 ^= 1 as ::core::ffi::c_int;
@@ -66,9 +66,9 @@ pub unsafe extern "C" fn P_BoxOnLineSide(ps: &PSetupState,
             }
         }
         1 => {
-            p1 = (tmbox[BOXRIGHT as usize] < (*ld.get(ps).v1.ptr(&(*ps))).x)
+            p1 = (tmbox[BOXRIGHT as usize] < ld.get(ps).v1.get(ps).x)
                 as ::core::ffi::c_int;
-            p2 = (tmbox[BOXLEFT as usize] < (*ld.get(ps).v1.ptr(&(*ps))).x)
+            p2 = (tmbox[BOXLEFT as usize] < ld.get(ps).v1.get(ps).x)
                 as ::core::ffi::c_int;
             if ld.get(ps).dy < 0 as ::core::ffi::c_int {
                 p1 ^= 1 as ::core::ffi::c_int;
@@ -324,8 +324,8 @@ pub unsafe extern "C" fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -
         || g.p_maputl.trace.dx < -FRACUNIT * 16 as ::core::ffi::c_int
         || g.p_maputl.trace.dy < -FRACUNIT * 16 as ::core::ffi::c_int
     {
-        s1 = P_PointOnDivlineSide((*ld.get(&g.p_setup).v1.ptr(&g.p_setup)).x, (*ld.get(&g.p_setup).v1.ptr(&g.p_setup)).y, g.p_maputl.trace);
-        s2 = P_PointOnDivlineSide((*ld.get(&g.p_setup).v2.ptr(&g.p_setup)).x, (*ld.get(&g.p_setup).v2.ptr(&g.p_setup)).y, g.p_maputl.trace);
+        s1 = P_PointOnDivlineSide(ld.get(&g.p_setup).v1.get(&g.p_setup).x, ld.get(&g.p_setup).v1.get(&g.p_setup).y, g.p_maputl.trace);
+        s2 = P_PointOnDivlineSide(ld.get(&g.p_setup).v2.get(&g.p_setup).x, ld.get(&g.p_setup).v2.get(&g.p_setup).y, g.p_maputl.trace);
     } else {
         s1 = { let __a0 = g.p_maputl.trace.x; let __a1 = g.p_maputl.trace.y; P_PointOnLineSide(&g.p_setup, __a0, __a1, ld) };
         s2 = { let __a0 = g.p_maputl.trace.x + g.p_maputl.trace.dx; let __a1 = g.p_maputl.trace.y + g.p_maputl.trace.dy; P_PointOnLineSide(&g.p_setup, __a0, __a1, ld) };
