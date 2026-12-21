@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::p_mobj::{P_MobjThinker};
 use crate::src::game::{GameState};
-unsafe extern "C" fn mix(g: &mut GameState, mut v: uint32_t) {
+fn mix(g: &mut GameState, mut v: uint32_t) {
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     while i < 4 as ::core::ffi::c_int {
         g.oracle_state.h ^= (v >> 8 as ::core::ffi::c_int * i & 0xff as uint32_t) as uint64_t;

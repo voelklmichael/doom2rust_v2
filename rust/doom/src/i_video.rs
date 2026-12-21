@@ -134,8 +134,7 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
     crate::src::i_input::I_InitInput();
 }
 pub fn I_StartFrame() {}
-#[no_mangle]
-pub unsafe extern "C" fn I_StartTic(g: &mut GameState) {
+pub fn I_StartTic(g: &mut GameState) {
     I_GetEvent(g);
 }
 pub fn I_UpdateNoBlit() {}

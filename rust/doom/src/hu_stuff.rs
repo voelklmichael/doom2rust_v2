@@ -209,7 +209,7 @@ pub fn HU_dequeueChatChar(g: &mut GameState) -> ::core::ffi::c_char {
     return c;
 }
 #[no_mangle]
-pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -> boolean {
+pub unsafe extern "C" fn HU_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     let mut eatkey: boolean = false_0 as boolean;
     let mut c: ::core::ffi::c_uchar = 0;
     let mut i: ::core::ffi::c_int = 0;
@@ -221,25 +221,25 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
             as ::core::ffi::c_int as ::core::ffi::c_int;
         i += 1;
     }
-    if (*ev).data1 == KEY_RSHIFT {
+    if ev.data1 == KEY_RSHIFT {
         return false_0 as boolean;
-    } else if (*ev).data1 == KEY_RALT || (*ev).data1 == KEY_LALT {
-        g.hu_stuff.altdown = ((*ev).type_0 as ::core::ffi::c_uint
+    } else if ev.data1 == KEY_RALT || ev.data1 == KEY_LALT {
+        g.hu_stuff.altdown = (ev.type_0 as ::core::ffi::c_uint
             == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint)
             as ::core::ffi::c_int as boolean;
         return false_0 as boolean;
     }
-    if (*ev).type_0 as ::core::ffi::c_uint
+    if ev.type_0 as ::core::ffi::c_uint
         != ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         return false_0 as boolean;
     }
     if g.hu_stuff.chat_on == 0 {
-        if (*ev).data1 == g.m_controls.key_message_refresh {
+        if ev.data1 == g.m_controls.key_message_refresh {
             g.hu_stuff.message_on = true_0 as boolean;
             g.hu_stuff.message_counter = HU_MSGTIMEOUT;
             eatkey = true_0 as boolean;
-        } else if g.g_game.netgame != 0 && (*ev).data2 == g.m_controls.key_multi_msg {
+        } else if g.g_game.netgame != 0 && ev.data2 == g.m_controls.key_multi_msg {
             g.hu_stuff.chat_on = true_0 as boolean;
             eatkey = g.hu_stuff.chat_on;
             HUlib_resetIText(&mut g.hu_stuff.w_chat);
@@ -247,7 +247,7 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
         } else if g.g_game.netgame != 0 && numplayers > 2 as ::core::ffi::c_int {
             i = 0 as ::core::ffi::c_int;
             while i < MAXPLAYERS {
-                if (*ev).data2 == g.m_controls.key_multi_msgplayer[i as usize] {
+                if ev.data2 == g.m_controls.key_multi_msgplayer[i as usize] {
                     if g.g_game.playeringame[i as usize] != 0 && i != g.g_game.consoleplayer {
                         g.hu_stuff.chat_on = true_0 as boolean;
                         eatkey = g.hu_stuff.chat_on;
@@ -273,7 +273,7 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
             }
         }
     } else if g.hu_stuff.altdown != 0 {
-        c = ((*ev).data1 - '0' as i32) as ::core::ffi::c_uchar;
+        c = (ev.data1 - '0' as i32) as ::core::ffi::c_uchar;
         if c as ::core::ffi::c_int > 9 as ::core::ffi::c_int {
             return false_0 as boolean;
         }
@@ -288,7 +288,7 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
         (*g.hu_stuff.plr).message = Some(crate::src::cstr::intern(crate::src::cstr::trunc(m, 80)));
         eatkey = true_0 as boolean;
     } else {
-        c = (*ev).data2 as ::core::ffi::c_uchar;
+        c = ev.data2 as ::core::ffi::c_uchar;
         eatkey = HUlib_keyInIText(&mut g.hu_stuff.w_chat, c);
         if eatkey != 0 {
             HU_queueChatChar(g, c as ::core::ffi::c_char);

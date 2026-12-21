@@ -33,19 +33,14 @@ use crate::src::z_zone::{Z_Init, Z_Malloc};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn D_ProcessEvents(g: &mut GameState) {
-    let mut ev: *mut event_t = ::core::ptr::null_mut::<event_t>();
     if g.d_main.storedemo != 0 {
         return;
     }
-    loop {
-        ev = D_PopEvent(g);
-        if ev.is_null() {
-            break;
-        }
-        if M_Responder(g, ev) != 0 {
+    while let Some(ev) = D_PopEvent(g) {
+        if M_Responder(g, &ev) != 0 {
             continue;
         }
-        G_Responder(g, ev);
+        G_Responder(g, &ev);
     }
 }
 #[no_mangle]

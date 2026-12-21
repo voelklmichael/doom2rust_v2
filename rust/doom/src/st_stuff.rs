@@ -35,13 +35,13 @@ pub unsafe extern "C" fn ST_refreshBackground(g: &mut GameState) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -> boolean {
+pub unsafe extern "C" fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     let mut i: ::core::ffi::c_int = 0;
-    if (*ev).type_0 as ::core::ffi::c_uint == ev_keyup as ::core::ffi::c_int as ::core::ffi::c_uint
-        && (*ev).data1 as ::core::ffi::c_uint & 0xffff0000 as ::core::ffi::c_uint
+    if ev.type_0 as ::core::ffi::c_uint == ev_keyup as ::core::ffi::c_int as ::core::ffi::c_uint
+        && ev.data1 as ::core::ffi::c_uint & 0xffff0000 as ::core::ffi::c_uint
             == AM_MSGHEADER as ::core::ffi::c_uint
     {
-        match (*ev).data1 {
+        match ev.data1 {
             AM_MSGENTERED => {
                 g.st_stuff.st_gamestate = AutomapState;
                 g.st_stuff.st_firsttime = true_0 as boolean;
@@ -51,11 +51,11 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
             }
             _ => {}
         }
-    } else if (*ev).type_0 as ::core::ffi::c_uint
+    } else if ev.type_0 as ::core::ffi::c_uint
         == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         if g.g_game.netgame == 0 && g.g_game.gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int {
-            if cht_CheckCheat(&mut g.st_stuff.cheat_god, (*ev).data2 as ::core::ffi::c_char) != 0 {
+            if cht_CheckCheat(&mut g.st_stuff.cheat_god, ev.data2 as ::core::ffi::c_char) != 0 {
                 (*g.st_stuff.plyr).cheats ^= CF_GODMODE as ::core::ffi::c_int;
                 if (*g.st_stuff.plyr).cheats & CF_GODMODE as ::core::ffi::c_int != 0 {
                     if !(*g.st_stuff.plyr).mo.is_null() {
@@ -66,7 +66,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                 } else {
                     (*g.st_stuff.plyr).message = Some("Degreelessness Mode Off");
                 }
-            } else if cht_CheckCheat(&mut g.st_stuff.cheat_ammonokey, (*ev).data2 as ::core::ffi::c_char)
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_ammonokey, ev.data2 as ::core::ffi::c_char)
                 != 0
             {
                 (*g.st_stuff.plyr).armorpoints = deh_idfa_armor;
@@ -82,7 +82,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                     i += 1;
                 }
                 (*g.st_stuff.plyr).message = Some("Ammo (no keys) Added");
-            } else if cht_CheckCheat(&mut g.st_stuff.cheat_ammo, (*ev).data2 as ::core::ffi::c_char) != 0 {
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_ammo, ev.data2 as ::core::ffi::c_char) != 0 {
                 (*g.st_stuff.plyr).armorpoints = deh_idkfa_armor;
                 (*g.st_stuff.plyr).armortype = deh_idkfa_armor_class;
                 i = 0 as ::core::ffi::c_int;
@@ -101,7 +101,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                     i += 1;
                 }
                 (*g.st_stuff.plyr).message = Some("Very Happy Ammo Added");
-            } else if cht_CheckCheat(&mut g.st_stuff.cheat_mus, (*ev).data2 as ::core::ffi::c_char) != 0 {
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_mus, ev.data2 as ::core::ffi::c_char) != 0 {
                 let mut buf: [u8; 3] = [0; 3];
                 let mut musnum: ::core::ffi::c_int = 0;
                 (*g.st_stuff.plyr).message = Some("Music Change");
@@ -159,7 +159,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                     g.doomstat.gamemission as ::core::ffi::c_uint
                 })
             }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
-                && cht_CheckCheat(&mut g.st_stuff.cheat_noclip, (*ev).data2 as ::core::ffi::c_char) != 0
+                && cht_CheckCheat(&mut g.st_stuff.cheat_noclip, ev.data2 as ::core::ffi::c_char) != 0
                 || (if g.doomstat.gamemission as ::core::ffi::c_uint
                     == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
                 {
@@ -174,7 +174,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                     })
                 }) != doom as ::core::ffi::c_int as ::core::ffi::c_uint
                     && cht_CheckCheat(&mut g.st_stuff.cheat_commercial_noclip,
-                        (*ev).data2 as ::core::ffi::c_char,
+                        ev.data2 as ::core::ffi::c_char,
                     ) != 0
             {
                 (*g.st_stuff.plyr).cheats ^= CF_NOCLIP as ::core::ffi::c_int;
@@ -187,7 +187,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
             i = 0 as ::core::ffi::c_int;
             while i < 6 as ::core::ffi::c_int {
                 if cht_CheckCheat(&mut g.st_stuff.cheat_powerup[i as usize],
-                    (*ev).data2 as ::core::ffi::c_char,
+                    ev.data2 as ::core::ffi::c_char,
                 ) != 0
                 {
                     if (*g.st_stuff.plyr).powers[i as usize] == 0 {
@@ -202,24 +202,24 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                 i += 1;
             }
             if cht_CheckCheat(&mut g.st_stuff.cheat_powerup[6 as ::core::ffi::c_int as usize],
-                (*ev).data2 as ::core::ffi::c_char,
+                ev.data2 as ::core::ffi::c_char,
             ) != 0
             {
                 (*g.st_stuff.plyr).message = Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp");
-            } else if cht_CheckCheat(&mut g.st_stuff.cheat_choppers, (*ev).data2 as ::core::ffi::c_char)
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_choppers, ev.data2 as ::core::ffi::c_char)
                 != 0
             {
                 (*g.st_stuff.plyr).weaponowned[wp_chainsaw as ::core::ffi::c_int as usize] = true_0 as boolean;
                 (*g.st_stuff.plyr).powers[pw_invulnerability as ::core::ffi::c_int as usize] = true_0;
                 (*g.st_stuff.plyr).message = Some("... doesn't suck - GM");
-            } else if cht_CheckCheat(&mut g.st_stuff.cheat_mypos, (*ev).data2 as ::core::ffi::c_char) != 0
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_mypos, ev.data2 as ::core::ffi::c_char) != 0
             {
                 let buf_0 = ::std::format!("ang=0x{:x};x,y=(0x{:x},0x{:x})", (*g.g_game.players[g.g_game.consoleplayer as usize].mo).angle, (*g.g_game.players[g.g_game.consoleplayer as usize].mo).x, (*g.g_game.players[g.g_game.consoleplayer as usize].mo).y);
                 (*g.st_stuff.plyr).message = Some(crate::src::cstr::intern(&buf_0));
             }
         }
         if g.g_game.netgame == 0
-            && cht_CheckCheat(&mut g.st_stuff.cheat_clev, (*ev).data2 as ::core::ffi::c_char) != 0
+            && cht_CheckCheat(&mut g.st_stuff.cheat_clev, ev.data2 as ::core::ffi::c_char) != 0
         {
             let mut buf_1: [u8; 3] = [0; 3];
             let mut epsd: ::core::ffi::c_int = 0;
