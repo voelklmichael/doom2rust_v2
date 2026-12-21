@@ -6,25 +6,25 @@ use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::GameState;
 impl color {
-    pub fn b(&self) -> uint32_t {
+    pub unsafe fn b(&self) -> uint32_t {
         self.b_g_r_a[0] as uint32_t
     }
-    pub fn g(&self) -> uint32_t {
+    pub unsafe fn g(&self) -> uint32_t {
         self.b_g_r_a[1] as uint32_t
     }
-    pub fn r(&self) -> uint32_t {
+    pub unsafe fn r(&self) -> uint32_t {
         self.b_g_r_a[2] as uint32_t
     }
-    pub fn set_b(&mut self, v: uint32_t) {
+    pub unsafe fn set_b(&mut self, v: uint32_t) {
         self.b_g_r_a[0] = v as u8;
     }
-    pub fn set_g(&mut self, v: uint32_t) {
+    pub unsafe fn set_g(&mut self, v: uint32_t) {
         self.b_g_r_a[1] = v as u8;
     }
-    pub fn set_r(&mut self, v: uint32_t) {
+    pub unsafe fn set_r(&mut self, v: uint32_t) {
         self.b_g_r_a[2] = v as u8;
     }
-    pub fn set_a(&mut self, v: uint32_t) {
+    pub unsafe fn set_a(&mut self, v: uint32_t) {
         self.b_g_r_a[3] = v as u8;
     }
 }
@@ -123,19 +123,18 @@ pub unsafe fn I_InitGraphics(g: &mut GameState) {
         }
         ::std::print!("I_InitGraphics: Auto-scaling factor: {}\n", g.i_video.fb_scaling);
     }
-    g.i_video.I_VideoBuffer = Z_Malloc(g, 
-        SCREENWIDTH * SCREENHEIGHT,
-        PU_STATIC as ::core::ffi::c_int,
-        NULL,
-    ) as *mut byte;
+    g.i_video.video = vec![0u8; (SCREENWIDTH * SCREENHEIGHT) as usize];
+    // legacy raw view of the same buffer for code that has not been converted yet
+    // (the Vec is never resized, so the pointer stays valid)
+    g.i_video.I_VideoBuffer = g.i_video.video.as_mut_ptr();
     g.i_video.screenvisible = true_0 as boolean;
     crate::src::i_input::I_InitInput();
 }
-pub fn I_StartFrame() {}
-pub fn I_StartTic(g: &mut GameState) {
+pub unsafe fn I_StartFrame() {}
+pub unsafe fn I_StartTic(g: &mut GameState) {
     I_GetEvent(g);
 }
-pub fn I_UpdateNoBlit() {}
+pub unsafe fn I_UpdateNoBlit() {}
 pub unsafe fn I_FinishUpdate(g: &mut GameState) {
     let mut y: ::core::ffi::c_int = 0;
     let mut x_offset: ::core::ffi::c_int = 0;
@@ -272,6 +271,7 @@ pub struct IVideoState {
     pub fb_scaling: ::core::ffi::c_int,
     pub usemouse: ::core::ffi::c_int,
     pub colors: [color; 256],
+    pub video: Vec<u8>,
     pub I_VideoBuffer: *mut byte,
     pub screensaver_mode: boolean,
     pub screenvisible: boolean,
@@ -309,6 +309,7 @@ impl IVideoState {
             fb_scaling: 1 as ::core::ffi::c_int,
             usemouse: 0 as ::core::ffi::c_int,
             colors: [color { b_g_r_a: [0; 4] }; 256],
+            video: Vec::new(),
             I_VideoBuffer: ::core::ptr::null::<byte>() as *mut byte,
             screensaver_mode: false_0 as boolean,
             screenvisible: 0,

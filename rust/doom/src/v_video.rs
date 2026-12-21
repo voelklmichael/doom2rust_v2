@@ -6,8 +6,7 @@ use crate::src::m_misc::{M_FileExists, M_WriteFile};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn V_MarkRect(g: &mut GameState, 
+pub unsafe fn V_MarkRect(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut width: ::core::ffi::c_int,
@@ -26,8 +25,7 @@ pub unsafe extern "C" fn V_MarkRect(g: &mut GameState,
         );
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_CopyRect(g: &mut GameState, 
+pub unsafe fn V_CopyRect(g: &mut GameState, 
     mut srcx: ::core::ffi::c_int,
     mut srcy: ::core::ffi::c_int,
     mut source: *mut byte,
@@ -63,8 +61,7 @@ pub unsafe extern "C" fn V_CopyRect(g: &mut GameState,
         height -= 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_DrawPatch(g: &mut GameState, 
+pub unsafe fn V_DrawPatch(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut patch: *mut patch_t,
@@ -129,8 +126,7 @@ pub unsafe extern "C" fn V_DrawPatch(g: &mut GameState,
         desttop = desttop.offset(1);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_DrawPatchFlipped(g: &mut GameState, 
+pub unsafe fn V_DrawPatchFlipped(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut patch: *mut patch_t,
@@ -196,16 +192,14 @@ pub unsafe extern "C" fn V_DrawPatchFlipped(g: &mut GameState,
         desttop = desttop.offset(1);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_DrawPatchDirect(g: &mut GameState, 
+pub unsafe fn V_DrawPatchDirect(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut patch: *mut patch_t,
 ) {
     V_DrawPatch(g, x, y, patch);
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_DrawTLPatch(g: &mut GameState, 
+pub unsafe fn V_DrawTLPatch(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut patch: *mut patch_t,
@@ -262,8 +256,7 @@ pub unsafe extern "C" fn V_DrawTLPatch(g: &mut GameState,
         desttop = desttop.offset(1);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_DrawAltTLPatch(g: &mut GameState, 
+pub unsafe fn V_DrawAltTLPatch(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut patch: *mut patch_t,
@@ -320,8 +313,7 @@ pub unsafe extern "C" fn V_DrawAltTLPatch(g: &mut GameState,
         desttop = desttop.offset(1);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_DrawShadowedPatch(g: &mut GameState, 
+pub unsafe fn V_DrawShadowedPatch(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut patch: *mut patch_t,
@@ -387,8 +379,7 @@ pub unsafe extern "C" fn V_DrawShadowedPatch(g: &mut GameState,
         desttop2 = desttop2.offset(1);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_DrawBlock(g: &mut GameState, 
+pub unsafe fn V_DrawBlock(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut width: ::core::ffi::c_int,
@@ -418,8 +409,7 @@ pub unsafe extern "C" fn V_DrawBlock(g: &mut GameState,
         dest = dest.offset(SCREENWIDTH as isize);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_DrawFilledBox(g: &mut GameState, 
+pub unsafe fn V_DrawFilledBox(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut w: ::core::ffi::c_int,
@@ -447,8 +437,7 @@ pub unsafe extern "C" fn V_DrawFilledBox(g: &mut GameState,
         y1 += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_DrawHorizLine(g: &mut GameState, 
+pub unsafe fn V_DrawHorizLine(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut w: ::core::ffi::c_int,
@@ -467,8 +456,7 @@ pub unsafe extern "C" fn V_DrawHorizLine(g: &mut GameState,
         x1 += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_DrawVertLine(g: &mut GameState, 
+pub unsafe fn V_DrawVertLine(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut h: ::core::ffi::c_int,
@@ -486,8 +474,7 @@ pub unsafe extern "C" fn V_DrawVertLine(g: &mut GameState,
         y1 += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_DrawBox(g: &mut GameState, 
+pub unsafe fn V_DrawBox(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
     mut w: ::core::ffi::c_int,
@@ -499,14 +486,13 @@ pub unsafe extern "C" fn V_DrawBox(g: &mut GameState,
     V_DrawVertLine(g, x, y, h, c);
     V_DrawVertLine(g, x + w - 1 as ::core::ffi::c_int, y, h, c);
 }
-pub fn V_Init() {}
-pub fn V_UseBuffer(g: &mut GameState, mut buffer: *mut byte) {
+pub unsafe fn V_Init() {}
+pub unsafe fn V_UseBuffer(g: &mut GameState, mut buffer: *mut byte) {
     g.v_video.dest_screen = buffer;
 }
-pub fn V_RestoreBuffer(g: &mut GameState) {
+pub unsafe fn V_RestoreBuffer(g: &mut GameState) {
     g.v_video.dest_screen = g.i_video.I_VideoBuffer;
 }
-#[no_mangle]
 pub unsafe fn WritePCXfile(g: &mut GameState, 
     filename: &str,
     mut data: *mut byte,
@@ -598,8 +584,7 @@ pub unsafe fn V_ScreenShot(g: &mut GameState) {
         W_CacheLumpName(g, "PLAYPAL", PU_CACHE as ::core::ffi::c_int) as *mut byte,
     );
 }
-#[no_mangle]
-pub unsafe extern "C" fn V_DrawMouseSpeedBox(g: &mut GameState, mut speed: ::core::ffi::c_int) {
+pub unsafe fn V_DrawMouseSpeedBox(g: &mut GameState, mut speed: ::core::ffi::c_int) {
     let mut bgcolor: ::core::ffi::c_int = 0;
     let mut bordercolor: ::core::ffi::c_int = 0;
     let mut red: ::core::ffi::c_int = 0;

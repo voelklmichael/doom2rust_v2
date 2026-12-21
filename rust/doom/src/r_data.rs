@@ -1,6 +1,7 @@
 use crate::types::*;
 use crate::src::i_system::{I_ConsoleStdout, I_Error};
-use crate::src::w_wad::{W_CheckNumForName, W_GetNumForName, W_LumpData, W_CacheLumpNum, W_LumpLength, lumpname_matches, name_key};
+use crate::src::w_wad::{W_CheckNumForName, W_GetNumForName, W_LumpData, lumpname_matches, name_key};
+use crate::src::r_draw::Src;
 use crate::src::game::{GameState};
 
 /// Little-endian reads from a lump; bytes past the end read as 0 (vanilla read past the lump).
@@ -142,25 +143,21 @@ pub fn R_GenerateLookup(g: &mut GameState, texnum: ::core::ffi::c_int) {
     g.r_data.texturecompositesize[tn] = compositesize;
 }
 
-/// Pointer to column `col` of texture `tex`; the end of the memory holding it is stored in
-/// `g.r_data.getcolumn_end`. The pointer stays valid for the lifetime of the program (lump
-/// store / composite buffers are never freed or reallocated once created).
-pub unsafe fn R_GetColumn(g: &mut GameState, tex: ::core::ffi::c_int, col: ::core::ffi::c_int) -> *mut byte {
+/// Source and offset of column `col` of texture `tex` (the column's first byte, past the
+/// post header for patch based columns). Out-of-range reads of the source read as 0.
+pub fn R_GetColumn(g: &mut GameState, tex: ::core::ffi::c_int, col: ::core::ffi::c_int) -> (Src, usize) {
     let t = tex as usize;
     let col = (col & g.r_data.texturewidthmask[t]) as usize;
     let lump = g.r_data.texturecolumnlump[t][col] as ::core::ffi::c_int;
     let ofs = g.r_data.texturecolumnofs[t][col] as usize;
     if lump > 0 {
-        let lumpdata = W_CacheLumpNum(g, lump, 0) as *mut byte;
-        g.r_data.getcolumn_end = lumpdata.add(W_LumpLength(g, lump as ::core::ffi::c_uint) as usize);
-        return lumpdata.add(ofs);
+        W_LumpData(g, lump as ::core::ffi::c_uint);
+        return (Src::Lump(lump as usize), ofs);
     }
     if g.r_data.texturecomposite[t].is_empty() && g.r_data.texturecompositesize[t] > 0 {
         R_GenerateComposite(g, tex);
     }
-    let base = g.r_data.texturecomposite[t].as_mut_ptr();
-    g.r_data.getcolumn_end = base.add(g.r_data.texturecompositesize[t] as usize);
-    base.add(ofs)
+    (Src::Composite(t), ofs)
 }
 
 pub fn R_InitTextures(g: &mut GameState) {
@@ -284,7 +281,7 @@ pub fn R_InitSpriteLumps(g: &mut GameState) {
 
 pub fn R_InitColormaps(g: &mut GameState) {
     let lump = W_GetNumForName(g, "COLORMAP");
-    g.r_data.colormaps = W_CacheLumpNum(g, lump, 0) as *mut lighttable_t;
+    g.r_data.colormaps = W_LumpData(g, lump as ::core::ffi::c_uint).to_vec();
 }
 
 pub fn R_InitData(g: &mut GameState) {
@@ -342,14 +339,13 @@ pub struct RDataState {
     pub texturecompositesize: Vec<::core::ffi::c_int>,
     pub texturecolumnlump: Vec<Vec<i16>>,
     pub texturecolumnofs: Vec<Vec<u16>>,
-    pub getcolumn_end: *mut byte,
     pub texturecomposite: Vec<Vec<u8>>,
     pub flattranslation: Vec<::core::ffi::c_int>,
     pub texturetranslation: Vec<::core::ffi::c_int>,
     pub spritewidth: Vec<fixed_t>,
     pub spriteoffset: Vec<fixed_t>,
     pub spritetopoffset: Vec<fixed_t>,
-    pub colormaps: *mut lighttable_t,
+    pub colormaps: Vec<u8>,
 }
 impl RDataState {
     pub const fn new() -> Self {
@@ -368,14 +364,13 @@ impl RDataState {
             texturecompositesize: Vec::new(),
             texturecolumnlump: Vec::new(),
             texturecolumnofs: Vec::new(),
-            getcolumn_end: ::core::ptr::null_mut(),
             texturecomposite: Vec::new(),
             flattranslation: Vec::new(),
             texturetranslation: Vec::new(),
             spritewidth: Vec::new(),
             spriteoffset: Vec::new(),
             spritetopoffset: Vec::new(),
-            colormaps: ::core::ptr::null_mut(),
+            colormaps: Vec::new(),
         }
     }
 }

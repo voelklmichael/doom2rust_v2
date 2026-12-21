@@ -2884,7 +2884,7 @@ pub struct vissprite_s {
     pub xiscale: fixed_t,
     pub texturemid: fixed_t,
     pub patch: ::core::ffi::c_int,
-    pub colormap: *mut lighttable_t,
+    pub colormap: usize,
     pub mobjflags: ::core::ffi::c_int,
 }
 pub type vissprite_t = vissprite_s;
