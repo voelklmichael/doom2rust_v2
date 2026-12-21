@@ -94,11 +94,13 @@ fn saveg_write_pad(g: &mut GameState) {
         i += 1;
     }
 }
-fn saveg_readp(g: &mut GameState) -> *mut ::core::ffi::c_void {
-    return saveg_read32(g) as intptr_t as *mut ::core::ffi::c_void;
+/// Pointer-sized fields of the vanilla savegame format. They are ignored on load; on save they hold
+/// the (stable) handle value of the referenced object instead of a memory address (0 = none).
+fn saveg_readp(g: &mut GameState) -> ::core::ffi::c_int {
+    saveg_read32(g)
 }
-fn saveg_writep(g: &mut GameState, mut p: *mut ::core::ffi::c_void) {
-    saveg_write32(g, p as intptr_t as ::core::ffi::c_int);
+fn saveg_writep(g: &mut GameState, p: ::core::ffi::c_int) {
+    saveg_write32(g, p);
 }
 unsafe fn saveg_read_mapthing_t(g: &mut GameState, str: &mut mapthing_t) {
     str.x = saveg_read16(g);
@@ -119,12 +121,12 @@ unsafe fn saveg_write_mapthing_t(g: &mut GameState, str: &mapthing_t) {
 fn saveg_read_special_hdr(g: &mut GameState) -> bool {
     saveg_readp(g);
     saveg_readp(g);
-    !saveg_readp(g).is_null()
+    saveg_readp(g) != 0
 }
 fn saveg_write_special_hdr(g: &mut GameState, think: usize, running: bool) {
-    saveg_writep(g, ::core::ptr::null_mut());
-    saveg_writep(g, ::core::ptr::null_mut());
-    saveg_writep(g, if running { think as *mut ::core::ffi::c_void } else { ::core::ptr::null_mut() });
+    saveg_writep(g, 0);
+    saveg_writep(g, 0);
+    saveg_writep(g, if running { think as ::core::ffi::c_int } else { 0 });
 }
 unsafe fn saveg_read_mobj_t(g: &mut GameState, str: &mut mobj_t) {
     let mut pl: ::core::ffi::c_int = 0;
@@ -179,18 +181,18 @@ unsafe fn saveg_read_mobj_t(g: &mut GameState, str: &mut mobj_t) {
     str.tracer = MobjRef::NONE;
 }
 unsafe fn saveg_write_mobj_t(g: &mut GameState, str: &mobj_t) {
-    saveg_write_special_hdr(g, P_MobjThinker as usize, true);
+    saveg_write_special_hdr(g, 1, true);
     saveg_write32(g, str.x as ::core::ffi::c_int);
     saveg_write32(g, str.y as ::core::ffi::c_int);
     saveg_write32(g, str.z as ::core::ffi::c_int);
-    saveg_writep(g, str.snext.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
-    saveg_writep(g, str.sprev.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
+    saveg_writep(g, str.snext.0 as ::core::ffi::c_int);
+    saveg_writep(g, str.sprev.0 as ::core::ffi::c_int);
     saveg_write32(g, str.angle as ::core::ffi::c_int);
     saveg_write32(g, str.sprite as ::core::ffi::c_int);
     saveg_write32(g, str.frame);
-    saveg_writep(g, str.bnext.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
-    saveg_writep(g, str.bprev.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
-    saveg_writep(g, str.subsector.ptr(&g.p_setup) as *mut ::core::ffi::c_void);
+    saveg_writep(g, str.bnext.0 as ::core::ffi::c_int);
+    saveg_writep(g, str.bprev.0 as ::core::ffi::c_int);
+    saveg_writep(g, str.subsector.0 as ::core::ffi::c_int);
     saveg_write32(g, str.floorz as ::core::ffi::c_int);
     saveg_write32(g, str.ceilingz as ::core::ffi::c_int);
     saveg_write32(g, str.radius as ::core::ffi::c_int);
@@ -200,7 +202,7 @@ unsafe fn saveg_write_mobj_t(g: &mut GameState, str: &mobj_t) {
     saveg_write32(g, str.momz as ::core::ffi::c_int);
     saveg_write32(g, str.validcount);
     saveg_write32(g, str.type_0 as ::core::ffi::c_int);
-    saveg_writep(g, str.info.ptr(&g.info) as *mut ::core::ffi::c_void);
+    saveg_writep(g, str.info.0 as ::core::ffi::c_int);
     saveg_write32(g, str.tics);
     { let __a0 = str.state.ptr(&g.info).offset_from(&raw mut g.info.states as *mut state_t) as ::core::ffi::c_long
             as ::core::ffi::c_int; saveg_write32(g, __a0); };
@@ -208,7 +210,7 @@ unsafe fn saveg_write_mobj_t(g: &mut GameState, str: &mobj_t) {
     saveg_write32(g, str.health);
     saveg_write32(g, str.movedir);
     saveg_write32(g, str.movecount);
-    saveg_writep(g, g.p_tick.mobj_ptr(str.target) as *mut ::core::ffi::c_void);
+    saveg_writep(g, str.target.0 as ::core::ffi::c_int);
     saveg_write32(g, str.reactiontime);
     saveg_write32(g, str.threshold);
     if !str.player.is_none() {
@@ -219,7 +221,7 @@ unsafe fn saveg_write_mobj_t(g: &mut GameState, str: &mobj_t) {
     }
     saveg_write32(g, str.lastlook);
     saveg_write_mapthing_t(g, &str.spawnpoint);
-    saveg_writep(g, g.p_tick.mobj_ptr(str.tracer) as *mut ::core::ffi::c_void);
+    saveg_writep(g, str.tracer.0 as ::core::ffi::c_int);
 }
 unsafe fn saveg_read_ticcmd_t(g: &mut GameState, str: &mut ticcmd_t) {
     str.forwardmove = saveg_read8(g) as ::core::ffi::c_schar;
@@ -331,7 +333,7 @@ unsafe fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
 }
 unsafe fn saveg_write_player_t(g: &mut GameState, str: &player_t) {
     let mut i: ::core::ffi::c_int = 0;
-    saveg_writep(g, str.mo.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
+    saveg_writep(g, str.mo.0 as ::core::ffi::c_int);
     saveg_write32(g, str.playerstate as ::core::ffi::c_int);
     saveg_write_ticcmd_t(g, &str.cmd);
     saveg_write32(g, str.viewz as ::core::ffi::c_int);
@@ -381,10 +383,10 @@ unsafe fn saveg_write_player_t(g: &mut GameState, str: &player_t) {
     saveg_write32(g, str.killcount);
     saveg_write32(g, str.itemcount);
     saveg_write32(g, str.secretcount);
-    saveg_writep(g, ::core::ptr::null_mut::<::core::ffi::c_void>());
+    saveg_writep(g, 0);
     saveg_write32(g, str.damagecount);
     saveg_write32(g, str.bonuscount);
-    saveg_writep(g, str.attacker.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
+    saveg_writep(g, str.attacker.0 as ::core::ffi::c_int);
     saveg_write32(g, str.extralight);
     saveg_write32(g, str.fixedcolormap);
     saveg_write32(g, str.colormap);
@@ -818,49 +820,49 @@ pub unsafe extern "C" fn P_ArchiveSpecials(g: &mut GameState) {
                 let p: *mut ceiling_t = &mut **c;
                 saveg_write8(g, tc_ceiling as ::core::ffi::c_int as byte);
                 saveg_write_pad(g);
-                saveg_write_special_hdr(g, T_MoveCeiling as usize, running);
+                saveg_write_special_hdr(g, 2, running);
                 { let __t = *p; saveg_write_ceiling_t(g, &__t); }
             }
             Thinker::Door(d) if running => {
                 let p: *mut vldoor_t = &mut **d;
                 saveg_write8(g, tc_door as ::core::ffi::c_int as byte);
                 saveg_write_pad(g);
-                saveg_write_special_hdr(g, T_VerticalDoor as usize, true);
+                saveg_write_special_hdr(g, 3, true);
                 { let __t = *p; saveg_write_vldoor_t(g, &__t); }
             }
             Thinker::Floor(f) if running => {
                 let p: *mut floormove_t = &mut **f;
                 saveg_write8(g, tc_floor as ::core::ffi::c_int as byte);
                 saveg_write_pad(g);
-                saveg_write_special_hdr(g, T_MoveFloor as usize, true);
+                saveg_write_special_hdr(g, 4, true);
                 { let __t = *p; saveg_write_floormove_t(g, &__t); }
             }
             Thinker::Plat(pl) if running => {
                 let p: *mut plat_t = &mut **pl;
                 saveg_write8(g, tc_plat as ::core::ffi::c_int as byte);
                 saveg_write_pad(g);
-                saveg_write_special_hdr(g, T_PlatRaise as usize, true);
+                saveg_write_special_hdr(g, 5, true);
                 { let __t = *p; saveg_write_plat_t(g, &__t); }
             }
             Thinker::LightFlash(l) if running => {
                 let p: *mut lightflash_t = &mut **l;
                 saveg_write8(g, tc_flash as ::core::ffi::c_int as byte);
                 saveg_write_pad(g);
-                saveg_write_special_hdr(g, T_LightFlash as usize, true);
+                saveg_write_special_hdr(g, 6, true);
                 { let __t = *p; saveg_write_lightflash_t(g, &__t); }
             }
             Thinker::Strobe(l) if running => {
                 let p: *mut strobe_t = &mut **l;
                 saveg_write8(g, tc_strobe as ::core::ffi::c_int as byte);
                 saveg_write_pad(g);
-                saveg_write_special_hdr(g, T_StrobeFlash as usize, true);
+                saveg_write_special_hdr(g, 7, true);
                 { let __t = *p; saveg_write_strobe_t(g, &__t); }
             }
             Thinker::Glow(l) if running => {
                 let p: *mut glow_t = &mut **l;
                 saveg_write8(g, tc_glow as ::core::ffi::c_int as byte);
                 saveg_write_pad(g);
-                saveg_write_special_hdr(g, T_Glow as usize, true);
+                saveg_write_special_hdr(g, 8, true);
                 { let __t = *p; saveg_write_glow_t(g, &__t); }
             }
             // Mobjs are archived separately; fire flickers are not archived (vanilla).
