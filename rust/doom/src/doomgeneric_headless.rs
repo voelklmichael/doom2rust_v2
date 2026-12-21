@@ -7,7 +7,7 @@ use crate::src::game::GameState;
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 0x7f as ::core::ffi::c_int;
 pub fn DG_Init() {}
-unsafe extern "C" fn hash_screen(g: &mut GameState) -> uint64_t {
+fn hash_screen(g: &mut GameState) -> uint64_t {
     let mut h: uint64_t = 1469598103934665603 as uint64_t;
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     while i < DOOMGENERIC_RESX * DOOMGENERIC_RESY {
@@ -148,7 +148,7 @@ pub unsafe extern "C" fn DG_GetKey(g: &mut GameState,
     return 1 as ::core::ffi::c_int;
 }
 pub fn DG_SetWindowTitle(_title: &str) {}
-unsafe fn dump_screen(g: &mut GameState, path: &::std::path::Path) {
+fn dump_screen(g: &mut GameState, path: &::std::path::Path) {
     use ::std::io::Write;
     let mut out: Vec<u8> = ::std::format!("P6\n{} {}\n255\n", DOOMGENERIC_RESX, DOOMGENERIC_RESY).into_bytes();
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;

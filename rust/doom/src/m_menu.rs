@@ -399,8 +399,7 @@ fn SaveDef() -> menu_t {
         lastOn: 0 as ::core::ffi::c_short,
     }
 }
-#[no_mangle]
-pub unsafe fn M_ReadSaveStrings(g: &mut GameState) {
+pub fn M_ReadSaveStrings(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     while i < load_end as ::core::ffi::c_int {
         let name = P_SaveGameFile(g, i);
@@ -916,7 +915,7 @@ pub unsafe extern "C" fn M_QuitResponse(g: &mut GameState, mut key: ::core::ffi:
     }
     I_Quit(g);
 }
-unsafe fn M_SelectEndMessage(g: &mut GameState) -> &'static str {
+fn M_SelectEndMessage(g: &mut GameState) -> &'static str {
     let endmsg: &[&'static str; 8];
     if (if g.doomstat.gamemission as ::core::ffi::c_uint
         == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -1467,8 +1466,7 @@ pub unsafe extern "C" fn M_Responder(g: &mut GameState, mut ev: *mut event_t) ->
     }
     return false_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn M_StartControlPanel(g: &mut GameState) {
+pub fn M_StartControlPanel(g: &mut GameState) {
     if g.m_menu.menuactive != 0 {
         return;
     }
@@ -1535,8 +1533,7 @@ pub unsafe extern "C" fn M_Drawer(g: &mut GameState) {
 pub fn M_ClearMenus(g: &mut GameState) {
     g.m_menu.menuactive = 0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn M_SetupNextMenu(g: &mut GameState, menudef: usize) {
+pub fn M_SetupNextMenu(g: &mut GameState, menudef: usize) {
     g.m_menu.currentMenu = menudef;
     g.m_menu.itemOn = g.m_menu.menus[g.m_menu.currentMenu].lastOn;
 }
@@ -1549,8 +1546,7 @@ pub unsafe extern "C" fn M_Ticker(g: &mut GameState) {
         g.m_menu.skullAnimCounter = 8 as ::core::ffi::c_short;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn M_Init(g: &mut GameState) {
+pub fn M_Init(g: &mut GameState) {
     g.m_menu.currentMenu = MENU_MAIN;
     g.m_menu.menuactive = 0 as boolean;
     g.m_menu.itemOn = g.m_menu.menus[g.m_menu.currentMenu].lastOn;

@@ -372,7 +372,7 @@ pub fn D_StartTitle(g: &mut GameState) {
     g.d_main.demosequence = -(1 as ::core::ffi::c_int);
     D_AdvanceDemo(g);
 }
-unsafe fn SetMissionForPackName(g: &mut GameState, pack_name: &str) {
+fn SetMissionForPackName(g: &mut GameState, pack_name: &str) {
     const PACKS: [(&str, GameMission_t); 3] = [("doom2", doom2), ("tnt", pack_tnt), ("plutonia", pack_plut)];
     for (name, mission) in PACKS {
         if pack_name.eq_ignore_ascii_case(name) {
@@ -488,7 +488,7 @@ static GAME_VERSIONS: [(&str, &str, GameVersion_t); 10] = [
     ("Chex Quest", "chex", exe_chex),
     ("", "", exe_doom_1_2),
 ];
-unsafe fn InitGameVersion(g: &mut GameState) {
+fn InitGameVersion(g: &mut GameState) {
     let p = M_CheckParmWithArgs(g, "-gameversion", 1);
     if p != 0 {
         let arg = g.m_argv.args[(p + 1) as usize].clone();
@@ -546,7 +546,7 @@ unsafe fn InitGameVersion(g: &mut GameState) {
         g.doomstat.gamemission = doom2;
     }
 }
-pub unsafe fn PrintGameVersion(g: &mut GameState) {
+pub fn PrintGameVersion(g: &mut GameState) {
     for (description, _, version) in GAME_VERSIONS.iter().take(9) {
         if *version == g.doomstat.gameversion {
             ::std::print!("Emulating the behavior of the '{}' executable.\n", description);
