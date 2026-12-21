@@ -1,3 +1,4 @@
+use crate::types::SpecialRef;
 use crate::types::MobjRef;
 use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel};
 use crate::src::i_system::{I_Error};
@@ -991,12 +992,12 @@ pub unsafe extern "C" fn P_SpawnSpecials(g: &mut GameState) {
     }
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
-        g.p_ceilng.activeceilings[i as usize] = ::core::ptr::null_mut::<ceiling_t>();
+        g.p_ceilng.activeceilings[i as usize] = SpecialRef::NONE;
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLATS {
-        g.p_plats.activeplats[i as usize] = ::core::ptr::null_mut::<plat_t>();
+        g.p_plats.activeplats[i as usize] = SpecialRef::NONE;
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;

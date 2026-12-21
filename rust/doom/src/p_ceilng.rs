@@ -210,8 +210,8 @@ pub unsafe extern "C" fn P_AddActiveCeiling(g: &mut GameState, mut c: *mut ceili
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
-        if g.p_ceilng.activeceilings[i as usize].is_null() {
-            g.p_ceilng.activeceilings[i as usize] = c;
+        if g.p_ceilng.activeceilings[i as usize].is_none() {
+            g.p_ceilng.activeceilings[i as usize] = g.p_tick.special_ref(c as *const ::core::ffi::c_void);
             return;
         }
         i += 1;
@@ -222,10 +222,10 @@ pub unsafe extern "C" fn P_RemoveActiveCeiling(g: &mut GameState, mut c: *mut ce
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
-        if g.p_ceilng.activeceilings[i as usize] == c {
-            (*(*g.p_ceilng.activeceilings[i as usize]).sector).specialdata = SpecialRef::NONE;
+        if g.p_ceilng.activeceilings[i as usize] == g.p_tick.special_ref(c as *const ::core::ffi::c_void) {
+            (*(*(g.p_tick.special_ptr(g.p_ceilng.activeceilings[i as usize]) as *mut ceiling_t)).sector).specialdata = SpecialRef::NONE;
             P_RemoveSpecial(g, c as *const ::core::ffi::c_void);
-            g.p_ceilng.activeceilings[i as usize] = ::core::ptr::null_mut::<ceiling_t>();
+            g.p_ceilng.activeceilings[i as usize] = SpecialRef::NONE;
             break;
         } else {
             i += 1;
@@ -237,12 +237,12 @@ pub unsafe extern "C" fn P_ActivateInStasisCeiling(g: &mut GameState, mut line: 
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
-        if !g.p_ceilng.activeceilings[i as usize].is_null()
-            && (*g.p_ceilng.activeceilings[i as usize]).tag == (*line).tag as ::core::ffi::c_int
-            && (*g.p_ceilng.activeceilings[i as usize]).direction == 0 as ::core::ffi::c_int
+        if !g.p_ceilng.activeceilings[i as usize].is_none()
+            && (*(g.p_tick.special_ptr(g.p_ceilng.activeceilings[i as usize]) as *mut ceiling_t)).tag == (*line).tag as ::core::ffi::c_int
+            && (*(g.p_tick.special_ptr(g.p_ceilng.activeceilings[i as usize]) as *mut ceiling_t)).direction == 0 as ::core::ffi::c_int
         {
-            (*g.p_ceilng.activeceilings[i as usize]).direction = (*g.p_ceilng.activeceilings[i as usize]).olddirection;
-            P_SetStasis(g, g.p_ceilng.activeceilings[i as usize] as *const ::core::ffi::c_void, false);
+            (*(g.p_tick.special_ptr(g.p_ceilng.activeceilings[i as usize]) as *mut ceiling_t)).direction = (*(g.p_tick.special_ptr(g.p_ceilng.activeceilings[i as usize]) as *mut ceiling_t)).olddirection;
+            P_SetStasis(g, (g.p_tick.special_ptr(g.p_ceilng.activeceilings[i as usize]) as *mut ceiling_t) as *const ::core::ffi::c_void, false);
         }
         i += 1;
     }
@@ -254,13 +254,13 @@ pub unsafe extern "C" fn EV_CeilingCrushStop(g: &mut GameState, mut line: *mut l
     rtn = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
-        if !g.p_ceilng.activeceilings[i as usize].is_null()
-            && (*g.p_ceilng.activeceilings[i as usize]).tag == (*line).tag as ::core::ffi::c_int
-            && (*g.p_ceilng.activeceilings[i as usize]).direction != 0 as ::core::ffi::c_int
+        if !g.p_ceilng.activeceilings[i as usize].is_none()
+            && (*(g.p_tick.special_ptr(g.p_ceilng.activeceilings[i as usize]) as *mut ceiling_t)).tag == (*line).tag as ::core::ffi::c_int
+            && (*(g.p_tick.special_ptr(g.p_ceilng.activeceilings[i as usize]) as *mut ceiling_t)).direction != 0 as ::core::ffi::c_int
         {
-            (*g.p_ceilng.activeceilings[i as usize]).olddirection = (*g.p_ceilng.activeceilings[i as usize]).direction;
-            P_SetStasis(g, g.p_ceilng.activeceilings[i as usize] as *const ::core::ffi::c_void, true);
-            (*g.p_ceilng.activeceilings[i as usize]).direction = 0 as ::core::ffi::c_int;
+            (*(g.p_tick.special_ptr(g.p_ceilng.activeceilings[i as usize]) as *mut ceiling_t)).olddirection = (*(g.p_tick.special_ptr(g.p_ceilng.activeceilings[i as usize]) as *mut ceiling_t)).direction;
+            P_SetStasis(g, (g.p_tick.special_ptr(g.p_ceilng.activeceilings[i as usize]) as *mut ceiling_t) as *const ::core::ffi::c_void, true);
+            (*(g.p_tick.special_ptr(g.p_ceilng.activeceilings[i as usize]) as *mut ceiling_t)).direction = 0 as ::core::ffi::c_int;
             rtn = 1 as ::core::ffi::c_int;
         }
         i += 1;
@@ -269,12 +269,12 @@ pub unsafe extern "C" fn EV_CeilingCrushStop(g: &mut GameState, mut line: *mut l
 }
 
 pub struct PCeilngState {
-    pub activeceilings: [*mut ceiling_t; 30],
+    pub activeceilings: [SpecialRef; 30],
 }
 impl PCeilngState {
     pub const fn new() -> Self {
         Self {
-            activeceilings: [::core::ptr::null::<ceiling_t>() as *mut ceiling_t; 30],
+            activeceilings: [SpecialRef::NONE; 30],
         }
     }
 }
