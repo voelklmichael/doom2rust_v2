@@ -222,12 +222,12 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
         }
     }
     if player.get(&g.g_game).cmd.buttons as i32 & BT_USE as i32 != 0 {
-        if player.get(&g.g_game).usedown == 0 {
+        if !player.get(&g.g_game).usedown {
             P_UseLines(g, player);
-            player.get_mut(&mut g.g_game).usedown = true_0;
+            player.get_mut(&mut g.g_game).usedown = true;
         }
     } else {
-        player.get_mut(&mut g.g_game).usedown = false_0;
+        player.get_mut(&mut g.g_game).usedown = false;
     }
     P_MovePsprites(g, player);
     if player.get(&g.g_game).powers[pw_strength as i32 as usize] != 0 {

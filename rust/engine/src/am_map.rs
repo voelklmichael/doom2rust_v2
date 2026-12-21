@@ -252,41 +252,41 @@ pub fn AM_maxOutWindowScale(g: &mut GameState) {
     AM_activateNewScale(g);
 }
 pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
-    let mut rc: i32;
+    let mut rc: bool;
     let key: i32;
-    rc = false_0;
+    rc = false;
     if !g.am_map.automapactive {
         if ev.type_0 == ev_keydown && ev.data1 == g.m_controls.key_map_toggle {
             AM_Start(g);
             g.g_game.viewactive = false;
-            rc = true_0;
+            rc = true;
         }
     } else if ev.type_0 == ev_keydown {
-        rc = true_0;
+        rc = true;
         key = ev.data1;
         if key == g.m_controls.key_map_east {
             if g.am_map.followplayer == 0 {
                 g.am_map.m_paninc.x = FixedMul((4 as fixed_t) << 16, g.am_map.scale_ftom);
             } else {
-                rc = false_0;
+                rc = false;
             }
         } else if key == g.m_controls.key_map_west {
             if g.am_map.followplayer == 0 {
                 g.am_map.m_paninc.x = -FixedMul((4 as fixed_t) << 16, g.am_map.scale_ftom);
             } else {
-                rc = false_0;
+                rc = false;
             }
         } else if key == g.m_controls.key_map_north {
             if g.am_map.followplayer == 0 {
                 g.am_map.m_paninc.y = FixedMul((4 as fixed_t) << 16, g.am_map.scale_ftom);
             } else {
-                rc = false_0;
+                rc = false;
             }
         } else if key == g.m_controls.key_map_south {
             if g.am_map.followplayer == 0 {
                 g.am_map.m_paninc.y = -FixedMul((4 as fixed_t) << 16, g.am_map.scale_ftom);
             } else {
-                rc = false_0;
+                rc = false;
             }
         } else if key == g.m_controls.key_map_zoomout {
             g.am_map.mtof_zoommul = M_ZOOMOUT;
@@ -329,15 +329,14 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
             AM_clearMarks(g);
             g.g_game.players[g.am_map.plr].message = Some("All Marks Cleared");
         } else {
-            rc = false_0;
+            rc = false;
         }
-        if g.g_game.deathmatch == 0 && cht_CheckCheat(&mut g.am_map.cheat_amap, ev.data2 as i8) != 0
-        {
-            rc = false_0;
+        if g.g_game.deathmatch == 0 && cht_CheckCheat(&mut g.am_map.cheat_amap, ev.data2 as i8) {
+            rc = false;
             g.am_map.cheating = (g.am_map.cheating + 1) % 3;
         }
     } else if ev.type_0 == ev_keyup {
-        rc = false_0;
+        rc = false;
         key = ev.data1;
         if key == g.m_controls.key_map_east || key == g.m_controls.key_map_west {
             if g.am_map.followplayer == 0 {
@@ -352,7 +351,7 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
             g.am_map.ftom_zoommul = FRACUNIT;
         }
     }
-    (rc) != 0
+    rc
 }
 pub fn AM_changeWindowScale(g: &mut GameState) {
     g.am_map.scale_mtof = FixedMul(g.am_map.scale_mtof, g.am_map.mtof_zoommul);

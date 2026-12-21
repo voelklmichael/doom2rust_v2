@@ -71,7 +71,7 @@ fn SaveGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
 }
 fn InitConnectData(g: &mut GameState, connect_data: &mut net_connect_data_t) {
     connect_data.max_players = MAXPLAYERS;
-    connect_data.drone = false_0;
+    connect_data.drone = false;
     connect_data.gamemode = g.doomstat.gamemode as i32;
     connect_data.gamemission = g.doomstat.gamemission as i32;
     connect_data.lowres_turn = (g.config.record.is_some() && !g.config.longtics) as i32;
@@ -83,7 +83,7 @@ pub fn D_ConnectNetGame(g: &mut GameState) {
         gamemode: 0,
         gamemission: 0,
         lowres_turn: 0,
-        drone: 0,
+        drone: false,
         max_players: 0,
         is_freedoom: 0,
         wad_sha1sum: [0; 20],

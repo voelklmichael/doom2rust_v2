@@ -302,8 +302,8 @@ fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
         str.maxammo[i as usize] = saveg_read32(g);
         i += 1;
     }
-    str.attackdown = saveg_read32(g);
-    str.usedown = saveg_read32(g);
+    str.attackdown = saveg_read32(g) != 0;
+    str.usedown = saveg_read32(g) != 0;
     str.cheats = saveg_read32(g);
     str.refire = saveg_read32(g);
     str.killcount = saveg_read32(g);
@@ -370,8 +370,8 @@ fn saveg_write_player_t(g: &mut GameState, str: &player_t) {
         saveg_write32(g, str.maxammo[i as usize]);
         i += 1;
     }
-    saveg_write32(g, str.attackdown);
-    saveg_write32(g, str.usedown);
+    saveg_write32(g, str.attackdown as i32);
+    saveg_write32(g, str.usedown as i32);
     saveg_write32(g, str.cheats);
     saveg_write32(g, str.refire);
     saveg_write32(g, str.killcount);

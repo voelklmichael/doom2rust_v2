@@ -60,7 +60,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
         }
     } else if ev.type_0 == ev_keydown {
         if !g.g_game.netgame && g.g_game.gameskill != sk_nightmare {
-            if cht_CheckCheat(&mut g.st_stuff.cheat_god, ev.data2 as i8) != 0 {
+            if cht_CheckCheat(&mut g.st_stuff.cheat_god, ev.data2 as i8) {
                 g.g_game.players[g.st_stuff.plyr].cheats ^= CF_GODMODE as i32;
                 if g.g_game.players[g.st_stuff.plyr].cheats & CF_GODMODE as i32 != 0 {
                     if !g.g_game.players[g.st_stuff.plyr]
@@ -77,7 +77,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 } else {
                     g.g_game.players[g.st_stuff.plyr].message = Some("Degreelessness Mode Off");
                 }
-            } else if cht_CheckCheat(&mut g.st_stuff.cheat_ammonokey, ev.data2 as i8) != 0 {
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_ammonokey, ev.data2 as i8) {
                 g.g_game.players[g.st_stuff.plyr].armorpoints = deh_idfa_armor;
                 g.g_game.players[g.st_stuff.plyr].armortype = deh_idfa_armor_class;
                 i = 0;
@@ -92,7 +92,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                     i += 1;
                 }
                 g.g_game.players[g.st_stuff.plyr].message = Some("Ammo (no keys) Added");
-            } else if cht_CheckCheat(&mut g.st_stuff.cheat_ammo, ev.data2 as i8) != 0 {
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_ammo, ev.data2 as i8) {
                 g.g_game.players[g.st_stuff.plyr].armorpoints = deh_idkfa_armor;
                 g.g_game.players[g.st_stuff.plyr].armortype = deh_idkfa_armor_class;
                 i = 0;
@@ -112,7 +112,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                     i += 1;
                 }
                 g.g_game.players[g.st_stuff.plyr].message = Some("Very Happy Ammo Added");
-            } else if cht_CheckCheat(&mut g.st_stuff.cheat_mus, ev.data2 as i8) != 0 {
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_mus, ev.data2 as i8) {
                 let mut buf: [u8; 3] = [0; 3];
                 let musnum: i32;
                 g.g_game.players[g.st_stuff.plyr].message = Some("Music Change");
@@ -128,7 +128,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                     {
                         g.g_game.players[g.st_stuff.plyr].message = Some("IMPOSSIBLE SELECTION");
                     } else {
-                        S_ChangeMusic(g, musnum, 1);
+                        S_ChangeMusic(g, musnum, true);
                     }
                 } else {
                     musnum = mus_e1m1 as i32
@@ -139,7 +139,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                     {
                         g.g_game.players[g.st_stuff.plyr].message = Some("IMPOSSIBLE SELECTION");
                     } else {
-                        S_ChangeMusic(g, musnum, 1);
+                        S_ChangeMusic(g, musnum, true);
                     }
                 }
             } else if (if g.doomstat.gamemission == pack_chex {
@@ -149,7 +149,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
             } else {
                 g.doomstat.gamemission
             }) == doom
-                && cht_CheckCheat(&mut g.st_stuff.cheat_noclip, ev.data2 as i8) != 0
+                && cht_CheckCheat(&mut g.st_stuff.cheat_noclip, ev.data2 as i8)
                 || (if g.doomstat.gamemission == pack_chex {
                     doom
                 } else if g.doomstat.gamemission == pack_hacx {
@@ -157,7 +157,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 } else {
                     g.doomstat.gamemission
                 }) != doom
-                    && cht_CheckCheat(&mut g.st_stuff.cheat_commercial_noclip, ev.data2 as i8) != 0
+                    && cht_CheckCheat(&mut g.st_stuff.cheat_commercial_noclip, ev.data2 as i8)
             {
                 g.g_game.players[g.st_stuff.plyr].cheats ^= CF_NOCLIP as i32;
                 if g.g_game.players[g.st_stuff.plyr].cheats & CF_NOCLIP as i32 != 0 {
@@ -168,7 +168,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
             }
             i = 0;
             while i < 6 {
-                if cht_CheckCheat(&mut g.st_stuff.cheat_powerup[i as usize], ev.data2 as i8) != 0 {
+                if cht_CheckCheat(&mut g.st_stuff.cheat_powerup[i as usize], ev.data2 as i8) {
                     if g.g_game.players[g.st_stuff.plyr].powers[i as usize] == 0 {
                         P_GivePower(g, PlayerRef::from_index(g.st_stuff.plyr as i64), i);
                     } else if i != pw_strength as i32 {
@@ -180,15 +180,14 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 }
                 i += 1;
             }
-            if cht_CheckCheat(&mut g.st_stuff.cheat_powerup[6_usize], ev.data2 as i8) != 0 {
+            if cht_CheckCheat(&mut g.st_stuff.cheat_powerup[6_usize], ev.data2 as i8) {
                 g.g_game.players[g.st_stuff.plyr].message =
                     Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp");
-            } else if cht_CheckCheat(&mut g.st_stuff.cheat_choppers, ev.data2 as i8) != 0 {
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_choppers, ev.data2 as i8) {
                 g.g_game.players[g.st_stuff.plyr].weaponowned[wp_chainsaw as i32 as usize] = true;
-                g.g_game.players[g.st_stuff.plyr].powers[pw_invulnerability as i32 as usize] =
-                    true_0;
+                g.g_game.players[g.st_stuff.plyr].powers[pw_invulnerability as i32 as usize] = 1;
                 g.g_game.players[g.st_stuff.plyr].message = Some("... doesn't suck - GM");
-            } else if cht_CheckCheat(&mut g.st_stuff.cheat_mypos, ev.data2 as i8) != 0 {
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_mypos, ev.data2 as i8) {
                 let buf_0 = ::alloc::format!(
                     "ang=0x{:x};x,y=(0x{:x},0x{:x})",
                     g.p_tick
@@ -205,7 +204,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 g.g_game.players[g.st_stuff.plyr].message = Some(crate::cstr::intern(g, &buf_0));
             }
         }
-        if !g.g_game.netgame && cht_CheckCheat(&mut g.st_stuff.cheat_clev, ev.data2 as i8) != 0 {
+        if !g.g_game.netgame && cht_CheckCheat(&mut g.st_stuff.cheat_clev, ev.data2 as i8) {
             let mut buf_1: [u8; 3] = [0; 3];
             let mut epsd: i32;
             let map: i32;
@@ -345,7 +344,7 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
         }
     }
     if g.st_stuff.priority < 6 {
-        if g.g_game.players[g.st_stuff.plyr].attackdown != 0 {
+        if g.g_game.players[g.st_stuff.plyr].attackdown {
             if g.st_stuff.lastattackdown == -1 {
                 g.st_stuff.lastattackdown = ST_RAMPAGEDELAY;
             } else {
