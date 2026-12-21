@@ -11,44 +11,6 @@ pub fn I_Tactile(
     mut total: ::core::ffi::c_int,
 ) {
 }
-unsafe fn AutoAllocMemory(g: &mut GameState, 
-    size: *mut ::core::ffi::c_int,
-    mut default_ram: ::core::ffi::c_int,
-    min_ram: ::core::ffi::c_int,
-) -> *mut byte {
-    loop {
-        if default_ram < min_ram {
-            I_Error(g, &::std::format!("Unable to allocate {} MiB of RAM for zone", default_ram));
-        }
-        *size = default_ram * 1024 as ::core::ffi::c_int * 1024 as ::core::ffi::c_int;
-        // 16 byte aligned backing store owned by GameState (the zone allocator carves it up by pointer)
-        let words = (*size as usize) / 16;
-        let mut mem: Vec<u128> = Vec::new();
-        if mem.try_reserve_exact(words).is_ok() {
-            mem.resize(words, 0);
-            g.i_system.zone_mem = mem;
-            return g.i_system.zone_mem.as_mut_ptr() as *mut byte;
-        }
-        default_ram -= 1 as ::core::ffi::c_int;
-    }
-}
-pub unsafe fn I_ZoneBase(g: &mut GameState, mut size: *mut ::core::ffi::c_int) -> *mut byte {
-    let mut zonemem: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut min_ram: ::core::ffi::c_int = 0;
-    let mut default_ram: ::core::ffi::c_int = 0;
-    let mut p: ::core::ffi::c_int = 0;
-    p = M_CheckParmWithArgs(g, "-mb", 1 as ::core::ffi::c_int);
-    if p > 0 as ::core::ffi::c_int {
-        default_ram = crate::src::cstr::atoi_str(&g.m_argv.args[(p + 1 as ::core::ffi::c_int) as usize]);
-        min_ram = default_ram;
-    } else {
-        default_ram = DEFAULT_RAM;
-        min_ram = MIN_RAM;
-    }
-    zonemem = AutoAllocMemory(g, size, default_ram, min_ram);
-    ::std::print!("zone memory: {:p}, {:x} allocated for zone\n", zonemem, *size);
-    return zonemem;
-}
 #[no_mangle]
 pub fn I_PrintBanner(msg: &str) {
     let mut i: ::core::ffi::c_int = 0;
@@ -189,7 +151,6 @@ pub unsafe fn I_GetMemoryValue(g: &mut GameState,
 
 pub struct ISystemState {
     pub exit_funcs: Vec<(atexit_func_t, bool)>,
-    pub zone_mem: Vec<u128>,
     pub already_quitting: boolean,
     pub mem_dump_win98: [::core::ffi::c_uchar; 10],
     pub mem_dump_dosbox: [::core::ffi::c_uchar; 10],
@@ -201,7 +162,6 @@ impl ISystemState {
     pub const fn new() -> Self {
         Self {
             exit_funcs: Vec::new(),
-            zone_mem: Vec::new(),
             already_quitting: false_0 as boolean,
             mem_dump_win98: [
     0x9e as ::core::ffi::c_int as ::core::ffi::c_uchar,
