@@ -210,9 +210,9 @@ pub unsafe extern "C" fn P_LoadSectors(g: &mut GameState, mut lump: ::core::ffi:
     while i < g.p_setup.numsectors {
         (*ss).floorheight = (((*ms).floorheight as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*ss).ceilingheight = (((*ms).ceilingheight as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-        (*ss).floorpic = R_FlatNumForName(g, crate::src::cstr::as_str(&raw mut (*ms).floorpic as *mut ::core::ffi::c_char))
+        (*ss).floorpic = R_FlatNumForName(g, crate::src::cstr::name8(&(*ms).floorpic))
             as ::core::ffi::c_short;
-        (*ss).ceilingpic = R_FlatNumForName(g, crate::src::cstr::as_str(&raw mut (*ms).ceilingpic as *mut ::core::ffi::c_char))
+        (*ss).ceilingpic = R_FlatNumForName(g, crate::src::cstr::name8(&(*ms).ceilingpic))
             as ::core::ffi::c_short;
         (*ss).lightlevel = (*ms).lightlevel;
         (*ss).special = (*ms).special;
@@ -495,13 +495,13 @@ pub unsafe extern "C" fn P_LoadSideDefs(g: &mut GameState, mut lump: ::core::ffi
         (*sd).textureoffset = (((*msd).textureoffset as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*sd).rowoffset = (((*msd).rowoffset as ::core::ffi::c_int) << FRACBITS) as fixed_t;
         (*sd).toptexture =
-            R_TextureNumForName(g, crate::src::cstr::as_str(&raw mut (*msd).toptexture as *mut ::core::ffi::c_char))
+            R_TextureNumForName(g, crate::src::cstr::name8(&(*msd).toptexture))
                 as ::core::ffi::c_short;
         (*sd).bottomtexture =
-            R_TextureNumForName(g, crate::src::cstr::as_str(&raw mut (*msd).bottomtexture as *mut ::core::ffi::c_char))
+            R_TextureNumForName(g, crate::src::cstr::name8(&(*msd).bottomtexture))
                 as ::core::ffi::c_short;
         (*sd).midtexture =
-            R_TextureNumForName(g, crate::src::cstr::as_str(&raw mut (*msd).midtexture as *mut ::core::ffi::c_char))
+            R_TextureNumForName(g, crate::src::cstr::name8(&(*msd).midtexture))
                 as ::core::ffi::c_short;
         (*sd).sector = g.p_setup.sectors.offset((*msd).sector as isize) as *mut sector_t;
         i += 1;

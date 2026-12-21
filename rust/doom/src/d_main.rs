@@ -670,7 +670,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         let file = if arg.ends_with(".lmp") { arg.clone() } else { ::std::format!("{}.lmp", arg) };
         if D_AddFile(g, &file) != 0 {
             let l = &*g.w_wad.lumpinfo.offset(numlumps.wrapping_sub(1 as ::core::ffi::c_uint) as isize);
-            demolumpname = crate::src::cstr::as_str(&l.name as *const _ as *mut ::core::ffi::c_char).chars().take(8).collect();
+            demolumpname = crate::src::cstr::name8(&l.name).chars().take(8).collect();
         } else {
             demolumpname = arg.chars().take(8).collect();
         }
