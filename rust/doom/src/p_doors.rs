@@ -3,7 +3,7 @@ use crate::types::*;
 use crate::src::p_floor::{T_MovePlane};
 use crate::src::p_spec::{P_FindLowestCeilingSurrounding, P_FindSectorFromLineTag};
 use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SpecialKind, SpecialKind, Sched};
-use crate::src::s_sound::{S_StartSound};
+use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor_t) {
@@ -15,22 +15,19 @@ pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor
                 match (*door).type_0 as ::core::ffi::c_uint {
                     5 => {
                         (*door).direction = -(1 as ::core::ffi::c_int);
-                        S_StartSound(g, 
-                            &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
+                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
                             sfx_bdcls as ::core::ffi::c_int,
                         );
                     }
                     0 => {
                         (*door).direction = -(1 as ::core::ffi::c_int);
-                        S_StartSound(g, 
-                            &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
+                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
                             sfx_dorcls as ::core::ffi::c_int,
                         );
                     }
                     1 => {
                         (*door).direction = 1 as ::core::ffi::c_int;
-                        S_StartSound(g, 
-                            &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
+                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
                             sfx_doropn as ::core::ffi::c_int,
                         );
                     }
@@ -45,8 +42,7 @@ pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor
                     4 => {
                         (*door).direction = 1 as ::core::ffi::c_int;
                         (*door).type_0 = vld_normal;
-                        S_StartSound(g, 
-                            &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
+                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
                             sfx_doropn as ::core::ffi::c_int,
                         );
                     }
@@ -68,8 +64,7 @@ pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor
                     5 | 7 => {
                         (*(*door).sector).specialdata = SpecialRef::NONE;
                         P_RemoveSpecial(g, door as *const ::core::ffi::c_void);
-                        S_StartSound(g, 
-                            &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
+                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
                             sfx_bdcls as ::core::ffi::c_int,
                         );
                     }
@@ -90,8 +85,7 @@ pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor
                     7 | 2 => {}
                     _ => {
                         (*door).direction = 1 as ::core::ffi::c_int;
-                        S_StartSound(g, 
-                            &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
+                        S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
                             sfx_doropn as ::core::ffi::c_int,
                         );
                     }
@@ -144,7 +138,7 @@ pub unsafe extern "C" fn EV_DoLockedDoor(g: &mut GameState,
                 && (*p).cards[it_blueskull as ::core::ffi::c_int as usize] == 0
             {
                 (*p).message = Some("You need a blue key to activate this object");
-                S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(g, SoundOrigin::None, sfx_oof as ::core::ffi::c_int);
                 return 0 as ::core::ffi::c_int;
             }
         }
@@ -156,7 +150,7 @@ pub unsafe extern "C" fn EV_DoLockedDoor(g: &mut GameState,
                 && (*p).cards[it_redskull as ::core::ffi::c_int as usize] == 0
             {
                 (*p).message = Some("You need a red key to activate this object");
-                S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(g, SoundOrigin::None, sfx_oof as ::core::ffi::c_int);
                 return 0 as ::core::ffi::c_int;
             }
         }
@@ -168,7 +162,7 @@ pub unsafe extern "C" fn EV_DoLockedDoor(g: &mut GameState,
                 && (*p).cards[it_yellowskull as ::core::ffi::c_int as usize] == 0
             {
                 (*p).message = Some("You need a yellow key to activate this object");
-                S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(g, SoundOrigin::None, sfx_oof as ::core::ffi::c_int);
                 return 0 as ::core::ffi::c_int;
             }
         }
@@ -210,8 +204,7 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
                 (*door).direction = -(1 as ::core::ffi::c_int);
                 (*door).speed =
                     (FRACUNIT * 2 as ::core::ffi::c_int * 4 as ::core::ffi::c_int) as fixed_t;
-                S_StartSound(g, 
-                    &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
+                S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
                     sfx_bdcls as ::core::ffi::c_int,
                 );
             }
@@ -219,16 +212,14 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
                 (*door).topheight = P_FindLowestCeilingSurrounding(sec);
                 (*door).topheight -= 4 as ::core::ffi::c_int * FRACUNIT;
                 (*door).direction = -(1 as ::core::ffi::c_int);
-                S_StartSound(g, 
-                    &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
+                S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
                     sfx_dorcls as ::core::ffi::c_int,
                 );
             }
             1 => {
                 (*door).topheight = (*sec).ceilingheight;
                 (*door).direction = -(1 as ::core::ffi::c_int);
-                S_StartSound(g, 
-                    &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
+                S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
                     sfx_dorcls as ::core::ffi::c_int,
                 );
             }
@@ -239,8 +230,7 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
                 (*door).speed =
                     (FRACUNIT * 2 as ::core::ffi::c_int * 4 as ::core::ffi::c_int) as fixed_t;
                 if (*door).topheight != (*sec).ceilingheight {
-                    S_StartSound(g, 
-                        &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
+                    S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
                         sfx_bdopn as ::core::ffi::c_int,
                     );
                 }
@@ -250,8 +240,7 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
                 (*door).topheight = P_FindLowestCeilingSurrounding(sec);
                 (*door).topheight -= 4 as ::core::ffi::c_int * FRACUNIT;
                 if (*door).topheight != (*sec).ceilingheight {
-                    S_StartSound(g, 
-                        &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
+                    S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
                         sfx_doropn as ::core::ffi::c_int,
                     );
                 }
@@ -278,7 +267,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
                 && (*player).cards[it_blueskull as ::core::ffi::c_int as usize] == 0
             {
                 (*player).message = Some("You need a blue key to open this door");
-                S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(g, SoundOrigin::None, sfx_oof as ::core::ffi::c_int);
                 return;
             }
         }
@@ -290,7 +279,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
                 && (*player).cards[it_yellowskull as ::core::ffi::c_int as usize] == 0
             {
                 (*player).message = Some("You need a yellow key to open this door");
-                S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(g, SoundOrigin::None, sfx_oof as ::core::ffi::c_int);
                 return;
             }
         }
@@ -302,7 +291,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
                 && (*player).cards[it_redskull as ::core::ffi::c_int as usize] == 0
             {
                 (*player).message = Some("You need a red key to open this door");
-                S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
+                S_StartSound(g, SoundOrigin::None, sfx_oof as ::core::ffi::c_int);
                 return;
             }
         }
@@ -354,20 +343,17 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
     }
     match (*line).special as ::core::ffi::c_int {
         117 | 118 => {
-            S_StartSound(g, 
-                &raw mut (*sec).soundorg as *mut ::core::ffi::c_void,
+            S_StartSound(g, SoundOrigin::sector(g, sec),
                 sfx_bdopn as ::core::ffi::c_int,
             );
         }
         1 | 31 => {
-            S_StartSound(g, 
-                &raw mut (*sec).soundorg as *mut ::core::ffi::c_void,
+            S_StartSound(g, SoundOrigin::sector(g, sec),
                 sfx_doropn as ::core::ffi::c_int,
             );
         }
         _ => {
-            S_StartSound(g, 
-                &raw mut (*sec).soundorg as *mut ::core::ffi::c_void,
+            S_StartSound(g, SoundOrigin::sector(g, sec),
                 sfx_doropn as ::core::ffi::c_int,
             );
         }

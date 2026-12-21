@@ -2781,7 +2781,7 @@ pub struct button_t {
     pub where_0: bwhere_e,
     pub btexture: ::core::ffi::c_int,
     pub btimer: ::core::ffi::c_int,
-    pub soundorg: *mut degenmobj_t,
+    pub soundorg: crate::src::s_sound::SoundOrigin,
 }
 pub type bwhere_e = ::core::ffi::c_uint;
 pub const bottom: bwhere_e = 2;
@@ -2930,7 +2930,7 @@ pub struct musicinfo_t {
 #[repr(C)]
 pub struct channel_t {
     pub sfxinfo: Option<usize>,
-    pub origin: *mut mobj_t,
+    pub origin: crate::src::s_sound::SoundOrigin,
     pub handle: ::core::ffi::c_int,
 }
 pub const S_CLIPPING_DIST: ::core::ffi::c_int = 1200 as ::core::ffi::c_int * FRACUNIT;

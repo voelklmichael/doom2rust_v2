@@ -5,7 +5,7 @@ use crate::src::m_random::{P_Random};
 use crate::src::p_floor::{T_MovePlane};
 use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestFloorSurrounding, P_FindNextHighestFloor, P_FindSectorFromLineTag};
 use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SetStasis};
-use crate::src::s_sound::{S_StartSound};
+use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
@@ -26,8 +26,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
                     == raiseToNearestAndChange as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 if g.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
-                    S_StartSound(g, 
-                        &raw mut (*(*plat).sector).soundorg as *mut ::core::ffi::c_void,
+                    S_StartSound(g, SoundOrigin::sector(g, (*plat).sector),
                         sfx_stnmov as ::core::ffi::c_int,
                     );
                 }
@@ -37,8 +36,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
             {
                 (*plat).count = (*plat).wait;
                 (*plat).status = down;
-                S_StartSound(g, 
-                    &raw mut (*(*plat).sector).soundorg as *mut ::core::ffi::c_void,
+                S_StartSound(g, SoundOrigin::sector(g, (*plat).sector),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             } else if res as ::core::ffi::c_uint
@@ -46,8 +44,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
             {
                 (*plat).count = (*plat).wait;
                 (*plat).status = waiting;
-                S_StartSound(g, 
-                    &raw mut (*(*plat).sector).soundorg as *mut ::core::ffi::c_void,
+                S_StartSound(g, SoundOrigin::sector(g, (*plat).sector),
                     sfx_pstop as ::core::ffi::c_int,
                 );
                 match (*plat).type_0 as ::core::ffi::c_uint {
@@ -73,8 +70,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
             if res as ::core::ffi::c_uint == pastdest as ::core::ffi::c_int as ::core::ffi::c_uint {
                 (*plat).count = (*plat).wait;
                 (*plat).status = waiting;
-                S_StartSound(g, 
-                    &raw mut (*(*plat).sector).soundorg as *mut ::core::ffi::c_void,
+                S_StartSound(g, SoundOrigin::sector(g, (*plat).sector),
                     sfx_pstop as ::core::ffi::c_int,
                 );
             }
@@ -87,8 +83,7 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
                 } else {
                     (*plat).status = down;
                 }
-                S_StartSound(g, 
-                    &raw mut (*(*plat).sector).soundorg as *mut ::core::ffi::c_void,
+                S_StartSound(g, SoundOrigin::sector(g, (*plat).sector),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             }
@@ -142,8 +137,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
                 (*plat).wait = 0 as ::core::ffi::c_int;
                 (*plat).status = up;
                 (*sec).special = 0 as ::core::ffi::c_short;
-                S_StartSound(g, 
-                    &raw mut (*sec).soundorg as *mut ::core::ffi::c_void,
+                S_StartSound(g, SoundOrigin::sector(g, sec),
                     sfx_stnmov as ::core::ffi::c_int,
                 );
             }
@@ -157,8 +151,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
                     ((*sec).floorheight as ::core::ffi::c_int + amount * FRACUNIT) as fixed_t;
                 (*plat).wait = 0 as ::core::ffi::c_int;
                 (*plat).status = up;
-                S_StartSound(g, 
-                    &raw mut (*sec).soundorg as *mut ::core::ffi::c_void,
+                S_StartSound(g, SoundOrigin::sector(g, sec),
                     sfx_stnmov as ::core::ffi::c_int,
                 );
             }
@@ -171,8 +164,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
                 (*plat).high = (*sec).floorheight;
                 (*plat).wait = TICRATE * PLATWAIT;
                 (*plat).status = down;
-                S_StartSound(g, 
-                    &raw mut (*sec).soundorg as *mut ::core::ffi::c_void,
+                S_StartSound(g, SoundOrigin::sector(g, sec),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             }
@@ -185,8 +177,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
                 (*plat).high = (*sec).floorheight;
                 (*plat).wait = TICRATE * PLATWAIT;
                 (*plat).status = down;
-                S_StartSound(g, 
-                    &raw mut (*sec).soundorg as *mut ::core::ffi::c_void,
+                S_StartSound(g, SoundOrigin::sector(g, sec),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             }
@@ -202,8 +193,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
                 }
                 (*plat).wait = TICRATE * PLATWAIT;
                 (*plat).status = (P_Random(g) & 1 as ::core::ffi::c_int) as plat_e;
-                S_StartSound(g, 
-                    &raw mut (*sec).soundorg as *mut ::core::ffi::c_void,
+                S_StartSound(g, SoundOrigin::sector(g, sec),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             }

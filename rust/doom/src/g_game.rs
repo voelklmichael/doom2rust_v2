@@ -19,7 +19,7 @@ use crate::src::p_tick::{P_Ticker};
 use crate::src::r_data::{R_FlatNumForName, R_TextureNumForName};
 use crate::src::r_draw::{R_FillBackScreen};
 use crate::src::r_main::{R_ExecuteSetViewSize, R_PointInSubsector};
-use crate::src::s_sound::{S_PauseSound, S_ResumeSound, S_StartSound};
+use crate::src::s_sound::{SoundOrigin, S_PauseSound, S_ResumeSound, S_StartSound};
 use crate::src::st_stuff::{ST_Responder, ST_Ticker};
 use crate::src::statdump::{StatCopy};
 use crate::src::v_video::{V_ScreenShot};
@@ -792,8 +792,7 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
         MT_TFOG,
     );
     if g.g_game.players[g.g_game.consoleplayer as usize].viewz != 1 as ::core::ffi::c_int {
-        S_StartSound(g, 
-            mo as *mut ::core::ffi::c_void,
+        S_StartSound(g, SoundOrigin::mobj(mo),
             sfx_telept as ::core::ffi::c_int,
         );
     }
