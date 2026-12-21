@@ -1,52 +1,50 @@
 //! Game startup, command line / WAD setup and the main display/loop driver (C: d_main.c).
-use crate::src::am_map::AM_Drawer;
-use crate::src::d_event::D_PopEvent;
-use crate::src::d_iwad::{D_FindIWAD, D_SaveGameIWADName};
-use crate::src::d_loop::{D_StartGameLoop, NetUpdate, TryRunTics};
-use crate::src::d_net::{D_CheckNetGame, D_ConnectNetGame};
-use crate::src::f_finale::F_Drawer;
-use crate::src::f_wipe::{wipe_EndScreen, wipe_ScreenWipe, wipe_StartScreen};
-use crate::src::g_game::{
+use crate::am_map::AM_Drawer;
+use crate::d_event::D_PopEvent;
+use crate::d_iwad::{D_FindIWAD, D_SaveGameIWADName};
+use crate::d_loop::{D_StartGameLoop, NetUpdate, TryRunTics};
+use crate::d_net::{D_CheckNetGame, D_ConnectNetGame};
+use crate::f_finale::F_Drawer;
+use crate::f_wipe::{wipe_EndScreen, wipe_ScreenWipe, wipe_StartScreen};
+use crate::g_game::{
     G_BeginRecording, G_CheckDemoStatus, G_DeferedPlayDemo, G_InitNew, G_LoadGame, G_RecordDemo,
     G_Responder, G_TimeDemo,
 };
-use crate::src::hu_stuff::{HU_Drawer, HU_Erase, HU_Init};
-use crate::src::i_endoom::I_Endoom;
-use crate::src::i_joystick::I_InitJoystick;
-use crate::src::i_sound::{I_InitMusic, I_InitSound};
-use crate::src::i_system::{
-    I_AtExit, I_Error, I_PrintBanner, I_PrintDivider, I_PrintStartupBanner,
-};
-use crate::src::i_timer::{I_GetTime, I_InitTimer, I_Sleep};
-use crate::src::i_video::{
+use crate::hu_stuff::{HU_Drawer, HU_Erase, HU_Init};
+use crate::i_endoom::I_Endoom;
+use crate::i_joystick::I_InitJoystick;
+use crate::i_sound::{I_InitMusic, I_InitSound};
+use crate::i_system::{I_AtExit, I_Error, I_PrintBanner, I_PrintDivider, I_PrintStartupBanner};
+use crate::i_timer::{I_GetTime, I_InitTimer, I_Sleep};
+use crate::i_video::{
     I_CheckIsScreensaver, I_DisplayFPSDots, I_EnableLoadingDisk, I_FinishUpdate,
     I_GraphicsCheckCommandLine, I_InitGraphics, I_SetGrabMouseCallback, I_SetPaletteBytes,
     I_SetWindowTitle, I_StartFrame, I_UpdateNoBlit,
 };
-use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs};
-use crate::src::m_config::{
+use crate::m_argv::{M_CheckParm, M_CheckParmWithArgs};
+use crate::m_config::{
     M_GetSaveGameDir, M_LoadDefaults, M_SaveDefaults, M_SetConfigDir, M_SetConfigFilenames,
 };
-use crate::src::m_menu::{M_Drawer, M_Init, M_Responder};
-use crate::src::w_wad::W_Patch;
+use crate::m_menu::{M_Drawer, M_Init, M_Responder};
 use crate::types::*;
+use crate::w_wad::W_Patch;
 
-use crate::src::game::GameState;
-use crate::src::p_saveg::P_SaveGameFile;
-use crate::src::p_setup::P_Init;
-use crate::src::r_draw::{R_DrawViewBorder, R_FillBackScreen};
-use crate::src::r_main::{R_ExecuteSetViewSize, R_Init, R_RenderPlayerView};
-use crate::src::s_sound::{S_Init, S_StartMusic, S_UpdateSounds};
-use crate::src::st_stuff::{ST_Drawer, ST_Init};
-use crate::src::statdump::StatDump;
-use crate::src::v_video::{
+use crate::game::GameState;
+use crate::p_saveg::P_SaveGameFile;
+use crate::p_setup::P_Init;
+use crate::r_draw::{R_DrawViewBorder, R_FillBackScreen};
+use crate::r_main::{R_ExecuteSetViewSize, R_Init, R_RenderPlayerView};
+use crate::s_sound::{S_Init, S_StartMusic, S_UpdateSounds};
+use crate::st_stuff::{ST_Drawer, ST_Init};
+use crate::statdump::StatDump;
+use crate::v_video::{
     V_DrawMouseSpeedBox, V_DrawPatch, V_DrawPatchDirect, V_Init, V_RestoreBuffer,
 };
-use crate::src::w_main::W_ParseCommandLine;
-use crate::src::w_wad::{
+use crate::w_main::W_ParseCommandLine;
+use crate::w_wad::{
     W_AddFile, W_CheckCorrectIWAD, W_CheckNumForName, W_GenerateHashTable, W_LumpVecName,
 };
-use crate::src::wi_stuff::WI_Drawer;
+use crate::wi_stuff::WI_Drawer;
 pub fn D_ProcessEvents(g: &mut GameState) {
     if g.d_main.storedemo {
         return;
@@ -362,11 +360,10 @@ pub fn D_IdentifyVersion(g: &mut GameState) {
         let mut i: u32;
         i = 0_u32;
         while i < g.w_wad.numlumps {
-            if crate::src::w_wad::lumpname_matches(&g.w_wad.lumps[i as usize].name, b"MAP01") {
+            if crate::w_wad::lumpname_matches(&g.w_wad.lumps[i as usize].name, b"MAP01") {
                 g.doomstat.gamemission = doom2;
                 break;
-            } else if crate::src::w_wad::lumpname_matches(&g.w_wad.lumps[i as usize].name, b"E1M1")
-            {
+            } else if crate::w_wad::lumpname_matches(&g.w_wad.lumps[i as usize].name, b"E1M1") {
                 g.doomstat.gamemission = doom;
                 break;
             } else {
@@ -550,7 +547,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     if p != 0 {
         let mut scale: i32 = 200;
         if p < g.m_argv.myargc - 1 {
-            scale = crate::src::cstr::atoi_str(&g.m_argv.args[(p + 1) as usize]);
+            scale = crate::cstr::atoi_str(&g.m_argv.args[(p + 1) as usize]);
         }
         scale = scale.clamp(10, 400);
         println!("turbo scale: {}%", scale);
@@ -606,7 +603,7 @@ pub fn D_DoomMain(g: &mut GameState) {
         };
         if D_AddFile(g, &file) {
             let l = g.w_wad.lumps.last().expect("lump just added");
-            demolumpname = crate::src::cstr::name8(&l.name).chars().take(8).collect();
+            demolumpname = crate::cstr::name8(&l.name).chars().take(8).collect();
         } else {
             demolumpname = arg.chars().take(8).collect();
         }
@@ -673,7 +670,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     g.g_game.timelimit = 0;
     p = M_CheckParmWithArgs(g, "-timer", 1);
     if p != 0 {
-        g.g_game.timelimit = crate::src::cstr::atoi_str(&g.m_argv.args[(p + 1) as usize]);
+        g.g_game.timelimit = crate::cstr::atoi_str(&g.m_argv.args[(p + 1) as usize]);
     }
     p = M_CheckParm(g, "-avg");
     if p != 0 {
@@ -682,7 +679,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     p = M_CheckParmWithArgs(g, "-warp", 1);
     if p != 0 {
         if g.doomstat.gamemode == commercial as i32 as u32 {
-            g.d_main.startmap = crate::src::cstr::atoi_str(&g.m_argv.args[(p + 1) as usize]);
+            g.d_main.startmap = crate::cstr::atoi_str(&g.m_argv.args[(p + 1) as usize]);
         } else {
             g.d_main.startepisode = g.m_argv.first_byte(p + 1) - '0' as i32;
             if (p + 2) < g.m_argv.myargc {
@@ -702,7 +699,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     }
     p = M_CheckParmWithArgs(g, "-loadgame", 1);
     if p != 0 {
-        g.d_main.startloadgame = crate::src::cstr::atoi_str(&g.m_argv.args[(p + 1) as usize]);
+        g.d_main.startloadgame = crate::cstr::atoi_str(&g.m_argv.args[(p + 1) as usize]);
     } else {
         g.d_main.startloadgame = -1;
     }

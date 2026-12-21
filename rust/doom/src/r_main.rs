@@ -1,19 +1,19 @@
 //! Renderer setup, view transform and frame driver (C: r_main.c).
-use crate::src::d_loop::NetUpdate;
-use crate::src::game::GameState;
-use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::p_setup::PSetupState;
-use crate::src::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
-use crate::src::r_data::R_InitData;
-use crate::src::r_draw::{
+use crate::d_loop::NetUpdate;
+use crate::game::GameState;
+use crate::m_fixed::{FixedDiv, FixedMul};
+use crate::p_setup::PSetupState;
+use crate::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
+use crate::r_data::R_InitData;
+use crate::r_draw::{
     R_DrawColumn, R_DrawColumnLow, R_DrawFuzzColumn, R_DrawFuzzColumnLow, R_DrawSpan,
     R_DrawSpanLow, R_DrawTranslatedColumn, R_DrawTranslatedColumnLow, R_InitBuffer,
     R_InitTranslationTables, CM_NULL,
 };
-use crate::src::r_plane::{R_ClearPlanes, R_DrawPlanes, R_InitPlanes, CLIP_SCREENH};
-use crate::src::r_sky::R_InitSkyMap;
-use crate::src::r_things::{R_ClearSprites, R_DrawMasked};
-use crate::src::tables::SlopeDiv;
+use crate::r_plane::{R_ClearPlanes, R_DrawPlanes, R_InitPlanes, CLIP_SCREENH};
+use crate::r_sky::R_InitSkyMap;
+use crate::r_things::{R_ClearSprites, R_DrawMasked};
+use crate::tables::SlopeDiv;
 use crate::types::SegRef;
 use crate::types::SubsectorRef;
 use crate::types::{

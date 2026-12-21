@@ -1,14 +1,14 @@
 //! Platforms (lifts) (C: p_plats.c).
-use crate::src::game::GameState;
-use crate::src::i_system::I_Error;
-use crate::src::m_random::P_Random;
-use crate::src::p_floor::T_MovePlane;
-use crate::src::p_spec::{
+use crate::game::GameState;
+use crate::i_system::I_Error;
+use crate::m_random::P_Random;
+use crate::p_floor::T_MovePlane;
+use crate::p_spec::{
     P_FindHighestFloorSurrounding, P_FindLowestFloorSurrounding, P_FindNextHighestFloor,
     P_FindSectorFromLineTag,
 };
-use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SetStasis};
-use crate::src::s_sound::{S_StartSound, SoundOrigin};
+use crate::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SetStasis};
+use crate::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;

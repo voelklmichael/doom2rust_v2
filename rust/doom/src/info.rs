@@ -1,5 +1,5 @@
 //! Static tables of sprite names, mobj states and mobj type info (C: info.c).
-use crate::src::action::Action;
+use crate::action::Action;
 use crate::types::*;
 
 pub struct InfoState {

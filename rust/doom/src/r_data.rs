@@ -1,11 +1,9 @@
 //! Texture, flat and sprite data loading and lookup (C: r_data.c).
-use crate::src::game::GameState;
-use crate::src::i_system::{I_ConsoleStdout, I_Error};
-use crate::src::r_draw::Src;
-use crate::src::w_wad::{
-    lumpname_matches, name_key, W_CheckNumForName, W_GetNumForName, W_LumpData,
-};
+use crate::game::GameState;
+use crate::i_system::{I_ConsoleStdout, I_Error};
+use crate::r_draw::Src;
 use crate::types::*;
+use crate::w_wad::{lumpname_matches, name_key, W_CheckNumForName, W_GetNumForName, W_LumpData};
 
 /// Little-endian reads from a lump; bytes past the end read as 0 (vanilla read past the lump).
 fn rd_u8(b: &[u8], at: usize) -> u8 {
@@ -132,7 +130,7 @@ pub fn R_GenerateLookup(g: &mut GameState, texnum: i32) {
         if patchcount[x] == 0 {
             println!(
                 "R_GenerateLookup: column without a patch ({})",
-                crate::src::cstr::name8(&g.r_data.textures[tn].name)
+                crate::cstr::name8(&g.r_data.textures[tn].name)
             );
             // vanilla returns here, leaving the remaining columns unset
             g.r_data.texturecolumnlump[tn] = collump;
@@ -248,7 +246,7 @@ pub fn R_InitTextures(g: &mut GameState) {
                     g,
                     &::std::format!(
                         "R_InitTextures: Missing patch in texture {}",
-                        crate::src::cstr::name8(&name)
+                        crate::cstr::name8(&name)
                     ),
                 );
             }

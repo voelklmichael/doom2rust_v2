@@ -1,15 +1,15 @@
 //! Heads-up display: messages, chat and level title (C: hu_stuff.c).
-use crate::src::hu_lib::{
+use crate::hu_lib::{
     hu_itext_t, hu_stext_t, hu_textline_t, HUlib_addCharToTextLine, HUlib_addMessageToSText,
     HUlib_drawIText, HUlib_drawSText, HUlib_drawTextLine, HUlib_eraseIText, HUlib_eraseSText,
     HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText,
     HUlib_resetIText,
 };
-use crate::src::w_wad::{patch_height, PatchH, W_Patch};
 use crate::types::*;
+use crate::w_wad::{patch_height, PatchH, W_Patch};
 
-use crate::src::game::GameState;
-use crate::src::s_sound::S_StartSoundNoOrigin;
+use crate::game::GameState;
+use crate::s_sound::S_StartSoundNoOrigin;
 pub const KEY_ENTER: i32 = 13;
 pub fn HU_Init(g: &mut GameState) {
     let mut i: i32;
@@ -289,7 +289,7 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
         g.hu_stuff.chat_on = false;
         let m = g.hu_stuff.chat_macros[c as usize];
         g.g_game.players[g.hu_stuff.plr].message =
-            Some(crate::src::cstr::intern(crate::src::cstr::trunc(m, 80)));
+            Some(crate::cstr::intern(crate::cstr::trunc(m, 80)));
         eatkey = true;
     } else {
         c = ev.data2 as u8;
@@ -304,7 +304,7 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
                     ::std::string::String::from_utf8_lossy(&g.hu_stuff.w_chat.l.l).into_owned();
                 let typed = typed.as_str();
                 g.g_game.players[g.hu_stuff.plr].message =
-                    Some(crate::src::cstr::intern(crate::src::cstr::trunc(typed, 80)));
+                    Some(crate::cstr::intern(crate::cstr::trunc(typed, 80)));
             }
         } else if c as i32 == KEY_ESCAPE {
             g.hu_stuff.chat_on = false;

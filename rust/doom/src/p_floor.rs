@@ -1,12 +1,12 @@
 //! Floor movers and stair building (C: p_floor.c).
-use crate::src::game::GameState;
-use crate::src::p_map::P_ChangeSector;
-use crate::src::p_spec::{
+use crate::game::GameState;
+use crate::p_map::P_ChangeSector;
+use crate::p_spec::{
     getSector, getSide, twoSided, P_FindHighestFloorSurrounding, P_FindLowestCeilingSurrounding,
     P_FindLowestFloorSurrounding, P_FindNextHighestFloor, P_FindSectorFromLineTag,
 };
-use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial};
-use crate::src::s_sound::{S_StartSound, SoundOrigin};
+use crate::p_tick::{P_AddSpecial, P_RemoveSpecial};
+use crate::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::SectorRef;
 use crate::types::SideRef;
 use crate::types::SpecialRef;

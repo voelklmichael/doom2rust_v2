@@ -1,13 +1,13 @@
 //! Low-level column and span drawing routines (C: r_draw.c).
-use crate::src::game::GameState;
-use crate::src::i_system::I_Error;
-use crate::src::v_video::{Screen, V_DrawPatch, V_MarkRect, V_RestoreBuffer, V_UseScreen};
-use crate::src::w_wad::Lump;
-use crate::src::w_wad::W_GetNumForName;
-use crate::src::w_wad::W_Patch;
+use crate::game::GameState;
+use crate::i_system::I_Error;
 use crate::types::{
     byte, commercial, fixed_t, FRACBITS, FUZZOFF, FUZZTABLE, SBARHEIGHT, SCREENHEIGHT, SCREENWIDTH,
 };
+use crate::v_video::{Screen, V_DrawPatch, V_MarkRect, V_RestoreBuffer, V_UseScreen};
+use crate::w_wad::Lump;
+use crate::w_wad::W_GetNumForName;
+use crate::w_wad::W_Patch;
 
 /// Where the column drawers read their source bytes from.
 #[derive(Clone, Copy, PartialEq, Eq)]

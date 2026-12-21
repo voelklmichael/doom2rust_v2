@@ -1,11 +1,11 @@
 //! Finale and cast-call screens after episodes/levels (C: f_finale.c).
-use crate::src::game::GameState;
-use crate::src::r_data::rd_i32;
-use crate::src::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSoundNoOrigin};
-use crate::src::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
-use crate::src::w_wad::W_LumpVecName;
-use crate::src::w_wad::{patch_width, PatchH, W_Patch, W_PatchNum};
+use crate::game::GameState;
+use crate::r_data::rd_i32;
+use crate::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSoundNoOrigin};
 use crate::types::*;
+use crate::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
+use crate::w_wad::W_LumpVecName;
+use crate::w_wad::{patch_width, PatchH, W_Patch, W_PatchNum};
 pub fn F_StartFinale(g: &mut GameState) {
     let mut i: usize;
     g.g_game.gameaction = ga_nothing;
@@ -138,7 +138,7 @@ pub fn F_TextWrite(g: &mut GameState) {
             cx = 10;
             cy += 11;
         } else {
-            c = crate::src::cstr::toupper(c) - HU_FONTSTART;
+            c = crate::cstr::toupper(c) - HU_FONTSTART;
             if !(0..=HU_FONTSIZE).contains(&c) {
                 cx += 4;
             } else {
@@ -353,7 +353,7 @@ pub fn F_CastResponder(g: &mut GameState, ev: &event_t) -> bool {
 pub fn F_CastPrint(g: &mut GameState, text: &str) {
     let mut width: i32 = 0;
     for b in text.bytes() {
-        let c = crate::src::cstr::toupper(b as i32) - HU_FONTSTART;
+        let c = crate::cstr::toupper(b as i32) - HU_FONTSTART;
         if !(0..=HU_FONTSIZE).contains(&c) {
             width += 4;
         } else {
@@ -362,7 +362,7 @@ pub fn F_CastPrint(g: &mut GameState, text: &str) {
     }
     let mut cx = 160 - width / 2;
     for b in text.bytes() {
-        let c = crate::src::cstr::toupper(b as i32) - HU_FONTSTART;
+        let c = crate::cstr::toupper(b as i32) - HU_FONTSTART;
         if !(0..=HU_FONTSIZE).contains(&c) {
             cx += 4;
         } else {

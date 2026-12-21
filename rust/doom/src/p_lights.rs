@@ -1,8 +1,8 @@
 //! Light effects: flicker, strobe, glow (C: p_lights.c).
-use crate::src::game::GameState;
-use crate::src::m_random::P_Random;
-use crate::src::p_spec::{getNextSector, P_FindMinSurroundingLight, P_FindSectorFromLineTag};
-use crate::src::p_tick::P_AddSpecial;
+use crate::game::GameState;
+use crate::m_random::P_Random;
+use crate::p_spec::{getNextSector, P_FindMinSurroundingLight, P_FindSectorFromLineTag};
+use crate::p_tick::P_AddSpecial;
 use crate::types::LineRef;
 use crate::types::SectorRef;
 use crate::types::*;

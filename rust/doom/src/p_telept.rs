@@ -1,8 +1,8 @@
 //! Teleporters (C: p_telept.c).
-use crate::src::game::GameState;
-use crate::src::p_map::P_TeleportMove;
-use crate::src::p_mobj::P_SpawnMobj;
-use crate::src::s_sound::{S_StartSound, SoundOrigin};
+use crate::game::GameState;
+use crate::p_map::P_TeleportMove;
+use crate::p_mobj::P_SpawnMobj;
+use crate::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::types::{LineRef, SectorRef};

@@ -1,14 +1,14 @@
 //! Thinker list and per-tic play simulation update (C: p_tick.c).
-use crate::src::game::GameState;
-use crate::src::p_ceilng::T_MoveCeiling;
-use crate::src::p_doors::T_VerticalDoor;
-use crate::src::p_floor::T_MoveFloor;
-use crate::src::p_lights::{T_FireFlicker, T_Glow, T_LightFlash, T_StrobeFlash};
-use crate::src::p_mobj::P_MobjThinker;
-use crate::src::p_mobj::P_RespawnSpecials;
-use crate::src::p_plats::T_PlatRaise;
-use crate::src::p_spec::P_UpdateSpecials;
-use crate::src::p_user::P_PlayerThink;
+use crate::game::GameState;
+use crate::p_ceilng::T_MoveCeiling;
+use crate::p_doors::T_VerticalDoor;
+use crate::p_floor::T_MoveFloor;
+use crate::p_lights::{T_FireFlicker, T_Glow, T_LightFlash, T_StrobeFlash};
+use crate::p_mobj::P_MobjThinker;
+use crate::p_mobj::P_RespawnSpecials;
+use crate::p_plats::T_PlatRaise;
+use crate::p_spec::P_UpdateSpecials;
+use crate::p_user::P_PlayerThink;
 use crate::types::*;
 
 /// Reference to a mobj stored in a field (`target`, `tracer`, `player.mo`, ...): its arena id (generation << 24 | index) + 1, 0 = none.
@@ -147,7 +147,7 @@ pub fn P_InitThinkers(g: &mut GameState) {
 }
 /// Allocates a zeroed mobj in the arena (not yet in the thinker list; see `P_AddThinker`).
 pub fn P_NewMobj(g: &mut GameState, _tag: i32) -> MobjRef {
-    let mut b: Box<mobj_t> = Box::new(crate::src::p_mobj::mobj_zero());
+    let mut b: Box<mobj_t> = Box::new(crate::p_mobj::mobj_zero());
     b.thinker.id = (g.p_tick.mobj_gen << 24) | g.p_tick.mobjs.len() as u32;
     let r = MobjRef(b.thinker.id as u64 + 1);
     g.p_tick.mobjs.push(MobjEntry { mobj: b });

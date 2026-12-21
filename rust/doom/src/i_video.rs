@@ -1,9 +1,9 @@
 //! Video backend stub: palette and framebuffer blit (C: i_video.c).
-use crate::src::doomgeneric_headless::{DG_DrawFrame, DG_SetWindowTitle};
-use crate::src::game::GameState;
-use crate::src::i_input::I_GetEvent;
-use crate::src::i_system::I_Error;
-use crate::src::m_argv::M_CheckParmWithArgs;
+use crate::doomgeneric_headless::{DG_DrawFrame, DG_SetWindowTitle};
+use crate::game::GameState;
+use crate::i_input::I_GetEvent;
+use crate::i_system::I_Error;
+use crate::m_argv::M_CheckParmWithArgs;
 use crate::types::*;
 impl color {
     pub fn b(&self) -> u32 {
@@ -106,7 +106,7 @@ pub fn I_InitGraphics(g: &mut GameState) {
     );
     i = M_CheckParmWithArgs(g, "-scaling", 1);
     if i > 0 {
-        i = crate::src::cstr::atoi_str(&g.m_argv.args[(i + 1) as usize]);
+        i = crate::cstr::atoi_str(&g.m_argv.args[(i + 1) as usize]);
         g.i_video.fb_scaling = i;
         println!("I_InitGraphics: Scaling factor: {}", g.i_video.fb_scaling);
     } else {
@@ -124,7 +124,7 @@ pub fn I_InitGraphics(g: &mut GameState) {
     // (the Vec is never resized, so the pointer stays valid)
     g.i_video.I_VideoBuffer = g.i_video.video.as_mut_ptr();
     g.i_video.screenvisible = true;
-    crate::src::i_input::I_InitInput();
+    crate::i_input::I_InitInput();
 }
 pub fn I_StartFrame() {}
 pub fn I_StartTic(g: &mut GameState) {

@@ -1,15 +1,15 @@
 //! Wall switch textures and button handling (C: p_switch.c).
-use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel};
-use crate::src::game::GameState;
-use crate::src::i_system::I_Error;
-use crate::src::p_ceilng::EV_DoCeiling;
-use crate::src::p_doors::{EV_DoDoor, EV_DoLockedDoor, EV_VerticalDoor};
-use crate::src::p_floor::{EV_BuildStairs, EV_DoFloor};
-use crate::src::p_lights::EV_LightTurnOn;
-use crate::src::p_plats::EV_DoPlat;
-use crate::src::p_spec::EV_DoDonut;
-use crate::src::r_data::R_TextureNumForName;
-use crate::src::s_sound::{S_StartSound, SoundOrigin};
+use crate::g_game::{G_ExitLevel, G_SecretExitLevel};
+use crate::game::GameState;
+use crate::i_system::I_Error;
+use crate::p_ceilng::EV_DoCeiling;
+use crate::p_doors::{EV_DoDoor, EV_DoLockedDoor, EV_VerticalDoor};
+use crate::p_floor::{EV_BuildStairs, EV_DoFloor};
+use crate::p_lights::EV_LightTurnOn;
+use crate::p_plats::EV_DoPlat;
+use crate::p_spec::EV_DoDonut;
+use crate::r_data::R_TextureNumForName;
+use crate::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::*;
 pub fn P_InitSwitchList(g: &mut GameState) {
     let mut i: i32;

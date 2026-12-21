@@ -1,6 +1,6 @@
 //! Statistics dump on exit (C: statdump.c).
-use crate::src::game::GameState;
-use crate::src::m_argv::M_ParmExists;
+use crate::game::GameState;
+use crate::m_argv::M_ParmExists;
 use crate::types::*;
 pub fn StatCopy(g: &mut GameState) {
     if M_ParmExists(g, "-statdump") && g.statdump.num_captured_stats < MAX_CAPTURES {

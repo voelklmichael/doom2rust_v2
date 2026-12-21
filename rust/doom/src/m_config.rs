@@ -1,6 +1,6 @@
 //! Configuration variable defaults, load and save (C: m_config.c).
-use crate::src::game::GameState;
-use crate::src::m_argv::M_CheckParmWithArgs;
+use crate::game::GameState;
+use crate::m_argv::M_CheckParmWithArgs;
 
 // The vanilla configuration variable table (`default.cfg`) is not used in this port: the
 // load/save functions were already no-ops, so variables keep their built-in defaults. Only

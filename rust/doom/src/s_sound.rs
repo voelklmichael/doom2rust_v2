@@ -1,17 +1,17 @@
 //! Sound channels, positional volume and music selection (C: s_sound.c).
-use crate::src::i_sound::{
+use crate::i_sound::{
     I_GetSfxLumpNum, I_PauseSong, I_PlaySong, I_PrecacheSounds, I_RegisterSong, I_ResumeSong,
     I_SetMusicVolume, I_ShutdownMusic, I_ShutdownSound, I_SoundIsPlaying, I_StartSound, I_StopSong,
     I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams,
 };
-use crate::src::i_system::{I_AtExit, I_Error};
-use crate::src::m_fixed::FixedMul;
+use crate::i_system::{I_AtExit, I_Error};
+use crate::m_fixed::FixedMul;
 use crate::types::SectorRef;
 use crate::types::*;
 
-use crate::src::game::GameState;
-use crate::src::r_main::R_PointToAngle2;
-use crate::src::w_wad::{W_GetNumForName, W_LumpVec, W_ReleaseLumpNum};
+use crate::game::GameState;
+use crate::r_main::R_PointToAngle2;
+use crate::w_wad::{W_GetNumForName, W_LumpVec, W_ReleaseLumpNum};
 pub fn S_Init(g: &mut GameState, sfxVolume_0: i32, musicVolume_0: i32) {
     I_PrecacheSounds(g, NUMSFX as i32);
     S_SetSfxVolume(g, sfxVolume_0);

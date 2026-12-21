@@ -1,10 +1,10 @@
 //! BSP traversal and wall/sector clipping for rendering (C: r_bsp.c).
-use crate::src::game::GameState;
-use crate::src::i_system::I_Error;
-use crate::src::r_main::{R_PointOnSide, R_PointToAngle};
-use crate::src::r_plane::{R_FindPlane, NOPLANE};
-use crate::src::r_segs::R_StoreWallRange;
-use crate::src::r_things::R_AddSprites;
+use crate::game::GameState;
+use crate::i_system::I_Error;
+use crate::r_main::{R_PointOnSide, R_PointToAngle};
+use crate::r_plane::{R_FindPlane, NOPLANE};
+use crate::r_segs::R_StoreWallRange;
+use crate::r_things::R_AddSprites;
 use crate::types::SegRef;
 use crate::types::*;
 use crate::types::{SideRef, SubsectorRef};
@@ -349,9 +349,9 @@ impl RBspState {
                 silhouette: 0,
                 bsilheight: 0,
                 tsilheight: 0,
-                sprtopclip: crate::src::r_plane::CLIP_NULL,
-                sprbottomclip: crate::src::r_plane::CLIP_NULL,
-                maskedtexturecol: crate::src::r_plane::CLIP_NULL,
+                sprtopclip: crate::r_plane::CLIP_NULL,
+                sprbottomclip: crate::r_plane::CLIP_NULL,
+                maskedtexturecol: crate::r_plane::CLIP_NULL,
             }; 256],
             ds_p: 0,
             newend: 0,

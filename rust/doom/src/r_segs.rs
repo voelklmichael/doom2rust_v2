@@ -1,12 +1,12 @@
 //! Wall segment rendering (C: r_segs.c).
-use crate::src::game::GameState;
-use crate::src::i_system::I_Error;
-use crate::src::m_fixed::FixedMul;
-use crate::src::r_data::R_GetColumn;
-use crate::src::r_draw::CM_NULL;
-use crate::src::r_main::{R_PointToDist, R_ScaleFromGlobalAngle};
-use crate::src::r_plane::{R_CheckPlane, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH};
-use crate::src::r_things::R_DrawMaskedColumn;
+use crate::game::GameState;
+use crate::i_system::I_Error;
+use crate::m_fixed::FixedMul;
+use crate::r_data::R_GetColumn;
+use crate::r_draw::CM_NULL;
+use crate::r_main::{R_PointToDist, R_ScaleFromGlobalAngle};
+use crate::r_plane::{R_CheckPlane, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH};
+use crate::r_things::R_DrawMaskedColumn;
 use crate::types::{
     angle_t, byte, column_t, fixed_t, ANG180, ANG90, ANGLETOFINESHIFT, FRACBITS, HEIGHTBITS,
     HEIGHTUNIT, INT_MAX, INT_MIN, LIGHTLEVELS, LIGHTSCALESHIFT, LIGHTSEGSHIFT, MAXDRAWSEGS,

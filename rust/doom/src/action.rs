@@ -1,7 +1,7 @@
 //! Think/action functions of `states[]`: a plain enum instead of C function pointers.
-use crate::src::g_game::PlayerRef;
-use crate::src::game::GameState;
-use crate::src::p_enemy::{
+use crate::g_game::PlayerRef;
+use crate::game::GameState;
+use crate::p_enemy::{
     A_BabyMetal, A_BossDeath, A_BrainAwake, A_BrainDie, A_BrainExplode, A_BrainPain, A_BrainScream,
     A_BrainSpit, A_BruisAttack, A_BspiAttack, A_CPosAttack, A_CPosRefire, A_Chase, A_CloseShotgun2,
     A_CyberAttack, A_Explode, A_FaceTarget, A_Fall, A_FatAttack1, A_FatAttack2, A_FatAttack3,
@@ -11,7 +11,7 @@ use crate::src::p_enemy::{
     A_SpawnFly, A_SpawnSound, A_SpidRefire, A_StartFire, A_Tracer, A_TroopAttack, A_VileAttack,
     A_VileChase, A_VileStart, A_VileTarget, A_XScream,
 };
-use crate::src::p_pspr::{
+use crate::p_pspr::{
     A_BFGSpray, A_BFGsound, A_CheckReload, A_FireBFG, A_FireCGun, A_FireMissile, A_FirePistol,
     A_FirePlasma, A_FireShotgun, A_FireShotgun2, A_GunFlash, A_Light0, A_Light1, A_Light2, A_Lower,
     A_Punch, A_Raise, A_ReFire, A_Saw, A_WeaponReady,

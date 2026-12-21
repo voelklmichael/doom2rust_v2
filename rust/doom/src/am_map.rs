@@ -1,13 +1,13 @@
 //! Automap: line/thing drawing, panning, zoom and marks (C: am_map.c).
-use crate::src::m_cheat::cht_CheckCheat;
-use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::w_wad::{PatchH, W_Patch};
+use crate::m_cheat::cht_CheckCheat;
+use crate::m_fixed::{FixedDiv, FixedMul};
 use crate::types::*;
+use crate::w_wad::{PatchH, W_Patch};
 
-use crate::src::game::GameState;
-use crate::src::st_stuff::ST_Responder;
-use crate::src::v_video::{V_DrawPatch, V_MarkRect};
-use crate::src::w_wad::W_ReleaseLumpName;
+use crate::game::GameState;
+use crate::st_stuff::ST_Responder;
+use crate::v_video::{V_DrawPatch, V_MarkRect};
+use crate::w_wad::W_ReleaseLumpName;
 pub const AM_MSGENTERED: i32 = AM_MSGHEADER | ('e' as i32) << 8;
 pub const AM_MSGEXITED: i32 = AM_MSGHEADER | ('x' as i32) << 8;
 pub const THINTRIANGLE_GUY: [mline_t; 3] = [
@@ -322,7 +322,7 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
             }
         } else if key == g.m_controls.key_map_mark {
             let buffer = ::std::format!("{} {}", "Marked Spot", g.am_map.markpointnum);
-            g.g_game.players[g.am_map.plr].message = Some(crate::src::cstr::intern(&buffer));
+            g.g_game.players[g.am_map.plr].message = Some(crate::cstr::intern(&buffer));
             AM_addMark(g);
         } else if key == g.m_controls.key_map_clearmark {
             AM_clearMarks(g);

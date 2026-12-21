@@ -1,8 +1,8 @@
 //! Main game loop: tic accumulation, ticcmd building and network-style tic sync (C: d_loop.c).
-use crate::src::game::GameState;
-use crate::src::i_system::{I_AtExit, I_Error};
-use crate::src::i_timer::{I_GetTime, I_GetTimeMS, I_Sleep};
-use crate::src::i_video::I_StartTic;
+use crate::game::GameState;
+use crate::i_system::{I_AtExit, I_Error};
+use crate::i_timer::{I_GetTime, I_GetTimeMS, I_Sleep};
+use crate::i_video::I_StartTic;
 use crate::types::*;
 pub fn D_GetMakeTic(g: &mut GameState) -> i32 {
     g.d_loop.maketic

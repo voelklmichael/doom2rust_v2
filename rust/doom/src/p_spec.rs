@@ -1,25 +1,24 @@
 //! Sector/line specials, animated textures, scrollers (C: p_spec.c).
-use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel};
-use crate::src::game::GameState;
-use crate::src::i_system::I_Error;
-use crate::src::m_argv::M_CheckParmWithArgs;
-use crate::src::m_misc::M_StrToInt;
-use crate::src::m_random::P_Random;
-use crate::src::p_ceilng::{EV_CeilingCrushStop, EV_DoCeiling};
-use crate::src::p_doors::{EV_DoDoor, P_SpawnDoorCloseIn30, P_SpawnDoorRaiseIn5Mins};
-use crate::src::p_floor::{EV_BuildStairs, EV_DoFloor};
-use crate::src::p_inter::P_DamageMobj;
-use crate::src::p_lights::{
+use crate::g_game::{G_ExitLevel, G_SecretExitLevel};
+use crate::game::GameState;
+use crate::i_system::I_Error;
+use crate::m_argv::M_CheckParmWithArgs;
+use crate::m_misc::M_StrToInt;
+use crate::m_random::P_Random;
+use crate::p_ceilng::{EV_CeilingCrushStop, EV_DoCeiling};
+use crate::p_doors::{EV_DoDoor, P_SpawnDoorCloseIn30, P_SpawnDoorRaiseIn5Mins};
+use crate::p_floor::{EV_BuildStairs, EV_DoFloor};
+use crate::p_inter::P_DamageMobj;
+use crate::p_lights::{
     EV_LightTurnOn, EV_StartLightStrobing, EV_TurnTagLightsOff, P_SpawnFireFlicker,
     P_SpawnGlowingLight, P_SpawnLightFlash, P_SpawnStrobeFlash,
 };
-use crate::src::p_plats::{EV_DoPlat, EV_StopPlat};
-use crate::src::p_switch::P_ChangeSwitchTexture;
-use crate::src::p_telept::EV_Teleport;
-use crate::src::p_tick::P_AddSpecial;
-use crate::src::r_data::{R_CheckTextureNumForName, R_FlatNumForName, R_TextureNumForName};
-use crate::src::s_sound::{S_StartSound, SoundOrigin};
-use crate::src::w_wad::W_CheckNumForName;
+use crate::p_plats::{EV_DoPlat, EV_StopPlat};
+use crate::p_switch::P_ChangeSwitchTexture;
+use crate::p_telept::EV_Teleport;
+use crate::p_tick::P_AddSpecial;
+use crate::r_data::{R_CheckTextureNumForName, R_FlatNumForName, R_TextureNumForName};
+use crate::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::LineRef;
 use crate::types::MobjRef;
 use crate::types::PlayerRef;
@@ -37,6 +36,7 @@ use crate::types::{
     FLOORSPEED, FRACUNIT, INT_MAX, MAXBUTTONS, MAXCEILINGS, MAXLINEANIMS, MAXPLATS,
     MAX_ADJOINING_SECTORS, ML_TWOSIDED, PU_LEVSPEC, SLOWDARK, TICRATE,
 };
+use crate::w_wad::W_CheckNumForName;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct anim_t {

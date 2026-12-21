@@ -1,5 +1,5 @@
 //! Input event and ticcmd/button definitions (C: d_event.c).
-use crate::src::game::GameState;
+use crate::game::GameState;
 use crate::types::*;
 pub fn D_PostEvent(g: &mut GameState, ev: &event_t) {
     g.d_event.events[g.d_event.eventhead as usize] = *ev;

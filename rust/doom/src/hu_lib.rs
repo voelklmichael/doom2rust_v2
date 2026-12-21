@@ -1,9 +1,9 @@
 //! Heads-up display widget library: text lines and input lines (C: hu_lib.c).
-use crate::src::game::GameState;
-use crate::src::r_draw::R_VideoErase;
-use crate::src::v_video::V_DrawPatchDirect;
-use crate::src::w_wad::{patch_height, patch_width};
+use crate::game::GameState;
+use crate::r_draw::R_VideoErase;
 use crate::types::*;
+use crate::v_video::V_DrawPatchDirect;
+use crate::w_wad::{patch_height, patch_width};
 
 pub const KEY_ENTER: i32 = 13;
 pub const KEY_BACKSPACE: i32 = 0x7f_i32;

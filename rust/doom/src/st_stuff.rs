@@ -1,22 +1,22 @@
 //! Status bar: face, cheats and per-frame updates (C: st_stuff.c).
-use crate::src::g_game::G_DeferedInitNew;
-use crate::src::i_video::I_SetPaletteBytes;
-use crate::src::m_cheat::{cht_CheckCheat, cht_GetParam};
-use crate::src::w_wad::{PatchH, W_Patch};
+use crate::g_game::G_DeferedInitNew;
+use crate::i_video::I_SetPaletteBytes;
+use crate::m_cheat::{cht_CheckCheat, cht_GetParam};
 use crate::types::*;
+use crate::w_wad::{PatchH, W_Patch};
 
-use crate::src::game::GameState;
-use crate::src::m_random::M_Random;
-use crate::src::p_inter::P_GivePower;
-use crate::src::r_main::R_PointToAngle2;
-use crate::src::s_sound::S_ChangeMusic;
-use crate::src::st_lib::{
+use crate::game::GameState;
+use crate::m_random::M_Random;
+use crate::p_inter::P_GivePower;
+use crate::r_main::R_PointToAngle2;
+use crate::s_sound::S_ChangeMusic;
+use crate::st_lib::{
     st_binicon_t, st_multicon_t, st_number_t, st_percent_t, STlib_init, STlib_initBinIcon,
     STlib_initMultIcon, STlib_initNum, STlib_initPercent, STlib_updateBinIcon,
     STlib_updateMultIcon, STlib_updateNum, STlib_updatePercent, StFont, StOn, StVal,
 };
-use crate::src::v_video::{Screen, V_CopyRect, V_DrawPatch, V_RestoreBuffer, V_UseScreen};
-use crate::src::w_wad::{W_GetNumForName, W_LumpVec};
+use crate::v_video::{Screen, V_CopyRect, V_DrawPatch, V_RestoreBuffer, V_UseScreen};
+use crate::w_wad::{W_GetNumForName, W_LumpVec};
 pub const AM_MSGENTERED: i32 = 1634559232;
 pub const AM_MSGEXITED: i32 = 1634564096;
 pub fn ST_refreshBackground(g: &mut GameState) {
@@ -204,7 +204,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                         .mobj(g.g_game.players[g.g_game.consoleplayer as usize].mo)
                         .y
                 );
-                g.g_game.players[g.st_stuff.plyr].message = Some(crate::src::cstr::intern(&buf_0));
+                g.g_game.players[g.st_stuff.plyr].message = Some(crate::cstr::intern(&buf_0));
             }
         }
         if !g.g_game.netgame && cht_CheckCheat(&mut g.st_stuff.cheat_clev, ev.data2 as i8) != 0 {

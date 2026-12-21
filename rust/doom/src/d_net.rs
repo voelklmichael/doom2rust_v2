@@ -1,22 +1,21 @@
 //! Single-player stub of the netgame layer: game settings and tic commands (C: d_net.c).
-use crate::src::d_loop::{D_InitNetGame, D_RegisterLoopCallbacks, D_StartNetGame};
-use crate::src::d_main::{D_DoAdvanceDemo, D_ProcessEvents};
-use crate::src::g_game::{G_BuildTiccmd, G_CheckDemoStatus, G_Ticker};
-use crate::src::m_argv::M_CheckParm;
-use crate::src::m_menu::M_Ticker;
+use crate::d_loop::{D_InitNetGame, D_RegisterLoopCallbacks, D_StartNetGame};
+use crate::d_main::{D_DoAdvanceDemo, D_ProcessEvents};
+use crate::g_game::{G_BuildTiccmd, G_CheckDemoStatus, G_Ticker};
+use crate::m_argv::M_CheckParm;
+use crate::m_menu::M_Ticker;
 use crate::types::*;
 
-use crate::src::game::GameState;
-use crate::src::w_checksum::W_Checksum;
-use crate::src::w_wad::W_CheckNumForName;
+use crate::game::GameState;
+use crate::w_checksum::W_Checksum;
+use crate::w_wad::W_CheckNumForName;
 fn PlayerQuitGame(g: &mut GameState, player_num: usize) {
     let exitmsg = ::std::format!(
         "Player {} left the game",
         ((b'1' as u32).wrapping_add(player_num as u32) as u8) as char
     );
     g.g_game.playeringame[player_num] = false;
-    g.g_game.players[g.g_game.consoleplayer as usize].message =
-        Some(crate::src::cstr::intern(&exitmsg));
+    g.g_game.players[g.g_game.consoleplayer as usize].message = Some(crate::cstr::intern(&exitmsg));
     if g.g_game.demorecording {
         G_CheckDemoStatus(g);
     }

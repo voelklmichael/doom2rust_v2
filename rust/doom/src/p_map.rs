@@ -1,15 +1,15 @@
 //! Movement clipping, collision, line attacks and radius damage (C: p_map.c).
-use crate::src::i_system::I_Error;
-use crate::src::m_argv::M_CheckParmWithArgs;
-use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::m_misc::M_StrToInt;
-use crate::src::m_random::P_Random;
-use crate::src::p_inter::{P_DamageMobj, P_TouchSpecialThing};
-use crate::src::p_maputl::{
+use crate::i_system::I_Error;
+use crate::m_argv::M_CheckParmWithArgs;
+use crate::m_fixed::{FixedDiv, FixedMul};
+use crate::m_misc::M_StrToInt;
+use crate::m_random::P_Random;
+use crate::p_inter::{P_DamageMobj, P_TouchSpecialThing};
+use crate::p_maputl::{
     P_AproxDistance, P_BlockLinesIterator, P_BlockThingsIterator, P_BoxOnLineSide, P_LineOpening,
     P_PathTraverse, P_PointOnLineSide, P_SetThingPosition, P_UnsetThingPosition,
 };
-use crate::src::p_mobj::{
+use crate::p_mobj::{
     P_RemoveMobj, P_SetMobjState, P_SpawnBlood, P_SpawnMobj, P_SpawnPuff, P_SubstNullMobj,
 };
 use crate::types::LineRef;
@@ -17,12 +17,12 @@ use crate::types::MobjRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
 
-use crate::src::game::GameState;
-use crate::src::p_sight::P_CheckSight;
-use crate::src::p_spec::{P_CrossSpecialLine, P_ShootSpecialLine};
-use crate::src::p_switch::P_UseSpecialLine;
-use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
-use crate::src::s_sound::{S_StartSound, SoundOrigin};
+use crate::game::GameState;
+use crate::p_sight::P_CheckSight;
+use crate::p_spec::{P_CrossSpecialLine, P_ShootSpecialLine};
+use crate::p_switch::P_UseSpecialLine;
+use crate::r_main::{R_PointInSubsector, R_PointToAngle2};
+use crate::s_sound::{S_StartSound, SoundOrigin};
 pub fn PIT_StompThing(g: &mut GameState, thing: MobjRef) -> bool {
     if g.p_tick.mobj(thing).flags & MF_SHOOTABLE as i32 == 0 {
         return true;

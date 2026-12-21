@@ -1,11 +1,11 @@
 //! Floor/ceiling visplane rendering (C: r_plane.c).
-use crate::src::game::GameState;
-use crate::src::i_system::I_Error;
-use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::r_data::R_GetColumn;
-use crate::src::r_draw::CM_NULL;
-use crate::src::w_wad::{W_LumpData, W_ReleaseLumpNum};
+use crate::game::GameState;
+use crate::i_system::I_Error;
+use crate::m_fixed::{FixedDiv, FixedMul};
+use crate::r_data::R_GetColumn;
+use crate::r_draw::CM_NULL;
 use crate::types::*;
+use crate::w_wad::{W_LumpData, W_ReleaseLumpNum};
 pub fn R_InitPlanes() {}
 pub fn R_MapPlane(g: &mut GameState, y: i32, x1: i32, x2: i32) {
     let distance: fixed_t;

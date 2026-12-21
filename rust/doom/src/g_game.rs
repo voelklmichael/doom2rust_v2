@@ -1,38 +1,38 @@
 //! Game flow: new game, level transitions, demos, save/load and player input (C: g_game.c).
-use crate::src::am_map::{AM_Responder, AM_Stop, AM_Ticker};
-use crate::src::d_main::{D_AdvanceDemo, D_PageTicker};
-use crate::src::f_finale::{F_Responder, F_StartFinale, F_Ticker};
-use crate::src::game::GameState;
-use crate::src::hu_stuff::{HU_Responder, HU_Ticker, HU_dequeueChatChar};
-use crate::src::i_system::{I_Error, I_Quit};
-use crate::src::i_timer::I_GetTime;
-use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs};
-use crate::src::m_controls::KEY_WEAPONS;
-use crate::src::m_menu::M_StartControlPanel;
-use crate::src::m_misc::{M_TempFile, M_WriteFile};
-use crate::src::m_random::{M_ClearRandom, P_Random};
-use crate::src::p_map::P_CheckPosition;
-use crate::src::p_mobj::{P_RemoveMobj, P_SpawnMobj, P_SpawnPlayer};
-use crate::src::p_saveg::{
+use crate::am_map::{AM_Responder, AM_Stop, AM_Ticker};
+use crate::d_main::{D_AdvanceDemo, D_PageTicker};
+use crate::f_finale::{F_Responder, F_StartFinale, F_Ticker};
+use crate::game::GameState;
+use crate::hu_stuff::{HU_Responder, HU_Ticker, HU_dequeueChatChar};
+use crate::i_system::{I_Error, I_Quit};
+use crate::i_timer::I_GetTime;
+use crate::m_argv::{M_CheckParm, M_CheckParmWithArgs};
+use crate::m_controls::KEY_WEAPONS;
+use crate::m_menu::M_StartControlPanel;
+use crate::m_misc::{M_TempFile, M_WriteFile};
+use crate::m_random::{M_ClearRandom, P_Random};
+use crate::p_map::P_CheckPosition;
+use crate::p_mobj::{P_RemoveMobj, P_SpawnMobj, P_SpawnPlayer};
+use crate::p_saveg::{
     P_ArchivePlayers, P_ArchiveSpecials, P_ArchiveThinkers, P_ArchiveWorld, P_ReadSaveGameEOF,
     P_ReadSaveGameHeader, P_SaveGameFile, P_TempSaveGameFile, P_UnArchivePlayers,
     P_UnArchiveSpecials, P_UnArchiveThinkers, P_UnArchiveWorld, P_WriteSaveGameEOF,
     P_WriteSaveGameHeader,
 };
-use crate::src::p_setup::P_SetupLevel;
-use crate::src::p_tick::P_Ticker;
-use crate::src::r_data::{R_FlatNumForName, R_TextureNumForName};
-use crate::src::r_draw::R_FillBackScreen;
-use crate::src::r_main::{R_ExecuteSetViewSize, R_PointInSubsector};
-use crate::src::s_sound::{S_PauseSound, S_ResumeSound, S_StartSound, SoundOrigin};
-use crate::src::st_stuff::{ST_Responder, ST_Ticker};
-use crate::src::statdump::StatCopy;
-use crate::src::v_video::V_ScreenShot;
-use crate::src::w_wad::{W_CheckNumForName, W_LumpVecName, W_ReleaseLumpName};
-use crate::src::wi_stuff::{WI_End, WI_Start, WI_Ticker};
+use crate::p_setup::P_SetupLevel;
+use crate::p_tick::P_Ticker;
+use crate::r_data::{R_FlatNumForName, R_TextureNumForName};
+use crate::r_draw::R_FillBackScreen;
+use crate::r_main::{R_ExecuteSetViewSize, R_PointInSubsector};
+use crate::s_sound::{S_PauseSound, S_ResumeSound, S_StartSound, SoundOrigin};
+use crate::st_stuff::{ST_Responder, ST_Ticker};
+use crate::statdump::StatCopy;
 use crate::types::MobjRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
+use crate::v_video::V_ScreenShot;
+use crate::w_wad::{W_CheckNumForName, W_LumpVecName, W_ReleaseLumpName};
+use crate::wi_stuff::{WI_End, WI_Start, WI_Ticker};
 fn WeaponSelectable(g: &mut GameState, weapon: weapontype_t) -> bool {
     if weapon == wp_supershotgun as i32 as u32
         && (if g.doomstat.gamemission == pack_chex as i32 as u32 {
@@ -548,7 +548,7 @@ pub fn G_Ticker(g: &mut GameState) {
                 let turbomessage =
                     ::std::format!("{} is turbo!", g.hu_stuff.player_names[i as usize]);
                 g.g_game.players[g.g_game.consoleplayer as usize].message =
-                    Some(crate::src::cstr::intern(&turbomessage));
+                    Some(crate::cstr::intern(&turbomessage));
                 g.g_game.turbodetected[i as usize] = false;
             }
             if g.g_game.netgame && !g.g_game.netdemo && g.d_loop.gametic % g.d_loop.ticdup == 0 {
@@ -960,7 +960,7 @@ pub fn G_LoadGame(g: &mut GameState, name: &str) {
 pub fn G_DoLoadGame(g: &mut GameState) {
     g.g_game.gameaction = ga_nothing;
     g.p_saveg.save_stream =
-        crate::src::p_saveg::SaveStream::open_read(::std::path::Path::new(&g.g_game.savename));
+        crate::p_saveg::SaveStream::open_read(::std::path::Path::new(&g.g_game.savename));
     if g.p_saveg.save_stream.is_none() {
         return;
     }
@@ -1002,11 +1002,11 @@ pub fn G_DoSaveGame(g: &mut GameState) {
     let temp_savegame_file = P_TempSaveGameFile(g);
     let savegame_file = P_SaveGameFile(g, g.g_game.savegameslot);
     g.p_saveg.save_stream =
-        crate::src::p_saveg::SaveStream::open_write(::std::path::Path::new(&temp_savegame_file));
+        crate::p_saveg::SaveStream::open_write(::std::path::Path::new(&temp_savegame_file));
     if g.p_saveg.save_stream.is_none() {
         let recovery = M_TempFile("recovery.dsg");
         g.p_saveg.save_stream =
-            crate::src::p_saveg::SaveStream::open_write(::std::path::Path::new(&recovery));
+            crate::p_saveg::SaveStream::open_write(::std::path::Path::new(&recovery));
         if g.p_saveg.save_stream.is_none() {
             I_Error(
                 g,
@@ -1244,7 +1244,7 @@ pub fn G_RecordDemo(g: &mut GameState, name: &str) {
     maxsize = 0x20000_i32;
     let i: i32 = M_CheckParmWithArgs(g, "-maxdemo", 1);
     if i != 0 {
-        maxsize = crate::src::cstr::atoi_str(&g.m_argv.args[(i + 1) as usize]) * 1024;
+        maxsize = crate::cstr::atoi_str(&g.m_argv.args[(i + 1) as usize]) * 1024;
     }
     g.g_game.demobuffer = vec![0u8; maxsize as usize];
     g.g_game.demoend = maxsize as usize;

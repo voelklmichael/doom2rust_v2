@@ -1,8 +1,8 @@
 //! WAD loading from the command line and autoload (C: w_main.c).
-use crate::src::d_iwad::D_TryFindWADByName;
-use crate::src::game::GameState;
-use crate::src::m_argv::M_CheckParmWithArgs;
-use crate::src::w_wad::W_AddFile;
+use crate::d_iwad::D_TryFindWADByName;
+use crate::game::GameState;
+use crate::m_argv::M_CheckParmWithArgs;
+use crate::w_wad::W_AddFile;
 pub fn W_ParseCommandLine(g: &mut GameState) -> bool {
     let mut modifiedgame: bool = false;
     let mut p: i32;

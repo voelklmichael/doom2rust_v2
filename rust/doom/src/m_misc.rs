@@ -10,7 +10,7 @@ pub fn M_TempFile(s: &str) -> String {
     ::std::format!("/tmp/{}", s)
 }
 pub fn M_StrToInt(str: &str, result: &mut i32) -> bool {
-    match crate::src::cstr::str_to_int(str) {
+    match crate::cstr::str_to_int(str) {
         Some(v) => {
             *result = v;
             true

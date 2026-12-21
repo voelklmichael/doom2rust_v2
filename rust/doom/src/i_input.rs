@@ -1,7 +1,7 @@
 //! Platform input stub, feeds scripted events (C: i_input.c).
-use crate::src::d_event::D_PostEvent;
-use crate::src::doomgeneric_headless::DG_GetKey;
-use crate::src::game::GameState;
+use crate::d_event::D_PostEvent;
+use crate::doomgeneric_headless::DG_GetKey;
+use crate::game::GameState;
 use crate::types::*;
 fn TranslateKey(key: u8) -> u8 {
     key
