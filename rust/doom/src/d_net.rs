@@ -18,16 +18,14 @@ unsafe fn PlayerQuitGame(g: &mut GameState, mut player: *mut player_t) {
         G_CheckDemoStatus(g);
     }
 }
-unsafe fn RunTic(g: &mut GameState, mut cmds: *mut ticcmd_t, mut ingame: *mut boolean) {
-    let mut i: ::core::ffi::c_uint = 0;
-    i = 0 as ::core::ffi::c_uint;
-    while i < MAXPLAYERS as ::core::ffi::c_uint {
-        if g.g_game.demoplayback == 0 && g.g_game.playeringame[i as usize] != 0 && *ingame.offset(i as isize) == 0 {
-            { let __a0 = (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t; PlayerQuitGame(g, __a0); };
+unsafe fn RunTic(g: &mut GameState, set: &ticcmd_set_t) {
+    for i in 0..MAXPLAYERS as usize {
+        if g.g_game.demoplayback == 0 && g.g_game.playeringame[i] != 0 && set.ingame[i] == 0 {
+            let p = (&raw mut g.g_game.players[i]) as *mut player_t;
+            PlayerQuitGame(g, p);
         }
-        i = i.wrapping_add(1);
     }
-    g.d_net.netcmds = cmds;
+    g.d_net.netcmds.copy_from_slice(&set.cmds[..MAXPLAYERS as usize]);
     if g.d_main.advancedemo != 0 {
         D_DoAdvanceDemo(g);
     }
@@ -133,7 +131,7 @@ pub unsafe fn D_CheckNetGame(g: &mut GameState) {
     if g.g_game.netgame != 0 {
         g.d_main.autostart = true_0 as boolean;
     }
-    { let __a0 = &raw mut g.d_net.doom_loop_interface; D_RegisterLoopCallbacks(g, __a0); };
+    { let li = g.d_net.doom_loop_interface; D_RegisterLoopCallbacks(g, li); };
     SaveGameSettings(g, &raw mut settings);
     D_StartNetGame(g, &raw mut settings, None);
     LoadGameSettings(g, &raw mut settings);
@@ -155,21 +153,19 @@ pub unsafe fn D_CheckNetGame(g: &mut GameState) {
 }
 
 pub struct DNetState {
-    pub netcmds: *mut ticcmd_t,
+    pub netcmds: [ticcmd_t; MAXPLAYERS as usize],
     pub doom_loop_interface: loop_interface_t,
 }
 impl DNetState {
     pub const fn new() -> Self {
         Self {
-            netcmds: ::core::ptr::null::<ticcmd_t>() as *mut ticcmd_t,
+            netcmds: [ticcmd_t::zeroed(); MAXPLAYERS as usize],
             doom_loop_interface: unsafe {
     loop_interface_t {
-        ProcessEvents: Some(D_ProcessEvents),
-        BuildTiccmd: Some(
-            G_BuildTiccmd,
-        ),
-        RunTic: Some(RunTic),
-        RunMenu: Some(M_Ticker),
+        ProcessEvents: D_ProcessEvents,
+        BuildTiccmd: G_BuildTiccmd,
+        RunTic: RunTic,
+        RunMenu: M_Ticker,
     }
 },
         }

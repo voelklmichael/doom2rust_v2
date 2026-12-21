@@ -104,7 +104,7 @@ unsafe fn G_NextWeapon(g: &mut GameState, mut direction: ::core::ffi::c_int) -> 
     }
     return g.g_game.weapon_order_table[i as usize].weapon_num as ::core::ffi::c_int;
 }
-pub unsafe fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t, mut maketic: ::core::ffi::c_int) {
+pub unsafe fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     let mut strafe: boolean = 0;
     let mut bstrafe: boolean = 0;
@@ -112,16 +112,16 @@ pub unsafe fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t, mut maket
     let mut tspeed: ::core::ffi::c_int = 0;
     let mut forward: ::core::ffi::c_int = 0;
     let mut side: ::core::ffi::c_int = 0;
-    ::core::ptr::write_bytes((cmd as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<ticcmd_t>() as size_t) as usize);
-    (*cmd).consistancy = g.g_game.consistancy[g.g_game.consoleplayer as usize][(maketic % BACKUPTICS) as usize];
+    *cmd = ticcmd_t::zeroed();
+    cmd.consistancy = g.g_game.consistancy[g.g_game.consoleplayer as usize][(maketic % BACKUPTICS) as usize];
     strafe = (g.g_game.gamekeydown[g.m_controls.key_strafe as usize] != 0
-        || *g.g_game.mousebuttons.offset(g.m_controls.mousebstrafe as isize) != 0
-        || *g.g_game.joybuttons.offset(g.m_controls.joybstrafe as isize) != 0) as ::core::ffi::c_int
+        || g.g_game.mousearray[((g.m_controls.mousebstrafe) + 1) as usize] != 0
+        || g.g_game.joyarray[((g.m_controls.joybstrafe) + 1) as usize] != 0) as ::core::ffi::c_int
         as boolean;
     speed = (g.m_controls.key_speed >= NUMKEYS
         || g.m_controls.joybspeed >= MAX_JOY_BUTTONS
         || g.g_game.gamekeydown[g.m_controls.key_speed as usize] != 0
-        || *g.g_game.joybuttons.offset(g.m_controls.joybspeed as isize) != 0) as ::core::ffi::c_int;
+        || g.g_game.joyarray[((g.m_controls.joybspeed) + 1) as usize] != 0) as ::core::ffi::c_int;
     side = 0 as ::core::ffi::c_int;
     forward = side;
     if g.g_game.joyxmove < 0 as ::core::ffi::c_int
@@ -153,22 +153,22 @@ pub unsafe fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t, mut maket
         }
     } else {
         if g.g_game.gamekeydown[g.m_controls.key_right as usize] != 0 {
-            (*cmd).angleturn = ((*cmd).angleturn as ::core::ffi::c_int
+            cmd.angleturn = (cmd.angleturn as ::core::ffi::c_int
                 - g.g_game.angleturn[tspeed as usize] as ::core::ffi::c_int)
                 as ::core::ffi::c_short;
         }
         if g.g_game.gamekeydown[g.m_controls.key_left as usize] != 0 {
-            (*cmd).angleturn = ((*cmd).angleturn as ::core::ffi::c_int
+            cmd.angleturn = (cmd.angleturn as ::core::ffi::c_int
                 + g.g_game.angleturn[tspeed as usize] as ::core::ffi::c_int)
                 as ::core::ffi::c_short;
         }
         if g.g_game.joyxmove > 0 as ::core::ffi::c_int {
-            (*cmd).angleturn = ((*cmd).angleturn as ::core::ffi::c_int
+            cmd.angleturn = (cmd.angleturn as ::core::ffi::c_int
                 - g.g_game.angleturn[tspeed as usize] as ::core::ffi::c_int)
                 as ::core::ffi::c_short;
         }
         if g.g_game.joyxmove < 0 as ::core::ffi::c_int {
-            (*cmd).angleturn = ((*cmd).angleturn as ::core::ffi::c_int
+            cmd.angleturn = (cmd.angleturn as ::core::ffi::c_int
                 + g.g_game.angleturn[tspeed as usize] as ::core::ffi::c_int)
                 as ::core::ffi::c_short;
         }
@@ -186,42 +186,42 @@ pub unsafe fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t, mut maket
         forward -= g.g_game.forwardmove[speed as usize] as ::core::ffi::c_int;
     }
     if g.g_game.gamekeydown[g.m_controls.key_strafeleft as usize] != 0
-        || *g.g_game.joybuttons.offset(g.m_controls.joybstrafeleft as isize) != 0
-        || *g.g_game.mousebuttons.offset(g.m_controls.mousebstrafeleft as isize) != 0
+        || g.g_game.joyarray[((g.m_controls.joybstrafeleft) + 1) as usize] != 0
+        || g.g_game.mousearray[((g.m_controls.mousebstrafeleft) + 1) as usize] != 0
         || g.g_game.joystrafemove < 0 as ::core::ffi::c_int
     {
         side -= g.g_game.sidemove[speed as usize] as ::core::ffi::c_int;
     }
     if g.g_game.gamekeydown[g.m_controls.key_straferight as usize] != 0
-        || *g.g_game.joybuttons.offset(g.m_controls.joybstraferight as isize) != 0
-        || *g.g_game.mousebuttons.offset(g.m_controls.mousebstraferight as isize) != 0
+        || g.g_game.joyarray[((g.m_controls.joybstraferight) + 1) as usize] != 0
+        || g.g_game.mousearray[((g.m_controls.mousebstraferight) + 1) as usize] != 0
         || g.g_game.joystrafemove > 0 as ::core::ffi::c_int
     {
         side += g.g_game.sidemove[speed as usize] as ::core::ffi::c_int;
     }
-    (*cmd).chatchar = HU_dequeueChatChar(g) as byte;
+    cmd.chatchar = HU_dequeueChatChar(g) as byte;
     if g.g_game.gamekeydown[g.m_controls.key_fire as usize] != 0
-        || *g.g_game.mousebuttons.offset(g.m_controls.mousebfire as isize) != 0
-        || *g.g_game.joybuttons.offset(g.m_controls.joybfire as isize) != 0
+        || g.g_game.mousearray[((g.m_controls.mousebfire) + 1) as usize] != 0
+        || g.g_game.joyarray[((g.m_controls.joybfire) + 1) as usize] != 0
     {
-        (*cmd).buttons =
-            ((*cmd).buttons as ::core::ffi::c_int | BT_ATTACK as ::core::ffi::c_int) as byte;
+        cmd.buttons =
+            (cmd.buttons as ::core::ffi::c_int | BT_ATTACK as ::core::ffi::c_int) as byte;
     }
     if g.g_game.gamekeydown[g.m_controls.key_use as usize] != 0
-        || *g.g_game.joybuttons.offset(g.m_controls.joybuse as isize) != 0
-        || *g.g_game.mousebuttons.offset(g.m_controls.mousebuse as isize) != 0
+        || g.g_game.joyarray[((g.m_controls.joybuse) + 1) as usize] != 0
+        || g.g_game.mousearray[((g.m_controls.mousebuse) + 1) as usize] != 0
     {
-        (*cmd).buttons =
-            ((*cmd).buttons as ::core::ffi::c_int | BT_USE as ::core::ffi::c_int) as byte;
+        cmd.buttons =
+            (cmd.buttons as ::core::ffi::c_int | BT_USE as ::core::ffi::c_int) as byte;
         g.g_game.dclicks = 0 as ::core::ffi::c_int;
     }
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && g.g_game.next_weapon != 0 as ::core::ffi::c_int
     {
         i = { let __a0 = g.g_game.next_weapon; G_NextWeapon(g, __a0) };
-        (*cmd).buttons =
-            ((*cmd).buttons as ::core::ffi::c_int | BT_CHANGE as ::core::ffi::c_int) as byte;
-        (*cmd).buttons = ((*cmd).buttons as ::core::ffi::c_int
+        cmd.buttons =
+            (cmd.buttons as ::core::ffi::c_int | BT_CHANGE as ::core::ffi::c_int) as byte;
+        cmd.buttons = (cmd.buttons as ::core::ffi::c_int
             | i << BT_WEAPONSHIFT as ::core::ffi::c_int) as byte;
     } else {
         i = 0 as ::core::ffi::c_int;
@@ -230,9 +230,9 @@ pub unsafe fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t, mut maket
         {
             let mut key: ::core::ffi::c_int = KEY_WEAPONS[i as usize];
             if g.g_game.gamekeydown[key as usize] != 0 {
-                (*cmd).buttons = ((*cmd).buttons as ::core::ffi::c_int
+                cmd.buttons = (cmd.buttons as ::core::ffi::c_int
                     | BT_CHANGE as ::core::ffi::c_int) as byte;
-                (*cmd).buttons = ((*cmd).buttons as ::core::ffi::c_int
+                cmd.buttons = (cmd.buttons as ::core::ffi::c_int
                     | i << BT_WEAPONSHIFT as ::core::ffi::c_int)
                     as byte;
                 break;
@@ -242,23 +242,23 @@ pub unsafe fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t, mut maket
         }
     }
     g.g_game.next_weapon = 0 as ::core::ffi::c_int;
-    if *g.g_game.mousebuttons.offset(g.m_controls.mousebforward as isize) != 0 {
+    if g.g_game.mousearray[((g.m_controls.mousebforward) + 1) as usize] != 0 {
         forward += g.g_game.forwardmove[speed as usize] as ::core::ffi::c_int;
     }
-    if *g.g_game.mousebuttons.offset(g.m_controls.mousebbackward as isize) != 0 {
+    if g.g_game.mousearray[((g.m_controls.mousebbackward) + 1) as usize] != 0 {
         forward -= g.g_game.forwardmove[speed as usize] as ::core::ffi::c_int;
     }
     if g.m_controls.dclick_use != 0 {
-        if *g.g_game.mousebuttons.offset(g.m_controls.mousebforward as isize) != g.g_game.dclickstate
+        if g.g_game.mousearray[((g.m_controls.mousebforward) + 1) as usize] != g.g_game.dclickstate
             && g.g_game.dclicktime > 1 as ::core::ffi::c_int
         {
-            g.g_game.dclickstate = *g.g_game.mousebuttons.offset(g.m_controls.mousebforward as isize);
+            g.g_game.dclickstate = g.g_game.mousearray[((g.m_controls.mousebforward) + 1) as usize];
             if g.g_game.dclickstate != 0 {
                 g.g_game.dclicks += 1;
             }
             if g.g_game.dclicks == 2 as ::core::ffi::c_int {
-                (*cmd).buttons =
-                    ((*cmd).buttons as ::core::ffi::c_int | BT_USE as ::core::ffi::c_int) as byte;
+                cmd.buttons =
+                    (cmd.buttons as ::core::ffi::c_int | BT_USE as ::core::ffi::c_int) as byte;
                 g.g_game.dclicks = 0 as ::core::ffi::c_int;
             } else {
                 g.g_game.dclicktime = 0 as ::core::ffi::c_int;
@@ -270,8 +270,8 @@ pub unsafe fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t, mut maket
                 g.g_game.dclickstate = 0 as boolean;
             }
         }
-        bstrafe = (*g.g_game.mousebuttons.offset(g.m_controls.mousebstrafe as isize) != 0
-            || *g.g_game.joybuttons.offset(g.m_controls.joybstrafe as isize) != 0) as ::core::ffi::c_int
+        bstrafe = (g.g_game.mousearray[((g.m_controls.mousebstrafe) + 1) as usize] != 0
+            || g.g_game.joyarray[((g.m_controls.joybstrafe) + 1) as usize] != 0) as ::core::ffi::c_int
             as boolean;
         if bstrafe != g.g_game.dclickstate2 && g.g_game.dclicktime2 > 1 as ::core::ffi::c_int {
             g.g_game.dclickstate2 = bstrafe;
@@ -279,8 +279,8 @@ pub unsafe fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t, mut maket
                 g.g_game.dclicks2 += 1;
             }
             if g.g_game.dclicks2 == 2 as ::core::ffi::c_int {
-                (*cmd).buttons =
-                    ((*cmd).buttons as ::core::ffi::c_int | BT_USE as ::core::ffi::c_int) as byte;
+                cmd.buttons =
+                    (cmd.buttons as ::core::ffi::c_int | BT_USE as ::core::ffi::c_int) as byte;
                 g.g_game.dclicks2 = 0 as ::core::ffi::c_int;
             } else {
                 g.g_game.dclicktime2 = 0 as ::core::ffi::c_int;
@@ -297,7 +297,7 @@ pub unsafe fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t, mut maket
     if strafe != 0 {
         side += g.g_game.mousex * 2 as ::core::ffi::c_int;
     } else {
-        (*cmd).angleturn = ((*cmd).angleturn as ::core::ffi::c_int
+        cmd.angleturn = (cmd.angleturn as ::core::ffi::c_int
             - g.g_game.mousex * 0x8 as ::core::ffi::c_int)
             as ::core::ffi::c_short;
     }
@@ -316,27 +316,27 @@ pub unsafe fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t, mut maket
     } else if side < -g.g_game.forwardmove[1 as ::core::ffi::c_int as usize] {
         side = -g.g_game.forwardmove[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
     }
-    (*cmd).forwardmove =
-        ((*cmd).forwardmove as ::core::ffi::c_int + forward) as ::core::ffi::c_schar;
-    (*cmd).sidemove = ((*cmd).sidemove as ::core::ffi::c_int + side) as ::core::ffi::c_schar;
+    cmd.forwardmove =
+        (cmd.forwardmove as ::core::ffi::c_int + forward) as ::core::ffi::c_schar;
+    cmd.sidemove = (cmd.sidemove as ::core::ffi::c_int + side) as ::core::ffi::c_schar;
     if g.g_game.sendpause != 0 {
         g.g_game.sendpause = false_0 as boolean;
-        (*cmd).buttons =
+        cmd.buttons =
             (BT_SPECIAL as ::core::ffi::c_int | BTS_PAUSE as ::core::ffi::c_int) as byte;
     }
     if g.g_game.sendsave != 0 {
         g.g_game.sendsave = false_0 as boolean;
-        (*cmd).buttons = (BT_SPECIAL as ::core::ffi::c_int
+        cmd.buttons = (BT_SPECIAL as ::core::ffi::c_int
             | BTS_SAVEGAME as ::core::ffi::c_int
             | g.g_game.savegameslot << BTS_SAVESHIFT as ::core::ffi::c_int) as byte;
     }
     if g.g_game.lowres_turn != 0 {
         let mut desired_angleturn: ::core::ffi::c_short = 0;
-        desired_angleturn = ((*cmd).angleturn as ::core::ffi::c_int + g.g_game.carry as ::core::ffi::c_int)
+        desired_angleturn = (cmd.angleturn as ::core::ffi::c_int + g.g_game.carry as ::core::ffi::c_int)
             as ::core::ffi::c_short;
-        (*cmd).angleturn = (desired_angleturn as ::core::ffi::c_int + 128 as ::core::ffi::c_int
+        cmd.angleturn = (desired_angleturn as ::core::ffi::c_int + 128 as ::core::ffi::c_int
             & 0xff00 as ::core::ffi::c_int) as ::core::ffi::c_short;
-        g.g_game.carry = (desired_angleturn as ::core::ffi::c_int - (*cmd).angleturn as ::core::ffi::c_int)
+        g.g_game.carry = (desired_angleturn as ::core::ffi::c_int - cmd.angleturn as ::core::ffi::c_int)
             as ::core::ffi::c_short;
     }
 }
@@ -397,25 +397,25 @@ pub unsafe fn G_DoLoadLevel(g: &mut GameState) {
         g.g_game.players[g.g_game.consoleplayer as usize].message = Some("Press escape to quit.");
     }
 }
-unsafe fn SetJoyButtons(g: &mut GameState, mut buttons_mask: ::core::ffi::c_uint) {
+fn SetJoyButtons(g: &mut GameState, mut buttons_mask: ::core::ffi::c_uint) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAX_JOY_BUTTONS {
         let mut button_on: ::core::ffi::c_int =
             (buttons_mask & ((1 as ::core::ffi::c_int) << i) as ::core::ffi::c_uint
                 != 0 as ::core::ffi::c_uint) as ::core::ffi::c_int;
-        if *g.g_game.joybuttons.offset(i as isize) == 0 && button_on != 0 {
+        if g.g_game.joyarray[((i) + 1) as usize] == 0 && button_on != 0 {
             if i == g.m_controls.joybprevweapon {
                 g.g_game.next_weapon = -(1 as ::core::ffi::c_int);
             } else if i == g.m_controls.joybnextweapon {
                 g.g_game.next_weapon = 1 as ::core::ffi::c_int;
             }
         }
-        *g.g_game.joybuttons.offset(i as isize) = button_on as boolean;
+        g.g_game.joyarray[((i) + 1) as usize] = button_on as boolean;
         i += 1;
     }
 }
-unsafe fn SetMouseButtons(g: &mut GameState, mut buttons_mask: ::core::ffi::c_uint) {
+fn SetMouseButtons(g: &mut GameState, mut buttons_mask: ::core::ffi::c_uint) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAX_MOUSE_BUTTONS {
@@ -423,14 +423,14 @@ unsafe fn SetMouseButtons(g: &mut GameState, mut buttons_mask: ::core::ffi::c_ui
             (buttons_mask & ((1 as ::core::ffi::c_int) << i) as ::core::ffi::c_uint
                 != 0 as ::core::ffi::c_uint) as ::core::ffi::c_int
                 as ::core::ffi::c_uint;
-        if *g.g_game.mousebuttons.offset(i as isize) == 0 && button_on != 0 {
+        if g.g_game.mousearray[((i) + 1) as usize] == 0 && button_on != 0 {
             if i == g.m_controls.mousebprevweapon {
                 g.g_game.next_weapon = -(1 as ::core::ffi::c_int);
             } else if i == g.m_controls.mousebnextweapon {
                 g.g_game.next_weapon = 1 as ::core::ffi::c_int;
             }
         }
-        *g.g_game.mousebuttons.offset(i as isize) = button_on as boolean;
+        g.g_game.mousearray[((i) + 1) as usize] = button_on as boolean;
         i += 1;
     }
 }
@@ -594,7 +594,7 @@ pub unsafe fn G_Ticker(g: &mut GameState) {
     while i < MAXPLAYERS {
         if g.g_game.playeringame[i as usize] != 0 {
             cmd = &raw mut (*(&raw mut g.g_game.players as *mut player_t).offset(i as isize)).cmd;
-            ::core::ptr::copy_nonoverlapping((g.d_net.netcmds.offset(i as isize) as *mut ticcmd_t as *const ::core::ffi::c_void) as *const u8, (cmd as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<ticcmd_t>() as size_t) as usize);
+            *cmd = g.d_net.netcmds[i as usize];
             if g.g_game.demoplayback != 0 {
                 G_ReadDemoTiccmd(g, cmd);
             }
@@ -1595,12 +1595,6 @@ pub unsafe fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
     }
     return false_0 as boolean;
 }
-pub unsafe fn g_game_static_init(g: &mut GameState) {
-    g.g_game.joybuttons = (&raw mut g.g_game.joyarray as *mut boolean).offset(1 as ::core::ffi::c_int as isize)
-        as *mut boolean;
-    g.g_game.mousebuttons = (&raw mut g.g_game.mousearray as *mut boolean).offset(1 as ::core::ffi::c_int as isize)
-        as *mut boolean;
-}
 
 pub struct GGameState {
     pub carry: ::core::ffi::c_short,
@@ -1646,7 +1640,6 @@ pub struct GGameState {
     pub gamekeydown: [boolean; 256],
     pub turnheld: ::core::ffi::c_int,
     pub mousearray: [boolean; 9],
-    pub mousebuttons: *mut boolean,
     pub mousex: ::core::ffi::c_int,
     pub mousey: ::core::ffi::c_int,
     pub dclicktime: ::core::ffi::c_int,
@@ -1659,7 +1652,6 @@ pub struct GGameState {
     pub joyymove: ::core::ffi::c_int,
     pub joystrafemove: ::core::ffi::c_int,
     pub joyarray: [boolean; 21],
-    pub joybuttons: *mut boolean,
     pub savegameslot: ::core::ffi::c_int,
     pub savedescription: String,
     pub bodyque: [*mut mobj_t; 32],
@@ -1838,7 +1830,6 @@ impl GGameState {
             gamekeydown: [0; 256],
             turnheld: 0,
             mousearray: [0; 9],
-            mousebuttons: ::core::ptr::null::<boolean>() as *mut boolean,
             mousex: 0,
             mousey: 0,
             dclicktime: 0,
@@ -1851,7 +1842,6 @@ impl GGameState {
             joyymove: 0,
             joystrafemove: 0,
             joyarray: [0; 21],
-            joybuttons: ::core::ptr::null::<boolean>() as *mut boolean,
             savegameslot: 0,
             savedescription: String::new(),
             bodyque: [::core::ptr::null::<mobj_t>() as *mut mobj_t; 32],
