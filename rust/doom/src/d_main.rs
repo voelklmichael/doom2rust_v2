@@ -31,8 +31,7 @@ use crate::src::w_wad::{W_AddFile, W_CacheLumpName, W_CheckCorrectIWAD, W_CheckN
 use crate::src::wi_stuff::{WI_Drawer};
 use crate::src::z_zone::{Z_Init, Z_Malloc};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn D_ProcessEvents(g: &mut GameState) {
+pub unsafe fn D_ProcessEvents(g: &mut GameState) {
     if g.d_main.storedemo != 0 {
         return;
     }
@@ -43,8 +42,7 @@ pub unsafe extern "C" fn D_ProcessEvents(g: &mut GameState) {
         G_Responder(g, &ev);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_Display(g: &mut GameState) {
+pub unsafe fn D_Display(g: &mut GameState) {
     let mut nowtime: ::core::ffi::c_int = 0;
     let mut tics: ::core::ffi::c_int = 0;
     let mut wipestart: ::core::ffi::c_int = 0;
@@ -211,8 +209,7 @@ pub fn D_BindVariables(g: &mut GameState) {
     g.m_controls.key_multi_msgplayer[2 as ::core::ffi::c_int as usize] = HUSTR_KEYBROWN;
     g.m_controls.key_multi_msgplayer[3 as ::core::ffi::c_int as usize] = HUSTR_KEYRED;
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_GrabMouseCallback(g: &mut GameState) -> boolean {
+pub unsafe fn D_GrabMouseCallback(g: &mut GameState) -> boolean {
     if g.dummy.drone != 0 {
         return false_0 as boolean;
     }
@@ -224,8 +221,7 @@ pub unsafe extern "C" fn D_GrabMouseCallback(g: &mut GameState) -> boolean {
         && g.g_game.demoplayback == 0
         && g.d_main.advancedemo == 0) as ::core::ffi::c_int as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn doomgeneric_Tick(g: &mut GameState) {
+pub unsafe fn doomgeneric_Tick(g: &mut GameState) {
     I_StartFrame();
     TryRunTics(g);
     S_UpdateSounds(g.alias(), g.g_game.players[g.g_game.consoleplayer as usize].mo);
@@ -233,8 +229,7 @@ pub unsafe extern "C" fn doomgeneric_Tick(g: &mut GameState) {
         D_Display(g);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_DoomLoop(g: &mut GameState) {
+pub unsafe fn D_DoomLoop(g: &mut GameState) {
     if g.d_main.bfgedition != 0
         && (g.g_game.demorecording != 0
             || g.g_game.gameaction as ::core::ffi::c_uint
@@ -251,7 +246,7 @@ pub unsafe extern "C" fn D_DoomLoop(g: &mut GameState) {
     I_SetWindowTitle(g.doomstat.gamedescription);
     I_GraphicsCheckCommandLine();
     I_SetGrabMouseCallback(Some(
-        D_GrabMouseCallback as unsafe extern "C" fn(&mut GameState) -> boolean,
+        D_GrabMouseCallback as unsafe fn(&mut GameState) -> boolean,
     ));
     I_InitGraphics(g);
     I_EnableLoadingDisk();
@@ -269,8 +264,7 @@ pub fn D_PageTicker(g: &mut GameState) {
         D_AdvanceDemo(g);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_PageDrawer(g: &mut GameState) {
+pub unsafe fn D_PageDrawer(g: &mut GameState) {
     V_DrawPatch(g.alias(), 
         0 as ::core::ffi::c_int,
         0 as ::core::ffi::c_int,
@@ -280,8 +274,7 @@ pub unsafe extern "C" fn D_PageDrawer(g: &mut GameState) {
 pub fn D_AdvanceDemo(g: &mut GameState) {
     g.d_main.advancedemo = true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_DoAdvanceDemo(g: &mut GameState) {
+pub unsafe fn D_DoAdvanceDemo(g: &mut GameState) {
     g.g_game.players[g.g_game.consoleplayer as usize].playerstate = PST_LIVE;
     g.d_main.advancedemo = false_0 as boolean;
     g.g_game.usergame = false_0 as boolean;
@@ -381,8 +374,7 @@ fn SetMissionForPackName(g: &mut GameState, pack_name: &str) {
     }
     I_Error(g, &::std::format!("Unknown mission pack name: {}", pack_name));
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_IdentifyVersion(g: &mut GameState) {
+pub unsafe fn D_IdentifyVersion(g: &mut GameState) {
     if g.doomstat.gamemission as ::core::ffi::c_uint == none as ::core::ffi::c_int as ::core::ffi::c_uint {
         let mut i: ::core::ffi::c_uint = 0;
         i = 0 as ::core::ffi::c_uint;
@@ -565,8 +557,7 @@ unsafe fn D_Endoom(g: &mut GameState) {
     I_Endoom(endoom);
     ::std::process::exit(0);
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
+pub unsafe fn D_DoomMain(g: &mut GameState) {
     let mut p: ::core::ffi::c_int = 0;
     let mut demolumpname = String::new();
     I_AtExit(g, 

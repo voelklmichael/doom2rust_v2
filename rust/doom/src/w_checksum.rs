@@ -8,7 +8,7 @@ fn GetFileNumber(g: &mut GameState, handle: *mut wad_file_t) -> ::core::ffi::c_i
     g.w_checksum.open_wadfiles.push(handle);
     (g.w_checksum.open_wadfiles.len() - 1) as ::core::ffi::c_int
 }
-unsafe extern "C" fn ChecksumAddLump(g: &mut GameState, 
+unsafe fn ChecksumAddLump(g: &mut GameState, 
     mut sha1_context: *mut sha1_context_t,
     mut lump: *mut lumpinfo_t,
 ) {
@@ -22,8 +22,7 @@ unsafe extern "C" fn ChecksumAddLump(g: &mut GameState,
     SHA1_UpdateInt32(sha1_context, (*lump).position as ::core::ffi::c_uint);
     SHA1_UpdateInt32(sha1_context, (*lump).size as ::core::ffi::c_uint);
 }
-#[no_mangle]
-pub unsafe extern "C" fn W_Checksum(g: &mut GameState, mut digest: *mut byte) {
+pub unsafe fn W_Checksum(g: &mut GameState, mut digest: *mut byte) {
     let mut sha1_context: sha1_context_t = sha1_context_s {
         h0: 0,
         h1: 0,

@@ -3,12 +3,10 @@ use crate::src::i_system::{I_Error};
 use crate::src::v_video::{V_CopyRect, V_DrawPatch};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn STlib_init(g: &mut GameState) {
+pub unsafe fn STlib_init(g: &mut GameState) {
     g.st_lib.sttminus = W_CacheLumpName(g, "STTMINUS", PU_STATIC as ::core::ffi::c_int) as *mut patch_t;
 }
-#[no_mangle]
-pub unsafe extern "C" fn STlib_initNum(
+pub unsafe fn STlib_initNum(
     mut n: *mut st_number_t,
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
@@ -25,8 +23,7 @@ pub unsafe extern "C" fn STlib_initNum(
     (*n).on = on;
     (*n).p = pl;
 }
-#[no_mangle]
-pub unsafe extern "C" fn STlib_drawNum(g: &mut GameState, mut n: *mut st_number_t, mut refresh: boolean) {
+pub unsafe fn STlib_drawNum(g: &mut GameState, mut n: *mut st_number_t, mut refresh: boolean) {
     let mut numdigits: ::core::ffi::c_int = (*n).width;
     let mut num: ::core::ffi::c_int = *(*n).num;
     let mut w: ::core::ffi::c_int =
@@ -86,14 +83,12 @@ pub unsafe extern "C" fn STlib_drawNum(g: &mut GameState, mut n: *mut st_number_
         V_DrawPatch(g.alias(), x - 8 as ::core::ffi::c_int, (*n).y, g.st_lib.sttminus);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn STlib_updateNum(g: &mut GameState, mut n: *mut st_number_t, mut refresh: boolean) {
+pub unsafe fn STlib_updateNum(g: &mut GameState, mut n: *mut st_number_t, mut refresh: boolean) {
     if *(*n).on != 0 {
         STlib_drawNum(g, n, refresh);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn STlib_initPercent(
+pub unsafe fn STlib_initPercent(
     mut p: *mut st_percent_t,
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
@@ -105,8 +100,7 @@ pub unsafe extern "C" fn STlib_initPercent(
     STlib_initNum(&raw mut (*p).n, x, y, pl, num, on, 3 as ::core::ffi::c_int);
     (*p).p = percent;
 }
-#[no_mangle]
-pub unsafe extern "C" fn STlib_updatePercent(g: &mut GameState, 
+pub unsafe fn STlib_updatePercent(g: &mut GameState, 
     mut per: *mut st_percent_t,
     mut refresh: ::core::ffi::c_int,
 ) {
@@ -115,8 +109,7 @@ pub unsafe extern "C" fn STlib_updatePercent(g: &mut GameState,
     }
     STlib_updateNum(g, &raw mut (*per).n, refresh as boolean);
 }
-#[no_mangle]
-pub unsafe extern "C" fn STlib_initMultIcon(
+pub unsafe fn STlib_initMultIcon(
     mut i: *mut st_multicon_t,
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
@@ -131,8 +124,7 @@ pub unsafe extern "C" fn STlib_initMultIcon(
     (*i).on = on;
     (*i).p = il;
 }
-#[no_mangle]
-pub unsafe extern "C" fn STlib_updateMultIcon(g: &mut GameState, mut mi: *mut st_multicon_t, mut refresh: boolean) {
+pub unsafe fn STlib_updateMultIcon(g: &mut GameState, mut mi: *mut st_multicon_t, mut refresh: boolean) {
     let mut w: ::core::ffi::c_int = 0;
     let mut h: ::core::ffi::c_int = 0;
     let mut x: ::core::ffi::c_int = 0;
@@ -157,8 +149,7 @@ pub unsafe extern "C" fn STlib_updateMultIcon(g: &mut GameState, mut mi: *mut st
         (*mi).oldinum = *(*mi).inum;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn STlib_initBinIcon(
+pub unsafe fn STlib_initBinIcon(
     mut b: *mut st_binicon_t,
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
@@ -173,8 +164,7 @@ pub unsafe extern "C" fn STlib_initBinIcon(
     (*b).on = on;
     (*b).p = i;
 }
-#[no_mangle]
-pub unsafe extern "C" fn STlib_updateBinIcon(g: &mut GameState, mut bi: *mut st_binicon_t, mut refresh: boolean) {
+pub unsafe fn STlib_updateBinIcon(g: &mut GameState, mut bi: *mut st_binicon_t, mut refresh: boolean) {
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
     let mut w: ::core::ffi::c_int = 0;

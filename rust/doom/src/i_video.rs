@@ -28,8 +28,7 @@ impl color {
         self.b_g_r_a[3] = v as u8;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn cmap_to_fb(g: &mut GameState, 
+pub unsafe fn cmap_to_fb(g: &mut GameState, 
     mut out: *mut uint8_t,
     mut in_0: *mut uint8_t,
     mut in_pixels: ::core::ffi::c_int,
@@ -71,8 +70,7 @@ pub unsafe extern "C" fn cmap_to_fb(g: &mut GameState,
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
+pub unsafe fn I_InitGraphics(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut gfxmodeparm: ::core::ffi::c_int = 0;
     let mode: String;
@@ -138,8 +136,7 @@ pub fn I_StartTic(g: &mut GameState) {
     I_GetEvent(g);
 }
 pub fn I_UpdateNoBlit() {}
-#[no_mangle]
-pub unsafe extern "C" fn I_FinishUpdate(g: &mut GameState) {
+pub unsafe fn I_FinishUpdate(g: &mut GameState) {
     let mut y: ::core::ffi::c_int = 0;
     let mut x_offset: ::core::ffi::c_int = 0;
     let mut y_offset: ::core::ffi::c_int = 0;
@@ -193,12 +190,10 @@ pub unsafe extern "C" fn I_FinishUpdate(g: &mut GameState) {
     }
     DG_DrawFrame(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_ReadScreen(g: &mut GameState, mut scr: *mut byte) {
+pub unsafe fn I_ReadScreen(g: &mut GameState, mut scr: *mut byte) {
     ::core::ptr::copy_nonoverlapping((g.i_video.I_VideoBuffer as *const ::core::ffi::c_void) as *const u8, (scr as *mut ::core::ffi::c_void) as *mut u8, ((SCREENWIDTH * SCREENHEIGHT) as size_t) as usize);
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_SetPalette(g: &mut GameState, mut palette: *mut byte) {
+pub unsafe fn I_SetPalette(g: &mut GameState, mut palette: *mut byte) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < 256 as ::core::ffi::c_int {

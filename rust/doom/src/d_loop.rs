@@ -14,7 +14,7 @@ fn GetAdjustedTime(g: &mut GameState) -> ::core::ffi::c_int {
     }
     return time_ms * TICRATE / 1000 as ::core::ffi::c_int;
 }
-unsafe extern "C" fn BuildNewTic(g: &mut GameState) -> boolean {
+unsafe fn BuildNewTic(g: &mut GameState) -> boolean {
     let mut gameticdiv: ::core::ffi::c_int = 0;
     let mut cmd: ticcmd_t = ticcmd_t {
         forwardmove: 0,
@@ -58,8 +58,7 @@ unsafe extern "C" fn BuildNewTic(g: &mut GameState) -> boolean {
     g.d_loop.maketic += 1;
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn NetUpdate(g: &mut GameState) {
+pub unsafe fn NetUpdate(g: &mut GameState) {
     let mut nowtime: ::core::ffi::c_int = 0;
     let mut newtics: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
@@ -87,8 +86,7 @@ pub unsafe extern "C" fn NetUpdate(g: &mut GameState) {
 pub fn D_StartGameLoop(g: &mut GameState) {
     g.d_loop.lasttime = GetAdjustedTime(g) / g.d_loop.ticdup;
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_StartNetGame(g: &mut GameState, 
+pub unsafe fn D_StartNetGame(g: &mut GameState, 
     mut settings: *mut net_gamesettings_t,
     mut callback: netgame_startup_callback_t,
 ) {
@@ -101,8 +99,7 @@ pub unsafe extern "C" fn D_StartNetGame(g: &mut GameState,
     g.d_loop.ticdup = (*settings).ticdup;
     g.d_loop.new_sync = (*settings).new_sync as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_InitNetGame(g: &mut GameState, mut connect_data: *mut net_connect_data_t) -> boolean {
+pub unsafe fn D_InitNetGame(g: &mut GameState, mut connect_data: *mut net_connect_data_t) -> boolean {
     let mut result: boolean = false_0 as boolean;
     I_AtExit(g, 
         D_QuitNetGame,
@@ -166,7 +163,7 @@ fn PlayersInGame(g: &mut GameState) -> boolean {
     }
     return result;
 }
-unsafe extern "C" fn TicdupSquash(mut set: *mut ticcmd_set_t) {
+unsafe fn TicdupSquash(mut set: *mut ticcmd_set_t) {
     let mut cmd: *mut ticcmd_t = ::core::ptr::null_mut::<ticcmd_t>();
     let mut i: ::core::ffi::c_uint = 0;
     i = 0 as ::core::ffi::c_uint;
@@ -179,7 +176,7 @@ unsafe extern "C" fn TicdupSquash(mut set: *mut ticcmd_set_t) {
         i = i.wrapping_add(1);
     }
 }
-unsafe extern "C" fn SinglePlayerClear(g: &mut GameState, mut set: *mut ticcmd_set_t) {
+unsafe fn SinglePlayerClear(g: &mut GameState, mut set: *mut ticcmd_set_t) {
     let mut i: ::core::ffi::c_uint = 0;
     i = 0 as ::core::ffi::c_uint;
     while i < NET_MAXPLAYERS as ::core::ffi::c_uint {
@@ -189,8 +186,7 @@ unsafe extern "C" fn SinglePlayerClear(g: &mut GameState, mut set: *mut ticcmd_s
         i = i.wrapping_add(1);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn TryRunTics(g: &mut GameState) {
+pub unsafe fn TryRunTics(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut lowtic: ::core::ffi::c_int = 0;
     let mut entertic: ::core::ffi::c_int = 0;

@@ -5,8 +5,7 @@ use crate::src::s_sound::{S_StartSound};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::{GameState};
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
-#[no_mangle]
-pub unsafe extern "C" fn HU_Init(g: &mut GameState) {
+pub unsafe fn HU_Init(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     j = HU_FONTSTART;
@@ -22,8 +21,7 @@ pub unsafe extern "C" fn HU_Init(g: &mut GameState) {
 pub fn HU_Stop(g: &mut GameState) {
     g.hu_stuff.headsupactive = false_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn HU_Start(g: &mut GameState) {
+pub unsafe fn HU_Start(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut s: &str = "";
     if g.hu_stuff.headsupactive != 0 {
@@ -108,8 +106,7 @@ pub unsafe fn HU_Erase(g: &mut GameState) {
     HUlib_eraseTextLine(g, &mut w);
     g.hu_stuff.w_title = w;
 }
-#[no_mangle]
-pub unsafe extern "C" fn HU_Ticker(g: &mut GameState) {
+pub unsafe fn HU_Ticker(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut rc: ::core::ffi::c_int = 0;
     let mut c: ::core::ffi::c_char = 0;
@@ -189,8 +186,7 @@ pub unsafe extern "C" fn HU_Ticker(g: &mut GameState) {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn HU_queueChatChar(g: &mut GameState, mut c: ::core::ffi::c_char) {
+pub unsafe fn HU_queueChatChar(g: &mut GameState, mut c: ::core::ffi::c_char) {
     if g.hu_stuff.head + 1 as ::core::ffi::c_int & QUEUESIZE - 1 as ::core::ffi::c_int == g.hu_stuff.tail {
         (*g.hu_stuff.plr).message = Some("[Message unsent]");
     } else {
@@ -208,8 +204,7 @@ pub fn HU_dequeueChatChar(g: &mut GameState) -> ::core::ffi::c_char {
     }
     return c;
 }
-#[no_mangle]
-pub unsafe extern "C" fn HU_Responder(g: &mut GameState, ev: &event_t) -> boolean {
+pub unsafe fn HU_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     let mut eatkey: boolean = false_0 as boolean;
     let mut c: ::core::ffi::c_uchar = 0;
     let mut i: ::core::ffi::c_int = 0;
