@@ -8,7 +8,6 @@ use crate::p_floor::{EV_BuildStairs, EV_DoFloor};
 use crate::p_lights::EV_LightTurnOn;
 use crate::p_plats::EV_DoPlat;
 use crate::p_spec::EV_DoDonut;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::r_data::R_TextureNumForName;
 use crate::s_sound::{S_StartSound, SoundOrigin};

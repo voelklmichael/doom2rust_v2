@@ -2,7 +2,6 @@
 use crate::game::GameState;
 use crate::i_input::I_GetEvent;
 use crate::i_system::I_Error;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::*;
 impl color {

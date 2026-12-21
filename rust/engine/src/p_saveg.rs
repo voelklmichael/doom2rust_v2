@@ -9,7 +9,6 @@ use crate::p_plats::P_AddActivePlat;
 use crate::p_tick::{
     P_AddSpecial, P_AddThinker, P_InitThinkers, P_NewMobj, P_SetStasis, Sched, Thinker,
 };
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::MobjRef;
 use crate::types::SectorRef;

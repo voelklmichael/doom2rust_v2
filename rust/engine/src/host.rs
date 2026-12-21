@@ -3,8 +3,6 @@
 //! The engine is `no_std` and does no I/O of its own: everything it needs from the platform
 //! (files, console, clock, input, video, sound) goes through the [`Host`] trait. Front ends
 //! (headless oracle runner, windowed player) implement it.
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::pixel_t;
 use alloc::vec::Vec;
 

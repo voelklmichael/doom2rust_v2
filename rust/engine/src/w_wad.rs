@@ -4,7 +4,6 @@ use crate::d_mode::D_GameMissionString;
 use crate::game::GameState;
 use crate::i_system::I_Error;
 use crate::m_misc::M_ExtractFileBase;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::*;
 pub fn W_LumpNameHash(s: &[i8; 8]) -> u32 {

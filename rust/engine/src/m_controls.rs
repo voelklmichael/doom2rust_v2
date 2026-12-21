@@ -1,6 +1,4 @@
 //! Default key/mouse/joystick bindings (C: m_controls.c).
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::*;
 
 pub const KEY_ENTER: i32 = 13;

@@ -7,8 +7,6 @@ use crate::p_enemy::P_NoiseAlert;
 use crate::p_inter::P_DamageMobj;
 use crate::p_map::{P_AimLineAttack, P_LineAttack};
 use crate::p_mobj::{P_SetMobjState, P_SpawnMobj, P_SpawnPlayerMissile};
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::r_main::R_PointToAngle2;
 use crate::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::MobjRef;

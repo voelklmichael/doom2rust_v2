@@ -3,8 +3,6 @@ use crate::d_loop::NetUpdate;
 use crate::game::GameState;
 use crate::m_fixed::{FixedDiv, FixedMul};
 use crate::p_setup::PSetupState;
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
 use crate::r_data::R_InitData;
 use crate::r_draw::{

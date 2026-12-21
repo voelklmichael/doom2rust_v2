@@ -1,6 +1,4 @@
 //! Stubs for networking and other subsystems not needed headless (C: dummy.c).
-#[allow(unused_imports)]
-use crate::prelude::*;
 
 pub struct DummyState {
     pub net_client_connected: bool,

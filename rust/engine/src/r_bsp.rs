@@ -1,8 +1,6 @@
 //! BSP traversal and wall/sector clipping for rendering (C: r_bsp.c).
 use crate::game::GameState;
 use crate::i_system::I_Error;
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::r_main::{R_PointOnSide, R_PointToAngle};
 use crate::r_plane::{R_FindPlane, NOPLANE};
 use crate::r_segs::R_StoreWallRange;

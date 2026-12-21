@@ -1,6 +1,5 @@
 //! Shared type definitions and Doom domain aliases (fixed_t, angle_t, byte, ...).
 use crate::game::GameState;
-#[allow(unused_imports)]
 use crate::prelude::*;
 pub type byte = u8;
 pub type C2RustUnnamed_PU_NUM_TAGS = u32;

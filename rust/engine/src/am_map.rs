@@ -1,7 +1,6 @@
 //! Automap: line/thing drawing, panning, zoom and marks (C: am_map.c).
 use crate::m_cheat::cht_CheckCheat;
 use crate::m_fixed::{FixedDiv, FixedMul};
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::*;
 use crate::w_wad::{PatchH, W_Patch};

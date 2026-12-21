@@ -1,7 +1,6 @@
 //! Map geometry utilities: blockmap iteration, line sides, intercepts (C: p_maputl.c).
 use crate::m_fixed::{FixedDiv, FixedMul};
 use crate::p_setup::PSetupState;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::LineRef;
 use crate::types::MobjRef;

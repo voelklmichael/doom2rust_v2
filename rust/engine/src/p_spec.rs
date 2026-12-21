@@ -15,7 +15,6 @@ use crate::p_plats::{EV_DoPlat, EV_StopPlat};
 use crate::p_switch::P_ChangeSwitchTexture;
 use crate::p_telept::EV_Teleport;
 use crate::p_tick::P_AddSpecial;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::r_data::{R_CheckTextureNumForName, R_FlatNumForName, R_TextureNumForName};
 use crate::s_sound::{S_StartSound, SoundOrigin};

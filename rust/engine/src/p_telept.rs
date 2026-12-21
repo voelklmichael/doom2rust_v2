@@ -2,8 +2,6 @@
 use crate::game::GameState;
 use crate::p_map::P_TeleportMove;
 use crate::p_mobj::P_SpawnMobj;
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::MobjRef;
 use crate::types::*;

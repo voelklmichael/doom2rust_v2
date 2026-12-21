@@ -1,8 +1,6 @@
 //! Hashes of game state used by the oracle test harness (no C counterpart).
 use crate::game::GameState;
 use crate::p_tick::Thinker;
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::*;
 fn mix(h: &mut u64, v: u32) {
     for i in 0..4 {

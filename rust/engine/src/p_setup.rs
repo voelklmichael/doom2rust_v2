@@ -8,7 +8,6 @@ use crate::p_mobj::P_SpawnMapThing;
 use crate::p_spec::{P_InitPicAnims, P_SpawnSpecials};
 use crate::p_switch::P_InitSwitchList;
 use crate::p_tick::P_InitThinkers;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::r_data::{R_FlatNumForName, R_TextureNumForName};
 use crate::r_things::R_InitSprites;

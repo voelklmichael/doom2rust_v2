@@ -1,7 +1,5 @@
 //! Timer: tic counter and sleeping (C: i_timer.c).
 use crate::game::GameState;
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::*;
 pub fn I_GetTicks(g: &mut GameState) -> i32 {
     g.host.ticks_ms() as i32

@@ -16,8 +16,6 @@ use crate::p_pspr::{
     A_FirePlasma, A_FireShotgun, A_FireShotgun2, A_GunFlash, A_Light0, A_Light1, A_Light2, A_Lower,
     A_Punch, A_Raise, A_ReFire, A_Saw, A_WeaponReady,
 };
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::*;
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]

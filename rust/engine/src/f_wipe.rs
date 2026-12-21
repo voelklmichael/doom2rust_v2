@@ -1,7 +1,6 @@
 //! Screen wipe (melt) transition effect (C: f_wipe.c).
 use crate::game::GameState;
 use crate::m_random::M_Random;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::*;
 use crate::v_video::{V_DrawBlock, V_MarkRect};

@@ -1,6 +1,5 @@
 //! System services: zone sizing, ticks, error/quit handling (C: i_system.c).
 use crate::game::GameState;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::*;
 pub fn I_AtExit(g: &mut GameState, func: atexit_func_t, run_on_error: bool) {

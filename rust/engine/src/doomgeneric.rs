@@ -1,7 +1,6 @@
 //! doomgeneric entry points: create/tick and the framebuffer (C: doomgeneric.c).
 use crate::d_main::D_DoomMain;
 use crate::game::GameState;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::*;
 pub fn doomgeneric_Create(g: &mut GameState, config: crate::config::Config) {

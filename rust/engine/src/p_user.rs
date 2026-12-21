@@ -5,8 +5,6 @@ use crate::p_map::P_UseLines;
 use crate::p_mobj::P_SetMobjState;
 use crate::p_pspr::P_MovePsprites;
 use crate::p_spec::P_PlayerInSpecialSector;
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::r_main::R_PointToAngle2;
 use crate::types::*;
 pub fn P_Thrust(g: &mut GameState, player: PlayerRef, mut angle: angle_t, move_0: fixed_t) {

@@ -1,6 +1,4 @@
 //! Built-in user-visible message strings (C: dstrings.c).
-#[allow(unused_imports)]
-use crate::prelude::*;
 
 pub struct DstringsState {
     pub doom1_endmsg: [&'static str; 8],

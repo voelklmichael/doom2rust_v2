@@ -1,6 +1,5 @@
 //! Miscellaneous file helpers: read/write, directories, string utils (C: m_misc.c).
 use crate::game::GameState;
-#[allow(unused_imports)]
 use crate::prelude::*;
 pub fn M_FileExists(g: &mut GameState, filename: &str) -> bool {
     g.host.file_exists(filename)

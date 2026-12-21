@@ -1,7 +1,6 @@
 //! Sound/music backend stub: tracks channels without mixing (C: i_sound.c).
 use crate::game::GameState;
 use crate::host::SoundCmd;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::*;
 use crate::w_wad::{W_CheckNumForName, W_LumpVec};

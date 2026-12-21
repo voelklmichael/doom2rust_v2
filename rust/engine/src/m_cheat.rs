@@ -1,6 +1,4 @@
 //! Cheat code sequence matcher (C: m_cheat.c).
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::*;
 fn seq_len(s: &[u8; 25]) -> usize {
     s.iter().position(|&c| c == 0).unwrap_or(25)

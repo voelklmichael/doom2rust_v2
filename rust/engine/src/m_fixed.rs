@@ -1,6 +1,4 @@
 //! 16.16 fixed-point arithmetic: FixedMul/FixedDiv (C: m_fixed.c).
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::*;
 pub fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t {
     ((a as i64 * b as i64) >> FRACBITS) as fixed_t

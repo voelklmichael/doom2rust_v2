@@ -2,8 +2,6 @@
 use crate::d_event::D_PostEvent;
 use crate::d_loop::D_GetMakeTic;
 use crate::game::GameState;
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::*;
 fn TranslateKey(key: u8) -> u8 {
     key

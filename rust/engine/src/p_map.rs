@@ -10,8 +10,6 @@ use crate::p_maputl::{
 use crate::p_mobj::{
     P_RemoveMobj, P_SetMobjState, P_SpawnBlood, P_SpawnMobj, P_SpawnPuff, P_SubstNullMobj,
 };
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::LineRef;
 use crate::types::MobjRef;
 use crate::types::SubsectorRef;

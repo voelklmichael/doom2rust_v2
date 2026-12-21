@@ -3,8 +3,6 @@ use crate::d_loop::{D_InitNetGame, D_RegisterLoopCallbacks, D_StartNetGame};
 use crate::d_main::{D_DoAdvanceDemo, D_ProcessEvents};
 use crate::g_game::{G_BuildTiccmd, G_CheckDemoStatus, G_Ticker};
 use crate::m_menu::M_Ticker;
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::*;
 
 use crate::game::GameState;

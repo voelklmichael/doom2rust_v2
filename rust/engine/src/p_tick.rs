@@ -9,7 +9,6 @@ use crate::p_mobj::P_RespawnSpecials;
 use crate::p_plats::T_PlatRaise;
 use crate::p_spec::P_UpdateSpecials;
 use crate::p_user::P_PlayerThink;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::*;
 

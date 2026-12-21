@@ -2,8 +2,6 @@
 use crate::game::GameState;
 use crate::i_system::I_Error;
 use crate::m_fixed::FixedMul;
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::r_data::R_GetColumn;
 use crate::r_draw::CM_NULL;
 use crate::r_main::{R_PointToDist, R_ScaleFromGlobalAngle};
