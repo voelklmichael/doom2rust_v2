@@ -18,6 +18,41 @@ pub struct Frame<'a> {
     pub state_hash: u64,
 }
 
+/// Sound and music commands from the engine to the host's audio backend.
+pub enum SoundCmd<'a> {
+    /// The `GENMIDI` lump (OPL instrument bank), sent once at start-up if the WAD has one.
+    InitMusic {
+        genmidi: &'a [u8],
+    },
+    /// Start a sound effect on `channel`. `data` is the `DS*` lump (DMX format), `lump` its lump
+    /// number (stable cache key). `vol` is 0..=127, `sep` 0..=254 (128 = centre).
+    StartSfx {
+        channel: i32,
+        lump: i32,
+        data: &'a [u8],
+        vol: i32,
+        sep: i32,
+    },
+    UpdateSfx {
+        channel: i32,
+        vol: i32,
+        sep: i32,
+    },
+    StopSfx {
+        channel: i32,
+    },
+    /// Play a `D_*` music lump (MUS format).
+    PlaySong {
+        data: &'a [u8],
+        looping: bool,
+    },
+    StopSong,
+    PauseSong,
+    ResumeSong,
+    /// 0..=127
+    SetMusicVolume(i32),
+}
+
 pub trait Host {
     // ---- storage ----
     /// Whole contents of a file (WADs, savegames, ...), or `None` if it cannot be read.
@@ -47,6 +82,15 @@ pub trait Host {
     /// Next pending key event `(pressed, doom key code)`. `make_tic` is the engine's current
     /// input tic (scripted input is keyed on it).
     fn poll_key(&mut self, make_tic: i32) -> Option<(bool, u8)>;
+
+    // ---- sound ----
+    /// Sound and music command; the default host is silent.
+    fn sound(&mut self, _cmd: SoundCmd) {}
+    /// Is the sound effect started on `channel` still audible? (The engine frees channels
+    /// whose sound has ended.)
+    fn sfx_playing(&mut self, _channel: i32) -> bool {
+        false
+    }
 
     // ---- video ----
     fn set_title(&mut self, _title: &str) {}

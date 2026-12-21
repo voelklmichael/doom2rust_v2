@@ -1,43 +1,81 @@
 //! Sound/music backend stub: tracks channels without mixing (C: i_sound.c).
 use crate::game::GameState;
+use crate::host::SoundCmd;
 #[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::*;
-// The port has no sound or music backend: in the C code `sound_module`/`music_module` were always NULL,
-// so every entry point below was a no-op returning 0/false/NULL. They are kept so the callers in
-// `s_sound.rs` stay unchanged until a real backend exists.
+use crate::w_wad::{W_CheckNumForName, W_LumpVec};
 pub fn I_InitSound(_g: &mut GameState, _use_sfx_prefix: bool) {}
 pub fn I_ShutdownSound(_g: &mut GameState) {}
-pub fn I_GetSfxLumpNum(_g: &mut GameState, _sfxinfo: usize) -> i32 {
-    0
+/// Lump number of the `DS*` lump of sound `sfxinfo` (following its link), -1 if the WAD has none.
+pub fn I_GetSfxLumpNum(g: &mut GameState, sfxinfo: usize) -> i32 {
+    let src = g.sounds.S_sfx[sfxinfo].link.unwrap_or(sfxinfo);
+    let name = g.sounds.S_sfx[src].name;
+    let len = name.iter().position(|&c| c == 0).unwrap_or(name.len());
+    let lump = format!("ds{}", String::from_utf8_lossy(&name[..len]));
+    W_CheckNumForName(g, &lump)
 }
 pub fn I_UpdateSound(_g: &mut GameState) {}
-pub fn I_UpdateSoundParams(_g: &mut GameState, _channel: i32, _vol: i32, _sep: i32) {}
-pub fn I_StartSound(
-    _g: &mut GameState,
-    _sfxinfo: usize,
-    _channel: i32,
-    _vol: i32,
-    _sep: i32,
-) -> i32 {
-    0
+pub fn I_UpdateSoundParams(g: &mut GameState, channel: i32, vol: i32, sep: i32) {
+    g.host.sound(SoundCmd::UpdateSfx { channel, vol, sep });
 }
-pub fn I_StopSound(_g: &mut GameState, _channel: i32) {}
-pub fn I_SoundIsPlaying(_g: &mut GameState, _channel: i32) -> bool {
-    false
+/// Starts the sound on `channel`; the handle is the channel number.
+pub fn I_StartSound(g: &mut GameState, sfxinfo: usize, channel: i32, vol: i32, sep: i32) -> i32 {
+    let lump = g.sounds.S_sfx[sfxinfo].lumpnum;
+    if lump >= 0 {
+        let data = W_LumpVec(g, lump);
+        g.host.sound(SoundCmd::StartSfx {
+            channel,
+            lump,
+            data: &data,
+            vol,
+            sep,
+        });
+    }
+    channel
+}
+pub fn I_StopSound(g: &mut GameState, channel: i32) {
+    g.host.sound(SoundCmd::StopSfx { channel });
+}
+pub fn I_SoundIsPlaying(g: &mut GameState, channel: i32) -> bool {
+    g.host.sfx_playing(channel)
 }
 pub fn I_PrecacheSounds(_g: &mut GameState, _num_sounds: i32) {}
-pub fn I_InitMusic(_g: &mut GameState) {}
-pub fn I_ShutdownMusic() {}
-pub fn I_SetMusicVolume(_g: &mut GameState, _volume: i32) {}
-pub fn I_PauseSong(_g: &mut GameState) {}
-pub fn I_ResumeSong(_g: &mut GameState) {}
-pub fn I_RegisterSong(_g: &mut GameState, _data: &[u8]) -> usize {
-    0
+pub fn I_InitMusic(g: &mut GameState) {
+    if W_CheckNumForName(g, "GENMIDI") >= 0 {
+        let genmidi = crate::w_wad::W_LumpVecName(g, "GENMIDI");
+        g.host.sound(SoundCmd::InitMusic { genmidi: &genmidi });
+    }
 }
-pub fn I_UnRegisterSong(_g: &mut GameState, _handle: usize) {}
-pub fn I_PlaySong(_g: &mut GameState, _handle: usize, _looping: bool) {}
-pub fn I_StopSong(_g: &mut GameState) {}
+pub fn I_ShutdownMusic() {}
+pub fn I_SetMusicVolume(g: &mut GameState, volume: i32) {
+    g.host.sound(SoundCmd::SetMusicVolume(volume));
+}
+pub fn I_PauseSong(g: &mut GameState) {
+    g.host.sound(SoundCmd::PauseSong);
+}
+pub fn I_ResumeSong(g: &mut GameState) {
+    g.host.sound(SoundCmd::ResumeSong);
+}
+/// Keeps the MUS data until the song is played; the handle is always 1.
+pub fn I_RegisterSong(g: &mut GameState, data: &[u8]) -> usize {
+    g.i_sound.song = data.to_vec();
+    1
+}
+pub fn I_UnRegisterSong(g: &mut GameState, _handle: usize) {
+    g.i_sound.song = Vec::new();
+}
+pub fn I_PlaySong(g: &mut GameState, _handle: usize, looping: bool) {
+    let data = core::mem::take(&mut g.i_sound.song);
+    g.host.sound(SoundCmd::PlaySong {
+        data: &data,
+        looping,
+    });
+    g.i_sound.song = data;
+}
+pub fn I_StopSong(g: &mut GameState) {
+    g.host.sound(SoundCmd::StopSong);
+}
 pub fn I_MusicIsPlaying(_g: &mut GameState) -> bool {
     false
 }
@@ -52,6 +90,7 @@ pub struct ISoundState {
     pub snd_sbirq: i32,
     pub snd_sbdma: i32,
     pub snd_mport: i32,
+    pub song: Vec<u8>,
 }
 impl ISoundState {
     pub const fn new() -> Self {
@@ -65,6 +104,7 @@ impl ISoundState {
             snd_sbirq: 0,
             snd_sbdma: 0,
             snd_mport: 0,
+            song: Vec::new(),
         }
     }
 }
