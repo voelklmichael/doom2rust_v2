@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::src::game::{GameState};
 pub fn P_Random(g: &mut GameState) -> ::core::ffi::c_int {
     g.m_random.prndindex = g.m_random.prndindex + 1 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int;

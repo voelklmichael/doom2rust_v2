@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 fn seq_len(s: &[u8; 25]) -> size_t {
     s.iter().position(|&c| c == 0).unwrap_or(25) as size_t

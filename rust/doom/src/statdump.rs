@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 use crate::src::m_argv::{M_ParmExists};
 use crate::src::game::{GameState};
@@ -7,7 +8,6 @@ pub fn StatCopy(g: &mut GameState) {
         g.statdump.num_captured_stats += 1;
     }
 }
-#[no_mangle]
 pub fn StatDump(_g: &mut GameState) {}
 
 pub struct StatdumpState {

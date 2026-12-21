@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::i_video::{I_GetPaletteIndex};

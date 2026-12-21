@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 use crate::src::game::{GameState};
 use crate::src::p_tick::Thinker;
@@ -7,7 +8,6 @@ fn mix(h: &mut uint64_t, v: uint32_t) {
         *h = h.wrapping_mul(1099511628211);
     }
 }
-#[no_mangle]
 pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> uint64_t {
     let mut h: uint64_t = 1469598103934665603;
     mix(&mut h, g.g_game.gamestate as uint32_t);

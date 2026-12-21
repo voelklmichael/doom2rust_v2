@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 use crate::src::game::{GameState};
 // The port has no sound or music backend: in the C code `sound_module`/`music_module` were always NULL,

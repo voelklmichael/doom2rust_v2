@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 use crate::src::game::GameState;
 pub fn sounds_static_init(g: &mut GameState) {

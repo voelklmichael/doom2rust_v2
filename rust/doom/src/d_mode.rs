@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 use crate::src::game::{GameState};
 pub fn D_GameMissionString(mission: GameMission_t) -> &'static str {

@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 pub fn M_ClearBox(box_0: &mut [fixed_t; 4]) {
     box_0[BOXRIGHT as usize] = INT_MIN as fixed_t;
