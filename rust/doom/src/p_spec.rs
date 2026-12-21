@@ -365,7 +365,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
     let mut line: *mut line_t = ::core::ptr::null_mut::<line_t>();
     let mut ok: ::core::ffi::c_int = 0;
     line = g.p_setup.lines.offset(linenum as isize) as *mut line_t;
-    if (*thing).player.is_null() {
+    if (*thing).player.ptr(&g.g_game).is_null() {
         match (*thing).type_0 as ::core::ffi::c_uint {
             33 | 34 | 35 | 31 | 32 | 16 => return,
             _ => {}
@@ -530,7 +530,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
             G_SecretExitLevel(g);
         }
         125 => {
-            if (*thing).player.is_null() {
+            if (*thing).player.ptr(&g.g_game).is_null() {
                 EV_Teleport(g, line, side, MobjRef::of(thing));
                 (*line).special = 0 as ::core::ffi::c_short;
             }
@@ -631,7 +631,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
             EV_DoPlat(g, line, blazeDWUS, 0 as ::core::ffi::c_int);
         }
         126 => {
-            if (*thing).player.is_null() {
+            if (*thing).player.ptr(&g.g_game).is_null() {
                 EV_Teleport(g, line, side, MobjRef::of(thing));
             }
         }
@@ -647,7 +647,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
 #[no_mangle]
 pub unsafe extern "C" fn P_ShootSpecialLine(g: &mut GameState, mut thing: *mut mobj_t, mut line: *mut line_t) {
     let mut ok: ::core::ffi::c_int = 0;
-    if (*thing).player.is_null() {
+    if (*thing).player.ptr(&g.g_game).is_null() {
         ok = 0 as ::core::ffi::c_int;
         match (*line).special as ::core::ffi::c_int {
             46 => {

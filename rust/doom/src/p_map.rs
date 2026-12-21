@@ -31,7 +31,7 @@ pub unsafe extern "C" fn PIT_StompThing(g: &mut GameState, thing: MobjRef) -> bo
     if thing == g.p_map.tmthing.ptr(&g.p_tick) {
         return true_0 as boolean;
     }
-    if (*g.p_map.tmthing.ptr(&g.p_tick)).player.is_null() && g.g_game.gamemap != 30 as ::core::ffi::c_int {
+    if (*g.p_map.tmthing.ptr(&g.p_tick)).player.ptr(&g.g_game).is_null() && g.g_game.gamemap != 30 as ::core::ffi::c_int {
         return false_0 as boolean;
     }
     P_DamageMobj(g.alias(), MobjRef::of(thing), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), 10000 as ::core::ffi::c_int);
@@ -127,7 +127,7 @@ pub unsafe extern "C" fn PIT_CheckLine(g: &mut GameState, mut ld: *mut line_t) -
         if (*ld).flags as ::core::ffi::c_int & ML_BLOCKING != 0 {
             return false_0 as boolean;
         }
-        if (*g.p_map.tmthing.ptr(&g.p_tick)).player.is_null() && (*ld).flags as ::core::ffi::c_int & ML_BLOCKMONSTERS != 0
+        if (*g.p_map.tmthing.ptr(&g.p_tick)).player.ptr(&g.g_game).is_null() && (*ld).flags as ::core::ffi::c_int & ML_BLOCKMONSTERS != 0
         {
             return false_0 as boolean;
         }
@@ -177,13 +177,13 @@ pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> bo
     }
     if (*g.p_map.tmthing.ptr(&g.p_tick)).flags & MF_SKULLFLY as ::core::ffi::c_int != 0 {
         damage = (P_Random(g) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
-            * (*(*g.p_map.tmthing.ptr(&g.p_tick)).info).damage;
+            * (*(*g.p_map.tmthing.ptr(&g.p_tick)).info.ptr(&g.info)).damage;
         P_DamageMobj(g.alias(), MobjRef::of(thing), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), damage);
         (*g.p_map.tmthing.ptr(&g.p_tick)).flags &= !(MF_SKULLFLY as ::core::ffi::c_int);
         (*g.p_map.tmthing.ptr(&g.p_tick)).momz = 0 as ::core::ffi::c_int as fixed_t;
         (*g.p_map.tmthing.ptr(&g.p_tick)).momy = (*g.p_map.tmthing.ptr(&g.p_tick)).momz;
         (*g.p_map.tmthing.ptr(&g.p_tick)).momx = (*g.p_map.tmthing.ptr(&g.p_tick)).momy;
-        P_SetMobjState(g.alias(), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), (*(*g.p_map.tmthing.ptr(&g.p_tick)).info).spawnstate as statenum_t);
+        P_SetMobjState(g.alias(), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), (*(*g.p_map.tmthing.ptr(&g.p_tick)).info.ptr(&g.info)).spawnstate as statenum_t);
         return false_0 as boolean;
     }
     if (*g.p_map.tmthing.ptr(&g.p_tick)).flags & MF_MISSILE as ::core::ffi::c_int != 0 {
@@ -220,7 +220,7 @@ pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> bo
                 as boolean;
         }
         damage = (P_Random(g) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
-            * (*(*g.p_map.tmthing.ptr(&g.p_tick)).info).damage;
+            * (*(*g.p_map.tmthing.ptr(&g.p_tick)).info.ptr(&g.info)).damage;
         P_DamageMobj(g.alias(), MobjRef::of(thing), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), MobjRef::of(g.p_tick.mobj_ptr((*g.p_map.tmthing.ptr(&g.p_tick)).target) as *mut mobj_t), damage);
         return false_0 as boolean;
     }

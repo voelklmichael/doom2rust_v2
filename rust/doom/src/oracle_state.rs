@@ -38,7 +38,7 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> uint64_t {
             mix(&mut h, m.type_0 as uint32_t);
             mix(&mut h, m.health as uint32_t);
             mix(&mut h, m.flags as uint32_t);
-            mix(&mut h, ((m.state as usize).wrapping_sub(states_base) / state_size) as ::core::ffi::c_long as uint32_t);
+            mix(&mut h, m.state.index() as ::core::ffi::c_long as uint32_t);
             mix(&mut h, m.tics as uint32_t);
             mix(&mut h, m.movedir as uint32_t);
             mix(&mut h, m.movecount as uint32_t);

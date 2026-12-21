@@ -58,9 +58,9 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
                             {
                                 (*thing).z = (*thing).floorz;
                             }
-                            if !(*thing).player.is_null() {
-                                (*(*thing).player).viewz =
-                                    (*thing).z + (*(*thing).player).viewheight;
+                            if !(*thing).player.ptr(&g.g_game).is_null() {
+                                (*(*thing).player.ptr(&g.g_game)).viewz =
+                                    (*thing).z + (*(*thing).player.ptr(&g.g_game)).viewheight;
                             }
                             fog = P_SpawnMobj(g, oldx, oldy, oldz, MT_TFOG);
                             S_StartSound(g, SoundOrigin::mobj(fog),
@@ -76,7 +76,7 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
                             S_StartSound(g, SoundOrigin::mobj(fog),
                                 sfx_telept as ::core::ffi::c_int,
                             );
-                            if !(*thing).player.is_null() {
+                            if !(*thing).player.ptr(&g.g_game).is_null() {
                                 (*thing).reactiontime = 18 as ::core::ffi::c_int;
                             }
                             (*thing).angle = (*m).angle;

@@ -92,7 +92,7 @@ pub unsafe extern "C" fn P_MovePlayer(g: &mut GameState, mut player: *mut player
         );
     }
     if ((*cmd).forwardmove as ::core::ffi::c_int != 0 || (*cmd).sidemove as ::core::ffi::c_int != 0)
-        && (*(*player).mo.ptr(&g.p_tick)).state
+        && (*(*player).mo.ptr(&g.p_tick)).state.ptr(&g.info)
             == (&raw mut g.info.states as *mut state_t).offset(S_PLAY as ::core::ffi::c_int as isize)
                 as *mut state_t
     {

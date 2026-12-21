@@ -832,7 +832,7 @@ pub unsafe fn G_DoReborn(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
     if g.g_game.netgame == 0 {
         g.g_game.gameaction = ga_loadlevel;
     } else {
-        (*g.g_game.players[playernum as usize].mo.ptr(&g.p_tick)).player = ::core::ptr::null_mut::<player_s>();
+        (*g.g_game.players[playernum as usize].mo.ptr(&g.p_tick)).player = PlayerRef::of(&g.g_game, ::core::ptr::null_mut::<player_s>());
         if g.g_game.deathmatch != 0 {
             G_DeathMatchSpawnPlayer(g, playernum);
             return;
@@ -1830,3 +1830,5 @@ impl GGameState {
         }
     }
 }
+
+crate::arr_ref!(PlayerRef, player_t, GGameState, players);

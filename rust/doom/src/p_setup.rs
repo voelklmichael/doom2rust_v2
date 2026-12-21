@@ -864,3 +864,25 @@ geom_ref!(VertexRef, vertex_t, vertexes);
 geom_ref!(LineRef, line_t, lines);
 geom_ref!(SideRef, side_t, sides);
 geom_ref!(SubsectorRef, subsector_t, subsectors);
+
+#[macro_export]
+macro_rules! arr_ref {
+    ($name:ident, $ty:ty, $st:ty, $field:ident) => {
+        /// Index into `$field` (replaces a `*mut` into that array).
+        #[derive(Copy, Clone, PartialEq, Eq, Debug)]
+        #[repr(transparent)]
+        pub struct $name(pub i64);
+        impl $name {
+            /// 0 = none, otherwise index + 1 (so zeroed structs hold no reference).
+            pub const NONE: $name = $name(0);
+            pub fn from_index(i: i64) -> $name { $name(i + 1) }
+            pub fn index(self) -> i64 { self.0 - 1 }
+            pub unsafe fn of(s: &$st, p: *mut $ty) -> $name {
+                if p.is_null() { $name::NONE } else { $name(p.offset_from(s.$field.as_ptr()) as i64 + 1) }
+            }
+            pub unsafe fn ptr(self, s: &$st) -> *mut $ty {
+                if self == $name::NONE { ::core::ptr::null_mut() } else { (s.$field.as_ptr() as *mut $ty).offset((self.0 - 1) as isize) }
+            }
+        }
+    };
+}
