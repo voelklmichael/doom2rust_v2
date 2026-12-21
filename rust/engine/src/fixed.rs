@@ -1,0 +1,130 @@
+//! `Fixed` (16.16 fixed point, C `Fixed`) and `Angle` (binary angle, C `Angle`) newtypes.
+//! Arithmetic wraps like the C code does on 32-bit ints.
+use core::ops::{Add, AddAssign, Div, Mul, Neg, Shl, Shr, Sub, SubAssign};
+
+use crate::types::FRACBITS;
+
+#[derive(Copy, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub struct Fixed(pub i32);
+
+impl Fixed {
+    pub const UNIT: Fixed = Fixed(1 << FRACBITS);
+    pub const ZERO: Fixed = Fixed(0);
+    pub const MIN: Fixed = Fixed(i32::MIN);
+    pub const MAX: Fixed = Fixed(i32::MAX);
+    /// Whole-unit value `n * FRACUNIT`.
+    pub const fn from_int(n: i32) -> Fixed {
+        Fixed(n << FRACBITS)
+    }
+    /// Integer part (rounded towards minus infinity).
+    pub const fn to_int(self) -> i32 {
+        self.0 >> FRACBITS
+    }
+    pub const fn abs(self) -> Fixed {
+        Fixed(self.0.wrapping_abs())
+    }
+    /// `FixedMul`: 16.16 times 16.16.
+    pub const fn mul(self, o: Fixed) -> Fixed {
+        Fixed(((self.0 as i64 * o.0 as i64) >> FRACBITS) as i32)
+    }
+    /// `FixedDiv`: 16.16 over 16.16, saturating on overflow.
+    pub const fn div(self, o: Fixed) -> Fixed {
+        let (a, b) = (self.0, o.0);
+        if a.wrapping_abs() >> 14 >= b.wrapping_abs() {
+            if a ^ b < 0 { Fixed::MIN } else { Fixed::MAX }
+        } else {
+            Fixed((((a as i64) << 16) / b as i64) as i32)
+        }
+    }
+}
+impl Add for Fixed {
+    type Output = Fixed;
+    fn add(self, o: Fixed) -> Fixed {
+        Fixed(self.0.wrapping_add(o.0))
+    }
+}
+impl Sub for Fixed {
+    type Output = Fixed;
+    fn sub(self, o: Fixed) -> Fixed {
+        Fixed(self.0.wrapping_sub(o.0))
+    }
+}
+impl Neg for Fixed {
+    type Output = Fixed;
+    fn neg(self) -> Fixed {
+        Fixed(self.0.wrapping_neg())
+    }
+}
+impl AddAssign for Fixed {
+    fn add_assign(&mut self, o: Fixed) {
+        *self = *self + o
+    }
+}
+impl SubAssign for Fixed {
+    fn sub_assign(&mut self, o: Fixed) {
+        *self = *self - o
+    }
+}
+/// Scaling by a plain integer.
+impl Mul<i32> for Fixed {
+    type Output = Fixed;
+    fn mul(self, n: i32) -> Fixed {
+        Fixed(self.0.wrapping_mul(n))
+    }
+}
+impl Div<i32> for Fixed {
+    type Output = Fixed;
+    fn div(self, n: i32) -> Fixed {
+        Fixed(self.0 / n)
+    }
+}
+impl Shl<i32> for Fixed {
+    type Output = Fixed;
+    fn shl(self, n: i32) -> Fixed {
+        Fixed(self.0 << n)
+    }
+}
+impl Shr<i32> for Fixed {
+    type Output = Fixed;
+    fn shr(self, n: i32) -> Fixed {
+        Fixed(self.0 >> n)
+    }
+}
+
+#[derive(Copy, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub struct Angle(pub u32);
+
+impl Add for Angle {
+    type Output = Angle;
+    fn add(self, o: Angle) -> Angle {
+        Angle(self.0.wrapping_add(o.0))
+    }
+}
+impl Sub for Angle {
+    type Output = Angle;
+    fn sub(self, o: Angle) -> Angle {
+        Angle(self.0.wrapping_sub(o.0))
+    }
+}
+impl Neg for Angle {
+    type Output = Angle;
+    fn neg(self) -> Angle {
+        Angle(self.0.wrapping_neg())
+    }
+}
+impl AddAssign for Angle {
+    fn add_assign(&mut self, o: Angle) {
+        *self = *self + o
+    }
+}
+impl SubAssign for Angle {
+    fn sub_assign(&mut self, o: Angle) {
+        *self = *self - o
+    }
+}
+impl Shr<u32> for Angle {
+    type Output = u32;
+    fn shr(self, n: u32) -> u32 {
+        self.0 >> n
+    }
+}

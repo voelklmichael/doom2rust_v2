@@ -1,17 +1,10 @@
-//! 16.16 fixed-point arithmetic: FixedMul/FixedDiv (C: m_fixed.c).
+//! 16.16 fixed-point arithmetic: FixedMul/FixedDiv (C: m_fixed.c). The arithmetic lives on `crate::fixed::Fixed`;
+//! these wrappers keep the raw-`i32` signatures until callers are converted.
+use crate::fixed::Fixed;
 use crate::types::*;
 pub fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t {
-    ((a as i64 * b as i64) >> FRACBITS) as fixed_t
+    Fixed(a).mul(Fixed(b)).0
 }
 pub fn FixedDiv(a: fixed_t, b: fixed_t) -> fixed_t {
-    if a.wrapping_abs() >> 14 >= b.wrapping_abs() {
-        if a ^ b < 0 {
-            INT_MIN
-        } else {
-            INT_MAX
-        }
-    } else {
-        let result: i64 = ((a as i64) << 16) / b as i64;
-        result as fixed_t
-    }
+    Fixed(a).div(Fixed(b)).0
 }
