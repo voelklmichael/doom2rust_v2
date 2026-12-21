@@ -552,12 +552,7 @@ pub fn D_DoomMain(g: &mut GameState) {
         if p < g.m_argv.myargc - 1 {
             scale = crate::src::cstr::atoi_str(&g.m_argv.args[(p + 1) as usize]);
         }
-        if scale < 10 {
-            scale = 10;
-        }
-        if scale > 400 {
-            scale = 400;
-        }
+        scale = scale.clamp(10, 400);
         println!("turbo scale: {}%", scale);
         g.g_game.forwardmove[0_usize] = g.g_game.forwardmove[0_usize] * scale / 100;
         g.g_game.forwardmove[1_usize] = g.g_game.forwardmove[1_usize] * scale / 100;

@@ -420,12 +420,7 @@ pub fn F_BunnyScroll(g: &mut GameState) {
     let p2: PatchH = W_Patch(g, "PFUB1");
     V_MarkRect(g, 0, 0, SCREENWIDTH, SCREENHEIGHT);
     scrolled = 320 - (g.f_finale.finalecount as i32 - 230) / 2;
-    if scrolled > 320 {
-        scrolled = 320;
-    }
-    if scrolled < 0 {
-        scrolled = 0;
-    }
+    scrolled = scrolled.clamp(0, 320);
     x = 0;
     while x < SCREENWIDTH {
         if x + scrolled < 320 {

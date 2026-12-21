@@ -25,9 +25,9 @@ pub fn S_Init(g: &mut GameState, sfxVolume_0: i32, musicVolume_0: i32) {
         g.s_sound.snd_channels as usize
     ];
     g.s_sound.mus_paused = false;
-    for i in 1..NUMSFX as usize {
-        g.sounds.S_sfx[i].usefulness = -1;
-        g.sounds.S_sfx[i].lumpnum = -1;
+    for sfx in g.sounds.S_sfx.iter_mut().take(NUMSFX as usize).skip(1) {
+        sfx.usefulness = -1;
+        sfx.lumpnum = -1;
     }
     I_AtExit(g, S_Shutdown, true);
 }

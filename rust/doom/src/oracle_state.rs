@@ -61,17 +61,17 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
         mix(&mut h, p.secretcount as u32);
         mix(&mut h, p.damagecount as u32);
         mix(&mut h, p.bonuscount as u32);
-        for j in 0..NUMAMMO as usize {
-            mix(&mut h, p.ammo[j] as u32);
+        for v in p.ammo.iter().take(NUMAMMO as usize) {
+            mix(&mut h, *v as u32);
         }
-        for j in 0..NUMWEAPONS as usize {
-            mix(&mut h, p.weaponowned[j] as u32);
+        for v in p.weaponowned.iter().take(NUMWEAPONS as usize) {
+            mix(&mut h, *v as u32);
         }
-        for j in 0..NUMPOWERS as usize {
-            mix(&mut h, p.powers[j] as u32);
+        for v in p.powers.iter().take(NUMPOWERS as usize) {
+            mix(&mut h, *v as u32);
         }
-        for j in 0..NUMCARDS as usize {
-            mix(&mut h, p.cards[j] as u32);
+        for v in p.cards.iter().take(NUMCARDS as usize) {
+            mix(&mut h, *v as u32);
         }
     }
     h

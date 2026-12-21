@@ -88,8 +88,8 @@ pub fn W_AddFile(g: &mut GameState, filename: &str) -> bool {
 }
 /// strncasecmp(lump_name, name, 8) == 0 for a (possibly unterminated) 8 byte lump name.
 pub fn lumpname_matches(lump: &[i8; 8], name: &[u8]) -> bool {
-    for i in 0..8 {
-        let a = (lump[i] as u8).to_ascii_lowercase();
+    for (i, &l) in lump.iter().enumerate() {
+        let a = (l as u8).to_ascii_lowercase();
         let b = name.get(i).copied().unwrap_or(0).to_ascii_lowercase();
         if a != b {
             return false;
@@ -113,12 +113,12 @@ pub fn W_LumpNameHash_str(s: &str) -> u32 {
 /// Key of the (case-insensitive, NUL terminated, max 8 byte) lump name lookup.
 pub fn name_key(name: &[u8]) -> [u8; 8] {
     let mut k = [0u8; 8];
-    for i in 0..8 {
+    for (i, kc) in k.iter_mut().enumerate() {
         let c = name.get(i).copied().unwrap_or(0);
         if c == 0 {
             break;
         }
-        k[i] = c.to_ascii_uppercase();
+        *kc = c.to_ascii_uppercase();
     }
     k
 }

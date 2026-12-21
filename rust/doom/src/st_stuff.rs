@@ -38,8 +38,7 @@ pub fn ST_refreshBackground(g: &mut GameState) {
             ST_X,
             0,
             Screen::StBacking,
-            ST_WIDTH,
-            ST_HEIGHT,
+            (ST_WIDTH, ST_HEIGHT),
             ST_X,
             ST_Y,
         );
@@ -642,10 +641,10 @@ pub fn ST_createWidgets(g: &mut GameState) {
         StVal::NotDeathmatch,
         StOn::StatusBar,
     );
-    for i in 0..6usize {
+    for (i, w) in g.st_stuff.w_arms.iter_mut().enumerate().take(6) {
         let ii = i as i32;
         STlib_initMultIcon(
-            &mut g.st_stuff.w_arms[i],
+            w,
             ST_ARMSX + ii % 3 * ST_ARMSXSPACE,
             ST_ARMSY + ii / 3 * ST_ARMSYSPACE,
             StFont::Arms(i),

@@ -1533,7 +1533,7 @@ pub fn M_Init(g: &mut GameState) {
             g.m_menu.menus[MENU_NEW].prevMenu = Some(MENU_MAIN);
         }
         0 => {}
-        1 | 3 | _ => {}
+        _ => {}
     }
     if g.doomstat.gameversion < exe_ultimate as i32 as u32 {
         g.m_menu.menus[MENU_EPI].numitems -= 1;

@@ -176,9 +176,9 @@ pub fn I_FinishUpdate(g: &mut GameState) {
         .doomgeneric
         .DG_ScreenBuffer
         .iter_mut()
-        .zip(out.chunks_exact(4))
+        .zip(out.as_chunks::<4>().0)
     {
-        *p = pixel_t::from_ne_bytes([c[0], c[1], c[2], c[3]]);
+        *p = pixel_t::from_ne_bytes(*c);
     }
     DG_DrawFrame(g);
 }

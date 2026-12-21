@@ -164,8 +164,8 @@ pub fn P_LoadNodes(g: &mut GameState, lump: i32) {
         no.dy = (rd16(&d, o + 6) as i32) << FRACBITS;
         for j in 0..2 {
             no.children[j] = rd16(&d, o + 24 + j * 2) as u16;
-            for k in 0..4 {
-                no.bbox[j][k] = (rd16(&d, o + 8 + j * 8 + k * 2) as i32) << FRACBITS;
+            for (k, v) in no.bbox[j].iter_mut().enumerate() {
+                *v = (rd16(&d, o + 8 + j * 8 + k * 2) as i32) << FRACBITS;
             }
         }
     }
