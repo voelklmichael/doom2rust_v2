@@ -3,7 +3,6 @@
 use crate::src::m_random::MRandomState;
 use crate::src::dstrings::DstringsState;
 use crate::src::i_cdmus::ICdmusState;
-use crate::src::i_scale::IScaleState;
 use crate::src::sounds::SoundsState;
 use crate::src::d_mode::DModeState;
 use crate::src::f_wipe::FWipeState;
@@ -71,7 +70,6 @@ pub struct GameState {
     pub m_random: MRandomState,
     pub dstrings: DstringsState,
     pub i_cdmus: ICdmusState,
-    pub i_scale: IScaleState,
     pub sounds: SoundsState,
     pub d_mode: DModeState,
     pub f_wipe: FWipeState,
@@ -159,7 +157,6 @@ impl GameState {
             m_random: MRandomState::new(),
             dstrings: DstringsState::new(),
             i_cdmus: ICdmusState::new(),
-            i_scale: IScaleState::new(),
             sounds: SoundsState::new(),
             d_mode: DModeState::new(),
             f_wipe: FWipeState::new(),
