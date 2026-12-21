@@ -34,11 +34,11 @@ use crate::src::w_wad::{W_AddFile, W_LumpVecName, W_CheckCorrectIWAD, W_CheckNum
 use crate::src::wi_stuff::{WI_Drawer};
 use crate::src::game::{GameState};
 pub fn D_ProcessEvents(g: &mut GameState) {
-    if g.d_main.storedemo != 0 {
+    if g.d_main.storedemo {
         return;
     }
     while let Some(ev) = D_PopEvent(g) {
-        if M_Responder(g, &ev) != 0 {
+        if M_Responder(g, &ev) {
             continue;
         }
         G_Responder(g, &ev);
@@ -49,20 +49,20 @@ pub fn D_Display(g: &mut GameState) {
     let mut tics: i32 = 0;
     let mut wipestart: i32 = 0;
     let mut y: i32 = 0;
-    let mut done: boolean = 0;
-    let mut wipe: boolean = 0;
-    let mut redrawsbar: boolean = 0;
-    if g.g_game.nodrawers != 0 {
+    let mut done: bool = false;
+    let mut wipe: bool = false;
+    let mut redrawsbar: bool = false;
+    if g.g_game.nodrawers {
         return;
     }
-    redrawsbar = false_0 as boolean;
-    if g.r_main.setsizeneeded != 0 {
+    redrawsbar = false;
+    if g.r_main.setsizeneeded {
         R_ExecuteSetViewSize(g);
         g.d_main.oldgamestate = 4294967295 as gamestate_t;
         g.d_main.borderdrawcount = 3;
     }
     if g.g_game.gamestate != g.d_main.wipegamestate {
-        wipe = true_0 as boolean;
+        wipe = true;
         wipe_StartScreen(g, 
             0,
             0,
@@ -70,7 +70,7 @@ pub fn D_Display(g: &mut GameState) {
             SCREENHEIGHT,
         );
     } else {
-        wipe = false_0 as boolean;
+        wipe = false;
     }
     if g.g_game.gamestate == GS_LEVEL as i32 as u32
         && g.d_loop.gametic != 0
@@ -80,18 +80,18 @@ pub fn D_Display(g: &mut GameState) {
     match g.g_game.gamestate {
         0 => {
             if !(g.d_loop.gametic == 0) {
-                if g.am_map.automapactive != 0 {
+                if g.am_map.automapactive {
                     AM_Drawer(g);
                 }
-                if wipe != 0 || g.r_draw.viewheight != 200 && g.d_main.fullscreen != 0 {
-                    redrawsbar = true_0 as boolean;
+                if wipe || g.r_draw.viewheight != 200 && g.d_main.fullscreen {
+                    redrawsbar = true;
                 }
-                if g.d_main.inhelpscreensstate != 0 && g.m_menu.inhelpscreens == 0 {
-                    redrawsbar = true_0 as boolean;
+                if g.d_main.inhelpscreensstate && !g.m_menu.inhelpscreens {
+                    redrawsbar = true;
                 }
-                { let __a0 = (g.r_draw.viewheight == 200) as i32 as boolean; ST_Drawer(g, __a0, redrawsbar); };
+                { let __a0 = g.r_draw.viewheight == 200; ST_Drawer(g, __a0, redrawsbar); };
                 g.d_main.fullscreen =
-                    (g.r_draw.viewheight == 200) as i32 as boolean;
+                    g.r_draw.viewheight == 200;
             }
         }
         1 => {
@@ -107,7 +107,7 @@ pub fn D_Display(g: &mut GameState) {
     }
     I_UpdateNoBlit();
     if g.g_game.gamestate == GS_LEVEL as i32 as u32
-        && g.am_map.automapactive == 0
+        && !g.am_map.automapactive
         && g.d_loop.gametic != 0
     {
         R_RenderPlayerView(g, g.g_game.displayplayer as usize);
@@ -126,14 +126,14 @@ pub fn D_Display(g: &mut GameState) {
         && g.d_main.oldgamestate
             != GS_LEVEL as i32 as u32
     {
-        g.d_main.viewactivestate = false_0 as boolean;
+        g.d_main.viewactivestate = false;
         R_FillBackScreen(g);
     }
     if g.g_game.gamestate == GS_LEVEL as i32 as u32
-        && g.am_map.automapactive == 0
+        && !g.am_map.automapactive
         && g.r_draw.scaledviewwidth != 320
     {
-        if g.m_menu.menuactive != 0 || g.d_main.menuactivestate != 0 || g.d_main.viewactivestate == 0 {
+        if g.m_menu.menuactive || g.d_main.menuactivestate || !g.d_main.viewactivestate {
             g.d_main.borderdrawcount = 3;
         }
         if g.d_main.borderdrawcount != 0 {
@@ -141,7 +141,7 @@ pub fn D_Display(g: &mut GameState) {
             g.d_main.borderdrawcount -= 1;
         }
     }
-    if g.g_game.testcontrols != 0 {
+    if g.g_game.testcontrols {
         { let __a0 = g.g_game.testcontrols_mousespeed; V_DrawMouseSpeedBox(g, __a0); };
     }
     g.d_main.menuactivestate = g.m_menu.menuactive;
@@ -149,8 +149,8 @@ pub fn D_Display(g: &mut GameState) {
     g.d_main.inhelpscreensstate = g.m_menu.inhelpscreens;
     g.d_main.wipegamestate = g.g_game.gamestate;
     g.d_main.oldgamestate = g.d_main.wipegamestate;
-    if g.g_game.paused != 0 {
-        if g.am_map.automapactive != 0 {
+    if g.g_game.paused {
+        if g.am_map.automapactive {
             y = 4;
         } else {
             y = g.r_draw.viewwindowy + 4;
@@ -159,7 +159,7 @@ pub fn D_Display(g: &mut GameState) {
     }
     M_Drawer(g);
     NetUpdate(g);
-    if wipe == 0 {
+    if !wipe {
         I_FinishUpdate(g);
         return;
     }
@@ -180,18 +180,18 @@ pub fn D_Display(g: &mut GameState) {
             }
         }
         wipestart = nowtime;
-        done = wipe_ScreenWipe(g, 
+        done = (wipe_ScreenWipe(g, 
             wipe_Melt as i32,
             0,
             0,
             SCREENWIDTH,
             SCREENHEIGHT,
             tics,
-        ) as boolean;
+        )) != 0;
         I_UpdateNoBlit();
         M_Drawer(g);
         I_FinishUpdate(g);
-        if !(done == 0) {
+        if !(!done) {
             break;
         }
     }
@@ -202,51 +202,51 @@ pub fn D_BindVariables(g: &mut GameState) {
     g.m_controls.key_multi_msgplayer[2 as usize] = HUSTR_KEYBROWN;
     g.m_controls.key_multi_msgplayer[3 as usize] = HUSTR_KEYRED;
 }
-pub fn D_GrabMouseCallback(g: &mut GameState) -> boolean {
-    if g.dummy.drone != 0 {
-        return false_0 as boolean;
+pub fn D_GrabMouseCallback(g: &mut GameState) -> bool {
+    if g.dummy.drone {
+        return false;
     }
-    if g.m_menu.menuactive != 0 || g.g_game.paused != 0 {
-        return false_0 as boolean;
+    if g.m_menu.menuactive || g.g_game.paused {
+        return false;
     }
-    return (g.g_game.gamestate
+    return g.g_game.gamestate
         == GS_LEVEL as i32 as u32
-        && g.g_game.demoplayback == 0
-        && g.d_main.advancedemo == 0) as i32 as boolean;
+        && !g.g_game.demoplayback
+        && !g.d_main.advancedemo;
 }
 pub fn doomgeneric_Tick(g: &mut GameState) {
     I_StartFrame();
     TryRunTics(g);
     S_UpdateSounds(g, g.g_game.players[g.g_game.consoleplayer as usize].mo);
-    if g.i_video.screenvisible != 0 {
+    if g.i_video.screenvisible {
         D_Display(g);
     }
 }
 pub fn D_DoomLoop(g: &mut GameState) {
-    if g.d_main.bfgedition != 0
-        && (g.g_game.demorecording != 0
+    if g.d_main.bfgedition
+        && (g.g_game.demorecording
             || g.g_game.gameaction
                 == ga_playdemo as i32 as u32
-            || g.g_game.netgame != 0)
+            || g.g_game.netgame)
     {
         ::std::print!(" WARNING: You are playing using one of the Doom Classic\n IWAD files shipped with the Doom 3: BFG Edition. These are\n known to be incompatible with the regular IWAD files and\n may cause demos and network games to get out of sync.\n");
     }
-    if g.g_game.demorecording != 0 {
+    if g.g_game.demorecording {
         G_BeginRecording(g);
     }
-    g.d_main.main_loop_started = true_0 as boolean;
+    g.d_main.main_loop_started = true;
     TryRunTics(g);
     I_SetWindowTitle(g.doomstat.gamedescription);
     I_GraphicsCheckCommandLine();
     I_SetGrabMouseCallback(Some(
-        D_GrabMouseCallback as fn(&mut GameState) -> boolean,
+        D_GrabMouseCallback as fn(&mut GameState) -> bool,
     ));
     I_InitGraphics(g);
     I_EnableLoadingDisk();
     V_RestoreBuffer(g);
     R_ExecuteSetViewSize(g);
     D_StartGameLoop(g);
-    if g.g_game.testcontrols != 0 {
+    if g.g_game.testcontrols {
         g.d_main.wipegamestate = g.g_game.gamestate;
     }
     doomgeneric_Tick(g);
@@ -261,13 +261,13 @@ pub fn D_PageDrawer(g: &mut GameState) {
     { let __a2 = { let __a0 = g.d_main.pagename; W_Patch(g, __a0) }; V_DrawPatch(g, 0, 0, __a2); };
 }
 pub fn D_AdvanceDemo(g: &mut GameState) {
-    g.d_main.advancedemo = true_0 as boolean;
+    g.d_main.advancedemo = true;
 }
 pub fn D_DoAdvanceDemo(g: &mut GameState) {
     g.g_game.players[g.g_game.consoleplayer as usize].playerstate = PST_LIVE;
-    g.d_main.advancedemo = false_0 as boolean;
-    g.g_game.usergame = false_0 as boolean;
-    g.g_game.paused = false_0 as boolean;
+    g.d_main.advancedemo = false;
+    g.g_game.usergame = false;
+    g.g_game.paused = false;
     g.g_game.gameaction = ga_nothing;
     if g.doomstat.gameversion
         == exe_ultimate as i32 as u32
@@ -336,7 +336,7 @@ pub fn D_DoAdvanceDemo(g: &mut GameState) {
         }
         _ => {}
     }
-    if g.d_main.bfgedition != 0
+    if g.d_main.bfgedition
         && g.d_main.pagename.eq_ignore_ascii_case("TITLEPIC")
         && W_CheckNumForName(g, "titlepic") < 0
     {
@@ -446,9 +446,9 @@ pub fn D_SetGameDescription(g: &mut GameState) {
         g.doomstat.gamedescription = "DOOM 2: TNT - Evilution";
     }
 }
-fn D_AddFile(g: &mut GameState, filename: &str) -> boolean {
+fn D_AddFile(g: &mut GameState, filename: &str) -> bool {
     ::std::print!(" adding {}\n", filename);
-    return W_AddFile(g, filename) as i32 as boolean;
+    return W_AddFile(g, filename);
 }
 static GAME_VERSIONS: [(&str, &str, GameVersion_t); 10] = [
     ("Doom 1.666", "1.666", exe_doom_1_666),
@@ -533,8 +533,8 @@ fn exit_check_demo_status(g: &mut GameState) {
 }
 fn D_Endoom(g: &mut GameState) {
     if g.d_main.show_endoom == 0
-        || g.d_main.main_loop_started == 0
-        || g.i_video.screensaver_mode != 0
+        || !g.d_main.main_loop_started
+        || g.i_video.screensaver_mode
         || M_CheckParm(g, "-testcontrols") > 0
     {
         return;
@@ -548,14 +548,14 @@ pub fn D_DoomMain(g: &mut GameState) {
     let mut demolumpname = String::new();
     I_AtExit(g, 
         D_Endoom,
-        false_0 as boolean,
+        false,
     );
     I_PrintBanner(PACKAGE_STRING);
     ::std::print!("Z_Init: Init zone memory allocation daemon. \n");
-    g.d_main.nomonsters = M_CheckParm(g, "-nomonsters") as boolean;
-    g.d_main.respawnparm = M_CheckParm(g, "-respawn") as boolean;
-    g.d_main.fastparm = M_CheckParm(g, "-fast") as boolean;
-    g.d_main.devparm = M_CheckParm(g, "-devparm") as boolean;
+    g.d_main.nomonsters = (M_CheckParm(g, "-nomonsters")) != 0;
+    g.d_main.respawnparm = (M_CheckParm(g, "-respawn")) != 0;
+    g.d_main.fastparm = (M_CheckParm(g, "-fast")) != 0;
+    g.d_main.devparm = (M_CheckParm(g, "-devparm")) != 0;
     I_DisplayFPSDots(g.d_main.devparm);
     if M_CheckParm(g, "-deathmatch") != 0
     {
@@ -565,7 +565,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     {
         g.g_game.deathmatch = 2;
     }
-    if g.d_main.devparm != 0 {
+    if g.d_main.devparm {
         ::std::print!("{}", D_DEVSTR);
     }
     M_SetConfigDir(g, None);
@@ -599,7 +599,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     M_LoadDefaults(g);
     I_AtExit(g, 
         M_SaveDefaults,
-        false_0 as boolean,
+        false,
     );
     let mut mission = g.doomstat.gamemission;
     let iwad_mask = 1 << doom as i32
@@ -614,7 +614,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     if g.d_main.iwadfile.is_empty() {
         I_Error(g, &::std::format!("Game mode indeterminate. No IWAD file was found. Try\nspecifying one with the '-iwad' command line parameter.\n"));
     }
-    g.doomstat.modifiedgame = false_0 as boolean;
+    g.doomstat.modifiedgame = false;
     ::std::print!("W_Init: Init WADfiles.\n");
     { let iwad = g.d_main.iwadfile.clone(); D_AddFile(g, &iwad); }
     W_CheckCorrectIWAD(g, doom);
@@ -623,7 +623,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     if W_CheckNumForName(g, "dmenupic") >= 0
     {
         ::std::print!("BFG Edition: Using workarounds as needed.\n");
-        g.d_main.bfgedition = true_0 as boolean;
+        g.d_main.bfgedition = true;
     }
     g.doomstat.modifiedgame = W_ParseCommandLine(g);
     p = M_CheckParmWithArgs(g, "-playdemo", 1);
@@ -633,7 +633,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     if p != 0 {
         let arg = g.m_argv.args[(p + 1) as usize].clone();
         let file = if arg.ends_with(".lmp") { arg.clone() } else { ::std::format!("{}.lmp", arg) };
-        if D_AddFile(g, &file) != 0 {
+        if D_AddFile(g, &file) {
             let l = g.w_wad.lumps.last().expect("lump just added");
             demolumpname = crate::src::cstr::name8(&l.name).chars().take(8).collect();
         } else {
@@ -643,12 +643,12 @@ pub fn D_DoomMain(g: &mut GameState) {
     }
     I_AtExit(g, 
         exit_check_demo_status,
-        true_0 as boolean,
+        true,
     );
     W_GenerateHashTable(g);
     D_SetGameDescription(g);
     g.d_main.savegamedir = M_GetSaveGameDir(g, D_SaveGameIWADName(g.doomstat.gamemission));
-    if g.doomstat.modifiedgame != 0 {
+    if g.doomstat.modifiedgame {
         let name: [&str; 23] = [
             "e2m1",
             "e2m2",
@@ -709,25 +709,25 @@ pub fn D_DoomMain(g: &mut GameState) {
     I_CheckIsScreensaver();
     I_InitTimer();
     I_InitJoystick();
-    I_InitSound(g, true_0 as boolean);
+    I_InitSound(g, true);
     I_InitMusic(g);
     D_ConnectNetGame(g);
     g.d_main.startskill = sk_medium;
     g.d_main.startepisode = 1;
     g.d_main.startmap = 1;
-    g.d_main.autostart = false_0 as boolean;
+    g.d_main.autostart = false;
     p = M_CheckParmWithArgs(g, "-skill", 1);
     if p != 0 {
         g.d_main.startskill = (g.m_argv.first_byte(p + 1)
             - '1' as i32) as skill_t;
-        g.d_main.autostart = true_0 as boolean;
+        g.d_main.autostart = true;
     }
     p = M_CheckParmWithArgs(g, "-episode", 1);
     if p != 0 {
         g.d_main.startepisode = g.m_argv.first_byte(p + 1)
             - '0' as i32;
         g.d_main.startmap = 1;
-        g.d_main.autostart = true_0 as boolean;
+        g.d_main.autostart = true;
     }
     g.g_game.timelimit = 0;
     p = M_CheckParmWithArgs(g, "-timer", 1);
@@ -754,14 +754,14 @@ pub fn D_DoomMain(g: &mut GameState) {
                 g.d_main.startmap = 1;
             }
         }
-        g.d_main.autostart = true_0 as boolean;
+        g.d_main.autostart = true;
     }
     p = M_CheckParm(g, "-testcontrols");
     if p > 0 {
         g.d_main.startepisode = 1;
         g.d_main.startmap = 1;
-        g.d_main.autostart = true_0 as boolean;
-        g.g_game.testcontrols = true_0 as boolean;
+        g.d_main.autostart = true;
+        g.g_game.testcontrols = true;
     }
     p = M_CheckParmWithArgs(g, "-loadgame", 1);
     if p != 0 {
@@ -787,24 +787,24 @@ pub fn D_DoomMain(g: &mut GameState) {
     if g.doomstat.gamemode == commercial as i32 as u32
         && W_CheckNumForName(g, "map01") < 0
     {
-        g.d_main.storedemo = true_0 as boolean;
+        g.d_main.storedemo = true;
     }
     if M_CheckParmWithArgs(g, "-statdump", 1) != 0
     {
         I_AtExit(g, 
             StatDump,
-            true_0 as boolean,
+            true,
         );
         ::std::print!("External statistics registered.\n");
     }
     p = M_CheckParmWithArgs(g, "-record", 1);
     if p != 0 {
         { let __a0 = &g.m_argv.args[(p + 1) as usize].clone(); G_RecordDemo(g, __a0); };
-        g.d_main.autostart = true_0 as boolean;
+        g.d_main.autostart = true;
     }
     p = M_CheckParmWithArgs(g, "-playdemo", 1);
     if p != 0 {
-        g.g_game.singledemo = true_0 as boolean;
+        g.g_game.singledemo = true;
         G_DeferedPlayDemo(g, &demolumpname);
         D_DoomLoop(g);
         return;
@@ -821,7 +821,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     }
     if g.g_game.gameaction != ga_loadgame as i32 as u32
     {
-        if g.d_main.autostart != 0 || g.g_game.netgame != 0 {
+        if g.d_main.autostart || g.g_game.netgame {
             { let __a0 = g.d_main.startskill; let __a1 = g.d_main.startepisode; let __a2 = g.d_main.startmap; G_InitNew(g, __a0, __a1, __a2); };
         } else {
             D_StartTitle(g);
@@ -833,24 +833,24 @@ pub fn D_DoomMain(g: &mut GameState) {
 pub struct DMainState {
     pub borderdrawcount: i32,
     pub oldgamestate: gamestate_t,
-    pub fullscreen: boolean,
-    pub inhelpscreensstate: boolean,
-    pub menuactivestate: boolean,
-    pub viewactivestate: boolean,
+    pub fullscreen: bool,
+    pub inhelpscreensstate: bool,
+    pub menuactivestate: bool,
+    pub viewactivestate: bool,
     pub savegamedir: String,
     pub iwadfile: String,
-    pub devparm: boolean,
-    pub respawnparm: boolean,
-    pub fastparm: boolean,
+    pub devparm: bool,
+    pub respawnparm: bool,
+    pub fastparm: bool,
     pub startskill: skill_t,
     pub startepisode: i32,
     pub startmap: i32,
-    pub autostart: boolean,
+    pub autostart: bool,
     pub startloadgame: i32,
-    pub advancedemo: boolean,
-    pub storedemo: boolean,
-    pub bfgedition: boolean,
-    pub main_loop_started: boolean,
+    pub advancedemo: bool,
+    pub storedemo: bool,
+    pub bfgedition: bool,
+    pub main_loop_started: bool,
     pub wadfile: [i8; 1024],
     pub mapdir: [i8; 1024],
     pub show_endoom: i32,
@@ -859,31 +859,31 @@ pub struct DMainState {
     pub pagetic: i32,
     pub pagename: &'static str,
         pub title: [i8; 128],
-        pub nomonsters: boolean,
+        pub nomonsters: bool,
 }
 impl DMainState {
     pub const fn new() -> Self {
         Self {
             borderdrawcount: 0,
             oldgamestate: 4294967295 as gamestate_t,
-            fullscreen: false_0 as boolean,
-            inhelpscreensstate: false_0 as boolean,
-            menuactivestate: false_0 as boolean,
-            viewactivestate: false_0 as boolean,
+            fullscreen: false,
+            inhelpscreensstate: false,
+            menuactivestate: false,
+            viewactivestate: false,
             savegamedir: String::new(),
             iwadfile: String::new(),
-            devparm: 0,
-            respawnparm: 0,
-            fastparm: 0,
+            devparm: false,
+            respawnparm: false,
+            fastparm: false,
             startskill: sk_baby,
             startepisode: 0,
             startmap: 0,
-            autostart: 0,
+            autostart: false,
             startloadgame: 0,
-            advancedemo: 0,
-            storedemo: 0,
-            bfgedition: 0,
-            main_loop_started: false_0 as boolean,
+            advancedemo: false,
+            storedemo: false,
+            bfgedition: false,
+            main_loop_started: false,
             wadfile: [0; 1024],
             mapdir: [0; 1024],
             show_endoom: 1,
@@ -892,7 +892,7 @@ impl DMainState {
             pagetic: 0,
             pagename: "",
             title: [0; 128],
-            nomonsters: 0,
+            nomonsters: false,
         }
     }
 }

@@ -425,7 +425,7 @@ pub fn P_SetupLevel(g: &mut GameState,
     if g.g_game.deathmatch != 0 {
         i = 0;
         while i < MAXPLAYERS {
-            if g.g_game.playeringame[i as usize] != 0 {
+            if g.g_game.playeringame[i as usize] {
                 g.g_game.players[i as usize].mo = MobjRef::NONE;
                 G_DeathMatchSpawnPlayer(g, i);
             }

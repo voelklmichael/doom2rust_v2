@@ -1,5 +1,4 @@
 #![forbid(unsafe_code)]
-use crate::types::*;
 use crate::src::game::{GameState};
 
 /// Case-insensitive search for `check` in the command line (index 0 is the program name).
@@ -14,8 +13,8 @@ pub fn M_CheckParmWithArgs(g: &mut GameState, check: &str, num_args: i32) -> i32
     }
     return 0;
 }
-pub fn M_ParmExists(g: &mut GameState, check: &str) -> boolean {
-    return (M_CheckParm(g, check) != 0) as i32 as boolean;
+pub fn M_ParmExists(g: &mut GameState, check: &str) -> bool {
+    return M_CheckParm(g, check) != 0;
 }
 pub fn M_CheckParm(g: &mut GameState, check: &str) -> i32 {
     return M_CheckParmWithArgs(g, check, 0);

@@ -33,7 +33,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 }
             }
             if res as u32 == crushed as i32 as u32
-                && g.p_tick.plat(plat).crush == 0
+                && !g.p_tick.plat(plat).crush
             {
                 g.p_tick.plat_mut(plat).count = g.p_tick.plat(plat).wait;
                 g.p_tick.plat_mut(plat).status = down;
@@ -64,7 +64,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 g.p_tick.plat(plat).sector,
                 g.p_tick.plat(plat).speed,
                 g.p_tick.plat(plat).low,
-                false_0 as boolean,
+                false,
                 0,
                 -1,
             );
@@ -123,7 +123,7 @@ pub fn EV_DoPlat(g: &mut GameState,
         g.p_tick.plat_mut(plat).type_0 = type_0;
         g.p_tick.plat_mut(plat).sector = sec;
         (g.p_tick.plat(plat).sector).get_mut(&mut g.p_setup).specialdata = plat;
-        g.p_tick.plat_mut(plat).crush = false_0 as boolean;
+        g.p_tick.plat_mut(plat).crush = false;
         g.p_tick.plat_mut(plat).tag = line.get(&g.p_setup).tag as i32;
         match type_0 {
             3 => {

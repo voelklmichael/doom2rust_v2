@@ -167,7 +167,7 @@ pub fn R_AddLine(g: &mut GameState, line: SegRef) {
     }
     R_ClipSolidWallSegment(g, x1, x2 - 1);
 }
-pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> boolean {
+pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> bool {
     let mut boxx: i32 = 0;
     let mut boxy: i32 = 0;
     let mut boxpos: i32 = 0;
@@ -198,7 +198,7 @@ pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> boolean {
     }
     boxpos = (boxy << 2) + boxx;
     if boxpos == 5 {
-        return true_0 as boolean;
+        return true;
     }
     x1 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][0 as usize]) as usize];
     y1 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][1 as usize]) as usize];
@@ -208,13 +208,13 @@ pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> boolean {
     angle2 = R_PointToAngle(g, x2, y2).wrapping_sub(g.r_main.viewangle);
     span = angle1.wrapping_sub(angle2);
     if span >= ANG180 {
-        return true_0 as boolean;
+        return true;
     }
     tspan = angle1.wrapping_add(g.r_main.clipangle);
     if tspan > (2 as angle_t).wrapping_mul(g.r_main.clipangle) {
         tspan = tspan.wrapping_sub((2 as angle_t).wrapping_mul(g.r_main.clipangle));
         if tspan >= span {
-            return false_0 as boolean;
+            return false;
         }
         angle1 = g.r_main.clipangle;
     }
@@ -222,7 +222,7 @@ pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> boolean {
     if tspan > (2 as angle_t).wrapping_mul(g.r_main.clipangle) {
         tspan = tspan.wrapping_sub((2 as angle_t).wrapping_mul(g.r_main.clipangle));
         if tspan >= span {
-            return false_0 as boolean;
+            return false;
         }
         angle2 = g.r_main.clipangle.wrapping_neg();
     }
@@ -231,7 +231,7 @@ pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> boolean {
     sx1 = g.r_main.viewangletox[angle1 as usize];
     sx2 = g.r_main.viewangletox[angle2 as usize];
     if sx1 == sx2 {
-        return false_0 as boolean;
+        return false;
     }
     sx2 -= 1;
     start = 0;
@@ -239,9 +239,9 @@ pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> boolean {
         start += 1;
     }
     if sx1 >= g.r_bsp.solidsegs[start].first && sx2 <= g.r_bsp.solidsegs[start].last {
-        return false_0 as boolean;
+        return false;
     }
-    return true_0 as boolean;
+    return true;
 }
 pub fn R_Subsector(g: &mut GameState, num: i32) {
     let mut count: i32 = 0;
@@ -290,7 +290,7 @@ pub fn R_RenderBSPNode(g: &mut GameState, bspnum: i32) {
     let bsp = g.p_setup.nodes[bspnum as usize];
     let side = R_PointOnSide(g.r_main.viewx, g.r_main.viewy, &bsp);
     R_RenderBSPNode(g, bsp.children[side as usize] as i32);
-    if R_CheckBBox(g, bsp.bbox[(side ^ 1) as usize]) != 0 {
+    if R_CheckBBox(g, bsp.bbox[(side ^ 1) as usize]) {
         R_RenderBSPNode(g, bsp.children[(side ^ 1) as usize] as i32);
     }
 }

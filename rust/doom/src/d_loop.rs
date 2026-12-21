@@ -10,12 +10,12 @@ pub fn D_GetMakeTic(g: &mut GameState) -> i32 {
 fn GetAdjustedTime(g: &mut GameState) -> i32 {
     let mut time_ms: i32 = 0;
     time_ms = I_GetTimeMS(g);
-    if g.d_loop.new_sync != 0 {
+    if g.d_loop.new_sync {
         time_ms += g.d_loop.offsetms / FRACUNIT;
     }
     return time_ms * TICRATE / 1000;
 }
-fn BuildNewTic(g: &mut GameState) -> boolean {
+fn BuildNewTic(g: &mut GameState) -> bool {
     let mut gameticdiv: i32 = 0;
     let mut cmd: ticcmd_t = ticcmd_t {
         forwardmove: 0,
@@ -34,31 +34,31 @@ fn BuildNewTic(g: &mut GameState) -> boolean {
     let li = g.d_loop.loop_interface.expect("loop interface not registered");
     (li.ProcessEvents)(g);
     (li.RunMenu)(g);
-    if g.dummy.drone != 0 {
-        return false_0 as boolean;
+    if g.dummy.drone {
+        return false;
     }
-    if g.d_loop.new_sync != 0 {
-        if g.dummy.net_client_connected == 0 && g.d_loop.maketic - gameticdiv > 2 {
-            return false_0 as boolean;
+    if g.d_loop.new_sync {
+        if !g.dummy.net_client_connected && g.d_loop.maketic - gameticdiv > 2 {
+            return false;
         }
         if g.d_loop.maketic - gameticdiv > 8 {
-            return false_0 as boolean;
+            return false;
         }
     } else if g.d_loop.maketic - gameticdiv >= 5 {
-        return false_0 as boolean;
+        return false;
     }
     let maketic = g.d_loop.maketic;
     (li.BuildTiccmd)(g, &mut cmd, maketic);
     g.d_loop.ticdata[(g.d_loop.maketic % BACKUPTICS) as usize].cmds[g.d_loop.localplayer as usize] = cmd;
-    g.d_loop.ticdata[(g.d_loop.maketic % BACKUPTICS) as usize].ingame[g.d_loop.localplayer as usize] = true_0 as boolean;
+    g.d_loop.ticdata[(g.d_loop.maketic % BACKUPTICS) as usize].ingame[g.d_loop.localplayer as usize] = true;
     g.d_loop.maketic += 1;
-    return true_0 as boolean;
+    return true;
 }
 pub fn NetUpdate(g: &mut GameState) {
     let mut nowtime: i32 = 0;
     let mut newtics: i32 = 0;
     let mut i: i32 = 0;
-    if g.d_loop.singletics != 0 {
+    if g.d_loop.singletics {
         return;
     }
     nowtime = GetAdjustedTime(g) / g.d_loop.ticdup;
@@ -73,7 +73,7 @@ pub fn NetUpdate(g: &mut GameState) {
     }
     i = 0;
     while i < newtics {
-        if BuildNewTic(g) == 0 {
+        if !BuildNewTic(g) {
             break;
         }
         i += 1;
@@ -93,13 +93,13 @@ pub fn D_StartNetGame(g: &mut GameState,
     settings.extratics = 1;
     settings.ticdup = 1;
     g.d_loop.ticdup = settings.ticdup;
-    g.d_loop.new_sync = settings.new_sync as boolean;
+    g.d_loop.new_sync = (settings.new_sync) != 0;
 }
-pub fn D_InitNetGame(g: &mut GameState, connect_data: &mut net_connect_data_t) -> boolean {
-    let result: boolean = false_0 as boolean;
+pub fn D_InitNetGame(g: &mut GameState, connect_data: &mut net_connect_data_t) -> bool {
+    let result: bool = false;
     I_AtExit(g, 
         D_QuitNetGame,
-        true_0 as boolean,
+        true,
     );
     g.d_loop.player_class = connect_data.player_class;
     return result;
@@ -116,7 +116,7 @@ fn OldNetSync(g: &mut GameState) {
     g.d_loop.frameon += 1;
     i = 0_u32;
     while i < NET_MAXPLAYERS as u32 {
-        if g.d_loop.local_playeringame[i as usize] != 0 {
+        if g.d_loop.local_playeringame[i as usize] {
             keyplayer = i as i32;
             break;
         } else {
@@ -142,19 +142,18 @@ fn OldNetSync(g: &mut GameState) {
         }
     }
 }
-fn PlayersInGame(g: &mut GameState) -> boolean {
-    let mut result: boolean = false_0 as boolean;
+fn PlayersInGame(g: &mut GameState) -> bool {
+    let mut result: bool = false;
     let mut i: u32 = 0;
-    if g.dummy.net_client_connected != 0 {
+    if g.dummy.net_client_connected {
         i = 0_u32;
         while i < NET_MAXPLAYERS as u32 {
-            result = (result != 0 || g.d_loop.local_playeringame[i as usize] != 0) as i32
-                as boolean;
+            result = result || g.d_loop.local_playeringame[i as usize];
             i = i.wrapping_add(1);
         }
     }
-    if g.dummy.drone == 0 {
-        result = true_0 as boolean;
+    if !g.dummy.drone {
+        result = true;
     }
     return result;
 }
@@ -169,7 +168,7 @@ fn TicdupSquash(set: &mut ticcmd_set_t) {
 fn SinglePlayerClear(localplayer: i32, set: &mut ticcmd_set_t) {
     for i in 0..NET_MAXPLAYERS as usize {
         if i != localplayer as u32 as usize {
-            set.ingame[i] = false_0 as boolean;
+            set.ingame[i] = false;
         }
     }
 }
@@ -183,14 +182,14 @@ pub fn TryRunTics(g: &mut GameState) {
     entertic = I_GetTime(g) / g.d_loop.ticdup;
     realtics = entertic - g.d_loop.oldentertics;
     g.d_loop.oldentertics = entertic;
-    if g.d_loop.singletics != 0 {
+    if g.d_loop.singletics {
         BuildNewTic(g);
     } else {
         NetUpdate(g);
     }
     lowtic = GetLowTic(g);
     availabletics = lowtic - g.d_loop.gametic / g.d_loop.ticdup;
-    if g.d_loop.new_sync != 0 {
+    if g.d_loop.new_sync {
         counts = availabletics;
     } else {
         if realtics < availabletics - 1 {
@@ -203,14 +202,14 @@ pub fn TryRunTics(g: &mut GameState) {
         if counts < 1 {
             counts = 1;
         }
-        if g.dummy.net_client_connected != 0 {
+        if g.dummy.net_client_connected {
             OldNetSync(g);
         }
     }
     if counts < 1 {
         counts = 1;
     }
-    while PlayersInGame(g) == 0 || lowtic < g.d_loop.gametic / g.d_loop.ticdup + counts {
+    while !PlayersInGame(g) || lowtic < g.d_loop.gametic / g.d_loop.ticdup + counts {
         NetUpdate(g);
         lowtic = GetLowTic(g);
         if lowtic < g.d_loop.gametic / g.d_loop.ticdup {
@@ -227,11 +226,11 @@ pub fn TryRunTics(g: &mut GameState) {
         if !(fresh0 != 0) {
             break;
         }
-        if PlayersInGame(g) == 0 {
+        if !PlayersInGame(g) {
             return;
         }
         let set_idx = (g.d_loop.gametic / g.d_loop.ticdup % BACKUPTICS) as usize;
-        if g.dummy.net_client_connected == 0 {
+        if !g.dummy.net_client_connected {
             let lp = g.d_loop.localplayer;
             SinglePlayerClear(lp, &mut g.d_loop.ticdata[set_idx]);
         }
@@ -261,14 +260,14 @@ pub struct DLoopState {
     pub maketic: i32,
     pub recvtic: i32,
     pub gametic: i32,
-    pub singletics: boolean,
+    pub singletics: bool,
     pub localplayer: i32,
     pub skiptics: i32,
     pub ticdup: i32,
     pub offsetms: fixed_t,
-    pub new_sync: boolean,
+    pub new_sync: bool,
     pub loop_interface: Option<loop_interface_t>,
-    pub local_playeringame: [boolean; 8],
+    pub local_playeringame: [bool; 8],
     pub player_class: i32,
     pub lasttime: i32,
     pub frameon: i32,
@@ -292,19 +291,19 @@ impl DLoopState {
         lookfly: 0,
         arti: 0,
     }; 8],
-    ingame: [0; 8],
+    ingame: [false; 8],
 }; 128],
             maketic: 0,
             recvtic: 0,
             gametic: 0,
-            singletics: false_0 as boolean,
+            singletics: false,
             localplayer: 0,
             skiptics: 0,
             ticdup: 0,
             offsetms: 0,
-            new_sync: true_0 as boolean,
+            new_sync: true,
             loop_interface: None,
-            local_playeringame: [0; 8],
+            local_playeringame: [false; 8],
             player_class: 0,
             lasttime: 0,
             frameon: 0,

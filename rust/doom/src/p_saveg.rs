@@ -23,9 +23,9 @@ fn saveg_read8(g: &mut GameState) -> byte {
     match g.p_saveg.save_stream.as_mut().and_then(|s| s.read8()) {
         Some(b) => result = b,
         None => {
-        if g.p_saveg.savegame_error == 0 {
+        if !g.p_saveg.savegame_error {
             ::std::eprint!("saveg_read8: Unexpected end of file while reading save game\n");
-            g.p_saveg.savegame_error = true_0 as boolean;
+            g.p_saveg.savegame_error = true;
         }
         }
     }
@@ -33,9 +33,9 @@ fn saveg_read8(g: &mut GameState) -> byte {
 }
 fn saveg_write8(g: &mut GameState, value: byte) {
     if !g.p_saveg.save_stream.as_mut().map_or(false, |s| s.write8(value)) {
-        if g.p_saveg.savegame_error == 0 {
+        if !g.p_saveg.savegame_error {
             ::std::eprint!("saveg_write8: Error while writing save game\n");
-            g.p_saveg.savegame_error = true_0 as boolean;
+            g.p_saveg.savegame_error = true;
         }
     }
 }
@@ -277,10 +277,10 @@ fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
     }
     i = 0;
     while i < NUMCARDS as i32 {
-        str.cards[i as usize] = saveg_read32(g) as boolean;
+        str.cards[i as usize] = (saveg_read32(g)) != 0;
         i += 1;
     }
-    str.backpack = saveg_read32(g) as boolean;
+    str.backpack = (saveg_read32(g)) != 0;
     i = 0;
     while i < MAXPLAYERS {
         str.frags[i as usize] = saveg_read32(g);
@@ -290,7 +290,7 @@ fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
     str.pendingweapon = saveg_read32(g) as weapontype_t;
     i = 0;
     while i < NUMWEAPONS as i32 {
-        str.weaponowned[i as usize] = saveg_read32(g) as boolean;
+        str.weaponowned[i as usize] = (saveg_read32(g)) != 0;
         i += 1;
     }
     i = 0;
@@ -324,7 +324,7 @@ fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
         saveg_read_pspdef_t(g, &mut str.psprites[i as usize]);
         i += 1;
     }
-    str.didsecret = saveg_read32(g) as boolean;
+    str.didsecret = (saveg_read32(g)) != 0;
 }
 fn saveg_write_player_t(g: &mut GameState, str: &player_t) {
     let mut i: i32 = 0;
@@ -400,7 +400,7 @@ fn saveg_read_ceiling_t(g: &mut GameState, str: &mut ceiling_t) {
     str.bottomheight = saveg_read32(g) as fixed_t;
     str.topheight = saveg_read32(g) as fixed_t;
     str.speed = saveg_read32(g) as fixed_t;
-    str.crush = saveg_read32(g) as boolean;
+    str.crush = (saveg_read32(g)) != 0;
     str.direction = saveg_read32(g);
     str.tag = saveg_read32(g);
     str.olddirection = saveg_read32(g);
@@ -439,7 +439,7 @@ fn saveg_write_vldoor_t(g: &mut GameState, str: &vldoor_t) {
 fn saveg_read_floormove_t(g: &mut GameState, str: &mut floormove_t) {
     let mut sector: i32 = 0;
     str.type_0 = saveg_read32(g) as floor_e;
-    str.crush = saveg_read32(g) as boolean;
+    str.crush = (saveg_read32(g)) != 0;
     sector = saveg_read32(g);
     str.sector = SectorRef(sector as i64);
     str.direction = saveg_read32(g);
@@ -469,7 +469,7 @@ fn saveg_read_plat_t(g: &mut GameState, str: &mut plat_t) {
     str.count = saveg_read32(g);
     str.status = saveg_read32(g) as plat_e;
     str.oldstatus = saveg_read32(g) as plat_e;
-    str.crush = saveg_read32(g) as boolean;
+    str.crush = (saveg_read32(g)) != 0;
     str.tag = saveg_read32(g);
     str.type_0 = saveg_read32(g) as plattype_e;
 }
@@ -573,7 +573,7 @@ pub fn P_WriteSaveGameHeader(g: &mut GameState, description: &str) {
     { let __a0 = (g.p_tick.leveltime >> 8 & 0xff_i32) as byte; saveg_write8(g, __a0); };
     { let __a0 = (g.p_tick.leveltime & 0xff_i32) as byte; saveg_write8(g, __a0); };
 }
-pub fn P_ReadSaveGameHeader(g: &mut GameState) -> boolean {
+pub fn P_ReadSaveGameHeader(g: &mut GameState) -> bool {
     let mut i: i32 = 0;
     let mut a: byte = 0;
     let mut b: byte = 0;
@@ -591,14 +591,14 @@ pub fn P_ReadSaveGameHeader(g: &mut GameState) -> boolean {
     }
     let vcheck = version_check_bytes(G_VanillaVersionCode(g));
     if read_vcheck != vcheck {
-        return false_0 as boolean;
+        return false;
     }
     g.g_game.gameskill = saveg_read8(g) as skill_t;
     g.g_game.gameepisode = saveg_read8(g) as i32;
     g.g_game.gamemap = saveg_read8(g) as i32;
     i = 0;
     while i < MAXPLAYERS {
-        g.g_game.playeringame[i as usize] = saveg_read8(g) as boolean;
+        g.g_game.playeringame[i as usize] = (saveg_read8(g)) != 0;
         i += 1;
     }
     a = saveg_read8(g);
@@ -607,12 +607,12 @@ pub fn P_ReadSaveGameHeader(g: &mut GameState) -> boolean {
     g.p_tick.leveltime = ((a as i32) << 16)
         + ((b as i32) << 8)
         + c as i32;
-    return true_0 as boolean;
+    return true;
 }
-pub fn P_ReadSaveGameEOF(g: &mut GameState) -> boolean {
+pub fn P_ReadSaveGameEOF(g: &mut GameState) -> bool {
     let mut value: i32 = 0;
     value = saveg_read8(g) as i32;
-    return (value == SAVEGAME_EOF) as i32 as boolean;
+    return value == SAVEGAME_EOF;
 }
 pub fn P_WriteSaveGameEOF(g: &mut GameState) {
     saveg_write8(g, SAVEGAME_EOF as byte);
@@ -621,7 +621,7 @@ pub fn P_ArchivePlayers(g: &mut GameState) {
     let mut i: i32 = 0;
     i = 0;
     while i < MAXPLAYERS {
-        if !(g.g_game.playeringame[i as usize] == 0) {
+        if !(!g.g_game.playeringame[i as usize]) {
             saveg_write_pad(g);
             { let __t = g.g_game.players[i as usize]; saveg_write_player_t(g, &__t); }
         }
@@ -632,7 +632,7 @@ pub fn P_UnArchivePlayers(g: &mut GameState) {
     let mut i: i32 = 0;
     i = 0;
     while i < MAXPLAYERS {
-        if !(g.g_game.playeringame[i as usize] == 0) {
+        if !(!g.g_game.playeringame[i as usize]) {
             saveg_read_pad(g);
             { let mut __t = g.g_game.players[i as usize]; saveg_read_player_t(g, &mut __t); g.g_game.players[i as usize] = __t; }
             g.g_game.players[i as usize].mo = MobjRef::NONE;
@@ -948,7 +948,7 @@ impl SaveStream {
 pub struct PSavegState {
     pub save_stream: Option<SaveStream>,
     pub savegamelength: i32,
-    pub savegame_error: boolean,
+    pub savegame_error: bool,
     pub specials_e: C2RustUnnamed_tc_endspecials,
 }
 impl PSavegState {
@@ -956,7 +956,7 @@ impl PSavegState {
         Self {
             save_stream: None,
             savegamelength: 0,
-            savegame_error: 0,
+            savegame_error: false,
             specials_e: tc_ceiling,
         }
     }

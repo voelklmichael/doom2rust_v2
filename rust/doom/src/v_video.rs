@@ -216,7 +216,7 @@ pub fn V_ScreenShot(g: &mut GameState) {
     let mut lbmname = String::new();
     while i <= 99 {
         lbmname = ::std::format!("DOOM{:02}.pcx", i);
-        if M_FileExists(&lbmname) == 0 {
+        if !M_FileExists(&lbmname) {
             break;
         }
         i += 1;

@@ -50,7 +50,7 @@ pub fn EV_Teleport(g: &mut GameState,
                             oldx = g.p_tick.mobj(thing).x;
                             oldy = g.p_tick.mobj(thing).y;
                             oldz = g.p_tick.mobj(thing).z;
-                            if P_TeleportMove(g, thing, g.p_tick.mobj(m).x, g.p_tick.mobj(m).y) == 0 {
+                            if !P_TeleportMove(g, thing, g.p_tick.mobj(m).x, g.p_tick.mobj(m).y) {
                                 return 0;
                             }
                             if g.doomstat.gameversion

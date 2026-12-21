@@ -46,7 +46,7 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> uint64_t {
         }
     }
     for i in 0..MAXPLAYERS as usize {
-        if g.g_game.playeringame[i] == 0 {
+        if !g.g_game.playeringame[i] {
             continue;
         }
         let p = &g.g_game.players[i];
@@ -65,13 +65,13 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> uint64_t {
             mix(&mut h, p.ammo[j] as uint32_t);
         }
         for j in 0..NUMWEAPONS as usize {
-            mix(&mut h, p.weaponowned[j]);
+            mix(&mut h, p.weaponowned[j] as u32);
         }
         for j in 0..NUMPOWERS as usize {
             mix(&mut h, p.powers[j] as uint32_t);
         }
         for j in 0..NUMCARDS as usize {
-            mix(&mut h, p.cards[j]);
+            mix(&mut h, p.cards[j] as u32);
         }
     }
     h

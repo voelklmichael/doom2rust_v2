@@ -3,8 +3,8 @@ use crate::types::*;
 use crate::src::m_argv::M_CheckParmWithArgs;
 use crate::src::m_misc::{M_StrToInt};
 use crate::src::game::{GameState};
-pub fn I_AtExit(g: &mut GameState, func: atexit_func_t, run_on_error: boolean) {
-    g.i_system.exit_funcs.push((func, run_on_error != 0));
+pub fn I_AtExit(g: &mut GameState, func: atexit_func_t, run_on_error: bool) {
+    g.i_system.exit_funcs.push((func, run_on_error));
 }
 pub fn I_Tactile(
     _on: i32,
@@ -39,8 +39,8 @@ pub fn I_PrintStartupBanner(gamedescription: &str) {
     ::std::print!(" Doom Generic is free software, covered by the GNU General Public\n License. There is NO warranty; not even for MERCHANTABILITY or FITNESS\n FOR A PARTICULAR PURPOSE. You are welcome to change and distribute\n copies under certain conditions. See the source for more information.\n");
     I_PrintDivider();
 }
-pub fn I_ConsoleStdout() -> boolean {
-    return 0 as boolean;
+pub fn I_ConsoleStdout() -> bool {
+    return (0) != 0;
 }
 pub fn I_Quit(g: &mut GameState) {
     // most recently registered first, like the C list
@@ -65,10 +65,10 @@ fn ZenityErrorBox(message: &str) -> i32 {
 }
 pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
     use ::std::io::Write;
-    if g.i_system.already_quitting != 0 {
+    if g.i_system.already_quitting {
         ::std::eprint!("Warning: recursive call to I_Error detected.\n");
     } else {
-        g.i_system.already_quitting = true_0 as boolean;
+        g.i_system.already_quitting = true;
     }
     ::std::eprint!("{}\n\n", msg);
     let _ = ::std::io::stderr().flush();
@@ -80,9 +80,9 @@ pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
                 func(g);
             }
         }
-        let exit_gui_popup = crate::src::m_argv::M_ParmExists(g, "-nogui") == 0;
+        let exit_gui_popup = !crate::src::m_argv::M_ParmExists(g, "-nogui");
         let headless = ::std::env::var_os("DG_TICS").is_some() || ::std::env::var_os("DG_INPUT").is_some() || ::std::env::var_os("DG_TRACE").is_some();
-        if exit_gui_popup && I_ConsoleStdout() == 0 && !headless {
+        if exit_gui_popup && !I_ConsoleStdout() && !headless {
             // C truncated the popup text to the 512 byte msgbuf.
             let mut end = msg.len().min(511);
             while !msg.is_char_boundary(end) { end -= 1; }
@@ -133,7 +133,7 @@ fn memdump_init(g: &mut GameState) {
 
 pub struct ISystemState {
     pub exit_funcs: Vec<(atexit_func_t, bool)>,
-    pub already_quitting: boolean,
+    pub already_quitting: bool,
     pub mem_dump_win98: [u8; 10],
     pub mem_dump_dosbox: [u8; 10],
     pub mem_dump_custom: [u8; 10],
@@ -144,7 +144,7 @@ impl ISystemState {
     pub const fn new() -> Self {
         Self {
             exit_funcs: Vec::new(),
-            already_quitting: false_0 as boolean,
+            already_quitting: false,
             mem_dump_win98: [
     0x9e_i32 as u8,
     0xf_i32 as u8,

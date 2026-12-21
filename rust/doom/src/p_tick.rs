@@ -261,19 +261,19 @@ pub fn P_RunThinkers(g: &mut GameState) {
 }
 pub fn P_Ticker(g: &mut GameState) {
     let mut i: i32 = 0;
-    if g.g_game.paused != 0 {
+    if g.g_game.paused {
         return;
     }
-    if g.g_game.netgame == 0
-        && g.m_menu.menuactive != 0
-        && g.g_game.demoplayback == 0
+    if !g.g_game.netgame
+        && g.m_menu.menuactive
+        && !g.g_game.demoplayback
         && g.g_game.players[g.g_game.consoleplayer as usize].viewz != 1
     {
         return;
     }
     i = 0;
     while i < MAXPLAYERS {
-        if g.g_game.playeringame[i as usize] != 0 {
+        if g.g_game.playeringame[i as usize] {
             P_PlayerThink(g, PlayerRef::from_index(i as i64));
         }
         i += 1;

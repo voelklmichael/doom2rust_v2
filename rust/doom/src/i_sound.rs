@@ -4,7 +4,7 @@ use crate::src::game::{GameState};
 // The port has no sound or music backend: in the C code `sound_module`/`music_module` were always NULL,
 // so every entry point below was a no-op returning 0/false/NULL. They are kept so the callers in
 // `s_sound.rs` stay unchanged until a real backend exists.
-pub fn I_InitSound(_g: &mut GameState, _use_sfx_prefix: boolean) {}
+pub fn I_InitSound(_g: &mut GameState, _use_sfx_prefix: bool) {}
 pub fn I_ShutdownSound(_g: &mut GameState) {}
 pub fn I_GetSfxLumpNum(_g: &mut GameState, _sfxinfo: usize) -> i32 {
     0
@@ -27,8 +27,8 @@ pub fn I_StartSound(
     0
 }
 pub fn I_StopSound(_g: &mut GameState, _channel: i32) {}
-pub fn I_SoundIsPlaying(_g: &mut GameState, _channel: i32) -> boolean {
-    false_0 as boolean
+pub fn I_SoundIsPlaying(_g: &mut GameState, _channel: i32) -> bool {
+    false
 }
 pub fn I_PrecacheSounds(_g: &mut GameState, _num_sounds: i32) {}
 pub fn I_InitMusic(_g: &mut GameState) {}
@@ -40,10 +40,10 @@ pub fn I_RegisterSong(_g: &mut GameState, _data: &[u8]) -> usize {
     0
 }
 pub fn I_UnRegisterSong(_g: &mut GameState, _handle: usize) {}
-pub fn I_PlaySong(_g: &mut GameState, _handle: usize, _looping: boolean) {}
+pub fn I_PlaySong(_g: &mut GameState, _handle: usize, _looping: bool) {}
 pub fn I_StopSong(_g: &mut GameState) {}
-pub fn I_MusicIsPlaying(_g: &mut GameState) -> boolean {
-    false_0 as boolean
+pub fn I_MusicIsPlaying(_g: &mut GameState) -> bool {
+    false
 }
 
 pub struct ISoundState {

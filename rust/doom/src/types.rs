@@ -3,7 +3,6 @@ use crate::src::game::{GameState};
 pub type size_t = usize;
 pub type __uint8_t = u8;
 pub type uint8_t = __uint8_t;
-pub type boolean = u32;
 pub type byte = uint8_t;
 pub type C2RustUnnamed_PU_NUM_TAGS = u32;
 pub const PU_CACHE: C2RustUnnamed_PU_NUM_TAGS = 8;
@@ -1321,12 +1320,12 @@ pub struct player_s {
     pub armorpoints: i32,
     pub armortype: i32,
     pub powers: [i32; 6],
-    pub cards: [boolean; 6],
-    pub backpack: boolean,
+    pub cards: [bool; 6],
+    pub backpack: bool,
     pub frags: [i32; 4],
     pub readyweapon: weapontype_t,
     pub pendingweapon: weapontype_t,
-    pub weaponowned: [boolean; 9],
+    pub weaponowned: [bool; 9],
     pub ammo: [i32; 4],
     pub maxammo: [i32; 4],
     pub attackdown: i32,
@@ -1344,7 +1343,7 @@ pub struct player_s {
     pub fixedcolormap: i32,
     pub colormap: i32,
     pub psprites: [pspdef_t; 2],
-    pub didsecret: boolean,
+    pub didsecret: bool,
 }
 impl player_s {
     pub const fn zeroed() -> Self {
@@ -1371,12 +1370,12 @@ impl player_s {
     armorpoints: 0,
     armortype: 0,
     powers: [0; 6],
-    cards: [0; 6],
-    backpack: 0,
+    cards: [false; 6],
+    backpack: false,
     frags: [0; 4],
     readyweapon: wp_fist,
     pendingweapon: wp_fist,
-    weaponowned: [0; 9],
+    weaponowned: [false; 9],
     ammo: [0; 4],
     maxammo: [0; 4],
     attackdown: 0,
@@ -1399,7 +1398,7 @@ impl player_s {
         sx: 0,
         sy: 0,
     }; 2],
-    didsecret: 0,
+    didsecret: false,
 }
     }
 }
@@ -1675,7 +1674,7 @@ pub struct net_gamesettings_t {
     pub player_classes: [i32; 8],
 }
 pub type netgame_startup_callback_t =
-    Option<fn(&mut GameState, i32, i32) -> boolean>;
+    Option<fn(&mut GameState, i32, i32) -> bool>;
 #[derive(Copy, Clone)]
 pub struct loop_interface_t {
     pub ProcessEvents: fn(&mut GameState) -> (),
@@ -1687,7 +1686,7 @@ pub struct loop_interface_t {
 #[repr(C)]
 pub struct ticcmd_set_t {
     pub cmds: [ticcmd_t; 8],
-    pub ingame: [boolean; 8],
+    pub ingame: [bool; 8],
 }
 pub type atexit_func_t = fn(&mut GameState);
 pub const NET_MAXPLAYERS: i32 = 8;
@@ -1754,7 +1753,7 @@ pub const mus_e1m1: C2RustUnnamed_NUMMUSIC = 1;
 pub const mus_None: C2RustUnnamed_NUMMUSIC = 0;
 pub type C2RustUnnamed_wipe_NUMWIPES = u32;
 pub const wipe_Melt: C2RustUnnamed_wipe_NUMWIPES = 1;
-pub type grabmouse_callback_t = Option<fn(&mut GameState) -> boolean>;
+pub type grabmouse_callback_t = Option<fn(&mut GameState) -> bool>;
 pub const NULL_0: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
 pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
 pub const D_DEVSTR: &str = "Development mode ON.\n";
@@ -1927,7 +1926,7 @@ pub const sfx_None: C2RustUnnamed_NUMSFX = 0;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct spriteframe_t {
-    pub rotate: boolean,
+    pub rotate: u32,
     pub lump: [i16; 8],
     pub flip: [byte; 8],
 }
@@ -2031,7 +2030,7 @@ pub const MF_SPECIAL: C2RustUnnamed_MF_TRANSSHIFT = 1;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct wbplayerstruct_t {
-    pub in_0: boolean,
+    pub in_0: bool,
     pub skills: i32,
     pub sitems: i32,
     pub ssecret: i32,
@@ -2043,7 +2042,7 @@ pub struct wbplayerstruct_t {
 #[repr(C)]
 pub struct wbstartstruct_t {
     pub epsd: i32,
-    pub didsecret: boolean,
+    pub didsecret: bool,
     pub last: i32,
     pub next: i32,
     pub maxkills: i32,
@@ -2243,9 +2242,9 @@ pub struct screen_mode_t {
             i32,
             i32,
             i32,
-        ) -> boolean,
+        ) -> bool,
     >,
-    pub poor_quality: boolean,
+    pub poor_quality: bool,
 }
 pub const SCREENWIDTH_4_3: i32 = 256;
 pub const SCREENHEIGHT_4_3: i32 = 240;
@@ -2412,7 +2411,7 @@ pub struct ceiling_t {
     pub bottomheight: fixed_t,
     pub topheight: fixed_t,
     pub speed: fixed_t,
-    pub crush: boolean,
+    pub crush: bool,
     pub direction: i32,
     pub tag: i32,
     pub olddirection: i32,
@@ -2455,7 +2454,7 @@ pub struct plat_t {
     pub count: i32,
     pub status: plat_e,
     pub oldstatus: plat_e,
-    pub crush: boolean,
+    pub crush: bool,
     pub tag: i32,
     pub type_0: plattype_e,
 }
@@ -2521,7 +2520,7 @@ pub const build8: stair_e = 0;
 #[repr(C)]
 pub struct floormove_t {
     pub type_0: floor_e,
-    pub crush: boolean,
+    pub crush: bool,
     pub sector: SectorRef,
     pub direction: i32,
     pub newspecial: i32,
@@ -2608,7 +2607,7 @@ pub struct divline_t {
 #[repr(C)]
 pub struct intercept_t {
     pub frac: fixed_t,
-    pub isaline: boolean,
+    pub isaline: bool,
     pub d: C2RustUnnamed_98e6d6ff,
 }
 #[derive(Copy, Clone)]
@@ -2626,7 +2625,7 @@ pub const PT_ADDLINES: i32 = 1;
 pub const PT_ADDTHINGS: i32 = 2;
 pub const MAXSPECIALCROSS_ORIGINAL: i32 = 8;
 pub const DEFAULT_SPECHIT_MAGIC: i32 = 0x1c09c98_i32;
-pub type traverser_t = Option<fn(&mut GameState, intercept_t) -> boolean>;
+pub type traverser_t = Option<fn(&mut GameState, intercept_t) -> bool>;
 pub const MAPBLOCKSIZE: i32 = MAPBLOCKUNITS * FRACUNIT;
 pub const MAPBTOFRAC: i32 = MAPBLOCKSHIFT - FRACBITS;
 pub const MAXINTERCEPTS_ORIGINAL: i32 = 128;
@@ -3041,7 +3040,7 @@ pub const ST_MAXAMMO3Y: i32 = 185;
 pub const MAX_CAPTURES: i32 = 32;
 pub const SLOPERANGE: i32 = 2048;
 pub type vpatchclipfunc_t =
-    Option<fn(&mut GameState, *mut patch_t, i32, i32) -> boolean>;
+    Option<fn(&mut GameState, *mut patch_t, i32, i32) -> bool>;
 #[derive(Copy, Clone)]
 #[repr(C, packed)]
 pub struct pcx_t {

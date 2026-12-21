@@ -20,7 +20,7 @@ pub enum StVal {
     WeaponOwned(usize),
     NotDeathmatch,
 }
-/// Which flag enables a widget (vanilla `boolean *on`).
+/// Which flag enables a widget (vanilla `bool *on`).
 #[derive(Clone, Copy)]
 pub enum StOn {
     StatusBar,
@@ -51,11 +51,11 @@ pub fn st_val(g: &GameState, v: StVal) -> i32 {
     }
 }
 pub fn st_on(g: &GameState, o: StOn) -> bool {
-    (match o {
+    match o {
         StOn::StatusBar => g.st_stuff.st_statusbaron,
         StOn::ArmsOn => g.st_stuff.st_armson,
         StOn::FragsOn => g.st_stuff.st_fragson,
-    }) != 0
+    }
 }
 pub fn st_font(g: &GameState, f: StFont) -> &[PatchH] {
     match f {
@@ -112,7 +112,7 @@ impl st_multicon_t {
 pub struct st_binicon_t {
     pub x: i32,
     pub y: i32,
-    pub oldval: boolean,
+    pub oldval: bool,
     pub val: StVal,
     pub on: StOn,
     pub p: PatchH,
@@ -120,7 +120,7 @@ pub struct st_binicon_t {
 }
 impl st_binicon_t {
     pub const fn new() -> Self {
-        Self { x: 0, y: 0, oldval: 0, val: StVal::NotDeathmatch, on: StOn::StatusBar, p: PatchH::NONE, data: 0 }
+        Self { x: 0, y: 0, oldval: false, val: StVal::NotDeathmatch, on: StOn::StatusBar, p: PatchH::NONE, data: 0 }
     }
 }
 
@@ -137,7 +137,7 @@ pub fn STlib_initNum(n: &mut st_number_t, x: i32, y: i32, pl: StFont, num: StVal
     n.p = pl;
 }
 /// Widgets are `Copy`: callers copy a widget out of `g`, call this, and store the result back.
-pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t, _refresh: boolean) -> st_number_t {
+pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t, _refresh: bool) -> st_number_t {
     let mut numdigits: i32 = n.width;
     let value = st_val(g, n.num);
     let mut num: i32 = value;
@@ -183,7 +183,7 @@ pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t, _refresh: boolean) -
     }
     n
 }
-pub fn STlib_updateNum(g: &mut GameState, n: st_number_t, refresh: boolean) -> st_number_t {
+pub fn STlib_updateNum(g: &mut GameState, n: st_number_t, refresh: bool) -> st_number_t {
     if st_on(g, n.on) {
         return STlib_drawNum(g, n, refresh);
     }
@@ -197,7 +197,7 @@ pub fn STlib_updatePercent(g: &mut GameState, mut per: st_percent_t, refresh: i3
     if refresh != 0 && st_on(g, per.n.on) {
         V_DrawPatch(g, per.n.x, per.n.y, per.p);
     }
-    per.n = STlib_updateNum(g, per.n, refresh as boolean);
+    per.n = STlib_updateNum(g, per.n, (refresh) != 0);
     per
 }
 pub fn STlib_initMultIcon(i: &mut st_multicon_t, x: i32, y: i32, il: StFont, inum: StVal, on: StOn) {
@@ -208,9 +208,9 @@ pub fn STlib_initMultIcon(i: &mut st_multicon_t, x: i32, y: i32, il: StFont, inu
     i.on = on;
     i.p = il;
 }
-pub fn STlib_updateMultIcon(g: &mut GameState, mut mi: st_multicon_t, refresh: boolean) -> st_multicon_t {
+pub fn STlib_updateMultIcon(g: &mut GameState, mut mi: st_multicon_t, refresh: bool) -> st_multicon_t {
     let inum = st_val(g, mi.inum);
-    if st_on(g, mi.on) && (mi.oldinum != inum || refresh != 0) && inum != -1 {
+    if st_on(g, mi.on) && (mi.oldinum != inum || refresh) && inum != -1 {
         if mi.oldinum != -1 {
             let old = st_font(g, mi.p)[mi.oldinum as usize];
             let x = mi.x - patch_leftoffset(g, old);
@@ -231,14 +231,14 @@ pub fn STlib_updateMultIcon(g: &mut GameState, mut mi: st_multicon_t, refresh: b
 pub fn STlib_initBinIcon(b: &mut st_binicon_t, x: i32, y: i32, i: PatchH, val: StVal, on: StOn) {
     b.x = x;
     b.y = y;
-    b.oldval = false_0 as boolean;
+    b.oldval = false;
     b.val = val;
     b.on = on;
     b.p = i;
 }
-pub fn STlib_updateBinIcon(g: &mut GameState, mut bi: st_binicon_t, refresh: boolean) -> st_binicon_t {
-    let val = st_val(g, bi.val) as boolean;
-    if st_on(g, bi.on) && (bi.oldval != val || refresh != 0) {
+pub fn STlib_updateBinIcon(g: &mut GameState, mut bi: st_binicon_t, refresh: bool) -> st_binicon_t {
+    let val = (st_val(g, bi.val)) != 0;
+    if st_on(g, bi.on) && (bi.oldval != val || refresh) {
         let x = bi.x - patch_leftoffset(g, bi.p);
         let y = bi.y - patch_topoffset(g, bi.p);
         let w = patch_width(g, bi.p);
@@ -246,7 +246,7 @@ pub fn STlib_updateBinIcon(g: &mut GameState, mut bi: st_binicon_t, refresh: boo
         if y - ST_Y < 0 {
             I_Error(g, &::std::format!("updateBinIcon: y - ST_Y < 0"));
         }
-        if val != 0 {
+        if val {
             V_DrawPatch(g, bi.x, bi.y, bi.p);
         } else {
             V_CopyRect(g, x, y - ST_Y, Screen::StBacking, w, h, x, y);

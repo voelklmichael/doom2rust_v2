@@ -41,7 +41,6 @@ use crate::types::{
     TICRATE,
     animdef_t,
     blazeDWUS,
-    boolean,
     build8,
     button_t,
     crushAndRaise,
@@ -83,7 +82,7 @@ use crate::src::game::{GameState};
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct anim_t {
-    pub istexture: boolean,
+    pub istexture: bool,
     pub picnum: i32,
     pub basepic: i32,
     pub numpics: i32,
@@ -121,7 +120,7 @@ pub fn P_InitPicAnims(g: &mut GameState) {
         if numpics < 2 {
             I_Error(g, &::std::format!("P_InitPicAnims: bad cycle from {} to {}", startname, endname));
         }
-        g.p_spec.anims.push(anim_t { istexture: d.istexture as boolean, picnum, basepic, numpics, speed: d.speed });
+        g.p_spec.anims.push(anim_t { istexture: ((d.istexture) != 0), picnum, basepic, numpics, speed: d.speed });
         i += 1;
     }
 }
@@ -701,7 +700,7 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
     let mut pic: i32 = 0;
     let mut i: i32 = 0;
     let mut line: LineRef = LineRef::NONE;
-    if g.p_spec.levelTimer == true_0 as boolean {
+    if g.p_spec.levelTimer {
         g.p_spec.levelTimeCount -= 1;
         if g.p_spec.levelTimeCount == 0 {
             G_ExitLevel(g);
@@ -712,7 +711,7 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
         i = anim.basepic;
         while i < anim.basepic + anim.numpics {
             pic = anim.basepic + (g.p_tick.leveltime / anim.speed + i) % anim.numpics;
-            if anim.istexture != 0 {
+            if anim.istexture {
                 g.r_data.texturetranslation[i as usize] = pic;
             } else {
                 g.r_data.flattranslation[i as usize] = pic;
@@ -816,7 +815,7 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
                     floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as i32);
                     s2.get_mut(&mut g.p_setup).specialdata = floor;
                     g.p_tick.floor_mut(floor).type_0 = donutRaise;
-                    g.p_tick.floor_mut(floor).crush = false_0 as boolean;
+                    g.p_tick.floor_mut(floor).crush = false;
                     g.p_tick.floor_mut(floor).direction = 1;
                     g.p_tick.floor_mut(floor).sector = s2;
                     g.p_tick.floor_mut(floor).speed = (FLOORSPEED / 2) as fixed_t;
@@ -826,7 +825,7 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
                     floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as i32);
                     s1.get_mut(&mut g.p_setup).specialdata = floor;
                     g.p_tick.floor_mut(floor).type_0 = lowerFloor;
-                    g.p_tick.floor_mut(floor).crush = false_0 as boolean;
+                    g.p_tick.floor_mut(floor).crush = false;
                     g.p_tick.floor_mut(floor).direction = -1;
                     g.p_tick.floor_mut(floor).sector = s1;
                     g.p_tick.floor_mut(floor).speed = (FLOORSPEED / 2) as fixed_t;
@@ -842,10 +841,10 @@ pub fn P_SpawnSpecials(g: &mut GameState) {
     let mut sector: SectorRef = SectorRef::NONE;
     let mut i: i32 = 0;
     if g.g_game.timelimit > 0 && g.g_game.deathmatch != 0 {
-        g.p_spec.levelTimer = true_0 as boolean;
+        g.p_spec.levelTimer = true;
         g.p_spec.levelTimeCount = g.g_game.timelimit * 60 * TICRATE;
     } else {
-        g.p_spec.levelTimer = false_0 as boolean;
+        g.p_spec.levelTimer = false;
     }
     sector = SectorRef(0);
     i = 0;
@@ -930,7 +929,7 @@ pub struct PSpecState {
     pub first: i32,
     pub animdefs: [animdef_t; 23],
     pub anims: Vec<anim_t>,
-    pub levelTimer: boolean,
+    pub levelTimer: bool,
     pub levelTimeCount: i32,
     pub numlinespecials: i16,
     pub linespeciallist: [LineRef; 64],
@@ -1084,7 +1083,7 @@ impl PSpecState {
     ]
 },
             anims: Vec::new(),
-            levelTimer: 0,
+            levelTimer: false,
             levelTimeCount: 0,
             numlinespecials: 0,
             linespeciallist: [LineRef::NONE; 64],

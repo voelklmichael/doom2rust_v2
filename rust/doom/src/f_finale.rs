@@ -11,8 +11,8 @@ pub fn F_StartFinale(g: &mut GameState) {
     let mut i: size_t = 0;
     g.g_game.gameaction = ga_nothing;
     g.g_game.gamestate = GS_FINALE;
-    g.g_game.viewactive = false_0 as boolean;
-    g.am_map.automapactive = false_0 as boolean;
+    g.g_game.viewactive = false;
+    g.am_map.automapactive = false;
     if (if g.doomstat.gamemission
         == pack_chex as i32 as u32
     {
@@ -81,13 +81,13 @@ pub fn F_StartFinale(g: &mut GameState) {
     g.f_finale.finalestage = F_STAGE_TEXT;
     g.f_finale.finalecount = 0_u32;
 }
-pub fn F_Responder(g: &mut GameState, event: &event_t) -> boolean {
+pub fn F_Responder(g: &mut GameState, event: &event_t) -> bool {
     if g.f_finale.finalestage
         == F_STAGE_CAST as i32 as u32
     {
         return F_CastResponder(g, event);
     }
-    return false_0 as boolean;
+    return false;
 }
 pub fn F_Ticker(g: &mut GameState) {
     let mut i: size_t = 0;
@@ -191,11 +191,11 @@ pub fn F_StartCast(g: &mut GameState) {
     g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
         .seestate) as usize;
     g.f_finale.casttics = g.info.states[g.f_finale.caststate].tics;
-    g.f_finale.castdeath = false_0 as boolean;
+    g.f_finale.castdeath = false;
     g.f_finale.finalestage = F_STAGE_CAST;
     g.f_finale.castframes = 0;
     g.f_finale.castonmelee = 0;
-    g.f_finale.castattacking = false_0 as boolean;
+    g.f_finale.castattacking = false;
     S_ChangeMusic(g, mus_evil as i32, true_0);
 }
 pub fn F_CastTicker(g: &mut GameState) {
@@ -211,7 +211,7 @@ pub fn F_CastTicker(g: &mut GameState) {
             == S_NULL as i32 as u32
     {
         g.f_finale.castnum += 1;
-        g.f_finale.castdeath = false_0 as boolean;
+        g.f_finale.castdeath = false;
         if g.f_finale.castorder[g.f_finale.castnum as usize].name.is_empty() {
             g.f_finale.castnum = 0;
         }
@@ -294,7 +294,7 @@ pub fn F_CastTicker(g: &mut GameState) {
     match current_block {
         1356832168064818221 => {
             if g.f_finale.castframes == 12 {
-                g.f_finale.castattacking = true_0 as boolean;
+                g.f_finale.castattacking = true;
                 if g.f_finale.castonmelee != 0 {
                     g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
                                 .type_0) as usize]
@@ -319,7 +319,7 @@ pub fn F_CastTicker(g: &mut GameState) {
                     }
                 }
             }
-            if g.f_finale.castattacking != 0 {
+            if g.f_finale.castattacking {
                 if g.f_finale.castframes == 24
                     || g.f_finale.caststate
                         == ((g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
@@ -338,7 +338,7 @@ pub fn F_CastTicker(g: &mut GameState) {
     }
     match current_block {
         9192626021345379930 => {
-            g.f_finale.castattacking = false_0 as boolean;
+            g.f_finale.castattacking = false;
             g.f_finale.castframes = 0;
             g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0
                        ) as usize]
@@ -351,25 +351,25 @@ pub fn F_CastTicker(g: &mut GameState) {
         g.f_finale.casttics = 15;
     }
 }
-pub fn F_CastResponder(g: &mut GameState, ev: &event_t) -> boolean {
+pub fn F_CastResponder(g: &mut GameState, ev: &event_t) -> bool {
     if ev.type_0
         != ev_keydown as i32 as u32
     {
-        return false_0 as boolean;
+        return false;
     }
-    if g.f_finale.castdeath != 0 {
-        return true_0 as boolean;
+    if g.f_finale.castdeath {
+        return true;
     }
-    g.f_finale.castdeath = true_0 as boolean;
+    g.f_finale.castdeath = true;
     g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
         .deathstate) as usize;
     g.f_finale.casttics = g.info.states[g.f_finale.caststate].tics;
     g.f_finale.castframes = 0;
-    g.f_finale.castattacking = false_0 as boolean;
+    g.f_finale.castattacking = false;
     if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].deathsound != 0 {
         { let __a1 = g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].deathsound;S_StartSoundNoOrigin(g, __a1); };
     }
-    return true_0 as boolean;
+    return true;
 }
 pub fn F_CastPrint(g: &mut GameState, text: &str) {
     let mut width: i32 = 0;
@@ -395,15 +395,15 @@ pub fn F_CastPrint(g: &mut GameState, text: &str) {
 }
 pub fn F_CastDrawer(g: &mut GameState) {
     let mut lump: i32 = 0;
-    let mut flip: boolean = 0;
+    let mut flip: bool = false;
     let mut patch: PatchH = PatchH::NONE;
     { let __a2 = W_Patch(g, "BOSSBACK"); V_DrawPatch(g, 0, 0, __a2); };
     { let __a0 = g.f_finale.castorder[g.f_finale.castnum as usize].name; F_CastPrint(g, __a0); };
     let sprframe = g.r_things.sprites[g.info.states[g.f_finale.caststate].sprite as usize].spriteframes[(g.info.states[g.f_finale.caststate].frame & FF_FRAMEMASK) as usize];
     lump = sprframe.lump[0] as i32;
-    flip = sprframe.flip[0] as boolean;
+    flip = (sprframe.flip[0]) != 0;
     patch = { let __a0 = lump + g.r_data.firstspritelump; W_PatchNum(g, __a0) };
-    if flip != 0 {
+    if flip {
         V_DrawPatchFlipped(g, 160, 170, patch);
     } else {
         V_DrawPatch(g, 160, 170, patch);
@@ -530,10 +530,10 @@ pub struct FFinaleState {
     pub castnum: i32,
     pub casttics: i32,
     pub caststate: usize,
-    pub castdeath: boolean,
+    pub castdeath: bool,
     pub castframes: i32,
     pub castonmelee: i32,
-    pub castattacking: boolean,
+    pub castattacking: bool,
 }
 impl FFinaleState {
     pub const fn new() -> Self {
@@ -776,10 +776,10 @@ impl FFinaleState {
             castnum: 0,
             casttics: 0,
             caststate: 0,
-            castdeath: 0,
+            castdeath: false,
             castframes: 0,
             castonmelee: 0,
-            castattacking: 0,
+            castattacking: false,
         }
     }
 }
