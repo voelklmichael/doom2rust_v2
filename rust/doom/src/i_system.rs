@@ -11,45 +11,6 @@ pub fn I_Tactile(
     mut total: ::core::ffi::c_int,
 ) {
 }
-unsafe fn AutoAllocMemory(g: &mut GameState, 
-    size: *mut ::core::ffi::c_int,
-    mut default_ram: ::core::ffi::c_int,
-    min_ram: ::core::ffi::c_int,
-) -> *mut byte {
-    loop {
-        if default_ram < min_ram {
-            I_Error(g, &::std::format!("Unable to allocate {} MiB of RAM for zone", default_ram));
-        }
-        *size = default_ram * 1024 as ::core::ffi::c_int * 1024 as ::core::ffi::c_int;
-        // 16 byte aligned backing store owned by GameState (the zone allocator carves it up by pointer)
-        let words = (*size as usize) / 16;
-        let mut mem: Vec<u128> = Vec::new();
-        if mem.try_reserve_exact(words).is_ok() {
-            mem.resize(words, 0);
-            g.i_system.zone_mem = mem;
-            return g.i_system.zone_mem.as_mut_ptr() as *mut byte;
-        }
-        default_ram -= 1 as ::core::ffi::c_int;
-    }
-}
-#[no_mangle]
-pub unsafe extern "C" fn I_ZoneBase(g: &mut GameState, mut size: *mut ::core::ffi::c_int) -> *mut byte {
-    let mut zonemem: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut min_ram: ::core::ffi::c_int = 0;
-    let mut default_ram: ::core::ffi::c_int = 0;
-    let mut p: ::core::ffi::c_int = 0;
-    p = M_CheckParmWithArgs(g, "-mb", 1 as ::core::ffi::c_int);
-    if p > 0 as ::core::ffi::c_int {
-        default_ram = crate::src::cstr::atoi_str(&g.m_argv.args[(p + 1 as ::core::ffi::c_int) as usize]);
-        min_ram = default_ram;
-    } else {
-        default_ram = DEFAULT_RAM;
-        min_ram = MIN_RAM;
-    }
-    zonemem = AutoAllocMemory(g, size, default_ram, min_ram);
-    ::std::print!("zone memory: {:p}, {:x} allocated for zone\n", zonemem, *size);
-    return zonemem;
-}
 #[no_mangle]
 pub fn I_PrintBanner(msg: &str) {
     let mut i: ::core::ffi::c_int = 0;
@@ -83,8 +44,7 @@ pub fn I_PrintStartupBanner(gamedescription: &str) {
 pub fn I_ConsoleStdout() -> boolean {
     return 0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_Quit(g: &mut GameState) {
+pub unsafe fn I_Quit(g: &mut GameState) {
     // most recently registered first, like the C list
     let funcs = g.i_system.exit_funcs.clone();
     for (func, _) in funcs.iter().rev() {
@@ -133,108 +93,75 @@ pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
     }
     ::std::process::exit(-1)
 }
-static mut mem_dump_dos622: [::core::ffi::c_uchar; 10] = [
-    0x57 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0x92 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0x19 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0xf4 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0x6 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0x70 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0x16 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-    0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
-];
-static mut dos_mem_dump: *const ::core::ffi::c_uchar =
-    unsafe { &raw const mem_dump_dos622 as *const ::core::ffi::c_uchar };
-#[no_mangle]
-pub unsafe extern "C" fn I_GetMemoryValue(g: &mut GameState, 
-    mut offset: ::core::ffi::c_uint,
-    mut value: *mut ::core::ffi::c_void,
-    mut size: ::core::ffi::c_int,
+const MEM_DUMP_DOS622: [u8; 10] = [0x57, 0x92, 0x19, 0, 0xf4, 0x06, 0x70, 0, 0x16, 0];
+/// Emulated DOS low memory (used for the "null sector" quirk of vanilla Doom); the dump is chosen by `-setmem`.
+pub unsafe fn I_GetMemoryValue(g: &mut GameState, 
+    offset: ::core::ffi::c_uint,
+    value: *mut ::core::ffi::c_void,
+    size: ::core::ffi::c_int,
 ) -> boolean {
-    static mut firsttime: boolean = true_0 as boolean;
-    if firsttime != 0 {
-        let mut p: ::core::ffi::c_int = 0;
-        let mut i: ::core::ffi::c_int = 0;
-        let mut val: ::core::ffi::c_int = 0;
-        firsttime = false_0 as boolean;
-        i = 0 as ::core::ffi::c_int;
-        p = M_CheckParmWithArgs(g, "-setmem", 1 as ::core::ffi::c_int);
+    if !g.i_system.memdump_initialised {
+        g.i_system.memdump_initialised = true;
+        let p = M_CheckParmWithArgs(g, "-setmem", 1 as ::core::ffi::c_int);
         if p > 0 as ::core::ffi::c_int {
             let setmem_arg = g.m_argv.args[(p + 1) as usize].clone();
             if setmem_arg.eq_ignore_ascii_case("dos622") {
-                dos_mem_dump = &raw const mem_dump_dos622 as *const ::core::ffi::c_uchar;
+                g.i_system.dos_mem_dump = MEM_DUMP_DOS622;
             }
             if setmem_arg.eq_ignore_ascii_case("dos71") {
-                dos_mem_dump = &raw const g.i_system.mem_dump_win98 as *const ::core::ffi::c_uchar;
+                g.i_system.dos_mem_dump = g.i_system.mem_dump_win98;
             } else if setmem_arg.eq_ignore_ascii_case("dosbox") {
-                dos_mem_dump = &raw const g.i_system.mem_dump_dosbox as *const ::core::ffi::c_uchar;
+                g.i_system.dos_mem_dump = g.i_system.mem_dump_dosbox;
             } else {
-                i = 0 as ::core::ffi::c_int;
-                while i < DOS_MEM_DUMP_SIZE {
+                // custom dump: up to DOS_MEM_DUMP_SIZE integers following -setmem
+                let mut p = p;
+                let mut i = 0usize;
+                while i < DOS_MEM_DUMP_SIZE as usize {
                     p += 1;
-                    if p >= g.m_argv.myargc
-                        || g.m_argv.first_byte(p)
-                            == '-' as i32
-                    {
+                    if p >= g.m_argv.myargc || g.m_argv.first_byte(p) == '-' as i32 {
                         break;
                     }
-                    M_StrToInt(&g.m_argv.args[(p) as usize], &mut val);
-                    let fresh0 = i;
-                    i = i + 1;
-                    g.i_system.mem_dump_custom[fresh0 as usize] = val as ::core::ffi::c_uchar;
+                    let mut val: ::core::ffi::c_int = 0;
+                    M_StrToInt(&g.m_argv.args[p as usize], &mut val);
+                    g.i_system.mem_dump_custom[i] = val as u8;
                     i += 1;
                 }
-                dos_mem_dump = &raw mut g.i_system.mem_dump_custom as *mut ::core::ffi::c_uchar;
+                g.i_system.dos_mem_dump = g.i_system.mem_dump_custom;
             }
         }
     }
+    let d = &g.i_system.dos_mem_dump;
+    let off = offset as usize;
     match size {
         1 => {
-            *(value as *mut ::core::ffi::c_uchar) = *dos_mem_dump.offset(offset as isize);
-            return true_0 as boolean;
+            *(value as *mut u8) = d[off];
+            true_0 as boolean
         }
         2 => {
-            *(value as *mut ::core::ffi::c_ushort) =
-                (*dos_mem_dump.offset(offset as isize) as ::core::ffi::c_int
-                    | (*dos_mem_dump.offset(offset.wrapping_add(1 as ::core::ffi::c_uint) as isize)
-                        as ::core::ffi::c_int)
-                        << 8 as ::core::ffi::c_int) as ::core::ffi::c_ushort;
-            return true_0 as boolean;
+            *(value as *mut u16) = u16::from_le_bytes([d[off], d[off + 1]]);
+            true_0 as boolean
         }
         4 => {
-            *(value as *mut ::core::ffi::c_uint) =
-                (*dos_mem_dump.offset(offset as isize) as ::core::ffi::c_int
-                    | (*dos_mem_dump.offset(offset.wrapping_add(1 as ::core::ffi::c_uint) as isize)
-                        as ::core::ffi::c_int)
-                        << 8 as ::core::ffi::c_int
-                    | (*dos_mem_dump.offset(offset.wrapping_add(2 as ::core::ffi::c_uint) as isize)
-                        as ::core::ffi::c_int)
-                        << 16 as ::core::ffi::c_int
-                    | (*dos_mem_dump.offset(offset.wrapping_add(3 as ::core::ffi::c_uint) as isize)
-                        as ::core::ffi::c_int)
-                        << 24 as ::core::ffi::c_int) as ::core::ffi::c_uint;
-            return true_0 as boolean;
+            *(value as *mut u32) = u32::from_le_bytes([d[off], d[off + 1], d[off + 2], d[off + 3]]);
+            true_0 as boolean
         }
-        _ => {}
+        _ => false_0 as boolean,
     }
-    return false_0 as boolean;
 }
 
 pub struct ISystemState {
     pub exit_funcs: Vec<(atexit_func_t, bool)>,
-    pub zone_mem: Vec<u128>,
     pub already_quitting: boolean,
     pub mem_dump_win98: [::core::ffi::c_uchar; 10],
     pub mem_dump_dosbox: [::core::ffi::c_uchar; 10],
     pub mem_dump_custom: [::core::ffi::c_uchar; 10],
+    pub dos_mem_dump: [u8; 10],
+    pub memdump_initialised: bool,
 }
 impl ISystemState {
     pub const fn new() -> Self {
         Self {
             exit_funcs: Vec::new(),
-            zone_mem: Vec::new(),
             already_quitting: false_0 as boolean,
             mem_dump_win98: [
     0x9e as ::core::ffi::c_int as ::core::ffi::c_uchar,
@@ -261,6 +188,8 @@ impl ISystemState {
     0 as ::core::ffi::c_int as ::core::ffi::c_uchar,
 ],
             mem_dump_custom: [0; 10],
+            dos_mem_dump: MEM_DUMP_DOS622,
+            memdump_initialised: false,
         }
     }
 }

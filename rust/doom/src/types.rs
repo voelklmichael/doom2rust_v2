@@ -1350,6 +1350,63 @@ pub struct player_s {
     pub psprites: [pspdef_t; 2],
     pub didsecret: boolean,
 }
+impl player_s {
+    pub const fn zeroed() -> Self {
+        player_s {
+    mo: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
+    playerstate: PST_LIVE,
+    cmd: ticcmd_t {
+        forwardmove: 0,
+        sidemove: 0,
+        angleturn: 0,
+        chatchar: 0,
+        buttons: 0,
+        consistancy: 0,
+        buttons2: 0,
+        inventory: 0,
+        lookfly: 0,
+        arti: 0,
+    },
+    viewz: 0,
+    viewheight: 0,
+    deltaviewheight: 0,
+    bob: 0,
+    health: 0,
+    armorpoints: 0,
+    armortype: 0,
+    powers: [0; 6],
+    cards: [0; 6],
+    backpack: 0,
+    frags: [0; 4],
+    readyweapon: wp_fist,
+    pendingweapon: wp_fist,
+    weaponowned: [0; 9],
+    ammo: [0; 4],
+    maxammo: [0; 4],
+    attackdown: 0,
+    usedown: 0,
+    cheats: 0,
+    refire: 0,
+    killcount: 0,
+    itemcount: 0,
+    secretcount: 0,
+    message: None,
+    damagecount: 0,
+    bonuscount: 0,
+    attacker: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
+    extralight: 0,
+    fixedcolormap: 0,
+    colormap: 0,
+    psprites: [pspdef_t {
+        state: ::core::ptr::null::<state_t>() as *mut state_t,
+        tics: 0,
+        sx: 0,
+        sy: 0,
+    }; 2],
+    didsecret: 0,
+}
+    }
+}
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct pspdef_t {
@@ -1372,6 +1429,11 @@ pub struct ticcmd_t {
     pub inventory: ::core::ffi::c_int,
     pub lookfly: byte,
     pub arti: byte,
+}
+impl ticcmd_t {
+    pub const fn zeroed() -> Self {
+        Self { forwardmove: 0, sidemove: 0, angleturn: 0, chatchar: 0, buttons: 0, consistancy: 0, buttons2: 0, inventory: 0, lookfly: 0, arti: 0 }
+    }
 }
 pub type playerstate_t = ::core::ffi::c_uint;
 pub const PST_REBORN: playerstate_t = 2;
@@ -1618,14 +1680,13 @@ pub struct net_gamesettings_t {
     pub player_classes: [::core::ffi::c_int; 8],
 }
 pub type netgame_startup_callback_t =
-    Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int, ::core::ffi::c_int) -> boolean>;
+    Option<unsafe fn(&mut GameState, ::core::ffi::c_int, ::core::ffi::c_int) -> boolean>;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct loop_interface_t {
-    pub ProcessEvents: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub BuildTiccmd: Option<unsafe extern "C" fn(&mut GameState, *mut ticcmd_t, ::core::ffi::c_int) -> ()>,
-    pub RunTic: Option<unsafe extern "C" fn(&mut GameState, *mut ticcmd_t, *mut boolean) -> ()>,
-    pub RunMenu: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
+    pub ProcessEvents: unsafe fn(&mut GameState) -> (),
+    pub BuildTiccmd: unsafe fn(&mut GameState, &mut ticcmd_t, ::core::ffi::c_int) -> (),
+    pub RunTic: unsafe fn(&mut GameState, &ticcmd_set_t) -> (),
+    pub RunMenu: unsafe fn(&mut GameState) -> (),
 }
 #[derive(Copy, Clone)]
 #[repr(C)]
@@ -1696,42 +1757,9 @@ pub const mus_e1m9: C2RustUnnamed_NUMMUSIC = 9;
 pub const mus_e1m5: C2RustUnnamed_NUMMUSIC = 5;
 pub const mus_e1m1: C2RustUnnamed_NUMMUSIC = 1;
 pub const mus_None: C2RustUnnamed_NUMMUSIC = 0;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct _wad_file_s {
-    pub file_class: *mut wad_file_class_t,
-    pub mapped: *mut byte,
-    pub length: ::core::ffi::c_uint,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct wad_file_class_t {
-    pub OpenFile: Option<unsafe fn(&mut GameState, &str) -> *mut wad_file_t>,
-    pub CloseFile: Option<unsafe extern "C" fn(&mut GameState, *mut wad_file_t) -> ()>,
-    pub Read: Option<
-        unsafe extern "C" fn(&mut GameState, 
-            *mut wad_file_t,
-            ::core::ffi::c_uint,
-            *mut ::core::ffi::c_void,
-            size_t,
-        ) -> size_t,
-    >,
-}
-pub type wad_file_t = _wad_file_s;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct lumpinfo_s {
-    pub name: [::core::ffi::c_char; 8],
-    pub wad_file: *mut wad_file_t,
-    pub position: ::core::ffi::c_int,
-    pub size: ::core::ffi::c_int,
-    pub cache: *mut ::core::ffi::c_void,
-    pub next: *mut lumpinfo_t,
-}
-pub type lumpinfo_t = lumpinfo_s;
 pub type C2RustUnnamed_wipe_NUMWIPES = ::core::ffi::c_uint;
 pub const wipe_Melt: C2RustUnnamed_wipe_NUMWIPES = 1;
-pub type grabmouse_callback_t = Option<unsafe extern "C" fn(&mut GameState) -> boolean>;
+pub type grabmouse_callback_t = Option<unsafe fn(&mut GameState) -> boolean>;
 pub const NULL_0: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
 pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
 pub const D_DEVSTR: &str = "Development mode ON.\n";
@@ -1908,11 +1936,10 @@ pub struct spriteframe_t {
     pub lump: [::core::ffi::c_short; 8],
     pub flip: [byte; 8],
 }
-#[derive(Copy, Clone)]
-#[repr(C)]
+#[derive(Clone)]
 pub struct spritedef_t {
     pub numframes: ::core::ffi::c_int,
-    pub spriteframes: *mut spriteframe_t,
+    pub spriteframes: Vec<spriteframe_t>,
 }
 pub type finalestage_t = ::core::ffi::c_uint;
 pub const F_STAGE_CAST: finalestage_t = 2;
@@ -2053,34 +2080,6 @@ pub const MAX_JOY_BUTTONS: ::core::ffi::c_int = 20 as ::core::ffi::c_int;
 pub const BODYQUESIZE: ::core::ffi::c_int = 32 as ::core::ffi::c_int;
 pub const DEMOMARKER: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int;
 pub const MAX_MOUSE_BUTTONS: ::core::ffi::c_int = 8 as ::core::ffi::c_int;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct hu_textline_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub f: *mut *mut patch_t,
-    pub sc: ::core::ffi::c_int,
-    pub l: [::core::ffi::c_char; 81],
-    pub len: ::core::ffi::c_int,
-    pub needsupdate: ::core::ffi::c_int,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct hu_stext_t {
-    pub l: [hu_textline_t; 4],
-    pub h: ::core::ffi::c_int,
-    pub cl: ::core::ffi::c_int,
-    pub on: *mut boolean,
-    pub laston: boolean,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct hu_itext_t {
-    pub l: hu_textline_t,
-    pub lm: ::core::ffi::c_int,
-    pub on: *mut boolean,
-    pub laston: boolean,
-}
 pub const HU_MAXLINELENGTH: ::core::ffi::c_int = 80 as ::core::ffi::c_int;
 pub const KEY_LALT: ::core::ffi::c_int = KEY_RALT;
 pub const HU_BROADCAST: ::core::ffi::c_int = 5 as ::core::ffi::c_int;
@@ -2242,9 +2241,9 @@ pub const QUEUESIZE: ::core::ffi::c_int = 128 as ::core::ffi::c_int;
 pub struct screen_mode_t {
     pub width: ::core::ffi::c_int,
     pub height: ::core::ffi::c_int,
-    pub InitMode: Option<unsafe extern "C" fn(&mut GameState, *mut byte) -> ()>,
+    pub InitMode: Option<unsafe fn(&mut GameState, *mut byte) -> ()>,
     pub DrawScreen: Option<
-        unsafe extern "C" fn(&mut GameState, 
+        unsafe fn(&mut GameState, 
             ::core::ffi::c_int,
             ::core::ffi::c_int,
             ::core::ffi::c_int,
@@ -2270,64 +2269,8 @@ pub struct sfxinfo_struct {
 }
 pub type sfxinfo_t = sfxinfo_struct;
 pub type snddevice_t = ::core::ffi::c_uint;
-pub const SNDDEVICE_GENMIDI: snddevice_t = 8;
-pub const SNDDEVICE_GUS: snddevice_t = 5;
 pub const SNDDEVICE_SB: snddevice_t = 3;
 pub const SNDDEVICE_ADLIB: snddevice_t = 2;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct sound_module_t {
-    pub sound_devices: *mut snddevice_t,
-    pub num_sound_devices: ::core::ffi::c_int,
-    pub Init: Option<unsafe extern "C" fn(&mut GameState, boolean) -> boolean>,
-    pub Shutdown: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub GetSfxLumpNum: Option<unsafe extern "C" fn(&mut GameState, *mut sfxinfo_t) -> ::core::ffi::c_int>,
-    pub Update: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub UpdateSoundParams: Option<
-        unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int, ::core::ffi::c_int, ::core::ffi::c_int) -> (),
-    >,
-    pub StartSound: Option<
-        unsafe extern "C" fn(&mut GameState, 
-            *mut sfxinfo_t,
-            ::core::ffi::c_int,
-            ::core::ffi::c_int,
-            ::core::ffi::c_int,
-        ) -> ::core::ffi::c_int,
-    >,
-    pub StopSound: Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()>,
-    pub SoundIsPlaying: Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> boolean>,
-    pub CacheSounds: Option<unsafe extern "C" fn(&mut GameState, *mut sfxinfo_t, ::core::ffi::c_int) -> ()>,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct music_module_t {
-    pub sound_devices: *mut snddevice_t,
-    pub num_sound_devices: ::core::ffi::c_int,
-    pub Init: Option<unsafe extern "C" fn(&mut GameState) -> boolean>,
-    pub Shutdown: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub SetMusicVolume: Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()>,
-    pub PauseMusic: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub ResumeMusic: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub RegisterSong: Option<
-        unsafe extern "C" fn(&mut GameState, 
-            *mut ::core::ffi::c_void,
-            ::core::ffi::c_int,
-        ) -> *mut ::core::ffi::c_void,
-    >,
-    pub UnRegisterSong: Option<unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_void) -> ()>,
-    pub PlaySong: Option<unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_void, boolean) -> ()>,
-    pub StopSong: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub MusicIsPlaying: Option<unsafe extern "C" fn(&mut GameState) -> boolean>,
-    pub Poll: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct __va_list_tag {
-    pub gp_offset: ::core::ffi::c_uint,
-    pub fp_offset: ::core::ffi::c_uint,
-    pub overflow_arg_area: *mut ::core::ffi::c_void,
-    pub reg_save_area: *mut ::core::ffi::c_void,
-}
 pub const DEFAULT_RAM: ::core::ffi::c_int = 6 as ::core::ffi::c_int;
 pub const MIN_RAM: ::core::ffi::c_int = 6 as ::core::ffi::c_int;
 pub const DOS_MEM_DUMP_SIZE: ::core::ffi::c_int = 10 as ::core::ffi::c_int;
@@ -2371,17 +2314,6 @@ pub const BOXLEFT: C2RustUnnamed_BOXRIGHT = 2;
 pub const BOXBOTTOM: C2RustUnnamed_BOXRIGHT = 1;
 pub const BOXTOP: C2RustUnnamed_BOXRIGHT = 0;
 pub const INT_MIN: ::core::ffi::c_int = -__INT_MAX__ - 1 as ::core::ffi::c_int;
-pub type default_type_t = ::core::ffi::c_uint;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct default_t {
-    pub name: *mut ::core::ffi::c_char,
-    pub location: *mut ::core::ffi::c_void,
-    pub type_0: default_type_t,
-    pub untranslated: ::core::ffi::c_int,
-    pub original_translated: ::core::ffi::c_int,
-    pub bound: boolean,
-}
 pub const KEY_PAUSE: ::core::ffi::c_int = 0xff as ::core::ffi::c_int;
 pub const KEY_MINUS: ::core::ffi::c_int = 0x2d as ::core::ffi::c_int;
 pub const KEY_CAPSLOCK: ::core::ffi::c_int =
@@ -2401,17 +2333,17 @@ pub type int64_t = __int64_t;
 pub struct menuitem_t {
     pub status: ::core::ffi::c_short,
     pub name: [u8; 10],
-    pub routine: Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()>,
+    pub routine: Option<unsafe fn(&mut GameState, ::core::ffi::c_int) -> ()>,
     pub alphaKey: ::core::ffi::c_char,
 }
 pub type menu_t = menu_s;
-#[derive(Copy, Clone)]
-#[repr(C)]
+#[derive(Clone)]
 pub struct menu_s {
     pub numitems: ::core::ffi::c_short,
-    pub prevMenu: *mut menu_s,
-    pub menuitems: *mut menuitem_t,
-    pub routine: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
+    /// index into `MMenuState::menus` (`MENU_*`)
+    pub prevMenu: Option<usize>,
+    pub items: Vec<menuitem_t>,
+    pub routine: Option<unsafe fn(&mut GameState) -> ()>,
     pub x: ::core::ffi::c_short,
     pub y: ::core::ffi::c_short,
     pub lastOn: ::core::ffi::c_short,
@@ -2463,16 +2395,6 @@ pub const NUM_QUITMESSAGES: ::core::ffi::c_int = 8 as ::core::ffi::c_int;
 pub const SAVESTRINGSIZE: ::core::ffi::c_int = 24 as ::core::ffi::c_int;
 pub const SKULLXOFF: ::core::ffi::c_int = -(32 as ::core::ffi::c_int);
 pub const LINEHEIGHT: ::core::ffi::c_int = 16 as ::core::ffi::c_int;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct _MEMFILE {
-    pub buf: *mut ::core::ffi::c_uchar,
-    pub buflen: size_t,
-    pub alloced: size_t,
-    pub position: ::core::ffi::c_uint,
-    pub mode: memfile_mode_t,
-}
-pub type memfile_mode_t = ::core::ffi::c_uint;
 pub type card_t = ::core::ffi::c_uint;
 pub const NUMCARDS: card_t = 6;
 pub const it_redskull: card_t = 5;
@@ -2904,26 +2826,12 @@ pub struct drawseg_s {
     pub silhouette: ::core::ffi::c_int,
     pub bsilheight: fixed_t,
     pub tsilheight: fixed_t,
-    pub sprtopclip: *mut ::core::ffi::c_short,
-    pub sprbottomclip: *mut ::core::ffi::c_short,
-    pub maskedtexturecol: *mut ::core::ffi::c_short,
+    /// offsets into `RPlaneState::clipmem` of column 0 (CLIP_NULL for none)
+    pub sprtopclip: isize,
+    pub sprbottomclip: isize,
+    pub maskedtexturecol: isize,
 }
 pub type drawseg_t = drawseg_s;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct visplane_t {
-    pub height: fixed_t,
-    pub picnum: ::core::ffi::c_int,
-    pub lightlevel: ::core::ffi::c_int,
-    pub minx: ::core::ffi::c_int,
-    pub maxx: ::core::ffi::c_int,
-    pub pad1: byte,
-    pub top: [byte; 320],
-    pub pad2: byte,
-    pub pad3: byte,
-    pub bottom: [byte; 320],
-    pub pad4: byte,
-}
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct cliprange_t {
@@ -3001,8 +2909,6 @@ pub const __SHRT_MAX__: ::core::ffi::c_int = 32767 as ::core::ffi::c_int;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct vissprite_s {
-    pub prev: *mut vissprite_s,
-    pub next: *mut vissprite_s,
     pub x1: ::core::ffi::c_int,
     pub x2: ::core::ffi::c_int,
     pub gx: fixed_t,
@@ -3014,7 +2920,7 @@ pub struct vissprite_s {
     pub xiscale: fixed_t,
     pub texturemid: fixed_t,
     pub patch: ::core::ffi::c_int,
-    pub colormap: *mut lighttable_t,
+    pub colormap: usize,
     pub mobjflags: ::core::ffi::c_int,
 }
 pub type vissprite_t = vissprite_s;
@@ -3055,46 +2961,6 @@ pub struct sha1_context_s {
     pub count: ::core::ffi::c_int,
 }
 pub type sha1_context_t = sha1_context_s;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct st_number_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub width: ::core::ffi::c_int,
-    pub oldnum: ::core::ffi::c_int,
-    pub num: *mut ::core::ffi::c_int,
-    pub on: *mut boolean,
-    pub p: *mut *mut patch_t,
-    pub data: ::core::ffi::c_int,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct st_percent_t {
-    pub n: st_number_t,
-    pub p: *mut patch_t,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct st_multicon_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub oldinum: ::core::ffi::c_int,
-    pub inum: *mut ::core::ffi::c_int,
-    pub on: *mut boolean,
-    pub p: *mut *mut patch_t,
-    pub data: ::core::ffi::c_int,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct st_binicon_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub oldval: boolean,
-    pub val: *mut boolean,
-    pub on: *mut boolean,
-    pub p: *mut patch_t,
-    pub data: ::core::ffi::c_int,
-}
 pub const ST_HEIGHT: ::core::ffi::c_int = 32 as ::core::ffi::c_int;
 pub const ST_Y: ::core::ffi::c_int = SCREENHEIGHT - ST_HEIGHT;
 pub type st_stateenum_t = ::core::ffi::c_uint;
@@ -3213,12 +3079,6 @@ pub struct pcx_t {
 }
 pub const MOUSE_SPEED_BOX_WIDTH: ::core::ffi::c_int = 120 as ::core::ffi::c_int;
 pub const MOUSE_SPEED_BOX_HEIGHT: ::core::ffi::c_int = 9 as ::core::ffi::c_int;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct stdc_wad_file_t {
-    pub wad: wad_file_t,
-    pub fstream: usize,
-}
 #[derive(Copy, Clone)]
 #[repr(C, packed)]
 pub struct filelump_t {

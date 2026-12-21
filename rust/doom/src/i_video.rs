@@ -28,8 +28,7 @@ impl color {
         self.b_g_r_a[3] = v as u8;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn cmap_to_fb(g: &mut GameState, 
+pub unsafe fn cmap_to_fb(g: &mut GameState, 
     mut out: *mut uint8_t,
     mut in_0: *mut uint8_t,
     mut in_pixels: ::core::ffi::c_int,
@@ -65,14 +64,13 @@ pub unsafe extern "C" fn cmap_to_fb(g: &mut GameState,
                 k += 1;
             }
         } else {
-            I_Error(g.alias(), &::std::format!("No idea how to convert {} bpp pixels", g.i_video.s_Fb.bits_per_pixel));
+            { let __a0 = &::std::format!("No idea how to convert {} bpp pixels", g.i_video.s_Fb.bits_per_pixel); I_Error(g, __a0); };
         }
         in_0 = in_0.offset(1);
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
+pub unsafe fn I_InitGraphics(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut gfxmodeparm: ::core::ffi::c_int = 0;
     let mode: String;
@@ -125,22 +123,19 @@ pub unsafe extern "C" fn I_InitGraphics(g: &mut GameState) {
         }
         ::std::print!("I_InitGraphics: Auto-scaling factor: {}\n", g.i_video.fb_scaling);
     }
-    g.i_video.I_VideoBuffer = Z_Malloc(g, 
-        SCREENWIDTH * SCREENHEIGHT,
-        PU_STATIC as ::core::ffi::c_int,
-        NULL,
-    ) as *mut byte;
+    g.i_video.video = vec![0u8; (SCREENWIDTH * SCREENHEIGHT) as usize];
+    // legacy raw view of the same buffer for code that has not been converted yet
+    // (the Vec is never resized, so the pointer stays valid)
+    g.i_video.I_VideoBuffer = g.i_video.video.as_mut_ptr();
     g.i_video.screenvisible = true_0 as boolean;
     crate::src::i_input::I_InitInput();
 }
 pub fn I_StartFrame() {}
-#[no_mangle]
-pub unsafe extern "C" fn I_StartTic(g: &mut GameState) {
+pub fn I_StartTic(g: &mut GameState) {
     I_GetEvent(g);
 }
 pub fn I_UpdateNoBlit() {}
-#[no_mangle]
-pub unsafe extern "C" fn I_FinishUpdate(g: &mut GameState) {
+pub unsafe fn I_FinishUpdate(g: &mut GameState) {
     let mut y: ::core::ffi::c_int = 0;
     let mut x_offset: ::core::ffi::c_int = 0;
     let mut y_offset: ::core::ffi::c_int = 0;
@@ -194,12 +189,10 @@ pub unsafe extern "C" fn I_FinishUpdate(g: &mut GameState) {
     }
     DG_DrawFrame(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_ReadScreen(g: &mut GameState, mut scr: *mut byte) {
+pub unsafe fn I_ReadScreen(g: &mut GameState, mut scr: *mut byte) {
     ::core::ptr::copy_nonoverlapping((g.i_video.I_VideoBuffer as *const ::core::ffi::c_void) as *const u8, (scr as *mut ::core::ffi::c_void) as *mut u8, ((SCREENWIDTH * SCREENHEIGHT) as size_t) as usize);
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_SetPalette(g: &mut GameState, mut palette: *mut byte) {
+pub unsafe fn I_SetPalette(g: &mut GameState, mut palette: *mut byte) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < 256 as ::core::ffi::c_int {
@@ -278,6 +271,7 @@ pub struct IVideoState {
     pub fb_scaling: ::core::ffi::c_int,
     pub usemouse: ::core::ffi::c_int,
     pub colors: [color; 256],
+    pub video: Vec<u8>,
     pub I_VideoBuffer: *mut byte,
     pub screensaver_mode: boolean,
     pub screenvisible: boolean,
@@ -315,6 +309,7 @@ impl IVideoState {
             fb_scaling: 1 as ::core::ffi::c_int,
             usemouse: 0 as ::core::ffi::c_int,
             colors: [color { b_g_r_a: [0; 4] }; 256],
+            video: Vec::new(),
             I_VideoBuffer: ::core::ptr::null::<byte>() as *mut byte,
             screensaver_mode: false_0 as boolean,
             screenvisible: 0,

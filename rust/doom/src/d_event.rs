@@ -1,19 +1,16 @@
 use crate::types::*;
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn D_PostEvent(g: &mut GameState, mut ev: *mut event_t) {
+pub fn D_PostEvent(g: &mut GameState, ev: &event_t) {
     g.d_event.events[g.d_event.eventhead as usize] = *ev;
-    g.d_event.eventhead = (g.d_event.eventhead + 1 as ::core::ffi::c_int) % MAXEVENTS;
+    g.d_event.eventhead = (g.d_event.eventhead + 1) % MAXEVENTS;
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_PopEvent(g: &mut GameState) -> *mut event_t {
-    let mut result: *mut event_t = ::core::ptr::null_mut::<event_t>();
+pub fn D_PopEvent(g: &mut GameState) -> Option<event_t> {
     if g.d_event.eventtail == g.d_event.eventhead {
-        return ::core::ptr::null_mut::<event_t>();
+        return None;
     }
-    result = (&raw mut g.d_event.events as *mut event_t).offset(g.d_event.eventtail as isize) as *mut event_t;
-    g.d_event.eventtail = (g.d_event.eventtail + 1 as ::core::ffi::c_int) % MAXEVENTS;
-    return result;
+    let result = g.d_event.events[g.d_event.eventtail as usize];
+    g.d_event.eventtail = (g.d_event.eventtail + 1) % MAXEVENTS;
+    Some(result)
 }
 
 pub struct DEventState {

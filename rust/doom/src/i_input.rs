@@ -34,8 +34,7 @@ fn UpdateShiftStatus(g: &mut GameState,
         g.i_input.shiftdown += change;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn I_GetEvent(g: &mut GameState) {
+pub fn I_GetEvent(g: &mut GameState) {
     let mut event: event_t = event_t {
         type_0: ev_keydown,
         data1: 0,
@@ -43,23 +42,21 @@ pub unsafe extern "C" fn I_GetEvent(g: &mut GameState) {
         data3: 0,
         data4: 0,
     };
-    let mut pressed: ::core::ffi::c_int = 0;
-    let mut key: ::core::ffi::c_uchar = 0;
-    while DG_GetKey(g, &raw mut pressed, &raw mut key) != 0 {
+    while let Some((pressed, key)) = DG_GetKey(g) {
         UpdateShiftStatus(g, pressed, key);
         if pressed != 0 {
             event.type_0 = ev_keydown;
             event.data1 = TranslateKey(key) as ::core::ffi::c_int;
             event.data2 = GetTypedChar(g, key) as ::core::ffi::c_int;
             if event.data1 != 0 as ::core::ffi::c_int {
-                D_PostEvent(g, &raw mut event);
+                D_PostEvent(g, &event);
             }
         } else {
             event.type_0 = ev_keyup;
             event.data1 = TranslateKey(key) as ::core::ffi::c_int;
             event.data2 = 0 as ::core::ffi::c_int;
             if event.data1 != 0 as ::core::ffi::c_int {
-                D_PostEvent(g, &raw mut event);
+                D_PostEvent(g, &event);
             }
             break;
         }

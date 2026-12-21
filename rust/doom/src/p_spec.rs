@@ -762,9 +762,9 @@ pub unsafe extern "C" fn P_UpdateSpecials(g: &mut GameState) {
         while i < (*anim).basepic + (*anim).numpics {
             pic = (*anim).basepic + (g.p_tick.leveltime / (*anim).speed + i) % (*anim).numpics;
             if (*anim).istexture != 0 {
-                *g.r_data.texturetranslation.offset(i as isize) = pic;
+                g.r_data.texturetranslation[i as usize] = pic;
             } else {
-                *g.r_data.flattranslation.offset(i as isize) = pic;
+                g.r_data.flattranslation[i as usize] = pic;
             }
             i += 1;
         }

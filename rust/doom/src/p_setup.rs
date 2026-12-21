@@ -8,7 +8,7 @@ use crate::src::p_mobj::{P_SpawnMapThing};
 use crate::src::p_spec::{P_InitPicAnims, P_SpawnSpecials};
 use crate::src::p_switch::{P_InitSwitchList};
 use crate::src::p_tick::{P_InitThinkers};
-use crate::src::r_data::{R_FlatNumForName, R_PrecacheLevel, R_TextureNumForName};
+use crate::src::r_data::{R_FlatNumForName, R_TextureNumForName};
 use crate::src::r_things::{R_InitSprites};
 use crate::src::s_sound::{S_Start};
 use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, W_LumpLength, W_ReadLump, W_ReleaseLumpNum};
@@ -791,9 +791,7 @@ pub unsafe extern "C" fn P_SetupLevel(g: &mut GameState,
     g.p_mobj.iquetail = 0 as ::core::ffi::c_int;
     g.p_mobj.iquehead = g.p_mobj.iquetail;
     P_SpawnSpecials(g);
-    if g.g_game.precache != 0 {
-        R_PrecacheLevel(g);
-    }
+    // R_PrecacheLevel is gone: lumps are always resident (the lump store is never purged).
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_Init(g: &mut GameState) {

@@ -269,15 +269,15 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
                     if twoSided(g, secnum, i) != 0 {
                         side = getSide(g, secnum, i, 0 as ::core::ffi::c_int);
                         if (*side).bottomtexture as ::core::ffi::c_int >= 0 as ::core::ffi::c_int {
-                            if *g.r_data.textureheight.offset((*side).bottomtexture as isize) < minsize {
-                                minsize = *g.r_data.textureheight.offset((*side).bottomtexture as isize)
+                            if g.r_data.textureheight[(*side).bottomtexture as usize] < minsize {
+                                minsize = g.r_data.textureheight[(*side).bottomtexture as usize]
                                     as ::core::ffi::c_int;
                             }
                         }
                         side = getSide(g, secnum, i, 1 as ::core::ffi::c_int);
                         if (*side).bottomtexture as ::core::ffi::c_int >= 0 as ::core::ffi::c_int {
-                            if *g.r_data.textureheight.offset((*side).bottomtexture as isize) < minsize {
-                                minsize = *g.r_data.textureheight.offset((*side).bottomtexture as isize)
+                            if g.r_data.textureheight[(*side).bottomtexture as usize] < minsize {
+                                minsize = g.r_data.textureheight[(*side).bottomtexture as usize]
                                     as ::core::ffi::c_int;
                             }
                         }
