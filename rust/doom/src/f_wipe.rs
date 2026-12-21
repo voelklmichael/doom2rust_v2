@@ -1,8 +1,8 @@
 //! Screen wipe (melt) transition effect (C: f_wipe.c).
-use crate::src::game::GameState;
-use crate::src::m_random::M_Random;
-use crate::src::v_video::{V_DrawBlock, V_MarkRect};
+use crate::game::GameState;
+use crate::m_random::M_Random;
 use crate::types::*;
+use crate::v_video::{V_DrawBlock, V_MarkRect};
 /// Packs a screen (row major bytes) into column-major 16 bit units (`width` units per row), like
 /// vanilla's `wipe_shittyColMajorXform` (which treated pixel pairs as shorts).
 fn wipe_shittyColMajorXform(bytes: &[u8], width: usize, height: usize) -> Vec<u16> {

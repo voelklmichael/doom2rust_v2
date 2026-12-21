@@ -1,9 +1,9 @@
 //! WAD file directory and lump access (C: w_wad.c).
-use crate::src::d_iwad::D_SuggestGameName;
-use crate::src::d_mode::D_GameMissionString;
-use crate::src::game::GameState;
-use crate::src::i_system::I_Error;
-use crate::src::m_misc::M_ExtractFileBase;
+use crate::d_iwad::D_SuggestGameName;
+use crate::d_mode::D_GameMissionString;
+use crate::game::GameState;
+use crate::i_system::I_Error;
+use crate::m_misc::M_ExtractFileBase;
 use crate::types::*;
 pub fn W_LumpNameHash(s: &[i8; 8]) -> u32 {
     let mut result: u32 = 5381;

@@ -1,7 +1,7 @@
 //! Line-of-sight checks (C: p_sight.c).
-use crate::src::game::GameState;
-use crate::src::i_system::I_Error;
-use crate::src::m_fixed::{FixedDiv, FixedMul};
+use crate::game::GameState;
+use crate::i_system::I_Error;
+use crate::m_fixed::{FixedDiv, FixedMul};
 use crate::types::LineRef;
 use crate::types::SegRef;
 use crate::types::*;

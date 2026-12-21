@@ -1,7 +1,7 @@
 //! IWAD discovery and game mission/mode detection (C: d_iwad.c).
-use crate::src::game::GameState;
-use crate::src::i_system::I_Error;
-use crate::src::m_argv::M_CheckParmWithArgs;
+use crate::game::GameState;
+use crate::i_system::I_Error;
+use crate::m_argv::M_CheckParmWithArgs;
 use crate::types::*;
 
 struct IwadInfo {

@@ -1,5 +1,5 @@
 //! Command line argument lookup (C: m_argv.c).
-use crate::src::game::GameState;
+use crate::game::GameState;
 
 /// Case-insensitive search for `check` in the command line (index 0 is the program name).
 /// Returns the index of the parameter, or 0 if absent. `num_args` parameters must follow it.

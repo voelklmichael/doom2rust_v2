@@ -8,11 +8,11 @@ autobins = false
 
 [lib]
 name = "doom"
-path = "lib.rs"
+path = "src/lib.rs"
 crate-type = ["staticlib", "rlib"]
 [[bin]]
 name = "doomgeneric_headless"
-path = "main.rs"
+path = "src/main.rs"
 
 [dependencies]
 

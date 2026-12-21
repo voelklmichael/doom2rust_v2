@@ -1,21 +1,21 @@
 //! Map object spawning, removal, state changes and movement (C: p_mobj.c).
-use crate::src::g_game::G_PlayerReborn;
-use crate::src::hu_stuff::HU_Start;
-use crate::src::i_system::I_Error;
-use crate::src::m_fixed::FixedMul;
-use crate::src::m_random::P_Random;
-use crate::src::p_map::{P_AimLineAttack, P_CheckPosition, P_SlideMove, P_TryMove};
-use crate::src::p_maputl::{P_AproxDistance, P_SetThingPosition, P_UnsetThingPosition};
-use crate::src::p_pspr::P_SetupPsprites;
+use crate::g_game::G_PlayerReborn;
+use crate::hu_stuff::HU_Start;
+use crate::i_system::I_Error;
+use crate::m_fixed::FixedMul;
+use crate::m_random::P_Random;
+use crate::p_map::{P_AimLineAttack, P_CheckPosition, P_SlideMove, P_TryMove};
+use crate::p_maputl::{P_AproxDistance, P_SetThingPosition, P_UnsetThingPosition};
+use crate::p_pspr::P_SetupPsprites;
 use crate::types::MobjRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
 
-use crate::src::game::GameState;
-use crate::src::p_tick::{P_AddThinker, P_NewMobj};
-use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
-use crate::src::s_sound::{S_StartSound, S_StopSound, SoundOrigin};
-use crate::src::st_stuff::ST_Start;
+use crate::game::GameState;
+use crate::p_tick::{P_AddThinker, P_NewMobj};
+use crate::r_main::{R_PointInSubsector, R_PointToAngle2};
+use crate::s_sound::{S_StartSound, S_StopSound, SoundOrigin};
+use crate::st_stuff::ST_Start;
 pub fn P_SetMobjState(g: &mut GameState, mobj: MobjRef, mut state: statenum_t) -> bool {
     let mut st: state_t;
     loop {

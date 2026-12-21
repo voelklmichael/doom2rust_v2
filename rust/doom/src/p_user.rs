@@ -1,11 +1,11 @@
 //! Player movement, view bobbing and per-tic player thinking (C: p_user.c).
-use crate::src::game::GameState;
-use crate::src::m_fixed::FixedMul;
-use crate::src::p_map::P_UseLines;
-use crate::src::p_mobj::P_SetMobjState;
-use crate::src::p_pspr::P_MovePsprites;
-use crate::src::p_spec::P_PlayerInSpecialSector;
-use crate::src::r_main::R_PointToAngle2;
+use crate::game::GameState;
+use crate::m_fixed::FixedMul;
+use crate::p_map::P_UseLines;
+use crate::p_mobj::P_SetMobjState;
+use crate::p_pspr::P_MovePsprites;
+use crate::p_spec::P_PlayerInSpecialSector;
+use crate::r_main::R_PointToAngle2;
 use crate::types::*;
 pub fn P_Thrust(g: &mut GameState, player: PlayerRef, mut angle: angle_t, move_0: fixed_t) {
     angle >>= ANGLETOFINESHIFT;

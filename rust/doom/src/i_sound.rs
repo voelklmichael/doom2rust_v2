@@ -1,5 +1,5 @@
 //! Sound/music backend stub: tracks channels without mixing (C: i_sound.c).
-use crate::src::game::GameState;
+use crate::game::GameState;
 use crate::types::*;
 // The port has no sound or music backend: in the C code `sound_module`/`music_module` were always NULL,
 // so every entry point below was a no-op returning 0/false/NULL. They are kept so the callers in

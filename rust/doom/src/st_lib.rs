@@ -1,11 +1,9 @@
 //! Status bar widget library: numbers, icons, percents (C: st_lib.c).
-use crate::src::game::GameState;
-use crate::src::i_system::I_Error;
-use crate::src::v_video::{Screen, V_CopyRect, V_DrawPatch};
-use crate::src::w_wad::{
-    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch,
-};
+use crate::game::GameState;
+use crate::i_system::I_Error;
 use crate::types::*;
+use crate::v_video::{Screen, V_CopyRect, V_DrawPatch};
+use crate::w_wad::{patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch};
 
 /// Which game value a status bar widget displays (vanilla stored a raw `int *`).
 #[derive(Clone, Copy)]

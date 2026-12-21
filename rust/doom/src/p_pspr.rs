@@ -1,14 +1,14 @@
 //! Player weapon sprites and weapon actions (C: p_pspr.c).
-use crate::src::g_game::PlayerRef;
-use crate::src::game::GameState;
-use crate::src::m_fixed::FixedMul;
-use crate::src::m_random::P_Random;
-use crate::src::p_enemy::P_NoiseAlert;
-use crate::src::p_inter::P_DamageMobj;
-use crate::src::p_map::{P_AimLineAttack, P_LineAttack};
-use crate::src::p_mobj::{P_SetMobjState, P_SpawnMobj, P_SpawnPlayerMissile};
-use crate::src::r_main::R_PointToAngle2;
-use crate::src::s_sound::{S_StartSound, SoundOrigin};
+use crate::g_game::PlayerRef;
+use crate::game::GameState;
+use crate::m_fixed::FixedMul;
+use crate::m_random::P_Random;
+use crate::p_enemy::P_NoiseAlert;
+use crate::p_inter::P_DamageMobj;
+use crate::p_map::{P_AimLineAttack, P_LineAttack};
+use crate::p_mobj::{P_SetMobjState, P_SpawnMobj, P_SpawnPlayerMissile};
+use crate::r_main::R_PointToAngle2;
+use crate::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::MobjRef;
 use crate::types::*;
 pub fn P_SetPsprite(g: &mut GameState, player: PlayerRef, position: i32, mut stnum: statenum_t) {
@@ -26,7 +26,7 @@ pub fn P_SetPsprite(g: &mut GameState, player: PlayerRef, position: i32, mut stn
                 player.get_mut(&mut g.g_game).psprites[psp].sx = state.misc1 << FRACBITS;
                 player.get_mut(&mut g.g_game).psprites[psp].sy = state.misc2 << FRACBITS;
             }
-            if state.action != crate::src::action::Action::None {
+            if state.action != crate::action::Action::None {
                 state.action.call_weapon(g, player, psp);
                 if player.get(&g.g_game).psprites[psp].state.is_none() {
                     break;

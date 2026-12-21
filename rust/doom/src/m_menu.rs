@@ -1,18 +1,18 @@
 //! Main menu, load/save menus, options and message dialogs (C: m_menu.c).
-use crate::src::d_main::D_StartTitle;
-use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot};
-use crate::src::i_system::{I_Error, I_Quit};
-use crate::src::i_timer::{I_GetTime, I_WaitVBL};
-use crate::src::i_video::I_SetPaletteBytes;
-use crate::src::w_wad::{patch_height, patch_width, W_Patch};
+use crate::d_main::D_StartTitle;
+use crate::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot};
+use crate::i_system::{I_Error, I_Quit};
+use crate::i_timer::{I_GetTime, I_WaitVBL};
+use crate::i_video::I_SetPaletteBytes;
 use crate::types::*;
+use crate::w_wad::{patch_height, patch_width, W_Patch};
 
-use crate::src::game::GameState;
-use crate::src::p_saveg::P_SaveGameFile;
-use crate::src::r_main::R_SetViewSize;
-use crate::src::s_sound::{S_SetMusicVolume, S_SetSfxVolume, S_StartSoundNoOrigin};
-use crate::src::v_video::V_DrawPatchDirect;
-use crate::src::w_wad::W_LumpVecName;
+use crate::game::GameState;
+use crate::p_saveg::P_SaveGameFile;
+use crate::r_main::R_SetViewSize;
+use crate::s_sound::{S_SetMusicVolume, S_SetSfxVolume, S_StartSoundNoOrigin};
+use crate::v_video::V_DrawPatchDirect;
+use crate::w_wad::W_LumpVecName;
 pub const MENU_MAIN: usize = 0;
 pub const MENU_EPI: usize = 1;
 pub const MENU_NEW: usize = 2;
@@ -1020,7 +1020,7 @@ pub fn M_StartMessage(
 pub fn M_StringWidth(g: &mut GameState, string: &str) -> i32 {
     let mut w: i32 = 0;
     for b in string.bytes() {
-        let c = crate::src::cstr::toupper(b as i32) - HU_FONTSTART;
+        let c = crate::cstr::toupper(b as i32) - HU_FONTSTART;
         if !(0..HU_FONTSIZE).contains(&c) {
             w += 4;
         } else {
@@ -1043,7 +1043,7 @@ pub fn M_WriteText(g: &mut GameState, x: i32, y: i32, string: &str) {
             cx = x;
             cy += 12;
         } else {
-            c = crate::src::cstr::toupper(c) - HU_FONTSTART;
+            c = crate::cstr::toupper(c) - HU_FONTSTART;
             if !(0..HU_FONTSIZE).contains(&c) {
                 cx += 4;
             } else {
@@ -1191,7 +1191,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 if g.i_input.vanilla_keyboard_mapping != 0 {
                     ch = key;
                 }
-                ch = crate::src::cstr::toupper(ch);
+                ch = crate::cstr::toupper(ch);
                 if !(ch != ' ' as i32
                     && (ch - HU_FONTSTART < 0 || ch - HU_FONTSTART >= HU_FONTSIZE))
                     && (32..=127).contains(&ch)

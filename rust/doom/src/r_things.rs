@@ -1,15 +1,15 @@
 //! Sprite and player-weapon rendering (C: r_things.c).
-use crate::src::game::GameState;
-use crate::src::i_system::I_Error;
-use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::r_draw::{src_bytes, Src, CM_NULL};
-use crate::src::r_main::{R_PointOnSegSide, R_PointToAngle};
-use crate::src::r_plane::{CLIP_BOT, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH, CLIP_TOP};
-use crate::src::r_segs::R_RenderMaskedSegRange;
-use crate::src::w_wad::W_GetNumForName;
-use crate::src::w_wad::W_LumpData;
+use crate::game::GameState;
+use crate::i_system::I_Error;
+use crate::m_fixed::{FixedDiv, FixedMul};
+use crate::r_draw::{src_bytes, Src, CM_NULL};
+use crate::r_main::{R_PointOnSegSide, R_PointToAngle};
+use crate::r_plane::{CLIP_BOT, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH, CLIP_TOP};
+use crate::r_segs::R_RenderMaskedSegRange;
 use crate::types::SectorRef;
 use crate::types::*;
+use crate::w_wad::W_GetNumForName;
+use crate::w_wad::W_LumpData;
 pub fn R_InstallSpriteLump(
     g: &mut GameState,
     lump: i32,
@@ -128,8 +128,7 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
                 rotation = g.w_wad.lumps[l as usize].name[5_usize] as i32 - '0' as i32;
                 if g.doomstat.modifiedgame {
                     patched = {
-                        let __a0 =
-                            crate::src::cstr::name8(&g.w_wad.lumps[l as usize].name).to_string();
+                        let __a0 = crate::cstr::name8(&g.w_wad.lumps[l as usize].name).to_string();
                         W_GetNumForName(g, &__a0)
                     };
                 } else {
@@ -274,8 +273,8 @@ pub fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t, _x1: i32, _x2: i32) 
         let (width, colofs) = {
             let d = &g.w_wad.lumps[lump].data;
             (
-                crate::src::r_data::rd_i16(d, 0) as i32,
-                crate::src::r_data::rd_i32(
+                crate::r_data::rd_i16(d, 0) as i32,
+                crate::r_data::rd_i32(
                     d,
                     8usize.wrapping_add((texturecolumn as isize as usize).wrapping_mul(4)),
                 ) as usize,

@@ -1,21 +1,21 @@
 //! Level loading: vertices, sectors, lines, nodes, blockmap (C: p_setup.c).
-use crate::src::g_game::G_DeathMatchSpawnPlayer;
-use crate::src::game::GameState;
-use crate::src::i_system::I_MemoryValue;
-use crate::src::m_argv::M_CheckParm;
-use crate::src::m_bbox::{M_AddToBox, M_ClearBox};
-use crate::src::m_fixed::FixedDiv;
-use crate::src::p_mobj::P_SpawnMapThing;
-use crate::src::p_spec::{P_InitPicAnims, P_SpawnSpecials};
-use crate::src::p_switch::P_InitSwitchList;
-use crate::src::p_tick::P_InitThinkers;
-use crate::src::r_data::{R_FlatNumForName, R_TextureNumForName};
-use crate::src::r_things::R_InitSprites;
-use crate::src::s_sound::S_Start;
-use crate::src::w_wad::{W_GetNumForName, W_LumpVec};
+use crate::g_game::G_DeathMatchSpawnPlayer;
+use crate::game::GameState;
+use crate::i_system::I_MemoryValue;
+use crate::m_argv::M_CheckParm;
+use crate::m_bbox::{M_AddToBox, M_ClearBox};
+use crate::m_fixed::FixedDiv;
+use crate::p_mobj::P_SpawnMapThing;
+use crate::p_spec::{P_InitPicAnims, P_SpawnSpecials};
+use crate::p_switch::P_InitSwitchList;
+use crate::p_tick::P_InitThinkers;
+use crate::r_data::{R_FlatNumForName, R_TextureNumForName};
+use crate::r_things::R_InitSprites;
+use crate::s_sound::S_Start;
 use crate::types::MobjRef;
 use crate::types::SpecialRef;
 use crate::types::*;
+use crate::w_wad::{W_GetNumForName, W_LumpVec};
 /// A line outside the level's lines (index `numlines`) holding `l`, for the engine's "fake" trigger lines
 /// (`junk` in vanilla); only its `tag` is used.
 pub fn scratch_line(ps: &mut PSetupState, l: line_t) -> LineRef {

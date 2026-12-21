@@ -1,8 +1,8 @@
 //! doomgeneric entry points: create/tick and the framebuffer (C: doomgeneric.c).
-use crate::src::d_main::D_DoomMain;
-use crate::src::doomgeneric_headless::DG_Init;
-use crate::src::game::GameState;
-use crate::src::m_argv::M_FindResponseFile;
+use crate::d_main::D_DoomMain;
+use crate::doomgeneric_headless::DG_Init;
+use crate::game::GameState;
+use crate::m_argv::M_FindResponseFile;
 use crate::types::*;
 pub fn doomgeneric_Create(g: &mut GameState, args: Vec<String>) {
     g.m_argv.set(args);

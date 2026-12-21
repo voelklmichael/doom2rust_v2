@@ -1,13 +1,13 @@
 //! Object interaction: pickups, damage, kills (C: p_inter.c).
-use crate::src::am_map::AM_Stop;
-use crate::src::game::GameState;
-use crate::src::i_system::{I_Error, I_Tactile};
-use crate::src::m_fixed::FixedMul;
-use crate::src::m_random::P_Random;
-use crate::src::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnMobj};
-use crate::src::p_pspr::P_DropWeapon;
-use crate::src::r_main::R_PointToAngle2;
-use crate::src::s_sound::{S_StartSound, SoundOrigin};
+use crate::am_map::AM_Stop;
+use crate::game::GameState;
+use crate::i_system::{I_Error, I_Tactile};
+use crate::m_fixed::FixedMul;
+use crate::m_random::P_Random;
+use crate::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnMobj};
+use crate::p_pspr::P_DropWeapon;
+use crate::r_main::R_PointToAngle2;
+use crate::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::MobjRef;
 use crate::types::*;
 pub fn P_GiveAmmo(g: &mut GameState, player: PlayerRef, ammo: ammotype_t, mut num: i32) -> bool {

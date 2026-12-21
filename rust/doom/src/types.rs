@@ -1,5 +1,5 @@
 //! Shared type definitions and Doom domain aliases (fixed_t, angle_t, byte, ...).
-use crate::src::game::GameState;
+use crate::game::GameState;
 pub type byte = u8;
 pub type C2RustUnnamed_PU_NUM_TAGS = u32;
 pub const PU_CACHE: C2RustUnnamed_PU_NUM_TAGS = 8;
@@ -66,10 +66,10 @@ pub struct thinker_s {
     pub id: u32,
 }
 pub type thinker_t = thinker_s;
-pub use crate::src::g_game::PlayerRef;
-pub use crate::src::info::{InfoRef, StateRef};
-pub use crate::src::p_setup::{LineRef, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef};
-pub use crate::src::p_tick::{MobjRef, SpecialRef};
+pub use crate::g_game::PlayerRef;
+pub use crate::info::{InfoRef, StateRef};
+pub use crate::p_setup::{LineRef, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef};
+pub use crate::p_tick::{MobjRef, SpecialRef};
 #[derive(Copy, Clone, Default)]
 #[repr(C, packed)]
 pub struct mapthing_t {
@@ -1186,7 +1186,7 @@ pub struct state_t {
     pub sprite: spritenum_t,
     pub frame: i32,
     pub tics: i32,
-    pub action: crate::src::action::Action,
+    pub action: crate::action::Action,
     pub nextstate: statenum_t,
     pub misc1: i32,
     pub misc2: i32,
@@ -1480,8 +1480,8 @@ pub struct line_s {
     pub sidenum: [i16; 2],
     pub bbox: [fixed_t; 4],
     pub slopetype: slopetype_t,
-    pub frontsector: crate::src::p_setup::SectorRef,
-    pub backsector: crate::src::p_setup::SectorRef,
+    pub frontsector: crate::p_setup::SectorRef,
+    pub backsector: crate::p_setup::SectorRef,
     pub validcount: i32,
     pub specialdata: SpecialRef,
 }
@@ -2730,8 +2730,8 @@ pub struct seg_t {
     pub angle: angle_t,
     pub sidedef: SideRef,
     pub linedef: LineRef,
-    pub frontsector: crate::src::p_setup::SectorRef,
-    pub backsector: crate::src::p_setup::SectorRef,
+    pub frontsector: crate::p_setup::SectorRef,
+    pub backsector: crate::p_setup::SectorRef,
 }
 #[derive(Copy, Clone, Default)]
 #[repr(C)]
@@ -2759,7 +2759,7 @@ pub struct button_t {
     pub where_0: bwhere_e,
     pub btexture: i32,
     pub btimer: i32,
-    pub soundorg: crate::src::s_sound::SoundOrigin,
+    pub soundorg: crate::s_sound::SoundOrigin,
 }
 pub type bwhere_e = u32;
 pub const bottom: bwhere_e = 2;
@@ -2907,7 +2907,7 @@ pub struct musicinfo_t {
 #[repr(C)]
 pub struct channel_t {
     pub sfxinfo: Option<usize>,
-    pub origin: crate::src::s_sound::SoundOrigin,
+    pub origin: crate::s_sound::SoundOrigin,
     pub handle: i32,
 }
 pub const S_CLIPPING_DIST: i32 = 1200 * FRACUNIT;

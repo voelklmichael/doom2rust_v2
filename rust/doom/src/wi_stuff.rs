@@ -1,14 +1,10 @@
 //! Intermission/statistics screen between levels (C: wi_stuff.c).
-use crate::src::g_game::G_WorldDone;
-use crate::src::w_wad::{
-    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch,
-};
+use crate::g_game::G_WorldDone;
+use crate::w_wad::{patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch};
 
-use crate::src::game::GameState;
-use crate::src::m_random::M_Random;
-use crate::src::s_sound::{S_ChangeMusic, S_StartSoundNoOrigin};
-use crate::src::v_video::V_DrawPatch;
-use crate::src::w_wad::{W_CheckNumForName, W_ReleaseLumpName};
+use crate::game::GameState;
+use crate::m_random::M_Random;
+use crate::s_sound::{S_ChangeMusic, S_StartSoundNoOrigin};
 use crate::types::{
     animenum_t, commercial, false_0, mus_dm2int, mus_inter, point_t, retail, sfx_barexp,
     sfx_pistol, sfx_pldeth, sfx_sgcock, sfx_slop, stateenum_t, true_0, NoState, ShowNextLoc,
@@ -17,6 +13,8 @@ use crate::types::{
     NG_SPACINGX, NG_STATSY, NUMMAPS, SCREENHEIGHT, SCREENWIDTH, SHOWNEXTLOCDELAY, SP_STATSX,
     SP_STATSY, SP_TIMEX, SP_TIMEY, TICRATE, WI_SPACINGY, WI_TITLEY,
 };
+use crate::v_video::V_DrawPatch;
+use crate::w_wad::{W_CheckNumForName, W_ReleaseLumpName};
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct anim_t {

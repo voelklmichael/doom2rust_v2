@@ -1,9 +1,9 @@
 //! Ceiling movers: crushers and raising/lowering ceilings (C: p_ceilng.c).
-use crate::src::game::GameState;
-use crate::src::p_floor::T_MovePlane;
-use crate::src::p_spec::{P_FindHighestCeilingSurrounding, P_FindSectorFromLineTag};
-use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SetStasis};
-use crate::src::s_sound::{S_StartSound, SoundOrigin};
+use crate::game::GameState;
+use crate::p_floor::T_MovePlane;
+use crate::p_spec::{P_FindHighestCeilingSurrounding, P_FindSectorFromLineTag};
+use crate::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SetStasis};
+use crate::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;

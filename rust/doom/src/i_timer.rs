@@ -1,6 +1,6 @@
 //! Timer: tic counter and sleeping (C: i_timer.c).
-use crate::src::doomgeneric_headless::{DG_GetTicksMs, DG_SleepMs};
-use crate::src::game::GameState;
+use crate::doomgeneric_headless::{DG_GetTicksMs, DG_SleepMs};
+use crate::game::GameState;
 use crate::types::*;
 pub fn I_GetTicks(g: &mut GameState) -> i32 {
     DG_GetTicksMs(g) as i32

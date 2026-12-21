@@ -1,9 +1,9 @@
 //! Headless platform layer: scripted input, frame hashing and state dumps for the oracle (replaces doomgeneric_*.c platform files).
-use crate::src::d_loop::D_GetMakeTic;
-use crate::src::d_main::doomgeneric_Tick;
-use crate::src::doomgeneric::doomgeneric_Create;
-use crate::src::game::GameState;
-use crate::src::oracle_state::Oracle_StateHash;
+use crate::d_loop::D_GetMakeTic;
+use crate::d_main::doomgeneric_Tick;
+use crate::doomgeneric::doomgeneric_Create;
+use crate::game::GameState;
+use crate::oracle_state::Oracle_StateHash;
 use crate::types::*;
 pub const KEY_ENTER: i32 = 13;
 pub const KEY_BACKSPACE: i32 = 0x7f_i32;
@@ -174,7 +174,7 @@ fn dump_screen(g: &mut GameState, path: &::std::path::Path) {
 }
 fn main_0(g: &mut GameState, args: Vec<String>) -> i32 {
     let max_tics: i32 = match ::std::env::var("DG_TICS") {
-        Ok(v) => crate::src::cstr::atoi_str(&v),
+        Ok(v) => crate::cstr::atoi_str(&v),
         Err(_) => 350,
     };
     if let Some(script) = ::std::env::var_os("DG_INPUT") {

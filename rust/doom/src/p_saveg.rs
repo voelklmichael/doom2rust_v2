@@ -1,12 +1,12 @@
 //! Savegame serialisation of the play simulation (C: p_saveg.c).
-use crate::src::g_game::G_VanillaVersionCode;
-use crate::src::game::GameState;
-use crate::src::i_system::I_Error;
-use crate::src::p_ceilng::P_AddActiveCeiling;
-use crate::src::p_maputl::P_SetThingPosition;
-use crate::src::p_mobj::P_RemoveMobj;
-use crate::src::p_plats::P_AddActivePlat;
-use crate::src::p_tick::{
+use crate::g_game::G_VanillaVersionCode;
+use crate::game::GameState;
+use crate::i_system::I_Error;
+use crate::p_ceilng::P_AddActiveCeiling;
+use crate::p_maputl::P_SetThingPosition;
+use crate::p_mobj::P_RemoveMobj;
+use crate::p_plats::P_AddActivePlat;
+use crate::p_tick::{
     P_AddSpecial, P_AddThinker, P_InitThinkers, P_NewMobj, P_SetStasis, Sched, Thinker,
 };
 use crate::types::MobjRef;

@@ -1,7 +1,7 @@
 //! System services: zone sizing, ticks, error/quit handling (C: i_system.c).
-use crate::src::game::GameState;
-use crate::src::m_argv::M_CheckParmWithArgs;
-use crate::src::m_misc::M_StrToInt;
+use crate::game::GameState;
+use crate::m_argv::M_CheckParmWithArgs;
+use crate::m_misc::M_StrToInt;
 use crate::types::*;
 pub fn I_AtExit(g: &mut GameState, func: atexit_func_t, run_on_error: bool) {
     g.i_system.exit_funcs.push((func, run_on_error));
@@ -74,7 +74,7 @@ pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
                 func(g);
             }
         }
-        let exit_gui_popup = !crate::src::m_argv::M_ParmExists(g, "-nogui");
+        let exit_gui_popup = !crate::m_argv::M_ParmExists(g, "-nogui");
         let headless = ::std::env::var_os("DG_TICS").is_some()
             || ::std::env::var_os("DG_INPUT").is_some()
             || ::std::env::var_os("DG_TRACE").is_some();

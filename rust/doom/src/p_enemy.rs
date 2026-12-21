@@ -1,21 +1,21 @@
 //! Monster AI: look, chase, attack and special death actions (C: p_enemy.c).
-use crate::src::g_game::G_ExitLevel;
-use crate::src::i_system::I_Error;
-use crate::src::m_fixed::FixedMul;
-use crate::src::m_random::P_Random;
-use crate::src::p_doors::EV_DoDoor;
-use crate::src::p_floor::EV_DoFloor;
-use crate::src::p_inter::P_DamageMobj;
-use crate::src::p_map::{
+use crate::g_game::G_ExitLevel;
+use crate::i_system::I_Error;
+use crate::m_fixed::FixedMul;
+use crate::m_random::P_Random;
+use crate::p_doors::EV_DoDoor;
+use crate::p_floor::EV_DoFloor;
+use crate::p_inter::P_DamageMobj;
+use crate::p_map::{
     P_AimLineAttack, P_CheckPosition, P_LineAttack, P_RadiusAttack, P_TeleportMove, P_TryMove,
 };
-use crate::src::p_maputl::{
+use crate::p_maputl::{
     P_AproxDistance, P_BlockThingsIterator, P_LineOpening, P_SetThingPosition, P_UnsetThingPosition,
 };
-use crate::src::p_mobj::{
+use crate::p_mobj::{
     P_RemoveMobj, P_SetMobjState, P_SpawnMissile, P_SpawnMobj, P_SpawnPuff, P_SubstNullMobj,
 };
-use crate::src::p_pspr::A_ReFire;
+use crate::p_pspr::A_ReFire;
 use crate::types::LineRef;
 use crate::types::MobjRef;
 use crate::types::SectorRef;
@@ -23,12 +23,12 @@ use crate::types::SpecialRef;
 use crate::types::VertexRef;
 use crate::types::*;
 
-use crate::src::game::GameState;
-use crate::src::p_setup::scratch_line;
-use crate::src::p_sight::P_CheckSight;
-use crate::src::p_switch::P_UseSpecialLine;
-use crate::src::r_main::R_PointToAngle2;
-use crate::src::s_sound::{S_StartSound, SoundOrigin};
+use crate::game::GameState;
+use crate::p_setup::scratch_line;
+use crate::p_sight::P_CheckSight;
+use crate::p_switch::P_UseSpecialLine;
+use crate::r_main::R_PointToAngle2;
+use crate::s_sound::{S_StartSound, SoundOrigin};
 pub fn P_RecursiveSound(g: &mut GameState, sec: SectorRef, soundblocks: i32) {
     let mut i: i32;
     let mut check: LineRef;

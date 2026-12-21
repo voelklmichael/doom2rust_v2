@@ -1,11 +1,11 @@
 //! Video helpers: patch drawing, blocks, screen buffers (C: v_video.c).
-use crate::src::game::GameState;
-use crate::src::i_system::I_Error;
-use crate::src::i_video::I_GetPaletteIndex;
-use crate::src::m_misc::M_FileExists;
-use crate::src::r_data::{rd_i16, rd_i32};
-use crate::src::w_wad::{PatchH, W_GetNumForName, W_LumpData, W_LumpOfAddr};
+use crate::game::GameState;
+use crate::i_system::I_Error;
+use crate::i_video::I_GetPaletteIndex;
+use crate::m_misc::M_FileExists;
+use crate::r_data::{rd_i16, rd_i32};
 use crate::types::*;
+use crate::w_wad::{PatchH, W_GetNumForName, W_LumpData, W_LumpOfAddr};
 
 /// The buffer the V_Draw* functions write to.
 #[derive(Clone, Copy, PartialEq, Eq)]

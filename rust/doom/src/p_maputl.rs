@@ -1,13 +1,13 @@
 //! Map geometry utilities: blockmap iteration, line sides, intercepts (C: p_maputl.c).
-use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::p_setup::PSetupState;
+use crate::m_fixed::{FixedDiv, FixedMul};
+use crate::p_setup::PSetupState;
 use crate::types::LineRef;
 use crate::types::MobjRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
 
-use crate::src::game::GameState;
-use crate::src::r_main::R_PointInSubsector;
+use crate::game::GameState;
+use crate::r_main::R_PointInSubsector;
 pub fn P_AproxDistance(mut dx: fixed_t, mut dy: fixed_t) -> fixed_t {
     dx = dx.wrapping_abs();
     dy = dy.wrapping_abs();
