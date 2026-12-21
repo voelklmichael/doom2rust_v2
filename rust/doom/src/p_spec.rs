@@ -17,7 +17,6 @@ use crate::src::p_tick::{P_AddSpecial};
 use crate::src::r_data::{R_CheckTextureNumForName, R_FlatNumForName, R_TextureNumForName};
 use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::w_wad::{W_CheckNumForName};
-use crate::src::z_zone::{Z_Malloc};
 use crate::types::{
     CF_GODMODE,
     DONUT_FLOORHEIGHT_DEFAULT,
