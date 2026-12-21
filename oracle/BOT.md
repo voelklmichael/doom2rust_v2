@@ -37,7 +37,7 @@ as keys, so the script is a plain input script and replays in the normal `doomge
   specials 46/24/47 as "use" goals that fire instead.
 - A lift pad whose own border has WR 88 lines (E1M2 exit lift) lowers when you step on it, so plan through it as
   lowered. A lift triggered by a distant line (E1M1) is a wall while raised.
-- Not yet collected: the item on the donut pillar (S1 9 lowers the pillar, the item falls: item z must be live)
+- The donut-pillar item falls when S1 9 lowers the pillar, so item z is refreshed live (`refresh_items`); the (0,976) ledge item needs a 33-unit reach.
   and (0,976) on a 32-unit ledge. Refreshing item z each plan fixed the first but made the (chaotic) run get
   stuck on the 137 lift, so it was left out; revisit together with a fork()-based checkpoint dev tool, which
   would make iterating on a late stretch of a long level cheap.
