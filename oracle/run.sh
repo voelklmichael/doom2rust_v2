@@ -10,7 +10,7 @@
 #          episode end), "monsters" (noclip tours killing monsters), "saveload2"; see oracle/README.md
 #
 # Each scenario oracle/<s>.txt (input script) runs for oracle/<s>.tics tics and
-# the per-frame trace (frame hash + game-state hash) is compared by sha256
+# the per-frame trace (frame hash + reduced game-state hash) is compared by sha256
 # with oracle/<s>.sha256, which is generated from the C reference.
 #   c       run the C reference (default)
 #   rust    run the Rust port; on mismatch show the first diverging frame vs C

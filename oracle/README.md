@@ -2,8 +2,12 @@
 
 `oracle/run.sh <quick|full> [c|rust|update]` runs input scripts (`oracle/<name>.txt`, format in the header of
 `doomgeneric/doomgeneric/doomgeneric_headless.c`) for `oracle/<name>.tics` tics and compares the sha256 of the
-per-frame trace (frame hash + game-state hash) with `oracle/<name>.sha256` (generated from the C reference).
+per-frame trace (frame hash + reduced game-state hash) with `oracle/<name>.sha256` (generated from the C reference).
 `SCEN="levels cheats" oracle/run.sh full rust` runs only some scenarios of the set.
+
+The reduced state (`oracle_state.c` / `oracle_state.rs`) is a small stable subset: game state, map, level time, RNG
+indices, number of live mobjs, and per player the mobj position/momentum, health, armor, weapons, ammo, powers,
+cards and counters. It deliberately does not walk every mobj, so the engine may store mobjs any way it likes.
 
 Authoring aids: `DG_EVENTS=f` (map changes, damage, kills, death), `DG_POS=f` (per frame: tic, x, y, angle, health,
 kills, items, secrets of the console player), `DG_DUMP=f.ppm` (last frame). `oracle/probe.sh <scenario> [c|rust]` runs

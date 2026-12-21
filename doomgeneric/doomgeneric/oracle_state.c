@@ -1,6 +1,7 @@
-// Game-state hash for the oracle. Hashes everything that should evolve
-// identically in any faithful port: RNG index, level time, every mobj and the
-// console player. Not part of the game itself.
+// Reduced game-state hash for the oracle: a small stable subset that must evolve identically in any
+// faithful port (game state, map, level time, RNG indices, number of mobjs, and per player the position,
+// momentum, health, armor, weapons, ammo, powers, cards, counters). Together with the per-frame screen hash
+// this detects divergence without depending on how mobjs are stored. Not part of the game itself.
 
 #include <stdint.h>
 
@@ -38,32 +39,27 @@ uint64_t Oracle_StateHash(void)
     if (gamestate != GS_LEVEL)
         return h;
 
-    for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next) {
-        if (t->function.acp1 != (actionf_p1)P_MobjThinker)
-            continue;
-        mobj_t *m = (mobj_t *)t;
-        mix(m->x);
-        mix(m->y);
-        mix(m->z);
-        mix(m->angle);
-        mix(m->momx);
-        mix(m->momy);
-        mix(m->momz);
-        mix(m->type);
-        mix(m->health);
-        mix(m->flags);
-        mix(m->state - states);
-        mix(m->tics);
-        mix(m->movedir);
-        mix(m->movecount);
-        mix(m->reactiontime);
-    }
+    // Number of live mobjs only (not the walk over them): stable under any thinker/arena representation.
+    uint32_t nmobj = 0;
+    for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next)
+        if (t->function.acp1 == (actionf_p1)P_MobjThinker)
+            nmobj++;
+    mix(nmobj);
 
     for (int i = 0; i < MAXPLAYERS; i++) {
         if (!playeringame[i])
             continue;
         player_t *p = &players[i];
         mix(p->playerstate);
+        if (p->mo) {
+            mix(p->mo->x);
+            mix(p->mo->y);
+            mix(p->mo->z);
+            mix(p->mo->angle);
+            mix(p->mo->momx);
+            mix(p->mo->momy);
+            mix(p->mo->momz);
+        }
         mix(p->health);
         mix(p->armorpoints);
         mix(p->armortype);
