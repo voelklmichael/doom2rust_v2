@@ -35,13 +35,11 @@ pub fn P_InitSwitchList(g: &mut GameState) {
             if g.p_switch.alphSwitchList[i as usize].episode as ::core::ffi::c_int <= episode {
                 let fresh0 = index;
                 index = index + 1;
-                let __n = crate::src::cstr::as_str(&raw mut g.p_switch.alphSwitchList[(i) as usize]
-                        .name1 as *mut ::core::ffi::c_char).to_string();
+                let __n = { let n = g.p_switch.alphSwitchList[i as usize].name1; String::from_utf8_lossy(&n[..n.iter().position(|&c| c == 0).unwrap_or(n.len())]).into_owned() };
                 g.p_switch.switchlist[fresh0 as usize] = R_TextureNumForName(g, &__n);
                 let fresh1 = index;
                 index = index + 1;
-                let __n = crate::src::cstr::as_str(&raw mut g.p_switch.alphSwitchList[(i) as usize]
-                        .name2 as *mut ::core::ffi::c_char).to_string();
+                let __n = { let n = g.p_switch.alphSwitchList[i as usize].name2; String::from_utf8_lossy(&n[..n.iter().position(|&c| c == 0).unwrap_or(n.len())]).into_owned() };
                 g.p_switch.switchlist[fresh1 as usize] = R_TextureNumForName(g, &__n);
             }
             i += 1;

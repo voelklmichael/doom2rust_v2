@@ -23,10 +23,6 @@ impl MobjRef {
     pub fn ptr(self, t: &PTickState) -> *mut mobj_t {
         t.mobj_ptr(self)
     }
-    /// Reference to the mobj `m` points to (`m` must be an arena mobj or null).
-    pub fn of(m: *mut mobj_t) -> MobjRef {
-        if m.is_null() { MobjRef::NONE } else { MobjRef((*m).thinker.id as u64 + 1) }
-    }
 }
 /// Stable handle of a mobj in `g.p_tick.mobjs`. Ids are never reused within a level; a removed
 /// mobj stays in the arena (its data keeps being readable through stale references) until the level
@@ -88,7 +84,7 @@ impl Thinker {
     }
 }
 /// Special types that live in the thinker list.
-pub trait Special: Sized {
+pub trait Special: Sized + Default {
     fn wrap(b: Box<Self>) -> Thinker;
 }
 macro_rules! special {
@@ -159,8 +155,7 @@ pub fn P_AddThinker(g: &mut GameState, mobj: MobjRef) {
 /// returns a pointer to its heap data, which stays valid until `P_RunThinkers` frees it after
 /// `P_RemoveSpecial`.
 pub fn P_AddSpecial<T: Special>(g: &mut GameState, _tag: ::core::ffi::c_int) -> SpecialRef {
-    // SAFETY: the specials are plain-old-data structs for which all-zero is a valid value
-    let b: Box<T> = Box::new(unsafe { Default::default() });
+    let b: Box<T> = Box::new(T::default());
     g.p_tick.next_serial += 1;
     let serial = g.p_tick.next_serial;
     g.p_tick.thinkers.push(ThinkerSlot { serial, kind: T::wrap(b), sched: Sched::Active });

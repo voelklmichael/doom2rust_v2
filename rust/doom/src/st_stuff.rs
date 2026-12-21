@@ -26,7 +26,7 @@ pub fn ST_refreshBackground(g: &mut GameState) {
         V_CopyRect(g, ST_X, 0 as ::core::ffi::c_int, Screen::StBacking, ST_WIDTH, ST_HEIGHT, ST_X, ST_Y);
     }
 }
-pub unsafe fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
+pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     let mut i: ::core::ffi::c_int = 0;
     if ev.type_0 as ::core::ffi::c_uint == ev_keyup as ::core::ffi::c_int as ::core::ffi::c_uint
         && ev.data1 as ::core::ffi::c_uint & 0xffff0000 as ::core::ffi::c_uint

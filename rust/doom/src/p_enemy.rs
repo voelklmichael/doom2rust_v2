@@ -21,6 +21,7 @@ use crate::src::p_switch::{P_UseSpecialLine};
 use crate::src::r_main::{R_PointToAngle2};
 use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
+use crate::src::p_setup::scratch_line;
 pub fn P_RecursiveSound(g: &mut GameState, 
     sec: SectorRef,
     mut soundblocks: ::core::ffi::c_int,
@@ -42,8 +43,8 @@ pub fn P_RecursiveSound(g: &mut GameState,
         if !(check.get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
             P_LineOpening(g, check);
             if !(g.p_maputl.openrange <= 0 as ::core::ffi::c_int) {
-                if g.p_setup.sides[(check.get(&g.p_setup).sidenum[0 as ::core::ffi::c_int as usize]) as usize].sector.ptr(&g.p_setup)
-                    == sec.ptr(&g.p_setup)
+                if g.p_setup.sides[(check.get(&g.p_setup).sidenum[0 as ::core::ffi::c_int as usize]) as usize].sector
+                    == sec
                 {
                     other = g.p_setup.sides[check.get(&g.p_setup).sidenum[1] as usize].sector;
                 } else {
@@ -406,7 +407,7 @@ pub fn A_KeenDie(g: &mut GameState, mo: MobjRef) {
         }
     }
     junk.tag = 666 as ::core::ffi::c_short;
-    EV_DoDoor(g, LineRef::of(&g.p_setup, &raw mut junk), vld_open);
+    { let __j = scratch_line(&mut g.p_setup, junk); EV_DoDoor(g, __j, vld_open); }
 }
 pub fn A_Look(g: &mut GameState, actor: MobjRef) {
     let mut current_block: u64;
@@ -1314,14 +1315,14 @@ pub fn A_BossDeath(g: &mut GameState, mo: MobjRef) {
                 == MT_FATSO as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 junk.tag = 666 as ::core::ffi::c_short;
-                EV_DoFloor(g, LineRef::of(&g.p_setup, &raw mut junk), lowerFloorToLowest);
+                { let __j = scratch_line(&mut g.p_setup, junk); EV_DoFloor(g, __j, lowerFloorToLowest); }
                 return;
             }
             if g.p_tick.mobj(mo).type_0 as ::core::ffi::c_uint
                 == MT_BABY as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 junk.tag = 667 as ::core::ffi::c_short;
-                EV_DoFloor(g, LineRef::of(&g.p_setup, &raw mut junk), raiseToTexture);
+                { let __j = scratch_line(&mut g.p_setup, junk); EV_DoFloor(g, __j, raiseToTexture); }
                 return;
             }
         }
@@ -1329,18 +1330,18 @@ pub fn A_BossDeath(g: &mut GameState, mo: MobjRef) {
         match g.g_game.gameepisode {
             1 => {
                 junk.tag = 666 as ::core::ffi::c_short;
-                EV_DoFloor(g, LineRef::of(&g.p_setup, &raw mut junk), lowerFloorToLowest);
+                { let __j = scratch_line(&mut g.p_setup, junk); EV_DoFloor(g, __j, lowerFloorToLowest); }
                 return;
             }
             4 => match g.g_game.gamemap {
                 6 => {
                     junk.tag = 666 as ::core::ffi::c_short;
-                    EV_DoDoor(g, LineRef::of(&g.p_setup, &raw mut junk), vld_blazeOpen);
+                    { let __j = scratch_line(&mut g.p_setup, junk); EV_DoDoor(g, __j, vld_blazeOpen); }
                     return;
                 }
                 8 => {
                     junk.tag = 666 as ::core::ffi::c_short;
-                    EV_DoFloor(g, LineRef::of(&g.p_setup, &raw mut junk), lowerFloorToLowest);
+                    { let __j = scratch_line(&mut g.p_setup, junk); EV_DoFloor(g, __j, lowerFloorToLowest); }
                     return;
                 }
                 _ => {}

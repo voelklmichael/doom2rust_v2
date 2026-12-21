@@ -171,7 +171,7 @@ fn saveg_read_mobj_t(g: &mut GameState, str: &mut mobj_t) {
     pl = saveg_read32(g);
     if pl > 0 as ::core::ffi::c_int {
         str.player = PlayerRef::from_index((pl - 1) as i64);
-        str.player.get_mut(&mut g.g_game).mo = MobjRef::of(str);
+        str.player.get_mut(&mut g.g_game).mo = MobjRef(str.thinker.id as u64 + 1);
     } else {
         str.player = PlayerRef::NONE;
     }

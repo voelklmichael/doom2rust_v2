@@ -810,7 +810,7 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> ::core::ffi::c_int {
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
-        s2 = { let __l = s1.line(&g.p_setup, (0 as ::core::ffi::c_int) as usize).ptr(&g.p_setup); getNextSector(g, LineRef::of(&g.p_setup, __l), s1) };
+        s2 = getNextSector(g, s1.line(&g.p_setup, 0), s1);
         if s2.is_none() {
             ::std::eprint!("EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. \n");
             break;

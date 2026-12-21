@@ -15,6 +15,17 @@ use crate::src::r_things::{R_InitSprites};
 use crate::src::s_sound::{S_Start};
 use crate::src::w_wad::{W_GetNumForName, W_LumpLength, W_LumpVec};
 use crate::src::game::{GameState};
+/// A line outside the level's lines (index `numlines`) holding `l`, for the engine's "fake" trigger lines
+/// (`junk` in vanilla); only its `tag` is used.
+pub fn scratch_line(ps: &mut PSetupState, l: line_t) -> LineRef {
+    let n = ps.numlines as usize;
+    if ps.lines.len() <= n {
+        ps.lines.push(l);
+    } else {
+        ps.lines[n] = l;
+    }
+    LineRef(n as i64)
+}
 /// Little-endian i16 at byte offset `o` of a lump (0 past the end).
 fn rd16(d: &[u8], o: usize) -> i16 {
     match d.get(o..o + 2) {
@@ -254,7 +265,7 @@ pub fn P_GroupLines(g: &mut GameState) {
         g.p_setup.subsectors[i].sector = seg.sidedef.get(&g.p_setup).sector;
     }
     g.p_setup.totallines = 0;
-    for i in 0..g.p_setup.lines.len() {
+    for i in 0..g.p_setup.numlines as usize {
         let (front, back) = (g.p_setup.lines[i].frontsector, g.p_setup.lines[i].backsector);
         g.p_setup.totallines += 1;
         g.p_setup.sectors[front.0 as usize].linecount += 1;
@@ -267,7 +278,7 @@ pub fn P_GroupLines(g: &mut GameState) {
     for s in g.p_setup.sectors.iter_mut() {
         s.linecount = 0;
     }
-    for i in 0..g.p_setup.lines.len() {
+    for i in 0..g.p_setup.numlines as usize {
         let (front, back) = (g.p_setup.lines[i].frontsector, g.p_setup.lines[i].backsector);
         if !front.is_none() {
             g.p_setup.sector_lines[front.0 as usize].push(LineRef(i as i64));
@@ -517,12 +528,6 @@ impl PSetupState {
 pub struct SectorRef(pub i64);
 impl SectorRef {
     pub const NONE: SectorRef = SectorRef(i64::MIN);
-    pub fn of(s: &PSetupState, p: *mut sector_t) -> SectorRef {
-        if p.is_null() { SectorRef::NONE } else { SectorRef(p.offset_from(s.sectors.as_ptr()) as i64) }
-    }
-    pub fn ptr(self, s: &PSetupState) -> *mut sector_t {
-        if self == SectorRef::NONE { ::core::ptr::null_mut() } else { (s.sectors.as_ptr() as *mut sector_t).offset(self.0 as isize) }
-    }
     pub fn get(self, s: &PSetupState) -> &sector_t { &s.sectors[self.0 as usize] }
     pub fn get_mut(self, s: &mut PSetupState) -> &mut sector_t { &mut s.sectors[self.0 as usize] }
     pub fn is_none(self) -> bool { self == SectorRef::NONE }
@@ -538,12 +543,6 @@ macro_rules! geom_ref {
         impl $name {
             pub const NONE: $name = $name(i64::MIN);
             pub fn is_none(self) -> bool { self == $name::NONE }
-            pub fn of(s: &PSetupState, p: *mut $ty) -> $name {
-                if p.is_null() { $name::NONE } else { $name(p.offset_from(s.$base.as_ptr()) as i64) }
-            }
-            pub fn ptr(self, s: &PSetupState) -> *mut $ty {
-                if self == $name::NONE { ::core::ptr::null_mut() } else { (s.$base.as_ptr() as *mut $ty).offset(self.0 as isize) }
-            }
         }
     };
 }

@@ -58,7 +58,7 @@ pub fn P_TeleportMove(g: &mut GameState,
     g.p_map.tmbbox[BOXRIGHT as ::core::ffi::c_int as usize] = x + g.p_tick.mobj(g.p_map.tmthing).radius;
     g.p_map.tmbbox[BOXLEFT as ::core::ffi::c_int as usize] = x - g.p_tick.mobj(g.p_map.tmthing).radius;
     newsubsec = R_PointInSubsector(g, x, y);
-    g.p_map.ceilingline = LineRef::of(&g.p_setup, ::core::ptr::null_mut::<line_t>());
+    g.p_map.ceilingline = LineRef::NONE;
     g.p_map.tmdropoffz = (newsubsec.get(&g.p_setup).sector).get(&g.p_setup).floorheight;
     g.p_map.tmfloorz = g.p_map.tmdropoffz;
     g.p_map.tmceilingz = (newsubsec.get(&g.p_setup).sector).get(&g.p_setup).ceilingheight;
@@ -250,7 +250,7 @@ pub fn P_CheckPosition(g: &mut GameState,
     g.p_map.tmbbox[BOXRIGHT as ::core::ffi::c_int as usize] = x + g.p_tick.mobj(g.p_map.tmthing).radius;
     g.p_map.tmbbox[BOXLEFT as ::core::ffi::c_int as usize] = x - g.p_tick.mobj(g.p_map.tmthing).radius;
     newsubsec = R_PointInSubsector(g, x, y);
-    g.p_map.ceilingline = LineRef::of(&g.p_setup, ::core::ptr::null_mut::<line_t>());
+    g.p_map.ceilingline = LineRef::NONE;
     g.p_map.tmdropoffz = (newsubsec.get(&g.p_setup).sector).get(&g.p_setup).floorheight;
     g.p_map.tmfloorz = g.p_map.tmdropoffz;
     g.p_map.tmceilingz = (newsubsec.get(&g.p_setup).sector).get(&g.p_setup).ceilingheight;

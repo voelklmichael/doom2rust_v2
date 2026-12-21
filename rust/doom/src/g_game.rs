@@ -341,7 +341,7 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: ::core::ffi
             as ::core::ffi::c_short;
     }
 }
-pub unsafe fn G_DoLoadLevel(g: &mut GameState) {
+pub fn G_DoLoadLevel(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     g.r_sky.skyflatnum = R_FlatNumForName(g, "F_SKY1");
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -433,7 +433,7 @@ fn SetMouseButtons(g: &mut GameState, mut buttons_mask: ::core::ffi::c_uint) {
         i += 1;
     }
 }
-pub unsafe fn G_Responder(g: &mut GameState, ev: &event_t) -> boolean {
+pub fn G_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && ev.type_0 as ::core::ffi::c_uint
             == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -718,7 +718,7 @@ pub fn G_PlayerReborn(g: &mut GameState, player: ::core::ffi::c_int) {
     p.ammo[am_clip as usize] = deh_initial_bullets;
     p.maxammo = maxammo;
 }
-pub unsafe fn G_CheckSpot(g: &mut GameState, 
+pub fn G_CheckSpot(g: &mut GameState, 
     mut playernum: ::core::ffi::c_int,
     mthing: mapthing_t,
 ) -> boolean {
@@ -746,7 +746,7 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
         return false_0 as boolean;
     }
     if g.g_game.bodyqueslot >= BODYQUESIZE {
-        { let __a0 = g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize].ptr(&g.p_tick); P_RemoveMobj(g, MobjRef::of(__a0)); };
+        { let __a0 = g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize]; P_RemoveMobj(g, __a0); };
     }
     g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize] = g.g_game.players[playernum as usize].mo;
     g.g_game.bodyqueslot += 1;
@@ -796,7 +796,7 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
     }
     return true_0 as boolean;
 }
-pub unsafe fn G_DeathMatchSpawnPlayer(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
+pub fn G_DeathMatchSpawnPlayer(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut selections: ::core::ffi::c_int = 0;
@@ -821,7 +821,7 @@ pub unsafe fn G_DeathMatchSpawnPlayer(g: &mut GameState, mut playernum: ::core::
         g.p_setup.playerstarts[playernum as usize],
     );
 }
-pub unsafe fn G_DoReborn(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
+pub fn G_DoReborn(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     if g.g_game.netgame == 0 {
         g.g_game.gameaction = ga_loadlevel;
@@ -881,7 +881,7 @@ pub fn G_SecretExitLevel(g: &mut GameState) {
     }
     g.g_game.gameaction = ga_completed;
 }
-pub unsafe fn G_DoCompleted(g: &mut GameState) {
+pub fn G_DoCompleted(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     g.g_game.gameaction = ga_nothing;
     i = 0 as ::core::ffi::c_int;
@@ -1039,7 +1039,7 @@ pub fn G_WorldDone(g: &mut GameState) {
         }
     }
 }
-pub unsafe fn G_DoWorldDone(g: &mut GameState) {
+pub fn G_DoWorldDone(g: &mut GameState) {
     g.g_game.gamestate = GS_LEVEL;
     g.g_game.gamemap = g.g_game.wminfo.next + 1 as ::core::ffi::c_int;
     G_DoLoadLevel(g);
@@ -1050,7 +1050,7 @@ pub fn G_LoadGame(g: &mut GameState, name: &str) {
     g.g_game.savename = name.to_string();
     g.g_game.gameaction = ga_loadgame;
 }
-pub unsafe fn G_DoLoadGame(g: &mut GameState) {
+pub fn G_DoLoadGame(g: &mut GameState) {
     let mut savedleveltime: ::core::ffi::c_int = 0;
     g.g_game.gameaction = ga_nothing;
     g.p_saveg.save_stream = crate::src::p_saveg::SaveStream::open_read(::std::path::Path::new(&g.g_game.savename));
@@ -1084,7 +1084,7 @@ pub fn G_SaveGame(g: &mut GameState, slot: ::core::ffi::c_int, description: &str
     g.g_game.savedescription = String::from_utf8_lossy(&description.as_bytes()[..description.len().min(31)]).into_owned();
     g.g_game.sendsave = true_0 as boolean;
 }
-pub unsafe fn G_DoSaveGame(g: &mut GameState) {
+pub fn G_DoSaveGame(g: &mut GameState) {
     let mut recovery_savegame_file: Option<String> = None;
     let temp_savegame_file = P_TempSaveGameFile(g);
     let savegame_file = P_SaveGameFile(g, g.g_game.savegameslot);
@@ -1131,7 +1131,7 @@ pub fn G_DeferedInitNew(g: &mut GameState,
     g.g_game.d_map = map;
     g.g_game.gameaction = ga_newgame;
 }
-pub unsafe fn G_DoNewGame(g: &mut GameState) {
+pub fn G_DoNewGame(g: &mut GameState) {
     g.g_game.demoplayback = false_0 as boolean;
     g.g_game.netdemo = false_0 as boolean;
     g.g_game.netgame = false_0 as boolean;
@@ -1146,7 +1146,7 @@ pub unsafe fn G_DoNewGame(g: &mut GameState) {
     { let __a0 = g.g_game.d_skill; let __a1 = g.g_game.d_episode; let __a2 = g.g_game.d_map; G_InitNew(g, __a0, __a1, __a2); };
     g.g_game.gameaction = ga_nothing;
 }
-pub unsafe fn G_InitNew(g: &mut GameState, 
+pub fn G_InitNew(g: &mut GameState, 
     mut skill: skill_t,
     mut episode: ::core::ffi::c_int,
     mut map: ::core::ffi::c_int,
@@ -1414,7 +1414,7 @@ fn DemoVersionDescription(version: ::core::ffi::c_int) -> String {
         }
     }
 }
-pub unsafe fn G_DoPlayDemo(g: &mut GameState) {
+pub fn G_DoPlayDemo(g: &mut GameState) {
     let mut skill: skill_t = sk_baby;
     let mut i: ::core::ffi::c_int = 0;
     let mut episode: ::core::ffi::c_int = 0;
