@@ -31,7 +31,7 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
         if (*g.p_setup.sectors.offset(i as isize)).tag as ::core::ffi::c_int == tag {
             let mut ti_thinker: usize = 0;
             while ti_thinker < g.p_tick.thinkers.len() {
-                thinker = g.p_tick.thinkers[ti_thinker];
+                thinker = g.p_tick.thinker_ptr(ti_thinker);
                 ti_thinker += 1;
                 if thinker.is_null() {
                     continue;

@@ -609,7 +609,7 @@ pub unsafe extern "C" fn R_PrecacheLevel(g: &mut GameState) {
     ::core::ptr::write_bytes((spritepresent as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (g.r_things.numsprites as size_t) as usize);
     let mut ti_th: usize = 0;
     while ti_th < g.p_tick.thinkers.len() {
-        th = g.p_tick.thinkers[ti_th];
+        th = g.p_tick.thinker_ptr(ti_th);
         ti_th += 1;
         if th.is_null() {
             continue;

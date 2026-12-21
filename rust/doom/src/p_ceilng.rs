@@ -1,9 +1,8 @@
 use crate::types::*;
 use crate::src::p_floor::{T_MovePlane};
 use crate::src::p_spec::{P_FindHighestCeilingSurrounding, P_FindSectorFromLineTag};
-use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
+use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SetStasis};
 use crate::src::s_sound::{S_StartSound};
-use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, mut ceiling: *mut ceiling_t) {
@@ -156,19 +155,8 @@ pub unsafe extern "C" fn EV_DoCeiling(g: &mut GameState,
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
-        ceiling = Z_Malloc(g, 
-            ::core::mem::size_of::<ceiling_t>() as ::core::ffi::c_int,
-            PU_LEVSPEC as ::core::ffi::c_int,
-            ::core::ptr::null_mut::<::core::ffi::c_void>(),
-        ) as *mut ceiling_t;
-        P_AddThinker(g, &raw mut (*ceiling).thinker);
+        ceiling = P_AddSpecial::<ceiling_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
         (*sec).specialdata = ceiling as *mut ::core::ffi::c_void;
-        (*ceiling).thinker.function.acp1 = ::core::mem::transmute::<
-            Option<unsafe extern "C" fn(&mut GameState, *mut ceiling_t) -> ()>,
-            actionf_p1,
-        >(Some(
-            T_MoveCeiling as unsafe extern "C" fn(&mut GameState, *mut ceiling_t) -> (),
-        ));
         (*ceiling).sector = sec;
         (*ceiling).crush = false_0 as boolean;
         let mut current_block_26: u64;
@@ -239,10 +227,7 @@ pub unsafe extern "C" fn P_RemoveActiveCeiling(g: &mut GameState, mut c: *mut ce
     while i < MAXCEILINGS {
         if g.p_ceilng.activeceilings[i as usize] == c {
             (*(*g.p_ceilng.activeceilings[i as usize]).sector).specialdata = NULL;
-            P_RemoveThinker(
-                &raw mut (**(&raw mut g.p_ceilng.activeceilings as *mut *mut ceiling_t).offset(i as isize))
-                    .thinker,
-            );
+            P_RemoveSpecial(g, c as *const ::core::ffi::c_void);
             g.p_ceilng.activeceilings[i as usize] = ::core::ptr::null_mut::<ceiling_t>();
             break;
         } else {
@@ -260,12 +245,7 @@ pub unsafe extern "C" fn P_ActivateInStasisCeiling(g: &mut GameState, mut line: 
             && (*g.p_ceilng.activeceilings[i as usize]).direction == 0 as ::core::ffi::c_int
         {
             (*g.p_ceilng.activeceilings[i as usize]).direction = (*g.p_ceilng.activeceilings[i as usize]).olddirection;
-            (*g.p_ceilng.activeceilings[i as usize]).thinker.function.acp1 = ::core::mem::transmute::<
-                Option<unsafe extern "C" fn(&mut GameState, *mut ceiling_t) -> ()>,
-                actionf_p1,
-            >(Some(
-                T_MoveCeiling as unsafe extern "C" fn(&mut GameState, *mut ceiling_t) -> (),
-            ));
+            P_SetStasis(g, g.p_ceilng.activeceilings[i as usize] as *const ::core::ffi::c_void, false);
         }
         i += 1;
     }
@@ -282,8 +262,7 @@ pub unsafe extern "C" fn EV_CeilingCrushStop(g: &mut GameState, mut line: *mut l
             && (*g.p_ceilng.activeceilings[i as usize]).direction != 0 as ::core::ffi::c_int
         {
             (*g.p_ceilng.activeceilings[i as usize]).olddirection = (*g.p_ceilng.activeceilings[i as usize]).direction;
-            (*g.p_ceilng.activeceilings[i as usize]).thinker.function.acv =
-                ::core::mem::transmute::<*mut ::core::ffi::c_void, actionf_v>(NULL);
+            P_SetStasis(g, g.p_ceilng.activeceilings[i as usize] as *const ::core::ffi::c_void, true);
             (*g.p_ceilng.activeceilings[i as usize]).direction = 0 as ::core::ffi::c_int;
             rtn = 1 as ::core::ffi::c_int;
         }

@@ -2,18 +2,149 @@ use crate::types::*;
 use crate::src::p_mobj::{P_RespawnSpecials};
 use crate::src::p_spec::{P_UpdateSpecials};
 use crate::src::p_user::{P_PlayerThink};
-use crate::src::z_zone::{Z_Free};
+use crate::src::z_zone::{Z_Free, Z_Malloc};
+use crate::src::p_doors::T_VerticalDoor;
+use crate::src::p_floor::T_MoveFloor;
+use crate::src::p_ceilng::T_MoveCeiling;
+use crate::src::p_plats::T_PlatRaise;
+use crate::src::p_lights::{T_FireFlicker, T_LightFlash, T_StrobeFlash, T_Glow};
 use crate::src::game::{GameState};
-/// Thinker list: `g.p_tick.thinkers` holds the thinkers in insertion order (the same order the
-/// original intrusive circular list had). A null entry is a slot freed during `P_RunThinkers`;
-/// those are skipped by every walk and compacted away at the end of the run.
+/// Size of the C `thinker_t` header (prev, next, function). The specials no longer embed it, but their
+/// zone "shadow" blocks keep the C block size so zone fragmentation (which the oracle's frame hashes are
+/// sensitive to via uninitialised texture memory) stays identical. Goes away with the zone allocator.
+pub const THINKER_HDR: usize = 24;
+
+/// One entry of the thinker list. Specials own their data; mobjs are still zone memory.
+pub enum Thinker {
+    /// Slot freed during `P_RunThinkers` (compacted away at the end of the run).
+    None,
+    Mobj(*mut mobj_t),
+    Door(Box<vldoor_t>),
+    Floor(Box<floormove_t>),
+    Ceiling(Box<ceiling_t>),
+    Plat(Box<plat_t>),
+    FireFlicker(Box<fireflicker_t>),
+    LightFlash(Box<lightflash_t>),
+    Strobe(Box<strobe_t>),
+    Glow(Box<glow_t>),
+}
+#[derive(Copy, Clone, PartialEq, Eq)]
+pub enum Sched {
+    Active,
+    /// In the list but not run (paused ceilings/plats; C: `function == NULL`).
+    Stasis,
+    /// Marked by `P_RemoveSpecial`; freed when `P_RunThinkers` reaches it (C: `function == -1`).
+    Removed,
+}
+pub struct ThinkerSlot {
+    pub kind: Thinker,
+    pub sched: Sched,
+    /// Zone "shadow" block of the special (see `THINKER_HDR`); null for mobjs.
+    pub zone: *mut ::core::ffi::c_void,
+}
+impl Thinker {
+    fn special_addr(&self) -> *const ::core::ffi::c_void {
+        match self {
+            Thinker::None | Thinker::Mobj(_) => ::core::ptr::null(),
+            Thinker::Door(b) => &**b as *const vldoor_t as *const ::core::ffi::c_void,
+            Thinker::Floor(b) => &**b as *const floormove_t as *const ::core::ffi::c_void,
+            Thinker::Ceiling(b) => &**b as *const ceiling_t as *const ::core::ffi::c_void,
+            Thinker::Plat(b) => &**b as *const plat_t as *const ::core::ffi::c_void,
+            Thinker::FireFlicker(b) => &**b as *const fireflicker_t as *const ::core::ffi::c_void,
+            Thinker::LightFlash(b) => &**b as *const lightflash_t as *const ::core::ffi::c_void,
+            Thinker::Strobe(b) => &**b as *const strobe_t as *const ::core::ffi::c_void,
+            Thinker::Glow(b) => &**b as *const glow_t as *const ::core::ffi::c_void,
+        }
+    }
+}
+/// Special types that live in the thinker list.
+pub trait Special: Sized {
+    fn wrap(b: Box<Self>) -> Thinker;
+}
+macro_rules! special {
+    ($t:ty, $v:ident) => {
+        impl Special for $t {
+            fn wrap(b: Box<Self>) -> Thinker {
+                Thinker::$v(b)
+            }
+        }
+    };
+}
+special!(vldoor_t, Door);
+special!(floormove_t, Floor);
+special!(ceiling_t, Ceiling);
+special!(plat_t, Plat);
+special!(fireflicker_t, FireFlicker);
+special!(lightflash_t, LightFlash);
+special!(strobe_t, Strobe);
+special!(glow_t, Glow);
+
 #[no_mangle]
 pub unsafe extern "C" fn P_InitThinkers(g: &mut GameState) {
     g.p_tick.thinkers.clear();
 }
+/// Adds a mobj (its embedded `thinker_t` is the first field).
 #[no_mangle]
 pub unsafe extern "C" fn P_AddThinker(g: &mut GameState, mut thinker: *mut thinker_t) {
-    g.p_tick.thinkers.push(thinker);
+    g.p_tick.thinkers.push(ThinkerSlot {
+        kind: Thinker::Mobj(thinker as *mut mobj_t),
+        sched: Sched::Active,
+        zone: ::core::ptr::null_mut(),
+    });
+}
+/// Adds a zero-initialised special (the caller fills in the fields) at the end of the thinker list and
+/// returns a pointer to its heap data, which stays valid until `P_RunThinkers` frees it after
+/// `P_RemoveSpecial`.
+pub unsafe fn P_AddSpecial<T: Special>(g: &mut GameState, tag: ::core::ffi::c_int) -> *mut T {
+    let zone = Z_Malloc(
+        g,
+        (::core::mem::size_of::<T>() + THINKER_HDR) as ::core::ffi::c_int,
+        tag,
+        ::core::ptr::null_mut(),
+    );
+    let mut b: Box<T> = Box::new(::core::mem::zeroed());
+    let p: *mut T = &mut *b;
+    g.p_tick.thinkers.push(ThinkerSlot { kind: T::wrap(b), sched: Sched::Active, zone });
+    p
+}
+/// Marks a special for removal (it is freed when `P_RunThinkers` reaches it, never run again).
+pub unsafe fn P_RemoveSpecial(g: &mut GameState, p: *const ::core::ffi::c_void) {
+    if let Some(slot) = g.p_tick.special_slot(p) {
+        slot.sched = Sched::Removed;
+    }
+}
+/// Pauses (`true`) or resumes (`false`) a special without removing it.
+pub unsafe fn P_SetStasis(g: &mut GameState, p: *const ::core::ffi::c_void, stasis: bool) {
+    if let Some(slot) = g.p_tick.special_slot(p) {
+        slot.sched = if stasis { Sched::Stasis } else { Sched::Active };
+    }
+}
+#[derive(Copy, Clone, PartialEq, Eq)]
+pub enum SpecialKind {
+    Door,
+    Floor,
+    Ceiling,
+    Plat,
+    Other,
+}
+/// Kind and schedule state of the special `p` points to (C: the thinker's function pointer).
+pub unsafe fn P_SpecialKind(g: &mut GameState, p: *const ::core::ffi::c_void) -> (SpecialKind, Sched) {
+    match g.p_tick.special_slot(p) {
+        Some(s) => (
+            match s.kind {
+                Thinker::Door(_) => SpecialKind::Door,
+                Thinker::Floor(_) => SpecialKind::Floor,
+                Thinker::Ceiling(_) => SpecialKind::Ceiling,
+                Thinker::Plat(_) => SpecialKind::Plat,
+                _ => SpecialKind::Other,
+            },
+            s.sched,
+        ),
+        None => (SpecialKind::Other, Sched::Removed),
+    }
+}
+pub unsafe fn P_IsStasis(g: &mut GameState, p: *const ::core::ffi::c_void) -> bool {
+    g.p_tick.special_slot(p).map_or(false, |s| s.sched == Sched::Stasis)
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_RemoveThinker(mut thinker: *mut thinker_t) {
@@ -26,31 +157,73 @@ pub unsafe extern "C" fn P_AllocateThinker(mut thinker: *mut thinker_t) {}
 #[no_mangle]
 pub unsafe extern "C" fn P_RunThinkers(g: &mut GameState) {
     // Thinkers added while running are appended and run in the same pass (as in the linked list).
+    enum Run {
+        Skip,
+        Free,
+        Mobj(*mut mobj_t),
+        Door(*mut vldoor_t),
+        Floor(*mut floormove_t),
+        Ceiling(*mut ceiling_t),
+        Plat(*mut plat_t),
+        FireFlicker(*mut fireflicker_t),
+        LightFlash(*mut lightflash_t),
+        Strobe(*mut strobe_t),
+        Glow(*mut glow_t),
+    }
     let mut i: usize = 0;
     while i < g.p_tick.thinkers.len() {
-        let currentthinker: *mut thinker_t = g.p_tick.thinkers[i];
-        if currentthinker.is_null() {
-            i += 1;
-            continue;
-        }
-        if (*currentthinker).function.acv
-            == ::core::mem::transmute::<isize, actionf_v>(
-                -(1 as ::core::ffi::c_int) as isize,
-            )
-        {
-            g.p_tick.thinkers[i] = ::core::ptr::null_mut();
-            Z_Free(g, currentthinker as *mut ::core::ffi::c_void);
-        } else if (*currentthinker).function.acp1.is_some() {
-            (*currentthinker)
-                .function
-                .acp1
-                .expect("non-null function pointer")(g, 
-                currentthinker as *mut ::core::ffi::c_void
-            );
+        let slot = &mut g.p_tick.thinkers[i];
+        let run = match &mut slot.kind {
+            Thinker::None => Run::Skip,
+            Thinker::Mobj(m) => Run::Mobj(*m),
+            _ if slot.sched == Sched::Removed => Run::Free,
+            _ if slot.sched == Sched::Stasis => Run::Skip,
+            Thinker::Door(b) => Run::Door(&mut **b),
+            Thinker::Floor(b) => Run::Floor(&mut **b),
+            Thinker::Ceiling(b) => Run::Ceiling(&mut **b),
+            Thinker::Plat(b) => Run::Plat(&mut **b),
+            Thinker::FireFlicker(b) => Run::FireFlicker(&mut **b),
+            Thinker::LightFlash(b) => Run::LightFlash(&mut **b),
+            Thinker::Strobe(b) => Run::Strobe(&mut **b),
+            Thinker::Glow(b) => Run::Glow(&mut **b),
+        };
+        match run {
+            Run::Skip => {}
+            Run::Free => {
+                let zone = slot.zone;
+                slot.kind = Thinker::None;
+                Z_Free(g, zone);
+            }
+            Run::Mobj(m) => {
+                let currentthinker = m as *mut thinker_t;
+                if (*currentthinker).function.acv
+                    == ::core::mem::transmute::<isize, actionf_v>(
+                        -(1 as ::core::ffi::c_int) as isize,
+                    )
+                {
+                    g.p_tick.thinkers[i].kind = Thinker::None;
+                    Z_Free(g, currentthinker as *mut ::core::ffi::c_void);
+                } else if (*currentthinker).function.acp1.is_some() {
+                    (*currentthinker)
+                        .function
+                        .acp1
+                        .expect("non-null function pointer")(g, 
+                        currentthinker as *mut ::core::ffi::c_void
+                    );
+                }
+            }
+            Run::Door(p) => T_VerticalDoor(g, p),
+            Run::Floor(p) => T_MoveFloor(g, p),
+            Run::Ceiling(p) => T_MoveCeiling(g, p),
+            Run::Plat(p) => T_PlatRaise(g, p),
+            Run::FireFlicker(p) => T_FireFlicker(g, p),
+            Run::LightFlash(p) => T_LightFlash(g, p),
+            Run::Strobe(p) => T_StrobeFlash(g, p),
+            Run::Glow(p) => T_Glow(g, p),
         }
         i += 1;
     }
-    g.p_tick.thinkers.retain(|t| !t.is_null());
+    g.p_tick.thinkers.retain(|t| !matches!(t.kind, Thinker::None));
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_Ticker(g: &mut GameState) {
@@ -80,9 +253,19 @@ pub unsafe extern "C" fn P_Ticker(g: &mut GameState) {
 
 pub struct PTickState {
     pub leveltime: ::core::ffi::c_int,
-    pub thinkers: Vec<*mut thinker_t>,
+    pub thinkers: Vec<ThinkerSlot>,
 }
 impl PTickState {
+    /// The mobj's `thinker_t` at list index `i`, or null for freed slots and specials.
+    pub fn thinker_ptr(&self, i: usize) -> *mut thinker_t {
+        match self.thinkers[i].kind {
+            Thinker::Mobj(m) => m as *mut thinker_t,
+            _ => ::core::ptr::null_mut(),
+        }
+    }
+    fn special_slot(&mut self, p: *const ::core::ffi::c_void) -> Option<&mut ThinkerSlot> {
+        self.thinkers.iter_mut().find(|s| s.kind.special_addr() == p)
+    }
     pub const fn new() -> Self {
         Self {
             leveltime: 0,

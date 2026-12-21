@@ -400,7 +400,7 @@ pub unsafe extern "C" fn A_KeenDie(g: &mut GameState, mut mo: *mut mobj_t) {
     A_Fall(g, mo);
     let mut ti_th: usize = 0;
     while ti_th < g.p_tick.thinkers.len() {
-        th = g.p_tick.thinkers[ti_th];
+        th = g.p_tick.thinker_ptr(ti_th);
         ti_th += 1;
         if th.is_null() {
             continue;
@@ -1174,7 +1174,7 @@ pub unsafe extern "C" fn A_PainShootSkull(g: &mut GameState, mut actor: *mut mob
     count = 0 as ::core::ffi::c_int;
     let mut ti_currentthinker: usize = 0;
     while ti_currentthinker < g.p_tick.thinkers.len() {
-        currentthinker = g.p_tick.thinkers[ti_currentthinker];
+        currentthinker = g.p_tick.thinker_ptr(ti_currentthinker);
         ti_currentthinker += 1;
         if currentthinker.is_null() {
             continue;
@@ -1371,7 +1371,7 @@ pub unsafe extern "C" fn A_BossDeath(g: &mut GameState, mut mo: *mut mobj_t) {
     }
     let mut ti_th: usize = 0;
     while ti_th < g.p_tick.thinkers.len() {
-        th = g.p_tick.thinkers[ti_th];
+        th = g.p_tick.thinker_ptr(ti_th);
         ti_th += 1;
         if th.is_null() {
             continue;
@@ -1486,7 +1486,7 @@ pub unsafe extern "C" fn A_BrainAwake(g: &mut GameState, mut mo: *mut mobj_t) {
     g.p_enemy.braintargeton = 0 as ::core::ffi::c_int;
     let mut ti_thinker: usize = 0;
     while ti_thinker < g.p_tick.thinkers.len() {
-        thinker = g.p_tick.thinkers[ti_thinker];
+        thinker = g.p_tick.thinker_ptr(ti_thinker);
         ti_thinker += 1;
         if thinker.is_null() {
             continue;

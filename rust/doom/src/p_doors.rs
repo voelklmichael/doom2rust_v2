@@ -1,10 +1,8 @@
 use crate::types::*;
 use crate::src::p_floor::{T_MovePlane};
-use crate::src::p_plats::{T_PlatRaise};
 use crate::src::p_spec::{P_FindLowestCeilingSurrounding, P_FindSectorFromLineTag};
-use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
+use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SpecialKind, SpecialKind, Sched};
 use crate::src::s_sound::{S_StartSound};
-use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor_t) {
@@ -68,7 +66,7 @@ pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor
                 match (*door).type_0 as ::core::ffi::c_uint {
                     5 | 7 => {
                         (*(*door).sector).specialdata = NULL;
-                        P_RemoveThinker(&raw mut (*door).thinker);
+                        P_RemoveSpecial(g, door as *const ::core::ffi::c_void);
                         S_StartSound(g, 
                             &raw mut (*(*door).sector).soundorg as *mut ::core::ffi::c_void,
                             sfx_bdcls as ::core::ffi::c_int,
@@ -76,7 +74,7 @@ pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor
                     }
                     0 | 2 => {
                         (*(*door).sector).specialdata = NULL;
-                        P_RemoveThinker(&raw mut (*door).thinker);
+                        P_RemoveSpecial(g, door as *const ::core::ffi::c_void);
                     }
                     1 => {
                         (*door).direction = 0 as ::core::ffi::c_int;
@@ -116,7 +114,7 @@ pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor
                     }
                     1 | 6 | 3 => {
                         (*(*door).sector).specialdata = NULL;
-                        P_RemoveThinker(&raw mut (*door).thinker);
+                        P_RemoveSpecial(g, door as *const ::core::ffi::c_void);
                     }
                     _ => {}
                 }
@@ -198,19 +196,8 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
-        door = Z_Malloc(g, 
-            ::core::mem::size_of::<vldoor_t>() as ::core::ffi::c_int,
-            PU_LEVSPEC as ::core::ffi::c_int,
-            ::core::ptr::null_mut::<::core::ffi::c_void>(),
-        ) as *mut vldoor_t;
-        P_AddThinker(g, &raw mut (*door).thinker);
+        door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
         (*sec).specialdata = door as *mut ::core::ffi::c_void;
-        (*door).thinker.function.acp1 = ::core::mem::transmute::<
-            Option<unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()>,
-            actionf_p1,
-        >(Some(
-            T_VerticalDoor as unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> (),
-        ));
         (*door).sector = sec;
         (*door).type_0 = type_0;
         (*door).topwait = VDOORWAIT;
@@ -326,35 +313,37 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
         door = (*sec).specialdata as *mut vldoor_t;
         match (*line).special as ::core::ffi::c_int {
             1 | 26 | 27 | 28 | 117 => {
-                if (*door).direction == -(1 as ::core::ffi::c_int) {
-                    (*door).direction = 1 as ::core::ffi::c_int;
+                // `specialdata` may be any kind of special (vanilla reads/writes it as a door).
+                // The word vanilla reads as `door->direction` (C offset 48) is `direction` of a door,
+                // `count` of a plat and `speed` of a ceiling; for a floor it is padding bytes.
+                let (kind, sched) = P_SpecialKind(g, door as *const ::core::ffi::c_void);
+                let dir: ::core::ffi::c_int = match kind {
+                    SpecialKind::Door => (*door).direction,
+                    SpecialKind::Plat => (*(door as *mut plat_t)).count,
+                    SpecialKind::Ceiling => (*(door as *mut ceiling_t)).speed,
+                    _ => 0,
+                };
+                let set_dir = |v: ::core::ffi::c_int| match kind {
+                    SpecialKind::Door => (*door).direction = v,
+                    SpecialKind::Plat => (*(door as *mut plat_t)).count = v,
+                    SpecialKind::Ceiling => (*(door as *mut ceiling_t)).speed = v,
+                    SpecialKind::Floor => (*(door as *mut floormove_t)).texture = v as ::core::ffi::c_short,
+                    SpecialKind::Other => {}
+                };
+                if dir == -(1 as ::core::ffi::c_int) {
+                    set_dir(1);
                 } else {
                     if (*thing).player.is_null() {
                         return;
                     }
-                    if (*door).thinker.function.acp1
-                        == ::core::mem::transmute::<
-                            Option<unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()>,
-                            actionf_p1,
-                        >(Some(
-                            T_VerticalDoor as unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> (),
-                        ))
-                    {
+                    if kind == SpecialKind::Door {
                         (*door).direction = -(1 as ::core::ffi::c_int);
-                    } else if (*door).thinker.function.acp1
-                        == ::core::mem::transmute::<
-                            Option<unsafe extern "C" fn(&mut GameState, *mut plat_t) -> ()>,
-                            actionf_p1,
-                        >(Some(
-                            T_PlatRaise as unsafe extern "C" fn(&mut GameState, *mut plat_t) -> (),
-                        ))
-                    {
-                        let mut plat: *mut plat_t = ::core::ptr::null_mut::<plat_t>();
-                        plat = door as *mut plat_t;
+                    } else if kind == SpecialKind::Plat && sched != Sched::Stasis {
+                        let plat = door as *mut plat_t;
                         (*plat).wait = -(1 as ::core::ffi::c_int);
                     } else {
                         ::std::eprint!("EV_VerticalDoor: Tried to close something that wasn't a door.\n");
-                        (*door).direction = -(1 as ::core::ffi::c_int);
+                        set_dir(-(1 as ::core::ffi::c_int));
                     }
                 }
                 return;
@@ -382,17 +371,8 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
             );
         }
     }
-    door = Z_Malloc(g, 
-        ::core::mem::size_of::<vldoor_t>() as ::core::ffi::c_int,
-        PU_LEVSPEC as ::core::ffi::c_int,
-        ::core::ptr::null_mut::<::core::ffi::c_void>(),
-    ) as *mut vldoor_t;
-    P_AddThinker(g, &raw mut (*door).thinker);
+    door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
     (*sec).specialdata = door as *mut ::core::ffi::c_void;
-    (*door).thinker.function.acp1 =
-        ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()>, actionf_p1>(
-            Some(T_VerticalDoor as unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()),
-        );
     (*door).sector = sec;
     (*door).direction = 1 as ::core::ffi::c_int;
     (*door).speed = (FRACUNIT * 2 as ::core::ffi::c_int) as fixed_t;
@@ -424,18 +404,9 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
 #[no_mangle]
 pub unsafe extern "C" fn P_SpawnDoorCloseIn30(g: &mut GameState, mut sec: *mut sector_t) {
     let mut door: *mut vldoor_t = ::core::ptr::null_mut::<vldoor_t>();
-    door = Z_Malloc(g, 
-        ::core::mem::size_of::<vldoor_t>() as ::core::ffi::c_int,
-        PU_LEVSPEC as ::core::ffi::c_int,
-        ::core::ptr::null_mut::<::core::ffi::c_void>(),
-    ) as *mut vldoor_t;
-    P_AddThinker(g, &raw mut (*door).thinker);
+    door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
     (*sec).specialdata = door as *mut ::core::ffi::c_void;
     (*sec).special = 0 as ::core::ffi::c_short;
-    (*door).thinker.function.acp1 =
-        ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()>, actionf_p1>(
-            Some(T_VerticalDoor as unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()),
-        );
     (*door).sector = sec;
     (*door).direction = 0 as ::core::ffi::c_int;
     (*door).type_0 = vld_normal;
@@ -448,18 +419,9 @@ pub unsafe extern "C" fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState,
     mut secnum: ::core::ffi::c_int,
 ) {
     let mut door: *mut vldoor_t = ::core::ptr::null_mut::<vldoor_t>();
-    door = Z_Malloc(g, 
-        ::core::mem::size_of::<vldoor_t>() as ::core::ffi::c_int,
-        PU_LEVSPEC as ::core::ffi::c_int,
-        ::core::ptr::null_mut::<::core::ffi::c_void>(),
-    ) as *mut vldoor_t;
-    P_AddThinker(g, &raw mut (*door).thinker);
+    door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
     (*sec).specialdata = door as *mut ::core::ffi::c_void;
     (*sec).special = 0 as ::core::ffi::c_short;
-    (*door).thinker.function.acp1 =
-        ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()>, actionf_p1>(
-            Some(T_VerticalDoor as unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()),
-        );
     (*door).sector = sec;
     (*door).direction = 2 as ::core::ffi::c_int;
     (*door).type_0 = vld_raiseIn5Mins;

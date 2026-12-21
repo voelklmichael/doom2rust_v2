@@ -25,7 +25,7 @@ pub unsafe extern "C" fn Oracle_StateHash(g: &mut GameState) -> uint64_t {
     let mut t: *mut thinker_t = ::core::ptr::null_mut();
     let mut ti_t: usize = 0;
     while ti_t < g.p_tick.thinkers.len() {
-        t = g.p_tick.thinkers[ti_t];
+        t = g.p_tick.thinker_ptr(ti_t);
         ti_t += 1;
         if t.is_null() {
             continue;

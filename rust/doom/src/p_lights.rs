@@ -1,8 +1,7 @@
 use crate::types::*;
 use crate::src::m_random::{P_Random};
 use crate::src::p_spec::{P_FindMinSurroundingLight, P_FindSectorFromLineTag, getNextSector};
-use crate::src::p_tick::{P_AddThinker};
-use crate::src::z_zone::{Z_Malloc};
+use crate::src::p_tick::{P_AddSpecial};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn T_FireFlicker(g: &mut GameState, mut flick: *mut fireflicker_t) {
@@ -23,18 +22,7 @@ pub unsafe extern "C" fn T_FireFlicker(g: &mut GameState, mut flick: *mut firefl
 pub unsafe extern "C" fn P_SpawnFireFlicker(g: &mut GameState, mut sector: *mut sector_t) {
     let mut flick: *mut fireflicker_t = ::core::ptr::null_mut::<fireflicker_t>();
     (*sector).special = 0 as ::core::ffi::c_short;
-    flick = Z_Malloc(g, 
-        ::core::mem::size_of::<fireflicker_t>() as ::core::ffi::c_int,
-        PU_LEVSPEC as ::core::ffi::c_int,
-        ::core::ptr::null_mut::<::core::ffi::c_void>(),
-    ) as *mut fireflicker_t;
-    P_AddThinker(g, &raw mut (*flick).thinker);
-    (*flick).thinker.function.acp1 = ::core::mem::transmute::<
-        Option<unsafe extern "C" fn(&mut GameState, *mut fireflicker_t) -> ()>,
-        actionf_p1,
-    >(Some(
-        T_FireFlicker as unsafe extern "C" fn(&mut GameState, *mut fireflicker_t) -> (),
-    ));
+    flick = P_AddSpecial::<fireflicker_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
     (*flick).sector = sector;
     (*flick).maxlight = (*sector).lightlevel as ::core::ffi::c_int;
     (*flick).minlight =
@@ -60,18 +48,7 @@ pub unsafe extern "C" fn T_LightFlash(g: &mut GameState, mut flash: *mut lightfl
 pub unsafe extern "C" fn P_SpawnLightFlash(g: &mut GameState, mut sector: *mut sector_t) {
     let mut flash: *mut lightflash_t = ::core::ptr::null_mut::<lightflash_t>();
     (*sector).special = 0 as ::core::ffi::c_short;
-    flash = Z_Malloc(g, 
-        ::core::mem::size_of::<lightflash_t>() as ::core::ffi::c_int,
-        PU_LEVSPEC as ::core::ffi::c_int,
-        ::core::ptr::null_mut::<::core::ffi::c_void>(),
-    ) as *mut lightflash_t;
-    P_AddThinker(g, &raw mut (*flash).thinker);
-    (*flash).thinker.function.acp1 = ::core::mem::transmute::<
-        Option<unsafe extern "C" fn(&mut GameState, *mut lightflash_t) -> ()>,
-        actionf_p1,
-    >(Some(
-        T_LightFlash as unsafe extern "C" fn(&mut GameState, *mut lightflash_t) -> (),
-    ));
+    flash = P_AddSpecial::<lightflash_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
     (*flash).sector = sector;
     (*flash).maxlight = (*sector).lightlevel as ::core::ffi::c_int;
     (*flash).minlight =
@@ -101,19 +78,10 @@ pub unsafe extern "C" fn P_SpawnStrobeFlash(g: &mut GameState,
     mut inSync: ::core::ffi::c_int,
 ) {
     let mut flash: *mut strobe_t = ::core::ptr::null_mut::<strobe_t>();
-    flash = Z_Malloc(g, 
-        ::core::mem::size_of::<strobe_t>() as ::core::ffi::c_int,
-        PU_LEVSPEC as ::core::ffi::c_int,
-        ::core::ptr::null_mut::<::core::ffi::c_void>(),
-    ) as *mut strobe_t;
-    P_AddThinker(g, &raw mut (*flash).thinker);
+    flash = P_AddSpecial::<strobe_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
     (*flash).sector = sector;
     (*flash).darktime = fastOrSlow;
     (*flash).brighttime = STROBEBRIGHT;
-    (*flash).thinker.function.acp1 =
-        ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut strobe_t) -> ()>, actionf_p1>(
-            Some(T_StrobeFlash as unsafe extern "C" fn(&mut GameState, *mut strobe_t) -> ()),
-        );
     (*flash).maxlight = (*sector).lightlevel as ::core::ffi::c_int;
     (*flash).minlight =
         P_FindMinSurroundingLight(sector, (*sector).lightlevel as ::core::ffi::c_int);
@@ -233,19 +201,10 @@ pub unsafe extern "C" fn T_Glow(g: &mut GameState, mut gl: *mut glow_t) {
 #[no_mangle]
 pub unsafe extern "C" fn P_SpawnGlowingLight(g: &mut GameState, mut sector: *mut sector_t) {
     let mut gl: *mut glow_t = ::core::ptr::null_mut::<glow_t>();
-    gl = Z_Malloc(g, 
-        ::core::mem::size_of::<glow_t>() as ::core::ffi::c_int,
-        PU_LEVSPEC as ::core::ffi::c_int,
-        ::core::ptr::null_mut::<::core::ffi::c_void>(),
-    ) as *mut glow_t;
-    P_AddThinker(g.alias(), &raw mut (*gl).thinker);
+    gl = P_AddSpecial::<glow_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
     (*gl).sector = sector;
     (*gl).minlight = P_FindMinSurroundingLight(sector, (*sector).lightlevel as ::core::ffi::c_int);
     (*gl).maxlight = (*sector).lightlevel as ::core::ffi::c_int;
-    (*gl).thinker.function.acp1 = ::core::mem::transmute::<
-        Option<unsafe extern "C" fn(&mut GameState, *mut glow_t) -> ()>,
-        actionf_p1,
-    >(Some(T_Glow as unsafe extern "C" fn(&mut GameState, *mut glow_t) -> ()));
     (*gl).direction = -(1 as ::core::ffi::c_int);
     (*sector).special = 0 as ::core::ffi::c_short;
 }
