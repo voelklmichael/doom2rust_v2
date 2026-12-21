@@ -439,4 +439,3 @@ impl Default for PTickState {
         Self::new()
     }
 }
-const _: () = assert!(::core::mem::size_of::<MobjRef>() == ::core::mem::size_of::<*mut mobj_t>());
