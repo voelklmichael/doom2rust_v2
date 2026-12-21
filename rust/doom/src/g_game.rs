@@ -781,9 +781,9 @@ pub unsafe extern "C" fn G_CheckSpot(g: &mut GameState,
         return false_0 as boolean;
     }
     if g.g_game.bodyqueslot >= BODYQUESIZE {
-        P_RemoveMobj(g.alias(), g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize]);
+        P_RemoveMobj(g.alias(), g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize].ptr(&g.p_tick));
     }
-    g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize] = g.g_game.players[playernum as usize].mo.ptr(&g.p_tick);
+    g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize] = g.g_game.players[playernum as usize].mo;
     g.g_game.bodyqueslot += 1;
     ss = R_PointInSubsector(g, x, y);
     let mut xa: fixed_t = 0;
@@ -1702,7 +1702,7 @@ pub struct GGameState {
     pub joybuttons: *mut boolean,
     pub savegameslot: ::core::ffi::c_int,
     pub savedescription: String,
-    pub bodyque: [*mut mobj_t; 32],
+    pub bodyque: [MobjRef; 32],
     pub bodyqueslot: ::core::ffi::c_int,
     pub vanilla_savegame_limit: ::core::ffi::c_int,
     pub vanilla_demo_limit: ::core::ffi::c_int,
@@ -1893,7 +1893,7 @@ impl GGameState {
             joybuttons: ::core::ptr::null::<boolean>() as *mut boolean,
             savegameslot: 0,
             savedescription: String::new(),
-            bodyque: [::core::ptr::null::<mobj_t>() as *mut mobj_t; 32],
+            bodyque: [MobjRef::NONE; 32],
             bodyqueslot: 0,
             vanilla_savegame_limit: 1 as ::core::ffi::c_int,
             vanilla_demo_limit: 1 as ::core::ffi::c_int,
