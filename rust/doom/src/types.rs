@@ -2038,34 +2038,6 @@ pub const MAX_JOY_BUTTONS: ::core::ffi::c_int = 20 as ::core::ffi::c_int;
 pub const BODYQUESIZE: ::core::ffi::c_int = 32 as ::core::ffi::c_int;
 pub const DEMOMARKER: ::core::ffi::c_int = 0x80 as ::core::ffi::c_int;
 pub const MAX_MOUSE_BUTTONS: ::core::ffi::c_int = 8 as ::core::ffi::c_int;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct hu_textline_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub f: *mut *mut patch_t,
-    pub sc: ::core::ffi::c_int,
-    pub l: [::core::ffi::c_char; 81],
-    pub len: ::core::ffi::c_int,
-    pub needsupdate: ::core::ffi::c_int,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct hu_stext_t {
-    pub l: [hu_textline_t; 4],
-    pub h: ::core::ffi::c_int,
-    pub cl: ::core::ffi::c_int,
-    pub on: *mut boolean,
-    pub laston: boolean,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct hu_itext_t {
-    pub l: hu_textline_t,
-    pub lm: ::core::ffi::c_int,
-    pub on: *mut boolean,
-    pub laston: boolean,
-}
 pub const HU_MAXLINELENGTH: ::core::ffi::c_int = 80 as ::core::ffi::c_int;
 pub const KEY_LALT: ::core::ffi::c_int = KEY_RALT;
 pub const HU_BROADCAST: ::core::ffi::c_int = 5 as ::core::ffi::c_int;
