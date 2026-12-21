@@ -21,17 +21,15 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 0,
                 1,
             );
-            if g.p_tick.plat(plat).type_0
+            if (g.p_tick.plat(plat).type_0
                 == raiseAndChange as i32 as u32
                 || g.p_tick.plat(plat).type_0
-                    == raiseToNearestAndChange as i32 as u32
-            {
-                if g.p_tick.leveltime & 7 == 0 {
+                    == raiseToNearestAndChange as i32 as u32)
+                && g.p_tick.leveltime & 7 == 0 {
                     S_StartSound(g, SoundOrigin::sector(g.p_tick.plat(plat).sector),
                         sfx_stnmov as i32,
                     );
                 }
-            }
             if res == crushed as i32 as u32
                 && !g.p_tick.plat(plat).crush
             {
@@ -103,15 +101,12 @@ pub fn EV_DoPlat(g: &mut GameState,
     let mut sec: SectorRef = SectorRef::NONE;
     secnum = -1;
     rtn = 0;
-    match type_0 {
-        0 => {
-            P_ActivateInStasis(g, line.get(&g.p_setup).tag as i32);
-        }
-        _ => {}
+    if type_0 == 0 {
+        P_ActivateInStasis(g, line.get(&g.p_setup).tag as i32);
     }
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
-        if !(secnum >= 0) {
+        if secnum < 0 {
             break;
         }
         sec = SectorRef(secnum as i64);
@@ -197,7 +192,7 @@ pub fn EV_DoPlat(g: &mut GameState,
         }
         P_AddActivePlat(g, plat);
     }
-    return rtn;
+    rtn
 }
 pub fn P_ActivateInStasis(g: &mut GameState, tag: i32) {
     let mut i: i32 = 0;
@@ -240,7 +235,7 @@ pub fn P_AddActivePlat(g: &mut GameState, plat: SpecialRef) {
         }
         i += 1;
     }
-    I_Error(g, &::std::format!("P_AddActivePlat: no more plats!"));
+    I_Error(g, "P_AddActivePlat: no more plats!");
 }
 pub fn P_RemoveActivePlat(g: &mut GameState, plat: SpecialRef) {
     let mut i: i32 = 0;
@@ -254,7 +249,7 @@ pub fn P_RemoveActivePlat(g: &mut GameState, plat: SpecialRef) {
         }
         i += 1;
     }
-    I_Error(g, &::std::format!("P_RemoveActivePlat: can't find plat!"));
+    I_Error(g, "P_RemoveActivePlat: can't find plat!");
 }
 
 pub struct PPlatsState {

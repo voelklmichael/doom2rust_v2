@@ -40,12 +40,10 @@ pub fn EV_Teleport(g: &mut GameState,
                 }
                 if !thinker.is_none() {
                     m = thinker;
-                    if !(g.p_tick.mobj(m).type_0
-                        != MT_TELEPORTMAN as i32 as u32)
+                    if g.p_tick.mobj(m).type_0 == MT_TELEPORTMAN as i32 as u32
                     {
                         sector = g.p_tick.mobj(m).subsector.get(&g.p_setup).sector;
-                        if !(sector.0
-                            != i as i64)
+                        if sector.0 == i as i64
                         {
                             oldx = g.p_tick.mobj(thing).x;
                             oldy = g.p_tick.mobj(thing).y;
@@ -86,5 +84,5 @@ pub fn EV_Teleport(g: &mut GameState,
         }
         i += 1;
     }
-    return 0;
+    0
 }

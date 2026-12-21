@@ -16,7 +16,7 @@ fn hash_screen(g: &mut GameState) -> u64 {
         h = h.wrapping_mul(1099511628211_u64);
         i += 1;
     }
-    return h;
+    h
 }
 pub fn DG_DrawFrame(g: &mut GameState) {
     g.doomgeneric_headless.s_frames = g.doomgeneric_headless.s_frames.wrapping_add(1);
@@ -35,7 +35,7 @@ pub fn DG_SleepMs(g: &mut GameState, ms: u32) {
     g.doomgeneric_headless.s_now_ms = g.doomgeneric_headless.s_now_ms.wrapping_add(ms);
 }
 pub fn DG_GetTicksMs(g: &mut GameState) -> u32 {
-    return g.doomgeneric_headless.s_now_ms;
+    g.doomgeneric_headless.s_now_ms
 }
 fn parse_key(name: &str) -> i32 {
     const NAMES: [(&str, i32); 28] = [
@@ -123,7 +123,7 @@ fn load_pending(g: &mut GameState) {
         };
         let dir_s = dir.as_deref().unwrap_or("");
         if k < 0 || (dir_s != "down" && dir_s != "up") {
-            ::std::eprint!("DG_INPUT: bad line: {}\n", String::from_utf8_lossy(&line_full[..line_full.iter().position(|&c| c == b'#').unwrap_or(line_full.len())]));
+            eprintln!("DG_INPUT: bad line: {}", String::from_utf8_lossy(&line_full[..line_full.iter().position(|&c| c == b'#').unwrap_or(line_full.len())]));
             ::std::process::exit(1);
         }
         g.doomgeneric_headless.s_pending_tic = tic;
@@ -194,8 +194,8 @@ fn main_0(g: &mut GameState, args: Vec<String>) -> i32 {
         dump_screen(g, ::std::path::Path::new(&dump));
     }
     let final_hash = hash_screen(g);
-    ::std::print!("tics={} frames={} hash={:016x}\n", g.d_loop.gametic, { g.doomgeneric_headless.s_frames }, final_hash);
-    return 0;
+    println!("tics={} frames={} hash={:016x}", g.d_loop.gametic, { g.doomgeneric_headless.s_frames }, final_hash);
+    0
 }
 pub fn main() {
     let args: Vec<String> = ::std::env::args().collect();

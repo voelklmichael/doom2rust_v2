@@ -156,7 +156,7 @@ pub fn getNextSector(g: &mut GameState,
     if line.get(&g.p_setup).frontsector == sec {
         return line.get(&g.p_setup).backsector;
     }
-    return line.get(&g.p_setup).frontsector;
+    line.get(&g.p_setup).frontsector
 }
 pub fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
     let mut i: i32 = 0;
@@ -167,14 +167,13 @@ pub fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
-        if !other.is_none() {
-            if other.get(&g.p_setup).floorheight < floor {
+        if !other.is_none()
+            && other.get(&g.p_setup).floorheight < floor {
                 floor = other.get(&g.p_setup).floorheight;
             }
-        }
         i += 1;
     }
-    return floor;
+    floor
 }
 pub fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
     let mut i: i32 = 0;
@@ -185,14 +184,13 @@ pub fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
-        if !other.is_none() {
-            if other.get(&g.p_setup).floorheight > floor {
+        if !other.is_none()
+            && other.get(&g.p_setup).floorheight > floor {
                 floor = other.get(&g.p_setup).floorheight;
             }
-        }
         i += 1;
     }
-    return floor;
+    floor
 }
 pub fn P_FindNextHighestFloor(g: &mut GameState, 
     sec: SectorRef,
@@ -210,18 +208,17 @@ pub fn P_FindNextHighestFloor(g: &mut GameState,
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
-        if !other.is_none() {
-            if other.get(&g.p_setup).floorheight > height {
+        if !other.is_none()
+            && other.get(&g.p_setup).floorheight > height {
                 if h == MAX_ADJOINING_SECTORS + 1 {
                     height = other.get(&g.p_setup).floorheight;
                 } else if h == MAX_ADJOINING_SECTORS + 2 {
-                    I_Error(g, &::std::format!("Sector with more than 22 adjoining sectors. Vanilla will crash here"));
+                    I_Error(g, "Sector with more than 22 adjoining sectors. Vanilla will crash here");
                 }
                 let fresh1 = h;
-                h = h + 1;
+                h += 1;
                 heightlist[fresh1 as usize] = other.get(&g.p_setup).floorheight;
             }
-        }
         i += 1;
     }
     if h == 0 {
@@ -235,7 +232,7 @@ pub fn P_FindNextHighestFloor(g: &mut GameState,
         }
         i += 1;
     }
-    return min;
+    min
 }
 pub fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
     let mut i: i32 = 0;
@@ -246,14 +243,13 @@ pub fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixe
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
-        if !other.is_none() {
-            if other.get(&g.p_setup).ceilingheight < height {
+        if !other.is_none()
+            && other.get(&g.p_setup).ceilingheight < height {
                 height = other.get(&g.p_setup).ceilingheight;
             }
-        }
         i += 1;
     }
-    return height;
+    height
 }
 pub fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
     let mut i: i32 = 0;
@@ -264,14 +260,13 @@ pub fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fix
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
-        if !other.is_none() {
-            if other.get(&g.p_setup).ceilingheight > height {
+        if !other.is_none()
+            && other.get(&g.p_setup).ceilingheight > height {
                 height = other.get(&g.p_setup).ceilingheight;
             }
-        }
         i += 1;
     }
-    return height;
+    height
 }
 pub fn P_FindSectorFromLineTag(g: &mut GameState, 
     line: LineRef,
@@ -287,7 +282,7 @@ pub fn P_FindSectorFromLineTag(g: &mut GameState,
         }
         i += 1;
     }
-    return -1;
+    -1
 }
 pub fn P_FindMinSurroundingLight(g: &mut GameState,
     sector: SectorRef,
@@ -302,14 +297,13 @@ pub fn P_FindMinSurroundingLight(g: &mut GameState,
     while i < sector.get(&g.p_setup).linecount {
         line = sector.line(&g.p_setup, (i) as usize);
         check = getNextSector(g, line, sector);
-        if !check.is_none() {
-            if (check.get(&g.p_setup).lightlevel as i32) < min {
+        if !check.is_none()
+            && (check.get(&g.p_setup).lightlevel as i32) < min {
                 min = check.get(&g.p_setup).lightlevel as i32;
             }
-        }
         i += 1;
     }
-    return min;
+    min
 }
 pub fn P_CrossSpecialLine(g: &mut GameState, 
     linenum: i32,
@@ -602,11 +596,8 @@ pub fn P_ShootSpecialLine(g: &mut GameState, thing: MobjRef, line: LineRef) {
     let mut ok: i32 = 0;
     if g.p_tick.mobj(thing).player.is_none() {
         ok = 0;
-        match line.get(&g.p_setup).special as i32 {
-            46 => {
-                ok = 1;
-            }
-            _ => {}
+        if line.get(&g.p_setup).special as i32 == 46 {
+            ok = 1;
         }
         if ok == 0 {
             return;
@@ -636,8 +627,8 @@ pub fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
     }
     match sector.get(&g.p_setup).special as i32 {
         5 => {
-            if player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] == 0 {
-                if g.p_tick.leveltime & 0x1f_i32 == 0 {
+            if player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] == 0
+                && g.p_tick.leveltime & 0x1f_i32 == 0 {
                     P_DamageMobj(g, 
                         player.get(&g.g_game).mo,
                         MobjRef::NONE,
@@ -645,11 +636,10 @@ pub fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
                         10,
                     );
                 }
-            }
         }
         7 => {
-            if player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] == 0 {
-                if g.p_tick.leveltime & 0x1f_i32 == 0 {
+            if player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] == 0
+                && g.p_tick.leveltime & 0x1f_i32 == 0 {
                     P_DamageMobj(g, 
                         player.get(&g.g_game).mo,
                         MobjRef::NONE,
@@ -657,13 +647,11 @@ pub fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
                         5,
                     );
                 }
-            }
         }
         16 | 4 => {
-            if player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] == 0
-                || P_Random(g) < 5
-            {
-                if g.p_tick.leveltime & 0x1f_i32 == 0 {
+            if (player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] == 0
+                || P_Random(g) < 5)
+                && g.p_tick.leveltime & 0x1f_i32 == 0 {
                     P_DamageMobj(g, 
                         player.get(&g.g_game).mo,
                         MobjRef::NONE,
@@ -671,7 +659,6 @@ pub fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
                         20,
                     );
                 }
-            }
         }
         9 => {
             player.get_mut(&mut g.g_game).secretcount += 1;
@@ -722,11 +709,8 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
     i = 0;
     while i < g.p_spec.numlinespecials as i32 {
         line = g.p_spec.linespeciallist[i as usize];
-        match line.get(&g.p_setup).special as i32 {
-            48 => {
-                { let __s = line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].textureoffset += FRACUNIT; }
-            }
-            _ => {}
+        if line.get(&g.p_setup).special as i32 == 48 {
+            { let __s = line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].textureoffset += FRACUNIT; }
         }
         i += 1;
     }
@@ -765,7 +749,7 @@ fn DonutOverrun(g: &mut GameState, _line: LineRef, _pillar_sector: SectorRef) ->
             M_StrToInt(&g.m_argv.args[(p + 1) as usize], &mut g.p_spec.tmp_s3_floorheight);
             M_StrToInt(&g.m_argv.args[(p + 2) as usize], &mut g.p_spec.tmp_s3_floorpic);
             if g.p_spec.tmp_s3_floorpic >= g.r_data.numflats {
-                ::std::eprint!("DonutOverrun: The second parameter for \"-donut\" switch should be greater than 0 and less than number of flats ({}). Using default value ({}) instead. \n", g.r_data.numflats, DONUT_FLOORPIC_DEFAULT);
+                eprintln!("DonutOverrun: The second parameter for \"-donut\" switch should be greater than 0 and less than number of flats ({}). Using default value ({}) instead. ", g.r_data.numflats, DONUT_FLOORPIC_DEFAULT);
                 g.p_spec.tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
             }
         }
@@ -786,7 +770,7 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
     rtn = 0;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
-        if !(secnum >= 0) {
+        if secnum < 0 {
             break;
         }
         s1 = SectorRef(secnum as i64);
@@ -796,7 +780,7 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
         rtn = 1;
         s2 = getNextSector(g, s1.line(&g.p_setup, 0), s1);
         if s2.is_none() {
-            ::std::eprint!("EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. \n");
+            eprintln!("EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. ");
             break;
         } else {
             i = 0;
@@ -806,7 +790,7 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
                     i += 1;
                 } else {
                     if s3.is_none() {
-                        ::std::eprint!("EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.\n");
+                        eprintln!("EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.");
                         (s3_floorheight, s3_floorpic) = DonutOverrun(g, line, s1);
                     } else {
                         s3_floorheight = s3.get(&g.p_setup).floorheight;
@@ -835,7 +819,7 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
             }
         }
     }
-    return rtn;
+    rtn
 }
 pub fn P_SpawnSpecials(g: &mut GameState) {
     let mut sector: SectorRef = SectorRef::NONE;
@@ -849,7 +833,7 @@ pub fn P_SpawnSpecials(g: &mut GameState) {
     sector = SectorRef(0);
     i = 0;
     while i < g.p_setup.numsectors {
-        if !(sector.get(&g.p_setup).special == 0) {
+        if sector.get(&g.p_setup).special != 0 {
             match sector.get(&g.p_setup).special as i32 {
                 1 => {
                     P_SpawnLightFlash(g, sector);
@@ -894,15 +878,12 @@ pub fn P_SpawnSpecials(g: &mut GameState) {
     g.p_spec.numlinespecials = 0_i16;
     i = 0;
     while i < g.p_setup.numlines {
-        match g.p_setup.lines[(i) as usize].special as i32 {
-            48 => {
-                if g.p_spec.numlinespecials as i32 >= MAXLINEANIMS {
-                    I_Error(g, &::std::format!("Too many scrolling wall linedefs! (Vanilla limit is 64)"));
-                }
-                g.p_spec.linespeciallist[g.p_spec.numlinespecials as usize] = LineRef(i as i64);
-                g.p_spec.numlinespecials += 1;
+        if g.p_setup.lines[(i) as usize].special as i32 == 48 {
+            if g.p_spec.numlinespecials as i32 >= MAXLINEANIMS {
+                I_Error(g, "Too many scrolling wall linedefs! (Vanilla limit is 64)");
             }
-            _ => {}
+            g.p_spec.linespeciallist[g.p_spec.numlinespecials as usize] = LineRef(i as i64);
+            g.p_spec.numlinespecials += 1;
         }
         i += 1;
     }

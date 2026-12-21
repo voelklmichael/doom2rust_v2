@@ -43,7 +43,7 @@ fn check_directory_has_iwad(dir: &str, iwadname: &str) -> Option<String> {
         return Some(dir.to_string());
     }
     let filename = if dir == "." { iwadname.to_string() } else { ::std::format!("{}/{}", dir, iwadname) };
-    ::std::print!("Trying IWAD file:{}\n", filename);
+    println!("Trying IWAD file:{}", filename);
     if file_exists(&filename) { Some(filename) } else { None }
 }
 fn search_directory_for_iwad(dir: &str, mask: i32, mission: &mut GameMission_t) -> Option<String> {
@@ -97,7 +97,7 @@ pub fn D_FindIWAD(g: &mut GameState, mask: i32, mission: &mut GameMission_t) -> 
         *mission = identify_iwad_by_name(&result, mask);
         Some(result)
     } else {
-        ::std::print!("-iwad not specified, trying a few iwad names\n");
+        println!("-iwad not specified, trying a few iwad names");
         for dir in IWAD_DIRS {
             if let Some(r) = search_directory_for_iwad(dir, mask, mission) {
                 return Some(r);

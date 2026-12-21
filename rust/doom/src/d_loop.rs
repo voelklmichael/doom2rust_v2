@@ -5,7 +5,7 @@ use crate::src::i_timer::{I_GetTime, I_GetTimeMS, I_Sleep};
 use crate::src::i_video::{I_StartTic};
 use crate::src::game::{GameState};
 pub fn D_GetMakeTic(g: &mut GameState) -> i32 {
-    return g.d_loop.maketic;
+    g.d_loop.maketic
 }
 fn GetAdjustedTime(g: &mut GameState) -> i32 {
     let mut time_ms: i32 = 0;
@@ -13,7 +13,7 @@ fn GetAdjustedTime(g: &mut GameState) -> i32 {
     if g.d_loop.new_sync {
         time_ms += g.d_loop.offsetms / FRACUNIT;
     }
-    return time_ms * TICRATE / 1000;
+    time_ms * TICRATE / 1000
 }
 fn BuildNewTic(g: &mut GameState) -> bool {
     let mut gameticdiv: i32 = 0;
@@ -52,7 +52,7 @@ fn BuildNewTic(g: &mut GameState) -> bool {
     g.d_loop.ticdata[(g.d_loop.maketic % BACKUPTICS) as usize].cmds[g.d_loop.localplayer as usize] = cmd;
     g.d_loop.ticdata[(g.d_loop.maketic % BACKUPTICS) as usize].ingame[g.d_loop.localplayer as usize] = true;
     g.d_loop.maketic += 1;
-    return true;
+    true
 }
 pub fn NetUpdate(g: &mut GameState) {
     let mut nowtime: i32 = 0;
@@ -102,13 +102,13 @@ pub fn D_InitNetGame(g: &mut GameState, connect_data: &mut net_connect_data_t) -
         true,
     );
     g.d_loop.player_class = connect_data.player_class;
-    return result;
+    result
 }
 pub fn D_QuitNetGame(_g: &mut GameState) {}
 fn GetLowTic(g: &mut GameState) -> i32 {
     let mut lowtic: i32 = 0;
     lowtic = g.d_loop.maketic;
-    return lowtic;
+    lowtic
 }
 fn OldNetSync(g: &mut GameState) {
     let mut i: u32 = 0;
@@ -126,7 +126,7 @@ fn OldNetSync(g: &mut GameState) {
     if keyplayer < 0 {
         return;
     }
-    if !(g.d_loop.localplayer == keyplayer) {
+    if g.d_loop.localplayer != keyplayer {
         if g.d_loop.maketic <= g.d_loop.recvtic {
             g.d_loop.lasttime -= 1;
         }
@@ -155,7 +155,7 @@ fn PlayersInGame(g: &mut GameState) -> bool {
     if !g.dummy.drone {
         result = true;
     }
-    return result;
+    result
 }
 fn TicdupSquash(set: &mut ticcmd_set_t) {
     for cmd in set.cmds.iter_mut().take(NET_MAXPLAYERS as usize) {
@@ -213,7 +213,7 @@ pub fn TryRunTics(g: &mut GameState) {
         NetUpdate(g);
         lowtic = GetLowTic(g);
         if lowtic < g.d_loop.gametic / g.d_loop.ticdup {
-            I_Error(g, &::std::format!("TryRunTics: lowtic < gametic"));
+            I_Error(g, "TryRunTics: lowtic < gametic");
         }
         if I_GetTime(g) / g.d_loop.ticdup - entertic > 0 {
             return;
@@ -222,8 +222,8 @@ pub fn TryRunTics(g: &mut GameState) {
     }
     loop {
         let fresh0 = counts;
-        counts = counts - 1;
-        if !(fresh0 != 0) {
+        counts -= 1;
+        if fresh0 == 0 {
             break;
         }
         if !PlayersInGame(g) {
@@ -237,7 +237,7 @@ pub fn TryRunTics(g: &mut GameState) {
         i = 0;
         while i < g.d_loop.ticdup {
             if g.d_loop.gametic / g.d_loop.ticdup > lowtic {
-                I_Error(g, &::std::format!("gametic>lowtic"));
+                I_Error(g, "gametic>lowtic");
             }
             let set = g.d_loop.ticdata[set_idx];
             g.d_loop.local_playeringame = set.ingame;

@@ -24,26 +24,25 @@ fn saveg_read8(g: &mut GameState) -> byte {
         Some(b) => result = b,
         None => {
         if !g.p_saveg.savegame_error {
-            ::std::eprint!("saveg_read8: Unexpected end of file while reading save game\n");
+            eprintln!("saveg_read8: Unexpected end of file while reading save game");
             g.p_saveg.savegame_error = true;
         }
         }
     }
-    return result;
+    result
 }
 fn saveg_write8(g: &mut GameState, value: byte) {
-    if !g.p_saveg.save_stream.as_mut().map_or(false, |s| s.write8(value)) {
-        if !g.p_saveg.savegame_error {
-            ::std::eprint!("saveg_write8: Error while writing save game\n");
+    if !g.p_saveg.save_stream.as_mut().map_or(false, |s| s.write8(value))
+        && !g.p_saveg.savegame_error {
+            eprintln!("saveg_write8: Error while writing save game");
             g.p_saveg.savegame_error = true;
         }
-    }
 }
 fn saveg_read16(g: &mut GameState) -> i16 {
     let mut result: i32 = 0;
     result = saveg_read8(g) as i32;
     result |= (saveg_read8(g) as i32) << 8;
-    return result as i16;
+    result as i16
 }
 fn saveg_write16(g: &mut GameState, value: i16) {
     saveg_write8(g, (value as i32 & 0xff_i32) as byte);
@@ -58,7 +57,7 @@ fn saveg_read32(g: &mut GameState) -> i32 {
     result |= (saveg_read8(g) as i32) << 8;
     result |= (saveg_read8(g) as i32) << 16;
     result |= (saveg_read8(g) as i32) << 24;
-    return result;
+    result
 }
 fn saveg_write32(g: &mut GameState, value: i32) {
     saveg_write8(g, (value & 0xff_i32) as byte);
@@ -607,12 +606,12 @@ pub fn P_ReadSaveGameHeader(g: &mut GameState) -> bool {
     g.p_tick.leveltime = ((a as i32) << 16)
         + ((b as i32) << 8)
         + c as i32;
-    return true;
+    true
 }
 pub fn P_ReadSaveGameEOF(g: &mut GameState) -> bool {
     let mut value: i32 = 0;
     value = saveg_read8(g) as i32;
-    return value == SAVEGAME_EOF;
+    value == SAVEGAME_EOF
 }
 pub fn P_WriteSaveGameEOF(g: &mut GameState) {
     saveg_write8(g, SAVEGAME_EOF as byte);

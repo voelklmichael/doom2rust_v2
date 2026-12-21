@@ -14,7 +14,7 @@ pub fn HU_Init(g: &mut GameState) {
     i = 0;
     while i < HU_FONTSIZE {
         let fresh0 = j;
-        j = j + 1;
+        j += 1;
         let buffer_s: String = ::std::format!("STCFN{:03}", fresh0);
         g.hu_stuff.hu_font[i as usize] = W_Patch(g, &buffer_s);
         i += 1;
@@ -119,9 +119,9 @@ pub fn HU_Ticker(g: &mut GameState) {
         g.hu_stuff.message_on = false;
         g.hu_stuff.message_nottobefuckedwith = false;
     }
-    if g.m_menu.showMessages != 0 || g.hu_stuff.message_dontfuckwithme {
-        if g.g_game.players[g.hu_stuff.plr].message.is_some() && !g.hu_stuff.message_nottobefuckedwith
-            || g.g_game.players[g.hu_stuff.plr].message.is_some() && g.hu_stuff.message_dontfuckwithme
+    if (g.m_menu.showMessages != 0 || g.hu_stuff.message_dontfuckwithme)
+        && (g.g_game.players[g.hu_stuff.plr].message.is_some() && !g.hu_stuff.message_nottobefuckedwith
+            || g.g_game.players[g.hu_stuff.plr].message.is_some() && g.hu_stuff.message_dontfuckwithme)
         {
             HUlib_addMessageToSText(
                 &mut g.hu_stuff.w_message,
@@ -132,14 +132,13 @@ pub fn HU_Ticker(g: &mut GameState) {
             g.hu_stuff.message_on = true;
             g.hu_stuff.message_counter = HU_MSGTIMEOUT;
             g.hu_stuff.message_nottobefuckedwith = g.hu_stuff.message_dontfuckwithme;
-            g.hu_stuff.message_dontfuckwithme = (0) != 0;
+            g.hu_stuff.message_dontfuckwithme = false;
         }
-    }
     if g.g_game.netgame {
         i = 0;
         while i < MAXPLAYERS {
-            if !(!g.g_game.playeringame[i as usize]) {
-                if i != g.g_game.consoleplayer && {
+            if !(!g.g_game.playeringame[i as usize])
+                && i != g.g_game.consoleplayer && {
                     c = g.g_game.players[i as usize].cmd.chatchar as i8;
                     c as i32 != 0
                 } {
@@ -179,28 +178,27 @@ pub fn HU_Ticker(g: &mut GameState) {
                     }
                     g.g_game.players[i as usize].cmd.chatchar = 0 as byte;
                 }
-            }
             i += 1;
         }
     }
 }
 pub fn HU_queueChatChar(g: &mut GameState, c: i8) {
-    if g.hu_stuff.head + 1 & QUEUESIZE - 1 == g.hu_stuff.tail {
+    if (g.hu_stuff.head + 1) & (QUEUESIZE - 1) == g.hu_stuff.tail {
         g.g_game.players[g.hu_stuff.plr].message = Some("[Message unsent]");
     } else {
         g.hu_stuff.chatchars[g.hu_stuff.head as usize] = c;
-        g.hu_stuff.head = g.hu_stuff.head + 1 & QUEUESIZE - 1;
+        g.hu_stuff.head = (g.hu_stuff.head + 1) & (QUEUESIZE - 1);
     };
 }
 pub fn HU_dequeueChatChar(g: &mut GameState) -> i8 {
     let mut c: i8 = 0;
     if g.hu_stuff.head != g.hu_stuff.tail {
         c = g.hu_stuff.chatchars[g.hu_stuff.tail as usize];
-        g.hu_stuff.tail = g.hu_stuff.tail + 1 & QUEUESIZE - 1;
+        g.hu_stuff.tail = (g.hu_stuff.tail + 1) & (QUEUESIZE - 1);
     } else {
         c = 0_i8;
     }
-    return c;
+    c
 }
 pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
     let mut eatkey: bool = false;
@@ -295,7 +293,7 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
             g.hu_stuff.chat_on = false;
         }
     }
-    return eatkey;
+    eatkey
 }
 
 pub struct HuStuffState {

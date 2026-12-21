@@ -55,7 +55,7 @@ pub fn R_RenderMaskedSegRange(g: &mut GameState,
     if lightnum < 0 {
         g.r_segs.walllights = g.r_main.scalelight[0_usize];
     } else if lightnum >= LIGHTLEVELS {
-        g.r_segs.walllights = g.r_main.scalelight[((LIGHTLEVELS - 1)) as usize];
+        g.r_segs.walllights = g.r_main.scalelight[(LIGHTLEVELS - 1) as usize];
     } else {
         g.r_segs.walllights = g.r_main.scalelight[(lightnum) as usize];
     }
@@ -77,7 +77,7 @@ pub fn R_RenderMaskedSegRange(g: &mut GameState,
         } else {
             g.r_bsp.backsector.get(&g.p_setup).ceilingheight
         };
-        g.r_draw.dc_texturemid = g.r_draw.dc_texturemid - g.r_main.viewz;
+        g.r_draw.dc_texturemid -= g.r_main.viewz;
     }
     g.r_draw.dc_texturemid += g.r_bsp.curline.get(&g.p_setup).sidedef.get(&g.p_setup).rowoffset;
     if g.r_main.fixedcolormap != CM_NULL {
@@ -116,7 +116,7 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
     let mut top: i32 = 0;
     let mut bottom: i32 = 0;
     while g.r_segs.rw_x < g.r_segs.rw_stopx {
-        yl = g.r_segs.topfrac + HEIGHTUNIT - 1 >> HEIGHTBITS;
+        yl = (g.r_segs.topfrac + HEIGHTUNIT - 1) >> HEIGHTBITS;
         if yl < g.r_plane.ceilingclip[g.r_segs.rw_x as usize] as i32 + 1 {
             yl = g.r_plane.ceilingclip[g.r_segs.rw_x as usize] as i32 + 1;
         }
@@ -191,8 +191,7 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
                 g.r_plane.ceilingclip[g.r_segs.rw_x as usize] = (yl - 1) as i16;
             }
             if g.r_segs.bottomtexture != 0 {
-                mid = g.r_segs.pixlow + HEIGHTUNIT - 1
-                    >> HEIGHTBITS;
+                mid = (g.r_segs.pixlow + HEIGHTUNIT - 1) >> HEIGHTBITS;
                 g.r_segs.pixlow += g.r_segs.pixlowstep;
                 if mid <= g.r_plane.ceilingclip[g.r_segs.rw_x as usize] as i32 {
                     mid =
@@ -270,7 +269,7 @@ pub fn R_StoreWallRange(g: &mut GameState,
     }
     g.r_segs.worldtop = g.r_bsp.frontsector.get(&g.p_setup).ceilingheight - g.r_main.viewz;
     g.r_segs.worldbottom = g.r_bsp.frontsector.get(&g.p_setup).floorheight - g.r_main.viewz;
-    g.r_segs.maskedtexture = (0) != 0;
+    g.r_segs.maskedtexture = false;
     g.r_segs.bottomtexture = g.r_segs.maskedtexture as i32;
     g.r_segs.toptexture = g.r_segs.bottomtexture;
     g.r_segs.midtexture = g.r_segs.toptexture;
@@ -380,7 +379,7 @@ pub fn R_StoreWallRange(g: &mut GameState,
             g.r_plane.lastopening += (g.r_segs.rw_stopx - g.r_segs.rw_x) as isize;
         }
     }
-    g.r_segs.segtextured = (((g.r_segs.midtexture | g.r_segs.toptexture | g.r_segs.bottomtexture)) != 0) | g.r_segs.maskedtexture;
+    g.r_segs.segtextured = ((g.r_segs.midtexture | g.r_segs.toptexture | g.r_segs.bottomtexture) != 0) | g.r_segs.maskedtexture;
     if g.r_segs.segtextured {
         offsetangle = g.r_segs.rw_normalangle.wrapping_sub(g.r_segs.rw_angle1 as angle_t);
         if offsetangle > ANG180 {
@@ -409,7 +408,7 @@ pub fn R_StoreWallRange(g: &mut GameState,
             if lightnum < 0 {
                 g.r_segs.walllights = g.r_main.scalelight[0_usize];
             } else if lightnum >= LIGHTLEVELS {
-                g.r_segs.walllights = g.r_main.scalelight[((LIGHTLEVELS - 1)) as usize];
+                g.r_segs.walllights = g.r_main.scalelight[(LIGHTLEVELS - 1) as usize];
             } else {
                 g.r_segs.walllights = g.r_main.scalelight[(lightnum) as usize];
             }

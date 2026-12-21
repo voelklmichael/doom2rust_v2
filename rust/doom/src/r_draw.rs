@@ -160,7 +160,7 @@ pub fn R_DrawFuzzColumnLow(g: &mut GameState) {
 pub fn R_InitTranslationTables(g: &mut GameState) {
     let mut t = vec![0u8; 256 * 3];
     for i in 0..256usize {
-        if i >= 0x70 && i <= 0x7f {
+        if (0x70..=0x7f).contains(&i) {
             t[i] = (0x60 + (i & 0xf)) as byte;
             t[i + 256] = (0x40 + (i & 0xf)) as byte;
             t[i + 512] = (0x20 + (i & 0xf)) as byte;
@@ -221,14 +221,14 @@ pub fn R_DrawSpanLow(g: &mut GameState) {
     draw_span(g, true);
 }
 pub fn R_InitBuffer(g: &mut GameState, width: i32, height: i32) {
-    g.r_draw.viewwindowx = SCREENWIDTH - width >> 1;
+    g.r_draw.viewwindowx = (SCREENWIDTH - width) >> 1;
     for i in 0..width {
         g.r_draw.columnofs[i as usize] = g.r_draw.viewwindowx + i;
     }
     if width == SCREENWIDTH {
         g.r_draw.viewwindowy = 0;
     } else {
-        g.r_draw.viewwindowy = SCREENHEIGHT - SBARHEIGHT - height >> 1;
+        g.r_draw.viewwindowy = (SCREENHEIGHT - SBARHEIGHT - height) >> 1;
     }
     for i in 0..height {
         g.r_draw.ylookup[i as usize] = ((i + g.r_draw.viewwindowy) * SCREENWIDTH) as usize;

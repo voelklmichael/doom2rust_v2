@@ -28,7 +28,7 @@ pub fn M_ExtractFileBase(path: &str, dest: &mut [i8; 8]) {
         }
         if length >= 8 {
             let shown: String = dest.iter().map(|&c| c as u8 as char).collect();
-            ::std::print!("Warning: Truncated '{}' lump name to '{}'.\n", filename, shown);
+            println!("Warning: Truncated '{}' lump name to '{}'.", filename, shown);
             break;
         }
         dest[length] = b.to_ascii_uppercase() as i8;

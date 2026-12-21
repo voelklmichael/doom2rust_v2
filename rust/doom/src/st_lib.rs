@@ -156,7 +156,7 @@ pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t, _refresh: bool) -> s
     }
     let mut x = n.x - numdigits * w;
     if n.y - ST_Y < 0 {
-        I_Error(g, &::std::format!("drawNum: n->y - ST_Y < 0"));
+        I_Error(g, "drawNum: n->y - ST_Y < 0");
     }
     V_CopyRect(g, x, n.y - ST_Y, Screen::StBacking, w * numdigits, h, x, n.y);
     if num == 1994 {
@@ -218,7 +218,7 @@ pub fn STlib_updateMultIcon(g: &mut GameState, mut mi: st_multicon_t, refresh: b
             let w = patch_width(g, old);
             let h = patch_height(g, old);
             if y - ST_Y < 0 {
-                I_Error(g, &::std::format!("updateMultIcon: y - ST_Y < 0"));
+                I_Error(g, "updateMultIcon: y - ST_Y < 0");
             }
             V_CopyRect(g, x, y - ST_Y, Screen::StBacking, w, h, x, y);
         }
@@ -244,7 +244,7 @@ pub fn STlib_updateBinIcon(g: &mut GameState, mut bi: st_binicon_t, refresh: boo
         let w = patch_width(g, bi.p);
         let h = patch_height(g, bi.p);
         if y - ST_Y < 0 {
-            I_Error(g, &::std::format!("updateBinIcon: y - ST_Y < 0"));
+            I_Error(g, "updateBinIcon: y - ST_Y < 0");
         }
         if val {
             V_DrawPatch(g, bi.x, bi.y, bi.p);

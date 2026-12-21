@@ -142,14 +142,13 @@ pub fn R_AddLine(g: &mut GameState, line: SegRef) {
         return;
     }
     g.r_bsp.backsector = line.get(&g.p_setup).backsector;
-    if !g.r_bsp.backsector.is_none() {
-        if !(g.r_bsp.backsector.get(&g.p_setup).ceilingheight <= g.r_bsp.frontsector.get(&g.p_setup).floorheight
+    if !g.r_bsp.backsector.is_none()
+        && !(g.r_bsp.backsector.get(&g.p_setup).ceilingheight <= g.r_bsp.frontsector.get(&g.p_setup).floorheight
             || g.r_bsp.backsector.get(&g.p_setup).floorheight >= g.r_bsp.frontsector.get(&g.p_setup).ceilingheight)
         {
             if !(g.r_bsp.backsector.get(&g.p_setup).ceilingheight != g.r_bsp.frontsector.get(&g.p_setup).ceilingheight
                 || g.r_bsp.backsector.get(&g.p_setup).floorheight != g.r_bsp.frontsector.get(&g.p_setup).floorheight)
-            {
-                if g.r_bsp.backsector.get(&g.p_setup).ceilingpic as i32
+                && g.r_bsp.backsector.get(&g.p_setup).ceilingpic as i32
                     == g.r_bsp.frontsector.get(&g.p_setup).ceilingpic as i32
                     && g.r_bsp.backsector.get(&g.p_setup).floorpic as i32
                         == g.r_bsp.frontsector.get(&g.p_setup).floorpic as i32
@@ -160,11 +159,9 @@ pub fn R_AddLine(g: &mut GameState, line: SegRef) {
                 {
                     return;
                 }
-            }
             R_ClipPassWallSegment(g, x1, x2 - 1);
             return;
         }
-    }
     R_ClipSolidWallSegment(g, x1, x2 - 1);
 }
 pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> bool {
@@ -241,7 +238,7 @@ pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> bool {
     if sx1 >= g.r_bsp.solidsegs[start].first && sx2 <= g.r_bsp.solidsegs[start].last {
         return false;
     }
-    return true;
+    true
 }
 pub fn R_Subsector(g: &mut GameState, num: i32) {
     let mut count: i32 = 0;
@@ -270,8 +267,8 @@ pub fn R_Subsector(g: &mut GameState, num: i32) {
     { let __a0 = g.r_bsp.frontsector; R_AddSprites(g, __a0); };
     loop {
         let fresh1 = count;
-        count = count - 1;
-        if !(fresh1 != 0) {
+        count -= 1;
+        if fresh1 == 0 {
             break;
         }
         R_AddLine(g, line);

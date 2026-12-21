@@ -142,28 +142,24 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 == pack_chex as i32 as u32
             {
                 doom as i32 as u32
+            } else if g.doomstat.gamemission
+                == pack_hacx as i32 as u32
+            {
+                doom2 as i32 as u32
             } else {
-                if g.doomstat.gamemission
-                    == pack_hacx as i32 as u32
-                {
-                    doom2 as i32 as u32
-                } else {
-                    g.doomstat.gamemission
-                }
+                g.doomstat.gamemission
             }) == doom as i32 as u32
                 && cht_CheckCheat(&mut g.st_stuff.cheat_noclip, ev.data2 as i8) != 0
                 || (if g.doomstat.gamemission
                     == pack_chex as i32 as u32
                 {
                     doom as i32 as u32
+                } else if g.doomstat.gamemission
+                    == pack_hacx as i32 as u32
+                {
+                    doom2 as i32 as u32
                 } else {
-                    if g.doomstat.gamemission
-                        == pack_hacx as i32 as u32
-                    {
-                        doom2 as i32 as u32
-                    } else {
-                        g.doomstat.gamemission
-                    }
+                    g.doomstat.gamemission
                 }) != doom as i32 as u32
                     && cht_CheckCheat(&mut g.st_stuff.cheat_commercial_noclip,
                         ev.data2 as i8,
@@ -268,7 +264,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
             { let __a0 = g.g_game.gameskill; G_DeferedInitNew(g, __a0, epsd, map); };
         }
     }
-    return false;
+    false
 }
 pub fn ST_calcPainOffset(g: &mut GameState) -> i32 {
     let mut health: i32 = 0;
@@ -282,22 +278,21 @@ pub fn ST_calcPainOffset(g: &mut GameState) -> i32 {
             * ((100 - health) * ST_NUMPAINFACES / 101);
         g.st_stuff.oldhealth = health;
     }
-    return g.st_stuff.lastcalc;
+    g.st_stuff.lastcalc
 }
 pub fn ST_updateFaceWidget(g: &mut GameState) {
     let mut i: i32 = 0;
     let mut badguyangle: angle_t = 0;
     let mut diffang: angle_t = 0;
     let mut doevilgrin: bool = false;
-    if g.st_stuff.priority < 10 {
-        if g.g_game.players[g.st_stuff.plyr].health == 0 {
+    if g.st_stuff.priority < 10
+        && g.g_game.players[g.st_stuff.plyr].health == 0 {
             g.st_stuff.priority = 9;
             g.st_stuff.st_faceindex = ST_DEADFACE;
             g.st_stuff.st_facecount = 1;
         }
-    }
-    if g.st_stuff.priority < 9 {
-        if g.g_game.players[g.st_stuff.plyr].bonuscount != 0 {
+    if g.st_stuff.priority < 9
+        && g.g_game.players[g.st_stuff.plyr].bonuscount != 0 {
             doevilgrin = false;
             i = 0;
             while i < NUMWEAPONS as i32 {
@@ -313,9 +308,8 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
                 g.st_stuff.st_faceindex = ST_calcPainOffset(g) + ST_EVILGRINOFFSET;
             }
         }
-    }
-    if g.st_stuff.priority < 8 {
-        if g.g_game.players[g.st_stuff.plyr].damagecount != 0 && !g.g_game.players[g.st_stuff.plyr].attacker.ptr(&g.p_tick).is_null() && g.g_game.players[g.st_stuff.plyr].attacker.ptr(&g.p_tick) != g.g_game.players[g.st_stuff.plyr].mo.ptr(&g.p_tick)
+    if g.st_stuff.priority < 8
+        && g.g_game.players[g.st_stuff.plyr].damagecount != 0 && !g.g_game.players[g.st_stuff.plyr].attacker.ptr(&g.p_tick).is_null() && g.g_game.players[g.st_stuff.plyr].attacker.ptr(&g.p_tick) != g.g_game.players[g.st_stuff.plyr].mo.ptr(&g.p_tick)
         {
             g.st_stuff.priority = 7;
             if g.g_game.players[g.st_stuff.plyr].health - g.st_stuff.st_oldhealth > ST_MUCHPAIN {
@@ -341,9 +335,8 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
                 }
             }
         }
-    }
-    if g.st_stuff.priority < 7 {
-        if g.g_game.players[g.st_stuff.plyr].damagecount != 0 {
+    if g.st_stuff.priority < 7
+        && g.g_game.players[g.st_stuff.plyr].damagecount != 0 {
             if g.g_game.players[g.st_stuff.plyr].health - g.st_stuff.st_oldhealth > ST_MUCHPAIN {
                 g.st_stuff.priority = 7;
                 g.st_stuff.st_facecount = ST_TURNCOUNT;
@@ -354,7 +347,6 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
                 g.st_stuff.st_faceindex = ST_calcPainOffset(g) + ST_RAMPAGEOFFSET;
             }
         }
-    }
     if g.st_stuff.priority < 6 {
         if g.g_game.players[g.st_stuff.plyr].attackdown != 0 {
             if g.st_stuff.lastattackdown == -1 {
@@ -372,15 +364,14 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
             g.st_stuff.lastattackdown = -1;
         }
     }
-    if g.st_stuff.priority < 5 {
-        if g.g_game.players[g.st_stuff.plyr].cheats & CF_GODMODE as i32 != 0
-            || g.g_game.players[g.st_stuff.plyr].powers[pw_invulnerability as i32 as usize] != 0
+    if g.st_stuff.priority < 5
+        && (g.g_game.players[g.st_stuff.plyr].cheats & CF_GODMODE as i32 != 0
+            || g.g_game.players[g.st_stuff.plyr].powers[pw_invulnerability as i32 as usize] != 0)
         {
             g.st_stuff.priority = 4;
             g.st_stuff.st_faceindex = ST_GODFACE;
             g.st_stuff.st_facecount = 1;
         }
-    }
     if g.st_stuff.st_facecount == 0 {
         g.st_stuff.st_faceindex = ST_calcPainOffset(g) + g.st_stuff.st_randomnumber % 3;
         g.st_stuff.st_facecount = ST_STRAIGHTFACECOUNT;
@@ -446,13 +437,13 @@ pub fn ST_doPaletteStuff(g: &mut GameState) {
         }
     }
     if cnt != 0 {
-        palette = cnt + 7 >> 3;
+        palette = (cnt + 7) >> 3;
         if palette >= NUMREDPALS {
             palette = NUMREDPALS - 1;
         }
         palette += STARTREDPALS;
     } else if g.g_game.players[g.st_stuff.plyr].bonuscount != 0 {
-        palette = g.g_game.players[g.st_stuff.plyr].bonuscount + 7 >> 3;
+        palette = (g.g_game.players[g.st_stuff.plyr].bonuscount + 7) >> 3;
         if palette >= NUMBONUSPALS {
             palette = NUMBONUSPALS - 1;
         }
@@ -466,8 +457,7 @@ pub fn ST_doPaletteStuff(g: &mut GameState) {
         palette = 0;
     }
     if g.doomstat.gameversion == exe_chex as i32 as u32
-        && palette >= STARTREDPALS
-        && palette < STARTREDPALS + NUMREDPALS
+        && (STARTREDPALS..STARTREDPALS + NUMREDPALS).contains(&palette)
     {
         palette = RADIATIONPAL;
     }

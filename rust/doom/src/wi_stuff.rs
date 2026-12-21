@@ -589,12 +589,11 @@ pub fn WI_drawLF(g: &mut GameState) {
             * patch_height(g, g.wi_stuff.lnames[g.g_game.wminfo.last as usize])
             / 4;
         { let __a0 = (SCREENWIDTH - patch_width(g, g.wi_stuff.finished)) / 2; let __a2 = g.wi_stuff.finished; V_DrawPatch(g, __a0, y, __a2); };
-    } else if !(g.g_game.wminfo.last == g.wi_stuff.NUMCMAPS) {
-        if g.g_game.wminfo.last > g.wi_stuff.NUMCMAPS {
+    } else if (g.g_game.wminfo.last != g.wi_stuff.NUMCMAPS)
+        && g.g_game.wminfo.last > g.wi_stuff.NUMCMAPS {
             // vanilla drew a fake patch whose column table pointed into the stack (undefined behaviour); nothing sensible is drawn (see docs/DEVIATIONS.md)
 
         }
-    }
 }
 pub fn WI_drawEL(g: &mut GameState) {
     let mut y: i32 = WI_TITLEY;
@@ -699,18 +698,17 @@ pub fn WI_updateAnimatedBack(g: &mut GameState) {
                         a.nexttic = g.wi_stuff.bcnt + a.period;
                     }
                 }
-                2 => {
+                2
                     if !(g.wi_stuff.state == StatCount
                         && i == 7)
                         && g.g_game.wminfo.next == a.data1
-                    {
+                    => {
                         a.ctr += 1;
                         if a.ctr == a.nanims {
                             a.ctr -= 1;
                         }
                         a.nexttic = g.wi_stuff.bcnt + a.period;
                     }
-                }
                 _ => {}
             }
         }
@@ -768,8 +766,8 @@ pub fn WI_drawNum(g: &mut GameState,
     }
     loop {
         let fresh0 = digits;
-        digits = digits - 1;
-        if !(fresh0 != 0) {
+        digits -= 1;
+        if fresh0 == 0 {
             break;
         }
         x -= fontwidth;
@@ -780,7 +778,7 @@ pub fn WI_drawNum(g: &mut GameState,
         x -= 8;
         { let __a2 = g.wi_stuff.wiminus; V_DrawPatch(g, x, y, __a2); };
     }
-    return x;
+    x
 }
 pub fn WI_drawPercent(g: &mut GameState, 
     x: i32,
@@ -812,7 +810,7 @@ pub fn WI_drawTime(g: &mut GameState,
             if div == 60 || t / div != 0 {
                 { let __a2 = g.wi_stuff.colon; V_DrawPatch(g, x, y, __a2); };
             }
-            if !(t / div != 0) {
+            if t / div == 0 {
                 break;
             }
         }
@@ -898,7 +896,7 @@ pub fn WI_fragSum(g: &mut GameState, playernum: i32) -> i32 {
         i += 1;
     }
     frags_0 -= g.g_game.wminfo.plyr[playernum as usize].frags[playernum as usize];
-    return frags_0;
+    frags_0
 }
 pub fn WI_initDeathmatchStats(g: &mut GameState) {
     let mut i: i32 = 0;
@@ -1612,11 +1610,10 @@ pub fn WI_initVariables(g: &mut GameState) {
     if g.g_game.wminfo.maxsecret == 0 {
         g.g_game.wminfo.maxsecret = 1;
     }
-    if g.doomstat.gamemode != retail as i32 as u32 {
-        if g.g_game.wminfo.epsd > 2 {
+    if g.doomstat.gamemode != retail as i32 as u32
+        && g.g_game.wminfo.epsd > 2 {
             g.g_game.wminfo.epsd -= 3;
         }
-    }
 }
 pub fn WI_Start(g: &mut GameState) {
     WI_initVariables(g);

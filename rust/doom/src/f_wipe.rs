@@ -131,13 +131,13 @@ pub fn wipe_ScreenWipe(g: &mut GameState, wipeno: i32, _x: i32, _y: i32, width: 
     let exit = [wipe_exitColorXForm, wipe_exitMelt];
     let w = wipeno as usize;
     if !g.f_wipe.go {
-        g.f_wipe.go = (1) != 0;
+        g.f_wipe.go = true;
         init[w](g, width, height, ticks);
     }
     V_MarkRect(g, 0, 0, width, height);
     let rc = doit[w](g, width, height, ticks);
     if rc != 0 {
-        g.f_wipe.go = (0) != 0;
+        g.f_wipe.go = false;
         exit[w](g, width, height, ticks);
     }
     (!g.f_wipe.go) as i32
@@ -154,7 +154,7 @@ pub struct FWipeState {
 impl FWipeState {
     pub const fn new() -> Self {
         Self {
-            go: ((0) != 0),
+            go: false,
             wipe_scr_start: Vec::new(),
             wipe_scr_end: Vec::new(),
             start_s: Vec::new(),

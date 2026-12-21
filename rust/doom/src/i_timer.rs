@@ -3,7 +3,7 @@ use crate::types::*;
 use crate::src::doomgeneric_headless::{DG_GetTicksMs, DG_SleepMs};
 use crate::src::game::{GameState};
 pub fn I_GetTicks(g: &mut GameState) -> i32 {
-    return DG_GetTicksMs(g) as i32;
+    DG_GetTicksMs(g) as i32
 }
 pub fn I_GetTime(g: &mut GameState) -> i32 {
     let mut ticks: u32 = 0;
@@ -12,9 +12,9 @@ pub fn I_GetTime(g: &mut GameState) -> i32 {
         g.i_timer.basetime = ticks;
     }
     ticks = ticks.wrapping_sub(g.i_timer.basetime);
-    return ticks
+    ticks
         .wrapping_mul(TICRATE as u32)
-        .wrapping_div(1000_u32) as i32;
+        .wrapping_div(1000_u32) as i32
 }
 pub fn I_GetTimeMS(g: &mut GameState) -> i32 {
     let mut ticks: u32 = 0;
@@ -22,7 +22,7 @@ pub fn I_GetTimeMS(g: &mut GameState) -> i32 {
     if g.i_timer.basetime == 0_u32 {
         g.i_timer.basetime = ticks;
     }
-    return ticks.wrapping_sub(g.i_timer.basetime) as i32;
+    ticks.wrapping_sub(g.i_timer.basetime) as i32
 }
 pub fn I_Sleep(g: &mut GameState, ms: i32) {
     DG_SleepMs(g, ms as u32);

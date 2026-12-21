@@ -35,11 +35,11 @@ pub fn P_InitSwitchList(g: &mut GameState) {
         } else {
             if g.p_switch.alphSwitchList[i as usize].episode as i32 <= episode {
                 let fresh0 = index;
-                index = index + 1;
+                index += 1;
                 let __n = { let n = g.p_switch.alphSwitchList[i as usize].name1; String::from_utf8_lossy(&n[..n.iter().position(|&c| c == 0).unwrap_or(n.len())]).into_owned() };
                 g.p_switch.switchlist[fresh0 as usize] = R_TextureNumForName(g, &__n);
                 let fresh1 = index;
-                index = index + 1;
+                index += 1;
                 let __n = { let n = g.p_switch.alphSwitchList[i as usize].name2; String::from_utf8_lossy(&n[..n.iter().position(|&c| c == 0).unwrap_or(n.len())]).into_owned() };
                 g.p_switch.switchlist[fresh1 as usize] = R_TextureNumForName(g, &__n);
             }
@@ -73,7 +73,7 @@ pub fn P_StartButton(g: &mut GameState,
         }
         i += 1;
     }
-    I_Error(g, &::std::format!("P_StartButton: no button slots left!"));
+    I_Error(g, "P_StartButton: no button slots left!");
 }
 pub fn P_ChangeSwitchTexture(g: &mut GameState, 
     line: LineRef,
@@ -155,16 +155,10 @@ pub fn P_UseSpecialLine(g: &mut GameState,
             }
             _ => return false,
         }
-        match current_block_6 {
-            11305664347990019861 => {
-                current_block_6 = 4277766904657099408;
-            }
-            _ => {}
+        if current_block_6 == 11305664347990019861 {
+            current_block_6 = 4277766904657099408;
         }
-        match current_block_6 {
-            4277766904657099408 => {}
-            _ => {}
-        }
+        if current_block_6 == 4277766904657099408 {}
     }
     let mut current_block_108: u64;
     match line.get(&g.p_setup).special as i32 {
@@ -510,55 +504,31 @@ pub fn P_UseSpecialLine(g: &mut GameState,
         }
         _ => {}
     }
-    match current_block_108 {
-        17897994839440848612 => {
-            current_block_108 = 5392639490290372941;
-        }
-        _ => {}
+    if current_block_108 == 17897994839440848612 {
+        current_block_108 = 5392639490290372941;
     }
-    match current_block_108 {
-        5392639490290372941 => {
-            current_block_108 = 5377256786615274549;
-        }
-        _ => {}
+    if current_block_108 == 5392639490290372941 {
+        current_block_108 = 5377256786615274549;
     }
-    match current_block_108 {
-        5377256786615274549 => {
-            current_block_108 = 12979234177089312207;
-        }
-        _ => {}
+    if current_block_108 == 5377256786615274549 {
+        current_block_108 = 12979234177089312207;
     }
-    match current_block_108 {
-        12979234177089312207 => {
-            current_block_108 = 17438867486747911763;
-        }
-        _ => {}
+    if current_block_108 == 12979234177089312207 {
+        current_block_108 = 17438867486747911763;
     }
-    match current_block_108 {
-        17438867486747911763 => {
-            current_block_108 = 14862293128807628376;
-        }
-        _ => {}
+    if current_block_108 == 17438867486747911763 {
+        current_block_108 = 14862293128807628376;
     }
-    match current_block_108 {
-        14862293128807628376 => {
-            current_block_108 = 16152413254227129498;
-        }
-        _ => {}
+    if current_block_108 == 14862293128807628376 {
+        current_block_108 = 16152413254227129498;
     }
-    match current_block_108 {
-        16152413254227129498 => {
-            current_block_108 = 5685082193716829935;
-        }
-        _ => {}
+    if current_block_108 == 16152413254227129498 {
+        current_block_108 = 5685082193716829935;
     }
-    match current_block_108 {
-        5685082193716829935 => {
-            EV_VerticalDoor(g, line, thing);
-        }
-        _ => {}
+    if current_block_108 == 5685082193716829935 {
+        EV_VerticalDoor(g, line, thing);
     }
-    return true;
+    true
 }
 
 pub struct PSwitchState {

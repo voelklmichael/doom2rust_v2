@@ -11,13 +11,13 @@ pub fn M_CheckParmWithArgs(g: &mut GameState, check: &str, num_args: i32) -> i32
         }
         i += 1;
     }
-    return 0;
+    0
 }
 pub fn M_ParmExists(g: &mut GameState, check: &str) -> bool {
-    return M_CheckParm(g, check) != 0;
+    M_CheckParm(g, check) != 0
 }
 pub fn M_CheckParm(g: &mut GameState, check: &str) -> i32 {
-    return M_CheckParmWithArgs(g, check, 0);
+    M_CheckParmWithArgs(g, check, 0)
 }
 /// Response files (`@file`) are not supported in this port (same as the C port, where
 /// LoadResponseFile was a stub).

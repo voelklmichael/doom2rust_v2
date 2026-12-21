@@ -28,7 +28,7 @@ pub fn W_AddFile(g: &mut GameState, filename: &str) -> bool {
     let file = match ::std::fs::read(filename) {
         Ok(f) => f,
         Err(_) => {
-            ::std::print!(" couldn't open {}\n", filename);
+            println!(" couldn't open {}", filename);
             return false;
         }
     };
@@ -132,7 +132,7 @@ pub fn W_GetNumForName(g: &mut GameState, name: &str) -> i32 {
     if i < 0 {
         I_Error(g, &::std::format!("W_GetNumForName: {} not found!", name));
     }
-    return i;
+    i
 }
 pub fn W_LumpLength(g: &mut GameState, lump: u32) -> i32 {
     if lump >= g.w_wad.numlumps {

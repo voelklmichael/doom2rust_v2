@@ -13,7 +13,7 @@ pub fn S_Init(g: &mut GameState, sfxVolume_0: i32, musicVolume_0: i32) {
     S_SetSfxVolume(g, sfxVolume_0);
     S_SetMusicVolume(g, musicVolume_0);
     g.s_sound.channels = vec![channel_t { sfxinfo: None, origin: SoundOrigin::None, handle: 0 }; g.s_sound.snd_channels as usize];
-    g.s_sound.mus_paused = (0) != 0;
+    g.s_sound.mus_paused = false;
     for i in 1..NUMSFX as usize {
         g.sounds.S_sfx[i].usefulness = -1;
         g.sounds.S_sfx[i].lumpnum = -1;
@@ -44,7 +44,7 @@ pub fn S_Start(g: &mut GameState) {
         }
         cnum += 1;
     }
-    g.s_sound.mus_paused = (0) != 0;
+    g.s_sound.mus_paused = false;
     if g.doomstat.gamemode == commercial as i32 as u32 {
         mnum = mus_runnin as i32 + g.g_game.gamemap - 1;
     } else {
@@ -147,13 +147,13 @@ fn S_AdjustSoundParams(g: &mut GameState,
         }
         *vol = 15
             + (g.s_sound.snd_SfxVolume - 15)
-                * (S_CLIPPING_DIST - approx_dist >> FRACBITS)
+                * ((S_CLIPPING_DIST - approx_dist) >> FRACBITS)
                 / S_ATTENUATOR;
     } else {
-        *vol = g.s_sound.snd_SfxVolume * (S_CLIPPING_DIST - approx_dist >> FRACBITS)
+        *vol = g.s_sound.snd_SfxVolume * ((S_CLIPPING_DIST - approx_dist) >> FRACBITS)
             / S_ATTENUATOR;
     }
-    return (*vol > 0) as i32;
+    (*vol > 0) as i32
 }
 /// Where a sound comes from: nowhere (full volume, centred), a mobj, or a sector's sound origin.
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
@@ -280,13 +280,13 @@ pub fn S_UpdateSounds(g: &mut GameState, listener_ref: MobjRef) {
     }
 }
 pub fn S_SetMusicVolume(g: &mut GameState, volume: i32) {
-    if volume < 0 || volume > 127 {
+    if !(0..=127).contains(&volume) {
         I_Error(g, &::std::format!("Attempt to set music volume at {}", volume));
     }
     I_SetMusicVolume(g, volume);
 }
 pub fn S_SetSfxVolume(g: &mut GameState, volume: i32) {
-    if volume < 0 || volume > 127 {
+    if !(0..=127).contains(&volume) {
         I_Error(g, &::std::format!("Attempt to set sfx volume at {}", volume));
     }
     g.s_sound.snd_SfxVolume = volume;

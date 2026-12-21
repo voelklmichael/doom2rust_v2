@@ -73,7 +73,7 @@ pub fn R_PointOnSide(
     if right < left {
         return 0;
     }
-    return 1;
+    1
 }
 pub fn R_PointOnSegSide(ps: &PSetupState,
     x: fixed_t,
@@ -117,7 +117,7 @@ pub fn R_PointOnSegSide(ps: &PSetupState,
     if right < left {
         return 0;
     }
-    return 1;
+    1
 }
 pub fn R_PointToAngle(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> angle_t {
     x -= g.r_main.viewx;
@@ -128,56 +128,56 @@ pub fn R_PointToAngle(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> angl
     if x >= 0 {
         if y >= 0 {
             if x > y {
-                return g.tables.tantoangle
-                    [SlopeDiv(y as u32, x as u32) as usize];
+                g.tables.tantoangle
+                    [SlopeDiv(y as u32, x as u32) as usize]
             } else {
-                return ((ANG90 - 1) as angle_t).wrapping_sub(
+                ((ANG90 - 1) as angle_t).wrapping_sub(
                     g.tables.tantoangle
                         [SlopeDiv(x as u32, y as u32) as usize],
-                );
+                )
             }
         } else {
             y = -y;
             if x > y {
-                return g.tables.tantoangle
+                g.tables.tantoangle
                     [SlopeDiv(y as u32, x as u32) as usize]
-                    .wrapping_neg();
+                    .wrapping_neg()
             } else {
-                return ANG270.wrapping_add(
+                ANG270.wrapping_add(
                     g.tables.tantoangle
                         [SlopeDiv(x as u32, y as u32) as usize],
-                );
+                )
             }
         }
     } else {
         x = -x;
         if y >= 0 {
             if x > y {
-                return ANG180.wrapping_sub(1 as angle_t).wrapping_sub(
+                ANG180.wrapping_sub(1 as angle_t).wrapping_sub(
                     g.tables.tantoangle
                         [SlopeDiv(y as u32, x as u32) as usize],
-                );
+                )
             } else {
-                return (ANG90 as angle_t).wrapping_add(
+                (ANG90 as angle_t).wrapping_add(
                     g.tables.tantoangle
                         [SlopeDiv(x as u32, y as u32) as usize],
-                );
+                )
             }
         } else {
             y = -y;
             if x > y {
-                return ANG180.wrapping_add(
+                ANG180.wrapping_add(
                     g.tables.tantoangle
                         [SlopeDiv(y as u32, x as u32) as usize],
-                );
+                )
             } else {
-                return ANG270.wrapping_sub(1 as angle_t).wrapping_sub(
+                ANG270.wrapping_sub(1 as angle_t).wrapping_sub(
                     g.tables.tantoangle
                         [SlopeDiv(x as u32, y as u32) as usize],
-                );
+                )
             }
         }
-    };
+    }
 }
 pub fn R_PointToAngle2(g: &mut GameState, 
     x1: fixed_t,
@@ -187,7 +187,7 @@ pub fn R_PointToAngle2(g: &mut GameState,
 ) -> angle_t {
     g.r_main.viewx = x1;
     g.r_main.viewy = y1;
-    return R_PointToAngle(g, x2, y2);
+    R_PointToAngle(g, x2, y2)
 }
 pub fn R_PointToDist(g: &mut GameState, x: fixed_t, y: fixed_t) -> fixed_t {
     let mut angle: i32 = 0;
@@ -211,7 +211,7 @@ pub fn R_PointToDist(g: &mut GameState, x: fixed_t, y: fixed_t) -> fixed_t {
     angle = (g.tables.tantoangle[(frac >> DBITS) as usize].wrapping_add(ANG90 as angle_t)
         >> ANGLETOFINESHIFT) as i32;
     dist = FixedDiv(dx, g.tables.finesine[angle as usize]);
-    return dist;
+    dist
 }
 pub fn R_InitPointToAngle() {}
 pub fn R_ScaleFromGlobalAngle(g: &mut GameState, visangle: angle_t) -> fixed_t {
@@ -238,7 +238,7 @@ pub fn R_ScaleFromGlobalAngle(g: &mut GameState, visangle: angle_t) -> fixed_t {
     } else {
         scale = 64 * FRACUNIT;
     }
-    return scale;
+    scale
 }
 pub fn R_InitTables() {}
 pub fn R_InitTextureMapping(g: &mut GameState) {
@@ -259,8 +259,7 @@ pub fn R_InitTextureMapping(g: &mut GameState) {
             t = g.r_draw.viewwidth + 1;
         } else {
             t = FixedMul(g.tables.finetangent[i as usize], focallength);
-            t = g.r_main.centerxfrac - t + FRACUNIT - 1
-                >> FRACBITS;
+            t = (g.r_main.centerxfrac - t + FRACUNIT - 1) >> FRACBITS;
             if t < -1 {
                 t = -1;
             } else if t > g.r_draw.viewwidth + 1 {
@@ -344,8 +343,7 @@ pub fn R_ExecuteSetViewSize(g: &mut GameState) {
         g.r_draw.viewheight = SCREENHEIGHT;
     } else {
         g.r_draw.scaledviewwidth = g.r_main.setblocks * 32;
-        g.r_draw.viewheight = g.r_main.setblocks * 168 / 10
-            & !7;
+        g.r_draw.viewheight = (g.r_main.setblocks * 168 / 10) & !7;
     }
     g.r_main.detailshift = g.r_main.setdetail;
     g.r_draw.viewwidth = g.r_draw.scaledviewwidth >> g.r_main.detailshift;
@@ -389,7 +387,7 @@ pub fn R_ExecuteSetViewSize(g: &mut GameState) {
     }
     i = 0;
     while i < g.r_draw.viewwidth {
-        cosadj = g.tables.finesine[2048 + ((g.r_main.xtoviewangle[i as usize] >> ANGLETOFINESHIFT)) as usize].wrapping_abs();
+        cosadj = g.tables.finesine[2048 + (g.r_main.xtoviewangle[i as usize] >> ANGLETOFINESHIFT) as usize].wrapping_abs();
         g.r_plane.distscale[i as usize] = FixedDiv(FRACUNIT, cosadj);
         i += 1;
     }
@@ -454,7 +452,7 @@ pub fn R_SetupFrame(g: &mut GameState, player_num: usize) {
     g.r_main.extralight = player.extralight;
     g.r_main.viewz = player.viewz;
     g.r_main.viewsin = g.tables.finesine[(g.r_main.viewangle >> ANGLETOFINESHIFT) as usize];
-    g.r_main.viewcos = g.tables.finesine[2048 + ((g.r_main.viewangle >> ANGLETOFINESHIFT)) as usize];
+    g.r_main.viewcos = g.tables.finesine[2048 + (g.r_main.viewangle >> ANGLETOFINESHIFT) as usize];
     g.r_main.sscount = 0;
     if player.fixedcolormap != 0 {
         g.r_main.fixedcolormap = (player.fixedcolormap * 256) as usize;

@@ -55,18 +55,18 @@ pub fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
 pub fn I_InitGraphics(g: &mut GameState) {
     let mut i: i32 = 0;
     let mut gfxmodeparm: i32 = 0;
-    let mode: String;
+    
     g.i_video.s_Fb = FB_ScreenInfo::default();
     g.i_video.s_Fb.xres = DOOMGENERIC_RESX as u32;
     g.i_video.s_Fb.yres = DOOMGENERIC_RESY as u32;
     g.i_video.s_Fb.xres_virtual = g.i_video.s_Fb.xres;
     g.i_video.s_Fb.yres_virtual = g.i_video.s_Fb.yres;
     gfxmodeparm = M_CheckParmWithArgs(g, "-gfxmode", 1);
-    if gfxmodeparm != 0 {
-        mode = g.m_argv.args[(gfxmodeparm + 1) as usize].clone();
+    let mode: String = if gfxmodeparm != 0 {
+        g.m_argv.args[(gfxmodeparm + 1) as usize].clone()
     } else {
-        mode = String::from("rgba8888");
-    }
+        String::from("rgba8888")
+    };
     if mode == "rgba8888" {
         g.i_video.s_Fb.bits_per_pixel = 32_u32;
         g.i_video.s_Fb.blue.length = 8_u32;
@@ -90,20 +90,20 @@ pub fn I_InitGraphics(g: &mut GameState) {
     } else {
         I_Error(g, &::std::format!("Unknown gfxmode value: {}\n", mode));
     }
-    ::std::print!("I_InitGraphics: framebuffer: x_res: {}, y_res: {}, x_virtual: {}, y_virtual: {}, bpp: {}\n", g.i_video.s_Fb.xres, g.i_video.s_Fb.yres, g.i_video.s_Fb.xres_virtual, g.i_video.s_Fb.yres_virtual, g.i_video.s_Fb.bits_per_pixel);
-    ::std::print!("I_InitGraphics: framebuffer: RGBA: {}{}{}{}, red_off: {}, green_off: {}, blue_off: {}, transp_off: {}\n", g.i_video.s_Fb.red.length, g.i_video.s_Fb.green.length, g.i_video.s_Fb.blue.length, g.i_video.s_Fb.transp.length, g.i_video.s_Fb.red.offset, g.i_video.s_Fb.green.offset, g.i_video.s_Fb.blue.offset, g.i_video.s_Fb.transp.offset);
-    ::std::print!("I_InitGraphics: DOOM screen size: w x h: {} x {}\n", SCREENWIDTH, SCREENHEIGHT);
+    println!("I_InitGraphics: framebuffer: x_res: {}, y_res: {}, x_virtual: {}, y_virtual: {}, bpp: {}", g.i_video.s_Fb.xres, g.i_video.s_Fb.yres, g.i_video.s_Fb.xres_virtual, g.i_video.s_Fb.yres_virtual, g.i_video.s_Fb.bits_per_pixel);
+    println!("I_InitGraphics: framebuffer: RGBA: {}{}{}{}, red_off: {}, green_off: {}, blue_off: {}, transp_off: {}", g.i_video.s_Fb.red.length, g.i_video.s_Fb.green.length, g.i_video.s_Fb.blue.length, g.i_video.s_Fb.transp.length, g.i_video.s_Fb.red.offset, g.i_video.s_Fb.green.offset, g.i_video.s_Fb.blue.offset, g.i_video.s_Fb.transp.offset);
+    println!("I_InitGraphics: DOOM screen size: w x h: {} x {}", SCREENWIDTH, SCREENHEIGHT);
     i = M_CheckParmWithArgs(g, "-scaling", 1);
     if i > 0 {
         i = crate::src::cstr::atoi_str(&g.m_argv.args[(i + 1) as usize]);
         g.i_video.fb_scaling = i;
-        ::std::print!("I_InitGraphics: Scaling factor: {}\n", g.i_video.fb_scaling);
+        println!("I_InitGraphics: Scaling factor: {}", g.i_video.fb_scaling);
     } else {
         g.i_video.fb_scaling = g.i_video.s_Fb.xres.wrapping_div(SCREENWIDTH as u32) as i32;
         if g.i_video.s_Fb.yres.wrapping_div(SCREENHEIGHT as u32) < g.i_video.fb_scaling as u32 {
             g.i_video.fb_scaling = g.i_video.s_Fb.yres.wrapping_div(SCREENHEIGHT as u32) as i32;
         }
-        ::std::print!("I_InitGraphics: Auto-scaling factor: {}\n", g.i_video.fb_scaling);
+        println!("I_InitGraphics: Auto-scaling factor: {}", g.i_video.fb_scaling);
     }
     g.i_video.video = vec![0u8; (SCREENWIDTH * SCREENHEIGHT) as usize];
     // legacy raw view of the same buffer for code that has not been converted yet
@@ -173,7 +173,7 @@ pub fn I_GetPaletteIndex(
     let mut diff: i32 = 0;
     let mut i: i32 = 0;
     let mut color: col_t = col_t { r: 0, g: 0, b: 0 };
-    ::std::print!("I_GetPaletteIndex\n");
+    println!("I_GetPaletteIndex");
     best = 0;
     best_diff = INT_MAX;
     i = 0;
@@ -197,7 +197,7 @@ pub fn I_GetPaletteIndex(
         }
         i += 1;
     }
-    return best;
+    best
 }
 pub fn I_BeginRead() {}
 pub fn I_EndRead() {}
