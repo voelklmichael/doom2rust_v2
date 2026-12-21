@@ -1,12 +1,19 @@
 #![forbid(unsafe_code)]
 //! Heads-up display: messages, chat and level title (C: hu_stuff.c).
-use crate::types::*;
+use crate::src::hu_lib::{
+    hu_itext_t, hu_stext_t, hu_textline_t, HUlib_addCharToTextLine, HUlib_addMessageToSText,
+    HUlib_drawIText, HUlib_drawSText, HUlib_drawTextLine, HUlib_eraseIText, HUlib_eraseSText,
+    HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText,
+    HUlib_resetIText,
+};
 #[allow(unused_imports)]
-use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
-use crate::src::hu_lib::{hu_itext_t, hu_stext_t, hu_textline_t, HUlib_addCharToTextLine, HUlib_addMessageToSText, HUlib_drawIText, HUlib_drawSText, HUlib_drawTextLine, HUlib_eraseIText, HUlib_eraseSText, HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText, HUlib_resetIText};
+use crate::src::w_wad::{
+    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
+};
+use crate::types::*;
 
+use crate::src::game::GameState;
 use crate::src::s_sound::S_StartSoundNoOrigin;
-use crate::src::game::{GameState};
 pub const KEY_ENTER: i32 = 13;
 pub fn HU_Init(g: &mut GameState) {
     let mut i: i32 = 0;
@@ -36,34 +43,39 @@ pub fn HU_Start(g: &mut GameState) {
     g.hu_stuff.message_nottobefuckedwith = false;
     g.hu_stuff.chat_on = false;
     let font_h = patch_height(g, g.hu_stuff.hu_font[0]);
-    HUlib_initSText(&mut g.hu_stuff.w_message, HU_MSGX, HU_MSGY, HU_MSGHEIGHT, font_h, HU_FONTSTART);
-    HUlib_initTextLine(&mut g.hu_stuff.w_title, HU_TITLEX, 167 - font_h, HU_FONTSTART);
-    match if g.doomstat.gamemission
-        == pack_chex as i32 as u32
-    {
+    HUlib_initSText(
+        &mut g.hu_stuff.w_message,
+        HU_MSGX,
+        HU_MSGY,
+        HU_MSGHEIGHT,
+        font_h,
+        HU_FONTSTART,
+    );
+    HUlib_initTextLine(
+        &mut g.hu_stuff.w_title,
+        HU_TITLEX,
+        167 - font_h,
+        HU_FONTSTART,
+    );
+    match if g.doomstat.gamemission == pack_chex as i32 as u32 {
         doom as i32 as u32
-    } else if g.doomstat.gamemission
-        == pack_hacx as i32 as u32
-    {
+    } else if g.doomstat.gamemission == pack_hacx as i32 as u32 {
         doom2 as i32 as u32
     } else {
         g.doomstat.gamemission
     } {
         0 => {
-            s = g.hu_stuff.mapnames[((g.g_game.gameepisode - 1) * 9
-                + g.g_game.gamemap
-                - 1) as usize];
+            s = g.hu_stuff.mapnames
+                [((g.g_game.gameepisode - 1) * 9 + g.g_game.gamemap - 1) as usize];
         }
         1 => {
             s = g.hu_stuff.mapnames_commercial[(g.g_game.gamemap - 1) as usize];
         }
         3 => {
-            s = g.hu_stuff.mapnames_commercial
-                [(g.g_game.gamemap - 1 + 32) as usize];
+            s = g.hu_stuff.mapnames_commercial[(g.g_game.gamemap - 1 + 32) as usize];
         }
         2 => {
-            s = g.hu_stuff.mapnames_commercial
-                [(g.g_game.gamemap - 1 + 64) as usize];
+            s = g.hu_stuff.mapnames_commercial[(g.g_game.gamemap - 1 + 64) as usize];
         }
         _ => {
             s = "Unknown level";
@@ -75,7 +87,12 @@ pub fn HU_Start(g: &mut GameState) {
     for b in s.bytes() {
         HUlib_addCharToTextLine(&mut g.hu_stuff.w_title, b);
     }
-    HUlib_initIText(&mut g.hu_stuff.w_chat, HU_INPUTX, HU_MSGY + HU_MSGHEIGHT * (font_h + 1), HU_FONTSTART);
+    HUlib_initIText(
+        &mut g.hu_stuff.w_chat,
+        HU_INPUTX,
+        HU_MSGY + HU_MSGHEIGHT * (font_h + 1),
+        HU_FONTSTART,
+    );
     for i in 0..MAXPLAYERS as usize {
         HUlib_initIText(&mut g.hu_stuff.w_inputbuffer[i], 0, 0, 0);
     }
@@ -121,64 +138,62 @@ pub fn HU_Ticker(g: &mut GameState) {
         g.hu_stuff.message_nottobefuckedwith = false;
     }
     if (g.m_menu.showMessages != 0 || g.hu_stuff.message_dontfuckwithme)
-        && (g.g_game.players[g.hu_stuff.plr].message.is_some() && !g.hu_stuff.message_nottobefuckedwith
-            || g.g_game.players[g.hu_stuff.plr].message.is_some() && g.hu_stuff.message_dontfuckwithme)
-        {
-            HUlib_addMessageToSText(
-                &mut g.hu_stuff.w_message,
-                None,
-                g.g_game.players[g.hu_stuff.plr].message.unwrap_or(""),
-            );
-            g.g_game.players[g.hu_stuff.plr].message = None;
-            g.hu_stuff.message_on = true;
-            g.hu_stuff.message_counter = HU_MSGTIMEOUT;
-            g.hu_stuff.message_nottobefuckedwith = g.hu_stuff.message_dontfuckwithme;
-            g.hu_stuff.message_dontfuckwithme = false;
-        }
+        && (g.g_game.players[g.hu_stuff.plr].message.is_some()
+            && !g.hu_stuff.message_nottobefuckedwith
+            || g.g_game.players[g.hu_stuff.plr].message.is_some()
+                && g.hu_stuff.message_dontfuckwithme)
+    {
+        HUlib_addMessageToSText(
+            &mut g.hu_stuff.w_message,
+            None,
+            g.g_game.players[g.hu_stuff.plr].message.unwrap_or(""),
+        );
+        g.g_game.players[g.hu_stuff.plr].message = None;
+        g.hu_stuff.message_on = true;
+        g.hu_stuff.message_counter = HU_MSGTIMEOUT;
+        g.hu_stuff.message_nottobefuckedwith = g.hu_stuff.message_dontfuckwithme;
+        g.hu_stuff.message_dontfuckwithme = false;
+    }
     if g.g_game.netgame {
         i = 0;
         while i < MAXPLAYERS {
-            if !(!g.g_game.playeringame[i as usize])
-                && i != g.g_game.consoleplayer && {
-                    c = g.g_game.players[i as usize].cmd.chatchar as i8;
-                    c as i32 != 0
-                } {
-                    if c as i32 <= HU_BROADCAST {
-                        g.hu_stuff.chat_dest[i as usize] = c;
-                    } else {
-                        rc = HUlib_keyInIText(
-                            &mut g.hu_stuff.w_inputbuffer[i as usize],
-                            c as u8,
-                        ) as i32;
-                        if rc != 0 && c as i32 == KEY_ENTER {
-                            if !g.hu_stuff.w_inputbuffer[i as usize].l.l.is_empty()
-                                && (g.hu_stuff.chat_dest[i as usize] as i32
-                                    == g.g_game.consoleplayer + 1
-                                    || g.hu_stuff.chat_dest[i as usize] as i32 == HU_BROADCAST)
-                            {
-                                HUlib_addMessageToSText(
-                                    &mut g.hu_stuff.w_message,
-                                    Some(g.hu_stuff.player_names[i as usize]),
-                                    &::std::string::String::from_utf8_lossy(&g.hu_stuff.w_inputbuffer[i as usize].l.l).into_owned(),
-                                );
-                                g.hu_stuff.message_nottobefuckedwith = true;
-                                g.hu_stuff.message_on = true;
-                                g.hu_stuff.message_counter = HU_MSGTIMEOUT;
-                                if g.doomstat.gamemode
-                                    == commercial as i32 as u32
-                                {
-                                    S_StartSoundNoOrigin(g, sfx_radio as i32,
-                                    );
-                                } else {
-                                    S_StartSoundNoOrigin(g, sfx_tink as i32,
-                                    );
-                                }
+            if !(!g.g_game.playeringame[i as usize]) && i != g.g_game.consoleplayer && {
+                c = g.g_game.players[i as usize].cmd.chatchar as i8;
+                c as i32 != 0
+            } {
+                if c as i32 <= HU_BROADCAST {
+                    g.hu_stuff.chat_dest[i as usize] = c;
+                } else {
+                    rc =
+                        HUlib_keyInIText(&mut g.hu_stuff.w_inputbuffer[i as usize], c as u8) as i32;
+                    if rc != 0 && c as i32 == KEY_ENTER {
+                        if !g.hu_stuff.w_inputbuffer[i as usize].l.l.is_empty()
+                            && (g.hu_stuff.chat_dest[i as usize] as i32
+                                == g.g_game.consoleplayer + 1
+                                || g.hu_stuff.chat_dest[i as usize] as i32 == HU_BROADCAST)
+                        {
+                            HUlib_addMessageToSText(
+                                &mut g.hu_stuff.w_message,
+                                Some(g.hu_stuff.player_names[i as usize]),
+                                &::std::string::String::from_utf8_lossy(
+                                    &g.hu_stuff.w_inputbuffer[i as usize].l.l,
+                                )
+                                .into_owned(),
+                            );
+                            g.hu_stuff.message_nottobefuckedwith = true;
+                            g.hu_stuff.message_on = true;
+                            g.hu_stuff.message_counter = HU_MSGTIMEOUT;
+                            if g.doomstat.gamemode == commercial as i32 as u32 {
+                                S_StartSoundNoOrigin(g, sfx_radio as i32);
+                            } else {
+                                S_StartSoundNoOrigin(g, sfx_tink as i32);
                             }
-                            HUlib_resetIText(&mut g.hu_stuff.w_inputbuffer[i as usize]);
                         }
+                        HUlib_resetIText(&mut g.hu_stuff.w_inputbuffer[i as usize]);
                     }
-                    g.g_game.players[i as usize].cmd.chatchar = 0 as byte;
                 }
+                g.g_game.players[i as usize].cmd.chatchar = 0 as byte;
+            }
             i += 1;
         }
     }
@@ -215,13 +230,10 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
     if ev.data1 == KEY_RSHIFT {
         return false;
     } else if ev.data1 == KEY_RALT || ev.data1 == KEY_LALT {
-        g.hu_stuff.altdown = ev.type_0
-            == ev_keydown as i32 as u32;
+        g.hu_stuff.altdown = ev.type_0 == ev_keydown as i32 as u32;
         return false;
     }
-    if ev.type_0
-        != ev_keydown as i32 as u32
-    {
+    if ev.type_0 != ev_keydown as i32 as u32 {
         return false;
     }
     if !g.hu_stuff.chat_on {
@@ -247,7 +259,8 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
                     } else if i == g.g_game.consoleplayer {
                         g.hu_stuff.num_nobrainers += 1;
                         if g.hu_stuff.num_nobrainers < 3 {
-                            g.g_game.players[g.hu_stuff.plr].message = Some("You mumble to yourself");
+                            g.g_game.players[g.hu_stuff.plr].message =
+                                Some("You mumble to yourself");
                         } else if g.hu_stuff.num_nobrainers < 6 {
                             g.g_game.players[g.hu_stuff.plr].message = Some("Who's there?");
                         } else if g.hu_stuff.num_nobrainers < 9 {
@@ -275,7 +288,8 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
         HU_queueChatChar(g, KEY_ENTER as i8);
         g.hu_stuff.chat_on = false;
         let m = g.hu_stuff.chat_macros[c as usize];
-        g.g_game.players[g.hu_stuff.plr].message = Some(crate::src::cstr::intern(crate::src::cstr::trunc(m, 80)));
+        g.g_game.players[g.hu_stuff.plr].message =
+            Some(crate::src::cstr::intern(crate::src::cstr::trunc(m, 80)));
         eatkey = true;
     } else {
         c = ev.data2 as u8;
@@ -286,9 +300,11 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
         if c as i32 == KEY_ENTER {
             g.hu_stuff.chat_on = false;
             if !g.hu_stuff.w_chat.l.l.is_empty() {
-                let typed = ::std::string::String::from_utf8_lossy(&g.hu_stuff.w_chat.l.l).into_owned();
+                let typed =
+                    ::std::string::String::from_utf8_lossy(&g.hu_stuff.w_chat.l.l).into_owned();
                 let typed = typed.as_str();
-                g.g_game.players[g.hu_stuff.plr].message = Some(crate::src::cstr::intern(crate::src::cstr::trunc(typed, 80)));
+                g.g_game.players[g.hu_stuff.plr].message =
+                    Some(crate::src::cstr::intern(crate::src::cstr::trunc(typed, 80)));
             }
         } else if c as i32 == KEY_ESCAPE {
             g.hu_stuff.chat_on = false;
@@ -329,23 +345,23 @@ impl HuStuffState {
             num_nobrainers: 0,
             altdown: false,
             chat_macros: [
-    HUSTR_CHATMACRO0,
-    HUSTR_CHATMACRO1,
-    HUSTR_CHATMACRO2,
-    HUSTR_CHATMACRO3,
-    HUSTR_CHATMACRO4,
-    HUSTR_CHATMACRO5,
-    HUSTR_CHATMACRO6,
-    HUSTR_CHATMACRO7,
-    HUSTR_CHATMACRO8,
-    HUSTR_CHATMACRO9,
-],
+                HUSTR_CHATMACRO0,
+                HUSTR_CHATMACRO1,
+                HUSTR_CHATMACRO2,
+                HUSTR_CHATMACRO3,
+                HUSTR_CHATMACRO4,
+                HUSTR_CHATMACRO5,
+                HUSTR_CHATMACRO6,
+                HUSTR_CHATMACRO7,
+                HUSTR_CHATMACRO8,
+                HUSTR_CHATMACRO9,
+            ],
             player_names: [
-    HUSTR_PLRGREEN,
-    HUSTR_PLRINDIGO,
-    HUSTR_PLRBROWN,
-    HUSTR_PLRRED,
-],
+                HUSTR_PLRGREEN,
+                HUSTR_PLRINDIGO,
+                HUSTR_PLRBROWN,
+                HUSTR_PLRRED,
+            ],
             chat_char: 0,
             plr: 0,
             hu_font: [PatchH::NONE; 63],
@@ -361,150 +377,29 @@ impl HuStuffState {
             message_counter: 0,
             headsupactive: false,
             mapnames: [
-    HUSTR_E1M1,
-    HUSTR_E1M2,
-    HUSTR_E1M3,
-    HUSTR_E1M4,
-    HUSTR_E1M5,
-    HUSTR_E1M6,
-    HUSTR_E1M7,
-    HUSTR_E1M8,
-    HUSTR_E1M9,
-    HUSTR_E2M1,
-    HUSTR_E2M2,
-    HUSTR_E2M3,
-    HUSTR_E2M4,
-    HUSTR_E2M5,
-    HUSTR_E2M6,
-    HUSTR_E2M7,
-    HUSTR_E2M8,
-    HUSTR_E2M9,
-    HUSTR_E3M1,
-    HUSTR_E3M2,
-    HUSTR_E3M3,
-    HUSTR_E3M4,
-    HUSTR_E3M5,
-    HUSTR_E3M6,
-    HUSTR_E3M7,
-    HUSTR_E3M8,
-    HUSTR_E3M9,
-    HUSTR_E4M1,
-    HUSTR_E4M2,
-    HUSTR_E4M3,
-    HUSTR_E4M4,
-    HUSTR_E4M5,
-    HUSTR_E4M6,
-    HUSTR_E4M7,
-    HUSTR_E4M8,
-    HUSTR_E4M9,
-    "NEWLEVEL",
-    "NEWLEVEL",
-    "NEWLEVEL",
-    "NEWLEVEL",
-    "NEWLEVEL",
-    "NEWLEVEL",
-    "NEWLEVEL",
-    "NEWLEVEL",
-    "NEWLEVEL",
-],
+                HUSTR_E1M1, HUSTR_E1M2, HUSTR_E1M3, HUSTR_E1M4, HUSTR_E1M5, HUSTR_E1M6, HUSTR_E1M7,
+                HUSTR_E1M8, HUSTR_E1M9, HUSTR_E2M1, HUSTR_E2M2, HUSTR_E2M3, HUSTR_E2M4, HUSTR_E2M5,
+                HUSTR_E2M6, HUSTR_E2M7, HUSTR_E2M8, HUSTR_E2M9, HUSTR_E3M1, HUSTR_E3M2, HUSTR_E3M3,
+                HUSTR_E3M4, HUSTR_E3M5, HUSTR_E3M6, HUSTR_E3M7, HUSTR_E3M8, HUSTR_E3M9, HUSTR_E4M1,
+                HUSTR_E4M2, HUSTR_E4M3, HUSTR_E4M4, HUSTR_E4M5, HUSTR_E4M6, HUSTR_E4M7, HUSTR_E4M8,
+                HUSTR_E4M9, "NEWLEVEL", "NEWLEVEL", "NEWLEVEL", "NEWLEVEL", "NEWLEVEL", "NEWLEVEL",
+                "NEWLEVEL", "NEWLEVEL", "NEWLEVEL",
+            ],
             mapnames_commercial: [
-    HUSTR_1,
-    HUSTR_2,
-    HUSTR_3,
-    HUSTR_4,
-    HUSTR_5,
-    HUSTR_6,
-    HUSTR_7,
-    HUSTR_8,
-    HUSTR_9,
-    HUSTR_10,
-    HUSTR_11,
-    HUSTR_12,
-    HUSTR_13,
-    HUSTR_14,
-    HUSTR_15,
-    HUSTR_16,
-    HUSTR_17,
-    HUSTR_18,
-    HUSTR_19,
-    HUSTR_20,
-    HUSTR_21,
-    HUSTR_22,
-    HUSTR_23,
-    HUSTR_24,
-    HUSTR_25,
-    HUSTR_26,
-    HUSTR_27,
-    HUSTR_28,
-    HUSTR_29,
-    HUSTR_30,
-    HUSTR_31,
-    HUSTR_32,
-    PHUSTR_1,
-    PHUSTR_2,
-    PHUSTR_3,
-    PHUSTR_4,
-    PHUSTR_5,
-    PHUSTR_6,
-    PHUSTR_7,
-    PHUSTR_8,
-    PHUSTR_9,
-    PHUSTR_10,
-    PHUSTR_11,
-    PHUSTR_12,
-    PHUSTR_13,
-    PHUSTR_14,
-    PHUSTR_15,
-    PHUSTR_16,
-    PHUSTR_17,
-    PHUSTR_18,
-    PHUSTR_19,
-    PHUSTR_20,
-    PHUSTR_21,
-    PHUSTR_22,
-    PHUSTR_23,
-    PHUSTR_24,
-    PHUSTR_25,
-    PHUSTR_26,
-    PHUSTR_27,
-    PHUSTR_28,
-    PHUSTR_29,
-    PHUSTR_30,
-    PHUSTR_31,
-    PHUSTR_32,
-    THUSTR_1,
-    THUSTR_2,
-    THUSTR_3,
-    THUSTR_4,
-    THUSTR_5,
-    THUSTR_6,
-    THUSTR_7,
-    THUSTR_8,
-    THUSTR_9,
-    THUSTR_10,
-    THUSTR_11,
-    THUSTR_12,
-    THUSTR_13,
-    THUSTR_14,
-    THUSTR_15,
-    THUSTR_16,
-    THUSTR_17,
-    THUSTR_18,
-    THUSTR_19,
-    THUSTR_20,
-    THUSTR_21,
-    THUSTR_22,
-    THUSTR_23,
-    THUSTR_24,
-    THUSTR_25,
-    THUSTR_26,
-    THUSTR_27,
-    THUSTR_28,
-    THUSTR_29,
-    THUSTR_30,
-    THUSTR_31,
-    THUSTR_32,
-],
+                HUSTR_1, HUSTR_2, HUSTR_3, HUSTR_4, HUSTR_5, HUSTR_6, HUSTR_7, HUSTR_8, HUSTR_9,
+                HUSTR_10, HUSTR_11, HUSTR_12, HUSTR_13, HUSTR_14, HUSTR_15, HUSTR_16, HUSTR_17,
+                HUSTR_18, HUSTR_19, HUSTR_20, HUSTR_21, HUSTR_22, HUSTR_23, HUSTR_24, HUSTR_25,
+                HUSTR_26, HUSTR_27, HUSTR_28, HUSTR_29, HUSTR_30, HUSTR_31, HUSTR_32, PHUSTR_1,
+                PHUSTR_2, PHUSTR_3, PHUSTR_4, PHUSTR_5, PHUSTR_6, PHUSTR_7, PHUSTR_8, PHUSTR_9,
+                PHUSTR_10, PHUSTR_11, PHUSTR_12, PHUSTR_13, PHUSTR_14, PHUSTR_15, PHUSTR_16,
+                PHUSTR_17, PHUSTR_18, PHUSTR_19, PHUSTR_20, PHUSTR_21, PHUSTR_22, PHUSTR_23,
+                PHUSTR_24, PHUSTR_25, PHUSTR_26, PHUSTR_27, PHUSTR_28, PHUSTR_29, PHUSTR_30,
+                PHUSTR_31, PHUSTR_32, THUSTR_1, THUSTR_2, THUSTR_3, THUSTR_4, THUSTR_5, THUSTR_6,
+                THUSTR_7, THUSTR_8, THUSTR_9, THUSTR_10, THUSTR_11, THUSTR_12, THUSTR_13,
+                THUSTR_14, THUSTR_15, THUSTR_16, THUSTR_17, THUSTR_18, THUSTR_19, THUSTR_20,
+                THUSTR_21, THUSTR_22, THUSTR_23, THUSTR_24, THUSTR_25, THUSTR_26, THUSTR_27,
+                THUSTR_28, THUSTR_29, THUSTR_30, THUSTR_31, THUSTR_32,
+            ],
             chatchars: [0; 128],
             head: 0,
             tail: 0,

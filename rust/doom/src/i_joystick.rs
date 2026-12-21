@@ -25,18 +25,7 @@ impl IJoystickState {
             joystick_y_invert: 0,
             joystick_strafe_axis: -1,
             joystick_strafe_invert: 0,
-            joystick_physical_buttons: [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-],
+            joystick_physical_buttons: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
         }
     }
 }

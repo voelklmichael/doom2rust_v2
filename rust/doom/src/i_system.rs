@@ -1,22 +1,16 @@
 #![forbid(unsafe_code)]
 //! System services: zone sizing, ticks, error/quit handling (C: i_system.c).
-use crate::types::*;
+use crate::src::game::GameState;
 use crate::src::m_argv::M_CheckParmWithArgs;
-use crate::src::m_misc::{M_StrToInt};
-use crate::src::game::{GameState};
+use crate::src::m_misc::M_StrToInt;
+use crate::types::*;
 pub fn I_AtExit(g: &mut GameState, func: atexit_func_t, run_on_error: bool) {
     g.i_system.exit_funcs.push((func, run_on_error));
 }
-pub fn I_Tactile(
-    _on: i32,
-    _off: i32,
-    _total: i32,
-) {
-}
+pub fn I_Tactile(_on: i32, _off: i32, _total: i32) {}
 pub fn I_PrintBanner(msg: &str) {
     let mut i: i32 = 0;
-    let spaces: i32 =
-        35_usize.wrapping_sub(msg.len().wrapping_div(2_usize)) as i32;
+    let spaces: i32 = 35_usize.wrapping_sub(msg.len().wrapping_div(2_usize)) as i32;
     i = 0;
     while i < spaces {
         ::std::print!(" ");
@@ -82,11 +76,15 @@ pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
             }
         }
         let exit_gui_popup = !crate::src::m_argv::M_ParmExists(g, "-nogui");
-        let headless = ::std::env::var_os("DG_TICS").is_some() || ::std::env::var_os("DG_INPUT").is_some() || ::std::env::var_os("DG_TRACE").is_some();
+        let headless = ::std::env::var_os("DG_TICS").is_some()
+            || ::std::env::var_os("DG_INPUT").is_some()
+            || ::std::env::var_os("DG_TRACE").is_some();
         if exit_gui_popup && !I_ConsoleStdout() && !headless {
             // C truncated the popup text to the 512 byte msgbuf.
             let mut end = msg.len().min(511);
-            while !msg.is_char_boundary(end) { end -= 1; }
+            while !msg.is_char_boundary(end) {
+                end -= 1;
+            }
             ZenityErrorBox(&msg[..end]);
         }
     }
@@ -147,29 +145,29 @@ impl ISystemState {
             exit_funcs: Vec::new(),
             already_quitting: false,
             mem_dump_win98: [
-    0x9e_i32 as u8,
-    0xf_i32 as u8,
-    0xc9_i32 as u8,
-    0_u8,
-    0x65_i32 as u8,
-    0x4_i32 as u8,
-    0x70_i32 as u8,
-    0_u8,
-    0x16_i32 as u8,
-    0_u8,
-],
+                0x9e_i32 as u8,
+                0xf_i32 as u8,
+                0xc9_i32 as u8,
+                0_u8,
+                0x65_i32 as u8,
+                0x4_i32 as u8,
+                0x70_i32 as u8,
+                0_u8,
+                0x16_i32 as u8,
+                0_u8,
+            ],
             mem_dump_dosbox: [
-    0_u8,
-    0_u8,
-    0_u8,
-    0xf1_i32 as u8,
-    0_u8,
-    0_u8,
-    0_u8,
-    0_u8,
-    0x7_i32 as u8,
-    0_u8,
-],
+                0_u8,
+                0_u8,
+                0_u8,
+                0xf1_i32 as u8,
+                0_u8,
+                0_u8,
+                0_u8,
+                0_u8,
+                0x7_i32 as u8,
+                0_u8,
+            ],
             mem_dump_custom: [0; 10],
             dos_mem_dump: MEM_DUMP_DOS622,
             memdump_initialised: false,

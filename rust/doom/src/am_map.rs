@@ -1,18 +1,18 @@
 #![forbid(unsafe_code)]
 //! Automap: line/thing drawing, panning, zoom and marks (C: am_map.c).
-#[allow(unused_imports)]
-use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
-use crate::types::*;
-use crate::src::m_cheat::{cht_CheckCheat};
+use crate::src::m_cheat::cht_CheckCheat;
 use crate::src::m_fixed::{FixedDiv, FixedMul};
+#[allow(unused_imports)]
+use crate::src::w_wad::{
+    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
+};
+use crate::types::*;
 
-
-use crate::src::st_stuff::{ST_Responder};
+use crate::src::game::GameState;
+use crate::src::st_stuff::ST_Responder;
 use crate::src::v_video::{V_DrawPatch, V_MarkRect};
 use crate::src::w_wad::W_ReleaseLumpName;
-use crate::src::game::GameState;
-pub const AM_MSGENTERED: i32 =
-    AM_MSGHEADER | ('e' as i32) << 8;
+pub const AM_MSGENTERED: i32 = AM_MSGHEADER | ('e' as i32) << 8;
 pub const AM_MSGEXITED: i32 = AM_MSGHEADER | ('x' as i32) << 8;
 pub const THINTRIANGLE_GUY: [mline_t; 3] = [
     mline_t {
@@ -69,10 +69,8 @@ pub fn AM_restoreScaleAndLoc(g: &mut GameState) {
         g.am_map.m_x = g.am_map.old_m_x;
         g.am_map.m_y = g.am_map.old_m_y;
     } else {
-        g.am_map.m_x = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x
-            - g.am_map.m_w / 2;
-        g.am_map.m_y = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y
-            - g.am_map.m_h / 2;
+        g.am_map.m_x = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x - g.am_map.m_w / 2;
+        g.am_map.m_y = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y - g.am_map.m_h / 2;
     }
     g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
     g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
@@ -80,10 +78,8 @@ pub fn AM_restoreScaleAndLoc(g: &mut GameState) {
     g.am_map.scale_ftom = FixedDiv(FRACUNIT, g.am_map.scale_mtof);
 }
 pub fn AM_addMark(g: &mut GameState) {
-    g.am_map.markpoints[g.am_map.markpointnum as usize].x = g.am_map.m_x
-        + g.am_map.m_w / 2;
-    g.am_map.markpoints[g.am_map.markpointnum as usize].y = g.am_map.m_y
-        + g.am_map.m_h / 2;
+    g.am_map.markpoints[g.am_map.markpointnum as usize].x = g.am_map.m_x + g.am_map.m_w / 2;
+    g.am_map.markpoints[g.am_map.markpointnum as usize].y = g.am_map.m_y + g.am_map.m_h / 2;
     g.am_map.markpointnum = (g.am_map.markpointnum + 1) % AM_NUMMARKPOINTS;
 }
 pub fn AM_findMinMaxBoundaries(g: &mut GameState) {
@@ -115,10 +111,7 @@ pub fn AM_findMinMaxBoundaries(g: &mut GameState) {
     a = FixedDiv((g.am_map.f_w as fixed_t) << FRACBITS, g.am_map.max_w);
     b = FixedDiv((g.am_map.f_h as fixed_t) << FRACBITS, g.am_map.max_h);
     g.am_map.min_scale_mtof = if a < b { a } else { b };
-    g.am_map.max_scale_mtof = FixedDiv(
-        (g.am_map.f_h as fixed_t) << FRACBITS,
-        2 * 16 * FRACUNIT,
-    );
+    g.am_map.max_scale_mtof = FixedDiv((g.am_map.f_h as fixed_t) << FRACBITS, 2 * 16 * FRACUNIT);
 }
 pub fn AM_changeWindowLoc(g: &mut GameState) {
     if g.am_map.m_paninc.x != 0 || g.am_map.m_paninc.y != 0 {
@@ -129,16 +122,12 @@ pub fn AM_changeWindowLoc(g: &mut GameState) {
     g.am_map.m_y += g.am_map.m_paninc.y;
     if g.am_map.m_x + g.am_map.m_w / 2 > g.am_map.max_x {
         g.am_map.m_x = g.am_map.max_x - g.am_map.m_w / 2;
-    } else if (g.am_map.m_x + g.am_map.m_w / 2)
-        < g.am_map.min_x
-    {
+    } else if (g.am_map.m_x + g.am_map.m_w / 2) < g.am_map.min_x {
         g.am_map.m_x = g.am_map.min_x - g.am_map.m_w / 2;
     }
     if g.am_map.m_y + g.am_map.m_h / 2 > g.am_map.max_y {
         g.am_map.m_y = g.am_map.max_y - g.am_map.m_h / 2;
-    } else if (g.am_map.m_y + g.am_map.m_h / 2)
-        < g.am_map.min_y
-    {
+    } else if (g.am_map.m_y + g.am_map.m_h / 2) < g.am_map.min_y {
         g.am_map.m_y = g.am_map.min_y - g.am_map.m_h / 2;
     }
     g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
@@ -177,10 +166,8 @@ pub fn AM_initVariables(g: &mut GameState) {
             }
         }
     }
-    g.am_map.m_x = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x
-        - g.am_map.m_w / 2;
-    g.am_map.m_y = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y
-        - g.am_map.m_h / 2;
+    g.am_map.m_x = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x - g.am_map.m_w / 2;
+    g.am_map.m_y = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y - g.am_map.m_h / 2;
     AM_changeWindowLoc(g);
     g.am_map.old_m_x = g.am_map.m_x;
     g.am_map.old_m_y = g.am_map.m_y;
@@ -273,17 +260,12 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
     let mut key: i32 = 0;
     rc = false_0;
     if !g.am_map.automapactive {
-        if ev.type_0
-            == ev_keydown as i32 as u32
-            && ev.data1 == g.m_controls.key_map_toggle
-        {
+        if ev.type_0 == ev_keydown as i32 as u32 && ev.data1 == g.m_controls.key_map_toggle {
             AM_Start(g);
             g.g_game.viewactive = false;
             rc = true_0;
         }
-    } else if ev.type_0
-        == ev_keydown as i32 as u32
-    {
+    } else if ev.type_0 == ev_keydown as i32 as u32 {
         rc = true_0;
         key = ev.data1;
         if key == g.m_controls.key_map_east {
@@ -353,15 +335,12 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
         } else {
             rc = false_0;
         }
-        if g.g_game.deathmatch == 0
-            && cht_CheckCheat(&mut g.am_map.cheat_amap, ev.data2 as i8) != 0
+        if g.g_game.deathmatch == 0 && cht_CheckCheat(&mut g.am_map.cheat_amap, ev.data2 as i8) != 0
         {
             rc = false_0;
             g.am_map.cheating = (g.am_map.cheating + 1) % 3;
         }
-    } else if ev.type_0
-        == ev_keyup as i32 as u32
-    {
+    } else if ev.type_0 == ev_keyup as i32 as u32 {
         rc = false_0;
         key = ev.data1;
         if key == g.m_controls.key_map_east {
@@ -399,19 +378,25 @@ pub fn AM_changeWindowScale(g: &mut GameState) {
     };
 }
 pub fn AM_doFollowPlayer(g: &mut GameState) {
-    if g.am_map.f_oldloc.x != g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x || g.am_map.f_oldloc.y != g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y {
+    if g.am_map.f_oldloc.x != g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x
+        || g.am_map.f_oldloc.y != g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y
+    {
         g.am_map.m_x = (FixedMul(
-            (FixedMul(g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x, g.am_map.scale_mtof) >> 16)
+            (FixedMul(
+                g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x,
+                g.am_map.scale_mtof,
+            ) >> 16)
                 << 16,
             g.am_map.scale_ftom,
-        ))
-            - g.am_map.m_w / 2;
+        )) - g.am_map.m_w / 2;
         g.am_map.m_y = (FixedMul(
-            (FixedMul(g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y, g.am_map.scale_mtof) >> 16)
+            (FixedMul(
+                g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y,
+                g.am_map.scale_mtof,
+            ) >> 16)
                 << 16,
             g.am_map.scale_ftom,
-        ))
-            - g.am_map.m_h / 2;
+        )) - g.am_map.m_h / 2;
         g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
         g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
         g.am_map.f_oldloc.x = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x;
@@ -470,12 +455,10 @@ pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> bool {
     if outcode1 & outcode2 != 0 {
         return false;
     }
-    fl.a.x = g.am_map.f_x
-        + (FixedMul(ml.a.x - g.am_map.m_x, g.am_map.scale_mtof) >> 16);
+    fl.a.x = g.am_map.f_x + (FixedMul(ml.a.x - g.am_map.m_x, g.am_map.scale_mtof) >> 16);
     fl.a.y = g.am_map.f_y
         + (g.am_map.f_h - (FixedMul(ml.a.y - g.am_map.m_y, g.am_map.scale_mtof) >> 16));
-    fl.b.x = g.am_map.f_x
-        + (FixedMul(ml.b.x - g.am_map.m_x, g.am_map.scale_mtof) >> 16);
+    fl.b.x = g.am_map.f_x + (FixedMul(ml.b.x - g.am_map.m_x, g.am_map.scale_mtof) >> 16);
     fl.b.y = g.am_map.f_y
         + (g.am_map.f_h - (FixedMul(ml.b.y - g.am_map.m_y, g.am_map.scale_mtof) >> 16));
     outcode1 = 0;
@@ -591,29 +574,11 @@ pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: i32) {
         return;
     }
     dx = fl.b.x - fl.a.x;
-    ax = 2
-        * (if dx < 0 {
-            -dx
-        } else {
-            dx
-        });
-    sx = if dx < 0 {
-        -1
-    } else {
-        1
-    };
+    ax = 2 * (if dx < 0 { -dx } else { dx });
+    sx = if dx < 0 { -1 } else { 1 };
     dy = fl.b.y - fl.a.y;
-    ay = 2
-        * (if dy < 0 {
-            -dy
-        } else {
-            dy
-        });
-    sy = if dy < 0 {
-        -1
-    } else {
-        1
-    };
+    ay = 2 * (if dy < 0 { -dy } else { dy });
+    sy = if dy < 0 { -1 } else { 1 };
     x = fl.a.x;
     y = fl.a.y;
     if ax > ay {
@@ -665,12 +630,9 @@ pub fn AM_drawGrid(g: &mut GameState, color: i32) {
         b: mpoint_t { x: 0, y: 0 },
     };
     start = g.am_map.m_x;
-    if (start - g.p_setup.bmaporgx) % (MAPBLOCKUNITS << FRACBITS)
-        != 0
-    {
+    if (start - g.p_setup.bmaporgx) % (MAPBLOCKUNITS << FRACBITS) != 0 {
         start += (MAPBLOCKUNITS << FRACBITS)
-            - (start - g.p_setup.bmaporgx)
-                % (MAPBLOCKUNITS << FRACBITS);
+            - (start - g.p_setup.bmaporgx) % (MAPBLOCKUNITS << FRACBITS);
     }
     end = g.am_map.m_x + g.am_map.m_w;
     ml.a.y = g.am_map.m_y;
@@ -683,12 +645,9 @@ pub fn AM_drawGrid(g: &mut GameState, color: i32) {
         x += MAPBLOCKUNITS << FRACBITS;
     }
     start = g.am_map.m_y;
-    if (start - g.p_setup.bmaporgy) % (MAPBLOCKUNITS << FRACBITS)
-        != 0
-    {
+    if (start - g.p_setup.bmaporgy) % (MAPBLOCKUNITS << FRACBITS) != 0 {
         start += (MAPBLOCKUNITS << FRACBITS)
-            - (start - g.p_setup.bmaporgy)
-                % (MAPBLOCKUNITS << FRACBITS);
+            - (start - g.p_setup.bmaporgy) % (MAPBLOCKUNITS << FRACBITS);
     }
     end = g.am_map.m_y + g.am_map.m_h;
     ml.a.x = g.am_map.m_x;
@@ -713,51 +672,81 @@ pub fn AM_drawWalls(g: &mut GameState) {
         l.a.y = (g.p_setup.lines[(i) as usize].v1).get(&g.p_setup).y;
         l.b.x = (g.p_setup.lines[(i) as usize].v2).get(&g.p_setup).x;
         l.b.y = (g.p_setup.lines[(i) as usize].v2).get(&g.p_setup).y;
-        if g.am_map.cheating != 0 || g.p_setup.lines[(i) as usize].flags as i32 & ML_MAPPED != 0
-        {
+        if g.am_map.cheating != 0 || g.p_setup.lines[(i) as usize].flags as i32 & ML_MAPPED != 0 {
             if !(g.p_setup.lines[(i) as usize].flags as i32 & LINE_NEVERSEE != 0
                 && g.am_map.cheating == 0)
             {
                 if g.p_setup.lines[(i) as usize].backsector.is_none() {
-                    { let __a1 = WALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
-                } else if g.p_setup.lines[(i) as usize].special as i32
-                    == 39
-                {
+                    {
+                        let __a1 = WALLCOLORS + g.am_map.lightlev;
+                        AM_drawMline(g, &l, __a1);
+                    };
+                } else if g.p_setup.lines[(i) as usize].special as i32 == 39 {
                     AM_drawMline(g, &l, WALLCOLORS + WALLRANGE / 2);
                 } else if g.p_setup.lines[(i) as usize].flags as i32 & ML_SECRET != 0 {
                     if g.am_map.cheating != 0 {
-                        { let __a1 = SECRETWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
+                        {
+                            let __a1 = SECRETWALLCOLORS + g.am_map.lightlev;
+                            AM_drawMline(g, &l, __a1);
+                        };
                     } else {
-                        { let __a1 = WALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
+                        {
+                            let __a1 = WALLCOLORS + g.am_map.lightlev;
+                            AM_drawMline(g, &l, __a1);
+                        };
                     }
-                } else if (g.p_setup.lines[(i) as usize].backsector).get(&g.p_setup).floorheight
-                    != (g.p_setup.lines[(i) as usize].frontsector).get(&g.p_setup).floorheight
+                } else if (g.p_setup.lines[(i) as usize].backsector)
+                    .get(&g.p_setup)
+                    .floorheight
+                    != (g.p_setup.lines[(i) as usize].frontsector)
+                        .get(&g.p_setup)
+                        .floorheight
                 {
-                    { let __a1 = FDWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
-                } else if (g.p_setup.lines[(i) as usize].backsector).get(&g.p_setup).ceilingheight
-                    != (g.p_setup.lines[(i) as usize].frontsector).get(&g.p_setup).ceilingheight
+                    {
+                        let __a1 = FDWALLCOLORS + g.am_map.lightlev;
+                        AM_drawMline(g, &l, __a1);
+                    };
+                } else if (g.p_setup.lines[(i) as usize].backsector)
+                    .get(&g.p_setup)
+                    .ceilingheight
+                    != (g.p_setup.lines[(i) as usize].frontsector)
+                        .get(&g.p_setup)
+                        .ceilingheight
                 {
-                    { let __a1 = CDWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
+                    {
+                        let __a1 = CDWALLCOLORS + g.am_map.lightlev;
+                        AM_drawMline(g, &l, __a1);
+                    };
                 } else if g.am_map.cheating != 0 {
-                    { let __a1 = TSWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
+                    {
+                        let __a1 = TSWALLCOLORS + g.am_map.lightlev;
+                        AM_drawMline(g, &l, __a1);
+                    };
                 }
             }
         } else if g.g_game.players[g.am_map.plr].powers[pw_allmap as i32 as usize] != 0
-            && g.p_setup.lines[(i) as usize].flags as i32 & LINE_NEVERSEE == 0 {
-                AM_drawMline(g, &l, GRAYS + 3);
-            }
+            && g.p_setup.lines[(i) as usize].flags as i32 & LINE_NEVERSEE == 0
+        {
+            AM_drawMline(g, &l, GRAYS + 3);
+        }
         i += 1;
     }
 }
 pub fn AM_rotate(g: &mut GameState, x: &mut fixed_t, y: &mut fixed_t, a: angle_t) {
     let mut tmpx: fixed_t = 0;
-    tmpx = FixedMul(*x, g.tables.finesine[2048 + (a >> ANGLETOFINESHIFT) as usize])
-        - FixedMul(*y, g.tables.finesine[(a >> ANGLETOFINESHIFT) as usize]);
+    tmpx = FixedMul(
+        *x,
+        g.tables.finesine[2048 + (a >> ANGLETOFINESHIFT) as usize],
+    ) - FixedMul(*y, g.tables.finesine[(a >> ANGLETOFINESHIFT) as usize]);
     *y = FixedMul(*x, g.tables.finesine[(a >> ANGLETOFINESHIFT) as usize])
-        + FixedMul(*y, g.tables.finesine[2048 + (a >> ANGLETOFINESHIFT) as usize]);
+        + FixedMul(
+            *y,
+            g.tables.finesine[2048 + (a >> ANGLETOFINESHIFT) as usize],
+        );
     *x = tmpx;
 }
-pub fn AM_drawLineCharacter(g: &mut GameState, 
+pub fn AM_drawLineCharacter(
+    g: &mut GameState,
     lineguy: &[mline_t],
     scale: fixed_t,
     angle: angle_t,
@@ -806,9 +795,21 @@ pub fn AM_drawPlayers(g: &mut GameState) {
     let mut color: i32 = 0;
     if !g.g_game.netgame {
         if g.am_map.cheating != 0 {
-            { let __a0 = g.am_map.cheat_player_arrow; let __a3 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).angle; let __a5 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x; let __a6 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y; AM_drawLineCharacter(g, &__a0, 0 as fixed_t, __a3, WHITE, __a5, __a6); };
+            {
+                let __a0 = g.am_map.cheat_player_arrow;
+                let __a3 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).angle;
+                let __a5 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x;
+                let __a6 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y;
+                AM_drawLineCharacter(g, &__a0, 0 as fixed_t, __a3, WHITE, __a5, __a6);
+            };
         } else {
-            { let __a0 = g.am_map.player_arrow; let __a3 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).angle; let __a5 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x; let __a6 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y; AM_drawLineCharacter(g, &__a0, 0 as fixed_t, __a3, WHITE, __a5, __a6); };
+            {
+                let __a0 = g.am_map.player_arrow;
+                let __a3 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).angle;
+                let __a5 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x;
+                let __a6 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y;
+                AM_drawLineCharacter(g, &__a0, 0 as fixed_t, __a3, WHITE, __a5, __a6);
+            };
         }
         return;
     }
@@ -817,21 +818,25 @@ pub fn AM_drawPlayers(g: &mut GameState) {
         their_color += 1;
         p = (i) as usize;
         if !(g.g_game.deathmatch != 0 && !g.g_game.singledemo && p != g.am_map.plr)
-            && !(!g.g_game.playeringame[i as usize]) {
-                if g.g_game.players[p].powers[pw_invisibility as i32 as usize] != 0 {
-                    color = 246;
-                } else {
-                    color = their_colors[their_color as usize];
-                }
-                { let __a0 = g.am_map.player_arrow; let __a3 = g.p_tick.mobj(g.g_game.players[p].mo).angle; let __a5 = g.p_tick.mobj(g.g_game.players[p].mo).x; let __a6 = g.p_tick.mobj(g.g_game.players[p].mo).y; AM_drawLineCharacter(g, &__a0, 0 as fixed_t, __a3, color, __a5, __a6); };
+            && !(!g.g_game.playeringame[i as usize])
+        {
+            if g.g_game.players[p].powers[pw_invisibility as i32 as usize] != 0 {
+                color = 246;
+            } else {
+                color = their_colors[their_color as usize];
             }
+            {
+                let __a0 = g.am_map.player_arrow;
+                let __a3 = g.p_tick.mobj(g.g_game.players[p].mo).angle;
+                let __a5 = g.p_tick.mobj(g.g_game.players[p].mo).x;
+                let __a6 = g.p_tick.mobj(g.g_game.players[p].mo).y;
+                AM_drawLineCharacter(g, &__a0, 0 as fixed_t, __a3, color, __a5, __a6);
+            };
+        }
         i += 1;
     }
 }
-pub fn AM_drawThings(g: &mut GameState, 
-    colors: i32,
-    _colorrange: i32,
-) {
+pub fn AM_drawThings(g: &mut GameState, colors: i32, _colorrange: i32) {
     let mut i: i32 = 0;
     let mut t: MobjRef;
     i = 0;
@@ -839,7 +844,21 @@ pub fn AM_drawThings(g: &mut GameState,
         t = g.p_setup.sectors[(i) as usize].thinglist;
         while !t.is_none() {
             let thintriangle_guy = THINTRIANGLE_GUY;
-            { let __a4 = colors + g.am_map.lightlev; AM_drawLineCharacter(g, &thintriangle_guy, (16 as fixed_t) << FRACBITS, { let m = g.p_tick.mobj(t); m.angle }, __a4, g.p_tick.mobj(t).x, g.p_tick.mobj(t).y); };
+            {
+                let __a4 = colors + g.am_map.lightlev;
+                AM_drawLineCharacter(
+                    g,
+                    &thintriangle_guy,
+                    (16 as fixed_t) << FRACBITS,
+                    {
+                        let m = g.p_tick.mobj(t);
+                        m.angle
+                    },
+                    __a4,
+                    g.p_tick.mobj(t).x,
+                    g.p_tick.mobj(t).y,
+                );
+            };
             t = g.p_tick.mobj(t).snext;
         }
         i += 1;
@@ -857,14 +876,25 @@ pub fn AM_drawMarks(g: &mut GameState) {
             w = 5;
             h = 6;
             fx = g.am_map.f_x
-                + (FixedMul(g.am_map.markpoints[i as usize].x - g.am_map.m_x, g.am_map.scale_mtof)
-                    >> 16);
+                + (FixedMul(
+                    g.am_map.markpoints[i as usize].x - g.am_map.m_x,
+                    g.am_map.scale_mtof,
+                ) >> 16);
             fy = g.am_map.f_y
                 + (g.am_map.f_h
-                    - (FixedMul(g.am_map.markpoints[i as usize].y - g.am_map.m_y, g.am_map.scale_mtof)
-                        >> 16));
-            if fx >= g.am_map.f_x && fx <= g.am_map.f_w - w && fy >= g.am_map.f_y && fy <= g.am_map.f_h - h {
-                { let __a2 = g.am_map.marknums[i as usize]; V_DrawPatch(g, fx, fy, __a2); };
+                    - (FixedMul(
+                        g.am_map.markpoints[i as usize].y - g.am_map.m_y,
+                        g.am_map.scale_mtof,
+                    ) >> 16));
+            if fx >= g.am_map.f_x
+                && fx <= g.am_map.f_w - w
+                && fy >= g.am_map.f_y
+                && fy <= g.am_map.f_h - h
+            {
+                {
+                    let __a2 = g.am_map.marknums[i as usize];
+                    V_DrawPatch(g, fx, fy, __a2);
+                };
             }
         }
         i += 1;
@@ -889,13 +919,18 @@ pub fn AM_Drawer(g: &mut GameState) {
     }
     AM_drawCrosshair(g, XHAIRCOLORS);
     AM_drawMarks(g);
-    { let __a0 = g.am_map.f_x; let __a1 = g.am_map.f_y; let __a2 = g.am_map.f_w; let __a3 = g.am_map.f_h; V_MarkRect(g, __a0, __a1, __a2, __a3); };
+    {
+        let __a0 = g.am_map.f_x;
+        let __a1 = g.am_map.f_y;
+        let __a2 = g.am_map.f_w;
+        let __a3 = g.am_map.f_h;
+        V_MarkRect(g, __a0, __a1, __a2, __a3);
+    };
 }
 pub fn am_map_static_init(g: &mut GameState) {
     g.am_map.cheat_amap = cheatseq_t {
         sequence: *b"iddt\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 5]>() as usize)
-            .wrapping_sub(1_usize),
+        sequence_len: (::core::mem::size_of::<[i8; 5]>() as usize).wrapping_sub(1_usize),
         parameter_chars: 0,
         chars_read: 0_usize,
         param_chars_read: 0,
@@ -964,239 +999,206 @@ impl AmMapState {
             lastepisode: -1,
             lastlevel: -1,
             player_arrow: [
-    mline_t {
-        a: mpoint_t {
-            x: -R_0 + R_0 / 8,
-            y: 0,
-        },
-        b: mpoint_t {
-            x: R_0,
-            y: 0,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: R_0,
-            y: 0,
-        },
-        b: mpoint_t {
-            x: R_0 - R_0 / 2,
-            y: R_0 / 4,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: R_0,
-            y: 0,
-        },
-        b: mpoint_t {
-            x: R_0 - R_0 / 2,
-            y: -R_0 / 4,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: -R_0 + R_0 / 8,
-            y: 0,
-        },
-        b: mpoint_t {
-            x: -R_0 - R_0 / 8,
-            y: R_0 / 4,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: -R_0 + R_0 / 8,
-            y: 0,
-        },
-        b: mpoint_t {
-            x: -R_0 - R_0 / 8,
-            y: -R_0 / 4,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: -R_0 + 3 * R_0 / 8,
-            y: 0,
-        },
-        b: mpoint_t {
-            x: -R_0 + R_0 / 8,
-            y: R_0 / 4,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: -R_0 + 3 * R_0 / 8,
-            y: 0,
-        },
-        b: mpoint_t {
-            x: -R_0 + R_0 / 8,
-            y: -R_0 / 4,
-        },
-    },
-],
+                mline_t {
+                    a: mpoint_t {
+                        x: -R_0 + R_0 / 8,
+                        y: 0,
+                    },
+                    b: mpoint_t { x: R_0, y: 0 },
+                },
+                mline_t {
+                    a: mpoint_t { x: R_0, y: 0 },
+                    b: mpoint_t {
+                        x: R_0 - R_0 / 2,
+                        y: R_0 / 4,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t { x: R_0, y: 0 },
+                    b: mpoint_t {
+                        x: R_0 - R_0 / 2,
+                        y: -R_0 / 4,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t {
+                        x: -R_0 + R_0 / 8,
+                        y: 0,
+                    },
+                    b: mpoint_t {
+                        x: -R_0 - R_0 / 8,
+                        y: R_0 / 4,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t {
+                        x: -R_0 + R_0 / 8,
+                        y: 0,
+                    },
+                    b: mpoint_t {
+                        x: -R_0 - R_0 / 8,
+                        y: -R_0 / 4,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t {
+                        x: -R_0 + 3 * R_0 / 8,
+                        y: 0,
+                    },
+                    b: mpoint_t {
+                        x: -R_0 + R_0 / 8,
+                        y: R_0 / 4,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t {
+                        x: -R_0 + 3 * R_0 / 8,
+                        y: 0,
+                    },
+                    b: mpoint_t {
+                        x: -R_0 + R_0 / 8,
+                        y: -R_0 / 4,
+                    },
+                },
+            ],
             cheat_player_arrow: [
-    mline_t {
-        a: mpoint_t {
-            x: -R_1 + R_1 / 8,
-            y: 0,
-        },
-        b: mpoint_t {
-            x: R_1,
-            y: 0,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: R_1,
-            y: 0,
-        },
-        b: mpoint_t {
-            x: R_1 - R_1 / 2,
-            y: R_1 / 6,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: R_1,
-            y: 0,
-        },
-        b: mpoint_t {
-            x: R_1 - R_1 / 2,
-            y: -R_1 / 6,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: -R_1 + R_1 / 8,
-            y: 0,
-        },
-        b: mpoint_t {
-            x: -R_1 - R_1 / 8,
-            y: R_1 / 6,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: -R_1 + R_1 / 8,
-            y: 0,
-        },
-        b: mpoint_t {
-            x: -R_1 - R_1 / 8,
-            y: -R_1 / 6,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: -R_1 + 3 * R_1 / 8,
-            y: 0,
-        },
-        b: mpoint_t {
-            x: -R_1 + R_1 / 8,
-            y: R_1 / 6,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: -R_1 + 3 * R_1 / 8,
-            y: 0,
-        },
-        b: mpoint_t {
-            x: -R_1 + R_1 / 8,
-            y: -R_1 / 6,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: -R_1 / 2,
-            y: 0,
-        },
-        b: mpoint_t {
-            x: -R_1 / 2,
-            y: -R_1 / 6,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: -R_1 / 2,
-            y: -R_1 / 6,
-        },
-        b: mpoint_t {
-            x: -R_1 / 2 + R_1 / 6,
-            y: -R_1 / 6,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: -R_1 / 2 + R_1 / 6,
-            y: -R_1 / 6,
-        },
-        b: mpoint_t {
-            x: -R_1 / 2 + R_1 / 6,
-            y: R_1 / 4,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: -R_1 / 6,
-            y: 0,
-        },
-        b: mpoint_t {
-            x: -R_1 / 6,
-            y: -R_1 / 6,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: -R_1 / 6,
-            y: -R_1 / 6,
-        },
-        b: mpoint_t {
-            x: 0,
-            y: -R_1 / 6,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: 0,
-            y: -R_1 / 6,
-        },
-        b: mpoint_t {
-            x: 0,
-            y: R_1 / 4,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: R_1 / 6,
-            y: R_1 / 4,
-        },
-        b: mpoint_t {
-            x: R_1 / 6,
-            y: -R_1 / 7,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: R_1 / 6,
-            y: -R_1 / 7,
-        },
-        b: mpoint_t {
-            x: R_1 / 6 + R_1 / 32,
-            y: -R_1 / 7 - R_1 / 32,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: R_1 / 6 + R_1 / 32,
-            y: -R_1 / 7 - R_1 / 32,
-        },
-        b: mpoint_t {
-            x: R_1 / 6 + R_1 / 10,
-            y: -R_1 / 7,
-        },
-    },
-],
+                mline_t {
+                    a: mpoint_t {
+                        x: -R_1 + R_1 / 8,
+                        y: 0,
+                    },
+                    b: mpoint_t { x: R_1, y: 0 },
+                },
+                mline_t {
+                    a: mpoint_t { x: R_1, y: 0 },
+                    b: mpoint_t {
+                        x: R_1 - R_1 / 2,
+                        y: R_1 / 6,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t { x: R_1, y: 0 },
+                    b: mpoint_t {
+                        x: R_1 - R_1 / 2,
+                        y: -R_1 / 6,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t {
+                        x: -R_1 + R_1 / 8,
+                        y: 0,
+                    },
+                    b: mpoint_t {
+                        x: -R_1 - R_1 / 8,
+                        y: R_1 / 6,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t {
+                        x: -R_1 + R_1 / 8,
+                        y: 0,
+                    },
+                    b: mpoint_t {
+                        x: -R_1 - R_1 / 8,
+                        y: -R_1 / 6,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t {
+                        x: -R_1 + 3 * R_1 / 8,
+                        y: 0,
+                    },
+                    b: mpoint_t {
+                        x: -R_1 + R_1 / 8,
+                        y: R_1 / 6,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t {
+                        x: -R_1 + 3 * R_1 / 8,
+                        y: 0,
+                    },
+                    b: mpoint_t {
+                        x: -R_1 + R_1 / 8,
+                        y: -R_1 / 6,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t { x: -R_1 / 2, y: 0 },
+                    b: mpoint_t {
+                        x: -R_1 / 2,
+                        y: -R_1 / 6,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t {
+                        x: -R_1 / 2,
+                        y: -R_1 / 6,
+                    },
+                    b: mpoint_t {
+                        x: -R_1 / 2 + R_1 / 6,
+                        y: -R_1 / 6,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t {
+                        x: -R_1 / 2 + R_1 / 6,
+                        y: -R_1 / 6,
+                    },
+                    b: mpoint_t {
+                        x: -R_1 / 2 + R_1 / 6,
+                        y: R_1 / 4,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t { x: -R_1 / 6, y: 0 },
+                    b: mpoint_t {
+                        x: -R_1 / 6,
+                        y: -R_1 / 6,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t {
+                        x: -R_1 / 6,
+                        y: -R_1 / 6,
+                    },
+                    b: mpoint_t { x: 0, y: -R_1 / 6 },
+                },
+                mline_t {
+                    a: mpoint_t { x: 0, y: -R_1 / 6 },
+                    b: mpoint_t { x: 0, y: R_1 / 4 },
+                },
+                mline_t {
+                    a: mpoint_t {
+                        x: R_1 / 6,
+                        y: R_1 / 4,
+                    },
+                    b: mpoint_t {
+                        x: R_1 / 6,
+                        y: -R_1 / 7,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t {
+                        x: R_1 / 6,
+                        y: -R_1 / 7,
+                    },
+                    b: mpoint_t {
+                        x: R_1 / 6 + R_1 / 32,
+                        y: -R_1 / 7 - R_1 / 32,
+                    },
+                },
+                mline_t {
+                    a: mpoint_t {
+                        x: R_1 / 6 + R_1 / 32,
+                        y: -R_1 / 7 - R_1 / 32,
+                    },
+                    b: mpoint_t {
+                        x: R_1 / 6 + R_1 / 10,
+                        y: -R_1 / 7,
+                    },
+                },
+            ],
             cheating: 0,
             grid: 0,
             leveljuststarted: 1,
@@ -1241,13 +1243,13 @@ impl AmMapState {
             markpointnum: 0,
             followplayer: 1,
             cheat_amap: cheatseq_t {
-    sequence: [0; 25],
-    sequence_len: 0,
-    parameter_chars: 0,
-    chars_read: 0,
-    param_chars_read: 0,
-    parameter_buf: [0; 5],
-},
+                sequence: [0; 25],
+                sequence_len: 0,
+                parameter_chars: 0,
+                chars_read: 0,
+                param_chars_read: 0,
+                parameter_buf: [0; 5],
+            },
             stopped: true,
         }
     }

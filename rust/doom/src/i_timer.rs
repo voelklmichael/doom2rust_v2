@@ -1,8 +1,8 @@
 #![forbid(unsafe_code)]
 //! Timer: tic counter and sleeping (C: i_timer.c).
-use crate::types::*;
 use crate::src::doomgeneric_headless::{DG_GetTicksMs, DG_SleepMs};
-use crate::src::game::{GameState};
+use crate::src::game::GameState;
+use crate::types::*;
 pub fn I_GetTicks(g: &mut GameState) -> i32 {
     DG_GetTicksMs(g) as i32
 }
@@ -13,9 +13,7 @@ pub fn I_GetTime(g: &mut GameState) -> i32 {
         g.i_timer.basetime = ticks;
     }
     ticks = ticks.wrapping_sub(g.i_timer.basetime);
-    ticks
-        .wrapping_mul(TICRATE as u32)
-        .wrapping_div(1000_u32) as i32
+    ticks.wrapping_mul(TICRATE as u32).wrapping_div(1000_u32) as i32
 }
 pub fn I_GetTimeMS(g: &mut GameState) -> i32 {
     let mut ticks: u32 = 0;
@@ -36,8 +34,6 @@ pub struct ITimerState {
 }
 impl ITimerState {
     pub const fn new() -> Self {
-        Self {
-            basetime: 0_u32,
-        }
+        Self { basetime: 0_u32 }
     }
 }

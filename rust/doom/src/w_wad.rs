@@ -1,11 +1,11 @@
 #![forbid(unsafe_code)]
 //! WAD file directory and lump access (C: w_wad.c).
+use crate::src::d_iwad::D_SuggestGameName;
+use crate::src::d_mode::D_GameMissionString;
+use crate::src::game::GameState;
+use crate::src::i_system::I_Error;
+use crate::src::m_misc::M_ExtractFileBase;
 use crate::types::*;
-use crate::src::d_iwad::{D_SuggestGameName};
-use crate::src::d_mode::{D_GameMissionString};
-use crate::src::i_system::{I_Error};
-use crate::src::m_misc::{M_ExtractFileBase};
-use crate::src::game::{GameState};
 pub fn W_LumpNameHash(s: &[i8; 8]) -> u32 {
     let mut result: u32 = 5381;
     for &c in s.iter() {
@@ -37,14 +37,19 @@ pub fn W_AddFile(g: &mut GameState, filename: &str) -> bool {
     g.w_wad.numfiles += 1;
     // (name, filepos, size)
     let mut infos: Vec<([i8; 8], i32, i32)> = Vec::new();
-    if !(filename.len() >= 3 && filename.as_bytes()[filename.len() - 3..].eq_ignore_ascii_case(b"wad")) {
+    if !(filename.len() >= 3
+        && filename.as_bytes()[filename.len() - 3..].eq_ignore_ascii_case(b"wad"))
+    {
         let mut name = [0_i8; 8];
         M_ExtractFileBase(filename, &mut name);
         infos.push((name, 0, file.len() as i32));
     } else {
         // A short file reads as zeroes in the C code (uninitialised header); report it as a bad id.
         if file.len() < 12 || (&file[0..4] != b"IWAD" && &file[0..4] != b"PWAD") {
-            I_Error(g, &::std::format!("Wad file {} doesn't have IWAD or PWAD id\n", filename));
+            I_Error(
+                g,
+                &::std::format!("Wad file {} doesn't have IWAD or PWAD id\n", filename),
+            );
         }
         let numlumps = le_i32(&file, 4);
         let infotableofs = le_i32(&file, 8);
@@ -69,7 +74,13 @@ pub fn W_AddFile(g: &mut GameState, filename: &str) -> bool {
         nm[..n].copy_from_slice(&name[..n]);
         let lo = (pos.max(0) as usize).min(file.len());
         let hi = lo.saturating_add(size.max(0) as usize).min(file.len());
-        g.w_wad.lumps.push(Lump { name: nm, file: file_no, position: pos, size, data: file[lo..hi].to_vec() });
+        g.w_wad.lumps.push(Lump {
+            name: nm,
+            file: file_no,
+            position: pos,
+            size,
+            data: file[lo..hi].to_vec(),
+        });
     }
     g.w_wad.numlumps = g.w_wad.lumps.len() as u32;
     g.w_wad.hash = None;
@@ -148,7 +159,12 @@ pub fn W_LumpData(g: &mut GameState, lump: u32) -> &[u8] {
     }
     let l = &g.w_wad.lumps[lump as usize];
     if (l.data.len() as i64) < l.size as i64 {
-        let msg = ::std::format!("W_ReadLump: only read {} of {} on lump {}", l.data.len(), l.size, lump);
+        let msg = ::std::format!(
+            "W_ReadLump: only read {} of {} on lump {}",
+            l.data.len(),
+            l.size,
+            lump
+        );
         I_Error(g, &msg);
     }
     &g.w_wad.lumps[lump as usize].data
@@ -175,7 +191,10 @@ pub fn W_Patch(g: &mut GameState, name: &str) -> PatchH {
 }
 pub fn W_PatchNum(g: &mut GameState, lumpnum: i32) -> PatchH {
     if lumpnum as u32 >= g.w_wad.numlumps {
-        I_Error(g, &::std::format!("W_CacheLumpNum: {} >= numlumps", lumpnum));
+        I_Error(
+            g,
+            &::std::format!("W_CacheLumpNum: {} >= numlumps", lumpnum),
+        );
     }
     PatchH(lumpnum)
 }
@@ -184,19 +203,32 @@ fn patch_field(g: &GameState, p: PatchH, at: usize) -> i32 {
         return 0;
     }
     match g.w_wad.lumps.get(p.0 as usize) {
-        Some(l) if l.data.len() >= at + 2 => i16::from_le_bytes([l.data[at], l.data[at + 1]]) as i32,
+        Some(l) if l.data.len() >= at + 2 => {
+            i16::from_le_bytes([l.data[at], l.data[at + 1]]) as i32
+        }
         _ => 0,
     }
 }
-pub fn patch_width(g: &GameState, p: PatchH) -> i32 { patch_field(g, p, 0) }
-pub fn patch_height(g: &GameState, p: PatchH) -> i32 { patch_field(g, p, 2) }
-pub fn patch_leftoffset(g: &GameState, p: PatchH) -> i32 { patch_field(g, p, 4) }
-pub fn patch_topoffset(g: &GameState, p: PatchH) -> i32 { patch_field(g, p, 6) }
+pub fn patch_width(g: &GameState, p: PatchH) -> i32 {
+    patch_field(g, p, 0)
+}
+pub fn patch_height(g: &GameState, p: PatchH) -> i32 {
+    patch_field(g, p, 2)
+}
+pub fn patch_leftoffset(g: &GameState, p: PatchH) -> i32 {
+    patch_field(g, p, 4)
+}
+pub fn patch_topoffset(g: &GameState, p: PatchH) -> i32 {
+    patch_field(g, p, 6)
+}
 /// Pointer to the cached lump data (valid until the program exits; the tag is ignored,
 /// lumps are never purged).
 pub fn W_CacheLumpNum(g: &mut GameState, lumpnum: i32, _tag: i32) -> *mut ::core::ffi::c_void {
     if lumpnum as u32 >= g.w_wad.numlumps {
-        I_Error(g, &::std::format!("W_CacheLumpNum: {} >= numlumps", lumpnum));
+        I_Error(
+            g,
+            &::std::format!("W_CacheLumpNum: {} >= numlumps", lumpnum),
+        );
     }
     W_LumpData(g, lumpnum as u32);
     g.w_wad.lumps[lumpnum as usize].data.as_mut_ptr() as *mut ::core::ffi::c_void
@@ -207,7 +239,10 @@ pub fn W_CacheLumpName(g: &mut GameState, name: &str, tag: i32) -> *mut ::core::
 }
 pub fn W_ReleaseLumpNum(g: &mut GameState, lumpnum: i32) {
     if lumpnum as u32 >= g.w_wad.numlumps {
-        I_Error(g, &::std::format!("W_ReleaseLumpNum: {} >= numlumps", lumpnum));
+        I_Error(
+            g,
+            &::std::format!("W_ReleaseLumpNum: {} >= numlumps", lumpnum),
+        );
     }
 }
 pub fn W_ReleaseLumpName(g: &mut GameState, name: &str) {
@@ -217,7 +252,16 @@ pub fn W_ReleaseLumpName(g: &mut GameState, name: &str) {
 pub fn W_GenerateHashTable(g: &mut GameState) {
     let mut h = ::std::collections::HashMap::new();
     for (i, l) in g.w_wad.lumps.iter().enumerate() {
-        let b: [u8; 8] = [l.name[0] as u8, l.name[1] as u8, l.name[2] as u8, l.name[3] as u8, l.name[4] as u8, l.name[5] as u8, l.name[6] as u8, l.name[7] as u8];
+        let b: [u8; 8] = [
+            l.name[0] as u8,
+            l.name[1] as u8,
+            l.name[2] as u8,
+            l.name[3] as u8,
+            l.name[4] as u8,
+            l.name[5] as u8,
+            l.name[6] as u8,
+            l.name[7] as u8,
+        ];
         h.insert(name_key(&b), i);
     }
     g.w_wad.hash = Some(h);
@@ -245,7 +289,14 @@ pub struct Lump {
 /// Lump number of the lump whose data starts at (or contains) address `p`.
 pub fn W_LumpOfAddr(g: &mut GameState, p: usize) -> Option<usize> {
     if g.w_wad.addr_index.is_empty() {
-        let mut v: Vec<(usize, usize)> = g.w_wad.lumps.iter().enumerate().filter(|(_, l)| !l.data.is_empty()).map(|(i, l)| (l.data.as_ptr() as usize, i)).collect();
+        let mut v: Vec<(usize, usize)> = g
+            .w_wad
+            .lumps
+            .iter()
+            .enumerate()
+            .filter(|(_, l)| !l.data.is_empty())
+            .map(|(i, l)| (l.data.as_ptr() as usize, i))
+            .collect();
         v.sort();
         g.w_wad.addr_index = v;
     }
@@ -254,7 +305,11 @@ pub fn W_LumpOfAddr(g: &mut GameState, p: usize) -> Option<usize> {
         return None;
     }
     let (a, i) = g.w_wad.addr_index[k - 1];
-    if p < a + g.w_wad.lumps[i].data.len() { Some(i) } else { None }
+    if p < a + g.w_wad.lumps[i].data.len() {
+        Some(i)
+    } else {
+        None
+    }
 }
 pub struct WWadState {
     pub addr_index: Vec<(usize, usize)>,
@@ -273,23 +328,23 @@ impl WWadState {
             lumps: Vec::new(),
             hash: None,
             unique_lumps: [
-    C2RustUnnamed_3b60098b {
-        mission: doom,
-        lumpname: "POSSA1",
-    },
-    C2RustUnnamed_3b60098b {
-        mission: heretic,
-        lumpname: "IMPXA1",
-    },
-    C2RustUnnamed_3b60098b {
-        mission: hexen,
-        lumpname: "ETTNA1",
-    },
-    C2RustUnnamed_3b60098b {
-        mission: strife,
-        lumpname: "AGRDA1",
-    },
-],
+                C2RustUnnamed_3b60098b {
+                    mission: doom,
+                    lumpname: "POSSA1",
+                },
+                C2RustUnnamed_3b60098b {
+                    mission: heretic,
+                    lumpname: "IMPXA1",
+                },
+                C2RustUnnamed_3b60098b {
+                    mission: hexen,
+                    lumpname: "ETTNA1",
+                },
+                C2RustUnnamed_3b60098b {
+                    mission: strife,
+                    lumpname: "AGRDA1",
+                },
+            ],
         }
     }
 }

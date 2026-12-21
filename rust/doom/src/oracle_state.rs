@@ -1,8 +1,8 @@
 #![forbid(unsafe_code)]
 //! Hashes of game state used by the oracle test harness (no C counterpart).
-use crate::types::*;
-use crate::src::game::{GameState};
+use crate::src::game::GameState;
 use crate::src::p_tick::Thinker;
+use crate::types::*;
 fn mix(h: &mut u64, v: u32) {
     for i in 0..4 {
         *h ^= (v >> (8 * i) & 0xff) as u64;
@@ -83,8 +83,6 @@ pub struct OracleStateState {
 }
 impl OracleStateState {
     pub const fn new() -> Self {
-        Self {
-            h: 0,
-        }
+        Self { h: 0 }
     }
 }

@@ -1,21 +1,17 @@
 #![forbid(unsafe_code)]
 //! Object interaction: pickups, damage, kills (C: p_inter.c).
+use crate::src::am_map::AM_Stop;
+use crate::src::game::GameState;
+use crate::src::i_system::{I_Error, I_Tactile};
+use crate::src::m_fixed::FixedMul;
+use crate::src::m_random::P_Random;
+use crate::src::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnMobj};
+use crate::src::p_pspr::P_DropWeapon;
+use crate::src::r_main::R_PointToAngle2;
+use crate::src::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::MobjRef;
 use crate::types::*;
-use crate::src::am_map::{AM_Stop};
-use crate::src::i_system::{I_Error, I_Tactile};
-use crate::src::m_fixed::{FixedMul};
-use crate::src::m_random::{P_Random};
-use crate::src::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnMobj};
-use crate::src::p_pspr::{P_DropWeapon};
-use crate::src::r_main::{R_PointToAngle2};
-use crate::src::s_sound::{SoundOrigin, S_StartSound};
-use crate::src::game::{GameState};
-pub fn P_GiveAmmo(g: &mut GameState, 
-    player: PlayerRef,
-    ammo: ammotype_t,
-    mut num: i32,
-) -> bool {
+pub fn P_GiveAmmo(g: &mut GameState, player: PlayerRef, ammo: ammotype_t, mut num: i32) -> bool {
     let mut oldammo: i32 = 0;
     if ammo == am_noammo as i32 as u32 {
         return false;
@@ -31,24 +27,21 @@ pub fn P_GiveAmmo(g: &mut GameState,
     } else {
         num = g.p_inter.clipammo[ammo as usize] / 2;
     }
-    if g.g_game.gameskill == sk_baby
-        || g.g_game.gameskill == sk_nightmare
-    {
+    if g.g_game.gameskill == sk_baby || g.g_game.gameskill == sk_nightmare {
         num <<= 1;
     }
     oldammo = player.get(&g.g_game).ammo[ammo as usize];
     player.get_mut(&mut g.g_game).ammo[ammo as usize] += num;
     if player.get(&g.g_game).ammo[ammo as usize] > player.get(&g.g_game).maxammo[ammo as usize] {
-        player.get_mut(&mut g.g_game).ammo[ammo as usize] = player.get(&g.g_game).maxammo[ammo as usize];
+        player.get_mut(&mut g.g_game).ammo[ammo as usize] =
+            player.get(&g.g_game).maxammo[ammo as usize];
     }
     if oldammo != 0 {
         return true;
     }
     match ammo {
         0 => {
-            if player.get(&g.g_game).readyweapon
-                == wp_fist as i32 as u32
-            {
+            if player.get(&g.g_game).readyweapon == wp_fist as i32 as u32 {
                 if player.get(&g.g_game).weaponowned[wp_chaingun as i32 as usize] {
                     player.get_mut(&mut g.g_game).pendingweapon = wp_chaingun;
                 } else {
@@ -57,34 +50,32 @@ pub fn P_GiveAmmo(g: &mut GameState,
             }
         }
         1 => {
-            if (player.get(&g.g_game).readyweapon
-                == wp_fist as i32 as u32
-                || player.get(&g.g_game).readyweapon
-                    == wp_pistol as i32 as u32)
-                && player.get(&g.g_game).weaponowned[wp_shotgun as i32 as usize] {
-                    player.get_mut(&mut g.g_game).pendingweapon = wp_shotgun;
-                }
+            if (player.get(&g.g_game).readyweapon == wp_fist as i32 as u32
+                || player.get(&g.g_game).readyweapon == wp_pistol as i32 as u32)
+                && player.get(&g.g_game).weaponowned[wp_shotgun as i32 as usize]
+            {
+                player.get_mut(&mut g.g_game).pendingweapon = wp_shotgun;
+            }
         }
         2 => {
-            if (player.get(&g.g_game).readyweapon
-                == wp_fist as i32 as u32
-                || player.get(&g.g_game).readyweapon
-                    == wp_pistol as i32 as u32)
-                && player.get(&g.g_game).weaponowned[wp_plasma as i32 as usize] {
-                    player.get_mut(&mut g.g_game).pendingweapon = wp_plasma;
-                }
+            if (player.get(&g.g_game).readyweapon == wp_fist as i32 as u32
+                || player.get(&g.g_game).readyweapon == wp_pistol as i32 as u32)
+                && player.get(&g.g_game).weaponowned[wp_plasma as i32 as usize]
+            {
+                player.get_mut(&mut g.g_game).pendingweapon = wp_plasma;
+            }
         }
-        3
-            if player.get(&g.g_game).readyweapon
-                == wp_fist as i32 as u32
-                && player.get(&g.g_game).weaponowned[wp_missile as i32 as usize] => {
-                    player.get_mut(&mut g.g_game).pendingweapon = wp_missile;
-                }
+        3 if player.get(&g.g_game).readyweapon == wp_fist as i32 as u32
+            && player.get(&g.g_game).weaponowned[wp_missile as i32 as usize] =>
+        {
+            player.get_mut(&mut g.g_game).pendingweapon = wp_missile;
+        }
         _ => {}
     }
     true
 }
-pub fn P_GiveWeapon(g: &mut GameState, 
+pub fn P_GiveWeapon(
+    g: &mut GameState,
     player: PlayerRef,
     weapon: weapontype_t,
     dropped: bool,
@@ -98,25 +89,33 @@ pub fn P_GiveWeapon(g: &mut GameState,
         player.get_mut(&mut g.g_game).bonuscount += BONUSADD;
         player.get_mut(&mut g.g_game).weaponowned[weapon as usize] = true;
         if g.g_game.deathmatch != 0 {
-            { let __a1 = g.d_items.weaponinfo[weapon as usize].ammo; P_GiveAmmo(g, player, __a1, 5); };
+            {
+                let __a1 = g.d_items.weaponinfo[weapon as usize].ammo;
+                P_GiveAmmo(g, player, __a1, 5);
+            };
         } else {
-            { let __a1 = g.d_items.weaponinfo[weapon as usize].ammo; P_GiveAmmo(g, player, __a1, 2); };
+            {
+                let __a1 = g.d_items.weaponinfo[weapon as usize].ammo;
+                P_GiveAmmo(g, player, __a1, 2);
+            };
         }
         player.get_mut(&mut g.g_game).pendingweapon = weapon;
-        if player
-            == PlayerRef::from_index(g.g_game.consoleplayer as i64)
-        {
+        if player == PlayerRef::from_index(g.g_game.consoleplayer as i64) {
             S_StartSound(g, SoundOrigin::None, sfx_wpnup as i32);
         }
         return false;
     }
-    if g.d_items.weaponinfo[weapon as usize].ammo
-        != am_noammo as i32 as u32
-    {
+    if g.d_items.weaponinfo[weapon as usize].ammo != am_noammo as i32 as u32 {
         if dropped {
-            gaveammo = { let __a1 = g.d_items.weaponinfo[weapon as usize].ammo; P_GiveAmmo(g, player, __a1, 1) };
+            gaveammo = {
+                let __a1 = g.d_items.weaponinfo[weapon as usize].ammo;
+                P_GiveAmmo(g, player, __a1, 1)
+            };
         } else {
-            gaveammo = { let __a1 = g.d_items.weaponinfo[weapon as usize].ammo; P_GiveAmmo(g, player, __a1, 2) };
+            gaveammo = {
+                let __a1 = g.d_items.weaponinfo[weapon as usize].ammo;
+                P_GiveAmmo(g, player, __a1, 2)
+            };
         }
     } else {
         gaveammo = false;
@@ -130,10 +129,7 @@ pub fn P_GiveWeapon(g: &mut GameState,
     }
     gaveweapon || gaveammo
 }
-pub fn P_GiveBody(g: &mut GameState,
-    player: PlayerRef,
-    num: i32,
-) -> bool {
+pub fn P_GiveBody(g: &mut GameState, player: PlayerRef, num: i32) -> bool {
     if player.get(&g.g_game).health >= MAXHEALTH {
         return false;
     }
@@ -144,10 +140,7 @@ pub fn P_GiveBody(g: &mut GameState,
     g.p_tick.mobj_mut(player.get(&g.g_game).mo).health = player.get(&g.g_game).health;
     true
 }
-pub fn P_GiveArmor(g: &mut GameState,
-    player: PlayerRef,
-    armortype: i32,
-) -> bool {
+pub fn P_GiveArmor(g: &mut GameState, player: PlayerRef, armortype: i32) -> bool {
     let mut hits: i32 = 0;
     hits = armortype * 100;
     if player.get(&g.g_game).armorpoints >= hits {
@@ -164,10 +157,7 @@ pub fn P_GiveCard(g: &mut GameState, player: PlayerRef, card: card_t) {
     player.get_mut(&mut g.g_game).bonuscount = BONUSADD;
     player.get_mut(&mut g.g_game).cards[card as usize] = true;
 }
-pub fn P_GivePower(g: &mut GameState,
-    player: PlayerRef,
-    power: i32,
-) -> bool {
+pub fn P_GivePower(g: &mut GameState, player: PlayerRef, power: i32) -> bool {
     if power == pw_invulnerability as i32 {
         player.get_mut(&mut g.g_game).powers[power as usize] = INVULNTICS as i32;
         return true;
@@ -251,9 +241,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             sound = sfx_getpow as i32;
         }
         74 => {
-            if g.doomstat.gamemode
-                != commercial as i32 as u32
-            {
+            if g.doomstat.gamemode != commercial as i32 as u32 {
                 return;
             }
             player.get_mut(&mut g.g_game).health = deh_megasphere_health;
@@ -327,7 +315,8 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
                 return;
             }
             if player.get(&g.g_game).health < 25 {
-                player.get_mut(&mut g.g_game).message = Some("Picked up a medikit that you REALLY need!");
+                player.get_mut(&mut g.g_game).message =
+                    Some("Picked up a medikit that you REALLY need!");
             } else {
                 player.get_mut(&mut g.g_game).message = Some("Picked up a medikit.");
             }
@@ -344,9 +333,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("Berserk!");
-            if player.get(&g.g_game).readyweapon
-                != wp_fist as i32 as u32
-            {
+            if player.get(&g.g_game).readyweapon != wp_fist as i32 as u32 {
                 player.get_mut(&mut g.g_game).pendingweapon = wp_fist;
             }
             sound = sfx_getpow as i32;
@@ -455,12 +442,12 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             sound = sfx_wpnup as i32;
         }
         88 => {
-            if !P_GiveWeapon(g, 
+            if !P_GiveWeapon(
+                g,
                 player,
                 wp_chaingun,
                 g.p_tick.mobj(special).flags & MF_DROPPED as i32 != 0,
-            )
-            {
+            ) {
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("You got the chaingun!");
@@ -488,24 +475,24 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             sound = sfx_wpnup as i32;
         }
         92 => {
-            if !P_GiveWeapon(g, 
+            if !P_GiveWeapon(
+                g,
                 player,
                 wp_shotgun,
                 g.p_tick.mobj(special).flags & MF_DROPPED as i32 != 0,
-            )
-            {
+            ) {
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("You got the shotgun!");
             sound = sfx_wpnup as i32;
         }
         93 => {
-            if !P_GiveWeapon(g, 
+            if !P_GiveWeapon(
+                g,
                 player,
                 wp_supershotgun,
                 g.p_tick.mobj(special).flags & MF_DROPPED as i32 != 0,
-            )
-            {
+            ) {
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("You got the super shotgun!");
@@ -520,40 +507,42 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
     }
     P_RemoveMobj(g, special);
     player.get_mut(&mut g.g_game).bonuscount += BONUSADD;
-    if player == PlayerRef::from_index(g.g_game.consoleplayer as i64)
-    {
+    if player == PlayerRef::from_index(g.g_game.consoleplayer as i64) {
         S_StartSound(g, SoundOrigin::None, sound);
     }
 }
 pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
     let mut item: mobjtype_t = MT_PLAYER;
     let mut mo: MobjRef = MobjRef::NONE;
-    g.p_tick.mobj_mut(target).flags &= !(MF_SHOOTABLE as i32
-        | MF_FLOAT as i32
-        | MF_SKULLFLY as i32);
-    if g.p_tick.mobj(target).type_0
-        != MT_SKULL as i32 as u32
-    {
+    g.p_tick.mobj_mut(target).flags &=
+        !(MF_SHOOTABLE as i32 | MF_FLOAT as i32 | MF_SKULLFLY as i32);
+    if g.p_tick.mobj(target).type_0 != MT_SKULL as i32 as u32 {
         g.p_tick.mobj_mut(target).flags &= !(MF_NOGRAVITY as i32);
     }
     g.p_tick.mobj_mut(target).flags |= MF_CORPSE as i32 | MF_DROPOFF as i32;
     g.p_tick.mobj_mut(target).height >>= 2;
     if !source.is_none() && !g.p_tick.mobj(source).player.is_none() {
         if g.p_tick.mobj(target).flags & MF_COUNTKILL as i32 != 0 {
-            (g.p_tick.mobj(source).player).get_mut(&mut g.g_game).killcount += 1;
+            (g.p_tick.mobj(source).player)
+                .get_mut(&mut g.g_game)
+                .killcount += 1;
         }
         if !g.p_tick.mobj(target).player.is_none() {
-            (g.p_tick.mobj(source).player).get_mut(&mut g.g_game).frags[g.p_tick.mobj(target).player.index() as usize] += 1;
+            (g.p_tick.mobj(source).player).get_mut(&mut g.g_game).frags
+                [g.p_tick.mobj(target).player.index() as usize] += 1;
         }
     } else if !g.g_game.netgame && g.p_tick.mobj(target).flags & MF_COUNTKILL as i32 != 0 {
         g.g_game.players[0_usize].killcount += 1;
     }
     if !g.p_tick.mobj(target).player.is_none() {
         if source.is_none() {
-            (g.p_tick.mobj(target).player).get_mut(&mut g.g_game).frags[g.p_tick.mobj(target).player.index() as usize] += 1;
+            (g.p_tick.mobj(target).player).get_mut(&mut g.g_game).frags
+                [g.p_tick.mobj(target).player.index() as usize] += 1;
         }
         g.p_tick.mobj_mut(target).flags &= !(MF_SOLID as i32);
-        (g.p_tick.mobj(target).player).get_mut(&mut g.g_game).playerstate = PST_DEAD;
+        (g.p_tick.mobj(target).player)
+            .get_mut(&mut g.g_game)
+            .playerstate = PST_DEAD;
         P_DropWeapon(g, g.p_tick.mobj(target).player);
         if g.p_tick.mobj(target).player == PlayerRef::from_index((g.g_game.consoleplayer) as i64)
             && g.am_map.automapactive
@@ -561,10 +550,20 @@ pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
             AM_Stop(g);
         }
     }
-    if g.p_tick.mobj(target).health < -g.p_tick.mobj(target).info.get(&g.info).spawnhealth && g.p_tick.mobj(target).info.get(&g.info).xdeathstate != 0 {
-        P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).xdeathstate as statenum_t);
+    if g.p_tick.mobj(target).health < -g.p_tick.mobj(target).info.get(&g.info).spawnhealth
+        && g.p_tick.mobj(target).info.get(&g.info).xdeathstate != 0
+    {
+        P_SetMobjState(
+            g,
+            target,
+            g.p_tick.mobj(target).info.get(&g.info).xdeathstate as statenum_t,
+        );
     } else {
-        P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).deathstate as statenum_t);
+        P_SetMobjState(
+            g,
+            target,
+            g.p_tick.mobj(target).info.get(&g.info).deathstate as statenum_t,
+        );
     }
     g.p_tick.mobj_mut(target).tics -= P_Random(g) & 3;
     if g.p_tick.mobj(target).tics < 1 {
@@ -585,10 +584,17 @@ pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
         }
         _ => return,
     }
-    mo = P_SpawnMobj(g, g.p_tick.mobj(target).x, g.p_tick.mobj(target).y, ONFLOORZ, item);
+    mo = P_SpawnMobj(
+        g,
+        g.p_tick.mobj(target).x,
+        g.p_tick.mobj(target).y,
+        ONFLOORZ,
+        item,
+    );
     g.p_tick.mobj_mut(mo).flags |= MF_DROPPED as i32;
 }
-pub fn P_DamageMobj(g: &mut GameState, 
+pub fn P_DamageMobj(
+    g: &mut GameState,
     target: MobjRef,
     inflictor: MobjRef,
     source: MobjRef,
@@ -621,9 +627,14 @@ pub fn P_DamageMobj(g: &mut GameState,
             || (g.p_tick.mobj(source).player).get(&g.g_game).readyweapon
                 != wp_chainsaw as i32 as u32)
     {
-        ang = R_PointToAngle2(g, g.p_tick.mobj(inflictor).x, g.p_tick.mobj(inflictor).y, g.p_tick.mobj(target).x, g.p_tick.mobj(target).y);
-        thrust = damage * (FRACUNIT >> 3) * 100
-            / g.p_tick.mobj(target).info.get(&g.info).mass;
+        ang = R_PointToAngle2(
+            g,
+            g.p_tick.mobj(inflictor).x,
+            g.p_tick.mobj(inflictor).y,
+            g.p_tick.mobj(target).x,
+            g.p_tick.mobj(target).y,
+        );
+        thrust = damage * (FRACUNIT >> 3) * 100 / g.p_tick.mobj(target).info.get(&g.info).mass;
         if damage < 40
             && damage > g.p_tick.mobj(target).health
             && g.p_tick.mobj(target).z - g.p_tick.mobj(inflictor).z > 64 * FRACUNIT
@@ -633,11 +644,18 @@ pub fn P_DamageMobj(g: &mut GameState,
             thrust *= 4;
         }
         ang >>= ANGLETOFINESHIFT;
-        g.p_tick.mobj_mut(target).momx += FixedMul(thrust, g.tables.finesine[2048 + (ang) as usize]);
+        g.p_tick.mobj_mut(target).momx +=
+            FixedMul(thrust, g.tables.finesine[2048 + (ang) as usize]);
         g.p_tick.mobj_mut(target).momy += FixedMul(thrust, g.tables.finesine[ang as usize]);
     }
     if !player.is_none() {
-        if g.p_tick.mobj(target).subsector.get(&g.p_setup).sector.get(&g.p_setup).special as i32
+        if g.p_tick
+            .mobj(target)
+            .subsector
+            .get(&g.p_setup)
+            .sector
+            .get(&g.p_setup)
+            .special as i32
             == 11
             && damage >= g.p_tick.mobj(target).health
         {
@@ -671,19 +689,9 @@ pub fn P_DamageMobj(g: &mut GameState,
         if player.get(&g.g_game).damagecount > 100 {
             player.get_mut(&mut g.g_game).damagecount = 100;
         }
-        temp = if damage < 100 {
-            damage
-        } else {
-            100
-        };
-        if player
-            == PlayerRef::from_index(g.g_game.consoleplayer as i64)
-        {
-            I_Tactile(
-                40,
-                10,
-                40 + temp * 2,
-            );
+        temp = if damage < 100 { damage } else { 100 };
+        if player == PlayerRef::from_index(g.g_game.consoleplayer as i64) {
+            I_Tactile(40, 10, 40 + temp * 2);
         }
     }
     g.p_tick.mobj_mut(target).health -= damage;
@@ -695,23 +703,30 @@ pub fn P_DamageMobj(g: &mut GameState,
         && g.p_tick.mobj(target).flags & MF_SKULLFLY as i32 == 0
     {
         g.p_tick.mobj_mut(target).flags |= MF_JUSTHIT as i32;
-        P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).painstate as statenum_t);
+        P_SetMobjState(
+            g,
+            target,
+            g.p_tick.mobj(target).info.get(&g.info).painstate as statenum_t,
+        );
     }
     g.p_tick.mobj_mut(target).reactiontime = 0;
     if (g.p_tick.mobj(target).threshold == 0
-        || g.p_tick.mobj(target).type_0
-            == MT_VILE as i32 as u32)
+        || g.p_tick.mobj(target).type_0 == MT_VILE as i32 as u32)
         && !source.is_none()
         && source != target
-        && g.p_tick.mobj(source).type_0
-            != MT_VILE as i32 as u32
+        && g.p_tick.mobj(source).type_0 != MT_VILE as i32 as u32
     {
         g.p_tick.mobj_mut(target).target = source;
         g.p_tick.mobj_mut(target).threshold = BASETHRESHOLD;
-        if g.p_tick.mobj(target).state == StateRef::from_index((g.p_tick.mobj(target).info.get(&g.info).spawnstate) as i64)
+        if g.p_tick.mobj(target).state
+            == StateRef::from_index((g.p_tick.mobj(target).info.get(&g.info).spawnstate) as i64)
             && g.p_tick.mobj(target).info.get(&g.info).seestate != S_NULL as i32
         {
-            P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).seestate as statenum_t);
+            P_SetMobjState(
+                g,
+                target,
+                g.p_tick.mobj(target).info.get(&g.info).seestate as statenum_t,
+            );
         }
     }
 }
@@ -723,18 +738,8 @@ pub struct PInterState {
 impl PInterState {
     pub const fn new() -> Self {
         Self {
-            clipammo: [
-    10,
-    4,
-    20,
-    1,
-],
-            maxammo: [
-    200,
-    50,
-    300,
-    50,
-],
+            clipammo: [10, 4, 20, 1],
+            maxammo: [200, 50, 300, 50],
         }
     }
 }

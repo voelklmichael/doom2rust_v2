@@ -1,11 +1,13 @@
 #![forbid(unsafe_code)]
 //! Status bar widget library: numbers, icons, percents (C: st_lib.c).
+use crate::src::game::GameState;
+use crate::src::i_system::I_Error;
+use crate::src::v_video::{Screen, V_CopyRect, V_DrawPatch};
 #[allow(unused_imports)]
-use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
+use crate::src::w_wad::{
+    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
+};
 use crate::types::*;
-use crate::src::i_system::{I_Error};
-use crate::src::v_video::{V_CopyRect, V_DrawPatch, Screen};
-use crate::src::game::{GameState};
 
 /// Which game value a status bar widget displays (vanilla stored a raw `int *`).
 #[derive(Clone, Copy)]
@@ -40,7 +42,13 @@ pub enum StFont {
 pub fn st_val(g: &GameState, v: StVal) -> i32 {
     let plr = &g.g_game.players[g.st_stuff.plyr];
     match v {
-        StVal::Ammo(i) => if i < 4 { plr.ammo[i] } else { g.st_stuff.largeammo },
+        StVal::Ammo(i) => {
+            if i < 4 {
+                plr.ammo[i]
+            } else {
+                g.st_stuff.largeammo
+            }
+        }
         StVal::MaxAmmo(i) => plr.maxammo[i],
         StVal::Health => plr.health,
         StVal::ArmorPoints => plr.armorpoints,
@@ -81,7 +89,16 @@ pub struct st_number_t {
 }
 impl st_number_t {
     pub const fn new() -> Self {
-        Self { x: 0, y: 0, width: 0, oldnum: 0, num: StVal::Health, on: StOn::StatusBar, p: StFont::Tall, data: 0 }
+        Self {
+            x: 0,
+            y: 0,
+            width: 0,
+            oldnum: 0,
+            num: StVal::Health,
+            on: StOn::StatusBar,
+            p: StFont::Tall,
+            data: 0,
+        }
     }
 }
 #[derive(Clone, Copy)]
@@ -91,7 +108,10 @@ pub struct st_percent_t {
 }
 impl st_percent_t {
     pub const fn new() -> Self {
-        Self { n: st_number_t::new(), p: PatchH::NONE }
+        Self {
+            n: st_number_t::new(),
+            p: PatchH::NONE,
+        }
     }
 }
 #[derive(Clone, Copy)]
@@ -106,7 +126,15 @@ pub struct st_multicon_t {
 }
 impl st_multicon_t {
     pub const fn new() -> Self {
-        Self { x: 0, y: 0, oldinum: 0, inum: StVal::Health, on: StOn::StatusBar, p: StFont::Tall, data: 0 }
+        Self {
+            x: 0,
+            y: 0,
+            oldinum: 0,
+            inum: StVal::Health,
+            on: StOn::StatusBar,
+            p: StFont::Tall,
+            data: 0,
+        }
     }
 }
 #[derive(Clone, Copy)]
@@ -121,14 +149,30 @@ pub struct st_binicon_t {
 }
 impl st_binicon_t {
     pub const fn new() -> Self {
-        Self { x: 0, y: 0, oldval: false, val: StVal::NotDeathmatch, on: StOn::StatusBar, p: PatchH::NONE, data: 0 }
+        Self {
+            x: 0,
+            y: 0,
+            oldval: false,
+            val: StVal::NotDeathmatch,
+            on: StOn::StatusBar,
+            p: PatchH::NONE,
+            data: 0,
+        }
     }
 }
 
 pub fn STlib_init(g: &mut GameState) {
     g.st_lib.sttminus = W_Patch(g, "STTMINUS");
 }
-pub fn STlib_initNum(n: &mut st_number_t, x: i32, y: i32, pl: StFont, num: StVal, on: StOn, width: i32) {
+pub fn STlib_initNum(
+    n: &mut st_number_t,
+    x: i32,
+    y: i32,
+    pl: StFont,
+    num: StVal,
+    on: StOn,
+    width: i32,
+) {
     n.x = x;
     n.y = y;
     n.oldnum = 0;
@@ -159,7 +203,16 @@ pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t, _refresh: bool) -> s
     if n.y - ST_Y < 0 {
         I_Error(g, "drawNum: n->y - ST_Y < 0");
     }
-    V_CopyRect(g, x, n.y - ST_Y, Screen::StBacking, w * numdigits, h, x, n.y);
+    V_CopyRect(
+        g,
+        x,
+        n.y - ST_Y,
+        Screen::StBacking,
+        w * numdigits,
+        h,
+        x,
+        n.y,
+    );
     if num == 1994 {
         return n;
     }
@@ -190,7 +243,15 @@ pub fn STlib_updateNum(g: &mut GameState, n: st_number_t, refresh: bool) -> st_n
     }
     n
 }
-pub fn STlib_initPercent(p: &mut st_percent_t, x: i32, y: i32, pl: StFont, num: StVal, on: StOn, percent: PatchH) {
+pub fn STlib_initPercent(
+    p: &mut st_percent_t,
+    x: i32,
+    y: i32,
+    pl: StFont,
+    num: StVal,
+    on: StOn,
+    percent: PatchH,
+) {
     STlib_initNum(&mut p.n, x, y, pl, num, on, 3);
     p.p = percent;
 }
@@ -201,7 +262,14 @@ pub fn STlib_updatePercent(g: &mut GameState, mut per: st_percent_t, refresh: i3
     per.n = STlib_updateNum(g, per.n, (refresh) != 0);
     per
 }
-pub fn STlib_initMultIcon(i: &mut st_multicon_t, x: i32, y: i32, il: StFont, inum: StVal, on: StOn) {
+pub fn STlib_initMultIcon(
+    i: &mut st_multicon_t,
+    x: i32,
+    y: i32,
+    il: StFont,
+    inum: StVal,
+    on: StOn,
+) {
     i.x = x;
     i.y = y;
     i.oldinum = -1;
@@ -209,7 +277,11 @@ pub fn STlib_initMultIcon(i: &mut st_multicon_t, x: i32, y: i32, il: StFont, inu
     i.on = on;
     i.p = il;
 }
-pub fn STlib_updateMultIcon(g: &mut GameState, mut mi: st_multicon_t, refresh: bool) -> st_multicon_t {
+pub fn STlib_updateMultIcon(
+    g: &mut GameState,
+    mut mi: st_multicon_t,
+    refresh: bool,
+) -> st_multicon_t {
     let inum = st_val(g, mi.inum);
     if st_on(g, mi.on) && (mi.oldinum != inum || refresh) && inum != -1 {
         if mi.oldinum != -1 {

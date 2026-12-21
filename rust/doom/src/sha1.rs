@@ -2,12 +2,26 @@
 //! SHA-1 (only used for the network handshake wad checksum).
 use crate::types::*;
 pub fn SHA1_Init() -> sha1_context_t {
-    sha1_context_s { h0: 0x67452301, h1: 0xefcdab89, h2: 0x98badcfe, h3: 0x10325476, h4: 0xc3d2e1f0, nblocks: 0, buf: [0; 64], count: 0 }
+    sha1_context_s {
+        h0: 0x67452301,
+        h1: 0xefcdab89,
+        h2: 0x98badcfe,
+        h3: 0x10325476,
+        h4: 0xc3d2e1f0,
+        nblocks: 0,
+        buf: [0; 64],
+        count: 0,
+    }
 }
 fn Transform(hd: &mut sha1_context_t, data: &[u8]) {
     let mut w = [0u32; 80];
     for i in 0..16 {
-        w[i] = u32::from_be_bytes([data[i * 4], data[i * 4 + 1], data[i * 4 + 2], data[i * 4 + 3]]);
+        w[i] = u32::from_be_bytes([
+            data[i * 4],
+            data[i * 4 + 1],
+            data[i * 4 + 2],
+            data[i * 4 + 3],
+        ]);
     }
     for i in 16..80 {
         w[i] = (w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]).rotate_left(1);
@@ -20,7 +34,12 @@ fn Transform(hd: &mut sha1_context_t, data: &[u8]) {
             40..=59 => ((b & c) | (b & d) | (c & d), 0x8f1bbcdc),
             _ => (b ^ c ^ d, 0xca62c1d6),
         };
-        let t = a.rotate_left(5).wrapping_add(f).wrapping_add(e).wrapping_add(k).wrapping_add(*wi);
+        let t = a
+            .rotate_left(5)
+            .wrapping_add(f)
+            .wrapping_add(e)
+            .wrapping_add(k)
+            .wrapping_add(*wi);
         e = d;
         d = c;
         c = b.rotate_left(30);

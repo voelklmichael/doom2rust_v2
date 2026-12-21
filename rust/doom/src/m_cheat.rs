@@ -5,15 +5,11 @@ fn seq_len(s: &[u8; 25]) -> usize {
     s.iter().position(|&c| c == 0).unwrap_or(25)
 }
 pub fn cht_CheckCheat(cht: &mut cheatseq_t, key: i8) -> i32 {
-    if cht.parameter_chars > 0
-        && seq_len(&cht.sequence) < cht.sequence_len
-    {
+    if cht.parameter_chars > 0 && seq_len(&cht.sequence) < cht.sequence_len {
         return false_0;
     }
     if cht.chars_read < seq_len(&cht.sequence) {
-        if key as u8 as i32
-            == cht.sequence[cht.chars_read] as i32
-        {
+        if key as u8 as i32 == cht.sequence[cht.chars_read] as i32 {
             cht.chars_read = cht.chars_read.wrapping_add(1);
         } else {
             cht.chars_read = 0_usize;
@@ -23,9 +19,7 @@ pub fn cht_CheckCheat(cht: &mut cheatseq_t, key: i8) -> i32 {
         cht.parameter_buf[cht.param_chars_read as usize] = key as u8;
         cht.param_chars_read += 1;
     }
-    if cht.chars_read >= seq_len(&cht.sequence)
-        && cht.param_chars_read >= cht.parameter_chars
-    {
+    if cht.chars_read >= seq_len(&cht.sequence) && cht.param_chars_read >= cht.parameter_chars {
         cht.param_chars_read = 0;
         cht.chars_read = cht.param_chars_read as usize;
         return true_0;

@@ -1,16 +1,16 @@
 #![forbid(unsafe_code)]
 //! Thinker list and per-tic play simulation update (C: p_tick.c).
-use crate::types::*;
-use crate::src::p_mobj::{P_RespawnSpecials};
-use crate::src::p_spec::{P_UpdateSpecials};
-use crate::src::p_user::{P_PlayerThink};
-use crate::src::p_doors::T_VerticalDoor;
-use crate::src::p_mobj::P_MobjThinker;
-use crate::src::p_floor::T_MoveFloor;
+use crate::src::game::GameState;
 use crate::src::p_ceilng::T_MoveCeiling;
+use crate::src::p_doors::T_VerticalDoor;
+use crate::src::p_floor::T_MoveFloor;
+use crate::src::p_lights::{T_FireFlicker, T_Glow, T_LightFlash, T_StrobeFlash};
+use crate::src::p_mobj::P_MobjThinker;
+use crate::src::p_mobj::P_RespawnSpecials;
 use crate::src::p_plats::T_PlatRaise;
-use crate::src::p_lights::{T_FireFlicker, T_LightFlash, T_StrobeFlash, T_Glow};
-use crate::src::game::{GameState};
+use crate::src::p_spec::P_UpdateSpecials;
+use crate::src::p_user::P_PlayerThink;
+use crate::types::*;
 
 /// Reference to a mobj stored in a field (`target`, `tracer`, `player.mo`, ...): its arena id (generation << 24 | index) + 1, 0 = none.
 /// 8 bytes like the C pointer it replaces, so `mobj_t`/`sector_t` keep their C sizes (zone layout).
@@ -20,7 +20,9 @@ use crate::src::game::{GameState};
 pub struct MobjRef(pub u64);
 impl MobjRef {
     pub const NONE: MobjRef = MobjRef(0);
-    pub fn is_none(self) -> bool { self.0 == 0 }
+    pub fn is_none(self) -> bool {
+        self.0 == 0
+    }
     /// The referenced mobj, or null.
     pub fn ptr(self, t: &PTickState) -> *mut mobj_t {
         t.mobj_ptr(self)
@@ -63,7 +65,9 @@ pub enum Sched {
 pub struct SpecialRef(pub u64);
 impl SpecialRef {
     pub const NONE: SpecialRef = SpecialRef(0);
-    pub fn is_none(self) -> bool { self.0 == 0 }
+    pub fn is_none(self) -> bool {
+        self.0 == 0
+    }
 }
 pub struct ThinkerSlot {
     pub serial: u64,
@@ -111,11 +115,17 @@ macro_rules! special_access {
     ($get:ident, $get_mut:ident, $t:ty, $v:ident) => {
         impl PTickState {
             pub fn $get(&self, r: SpecialRef) -> &$t {
-                match &self.thinkers[self.special_idx(r)].kind { Thinker::$v(b) => b, _ => panic!("special of the wrong kind") }
+                match &self.thinkers[self.special_idx(r)].kind {
+                    Thinker::$v(b) => b,
+                    _ => panic!("special of the wrong kind"),
+                }
             }
             pub fn $get_mut(&mut self, r: SpecialRef) -> &mut $t {
                 let i = self.special_idx(r);
-                match &mut self.thinkers[i].kind { Thinker::$v(b) => b, _ => panic!("special of the wrong kind") }
+                match &mut self.thinkers[i].kind {
+                    Thinker::$v(b) => b,
+                    _ => panic!("special of the wrong kind"),
+                }
             }
         }
     };
@@ -160,7 +170,11 @@ pub fn P_AddSpecial<T: Special>(g: &mut GameState, _tag: i32) -> SpecialRef {
     let b: Box<T> = Box::new(T::default());
     g.p_tick.next_serial += 1;
     let serial = g.p_tick.next_serial;
-    g.p_tick.thinkers.push(ThinkerSlot { serial, kind: T::wrap(b), sched: Sched::Active });
+    g.p_tick.thinkers.push(ThinkerSlot {
+        serial,
+        kind: T::wrap(b),
+        sched: Sched::Active,
+    });
     SpecialRef(serial)
 }
 /// Marks a special for removal (it is freed when `P_RunThinkers` reaches it, never run again).
@@ -200,7 +214,9 @@ pub fn P_SpecialKind(g: &mut GameState, p: SpecialRef) -> (SpecialKind, Sched) {
     }
 }
 pub fn P_IsStasis(g: &mut GameState, p: SpecialRef) -> bool {
-    g.p_tick.special_slot(p).map_or(false, |s| s.sched == Sched::Stasis)
+    g.p_tick
+        .special_slot(p)
+        .map_or(false, |s| s.sched == Sched::Stasis)
 }
 pub fn P_RunThinkers(g: &mut GameState) {
     // Thinkers added while running are appended and run in the same pass (as in the linked list).
@@ -258,7 +274,9 @@ pub fn P_RunThinkers(g: &mut GameState) {
         }
         i += 1;
     }
-    g.p_tick.thinkers.retain(|t| !matches!(t.kind, Thinker::None));
+    g.p_tick
+        .thinkers
+        .retain(|t| !matches!(t.kind, Thinker::None));
 }
 pub fn P_Ticker(g: &mut GameState) {
     let mut i: i32 = 0;
@@ -302,14 +320,23 @@ impl PTickState {
         match self.thinkers[i].kind {
             Thinker::Mobj(id) => {
                 let m = &*self.mobjs[id.0 as usize].mobj;
-                if m.thinker.removed != 0 { ::core::ptr::null_mut() } else { m as *const mobj_t as *mut thinker_t }
+                if m.thinker.removed != 0 {
+                    ::core::ptr::null_mut()
+                } else {
+                    m as *const mobj_t as *mut thinker_t
+                }
             }
             _ => ::core::ptr::null_mut(),
         }
     }
     fn mobj_slot(&self, r: MobjRef) -> Option<usize> {
         match r.0.checked_sub(1) {
-            Some(v) if (v >> 24) as u32 == self.mobj_gen && ((v & 0xff_ffff) as usize) < self.mobjs.len() => Some((v & 0xff_ffff) as usize),
+            Some(v)
+                if (v >> 24) as u32 == self.mobj_gen
+                    && ((v & 0xff_ffff) as usize) < self.mobjs.len() =>
+            {
+                Some((v & 0xff_ffff) as usize)
+            }
             _ => None,
         }
     }
@@ -330,7 +357,11 @@ impl PTickState {
         match self.thinkers[i].kind {
             Thinker::Mobj(id) => {
                 let m = &*self.mobjs[id.0 as usize].mobj;
-                if m.thinker.removed != 0 { MobjRef::NONE } else { MobjRef(m.thinker.id as u64 + 1) }
+                if m.thinker.removed != 0 {
+                    MobjRef::NONE
+                } else {
+                    MobjRef(m.thinker.id as u64 + 1)
+                }
             }
             _ => MobjRef::NONE,
         }
@@ -348,23 +379,46 @@ impl PTickState {
     }
     /// Handle of the special `p` points to (none if it is not in the list).
     pub fn special_ref(&self, p: *const ::core::ffi::c_void) -> SpecialRef {
-        if p.is_null() { return SpecialRef::NONE; }
-        self.thinkers.iter().rev().find(|s| s.kind.special_addr() == p).map_or(SpecialRef::NONE, |s| SpecialRef(s.serial))
+        if p.is_null() {
+            return SpecialRef::NONE;
+        }
+        self.thinkers
+            .iter()
+            .rev()
+            .find(|s| s.kind.special_addr() == p)
+            .map_or(SpecialRef::NONE, |s| SpecialRef(s.serial))
     }
     /// The special `r` refers to (as its data address), or null.
     pub fn special_ptr(&self, r: SpecialRef) -> *mut ::core::ffi::c_void {
-        if r.is_none() { return ::core::ptr::null_mut(); }
-        self.thinkers.iter().rev().find(|s| s.serial == r.0).map_or(::core::ptr::null_mut(), |s| s.kind.special_addr() as *mut ::core::ffi::c_void)
+        if r.is_none() {
+            return ::core::ptr::null_mut();
+        }
+        self.thinkers
+            .iter()
+            .rev()
+            .find(|s| s.serial == r.0)
+            .map_or(::core::ptr::null_mut(), |s| {
+                s.kind.special_addr() as *mut ::core::ffi::c_void
+            })
     }
     fn special_slot(&mut self, r: SpecialRef) -> Option<&mut ThinkerSlot> {
-        if r.is_none() { return None; }
+        if r.is_none() {
+            return None;
+        }
         self.thinkers.iter_mut().rev().find(|s| s.serial == r.0)
     }
     fn special_idx(&self, r: SpecialRef) -> usize {
-        self.thinkers.iter().rposition(|s| s.serial == r.0 && r.0 != 0).expect("null or freed special reference")
+        self.thinkers
+            .iter()
+            .rposition(|s| s.serial == r.0 && r.0 != 0)
+            .expect("null or freed special reference")
     }
     pub fn special_alive(&self, r: SpecialRef) -> bool {
-        r.0 != 0 && self.thinkers.iter().any(|s| s.serial == r.0 && !matches!(s.kind, Thinker::None))
+        r.0 != 0
+            && self
+                .thinkers
+                .iter()
+                .any(|s| s.serial == r.0 && !matches!(s.kind, Thinker::None))
     }
     pub const fn new() -> Self {
         Self {

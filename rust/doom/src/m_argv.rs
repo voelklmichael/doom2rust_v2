@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 //! Command line argument lookup (C: m_argv.c).
-use crate::src::game::{GameState};
+use crate::src::game::GameState;
 
 /// Case-insensitive search for `check` in the command line (index 0 is the program name).
 /// Returns the index of the parameter, or 0 if absent. `num_args` parameters must follow it.
@@ -31,7 +31,10 @@ pub struct MArgvState {
 }
 impl MArgvState {
     pub const fn new() -> Self {
-        Self { myargc: 0, args: Vec::new() }
+        Self {
+            myargc: 0,
+            args: Vec::new(),
+        }
     }
     pub fn set(&mut self, args: Vec<String>) {
         self.myargc = args.len() as i32;

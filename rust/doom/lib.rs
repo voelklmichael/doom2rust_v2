@@ -14,6 +14,7 @@ pub mod types;
 pub mod src {
     pub mod action;
     pub mod am_map;
+    pub mod cstr;
     pub mod d_event;
     pub mod d_items;
     pub mod d_iwad;
@@ -42,7 +43,6 @@ pub mod src {
     pub mod i_timer;
     pub mod i_video;
     pub mod info;
-    pub mod cstr;
     pub mod m_argv;
     pub mod m_bbox;
     pub mod m_cheat;

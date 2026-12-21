@@ -1,19 +1,30 @@
 #![forbid(unsafe_code)]
 //! Sound channels, positional volume and music selection (C: s_sound.c).
+use crate::src::i_sound::{
+    I_GetSfxLumpNum, I_PauseSong, I_PlaySong, I_PrecacheSounds, I_RegisterSong, I_ResumeSong,
+    I_SetMusicVolume, I_ShutdownMusic, I_ShutdownSound, I_SoundIsPlaying, I_StartSound, I_StopSong,
+    I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams,
+};
+use crate::src::i_system::{I_AtExit, I_Error};
+use crate::src::m_fixed::FixedMul;
 use crate::types::SectorRef;
 use crate::types::*;
-use crate::src::i_sound::{I_GetSfxLumpNum, I_PauseSong, I_PlaySong, I_PrecacheSounds, I_RegisterSong, I_ResumeSong, I_SetMusicVolume, I_ShutdownMusic, I_ShutdownSound, I_SoundIsPlaying, I_StartSound, I_StopSong, I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams};
-use crate::src::i_system::{I_AtExit, I_Error};
-use crate::src::m_fixed::{FixedMul};
 
-use crate::src::r_main::{R_PointToAngle2};
-use crate::src::w_wad::{W_LumpVec, W_GetNumForName, W_ReleaseLumpNum};
-use crate::src::game::{GameState};
+use crate::src::game::GameState;
+use crate::src::r_main::R_PointToAngle2;
+use crate::src::w_wad::{W_GetNumForName, W_LumpVec, W_ReleaseLumpNum};
 pub fn S_Init(g: &mut GameState, sfxVolume_0: i32, musicVolume_0: i32) {
     I_PrecacheSounds(g, NUMSFX as i32);
     S_SetSfxVolume(g, sfxVolume_0);
     S_SetMusicVolume(g, musicVolume_0);
-    g.s_sound.channels = vec![channel_t { sfxinfo: None, origin: SoundOrigin::None, handle: 0 }; g.s_sound.snd_channels as usize];
+    g.s_sound.channels = vec![
+        channel_t {
+            sfxinfo: None,
+            origin: SoundOrigin::None,
+            handle: 0
+        };
+        g.s_sound.snd_channels as usize
+    ];
     g.s_sound.mus_paused = false;
     for i in 1..NUMSFX as usize {
         g.sounds.S_sfx[i].usefulness = -1;
@@ -61,10 +72,7 @@ pub fn S_Start(g: &mut GameState) {
             mus_e1m9 as i32,
         ];
         if g.g_game.gameepisode < 4 {
-            mnum = mus_e1m1 as i32
-                + (g.g_game.gameepisode - 1) * 9
-                + g.g_game.gamemap
-                - 1;
+            mnum = mus_e1m1 as i32 + (g.g_game.gameepisode - 1) * 9 + g.g_game.gamemap - 1;
         } else {
             mnum = spmus[(g.g_game.gamemap - 1) as usize];
         }
@@ -97,7 +105,10 @@ fn S_GetChannel(g: &mut GameState, origin: SoundOrigin, sfxinfo: usize) -> i32 {
     if cnum == g.s_sound.snd_channels {
         cnum = 0;
         while cnum < g.s_sound.snd_channels {
-            let prio = g.sounds.S_sfx[g.s_sound.channels[cnum as usize].sfxinfo.expect("all channels are in use")].priority;
+            let prio = g.sounds.S_sfx[g.s_sound.channels[cnum as usize]
+                .sfxinfo
+                .expect("all channels are in use")]
+            .priority;
             if prio >= g.sounds.S_sfx[sfxinfo].priority {
                 break;
             }
@@ -114,7 +125,8 @@ fn S_GetChannel(g: &mut GameState, origin: SoundOrigin, sfxinfo: usize) -> i32 {
     c.origin = origin;
     cnum
 }
-fn S_AdjustSoundParams(g: &mut GameState, 
+fn S_AdjustSoundParams(
+    g: &mut GameState,
     listener: MobjRef,
     source: SoundOrigin,
     vol: &mut i32,
@@ -139,7 +151,8 @@ fn S_AdjustSoundParams(g: &mut GameState,
         angle = angle.wrapping_add((0xffffffff as angle_t).wrapping_sub(listener.angle));
     }
     angle >>= ANGLETOFINESHIFT;
-    *sep = 128 as fixed_t - (FixedMul(S_STEREO_SWING, g.tables.finesine[angle as usize]) >> FRACBITS);
+    *sep =
+        128 as fixed_t - (FixedMul(S_STEREO_SWING, g.tables.finesine[angle as usize]) >> FRACBITS);
     if approx_dist < S_CLOSE_DIST {
         *vol = g.s_sound.snd_SfxVolume;
     } else if g.g_game.gamemap == 8 {
@@ -147,12 +160,11 @@ fn S_AdjustSoundParams(g: &mut GameState,
             approx_dist = S_CLIPPING_DIST;
         }
         *vol = 15
-            + (g.s_sound.snd_SfxVolume - 15)
-                * ((S_CLIPPING_DIST - approx_dist) >> FRACBITS)
+            + (g.s_sound.snd_SfxVolume - 15) * ((S_CLIPPING_DIST - approx_dist) >> FRACBITS)
                 / S_ATTENUATOR;
     } else {
-        *vol = g.s_sound.snd_SfxVolume * ((S_CLIPPING_DIST - approx_dist) >> FRACBITS)
-            / S_ATTENUATOR;
+        *vol =
+            g.s_sound.snd_SfxVolume * ((S_CLIPPING_DIST - approx_dist) >> FRACBITS) / S_ATTENUATOR;
     }
     (*vol > 0) as i32
 }
@@ -166,7 +178,11 @@ pub enum SoundOrigin {
 }
 impl SoundOrigin {
     pub fn mobj(m: MobjRef) -> SoundOrigin {
-        if m.is_none() { SoundOrigin::None } else { SoundOrigin::Mobj(m) }
+        if m.is_none() {
+            SoundOrigin::None
+        } else {
+            SoundOrigin::Mobj(m)
+        }
     }
     pub fn sector(sec: SectorRef) -> SoundOrigin {
         SoundOrigin::Sector(sec.0 as usize)
@@ -176,7 +192,12 @@ fn origin_xy(g: &GameState, o: SoundOrigin) -> (fixed_t, fixed_t) {
     match o {
         SoundOrigin::None => (0, 0),
         SoundOrigin::Mobj(r) => {
-            if !g.p_tick.alive(r) { (0, 0) } else { let m = g.p_tick.mobj(r); (m.x, m.y) }
+            if !g.p_tick.alive(r) {
+                (0, 0)
+            } else {
+                let m = g.p_tick.mobj(r);
+                (m.x, m.y)
+            }
         }
         SoundOrigin::Sector(i) => {
             let so = &g.p_setup.sectors[i].soundorg;
@@ -208,7 +229,10 @@ pub fn S_StartSound(g: &mut GameState, origin: SoundOrigin, sfx_id: i32) {
     if origin != SoundOrigin::None && origin != SoundOrigin::mobj(console_mo) {
         let rc = S_AdjustSoundParams(g, console_mo, origin, &mut volume, &mut sep);
         let (ox, oy) = origin_xy(g, origin);
-        let (cx, cy) = { let m = g.p_tick.mobj(console_mo); (m.x, m.y) };
+        let (cx, cy) = {
+            let m = g.p_tick.mobj(console_mo);
+            (m.x, m.y)
+        };
         if ox == cx && oy == cy {
             sep = NORM_SEP;
         }
@@ -282,13 +306,19 @@ pub fn S_UpdateSounds(g: &mut GameState, listener_ref: MobjRef) {
 }
 pub fn S_SetMusicVolume(g: &mut GameState, volume: i32) {
     if !(0..=127).contains(&volume) {
-        I_Error(g, &::std::format!("Attempt to set music volume at {}", volume));
+        I_Error(
+            g,
+            &::std::format!("Attempt to set music volume at {}", volume),
+        );
     }
     I_SetMusicVolume(g, volume);
 }
 pub fn S_SetSfxVolume(g: &mut GameState, volume: i32) {
     if !(0..=127).contains(&volume) {
-        I_Error(g, &::std::format!("Attempt to set sfx volume at {}", volume));
+        I_Error(
+            g,
+            &::std::format!("Attempt to set sfx volume at {}", volume),
+        );
     }
     g.s_sound.snd_SfxVolume = volume;
 }

@@ -1,60 +1,24 @@
 #![forbid(unsafe_code)]
 //! Intermission/statistics screen between levels (C: wi_stuff.c).
+use crate::src::g_game::G_WorldDone;
 #[allow(unused_imports)]
-use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
-use crate::src::g_game::{G_WorldDone};
+use crate::src::w_wad::{
+    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
+};
 
-use crate::src::m_random::{M_Random};
+use crate::src::game::GameState;
+use crate::src::m_random::M_Random;
 use crate::src::s_sound::{S_ChangeMusic, S_StartSoundNoOrigin};
-use crate::src::v_video::{V_DrawPatch};
+use crate::src::v_video::V_DrawPatch;
 use crate::src::w_wad::{W_CheckNumForName, W_ReleaseLumpName};
 use crate::types::{
-    ANIM_ALWAYS,
-    ANIM_LEVEL,
-    ANIM_RANDOM,
-    BT_ATTACK,
-    BT_USE,
-    DM_KILLERSX,
-    DM_KILLERSY,
-    DM_MATRIXX,
-    DM_MATRIXY,
-    DM_SPACINGX,
-    DM_TOTALSX,
-    DM_VICTIMSX,
-    DM_VICTIMSY,
-    MAXPLAYERS,
-    NG_SPACINGX,
-    NG_STATSY,
-    NUMMAPS,
-    NoState,
-    SCREENHEIGHT,
-    SCREENWIDTH,
-    SHOWNEXTLOCDELAY,
-    SP_STATSX,
-    SP_STATSY,
-    SP_TIMEX,
-    SP_TIMEY,
-    ShowNextLoc,
-    StatCount,
-    TICRATE,
-    WI_SPACINGY,
-    WI_TITLEY,
-    animenum_t,
-    commercial,
-    false_0,
-    mus_dm2int,
-    mus_inter,
-    point_t,
-    retail,
-    sfx_barexp,
-    sfx_pistol,
-    sfx_pldeth,
-    sfx_sgcock,
-    sfx_slop,
-    stateenum_t,
-    true_0,
+    animenum_t, commercial, false_0, mus_dm2int, mus_inter, point_t, retail, sfx_barexp,
+    sfx_pistol, sfx_pldeth, sfx_sgcock, sfx_slop, stateenum_t, true_0, NoState, ShowNextLoc,
+    StatCount, ANIM_ALWAYS, ANIM_LEVEL, ANIM_RANDOM, BT_ATTACK, BT_USE, DM_KILLERSX, DM_KILLERSY,
+    DM_MATRIXX, DM_MATRIXY, DM_SPACINGX, DM_TOTALSX, DM_VICTIMSX, DM_VICTIMSY, MAXPLAYERS,
+    NG_SPACINGX, NG_STATSY, NUMMAPS, SCREENHEIGHT, SCREENWIDTH, SHOWNEXTLOCDELAY, SP_STATSX,
+    SP_STATSY, SP_TIMEX, SP_TIMEY, TICRATE, WI_SPACINGY, WI_TITLEY,
 };
-use crate::src::game::GameState;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct anim_t {
@@ -75,17 +39,10 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t {
-            x: 224,
-            y: 104,
-        },
+        loc: point_t { x: 224, y: 104 },
         data1: 0,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -95,17 +52,10 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t {
-            x: 184,
-            y: 160,
-        },
+        loc: point_t { x: 184, y: 160 },
         data1: 0,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -115,17 +65,10 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t {
-            x: 112,
-            y: 136,
-        },
+        loc: point_t { x: 112, y: 136 },
         data1: 0,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -135,17 +78,10 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t {
-            x: 72,
-            y: 112,
-        },
+        loc: point_t { x: 72, y: 112 },
         data1: 0,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -155,17 +91,10 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t {
-            x: 88,
-            y: 96,
-        },
+        loc: point_t { x: 88, y: 96 },
         data1: 0,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -175,17 +104,10 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t {
-            x: 64,
-            y: 48,
-        },
+        loc: point_t { x: 64, y: 48 },
         data1: 0,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -195,17 +117,10 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t {
-            x: 192,
-            y: 40,
-        },
+        loc: point_t { x: 192, y: 40 },
         data1: 0,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -215,17 +130,10 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t {
-            x: 136,
-            y: 16,
-        },
+        loc: point_t { x: 136, y: 16 },
         data1: 0,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -235,17 +143,10 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t {
-            x: 80,
-            y: 16,
-        },
+        loc: point_t { x: 80, y: 16 },
         data1: 0,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -255,17 +156,10 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t {
-            x: 64,
-            y: 24,
-        },
+        loc: point_t { x: 64, y: 24 },
         data1: 0,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -277,17 +171,10 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 1,
-        loc: point_t {
-            x: 128,
-            y: 136,
-        },
+        loc: point_t { x: 128, y: 136 },
         data1: 1,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -297,17 +184,10 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 1,
-        loc: point_t {
-            x: 128,
-            y: 136,
-        },
+        loc: point_t { x: 128, y: 136 },
         data1: 2,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -317,17 +197,10 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 1,
-        loc: point_t {
-            x: 128,
-            y: 136,
-        },
+        loc: point_t { x: 128, y: 136 },
         data1: 3,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -337,17 +210,10 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 1,
-        loc: point_t {
-            x: 128,
-            y: 136,
-        },
+        loc: point_t { x: 128, y: 136 },
         data1: 4,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -357,17 +223,10 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 1,
-        loc: point_t {
-            x: 128,
-            y: 136,
-        },
+        loc: point_t { x: 128, y: 136 },
         data1: 5,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -377,17 +236,10 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 1,
-        loc: point_t {
-            x: 128,
-            y: 136,
-        },
+        loc: point_t { x: 128, y: 136 },
         data1: 6,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -397,17 +249,10 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 1,
-        loc: point_t {
-            x: 128,
-            y: 136,
-        },
+        loc: point_t { x: 128, y: 136 },
         data1: 7,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -417,17 +262,10 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t {
-            x: 192,
-            y: 144,
-        },
+        loc: point_t { x: 192, y: 144 },
         data1: 8,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -437,17 +275,10 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 1,
-        loc: point_t {
-            x: 128,
-            y: 136,
-        },
+        loc: point_t { x: 128, y: 136 },
         data1: 8,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -459,17 +290,10 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t {
-            x: 104,
-            y: 168,
-        },
+        loc: point_t { x: 104, y: 168 },
         data1: 0,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -479,17 +303,10 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t {
-            x: 40,
-            y: 136,
-        },
+        loc: point_t { x: 40, y: 136 },
         data1: 0,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -499,17 +316,10 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t {
-            x: 160,
-            y: 96,
-        },
+        loc: point_t { x: 160, y: 96 },
         data1: 0,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -519,17 +329,10 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t {
-            x: 104,
-            y: 80,
-        },
+        loc: point_t { x: 104, y: 80 },
         data1: 0,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -539,17 +342,10 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t {
-            x: 120,
-            y: 32,
-        },
+        loc: point_t { x: 120, y: 32 },
         data1: 0,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -559,17 +355,10 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         type_0: ANIM_ALWAYS,
         period: 35 / 4,
         nanims: 3,
-        loc: point_t {
-            x: 40,
-            y: 0,
-        },
+        loc: point_t { x: 40, y: 0 },
         data1: 0,
         data2: 0,
-        p: [
-            PatchH::NONE,
-            PatchH::NONE,
-            PatchH::NONE,
-        ],
+        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         lastdrawn: 0,
         ctr: 0,
@@ -577,33 +366,48 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
     },
 ];
 pub fn WI_slamBackground(g: &mut GameState) {
-    { let __a2 = g.wi_stuff.background; V_DrawPatch(g, 0, 0, __a2); };
+    {
+        let __a2 = g.wi_stuff.background;
+        V_DrawPatch(g, 0, 0, __a2);
+    };
 }
 pub fn WI_drawLF(g: &mut GameState) {
     let mut y: i32 = WI_TITLEY;
-    if g.doomstat.gamemode != commercial as i32 as u32
-        || g.g_game.wminfo.last < g.wi_stuff.NUMCMAPS
+    if g.doomstat.gamemode != commercial as i32 as u32 || g.g_game.wminfo.last < g.wi_stuff.NUMCMAPS
     {
-        { let __a0 = (SCREENWIDTH - patch_width(g, g.wi_stuff.lnames[g.g_game.wminfo.last as usize]))
-                / 2; let __a2 = g.wi_stuff.lnames[g.g_game.wminfo.last as usize]; V_DrawPatch(g, __a0, y, __a2); };
-        y += 5
-            * patch_height(g, g.wi_stuff.lnames[g.g_game.wminfo.last as usize])
-            / 4;
-        { let __a0 = (SCREENWIDTH - patch_width(g, g.wi_stuff.finished)) / 2; let __a2 = g.wi_stuff.finished; V_DrawPatch(g, __a0, y, __a2); };
+        {
+            let __a0 = (SCREENWIDTH
+                - patch_width(g, g.wi_stuff.lnames[g.g_game.wminfo.last as usize]))
+                / 2;
+            let __a2 = g.wi_stuff.lnames[g.g_game.wminfo.last as usize];
+            V_DrawPatch(g, __a0, y, __a2);
+        };
+        y += 5 * patch_height(g, g.wi_stuff.lnames[g.g_game.wminfo.last as usize]) / 4;
+        {
+            let __a0 = (SCREENWIDTH - patch_width(g, g.wi_stuff.finished)) / 2;
+            let __a2 = g.wi_stuff.finished;
+            V_DrawPatch(g, __a0, y, __a2);
+        };
     } else if (g.g_game.wminfo.last != g.wi_stuff.NUMCMAPS)
-        && g.g_game.wminfo.last > g.wi_stuff.NUMCMAPS {
-            // vanilla drew a fake patch whose column table pointed into the stack (undefined behaviour); nothing sensible is drawn (see docs/DEVIATIONS.md)
-
-        }
+        && g.g_game.wminfo.last > g.wi_stuff.NUMCMAPS
+    {
+        // vanilla drew a fake patch whose column table pointed into the stack (undefined behaviour); nothing sensible is drawn (see docs/DEVIATIONS.md)
+    }
 }
 pub fn WI_drawEL(g: &mut GameState) {
     let mut y: i32 = WI_TITLEY;
-    { let __a0 = (SCREENWIDTH - patch_width(g, g.wi_stuff.entering)) / 2; let __a2 = g.wi_stuff.entering; V_DrawPatch(g, __a0, y, __a2); };
-    y += 5
-        * patch_height(g, g.wi_stuff.lnames[g.g_game.wminfo.next as usize])
-        / 4;
-    { let __a0 = (SCREENWIDTH - patch_width(g, g.wi_stuff.lnames[g.g_game.wminfo.next as usize]))
-            / 2; let __a2 = g.wi_stuff.lnames[g.g_game.wminfo.next as usize]; V_DrawPatch(g, __a0, y, __a2); };
+    {
+        let __a0 = (SCREENWIDTH - patch_width(g, g.wi_stuff.entering)) / 2;
+        let __a2 = g.wi_stuff.entering;
+        V_DrawPatch(g, __a0, y, __a2);
+    };
+    y += 5 * patch_height(g, g.wi_stuff.lnames[g.g_game.wminfo.next as usize]) / 4;
+    {
+        let __a0 =
+            (SCREENWIDTH - patch_width(g, g.wi_stuff.lnames[g.g_game.wminfo.next as usize])) / 2;
+        let __a2 = g.wi_stuff.lnames[g.g_game.wminfo.next as usize];
+        V_DrawPatch(g, __a0, y, __a2);
+    };
 }
 pub fn WI_drawOnLnode(g: &mut GameState, n: i32, c: &[PatchH]) {
     let mut i: i32 = 0;
@@ -620,11 +424,7 @@ pub fn WI_drawOnLnode(g: &mut GameState, n: i32, c: &[PatchH]) {
             - patch_topoffset(g, c[i as usize]);
         right = left + patch_width(g, c[i as usize]);
         bottom = top + patch_height(g, c[i as usize]);
-        if left >= 0
-            && right < SCREENWIDTH
-            && top >= 0
-            && bottom < SCREENHEIGHT
-        {
+        if left >= 0 && right < SCREENWIDTH && top >= 0 && bottom < SCREENHEIGHT {
             fits = true;
         } else {
             i += 1;
@@ -634,7 +434,11 @@ pub fn WI_drawOnLnode(g: &mut GameState, n: i32, c: &[PatchH]) {
         }
     }
     if fits && i < 2 {
-        { let __a0 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].x; let __a1 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].y; V_DrawPatch(g, __a0, __a1, c[i as usize]); };
+        {
+            let __a0 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].x;
+            let __a1 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].y;
+            V_DrawPatch(g, __a0, __a1, c[i as usize]);
+        };
     } else {
         ::std::print!("Could not place patch on level {}", n + 1);
     };
@@ -652,17 +456,11 @@ pub fn WI_initAnimatedBack(g: &mut GameState) {
     while i < g.wi_stuff.NUMANIMS[g.g_game.wminfo.epsd as usize] {
         a = g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize];
         a.ctr = -1;
-        if a.type_0
-            == ANIM_ALWAYS as i32 as u32
-        {
+        if a.type_0 == ANIM_ALWAYS as i32 as u32 {
             a.nexttic = g.wi_stuff.bcnt + 1 + M_Random(g) % a.period;
-        } else if a.type_0
-            == ANIM_RANDOM as i32 as u32
-        {
+        } else if a.type_0 == ANIM_RANDOM as i32 as u32 {
             a.nexttic = g.wi_stuff.bcnt + 1 + a.data2 + M_Random(g) % a.data1;
-        } else if a.type_0
-            == ANIM_LEVEL as i32 as u32
-        {
+        } else if a.type_0 == ANIM_LEVEL as i32 as u32 {
             a.nexttic = g.wi_stuff.bcnt + 1;
         }
         g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize] = a;
@@ -699,17 +497,15 @@ pub fn WI_updateAnimatedBack(g: &mut GameState) {
                         a.nexttic = g.wi_stuff.bcnt + a.period;
                     }
                 }
-                2
-                    if !(g.wi_stuff.state == StatCount
-                        && i == 7)
-                        && g.g_game.wminfo.next == a.data1
-                    => {
-                        a.ctr += 1;
-                        if a.ctr == a.nanims {
-                            a.ctr -= 1;
-                        }
-                        a.nexttic = g.wi_stuff.bcnt + a.period;
+                2 if !(g.wi_stuff.state == StatCount && i == 7)
+                    && g.g_game.wminfo.next == a.data1 =>
+                {
+                    a.ctr += 1;
+                    if a.ctr == a.nanims {
+                        a.ctr -= 1;
                     }
+                    a.nexttic = g.wi_stuff.bcnt + a.period;
+                }
                 _ => {}
             }
         }
@@ -736,14 +532,8 @@ pub fn WI_drawAnimatedBack(g: &mut GameState) {
         i += 1;
     }
 }
-pub fn WI_drawNum(g: &mut GameState, 
-    mut x: i32,
-    y: i32,
-    mut n: i32,
-    mut digits: i32,
-) -> i32 {
-    let fontwidth: i32 =
-        patch_width(g, g.wi_stuff.num[0_usize]);
+pub fn WI_drawNum(g: &mut GameState, mut x: i32, y: i32, mut n: i32, mut digits: i32) -> i32 {
+    let fontwidth: i32 = patch_width(g, g.wi_stuff.num[0_usize]);
     let mut neg: i32 = 0;
     let mut temp: i32 = 0;
     if digits < 0 {
@@ -772,31 +562,32 @@ pub fn WI_drawNum(g: &mut GameState,
             break;
         }
         x -= fontwidth;
-        { let __a2 = g.wi_stuff.num[(n % 10) as usize]; V_DrawPatch(g, x, y, __a2); };
+        {
+            let __a2 = g.wi_stuff.num[(n % 10) as usize];
+            V_DrawPatch(g, x, y, __a2);
+        };
         n /= 10;
     }
     if neg != 0 {
         x -= 8;
-        { let __a2 = g.wi_stuff.wiminus; V_DrawPatch(g, x, y, __a2); };
+        {
+            let __a2 = g.wi_stuff.wiminus;
+            V_DrawPatch(g, x, y, __a2);
+        };
     }
     x
 }
-pub fn WI_drawPercent(g: &mut GameState, 
-    x: i32,
-    y: i32,
-    p_0: i32,
-) {
+pub fn WI_drawPercent(g: &mut GameState, x: i32, y: i32, p_0: i32) {
     if p_0 < 0 {
         return;
     }
-    { let __a2 = g.wi_stuff.percent; V_DrawPatch(g, x, y, __a2); };
+    {
+        let __a2 = g.wi_stuff.percent;
+        V_DrawPatch(g, x, y, __a2);
+    };
     WI_drawNum(g, x, y, p_0, -1);
 }
-pub fn WI_drawTime(g: &mut GameState, 
-    mut x: i32,
-    y: i32,
-    t: i32,
-) {
+pub fn WI_drawTime(g: &mut GameState, mut x: i32, y: i32, t: i32) {
     let mut div: i32 = 0;
     let mut n: i32 = 0;
     if t < 0 {
@@ -809,14 +600,21 @@ pub fn WI_drawTime(g: &mut GameState,
             x = WI_drawNum(g, x, y, n, 2) - patch_width(g, g.wi_stuff.colon);
             div *= 60;
             if div == 60 || t / div != 0 {
-                { let __a2 = g.wi_stuff.colon; V_DrawPatch(g, x, y, __a2); };
+                {
+                    let __a2 = g.wi_stuff.colon;
+                    V_DrawPatch(g, x, y, __a2);
+                };
             }
             if t / div == 0 {
                 break;
             }
         }
     } else {
-        { let __a0 = x - patch_width(g, g.wi_stuff.sucks); let __a2 = g.wi_stuff.sucks; V_DrawPatch(g, __a0, y, __a2); };
+        {
+            let __a0 = x - patch_width(g, g.wi_stuff.sucks);
+            let __a2 = g.wi_stuff.sucks;
+            V_DrawPatch(g, __a0, y, __a2);
+        };
     };
 }
 pub fn WI_End(g: &mut GameState) {
@@ -866,19 +664,27 @@ pub fn WI_drawShowNextLoc(g: &mut GameState) {
         };
         i = 0;
         while i <= last {
-            { let __a1 = g.wi_stuff.splat; WI_drawOnLnode(g, i, &__a1); };
+            {
+                let __a1 = g.wi_stuff.splat;
+                WI_drawOnLnode(g, i, &__a1);
+            };
             i += 1;
         }
         if g.g_game.wminfo.didsecret {
-            { let __a1 = g.wi_stuff.splat; WI_drawOnLnode(g, 8, &__a1); };
+            {
+                let __a1 = g.wi_stuff.splat;
+                WI_drawOnLnode(g, 8, &__a1);
+            };
         }
         if g.wi_stuff.snl_pointeron {
-            { let __a0 = g.g_game.wminfo.next; let __a1 = g.wi_stuff.yah; WI_drawOnLnode(g, __a0, &__a1); };
+            {
+                let __a0 = g.g_game.wminfo.next;
+                let __a1 = g.wi_stuff.yah;
+                WI_drawOnLnode(g, __a0, &__a1);
+            };
         }
     }
-    if g.doomstat.gamemode != commercial as i32 as u32
-        || g.g_game.wminfo.next != 30
-    {
+    if g.doomstat.gamemode != commercial as i32 as u32 || g.g_game.wminfo.next != 30 {
         WI_drawEL(g);
     }
 }
@@ -944,14 +750,12 @@ pub fn WI_updateDeathmatchStats(g: &mut GameState) {
             }
             i += 1;
         }
-        S_StartSoundNoOrigin(g, sfx_barexp as i32,
-        );
+        S_StartSoundNoOrigin(g, sfx_barexp as i32);
         g.wi_stuff.dm_state = 4;
     }
     if g.wi_stuff.dm_state == 2 {
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32,
-            );
+            S_StartSoundNoOrigin(g, sfx_pistol as i32);
         }
         stillticking = false;
         i = 0;
@@ -989,17 +793,13 @@ pub fn WI_updateDeathmatchStats(g: &mut GameState) {
             i += 1;
         }
         if !stillticking {
-            S_StartSoundNoOrigin(g, sfx_barexp as i32,
-            );
+            S_StartSoundNoOrigin(g, sfx_barexp as i32);
             g.wi_stuff.dm_state += 1;
         }
     } else if g.wi_stuff.dm_state == 4 {
         if g.wi_stuff.acceleratestage != 0 {
-            S_StartSoundNoOrigin(g, sfx_slop as i32,
-            );
-            if g.doomstat.gamemode
-                == commercial as i32 as u32
-            {
+            S_StartSoundNoOrigin(g, sfx_slop as i32);
+            if g.doomstat.gamemode == commercial as i32 as u32 {
                 WI_initNoState(g);
             } else {
                 WI_initShowNextLoc(g);
@@ -1022,28 +822,47 @@ pub fn WI_drawDeathmatchStats(g: &mut GameState) {
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     WI_drawLF(g);
-    { let __a0 = DM_TOTALSX - patch_width(g, g.wi_stuff.total) / 2; let __a2 = g.wi_stuff.total; V_DrawPatch(g, __a0, DM_MATRIXY - WI_SPACINGY + 10, __a2); };
-    { let __a2 = g.wi_stuff.killers; V_DrawPatch(g, DM_KILLERSX, DM_KILLERSY, __a2); };
-    { let __a2 = g.wi_stuff.victims; V_DrawPatch(g, DM_VICTIMSX, DM_VICTIMSY, __a2); };
+    {
+        let __a0 = DM_TOTALSX - patch_width(g, g.wi_stuff.total) / 2;
+        let __a2 = g.wi_stuff.total;
+        V_DrawPatch(g, __a0, DM_MATRIXY - WI_SPACINGY + 10, __a2);
+    };
+    {
+        let __a2 = g.wi_stuff.killers;
+        V_DrawPatch(g, DM_KILLERSX, DM_KILLERSY, __a2);
+    };
+    {
+        let __a2 = g.wi_stuff.victims;
+        V_DrawPatch(g, DM_VICTIMSX, DM_VICTIMSY, __a2);
+    };
     x = DM_MATRIXX + DM_SPACINGX;
     y = DM_MATRIXY;
     i = 0;
     while i < MAXPLAYERS {
         if g.g_game.playeringame[i as usize] {
-            V_DrawPatch(g, 
+            V_DrawPatch(
+                g,
                 x - patch_width(g, g.wi_stuff.p[i as usize]) / 2,
                 DM_MATRIXY - WI_SPACINGY,
                 g.wi_stuff.p[i as usize],
             );
-            V_DrawPatch(g, 
+            V_DrawPatch(
+                g,
                 DM_MATRIXX - patch_width(g, g.wi_stuff.p[i as usize]) / 2,
                 y,
                 g.wi_stuff.p[i as usize],
             );
             if i == g.wi_stuff.me {
-                { let __a0 = x - patch_width(g, g.wi_stuff.p[i as usize]) / 2; let __a2 = g.wi_stuff.bstar; V_DrawPatch(g, __a0, DM_MATRIXY - WI_SPACINGY, __a2); };
-                { let __a0 = DM_MATRIXX
-                        - patch_width(g, g.wi_stuff.p[i as usize]) / 2; let __a2 = g.wi_stuff.star; V_DrawPatch(g, __a0, y, __a2); };
+                {
+                    let __a0 = x - patch_width(g, g.wi_stuff.p[i as usize]) / 2;
+                    let __a2 = g.wi_stuff.bstar;
+                    V_DrawPatch(g, __a0, DM_MATRIXY - WI_SPACINGY, __a2);
+                };
+                {
+                    let __a0 = DM_MATRIXX - patch_width(g, g.wi_stuff.p[i as usize]) / 2;
+                    let __a2 = g.wi_stuff.star;
+                    V_DrawPatch(g, __a0, y, __a2);
+                };
             }
         }
         x += DM_SPACINGX;
@@ -1059,12 +878,18 @@ pub fn WI_drawDeathmatchStats(g: &mut GameState) {
             j = 0;
             while j < MAXPLAYERS {
                 if g.g_game.playeringame[j as usize] {
-                    { let __a2 = g.wi_stuff.dm_frags[i as usize][j as usize]; WI_drawNum(g, x + w, y, __a2, 2); };
+                    {
+                        let __a2 = g.wi_stuff.dm_frags[i as usize][j as usize];
+                        WI_drawNum(g, x + w, y, __a2, 2);
+                    };
                 }
                 x += DM_SPACINGX;
                 j += 1;
             }
-            { let __a2 = g.wi_stuff.dm_totals[i as usize]; WI_drawNum(g, DM_TOTALSX + w, y, __a2, 2); };
+            {
+                let __a2 = g.wi_stuff.dm_totals[i as usize];
+                WI_drawNum(g, DM_TOTALSX + w, y, __a2, 2);
+            };
         }
         y += WI_SPACINGY;
         i += 1;
@@ -1104,23 +929,20 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
                     g.g_game.wminfo.plyr[i as usize].skills * 100 / g.g_game.wminfo.maxkills;
                 g.wi_stuff.cnt_items[i as usize] =
                     g.g_game.wminfo.plyr[i as usize].sitems * 100 / g.g_game.wminfo.maxitems;
-                g.wi_stuff.cnt_secret[i as usize] = g.g_game.wminfo.plyr[i as usize].ssecret
-                    * 100
-                    / g.g_game.wminfo.maxsecret;
+                g.wi_stuff.cnt_secret[i as usize] =
+                    g.g_game.wminfo.plyr[i as usize].ssecret * 100 / g.g_game.wminfo.maxsecret;
                 if g.wi_stuff.dofrags != 0 {
                     g.wi_stuff.cnt_frags[i as usize] = WI_fragSum(g, i);
                 }
             }
             i += 1;
         }
-        S_StartSoundNoOrigin(g, sfx_barexp as i32,
-        );
+        S_StartSoundNoOrigin(g, sfx_barexp as i32);
         g.wi_stuff.ng_state = 10;
     }
     if g.wi_stuff.ng_state == 2 {
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32,
-            );
+            S_StartSoundNoOrigin(g, sfx_pistol as i32);
         }
         stillticking = false;
         i = 0;
@@ -1128,12 +950,10 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
             if !(!g.g_game.playeringame[i as usize]) {
                 g.wi_stuff.cnt_kills[i as usize] += 2;
                 if g.wi_stuff.cnt_kills[i as usize]
-                    >= g.g_game.wminfo.plyr[i as usize].skills * 100
-                        / g.g_game.wminfo.maxkills
+                    >= g.g_game.wminfo.plyr[i as usize].skills * 100 / g.g_game.wminfo.maxkills
                 {
-                    g.wi_stuff.cnt_kills[i as usize] = g.g_game.wminfo.plyr[i as usize].skills
-                        * 100
-                        / g.g_game.wminfo.maxkills;
+                    g.wi_stuff.cnt_kills[i as usize] =
+                        g.g_game.wminfo.plyr[i as usize].skills * 100 / g.g_game.wminfo.maxkills;
                 } else {
                     stillticking = true;
                 }
@@ -1141,14 +961,12 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
             i += 1;
         }
         if !stillticking {
-            S_StartSoundNoOrigin(g, sfx_barexp as i32,
-            );
+            S_StartSoundNoOrigin(g, sfx_barexp as i32);
             g.wi_stuff.ng_state += 1;
         }
     } else if g.wi_stuff.ng_state == 4 {
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32,
-            );
+            S_StartSoundNoOrigin(g, sfx_pistol as i32);
         }
         stillticking = false;
         i = 0;
@@ -1156,12 +974,10 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
             if !(!g.g_game.playeringame[i as usize]) {
                 g.wi_stuff.cnt_items[i as usize] += 2;
                 if g.wi_stuff.cnt_items[i as usize]
-                    >= g.g_game.wminfo.plyr[i as usize].sitems * 100
-                        / g.g_game.wminfo.maxitems
+                    >= g.g_game.wminfo.plyr[i as usize].sitems * 100 / g.g_game.wminfo.maxitems
                 {
-                    g.wi_stuff.cnt_items[i as usize] = g.g_game.wminfo.plyr[i as usize].sitems
-                        * 100
-                        / g.g_game.wminfo.maxitems;
+                    g.wi_stuff.cnt_items[i as usize] =
+                        g.g_game.wminfo.plyr[i as usize].sitems * 100 / g.g_game.wminfo.maxitems;
                 } else {
                     stillticking = true;
                 }
@@ -1169,14 +985,12 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
             i += 1;
         }
         if !stillticking {
-            S_StartSoundNoOrigin(g, sfx_barexp as i32,
-            );
+            S_StartSoundNoOrigin(g, sfx_barexp as i32);
             g.wi_stuff.ng_state += 1;
         }
     } else if g.wi_stuff.ng_state == 6 {
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32,
-            );
+            S_StartSoundNoOrigin(g, sfx_pistol as i32);
         }
         stillticking = false;
         i = 0;
@@ -1184,12 +998,10 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
             if !(!g.g_game.playeringame[i as usize]) {
                 g.wi_stuff.cnt_secret[i as usize] += 2;
                 if g.wi_stuff.cnt_secret[i as usize]
-                    >= g.g_game.wminfo.plyr[i as usize].ssecret * 100
-                        / g.g_game.wminfo.maxsecret
+                    >= g.g_game.wminfo.plyr[i as usize].ssecret * 100 / g.g_game.wminfo.maxsecret
                 {
-                    g.wi_stuff.cnt_secret[i as usize] = g.g_game.wminfo.plyr[i as usize].ssecret
-                        * 100
-                        / g.g_game.wminfo.maxsecret;
+                    g.wi_stuff.cnt_secret[i as usize] =
+                        g.g_game.wminfo.plyr[i as usize].ssecret * 100 / g.g_game.wminfo.maxsecret;
                 } else {
                     stillticking = true;
                 }
@@ -1197,15 +1009,12 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
             i += 1;
         }
         if !stillticking {
-            S_StartSoundNoOrigin(g, sfx_barexp as i32,
-            );
-            g.wi_stuff.ng_state += 1
-                + 2 * (g.wi_stuff.dofrags == 0) as i32;
+            S_StartSoundNoOrigin(g, sfx_barexp as i32);
+            g.wi_stuff.ng_state += 1 + 2 * (g.wi_stuff.dofrags == 0) as i32;
         }
     } else if g.wi_stuff.ng_state == 8 {
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32,
-            );
+            S_StartSoundNoOrigin(g, sfx_pistol as i32);
         }
         stillticking = false;
         i = 0;
@@ -1222,17 +1031,13 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
             i += 1;
         }
         if !stillticking {
-            S_StartSoundNoOrigin(g, sfx_pldeth as i32,
-            );
+            S_StartSoundNoOrigin(g, sfx_pldeth as i32);
             g.wi_stuff.ng_state += 1;
         }
     } else if g.wi_stuff.ng_state == 10 {
         if g.wi_stuff.acceleratestage != 0 {
-            S_StartSoundNoOrigin(g, sfx_sgcock as i32,
-            );
-            if g.doomstat.gamemode
-                == commercial as i32 as u32
-            {
+            S_StartSoundNoOrigin(g, sfx_sgcock as i32);
+            if g.doomstat.gamemode == commercial as i32 as u32 {
                 WI_initNoState(g);
             } else {
                 WI_initShowNextLoc(g);
@@ -1254,52 +1059,83 @@ pub fn WI_drawNetgameStats(g: &mut GameState) {
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     WI_drawLF(g);
-    { let __a0 = 32
+    {
+        let __a0 = 32
             + patch_width(g, g.wi_stuff.star) / 2
             + 32 * (g.wi_stuff.dofrags == 0) as i32
             + NG_SPACINGX
-            - patch_width(g, g.wi_stuff.kills); let __a2 = g.wi_stuff.kills; V_DrawPatch(g, __a0, NG_STATSY, __a2); };
-    { let __a0 = 32
+            - patch_width(g, g.wi_stuff.kills);
+        let __a2 = g.wi_stuff.kills;
+        V_DrawPatch(g, __a0, NG_STATSY, __a2);
+    };
+    {
+        let __a0 = 32
             + patch_width(g, g.wi_stuff.star) / 2
             + 32 * (g.wi_stuff.dofrags == 0) as i32
             + 2 * NG_SPACINGX
-            - patch_width(g, g.wi_stuff.items); let __a2 = g.wi_stuff.items; V_DrawPatch(g, __a0, NG_STATSY, __a2); };
-    { let __a0 = 32
+            - patch_width(g, g.wi_stuff.items);
+        let __a2 = g.wi_stuff.items;
+        V_DrawPatch(g, __a0, NG_STATSY, __a2);
+    };
+    {
+        let __a0 = 32
             + patch_width(g, g.wi_stuff.star) / 2
             + 32 * (g.wi_stuff.dofrags == 0) as i32
             + 3 * NG_SPACINGX
-            - patch_width(g, g.wi_stuff.secret); let __a2 = g.wi_stuff.secret; V_DrawPatch(g, __a0, NG_STATSY, __a2); };
+            - patch_width(g, g.wi_stuff.secret);
+        let __a2 = g.wi_stuff.secret;
+        V_DrawPatch(g, __a0, NG_STATSY, __a2);
+    };
     if g.wi_stuff.dofrags != 0 {
-        { let __a0 = 32
+        {
+            let __a0 = 32
                 + patch_width(g, g.wi_stuff.star) / 2
                 + 32 * (g.wi_stuff.dofrags == 0) as i32
                 + 4 * NG_SPACINGX
-                - patch_width(g, g.wi_stuff.frags); let __a2 = g.wi_stuff.frags; V_DrawPatch(g, __a0, NG_STATSY, __a2); };
+                - patch_width(g, g.wi_stuff.frags);
+            let __a2 = g.wi_stuff.frags;
+            V_DrawPatch(g, __a0, NG_STATSY, __a2);
+        };
     }
     y = NG_STATSY + patch_height(g, g.wi_stuff.kills);
     i = 0;
     while i < MAXPLAYERS {
         if !(!g.g_game.playeringame[i as usize]) {
-            x = 32
-                + patch_width(g, g.wi_stuff.star) / 2
-                + 32 * (g.wi_stuff.dofrags == 0) as i32;
-            V_DrawPatch(g, 
+            x = 32 + patch_width(g, g.wi_stuff.star) / 2 + 32 * (g.wi_stuff.dofrags == 0) as i32;
+            V_DrawPatch(
+                g,
                 x - patch_width(g, g.wi_stuff.p[i as usize]),
                 y,
                 g.wi_stuff.p[i as usize],
             );
             if i == g.wi_stuff.me {
-                { let __a0 = x - patch_width(g, g.wi_stuff.p[i as usize]); let __a2 = g.wi_stuff.star; V_DrawPatch(g, __a0, y, __a2); };
+                {
+                    let __a0 = x - patch_width(g, g.wi_stuff.p[i as usize]);
+                    let __a2 = g.wi_stuff.star;
+                    V_DrawPatch(g, __a0, y, __a2);
+                };
             }
             x += NG_SPACINGX;
-            { let __a2 = g.wi_stuff.cnt_kills[i as usize]; WI_drawPercent(g, x - pwidth, y + 10, __a2); };
+            {
+                let __a2 = g.wi_stuff.cnt_kills[i as usize];
+                WI_drawPercent(g, x - pwidth, y + 10, __a2);
+            };
             x += NG_SPACINGX;
-            { let __a2 = g.wi_stuff.cnt_items[i as usize]; WI_drawPercent(g, x - pwidth, y + 10, __a2); };
+            {
+                let __a2 = g.wi_stuff.cnt_items[i as usize];
+                WI_drawPercent(g, x - pwidth, y + 10, __a2);
+            };
             x += NG_SPACINGX;
-            { let __a2 = g.wi_stuff.cnt_secret[i as usize]; WI_drawPercent(g, x - pwidth, y + 10, __a2); };
+            {
+                let __a2 = g.wi_stuff.cnt_secret[i as usize];
+                WI_drawPercent(g, x - pwidth, y + 10, __a2);
+            };
             x += NG_SPACINGX;
             if g.wi_stuff.dofrags != 0 {
-                { let __a2 = g.wi_stuff.cnt_frags[i as usize]; WI_drawNum(g, x, y + 10, __a2, -1); };
+                {
+                    let __a2 = g.wi_stuff.cnt_frags[i as usize];
+                    WI_drawNum(g, x, y + 10, __a2, -1);
+                };
             }
             y += WI_SPACINGY;
         }
@@ -1330,59 +1166,55 @@ pub fn WI_updateStats(g: &mut GameState) {
             g.g_game.wminfo.plyr[g.wi_stuff.me as usize].ssecret * 100 / g.g_game.wminfo.maxsecret;
         g.wi_stuff.cnt_time = g.g_game.wminfo.plyr[g.wi_stuff.me as usize].stime / TICRATE;
         g.wi_stuff.cnt_par = g.g_game.wminfo.partime / TICRATE;
-        S_StartSoundNoOrigin(g, sfx_barexp as i32,
-        );
+        S_StartSoundNoOrigin(g, sfx_barexp as i32);
         g.wi_stuff.sp_state = 10;
     }
     if g.wi_stuff.sp_state == 2 {
         g.wi_stuff.cnt_kills[0_usize] += 2;
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32,
-            );
+            S_StartSoundNoOrigin(g, sfx_pistol as i32);
         }
         if g.wi_stuff.cnt_kills[0_usize]
             >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].skills * 100 / g.g_game.wminfo.maxkills
         {
-            g.wi_stuff.cnt_kills[0_usize] =
-                g.g_game.wminfo.plyr[g.wi_stuff.me as usize].skills * 100 / g.g_game.wminfo.maxkills;
-            S_StartSoundNoOrigin(g, sfx_barexp as i32,
-            );
+            g.wi_stuff.cnt_kills[0_usize] = g.g_game.wminfo.plyr[g.wi_stuff.me as usize].skills
+                * 100
+                / g.g_game.wminfo.maxkills;
+            S_StartSoundNoOrigin(g, sfx_barexp as i32);
             g.wi_stuff.sp_state += 1;
         }
     } else if g.wi_stuff.sp_state == 4 {
         g.wi_stuff.cnt_items[0_usize] += 2;
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32,
-            );
+            S_StartSoundNoOrigin(g, sfx_pistol as i32);
         }
         if g.wi_stuff.cnt_items[0_usize]
             >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].sitems * 100 / g.g_game.wminfo.maxitems
         {
-            g.wi_stuff.cnt_items[0_usize] =
-                g.g_game.wminfo.plyr[g.wi_stuff.me as usize].sitems * 100 / g.g_game.wminfo.maxitems;
-            S_StartSoundNoOrigin(g, sfx_barexp as i32,
-            );
+            g.wi_stuff.cnt_items[0_usize] = g.g_game.wminfo.plyr[g.wi_stuff.me as usize].sitems
+                * 100
+                / g.g_game.wminfo.maxitems;
+            S_StartSoundNoOrigin(g, sfx_barexp as i32);
             g.wi_stuff.sp_state += 1;
         }
     } else if g.wi_stuff.sp_state == 6 {
         g.wi_stuff.cnt_secret[0_usize] += 2;
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32,
-            );
+            S_StartSoundNoOrigin(g, sfx_pistol as i32);
         }
         if g.wi_stuff.cnt_secret[0_usize]
-            >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].ssecret * 100 / g.g_game.wminfo.maxsecret
+            >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].ssecret * 100
+                / g.g_game.wminfo.maxsecret
         {
-            g.wi_stuff.cnt_secret[0_usize] =
-                g.g_game.wminfo.plyr[g.wi_stuff.me as usize].ssecret * 100 / g.g_game.wminfo.maxsecret;
-            S_StartSoundNoOrigin(g, sfx_barexp as i32,
-            );
+            g.wi_stuff.cnt_secret[0_usize] = g.g_game.wminfo.plyr[g.wi_stuff.me as usize].ssecret
+                * 100
+                / g.g_game.wminfo.maxsecret;
+            S_StartSoundNoOrigin(g, sfx_barexp as i32);
             g.wi_stuff.sp_state += 1;
         }
     } else if g.wi_stuff.sp_state == 8 {
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32,
-            );
+            S_StartSoundNoOrigin(g, sfx_pistol as i32);
         }
         g.wi_stuff.cnt_time += 3;
         if g.wi_stuff.cnt_time >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].stime / TICRATE {
@@ -1392,18 +1224,14 @@ pub fn WI_updateStats(g: &mut GameState) {
         if g.wi_stuff.cnt_par >= g.g_game.wminfo.partime / TICRATE {
             g.wi_stuff.cnt_par = g.g_game.wminfo.partime / TICRATE;
             if g.wi_stuff.cnt_time >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].stime / TICRATE {
-                S_StartSoundNoOrigin(g, sfx_barexp as i32,
-                );
+                S_StartSoundNoOrigin(g, sfx_barexp as i32);
                 g.wi_stuff.sp_state += 1;
             }
         }
     } else if g.wi_stuff.sp_state == 10 {
         if g.wi_stuff.acceleratestage != 0 {
-            S_StartSoundNoOrigin(g, sfx_sgcock as i32,
-            );
-            if g.doomstat.gamemode
-                == commercial as i32 as u32
-            {
+            S_StartSoundNoOrigin(g, sfx_sgcock as i32);
+            if g.doomstat.gamemode == commercial as i32 as u32 {
                 WI_initNoState(g);
             } else {
                 WI_initShowNextLoc(g);
@@ -1419,23 +1247,51 @@ pub fn WI_updateStats(g: &mut GameState) {
 }
 pub fn WI_drawStats(g: &mut GameState) {
     let mut lh: i32 = 0;
-    lh = 3
-        * patch_height(g, g.wi_stuff.num[0_usize])
-        / 2;
+    lh = 3 * patch_height(g, g.wi_stuff.num[0_usize]) / 2;
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     WI_drawLF(g);
-    { let __a2 = g.wi_stuff.kills; V_DrawPatch(g, SP_STATSX, SP_STATSY, __a2); };
-    { let __a2 = g.wi_stuff.cnt_kills[0_usize]; WI_drawPercent(g, SCREENWIDTH - SP_STATSX, SP_STATSY, __a2); };
-    { let __a2 = g.wi_stuff.items; V_DrawPatch(g, SP_STATSX, SP_STATSY + lh, __a2); };
-    { let __a2 = g.wi_stuff.cnt_items[0_usize]; WI_drawPercent(g, SCREENWIDTH - SP_STATSX, SP_STATSY + lh, __a2); };
-    { let __a2 = g.wi_stuff.sp_secret; V_DrawPatch(g, SP_STATSX, SP_STATSY + 2 * lh, __a2); };
-    { let __a2 = g.wi_stuff.cnt_secret[0_usize]; WI_drawPercent(g, SCREENWIDTH - SP_STATSX, SP_STATSY + 2 * lh, __a2); };
-    { let __a2 = g.wi_stuff.timepatch; V_DrawPatch(g, SP_TIMEX, SP_TIMEY, __a2); };
-    { let __a2 = g.wi_stuff.cnt_time; WI_drawTime(g, SCREENWIDTH / 2 - SP_TIMEX, SP_TIMEY, __a2); };
+    {
+        let __a2 = g.wi_stuff.kills;
+        V_DrawPatch(g, SP_STATSX, SP_STATSY, __a2);
+    };
+    {
+        let __a2 = g.wi_stuff.cnt_kills[0_usize];
+        WI_drawPercent(g, SCREENWIDTH - SP_STATSX, SP_STATSY, __a2);
+    };
+    {
+        let __a2 = g.wi_stuff.items;
+        V_DrawPatch(g, SP_STATSX, SP_STATSY + lh, __a2);
+    };
+    {
+        let __a2 = g.wi_stuff.cnt_items[0_usize];
+        WI_drawPercent(g, SCREENWIDTH - SP_STATSX, SP_STATSY + lh, __a2);
+    };
+    {
+        let __a2 = g.wi_stuff.sp_secret;
+        V_DrawPatch(g, SP_STATSX, SP_STATSY + 2 * lh, __a2);
+    };
+    {
+        let __a2 = g.wi_stuff.cnt_secret[0_usize];
+        WI_drawPercent(g, SCREENWIDTH - SP_STATSX, SP_STATSY + 2 * lh, __a2);
+    };
+    {
+        let __a2 = g.wi_stuff.timepatch;
+        V_DrawPatch(g, SP_TIMEX, SP_TIMEY, __a2);
+    };
+    {
+        let __a2 = g.wi_stuff.cnt_time;
+        WI_drawTime(g, SCREENWIDTH / 2 - SP_TIMEX, SP_TIMEY, __a2);
+    };
     if g.g_game.wminfo.epsd < 3 {
-        { let __a2 = g.wi_stuff.par; V_DrawPatch(g, SCREENWIDTH / 2 + SP_TIMEX, SP_TIMEY, __a2); };
-        { let __a2 = g.wi_stuff.cnt_par; WI_drawTime(g, SCREENWIDTH - SP_TIMEX, SP_TIMEY, __a2); };
+        {
+            let __a2 = g.wi_stuff.par;
+            V_DrawPatch(g, SCREENWIDTH / 2 + SP_TIMEX, SP_TIMEY, __a2);
+        };
+        {
+            let __a2 = g.wi_stuff.cnt_par;
+            WI_drawTime(g, SCREENWIDTH - SP_TIMEX, SP_TIMEY, __a2);
+        };
     }
 }
 pub fn WI_checkForAccelerate(g: &mut GameState) {
@@ -1464,9 +1320,7 @@ pub fn WI_checkForAccelerate(g: &mut GameState) {
 pub fn WI_Ticker(g: &mut GameState) {
     g.wi_stuff.bcnt += 1;
     if g.wi_stuff.bcnt == 1 {
-        if g.doomstat.gamemode
-            == commercial as i32 as u32
-        {
+        if g.doomstat.gamemode == commercial as i32 as u32 {
             S_ChangeMusic(g, mus_dm2int as i32, true_0);
         } else {
             S_ChangeMusic(g, mus_inter as i32, true_0);
@@ -1543,7 +1397,12 @@ fn WI_loadUnloadData(g: &mut GameState, load: bool) {
     g.wi_stuff.kills = wi_patch(g, load, "WIOSTK");
     g.wi_stuff.secret = wi_patch(g, load, "WIOSTS");
     g.wi_stuff.sp_secret = wi_patch(g, load, "WISCRT2");
-    let items = if W_CheckNumForName(g, "WIOBJ") >= 0 && g.g_game.netgame && g.g_game.deathmatch == 0 { "WIOBJ" } else { "WIOSTI" };
+    let items =
+        if W_CheckNumForName(g, "WIOBJ") >= 0 && g.g_game.netgame && g.g_game.deathmatch == 0 {
+            "WIOBJ"
+        } else {
+            "WIOSTI"
+        };
     g.wi_stuff.items = wi_patch(g, load, items);
     g.wi_stuff.frags = wi_patch(g, load, "WIFRGS");
     g.wi_stuff.colon = wi_patch(g, load, "WICOLON");
@@ -1559,7 +1418,9 @@ fn WI_loadUnloadData(g: &mut GameState, load: bool) {
         let name_s: String = ::std::format!("WIBP{}", i + 1);
         g.wi_stuff.bp[i] = wi_patch(g, load, &name_s);
     }
-    let name_s: String = if g.doomstat.gamemode == commercial || (g.doomstat.gamemode == retail && g.g_game.wminfo.epsd == 3) {
+    let name_s: String = if g.doomstat.gamemode == commercial
+        || (g.doomstat.gamemode == retail && g.g_game.wminfo.epsd == 3)
+    {
         ::std::string::String::from("INTERPIC")
     } else {
         ::std::format!("WIMAP{}", g.g_game.wminfo.epsd)
@@ -1567,7 +1428,11 @@ fn WI_loadUnloadData(g: &mut GameState, load: bool) {
     g.wi_stuff.background = wi_patch(g, load, &name_s);
 }
 pub fn WI_loadData(g: &mut GameState) {
-    let n = if g.doomstat.gamemode == commercial { 32 } else { NUMMAPS };
+    let n = if g.doomstat.gamemode == commercial {
+        32
+    } else {
+        NUMMAPS
+    };
     if g.doomstat.gamemode == commercial {
         g.wi_stuff.NUMCMAPS = 32;
     }
@@ -1611,10 +1476,9 @@ pub fn WI_initVariables(g: &mut GameState) {
     if g.g_game.wminfo.maxsecret == 0 {
         g.g_game.wminfo.maxsecret = 1;
     }
-    if g.doomstat.gamemode != retail as i32 as u32
-        && g.g_game.wminfo.epsd > 2 {
-            g.g_game.wminfo.epsd -= 3;
-        }
+    if g.doomstat.gamemode != retail as i32 as u32 && g.g_game.wminfo.epsd > 2 {
+        g.g_game.wminfo.epsd -= 3;
+    }
 }
 pub fn WI_Start(g: &mut GameState) {
     WI_initVariables(g);
@@ -1628,7 +1492,11 @@ pub fn WI_Start(g: &mut GameState) {
     };
 }
 pub fn wi_stuff_static_init(g: &mut GameState) {
-    g.wi_stuff.anims = [EPSD0ANIMINFO.to_vec(), EPSD1ANIMINFO.to_vec(), EPSD2ANIMINFO.to_vec()];
+    g.wi_stuff.anims = [
+        EPSD0ANIMINFO.to_vec(),
+        EPSD1ANIMINFO.to_vec(),
+        EPSD2ANIMINFO.to_vec(),
+    ];
     g.wi_stuff.NUMANIMS = [
         (::core::mem::size_of::<[anim_t; 10]>() as usize)
             .wrapping_div(::core::mem::size_of::<anim_t>()) as i32,
@@ -1698,122 +1566,41 @@ impl WiStuffState {
             p: [PatchH::NONE; 4],
             state: StatCount,
             lnodes: [
-    [
-        point_t {
-            x: 185,
-            y: 164,
-        },
-        point_t {
-            x: 148,
-            y: 143,
-        },
-        point_t {
-            x: 69,
-            y: 122,
-        },
-        point_t {
-            x: 209,
-            y: 102,
-        },
-        point_t {
-            x: 116,
-            y: 89,
-        },
-        point_t {
-            x: 166,
-            y: 55,
-        },
-        point_t {
-            x: 71,
-            y: 56,
-        },
-        point_t {
-            x: 135,
-            y: 29,
-        },
-        point_t {
-            x: 71,
-            y: 24,
-        },
-    ],
-    [
-        point_t {
-            x: 254,
-            y: 25,
-        },
-        point_t {
-            x: 97,
-            y: 50,
-        },
-        point_t {
-            x: 188,
-            y: 64,
-        },
-        point_t {
-            x: 128,
-            y: 78,
-        },
-        point_t {
-            x: 214,
-            y: 92,
-        },
-        point_t {
-            x: 133,
-            y: 130,
-        },
-        point_t {
-            x: 208,
-            y: 136,
-        },
-        point_t {
-            x: 148,
-            y: 140,
-        },
-        point_t {
-            x: 235,
-            y: 158,
-        },
-    ],
-    [
-        point_t {
-            x: 156,
-            y: 168,
-        },
-        point_t {
-            x: 48,
-            y: 154,
-        },
-        point_t {
-            x: 174,
-            y: 95,
-        },
-        point_t {
-            x: 265,
-            y: 75,
-        },
-        point_t {
-            x: 130,
-            y: 48,
-        },
-        point_t {
-            x: 279,
-            y: 23,
-        },
-        point_t {
-            x: 198,
-            y: 48,
-        },
-        point_t {
-            x: 140,
-            y: 25,
-        },
-        point_t {
-            x: 281,
-            y: 136,
-        },
-    ],
-    [point_t { x: 0, y: 0 }; 9],
-],
+                [
+                    point_t { x: 185, y: 164 },
+                    point_t { x: 148, y: 143 },
+                    point_t { x: 69, y: 122 },
+                    point_t { x: 209, y: 102 },
+                    point_t { x: 116, y: 89 },
+                    point_t { x: 166, y: 55 },
+                    point_t { x: 71, y: 56 },
+                    point_t { x: 135, y: 29 },
+                    point_t { x: 71, y: 24 },
+                ],
+                [
+                    point_t { x: 254, y: 25 },
+                    point_t { x: 97, y: 50 },
+                    point_t { x: 188, y: 64 },
+                    point_t { x: 128, y: 78 },
+                    point_t { x: 214, y: 92 },
+                    point_t { x: 133, y: 130 },
+                    point_t { x: 208, y: 136 },
+                    point_t { x: 148, y: 140 },
+                    point_t { x: 235, y: 158 },
+                ],
+                [
+                    point_t { x: 156, y: 168 },
+                    point_t { x: 48, y: 154 },
+                    point_t { x: 174, y: 95 },
+                    point_t { x: 265, y: 75 },
+                    point_t { x: 130, y: 48 },
+                    point_t { x: 279, y: 23 },
+                    point_t { x: 198, y: 48 },
+                    point_t { x: 140, y: 25 },
+                    point_t { x: 281, y: 136 },
+                ],
+                [point_t { x: 0, y: 0 }; 9],
+            ],
             NUMANIMS: [0; 4],
             acceleratestage: 0,
             me: 0,
@@ -1827,15 +1614,8 @@ impl WiStuffState {
             cnt_par: 0,
             cnt_pause: 0,
             NUMCMAPS: 0,
-            yah: [
-    PatchH::NONE,
-    PatchH::NONE,
-    PatchH::NONE,
-],
-            splat: [
-    PatchH::NONE,
-    PatchH::NONE,
-],
+            yah: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
+            splat: [PatchH::NONE, PatchH::NONE],
             percent: PatchH::NONE,
             colon: PatchH::NONE,
             num: [PatchH::NONE; 10],

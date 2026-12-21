@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 //! Sky texture setup (C: r_sky.c).
+use crate::src::game::GameState;
 use crate::types::*;
-use crate::src::game::{GameState};
 pub fn R_InitSkyMap(g: &mut GameState) {
     g.r_sky.skytexturemid = 100 * FRACUNIT;
 }

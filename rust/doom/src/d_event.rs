@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 //! Input event and ticcmd/button definitions (C: d_event.c).
+use crate::src::game::GameState;
 use crate::types::*;
-use crate::src::game::{GameState};
 pub fn D_PostEvent(g: &mut GameState, ev: &event_t) {
     g.d_event.events[g.d_event.eventhead as usize] = *ev;
     g.d_event.eventhead = (g.d_event.eventhead + 1) % MAXEVENTS;
@@ -24,12 +24,12 @@ impl DEventState {
     pub const fn new() -> Self {
         Self {
             events: [event_t {
-    type_0: ev_keydown,
-    data1: 0,
-    data2: 0,
-    data3: 0,
-    data4: 0,
-}; 64],
+                type_0: ev_keydown,
+                data1: 0,
+                data2: 0,
+                data3: 0,
+                data4: 0,
+            }; 64],
             eventhead: 0,
             eventtail: 0,
         }

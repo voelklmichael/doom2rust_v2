@@ -1,11 +1,11 @@
 #![forbid(unsafe_code)]
 //! Headless platform layer: scripted input, frame hashing and state dumps for the oracle (replaces doomgeneric_*.c platform files).
-use crate::types::*;
-use crate::src::d_loop::{D_GetMakeTic};
-use crate::src::d_main::{doomgeneric_Tick};
-use crate::src::doomgeneric::{doomgeneric_Create};
-use crate::src::oracle_state::{Oracle_StateHash};
+use crate::src::d_loop::D_GetMakeTic;
+use crate::src::d_main::doomgeneric_Tick;
+use crate::src::doomgeneric::doomgeneric_Create;
 use crate::src::game::GameState;
+use crate::src::oracle_state::Oracle_StateHash;
+use crate::types::*;
 pub const KEY_ENTER: i32 = 13;
 pub const KEY_BACKSPACE: i32 = 0x7f_i32;
 pub fn DG_Init() {}
@@ -117,14 +117,20 @@ fn load_pending(g: &mut GameState) {
         let dir: Option<String> = toks.next().map(|t| t.chars().take(15).collect());
         let key: Option<String> = toks.next().map(|t| t.chars().take(63).collect());
         let k: i32 = match (&dir, &key) {
-            (Some(_), Some(key)) => {
-                parse_key(key)
-            }
+            (Some(_), Some(key)) => parse_key(key),
             _ => -1,
         };
         let dir_s = dir.as_deref().unwrap_or("");
         if k < 0 || (dir_s != "down" && dir_s != "up") {
-            eprintln!("DG_INPUT: bad line: {}", String::from_utf8_lossy(&line_full[..line_full.iter().position(|&c| c == b'#').unwrap_or(line_full.len())]));
+            eprintln!(
+                "DG_INPUT: bad line: {}",
+                String::from_utf8_lossy(
+                    &line_full[..line_full
+                        .iter()
+                        .position(|&c| c == b'#')
+                        .unwrap_or(line_full.len())]
+                )
+            );
             ::std::process::exit(1);
         }
         g.doomgeneric_headless.s_pending_tic = tic;
@@ -137,17 +143,22 @@ fn load_pending(g: &mut GameState) {
 /// Next pending key event `(pressed, key)` that is due, if any.
 pub fn DG_GetKey(g: &mut GameState) -> Option<(i32, u8)> {
     let now_tic: i64 = D_GetMakeTic(g) as i64;
-    if g.doomgeneric_headless.s_have_pending == 0 || g.doomgeneric_headless.s_pending_tic > now_tic {
+    if g.doomgeneric_headless.s_have_pending == 0 || g.doomgeneric_headless.s_pending_tic > now_tic
+    {
         return None;
     }
-    let r = (g.doomgeneric_headless.s_pending_pressed, g.doomgeneric_headless.s_pending_key);
+    let r = (
+        g.doomgeneric_headless.s_pending_pressed,
+        g.doomgeneric_headless.s_pending_key,
+    );
     load_pending(g);
     Some(r)
 }
 pub fn DG_SetWindowTitle(_title: &str) {}
 fn dump_screen(g: &mut GameState, path: &::std::path::Path) {
     use ::std::io::Write;
-    let mut out: Vec<u8> = ::std::format!("P6\n{} {}\n255\n", DOOMGENERIC_RESX, DOOMGENERIC_RESY).into_bytes();
+    let mut out: Vec<u8> =
+        ::std::format!("P6\n{} {}\n255\n", DOOMGENERIC_RESX, DOOMGENERIC_RESY).into_bytes();
     let mut i: i32 = 0;
     while i < DOOMGENERIC_RESX * DOOMGENERIC_RESY {
         let p: pixel_t = g.doomgeneric.DG_ScreenBuffer[i as usize];
@@ -195,7 +206,12 @@ fn main_0(g: &mut GameState, args: Vec<String>) -> i32 {
         dump_screen(g, ::std::path::Path::new(&dump));
     }
     let final_hash = hash_screen(g);
-    println!("tics={} frames={} hash={:016x}", g.d_loop.gametic, { g.doomgeneric_headless.s_frames }, final_hash);
+    println!(
+        "tics={} frames={} hash={:016x}",
+        g.d_loop.gametic,
+        { g.doomgeneric_headless.s_frames },
+        final_hash
+    );
     0
 }
 pub fn main() {

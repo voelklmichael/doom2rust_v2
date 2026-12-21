@@ -1,13 +1,13 @@
 #![forbid(unsafe_code)]
 //! Door thinkers and door specials (C: p_doors.c).
+use crate::src::game::GameState;
+use crate::src::p_floor::T_MovePlane;
+use crate::src::p_spec::{P_FindLowestCeilingSurrounding, P_FindSectorFromLineTag};
+use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SpecialKind, Sched, SpecialKind};
+use crate::src::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
-use crate::src::p_floor::{T_MovePlane};
-use crate::src::p_spec::{P_FindLowestCeilingSurrounding, P_FindSectorFromLineTag};
-use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SpecialKind, SpecialKind, Sched};
-use crate::src::s_sound::{SoundOrigin, S_StartSound};
-use crate::src::game::{GameState};
 pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
     let mut res: result_e = ok;
     match g.p_tick.door(door).direction {
@@ -17,19 +17,25 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
                 match g.p_tick.door(door).type_0 {
                     5 => {
                         g.p_tick.door_mut(door).direction = -1;
-                        S_StartSound(g, SoundOrigin::sector(g.p_tick.door(door).sector),
+                        S_StartSound(
+                            g,
+                            SoundOrigin::sector(g.p_tick.door(door).sector),
                             sfx_bdcls as i32,
                         );
                     }
                     0 => {
                         g.p_tick.door_mut(door).direction = -1;
-                        S_StartSound(g, SoundOrigin::sector(g.p_tick.door(door).sector),
+                        S_StartSound(
+                            g,
+                            SoundOrigin::sector(g.p_tick.door(door).sector),
                             sfx_dorcls as i32,
                         );
                     }
                     1 => {
                         g.p_tick.door_mut(door).direction = 1;
-                        S_StartSound(g, SoundOrigin::sector(g.p_tick.door(door).sector),
+                        S_StartSound(
+                            g,
+                            SoundOrigin::sector(g.p_tick.door(door).sector),
                             sfx_doropn as i32,
                         );
                     }
@@ -39,17 +45,19 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
         }
         2 => {
             g.p_tick.door_mut(door).topcountdown -= 1;
-            if g.p_tick.door(door).topcountdown == 0
-                && g.p_tick.door(door).type_0 == 4 {
-                    g.p_tick.door_mut(door).direction = 1;
-                    g.p_tick.door_mut(door).type_0 = vld_normal;
-                    S_StartSound(g, SoundOrigin::sector(g.p_tick.door(door).sector),
-                        sfx_doropn as i32,
-                    );
-                }
+            if g.p_tick.door(door).topcountdown == 0 && g.p_tick.door(door).type_0 == 4 {
+                g.p_tick.door_mut(door).direction = 1;
+                g.p_tick.door_mut(door).type_0 = vld_normal;
+                S_StartSound(
+                    g,
+                    SoundOrigin::sector(g.p_tick.door(door).sector),
+                    sfx_doropn as i32,
+                );
+            }
         }
         -1 => {
-            res = T_MovePlane(g, 
+            res = T_MovePlane(
+                g,
                 g.p_tick.door(door).sector,
                 g.p_tick.door(door).speed,
                 (g.p_tick.door(door).sector).get(&g.p_setup).floorheight,
@@ -60,14 +68,20 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
             if res == pastdest as i32 as u32 {
                 match g.p_tick.door(door).type_0 {
                     5 | 7 => {
-                        (g.p_tick.door(door).sector).get_mut(&mut g.p_setup).specialdata = SpecialRef::NONE;
+                        (g.p_tick.door(door).sector)
+                            .get_mut(&mut g.p_setup)
+                            .specialdata = SpecialRef::NONE;
                         P_RemoveSpecial(g, door);
-                        S_StartSound(g, SoundOrigin::sector(g.p_tick.door(door).sector),
+                        S_StartSound(
+                            g,
+                            SoundOrigin::sector(g.p_tick.door(door).sector),
                             sfx_bdcls as i32,
                         );
                     }
                     0 | 2 => {
-                        (g.p_tick.door(door).sector).get_mut(&mut g.p_setup).specialdata = SpecialRef::NONE;
+                        (g.p_tick.door(door).sector)
+                            .get_mut(&mut g.p_setup)
+                            .specialdata = SpecialRef::NONE;
                         P_RemoveSpecial(g, door);
                     }
                     1 => {
@@ -76,14 +90,14 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
                     }
                     _ => {}
                 }
-            } else if res
-                == crushed as i32 as u32
-            {
+            } else if res == crushed as i32 as u32 {
                 match g.p_tick.door(door).type_0 {
                     7 | 2 => {}
                     _ => {
                         g.p_tick.door_mut(door).direction = 1;
-                        S_StartSound(g, SoundOrigin::sector(g.p_tick.door(door).sector),
+                        S_StartSound(
+                            g,
+                            SoundOrigin::sector(g.p_tick.door(door).sector),
                             sfx_doropn as i32,
                         );
                     }
@@ -91,7 +105,8 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
             }
         }
         1 => {
-            res = T_MovePlane(g, 
+            res = T_MovePlane(
+                g,
                 g.p_tick.door(door).sector,
                 g.p_tick.door(door).speed,
                 g.p_tick.door(door).topheight,
@@ -106,7 +121,9 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
                         g.p_tick.door_mut(door).topcountdown = g.p_tick.door(door).topwait;
                     }
                     1 | 6 | 3 => {
-                        (g.p_tick.door(door).sector).get_mut(&mut g.p_setup).specialdata = SpecialRef::NONE;
+                        (g.p_tick.door(door).sector)
+                            .get_mut(&mut g.p_setup)
+                            .specialdata = SpecialRef::NONE;
                         P_RemoveSpecial(g, door);
                     }
                     _ => {}
@@ -116,11 +133,7 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
         _ => {}
     };
 }
-pub fn EV_DoLockedDoor(g: &mut GameState, 
-    line: LineRef,
-    type_0: vldoor_e,
-    thing: MobjRef,
-) -> i32 {
+pub fn EV_DoLockedDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e, thing: MobjRef) -> i32 {
     let mut p: PlayerRef = PlayerRef::NONE;
     p = g.p_tick.mobj(thing).player;
     if p.is_none() {
@@ -134,7 +147,8 @@ pub fn EV_DoLockedDoor(g: &mut GameState,
             if !p.get(&g.g_game).cards[it_bluecard as i32 as usize]
                 && !p.get(&g.g_game).cards[it_blueskull as i32 as usize]
             {
-                p.get_mut(&mut g.g_game).message = Some("You need a blue key to activate this object");
+                p.get_mut(&mut g.g_game).message =
+                    Some("You need a blue key to activate this object");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
                 return 0;
             }
@@ -146,7 +160,8 @@ pub fn EV_DoLockedDoor(g: &mut GameState,
             if !p.get(&g.g_game).cards[it_redcard as i32 as usize]
                 && !p.get(&g.g_game).cards[it_redskull as i32 as usize]
             {
-                p.get_mut(&mut g.g_game).message = Some("You need a red key to activate this object");
+                p.get_mut(&mut g.g_game).message =
+                    Some("You need a red key to activate this object");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
                 return 0;
             }
@@ -158,7 +173,8 @@ pub fn EV_DoLockedDoor(g: &mut GameState,
             if !p.get(&g.g_game).cards[it_yellowcard as i32 as usize]
                 && !p.get(&g.g_game).cards[it_yellowskull as i32 as usize]
             {
-                p.get_mut(&mut g.g_game).message = Some("You need a yellow key to activate this object");
+                p.get_mut(&mut g.g_game).message =
+                    Some("You need a yellow key to activate this object");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
                 return 0;
             }
@@ -167,10 +183,7 @@ pub fn EV_DoLockedDoor(g: &mut GameState,
     }
     EV_DoDoor(g, line, type_0)
 }
-pub fn EV_DoDoor(g: &mut GameState, 
-    line: LineRef,
-    type_0: vldoor_e,
-) -> i32 {
+pub fn EV_DoDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e) -> i32 {
     let mut secnum: i32 = 0;
     let mut rtn: i32 = 0;
     let mut sec: SectorRef = SectorRef::NONE;
@@ -198,9 +211,10 @@ pub fn EV_DoDoor(g: &mut GameState,
                 g.p_tick.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
                 g.p_tick.door_mut(door).topheight -= 4 * FRACUNIT;
                 g.p_tick.door_mut(door).direction = -1;
-                g.p_tick.door_mut(door).speed =
-                    FRACUNIT * 2 * 4;
-                S_StartSound(g, SoundOrigin::sector(g.p_tick.door(door).sector),
+                g.p_tick.door_mut(door).speed = FRACUNIT * 2 * 4;
+                S_StartSound(
+                    g,
+                    SoundOrigin::sector(g.p_tick.door(door).sector),
                     sfx_bdcls as i32,
                 );
             }
@@ -208,14 +222,18 @@ pub fn EV_DoDoor(g: &mut GameState,
                 g.p_tick.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
                 g.p_tick.door_mut(door).topheight -= 4 * FRACUNIT;
                 g.p_tick.door_mut(door).direction = -1;
-                S_StartSound(g, SoundOrigin::sector(g.p_tick.door(door).sector),
+                S_StartSound(
+                    g,
+                    SoundOrigin::sector(g.p_tick.door(door).sector),
                     sfx_dorcls as i32,
                 );
             }
             1 => {
                 g.p_tick.door_mut(door).topheight = sec.get(&g.p_setup).ceilingheight;
                 g.p_tick.door_mut(door).direction = -1;
-                S_StartSound(g, SoundOrigin::sector(g.p_tick.door(door).sector),
+                S_StartSound(
+                    g,
+                    SoundOrigin::sector(g.p_tick.door(door).sector),
                     sfx_dorcls as i32,
                 );
             }
@@ -223,10 +241,11 @@ pub fn EV_DoDoor(g: &mut GameState,
                 g.p_tick.door_mut(door).direction = 1;
                 g.p_tick.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
                 g.p_tick.door_mut(door).topheight -= 4 * FRACUNIT;
-                g.p_tick.door_mut(door).speed =
-                    FRACUNIT * 2 * 4;
+                g.p_tick.door_mut(door).speed = FRACUNIT * 2 * 4;
                 if g.p_tick.door(door).topheight != sec.get(&g.p_setup).ceilingheight {
-                    S_StartSound(g, SoundOrigin::sector(g.p_tick.door(door).sector),
+                    S_StartSound(
+                        g,
+                        SoundOrigin::sector(g.p_tick.door(door).sector),
                         sfx_bdopn as i32,
                     );
                 }
@@ -236,7 +255,9 @@ pub fn EV_DoDoor(g: &mut GameState,
                 g.p_tick.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
                 g.p_tick.door_mut(door).topheight -= 4 * FRACUNIT;
                 if g.p_tick.door(door).topheight != sec.get(&g.p_setup).ceilingheight {
-                    S_StartSound(g, SoundOrigin::sector(g.p_tick.door(door).sector),
+                    S_StartSound(
+                        g,
+                        SoundOrigin::sector(g.p_tick.door(door).sector),
                         sfx_doropn as i32,
                     );
                 }
@@ -261,7 +282,8 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
             if !player.get(&g.g_game).cards[it_bluecard as i32 as usize]
                 && !player.get(&g.g_game).cards[it_blueskull as i32 as usize]
             {
-                player.get_mut(&mut g.g_game).message = Some("You need a blue key to open this door");
+                player.get_mut(&mut g.g_game).message =
+                    Some("You need a blue key to open this door");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
                 return;
             }
@@ -273,7 +295,8 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
             if !player.get(&g.g_game).cards[it_yellowcard as i32 as usize]
                 && !player.get(&g.g_game).cards[it_yellowskull as i32 as usize]
             {
-                player.get_mut(&mut g.g_game).message = Some("You need a yellow key to open this door");
+                player.get_mut(&mut g.g_game).message =
+                    Some("You need a yellow key to open this door");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
                 return;
             }
@@ -285,15 +308,15 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
             if !player.get(&g.g_game).cards[it_redcard as i32 as usize]
                 && !player.get(&g.g_game).cards[it_redskull as i32 as usize]
             {
-                player.get_mut(&mut g.g_game).message = Some("You need a red key to open this door");
+                player.get_mut(&mut g.g_game).message =
+                    Some("You need a red key to open this door");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
                 return;
             }
         }
         _ => {}
     }
-    sec =
-        g.p_setup.sides[(line.get(&g.p_setup).sidenum[(side ^ 1) as usize]) as usize].sector;
+    sec = g.p_setup.sides[(line.get(&g.p_setup).sidenum[(side ^ 1) as usize]) as usize].sector;
     if !sec.get(&g.p_setup).specialdata.is_none() {
         door = sec.get(&g.p_setup).specialdata;
         match line.get(&g.p_setup).special as i32 {
@@ -337,19 +360,13 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
     }
     match line.get(&g.p_setup).special as i32 {
         117 | 118 => {
-            S_StartSound(g, SoundOrigin::sector(sec),
-                sfx_bdopn as i32,
-            );
+            S_StartSound(g, SoundOrigin::sector(sec), sfx_bdopn as i32);
         }
         1 | 31 => {
-            S_StartSound(g, SoundOrigin::sector(sec),
-                sfx_doropn as i32,
-            );
+            S_StartSound(g, SoundOrigin::sector(sec), sfx_doropn as i32);
         }
         _ => {
-            S_StartSound(g, SoundOrigin::sector(sec),
-                sfx_doropn as i32,
-            );
+            S_StartSound(g, SoundOrigin::sector(sec), sfx_doropn as i32);
         }
     }
     door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as i32);
@@ -368,14 +385,12 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
         }
         117 => {
             g.p_tick.door_mut(door).type_0 = vld_blazeRaise;
-            g.p_tick.door_mut(door).speed =
-                FRACUNIT * 2 * 4;
+            g.p_tick.door_mut(door).speed = FRACUNIT * 2 * 4;
         }
         118 => {
             g.p_tick.door_mut(door).type_0 = vld_blazeOpen;
             line.get_mut(&mut g.p_setup).special = 0_i16;
-            g.p_tick.door_mut(door).speed =
-                FRACUNIT * 2 * 4;
+            g.p_tick.door_mut(door).speed = FRACUNIT * 2 * 4;
         }
         _ => {}
     }
@@ -393,10 +408,7 @@ pub fn P_SpawnDoorCloseIn30(g: &mut GameState, sec: SectorRef) {
     g.p_tick.door_mut(door).speed = FRACUNIT * 2;
     g.p_tick.door_mut(door).topcountdown = 30 * TICRATE;
 }
-pub fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState, 
-    sec: SectorRef,
-    _secnum: i32,
-) {
+pub fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState, sec: SectorRef, _secnum: i32) {
     let mut door: SpecialRef = SpecialRef::NONE;
     door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as i32);
     sec.get_mut(&mut g.p_setup).specialdata = door;

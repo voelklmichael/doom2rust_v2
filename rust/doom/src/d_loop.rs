@@ -1,10 +1,10 @@
 #![forbid(unsafe_code)]
 //! Main game loop: tic accumulation, ticcmd building and network-style tic sync (C: d_loop.c).
-use crate::types::*;
+use crate::src::game::GameState;
 use crate::src::i_system::{I_AtExit, I_Error};
 use crate::src::i_timer::{I_GetTime, I_GetTimeMS, I_Sleep};
-use crate::src::i_video::{I_StartTic};
-use crate::src::game::{GameState};
+use crate::src::i_video::I_StartTic;
+use crate::types::*;
 pub fn D_GetMakeTic(g: &mut GameState) -> i32 {
     g.d_loop.maketic
 }
@@ -32,7 +32,10 @@ fn BuildNewTic(g: &mut GameState) -> bool {
     };
     gameticdiv = g.d_loop.gametic / g.d_loop.ticdup;
     I_StartTic(g);
-    let li = g.d_loop.loop_interface.expect("loop interface not registered");
+    let li = g
+        .d_loop
+        .loop_interface
+        .expect("loop interface not registered");
     (li.ProcessEvents)(g);
     (li.RunMenu)(g);
     if g.dummy.drone {
@@ -50,8 +53,10 @@ fn BuildNewTic(g: &mut GameState) -> bool {
     }
     let maketic = g.d_loop.maketic;
     (li.BuildTiccmd)(g, &mut cmd, maketic);
-    g.d_loop.ticdata[(g.d_loop.maketic % BACKUPTICS) as usize].cmds[g.d_loop.localplayer as usize] = cmd;
-    g.d_loop.ticdata[(g.d_loop.maketic % BACKUPTICS) as usize].ingame[g.d_loop.localplayer as usize] = true;
+    g.d_loop.ticdata[(g.d_loop.maketic % BACKUPTICS) as usize].cmds
+        [g.d_loop.localplayer as usize] = cmd;
+    g.d_loop.ticdata[(g.d_loop.maketic % BACKUPTICS) as usize].ingame
+        [g.d_loop.localplayer as usize] = true;
     g.d_loop.maketic += 1;
     true
 }
@@ -83,7 +88,8 @@ pub fn NetUpdate(g: &mut GameState) {
 pub fn D_StartGameLoop(g: &mut GameState) {
     g.d_loop.lasttime = GetAdjustedTime(g) / g.d_loop.ticdup;
 }
-pub fn D_StartNetGame(g: &mut GameState, 
+pub fn D_StartNetGame(
+    g: &mut GameState,
     settings: &mut net_gamesettings_t,
     _callback: netgame_startup_callback_t,
 ) {
@@ -98,10 +104,7 @@ pub fn D_StartNetGame(g: &mut GameState,
 }
 pub fn D_InitNetGame(g: &mut GameState, connect_data: &mut net_connect_data_t) -> bool {
     let result: bool = false;
-    I_AtExit(g, 
-        D_QuitNetGame,
-        true,
-    );
+    I_AtExit(g, D_QuitNetGame, true);
     g.d_loop.player_class = connect_data.player_class;
     result
 }
@@ -242,7 +245,10 @@ pub fn TryRunTics(g: &mut GameState) {
             }
             let set = g.d_loop.ticdata[set_idx];
             g.d_loop.local_playeringame = set.ingame;
-            let li = g.d_loop.loop_interface.expect("loop interface not registered");
+            let li = g
+                .d_loop
+                .loop_interface
+                .expect("loop interface not registered");
             (li.RunTic)(g, &set);
             g.d_loop.gametic += 1;
             TicdupSquash(&mut g.d_loop.ticdata[set_idx]);
@@ -280,20 +286,20 @@ impl DLoopState {
         Self {
             oldentertics: 0,
             ticdata: [ticcmd_set_t {
-    cmds: [ticcmd_t {
-        forwardmove: 0,
-        sidemove: 0,
-        angleturn: 0,
-        chatchar: 0,
-        buttons: 0,
-        consistancy: 0,
-        buttons2: 0,
-        inventory: 0,
-        lookfly: 0,
-        arti: 0,
-    }; 8],
-    ingame: [false; 8],
-}; 128],
+                cmds: [ticcmd_t {
+                    forwardmove: 0,
+                    sidemove: 0,
+                    angleturn: 0,
+                    chatchar: 0,
+                    buttons: 0,
+                    consistancy: 0,
+                    buttons2: 0,
+                    inventory: 0,
+                    lookfly: 0,
+                    arti: 0,
+                }; 8],
+                ingame: [false; 8],
+            }; 128],
             maketic: 0,
             recvtic: 0,
             gametic: 0,

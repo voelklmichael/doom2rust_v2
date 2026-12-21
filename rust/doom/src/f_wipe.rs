@@ -1,9 +1,9 @@
 #![forbid(unsafe_code)]
 //! Screen wipe (melt) transition effect (C: f_wipe.c).
-use crate::types::*;
-use crate::src::m_random::{M_Random};
+use crate::src::game::GameState;
+use crate::src::m_random::M_Random;
 use crate::src::v_video::{V_DrawBlock, V_MarkRect};
-use crate::src::game::{GameState};
+use crate::types::*;
 /// Packs a screen (row major bytes) into column-major 16 bit units (`width` units per row), like
 /// vanilla's `wipe_shittyColMajorXform` (which treated pixel pairs as shorts).
 fn wipe_shittyColMajorXform(bytes: &[u8], width: usize, height: usize) -> Vec<u16> {
@@ -24,7 +24,10 @@ pub fn wipe_initColorXForm(g: &mut GameState, width: i32, height: i32, _ticks: i
 pub fn wipe_doColorXForm(g: &mut GameState, width: i32, height: i32, ticks: i32) -> i32 {
     let mut changed = false;
     let n = (width * height) as usize;
-    for (w, &e) in g.i_video.video[..n].iter_mut().zip(g.f_wipe.wipe_scr_end[..n].iter()) {
+    for (w, &e) in g.i_video.video[..n]
+        .iter_mut()
+        .zip(g.f_wipe.wipe_scr_end[..n].iter())
+    {
         let (wv, ev) = (*w as i32, e as i32);
         if wv > ev {
             let newval = wv - ticks;
@@ -126,7 +129,15 @@ pub fn wipe_EndScreen(g: &mut GameState, x: i32, y: i32, width: i32, height: i32
     V_DrawBlock(g, x, y, width, height, &start);
     0
 }
-pub fn wipe_ScreenWipe(g: &mut GameState, wipeno: i32, _x: i32, _y: i32, width: i32, height: i32, ticks: i32) -> i32 {
+pub fn wipe_ScreenWipe(
+    g: &mut GameState,
+    wipeno: i32,
+    _x: i32,
+    _y: i32,
+    width: i32,
+    height: i32,
+    ticks: i32,
+) -> i32 {
     let init = [wipe_initColorXForm, wipe_initMelt];
     let doit = [wipe_doColorXForm, wipe_doMelt];
     let exit = [wipe_exitColorXForm, wipe_exitMelt];
