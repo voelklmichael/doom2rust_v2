@@ -196,60 +196,58 @@ pub unsafe extern "C" fn P_LineOpening(g: &mut GameState, mut linedef: *mut line
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
-    let mut thing = thing.ptr(&g.p_tick);
     let mut blockx: ::core::ffi::c_int = 0;
     let mut blocky: ::core::ffi::c_int = 0;
-    if (*thing).flags & MF_NOSECTOR as ::core::ffi::c_int == 0 {
-        if !(*thing).snext.ptr(&g.p_tick).is_null() {
-            (*(*thing).snext.ptr(&g.p_tick)).sprev = MobjRef::of((*thing).sprev.ptr(&g.p_tick));
+    if g.p_tick.mobj(thing).flags & MF_NOSECTOR as ::core::ffi::c_int == 0 {
+        if !!g.p_tick.alive(g.p_tick.mobj(thing).snext) {
+            g.p_tick.mobj_mut(g.p_tick.mobj(thing).snext).sprev = g.p_tick.mobj(thing).sprev;
         }
-        if !(*thing).sprev.ptr(&g.p_tick).is_null() {
-            (*(*thing).sprev.ptr(&g.p_tick)).snext = MobjRef::of((*thing).snext.ptr(&g.p_tick));
+        if !!g.p_tick.alive(g.p_tick.mobj(thing).sprev) {
+            g.p_tick.mobj_mut(g.p_tick.mobj(thing).sprev).snext = g.p_tick.mobj(thing).snext;
         } else {
-            (*(*(*thing).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).thinglist = MobjRef::of((*thing).snext.ptr(&g.p_tick) as *mut mobj_t);
+            (*(*g.p_tick.mobj(thing).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).thinglist = g.p_tick.mobj(thing).snext;
         }
     }
-    if (*thing).flags & MF_NOBLOCKMAP as ::core::ffi::c_int == 0 {
-        if !(*thing).bnext.ptr(&g.p_tick).is_null() {
-            (*(*thing).bnext.ptr(&g.p_tick)).bprev = MobjRef::of((*thing).bprev.ptr(&g.p_tick));
+    if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP as ::core::ffi::c_int == 0 {
+        if !!g.p_tick.alive(g.p_tick.mobj(thing).bnext) {
+            g.p_tick.mobj_mut(g.p_tick.mobj(thing).bnext).bprev = g.p_tick.mobj(thing).bprev;
         }
-        if !(*thing).bprev.ptr(&g.p_tick).is_null() {
-            (*(*thing).bprev.ptr(&g.p_tick)).bnext = MobjRef::of((*thing).bnext.ptr(&g.p_tick));
+        if !!g.p_tick.alive(g.p_tick.mobj(thing).bprev) {
+            g.p_tick.mobj_mut(g.p_tick.mobj(thing).bprev).bnext = g.p_tick.mobj(thing).bnext;
         } else {
-            blockx = ((*thing).x - bmaporgx >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
-            blocky = ((*thing).y - bmaporgy >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
+            blockx = (g.p_tick.mobj(thing).x - bmaporgx >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
+            blocky = (g.p_tick.mobj(thing).y - bmaporgy >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
             if blockx >= 0 as ::core::ffi::c_int
                 && blockx < bmapwidth
                 && blocky >= 0 as ::core::ffi::c_int
                 && blocky < bmapheight
             {
-                g.p_setup.blocklinks[(blocky * bmapwidth + blockx) as usize] = (*thing).bnext;
+                g.p_setup.blocklinks[(blocky * bmapwidth + blockx) as usize] = g.p_tick.mobj(thing).bnext;
             }
         }
     }
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
-    let mut thing = thing.ptr(&g.p_tick);
     let mut ss: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
     let mut sec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut blockx: ::core::ffi::c_int = 0;
     let mut blocky: ::core::ffi::c_int = 0;
     let mut link: *mut *mut mobj_t = ::core::ptr::null_mut::<*mut mobj_t>();
-    ss = R_PointInSubsector(g, (*thing).x, (*thing).y);
-    (*thing).subsector = SubsectorRef::of(&g.p_setup, ss as *mut subsector_s);
-    if (*thing).flags & MF_NOSECTOR as ::core::ffi::c_int == 0 {
+    ss = R_PointInSubsector(g, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y);
+    g.p_tick.mobj_mut(thing).subsector = SubsectorRef::of(&g.p_setup, ss as *mut subsector_s);
+    if g.p_tick.mobj(thing).flags & MF_NOSECTOR as ::core::ffi::c_int == 0 {
         sec = (*ss).sector.ptr(&g.p_setup);
-        (*thing).sprev = MobjRef::of(::core::ptr::null_mut::<mobj_s>());
-        (*thing).snext = MobjRef::of((*sec).thinglist.ptr(&g.p_tick) as *mut mobj_s);
-        if !(*sec).thinglist.ptr(&g.p_tick).is_null() {
-            (*(*sec).thinglist.ptr(&g.p_tick)).sprev = MobjRef::of(thing as *mut mobj_s);
+        g.p_tick.mobj_mut(thing).sprev = MobjRef::of(::core::ptr::null_mut::<mobj_s>());
+        g.p_tick.mobj_mut(thing).snext = (*sec).thinglist;
+        if !!g.p_tick.alive((*sec).thinglist) {
+            g.p_tick.mobj_mut((*sec).thinglist).sprev = thing;
         }
-        (*sec).thinglist = MobjRef::of(thing);
+        (*sec).thinglist = thing;
     }
-    if (*thing).flags & MF_NOBLOCKMAP as ::core::ffi::c_int == 0 {
-        blockx = ((*thing).x - bmaporgx >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
-        blocky = ((*thing).y - bmaporgy >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
+    if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP as ::core::ffi::c_int == 0 {
+        blockx = (g.p_tick.mobj(thing).x - bmaporgx >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
+        blocky = (g.p_tick.mobj(thing).y - bmaporgy >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
         if blockx >= 0 as ::core::ffi::c_int
             && blockx < bmapwidth
             && blocky >= 0 as ::core::ffi::c_int
@@ -257,15 +255,15 @@ pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
         {
             let idx = (blocky * bmapwidth + blockx) as usize;
             let head = g.p_setup.blocklinks[idx].ptr(&g.p_tick);
-            (*thing).bprev = MobjRef::NONE;
-            (*thing).bnext = g.p_setup.blocklinks[idx];
+            g.p_tick.mobj_mut(thing).bprev = MobjRef::NONE;
+            g.p_tick.mobj_mut(thing).bnext = g.p_setup.blocklinks[idx];
             if !head.is_null() {
-                (*head).bprev = MobjRef::of(thing as *mut mobj_s);
+                (*head).bprev = thing;
             }
-            g.p_setup.blocklinks[idx] = MobjRef::of(thing);
+            g.p_setup.blocklinks[idx] = thing;
         } else {
-            (*thing).bprev = MobjRef::of(::core::ptr::null_mut::<mobj_s>());
-            (*thing).bnext = MobjRef::of((*thing).bprev.ptr(&g.p_tick));
+            g.p_tick.mobj_mut(thing).bprev = MobjRef::of(::core::ptr::null_mut::<mobj_s>());
+            g.p_tick.mobj_mut(thing).bnext = g.p_tick.mobj(thing).bprev;
         }
     }
 }
@@ -306,7 +304,7 @@ pub unsafe extern "C" fn P_BlockThingsIterator(g: &mut GameState,
     mut y: ::core::ffi::c_int,
     mut func: Option<unsafe extern "C" fn(&mut GameState, MobjRef) -> boolean>,
 ) -> boolean {
-    let mut mobj: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
+    let mut mobj: MobjRef = MobjRef::NONE;
     if x < 0 as ::core::ffi::c_int
         || y < 0 as ::core::ffi::c_int
         || x >= bmapwidth
@@ -314,12 +312,12 @@ pub unsafe extern "C" fn P_BlockThingsIterator(g: &mut GameState,
     {
         return true_0 as boolean;
     }
-    mobj = g.p_setup.blocklinks[(y * bmapwidth + x) as usize].ptr(&g.p_tick);
-    while !mobj.is_null() {
-        if func.expect("non-null function pointer")(g, MobjRef::of(mobj)) == 0 {
+    mobj = g.p_setup.blocklinks[(y * bmapwidth + x) as usize];
+    while !mobj.is_none() {
+        if func.expect("non-null function pointer")(g, mobj) == 0 {
             return false_0 as boolean;
         }
-        mobj = (*mobj).bnext.ptr(&g.p_tick) as *mut mobj_t;
+        mobj = g.p_tick.mobj(mobj).bnext;
     }
     return true_0 as boolean;
 }
@@ -369,7 +367,6 @@ pub unsafe extern "C" fn PIT_AddLineIntercepts(g: &mut GameState, mut ld: *mut l
 }
 #[no_mangle]
 pub unsafe extern "C" fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> boolean {
-    let mut thing = thing.ptr(&g.p_tick);
     let mut x1: fixed_t = 0;
     let mut y1: fixed_t = 0;
     let mut x2: fixed_t = 0;
@@ -387,15 +384,15 @@ pub unsafe extern "C" fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRe
     tracepositive =
         (g.p_maputl.trace.dx ^ g.p_maputl.trace.dy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
     if tracepositive != 0 {
-        x1 = (*thing).x - (*thing).radius;
-        y1 = (*thing).y + (*thing).radius;
-        x2 = (*thing).x + (*thing).radius;
-        y2 = (*thing).y - (*thing).radius;
+        x1 = g.p_tick.mobj(thing).x - g.p_tick.mobj(thing).radius;
+        y1 = g.p_tick.mobj(thing).y + g.p_tick.mobj(thing).radius;
+        x2 = g.p_tick.mobj(thing).x + g.p_tick.mobj(thing).radius;
+        y2 = g.p_tick.mobj(thing).y - g.p_tick.mobj(thing).radius;
     } else {
-        x1 = (*thing).x - (*thing).radius;
-        y1 = (*thing).y - (*thing).radius;
-        x2 = (*thing).x + (*thing).radius;
-        y2 = (*thing).y + (*thing).radius;
+        x1 = g.p_tick.mobj(thing).x - g.p_tick.mobj(thing).radius;
+        y1 = g.p_tick.mobj(thing).y - g.p_tick.mobj(thing).radius;
+        x2 = g.p_tick.mobj(thing).x + g.p_tick.mobj(thing).radius;
+        y2 = g.p_tick.mobj(thing).y + g.p_tick.mobj(thing).radius;
     }
     s1 = P_PointOnDivlineSide(x1, y1, &raw mut g.p_maputl.trace);
     s2 = P_PointOnDivlineSide(x2, y2, &raw mut g.p_maputl.trace);
@@ -628,7 +625,7 @@ unsafe extern "C" fn InterceptsOverrun(
     );
     InterceptsMemoryOverrun(
         location + 8 as ::core::ffi::c_int,
-        (*intercept).d.thing as ::core::ffi::c_int,
+        (*intercept).d.thing .0 as ::core::ffi::c_int,
     );
 }
 #[no_mangle]
@@ -780,7 +777,7 @@ impl PMaputlState {
     frac: 0,
     isaline: 0,
     d: C2RustUnnamed_98e6d6ff {
-        thing: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
+        thing: MobjRef::NONE,
     },
 }; 189],
             intercept_p: ::core::ptr::null::<intercept_t>() as *mut intercept_t,

@@ -181,17 +181,15 @@ pub unsafe extern "C" fn P_CrossBSPNode(g: &mut GameState, mut bspnum: ::core::f
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> boolean {
-    let mut t1 = t1.ptr(&g.p_tick);
-    let mut t2 = t2.ptr(&g.p_tick);
     let mut s1: ::core::ffi::c_int = 0;
     let mut s2: ::core::ffi::c_int = 0;
     let mut pnum: ::core::ffi::c_int = 0;
     let mut bytenum: ::core::ffi::c_int = 0;
     let mut bitnum: ::core::ffi::c_int = 0;
     s1 =
-        (*(*t1).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
+        (*g.p_tick.mobj(t1).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
     s2 =
-        (*(*t2).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
+        (*g.p_tick.mobj(t2).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
     pnum = s1 * g.p_setup.numsectors + s2;
     bytenum = pnum >> 3 as ::core::ffi::c_int;
     bitnum = (1 as ::core::ffi::c_int) << (pnum & 7 as ::core::ffi::c_int);
@@ -201,15 +199,15 @@ pub unsafe extern "C" fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRe
     }
     g.p_sight.sightcounts[1 as ::core::ffi::c_int as usize] += 1;
     g.r_main.validcount += 1;
-    g.p_sight.sightzstart = (*t1).z + (*t1).height - ((*t1).height >> 2 as ::core::ffi::c_int);
-    g.p_sight.topslope = (*t2).z + (*t2).height - g.p_sight.sightzstart;
-    g.p_sight.bottomslope = (*t2).z - g.p_sight.sightzstart;
-    g.p_sight.strace.x = (*t1).x;
-    g.p_sight.strace.y = (*t1).y;
-    g.p_sight.t2x = (*t2).x;
-    g.p_sight.t2y = (*t2).y;
-    g.p_sight.strace.dx = (*t2).x - (*t1).x;
-    g.p_sight.strace.dy = (*t2).y - (*t1).y;
+    g.p_sight.sightzstart = g.p_tick.mobj(t1).z + g.p_tick.mobj(t1).height - (g.p_tick.mobj(t1).height >> 2 as ::core::ffi::c_int);
+    g.p_sight.topslope = g.p_tick.mobj(t2).z + g.p_tick.mobj(t2).height - g.p_sight.sightzstart;
+    g.p_sight.bottomslope = g.p_tick.mobj(t2).z - g.p_sight.sightzstart;
+    g.p_sight.strace.x = g.p_tick.mobj(t1).x;
+    g.p_sight.strace.y = g.p_tick.mobj(t1).y;
+    g.p_sight.t2x = g.p_tick.mobj(t2).x;
+    g.p_sight.t2y = g.p_tick.mobj(t2).y;
+    g.p_sight.strace.dx = g.p_tick.mobj(t2).x - g.p_tick.mobj(t1).x;
+    g.p_sight.strace.dy = g.p_tick.mobj(t2).y - g.p_tick.mobj(t1).y;
     return { let __a0 = g.p_setup.numnodes - 1 as ::core::ffi::c_int; P_CrossBSPNode(g, __a0) };
 }
 

@@ -2614,7 +2614,7 @@ pub struct intercept_t {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub union C2RustUnnamed_98e6d6ff {
-    pub thing: *mut mobj_t,
+    pub thing: MobjRef,
     pub line: *mut line_t,
 }
 pub const DEH_DEFAULT_SPECIES_INFIGHTING: ::core::ffi::c_int = 0 as ::core::ffi::c_int;

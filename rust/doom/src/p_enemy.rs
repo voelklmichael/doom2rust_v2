@@ -768,7 +768,7 @@ pub unsafe extern "C" fn A_SkelMissile(g: &mut GameState, actor: MobjRef) {
     }
     A_FaceTarget(g, actor);
     g.p_tick.mobj_mut(actor).z += 16 as ::core::ffi::c_int * FRACUNIT;
-    mo = MobjRef::of(P_SpawnMissile(g, actor, g.p_tick.mobj(actor).target, MT_TRACER));
+    mo = P_SpawnMissile(g, actor, g.p_tick.mobj(actor).target, MT_TRACER);
     g.p_tick.mobj_mut(actor).z -= 16 as ::core::ffi::c_int * FRACUNIT;
     g.p_tick.mobj_mut(mo).x += g.p_tick.mobj(mo).momx;
     g.p_tick.mobj_mut(mo).y += g.p_tick.mobj(mo).momy;
@@ -785,12 +785,12 @@ pub unsafe extern "C" fn A_Tracer(g: &mut GameState, actor: MobjRef) {
         return;
     }
     P_SpawnPuff(g, g.p_tick.mobj(actor).x, g.p_tick.mobj(actor).y, g.p_tick.mobj(actor).z);
-    th = MobjRef::of(P_SpawnMobj(g, 
+    th = P_SpawnMobj(g, 
         g.p_tick.mobj(actor).x - g.p_tick.mobj(actor).momx,
         g.p_tick.mobj(actor).y - g.p_tick.mobj(actor).momy,
         g.p_tick.mobj(actor).z,
         MT_SMOKE,
-    ));
+    );
     g.p_tick.mobj_mut(th).momz = FRACUNIT as fixed_t;
     g.p_tick.mobj_mut(th).tics -= P_Random(g) & 3 as ::core::ffi::c_int;
     if g.p_tick.mobj(th).tics < 1 as ::core::ffi::c_int {
@@ -996,12 +996,12 @@ pub unsafe extern "C" fn A_VileTarget(g: &mut GameState, actor: MobjRef) {
         return;
     }
     A_FaceTarget(g, actor);
-    fog = MobjRef::of(P_SpawnMobj(g, 
+    fog = P_SpawnMobj(g, 
         g.p_tick.mobj(g.p_tick.mobj(actor).target).x,
         g.p_tick.mobj(g.p_tick.mobj(actor).target).x,
         g.p_tick.mobj(g.p_tick.mobj(actor).target).z,
         MT_FIRE,
-    ));
+    );
     g.p_tick.mobj_mut(actor).tracer = fog;
     g.p_tick.mobj_mut(fog).target = actor;
     g.p_tick.mobj_mut(fog).tracer = g.p_tick.mobj(actor).target;
@@ -1055,7 +1055,7 @@ pub unsafe extern "C" fn A_FatAttack1(g: &mut GameState, actor: MobjRef) {
     g.p_tick.mobj_mut(actor).angle = g.p_tick.mobj(actor).angle.wrapping_add(FATSPREAD as angle_t);
     target = MobjRef::of(P_SubstNullMobj(g.p_tick.mobj_ptr(g.p_tick.mobj(actor).target) as *mut mobj_t));
     P_SpawnMissile(g, actor, target, MT_FATSHOT);
-    mo = MobjRef::of(P_SpawnMissile(g, actor, target, MT_FATSHOT));
+    mo = P_SpawnMissile(g, actor, target, MT_FATSHOT);
     g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo).angle.wrapping_add(FATSPREAD as angle_t);
     an = (g.p_tick.mobj(mo).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_int;
     g.p_tick.mobj_mut(mo).momx = FixedMul(
@@ -1073,7 +1073,7 @@ pub unsafe extern "C" fn A_FatAttack2(g: &mut GameState, actor: MobjRef) {
     g.p_tick.mobj_mut(actor).angle = g.p_tick.mobj(actor).angle.wrapping_sub(FATSPREAD as angle_t);
     target = MobjRef::of(P_SubstNullMobj(g.p_tick.mobj_ptr(g.p_tick.mobj(actor).target) as *mut mobj_t));
     P_SpawnMissile(g, actor, target, MT_FATSHOT);
-    mo = MobjRef::of(P_SpawnMissile(g, actor, target, MT_FATSHOT));
+    mo = P_SpawnMissile(g, actor, target, MT_FATSHOT);
     g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo)
         .angle
         .wrapping_sub((FATSPREAD * 2 as ::core::ffi::c_int) as angle_t);
@@ -1091,7 +1091,7 @@ pub unsafe extern "C" fn A_FatAttack3(g: &mut GameState, actor: MobjRef) {
     let mut an: ::core::ffi::c_int = 0;
     A_FaceTarget(g, actor);
     target = MobjRef::of(P_SubstNullMobj(g.p_tick.mobj_ptr(g.p_tick.mobj(actor).target) as *mut mobj_t));
-    mo = MobjRef::of(P_SpawnMissile(g, actor, target, MT_FATSHOT));
+    mo = P_SpawnMissile(g, actor, target, MT_FATSHOT);
     g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo)
         .angle
         .wrapping_sub((FATSPREAD / 2 as ::core::ffi::c_int) as angle_t);
@@ -1101,7 +1101,7 @@ pub unsafe extern "C" fn A_FatAttack3(g: &mut GameState, actor: MobjRef) {
         *g.tables.finecosine.offset(an as isize),
     );
     g.p_tick.mobj_mut(mo).momy = FixedMul((*g.p_tick.mobj(mo).info.ptr(&g.info)).speed as fixed_t, g.tables.finesine[an as usize]);
-    mo = MobjRef::of(P_SpawnMissile(g, actor, target, MT_FATSHOT));
+    mo = P_SpawnMissile(g, actor, target, MT_FATSHOT);
     g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo)
         .angle
         .wrapping_add((FATSPREAD / 2 as ::core::ffi::c_int) as angle_t);
@@ -1174,7 +1174,7 @@ pub unsafe extern "C" fn A_PainShootSkull(g: &mut GameState, actor: MobjRef, mut
     x = g.p_tick.mobj(actor).x + FixedMul(prestep as fixed_t, *g.tables.finecosine.offset(an as isize));
     y = g.p_tick.mobj(actor).y + FixedMul(prestep as fixed_t, g.tables.finesine[an as usize]);
     z = (g.p_tick.mobj(actor).z as ::core::ffi::c_int + 8 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
-    newmobj = MobjRef::of(P_SpawnMobj(g, x, y, z, MT_SKULL));
+    newmobj = P_SpawnMobj(g, x, y, z, MT_SKULL);
     if P_TryMove(g, newmobj, g.p_tick.mobj(newmobj).x, g.p_tick.mobj(newmobj).y) == 0 {
         P_DamageMobj(g, newmobj, actor, actor, 10000 as ::core::ffi::c_int);
         return;
@@ -1479,7 +1479,7 @@ pub unsafe extern "C" fn A_BrainScream(g: &mut GameState, mo: MobjRef) {
     while x < g.p_tick.mobj(mo).x as ::core::ffi::c_int + 320 as ::core::ffi::c_int * FRACUNIT {
         y = g.p_tick.mobj(mo).y as ::core::ffi::c_int - 320 as ::core::ffi::c_int * FRACUNIT;
         z = 128 as ::core::ffi::c_int + P_Random(g) * 2 as ::core::ffi::c_int * FRACUNIT;
-        th = MobjRef::of(P_SpawnMobj(g, x as fixed_t, y as fixed_t, z as fixed_t, MT_ROCKET));
+        th = P_SpawnMobj(g, x as fixed_t, y as fixed_t, z as fixed_t, MT_ROCKET);
         g.p_tick.mobj_mut(th).momz = (P_Random(g) * 512 as ::core::ffi::c_int) as fixed_t;
         P_SetMobjState(g, th, S_BRAINEXPLODE1);
         g.p_tick.mobj_mut(th).tics -= P_Random(g) & 7 as ::core::ffi::c_int;
@@ -1499,7 +1499,7 @@ pub unsafe extern "C" fn A_BrainExplode(g: &mut GameState, mo: MobjRef) {
     x = g.p_tick.mobj(mo).x as ::core::ffi::c_int + (P_Random(g) - P_Random(g)) * 2048 as ::core::ffi::c_int;
     y = g.p_tick.mobj(mo).y as ::core::ffi::c_int;
     z = 128 as ::core::ffi::c_int + P_Random(g) * 2 as ::core::ffi::c_int * FRACUNIT;
-    th = MobjRef::of(P_SpawnMobj(g, x as fixed_t, y as fixed_t, z as fixed_t, MT_ROCKET));
+    th = P_SpawnMobj(g, x as fixed_t, y as fixed_t, z as fixed_t, MT_ROCKET);
     g.p_tick.mobj_mut(th).momz = (P_Random(g) * 512 as ::core::ffi::c_int) as fixed_t;
     P_SetMobjState(g, th, S_BRAINEXPLODE1);
     g.p_tick.mobj_mut(th).tics -= P_Random(g) & 7 as ::core::ffi::c_int;
@@ -1522,7 +1522,7 @@ pub unsafe extern "C" fn A_BrainSpit(g: &mut GameState, mo: MobjRef) {
     }
     targ = g.p_enemy.braintargets[g.p_enemy.braintargeton as usize];
     g.p_enemy.braintargeton = (g.p_enemy.braintargeton + 1 as ::core::ffi::c_int) % g.p_enemy.numbraintargets;
-    newmobj = MobjRef::of(P_SpawnMissile(g, mo, targ, MT_SPAWNSHOT));
+    newmobj = P_SpawnMissile(g, mo, targ, MT_SPAWNSHOT);
     g.p_tick.mobj_mut(newmobj).target = targ;
     g.p_tick.mobj_mut(newmobj).reactiontime = (g.p_tick.mobj(targ).y as ::core::ffi::c_int - g.p_tick.mobj(mo).y as ::core::ffi::c_int)
         / g.p_tick.mobj(newmobj).momy as ::core::ffi::c_int
@@ -1548,7 +1548,7 @@ pub unsafe extern "C" fn A_SpawnFly(g: &mut GameState, mo: MobjRef) {
         return;
     }
     targ = MobjRef::of(P_SubstNullMobj(g.p_tick.mobj_ptr(g.p_tick.mobj(mo).target) as *mut mobj_t));
-    fog = MobjRef::of(P_SpawnMobj(g, g.p_tick.mobj(targ).x, g.p_tick.mobj(targ).y, g.p_tick.mobj(targ).z, MT_SPAWNFIRE));
+    fog = P_SpawnMobj(g, g.p_tick.mobj(targ).x, g.p_tick.mobj(targ).y, g.p_tick.mobj(targ).z, MT_SPAWNFIRE);
     S_StartSound(g, SoundOrigin::Mobj(fog),
         sfx_telept as ::core::ffi::c_int,
     );
@@ -1576,7 +1576,7 @@ pub unsafe extern "C" fn A_SpawnFly(g: &mut GameState, mo: MobjRef) {
     } else {
         type_0 = MT_BRUISER;
     }
-    newmobj = MobjRef::of(P_SpawnMobj(g, g.p_tick.mobj(targ).x, g.p_tick.mobj(targ).y, g.p_tick.mobj(targ).z, type_0));
+    newmobj = P_SpawnMobj(g, g.p_tick.mobj(targ).x, g.p_tick.mobj(targ).y, g.p_tick.mobj(targ).z, type_0);
     if P_LookForPlayers(g, newmobj, true_0 as boolean) != 0 {
         P_SetMobjState(g, newmobj, (*g.p_tick.mobj(newmobj).info.ptr(&g.info)).seestate as statenum_t);
     }

@@ -123,10 +123,10 @@ pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, mut door: *mut vldoor
 pub unsafe extern "C" fn EV_DoLockedDoor(g: &mut GameState, 
     mut line: *mut line_t,
     mut type_0: vldoor_e,
-    mut thing: *mut mobj_t,
+    thing: MobjRef,
 ) -> ::core::ffi::c_int {
     let mut p: *mut player_t = ::core::ptr::null_mut::<player_t>();
-    p = (*thing).player.ptr(&g.g_game) as *mut player_t;
+    p = g.p_tick.mobj(thing).player.ptr(&g.g_game) as *mut player_t;
     if p.is_null() {
         return 0 as ::core::ffi::c_int;
     }
@@ -252,13 +252,13 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
     return rtn;
 }
 #[no_mangle]
-pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_t, mut thing: *mut mobj_t) {
+pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_t, thing: MobjRef) {
     let mut player: *mut player_t = ::core::ptr::null_mut::<player_t>();
     let mut sec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut door: *mut vldoor_t = ::core::ptr::null_mut::<vldoor_t>();
     let mut side: ::core::ffi::c_int = 0;
     side = 0 as ::core::ffi::c_int;
-    player = (*thing).player.ptr(&g.g_game) as *mut player_t;
+    player = g.p_tick.mobj(thing).player.ptr(&g.g_game) as *mut player_t;
     match (*line).special as ::core::ffi::c_int {
         26 | 32 => {
             if player.is_null() {
@@ -324,7 +324,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
                 if dir == -(1 as ::core::ffi::c_int) {
                     set_dir(1);
                 } else {
-                    if (*thing).player.ptr(&g.g_game).is_null() {
+                    if g.p_tick.mobj(thing).player.ptr(&g.g_game).is_null() {
                         return;
                     }
                     if kind == SpecialKind::Door {

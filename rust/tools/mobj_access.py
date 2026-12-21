@@ -83,6 +83,38 @@ def simplify_of(t):
             e2=match_fwd(inner,q)
             if re.match(r'^(?: as \*mut mobj_[st])?$',inner[e2+1:]):
                 t=t[:i]+inner[q+1:e2]+t[e+1:]; continue
+def wrap_assign(t,n):
+    out='';pos=0
+    for m in re.finditer(r'^(\s*)%s = '%n,t,re.M):
+        if m.start()<pos: continue
+        i=m.end();d=0;j=i
+        while True:
+            c=t[j]
+            if c in '([{': d+=1
+            elif c in ')]}': d-=1
+            elif c==';' and d==0: break
+            j+=1
+        out+=t[pos:i]+'MobjRef::of('+t[i:j]+')'
+        pos=j
+    return out+t[pos:]
+def walk_back_expr(t,end):
+    j=end
+    while j>0:
+        c=t[j-1]
+        if c in ')]':
+            j=match_back(t,j-1)
+        elif c.isalnum() or c in '_.:*&':
+            j-=1
+        else: break
+    return j
+def fix_is_null(t):
+    pat='.ptr(&g.p_tick).is_null()'
+    while True:
+        i=t.find(pat)
+        if i<0: return t
+        j=walk_back_expr(t,i)
+        t=t[:j]+'!g.p_tick.alive('+t[j:i]+')'+t[i+len(pat):]
+GLOBAL_FIELDS=['g.p_map.slidemo']
 FN=re.compile(r'^(?:#\[no_mangle\]\n)?(?:pub )?(?:unsafe )?(?:extern "C" )?fn ',re.M)
 def do_fn(body):
     names=set()
@@ -98,13 +130,12 @@ def do_fn(body):
         body=re.sub(r'MobjRef::of\(%s(?: as \*mut mobj_[st])?\)'%n,n,body)
         body=re.sub(r'SoundOrigin::mobj\(%s\)'%n,'SoundOrigin::Mobj(%s)'%n,body)
         # assignment of a pointer value
-        def asg(m):
-            return '%s%s = MobjRef::of(%s);'%(m.group(1),n,m.group(2))
-        body=re.sub(r'(^\s*)%s = ((?:[^;])+?);'%n,asg,body,flags=re.M)
+        body=wrap_assign(body,n)
+    for gf in GLOBAL_FIELDS: body=body.replace('(*%s)'%gf,'g.p_tick.mobj(%s)'%gf)
     body=fix_deref_ptr(body)
     body=simplify_of(body)
     body=re.sub(r'MobjRef::of\((?:g\.p_tick\.mobj_ptr\(([^()]*(?:\([^()]*\))*[^()]*)\))\)',r'\1',body)
-    body=re.sub(r'(\w+(?:\.\w+|\(\*?\w+\))*)\.ptr\(&g\.p_tick\)\.is_null\(\)',r'!g.p_tick.alive(\1)',body)
+    body=fix_is_null(body)
     body=re.sub(r'g\.p_tick\.mobj_ptr\(([^()]*(?:\([^()]*\))*[^()]*)\)\.is_null\(\)',r'!g.p_tick.alive(\1)',body)
     body=mark_mut(body)
     return body

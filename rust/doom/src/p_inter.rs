@@ -149,7 +149,7 @@ pub unsafe extern "C" fn P_GiveBody(g: &mut GameState,
     if (*player).health > MAXHEALTH {
         (*player).health = MAXHEALTH;
     }
-    (*(*player).mo.ptr(&g.p_tick)).health = (*player).health;
+    g.p_tick.mobj_mut((*player).mo).health = (*player).health;
     return true_0 as boolean;
 }
 #[no_mangle]
@@ -185,7 +185,7 @@ pub unsafe extern "C" fn P_GivePower(g: &mut GameState,
     }
     if power == pw_invisibility as ::core::ffi::c_int {
         (*player).powers[power as usize] = INVISTICS as ::core::ffi::c_int;
-        (*(*player).mo.ptr(&g.p_tick)).flags |= MF_SHADOW as ::core::ffi::c_int;
+        g.p_tick.mobj_mut((*player).mo).flags |= MF_SHADOW as ::core::ffi::c_int;
         return true_0 as boolean;
     }
     if power == pw_infrared as ::core::ffi::c_int {
@@ -209,22 +209,20 @@ pub unsafe extern "C" fn P_GivePower(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef) {
-    let mut special = special.ptr(&g.p_tick);
-    let mut toucher = toucher.ptr(&g.p_tick);
     let mut player: *mut player_t = ::core::ptr::null_mut::<player_t>();
     let mut i: ::core::ffi::c_int = 0;
     let mut delta: fixed_t = 0;
     let mut sound: ::core::ffi::c_int = 0;
-    delta = (*special).z - (*toucher).z;
-    if delta > (*toucher).height || delta < -(8 as ::core::ffi::c_int) * FRACUNIT {
+    delta = g.p_tick.mobj(special).z - g.p_tick.mobj(toucher).z;
+    if delta > g.p_tick.mobj(toucher).height || delta < -(8 as ::core::ffi::c_int) * FRACUNIT {
         return;
     }
     sound = sfx_itemup as ::core::ffi::c_int;
-    player = (*toucher).player.ptr(&g.g_game) as *mut player_t;
-    if (*toucher).health <= 0 as ::core::ffi::c_int {
+    player = g.p_tick.mobj(toucher).player.ptr(&g.g_game) as *mut player_t;
+    if g.p_tick.mobj(toucher).health <= 0 as ::core::ffi::c_int {
         return;
     }
-    match (*special).sprite as ::core::ffi::c_uint {
+    match g.p_tick.mobj(special).sprite as ::core::ffi::c_uint {
         55 => {
             if P_GiveArmor(player, deh_green_armor_class) == 0 {
                 return;
@@ -242,7 +240,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef
             if (*player).health > deh_max_health {
                 (*player).health = deh_max_health;
             }
-            (*(*player).mo.ptr(&g.p_tick)).health = (*player).health;
+            g.p_tick.mobj_mut((*player).mo).health = (*player).health;
             (*player).message = Some("Picked up a health bonus.");
         }
         61 => {
@@ -260,7 +258,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef
             if (*player).health > deh_max_soulsphere {
                 (*player).health = deh_max_soulsphere;
             }
-            (*(*player).mo.ptr(&g.p_tick)).health = (*player).health;
+            g.p_tick.mobj_mut((*player).mo).health = (*player).health;
             (*player).message = Some("Supercharge!");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
@@ -271,7 +269,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef
                 return;
             }
             (*player).health = deh_megasphere_health;
-            (*(*player).mo.ptr(&g.p_tick)).health = (*player).health;
+            g.p_tick.mobj_mut((*player).mo).health = (*player).health;
             P_GiveArmor(player, 2 as ::core::ffi::c_int);
             (*player).message = Some("MegaSphere!");
             sound = sfx_getpow as ::core::ffi::c_int;
@@ -394,7 +392,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         78 => {
-            if (*special).flags & MF_DROPPED as ::core::ffi::c_int != 0 {
+            if g.p_tick.mobj(special).flags & MF_DROPPED as ::core::ffi::c_int != 0 {
                 if P_GiveAmmo(g, player, am_clip, 0 as ::core::ffi::c_int) == 0 {
                     return;
                 }
@@ -472,7 +470,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef
             if P_GiveWeapon(g, 
                 player,
                 wp_chaingun,
-                ((*special).flags & MF_DROPPED as ::core::ffi::c_int != 0 as ::core::ffi::c_int)
+                (g.p_tick.mobj(special).flags & MF_DROPPED as ::core::ffi::c_int != 0 as ::core::ffi::c_int)
                     as ::core::ffi::c_int as boolean,
             ) == 0
             {
@@ -506,7 +504,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef
             if P_GiveWeapon(g, 
                 player,
                 wp_shotgun,
-                ((*special).flags & MF_DROPPED as ::core::ffi::c_int != 0 as ::core::ffi::c_int)
+                (g.p_tick.mobj(special).flags & MF_DROPPED as ::core::ffi::c_int != 0 as ::core::ffi::c_int)
                     as ::core::ffi::c_int as boolean,
             ) == 0
             {
@@ -519,7 +517,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef
             if P_GiveWeapon(g, 
                 player,
                 wp_supershotgun,
-                ((*special).flags & MF_DROPPED as ::core::ffi::c_int != 0 as ::core::ffi::c_int)
+                (g.p_tick.mobj(special).flags & MF_DROPPED as ::core::ffi::c_int != 0 as ::core::ffi::c_int)
                     as ::core::ffi::c_int as boolean,
             ) == 0
             {
@@ -532,10 +530,10 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef
             I_Error(g, &::std::format!("P_SpecialThing: Unknown gettable thing"));
         }
     }
-    if (*special).flags & MF_COUNTITEM as ::core::ffi::c_int != 0 {
+    if g.p_tick.mobj(special).flags & MF_COUNTITEM as ::core::ffi::c_int != 0 {
         (*player).itemcount += 1;
     }
-    P_RemoveMobj(g, MobjRef::of(special));
+    P_RemoveMobj(g, special);
     (*player).bonuscount += BONUSADD;
     if player == (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.consoleplayer as isize) as *mut player_t
     {
@@ -544,57 +542,55 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
-    let mut source = source.ptr(&g.p_tick);
-    let mut target = target.ptr(&g.p_tick);
     let mut item: mobjtype_t = MT_PLAYER;
-    let mut mo: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
-    (*target).flags &= !(MF_SHOOTABLE as ::core::ffi::c_int
+    let mut mo: MobjRef = MobjRef::NONE;
+    g.p_tick.mobj_mut(target).flags &= !(MF_SHOOTABLE as ::core::ffi::c_int
         | MF_FLOAT as ::core::ffi::c_int
         | MF_SKULLFLY as ::core::ffi::c_int);
-    if (*target).type_0 as ::core::ffi::c_uint
+    if g.p_tick.mobj(target).type_0 as ::core::ffi::c_uint
         != MT_SKULL as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        (*target).flags &= !(MF_NOGRAVITY as ::core::ffi::c_int);
+        g.p_tick.mobj_mut(target).flags &= !(MF_NOGRAVITY as ::core::ffi::c_int);
     }
-    (*target).flags |= MF_CORPSE as ::core::ffi::c_int | MF_DROPOFF as ::core::ffi::c_int;
-    (*target).height >>= 2 as ::core::ffi::c_int;
-    if !source.is_null() && !(*source).player.ptr(&g.g_game).is_null() {
-        if (*target).flags & MF_COUNTKILL as ::core::ffi::c_int != 0 {
-            (*(*source).player.ptr(&g.g_game)).killcount += 1;
+    g.p_tick.mobj_mut(target).flags |= MF_CORPSE as ::core::ffi::c_int | MF_DROPOFF as ::core::ffi::c_int;
+    g.p_tick.mobj_mut(target).height >>= 2 as ::core::ffi::c_int;
+    if !source.is_none() && !g.p_tick.mobj(source).player.ptr(&g.g_game).is_null() {
+        if g.p_tick.mobj(target).flags & MF_COUNTKILL as ::core::ffi::c_int != 0 {
+            (*g.p_tick.mobj(source).player.ptr(&g.g_game)).killcount += 1;
         }
-        if !(*target).player.ptr(&g.g_game).is_null() {
-            (*(*source).player.ptr(&g.g_game)).frags[(*target).player.index() as usize] += 1;
+        if !g.p_tick.mobj(target).player.ptr(&g.g_game).is_null() {
+            (*g.p_tick.mobj(source).player.ptr(&g.g_game)).frags[g.p_tick.mobj(target).player.index() as usize] += 1;
         }
-    } else if g.g_game.netgame == 0 && (*target).flags & MF_COUNTKILL as ::core::ffi::c_int != 0 {
+    } else if g.g_game.netgame == 0 && g.p_tick.mobj(target).flags & MF_COUNTKILL as ::core::ffi::c_int != 0 {
         g.g_game.players[0 as ::core::ffi::c_int as usize].killcount += 1;
     }
-    if !(*target).player.ptr(&g.g_game).is_null() {
-        if source.is_null() {
-            (*(*target).player.ptr(&g.g_game)).frags[(*target).player.index() as usize] += 1;
+    if !g.p_tick.mobj(target).player.ptr(&g.g_game).is_null() {
+        if source.is_none() {
+            (*g.p_tick.mobj(target).player.ptr(&g.g_game)).frags[g.p_tick.mobj(target).player.index() as usize] += 1;
         }
-        (*target).flags &= !(MF_SOLID as ::core::ffi::c_int);
-        (*(*target).player.ptr(&g.g_game)).playerstate = PST_DEAD;
-        P_DropWeapon(g, (*target).player.ptr(&g.g_game) as *mut player_t);
-        if (*target).player.ptr(&g.g_game)
+        g.p_tick.mobj_mut(target).flags &= !(MF_SOLID as ::core::ffi::c_int);
+        (*g.p_tick.mobj(target).player.ptr(&g.g_game)).playerstate = PST_DEAD;
+        P_DropWeapon(g, g.p_tick.mobj(target).player.ptr(&g.g_game) as *mut player_t);
+        if g.p_tick.mobj(target).player.ptr(&g.g_game)
             == (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.consoleplayer as isize) as *mut player_t
             && g.am_map.automapactive != 0
         {
             AM_Stop(g);
         }
     }
-    if (*target).health < -(*(*target).info.ptr(&g.info)).spawnhealth && (*(*target).info.ptr(&g.info)).xdeathstate != 0 {
-        P_SetMobjState(g, MobjRef::of(target), (*(*target).info.ptr(&g.info)).xdeathstate as statenum_t);
+    if g.p_tick.mobj(target).health < -(*g.p_tick.mobj(target).info.ptr(&g.info)).spawnhealth && (*g.p_tick.mobj(target).info.ptr(&g.info)).xdeathstate != 0 {
+        P_SetMobjState(g, target, (*g.p_tick.mobj(target).info.ptr(&g.info)).xdeathstate as statenum_t);
     } else {
-        P_SetMobjState(g, MobjRef::of(target), (*(*target).info.ptr(&g.info)).deathstate as statenum_t);
+        P_SetMobjState(g, target, (*g.p_tick.mobj(target).info.ptr(&g.info)).deathstate as statenum_t);
     }
-    (*target).tics -= P_Random(g) & 3 as ::core::ffi::c_int;
-    if (*target).tics < 1 as ::core::ffi::c_int {
-        (*target).tics = 1 as ::core::ffi::c_int;
+    g.p_tick.mobj_mut(target).tics -= P_Random(g) & 3 as ::core::ffi::c_int;
+    if g.p_tick.mobj(target).tics < 1 as ::core::ffi::c_int {
+        g.p_tick.mobj_mut(target).tics = 1 as ::core::ffi::c_int;
     }
     if g.doomstat.gameversion as ::core::ffi::c_uint == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint {
         return;
     }
-    match (*target).type_0 as ::core::ffi::c_uint {
+    match g.p_tick.mobj(target).type_0 as ::core::ffi::c_uint {
         23 | 1 => {
             item = MT_CLIP;
         }
@@ -606,8 +602,8 @@ pub unsafe extern "C" fn P_KillMobj(g: &mut GameState, source: MobjRef, target: 
         }
         _ => return,
     }
-    mo = P_SpawnMobj(g, (*target).x, (*target).y, ONFLOORZ, item);
-    (*mo).flags |= MF_DROPPED as ::core::ffi::c_int;
+    mo = P_SpawnMobj(g, g.p_tick.mobj(target).x, g.p_tick.mobj(target).y, ONFLOORZ, item);
+    g.p_tick.mobj_mut(mo).flags |= MF_DROPPED as ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState, 
@@ -616,58 +612,55 @@ pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState,
     source: MobjRef,
     mut damage: ::core::ffi::c_int,
 ) {
-    let mut target = target.ptr(&g.p_tick);
-    let mut inflictor = inflictor.ptr(&g.p_tick);
-    let mut source = source.ptr(&g.p_tick);
     let mut ang: ::core::ffi::c_uint = 0;
     let mut saved: ::core::ffi::c_int = 0;
     let mut player: *mut player_t = ::core::ptr::null_mut::<player_t>();
     let mut thrust: fixed_t = 0;
     let mut temp: ::core::ffi::c_int = 0;
-    if (*target).flags & MF_SHOOTABLE as ::core::ffi::c_int == 0 {
+    if g.p_tick.mobj(target).flags & MF_SHOOTABLE as ::core::ffi::c_int == 0 {
         return;
     }
-    if (*target).health <= 0 as ::core::ffi::c_int {
+    if g.p_tick.mobj(target).health <= 0 as ::core::ffi::c_int {
         return;
     }
-    if (*target).flags & MF_SKULLFLY as ::core::ffi::c_int != 0 {
-        (*target).momz = 0 as ::core::ffi::c_int as fixed_t;
-        (*target).momy = (*target).momz;
-        (*target).momx = (*target).momy;
+    if g.p_tick.mobj(target).flags & MF_SKULLFLY as ::core::ffi::c_int != 0 {
+        g.p_tick.mobj_mut(target).momz = 0 as ::core::ffi::c_int as fixed_t;
+        g.p_tick.mobj_mut(target).momy = g.p_tick.mobj(target).momz;
+        g.p_tick.mobj_mut(target).momx = g.p_tick.mobj(target).momy;
     }
-    player = (*target).player.ptr(&g.g_game) as *mut player_t;
+    player = g.p_tick.mobj(target).player.ptr(&g.g_game) as *mut player_t;
     if !player.is_null() && g.g_game.gameskill as ::core::ffi::c_int == sk_baby as ::core::ffi::c_int {
         damage >>= 1 as ::core::ffi::c_int;
     }
-    if !inflictor.is_null()
-        && (*target).flags & MF_NOCLIP as ::core::ffi::c_int == 0
-        && (source.is_null()
-            || (*source).player.ptr(&g.g_game).is_null()
-            || (*(*source).player.ptr(&g.g_game)).readyweapon as ::core::ffi::c_uint
+    if !inflictor.is_none()
+        && g.p_tick.mobj(target).flags & MF_NOCLIP as ::core::ffi::c_int == 0
+        && (source.is_none()
+            || g.p_tick.mobj(source).player.ptr(&g.g_game).is_null()
+            || (*g.p_tick.mobj(source).player.ptr(&g.g_game)).readyweapon as ::core::ffi::c_uint
                 != wp_chainsaw as ::core::ffi::c_int as ::core::ffi::c_uint)
     {
-        ang = R_PointToAngle2(g, (*inflictor).x, (*inflictor).y, (*target).x, (*target).y)
+        ang = R_PointToAngle2(g, g.p_tick.mobj(inflictor).x, g.p_tick.mobj(inflictor).y, g.p_tick.mobj(target).x, g.p_tick.mobj(target).y)
             as ::core::ffi::c_uint;
         thrust = (damage * (FRACUNIT >> 3 as ::core::ffi::c_int) * 100 as ::core::ffi::c_int
-            / (*(*target).info.ptr(&g.info)).mass) as fixed_t;
+            / (*g.p_tick.mobj(target).info.ptr(&g.info)).mass) as fixed_t;
         if damage < 40 as ::core::ffi::c_int
-            && damage > (*target).health
-            && (*target).z - (*inflictor).z > 64 as ::core::ffi::c_int * FRACUNIT
+            && damage > g.p_tick.mobj(target).health
+            && g.p_tick.mobj(target).z - g.p_tick.mobj(inflictor).z > 64 as ::core::ffi::c_int * FRACUNIT
             && P_Random(g) & 1 as ::core::ffi::c_int != 0
         {
             ang = ang.wrapping_add(ANG180);
             thrust *= 4 as ::core::ffi::c_int;
         }
         ang >>= ANGLETOFINESHIFT;
-        (*target).momx += FixedMul(thrust, *g.tables.finecosine.offset(ang as isize));
-        (*target).momy += FixedMul(thrust, g.tables.finesine[ang as usize]);
+        g.p_tick.mobj_mut(target).momx += FixedMul(thrust, *g.tables.finecosine.offset(ang as isize));
+        g.p_tick.mobj_mut(target).momy += FixedMul(thrust, g.tables.finesine[ang as usize]);
     }
     if !player.is_null() {
-        if (*(*(*target).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).special as ::core::ffi::c_int
+        if (*(*g.p_tick.mobj(target).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).special as ::core::ffi::c_int
             == 11 as ::core::ffi::c_int
-            && damage >= (*target).health
+            && damage >= g.p_tick.mobj(target).health
         {
-            damage = (*target).health - 1 as ::core::ffi::c_int;
+            damage = g.p_tick.mobj(target).health - 1 as ::core::ffi::c_int;
         }
         if damage < 1000 as ::core::ffi::c_int
             && ((*player).cheats & CF_GODMODE as ::core::ffi::c_int != 0
@@ -692,7 +685,7 @@ pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState,
         if (*player).health < 0 as ::core::ffi::c_int {
             (*player).health = 0 as ::core::ffi::c_int;
         }
-        (*player).attacker = MobjRef::of(source);
+        (*player).attacker = source;
         (*player).damagecount += damage;
         if (*player).damagecount > 100 as ::core::ffi::c_int {
             (*player).damagecount = 100 as ::core::ffi::c_int;
@@ -712,34 +705,34 @@ pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState,
             );
         }
     }
-    (*target).health -= damage;
-    if (*target).health <= 0 as ::core::ffi::c_int {
-        P_KillMobj(g, MobjRef::of(source), MobjRef::of(target));
+    g.p_tick.mobj_mut(target).health -= damage;
+    if g.p_tick.mobj(target).health <= 0 as ::core::ffi::c_int {
+        P_KillMobj(g, source, target);
         return;
     }
-    if P_Random(g) < (*(*target).info.ptr(&g.info)).painchance
-        && (*target).flags & MF_SKULLFLY as ::core::ffi::c_int == 0
+    if P_Random(g) < (*g.p_tick.mobj(target).info.ptr(&g.info)).painchance
+        && g.p_tick.mobj(target).flags & MF_SKULLFLY as ::core::ffi::c_int == 0
     {
-        (*target).flags |= MF_JUSTHIT as ::core::ffi::c_int;
-        P_SetMobjState(g, MobjRef::of(target), (*(*target).info.ptr(&g.info)).painstate as statenum_t);
+        g.p_tick.mobj_mut(target).flags |= MF_JUSTHIT as ::core::ffi::c_int;
+        P_SetMobjState(g, target, (*g.p_tick.mobj(target).info.ptr(&g.info)).painstate as statenum_t);
     }
-    (*target).reactiontime = 0 as ::core::ffi::c_int;
-    if ((*target).threshold == 0
-        || (*target).type_0 as ::core::ffi::c_uint
+    g.p_tick.mobj_mut(target).reactiontime = 0 as ::core::ffi::c_int;
+    if (g.p_tick.mobj(target).threshold == 0
+        || g.p_tick.mobj(target).type_0 as ::core::ffi::c_uint
             == MT_VILE as ::core::ffi::c_int as ::core::ffi::c_uint)
-        && !source.is_null()
+        && !source.is_none()
         && source != target
-        && (*source).type_0 as ::core::ffi::c_uint
+        && g.p_tick.mobj(source).type_0 as ::core::ffi::c_uint
             != MT_VILE as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        (*target).target = MobjRef::of(source as *mut mobj_s);
-        (*target).threshold = BASETHRESHOLD;
-        if (*target).state.ptr(&g.info)
-            == (&raw mut g.info.states as *mut state_t).offset((*(*target).info.ptr(&g.info)).spawnstate as isize)
+        g.p_tick.mobj_mut(target).target = source;
+        g.p_tick.mobj_mut(target).threshold = BASETHRESHOLD;
+        if g.p_tick.mobj(target).state.ptr(&g.info)
+            == (&raw mut g.info.states as *mut state_t).offset((*g.p_tick.mobj(target).info.ptr(&g.info)).spawnstate as isize)
                 as *mut state_t
-            && (*(*target).info.ptr(&g.info)).seestate != S_NULL as ::core::ffi::c_int
+            && (*g.p_tick.mobj(target).info.ptr(&g.info)).seestate != S_NULL as ::core::ffi::c_int
         {
-            P_SetMobjState(g, MobjRef::of(target), (*(*target).info.ptr(&g.info)).seestate as statenum_t);
+            P_SetMobjState(g, target, (*g.p_tick.mobj(target).info.ptr(&g.info)).seestate as statenum_t);
         }
     }
 }

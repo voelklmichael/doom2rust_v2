@@ -619,8 +619,8 @@ pub unsafe fn G_Ticker(g: &mut GameState) {
                 {
                     { let __a0 = &::std::format!("consistency failure ({} should be {})", (*cmd).consistancy as ::core::ffi::c_int, g.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int); I_Error(g, __a0); };
                 }
-                if !g.g_game.players[i as usize].mo.ptr(&g.p_tick).is_null() {
-                    g.g_game.consistancy[i as usize][buf as usize] = (*g.g_game.players[i as usize].mo.ptr(&g.p_tick)).x as byte;
+                if !!g.p_tick.alive(g.g_game.players[i as usize].mo) {
+                    g.g_game.consistancy[i as usize][buf as usize] = g.p_tick.mobj(g.g_game.players[i as usize].mo).x as byte;
                 } else {
                     g.g_game.consistancy[i as usize][buf as usize] = g.m_random.rndindex as byte;
                 }
@@ -692,7 +692,7 @@ pub unsafe fn G_PlayerFinishLevel(g: &mut GameState, player: ::core::ffi::c_int)
     let p = &mut g.g_game.players[player as usize];
     p.powers.fill(0);
     p.cards.fill(0);
-    (*p.mo.ptr(&g.p_tick)).flags &= !(MF_SHADOW as ::core::ffi::c_int);
+    g.p_tick.mobj_mut(p.mo).flags &= !(MF_SHADOW as ::core::ffi::c_int);
     p.extralight = 0;
     p.fixedcolormap = 0;
     p.damagecount = 0;
@@ -728,13 +728,13 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
     let mut ss: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
-    let mut mo: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
+    let mut mo: MobjRef = MobjRef::NONE;
     let mut i: ::core::ffi::c_int = 0;
-    if g.g_game.players[playernum as usize].mo.ptr(&g.p_tick).is_null() {
+    if !g.p_tick.alive(g.g_game.players[playernum as usize].mo) {
         i = 0 as ::core::ffi::c_int;
         while i < playernum {
-            if (*g.g_game.players[i as usize].mo.ptr(&g.p_tick)).x == ((*mthing).x as ::core::ffi::c_int) << FRACBITS
-                && (*g.g_game.players[i as usize].mo.ptr(&g.p_tick)).y == ((*mthing).y as ::core::ffi::c_int) << FRACBITS
+            if g.p_tick.mobj(g.g_game.players[i as usize].mo).x == ((*mthing).x as ::core::ffi::c_int) << FRACBITS
+                && g.p_tick.mobj(g.g_game.players[i as usize].mo).y == ((*mthing).y as ::core::ffi::c_int) << FRACBITS
             {
                 return false_0 as boolean;
             }
@@ -793,7 +793,7 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
         MT_TFOG,
     );
     if g.g_game.players[g.g_game.consoleplayer as usize].viewz != 1 as ::core::ffi::c_int {
-        S_StartSound(g, SoundOrigin::mobj(mo),
+        S_StartSound(g, SoundOrigin::Mobj(mo),
             sfx_telept as ::core::ffi::c_int,
         );
     }
@@ -831,7 +831,7 @@ pub unsafe fn G_DoReborn(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
     if g.g_game.netgame == 0 {
         g.g_game.gameaction = ga_loadlevel;
     } else {
-        (*g.g_game.players[playernum as usize].mo.ptr(&g.p_tick)).player = PlayerRef::of(&g.g_game, ::core::ptr::null_mut::<player_s>());
+        g.p_tick.mobj_mut(g.g_game.players[playernum as usize].mo).player = PlayerRef::of(&g.g_game, ::core::ptr::null_mut::<player_s>());
         if g.g_game.deathmatch != 0 {
             G_DeathMatchSpawnPlayer(g, playernum);
             return;

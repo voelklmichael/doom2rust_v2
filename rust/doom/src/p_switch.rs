@@ -140,14 +140,13 @@ pub unsafe extern "C" fn P_UseSpecialLine(g: &mut GameState,
     mut line: *mut line_t,
     mut side: ::core::ffi::c_int,
 ) -> boolean {
-    let thing = thing.ptr(&g.p_tick);
     if side != 0 {
         match (*line).special as ::core::ffi::c_int {
             124 => {}
             _ => return false_0 as boolean,
         }
     }
-    if (*thing).player.ptr(&g.g_game).is_null() {
+    if g.p_tick.mobj(thing).player.ptr(&g.g_game).is_null() {
         if (*line).flags as ::core::ffi::c_int & ML_SECRET != 0 {
             return false_0 as boolean;
         }
