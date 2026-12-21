@@ -24,7 +24,7 @@ pub struct TexPatch {
     pub patch: i32,
 }
 pub struct Texture {
-    pub name: [::core::ffi::c_char; 8],
+    pub name: [i8; 8],
     pub width: i16,
     pub height: i16,
     pub patches: Vec<TexPatch>,
@@ -62,7 +62,7 @@ fn R_DrawColumnInCache(col: &[u8], cache: &mut [u8], originy: i32, cacheheight: 
     }
 }
 
-pub fn R_GenerateComposite(g: &mut GameState, texnum: ::core::ffi::c_int) {
+pub fn R_GenerateComposite(g: &mut GameState, texnum: i32) {
     let tn = texnum as usize;
     let size = g.r_data.texturecompositesize[tn] as usize;
     // zero-initialised (vanilla: uninitialised zone block; the gaps are never drawn)
@@ -95,7 +95,7 @@ pub fn R_GenerateComposite(g: &mut GameState, texnum: ::core::ffi::c_int) {
     g.r_data.texturecomposite[tn] = block;
 }
 
-pub fn R_GenerateLookup(g: &mut GameState, texnum: ::core::ffi::c_int) {
+pub fn R_GenerateLookup(g: &mut GameState, texnum: i32) {
     let tn = texnum as usize;
     g.r_data.texturecomposite[tn] = Vec::new();
     g.r_data.texturecompositesize[tn] = 0;
@@ -146,13 +146,13 @@ pub fn R_GenerateLookup(g: &mut GameState, texnum: ::core::ffi::c_int) {
 
 /// Source and offset of column `col` of texture `tex` (the column's first byte, past the
 /// post header for patch based columns). Out-of-range reads of the source read as 0.
-pub fn R_GetColumn(g: &mut GameState, tex: ::core::ffi::c_int, col: ::core::ffi::c_int) -> (Src, usize) {
+pub fn R_GetColumn(g: &mut GameState, tex: i32, col: i32) -> (Src, usize) {
     let t = tex as usize;
     let col = (col & g.r_data.texturewidthmask[t]) as usize;
-    let lump = g.r_data.texturecolumnlump[t][col] as ::core::ffi::c_int;
+    let lump = g.r_data.texturecolumnlump[t][col] as i32;
     let ofs = g.r_data.texturecolumnofs[t][col] as usize;
     if lump > 0 {
-        W_LumpData(g, lump as ::core::ffi::c_uint);
+        W_LumpData(g, lump as u32);
         return (Src::Lump(lump as usize), ofs);
     }
     if g.r_data.texturecomposite[t].is_empty() && g.r_data.texturecompositesize[t] > 0 {
@@ -164,7 +164,7 @@ pub fn R_GetColumn(g: &mut GameState, tex: ::core::ffi::c_int, col: ::core::ffi:
 pub fn R_InitTextures(g: &mut GameState) {
     // PNAMES: patch number -> lump
     let pn_lump = W_GetNumForName(g, "PNAMES");
-    let pnames = W_LumpData(g, pn_lump as ::core::ffi::c_uint).to_vec();
+    let pnames = W_LumpData(g, pn_lump as u32).to_vec();
     let nummappatches = rd_i32(&pnames, 0);
     let mut patchlookup: Vec<i32> = Vec::with_capacity(nummappatches.max(0) as usize);
     for i in 0..nummappatches.max(0) as usize {
@@ -175,9 +175,9 @@ pub fn R_InitTextures(g: &mut GameState) {
         patchlookup.push(W_CheckNumForName(g, &name));
     }
     let l1 = W_GetNumForName(g, "TEXTURE1");
-    let maptex1 = W_LumpData(g, l1 as ::core::ffi::c_uint).to_vec();
+    let maptex1 = W_LumpData(g, l1 as u32).to_vec();
     let l2 = W_CheckNumForName(g, "TEXTURE2");
-    let maptex2: Vec<u8> = if l2 != -1 { W_LumpData(g, l2 as ::core::ffi::c_uint).to_vec() } else { Vec::new() };
+    let maptex2: Vec<u8> = if l2 != -1 { W_LumpData(g, l2 as u32).to_vec() } else { Vec::new() };
     let numtextures1 = rd_i32(&maptex1, 0);
     let numtextures2 = if l2 != -1 { rd_i32(&maptex2, 0) } else { 0 };
     let numtextures = numtextures1 + numtextures2;
@@ -210,9 +210,9 @@ pub fn R_InitTextures(g: &mut GameState) {
             I_Error(g, "R_InitTextures: bad texture directory");
         }
         let m = offset.max(0) as usize;
-        let mut name = [0 as ::core::ffi::c_char; 8];
+        let mut name = [0_i8; 8];
         for k in 0..8 {
-            name[k] = rd_u8(maptex, m + k) as ::core::ffi::c_char;
+            name[k] = rd_u8(maptex, m + k) as i8;
         }
         let width = rd_i16(maptex, m + 12);
         let height = rd_i16(maptex, m + 14);
@@ -249,7 +249,7 @@ pub fn R_InitTextures(g: &mut GameState) {
     let mut h = ::std::collections::BTreeMap::new();
     for (i, t) in g.r_data.textures.iter().enumerate() {
         let b: [u8; 8] = [t.name[0] as u8, t.name[1] as u8, t.name[2] as u8, t.name[3] as u8, t.name[4] as u8, t.name[5] as u8, t.name[6] as u8, t.name[7] as u8];
-        h.entry(name_key(&b)).or_insert(i as ::core::ffi::c_int);
+        h.entry(name_key(&b)).or_insert(i as i32);
     }
     g.r_data.textures_hash = h;
 }
@@ -282,7 +282,7 @@ pub fn R_InitSpriteLumps(g: &mut GameState) {
 
 pub fn R_InitColormaps(g: &mut GameState) {
     let lump = W_GetNumForName(g, "COLORMAP");
-    g.r_data.colormaps = W_LumpData(g, lump as ::core::ffi::c_uint).to_vec();
+    g.r_data.colormaps = W_LumpData(g, lump as u32).to_vec();
 }
 
 pub fn R_InitData(g: &mut GameState) {
@@ -295,7 +295,7 @@ pub fn R_InitData(g: &mut GameState) {
     R_InitColormaps(g);
 }
 
-pub fn R_FlatNumForName(g: &mut GameState, name: &str) -> ::core::ffi::c_int {
+pub fn R_FlatNumForName(g: &mut GameState, name: &str) -> i32 {
     let i = W_CheckNumForName(g, name);
     if i == -1 {
         let shown = &name.as_bytes()[..name.len().min(8)];
@@ -304,7 +304,7 @@ pub fn R_FlatNumForName(g: &mut GameState, name: &str) -> ::core::ffi::c_int {
     i - g.r_data.firstflat
 }
 
-pub fn R_CheckTextureNumForName(g: &mut GameState, name: &str) -> ::core::ffi::c_int {
+pub fn R_CheckTextureNumForName(g: &mut GameState, name: &str) -> i32 {
     if name.as_bytes().first() == Some(&b'-') {
         return 0;
     }
@@ -317,7 +317,7 @@ pub fn R_CheckTextureNumForName(g: &mut GameState, name: &str) -> ::core::ffi::c
     }
 }
 
-pub fn R_TextureNumForName(g: &mut GameState, name: &str) -> ::core::ffi::c_int {
+pub fn R_TextureNumForName(g: &mut GameState, name: &str) -> i32 {
     let i = R_CheckTextureNumForName(g, name);
     if i == -1 {
         I_Error(g, &::std::format!("R_TextureNumForName: {} not found", name));
@@ -326,23 +326,23 @@ pub fn R_TextureNumForName(g: &mut GameState, name: &str) -> ::core::ffi::c_int 
 }
 
 pub struct RDataState {
-    pub firstflat: ::core::ffi::c_int,
-    pub lastflat: ::core::ffi::c_int,
-    pub numflats: ::core::ffi::c_int,
-    pub firstspritelump: ::core::ffi::c_int,
-    pub lastspritelump: ::core::ffi::c_int,
-    pub numspritelumps: ::core::ffi::c_int,
-    pub numtextures: ::core::ffi::c_int,
+    pub firstflat: i32,
+    pub lastflat: i32,
+    pub numflats: i32,
+    pub firstspritelump: i32,
+    pub lastspritelump: i32,
+    pub numspritelumps: i32,
+    pub numtextures: i32,
     pub textures: Vec<Texture>,
-    pub textures_hash: ::std::collections::BTreeMap<[u8; 8], ::core::ffi::c_int>,
-    pub texturewidthmask: Vec<::core::ffi::c_int>,
+    pub textures_hash: ::std::collections::BTreeMap<[u8; 8], i32>,
+    pub texturewidthmask: Vec<i32>,
     pub textureheight: Vec<fixed_t>,
-    pub texturecompositesize: Vec<::core::ffi::c_int>,
+    pub texturecompositesize: Vec<i32>,
     pub texturecolumnlump: Vec<Vec<i16>>,
     pub texturecolumnofs: Vec<Vec<u16>>,
     pub texturecomposite: Vec<Vec<u8>>,
-    pub flattranslation: Vec<::core::ffi::c_int>,
-    pub texturetranslation: Vec<::core::ffi::c_int>,
+    pub flattranslation: Vec<i32>,
+    pub texturetranslation: Vec<i32>,
     pub spritewidth: Vec<fixed_t>,
     pub spriteoffset: Vec<fixed_t>,
     pub spritetopoffset: Vec<fixed_t>,

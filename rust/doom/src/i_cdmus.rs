@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
 pub struct ICdmusState {
-    pub cd_Error: ::core::ffi::c_int,
+    pub cd_Error: i32,
 }
 impl ICdmusState {
     pub const fn new() -> Self {

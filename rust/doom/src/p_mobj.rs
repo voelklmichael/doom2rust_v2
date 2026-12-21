@@ -19,7 +19,7 @@ use crate::src::game::{GameState};
 pub fn P_SetMobjState(g: &mut GameState, mobj: MobjRef, mut state: statenum_t) -> boolean {
     let mut st: state_t = g.info.states[0];
     loop {
-        if state as ::core::ffi::c_uint == S_NULL as ::core::ffi::c_int as ::core::ffi::c_uint {
+        if state == S_NULL as i32 as u32 {
             g.p_tick.mobj_mut(mobj).state = StateRef::NONE;
             P_RemoveMobj(g, mobj);
             return false_0 as boolean;
@@ -38,15 +38,15 @@ pub fn P_SetMobjState(g: &mut GameState, mobj: MobjRef, mut state: statenum_t) -
     return true_0 as boolean;
 }
 pub fn P_ExplodeMissile(g: &mut GameState, mo: MobjRef) {
-    g.p_tick.mobj_mut(mo).momz = 0 as ::core::ffi::c_int as fixed_t;
+    g.p_tick.mobj_mut(mo).momz = 0 as fixed_t;
     g.p_tick.mobj_mut(mo).momy = g.p_tick.mobj(mo).momz;
     g.p_tick.mobj_mut(mo).momx = g.p_tick.mobj(mo).momy;
     { let __a1 = g.info.mobjinfo[g.p_tick.mobj(mo).type_0 as usize].deathstate as statenum_t; P_SetMobjState(g, mo, __a1); };
-    g.p_tick.mobj_mut(mo).tics -= P_Random(g) & 3 as ::core::ffi::c_int;
-    if g.p_tick.mobj(mo).tics < 1 as ::core::ffi::c_int {
-        g.p_tick.mobj_mut(mo).tics = 1 as ::core::ffi::c_int;
+    g.p_tick.mobj_mut(mo).tics -= P_Random(g) & 3;
+    if g.p_tick.mobj(mo).tics < 1 {
+        g.p_tick.mobj_mut(mo).tics = 1;
     }
-    g.p_tick.mobj_mut(mo).flags &= !(MF_MISSILE as ::core::ffi::c_int);
+    g.p_tick.mobj_mut(mo).flags &= !(MF_MISSILE as i32);
     if g.p_tick.mobj(mo).info.get(&g.info).deathsound != 0 {
         S_StartSound(g, SoundOrigin::Mobj(mo), g.p_tick.mobj(mo).info.get(&g.info).deathsound);
     }
@@ -58,9 +58,9 @@ pub fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
     let mut xmove: fixed_t = 0;
     let mut ymove: fixed_t = 0;
     if g.p_tick.mobj(mo).momx == 0 && g.p_tick.mobj(mo).momy == 0 {
-        if g.p_tick.mobj(mo).flags & MF_SKULLFLY as ::core::ffi::c_int != 0 {
-            g.p_tick.mobj_mut(mo).flags &= !(MF_SKULLFLY as ::core::ffi::c_int);
-            g.p_tick.mobj_mut(mo).momz = 0 as ::core::ffi::c_int as fixed_t;
+        if g.p_tick.mobj(mo).flags & MF_SKULLFLY as i32 != 0 {
+            g.p_tick.mobj_mut(mo).flags &= !(MF_SKULLFLY as i32);
+            g.p_tick.mobj_mut(mo).momz = 0 as fixed_t;
             g.p_tick.mobj_mut(mo).momy = g.p_tick.mobj(mo).momz;
             g.p_tick.mobj_mut(mo).momx = g.p_tick.mobj(mo).momy;
             P_SetMobjState(g, mo, g.p_tick.mobj(mo).info.get(&g.info).spawnstate as statenum_t);
@@ -81,35 +81,35 @@ pub fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
     xmove = g.p_tick.mobj(mo).momx;
     ymove = g.p_tick.mobj(mo).momy;
     loop {
-        if xmove > MAXMOVE / 2 as ::core::ffi::c_int || ymove > MAXMOVE / 2 as ::core::ffi::c_int {
-            ptryx = (g.p_tick.mobj(mo).x as ::core::ffi::c_int
-                + xmove as ::core::ffi::c_int / 2 as ::core::ffi::c_int)
+        if xmove > MAXMOVE / 2 || ymove > MAXMOVE / 2 {
+            ptryx = (g.p_tick.mobj(mo).x
+                + xmove as i32 / 2)
                 as fixed_t;
-            ptryy = (g.p_tick.mobj(mo).y as ::core::ffi::c_int
-                + ymove as ::core::ffi::c_int / 2 as ::core::ffi::c_int)
+            ptryy = (g.p_tick.mobj(mo).y
+                + ymove as i32 / 2)
                 as fixed_t;
-            xmove >>= 1 as ::core::ffi::c_int;
-            ymove >>= 1 as ::core::ffi::c_int;
+            xmove >>= 1;
+            ymove >>= 1;
         } else {
             ptryx = g.p_tick.mobj(mo).x + xmove;
             ptryy = g.p_tick.mobj(mo).y + ymove;
-            ymove = 0 as ::core::ffi::c_int as fixed_t;
+            ymove = 0 as fixed_t;
             xmove = ymove;
         }
         if P_TryMove(g, mo, ptryx, ptryy) == 0 {
             if !g.p_tick.mobj(mo).player.is_none() {
                 P_SlideMove(g, mo);
-            } else if g.p_tick.mobj(mo).flags & MF_MISSILE as ::core::ffi::c_int != 0 {
+            } else if g.p_tick.mobj(mo).flags & MF_MISSILE as i32 != 0 {
                 if !g.p_map.ceilingline.is_none()
                     && !g.p_map.ceilingline.get(&g.p_setup).backsector.is_none()
-                    && (g.p_map.ceilingline.get(&g.p_setup).backsector).get(&g.p_setup).ceilingpic as ::core::ffi::c_int == g.r_sky.skyflatnum
+                    && (g.p_map.ceilingline.get(&g.p_setup).backsector).get(&g.p_setup).ceilingpic as i32 == g.r_sky.skyflatnum
                 {
                     P_RemoveMobj(g, mo);
                     return;
                 }
                 P_ExplodeMissile(g, mo);
             } else {
-                g.p_tick.mobj_mut(mo).momy = 0 as ::core::ffi::c_int as fixed_t;
+                g.p_tick.mobj_mut(mo).momy = 0 as fixed_t;
                 g.p_tick.mobj_mut(mo).momx = g.p_tick.mobj(mo).momy;
             }
         }
@@ -117,22 +117,22 @@ pub fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
             break;
         }
     }
-    if !player.is_none() && player.get(&g.g_game).cheats & CF_NOMOMENTUM as ::core::ffi::c_int != 0 {
-        g.p_tick.mobj_mut(mo).momy = 0 as ::core::ffi::c_int as fixed_t;
+    if !player.is_none() && player.get(&g.g_game).cheats & CF_NOMOMENTUM as i32 != 0 {
+        g.p_tick.mobj_mut(mo).momy = 0 as fixed_t;
         g.p_tick.mobj_mut(mo).momx = g.p_tick.mobj(mo).momy;
         return;
     }
-    if g.p_tick.mobj(mo).flags & (MF_MISSILE as ::core::ffi::c_int | MF_SKULLFLY as ::core::ffi::c_int) != 0 {
+    if g.p_tick.mobj(mo).flags & (MF_MISSILE as i32 | MF_SKULLFLY as i32) != 0 {
         return;
     }
     if g.p_tick.mobj(mo).z > g.p_tick.mobj(mo).floorz {
         return;
     }
-    if g.p_tick.mobj(mo).flags & MF_CORPSE as ::core::ffi::c_int != 0 {
-        if g.p_tick.mobj(mo).momx > FRACUNIT / 4 as ::core::ffi::c_int
-            || g.p_tick.mobj(mo).momx < -FRACUNIT / 4 as ::core::ffi::c_int
-            || g.p_tick.mobj(mo).momy > FRACUNIT / 4 as ::core::ffi::c_int
-            || g.p_tick.mobj(mo).momy < -FRACUNIT / 4 as ::core::ffi::c_int
+    if g.p_tick.mobj(mo).flags & MF_CORPSE as i32 != 0 {
+        if g.p_tick.mobj(mo).momx > FRACUNIT / 4
+            || g.p_tick.mobj(mo).momx < -FRACUNIT / 4
+            || g.p_tick.mobj(mo).momy > FRACUNIT / 4
+            || g.p_tick.mobj(mo).momy < -FRACUNIT / 4
         {
             if g.p_tick.mobj(mo).floorz != ((g.p_tick.mobj(mo).subsector).get(&g.p_setup).sector).get(&g.p_setup).floorheight {
                 return;
@@ -144,22 +144,21 @@ pub fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
         && g.p_tick.mobj(mo).momy > -STOPSPEED
         && g.p_tick.mobj(mo).momy < STOPSPEED
         && (player.is_none()
-            || player.get(&g.g_game).cmd.forwardmove as ::core::ffi::c_int == 0 as ::core::ffi::c_int
-                && player.get(&g.g_game).cmd.sidemove as ::core::ffi::c_int == 0 as ::core::ffi::c_int)
+            || player.get(&g.g_game).cmd.forwardmove as i32 == 0
+                && player.get(&g.g_game).cmd.sidemove as i32 == 0)
     {
         if !player.is_none()
             && ((g.p_tick.mobj(player.get(&g.g_game).mo)
                 .state
                 .index()
-                as ::core::ffi::c_long
-                - S_PLAY_RUN1 as ::core::ffi::c_int as ::core::ffi::c_long)
-                as ::core::ffi::c_uint)
-                < 4 as ::core::ffi::c_uint
+                - S_PLAY_RUN1 as i32 as i64)
+                as u32)
+                < 4_u32
         {
             P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY);
         }
-        g.p_tick.mobj_mut(mo).momx = 0 as ::core::ffi::c_int as fixed_t;
-        g.p_tick.mobj_mut(mo).momy = 0 as ::core::ffi::c_int as fixed_t;
+        g.p_tick.mobj_mut(mo).momx = 0 as fixed_t;
+        g.p_tick.mobj_mut(mo).momy = 0 as fixed_t;
     } else {
         g.p_tick.mobj_mut(mo).momx = FixedMul(g.p_tick.mobj(mo).momx, FRICTION);
         g.p_tick.mobj_mut(mo).momy = FixedMul(g.p_tick.mobj(mo).momy, FRICTION);
@@ -171,69 +170,69 @@ pub fn P_ZMovement(g: &mut GameState, mo: MobjRef) {
     if !g.p_tick.mobj(mo).player.is_none() && g.p_tick.mobj(mo).z < g.p_tick.mobj(mo).floorz {
         (g.p_tick.mobj(mo).player).get_mut(&mut g.g_game).viewheight -= g.p_tick.mobj(mo).floorz - g.p_tick.mobj(mo).z;
         (g.p_tick.mobj(mo).player).get_mut(&mut g.g_game).deltaviewheight =
-            VIEWHEIGHT - (g.p_tick.mobj(mo).player).get(&g.g_game).viewheight >> 3 as ::core::ffi::c_int;
+            VIEWHEIGHT - (g.p_tick.mobj(mo).player).get(&g.g_game).viewheight >> 3;
     }
     g.p_tick.mobj_mut(mo).z += g.p_tick.mobj(mo).momz;
-    if g.p_tick.mobj(mo).flags & MF_FLOAT as ::core::ffi::c_int != 0 && !!g.p_tick.alive(g.p_tick.mobj(mo).target) {
-        if g.p_tick.mobj(mo).flags & MF_SKULLFLY as ::core::ffi::c_int == 0
-            && g.p_tick.mobj(mo).flags & MF_INFLOAT as ::core::ffi::c_int == 0
+    if g.p_tick.mobj(mo).flags & MF_FLOAT as i32 != 0 && !!g.p_tick.alive(g.p_tick.mobj(mo).target) {
+        if g.p_tick.mobj(mo).flags & MF_SKULLFLY as i32 == 0
+            && g.p_tick.mobj(mo).flags & MF_INFLOAT as i32 == 0
         {
             dist = P_AproxDistance(g.p_tick.mobj(mo).x - g.p_tick.mobj(g.p_tick.mobj(mo).target).x, g.p_tick.mobj(mo).y - g.p_tick.mobj(g.p_tick.mobj(mo).target).y);
-            delta = g.p_tick.mobj(g.p_tick.mobj(mo).target).z + (g.p_tick.mobj(mo).height >> 1 as ::core::ffi::c_int) - g.p_tick.mobj(mo).z;
-            if delta < 0 as ::core::ffi::c_int
-                && dist < -(delta as ::core::ffi::c_int * 3 as ::core::ffi::c_int)
+            delta = g.p_tick.mobj(g.p_tick.mobj(mo).target).z + (g.p_tick.mobj(mo).height >> 1) - g.p_tick.mobj(mo).z;
+            if delta < 0
+                && dist < -(delta as i32 * 3)
             {
                 g.p_tick.mobj_mut(mo).z -= FLOATSPEED;
-            } else if delta > 0 as ::core::ffi::c_int
-                && dist < delta as ::core::ffi::c_int * 3 as ::core::ffi::c_int
+            } else if delta > 0
+                && dist < delta as i32 * 3
             {
                 g.p_tick.mobj_mut(mo).z += FLOATSPEED;
             }
         }
     }
     if g.p_tick.mobj(mo).z <= g.p_tick.mobj(mo).floorz {
-        let correct_lost_soul_bounce: ::core::ffi::c_int = (g.doomstat.gameversion as ::core::ffi::c_uint
-            >= exe_ultimate as ::core::ffi::c_int as ::core::ffi::c_uint)
-            as ::core::ffi::c_int;
-        if correct_lost_soul_bounce != 0 && g.p_tick.mobj(mo).flags & MF_SKULLFLY as ::core::ffi::c_int != 0 {
+        let correct_lost_soul_bounce: i32 = (g.doomstat.gameversion
+            >= exe_ultimate as i32 as u32)
+            as i32;
+        if correct_lost_soul_bounce != 0 && g.p_tick.mobj(mo).flags & MF_SKULLFLY as i32 != 0 {
             g.p_tick.mobj_mut(mo).momz = -g.p_tick.mobj(mo).momz;
         }
-        if g.p_tick.mobj(mo).momz < 0 as ::core::ffi::c_int {
-            if !g.p_tick.mobj(mo).player.is_none() && g.p_tick.mobj(mo).momz < -GRAVITY * 8 as ::core::ffi::c_int {
-                (g.p_tick.mobj(mo).player).get_mut(&mut g.g_game).deltaviewheight = g.p_tick.mobj(mo).momz >> 3 as ::core::ffi::c_int;
+        if g.p_tick.mobj(mo).momz < 0 {
+            if !g.p_tick.mobj(mo).player.is_none() && g.p_tick.mobj(mo).momz < -GRAVITY * 8 {
+                (g.p_tick.mobj(mo).player).get_mut(&mut g.g_game).deltaviewheight = g.p_tick.mobj(mo).momz >> 3;
                 S_StartSound(g, SoundOrigin::Mobj(mo),
-                    sfx_oof as ::core::ffi::c_int,
+                    sfx_oof as i32,
                 );
             }
-            g.p_tick.mobj_mut(mo).momz = 0 as ::core::ffi::c_int as fixed_t;
+            g.p_tick.mobj_mut(mo).momz = 0 as fixed_t;
         }
         g.p_tick.mobj_mut(mo).z = g.p_tick.mobj(mo).floorz;
-        if correct_lost_soul_bounce == 0 && g.p_tick.mobj(mo).flags & MF_SKULLFLY as ::core::ffi::c_int != 0 {
+        if correct_lost_soul_bounce == 0 && g.p_tick.mobj(mo).flags & MF_SKULLFLY as i32 != 0 {
             g.p_tick.mobj_mut(mo).momz = -g.p_tick.mobj(mo).momz;
         }
-        if g.p_tick.mobj(mo).flags & MF_MISSILE as ::core::ffi::c_int != 0
-            && g.p_tick.mobj(mo).flags & MF_NOCLIP as ::core::ffi::c_int == 0
+        if g.p_tick.mobj(mo).flags & MF_MISSILE as i32 != 0
+            && g.p_tick.mobj(mo).flags & MF_NOCLIP as i32 == 0
         {
             P_ExplodeMissile(g, mo);
             return;
         }
-    } else if g.p_tick.mobj(mo).flags & MF_NOGRAVITY as ::core::ffi::c_int == 0 {
-        if g.p_tick.mobj(mo).momz == 0 as ::core::ffi::c_int {
-            g.p_tick.mobj_mut(mo).momz = (-GRAVITY * 2 as ::core::ffi::c_int) as fixed_t;
+    } else if g.p_tick.mobj(mo).flags & MF_NOGRAVITY as i32 == 0 {
+        if g.p_tick.mobj(mo).momz == 0 {
+            g.p_tick.mobj_mut(mo).momz = (-GRAVITY * 2) as fixed_t;
         } else {
             g.p_tick.mobj_mut(mo).momz -= GRAVITY;
         }
     }
     if g.p_tick.mobj(mo).z + g.p_tick.mobj(mo).height > g.p_tick.mobj(mo).ceilingz {
-        if g.p_tick.mobj(mo).momz > 0 as ::core::ffi::c_int {
-            g.p_tick.mobj_mut(mo).momz = 0 as ::core::ffi::c_int as fixed_t;
+        if g.p_tick.mobj(mo).momz > 0 {
+            g.p_tick.mobj_mut(mo).momz = 0 as fixed_t;
         }
         g.p_tick.mobj_mut(mo).z = g.p_tick.mobj(mo).ceilingz - g.p_tick.mobj(mo).height;
-        if g.p_tick.mobj(mo).flags & MF_SKULLFLY as ::core::ffi::c_int != 0 {
+        if g.p_tick.mobj(mo).flags & MF_SKULLFLY as i32 != 0 {
             g.p_tick.mobj_mut(mo).momz = -g.p_tick.mobj(mo).momz;
         }
-        if g.p_tick.mobj(mo).flags & MF_MISSILE as ::core::ffi::c_int != 0
-            && g.p_tick.mobj(mo).flags & MF_NOCLIP as ::core::ffi::c_int == 0
+        if g.p_tick.mobj(mo).flags & MF_MISSILE as i32 != 0
+            && g.p_tick.mobj(mo).flags & MF_NOCLIP as i32 == 0
         {
             P_ExplodeMissile(g, mo);
             return;
@@ -247,8 +246,8 @@ pub fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
     let mut ss: SubsectorRef = SubsectorRef::NONE;
     let mut mo: MobjRef = MobjRef::NONE;
     let mthing: mapthing_t;
-    x = ((g.p_tick.mobj(mobj).spawnpoint.x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-    y = ((g.p_tick.mobj(mobj).spawnpoint.y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
+    x = ((g.p_tick.mobj(mobj).spawnpoint.x as i32) << FRACBITS) as fixed_t;
+    y = ((g.p_tick.mobj(mobj).spawnpoint.y as i32) << FRACBITS) as fixed_t;
     if P_CheckPosition(g, mobj, x, y) == 0 {
         return;
     }
@@ -259,15 +258,15 @@ pub fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
         MT_TFOG,
     );
     S_StartSound(g, SoundOrigin::Mobj(mo),
-        sfx_telept as ::core::ffi::c_int,
+        sfx_telept as i32,
     );
     ss = R_PointInSubsector(g, x, y);
     mo = P_SpawnMobj(g, x, y, (ss.get(&g.p_setup).sector).get(&g.p_setup).floorheight, MT_TFOG);
     S_StartSound(g, SoundOrigin::Mobj(mo),
-        sfx_telept as ::core::ffi::c_int,
+        sfx_telept as i32,
     );
     mthing = g.p_tick.mobj(mobj).spawnpoint;
-    if g.p_tick.mobj(mobj).info.get(&g.info).flags & MF_SPAWNCEILING as ::core::ffi::c_int != 0 {
+    if g.p_tick.mobj(mobj).info.get(&g.info).flags & MF_SPAWNCEILING as i32 != 0 {
         z = ONCEILINGZ as fixed_t;
     } else {
         z = ONFLOORZ as fixed_t;
@@ -275,17 +274,17 @@ pub fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
     mo = P_SpawnMobj(g, x, y, z, g.p_tick.mobj(mobj).type_0);
     g.p_tick.mobj_mut(mo).spawnpoint = g.p_tick.mobj(mobj).spawnpoint;
     g.p_tick.mobj_mut(mo).angle =
-        (ANG45 * (mthing.angle as ::core::ffi::c_int / 45 as ::core::ffi::c_int)) as angle_t;
-    if mthing.options as ::core::ffi::c_int & MTF_AMBUSH != 0 {
-        g.p_tick.mobj_mut(mo).flags |= MF_AMBUSH as ::core::ffi::c_int;
+        (ANG45 * (mthing.angle as i32 / 45)) as angle_t;
+    if mthing.options as i32 & MTF_AMBUSH != 0 {
+        g.p_tick.mobj_mut(mo).flags |= MF_AMBUSH as i32;
     }
-    g.p_tick.mobj_mut(mo).reactiontime = 18 as ::core::ffi::c_int;
+    g.p_tick.mobj_mut(mo).reactiontime = 18;
     P_RemoveMobj(g, mobj);
 }
 pub fn P_MobjThinker(g: &mut GameState, mobj: MobjRef) {
     if g.p_tick.mobj(mobj).momx != 0
         || g.p_tick.mobj(mobj).momy != 0
-        || g.p_tick.mobj(mobj).flags & MF_SKULLFLY as ::core::ffi::c_int != 0
+        || g.p_tick.mobj(mobj).flags & MF_SKULLFLY as i32 != 0
     {
         P_XYMovement(g, mobj);
         if g.p_tick.mobj(mobj).thinker.removed != 0 {
@@ -298,7 +297,7 @@ pub fn P_MobjThinker(g: &mut GameState, mobj: MobjRef) {
             return;
         }
     }
-    if g.p_tick.mobj(mobj).tics != -(1 as ::core::ffi::c_int) {
+    if g.p_tick.mobj(mobj).tics != -1 {
         g.p_tick.mobj_mut(mobj).tics -= 1;
         if g.p_tick.mobj(mobj).tics == 0 {
             if P_SetMobjState(g, mobj, g.p_tick.mobj(mobj).state.get(&g.info).nextstate) == 0 {
@@ -306,20 +305,20 @@ pub fn P_MobjThinker(g: &mut GameState, mobj: MobjRef) {
             }
         }
     } else {
-        if g.p_tick.mobj(mobj).flags & MF_COUNTKILL as ::core::ffi::c_int == 0 {
+        if g.p_tick.mobj(mobj).flags & MF_COUNTKILL as i32 == 0 {
             return;
         }
         if g.g_game.respawnmonsters == 0 {
             return;
         }
         g.p_tick.mobj_mut(mobj).movecount += 1;
-        if g.p_tick.mobj(mobj).movecount < 12 as ::core::ffi::c_int * TICRATE {
+        if g.p_tick.mobj(mobj).movecount < 12 * TICRATE {
             return;
         }
-        if g.p_tick.leveltime & 31 as ::core::ffi::c_int != 0 {
+        if g.p_tick.leveltime & 31 != 0 {
             return;
         }
-        if P_Random(g) > 4 as ::core::ffi::c_int {
+        if P_Random(g) > 4 {
             return;
         }
         P_NightmareRespawn(g, mobj);
@@ -334,7 +333,7 @@ pub fn P_SpawnMobj(g: &mut GameState,
     let mut mobj: MobjRef = MobjRef::NONE;
     let mut st: state_t = g.info.states[0];
     let mut info: mobjinfo_t = g.info.mobjinfo[0];
-    mobj = P_NewMobj(g, PU_LEVEL as ::core::ffi::c_int);
+    mobj = P_NewMobj(g, PU_LEVEL as i32);
     info = g.info.mobjinfo[(type_0) as usize];
     g.p_tick.mobj_mut(mobj).type_0 = type_0;
     g.p_tick.mobj_mut(mobj).info = InfoRef::from_index(type_0 as i64);
@@ -344,7 +343,7 @@ pub fn P_SpawnMobj(g: &mut GameState,
     g.p_tick.mobj_mut(mobj).height = info.height as fixed_t;
     g.p_tick.mobj_mut(mobj).flags = info.flags;
     g.p_tick.mobj_mut(mobj).health = info.spawnhealth;
-    if g.g_game.gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int {
+    if g.g_game.gameskill != sk_nightmare {
         g.p_tick.mobj_mut(mobj).reactiontime = info.reactiontime;
     }
     g.p_tick.mobj_mut(mobj).lastlook = P_Random(g) % MAXPLAYERS;
@@ -359,7 +358,7 @@ pub fn P_SpawnMobj(g: &mut GameState,
     if z == ONFLOORZ {
         g.p_tick.mobj_mut(mobj).z = g.p_tick.mobj(mobj).floorz;
     } else if z == ONCEILINGZ {
-        g.p_tick.mobj_mut(mobj).z = (g.p_tick.mobj(mobj).ceilingz as ::core::ffi::c_int - g.p_tick.mobj(mobj).info.get(&g.info).height) as fixed_t;
+        g.p_tick.mobj_mut(mobj).z = (g.p_tick.mobj(mobj).ceilingz - g.p_tick.mobj(mobj).info.get(&g.info).height) as fixed_t;
     } else {
         g.p_tick.mobj_mut(mobj).z = z;
     }
@@ -367,18 +366,18 @@ pub fn P_SpawnMobj(g: &mut GameState,
     return mobj;
 }
 pub fn P_RemoveMobj(g: &mut GameState, mobj: MobjRef) {
-    if g.p_tick.mobj(mobj).flags & MF_SPECIAL as ::core::ffi::c_int != 0
-        && g.p_tick.mobj(mobj).flags & MF_DROPPED as ::core::ffi::c_int == 0
-        && g.p_tick.mobj(mobj).type_0 as ::core::ffi::c_uint
-            != MT_INV as ::core::ffi::c_int as ::core::ffi::c_uint
-        && g.p_tick.mobj(mobj).type_0 as ::core::ffi::c_uint
-            != MT_INS as ::core::ffi::c_int as ::core::ffi::c_uint
+    if g.p_tick.mobj(mobj).flags & MF_SPECIAL as i32 != 0
+        && g.p_tick.mobj(mobj).flags & MF_DROPPED as i32 == 0
+        && g.p_tick.mobj(mobj).type_0
+            != MT_INV as i32 as u32
+        && g.p_tick.mobj(mobj).type_0
+            != MT_INS as i32 as u32
     {
         g.p_mobj.itemrespawnque[g.p_mobj.iquehead as usize] = g.p_tick.mobj(mobj).spawnpoint;
         g.p_mobj.itemrespawntime[g.p_mobj.iquehead as usize] = g.p_tick.leveltime;
-        g.p_mobj.iquehead = g.p_mobj.iquehead + 1 as ::core::ffi::c_int & ITEMQUESIZE - 1 as ::core::ffi::c_int;
+        g.p_mobj.iquehead = g.p_mobj.iquehead + 1 & ITEMQUESIZE - 1;
         if g.p_mobj.iquehead == g.p_mobj.iquetail {
-            g.p_mobj.iquetail = g.p_mobj.iquetail + 1 as ::core::ffi::c_int & ITEMQUESIZE - 1 as ::core::ffi::c_int;
+            g.p_mobj.iquetail = g.p_mobj.iquetail + 1 & ITEMQUESIZE - 1;
         }
     }
     P_UnsetThingPosition(g, mobj);
@@ -392,32 +391,32 @@ pub fn P_RespawnSpecials(g: &mut GameState) {
     let mut ss: SubsectorRef = SubsectorRef::NONE;
     let mut mo: MobjRef = MobjRef::NONE;
     let mthing: mapthing_t;
-    let mut i: ::core::ffi::c_int = 0;
-    if g.g_game.deathmatch != 2 as ::core::ffi::c_int {
+    let mut i: i32 = 0;
+    if g.g_game.deathmatch != 2 {
         return;
     }
     if g.p_mobj.iquehead == g.p_mobj.iquetail {
         return;
     }
-    if g.p_tick.leveltime - g.p_mobj.itemrespawntime[g.p_mobj.iquetail as usize] < 30 as ::core::ffi::c_int * TICRATE {
+    if g.p_tick.leveltime - g.p_mobj.itemrespawntime[g.p_mobj.iquetail as usize] < 30 * TICRATE {
         return;
     }
     mthing = g.p_mobj.itemrespawnque[g.p_mobj.iquetail as usize];
-    x = ((mthing.x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-    y = ((mthing.y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
+    x = ((mthing.x as i32) << FRACBITS) as fixed_t;
+    y = ((mthing.y as i32) << FRACBITS) as fixed_t;
     ss = R_PointInSubsector(g, x, y);
     mo = P_SpawnMobj(g, x, y, (ss.get(&g.p_setup).sector).get(&g.p_setup).floorheight, MT_IFOG);
     S_StartSound(g, SoundOrigin::Mobj(mo),
-        sfx_itmbk as ::core::ffi::c_int,
+        sfx_itmbk as i32,
     );
-    i = 0 as ::core::ffi::c_int;
-    while i < NUMMOBJTYPES as ::core::ffi::c_int {
-        if mthing.type_0 as ::core::ffi::c_int == g.info.mobjinfo[i as usize].doomednum {
+    i = 0;
+    while i < NUMMOBJTYPES as i32 {
+        if mthing.type_0 as i32 == g.info.mobjinfo[i as usize].doomednum {
             break;
         }
         i += 1;
     }
-    if g.info.mobjinfo[i as usize].flags & MF_SPAWNCEILING as ::core::ffi::c_int != 0 {
+    if g.info.mobjinfo[i as usize].flags & MF_SPAWNCEILING as i32 != 0 {
         z = ONCEILINGZ as fixed_t;
     } else {
         z = ONFLOORZ as fixed_t;
@@ -425,8 +424,8 @@ pub fn P_RespawnSpecials(g: &mut GameState) {
     mo = P_SpawnMobj(g, x, y, z, i as mobjtype_t);
     g.p_tick.mobj_mut(mo).spawnpoint = mthing;
     g.p_tick.mobj_mut(mo).angle =
-        (ANG45 * (mthing.angle as ::core::ffi::c_int / 45 as ::core::ffi::c_int)) as angle_t;
-    g.p_mobj.iquetail = g.p_mobj.iquetail + 1 as ::core::ffi::c_int & ITEMQUESIZE - 1 as ::core::ffi::c_int;
+        (ANG45 * (mthing.angle as i32 / 45)) as angle_t;
+    g.p_mobj.iquetail = g.p_mobj.iquetail + 1 & ITEMQUESIZE - 1;
 }
 pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
     let mut p: PlayerRef = PlayerRef::NONE;
@@ -434,145 +433,145 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
     let mut y: fixed_t = 0;
     let mut z: fixed_t = 0;
     let mut mobj: MobjRef = MobjRef::NONE;
-    let mut i: ::core::ffi::c_int = 0;
-    if mthing.type_0 as ::core::ffi::c_int == 0 as ::core::ffi::c_int {
+    let mut i: i32 = 0;
+    if mthing.type_0 as i32 == 0 {
         return;
     }
-    if g.g_game.playeringame[(mthing.type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int) as usize]
+    if g.g_game.playeringame[(mthing.type_0 as i32 - 1) as usize]
         == 0
     {
         return;
     }
-    p = PlayerRef::from_index((mthing.type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int) as i64);
-    if p.get(&g.g_game).playerstate as ::core::ffi::c_uint
-        == PST_REBORN as ::core::ffi::c_int as ::core::ffi::c_uint
+    p = PlayerRef::from_index((mthing.type_0 as i32 - 1) as i64);
+    if p.get(&g.g_game).playerstate
+        == PST_REBORN as i32 as u32
     {
-        G_PlayerReborn(g, mthing.type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int);
+        G_PlayerReborn(g, mthing.type_0 as i32 - 1);
     }
-    x = ((mthing.x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-    y = ((mthing.y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
+    x = ((mthing.x as i32) << FRACBITS) as fixed_t;
+    y = ((mthing.y as i32) << FRACBITS) as fixed_t;
     z = ONFLOORZ as fixed_t;
     mobj = P_SpawnMobj(g, x, y, z, MT_PLAYER);
-    if mthing.type_0 as ::core::ffi::c_int > 1 as ::core::ffi::c_int {
-        g.p_tick.mobj_mut(mobj).flags |= (mthing.type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int)
-            << MF_TRANSSHIFT as ::core::ffi::c_int;
+    if mthing.type_0 as i32 > 1 {
+        g.p_tick.mobj_mut(mobj).flags |= (mthing.type_0 as i32 - 1)
+            << MF_TRANSSHIFT as i32;
     }
     g.p_tick.mobj_mut(mobj).angle =
-        (ANG45 * (mthing.angle as ::core::ffi::c_int / 45 as ::core::ffi::c_int)) as angle_t;
+        (ANG45 * (mthing.angle as i32 / 45)) as angle_t;
     g.p_tick.mobj_mut(mobj).player = p;
     g.p_tick.mobj_mut(mobj).health = p.get(&g.g_game).health;
     p.get_mut(&mut g.g_game).mo = mobj;
     p.get_mut(&mut g.g_game).playerstate = PST_LIVE;
-    p.get_mut(&mut g.g_game).refire = 0 as ::core::ffi::c_int;
+    p.get_mut(&mut g.g_game).refire = 0;
     p.get_mut(&mut g.g_game).message = None;
-    p.get_mut(&mut g.g_game).damagecount = 0 as ::core::ffi::c_int;
-    p.get_mut(&mut g.g_game).bonuscount = 0 as ::core::ffi::c_int;
-    p.get_mut(&mut g.g_game).extralight = 0 as ::core::ffi::c_int;
-    p.get_mut(&mut g.g_game).fixedcolormap = 0 as ::core::ffi::c_int;
+    p.get_mut(&mut g.g_game).damagecount = 0;
+    p.get_mut(&mut g.g_game).bonuscount = 0;
+    p.get_mut(&mut g.g_game).extralight = 0;
+    p.get_mut(&mut g.g_game).fixedcolormap = 0;
     p.get_mut(&mut g.g_game).viewheight = VIEWHEIGHT as fixed_t;
     P_SetupPsprites(g, p);
     if g.g_game.deathmatch != 0 {
-        i = 0 as ::core::ffi::c_int;
-        while i < NUMCARDS as ::core::ffi::c_int {
+        i = 0;
+        while i < NUMCARDS as i32 {
             p.get_mut(&mut g.g_game).cards[i as usize] = true_0 as boolean;
             i += 1;
         }
     }
-    if mthing.type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int == g.g_game.consoleplayer {
+    if mthing.type_0 as i32 - 1 == g.g_game.consoleplayer {
         ST_Start(g);
         HU_Start(g);
     }
 }
 pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut bit: ::core::ffi::c_int = 0;
+    let mut i: i32 = 0;
+    let mut bit: i32 = 0;
     let mut mobj: MobjRef = MobjRef::NONE;
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
     let mut z: fixed_t = 0;
-    if mthing.type_0 as ::core::ffi::c_int == 11 as ::core::ffi::c_int {
+    if mthing.type_0 as i32 == 11 {
         if g.p_setup.deathmatch_n < 10 {
             g.p_setup.deathmatchstarts[g.p_setup.deathmatch_n] = mthing;
             g.p_setup.deathmatch_n += 1;
         }
         return;
     }
-    if mthing.type_0 as ::core::ffi::c_int <= 0 as ::core::ffi::c_int {
+    if mthing.type_0 as i32 <= 0 {
         return;
     }
-    if mthing.type_0 as ::core::ffi::c_int <= 4 as ::core::ffi::c_int {
-        g.p_setup.playerstarts[(mthing.type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int) as usize] =
+    if mthing.type_0 as i32 <= 4 {
+        g.p_setup.playerstarts[(mthing.type_0 as i32 - 1) as usize] =
             mthing;
         if g.g_game.deathmatch == 0 {
             P_SpawnPlayer(g, mthing);
         }
         return;
     }
-    if g.g_game.netgame == 0 && mthing.options as ::core::ffi::c_int & 16 as ::core::ffi::c_int != 0 {
+    if g.g_game.netgame == 0 && mthing.options as i32 & 16 != 0 {
         return;
     }
-    if g.g_game.gameskill as ::core::ffi::c_int == sk_baby as ::core::ffi::c_int {
-        bit = 1 as ::core::ffi::c_int;
-    } else if g.g_game.gameskill as ::core::ffi::c_int == sk_nightmare as ::core::ffi::c_int {
-        bit = 4 as ::core::ffi::c_int;
+    if g.g_game.gameskill == sk_baby {
+        bit = 1;
+    } else if g.g_game.gameskill == sk_nightmare {
+        bit = 4;
     } else {
         bit =
-            (1 as ::core::ffi::c_int) << g.g_game.gameskill as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
+            1 << g.g_game.gameskill - 1;
     }
-    if mthing.options as ::core::ffi::c_int & bit == 0 {
+    if mthing.options as i32 & bit == 0 {
         return;
     }
-    i = 0 as ::core::ffi::c_int;
-    while i < NUMMOBJTYPES as ::core::ffi::c_int {
-        if mthing.type_0 as ::core::ffi::c_int == g.info.mobjinfo[i as usize].doomednum {
+    i = 0;
+    while i < NUMMOBJTYPES as i32 {
+        if mthing.type_0 as i32 == g.info.mobjinfo[i as usize].doomednum {
             break;
         }
         i += 1;
     }
-    if i == NUMMOBJTYPES as ::core::ffi::c_int {
-        I_Error(g, &::std::format!("P_SpawnMapThing: Unknown type {} at ({}, {})", mthing.type_0 as ::core::ffi::c_int, mthing.x as ::core::ffi::c_int, mthing.y as ::core::ffi::c_int));
+    if i == NUMMOBJTYPES as i32 {
+        I_Error(g, &::std::format!("P_SpawnMapThing: Unknown type {} at ({}, {})", mthing.type_0 as i32, mthing.x as i32, mthing.y as i32));
     }
-    if g.g_game.deathmatch != 0 && g.info.mobjinfo[i as usize].flags & MF_NOTDMATCH as ::core::ffi::c_int != 0 {
+    if g.g_game.deathmatch != 0 && g.info.mobjinfo[i as usize].flags & MF_NOTDMATCH as i32 != 0 {
         return;
     }
     if g.d_main.nomonsters != 0
-        && (i == MT_SKULL as ::core::ffi::c_int
-            || g.info.mobjinfo[i as usize].flags & MF_COUNTKILL as ::core::ffi::c_int != 0)
+        && (i == MT_SKULL as i32
+            || g.info.mobjinfo[i as usize].flags & MF_COUNTKILL as i32 != 0)
     {
         return;
     }
-    x = ((mthing.x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-    y = ((mthing.y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-    if g.info.mobjinfo[i as usize].flags & MF_SPAWNCEILING as ::core::ffi::c_int != 0 {
+    x = ((mthing.x as i32) << FRACBITS) as fixed_t;
+    y = ((mthing.y as i32) << FRACBITS) as fixed_t;
+    if g.info.mobjinfo[i as usize].flags & MF_SPAWNCEILING as i32 != 0 {
         z = ONCEILINGZ as fixed_t;
     } else {
         z = ONFLOORZ as fixed_t;
     }
     mobj = P_SpawnMobj(g, x, y, z, i as mobjtype_t);
     g.p_tick.mobj_mut(mobj).spawnpoint = mthing;
-    if g.p_tick.mobj(mobj).tics > 0 as ::core::ffi::c_int {
-        g.p_tick.mobj_mut(mobj).tics = 1 as ::core::ffi::c_int + P_Random(g) % g.p_tick.mobj(mobj).tics;
+    if g.p_tick.mobj(mobj).tics > 0 {
+        g.p_tick.mobj_mut(mobj).tics = 1 + P_Random(g) % g.p_tick.mobj(mobj).tics;
     }
-    if g.p_tick.mobj(mobj).flags & MF_COUNTKILL as ::core::ffi::c_int != 0 {
+    if g.p_tick.mobj(mobj).flags & MF_COUNTKILL as i32 != 0 {
         g.g_game.totalkills += 1;
     }
-    if g.p_tick.mobj(mobj).flags & MF_COUNTITEM as ::core::ffi::c_int != 0 {
+    if g.p_tick.mobj(mobj).flags & MF_COUNTITEM as i32 != 0 {
         g.g_game.totalitems += 1;
     }
     g.p_tick.mobj_mut(mobj).angle =
-        (ANG45 * (mthing.angle as ::core::ffi::c_int / 45 as ::core::ffi::c_int)) as angle_t;
-    if mthing.options as ::core::ffi::c_int & MTF_AMBUSH != 0 {
-        g.p_tick.mobj_mut(mobj).flags |= MF_AMBUSH as ::core::ffi::c_int;
+        (ANG45 * (mthing.angle as i32 / 45)) as angle_t;
+    if mthing.options as i32 & MTF_AMBUSH != 0 {
+        g.p_tick.mobj_mut(mobj).flags |= MF_AMBUSH as i32;
     }
 }
 pub fn P_SpawnPuff(g: &mut GameState, x: fixed_t, y: fixed_t, mut z: fixed_t) {
     let mut th: MobjRef = MobjRef::NONE;
-    z += P_Random(g) - P_Random(g) << 10 as ::core::ffi::c_int;
+    z += P_Random(g) - P_Random(g) << 10;
     th = P_SpawnMobj(g, x, y, z, MT_PUFF);
     g.p_tick.mobj_mut(th).momz = FRACUNIT as fixed_t;
-    g.p_tick.mobj_mut(th).tics -= P_Random(g) & 3 as ::core::ffi::c_int;
-    if g.p_tick.mobj(th).tics < 1 as ::core::ffi::c_int {
-        g.p_tick.mobj_mut(th).tics = 1 as ::core::ffi::c_int;
+    g.p_tick.mobj_mut(th).tics -= P_Random(g) & 3;
+    if g.p_tick.mobj(th).tics < 1 {
+        g.p_tick.mobj_mut(th).tics = 1;
     }
     if g.p_map.attackrange == MELEERANGE {
         P_SetMobjState(g, th, S_PUFF3);
@@ -582,30 +581,30 @@ pub fn P_SpawnBlood(g: &mut GameState,
     x: fixed_t,
     y: fixed_t,
     mut z: fixed_t,
-    damage: ::core::ffi::c_int,
+    damage: i32,
 ) {
     let mut th: MobjRef = MobjRef::NONE;
-    z += P_Random(g) - P_Random(g) << 10 as ::core::ffi::c_int;
+    z += P_Random(g) - P_Random(g) << 10;
     th = P_SpawnMobj(g, x, y, z, MT_BLOOD);
-    g.p_tick.mobj_mut(th).momz = (FRACUNIT * 2 as ::core::ffi::c_int) as fixed_t;
-    g.p_tick.mobj_mut(th).tics -= P_Random(g) & 3 as ::core::ffi::c_int;
-    if g.p_tick.mobj(th).tics < 1 as ::core::ffi::c_int {
-        g.p_tick.mobj_mut(th).tics = 1 as ::core::ffi::c_int;
+    g.p_tick.mobj_mut(th).momz = (FRACUNIT * 2) as fixed_t;
+    g.p_tick.mobj_mut(th).tics -= P_Random(g) & 3;
+    if g.p_tick.mobj(th).tics < 1 {
+        g.p_tick.mobj_mut(th).tics = 1;
     }
-    if damage <= 12 as ::core::ffi::c_int && damage >= 9 as ::core::ffi::c_int {
+    if damage <= 12 && damage >= 9 {
         P_SetMobjState(g, th, S_BLOOD2);
-    } else if damage < 9 as ::core::ffi::c_int {
+    } else if damage < 9 {
         P_SetMobjState(g, th, S_BLOOD3);
     }
 }
 pub fn P_CheckMissileSpawn(g: &mut GameState, th: MobjRef) {
-    g.p_tick.mobj_mut(th).tics -= P_Random(g) & 3 as ::core::ffi::c_int;
-    if g.p_tick.mobj(th).tics < 1 as ::core::ffi::c_int {
-        g.p_tick.mobj_mut(th).tics = 1 as ::core::ffi::c_int;
+    g.p_tick.mobj_mut(th).tics -= P_Random(g) & 3;
+    if g.p_tick.mobj(th).tics < 1 {
+        g.p_tick.mobj_mut(th).tics = 1;
     }
-    g.p_tick.mobj_mut(th).x += g.p_tick.mobj(th).momx >> 1 as ::core::ffi::c_int;
-    g.p_tick.mobj_mut(th).y += g.p_tick.mobj(th).momy >> 1 as ::core::ffi::c_int;
-    g.p_tick.mobj_mut(th).z += g.p_tick.mobj(th).momz >> 1 as ::core::ffi::c_int;
+    g.p_tick.mobj_mut(th).x += g.p_tick.mobj(th).momx >> 1;
+    g.p_tick.mobj_mut(th).y += g.p_tick.mobj(th).momy >> 1;
+    g.p_tick.mobj_mut(th).z += g.p_tick.mobj(th).momz >> 1;
     if P_TryMove(g, th, g.p_tick.mobj(th).x, g.p_tick.mobj(th).y) == 0 {
         P_ExplodeMissile(g, th);
     }
@@ -661,7 +660,7 @@ pub fn P_SubstNullMobj(g: &mut GameState, mobj: MobjRef) -> MobjRef {
         return mobj;
     }
     if g.p_tick.mobj_ptr(g.p_tick.dummy_mobj).is_null() {
-        g.p_tick.dummy_mobj = P_NewMobj(g, PU_LEVEL as ::core::ffi::c_int);
+        g.p_tick.dummy_mobj = P_NewMobj(g, PU_LEVEL as i32);
     }
     let d = g.p_tick.dummy_mobj;
     let dm = g.p_tick.mobj_mut(d);
@@ -678,7 +677,7 @@ pub fn P_SpawnMissile(g: &mut GameState,
 ) -> MobjRef {
     let mut th: MobjRef = MobjRef::NONE;
     let mut an: angle_t = 0;
-    let mut dist: ::core::ffi::c_int = 0;
+    let mut dist: i32 = 0;
     th = P_SpawnMobj(g, 
         g.p_tick.mobj(source).x,
         g.p_tick.mobj(source).y,
@@ -690,8 +689,8 @@ pub fn P_SpawnMissile(g: &mut GameState,
     }
     g.p_tick.mobj_mut(th).target = source;
     an = R_PointToAngle2(g, g.p_tick.mobj(source).x, g.p_tick.mobj(source).y, g.p_tick.mobj(dest).x, g.p_tick.mobj(dest).y);
-    if g.p_tick.mobj(dest).flags & MF_SHADOW as ::core::ffi::c_int != 0 {
-        an = an.wrapping_add((P_Random(g) - P_Random(g) << 20 as ::core::ffi::c_int) as angle_t);
+    if g.p_tick.mobj(dest).flags & MF_SHADOW as i32 != 0 {
+        an = an.wrapping_add((P_Random(g) - P_Random(g) << 20) as angle_t);
     }
     g.p_tick.mobj_mut(th).angle = an;
     an >>= ANGLETOFINESHIFT;
@@ -700,13 +699,13 @@ pub fn P_SpawnMissile(g: &mut GameState,
         g.tables.finesine[2048 + (an) as usize],
     );
     g.p_tick.mobj_mut(th).momy = FixedMul(g.p_tick.mobj(th).info.get(&g.info).speed as fixed_t, g.tables.finesine[an as usize]);
-    dist = P_AproxDistance(g.p_tick.mobj(dest).x - g.p_tick.mobj(source).x, g.p_tick.mobj(dest).y - g.p_tick.mobj(source).y) as ::core::ffi::c_int;
+    dist = P_AproxDistance(g.p_tick.mobj(dest).x - g.p_tick.mobj(source).x, g.p_tick.mobj(dest).y - g.p_tick.mobj(source).y) as i32;
     dist = dist / g.p_tick.mobj(th).info.get(&g.info).speed;
-    if dist < 1 as ::core::ffi::c_int {
-        dist = 1 as ::core::ffi::c_int;
+    if dist < 1 {
+        dist = 1;
     }
     g.p_tick.mobj_mut(th).momz =
-        ((g.p_tick.mobj(dest).z as ::core::ffi::c_int - g.p_tick.mobj(source).z as ::core::ffi::c_int) / dist) as fixed_t;
+        ((g.p_tick.mobj(dest).z - g.p_tick.mobj(source).z) / dist) as fixed_t;
     P_CheckMissileSpawn(g, th);
     return th;
 }
@@ -720,22 +719,22 @@ pub fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef, type_0: mobjtype
     an = g.p_tick.mobj(source).angle;
     slope = P_AimLineAttack(g, source, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
     if !g.p_tick.alive(g.p_map.linetarget) {
-        an = an.wrapping_add(((1 as ::core::ffi::c_int) << 26 as ::core::ffi::c_int) as angle_t);
+        an = an.wrapping_add((1 << 26) as angle_t);
         slope = P_AimLineAttack(g, source, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
         if !g.p_tick.alive(g.p_map.linetarget) {
             an =
-                an.wrapping_sub(((2 as ::core::ffi::c_int) << 26 as ::core::ffi::c_int) as angle_t);
+                an.wrapping_sub((2 << 26) as angle_t);
             slope = P_AimLineAttack(g, source, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
         }
         if !g.p_tick.alive(g.p_map.linetarget) {
             an = g.p_tick.mobj(source).angle;
-            slope = 0 as ::core::ffi::c_int as fixed_t;
+            slope = 0 as fixed_t;
         }
     }
     x = g.p_tick.mobj(source).x;
     y = g.p_tick.mobj(source).y;
-    z = (g.p_tick.mobj(source).z as ::core::ffi::c_int
-        + 4 as ::core::ffi::c_int * 8 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
+    z = (g.p_tick.mobj(source).z
+        + 4 * 8 * FRACUNIT) as fixed_t;
     th = P_SpawnMobj(g, x, y, z, type_0);
     if g.p_tick.mobj(th).info.get(&g.info).seesound != 0 {
         S_StartSound(g, SoundOrigin::Mobj(th), g.p_tick.mobj(th).info.get(&g.info).seesound);
@@ -755,11 +754,11 @@ pub fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef, type_0: mobjtype
 }
 
 pub struct PMobjState {
-    pub test: ::core::ffi::c_int,
+    pub test: i32,
     pub itemrespawnque: [mapthing_t; 128],
-    pub itemrespawntime: [::core::ffi::c_int; 128],
-    pub iquehead: ::core::ffi::c_int,
-    pub iquetail: ::core::ffi::c_int,
+    pub itemrespawntime: [i32; 128],
+    pub iquehead: i32,
+    pub iquetail: i32,
 }
 impl PMobjState {
     pub const fn new() -> Self {

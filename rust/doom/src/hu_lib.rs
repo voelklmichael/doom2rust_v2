@@ -6,18 +6,18 @@ use crate::src::r_draw::{R_VideoErase};
 use crate::src::v_video::{V_DrawPatchDirect};
 use crate::src::game::{GameState};
 
-pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
-pub const KEY_BACKSPACE: ::core::ffi::c_int = 0x7f as ::core::ffi::c_int;
+pub const KEY_ENTER: i32 = 13;
+pub const KEY_BACKSPACE: i32 = 0x7f_i32;
 
 /// One line of HUD text (owned bytes; vanilla used an 81 byte buffer, `HU_MAXLINELENGTH` = 80).
 /// The font is always `g.hu_stuff.hu_font`.
 #[derive(Clone, Default)]
 pub struct hu_textline_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-    pub sc: ::core::ffi::c_int,
+    pub x: i32,
+    pub y: i32,
+    pub sc: i32,
     pub l: Vec<u8>,
-    pub needsupdate: ::core::ffi::c_int,
+    pub needsupdate: i32,
 }
 impl hu_textline_t {
     pub const fn new() -> Self {
@@ -28,8 +28,8 @@ impl hu_textline_t {
 #[derive(Clone, Default)]
 pub struct hu_stext_t {
     pub l: [hu_textline_t; 4],
-    pub h: ::core::ffi::c_int,
-    pub cl: ::core::ffi::c_int,
+    pub h: i32,
+    pub cl: i32,
     pub laston: boolean,
 }
 const HU_EMPTY_LINE: hu_textline_t = hu_textline_t::new();
@@ -42,7 +42,7 @@ impl hu_stext_t {
 #[derive(Clone, Default)]
 pub struct hu_itext_t {
     pub l: hu_textline_t,
-    pub lm: ::core::ffi::c_int,
+    pub lm: i32,
     pub laston: boolean,
 }
 impl hu_itext_t {
@@ -55,14 +55,14 @@ pub fn HUlib_clearTextLine(t: &mut hu_textline_t) {
     t.l.clear();
     t.needsupdate = true_0;
 }
-pub fn HUlib_initTextLine(t: &mut hu_textline_t, x: ::core::ffi::c_int, y: ::core::ffi::c_int, sc: ::core::ffi::c_int) {
+pub fn HUlib_initTextLine(t: &mut hu_textline_t, x: i32, y: i32, sc: i32) {
     t.x = x;
     t.y = y;
     t.sc = sc;
     HUlib_clearTextLine(t);
 }
 pub fn HUlib_addCharToTextLine(t: &mut hu_textline_t, ch: u8) -> boolean {
-    if t.l.len() as ::core::ffi::c_int == HU_MAXLINELENGTH {
+    if t.l.len() as i32 == HU_MAXLINELENGTH {
         return false_0 as boolean;
     }
     t.l.push(ch);
@@ -77,9 +77,9 @@ pub fn HUlib_delCharFromTextLine(t: &mut hu_textline_t) -> boolean {
     true_0 as boolean
 }
 pub fn HUlib_drawTextLine(g: &mut GameState, l: &hu_textline_t, drawcursor: boolean) {
-    let mut x: ::core::ffi::c_int = l.x;
+    let mut x: i32 = l.x;
     for &ch in l.l.iter() {
-        let c = ch.to_ascii_uppercase() as ::core::ffi::c_int;
+        let c = ch.to_ascii_uppercase() as i32;
         if c != ' ' as i32 && c >= l.sc && c <= '_' as i32 {
             let patch = g.hu_stuff.hu_font[(c - l.sc) as usize];
             let w = patch_width(g, patch);
@@ -109,11 +109,11 @@ pub fn HUlib_eraseTextLine(g: &mut GameState, l: &mut hu_textline_t) {
         let mut yoffset = y * SCREENWIDTH;
         while y < l.y + lh {
             if y < g.r_draw.viewwindowy || y >= g.r_draw.viewwindowy + g.r_draw.viewheight {
-                R_VideoErase(g, yoffset as ::core::ffi::c_uint, SCREENWIDTH);
+                R_VideoErase(g, yoffset as u32, SCREENWIDTH);
             } else {
                 let vx = g.r_draw.viewwindowx;
-                R_VideoErase(g, yoffset as ::core::ffi::c_uint, vx);
-                let off = (yoffset + vx + g.r_draw.viewwidth) as ::core::ffi::c_uint;
+                R_VideoErase(g, yoffset as u32, vx);
+                let off = (yoffset + vx + g.r_draw.viewwidth) as u32;
                 R_VideoErase(g, off, vx);
             }
             y += 1;
@@ -124,7 +124,7 @@ pub fn HUlib_eraseTextLine(g: &mut GameState, l: &mut hu_textline_t) {
         l.needsupdate -= 1;
     }
 }
-pub fn HUlib_initSText(s: &mut hu_stext_t, x: ::core::ffi::c_int, y: ::core::ffi::c_int, h: ::core::ffi::c_int, font_height: ::core::ffi::c_int, startchar: ::core::ffi::c_int) {
+pub fn HUlib_initSText(s: &mut hu_stext_t, x: i32, y: i32, h: i32, font_height: i32, startchar: i32) {
     s.h = h;
     s.laston = true_0 as boolean;
     s.cl = 0;
@@ -169,13 +169,13 @@ pub fn HUlib_eraseSText(g: &mut GameState, s: &mut hu_stext_t, on: bool) {
     }
     s.laston = on as boolean;
 }
-pub fn HUlib_initIText(it: &mut hu_itext_t, x: ::core::ffi::c_int, y: ::core::ffi::c_int, startchar: ::core::ffi::c_int) {
+pub fn HUlib_initIText(it: &mut hu_itext_t, x: i32, y: i32, startchar: i32) {
     it.lm = 0;
     it.laston = true_0 as boolean;
     HUlib_initTextLine(&mut it.l, x, y, startchar);
 }
 pub fn HUlib_delCharFromIText(it: &mut hu_itext_t) {
-    if it.l.l.len() as ::core::ffi::c_int != it.lm {
+    if it.l.l.len() as i32 != it.lm {
         HUlib_delCharFromTextLine(&mut it.l);
     }
 }
@@ -185,11 +185,11 @@ pub fn HUlib_resetIText(it: &mut hu_itext_t) {
 }
 pub fn HUlib_keyInIText(it: &mut hu_itext_t, ch: u8) -> boolean {
     let ch = ch.to_ascii_uppercase();
-    if ch as ::core::ffi::c_int >= ' ' as i32 && ch as ::core::ffi::c_int <= '_' as i32 {
+    if ch as i32 >= ' ' as i32 && ch as i32 <= '_' as i32 {
         HUlib_addCharToTextLine(&mut it.l, ch);
-    } else if ch as ::core::ffi::c_int == KEY_BACKSPACE {
+    } else if ch as i32 == KEY_BACKSPACE {
         HUlib_delCharFromIText(it);
-    } else if ch as ::core::ffi::c_int != KEY_ENTER {
+    } else if ch as i32 != KEY_ENTER {
         return false_0 as boolean;
     }
     true_0 as boolean

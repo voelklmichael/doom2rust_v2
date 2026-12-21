@@ -6,9 +6,9 @@ fn ChecksumAddLump(sha1_context: &mut sha1_context_t, lump: &crate::src::w_wad::
     // lump names are 8 bytes, possibly without a terminator
     let name = crate::src::cstr::name8(&lump.name);
     SHA1_UpdateString(sha1_context, crate::src::cstr::trunc(name, 8));
-    SHA1_UpdateInt32(sha1_context, lump.file as ::core::ffi::c_uint);
-    SHA1_UpdateInt32(sha1_context, lump.position as ::core::ffi::c_uint);
-    SHA1_UpdateInt32(sha1_context, lump.size as ::core::ffi::c_uint);
+    SHA1_UpdateInt32(sha1_context, lump.file);
+    SHA1_UpdateInt32(sha1_context, lump.position as u32);
+    SHA1_UpdateInt32(sha1_context, lump.size as u32);
 }
 pub fn W_Checksum(g: &mut GameState) -> sha1_digest_t {
     let mut sha1_context = SHA1_Init();

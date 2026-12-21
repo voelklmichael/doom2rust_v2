@@ -6,12 +6,12 @@ use crate::src::hu_lib::{hu_itext_t, hu_stext_t, hu_textline_t, HUlib_addCharToT
 
 use crate::src::s_sound::S_StartSoundNoOrigin;
 use crate::src::game::{GameState};
-pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
+pub const KEY_ENTER: i32 = 13;
 pub fn HU_Init(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut j: ::core::ffi::c_int = 0;
+    let mut i: i32 = 0;
+    let mut j: i32 = 0;
     j = HU_FONTSTART;
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < HU_FONTSIZE {
         let fresh0 = j;
         j = j + 1;
@@ -24,7 +24,7 @@ pub fn HU_Stop(g: &mut GameState) {
     g.hu_stuff.headsupactive = false_0 as boolean;
 }
 pub fn HU_Start(g: &mut GameState) {
-    let _i: ::core::ffi::c_int = 0;
+    let _i: i32 = 0;
     let mut s: &str = "";
     if g.hu_stuff.headsupactive != 0 {
         HU_Stop(g);
@@ -37,39 +37,39 @@ pub fn HU_Start(g: &mut GameState) {
     let font_h = patch_height(g, g.hu_stuff.hu_font[0]);
     HUlib_initSText(&mut g.hu_stuff.w_message, HU_MSGX, HU_MSGY, HU_MSGHEIGHT, font_h, HU_FONTSTART);
     HUlib_initTextLine(&mut g.hu_stuff.w_title, HU_TITLEX, 167 - font_h, HU_FONTSTART);
-    match if g.doomstat.gamemission as ::core::ffi::c_uint
-        == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
+    match if g.doomstat.gamemission
+        == pack_chex as i32 as u32
     {
-        doom as ::core::ffi::c_int as ::core::ffi::c_uint
-    } else if g.doomstat.gamemission as ::core::ffi::c_uint
-        == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
+        doom as i32 as u32
+    } else if g.doomstat.gamemission
+        == pack_hacx as i32 as u32
     {
-        doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
+        doom2 as i32 as u32
     } else {
-        g.doomstat.gamemission as ::core::ffi::c_uint
+        g.doomstat.gamemission
     } {
         0 => {
-            s = g.hu_stuff.mapnames[((g.g_game.gameepisode - 1 as ::core::ffi::c_int) * 9 as ::core::ffi::c_int
+            s = g.hu_stuff.mapnames[((g.g_game.gameepisode - 1) * 9
                 + g.g_game.gamemap
-                - 1 as ::core::ffi::c_int) as usize];
+                - 1) as usize];
         }
         1 => {
-            s = g.hu_stuff.mapnames_commercial[(g.g_game.gamemap - 1 as ::core::ffi::c_int) as usize];
+            s = g.hu_stuff.mapnames_commercial[(g.g_game.gamemap - 1) as usize];
         }
         3 => {
             s = g.hu_stuff.mapnames_commercial
-                [(g.g_game.gamemap - 1 as ::core::ffi::c_int + 32 as ::core::ffi::c_int) as usize];
+                [(g.g_game.gamemap - 1 + 32) as usize];
         }
         2 => {
             s = g.hu_stuff.mapnames_commercial
-                [(g.g_game.gamemap - 1 as ::core::ffi::c_int + 64 as ::core::ffi::c_int) as usize];
+                [(g.g_game.gamemap - 1 + 64) as usize];
         }
         _ => {
             s = "Unknown level";
         }
     }
-    if g.doomstat.gameversion as ::core::ffi::c_uint == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint {
-        s = g.hu_stuff.mapnames[(g.g_game.gamemap - 1 as ::core::ffi::c_int) as usize];
+    if g.doomstat.gameversion == exe_chex as i32 as u32 {
+        s = g.hu_stuff.mapnames[(g.g_game.gamemap - 1) as usize];
     }
     for b in s.bytes() {
         HUlib_addCharToTextLine(&mut g.hu_stuff.w_title, b);
@@ -109,9 +109,9 @@ pub fn HU_Erase(g: &mut GameState) {
     g.hu_stuff.w_title = w;
 }
 pub fn HU_Ticker(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut rc: ::core::ffi::c_int = 0;
-    let mut c: ::core::ffi::c_char = 0;
+    let mut i: i32 = 0;
+    let mut rc: i32 = 0;
+    let mut c: i8 = 0;
     if g.hu_stuff.message_counter != 0 && {
         g.hu_stuff.message_counter -= 1;
         g.hu_stuff.message_counter == 0
@@ -136,25 +136,25 @@ pub fn HU_Ticker(g: &mut GameState) {
         }
     }
     if g.g_game.netgame != 0 {
-        i = 0 as ::core::ffi::c_int;
+        i = 0;
         while i < MAXPLAYERS {
             if !(g.g_game.playeringame[i as usize] == 0) {
                 if i != g.g_game.consoleplayer && {
-                    c = g.g_game.players[i as usize].cmd.chatchar as ::core::ffi::c_char;
-                    c as ::core::ffi::c_int != 0
+                    c = g.g_game.players[i as usize].cmd.chatchar as i8;
+                    c as i32 != 0
                 } {
-                    if c as ::core::ffi::c_int <= HU_BROADCAST {
+                    if c as i32 <= HU_BROADCAST {
                         g.hu_stuff.chat_dest[i as usize] = c;
                     } else {
                         rc = HUlib_keyInIText(
                             &mut g.hu_stuff.w_inputbuffer[i as usize],
-                            c as ::core::ffi::c_uchar,
-                        ) as ::core::ffi::c_int;
-                        if rc != 0 && c as ::core::ffi::c_int == KEY_ENTER {
+                            c as u8,
+                        ) as i32;
+                        if rc != 0 && c as i32 == KEY_ENTER {
                             if !g.hu_stuff.w_inputbuffer[i as usize].l.l.is_empty()
-                                && (g.hu_stuff.chat_dest[i as usize] as ::core::ffi::c_int
-                                    == g.g_game.consoleplayer + 1 as ::core::ffi::c_int
-                                    || g.hu_stuff.chat_dest[i as usize] as ::core::ffi::c_int == HU_BROADCAST)
+                                && (g.hu_stuff.chat_dest[i as usize] as i32
+                                    == g.g_game.consoleplayer + 1
+                                    || g.hu_stuff.chat_dest[i as usize] as i32 == HU_BROADCAST)
                             {
                                 HUlib_addMessageToSText(
                                     &mut g.hu_stuff.w_message,
@@ -164,13 +164,13 @@ pub fn HU_Ticker(g: &mut GameState) {
                                 g.hu_stuff.message_nottobefuckedwith = true_0 as boolean;
                                 g.hu_stuff.message_on = true_0 as boolean;
                                 g.hu_stuff.message_counter = HU_MSGTIMEOUT;
-                                if g.doomstat.gamemode as ::core::ffi::c_uint
-                                    == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
+                                if g.doomstat.gamemode
+                                    == commercial as i32 as u32
                                 {
-                                    S_StartSoundNoOrigin(g, sfx_radio as ::core::ffi::c_int,
+                                    S_StartSoundNoOrigin(g, sfx_radio as i32,
                                     );
                                 } else {
-                                    S_StartSoundNoOrigin(g, sfx_tink as ::core::ffi::c_int,
+                                    S_StartSoundNoOrigin(g, sfx_tink as i32,
                                     );
                                 }
                             }
@@ -184,46 +184,46 @@ pub fn HU_Ticker(g: &mut GameState) {
         }
     }
 }
-pub fn HU_queueChatChar(g: &mut GameState, c: ::core::ffi::c_char) {
-    if g.hu_stuff.head + 1 as ::core::ffi::c_int & QUEUESIZE - 1 as ::core::ffi::c_int == g.hu_stuff.tail {
+pub fn HU_queueChatChar(g: &mut GameState, c: i8) {
+    if g.hu_stuff.head + 1 & QUEUESIZE - 1 == g.hu_stuff.tail {
         g.g_game.players[g.hu_stuff.plr].message = Some("[Message unsent]");
     } else {
         g.hu_stuff.chatchars[g.hu_stuff.head as usize] = c;
-        g.hu_stuff.head = g.hu_stuff.head + 1 as ::core::ffi::c_int & QUEUESIZE - 1 as ::core::ffi::c_int;
+        g.hu_stuff.head = g.hu_stuff.head + 1 & QUEUESIZE - 1;
     };
 }
-pub fn HU_dequeueChatChar(g: &mut GameState) -> ::core::ffi::c_char {
-    let mut c: ::core::ffi::c_char = 0;
+pub fn HU_dequeueChatChar(g: &mut GameState) -> i8 {
+    let mut c: i8 = 0;
     if g.hu_stuff.head != g.hu_stuff.tail {
         c = g.hu_stuff.chatchars[g.hu_stuff.tail as usize];
-        g.hu_stuff.tail = g.hu_stuff.tail + 1 as ::core::ffi::c_int & QUEUESIZE - 1 as ::core::ffi::c_int;
+        g.hu_stuff.tail = g.hu_stuff.tail + 1 & QUEUESIZE - 1;
     } else {
-        c = 0 as ::core::ffi::c_char;
+        c = 0_i8;
     }
     return c;
 }
 pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     let mut eatkey: boolean = false_0 as boolean;
-    let mut c: ::core::ffi::c_uchar = 0;
-    let mut i: ::core::ffi::c_int = 0;
-    let mut numplayers: ::core::ffi::c_int = 0;
-    numplayers = 0 as ::core::ffi::c_int;
-    i = 0 as ::core::ffi::c_int;
+    let mut c: u8 = 0;
+    let mut i: i32 = 0;
+    let mut numplayers: i32 = 0;
+    numplayers = 0;
+    i = 0;
     while i < MAXPLAYERS {
         numplayers = (numplayers as boolean).wrapping_add(g.g_game.playeringame[i as usize])
-            as ::core::ffi::c_int as ::core::ffi::c_int;
+            as i32;
         i += 1;
     }
     if ev.data1 == KEY_RSHIFT {
         return false_0 as boolean;
     } else if ev.data1 == KEY_RALT || ev.data1 == KEY_LALT {
-        g.hu_stuff.altdown = (ev.type_0 as ::core::ffi::c_uint
-            == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint)
-            as ::core::ffi::c_int as boolean;
+        g.hu_stuff.altdown = (ev.type_0
+            == ev_keydown as i32 as u32)
+            as i32 as boolean;
         return false_0 as boolean;
     }
-    if ev.type_0 as ::core::ffi::c_uint
-        != ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
+    if ev.type_0
+        != ev_keydown as i32 as u32
     {
         return false_0 as boolean;
     }
@@ -236,26 +236,26 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             g.hu_stuff.chat_on = true_0 as boolean;
             eatkey = g.hu_stuff.chat_on;
             HUlib_resetIText(&mut g.hu_stuff.w_chat);
-            HU_queueChatChar(g, HU_BROADCAST as ::core::ffi::c_char);
-        } else if g.g_game.netgame != 0 && numplayers > 2 as ::core::ffi::c_int {
-            i = 0 as ::core::ffi::c_int;
+            HU_queueChatChar(g, HU_BROADCAST as i8);
+        } else if g.g_game.netgame != 0 && numplayers > 2 {
+            i = 0;
             while i < MAXPLAYERS {
                 if ev.data2 == g.m_controls.key_multi_msgplayer[i as usize] {
                     if g.g_game.playeringame[i as usize] != 0 && i != g.g_game.consoleplayer {
                         g.hu_stuff.chat_on = true_0 as boolean;
                         eatkey = g.hu_stuff.chat_on;
                         HUlib_resetIText(&mut g.hu_stuff.w_chat);
-                        HU_queueChatChar(g, (i + 1 as ::core::ffi::c_int) as ::core::ffi::c_char);
+                        HU_queueChatChar(g, (i + 1) as i8);
                         break;
                     } else if i == g.g_game.consoleplayer {
                         g.hu_stuff.num_nobrainers += 1;
-                        if g.hu_stuff.num_nobrainers < 3 as ::core::ffi::c_int {
+                        if g.hu_stuff.num_nobrainers < 3 {
                             g.g_game.players[g.hu_stuff.plr].message = Some("You mumble to yourself");
-                        } else if g.hu_stuff.num_nobrainers < 6 as ::core::ffi::c_int {
+                        } else if g.hu_stuff.num_nobrainers < 6 {
                             g.g_game.players[g.hu_stuff.plr].message = Some("Who's there?");
-                        } else if g.hu_stuff.num_nobrainers < 9 as ::core::ffi::c_int {
+                        } else if g.hu_stuff.num_nobrainers < 9 {
                             g.g_game.players[g.hu_stuff.plr].message = Some("You scare yourself");
-                        } else if g.hu_stuff.num_nobrainers < 32 as ::core::ffi::c_int {
+                        } else if g.hu_stuff.num_nobrainers < 32 {
                             g.g_game.players[g.hu_stuff.plr].message = Some("You start to rave");
                         } else {
                             g.g_game.players[g.hu_stuff.plr].message = Some("You've lost it...");
@@ -266,34 +266,34 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             }
         }
     } else if g.hu_stuff.altdown != 0 {
-        c = (ev.data1 - '0' as i32) as ::core::ffi::c_uchar;
-        if c as ::core::ffi::c_int > 9 as ::core::ffi::c_int {
+        c = (ev.data1 - '0' as i32) as u8;
+        if c as i32 > 9 {
             return false_0 as boolean;
         }
         let macromessage = g.hu_stuff.chat_macros[c as usize];
-        HU_queueChatChar(g, KEY_ENTER as ::core::ffi::c_char);
+        HU_queueChatChar(g, KEY_ENTER as i8);
         for b in macromessage.bytes() {
-            HU_queueChatChar(g, b as ::core::ffi::c_char);
+            HU_queueChatChar(g, b as i8);
         }
-        HU_queueChatChar(g, KEY_ENTER as ::core::ffi::c_char);
+        HU_queueChatChar(g, KEY_ENTER as i8);
         g.hu_stuff.chat_on = false_0 as boolean;
         let m = g.hu_stuff.chat_macros[c as usize];
         g.g_game.players[g.hu_stuff.plr].message = Some(crate::src::cstr::intern(crate::src::cstr::trunc(m, 80)));
         eatkey = true_0 as boolean;
     } else {
-        c = ev.data2 as ::core::ffi::c_uchar;
+        c = ev.data2 as u8;
         eatkey = HUlib_keyInIText(&mut g.hu_stuff.w_chat, c);
         if eatkey != 0 {
-            HU_queueChatChar(g, c as ::core::ffi::c_char);
+            HU_queueChatChar(g, c as i8);
         }
-        if c as ::core::ffi::c_int == KEY_ENTER {
+        if c as i32 == KEY_ENTER {
             g.hu_stuff.chat_on = false_0 as boolean;
             if !g.hu_stuff.w_chat.l.l.is_empty() {
                 let typed = ::std::string::String::from_utf8_lossy(&g.hu_stuff.w_chat.l.l).into_owned();
                 let typed = typed.as_str();
                 g.g_game.players[g.hu_stuff.plr].message = Some(crate::src::cstr::intern(crate::src::cstr::trunc(typed, 80)));
             }
-        } else if c as ::core::ffi::c_int == KEY_ESCAPE {
+        } else if c as i32 == KEY_ESCAPE {
             g.hu_stuff.chat_on = false_0 as boolean;
         }
     }
@@ -301,35 +301,35 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> boolean {
 }
 
 pub struct HuStuffState {
-    pub num_nobrainers: ::core::ffi::c_int,
+    pub num_nobrainers: i32,
     pub altdown: boolean,
     pub chat_macros: [&'static str; 10],
     pub player_names: [&'static str; 4],
-    pub chat_char: ::core::ffi::c_char,
+    pub chat_char: i8,
     pub plr: usize,
     pub hu_font: [PatchH; 63],
     pub w_title: hu_textline_t,
     pub chat_on: boolean,
     pub w_chat: hu_itext_t,
-    pub chat_dest: [::core::ffi::c_char; 4],
+    pub chat_dest: [i8; 4],
     pub w_inputbuffer: [hu_itext_t; 4],
     pub message_on: boolean,
     pub message_dontfuckwithme: boolean,
     pub message_nottobefuckedwith: boolean,
     pub w_message: hu_stext_t,
-    pub message_counter: ::core::ffi::c_int,
+    pub message_counter: i32,
     pub headsupactive: boolean,
     pub mapnames: [&'static str; 45],
     pub mapnames_commercial: [&'static str; 96],
-    pub chatchars: [::core::ffi::c_char; 128],
-    pub head: ::core::ffi::c_int,
-    pub tail: ::core::ffi::c_int,
+    pub chatchars: [i8; 128],
+    pub head: i32,
+    pub tail: i32,
 }
 const HU_EMPTY_ITEXT: hu_itext_t = hu_itext_t::new();
 impl HuStuffState {
     pub const fn new() -> Self {
         Self {
-            num_nobrainers: 0 as ::core::ffi::c_int,
+            num_nobrainers: 0,
             altdown: false_0 as boolean,
             chat_macros: [
     HUSTR_CHATMACRO0,
@@ -509,8 +509,8 @@ impl HuStuffState {
     THUSTR_32,
 ],
             chatchars: [0; 128],
-            head: 0 as ::core::ffi::c_int,
-            tail: 0 as ::core::ffi::c_int,
+            head: 0,
+            tail: 0,
         }
     }
 }

@@ -26,16 +26,16 @@ fn byte_at(d: &[u8], i: usize) -> u8 {
     d.get(i).copied().unwrap_or(0)
 }
 /// Vanilla tracked a dirty rectangle that nothing ever read; kept as a no-op for the callers.
-pub fn V_MarkRect(_g: &mut GameState, _x: ::core::ffi::c_int, _y: ::core::ffi::c_int, _width: ::core::ffi::c_int, _height: ::core::ffi::c_int) {}
+pub fn V_MarkRect(_g: &mut GameState, _x: i32, _y: i32, _width: i32, _height: i32) {}
 /// Copies a `width` x `height` rectangle from the screen-sized buffer at address `source` to the current destination buffer.
 pub fn V_CopyRect(g: &mut GameState,
-    srcx: ::core::ffi::c_int,
-    srcy: ::core::ffi::c_int,
+    srcx: i32,
+    srcy: i32,
     source: Screen,
-    width: ::core::ffi::c_int,
-    height: ::core::ffi::c_int,
-    destx: ::core::ffi::c_int,
-    desty: ::core::ffi::c_int,
+    width: i32,
+    height: i32,
+    destx: i32,
+    desty: i32,
 ) {
     if srcx < 0 || srcx + width > SCREENWIDTH || srcy < 0 || srcy + height > SCREENHEIGHT
         || destx < 0 || destx + width > SCREENWIDTH || desty < 0 || desty + height > SCREENHEIGHT
@@ -53,7 +53,7 @@ pub fn V_CopyRect(g: &mut GameState,
     let dp = g.v_video.dest_screen;
     if let Some(dest) = dest_at(&mut g.i_video.video, &mut g.r_draw.background_buffer, &mut g.st_stuff.st_backing_screen, dp) {
         for (r, row) in rows.iter().enumerate() {
-            let o = ((desty + r as ::core::ffi::c_int) * SCREENWIDTH + destx) as usize;
+            let o = ((desty + r as i32) * SCREENWIDTH + destx) as usize;
             for (k, &b) in row.iter().enumerate() {
                 if let Some(px) = dest.get_mut(o + k) {
                     *px = b;
@@ -82,7 +82,7 @@ impl PatchArg for *mut patch_t {
         W_LumpOfAddr(g, self as usize)
     }
 }
-fn draw_patch<P: PatchArg>(g: &mut GameState, mut x: ::core::ffi::c_int, mut y: ::core::ffi::c_int, patch: P, flipped: bool) {
+fn draw_patch<P: PatchArg>(g: &mut GameState, mut x: i32, mut y: i32, patch: P, flipped: bool) {
     let lump = match patch.lump(g) {
         Some(l) => l,
         None => return,
@@ -121,17 +121,17 @@ fn draw_patch<P: PatchArg>(g: &mut GameState, mut x: ::core::ffi::c_int, mut y: 
         }
     }
 }
-pub fn V_DrawPatch<P: PatchArg>(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: P) {
+pub fn V_DrawPatch<P: PatchArg>(g: &mut GameState, x: i32, y: i32, patch: P) {
     draw_patch(g, x, y, patch, false);
 }
-pub fn V_DrawPatchFlipped<P: PatchArg>(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: P) {
+pub fn V_DrawPatchFlipped<P: PatchArg>(g: &mut GameState, x: i32, y: i32, patch: P) {
     draw_patch(g, x, y, patch, true);
 }
-pub fn V_DrawPatchDirect<P: PatchArg>(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: P) {
+pub fn V_DrawPatchDirect<P: PatchArg>(g: &mut GameState, x: i32, y: i32, patch: P) {
     V_DrawPatch(g, x, y, patch);
 }
 /// Copies a `width` x `height` block (tightly packed, at address `src`) to the current destination buffer.
-pub fn V_DrawBlock(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, width: ::core::ffi::c_int, height: ::core::ffi::c_int, src: &[u8]) {
+pub fn V_DrawBlock(g: &mut GameState, x: i32, y: i32, width: i32, height: i32, src: &[u8]) {
     if x < 0 || x + width > SCREENWIDTH || y < 0 || y + height > SCREENHEIGHT {
         I_Error(g, "Bad V_DrawBlock");
     }
@@ -148,7 +148,7 @@ pub fn V_DrawBlock(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_i
         }
     }
 }
-pub fn V_DrawFilledBox(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, w: ::core::ffi::c_int, h: ::core::ffi::c_int, c: ::core::ffi::c_int) {
+pub fn V_DrawFilledBox(g: &mut GameState, x: i32, y: i32, w: i32, h: i32, c: i32) {
     for y1 in 0..h {
         for x1 in 0..w {
             if let Some(px) = g.i_video.video.get_mut(((y + y1) * SCREENWIDTH + x + x1) as usize) {
@@ -157,21 +157,21 @@ pub fn V_DrawFilledBox(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi:
         }
     }
 }
-pub fn V_DrawHorizLine(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, w: ::core::ffi::c_int, c: ::core::ffi::c_int) {
+pub fn V_DrawHorizLine(g: &mut GameState, x: i32, y: i32, w: i32, c: i32) {
     for x1 in 0..w {
         if let Some(px) = g.i_video.video.get_mut((SCREENWIDTH * y + x + x1) as usize) {
             *px = c as uint8_t;
         }
     }
 }
-pub fn V_DrawVertLine(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, h: ::core::ffi::c_int, c: ::core::ffi::c_int) {
+pub fn V_DrawVertLine(g: &mut GameState, x: i32, y: i32, h: i32, c: i32) {
     for y1 in 0..h {
         if let Some(px) = g.i_video.video.get_mut((SCREENWIDTH * (y + y1) + x) as usize) {
             *px = c as uint8_t;
         }
     }
 }
-pub fn V_DrawBox(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, w: ::core::ffi::c_int, h: ::core::ffi::c_int, c: ::core::ffi::c_int) {
+pub fn V_DrawBox(g: &mut GameState, x: i32, y: i32, w: i32, h: i32, c: i32) {
     V_DrawHorizLine(g, x, y, w, c);
     V_DrawHorizLine(g, x, y + h - 1, w, c);
     V_DrawVertLine(g, x, y, h, c);
@@ -212,7 +212,7 @@ fn WritePCXfile(filename: &str, data: &[u8], width: i32, height: i32, palette: &
     let _ = ::std::fs::write(filename, out);
 }
 pub fn V_ScreenShot(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
+    let mut i: i32 = 0;
     let mut lbmname = String::new();
     while i <= 99 {
         lbmname = ::std::format!("DOOM{:02}.pcx", i);
@@ -225,61 +225,61 @@ pub fn V_ScreenShot(g: &mut GameState) {
         I_Error(g, "V_ScreenShot: Couldn't create a PCX");
     }
     let pl = W_GetNumForName(g, "PLAYPAL");
-    let palette = W_LumpData(g, pl as ::core::ffi::c_uint).to_vec();
+    let palette = W_LumpData(g, pl as u32).to_vec();
     WritePCXfile(&lbmname, &g.i_video.video, SCREENWIDTH, SCREENHEIGHT, &palette);
 }
-pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: ::core::ffi::c_int) {
-    let mut bgcolor: ::core::ffi::c_int = 0;
-    let mut bordercolor: ::core::ffi::c_int = 0;
-    let mut red: ::core::ffi::c_int = 0;
-    let mut black: ::core::ffi::c_int = 0;
-    let mut white: ::core::ffi::c_int = 0;
-    let mut yellow: ::core::ffi::c_int = 0;
-    let mut box_x: ::core::ffi::c_int = 0;
-    let mut box_y: ::core::ffi::c_int = 0;
-    let mut original_speed: ::core::ffi::c_int = 0;
-    let mut redline_x: ::core::ffi::c_int = 0;
-    let mut linelen: ::core::ffi::c_int = 0;
+pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: i32) {
+    let mut bgcolor: i32 = 0;
+    let mut bordercolor: i32 = 0;
+    let mut red: i32 = 0;
+    let mut black: i32 = 0;
+    let mut white: i32 = 0;
+    let mut yellow: i32 = 0;
+    let mut box_x: i32 = 0;
+    let mut box_y: i32 = 0;
+    let mut original_speed: i32 = 0;
+    let mut redline_x: i32 = 0;
+    let mut linelen: i32 = 0;
     bgcolor = I_GetPaletteIndex(g,
-        0x77 as ::core::ffi::c_int,
-        0x77 as ::core::ffi::c_int,
-        0x77 as ::core::ffi::c_int,
+        0x77_i32,
+        0x77_i32,
+        0x77_i32,
     );
     bordercolor = I_GetPaletteIndex(g,
-        0x55 as ::core::ffi::c_int,
-        0x55 as ::core::ffi::c_int,
-        0x55 as ::core::ffi::c_int,
+        0x55_i32,
+        0x55_i32,
+        0x55_i32,
     );
     red = I_GetPaletteIndex(g,
-        0xff as ::core::ffi::c_int,
-        0 as ::core::ffi::c_int,
-        0 as ::core::ffi::c_int,
+        0xff_i32,
+        0,
+        0,
     );
     black = I_GetPaletteIndex(g,
-        0 as ::core::ffi::c_int,
-        0 as ::core::ffi::c_int,
-        0 as ::core::ffi::c_int,
+        0,
+        0,
+        0,
     );
     yellow = I_GetPaletteIndex(g,
-        0xff as ::core::ffi::c_int,
-        0xff as ::core::ffi::c_int,
-        0 as ::core::ffi::c_int,
+        0xff_i32,
+        0xff_i32,
+        0,
     );
     white = I_GetPaletteIndex(g,
-        0xff as ::core::ffi::c_int,
-        0xff as ::core::ffi::c_int,
-        0xff as ::core::ffi::c_int,
+        0xff_i32,
+        0xff_i32,
+        0xff_i32,
     );
     if g.i_video.usemouse == 0
-        || ((g.i_video.mouse_acceleration - 1 as ::core::ffi::c_int as ::core::ffi::c_float)
-            as ::core::ffi::c_double)
+        || ((g.i_video.mouse_acceleration - 1_f32)
+            as f64)
             .abs()
             < 0.01f64
     {
         return;
     }
-    box_x = SCREENWIDTH - MOUSE_SPEED_BOX_WIDTH - 10 as ::core::ffi::c_int;
-    box_y = 15 as ::core::ffi::c_int;
+    box_x = SCREENWIDTH - MOUSE_SPEED_BOX_WIDTH - 10;
+    box_y = 15;
     V_DrawFilledBox(g, 
         box_x,
         box_y,
@@ -294,50 +294,50 @@ pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: ::core::ffi::c_int) {
         MOUSE_SPEED_BOX_HEIGHT,
         bordercolor,
     );
-    redline_x = MOUSE_SPEED_BOX_WIDTH / 3 as ::core::ffi::c_int;
+    redline_x = MOUSE_SPEED_BOX_WIDTH / 3;
     if speed < g.i_video.mouse_threshold {
         original_speed = speed;
     } else {
         original_speed = speed - g.i_video.mouse_threshold;
         original_speed =
-            (original_speed as ::core::ffi::c_float / g.i_video.mouse_acceleration) as ::core::ffi::c_int;
+            (original_speed as f32 / g.i_video.mouse_acceleration) as i32;
         original_speed += g.i_video.mouse_threshold;
     }
     linelen = original_speed * redline_x / g.i_video.mouse_threshold;
-    if linelen > MOUSE_SPEED_BOX_WIDTH - 1 as ::core::ffi::c_int {
-        linelen = MOUSE_SPEED_BOX_WIDTH - 1 as ::core::ffi::c_int;
+    if linelen > MOUSE_SPEED_BOX_WIDTH - 1 {
+        linelen = MOUSE_SPEED_BOX_WIDTH - 1;
     }
     V_DrawHorizLine(g, 
-        box_x + 1 as ::core::ffi::c_int,
-        box_y + 4 as ::core::ffi::c_int,
-        MOUSE_SPEED_BOX_WIDTH - 2 as ::core::ffi::c_int,
+        box_x + 1,
+        box_y + 4,
+        MOUSE_SPEED_BOX_WIDTH - 2,
         black,
     );
     if linelen < redline_x {
         V_DrawHorizLine(g, 
-            box_x + 1 as ::core::ffi::c_int,
-            box_y + MOUSE_SPEED_BOX_HEIGHT / 2 as ::core::ffi::c_int,
+            box_x + 1,
+            box_y + MOUSE_SPEED_BOX_HEIGHT / 2,
             linelen,
             white,
         );
     } else {
         V_DrawHorizLine(g, 
-            box_x + 1 as ::core::ffi::c_int,
-            box_y + MOUSE_SPEED_BOX_HEIGHT / 2 as ::core::ffi::c_int,
+            box_x + 1,
+            box_y + MOUSE_SPEED_BOX_HEIGHT / 2,
             redline_x,
             white,
         );
         V_DrawHorizLine(g, 
             box_x + redline_x,
-            box_y + MOUSE_SPEED_BOX_HEIGHT / 2 as ::core::ffi::c_int,
+            box_y + MOUSE_SPEED_BOX_HEIGHT / 2,
             linelen - redline_x,
             yellow,
         );
     }
     V_DrawVertLine(g, 
         box_x + redline_x,
-        box_y + 1 as ::core::ffi::c_int,
-        MOUSE_SPEED_BOX_HEIGHT - 2 as ::core::ffi::c_int,
+        box_y + 1,
+        MOUSE_SPEED_BOX_HEIGHT - 2,
         red,
     );
 }

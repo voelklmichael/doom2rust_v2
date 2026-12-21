@@ -3,35 +3,35 @@ use crate::types::*;
 use crate::src::d_event::{D_PostEvent};
 use crate::src::doomgeneric_headless::{DG_GetKey};
 use crate::src::game::{GameState};
-fn TranslateKey(key: ::core::ffi::c_uchar) -> ::core::ffi::c_uchar {
+fn TranslateKey(key: u8) -> u8 {
     return key;
 }
-fn GetTypedChar(g: &mut GameState, mut key: ::core::ffi::c_uchar) -> ::core::ffi::c_uchar {
+fn GetTypedChar(g: &mut GameState, mut key: u8) -> u8 {
     key = TranslateKey(key);
-    if g.i_input.shiftdown > 0 as ::core::ffi::c_int {
-        if key as ::core::ffi::c_int >= 0 as ::core::ffi::c_int
+    if g.i_input.shiftdown > 0 {
+        if key as i32 >= 0
             && (key as usize)
-                < (::core::mem::size_of::<[::core::ffi::c_char; 128]>() as usize)
-                    .wrapping_div(::core::mem::size_of::<::core::ffi::c_char>() as usize)
+                < (::core::mem::size_of::<[i8; 128]>() as usize)
+                    .wrapping_div(::core::mem::size_of::<i8>() as usize)
         {
-            key = g.i_input.shiftxform[key as usize] as ::core::ffi::c_uchar;
+            key = g.i_input.shiftxform[key as usize] as u8;
         } else {
-            key = 0 as ::core::ffi::c_uchar;
+            key = 0_u8;
         }
     }
     return key;
 }
 fn UpdateShiftStatus(g: &mut GameState, 
-    pressed: ::core::ffi::c_int,
-    key: ::core::ffi::c_uchar,
+    pressed: i32,
+    key: u8,
 ) {
-    let mut change: ::core::ffi::c_int = 0;
+    let mut change: i32 = 0;
     if pressed != 0 {
-        change = 1 as ::core::ffi::c_int;
+        change = 1;
     } else {
-        change = -(1 as ::core::ffi::c_int);
+        change = -1;
     }
-    if key as ::core::ffi::c_int == KEY_RSHIFT {
+    if key as i32 == KEY_RSHIFT {
         g.i_input.shiftdown += change;
     }
 }
@@ -47,16 +47,16 @@ pub fn I_GetEvent(g: &mut GameState) {
         UpdateShiftStatus(g, pressed, key);
         if pressed != 0 {
             event.type_0 = ev_keydown;
-            event.data1 = TranslateKey(key) as ::core::ffi::c_int;
-            event.data2 = GetTypedChar(g, key) as ::core::ffi::c_int;
-            if event.data1 != 0 as ::core::ffi::c_int {
+            event.data1 = TranslateKey(key) as i32;
+            event.data2 = GetTypedChar(g, key) as i32;
+            if event.data1 != 0 {
                 D_PostEvent(g, &event);
             }
         } else {
             event.type_0 = ev_keyup;
-            event.data1 = TranslateKey(key) as ::core::ffi::c_int;
-            event.data2 = 0 as ::core::ffi::c_int;
-            if event.data1 != 0 as ::core::ffi::c_int {
+            event.data1 = TranslateKey(key) as i32;
+            event.data2 = 0;
+            if event.data1 != 0 {
                 D_PostEvent(g, &event);
             }
             break;
@@ -66,144 +66,144 @@ pub fn I_GetEvent(g: &mut GameState) {
 pub fn I_InitInput() {}
 
 pub struct IInputState {
-    pub vanilla_keyboard_mapping: ::core::ffi::c_int,
-    pub shiftdown: ::core::ffi::c_int,
-    pub shiftxform: [::core::ffi::c_char; 128],
+    pub vanilla_keyboard_mapping: i32,
+    pub shiftdown: i32,
+    pub shiftxform: [i8; 128],
 }
 impl IInputState {
     pub const fn new() -> Self {
         Self {
-            vanilla_keyboard_mapping: 1 as ::core::ffi::c_int,
-            shiftdown: 0 as ::core::ffi::c_int,
+            vanilla_keyboard_mapping: 1,
+            shiftdown: 0,
             shiftxform: [
-    0 as ::core::ffi::c_int as ::core::ffi::c_char,
-    1 as ::core::ffi::c_int as ::core::ffi::c_char,
-    2 as ::core::ffi::c_int as ::core::ffi::c_char,
-    3 as ::core::ffi::c_int as ::core::ffi::c_char,
-    4 as ::core::ffi::c_int as ::core::ffi::c_char,
-    5 as ::core::ffi::c_int as ::core::ffi::c_char,
-    6 as ::core::ffi::c_int as ::core::ffi::c_char,
-    7 as ::core::ffi::c_int as ::core::ffi::c_char,
-    8 as ::core::ffi::c_int as ::core::ffi::c_char,
-    9 as ::core::ffi::c_int as ::core::ffi::c_char,
-    10 as ::core::ffi::c_int as ::core::ffi::c_char,
-    11 as ::core::ffi::c_int as ::core::ffi::c_char,
-    12 as ::core::ffi::c_int as ::core::ffi::c_char,
-    13 as ::core::ffi::c_int as ::core::ffi::c_char,
-    14 as ::core::ffi::c_int as ::core::ffi::c_char,
-    15 as ::core::ffi::c_int as ::core::ffi::c_char,
-    16 as ::core::ffi::c_int as ::core::ffi::c_char,
-    17 as ::core::ffi::c_int as ::core::ffi::c_char,
-    18 as ::core::ffi::c_int as ::core::ffi::c_char,
-    19 as ::core::ffi::c_int as ::core::ffi::c_char,
-    20 as ::core::ffi::c_int as ::core::ffi::c_char,
-    21 as ::core::ffi::c_int as ::core::ffi::c_char,
-    22 as ::core::ffi::c_int as ::core::ffi::c_char,
-    23 as ::core::ffi::c_int as ::core::ffi::c_char,
-    24 as ::core::ffi::c_int as ::core::ffi::c_char,
-    25 as ::core::ffi::c_int as ::core::ffi::c_char,
-    26 as ::core::ffi::c_int as ::core::ffi::c_char,
-    27 as ::core::ffi::c_int as ::core::ffi::c_char,
-    28 as ::core::ffi::c_int as ::core::ffi::c_char,
-    29 as ::core::ffi::c_int as ::core::ffi::c_char,
-    30 as ::core::ffi::c_int as ::core::ffi::c_char,
-    31 as ::core::ffi::c_int as ::core::ffi::c_char,
-    ' ' as i32 as ::core::ffi::c_char,
-    '!' as i32 as ::core::ffi::c_char,
-    '"' as i32 as ::core::ffi::c_char,
-    '#' as i32 as ::core::ffi::c_char,
-    '$' as i32 as ::core::ffi::c_char,
-    '%' as i32 as ::core::ffi::c_char,
-    '&' as i32 as ::core::ffi::c_char,
-    '"' as i32 as ::core::ffi::c_char,
-    '(' as i32 as ::core::ffi::c_char,
-    ')' as i32 as ::core::ffi::c_char,
-    '*' as i32 as ::core::ffi::c_char,
-    '+' as i32 as ::core::ffi::c_char,
-    '<' as i32 as ::core::ffi::c_char,
-    '_' as i32 as ::core::ffi::c_char,
-    '>' as i32 as ::core::ffi::c_char,
-    '?' as i32 as ::core::ffi::c_char,
-    ')' as i32 as ::core::ffi::c_char,
-    '!' as i32 as ::core::ffi::c_char,
-    '@' as i32 as ::core::ffi::c_char,
-    '#' as i32 as ::core::ffi::c_char,
-    '$' as i32 as ::core::ffi::c_char,
-    '%' as i32 as ::core::ffi::c_char,
-    '^' as i32 as ::core::ffi::c_char,
-    '&' as i32 as ::core::ffi::c_char,
-    '*' as i32 as ::core::ffi::c_char,
-    '(' as i32 as ::core::ffi::c_char,
-    ':' as i32 as ::core::ffi::c_char,
-    ':' as i32 as ::core::ffi::c_char,
-    '<' as i32 as ::core::ffi::c_char,
-    '+' as i32 as ::core::ffi::c_char,
-    '>' as i32 as ::core::ffi::c_char,
-    '?' as i32 as ::core::ffi::c_char,
-    '@' as i32 as ::core::ffi::c_char,
-    'A' as i32 as ::core::ffi::c_char,
-    'B' as i32 as ::core::ffi::c_char,
-    'C' as i32 as ::core::ffi::c_char,
-    'D' as i32 as ::core::ffi::c_char,
-    'E' as i32 as ::core::ffi::c_char,
-    'F' as i32 as ::core::ffi::c_char,
-    'G' as i32 as ::core::ffi::c_char,
-    'H' as i32 as ::core::ffi::c_char,
-    'I' as i32 as ::core::ffi::c_char,
-    'J' as i32 as ::core::ffi::c_char,
-    'K' as i32 as ::core::ffi::c_char,
-    'L' as i32 as ::core::ffi::c_char,
-    'M' as i32 as ::core::ffi::c_char,
-    'N' as i32 as ::core::ffi::c_char,
-    'O' as i32 as ::core::ffi::c_char,
-    'P' as i32 as ::core::ffi::c_char,
-    'Q' as i32 as ::core::ffi::c_char,
-    'R' as i32 as ::core::ffi::c_char,
-    'S' as i32 as ::core::ffi::c_char,
-    'T' as i32 as ::core::ffi::c_char,
-    'U' as i32 as ::core::ffi::c_char,
-    'V' as i32 as ::core::ffi::c_char,
-    'W' as i32 as ::core::ffi::c_char,
-    'X' as i32 as ::core::ffi::c_char,
-    'Y' as i32 as ::core::ffi::c_char,
-    'Z' as i32 as ::core::ffi::c_char,
-    '[' as i32 as ::core::ffi::c_char,
-    '!' as i32 as ::core::ffi::c_char,
-    ']' as i32 as ::core::ffi::c_char,
-    '"' as i32 as ::core::ffi::c_char,
-    '_' as i32 as ::core::ffi::c_char,
-    '\'' as i32 as ::core::ffi::c_char,
-    'A' as i32 as ::core::ffi::c_char,
-    'B' as i32 as ::core::ffi::c_char,
-    'C' as i32 as ::core::ffi::c_char,
-    'D' as i32 as ::core::ffi::c_char,
-    'E' as i32 as ::core::ffi::c_char,
-    'F' as i32 as ::core::ffi::c_char,
-    'G' as i32 as ::core::ffi::c_char,
-    'H' as i32 as ::core::ffi::c_char,
-    'I' as i32 as ::core::ffi::c_char,
-    'J' as i32 as ::core::ffi::c_char,
-    'K' as i32 as ::core::ffi::c_char,
-    'L' as i32 as ::core::ffi::c_char,
-    'M' as i32 as ::core::ffi::c_char,
-    'N' as i32 as ::core::ffi::c_char,
-    'O' as i32 as ::core::ffi::c_char,
-    'P' as i32 as ::core::ffi::c_char,
-    'Q' as i32 as ::core::ffi::c_char,
-    'R' as i32 as ::core::ffi::c_char,
-    'S' as i32 as ::core::ffi::c_char,
-    'T' as i32 as ::core::ffi::c_char,
-    'U' as i32 as ::core::ffi::c_char,
-    'V' as i32 as ::core::ffi::c_char,
-    'W' as i32 as ::core::ffi::c_char,
-    'X' as i32 as ::core::ffi::c_char,
-    'Y' as i32 as ::core::ffi::c_char,
-    'Z' as i32 as ::core::ffi::c_char,
-    '{' as i32 as ::core::ffi::c_char,
-    '|' as i32 as ::core::ffi::c_char,
-    '}' as i32 as ::core::ffi::c_char,
-    '~' as i32 as ::core::ffi::c_char,
-    127 as ::core::ffi::c_int as ::core::ffi::c_char,
+    0 as i8,
+    1 as i8,
+    2 as i8,
+    3 as i8,
+    4 as i8,
+    5 as i8,
+    6 as i8,
+    7 as i8,
+    8 as i8,
+    9 as i8,
+    10 as i8,
+    11 as i8,
+    12 as i8,
+    13 as i8,
+    14 as i8,
+    15 as i8,
+    16 as i8,
+    17 as i8,
+    18 as i8,
+    19 as i8,
+    20 as i8,
+    21 as i8,
+    22 as i8,
+    23 as i8,
+    24 as i8,
+    25 as i8,
+    26 as i8,
+    27 as i8,
+    28 as i8,
+    29 as i8,
+    30 as i8,
+    31 as i8,
+    ' ' as i32 as i8,
+    '!' as i32 as i8,
+    '"' as i32 as i8,
+    '#' as i32 as i8,
+    '$' as i32 as i8,
+    '%' as i32 as i8,
+    '&' as i32 as i8,
+    '"' as i32 as i8,
+    '(' as i32 as i8,
+    ')' as i32 as i8,
+    '*' as i32 as i8,
+    '+' as i32 as i8,
+    '<' as i32 as i8,
+    '_' as i32 as i8,
+    '>' as i32 as i8,
+    '?' as i32 as i8,
+    ')' as i32 as i8,
+    '!' as i32 as i8,
+    '@' as i32 as i8,
+    '#' as i32 as i8,
+    '$' as i32 as i8,
+    '%' as i32 as i8,
+    '^' as i32 as i8,
+    '&' as i32 as i8,
+    '*' as i32 as i8,
+    '(' as i32 as i8,
+    ':' as i32 as i8,
+    ':' as i32 as i8,
+    '<' as i32 as i8,
+    '+' as i32 as i8,
+    '>' as i32 as i8,
+    '?' as i32 as i8,
+    '@' as i32 as i8,
+    'A' as i32 as i8,
+    'B' as i32 as i8,
+    'C' as i32 as i8,
+    'D' as i32 as i8,
+    'E' as i32 as i8,
+    'F' as i32 as i8,
+    'G' as i32 as i8,
+    'H' as i32 as i8,
+    'I' as i32 as i8,
+    'J' as i32 as i8,
+    'K' as i32 as i8,
+    'L' as i32 as i8,
+    'M' as i32 as i8,
+    'N' as i32 as i8,
+    'O' as i32 as i8,
+    'P' as i32 as i8,
+    'Q' as i32 as i8,
+    'R' as i32 as i8,
+    'S' as i32 as i8,
+    'T' as i32 as i8,
+    'U' as i32 as i8,
+    'V' as i32 as i8,
+    'W' as i32 as i8,
+    'X' as i32 as i8,
+    'Y' as i32 as i8,
+    'Z' as i32 as i8,
+    '[' as i32 as i8,
+    '!' as i32 as i8,
+    ']' as i32 as i8,
+    '"' as i32 as i8,
+    '_' as i32 as i8,
+    '\'' as i32 as i8,
+    'A' as i32 as i8,
+    'B' as i32 as i8,
+    'C' as i32 as i8,
+    'D' as i32 as i8,
+    'E' as i32 as i8,
+    'F' as i32 as i8,
+    'G' as i32 as i8,
+    'H' as i32 as i8,
+    'I' as i32 as i8,
+    'J' as i32 as i8,
+    'K' as i32 as i8,
+    'L' as i32 as i8,
+    'M' as i32 as i8,
+    'N' as i32 as i8,
+    'O' as i32 as i8,
+    'P' as i32 as i8,
+    'Q' as i32 as i8,
+    'R' as i32 as i8,
+    'S' as i32 as i8,
+    'T' as i32 as i8,
+    'U' as i32 as i8,
+    'V' as i32 as i8,
+    'W' as i32 as i8,
+    'X' as i32 as i8,
+    'Y' as i32 as i8,
+    'Z' as i32 as i8,
+    '{' as i32 as i8,
+    '|' as i32 as i8,
+    '}' as i32 as i8,
+    '~' as i32 as i8,
+    127 as i8,
 ],
         }
     }

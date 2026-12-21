@@ -23,393 +23,393 @@ pub const MENU_READ2: usize = 5;
 pub const MENU_SOUND: usize = 6;
 pub const MENU_LOAD: usize = 7;
 pub const MENU_SAVE: usize = 8;
-pub const KEY_ENTER: ::core::ffi::c_int = 13;
-pub const KEY_BACKSPACE: ::core::ffi::c_int = 127;
+pub const KEY_ENTER: i32 = 13;
+pub const KEY_BACKSPACE: i32 = 127;
 fn MainMenu() -> [menuitem_t; 6] {
     [
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_NGAME\0\0\0",
             routine: Some(M_NewGame),
-            alphaKey: 'n' as i32 as ::core::ffi::c_char,
+            alphaKey: 'n' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_OPTION\0\0",
             routine: Some(M_Options),
-            alphaKey: 'o' as i32 as ::core::ffi::c_char,
+            alphaKey: 'o' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_LOADG\0\0\0",
             routine: Some(M_LoadGame),
-            alphaKey: 'l' as i32 as ::core::ffi::c_char,
+            alphaKey: 'l' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_SAVEG\0\0\0",
             routine: Some(M_SaveGame),
-            alphaKey: 's' as i32 as ::core::ffi::c_char,
+            alphaKey: 's' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_RDTHIS\0\0",
             routine: Some(M_ReadThis),
-            alphaKey: 'r' as i32 as ::core::ffi::c_char,
+            alphaKey: 'r' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_QUITG\0\0\0",
             routine: Some(M_QuitDOOM),
-            alphaKey: 'q' as i32 as ::core::ffi::c_char,
+            alphaKey: 'q' as i32 as i8,
         },
     ]
 }
 fn MainDef() -> menu_t {
     menu_s {
-        numitems: main_end as ::core::ffi::c_int as ::core::ffi::c_short,
+        numitems: main_end as i32 as i16,
         prevMenu: None,
         items: MainMenu().to_vec(),
         routine: Some(M_DrawMainMenu),
-        x: 97 as ::core::ffi::c_short,
-        y: 64 as ::core::ffi::c_short,
-        lastOn: 0 as ::core::ffi::c_short,
+        x: 97_i16,
+        y: 64_i16,
+        lastOn: 0_i16,
     }
 }
 fn EpisodeMenu() -> [menuitem_t; 4] {
     [
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_EPI1\0\0\0\0",
             routine: Some(M_Episode),
-            alphaKey: 'k' as i32 as ::core::ffi::c_char,
+            alphaKey: 'k' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_EPI2\0\0\0\0",
             routine: Some(M_Episode),
-            alphaKey: 't' as i32 as ::core::ffi::c_char,
+            alphaKey: 't' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_EPI3\0\0\0\0",
             routine: Some(M_Episode),
-            alphaKey: 'i' as i32 as ::core::ffi::c_char,
+            alphaKey: 'i' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_EPI4\0\0\0\0",
             routine: Some(M_Episode),
-            alphaKey: 't' as i32 as ::core::ffi::c_char,
+            alphaKey: 't' as i32 as i8,
         },
     ]
 }
 fn EpiDef() -> menu_t {
     menu_s {
-        numitems: ep_end as ::core::ffi::c_int as ::core::ffi::c_short,
+        numitems: ep_end as i32 as i16,
         prevMenu: Some(MENU_MAIN),
         items: EpisodeMenu().to_vec(),
         routine: Some(M_DrawEpisode),
-        x: 48 as ::core::ffi::c_short,
-        y: 63 as ::core::ffi::c_short,
-        lastOn: ep1 as ::core::ffi::c_int as ::core::ffi::c_short,
+        x: 48_i16,
+        y: 63_i16,
+        lastOn: ep1 as i32 as i16,
     }
 }
 fn NewGameMenu() -> [menuitem_t; 5] {
     [
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_JKILL\0\0\0",
             routine: Some(M_ChooseSkill),
-            alphaKey: 'i' as i32 as ::core::ffi::c_char,
+            alphaKey: 'i' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_ROUGH\0\0\0",
             routine: Some(M_ChooseSkill),
-            alphaKey: 'h' as i32 as ::core::ffi::c_char,
+            alphaKey: 'h' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_HURT\0\0\0\0",
             routine: Some(M_ChooseSkill),
-            alphaKey: 'h' as i32 as ::core::ffi::c_char,
+            alphaKey: 'h' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_ULTRA\0\0\0",
             routine: Some(M_ChooseSkill),
-            alphaKey: 'u' as i32 as ::core::ffi::c_char,
+            alphaKey: 'u' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_NMARE\0\0\0",
             routine: Some(M_ChooseSkill),
-            alphaKey: 'n' as i32 as ::core::ffi::c_char,
+            alphaKey: 'n' as i32 as i8,
         },
     ]
 }
 fn NewDef() -> menu_t {
     menu_s {
-        numitems: newg_end as ::core::ffi::c_int as ::core::ffi::c_short,
+        numitems: newg_end as i32 as i16,
         prevMenu: Some(MENU_EPI),
         items: NewGameMenu().to_vec(),
         routine: Some(M_DrawNewGame),
-        x: 48 as ::core::ffi::c_short,
-        y: 63 as ::core::ffi::c_short,
-        lastOn: hurtme as ::core::ffi::c_int as ::core::ffi::c_short,
+        x: 48_i16,
+        y: 63_i16,
+        lastOn: hurtme as i32 as i16,
     }
 }
 fn OptionsMenu() -> [menuitem_t; 8] {
     [
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_ENDGAM\0\0",
             routine: Some(M_EndGame),
-            alphaKey: 'e' as i32 as ::core::ffi::c_char,
+            alphaKey: 'e' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_MESSG\0\0\0",
             routine: Some(M_ChangeMessages),
-            alphaKey: 'm' as i32 as ::core::ffi::c_char,
+            alphaKey: 'm' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_DETAIL\0\0",
             routine: Some(M_ChangeDetail),
-            alphaKey: 'g' as i32 as ::core::ffi::c_char,
+            alphaKey: 'g' as i32 as i8,
         },
         menuitem_t {
-            status: 2 as ::core::ffi::c_short,
+            status: 2_i16,
             name: *b"M_SCRNSZ\0\0",
             routine: Some(M_SizeDisplay),
-            alphaKey: 's' as i32 as ::core::ffi::c_char,
+            alphaKey: 's' as i32 as i8,
         },
         menuitem_t {
-            status: -(1 as ::core::ffi::c_int) as ::core::ffi::c_short,
+            status: -1 as i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
-            alphaKey: '\0' as i32 as ::core::ffi::c_char,
+            alphaKey: '\0' as i32 as i8,
         },
         menuitem_t {
-            status: 2 as ::core::ffi::c_short,
+            status: 2_i16,
             name: *b"M_MSENS\0\0\0",
             routine: Some(M_ChangeSensitivity),
-            alphaKey: 'm' as i32 as ::core::ffi::c_char,
+            alphaKey: 'm' as i32 as i8,
         },
         menuitem_t {
-            status: -(1 as ::core::ffi::c_int) as ::core::ffi::c_short,
+            status: -1 as i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
-            alphaKey: '\0' as i32 as ::core::ffi::c_char,
+            alphaKey: '\0' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"M_SVOL\0\0\0\0",
             routine: Some(M_Sound),
-            alphaKey: 's' as i32 as ::core::ffi::c_char,
+            alphaKey: 's' as i32 as i8,
         },
     ]
 }
 fn OptionsDef() -> menu_t {
     menu_s {
-        numitems: opt_end as ::core::ffi::c_int as ::core::ffi::c_short,
+        numitems: opt_end as i32 as i16,
         prevMenu: Some(MENU_MAIN),
         items: OptionsMenu().to_vec(),
         routine: Some(M_DrawOptions),
-        x: 60 as ::core::ffi::c_short,
-        y: 37 as ::core::ffi::c_short,
-        lastOn: 0 as ::core::ffi::c_short,
+        x: 60_i16,
+        y: 37_i16,
+        lastOn: 0_i16,
     }
 }
 fn ReadMenu1() -> [menuitem_t; 1] {
     [menuitem_t {
-        status: 1 as ::core::ffi::c_short,
+        status: 1_i16,
         name: *b"\0\0\0\0\0\0\0\0\0\0",
         routine: Some(M_ReadThis2),
-        alphaKey: 0 as ::core::ffi::c_char,
+        alphaKey: 0_i8,
     }]
 }
 fn ReadDef1() -> menu_t {
     menu_s {
-        numitems: read1_end as ::core::ffi::c_int as ::core::ffi::c_short,
+        numitems: read1_end as i32 as i16,
         prevMenu: Some(MENU_MAIN),
         items: ReadMenu1().to_vec(),
         routine: Some(M_DrawReadThis1),
-        x: 280 as ::core::ffi::c_short,
-        y: 185 as ::core::ffi::c_short,
-        lastOn: 0 as ::core::ffi::c_short,
+        x: 280_i16,
+        y: 185_i16,
+        lastOn: 0_i16,
     }
 }
 fn ReadMenu2() -> [menuitem_t; 1] {
     [menuitem_t {
-        status: 1 as ::core::ffi::c_short,
+        status: 1_i16,
         name: *b"\0\0\0\0\0\0\0\0\0\0",
         routine: Some(M_FinishReadThis),
-        alphaKey: 0 as ::core::ffi::c_char,
+        alphaKey: 0_i8,
     }]
 }
 fn ReadDef2() -> menu_t {
     menu_s {
-        numitems: read2_end as ::core::ffi::c_int as ::core::ffi::c_short,
+        numitems: read2_end as i32 as i16,
         prevMenu: Some(MENU_READ1),
         items: ReadMenu2().to_vec(),
         routine: Some(M_DrawReadThis2),
-        x: 330 as ::core::ffi::c_short,
-        y: 175 as ::core::ffi::c_short,
-        lastOn: 0 as ::core::ffi::c_short,
+        x: 330_i16,
+        y: 175_i16,
+        lastOn: 0_i16,
     }
 }
 fn SoundMenu() -> [menuitem_t; 4] {
     [
         menuitem_t {
-            status: 2 as ::core::ffi::c_short,
+            status: 2_i16,
             name: *b"M_SFXVOL\0\0",
             routine: Some(M_SfxVol),
-            alphaKey: 's' as i32 as ::core::ffi::c_char,
+            alphaKey: 's' as i32 as i8,
         },
         menuitem_t {
-            status: -(1 as ::core::ffi::c_int) as ::core::ffi::c_short,
+            status: -1 as i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
-            alphaKey: '\0' as i32 as ::core::ffi::c_char,
+            alphaKey: '\0' as i32 as i8,
         },
         menuitem_t {
-            status: 2 as ::core::ffi::c_short,
+            status: 2_i16,
             name: *b"M_MUSVOL\0\0",
             routine: Some(M_MusicVol),
-            alphaKey: 'm' as i32 as ::core::ffi::c_char,
+            alphaKey: 'm' as i32 as i8,
         },
         menuitem_t {
-            status: -(1 as ::core::ffi::c_int) as ::core::ffi::c_short,
+            status: -1 as i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
-            alphaKey: '\0' as i32 as ::core::ffi::c_char,
+            alphaKey: '\0' as i32 as i8,
         },
     ]
 }
 fn SoundDef() -> menu_t {
     menu_s {
-        numitems: sound_end as ::core::ffi::c_int as ::core::ffi::c_short,
+        numitems: sound_end as i32 as i16,
         prevMenu: Some(MENU_OPTIONS),
         items: SoundMenu().to_vec(),
         routine: Some(M_DrawSound),
-        x: 80 as ::core::ffi::c_short,
-        y: 64 as ::core::ffi::c_short,
-        lastOn: 0 as ::core::ffi::c_short,
+        x: 80_i16,
+        y: 64_i16,
+        lastOn: 0_i16,
     }
 }
 fn LoadMenu() -> [menuitem_t; 6] {
     [
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect),
-            alphaKey: '1' as i32 as ::core::ffi::c_char,
+            alphaKey: '1' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect),
-            alphaKey: '2' as i32 as ::core::ffi::c_char,
+            alphaKey: '2' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect),
-            alphaKey: '3' as i32 as ::core::ffi::c_char,
+            alphaKey: '3' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect),
-            alphaKey: '4' as i32 as ::core::ffi::c_char,
+            alphaKey: '4' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect),
-            alphaKey: '5' as i32 as ::core::ffi::c_char,
+            alphaKey: '5' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect),
-            alphaKey: '6' as i32 as ::core::ffi::c_char,
+            alphaKey: '6' as i32 as i8,
         },
     ]
 }
 fn LoadDef() -> menu_t {
     menu_s {
-        numitems: load_end as ::core::ffi::c_int as ::core::ffi::c_short,
+        numitems: load_end as i32 as i16,
         prevMenu: Some(MENU_MAIN),
         items: LoadMenu().to_vec(),
         routine: Some(M_DrawLoad),
-        x: 80 as ::core::ffi::c_short,
-        y: 54 as ::core::ffi::c_short,
-        lastOn: 0 as ::core::ffi::c_short,
+        x: 80_i16,
+        y: 54_i16,
+        lastOn: 0_i16,
     }
 }
 fn SaveMenu() -> [menuitem_t; 6] {
     [
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect),
-            alphaKey: '1' as i32 as ::core::ffi::c_char,
+            alphaKey: '1' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect),
-            alphaKey: '2' as i32 as ::core::ffi::c_char,
+            alphaKey: '2' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect),
-            alphaKey: '3' as i32 as ::core::ffi::c_char,
+            alphaKey: '3' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect),
-            alphaKey: '4' as i32 as ::core::ffi::c_char,
+            alphaKey: '4' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect),
-            alphaKey: '5' as i32 as ::core::ffi::c_char,
+            alphaKey: '5' as i32 as i8,
         },
         menuitem_t {
-            status: 1 as ::core::ffi::c_short,
+            status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect),
-            alphaKey: '6' as i32 as ::core::ffi::c_char,
+            alphaKey: '6' as i32 as i8,
         },
     ]
 }
 fn SaveDef() -> menu_t {
     menu_s {
-        numitems: load_end as ::core::ffi::c_int as ::core::ffi::c_short,
+        numitems: load_end as i32 as i16,
         prevMenu: Some(MENU_MAIN),
         items: SaveMenu().to_vec(),
         routine: Some(M_DrawSave),
-        x: 80 as ::core::ffi::c_short,
-        y: 54 as ::core::ffi::c_short,
-        lastOn: 0 as ::core::ffi::c_short,
+        x: 80_i16,
+        y: 54_i16,
+        lastOn: 0_i16,
     }
 }
 pub fn M_ReadSaveStrings(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
-    while i < load_end as ::core::ffi::c_int {
+    let mut i: i32 = 0;
+    while i < load_end as i32 {
         let name = P_SaveGameFile(g, i);
         match ::std::fs::File::open(&name) {
             Err(_) => {
                 g.m_menu.savegamestrings[i as usize] = String::from(EMPTYSTRING);
-                g.m_menu.menus[MENU_LOAD].items[i as usize].status = 0 as ::core::ffi::c_short;
+                g.m_menu.menus[MENU_LOAD].items[i as usize].status = 0_i16;
             }
             Ok(mut f) => {
                 use ::std::io::Read;
@@ -424,45 +424,45 @@ pub fn M_ReadSaveStrings(g: &mut GameState) {
                 let n = dst.iter().position(|&c| c == 0).unwrap_or(dst.len());
                 g.m_menu.savegamestrings[i as usize] =
                     dst[..n].iter().map(|&c| if c < 128 { c as char } else { '?' }).collect();
-                g.m_menu.menus[MENU_LOAD].items[i as usize].status = 1 as ::core::ffi::c_short;
+                g.m_menu.menus[MENU_LOAD].items[i as usize].status = 1_i16;
             }
         }
         i += 1;
     }
 }
 pub fn M_DrawLoad(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
-    { let __a2 = W_Patch(g, "M_LOADG"); V_DrawPatchDirect(g, 72 as ::core::ffi::c_int, 28 as ::core::ffi::c_int, __a2); };
-    i = 0 as ::core::ffi::c_int;
-    while i < load_end as ::core::ffi::c_int {
+    let mut i: i32 = 0;
+    { let __a2 = W_Patch(g, "M_LOADG"); V_DrawPatchDirect(g, 72, 28, __a2); };
+    i = 0;
+    while i < load_end as i32 {
         M_DrawSaveLoadBorder(g, 
-            g.m_menu.menus[MENU_LOAD].x as ::core::ffi::c_int,
-            g.m_menu.menus[MENU_LOAD].y as ::core::ffi::c_int + LINEHEIGHT * i,
+            g.m_menu.menus[MENU_LOAD].x as i32,
+            g.m_menu.menus[MENU_LOAD].y as i32 + LINEHEIGHT * i,
         );
-        { let __a0 = g.m_menu.menus[MENU_LOAD].x as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_LOAD].y as ::core::ffi::c_int + LINEHEIGHT * i; let __a2 = &g.m_menu.savegamestrings[i as usize].clone(); M_WriteText(g, __a0, __a1, __a2); };
+        { let __a0 = g.m_menu.menus[MENU_LOAD].x as i32; let __a1 = g.m_menu.menus[MENU_LOAD].y as i32 + LINEHEIGHT * i; let __a2 = &g.m_menu.savegamestrings[i as usize].clone(); M_WriteText(g, __a0, __a1, __a2); };
         i += 1;
     }
 }
 pub fn M_DrawSaveLoadBorder(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    y: ::core::ffi::c_int,
+    mut x: i32,
+    y: i32,
 ) {
-    let mut i: ::core::ffi::c_int = 0;
-    { let __a2 = W_Patch(g, "M_LSLEFT"); V_DrawPatchDirect(g, x - 8 as ::core::ffi::c_int, y + 7 as ::core::ffi::c_int, __a2); };
-    i = 0 as ::core::ffi::c_int;
-    while i < 24 as ::core::ffi::c_int {
-        { let __a2 = W_Patch(g, "M_LSCNTR"); V_DrawPatchDirect(g, x, y + 7 as ::core::ffi::c_int, __a2); };
-        x += 8 as ::core::ffi::c_int;
+    let mut i: i32 = 0;
+    { let __a2 = W_Patch(g, "M_LSLEFT"); V_DrawPatchDirect(g, x - 8, y + 7, __a2); };
+    i = 0;
+    while i < 24 {
+        { let __a2 = W_Patch(g, "M_LSCNTR"); V_DrawPatchDirect(g, x, y + 7, __a2); };
+        x += 8;
         i += 1;
     }
-    { let __a2 = W_Patch(g, "M_LSRGHT"); V_DrawPatchDirect(g, x, y + 7 as ::core::ffi::c_int, __a2); };
+    { let __a2 = W_Patch(g, "M_LSRGHT"); V_DrawPatchDirect(g, x, y + 7, __a2); };
 }
-pub fn M_LoadSelect(g: &mut GameState, choice: ::core::ffi::c_int) {
+pub fn M_LoadSelect(g: &mut GameState, choice: i32) {
     let name = P_SaveGameFile(g, choice);
     G_LoadGame(g, &name);
     M_ClearMenus(g);
 }
-pub fn M_LoadGame(g: &mut GameState, _choice: ::core::ffi::c_int) {
+pub fn M_LoadGame(g: &mut GameState, _choice: i32) {
     if g.g_game.netgame != 0 {
         M_StartMessage(g, "you can't do load while in a net game!\n\npress a key.", None, false_0 as boolean);
         return;
@@ -471,78 +471,78 @@ pub fn M_LoadGame(g: &mut GameState, _choice: ::core::ffi::c_int) {
     M_ReadSaveStrings(g);
 }
 pub fn M_DrawSave(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
-    { let __a2 = W_Patch(g, "M_SAVEG"); V_DrawPatchDirect(g, 72 as ::core::ffi::c_int, 28 as ::core::ffi::c_int, __a2); };
-    i = 0 as ::core::ffi::c_int;
-    while i < load_end as ::core::ffi::c_int {
+    let mut i: i32 = 0;
+    { let __a2 = W_Patch(g, "M_SAVEG"); V_DrawPatchDirect(g, 72, 28, __a2); };
+    i = 0;
+    while i < load_end as i32 {
         M_DrawSaveLoadBorder(g, 
-            g.m_menu.menus[MENU_LOAD].x as ::core::ffi::c_int,
-            g.m_menu.menus[MENU_LOAD].y as ::core::ffi::c_int + LINEHEIGHT * i,
+            g.m_menu.menus[MENU_LOAD].x as i32,
+            g.m_menu.menus[MENU_LOAD].y as i32 + LINEHEIGHT * i,
         );
-        { let __a0 = g.m_menu.menus[MENU_LOAD].x as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_LOAD].y as ::core::ffi::c_int + LINEHEIGHT * i; let __a2 = &g.m_menu.savegamestrings[i as usize].clone(); M_WriteText(g, __a0, __a1, __a2); };
+        { let __a0 = g.m_menu.menus[MENU_LOAD].x as i32; let __a1 = g.m_menu.menus[MENU_LOAD].y as i32 + LINEHEIGHT * i; let __a2 = &g.m_menu.savegamestrings[i as usize].clone(); M_WriteText(g, __a0, __a1, __a2); };
         i += 1;
     }
     if g.m_menu.saveStringEnter != 0 {
         i = { let __a0 = &g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].clone(); M_StringWidth(g, __a0) };
-        { let __a0 = g.m_menu.menus[MENU_LOAD].x as ::core::ffi::c_int + i; let __a1 = g.m_menu.menus[MENU_LOAD].y as ::core::ffi::c_int + LINEHEIGHT * g.m_menu.saveSlot; M_WriteText(g, __a0, __a1, "_"); };
+        { let __a0 = g.m_menu.menus[MENU_LOAD].x as i32 + i; let __a1 = g.m_menu.menus[MENU_LOAD].y as i32 + LINEHEIGHT * g.m_menu.saveSlot; M_WriteText(g, __a0, __a1, "_"); };
     }
 }
-pub fn M_DoSave(g: &mut GameState, slot: ::core::ffi::c_int) {
+pub fn M_DoSave(g: &mut GameState, slot: i32) {
     { let __a1 = &g.m_menu.savegamestrings[slot as usize].clone(); G_SaveGame(g, slot, __a1); };
     M_ClearMenus(g);
-    if g.m_menu.quickSaveSlot == -(2 as ::core::ffi::c_int) {
+    if g.m_menu.quickSaveSlot == -2 {
         g.m_menu.quickSaveSlot = slot;
     }
 }
-pub fn M_SaveSelect(g: &mut GameState, choice: ::core::ffi::c_int) {
-    g.m_menu.saveStringEnter = 1 as ::core::ffi::c_int;
+pub fn M_SaveSelect(g: &mut GameState, choice: i32) {
+    g.m_menu.saveStringEnter = 1;
     g.m_menu.saveSlot = choice;
     g.m_menu.saveOldString = g.m_menu.savegamestrings[choice as usize].clone();
     if g.m_menu.savegamestrings[choice as usize] == EMPTYSTRING {
         g.m_menu.savegamestrings[choice as usize].clear();
     }
-    g.m_menu.saveCharIndex = g.m_menu.savegamestrings[choice as usize].len() as ::core::ffi::c_int;
+    g.m_menu.saveCharIndex = g.m_menu.savegamestrings[choice as usize].len() as i32;
 }
-pub fn M_SaveGame(g: &mut GameState, _choice: ::core::ffi::c_int) {
+pub fn M_SaveGame(g: &mut GameState, _choice: i32) {
     if g.g_game.usergame == 0 {
         M_StartMessage(g, "you can't save if you aren't playing!\n\npress a key.", None, false_0 as boolean);
         return;
     }
-    if g.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if g.g_game.gamestate != GS_LEVEL as i32 as u32 {
         return;
     }
     M_SetupNextMenu(g, MENU_SAVE);
     M_ReadSaveStrings(g);
 }
-pub fn M_QuickSaveResponse(g: &mut GameState, key: ::core::ffi::c_int) {
+pub fn M_QuickSaveResponse(g: &mut GameState, key: i32) {
     if key == g.m_controls.key_menu_confirm {
         { let __a0 = g.m_menu.quickSaveSlot; M_DoSave(g, __a0); };
-       S_StartSoundNoOrigin(g, sfx_swtchx as ::core::ffi::c_int);
+       S_StartSoundNoOrigin(g, sfx_swtchx as i32);
     }
 }
 pub fn M_QuickSave(g: &mut GameState) {
     if g.g_game.usergame == 0 {
-       S_StartSoundNoOrigin(g, sfx_oof as ::core::ffi::c_int);
+       S_StartSoundNoOrigin(g, sfx_oof as i32);
         return;
     }
-    if g.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if g.g_game.gamestate != GS_LEVEL as i32 as u32 {
         return;
     }
-    if g.m_menu.quickSaveSlot < 0 as ::core::ffi::c_int {
+    if g.m_menu.quickSaveSlot < 0 {
         M_StartControlPanel(g);
         M_ReadSaveStrings(g);
         M_SetupNextMenu(g, MENU_SAVE);
-        g.m_menu.quickSaveSlot = -(2 as ::core::ffi::c_int);
+        g.m_menu.quickSaveSlot = -2;
         return;
     }
     let tempstring = ::std::format!("quicksave over your game named\n\n'{}'?\n\npress y or n.", g.m_menu.savegamestrings[g.m_menu.quickSaveSlot as usize]);
     let tempstring = &tempstring[..tempstring.len().min(79)];
     { M_StartMessage(g, tempstring, Some(M_QuickSaveResponse), true_0 as boolean); };
 }
-pub fn M_QuickLoadResponse(g: &mut GameState, key: ::core::ffi::c_int) {
+pub fn M_QuickLoadResponse(g: &mut GameState, key: i32) {
     if key == g.m_controls.key_menu_confirm {
         { let __a0 = g.m_menu.quickSaveSlot; M_LoadSelect(g, __a0); };
-       S_StartSoundNoOrigin(g, sfx_swtchx as ::core::ffi::c_int);
+       S_StartSoundNoOrigin(g, sfx_swtchx as i32);
     }
 }
 pub fn M_QuickLoad(g: &mut GameState) {
@@ -550,7 +550,7 @@ pub fn M_QuickLoad(g: &mut GameState) {
         M_StartMessage(g, "you can't quickload during a netgame!\n\npress a key.", None, false_0 as boolean);
         return;
     }
-    if g.m_menu.quickSaveSlot < 0 as ::core::ffi::c_int {
+    if g.m_menu.quickSaveSlot < 0 {
         M_StartMessage(g, "you haven't picked a quicksave slot yet!\n\npress a key.", None, false_0 as boolean);
         return;
     }
@@ -560,21 +560,21 @@ pub fn M_QuickLoad(g: &mut GameState) {
 }
 pub fn M_DrawReadThis1(g: &mut GameState) {
     let mut lumpname: &str = "CREDIT";
-    let mut skullx: ::core::ffi::c_int = 330 as ::core::ffi::c_int;
-    let mut skully: ::core::ffi::c_int = 175 as ::core::ffi::c_int;
+    let mut skullx: i32 = 330;
+    let mut skully: i32 = 175;
     g.m_menu.inhelpscreens = true_0 as boolean;
-    match g.doomstat.gameversion as ::core::ffi::c_uint {
+    match g.doomstat.gameversion {
         1 | 2 | 3 | 4 | 5 => {
-            if g.doomstat.gamemode as ::core::ffi::c_uint
-                == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
+            if g.doomstat.gamemode
+                == commercial as i32 as u32
             {
                 lumpname = "HELP";
-                skullx = 330 as ::core::ffi::c_int;
-                skully = 165 as ::core::ffi::c_int;
+                skullx = 330;
+                skully = 165;
             } else {
                 lumpname = "HELP2";
-                skullx = 280 as ::core::ffi::c_int;
-                skully = 185 as ::core::ffi::c_int;
+                skullx = 280;
+                skully = 185;
             }
         }
         6 | 9 => {
@@ -589,25 +589,25 @@ pub fn M_DrawReadThis1(g: &mut GameState) {
             I_Error(g, &::std::format!("Unhandled game version"));
         }
     }
-    { let __a2 = W_Patch(g, lumpname); V_DrawPatchDirect(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
-    g.m_menu.menus[MENU_READ1].x = skullx as ::core::ffi::c_short;
-    g.m_menu.menus[MENU_READ1].y = skully as ::core::ffi::c_short;
+    { let __a2 = W_Patch(g, lumpname); V_DrawPatchDirect(g, 0, 0, __a2); };
+    g.m_menu.menus[MENU_READ1].x = skullx as i16;
+    g.m_menu.menus[MENU_READ1].y = skully as i16;
 }
 pub fn M_DrawReadThis2(g: &mut GameState) {
     g.m_menu.inhelpscreens = true_0 as boolean;
-    { let __a2 = W_Patch(g, "HELP1"); V_DrawPatchDirect(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
+    { let __a2 = W_Patch(g, "HELP1"); V_DrawPatchDirect(g, 0, 0, __a2); };
 }
 pub fn M_DrawSound(g: &mut GameState) {
-    { let __a2 = W_Patch(g, "M_SVOL"); V_DrawPatchDirect(g, 60 as ::core::ffi::c_int, 38 as ::core::ffi::c_int, __a2); };
-    { let __a0 = g.m_menu.menus[MENU_SOUND].x as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_SOUND].y as ::core::ffi::c_int
-            + LINEHEIGHT * (sfx_vol as ::core::ffi::c_int + 1 as ::core::ffi::c_int); let __a3 = g.s_sound.sfxVolume; M_DrawThermo(g, __a0, __a1, 16 as ::core::ffi::c_int, __a3); };
-    { let __a0 = g.m_menu.menus[MENU_SOUND].x as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_SOUND].y as ::core::ffi::c_int
-            + LINEHEIGHT * (music_vol as ::core::ffi::c_int + 1 as ::core::ffi::c_int); let __a3 = g.s_sound.musicVolume; M_DrawThermo(g, __a0, __a1, 16 as ::core::ffi::c_int, __a3); };
+    { let __a2 = W_Patch(g, "M_SVOL"); V_DrawPatchDirect(g, 60, 38, __a2); };
+    { let __a0 = g.m_menu.menus[MENU_SOUND].x as i32; let __a1 = g.m_menu.menus[MENU_SOUND].y as i32
+            + LINEHEIGHT * (sfx_vol as i32 + 1); let __a3 = g.s_sound.sfxVolume; M_DrawThermo(g, __a0, __a1, 16, __a3); };
+    { let __a0 = g.m_menu.menus[MENU_SOUND].x as i32; let __a1 = g.m_menu.menus[MENU_SOUND].y as i32
+            + LINEHEIGHT * (music_vol as i32 + 1); let __a3 = g.s_sound.musicVolume; M_DrawThermo(g, __a0, __a1, 16, __a3); };
 }
-pub fn M_Sound(g: &mut GameState, _choice: ::core::ffi::c_int) {
+pub fn M_Sound(g: &mut GameState, _choice: i32) {
     M_SetupNextMenu(g, MENU_SOUND);
 }
-pub fn M_SfxVol(g: &mut GameState, choice: ::core::ffi::c_int) {
+pub fn M_SfxVol(g: &mut GameState, choice: i32) {
     match choice {
         0 => {
             if g.s_sound.sfxVolume != 0 {
@@ -615,15 +615,15 @@ pub fn M_SfxVol(g: &mut GameState, choice: ::core::ffi::c_int) {
             }
         }
         1 => {
-            if g.s_sound.sfxVolume < 15 as ::core::ffi::c_int {
+            if g.s_sound.sfxVolume < 15 {
                 g.s_sound.sfxVolume += 1;
             }
         }
         _ => {}
     }
-    { let __a0 = g.s_sound.sfxVolume * 8 as ::core::ffi::c_int; S_SetSfxVolume(g, __a0); };
+    { let __a0 = g.s_sound.sfxVolume * 8; S_SetSfxVolume(g, __a0); };
 }
-pub fn M_MusicVol(g: &mut GameState, choice: ::core::ffi::c_int) {
+pub fn M_MusicVol(g: &mut GameState, choice: i32) {
     match choice {
         0 => {
             if g.s_sound.musicVolume != 0 {
@@ -631,29 +631,29 @@ pub fn M_MusicVol(g: &mut GameState, choice: ::core::ffi::c_int) {
             }
         }
         1 => {
-            if g.s_sound.musicVolume < 15 as ::core::ffi::c_int {
+            if g.s_sound.musicVolume < 15 {
                 g.s_sound.musicVolume += 1;
             }
         }
         _ => {}
     }
-    { let __a0 = g.s_sound.musicVolume * 8 as ::core::ffi::c_int; S_SetMusicVolume(g, __a0); };
+    { let __a0 = g.s_sound.musicVolume * 8; S_SetMusicVolume(g, __a0); };
 }
 pub fn M_DrawMainMenu(g: &mut GameState) {
-    { let __a2 = W_Patch(g, "M_DOOM"); V_DrawPatchDirect(g, 94 as ::core::ffi::c_int, 2 as ::core::ffi::c_int, __a2); };
+    { let __a2 = W_Patch(g, "M_DOOM"); V_DrawPatchDirect(g, 94, 2, __a2); };
 }
 pub fn M_DrawNewGame(g: &mut GameState) {
-    { let __a2 = W_Patch(g, "M_NEWG"); V_DrawPatchDirect(g, 96 as ::core::ffi::c_int, 14 as ::core::ffi::c_int, __a2); };
-    { let __a2 = W_Patch(g, "M_SKILL"); V_DrawPatchDirect(g, 54 as ::core::ffi::c_int, 38 as ::core::ffi::c_int, __a2); };
+    { let __a2 = W_Patch(g, "M_NEWG"); V_DrawPatchDirect(g, 96, 14, __a2); };
+    { let __a2 = W_Patch(g, "M_SKILL"); V_DrawPatchDirect(g, 54, 38, __a2); };
 }
-pub fn M_NewGame(g: &mut GameState, _choice: ::core::ffi::c_int) {
+pub fn M_NewGame(g: &mut GameState, _choice: i32) {
     if g.g_game.netgame != 0 && g.g_game.demoplayback == 0 {
         M_StartMessage(g, "you can't start a new game\nwhile in a network game.\n\npress a key.", None, false_0 as boolean);
         return;
     }
-    if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
-        || g.doomstat.gameversion as ::core::ffi::c_uint
-            == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint
+    if g.doomstat.gamemode == commercial as i32 as u32
+        || g.doomstat.gameversion
+            == exe_chex as i32 as u32
     {
         M_SetupNextMenu(g, MENU_NEW);
     } else {
@@ -661,33 +661,33 @@ pub fn M_NewGame(g: &mut GameState, _choice: ::core::ffi::c_int) {
     };
 }
 pub fn M_DrawEpisode(g: &mut GameState) {
-    { let __a2 = W_Patch(g, "M_EPISOD"); V_DrawPatchDirect(g, 54 as ::core::ffi::c_int, 38 as ::core::ffi::c_int, __a2); };
+    { let __a2 = W_Patch(g, "M_EPISOD"); V_DrawPatchDirect(g, 54, 38, __a2); };
 }
-pub fn M_VerifyNightmare(g: &mut GameState, key: ::core::ffi::c_int) {
+pub fn M_VerifyNightmare(g: &mut GameState, key: i32) {
     if key != g.m_controls.key_menu_confirm {
         return;
     }
-    { let __a1 = g.m_menu.epi + 1 as ::core::ffi::c_int; G_DeferedInitNew(g, nightmare as ::core::ffi::c_int as skill_t, __a1, 1 as ::core::ffi::c_int); };
+    { let __a1 = g.m_menu.epi + 1; G_DeferedInitNew(g, nightmare as i32 as skill_t, __a1, 1); };
     M_ClearMenus(g);
 }
-pub fn M_ChooseSkill(g: &mut GameState, choice: ::core::ffi::c_int) {
-    if choice == nightmare as ::core::ffi::c_int {
+pub fn M_ChooseSkill(g: &mut GameState, choice: i32) {
+    if choice == nightmare as i32 {
         M_StartMessage(g, "are you sure? this skill level\nisn't even remotely fair.\n\npress y or n.", Some(M_VerifyNightmare), true_0 as boolean);
         return;
     }
-    { let __a1 = g.m_menu.epi + 1 as ::core::ffi::c_int; G_DeferedInitNew(g, choice as skill_t, __a1, 1 as ::core::ffi::c_int); };
+    { let __a1 = g.m_menu.epi + 1; G_DeferedInitNew(g, choice as skill_t, __a1, 1); };
     M_ClearMenus(g);
 }
-pub fn M_Episode(g: &mut GameState, choice: ::core::ffi::c_int) {
-    if g.doomstat.gamemode as ::core::ffi::c_uint == shareware as ::core::ffi::c_int as ::core::ffi::c_uint
+pub fn M_Episode(g: &mut GameState, choice: i32) {
+    if g.doomstat.gamemode == shareware as i32 as u32
         && choice != 0
     {
         M_StartMessage(g, "this is the shareware version of doom.\n\nyou need to order the entire trilogy.\n\npress a key.", None, false_0 as boolean);
         M_SetupNextMenu(g, MENU_READ1);
         return;
     }
-    if g.doomstat.gamemode as ::core::ffi::c_uint == registered as ::core::ffi::c_int as ::core::ffi::c_uint
-        && choice > 2 as ::core::ffi::c_int
+    if g.doomstat.gamemode == registered as i32 as u32
+        && choice > 2
     {
         ::std::eprint!("M_Episode: 4th episode requires UltimateDOOM\n");
     }
@@ -695,19 +695,19 @@ pub fn M_Episode(g: &mut GameState, choice: ::core::ffi::c_int) {
     M_SetupNextMenu(g, MENU_NEW);
 }
 pub fn M_DrawOptions(g: &mut GameState) {
-    { let __a2 = W_Patch(g, "M_OPTTTL"); V_DrawPatchDirect(g, 108 as ::core::ffi::c_int, 15 as ::core::ffi::c_int, __a2); };
-    { let __a0 = g.m_menu.menus[MENU_OPTIONS].x as ::core::ffi::c_int + 175 as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_OPTIONS].y as ::core::ffi::c_int + LINEHEIGHT * detail as ::core::ffi::c_int; let __a2 = { let __a0 = g.m_menu.detailNames[g.m_menu.detailLevel as usize]; W_Patch(g, __a0) }; V_DrawPatchDirect(g, __a0, __a1, __a2); };
-    { let __a0 = g.m_menu.menus[MENU_OPTIONS].x as ::core::ffi::c_int + 120 as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_OPTIONS].y as ::core::ffi::c_int + LINEHEIGHT * messages as ::core::ffi::c_int; let __a2 = { let __a0 = g.m_menu.msgNames[g.m_menu.showMessages as usize]; W_Patch(g, __a0) }; V_DrawPatchDirect(g, __a0, __a1, __a2); };
-    { let __a0 = g.m_menu.menus[MENU_OPTIONS].x as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_OPTIONS].y as ::core::ffi::c_int
-            + LINEHEIGHT * (mousesens as ::core::ffi::c_int + 1 as ::core::ffi::c_int); let __a3 = g.m_menu.mouseSensitivity; M_DrawThermo(g, __a0, __a1, 10 as ::core::ffi::c_int, __a3); };
-    { let __a0 = g.m_menu.menus[MENU_OPTIONS].x as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_OPTIONS].y as ::core::ffi::c_int
-            + LINEHEIGHT * (scrnsize as ::core::ffi::c_int + 1 as ::core::ffi::c_int); let __a3 = g.m_menu.screenSize; M_DrawThermo(g, __a0, __a1, 9 as ::core::ffi::c_int, __a3); };
+    { let __a2 = W_Patch(g, "M_OPTTTL"); V_DrawPatchDirect(g, 108, 15, __a2); };
+    { let __a0 = g.m_menu.menus[MENU_OPTIONS].x as i32 + 175; let __a1 = g.m_menu.menus[MENU_OPTIONS].y as i32 + LINEHEIGHT * detail as i32; let __a2 = { let __a0 = g.m_menu.detailNames[g.m_menu.detailLevel as usize]; W_Patch(g, __a0) }; V_DrawPatchDirect(g, __a0, __a1, __a2); };
+    { let __a0 = g.m_menu.menus[MENU_OPTIONS].x as i32 + 120; let __a1 = g.m_menu.menus[MENU_OPTIONS].y as i32 + LINEHEIGHT * messages as i32; let __a2 = { let __a0 = g.m_menu.msgNames[g.m_menu.showMessages as usize]; W_Patch(g, __a0) }; V_DrawPatchDirect(g, __a0, __a1, __a2); };
+    { let __a0 = g.m_menu.menus[MENU_OPTIONS].x as i32; let __a1 = g.m_menu.menus[MENU_OPTIONS].y as i32
+            + LINEHEIGHT * (mousesens as i32 + 1); let __a3 = g.m_menu.mouseSensitivity; M_DrawThermo(g, __a0, __a1, 10, __a3); };
+    { let __a0 = g.m_menu.menus[MENU_OPTIONS].x as i32; let __a1 = g.m_menu.menus[MENU_OPTIONS].y as i32
+            + LINEHEIGHT * (scrnsize as i32 + 1); let __a3 = g.m_menu.screenSize; M_DrawThermo(g, __a0, __a1, 9, __a3); };
 }
-pub fn M_Options(g: &mut GameState, _choice: ::core::ffi::c_int) {
+pub fn M_Options(g: &mut GameState, _choice: i32) {
     M_SetupNextMenu(g, MENU_OPTIONS);
 }
-pub fn M_ChangeMessages(g: &mut GameState, _choice: ::core::ffi::c_int) {
-    g.m_menu.showMessages = 1 as ::core::ffi::c_int - g.m_menu.showMessages;
+pub fn M_ChangeMessages(g: &mut GameState, _choice: i32) {
+    g.m_menu.showMessages = 1 - g.m_menu.showMessages;
     if g.m_menu.showMessages == 0 {
         g.g_game.players[g.g_game.consoleplayer as usize].message = Some("Messages OFF");
     } else {
@@ -716,7 +716,7 @@ pub fn M_ChangeMessages(g: &mut GameState, _choice: ::core::ffi::c_int) {
     }
     g.hu_stuff.message_dontfuckwithme = true_0 as boolean;
 }
-pub fn M_EndGameResponse(g: &mut GameState, key: ::core::ffi::c_int) {
+pub fn M_EndGameResponse(g: &mut GameState, key: i32) {
     if key != g.m_controls.key_menu_confirm {
         return;
     }
@@ -724,9 +724,9 @@ pub fn M_EndGameResponse(g: &mut GameState, key: ::core::ffi::c_int) {
     M_ClearMenus(g);
     D_StartTitle(g);
 }
-pub fn M_EndGame(g: &mut GameState, _choice: ::core::ffi::c_int) {
+pub fn M_EndGame(g: &mut GameState, _choice: i32) {
     if g.g_game.usergame == 0 {
-       S_StartSoundNoOrigin(g, sfx_oof as ::core::ffi::c_int);
+       S_StartSoundNoOrigin(g, sfx_oof as i32);
         return;
     }
     if g.g_game.netgame != 0 {
@@ -735,55 +735,55 @@ pub fn M_EndGame(g: &mut GameState, _choice: ::core::ffi::c_int) {
     }
     M_StartMessage(g, "are you sure you want to end the game?\n\npress y or n.", Some(M_EndGameResponse), true_0 as boolean);
 }
-pub fn M_ReadThis(g: &mut GameState, _choice: ::core::ffi::c_int) {
+pub fn M_ReadThis(g: &mut GameState, _choice: i32) {
     M_SetupNextMenu(g, MENU_READ1);
 }
-pub fn M_ReadThis2(g: &mut GameState, _choice: ::core::ffi::c_int) {
-    if g.doomstat.gameversion as ::core::ffi::c_uint
-        <= exe_doom_1_9 as ::core::ffi::c_int as ::core::ffi::c_uint
-        && g.doomstat.gamemode as ::core::ffi::c_uint
-            != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
+pub fn M_ReadThis2(g: &mut GameState, _choice: i32) {
+    if g.doomstat.gameversion
+        <= exe_doom_1_9 as i32 as u32
+        && g.doomstat.gamemode
+            != commercial as i32 as u32
     {
         M_SetupNextMenu(g, MENU_READ2);
     } else {
-        M_FinishReadThis(g, 0 as ::core::ffi::c_int);
+        M_FinishReadThis(g, 0);
     };
 }
-pub fn M_FinishReadThis(g: &mut GameState, _choice: ::core::ffi::c_int) {
+pub fn M_FinishReadThis(g: &mut GameState, _choice: i32) {
     M_SetupNextMenu(g, MENU_MAIN);
 }
-pub fn M_QuitResponse(g: &mut GameState, key: ::core::ffi::c_int) {
+pub fn M_QuitResponse(g: &mut GameState, key: i32) {
     if key != g.m_controls.key_menu_confirm {
         return;
     }
     if g.g_game.netgame == 0 {
-        if g.doomstat.gamemode as ::core::ffi::c_uint
-            == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
+        if g.doomstat.gamemode
+            == commercial as i32 as u32
         {
             { let __a1 = g.m_menu.quitsounds2
-                    [(g.d_loop.gametic >> 2 as ::core::ffi::c_int & 7 as ::core::ffi::c_int) as usize];S_StartSoundNoOrigin(g, __a1); };
+                    [(g.d_loop.gametic >> 2 & 7) as usize];S_StartSoundNoOrigin(g, __a1); };
         } else {
-            { let __a1 = g.m_menu.quitsounds[(g.d_loop.gametic >> 2 as ::core::ffi::c_int & 7 as ::core::ffi::c_int) as usize];S_StartSoundNoOrigin(g, __a1); };
+            { let __a1 = g.m_menu.quitsounds[(g.d_loop.gametic >> 2 & 7) as usize];S_StartSoundNoOrigin(g, __a1); };
         }
-        I_WaitVBL(105 as ::core::ffi::c_int);
+        I_WaitVBL(105);
     }
     I_Quit(g);
 }
 fn M_SelectEndMessage(g: &mut GameState) -> &'static str {
     let endmsg: &[&'static str; 8];
-    if (if g.doomstat.gamemission as ::core::ffi::c_uint
-        == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
+    if (if g.doomstat.gamemission
+        == pack_chex as i32 as u32
     {
-        doom as ::core::ffi::c_int as ::core::ffi::c_uint
+        doom as i32 as u32
     } else {
-        if g.doomstat.gamemission as ::core::ffi::c_uint
-            == pack_hacx as ::core::ffi::c_int as ::core::ffi::c_uint
+        if g.doomstat.gamemission
+            == pack_hacx as i32 as u32
         {
-            doom2 as ::core::ffi::c_int as ::core::ffi::c_uint
+            doom2 as i32 as u32
         } else {
-            g.doomstat.gamemission as ::core::ffi::c_uint
+            g.doomstat.gamemission
         }
-    }) == doom as ::core::ffi::c_int as ::core::ffi::c_uint
+    }) == doom as i32 as u32
     {
         endmsg = &g.dstrings.doom1_endmsg;
     } else {
@@ -791,11 +791,11 @@ fn M_SelectEndMessage(g: &mut GameState) -> &'static str {
     }
     return endmsg[(g.d_loop.gametic % NUM_QUITMESSAGES) as usize];
 }
-pub fn M_QuitDOOM(g: &mut GameState, _choice: ::core::ffi::c_int) {
+pub fn M_QuitDOOM(g: &mut GameState, _choice: i32) {
     let endstring = ::std::format!("{}\n\n(press y to quit to dos.)", M_SelectEndMessage(g));
     { M_StartMessage(g, &endstring, Some(M_QuitResponse), true_0 as boolean); };
 }
-pub fn M_ChangeSensitivity(g: &mut GameState, choice: ::core::ffi::c_int) {
+pub fn M_ChangeSensitivity(g: &mut GameState, choice: i32) {
     match choice {
         0 => {
             if g.m_menu.mouseSensitivity != 0 {
@@ -803,15 +803,15 @@ pub fn M_ChangeSensitivity(g: &mut GameState, choice: ::core::ffi::c_int) {
             }
         }
         1 => {
-            if g.m_menu.mouseSensitivity < 9 as ::core::ffi::c_int {
+            if g.m_menu.mouseSensitivity < 9 {
                 g.m_menu.mouseSensitivity += 1;
             }
         }
         _ => {}
     };
 }
-pub fn M_ChangeDetail(g: &mut GameState, _choice: ::core::ffi::c_int) {
-    g.m_menu.detailLevel = 1 as ::core::ffi::c_int - g.m_menu.detailLevel;
+pub fn M_ChangeDetail(g: &mut GameState, _choice: i32) {
+    g.m_menu.detailLevel = 1 - g.m_menu.detailLevel;
     { let __a0 = g.m_menu.screenblocks; let __a1 = g.m_menu.detailLevel; R_SetViewSize(g, __a0, __a1); };
     if g.m_menu.detailLevel == 0 {
         g.g_game.players[g.g_game.consoleplayer as usize].message =
@@ -821,16 +821,16 @@ pub fn M_ChangeDetail(g: &mut GameState, _choice: ::core::ffi::c_int) {
             Some("Low detail");
     };
 }
-pub fn M_SizeDisplay(g: &mut GameState, choice: ::core::ffi::c_int) {
+pub fn M_SizeDisplay(g: &mut GameState, choice: i32) {
     match choice {
         0 => {
-            if g.m_menu.screenSize > 0 as ::core::ffi::c_int {
+            if g.m_menu.screenSize > 0 {
                 g.m_menu.screenblocks -= 1;
                 g.m_menu.screenSize -= 1;
             }
         }
         1 => {
-            if g.m_menu.screenSize < 8 as ::core::ffi::c_int {
+            if g.m_menu.screenSize < 8 {
                 g.m_menu.screenblocks += 1;
                 g.m_menu.screenSize += 1;
             }
@@ -840,66 +840,66 @@ pub fn M_SizeDisplay(g: &mut GameState, choice: ::core::ffi::c_int) {
     { let __a0 = g.m_menu.screenblocks; let __a1 = g.m_menu.detailLevel; R_SetViewSize(g, __a0, __a1); };
 }
 pub fn M_DrawThermo(g: &mut GameState, 
-    x: ::core::ffi::c_int,
-    y: ::core::ffi::c_int,
-    thermWidth: ::core::ffi::c_int,
-    thermDot: ::core::ffi::c_int,
+    x: i32,
+    y: i32,
+    thermWidth: i32,
+    thermDot: i32,
 ) {
-    let mut xx: ::core::ffi::c_int = 0;
-    let mut i: ::core::ffi::c_int = 0;
+    let mut xx: i32 = 0;
+    let mut i: i32 = 0;
     xx = x;
     { let __a2 = W_Patch(g, "M_THERML"); V_DrawPatchDirect(g, xx, y, __a2); };
-    xx += 8 as ::core::ffi::c_int;
-    i = 0 as ::core::ffi::c_int;
+    xx += 8;
+    i = 0;
     while i < thermWidth {
         { let __a2 = W_Patch(g, "M_THERMM"); V_DrawPatchDirect(g, xx, y, __a2); };
-        xx += 8 as ::core::ffi::c_int;
+        xx += 8;
         i += 1;
     }
     { let __a2 = W_Patch(g, "M_THERMR"); V_DrawPatchDirect(g, xx, y, __a2); };
-    { let __a2 = W_Patch(g, "M_THERMO"); V_DrawPatchDirect(g, x + 8 as ::core::ffi::c_int + thermDot * 8 as ::core::ffi::c_int, y, __a2); };
+    { let __a2 = W_Patch(g, "M_THERMO"); V_DrawPatchDirect(g, x + 8 + thermDot * 8, y, __a2); };
 }
 pub fn M_StartMessage(g: &mut GameState, 
     string: &str,
-    routine: Option<fn(&mut GameState, ::core::ffi::c_int)>,
+    routine: Option<fn(&mut GameState, i32)>,
     input: boolean,
 ) {
-    g.m_menu.messageLastMenuActive = g.m_menu.menuactive as ::core::ffi::c_int;
-    g.m_menu.messageToPrint = 1 as ::core::ffi::c_int;
+    g.m_menu.messageLastMenuActive = g.m_menu.menuactive as i32;
+    g.m_menu.messageToPrint = 1;
     g.m_menu.messageString = string.to_string();
     g.m_menu.messageRoutine = routine;
     g.m_menu.messageNeedsInput = input;
     g.m_menu.menuactive = true_0 as boolean;
 }
-pub fn M_StringWidth(g: &mut GameState, string: &str) -> ::core::ffi::c_int {
-    let mut w: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
+pub fn M_StringWidth(g: &mut GameState, string: &str) -> i32 {
+    let mut w: i32 = 0;
     for b in string.bytes() {
-        let c = crate::src::cstr::toupper(b as ::core::ffi::c_int) - HU_FONTSTART;
-        if c < 0 as ::core::ffi::c_int || c >= HU_FONTSIZE {
-            w += 4 as ::core::ffi::c_int;
+        let c = crate::src::cstr::toupper(b as i32) - HU_FONTSTART;
+        if c < 0 || c >= HU_FONTSIZE {
+            w += 4;
         } else {
             w += patch_width(g, g.hu_stuff.hu_font[c as usize]);
         }
     }
     return w;
 }
-pub fn M_StringHeight(g: &mut GameState, string: &str) -> ::core::ffi::c_int {
-    let height = patch_height(g, g.hu_stuff.hu_font[0 as ::core::ffi::c_int as usize]);
-    let newlines = string.bytes().filter(|&b| b == b'\n').count() as ::core::ffi::c_int;
+pub fn M_StringHeight(g: &mut GameState, string: &str) -> i32 {
+    let height = patch_height(g, g.hu_stuff.hu_font[0 as usize]);
+    let newlines = string.bytes().filter(|&b| b == b'\n').count() as i32;
     height + height * newlines
 }
-pub fn M_WriteText(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, string: &str) {
+pub fn M_WriteText(g: &mut GameState, x: i32, y: i32, string: &str) {
     let mut cx = x;
     let mut cy = y;
     for b in string.bytes() {
-        let mut c = b as ::core::ffi::c_int;
+        let mut c = b as i32;
         if c == '\n' as i32 {
             cx = x;
-            cy += 12 as ::core::ffi::c_int;
+            cy += 12;
         } else {
             c = crate::src::cstr::toupper(c) - HU_FONTSTART;
-            if c < 0 as ::core::ffi::c_int || c >= HU_FONTSIZE {
-                cx += 4 as ::core::ffi::c_int;
+            if c < 0 || c >= HU_FONTSIZE {
+                cx += 4;
             } else {
                 let w = patch_width(g, g.hu_stuff.hu_font[c as usize]);
                 if cx + w > SCREENWIDTH {
@@ -911,19 +911,19 @@ pub fn M_WriteText(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_i
         }
     }
 }
-fn IsNullKey(key: ::core::ffi::c_int) -> boolean {
+fn IsNullKey(key: i32) -> boolean {
     return (key == KEY_PAUSE || key == KEY_CAPSLOCK || key == KEY_SCRLCK || key == KEY_NUMLOCK)
-        as ::core::ffi::c_int as boolean;
+        as i32 as boolean;
 }
 pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
-    let mut ch: ::core::ffi::c_int = 0;
-    let mut key: ::core::ffi::c_int = 0;
-    let mut i: ::core::ffi::c_int = 0;
+    let mut ch: i32 = 0;
+    let mut key: i32 = 0;
+    let mut i: i32 = 0;
     if g.g_game.testcontrols != 0 {
-        if ev.type_0 as ::core::ffi::c_uint
-            == ev_quit as ::core::ffi::c_int as ::core::ffi::c_uint
-            || ev.type_0 as ::core::ffi::c_uint
-                == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
+        if ev.type_0
+            == ev_quit as i32 as u32
+            || ev.type_0
+                == ev_keydown as i32 as u32
                 && (ev.data1 == g.m_controls.key_menu_activate || ev.data1 == g.m_controls.key_menu_quit)
         {
             I_Quit(g);
@@ -931,113 +931,113 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
         }
         return false_0 as boolean;
     }
-    if ev.type_0 as ::core::ffi::c_uint == ev_quit as ::core::ffi::c_int as ::core::ffi::c_uint {
+    if ev.type_0 == ev_quit as i32 as u32 {
         if g.m_menu.menuactive != 0
             && g.m_menu.messageToPrint != 0
             && g.m_menu.messageRoutine.is_some_and(|f| {
-                ::std::ptr::fn_addr_eq(f, M_QuitResponse as fn(&mut GameState, ::core::ffi::c_int))
+                ::std::ptr::fn_addr_eq(f, M_QuitResponse as fn(&mut GameState, i32))
             })
         {
             { let __a0 = g.m_controls.key_menu_confirm; M_QuitResponse(g, __a0); };
         } else {
-           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
-            M_QuitDOOM(g, 0 as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            M_QuitDOOM(g, 0);
         }
         return true_0 as boolean;
     }
-    ch = 0 as ::core::ffi::c_int;
-    key = -(1 as ::core::ffi::c_int);
-    if ev.type_0 as ::core::ffi::c_uint
-        == ev_joystick as ::core::ffi::c_int as ::core::ffi::c_uint
+    ch = 0;
+    key = -1;
+    if ev.type_0
+        == ev_joystick as i32 as u32
         && g.m_menu.joywait < I_GetTime(g)
     {
-        if ev.data3 < 0 as ::core::ffi::c_int {
+        if ev.data3 < 0 {
             key = g.m_controls.key_menu_up;
-            g.m_menu.joywait = I_GetTime(g) + 5 as ::core::ffi::c_int;
-        } else if ev.data3 > 0 as ::core::ffi::c_int {
+            g.m_menu.joywait = I_GetTime(g) + 5;
+        } else if ev.data3 > 0 {
             key = g.m_controls.key_menu_down;
-            g.m_menu.joywait = I_GetTime(g) + 5 as ::core::ffi::c_int;
+            g.m_menu.joywait = I_GetTime(g) + 5;
         }
-        if ev.data2 < 0 as ::core::ffi::c_int {
+        if ev.data2 < 0 {
             key = g.m_controls.key_menu_left;
-            g.m_menu.joywait = I_GetTime(g) + 2 as ::core::ffi::c_int;
-        } else if ev.data2 > 0 as ::core::ffi::c_int {
+            g.m_menu.joywait = I_GetTime(g) + 2;
+        } else if ev.data2 > 0 {
             key = g.m_controls.key_menu_right;
-            g.m_menu.joywait = I_GetTime(g) + 2 as ::core::ffi::c_int;
+            g.m_menu.joywait = I_GetTime(g) + 2;
         }
-        if ev.data1 & 1 as ::core::ffi::c_int != 0 {
+        if ev.data1 & 1 != 0 {
             key = g.m_controls.key_menu_forward;
-            g.m_menu.joywait = I_GetTime(g) + 5 as ::core::ffi::c_int;
+            g.m_menu.joywait = I_GetTime(g) + 5;
         }
-        if ev.data1 & 2 as ::core::ffi::c_int != 0 {
+        if ev.data1 & 2 != 0 {
             key = g.m_controls.key_menu_back;
-            g.m_menu.joywait = I_GetTime(g) + 5 as ::core::ffi::c_int;
+            g.m_menu.joywait = I_GetTime(g) + 5;
         }
-        if g.m_controls.joybmenu >= 0 as ::core::ffi::c_int
-            && ev.data1 & (1 as ::core::ffi::c_int) << g.m_controls.joybmenu != 0 as ::core::ffi::c_int
+        if g.m_controls.joybmenu >= 0
+            && ev.data1 & 1 << g.m_controls.joybmenu != 0
         {
             key = g.m_controls.key_menu_activate;
-            g.m_menu.joywait = I_GetTime(g) + 5 as ::core::ffi::c_int;
+            g.m_menu.joywait = I_GetTime(g) + 5;
         }
-    } else if ev.type_0 as ::core::ffi::c_uint
-        == ev_mouse as ::core::ffi::c_int as ::core::ffi::c_uint
+    } else if ev.type_0
+        == ev_mouse as i32 as u32
         && g.m_menu.mousewait < I_GetTime(g)
     {
         g.m_menu.mousey += ev.data3;
-        if g.m_menu.mousey < g.m_menu.lasty - 30 as ::core::ffi::c_int {
+        if g.m_menu.mousey < g.m_menu.lasty - 30 {
             key = g.m_controls.key_menu_down;
-            g.m_menu.mousewait = I_GetTime(g) + 5 as ::core::ffi::c_int;
-            g.m_menu.lasty -= 30 as ::core::ffi::c_int;
+            g.m_menu.mousewait = I_GetTime(g) + 5;
+            g.m_menu.lasty -= 30;
             g.m_menu.mousey = g.m_menu.lasty;
-        } else if g.m_menu.mousey > g.m_menu.lasty + 30 as ::core::ffi::c_int {
+        } else if g.m_menu.mousey > g.m_menu.lasty + 30 {
             key = g.m_controls.key_menu_up;
-            g.m_menu.mousewait = I_GetTime(g) + 5 as ::core::ffi::c_int;
-            g.m_menu.lasty += 30 as ::core::ffi::c_int;
+            g.m_menu.mousewait = I_GetTime(g) + 5;
+            g.m_menu.lasty += 30;
             g.m_menu.mousey = g.m_menu.lasty;
         }
         g.m_menu.mousex += ev.data2;
-        if g.m_menu.mousex < g.m_menu.lastx - 30 as ::core::ffi::c_int {
+        if g.m_menu.mousex < g.m_menu.lastx - 30 {
             key = g.m_controls.key_menu_left;
-            g.m_menu.mousewait = I_GetTime(g) + 5 as ::core::ffi::c_int;
-            g.m_menu.lastx -= 30 as ::core::ffi::c_int;
+            g.m_menu.mousewait = I_GetTime(g) + 5;
+            g.m_menu.lastx -= 30;
             g.m_menu.mousex = g.m_menu.lastx;
-        } else if g.m_menu.mousex > g.m_menu.lastx + 30 as ::core::ffi::c_int {
+        } else if g.m_menu.mousex > g.m_menu.lastx + 30 {
             key = g.m_controls.key_menu_right;
-            g.m_menu.mousewait = I_GetTime(g) + 5 as ::core::ffi::c_int;
-            g.m_menu.lastx += 30 as ::core::ffi::c_int;
+            g.m_menu.mousewait = I_GetTime(g) + 5;
+            g.m_menu.lastx += 30;
             g.m_menu.mousex = g.m_menu.lastx;
         }
-        if ev.data1 & 1 as ::core::ffi::c_int != 0 {
+        if ev.data1 & 1 != 0 {
             key = g.m_controls.key_menu_forward;
-            g.m_menu.mousewait = I_GetTime(g) + 15 as ::core::ffi::c_int;
+            g.m_menu.mousewait = I_GetTime(g) + 15;
         }
-        if ev.data1 & 2 as ::core::ffi::c_int != 0 {
+        if ev.data1 & 2 != 0 {
             key = g.m_controls.key_menu_back;
-            g.m_menu.mousewait = I_GetTime(g) + 15 as ::core::ffi::c_int;
+            g.m_menu.mousewait = I_GetTime(g) + 15;
         }
-    } else if ev.type_0 as ::core::ffi::c_uint
-        == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
+    } else if ev.type_0
+        == ev_keydown as i32 as u32
     {
         key = ev.data1;
         ch = ev.data2;
     }
-    if key == -(1 as ::core::ffi::c_int) {
+    if key == -1 {
         return false_0 as boolean;
     }
     if g.m_menu.saveStringEnter != 0 {
         match key {
             KEY_BACKSPACE => {
-                if g.m_menu.saveCharIndex > 0 as ::core::ffi::c_int {
+                if g.m_menu.saveCharIndex > 0 {
                     g.m_menu.saveCharIndex -= 1;
                     g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].truncate(g.m_menu.saveCharIndex as usize);
                 }
             }
             KEY_ESCAPE => {
-                g.m_menu.saveStringEnter = 0 as ::core::ffi::c_int;
+                g.m_menu.saveStringEnter = 0;
                 g.m_menu.savegamestrings[g.m_menu.saveSlot as usize] = g.m_menu.saveOldString.clone();
             }
             KEY_ENTER => {
-                g.m_menu.saveStringEnter = 0 as ::core::ffi::c_int;
+                g.m_menu.saveStringEnter = 0;
                 if !g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].is_empty() {
                     { let __a0 = g.m_menu.saveSlot; M_DoSave(g, __a0); };
                 }
@@ -1048,13 +1048,13 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 }
                 ch = crate::src::cstr::toupper(ch);
                 if !(ch != ' ' as i32
-                    && (ch - HU_FONTSTART < 0 as ::core::ffi::c_int
+                    && (ch - HU_FONTSTART < 0
                         || ch - HU_FONTSTART >= HU_FONTSIZE))
                 {
-                    if ch >= 32 as ::core::ffi::c_int
-                        && ch <= 127 as ::core::ffi::c_int
-                        && g.m_menu.saveCharIndex < SAVESTRINGSIZE - 1 as ::core::ffi::c_int
-                        && M_StringWidth(g, &g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].clone()) < (SAVESTRINGSIZE - 2 as ::core::ffi::c_int) * 8 as ::core::ffi::c_int
+                    if ch >= 32
+                        && ch <= 127
+                        && g.m_menu.saveCharIndex < SAVESTRINGSIZE - 1
+                        && M_StringWidth(g, &g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].clone()) < (SAVESTRINGSIZE - 2) * 8
                     {
                         g.m_menu.saveCharIndex += 1;
                         g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].push(ch as u8 as char);
@@ -1075,16 +1075,16 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             }
         }
         g.m_menu.menuactive = g.m_menu.messageLastMenuActive as boolean;
-        g.m_menu.messageToPrint = 0 as ::core::ffi::c_int;
+        g.m_menu.messageToPrint = 0;
         if g.m_menu.messageRoutine.is_some() {
             g.m_menu.messageRoutine.expect("non-null function pointer")(g, key);
         }
         g.m_menu.menuactive = false_0 as boolean;
-       S_StartSoundNoOrigin(g, sfx_swtchx as ::core::ffi::c_int);
+       S_StartSoundNoOrigin(g, sfx_swtchx as i32);
         return true_0 as boolean;
     }
     if g.d_main.devparm != 0 && key == g.m_controls.key_menu_help
-        || key != 0 as ::core::ffi::c_int && key == g.m_controls.key_menu_screenshot
+        || key != 0 && key == g.m_controls.key_menu_screenshot
     {
         G_ScreenShot(g);
         return true_0 as boolean;
@@ -1094,72 +1094,72 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             if g.am_map.automapactive != 0 || g.hu_stuff.chat_on != 0 {
                 return false_0 as boolean;
             }
-            M_SizeDisplay(g, 0 as ::core::ffi::c_int);
-           S_StartSoundNoOrigin(g, sfx_stnmov as ::core::ffi::c_int);
+            M_SizeDisplay(g, 0);
+           S_StartSoundNoOrigin(g, sfx_stnmov as i32);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_incscreen {
             if g.am_map.automapactive != 0 || g.hu_stuff.chat_on != 0 {
                 return false_0 as boolean;
             }
-            M_SizeDisplay(g, 1 as ::core::ffi::c_int);
-           S_StartSoundNoOrigin(g, sfx_stnmov as ::core::ffi::c_int);
+            M_SizeDisplay(g, 1);
+           S_StartSoundNoOrigin(g, sfx_stnmov as i32);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_help {
             M_StartControlPanel(g);
-            if g.doomstat.gamemode as ::core::ffi::c_uint
-                == retail as ::core::ffi::c_int as ::core::ffi::c_uint
+            if g.doomstat.gamemode
+                == retail as i32 as u32
             {
                 g.m_menu.currentMenu = MENU_READ2;
             } else {
                 g.m_menu.currentMenu = MENU_READ1;
             }
-            g.m_menu.itemOn = 0 as ::core::ffi::c_short;
-           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
+            g.m_menu.itemOn = 0_i16;
+           S_StartSoundNoOrigin(g, sfx_swtchn as i32);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_save {
             M_StartControlPanel(g);
-           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
-            M_SaveGame(g, 0 as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            M_SaveGame(g, 0);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_load {
             M_StartControlPanel(g);
-           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
-            M_LoadGame(g, 0 as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            M_LoadGame(g, 0);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_volume {
             M_StartControlPanel(g);
             g.m_menu.currentMenu = MENU_SOUND;
-            g.m_menu.itemOn = sfx_vol as ::core::ffi::c_int as ::core::ffi::c_short;
-           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
+            g.m_menu.itemOn = sfx_vol as i32 as i16;
+           S_StartSoundNoOrigin(g, sfx_swtchn as i32);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_detail {
-            M_ChangeDetail(g, 0 as ::core::ffi::c_int);
-           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
+            M_ChangeDetail(g, 0);
+           S_StartSoundNoOrigin(g, sfx_swtchn as i32);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_qsave {
-           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as i32);
             M_QuickSave(g);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_endgame {
-           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
-            M_EndGame(g, 0 as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            M_EndGame(g, 0);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_messages {
-            M_ChangeMessages(g, 0 as ::core::ffi::c_int);
-           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
+            M_ChangeMessages(g, 0);
+           S_StartSoundNoOrigin(g, sfx_swtchn as i32);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_qload {
-           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as i32);
             M_QuickLoad(g);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_quit {
-           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
-            M_QuitDOOM(g, 0 as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            M_QuitDOOM(g, 0);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_gamma {
             g.i_video.usegamma += 1;
-            if g.i_video.usegamma > 4 as ::core::ffi::c_int {
-                g.i_video.usegamma = 0 as ::core::ffi::c_int;
+            if g.i_video.usegamma > 4 {
+                g.i_video.usegamma = 0;
             }
             g.g_game.players[g.g_game.consoleplayer as usize].message = Some(g.m_menu.gammamsg[g.i_video.usegamma as usize]);
             { let __a0 = W_LumpVecName(g, "PLAYPAL"); I_SetPaletteBytes(g, &__a0); };
@@ -1169,23 +1169,23 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     if g.m_menu.menuactive == 0 {
         if key == g.m_controls.key_menu_activate {
             M_StartControlPanel(g);
-           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as i32);
             return true_0 as boolean;
         }
         return false_0 as boolean;
     }
     if key == g.m_controls.key_menu_down {
         loop {
-            if g.m_menu.itemOn as ::core::ffi::c_int + 1 as ::core::ffi::c_int
-                > g.m_menu.menus[g.m_menu.currentMenu].numitems as ::core::ffi::c_int - 1 as ::core::ffi::c_int
+            if g.m_menu.itemOn as i32 + 1
+                > g.m_menu.menus[g.m_menu.currentMenu].numitems as i32 - 1
             {
-                g.m_menu.itemOn = 0 as ::core::ffi::c_short;
+                g.m_menu.itemOn = 0_i16;
             } else {
                 g.m_menu.itemOn += 1;
             }
-           S_StartSoundNoOrigin(g, sfx_pstop as ::core::ffi::c_int);
-            if !(g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as ::core::ffi::c_int
-                == -(1 as ::core::ffi::c_int))
+           S_StartSoundNoOrigin(g, sfx_pstop as i32);
+            if !(g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as i32
+                == -1)
             {
                 break;
             }
@@ -1194,14 +1194,14 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     } else if key == g.m_controls.key_menu_up {
         loop {
             if g.m_menu.itemOn == 0 {
-                g.m_menu.itemOn = (g.m_menu.menus[g.m_menu.currentMenu].numitems as ::core::ffi::c_int - 1 as ::core::ffi::c_int)
-                    as ::core::ffi::c_short;
+                g.m_menu.itemOn = (g.m_menu.menus[g.m_menu.currentMenu].numitems as i32 - 1)
+                    as i16;
             } else {
                 g.m_menu.itemOn -= 1;
             }
-           S_StartSoundNoOrigin(g, sfx_pstop as ::core::ffi::c_int);
-            if !(g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as ::core::ffi::c_int
-                == -(1 as ::core::ffi::c_int))
+           S_StartSoundNoOrigin(g, sfx_pstop as i32);
+            if !(g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as i32
+                == -1)
             {
                 break;
             }
@@ -1211,80 +1211,80 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
         if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
             .routine
             .is_some()
-            && g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as ::core::ffi::c_int
-                == 2 as ::core::ffi::c_int
+            && g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as i32
+                == 2
         {
-           S_StartSoundNoOrigin(g, sfx_stnmov as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_stnmov as i32);
             g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
                 .routine
-                .expect("non-null function pointer")(g, 0 as ::core::ffi::c_int);
+                .expect("non-null function pointer")(g, 0);
         }
         return true_0 as boolean;
     } else if key == g.m_controls.key_menu_right {
         if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
             .routine
             .is_some()
-            && g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as ::core::ffi::c_int
-                == 2 as ::core::ffi::c_int
+            && g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as i32
+                == 2
         {
-           S_StartSoundNoOrigin(g, sfx_stnmov as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_stnmov as i32);
             g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
                 .routine
-                .expect("non-null function pointer")(g, 1 as ::core::ffi::c_int);
+                .expect("non-null function pointer")(g, 1);
         }
         return true_0 as boolean;
     } else if key == g.m_controls.key_menu_forward {
         if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
             .routine
             .is_some()
-            && g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as ::core::ffi::c_int != 0
+            && g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as i32 != 0
         {
             g.m_menu.menus[g.m_menu.currentMenu].lastOn = g.m_menu.itemOn;
-            if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as ::core::ffi::c_int
-                == 2 as ::core::ffi::c_int
+            if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as i32
+                == 2
             {
                 g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
                     .routine
-                    .expect("non-null function pointer")(g, 1 as ::core::ffi::c_int);
-               S_StartSoundNoOrigin(g, sfx_stnmov as ::core::ffi::c_int);
+                    .expect("non-null function pointer")(g, 1);
+               S_StartSoundNoOrigin(g, sfx_stnmov as i32);
             } else {
                 g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
                     .routine
                     .expect("non-null function pointer")(g, 
-                    g.m_menu.itemOn as ::core::ffi::c_int
+                    g.m_menu.itemOn as i32
                 );
-               S_StartSoundNoOrigin(g, sfx_pistol as ::core::ffi::c_int);
+               S_StartSoundNoOrigin(g, sfx_pistol as i32);
             }
         }
         return true_0 as boolean;
     } else if key == g.m_controls.key_menu_activate {
         g.m_menu.menus[g.m_menu.currentMenu].lastOn = g.m_menu.itemOn;
         M_ClearMenus(g);
-       S_StartSoundNoOrigin(g, sfx_swtchx as ::core::ffi::c_int);
+       S_StartSoundNoOrigin(g, sfx_swtchx as i32);
         return true_0 as boolean;
     } else if key == g.m_controls.key_menu_back {
         g.m_menu.menus[g.m_menu.currentMenu].lastOn = g.m_menu.itemOn;
         if !g.m_menu.menus[g.m_menu.currentMenu].prevMenu.is_none() {
             g.m_menu.currentMenu = g.m_menu.menus[g.m_menu.currentMenu].prevMenu.unwrap();
             g.m_menu.itemOn = g.m_menu.menus[g.m_menu.currentMenu].lastOn;
-           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as i32);
         }
         return true_0 as boolean;
-    } else if ch != 0 as ::core::ffi::c_int || IsNullKey(key) != 0 {
-        i = g.m_menu.itemOn as ::core::ffi::c_int + 1 as ::core::ffi::c_int;
-        while i < g.m_menu.menus[g.m_menu.currentMenu].numitems as ::core::ffi::c_int {
-            if g.m_menu.menus[g.m_menu.currentMenu].items[i as usize].alphaKey as ::core::ffi::c_int == ch {
-                g.m_menu.itemOn = i as ::core::ffi::c_short;
-               S_StartSoundNoOrigin(g, sfx_pstop as ::core::ffi::c_int);
+    } else if ch != 0 || IsNullKey(key) != 0 {
+        i = g.m_menu.itemOn as i32 + 1;
+        while i < g.m_menu.menus[g.m_menu.currentMenu].numitems as i32 {
+            if g.m_menu.menus[g.m_menu.currentMenu].items[i as usize].alphaKey as i32 == ch {
+                g.m_menu.itemOn = i as i16;
+               S_StartSoundNoOrigin(g, sfx_pstop as i32);
                 return true_0 as boolean;
             }
             i += 1;
         }
-        i = 0 as ::core::ffi::c_int;
-        while i <= g.m_menu.itemOn as ::core::ffi::c_int {
-            if g.m_menu.menus[g.m_menu.currentMenu].items[i as usize].alphaKey as ::core::ffi::c_int == ch {
-                g.m_menu.itemOn = i as ::core::ffi::c_short;
-               S_StartSoundNoOrigin(g, sfx_pstop as ::core::ffi::c_int);
+        i = 0;
+        while i <= g.m_menu.itemOn as i32 {
+            if g.m_menu.menus[g.m_menu.currentMenu].items[i as usize].alphaKey as i32 == ch {
+                g.m_menu.itemOn = i as i16;
+               S_StartSoundNoOrigin(g, sfx_pstop as i32);
                 return true_0 as boolean;
             }
             i += 1;
@@ -1301,26 +1301,26 @@ pub fn M_StartControlPanel(g: &mut GameState) {
     g.m_menu.itemOn = g.m_menu.menus[g.m_menu.currentMenu].lastOn;
 }
 pub fn M_Drawer(g: &mut GameState) {
-    let mut x: ::core::ffi::c_short;
-    let mut y: ::core::ffi::c_short;
-    let mut i: ::core::ffi::c_uint = 0;
-    let mut max: ::core::ffi::c_uint = 0;
-    let _start: ::core::ffi::c_int = 0;
+    let mut x: i16;
+    let mut y: i16;
+    let mut i: u32 = 0;
+    let mut max: u32 = 0;
+    let _start: i32 = 0;
     g.m_menu.inhelpscreens = false_0 as boolean;
     if g.m_menu.messageToPrint != 0 {
         let message = g.m_menu.messageString.clone();
-        y = (SCREENHEIGHT / 2 as ::core::ffi::c_int
-            - M_StringHeight(g, &message) / 2 as ::core::ffi::c_int)
-            as ::core::ffi::c_short;
+        y = (SCREENHEIGHT / 2
+            - M_StringHeight(g, &message) / 2)
+            as i16;
         for line in message.split_terminator('\n') {
             // vanilla copied each line into an 80 byte buffer
             let line = &line[..line.len().min(79)];
-            x = (SCREENWIDTH / 2 as ::core::ffi::c_int
-                - M_StringWidth(g, line) / 2 as ::core::ffi::c_int) as ::core::ffi::c_short;
-            M_WriteText(g, x as ::core::ffi::c_int, y as ::core::ffi::c_int, line);
-            y = (y as ::core::ffi::c_int
-                + patch_height(g, g.hu_stuff.hu_font[0 as ::core::ffi::c_int as usize]))
-                as ::core::ffi::c_short;
+            x = (SCREENWIDTH / 2
+                - M_StringWidth(g, line) / 2) as i16;
+            M_WriteText(g, x as i32, y as i32, line);
+            y = (y as i32
+                + patch_height(g, g.hu_stuff.hu_font[0 as usize]))
+                as i16;
         }
         return;
     }
@@ -1332,20 +1332,20 @@ pub fn M_Drawer(g: &mut GameState) {
     }
     x = g.m_menu.menus[g.m_menu.currentMenu].x;
     y = g.m_menu.menus[g.m_menu.currentMenu].y;
-    max = g.m_menu.menus[g.m_menu.currentMenu].numitems as ::core::ffi::c_uint;
-    i = 0 as ::core::ffi::c_uint;
+    max = g.m_menu.menus[g.m_menu.currentMenu].numitems as u32;
+    i = 0_u32;
     while i < max {
         let item_name = g.m_menu.menus[g.m_menu.currentMenu].items[i as usize].name;
         if item_name[0] != 0 {
             let nul = item_name.iter().position(|&c| c == 0).unwrap_or(item_name.len());
             let name_s = ::core::str::from_utf8(&item_name[..nul]).unwrap_or("");
-            { let __a2 = W_Patch(g, name_s); V_DrawPatchDirect(g, x as ::core::ffi::c_int, y as ::core::ffi::c_int, __a2); };
+            { let __a2 = W_Patch(g, name_s); V_DrawPatchDirect(g, x as i32, y as i32, __a2); };
         }
-        y = (y as ::core::ffi::c_int + LINEHEIGHT) as ::core::ffi::c_short;
+        y = (y as i32 + LINEHEIGHT) as i16;
         i = i.wrapping_add(1);
     }
-    { let __a1 = g.m_menu.menus[g.m_menu.currentMenu].y as ::core::ffi::c_int - 5 as ::core::ffi::c_int
-            + g.m_menu.itemOn as ::core::ffi::c_int * LINEHEIGHT; let __a2 = { let __a0 = g.m_menu.skullName[g.m_menu.whichSkull as usize]; W_Patch(g, __a0) }; V_DrawPatchDirect(g, x as ::core::ffi::c_int + SKULLXOFF, __a1, __a2); };
+    { let __a1 = g.m_menu.menus[g.m_menu.currentMenu].y as i32 - 5
+            + g.m_menu.itemOn as i32 * LINEHEIGHT; let __a2 = { let __a0 = g.m_menu.skullName[g.m_menu.whichSkull as usize]; W_Patch(g, __a0) }; V_DrawPatchDirect(g, x as i32 + SKULLXOFF, __a1, __a2); };
 }
 pub fn M_ClearMenus(g: &mut GameState) {
     g.m_menu.menuactive = 0 as boolean;
@@ -1356,73 +1356,73 @@ pub fn M_SetupNextMenu(g: &mut GameState, menudef: usize) {
 }
 pub fn M_Ticker(g: &mut GameState) {
     g.m_menu.skullAnimCounter -= 1;
-    if g.m_menu.skullAnimCounter as ::core::ffi::c_int <= 0 as ::core::ffi::c_int {
+    if g.m_menu.skullAnimCounter as i32 <= 0 {
         g.m_menu.whichSkull =
-            (g.m_menu.whichSkull as ::core::ffi::c_int ^ 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
-        g.m_menu.skullAnimCounter = 8 as ::core::ffi::c_short;
+            (g.m_menu.whichSkull as i32 ^ 1) as i16;
+        g.m_menu.skullAnimCounter = 8_i16;
     }
 }
 pub fn M_Init(g: &mut GameState) {
     g.m_menu.currentMenu = MENU_MAIN;
     g.m_menu.menuactive = 0 as boolean;
     g.m_menu.itemOn = g.m_menu.menus[g.m_menu.currentMenu].lastOn;
-    g.m_menu.whichSkull = 0 as ::core::ffi::c_short;
-    g.m_menu.skullAnimCounter = 10 as ::core::ffi::c_short;
-    g.m_menu.screenSize = g.m_menu.screenblocks - 3 as ::core::ffi::c_int;
-    g.m_menu.messageToPrint = 0 as ::core::ffi::c_int;
+    g.m_menu.whichSkull = 0_i16;
+    g.m_menu.skullAnimCounter = 10_i16;
+    g.m_menu.screenSize = g.m_menu.screenblocks - 3;
+    g.m_menu.messageToPrint = 0;
     g.m_menu.messageString = String::new();
-    g.m_menu.messageLastMenuActive = g.m_menu.menuactive as ::core::ffi::c_int;
-    g.m_menu.quickSaveSlot = -(1 as ::core::ffi::c_int);
-    match g.doomstat.gamemode as ::core::ffi::c_uint {
+    g.m_menu.messageLastMenuActive = g.m_menu.menuactive as i32;
+    g.m_menu.quickSaveSlot = -1;
+    match g.doomstat.gamemode {
         2 => {
-            g.m_menu.menus[MENU_MAIN].items[readthis as ::core::ffi::c_int as usize] =
-                g.m_menu.menus[MENU_MAIN].items[quitdoom as ::core::ffi::c_int as usize];
+            g.m_menu.menus[MENU_MAIN].items[readthis as i32 as usize] =
+                g.m_menu.menus[MENU_MAIN].items[quitdoom as i32 as usize];
             g.m_menu.menus[MENU_MAIN].numitems -= 1;
             g.m_menu.menus[MENU_MAIN].y =
-                (g.m_menu.menus[MENU_MAIN].y as ::core::ffi::c_int + 8 as ::core::ffi::c_int) as ::core::ffi::c_short;
+                (g.m_menu.menus[MENU_MAIN].y as i32 + 8) as i16;
             g.m_menu.menus[MENU_NEW].prevMenu = Some(MENU_MAIN);
         }
         0 => {}
         1 | 3 | _ => {}
     }
-    if (g.doomstat.gameversion as ::core::ffi::c_uint)
-        < exe_ultimate as ::core::ffi::c_int as ::core::ffi::c_uint
+    if g.doomstat.gameversion
+        < exe_ultimate as i32 as u32
     {
         g.m_menu.menus[MENU_EPI].numitems -= 1;
     }
 }
 
 pub struct MMenuState {
-    pub lastx: ::core::ffi::c_int,
-    pub mousex: ::core::ffi::c_int,
-    pub lasty: ::core::ffi::c_int,
-    pub mousey: ::core::ffi::c_int,
-    pub mousewait: ::core::ffi::c_int,
-    pub joywait: ::core::ffi::c_int,
-    pub mouseSensitivity: ::core::ffi::c_int,
-    pub showMessages: ::core::ffi::c_int,
-    pub detailLevel: ::core::ffi::c_int,
-    pub screenblocks: ::core::ffi::c_int,
-    pub screenSize: ::core::ffi::c_int,
-    pub quickSaveSlot: ::core::ffi::c_int,
-    pub messageToPrint: ::core::ffi::c_int,
+    pub lastx: i32,
+    pub mousex: i32,
+    pub lasty: i32,
+    pub mousey: i32,
+    pub mousewait: i32,
+    pub joywait: i32,
+    pub mouseSensitivity: i32,
+    pub showMessages: i32,
+    pub detailLevel: i32,
+    pub screenblocks: i32,
+    pub screenSize: i32,
+    pub quickSaveSlot: i32,
+    pub messageToPrint: i32,
     pub messageString: String,
-    pub messx: ::core::ffi::c_int,
-    pub messy: ::core::ffi::c_int,
-    pub messageLastMenuActive: ::core::ffi::c_int,
+    pub messx: i32,
+    pub messy: i32,
+    pub messageLastMenuActive: i32,
     pub messageNeedsInput: boolean,
-    pub messageRoutine: Option<fn(&mut GameState, ::core::ffi::c_int) -> ()>,
+    pub messageRoutine: Option<fn(&mut GameState, i32) -> ()>,
     pub gammamsg: [&'static str; 5],
-    pub saveStringEnter: ::core::ffi::c_int,
-    pub saveSlot: ::core::ffi::c_int,
-    pub saveCharIndex: ::core::ffi::c_int,
+    pub saveStringEnter: i32,
+    pub saveSlot: i32,
+    pub saveCharIndex: i32,
     pub saveOldString: String,
     pub inhelpscreens: boolean,
     pub menuactive: boolean,
     pub savegamestrings: [String; 10],
-    pub itemOn: ::core::ffi::c_short,
-    pub skullAnimCounter: ::core::ffi::c_short,
-    pub whichSkull: ::core::ffi::c_short,
+    pub itemOn: i16,
+    pub skullAnimCounter: i16,
+    pub whichSkull: i16,
     pub skullName: [&'static str; 2],
     pub currentMenu: usize,
     pub menus: Vec<menu_t>,
@@ -1434,25 +1434,25 @@ pub struct MMenuState {
     pub read_e2: C2RustUnnamed_read2_end,
     pub sound_e: C2RustUnnamed_music_vol,
     pub load_e: C2RustUnnamed_load_end,
-    pub epi: ::core::ffi::c_int,
+    pub epi: i32,
     pub detailNames: [&'static str; 2],
     pub msgNames: [&'static str; 2],
-    pub quitsounds: [::core::ffi::c_int; 8],
-    pub quitsounds2: [::core::ffi::c_int; 8],
+    pub quitsounds: [i32; 8],
+    pub quitsounds2: [i32; 8],
 }
 impl MMenuState {
     pub const fn new() -> Self {
         Self {
-            lastx: 0 as ::core::ffi::c_int,
-            mousex: 0 as ::core::ffi::c_int,
-            lasty: 0 as ::core::ffi::c_int,
-            mousey: 0 as ::core::ffi::c_int,
-            mousewait: 0 as ::core::ffi::c_int,
-            joywait: 0 as ::core::ffi::c_int,
-            mouseSensitivity: 5 as ::core::ffi::c_int,
-            showMessages: 1 as ::core::ffi::c_int,
-            detailLevel: 0 as ::core::ffi::c_int,
-            screenblocks: 10 as ::core::ffi::c_int,
+            lastx: 0,
+            mousex: 0,
+            lasty: 0,
+            mousey: 0,
+            mousewait: 0,
+            joywait: 0,
+            mouseSensitivity: 5,
+            showMessages: 1,
+            detailLevel: 0,
+            screenblocks: 10,
             screenSize: 0,
             quickSaveSlot: 0,
             messageToPrint: 0,
@@ -1497,24 +1497,24 @@ impl MMenuState {
     "M_MSGON",
 ],
             quitsounds: [
-    sfx_pldeth as ::core::ffi::c_int,
-    sfx_dmpain as ::core::ffi::c_int,
-    sfx_popain as ::core::ffi::c_int,
-    sfx_slop as ::core::ffi::c_int,
-    sfx_telept as ::core::ffi::c_int,
-    sfx_posit1 as ::core::ffi::c_int,
-    sfx_posit3 as ::core::ffi::c_int,
-    sfx_sgtatk as ::core::ffi::c_int,
+    sfx_pldeth as i32,
+    sfx_dmpain as i32,
+    sfx_popain as i32,
+    sfx_slop as i32,
+    sfx_telept as i32,
+    sfx_posit1 as i32,
+    sfx_posit3 as i32,
+    sfx_sgtatk as i32,
 ],
             quitsounds2: [
-    sfx_vilact as ::core::ffi::c_int,
-    sfx_getpow as ::core::ffi::c_int,
-    sfx_boscub as ::core::ffi::c_int,
-    sfx_slop as ::core::ffi::c_int,
-    sfx_skeswg as ::core::ffi::c_int,
-    sfx_kntdth as ::core::ffi::c_int,
-    sfx_bspact as ::core::ffi::c_int,
-    sfx_sgtatk as ::core::ffi::c_int,
+    sfx_vilact as i32,
+    sfx_getpow as i32,
+    sfx_boscub as i32,
+    sfx_slop as i32,
+    sfx_skeswg as i32,
+    sfx_kntdth as i32,
+    sfx_bspact as i32,
+    sfx_sgtatk as i32,
 ],
         }
     }

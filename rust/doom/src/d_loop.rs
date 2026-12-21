@@ -4,19 +4,19 @@ use crate::src::i_system::{I_AtExit, I_Error};
 use crate::src::i_timer::{I_GetTime, I_GetTimeMS, I_Sleep};
 use crate::src::i_video::{I_StartTic};
 use crate::src::game::{GameState};
-pub fn D_GetMakeTic(g: &mut GameState) -> ::core::ffi::c_int {
+pub fn D_GetMakeTic(g: &mut GameState) -> i32 {
     return g.d_loop.maketic;
 }
-fn GetAdjustedTime(g: &mut GameState) -> ::core::ffi::c_int {
-    let mut time_ms: ::core::ffi::c_int = 0;
+fn GetAdjustedTime(g: &mut GameState) -> i32 {
+    let mut time_ms: i32 = 0;
     time_ms = I_GetTimeMS(g);
     if g.d_loop.new_sync != 0 {
-        time_ms += g.d_loop.offsetms as ::core::ffi::c_int / FRACUNIT;
+        time_ms += g.d_loop.offsetms / FRACUNIT;
     }
-    return time_ms * TICRATE / 1000 as ::core::ffi::c_int;
+    return time_ms * TICRATE / 1000;
 }
 fn BuildNewTic(g: &mut GameState) -> boolean {
-    let mut gameticdiv: ::core::ffi::c_int = 0;
+    let mut gameticdiv: i32 = 0;
     let mut cmd: ticcmd_t = ticcmd_t {
         forwardmove: 0,
         sidemove: 0,
@@ -38,13 +38,13 @@ fn BuildNewTic(g: &mut GameState) -> boolean {
         return false_0 as boolean;
     }
     if g.d_loop.new_sync != 0 {
-        if g.dummy.net_client_connected == 0 && g.d_loop.maketic - gameticdiv > 2 as ::core::ffi::c_int {
+        if g.dummy.net_client_connected == 0 && g.d_loop.maketic - gameticdiv > 2 {
             return false_0 as boolean;
         }
-        if g.d_loop.maketic - gameticdiv > 8 as ::core::ffi::c_int {
+        if g.d_loop.maketic - gameticdiv > 8 {
             return false_0 as boolean;
         }
-    } else if g.d_loop.maketic - gameticdiv >= 5 as ::core::ffi::c_int {
+    } else if g.d_loop.maketic - gameticdiv >= 5 {
         return false_0 as boolean;
     }
     let maketic = g.d_loop.maketic;
@@ -55,9 +55,9 @@ fn BuildNewTic(g: &mut GameState) -> boolean {
     return true_0 as boolean;
 }
 pub fn NetUpdate(g: &mut GameState) {
-    let mut nowtime: ::core::ffi::c_int = 0;
-    let mut newtics: ::core::ffi::c_int = 0;
-    let mut i: ::core::ffi::c_int = 0;
+    let mut nowtime: i32 = 0;
+    let mut newtics: i32 = 0;
+    let mut i: i32 = 0;
     if g.d_loop.singletics != 0 {
         return;
     }
@@ -66,12 +66,12 @@ pub fn NetUpdate(g: &mut GameState) {
     g.d_loop.lasttime = nowtime;
     if g.d_loop.skiptics <= newtics {
         newtics -= g.d_loop.skiptics;
-        g.d_loop.skiptics = 0 as ::core::ffi::c_int;
+        g.d_loop.skiptics = 0;
     } else {
         g.d_loop.skiptics -= newtics;
-        newtics = 0 as ::core::ffi::c_int;
+        newtics = 0;
     }
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < newtics {
         if BuildNewTic(g) == 0 {
             break;
@@ -86,12 +86,12 @@ pub fn D_StartNetGame(g: &mut GameState,
     settings: &mut net_gamesettings_t,
     _callback: netgame_startup_callback_t,
 ) {
-    settings.consoleplayer = 0 as ::core::ffi::c_int;
-    settings.num_players = 1 as ::core::ffi::c_int;
-    settings.player_classes[0 as ::core::ffi::c_int as usize] = g.d_loop.player_class;
-    settings.new_sync = 0 as ::core::ffi::c_int;
-    settings.extratics = 1 as ::core::ffi::c_int;
-    settings.ticdup = 1 as ::core::ffi::c_int;
+    settings.consoleplayer = 0;
+    settings.num_players = 1;
+    settings.player_classes[0 as usize] = g.d_loop.player_class;
+    settings.new_sync = 0;
+    settings.extratics = 1;
+    settings.ticdup = 1;
     g.d_loop.ticdup = settings.ticdup;
     g.d_loop.new_sync = settings.new_sync as boolean;
 }
@@ -105,50 +105,50 @@ pub fn D_InitNetGame(g: &mut GameState, connect_data: &mut net_connect_data_t) -
     return result;
 }
 pub fn D_QuitNetGame(_g: &mut GameState) {}
-fn GetLowTic(g: &mut GameState) -> ::core::ffi::c_int {
-    let mut lowtic: ::core::ffi::c_int = 0;
+fn GetLowTic(g: &mut GameState) -> i32 {
+    let mut lowtic: i32 = 0;
     lowtic = g.d_loop.maketic;
     return lowtic;
 }
 fn OldNetSync(g: &mut GameState) {
-    let mut i: ::core::ffi::c_uint = 0;
-    let mut keyplayer: ::core::ffi::c_int = -(1 as ::core::ffi::c_int);
+    let mut i: u32 = 0;
+    let mut keyplayer: i32 = -1;
     g.d_loop.frameon += 1;
-    i = 0 as ::core::ffi::c_uint;
-    while i < NET_MAXPLAYERS as ::core::ffi::c_uint {
+    i = 0_u32;
+    while i < NET_MAXPLAYERS as u32 {
         if g.d_loop.local_playeringame[i as usize] != 0 {
-            keyplayer = i as ::core::ffi::c_int;
+            keyplayer = i as i32;
             break;
         } else {
             i = i.wrapping_add(1);
         }
     }
-    if keyplayer < 0 as ::core::ffi::c_int {
+    if keyplayer < 0 {
         return;
     }
     if !(g.d_loop.localplayer == keyplayer) {
         if g.d_loop.maketic <= g.d_loop.recvtic {
             g.d_loop.lasttime -= 1;
         }
-        g.d_loop.frameskip[(g.d_loop.frameon & 3 as ::core::ffi::c_int) as usize] =
-            (g.d_loop.oldnettics > g.d_loop.recvtic) as ::core::ffi::c_int;
+        g.d_loop.frameskip[(g.d_loop.frameon & 3) as usize] =
+            (g.d_loop.oldnettics > g.d_loop.recvtic) as i32;
         g.d_loop.oldnettics = g.d_loop.maketic;
-        if g.d_loop.frameskip[0 as ::core::ffi::c_int as usize] != 0
-            && g.d_loop.frameskip[1 as ::core::ffi::c_int as usize] != 0
-            && g.d_loop.frameskip[2 as ::core::ffi::c_int as usize] != 0
-            && g.d_loop.frameskip[3 as ::core::ffi::c_int as usize] != 0
+        if g.d_loop.frameskip[0 as usize] != 0
+            && g.d_loop.frameskip[1 as usize] != 0
+            && g.d_loop.frameskip[2 as usize] != 0
+            && g.d_loop.frameskip[3 as usize] != 0
         {
-            g.d_loop.skiptics = 1 as ::core::ffi::c_int;
+            g.d_loop.skiptics = 1;
         }
     }
 }
 fn PlayersInGame(g: &mut GameState) -> boolean {
     let mut result: boolean = false_0 as boolean;
-    let mut i: ::core::ffi::c_uint = 0;
+    let mut i: u32 = 0;
     if g.dummy.net_client_connected != 0 {
-        i = 0 as ::core::ffi::c_uint;
-        while i < NET_MAXPLAYERS as ::core::ffi::c_uint {
-            result = (result != 0 || g.d_loop.local_playeringame[i as usize] != 0) as ::core::ffi::c_int
+        i = 0_u32;
+        while i < NET_MAXPLAYERS as u32 {
+            result = (result != 0 || g.d_loop.local_playeringame[i as usize] != 0) as i32
                 as boolean;
             i = i.wrapping_add(1);
         }
@@ -161,25 +161,25 @@ fn PlayersInGame(g: &mut GameState) -> boolean {
 fn TicdupSquash(set: &mut ticcmd_set_t) {
     for cmd in set.cmds.iter_mut().take(NET_MAXPLAYERS as usize) {
         cmd.chatchar = 0 as byte;
-        if cmd.buttons as ::core::ffi::c_int & BT_SPECIAL as ::core::ffi::c_int != 0 {
+        if cmd.buttons as i32 & BT_SPECIAL as i32 != 0 {
             cmd.buttons = 0 as byte;
         }
     }
 }
-fn SinglePlayerClear(localplayer: ::core::ffi::c_int, set: &mut ticcmd_set_t) {
+fn SinglePlayerClear(localplayer: i32, set: &mut ticcmd_set_t) {
     for i in 0..NET_MAXPLAYERS as usize {
-        if i != localplayer as ::core::ffi::c_uint as usize {
+        if i != localplayer as u32 as usize {
             set.ingame[i] = false_0 as boolean;
         }
     }
 }
 pub fn TryRunTics(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut lowtic: ::core::ffi::c_int = 0;
-    let mut entertic: ::core::ffi::c_int = 0;
-    let mut realtics: ::core::ffi::c_int = 0;
-    let mut availabletics: ::core::ffi::c_int = 0;
-    let mut counts: ::core::ffi::c_int = 0;
+    let mut i: i32 = 0;
+    let mut lowtic: i32 = 0;
+    let mut entertic: i32 = 0;
+    let mut realtics: i32 = 0;
+    let mut availabletics: i32 = 0;
+    let mut counts: i32 = 0;
     entertic = I_GetTime(g) / g.d_loop.ticdup;
     realtics = entertic - g.d_loop.oldentertics;
     g.d_loop.oldentertics = entertic;
@@ -193,22 +193,22 @@ pub fn TryRunTics(g: &mut GameState) {
     if g.d_loop.new_sync != 0 {
         counts = availabletics;
     } else {
-        if realtics < availabletics - 1 as ::core::ffi::c_int {
-            counts = realtics + 1 as ::core::ffi::c_int;
+        if realtics < availabletics - 1 {
+            counts = realtics + 1;
         } else if realtics < availabletics {
             counts = realtics;
         } else {
             counts = availabletics;
         }
-        if counts < 1 as ::core::ffi::c_int {
-            counts = 1 as ::core::ffi::c_int;
+        if counts < 1 {
+            counts = 1;
         }
         if g.dummy.net_client_connected != 0 {
             OldNetSync(g);
         }
     }
-    if counts < 1 as ::core::ffi::c_int {
-        counts = 1 as ::core::ffi::c_int;
+    if counts < 1 {
+        counts = 1;
     }
     while PlayersInGame(g) == 0 || lowtic < g.d_loop.gametic / g.d_loop.ticdup + counts {
         NetUpdate(g);
@@ -216,10 +216,10 @@ pub fn TryRunTics(g: &mut GameState) {
         if lowtic < g.d_loop.gametic / g.d_loop.ticdup {
             I_Error(g, &::std::format!("TryRunTics: lowtic < gametic"));
         }
-        if I_GetTime(g) / g.d_loop.ticdup - entertic > 0 as ::core::ffi::c_int {
+        if I_GetTime(g) / g.d_loop.ticdup - entertic > 0 {
             return;
         }
-        I_Sleep(g, 1 as ::core::ffi::c_int);
+        I_Sleep(g, 1);
     }
     loop {
         let fresh0 = counts;
@@ -235,7 +235,7 @@ pub fn TryRunTics(g: &mut GameState) {
             let lp = g.d_loop.localplayer;
             SinglePlayerClear(lp, &mut g.d_loop.ticdata[set_idx]);
         }
-        i = 0 as ::core::ffi::c_int;
+        i = 0;
         while i < g.d_loop.ticdup {
             if g.d_loop.gametic / g.d_loop.ticdup > lowtic {
                 I_Error(g, &::std::format!("gametic>lowtic"));
@@ -256,24 +256,24 @@ pub fn D_RegisterLoopCallbacks(g: &mut GameState, i: loop_interface_t) {
 }
 
 pub struct DLoopState {
-    pub oldentertics: ::core::ffi::c_int,
+    pub oldentertics: i32,
     pub ticdata: [ticcmd_set_t; 128],
-    pub maketic: ::core::ffi::c_int,
-    pub recvtic: ::core::ffi::c_int,
-    pub gametic: ::core::ffi::c_int,
+    pub maketic: i32,
+    pub recvtic: i32,
+    pub gametic: i32,
     pub singletics: boolean,
-    pub localplayer: ::core::ffi::c_int,
-    pub skiptics: ::core::ffi::c_int,
-    pub ticdup: ::core::ffi::c_int,
+    pub localplayer: i32,
+    pub skiptics: i32,
+    pub ticdup: i32,
     pub offsetms: fixed_t,
     pub new_sync: boolean,
     pub loop_interface: Option<loop_interface_t>,
     pub local_playeringame: [boolean; 8],
-    pub player_class: ::core::ffi::c_int,
-    pub lasttime: ::core::ffi::c_int,
-    pub frameon: ::core::ffi::c_int,
-    pub frameskip: [::core::ffi::c_int; 4],
-    pub oldnettics: ::core::ffi::c_int,
+    pub player_class: i32,
+    pub lasttime: i32,
+    pub frameon: i32,
+    pub frameskip: [i32; 4],
+    pub oldnettics: i32,
 }
 impl DLoopState {
     pub const fn new() -> Self {
@@ -299,7 +299,7 @@ impl DLoopState {
             gametic: 0,
             singletics: false_0 as boolean,
             localplayer: 0,
-            skiptics: 0 as ::core::ffi::c_int,
+            skiptics: 0,
             ticdup: 0,
             offsetms: 0,
             new_sync: true_0 as boolean,

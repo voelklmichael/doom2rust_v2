@@ -46,7 +46,7 @@ pub fn SHA1_Update(hd: &mut sha1_context_t, inbuf: &[u8]) {
     }
 }
 pub fn SHA1_Final(hd: &mut sha1_context_t) -> [u8; 20] {
-    let msb = (hd.nblocks >> 26) as u32;
+    let msb = hd.nblocks >> 26;
     let lsb = hd.nblocks.wrapping_shl(6).wrapping_add(hd.count as u32);
     // total length in bits = (nblocks*64 + count) * 8
     let bits_lo = lsb.wrapping_shl(3);
@@ -67,7 +67,7 @@ pub fn SHA1_Final(hd: &mut sha1_context_t) -> [u8; 20] {
     }
     out
 }
-pub fn SHA1_UpdateInt32(context: &mut sha1_context_t, val: ::core::ffi::c_uint) {
+pub fn SHA1_UpdateInt32(context: &mut sha1_context_t, val: u32) {
     SHA1_Update(context, &val.to_be_bytes());
 }
 pub fn SHA1_UpdateString(context: &mut sha1_context_t, str: &str) {

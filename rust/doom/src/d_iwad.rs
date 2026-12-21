@@ -46,9 +46,9 @@ fn check_directory_has_iwad(dir: &str, iwadname: &str) -> Option<String> {
     ::std::print!("Trying IWAD file:{}\n", filename);
     if file_exists(&filename) { Some(filename) } else { None }
 }
-fn search_directory_for_iwad(dir: &str, mask: ::core::ffi::c_int, mission: &mut GameMission_t) -> Option<String> {
+fn search_directory_for_iwad(dir: &str, mask: i32, mission: &mut GameMission_t) -> Option<String> {
     for w in IWADS.iter() {
-        if (1 as ::core::ffi::c_int) << w.mission as ::core::ffi::c_uint & mask != 0 {
+        if 1 << w.mission & mask != 0 {
             if let Some(f) = check_directory_has_iwad(dir, w.name) {
                 *mission = w.mission;
                 return Some(f);
@@ -57,10 +57,10 @@ fn search_directory_for_iwad(dir: &str, mask: ::core::ffi::c_int, mission: &mut 
     }
     None
 }
-fn identify_iwad_by_name(name: &str, mask: ::core::ffi::c_int) -> GameMission_t {
+fn identify_iwad_by_name(name: &str, mask: i32) -> GameMission_t {
     let name = name.rsplit('/').next().unwrap_or(name);
     for w in IWADS.iter() {
-        if (1 as ::core::ffi::c_int) << w.mission as ::core::ffi::c_uint & mask != 0 && name.eq_ignore_ascii_case(w.name) {
+        if 1 << w.mission & mask != 0 && name.eq_ignore_ascii_case(w.name) {
             return w.mission;
         }
     }
@@ -86,7 +86,7 @@ pub fn D_TryFindWADByName(filename: &str) -> String {
     find_wad_by_name(filename).unwrap_or_else(|| filename.to_string())
 }
 /// Locate the IWAD (via `-iwad` or by probing known names); sets `*mission`.
-pub fn D_FindIWAD(g: &mut GameState, mask: ::core::ffi::c_int, mission: &mut GameMission_t) -> Option<String> {
+pub fn D_FindIWAD(g: &mut GameState, mask: i32, mission: &mut GameMission_t) -> Option<String> {
     let iwadparm = M_CheckParmWithArgs(g, "-iwad", 1);
     if iwadparm != 0 {
         let iwadfile = g.m_argv.args[(iwadparm + 1) as usize].clone();

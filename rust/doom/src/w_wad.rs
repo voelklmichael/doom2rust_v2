@@ -5,16 +5,16 @@ use crate::src::d_mode::{D_GameMissionString};
 use crate::src::i_system::{I_Error};
 use crate::src::m_misc::{M_ExtractFileBase};
 use crate::src::game::{GameState};
-pub fn W_LumpNameHash(s: &[::core::ffi::c_char; 8]) -> ::core::ffi::c_uint {
-    let mut result: ::core::ffi::c_uint = 5381;
+pub fn W_LumpNameHash(s: &[i8; 8]) -> u32 {
+    let mut result: u32 = 5381;
     for &c in s.iter() {
         if c == 0 {
             break;
         }
         // `toupper` on the sign-extended char, like the C code
-        let uc = (c as ::core::ffi::c_int as u8).to_ascii_uppercase();
-        let uc = if (c as ::core::ffi::c_int) < 0 { c as ::core::ffi::c_int } else { uc as ::core::ffi::c_int };
-        result = result << 5 ^ result ^ uc as ::core::ffi::c_uint;
+        let uc = (c as i32 as u8).to_ascii_uppercase();
+        let uc = if (c as i32) < 0 { c as i32 } else { uc as i32 };
+        result = result << 5 ^ result ^ uc as u32;
     }
     result
 }
@@ -35,9 +35,9 @@ pub fn W_AddFile(g: &mut GameState, filename: &str) -> bool {
     let file_no = g.w_wad.numfiles;
     g.w_wad.numfiles += 1;
     // (name, filepos, size)
-    let mut infos: Vec<([::core::ffi::c_char; 8], i32, i32)> = Vec::new();
+    let mut infos: Vec<([i8; 8], i32, i32)> = Vec::new();
     if !(filename.len() >= 3 && filename.as_bytes()[filename.len() - 3..].eq_ignore_ascii_case(b"wad")) {
-        let mut name = [0 as ::core::ffi::c_char; 8];
+        let mut name = [0_i8; 8];
         M_ExtractFileBase(filename, &mut name);
         infos.push((name, 0, file.len() as i32));
     } else {
@@ -54,9 +54,9 @@ pub fn W_AddFile(g: &mut GameState, filename: &str) -> bool {
                 infos.push(([0; 8], 0, 0));
                 continue;
             }
-            let mut name = [0 as ::core::ffi::c_char; 8];
+            let mut name = [0_i8; 8];
             for k in 0..8 {
-                name[k] = file[at + 8 + k] as ::core::ffi::c_char;
+                name[k] = file[at + 8 + k] as i8;
             }
             infos.push((name, le_i32(&file, at), le_i32(&file, at + 4)));
         }
@@ -64,19 +64,19 @@ pub fn W_AddFile(g: &mut GameState, filename: &str) -> bool {
     for (name, pos, size) in infos {
         // strncpy(dst, src, 8): copy up to the NUL, zero pad the rest
         let n = name.iter().position(|&c| c == 0).unwrap_or(8);
-        let mut nm = [0 as ::core::ffi::c_char; 8];
+        let mut nm = [0_i8; 8];
         nm[..n].copy_from_slice(&name[..n]);
         let lo = (pos.max(0) as usize).min(file.len());
         let hi = lo.saturating_add(size.max(0) as usize).min(file.len());
         g.w_wad.lumps.push(Lump { name: nm, file: file_no, position: pos, size, data: file[lo..hi].to_vec() });
     }
-    g.w_wad.numlumps = g.w_wad.lumps.len() as ::core::ffi::c_uint;
+    g.w_wad.numlumps = g.w_wad.lumps.len() as u32;
     g.w_wad.hash = None;
     g.w_wad.addr_index.clear();
     true
 }
 /// strncasecmp(lump_name, name, 8) == 0 for a (possibly unterminated) 8 byte lump name.
-pub fn lumpname_matches(lump: &[::core::ffi::c_char; 8], name: &[u8]) -> bool {
+pub fn lumpname_matches(lump: &[i8; 8], name: &[u8]) -> bool {
     for i in 0..8 {
         let a = (lump[i] as u8).to_ascii_lowercase();
         let b = name.get(i).copied().unwrap_or(0).to_ascii_lowercase();
@@ -89,13 +89,13 @@ pub fn lumpname_matches(lump: &[::core::ffi::c_char; 8], name: &[u8]) -> bool {
     }
     true
 }
-pub fn W_LumpNameHash_str(s: &str) -> ::core::ffi::c_uint {
-    let mut result: ::core::ffi::c_uint = 5381;
+pub fn W_LumpNameHash_str(s: &str) -> u32 {
+    let mut result: u32 = 5381;
     for &c in s.as_bytes().iter().take(8) {
         if c == 0 {
             break;
         }
-        result = result << 5 ^ result ^ c.to_ascii_uppercase() as ::core::ffi::c_uint;
+        result = result << 5 ^ result ^ c.to_ascii_uppercase() as u32;
     }
     result
 }
@@ -111,37 +111,37 @@ pub fn name_key(name: &[u8]) -> [u8; 8] {
     }
     k
 }
-pub fn W_CheckNumForName(g: &mut GameState, name: &str) -> ::core::ffi::c_int {
+pub fn W_CheckNumForName(g: &mut GameState, name: &str) -> i32 {
     let nb = name.as_bytes();
     if let Some(h) = &g.w_wad.hash {
         // the latest lump with this name wins (like the chained hash table of vanilla)
         return match h.get(&name_key(nb)) {
-            Some(&i) => i as ::core::ffi::c_int,
+            Some(&i) => i as i32,
             None => -1,
         };
     }
     for i in (0..g.w_wad.lumps.len()).rev() {
         if lumpname_matches(&g.w_wad.lumps[i].name, nb) {
-            return i as ::core::ffi::c_int;
+            return i as i32;
         }
     }
     -1
 }
-pub fn W_GetNumForName(g: &mut GameState, name: &str) -> ::core::ffi::c_int {
+pub fn W_GetNumForName(g: &mut GameState, name: &str) -> i32 {
     let i = W_CheckNumForName(g, name);
-    if i < 0 as ::core::ffi::c_int {
+    if i < 0 {
         I_Error(g, &::std::format!("W_GetNumForName: {} not found!", name));
     }
     return i;
 }
-pub fn W_LumpLength(g: &mut GameState, lump: ::core::ffi::c_uint) -> ::core::ffi::c_int {
+pub fn W_LumpLength(g: &mut GameState, lump: u32) -> i32 {
     if lump >= g.w_wad.numlumps {
         I_Error(g, &::std::format!("W_LumpLength: {} >= numlumps", lump));
     }
     g.w_wad.lumps[lump as usize].size
 }
 /// The bytes of a lump (shared, immutable).
-pub fn W_LumpData(g: &mut GameState, lump: ::core::ffi::c_uint) -> &[u8] {
+pub fn W_LumpData(g: &mut GameState, lump: u32) -> &[u8] {
     if lump >= g.w_wad.numlumps {
         I_Error(g, &::std::format!("W_LumpData: {} >= numlumps", lump));
     }
@@ -153,11 +153,11 @@ pub fn W_LumpData(g: &mut GameState, lump: ::core::ffi::c_uint) -> &[u8] {
     &g.w_wad.lumps[lump as usize].data
 }
 /// A copy of a lump's bytes (for callers that keep mutating the game state while reading).
-pub fn W_LumpVec(g: &mut GameState, lump: ::core::ffi::c_int) -> Vec<u8> {
-    if lump as ::core::ffi::c_uint >= g.w_wad.numlumps {
+pub fn W_LumpVec(g: &mut GameState, lump: i32) -> Vec<u8> {
+    if lump as u32 >= g.w_wad.numlumps {
         I_Error(g, &::std::format!("W_CacheLumpNum: {} >= numlumps", lump));
     }
-    W_LumpData(g, lump as ::core::ffi::c_uint).to_vec()
+    W_LumpData(g, lump as u32).to_vec()
 }
 pub fn W_LumpVecName(g: &mut GameState, name: &str) -> Vec<u8> {
     let n = W_GetNumForName(g, name);
@@ -172,40 +172,40 @@ impl PatchH {
 pub fn W_Patch(g: &mut GameState, name: &str) -> PatchH {
     PatchH(W_GetNumForName(g, name))
 }
-pub fn W_PatchNum(g: &mut GameState, lumpnum: ::core::ffi::c_int) -> PatchH {
-    if lumpnum as ::core::ffi::c_uint >= g.w_wad.numlumps {
+pub fn W_PatchNum(g: &mut GameState, lumpnum: i32) -> PatchH {
+    if lumpnum as u32 >= g.w_wad.numlumps {
         I_Error(g, &::std::format!("W_CacheLumpNum: {} >= numlumps", lumpnum));
     }
     PatchH(lumpnum)
 }
-fn patch_field(g: &GameState, p: PatchH, at: usize) -> ::core::ffi::c_int {
+fn patch_field(g: &GameState, p: PatchH, at: usize) -> i32 {
     if p.0 < 0 {
         return 0;
     }
     match g.w_wad.lumps.get(p.0 as usize) {
-        Some(l) if l.data.len() >= at + 2 => i16::from_le_bytes([l.data[at], l.data[at + 1]]) as ::core::ffi::c_int,
+        Some(l) if l.data.len() >= at + 2 => i16::from_le_bytes([l.data[at], l.data[at + 1]]) as i32,
         _ => 0,
     }
 }
-pub fn patch_width(g: &GameState, p: PatchH) -> ::core::ffi::c_int { patch_field(g, p, 0) }
-pub fn patch_height(g: &GameState, p: PatchH) -> ::core::ffi::c_int { patch_field(g, p, 2) }
-pub fn patch_leftoffset(g: &GameState, p: PatchH) -> ::core::ffi::c_int { patch_field(g, p, 4) }
-pub fn patch_topoffset(g: &GameState, p: PatchH) -> ::core::ffi::c_int { patch_field(g, p, 6) }
+pub fn patch_width(g: &GameState, p: PatchH) -> i32 { patch_field(g, p, 0) }
+pub fn patch_height(g: &GameState, p: PatchH) -> i32 { patch_field(g, p, 2) }
+pub fn patch_leftoffset(g: &GameState, p: PatchH) -> i32 { patch_field(g, p, 4) }
+pub fn patch_topoffset(g: &GameState, p: PatchH) -> i32 { patch_field(g, p, 6) }
 /// Pointer to the cached lump data (valid until the program exits; the tag is ignored,
 /// lumps are never purged).
-pub fn W_CacheLumpNum(g: &mut GameState, lumpnum: ::core::ffi::c_int, _tag: ::core::ffi::c_int) -> *mut ::core::ffi::c_void {
-    if lumpnum as ::core::ffi::c_uint >= g.w_wad.numlumps {
+pub fn W_CacheLumpNum(g: &mut GameState, lumpnum: i32, _tag: i32) -> *mut ::core::ffi::c_void {
+    if lumpnum as u32 >= g.w_wad.numlumps {
         I_Error(g, &::std::format!("W_CacheLumpNum: {} >= numlumps", lumpnum));
     }
-    W_LumpData(g, lumpnum as ::core::ffi::c_uint);
+    W_LumpData(g, lumpnum as u32);
     g.w_wad.lumps[lumpnum as usize].data.as_mut_ptr() as *mut ::core::ffi::c_void
 }
-pub fn W_CacheLumpName(g: &mut GameState, name: &str, tag: ::core::ffi::c_int) -> *mut ::core::ffi::c_void {
+pub fn W_CacheLumpName(g: &mut GameState, name: &str, tag: i32) -> *mut ::core::ffi::c_void {
     let n = W_GetNumForName(g, name);
     W_CacheLumpNum(g, n, tag)
 }
-pub fn W_ReleaseLumpNum(g: &mut GameState, lumpnum: ::core::ffi::c_int) {
-    if lumpnum as ::core::ffi::c_uint >= g.w_wad.numlumps {
+pub fn W_ReleaseLumpNum(g: &mut GameState, lumpnum: i32) {
+    if lumpnum as u32 >= g.w_wad.numlumps {
         I_Error(g, &::std::format!("W_ReleaseLumpNum: {} >= numlumps", lumpnum));
     }
 }
@@ -224,7 +224,7 @@ pub fn W_GenerateHashTable(g: &mut GameState) {
 pub fn W_CheckCorrectIWAD(g: &mut GameState, mission: GameMission_t) {
     for i in 0..g.w_wad.unique_lumps.len() {
         let u = g.w_wad.unique_lumps[i];
-        if mission as ::core::ffi::c_uint != u.mission as ::core::ffi::c_uint {
+        if mission != u.mission {
             let lumpnum = W_CheckNumForName(g, u.lumpname);
             if lumpnum >= 0 {
                 let msg = ::std::format!("\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.", D_SuggestGameName(u.mission, indetermined), PROGRAM_PREFIX, D_GameMissionString(mission), PROGRAM_PREFIX, D_GameMissionString(u.mission));
@@ -235,7 +235,7 @@ pub fn W_CheckCorrectIWAD(g: &mut GameState, mission: GameMission_t) {
 }
 
 pub struct Lump {
-    pub name: [::core::ffi::c_char; 8],
+    pub name: [i8; 8],
     pub file: u32,
     pub position: i32,
     pub size: i32,
@@ -257,7 +257,7 @@ pub fn W_LumpOfAddr(g: &mut GameState, p: usize) -> Option<usize> {
 }
 pub struct WWadState {
     pub addr_index: Vec<(usize, usize)>,
-    pub numlumps: ::core::ffi::c_uint,
+    pub numlumps: u32,
     pub numfiles: u32,
     pub lumps: Vec<Lump>,
     pub hash: Option<::std::collections::HashMap<[u8; 8], usize>>,

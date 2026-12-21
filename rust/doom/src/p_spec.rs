@@ -84,10 +84,10 @@ use crate::src::game::{GameState};
 #[repr(C)]
 pub struct anim_t {
     pub istexture: boolean,
-    pub picnum: ::core::ffi::c_int,
-    pub basepic: ::core::ffi::c_int,
-    pub numpics: ::core::ffi::c_int,
-    pub speed: ::core::ffi::c_int,
+    pub picnum: i32,
+    pub basepic: i32,
+    pub numpics: i32,
+    pub speed: i32,
 }
 /// NUL-terminated byte name -> String.
 fn name_u8(n: &[u8]) -> String {
@@ -126,32 +126,32 @@ pub fn P_InitPicAnims(g: &mut GameState) {
     }
 }
 pub fn getSide(g: &mut GameState,
-    currentSector: ::core::ffi::c_int,
-    line: ::core::ffi::c_int,
-    side: ::core::ffi::c_int,
+    currentSector: i32,
+    line: i32,
+    side: i32,
 ) -> SideRef {
     let l = g.p_setup.sector_lines[currentSector as usize][line as usize].get(&g.p_setup).sidenum[side as usize];
     SideRef(l as i64)
 }
 pub fn getSector(g: &mut GameState,
-    currentSector: ::core::ffi::c_int,
-    line: ::core::ffi::c_int,
-    side: ::core::ffi::c_int,
+    currentSector: i32,
+    line: i32,
+    side: i32,
 ) -> SectorRef {
     let l = g.p_setup.sector_lines[currentSector as usize][line as usize].get(&g.p_setup).sidenum[side as usize];
     g.p_setup.sides[l as usize].sector
 }
 pub fn twoSided(g: &mut GameState,
-    sector: ::core::ffi::c_int,
-    line: ::core::ffi::c_int,
-) -> ::core::ffi::c_int {
-    g.p_setup.sector_lines[sector as usize][line as usize].get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED
+    sector: i32,
+    line: i32,
+) -> i32 {
+    g.p_setup.sector_lines[sector as usize][line as usize].get(&g.p_setup).flags as i32 & ML_TWOSIDED
 }
 pub fn getNextSector(g: &mut GameState,
     line: LineRef,
     sec: SectorRef,
 ) -> SectorRef {
-    if line.get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED == 0 {
+    if line.get(&g.p_setup).flags as i32 & ML_TWOSIDED == 0 {
         return SectorRef::NONE;
     }
     if line.get(&g.p_setup).frontsector == sec {
@@ -160,11 +160,11 @@ pub fn getNextSector(g: &mut GameState,
     return line.get(&g.p_setup).frontsector;
 }
 pub fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
-    let mut i: ::core::ffi::c_int = 0;
+    let mut i: i32 = 0;
     let mut check: LineRef = LineRef::NONE;
     let mut other: SectorRef = SectorRef::NONE;
     let mut floor: fixed_t = sec.get(&g.p_setup).floorheight;
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
@@ -178,11 +178,11 @@ pub fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_
     return floor;
 }
 pub fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
-    let mut i: ::core::ffi::c_int = 0;
+    let mut i: i32 = 0;
     let mut check: LineRef = LineRef::NONE;
     let mut other: SectorRef = SectorRef::NONE;
     let mut floor: fixed_t = -(500 as fixed_t) * FRACUNIT;
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
@@ -197,25 +197,25 @@ pub fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed
 }
 pub fn P_FindNextHighestFloor(g: &mut GameState, 
     sec: SectorRef,
-    currentheight: ::core::ffi::c_int,
+    currentheight: i32,
 ) -> fixed_t {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut h: ::core::ffi::c_int = 0;
-    let mut min: ::core::ffi::c_int = 0;
+    let mut i: i32 = 0;
+    let mut h: i32 = 0;
+    let mut min: i32 = 0;
     let mut check: LineRef = LineRef::NONE;
     let mut other: SectorRef = SectorRef::NONE;
     let mut height: fixed_t = currentheight as fixed_t;
     let mut heightlist: [fixed_t; 22] = [0; 22];
-    i = 0 as ::core::ffi::c_int;
-    h = 0 as ::core::ffi::c_int;
+    i = 0;
+    h = 0;
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
         if !other.is_none() {
             if other.get(&g.p_setup).floorheight > height {
-                if h == MAX_ADJOINING_SECTORS + 1 as ::core::ffi::c_int {
+                if h == MAX_ADJOINING_SECTORS + 1 {
                     height = other.get(&g.p_setup).floorheight;
-                } else if h == MAX_ADJOINING_SECTORS + 2 as ::core::ffi::c_int {
+                } else if h == MAX_ADJOINING_SECTORS + 2 {
                     I_Error(g, &::std::format!("Sector with more than 22 adjoining sectors. Vanilla will crash here"));
                 }
                 let fresh1 = h;
@@ -228,22 +228,22 @@ pub fn P_FindNextHighestFloor(g: &mut GameState,
     if h == 0 {
         return currentheight as fixed_t;
     }
-    min = heightlist[0 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
-    i = 1 as ::core::ffi::c_int;
+    min = heightlist[0 as usize];
+    i = 1;
     while i < h {
         if heightlist[i as usize] < min {
-            min = heightlist[i as usize] as ::core::ffi::c_int;
+            min = heightlist[i as usize];
         }
         i += 1;
     }
     return min as fixed_t;
 }
 pub fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
-    let mut i: ::core::ffi::c_int = 0;
+    let mut i: i32 = 0;
     let mut check: LineRef = LineRef::NONE;
     let mut other: SectorRef = SectorRef::NONE;
     let mut height: fixed_t = INT_MAX;
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
@@ -257,11 +257,11 @@ pub fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixe
     return height;
 }
 pub fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
-    let mut i: ::core::ffi::c_int = 0;
+    let mut i: i32 = 0;
     let mut check: LineRef = LineRef::NONE;
     let mut other: SectorRef = SectorRef::NONE;
     let mut height: fixed_t = 0 as fixed_t;
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
@@ -276,36 +276,36 @@ pub fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fix
 }
 pub fn P_FindSectorFromLineTag(g: &mut GameState, 
     line: LineRef,
-    start: ::core::ffi::c_int,
-) -> ::core::ffi::c_int {
-    let mut i: ::core::ffi::c_int = 0;
-    i = start + 1 as ::core::ffi::c_int;
+    start: i32,
+) -> i32 {
+    let mut i: i32 = 0;
+    i = start + 1;
     while i < g.p_setup.numsectors {
-        if g.p_setup.sectors[(i) as usize].tag as ::core::ffi::c_int
-            == line.get(&g.p_setup).tag as ::core::ffi::c_int
+        if g.p_setup.sectors[(i) as usize].tag as i32
+            == line.get(&g.p_setup).tag as i32
         {
             return i;
         }
         i += 1;
     }
-    return -(1 as ::core::ffi::c_int);
+    return -1;
 }
 pub fn P_FindMinSurroundingLight(g: &mut GameState,
     sector: SectorRef,
-    max: ::core::ffi::c_int,
-) -> ::core::ffi::c_int {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut min: ::core::ffi::c_int = 0;
+    max: i32,
+) -> i32 {
+    let mut i: i32 = 0;
+    let mut min: i32 = 0;
     let mut line: LineRef = LineRef::NONE;
     let mut check: SectorRef = SectorRef::NONE;
     min = max;
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < sector.get(&g.p_setup).linecount {
         line = sector.line(&g.p_setup, (i) as usize);
         check = getNextSector(g, line, sector);
         if !check.is_none() {
-            if (check.get(&g.p_setup).lightlevel as ::core::ffi::c_int) < min {
-                min = check.get(&g.p_setup).lightlevel as ::core::ffi::c_int;
+            if (check.get(&g.p_setup).lightlevel as i32) < min {
+                min = check.get(&g.p_setup).lightlevel as i32;
             }
         }
         i += 1;
@@ -313,22 +313,22 @@ pub fn P_FindMinSurroundingLight(g: &mut GameState,
     return min;
 }
 pub fn P_CrossSpecialLine(g: &mut GameState, 
-    linenum: ::core::ffi::c_int,
-    side: ::core::ffi::c_int,
+    linenum: i32,
+    side: i32,
     thing: MobjRef,
 ) {
     let mut line: LineRef = LineRef::NONE;
-    let mut ok: ::core::ffi::c_int = 0;
+    let mut ok: i32 = 0;
     line = LineRef(linenum as i64);
     if g.p_tick.mobj(thing).player.is_none() {
-        match g.p_tick.mobj(thing).type_0 as ::core::ffi::c_uint {
+        match g.p_tick.mobj(thing).type_0 {
             33 | 34 | 35 | 31 | 32 | 16 => return,
             _ => {}
         }
-        ok = 0 as ::core::ffi::c_int;
-        match line.get(&g.p_setup).special as ::core::ffi::c_int {
+        ok = 0;
+        match line.get(&g.p_setup).special as i32 {
             39 | 97 | 125 | 126 | 4 | 10 | 88 => {
-                ok = 1 as ::core::ffi::c_int;
+                ok = 1;
             }
             _ => {}
         }
@@ -336,150 +336,150 @@ pub fn P_CrossSpecialLine(g: &mut GameState,
             return;
         }
     }
-    match line.get(&g.p_setup).special as ::core::ffi::c_int {
+    match line.get(&g.p_setup).special as i32 {
         2 => {
             EV_DoDoor(g, line, vld_open);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         3 => {
             EV_DoDoor(g, line, vld_close);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         4 => {
             EV_DoDoor(g, line, vld_normal);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         5 => {
             EV_DoFloor(g, line, raiseFloor);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         6 => {
             EV_DoCeiling(g, line, fastCrushAndRaise);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         8 => {
             EV_BuildStairs(g, line, build8);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         10 => {
-            EV_DoPlat(g, line, downWaitUpStay, 0 as ::core::ffi::c_int);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            EV_DoPlat(g, line, downWaitUpStay, 0);
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         12 => {
-            EV_LightTurnOn(g, line, 0 as ::core::ffi::c_int);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            EV_LightTurnOn(g, line, 0);
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         13 => {
-            EV_LightTurnOn(g, line, 255 as ::core::ffi::c_int);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            EV_LightTurnOn(g, line, 255);
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         16 => {
             EV_DoDoor(g, line, vld_close30ThenOpen);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         17 => {
             EV_StartLightStrobing(g, line);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         19 => {
             EV_DoFloor(g, line, lowerFloor);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         22 => {
-            EV_DoPlat(g, line, raiseToNearestAndChange, 0 as ::core::ffi::c_int);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            EV_DoPlat(g, line, raiseToNearestAndChange, 0);
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         25 => {
             EV_DoCeiling(g, line, crushAndRaise);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         30 => {
             EV_DoFloor(g, line, raiseToTexture);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         35 => {
-            EV_LightTurnOn(g, line, 35 as ::core::ffi::c_int);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            EV_LightTurnOn(g, line, 35);
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         36 => {
             EV_DoFloor(g, line, turboLower);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         37 => {
             EV_DoFloor(g, line, lowerAndChange);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         38 => {
             EV_DoFloor(g, line, lowerFloorToLowest);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         39 => {
             EV_Teleport(g, line, side, thing);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         40 => {
             EV_DoCeiling(g, line, raiseToHighest);
             EV_DoFloor(g, line, lowerFloorToLowest);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         44 => {
             EV_DoCeiling(g, line, lowerAndCrush);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         52 => {
             G_ExitLevel(g);
         }
         53 => {
-            EV_DoPlat(g, line, perpetualRaise, 0 as ::core::ffi::c_int);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            EV_DoPlat(g, line, perpetualRaise, 0);
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         54 => {
             EV_StopPlat(g, line);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         56 => {
             EV_DoFloor(g, line, raiseFloorCrush);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         57 => {
             EV_CeilingCrushStop(g, line);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         58 => {
             EV_DoFloor(g, line, raiseFloor24);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         59 => {
             EV_DoFloor(g, line, raiseFloor24AndChange);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         104 => {
             EV_TurnTagLightsOff(g, line);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         108 => {
             EV_DoDoor(g, line, vld_blazeRaise);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         109 => {
             EV_DoDoor(g, line, vld_blazeOpen);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         100 => {
             EV_BuildStairs(g, line, turbo16);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         110 => {
             EV_DoDoor(g, line, vld_blazeClose);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         119 => {
             EV_DoFloor(g, line, raiseFloorToNearest);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         121 => {
-            EV_DoPlat(g, line, blazeDWUS, 0 as ::core::ffi::c_int);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            EV_DoPlat(g, line, blazeDWUS, 0);
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         124 => {
             G_SecretExitLevel(g);
@@ -487,16 +487,16 @@ pub fn P_CrossSpecialLine(g: &mut GameState,
         125 => {
             if g.p_tick.mobj(thing).player.is_none() {
                 EV_Teleport(g, line, side, thing);
-                line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+                line.get_mut(&mut g.p_setup).special = 0_i16;
             }
         }
         130 => {
             EV_DoFloor(g, line, raiseFloorTurbo);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         141 => {
             EV_DoCeiling(g, line, silentCrushAndRaise);
-            line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            line.get_mut(&mut g.p_setup).special = 0_i16;
         }
         72 => {
             EV_DoCeiling(g, line, lowerAndCrush);
@@ -517,13 +517,13 @@ pub fn P_CrossSpecialLine(g: &mut GameState,
             EV_DoCeiling(g, line, fastCrushAndRaise);
         }
         79 => {
-            EV_LightTurnOn(g, line, 35 as ::core::ffi::c_int);
+            EV_LightTurnOn(g, line, 35);
         }
         80 => {
-            EV_LightTurnOn(g, line, 0 as ::core::ffi::c_int);
+            EV_LightTurnOn(g, line, 0);
         }
         81 => {
-            EV_LightTurnOn(g, line, 255 as ::core::ffi::c_int);
+            EV_LightTurnOn(g, line, 255);
         }
         82 => {
             EV_DoFloor(g, line, lowerFloorToLowest);
@@ -538,10 +538,10 @@ pub fn P_CrossSpecialLine(g: &mut GameState,
             EV_DoDoor(g, line, vld_open);
         }
         87 => {
-            EV_DoPlat(g, line, perpetualRaise, 0 as ::core::ffi::c_int);
+            EV_DoPlat(g, line, perpetualRaise, 0);
         }
         88 => {
-            EV_DoPlat(g, line, downWaitUpStay, 0 as ::core::ffi::c_int);
+            EV_DoPlat(g, line, downWaitUpStay, 0);
         }
         89 => {
             EV_StopPlat(g, line);
@@ -562,7 +562,7 @@ pub fn P_CrossSpecialLine(g: &mut GameState,
             EV_DoFloor(g, line, raiseFloorCrush);
         }
         95 => {
-            EV_DoPlat(g, line, raiseToNearestAndChange, 0 as ::core::ffi::c_int);
+            EV_DoPlat(g, line, raiseToNearestAndChange, 0);
         }
         96 => {
             EV_DoFloor(g, line, raiseToTexture);
@@ -583,7 +583,7 @@ pub fn P_CrossSpecialLine(g: &mut GameState,
             EV_DoDoor(g, line, vld_blazeClose);
         }
         120 => {
-            EV_DoPlat(g, line, blazeDWUS, 0 as ::core::ffi::c_int);
+            EV_DoPlat(g, line, blazeDWUS, 0);
         }
         126 => {
             if g.p_tick.mobj(thing).player.is_none() {
@@ -600,12 +600,12 @@ pub fn P_CrossSpecialLine(g: &mut GameState,
     };
 }
 pub fn P_ShootSpecialLine(g: &mut GameState, thing: MobjRef, line: LineRef) {
-    let mut ok: ::core::ffi::c_int = 0;
+    let mut ok: i32 = 0;
     if g.p_tick.mobj(thing).player.is_none() {
-        ok = 0 as ::core::ffi::c_int;
-        match line.get(&g.p_setup).special as ::core::ffi::c_int {
+        ok = 0;
+        match line.get(&g.p_setup).special as i32 {
             46 => {
-                ok = 1 as ::core::ffi::c_int;
+                ok = 1;
             }
             _ => {}
         }
@@ -613,18 +613,18 @@ pub fn P_ShootSpecialLine(g: &mut GameState, thing: MobjRef, line: LineRef) {
             return;
         }
     }
-    match line.get(&g.p_setup).special as ::core::ffi::c_int {
+    match line.get(&g.p_setup).special as i32 {
         24 => {
             EV_DoFloor(g, line, raiseFloor);
-            P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
+            P_ChangeSwitchTexture(g, line, 0);
         }
         46 => {
             EV_DoDoor(g, line, vld_open);
-            P_ChangeSwitchTexture(g, line, 1 as ::core::ffi::c_int);
+            P_ChangeSwitchTexture(g, line, 1);
         }
         47 => {
-            EV_DoPlat(g, line, raiseToNearestAndChange, 0 as ::core::ffi::c_int);
-            P_ChangeSwitchTexture(g, line, 0 as ::core::ffi::c_int);
+            EV_DoPlat(g, line, raiseToNearestAndChange, 0);
+            P_ChangeSwitchTexture(g, line, 0);
         }
         _ => {}
     };
@@ -635,71 +635,71 @@ pub fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
     if g.p_tick.mobj(player.get(&g.g_game).mo).z != sector.get(&g.p_setup).floorheight {
         return;
     }
-    match sector.get(&g.p_setup).special as ::core::ffi::c_int {
+    match sector.get(&g.p_setup).special as i32 {
         5 => {
-            if player.get(&g.g_game).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0 {
-                if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
+            if player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] == 0 {
+                if g.p_tick.leveltime & 0x1f_i32 == 0 {
                     P_DamageMobj(g, 
                         player.get(&g.g_game).mo,
                         MobjRef::NONE,
                         MobjRef::NONE,
-                        10 as ::core::ffi::c_int,
+                        10,
                     );
                 }
             }
         }
         7 => {
-            if player.get(&g.g_game).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0 {
-                if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
+            if player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] == 0 {
+                if g.p_tick.leveltime & 0x1f_i32 == 0 {
                     P_DamageMobj(g, 
                         player.get(&g.g_game).mo,
                         MobjRef::NONE,
                         MobjRef::NONE,
-                        5 as ::core::ffi::c_int,
+                        5,
                     );
                 }
             }
         }
         16 | 4 => {
-            if player.get(&g.g_game).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0
-                || P_Random(g) < 5 as ::core::ffi::c_int
+            if player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] == 0
+                || P_Random(g) < 5
             {
-                if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
+                if g.p_tick.leveltime & 0x1f_i32 == 0 {
                     P_DamageMobj(g, 
                         player.get(&g.g_game).mo,
                         MobjRef::NONE,
                         MobjRef::NONE,
-                        20 as ::core::ffi::c_int,
+                        20,
                     );
                 }
             }
         }
         9 => {
             player.get_mut(&mut g.g_game).secretcount += 1;
-            sector.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+            sector.get_mut(&mut g.p_setup).special = 0_i16;
         }
         11 => {
-            player.get_mut(&mut g.g_game).cheats &= !(CF_GODMODE as ::core::ffi::c_int);
-            if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
+            player.get_mut(&mut g.g_game).cheats &= !(CF_GODMODE as i32);
+            if g.p_tick.leveltime & 0x1f_i32 == 0 {
                 P_DamageMobj(g, 
                     player.get(&g.g_game).mo,
                     MobjRef::NONE,
                     MobjRef::NONE,
-                    20 as ::core::ffi::c_int,
+                    20,
                 );
             }
-            if player.get(&g.g_game).health <= 10 as ::core::ffi::c_int {
+            if player.get(&g.g_game).health <= 10 {
                 G_ExitLevel(g);
             }
         }
         _ => {
-            I_Error(g, &::std::format!("P_PlayerInSpecialSector: unknown special {}", sector.get(&g.p_setup).special as ::core::ffi::c_int));
+            I_Error(g, &::std::format!("P_PlayerInSpecialSector: unknown special {}", sector.get(&g.p_setup).special as i32));
         }
     };
 }
 pub fn P_UpdateSpecials(g: &mut GameState) {
-    let mut pic: ::core::ffi::c_int = 0;
-    let mut i: ::core::ffi::c_int = 0;
+    let mut pic: i32 = 0;
+    let mut i: i32 = 0;
     let mut line: LineRef = LineRef::NONE;
     if g.p_spec.levelTimer == true_0 as boolean {
         g.p_spec.levelTimeCount -= 1;
@@ -720,10 +720,10 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
             i += 1;
         }
     }
-    i = 0 as ::core::ffi::c_int;
-    while i < g.p_spec.numlinespecials as ::core::ffi::c_int {
+    i = 0;
+    while i < g.p_spec.numlinespecials as i32 {
         line = g.p_spec.linespeciallist[i as usize];
-        match line.get(&g.p_setup).special as ::core::ffi::c_int {
+        match line.get(&g.p_setup).special as i32 {
             48 => {
                 { let __s = line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].textureoffset += FRACUNIT; }
             }
@@ -731,76 +731,76 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
         }
         i += 1;
     }
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < MAXBUTTONS {
         if g.p_switch.buttonlist[i as usize].btimer != 0 {
             g.p_switch.buttonlist[i as usize].btimer -= 1;
             if g.p_switch.buttonlist[i as usize].btimer == 0 {
-                match g.p_switch.buttonlist[i as usize].where_0 as ::core::ffi::c_uint {
+                match g.p_switch.buttonlist[i as usize].where_0 {
                     0 => {
-                        { let __s = g.p_switch.buttonlist[i as usize].line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].toptexture = g.p_switch.buttonlist[i as usize].btexture as ::core::ffi::c_short; }
+                        { let __s = g.p_switch.buttonlist[i as usize].line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].toptexture = g.p_switch.buttonlist[i as usize].btexture as i16; }
                     }
                     1 => {
-                        { let __s = g.p_switch.buttonlist[i as usize].line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].midtexture = g.p_switch.buttonlist[i as usize].btexture as ::core::ffi::c_short; }
+                        { let __s = g.p_switch.buttonlist[i as usize].line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].midtexture = g.p_switch.buttonlist[i as usize].btexture as i16; }
                     }
                     2 => {
-                        { let __s = g.p_switch.buttonlist[i as usize].line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].bottomtexture = g.p_switch.buttonlist[i as usize].btexture as ::core::ffi::c_short; }
+                        { let __s = g.p_switch.buttonlist[i as usize].line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].bottomtexture = g.p_switch.buttonlist[i as usize].btexture as i16; }
                     }
                     _ => {}
                 }
-                { let __a0 = g.p_switch.buttonlist[i as usize].soundorg; S_StartSound(g, __a0, sfx_swtchn as ::core::ffi::c_int); };
+                { let __a0 = g.p_switch.buttonlist[i as usize].soundorg; S_StartSound(g, __a0, sfx_swtchn as i32); };
                 g.p_switch.buttonlist[i as usize] = button_t { line: LineRef::NONE, where_0: 0, btexture: 0, btimer: 0, soundorg: SoundOrigin::None };
             }
         }
         i += 1;
     }
 }
-fn DonutOverrun(g: &mut GameState, _line: LineRef, _pillar_sector: SectorRef) -> (fixed_t, ::core::ffi::c_short) {
+fn DonutOverrun(g: &mut GameState, _line: LineRef, _pillar_sector: SectorRef) -> (fixed_t, i16) {
     if g.p_spec.first != 0 {
-        let mut p: ::core::ffi::c_int = 0;
-        g.p_spec.first = 0 as ::core::ffi::c_int;
+        let mut p: i32 = 0;
+        g.p_spec.first = 0;
         g.p_spec.tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
         g.p_spec.tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
-        p = M_CheckParmWithArgs(g, "-donut", 2 as ::core::ffi::c_int);
-        if p > 0 as ::core::ffi::c_int {
-            M_StrToInt(&g.m_argv.args[(p + 1 as ::core::ffi::c_int) as usize], &mut g.p_spec.tmp_s3_floorheight);
-            M_StrToInt(&g.m_argv.args[(p + 2 as ::core::ffi::c_int) as usize], &mut g.p_spec.tmp_s3_floorpic);
+        p = M_CheckParmWithArgs(g, "-donut", 2);
+        if p > 0 {
+            M_StrToInt(&g.m_argv.args[(p + 1) as usize], &mut g.p_spec.tmp_s3_floorheight);
+            M_StrToInt(&g.m_argv.args[(p + 2) as usize], &mut g.p_spec.tmp_s3_floorpic);
             if g.p_spec.tmp_s3_floorpic >= g.r_data.numflats {
                 ::std::eprint!("DonutOverrun: The second parameter for \"-donut\" switch should be greater than 0 and less than number of flats ({}). Using default value ({}) instead. \n", g.r_data.numflats, DONUT_FLOORPIC_DEFAULT);
                 g.p_spec.tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
             }
         }
     }
-    (g.p_spec.tmp_s3_floorheight, g.p_spec.tmp_s3_floorpic as ::core::ffi::c_short)
+    (g.p_spec.tmp_s3_floorheight, g.p_spec.tmp_s3_floorpic as i16)
 }
-pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> ::core::ffi::c_int {
+pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
     let mut s1: SectorRef = SectorRef::NONE;
     let mut s2: SectorRef = SectorRef::NONE;
     let mut s3: SectorRef = SectorRef::NONE;
-    let mut secnum: ::core::ffi::c_int = 0;
-    let mut rtn: ::core::ffi::c_int = 0;
-    let mut i: ::core::ffi::c_int = 0;
+    let mut secnum: i32 = 0;
+    let mut rtn: i32 = 0;
+    let mut i: i32 = 0;
     let mut floor: SpecialRef = SpecialRef::NONE;
     let mut s3_floorheight: fixed_t = 0;
-    let mut s3_floorpic: ::core::ffi::c_short = 0;
-    secnum = -(1 as ::core::ffi::c_int);
-    rtn = 0 as ::core::ffi::c_int;
+    let mut s3_floorpic: i16 = 0;
+    secnum = -1;
+    rtn = 0;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
-        if !(secnum >= 0 as ::core::ffi::c_int) {
+        if !(secnum >= 0) {
             break;
         }
         s1 = SectorRef(secnum as i64);
         if !s1.get(&g.p_setup).specialdata.is_none() {
             continue;
         }
-        rtn = 1 as ::core::ffi::c_int;
+        rtn = 1;
         s2 = getNextSector(g, s1.line(&g.p_setup, 0), s1);
         if s2.is_none() {
             ::std::eprint!("EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. \n");
             break;
         } else {
-            i = 0 as ::core::ffi::c_int;
+            i = 0;
             while i < s2.get(&g.p_setup).linecount {
                 s3 = s2.line(&g.p_setup, (i) as usize).get(&g.p_setup).backsector;
                 if s3 == s1 {
@@ -813,23 +813,23 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> ::core::ffi::c_int {
                         s3_floorheight = s3.get(&g.p_setup).floorheight;
                         s3_floorpic = s3.get(&g.p_setup).floorpic;
                     }
-                    floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
+                    floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as i32);
                     s2.get_mut(&mut g.p_setup).specialdata = floor;
                     g.p_tick.floor_mut(floor).type_0 = donutRaise;
                     g.p_tick.floor_mut(floor).crush = false_0 as boolean;
-                    g.p_tick.floor_mut(floor).direction = 1 as ::core::ffi::c_int;
+                    g.p_tick.floor_mut(floor).direction = 1;
                     g.p_tick.floor_mut(floor).sector = s2;
-                    g.p_tick.floor_mut(floor).speed = (FLOORSPEED / 2 as ::core::ffi::c_int) as fixed_t;
+                    g.p_tick.floor_mut(floor).speed = (FLOORSPEED / 2) as fixed_t;
                     g.p_tick.floor_mut(floor).texture = s3_floorpic;
-                    g.p_tick.floor_mut(floor).newspecial = 0 as ::core::ffi::c_int;
+                    g.p_tick.floor_mut(floor).newspecial = 0;
                     g.p_tick.floor_mut(floor).floordestheight = s3_floorheight;
-                    floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
+                    floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as i32);
                     s1.get_mut(&mut g.p_setup).specialdata = floor;
                     g.p_tick.floor_mut(floor).type_0 = lowerFloor;
                     g.p_tick.floor_mut(floor).crush = false_0 as boolean;
-                    g.p_tick.floor_mut(floor).direction = -(1 as ::core::ffi::c_int);
+                    g.p_tick.floor_mut(floor).direction = -1;
                     g.p_tick.floor_mut(floor).sector = s1;
-                    g.p_tick.floor_mut(floor).speed = (FLOORSPEED / 2 as ::core::ffi::c_int) as fixed_t;
+                    g.p_tick.floor_mut(floor).speed = (FLOORSPEED / 2) as fixed_t;
                     g.p_tick.floor_mut(floor).floordestheight = s3_floorheight;
                     break;
                 }
@@ -840,30 +840,30 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> ::core::ffi::c_int {
 }
 pub fn P_SpawnSpecials(g: &mut GameState) {
     let mut sector: SectorRef = SectorRef::NONE;
-    let mut i: ::core::ffi::c_int = 0;
-    if g.g_game.timelimit > 0 as ::core::ffi::c_int && g.g_game.deathmatch != 0 {
+    let mut i: i32 = 0;
+    if g.g_game.timelimit > 0 && g.g_game.deathmatch != 0 {
         g.p_spec.levelTimer = true_0 as boolean;
-        g.p_spec.levelTimeCount = g.g_game.timelimit * 60 as ::core::ffi::c_int * TICRATE;
+        g.p_spec.levelTimeCount = g.g_game.timelimit * 60 * TICRATE;
     } else {
         g.p_spec.levelTimer = false_0 as boolean;
     }
     sector = SectorRef(0);
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < g.p_setup.numsectors {
         if !(sector.get(&g.p_setup).special == 0) {
-            match sector.get(&g.p_setup).special as ::core::ffi::c_int {
+            match sector.get(&g.p_setup).special as i32 {
                 1 => {
                     P_SpawnLightFlash(g, sector);
                 }
                 2 => {
-                    P_SpawnStrobeFlash(g, sector, FASTDARK, 0 as ::core::ffi::c_int);
+                    P_SpawnStrobeFlash(g, sector, FASTDARK, 0);
                 }
                 3 => {
-                    P_SpawnStrobeFlash(g, sector, SLOWDARK, 0 as ::core::ffi::c_int);
+                    P_SpawnStrobeFlash(g, sector, SLOWDARK, 0);
                 }
                 4 => {
-                    P_SpawnStrobeFlash(g, sector, FASTDARK, 0 as ::core::ffi::c_int);
-                    sector.get_mut(&mut g.p_setup).special = 4 as ::core::ffi::c_short;
+                    P_SpawnStrobeFlash(g, sector, FASTDARK, 0);
+                    sector.get_mut(&mut g.p_setup).special = 4_i16;
                 }
                 8 => {
                     P_SpawnGlowingLight(g, sector);
@@ -875,10 +875,10 @@ pub fn P_SpawnSpecials(g: &mut GameState) {
                     P_SpawnDoorCloseIn30(g, sector);
                 }
                 12 => {
-                    P_SpawnStrobeFlash(g, sector, SLOWDARK, 1 as ::core::ffi::c_int);
+                    P_SpawnStrobeFlash(g, sector, SLOWDARK, 1);
                 }
                 13 => {
-                    P_SpawnStrobeFlash(g, sector, FASTDARK, 1 as ::core::ffi::c_int);
+                    P_SpawnStrobeFlash(g, sector, FASTDARK, 1);
                 }
                 14 => {
                     P_SpawnDoorRaiseIn5Mins(g, sector, i);
@@ -892,12 +892,12 @@ pub fn P_SpawnSpecials(g: &mut GameState) {
         i += 1;
         sector = SectorRef(sector.0 + 1);
     }
-    g.p_spec.numlinespecials = 0 as ::core::ffi::c_short;
-    i = 0 as ::core::ffi::c_int;
+    g.p_spec.numlinespecials = 0_i16;
+    i = 0;
     while i < g.p_setup.numlines {
-        match g.p_setup.lines[(i) as usize].special as ::core::ffi::c_int {
+        match g.p_setup.lines[(i) as usize].special as i32 {
             48 => {
-                if g.p_spec.numlinespecials as ::core::ffi::c_int >= MAXLINEANIMS {
+                if g.p_spec.numlinespecials as i32 >= MAXLINEANIMS {
                     I_Error(g, &::std::format!("Too many scrolling wall linedefs! (Vanilla limit is 64)"));
                 }
                 g.p_spec.linespeciallist[g.p_spec.numlinespecials as usize] = LineRef(i as i64);
@@ -907,17 +907,17 @@ pub fn P_SpawnSpecials(g: &mut GameState) {
         }
         i += 1;
     }
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < MAXCEILINGS {
         g.p_ceilng.activeceilings[i as usize] = SpecialRef::NONE;
         i += 1;
     }
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < MAXPLATS {
         g.p_plats.activeplats[i as usize] = SpecialRef::NONE;
         i += 1;
     }
-    i = 0 as ::core::ffi::c_int;
+    i = 0;
     while i < MAXBUTTONS {
         g.p_switch.buttonlist[i as usize] = button_t { line: LineRef::NONE, where_0: 0, btexture: 0, btimer: 0, soundorg: SoundOrigin::None };
         i += 1;
@@ -925,14 +925,14 @@ pub fn P_SpawnSpecials(g: &mut GameState) {
 }
 
 pub struct PSpecState {
-    pub tmp_s3_floorpic: ::core::ffi::c_int,
-    pub tmp_s3_floorheight: ::core::ffi::c_int,
-    pub first: ::core::ffi::c_int,
+    pub tmp_s3_floorpic: i32,
+    pub tmp_s3_floorheight: i32,
+    pub first: i32,
     pub animdefs: [animdef_t; 23],
     pub anims: Vec<anim_t>,
     pub levelTimer: boolean,
-    pub levelTimeCount: ::core::ffi::c_int,
-    pub numlinespecials: ::core::ffi::c_short,
+    pub levelTimeCount: i32,
+    pub numlinespecials: i16,
     pub linespeciallist: [LineRef; 64],
 }
 impl PSpecState {
@@ -940,146 +940,146 @@ impl PSpecState {
         Self {
             tmp_s3_floorpic: 0,
             tmp_s3_floorheight: 0,
-            first: 1 as ::core::ffi::c_int,
+            first: 1,
             animdefs: {
     [
         animdef_t {
             istexture: false_0,
             endname: *b"NUKAGE3\0\0",
             startname: *b"NUKAGE1\0\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: false_0,
             endname: *b"FWATER4\0\0",
             startname: *b"FWATER1\0\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: false_0,
             endname: *b"SWATER4\0\0",
             startname: *b"SWATER1\0\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: false_0,
             endname: *b"LAVA4\0\0\0\0",
             startname: *b"LAVA1\0\0\0\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: false_0,
             endname: *b"BLOOD3\0\0\0",
             startname: *b"BLOOD1\0\0\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: false_0,
             endname: *b"RROCK08\0\0",
             startname: *b"RROCK05\0\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: false_0,
             endname: *b"SLIME04\0\0",
             startname: *b"SLIME01\0\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: false_0,
             endname: *b"SLIME08\0\0",
             startname: *b"SLIME05\0\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: false_0,
             endname: *b"SLIME12\0\0",
             startname: *b"SLIME09\0\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: true_0,
             endname: *b"BLODGR4\0\0",
             startname: *b"BLODGR1\0\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: true_0,
             endname: *b"SLADRIP3\0",
             startname: *b"SLADRIP1\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: true_0,
             endname: *b"BLODRIP4\0",
             startname: *b"BLODRIP1\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: true_0,
             endname: *b"FIREWALL\0",
             startname: *b"FIREWALA\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: true_0,
             endname: *b"GSTFONT3\0",
             startname: *b"GSTFONT1\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: true_0,
             endname: *b"FIRELAVA\0",
             startname: *b"FIRELAV3\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: true_0,
             endname: *b"FIREMAG3\0",
             startname: *b"FIREMAG1\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: true_0,
             endname: *b"FIREBLU2\0",
             startname: *b"FIREBLU1\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: true_0,
             endname: *b"ROCKRED3\0",
             startname: *b"ROCKRED1\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: true_0,
             endname: *b"BFALL4\0\0\0",
             startname: *b"BFALL1\0\0\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: true_0,
             endname: *b"SFALL4\0\0\0",
             startname: *b"SFALL1\0\0\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: true_0,
             endname: *b"WFALL4\0\0\0",
             startname: *b"WFALL1\0\0\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
             istexture: true_0,
             endname: *b"DBRAIN4\0\0",
             startname: *b"DBRAIN1\0\0",
-            speed: 8 as ::core::ffi::c_int,
+            speed: 8,
         },
         animdef_t {
-            istexture: -(1 as ::core::ffi::c_int),
+            istexture: -1,
             endname: *b"\0\0\0\0\0\0\0\0\0",
             startname: *b"\0\0\0\0\0\0\0\0\0",
-            speed: 0 as ::core::ffi::c_int,
+            speed: 0,
         },
     ]
 },
