@@ -26,7 +26,7 @@ pub unsafe extern "C" fn P_SpawnFireFlicker(g: &mut GameState, mut sector: *mut 
     (*flick).sector = sector;
     (*flick).maxlight = (*sector).lightlevel as ::core::ffi::c_int;
     (*flick).minlight =
-        P_FindMinSurroundingLight(sector, (*sector).lightlevel as ::core::ffi::c_int)
+        P_FindMinSurroundingLight(g, sector, (*sector).lightlevel as ::core::ffi::c_int)
             + 16 as ::core::ffi::c_int;
     (*flick).count = 4 as ::core::ffi::c_int;
 }
@@ -52,7 +52,7 @@ pub unsafe extern "C" fn P_SpawnLightFlash(g: &mut GameState, mut sector: *mut s
     (*flash).sector = sector;
     (*flash).maxlight = (*sector).lightlevel as ::core::ffi::c_int;
     (*flash).minlight =
-        P_FindMinSurroundingLight(sector, (*sector).lightlevel as ::core::ffi::c_int);
+        P_FindMinSurroundingLight(g, sector, (*sector).lightlevel as ::core::ffi::c_int);
     (*flash).maxtime = 64 as ::core::ffi::c_int;
     (*flash).mintime = 7 as ::core::ffi::c_int;
     (*flash).count = (P_Random(g) & (*flash).maxtime) + 1 as ::core::ffi::c_int;
@@ -84,7 +84,7 @@ pub unsafe extern "C" fn P_SpawnStrobeFlash(g: &mut GameState,
     (*flash).brighttime = STROBEBRIGHT;
     (*flash).maxlight = (*sector).lightlevel as ::core::ffi::c_int;
     (*flash).minlight =
-        P_FindMinSurroundingLight(sector, (*sector).lightlevel as ::core::ffi::c_int);
+        P_FindMinSurroundingLight(g, sector, (*sector).lightlevel as ::core::ffi::c_int);
     if (*flash).minlight == (*flash).maxlight {
         (*flash).minlight = 0 as ::core::ffi::c_int;
     }
@@ -128,7 +128,7 @@ pub unsafe extern "C" fn EV_TurnTagLightsOff(g: &mut GameState, mut line: *mut l
             i = 0 as ::core::ffi::c_int;
             while i < (*sector).linecount {
                 templine = *(*sector).lines.offset(i as isize) as *mut line_t;
-                tsec = getNextSector(templine, sector);
+                tsec = getNextSector(g, templine, sector);
                 if !tsec.is_null() {
                     if ((*tsec).lightlevel as ::core::ffi::c_int) < min {
                         min = (*tsec).lightlevel as ::core::ffi::c_int;
@@ -157,7 +157,7 @@ pub unsafe extern "C" fn EV_LightTurnOn(g: &mut GameState, mut line: *mut line_t
                 j = 0 as ::core::ffi::c_int;
                 while j < (*sector).linecount {
                     templine = *(*sector).lines.offset(j as isize) as *mut line_t;
-                    temp = getNextSector(templine, sector);
+                    temp = getNextSector(g, templine, sector);
                     if !temp.is_null() {
                         if (*temp).lightlevel as ::core::ffi::c_int > bright {
                             bright = (*temp).lightlevel as ::core::ffi::c_int;
@@ -203,7 +203,7 @@ pub unsafe extern "C" fn P_SpawnGlowingLight(g: &mut GameState, mut sector: *mut
     let mut gl: *mut glow_t = ::core::ptr::null_mut::<glow_t>();
     gl = P_AddSpecial::<glow_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
     (*gl).sector = sector;
-    (*gl).minlight = P_FindMinSurroundingLight(sector, (*sector).lightlevel as ::core::ffi::c_int);
+    (*gl).minlight = P_FindMinSurroundingLight(g, sector, (*sector).lightlevel as ::core::ffi::c_int);
     (*gl).maxlight = (*sector).lightlevel as ::core::ffi::c_int;
     (*gl).direction = -(1 as ::core::ffi::c_int);
     (*sector).special = 0 as ::core::ffi::c_short;

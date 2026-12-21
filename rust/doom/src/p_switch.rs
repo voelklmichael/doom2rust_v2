@@ -69,7 +69,7 @@ pub unsafe extern "C" fn P_StartButton(g: &mut GameState,
             g.p_switch.buttonlist[i as usize].where_0 = w;
             g.p_switch.buttonlist[i as usize].btexture = texture;
             g.p_switch.buttonlist[i as usize].btimer = time;
-            g.p_switch.buttonlist[i as usize].soundorg = SoundOrigin::sector(g, (*line).frontsector);
+            g.p_switch.buttonlist[i as usize].soundorg = SoundOrigin::sector(g, (*line).frontsector.ptr(&g.p_setup));
             return;
         }
         i += 1;

@@ -54,8 +54,8 @@ pub unsafe fn R_RenderMaskedSegRange(g: &mut GameState,
     let mut lightnum: ::core::ffi::c_int = 0;
     let mut texnum: ::core::ffi::c_int = 0;
     g.r_bsp.curline = g.r_bsp.drawsegs[ds].curline;
-    g.r_bsp.frontsector = (*g.r_bsp.curline).frontsector;
-    g.r_bsp.backsector = (*g.r_bsp.curline).backsector;
+    g.r_bsp.frontsector = (*g.r_bsp.curline).frontsector.ptr(&g.p_setup);
+    g.r_bsp.backsector = (*g.r_bsp.curline).backsector.ptr(&g.p_setup);
     texnum = g.r_data.texturetranslation[(*(*g.r_bsp.curline).sidedef).midtexture as usize];
     lightnum = ((*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int >> LIGHTSEGSHIFT) + g.r_main.extralight;
     if (*(*g.r_bsp.curline).v1).y == (*(*g.r_bsp.curline).v2).y {

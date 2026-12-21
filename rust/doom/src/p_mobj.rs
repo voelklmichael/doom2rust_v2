@@ -105,8 +105,8 @@ pub unsafe extern "C" fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
                 P_SlideMove(g, MobjRef::of(mo));
             } else if (*mo).flags & MF_MISSILE as ::core::ffi::c_int != 0 {
                 if !g.p_map.ceilingline.is_null()
-                    && !(*g.p_map.ceilingline).backsector.is_null()
-                    && (*(*g.p_map.ceilingline).backsector).ceilingpic as ::core::ffi::c_int == g.r_sky.skyflatnum
+                    && !(*g.p_map.ceilingline).backsector.ptr(&g.p_setup).is_null()
+                    && (*(*g.p_map.ceilingline).backsector.ptr(&g.p_setup)).ceilingpic as ::core::ffi::c_int == g.r_sky.skyflatnum
                 {
                     P_RemoveMobj(g, MobjRef::of(mo));
                     return;

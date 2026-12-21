@@ -157,7 +157,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
             }
             1 => {
                 (*plat).speed = (PLATSPEED * 4 as ::core::ffi::c_int) as fixed_t;
-                (*plat).low = P_FindLowestFloorSurrounding(sec);
+                (*plat).low = P_FindLowestFloorSurrounding(g, sec);
                 if (*plat).low > (*sec).floorheight {
                     (*plat).low = (*sec).floorheight;
                 }
@@ -170,7 +170,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
             }
             4 => {
                 (*plat).speed = (PLATSPEED * 8 as ::core::ffi::c_int) as fixed_t;
-                (*plat).low = P_FindLowestFloorSurrounding(sec);
+                (*plat).low = P_FindLowestFloorSurrounding(g, sec);
                 if (*plat).low > (*sec).floorheight {
                     (*plat).low = (*sec).floorheight;
                 }
@@ -183,11 +183,11 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
             }
             0 => {
                 (*plat).speed = PLATSPEED as fixed_t;
-                (*plat).low = P_FindLowestFloorSurrounding(sec);
+                (*plat).low = P_FindLowestFloorSurrounding(g, sec);
                 if (*plat).low > (*sec).floorheight {
                     (*plat).low = (*sec).floorheight;
                 }
-                (*plat).high = P_FindHighestFloorSurrounding(sec);
+                (*plat).high = P_FindHighestFloorSurrounding(g, sec);
                 if (*plat).high < (*sec).floorheight {
                     (*plat).high = (*sec).floorheight;
                 }

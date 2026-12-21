@@ -185,21 +185,21 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
                 (*floor).direction = -(1 as ::core::ffi::c_int);
                 (*floor).sector = sec;
                 (*floor).speed = FLOORSPEED as fixed_t;
-                (*floor).floordestheight = P_FindHighestFloorSurrounding(sec);
+                (*floor).floordestheight = P_FindHighestFloorSurrounding(g, sec);
                 current_block_84 = 15514718523126015390;
             }
             1 => {
                 (*floor).direction = -(1 as ::core::ffi::c_int);
                 (*floor).sector = sec;
                 (*floor).speed = FLOORSPEED as fixed_t;
-                (*floor).floordestheight = P_FindLowestFloorSurrounding(sec);
+                (*floor).floordestheight = P_FindLowestFloorSurrounding(g, sec);
                 current_block_84 = 15514718523126015390;
             }
             2 => {
                 (*floor).direction = -(1 as ::core::ffi::c_int);
                 (*floor).sector = sec;
                 (*floor).speed = (FLOORSPEED * 4 as ::core::ffi::c_int) as fixed_t;
-                (*floor).floordestheight = P_FindHighestFloorSurrounding(sec);
+                (*floor).floordestheight = P_FindHighestFloorSurrounding(g, sec);
                 if (*floor).floordestheight != (*sec).floorheight {
                     (*floor).floordestheight += 8 as ::core::ffi::c_int * FRACUNIT;
                 }
@@ -253,8 +253,8 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
                 (*floor).floordestheight = ((*(*floor).sector).floorheight as ::core::ffi::c_int
                     + 24 as ::core::ffi::c_int * FRACUNIT)
                     as fixed_t;
-                (*sec).floorpic = (*(*line).frontsector).floorpic;
-                (*sec).special = (*(*line).frontsector).special;
+                (*sec).floorpic = (*(*line).frontsector.ptr(&g.p_setup)).floorpic;
+                (*sec).special = (*(*line).frontsector.ptr(&g.p_setup)).special;
                 current_block_84 = 15514718523126015390;
             }
             5 => {
@@ -291,7 +291,7 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
                 (*floor).direction = -(1 as ::core::ffi::c_int);
                 (*floor).sector = sec;
                 (*floor).speed = FLOORSPEED as fixed_t;
-                (*floor).floordestheight = P_FindLowestFloorSurrounding(sec);
+                (*floor).floordestheight = P_FindLowestFloorSurrounding(g, sec);
                 (*floor).texture = (*sec).floorpic;
                 i = 0 as ::core::ffi::c_int;
                 while i < (*sec).linecount {
@@ -329,7 +329,7 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
                 (*floor).direction = 1 as ::core::ffi::c_int;
                 (*floor).sector = sec;
                 (*floor).speed = FLOORSPEED as fixed_t;
-                (*floor).floordestheight = P_FindLowestCeilingSurrounding(sec);
+                (*floor).floordestheight = P_FindLowestCeilingSurrounding(g, sec);
                 if (*floor).floordestheight > (*sec).ceilingheight {
                     (*floor).floordestheight = (*sec).ceilingheight;
                 }
@@ -399,11 +399,11 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
                 if !((**(*sec).lines.offset(i as isize)).flags as ::core::ffi::c_int & ML_TWOSIDED
                     == 0)
                 {
-                    tsec = (**(*sec).lines.offset(i as isize)).frontsector;
+                    tsec = (**(*sec).lines.offset(i as isize)).frontsector.ptr(&g.p_setup);
                     newsecnum =
                         tsec.offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
                     if !(secnum != newsecnum) {
-                        tsec = (**(*sec).lines.offset(i as isize)).backsector;
+                        tsec = (**(*sec).lines.offset(i as isize)).backsector.ptr(&g.p_setup);
                         newsecnum =
                             tsec.offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
                         if !((*tsec).floorpic as ::core::ffi::c_int != texture) {

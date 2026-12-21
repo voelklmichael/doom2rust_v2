@@ -104,14 +104,14 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
                 s1 = P_DivlineSide(g.p_sight.strace.x, g.p_sight.strace.y, &raw mut divl);
                 s2 = P_DivlineSide(g.p_sight.t2x, g.p_sight.t2y, &raw mut divl);
                 if !(s1 == s2) {
-                    if (*line).backsector.is_null() {
+                    if (*line).backsector.ptr(&g.p_setup).is_null() {
                         return false_0 as boolean;
                     }
                     if (*line).flags as ::core::ffi::c_int & ML_TWOSIDED == 0 {
                         return false_0 as boolean;
                     }
-                    front = (*seg).frontsector;
-                    back = (*seg).backsector;
+                    front = (*seg).frontsector.ptr(&g.p_setup);
+                    back = (*seg).backsector.ptr(&g.p_setup);
                     if !((*front).floorheight == (*back).floorheight
                         && (*front).ceilingheight == (*back).ceilingheight)
                     {

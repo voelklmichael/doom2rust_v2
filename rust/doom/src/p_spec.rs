@@ -185,20 +185,20 @@ pub unsafe extern "C" fn twoSided(g: &mut GameState,
         & ML_TWOSIDED;
 }
 #[no_mangle]
-pub unsafe extern "C" fn getNextSector(
+pub unsafe extern "C" fn getNextSector(g: &mut GameState,
     mut line: *mut line_t,
     mut sec: *mut sector_t,
 ) -> *mut sector_t {
     if (*line).flags as ::core::ffi::c_int & ML_TWOSIDED == 0 {
         return ::core::ptr::null_mut::<sector_t>();
     }
-    if (*line).frontsector == sec {
-        return (*line).backsector;
+    if (*line).frontsector.ptr(&g.p_setup) == sec {
+        return (*line).backsector.ptr(&g.p_setup);
     }
-    return (*line).frontsector;
+    return (*line).frontsector.ptr(&g.p_setup);
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_FindLowestFloorSurrounding(mut sec: *mut sector_t) -> fixed_t {
+pub unsafe extern "C" fn P_FindLowestFloorSurrounding(g: &mut GameState, mut sec: *mut sector_t) -> fixed_t {
     let mut i: ::core::ffi::c_int = 0;
     let mut check: *mut line_t = ::core::ptr::null_mut::<line_t>();
     let mut other: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
@@ -206,7 +206,7 @@ pub unsafe extern "C" fn P_FindLowestFloorSurrounding(mut sec: *mut sector_t) ->
     i = 0 as ::core::ffi::c_int;
     while i < (*sec).linecount {
         check = *(*sec).lines.offset(i as isize) as *mut line_t;
-        other = getNextSector(check, sec);
+        other = getNextSector(g, check, sec);
         if !other.is_null() {
             if (*other).floorheight < floor {
                 floor = (*other).floorheight;
@@ -217,7 +217,7 @@ pub unsafe extern "C" fn P_FindLowestFloorSurrounding(mut sec: *mut sector_t) ->
     return floor;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_FindHighestFloorSurrounding(mut sec: *mut sector_t) -> fixed_t {
+pub unsafe extern "C" fn P_FindHighestFloorSurrounding(g: &mut GameState, mut sec: *mut sector_t) -> fixed_t {
     let mut i: ::core::ffi::c_int = 0;
     let mut check: *mut line_t = ::core::ptr::null_mut::<line_t>();
     let mut other: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
@@ -225,7 +225,7 @@ pub unsafe extern "C" fn P_FindHighestFloorSurrounding(mut sec: *mut sector_t) -
     i = 0 as ::core::ffi::c_int;
     while i < (*sec).linecount {
         check = *(*sec).lines.offset(i as isize) as *mut line_t;
-        other = getNextSector(check, sec);
+        other = getNextSector(g, check, sec);
         if !other.is_null() {
             if (*other).floorheight > floor {
                 floor = (*other).floorheight;
@@ -251,7 +251,7 @@ pub unsafe extern "C" fn P_FindNextHighestFloor(g: &mut GameState,
     h = 0 as ::core::ffi::c_int;
     while i < (*sec).linecount {
         check = *(*sec).lines.offset(i as isize) as *mut line_t;
-        other = getNextSector(check, sec);
+        other = getNextSector(g, check, sec);
         if !other.is_null() {
             if (*other).floorheight > height {
                 if h == MAX_ADJOINING_SECTORS + 1 as ::core::ffi::c_int {
@@ -280,7 +280,7 @@ pub unsafe extern "C" fn P_FindNextHighestFloor(g: &mut GameState,
     return min as fixed_t;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_FindLowestCeilingSurrounding(mut sec: *mut sector_t) -> fixed_t {
+pub unsafe extern "C" fn P_FindLowestCeilingSurrounding(g: &mut GameState, mut sec: *mut sector_t) -> fixed_t {
     let mut i: ::core::ffi::c_int = 0;
     let mut check: *mut line_t = ::core::ptr::null_mut::<line_t>();
     let mut other: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
@@ -288,7 +288,7 @@ pub unsafe extern "C" fn P_FindLowestCeilingSurrounding(mut sec: *mut sector_t) 
     i = 0 as ::core::ffi::c_int;
     while i < (*sec).linecount {
         check = *(*sec).lines.offset(i as isize) as *mut line_t;
-        other = getNextSector(check, sec);
+        other = getNextSector(g, check, sec);
         if !other.is_null() {
             if (*other).ceilingheight < height {
                 height = (*other).ceilingheight;
@@ -299,7 +299,7 @@ pub unsafe extern "C" fn P_FindLowestCeilingSurrounding(mut sec: *mut sector_t) 
     return height;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_FindHighestCeilingSurrounding(mut sec: *mut sector_t) -> fixed_t {
+pub unsafe extern "C" fn P_FindHighestCeilingSurrounding(g: &mut GameState, mut sec: *mut sector_t) -> fixed_t {
     let mut i: ::core::ffi::c_int = 0;
     let mut check: *mut line_t = ::core::ptr::null_mut::<line_t>();
     let mut other: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
@@ -307,7 +307,7 @@ pub unsafe extern "C" fn P_FindHighestCeilingSurrounding(mut sec: *mut sector_t)
     i = 0 as ::core::ffi::c_int;
     while i < (*sec).linecount {
         check = *(*sec).lines.offset(i as isize) as *mut line_t;
-        other = getNextSector(check, sec);
+        other = getNextSector(g, check, sec);
         if !other.is_null() {
             if (*other).ceilingheight > height {
                 height = (*other).ceilingheight;
@@ -335,7 +335,7 @@ pub unsafe extern "C" fn P_FindSectorFromLineTag(g: &mut GameState,
     return -(1 as ::core::ffi::c_int);
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_FindMinSurroundingLight(
+pub unsafe extern "C" fn P_FindMinSurroundingLight(g: &mut GameState,
     mut sector: *mut sector_t,
     mut max: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
@@ -347,7 +347,7 @@ pub unsafe extern "C" fn P_FindMinSurroundingLight(
     i = 0 as ::core::ffi::c_int;
     while i < (*sector).linecount {
         line = *(*sector).lines.offset(i as isize) as *mut line_t;
-        check = getNextSector(line, sector);
+        check = getNextSector(g, line, sector);
         if !check.is_null() {
             if ((*check).lightlevel as ::core::ffi::c_int) < min {
                 min = (*check).lightlevel as ::core::ffi::c_int;
@@ -874,7 +874,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
-        s2 = getNextSector(
+        s2 = getNextSector(g.alias(),
             *(*s1).lines.offset(0 as ::core::ffi::c_int as isize) as *mut line_t,
             s1,
         );
@@ -884,7 +884,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
         } else {
             i = 0 as ::core::ffi::c_int;
             while i < (*s2).linecount {
-                s3 = (**(*s2).lines.offset(i as isize)).backsector;
+                s3 = (**(*s2).lines.offset(i as isize)).backsector.ptr(&g.p_setup);
                 if s3 == s1 {
                     i += 1;
                 } else {
