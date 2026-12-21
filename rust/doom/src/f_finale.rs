@@ -3,8 +3,7 @@ use crate::src::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSound};
 use crate::src::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn F_StartFinale(g: &mut GameState) {
+pub unsafe fn F_StartFinale(g: &mut GameState) {
     let mut i: size_t = 0;
     g.g_game.gameaction = ga_nothing;
     g.g_game.gamestate = GS_FINALE;
@@ -81,8 +80,7 @@ pub unsafe extern "C" fn F_StartFinale(g: &mut GameState) {
     g.f_finale.finalestage = F_STAGE_TEXT;
     g.f_finale.finalecount = 0 as ::core::ffi::c_uint;
 }
-#[no_mangle]
-pub unsafe extern "C" fn F_Responder(g: &mut GameState, mut event: *mut event_t) -> boolean {
+pub unsafe fn F_Responder(g: &mut GameState, event: &event_t) -> boolean {
     if g.f_finale.finalestage as ::core::ffi::c_uint
         == F_STAGE_CAST as ::core::ffi::c_int as ::core::ffi::c_uint
     {
@@ -90,8 +88,7 @@ pub unsafe extern "C" fn F_Responder(g: &mut GameState, mut event: *mut event_t)
     }
     return false_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn F_Ticker(g: &mut GameState) {
+pub unsafe fn F_Ticker(g: &mut GameState) {
     let mut i: size_t = 0;
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         && g.f_finale.finalecount > 50 as ::core::ffi::c_uint
@@ -136,8 +133,7 @@ pub unsafe extern "C" fn F_Ticker(g: &mut GameState) {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn F_TextWrite(g: &mut GameState) {
+pub unsafe fn F_TextWrite(g: &mut GameState) {
     let mut src: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut x: ::core::ffi::c_int = 0;
@@ -202,8 +198,7 @@ pub unsafe extern "C" fn F_TextWrite(g: &mut GameState) {
         count -= 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn F_StartCast(g: &mut GameState) {
+pub unsafe fn F_StartCast(g: &mut GameState) {
     g.d_main.wipegamestate = 4294967295 as gamestate_t;
     g.f_finale.castnum = 0 as ::core::ffi::c_int;
     g.f_finale.caststate = (&raw mut g.info.states as *mut state_t).offset(
@@ -220,8 +215,7 @@ pub unsafe extern "C" fn F_StartCast(g: &mut GameState) {
     g.f_finale.castattacking = false_0 as boolean;
     S_ChangeMusic(g, mus_evil as ::core::ffi::c_int, true_0);
 }
-#[no_mangle]
-pub unsafe extern "C" fn F_CastTicker(g: &mut GameState) {
+pub unsafe fn F_CastTicker(g: &mut GameState) {
     let mut current_block: u64;
     let mut st: ::core::ffi::c_int = 0;
     let mut sfx: ::core::ffi::c_int = 0;
@@ -408,9 +402,8 @@ pub unsafe extern "C" fn F_CastTicker(g: &mut GameState) {
         g.f_finale.casttics = 15 as ::core::ffi::c_int;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn F_CastResponder(g: &mut GameState, mut ev: *mut event_t) -> boolean {
-    if (*ev).type_0 as ::core::ffi::c_uint
+pub unsafe fn F_CastResponder(g: &mut GameState, ev: &event_t) -> boolean {
+    if ev.type_0 as ::core::ffi::c_uint
         != ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         return false_0 as boolean;
@@ -459,8 +452,7 @@ pub unsafe fn F_CastPrint(g: &mut GameState, text: &str) {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn F_CastDrawer(g: &mut GameState) {
+pub unsafe fn F_CastDrawer(g: &mut GameState) {
     let mut sprdef: *mut spritedef_t = ::core::ptr::null_mut::<spritedef_t>();
     let mut sprframe: *mut spriteframe_t = ::core::ptr::null_mut::<spriteframe_t>();
     let mut lump: ::core::ffi::c_int = 0;
@@ -485,8 +477,7 @@ pub unsafe extern "C" fn F_CastDrawer(g: &mut GameState) {
         V_DrawPatch(g, 160 as ::core::ffi::c_int, 170 as ::core::ffi::c_int, patch);
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn F_DrawPatchCol(g: &mut GameState, 
+pub unsafe fn F_DrawPatchCol(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut patch: *mut patch_t,
     mut col: ::core::ffi::c_int,
@@ -519,14 +510,12 @@ pub unsafe extern "C" fn F_DrawPatchCol(g: &mut GameState,
             .offset(4 as ::core::ffi::c_int as isize) as *mut column_t;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn F_BunnyScroll(g: &mut GameState) {
+pub unsafe fn F_BunnyScroll(g: &mut GameState) {
     let mut scrolled: ::core::ffi::c_int = 0;
     let mut x: ::core::ffi::c_int = 0;
     let mut p1: *mut patch_t = ::core::ptr::null_mut::<patch_t>();
     let mut p2: *mut patch_t = ::core::ptr::null_mut::<patch_t>();
     let mut stage: ::core::ffi::c_int = 0;
-    static mut laststage: ::core::ffi::c_int = 0;
     p1 = W_CacheLumpName(g, "PFUB2", PU_LEVEL as ::core::ffi::c_int) as *mut patch_t;
     p2 = W_CacheLumpName(g, "PFUB1", PU_LEVEL as ::core::ffi::c_int) as *mut patch_t;
     V_MarkRect(g, 
@@ -563,7 +552,7 @@ pub unsafe extern "C" fn F_BunnyScroll(g: &mut GameState) {
                 / 2 as ::core::ffi::c_int,
             W_CacheLumpName(g, "END0", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
         );
-        laststage = 0 as ::core::ffi::c_int;
+        g.f_finale.laststage = 0 as ::core::ffi::c_int;
         return;
     }
     stage = g.f_finale.finalecount
@@ -572,9 +561,9 @@ pub unsafe extern "C" fn F_BunnyScroll(g: &mut GameState) {
     if stage > 6 as ::core::ffi::c_int {
         stage = 6 as ::core::ffi::c_int;
     }
-    if stage > laststage {
+    if stage > g.f_finale.laststage {
         S_StartSound(g, NULL, sfx_pistol as ::core::ffi::c_int);
-        laststage = stage;
+        g.f_finale.laststage = stage;
     }
     let name_s: String = ::std::format!("END{}", stage);
     V_DrawPatch(g.alias(), 
@@ -585,7 +574,7 @@ pub unsafe extern "C" fn F_BunnyScroll(g: &mut GameState) {
         W_CacheLumpName(g, &name_s, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
     );
 }
-unsafe extern "C" fn F_ArtScreenDrawer(g: &mut GameState) {
+unsafe fn F_ArtScreenDrawer(g: &mut GameState) {
     let lumpname: &str;
     if g.g_game.gameepisode == 3 as ::core::ffi::c_int {
         F_BunnyScroll(g);
@@ -615,8 +604,7 @@ unsafe extern "C" fn F_ArtScreenDrawer(g: &mut GameState) {
         );
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn F_Drawer(g: &mut GameState) {
+pub unsafe fn F_Drawer(g: &mut GameState) {
     match g.f_finale.finalestage as ::core::ffi::c_uint {
         2 => {
             F_CastDrawer(g);
@@ -632,6 +620,7 @@ pub unsafe extern "C" fn F_Drawer(g: &mut GameState) {
 }
 
 pub struct FFinaleState {
+    pub laststage: ::core::ffi::c_int,
     pub finalestage: finalestage_t,
     pub finalecount: ::core::ffi::c_uint,
     pub textscreens: [textscreen_t; 22],
@@ -649,6 +638,7 @@ pub struct FFinaleState {
 impl FFinaleState {
     pub const fn new() -> Self {
         Self {
+            laststage: 0,
             finalestage: F_STAGE_TEXT,
             finalecount: 0,
             textscreens: [

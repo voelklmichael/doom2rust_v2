@@ -6,7 +6,7 @@ use crate::src::hu_stuff::{HU_Responder, HU_Ticker, HU_dequeueChatChar};
 use crate::src::i_system::{I_Error, I_Quit};
 use crate::src::i_timer::{I_GetTime};
 use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs};
-use crate::src::m_controls::{key_weapon1, key_weapon2, key_weapon3, key_weapon4, key_weapon5, key_weapon6, key_weapon7, key_weapon8};
+use crate::src::m_controls::KEY_WEAPONS;
 use crate::src::m_menu::{M_StartControlPanel};
 use crate::src::m_misc::{M_TempFile, M_WriteFile};
 use crate::src::m_random::{M_ClearRandom, P_Random};
@@ -26,18 +26,6 @@ use crate::src::w_wad::{W_CacheLumpName, W_CheckNumForName, W_ReleaseLumpName};
 use crate::src::wi_stuff::{WI_End, WI_Start, WI_Ticker};
 use crate::src::z_zone::{Z_CheckHeap, Z_Free, Z_Malloc};
 use crate::src::game::GameState;
-static mut weapon_keys: [*mut ::core::ffi::c_int; 8] = unsafe {
-    [
-        &raw const key_weapon1 as *mut ::core::ffi::c_int,
-        &raw const key_weapon2 as *mut ::core::ffi::c_int,
-        &raw const key_weapon3 as *mut ::core::ffi::c_int,
-        &raw const key_weapon4 as *mut ::core::ffi::c_int,
-        &raw const key_weapon5 as *mut ::core::ffi::c_int,
-        &raw const key_weapon6 as *mut ::core::ffi::c_int,
-        &raw const key_weapon7 as *mut ::core::ffi::c_int,
-        &raw const key_weapon8 as *mut ::core::ffi::c_int,
-    ]
-};
 fn WeaponSelectable(g: &mut GameState, mut weapon: weapontype_t) -> boolean {
     if weapon as ::core::ffi::c_uint == wp_supershotgun as ::core::ffi::c_int as ::core::ffi::c_uint
         && (if g.doomstat.gamemission as ::core::ffi::c_uint
@@ -75,7 +63,7 @@ fn WeaponSelectable(g: &mut GameState, mut weapon: weapontype_t) -> boolean {
     }
     return true_0 as boolean;
 }
-unsafe extern "C" fn G_NextWeapon(g: &mut GameState, mut direction: ::core::ffi::c_int) -> ::core::ffi::c_int {
+unsafe fn G_NextWeapon(g: &mut GameState, mut direction: ::core::ffi::c_int) -> ::core::ffi::c_int {
     let mut weapon: weapontype_t = wp_fist;
     let mut start_i: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
@@ -116,8 +104,7 @@ unsafe extern "C" fn G_NextWeapon(g: &mut GameState, mut direction: ::core::ffi:
     }
     return g.g_game.weapon_order_table[i as usize].weapon_num as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t, mut maketic: ::core::ffi::c_int) {
+pub unsafe fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t, mut maketic: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     let mut strafe: boolean = 0;
     let mut bstrafe: boolean = 0;
@@ -239,10 +226,9 @@ pub unsafe extern "C" fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t
     } else {
         i = 0 as ::core::ffi::c_int;
         while (i as usize)
-            < (::core::mem::size_of::<[*mut ::core::ffi::c_int; 8]>() as usize)
-                .wrapping_div(::core::mem::size_of::<*mut ::core::ffi::c_int>() as usize)
+            < (KEY_WEAPONS.len())
         {
-            let mut key: ::core::ffi::c_int = *weapon_keys[i as usize];
+            let mut key: ::core::ffi::c_int = KEY_WEAPONS[i as usize];
             if g.g_game.gamekeydown[key as usize] != 0 {
                 (*cmd).buttons = ((*cmd).buttons as ::core::ffi::c_int
                     | BT_CHANGE as ::core::ffi::c_int) as byte;
@@ -345,18 +331,16 @@ pub unsafe extern "C" fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t
             | g.g_game.savegameslot << BTS_SAVESHIFT as ::core::ffi::c_int) as byte;
     }
     if g.g_game.lowres_turn != 0 {
-        static mut carry: ::core::ffi::c_short = 0 as ::core::ffi::c_short;
         let mut desired_angleturn: ::core::ffi::c_short = 0;
-        desired_angleturn = ((*cmd).angleturn as ::core::ffi::c_int + carry as ::core::ffi::c_int)
+        desired_angleturn = ((*cmd).angleturn as ::core::ffi::c_int + g.g_game.carry as ::core::ffi::c_int)
             as ::core::ffi::c_short;
         (*cmd).angleturn = (desired_angleturn as ::core::ffi::c_int + 128 as ::core::ffi::c_int
             & 0xff00 as ::core::ffi::c_int) as ::core::ffi::c_short;
-        carry = (desired_angleturn as ::core::ffi::c_int - (*cmd).angleturn as ::core::ffi::c_int)
+        g.g_game.carry = (desired_angleturn as ::core::ffi::c_int - (*cmd).angleturn as ::core::ffi::c_int)
             as ::core::ffi::c_short;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_DoLoadLevel(g: &mut GameState) {
+pub unsafe fn G_DoLoadLevel(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     g.r_sky.skyflatnum = R_FlatNumForName(g, "F_SKY1");
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -413,7 +397,7 @@ pub unsafe extern "C" fn G_DoLoadLevel(g: &mut GameState) {
         g.g_game.players[g.g_game.consoleplayer as usize].message = Some("Press escape to quit.");
     }
 }
-unsafe extern "C" fn SetJoyButtons(g: &mut GameState, mut buttons_mask: ::core::ffi::c_uint) {
+unsafe fn SetJoyButtons(g: &mut GameState, mut buttons_mask: ::core::ffi::c_uint) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAX_JOY_BUTTONS {
@@ -431,7 +415,7 @@ unsafe extern "C" fn SetJoyButtons(g: &mut GameState, mut buttons_mask: ::core::
         i += 1;
     }
 }
-unsafe extern "C" fn SetMouseButtons(g: &mut GameState, mut buttons_mask: ::core::ffi::c_uint) {
+unsafe fn SetMouseButtons(g: &mut GameState, mut buttons_mask: ::core::ffi::c_uint) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAX_MOUSE_BUTTONS {
@@ -450,12 +434,11 @@ unsafe extern "C" fn SetMouseButtons(g: &mut GameState, mut buttons_mask: ::core
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_Responder(g: &mut GameState, mut ev: *mut event_t) -> boolean {
+pub unsafe fn G_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
-        && (*ev).type_0 as ::core::ffi::c_uint
+        && ev.type_0 as ::core::ffi::c_uint
             == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
-        && (*ev).data1 == g.m_controls.key_spy
+        && ev.data1 == g.m_controls.key_spy
         && (g.g_game.singledemo != 0 || g.g_game.deathmatch == 0)
     {
         loop {
@@ -475,14 +458,14 @@ pub unsafe extern "C" fn G_Responder(g: &mut GameState, mut ev: *mut event_t) ->
             || g.g_game.gamestate as ::core::ffi::c_uint
                 == GS_DEMOSCREEN as ::core::ffi::c_int as ::core::ffi::c_uint)
     {
-        if (*ev).type_0 as ::core::ffi::c_uint
+        if ev.type_0 as ::core::ffi::c_uint
             == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
-            || (*ev).type_0 as ::core::ffi::c_uint
+            || ev.type_0 as ::core::ffi::c_uint
                 == ev_mouse as ::core::ffi::c_int as ::core::ffi::c_uint
-                && (*ev).data1 != 0
-            || (*ev).type_0 as ::core::ffi::c_uint
+                && ev.data1 != 0
+            || ev.type_0 as ::core::ffi::c_uint
                 == ev_joystick as ::core::ffi::c_int as ::core::ffi::c_uint
-                && (*ev).data1 != 0
+                && ev.data1 != 0
         {
             M_StartControlPanel(g);
             return true_0 as boolean;
@@ -506,58 +489,57 @@ pub unsafe extern "C" fn G_Responder(g: &mut GameState, mut ev: *mut event_t) ->
         }
     }
     if g.g_game.testcontrols != 0
-        && (*ev).type_0 as ::core::ffi::c_uint
+        && ev.type_0 as ::core::ffi::c_uint
             == ev_mouse as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        g.g_game.testcontrols_mousespeed = ((*ev).data2).wrapping_abs();
+        g.g_game.testcontrols_mousespeed = (ev.data2).wrapping_abs();
     }
-    if (*ev).type_0 as ::core::ffi::c_uint
+    if ev.type_0 as ::core::ffi::c_uint
         == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
-        && (*ev).data1 == g.m_controls.key_prevweapon
+        && ev.data1 == g.m_controls.key_prevweapon
     {
         g.g_game.next_weapon = -(1 as ::core::ffi::c_int);
-    } else if (*ev).type_0 as ::core::ffi::c_uint
+    } else if ev.type_0 as ::core::ffi::c_uint
         == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
-        && (*ev).data1 == g.m_controls.key_nextweapon
+        && ev.data1 == g.m_controls.key_nextweapon
     {
         g.g_game.next_weapon = 1 as ::core::ffi::c_int;
     }
-    match (*ev).type_0 as ::core::ffi::c_uint {
+    match ev.type_0 as ::core::ffi::c_uint {
         0 => {
-            if (*ev).data1 == g.m_controls.key_pause {
+            if ev.data1 == g.m_controls.key_pause {
                 g.g_game.sendpause = true_0 as boolean;
-            } else if (*ev).data1 < NUMKEYS {
-                g.g_game.gamekeydown[(*ev).data1 as usize] = true_0 as boolean;
+            } else if ev.data1 < NUMKEYS {
+                g.g_game.gamekeydown[ev.data1 as usize] = true_0 as boolean;
             }
             return true_0 as boolean;
         }
         1 => {
-            if (*ev).data1 < NUMKEYS {
-                g.g_game.gamekeydown[(*ev).data1 as usize] = false_0 as boolean;
+            if ev.data1 < NUMKEYS {
+                g.g_game.gamekeydown[ev.data1 as usize] = false_0 as boolean;
             }
             return false_0 as boolean;
         }
         2 => {
-            SetMouseButtons(g, (*ev).data1 as ::core::ffi::c_uint);
-            g.g_game.mousex = (*ev).data2 * (g.m_menu.mouseSensitivity + 5 as ::core::ffi::c_int)
+            SetMouseButtons(g, ev.data1 as ::core::ffi::c_uint);
+            g.g_game.mousex = ev.data2 * (g.m_menu.mouseSensitivity + 5 as ::core::ffi::c_int)
                 / 10 as ::core::ffi::c_int;
-            g.g_game.mousey = (*ev).data3 * (g.m_menu.mouseSensitivity + 5 as ::core::ffi::c_int)
+            g.g_game.mousey = ev.data3 * (g.m_menu.mouseSensitivity + 5 as ::core::ffi::c_int)
                 / 10 as ::core::ffi::c_int;
             return true_0 as boolean;
         }
         3 => {
-            SetJoyButtons(g, (*ev).data1 as ::core::ffi::c_uint);
-            g.g_game.joyxmove = (*ev).data2;
-            g.g_game.joyymove = (*ev).data3;
-            g.g_game.joystrafemove = (*ev).data4;
+            SetJoyButtons(g, ev.data1 as ::core::ffi::c_uint);
+            g.g_game.joyxmove = ev.data2;
+            g.g_game.joyymove = ev.data3;
+            g.g_game.joystrafemove = ev.data4;
             return true_0 as boolean;
         }
         _ => {}
     }
     return false_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
+pub unsafe fn G_Ticker(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut buf: ::core::ffi::c_int = 0;
     let mut cmd: *mut ticcmd_t = ::core::ptr::null_mut::<ticcmd_t>();
@@ -706,8 +688,7 @@ pub unsafe extern "C" fn G_Ticker(g: &mut GameState) {
         _ => {}
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_PlayerFinishLevel(g: &mut GameState, mut player: ::core::ffi::c_int) {
+pub unsafe fn G_PlayerFinishLevel(g: &mut GameState, mut player: ::core::ffi::c_int) {
     let mut p: *mut player_t = ::core::ptr::null_mut::<player_t>();
     p = (&raw mut g.g_game.players as *mut player_t).offset(player as isize) as *mut player_t;
     ::core::ptr::write_bytes((&raw mut (*p).powers as *mut ::core::ffi::c_int as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_int; 6]>() as size_t) as usize);
@@ -718,8 +699,7 @@ pub unsafe extern "C" fn G_PlayerFinishLevel(g: &mut GameState, mut player: ::co
     (*p).damagecount = 0 as ::core::ffi::c_int;
     (*p).bonuscount = 0 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_PlayerReborn(g: &mut GameState, mut player: ::core::ffi::c_int) {
+pub unsafe fn G_PlayerReborn(g: &mut GameState, mut player: ::core::ffi::c_int) {
     let mut p: *mut player_t = ::core::ptr::null_mut::<player_t>();
     let mut i: ::core::ffi::c_int = 0;
     let mut frags: [::core::ffi::c_int; 4] = [0; 4];
@@ -753,8 +733,7 @@ pub unsafe extern "C" fn G_PlayerReborn(g: &mut GameState, mut player: ::core::f
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_CheckSpot(g: &mut GameState, 
+pub unsafe fn G_CheckSpot(g: &mut GameState, 
     mut playernum: ::core::ffi::c_int,
     mut mthing: *mut mapthing_t,
 ) -> boolean {
@@ -832,8 +811,7 @@ pub unsafe extern "C" fn G_CheckSpot(g: &mut GameState,
     }
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_DeathMatchSpawnPlayer(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
+pub unsafe fn G_DeathMatchSpawnPlayer(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut selections: ::core::ffi::c_int = 0;
@@ -864,8 +842,7 @@ pub unsafe extern "C" fn G_DeathMatchSpawnPlayer(g: &mut GameState, mut playernu
         (&raw mut playerstarts as *mut mapthing_t).offset(playernum as isize) as *mut mapthing_t,
     );
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_DoReborn(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
+pub unsafe fn G_DoReborn(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     if g.g_game.netgame == 0 {
         g.g_game.gameaction = ga_loadlevel;
@@ -919,8 +896,7 @@ pub fn G_ExitLevel(g: &mut GameState) {
     g.g_game.secretexit = false_0 as boolean;
     g.g_game.gameaction = ga_completed;
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_SecretExitLevel(g: &mut GameState) {
+pub unsafe fn G_SecretExitLevel(g: &mut GameState) {
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         && W_CheckNumForName(g, "map31") < 0 as ::core::ffi::c_int
     {
@@ -930,8 +906,7 @@ pub unsafe extern "C" fn G_SecretExitLevel(g: &mut GameState) {
     }
     g.g_game.gameaction = ga_completed;
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_DoCompleted(g: &mut GameState) {
+pub unsafe fn G_DoCompleted(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     g.g_game.gameaction = ga_nothing;
     i = 0 as ::core::ffi::c_int;
@@ -1058,11 +1033,10 @@ pub unsafe extern "C" fn G_DoCompleted(g: &mut GameState) {
     g.g_game.gamestate = GS_INTERMISSION;
     g.g_game.viewactive = false_0 as boolean;
     g.am_map.automapactive = false_0 as boolean;
-    StatCopy(g.alias(), &raw mut g.g_game.wminfo);
+    StatCopy(g);
     WI_Start(g.alias(), &raw mut g.g_game.wminfo);
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_WorldDone(g: &mut GameState) {
+pub unsafe fn G_WorldDone(g: &mut GameState) {
     g.g_game.gameaction = ga_worlddone;
     if g.g_game.secretexit != 0 {
         g.g_game.players[g.g_game.consoleplayer as usize].didsecret = true_0 as boolean;
@@ -1092,20 +1066,18 @@ pub unsafe extern "C" fn G_WorldDone(g: &mut GameState) {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_DoWorldDone(g: &mut GameState) {
+pub unsafe fn G_DoWorldDone(g: &mut GameState) {
     g.g_game.gamestate = GS_LEVEL;
     g.g_game.gamemap = g.g_game.wminfo.next + 1 as ::core::ffi::c_int;
     G_DoLoadLevel(g);
     g.g_game.gameaction = ga_nothing;
     g.g_game.viewactive = true_0 as boolean;
 }
-pub unsafe fn G_LoadGame(g: &mut GameState, name: &str) {
+pub fn G_LoadGame(g: &mut GameState, name: &str) {
     g.g_game.savename = name.to_string();
     g.g_game.gameaction = ga_loadgame;
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_DoLoadGame(g: &mut GameState) {
+pub unsafe fn G_DoLoadGame(g: &mut GameState) {
     let mut savedleveltime: ::core::ffi::c_int = 0;
     g.g_game.gameaction = ga_nothing;
     g.p_saveg.save_stream = crate::src::p_saveg::SaveStream::open_read(::std::path::Path::new(&g.g_game.savename));
@@ -1133,15 +1105,13 @@ pub unsafe extern "C" fn G_DoLoadGame(g: &mut GameState) {
     }
     R_FillBackScreen(g);
 }
-#[no_mangle]
-pub unsafe fn G_SaveGame(g: &mut GameState, slot: ::core::ffi::c_int, description: &str) {
+pub fn G_SaveGame(g: &mut GameState, slot: ::core::ffi::c_int, description: &str) {
     g.g_game.savegameslot = slot;
     // vanilla copied into a 32 byte buffer
     g.g_game.savedescription = String::from_utf8_lossy(&description.as_bytes()[..description.len().min(31)]).into_owned();
     g.g_game.sendsave = true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_DoSaveGame(g: &mut GameState) {
+pub unsafe fn G_DoSaveGame(g: &mut GameState) {
     let mut recovery_savegame_file: Option<String> = None;
     let temp_savegame_file = P_TempSaveGameFile(g);
     let savegame_file = P_SaveGameFile(g, g.g_game.savegameslot);
@@ -1188,8 +1158,7 @@ pub fn G_DeferedInitNew(g: &mut GameState,
     g.g_game.d_map = map;
     g.g_game.gameaction = ga_newgame;
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_DoNewGame(g: &mut GameState) {
+pub unsafe fn G_DoNewGame(g: &mut GameState) {
     g.g_game.demoplayback = false_0 as boolean;
     g.g_game.netdemo = false_0 as boolean;
     g.g_game.netgame = false_0 as boolean;
@@ -1204,8 +1173,7 @@ pub unsafe extern "C" fn G_DoNewGame(g: &mut GameState) {
     G_InitNew(g.alias(), g.g_game.d_skill, g.g_game.d_episode, g.g_game.d_map);
     g.g_game.gameaction = ga_nothing;
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_InitNew(g: &mut GameState, 
+pub unsafe fn G_InitNew(g: &mut GameState, 
     mut skill: skill_t,
     mut episode: ::core::ffi::c_int,
     mut map: ::core::ffi::c_int,
@@ -1324,8 +1292,7 @@ pub unsafe extern "C" fn G_InitNew(g: &mut GameState,
     g.r_sky.skytexture = R_TextureNumForName(g, skytexturename);
     G_DoLoadLevel(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_ReadDemoTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t) {
+pub unsafe fn G_ReadDemoTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t) {
     if *g.g_game.demo_p as ::core::ffi::c_int == DEMOMARKER {
         G_CheckDemoStatus(g);
         return;
@@ -1355,7 +1322,7 @@ pub unsafe extern "C" fn G_ReadDemoTiccmd(g: &mut GameState, mut cmd: *mut ticcm
     g.g_game.demo_p = g.g_game.demo_p.offset(1);
     (*cmd).buttons = *fresh23 as ::core::ffi::c_uchar as byte;
 }
-unsafe extern "C" fn IncreaseDemoBuffer(g: &mut GameState) {
+unsafe fn IncreaseDemoBuffer(g: &mut GameState) {
     let mut current_length: ::core::ffi::c_int = 0;
     let mut new_demobuffer: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut new_demop: *mut byte = ::core::ptr::null_mut::<byte>();
@@ -1375,8 +1342,7 @@ unsafe extern "C" fn IncreaseDemoBuffer(g: &mut GameState) {
     g.g_game.demo_p = new_demop;
     g.g_game.demoend = g.g_game.demobuffer.offset(new_length as isize);
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_WriteDemoTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t) {
+pub unsafe fn G_WriteDemoTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t) {
     let mut demo_start: *mut byte = ::core::ptr::null_mut::<byte>();
     if g.g_game.gamekeydown[g.m_controls.key_demo_quit as usize] != 0 {
         G_CheckDemoStatus(g);
@@ -1442,8 +1408,7 @@ pub fn G_VanillaVersionCode(g: &mut GameState) -> ::core::ffi::c_int {
     }
     return 106 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_BeginRecording(g: &mut GameState) {
+pub unsafe fn G_BeginRecording(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     g.g_game.longtics = (M_CheckParm(g, "-longtics") != 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
     g.g_game.lowres_turn = (g.g_game.longtics == 0) as ::core::ffi::c_int as boolean;
@@ -1489,8 +1454,7 @@ pub unsafe extern "C" fn G_BeginRecording(g: &mut GameState) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe fn G_DeferedPlayDemo(g: &mut GameState, name: &str) {
+pub fn G_DeferedPlayDemo(g: &mut GameState, name: &str) {
     g.g_game.defdemoname = name.to_string();
     g.g_game.gameaction = ga_playdemo;
 }
@@ -1511,8 +1475,7 @@ fn DemoVersionDescription(version: ::core::ffi::c_int) -> String {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_DoPlayDemo(g: &mut GameState) {
+pub unsafe fn G_DoPlayDemo(g: &mut GameState) {
     let mut skill: skill_t = sk_baby;
     let mut i: ::core::ffi::c_int = 0;
     let mut episode: ::core::ffi::c_int = 0;
@@ -1581,16 +1544,14 @@ pub unsafe extern "C" fn G_DoPlayDemo(g: &mut GameState) {
     g.g_game.usergame = false_0 as boolean;
     g.g_game.demoplayback = true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe fn G_TimeDemo(g: &mut GameState, name: &str) {
+pub fn G_TimeDemo(g: &mut GameState, name: &str) {
     g.g_game.nodrawers = M_CheckParm(g, "-nodraw") as boolean;
     g.g_game.timingdemo = true_0 as boolean;
     g.d_loop.singletics = true_0 as boolean;
     g.g_game.defdemoname = name.to_string();
     g.g_game.gameaction = ga_playdemo;
 }
-#[no_mangle]
-pub unsafe extern "C" fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
+pub unsafe fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
     let mut endtime: ::core::ffi::c_int = 0;
     if g.g_game.timingdemo != 0 {
         let mut fps: ::core::ffi::c_float = 0.;
@@ -1636,7 +1597,7 @@ pub unsafe extern "C" fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
     }
     return false_0 as boolean;
 }
-pub unsafe extern "C" fn g_game_static_init(g: &mut GameState) {
+pub unsafe fn g_game_static_init(g: &mut GameState) {
     g.g_game.joybuttons = (&raw mut g.g_game.joyarray as *mut boolean).offset(1 as ::core::ffi::c_int as isize)
         as *mut boolean;
     g.g_game.mousebuttons = (&raw mut g.g_game.mousearray as *mut boolean).offset(1 as ::core::ffi::c_int as isize)
@@ -1644,6 +1605,7 @@ pub unsafe extern "C" fn g_game_static_init(g: &mut GameState) {
 }
 
 pub struct GGameState {
+    pub carry: ::core::ffi::c_short,
     pub oldgamestate: gamestate_t,
     pub gameaction: gameaction_t,
     pub gamestate: gamestate_t,
@@ -1726,6 +1688,7 @@ pub struct GGameState {
 impl GGameState {
     pub const fn new() -> Self {
         Self {
+            carry: 0 as ::core::ffi::c_short,
             oldgamestate: GS_LEVEL,
             gameaction: ga_nothing,
             gamestate: GS_LEVEL,

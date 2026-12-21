@@ -3,22 +3,8 @@ use crate::types::*;
 use crate::src::game::{GameState};
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
 pub const KEY_BACKSPACE: ::core::ffi::c_int = 0x7f as ::core::ffi::c_int;
-#[no_mangle]
-pub static mut key_weapon1: ::core::ffi::c_int = '1' as i32;
-#[no_mangle]
-pub static mut key_weapon2: ::core::ffi::c_int = '2' as i32;
-#[no_mangle]
-pub static mut key_weapon3: ::core::ffi::c_int = '3' as i32;
-#[no_mangle]
-pub static mut key_weapon4: ::core::ffi::c_int = '4' as i32;
-#[no_mangle]
-pub static mut key_weapon5: ::core::ffi::c_int = '5' as i32;
-#[no_mangle]
-pub static mut key_weapon6: ::core::ffi::c_int = '6' as i32;
-#[no_mangle]
-pub static mut key_weapon7: ::core::ffi::c_int = '7' as i32;
-#[no_mangle]
-pub static mut key_weapon8: ::core::ffi::c_int = '8' as i32;
+/// Number keys 1-8 select weapons (not configurable in this port).
+pub const KEY_WEAPONS: [::core::ffi::c_int; 8] = [49, 50, 51, 52, 53, 54, 55, 56];
 
 pub struct MControlsState {
     pub key_right: ::core::ffi::c_int,

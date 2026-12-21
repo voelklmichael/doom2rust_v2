@@ -148,6 +148,7 @@ impl GameState {
         crate::src::st_stuff::st_stuff_static_init(g);
         crate::src::tables::tables_static_init(g);
         crate::src::wi_stuff::wi_stuff_static_init(g);
+        crate::src::m_menu::m_menu_static_init(g);
         g
     }
     /// Temporary: a `&mut GameState` detached from the borrow checker, for calls like

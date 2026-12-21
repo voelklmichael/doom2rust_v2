@@ -10,41 +10,7 @@ use crate::src::game::GameState;
 pub const AM_MSGENTERED: ::core::ffi::c_int =
     AM_MSGHEADER | ('e' as i32) << 8 as ::core::ffi::c_int;
 pub const AM_MSGEXITED: ::core::ffi::c_int = AM_MSGHEADER | ('x' as i32) << 8 as ::core::ffi::c_int;
-#[no_mangle]
-pub static mut triangle_guy: [mline_t; 3] = [
-    mline_t {
-        a: mpoint_t {
-            x: (-0.867f64 * R_2 as ::core::ffi::c_double) as fixed_t,
-            y: (-0.5f64 * R_2 as ::core::ffi::c_double) as fixed_t,
-        },
-        b: mpoint_t {
-            x: (0.867f64 * R_2 as ::core::ffi::c_double) as fixed_t,
-            y: (-0.5f64 * R_2 as ::core::ffi::c_double) as fixed_t,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: (0.867f64 * R_2 as ::core::ffi::c_double) as fixed_t,
-            y: (-0.5f64 * R_2 as ::core::ffi::c_double) as fixed_t,
-        },
-        b: mpoint_t {
-            x: 0 as ::core::ffi::c_int,
-            y: (1 as ::core::ffi::c_int) << FRACBITS,
-        },
-    },
-    mline_t {
-        a: mpoint_t {
-            x: 0 as ::core::ffi::c_int,
-            y: (1 as ::core::ffi::c_int) << FRACBITS,
-        },
-        b: mpoint_t {
-            x: (-0.867f64 * R_2 as ::core::ffi::c_double) as fixed_t,
-            y: (-0.5f64 * R_2 as ::core::ffi::c_double) as fixed_t,
-        },
-    },
-];
-#[no_mangle]
-pub static mut thintriangle_guy: [mline_t; 3] = [
+pub const THINTRIANGLE_GUY: [mline_t; 3] = [
     mline_t {
         a: mpoint_t {
             x: (-0.5f64 * R as ::core::ffi::c_double) as fixed_t,
@@ -92,8 +58,7 @@ pub fn AM_saveScaleAndLoc(g: &mut GameState) {
     g.am_map.old_m_w = g.am_map.m_w;
     g.am_map.old_m_h = g.am_map.m_h;
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_restoreScaleAndLoc(g: &mut GameState) {
+pub unsafe fn AM_restoreScaleAndLoc(g: &mut GameState) {
     g.am_map.m_w = g.am_map.old_m_w;
     g.am_map.m_h = g.am_map.old_m_h;
     if g.am_map.followplayer == 0 {
@@ -119,8 +84,7 @@ pub fn AM_addMark(g: &mut GameState) {
         as fixed_t;
     g.am_map.markpointnum = (g.am_map.markpointnum + 1 as ::core::ffi::c_int) % AM_NUMMARKPOINTS;
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_findMinMaxBoundaries(g: &mut GameState) {
+pub unsafe fn AM_findMinMaxBoundaries(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut a: fixed_t = 0;
     let mut b: fixed_t = 0;
@@ -182,10 +146,9 @@ pub fn AM_changeWindowLoc(g: &mut GameState) {
     g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
     g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_initVariables(g: &mut GameState) {
+pub unsafe fn AM_initVariables(g: &mut GameState) {
     let mut pnum: ::core::ffi::c_int = 0;
-    static mut st_notify: event_t = event_t {
+    let st_notify: event_t = event_t {
         type_0: ev_keyup,
         data1: AM_MSGENTERED,
         data2: 0 as ::core::ffi::c_int,
@@ -227,10 +190,9 @@ pub unsafe extern "C" fn AM_initVariables(g: &mut GameState) {
     g.am_map.old_m_y = g.am_map.m_y;
     g.am_map.old_m_w = g.am_map.m_w;
     g.am_map.old_m_h = g.am_map.m_h;
-    ST_Responder(g, &raw mut st_notify);
+    ST_Responder(g, &st_notify);
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_loadPics(g: &mut GameState) {
+pub unsafe fn AM_loadPics(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
@@ -239,8 +201,7 @@ pub unsafe extern "C" fn AM_loadPics(g: &mut GameState) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_unloadPics(g: &mut GameState) {
+pub unsafe fn AM_unloadPics(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < 10 as ::core::ffi::c_int {
@@ -258,8 +219,7 @@ pub fn AM_clearMarks(g: &mut GameState) {
     }
     g.am_map.markpointnum = 0 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_LevelInit(g: &mut GameState) {
+pub unsafe fn AM_LevelInit(g: &mut GameState) {
     g.am_map.leveljuststarted = 0 as ::core::ffi::c_int;
     g.am_map.f_y = 0 as ::core::ffi::c_int;
     g.am_map.f_x = g.am_map.f_y;
@@ -276,9 +236,8 @@ pub unsafe extern "C" fn AM_LevelInit(g: &mut GameState) {
     }
     g.am_map.scale_ftom = FixedDiv(FRACUNIT, g.am_map.scale_mtof);
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_Stop(g: &mut GameState) {
-    static mut st_notify: event_t = event_t {
+pub unsafe fn AM_Stop(g: &mut GameState) {
+    let st_notify: event_t = event_t {
         type_0: ev_keydown,
         data1: ev_keyup as ::core::ffi::c_int,
         data2: AM_MSGEXITED,
@@ -287,21 +246,18 @@ pub unsafe extern "C" fn AM_Stop(g: &mut GameState) {
     };
     AM_unloadPics(g);
     g.am_map.automapactive = false_0 as boolean;
-    ST_Responder(g, &raw mut st_notify);
+    ST_Responder(g, &st_notify);
     g.am_map.stopped = true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_Start(g: &mut GameState) {
-    static mut lastlevel: ::core::ffi::c_int = -(1 as ::core::ffi::c_int);
-    static mut lastepisode: ::core::ffi::c_int = -(1 as ::core::ffi::c_int);
+pub unsafe fn AM_Start(g: &mut GameState) {
     if g.am_map.stopped == 0 {
         AM_Stop(g);
     }
     g.am_map.stopped = false_0 as boolean;
-    if lastlevel != g.g_game.gamemap || lastepisode != g.g_game.gameepisode {
+    if g.am_map.lastlevel != g.g_game.gamemap || g.am_map.lastepisode != g.g_game.gameepisode {
         AM_LevelInit(g);
-        lastlevel = g.g_game.gamemap;
-        lastepisode = g.g_game.gameepisode;
+        g.am_map.lastlevel = g.g_game.gamemap;
+        g.am_map.lastepisode = g.g_game.gameepisode;
     }
     AM_initVariables(g);
     AM_loadPics(g);
@@ -316,26 +272,24 @@ pub fn AM_maxOutWindowScale(g: &mut GameState) {
     g.am_map.scale_ftom = FixedDiv(FRACUNIT, g.am_map.scale_mtof);
     AM_activateNewScale(g);
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_Responder(g: &mut GameState, mut ev: *mut event_t) -> boolean {
+pub unsafe fn AM_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     let mut rc: ::core::ffi::c_int = 0;
-    static mut bigstate: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     let mut key: ::core::ffi::c_int = 0;
     rc = false_0;
     if g.am_map.automapactive == 0 {
-        if (*ev).type_0 as ::core::ffi::c_uint
+        if ev.type_0 as ::core::ffi::c_uint
             == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
-            && (*ev).data1 == g.m_controls.key_map_toggle
+            && ev.data1 == g.m_controls.key_map_toggle
         {
             AM_Start(g);
             g.g_game.viewactive = false_0 as boolean;
             rc = true_0;
         }
-    } else if (*ev).type_0 as ::core::ffi::c_uint
+    } else if ev.type_0 as ::core::ffi::c_uint
         == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         rc = true_0;
-        key = (*ev).data1;
+        key = ev.data1;
         if key == g.m_controls.key_map_east {
             if g.am_map.followplayer == 0 {
                 g.am_map.m_paninc.x = FixedMul((4 as fixed_t) << 16 as ::core::ffi::c_int, g.am_map.scale_ftom);
@@ -367,12 +321,12 @@ pub unsafe extern "C" fn AM_Responder(g: &mut GameState, mut ev: *mut event_t) -
             g.am_map.mtof_zoommul = M_ZOOMIN as fixed_t;
             g.am_map.ftom_zoommul = M_ZOOMOUT as fixed_t;
         } else if key == g.m_controls.key_map_toggle {
-            bigstate = 0 as ::core::ffi::c_int;
+            g.am_map.bigstate = 0 as ::core::ffi::c_int;
             g.g_game.viewactive = true_0 as boolean;
             AM_Stop(g);
         } else if key == g.m_controls.key_map_maxzoom {
-            bigstate = (bigstate == 0) as ::core::ffi::c_int;
-            if bigstate != 0 {
+            g.am_map.bigstate = (g.am_map.bigstate == 0) as ::core::ffi::c_int;
+            if g.am_map.bigstate != 0 {
                 AM_saveScaleAndLoc(g);
                 AM_minOutWindowScale(g);
             } else {
@@ -404,16 +358,16 @@ pub unsafe extern "C" fn AM_Responder(g: &mut GameState, mut ev: *mut event_t) -
             rc = false_0;
         }
         if g.g_game.deathmatch == 0
-            && cht_CheckCheat(&mut g.am_map.cheat_amap, (*ev).data2 as ::core::ffi::c_char) != 0
+            && cht_CheckCheat(&mut g.am_map.cheat_amap, ev.data2 as ::core::ffi::c_char) != 0
         {
             rc = false_0;
             g.am_map.cheating = (g.am_map.cheating + 1 as ::core::ffi::c_int) % 3 as ::core::ffi::c_int;
         }
-    } else if (*ev).type_0 as ::core::ffi::c_uint
+    } else if ev.type_0 as ::core::ffi::c_uint
         == ev_keyup as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         rc = false_0;
-        key = (*ev).data1;
+        key = ev.data1;
         if key == g.m_controls.key_map_east {
             if g.am_map.followplayer == 0 {
                 g.am_map.m_paninc.x = 0 as ::core::ffi::c_int as fixed_t;
@@ -448,8 +402,7 @@ pub fn AM_changeWindowScale(g: &mut GameState) {
         AM_activateNewScale(g);
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_doFollowPlayer(g: &mut GameState) {
+pub unsafe fn AM_doFollowPlayer(g: &mut GameState) {
     if g.am_map.f_oldloc.x != (*(*g.am_map.plr).mo).x || g.am_map.f_oldloc.y != (*(*g.am_map.plr).mo).y {
         g.am_map.m_x = (FixedMul(
             (FixedMul((*(*g.am_map.plr).mo).x, g.am_map.scale_mtof) >> 16 as ::core::ffi::c_int)
@@ -469,8 +422,7 @@ pub unsafe extern "C" fn AM_doFollowPlayer(g: &mut GameState) {
         g.am_map.f_oldloc.y = (*(*g.am_map.plr).mo).y;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_Ticker(g: &mut GameState) {
+pub unsafe fn AM_Ticker(g: &mut GameState) {
     if g.am_map.automapactive == 0 {
         return;
     }
@@ -485,12 +437,10 @@ pub unsafe extern "C" fn AM_Ticker(g: &mut GameState) {
         AM_changeWindowLoc(g);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_clearFB(g: &mut GameState, mut color: ::core::ffi::c_int) {
+pub unsafe fn AM_clearFB(g: &mut GameState, mut color: ::core::ffi::c_int) {
     ::core::ptr::write_bytes((g.am_map.fb as *mut ::core::ffi::c_void) as *mut u8, (color) as u8, ((g.am_map.f_w * g.am_map.f_h) as size_t) as usize);
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_clipMline(g: &mut GameState, mut ml: *mut mline_t, mut fl: *mut fline_t) -> boolean {
+pub unsafe fn AM_clipMline(g: &mut GameState, mut ml: *mut mline_t, mut fl: *mut fline_t) -> boolean {
     let mut outcode1: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     let mut outcode2: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     let mut outside: ::core::ffi::c_int = 0;
@@ -623,8 +573,7 @@ pub unsafe extern "C" fn AM_clipMline(g: &mut GameState, mut ml: *mut mline_t, m
     }
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_drawFline(g: &mut GameState, mut fl: *mut fline_t, mut color: ::core::ffi::c_int) {
+pub unsafe fn AM_drawFline(g: &mut GameState, mut fl: *mut fline_t, mut color: ::core::ffi::c_int) {
     let mut x: ::core::ffi::c_int = 0;
     let mut y: ::core::ffi::c_int = 0;
     let mut dx: ::core::ffi::c_int = 0;
@@ -634,7 +583,6 @@ pub unsafe extern "C" fn AM_drawFline(g: &mut GameState, mut fl: *mut fline_t, m
     let mut ax: ::core::ffi::c_int = 0;
     let mut ay: ::core::ffi::c_int = 0;
     let mut d: ::core::ffi::c_int = 0;
-    static mut fuck: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     if (*fl).a.x < 0 as ::core::ffi::c_int
         || (*fl).a.x >= g.am_map.f_w
         || (*fl).a.y < 0 as ::core::ffi::c_int
@@ -644,9 +592,9 @@ pub unsafe extern "C" fn AM_drawFline(g: &mut GameState, mut fl: *mut fline_t, m
         || (*fl).b.y < 0 as ::core::ffi::c_int
         || (*fl).b.y >= g.am_map.f_h
     {
-        let fresh0 = fuck;
-        fuck = fuck + 1;
-        ::std::eprint!("fuck {} \r", fresh0);
+        let fresh0 = g.am_map.fuck;
+        g.am_map.fuck = g.am_map.fuck + 1;
+        ::std::eprint!("g.am_map.fuck {} \r", fresh0);
         return;
     }
     dx = (*fl).b.x - (*fl).a.x;
@@ -705,9 +653,8 @@ pub unsafe extern "C" fn AM_drawFline(g: &mut GameState, mut fl: *mut fline_t, m
         }
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_drawMline(g: &mut GameState, mut ml: *mut mline_t, mut color: ::core::ffi::c_int) {
-    static mut fl: fline_t = fline_t {
+pub unsafe fn AM_drawMline(g: &mut GameState, mut ml: *mut mline_t, mut color: ::core::ffi::c_int) {
+    let mut fl: fline_t = fline_t {
         a: fpoint_t { x: 0, y: 0 },
         b: fpoint_t { x: 0, y: 0 },
     };
@@ -715,8 +662,7 @@ pub unsafe extern "C" fn AM_drawMline(g: &mut GameState, mut ml: *mut mline_t, m
         AM_drawFline(g, &raw mut fl, color);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_drawGrid(g: &mut GameState, mut color: ::core::ffi::c_int) {
+pub unsafe fn AM_drawGrid(g: &mut GameState, mut color: ::core::ffi::c_int) {
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
     let mut start: fixed_t = 0;
@@ -762,10 +708,9 @@ pub unsafe extern "C" fn AM_drawGrid(g: &mut GameState, mut color: ::core::ffi::
         y += MAPBLOCKUNITS << FRACBITS;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_drawWalls(g: &mut GameState) {
+pub unsafe fn AM_drawWalls(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    static mut l: mline_t = mline_t {
+    let mut l: mline_t = mline_t {
         a: mpoint_t { x: 0, y: 0 },
         b: mpoint_t { x: 0, y: 0 },
     };
@@ -812,8 +757,7 @@ pub unsafe extern "C" fn AM_drawWalls(g: &mut GameState) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_rotate(g: &mut GameState, mut x: *mut fixed_t, mut y: *mut fixed_t, mut a: angle_t) {
+pub unsafe fn AM_rotate(g: &mut GameState, mut x: *mut fixed_t, mut y: *mut fixed_t, mut a: angle_t) {
     let mut tmpx: fixed_t = 0;
     tmpx = FixedMul(*x, *g.tables.finecosine.offset((a >> ANGLETOFINESHIFT) as isize))
         - FixedMul(*y, g.tables.finesine[(a >> ANGLETOFINESHIFT) as usize]);
@@ -821,8 +765,7 @@ pub unsafe extern "C" fn AM_rotate(g: &mut GameState, mut x: *mut fixed_t, mut y
         + FixedMul(*y, *g.tables.finecosine.offset((a >> ANGLETOFINESHIFT) as isize));
     *x = tmpx;
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_drawLineCharacter(g: &mut GameState, 
+pub unsafe fn AM_drawLineCharacter(g: &mut GameState, 
     mut lineguy: *mut mline_t,
     mut lineguylines: ::core::ffi::c_int,
     mut scale: fixed_t,
@@ -864,11 +807,10 @@ pub unsafe extern "C" fn AM_drawLineCharacter(g: &mut GameState,
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_drawPlayers(g: &mut GameState) {
+pub unsafe fn AM_drawPlayers(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut p: *mut player_t = ::core::ptr::null_mut::<player_t>();
-    static mut their_colors: [::core::ffi::c_int; 4] = [GREENS, GRAYS, BROWNS, REDS];
+    let mut their_colors: [::core::ffi::c_int; 4] = [GREENS, GRAYS, BROWNS, REDS];
     let mut their_color: ::core::ffi::c_int = -(1 as ::core::ffi::c_int);
     let mut color: ::core::ffi::c_int = 0;
     if g.g_game.netgame == 0 {
@@ -926,8 +868,7 @@ pub unsafe extern "C" fn AM_drawPlayers(g: &mut GameState) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_drawThings(g: &mut GameState, 
+pub unsafe fn AM_drawThings(g: &mut GameState, 
     mut colors: ::core::ffi::c_int,
     mut colorrange: ::core::ffi::c_int,
 ) {
@@ -937,8 +878,9 @@ pub unsafe extern "C" fn AM_drawThings(g: &mut GameState,
     while i < g.p_setup.numsectors {
         t = (*g.p_setup.sectors.offset(i as isize)).thinglist;
         while !t.is_null() {
+            let mut thintriangle_guy = THINTRIANGLE_GUY;
             AM_drawLineCharacter(g.alias(), 
-                &raw mut thintriangle_guy as *mut mline_t,
+                thintriangle_guy.as_mut_ptr(),
                 (::core::mem::size_of::<[mline_t; 3]>() as usize)
                     .wrapping_div(::core::mem::size_of::<mline_t>() as usize)
                     as ::core::ffi::c_int,
@@ -953,8 +895,7 @@ pub unsafe extern "C" fn AM_drawThings(g: &mut GameState,
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_drawMarks(g: &mut GameState) {
+pub unsafe fn AM_drawMarks(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut fx: ::core::ffi::c_int = 0;
     let mut fy: ::core::ffi::c_int = 0;
@@ -979,13 +920,11 @@ pub unsafe extern "C" fn AM_drawMarks(g: &mut GameState) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_drawCrosshair(g: &mut GameState, mut color: ::core::ffi::c_int) {
+pub unsafe fn AM_drawCrosshair(g: &mut GameState, mut color: ::core::ffi::c_int) {
     *g.am_map.fb.offset((g.am_map.f_w * (g.am_map.f_h + 1 as ::core::ffi::c_int) / 2 as ::core::ffi::c_int) as isize) =
         color as byte;
 }
-#[no_mangle]
-pub unsafe extern "C" fn AM_Drawer(g: &mut GameState) {
+pub unsafe fn AM_Drawer(g: &mut GameState) {
     if g.am_map.automapactive == 0 {
         return;
     }
@@ -1015,6 +954,10 @@ pub fn am_map_static_init(g: &mut GameState) {
 }
 
 pub struct AmMapState {
+    pub fuck: ::core::ffi::c_int,
+    pub bigstate: ::core::ffi::c_int,
+    pub lastepisode: ::core::ffi::c_int,
+    pub lastlevel: ::core::ffi::c_int,
     pub player_arrow: [mline_t; 7],
     pub cheat_player_arrow: [mline_t; 16],
     pub cheating: ::core::ffi::c_int,
@@ -1067,6 +1010,10 @@ pub struct AmMapState {
 impl AmMapState {
     pub const fn new() -> Self {
         Self {
+            fuck: 0 as ::core::ffi::c_int,
+            bigstate: 0 as ::core::ffi::c_int,
+            lastepisode: -(1 as ::core::ffi::c_int),
+            lastlevel: -(1 as ::core::ffi::c_int),
             player_arrow: [
     mline_t {
         a: mpoint_t {

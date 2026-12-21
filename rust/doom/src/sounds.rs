@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::game::GameState;
-pub unsafe extern "C" fn sounds_static_init(g: &mut GameState) {
+pub unsafe fn sounds_static_init(g: &mut GameState) {
     g.sounds.S_sfx = [
         sfxinfo_struct {
             name: *b"none\0\0\0\0\0",
