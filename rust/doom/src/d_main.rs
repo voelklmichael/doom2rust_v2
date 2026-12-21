@@ -50,12 +50,6 @@ pub unsafe extern "C" fn D_ProcessEvents(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn D_Display(g: &mut GameState) {
-    static mut viewactivestate: boolean = false_0 as boolean;
-    static mut menuactivestate: boolean = false_0 as boolean;
-    static mut inhelpscreensstate: boolean = false_0 as boolean;
-    static mut fullscreen: boolean = false_0 as boolean;
-    static mut oldgamestate: gamestate_t = 4294967295 as gamestate_t;
-    static mut borderdrawcount: ::core::ffi::c_int = 0;
     let mut nowtime: ::core::ffi::c_int = 0;
     let mut tics: ::core::ffi::c_int = 0;
     let mut wipestart: ::core::ffi::c_int = 0;
@@ -69,8 +63,8 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
     redrawsbar = false_0 as boolean;
     if g.r_main.setsizeneeded != 0 {
         R_ExecuteSetViewSize(g);
-        oldgamestate = 4294967295 as gamestate_t;
-        borderdrawcount = 3 as ::core::ffi::c_int;
+        g.d_main.oldgamestate = 4294967295 as gamestate_t;
+        g.d_main.borderdrawcount = 3 as ::core::ffi::c_int;
     }
     if g.g_game.gamestate as ::core::ffi::c_uint != g.d_main.wipegamestate as ::core::ffi::c_uint {
         wipe = true_0 as boolean;
@@ -94,17 +88,17 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
                 if g.am_map.automapactive != 0 {
                     AM_Drawer(g);
                 }
-                if wipe != 0 || g.r_draw.viewheight != 200 as ::core::ffi::c_int && fullscreen != 0 {
+                if wipe != 0 || g.r_draw.viewheight != 200 as ::core::ffi::c_int && g.d_main.fullscreen != 0 {
                     redrawsbar = true_0 as boolean;
                 }
-                if inhelpscreensstate != 0 && g.m_menu.inhelpscreens == 0 {
+                if g.d_main.inhelpscreensstate != 0 && g.m_menu.inhelpscreens == 0 {
                     redrawsbar = true_0 as boolean;
                 }
                 ST_Drawer(g.alias(), 
                     (g.r_draw.viewheight == 200 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean,
                     redrawsbar,
                 );
-                fullscreen =
+                g.d_main.fullscreen =
                     (g.r_draw.viewheight == 200 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
             }
         }
@@ -133,38 +127,38 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
     {
         HU_Drawer(g);
     }
-    if g.g_game.gamestate as ::core::ffi::c_uint != oldgamestate as ::core::ffi::c_uint
+    if g.g_game.gamestate as ::core::ffi::c_uint != g.d_main.oldgamestate as ::core::ffi::c_uint
         && g.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         I_SetPalette(g.alias(), W_CacheLumpName(g, "PLAYPAL", PU_CACHE as ::core::ffi::c_int) as *mut byte);
     }
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
-        && oldgamestate as ::core::ffi::c_uint
+        && g.d_main.oldgamestate as ::core::ffi::c_uint
             != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        viewactivestate = false_0 as boolean;
+        g.d_main.viewactivestate = false_0 as boolean;
         R_FillBackScreen(g);
     }
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && g.am_map.automapactive == 0
         && g.r_draw.scaledviewwidth != 320 as ::core::ffi::c_int
     {
-        if g.m_menu.menuactive != 0 || menuactivestate != 0 || viewactivestate == 0 {
-            borderdrawcount = 3 as ::core::ffi::c_int;
+        if g.m_menu.menuactive != 0 || g.d_main.menuactivestate != 0 || g.d_main.viewactivestate == 0 {
+            g.d_main.borderdrawcount = 3 as ::core::ffi::c_int;
         }
-        if borderdrawcount != 0 {
+        if g.d_main.borderdrawcount != 0 {
             R_DrawViewBorder(g);
-            borderdrawcount -= 1;
+            g.d_main.borderdrawcount -= 1;
         }
     }
     if g.g_game.testcontrols != 0 {
         V_DrawMouseSpeedBox(g.alias(), g.g_game.testcontrols_mousespeed);
     }
-    menuactivestate = g.m_menu.menuactive;
-    viewactivestate = g.g_game.viewactive;
-    inhelpscreensstate = g.m_menu.inhelpscreens;
+    g.d_main.menuactivestate = g.m_menu.menuactive;
+    g.d_main.viewactivestate = g.g_game.viewactive;
+    g.d_main.inhelpscreensstate = g.m_menu.inhelpscreens;
     g.d_main.wipegamestate = g.g_game.gamestate;
-    oldgamestate = g.d_main.wipegamestate;
+    g.d_main.oldgamestate = g.d_main.wipegamestate;
     if g.g_game.paused != 0 {
         if g.am_map.automapactive != 0 {
             y = 4 as ::core::ffi::c_int;
@@ -869,6 +863,12 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
 }
 
 pub struct DMainState {
+    pub borderdrawcount: ::core::ffi::c_int,
+    pub oldgamestate: gamestate_t,
+    pub fullscreen: boolean,
+    pub inhelpscreensstate: boolean,
+    pub menuactivestate: boolean,
+    pub viewactivestate: boolean,
     pub savegamedir: String,
     pub iwadfile: String,
     pub devparm: boolean,
@@ -896,6 +896,12 @@ pub struct DMainState {
 impl DMainState {
     pub const fn new() -> Self {
         Self {
+            borderdrawcount: 0,
+            oldgamestate: 4294967295 as gamestate_t,
+            fullscreen: false_0 as boolean,
+            inhelpscreensstate: false_0 as boolean,
+            menuactivestate: false_0 as boolean,
+            viewactivestate: false_0 as boolean,
             savegamedir: String::new(),
             iwadfile: String::new(),
             devparm: 0,

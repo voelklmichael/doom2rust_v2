@@ -248,7 +248,7 @@ pub unsafe extern "C" fn wipe_ScreenWipe(g: &mut GameState,
     mut ticks: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
     let mut rc: ::core::ffi::c_int = 0;
-    static mut wipes: [Option<
+    let mut wipes: [Option<
         unsafe extern "C" fn(&mut GameState, 
             ::core::ffi::c_int,
             ::core::ffi::c_int,

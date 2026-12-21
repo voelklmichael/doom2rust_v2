@@ -6,7 +6,7 @@ use crate::src::hu_stuff::{HU_Responder, HU_Ticker, HU_dequeueChatChar};
 use crate::src::i_system::{I_Error, I_Quit};
 use crate::src::i_timer::{I_GetTime};
 use crate::src::m_argv::{M_CheckParm, M_CheckParmWithArgs};
-use crate::src::m_controls::{key_weapon1, key_weapon2, key_weapon3, key_weapon4, key_weapon5, key_weapon6, key_weapon7, key_weapon8};
+use crate::src::m_controls::KEY_WEAPONS;
 use crate::src::m_menu::{M_StartControlPanel};
 use crate::src::m_misc::{M_TempFile, M_WriteFile};
 use crate::src::m_random::{M_ClearRandom, P_Random};
@@ -26,18 +26,6 @@ use crate::src::w_wad::{W_CacheLumpName, W_CheckNumForName, W_ReleaseLumpName};
 use crate::src::wi_stuff::{WI_End, WI_Start, WI_Ticker};
 use crate::src::z_zone::{Z_CheckHeap, Z_Free, Z_Malloc};
 use crate::src::game::GameState;
-static mut weapon_keys: [*mut ::core::ffi::c_int; 8] = unsafe {
-    [
-        &raw const key_weapon1 as *mut ::core::ffi::c_int,
-        &raw const key_weapon2 as *mut ::core::ffi::c_int,
-        &raw const key_weapon3 as *mut ::core::ffi::c_int,
-        &raw const key_weapon4 as *mut ::core::ffi::c_int,
-        &raw const key_weapon5 as *mut ::core::ffi::c_int,
-        &raw const key_weapon6 as *mut ::core::ffi::c_int,
-        &raw const key_weapon7 as *mut ::core::ffi::c_int,
-        &raw const key_weapon8 as *mut ::core::ffi::c_int,
-    ]
-};
 fn WeaponSelectable(g: &mut GameState, mut weapon: weapontype_t) -> boolean {
     if weapon as ::core::ffi::c_uint == wp_supershotgun as ::core::ffi::c_int as ::core::ffi::c_uint
         && (if g.doomstat.gamemission as ::core::ffi::c_uint
@@ -239,10 +227,9 @@ pub unsafe extern "C" fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t
     } else {
         i = 0 as ::core::ffi::c_int;
         while (i as usize)
-            < (::core::mem::size_of::<[*mut ::core::ffi::c_int; 8]>() as usize)
-                .wrapping_div(::core::mem::size_of::<*mut ::core::ffi::c_int>() as usize)
+            < (KEY_WEAPONS.len())
         {
-            let mut key: ::core::ffi::c_int = *weapon_keys[i as usize];
+            let mut key: ::core::ffi::c_int = KEY_WEAPONS[i as usize];
             if g.g_game.gamekeydown[key as usize] != 0 {
                 (*cmd).buttons = ((*cmd).buttons as ::core::ffi::c_int
                     | BT_CHANGE as ::core::ffi::c_int) as byte;
@@ -345,13 +332,12 @@ pub unsafe extern "C" fn G_BuildTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t
             | g.g_game.savegameslot << BTS_SAVESHIFT as ::core::ffi::c_int) as byte;
     }
     if g.g_game.lowres_turn != 0 {
-        static mut carry: ::core::ffi::c_short = 0 as ::core::ffi::c_short;
         let mut desired_angleturn: ::core::ffi::c_short = 0;
-        desired_angleturn = ((*cmd).angleturn as ::core::ffi::c_int + carry as ::core::ffi::c_int)
+        desired_angleturn = ((*cmd).angleturn as ::core::ffi::c_int + g.g_game.carry as ::core::ffi::c_int)
             as ::core::ffi::c_short;
         (*cmd).angleturn = (desired_angleturn as ::core::ffi::c_int + 128 as ::core::ffi::c_int
             & 0xff00 as ::core::ffi::c_int) as ::core::ffi::c_short;
-        carry = (desired_angleturn as ::core::ffi::c_int - (*cmd).angleturn as ::core::ffi::c_int)
+        g.g_game.carry = (desired_angleturn as ::core::ffi::c_int - (*cmd).angleturn as ::core::ffi::c_int)
             as ::core::ffi::c_short;
     }
 }
@@ -1644,6 +1630,7 @@ pub unsafe extern "C" fn g_game_static_init(g: &mut GameState) {
 }
 
 pub struct GGameState {
+    pub carry: ::core::ffi::c_short,
     pub oldgamestate: gamestate_t,
     pub gameaction: gameaction_t,
     pub gamestate: gamestate_t,
@@ -1726,6 +1713,7 @@ pub struct GGameState {
 impl GGameState {
     pub const fn new() -> Self {
         Self {
+            carry: 0 as ::core::ffi::c_short,
             oldgamestate: GS_LEVEL,
             gameaction: ga_nothing,
             gamestate: GS_LEVEL,

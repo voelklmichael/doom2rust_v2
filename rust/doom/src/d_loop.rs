@@ -195,13 +195,12 @@ pub unsafe extern "C" fn TryRunTics(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut lowtic: ::core::ffi::c_int = 0;
     let mut entertic: ::core::ffi::c_int = 0;
-    static mut oldentertics: ::core::ffi::c_int = 0;
     let mut realtics: ::core::ffi::c_int = 0;
     let mut availabletics: ::core::ffi::c_int = 0;
     let mut counts: ::core::ffi::c_int = 0;
     entertic = I_GetTime(g) / g.d_loop.ticdup;
-    realtics = entertic - oldentertics;
-    oldentertics = entertic;
+    realtics = entertic - g.d_loop.oldentertics;
+    g.d_loop.oldentertics = entertic;
     if g.d_loop.singletics != 0 {
         BuildNewTic(g);
     } else {
@@ -277,6 +276,7 @@ pub fn D_RegisterLoopCallbacks(g: &mut GameState, mut i: *mut loop_interface_t) 
 }
 
 pub struct DLoopState {
+    pub oldentertics: ::core::ffi::c_int,
     pub ticdata: [ticcmd_set_t; 128],
     pub maketic: ::core::ffi::c_int,
     pub recvtic: ::core::ffi::c_int,
@@ -298,6 +298,7 @@ pub struct DLoopState {
 impl DLoopState {
     pub const fn new() -> Self {
         Self {
+            oldentertics: 0,
             ticdata: [ticcmd_set_t {
     cmds: [ticcmd_t {
         forwardmove: 0,
