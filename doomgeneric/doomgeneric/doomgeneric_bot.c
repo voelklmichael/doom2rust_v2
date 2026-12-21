@@ -536,20 +536,22 @@ static double tp(int i, const char *name, double def)
     if (!init[i]) { init[i] = 1; const char *e = getenv(name); v[i] = e ? atof(e) : def; }
     return v[i];
 }
+static int plan_rush_next(void);
+static int rush;   // plan target is time critical (lift crossing): run straight
 static void steer(long tic, double tx, double ty, int allow_run, int forward)
 {
     mobj_t *mo = players[consoleplayer].mo;
     double px = mo->x / 65536.0, py = mo->y / 65536.0;
     double err = BAM2DEG(ang_to(tx - px, ty - py) - mo->angle);
-    int fastturn = (forced_item >= 0 && fabs(err) > 50 && turn_held >= 6);
+    int fastturn = ((forced_item >= 0 || rush) && fabs(err) > 50 && turn_held >= 6);
     double rate = turn_held < 6 ? 1.76 : (fastturn ? 7.03 : 3.52);
     int turn = 0;
     double db = rate * 0.75;
     if (forward && allow_run && turn_held == 0 && !nearw[cell_of((int)px, (int)py)] && !ledge[cell_of((int)px, (int)py)]) db = tp(0, "P_DB", 4.5);
-    if (forced_item >= 0 && forward) db = 10;
+    if ((forced_item >= 0 || rush) && forward) db = 10;
     if (err > db) turn = 1; else if (err < -db) turn = -1;
     int nw = nearw[cell_of((int)px, (int)py)] && forced_item < 0;
-    if (fabs(err) > (nw ? tp(1, "P_NW", 9) : tp(2, "P_FWD", 20))) { allow_run = 0; forward = 0; }
+    if (fabs(err) > (rush ? tp(7, "P_RFWD", 75) : nw ? tp(1, "P_NW", 9) : tp(2, "P_FWD", 20))) { allow_run = 0; forward = 0; }
     if ((nw || ledge[cell_of((int)px, (int)py)]) && forced_item < 0) allow_run = 0;
     // momentum brake: running momentum carries ~10 ticks of travel; if that would take us off a ledge we do not
     // intend to drop from, stop pushing and push back instead
@@ -569,7 +571,7 @@ static void steer(long tic, double tx, double ty, int allow_run, int forward)
     turn_held = turn ? turn_held + 1 : 0;
     fwd_cnt += forward;
     emit(tic, forward, KEY_UPARROW);
-    emit(tic, (forward && allow_run && fabs(err) < (forced_item >= 0 ? 20 : tp(3, "P_RUN", 9)) && (!turn || forced_item >= 0 || (tp(4, "P_RT", 0) > 0 && turn_held <= tp(4, "P_RT", 0)))) || (fastturn && turn), KEY_RSHIFT);
+    emit(tic, (forward && allow_run && fabs(err) < ((forced_item >= 0 || rush) ? 20 : tp(3, "P_RUN", 9)) && (!turn || (forced_item >= 0 || rush) || (tp(4, "P_RT", 0) > 0 && turn_held <= tp(4, "P_RT", 0)))) || (fastturn && turn), KEY_RSHIFT);
 }
 
 static int floor_clear(double ax, double ay, double bx, double by)
@@ -599,9 +601,9 @@ static int path_next(int from, int goal, double *tx, double *ty, int *steps)
     }
     if (j == 0) return 0;
     int pick = j - 1;
-    for (int i = j - 1; i >= 0 && i > j - 16; i--) {
+    for (int i = j - 1; i >= 0 && i > j - (rush ? 48 : 16); i--) {
         double qx = gx0 + (pth[i] % gw) * CS, qy = gy0 + (pth[i] / gw) * CS;
-        if (hypot(qx - px, qy - py) > 100) break;
+        if (hypot(qx - px, qy - py) > (rush ? tp(8, "P_RLOOK", 260) : 100)) break;
         if (los_clear(px, py, qx, qy) && floor_clear(px, py, qx, qy)) pick = i;
     }
     for (int i = pick; i >= 0; i--) {   // never aim at a target closer than 28 units: heading flips wildly
@@ -620,6 +622,60 @@ static int path_next(int from, int goal, double *tx, double *ty, int *steps)
     return 1;
 }
 
+// DG_BOT_PLAN=<file>: line numbers (whitespace separated) in the order tools/sectorgraph.py says they must be
+// triggered. They are taken before items, but only when reachable without dropping down (so the bot never
+// jumps into a pit before the line that raises it was fired).
+static int plan_lines[256], plan_rush[256], nplan, plan_loaded;
+static int rehearse_line = -1; static unsigned char rehearsed[8192];
+static int have_key_for(int sp)
+{
+    player_t *p = &players[consoleplayer];
+    switch (sp) { case 26: case 32: case 99: case 133: return p->cards[0] || p->cards[3];
+                  case 27: case 34: case 136: case 137: return p->cards[1] || p->cards[4];
+                  case 28: case 33: case 134: case 135: return p->cards[2] || p->cards[5]; }
+    return 1;
+}
+static int plan_pick(int start, int allow_chain)
+{
+    if (!plan_loaded) { plan_loaded = 1; const char *f = getenv("DG_BOT_PLAN"); FILE *fp = f ? fopen(f, "r") : NULL;
+        if (fp) { char tok[32]; while (nplan < 256 && fscanf(fp, "%31s", tok) == 1) { plan_rush[nplan] = tok[0] == '!'; plan_lines[nplan++] = atoi(tok + (tok[0] == '!')); } fclose(fp); } }
+    rush = 0;
+    if (!nplan || forced_item >= 0 || forced_line >= 0) return 0;
+    pass_mode = 1; allow_drop = 0; dijkstra(start);
+    for (int k = 0; k < nplan; k++) {
+        int li = plan_lines[k]; if (li >= numlines || li >= 8192) continue;
+        line_t *l = &lines[li];
+        if (!allow_chain) {   // timed lift crossings (lift trigger followed by rushed lines) only when nothing else is left
+            if (plan_rush[k] && k > 0 && !(line_tried[plan_lines[k - 1]] || lines[plan_lines[k - 1]].special == 0)) continue;
+            if (lift_spec(l->special) && k + 1 < nplan && plan_rush[k + 1]) continue;
+        }
+        if (line_tried[li] || l->special == 0 || (lift_spec(l->special) && !getenv("DG_BOT_PLANLIFT")) || !have_key_for(l->special)) continue;
+        if (allow_chain && lift_spec(l->special) && k + 1 < nplan && plan_rush[k + 1]) {
+            int j = k + 1; while (j + 1 < nplan && plan_rush[j + 1]) j++;
+            int rl = plan_lines[j];
+            if (rl < 8192 && !rehearsed[rl]) {   // walk the timed route once first so that monsters on it are dead
+                double rx, ry; int rc = stand_cell_for_line(&lines[rl], &rx, &ry);
+                if (rc >= 0 && dist[rc] < (1 << 30)) {
+                    goal_kind = G_WALK; walking = 0; goal_idx = rl; goal_cell = rc; goal_fx = rx; goal_fy = ry; rehearse_line = rl; rush = 0;
+                    if (botlog) fprintf(botlog, "# rehearse line %d before lift line %d\n", rl, li);
+                    return 1;
+                }
+            }
+        }
+        double fx, fy; int c = stand_cell_for_line(l, &fx, &fy);
+        if (botlog && cur_tic % 500 < 5) fprintf(botlog, "# plan %ld line %d spec %d stand=%d dist=%d\n", cur_tic, li, l->special, c, c >= 0 ? dist[c] : -1);
+        if (c < 0 || dist[c] >= (1 << 30)) continue;
+        goal_kind = (use_spec(l->special) || manual_door(l->special)) ? G_USE : G_WALK; walking = 0; goal_idx = li; goal_cell = c; goal_fx = fx; goal_fy = fy; rush = plan_rush[k];
+        return 1;
+    }
+    return 0;
+}
+// is the line being walked a plan line directly followed by a rushed (timed) line?
+static int plan_rush_next(void)
+{
+    for (int k = 0; k + 1 < nplan; k++) if (plan_lines[k] == goal_idx && plan_rush[k + 1]) return 1;
+    return 0;
+}
 static void refresh_items(void)
 {
     // items fall when their floor lowers (donut pillar, lifts): keep the live height
@@ -653,20 +709,26 @@ static void plan_goal(long tic)
         { static int why_done; const char *w = getenv("DG_BOT_WHY");
           if (w && !why_done && tic >= atol(w)) { why_done = 1;
               for (int ps = 0; ps < 3; ps++) { pass_mode = ps ? 1 : 0; allow_drop = ps == 2; dijkstra(start);
+                  if (getenv("DG_BOT_SECSTAT") && ps == 2) {
+                      static int cnt_ok[1024], cnt_reach[1024]; memset(cnt_ok, 0, sizeof cnt_ok); memset(cnt_reach, 0, sizeof cnt_reach);
+                      for (size_t c = 0; c < (size_t)gw * gh; c++) { int sc = (int)(csecs[c]); if (sc < 1024) { cnt_ok[sc] += okc[c]; cnt_reach[sc] += okc[c] && dist[c] < (1 << 30); } }
+                      for (const char *q = getenv("DG_BOT_SECSTAT"); *q;) { int sc = atoi(q); fprintf(stderr, "secstat %d ok=%d reached=%d floor=%d ceil=%d\n", sc, cnt_ok[sc], cnt_reach[sc], FI(sectors[sc].floorheight), FI(sectors[sc].ceilingheight)); while (*q && *q != ',') q++; if (*q) q++; } }
                   for (int i = 0; i < nitems; i++) if (!items[i].done) {
                       int c = best_cell_item(items[i].x, items[i].y, items[i].z);
                       { int ic = cell_of(items[i].x, items[i].y); sector_t *isc = sector_at(items[i].x, items[i].y); if (ps == 0) fprintf(stderr, "whycell item %d ok=%d blk=%d flr=%d cmin=%d sec=%d f=%d c=%d solid=%d\n", i, okc[ic], blk[ic], flr[ic], cmin[ic], (int)(isc - sectors), FI(isc->floorheight), FI(isc->ceilingheight), solidc[ic]); }
                       fprintf(stderr, "why pass%d item %d type=%d at %d,%d z=%d cell=%d dist=%d\n", ps, i, items[i].type, items[i].x, items[i].y, items[i].z, c, c >= 0 ? dist[c] : -1); } } } }
         int got = 0;
+        got = plan_pick(start, 0);
         static const int pm[3] = {0, 1, 1}, ad[3] = {0, 0, 1};
         // items first: strict, then relaxed ledges, then allow drops
-        { int bestps = -1, bestcost = 1 << 30;
+        if (!got) { int bestps = -1, bestcost = 1 << 30;
           for (int ps = 0; ps < 3; ps++) {
               pass_mode = pm[ps]; allow_drop = ad[ps]; dijkstra(start);
               if (pick_goal(0)) { int cst = pick_cost + ps * 350 + (forced_item >= 0 || forced_line >= 0 ? -100000 : 0); if (cst < bestcost) { bestcost = cst; bestps = ps; } }
               if (bestps == 0 && ps == 0 && pick_cost < 350) break;
           }
           if (bestps >= 0) { pass_mode = pm[bestps]; allow_drop = ad[bestps]; dijkstra(start); got = pick_goal(0); } }
+        if (!got) got = plan_pick(start, 1);
         // switches / walk triggers: no drops first, then with drops
         for (int ps = 1; ps < 3 && !got; ps++) { pass_mode = pm[ps]; allow_drop = ad[ps]; dijkstra(start); got = pick_goal(1); }
         // exit: no drops if possible
@@ -745,7 +807,7 @@ static void bot_play(long tic)
         // expire temp blocks every 700 tics
         static long last_clear; if (tic - last_clear > 700) { memset(tempblk, 0, (size_t)gw * gh); last_clear = tic; }
     }
-    if (verb_from >= 0 && tic >= verb_from && botlog) fprintf(botlog, "V %ld %.0f %.0f ang=%.0f kind=%d idx=%d cell=%d me=%d dist=%d wait=%ld z=%d sf=%d sc=%d fwd=%d tgt=%.0f,%.0f j=%d l70=%d\n", tic, px, py, BAM2DEG(mo->angle), goal_kind, goal_idx, goal_cell, cell_of((int)px,(int)py), dist[cell_of((int)px,(int)py)], wait_until, FI(mo->z), FI(mo->subsector->sector->floorheight), FI(mo->subsector->sector->ceilingheight), fwd_cnt, dbg_tx, dbg_ty, dbg_j, numsectors > 70 ? FI(sectors[70].floorheight) : 0);
+    if (verb_from >= 0 && tic >= verb_from && botlog) fprintf(botlog, "V %ld %.0f %.0f ang=%.0f kind=%d idx=%d cell=%d me=%d dist=%d wait=%ld z=%d sf=%d sc=%d fwd=%d tgt=%.0f,%.0f j=%d l70=%d rush=%d\n", tic, px, py, BAM2DEG(mo->angle), goal_kind, goal_idx, goal_cell, cell_of((int)px,(int)py), dist[cell_of((int)px,(int)py)], wait_until, FI(mo->z), FI(mo->subsector->sector->floorheight), FI(mo->subsector->sector->ceilingheight), fwd_cnt, dbg_tx, dbg_ty, dbg_j, numsectors > 165 ? FI(sectors[165].floorheight) : 0, rush);
     if (dump_at >= 0 && tic == dump_at) dump_grid(tic, px, py);
     if (tic < wait_until) { emit(tic, 0, KEY_UPARROW); emit(tic, 0, KEY_RSHIFT); return; }
     if (tic < fight_until && fight_target && fight_target->health > 0 && (fight_target->flags & MF_SHOOTABLE)) {
@@ -779,6 +841,7 @@ static void bot_play(long tic)
         if (goal_kind == G_ITEM) tried[goal_idx] = 1;
         else if (goal_kind == G_USE || goal_kind == G_WALK) { line_tried[goal_idx] = 1; walking = 0; }
         if (botlog) fprintf(botlog, "# %ld goal timeout kind=%d idx=%d\n", tic, goal_kind, goal_idx);
+        if (goal_idx == rehearse_line) { rehearsed[goal_idx] = 1; rehearse_line = -1; line_tried[goal_idx] = 0; }
         goal_kind = G_NONE; next_plan = 0; return;
     }
 
@@ -812,14 +875,21 @@ static void bot_play(long tic)
         }
         return;
     }
+    if (goal_kind == G_WALK && plan_rush_next()) {   // timed lift trigger: done the moment the line is crossed, even on the way
+        static int tg = -1, ts; int ex = P_PointOnLineSide(mo->x, mo->y, &lines[goal_idx]);
+        if (tg != goal_idx) { tg = goal_idx; ts = ex; }
+        else if (ex != ts) { tg = -1; forced_line = -1; line_tried[goal_idx] = 1; walking = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + 1; return; }
+    }
     if (!at_goal && goal_kind == G_WALK && hypot(gcx - px, gcy - py) < 14) at_goal = 1;
+    if (goal_kind == G_WALK && at_goal && !walking && goal_idx == rehearse_line) { rehearsed[goal_idx] = 1; rehearse_line = -1; line_tried[goal_idx] = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + 2; return; }
     if (goal_kind == G_WALK && (at_goal || walking)) {
         line_t *l = &lines[goal_idx];
         double ax = FI(l->v1->x), ay = FI(l->v1->y), dx = FI(l->v2->x) - ax, dy = FI(l->v2->y) - ay, len = sqrt(dx * dx + dy * dy);
         double nx = dy / len, ny = -dx / len, mx = goal_fx, my = goal_fy;
         double side = (px - mx) * nx + (py - my) * ny;
-        if (!walking) { walking = 1; walk_s0 = side >= 0 ? 1 : -1; }
-        if (walk_s0 * side < -10) { forced_line = -1; line_tried[goal_idx] = 1; walking = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + 2; return; }
+        static int exact0; int exact = P_PointOnLineSide(mo->x, mo->y, l);
+        if (!walking) { walking = 1; walk_s0 = side >= 0 ? 1 : -1; exact0 = exact; }
+        if (walk_s0 * side < -10 || (exact != exact0 && plan_rush_next())) { forced_line = -1; line_tried[goal_idx] = 1; walking = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + 2; return; }
         steer(tic, mx - walk_s0 * nx * 30, my - walk_s0 * ny * 30, 0, 1);
         return;
     }
