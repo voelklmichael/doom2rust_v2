@@ -221,7 +221,7 @@ pub unsafe extern "C" fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef)
         if !(*thing).sprev.ptr(&g.p_tick).is_null() {
             (*(*thing).sprev.ptr(&g.p_tick)).snext = MobjRef::of((*thing).snext.ptr(&g.p_tick));
         } else {
-            (*(*(*thing).subsector).sector).thinglist = MobjRef::of((*thing).snext.ptr(&g.p_tick) as *mut mobj_t);
+            (*(*(*thing).subsector).sector.ptr(&g.p_setup)).thinglist = MobjRef::of((*thing).snext.ptr(&g.p_tick) as *mut mobj_t);
         }
     }
     if (*thing).flags & MF_NOBLOCKMAP as ::core::ffi::c_int == 0 {
@@ -254,7 +254,7 @@ pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
     ss = R_PointInSubsector(g, (*thing).x, (*thing).y);
     (*thing).subsector = ss as *mut subsector_s;
     if (*thing).flags & MF_NOSECTOR as ::core::ffi::c_int == 0 {
-        sec = (*ss).sector;
+        sec = (*ss).sector.ptr(&g.p_setup);
         (*thing).sprev = MobjRef::of(::core::ptr::null_mut::<mobj_s>());
         (*thing).snext = MobjRef::of((*sec).thinglist.ptr(&g.p_tick) as *mut mobj_s);
         if !(*sec).thinglist.ptr(&g.p_tick).is_null() {

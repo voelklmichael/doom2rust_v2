@@ -685,7 +685,7 @@ pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState,
         (*target).momy += FixedMul(thrust, g.tables.finesine[ang as usize]);
     }
     if !player.is_null() {
-        if (*(*(*target).subsector).sector).special as ::core::ffi::c_int
+        if (*(*(*target).subsector).sector.ptr(&g.p_setup)).special as ::core::ffi::c_int
             == 11 as ::core::ffi::c_int
             && damage >= (*target).health
         {

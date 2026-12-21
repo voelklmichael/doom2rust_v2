@@ -139,14 +139,14 @@ pub unsafe extern "C" fn P_LoadSegs(g: &mut GameState, mut lump: ::core::ffi::c_
         (*li).sidedef = g.p_setup.sides.offset(
             *(&raw mut (*ldef).sidenum as *mut ::core::ffi::c_short).offset(side as isize) as isize,
         ) as *mut side_t;
-        (*li).frontsector = SectorRef::of(&g.p_setup, (*g.p_setup.sides.offset((*ldef).sidenum[side as usize] as isize)).sector);
+        (*li).frontsector = SectorRef::of(&g.p_setup, (*g.p_setup.sides.offset((*ldef).sidenum[side as usize] as isize)).sector.ptr(&g.p_setup));
         if (*ldef).flags as ::core::ffi::c_int & ML_TWOSIDED != 0 {
             sidenum =
                 (*ldef).sidenum[(side ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_int;
             if sidenum < 0 as ::core::ffi::c_int || sidenum >= g.p_setup.numsides {
                 { let ns = GetSectorAtNullAddress(g); (*li).backsector = SectorRef::of(&g.p_setup, ns); }
             } else {
-                (*li).backsector = SectorRef::of(&g.p_setup, (*g.p_setup.sides.offset(sidenum as isize)).sector);
+                (*li).backsector = SectorRef::of(&g.p_setup, (*g.p_setup.sides.offset(sidenum as isize)).sector.ptr(&g.p_setup));
             }
         } else {
             (*li).backsector = SectorRef::of(&g.p_setup, ::core::ptr::null_mut::<sector_t>());
@@ -436,7 +436,7 @@ pub unsafe extern "C" fn P_LoadLineDefs(g: &mut GameState, mut lump: ::core::ffi
             != -(1 as ::core::ffi::c_int)
         {
             (*ld).frontsector =
-                SectorRef::of(&g.p_setup, (*g.p_setup.sides.offset((*ld).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector);
+                SectorRef::of(&g.p_setup, (*g.p_setup.sides.offset((*ld).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup));
         } else {
             (*ld).frontsector = SectorRef::of(&g.p_setup, ::core::ptr::null_mut::<sector_t>());
         }
@@ -444,7 +444,7 @@ pub unsafe extern "C" fn P_LoadLineDefs(g: &mut GameState, mut lump: ::core::ffi
             != -(1 as ::core::ffi::c_int)
         {
             (*ld).backsector =
-                SectorRef::of(&g.p_setup, (*g.p_setup.sides.offset((*ld).sidenum[1 as ::core::ffi::c_int as usize] as isize)).sector);
+                SectorRef::of(&g.p_setup, (*g.p_setup.sides.offset((*ld).sidenum[1 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup));
         } else {
             (*ld).backsector = SectorRef::of(&g.p_setup, ::core::ptr::null_mut::<sector_t>());
         }
@@ -482,7 +482,7 @@ pub unsafe extern "C" fn P_LoadSideDefs(g: &mut GameState, mut lump: ::core::ffi
         (*sd).midtexture =
             R_TextureNumForName(g, crate::src::cstr::name8(&(*msd).midtexture))
                 as ::core::ffi::c_short;
-        (*sd).sector = g.p_setup.sectors.offset((*msd).sector as isize) as *mut sector_t;
+        (*sd).sector = SectorRef(((*msd).sector as i64));
         i += 1;
         msd = msd.offset(1);
         sd = sd.offset(1);
@@ -534,7 +534,7 @@ pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsubsectors {
         seg = g.p_setup.segs.offset((*ss).firstline as isize) as *mut seg_t;
-        (*ss).sector = (*(*seg).sidedef).sector;
+        (*ss).sector = SectorRef::of(&g.p_setup, (*(*seg).sidedef).sector.ptr(&g.p_setup));
         i += 1;
         ss = ss.offset(1);
     }

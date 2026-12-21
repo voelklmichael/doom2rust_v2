@@ -1,3 +1,4 @@
+use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
 use crate::src::p_floor::{T_MovePlane};
@@ -11,7 +12,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, mut ceiling: *mut ceil
     match (*ceiling).direction {
         1 => {
             res = T_MovePlane(g, 
-                (*ceiling).sector,
+                (*ceiling).sector.ptr(&g.p_setup),
                 (*ceiling).speed,
                 (*ceiling).topheight,
                 false_0 as boolean,
@@ -22,7 +23,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, mut ceiling: *mut ceil
                 match (*ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {}
                     _ => {
-                        S_StartSound(g, SoundOrigin::sector(g, (*ceiling).sector),
+                        S_StartSound(g, SoundOrigin::sector(g, (*ceiling).sector.ptr(&g.p_setup)),
                             sfx_stnmov as ::core::ffi::c_int,
                         );
                     }
@@ -36,7 +37,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, mut ceiling: *mut ceil
                         current_block_7 = 10599921512955367680;
                     }
                     5 => {
-                        S_StartSound(g, SoundOrigin::sector(g, (*ceiling).sector),
+                        S_StartSound(g, SoundOrigin::sector(g, (*ceiling).sector.ptr(&g.p_setup)),
                             sfx_pstop as ::core::ffi::c_int,
                         );
                         current_block_7 = 17225282106077580266;
@@ -58,7 +59,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, mut ceiling: *mut ceil
         }
         -1 => {
             res = T_MovePlane(g, 
-                (*ceiling).sector,
+                (*ceiling).sector.ptr(&g.p_setup),
                 (*ceiling).speed,
                 (*ceiling).bottomheight,
                 (*ceiling).crush,
@@ -69,7 +70,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, mut ceiling: *mut ceil
                 match (*ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {}
                     _ => {
-                        S_StartSound(g, SoundOrigin::sector(g, (*ceiling).sector),
+                        S_StartSound(g, SoundOrigin::sector(g, (*ceiling).sector.ptr(&g.p_setup)),
                             sfx_stnmov as ::core::ffi::c_int,
                         );
                     }
@@ -79,7 +80,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, mut ceiling: *mut ceil
                 let mut current_block_19: u64;
                 match (*ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {
-                        S_StartSound(g, SoundOrigin::sector(g, (*ceiling).sector),
+                        S_StartSound(g, SoundOrigin::sector(g, (*ceiling).sector.ptr(&g.p_setup)),
                             sfx_pstop as ::core::ffi::c_int,
                         );
                         current_block_19 = 6238849917041036143;
@@ -154,7 +155,7 @@ pub unsafe extern "C" fn EV_DoCeiling(g: &mut GameState,
         rtn = 1 as ::core::ffi::c_int;
         ceiling = P_AddSpecial::<ceiling_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
         (*sec).specialdata = g.p_tick.special_ref(ceiling as *const ::core::ffi::c_void);
-        (*ceiling).sector = sec;
+        (*ceiling).sector = SectorRef::of(&g.p_setup, sec);
         (*ceiling).crush = false_0 as boolean;
         let mut current_block_26: u64;
         match type_0 as ::core::ffi::c_uint {
@@ -223,7 +224,7 @@ pub unsafe extern "C" fn P_RemoveActiveCeiling(g: &mut GameState, mut c: *mut ce
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
         if g.p_ceilng.activeceilings[i as usize] == g.p_tick.special_ref(c as *const ::core::ffi::c_void) {
-            (*(*(g.p_tick.special_ptr(g.p_ceilng.activeceilings[i as usize]) as *mut ceiling_t)).sector).specialdata = SpecialRef::NONE;
+            (*(*(g.p_tick.special_ptr(g.p_ceilng.activeceilings[i as usize]) as *mut ceiling_t)).sector.ptr(&g.p_setup)).specialdata = SpecialRef::NONE;
             P_RemoveSpecial(g, c as *const ::core::ffi::c_void);
             g.p_ceilng.activeceilings[i as usize] = SpecialRef::NONE;
             break;

@@ -1,3 +1,4 @@
+use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::MobjRef;
 use crate::types::*;
@@ -40,17 +41,14 @@ pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState,
         if !((*check).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
             P_LineOpening(g, check);
             if !(openrange <= 0 as ::core::ffi::c_int) {
-                if (*g.p_setup.sides.offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize))
-                    .sector
+                if (*g.p_setup.sides.offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup)
                     == sec
                 {
                     other = (*g.p_setup.sides
-                        .offset((*check).sidenum[1 as ::core::ffi::c_int as usize] as isize))
-                    .sector;
+                        .offset((*check).sidenum[1 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup);
                 } else {
                     other = (*g.p_setup.sides
-                        .offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize))
-                    .sector;
+                        .offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup);
                 }
                 if (*check).flags as ::core::ffi::c_int & ML_SOUNDBLOCK != 0 {
                     if soundblocks == 0 {
@@ -70,7 +68,7 @@ pub unsafe extern "C" fn P_NoiseAlert(g: &mut GameState, target: MobjRef, emmite
     let mut emmiter = emmiter.ptr(&g.p_tick);
     g.p_enemy.soundtarget = MobjRef::of(target);
     g.r_main.validcount += 1;
-    P_RecursiveSound(g, (*(*emmiter).subsector).sector, 0 as ::core::ffi::c_int);
+    P_RecursiveSound(g, (*(*emmiter).subsector).sector.ptr(&g.p_setup), 0 as ::core::ffi::c_int);
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_CheckMeleeRange(g: &mut GameState, actor: MobjRef) -> boolean {
@@ -435,7 +433,7 @@ pub unsafe extern "C" fn A_Look(g: &mut GameState, actor: MobjRef) {
     let mut current_block: u64;
     let mut targ: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     (*actor).threshold = 0 as ::core::ffi::c_int;
-    targ = (*(*(*actor).subsector).sector).soundtarget.ptr(&g.p_tick);
+    targ = (*(*(*actor).subsector).sector.ptr(&g.p_setup)).soundtarget.ptr(&g.p_tick);
     if !targ.is_null() && (*targ).flags & MF_SHOOTABLE as ::core::ffi::c_int != 0 {
         (*actor).target = MobjRef::of(targ as *mut mobj_s);
         if (*actor).flags & MF_AMBUSH as ::core::ffi::c_int != 0 {

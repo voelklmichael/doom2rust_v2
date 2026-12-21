@@ -788,7 +788,7 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
     mo = P_SpawnMobj(g, 
         x + 20 as fixed_t * xa,
         y + 20 as fixed_t * ya,
-        (*(*ss).sector).floorheight,
+        (*(*ss).sector.ptr(&g.p_setup)).floorheight,
         MT_TFOG,
     );
     if g.g_game.players[g.g_game.consoleplayer as usize].viewz != 1 as ::core::ffi::c_int {
