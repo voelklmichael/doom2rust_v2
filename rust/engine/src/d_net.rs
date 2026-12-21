@@ -69,16 +69,14 @@ fn SaveGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     settings.fast_monsters = g.d_main.fastparm as i32;
     settings.respawn_monsters = g.d_main.respawnparm as i32;
     settings.timelimit = g.g_game.timelimit;
-    settings.lowres_turn =
-        (g.config.record.is_some() && !g.config.longtics) as i32;
+    settings.lowres_turn = (g.config.record.is_some() && !g.config.longtics) as i32;
 }
 fn InitConnectData(g: &mut GameState, connect_data: &mut net_connect_data_t) {
     connect_data.max_players = MAXPLAYERS;
     connect_data.drone = false_0;
     connect_data.gamemode = g.doomstat.gamemode as i32;
     connect_data.gamemission = g.doomstat.gamemission as i32;
-    connect_data.lowres_turn =
-        (g.config.record.is_some() && !g.config.longtics) as i32;
+    connect_data.lowres_turn = (g.config.record.is_some() && !g.config.longtics) as i32;
     connect_data.wad_sha1sum = W_Checksum(g);
     connect_data.is_freedoom = (W_CheckNumForName(g, "FREEDOOM") >= 0) as i32;
 }

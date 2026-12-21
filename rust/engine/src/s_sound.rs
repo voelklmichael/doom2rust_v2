@@ -247,9 +247,9 @@ pub fn S_StartSound(g: &mut GameState, origin: SoundOrigin, sfx_id: i32) {
     if cnum < 0 {
         return;
     }
-    let fresh2 = g.sounds.S_sfx[sfx].usefulness;
+    let old_usefulness = g.sounds.S_sfx[sfx].usefulness;
     g.sounds.S_sfx[sfx].usefulness += 1;
-    if fresh2 < 0 {
+    if old_usefulness < 0 {
         g.sounds.S_sfx[sfx].usefulness = 1;
     }
     if g.sounds.S_sfx[sfx].lumpnum < 0 {

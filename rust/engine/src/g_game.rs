@@ -1159,6 +1159,15 @@ pub fn G_InitNew(g: &mut GameState, mut skill: skill_t, mut episode: i32, mut ma
     g.r_sky.skytexture = R_TextureNumForName(g, skytexturename);
     G_DoLoadLevel(g);
 }
+fn demo_read(g: &mut GameState) -> byte {
+    let b = g.g_game.demobuffer[g.g_game.demo_p];
+    g.g_game.demo_p += 1;
+    b
+}
+fn demo_write(g: &mut GameState, b: byte) {
+    g.g_game.demobuffer[g.g_game.demo_p] = b;
+    g.g_game.demo_p += 1;
+}
 pub fn G_ReadDemoTiccmd(g: &mut GameState, pnum: usize) {
     let mut cmd = g.g_game.players[pnum].cmd;
     let cmd = &mut cmd;
@@ -1166,27 +1175,15 @@ pub fn G_ReadDemoTiccmd(g: &mut GameState, pnum: usize) {
         G_CheckDemoStatus(g);
         return;
     }
-    let fresh18 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    cmd.forwardmove = g.g_game.demobuffer[fresh18] as i8;
-    let fresh19 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    cmd.sidemove = g.g_game.demobuffer[fresh19] as i8;
+    cmd.forwardmove = demo_read(g) as i8;
+    cmd.sidemove = demo_read(g) as i8;
     if g.g_game.longtics {
-        let fresh20 = g.g_game.demo_p;
-        g.g_game.demo_p += 1;
-        cmd.angleturn = g.g_game.demobuffer[fresh20] as i16;
-        let fresh21 = g.g_game.demo_p;
-        g.g_game.demo_p += 1;
-        cmd.angleturn = (cmd.angleturn as i32 | (g.g_game.demobuffer[fresh21] as i32) << 8) as i16;
+        cmd.angleturn = demo_read(g) as i16;
+        cmd.angleturn = (cmd.angleturn as i32 | (demo_read(g) as i32) << 8) as i16;
     } else {
-        let fresh22 = g.g_game.demo_p;
-        g.g_game.demo_p += 1;
-        cmd.angleturn = ((g.g_game.demobuffer[fresh22] as i32) << 8) as i16;
+        cmd.angleturn = ((demo_read(g) as i32) << 8) as i16;
     }
-    let fresh23 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    cmd.buttons = g.g_game.demobuffer[fresh23];
+    cmd.buttons = demo_read(g);
     g.g_game.players[pnum].cmd = *cmd;
 }
 fn IncreaseDemoBuffer(g: &mut GameState) {
@@ -1201,27 +1198,15 @@ pub fn G_WriteDemoTiccmd(g: &mut GameState, pnum: usize) {
         G_CheckDemoStatus(g);
     }
     let demo_start: usize = g.g_game.demo_p;
-    let fresh12 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    g.g_game.demobuffer[fresh12] = cmd.forwardmove as byte;
-    let fresh13 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    g.g_game.demobuffer[fresh13] = cmd.sidemove as byte;
+    demo_write(g, cmd.forwardmove as byte);
+    demo_write(g, cmd.sidemove as byte);
     if g.g_game.longtics {
-        let fresh14 = g.g_game.demo_p;
-        g.g_game.demo_p += 1;
-        g.g_game.demobuffer[fresh14] = (cmd.angleturn as i32 & 0xff_i32) as byte;
-        let fresh15 = g.g_game.demo_p;
-        g.g_game.demo_p += 1;
-        g.g_game.demobuffer[fresh15] = (cmd.angleturn as i32 >> 8 & 0xff_i32) as byte;
+        demo_write(g, (cmd.angleturn as i32 & 0xff_i32) as byte);
+        demo_write(g, (cmd.angleturn as i32 >> 8 & 0xff_i32) as byte);
     } else {
-        let fresh16 = g.g_game.demo_p;
-        g.g_game.demo_p += 1;
-        g.g_game.demobuffer[fresh16] = (cmd.angleturn as i32 >> 8) as byte;
+        demo_write(g, (cmd.angleturn as i32 >> 8) as byte);
     }
-    let fresh17 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    g.g_game.demobuffer[fresh17] = cmd.buttons;
+    demo_write(g, cmd.buttons);
     g.g_game.demo_p = demo_start;
     if g.g_game.demo_p + 16 > g.g_game.demoend {
         if g.g_game.vanilla_demo_limit != 0 {
@@ -1260,43 +1245,22 @@ pub fn G_BeginRecording(g: &mut GameState) {
     g.g_game.lowres_turn = !g.g_game.longtics;
     g.g_game.demo_p = 0;
     if g.g_game.longtics {
-        let fresh0 = g.g_game.demo_p;
-        g.g_game.demo_p += 1;
-        g.g_game.demobuffer[fresh0] = DOOM_191_VERSION as byte;
+        demo_write(g, DOOM_191_VERSION as byte);
     } else {
-        let fresh1 = g.g_game.demo_p;
-        g.g_game.demo_p += 1;
-        g.g_game.demobuffer[fresh1] = G_VanillaVersionCode(g) as byte;
+        let v = G_VanillaVersionCode(g) as byte;
+        demo_write(g, v);
     }
-    let fresh2 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    g.g_game.demobuffer[fresh2] = g.g_game.gameskill as byte;
-    let fresh3 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    g.g_game.demobuffer[fresh3] = g.g_game.gameepisode as byte;
-    let fresh4 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    g.g_game.demobuffer[fresh4] = g.g_game.gamemap as byte;
-    let fresh5 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    g.g_game.demobuffer[fresh5] = g.g_game.deathmatch as byte;
-    let fresh6 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    g.g_game.demobuffer[fresh6] = g.d_main.respawnparm as byte;
-    let fresh7 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    g.g_game.demobuffer[fresh7] = g.d_main.fastparm as byte;
-    let fresh8 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    g.g_game.demobuffer[fresh8] = g.d_main.nomonsters as byte;
-    let fresh9 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    g.g_game.demobuffer[fresh9] = g.g_game.consoleplayer as byte;
+    demo_write(g, g.g_game.gameskill as byte);
+    demo_write(g, g.g_game.gameepisode as byte);
+    demo_write(g, g.g_game.gamemap as byte);
+    demo_write(g, g.g_game.deathmatch as byte);
+    demo_write(g, g.d_main.respawnparm as byte);
+    demo_write(g, g.d_main.fastparm as byte);
+    demo_write(g, g.d_main.nomonsters as byte);
+    demo_write(g, g.g_game.consoleplayer as byte);
     i = 0;
     while i < MAXPLAYERS {
-        let fresh10 = g.g_game.demo_p;
-        g.g_game.demo_p += 1;
-        g.g_game.demobuffer[fresh10] = g.g_game.playeringame[i as usize] as byte;
+        demo_write(g, g.g_game.playeringame[i as usize] as byte);
         i += 1;
     }
 }
@@ -1331,9 +1295,7 @@ pub fn G_DoPlayDemo(g: &mut GameState) {
     lump.push(DEMOMARKER as byte);
     g.g_game.demobuffer = lump;
     g.g_game.demo_p = 0;
-    let fresh24 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    let demoversion: i32 = g.g_game.demobuffer[fresh24] as i32;
+    let demoversion: i32 = demo_read(g) as i32;
     if demoversion == G_VanillaVersionCode(g) {
         g.g_game.longtics = false;
     } else if demoversion == DOOM_191_VERSION {
@@ -1346,35 +1308,17 @@ pub fn G_DoPlayDemo(g: &mut GameState) {
             DemoVersionDescription(demoversion)
         );
     }
-    let fresh25 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    let skill: skill_t = skill_t::from_i32(g.g_game.demobuffer[fresh25] as i32);
-    let fresh26 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    let episode: i32 = g.g_game.demobuffer[fresh26] as i32;
-    let fresh27 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    let map: i32 = g.g_game.demobuffer[fresh27] as i32;
-    let fresh28 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    g.g_game.deathmatch = g.g_game.demobuffer[fresh28] as i32;
-    let fresh29 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    g.d_main.respawnparm = (g.g_game.demobuffer[fresh29]) != 0;
-    let fresh30 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    g.d_main.fastparm = (g.g_game.demobuffer[fresh30]) != 0;
-    let fresh31 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    g.d_main.nomonsters = (g.g_game.demobuffer[fresh31]) != 0;
-    let fresh32 = g.g_game.demo_p;
-    g.g_game.demo_p += 1;
-    g.g_game.consoleplayer = g.g_game.demobuffer[fresh32] as i32;
+    let skill: skill_t = skill_t::from_i32(demo_read(g) as i32);
+    let episode: i32 = demo_read(g) as i32;
+    let map: i32 = demo_read(g) as i32;
+    g.g_game.deathmatch = demo_read(g) as i32;
+    g.d_main.respawnparm = (demo_read(g)) != 0;
+    g.d_main.fastparm = (demo_read(g)) != 0;
+    g.d_main.nomonsters = (demo_read(g)) != 0;
+    g.g_game.consoleplayer = demo_read(g) as i32;
     i = 0;
     while i < MAXPLAYERS {
-        let fresh33 = g.g_game.demo_p;
-        g.g_game.demo_p += 1;
-        g.g_game.playeringame[i as usize] = (g.g_game.demobuffer[fresh33]) != 0;
+        g.g_game.playeringame[i as usize] = (demo_read(g)) != 0;
         i += 1;
     }
     if g.g_game.playeringame[1_usize] {
@@ -1437,9 +1381,7 @@ pub fn G_CheckDemoStatus(g: &mut GameState) -> bool {
         return true;
     }
     if g.g_game.demorecording {
-        let fresh11 = g.g_game.demo_p;
-        g.g_game.demo_p += 1;
-        g.g_game.demobuffer[fresh11] = DEMOMARKER as byte;
+        demo_write(g, DEMOMARKER as byte);
         let demo = core::mem::take(&mut g.g_game.demobuffer);
         let name = g.g_game.demoname.clone();
         M_WriteFile(g, &name, &demo[..g.g_game.demo_p]);

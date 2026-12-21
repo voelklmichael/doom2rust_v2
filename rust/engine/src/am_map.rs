@@ -552,9 +552,8 @@ pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: i32) {
         || fl.b.y < 0
         || fl.b.y >= g.am_map.f_h
     {
-        let fresh0 = g.am_map.fuck;
+        host_eprint!(g, "g.am_map.fuck {} \r", g.am_map.fuck);
         g.am_map.fuck += 1;
-        host_eprint!(g, "g.am_map.fuck {} \r", fresh0);
         return;
     }
     let dx: i32 = fl.b.x - fl.a.x;

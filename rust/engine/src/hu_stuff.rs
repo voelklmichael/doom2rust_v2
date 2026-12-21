@@ -19,9 +19,8 @@ pub fn HU_Init(g: &mut GameState) {
     j = HU_FONTSTART;
     i = 0;
     while i < HU_FONTSIZE {
-        let fresh0 = j;
+        let buffer_s: String = ::alloc::format!("STCFN{:03}", j);
         j += 1;
-        let buffer_s: String = ::alloc::format!("STCFN{:03}", fresh0);
         g.hu_stuff.hu_font[i as usize] = W_Patch(g, &buffer_s);
         i += 1;
     }

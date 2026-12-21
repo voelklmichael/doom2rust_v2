@@ -375,12 +375,8 @@ pub fn P_TraverseIntercepts(g: &mut GameState, func: traverser_t, maxfrac: fixed
     let mut dist: fixed_t;
     let mut in_0: usize = 0;
     let mut count = g.p_maputl.intercepts.len() as i32;
-    loop {
-        let fresh0 = count;
+    while count != 0 {
         count -= 1;
-        if fresh0 == 0 {
-            break;
-        }
         dist = INT_MAX;
         for (k, sc) in g.p_maputl.intercepts.iter().enumerate() {
             if sc.frac < dist {

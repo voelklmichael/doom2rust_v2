@@ -97,7 +97,12 @@ pub fn parse(args: &[String]) -> Result<Config, String> {
             "doom2" => doom2,
             "tnt" => pack_tnt,
             "plutonia" => pack_plut,
-            _ => return Err(format!("Unknown mission pack name: {} (doom2, tnt, plutonia)", p)),
+            _ => {
+                return Err(format!(
+                    "Unknown mission pack name: {} (doom2, tnt, plutonia)",
+                    p
+                ))
+            }
         }),
     };
     c.gameversion = match arg("-gameversion") {

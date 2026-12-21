@@ -176,9 +176,8 @@ pub fn P_FindNextHighestFloor(g: &mut GameState, sec: SectorRef, currentheight: 
                     "Sector with more than 22 adjoining sectors. Vanilla will crash here",
                 );
             }
-            let fresh1 = h;
+            heightlist[h as usize] = other.get(&g.p_setup).floorheight;
             h += 1;
-            heightlist[fresh1 as usize] = other.get(&g.p_setup).floorheight;
         }
         i += 1;
     }

@@ -553,12 +553,8 @@ pub fn WI_drawNum(g: &mut GameState, mut x: i32, y: i32, mut n: i32, mut digits:
     if n == 1994 {
         return 0;
     }
-    loop {
-        let fresh0 = digits;
+    while digits != 0 {
         digits -= 1;
-        if fresh0 == 0 {
-            break;
-        }
         x -= fontwidth;
         {
             let __a2 = g.wi_stuff.num[(n % 10) as usize];

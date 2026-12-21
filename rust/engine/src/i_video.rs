@@ -55,7 +55,6 @@ pub fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
     at
 }
 pub fn I_InitGraphics(g: &mut GameState) {
-
     g.i_video.s_Fb = FB_ScreenInfo::default();
     g.i_video.s_Fb.xres = DOOMGENERIC_RESX as u32;
     g.i_video.s_Fb.yres = DOOMGENERIC_RESY as u32;
