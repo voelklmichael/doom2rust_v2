@@ -1,590 +1,220 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::i_video::{I_GetPaletteIndex};
-use crate::src::m_bbox::{M_AddToBox};
-use crate::src::m_misc::{M_FileExists, M_WriteFile};
-use crate::src::w_wad::{W_CacheLumpName};
-use crate::src::z_zone::{Z_Free, Z_Malloc};
+use crate::src::m_misc::{M_FileExists};
+use crate::src::r_data::{rd_i16, rd_i32};
+use crate::src::w_wad::{W_GetNumForName, W_LumpData, W_LumpOfAddr};
+use crate::src::z_zone::ZZoneState;
 use crate::src::game::{GameState};
-pub unsafe fn V_MarkRect(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut width: ::core::ffi::c_int,
-    mut height: ::core::ffi::c_int,
-) {
-    if g.v_video.dest_screen == g.i_video.I_VideoBuffer {
-        M_AddToBox(
-            &raw mut g.v_video.dirtybox as *mut fixed_t,
-            x as fixed_t,
-            y as fixed_t,
-        );
-        M_AddToBox(
-            &raw mut g.v_video.dirtybox as *mut fixed_t,
-            x as fixed_t + width as fixed_t - 1 as fixed_t,
-            y as fixed_t + height as fixed_t - 1 as fixed_t,
-        );
+
+/// Resolves a buffer address (the video buffer, the border background or a zone block) to its bytes.
+fn buf_at<'a>(video: &'a mut Vec<u8>, bg: &'a mut Vec<u8>, z: &'a mut ZZoneState, p: usize) -> Option<&'a mut [u8]> {
+    let vs = video.as_ptr() as usize;
+    if p >= vs && p < vs + video.len() {
+        return Some(&mut video[p - vs..]);
     }
+    let bs = bg.as_ptr() as usize;
+    if p >= bs && p < bs + bg.len() {
+        return Some(&mut bg[p - bs..]);
+    }
+    z.block_bytes(p)
 }
-pub unsafe fn V_CopyRect(g: &mut GameState, 
-    mut srcx: ::core::ffi::c_int,
-    mut srcy: ::core::ffi::c_int,
-    mut source: *mut byte,
-    mut width: ::core::ffi::c_int,
-    mut height: ::core::ffi::c_int,
-    mut destx: ::core::ffi::c_int,
-    mut desty: ::core::ffi::c_int,
+fn byte_at(d: &[u8], i: usize) -> u8 {
+    d.get(i).copied().unwrap_or(0)
+}
+/// Vanilla tracked a dirty rectangle that nothing ever read; kept as a no-op for the callers.
+pub fn V_MarkRect(_g: &mut GameState, _x: ::core::ffi::c_int, _y: ::core::ffi::c_int, _width: ::core::ffi::c_int, _height: ::core::ffi::c_int) {}
+/// Copies a `width` x `height` rectangle from the screen-sized buffer at address `source` to the current destination buffer.
+pub fn V_CopyRect(g: &mut GameState,
+    srcx: ::core::ffi::c_int,
+    srcy: ::core::ffi::c_int,
+    source: *mut byte,
+    width: ::core::ffi::c_int,
+    height: ::core::ffi::c_int,
+    destx: ::core::ffi::c_int,
+    desty: ::core::ffi::c_int,
 ) {
-    let mut src: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
-    if srcx < 0 as ::core::ffi::c_int
-        || srcx + width > SCREENWIDTH
-        || srcy < 0 as ::core::ffi::c_int
-        || srcy + height > SCREENHEIGHT
-        || destx < 0 as ::core::ffi::c_int
-        || destx + width > SCREENWIDTH
-        || desty < 0 as ::core::ffi::c_int
-        || desty + height > SCREENHEIGHT
+    if srcx < 0 || srcx + width > SCREENWIDTH || srcy < 0 || srcy + height > SCREENHEIGHT
+        || destx < 0 || destx + width > SCREENWIDTH || desty < 0 || desty + height > SCREENHEIGHT
     {
-        I_Error(g, &::std::format!("Bad V_CopyRect"));
+        I_Error(g, "Bad V_CopyRect");
     }
-    V_MarkRect(g, destx, desty, width, height);
-    src = source
-        .offset((SCREENWIDTH * srcy) as isize)
-        .offset(srcx as isize);
-    dest = g.v_video.dest_screen
-        .offset((SCREENWIDTH * desty) as isize)
-        .offset(destx as isize);
-    while height > 0 as ::core::ffi::c_int {
-        ::core::ptr::copy_nonoverlapping((src as *const ::core::ffi::c_void) as *const u8, (dest as *mut ::core::ffi::c_void) as *mut u8, (width as size_t) as usize);
-        src = src.offset(SCREENWIDTH as isize);
-        dest = dest.offset(SCREENWIDTH as isize);
-        height -= 1;
-    }
-}
-pub unsafe fn V_DrawPatch(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut patch: *mut patch_t,
-) {
-    let mut count: ::core::ffi::c_int = 0;
-    let mut col: ::core::ffi::c_int = 0;
-    let mut column: *mut column_t = ::core::ptr::null_mut::<column_t>();
-    let mut desttop: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut source: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut w: ::core::ffi::c_int = 0;
-    y -= (*patch).topoffset as ::core::ffi::c_int;
-    x -= (*patch).leftoffset as ::core::ffi::c_int;
-    if g.v_video.patchclip_callback.is_some() {
-        if g.v_video.patchclip_callback.expect("non-null function pointer")(g, patch, x, y) == 0 {
-            return;
+    let mut rows: Vec<Vec<u8>> = Vec::with_capacity(height as usize);
+    {
+        let src = buf_at(&mut g.i_video.video, &mut g.r_draw.background_buffer, &mut g.z_zone, source as usize);
+        for r in 0..height {
+            let o = ((srcy + r) * SCREENWIDTH + srcx) as usize;
+            rows.push((0..width as usize).map(|k| src.as_deref().map_or(0, |s| byte_at(s, o + k))).collect());
         }
     }
-    if x < 0 as ::core::ffi::c_int
-        || x + (*patch).width as ::core::ffi::c_int > SCREENWIDTH
-        || y < 0 as ::core::ffi::c_int
-        || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
-    {
-        I_Error(g, &::std::format!("Bad V_DrawPatch x={} y={} patch.width={} patch.height={} topoffset={} leftoffset={}", x, y, (*patch).width as ::core::ffi::c_int, (*patch).height as ::core::ffi::c_int, (*patch).topoffset as ::core::ffi::c_int, (*patch).leftoffset as ::core::ffi::c_int));
-    }
-    V_MarkRect(g, 
-        x,
-        y,
-        (*patch).width as ::core::ffi::c_int,
-        (*patch).height as ::core::ffi::c_int,
-    );
-    col = 0 as ::core::ffi::c_int;
-    desttop = g.v_video.dest_screen
-        .offset((y * SCREENWIDTH) as isize)
-        .offset(x as isize);
-    w = (*patch).width as ::core::ffi::c_int;
-    while col < w {
-        column =
-            (patch as *mut byte).offset((&raw const (*patch).columnofs as *const ::core::ffi::c_int).offset((col as isize)).read_unaligned() as isize) as *mut column_t;
-        while (*column).topdelta as ::core::ffi::c_int != 0xff as ::core::ffi::c_int {
-            source = (column as *mut byte).offset(3 as ::core::ffi::c_int as isize);
-            dest =
-                desttop.offset(((*column).topdelta as ::core::ffi::c_int * SCREENWIDTH) as isize);
-            count = (*column).length as ::core::ffi::c_int;
-            loop {
-                let fresh0 = count;
-                count = count - 1;
-                if !(fresh0 != 0) {
-                    break;
+    let dp = g.v_video.dest_screen as usize;
+    if let Some(dest) = buf_at(&mut g.i_video.video, &mut g.r_draw.background_buffer, &mut g.z_zone, dp) {
+        for (r, row) in rows.iter().enumerate() {
+            let o = ((desty + r as ::core::ffi::c_int) * SCREENWIDTH + destx) as usize;
+            for (k, &b) in row.iter().enumerate() {
+                if let Some(px) = dest.get_mut(o + k) {
+                    *px = b;
                 }
-                let fresh1 = source;
-                source = source.offset(1);
-                *dest = *fresh1;
-                dest = dest.offset(SCREENWIDTH as isize);
             }
-            column = (column as *mut byte)
-                .offset((*column).length as ::core::ffi::c_int as isize)
-                .offset(4 as ::core::ffi::c_int as isize) as *mut column_t;
         }
-        x += 1;
-        col += 1;
-        desttop = desttop.offset(1);
     }
 }
-pub unsafe fn V_DrawPatchFlipped(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut patch: *mut patch_t,
-) {
-    let mut count: ::core::ffi::c_int = 0;
-    let mut col: ::core::ffi::c_int = 0;
-    let mut column: *mut column_t = ::core::ptr::null_mut::<column_t>();
-    let mut desttop: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut source: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut w: ::core::ffi::c_int = 0;
-    y -= (*patch).topoffset as ::core::ffi::c_int;
-    x -= (*patch).leftoffset as ::core::ffi::c_int;
-    if g.v_video.patchclip_callback.is_some() {
-        if g.v_video.patchclip_callback.expect("non-null function pointer")(g, patch, x, y) == 0 {
-            return;
+/// Patch header: (width, height, leftoffset, topoffset).
+fn patch_header(d: &[u8]) -> (i32, i32, i32, i32) {
+    (rd_i16(d, 0) as i32, rd_i16(d, 2) as i32, rd_i16(d, 4) as i32, rd_i16(d, 6) as i32)
+}
+/// Draws a patch (a lump's data, addressed by pointer) at the current destination buffer.
+/// A pointer that is not the start of a lump draws nothing.
+fn draw_patch(g: &mut GameState, mut x: ::core::ffi::c_int, mut y: ::core::ffi::c_int, patch: *mut patch_t, flipped: bool) {
+    let lump = match W_LumpOfAddr(g, patch as usize) {
+        Some(l) => l,
+        None => return,
+    };
+    let (w, h, lo, to) = patch_header(&g.w_wad.lumps[lump].data);
+    y -= to;
+    x -= lo;
+    if x < 0 || x + w > SCREENWIDTH || y < 0 || y + h > SCREENHEIGHT {
+        if flipped {
+            I_Error(g, "Bad V_DrawPatchFlipped");
         }
+        I_Error(g, &::std::format!("Bad V_DrawPatch x={} y={} patch.width={} patch.height={} topoffset={} leftoffset={}", x, y, w, h, to, lo));
     }
-    if x < 0 as ::core::ffi::c_int
-        || x + (*patch).width as ::core::ffi::c_int > SCREENWIDTH
-        || y < 0 as ::core::ffi::c_int
-        || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
-    {
-        I_Error(g, &::std::format!("Bad V_DrawPatchFlipped"));
-    }
-    V_MarkRect(g, 
-        x,
-        y,
-        (*patch).width as ::core::ffi::c_int,
-        (*patch).height as ::core::ffi::c_int,
-    );
-    col = 0 as ::core::ffi::c_int;
-    desttop = g.v_video.dest_screen
-        .offset((y * SCREENWIDTH) as isize)
-        .offset(x as isize);
-    w = (*patch).width as ::core::ffi::c_int;
-    while col < w {
-        column = (patch as *mut byte)
-            .offset((&raw const (*patch).columnofs as *const ::core::ffi::c_int).offset(((w - 1 as ::core::ffi::c_int - col) as isize)).read_unaligned() as isize)
-            as *mut column_t;
-        while (*column).topdelta as ::core::ffi::c_int != 0xff as ::core::ffi::c_int {
-            source = (column as *mut byte).offset(3 as ::core::ffi::c_int as isize);
-            dest =
-                desttop.offset(((*column).topdelta as ::core::ffi::c_int * SCREENWIDTH) as isize);
-            count = (*column).length as ::core::ffi::c_int;
-            loop {
-                let fresh2 = count;
-                count = count - 1;
-                if !(fresh2 != 0) {
-                    break;
+    let data = &g.w_wad.lumps[lump].data;
+    let dp = g.v_video.dest_screen as usize;
+    let dest = match buf_at(&mut g.i_video.video, &mut g.r_draw.background_buffer, &mut g.z_zone, dp) {
+        Some(d) => d,
+        None => return,
+    };
+    for col in 0..w {
+        let src_col = if flipped { w - 1 - col } else { col };
+        let mut p = rd_i32(data, 8 + 4 * src_col as usize) as usize;
+        loop {
+            let topdelta = match data.get(p) {
+                Some(&0xff) | None => break,
+                Some(&t) => t as i32,
+            };
+            let length = byte_at(data, p + 1) as i32;
+            for k in 0..length {
+                let idx = ((y + topdelta + k) * SCREENWIDTH + x + col) as usize;
+                if let Some(px) = dest.get_mut(idx) {
+                    *px = byte_at(data, p + 3 + k as usize);
                 }
-                let fresh3 = source;
-                source = source.offset(1);
-                *dest = *fresh3;
-                dest = dest.offset(SCREENWIDTH as isize);
             }
-            column = (column as *mut byte)
-                .offset((*column).length as ::core::ffi::c_int as isize)
-                .offset(4 as ::core::ffi::c_int as isize) as *mut column_t;
+            p += length as usize + 4;
         }
-        x += 1;
-        col += 1;
-        desttop = desttop.offset(1);
     }
 }
-pub unsafe fn V_DrawPatchDirect(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut patch: *mut patch_t,
-) {
+pub fn V_DrawPatch(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t) {
+    draw_patch(g, x, y, patch, false);
+}
+pub fn V_DrawPatchFlipped(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t) {
+    draw_patch(g, x, y, patch, true);
+}
+pub fn V_DrawPatchDirect(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, patch: *mut patch_t) {
     V_DrawPatch(g, x, y, patch);
 }
-pub unsafe fn V_DrawTLPatch(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut patch: *mut patch_t,
-) {
-    let mut count: ::core::ffi::c_int = 0;
-    let mut col: ::core::ffi::c_int = 0;
-    let mut column: *mut column_t = ::core::ptr::null_mut::<column_t>();
-    let mut desttop: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut source: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut w: ::core::ffi::c_int = 0;
-    y -= (*patch).topoffset as ::core::ffi::c_int;
-    x -= (*patch).leftoffset as ::core::ffi::c_int;
-    if x < 0 as ::core::ffi::c_int
-        || x + (*patch).width as ::core::ffi::c_int > SCREENWIDTH
-        || y < 0 as ::core::ffi::c_int
-        || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
-    {
-        I_Error(g, &::std::format!("Bad V_DrawTLPatch"));
+/// Copies a `width` x `height` block (tightly packed, at address `src`) to the current destination buffer.
+pub fn V_DrawBlock(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, width: ::core::ffi::c_int, height: ::core::ffi::c_int, src: *mut byte) {
+    if x < 0 || x + width > SCREENWIDTH || y < 0 || y + height > SCREENHEIGHT {
+        I_Error(g, "Bad V_DrawBlock");
     }
-    col = 0 as ::core::ffi::c_int;
-    desttop = g.v_video.dest_screen
-        .offset((y * SCREENWIDTH) as isize)
-        .offset(x as isize);
-    w = (*patch).width as ::core::ffi::c_int;
-    while col < w {
-        column =
-            (patch as *mut byte).offset((&raw const (*patch).columnofs as *const ::core::ffi::c_int).offset((col as isize)).read_unaligned() as isize) as *mut column_t;
-        while (*column).topdelta as ::core::ffi::c_int != 0xff as ::core::ffi::c_int {
-            source = (column as *mut byte).offset(3 as ::core::ffi::c_int as isize);
-            dest =
-                desttop.offset(((*column).topdelta as ::core::ffi::c_int * SCREENWIDTH) as isize);
-            count = (*column).length as ::core::ffi::c_int;
-            loop {
-                let fresh4 = count;
-                count = count - 1;
-                if !(fresh4 != 0) {
-                    break;
+    let n = (width * height).max(0) as usize;
+    let block: Vec<u8> = match buf_at(&mut g.i_video.video, &mut g.r_draw.background_buffer, &mut g.z_zone, src as usize) {
+        Some(s) => (0..n).map(|i| byte_at(s, i)).collect(),
+        None => vec![0; n],
+    };
+    let dp = g.v_video.dest_screen as usize;
+    if let Some(dest) = buf_at(&mut g.i_video.video, &mut g.r_draw.background_buffer, &mut g.z_zone, dp) {
+        for r in 0..height {
+            for k in 0..width {
+                if let Some(px) = dest.get_mut(((y + r) * SCREENWIDTH + x + k) as usize) {
+                    *px = block[(r * width + k) as usize];
                 }
-                let fresh5 = source;
-                source = source.offset(1);
-                *dest = *g.v_video.tinttable.offset(
-                    (((*dest as ::core::ffi::c_int) << 8 as ::core::ffi::c_int)
-                        + *fresh5 as ::core::ffi::c_int) as isize,
-                );
-                dest = dest.offset(SCREENWIDTH as isize);
             }
-            column = (column as *mut byte)
-                .offset((*column).length as ::core::ffi::c_int as isize)
-                .offset(4 as ::core::ffi::c_int as isize) as *mut column_t;
         }
-        x += 1;
-        col += 1;
-        desttop = desttop.offset(1);
     }
 }
-pub unsafe fn V_DrawAltTLPatch(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut patch: *mut patch_t,
-) {
-    let mut count: ::core::ffi::c_int = 0;
-    let mut col: ::core::ffi::c_int = 0;
-    let mut column: *mut column_t = ::core::ptr::null_mut::<column_t>();
-    let mut desttop: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut source: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut w: ::core::ffi::c_int = 0;
-    y -= (*patch).topoffset as ::core::ffi::c_int;
-    x -= (*patch).leftoffset as ::core::ffi::c_int;
-    if x < 0 as ::core::ffi::c_int
-        || x + (*patch).width as ::core::ffi::c_int > SCREENWIDTH
-        || y < 0 as ::core::ffi::c_int
-        || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
-    {
-        I_Error(g, &::std::format!("Bad V_DrawAltTLPatch"));
-    }
-    col = 0 as ::core::ffi::c_int;
-    desttop = g.v_video.dest_screen
-        .offset((y * SCREENWIDTH) as isize)
-        .offset(x as isize);
-    w = (*patch).width as ::core::ffi::c_int;
-    while col < w {
-        column =
-            (patch as *mut byte).offset((&raw const (*patch).columnofs as *const ::core::ffi::c_int).offset((col as isize)).read_unaligned() as isize) as *mut column_t;
-        while (*column).topdelta as ::core::ffi::c_int != 0xff as ::core::ffi::c_int {
-            source = (column as *mut byte).offset(3 as ::core::ffi::c_int as isize);
-            dest =
-                desttop.offset(((*column).topdelta as ::core::ffi::c_int * SCREENWIDTH) as isize);
-            count = (*column).length as ::core::ffi::c_int;
-            loop {
-                let fresh6 = count;
-                count = count - 1;
-                if !(fresh6 != 0) {
-                    break;
-                }
-                let fresh7 = source;
-                source = source.offset(1);
-                *dest = *g.v_video.tinttable.offset(
-                    (((*dest as ::core::ffi::c_int) << 8 as ::core::ffi::c_int)
-                        + *fresh7 as ::core::ffi::c_int) as isize,
-                );
-                dest = dest.offset(SCREENWIDTH as isize);
+pub fn V_DrawFilledBox(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, w: ::core::ffi::c_int, h: ::core::ffi::c_int, c: ::core::ffi::c_int) {
+    for y1 in 0..h {
+        for x1 in 0..w {
+            if let Some(px) = g.i_video.video.get_mut(((y + y1) * SCREENWIDTH + x + x1) as usize) {
+                *px = c as uint8_t;
             }
-            column = (column as *mut byte)
-                .offset((*column).length as ::core::ffi::c_int as isize)
-                .offset(4 as ::core::ffi::c_int as isize) as *mut column_t;
         }
-        x += 1;
-        col += 1;
-        desttop = desttop.offset(1);
     }
 }
-pub unsafe fn V_DrawShadowedPatch(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut patch: *mut patch_t,
-) {
-    let mut count: ::core::ffi::c_int = 0;
-    let mut col: ::core::ffi::c_int = 0;
-    let mut column: *mut column_t = ::core::ptr::null_mut::<column_t>();
-    let mut desttop: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut source: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut desttop2: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut dest2: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut w: ::core::ffi::c_int = 0;
-    y -= (*patch).topoffset as ::core::ffi::c_int;
-    x -= (*patch).leftoffset as ::core::ffi::c_int;
-    if x < 0 as ::core::ffi::c_int
-        || x + (*patch).width as ::core::ffi::c_int > SCREENWIDTH
-        || y < 0 as ::core::ffi::c_int
-        || y + (*patch).height as ::core::ffi::c_int > SCREENHEIGHT
-    {
-        I_Error(g, &::std::format!("Bad V_DrawShadowedPatch"));
-    }
-    col = 0 as ::core::ffi::c_int;
-    desttop = g.v_video.dest_screen
-        .offset((y * SCREENWIDTH) as isize)
-        .offset(x as isize);
-    desttop2 = g.v_video.dest_screen
-        .offset(((y + 2 as ::core::ffi::c_int) * SCREENWIDTH) as isize)
-        .offset(x as isize)
-        .offset(2 as ::core::ffi::c_int as isize);
-    w = (*patch).width as ::core::ffi::c_int;
-    while col < w {
-        column =
-            (patch as *mut byte).offset((&raw const (*patch).columnofs as *const ::core::ffi::c_int).offset((col as isize)).read_unaligned() as isize) as *mut column_t;
-        while (*column).topdelta as ::core::ffi::c_int != 0xff as ::core::ffi::c_int {
-            source = (column as *mut byte).offset(3 as ::core::ffi::c_int as isize);
-            dest =
-                desttop.offset(((*column).topdelta as ::core::ffi::c_int * SCREENWIDTH) as isize);
-            dest2 =
-                desttop2.offset(((*column).topdelta as ::core::ffi::c_int * SCREENWIDTH) as isize);
-            count = (*column).length as ::core::ffi::c_int;
-            loop {
-                let fresh8 = count;
-                count = count - 1;
-                if !(fresh8 != 0) {
-                    break;
-                }
-                *dest2 = *g.v_video.tinttable
-                    .offset(((*dest2 as ::core::ffi::c_int) << 8 as ::core::ffi::c_int) as isize);
-                dest2 = dest2.offset(SCREENWIDTH as isize);
-                let fresh9 = source;
-                source = source.offset(1);
-                *dest = *fresh9;
-                dest = dest.offset(SCREENWIDTH as isize);
-            }
-            column = (column as *mut byte)
-                .offset((*column).length as ::core::ffi::c_int as isize)
-                .offset(4 as ::core::ffi::c_int as isize) as *mut column_t;
+pub fn V_DrawHorizLine(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, w: ::core::ffi::c_int, c: ::core::ffi::c_int) {
+    for x1 in 0..w {
+        if let Some(px) = g.i_video.video.get_mut((SCREENWIDTH * y + x + x1) as usize) {
+            *px = c as uint8_t;
         }
-        x += 1;
-        col += 1;
-        desttop = desttop.offset(1);
-        desttop2 = desttop2.offset(1);
     }
 }
-pub unsafe fn V_DrawBlock(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut width: ::core::ffi::c_int,
-    mut height: ::core::ffi::c_int,
-    mut src: *mut byte,
-) {
-    let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
-    if x < 0 as ::core::ffi::c_int
-        || x + width > SCREENWIDTH
-        || y < 0 as ::core::ffi::c_int
-        || y + height > SCREENHEIGHT
-    {
-        I_Error(g, &::std::format!("Bad V_DrawBlock"));
-    }
-    V_MarkRect(g, x, y, width, height);
-    dest = g.v_video.dest_screen
-        .offset((y * SCREENWIDTH) as isize)
-        .offset(x as isize);
-    loop {
-        let fresh11 = height;
-        height = height - 1;
-        if !(fresh11 != 0) {
-            break;
+pub fn V_DrawVertLine(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, h: ::core::ffi::c_int, c: ::core::ffi::c_int) {
+    for y1 in 0..h {
+        if let Some(px) = g.i_video.video.get_mut((SCREENWIDTH * (y + y1) + x) as usize) {
+            *px = c as uint8_t;
         }
-        ::core::ptr::copy_nonoverlapping((src as *const ::core::ffi::c_void) as *const u8, (dest as *mut ::core::ffi::c_void) as *mut u8, (width as size_t) as usize);
-        src = src.offset(width as isize);
-        dest = dest.offset(SCREENWIDTH as isize);
     }
 }
-pub unsafe fn V_DrawFilledBox(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut w: ::core::ffi::c_int,
-    mut h: ::core::ffi::c_int,
-    mut c: ::core::ffi::c_int,
-) {
-    let mut buf: *mut uint8_t = ::core::ptr::null_mut::<uint8_t>();
-    let mut buf1: *mut uint8_t = ::core::ptr::null_mut::<uint8_t>();
-    let mut x1: ::core::ffi::c_int = 0;
-    let mut y1: ::core::ffi::c_int = 0;
-    buf = g.i_video.I_VideoBuffer
-        .offset((SCREENWIDTH * y) as isize)
-        .offset(x as isize) as *mut uint8_t;
-    y1 = 0 as ::core::ffi::c_int;
-    while y1 < h {
-        buf1 = buf;
-        x1 = 0 as ::core::ffi::c_int;
-        while x1 < w {
-            let fresh12 = buf1;
-            buf1 = buf1.offset(1);
-            *fresh12 = c as uint8_t;
-            x1 += 1;
-        }
-        buf = buf.offset(SCREENWIDTH as isize);
-        y1 += 1;
-    }
-}
-pub unsafe fn V_DrawHorizLine(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut w: ::core::ffi::c_int,
-    mut c: ::core::ffi::c_int,
-) {
-    let mut buf: *mut uint8_t = ::core::ptr::null_mut::<uint8_t>();
-    let mut x1: ::core::ffi::c_int = 0;
-    buf = g.i_video.I_VideoBuffer
-        .offset((SCREENWIDTH * y) as isize)
-        .offset(x as isize) as *mut uint8_t;
-    x1 = 0 as ::core::ffi::c_int;
-    while x1 < w {
-        let fresh13 = buf;
-        buf = buf.offset(1);
-        *fresh13 = c as uint8_t;
-        x1 += 1;
-    }
-}
-pub unsafe fn V_DrawVertLine(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut h: ::core::ffi::c_int,
-    mut c: ::core::ffi::c_int,
-) {
-    let mut buf: *mut uint8_t = ::core::ptr::null_mut::<uint8_t>();
-    let mut y1: ::core::ffi::c_int = 0;
-    buf = g.i_video.I_VideoBuffer
-        .offset((SCREENWIDTH * y) as isize)
-        .offset(x as isize) as *mut uint8_t;
-    y1 = 0 as ::core::ffi::c_int;
-    while y1 < h {
-        *buf = c as uint8_t;
-        buf = buf.offset(SCREENWIDTH as isize);
-        y1 += 1;
-    }
-}
-pub unsafe fn V_DrawBox(g: &mut GameState, 
-    mut x: ::core::ffi::c_int,
-    mut y: ::core::ffi::c_int,
-    mut w: ::core::ffi::c_int,
-    mut h: ::core::ffi::c_int,
-    mut c: ::core::ffi::c_int,
-) {
+pub fn V_DrawBox(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int, w: ::core::ffi::c_int, h: ::core::ffi::c_int, c: ::core::ffi::c_int) {
     V_DrawHorizLine(g, x, y, w, c);
-    V_DrawHorizLine(g, x, y + h - 1 as ::core::ffi::c_int, w, c);
+    V_DrawHorizLine(g, x, y + h - 1, w, c);
     V_DrawVertLine(g, x, y, h, c);
-    V_DrawVertLine(g, x + w - 1 as ::core::ffi::c_int, y, h, c);
+    V_DrawVertLine(g, x + w - 1, y, h, c);
 }
-pub unsafe fn V_Init() {}
-pub unsafe fn V_UseBuffer(g: &mut GameState, mut buffer: *mut byte) {
+pub fn V_Init() {}
+/// Selects the buffer (by address: the video buffer, the border background or a zone block) the V_Draw* functions write to.
+pub fn V_UseBuffer(g: &mut GameState, buffer: *mut byte) {
     g.v_video.dest_screen = buffer;
 }
-pub unsafe fn V_RestoreBuffer(g: &mut GameState) {
+pub fn V_RestoreBuffer(g: &mut GameState) {
     g.v_video.dest_screen = g.i_video.I_VideoBuffer;
 }
-pub unsafe fn WritePCXfile(g: &mut GameState, 
-    filename: &str,
-    mut data: *mut byte,
-    mut width: ::core::ffi::c_int,
-    mut height: ::core::ffi::c_int,
-    mut palette: *mut byte,
-) {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut length: ::core::ffi::c_int = 0;
-    let mut pcx: *mut pcx_t = ::core::ptr::null_mut::<pcx_t>();
-    let mut pack: *mut byte = ::core::ptr::null_mut::<byte>();
-    pcx = Z_Malloc(g, 
-        width * height * 2 as ::core::ffi::c_int + 1000 as ::core::ffi::c_int,
-        PU_STATIC as ::core::ffi::c_int,
-        NULL,
-    ) as *mut pcx_t;
-    (*pcx).manufacturer = 0xa as ::core::ffi::c_char;
-    (*pcx).version = 5 as ::core::ffi::c_char;
-    (*pcx).encoding = 1 as ::core::ffi::c_char;
-    (*pcx).bits_per_pixel = 8 as ::core::ffi::c_char;
-    (*pcx).xmin = 0 as ::core::ffi::c_ushort;
-    (*pcx).ymin = 0 as ::core::ffi::c_ushort;
-    (*pcx).xmax =
-        (width - 1 as ::core::ffi::c_int) as ::core::ffi::c_short as ::core::ffi::c_ushort;
-    (*pcx).ymax =
-        (height - 1 as ::core::ffi::c_int) as ::core::ffi::c_short as ::core::ffi::c_ushort;
-    (*pcx).hres = width as ::core::ffi::c_short as ::core::ffi::c_ushort;
-    (*pcx).vres = height as ::core::ffi::c_short as ::core::ffi::c_ushort;
-    ::core::ptr::write_bytes((&raw mut (*pcx).palette as *mut ::core::ffi::c_uchar as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_uchar; 48]>() as size_t) as usize);
-    (*pcx).color_planes = 1 as ::core::ffi::c_char;
-    (*pcx).bytes_per_line = width as ::core::ffi::c_short as ::core::ffi::c_ushort;
-    (*pcx).palette_type = 2 as ::core::ffi::c_int as ::core::ffi::c_short as ::core::ffi::c_ushort;
-    ::core::ptr::write_bytes((&raw mut (*pcx).filler as *mut ::core::ffi::c_char as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<[::core::ffi::c_char; 58]>() as size_t) as usize);
-    pack = &raw mut (*pcx).data as *mut byte;
-    i = 0 as ::core::ffi::c_int;
-    while i < width * height {
-        if *data as ::core::ffi::c_int & 0xc0 as ::core::ffi::c_int != 0xc0 as ::core::ffi::c_int {
-            let fresh14 = data;
-            data = data.offset(1);
-            let fresh15 = pack;
-            pack = pack.offset(1);
-            *fresh15 = *fresh14;
+fn WritePCXfile(filename: &str, data: &[u8], width: i32, height: i32, palette: &[u8]) {
+    let mut out = vec![0u8; 128];
+    out[0] = 0xa;
+    out[1] = 5;
+    out[2] = 1;
+    out[3] = 8;
+    out[8..10].copy_from_slice(&((width - 1) as i16 as u16).to_le_bytes());
+    out[10..12].copy_from_slice(&((height - 1) as i16 as u16).to_le_bytes());
+    out[12..14].copy_from_slice(&(width as i16 as u16).to_le_bytes());
+    out[14..16].copy_from_slice(&(height as i16 as u16).to_le_bytes());
+    out[65] = 1;
+    out[66..68].copy_from_slice(&(width as i16 as u16).to_le_bytes());
+    out[68..70].copy_from_slice(&2u16.to_le_bytes());
+    for i in 0..(width * height) as usize {
+        let b = data[i];
+        if b & 0xc0 != 0xc0 {
+            out.push(b);
         } else {
-            let fresh16 = pack;
-            pack = pack.offset(1);
-            *fresh16 = 0xc1 as byte;
-            let fresh17 = data;
-            data = data.offset(1);
-            let fresh18 = pack;
-            pack = pack.offset(1);
-            *fresh18 = *fresh17;
+            out.push(0xc1);
+            out.push(b);
         }
-        i += 1;
     }
-    let fresh19 = pack;
-    pack = pack.offset(1);
-    *fresh19 = 0xc as byte;
-    i = 0 as ::core::ffi::c_int;
-    while i < 768 as ::core::ffi::c_int {
-        let fresh20 = palette;
-        palette = palette.offset(1);
-        let fresh21 = pack;
-        pack = pack.offset(1);
-        *fresh21 = *fresh20;
-        i += 1;
-    }
-    length = pack.offset_from(pcx as *mut byte) as ::core::ffi::c_long as ::core::ffi::c_int;
-    M_WriteFile(filename, pcx as *mut ::core::ffi::c_void, length);
-    Z_Free(g, pcx as *mut ::core::ffi::c_void);
+    out.push(0xc);
+    out.extend_from_slice(&palette[..768]);
+    let _ = ::std::fs::write(filename, out);
 }
-pub unsafe fn V_ScreenShot(g: &mut GameState) {
+pub fn V_ScreenShot(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut lbmname = String::new();
-    while i <= 99 as ::core::ffi::c_int {
+    while i <= 99 {
         lbmname = ::std::format!("DOOM{:02}.pcx", i);
         if M_FileExists(&lbmname) == 0 {
             break;
         }
         i += 1;
     }
-    if i == 100 as ::core::ffi::c_int {
-        I_Error(g, &::std::format!("V_ScreenShot: Couldn't create a PCX"));
+    if i == 100 {
+        I_Error(g, "V_ScreenShot: Couldn't create a PCX");
     }
-    WritePCXfile(g.alias(), 
-        &lbmname,
-        g.i_video.I_VideoBuffer,
-        SCREENWIDTH,
-        SCREENHEIGHT,
-        W_CacheLumpName(g, "PLAYPAL", PU_CACHE as ::core::ffi::c_int) as *mut byte,
-    );
+    let pl = W_GetNumForName(g, "PLAYPAL");
+    let palette = W_LumpData(g, pl as ::core::ffi::c_uint).to_vec();
+    WritePCXfile(&lbmname, &g.i_video.video, SCREENWIDTH, SCREENHEIGHT, &palette);
 }
-pub unsafe fn V_DrawMouseSpeedBox(g: &mut GameState, mut speed: ::core::ffi::c_int) {
+pub fn V_DrawMouseSpeedBox(g: &mut GameState, mut speed: ::core::ffi::c_int) {
     let mut bgcolor: ::core::ffi::c_int = 0;
     let mut bordercolor: ::core::ffi::c_int = 0;
     let mut red: ::core::ffi::c_int = 0;
@@ -698,21 +328,12 @@ pub unsafe fn V_DrawMouseSpeedBox(g: &mut GameState, mut speed: ::core::ffi::c_i
     );
 }
 
+
 pub struct VVideoState {
-    pub tinttable: *mut byte,
-    pub xlatab: *mut byte,
     pub dest_screen: *mut byte,
-    pub dirtybox: [::core::ffi::c_int; 4],
-    pub patchclip_callback: vpatchclipfunc_t,
 }
 impl VVideoState {
     pub const fn new() -> Self {
-        Self {
-            tinttable: ::core::ptr::null::<byte>() as *mut byte,
-            xlatab: ::core::ptr::null::<byte>() as *mut byte,
-            dest_screen: ::core::ptr::null::<byte>() as *mut byte,
-            dirtybox: [0; 4],
-            patchclip_callback: None,
-        }
+        Self { dest_screen: ::core::ptr::null::<byte>() as *mut byte }
     }
 }

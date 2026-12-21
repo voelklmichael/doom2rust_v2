@@ -71,6 +71,7 @@ pub fn W_AddFile(g: &mut GameState, filename: &str) -> bool {
     }
     g.w_wad.numlumps = g.w_wad.lumps.len() as ::core::ffi::c_uint;
     g.w_wad.hash = None;
+    g.w_wad.addr_index.clear();
     true
 }
 /// strncasecmp(lump_name, name, 8) == 0 for a (possibly unterminated) 8 byte lump name.
@@ -212,7 +213,22 @@ pub struct Lump {
     pub size: i32,
     pub data: Vec<u8>,
 }
+/// Lump number of the lump whose data starts at (or contains) address `p`.
+pub fn W_LumpOfAddr(g: &mut GameState, p: usize) -> Option<usize> {
+    if g.w_wad.addr_index.is_empty() {
+        let mut v: Vec<(usize, usize)> = g.w_wad.lumps.iter().enumerate().filter(|(_, l)| !l.data.is_empty()).map(|(i, l)| (l.data.as_ptr() as usize, i)).collect();
+        v.sort();
+        g.w_wad.addr_index = v;
+    }
+    let k = g.w_wad.addr_index.partition_point(|&(a, _)| a <= p);
+    if k == 0 {
+        return None;
+    }
+    let (a, i) = g.w_wad.addr_index[k - 1];
+    if p < a + g.w_wad.lumps[i].data.len() { Some(i) } else { None }
+}
 pub struct WWadState {
+    pub addr_index: Vec<(usize, usize)>,
     pub numlumps: ::core::ffi::c_uint,
     pub numfiles: u32,
     pub lumps: Vec<Lump>,
@@ -223,6 +239,7 @@ impl WWadState {
     pub const fn new() -> Self {
         Self {
             numlumps: 0,
+            addr_index: Vec::new(),
             numfiles: 0,
             lumps: Vec::new(),
             hash: None,

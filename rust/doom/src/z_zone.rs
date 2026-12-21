@@ -26,6 +26,19 @@ impl ZZoneState {
         Self { blocks: ::std::collections::BTreeMap::new(), graveyard: Vec::new() }
     }
 }
+impl ZZoneState {
+    /// The bytes of the live block containing address `addr`, from `addr` to the end of the block.
+    pub fn block_bytes(&mut self, addr: usize) -> Option<&mut [u8]> {
+        let (start, b) = self.blocks.range_mut(..=addr).next_back()?;
+        let len = b.mem.len() * 16;
+        if addr >= *start + len {
+            return None;
+        }
+        // SAFETY: the block owns `len` initialised bytes starting at `start`; u128 -> u8 is a valid reinterpretation.
+        let all = unsafe { ::core::slice::from_raw_parts_mut(b.mem.as_mut_ptr() as *mut u8, len) };
+        Some(&mut all[addr - *start..])
+    }
+}
 pub fn Z_Init(_g: &mut GameState) {}
 pub unsafe fn Z_Free(g: &mut GameState, ptr: *mut ::core::ffi::c_void) {
     let block = match g.z_zone.blocks.remove(&(ptr as usize)) {
