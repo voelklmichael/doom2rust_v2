@@ -153,7 +153,7 @@ pub unsafe extern "C" fn getSide(g: &mut GameState,
     mut side: ::core::ffi::c_int,
 ) -> *mut side_t {
     return g.p_setup.sides.offset(
-        *(&raw mut (**(*g.p_setup.sectors.offset(currentSector as isize))
+        *(&raw mut (**(*g.p_setup.sectors.as_mut_ptr().offset(currentSector as isize))
             .lines
             .offset(line as isize))
         .sidenum as *mut ::core::ffi::c_short)
@@ -167,7 +167,7 @@ pub unsafe extern "C" fn getSector(g: &mut GameState,
     mut side: ::core::ffi::c_int,
 ) -> *mut sector_t {
     return (*g.p_setup.sides.offset(
-        (**(*g.p_setup.sectors.offset(currentSector as isize))
+        (**(*g.p_setup.sectors.as_mut_ptr().offset(currentSector as isize))
             .lines
             .offset(line as isize))
         .sidenum[side as usize] as isize,
@@ -178,7 +178,7 @@ pub unsafe extern "C" fn twoSided(g: &mut GameState,
     mut sector: ::core::ffi::c_int,
     mut line: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
-    return (**(*g.p_setup.sectors.offset(sector as isize))
+    return (**(*g.p_setup.sectors.as_mut_ptr().offset(sector as isize))
         .lines
         .offset(line as isize))
     .flags as ::core::ffi::c_int
@@ -325,7 +325,7 @@ pub unsafe extern "C" fn P_FindSectorFromLineTag(g: &mut GameState,
     let mut i: ::core::ffi::c_int = 0;
     i = start + 1 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
-        if (*g.p_setup.sectors.offset(i as isize)).tag as ::core::ffi::c_int
+        if (*g.p_setup.sectors.as_mut_ptr().offset(i as isize)).tag as ::core::ffi::c_int
             == (*line).tag as ::core::ffi::c_int
         {
             return i;
@@ -867,7 +867,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        s1 = g.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
+        s1 = g.p_setup.sectors.as_mut_ptr().offset(secnum as isize) as *mut sector_t;
         if !(*s1).specialdata.is_none() {
             continue;
         }
@@ -925,7 +925,7 @@ pub unsafe extern "C" fn P_SpawnSpecials(g: &mut GameState) {
     } else {
         g.p_spec.levelTimer = false_0 as boolean;
     }
-    sector = g.p_setup.sectors;
+    sector = g.p_setup.sectors.as_mut_ptr();
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
         if !((*sector).special == 0) {

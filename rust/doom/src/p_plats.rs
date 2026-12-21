@@ -115,7 +115,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = g.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
+        sec = g.p_setup.sectors.as_mut_ptr().offset(secnum as isize) as *mut sector_t;
         if !(*sec).specialdata.is_none() {
             continue;
         }

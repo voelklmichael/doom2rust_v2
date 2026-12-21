@@ -846,7 +846,7 @@ pub unsafe fn AM_drawThings(g: &mut GameState,
     let mut t: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
-        t = (*g.p_setup.sectors.offset(i as isize)).thinglist.ptr(&g.p_tick);
+        t = (*g.p_setup.sectors.as_mut_ptr().offset(i as isize)).thinglist.ptr(&g.p_tick);
         while !t.is_null() {
             let thintriangle_guy = THINTRIANGLE_GUY;
             { let __a4 = colors + g.am_map.lightlev; AM_drawLineCharacter(g, &thintriangle_guy, (16 as fixed_t) << FRACBITS, (*t).angle, __a4, (*t).x, (*t).y); };

@@ -106,7 +106,7 @@ pub unsafe extern "C" fn EV_StartLightStrobing(g: &mut GameState, mut line: *mut
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = g.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
+        sec = g.p_setup.sectors.as_mut_ptr().offset(secnum as isize) as *mut sector_t;
         if !(*sec).specialdata.is_none() {
             continue;
         }
@@ -121,7 +121,7 @@ pub unsafe extern "C" fn EV_TurnTagLightsOff(g: &mut GameState, mut line: *mut l
     let mut sector: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut tsec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut templine: *mut line_t = ::core::ptr::null_mut::<line_t>();
-    sector = g.p_setup.sectors;
+    sector = g.p_setup.sectors.as_mut_ptr();
     j = 0 as ::core::ffi::c_int;
     while j < g.p_setup.numsectors {
         if (*sector).tag as ::core::ffi::c_int == (*line).tag as ::core::ffi::c_int {
@@ -150,7 +150,7 @@ pub unsafe extern "C" fn EV_LightTurnOn(g: &mut GameState, mut line: *mut line_t
     let mut sector: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut temp: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut templine: *mut line_t = ::core::ptr::null_mut::<line_t>();
-    sector = g.p_setup.sectors;
+    sector = g.p_setup.sectors.as_mut_ptr();
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
         if (*sector).tag as ::core::ffi::c_int == (*line).tag as ::core::ffi::c_int {

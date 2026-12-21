@@ -187,9 +187,9 @@ pub unsafe extern "C" fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRe
     let mut bytenum: ::core::ffi::c_int = 0;
     let mut bitnum: ::core::ffi::c_int = 0;
     s1 =
-        (*g.p_tick.mobj(t1).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
+        (*g.p_tick.mobj(t1).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors.as_mut_ptr()) as ::core::ffi::c_long as ::core::ffi::c_int;
     s2 =
-        (*g.p_tick.mobj(t2).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
+        (*g.p_tick.mobj(t2).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors.as_mut_ptr()) as ::core::ffi::c_long as ::core::ffi::c_int;
     pnum = s1 * g.p_setup.numsectors + s2;
     bytenum = pnum >> 3 as ::core::ffi::c_int;
     bitnum = (1 as ::core::ffi::c_int) << (pnum & 7 as ::core::ffi::c_int);

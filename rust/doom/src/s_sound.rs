@@ -166,7 +166,7 @@ impl SoundOrigin {
         if m.is_null() { SoundOrigin::None } else { SoundOrigin::Mobj(MobjRef::of(m)) }
     }
     pub unsafe fn sector(g: &GameState, sec: *mut sector_t) -> SoundOrigin {
-        SoundOrigin::Sector(sec.offset_from(g.p_setup.sectors) as usize)
+        SoundOrigin::Sector(sec.offset_from(g.p_setup.sectors.as_ptr() as *mut sector_t) as usize)
     }
 }
 unsafe fn origin_xy(g: &GameState, o: SoundOrigin) -> (fixed_t, fixed_t) {
@@ -177,7 +177,7 @@ unsafe fn origin_xy(g: &GameState, o: SoundOrigin) -> (fixed_t, fixed_t) {
             if m.is_null() { (0, 0) } else { ((*m).x, (*m).y) }
         }
         SoundOrigin::Sector(i) => {
-            let so = &(*g.p_setup.sectors.add(i)).soundorg;
+            let so = &g.p_setup.sectors[i].soundorg;
             (so.x, so.y)
         }
     }

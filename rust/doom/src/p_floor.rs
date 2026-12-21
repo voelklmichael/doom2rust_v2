@@ -171,7 +171,7 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = g.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
+        sec = g.p_setup.sectors.as_mut_ptr().offset(secnum as isize) as *mut sector_t;
         if !(*sec).specialdata.is_none() {
             continue;
         }
@@ -298,7 +298,7 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
                 while i < (*sec).linecount {
                     if twoSided(g, secnum, i) != 0 {
                         if (*getSide(g, secnum, i, 0 as ::core::ffi::c_int)).sector.ptr(&g.p_setup)
-                            .offset_from(g.p_setup.sectors) as ::core::ffi::c_long
+                            .offset_from(g.p_setup.sectors.as_mut_ptr()) as ::core::ffi::c_long
                             == secnum as ::core::ffi::c_long
                         {
                             sec = getSector(g, secnum, i, 1 as ::core::ffi::c_int);
@@ -368,7 +368,7 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = g.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
+        sec = g.p_setup.sectors.as_mut_ptr().offset(secnum as isize) as *mut sector_t;
         if !(*sec).specialdata.is_none() {
             continue;
         }
@@ -401,11 +401,11 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
                 {
                     tsec = (**(*sec).lines.offset(i as isize)).frontsector.ptr(&g.p_setup);
                     newsecnum =
-                        tsec.offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
+                        tsec.offset_from(g.p_setup.sectors.as_mut_ptr()) as ::core::ffi::c_long as ::core::ffi::c_int;
                     if !(secnum != newsecnum) {
                         tsec = (**(*sec).lines.offset(i as isize)).backsector.ptr(&g.p_setup);
                         newsecnum =
-                            tsec.offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
+                            tsec.offset_from(g.p_setup.sectors.as_mut_ptr()) as ::core::ffi::c_long as ::core::ffi::c_int;
                         if !((*tsec).floorpic as ::core::ffi::c_int != texture) {
                             height += stairsize as ::core::ffi::c_int;
                             if (*tsec).specialdata.is_none() {

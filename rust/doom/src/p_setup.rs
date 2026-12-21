@@ -195,12 +195,10 @@ pub unsafe extern "C" fn P_LoadSectors(g: &mut GameState, mut lump: ::core::ffi:
     g.p_setup.numsectors = (W_LumpLength(g, lump as ::core::ffi::c_uint) as usize)
         .wrapping_div(::core::mem::size_of::<mapsector_t>() as usize)
         as ::core::ffi::c_int;
-    g.p_setup.sectors = level_alloc(g, ((g.p_setup.numsectors as usize).wrapping_mul(::core::mem::size_of::<sector_t>() as usize)
-            as ::core::ffi::c_int) as usize) as *mut sector_t;
-    ::core::ptr::write_bytes((g.p_setup.sectors as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, ((g.p_setup.numsectors as size_t).wrapping_mul(::core::mem::size_of::<sector_t>() as size_t)) as usize);
+    g.p_setup.sectors = (0..g.p_setup.numsectors.max(0)).map(|_| ::core::mem::zeroed::<sector_t>()).collect();
     data = level_lump(g, lump, 0) as *mut byte;
     ms = data as *mut mapsector_t;
-    ss = g.p_setup.sectors;
+    ss = g.p_setup.sectors.as_mut_ptr();
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
         (*ss).floorheight = (((*ms).floorheight as ::core::ffi::c_int) << FRACBITS) as fixed_t;
@@ -549,10 +547,10 @@ pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
             as ::core::ffi::c_int) as usize) as *mut *mut line_t;
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
-        let ref mut fresh0 = (*g.p_setup.sectors.offset(i as isize)).lines;
+        let ref mut fresh0 = (*g.p_setup.sectors.as_mut_ptr().offset(i as isize)).lines;
         *fresh0 = linebuffer as *mut *mut line_s;
-        linebuffer = linebuffer.offset((*g.p_setup.sectors.offset(i as isize)).linecount as isize);
-        (*g.p_setup.sectors.offset(i as isize)).linecount = 0 as ::core::ffi::c_int;
+        linebuffer = linebuffer.offset((*g.p_setup.sectors.as_mut_ptr().offset(i as isize)).linecount as isize);
+        (*g.p_setup.sectors.as_mut_ptr().offset(i as isize)).linecount = 0 as ::core::ffi::c_int;
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;
@@ -572,7 +570,7 @@ pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
         }
         i += 1;
     }
-    sector = g.p_setup.sectors;
+    sector = g.p_setup.sectors.as_mut_ptr();
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
         M_ClearBox(&raw mut bbox as *mut fixed_t);
@@ -762,7 +760,7 @@ pub struct PSetupState {
     pub numsegs: ::core::ffi::c_int,
     pub segs: *mut seg_t,
     pub numsectors: ::core::ffi::c_int,
-    pub sectors: *mut sector_t,
+    pub sectors: Vec<sector_t>,
     pub numsubsectors: ::core::ffi::c_int,
     pub subsectors: *mut subsector_t,
     pub numnodes: ::core::ffi::c_int,
@@ -789,7 +787,7 @@ impl PSetupState {
             numsegs: 0,
             segs: ::core::ptr::null::<seg_t>() as *mut seg_t,
             numsectors: 0,
-            sectors: ::core::ptr::null::<sector_t>() as *mut sector_t,
+            sectors: Vec::new(),
             numsubsectors: 0,
             subsectors: ::core::ptr::null::<subsector_t>() as *mut subsector_t,
             numnodes: 0,
@@ -815,7 +813,7 @@ impl PSetupState {
     }
 }
 
-/// Reference to a sector by its index in `g.p_setup.sectors` (what `*mut sector_t` fields of lines,
+/// Reference to a sector by its index in `g.p_setup.sectors.as_mut_ptr()` (what `*mut sector_t` fields of lines,
 /// segs, ... were). Resolve with `.ptr(&g.p_setup)`.
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 #[repr(transparent)]
@@ -823,11 +821,14 @@ pub struct SectorRef(pub i64);
 impl SectorRef {
     pub const NONE: SectorRef = SectorRef(i64::MIN);
     pub unsafe fn of(s: &PSetupState, p: *mut sector_t) -> SectorRef {
-        if p.is_null() { SectorRef::NONE } else { SectorRef(p.offset_from(s.sectors) as i64) }
+        if p.is_null() { SectorRef::NONE } else { SectorRef(p.offset_from(s.sectors.as_ptr()) as i64) }
     }
     pub unsafe fn ptr(self, s: &PSetupState) -> *mut sector_t {
-        if self == SectorRef::NONE { ::core::ptr::null_mut() } else { s.sectors.offset(self.0 as isize) }
+        if self == SectorRef::NONE { ::core::ptr::null_mut() } else { (s.sectors.as_ptr() as *mut sector_t).offset(self.0 as isize) }
     }
+    pub fn get(self, s: &PSetupState) -> &sector_t { &s.sectors[self.0 as usize] }
+    pub fn get_mut(self, s: &mut PSetupState) -> &mut sector_t { &mut s.sectors[self.0 as usize] }
+    pub fn is_none(self) -> bool { self == SectorRef::NONE }
 }
 
 macro_rules! geom_ref {
