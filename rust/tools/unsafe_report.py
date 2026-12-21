@@ -3,6 +3,7 @@
 usage (rust/): unsafe_report.py [N]"""
 import sys,glob,re,json,subprocess,collections,shutil,os
 N=int(sys.argv[1]) if len(sys.argv)>1 else 40
+ONLY=sys.argv[2] if len(sys.argv)>2 else None
 files=glob.glob('doom/src/*.rs')
 orig={f:open(f).read() for f in files}
 try:
@@ -21,6 +22,7 @@ for l in r.stdout.splitlines():
     d=m['message']
     if not d['code'] or d['code']['code']!='E0133': continue
     sp=[s for s in d['spans'] if s['is_primary']][0]
+    if ONLY and not sp['file_name'].endswith(ONLY): continue
     t=sp['text'][0]
     seg=t['text'][t['highlight_start']-1:t['highlight_end']-1]
     kind='call' if d['message'].startswith('call') else 'deref' if d['message'].startswith('deref') else 'static' if 'static' in d['message'] else 'other'

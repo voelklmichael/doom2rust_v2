@@ -90,7 +90,7 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
     }
     sub = SubsectorRef(num as i64);
     count = sub.get(&g.p_setup).numlines as ::core::ffi::c_int;
-    seg = SegRef::of(&g.p_setup, (g.p_setup.segs.as_ptr() as *mut seg_t).offset(sub.get(&g.p_setup).firstline as isize) as *mut seg_t);
+    seg = SegRef(((sub.get(&g.p_setup).firstline) as usize) as i64);
     while count != 0 {
         line = seg.get(&g.p_setup).linedef;
         if !(line.get(&g.p_setup).validcount == g.r_main.validcount) {
@@ -167,7 +167,7 @@ pub unsafe extern "C" fn P_CrossBSPNode(g: &mut GameState, mut bspnum: ::core::f
             return P_CrossSubsector(g, bspnum & !NF_SUBSECTOR);
         }
     }
-    bsp = (g.p_setup.nodes.as_ptr() as *mut node_t).offset(bspnum as isize) as *mut node_t;
+    bsp = (g.p_setup.nodes.as_ptr() as *mut node_t).offset(((bspnum) as usize) as isize);
     side = P_DivlineSide(g.p_sight.strace.x, g.p_sight.strace.y, bsp as *mut divline_t);
     if side == 2 as ::core::ffi::c_int {
         side = 0 as ::core::ffi::c_int;

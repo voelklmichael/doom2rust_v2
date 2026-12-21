@@ -46,40 +46,40 @@ use crate::types::{
     true_0,
 };
 use crate::src::game::{GameState};
-pub unsafe fn R_PointOnSide(
+pub fn R_PointOnSide(
     mut x: fixed_t,
     mut y: fixed_t,
-    mut node: *mut node_t,
+    node: &node_t,
 ) -> ::core::ffi::c_int {
     let mut dx: fixed_t = 0;
     let mut dy: fixed_t = 0;
     let mut left: fixed_t = 0;
     let mut right: fixed_t = 0;
-    if (*node).dx == 0 {
-        if x <= (*node).x {
-            return ((*node).dy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+    if node.dx == 0 {
+        if x <= node.x {
+            return (node.dy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
         }
-        return ((*node).dy < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+        return (node.dy < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
     }
-    if (*node).dy == 0 {
-        if y <= (*node).y {
-            return ((*node).dx < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+    if node.dy == 0 {
+        if y <= node.y {
+            return (node.dx < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
         }
-        return ((*node).dx > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+        return (node.dx > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
     }
-    dx = x - (*node).x;
-    dy = y - (*node).y;
-    if ((*node).dy ^ (*node).dx ^ dx ^ dy) as ::core::ffi::c_uint
+    dx = x - node.x;
+    dy = y - node.y;
+    if (node.dy ^ node.dx ^ dx ^ dy) as ::core::ffi::c_uint
         & 0x80000000 as ::core::ffi::c_uint
         != 0
     {
-        if ((*node).dy ^ dx) as ::core::ffi::c_uint & 0x80000000 as ::core::ffi::c_uint != 0 {
+        if (node.dy ^ dx) as ::core::ffi::c_uint & 0x80000000 as ::core::ffi::c_uint != 0 {
             return 1 as ::core::ffi::c_int;
         }
         return 0 as ::core::ffi::c_int;
     }
-    left = FixedMul((*node).dy >> FRACBITS, dx);
-    right = FixedMul(dy, (*node).dx >> FRACBITS);
+    left = FixedMul(node.dy >> FRACBITS, dx);
+    right = FixedMul(dy, node.dx >> FRACBITS);
     if right < left {
         return 0 as ::core::ffi::c_int;
     }
@@ -447,14 +447,9 @@ pub fn R_PointInSubsector(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> 
     }
     let mut nodenum: ::core::ffi::c_int = g.p_setup.numnodes - 1 as ::core::ffi::c_int;
     while nodenum & NF_SUBSECTOR == 0 {
-        // SAFETY: the node comes from the level's node array
-        let (side, child) = unsafe {
-            let node = (g.p_setup.nodes.as_ptr() as *mut node_t).offset(nodenum as isize);
-            let side = R_PointOnSide(x, y, node);
-            (side, (*node).children[side as usize] as ::core::ffi::c_int)
-        };
-        let _ = side;
-        nodenum = child;
+        let node = &g.p_setup.nodes[nodenum as usize];
+        let side = R_PointOnSide(x, y, node);
+        nodenum = node.children[side as usize] as ::core::ffi::c_int;
     }
     SubsectorRef((nodenum & !NF_SUBSECTOR) as i64)
 }

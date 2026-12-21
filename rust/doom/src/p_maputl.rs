@@ -187,8 +187,7 @@ pub unsafe extern "C" fn P_LineOpening(g: &mut GameState, mut linedef: *mut line
     }
     g.p_maputl.openrange = g.p_maputl.opentop - g.p_maputl.openbottom;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
+pub fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
     let mut blockx: ::core::ffi::c_int = 0;
     let mut blocky: ::core::ffi::c_int = 0;
     if g.p_tick.mobj(thing).flags & MF_NOSECTOR as ::core::ffi::c_int == 0 {
@@ -280,7 +279,7 @@ pub unsafe extern "C" fn P_BlockLinesIterator(g: &mut GameState,
     offset = *g.p_setup.blockmap.offset(offset as isize) as ::core::ffi::c_int;
     list = g.p_setup.blockmaplump.offset(offset as isize);
     while *list as ::core::ffi::c_int != -(1 as ::core::ffi::c_int) {
-        ld = LineRef::of(&g.p_setup, (g.p_setup.lines.as_ptr() as *mut line_t).offset(*list as isize) as *mut line_t);
+        ld = LineRef(((*list) as usize) as i64);
         if !(ld.get(&g.p_setup).validcount == g.r_main.validcount) {
             ld.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
             if func.expect("non-null function pointer")(g, ld.ptr(&g.p_setup)) == 0 {

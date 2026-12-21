@@ -96,15 +96,15 @@ pub unsafe fn AM_findMinMaxBoundaries(g: &mut GameState) {
     g.am_map.max_x = g.am_map.max_y;
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numvertexes {
-        if (*(g.p_setup.vertexes.as_ptr() as *mut vertex_t).offset(i as isize)).x < g.am_map.min_x {
-            g.am_map.min_x = (*(g.p_setup.vertexes.as_ptr() as *mut vertex_t).offset(i as isize)).x;
-        } else if (*(g.p_setup.vertexes.as_ptr() as *mut vertex_t).offset(i as isize)).x > g.am_map.max_x {
-            g.am_map.max_x = (*(g.p_setup.vertexes.as_ptr() as *mut vertex_t).offset(i as isize)).x;
+        if g.p_setup.vertexes[(i) as usize].x < g.am_map.min_x {
+            g.am_map.min_x = g.p_setup.vertexes[(i) as usize].x;
+        } else if g.p_setup.vertexes[(i) as usize].x > g.am_map.max_x {
+            g.am_map.max_x = g.p_setup.vertexes[(i) as usize].x;
         }
-        if (*(g.p_setup.vertexes.as_ptr() as *mut vertex_t).offset(i as isize)).y < g.am_map.min_y {
-            g.am_map.min_y = (*(g.p_setup.vertexes.as_ptr() as *mut vertex_t).offset(i as isize)).y;
-        } else if (*(g.p_setup.vertexes.as_ptr() as *mut vertex_t).offset(i as isize)).y > g.am_map.max_y {
-            g.am_map.max_y = (*(g.p_setup.vertexes.as_ptr() as *mut vertex_t).offset(i as isize)).y;
+        if g.p_setup.vertexes[(i) as usize].y < g.am_map.min_y {
+            g.am_map.min_y = g.p_setup.vertexes[(i) as usize].y;
+        } else if g.p_setup.vertexes[(i) as usize].y > g.am_map.max_y {
+            g.am_map.max_y = g.p_setup.vertexes[(i) as usize].y;
         }
         i += 1;
     }
@@ -717,33 +717,33 @@ pub unsafe fn AM_drawWalls(g: &mut GameState) {
     };
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numlines {
-        l.a.x = ((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).v1).get(&g.p_setup).x;
-        l.a.y = ((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).v1).get(&g.p_setup).y;
-        l.b.x = ((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).v2).get(&g.p_setup).x;
-        l.b.y = ((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).v2).get(&g.p_setup).y;
-        if g.am_map.cheating != 0 || (*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).flags as ::core::ffi::c_int & ML_MAPPED != 0
+        l.a.x = (g.p_setup.lines[(i) as usize].v1).get(&g.p_setup).x;
+        l.a.y = (g.p_setup.lines[(i) as usize].v1).get(&g.p_setup).y;
+        l.b.x = (g.p_setup.lines[(i) as usize].v2).get(&g.p_setup).x;
+        l.b.y = (g.p_setup.lines[(i) as usize].v2).get(&g.p_setup).y;
+        if g.am_map.cheating != 0 || g.p_setup.lines[(i) as usize].flags as ::core::ffi::c_int & ML_MAPPED != 0
         {
-            if !((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).flags as ::core::ffi::c_int & LINE_NEVERSEE != 0
+            if !(g.p_setup.lines[(i) as usize].flags as ::core::ffi::c_int & LINE_NEVERSEE != 0
                 && g.am_map.cheating == 0)
             {
-                if (*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).backsector.is_none() {
+                if g.p_setup.lines[(i) as usize].backsector.is_none() {
                     { let __a1 = WALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
-                } else if (*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).special as ::core::ffi::c_int
+                } else if g.p_setup.lines[(i) as usize].special as ::core::ffi::c_int
                     == 39 as ::core::ffi::c_int
                 {
                     AM_drawMline(g, &l, WALLCOLORS + WALLRANGE / 2 as ::core::ffi::c_int);
-                } else if (*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).flags as ::core::ffi::c_int & ML_SECRET != 0 {
+                } else if g.p_setup.lines[(i) as usize].flags as ::core::ffi::c_int & ML_SECRET != 0 {
                     if g.am_map.cheating != 0 {
                         { let __a1 = SECRETWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
                     } else {
                         { let __a1 = WALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
                     }
-                } else if ((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).backsector).get(&g.p_setup).floorheight
-                    != ((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).frontsector).get(&g.p_setup).floorheight
+                } else if (g.p_setup.lines[(i) as usize].backsector).get(&g.p_setup).floorheight
+                    != (g.p_setup.lines[(i) as usize].frontsector).get(&g.p_setup).floorheight
                 {
                     { let __a1 = FDWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
-                } else if ((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).backsector).get(&g.p_setup).ceilingheight
-                    != ((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).frontsector).get(&g.p_setup).ceilingheight
+                } else if (g.p_setup.lines[(i) as usize].backsector).get(&g.p_setup).ceilingheight
+                    != (g.p_setup.lines[(i) as usize].frontsector).get(&g.p_setup).ceilingheight
                 {
                     { let __a1 = CDWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
                 } else if g.am_map.cheating != 0 {
@@ -751,7 +751,7 @@ pub unsafe fn AM_drawWalls(g: &mut GameState) {
                 }
             }
         } else if g.g_game.players[g.am_map.plr].powers[pw_allmap as ::core::ffi::c_int as usize] != 0 {
-            if (*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).flags as ::core::ffi::c_int & LINE_NEVERSEE == 0 {
+            if g.p_setup.lines[(i) as usize].flags as ::core::ffi::c_int & LINE_NEVERSEE == 0 {
                 AM_drawMline(g, &l, GRAYS + 3 as ::core::ffi::c_int);
             }
         }
@@ -846,7 +846,7 @@ pub unsafe fn AM_drawThings(g: &mut GameState,
     let mut t: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
-        t = (*(g.p_setup.sectors.as_ptr() as *mut sector_t).offset(i as isize)).thinglist.ptr(&g.p_tick);
+        t = g.p_setup.sectors[(i) as usize].thinglist.ptr(&g.p_tick);
         while !t.is_null() {
             let thintriangle_guy = THINTRIANGLE_GUY;
             { let __a4 = colors + g.am_map.lightlev; AM_drawLineCharacter(g, &thintriangle_guy, (16 as fixed_t) << FRACBITS, (*t).angle, __a4, (*t).x, (*t).y); };

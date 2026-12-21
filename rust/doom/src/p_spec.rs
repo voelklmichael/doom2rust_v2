@@ -148,8 +148,7 @@ pub unsafe extern "C" fn P_InitPicAnims(g: &mut GameState) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn getSide(g: &mut GameState,
+pub fn getSide(g: &mut GameState,
     mut currentSector: ::core::ffi::c_int,
     mut line: ::core::ffi::c_int,
     mut side: ::core::ffi::c_int,
@@ -312,7 +311,7 @@ pub unsafe extern "C" fn P_FindSectorFromLineTag(g: &mut GameState,
     let mut i: ::core::ffi::c_int = 0;
     i = start + 1 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
-        if (*(g.p_setup.sectors.as_ptr() as *mut sector_t).offset(i as isize)).tag as ::core::ffi::c_int
+        if g.p_setup.sectors[(i) as usize].tag as ::core::ffi::c_int
             == (*line).tag as ::core::ffi::c_int
         {
             return i;
@@ -960,12 +959,12 @@ pub unsafe extern "C" fn P_SpawnSpecials(g: &mut GameState) {
     g.p_spec.numlinespecials = 0 as ::core::ffi::c_short;
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numlines {
-        match (*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).special as ::core::ffi::c_int {
+        match g.p_setup.lines[(i) as usize].special as ::core::ffi::c_int {
             48 => {
                 if g.p_spec.numlinespecials as ::core::ffi::c_int >= MAXLINEANIMS {
                     I_Error(g, &::std::format!("Too many scrolling wall linedefs! (Vanilla limit is 64)"));
                 }
-                g.p_spec.linespeciallist[g.p_spec.numlinespecials as usize] = (g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize) as *mut line_t;
+                g.p_spec.linespeciallist[g.p_spec.numlinespecials as usize] = (g.p_setup.lines.as_ptr() as *mut line_t).offset(((i) as usize) as isize);
                 g.p_spec.numlinespecials += 1;
             }
             _ => {}

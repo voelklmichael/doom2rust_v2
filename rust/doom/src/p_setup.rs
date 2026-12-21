@@ -113,26 +113,26 @@ pub unsafe extern "C" fn P_LoadSegs(g: &mut GameState, mut lump: ::core::ffi::c_
     li = (g.p_setup.segs.as_ptr() as *mut seg_t);
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsegs {
-        (*li).v1 = VertexRef::of(&g.p_setup, (g.p_setup.vertexes.as_ptr() as *mut vertex_t).offset((*ml).v1 as isize) as *mut vertex_t);
-        (*li).v2 = VertexRef::of(&g.p_setup, (g.p_setup.vertexes.as_ptr() as *mut vertex_t).offset((*ml).v2 as isize) as *mut vertex_t);
+        (*li).v1 = VertexRef((((*ml).v1) as usize) as i64);
+        (*li).v2 = VertexRef((((*ml).v2) as usize) as i64);
         (*li).angle = (((*ml).angle as ::core::ffi::c_int) << 16 as ::core::ffi::c_int) as angle_t;
         (*li).offset =
             (((*ml).offset as ::core::ffi::c_int) << 16 as ::core::ffi::c_int) as fixed_t;
         linedef = (*ml).linedef as ::core::ffi::c_int;
-        ldef = (g.p_setup.lines.as_ptr() as *mut line_t).offset(linedef as isize) as *mut line_t;
+        ldef = (g.p_setup.lines.as_ptr() as *mut line_t).offset(((linedef) as usize) as isize);
         (*li).linedef = LineRef::of(&g.p_setup, ldef);
         side = (*ml).side as ::core::ffi::c_int;
         (*li).sidedef = SideRef::of(&g.p_setup, (g.p_setup.sides.as_ptr() as *mut side_t).offset(
             *(&raw mut (*ldef).sidenum as *mut ::core::ffi::c_short).offset(side as isize) as isize,
         ) as *mut side_t);
-        (*li).frontsector = SectorRef::of(&g.p_setup, (*(g.p_setup.sides.as_ptr() as *mut side_t).offset((*ldef).sidenum[side as usize] as isize)).sector.ptr(&g.p_setup));
+        (*li).frontsector = SectorRef::of(&g.p_setup, g.p_setup.sides[((*ldef).sidenum[side as usize]) as usize].sector.ptr(&g.p_setup));
         if (*ldef).flags as ::core::ffi::c_int & ML_TWOSIDED != 0 {
             sidenum =
                 (*ldef).sidenum[(side ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_int;
             if sidenum < 0 as ::core::ffi::c_int || sidenum >= g.p_setup.numsides {
                 { let ns = GetSectorAtNullAddress(g); (*li).backsector = SectorRef::of(&g.p_setup, ns); }
             } else {
-                (*li).backsector = SectorRef::of(&g.p_setup, (*(g.p_setup.sides.as_ptr() as *mut side_t).offset(sidenum as isize)).sector.ptr(&g.p_setup));
+                (*li).backsector = SectorRef::of(&g.p_setup, g.p_setup.sides[(sidenum) as usize].sector.ptr(&g.p_setup));
             }
         } else {
             (*li).backsector = SectorRef::of(&g.p_setup, ::core::ptr::null_mut::<sector_t>());
@@ -374,9 +374,9 @@ pub unsafe extern "C" fn P_LoadLineDefs(g: &mut GameState, mut lump: ::core::ffi
         (*ld).flags = (*mld).flags;
         (*ld).special = (*mld).special;
         (*ld).tag = (*mld).tag;
-        (*ld).v1 = VertexRef::of(&g.p_setup, (g.p_setup.vertexes.as_ptr() as *mut vertex_t).offset((*mld).v1 as isize) as *mut vertex_t);
+        (*ld).v1 = VertexRef((((*mld).v1) as usize) as i64);
         v1 = (*ld).v1.ptr(&g.p_setup);
-        (*ld).v2 = VertexRef::of(&g.p_setup, (g.p_setup.vertexes.as_ptr() as *mut vertex_t).offset((*mld).v2 as isize) as *mut vertex_t);
+        (*ld).v2 = VertexRef((((*mld).v2) as usize) as i64);
         v2 = (*ld).v2.ptr(&g.p_setup);
         (*ld).dx = (*v2).x - (*v1).x;
         (*ld).dy = (*v2).y - (*v1).y;
@@ -411,7 +411,7 @@ pub unsafe extern "C" fn P_LoadLineDefs(g: &mut GameState, mut lump: ::core::ffi
             != -(1 as ::core::ffi::c_int)
         {
             (*ld).frontsector =
-                SectorRef::of(&g.p_setup, (*(g.p_setup.sides.as_ptr() as *mut side_t).offset((*ld).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup));
+                SectorRef::of(&g.p_setup, g.p_setup.sides[((*ld).sidenum[0 as ::core::ffi::c_int as usize]) as usize].sector.ptr(&g.p_setup));
         } else {
             (*ld).frontsector = SectorRef::of(&g.p_setup, ::core::ptr::null_mut::<sector_t>());
         }
@@ -419,7 +419,7 @@ pub unsafe extern "C" fn P_LoadLineDefs(g: &mut GameState, mut lump: ::core::ffi
             != -(1 as ::core::ffi::c_int)
         {
             (*ld).backsector =
-                SectorRef::of(&g.p_setup, (*(g.p_setup.sides.as_ptr() as *mut side_t).offset((*ld).sidenum[1 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup));
+                SectorRef::of(&g.p_setup, g.p_setup.sides[((*ld).sidenum[1 as ::core::ffi::c_int as usize]) as usize].sector.ptr(&g.p_setup));
         } else {
             (*ld).backsector = SectorRef::of(&g.p_setup, ::core::ptr::null_mut::<sector_t>());
         }
@@ -498,7 +498,7 @@ pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
     ss = (g.p_setup.subsectors.as_ptr() as *mut subsector_t);
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsubsectors {
-        seg = (g.p_setup.segs.as_ptr() as *mut seg_t).offset((*ss).firstline as isize) as *mut seg_t;
+        seg = (g.p_setup.segs.as_ptr() as *mut seg_t).offset((((*ss).firstline) as usize) as isize);
         (*ss).sector = SectorRef::of(&g.p_setup, (*(*seg).sidedef.ptr(&g.p_setup)).sector.ptr(&g.p_setup));
         i += 1;
         ss = ss.offset(1);
@@ -519,12 +519,12 @@ pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
     g.p_setup.sector_lines = (0..g.p_setup.numsectors).map(|_| Vec::new()).collect();
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
-        (*(g.p_setup.sectors.as_ptr() as *mut sector_t).offset(i as isize)).linecount = 0;
+        g.p_setup.sectors[(i) as usize].linecount = 0;
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numlines {
-        li = (g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize) as *mut line_t;
+        li = (g.p_setup.lines.as_ptr() as *mut line_t).offset(((i) as usize) as isize);
         if !(*li).frontsector.ptr(&g.p_setup).is_null() {
             sector = (*li).frontsector.ptr(&g.p_setup);
             g.p_setup.sector_lines[(*li).frontsector.0 as usize].push(LineRef(i as i64));

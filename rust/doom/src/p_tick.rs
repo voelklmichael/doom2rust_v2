@@ -330,6 +330,16 @@ impl PTickState {
         let i = self.mobj_slot(r).expect("null mobj reference");
         &mut self.mobjs[i].mobj
     }
+    /// The live (not removed) mobj at list index `i`, or none for freed slots, removed mobjs and specials.
+    pub fn thinker_mobj(&self, i: usize) -> MobjRef {
+        match self.thinkers[i].kind {
+            Thinker::Mobj(id) => {
+                let m = &*self.mobjs[id.0 as usize].mobj;
+                if m.thinker.removed != 0 { MobjRef::NONE } else { MobjRef(m.thinker.id as u64 + 1) }
+            }
+            _ => MobjRef::NONE,
+        }
+    }
     /// The mobj `r` refers to, or null (also for references into an earlier level's arena).
     pub fn mobj_ptr(&self, r: MobjRef) -> *mut mobj_t {
         let v = match r.0.checked_sub(1) {

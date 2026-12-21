@@ -372,8 +372,7 @@ pub unsafe extern "C" fn P_SpawnMobj(g: &mut GameState,
     { let __th = &raw mut g.p_tick.mobj_mut(mobj).thinker; P_AddThinker(g, __th); }
     return mobj;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_RemoveMobj(g: &mut GameState, mobj: MobjRef) {
+pub fn P_RemoveMobj(g: &mut GameState, mobj: MobjRef) {
     if g.p_tick.mobj(mobj).flags & MF_SPECIAL as ::core::ffi::c_int != 0
         && g.p_tick.mobj(mobj).flags & MF_DROPPED as ::core::ffi::c_int == 0
         && g.p_tick.mobj(mobj).type_0 as ::core::ffi::c_uint

@@ -43,7 +43,7 @@ pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState,
         if !(check.get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
             P_LineOpening(g, check.ptr(&g.p_setup));
             if !(g.p_maputl.openrange <= 0 as ::core::ffi::c_int) {
-                if (*(g.p_setup.sides.as_ptr() as *mut side_t).offset(check.get(&g.p_setup).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup)
+                if g.p_setup.sides[(check.get(&g.p_setup).sidenum[0 as ::core::ffi::c_int as usize]) as usize].sector.ptr(&g.p_setup)
                     == sec.ptr(&g.p_setup)
                 {
                     other = SectorRef::of(&g.p_setup, (*(g.p_setup.sides.as_ptr() as *mut side_t)
@@ -380,7 +380,7 @@ pub unsafe extern "C" fn P_LookForPlayers(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_KeenDie(g: &mut GameState, mo: MobjRef) {
-    let mut th: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
+    let mut th: MobjRef = MobjRef::NONE;
     let mut mo2: MobjRef = MobjRef::NONE;
     let mut junk: line_t = line_s {
         v1: VertexRef::NONE,
@@ -401,13 +401,13 @@ pub unsafe extern "C" fn A_KeenDie(g: &mut GameState, mo: MobjRef) {
     A_Fall(g, mo);
     let mut ti_th: usize = 0;
     while ti_th < g.p_tick.thinkers.len() {
-        th = g.p_tick.thinker_ptr(ti_th);
+        th = g.p_tick.thinker_mobj(ti_th);
         ti_th += 1;
-        if th.is_null() {
+        if th.is_none() {
             continue;
         }
-        if !th.is_null() {
-            mo2 = MobjRef::of(th as *mut mobj_t);
+        if !th.is_none() {
+            mo2 = th;
             if mo2 != mo
                 && g.p_tick.mobj(mo2).type_0 as ::core::ffi::c_uint == g.p_tick.mobj(mo).type_0 as ::core::ffi::c_uint
                 && g.p_tick.mobj(mo2).health > 0 as ::core::ffi::c_int
@@ -1148,16 +1148,16 @@ pub unsafe extern "C" fn A_PainShootSkull(g: &mut GameState, actor: MobjRef, mut
     let mut an: angle_t = 0;
     let mut prestep: ::core::ffi::c_int = 0;
     let mut count: ::core::ffi::c_int = 0;
-    let mut currentthinker: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
+    let mut currentthinker: MobjRef = MobjRef::NONE;
     count = 0 as ::core::ffi::c_int;
     let mut ti_currentthinker: usize = 0;
     while ti_currentthinker < g.p_tick.thinkers.len() {
-        currentthinker = g.p_tick.thinker_ptr(ti_currentthinker);
+        currentthinker = g.p_tick.thinker_mobj(ti_currentthinker);
         ti_currentthinker += 1;
-        if currentthinker.is_null() {
+        if currentthinker.is_none() {
             continue;
         }
-        if (*(currentthinker as *mut mobj_t)).type_0 as ::core::ffi::c_uint
+        if g.p_tick.mobj(currentthinker).type_0 as ::core::ffi::c_uint
                 == MT_SKULL as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             count += 1;
@@ -1297,7 +1297,7 @@ fn CheckBossEnd(g: &mut GameState, mut motype: mobjtype_t) -> boolean {
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_BossDeath(g: &mut GameState, mo: MobjRef) {
-    let mut th: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
+    let mut th: MobjRef = MobjRef::NONE;
     let mut mo2: MobjRef = MobjRef::NONE;
     let mut junk: line_t = line_s {
         v1: VertexRef::NONE,
@@ -1342,13 +1342,13 @@ pub unsafe extern "C" fn A_BossDeath(g: &mut GameState, mo: MobjRef) {
     }
     let mut ti_th: usize = 0;
     while ti_th < g.p_tick.thinkers.len() {
-        th = g.p_tick.thinker_ptr(ti_th);
+        th = g.p_tick.thinker_mobj(ti_th);
         ti_th += 1;
-        if th.is_null() {
+        if th.is_none() {
             continue;
         }
-        if !th.is_null() {
-            mo2 = MobjRef::of(th as *mut mobj_t);
+        if !th.is_none() {
+            mo2 = th;
             if mo2 != mo
                 && g.p_tick.mobj(mo2).type_0 as ::core::ffi::c_uint == g.p_tick.mobj(mo).type_0 as ::core::ffi::c_uint
                 && g.p_tick.mobj(mo2).health > 0 as ::core::ffi::c_int
@@ -1441,19 +1441,19 @@ pub unsafe extern "C" fn A_CloseShotgun2(g: &mut GameState, player: PlayerRef, p
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_BrainAwake(g: &mut GameState, mo: MobjRef) {
-    let mut thinker: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
+    let mut thinker: MobjRef = MobjRef::NONE;
     let mut m: MobjRef = MobjRef::NONE;
     g.p_enemy.numbraintargets = 0 as ::core::ffi::c_int;
     g.p_enemy.braintargeton = 0 as ::core::ffi::c_int;
     let mut ti_thinker: usize = 0;
     while ti_thinker < g.p_tick.thinkers.len() {
-        thinker = g.p_tick.thinker_ptr(ti_thinker);
+        thinker = g.p_tick.thinker_mobj(ti_thinker);
         ti_thinker += 1;
-        if thinker.is_null() {
+        if thinker.is_none() {
             continue;
         }
-        if !thinker.is_null() {
-            m = MobjRef::of(thinker as *mut mobj_t);
+        if !thinker.is_none() {
+            m = thinker;
             if g.p_tick.mobj(m).type_0 as ::core::ffi::c_uint
                 == MT_BOSSTARGET as ::core::ffi::c_int as ::core::ffi::c_uint
             {
@@ -1513,9 +1513,8 @@ pub fn A_BrainDie(g: &mut GameState, mo: MobjRef) {
 pub unsafe extern "C" fn A_BrainSpit(g: &mut GameState, mo: MobjRef) {
     let mut targ: MobjRef = MobjRef::NONE;
     let mut newmobj: MobjRef = MobjRef::NONE;
-    static mut easy: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
-    easy ^= 1 as ::core::ffi::c_int;
-    if g.g_game.gameskill as ::core::ffi::c_int <= sk_easy as ::core::ffi::c_int && easy == 0 {
+    g.p_enemy.easy ^= 1 as ::core::ffi::c_int;
+    if g.g_game.gameskill as ::core::ffi::c_int <= sk_easy as ::core::ffi::c_int && g.p_enemy.easy == 0 {
         return;
     }
     targ = g.p_enemy.braintargets[g.p_enemy.braintargeton as usize];
@@ -1601,6 +1600,7 @@ pub struct PEnemyState {
     pub TRACEANGLE: ::core::ffi::c_int,
     pub corpsehit: MobjRef,
     pub vileobj: MobjRef,
+    pub easy: ::core::ffi::c_int,
     pub viletryx: fixed_t,
     pub viletryy: fixed_t,
     pub braintargets: [MobjRef; 32],
@@ -1646,6 +1646,7 @@ impl PEnemyState {
             TRACEANGLE: 0xc000000 as ::core::ffi::c_int,
             corpsehit: MobjRef::NONE,
             vileobj: MobjRef::NONE,
+            easy: 0,
             viletryx: 0,
             viletryy: 0,
             braintargets: [MobjRef::NONE; 32],
