@@ -131,8 +131,7 @@ special_access!(flash, flash_mut, lightflash_t, LightFlash);
 special_access!(strobe, strobe_mut, strobe_t, Strobe);
 special_access!(glow, glow_mut, glow_t, Glow);
 
-#[no_mangle]
-pub unsafe extern "C" fn P_InitThinkers(g: &mut GameState) {
+pub fn P_InitThinkers(g: &mut GameState) {
     g.p_tick.thinkers.clear();
     // Old mobjs may still be referenced for a moment (players[].mo.ptr(&g.p_tick) of the previous level, ...):
     // keep the previous arena alive for one more level.
@@ -148,8 +147,7 @@ pub unsafe fn P_NewMobj(g: &mut GameState, _tag: ::core::ffi::c_int) -> *mut mob
     p
 }
 /// Adds a mobj created by `P_NewMobj` (its embedded `thinker_t` is the first field).
-#[no_mangle]
-pub unsafe extern "C" fn P_AddThinker(g: &mut GameState, mut thinker: *mut thinker_t) {
+pub fn P_AddThinker(g: &mut GameState, mut thinker: *mut thinker_t) {
     let id = g.p_tick.mobjs.iter().rposition(|e| &*e.mobj as *const mobj_t as *const thinker_t == thinker as *const thinker_t)
         .expect("P_AddThinker: mobj not in arena");
     g.p_tick.thinkers.push(ThinkerSlot {

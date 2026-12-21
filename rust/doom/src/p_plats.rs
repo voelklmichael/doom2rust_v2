@@ -202,8 +202,7 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
     }
     return rtn;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_ActivateInStasis(g: &mut GameState, mut tag: ::core::ffi::c_int) {
+pub fn P_ActivateInStasis(g: &mut GameState, mut tag: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLATS {
@@ -235,8 +234,7 @@ pub unsafe extern "C" fn EV_StopPlat(g: &mut GameState, mut line: *mut line_t) {
         j += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_AddActivePlat(g: &mut GameState, plat: SpecialRef) {
+pub fn P_AddActivePlat(g: &mut GameState, plat: SpecialRef) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLATS {
@@ -248,8 +246,7 @@ pub unsafe extern "C" fn P_AddActivePlat(g: &mut GameState, plat: SpecialRef) {
     }
     I_Error(g, &::std::format!("P_AddActivePlat: no more plats!"));
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_RemoveActivePlat(g: &mut GameState, plat: SpecialRef) {
+pub fn P_RemoveActivePlat(g: &mut GameState, plat: SpecialRef) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLATS {

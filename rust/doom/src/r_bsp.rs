@@ -1,3 +1,4 @@
+use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::r_main::{R_PointOnSide, R_PointToAngle};
@@ -172,7 +173,7 @@ pub unsafe fn R_AddLine(g: &mut GameState, mut line: *mut seg_t) {
                         == (*g.r_bsp.frontsector).floorpic as ::core::ffi::c_int
                     && (*g.r_bsp.backsector).lightlevel as ::core::ffi::c_int
                         == (*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int
-                    && (*(*g.r_bsp.curline).sidedef.ptr(&g.p_setup)).midtexture as ::core::ffi::c_int
+                    && ((*g.r_bsp.curline).sidedef).get(&g.p_setup).midtexture as ::core::ffi::c_int
                         == 0 as ::core::ffi::c_int
                 {
                     return;
@@ -263,15 +264,15 @@ pub unsafe fn R_CheckBBox(g: &mut GameState, mut bspcoord: *mut fixed_t) -> bool
 pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
     let mut count: ::core::ffi::c_int = 0;
     let mut line: *mut seg_t = ::core::ptr::null_mut::<seg_t>();
-    let mut sub: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
+    let mut sub: SubsectorRef = SubsectorRef::NONE;
     if num >= g.p_setup.numsubsectors {
         { let __a0 = &::std::format!("R_Subsector: ss {} with numss = {}", num, g.p_setup.numsubsectors); I_Error(g, __a0); };
     }
     g.r_main.sscount += 1;
-    sub = (g.p_setup.subsectors.as_ptr() as *mut subsector_t).offset(num as isize) as *mut subsector_t;
-    g.r_bsp.frontsector = (*sub).sector.ptr(&g.p_setup);
-    count = (*sub).numlines as ::core::ffi::c_int;
-    line = (g.p_setup.segs.as_ptr() as *mut seg_t).offset((*sub).firstline as isize) as *mut seg_t;
+    sub = SubsectorRef(num as i64);
+    g.r_bsp.frontsector = sub.get(&g.p_setup).sector.ptr(&g.p_setup);
+    count = sub.get(&g.p_setup).numlines as ::core::ffi::c_int;
+    line = (g.p_setup.segs.as_ptr() as *mut seg_t).offset(sub.get(&g.p_setup).firstline as isize) as *mut seg_t;
     if (*g.r_bsp.frontsector).floorheight < g.r_main.viewz {
         g.r_plane.floorplane = { let __a0 = (*g.r_bsp.frontsector).floorheight; let __a1 = (*g.r_bsp.frontsector).floorpic as ::core::ffi::c_int; let __a2 = (*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int; R_FindPlane(g, __a0, __a1, __a2) };
     } else {

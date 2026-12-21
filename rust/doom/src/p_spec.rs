@@ -1,3 +1,4 @@
+use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::LineRef;
 use crate::types::PlayerRef;
 use crate::types::SectorRef;
@@ -152,12 +153,11 @@ pub unsafe extern "C" fn getSide(g: &mut GameState,
     mut currentSector: ::core::ffi::c_int,
     mut line: ::core::ffi::c_int,
     mut side: ::core::ffi::c_int,
-) -> *mut side_t {
+) -> SideRef {
     let l = g.p_setup.sector_lines[currentSector as usize][line as usize].get(&g.p_setup).sidenum[side as usize];
-    (g.p_setup.sides.as_ptr() as *mut side_t).offset(l as isize)
+    SideRef(l as i64)
 }
-#[no_mangle]
-pub unsafe extern "C" fn getSector(g: &mut GameState,
+pub fn getSector(g: &mut GameState,
     mut currentSector: ::core::ffi::c_int,
     mut line: ::core::ffi::c_int,
     mut side: ::core::ffi::c_int,
@@ -165,8 +165,7 @@ pub unsafe extern "C" fn getSector(g: &mut GameState,
     let l = g.p_setup.sector_lines[currentSector as usize][line as usize].get(&g.p_setup).sidenum[side as usize];
     g.p_setup.sides[l as usize].sector
 }
-#[no_mangle]
-pub unsafe extern "C" fn twoSided(g: &mut GameState,
+pub fn twoSided(g: &mut GameState,
     mut sector: ::core::ffi::c_int,
     mut line: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {

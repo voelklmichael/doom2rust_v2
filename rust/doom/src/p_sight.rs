@@ -1,3 +1,4 @@
+use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::LineRef;
 use crate::types::*;
 use crate::src::i_system::{I_Error};
@@ -68,7 +69,7 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
     let mut s1: ::core::ffi::c_int = 0;
     let mut s2: ::core::ffi::c_int = 0;
     let mut count: ::core::ffi::c_int = 0;
-    let mut sub: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
+    let mut sub: SubsectorRef = SubsectorRef::NONE;
     let mut front: SectorRef = SectorRef::NONE;
     let mut back: SectorRef = SectorRef::NONE;
     let mut opentop: fixed_t = 0;
@@ -79,29 +80,29 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
         dx: 0,
         dy: 0,
     };
-    let mut v1: *mut vertex_t = ::core::ptr::null_mut::<vertex_t>();
-    let mut v2: *mut vertex_t = ::core::ptr::null_mut::<vertex_t>();
+    let mut v1: VertexRef = VertexRef::NONE;
+    let mut v2: VertexRef = VertexRef::NONE;
     let mut frac: fixed_t = 0;
     let mut slope: fixed_t = 0;
     if num >= g.p_setup.numsubsectors {
         { let __a0 = &::std::format!("P_CrossSubsector: ss {} with numss = {}", num, g.p_setup.numsubsectors); I_Error(g, __a0); };
     }
-    sub = (g.p_setup.subsectors.as_ptr() as *mut subsector_t).offset(num as isize) as *mut subsector_t;
-    count = (*sub).numlines as ::core::ffi::c_int;
-    seg = (g.p_setup.segs.as_ptr() as *mut seg_t).offset((*sub).firstline as isize) as *mut seg_t;
+    sub = SubsectorRef(num as i64);
+    count = sub.get(&g.p_setup).numlines as ::core::ffi::c_int;
+    seg = (g.p_setup.segs.as_ptr() as *mut seg_t).offset(sub.get(&g.p_setup).firstline as isize) as *mut seg_t;
     while count != 0 {
         line = (*seg).linedef;
         if !(line.get(&g.p_setup).validcount == g.r_main.validcount) {
             line.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
-            v1 = line.get(&g.p_setup).v1.ptr(&g.p_setup);
-            v2 = line.get(&g.p_setup).v2.ptr(&g.p_setup);
-            s1 = P_DivlineSide((*v1).x, (*v1).y, &raw mut g.p_sight.strace);
-            s2 = P_DivlineSide((*v2).x, (*v2).y, &raw mut g.p_sight.strace);
+            v1 = line.get(&g.p_setup).v1;
+            v2 = line.get(&g.p_setup).v2;
+            s1 = P_DivlineSide(v1.get(&g.p_setup).x, v1.get(&g.p_setup).y, &raw mut g.p_sight.strace);
+            s2 = P_DivlineSide(v2.get(&g.p_setup).x, v2.get(&g.p_setup).y, &raw mut g.p_sight.strace);
             if !(s1 == s2) {
-                divl.x = (*v1).x;
-                divl.y = (*v1).y;
-                divl.dx = (*v2).x - (*v1).x;
-                divl.dy = (*v2).y - (*v1).y;
+                divl.x = v1.get(&g.p_setup).x;
+                divl.y = v1.get(&g.p_setup).y;
+                divl.dx = v2.get(&g.p_setup).x - v1.get(&g.p_setup).x;
+                divl.dy = v2.get(&g.p_setup).y - v1.get(&g.p_setup).y;
                 s1 = P_DivlineSide(g.p_sight.strace.x, g.p_sight.strace.y, &raw mut divl);
                 s2 = P_DivlineSide(g.p_sight.t2x, g.p_sight.t2y, &raw mut divl);
                 if !(s1 == s2) {
@@ -188,9 +189,9 @@ pub unsafe extern "C" fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRe
     let mut bytenum: ::core::ffi::c_int = 0;
     let mut bitnum: ::core::ffi::c_int = 0;
     s1 =
-        (*g.p_tick.mobj(t1).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from((g.p_setup.sectors.as_ptr() as *mut sector_t)) as ::core::ffi::c_long as ::core::ffi::c_int;
+        (g.p_tick.mobj(t1).subsector).get(&g.p_setup).sector.ptr(&g.p_setup).offset_from((g.p_setup.sectors.as_ptr() as *mut sector_t)) as ::core::ffi::c_long as ::core::ffi::c_int;
     s2 =
-        (*g.p_tick.mobj(t2).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from((g.p_setup.sectors.as_ptr() as *mut sector_t)) as ::core::ffi::c_long as ::core::ffi::c_int;
+        (g.p_tick.mobj(t2).subsector).get(&g.p_setup).sector.ptr(&g.p_setup).offset_from((g.p_setup.sectors.as_ptr() as *mut sector_t)) as ::core::ffi::c_long as ::core::ffi::c_int;
     pnum = s1 * g.p_setup.numsectors + s2;
     bytenum = pnum >> 3 as ::core::ffi::c_int;
     bitnum = (1 as ::core::ffi::c_int) << (pnum & 7 as ::core::ffi::c_int);

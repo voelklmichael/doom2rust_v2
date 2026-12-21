@@ -1,3 +1,4 @@
+use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::g_game::{G_PlayerReborn};
@@ -135,7 +136,7 @@ pub unsafe extern "C" fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
             || g.p_tick.mobj(mo).momy > FRACUNIT / 4 as ::core::ffi::c_int
             || g.p_tick.mobj(mo).momy < -FRACUNIT / 4 as ::core::ffi::c_int
         {
-            if g.p_tick.mobj(mo).floorz != ((*g.p_tick.mobj(mo).subsector.ptr(&g.p_setup)).sector).get(&g.p_setup).floorheight {
+            if g.p_tick.mobj(mo).floorz != ((g.p_tick.mobj(mo).subsector).get(&g.p_setup).sector).get(&g.p_setup).floorheight {
                 return;
             }
         }
@@ -247,7 +248,7 @@ pub unsafe extern "C" fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
     let mut z: fixed_t = 0;
-    let mut ss: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
+    let mut ss: SubsectorRef = SubsectorRef::NONE;
     let mut mo: MobjRef = MobjRef::NONE;
     let mut mthing: *mut mapthing_t = ::core::ptr::null_mut::<mapthing_t>();
     x = ((g.p_tick.mobj(mobj).spawnpoint.x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
@@ -258,14 +259,14 @@ pub unsafe extern "C" fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
     mo = P_SpawnMobj(g, 
         g.p_tick.mobj(mobj).x,
         g.p_tick.mobj(mobj).y,
-        ((*g.p_tick.mobj(mobj).subsector.ptr(&g.p_setup)).sector).get(&g.p_setup).floorheight,
+        ((g.p_tick.mobj(mobj).subsector).get(&g.p_setup).sector).get(&g.p_setup).floorheight,
         MT_TFOG,
     );
     S_StartSound(g, SoundOrigin::Mobj(mo),
         sfx_telept as ::core::ffi::c_int,
     );
     ss = R_PointInSubsector(g, x, y);
-    mo = P_SpawnMobj(g, x, y, ((*ss).sector).get(&g.p_setup).floorheight, MT_TFOG);
+    mo = P_SpawnMobj(g, x, y, (ss.get(&g.p_setup).sector).get(&g.p_setup).floorheight, MT_TFOG);
     S_StartSound(g, SoundOrigin::Mobj(mo),
         sfx_telept as ::core::ffi::c_int,
     );
@@ -359,8 +360,8 @@ pub unsafe extern "C" fn P_SpawnMobj(g: &mut GameState,
     g.p_tick.mobj_mut(mobj).sprite = (*st).sprite;
     g.p_tick.mobj_mut(mobj).frame = (*st).frame;
     P_SetThingPosition(g, mobj);
-    g.p_tick.mobj_mut(mobj).floorz = ((*g.p_tick.mobj(mobj).subsector.ptr(&g.p_setup)).sector).get(&g.p_setup).floorheight;
-    g.p_tick.mobj_mut(mobj).ceilingz = ((*g.p_tick.mobj(mobj).subsector.ptr(&g.p_setup)).sector).get(&g.p_setup).ceilingheight;
+    g.p_tick.mobj_mut(mobj).floorz = ((g.p_tick.mobj(mobj).subsector).get(&g.p_setup).sector).get(&g.p_setup).floorheight;
+    g.p_tick.mobj_mut(mobj).ceilingz = ((g.p_tick.mobj(mobj).subsector).get(&g.p_setup).sector).get(&g.p_setup).ceilingheight;
     if z == ONFLOORZ {
         g.p_tick.mobj_mut(mobj).z = g.p_tick.mobj(mobj).floorz;
     } else if z == ONCEILINGZ {
@@ -396,7 +397,7 @@ pub unsafe extern "C" fn P_RespawnSpecials(g: &mut GameState) {
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
     let mut z: fixed_t = 0;
-    let mut ss: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
+    let mut ss: SubsectorRef = SubsectorRef::NONE;
     let mut mo: MobjRef = MobjRef::NONE;
     let mut mthing: *mut mapthing_t = ::core::ptr::null_mut::<mapthing_t>();
     let mut i: ::core::ffi::c_int = 0;
@@ -414,7 +415,7 @@ pub unsafe extern "C" fn P_RespawnSpecials(g: &mut GameState) {
     x = (((*mthing).x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     y = (((*mthing).y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     ss = R_PointInSubsector(g, x, y);
-    mo = P_SpawnMobj(g, x, y, ((*ss).sector).get(&g.p_setup).floorheight, MT_IFOG);
+    mo = P_SpawnMobj(g, x, y, (ss.get(&g.p_setup).sector).get(&g.p_setup).floorheight, MT_IFOG);
     S_StartSound(g, SoundOrigin::Mobj(mo),
         sfx_itmbk as ::core::ffi::c_int,
     );

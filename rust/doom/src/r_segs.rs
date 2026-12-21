@@ -115,7 +115,7 @@ pub unsafe fn R_RenderMaskedSegRange(g: &mut GameState,
         g.r_draw.dc_x += 1;
     }
 }
-pub unsafe fn R_RenderSegLoop(g: &mut GameState) {
+pub fn R_RenderSegLoop(g: &mut GameState) {
     let mut angle: angle_t = 0;
     let mut index: ::core::ffi::c_uint = 0;
     let mut yl: ::core::ffi::c_int = 0;

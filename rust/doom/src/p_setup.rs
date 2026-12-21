@@ -18,7 +18,7 @@ use crate::src::z_zone::{Z_FreeTags};
 use crate::src::game::{GameState};
 /// Zero-initialised, 16 byte aligned memory owned by the current level (freed one level later, like
 /// the arena of mobjs, since stale pointers may linger briefly).
-unsafe fn level_alloc(g: &mut GameState, bytes: usize) -> *mut u8 {
+fn level_alloc(g: &mut GameState, bytes: usize) -> *mut u8 {
     let mut v = vec![0u128; bytes / 16 + 1];
     let p = v.as_mut_ptr() as *mut u8;
     g.p_setup.level_mem.push(v);
@@ -836,13 +836,25 @@ macro_rules! geom_ref {
     };
 }
 geom_ref!(VertexRef, vertex_t, vertexes);
+impl VertexRef {
+    pub fn get(self, s: &PSetupState) -> &vertex_t { &s.vertexes[self.0 as usize] }
+    pub fn get_mut(self, s: &mut PSetupState) -> &mut vertex_t { &mut s.vertexes[self.0 as usize] }
+}
 geom_ref!(LineRef, line_t, lines);
 impl LineRef {
     pub fn get(self, s: &PSetupState) -> &line_t { &s.lines[self.0 as usize] }
     pub fn get_mut(self, s: &mut PSetupState) -> &mut line_t { &mut s.lines[self.0 as usize] }
 }
 geom_ref!(SideRef, side_t, sides);
+impl SideRef {
+    pub fn get(self, s: &PSetupState) -> &side_t { &s.sides[self.0 as usize] }
+    pub fn get_mut(self, s: &mut PSetupState) -> &mut side_t { &mut s.sides[self.0 as usize] }
+}
 geom_ref!(SubsectorRef, subsector_t, subsectors);
+impl SubsectorRef {
+    pub fn get(self, s: &PSetupState) -> &subsector_t { &s.subsectors[self.0 as usize] }
+    pub fn get_mut(self, s: &mut PSetupState) -> &mut subsector_t { &mut s.subsectors[self.0 as usize] }
+}
 
 #[macro_export]
 macro_rules! arr_ref {

@@ -663,7 +663,7 @@ pub fn AM_drawMline(g: &mut GameState, ml: &mline_t, mut color: ::core::ffi::c_i
         AM_drawFline(g, &fl, color);
     }
 }
-pub unsafe fn AM_drawGrid(g: &mut GameState, mut color: ::core::ffi::c_int) {
+pub fn AM_drawGrid(g: &mut GameState, mut color: ::core::ffi::c_int) {
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
     let mut start: fixed_t = 0;
@@ -717,10 +717,10 @@ pub unsafe fn AM_drawWalls(g: &mut GameState) {
     };
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numlines {
-        l.a.x = (*(*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).v1.ptr(&g.p_setup)).x;
-        l.a.y = (*(*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).v1.ptr(&g.p_setup)).y;
-        l.b.x = (*(*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).v2.ptr(&g.p_setup)).x;
-        l.b.y = (*(*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).v2.ptr(&g.p_setup)).y;
+        l.a.x = ((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).v1).get(&g.p_setup).x;
+        l.a.y = ((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).v1).get(&g.p_setup).y;
+        l.b.x = ((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).v2).get(&g.p_setup).x;
+        l.b.y = ((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).v2).get(&g.p_setup).y;
         if g.am_map.cheating != 0 || (*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).flags as ::core::ffi::c_int & ML_MAPPED != 0
         {
             if !((*(g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize)).flags as ::core::ffi::c_int & LINE_NEVERSEE != 0
@@ -758,7 +758,7 @@ pub unsafe fn AM_drawWalls(g: &mut GameState) {
         i += 1;
     }
 }
-pub unsafe fn AM_rotate(g: &mut GameState, x: &mut fixed_t, y: &mut fixed_t, a: angle_t) {
+pub fn AM_rotate(g: &mut GameState, x: &mut fixed_t, y: &mut fixed_t, a: angle_t) {
     let mut tmpx: fixed_t = 0;
     tmpx = FixedMul(*x, g.tables.finesine[2048 + ((a >> ANGLETOFINESHIFT)) as usize])
         - FixedMul(*y, g.tables.finesine[(a >> ANGLETOFINESHIFT) as usize]);
@@ -766,7 +766,7 @@ pub unsafe fn AM_rotate(g: &mut GameState, x: &mut fixed_t, y: &mut fixed_t, a: 
         + FixedMul(*y, g.tables.finesine[2048 + ((a >> ANGLETOFINESHIFT)) as usize]);
     *x = tmpx;
 }
-pub unsafe fn AM_drawLineCharacter(g: &mut GameState, 
+pub fn AM_drawLineCharacter(g: &mut GameState, 
     lineguy: &[mline_t],
     mut scale: fixed_t,
     mut angle: angle_t,

@@ -1,3 +1,4 @@
+use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::MobjRef;
@@ -19,7 +20,7 @@ pub fn P_TempSaveGameFile(g: &mut GameState) -> String {
 pub fn P_SaveGameFile(g: &mut GameState, slot: ::core::ffi::c_int) -> String {
     ::std::format!("{}doomsav{}.dsg", g.d_main.savegamedir, slot)
 }
-unsafe extern "C" fn saveg_read8(g: &mut GameState) -> byte {
+fn saveg_read8(g: &mut GameState) -> byte {
     let mut result: byte = 0;
     match g.p_saveg.save_stream.as_mut().and_then(|s| s.read8()) {
         Some(b) => result = b,
@@ -32,7 +33,7 @@ unsafe extern "C" fn saveg_read8(g: &mut GameState) -> byte {
     }
     return result;
 }
-unsafe extern "C" fn saveg_write8(g: &mut GameState, mut value: byte) {
+fn saveg_write8(g: &mut GameState, mut value: byte) {
     if !g.p_saveg.save_stream.as_mut().map_or(false, |s| s.write8(value)) {
         if g.p_saveg.savegame_error == 0 {
             ::std::eprint!("saveg_write8: Error while writing save game\n");
@@ -40,20 +41,20 @@ unsafe extern "C" fn saveg_write8(g: &mut GameState, mut value: byte) {
         }
     }
 }
-unsafe extern "C" fn saveg_read16(g: &mut GameState) -> ::core::ffi::c_short {
+fn saveg_read16(g: &mut GameState) -> ::core::ffi::c_short {
     let mut result: ::core::ffi::c_int = 0;
     result = saveg_read8(g) as ::core::ffi::c_int;
     result |= (saveg_read8(g) as ::core::ffi::c_int) << 8 as ::core::ffi::c_int;
     return result as ::core::ffi::c_short;
 }
-unsafe extern "C" fn saveg_write16(g: &mut GameState, mut value: ::core::ffi::c_short) {
+fn saveg_write16(g: &mut GameState, mut value: ::core::ffi::c_short) {
     saveg_write8(g, (value as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte);
     saveg_write8(g, 
         (value as ::core::ffi::c_int >> 8 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int)
             as byte,
     );
 }
-unsafe extern "C" fn saveg_read32(g: &mut GameState) -> ::core::ffi::c_int {
+fn saveg_read32(g: &mut GameState) -> ::core::ffi::c_int {
     let mut result: ::core::ffi::c_int = 0;
     result = saveg_read8(g) as ::core::ffi::c_int;
     result |= (saveg_read8(g) as ::core::ffi::c_int) << 8 as ::core::ffi::c_int;
@@ -61,13 +62,13 @@ unsafe extern "C" fn saveg_read32(g: &mut GameState) -> ::core::ffi::c_int {
     result |= (saveg_read8(g) as ::core::ffi::c_int) << 24 as ::core::ffi::c_int;
     return result;
 }
-unsafe extern "C" fn saveg_write32(g: &mut GameState, mut value: ::core::ffi::c_int) {
+fn saveg_write32(g: &mut GameState, mut value: ::core::ffi::c_int) {
     saveg_write8(g, (value & 0xff as ::core::ffi::c_int) as byte);
     saveg_write8(g, (value >> 8 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte);
     saveg_write8(g, (value >> 16 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte);
     saveg_write8(g, (value >> 24 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte);
 }
-unsafe extern "C" fn saveg_read_pad(g: &mut GameState) {
+fn saveg_read_pad(g: &mut GameState) {
     let mut pos: ::core::ffi::c_ulong = 0;
     let mut padding: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
@@ -80,7 +81,7 @@ unsafe extern "C" fn saveg_read_pad(g: &mut GameState) {
         i += 1;
     }
 }
-unsafe extern "C" fn saveg_write_pad(g: &mut GameState) {
+fn saveg_write_pad(g: &mut GameState) {
     let mut pos: ::core::ffi::c_ulong = 0;
     let mut padding: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
@@ -93,10 +94,10 @@ unsafe extern "C" fn saveg_write_pad(g: &mut GameState) {
         i += 1;
     }
 }
-unsafe extern "C" fn saveg_readp(g: &mut GameState) -> *mut ::core::ffi::c_void {
+fn saveg_readp(g: &mut GameState) -> *mut ::core::ffi::c_void {
     return saveg_read32(g) as intptr_t as *mut ::core::ffi::c_void;
 }
-unsafe extern "C" fn saveg_writep(g: &mut GameState, mut p: *mut ::core::ffi::c_void) {
+fn saveg_writep(g: &mut GameState, mut p: *mut ::core::ffi::c_void) {
     saveg_write32(g, p as intptr_t as ::core::ffi::c_int);
 }
 unsafe extern "C" fn saveg_read_mapthing_t(g: &mut GameState, mut str: *mut mapthing_t) {
@@ -115,12 +116,12 @@ unsafe extern "C" fn saveg_write_mapthing_t(g: &mut GameState, mut str: *mut map
 }
 /// Header of an archived special: two (unused) link pointers and the think function word, which is
 /// non-zero for a running special and zero for one in stasis. Returns whether it is running.
-unsafe fn saveg_read_special_hdr(g: &mut GameState) -> bool {
+fn saveg_read_special_hdr(g: &mut GameState) -> bool {
     saveg_readp(g);
     saveg_readp(g);
     !saveg_readp(g).is_null()
 }
-unsafe fn saveg_write_special_hdr(g: &mut GameState, think: usize, running: bool) {
+fn saveg_write_special_hdr(g: &mut GameState, think: usize, running: bool) {
     saveg_writep(g, ::core::ptr::null_mut());
     saveg_writep(g, ::core::ptr::null_mut());
     saveg_writep(g, if running { think as *mut ::core::ffi::c_void } else { ::core::ptr::null_mut() });
@@ -551,7 +552,7 @@ fn version_check_bytes(version: ::core::ffi::c_int) -> [u8; 16] {
     out[..n].copy_from_slice(&s.as_bytes()[..n]);
     out
 }
-pub unsafe fn P_WriteSaveGameHeader(g: &mut GameState, description: &str) {
+pub fn P_WriteSaveGameHeader(g: &mut GameState, description: &str) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     for b in description.bytes().take_while(|&b| b != 0) {
@@ -580,8 +581,7 @@ pub unsafe fn P_WriteSaveGameHeader(g: &mut GameState, description: &str) {
     { let __a0 = (g.p_tick.leveltime >> 8 as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte; saveg_write8(g, __a0); };
     { let __a0 = (g.p_tick.leveltime & 0xff as ::core::ffi::c_int) as byte; saveg_write8(g, __a0); };
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_ReadSaveGameHeader(g: &mut GameState) -> boolean {
+pub fn P_ReadSaveGameHeader(g: &mut GameState) -> boolean {
     let mut i: ::core::ffi::c_int = 0;
     let mut a: byte = 0;
     let mut b: byte = 0;
@@ -617,14 +617,12 @@ pub unsafe extern "C" fn P_ReadSaveGameHeader(g: &mut GameState) -> boolean {
         + c as ::core::ffi::c_int;
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_ReadSaveGameEOF(g: &mut GameState) -> boolean {
+pub fn P_ReadSaveGameEOF(g: &mut GameState) -> boolean {
     let mut value: ::core::ffi::c_int = 0;
     value = saveg_read8(g) as ::core::ffi::c_int;
     return (value == SAVEGAME_EOF) as ::core::ffi::c_int as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_WriteSaveGameEOF(g: &mut GameState) {
+pub fn P_WriteSaveGameEOF(g: &mut GameState) {
     saveg_write8(g, SAVEGAME_EOF as byte);
 }
 #[no_mangle]

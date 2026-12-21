@@ -206,8 +206,7 @@ pub unsafe extern "C" fn EV_DoCeiling(g: &mut GameState,
     }
     return rtn;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_AddActiveCeiling(g: &mut GameState, c: SpecialRef) {
+pub fn P_AddActiveCeiling(g: &mut GameState, c: SpecialRef) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
@@ -218,8 +217,7 @@ pub unsafe extern "C" fn P_AddActiveCeiling(g: &mut GameState, c: SpecialRef) {
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_RemoveActiveCeiling(g: &mut GameState, c: SpecialRef) {
+pub fn P_RemoveActiveCeiling(g: &mut GameState, c: SpecialRef) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {

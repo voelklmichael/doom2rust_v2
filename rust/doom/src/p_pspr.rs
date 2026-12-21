@@ -44,8 +44,7 @@ pub unsafe extern "C" fn P_SetPsprite(g: &mut GameState,
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_CalcSwing(g: &mut GameState, player: PlayerRef) {
+pub fn P_CalcSwing(g: &mut GameState, player: PlayerRef) {
     let mut swing: fixed_t = 0;
     let mut angle: ::core::ffi::c_int = 0;
     swing = player.get(&g.g_game).bob;
@@ -335,7 +334,7 @@ pub unsafe extern "C" fn A_Saw(g: &mut GameState, player: PlayerRef, psp: usize)
     }
     g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags |= MF_JUSTATTACKED as ::core::ffi::c_int;
 }
-unsafe extern "C" fn DecreaseAmmo(g: &mut GameState,
+fn DecreaseAmmo(g: &mut GameState,
     player: PlayerRef,
     mut ammonum: ::core::ffi::c_int,
     mut amount: ::core::ffi::c_int,
@@ -492,16 +491,13 @@ pub unsafe extern "C" fn A_FireCGun(g: &mut GameState, player: PlayerRef, psp: u
         (player.get(&g.g_game).refire == 0) as ::core::ffi::c_int as boolean,
     );
 }
-#[no_mangle]
-pub unsafe extern "C" fn A_Light0(g: &mut GameState, player: PlayerRef, psp: usize) {
+pub fn A_Light0(g: &mut GameState, player: PlayerRef, psp: usize) {
     player.get_mut(&mut g.g_game).extralight = 0 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn A_Light1(g: &mut GameState, player: PlayerRef, psp: usize) {
+pub fn A_Light1(g: &mut GameState, player: PlayerRef, psp: usize) {
     player.get_mut(&mut g.g_game).extralight = 1 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn A_Light2(g: &mut GameState, player: PlayerRef, psp: usize) {
+pub fn A_Light2(g: &mut GameState, player: PlayerRef, psp: usize) {
     player.get_mut(&mut g.g_game).extralight = 2 as ::core::ffi::c_int;
 }
 #[no_mangle]

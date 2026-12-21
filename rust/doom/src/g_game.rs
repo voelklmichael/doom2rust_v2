@@ -1,3 +1,4 @@
+use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::am_map::{AM_Responder, AM_Stop, AM_Ticker};
@@ -64,7 +65,7 @@ fn WeaponSelectable(g: &mut GameState, mut weapon: weapontype_t) -> boolean {
     }
     return true_0 as boolean;
 }
-unsafe fn G_NextWeapon(g: &mut GameState, mut direction: ::core::ffi::c_int) -> ::core::ffi::c_int {
+fn G_NextWeapon(g: &mut GameState, mut direction: ::core::ffi::c_int) -> ::core::ffi::c_int {
     let mut weapon: weapontype_t = wp_fist;
     let mut start_i: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
@@ -105,7 +106,7 @@ unsafe fn G_NextWeapon(g: &mut GameState, mut direction: ::core::ffi::c_int) -> 
     }
     return g.g_game.weapon_order_table[i as usize].weapon_num as ::core::ffi::c_int;
 }
-pub unsafe fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: ::core::ffi::c_int) {
+pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     let mut strafe: boolean = 0;
     let mut bstrafe: boolean = 0;
@@ -688,7 +689,7 @@ pub unsafe fn G_Ticker(g: &mut GameState) {
         _ => {}
     };
 }
-pub unsafe fn G_PlayerFinishLevel(g: &mut GameState, player: ::core::ffi::c_int) {
+pub fn G_PlayerFinishLevel(g: &mut GameState, player: ::core::ffi::c_int) {
     let p = &mut g.g_game.players[player as usize];
     p.powers.fill(0);
     p.cards.fill(0);
@@ -727,7 +728,7 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
 ) -> boolean {
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
-    let mut ss: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
+    let mut ss: SubsectorRef = SubsectorRef::NONE;
     let mut mo: MobjRef = MobjRef::NONE;
     let mut i: ::core::ffi::c_int = 0;
     if !g.p_tick.alive(g.g_game.players[playernum as usize].mo) {
@@ -789,7 +790,7 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
     mo = P_SpawnMobj(g, 
         x + 20 as fixed_t * xa,
         y + 20 as fixed_t * ya,
-        (*(*ss).sector.ptr(&g.p_setup)).floorheight,
+        (*ss.get(&g.p_setup).sector.ptr(&g.p_setup)).floorheight,
         MT_TFOG,
     );
     if g.g_game.players[g.g_game.consoleplayer as usize].viewz != 1 as ::core::ffi::c_int {

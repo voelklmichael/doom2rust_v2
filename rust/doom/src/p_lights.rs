@@ -5,8 +5,7 @@ use crate::src::m_random::{P_Random};
 use crate::src::p_spec::{P_FindMinSurroundingLight, P_FindSectorFromLineTag, getNextSector};
 use crate::src::p_tick::{P_AddSpecial};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn T_FireFlicker(g: &mut GameState, flick: SpecialRef) {
+pub fn T_FireFlicker(g: &mut GameState, flick: SpecialRef) {
     let mut amount: ::core::ffi::c_int = 0;
     g.p_tick.flicker_mut(flick).count -= 1;
     if g.p_tick.flicker(flick).count != 0 {
@@ -32,8 +31,7 @@ pub unsafe extern "C" fn P_SpawnFireFlicker(g: &mut GameState, sector: SectorRef
             + 16 as ::core::ffi::c_int;
     g.p_tick.flicker_mut(flick).count = 4 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn T_LightFlash(g: &mut GameState, flash: SpecialRef) {
+pub fn T_LightFlash(g: &mut GameState, flash: SpecialRef) {
     g.p_tick.flash_mut(flash).count -= 1;
     if g.p_tick.flash(flash).count != 0 {
         return;
@@ -59,8 +57,7 @@ pub unsafe extern "C" fn P_SpawnLightFlash(g: &mut GameState, sector: SectorRef)
     g.p_tick.flash_mut(flash).mintime = 7 as ::core::ffi::c_int;
     g.p_tick.flash_mut(flash).count = (P_Random(g) & g.p_tick.flash(flash).maxtime) + 1 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn T_StrobeFlash(g: &mut GameState, flash: SpecialRef) {
+pub fn T_StrobeFlash(g: &mut GameState, flash: SpecialRef) {
     g.p_tick.strobe_mut(flash).count -= 1;
     if g.p_tick.strobe(flash).count != 0 {
         return;
@@ -174,8 +171,7 @@ pub unsafe extern "C" fn EV_LightTurnOn(g: &mut GameState, mut line: *mut line_t
         sector = SectorRef(sector.0 + 1);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn T_Glow(g: &mut GameState, gl: SpecialRef) {
+pub fn T_Glow(g: &mut GameState, gl: SpecialRef) {
     match g.p_tick.glow(gl).direction {
         -1 => {
             (g.p_tick.glow(gl).sector).get_mut(&mut g.p_setup).lightlevel = ((g.p_tick.glow(gl).sector).get(&g.p_setup).lightlevel as ::core::ffi::c_int

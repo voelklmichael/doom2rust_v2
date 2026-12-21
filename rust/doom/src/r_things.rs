@@ -9,7 +9,7 @@ use crate::src::r_draw::{Src, src_bytes, CM_NULL};
 use crate::src::r_plane::{CLIP_NULL, CLIP_NEGONE, CLIP_SCREENH, CLIP_BOT, CLIP_TOP};
 use crate::src::w_wad::W_LumpData;
 use crate::src::game::{GameState};
-pub unsafe fn R_InstallSpriteLump(g: &mut GameState, 
+pub fn R_InstallSpriteLump(g: &mut GameState, 
     mut lump: ::core::ffi::c_int,
     mut frame: ::core::ffi::c_uint,
     mut rotation: ::core::ffi::c_uint,
@@ -53,7 +53,7 @@ pub unsafe fn R_InstallSpriteLump(g: &mut GameState,
         (lump - g.r_data.firstspritelump) as ::core::ffi::c_short;
     g.r_things.sprtemp[frame as usize].flip[rotation as usize] = flipped as byte;
 }
-pub unsafe fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
+pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
     let mut i: ::core::ffi::c_int = 0;
     let mut l: ::core::ffi::c_int = 0;
     let mut frame: ::core::ffi::c_int = 0;
@@ -145,7 +145,7 @@ pub unsafe fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
         i += 1;
     }
 }
-pub unsafe fn R_InitSprites(g: &mut GameState, namelist: &[&'static str]) {
+pub fn R_InitSprites(g: &mut GameState, namelist: &[&'static str]) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < SCREENWIDTH {

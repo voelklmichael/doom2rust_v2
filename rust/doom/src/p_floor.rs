@@ -1,3 +1,4 @@
+use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
@@ -260,7 +261,7 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
             }
             5 => {
                 let mut minsize: ::core::ffi::c_int = INT_MAX;
-                let mut side: *mut side_t = ::core::ptr::null_mut::<side_t>();
+                let mut side: SideRef = SideRef::NONE;
                 g.p_tick.floor_mut(floor).direction = 1 as ::core::ffi::c_int;
                 g.p_tick.floor_mut(floor).sector = sec;
                 g.p_tick.floor_mut(floor).speed = FLOORSPEED as fixed_t;
@@ -268,16 +269,16 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
                 while i < sec.get(&g.p_setup).linecount {
                     if twoSided(g, secnum, i) != 0 {
                         side = getSide(g, secnum, i, 0 as ::core::ffi::c_int);
-                        if (*side).bottomtexture as ::core::ffi::c_int >= 0 as ::core::ffi::c_int {
-                            if g.r_data.textureheight[(*side).bottomtexture as usize] < minsize {
-                                minsize = g.r_data.textureheight[(*side).bottomtexture as usize]
+                        if side.get(&g.p_setup).bottomtexture as ::core::ffi::c_int >= 0 as ::core::ffi::c_int {
+                            if g.r_data.textureheight[side.get(&g.p_setup).bottomtexture as usize] < minsize {
+                                minsize = g.r_data.textureheight[side.get(&g.p_setup).bottomtexture as usize]
                                     as ::core::ffi::c_int;
                             }
                         }
                         side = getSide(g, secnum, i, 1 as ::core::ffi::c_int);
-                        if (*side).bottomtexture as ::core::ffi::c_int >= 0 as ::core::ffi::c_int {
-                            if g.r_data.textureheight[(*side).bottomtexture as usize] < minsize {
-                                minsize = g.r_data.textureheight[(*side).bottomtexture as usize]
+                        if side.get(&g.p_setup).bottomtexture as ::core::ffi::c_int >= 0 as ::core::ffi::c_int {
+                            if g.r_data.textureheight[side.get(&g.p_setup).bottomtexture as usize] < minsize {
+                                minsize = g.r_data.textureheight[side.get(&g.p_setup).bottomtexture as usize]
                                     as ::core::ffi::c_int;
                             }
                         }
@@ -297,9 +298,8 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
                 i = 0 as ::core::ffi::c_int;
                 while i < sec.get(&g.p_setup).linecount {
                     if twoSided(g, secnum, i) != 0 {
-                        if (*getSide(g, secnum, i, 0 as ::core::ffi::c_int)).sector.ptr(&g.p_setup)
-                            .offset_from((g.p_setup.sectors.as_ptr() as *mut sector_t)) as ::core::ffi::c_long
-                            == secnum as ::core::ffi::c_long
+                        if getSide(g, secnum, i, 0 as ::core::ffi::c_int).get(&g.p_setup).sector.0
+                            == secnum as i64
                         {
                             sec = getSector(g, secnum, i, 1 as ::core::ffi::c_int);
                             if sec.get(&g.p_setup).floorheight == g.p_tick.floor(floor).floordestheight {

@@ -1,3 +1,4 @@
+use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::LineRef;
 use crate::src::p_setup::PSetupState;
 use crate::types::MobjRef;
@@ -7,8 +8,7 @@ use crate::src::m_fixed::{FixedDiv, FixedMul};
 
 use crate::src::r_main::{R_PointInSubsector};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn P_AproxDistance(mut dx: fixed_t, mut dy: fixed_t) -> fixed_t {
+pub fn P_AproxDistance(mut dx: fixed_t, mut dy: fixed_t) -> fixed_t {
     dx = (dx as ::core::ffi::c_int).wrapping_abs() as fixed_t;
     dy = (dy as ::core::ffi::c_int).wrapping_abs() as fixed_t;
     if dx < dy {
@@ -198,7 +198,7 @@ pub unsafe extern "C" fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef)
         if !!g.p_tick.alive(g.p_tick.mobj(thing).sprev) {
             g.p_tick.mobj_mut(g.p_tick.mobj(thing).sprev).snext = g.p_tick.mobj(thing).snext;
         } else {
-            ((*g.p_tick.mobj(thing).subsector.ptr(&g.p_setup)).sector).get_mut(&mut g.p_setup).thinglist = g.p_tick.mobj(thing).snext;
+            ((g.p_tick.mobj(thing).subsector).get(&g.p_setup).sector).get_mut(&mut g.p_setup).thinglist = g.p_tick.mobj(thing).snext;
         }
     }
     if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP as ::core::ffi::c_int == 0 {
@@ -222,15 +222,15 @@ pub unsafe extern "C" fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef)
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
-    let mut ss: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
+    let mut ss: SubsectorRef = SubsectorRef::NONE;
     let mut sec: SectorRef = SectorRef::NONE;
     let mut blockx: ::core::ffi::c_int = 0;
     let mut blocky: ::core::ffi::c_int = 0;
     let mut link: *mut *mut mobj_t = ::core::ptr::null_mut::<*mut mobj_t>();
     ss = R_PointInSubsector(g, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y);
-    g.p_tick.mobj_mut(thing).subsector = SubsectorRef::of(&g.p_setup, ss as *mut subsector_s);
+    g.p_tick.mobj_mut(thing).subsector = ss;
     if g.p_tick.mobj(thing).flags & MF_NOSECTOR as ::core::ffi::c_int == 0 {
-        sec = (*ss).sector;
+        sec = ss.get(&g.p_setup).sector;
         g.p_tick.mobj_mut(thing).sprev = MobjRef::of(::core::ptr::null_mut::<mobj_s>());
         g.p_tick.mobj_mut(thing).snext = sec.get(&g.p_setup).thinglist;
         if !!g.p_tick.alive(sec.get(&g.p_setup).thinglist) {

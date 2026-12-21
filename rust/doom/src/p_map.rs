@@ -1,3 +1,4 @@
+use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::LineRef;
 use crate::types::MobjRef;
 use crate::types::*;
@@ -49,7 +50,7 @@ pub unsafe extern "C" fn P_TeleportMove(g: &mut GameState,
     let mut yh: ::core::ffi::c_int = 0;
     let mut bx: ::core::ffi::c_int = 0;
     let mut by: ::core::ffi::c_int = 0;
-    let mut newsubsec: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
+    let mut newsubsec: SubsectorRef = SubsectorRef::NONE;
     g.p_map.tmthing = thing;
     g.p_map.tmflags = g.p_tick.mobj(thing).flags;
     g.p_map.tmx = x;
@@ -60,9 +61,9 @@ pub unsafe extern "C" fn P_TeleportMove(g: &mut GameState,
     g.p_map.tmbbox[BOXLEFT as ::core::ffi::c_int as usize] = x - g.p_tick.mobj(g.p_map.tmthing).radius;
     newsubsec = R_PointInSubsector(g, x, y);
     g.p_map.ceilingline = ::core::ptr::null_mut::<line_t>();
-    g.p_map.tmdropoffz = ((*newsubsec).sector).get(&g.p_setup).floorheight;
+    g.p_map.tmdropoffz = (newsubsec.get(&g.p_setup).sector).get(&g.p_setup).floorheight;
     g.p_map.tmfloorz = g.p_map.tmdropoffz;
-    g.p_map.tmceilingz = ((*newsubsec).sector).get(&g.p_setup).ceilingheight;
+    g.p_map.tmceilingz = (newsubsec.get(&g.p_setup).sector).get(&g.p_setup).ceilingheight;
     g.r_main.validcount += 1;
     g.p_map.numspechit = 0 as ::core::ffi::c_int;
     xl = g.p_map.tmbbox[BOXLEFT as ::core::ffi::c_int as usize]
@@ -243,7 +244,7 @@ pub unsafe extern "C" fn P_CheckPosition(g: &mut GameState,
     let mut yh: ::core::ffi::c_int = 0;
     let mut bx: ::core::ffi::c_int = 0;
     let mut by: ::core::ffi::c_int = 0;
-    let mut newsubsec: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
+    let mut newsubsec: SubsectorRef = SubsectorRef::NONE;
     g.p_map.tmthing = thing;
     g.p_map.tmflags = g.p_tick.mobj(thing).flags;
     g.p_map.tmx = x;
@@ -254,9 +255,9 @@ pub unsafe extern "C" fn P_CheckPosition(g: &mut GameState,
     g.p_map.tmbbox[BOXLEFT as ::core::ffi::c_int as usize] = x - g.p_tick.mobj(g.p_map.tmthing).radius;
     newsubsec = R_PointInSubsector(g, x, y);
     g.p_map.ceilingline = ::core::ptr::null_mut::<line_t>();
-    g.p_map.tmdropoffz = ((*newsubsec).sector).get(&g.p_setup).floorheight;
+    g.p_map.tmdropoffz = (newsubsec.get(&g.p_setup).sector).get(&g.p_setup).floorheight;
     g.p_map.tmfloorz = g.p_map.tmdropoffz;
-    g.p_map.tmceilingz = ((*newsubsec).sector).get(&g.p_setup).ceilingheight;
+    g.p_map.tmceilingz = (newsubsec.get(&g.p_setup).sector).get(&g.p_setup).ceilingheight;
     g.r_main.validcount += 1;
     g.p_map.numspechit = 0 as ::core::ffi::c_int;
     if g.p_map.tmflags & MF_NOCLIP as ::core::ffi::c_int != 0 {

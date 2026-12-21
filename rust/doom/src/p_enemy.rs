@@ -1,3 +1,4 @@
+use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::LineRef;
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
@@ -555,8 +556,7 @@ pub unsafe extern "C" fn A_Chase(g: &mut GameState, actor: MobjRef) {
         );
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn A_FaceTarget(g: &mut GameState, actor: MobjRef) {
+pub fn A_FaceTarget(g: &mut GameState, actor: MobjRef) {
     if !g.p_tick.alive(g.p_tick.mobj(actor).target) {
         return;
     }
@@ -1236,8 +1236,7 @@ pub unsafe extern "C" fn A_Pain(g: &mut GameState, actor: MobjRef) {
         );
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn A_Fall(g: &mut GameState, actor: MobjRef) {
+pub fn A_Fall(g: &mut GameState, actor: MobjRef) {
     g.p_tick.mobj_mut(actor).flags &= !(MF_SOLID as ::core::ffi::c_int);
 }
 #[no_mangle]
@@ -1248,7 +1247,7 @@ pub unsafe extern "C" fn A_Explode(g: &mut GameState, thingy: MobjRef) {
         128 as ::core::ffi::c_int,
     );
 }
-unsafe extern "C" fn CheckBossEnd(g: &mut GameState, mut motype: mobjtype_t) -> boolean {
+fn CheckBossEnd(g: &mut GameState, mut motype: mobjtype_t) -> boolean {
     if (g.doomstat.gameversion as ::core::ffi::c_uint)
         < exe_ultimate as ::core::ffi::c_int as ::core::ffi::c_uint
     {
@@ -1507,8 +1506,7 @@ pub unsafe extern "C" fn A_BrainExplode(g: &mut GameState, mo: MobjRef) {
         g.p_tick.mobj_mut(th).tics = 1 as ::core::ffi::c_int;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn A_BrainDie(g: &mut GameState, mo: MobjRef) {
+pub fn A_BrainDie(g: &mut GameState, mo: MobjRef) {
     G_ExitLevel(g);
 }
 #[no_mangle]

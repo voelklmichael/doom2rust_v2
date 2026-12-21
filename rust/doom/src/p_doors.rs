@@ -388,8 +388,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
     g.p_tick.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
     g.p_tick.door_mut(door).topheight -= 4 as ::core::ffi::c_int * FRACUNIT;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_SpawnDoorCloseIn30(g: &mut GameState, sec: SectorRef) {
+pub fn P_SpawnDoorCloseIn30(g: &mut GameState, sec: SectorRef) {
     let mut door: SpecialRef = SpecialRef::NONE;
     door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
     sec.get_mut(&mut g.p_setup).specialdata = door;

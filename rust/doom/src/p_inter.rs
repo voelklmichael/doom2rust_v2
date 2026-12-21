@@ -9,8 +9,7 @@ use crate::src::p_pspr::{P_DropWeapon};
 use crate::src::r_main::{R_PointToAngle2};
 use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn P_GiveAmmo(g: &mut GameState, 
+pub fn P_GiveAmmo(g: &mut GameState, 
     player: PlayerRef,
     mut ammo: ammotype_t,
     mut num: ::core::ffi::c_int,
@@ -137,8 +136,7 @@ pub unsafe extern "C" fn P_GiveWeapon(g: &mut GameState,
     }
     return (gaveweapon != 0 || gaveammo != 0) as ::core::ffi::c_int as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_GiveBody(g: &mut GameState,
+pub fn P_GiveBody(g: &mut GameState,
     player: PlayerRef,
     mut num: ::core::ffi::c_int,
 ) -> boolean {
@@ -152,8 +150,7 @@ pub unsafe extern "C" fn P_GiveBody(g: &mut GameState,
     g.p_tick.mobj_mut(player.get(&g.g_game).mo).health = player.get(&g.g_game).health;
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_GiveArmor(g: &mut GameState,
+pub fn P_GiveArmor(g: &mut GameState,
     player: PlayerRef,
     mut armortype: ::core::ffi::c_int,
 ) -> boolean {
@@ -166,16 +163,14 @@ pub unsafe extern "C" fn P_GiveArmor(g: &mut GameState,
     player.get_mut(&mut g.g_game).armorpoints = hits;
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_GiveCard(g: &mut GameState, player: PlayerRef, mut card: card_t) {
+pub fn P_GiveCard(g: &mut GameState, player: PlayerRef, mut card: card_t) {
     if player.get(&g.g_game).cards[card as usize] != 0 {
         return;
     }
     player.get_mut(&mut g.g_game).bonuscount = BONUSADD;
     player.get_mut(&mut g.g_game).cards[card as usize] = 1 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_GivePower(g: &mut GameState,
+pub fn P_GivePower(g: &mut GameState,
     player: PlayerRef,
     mut power: ::core::ffi::c_int,
 ) -> boolean {

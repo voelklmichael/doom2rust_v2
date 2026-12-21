@@ -1,3 +1,4 @@
+use crate::types::{VertexRef, LineRef, SideRef, SubsectorRef, SectorRef};
 use crate::src::p_setup::PSetupState;
 use crate::src::d_loop::{NetUpdate};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
@@ -339,7 +340,7 @@ pub fn R_SetViewSize(g: &mut GameState,
     g.r_main.setblocks = blocks;
     g.r_main.setdetail = detail;
 }
-pub unsafe fn R_ExecuteSetViewSize(g: &mut GameState) {
+pub fn R_ExecuteSetViewSize(g: &mut GameState) {
     let mut cosadj: fixed_t = 0;
     let mut dy: fixed_t = 0;
     let mut i: ::core::ffi::c_int = 0;
@@ -422,7 +423,7 @@ pub unsafe fn R_ExecuteSetViewSize(g: &mut GameState) {
         i += 1;
     }
 }
-pub unsafe fn R_Init(g: &mut GameState) {
+pub fn R_Init(g: &mut GameState) {
     R_InitData(g);
     ::std::print!(".");
     R_InitPointToAngle();
@@ -439,20 +440,22 @@ pub unsafe fn R_Init(g: &mut GameState) {
     ::std::print!(".");
     g.r_main.framecount = 0 as ::core::ffi::c_int;
 }
-pub unsafe fn R_PointInSubsector(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> *mut subsector_t {
-    let mut node: *mut node_t = ::core::ptr::null_mut::<node_t>();
-    let mut side: ::core::ffi::c_int = 0;
-    let mut nodenum: ::core::ffi::c_int = 0;
+pub fn R_PointInSubsector(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> SubsectorRef {
     if g.p_setup.numnodes == 0 {
-        return (g.p_setup.subsectors.as_ptr() as *mut subsector_t);
+        return SubsectorRef(0);
     }
-    nodenum = g.p_setup.numnodes - 1 as ::core::ffi::c_int;
+    let mut nodenum: ::core::ffi::c_int = g.p_setup.numnodes - 1 as ::core::ffi::c_int;
     while nodenum & NF_SUBSECTOR == 0 {
-        node = (g.p_setup.nodes.as_ptr() as *mut node_t).offset(nodenum as isize) as *mut node_t;
-        side = R_PointOnSide(x, y, node);
-        nodenum = (*node).children[side as usize] as ::core::ffi::c_int;
+        // SAFETY: the node comes from the level's node array
+        let (side, child) = unsafe {
+            let node = (g.p_setup.nodes.as_ptr() as *mut node_t).offset(nodenum as isize);
+            let side = R_PointOnSide(x, y, node);
+            (side, (*node).children[side as usize] as ::core::ffi::c_int)
+        };
+        let _ = side;
+        nodenum = child;
     }
-    return (g.p_setup.subsectors.as_ptr() as *mut subsector_t).offset((nodenum & !NF_SUBSECTOR) as isize) as *mut subsector_t;
+    SubsectorRef((nodenum & !NF_SUBSECTOR) as i64)
 }
 pub unsafe fn R_SetupFrame(g: &mut GameState, mut player: *mut player_t) {
     let mut i: ::core::ffi::c_int = 0;
