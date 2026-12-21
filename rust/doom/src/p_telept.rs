@@ -1,3 +1,4 @@
+use crate::types::{LineRef, SectorRef};
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::p_map::{P_TeleportMove};
@@ -10,18 +11,17 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
     mut side: ::core::ffi::c_int,
     thing: MobjRef,
 ) -> ::core::ffi::c_int {
-    let mut thing = thing.ptr(&g.p_tick);
     let mut i: ::core::ffi::c_int = 0;
     let mut tag: ::core::ffi::c_int = 0;
-    let mut m: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
-    let mut fog: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
+    let mut m: MobjRef = MobjRef::NONE;
+    let mut fog: MobjRef = MobjRef::NONE;
     let mut an: ::core::ffi::c_uint = 0;
-    let mut thinker: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
-    let mut sector: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
+    let mut thinker: MobjRef = MobjRef::NONE;
+    let mut sector: SectorRef = SectorRef::NONE;
     let mut oldx: fixed_t = 0;
     let mut oldy: fixed_t = 0;
     let mut oldz: fixed_t = 0;
-    if (*thing).flags & MF_MISSILE as ::core::ffi::c_int != 0 {
+    if g.p_tick.mobj(thing).flags & MF_MISSILE as ::core::ffi::c_int != 0 {
         return 0 as ::core::ffi::c_int;
     }
     if side == 1 as ::core::ffi::c_int {
@@ -30,54 +30,54 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
     tag = (*line).tag as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
-        if (*g.p_setup.sectors.offset(i as isize)).tag as ::core::ffi::c_int == tag {
+        if g.p_setup.sectors[(i) as usize].tag as ::core::ffi::c_int == tag {
             let mut ti_thinker: usize = 0;
             while ti_thinker < g.p_tick.thinkers.len() {
-                thinker = g.p_tick.thinker_ptr(ti_thinker);
+                thinker = g.p_tick.thinker_mobj(ti_thinker);
                 ti_thinker += 1;
-                if thinker.is_null() {
+                if thinker.is_none() {
                     continue;
                 }
-                if !thinker.is_null() {
-                    m = thinker as *mut mobj_t;
-                    if !((*m).type_0 as ::core::ffi::c_uint
+                if !thinker.is_none() {
+                    m = thinker;
+                    if !(g.p_tick.mobj(m).type_0 as ::core::ffi::c_uint
                         != MT_TELEPORTMAN as ::core::ffi::c_int as ::core::ffi::c_uint)
                     {
-                        sector = (*(*m).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup);
-                        if !(sector.offset_from(g.p_setup.sectors) as ::core::ffi::c_long
+                        sector = (*g.p_tick.mobj(m).subsector.ptr(&g.p_setup)).sector;
+                        if !(sector.0 as ::core::ffi::c_long
                             != i as ::core::ffi::c_long)
                         {
-                            oldx = (*thing).x;
-                            oldy = (*thing).y;
-                            oldz = (*thing).z;
-                            if P_TeleportMove(g, MobjRef::of(thing), (*m).x, (*m).y) == 0 {
+                            oldx = g.p_tick.mobj(thing).x;
+                            oldy = g.p_tick.mobj(thing).y;
+                            oldz = g.p_tick.mobj(thing).z;
+                            if P_TeleportMove(g, thing, g.p_tick.mobj(m).x, g.p_tick.mobj(m).y) == 0 {
                                 return 0 as ::core::ffi::c_int;
                             }
                             if g.doomstat.gameversion as ::core::ffi::c_uint
                                 != exe_final as ::core::ffi::c_int as ::core::ffi::c_uint
                             {
-                                (*thing).z = (*thing).floorz;
+                                g.p_tick.mobj_mut(thing).z = g.p_tick.mobj(thing).floorz;
                             }
-                            if !(*thing).player.ptr(&g.g_game).is_null() {
-                                (*(*thing).player.ptr(&g.g_game)).viewz =
-                                    (*thing).z + (*(*thing).player.ptr(&g.g_game)).viewheight;
+                            if !g.p_tick.mobj(thing).player.is_none() {
+                                g.p_tick.mobj(thing).player.get_mut(&mut g.g_game).viewz =
+                                    g.p_tick.mobj(thing).z + g.p_tick.mobj(thing).player.get(&g.g_game).viewheight;
                             }
                             fog = P_SpawnMobj(g, oldx, oldy, oldz, MT_TFOG);
-                            S_StartSound(g, SoundOrigin::mobj(fog),
+                            S_StartSound(g, SoundOrigin::Mobj(fog),
                                 sfx_telept as ::core::ffi::c_int,
                             );
-                            an = ((*m).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_uint;
-                            fog = { let __a0 = (*m).x + 20 as fixed_t * *g.tables.finecosine.offset(an as isize); let __a1 = (*m).y + 20 as fixed_t * g.tables.finesine[an as usize]; P_SpawnMobj(g, __a0, __a1, (*thing).z, MT_TFOG) };
-                            S_StartSound(g, SoundOrigin::mobj(fog),
+                            an = (g.p_tick.mobj(m).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_uint;
+                            fog = { let __a0 = g.p_tick.mobj(m).x + 20 as fixed_t * g.tables.finesine[2048 + (an) as usize]; let __a1 = g.p_tick.mobj(m).y + 20 as fixed_t * g.tables.finesine[an as usize]; P_SpawnMobj(g, __a0, __a1, g.p_tick.mobj(thing).z, MT_TFOG) };
+                            S_StartSound(g, SoundOrigin::Mobj(fog),
                                 sfx_telept as ::core::ffi::c_int,
                             );
-                            if !(*thing).player.ptr(&g.g_game).is_null() {
-                                (*thing).reactiontime = 18 as ::core::ffi::c_int;
+                            if !g.p_tick.mobj(thing).player.is_none() {
+                                g.p_tick.mobj_mut(thing).reactiontime = 18 as ::core::ffi::c_int;
                             }
-                            (*thing).angle = (*m).angle;
-                            (*thing).momz = 0 as ::core::ffi::c_int as fixed_t;
-                            (*thing).momy = (*thing).momz;
-                            (*thing).momx = (*thing).momy;
+                            g.p_tick.mobj_mut(thing).angle = g.p_tick.mobj(m).angle;
+                            g.p_tick.mobj_mut(thing).momz = 0 as ::core::ffi::c_int as fixed_t;
+                            g.p_tick.mobj_mut(thing).momy = g.p_tick.mobj(thing).momz;
+                            g.p_tick.mobj_mut(thing).momx = g.p_tick.mobj(thing).momy;
                             return 1 as ::core::ffi::c_int;
                         }
                     }

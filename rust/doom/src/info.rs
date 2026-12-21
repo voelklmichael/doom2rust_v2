@@ -12396,3 +12396,9 @@ impl InfoState {
 
 crate::arr_ref!(StateRef, state_t, InfoState, states);
 crate::arr_ref!(InfoRef, mobjinfo_t, InfoState, mobjinfo);
+impl InfoRef {
+    pub fn get(self, s: &InfoState) -> &mobjinfo_t { &s.mobjinfo[self.index() as usize] }
+}
+impl StateRef {
+    pub fn get(self, s: &InfoState) -> &state_t { &s.states[self.index() as usize] }
+}

@@ -1,3 +1,4 @@
+use crate::types::{LineRef, SectorRef};
 use crate::types::*;
 use crate::src::i_sound::{I_GetSfxLumpNum, I_MusicIsPlaying, I_PauseSong, I_PlaySong, I_PrecacheSounds, I_RegisterSong, I_ResumeSong, I_SetMusicVolume, I_ShutdownMusic, I_ShutdownSound, I_SoundIsPlaying, I_StartSound, I_StopSong, I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams};
 use crate::src::i_system::{I_AtExit, I_Error};
@@ -162,22 +163,21 @@ pub enum SoundOrigin {
     Sector(usize),
 }
 impl SoundOrigin {
-    pub unsafe fn mobj(m: *mut mobj_t) -> SoundOrigin {
-        if m.is_null() { SoundOrigin::None } else { SoundOrigin::Mobj(MobjRef::of(m)) }
+    pub fn mobj(m: MobjRef) -> SoundOrigin {
+        if m.is_none() { SoundOrigin::None } else { SoundOrigin::Mobj(m) }
     }
-    pub unsafe fn sector(g: &GameState, sec: *mut sector_t) -> SoundOrigin {
-        SoundOrigin::Sector(sec.offset_from(g.p_setup.sectors) as usize)
+    pub fn sector(sec: SectorRef) -> SoundOrigin {
+        SoundOrigin::Sector(sec.0 as usize)
     }
 }
-unsafe fn origin_xy(g: &GameState, o: SoundOrigin) -> (fixed_t, fixed_t) {
+fn origin_xy(g: &GameState, o: SoundOrigin) -> (fixed_t, fixed_t) {
     match o {
         SoundOrigin::None => (0, 0),
         SoundOrigin::Mobj(r) => {
-            let m = g.p_tick.mobj_ptr(r);
-            if m.is_null() { (0, 0) } else { ((*m).x, (*m).y) }
+            if !g.p_tick.alive(r) { (0, 0) } else { let m = g.p_tick.mobj(r); (m.x, m.y) }
         }
         SoundOrigin::Sector(i) => {
-            let so = &(*g.p_setup.sectors.add(i)).soundorg;
+            let so = &g.p_setup.sectors[i].soundorg;
             (so.x, so.y)
         }
     }
@@ -204,7 +204,7 @@ pub unsafe fn S_StartSound(g: &mut GameState, origin: SoundOrigin, sfx_id: ::cor
         }
     }
     let console_mo = g.g_game.players[g.g_game.consoleplayer as usize].mo.ptr(&g.p_tick);
-    if origin != SoundOrigin::None && origin != SoundOrigin::mobj(console_mo) {
+    if origin != SoundOrigin::None && origin != SoundOrigin::mobj(MobjRef::of(console_mo)) {
         let rc = S_AdjustSoundParams(g, console_mo, origin, &raw mut volume, &raw mut sep);
         let (ox, oy) = origin_xy(g, origin);
         if ox == (*console_mo).x && oy == (*console_mo).y {
@@ -266,7 +266,7 @@ pub unsafe fn S_UpdateSounds(g: &mut GameState, listener_ref: MobjRef) {
                     volume = g.s_sound.snd_SfxVolume;
                 }
             }
-            if c.origin != SoundOrigin::None && SoundOrigin::mobj(listener) != c.origin {
+            if c.origin != SoundOrigin::None && SoundOrigin::mobj(MobjRef::of(listener)) != c.origin {
                 if S_AdjustSoundParams(g, listener, c.origin, &raw mut volume, &raw mut sep) == 0 {
                     S_StopChannel(g, cnum);
                 } else {

@@ -9,9 +9,8 @@ use crate::src::p_pspr::{P_DropWeapon};
 use crate::src::r_main::{R_PointToAngle2};
 use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn P_GiveAmmo(g: &mut GameState, 
-    mut player: *mut player_t,
+pub fn P_GiveAmmo(g: &mut GameState, 
+    player: PlayerRef,
     mut ammo: ammotype_t,
     mut num: ::core::ffi::c_int,
 ) -> boolean {
@@ -22,7 +21,7 @@ pub unsafe extern "C" fn P_GiveAmmo(g: &mut GameState,
     if ammo as ::core::ffi::c_uint > NUMAMMO as ::core::ffi::c_int as ::core::ffi::c_uint {
         I_Error(g, &::std::format!("P_GiveAmmo: bad type {}", ammo as ::core::ffi::c_uint));
     }
-    if (*player).ammo[ammo as usize] == (*player).maxammo[ammo as usize] {
+    if player.get(&g.g_game).ammo[ammo as usize] == player.get(&g.g_game).maxammo[ammo as usize] {
         return false_0 as boolean;
     }
     if num != 0 {
@@ -35,54 +34,54 @@ pub unsafe extern "C" fn P_GiveAmmo(g: &mut GameState,
     {
         num <<= 1 as ::core::ffi::c_int;
     }
-    oldammo = (*player).ammo[ammo as usize];
-    (*player).ammo[ammo as usize] += num;
-    if (*player).ammo[ammo as usize] > (*player).maxammo[ammo as usize] {
-        (*player).ammo[ammo as usize] = (*player).maxammo[ammo as usize];
+    oldammo = player.get(&g.g_game).ammo[ammo as usize];
+    player.get_mut(&mut g.g_game).ammo[ammo as usize] += num;
+    if player.get(&g.g_game).ammo[ammo as usize] > player.get(&g.g_game).maxammo[ammo as usize] {
+        player.get_mut(&mut g.g_game).ammo[ammo as usize] = player.get(&g.g_game).maxammo[ammo as usize];
     }
     if oldammo != 0 {
         return true_0 as boolean;
     }
     match ammo as ::core::ffi::c_uint {
         0 => {
-            if (*player).readyweapon as ::core::ffi::c_uint
+            if player.get(&g.g_game).readyweapon as ::core::ffi::c_uint
                 == wp_fist as ::core::ffi::c_int as ::core::ffi::c_uint
             {
-                if (*player).weaponowned[wp_chaingun as ::core::ffi::c_int as usize] != 0 {
-                    (*player).pendingweapon = wp_chaingun;
+                if player.get(&g.g_game).weaponowned[wp_chaingun as ::core::ffi::c_int as usize] != 0 {
+                    player.get_mut(&mut g.g_game).pendingweapon = wp_chaingun;
                 } else {
-                    (*player).pendingweapon = wp_pistol;
+                    player.get_mut(&mut g.g_game).pendingweapon = wp_pistol;
                 }
             }
         }
         1 => {
-            if (*player).readyweapon as ::core::ffi::c_uint
+            if player.get(&g.g_game).readyweapon as ::core::ffi::c_uint
                 == wp_fist as ::core::ffi::c_int as ::core::ffi::c_uint
-                || (*player).readyweapon as ::core::ffi::c_uint
+                || player.get(&g.g_game).readyweapon as ::core::ffi::c_uint
                     == wp_pistol as ::core::ffi::c_int as ::core::ffi::c_uint
             {
-                if (*player).weaponowned[wp_shotgun as ::core::ffi::c_int as usize] != 0 {
-                    (*player).pendingweapon = wp_shotgun;
+                if player.get(&g.g_game).weaponowned[wp_shotgun as ::core::ffi::c_int as usize] != 0 {
+                    player.get_mut(&mut g.g_game).pendingweapon = wp_shotgun;
                 }
             }
         }
         2 => {
-            if (*player).readyweapon as ::core::ffi::c_uint
+            if player.get(&g.g_game).readyweapon as ::core::ffi::c_uint
                 == wp_fist as ::core::ffi::c_int as ::core::ffi::c_uint
-                || (*player).readyweapon as ::core::ffi::c_uint
+                || player.get(&g.g_game).readyweapon as ::core::ffi::c_uint
                     == wp_pistol as ::core::ffi::c_int as ::core::ffi::c_uint
             {
-                if (*player).weaponowned[wp_plasma as ::core::ffi::c_int as usize] != 0 {
-                    (*player).pendingweapon = wp_plasma;
+                if player.get(&g.g_game).weaponowned[wp_plasma as ::core::ffi::c_int as usize] != 0 {
+                    player.get_mut(&mut g.g_game).pendingweapon = wp_plasma;
                 }
             }
         }
         3 => {
-            if (*player).readyweapon as ::core::ffi::c_uint
+            if player.get(&g.g_game).readyweapon as ::core::ffi::c_uint
                 == wp_fist as ::core::ffi::c_int as ::core::ffi::c_uint
             {
-                if (*player).weaponowned[wp_missile as ::core::ffi::c_int as usize] != 0 {
-                    (*player).pendingweapon = wp_missile;
+                if player.get(&g.g_game).weaponowned[wp_missile as ::core::ffi::c_int as usize] != 0 {
+                    player.get_mut(&mut g.g_game).pendingweapon = wp_missile;
                 }
             }
         }
@@ -92,26 +91,26 @@ pub unsafe extern "C" fn P_GiveAmmo(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_GiveWeapon(g: &mut GameState, 
-    mut player: *mut player_t,
+    player: PlayerRef,
     mut weapon: weapontype_t,
     mut dropped: boolean,
 ) -> boolean {
     let mut gaveammo: boolean = 0;
     let mut gaveweapon: boolean = 0;
     if g.g_game.netgame != 0 && g.g_game.deathmatch != 2 as ::core::ffi::c_int && dropped == 0 {
-        if (*player).weaponowned[weapon as usize] != 0 {
+        if player.get(&g.g_game).weaponowned[weapon as usize] != 0 {
             return false_0 as boolean;
         }
-        (*player).bonuscount += BONUSADD;
-        (*player).weaponowned[weapon as usize] = true_0 as boolean;
+        player.get_mut(&mut g.g_game).bonuscount += BONUSADD;
+        player.get_mut(&mut g.g_game).weaponowned[weapon as usize] = true_0 as boolean;
         if g.g_game.deathmatch != 0 {
             { let __a1 = g.d_items.weaponinfo[weapon as usize].ammo; P_GiveAmmo(g, player, __a1, 5 as ::core::ffi::c_int); };
         } else {
             { let __a1 = g.d_items.weaponinfo[weapon as usize].ammo; P_GiveAmmo(g, player, __a1, 2 as ::core::ffi::c_int); };
         }
-        (*player).pendingweapon = weapon;
+        player.get_mut(&mut g.g_game).pendingweapon = weapon;
         if player
-            == (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.consoleplayer as isize) as *mut player_t
+            == PlayerRef::from_index(g.g_game.consoleplayer as i64)
         {
             S_StartSound(g, SoundOrigin::None, sfx_wpnup as ::core::ffi::c_int);
         }
@@ -128,140 +127,134 @@ pub unsafe extern "C" fn P_GiveWeapon(g: &mut GameState,
     } else {
         gaveammo = false_0 as boolean;
     }
-    if (*player).weaponowned[weapon as usize] != 0 {
+    if player.get(&g.g_game).weaponowned[weapon as usize] != 0 {
         gaveweapon = false_0 as boolean;
     } else {
         gaveweapon = true_0 as boolean;
-        (*player).weaponowned[weapon as usize] = true_0 as boolean;
-        (*player).pendingweapon = weapon;
+        player.get_mut(&mut g.g_game).weaponowned[weapon as usize] = true_0 as boolean;
+        player.get_mut(&mut g.g_game).pendingweapon = weapon;
     }
     return (gaveweapon != 0 || gaveammo != 0) as ::core::ffi::c_int as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_GiveBody(g: &mut GameState,
-    mut player: *mut player_t,
+pub fn P_GiveBody(g: &mut GameState,
+    player: PlayerRef,
     mut num: ::core::ffi::c_int,
 ) -> boolean {
-    if (*player).health >= MAXHEALTH {
+    if player.get(&g.g_game).health >= MAXHEALTH {
         return false_0 as boolean;
     }
-    (*player).health += num;
-    if (*player).health > MAXHEALTH {
-        (*player).health = MAXHEALTH;
+    player.get_mut(&mut g.g_game).health += num;
+    if player.get(&g.g_game).health > MAXHEALTH {
+        player.get_mut(&mut g.g_game).health = MAXHEALTH;
     }
-    (*(*player).mo.ptr(&g.p_tick)).health = (*player).health;
+    g.p_tick.mobj_mut(player.get(&g.g_game).mo).health = player.get(&g.g_game).health;
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_GiveArmor(
-    mut player: *mut player_t,
+pub fn P_GiveArmor(g: &mut GameState,
+    player: PlayerRef,
     mut armortype: ::core::ffi::c_int,
 ) -> boolean {
     let mut hits: ::core::ffi::c_int = 0;
     hits = armortype * 100 as ::core::ffi::c_int;
-    if (*player).armorpoints >= hits {
+    if player.get(&g.g_game).armorpoints >= hits {
         return false_0 as boolean;
     }
-    (*player).armortype = armortype;
-    (*player).armorpoints = hits;
+    player.get_mut(&mut g.g_game).armortype = armortype;
+    player.get_mut(&mut g.g_game).armorpoints = hits;
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_GiveCard(mut player: *mut player_t, mut card: card_t) {
-    if (*player).cards[card as usize] != 0 {
+pub fn P_GiveCard(g: &mut GameState, player: PlayerRef, mut card: card_t) {
+    if player.get(&g.g_game).cards[card as usize] != 0 {
         return;
     }
-    (*player).bonuscount = BONUSADD;
-    (*player).cards[card as usize] = 1 as boolean;
+    player.get_mut(&mut g.g_game).bonuscount = BONUSADD;
+    player.get_mut(&mut g.g_game).cards[card as usize] = 1 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_GivePower(g: &mut GameState,
-    mut player: *mut player_t,
+pub fn P_GivePower(g: &mut GameState,
+    player: PlayerRef,
     mut power: ::core::ffi::c_int,
 ) -> boolean {
     if power == pw_invulnerability as ::core::ffi::c_int {
-        (*player).powers[power as usize] = INVULNTICS as ::core::ffi::c_int;
+        player.get_mut(&mut g.g_game).powers[power as usize] = INVULNTICS as ::core::ffi::c_int;
         return true_0 as boolean;
     }
     if power == pw_invisibility as ::core::ffi::c_int {
-        (*player).powers[power as usize] = INVISTICS as ::core::ffi::c_int;
-        (*(*player).mo.ptr(&g.p_tick)).flags |= MF_SHADOW as ::core::ffi::c_int;
+        player.get_mut(&mut g.g_game).powers[power as usize] = INVISTICS as ::core::ffi::c_int;
+        g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags |= MF_SHADOW as ::core::ffi::c_int;
         return true_0 as boolean;
     }
     if power == pw_infrared as ::core::ffi::c_int {
-        (*player).powers[power as usize] = INFRATICS as ::core::ffi::c_int;
+        player.get_mut(&mut g.g_game).powers[power as usize] = INFRATICS as ::core::ffi::c_int;
         return true_0 as boolean;
     }
     if power == pw_ironfeet as ::core::ffi::c_int {
-        (*player).powers[power as usize] = IRONTICS as ::core::ffi::c_int;
+        player.get_mut(&mut g.g_game).powers[power as usize] = IRONTICS as ::core::ffi::c_int;
         return true_0 as boolean;
     }
     if power == pw_strength as ::core::ffi::c_int {
         P_GiveBody(g, player, 100 as ::core::ffi::c_int);
-        (*player).powers[power as usize] = 1 as ::core::ffi::c_int;
+        player.get_mut(&mut g.g_game).powers[power as usize] = 1 as ::core::ffi::c_int;
         return true_0 as boolean;
     }
-    if (*player).powers[power as usize] != 0 {
+    if player.get(&g.g_game).powers[power as usize] != 0 {
         return false_0 as boolean;
     }
-    (*player).powers[power as usize] = 1 as ::core::ffi::c_int;
+    player.get_mut(&mut g.g_game).powers[power as usize] = 1 as ::core::ffi::c_int;
     return true_0 as boolean;
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef) {
-    let mut special = special.ptr(&g.p_tick);
-    let mut toucher = toucher.ptr(&g.p_tick);
-    let mut player: *mut player_t = ::core::ptr::null_mut::<player_t>();
+    let mut player: PlayerRef = PlayerRef::NONE;
     let mut i: ::core::ffi::c_int = 0;
     let mut delta: fixed_t = 0;
     let mut sound: ::core::ffi::c_int = 0;
-    delta = (*special).z - (*toucher).z;
-    if delta > (*toucher).height || delta < -(8 as ::core::ffi::c_int) * FRACUNIT {
+    delta = g.p_tick.mobj(special).z - g.p_tick.mobj(toucher).z;
+    if delta > g.p_tick.mobj(toucher).height || delta < -(8 as ::core::ffi::c_int) * FRACUNIT {
         return;
     }
     sound = sfx_itemup as ::core::ffi::c_int;
-    player = (*toucher).player.ptr(&g.g_game) as *mut player_t;
-    if (*toucher).health <= 0 as ::core::ffi::c_int {
+    player = g.p_tick.mobj(toucher).player;
+    if g.p_tick.mobj(toucher).health <= 0 as ::core::ffi::c_int {
         return;
     }
-    match (*special).sprite as ::core::ffi::c_uint {
+    match g.p_tick.mobj(special).sprite as ::core::ffi::c_uint {
         55 => {
-            if P_GiveArmor(player, deh_green_armor_class) == 0 {
+            if P_GiveArmor(g, player, deh_green_armor_class) == 0 {
                 return;
             }
-            (*player).message = Some("Picked up the armor.");
+            player.get_mut(&mut g.g_game).message = Some("Picked up the armor.");
         }
         56 => {
-            if P_GiveArmor(player, deh_blue_armor_class) == 0 {
+            if P_GiveArmor(g, player, deh_blue_armor_class) == 0 {
                 return;
             }
-            (*player).message = Some("Picked up the MegaArmor!");
+            player.get_mut(&mut g.g_game).message = Some("Picked up the MegaArmor!");
         }
         60 => {
-            (*player).health += 1;
-            if (*player).health > deh_max_health {
-                (*player).health = deh_max_health;
+            player.get_mut(&mut g.g_game).health += 1;
+            if player.get(&g.g_game).health > deh_max_health {
+                player.get_mut(&mut g.g_game).health = deh_max_health;
             }
-            (*(*player).mo.ptr(&g.p_tick)).health = (*player).health;
-            (*player).message = Some("Picked up a health bonus.");
+            g.p_tick.mobj_mut(player.get(&g.g_game).mo).health = player.get(&g.g_game).health;
+            player.get_mut(&mut g.g_game).message = Some("Picked up a health bonus.");
         }
         61 => {
-            (*player).armorpoints += 1;
-            if (*player).armorpoints > deh_max_armor {
-                (*player).armorpoints = deh_max_armor;
+            player.get_mut(&mut g.g_game).armorpoints += 1;
+            if player.get(&g.g_game).armorpoints > deh_max_armor {
+                player.get_mut(&mut g.g_game).armorpoints = deh_max_armor;
             }
-            if (*player).armortype == 0 {
-                (*player).armortype = 1 as ::core::ffi::c_int;
+            if player.get(&g.g_game).armortype == 0 {
+                player.get_mut(&mut g.g_game).armortype = 1 as ::core::ffi::c_int;
             }
-            (*player).message = Some("Picked up an armor bonus.");
+            player.get_mut(&mut g.g_game).message = Some("Picked up an armor bonus.");
         }
         70 => {
-            (*player).health += deh_soulsphere_health;
-            if (*player).health > deh_max_soulsphere {
-                (*player).health = deh_max_soulsphere;
+            player.get_mut(&mut g.g_game).health += deh_soulsphere_health;
+            if player.get(&g.g_game).health > deh_max_soulsphere {
+                player.get_mut(&mut g.g_game).health = deh_max_soulsphere;
             }
-            (*(*player).mo.ptr(&g.p_tick)).health = (*player).health;
-            (*player).message = Some("Supercharge!");
+            g.p_tick.mobj_mut(player.get(&g.g_game).mo).health = player.get(&g.g_game).health;
+            player.get_mut(&mut g.g_game).message = Some("Supercharge!");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         74 => {
@@ -270,62 +263,62 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef
             {
                 return;
             }
-            (*player).health = deh_megasphere_health;
-            (*(*player).mo.ptr(&g.p_tick)).health = (*player).health;
-            P_GiveArmor(player, 2 as ::core::ffi::c_int);
-            (*player).message = Some("MegaSphere!");
+            player.get_mut(&mut g.g_game).health = deh_megasphere_health;
+            g.p_tick.mobj_mut(player.get(&g.g_game).mo).health = player.get(&g.g_game).health;
+            P_GiveArmor(g, player, 2 as ::core::ffi::c_int);
+            player.get_mut(&mut g.g_game).message = Some("MegaSphere!");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         62 => {
-            if (*player).cards[it_bluecard as ::core::ffi::c_int as usize] == 0 {
-                (*player).message = Some("Picked up a blue keycard.");
+            if player.get(&g.g_game).cards[it_bluecard as ::core::ffi::c_int as usize] == 0 {
+                player.get_mut(&mut g.g_game).message = Some("Picked up a blue keycard.");
             }
-            P_GiveCard(player, it_bluecard);
+            P_GiveCard(g, player, it_bluecard);
             if !(g.g_game.netgame == 0) {
                 return;
             }
         }
         64 => {
-            if (*player).cards[it_yellowcard as ::core::ffi::c_int as usize] == 0 {
-                (*player).message = Some("Picked up a yellow keycard.");
+            if player.get(&g.g_game).cards[it_yellowcard as ::core::ffi::c_int as usize] == 0 {
+                player.get_mut(&mut g.g_game).message = Some("Picked up a yellow keycard.");
             }
-            P_GiveCard(player, it_yellowcard);
+            P_GiveCard(g, player, it_yellowcard);
             if !(g.g_game.netgame == 0) {
                 return;
             }
         }
         63 => {
-            if (*player).cards[it_redcard as ::core::ffi::c_int as usize] == 0 {
-                (*player).message = Some("Picked up a red keycard.");
+            if player.get(&g.g_game).cards[it_redcard as ::core::ffi::c_int as usize] == 0 {
+                player.get_mut(&mut g.g_game).message = Some("Picked up a red keycard.");
             }
-            P_GiveCard(player, it_redcard);
+            P_GiveCard(g, player, it_redcard);
             if !(g.g_game.netgame == 0) {
                 return;
             }
         }
         65 => {
-            if (*player).cards[it_blueskull as ::core::ffi::c_int as usize] == 0 {
-                (*player).message = Some("Picked up a blue skull key.");
+            if player.get(&g.g_game).cards[it_blueskull as ::core::ffi::c_int as usize] == 0 {
+                player.get_mut(&mut g.g_game).message = Some("Picked up a blue skull key.");
             }
-            P_GiveCard(player, it_blueskull);
+            P_GiveCard(g, player, it_blueskull);
             if !(g.g_game.netgame == 0) {
                 return;
             }
         }
         67 => {
-            if (*player).cards[it_yellowskull as ::core::ffi::c_int as usize] == 0 {
-                (*player).message = Some("Picked up a yellow skull key.");
+            if player.get(&g.g_game).cards[it_yellowskull as ::core::ffi::c_int as usize] == 0 {
+                player.get_mut(&mut g.g_game).message = Some("Picked up a yellow skull key.");
             }
-            P_GiveCard(player, it_yellowskull);
+            P_GiveCard(g, player, it_yellowskull);
             if !(g.g_game.netgame == 0) {
                 return;
             }
         }
         66 => {
-            if (*player).cards[it_redskull as ::core::ffi::c_int as usize] == 0 {
-                (*player).message = Some("Picked up a red skull key.");
+            if player.get(&g.g_game).cards[it_redskull as ::core::ffi::c_int as usize] == 0 {
+                player.get_mut(&mut g.g_game).message = Some("Picked up a red skull key.");
             }
-            P_GiveCard(player, it_redskull);
+            P_GiveCard(g, player, it_redskull);
             if !(g.g_game.netgame == 0) {
                 return;
             }
@@ -334,34 +327,34 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef
             if P_GiveBody(g, player, 10 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = Some("Picked up a stimpack.");
+            player.get_mut(&mut g.g_game).message = Some("Picked up a stimpack.");
         }
         69 => {
             if P_GiveBody(g, player, 25 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            if (*player).health < 25 as ::core::ffi::c_int {
-                (*player).message = Some("Picked up a medikit that you REALLY need!");
+            if player.get(&g.g_game).health < 25 as ::core::ffi::c_int {
+                player.get_mut(&mut g.g_game).message = Some("Picked up a medikit that you REALLY need!");
             } else {
-                (*player).message = Some("Picked up a medikit.");
+                player.get_mut(&mut g.g_game).message = Some("Picked up a medikit.");
             }
         }
         71 => {
             if P_GivePower(g, player, pw_invulnerability as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = Some("Invulnerability!");
+            player.get_mut(&mut g.g_game).message = Some("Invulnerability!");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         72 => {
             if P_GivePower(g, player, pw_strength as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = Some("Berserk!");
-            if (*player).readyweapon as ::core::ffi::c_uint
+            player.get_mut(&mut g.g_game).message = Some("Berserk!");
+            if player.get(&g.g_game).readyweapon as ::core::ffi::c_uint
                 != wp_fist as ::core::ffi::c_int as ::core::ffi::c_uint
             {
-                (*player).pendingweapon = wp_fist;
+                player.get_mut(&mut g.g_game).pendingweapon = wp_fist;
             }
             sound = sfx_getpow as ::core::ffi::c_int;
         }
@@ -369,232 +362,230 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef
             if P_GivePower(g, player, pw_invisibility as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = Some("Partial Invisibility");
+            player.get_mut(&mut g.g_game).message = Some("Partial Invisibility");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         75 => {
             if P_GivePower(g, player, pw_ironfeet as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = Some("Radiation Shielding Suit");
+            player.get_mut(&mut g.g_game).message = Some("Radiation Shielding Suit");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         76 => {
             if P_GivePower(g, player, pw_allmap as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = Some("Computer Area Map");
+            player.get_mut(&mut g.g_game).message = Some("Computer Area Map");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         77 => {
             if P_GivePower(g, player, pw_infrared as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = Some("Light Amplification Visor");
+            player.get_mut(&mut g.g_game).message = Some("Light Amplification Visor");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         78 => {
-            if (*special).flags & MF_DROPPED as ::core::ffi::c_int != 0 {
+            if g.p_tick.mobj(special).flags & MF_DROPPED as ::core::ffi::c_int != 0 {
                 if P_GiveAmmo(g, player, am_clip, 0 as ::core::ffi::c_int) == 0 {
                     return;
                 }
             } else if P_GiveAmmo(g, player, am_clip, 1 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = Some("Picked up a clip.");
+            player.get_mut(&mut g.g_game).message = Some("Picked up a clip.");
         }
         79 => {
             if P_GiveAmmo(g, player, am_clip, 5 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = Some("Picked up a box of bullets.");
+            player.get_mut(&mut g.g_game).message = Some("Picked up a box of bullets.");
         }
         80 => {
             if P_GiveAmmo(g, player, am_misl, 1 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = Some("Picked up a rocket.");
+            player.get_mut(&mut g.g_game).message = Some("Picked up a rocket.");
         }
         81 => {
             if P_GiveAmmo(g, player, am_misl, 5 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = Some("Picked up a box of rockets.");
+            player.get_mut(&mut g.g_game).message = Some("Picked up a box of rockets.");
         }
         82 => {
             if P_GiveAmmo(g, player, am_cell, 1 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = Some("Picked up an energy cell.");
+            player.get_mut(&mut g.g_game).message = Some("Picked up an energy cell.");
         }
         83 => {
             if P_GiveAmmo(g, player, am_cell, 5 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = Some("Picked up an energy cell pack.");
+            player.get_mut(&mut g.g_game).message = Some("Picked up an energy cell pack.");
         }
         84 => {
             if P_GiveAmmo(g, player, am_shell, 1 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = Some("Picked up 4 shotgun shells.");
+            player.get_mut(&mut g.g_game).message = Some("Picked up 4 shotgun shells.");
         }
         85 => {
             if P_GiveAmmo(g, player, am_shell, 5 as ::core::ffi::c_int) == 0 {
                 return;
             }
-            (*player).message = Some("Picked up a box of shotgun shells.");
+            player.get_mut(&mut g.g_game).message = Some("Picked up a box of shotgun shells.");
         }
         86 => {
-            if (*player).backpack == 0 {
+            if player.get(&g.g_game).backpack == 0 {
                 i = 0 as ::core::ffi::c_int;
                 while i < NUMAMMO as ::core::ffi::c_int {
-                    (*player).maxammo[i as usize] *= 2 as ::core::ffi::c_int;
+                    player.get_mut(&mut g.g_game).maxammo[i as usize] *= 2 as ::core::ffi::c_int;
                     i += 1;
                 }
-                (*player).backpack = true_0 as boolean;
+                player.get_mut(&mut g.g_game).backpack = true_0 as boolean;
             }
             i = 0 as ::core::ffi::c_int;
             while i < NUMAMMO as ::core::ffi::c_int {
                 P_GiveAmmo(g, player, i as ammotype_t, 1 as ::core::ffi::c_int);
                 i += 1;
             }
-            (*player).message = Some("Picked up a backpack full of ammo!");
+            player.get_mut(&mut g.g_game).message = Some("Picked up a backpack full of ammo!");
         }
         87 => {
             if P_GiveWeapon(g, player, wp_bfg, false_0 as boolean) == 0 {
                 return;
             }
-            (*player).message = Some("You got the BFG9000!  Oh, yes.");
+            player.get_mut(&mut g.g_game).message = Some("You got the BFG9000!  Oh, yes.");
             sound = sfx_wpnup as ::core::ffi::c_int;
         }
         88 => {
             if P_GiveWeapon(g, 
                 player,
                 wp_chaingun,
-                ((*special).flags & MF_DROPPED as ::core::ffi::c_int != 0 as ::core::ffi::c_int)
+                (g.p_tick.mobj(special).flags & MF_DROPPED as ::core::ffi::c_int != 0 as ::core::ffi::c_int)
                     as ::core::ffi::c_int as boolean,
             ) == 0
             {
                 return;
             }
-            (*player).message = Some("You got the chaingun!");
+            player.get_mut(&mut g.g_game).message = Some("You got the chaingun!");
             sound = sfx_wpnup as ::core::ffi::c_int;
         }
         89 => {
             if P_GiveWeapon(g, player, wp_chainsaw, false_0 as boolean) == 0 {
                 return;
             }
-            (*player).message = Some("A chainsaw!  Find some meat!");
+            player.get_mut(&mut g.g_game).message = Some("A chainsaw!  Find some meat!");
             sound = sfx_wpnup as ::core::ffi::c_int;
         }
         90 => {
             if P_GiveWeapon(g, player, wp_missile, false_0 as boolean) == 0 {
                 return;
             }
-            (*player).message = Some("You got the rocket launcher!");
+            player.get_mut(&mut g.g_game).message = Some("You got the rocket launcher!");
             sound = sfx_wpnup as ::core::ffi::c_int;
         }
         91 => {
             if P_GiveWeapon(g, player, wp_plasma, false_0 as boolean) == 0 {
                 return;
             }
-            (*player).message = Some("You got the plasma gun!");
+            player.get_mut(&mut g.g_game).message = Some("You got the plasma gun!");
             sound = sfx_wpnup as ::core::ffi::c_int;
         }
         92 => {
             if P_GiveWeapon(g, 
                 player,
                 wp_shotgun,
-                ((*special).flags & MF_DROPPED as ::core::ffi::c_int != 0 as ::core::ffi::c_int)
+                (g.p_tick.mobj(special).flags & MF_DROPPED as ::core::ffi::c_int != 0 as ::core::ffi::c_int)
                     as ::core::ffi::c_int as boolean,
             ) == 0
             {
                 return;
             }
-            (*player).message = Some("You got the shotgun!");
+            player.get_mut(&mut g.g_game).message = Some("You got the shotgun!");
             sound = sfx_wpnup as ::core::ffi::c_int;
         }
         93 => {
             if P_GiveWeapon(g, 
                 player,
                 wp_supershotgun,
-                ((*special).flags & MF_DROPPED as ::core::ffi::c_int != 0 as ::core::ffi::c_int)
+                (g.p_tick.mobj(special).flags & MF_DROPPED as ::core::ffi::c_int != 0 as ::core::ffi::c_int)
                     as ::core::ffi::c_int as boolean,
             ) == 0
             {
                 return;
             }
-            (*player).message = Some("You got the super shotgun!");
+            player.get_mut(&mut g.g_game).message = Some("You got the super shotgun!");
             sound = sfx_wpnup as ::core::ffi::c_int;
         }
         _ => {
             I_Error(g, &::std::format!("P_SpecialThing: Unknown gettable thing"));
         }
     }
-    if (*special).flags & MF_COUNTITEM as ::core::ffi::c_int != 0 {
-        (*player).itemcount += 1;
+    if g.p_tick.mobj(special).flags & MF_COUNTITEM as ::core::ffi::c_int != 0 {
+        player.get_mut(&mut g.g_game).itemcount += 1;
     }
-    P_RemoveMobj(g, MobjRef::of(special));
-    (*player).bonuscount += BONUSADD;
-    if player == (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.consoleplayer as isize) as *mut player_t
+    P_RemoveMobj(g, special);
+    player.get_mut(&mut g.g_game).bonuscount += BONUSADD;
+    if player == PlayerRef::from_index(g.g_game.consoleplayer as i64)
     {
         S_StartSound(g, SoundOrigin::None, sound);
     }
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
-    let mut source = source.ptr(&g.p_tick);
-    let mut target = target.ptr(&g.p_tick);
     let mut item: mobjtype_t = MT_PLAYER;
-    let mut mo: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
-    (*target).flags &= !(MF_SHOOTABLE as ::core::ffi::c_int
+    let mut mo: MobjRef = MobjRef::NONE;
+    g.p_tick.mobj_mut(target).flags &= !(MF_SHOOTABLE as ::core::ffi::c_int
         | MF_FLOAT as ::core::ffi::c_int
         | MF_SKULLFLY as ::core::ffi::c_int);
-    if (*target).type_0 as ::core::ffi::c_uint
+    if g.p_tick.mobj(target).type_0 as ::core::ffi::c_uint
         != MT_SKULL as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        (*target).flags &= !(MF_NOGRAVITY as ::core::ffi::c_int);
+        g.p_tick.mobj_mut(target).flags &= !(MF_NOGRAVITY as ::core::ffi::c_int);
     }
-    (*target).flags |= MF_CORPSE as ::core::ffi::c_int | MF_DROPOFF as ::core::ffi::c_int;
-    (*target).height >>= 2 as ::core::ffi::c_int;
-    if !source.is_null() && !(*source).player.ptr(&g.g_game).is_null() {
-        if (*target).flags & MF_COUNTKILL as ::core::ffi::c_int != 0 {
-            (*(*source).player.ptr(&g.g_game)).killcount += 1;
+    g.p_tick.mobj_mut(target).flags |= MF_CORPSE as ::core::ffi::c_int | MF_DROPOFF as ::core::ffi::c_int;
+    g.p_tick.mobj_mut(target).height >>= 2 as ::core::ffi::c_int;
+    if !source.is_none() && !g.p_tick.mobj(source).player.is_none() {
+        if g.p_tick.mobj(target).flags & MF_COUNTKILL as ::core::ffi::c_int != 0 {
+            (g.p_tick.mobj(source).player).get_mut(&mut g.g_game).killcount += 1;
         }
-        if !(*target).player.ptr(&g.g_game).is_null() {
-            (*(*source).player.ptr(&g.g_game)).frags[(*target).player.index() as usize] += 1;
+        if !g.p_tick.mobj(target).player.is_none() {
+            (g.p_tick.mobj(source).player).get_mut(&mut g.g_game).frags[g.p_tick.mobj(target).player.index() as usize] += 1;
         }
-    } else if g.g_game.netgame == 0 && (*target).flags & MF_COUNTKILL as ::core::ffi::c_int != 0 {
+    } else if g.g_game.netgame == 0 && g.p_tick.mobj(target).flags & MF_COUNTKILL as ::core::ffi::c_int != 0 {
         g.g_game.players[0 as ::core::ffi::c_int as usize].killcount += 1;
     }
-    if !(*target).player.ptr(&g.g_game).is_null() {
-        if source.is_null() {
-            (*(*target).player.ptr(&g.g_game)).frags[(*target).player.index() as usize] += 1;
+    if !g.p_tick.mobj(target).player.is_none() {
+        if source.is_none() {
+            (g.p_tick.mobj(target).player).get_mut(&mut g.g_game).frags[g.p_tick.mobj(target).player.index() as usize] += 1;
         }
-        (*target).flags &= !(MF_SOLID as ::core::ffi::c_int);
-        (*(*target).player.ptr(&g.g_game)).playerstate = PST_DEAD;
-        P_DropWeapon(g, (*target).player.ptr(&g.g_game) as *mut player_t);
-        if (*target).player.ptr(&g.g_game)
+        g.p_tick.mobj_mut(target).flags &= !(MF_SOLID as ::core::ffi::c_int);
+        (g.p_tick.mobj(target).player).get_mut(&mut g.g_game).playerstate = PST_DEAD;
+        P_DropWeapon(g, PlayerRef::of(&g.g_game, g.p_tick.mobj(target).player.ptr(&g.g_game) as *mut player_t));
+        if g.p_tick.mobj(target).player.ptr(&g.g_game)
             == (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.consoleplayer as isize) as *mut player_t
             && g.am_map.automapactive != 0
         {
             AM_Stop(g);
         }
     }
-    if (*target).health < -(*(*target).info.ptr(&g.info)).spawnhealth && (*(*target).info.ptr(&g.info)).xdeathstate != 0 {
-        P_SetMobjState(g, MobjRef::of(target), (*(*target).info.ptr(&g.info)).xdeathstate as statenum_t);
+    if g.p_tick.mobj(target).health < -g.p_tick.mobj(target).info.get(&g.info).spawnhealth && g.p_tick.mobj(target).info.get(&g.info).xdeathstate != 0 {
+        P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).xdeathstate as statenum_t);
     } else {
-        P_SetMobjState(g, MobjRef::of(target), (*(*target).info.ptr(&g.info)).deathstate as statenum_t);
+        P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).deathstate as statenum_t);
     }
-    (*target).tics -= P_Random(g) & 3 as ::core::ffi::c_int;
-    if (*target).tics < 1 as ::core::ffi::c_int {
-        (*target).tics = 1 as ::core::ffi::c_int;
+    g.p_tick.mobj_mut(target).tics -= P_Random(g) & 3 as ::core::ffi::c_int;
+    if g.p_tick.mobj(target).tics < 1 as ::core::ffi::c_int {
+        g.p_tick.mobj_mut(target).tics = 1 as ::core::ffi::c_int;
     }
     if g.doomstat.gameversion as ::core::ffi::c_uint == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint {
         return;
     }
-    match (*target).type_0 as ::core::ffi::c_uint {
+    match g.p_tick.mobj(target).type_0 as ::core::ffi::c_uint {
         23 | 1 => {
             item = MT_CLIP;
         }
@@ -606,8 +597,8 @@ pub unsafe extern "C" fn P_KillMobj(g: &mut GameState, source: MobjRef, target: 
         }
         _ => return,
     }
-    mo = P_SpawnMobj(g, (*target).x, (*target).y, ONFLOORZ, item);
-    (*mo).flags |= MF_DROPPED as ::core::ffi::c_int;
+    mo = P_SpawnMobj(g, g.p_tick.mobj(target).x, g.p_tick.mobj(target).y, ONFLOORZ, item);
+    g.p_tick.mobj_mut(mo).flags |= MF_DROPPED as ::core::ffi::c_int;
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState, 
@@ -616,86 +607,83 @@ pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState,
     source: MobjRef,
     mut damage: ::core::ffi::c_int,
 ) {
-    let mut target = target.ptr(&g.p_tick);
-    let mut inflictor = inflictor.ptr(&g.p_tick);
-    let mut source = source.ptr(&g.p_tick);
     let mut ang: ::core::ffi::c_uint = 0;
     let mut saved: ::core::ffi::c_int = 0;
-    let mut player: *mut player_t = ::core::ptr::null_mut::<player_t>();
+    let mut player: PlayerRef = PlayerRef::NONE;
     let mut thrust: fixed_t = 0;
     let mut temp: ::core::ffi::c_int = 0;
-    if (*target).flags & MF_SHOOTABLE as ::core::ffi::c_int == 0 {
+    if g.p_tick.mobj(target).flags & MF_SHOOTABLE as ::core::ffi::c_int == 0 {
         return;
     }
-    if (*target).health <= 0 as ::core::ffi::c_int {
+    if g.p_tick.mobj(target).health <= 0 as ::core::ffi::c_int {
         return;
     }
-    if (*target).flags & MF_SKULLFLY as ::core::ffi::c_int != 0 {
-        (*target).momz = 0 as ::core::ffi::c_int as fixed_t;
-        (*target).momy = (*target).momz;
-        (*target).momx = (*target).momy;
+    if g.p_tick.mobj(target).flags & MF_SKULLFLY as ::core::ffi::c_int != 0 {
+        g.p_tick.mobj_mut(target).momz = 0 as ::core::ffi::c_int as fixed_t;
+        g.p_tick.mobj_mut(target).momy = g.p_tick.mobj(target).momz;
+        g.p_tick.mobj_mut(target).momx = g.p_tick.mobj(target).momy;
     }
-    player = (*target).player.ptr(&g.g_game) as *mut player_t;
-    if !player.is_null() && g.g_game.gameskill as ::core::ffi::c_int == sk_baby as ::core::ffi::c_int {
+    player = g.p_tick.mobj(target).player;
+    if !player.is_none() && g.g_game.gameskill as ::core::ffi::c_int == sk_baby as ::core::ffi::c_int {
         damage >>= 1 as ::core::ffi::c_int;
     }
-    if !inflictor.is_null()
-        && (*target).flags & MF_NOCLIP as ::core::ffi::c_int == 0
-        && (source.is_null()
-            || (*source).player.ptr(&g.g_game).is_null()
-            || (*(*source).player.ptr(&g.g_game)).readyweapon as ::core::ffi::c_uint
+    if !inflictor.is_none()
+        && g.p_tick.mobj(target).flags & MF_NOCLIP as ::core::ffi::c_int == 0
+        && (source.is_none()
+            || g.p_tick.mobj(source).player.is_none()
+            || (g.p_tick.mobj(source).player).get(&g.g_game).readyweapon as ::core::ffi::c_uint
                 != wp_chainsaw as ::core::ffi::c_int as ::core::ffi::c_uint)
     {
-        ang = R_PointToAngle2(g, (*inflictor).x, (*inflictor).y, (*target).x, (*target).y)
+        ang = R_PointToAngle2(g, g.p_tick.mobj(inflictor).x, g.p_tick.mobj(inflictor).y, g.p_tick.mobj(target).x, g.p_tick.mobj(target).y)
             as ::core::ffi::c_uint;
         thrust = (damage * (FRACUNIT >> 3 as ::core::ffi::c_int) * 100 as ::core::ffi::c_int
-            / (*(*target).info.ptr(&g.info)).mass) as fixed_t;
+            / g.p_tick.mobj(target).info.get(&g.info).mass) as fixed_t;
         if damage < 40 as ::core::ffi::c_int
-            && damage > (*target).health
-            && (*target).z - (*inflictor).z > 64 as ::core::ffi::c_int * FRACUNIT
+            && damage > g.p_tick.mobj(target).health
+            && g.p_tick.mobj(target).z - g.p_tick.mobj(inflictor).z > 64 as ::core::ffi::c_int * FRACUNIT
             && P_Random(g) & 1 as ::core::ffi::c_int != 0
         {
             ang = ang.wrapping_add(ANG180);
             thrust *= 4 as ::core::ffi::c_int;
         }
         ang >>= ANGLETOFINESHIFT;
-        (*target).momx += FixedMul(thrust, *g.tables.finecosine.offset(ang as isize));
-        (*target).momy += FixedMul(thrust, g.tables.finesine[ang as usize]);
+        g.p_tick.mobj_mut(target).momx += FixedMul(thrust, g.tables.finesine[2048 + (ang) as usize]);
+        g.p_tick.mobj_mut(target).momy += FixedMul(thrust, g.tables.finesine[ang as usize]);
     }
-    if !player.is_null() {
-        if (*(*(*target).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).special as ::core::ffi::c_int
+    if !player.is_none() {
+        if (*(*g.p_tick.mobj(target).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).special as ::core::ffi::c_int
             == 11 as ::core::ffi::c_int
-            && damage >= (*target).health
+            && damage >= g.p_tick.mobj(target).health
         {
-            damage = (*target).health - 1 as ::core::ffi::c_int;
+            damage = g.p_tick.mobj(target).health - 1 as ::core::ffi::c_int;
         }
         if damage < 1000 as ::core::ffi::c_int
-            && ((*player).cheats & CF_GODMODE as ::core::ffi::c_int != 0
-                || (*player).powers[pw_invulnerability as ::core::ffi::c_int as usize] != 0)
+            && (player.get(&g.g_game).cheats & CF_GODMODE as ::core::ffi::c_int != 0
+                || player.get(&g.g_game).powers[pw_invulnerability as ::core::ffi::c_int as usize] != 0)
         {
             return;
         }
-        if (*player).armortype != 0 {
-            if (*player).armortype == 1 as ::core::ffi::c_int {
+        if player.get(&g.g_game).armortype != 0 {
+            if player.get(&g.g_game).armortype == 1 as ::core::ffi::c_int {
                 saved = damage / 3 as ::core::ffi::c_int;
             } else {
                 saved = damage / 2 as ::core::ffi::c_int;
             }
-            if (*player).armorpoints <= saved {
-                saved = (*player).armorpoints;
-                (*player).armortype = 0 as ::core::ffi::c_int;
+            if player.get(&g.g_game).armorpoints <= saved {
+                saved = player.get(&g.g_game).armorpoints;
+                player.get_mut(&mut g.g_game).armortype = 0 as ::core::ffi::c_int;
             }
-            (*player).armorpoints -= saved;
+            player.get_mut(&mut g.g_game).armorpoints -= saved;
             damage -= saved;
         }
-        (*player).health -= damage;
-        if (*player).health < 0 as ::core::ffi::c_int {
-            (*player).health = 0 as ::core::ffi::c_int;
+        player.get_mut(&mut g.g_game).health -= damage;
+        if player.get(&g.g_game).health < 0 as ::core::ffi::c_int {
+            player.get_mut(&mut g.g_game).health = 0 as ::core::ffi::c_int;
         }
-        (*player).attacker = MobjRef::of(source);
-        (*player).damagecount += damage;
-        if (*player).damagecount > 100 as ::core::ffi::c_int {
-            (*player).damagecount = 100 as ::core::ffi::c_int;
+        player.get_mut(&mut g.g_game).attacker = source;
+        player.get_mut(&mut g.g_game).damagecount += damage;
+        if player.get(&g.g_game).damagecount > 100 as ::core::ffi::c_int {
+            player.get_mut(&mut g.g_game).damagecount = 100 as ::core::ffi::c_int;
         }
         temp = if damage < 100 as ::core::ffi::c_int {
             damage
@@ -703,7 +691,7 @@ pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState,
             100 as ::core::ffi::c_int
         };
         if player
-            == (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.consoleplayer as isize) as *mut player_t
+            == PlayerRef::from_index(g.g_game.consoleplayer as i64)
         {
             I_Tactile(
                 40 as ::core::ffi::c_int,
@@ -712,34 +700,34 @@ pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState,
             );
         }
     }
-    (*target).health -= damage;
-    if (*target).health <= 0 as ::core::ffi::c_int {
-        P_KillMobj(g, MobjRef::of(source), MobjRef::of(target));
+    g.p_tick.mobj_mut(target).health -= damage;
+    if g.p_tick.mobj(target).health <= 0 as ::core::ffi::c_int {
+        P_KillMobj(g, source, target);
         return;
     }
-    if P_Random(g) < (*(*target).info.ptr(&g.info)).painchance
-        && (*target).flags & MF_SKULLFLY as ::core::ffi::c_int == 0
+    if P_Random(g) < g.p_tick.mobj(target).info.get(&g.info).painchance
+        && g.p_tick.mobj(target).flags & MF_SKULLFLY as ::core::ffi::c_int == 0
     {
-        (*target).flags |= MF_JUSTHIT as ::core::ffi::c_int;
-        P_SetMobjState(g, MobjRef::of(target), (*(*target).info.ptr(&g.info)).painstate as statenum_t);
+        g.p_tick.mobj_mut(target).flags |= MF_JUSTHIT as ::core::ffi::c_int;
+        P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).painstate as statenum_t);
     }
-    (*target).reactiontime = 0 as ::core::ffi::c_int;
-    if ((*target).threshold == 0
-        || (*target).type_0 as ::core::ffi::c_uint
+    g.p_tick.mobj_mut(target).reactiontime = 0 as ::core::ffi::c_int;
+    if (g.p_tick.mobj(target).threshold == 0
+        || g.p_tick.mobj(target).type_0 as ::core::ffi::c_uint
             == MT_VILE as ::core::ffi::c_int as ::core::ffi::c_uint)
-        && !source.is_null()
+        && !source.is_none()
         && source != target
-        && (*source).type_0 as ::core::ffi::c_uint
+        && g.p_tick.mobj(source).type_0 as ::core::ffi::c_uint
             != MT_VILE as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        (*target).target = MobjRef::of(source as *mut mobj_s);
-        (*target).threshold = BASETHRESHOLD;
-        if (*target).state.ptr(&g.info)
-            == (&raw mut g.info.states as *mut state_t).offset((*(*target).info.ptr(&g.info)).spawnstate as isize)
+        g.p_tick.mobj_mut(target).target = source;
+        g.p_tick.mobj_mut(target).threshold = BASETHRESHOLD;
+        if g.p_tick.mobj(target).state.ptr(&g.info)
+            == (&raw mut g.info.states as *mut state_t).offset(g.p_tick.mobj(target).info.get(&g.info).spawnstate as isize)
                 as *mut state_t
-            && (*(*target).info.ptr(&g.info)).seestate != S_NULL as ::core::ffi::c_int
+            && g.p_tick.mobj(target).info.get(&g.info).seestate != S_NULL as ::core::ffi::c_int
         {
-            P_SetMobjState(g, MobjRef::of(target), (*(*target).info.ptr(&g.info)).seestate as statenum_t);
+            P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).seestate as statenum_t);
         }
     }
 }

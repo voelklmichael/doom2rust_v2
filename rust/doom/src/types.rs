@@ -73,7 +73,7 @@ pub type thinker_t = thinker_s;
 pub use crate::src::p_tick::{MobjRef, SpecialRef};
 pub use crate::src::info::{StateRef, InfoRef};
 pub use crate::src::g_game::PlayerRef;
-pub use crate::src::p_setup::{SectorRef, VertexRef, LineRef, SideRef, SubsectorRef};
+pub use crate::src::p_setup::{SectorRef, VertexRef, LineRef, SideRef, SubsectorRef, SegRef};
 #[derive(Copy, Clone)]
 #[repr(C, packed)]
 pub struct mapthing_t {
@@ -1459,7 +1459,6 @@ pub struct sector_t {
     pub thinglist: MobjRef,
     pub specialdata: SpecialRef,
     pub linecount: ::core::ffi::c_int,
-    pub lines: *mut *mut line_s,
 }
 #[derive(Copy, Clone)]
 #[repr(C)]
@@ -2614,7 +2613,7 @@ pub struct intercept_t {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub union C2RustUnnamed_98e6d6ff {
-    pub thing: *mut mobj_t,
+    pub thing: MobjRef,
     pub line: *mut line_t,
 }
 pub const DEH_DEFAULT_SPECIES_INFIGHTING: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
@@ -2627,13 +2626,6 @@ pub const PT_ADDTHINGS: ::core::ffi::c_int = 2 as ::core::ffi::c_int;
 pub const MAXSPECIALCROSS_ORIGINAL: ::core::ffi::c_int = 8 as ::core::ffi::c_int;
 pub const DEFAULT_SPECHIT_MAGIC: ::core::ffi::c_int = 0x1c09c98 as ::core::ffi::c_int;
 pub type traverser_t = Option<unsafe extern "C" fn(&mut GameState, *mut intercept_t) -> boolean>;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct intercepts_overrun_t {
-    pub len: ::core::ffi::c_int,
-    pub addr: *mut ::core::ffi::c_void,
-    pub int16_array: boolean,
-}
 pub const MAPBLOCKSIZE: ::core::ffi::c_int = MAPBLOCKUNITS * FRACUNIT;
 pub const MAPBTOFRAC: ::core::ffi::c_int = MAPBLOCKSHIFT - FRACBITS;
 pub const MAXINTERCEPTS_ORIGINAL: ::core::ffi::c_int = 128 as ::core::ffi::c_int;
@@ -2811,7 +2803,7 @@ pub const ANG5: ::core::ffi::c_int = ANG90 / 18 as ::core::ffi::c_int;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct drawseg_s {
-    pub curline: *mut seg_t,
+    pub curline: SegRef,
     pub x1: ::core::ffi::c_int,
     pub x2: ::core::ffi::c_int,
     pub scale1: fixed_t,

@@ -71,7 +71,7 @@ pub unsafe extern "C" fn P_StartButton(g: &mut GameState,
             g.p_switch.buttonlist[i as usize].where_0 = w;
             g.p_switch.buttonlist[i as usize].btexture = texture;
             g.p_switch.buttonlist[i as usize].btimer = time;
-            g.p_switch.buttonlist[i as usize].soundorg = SoundOrigin::sector(g, (*line).frontsector.ptr(&g.p_setup));
+            g.p_switch.buttonlist[i as usize].soundorg = SoundOrigin::sector((*line).frontsector);
             return;
         }
         i += 1;
@@ -91,11 +91,11 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState,
     if useAgain == 0 {
         (*line).special = 0 as ::core::ffi::c_short;
     }
-    texTop = (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).toptexture
+    texTop = g.p_setup.sides[((*line).sidenum[0 as ::core::ffi::c_int as usize]) as usize].toptexture
         as ::core::ffi::c_int;
-    texMid = (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).midtexture
+    texMid = g.p_setup.sides[((*line).sidenum[0 as ::core::ffi::c_int as usize]) as usize].midtexture
         as ::core::ffi::c_int;
-    texBot = (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
+    texBot = g.p_setup.sides[((*line).sidenum[0 as ::core::ffi::c_int as usize]) as usize]
         .bottomtexture as ::core::ffi::c_int;
     sound = sfx_swtchn as ::core::ffi::c_int;
     if (*line).special as ::core::ffi::c_int == 11 as ::core::ffi::c_int {
@@ -105,7 +105,7 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState,
     while i < g.p_switch.numswitches * 2 as ::core::ffi::c_int {
         if g.p_switch.switchlist[i as usize] == texTop {
             { let __a0 = g.p_switch.buttonlist[0].soundorg; S_StartSound(g, __a0, sound); };
-            (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
+            g.p_setup.sides[((*line).sidenum[0 as ::core::ffi::c_int as usize]) as usize]
                 .toptexture =
                 g.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
             if useAgain != 0 {
@@ -114,7 +114,7 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState,
             return;
         } else if g.p_switch.switchlist[i as usize] == texMid {
             { let __a0 = g.p_switch.buttonlist[0].soundorg; S_StartSound(g, __a0, sound); };
-            (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
+            g.p_setup.sides[((*line).sidenum[0 as ::core::ffi::c_int as usize]) as usize]
                 .midtexture =
                 g.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
             if useAgain != 0 {
@@ -123,7 +123,7 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState,
             return;
         } else if g.p_switch.switchlist[i as usize] == texBot {
             { let __a0 = g.p_switch.buttonlist[0].soundorg; S_StartSound(g, __a0, sound); };
-            (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
+            g.p_setup.sides[((*line).sidenum[0 as ::core::ffi::c_int as usize]) as usize]
                 .bottomtexture =
                 g.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
             if useAgain != 0 {
@@ -136,7 +136,7 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_UseSpecialLine(g: &mut GameState, 
-    mut thing: *mut mobj_t,
+    thing: MobjRef,
     mut line: *mut line_t,
     mut side: ::core::ffi::c_int,
 ) -> boolean {
@@ -146,7 +146,7 @@ pub unsafe extern "C" fn P_UseSpecialLine(g: &mut GameState,
             _ => return false_0 as boolean,
         }
     }
-    if (*thing).player.ptr(&g.g_game).is_null() {
+    if g.p_tick.mobj(thing).player.is_none() {
         if (*line).flags as ::core::ffi::c_int & ML_SECRET != 0 {
             return false_0 as boolean;
         }

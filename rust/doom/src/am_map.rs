@@ -4,7 +4,7 @@ use crate::types::*;
 use crate::src::m_cheat::{cht_CheckCheat};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 
-use crate::src::p_setup::{bmaporgx, bmaporgy};
+
 use crate::src::st_stuff::{ST_Responder};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect};
 use crate::src::w_wad::{W_CacheLumpName, W_ReleaseLumpName};
@@ -96,15 +96,15 @@ pub unsafe fn AM_findMinMaxBoundaries(g: &mut GameState) {
     g.am_map.max_x = g.am_map.max_y;
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numvertexes {
-        if (*g.p_setup.vertexes.offset(i as isize)).x < g.am_map.min_x {
-            g.am_map.min_x = (*g.p_setup.vertexes.offset(i as isize)).x;
-        } else if (*g.p_setup.vertexes.offset(i as isize)).x > g.am_map.max_x {
-            g.am_map.max_x = (*g.p_setup.vertexes.offset(i as isize)).x;
+        if g.p_setup.vertexes[(i) as usize].x < g.am_map.min_x {
+            g.am_map.min_x = g.p_setup.vertexes[(i) as usize].x;
+        } else if g.p_setup.vertexes[(i) as usize].x > g.am_map.max_x {
+            g.am_map.max_x = g.p_setup.vertexes[(i) as usize].x;
         }
-        if (*g.p_setup.vertexes.offset(i as isize)).y < g.am_map.min_y {
-            g.am_map.min_y = (*g.p_setup.vertexes.offset(i as isize)).y;
-        } else if (*g.p_setup.vertexes.offset(i as isize)).y > g.am_map.max_y {
-            g.am_map.max_y = (*g.p_setup.vertexes.offset(i as isize)).y;
+        if g.p_setup.vertexes[(i) as usize].y < g.am_map.min_y {
+            g.am_map.min_y = g.p_setup.vertexes[(i) as usize].y;
+        } else if g.p_setup.vertexes[(i) as usize].y > g.am_map.max_y {
+            g.am_map.max_y = g.p_setup.vertexes[(i) as usize].y;
         }
         i += 1;
     }
@@ -663,7 +663,7 @@ pub fn AM_drawMline(g: &mut GameState, ml: &mline_t, mut color: ::core::ffi::c_i
         AM_drawFline(g, &fl, color);
     }
 }
-pub unsafe fn AM_drawGrid(g: &mut GameState, mut color: ::core::ffi::c_int) {
+pub fn AM_drawGrid(g: &mut GameState, mut color: ::core::ffi::c_int) {
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
     let mut start: fixed_t = 0;
@@ -673,11 +673,11 @@ pub unsafe fn AM_drawGrid(g: &mut GameState, mut color: ::core::ffi::c_int) {
         b: mpoint_t { x: 0, y: 0 },
     };
     start = g.am_map.m_x;
-    if (start as ::core::ffi::c_int - bmaporgx as ::core::ffi::c_int) % (MAPBLOCKUNITS << FRACBITS)
+    if (start as ::core::ffi::c_int - g.p_setup.bmaporgx as ::core::ffi::c_int) % (MAPBLOCKUNITS << FRACBITS)
         != 0
     {
         start += (MAPBLOCKUNITS << FRACBITS)
-            - (start as ::core::ffi::c_int - bmaporgx as ::core::ffi::c_int)
+            - (start as ::core::ffi::c_int - g.p_setup.bmaporgx as ::core::ffi::c_int)
                 % (MAPBLOCKUNITS << FRACBITS);
     }
     end = g.am_map.m_x + g.am_map.m_w;
@@ -691,11 +691,11 @@ pub unsafe fn AM_drawGrid(g: &mut GameState, mut color: ::core::ffi::c_int) {
         x += MAPBLOCKUNITS << FRACBITS;
     }
     start = g.am_map.m_y;
-    if (start as ::core::ffi::c_int - bmaporgy as ::core::ffi::c_int) % (MAPBLOCKUNITS << FRACBITS)
+    if (start as ::core::ffi::c_int - g.p_setup.bmaporgy as ::core::ffi::c_int) % (MAPBLOCKUNITS << FRACBITS)
         != 0
     {
         start += (MAPBLOCKUNITS << FRACBITS)
-            - (start as ::core::ffi::c_int - bmaporgy as ::core::ffi::c_int)
+            - (start as ::core::ffi::c_int - g.p_setup.bmaporgy as ::core::ffi::c_int)
                 % (MAPBLOCKUNITS << FRACBITS);
     }
     end = g.am_map.m_y + g.am_map.m_h;
@@ -717,33 +717,33 @@ pub unsafe fn AM_drawWalls(g: &mut GameState) {
     };
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numlines {
-        l.a.x = (*(*g.p_setup.lines.offset(i as isize)).v1.ptr(&g.p_setup)).x;
-        l.a.y = (*(*g.p_setup.lines.offset(i as isize)).v1.ptr(&g.p_setup)).y;
-        l.b.x = (*(*g.p_setup.lines.offset(i as isize)).v2.ptr(&g.p_setup)).x;
-        l.b.y = (*(*g.p_setup.lines.offset(i as isize)).v2.ptr(&g.p_setup)).y;
-        if g.am_map.cheating != 0 || (*g.p_setup.lines.offset(i as isize)).flags as ::core::ffi::c_int & ML_MAPPED != 0
+        l.a.x = (g.p_setup.lines[(i) as usize].v1).get(&g.p_setup).x;
+        l.a.y = (g.p_setup.lines[(i) as usize].v1).get(&g.p_setup).y;
+        l.b.x = (g.p_setup.lines[(i) as usize].v2).get(&g.p_setup).x;
+        l.b.y = (g.p_setup.lines[(i) as usize].v2).get(&g.p_setup).y;
+        if g.am_map.cheating != 0 || g.p_setup.lines[(i) as usize].flags as ::core::ffi::c_int & ML_MAPPED != 0
         {
-            if !((*g.p_setup.lines.offset(i as isize)).flags as ::core::ffi::c_int & LINE_NEVERSEE != 0
+            if !(g.p_setup.lines[(i) as usize].flags as ::core::ffi::c_int & LINE_NEVERSEE != 0
                 && g.am_map.cheating == 0)
             {
-                if (*g.p_setup.lines.offset(i as isize)).backsector.ptr(&g.p_setup).is_null() {
+                if g.p_setup.lines[(i) as usize].backsector.is_none() {
                     { let __a1 = WALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
-                } else if (*g.p_setup.lines.offset(i as isize)).special as ::core::ffi::c_int
+                } else if g.p_setup.lines[(i) as usize].special as ::core::ffi::c_int
                     == 39 as ::core::ffi::c_int
                 {
                     AM_drawMline(g, &l, WALLCOLORS + WALLRANGE / 2 as ::core::ffi::c_int);
-                } else if (*g.p_setup.lines.offset(i as isize)).flags as ::core::ffi::c_int & ML_SECRET != 0 {
+                } else if g.p_setup.lines[(i) as usize].flags as ::core::ffi::c_int & ML_SECRET != 0 {
                     if g.am_map.cheating != 0 {
                         { let __a1 = SECRETWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
                     } else {
                         { let __a1 = WALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
                     }
-                } else if (*(*g.p_setup.lines.offset(i as isize)).backsector.ptr(&g.p_setup)).floorheight
-                    != (*(*g.p_setup.lines.offset(i as isize)).frontsector.ptr(&g.p_setup)).floorheight
+                } else if (g.p_setup.lines[(i) as usize].backsector).get(&g.p_setup).floorheight
+                    != (g.p_setup.lines[(i) as usize].frontsector).get(&g.p_setup).floorheight
                 {
                     { let __a1 = FDWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
-                } else if (*(*g.p_setup.lines.offset(i as isize)).backsector.ptr(&g.p_setup)).ceilingheight
-                    != (*(*g.p_setup.lines.offset(i as isize)).frontsector.ptr(&g.p_setup)).ceilingheight
+                } else if (g.p_setup.lines[(i) as usize].backsector).get(&g.p_setup).ceilingheight
+                    != (g.p_setup.lines[(i) as usize].frontsector).get(&g.p_setup).ceilingheight
                 {
                     { let __a1 = CDWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
                 } else if g.am_map.cheating != 0 {
@@ -751,22 +751,22 @@ pub unsafe fn AM_drawWalls(g: &mut GameState) {
                 }
             }
         } else if g.g_game.players[g.am_map.plr].powers[pw_allmap as ::core::ffi::c_int as usize] != 0 {
-            if (*g.p_setup.lines.offset(i as isize)).flags as ::core::ffi::c_int & LINE_NEVERSEE == 0 {
+            if g.p_setup.lines[(i) as usize].flags as ::core::ffi::c_int & LINE_NEVERSEE == 0 {
                 AM_drawMline(g, &l, GRAYS + 3 as ::core::ffi::c_int);
             }
         }
         i += 1;
     }
 }
-pub unsafe fn AM_rotate(g: &mut GameState, x: &mut fixed_t, y: &mut fixed_t, a: angle_t) {
+pub fn AM_rotate(g: &mut GameState, x: &mut fixed_t, y: &mut fixed_t, a: angle_t) {
     let mut tmpx: fixed_t = 0;
-    tmpx = FixedMul(*x, *g.tables.finecosine.offset((a >> ANGLETOFINESHIFT) as isize))
+    tmpx = FixedMul(*x, g.tables.finesine[2048 + ((a >> ANGLETOFINESHIFT)) as usize])
         - FixedMul(*y, g.tables.finesine[(a >> ANGLETOFINESHIFT) as usize]);
     *y = FixedMul(*x, g.tables.finesine[(a >> ANGLETOFINESHIFT) as usize])
-        + FixedMul(*y, *g.tables.finecosine.offset((a >> ANGLETOFINESHIFT) as isize));
+        + FixedMul(*y, g.tables.finesine[2048 + ((a >> ANGLETOFINESHIFT)) as usize]);
     *x = tmpx;
 }
-pub unsafe fn AM_drawLineCharacter(g: &mut GameState, 
+pub fn AM_drawLineCharacter(g: &mut GameState, 
     lineguy: &[mline_t],
     mut scale: fixed_t,
     mut angle: angle_t,
@@ -846,7 +846,7 @@ pub unsafe fn AM_drawThings(g: &mut GameState,
     let mut t: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
-        t = (*g.p_setup.sectors.offset(i as isize)).thinglist.ptr(&g.p_tick);
+        t = g.p_setup.sectors[(i) as usize].thinglist.ptr(&g.p_tick);
         while !t.is_null() {
             let thintriangle_guy = THINTRIANGLE_GUY;
             { let __a4 = colors + g.am_map.lightlev; AM_drawLineCharacter(g, &thintriangle_guy, (16 as fixed_t) << FRACBITS, (*t).angle, __a4, (*t).x, (*t).y); };

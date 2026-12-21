@@ -6,7 +6,7 @@ use crate::src::r_draw::CM_NULL;
 use crate::src::w_wad::{W_LumpData, W_ReleaseLumpNum};
 use crate::src::game::{GameState};
 pub fn R_InitPlanes() {}
-pub unsafe fn R_MapPlane(g: &mut GameState, 
+pub fn R_MapPlane(g: &mut GameState, 
     mut y: ::core::ffi::c_int,
     mut x1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -33,7 +33,7 @@ pub unsafe fn R_MapPlane(g: &mut GameState,
     }
     length = FixedMul(distance, g.r_plane.distscale[x1 as usize]);
     angle = g.r_main.viewangle.wrapping_add(g.r_main.xtoviewangle[x1 as usize]) >> ANGLETOFINESHIFT;
-    g.r_draw.ds_xfrac = g.r_main.viewx + FixedMul(*g.tables.finecosine.offset(angle as isize), length);
+    g.r_draw.ds_xfrac = g.r_main.viewx + FixedMul(g.tables.finesine[2048 + (angle) as usize], length);
     g.r_draw.ds_yfrac = -g.r_main.viewy - FixedMul(g.tables.finesine[angle as usize], length);
     if g.r_main.fixedcolormap != CM_NULL {
         g.r_draw.ds_colormap = g.r_main.fixedcolormap;
@@ -49,7 +49,7 @@ pub unsafe fn R_MapPlane(g: &mut GameState,
     g.r_draw.ds_x2 = x2;
     g.r_main.spanfunc.expect("non-null function pointer")(g);
 }
-pub unsafe fn R_ClearPlanes(g: &mut GameState) {
+pub fn R_ClearPlanes(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut angle: angle_t = 0;
     i = 0 as ::core::ffi::c_int;
@@ -62,7 +62,7 @@ pub unsafe fn R_ClearPlanes(g: &mut GameState) {
     g.r_plane.lastopening = CLIP_OPENINGS;
     g.r_plane.cachedheight = [0; 200];
     angle = g.r_main.viewangle.wrapping_sub(ANG90 as angle_t) >> ANGLETOFINESHIFT;
-    g.r_plane.basexscale = FixedDiv(*g.tables.finecosine.offset(angle as isize), g.r_main.centerxfrac);
+    g.r_plane.basexscale = FixedDiv(g.tables.finesine[2048 + (angle) as usize], g.r_main.centerxfrac);
     g.r_plane.baseyscale = -FixedDiv(g.tables.finesine[angle as usize], g.r_main.centerxfrac);
 }
 pub fn R_FindPlane(g: &mut GameState, mut height: fixed_t, picnum: ::core::ffi::c_int, mut lightlevel: ::core::ffi::c_int) -> usize {
@@ -127,7 +127,7 @@ pub fn R_CheckPlane(g: &mut GameState, mut pl: usize, start: ::core::ffi::c_int,
     n.top[1..321].fill(0xff);
     pl
 }
-pub unsafe fn R_MakeSpans(g: &mut GameState, 
+pub fn R_MakeSpans(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut t1: ::core::ffi::c_int,
     mut b1: ::core::ffi::c_int,
@@ -151,7 +151,7 @@ pub unsafe fn R_MakeSpans(g: &mut GameState,
         b2 -= 1;
     }
 }
-pub unsafe fn R_DrawPlanes(g: &mut GameState) {
+pub fn R_DrawPlanes(g: &mut GameState) {
     if g.r_bsp.ds_p > MAXDRAWSEGS as usize {
         I_Error(g, &::std::format!("R_DrawPlanes: drawsegs overflow ({})", g.r_bsp.ds_p));
     }

@@ -1,3 +1,5 @@
+use crate::types::SegRef;
+use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::r_main::{R_PointOnSide, R_PointToAngle};
@@ -118,7 +120,7 @@ pub unsafe fn R_ClearClipSegs(g: &mut GameState) {
     g.r_bsp.solidsegs[1 as ::core::ffi::c_int as usize].last = 0x7fffffff as ::core::ffi::c_int;
     g.r_bsp.newend = (&raw mut g.r_bsp.solidsegs as *mut cliprange_t).offset(2 as ::core::ffi::c_int as isize);
 }
-pub unsafe fn R_AddLine(g: &mut GameState, mut line: *mut seg_t) {
+pub unsafe fn R_AddLine(g: &mut GameState, line: SegRef) {
     let mut x1: ::core::ffi::c_int = 0;
     let mut x2: ::core::ffi::c_int = 0;
     let mut angle1: angle_t = 0;
@@ -126,8 +128,8 @@ pub unsafe fn R_AddLine(g: &mut GameState, mut line: *mut seg_t) {
     let mut span: angle_t = 0;
     let mut tspan: angle_t = 0;
     g.r_bsp.curline = line;
-    angle1 = R_PointToAngle(g, (*(*line).v1.ptr(&g.p_setup)).x, (*(*line).v1.ptr(&g.p_setup)).y);
-    angle2 = R_PointToAngle(g, (*(*line).v2.ptr(&g.p_setup)).x, (*(*line).v2.ptr(&g.p_setup)).y);
+    angle1 = R_PointToAngle(g, (*line.get(&g.p_setup).v1.ptr(&g.p_setup)).x, (*line.get(&g.p_setup).v1.ptr(&g.p_setup)).y);
+    angle2 = R_PointToAngle(g, (*line.get(&g.p_setup).v2.ptr(&g.p_setup)).x, (*line.get(&g.p_setup).v2.ptr(&g.p_setup)).y);
     span = angle1.wrapping_sub(angle2);
     if span >= ANG180 {
         return;
@@ -158,21 +160,21 @@ pub unsafe fn R_AddLine(g: &mut GameState, mut line: *mut seg_t) {
     if x1 == x2 {
         return;
     }
-    g.r_bsp.backsector = (*line).backsector.ptr(&g.p_setup);
-    if !g.r_bsp.backsector.is_null() {
-        if !((*g.r_bsp.backsector).ceilingheight <= (*g.r_bsp.frontsector).floorheight
-            || (*g.r_bsp.backsector).floorheight >= (*g.r_bsp.frontsector).ceilingheight)
+    g.r_bsp.backsector = line.get(&g.p_setup).backsector;
+    if !g.r_bsp.backsector.is_none() {
+        if !(g.r_bsp.backsector.get(&g.p_setup).ceilingheight <= g.r_bsp.frontsector.get(&g.p_setup).floorheight
+            || g.r_bsp.backsector.get(&g.p_setup).floorheight >= g.r_bsp.frontsector.get(&g.p_setup).ceilingheight)
         {
-            if !((*g.r_bsp.backsector).ceilingheight != (*g.r_bsp.frontsector).ceilingheight
-                || (*g.r_bsp.backsector).floorheight != (*g.r_bsp.frontsector).floorheight)
+            if !(g.r_bsp.backsector.get(&g.p_setup).ceilingheight != g.r_bsp.frontsector.get(&g.p_setup).ceilingheight
+                || g.r_bsp.backsector.get(&g.p_setup).floorheight != g.r_bsp.frontsector.get(&g.p_setup).floorheight)
             {
-                if (*g.r_bsp.backsector).ceilingpic as ::core::ffi::c_int
-                    == (*g.r_bsp.frontsector).ceilingpic as ::core::ffi::c_int
-                    && (*g.r_bsp.backsector).floorpic as ::core::ffi::c_int
-                        == (*g.r_bsp.frontsector).floorpic as ::core::ffi::c_int
-                    && (*g.r_bsp.backsector).lightlevel as ::core::ffi::c_int
-                        == (*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int
-                    && (*(*g.r_bsp.curline).sidedef.ptr(&g.p_setup)).midtexture as ::core::ffi::c_int
+                if g.r_bsp.backsector.get(&g.p_setup).ceilingpic as ::core::ffi::c_int
+                    == g.r_bsp.frontsector.get(&g.p_setup).ceilingpic as ::core::ffi::c_int
+                    && g.r_bsp.backsector.get(&g.p_setup).floorpic as ::core::ffi::c_int
+                        == g.r_bsp.frontsector.get(&g.p_setup).floorpic as ::core::ffi::c_int
+                    && g.r_bsp.backsector.get(&g.p_setup).lightlevel as ::core::ffi::c_int
+                        == g.r_bsp.frontsector.get(&g.p_setup).lightlevel as ::core::ffi::c_int
+                    && (g.r_bsp.curline.get(&g.p_setup).sidedef).get(&g.p_setup).midtexture as ::core::ffi::c_int
                         == 0 as ::core::ffi::c_int
                 {
                     return;
@@ -262,29 +264,29 @@ pub unsafe fn R_CheckBBox(g: &mut GameState, mut bspcoord: *mut fixed_t) -> bool
 }
 pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
     let mut count: ::core::ffi::c_int = 0;
-    let mut line: *mut seg_t = ::core::ptr::null_mut::<seg_t>();
-    let mut sub: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
+    let mut line: SegRef = SegRef::NONE;
+    let mut sub: SubsectorRef = SubsectorRef::NONE;
     if num >= g.p_setup.numsubsectors {
         { let __a0 = &::std::format!("R_Subsector: ss {} with numss = {}", num, g.p_setup.numsubsectors); I_Error(g, __a0); };
     }
     g.r_main.sscount += 1;
-    sub = g.p_setup.subsectors.offset(num as isize) as *mut subsector_t;
-    g.r_bsp.frontsector = (*sub).sector.ptr(&g.p_setup);
-    count = (*sub).numlines as ::core::ffi::c_int;
-    line = g.p_setup.segs.offset((*sub).firstline as isize) as *mut seg_t;
-    if (*g.r_bsp.frontsector).floorheight < g.r_main.viewz {
-        g.r_plane.floorplane = { let __a0 = (*g.r_bsp.frontsector).floorheight; let __a1 = (*g.r_bsp.frontsector).floorpic as ::core::ffi::c_int; let __a2 = (*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int; R_FindPlane(g, __a0, __a1, __a2) };
+    sub = SubsectorRef(num as i64);
+    g.r_bsp.frontsector = sub.get(&g.p_setup).sector;
+    count = sub.get(&g.p_setup).numlines as ::core::ffi::c_int;
+    line = SegRef(((sub.get(&g.p_setup).firstline) as usize) as i64);
+    if g.r_bsp.frontsector.get(&g.p_setup).floorheight < g.r_main.viewz {
+        g.r_plane.floorplane = { let __a0 = g.r_bsp.frontsector.get(&g.p_setup).floorheight; let __a1 = g.r_bsp.frontsector.get(&g.p_setup).floorpic as ::core::ffi::c_int; let __a2 = g.r_bsp.frontsector.get(&g.p_setup).lightlevel as ::core::ffi::c_int; R_FindPlane(g, __a0, __a1, __a2) };
     } else {
         g.r_plane.floorplane = NOPLANE;
     }
-    if (*g.r_bsp.frontsector).ceilingheight > g.r_main.viewz
-        || (*g.r_bsp.frontsector).ceilingpic as ::core::ffi::c_int == g.r_sky.skyflatnum
+    if g.r_bsp.frontsector.get(&g.p_setup).ceilingheight > g.r_main.viewz
+        || g.r_bsp.frontsector.get(&g.p_setup).ceilingpic as ::core::ffi::c_int == g.r_sky.skyflatnum
     {
-        g.r_plane.ceilingplane = { let __a0 = (*g.r_bsp.frontsector).ceilingheight; let __a1 = (*g.r_bsp.frontsector).ceilingpic as ::core::ffi::c_int; let __a2 = (*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int; R_FindPlane(g, __a0, __a1, __a2) };
+        g.r_plane.ceilingplane = { let __a0 = g.r_bsp.frontsector.get(&g.p_setup).ceilingheight; let __a1 = g.r_bsp.frontsector.get(&g.p_setup).ceilingpic as ::core::ffi::c_int; let __a2 = g.r_bsp.frontsector.get(&g.p_setup).lightlevel as ::core::ffi::c_int; R_FindPlane(g, __a0, __a1, __a2) };
     } else {
         g.r_plane.ceilingplane = NOPLANE;
     }
-    { let __a0 = g.r_bsp.frontsector; R_AddSprites(g, __a0); };
+    { let __a0 = g.r_bsp.frontsector; R_AddSprites(g, SectorRef::of(&g.p_setup, __a0.ptr(&g.p_setup))); };
     loop {
         let fresh1 = count;
         count = count - 1;
@@ -292,7 +294,7 @@ pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
             break;
         }
         R_AddLine(g, line);
-        line = line.offset(1);
+        line = SegRef(line.0 + 1);
     }
 }
 pub unsafe fn R_RenderBSPNode(g: &mut GameState, mut bspnum: ::core::ffi::c_int) {
@@ -306,8 +308,8 @@ pub unsafe fn R_RenderBSPNode(g: &mut GameState, mut bspnum: ::core::ffi::c_int)
         }
         return;
     }
-    bsp = g.p_setup.nodes.offset(bspnum as isize) as *mut node_t;
-    side = R_PointOnSide(g.r_main.viewx, g.r_main.viewy, bsp);
+    bsp = (g.p_setup.nodes.as_ptr() as *mut node_t).offset(((bspnum) as usize) as isize);
+    side = R_PointOnSide(g.r_main.viewx, g.r_main.viewy, &*bsp);
     R_RenderBSPNode(g, (*bsp).children[side as usize] as ::core::ffi::c_int);
     if R_CheckBBox(g, 
         &raw mut *(&raw mut (*bsp).bbox as *mut [fixed_t; 4])
@@ -321,26 +323,26 @@ pub unsafe fn R_RenderBSPNode(g: &mut GameState, mut bspnum: ::core::ffi::c_int)
 }
 
 pub struct RBspState {
-    pub sidedef: *mut side_t,
-    pub linedef: *mut line_t,
-    pub frontsector: *mut sector_t,
-    pub backsector: *mut sector_t,
+    pub sidedef: SideRef,
+    pub linedef: LineRef,
+    pub frontsector: SectorRef,
+    pub backsector: SectorRef,
     pub drawsegs: [drawseg_t; 256],
     pub ds_p: usize,
     pub newend: *mut cliprange_t,
     pub solidsegs: [cliprange_t; 32],
     pub checkcoord: [[::core::ffi::c_int; 4]; 12],
-    pub curline: *mut seg_t,
+    pub curline: SegRef,
 }
 impl RBspState {
     pub const fn new() -> Self {
         Self {
-            sidedef: ::core::ptr::null::<side_t>() as *mut side_t,
-            linedef: ::core::ptr::null::<line_t>() as *mut line_t,
-            frontsector: ::core::ptr::null::<sector_t>() as *mut sector_t,
-            backsector: ::core::ptr::null::<sector_t>() as *mut sector_t,
+            sidedef: SideRef::NONE,
+            linedef: LineRef::NONE,
+            frontsector: SectorRef::NONE,
+            backsector: SectorRef::NONE,
             drawsegs: [drawseg_s {
-    curline: ::core::ptr::null::<seg_t>() as *mut seg_t,
+    curline: SegRef::NONE,
     x1: 0,
     x2: 0,
     scale1: 0,
@@ -415,7 +417,7 @@ impl RBspState {
     ],
     [0; 4],
 ],
-            curline: ::core::ptr::null::<seg_t>() as *mut seg_t,
+            curline: SegRef::NONE,
         }
     }
 }

@@ -1,3 +1,5 @@
+use crate::types::SegRef;
+use crate::types::{VertexRef, LineRef, SideRef, SubsectorRef, SectorRef};
 use crate::src::p_setup::PSetupState;
 use crate::src::d_loop::{NetUpdate};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
@@ -44,40 +46,40 @@ use crate::types::{
     true_0,
 };
 use crate::src::game::{GameState};
-pub unsafe fn R_PointOnSide(
+pub fn R_PointOnSide(
     mut x: fixed_t,
     mut y: fixed_t,
-    mut node: *mut node_t,
+    node: &node_t,
 ) -> ::core::ffi::c_int {
     let mut dx: fixed_t = 0;
     let mut dy: fixed_t = 0;
     let mut left: fixed_t = 0;
     let mut right: fixed_t = 0;
-    if (*node).dx == 0 {
-        if x <= (*node).x {
-            return ((*node).dy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+    if node.dx == 0 {
+        if x <= node.x {
+            return (node.dy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
         }
-        return ((*node).dy < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+        return (node.dy < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
     }
-    if (*node).dy == 0 {
-        if y <= (*node).y {
-            return ((*node).dx < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+    if node.dy == 0 {
+        if y <= node.y {
+            return (node.dx < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
         }
-        return ((*node).dx > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+        return (node.dx > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
     }
-    dx = x - (*node).x;
-    dy = y - (*node).y;
-    if ((*node).dy ^ (*node).dx ^ dx ^ dy) as ::core::ffi::c_uint
+    dx = x - node.x;
+    dy = y - node.y;
+    if (node.dy ^ node.dx ^ dx ^ dy) as ::core::ffi::c_uint
         & 0x80000000 as ::core::ffi::c_uint
         != 0
     {
-        if ((*node).dy ^ dx) as ::core::ffi::c_uint & 0x80000000 as ::core::ffi::c_uint != 0 {
+        if (node.dy ^ dx) as ::core::ffi::c_uint & 0x80000000 as ::core::ffi::c_uint != 0 {
             return 1 as ::core::ffi::c_int;
         }
         return 0 as ::core::ffi::c_int;
     }
-    left = FixedMul((*node).dy >> FRACBITS, dx);
-    right = FixedMul(dy, (*node).dx >> FRACBITS);
+    left = FixedMul(node.dy >> FRACBITS, dx);
+    right = FixedMul(dy, node.dx >> FRACBITS);
     if right < left {
         return 0 as ::core::ffi::c_int;
     }
@@ -86,7 +88,7 @@ pub unsafe fn R_PointOnSide(
 pub unsafe fn R_PointOnSegSide(ps: &PSetupState,
     mut x: fixed_t,
     mut y: fixed_t,
-    mut line: *mut seg_t,
+    line: SegRef,
 ) -> ::core::ffi::c_int {
     let mut lx: fixed_t = 0;
     let mut ly: fixed_t = 0;
@@ -96,10 +98,10 @@ pub unsafe fn R_PointOnSegSide(ps: &PSetupState,
     let mut dy: fixed_t = 0;
     let mut left: fixed_t = 0;
     let mut right: fixed_t = 0;
-    lx = (*(*line).v1.ptr(&(*ps))).x;
-    ly = (*(*line).v1.ptr(&(*ps))).y;
-    ldx = (*(*line).v2.ptr(&(*ps))).x - lx;
-    ldy = (*(*line).v2.ptr(&(*ps))).y - ly;
+    lx = (*line.get(ps).v1.ptr(&(*ps))).x;
+    ly = (*line.get(ps).v1.ptr(&(*ps))).y;
+    ldx = (*line.get(ps).v2.ptr(&(*ps))).x - lx;
+    ldy = (*line.get(ps).v2.ptr(&(*ps))).y - ly;
     if ldx == 0 {
         if x <= lx {
             return (ldy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
@@ -339,7 +341,7 @@ pub fn R_SetViewSize(g: &mut GameState,
     g.r_main.setblocks = blocks;
     g.r_main.setdetail = detail;
 }
-pub unsafe fn R_ExecuteSetViewSize(g: &mut GameState) {
+pub fn R_ExecuteSetViewSize(g: &mut GameState) {
     let mut cosadj: fixed_t = 0;
     let mut dy: fixed_t = 0;
     let mut i: ::core::ffi::c_int = 0;
@@ -397,7 +399,7 @@ pub unsafe fn R_ExecuteSetViewSize(g: &mut GameState) {
     }
     i = 0 as ::core::ffi::c_int;
     while i < g.r_draw.viewwidth {
-        cosadj = (*g.tables.finecosine.offset((g.r_main.xtoviewangle[i as usize] >> ANGLETOFINESHIFT) as isize)
+        cosadj = (g.tables.finesine[2048 + ((g.r_main.xtoviewangle[i as usize] >> ANGLETOFINESHIFT)) as usize]
                 as ::core::ffi::c_int).wrapping_abs() as fixed_t;
         g.r_plane.distscale[i as usize] = FixedDiv(FRACUNIT, cosadj);
         i += 1;
@@ -422,7 +424,7 @@ pub unsafe fn R_ExecuteSetViewSize(g: &mut GameState) {
         i += 1;
     }
 }
-pub unsafe fn R_Init(g: &mut GameState) {
+pub fn R_Init(g: &mut GameState) {
     R_InitData(g);
     ::std::print!(".");
     R_InitPointToAngle();
@@ -439,20 +441,17 @@ pub unsafe fn R_Init(g: &mut GameState) {
     ::std::print!(".");
     g.r_main.framecount = 0 as ::core::ffi::c_int;
 }
-pub unsafe fn R_PointInSubsector(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> *mut subsector_t {
-    let mut node: *mut node_t = ::core::ptr::null_mut::<node_t>();
-    let mut side: ::core::ffi::c_int = 0;
-    let mut nodenum: ::core::ffi::c_int = 0;
+pub fn R_PointInSubsector(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> SubsectorRef {
     if g.p_setup.numnodes == 0 {
-        return g.p_setup.subsectors;
+        return SubsectorRef(0);
     }
-    nodenum = g.p_setup.numnodes - 1 as ::core::ffi::c_int;
+    let mut nodenum: ::core::ffi::c_int = g.p_setup.numnodes - 1 as ::core::ffi::c_int;
     while nodenum & NF_SUBSECTOR == 0 {
-        node = g.p_setup.nodes.offset(nodenum as isize) as *mut node_t;
-        side = R_PointOnSide(x, y, node);
-        nodenum = (*node).children[side as usize] as ::core::ffi::c_int;
+        let node = &g.p_setup.nodes[nodenum as usize];
+        let side = R_PointOnSide(x, y, node);
+        nodenum = node.children[side as usize] as ::core::ffi::c_int;
     }
-    return g.p_setup.subsectors.offset((nodenum & !NF_SUBSECTOR) as isize) as *mut subsector_t;
+    SubsectorRef((nodenum & !NF_SUBSECTOR) as i64)
 }
 pub unsafe fn R_SetupFrame(g: &mut GameState, mut player: *mut player_t) {
     let mut i: ::core::ffi::c_int = 0;
@@ -465,7 +464,7 @@ pub unsafe fn R_SetupFrame(g: &mut GameState, mut player: *mut player_t) {
     g.r_main.extralight = (*player).extralight;
     g.r_main.viewz = (*player).viewz;
     g.r_main.viewsin = g.tables.finesine[(g.r_main.viewangle >> ANGLETOFINESHIFT) as usize];
-    g.r_main.viewcos = *g.tables.finecosine.offset((g.r_main.viewangle >> ANGLETOFINESHIFT) as isize);
+    g.r_main.viewcos = g.tables.finesine[2048 + ((g.r_main.viewangle >> ANGLETOFINESHIFT)) as usize];
     g.r_main.sscount = 0 as ::core::ffi::c_int;
     if (*player).fixedcolormap != 0 {
         g.r_main.fixedcolormap = ((*player).fixedcolormap * 256 as ::core::ffi::c_int) as usize;

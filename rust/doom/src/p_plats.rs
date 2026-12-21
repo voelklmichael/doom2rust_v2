@@ -9,46 +9,46 @@ use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SetStasis};
 use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
 #[no_mangle]
-pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
+pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
     let mut res: result_e = ok;
-    match (*plat).status as ::core::ffi::c_uint {
+    match g.p_tick.plat(plat).status as ::core::ffi::c_uint {
         0 => {
             res = T_MovePlane(g, 
-                (*plat).sector.ptr(&g.p_setup),
-                (*plat).speed,
-                (*plat).high,
-                (*plat).crush,
+                g.p_tick.plat(plat).sector,
+                g.p_tick.plat(plat).speed,
+                g.p_tick.plat(plat).high,
+                g.p_tick.plat(plat).crush,
                 0 as ::core::ffi::c_int,
                 1 as ::core::ffi::c_int,
             );
-            if (*plat).type_0 as ::core::ffi::c_uint
+            if g.p_tick.plat(plat).type_0 as ::core::ffi::c_uint
                 == raiseAndChange as ::core::ffi::c_int as ::core::ffi::c_uint
-                || (*plat).type_0 as ::core::ffi::c_uint
+                || g.p_tick.plat(plat).type_0 as ::core::ffi::c_uint
                     == raiseToNearestAndChange as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 if g.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
-                    S_StartSound(g, SoundOrigin::sector(g, (*plat).sector.ptr(&g.p_setup)),
+                    S_StartSound(g, SoundOrigin::sector(g.p_tick.plat(plat).sector),
                         sfx_stnmov as ::core::ffi::c_int,
                     );
                 }
             }
             if res as ::core::ffi::c_uint == crushed as ::core::ffi::c_int as ::core::ffi::c_uint
-                && (*plat).crush == 0
+                && g.p_tick.plat(plat).crush == 0
             {
-                (*plat).count = (*plat).wait;
-                (*plat).status = down;
-                S_StartSound(g, SoundOrigin::sector(g, (*plat).sector.ptr(&g.p_setup)),
+                g.p_tick.plat_mut(plat).count = g.p_tick.plat(plat).wait;
+                g.p_tick.plat_mut(plat).status = down;
+                S_StartSound(g, SoundOrigin::sector(g.p_tick.plat(plat).sector),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             } else if res as ::core::ffi::c_uint
                 == pastdest as ::core::ffi::c_int as ::core::ffi::c_uint
             {
-                (*plat).count = (*plat).wait;
-                (*plat).status = waiting;
-                S_StartSound(g, SoundOrigin::sector(g, (*plat).sector.ptr(&g.p_setup)),
+                g.p_tick.plat_mut(plat).count = g.p_tick.plat(plat).wait;
+                g.p_tick.plat_mut(plat).status = waiting;
+                S_StartSound(g, SoundOrigin::sector(g.p_tick.plat(plat).sector),
                     sfx_pstop as ::core::ffi::c_int,
                 );
-                match (*plat).type_0 as ::core::ffi::c_uint {
+                match g.p_tick.plat(plat).type_0 as ::core::ffi::c_uint {
                     4 | 1 => {
                         P_RemoveActivePlat(g, plat);
                     }
@@ -61,30 +61,30 @@ pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
         }
         1 => {
             res = T_MovePlane(g, 
-                (*plat).sector.ptr(&g.p_setup),
-                (*plat).speed,
-                (*plat).low,
+                g.p_tick.plat(plat).sector,
+                g.p_tick.plat(plat).speed,
+                g.p_tick.plat(plat).low,
                 false_0 as boolean,
                 0 as ::core::ffi::c_int,
                 -(1 as ::core::ffi::c_int),
             );
             if res as ::core::ffi::c_uint == pastdest as ::core::ffi::c_int as ::core::ffi::c_uint {
-                (*plat).count = (*plat).wait;
-                (*plat).status = waiting;
-                S_StartSound(g, SoundOrigin::sector(g, (*plat).sector.ptr(&g.p_setup)),
+                g.p_tick.plat_mut(plat).count = g.p_tick.plat(plat).wait;
+                g.p_tick.plat_mut(plat).status = waiting;
+                S_StartSound(g, SoundOrigin::sector(g.p_tick.plat(plat).sector),
                     sfx_pstop as ::core::ffi::c_int,
                 );
             }
         }
         2 => {
-            (*plat).count -= 1;
-            if (*plat).count == 0 {
-                if (*(*plat).sector.ptr(&g.p_setup)).floorheight == (*plat).low {
-                    (*plat).status = up;
+            g.p_tick.plat_mut(plat).count -= 1;
+            if g.p_tick.plat(plat).count == 0 {
+                if (g.p_tick.plat(plat).sector).get(&g.p_setup).floorheight == g.p_tick.plat(plat).low {
+                    g.p_tick.plat_mut(plat).status = up;
                 } else {
-                    (*plat).status = down;
+                    g.p_tick.plat_mut(plat).status = down;
                 }
-                S_StartSound(g, SoundOrigin::sector(g, (*plat).sector.ptr(&g.p_setup)),
+                S_StartSound(g, SoundOrigin::sector(g.p_tick.plat(plat).sector),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             }
@@ -98,10 +98,10 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
     mut type_0: plattype_e,
     mut amount: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
-    let mut plat: *mut plat_t = ::core::ptr::null_mut::<plat_t>();
+    let mut plat: SpecialRef = SpecialRef::NONE;
     let mut secnum: ::core::ffi::c_int = 0;
     let mut rtn: ::core::ffi::c_int = 0;
-    let mut sec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
+    let mut sec: SectorRef = SectorRef::NONE;
     secnum = -(1 as ::core::ffi::c_int);
     rtn = 0 as ::core::ffi::c_int;
     match type_0 as ::core::ffi::c_uint {
@@ -115,84 +115,84 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
         if !(secnum >= 0 as ::core::ffi::c_int) {
             break;
         }
-        sec = g.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
-        if !(*sec).specialdata.is_none() {
+        sec = SectorRef(secnum as i64);
+        if !sec.get(&g.p_setup).specialdata.is_none() {
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
         plat = P_AddSpecial::<plat_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-        (*plat).type_0 = type_0;
-        (*plat).sector = SectorRef::of(&g.p_setup, sec);
-        (*(*plat).sector.ptr(&g.p_setup)).specialdata = g.p_tick.special_ref(plat as *const ::core::ffi::c_void);
-        (*plat).crush = false_0 as boolean;
-        (*plat).tag = (*line).tag as ::core::ffi::c_int;
+        g.p_tick.plat_mut(plat).type_0 = type_0;
+        g.p_tick.plat_mut(plat).sector = sec;
+        (g.p_tick.plat(plat).sector).get_mut(&mut g.p_setup).specialdata = plat;
+        g.p_tick.plat_mut(plat).crush = false_0 as boolean;
+        g.p_tick.plat_mut(plat).tag = (*line).tag as ::core::ffi::c_int;
         match type_0 as ::core::ffi::c_uint {
             3 => {
-                (*plat).speed = (PLATSPEED / 2 as ::core::ffi::c_int) as fixed_t;
-                (*sec).floorpic = (*(*g.p_setup.sides
-                    .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup))
+                g.p_tick.plat_mut(plat).speed = (PLATSPEED / 2 as ::core::ffi::c_int) as fixed_t;
+                sec.get_mut(&mut g.p_setup).floorpic = ((*(g.p_setup.sides.as_ptr() as *mut side_t)
+                    .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector).get(&g.p_setup)
                     .floorpic;
-                (*plat).high =
-                    P_FindNextHighestFloor(g, sec, (*sec).floorheight as ::core::ffi::c_int);
-                (*plat).wait = 0 as ::core::ffi::c_int;
-                (*plat).status = up;
-                (*sec).special = 0 as ::core::ffi::c_short;
-                S_StartSound(g, SoundOrigin::sector(g, sec),
+                g.p_tick.plat_mut(plat).high =
+                    P_FindNextHighestFloor(g, sec, sec.get(&g.p_setup).floorheight as ::core::ffi::c_int);
+                g.p_tick.plat_mut(plat).wait = 0 as ::core::ffi::c_int;
+                g.p_tick.plat_mut(plat).status = up;
+                sec.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
+                S_StartSound(g, SoundOrigin::sector(sec),
                     sfx_stnmov as ::core::ffi::c_int,
                 );
             }
             2 => {
-                (*plat).speed = (PLATSPEED / 2 as ::core::ffi::c_int) as fixed_t;
-                (*sec).floorpic = (*(*g.p_setup.sides
-                    .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup))
+                g.p_tick.plat_mut(plat).speed = (PLATSPEED / 2 as ::core::ffi::c_int) as fixed_t;
+                sec.get_mut(&mut g.p_setup).floorpic = ((*(g.p_setup.sides.as_ptr() as *mut side_t)
+                    .offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector).get(&g.p_setup)
                     .floorpic;
-                (*plat).high =
-                    ((*sec).floorheight as ::core::ffi::c_int + amount * FRACUNIT) as fixed_t;
-                (*plat).wait = 0 as ::core::ffi::c_int;
-                (*plat).status = up;
-                S_StartSound(g, SoundOrigin::sector(g, sec),
+                g.p_tick.plat_mut(plat).high =
+                    (sec.get(&g.p_setup).floorheight as ::core::ffi::c_int + amount * FRACUNIT) as fixed_t;
+                g.p_tick.plat_mut(plat).wait = 0 as ::core::ffi::c_int;
+                g.p_tick.plat_mut(plat).status = up;
+                S_StartSound(g, SoundOrigin::sector(sec),
                     sfx_stnmov as ::core::ffi::c_int,
                 );
             }
             1 => {
-                (*plat).speed = (PLATSPEED * 4 as ::core::ffi::c_int) as fixed_t;
-                (*plat).low = P_FindLowestFloorSurrounding(g, sec);
-                if (*plat).low > (*sec).floorheight {
-                    (*plat).low = (*sec).floorheight;
+                g.p_tick.plat_mut(plat).speed = (PLATSPEED * 4 as ::core::ffi::c_int) as fixed_t;
+                g.p_tick.plat_mut(plat).low = P_FindLowestFloorSurrounding(g, sec);
+                if g.p_tick.plat(plat).low > sec.get(&g.p_setup).floorheight {
+                    g.p_tick.plat_mut(plat).low = sec.get(&g.p_setup).floorheight;
                 }
-                (*plat).high = (*sec).floorheight;
-                (*plat).wait = TICRATE * PLATWAIT;
-                (*plat).status = down;
-                S_StartSound(g, SoundOrigin::sector(g, sec),
+                g.p_tick.plat_mut(plat).high = sec.get(&g.p_setup).floorheight;
+                g.p_tick.plat_mut(plat).wait = TICRATE * PLATWAIT;
+                g.p_tick.plat_mut(plat).status = down;
+                S_StartSound(g, SoundOrigin::sector(sec),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             }
             4 => {
-                (*plat).speed = (PLATSPEED * 8 as ::core::ffi::c_int) as fixed_t;
-                (*plat).low = P_FindLowestFloorSurrounding(g, sec);
-                if (*plat).low > (*sec).floorheight {
-                    (*plat).low = (*sec).floorheight;
+                g.p_tick.plat_mut(plat).speed = (PLATSPEED * 8 as ::core::ffi::c_int) as fixed_t;
+                g.p_tick.plat_mut(plat).low = P_FindLowestFloorSurrounding(g, sec);
+                if g.p_tick.plat(plat).low > sec.get(&g.p_setup).floorheight {
+                    g.p_tick.plat_mut(plat).low = sec.get(&g.p_setup).floorheight;
                 }
-                (*plat).high = (*sec).floorheight;
-                (*plat).wait = TICRATE * PLATWAIT;
-                (*plat).status = down;
-                S_StartSound(g, SoundOrigin::sector(g, sec),
+                g.p_tick.plat_mut(plat).high = sec.get(&g.p_setup).floorheight;
+                g.p_tick.plat_mut(plat).wait = TICRATE * PLATWAIT;
+                g.p_tick.plat_mut(plat).status = down;
+                S_StartSound(g, SoundOrigin::sector(sec),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             }
             0 => {
-                (*plat).speed = PLATSPEED as fixed_t;
-                (*plat).low = P_FindLowestFloorSurrounding(g, sec);
-                if (*plat).low > (*sec).floorheight {
-                    (*plat).low = (*sec).floorheight;
+                g.p_tick.plat_mut(plat).speed = PLATSPEED as fixed_t;
+                g.p_tick.plat_mut(plat).low = P_FindLowestFloorSurrounding(g, sec);
+                if g.p_tick.plat(plat).low > sec.get(&g.p_setup).floorheight {
+                    g.p_tick.plat_mut(plat).low = sec.get(&g.p_setup).floorheight;
                 }
-                (*plat).high = P_FindHighestFloorSurrounding(g, sec);
-                if (*plat).high < (*sec).floorheight {
-                    (*plat).high = (*sec).floorheight;
+                g.p_tick.plat_mut(plat).high = P_FindHighestFloorSurrounding(g, sec);
+                if g.p_tick.plat(plat).high < sec.get(&g.p_setup).floorheight {
+                    g.p_tick.plat_mut(plat).high = sec.get(&g.p_setup).floorheight;
                 }
-                (*plat).wait = TICRATE * PLATWAIT;
-                (*plat).status = (P_Random(g) & 1 as ::core::ffi::c_int) as plat_e;
-                S_StartSound(g, SoundOrigin::sector(g, sec),
+                g.p_tick.plat_mut(plat).wait = TICRATE * PLATWAIT;
+                g.p_tick.plat_mut(plat).status = (P_Random(g) & 1 as ::core::ffi::c_int) as plat_e;
+                S_StartSound(g, SoundOrigin::sector(sec),
                     sfx_pstart as ::core::ffi::c_int,
                 );
             }
@@ -202,18 +202,17 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
     }
     return rtn;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_ActivateInStasis(g: &mut GameState, mut tag: ::core::ffi::c_int) {
+pub fn P_ActivateInStasis(g: &mut GameState, mut tag: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLATS {
         if !g.p_plats.activeplats[i as usize].is_none()
-            && (*(g.p_tick.special_ptr(g.p_plats.activeplats[i as usize]) as *mut plat_t)).tag == tag
-            && (*(g.p_tick.special_ptr(g.p_plats.activeplats[i as usize]) as *mut plat_t)).status as ::core::ffi::c_uint
+            && g.p_tick.plat(g.p_plats.activeplats[i as usize]).tag == tag
+            && g.p_tick.plat(g.p_plats.activeplats[i as usize]).status as ::core::ffi::c_uint
                 == in_stasis as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            (*(g.p_tick.special_ptr(g.p_plats.activeplats[i as usize]) as *mut plat_t)).status = (*(g.p_tick.special_ptr(g.p_plats.activeplats[i as usize]) as *mut plat_t)).oldstatus;
-            P_SetStasis(g, (g.p_tick.special_ptr(g.p_plats.activeplats[i as usize]) as *mut plat_t) as *const ::core::ffi::c_void, false);
+            g.p_tick.plat_mut(g.p_plats.activeplats[i as usize]).status = g.p_tick.plat(g.p_plats.activeplats[i as usize]).oldstatus;
+            P_SetStasis(g, g.p_plats.activeplats[i as usize], false);
         }
         i += 1;
     }
@@ -224,38 +223,36 @@ pub unsafe extern "C" fn EV_StopPlat(g: &mut GameState, mut line: *mut line_t) {
     j = 0 as ::core::ffi::c_int;
     while j < MAXPLATS {
         if !g.p_plats.activeplats[j as usize].is_none()
-            && (*(g.p_tick.special_ptr(g.p_plats.activeplats[j as usize]) as *mut plat_t)).status as ::core::ffi::c_uint
+            && g.p_tick.plat(g.p_plats.activeplats[j as usize]).status as ::core::ffi::c_uint
                 != in_stasis as ::core::ffi::c_int as ::core::ffi::c_uint
-            && (*(g.p_tick.special_ptr(g.p_plats.activeplats[j as usize]) as *mut plat_t)).tag == (*line).tag as ::core::ffi::c_int
+            && g.p_tick.plat(g.p_plats.activeplats[j as usize]).tag == (*line).tag as ::core::ffi::c_int
         {
-            (*(g.p_tick.special_ptr(g.p_plats.activeplats[j as usize]) as *mut plat_t)).oldstatus = (*(g.p_tick.special_ptr(g.p_plats.activeplats[j as usize]) as *mut plat_t)).status;
-            (*(g.p_tick.special_ptr(g.p_plats.activeplats[j as usize]) as *mut plat_t)).status = in_stasis;
-            P_SetStasis(g, (g.p_tick.special_ptr(g.p_plats.activeplats[j as usize]) as *mut plat_t) as *const ::core::ffi::c_void, true);
+            g.p_tick.plat_mut(g.p_plats.activeplats[j as usize]).oldstatus = g.p_tick.plat(g.p_plats.activeplats[j as usize]).status;
+            g.p_tick.plat_mut(g.p_plats.activeplats[j as usize]).status = in_stasis;
+            P_SetStasis(g, g.p_plats.activeplats[j as usize], true);
         }
         j += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_AddActivePlat(g: &mut GameState, mut plat: *mut plat_t) {
+pub fn P_AddActivePlat(g: &mut GameState, plat: SpecialRef) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLATS {
         if g.p_plats.activeplats[i as usize].is_none() {
-            g.p_plats.activeplats[i as usize] = g.p_tick.special_ref(plat as *const ::core::ffi::c_void);
+            g.p_plats.activeplats[i as usize] = plat;
             return;
         }
         i += 1;
     }
     I_Error(g, &::std::format!("P_AddActivePlat: no more plats!"));
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_RemoveActivePlat(g: &mut GameState, mut plat: *mut plat_t) {
+pub fn P_RemoveActivePlat(g: &mut GameState, plat: SpecialRef) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLATS {
-        if g.p_tick.special_ref(plat as *const ::core::ffi::c_void) == g.p_plats.activeplats[i as usize] {
-            (*(*(g.p_tick.special_ptr(g.p_plats.activeplats[i as usize]) as *mut plat_t)).sector.ptr(&g.p_setup)).specialdata = SpecialRef::NONE;
-            P_RemoveSpecial(g, plat as *const ::core::ffi::c_void);
+        if plat == g.p_plats.activeplats[i as usize] {
+            (g.p_tick.plat(g.p_plats.activeplats[i as usize]).sector).get_mut(&mut g.p_setup).specialdata = SpecialRef::NONE;
+            P_RemoveSpecial(g, plat);
             g.p_plats.activeplats[i as usize] = SpecialRef::NONE;
             return;
         }

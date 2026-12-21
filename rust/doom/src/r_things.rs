@@ -1,3 +1,4 @@
+use crate::types::{LineRef, SectorRef};
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
@@ -8,7 +9,7 @@ use crate::src::r_draw::{Src, src_bytes, CM_NULL};
 use crate::src::r_plane::{CLIP_NULL, CLIP_NEGONE, CLIP_SCREENH, CLIP_BOT, CLIP_TOP};
 use crate::src::w_wad::W_LumpData;
 use crate::src::game::{GameState};
-pub unsafe fn R_InstallSpriteLump(g: &mut GameState, 
+pub fn R_InstallSpriteLump(g: &mut GameState, 
     mut lump: ::core::ffi::c_int,
     mut frame: ::core::ffi::c_uint,
     mut rotation: ::core::ffi::c_uint,
@@ -52,7 +53,7 @@ pub unsafe fn R_InstallSpriteLump(g: &mut GameState,
         (lump - g.r_data.firstspritelump) as ::core::ffi::c_short;
     g.r_things.sprtemp[frame as usize].flip[rotation as usize] = flipped as byte;
 }
-pub unsafe fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
+pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
     let mut i: ::core::ffi::c_int = 0;
     let mut l: ::core::ffi::c_int = 0;
     let mut frame: ::core::ffi::c_int = 0;
@@ -144,7 +145,7 @@ pub unsafe fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
         i += 1;
     }
 }
-pub unsafe fn R_InitSprites(g: &mut GameState, namelist: &[&'static str]) {
+pub fn R_InitSprites(g: &mut GameState, namelist: &[&'static str]) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < SCREENWIDTH {
@@ -343,14 +344,14 @@ pub unsafe fn R_ProjectSprite(g: &mut GameState, mut thing: *mut mobj_t) {
         g.r_things.vissprites[vis].colormap = g.r_things.spritelights[index as usize];
     };
 }
-pub unsafe fn R_AddSprites(g: &mut GameState, mut sec: *mut sector_t) {
+pub unsafe fn R_AddSprites(g: &mut GameState, sec: SectorRef) {
     let mut thing: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     let mut lightnum: ::core::ffi::c_int = 0;
-    if (*sec).validcount == g.r_main.validcount {
+    if sec.get(&g.p_setup).validcount == g.r_main.validcount {
         return;
     }
-    (*sec).validcount = g.r_main.validcount;
-    lightnum = ((*sec).lightlevel as ::core::ffi::c_int >> LIGHTSEGSHIFT) + g.r_main.extralight;
+    sec.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
+    lightnum = (sec.get(&g.p_setup).lightlevel as ::core::ffi::c_int >> LIGHTSEGSHIFT) + g.r_main.extralight;
     if lightnum < 0 as ::core::ffi::c_int {
         g.r_things.spritelights = g.r_main.scalelight[(0 as ::core::ffi::c_int) as usize];
     } else if lightnum >= LIGHTLEVELS {
@@ -358,7 +359,7 @@ pub unsafe fn R_AddSprites(g: &mut GameState, mut sec: *mut sector_t) {
     } else {
         g.r_things.spritelights = g.r_main.scalelight[(lightnum) as usize];
     }
-    thing = (*sec).thinglist.ptr(&g.p_tick);
+    thing = sec.get(&g.p_setup).thinglist.ptr(&g.p_tick);
     while !thing.is_null() {
         R_ProjectSprite(g, thing);
         thing = (*thing).snext.ptr(&g.p_tick) as *mut mobj_t;
@@ -385,14 +386,14 @@ pub unsafe fn R_DrawPSprite(g: &mut GameState, mut psp: *mut pspdef_t) {
         colormap: CM_NULL,
         mobjflags: 0,
     };
-    if (*(*psp).state.ptr(&g.info)).sprite as ::core::ffi::c_uint >= g.r_things.numsprites as ::core::ffi::c_uint {
-        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite number {} ", (*(*psp).state.ptr(&g.info)).sprite as ::core::ffi::c_uint));
+    if (*psp).state.get(&g.info).sprite as ::core::ffi::c_uint >= g.r_things.numsprites as ::core::ffi::c_uint {
+        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite number {} ", (*psp).state.get(&g.info).sprite as ::core::ffi::c_uint));
     }
-    let sprdef = &g.r_things.sprites[(*(*psp).state.ptr(&g.info)).sprite as usize];
-    if (*(*psp).state.ptr(&g.info)).frame & FF_FRAMEMASK >= sprdef.numframes {
-        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite frame {} : {} ", (*(*psp).state.ptr(&g.info)).sprite as ::core::ffi::c_uint, (*(*psp).state.ptr(&g.info)).frame));
+    let sprdef = &g.r_things.sprites[(*psp).state.get(&g.info).sprite as usize];
+    if (*psp).state.get(&g.info).frame & FF_FRAMEMASK >= sprdef.numframes {
+        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite frame {} : {} ", (*psp).state.get(&g.info).sprite as ::core::ffi::c_uint, (*psp).state.get(&g.info).frame));
     }
-    let sprframe = sprdef.spriteframes[((*(*psp).state.ptr(&g.info)).frame & FF_FRAMEMASK) as usize];
+    let sprframe = sprdef.spriteframes[((*psp).state.get(&g.info).frame & FF_FRAMEMASK) as usize];
     lump = sprframe.lump[0] as ::core::ffi::c_int;
     flip = sprframe.flip[0] as boolean;
     tx = ((*psp).sx as ::core::ffi::c_int - 160 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
@@ -443,7 +444,7 @@ pub unsafe fn R_DrawPSprite(g: &mut GameState, mut psp: *mut pspdef_t) {
         vis.colormap = CM_NULL;
     } else if g.r_main.fixedcolormap != CM_NULL {
         vis.colormap = g.r_main.fixedcolormap;
-    } else if (*(*psp).state.ptr(&g.info)).frame & FF_FULLBRIGHT != 0 {
+    } else if (*psp).state.get(&g.info).frame & FF_FULLBRIGHT != 0 {
         vis.colormap = 0;
     } else {
         vis.colormap = g.r_things.spritelights[(MAXLIGHTSCALE - 1 as ::core::ffi::c_int) as usize];
@@ -454,7 +455,7 @@ pub unsafe fn R_DrawPlayerSprites(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut lightnum: ::core::ffi::c_int = 0;
     let mut psp: *mut pspdef_t = ::core::ptr::null_mut::<pspdef_t>();
-    lightnum = ((*(*(*(*g.r_main.viewplayer).mo.ptr(&g.p_tick)).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).lightlevel as ::core::ffi::c_int
+    lightnum = (((*(*(*g.r_main.viewplayer).mo.ptr(&g.p_tick)).subsector.ptr(&g.p_setup)).sector).get(&g.p_setup).lightlevel as ::core::ffi::c_int
         >> LIGHTSEGSHIFT)
         + g.r_main.extralight;
     if lightnum < 0 as ::core::ffi::c_int {
@@ -469,7 +470,7 @@ pub unsafe fn R_DrawPlayerSprites(g: &mut GameState) {
     i = 0 as ::core::ffi::c_int;
     psp = &raw mut (*g.r_main.viewplayer).psprites as *mut pspdef_t;
     while i < NUMPSPRITES as ::core::ffi::c_int {
-        if !(*psp).state.ptr(&g.info).is_null() {
+        if !(*psp).state.is_none() {
             R_DrawPSprite(g, psp);
         }
         i += 1;

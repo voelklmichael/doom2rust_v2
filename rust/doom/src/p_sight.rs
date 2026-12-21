@@ -1,3 +1,6 @@
+use crate::types::SegRef;
+use crate::types::{VertexRef, SideRef, SubsectorRef};
+use crate::types::LineRef;
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
@@ -62,14 +65,14 @@ pub unsafe extern "C" fn P_InterceptVector2(
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ffi::c_int) -> boolean {
-    let mut seg: *mut seg_t = ::core::ptr::null_mut::<seg_t>();
-    let mut line: *mut line_t = ::core::ptr::null_mut::<line_t>();
+    let mut seg: SegRef = SegRef::NONE;
+    let mut line: LineRef = LineRef::NONE;
     let mut s1: ::core::ffi::c_int = 0;
     let mut s2: ::core::ffi::c_int = 0;
     let mut count: ::core::ffi::c_int = 0;
-    let mut sub: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
-    let mut front: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
-    let mut back: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
+    let mut sub: SubsectorRef = SubsectorRef::NONE;
+    let mut front: SectorRef = SectorRef::NONE;
+    let mut back: SectorRef = SectorRef::NONE;
     let mut opentop: fixed_t = 0;
     let mut openbottom: fixed_t = 0;
     let mut divl: divline_t = divline_t {
@@ -78,65 +81,65 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
         dx: 0,
         dy: 0,
     };
-    let mut v1: *mut vertex_t = ::core::ptr::null_mut::<vertex_t>();
-    let mut v2: *mut vertex_t = ::core::ptr::null_mut::<vertex_t>();
+    let mut v1: VertexRef = VertexRef::NONE;
+    let mut v2: VertexRef = VertexRef::NONE;
     let mut frac: fixed_t = 0;
     let mut slope: fixed_t = 0;
     if num >= g.p_setup.numsubsectors {
         { let __a0 = &::std::format!("P_CrossSubsector: ss {} with numss = {}", num, g.p_setup.numsubsectors); I_Error(g, __a0); };
     }
-    sub = g.p_setup.subsectors.offset(num as isize) as *mut subsector_t;
-    count = (*sub).numlines as ::core::ffi::c_int;
-    seg = g.p_setup.segs.offset((*sub).firstline as isize) as *mut seg_t;
+    sub = SubsectorRef(num as i64);
+    count = sub.get(&g.p_setup).numlines as ::core::ffi::c_int;
+    seg = SegRef(((sub.get(&g.p_setup).firstline) as usize) as i64);
     while count != 0 {
-        line = (*seg).linedef.ptr(&g.p_setup);
-        if !((*line).validcount == g.r_main.validcount) {
-            (*line).validcount = g.r_main.validcount;
-            v1 = (*line).v1.ptr(&g.p_setup);
-            v2 = (*line).v2.ptr(&g.p_setup);
-            s1 = P_DivlineSide((*v1).x, (*v1).y, &raw mut g.p_sight.strace);
-            s2 = P_DivlineSide((*v2).x, (*v2).y, &raw mut g.p_sight.strace);
+        line = seg.get(&g.p_setup).linedef;
+        if !(line.get(&g.p_setup).validcount == g.r_main.validcount) {
+            line.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
+            v1 = line.get(&g.p_setup).v1;
+            v2 = line.get(&g.p_setup).v2;
+            s1 = P_DivlineSide(v1.get(&g.p_setup).x, v1.get(&g.p_setup).y, &raw mut g.p_sight.strace);
+            s2 = P_DivlineSide(v2.get(&g.p_setup).x, v2.get(&g.p_setup).y, &raw mut g.p_sight.strace);
             if !(s1 == s2) {
-                divl.x = (*v1).x;
-                divl.y = (*v1).y;
-                divl.dx = (*v2).x - (*v1).x;
-                divl.dy = (*v2).y - (*v1).y;
+                divl.x = v1.get(&g.p_setup).x;
+                divl.y = v1.get(&g.p_setup).y;
+                divl.dx = v2.get(&g.p_setup).x - v1.get(&g.p_setup).x;
+                divl.dy = v2.get(&g.p_setup).y - v1.get(&g.p_setup).y;
                 s1 = P_DivlineSide(g.p_sight.strace.x, g.p_sight.strace.y, &raw mut divl);
                 s2 = P_DivlineSide(g.p_sight.t2x, g.p_sight.t2y, &raw mut divl);
                 if !(s1 == s2) {
-                    if (*line).backsector.ptr(&g.p_setup).is_null() {
+                    if line.get(&g.p_setup).backsector.is_none() {
                         return false_0 as boolean;
                     }
-                    if (*line).flags as ::core::ffi::c_int & ML_TWOSIDED == 0 {
+                    if line.get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED == 0 {
                         return false_0 as boolean;
                     }
-                    front = (*seg).frontsector.ptr(&g.p_setup);
-                    back = (*seg).backsector.ptr(&g.p_setup);
-                    if !((*front).floorheight == (*back).floorheight
-                        && (*front).ceilingheight == (*back).ceilingheight)
+                    front = seg.get(&g.p_setup).frontsector;
+                    back = seg.get(&g.p_setup).backsector;
+                    if !(front.get(&g.p_setup).floorheight == back.get(&g.p_setup).floorheight
+                        && front.get(&g.p_setup).ceilingheight == back.get(&g.p_setup).ceilingheight)
                     {
-                        if (*front).ceilingheight < (*back).ceilingheight {
-                            opentop = (*front).ceilingheight;
+                        if front.get(&g.p_setup).ceilingheight < back.get(&g.p_setup).ceilingheight {
+                            g.p_maputl.opentop = front.get(&g.p_setup).ceilingheight;
                         } else {
-                            opentop = (*back).ceilingheight;
+                            g.p_maputl.opentop = back.get(&g.p_setup).ceilingheight;
                         }
-                        if (*front).floorheight > (*back).floorheight {
-                            openbottom = (*front).floorheight;
+                        if front.get(&g.p_setup).floorheight > back.get(&g.p_setup).floorheight {
+                            g.p_maputl.openbottom = front.get(&g.p_setup).floorheight;
                         } else {
-                            openbottom = (*back).floorheight;
+                            g.p_maputl.openbottom = back.get(&g.p_setup).floorheight;
                         }
-                        if openbottom >= opentop {
+                        if g.p_maputl.openbottom >= g.p_maputl.opentop {
                             return false_0 as boolean;
                         }
                         frac = P_InterceptVector2(&raw mut g.p_sight.strace, &raw mut divl);
-                        if (*front).floorheight != (*back).floorheight {
-                            slope = FixedDiv(openbottom - g.p_sight.sightzstart, frac);
+                        if front.get(&g.p_setup).floorheight != back.get(&g.p_setup).floorheight {
+                            slope = FixedDiv(g.p_maputl.openbottom - g.p_sight.sightzstart, frac);
                             if slope > g.p_sight.bottomslope {
                                 g.p_sight.bottomslope = slope;
                             }
                         }
-                        if (*front).ceilingheight != (*back).ceilingheight {
-                            slope = FixedDiv(opentop - g.p_sight.sightzstart, frac);
+                        if front.get(&g.p_setup).ceilingheight != back.get(&g.p_setup).ceilingheight {
+                            slope = FixedDiv(g.p_maputl.opentop - g.p_sight.sightzstart, frac);
                             if slope < g.p_sight.topslope {
                                 g.p_sight.topslope = slope;
                             }
@@ -148,7 +151,7 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
                 }
             }
         }
-        seg = seg.offset(1);
+        seg = SegRef(seg.0 + 1);
         count -= 1;
     }
     return true_0 as boolean;
@@ -164,7 +167,7 @@ pub unsafe extern "C" fn P_CrossBSPNode(g: &mut GameState, mut bspnum: ::core::f
             return P_CrossSubsector(g, bspnum & !NF_SUBSECTOR);
         }
     }
-    bsp = g.p_setup.nodes.offset(bspnum as isize) as *mut node_t;
+    bsp = (g.p_setup.nodes.as_ptr() as *mut node_t).offset(((bspnum) as usize) as isize);
     side = P_DivlineSide(g.p_sight.strace.x, g.p_sight.strace.y, bsp as *mut divline_t);
     if side == 2 as ::core::ffi::c_int {
         side = 0 as ::core::ffi::c_int;
@@ -181,17 +184,15 @@ pub unsafe extern "C" fn P_CrossBSPNode(g: &mut GameState, mut bspnum: ::core::f
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> boolean {
-    let mut t1 = t1.ptr(&g.p_tick);
-    let mut t2 = t2.ptr(&g.p_tick);
     let mut s1: ::core::ffi::c_int = 0;
     let mut s2: ::core::ffi::c_int = 0;
     let mut pnum: ::core::ffi::c_int = 0;
     let mut bytenum: ::core::ffi::c_int = 0;
     let mut bitnum: ::core::ffi::c_int = 0;
     s1 =
-        (*(*t1).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
+        (g.p_tick.mobj(t1).subsector).get(&g.p_setup).sector.ptr(&g.p_setup).offset_from((g.p_setup.sectors.as_ptr() as *mut sector_t)) as ::core::ffi::c_long as ::core::ffi::c_int;
     s2 =
-        (*(*t2).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
+        (g.p_tick.mobj(t2).subsector).get(&g.p_setup).sector.ptr(&g.p_setup).offset_from((g.p_setup.sectors.as_ptr() as *mut sector_t)) as ::core::ffi::c_long as ::core::ffi::c_int;
     pnum = s1 * g.p_setup.numsectors + s2;
     bytenum = pnum >> 3 as ::core::ffi::c_int;
     bitnum = (1 as ::core::ffi::c_int) << (pnum & 7 as ::core::ffi::c_int);
@@ -201,15 +202,15 @@ pub unsafe extern "C" fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRe
     }
     g.p_sight.sightcounts[1 as ::core::ffi::c_int as usize] += 1;
     g.r_main.validcount += 1;
-    g.p_sight.sightzstart = (*t1).z + (*t1).height - ((*t1).height >> 2 as ::core::ffi::c_int);
-    g.p_sight.topslope = (*t2).z + (*t2).height - g.p_sight.sightzstart;
-    g.p_sight.bottomslope = (*t2).z - g.p_sight.sightzstart;
-    g.p_sight.strace.x = (*t1).x;
-    g.p_sight.strace.y = (*t1).y;
-    g.p_sight.t2x = (*t2).x;
-    g.p_sight.t2y = (*t2).y;
-    g.p_sight.strace.dx = (*t2).x - (*t1).x;
-    g.p_sight.strace.dy = (*t2).y - (*t1).y;
+    g.p_sight.sightzstart = g.p_tick.mobj(t1).z + g.p_tick.mobj(t1).height - (g.p_tick.mobj(t1).height >> 2 as ::core::ffi::c_int);
+    g.p_sight.topslope = g.p_tick.mobj(t2).z + g.p_tick.mobj(t2).height - g.p_sight.sightzstart;
+    g.p_sight.bottomslope = g.p_tick.mobj(t2).z - g.p_sight.sightzstart;
+    g.p_sight.strace.x = g.p_tick.mobj(t1).x;
+    g.p_sight.strace.y = g.p_tick.mobj(t1).y;
+    g.p_sight.t2x = g.p_tick.mobj(t2).x;
+    g.p_sight.t2y = g.p_tick.mobj(t2).y;
+    g.p_sight.strace.dx = g.p_tick.mobj(t2).x - g.p_tick.mobj(t1).x;
+    g.p_sight.strace.dy = g.p_tick.mobj(t2).y - g.p_tick.mobj(t1).y;
     return { let __a0 = g.p_setup.numnodes - 1 as ::core::ffi::c_int; P_CrossBSPNode(g, __a0) };
 }
 
