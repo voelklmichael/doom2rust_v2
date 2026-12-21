@@ -158,7 +158,7 @@ pub unsafe fn R_AddLine(g: &mut GameState, mut line: *mut seg_t) {
     if x1 == x2 {
         return;
     }
-    g.r_bsp.backsector = (*line).backsector;
+    g.r_bsp.backsector = (*line).backsector.ptr(&g.p_setup);
     if !g.r_bsp.backsector.is_null() {
         if !((*g.r_bsp.backsector).ceilingheight <= (*g.r_bsp.frontsector).floorheight
             || (*g.r_bsp.backsector).floorheight >= (*g.r_bsp.frontsector).ceilingheight)

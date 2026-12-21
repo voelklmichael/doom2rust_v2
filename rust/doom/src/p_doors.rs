@@ -199,7 +199,7 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
         (*door).speed = (FRACUNIT * 2 as ::core::ffi::c_int) as fixed_t;
         match type_0 as ::core::ffi::c_uint {
             7 => {
-                (*door).topheight = P_FindLowestCeilingSurrounding(sec);
+                (*door).topheight = P_FindLowestCeilingSurrounding(g, sec);
                 (*door).topheight -= 4 as ::core::ffi::c_int * FRACUNIT;
                 (*door).direction = -(1 as ::core::ffi::c_int);
                 (*door).speed =
@@ -209,7 +209,7 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
                 );
             }
             2 => {
-                (*door).topheight = P_FindLowestCeilingSurrounding(sec);
+                (*door).topheight = P_FindLowestCeilingSurrounding(g, sec);
                 (*door).topheight -= 4 as ::core::ffi::c_int * FRACUNIT;
                 (*door).direction = -(1 as ::core::ffi::c_int);
                 S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
@@ -225,7 +225,7 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
             }
             5 | 6 => {
                 (*door).direction = 1 as ::core::ffi::c_int;
-                (*door).topheight = P_FindLowestCeilingSurrounding(sec);
+                (*door).topheight = P_FindLowestCeilingSurrounding(g, sec);
                 (*door).topheight -= 4 as ::core::ffi::c_int * FRACUNIT;
                 (*door).speed =
                     (FRACUNIT * 2 as ::core::ffi::c_int * 4 as ::core::ffi::c_int) as fixed_t;
@@ -237,7 +237,7 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
             }
             0 | 3 => {
                 (*door).direction = 1 as ::core::ffi::c_int;
-                (*door).topheight = P_FindLowestCeilingSurrounding(sec);
+                (*door).topheight = P_FindLowestCeilingSurrounding(g, sec);
                 (*door).topheight -= 4 as ::core::ffi::c_int * FRACUNIT;
                 if (*door).topheight != (*sec).ceilingheight {
                     S_StartSound(g, SoundOrigin::sector(g, (*door).sector),
@@ -385,7 +385,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
         }
         _ => {}
     }
-    (*door).topheight = P_FindLowestCeilingSurrounding(sec);
+    (*door).topheight = P_FindLowestCeilingSurrounding(g, sec);
     (*door).topheight -= 4 as ::core::ffi::c_int * FRACUNIT;
 }
 #[no_mangle]
@@ -413,7 +413,7 @@ pub unsafe extern "C" fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState,
     (*door).direction = 2 as ::core::ffi::c_int;
     (*door).type_0 = vld_raiseIn5Mins;
     (*door).speed = (FRACUNIT * 2 as ::core::ffi::c_int) as fixed_t;
-    (*door).topheight = P_FindLowestCeilingSurrounding(sec);
+    (*door).topheight = P_FindLowestCeilingSurrounding(g, sec);
     (*door).topheight -= 4 as ::core::ffi::c_int * FRACUNIT;
     (*door).topwait = VDOORWAIT;
     (*door).topcountdown = 5 as ::core::ffi::c_int * 60 as ::core::ffi::c_int * TICRATE;

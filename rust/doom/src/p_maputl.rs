@@ -184,7 +184,7 @@ pub static mut openrange: fixed_t = 0;
 #[no_mangle]
 pub static mut lowfloor: fixed_t = 0;
 #[no_mangle]
-pub unsafe extern "C" fn P_LineOpening(mut linedef: *mut line_t) {
+pub unsafe extern "C" fn P_LineOpening(g: &mut GameState, mut linedef: *mut line_t) {
     let mut front: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut back: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     if (*linedef).sidenum[1 as ::core::ffi::c_int as usize] as ::core::ffi::c_int
@@ -193,8 +193,8 @@ pub unsafe extern "C" fn P_LineOpening(mut linedef: *mut line_t) {
         openrange = 0 as ::core::ffi::c_int as fixed_t;
         return;
     }
-    front = (*linedef).frontsector;
-    back = (*linedef).backsector;
+    front = (*linedef).frontsector.ptr(&g.p_setup);
+    back = (*linedef).backsector.ptr(&g.p_setup);
     if (*front).ceilingheight < (*back).ceilingheight {
         opentop = (*front).ceilingheight;
     } else {
@@ -368,7 +368,7 @@ pub unsafe extern "C" fn PIT_AddLineIntercepts(g: &mut GameState, mut ld: *mut l
     if frac < 0 as ::core::ffi::c_int {
         return true_0 as boolean;
     }
-    if g.p_maputl.earlyout != 0 && frac < FRACUNIT && (*ld).backsector.is_null() {
+    if g.p_maputl.earlyout != 0 && frac < FRACUNIT && (*ld).backsector.ptr(&g.p_setup).is_null() {
         return false_0 as boolean;
     }
     (*g.p_maputl.intercept_p).frac = frac;

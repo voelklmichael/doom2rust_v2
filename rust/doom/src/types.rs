@@ -71,6 +71,7 @@ pub struct thinker_s {
 }
 pub type thinker_t = thinker_s;
 pub use crate::src::p_tick::{MobjRef, SpecialRef};
+pub use crate::src::p_setup::SectorRef;
 #[derive(Copy, Clone)]
 #[repr(C, packed)]
 pub struct mapthing_t {
@@ -1471,8 +1472,8 @@ pub struct line_s {
     pub sidenum: [::core::ffi::c_short; 2],
     pub bbox: [fixed_t; 4],
     pub slopetype: slopetype_t,
-    pub frontsector: *mut sector_t,
-    pub backsector: *mut sector_t,
+    pub frontsector: crate::src::p_setup::SectorRef,
+    pub backsector: crate::src::p_setup::SectorRef,
     pub validcount: ::core::ffi::c_int,
     pub specialdata: SpecialRef,
 }
@@ -2752,8 +2753,8 @@ pub struct seg_t {
     pub angle: angle_t,
     pub sidedef: *mut side_t,
     pub linedef: *mut line_t,
-    pub frontsector: *mut sector_t,
-    pub backsector: *mut sector_t,
+    pub frontsector: crate::src::p_setup::SectorRef,
+    pub backsector: crate::src::p_setup::SectorRef,
 }
 #[derive(Copy, Clone)]
 #[repr(C)]

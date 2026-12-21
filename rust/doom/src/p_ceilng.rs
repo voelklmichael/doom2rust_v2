@@ -177,7 +177,7 @@ pub unsafe extern "C" fn EV_DoCeiling(g: &mut GameState,
                 current_block_26 = 15397886692596416018;
             }
             1 => {
-                (*ceiling).topheight = P_FindHighestCeilingSurrounding(sec);
+                (*ceiling).topheight = P_FindHighestCeilingSurrounding(g, sec);
                 (*ceiling).direction = 1 as ::core::ffi::c_int;
                 (*ceiling).speed = CEILSPEED as fixed_t;
                 current_block_26 = 7056779235015430508;

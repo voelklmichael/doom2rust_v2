@@ -120,7 +120,7 @@ pub unsafe extern "C" fn PIT_CheckLine(g: &mut GameState, mut ld: *mut line_t) -
     if P_BoxOnLineSide(&raw mut g.p_map.tmbbox as *mut fixed_t, ld) != -(1 as ::core::ffi::c_int) {
         return true_0 as boolean;
     }
-    if (*ld).backsector.is_null() {
+    if (*ld).backsector.ptr(&g.p_setup).is_null() {
         return false_0 as boolean;
     }
     if (*g.p_map.tmthing.ptr(&g.p_tick)).flags & MF_MISSILE as ::core::ffi::c_int == 0 {
@@ -132,7 +132,7 @@ pub unsafe extern "C" fn PIT_CheckLine(g: &mut GameState, mut ld: *mut line_t) -
             return false_0 as boolean;
         }
     }
-    P_LineOpening(ld);
+    P_LineOpening(g, ld);
     if opentop < g.p_map.tmceilingz {
         g.p_map.tmceilingz = opentop;
         g.p_map.ceilingline = ld;
@@ -456,7 +456,7 @@ pub unsafe extern "C" fn PTR_SlideTraverse(g: &mut GameState, mut in_0: *mut int
             return true_0 as boolean;
         }
     } else {
-        P_LineOpening(li);
+        P_LineOpening(g, li);
         if !(openrange < (*g.p_map.slidemo).height) {
             if !(opentop - (*g.p_map.slidemo).z < (*g.p_map.slidemo).height) {
                 if !(openbottom - (*g.p_map.slidemo).z > 24 as ::core::ffi::c_int * FRACUNIT) {
@@ -576,21 +576,21 @@ pub unsafe extern "C" fn PTR_AimTraverse(g: &mut GameState, mut in_0: *mut inter
         if (*li).flags as ::core::ffi::c_int & ML_TWOSIDED == 0 {
             return false_0 as boolean;
         }
-        P_LineOpening(li);
+        P_LineOpening(g, li);
         if openbottom >= opentop {
             return false_0 as boolean;
         }
         dist = FixedMul(g.p_map.attackrange, (*in_0).frac);
-        if (*li).backsector.is_null()
-            || (*(*li).frontsector).floorheight != (*(*li).backsector).floorheight
+        if (*li).backsector.ptr(&g.p_setup).is_null()
+            || (*(*li).frontsector.ptr(&g.p_setup)).floorheight != (*(*li).backsector.ptr(&g.p_setup)).floorheight
         {
             slope = FixedDiv(openbottom - g.p_map.shootz, dist);
             if slope > g.p_sight.bottomslope {
                 g.p_sight.bottomslope = slope;
             }
         }
-        if (*li).backsector.is_null()
-            || (*(*li).frontsector).ceilingheight != (*(*li).backsector).ceilingheight
+        if (*li).backsector.ptr(&g.p_setup).is_null()
+            || (*(*li).frontsector.ptr(&g.p_setup)).ceilingheight != (*(*li).backsector.ptr(&g.p_setup)).ceilingheight
         {
             slope = FixedDiv(opentop - g.p_map.shootz, dist);
             if slope < g.p_sight.topslope {
@@ -648,9 +648,9 @@ pub unsafe extern "C" fn PTR_ShootTraverse(g: &mut GameState, mut in_0: *mut int
             P_ShootSpecialLine(g.alias(), g.p_map.shootthing.ptr(&g.p_tick), li);
         }
         if !((*li).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
-            P_LineOpening(li);
+            P_LineOpening(g, li);
             dist = FixedMul(g.p_map.attackrange, (*in_0).frac);
-            if (*li).backsector.is_null() {
+            if (*li).backsector.ptr(&g.p_setup).is_null() {
                 slope = FixedDiv(openbottom - g.p_map.shootz, dist);
                 if slope > g.p_map.aimslope {
                     current_block = 12397509846962117245;
@@ -663,7 +663,7 @@ pub unsafe extern "C" fn PTR_ShootTraverse(g: &mut GameState, mut in_0: *mut int
                     }
                 }
             } else {
-                if (*(*li).frontsector).floorheight != (*(*li).backsector).floorheight {
+                if (*(*li).frontsector.ptr(&g.p_setup)).floorheight != (*(*li).backsector.ptr(&g.p_setup)).floorheight {
                     slope = FixedDiv(openbottom - g.p_map.shootz, dist);
                     if slope > g.p_map.aimslope {
                         current_block = 12397509846962117245;
@@ -676,7 +676,7 @@ pub unsafe extern "C" fn PTR_ShootTraverse(g: &mut GameState, mut in_0: *mut int
                 match current_block {
                     12397509846962117245 => {}
                     _ => {
-                        if (*(*li).frontsector).ceilingheight != (*(*li).backsector).ceilingheight {
+                        if (*(*li).frontsector.ptr(&g.p_setup)).ceilingheight != (*(*li).backsector.ptr(&g.p_setup)).ceilingheight {
                             slope = FixedDiv(opentop - g.p_map.shootz, dist);
                             if slope < g.p_map.aimslope {
                                 current_block = 12397509846962117245;
@@ -698,12 +698,12 @@ pub unsafe extern "C" fn PTR_ShootTraverse(g: &mut GameState, mut in_0: *mut int
         x = g.p_maputl.trace.x + FixedMul(g.p_maputl.trace.dx, frac);
         y = g.p_maputl.trace.y + FixedMul(g.p_maputl.trace.dy, frac);
         z = g.p_map.shootz + FixedMul(g.p_map.aimslope, FixedMul(frac, g.p_map.attackrange));
-        if (*(*li).frontsector).ceilingpic as ::core::ffi::c_int == g.r_sky.skyflatnum {
-            if z > (*(*li).frontsector).ceilingheight {
+        if (*(*li).frontsector.ptr(&g.p_setup)).ceilingpic as ::core::ffi::c_int == g.r_sky.skyflatnum {
+            if z > (*(*li).frontsector.ptr(&g.p_setup)).ceilingheight {
                 return false_0 as boolean;
             }
-            if !(*li).backsector.is_null()
-                && (*(*li).backsector).ceilingpic as ::core::ffi::c_int == g.r_sky.skyflatnum
+            if !(*li).backsector.ptr(&g.p_setup).is_null()
+                && (*(*li).backsector.ptr(&g.p_setup)).ceilingpic as ::core::ffi::c_int == g.r_sky.skyflatnum
             {
                 return false_0 as boolean;
             }
@@ -810,7 +810,7 @@ pub unsafe extern "C" fn P_LineAttack(g: &mut GameState,
 pub unsafe extern "C" fn PTR_UseTraverse(g: &mut GameState, mut in_0: *mut intercept_t) -> boolean {
     let mut side: ::core::ffi::c_int = 0;
     if (*(*in_0).d.line).special == 0 {
-        P_LineOpening((*in_0).d.line);
+        P_LineOpening(g, (*in_0).d.line);
         if openrange <= 0 as ::core::ffi::c_int {
             S_StartSound(g.alias(), SoundOrigin::mobj(g.p_map.usething.ptr(&g.p_tick)),
                 sfx_noway as ::core::ffi::c_int,

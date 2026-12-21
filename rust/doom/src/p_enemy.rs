@@ -38,7 +38,7 @@ pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState,
     while i < (*sec).linecount {
         check = *(*sec).lines.offset(i as isize) as *mut line_t;
         if !((*check).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
-            P_LineOpening(check);
+            P_LineOpening(g, check);
             if !(openrange <= 0 as ::core::ffi::c_int) {
                 if (*g.p_setup.sides.offset((*check).sidenum[0 as ::core::ffi::c_int as usize] as isize))
                     .sector
@@ -403,8 +403,8 @@ pub unsafe extern "C" fn A_KeenDie(g: &mut GameState, mo: MobjRef) {
         sidenum: [0; 2],
         bbox: [0; 4],
         slopetype: ST_HORIZONTAL,
-        frontsector: ::core::ptr::null_mut::<sector_t>(),
-        backsector: ::core::ptr::null_mut::<sector_t>(),
+        frontsector: SectorRef::NONE,
+        backsector: SectorRef::NONE,
         validcount: 0,
         specialdata: SpecialRef::NONE,
     };
@@ -1364,8 +1364,8 @@ pub unsafe extern "C" fn A_BossDeath(g: &mut GameState, mo: MobjRef) {
         sidenum: [0; 2],
         bbox: [0; 4],
         slopetype: ST_HORIZONTAL,
-        frontsector: ::core::ptr::null_mut::<sector_t>(),
-        backsector: ::core::ptr::null_mut::<sector_t>(),
+        frontsector: SectorRef::NONE,
+        backsector: SectorRef::NONE,
         validcount: 0,
         specialdata: SpecialRef::NONE,
     };
