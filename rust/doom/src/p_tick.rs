@@ -305,6 +305,7 @@ impl PTickState {
     }
     /// Handle of the special `p` points to (none if it is not in the list).
     pub fn special_ref(&self, p: *const ::core::ffi::c_void) -> SpecialRef {
+        if p.is_null() { return SpecialRef::NONE; }
         self.thinkers.iter().rev().find(|s| s.kind.special_addr() == p).map_or(SpecialRef::NONE, |s| SpecialRef(s.serial))
     }
     /// The special `r` refers to (as its data address), or null.
