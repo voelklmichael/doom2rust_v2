@@ -49,16 +49,16 @@ pub unsafe extern "C" fn P_PointOnLineSide(ps: &PSetupState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_BoxOnLineSide(ps: &PSetupState,
-    mut tmbox: *mut fixed_t,
+    tmbox: &[fixed_t; 4],
     ld: LineRef,
 ) -> ::core::ffi::c_int {
     let mut p1: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     let mut p2: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     match ld.get(ps).slopetype as ::core::ffi::c_uint {
         0 => {
-            p1 = (*tmbox.offset(BOXTOP as ::core::ffi::c_int as isize) > (*ld.get(ps).v1.ptr(&(*ps))).y)
+            p1 = (tmbox[BOXTOP as usize] > (*ld.get(ps).v1.ptr(&(*ps))).y)
                 as ::core::ffi::c_int;
-            p2 = (*tmbox.offset(BOXBOTTOM as ::core::ffi::c_int as isize) > (*ld.get(ps).v1.ptr(&(*ps))).y)
+            p2 = (tmbox[BOXBOTTOM as usize] > (*ld.get(ps).v1.ptr(&(*ps))).y)
                 as ::core::ffi::c_int;
             if ld.get(ps).dx < 0 as ::core::ffi::c_int {
                 p1 ^= 1 as ::core::ffi::c_int;
@@ -66,9 +66,9 @@ pub unsafe extern "C" fn P_BoxOnLineSide(ps: &PSetupState,
             }
         }
         1 => {
-            p1 = (*tmbox.offset(BOXRIGHT as ::core::ffi::c_int as isize) < (*ld.get(ps).v1.ptr(&(*ps))).x)
+            p1 = (tmbox[BOXRIGHT as usize] < (*ld.get(ps).v1.ptr(&(*ps))).x)
                 as ::core::ffi::c_int;
-            p2 = (*tmbox.offset(BOXLEFT as ::core::ffi::c_int as isize) < (*ld.get(ps).v1.ptr(&(*ps))).x)
+            p2 = (tmbox[BOXLEFT as usize] < (*ld.get(ps).v1.ptr(&(*ps))).x)
                 as ::core::ffi::c_int;
             if ld.get(ps).dy < 0 as ::core::ffi::c_int {
                 p1 ^= 1 as ::core::ffi::c_int;
@@ -76,12 +76,12 @@ pub unsafe extern "C" fn P_BoxOnLineSide(ps: &PSetupState,
             }
         }
         2 => {
-            p1 = { P_PointOnLineSide(&(*ps), *tmbox.offset(BOXLEFT as ::core::ffi::c_int as isize), *tmbox.offset(BOXTOP as ::core::ffi::c_int as isize), ld) };
-            p2 = { P_PointOnLineSide(&(*ps), *tmbox.offset(BOXRIGHT as ::core::ffi::c_int as isize), *tmbox.offset(BOXBOTTOM as ::core::ffi::c_int as isize), ld) };
+            p1 = { P_PointOnLineSide(&(*ps), tmbox[BOXLEFT as usize], tmbox[BOXTOP as usize], ld) };
+            p2 = { P_PointOnLineSide(&(*ps), tmbox[BOXRIGHT as usize], tmbox[BOXBOTTOM as usize], ld) };
         }
         3 => {
-            p1 = { P_PointOnLineSide(&(*ps), *tmbox.offset(BOXRIGHT as ::core::ffi::c_int as isize), *tmbox.offset(BOXTOP as ::core::ffi::c_int as isize), ld) };
-            p2 = { P_PointOnLineSide(&(*ps), *tmbox.offset(BOXLEFT as ::core::ffi::c_int as isize), *tmbox.offset(BOXBOTTOM as ::core::ffi::c_int as isize), ld) };
+            p1 = { P_PointOnLineSide(&(*ps), tmbox[BOXRIGHT as usize], tmbox[BOXTOP as usize], ld) };
+            p2 = { P_PointOnLineSide(&(*ps), tmbox[BOXLEFT as usize], tmbox[BOXBOTTOM as usize], ld) };
         }
         _ => {}
     }
@@ -94,70 +94,67 @@ pub unsafe extern "C" fn P_BoxOnLineSide(ps: &PSetupState,
 pub unsafe extern "C" fn P_PointOnDivlineSide(
     mut x: fixed_t,
     mut y: fixed_t,
-    mut line: *mut divline_t,
+    line: divline_t,
 ) -> ::core::ffi::c_int {
     let mut dx: fixed_t = 0;
     let mut dy: fixed_t = 0;
     let mut left: fixed_t = 0;
     let mut right: fixed_t = 0;
-    if (*line).dx == 0 {
-        if x <= (*line).x {
-            return ((*line).dy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+    if line.dx == 0 {
+        if x <= line.x {
+            return (line.dy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
         }
-        return ((*line).dy < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+        return (line.dy < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
     }
-    if (*line).dy == 0 {
-        if y <= (*line).y {
-            return ((*line).dx < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+    if line.dy == 0 {
+        if y <= line.y {
+            return (line.dx < 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
         }
-        return ((*line).dx > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+        return (line.dx > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
     }
-    dx = x - (*line).x;
-    dy = y - (*line).y;
-    if ((*line).dy ^ (*line).dx ^ dx ^ dy) as ::core::ffi::c_uint
+    dx = x - line.x;
+    dy = y - line.y;
+    if (line.dy ^ line.dx ^ dx ^ dy) as ::core::ffi::c_uint
         & 0x80000000 as ::core::ffi::c_uint
         != 0
     {
-        if ((*line).dy ^ dx) as ::core::ffi::c_uint & 0x80000000 as ::core::ffi::c_uint != 0 {
+        if (line.dy ^ dx) as ::core::ffi::c_uint & 0x80000000 as ::core::ffi::c_uint != 0 {
             return 1 as ::core::ffi::c_int;
         }
         return 0 as ::core::ffi::c_int;
     }
     left = FixedMul(
-        (*line).dy >> 8 as ::core::ffi::c_int,
+        line.dy >> 8 as ::core::ffi::c_int,
         dx >> 8 as ::core::ffi::c_int,
     );
     right = FixedMul(
         dy >> 8 as ::core::ffi::c_int,
-        (*line).dx >> 8 as ::core::ffi::c_int,
+        line.dx >> 8 as ::core::ffi::c_int,
     );
     if right < left {
         return 0 as ::core::ffi::c_int;
     }
     return 1 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_MakeDivline(ps: &PSetupState,li: LineRef, mut dl: *mut divline_t) {
-    (*dl).x = (*li.get(ps).v1.ptr(&(*ps))).x;
-    (*dl).y = (*li.get(ps).v1.ptr(&(*ps))).y;
-    (*dl).dx = li.get(ps).dx;
-    (*dl).dy = li.get(ps).dy;
+pub fn P_MakeDivline(ps: &PSetupState, li: LineRef) -> divline_t {
+    let v1 = li.get(ps).v1.get(ps);
+    divline_t { x: v1.x, y: v1.y, dx: li.get(ps).dx, dy: li.get(ps).dy }
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_InterceptVector(
-    mut v2: *mut divline_t,
-    mut v1: *mut divline_t,
+    v2: divline_t,
+    v1: divline_t,
 ) -> fixed_t {
     let mut frac: fixed_t = 0;
     let mut num: fixed_t = 0;
     let mut den: fixed_t = 0;
-    den = FixedMul((*v1).dy >> 8 as ::core::ffi::c_int, (*v2).dx)
-        - FixedMul((*v1).dx >> 8 as ::core::ffi::c_int, (*v2).dy);
+    den = FixedMul(v1.dy >> 8 as ::core::ffi::c_int, v2.dx)
+        - FixedMul(v1.dx >> 8 as ::core::ffi::c_int, v2.dy);
     if den == 0 as ::core::ffi::c_int {
         return 0 as fixed_t;
     }
-    num = FixedMul((*v1).x - (*v2).x >> 8 as ::core::ffi::c_int, (*v1).dy)
-        + FixedMul((*v2).y - (*v1).y >> 8 as ::core::ffi::c_int, (*v1).dx);
+    num = FixedMul(v1.x - v2.x >> 8 as ::core::ffi::c_int, v1.dy)
+        + FixedMul(v2.y - v1.y >> 8 as ::core::ffi::c_int, v1.dx);
     frac = FixedDiv(num, den);
     return frac;
 }
@@ -327,8 +324,8 @@ pub unsafe extern "C" fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -
         || g.p_maputl.trace.dx < -FRACUNIT * 16 as ::core::ffi::c_int
         || g.p_maputl.trace.dy < -FRACUNIT * 16 as ::core::ffi::c_int
     {
-        s1 = P_PointOnDivlineSide((*ld.get(&g.p_setup).v1.ptr(&g.p_setup)).x, (*ld.get(&g.p_setup).v1.ptr(&g.p_setup)).y, &raw mut g.p_maputl.trace);
-        s2 = P_PointOnDivlineSide((*ld.get(&g.p_setup).v2.ptr(&g.p_setup)).x, (*ld.get(&g.p_setup).v2.ptr(&g.p_setup)).y, &raw mut g.p_maputl.trace);
+        s1 = P_PointOnDivlineSide((*ld.get(&g.p_setup).v1.ptr(&g.p_setup)).x, (*ld.get(&g.p_setup).v1.ptr(&g.p_setup)).y, g.p_maputl.trace);
+        s2 = P_PointOnDivlineSide((*ld.get(&g.p_setup).v2.ptr(&g.p_setup)).x, (*ld.get(&g.p_setup).v2.ptr(&g.p_setup)).y, g.p_maputl.trace);
     } else {
         s1 = { let __a0 = g.p_maputl.trace.x; let __a1 = g.p_maputl.trace.y; P_PointOnLineSide(&g.p_setup, __a0, __a1, ld) };
         s2 = { let __a0 = g.p_maputl.trace.x + g.p_maputl.trace.dx; let __a1 = g.p_maputl.trace.y + g.p_maputl.trace.dy; P_PointOnLineSide(&g.p_setup, __a0, __a1, ld) };
@@ -336,8 +333,8 @@ pub unsafe extern "C" fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -
     if s1 == s2 {
         return true_0 as boolean;
     }
-    { P_MakeDivline(&g.p_setup, ld, &raw mut dl); };
-    frac = P_InterceptVector(&raw mut g.p_maputl.trace, &raw mut dl);
+    dl = P_MakeDivline(&g.p_setup, ld);
+    frac = P_InterceptVector(g.p_maputl.trace, dl);
     if frac < 0 as ::core::ffi::c_int {
         return true_0 as boolean;
     }
@@ -379,8 +376,8 @@ pub unsafe extern "C" fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRe
         x2 = g.p_tick.mobj(thing).x + g.p_tick.mobj(thing).radius;
         y2 = g.p_tick.mobj(thing).y + g.p_tick.mobj(thing).radius;
     }
-    s1 = P_PointOnDivlineSide(x1, y1, &raw mut g.p_maputl.trace);
-    s2 = P_PointOnDivlineSide(x2, y2, &raw mut g.p_maputl.trace);
+    s1 = P_PointOnDivlineSide(x1, y1, g.p_maputl.trace);
+    s2 = P_PointOnDivlineSide(x2, y2, g.p_maputl.trace);
     if s1 == s2 {
         return true_0 as boolean;
     }
@@ -388,7 +385,7 @@ pub unsafe extern "C" fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRe
     dl.y = y1;
     dl.dx = x2 - x1;
     dl.dy = y2 - y1;
-    frac = P_InterceptVector(&raw mut g.p_maputl.trace, &raw mut dl);
+    frac = P_InterceptVector(g.p_maputl.trace, dl);
     if frac < 0 as ::core::ffi::c_int {
         return true_0 as boolean;
     }

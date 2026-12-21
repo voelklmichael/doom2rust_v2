@@ -117,7 +117,7 @@ pub unsafe extern "C" fn PIT_CheckLine(g: &mut GameState, ld: LineRef) -> boolea
     {
         return true_0 as boolean;
     }
-    if P_BoxOnLineSide(&g.p_setup, &raw mut g.p_map.tmbbox as *mut fixed_t, ld) != -(1 as ::core::ffi::c_int) {
+    if P_BoxOnLineSide(&g.p_setup, &g.p_map.tmbbox, ld) != -(1 as ::core::ffi::c_int) {
         return true_0 as boolean;
     }
     if ld.get(&g.p_setup).backsector.is_none() {
