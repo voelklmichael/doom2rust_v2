@@ -200,7 +200,7 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
         cmd.buttons = (cmd.buttons as i32 | BT_USE as i32) as byte;
         g.g_game.dclicks = 0;
     }
-    if g.g_game.gamestate == GS_LEVEL as i32 as u32 && g.g_game.next_weapon != 0 {
+    if g.g_game.gamestate == GS_LEVEL && g.g_game.next_weapon != 0 {
         i = {
             let __a0 = g.g_game.next_weapon;
             G_NextWeapon(g, __a0)
@@ -325,15 +325,15 @@ pub fn G_DoLoadLevel(g: &mut GameState) {
         g.r_sky.skytexture = R_TextureNumForName(g, skytexturename);
     }
     g.g_game.levelstarttic = g.d_loop.gametic;
-    if g.d_main.wipegamestate == GS_LEVEL as i32 as u32 {
-        g.d_main.wipegamestate = 4294967295 as gamestate_t;
+    if g.d_main.wipegamestate == GS_LEVEL {
+        g.d_main.wipegamestate = GS_FORCE_WIPE;
     }
     g.g_game.gamestate = GS_LEVEL;
     i = 0;
     while i < MAXPLAYERS {
         g.g_game.turbodetected[i as usize] = false;
         if g.g_game.playeringame[i as usize]
-            && g.g_game.players[i as usize].playerstate == PST_DEAD as i32 as u32
+            && g.g_game.players[i as usize].playerstate == PST_DEAD
         {
             g.g_game.players[i as usize].playerstate = PST_REBORN;
         }
@@ -396,8 +396,8 @@ fn SetMouseButtons(g: &mut GameState, buttons_mask: u32) {
     }
 }
 pub fn G_Responder(g: &mut GameState, ev: &event_t) -> bool {
-    if g.g_game.gamestate == GS_LEVEL as i32 as u32
-        && ev.type_0 == ev_keydown as i32 as u32
+    if g.g_game.gamestate == GS_LEVEL
+        && ev.type_0 == ev_keydown
         && ev.data1 == g.m_controls.key_spy
         && (g.g_game.singledemo || g.g_game.deathmatch == 0)
     {
@@ -414,20 +414,20 @@ pub fn G_Responder(g: &mut GameState, ev: &event_t) -> bool {
         }
         return true;
     }
-    if g.g_game.gameaction == ga_nothing as i32 as u32
+    if g.g_game.gameaction == ga_nothing
         && !g.g_game.singledemo
-        && (g.g_game.demoplayback || g.g_game.gamestate == GS_DEMOSCREEN as i32 as u32)
+        && (g.g_game.demoplayback || g.g_game.gamestate == GS_DEMOSCREEN)
     {
-        if ev.type_0 == ev_keydown as i32 as u32
-            || ev.type_0 == ev_mouse as i32 as u32 && ev.data1 != 0
-            || ev.type_0 == ev_joystick as i32 as u32 && ev.data1 != 0
+        if ev.type_0 == ev_keydown
+            || ev.type_0 == ev_mouse && ev.data1 != 0
+            || ev.type_0 == ev_joystick && ev.data1 != 0
         {
             M_StartControlPanel(g);
             return true;
         }
         return false;
     }
-    if g.g_game.gamestate == GS_LEVEL as i32 as u32 {
+    if g.g_game.gamestate == GS_LEVEL {
         if HU_Responder(g, ev) {
             return true;
         }
@@ -438,19 +438,19 @@ pub fn G_Responder(g: &mut GameState, ev: &event_t) -> bool {
             return true;
         }
     }
-    if g.g_game.gamestate == GS_FINALE as i32 as u32 && F_Responder(g, ev) {
+    if g.g_game.gamestate == GS_FINALE && F_Responder(g, ev) {
         return true;
     }
-    if g.g_game.testcontrols && ev.type_0 == ev_mouse as i32 as u32 {
+    if g.g_game.testcontrols && ev.type_0 == ev_mouse {
         g.g_game.testcontrols_mousespeed = (ev.data2).wrapping_abs();
     }
-    if ev.type_0 == ev_keydown as i32 as u32 && ev.data1 == g.m_controls.key_prevweapon {
+    if ev.type_0 == ev_keydown && ev.data1 == g.m_controls.key_prevweapon {
         g.g_game.next_weapon = -1;
-    } else if ev.type_0 == ev_keydown as i32 as u32 && ev.data1 == g.m_controls.key_nextweapon {
+    } else if ev.type_0 == ev_keydown && ev.data1 == g.m_controls.key_nextweapon {
         g.g_game.next_weapon = 1;
     }
     match ev.type_0 {
-        0 => {
+        ev_keydown => {
             if ev.data1 == g.m_controls.key_pause {
                 g.g_game.sendpause = true;
             } else if ev.data1 < NUMKEYS {
@@ -458,19 +458,19 @@ pub fn G_Responder(g: &mut GameState, ev: &event_t) -> bool {
             }
             return true;
         }
-        1 => {
+        ev_keyup => {
             if ev.data1 < NUMKEYS {
                 g.g_game.gamekeydown[ev.data1 as usize] = false;
             }
             return false;
         }
-        2 => {
+        ev_mouse => {
             SetMouseButtons(g, ev.data1 as u32);
             g.g_game.mousex = ev.data2 * (g.m_menu.mouseSensitivity + 5) / 10;
             g.g_game.mousey = ev.data3 * (g.m_menu.mouseSensitivity + 5) / 10;
             return true;
         }
-        3 => {
+        ev_joystick => {
             SetJoyButtons(g, ev.data1 as u32);
             g.g_game.joyxmove = ev.data2;
             g.g_game.joyymove = ev.data3;
@@ -487,39 +487,39 @@ pub fn G_Ticker(g: &mut GameState) {
     i = 0;
     while i < MAXPLAYERS {
         if g.g_game.playeringame[i as usize]
-            && g.g_game.players[i as usize].playerstate == PST_REBORN as i32 as u32
+            && g.g_game.players[i as usize].playerstate == PST_REBORN
         {
             G_DoReborn(g, i);
         }
         i += 1;
     }
-    while g.g_game.gameaction != ga_nothing as i32 as u32 {
+    while g.g_game.gameaction != ga_nothing {
         match g.g_game.gameaction {
-            1 => {
+            ga_loadlevel => {
                 G_DoLoadLevel(g);
             }
-            2 => {
+            ga_newgame => {
                 G_DoNewGame(g);
             }
-            3 => {
+            ga_loadgame => {
                 G_DoLoadGame(g);
             }
-            4 => {
+            ga_savegame => {
                 G_DoSaveGame(g);
             }
-            5 => {
+            ga_playdemo => {
                 G_DoPlayDemo(g);
             }
-            6 => {
+            ga_completed => {
                 G_DoCompleted(g);
             }
-            7 => {
+            ga_victory => {
                 F_StartFinale(g);
             }
-            8 => {
+            ga_worlddone => {
                 G_DoWorldDone(g);
             }
-            9 => {
+            ga_screenshot => {
                 V_ScreenShot(g);
                 g.g_game.players[g.g_game.consoleplayer as usize].message = Some("screen shot");
                 g.g_game.gameaction = ga_nothing;
@@ -603,26 +603,26 @@ pub fn G_Ticker(g: &mut GameState) {
         }
         i += 1;
     }
-    if g.g_game.oldgamestate == GS_INTERMISSION as i32 as u32
-        && g.g_game.gamestate != GS_INTERMISSION as i32 as u32
+    if g.g_game.oldgamestate == GS_INTERMISSION
+        && g.g_game.gamestate != GS_INTERMISSION
     {
         WI_End(g);
     }
     g.g_game.oldgamestate = g.g_game.gamestate;
     match g.g_game.gamestate {
-        0 => {
+        GS_LEVEL => {
             P_Ticker(g);
             ST_Ticker(g);
             AM_Ticker(g);
             HU_Ticker(g);
         }
-        1 => {
+        GS_INTERMISSION => {
             WI_Ticker(g);
         }
-        2 => {
+        GS_FINALE => {
             F_Ticker(g);
         }
-        3 => {
+        GS_DEMOSCREEN => {
             D_PageTicker(g);
         }
         _ => {}
@@ -1356,7 +1356,7 @@ pub fn G_DoPlayDemo(g: &mut GameState) {
     }
     let fresh25 = g.g_game.demo_p;
     g.g_game.demo_p += 1;
-    let skill: skill_t = g.g_game.demobuffer[fresh25] as skill_t;
+    let skill: skill_t = skill_t::from_i32(g.g_game.demobuffer[fresh25] as i32);
     let fresh26 = g.g_game.demo_p;
     g.g_game.demo_p += 1;
     let episode: i32 = g.g_game.demobuffer[fresh26] as i32;

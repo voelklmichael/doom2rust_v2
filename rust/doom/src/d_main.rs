@@ -70,7 +70,7 @@ pub fn D_Display(g: &mut GameState) {
     redrawsbar = false;
     if g.r_main.setsizeneeded {
         R_ExecuteSetViewSize(g);
-        g.d_main.oldgamestate = 4294967295 as gamestate_t;
+        g.d_main.oldgamestate = GS_FORCE_WIPE;
         g.d_main.borderdrawcount = 3;
     }
     if g.g_game.gamestate != g.d_main.wipegamestate {
@@ -79,11 +79,11 @@ pub fn D_Display(g: &mut GameState) {
     } else {
         wipe = false;
     }
-    if g.g_game.gamestate == GS_LEVEL as i32 as u32 && g.d_loop.gametic != 0 {
+    if g.g_game.gamestate == GS_LEVEL && g.d_loop.gametic != 0 {
         HU_Erase(g);
     }
     match g.g_game.gamestate {
-        0 => {
+        GS_LEVEL => {
             if g.d_loop.gametic != 0 {
                 if g.am_map.automapactive {
                     AM_Drawer(g);
@@ -101,40 +101,40 @@ pub fn D_Display(g: &mut GameState) {
                 g.d_main.fullscreen = g.r_draw.viewheight == 200;
             }
         }
-        1 => {
+        GS_INTERMISSION => {
             WI_Drawer(g);
         }
-        2 => {
+        GS_FINALE => {
             F_Drawer(g);
         }
-        3 => {
+        GS_DEMOSCREEN => {
             D_PageDrawer(g);
         }
         _ => {}
     }
     I_UpdateNoBlit();
-    if g.g_game.gamestate == GS_LEVEL as i32 as u32
+    if g.g_game.gamestate == GS_LEVEL
         && !g.am_map.automapactive
         && g.d_loop.gametic != 0
     {
         R_RenderPlayerView(g, g.g_game.displayplayer as usize);
     }
-    if g.g_game.gamestate == GS_LEVEL as i32 as u32 && g.d_loop.gametic != 0 {
+    if g.g_game.gamestate == GS_LEVEL && g.d_loop.gametic != 0 {
         HU_Drawer(g);
     }
-    if g.g_game.gamestate != g.d_main.oldgamestate && g.g_game.gamestate != GS_LEVEL as i32 as u32 {
+    if g.g_game.gamestate != g.d_main.oldgamestate && g.g_game.gamestate != GS_LEVEL {
         {
             let __a0 = W_LumpVecName(g, "PLAYPAL");
             I_SetPaletteBytes(g, &__a0);
         };
     }
-    if g.g_game.gamestate == GS_LEVEL as i32 as u32
-        && g.d_main.oldgamestate != GS_LEVEL as i32 as u32
+    if g.g_game.gamestate == GS_LEVEL
+        && g.d_main.oldgamestate != GS_LEVEL
     {
         g.d_main.viewactivestate = false;
         R_FillBackScreen(g);
     }
-    if g.g_game.gamestate == GS_LEVEL as i32 as u32
+    if g.g_game.gamestate == GS_LEVEL
         && !g.am_map.automapactive
         && g.r_draw.scaledviewwidth != 320
     {
@@ -209,7 +209,7 @@ pub fn D_GrabMouseCallback(g: &mut GameState) -> bool {
     if g.m_menu.menuactive || g.g_game.paused {
         return false;
     }
-    g.g_game.gamestate == GS_LEVEL as i32 as u32 && !g.g_game.demoplayback && !g.d_main.advancedemo
+    g.g_game.gamestate == GS_LEVEL && !g.g_game.demoplayback && !g.d_main.advancedemo
 }
 pub fn doomgeneric_Tick(g: &mut GameState) {
     I_StartFrame();
@@ -222,7 +222,7 @@ pub fn doomgeneric_Tick(g: &mut GameState) {
 pub fn D_DoomLoop(g: &mut GameState) {
     if g.d_main.bfgedition
         && (g.g_game.demorecording
-            || g.g_game.gameaction == ga_playdemo as i32 as u32
+            || g.g_game.gameaction == ga_playdemo
             || g.g_game.netgame)
     {
         ::std::print!(" WARNING: You are playing using one of the Doom Classic\n IWAD files shipped with the Doom 3: BFG Edition. These are\n known to be incompatible with the regular IWAD files and\n may cause demos and network games to get out of sync.\n");
@@ -658,7 +658,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     g.d_main.autostart = false;
     p = M_CheckParmWithArgs(g, "-skill", 1);
     if p != 0 {
-        g.d_main.startskill = g.m_argv.first_byte(p + 1) - '1' as i32;
+        g.d_main.startskill = skill_t::from_i32(g.m_argv.first_byte(p + 1) - '1' as i32);
         g.d_main.autostart = true;
     }
     p = M_CheckParmWithArgs(g, "-episode", 1);
@@ -754,7 +754,7 @@ pub fn D_DoomMain(g: &mut GameState) {
         let savefile = P_SaveGameFile(g, g.d_main.startloadgame);
         G_LoadGame(g, &savefile);
     }
-    if g.g_game.gameaction != ga_loadgame as i32 as u32 {
+    if g.g_game.gameaction != ga_loadgame {
         if g.d_main.autostart || g.g_game.netgame {
             {
                 let __a0 = g.d_main.startskill;
@@ -804,7 +804,7 @@ impl DMainState {
     pub const fn new() -> Self {
         Self {
             borderdrawcount: 0,
-            oldgamestate: 4294967295,
+            oldgamestate: GS_FORCE_WIPE,
             fullscreen: false,
             inhelpscreensstate: false,
             menuactivestate: false,

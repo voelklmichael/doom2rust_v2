@@ -10,13 +10,13 @@ fn mix(h: &mut u64, v: u32) {
 }
 pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
     let mut h: u64 = 1469598103934665603;
-    mix(&mut h, g.g_game.gamestate);
+    mix(&mut h, g.g_game.gamestate as i32 as u32);
     mix(&mut h, g.g_game.gamemap as u32);
     mix(&mut h, g.g_game.gameepisode as u32);
     mix(&mut h, g.p_tick.leveltime as u32);
     mix(&mut h, g.m_random.prndindex as u32);
     mix(&mut h, g.m_random.rndindex as u32);
-    if g.g_game.gamestate != GS_LEVEL as i32 as u32 {
+    if g.g_game.gamestate != GS_LEVEL {
         return h;
     }
     let _states_base = &raw const g.info.states as usize;
@@ -50,7 +50,7 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
             continue;
         }
         let p = &g.g_game.players[i];
-        mix(&mut h, p.playerstate);
+        mix(&mut h, p.playerstate as u32);
         mix(&mut h, p.health as u32);
         mix(&mut h, p.armorpoints as u32);
         mix(&mut h, p.armortype as u32);

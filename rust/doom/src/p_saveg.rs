@@ -256,7 +256,7 @@ fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
     let mut i: i32;
     saveg_readp(g);
     str.mo = MobjRef::NONE;
-    str.playerstate = saveg_read32(g) as playerstate_t;
+    str.playerstate = playerstate_t::from_i32(saveg_read32(g));
     saveg_read_ticcmd_t(g, &mut str.cmd);
     str.viewz = saveg_read32(g);
     str.viewheight = saveg_read32(g);
@@ -621,7 +621,7 @@ pub fn P_ReadSaveGameHeader(g: &mut GameState) -> bool {
     if read_vcheck != vcheck {
         return false;
     }
-    g.g_game.gameskill = saveg_read8(g) as skill_t;
+    g.g_game.gameskill = skill_t::from_i32(saveg_read8(g) as i32);
     g.g_game.gameepisode = saveg_read8(g) as i32;
     g.g_game.gamemap = saveg_read8(g) as i32;
     i = 0;

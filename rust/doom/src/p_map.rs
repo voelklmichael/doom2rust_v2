@@ -372,11 +372,11 @@ pub fn P_HitSlideLine(g: &mut GameState, ld: LineRef) {
 
     let mut deltaangle: angle_t;
 
-    if ld.get(&g.p_setup).slopetype == ST_HORIZONTAL as i32 as u32 {
+    if ld.get(&g.p_setup).slopetype == ST_HORIZONTAL {
         g.p_map.tmymove = 0 as fixed_t;
         return;
     }
-    if ld.get(&g.p_setup).slopetype == ST_VERTICAL as i32 as u32 {
+    if ld.get(&g.p_setup).slopetype == ST_VERTICAL {
         g.p_map.tmxmove = 0 as fixed_t;
         return;
     }

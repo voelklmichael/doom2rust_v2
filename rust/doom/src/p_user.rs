@@ -44,7 +44,7 @@ pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
         player.get(&g.g_game).bob / 2 as fixed_t,
         g.tables.finesine[angle as usize],
     );
-    if player.get(&g.g_game).playerstate == PST_LIVE as i32 as u32 {
+    if player.get(&g.g_game).playerstate == PST_LIVE {
         player.get_mut(&mut g.g_game).viewheight += player.get(&g.g_game).deltaviewheight;
         if player.get(&g.g_game).viewheight > VIEWHEIGHT {
             player.get_mut(&mut g.g_game).viewheight = VIEWHEIGHT;
@@ -169,7 +169,7 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
         player.get_mut(&mut g.g_game).cmd.sidemove = 0_i8;
         g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags &= !(MF_JUSTATTACKED as i32);
     }
-    if player.get(&g.g_game).playerstate == PST_DEAD as i32 as u32 {
+    if player.get(&g.g_game).playerstate == PST_DEAD {
         P_DeathThink(g, player);
         return;
     }
