@@ -1,14 +1,14 @@
 #![forbid(unsafe_code)]
 //! BSP traversal and wall/sector clipping for rendering (C: r_bsp.c).
-use crate::types::SegRef;
-use crate::types::{SideRef, SubsectorRef};
-use crate::types::*;
-use crate::src::i_system::{I_Error};
+use crate::src::game::GameState;
+use crate::src::i_system::I_Error;
 use crate::src::r_main::{R_PointOnSide, R_PointToAngle};
 use crate::src::r_plane::{R_FindPlane, NOPLANE};
-use crate::src::r_segs::{R_StoreWallRange};
-use crate::src::r_things::{R_AddSprites};
-use crate::src::game::{GameState};
+use crate::src::r_segs::R_StoreWallRange;
+use crate::src::r_things::R_AddSprites;
+use crate::types::SegRef;
+use crate::types::*;
+use crate::types::{SideRef, SubsectorRef};
 pub fn R_ClearDrawSegs(g: &mut GameState) {
     g.r_bsp.ds_p = 0;
 }
@@ -40,7 +40,10 @@ pub fn R_ClipSolidWallSegment(g: &mut GameState, first: i32, last: i32) {
     let mut next = start;
     let mut merged = false;
     while last >= g.r_bsp.solidsegs[next + 1].first - 1 {
-        let (a, b) = (g.r_bsp.solidsegs[next].last + 1, g.r_bsp.solidsegs[next + 1].first - 1);
+        let (a, b) = (
+            g.r_bsp.solidsegs[next].last + 1,
+            g.r_bsp.solidsegs[next + 1].first - 1,
+        );
         R_StoreWallRange(g, a, b);
         next += 1;
         if last <= g.r_bsp.solidsegs[next].last {
@@ -85,7 +88,10 @@ pub fn R_ClipPassWallSegment(g: &mut GameState, first: i32, last: i32) {
         return;
     }
     while last >= g.r_bsp.solidsegs[start + 1].first - 1 {
-        let (a, b) = (g.r_bsp.solidsegs[start].last + 1, g.r_bsp.solidsegs[start + 1].first - 1);
+        let (a, b) = (
+            g.r_bsp.solidsegs[start].last + 1,
+            g.r_bsp.solidsegs[start + 1].first - 1,
+        );
         R_StoreWallRange(g, a, b);
         start += 1;
         if last <= g.r_bsp.solidsegs[start].last {
@@ -110,8 +116,16 @@ pub fn R_AddLine(g: &mut GameState, line: SegRef) {
     let mut span: angle_t = 0;
     let mut tspan: angle_t = 0;
     g.r_bsp.curline = line;
-    angle1 = R_PointToAngle(g, line.get(&g.p_setup).v1.get(&g.p_setup).x, line.get(&g.p_setup).v1.get(&g.p_setup).y);
-    angle2 = R_PointToAngle(g, line.get(&g.p_setup).v2.get(&g.p_setup).x, line.get(&g.p_setup).v2.get(&g.p_setup).y);
+    angle1 = R_PointToAngle(
+        g,
+        line.get(&g.p_setup).v1.get(&g.p_setup).x,
+        line.get(&g.p_setup).v1.get(&g.p_setup).y,
+    );
+    angle2 = R_PointToAngle(
+        g,
+        line.get(&g.p_setup).v2.get(&g.p_setup).x,
+        line.get(&g.p_setup).v2.get(&g.p_setup).y,
+    );
     span = angle1.wrapping_sub(angle2);
     if span >= ANG180 {
         return;
@@ -144,25 +158,31 @@ pub fn R_AddLine(g: &mut GameState, line: SegRef) {
     }
     g.r_bsp.backsector = line.get(&g.p_setup).backsector;
     if !g.r_bsp.backsector.is_none()
-        && !(g.r_bsp.backsector.get(&g.p_setup).ceilingheight <= g.r_bsp.frontsector.get(&g.p_setup).floorheight
-            || g.r_bsp.backsector.get(&g.p_setup).floorheight >= g.r_bsp.frontsector.get(&g.p_setup).ceilingheight)
+        && !(g.r_bsp.backsector.get(&g.p_setup).ceilingheight
+            <= g.r_bsp.frontsector.get(&g.p_setup).floorheight
+            || g.r_bsp.backsector.get(&g.p_setup).floorheight
+                >= g.r_bsp.frontsector.get(&g.p_setup).ceilingheight)
+    {
+        if !(g.r_bsp.backsector.get(&g.p_setup).ceilingheight
+            != g.r_bsp.frontsector.get(&g.p_setup).ceilingheight
+            || g.r_bsp.backsector.get(&g.p_setup).floorheight
+                != g.r_bsp.frontsector.get(&g.p_setup).floorheight)
+            && g.r_bsp.backsector.get(&g.p_setup).ceilingpic as i32
+                == g.r_bsp.frontsector.get(&g.p_setup).ceilingpic as i32
+            && g.r_bsp.backsector.get(&g.p_setup).floorpic as i32
+                == g.r_bsp.frontsector.get(&g.p_setup).floorpic as i32
+            && g.r_bsp.backsector.get(&g.p_setup).lightlevel as i32
+                == g.r_bsp.frontsector.get(&g.p_setup).lightlevel as i32
+            && (g.r_bsp.curline.get(&g.p_setup).sidedef)
+                .get(&g.p_setup)
+                .midtexture as i32
+                == 0
         {
-            if !(g.r_bsp.backsector.get(&g.p_setup).ceilingheight != g.r_bsp.frontsector.get(&g.p_setup).ceilingheight
-                || g.r_bsp.backsector.get(&g.p_setup).floorheight != g.r_bsp.frontsector.get(&g.p_setup).floorheight)
-                && g.r_bsp.backsector.get(&g.p_setup).ceilingpic as i32
-                    == g.r_bsp.frontsector.get(&g.p_setup).ceilingpic as i32
-                    && g.r_bsp.backsector.get(&g.p_setup).floorpic as i32
-                        == g.r_bsp.frontsector.get(&g.p_setup).floorpic as i32
-                    && g.r_bsp.backsector.get(&g.p_setup).lightlevel as i32
-                        == g.r_bsp.frontsector.get(&g.p_setup).lightlevel as i32
-                    && (g.r_bsp.curline.get(&g.p_setup).sidedef).get(&g.p_setup).midtexture as i32
-                        == 0
-                {
-                    return;
-                }
-            R_ClipPassWallSegment(g, x1, x2 - 1);
             return;
         }
+        R_ClipPassWallSegment(g, x1, x2 - 1);
+        return;
+    }
     R_ClipSolidWallSegment(g, x1, x2 - 1);
 }
 pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> bool {
@@ -246,7 +266,14 @@ pub fn R_Subsector(g: &mut GameState, num: i32) {
     let mut line: SegRef = SegRef::NONE;
     let mut sub: SubsectorRef = SubsectorRef::NONE;
     if num >= g.p_setup.numsubsectors {
-        { let __a0 = &::std::format!("R_Subsector: ss {} with numss = {}", num, g.p_setup.numsubsectors); I_Error(g, __a0); };
+        {
+            let __a0 = &::std::format!(
+                "R_Subsector: ss {} with numss = {}",
+                num,
+                g.p_setup.numsubsectors
+            );
+            I_Error(g, __a0);
+        };
     }
     g.r_main.sscount += 1;
     sub = SubsectorRef(num as i64);
@@ -254,18 +281,31 @@ pub fn R_Subsector(g: &mut GameState, num: i32) {
     count = sub.get(&g.p_setup).numlines as i32;
     line = SegRef(((sub.get(&g.p_setup).firstline) as usize) as i64);
     if g.r_bsp.frontsector.get(&g.p_setup).floorheight < g.r_main.viewz {
-        g.r_plane.floorplane = { let __a0 = g.r_bsp.frontsector.get(&g.p_setup).floorheight; let __a1 = g.r_bsp.frontsector.get(&g.p_setup).floorpic as i32; let __a2 = g.r_bsp.frontsector.get(&g.p_setup).lightlevel as i32; R_FindPlane(g, __a0, __a1, __a2) };
+        g.r_plane.floorplane = {
+            let __a0 = g.r_bsp.frontsector.get(&g.p_setup).floorheight;
+            let __a1 = g.r_bsp.frontsector.get(&g.p_setup).floorpic as i32;
+            let __a2 = g.r_bsp.frontsector.get(&g.p_setup).lightlevel as i32;
+            R_FindPlane(g, __a0, __a1, __a2)
+        };
     } else {
         g.r_plane.floorplane = NOPLANE;
     }
     if g.r_bsp.frontsector.get(&g.p_setup).ceilingheight > g.r_main.viewz
         || g.r_bsp.frontsector.get(&g.p_setup).ceilingpic as i32 == g.r_sky.skyflatnum
     {
-        g.r_plane.ceilingplane = { let __a0 = g.r_bsp.frontsector.get(&g.p_setup).ceilingheight; let __a1 = g.r_bsp.frontsector.get(&g.p_setup).ceilingpic as i32; let __a2 = g.r_bsp.frontsector.get(&g.p_setup).lightlevel as i32; R_FindPlane(g, __a0, __a1, __a2) };
+        g.r_plane.ceilingplane = {
+            let __a0 = g.r_bsp.frontsector.get(&g.p_setup).ceilingheight;
+            let __a1 = g.r_bsp.frontsector.get(&g.p_setup).ceilingpic as i32;
+            let __a2 = g.r_bsp.frontsector.get(&g.p_setup).lightlevel as i32;
+            R_FindPlane(g, __a0, __a1, __a2)
+        };
     } else {
         g.r_plane.ceilingplane = NOPLANE;
     }
-    { let __a0 = g.r_bsp.frontsector; R_AddSprites(g, __a0); };
+    {
+        let __a0 = g.r_bsp.frontsector;
+        R_AddSprites(g, __a0);
+    };
     loop {
         let fresh1 = count;
         count -= 1;
@@ -313,81 +353,36 @@ impl RBspState {
             frontsector: SectorRef::NONE,
             backsector: SectorRef::NONE,
             drawsegs: [drawseg_s {
-    curline: SegRef::NONE,
-    x1: 0,
-    x2: 0,
-    scale1: 0,
-    scale2: 0,
-    scalestep: 0,
-    silhouette: 0,
-    bsilheight: 0,
-    tsilheight: 0,
-    sprtopclip: crate::src::r_plane::CLIP_NULL,
-    sprbottomclip: crate::src::r_plane::CLIP_NULL,
-    maskedtexturecol: crate::src::r_plane::CLIP_NULL,
-}; 256],
+                curline: SegRef::NONE,
+                x1: 0,
+                x2: 0,
+                scale1: 0,
+                scale2: 0,
+                scalestep: 0,
+                silhouette: 0,
+                bsilheight: 0,
+                tsilheight: 0,
+                sprtopclip: crate::src::r_plane::CLIP_NULL,
+                sprbottomclip: crate::src::r_plane::CLIP_NULL,
+                maskedtexturecol: crate::src::r_plane::CLIP_NULL,
+            }; 256],
             ds_p: 0,
             newend: 0,
             solidsegs: [cliprange_t { first: 0, last: 0 }; 32],
             checkcoord: [
-    [
-        3,
-        0,
-        2,
-        1,
-    ],
-    [
-        3,
-        0,
-        2,
-        0,
-    ],
-    [
-        3,
-        1,
-        2,
-        0,
-    ],
-    [0; 4],
-    [
-        2,
-        0,
-        2,
-        1,
-    ],
-    [
-        0,
-        0,
-        0,
-        0,
-    ],
-    [
-        3,
-        1,
-        3,
-        0,
-    ],
-    [0; 4],
-    [
-        2,
-        0,
-        3,
-        1,
-    ],
-    [
-        2,
-        1,
-        3,
-        1,
-    ],
-    [
-        2,
-        1,
-        3,
-        0,
-    ],
-    [0; 4],
-],
+                [3, 0, 2, 1],
+                [3, 0, 2, 0],
+                [3, 1, 2, 0],
+                [0; 4],
+                [2, 0, 2, 1],
+                [0, 0, 0, 0],
+                [3, 1, 3, 0],
+                [0; 4],
+                [2, 0, 3, 1],
+                [2, 1, 3, 1],
+                [2, 1, 3, 0],
+                [0; 4],
+            ],
             curline: SegRef::NONE,
         }
     }

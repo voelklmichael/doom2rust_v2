@@ -1,18 +1,19 @@
 #![forbid(unsafe_code)]
 //! Ceiling movers: crushers and raising/lowering ceilings (C: p_ceilng.c).
+use crate::src::game::GameState;
+use crate::src::p_floor::T_MovePlane;
+use crate::src::p_spec::{P_FindHighestCeilingSurrounding, P_FindSectorFromLineTag};
+use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SetStasis};
+use crate::src::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
-use crate::src::p_floor::{T_MovePlane};
-use crate::src::p_spec::{P_FindHighestCeilingSurrounding, P_FindSectorFromLineTag};
-use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SetStasis};
-use crate::src::s_sound::{SoundOrigin, S_StartSound};
-use crate::src::game::{GameState};
 pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
     let mut res: result_e = ok;
     match g.p_tick.ceiling(ceiling).direction {
         1 => {
-            res = T_MovePlane(g, 
+            res = T_MovePlane(
+                g,
                 g.p_tick.ceiling(ceiling).sector,
                 g.p_tick.ceiling(ceiling).speed,
                 g.p_tick.ceiling(ceiling).topheight,
@@ -24,31 +25,30 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
                 match g.p_tick.ceiling(ceiling).type_0 {
                     5 => {}
                     _ => {
-                        S_StartSound(g, SoundOrigin::sector(g.p_tick.ceiling(ceiling).sector),
+                        S_StartSound(
+                            g,
+                            SoundOrigin::sector(g.p_tick.ceiling(ceiling).sector),
                             sfx_stnmov as i32,
                         );
                     }
                 }
             }
             if res == pastdest as i32 as u32 {
-                
                 let current_block_7: u64 = match g.p_tick.ceiling(ceiling).type_0 {
                     1 => {
                         P_RemoveActiveCeiling(g, ceiling);
                         10599921512955367680
                     }
                     5 => {
-                        S_StartSound(g, SoundOrigin::sector(g.p_tick.ceiling(ceiling).sector),
+                        S_StartSound(
+                            g,
+                            SoundOrigin::sector(g.p_tick.ceiling(ceiling).sector),
                             sfx_pstop as i32,
                         );
                         17225282106077580266
                     }
-                    4 | 3 => {
-                        17225282106077580266
-                    }
-                    _ => {
-                        10599921512955367680
-                    }
+                    4 | 3 => 17225282106077580266,
+                    _ => 10599921512955367680,
                 };
                 if current_block_7 == 17225282106077580266 {
                     g.p_tick.ceiling_mut(ceiling).direction = -1;
@@ -56,7 +56,8 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
             }
         }
         -1 => {
-            res = T_MovePlane(g, 
+            res = T_MovePlane(
+                g,
                 g.p_tick.ceiling(ceiling).sector,
                 g.p_tick.ceiling(ceiling).speed,
                 g.p_tick.ceiling(ceiling).bottomheight,
@@ -68,7 +69,9 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
                 match g.p_tick.ceiling(ceiling).type_0 {
                     5 => {}
                     _ => {
-                        S_StartSound(g, SoundOrigin::sector(g.p_tick.ceiling(ceiling).sector),
+                        S_StartSound(
+                            g,
+                            SoundOrigin::sector(g.p_tick.ceiling(ceiling).sector),
                             sfx_stnmov as i32,
                         );
                     }
@@ -78,7 +81,9 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
                 let mut current_block_19: u64;
                 match g.p_tick.ceiling(ceiling).type_0 {
                     5 => {
-                        S_StartSound(g, SoundOrigin::sector(g.p_tick.ceiling(ceiling).sector),
+                        S_StartSound(
+                            g,
+                            SoundOrigin::sector(g.p_tick.ceiling(ceiling).sector),
                             sfx_pstop as i32,
                         );
                         current_block_19 = 6238849917041036143;
@@ -104,9 +109,7 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
                 if current_block_19 == 12984810581895796367 {
                     g.p_tick.ceiling_mut(ceiling).direction = 1;
                 }
-            } else if res
-                == crushed as i32 as u32
-            {
+            } else if res == crushed as i32 as u32 {
                 match g.p_tick.ceiling(ceiling).type_0 {
                     5 | 3 | 2 => {
                         g.p_tick.ceiling_mut(ceiling).speed = CEILSPEED / 8;
@@ -118,10 +121,7 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
         0 | _ => {}
     };
 }
-pub fn EV_DoCeiling(g: &mut GameState, 
-    line: LineRef,
-    type_0: ceiling_e,
-) -> i32 {
+pub fn EV_DoCeiling(g: &mut GameState, line: LineRef, type_0: ceiling_e) -> i32 {
     let mut secnum: i32 = 0;
     let mut rtn: i32 = 0;
     let mut sec: SectorRef = SectorRef::NONE;
@@ -145,13 +145,13 @@ pub fn EV_DoCeiling(g: &mut GameState,
         sec.get_mut(&mut g.p_setup).specialdata = ceiling;
         g.p_tick.ceiling_mut(ceiling).sector = sec;
         g.p_tick.ceiling_mut(ceiling).crush = false;
-        
+
         let current_block_26: u64 = match type_0 {
             4 => {
                 g.p_tick.ceiling_mut(ceiling).crush = true;
                 g.p_tick.ceiling_mut(ceiling).topheight = sec.get(&g.p_setup).ceilingheight;
-                g.p_tick.ceiling_mut(ceiling).bottomheight = sec.get(&g.p_setup).floorheight
-                    + 8 * FRACUNIT;
+                g.p_tick.ceiling_mut(ceiling).bottomheight =
+                    sec.get(&g.p_setup).floorheight + 8 * FRACUNIT;
                 g.p_tick.ceiling_mut(ceiling).direction = -1;
                 g.p_tick.ceiling_mut(ceiling).speed = CEILSPEED * 2;
                 7056779235015430508
@@ -161,24 +161,18 @@ pub fn EV_DoCeiling(g: &mut GameState,
                 g.p_tick.ceiling_mut(ceiling).topheight = sec.get(&g.p_setup).ceilingheight;
                 15397886692596416018
             }
-            2 | 0 => {
-                15397886692596416018
-            }
+            2 | 0 => 15397886692596416018,
             1 => {
                 g.p_tick.ceiling_mut(ceiling).topheight = P_FindHighestCeilingSurrounding(g, sec);
                 g.p_tick.ceiling_mut(ceiling).direction = 1;
                 g.p_tick.ceiling_mut(ceiling).speed = CEILSPEED;
                 7056779235015430508
             }
-            _ => {
-                7056779235015430508
-            }
+            _ => 7056779235015430508,
         };
         if current_block_26 == 15397886692596416018 {
             g.p_tick.ceiling_mut(ceiling).bottomheight = sec.get(&g.p_setup).floorheight;
-            if type_0
-                != lowerToFloor as i32 as u32
-            {
+            if type_0 != lowerToFloor as i32 as u32 {
                 g.p_tick.ceiling_mut(ceiling).bottomheight += 8 * FRACUNIT;
             }
             g.p_tick.ceiling_mut(ceiling).direction = -1;
@@ -206,7 +200,11 @@ pub fn P_RemoveActiveCeiling(g: &mut GameState, c: SpecialRef) {
     i = 0;
     while i < MAXCEILINGS {
         if g.p_ceilng.activeceilings[i as usize] == c {
-            (g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).sector).get_mut(&mut g.p_setup).specialdata = SpecialRef::NONE;
+            (g.p_tick
+                .ceiling(g.p_ceilng.activeceilings[i as usize])
+                .sector)
+                .get_mut(&mut g.p_setup)
+                .specialdata = SpecialRef::NONE;
             P_RemoveSpecial(g, c);
             g.p_ceilng.activeceilings[i as usize] = SpecialRef::NONE;
             break;
@@ -220,10 +218,19 @@ pub fn P_ActivateInStasisCeiling(g: &mut GameState, line: LineRef) {
     i = 0;
     while i < MAXCEILINGS {
         if !g.p_ceilng.activeceilings[i as usize].is_none()
-            && g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).tag == line.get(&g.p_setup).tag as i32
-            && g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).direction == 0
+            && g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).tag
+                == line.get(&g.p_setup).tag as i32
+            && g.p_tick
+                .ceiling(g.p_ceilng.activeceilings[i as usize])
+                .direction
+                == 0
         {
-            g.p_tick.ceiling_mut(g.p_ceilng.activeceilings[i as usize]).direction = g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).olddirection;
+            g.p_tick
+                .ceiling_mut(g.p_ceilng.activeceilings[i as usize])
+                .direction = g
+                .p_tick
+                .ceiling(g.p_ceilng.activeceilings[i as usize])
+                .olddirection;
             P_SetStasis(g, g.p_ceilng.activeceilings[i as usize], false);
         }
         i += 1;
@@ -236,12 +243,23 @@ pub fn EV_CeilingCrushStop(g: &mut GameState, line: LineRef) -> i32 {
     i = 0;
     while i < MAXCEILINGS {
         if !g.p_ceilng.activeceilings[i as usize].is_none()
-            && g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).tag == line.get(&g.p_setup).tag as i32
-            && g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).direction != 0
+            && g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).tag
+                == line.get(&g.p_setup).tag as i32
+            && g.p_tick
+                .ceiling(g.p_ceilng.activeceilings[i as usize])
+                .direction
+                != 0
         {
-            g.p_tick.ceiling_mut(g.p_ceilng.activeceilings[i as usize]).olddirection = g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).direction;
+            g.p_tick
+                .ceiling_mut(g.p_ceilng.activeceilings[i as usize])
+                .olddirection = g
+                .p_tick
+                .ceiling(g.p_ceilng.activeceilings[i as usize])
+                .direction;
             P_SetStasis(g, g.p_ceilng.activeceilings[i as usize], true);
-            g.p_tick.ceiling_mut(g.p_ceilng.activeceilings[i as usize]).direction = 0;
+            g.p_tick
+                .ceiling_mut(g.p_ceilng.activeceilings[i as usize])
+                .direction = 0;
             rtn = 1;
         }
         i += 1;

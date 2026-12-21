@@ -1,85 +1,43 @@
 #![forbid(unsafe_code)]
 //! Sector/line specials, animated textures, scrollers (C: p_spec.c).
-use crate::types::SideRef;
-use crate::types::LineRef;
-use crate::types::PlayerRef;
-use crate::types::SectorRef;
-use crate::types::SpecialRef;
-use crate::types::MobjRef;
 use crate::src::g_game::{G_ExitLevel, G_SecretExitLevel};
-use crate::src::i_system::{I_Error};
-use crate::src::m_argv::{M_CheckParmWithArgs};
-use crate::src::m_misc::{M_StrToInt};
-use crate::src::m_random::{P_Random};
+use crate::src::game::GameState;
+use crate::src::i_system::I_Error;
+use crate::src::m_argv::M_CheckParmWithArgs;
+use crate::src::m_misc::M_StrToInt;
+use crate::src::m_random::P_Random;
 use crate::src::p_ceilng::{EV_CeilingCrushStop, EV_DoCeiling};
 use crate::src::p_doors::{EV_DoDoor, P_SpawnDoorCloseIn30, P_SpawnDoorRaiseIn5Mins};
 use crate::src::p_floor::{EV_BuildStairs, EV_DoFloor};
-use crate::src::p_inter::{P_DamageMobj};
-use crate::src::p_lights::{EV_LightTurnOn, EV_StartLightStrobing, EV_TurnTagLightsOff, P_SpawnFireFlicker, P_SpawnGlowingLight, P_SpawnLightFlash, P_SpawnStrobeFlash};
-use crate::src::p_plats::{EV_DoPlat, EV_StopPlat};
-use crate::src::p_switch::{P_ChangeSwitchTexture};
-use crate::src::p_telept::{EV_Teleport};
-use crate::src::p_tick::{P_AddSpecial};
-use crate::src::r_data::{R_CheckTextureNumForName, R_FlatNumForName, R_TextureNumForName};
-use crate::src::s_sound::{SoundOrigin, S_StartSound};
-use crate::src::w_wad::{W_CheckNumForName};
-use crate::types::{
-    CF_GODMODE,
-    DONUT_FLOORHEIGHT_DEFAULT,
-    DONUT_FLOORPIC_DEFAULT,
-    FASTDARK,
-    FLOORSPEED,
-    FRACUNIT,
-    INT_MAX,
-    MAXBUTTONS,
-    MAXCEILINGS,
-    MAXLINEANIMS,
-    MAXPLATS,
-    MAX_ADJOINING_SECTORS,
-    ML_TWOSIDED,
-    PU_LEVSPEC,
-    SLOWDARK,
-    TICRATE,
-    animdef_t,
-    blazeDWUS,
-    build8,
-    button_t,
-    crushAndRaise,
-    donutRaise,
-    downWaitUpStay,
-    false_0,
-    fastCrushAndRaise,
-    fixed_t,
-    floormove_t,
-    lowerAndChange,
-    lowerAndCrush,
-    lowerFloor,
-    lowerFloorToLowest,
-    perpetualRaise,
-    pw_ironfeet,
-    raiseFloor,
-    raiseFloor24,
-    raiseFloor24AndChange,
-    raiseFloorCrush,
-    raiseFloorToNearest,
-    raiseFloorTurbo,
-    raiseToHighest,
-    raiseToNearestAndChange,
-    raiseToTexture,
-    sfx_swtchn,
-    silentCrushAndRaise,
-    true_0,
-    turbo16,
-    turboLower,
-    vld_blazeClose,
-    vld_blazeOpen,
-    vld_blazeRaise,
-    vld_close,
-    vld_close30ThenOpen,
-    vld_normal,
-    vld_open,
+use crate::src::p_inter::P_DamageMobj;
+use crate::src::p_lights::{
+    EV_LightTurnOn, EV_StartLightStrobing, EV_TurnTagLightsOff, P_SpawnFireFlicker,
+    P_SpawnGlowingLight, P_SpawnLightFlash, P_SpawnStrobeFlash,
 };
-use crate::src::game::{GameState};
+use crate::src::p_plats::{EV_DoPlat, EV_StopPlat};
+use crate::src::p_switch::P_ChangeSwitchTexture;
+use crate::src::p_telept::EV_Teleport;
+use crate::src::p_tick::P_AddSpecial;
+use crate::src::r_data::{R_CheckTextureNumForName, R_FlatNumForName, R_TextureNumForName};
+use crate::src::s_sound::{S_StartSound, SoundOrigin};
+use crate::src::w_wad::W_CheckNumForName;
+use crate::types::LineRef;
+use crate::types::MobjRef;
+use crate::types::PlayerRef;
+use crate::types::SectorRef;
+use crate::types::SideRef;
+use crate::types::SpecialRef;
+use crate::types::{
+    animdef_t, blazeDWUS, build8, button_t, crushAndRaise, donutRaise, downWaitUpStay, false_0,
+    fastCrushAndRaise, fixed_t, floormove_t, lowerAndChange, lowerAndCrush, lowerFloor,
+    lowerFloorToLowest, perpetualRaise, pw_ironfeet, raiseFloor, raiseFloor24,
+    raiseFloor24AndChange, raiseFloorCrush, raiseFloorToNearest, raiseFloorTurbo, raiseToHighest,
+    raiseToNearestAndChange, raiseToTexture, sfx_swtchn, silentCrushAndRaise, true_0, turbo16,
+    turboLower, vld_blazeClose, vld_blazeOpen, vld_blazeRaise, vld_close, vld_close30ThenOpen,
+    vld_normal, vld_open, CF_GODMODE, DONUT_FLOORHEIGHT_DEFAULT, DONUT_FLOORPIC_DEFAULT, FASTDARK,
+    FLOORSPEED, FRACUNIT, INT_MAX, MAXBUTTONS, MAXCEILINGS, MAXLINEANIMS, MAXPLATS,
+    MAX_ADJOINING_SECTORS, ML_TWOSIDED, PU_LEVSPEC, SLOWDARK, TICRATE,
+};
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct anim_t {
@@ -119,38 +77,44 @@ pub fn P_InitPicAnims(g: &mut GameState) {
         }
         let numpics = picnum - basepic + 1;
         if numpics < 2 {
-            I_Error(g, &::std::format!("P_InitPicAnims: bad cycle from {} to {}", startname, endname));
+            I_Error(
+                g,
+                &::std::format!(
+                    "P_InitPicAnims: bad cycle from {} to {}",
+                    startname,
+                    endname
+                ),
+            );
         }
-        g.p_spec.anims.push(anim_t { istexture: ((d.istexture) != 0), picnum, basepic, numpics, speed: d.speed });
+        g.p_spec.anims.push(anim_t {
+            istexture: ((d.istexture) != 0),
+            picnum,
+            basepic,
+            numpics,
+            speed: d.speed,
+        });
         i += 1;
     }
 }
-pub fn getSide(g: &mut GameState,
-    currentSector: i32,
-    line: i32,
-    side: i32,
-) -> SideRef {
-    let l = g.p_setup.sector_lines[currentSector as usize][line as usize].get(&g.p_setup).sidenum[side as usize];
+pub fn getSide(g: &mut GameState, currentSector: i32, line: i32, side: i32) -> SideRef {
+    let l = g.p_setup.sector_lines[currentSector as usize][line as usize]
+        .get(&g.p_setup)
+        .sidenum[side as usize];
     SideRef(l as i64)
 }
-pub fn getSector(g: &mut GameState,
-    currentSector: i32,
-    line: i32,
-    side: i32,
-) -> SectorRef {
-    let l = g.p_setup.sector_lines[currentSector as usize][line as usize].get(&g.p_setup).sidenum[side as usize];
+pub fn getSector(g: &mut GameState, currentSector: i32, line: i32, side: i32) -> SectorRef {
+    let l = g.p_setup.sector_lines[currentSector as usize][line as usize]
+        .get(&g.p_setup)
+        .sidenum[side as usize];
     g.p_setup.sides[l as usize].sector
 }
-pub fn twoSided(g: &mut GameState,
-    sector: i32,
-    line: i32,
-) -> i32 {
-    g.p_setup.sector_lines[sector as usize][line as usize].get(&g.p_setup).flags as i32 & ML_TWOSIDED
+pub fn twoSided(g: &mut GameState, sector: i32, line: i32) -> i32 {
+    g.p_setup.sector_lines[sector as usize][line as usize]
+        .get(&g.p_setup)
+        .flags as i32
+        & ML_TWOSIDED
 }
-pub fn getNextSector(g: &mut GameState,
-    line: LineRef,
-    sec: SectorRef,
-) -> SectorRef {
+pub fn getNextSector(g: &mut GameState, line: LineRef, sec: SectorRef) -> SectorRef {
     if line.get(&g.p_setup).flags as i32 & ML_TWOSIDED == 0 {
         return SectorRef::NONE;
     }
@@ -168,10 +132,9 @@ pub fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
-        if !other.is_none()
-            && other.get(&g.p_setup).floorheight < floor {
-                floor = other.get(&g.p_setup).floorheight;
-            }
+        if !other.is_none() && other.get(&g.p_setup).floorheight < floor {
+            floor = other.get(&g.p_setup).floorheight;
+        }
         i += 1;
     }
     floor
@@ -185,18 +148,14 @@ pub fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
-        if !other.is_none()
-            && other.get(&g.p_setup).floorheight > floor {
-                floor = other.get(&g.p_setup).floorheight;
-            }
+        if !other.is_none() && other.get(&g.p_setup).floorheight > floor {
+            floor = other.get(&g.p_setup).floorheight;
+        }
         i += 1;
     }
     floor
 }
-pub fn P_FindNextHighestFloor(g: &mut GameState, 
-    sec: SectorRef,
-    currentheight: i32,
-) -> fixed_t {
+pub fn P_FindNextHighestFloor(g: &mut GameState, sec: SectorRef, currentheight: i32) -> fixed_t {
     let mut i: i32 = 0;
     let mut h: i32 = 0;
     let mut min: i32 = 0;
@@ -209,17 +168,19 @@ pub fn P_FindNextHighestFloor(g: &mut GameState,
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
-        if !other.is_none()
-            && other.get(&g.p_setup).floorheight > height {
-                if h == MAX_ADJOINING_SECTORS + 1 {
-                    height = other.get(&g.p_setup).floorheight;
-                } else if h == MAX_ADJOINING_SECTORS + 2 {
-                    I_Error(g, "Sector with more than 22 adjoining sectors. Vanilla will crash here");
-                }
-                let fresh1 = h;
-                h += 1;
-                heightlist[fresh1 as usize] = other.get(&g.p_setup).floorheight;
+        if !other.is_none() && other.get(&g.p_setup).floorheight > height {
+            if h == MAX_ADJOINING_SECTORS + 1 {
+                height = other.get(&g.p_setup).floorheight;
+            } else if h == MAX_ADJOINING_SECTORS + 2 {
+                I_Error(
+                    g,
+                    "Sector with more than 22 adjoining sectors. Vanilla will crash here",
+                );
             }
+            let fresh1 = h;
+            h += 1;
+            heightlist[fresh1 as usize] = other.get(&g.p_setup).floorheight;
+        }
         i += 1;
     }
     if h == 0 {
@@ -244,10 +205,9 @@ pub fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixe
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
-        if !other.is_none()
-            && other.get(&g.p_setup).ceilingheight < height {
-                height = other.get(&g.p_setup).ceilingheight;
-            }
+        if !other.is_none() && other.get(&g.p_setup).ceilingheight < height {
+            height = other.get(&g.p_setup).ceilingheight;
+        }
         i += 1;
     }
     height
@@ -261,34 +221,25 @@ pub fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fix
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
-        if !other.is_none()
-            && other.get(&g.p_setup).ceilingheight > height {
-                height = other.get(&g.p_setup).ceilingheight;
-            }
+        if !other.is_none() && other.get(&g.p_setup).ceilingheight > height {
+            height = other.get(&g.p_setup).ceilingheight;
+        }
         i += 1;
     }
     height
 }
-pub fn P_FindSectorFromLineTag(g: &mut GameState, 
-    line: LineRef,
-    start: i32,
-) -> i32 {
+pub fn P_FindSectorFromLineTag(g: &mut GameState, line: LineRef, start: i32) -> i32 {
     let mut i: i32 = 0;
     i = start + 1;
     while i < g.p_setup.numsectors {
-        if g.p_setup.sectors[(i) as usize].tag as i32
-            == line.get(&g.p_setup).tag as i32
-        {
+        if g.p_setup.sectors[(i) as usize].tag as i32 == line.get(&g.p_setup).tag as i32 {
             return i;
         }
         i += 1;
     }
     -1
 }
-pub fn P_FindMinSurroundingLight(g: &mut GameState,
-    sector: SectorRef,
-    max: i32,
-) -> i32 {
+pub fn P_FindMinSurroundingLight(g: &mut GameState, sector: SectorRef, max: i32) -> i32 {
     let mut i: i32 = 0;
     let mut min: i32 = 0;
     let mut line: LineRef = LineRef::NONE;
@@ -298,19 +249,14 @@ pub fn P_FindMinSurroundingLight(g: &mut GameState,
     while i < sector.get(&g.p_setup).linecount {
         line = sector.line(&g.p_setup, (i) as usize);
         check = getNextSector(g, line, sector);
-        if !check.is_none()
-            && (check.get(&g.p_setup).lightlevel as i32) < min {
-                min = check.get(&g.p_setup).lightlevel as i32;
-            }
+        if !check.is_none() && (check.get(&g.p_setup).lightlevel as i32) < min {
+            min = check.get(&g.p_setup).lightlevel as i32;
+        }
         i += 1;
     }
     min
 }
-pub fn P_CrossSpecialLine(g: &mut GameState, 
-    linenum: i32,
-    side: i32,
-    thing: MobjRef,
-) {
+pub fn P_CrossSpecialLine(g: &mut GameState, linenum: i32, side: i32, thing: MobjRef) {
     let mut line: LineRef = LineRef::NONE;
     let mut ok: i32 = 0;
     line = LineRef(linenum as i64);
@@ -622,44 +568,48 @@ pub fn P_ShootSpecialLine(g: &mut GameState, thing: MobjRef, line: LineRef) {
 }
 pub fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
     let mut sector: SectorRef = SectorRef::NONE;
-    sector = g.p_tick.mobj(player.get(&g.g_game).mo).subsector.get(&g.p_setup).sector;
+    sector = g
+        .p_tick
+        .mobj(player.get(&g.g_game).mo)
+        .subsector
+        .get(&g.p_setup)
+        .sector;
     if g.p_tick.mobj(player.get(&g.g_game).mo).z != sector.get(&g.p_setup).floorheight {
         return;
     }
     match sector.get(&g.p_setup).special as i32 {
         5 => {
             if player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] == 0
-                && g.p_tick.leveltime & 0x1f_i32 == 0 {
-                    P_DamageMobj(g, 
-                        player.get(&g.g_game).mo,
-                        MobjRef::NONE,
-                        MobjRef::NONE,
-                        10,
-                    );
-                }
+                && g.p_tick.leveltime & 0x1f_i32 == 0
+            {
+                P_DamageMobj(
+                    g,
+                    player.get(&g.g_game).mo,
+                    MobjRef::NONE,
+                    MobjRef::NONE,
+                    10,
+                );
+            }
         }
         7 => {
             if player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] == 0
-                && g.p_tick.leveltime & 0x1f_i32 == 0 {
-                    P_DamageMobj(g, 
-                        player.get(&g.g_game).mo,
-                        MobjRef::NONE,
-                        MobjRef::NONE,
-                        5,
-                    );
-                }
+                && g.p_tick.leveltime & 0x1f_i32 == 0
+            {
+                P_DamageMobj(g, player.get(&g.g_game).mo, MobjRef::NONE, MobjRef::NONE, 5);
+            }
         }
         16 | 4 => {
-            if (player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] == 0
-                || P_Random(g) < 5)
-                && g.p_tick.leveltime & 0x1f_i32 == 0 {
-                    P_DamageMobj(g, 
-                        player.get(&g.g_game).mo,
-                        MobjRef::NONE,
-                        MobjRef::NONE,
-                        20,
-                    );
-                }
+            if (player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] == 0 || P_Random(g) < 5)
+                && g.p_tick.leveltime & 0x1f_i32 == 0
+            {
+                P_DamageMobj(
+                    g,
+                    player.get(&g.g_game).mo,
+                    MobjRef::NONE,
+                    MobjRef::NONE,
+                    20,
+                );
+            }
         }
         9 => {
             player.get_mut(&mut g.g_game).secretcount += 1;
@@ -668,7 +618,8 @@ pub fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
         11 => {
             player.get_mut(&mut g.g_game).cheats &= !(CF_GODMODE as i32);
             if g.p_tick.leveltime & 0x1f_i32 == 0 {
-                P_DamageMobj(g, 
+                P_DamageMobj(
+                    g,
                     player.get(&g.g_game).mo,
                     MobjRef::NONE,
                     MobjRef::NONE,
@@ -680,7 +631,13 @@ pub fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
             }
         }
         _ => {
-            I_Error(g, &::std::format!("P_PlayerInSpecialSector: unknown special {}", sector.get(&g.p_setup).special as i32));
+            I_Error(
+                g,
+                &::std::format!(
+                    "P_PlayerInSpecialSector: unknown special {}",
+                    sector.get(&g.p_setup).special as i32
+                ),
+            );
         }
     };
 }
@@ -711,7 +668,10 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
     while i < g.p_spec.numlinespecials as i32 {
         line = g.p_spec.linespeciallist[i as usize];
         if line.get(&g.p_setup).special as i32 == 48 {
-            { let __s = line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].textureoffset += FRACUNIT; }
+            {
+                let __s = line.get(&g.p_setup).sidenum[0] as usize;
+                g.p_setup.sides[__s].textureoffset += FRACUNIT;
+            }
         }
         i += 1;
     }
@@ -722,18 +682,42 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
             if g.p_switch.buttonlist[i as usize].btimer == 0 {
                 match g.p_switch.buttonlist[i as usize].where_0 {
                     0 => {
-                        { let __s = g.p_switch.buttonlist[i as usize].line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].toptexture = g.p_switch.buttonlist[i as usize].btexture as i16; }
+                        let __s = g.p_switch.buttonlist[i as usize]
+                            .line
+                            .get(&g.p_setup)
+                            .sidenum[0] as usize;
+                        g.p_setup.sides[__s].toptexture =
+                            g.p_switch.buttonlist[i as usize].btexture as i16;
                     }
                     1 => {
-                        { let __s = g.p_switch.buttonlist[i as usize].line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].midtexture = g.p_switch.buttonlist[i as usize].btexture as i16; }
+                        let __s = g.p_switch.buttonlist[i as usize]
+                            .line
+                            .get(&g.p_setup)
+                            .sidenum[0] as usize;
+                        g.p_setup.sides[__s].midtexture =
+                            g.p_switch.buttonlist[i as usize].btexture as i16;
                     }
                     2 => {
-                        { let __s = g.p_switch.buttonlist[i as usize].line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].bottomtexture = g.p_switch.buttonlist[i as usize].btexture as i16; }
+                        let __s = g.p_switch.buttonlist[i as usize]
+                            .line
+                            .get(&g.p_setup)
+                            .sidenum[0] as usize;
+                        g.p_setup.sides[__s].bottomtexture =
+                            g.p_switch.buttonlist[i as usize].btexture as i16;
                     }
                     _ => {}
                 }
-                { let __a0 = g.p_switch.buttonlist[i as usize].soundorg; S_StartSound(g, __a0, sfx_swtchn as i32); };
-                g.p_switch.buttonlist[i as usize] = button_t { line: LineRef::NONE, where_0: 0, btexture: 0, btimer: 0, soundorg: SoundOrigin::None };
+                {
+                    let __a0 = g.p_switch.buttonlist[i as usize].soundorg;
+                    S_StartSound(g, __a0, sfx_swtchn as i32);
+                };
+                g.p_switch.buttonlist[i as usize] = button_t {
+                    line: LineRef::NONE,
+                    where_0: 0,
+                    btexture: 0,
+                    btimer: 0,
+                    soundorg: SoundOrigin::None,
+                };
             }
         }
         i += 1;
@@ -747,8 +731,14 @@ fn DonutOverrun(g: &mut GameState, _line: LineRef, _pillar_sector: SectorRef) ->
         g.p_spec.tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
         p = M_CheckParmWithArgs(g, "-donut", 2);
         if p > 0 {
-            M_StrToInt(&g.m_argv.args[(p + 1) as usize], &mut g.p_spec.tmp_s3_floorheight);
-            M_StrToInt(&g.m_argv.args[(p + 2) as usize], &mut g.p_spec.tmp_s3_floorpic);
+            M_StrToInt(
+                &g.m_argv.args[(p + 1) as usize],
+                &mut g.p_spec.tmp_s3_floorheight,
+            );
+            M_StrToInt(
+                &g.m_argv.args[(p + 2) as usize],
+                &mut g.p_spec.tmp_s3_floorpic,
+            );
             if g.p_spec.tmp_s3_floorpic >= g.r_data.numflats {
                 eprintln!("DonutOverrun: The second parameter for \"-donut\" switch should be greater than 0 and less than number of flats ({}). Using default value ({}) instead. ", g.r_data.numflats, DONUT_FLOORPIC_DEFAULT);
                 g.p_spec.tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
@@ -900,7 +890,13 @@ pub fn P_SpawnSpecials(g: &mut GameState) {
     }
     i = 0;
     while i < MAXBUTTONS {
-        g.p_switch.buttonlist[i as usize] = button_t { line: LineRef::NONE, where_0: 0, btexture: 0, btimer: 0, soundorg: SoundOrigin::None };
+        g.p_switch.buttonlist[i as usize] = button_t {
+            line: LineRef::NONE,
+            where_0: 0,
+            btexture: 0,
+            btimer: 0,
+            soundorg: SoundOrigin::None,
+        };
         i += 1;
     }
 }
@@ -923,147 +919,147 @@ impl PSpecState {
             tmp_s3_floorheight: 0,
             first: 1,
             animdefs: {
-    [
-        animdef_t {
-            istexture: false_0,
-            endname: *b"NUKAGE3\0\0",
-            startname: *b"NUKAGE1\0\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: false_0,
-            endname: *b"FWATER4\0\0",
-            startname: *b"FWATER1\0\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: false_0,
-            endname: *b"SWATER4\0\0",
-            startname: *b"SWATER1\0\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: false_0,
-            endname: *b"LAVA4\0\0\0\0",
-            startname: *b"LAVA1\0\0\0\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: false_0,
-            endname: *b"BLOOD3\0\0\0",
-            startname: *b"BLOOD1\0\0\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: false_0,
-            endname: *b"RROCK08\0\0",
-            startname: *b"RROCK05\0\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: false_0,
-            endname: *b"SLIME04\0\0",
-            startname: *b"SLIME01\0\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: false_0,
-            endname: *b"SLIME08\0\0",
-            startname: *b"SLIME05\0\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: false_0,
-            endname: *b"SLIME12\0\0",
-            startname: *b"SLIME09\0\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: *b"BLODGR4\0\0",
-            startname: *b"BLODGR1\0\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: *b"SLADRIP3\0",
-            startname: *b"SLADRIP1\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: *b"BLODRIP4\0",
-            startname: *b"BLODRIP1\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: *b"FIREWALL\0",
-            startname: *b"FIREWALA\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: *b"GSTFONT3\0",
-            startname: *b"GSTFONT1\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: *b"FIRELAVA\0",
-            startname: *b"FIRELAV3\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: *b"FIREMAG3\0",
-            startname: *b"FIREMAG1\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: *b"FIREBLU2\0",
-            startname: *b"FIREBLU1\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: *b"ROCKRED3\0",
-            startname: *b"ROCKRED1\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: *b"BFALL4\0\0\0",
-            startname: *b"BFALL1\0\0\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: *b"SFALL4\0\0\0",
-            startname: *b"SFALL1\0\0\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: *b"WFALL4\0\0\0",
-            startname: *b"WFALL1\0\0\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: true_0,
-            endname: *b"DBRAIN4\0\0",
-            startname: *b"DBRAIN1\0\0",
-            speed: 8,
-        },
-        animdef_t {
-            istexture: -1,
-            endname: *b"\0\0\0\0\0\0\0\0\0",
-            startname: *b"\0\0\0\0\0\0\0\0\0",
-            speed: 0,
-        },
-    ]
-},
+                [
+                    animdef_t {
+                        istexture: false_0,
+                        endname: *b"NUKAGE3\0\0",
+                        startname: *b"NUKAGE1\0\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: false_0,
+                        endname: *b"FWATER4\0\0",
+                        startname: *b"FWATER1\0\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: false_0,
+                        endname: *b"SWATER4\0\0",
+                        startname: *b"SWATER1\0\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: false_0,
+                        endname: *b"LAVA4\0\0\0\0",
+                        startname: *b"LAVA1\0\0\0\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: false_0,
+                        endname: *b"BLOOD3\0\0\0",
+                        startname: *b"BLOOD1\0\0\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: false_0,
+                        endname: *b"RROCK08\0\0",
+                        startname: *b"RROCK05\0\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: false_0,
+                        endname: *b"SLIME04\0\0",
+                        startname: *b"SLIME01\0\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: false_0,
+                        endname: *b"SLIME08\0\0",
+                        startname: *b"SLIME05\0\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: false_0,
+                        endname: *b"SLIME12\0\0",
+                        startname: *b"SLIME09\0\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: true_0,
+                        endname: *b"BLODGR4\0\0",
+                        startname: *b"BLODGR1\0\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: true_0,
+                        endname: *b"SLADRIP3\0",
+                        startname: *b"SLADRIP1\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: true_0,
+                        endname: *b"BLODRIP4\0",
+                        startname: *b"BLODRIP1\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: true_0,
+                        endname: *b"FIREWALL\0",
+                        startname: *b"FIREWALA\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: true_0,
+                        endname: *b"GSTFONT3\0",
+                        startname: *b"GSTFONT1\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: true_0,
+                        endname: *b"FIRELAVA\0",
+                        startname: *b"FIRELAV3\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: true_0,
+                        endname: *b"FIREMAG3\0",
+                        startname: *b"FIREMAG1\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: true_0,
+                        endname: *b"FIREBLU2\0",
+                        startname: *b"FIREBLU1\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: true_0,
+                        endname: *b"ROCKRED3\0",
+                        startname: *b"ROCKRED1\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: true_0,
+                        endname: *b"BFALL4\0\0\0",
+                        startname: *b"BFALL1\0\0\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: true_0,
+                        endname: *b"SFALL4\0\0\0",
+                        startname: *b"SFALL1\0\0\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: true_0,
+                        endname: *b"WFALL4\0\0\0",
+                        startname: *b"WFALL1\0\0\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: true_0,
+                        endname: *b"DBRAIN4\0\0",
+                        startname: *b"DBRAIN1\0\0",
+                        speed: 8,
+                    },
+                    animdef_t {
+                        istexture: -1,
+                        endname: *b"\0\0\0\0\0\0\0\0\0",
+                        startname: *b"\0\0\0\0\0\0\0\0\0",
+                        speed: 0,
+                    },
+                ]
+            },
             anims: Vec::new(),
             levelTimer: false,
             levelTimeCount: 0,

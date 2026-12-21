@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 //! Sound/music backend stub: tracks channels without mixing (C: i_sound.c).
+use crate::src::game::GameState;
 use crate::types::*;
-use crate::src::game::{GameState};
 // The port has no sound or music backend: in the C code `sound_module`/`music_module` were always NULL,
 // so every entry point below was a no-op returning 0/false/NULL. They are kept so the callers in
 // `s_sound.rs` stay unchanged until a real backend exists.
@@ -11,13 +11,7 @@ pub fn I_GetSfxLumpNum(_g: &mut GameState, _sfxinfo: usize) -> i32 {
     0
 }
 pub fn I_UpdateSound(_g: &mut GameState) {}
-pub fn I_UpdateSoundParams(
-    _g: &mut GameState,
-    _channel: i32,
-    _vol: i32,
-    _sep: i32,
-) {
-}
+pub fn I_UpdateSoundParams(_g: &mut GameState, _channel: i32, _vol: i32, _sep: i32) {}
 pub fn I_StartSound(
     _g: &mut GameState,
     _sfxinfo: usize,

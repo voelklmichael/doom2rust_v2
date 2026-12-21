@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 //! Shared type definitions and Doom domain aliases (fixed_t, angle_t, byte, ...).
-use crate::src::game::{GameState};
+use crate::src::game::GameState;
 pub type byte = u8;
 pub type C2RustUnnamed_PU_NUM_TAGS = u32;
 pub const PU_CACHE: C2RustUnnamed_PU_NUM_TAGS = 8;
@@ -60,7 +60,6 @@ pub type angle_t = u32;
 #[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct thinker_s {
-    
     /// `degenmobj_t`/`mobj_t` prefix layout stay identical.
     /// Set by `P_RemoveMobj`: the mobj is freed when `P_RunThinkers` reaches it (C: function == -1).
     pub removed: u32,
@@ -68,10 +67,10 @@ pub struct thinker_s {
     pub id: u32,
 }
 pub type thinker_t = thinker_s;
-pub use crate::src::p_tick::{MobjRef, SpecialRef};
-pub use crate::src::info::{StateRef, InfoRef};
 pub use crate::src::g_game::PlayerRef;
-pub use crate::src::p_setup::{SectorRef, VertexRef, LineRef, SideRef, SubsectorRef, SegRef};
+pub use crate::src::info::{InfoRef, StateRef};
+pub use crate::src::p_setup::{LineRef, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef};
+pub use crate::src::p_tick::{MobjRef, SpecialRef};
 #[derive(Copy, Clone, Default)]
 #[repr(C, packed)]
 pub struct mapthing_t {
@@ -1346,58 +1345,58 @@ pub struct player_s {
 impl player_s {
     pub const fn zeroed() -> Self {
         player_s {
-    mo: MobjRef::NONE,
-    playerstate: PST_LIVE,
-    cmd: ticcmd_t {
-        forwardmove: 0,
-        sidemove: 0,
-        angleturn: 0,
-        chatchar: 0,
-        buttons: 0,
-        consistancy: 0,
-        buttons2: 0,
-        inventory: 0,
-        lookfly: 0,
-        arti: 0,
-    },
-    viewz: 0,
-    viewheight: 0,
-    deltaviewheight: 0,
-    bob: 0,
-    health: 0,
-    armorpoints: 0,
-    armortype: 0,
-    powers: [0; 6],
-    cards: [false; 6],
-    backpack: false,
-    frags: [0; 4],
-    readyweapon: wp_fist,
-    pendingweapon: wp_fist,
-    weaponowned: [false; 9],
-    ammo: [0; 4],
-    maxammo: [0; 4],
-    attackdown: 0,
-    usedown: 0,
-    cheats: 0,
-    refire: 0,
-    killcount: 0,
-    itemcount: 0,
-    secretcount: 0,
-    message: None,
-    damagecount: 0,
-    bonuscount: 0,
-    attacker: MobjRef::NONE,
-    extralight: 0,
-    fixedcolormap: 0,
-    colormap: 0,
-    psprites: [pspdef_t {
-        state: StateRef::NONE,
-        tics: 0,
-        sx: 0,
-        sy: 0,
-    }; 2],
-    didsecret: false,
-}
+            mo: MobjRef::NONE,
+            playerstate: PST_LIVE,
+            cmd: ticcmd_t {
+                forwardmove: 0,
+                sidemove: 0,
+                angleturn: 0,
+                chatchar: 0,
+                buttons: 0,
+                consistancy: 0,
+                buttons2: 0,
+                inventory: 0,
+                lookfly: 0,
+                arti: 0,
+            },
+            viewz: 0,
+            viewheight: 0,
+            deltaviewheight: 0,
+            bob: 0,
+            health: 0,
+            armorpoints: 0,
+            armortype: 0,
+            powers: [0; 6],
+            cards: [false; 6],
+            backpack: false,
+            frags: [0; 4],
+            readyweapon: wp_fist,
+            pendingweapon: wp_fist,
+            weaponowned: [false; 9],
+            ammo: [0; 4],
+            maxammo: [0; 4],
+            attackdown: 0,
+            usedown: 0,
+            cheats: 0,
+            refire: 0,
+            killcount: 0,
+            itemcount: 0,
+            secretcount: 0,
+            message: None,
+            damagecount: 0,
+            bonuscount: 0,
+            attacker: MobjRef::NONE,
+            extralight: 0,
+            fixedcolormap: 0,
+            colormap: 0,
+            psprites: [pspdef_t {
+                state: StateRef::NONE,
+                tics: 0,
+                sx: 0,
+                sy: 0,
+            }; 2],
+            didsecret: false,
+        }
     }
 }
 #[derive(Copy, Clone)]
@@ -1425,7 +1424,18 @@ pub struct ticcmd_t {
 }
 impl ticcmd_t {
     pub const fn zeroed() -> Self {
-        Self { forwardmove: 0, sidemove: 0, angleturn: 0, chatchar: 0, buttons: 0, consistancy: 0, buttons2: 0, inventory: 0, lookfly: 0, arti: 0 }
+        Self {
+            forwardmove: 0,
+            sidemove: 0,
+            angleturn: 0,
+            chatchar: 0,
+            buttons: 0,
+            consistancy: 0,
+            buttons2: 0,
+            inventory: 0,
+            lookfly: 0,
+            arti: 0,
+        }
     }
 }
 pub type playerstate_t = u32;
@@ -1548,18 +1558,15 @@ pub const ML_MAPPED: i32 = 256;
 pub const SCREENWIDTH: i32 = 320;
 pub const SCREENHEIGHT: i32 = 200;
 pub const MAPBLOCKUNITS: i32 = 128;
-pub const AM_MSGHEADER: i32 =
-    (('a' as i32) << 24) + (('m' as i32) << 16);
-pub const REDS: i32 =
-    256 - 5 * 16;
+pub const AM_MSGHEADER: i32 = (('a' as i32) << 24) + (('m' as i32) << 16);
+pub const REDS: i32 = 256 - 5 * 16;
 pub const REDRANGE: i32 = 16;
 pub const GREENS: i32 = 7 * 16;
 pub const GREENRANGE: i32 = 16;
 pub const GRAYS: i32 = 6 * 16;
 pub const GRAYSRANGE: i32 = 16;
 pub const BROWNS: i32 = 4 * 16;
-pub const YELLOWS: i32 =
-    256 - 32 + 7;
+pub const YELLOWS: i32 = 256 - 32 + 7;
 pub const BLACK: i32 = 0;
 pub const WHITE: i32 = 256 - 47;
 pub const BACKGROUND: i32 = BLACK;
@@ -1575,15 +1582,11 @@ pub const GRIDCOLORS: i32 = GRAYS + GRAYSRANGE / 2;
 pub const XHAIRCOLORS: i32 = GRAYS;
 pub const AM_NUMMARKPOINTS: i32 = 10;
 pub const INITSCALEMTOF: f64 = 0.2f64 * FRACUNIT as f64;
-pub const M_ZOOMIN: i32 =
-    (1.02f64 * FRACUNIT as f64) as i32;
-pub const M_ZOOMOUT: i32 =
-    (FRACUNIT as f64 / 1.02f64) as i32;
+pub const M_ZOOMIN: i32 = (1.02f64 * FRACUNIT as f64) as i32;
+pub const M_ZOOMOUT: i32 = (FRACUNIT as f64 / 1.02f64) as i32;
 pub const LINE_NEVERSEE: i32 = ML_DONTDRAW;
-pub const R_0: i32 =
-    8 * 16 * FRACUNIT / 7;
-pub const R_1: i32 =
-    8 * 16 * FRACUNIT / 7;
+pub const R_0: i32 = 8 * 16 * FRACUNIT / 7;
+pub const R_1: i32 = 8 * 16 * FRACUNIT / 7;
 pub const R_2: i32 = 1 << FRACBITS;
 pub const R: i32 = 1 << FRACBITS;
 pub const __INT_MAX__: i32 = 2147483647;
@@ -1671,8 +1674,7 @@ pub struct net_gamesettings_t {
     pub consoleplayer: i32,
     pub player_classes: [i32; 8],
 }
-pub type netgame_startup_callback_t =
-    Option<fn(&mut GameState, i32, i32) -> bool>;
+pub type netgame_startup_callback_t = Option<fn(&mut GameState, i32, i32) -> bool>;
 #[derive(Copy, Clone)]
 pub struct loop_interface_t {
     pub ProcessEvents: fn(&mut GameState) -> (),
@@ -2230,14 +2232,7 @@ pub struct screen_mode_t {
     pub width: i32,
     pub height: i32,
     pub InitMode: Option<fn(&mut GameState, *mut byte) -> ()>,
-    pub DrawScreen: Option<
-        fn(&mut GameState, 
-            i32,
-            i32,
-            i32,
-            i32,
-        ) -> bool,
-    >,
+    pub DrawScreen: Option<fn(&mut GameState, i32, i32, i32, i32) -> bool>,
     pub poor_quality: bool,
 }
 pub const SCREENWIDTH_4_3: i32 = 256;
@@ -2301,8 +2296,7 @@ pub const BOXTOP: C2RustUnnamed_BOXRIGHT = 0;
 pub const INT_MIN: i32 = -__INT_MAX__ - 1;
 pub const KEY_PAUSE: i32 = 0xff_i32;
 pub const KEY_MINUS: i32 = 0x2d_i32;
-pub const KEY_CAPSLOCK: i32 =
-    0x80_i32 + 0x3a_i32;
+pub const KEY_CAPSLOCK: i32 = 0x80_i32 + 0x3a_i32;
 pub const KEY_SCRLCK: i32 = 0x80_i32 + 0x46_i32;
 pub const KEY_HOME: i32 = 0x80_i32 + 0x47_i32;
 pub const KEY_END: i32 = 0x80_i32 + 0x4f_i32;
@@ -2499,8 +2493,7 @@ pub const ML_SOUNDBLOCK: i32 = 64;
 pub const FLOATSPEED: i32 = FRACUNIT * 4;
 pub const MAPBLOCKSHIFT: i32 = FRACBITS + 7;
 pub const MELEERANGE: i32 = 64 * FRACUNIT;
-pub const MISSILERANGE: i32 =
-    32 * 64 * FRACUNIT;
+pub const MISSILERANGE: i32 = 32 * 64 * FRACUNIT;
 pub const FATSPREAD: i32 = ANG90 / 8;
 pub const SKULLSPEED: i32 = 20 * FRACUNIT;
 pub type stair_e = u32;
@@ -2867,8 +2860,7 @@ pub const LIGHTSCALESHIFT: i32 = 12;
 pub const MAXLIGHTZ: i32 = 128;
 pub const LIGHTZSHIFT: i32 = 20;
 pub const NUMCOLORMAPS: i32 = 32;
-pub type planefunction_t =
-    Option<fn(&mut GameState, i32, i32) -> ()>;
+pub type planefunction_t = Option<fn(&mut GameState, i32, i32) -> ()>;
 pub const MAXDRAWSEGS: i32 = 256;
 pub const LIGHTSEGSHIFT: i32 = 4;
 pub const ANGLETOSKYSHIFT: i32 = 22;
@@ -2966,8 +2958,7 @@ pub const ST_NUMPAINFACES: i32 = 5;
 pub const ST_NUMSTRAIGHTFACES: i32 = 3;
 pub const ST_NUMTURNFACES: i32 = 2;
 pub const ST_NUMSPECIALFACES: i32 = 3;
-pub const ST_FACESTRIDE: i32 =
-    ST_NUMSTRAIGHTFACES + ST_NUMTURNFACES + ST_NUMSPECIALFACES;
+pub const ST_FACESTRIDE: i32 = ST_NUMSTRAIGHTFACES + ST_NUMTURNFACES + ST_NUMSPECIALFACES;
 pub const ST_TURNOFFSET: i32 = 3;
 pub const ST_OUCHOFFSET: i32 = ST_TURNOFFSET + ST_NUMTURNFACES;
 pub const ST_EVILGRINOFFSET: i32 = ST_OUCHOFFSET + 1;
@@ -3029,8 +3020,7 @@ pub const ST_MAXAMMO3X: i32 = 314;
 pub const ST_MAXAMMO3Y: i32 = 185;
 pub const MAX_CAPTURES: i32 = 32;
 pub const SLOPERANGE: i32 = 2048;
-pub type vpatchclipfunc_t =
-    Option<fn(&mut GameState, *mut patch_t, i32, i32) -> bool>;
+pub type vpatchclipfunc_t = Option<fn(&mut GameState, *mut patch_t, i32, i32) -> bool>;
 #[derive(Copy, Clone)]
 #[repr(C, packed)]
 pub struct pcx_t {

@@ -1,18 +1,14 @@
 #![forbid(unsafe_code)]
 //! Floor/ceiling visplane rendering (C: r_plane.c).
-use crate::types::*;
-use crate::src::i_system::{I_Error};
+use crate::src::game::GameState;
+use crate::src::i_system::I_Error;
 use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::r_data::{R_GetColumn};
+use crate::src::r_data::R_GetColumn;
 use crate::src::r_draw::CM_NULL;
 use crate::src::w_wad::{W_LumpData, W_ReleaseLumpNum};
-use crate::src::game::{GameState};
+use crate::types::*;
 pub fn R_InitPlanes() {}
-pub fn R_MapPlane(g: &mut GameState, 
-    y: i32,
-    x1: i32,
-    x2: i32,
-) {
+pub fn R_MapPlane(g: &mut GameState, y: i32, x1: i32, x2: i32) {
     let mut angle: angle_t = 0;
     let mut distance: fixed_t = 0;
     let mut length: fixed_t = 0;
@@ -22,7 +18,8 @@ pub fn R_MapPlane(g: &mut GameState,
     }
     if g.r_plane.planeheight != g.r_plane.cachedheight[y as usize] {
         g.r_plane.cachedheight[y as usize] = g.r_plane.planeheight;
-        g.r_plane.cacheddistance[y as usize] = FixedMul(g.r_plane.planeheight, g.r_plane.yslope[y as usize]);
+        g.r_plane.cacheddistance[y as usize] =
+            FixedMul(g.r_plane.planeheight, g.r_plane.yslope[y as usize]);
         distance = g.r_plane.cacheddistance[y as usize];
         g.r_plane.cachedxstep[y as usize] = FixedMul(distance, g.r_plane.basexscale);
         g.r_draw.ds_xstep = g.r_plane.cachedxstep[y as usize];
@@ -34,8 +31,13 @@ pub fn R_MapPlane(g: &mut GameState,
         g.r_draw.ds_ystep = g.r_plane.cachedystep[y as usize];
     }
     length = FixedMul(distance, g.r_plane.distscale[x1 as usize]);
-    angle = g.r_main.viewangle.wrapping_add(g.r_main.xtoviewangle[x1 as usize]) >> ANGLETOFINESHIFT;
-    g.r_draw.ds_xfrac = g.r_main.viewx + FixedMul(g.tables.finesine[2048 + (angle) as usize], length);
+    angle = g
+        .r_main
+        .viewangle
+        .wrapping_add(g.r_main.xtoviewangle[x1 as usize])
+        >> ANGLETOFINESHIFT;
+    g.r_draw.ds_xfrac =
+        g.r_main.viewx + FixedMul(g.tables.finesine[2048 + (angle) as usize], length);
     g.r_draw.ds_yfrac = -g.r_main.viewy - FixedMul(g.tables.finesine[angle as usize], length);
     if g.r_main.fixedcolormap != CM_NULL {
         g.r_draw.ds_colormap = g.r_main.fixedcolormap;
@@ -64,10 +66,18 @@ pub fn R_ClearPlanes(g: &mut GameState) {
     g.r_plane.lastopening = CLIP_OPENINGS;
     g.r_plane.cachedheight = [0; 200];
     angle = g.r_main.viewangle.wrapping_sub(ANG90 as angle_t) >> ANGLETOFINESHIFT;
-    g.r_plane.basexscale = FixedDiv(g.tables.finesine[2048 + (angle) as usize], g.r_main.centerxfrac);
+    g.r_plane.basexscale = FixedDiv(
+        g.tables.finesine[2048 + (angle) as usize],
+        g.r_main.centerxfrac,
+    );
     g.r_plane.baseyscale = -FixedDiv(g.tables.finesine[angle as usize], g.r_main.centerxfrac);
 }
-pub fn R_FindPlane(g: &mut GameState, mut height: fixed_t, picnum: i32, mut lightlevel: i32) -> usize {
+pub fn R_FindPlane(
+    g: &mut GameState,
+    mut height: fixed_t,
+    picnum: i32,
+    mut lightlevel: i32,
+) -> usize {
     if picnum == g.r_sky.skyflatnum {
         height = 0;
         lightlevel = 0;
@@ -98,8 +108,16 @@ pub fn R_FindPlane(g: &mut GameState, mut height: fixed_t, picnum: i32, mut ligh
     check
 }
 pub fn R_CheckPlane(g: &mut GameState, mut pl: usize, start: i32, stop: i32) -> usize {
-    let (intrl, unionl) = if start < g.r_plane.visplanes[pl].minx { (g.r_plane.visplanes[pl].minx, start) } else { (start, g.r_plane.visplanes[pl].minx) };
-    let (intrh, unionh) = if stop > g.r_plane.visplanes[pl].maxx { (g.r_plane.visplanes[pl].maxx, stop) } else { (stop, g.r_plane.visplanes[pl].maxx) };
+    let (intrl, unionl) = if start < g.r_plane.visplanes[pl].minx {
+        (g.r_plane.visplanes[pl].minx, start)
+    } else {
+        (start, g.r_plane.visplanes[pl].minx)
+    };
+    let (intrh, unionh) = if stop > g.r_plane.visplanes[pl].maxx {
+        (g.r_plane.visplanes[pl].maxx, stop)
+    } else {
+        (stop, g.r_plane.visplanes[pl].maxx)
+    };
     let mut x = intrl;
     while x <= intrh {
         if g.r_plane.visplanes[pl].top[(x + 1) as usize] != 0xff {
@@ -116,7 +134,11 @@ pub fn R_CheckPlane(g: &mut GameState, mut pl: usize, start: i32, stop: i32) -> 
     if last >= MAXVISPLANES as usize {
         I_Error(g, "R_CheckPlane: no more visplanes");
     }
-    let (h, pic, light) = (g.r_plane.visplanes[pl].height, g.r_plane.visplanes[pl].picnum, g.r_plane.visplanes[pl].lightlevel);
+    let (h, pic, light) = (
+        g.r_plane.visplanes[pl].height,
+        g.r_plane.visplanes[pl].picnum,
+        g.r_plane.visplanes[pl].lightlevel,
+    );
     let n = &mut g.r_plane.visplanes[last];
     n.height = h;
     n.picnum = pic;
@@ -129,19 +151,19 @@ pub fn R_CheckPlane(g: &mut GameState, mut pl: usize, start: i32, stop: i32) -> 
     n.top[1..321].fill(0xff);
     pl
 }
-pub fn R_MakeSpans(g: &mut GameState, 
-    x: i32,
-    mut t1: i32,
-    mut b1: i32,
-    mut t2: i32,
-    mut b2: i32,
-) {
+pub fn R_MakeSpans(g: &mut GameState, x: i32, mut t1: i32, mut b1: i32, mut t2: i32, mut b2: i32) {
     while t1 < t2 && t1 <= b1 {
-        { let __a1 = g.r_plane.spanstart[t1 as usize]; R_MapPlane(g, t1, __a1, x - 1); };
+        {
+            let __a1 = g.r_plane.spanstart[t1 as usize];
+            R_MapPlane(g, t1, __a1, x - 1);
+        };
         t1 += 1;
     }
     while b1 > b2 && b1 >= t1 {
-        { let __a1 = g.r_plane.spanstart[b1 as usize]; R_MapPlane(g, b1, __a1, x - 1); };
+        {
+            let __a1 = g.r_plane.spanstart[b1 as usize];
+            R_MapPlane(g, b1, __a1, x - 1);
+        };
         b1 -= 1;
     }
     while t2 < t1 && t2 <= b2 {
@@ -155,13 +177,28 @@ pub fn R_MakeSpans(g: &mut GameState,
 }
 pub fn R_DrawPlanes(g: &mut GameState) {
     if g.r_bsp.ds_p > MAXDRAWSEGS as usize {
-        I_Error(g, &::std::format!("R_DrawPlanes: drawsegs overflow ({})", g.r_bsp.ds_p));
+        I_Error(
+            g,
+            &::std::format!("R_DrawPlanes: drawsegs overflow ({})", g.r_bsp.ds_p),
+        );
     }
     if g.r_plane.lastvisplane > MAXVISPLANES as usize {
-        I_Error(g, &::std::format!("R_DrawPlanes: visplane overflow ({})", g.r_plane.lastvisplane));
+        I_Error(
+            g,
+            &::std::format!(
+                "R_DrawPlanes: visplane overflow ({})",
+                g.r_plane.lastvisplane
+            ),
+        );
     }
     if g.r_plane.lastopening - CLIP_OPENINGS > (SCREENWIDTH * 64) as isize {
-        I_Error(g, &::std::format!("R_DrawPlanes: opening overflow ({})", g.r_plane.lastopening - CLIP_OPENINGS));
+        I_Error(
+            g,
+            &::std::format!(
+                "R_DrawPlanes: opening overflow ({})",
+                g.r_plane.lastopening - CLIP_OPENINGS
+            ),
+        );
     }
     for pli in 0..g.r_plane.lastvisplane {
         let (minx, maxx, picnum) = {
@@ -179,9 +216,14 @@ pub fn R_DrawPlanes(g: &mut GameState) {
                 g.r_draw.dc_yl = g.r_plane.visplanes[pli].top[(x + 1) as usize] as i32;
                 g.r_draw.dc_yh = g.r_plane.visplanes[pli].bottom[(x + 1) as usize] as i32;
                 if g.r_draw.dc_yl <= g.r_draw.dc_yh {
-                    let angle = (g.r_main.viewangle.wrapping_add(g.r_main.xtoviewangle[x as usize]) >> ANGLETOSKYSHIFT) as i32;
+                    let angle = (g
+                        .r_main
+                        .viewangle
+                        .wrapping_add(g.r_main.xtoviewangle[x as usize])
+                        >> ANGLETOSKYSHIFT) as i32;
                     g.r_draw.dc_x = x;
-                    (g.r_draw.dc_source, g.r_draw.dc_source_ofs) = R_GetColumn(g, g.r_sky.skytexture, angle);
+                    (g.r_draw.dc_source, g.r_draw.dc_source_ofs) =
+                        R_GetColumn(g, g.r_sky.skytexture, angle);
                     g.r_main.colfunc.expect("non-null function pointer")(g);
                 }
             }
@@ -189,8 +231,10 @@ pub fn R_DrawPlanes(g: &mut GameState) {
             let lumpnum = g.r_data.firstflat + g.r_data.flattranslation[picnum as usize];
             W_LumpData(g, lumpnum as u32);
             g.r_draw.ds_source = lumpnum as usize;
-            g.r_plane.planeheight = (g.r_plane.visplanes[pli].height - g.r_main.viewz).wrapping_abs();
-            let mut light = (g.r_plane.visplanes[pli].lightlevel >> LIGHTSEGSHIFT) + g.r_main.extralight;
+            g.r_plane.planeheight =
+                (g.r_plane.visplanes[pli].height - g.r_main.viewz).wrapping_abs();
+            let mut light =
+                (g.r_plane.visplanes[pli].lightlevel >> LIGHTSEGSHIFT) + g.r_main.extralight;
             if light >= LIGHTLEVELS {
                 light = LIGHTLEVELS - 1;
             }
@@ -204,7 +248,12 @@ pub fn R_DrawPlanes(g: &mut GameState) {
             for x in minx..=stop {
                 let (t1, b1, t2, b2) = {
                     let pl = &g.r_plane.visplanes[pli];
-                    (pl.top[x as usize] as i32, pl.bottom[x as usize] as i32, pl.top[(x + 1) as usize] as i32, pl.bottom[(x + 1) as usize] as i32)
+                    (
+                        pl.top[x as usize] as i32,
+                        pl.bottom[x as usize] as i32,
+                        pl.top[(x + 1) as usize] as i32,
+                        pl.bottom[(x + 1) as usize] as i32,
+                    )
                 };
                 R_MakeSpans(g, x, t1, b1, t2, b2);
             }
@@ -228,7 +277,15 @@ pub struct Visplane {
 }
 impl Visplane {
     pub const fn new() -> Self {
-        Self { height: 0, picnum: 0, lightlevel: 0, minx: 0, maxx: 0, top: [0; 322], bottom: [0; 322] }
+        Self {
+            height: 0,
+            picnum: 0,
+            lightlevel: 0,
+            minx: 0,
+            maxx: 0,
+            top: [0; 322],
+            bottom: [0; 322],
+        }
     }
 }
 /// Null clip pointer (vanilla NULL `short *`).

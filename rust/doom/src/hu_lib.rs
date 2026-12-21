@@ -1,11 +1,13 @@
 #![forbid(unsafe_code)]
 //! Heads-up display widget library: text lines and input lines (C: hu_lib.c).
-use crate::types::*;
+use crate::src::game::GameState;
+use crate::src::r_draw::R_VideoErase;
+use crate::src::v_video::V_DrawPatchDirect;
 #[allow(unused_imports)]
-use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
-use crate::src::r_draw::{R_VideoErase};
-use crate::src::v_video::{V_DrawPatchDirect};
-use crate::src::game::{GameState};
+use crate::src::w_wad::{
+    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
+};
+use crate::types::*;
 
 pub const KEY_ENTER: i32 = 13;
 pub const KEY_BACKSPACE: i32 = 0x7f_i32;
@@ -22,7 +24,13 @@ pub struct hu_textline_t {
 }
 impl hu_textline_t {
     pub const fn new() -> Self {
-        Self { x: 0, y: 0, sc: 0, l: Vec::new(), needsupdate: 0 }
+        Self {
+            x: 0,
+            y: 0,
+            sc: 0,
+            l: Vec::new(),
+            needsupdate: 0,
+        }
     }
 }
 /// Scrolling text. Whether it is shown (`on`) is passed by the caller.
@@ -36,7 +44,12 @@ pub struct hu_stext_t {
 const HU_EMPTY_LINE: hu_textline_t = hu_textline_t::new();
 impl hu_stext_t {
     pub const fn new() -> Self {
-        Self { l: [HU_EMPTY_LINE; 4], h: 0, cl: 0, laston: false }
+        Self {
+            l: [HU_EMPTY_LINE; 4],
+            h: 0,
+            cl: 0,
+            laston: false,
+        }
     }
 }
 /// Input text.
@@ -48,7 +61,11 @@ pub struct hu_itext_t {
 }
 impl hu_itext_t {
     pub const fn new() -> Self {
-        Self { l: hu_textline_t::new(), lm: 0, laston: false }
+        Self {
+            l: hu_textline_t::new(),
+            lm: 0,
+            laston: false,
+        }
     }
 }
 
@@ -125,12 +142,24 @@ pub fn HUlib_eraseTextLine(g: &mut GameState, l: &mut hu_textline_t) {
         l.needsupdate -= 1;
     }
 }
-pub fn HUlib_initSText(s: &mut hu_stext_t, x: i32, y: i32, h: i32, font_height: i32, startchar: i32) {
+pub fn HUlib_initSText(
+    s: &mut hu_stext_t,
+    x: i32,
+    y: i32,
+    h: i32,
+    font_height: i32,
+    startchar: i32,
+) {
     s.h = h;
     s.laston = true;
     s.cl = 0;
     for i in 0..h {
-        HUlib_initTextLine(&mut s.l[i as usize], x, y - i * (font_height + 1), startchar);
+        HUlib_initTextLine(
+            &mut s.l[i as usize],
+            x,
+            y - i * (font_height + 1),
+            startchar,
+        );
     }
 }
 pub fn HUlib_addLineToSText(s: &mut hu_stext_t) {

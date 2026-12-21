@@ -2,20 +2,13 @@
 //! Pure-Rust replacements for the libc string functions (C locale semantics).
 //! Temporary: these disappear as C-string consumers are converted to &str/String.
 
-
-
-
-
-
-
-
-
-
 pub fn toupper(c: i32) -> i32 {
-    if (b'a' as i32..=b'z' as i32).contains(&c) { c - 32 } else { c }
+    if (b'a' as i32..=b'z' as i32).contains(&c) {
+        c - 32
+    } else {
+        c
+    }
 }
-
-
 
 /// `atoi` for a Rust string: optional whitespace and sign, then decimal digits (saturating like strtol).
 pub fn atoi_str(s: &str) -> i32 {
@@ -54,7 +47,10 @@ fn scan_int(b: &[u8], i: usize, mut base: u32) -> Option<(i32, usize)> {
         neg = b[i] == b'-';
         i += 1;
     }
-    let has_0x = i + 2 < b.len() && b[i] == b'0' && (b[i + 1] | 0x20) == b'x' && (b[i + 2] as char).is_ascii_hexdigit();
+    let has_0x = i + 2 < b.len()
+        && b[i] == b'0'
+        && (b[i + 1] | 0x20) == b'x'
+        && (b[i + 2] as char).is_ascii_hexdigit();
     if (base == 0 || base == 16) && has_0x {
         i += 2;
         base = 16;
@@ -73,7 +69,11 @@ fn scan_int(b: &[u8], i: usize, mut base: u32) -> Option<(i32, usize)> {
     if i == start {
         return None;
     }
-    let v = if neg { (v as i64).wrapping_neg() } else { v as i64 };
+    let v = if neg {
+        (v as i64).wrapping_neg()
+    } else {
+        v as i64
+    };
     Some((v as i32, i))
 }
 /// Vanilla `M_StrToInt`: " 0x%x" / " 0X%x" / " 0%o" / " %d", first that matches.
@@ -81,16 +81,26 @@ pub fn str_to_int(s: &str) -> Option<i32> {
     let b = s.as_bytes();
     let lit = |lit: &[u8]| -> Option<usize> {
         let i = skip_ws(b, 0);
-        if b.len() >= i + lit.len() && &b[i..i + lit.len()] == lit { Some(i + lit.len()) } else { None }
+        if b.len() >= i + lit.len() && &b[i..i + lit.len()] == lit {
+            Some(i + lit.len())
+        } else {
+            None
+        }
     };
     if let Some(i) = lit(b"0x") {
-        if let Some((v, _)) = scan_int(b, i, 16) { return Some(v); }
+        if let Some((v, _)) = scan_int(b, i, 16) {
+            return Some(v);
+        }
     }
     if let Some(i) = lit(b"0X") {
-        if let Some((v, _)) = scan_int(b, i, 16) { return Some(v); }
+        if let Some((v, _)) = scan_int(b, i, 16) {
+            return Some(v);
+        }
     }
     if let Some(i) = lit(b"0") {
-        if let Some((v, _)) = scan_int(b, i, 8) { return Some(v); }
+        if let Some((v, _)) = scan_int(b, i, 8) {
+            return Some(v);
+        }
     }
     scan_int(b, 0, 10).map(|r| r.0)
 }

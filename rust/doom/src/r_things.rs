@@ -1,17 +1,18 @@
 #![forbid(unsafe_code)]
 //! Sprite and player-weapon rendering (C: r_things.c).
+use crate::src::game::GameState;
+use crate::src::i_system::I_Error;
+use crate::src::m_fixed::{FixedDiv, FixedMul};
+use crate::src::r_draw::{src_bytes, Src, CM_NULL};
+use crate::src::r_main::{R_PointOnSegSide, R_PointToAngle};
+use crate::src::r_plane::{CLIP_BOT, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH, CLIP_TOP};
+use crate::src::r_segs::R_RenderMaskedSegRange;
+use crate::src::w_wad::W_GetNumForName;
+use crate::src::w_wad::W_LumpData;
 use crate::types::SectorRef;
 use crate::types::*;
-use crate::src::i_system::{I_Error};
-use crate::src::m_fixed::{FixedDiv, FixedMul};
-use crate::src::r_main::{R_PointOnSegSide, R_PointToAngle};
-use crate::src::r_segs::{R_RenderMaskedSegRange};
-use crate::src::w_wad::W_GetNumForName;
-use crate::src::r_draw::{Src, src_bytes, CM_NULL};
-use crate::src::r_plane::{CLIP_NULL, CLIP_NEGONE, CLIP_SCREENH, CLIP_BOT, CLIP_TOP};
-use crate::src::w_wad::W_LumpData;
-use crate::src::game::{GameState};
-pub fn R_InstallSpriteLump(g: &mut GameState, 
+pub fn R_InstallSpriteLump(
+    g: &mut GameState,
     lump: i32,
     frame: u32,
     mut rotation: u32,
@@ -19,17 +20,34 @@ pub fn R_InstallSpriteLump(g: &mut GameState,
 ) {
     let mut r: i32 = 0;
     if frame >= 29_u32 || rotation > 8_u32 {
-        I_Error(g, &::std::format!("R_InstallSpriteLump: Bad frame characters in lump {}", lump));
+        I_Error(
+            g,
+            &::std::format!("R_InstallSpriteLump: Bad frame characters in lump {}", lump),
+        );
     }
     if frame as i32 > g.r_things.maxframe {
         g.r_things.maxframe = frame as i32;
     }
     if rotation == 0_u32 {
         if g.r_things.sprtemp[frame as usize].rotate == 0 {
-            { let __a0 = &::std::format!("R_InitSprites: Sprite {} frame {} has multip rot=0 lump", g.r_things.spritename, ((('A' as i32 as u32).wrapping_add(frame)) as u8 as char)); I_Error(g, __a0); };
+            {
+                let __a0 = &::std::format!(
+                    "R_InitSprites: Sprite {} frame {} has multip rot=0 lump",
+                    g.r_things.spritename,
+                    ((('A' as i32 as u32).wrapping_add(frame)) as u8 as char)
+                );
+                I_Error(g, __a0);
+            };
         }
         if g.r_things.sprtemp[frame as usize].rotate == 1 {
-            { let __a0 = &::std::format!("R_InitSprites: Sprite {} frame {} has rotations and a rot=0 lump", g.r_things.spritename, ((('A' as i32 as u32).wrapping_add(frame)) as u8 as char)); I_Error(g, __a0); };
+            {
+                let __a0 = &::std::format!(
+                    "R_InitSprites: Sprite {} frame {} has rotations and a rot=0 lump",
+                    g.r_things.spritename,
+                    ((('A' as i32 as u32).wrapping_add(frame)) as u8 as char)
+                );
+                I_Error(g, __a0);
+            };
         }
         g.r_things.sprtemp[frame as usize].rotate = 0;
         r = 0;
@@ -42,14 +60,27 @@ pub fn R_InstallSpriteLump(g: &mut GameState,
         return;
     }
     if g.r_things.sprtemp[frame as usize].rotate == 0 {
-        { let __a0 = &::std::format!("R_InitSprites: Sprite {} frame {} has rotations and a rot=0 lump", g.r_things.spritename, ((('A' as i32 as u32).wrapping_add(frame)) as u8 as char)); I_Error(g, __a0); };
+        {
+            let __a0 = &::std::format!(
+                "R_InitSprites: Sprite {} frame {} has rotations and a rot=0 lump",
+                g.r_things.spritename,
+                ((('A' as i32 as u32).wrapping_add(frame)) as u8 as char)
+            );
+            I_Error(g, __a0);
+        };
     }
     g.r_things.sprtemp[frame as usize].rotate = 1;
     rotation = rotation.wrapping_sub(1);
-    if g.r_things.sprtemp[frame as usize].lump[rotation as usize] as i32
-        != -1
-    {
-        { let __a0 = &::std::format!("R_InitSprites: Sprite {} : {} : {} has two lumps mapped to it", g.r_things.spritename, ((('A' as i32 as u32).wrapping_add(frame)) as u8 as char), ((('1' as i32 as u32).wrapping_add(rotation)) as u8 as char)); I_Error(g, __a0); };
+    if g.r_things.sprtemp[frame as usize].lump[rotation as usize] as i32 != -1 {
+        {
+            let __a0 = &::std::format!(
+                "R_InitSprites: Sprite {} : {} : {} has two lumps mapped to it",
+                g.r_things.spritename,
+                ((('A' as i32 as u32).wrapping_add(frame)) as u8 as char),
+                ((('1' as i32 as u32).wrapping_add(rotation)) as u8 as char)
+            );
+            I_Error(g, __a0);
+        };
     }
     g.r_things.sprtemp[frame as usize].lump[rotation as usize] =
         (lump - g.r_data.firstspritelump) as i16;
@@ -63,17 +94,30 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
     let mut start: i32 = 0;
     let mut end: i32 = 0;
     let mut patched: i32 = 0;
-    g.r_things.numsprites = namelist.iter().position(|s| s.is_empty()).unwrap_or(namelist.len()) as i32;
+    g.r_things.numsprites = namelist
+        .iter()
+        .position(|s| s.is_empty())
+        .unwrap_or(namelist.len()) as i32;
     if g.r_things.numsprites == 0 {
         return;
     }
-    g.r_things.sprites = vec![spritedef_t { numframes: 0, spriteframes: Vec::new() }; g.r_things.numsprites as usize];
+    g.r_things.sprites = vec![
+        spritedef_t {
+            numframes: 0,
+            spriteframes: Vec::new()
+        };
+        g.r_things.numsprites as usize
+    ];
     start = g.r_data.firstspritelump - 1;
     end = g.r_data.lastspritelump + 1;
     i = 0;
     while i < g.r_things.numsprites {
         g.r_things.spritename = namelist[i as usize];
-        g.r_things.sprtemp = [spriteframe_t { rotate: u32::MAX, lump: [-1; 8], flip: [0xff; 8] }; 29];
+        g.r_things.sprtemp = [spriteframe_t {
+            rotate: u32::MAX,
+            lump: [-1; 8],
+            flip: [0xff; 8],
+        }; 29];
         g.r_things.maxframe = -1;
         l = start + 1;
         while l < end {
@@ -82,36 +126,22 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
                 [n[0] as u8, n[1] as u8, n[2] as u8, n[3] as u8]
             };
             if lump_name4.eq_ignore_ascii_case(&g.r_things.spritename.as_bytes()[..4]) {
-                frame = g.w_wad.lumps[l as usize].name[4_usize]
-                    as i32
-                    - 'A' as i32;
-                rotation = g.w_wad.lumps[l as usize].name[5_usize]
-                    as i32
-                    - '0' as i32;
+                frame = g.w_wad.lumps[l as usize].name[4_usize] as i32 - 'A' as i32;
+                rotation = g.w_wad.lumps[l as usize].name[5_usize] as i32 - '0' as i32;
                 if g.doomstat.modifiedgame {
-                    patched = { let __a0 = crate::src::cstr::name8(&g.w_wad.lumps[l as usize].name).to_string(); W_GetNumForName(g, &__a0) };
+                    patched = {
+                        let __a0 =
+                            crate::src::cstr::name8(&g.w_wad.lumps[l as usize].name).to_string();
+                        W_GetNumForName(g, &__a0)
+                    };
                 } else {
                     patched = l;
                 }
-                R_InstallSpriteLump(g, 
-                    patched,
-                    frame as u32,
-                    rotation as u32,
-                    false,
-                );
+                R_InstallSpriteLump(g, patched, frame as u32, rotation as u32, false);
                 if g.w_wad.lumps[l as usize].name[6_usize] != 0 {
-                    frame = g.w_wad.lumps[l as usize].name[6_usize]
-                        as i32
-                        - 'A' as i32;
-                    rotation = g.w_wad.lumps[l as usize].name[7_usize]
-                        as i32
-                        - '0' as i32;
-                    R_InstallSpriteLump(g, 
-                        l,
-                        frame as u32,
-                        rotation as u32,
-                        true,
-                    );
+                    frame = g.w_wad.lumps[l as usize].name[6_usize] as i32 - 'A' as i32;
+                    rotation = g.w_wad.lumps[l as usize].name[7_usize] as i32 - '0' as i32;
+                    R_InstallSpriteLump(g, l, frame as u32, rotation as u32, true);
                 }
             }
             l += 1;
@@ -124,7 +154,14 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
             while frame < g.r_things.maxframe {
                 match g.r_things.sprtemp[frame as usize].rotate as i32 {
                     -1 => {
-                        { let __a0 = &::std::format!("R_InitSprites: No patches found for {} frame {}", g.r_things.spritename, ((frame + 'A' as i32) as u8 as char)); I_Error(g, __a0); };
+                        {
+                            let __a0 = &::std::format!(
+                                "R_InitSprites: No patches found for {} frame {}",
+                                g.r_things.spritename,
+                                ((frame + 'A' as i32) as u8 as char)
+                            );
+                            I_Error(g, __a0);
+                        };
                     }
                     1 => {
                         rotation = 0;
@@ -132,7 +169,14 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
                             if g.r_things.sprtemp[frame as usize].lump[rotation as usize] as i32
                                 == -1
                             {
-                                { let __a0 = &::std::format!("R_InitSprites: Sprite {} frame {} is missing rotations", g.r_things.spritename, ((frame + 'A' as i32) as u8 as char)); I_Error(g, __a0); };
+                                {
+                                    let __a0 = &::std::format!(
+                                        "R_InitSprites: Sprite {} frame {} is missing rotations",
+                                        g.r_things.spritename,
+                                        ((frame + 'A' as i32) as u8 as char)
+                                    );
+                                    I_Error(g, __a0);
+                                };
                             }
                             rotation += 1;
                         }
@@ -142,7 +186,8 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
                 frame += 1;
             }
             g.r_things.sprites[i as usize].numframes = g.r_things.maxframe;
-            g.r_things.sprites[i as usize].spriteframes = g.r_things.sprtemp[..g.r_things.maxframe as usize].to_vec();
+            g.r_things.sprites[i as usize].spriteframes =
+                g.r_things.sprtemp[..g.r_things.maxframe as usize].to_vec();
         }
         i += 1;
     }
@@ -175,12 +220,18 @@ pub fn R_DrawMaskedColumn(g: &mut GameState, src: Src, col_ofs: usize) {
     loop {
         let (topdelta, length) = {
             let d = src_bytes(&g.w_wad.lumps, &g.r_data.texturecomposite, src);
-            (d.get(p).copied().unwrap_or(0xff) as i32, d.get(p.wrapping_add(1)).copied().unwrap_or(0) as i32)
+            (
+                d.get(p).copied().unwrap_or(0xff) as i32,
+                d.get(p.wrapping_add(1)).copied().unwrap_or(0) as i32,
+            )
         };
         if topdelta == 0xff {
             break;
         }
-        let topscreen = g.r_things.sprtopscreen.wrapping_add(g.r_things.spryscale.wrapping_mul(topdelta));
+        let topscreen = g
+            .r_things
+            .sprtopscreen
+            .wrapping_add(g.r_things.spryscale.wrapping_mul(topdelta));
         let bottomscreen = topscreen.wrapping_add(g.r_things.spryscale.wrapping_mul(length));
         g.r_draw.dc_yl = (topscreen + FRACUNIT - 1) >> FRACBITS;
         g.r_draw.dc_yh = (bottomscreen - 1) >> FRACBITS;
@@ -209,20 +260,28 @@ pub fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t, _x1: i32, _x2: i32) 
         g.r_main.colfunc = g.r_main.fuzzcolfunc;
     } else if vis.mobjflags & MF_TRANSLATION as i32 != 0 {
         g.r_main.colfunc = g.r_main.transcolfunc;
-        g.r_draw.dc_translation = (((vis.mobjflags & MF_TRANSLATION as i32) >> (MF_TRANSSHIFT as i32 - 8)) as isize - 256) as usize;
+        g.r_draw.dc_translation = (((vis.mobjflags & MF_TRANSLATION as i32)
+            >> (MF_TRANSSHIFT as i32 - 8)) as isize
+            - 256) as usize;
     }
     g.r_draw.dc_iscale = vis.xiscale.wrapping_abs() >> g.r_main.detailshift;
     g.r_draw.dc_texturemid = vis.texturemid;
     let mut frac = vis.startfrac;
     g.r_things.spryscale = vis.scale;
-    g.r_things.sprtopscreen = g.r_main.centeryfrac - FixedMul(g.r_draw.dc_texturemid, g.r_things.spryscale);
+    g.r_things.sprtopscreen =
+        g.r_main.centeryfrac - FixedMul(g.r_draw.dc_texturemid, g.r_things.spryscale);
     g.r_draw.dc_x = vis.x1;
     while g.r_draw.dc_x <= vis.x2 {
         let texturecolumn = frac >> FRACBITS;
         let (width, colofs) = {
             let d = &g.w_wad.lumps[lump].data;
-            (crate::src::r_data::rd_i16(d, 0) as i32,
-             crate::src::r_data::rd_i32(d, 8usize.wrapping_add((texturecolumn as isize as usize).wrapping_mul(4))) as usize)
+            (
+                crate::src::r_data::rd_i16(d, 0) as i32,
+                crate::src::r_data::rd_i32(
+                    d,
+                    8usize.wrapping_add((texturecolumn as isize as usize).wrapping_mul(4)),
+                ) as usize,
+            )
         };
         if texturecolumn < 0 || texturecolumn >= width {
             I_Error(g, "R_DrawSpriteRange: bad texturecolumn");
@@ -248,7 +307,7 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
     let mut rot: u32 = 0;
     let mut flip: bool = false;
     let mut index: i32 = 0;
-    
+
     let mut ang: angle_t = 0;
     let mut iscale: fixed_t = 0;
     tr_x = thing.x - g.r_main.viewx;
@@ -267,21 +326,30 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
         return;
     }
     if thing.sprite >= g.r_things.numsprites as u32 {
-        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite number {} ", { thing.sprite }));
+        I_Error(
+            g,
+            &::std::format!("R_ProjectSprite: invalid sprite number {} ", {
+                thing.sprite
+            }),
+        );
     }
     let sprdef = &g.r_things.sprites[thing.sprite as usize];
     if thing.frame & FF_FRAMEMASK >= sprdef.numframes {
-        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite frame {} : {} ", { thing.sprite }, thing.frame));
+        I_Error(
+            g,
+            &::std::format!(
+                "R_ProjectSprite: invalid sprite frame {} : {} ",
+                { thing.sprite },
+                thing.frame
+            ),
+        );
     }
     let sprframe = sprdef.spriteframes[(thing.frame & FF_FRAMEMASK) as usize];
     if sprframe.rotate != 0 {
         ang = R_PointToAngle(g, thing.x, thing.y);
         rot = (ang as u32)
             .wrapping_sub(thing.angle)
-            .wrapping_add(
-                ((ANG45 / 2) as u32)
-                    .wrapping_mul(9_u32),
-            )
+            .wrapping_add(((ANG45 / 2) as u32).wrapping_mul(9_u32))
             >> 29;
         lump = sprframe.lump[rot as usize] as i32;
         flip = (sprframe.flip[rot as usize]) != 0;
@@ -295,8 +363,7 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
         return;
     }
     tx += g.r_data.spritewidth[lump as usize];
-    x2 = ((g.r_main.centerxfrac + FixedMul(tx, xscale)) >> FRACBITS)
-        - 1;
+    x2 = ((g.r_main.centerxfrac + FixedMul(tx, xscale)) >> FRACBITS) - 1;
     if x2 < 0 {
         return;
     }
@@ -308,11 +375,7 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
     g.r_things.vissprites[vis].gz = thing.z;
     g.r_things.vissprites[vis].gzt = thing.z + g.r_data.spritetopoffset[lump as usize];
     g.r_things.vissprites[vis].texturemid = g.r_things.vissprites[vis].gzt - g.r_main.viewz;
-    g.r_things.vissprites[vis].x1 = if x1 < 0 {
-        0
-    } else {
-        x1
-    };
+    g.r_things.vissprites[vis].x1 = if x1 < 0 { 0 } else { x1 };
     g.r_things.vissprites[vis].x2 = if x2 >= g.r_draw.viewwidth {
         g.r_draw.viewwidth - 1
     } else {
@@ -320,15 +383,15 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
     };
     iscale = FixedDiv(FRACUNIT, xscale);
     if flip {
-        g.r_things.vissprites[vis].startfrac = g.r_data.spritewidth[lump as usize]
-            - 1;
+        g.r_things.vissprites[vis].startfrac = g.r_data.spritewidth[lump as usize] - 1;
         g.r_things.vissprites[vis].xiscale = -iscale;
     } else {
         g.r_things.vissprites[vis].startfrac = 0 as fixed_t;
         g.r_things.vissprites[vis].xiscale = iscale;
     }
     if g.r_things.vissprites[vis].x1 > x1 {
-        g.r_things.vissprites[vis].startfrac += g.r_things.vissprites[vis].xiscale * (g.r_things.vissprites[vis].x1 - x1);
+        g.r_things.vissprites[vis].startfrac +=
+            g.r_things.vissprites[vis].xiscale * (g.r_things.vissprites[vis].x1 - x1);
     }
     g.r_things.vissprites[vis].patch = lump;
     if thing.flags & MF_SHADOW as i32 != 0 {
@@ -389,11 +452,23 @@ pub fn R_DrawPSprite(g: &mut GameState, psp_index: usize) {
         mobjflags: 0,
     };
     if psp.state.get(&g.info).sprite >= g.r_things.numsprites as u32 {
-        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite number {} ", { psp.state.get(&g.info).sprite }));
+        I_Error(
+            g,
+            &::std::format!("R_ProjectSprite: invalid sprite number {} ", {
+                psp.state.get(&g.info).sprite
+            }),
+        );
     }
     let sprdef = &g.r_things.sprites[psp.state.get(&g.info).sprite as usize];
     if psp.state.get(&g.info).frame & FF_FRAMEMASK >= sprdef.numframes {
-        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite frame {} : {} ", { psp.state.get(&g.info).sprite }, psp.state.get(&g.info).frame));
+        I_Error(
+            g,
+            &::std::format!(
+                "R_ProjectSprite: invalid sprite frame {} : {} ",
+                { psp.state.get(&g.info).sprite },
+                psp.state.get(&g.info).frame
+            ),
+        );
     }
     let sprframe = sprdef.spriteframes[(psp.state.get(&g.info).frame & FF_FRAMEMASK) as usize];
     lump = sprframe.lump[0] as i32;
@@ -405,19 +480,14 @@ pub fn R_DrawPSprite(g: &mut GameState, psp_index: usize) {
         return;
     }
     tx += g.r_data.spritewidth[lump as usize];
-    x2 = ((g.r_main.centerxfrac + FixedMul(tx, g.r_things.pspritescale)) >> FRACBITS)
-        - 1;
+    x2 = ((g.r_main.centerxfrac + FixedMul(tx, g.r_things.pspritescale)) >> FRACBITS) - 1;
     if x2 < 0 {
         return;
     }
     vis.mobjflags = 0;
     vis.texturemid = (BASEYCENTER << FRACBITS) + FRACUNIT / 2 as fixed_t
         - (psp.sy - g.r_data.spritetopoffset[lump as usize]);
-    vis.x1 = if x1 < 0 {
-        0
-    } else {
-        x1
-    };
+    vis.x1 = if x1 < 0 { 0 } else { x1 };
     vis.x2 = if x2 >= g.r_draw.viewwidth {
         g.r_draw.viewwidth - 1
     } else {
@@ -426,8 +496,7 @@ pub fn R_DrawPSprite(g: &mut GameState, psp_index: usize) {
     vis.scale = g.r_things.pspritescale << g.r_main.detailshift;
     if flip {
         vis.xiscale = -g.r_things.pspriteiscale;
-        vis.startfrac = g.r_data.spritewidth[lump as usize]
-            - 1;
+        vis.startfrac = g.r_data.spritewidth[lump as usize] - 1;
     } else {
         vis.xiscale = g.r_things.pspriteiscale;
         vis.startfrac = 0 as fixed_t;
@@ -436,11 +505,8 @@ pub fn R_DrawPSprite(g: &mut GameState, psp_index: usize) {
         vis.startfrac += vis.xiscale * (vis.x1 - x1);
     }
     vis.patch = lump;
-    if g.g_game.players[g.r_main.viewplayer].powers[pw_invisibility as i32 as usize]
-        > 4 * 32
-        || g.g_game.players[g.r_main.viewplayer].powers[pw_invisibility as i32 as usize]
-            & 8
-            != 0
+    if g.g_game.players[g.r_main.viewplayer].powers[pw_invisibility as i32 as usize] > 4 * 32
+        || g.g_game.players[g.r_main.viewplayer].powers[pw_invisibility as i32 as usize] & 8 != 0
     {
         vis.colormap = CM_NULL;
     } else if g.r_main.fixedcolormap != CM_NULL {
@@ -456,7 +522,8 @@ pub fn R_DrawPlayerSprites(g: &mut GameState) {
     let mo = g.g_game.players[g.r_main.viewplayer].mo;
     let sub = g.p_tick.mobj(mo).subsector;
     let sector = sub.get(&g.p_setup).sector;
-    let lightnum = (sector.get(&g.p_setup).lightlevel as i32 >> LIGHTSEGSHIFT) + g.r_main.extralight;
+    let lightnum =
+        (sector.get(&g.p_setup).lightlevel as i32 >> LIGHTSEGSHIFT) + g.r_main.extralight;
     if lightnum < 0 {
         g.r_things.spritelights = g.r_main.scalelight[0];
     } else if lightnum >= LIGHTLEVELS {
@@ -467,7 +534,10 @@ pub fn R_DrawPlayerSprites(g: &mut GameState) {
     g.r_things.mfloorclip = CLIP_SCREENH;
     g.r_things.mceilingclip = CLIP_NEGONE;
     for i in 0..NUMPSPRITES as usize {
-        if !g.g_game.players[g.r_main.viewplayer].psprites[i].state.is_none() {
+        if !g.g_game.players[g.r_main.viewplayer].psprites[i]
+            .state
+            .is_none()
+        {
             R_DrawPSprite(g, i);
         }
     }
@@ -491,7 +561,8 @@ pub fn R_DrawSprite(g: &mut GameState, spri: usize) {
     x = spr.x1;
     while x <= spr.x2 {
         g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize] = -2_i16;
-        g.r_plane.clipmem[(CLIP_BOT + x as isize) as usize] = g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize];
+        g.r_plane.clipmem[(CLIP_BOT + x as isize) as usize] =
+            g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize];
         x += 1;
     }
     ds = g.r_bsp.ds_p as isize - 1;
@@ -499,7 +570,8 @@ pub fn R_DrawSprite(g: &mut GameState, spri: usize) {
         let dsi = ds as usize;
         if !(g.r_bsp.drawsegs[dsi].x1 > spr.x2
             || g.r_bsp.drawsegs[dsi].x2 < spr.x1
-            || g.r_bsp.drawsegs[dsi].silhouette == 0 && g.r_bsp.drawsegs[dsi].maskedtexturecol == CLIP_NULL)
+            || g.r_bsp.drawsegs[dsi].silhouette == 0
+                && g.r_bsp.drawsegs[dsi].maskedtexturecol == CLIP_NULL)
         {
             r1 = if g.r_bsp.drawsegs[dsi].x1 < spr.x1 {
                 spr.x1
@@ -520,7 +592,8 @@ pub fn R_DrawSprite(g: &mut GameState, spri: usize) {
             }
             if scale < spr.scale
                 || lowscale < spr.scale
-                    && R_PointOnSegSide(&g.p_setup, spr.gx, spr.gy, g.r_bsp.drawsegs[dsi].curline) == 0
+                    && R_PointOnSegSide(&g.p_setup, spr.gx, spr.gy, g.r_bsp.drawsegs[dsi].curline)
+                        == 0
             {
                 if g.r_bsp.drawsegs[dsi].maskedtexturecol != CLIP_NULL {
                     R_RenderMaskedSegRange(g, dsi, r1, r2);
@@ -537,7 +610,8 @@ pub fn R_DrawSprite(g: &mut GameState, spri: usize) {
                     x = r1;
                     while x <= r2 {
                         if g.r_plane.clipmem[(CLIP_BOT + x as isize) as usize] as i32 == -2 {
-                            g.r_plane.clipmem[(CLIP_BOT + x as isize) as usize] = g.r_plane.clipmem[(g.r_bsp.drawsegs[dsi].sprbottomclip + x as isize) as usize];
+                            g.r_plane.clipmem[(CLIP_BOT + x as isize) as usize] = g.r_plane.clipmem
+                                [(g.r_bsp.drawsegs[dsi].sprbottomclip + x as isize) as usize];
                         }
                         x += 1;
                     }
@@ -545,7 +619,8 @@ pub fn R_DrawSprite(g: &mut GameState, spri: usize) {
                     x = r1;
                     while x <= r2 {
                         if g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize] as i32 == -2 {
-                            g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize] = g.r_plane.clipmem[(g.r_bsp.drawsegs[dsi].sprtopclip + x as isize) as usize];
+                            g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize] = g.r_plane.clipmem
+                                [(g.r_bsp.drawsegs[dsi].sprtopclip + x as isize) as usize];
                         }
                         x += 1;
                     }
@@ -553,10 +628,12 @@ pub fn R_DrawSprite(g: &mut GameState, spri: usize) {
                     x = r1;
                     while x <= r2 {
                         if g.r_plane.clipmem[(CLIP_BOT + x as isize) as usize] as i32 == -2 {
-                            g.r_plane.clipmem[(CLIP_BOT + x as isize) as usize] = g.r_plane.clipmem[(g.r_bsp.drawsegs[dsi].sprbottomclip + x as isize) as usize];
+                            g.r_plane.clipmem[(CLIP_BOT + x as isize) as usize] = g.r_plane.clipmem
+                                [(g.r_bsp.drawsegs[dsi].sprbottomclip + x as isize) as usize];
                         }
                         if g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize] as i32 == -2 {
-                            g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize] = g.r_plane.clipmem[(g.r_bsp.drawsegs[dsi].sprtopclip + x as isize) as usize];
+                            g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize] = g.r_plane.clipmem
+                                [(g.r_bsp.drawsegs[dsi].sprtopclip + x as isize) as usize];
                         }
                         x += 1;
                     }
@@ -627,27 +704,27 @@ impl RThingsState {
             sprites: Vec::new(),
             numsprites: 0,
             sprtemp: [spriteframe_t {
-    rotate: 0,
-    lump: [0; 8],
-    flip: [0; 8],
-}; 29],
+                rotate: 0,
+                lump: [0; 8],
+                flip: [0; 8],
+            }; 29],
             maxframe: 0,
             spritename: "",
             vissprites: [vissprite_s {
-    x1: 0,
-    x2: 0,
-    gx: 0,
-    gy: 0,
-    gz: 0,
-    gzt: 0,
-    startfrac: 0,
-    scale: 0,
-    xiscale: 0,
-    texturemid: 0,
-    patch: 0,
-    colormap: CM_NULL,
-    mobjflags: 0,
-}; 129],
+                x1: 0,
+                x2: 0,
+                gx: 0,
+                gy: 0,
+                gz: 0,
+                gzt: 0,
+                startfrac: 0,
+                scale: 0,
+                xiscale: 0,
+                texturemid: 0,
+                patch: 0,
+                colormap: CM_NULL,
+                mobjflags: 0,
+            }; 129],
             vissprite_p: 0,
             newvissprite: 0,
             mfloorclip: CLIP_NULL,

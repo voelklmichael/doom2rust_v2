@@ -1,18 +1,20 @@
 #![forbid(unsafe_code)]
 //! Savegame serialisation of the play simulation (C: p_saveg.c).
-use crate::types::SubsectorRef;
-use crate::types::SectorRef;
-use crate::types::SpecialRef;
-use crate::types::MobjRef;
-use crate::types::*;
-use crate::src::g_game::{G_VanillaVersionCode};
-use crate::src::i_system::{I_Error};
+use crate::src::g_game::G_VanillaVersionCode;
+use crate::src::game::GameState;
+use crate::src::i_system::I_Error;
 use crate::src::p_ceilng::P_AddActiveCeiling;
-use crate::src::p_maputl::{P_SetThingPosition};
+use crate::src::p_maputl::P_SetThingPosition;
 use crate::src::p_mobj::P_RemoveMobj;
 use crate::src::p_plats::P_AddActivePlat;
-use crate::src::p_tick::{P_AddThinker, P_NewMobj, P_AddSpecial, P_InitThinkers, P_SetStasis, Sched, Thinker};
-use crate::src::game::{GameState};
+use crate::src::p_tick::{
+    P_AddSpecial, P_AddThinker, P_InitThinkers, P_NewMobj, P_SetStasis, Sched, Thinker,
+};
+use crate::types::MobjRef;
+use crate::types::SectorRef;
+use crate::types::SpecialRef;
+use crate::types::SubsectorRef;
+use crate::types::*;
 pub fn P_TempSaveGameFile(g: &mut GameState) -> String {
     ::std::format!("{}temp.dsg", g.d_main.savegamedir)
 }
@@ -24,20 +26,25 @@ fn saveg_read8(g: &mut GameState) -> byte {
     match g.p_saveg.save_stream.as_mut().and_then(|s| s.read8()) {
         Some(b) => result = b,
         None => {
-        if !g.p_saveg.savegame_error {
-            eprintln!("saveg_read8: Unexpected end of file while reading save game");
-            g.p_saveg.savegame_error = true;
-        }
+            if !g.p_saveg.savegame_error {
+                eprintln!("saveg_read8: Unexpected end of file while reading save game");
+                g.p_saveg.savegame_error = true;
+            }
         }
     }
     result
 }
 fn saveg_write8(g: &mut GameState, value: byte) {
-    if !g.p_saveg.save_stream.as_mut().map_or(false, |s| s.write8(value))
-        && !g.p_saveg.savegame_error {
-            eprintln!("saveg_write8: Error while writing save game");
-            g.p_saveg.savegame_error = true;
-        }
+    if !g
+        .p_saveg
+        .save_stream
+        .as_mut()
+        .map_or(false, |s| s.write8(value))
+        && !g.p_saveg.savegame_error
+    {
+        eprintln!("saveg_write8: Error while writing save game");
+        g.p_saveg.savegame_error = true;
+    }
 }
 fn saveg_read16(g: &mut GameState) -> i16 {
     let mut result: i32 = 0;
@@ -47,10 +54,7 @@ fn saveg_read16(g: &mut GameState) -> i16 {
 }
 fn saveg_write16(g: &mut GameState, value: i16) {
     saveg_write8(g, (value as i32 & 0xff_i32) as byte);
-    saveg_write8(g, 
-        (value as i32 >> 8 & 0xff_i32)
-            as byte,
-    );
+    saveg_write8(g, (value as i32 >> 8 & 0xff_i32) as byte);
 }
 fn saveg_read32(g: &mut GameState) -> i32 {
     let mut result: i32 = 0;
@@ -71,8 +75,7 @@ fn saveg_read_pad(g: &mut GameState) {
     let mut padding: i32 = 0;
     let mut i: i32 = 0;
     pos = g.p_saveg.save_stream.as_ref().map_or(0, |s| s.tell()) as u64;
-    padding = (4_u64.wrapping_sub(pos & 3_u64)
-        & 3_u64) as i32;
+    padding = (4_u64.wrapping_sub(pos & 3_u64) & 3_u64) as i32;
     i = 0;
     while i < padding {
         saveg_read8(g);
@@ -84,8 +87,7 @@ fn saveg_write_pad(g: &mut GameState) {
     let mut padding: i32 = 0;
     let mut i: i32 = 0;
     pos = g.p_saveg.save_stream.as_ref().map_or(0, |s| s.tell()) as u64;
-    padding = (4_u64.wrapping_sub(pos & 3_u64)
-        & 3_u64) as i32;
+    padding = (4_u64.wrapping_sub(pos & 3_u64) & 3_u64) as i32;
     i = 0;
     while i < padding {
         saveg_write8(g, 0 as byte);
@@ -407,7 +409,10 @@ fn saveg_read_ceiling_t(g: &mut GameState, str: &mut ceiling_t) {
 }
 fn saveg_write_ceiling_t(g: &mut GameState, str: &ceiling_t) {
     saveg_write32(g, str.type_0 as i32);
-    { let __a0 = str.sector.0 as i32; saveg_write32(g, __a0); };
+    {
+        let __a0 = str.sector.0 as i32;
+        saveg_write32(g, __a0);
+    };
     saveg_write32(g, str.bottomheight);
     saveg_write32(g, str.topheight);
     saveg_write32(g, str.speed);
@@ -429,7 +434,10 @@ fn saveg_read_vldoor_t(g: &mut GameState, str: &mut vldoor_t) {
 }
 fn saveg_write_vldoor_t(g: &mut GameState, str: &vldoor_t) {
     saveg_write32(g, str.type_0 as i32);
-    { let __a0 = str.sector.0 as i32; saveg_write32(g, __a0); };
+    {
+        let __a0 = str.sector.0 as i32;
+        saveg_write32(g, __a0);
+    };
     saveg_write32(g, str.topheight);
     saveg_write32(g, str.speed);
     saveg_write32(g, str.direction);
@@ -451,7 +459,10 @@ fn saveg_read_floormove_t(g: &mut GameState, str: &mut floormove_t) {
 fn saveg_write_floormove_t(g: &mut GameState, str: &floormove_t) {
     saveg_write32(g, str.type_0 as i32);
     saveg_write32(g, str.crush as i32);
-    { let __a0 = str.sector.0 as i32; saveg_write32(g, __a0); };
+    {
+        let __a0 = str.sector.0 as i32;
+        saveg_write32(g, __a0);
+    };
     saveg_write32(g, str.direction);
     saveg_write32(g, str.newspecial);
     saveg_write16(g, str.texture);
@@ -474,7 +485,10 @@ fn saveg_read_plat_t(g: &mut GameState, str: &mut plat_t) {
     str.type_0 = saveg_read32(g) as plattype_e;
 }
 fn saveg_write_plat_t(g: &mut GameState, str: &plat_t) {
-    { let __a0 = str.sector.0 as i32; saveg_write32(g, __a0); };
+    {
+        let __a0 = str.sector.0 as i32;
+        saveg_write32(g, __a0);
+    };
     saveg_write32(g, str.speed);
     saveg_write32(g, str.low);
     saveg_write32(g, str.high);
@@ -497,7 +511,10 @@ fn saveg_read_lightflash_t(g: &mut GameState, str: &mut lightflash_t) {
     str.mintime = saveg_read32(g);
 }
 fn saveg_write_lightflash_t(g: &mut GameState, str: &lightflash_t) {
-    { let __a0 = str.sector.0 as i32; saveg_write32(g, __a0); };
+    {
+        let __a0 = str.sector.0 as i32;
+        saveg_write32(g, __a0);
+    };
     saveg_write32(g, str.count);
     saveg_write32(g, str.maxlight);
     saveg_write32(g, str.minlight);
@@ -515,7 +532,10 @@ fn saveg_read_strobe_t(g: &mut GameState, str: &mut strobe_t) {
     str.brighttime = saveg_read32(g);
 }
 fn saveg_write_strobe_t(g: &mut GameState, str: &strobe_t) {
-    { let __a0 = str.sector.0 as i32; saveg_write32(g, __a0); };
+    {
+        let __a0 = str.sector.0 as i32;
+        saveg_write32(g, __a0);
+    };
     saveg_write32(g, str.count);
     saveg_write32(g, str.minlight);
     saveg_write32(g, str.maxlight);
@@ -531,7 +551,10 @@ fn saveg_read_glow_t(g: &mut GameState, str: &mut glow_t) {
     str.direction = saveg_read32(g);
 }
 fn saveg_write_glow_t(g: &mut GameState, str: &glow_t) {
-    { let __a0 = str.sector.0 as i32; saveg_write32(g, __a0); };
+    {
+        let __a0 = str.sector.0 as i32;
+        saveg_write32(g, __a0);
+    };
     saveg_write32(g, str.minlight);
     saveg_write32(g, str.maxlight);
     saveg_write32(g, str.direction);
@@ -561,17 +584,38 @@ pub fn P_WriteSaveGameHeader(g: &mut GameState, description: &str) {
         saveg_write8(g, name[i as usize]);
         i += 1;
     }
-    { let __a0 = g.g_game.gameskill as byte; saveg_write8(g, __a0); };
-    { let __a0 = g.g_game.gameepisode as byte; saveg_write8(g, __a0); };
-    { let __a0 = g.g_game.gamemap as byte; saveg_write8(g, __a0); };
+    {
+        let __a0 = g.g_game.gameskill as byte;
+        saveg_write8(g, __a0);
+    };
+    {
+        let __a0 = g.g_game.gameepisode as byte;
+        saveg_write8(g, __a0);
+    };
+    {
+        let __a0 = g.g_game.gamemap as byte;
+        saveg_write8(g, __a0);
+    };
     i = 0;
     while i < MAXPLAYERS {
-        { let __a0 = g.g_game.playeringame[i as usize] as byte; saveg_write8(g, __a0); };
+        {
+            let __a0 = g.g_game.playeringame[i as usize] as byte;
+            saveg_write8(g, __a0);
+        };
         i += 1;
     }
-    { let __a0 = (g.p_tick.leveltime >> 16 & 0xff_i32) as byte; saveg_write8(g, __a0); };
-    { let __a0 = (g.p_tick.leveltime >> 8 & 0xff_i32) as byte; saveg_write8(g, __a0); };
-    { let __a0 = (g.p_tick.leveltime & 0xff_i32) as byte; saveg_write8(g, __a0); };
+    {
+        let __a0 = (g.p_tick.leveltime >> 16 & 0xff_i32) as byte;
+        saveg_write8(g, __a0);
+    };
+    {
+        let __a0 = (g.p_tick.leveltime >> 8 & 0xff_i32) as byte;
+        saveg_write8(g, __a0);
+    };
+    {
+        let __a0 = (g.p_tick.leveltime & 0xff_i32) as byte;
+        saveg_write8(g, __a0);
+    };
 }
 pub fn P_ReadSaveGameHeader(g: &mut GameState) -> bool {
     let mut i: i32 = 0;
@@ -604,9 +648,7 @@ pub fn P_ReadSaveGameHeader(g: &mut GameState) -> bool {
     a = saveg_read8(g);
     b = saveg_read8(g);
     c = saveg_read8(g);
-    g.p_tick.leveltime = ((a as i32) << 16)
-        + ((b as i32) << 8)
-        + c as i32;
+    g.p_tick.leveltime = ((a as i32) << 16) + ((b as i32) << 8) + c as i32;
     true
 }
 pub fn P_ReadSaveGameEOF(g: &mut GameState) -> bool {
@@ -623,7 +665,10 @@ pub fn P_ArchivePlayers(g: &mut GameState) {
     while i < MAXPLAYERS {
         if !(!g.g_game.playeringame[i as usize]) {
             saveg_write_pad(g);
-            { let __t = g.g_game.players[i as usize]; saveg_write_player_t(g, &__t); }
+            {
+                let __t = g.g_game.players[i as usize];
+                saveg_write_player_t(g, &__t);
+            }
         }
         i += 1;
     }
@@ -634,7 +679,11 @@ pub fn P_UnArchivePlayers(g: &mut GameState) {
     while i < MAXPLAYERS {
         if !(!g.g_game.playeringame[i as usize]) {
             saveg_read_pad(g);
-            { let mut __t = g.g_game.players[i as usize]; saveg_read_player_t(g, &mut __t); g.g_game.players[i as usize] = __t; }
+            {
+                let mut __t = g.g_game.players[i as usize];
+                saveg_read_player_t(g, &mut __t);
+                g.g_game.players[i as usize] = __t;
+            }
             g.g_game.players[i as usize].mo = MobjRef::NONE;
             g.g_game.players[i as usize].message = None;
             g.g_game.players[i as usize].attacker = MobjRef::NONE;
@@ -728,7 +777,10 @@ pub fn P_ArchiveThinkers(g: &mut GameState) {
         {
             saveg_write8(g, tc_mobj as i32 as byte);
             saveg_write_pad(g);
-            { let __t = *g.p_tick.mobj(th); saveg_write_mobj_t(g, &__t); }
+            {
+                let __t = *g.p_tick.mobj(th);
+                saveg_write_mobj_t(g, &__t);
+            }
         }
     }
     saveg_write8(g, tc_end as i32 as byte);
@@ -752,18 +804,26 @@ pub fn P_UnArchiveThinkers(g: &mut GameState) {
             1 => {
                 saveg_read_pad(g);
                 mobj = P_NewMobj(g, PU_LEVEL as i32);
-                { let mut __t = *g.p_tick.mobj(mobj); saveg_read_mobj_t(g, &mut __t); *g.p_tick.mobj_mut(mobj) = __t; }
+                {
+                    let mut __t = *g.p_tick.mobj(mobj);
+                    saveg_read_mobj_t(g, &mut __t);
+                    *g.p_tick.mobj_mut(mobj) = __t;
+                }
                 g.p_tick.mobj_mut(mobj).target = MobjRef::NONE;
                 g.p_tick.mobj_mut(mobj).tracer = MobjRef::NONE;
                 P_SetThingPosition(g, mobj);
-                g.p_tick.mobj_mut(mobj).info = InfoRef::from_index(g.p_tick.mobj(mobj).type_0 as i64);
+                g.p_tick.mobj_mut(mobj).info =
+                    InfoRef::from_index(g.p_tick.mobj(mobj).type_0 as i64);
                 let sec = g.p_tick.mobj(mobj).subsector.get(&g.p_setup).sector;
                 g.p_tick.mobj_mut(mobj).floorz = sec.get(&g.p_setup).floorheight;
                 g.p_tick.mobj_mut(mobj).ceilingz = sec.get(&g.p_setup).ceilingheight;
                 P_AddThinker(g, mobj);
             }
             _ => {
-                I_Error(g, &::std::format!("Unknown tclass {} in savegame", tclass as i32));
+                I_Error(
+                    g,
+                    &::std::format!("Unknown tclass {} in savegame", tclass as i32),
+                );
             }
         }
     }
@@ -852,8 +912,14 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
                 saveg_read_pad(g);
                 let running = saveg_read_special_hdr(g);
                 ceiling = P_AddSpecial::<ceiling_t>(g, PU_LEVEL as i32);
-                { let mut __t: ceiling_t = *g.p_tick.ceiling(ceiling); saveg_read_ceiling_t(g, &mut __t); *g.p_tick.ceiling_mut(ceiling) = __t; }
-                (g.p_tick.ceiling(ceiling).sector).get_mut(&mut g.p_setup).specialdata = ceiling;
+                {
+                    let mut __t: ceiling_t = *g.p_tick.ceiling(ceiling);
+                    saveg_read_ceiling_t(g, &mut __t);
+                    *g.p_tick.ceiling_mut(ceiling) = __t;
+                }
+                (g.p_tick.ceiling(ceiling).sector)
+                    .get_mut(&mut g.p_setup)
+                    .specialdata = ceiling;
                 if !running {
                     P_SetStasis(g, ceiling, true);
                 }
@@ -863,22 +929,40 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
                 door = P_AddSpecial::<vldoor_t>(g, PU_LEVEL as i32);
-                { let mut __t: vldoor_t = *g.p_tick.door(door); saveg_read_vldoor_t(g, &mut __t); *g.p_tick.door_mut(door) = __t; }
-                (g.p_tick.door(door).sector).get_mut(&mut g.p_setup).specialdata = door;
+                {
+                    let mut __t: vldoor_t = *g.p_tick.door(door);
+                    saveg_read_vldoor_t(g, &mut __t);
+                    *g.p_tick.door_mut(door) = __t;
+                }
+                (g.p_tick.door(door).sector)
+                    .get_mut(&mut g.p_setup)
+                    .specialdata = door;
             }
             2 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
                 floor = P_AddSpecial::<floormove_t>(g, PU_LEVEL as i32);
-                { let mut __t: floormove_t = *g.p_tick.floor(floor); saveg_read_floormove_t(g, &mut __t); *g.p_tick.floor_mut(floor) = __t; }
-                (g.p_tick.floor(floor).sector).get_mut(&mut g.p_setup).specialdata = floor;
+                {
+                    let mut __t: floormove_t = *g.p_tick.floor(floor);
+                    saveg_read_floormove_t(g, &mut __t);
+                    *g.p_tick.floor_mut(floor) = __t;
+                }
+                (g.p_tick.floor(floor).sector)
+                    .get_mut(&mut g.p_setup)
+                    .specialdata = floor;
             }
             3 => {
                 saveg_read_pad(g);
                 let running = saveg_read_special_hdr(g);
                 plat = P_AddSpecial::<plat_t>(g, PU_LEVEL as i32);
-                { let mut __t: plat_t = *g.p_tick.plat(plat); saveg_read_plat_t(g, &mut __t); *g.p_tick.plat_mut(plat) = __t; }
-                (g.p_tick.plat(plat).sector).get_mut(&mut g.p_setup).specialdata = plat;
+                {
+                    let mut __t: plat_t = *g.p_tick.plat(plat);
+                    saveg_read_plat_t(g, &mut __t);
+                    *g.p_tick.plat_mut(plat) = __t;
+                }
+                (g.p_tick.plat(plat).sector)
+                    .get_mut(&mut g.p_setup)
+                    .specialdata = plat;
                 if !running {
                     P_SetStasis(g, plat, true);
                 }
@@ -888,22 +972,40 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
                 flash = P_AddSpecial::<lightflash_t>(g, PU_LEVEL as i32);
-                { let mut __t: lightflash_t = *g.p_tick.flash(flash); saveg_read_lightflash_t(g, &mut __t); *g.p_tick.flash_mut(flash) = __t; }
+                {
+                    let mut __t: lightflash_t = *g.p_tick.flash(flash);
+                    saveg_read_lightflash_t(g, &mut __t);
+                    *g.p_tick.flash_mut(flash) = __t;
+                }
             }
             5 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
                 strobe = P_AddSpecial::<strobe_t>(g, PU_LEVEL as i32);
-                { let mut __t: strobe_t = *g.p_tick.strobe(strobe); saveg_read_strobe_t(g, &mut __t); *g.p_tick.strobe_mut(strobe) = __t; }
+                {
+                    let mut __t: strobe_t = *g.p_tick.strobe(strobe);
+                    saveg_read_strobe_t(g, &mut __t);
+                    *g.p_tick.strobe_mut(strobe) = __t;
+                }
             }
             6 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
                 glow = P_AddSpecial::<glow_t>(g, PU_LEVEL as i32);
-                { let mut __t: glow_t = *g.p_tick.glow(glow); saveg_read_glow_t(g, &mut __t); *g.p_tick.glow_mut(glow) = __t; }
+                {
+                    let mut __t: glow_t = *g.p_tick.glow(glow);
+                    saveg_read_glow_t(g, &mut __t);
+                    *g.p_tick.glow_mut(glow) = __t;
+                }
             }
             _ => {
-                I_Error(g, &::std::format!("P_UnarchiveSpecials:Unknown tclass {} in savegame", tclass as i32));
+                I_Error(
+                    g,
+                    &::std::format!(
+                        "P_UnarchiveSpecials:Unknown tclass {} in savegame",
+                        tclass as i32
+                    ),
+                );
             }
         }
     }
@@ -917,10 +1019,18 @@ pub struct SaveStream {
 }
 impl SaveStream {
     pub fn open_read(path: &::std::path::Path) -> Option<Self> {
-        Some(Self { data: ::std::fs::read(path).ok()?, pos: 0, out: None })
+        Some(Self {
+            data: ::std::fs::read(path).ok()?,
+            pos: 0,
+            out: None,
+        })
     }
     pub fn open_write(path: &::std::path::Path) -> Option<Self> {
-        Some(Self { data: Vec::new(), pos: 0, out: Some(::std::fs::File::create(path).ok()?) })
+        Some(Self {
+            data: Vec::new(),
+            pos: 0,
+            out: Some(::std::fs::File::create(path).ok()?),
+        })
     }
     pub fn read8(&mut self) -> Option<u8> {
         let b = *self.data.get(self.pos)?;
@@ -928,7 +1038,9 @@ impl SaveStream {
         Some(b)
     }
     pub fn write8(&mut self, b: u8) -> bool {
-        if self.out.is_none() { return false; }
+        if self.out.is_none() {
+            return false;
+        }
         self.data.push(b);
         self.pos += 1;
         true

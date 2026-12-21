@@ -1,10 +1,12 @@
 #![forbid(unsafe_code)]
 //! Texture, flat and sprite data loading and lookup (C: r_data.c).
-use crate::types::*;
+use crate::src::game::GameState;
 use crate::src::i_system::{I_ConsoleStdout, I_Error};
-use crate::src::w_wad::{W_CheckNumForName, W_GetNumForName, W_LumpData, lumpname_matches, name_key};
 use crate::src::r_draw::Src;
-use crate::src::game::{GameState};
+use crate::src::w_wad::{
+    lumpname_matches, name_key, W_CheckNumForName, W_GetNumForName, W_LumpData,
+};
+use crate::types::*;
 
 /// Little-endian reads from a lump; bytes past the end read as 0 (vanilla read past the lump).
 fn rd_u8(b: &[u8], at: usize) -> u8 {
@@ -14,7 +16,12 @@ pub fn rd_i16(b: &[u8], at: usize) -> i16 {
     i16::from_le_bytes([rd_u8(b, at), rd_u8(b, at + 1)])
 }
 pub fn rd_i32(b: &[u8], at: usize) -> i32 {
-    i32::from_le_bytes([rd_u8(b, at), rd_u8(b, at + 1), rd_u8(b, at + 2), rd_u8(b, at + 3)])
+    i32::from_le_bytes([
+        rd_u8(b, at),
+        rd_u8(b, at + 1),
+        rd_u8(b, at + 2),
+        rd_u8(b, at + 3),
+    ])
 }
 
 /// One patch of a texture definition (TEXTUREx lump entry, patch number resolved to a lump).
@@ -124,7 +131,10 @@ pub fn R_GenerateLookup(g: &mut GameState, texnum: i32) {
     }
     for x in 0..width {
         if patchcount[x] == 0 {
-            println!("R_GenerateLookup: column without a patch ({})", crate::src::cstr::name8(&g.r_data.textures[tn].name));
+            println!(
+                "R_GenerateLookup: column without a patch ({})",
+                crate::src::cstr::name8(&g.r_data.textures[tn].name)
+            );
             // vanilla returns here, leaving the remaining columns unset
             g.r_data.texturecolumnlump[tn] = collump;
             g.r_data.texturecolumnofs[tn] = colofs;
@@ -135,7 +145,10 @@ pub fn R_GenerateLookup(g: &mut GameState, texnum: i32) {
             collump[x] = -1;
             colofs[x] = compositesize as u16;
             if compositesize > 0x10000 - height {
-                I_Error(g, &::std::format!("R_GenerateLookup: texture {} is >64k", texnum));
+                I_Error(
+                    g,
+                    &::std::format!("R_GenerateLookup: texture {} is >64k", texnum),
+                );
             }
             compositesize += height;
         }
@@ -178,7 +191,11 @@ pub fn R_InitTextures(g: &mut GameState) {
     let l1 = W_GetNumForName(g, "TEXTURE1");
     let maptex1 = W_LumpData(g, l1 as u32).to_vec();
     let l2 = W_CheckNumForName(g, "TEXTURE2");
-    let maptex2: Vec<u8> = if l2 != -1 { W_LumpData(g, l2 as u32).to_vec() } else { Vec::new() };
+    let maptex2: Vec<u8> = if l2 != -1 {
+        W_LumpData(g, l2 as u32).to_vec()
+    } else {
+        Vec::new()
+    };
     let numtextures1 = rd_i32(&maptex1, 0);
     let numtextures2 = if l2 != -1 { rd_i32(&maptex2, 0) } else { 0 };
     let numtextures = numtextures1 + numtextures2;
@@ -222,11 +239,25 @@ pub fn R_InitTextures(g: &mut GameState) {
         for j in 0..patchcount.max(0) as usize {
             let at = m + 22 + 10 * j;
             let pn = rd_i16(maptex, at + 4);
-            let patch = if pn >= 0 && (pn as usize) < patchlookup.len() { patchlookup[pn as usize] } else { -1 };
+            let patch = if pn >= 0 && (pn as usize) < patchlookup.len() {
+                patchlookup[pn as usize]
+            } else {
+                -1
+            };
             if patch == -1 {
-                I_Error(g, &::std::format!("R_InitTextures: Missing patch in texture {}", crate::src::cstr::name8(&name)));
+                I_Error(
+                    g,
+                    &::std::format!(
+                        "R_InitTextures: Missing patch in texture {}",
+                        crate::src::cstr::name8(&name)
+                    ),
+                );
             }
-            patches.push(TexPatch { originx: rd_i16(maptex, at), originy: rd_i16(maptex, at + 2), patch });
+            patches.push(TexPatch {
+                originx: rd_i16(maptex, at),
+                originy: rd_i16(maptex, at + 2),
+                patch,
+            });
         }
         let mut j = 1i32;
         while j * 2 <= width as i32 {
@@ -234,7 +265,12 @@ pub fn R_InitTextures(g: &mut GameState) {
         }
         g.r_data.texturewidthmask.push(j - 1);
         g.r_data.textureheight.push((height as i32) << FRACBITS);
-        textures.push(Texture { name, width, height, patches });
+        textures.push(Texture {
+            name,
+            width,
+            height,
+            patches,
+        });
     }
     let n = numtextures.max(0) as usize;
     g.r_data.textures = textures;
@@ -249,7 +285,16 @@ pub fn R_InitTextures(g: &mut GameState) {
     // first texture with a given name wins (vanilla: hash chains in index order)
     let mut h = ::std::collections::BTreeMap::new();
     for (i, t) in g.r_data.textures.iter().enumerate() {
-        let b: [u8; 8] = [t.name[0] as u8, t.name[1] as u8, t.name[2] as u8, t.name[3] as u8, t.name[4] as u8, t.name[5] as u8, t.name[6] as u8, t.name[7] as u8];
+        let b: [u8; 8] = [
+            t.name[0] as u8,
+            t.name[1] as u8,
+            t.name[2] as u8,
+            t.name[3] as u8,
+            t.name[4] as u8,
+            t.name[5] as u8,
+            t.name[6] as u8,
+            t.name[7] as u8,
+        ];
         h.entry(name_key(&b)).or_insert(i as i32);
     }
     g.r_data.textures_hash = h;
@@ -276,8 +321,12 @@ pub fn R_InitSpriteLumps(g: &mut GameState) {
         let lump = (g.r_data.firstspritelump + i) as usize;
         let d = &g.w_wad.lumps[lump].data;
         g.r_data.spritewidth.push((rd_i16(d, 0) as i32) << FRACBITS);
-        g.r_data.spriteoffset.push((rd_i16(d, 4) as i32) << FRACBITS);
-        g.r_data.spritetopoffset.push((rd_i16(d, 6) as i32) << FRACBITS);
+        g.r_data
+            .spriteoffset
+            .push((rd_i16(d, 4) as i32) << FRACBITS);
+        g.r_data
+            .spritetopoffset
+            .push((rd_i16(d, 6) as i32) << FRACBITS);
     }
 }
 
@@ -300,7 +349,13 @@ pub fn R_FlatNumForName(g: &mut GameState, name: &str) -> i32 {
     let i = W_CheckNumForName(g, name);
     if i == -1 {
         let shown = &name.as_bytes()[..name.len().min(8)];
-        I_Error(g, &::std::format!("R_FlatNumForName: {} not found", String::from_utf8_lossy(shown)));
+        I_Error(
+            g,
+            &::std::format!(
+                "R_FlatNumForName: {} not found",
+                String::from_utf8_lossy(shown)
+            ),
+        );
     }
     i - g.r_data.firstflat
 }
@@ -311,7 +366,10 @@ pub fn R_CheckTextureNumForName(g: &mut GameState, name: &str) -> i32 {
     }
     match g.r_data.textures_hash.get(&name_key(name.as_bytes())) {
         Some(&i) => {
-            debug_assert!(lumpname_matches(&g.r_data.textures[i as usize].name, name.as_bytes()));
+            debug_assert!(lumpname_matches(
+                &g.r_data.textures[i as usize].name,
+                name.as_bytes()
+            ));
             i
         }
         None => -1,
@@ -321,7 +379,10 @@ pub fn R_CheckTextureNumForName(g: &mut GameState, name: &str) -> i32 {
 pub fn R_TextureNumForName(g: &mut GameState, name: &str) -> i32 {
     let i = R_CheckTextureNumForName(g, name);
     if i == -1 {
-        I_Error(g, &::std::format!("R_TextureNumForName: {} not found", name));
+        I_Error(
+            g,
+            &::std::format!("R_TextureNumForName: {} not found", name),
+        );
     }
     i
 }

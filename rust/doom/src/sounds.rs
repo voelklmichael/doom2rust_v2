@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 //! Sound effect and music info tables (C: sounds.c).
-use crate::types::*;
 use crate::src::game::GameState;
+use crate::types::*;
 pub fn sounds_static_init(g: &mut GameState) {
     g.sounds.S_sfx = [
         sfxinfo_struct {
@@ -1105,357 +1105,357 @@ impl SoundsState {
     pub const fn new() -> Self {
         Self {
             S_music: [
-    musicinfo_t {
-        name: "",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e1m1",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e1m2",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e1m3",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e1m4",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e1m5",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e1m6",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e1m7",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e1m8",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e1m9",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e2m1",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e2m2",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e2m3",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e2m4",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e2m5",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e2m6",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e2m7",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e2m8",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e2m9",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e3m1",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e3m2",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e3m3",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e3m4",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e3m5",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e3m6",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e3m7",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e3m8",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "e3m9",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "inter",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "intro",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "bunny",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "victor",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "introa",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "runnin",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "stalks",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "countd",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "betwee",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "doom",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "the_da",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "shawn",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "ddtblu",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "in_cit",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "dead",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "stlks2",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "theda2",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "doom2",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "ddtbl2",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "runni2",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "dead2",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "stlks3",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "romero",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "shawn2",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "messag",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "count2",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "ddtbl3",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "ampie",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "theda3",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "adrian",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "messg2",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "romer2",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "tense",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "shawn3",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "openin",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "evil",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "ultima",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "read_m",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "dm2ttl",
-        lumpnum: 0,
-        handle: 0,
-    },
-    musicinfo_t {
-        name: "dm2int",
-        lumpnum: 0,
-        handle: 0,
-    },
-],
+                musicinfo_t {
+                    name: "",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e1m1",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e1m2",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e1m3",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e1m4",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e1m5",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e1m6",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e1m7",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e1m8",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e1m9",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e2m1",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e2m2",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e2m3",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e2m4",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e2m5",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e2m6",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e2m7",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e2m8",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e2m9",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e3m1",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e3m2",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e3m3",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e3m4",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e3m5",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e3m6",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e3m7",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e3m8",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "e3m9",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "inter",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "intro",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "bunny",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "victor",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "introa",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "runnin",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "stalks",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "countd",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "betwee",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "doom",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "the_da",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "shawn",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "ddtblu",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "in_cit",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "dead",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "stlks2",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "theda2",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "doom2",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "ddtbl2",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "runni2",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "dead2",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "stlks3",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "romero",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "shawn2",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "messag",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "count2",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "ddtbl3",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "ampie",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "theda3",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "adrian",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "messg2",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "romer2",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "tense",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "shawn3",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "openin",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "evil",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "ultima",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "read_m",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "dm2ttl",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+                musicinfo_t {
+                    name: "dm2int",
+                    lumpnum: 0,
+                    handle: 0,
+                },
+            ],
             S_sfx: [sfxinfo_struct {
-    name: [0; 9],
-    priority: 0,
-    link: None,
-    pitch: 0,
-    volume: 0,
-    usefulness: 0,
-    lumpnum: 0,
-    numchannels: 0,
-}; 109],
+                name: [0; 9],
+                priority: 0,
+                link: None,
+                pitch: 0,
+                volume: 0,
+                usefulness: 0,
+                lumpnum: 0,
+                numchannels: 0,
+            }; 109],
         }
     }
 }

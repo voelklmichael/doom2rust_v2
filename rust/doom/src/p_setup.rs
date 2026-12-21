@@ -1,22 +1,22 @@
 #![forbid(unsafe_code)]
 //! Level loading: vertices, sectors, lines, nodes, blockmap (C: p_setup.c).
-use crate::types::SpecialRef;
-use crate::types::MobjRef;
-use crate::types::*;
-use crate::src::g_game::{G_DeathMatchSpawnPlayer};
-use crate::src::i_system::{I_MemoryValue};
-use crate::src::m_argv::{M_CheckParm};
+use crate::src::g_game::G_DeathMatchSpawnPlayer;
+use crate::src::game::GameState;
+use crate::src::i_system::I_MemoryValue;
+use crate::src::m_argv::M_CheckParm;
 use crate::src::m_bbox::{M_AddToBox, M_ClearBox};
-use crate::src::m_fixed::{FixedDiv};
-use crate::src::p_mobj::{P_SpawnMapThing};
+use crate::src::m_fixed::FixedDiv;
+use crate::src::p_mobj::P_SpawnMapThing;
 use crate::src::p_spec::{P_InitPicAnims, P_SpawnSpecials};
-use crate::src::p_switch::{P_InitSwitchList};
-use crate::src::p_tick::{P_InitThinkers};
+use crate::src::p_switch::P_InitSwitchList;
+use crate::src::p_tick::P_InitThinkers;
 use crate::src::r_data::{R_FlatNumForName, R_TextureNumForName};
-use crate::src::r_things::{R_InitSprites};
-use crate::src::s_sound::{S_Start};
+use crate::src::r_things::R_InitSprites;
+use crate::src::s_sound::S_Start;
 use crate::src::w_wad::{W_GetNumForName, W_LumpVec};
-use crate::src::game::{GameState};
+use crate::types::MobjRef;
+use crate::types::SpecialRef;
+use crate::types::*;
 /// A line outside the level's lines (index `numlines`) holding `l`, for the engine's "fake" trigger lines
 /// (`junk` in vanilla); only its `tag` is used.
 pub fn scratch_line(ps: &mut PSetupState, l: line_t) -> LineRef {
@@ -44,7 +44,9 @@ fn rdname(d: &[u8], o: usize) -> String {
     let b = &b[..b.iter().position(|&c| c == 0).unwrap_or(8)];
     match ::core::str::from_utf8(b) {
         Ok(s) => s.to_string(),
-        Err(e) => ::core::str::from_utf8(&b[..e.valid_up_to()]).unwrap_or("").to_string(),
+        Err(e) => ::core::str::from_utf8(&b[..e.valid_up_to()])
+            .unwrap_or("")
+            .to_string(),
     }
 }
 fn lump_count(g: &mut GameState, lump: i32, size: usize) -> (Vec<u8>, usize) {
@@ -56,7 +58,10 @@ pub fn P_LoadVertexes(g: &mut GameState, lump: i32) {
     let (d, n) = lump_count(g, lump, 4);
     g.p_setup.numvertexes = n as i32;
     g.p_setup.vertexes = (0..n)
-        .map(|i| vertex_t { x: (rd16(&d, i * 4) as i32) << FRACBITS, y: (rd16(&d, i * 4 + 2) as i32) << FRACBITS })
+        .map(|i| vertex_t {
+            x: (rd16(&d, i * 4) as i32) << FRACBITS,
+            y: (rd16(&d, i * 4 + 2) as i32) << FRACBITS,
+        })
         .collect();
 }
 /// The sector vanilla Doom read from the (emulated DOS) memory at address 0 when a seg's back side was out of range.
@@ -180,7 +185,10 @@ pub fn P_LoadThings(g: &mut GameState, lump: i32) {
         };
         // Doom 1 (non-commercial): Doom 2 only monsters are not spawned, and loading stops there.
         if g.doomstat.gamemode != commercial as i32 as u32
-            && matches!(spawnthing.type_0, 64 | 88 | 89 | 69 | 67 | 71 | 65 | 66 | 68 | 84)
+            && matches!(
+                spawnthing.type_0,
+                64 | 88 | 89 | 69 | 67 | 71 | 65 | 66 | 68 | 84
+            )
         {
             break;
         }
@@ -227,8 +235,16 @@ pub fn P_LoadLineDefs(g: &mut GameState, lump: i32) {
         }
         ld.sidenum[0] = rd16(&d, o + 10);
         ld.sidenum[1] = rd16(&d, o + 12);
-        ld.frontsector = if ld.sidenum[0] != -1 { g.p_setup.sides[ld.sidenum[0] as usize].sector } else { SectorRef::NONE };
-        ld.backsector = if ld.sidenum[1] != -1 { g.p_setup.sides[ld.sidenum[1] as usize].sector } else { SectorRef::NONE };
+        ld.frontsector = if ld.sidenum[0] != -1 {
+            g.p_setup.sides[ld.sidenum[0] as usize].sector
+        } else {
+            SectorRef::NONE
+        };
+        ld.backsector = if ld.sidenum[1] != -1 {
+            g.p_setup.sides[ld.sidenum[1] as usize].sector
+        } else {
+            SectorRef::NONE
+        };
     }
     g.p_setup.lines = v;
 }
@@ -256,18 +272,27 @@ pub fn P_LoadBlockMap(g: &mut GameState, lump: i32) {
     g.p_setup.bmaporgy = (oy as i32) << FRACBITS;
     g.p_setup.bmapwidth = w as i32;
     g.p_setup.bmapheight = ht as i32;
-    g.p_setup.blocklinks = vec![MobjRef::NONE; (g.p_setup.bmapwidth as usize) * (g.p_setup.bmapheight as usize)];
+    g.p_setup.blocklinks =
+        vec![MobjRef::NONE; (g.p_setup.bmapwidth as usize) * (g.p_setup.bmapheight as usize)];
 }
 pub fn P_GroupLines(g: &mut GameState) {
     let mut bbox: [fixed_t; 4] = [0; 4];
-    let (bmaporgx, bmaporgy, bmapwidth, bmapheight) = (g.p_setup.bmaporgx, g.p_setup.bmaporgy, g.p_setup.bmapwidth, g.p_setup.bmapheight);
+    let (bmaporgx, bmaporgy, bmapwidth, bmapheight) = (
+        g.p_setup.bmaporgx,
+        g.p_setup.bmaporgy,
+        g.p_setup.bmapwidth,
+        g.p_setup.bmapheight,
+    );
     for i in 0..g.p_setup.subsectors.len() {
         let seg = g.p_setup.segs[g.p_setup.subsectors[i].firstline as usize];
         g.p_setup.subsectors[i].sector = seg.sidedef.get(&g.p_setup).sector;
     }
     g.p_setup.totallines = 0;
     for i in 0..g.p_setup.numlines as usize {
-        let (front, back) = (g.p_setup.lines[i].frontsector, g.p_setup.lines[i].backsector);
+        let (front, back) = (
+            g.p_setup.lines[i].frontsector,
+            g.p_setup.lines[i].backsector,
+        );
         g.p_setup.totallines += 1;
         g.p_setup.sectors[front.0 as usize].linecount += 1;
         if !back.is_none() && back != front {
@@ -280,7 +305,10 @@ pub fn P_GroupLines(g: &mut GameState) {
         s.linecount = 0;
     }
     for i in 0..g.p_setup.numlines as usize {
-        let (front, back) = (g.p_setup.lines[i].frontsector, g.p_setup.lines[i].backsector);
+        let (front, back) = (
+            g.p_setup.lines[i].frontsector,
+            g.p_setup.lines[i].backsector,
+        );
         if !front.is_none() {
             g.p_setup.sector_lines[front.0 as usize].push(LineRef(i as i64));
             g.p_setup.sectors[front.0 as usize].linecount += 1;
@@ -300,45 +328,27 @@ pub fn P_GroupLines(g: &mut GameState) {
         }
         let mut block: i32;
         let sector = &mut g.p_setup.sectors[i];
-        sector.soundorg.x = (bbox[BOXRIGHT as i32 as usize]
-            + bbox[BOXLEFT as i32 as usize])
-            / 2;
-        sector.soundorg.y = (bbox[BOXTOP as i32 as usize]
-            + bbox[BOXBOTTOM as i32 as usize])
-            / 2;
-        block = (bbox[BOXTOP as i32 as usize] - bmaporgy
-            + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+        sector.soundorg.x = (bbox[BOXRIGHT as i32 as usize] + bbox[BOXLEFT as i32 as usize]) / 2;
+        sector.soundorg.y = (bbox[BOXTOP as i32 as usize] + bbox[BOXBOTTOM as i32 as usize]) / 2;
+        block = (bbox[BOXTOP as i32 as usize] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
         block = if block >= bmapheight {
             bmapheight - 1
         } else {
             block
         };
         sector.blockbox[BOXTOP as i32 as usize] = block;
-        block = (bbox[BOXBOTTOM as i32 as usize]
-            - bmaporgy
-            - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
-        block = if block < 0 {
-            0
-        } else {
-            block
-        };
+        block = (bbox[BOXBOTTOM as i32 as usize] - bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+        block = if block < 0 { 0 } else { block };
         sector.blockbox[BOXBOTTOM as i32 as usize] = block;
-        block = (bbox[BOXRIGHT as i32 as usize] - bmaporgx
-            + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+        block = (bbox[BOXRIGHT as i32 as usize] - bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
         block = if block >= bmapwidth {
             bmapwidth - 1
         } else {
             block
         };
         sector.blockbox[BOXRIGHT as i32 as usize] = block;
-        block = (bbox[BOXLEFT as i32 as usize]
-            - bmaporgx
-            - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
-        block = if block < 0 {
-            0
-        } else {
-            block
-        };
+        block = (bbox[BOXLEFT as i32 as usize] - bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+        block = if block < 0 { 0 } else { block };
         sector.blockbox[BOXLEFT as i32 as usize] = block;
     }
 }
@@ -354,8 +364,15 @@ fn PadRejectArray(g: &mut GameState, array: &mut [u8]) {
         array[i] = (rejectpad[i / 4] >> ((i % 4) * 8) & 0xff) as u8;
     }
     if len > 16 {
-        eprintln!("PadRejectArray: REJECT lump too short to pad! ({} > {})", len, 16);
-        let padvalue: u32 = if M_CheckParm(g, "-reject_pad_with_ff") != 0 { 0xff } else { 0xf00 };
+        eprintln!(
+            "PadRejectArray: REJECT lump too short to pad! ({} > {})",
+            len, 16
+        );
+        let padvalue: u32 = if M_CheckParm(g, "-reject_pad_with_ff") != 0 {
+            0xff
+        } else {
+            0xf00
+        };
         for b in array[16..].iter_mut() {
             *b = padvalue as u8;
         }
@@ -371,12 +388,7 @@ fn P_LoadReject(g: &mut GameState, lumpnum: i32) {
     }
     g.p_setup.rejectmatrix = d;
 }
-pub fn P_SetupLevel(g: &mut GameState, 
-    episode: i32,
-    map: i32,
-    _playermask: i32,
-    _skill: skill_t,
-) {
+pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32, _skill: skill_t) {
     let mut i: i32 = 0;
     let mut lumpnum: i32 = 0;
     g.g_game.wminfo.maxfrags = 0;
@@ -402,7 +414,11 @@ pub fn P_SetupLevel(g: &mut GameState,
             ::std::format!("map{}", map)
         }
     } else {
-        ::std::format!("E{}M{}", ('0' as i32 + episode) as u8 as char, ('0' as i32 + map) as u8 as char)
+        ::std::format!(
+            "E{}M{}",
+            ('0' as i32 + episode) as u8 as char,
+            ('0' as i32 + map) as u8 as char
+        )
     };
     lumpnum = W_GetNumForName(g, &lumpname_s);
     g.p_tick.leveltime = 0;
@@ -437,7 +453,10 @@ pub fn P_SetupLevel(g: &mut GameState,
 pub fn P_Init(g: &mut GameState) {
     P_InitSwitchList(g);
     P_InitPicAnims(g);
-    { let names = g.info.sprnames; R_InitSprites(g, &names); }
+    {
+        let names = g.info.sprnames;
+        R_InitSprites(g, &names);
+    }
 }
 
 pub struct PSetupState {
@@ -479,12 +498,12 @@ impl PSetupState {
             bmaporgx: 0,
             bmaporgy: 0,
             playerstarts: [mapthing_t {
-    x: 0,
-    y: 0,
-    angle: 0,
-    type_0: 0,
-    options: 0,
-}; 4],
+                x: 0,
+                y: 0,
+                angle: 0,
+                type_0: 0,
+                options: 0,
+            }; 4],
             level_mem: Vec::new(),
             prev_level_mem: Vec::new(),
             numvertexes: 0,
@@ -506,12 +525,12 @@ impl PSetupState {
             blocklinks: Vec::new(),
             rejectmatrix: Vec::new(),
             deathmatchstarts: [mapthing_t {
-    x: 0,
-    y: 0,
-    angle: 0,
-    type_0: 0,
-    options: 0,
-}; 10],
+                x: 0,
+                y: 0,
+                angle: 0,
+                type_0: 0,
+                options: 0,
+            }; 10],
             deathmatch_n: 0,
             lines: Vec::new(),
         }
@@ -525,10 +544,18 @@ impl PSetupState {
 pub struct SectorRef(pub i64);
 impl SectorRef {
     pub const NONE: SectorRef = SectorRef(i64::MIN);
-    pub fn get(self, s: &PSetupState) -> &sector_t { &s.sectors[self.0 as usize] }
-    pub fn get_mut(self, s: &mut PSetupState) -> &mut sector_t { &mut s.sectors[self.0 as usize] }
-    pub fn is_none(self) -> bool { self == SectorRef::NONE }
-    pub fn line(self, s: &PSetupState, i: usize) -> LineRef { s.sector_lines[self.0 as usize][i] }
+    pub fn get(self, s: &PSetupState) -> &sector_t {
+        &s.sectors[self.0 as usize]
+    }
+    pub fn get_mut(self, s: &mut PSetupState) -> &mut sector_t {
+        &mut s.sectors[self.0 as usize]
+    }
+    pub fn is_none(self) -> bool {
+        self == SectorRef::NONE
+    }
+    pub fn line(self, s: &PSetupState, i: usize) -> LineRef {
+        s.sector_lines[self.0 as usize][i]
+    }
 }
 
 macro_rules! geom_ref {
@@ -539,34 +566,56 @@ macro_rules! geom_ref {
         pub struct $name(pub i64);
         impl $name {
             pub const NONE: $name = $name(i64::MIN);
-            pub fn is_none(self) -> bool { self == $name::NONE }
+            pub fn is_none(self) -> bool {
+                self == $name::NONE
+            }
         }
     };
 }
 geom_ref!(VertexRef, vertex_t, vertexes);
 impl VertexRef {
-    pub fn get(self, s: &PSetupState) -> &vertex_t { &s.vertexes[self.0 as usize] }
-    pub fn get_mut(self, s: &mut PSetupState) -> &mut vertex_t { &mut s.vertexes[self.0 as usize] }
+    pub fn get(self, s: &PSetupState) -> &vertex_t {
+        &s.vertexes[self.0 as usize]
+    }
+    pub fn get_mut(self, s: &mut PSetupState) -> &mut vertex_t {
+        &mut s.vertexes[self.0 as usize]
+    }
 }
 geom_ref!(LineRef, line_t, lines);
 impl LineRef {
-    pub fn get(self, s: &PSetupState) -> &line_t { &s.lines[self.0 as usize] }
-    pub fn get_mut(self, s: &mut PSetupState) -> &mut line_t { &mut s.lines[self.0 as usize] }
+    pub fn get(self, s: &PSetupState) -> &line_t {
+        &s.lines[self.0 as usize]
+    }
+    pub fn get_mut(self, s: &mut PSetupState) -> &mut line_t {
+        &mut s.lines[self.0 as usize]
+    }
 }
 geom_ref!(SideRef, side_t, sides);
 impl SideRef {
-    pub fn get(self, s: &PSetupState) -> &side_t { &s.sides[self.0 as usize] }
-    pub fn get_mut(self, s: &mut PSetupState) -> &mut side_t { &mut s.sides[self.0 as usize] }
+    pub fn get(self, s: &PSetupState) -> &side_t {
+        &s.sides[self.0 as usize]
+    }
+    pub fn get_mut(self, s: &mut PSetupState) -> &mut side_t {
+        &mut s.sides[self.0 as usize]
+    }
 }
 geom_ref!(SubsectorRef, subsector_t, subsectors);
 geom_ref!(SegRef, seg_t, segs);
 impl SegRef {
-    pub fn get(self, s: &PSetupState) -> &seg_t { &s.segs[self.0 as usize] }
-    pub fn get_mut(self, s: &mut PSetupState) -> &mut seg_t { &mut s.segs[self.0 as usize] }
+    pub fn get(self, s: &PSetupState) -> &seg_t {
+        &s.segs[self.0 as usize]
+    }
+    pub fn get_mut(self, s: &mut PSetupState) -> &mut seg_t {
+        &mut s.segs[self.0 as usize]
+    }
 }
 impl SubsectorRef {
-    pub fn get(self, s: &PSetupState) -> &subsector_t { &s.subsectors[self.0 as usize] }
-    pub fn get_mut(self, s: &mut PSetupState) -> &mut subsector_t { &mut s.subsectors[self.0 as usize] }
+    pub fn get(self, s: &PSetupState) -> &subsector_t {
+        &s.subsectors[self.0 as usize]
+    }
+    pub fn get_mut(self, s: &mut PSetupState) -> &mut subsector_t {
+        &mut s.subsectors[self.0 as usize]
+    }
 }
 
 #[macro_export]
@@ -579,9 +628,15 @@ macro_rules! arr_ref {
         impl $name {
             /// 0 = none, otherwise index + 1 (so zeroed structs hold no reference).
             pub const NONE: $name = $name(0);
-            pub fn from_index(i: i64) -> $name { $name(i + 1) }
-            pub fn index(self) -> i64 { self.0 - 1 }
-            pub fn is_none(self) -> bool { self == $name::NONE }
+            pub fn from_index(i: i64) -> $name {
+                $name(i + 1)
+            }
+            pub fn index(self) -> i64 {
+                self.0 - 1
+            }
+            pub fn is_none(self) -> bool {
+                self == $name::NONE
+            }
         }
     };
 }

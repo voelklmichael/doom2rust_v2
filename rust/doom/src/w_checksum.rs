@@ -1,8 +1,8 @@
 #![forbid(unsafe_code)]
 //! SHA-1 checksum of loaded WAD files (C: w_checksum.c).
-use crate::types::*;
+use crate::src::game::GameState;
 use crate::src::sha1::{SHA1_Final, SHA1_Init, SHA1_UpdateInt32, SHA1_UpdateString};
-use crate::src::game::{GameState};
+use crate::types::*;
 fn ChecksumAddLump(sha1_context: &mut sha1_context_t, lump: &crate::src::w_wad::Lump) {
     // lump names are 8 bytes, possibly without a terminator
     let name = crate::src::cstr::name8(&lump.name);

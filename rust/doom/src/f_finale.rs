@@ -1,26 +1,24 @@
 #![forbid(unsafe_code)]
 //! Finale and cast-call screens after episodes/levels (C: f_finale.c).
-use crate::types::*;
-#[allow(unused_imports)]
-use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
+use crate::src::game::GameState;
+use crate::src::r_data::rd_i32;
 use crate::src::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSoundNoOrigin};
 use crate::src::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
-use crate::src::w_wad::{W_LumpVecName};
-use crate::src::r_data::rd_i32;
-use crate::src::game::{GameState};
+use crate::src::w_wad::W_LumpVecName;
+#[allow(unused_imports)]
+use crate::src::w_wad::{
+    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
+};
+use crate::types::*;
 pub fn F_StartFinale(g: &mut GameState) {
     let mut i: usize = 0;
     g.g_game.gameaction = ga_nothing;
     g.g_game.gamestate = GS_FINALE;
     g.g_game.viewactive = false;
     g.am_map.automapactive = false;
-    if (if g.doomstat.gamemission
-        == pack_chex as i32 as u32
-    {
+    if (if g.doomstat.gamemission == pack_chex as i32 as u32 {
         doom as i32 as u32
-    } else if g.doomstat.gamemission
-        == pack_hacx as i32 as u32
-    {
+    } else if g.doomstat.gamemission == pack_hacx as i32 as u32 {
         doom2 as i32 as u32
     } else {
         g.doomstat.gamemission
@@ -36,31 +34,20 @@ pub fn F_StartFinale(g: &mut GameState) {
             .wrapping_div(::core::mem::size_of::<textscreen_t>())
     {
         let screen = &mut g.f_finale.textscreens[i];
-        if g.doomstat.gameversion
-            == exe_chex as i32 as u32
-            && screen.mission
-                == doom as i32 as u32
+        if g.doomstat.gameversion == exe_chex as i32 as u32 && screen.mission == doom as i32 as u32
         {
             screen.level = 5;
         }
-        if (if g.doomstat.gamemission
-            == pack_chex as i32 as u32
-        {
+        if (if g.doomstat.gamemission == pack_chex as i32 as u32 {
             doom as i32 as u32
-        } else if g.doomstat.gamemission
-            == pack_hacx as i32 as u32
-        {
+        } else if g.doomstat.gamemission == pack_hacx as i32 as u32 {
             doom2 as i32 as u32
         } else {
             g.doomstat.gamemission
         }) == screen.mission
-            && ((if g.doomstat.gamemission
-                == pack_chex as i32 as u32
-            {
+            && ((if g.doomstat.gamemission == pack_chex as i32 as u32 {
                 doom as i32 as u32
-            } else if g.doomstat.gamemission
-                == pack_hacx as i32 as u32
-            {
+            } else if g.doomstat.gamemission == pack_hacx as i32 as u32 {
                 doom2 as i32 as u32
             } else {
                 g.doomstat.gamemission
@@ -77,18 +64,14 @@ pub fn F_StartFinale(g: &mut GameState) {
     g.f_finale.finalecount = 0_u32;
 }
 pub fn F_Responder(g: &mut GameState, event: &event_t) -> bool {
-    if g.f_finale.finalestage
-        == F_STAGE_CAST as i32 as u32
-    {
+    if g.f_finale.finalestage == F_STAGE_CAST as i32 as u32 {
         return F_CastResponder(g, event);
     }
     false
 }
 pub fn F_Ticker(g: &mut GameState) {
     let mut i: usize = 0;
-    if g.doomstat.gamemode == commercial as i32 as u32
-        && g.f_finale.finalecount > 50_u32
-    {
+    if g.doomstat.gamemode == commercial as i32 as u32 && g.f_finale.finalecount > 50_u32 {
         i = 0_usize;
         while i < MAXPLAYERS as usize {
             if g.g_game.players[i].cmd.buttons != 0 {
@@ -105,19 +88,18 @@ pub fn F_Ticker(g: &mut GameState) {
         }
     }
     g.f_finale.finalecount = g.f_finale.finalecount.wrapping_add(1);
-    if g.f_finale.finalestage
-        == F_STAGE_CAST as i32 as u32
-    {
+    if g.f_finale.finalestage == F_STAGE_CAST as i32 as u32 {
         F_CastTicker(g);
         return;
     }
     if g.doomstat.gamemode == commercial as i32 as u32 {
         return;
     }
-    if g.f_finale.finalestage
-        == F_STAGE_TEXT as i32 as u32
+    if g.f_finale.finalestage == F_STAGE_TEXT as i32 as u32
         && g.f_finale.finalecount as usize
-            > g.f_finale.finaletext.len()
+            > g.f_finale
+                .finaletext
+                .len()
                 .wrapping_mul(TEXTSPEED as usize)
                 .wrapping_add(TEXTWAIT as usize)
     {
@@ -144,12 +126,7 @@ pub fn F_TextWrite(g: &mut GameState) {
             g.i_video.video[y * SCREENWIDTH as usize + x] = src[((y & 63) << 6) + (x & 63)];
         }
     }
-    V_MarkRect(g, 
-        0,
-        0,
-        SCREENWIDTH,
-        SCREENHEIGHT,
-    );
+    V_MarkRect(g, 0, 0, SCREENWIDTH, SCREENHEIGHT);
     cx = 10;
     cy = 10;
     count = (g.f_finale.finalecount as i32 - 10) / TEXTSPEED;
@@ -173,7 +150,10 @@ pub fn F_TextWrite(g: &mut GameState) {
                 if cx + w > SCREENWIDTH {
                     break;
                 }
-                { let __a2 = g.hu_stuff.hu_font[c as usize]; V_DrawPatch(g, cx, cy, __a2); };
+                {
+                    let __a2 = g.hu_stuff.hu_font[c as usize];
+                    V_DrawPatch(g, cx, cy, __a2);
+                };
                 cx += w;
             }
         }
@@ -183,7 +163,8 @@ pub fn F_TextWrite(g: &mut GameState) {
 pub fn F_StartCast(g: &mut GameState) {
     g.d_main.wipegamestate = 4294967295 as gamestate_t;
     g.f_finale.castnum = 0;
-    g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
+    g.f_finale.caststate = (g.info.mobjinfo
+        [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
         .seestate) as usize;
     g.f_finale.casttics = g.info.states[g.f_finale.caststate].tics;
     g.f_finale.castdeath = false;
@@ -202,24 +183,33 @@ pub fn F_CastTicker(g: &mut GameState) {
         return;
     }
     if g.info.states[g.f_finale.caststate].tics == -1
-        || g.info.states[g.f_finale.caststate].nextstate
-            == S_NULL as i32 as u32
+        || g.info.states[g.f_finale.caststate].nextstate == S_NULL as i32 as u32
     {
         g.f_finale.castnum += 1;
         g.f_finale.castdeath = false;
-        if g.f_finale.castorder[g.f_finale.castnum as usize].name.is_empty() {
+        if g.f_finale.castorder[g.f_finale.castnum as usize]
+            .name
+            .is_empty()
+        {
             g.f_finale.castnum = 0;
         }
-        if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].seesound != 0 {
-            { let __a1 = g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].seesound;S_StartSoundNoOrigin(g, __a1); };
+        if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize]
+            .seesound
+            != 0
+        {
+            {
+                let __a1 = g.info.mobjinfo
+                    [g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize]
+                    .seesound;
+                S_StartSoundNoOrigin(g, __a1);
+            };
         }
-        g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
+        g.f_finale.caststate = (g.info.mobjinfo
+            [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
             .seestate) as usize;
         g.f_finale.castframes = 0;
         current_block = 1356832168064818221;
-    } else if g.f_finale.caststate
-        == ((S_PLAY_ATK1 as i32) as usize)
-    {
+    } else if g.f_finale.caststate == ((S_PLAY_ATK1 as i32) as usize) {
         current_block = 9192626021345379930;
     } else {
         st = g.info.states[g.f_finale.caststate].nextstate as i32;
@@ -282,7 +272,7 @@ pub fn F_CastTicker(g: &mut GameState) {
             }
         }
         if sfx != 0 {
-           S_StartSoundNoOrigin(g, sfx);
+            S_StartSoundNoOrigin(g, sfx);
         }
         current_block = 1356832168064818221;
     }
@@ -290,25 +280,23 @@ pub fn F_CastTicker(g: &mut GameState) {
         if g.f_finale.castframes == 12 {
             g.f_finale.castattacking = true;
             if g.f_finale.castonmelee != 0 {
-                g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
-                            .type_0) as usize]
+                g.f_finale.caststate = (g.info.mobjinfo
+                    [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
                     .meleestate) as usize;
             } else {
-                g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
-                            .type_0) as usize]
+                g.f_finale.caststate = (g.info.mobjinfo
+                    [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
                     .missilestate) as usize;
             }
             g.f_finale.castonmelee ^= 1;
-            if g.f_finale.caststate
-                == ((S_NULL as i32) as usize)
-            {
+            if g.f_finale.caststate == ((S_NULL as i32) as usize) {
                 if g.f_finale.castonmelee != 0 {
-                    g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
-                                .type_0) as usize]
+                    g.f_finale.caststate = (g.info.mobjinfo
+                        [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
                         .meleestate) as usize;
                 } else {
-                    g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
-                                .type_0) as usize]
+                    g.f_finale.caststate = (g.info.mobjinfo
+                        [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
                         .missilestate) as usize;
                 }
             }
@@ -316,8 +304,8 @@ pub fn F_CastTicker(g: &mut GameState) {
         if g.f_finale.castattacking {
             if g.f_finale.castframes == 24
                 || g.f_finale.caststate
-                    == ((g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
-                                .type_0) as usize]
+                    == ((g.info.mobjinfo
+                        [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
                         .seestate) as usize)
             {
                 current_block = 9192626021345379930;
@@ -331,8 +319,8 @@ pub fn F_CastTicker(g: &mut GameState) {
     if current_block == 9192626021345379930 {
         g.f_finale.castattacking = false;
         g.f_finale.castframes = 0;
-        g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0
-                   ) as usize]
+        g.f_finale.caststate = (g.info.mobjinfo
+            [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
             .seestate) as usize;
     }
     g.f_finale.casttics = g.info.states[g.f_finale.caststate].tics;
@@ -341,22 +329,28 @@ pub fn F_CastTicker(g: &mut GameState) {
     }
 }
 pub fn F_CastResponder(g: &mut GameState, ev: &event_t) -> bool {
-    if ev.type_0
-        != ev_keydown as i32 as u32
-    {
+    if ev.type_0 != ev_keydown as i32 as u32 {
         return false;
     }
     if g.f_finale.castdeath {
         return true;
     }
     g.f_finale.castdeath = true;
-    g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
+    g.f_finale.caststate = (g.info.mobjinfo
+        [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
         .deathstate) as usize;
     g.f_finale.casttics = g.info.states[g.f_finale.caststate].tics;
     g.f_finale.castframes = 0;
     g.f_finale.castattacking = false;
-    if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].deathsound != 0 {
-        { let __a1 = g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].deathsound;S_StartSoundNoOrigin(g, __a1); };
+    if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].deathsound
+        != 0
+    {
+        {
+            let __a1 = g.info.mobjinfo
+                [g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize]
+                .deathsound;
+            S_StartSoundNoOrigin(g, __a1);
+        };
     }
     true
 }
@@ -377,7 +371,10 @@ pub fn F_CastPrint(g: &mut GameState, text: &str) {
             cx += 4;
         } else {
             let w = patch_width(g, g.hu_stuff.hu_font[c as usize]);
-            { let __a2 = g.hu_stuff.hu_font[c as usize]; V_DrawPatch(g, cx, 180, __a2); };
+            {
+                let __a2 = g.hu_stuff.hu_font[c as usize];
+                V_DrawPatch(g, cx, 180, __a2);
+            };
             cx += w;
         }
     }
@@ -386,12 +383,22 @@ pub fn F_CastDrawer(g: &mut GameState) {
     let mut lump: i32 = 0;
     let mut flip: bool = false;
     let mut patch: PatchH = PatchH::NONE;
-    { let __a2 = W_Patch(g, "BOSSBACK"); V_DrawPatch(g, 0, 0, __a2); };
-    { let __a0 = g.f_finale.castorder[g.f_finale.castnum as usize].name; F_CastPrint(g, __a0); };
-    let sprframe = g.r_things.sprites[g.info.states[g.f_finale.caststate].sprite as usize].spriteframes[(g.info.states[g.f_finale.caststate].frame & FF_FRAMEMASK) as usize];
+    {
+        let __a2 = W_Patch(g, "BOSSBACK");
+        V_DrawPatch(g, 0, 0, __a2);
+    };
+    {
+        let __a0 = g.f_finale.castorder[g.f_finale.castnum as usize].name;
+        F_CastPrint(g, __a0);
+    };
+    let sprframe = g.r_things.sprites[g.info.states[g.f_finale.caststate].sprite as usize]
+        .spriteframes[(g.info.states[g.f_finale.caststate].frame & FF_FRAMEMASK) as usize];
     lump = sprframe.lump[0] as i32;
     flip = (sprframe.flip[0]) != 0;
-    patch = { let __a0 = lump + g.r_data.firstspritelump; W_PatchNum(g, __a0) };
+    patch = {
+        let __a0 = lump + g.r_data.firstspritelump;
+        W_PatchNum(g, __a0)
+    };
     if flip {
         V_DrawPatchFlipped(g, 160, 170, patch);
     } else {
@@ -419,14 +426,8 @@ pub fn F_BunnyScroll(g: &mut GameState) {
     let mut stage: i32 = 0;
     p1 = W_Patch(g, "PFUB2");
     p2 = W_Patch(g, "PFUB1");
-    V_MarkRect(g, 
-        0,
-        0,
-        SCREENWIDTH,
-        SCREENHEIGHT,
-    );
-    scrolled = 320
-        - (g.f_finale.finalecount as i32 - 230) / 2;
+    V_MarkRect(g, 0, 0, SCREENWIDTH, SCREENHEIGHT);
+    scrolled = 320 - (g.f_finale.finalecount as i32 - 230) / 2;
     if scrolled > 320 {
         scrolled = 320;
     }
@@ -446,26 +447,40 @@ pub fn F_BunnyScroll(g: &mut GameState) {
         return;
     }
     if g.f_finale.finalecount < 1180_u32 {
-        { let __a2 = W_Patch(g, "END0"); V_DrawPatch(g, (SCREENWIDTH - 13 * 8)
-                / 2, (SCREENHEIGHT - 8 * 8)
-                / 2, __a2); };
+        {
+            let __a2 = W_Patch(g, "END0");
+            V_DrawPatch(
+                g,
+                (SCREENWIDTH - 13 * 8) / 2,
+                (SCREENHEIGHT - 8 * 8) / 2,
+                __a2,
+            );
+        };
         g.f_finale.laststage = 0;
         return;
     }
-    stage = g.f_finale.finalecount
+    stage = g
+        .f_finale
+        .finalecount
         .wrapping_sub(1180_u32)
         .wrapping_div(5_u32) as i32;
     if stage > 6 {
         stage = 6;
     }
     if stage > g.f_finale.laststage {
-       S_StartSoundNoOrigin(g, sfx_pistol as i32);
+        S_StartSoundNoOrigin(g, sfx_pistol as i32);
         g.f_finale.laststage = stage;
     }
     let name_s: String = ::std::format!("END{}", stage);
-    { let __a2 = W_Patch(g, &name_s); V_DrawPatch(g, (SCREENWIDTH - 13 * 8)
-            / 2, (SCREENHEIGHT - 8 * 8)
-            / 2, __a2); };
+    {
+        let __a2 = W_Patch(g, &name_s);
+        V_DrawPatch(
+            g,
+            (SCREENWIDTH - 13 * 8) / 2,
+            (SCREENHEIGHT - 8 * 8) / 2,
+            __a2,
+        );
+    };
 }
 fn F_ArtScreenDrawer(g: &mut GameState) {
     let lumpname: &str;
@@ -474,9 +489,7 @@ fn F_ArtScreenDrawer(g: &mut GameState) {
     } else {
         match g.g_game.gameepisode {
             1 => {
-                if g.doomstat.gamemode
-                    == retail as i32 as u32
-                {
+                if g.doomstat.gamemode == retail as i32 as u32 {
                     lumpname = "CREDIT";
                 } else {
                     lumpname = "HELP2";
@@ -490,7 +503,10 @@ fn F_ArtScreenDrawer(g: &mut GameState) {
             }
             _ => return,
         }
-        { let __a2 = W_Patch(g, lumpname); V_DrawPatch(g, 0, 0, __a2); };
+        {
+            let __a2 = W_Patch(g, lumpname);
+            V_DrawPatch(g, 0, 0, __a2);
+        };
     };
 }
 pub fn F_Drawer(g: &mut GameState) {
@@ -531,237 +547,237 @@ impl FFinaleState {
             finalestage: F_STAGE_TEXT,
             finalecount: 0,
             textscreens: [
-    textscreen_t {
-        mission: doom,
-        episode: 1,
-        level: 8,
-        background: "FLOOR4_8",
-        text: E1TEXT,
-    },
-    textscreen_t {
-        mission: doom,
-        episode: 2,
-        level: 8,
-        background: "SFLR6_1",
-        text: E2TEXT,
-    },
-    textscreen_t {
-        mission: doom,
-        episode: 3,
-        level: 8,
-        background: "MFLR8_4",
-        text: E3TEXT,
-    },
-    textscreen_t {
-        mission: doom,
-        episode: 4,
-        level: 8,
-        background: "MFLR8_3",
-        text: E4TEXT,
-    },
-    textscreen_t {
-        mission: doom2,
-        episode: 1,
-        level: 6,
-        background: "SLIME16",
-        text: C1TEXT,
-    },
-    textscreen_t {
-        mission: doom2,
-        episode: 1,
-        level: 11,
-        background: "RROCK14",
-        text: C2TEXT,
-    },
-    textscreen_t {
-        mission: doom2,
-        episode: 1,
-        level: 20,
-        background: "RROCK07",
-        text: C3TEXT,
-    },
-    textscreen_t {
-        mission: doom2,
-        episode: 1,
-        level: 30,
-        background: "RROCK17",
-        text: C4TEXT,
-    },
-    textscreen_t {
-        mission: doom2,
-        episode: 1,
-        level: 15,
-        background: "RROCK13",
-        text: C5TEXT,
-    },
-    textscreen_t {
-        mission: doom2,
-        episode: 1,
-        level: 31,
-        background: "RROCK19",
-        text: C6TEXT,
-    },
-    textscreen_t {
-        mission: pack_tnt,
-        episode: 1,
-        level: 6,
-        background: "SLIME16",
-        text: T1TEXT,
-    },
-    textscreen_t {
-        mission: pack_tnt,
-        episode: 1,
-        level: 11,
-        background: "RROCK14",
-        text: T2TEXT,
-    },
-    textscreen_t {
-        mission: pack_tnt,
-        episode: 1,
-        level: 20,
-        background: "RROCK07",
-        text: T3TEXT,
-    },
-    textscreen_t {
-        mission: pack_tnt,
-        episode: 1,
-        level: 30,
-        background: "RROCK17",
-        text: T4TEXT,
-    },
-    textscreen_t {
-        mission: pack_tnt,
-        episode: 1,
-        level: 15,
-        background: "RROCK13",
-        text: T5TEXT,
-    },
-    textscreen_t {
-        mission: pack_tnt,
-        episode: 1,
-        level: 31,
-        background: "RROCK19",
-        text: T6TEXT,
-    },
-    textscreen_t {
-        mission: pack_plut,
-        episode: 1,
-        level: 6,
-        background: "SLIME16",
-        text: P1TEXT,
-    },
-    textscreen_t {
-        mission: pack_plut,
-        episode: 1,
-        level: 11,
-        background: "RROCK14",
-        text: P2TEXT,
-    },
-    textscreen_t {
-        mission: pack_plut,
-        episode: 1,
-        level: 20,
-        background: "RROCK07",
-        text: P3TEXT,
-    },
-    textscreen_t {
-        mission: pack_plut,
-        episode: 1,
-        level: 30,
-        background: "RROCK17",
-        text: P4TEXT,
-    },
-    textscreen_t {
-        mission: pack_plut,
-        episode: 1,
-        level: 15,
-        background: "RROCK13",
-        text: P5TEXT,
-    },
-    textscreen_t {
-        mission: pack_plut,
-        episode: 1,
-        level: 31,
-        background: "RROCK19",
-        text: P6TEXT,
-    },
-],
+                textscreen_t {
+                    mission: doom,
+                    episode: 1,
+                    level: 8,
+                    background: "FLOOR4_8",
+                    text: E1TEXT,
+                },
+                textscreen_t {
+                    mission: doom,
+                    episode: 2,
+                    level: 8,
+                    background: "SFLR6_1",
+                    text: E2TEXT,
+                },
+                textscreen_t {
+                    mission: doom,
+                    episode: 3,
+                    level: 8,
+                    background: "MFLR8_4",
+                    text: E3TEXT,
+                },
+                textscreen_t {
+                    mission: doom,
+                    episode: 4,
+                    level: 8,
+                    background: "MFLR8_3",
+                    text: E4TEXT,
+                },
+                textscreen_t {
+                    mission: doom2,
+                    episode: 1,
+                    level: 6,
+                    background: "SLIME16",
+                    text: C1TEXT,
+                },
+                textscreen_t {
+                    mission: doom2,
+                    episode: 1,
+                    level: 11,
+                    background: "RROCK14",
+                    text: C2TEXT,
+                },
+                textscreen_t {
+                    mission: doom2,
+                    episode: 1,
+                    level: 20,
+                    background: "RROCK07",
+                    text: C3TEXT,
+                },
+                textscreen_t {
+                    mission: doom2,
+                    episode: 1,
+                    level: 30,
+                    background: "RROCK17",
+                    text: C4TEXT,
+                },
+                textscreen_t {
+                    mission: doom2,
+                    episode: 1,
+                    level: 15,
+                    background: "RROCK13",
+                    text: C5TEXT,
+                },
+                textscreen_t {
+                    mission: doom2,
+                    episode: 1,
+                    level: 31,
+                    background: "RROCK19",
+                    text: C6TEXT,
+                },
+                textscreen_t {
+                    mission: pack_tnt,
+                    episode: 1,
+                    level: 6,
+                    background: "SLIME16",
+                    text: T1TEXT,
+                },
+                textscreen_t {
+                    mission: pack_tnt,
+                    episode: 1,
+                    level: 11,
+                    background: "RROCK14",
+                    text: T2TEXT,
+                },
+                textscreen_t {
+                    mission: pack_tnt,
+                    episode: 1,
+                    level: 20,
+                    background: "RROCK07",
+                    text: T3TEXT,
+                },
+                textscreen_t {
+                    mission: pack_tnt,
+                    episode: 1,
+                    level: 30,
+                    background: "RROCK17",
+                    text: T4TEXT,
+                },
+                textscreen_t {
+                    mission: pack_tnt,
+                    episode: 1,
+                    level: 15,
+                    background: "RROCK13",
+                    text: T5TEXT,
+                },
+                textscreen_t {
+                    mission: pack_tnt,
+                    episode: 1,
+                    level: 31,
+                    background: "RROCK19",
+                    text: T6TEXT,
+                },
+                textscreen_t {
+                    mission: pack_plut,
+                    episode: 1,
+                    level: 6,
+                    background: "SLIME16",
+                    text: P1TEXT,
+                },
+                textscreen_t {
+                    mission: pack_plut,
+                    episode: 1,
+                    level: 11,
+                    background: "RROCK14",
+                    text: P2TEXT,
+                },
+                textscreen_t {
+                    mission: pack_plut,
+                    episode: 1,
+                    level: 20,
+                    background: "RROCK07",
+                    text: P3TEXT,
+                },
+                textscreen_t {
+                    mission: pack_plut,
+                    episode: 1,
+                    level: 30,
+                    background: "RROCK17",
+                    text: P4TEXT,
+                },
+                textscreen_t {
+                    mission: pack_plut,
+                    episode: 1,
+                    level: 15,
+                    background: "RROCK13",
+                    text: P5TEXT,
+                },
+                textscreen_t {
+                    mission: pack_plut,
+                    episode: 1,
+                    level: 31,
+                    background: "RROCK19",
+                    text: P6TEXT,
+                },
+            ],
             finaletext: "",
             finaleflat: "",
             castorder: [
-    castinfo_t {
-        name: CC_ZOMBIE,
-        type_0: MT_POSSESSED,
-    },
-    castinfo_t {
-        name: CC_SHOTGUN,
-        type_0: MT_SHOTGUY,
-    },
-    castinfo_t {
-        name: CC_HEAVY,
-        type_0: MT_CHAINGUY,
-    },
-    castinfo_t {
-        name: CC_IMP,
-        type_0: MT_TROOP,
-    },
-    castinfo_t {
-        name: CC_DEMON,
-        type_0: MT_SERGEANT,
-    },
-    castinfo_t {
-        name: CC_LOST,
-        type_0: MT_SKULL,
-    },
-    castinfo_t {
-        name: CC_CACO,
-        type_0: MT_HEAD,
-    },
-    castinfo_t {
-        name: CC_HELL,
-        type_0: MT_KNIGHT,
-    },
-    castinfo_t {
-        name: CC_BARON,
-        type_0: MT_BRUISER,
-    },
-    castinfo_t {
-        name: CC_ARACH,
-        type_0: MT_BABY,
-    },
-    castinfo_t {
-        name: CC_PAIN,
-        type_0: MT_PAIN,
-    },
-    castinfo_t {
-        name: CC_REVEN,
-        type_0: MT_UNDEAD,
-    },
-    castinfo_t {
-        name: CC_MANCU,
-        type_0: MT_FATSO,
-    },
-    castinfo_t {
-        name: CC_ARCH,
-        type_0: MT_VILE,
-    },
-    castinfo_t {
-        name: CC_SPIDER,
-        type_0: MT_SPIDER,
-    },
-    castinfo_t {
-        name: CC_CYBER,
-        type_0: MT_CYBORG,
-    },
-    castinfo_t {
-        name: CC_HERO,
-        type_0: MT_PLAYER,
-    },
-    castinfo_t {
-        name: "",
-        type_0: MT_PLAYER,
-    },
-],
+                castinfo_t {
+                    name: CC_ZOMBIE,
+                    type_0: MT_POSSESSED,
+                },
+                castinfo_t {
+                    name: CC_SHOTGUN,
+                    type_0: MT_SHOTGUY,
+                },
+                castinfo_t {
+                    name: CC_HEAVY,
+                    type_0: MT_CHAINGUY,
+                },
+                castinfo_t {
+                    name: CC_IMP,
+                    type_0: MT_TROOP,
+                },
+                castinfo_t {
+                    name: CC_DEMON,
+                    type_0: MT_SERGEANT,
+                },
+                castinfo_t {
+                    name: CC_LOST,
+                    type_0: MT_SKULL,
+                },
+                castinfo_t {
+                    name: CC_CACO,
+                    type_0: MT_HEAD,
+                },
+                castinfo_t {
+                    name: CC_HELL,
+                    type_0: MT_KNIGHT,
+                },
+                castinfo_t {
+                    name: CC_BARON,
+                    type_0: MT_BRUISER,
+                },
+                castinfo_t {
+                    name: CC_ARACH,
+                    type_0: MT_BABY,
+                },
+                castinfo_t {
+                    name: CC_PAIN,
+                    type_0: MT_PAIN,
+                },
+                castinfo_t {
+                    name: CC_REVEN,
+                    type_0: MT_UNDEAD,
+                },
+                castinfo_t {
+                    name: CC_MANCU,
+                    type_0: MT_FATSO,
+                },
+                castinfo_t {
+                    name: CC_ARCH,
+                    type_0: MT_VILE,
+                },
+                castinfo_t {
+                    name: CC_SPIDER,
+                    type_0: MT_SPIDER,
+                },
+                castinfo_t {
+                    name: CC_CYBER,
+                    type_0: MT_CYBORG,
+                },
+                castinfo_t {
+                    name: CC_HERO,
+                    type_0: MT_PLAYER,
+                },
+                castinfo_t {
+                    name: "",
+                    type_0: MT_PLAYER,
+                },
+            ],
             castnum: 0,
             casttics: 0,
             caststate: 0,

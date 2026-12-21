@@ -1,23 +1,17 @@
 #![forbid(unsafe_code)]
 //! Low-level column and span drawing routines (C: r_draw.c).
-#[allow(unused_imports)]
-use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
-use crate::src::i_system::{I_Error};
-use crate::src::v_video::{V_DrawPatch, V_MarkRect, V_RestoreBuffer, V_UseScreen, Screen};
-use crate::src::w_wad::W_GetNumForName;
-use crate::types::{
-    FRACBITS,
-    FUZZOFF,
-    FUZZTABLE,
-    SBARHEIGHT,
-    SCREENHEIGHT,
-    SCREENWIDTH,
-    byte,
-    commercial,
-    fixed_t,
-};
-use crate::src::game::{GameState};
+use crate::src::game::GameState;
+use crate::src::i_system::I_Error;
+use crate::src::v_video::{Screen, V_DrawPatch, V_MarkRect, V_RestoreBuffer, V_UseScreen};
 use crate::src::w_wad::Lump;
+use crate::src::w_wad::W_GetNumForName;
+#[allow(unused_imports)]
+use crate::src::w_wad::{
+    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
+};
+use crate::types::{
+    byte, commercial, fixed_t, FRACBITS, FUZZOFF, FUZZTABLE, SBARHEIGHT, SCREENHEIGHT, SCREENWIDTH,
+};
 
 /// Where the column drawers read their source bytes from.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -40,7 +34,16 @@ pub fn src_bytes<'a>(lumps: &'a [Lump], composites: &'a [Vec<u8>], s: Src) -> &'
 pub const CM_NULL: usize = usize::MAX;
 
 fn column_error(g: &mut GameState, name: &str, x: i32) -> ! {
-    I_Error(g, &::std::format!("{}: {} to {} at {}", name, g.r_draw.dc_yl, g.r_draw.dc_yh, x))
+    I_Error(
+        g,
+        &::std::format!(
+            "{}: {} to {} at {}",
+            name,
+            g.r_draw.dc_yl,
+            g.r_draw.dc_yh,
+            x
+        ),
+    )
 }
 
 /// Common body of the wall/sprite column drawers: `xs` are the screen columns (2 for the low
@@ -61,8 +64,15 @@ fn draw_column(g: &mut GameState, xs: [i32; 2], n: usize, translated: bool) {
         dest[k] = g.r_draw.ylookup[yl] + g.r_draw.columnofs[xs[k] as usize] as usize;
     }
     let fracstep = g.r_draw.dc_iscale;
-    let mut frac = g.r_draw.dc_texturemid.wrapping_add((g.r_draw.dc_yl - g.r_main.centery).wrapping_mul(fracstep));
-    let src = src_bytes(&g.w_wad.lumps, &g.r_data.texturecomposite, g.r_draw.dc_source);
+    let mut frac = g
+        .r_draw
+        .dc_texturemid
+        .wrapping_add((g.r_draw.dc_yl - g.r_main.centery).wrapping_mul(fracstep));
+    let src = src_bytes(
+        &g.w_wad.lumps,
+        &g.r_data.texturecomposite,
+        g.r_draw.dc_source,
+    );
     let sofs = g.r_draw.dc_source_ofs;
     let cm = &g.r_data.colormaps;
     let dcm = g.r_draw.dc_colormap;
@@ -72,7 +82,11 @@ fn draw_column(g: &mut GameState, xs: [i32; 2], n: usize, translated: bool) {
     let mut c = count;
     loop {
         // reads past the end of the source buffer read as 0
-        let idx = if translated { (frac >> FRACBITS) as usize } else { ((frac >> FRACBITS) & 127) as usize };
+        let idx = if translated {
+            (frac >> FRACBITS) as usize
+        } else {
+            ((frac >> FRACBITS) & 127) as usize
+        };
         let mut s = src.get(sofs.wrapping_add(idx)).copied().unwrap_or(0);
         if translated {
             s = tr[trofs + s as usize];
@@ -179,10 +193,20 @@ fn draw_span(g: &mut GameState, low: bool) {
         || g.r_draw.ds_x2 >= SCREENWIDTH
         || g.r_draw.ds_y as u32 > SCREENHEIGHT as u32
     {
-        I_Error(g, &::std::format!("R_DrawSpan: {} to {} at {}", g.r_draw.ds_x1, g.r_draw.ds_x2, g.r_draw.ds_y));
+        I_Error(
+            g,
+            &::std::format!(
+                "R_DrawSpan: {} to {} at {}",
+                g.r_draw.ds_x1,
+                g.r_draw.ds_x2,
+                g.r_draw.ds_y
+            ),
+        );
     }
-    let mut position: u32 = (g.r_draw.ds_xfrac << 10) as u32 & 0xffff0000 | (g.r_draw.ds_yfrac >> 6 & 0xffff) as u32;
-    let step: u32 = (g.r_draw.ds_xstep << 10) as u32 & 0xffff0000 | (g.r_draw.ds_ystep >> 6 & 0xffff) as u32;
+    let mut position: u32 =
+        (g.r_draw.ds_xfrac << 10) as u32 & 0xffff0000 | (g.r_draw.ds_yfrac >> 6 & 0xffff) as u32;
+    let step: u32 =
+        (g.r_draw.ds_xstep << 10) as u32 & 0xffff0000 | (g.r_draw.ds_ystep >> 6 & 0xffff) as u32;
     let mut count = g.r_draw.ds_x2 - g.r_draw.ds_x1;
     let x1 = if low {
         g.r_draw.ds_x1 <<= 1;
@@ -191,7 +215,8 @@ fn draw_span(g: &mut GameState, low: bool) {
     } else {
         g.r_draw.ds_x1
     };
-    let mut dest = g.r_draw.ylookup[g.r_draw.ds_y as usize] + g.r_draw.columnofs[x1 as usize] as usize;
+    let mut dest =
+        g.r_draw.ylookup[g.r_draw.ds_y as usize] + g.r_draw.columnofs[x1 as usize] as usize;
     let src = &g.w_wad.lumps[g.r_draw.ds_source].data;
     let cm = &g.r_data.colormaps;
     let dcm = g.r_draw.ds_colormap;
@@ -243,9 +268,14 @@ pub fn R_FillBackScreen(g: &mut GameState) {
         return;
     }
     if g.r_draw.background_buffer.is_empty() {
-        g.r_draw.background_buffer = vec![0u8; (SCREENWIDTH * (SCREENHEIGHT - SBARHEIGHT)) as usize];
+        g.r_draw.background_buffer =
+            vec![0u8; (SCREENWIDTH * (SCREENHEIGHT - SBARHEIGHT)) as usize];
     }
-    let name = if g.doomstat.gamemode == commercial as i32 as u32 { name2 } else { name1 };
+    let name = if g.doomstat.gamemode == commercial as i32 as u32 {
+        name2
+    } else {
+        name1
+    };
     let lump = W_GetNumForName(g, name);
     let flat = &g.w_wad.lumps[lump as usize].data;
     let bg = &mut g.r_draw.background_buffer;
@@ -274,7 +304,12 @@ pub fn R_FillBackScreen(g: &mut GameState) {
     patch = W_Patch(g, "brdr_b");
     x = 0;
     while x < g.r_draw.scaledviewwidth {
-        V_DrawPatch(g, g.r_draw.viewwindowx + x, g.r_draw.viewwindowy + g.r_draw.viewheight, patch);
+        V_DrawPatch(
+            g,
+            g.r_draw.viewwindowx + x,
+            g.r_draw.viewwindowy + g.r_draw.viewheight,
+            patch,
+        );
         x += 8;
     }
     patch = W_Patch(g, "brdr_l");
@@ -286,17 +321,37 @@ pub fn R_FillBackScreen(g: &mut GameState) {
     patch = W_Patch(g, "brdr_r");
     y = 0;
     while y < g.r_draw.viewheight {
-        V_DrawPatch(g, g.r_draw.viewwindowx + g.r_draw.scaledviewwidth, g.r_draw.viewwindowy + y, patch);
+        V_DrawPatch(
+            g,
+            g.r_draw.viewwindowx + g.r_draw.scaledviewwidth,
+            g.r_draw.viewwindowy + y,
+            patch,
+        );
         y += 8;
     }
     let p = W_Patch(g, "brdr_tl");
     V_DrawPatch(g, g.r_draw.viewwindowx - 8, g.r_draw.viewwindowy - 8, p);
     let p = W_Patch(g, "brdr_tr");
-    V_DrawPatch(g, g.r_draw.viewwindowx + g.r_draw.scaledviewwidth, g.r_draw.viewwindowy - 8, p);
+    V_DrawPatch(
+        g,
+        g.r_draw.viewwindowx + g.r_draw.scaledviewwidth,
+        g.r_draw.viewwindowy - 8,
+        p,
+    );
     let p = W_Patch(g, "brdr_bl");
-    V_DrawPatch(g, g.r_draw.viewwindowx - 8, g.r_draw.viewwindowy + g.r_draw.viewheight, p);
+    V_DrawPatch(
+        g,
+        g.r_draw.viewwindowx - 8,
+        g.r_draw.viewwindowy + g.r_draw.viewheight,
+        p,
+    );
     let p = W_Patch(g, "brdr_br");
-    V_DrawPatch(g, g.r_draw.viewwindowx + g.r_draw.scaledviewwidth, g.r_draw.viewwindowy + g.r_draw.viewheight, p);
+    V_DrawPatch(
+        g,
+        g.r_draw.viewwindowx + g.r_draw.scaledviewwidth,
+        g.r_draw.viewwindowy + g.r_draw.viewheight,
+        p,
+    );
     V_RestoreBuffer(g);
 }
 pub fn R_VideoErase(g: &mut GameState, ofs: u32, count: i32) {
@@ -387,12 +442,13 @@ impl RDrawState {
             dc_source_ofs: 0,
             dccount: 0,
             fuzzoffset: [
-    FUZZOFF, -FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF,
-    FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, -FUZZOFF,
-    -FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF,
-    -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, -FUZZOFF,
-    -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF,
-],
+                FUZZOFF, -FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF,
+                -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF,
+                -FUZZOFF, -FUZZOFF, -FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF,
+                FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF,
+                -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, -FUZZOFF, -FUZZOFF, FUZZOFF,
+                FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF,
+            ],
             fuzzpos: 0,
             dc_translation: 0,
             translationtables: Vec::new(),

@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 //! Configuration variable defaults, load and save (C: m_config.c).
-use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::game::GameState;
+use crate::src::m_argv::M_CheckParmWithArgs;
 
 // The vanilla configuration variable table (`default.cfg`) is not used in this port: the
 // load/save functions were already no-ops, so variables keep their built-in defaults. Only
@@ -28,7 +28,11 @@ pub fn M_LoadDefaults(g: &mut GameState) {
         println!(" extra configuration file: {}", f);
         f
     } else {
-        ::std::format!("{}{}", g.m_config.configdir, g.m_config.default_extra_config)
+        ::std::format!(
+            "{}{}",
+            g.m_config.configdir,
+            g.m_config.default_extra_config
+        )
     };
     g.m_config.main_filename = main_file;
     g.m_config.extra_filename = extra_file;

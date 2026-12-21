@@ -1,19 +1,23 @@
 #![forbid(unsafe_code)]
 //! Single-player stub of the netgame layer: game settings and tic commands (C: d_net.c).
-use crate::types::*;
 use crate::src::d_loop::{D_InitNetGame, D_RegisterLoopCallbacks, D_StartNetGame};
 use crate::src::d_main::{D_DoAdvanceDemo, D_ProcessEvents};
 use crate::src::g_game::{G_BuildTiccmd, G_CheckDemoStatus, G_Ticker};
-use crate::src::m_argv::{M_CheckParm};
-use crate::src::m_menu::{M_Ticker};
+use crate::src::m_argv::M_CheckParm;
+use crate::src::m_menu::M_Ticker;
+use crate::types::*;
 
-use crate::src::w_checksum::{W_Checksum};
-use crate::src::w_wad::{W_CheckNumForName};
-use crate::src::game::{GameState};
+use crate::src::game::GameState;
+use crate::src::w_checksum::W_Checksum;
+use crate::src::w_wad::W_CheckNumForName;
 fn PlayerQuitGame(g: &mut GameState, player_num: usize) {
-    let exitmsg = ::std::format!("Player {} left the game", ((b'1' as u32).wrapping_add(player_num as u32) as u8) as char);
+    let exitmsg = ::std::format!(
+        "Player {} left the game",
+        ((b'1' as u32).wrapping_add(player_num as u32) as u8) as char
+    );
     g.g_game.playeringame[player_num] = false;
-    g.g_game.players[g.g_game.consoleplayer as usize].message = Some(crate::src::cstr::intern(&exitmsg));
+    g.g_game.players[g.g_game.consoleplayer as usize].message =
+        Some(crate::src::cstr::intern(&exitmsg));
     if g.g_game.demorecording {
         G_CheckDemoStatus(g);
     }
@@ -24,7 +28,9 @@ fn RunTic(g: &mut GameState, set: &ticcmd_set_t) {
             PlayerQuitGame(g, i);
         }
     }
-    g.d_net.netcmds.copy_from_slice(&set.cmds[..MAXPLAYERS as usize]);
+    g.d_net
+        .netcmds
+        .copy_from_slice(&set.cmds[..MAXPLAYERS as usize]);
     if g.d_main.advancedemo {
         D_DoAdvanceDemo(g);
     }
@@ -48,8 +54,7 @@ fn LoadGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     }
     i = 0_u32;
     while i < MAXPLAYERS as u32 {
-        g.g_game.playeringame[i as usize] =
-            i < settings.num_players as u32;
+        g.g_game.playeringame[i as usize] = i < settings.num_players as u32;
         i = i.wrapping_add(1);
     }
 }
@@ -64,26 +69,24 @@ fn SaveGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     settings.fast_monsters = g.d_main.fastparm as i32;
     settings.respawn_monsters = g.d_main.respawnparm as i32;
     settings.timelimit = g.g_game.timelimit;
-    settings.lowres_turn = (M_CheckParm(g, "-record") > 0
-        && M_CheckParm(g, "-longtics") == 0) as i32;
+    settings.lowres_turn =
+        (M_CheckParm(g, "-record") > 0 && M_CheckParm(g, "-longtics") == 0) as i32;
 }
 fn InitConnectData(g: &mut GameState, connect_data: &mut net_connect_data_t) {
     connect_data.max_players = MAXPLAYERS;
     connect_data.drone = false_0;
-    if M_CheckParm(g, "-left") > 0
-    {
+    if M_CheckParm(g, "-left") > 0 {
         g.r_main.viewangleoffset = ANG90;
         connect_data.drone = true_0;
     }
-    if M_CheckParm(g, "-right") > 0
-    {
+    if M_CheckParm(g, "-right") > 0 {
         g.r_main.viewangleoffset = ANG270 as i32;
         connect_data.drone = true_0;
     }
     connect_data.gamemode = g.doomstat.gamemode as i32;
     connect_data.gamemission = g.doomstat.gamemission as i32;
-    connect_data.lowres_turn = (M_CheckParm(g, "-record") > 0
-        && M_CheckParm(g, "-longtics") == 0) as i32;
+    connect_data.lowres_turn =
+        (M_CheckParm(g, "-record") > 0 && M_CheckParm(g, "-longtics") == 0) as i32;
     connect_data.wad_sha1sum = W_Checksum(g);
     connect_data.is_freedoom = (W_CheckNumForName(g, "FREEDOOM") >= 0) as i32;
 }
@@ -101,8 +104,7 @@ pub fn D_ConnectNetGame(g: &mut GameState) {
     };
     InitConnectData(g, &mut connect_data);
     g.g_game.netgame = D_InitNetGame(g, &mut connect_data);
-    if M_CheckParm(g, "-solo-net") > 0
-    {
+    if M_CheckParm(g, "-solo-net") > 0 {
         g.g_game.netgame = true;
     }
 }
@@ -130,16 +132,28 @@ pub fn D_CheckNetGame(g: &mut GameState) {
     if g.g_game.netgame {
         g.d_main.autostart = true;
     }
-    { let li = g.d_net.doom_loop_interface; D_RegisterLoopCallbacks(g, li); };
+    {
+        let li = g.d_net.doom_loop_interface;
+        D_RegisterLoopCallbacks(g, li);
+    };
     SaveGameSettings(g, &mut settings);
     D_StartNetGame(g, &mut settings, None);
     LoadGameSettings(g, &mut settings);
-    println!("startskill {} deathmatch: {} startmap: {} startepisode: {}", { g.d_main.startskill }, g.g_game.deathmatch, g.d_main.startmap, g.d_main.startepisode);
-    println!("player {} of {} ({} nodes)", g.g_game.consoleplayer + 1, settings.num_players, settings.num_players);
+    println!(
+        "startskill {} deathmatch: {} startmap: {} startepisode: {}",
+        { g.d_main.startskill },
+        g.g_game.deathmatch,
+        g.d_main.startmap,
+        g.d_main.startepisode
+    );
+    println!(
+        "player {} of {} ({} nodes)",
+        g.g_game.consoleplayer + 1,
+        settings.num_players,
+        settings.num_players
+    );
     if g.g_game.timelimit > 0 && g.g_game.deathmatch != 0 {
-        if g.g_game.timelimit == 20
-            && M_CheckParm(g, "-avg") != 0
-        {
+        if g.g_game.timelimit == 20 && M_CheckParm(g, "-avg") != 0 {
             println!("Austin Virtual Gaming: Levels will end after 20 minutes");
         } else {
             ::std::print!("Levels will end after {} minute", g.g_game.timelimit);
@@ -160,13 +174,13 @@ impl DNetState {
         Self {
             netcmds: [ticcmd_t::zeroed(); MAXPLAYERS as usize],
             doom_loop_interface: {
-    loop_interface_t {
-        ProcessEvents: D_ProcessEvents,
-        BuildTiccmd: G_BuildTiccmd,
-        RunTic,
-        RunMenu: M_Ticker,
-    }
-},
+                loop_interface_t {
+                    ProcessEvents: D_ProcessEvents,
+                    BuildTiccmd: G_BuildTiccmd,
+                    RunTic,
+                    RunMenu: M_Ticker,
+                }
+            },
         }
     }
 }

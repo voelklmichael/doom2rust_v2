@@ -6,8 +6,6 @@ pub struct ICdmusState {
 }
 impl ICdmusState {
     pub const fn new() -> Self {
-        Self {
-            cd_Error: 0,
-        }
+        Self { cd_Error: 0 }
     }
 }
