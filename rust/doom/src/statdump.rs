@@ -12,7 +12,7 @@ pub unsafe extern "C" fn StatCopy(g: &mut GameState, mut stats: *mut wbstartstru
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn StatDump(g: &mut GameState) {}
+pub fn StatDump(_g: &mut GameState) {}
 
 pub struct StatdumpState {
     pub captured_stats: [wbstartstruct_t; 32],

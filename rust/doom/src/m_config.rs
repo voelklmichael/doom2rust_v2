@@ -10,7 +10,7 @@ pub fn M_SetConfigFilenames(g: &mut GameState, main_config: &str, extra_config: 
     g.m_config.default_main_config = main_config.to_string();
     g.m_config.default_extra_config = extra_config.to_string();
 }
-pub unsafe extern "C" fn M_SaveDefaults(_g: &mut GameState) {}
+pub fn M_SaveDefaults(_g: &mut GameState) {}
 pub fn M_LoadDefaults(g: &mut GameState) {
     let i = M_CheckParmWithArgs(g, "-config", 1);
     let main_file = if i != 0 {
