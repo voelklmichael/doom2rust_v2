@@ -56,3 +56,18 @@ Run the bot (and any script experiment) with `DG_NORENDER=1`: ~10x faster for th
   their lift/door/switch chain (lines 116/178/434/462 lifts, 360 floor raise) is still unsolved: the cand
   list (`DG_BOT_CAND=<tic>` dumps it) shows all of them unreachable from the main area.
 - The bot must not drop into a region it cannot leave (G_WALK on line 988 sits in that pit): open problem.
+
+## Sector model and trigger plan (E1M3)
+- `python3 oracle/tools/sectorgraph.py Doom1.WAD E1M3 [sector]` simulates the map at sector level (sectors glued by
+  two-sided lines; step <= 24 and headroom >= 56 make an edge; doors raise the ceiling, lifts connect neighbours,
+  raises/lowers move the floor, keys unlock coloured doors) and prints the unlock order in rounds plus a minimal
+  list of lines that have to be triggered (`PLAN` lines; `!` = timed, go at once). With a 3rd argument it prints
+  the sector chain to that sector. Triggers are only used from sectors the player can still leave again
+  (the "safe" set), which is what puts line 360 before line 988 (the start pit).
+- `DG_BOT_PLAN=oracle/plans/e1m3.txt` makes the bot trigger these lines first, whenever reachable without a drop;
+  `DG_BOT_PLANLIFT=1` also plans lift lines. Timed chains get a rehearsal of the route (kills monsters), then a
+  rush (run, lookahead, finish the walk goal the moment the line is crossed).
+- E1M3 result: the sector model unlocks the whole level, but the chain lift-trigger line 116 -> door line 231 needs
+  the player at the lift pad within ~115 tics of crossing 116 (lift 165 is down only from +10 to +125); the bot needs
+  ~157. 52 items, the pit-raising switch (360) and the way to the yellow key are behind it. The first ~45 tics
+  after the crossing can still be saved (the turn-around), the rest is the route length (~1300 units).
