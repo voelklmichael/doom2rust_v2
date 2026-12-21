@@ -57,7 +57,17 @@ pub enum Sched {
     /// Marked by `P_RemoveSpecial`; freed when `P_RunThinkers` reaches it (C: `function == -1`).
     Removed,
 }
+/// Handle of a special (door, floor, ...) in the thinker list (its serial number, 0 = none); a
+/// handle of a freed special resolves to null. Used for `sector.specialdata`.
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+#[repr(transparent)]
+pub struct SpecialRef(pub u64);
+impl SpecialRef {
+    pub const NONE: SpecialRef = SpecialRef(0);
+    pub fn is_none(self) -> bool { self.0 == 0 }
+}
 pub struct ThinkerSlot {
+    pub serial: u64,
     pub kind: Thinker,
     pub sched: Sched,
 }
@@ -120,6 +130,7 @@ pub unsafe extern "C" fn P_AddThinker(g: &mut GameState, mut thinker: *mut think
     let id = g.p_tick.mobjs.iter().rposition(|e| &*e.mobj as *const mobj_t as *const thinker_t == thinker as *const thinker_t)
         .expect("P_AddThinker: mobj not in arena");
     g.p_tick.thinkers.push(ThinkerSlot {
+        serial: 0,
         kind: Thinker::Mobj(MobjId(id as u32)),
         sched: Sched::Active,
     });
@@ -130,7 +141,10 @@ pub unsafe extern "C" fn P_AddThinker(g: &mut GameState, mut thinker: *mut think
 pub unsafe fn P_AddSpecial<T: Special>(g: &mut GameState, _tag: ::core::ffi::c_int) -> *mut T {
     let mut b: Box<T> = Box::new(::core::mem::zeroed());
     let p: *mut T = &mut *b;
-    g.p_tick.thinkers.push(ThinkerSlot { kind: T::wrap(b), sched: Sched::Active });
+    g.p_tick.thinkers.push({
+        g.p_tick.next_serial += 1;
+        ThinkerSlot { serial: g.p_tick.next_serial, kind: T::wrap(b), sched: Sched::Active }
+    });
     p
 }
 /// Marks a special for removal (it is freed when `P_RunThinkers` reaches it, never run again).
@@ -264,6 +278,7 @@ pub struct PTickState {
     pub prev_mobjs: Vec<MobjEntry>,
     /// Generation of the current arena (bits 24..32 of a mobj id): references from earlier levels resolve to none.
     pub mobj_gen: u32,
+    pub next_serial: u64,
 }
 impl PTickState {
     /// The live (not removed) mobj at list index `i` as its `thinker_t`, or null for freed slots,
@@ -288,6 +303,15 @@ impl PTickState {
             None => ::core::ptr::null_mut(),
         }
     }
+    /// Handle of the special `p` points to (none if it is not in the list).
+    pub fn special_ref(&self, p: *const ::core::ffi::c_void) -> SpecialRef {
+        self.thinkers.iter().rev().find(|s| s.kind.special_addr() == p).map_or(SpecialRef::NONE, |s| SpecialRef(s.serial))
+    }
+    /// The special `r` refers to (as its data address), or null.
+    pub fn special_ptr(&self, r: SpecialRef) -> *mut ::core::ffi::c_void {
+        if r.is_none() { return ::core::ptr::null_mut(); }
+        self.thinkers.iter().rev().find(|s| s.serial == r.0).map_or(::core::ptr::null_mut(), |s| s.kind.special_addr() as *mut ::core::ffi::c_void)
+    }
     fn special_slot(&mut self, p: *const ::core::ffi::c_void) -> Option<&mut ThinkerSlot> {
         self.thinkers.iter_mut().find(|s| s.kind.special_addr() == p)
     }
@@ -298,6 +322,7 @@ impl PTickState {
             mobjs: Vec::new(),
             prev_mobjs: Vec::new(),
             mobj_gen: 0,
+            next_serial: 0,
         }
     }
 }

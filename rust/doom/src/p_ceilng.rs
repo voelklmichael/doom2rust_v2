@@ -1,3 +1,4 @@
+use crate::types::SpecialRef;
 use crate::types::*;
 use crate::src::p_floor::{T_MovePlane};
 use crate::src::p_spec::{P_FindHighestCeilingSurrounding, P_FindSectorFromLineTag};
@@ -151,12 +152,12 @@ pub unsafe extern "C" fn EV_DoCeiling(g: &mut GameState,
             break;
         }
         sec = g.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
-        if !(*sec).specialdata.is_null() {
+        if !(*sec).specialdata.is_none() {
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
         ceiling = P_AddSpecial::<ceiling_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-        (*sec).specialdata = ceiling as *mut ::core::ffi::c_void;
+        (*sec).specialdata = g.p_tick.special_ref(ceiling as *const ::core::ffi::c_void);
         (*ceiling).sector = sec;
         (*ceiling).crush = false_0 as boolean;
         let mut current_block_26: u64;
@@ -226,7 +227,7 @@ pub unsafe extern "C" fn P_RemoveActiveCeiling(g: &mut GameState, mut c: *mut ce
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
         if g.p_ceilng.activeceilings[i as usize] == c {
-            (*(*g.p_ceilng.activeceilings[i as usize]).sector).specialdata = NULL;
+            (*(*g.p_ceilng.activeceilings[i as usize]).sector).specialdata = SpecialRef::NONE;
             P_RemoveSpecial(g, c as *const ::core::ffi::c_void);
             g.p_ceilng.activeceilings[i as usize] = ::core::ptr::null_mut::<ceiling_t>();
             break;

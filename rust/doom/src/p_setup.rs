@@ -1,3 +1,4 @@
+use crate::types::SpecialRef;
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::g_game::{G_DeathMatchSpawnPlayer};
@@ -81,7 +82,7 @@ pub unsafe extern "C" fn GetSectorAtNullAddress(g: &mut GameState) -> *mut secto
         },
         validcount: 0,
         thinglist: MobjRef::NONE,
-        specialdata: ::core::ptr::null::<::core::ffi::c_void>() as *mut ::core::ffi::c_void,
+        specialdata: SpecialRef::NONE,
         linecount: 0,
         lines: ::core::ptr::null::<*mut line_s>() as *mut *mut line_s,
     };

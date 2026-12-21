@@ -1,3 +1,4 @@
+use crate::types::SpecialRef;
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::g_game::{G_ExitLevel};
@@ -405,7 +406,7 @@ pub unsafe extern "C" fn A_KeenDie(g: &mut GameState, mo: MobjRef) {
         frontsector: ::core::ptr::null_mut::<sector_t>(),
         backsector: ::core::ptr::null_mut::<sector_t>(),
         validcount: 0,
-        specialdata: ::core::ptr::null_mut::<::core::ffi::c_void>(),
+        specialdata: SpecialRef::NONE,
     };
     A_Fall(g, MobjRef::of(mo));
     let mut ti_th: usize = 0;
@@ -1384,7 +1385,7 @@ pub unsafe extern "C" fn A_BossDeath(g: &mut GameState, mo: MobjRef) {
         frontsector: ::core::ptr::null_mut::<sector_t>(),
         backsector: ::core::ptr::null_mut::<sector_t>(),
         validcount: 0,
-        specialdata: ::core::ptr::null_mut::<::core::ffi::c_void>(),
+        specialdata: SpecialRef::NONE,
     };
     let mut i: ::core::ffi::c_int = 0;
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {

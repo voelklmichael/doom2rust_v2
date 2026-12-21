@@ -871,7 +871,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
             break;
         }
         s1 = g.p_setup.sectors.offset(secnum as isize) as *mut sector_t;
-        if !(*s1).specialdata.is_null() {
+        if !(*s1).specialdata.is_none() {
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
@@ -897,7 +897,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
                         s3_floorpic = (*s3).floorpic;
                     }
                     floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-                    (*s2).specialdata = floor as *mut ::core::ffi::c_void;
+                    (*s2).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
                     (*floor).type_0 = donutRaise;
                     (*floor).crush = false_0 as boolean;
                     (*floor).direction = 1 as ::core::ffi::c_int;
@@ -907,7 +907,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
                     (*floor).newspecial = 0 as ::core::ffi::c_int;
                     (*floor).floordestheight = s3_floorheight;
                     floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-                    (*s1).specialdata = floor as *mut ::core::ffi::c_void;
+                    (*s1).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
                     (*floor).type_0 = lowerFloor;
                     (*floor).crush = false_0 as boolean;
                     (*floor).direction = -(1 as ::core::ffi::c_int);
