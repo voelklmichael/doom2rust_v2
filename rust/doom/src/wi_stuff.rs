@@ -78,7 +78,7 @@ pub struct anim_t {
     pub ctr: ::core::ffi::c_int,
     pub state: ::core::ffi::c_int,
 }
-static mut epsd0animinfo: [anim_t; 10] = [
+const EPSD0ANIMINFO: [anim_t; 10] = [
     anim_t {
         type_0: ANIM_ALWAYS,
         period: 35 as ::core::ffi::c_int / 3 as ::core::ffi::c_int,
@@ -280,7 +280,7 @@ static mut epsd0animinfo: [anim_t; 10] = [
         state: 0 as ::core::ffi::c_int,
     },
 ];
-static mut epsd1animinfo: [anim_t; 9] = [
+const EPSD1ANIMINFO: [anim_t; 9] = [
     anim_t {
         type_0: ANIM_LEVEL,
         period: 35 as ::core::ffi::c_int / 3 as ::core::ffi::c_int,
@@ -462,7 +462,7 @@ static mut epsd1animinfo: [anim_t; 9] = [
         state: 0 as ::core::ffi::c_int,
     },
 ];
-static mut epsd2animinfo: [anim_t; 6] = [
+const EPSD2ANIMINFO: [anim_t; 6] = [
     anim_t {
         type_0: ANIM_ALWAYS,
         period: 35 as ::core::ffi::c_int / 3 as ::core::ffi::c_int,
@@ -584,16 +584,6 @@ static mut epsd2animinfo: [anim_t; 6] = [
         state: 0 as ::core::ffi::c_int,
     },
 ];
-static mut anims: [*mut anim_t; 4] = unsafe {
-    [
-        &raw const epsd0animinfo as *mut anim_t,
-        &raw const epsd1animinfo as *mut anim_t,
-        &raw const epsd2animinfo as *mut anim_t,
-        ::core::ptr::null::<anim_t>() as *mut anim_t,
-    ]
-};
-static mut state: stateenum_t = StatCount;
-static mut p: [*mut patch_t; 4] = [::core::ptr::null::<patch_t>() as *mut patch_t; 4];
 #[no_mangle]
 pub unsafe extern "C" fn WI_slamBackground(g: &mut GameState) {
     V_DrawPatch(g.alias(), 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, g.wi_stuff.background);
@@ -709,8 +699,7 @@ pub unsafe extern "C" fn WI_initAnimatedBack(g: &mut GameState) {
     }
     i = 0 as ::core::ffi::c_int;
     while i < g.wi_stuff.NUMANIMS[(*g.wi_stuff.wbs).epsd as usize] {
-        a = (*(&raw mut anims as *mut *mut anim_t).offset((*g.wi_stuff.wbs).epsd as isize)).offset(i as isize)
-            as *mut anim_t;
+        a = g.wi_stuff.anims[(*g.wi_stuff.wbs).epsd as usize].as_mut_ptr().add(i as usize);
         (*a).ctr = -(1 as ::core::ffi::c_int);
         if (*a).type_0 as ::core::ffi::c_uint
             == ANIM_ALWAYS as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -740,8 +729,7 @@ pub unsafe extern "C" fn WI_updateAnimatedBack(g: &mut GameState) {
     }
     i = 0 as ::core::ffi::c_int;
     while i < g.wi_stuff.NUMANIMS[(*g.wi_stuff.wbs).epsd as usize] {
-        a = (*(&raw mut anims as *mut *mut anim_t).offset((*g.wi_stuff.wbs).epsd as isize)).offset(i as isize)
-            as *mut anim_t;
+        a = g.wi_stuff.anims[(*g.wi_stuff.wbs).epsd as usize].as_mut_ptr().add(i as usize);
         if g.wi_stuff.bcnt == (*a).nexttic {
             match (*a).type_0 as ::core::ffi::c_uint {
                 0 => {
@@ -761,7 +749,7 @@ pub unsafe extern "C" fn WI_updateAnimatedBack(g: &mut GameState) {
                     }
                 }
                 2 => {
-                    if !(state as ::core::ffi::c_int == StatCount as ::core::ffi::c_int
+                    if !(g.wi_stuff.state as ::core::ffi::c_int == StatCount as ::core::ffi::c_int
                         && i == 7 as ::core::ffi::c_int)
                         && (*g.wi_stuff.wbs).next == (*a).data1
                     {
@@ -790,8 +778,7 @@ pub unsafe extern "C" fn WI_drawAnimatedBack(g: &mut GameState) {
     }
     i = 0 as ::core::ffi::c_int;
     while i < g.wi_stuff.NUMANIMS[(*g.wi_stuff.wbs).epsd as usize] {
-        a = (*(&raw mut anims as *mut *mut anim_t).offset((*g.wi_stuff.wbs).epsd as isize)).offset(i as isize)
-            as *mut anim_t;
+        a = g.wi_stuff.anims[(*g.wi_stuff.wbs).epsd as usize].as_mut_ptr().add(i as usize);
         if (*a).ctr >= 0 as ::core::ffi::c_int {
             V_DrawPatch(g, (*a).loc.x, (*a).loc.y, (*a).p[(*a).ctr as usize]);
         }
@@ -892,7 +879,7 @@ pub unsafe extern "C" fn WI_End(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn WI_initNoState(g: &mut GameState) {
-    state = NoState;
+    g.wi_stuff.state = NoState;
     g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
     g.wi_stuff.cnt = 10 as ::core::ffi::c_int;
 }
@@ -906,7 +893,7 @@ pub unsafe extern "C" fn WI_updateNoState(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn WI_initShowNextLoc(g: &mut GameState) {
-    state = ShowNextLoc;
+    g.wi_stuff.state = ShowNextLoc;
     g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
     g.wi_stuff.cnt = SHOWNEXTLOCDELAY * TICRATE;
     WI_initAnimatedBack(g);
@@ -979,7 +966,7 @@ pub unsafe extern "C" fn WI_fragSum(g: &mut GameState, mut playernum: ::core::ff
 pub unsafe extern "C" fn WI_initDeathmatchStats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
-    state = StatCount;
+    g.wi_stuff.state = StatCount;
     g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
     g.wi_stuff.dm_state = 1 as ::core::ffi::c_int;
     g.wi_stuff.cnt_pause = TICRATE;
@@ -1122,24 +1109,24 @@ pub unsafe extern "C" fn WI_drawDeathmatchStats(g: &mut GameState) {
     while i < MAXPLAYERS {
         if g.g_game.playeringame[i as usize] != 0 {
             V_DrawPatch(g, 
-                x - (*p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int,
+                x - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int,
                 DM_MATRIXY - WI_SPACINGY,
-                p[i as usize],
+                g.wi_stuff.p[i as usize],
             );
             V_DrawPatch(g, 
-                DM_MATRIXX - (*p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int,
+                DM_MATRIXX - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int,
                 y,
-                p[i as usize],
+                g.wi_stuff.p[i as usize],
             );
             if i == g.wi_stuff.me {
                 V_DrawPatch(g.alias(), 
-                    x - (*p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int,
+                    x - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int,
                     DM_MATRIXY - WI_SPACINGY,
                     g.wi_stuff.bstar,
                 );
                 V_DrawPatch(g.alias(), 
                     DM_MATRIXX
-                        - (*p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int,
+                        - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int,
                     y,
                     g.wi_stuff.star,
                 );
@@ -1182,7 +1169,7 @@ pub unsafe extern "C" fn WI_drawDeathmatchStats(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn WI_initNetgameStats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    state = StatCount;
+    g.wi_stuff.state = StatCount;
     g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
     g.wi_stuff.ng_state = 1 as ::core::ffi::c_int;
     g.wi_stuff.cnt_pause = TICRATE;
@@ -1432,12 +1419,12 @@ pub unsafe extern "C" fn WI_drawNetgameStats(g: &mut GameState) {
                 + (*g.wi_stuff.star).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int
                 + 32 as ::core::ffi::c_int * (g.wi_stuff.dofrags == 0) as ::core::ffi::c_int;
             V_DrawPatch(g, 
-                x - (*p[i as usize]).width as ::core::ffi::c_int,
+                x - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int,
                 y,
-                p[i as usize],
+                g.wi_stuff.p[i as usize],
             );
             if i == g.wi_stuff.me {
-                V_DrawPatch(g.alias(), x - (*p[i as usize]).width as ::core::ffi::c_int, y, g.wi_stuff.star);
+                V_DrawPatch(g.alias(), x - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int, y, g.wi_stuff.star);
             }
             x += NG_SPACINGX;
             WI_drawPercent(g.alias(), 
@@ -1473,7 +1460,7 @@ pub unsafe extern "C" fn WI_drawNetgameStats(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn WI_initStats(g: &mut GameState) {
-    state = StatCount;
+    g.wi_stuff.state = StatCount;
     g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
     g.wi_stuff.sp_state = 1 as ::core::ffi::c_int;
     g.wi_stuff.cnt_secret[0 as ::core::ffi::c_int as usize] = -(1 as ::core::ffi::c_int);
@@ -1692,7 +1679,7 @@ pub unsafe extern "C" fn WI_Ticker(g: &mut GameState) {
         }
     }
     WI_checkForAccelerate(g);
-    match state as ::core::ffi::c_int {
+    match g.wi_stuff.state as ::core::ffi::c_int {
         0 => {
             if g.g_game.deathmatch != 0 {
                 WI_updateDeathmatchStats(g);
@@ -1738,8 +1725,7 @@ unsafe extern "C" fn WI_loadUnloadData(g: &mut GameState, mut callback: load_cal
         if (*g.wi_stuff.wbs).epsd < 3 as ::core::ffi::c_int {
             j = 0 as ::core::ffi::c_int;
             while j < g.wi_stuff.NUMANIMS[(*g.wi_stuff.wbs).epsd as usize] {
-                a = (*(&raw mut anims as *mut *mut anim_t).offset((*g.wi_stuff.wbs).epsd as isize))
-                    .offset(j as isize) as *mut anim_t;
+                a = g.wi_stuff.anims[(*g.wi_stuff.wbs).epsd as usize].as_mut_ptr().add(j as usize);
                 i = 0 as ::core::ffi::c_int;
                 while i < (*a).nanims {
                     if (*g.wi_stuff.wbs).epsd != 1 as ::core::ffi::c_int || j != 8 as ::core::ffi::c_int {
@@ -1747,9 +1733,7 @@ unsafe extern "C" fn WI_loadUnloadData(g: &mut GameState, mut callback: load_cal
                         callback.expect("non-null function pointer")(g, &name_s, (&raw mut (*a).p as *mut *mut patch_t).offset(i as isize)
                                 as *mut *mut patch_t);
                     } else {
-                        (*a).p[i as usize] = (*anims[1 as ::core::ffi::c_int as usize]
-                            .offset(4 as ::core::ffi::c_int as isize))
-                        .p[i as usize];
+                        (*a).p[i as usize] = g.wi_stuff.anims[1][4].p[i as usize];
                     }
                     i += 1;
                 }
@@ -1791,7 +1775,7 @@ unsafe extern "C" fn WI_loadUnloadData(g: &mut GameState, mut callback: load_cal
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
         let name_s: String = ::std::format!("STPB{}", i);
-        callback.expect("non-null function pointer")(g, &name_s, (&raw mut p as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
+        callback.expect("non-null function pointer")(g.alias(), &name_s, (&raw mut g.wi_stuff.p as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
         let name_s: String = ::std::format!("WIBP{}", i + 1 as ::core::ffi::c_int);
         callback.expect("non-null function pointer")(g.alias(), &name_s, (&raw mut g.wi_stuff.bp as *mut *mut patch_t).offset(i as isize) as *mut *mut patch_t);
         i += 1;
@@ -1845,7 +1829,7 @@ unsafe fn WI_unloadCallback(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn WI_Drawer(g: &mut GameState) {
-    match state as ::core::ffi::c_int {
+    match g.wi_stuff.state as ::core::ffi::c_int {
         0 => {
             if g.g_game.deathmatch != 0 {
                 WI_drawDeathmatchStats(g);
@@ -1901,6 +1885,7 @@ pub unsafe extern "C" fn WI_Start(g: &mut GameState, mut wbstartstruct: *mut wbs
     };
 }
 pub fn wi_stuff_static_init(g: &mut GameState) {
+    g.wi_stuff.anims = [EPSD0ANIMINFO.to_vec(), EPSD1ANIMINFO.to_vec(), EPSD2ANIMINFO.to_vec()];
     g.wi_stuff.NUMANIMS = [
         (::core::mem::size_of::<[anim_t; 10]>() as usize)
             .wrapping_div(::core::mem::size_of::<anim_t>() as usize) as ::core::ffi::c_int,
@@ -1913,6 +1898,9 @@ pub fn wi_stuff_static_init(g: &mut GameState) {
 }
 
 pub struct WiStuffState {
+    pub anims: [Vec<anim_t>; 3],
+    pub p: [*mut patch_t; 4],
+    pub state: stateenum_t,
     pub lnodes: [[point_t; 9]; 4],
     pub NUMANIMS: [::core::ffi::c_int; 4],
     pub acceleratestage: ::core::ffi::c_int,
@@ -1965,6 +1953,9 @@ pub struct WiStuffState {
 impl WiStuffState {
     pub const fn new() -> Self {
         Self {
+            anims: [Vec::new(), Vec::new(), Vec::new()],
+            p: [::core::ptr::null_mut(); 4],
+            state: StatCount,
             lnodes: [
     [
         point_t {

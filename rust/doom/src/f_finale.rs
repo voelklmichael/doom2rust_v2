@@ -526,7 +526,6 @@ pub unsafe extern "C" fn F_BunnyScroll(g: &mut GameState) {
     let mut p1: *mut patch_t = ::core::ptr::null_mut::<patch_t>();
     let mut p2: *mut patch_t = ::core::ptr::null_mut::<patch_t>();
     let mut stage: ::core::ffi::c_int = 0;
-    static mut laststage: ::core::ffi::c_int = 0;
     p1 = W_CacheLumpName(g, "PFUB2", PU_LEVEL as ::core::ffi::c_int) as *mut patch_t;
     p2 = W_CacheLumpName(g, "PFUB1", PU_LEVEL as ::core::ffi::c_int) as *mut patch_t;
     V_MarkRect(g, 
@@ -563,7 +562,7 @@ pub unsafe extern "C" fn F_BunnyScroll(g: &mut GameState) {
                 / 2 as ::core::ffi::c_int,
             W_CacheLumpName(g, "END0", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
         );
-        laststage = 0 as ::core::ffi::c_int;
+        g.f_finale.laststage = 0 as ::core::ffi::c_int;
         return;
     }
     stage = g.f_finale.finalecount
@@ -572,9 +571,9 @@ pub unsafe extern "C" fn F_BunnyScroll(g: &mut GameState) {
     if stage > 6 as ::core::ffi::c_int {
         stage = 6 as ::core::ffi::c_int;
     }
-    if stage > laststage {
+    if stage > g.f_finale.laststage {
         S_StartSound(g, NULL, sfx_pistol as ::core::ffi::c_int);
-        laststage = stage;
+        g.f_finale.laststage = stage;
     }
     let name_s: String = ::std::format!("END{}", stage);
     V_DrawPatch(g.alias(), 
@@ -632,6 +631,7 @@ pub unsafe extern "C" fn F_Drawer(g: &mut GameState) {
 }
 
 pub struct FFinaleState {
+    pub laststage: ::core::ffi::c_int,
     pub finalestage: finalestage_t,
     pub finalecount: ::core::ffi::c_uint,
     pub textscreens: [textscreen_t; 22],
@@ -649,6 +649,7 @@ pub struct FFinaleState {
 impl FFinaleState {
     pub const fn new() -> Self {
         Self {
+            laststage: 0,
             finalestage: F_STAGE_TEXT,
             finalecount: 0,
             textscreens: [

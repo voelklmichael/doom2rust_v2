@@ -238,11 +238,9 @@ pub fn HU_dequeueChatChar(g: &mut GameState) -> ::core::ffi::c_char {
 #[no_mangle]
 pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -> boolean {
     let mut eatkey: boolean = false_0 as boolean;
-    static mut altdown: boolean = false_0 as boolean;
     let mut c: ::core::ffi::c_uchar = 0;
     let mut i: ::core::ffi::c_int = 0;
     let mut numplayers: ::core::ffi::c_int = 0;
-    static mut num_nobrainers: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     numplayers = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
@@ -253,7 +251,7 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
     if (*ev).data1 == KEY_RSHIFT {
         return false_0 as boolean;
     } else if (*ev).data1 == KEY_RALT || (*ev).data1 == KEY_LALT {
-        altdown = ((*ev).type_0 as ::core::ffi::c_uint
+        g.hu_stuff.altdown = ((*ev).type_0 as ::core::ffi::c_uint
             == ev_keydown as ::core::ffi::c_int as ::core::ffi::c_uint)
             as ::core::ffi::c_int as boolean;
         return false_0 as boolean;
@@ -284,14 +282,14 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
                         HU_queueChatChar(g, (i + 1 as ::core::ffi::c_int) as ::core::ffi::c_char);
                         break;
                     } else if i == g.g_game.consoleplayer {
-                        num_nobrainers += 1;
-                        if num_nobrainers < 3 as ::core::ffi::c_int {
+                        g.hu_stuff.num_nobrainers += 1;
+                        if g.hu_stuff.num_nobrainers < 3 as ::core::ffi::c_int {
                             (*g.hu_stuff.plr).message = Some("You mumble to yourself");
-                        } else if num_nobrainers < 6 as ::core::ffi::c_int {
+                        } else if g.hu_stuff.num_nobrainers < 6 as ::core::ffi::c_int {
                             (*g.hu_stuff.plr).message = Some("Who's there?");
-                        } else if num_nobrainers < 9 as ::core::ffi::c_int {
+                        } else if g.hu_stuff.num_nobrainers < 9 as ::core::ffi::c_int {
                             (*g.hu_stuff.plr).message = Some("You scare yourself");
-                        } else if num_nobrainers < 32 as ::core::ffi::c_int {
+                        } else if g.hu_stuff.num_nobrainers < 32 as ::core::ffi::c_int {
                             (*g.hu_stuff.plr).message = Some("You start to rave");
                         } else {
                             (*g.hu_stuff.plr).message = Some("You've lost it...");
@@ -301,7 +299,7 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
                 i += 1;
             }
         }
-    } else if altdown != 0 {
+    } else if g.hu_stuff.altdown != 0 {
         c = ((*ev).data1 - '0' as i32) as ::core::ffi::c_uchar;
         if c as ::core::ffi::c_int > 9 as ::core::ffi::c_int {
             return false_0 as boolean;
@@ -336,6 +334,8 @@ pub unsafe extern "C" fn HU_Responder(g: &mut GameState, mut ev: *mut event_t) -
 }
 
 pub struct HuStuffState {
+    pub num_nobrainers: ::core::ffi::c_int,
+    pub altdown: boolean,
     pub chat_macros: [&'static str; 10],
     pub player_names: [&'static str; 4],
     pub chat_char: ::core::ffi::c_char,
@@ -362,6 +362,8 @@ pub struct HuStuffState {
 impl HuStuffState {
     pub const fn new() -> Self {
         Self {
+            num_nobrainers: 0 as ::core::ffi::c_int,
+            altdown: false_0 as boolean,
             chat_macros: [
     HUSTR_CHATMACRO0,
     HUSTR_CHATMACRO1,

@@ -2323,12 +2323,12 @@ pub struct menuitem_t {
     pub alphaKey: ::core::ffi::c_char,
 }
 pub type menu_t = menu_s;
-#[derive(Copy, Clone)]
-#[repr(C)]
+#[derive(Clone)]
 pub struct menu_s {
     pub numitems: ::core::ffi::c_short,
-    pub prevMenu: *mut menu_s,
-    pub menuitems: *mut menuitem_t,
+    /// index into `MMenuState::menus` (`MENU_*`)
+    pub prevMenu: Option<usize>,
+    pub items: Vec<menuitem_t>,
     pub routine: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
     pub x: ::core::ffi::c_short,
     pub y: ::core::ffi::c_short,

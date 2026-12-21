@@ -281,36 +281,32 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
 #[no_mangle]
 pub unsafe extern "C" fn ST_calcPainOffset(g: &mut GameState) -> ::core::ffi::c_int {
     let mut health: ::core::ffi::c_int = 0;
-    static mut lastcalc: ::core::ffi::c_int = 0;
-    static mut oldhealth: ::core::ffi::c_int = -(1 as ::core::ffi::c_int);
     health = if (*g.st_stuff.plyr).health > 100 as ::core::ffi::c_int {
         100 as ::core::ffi::c_int
     } else {
         (*g.st_stuff.plyr).health
     };
-    if health != oldhealth {
-        lastcalc = ST_FACESTRIDE
+    if health != g.st_stuff.oldhealth {
+        g.st_stuff.lastcalc = ST_FACESTRIDE
             * ((100 as ::core::ffi::c_int - health) * ST_NUMPAINFACES / 101 as ::core::ffi::c_int);
-        oldhealth = health;
+        g.st_stuff.oldhealth = health;
     }
-    return lastcalc;
+    return g.st_stuff.lastcalc;
 }
 #[no_mangle]
 pub unsafe extern "C" fn ST_updateFaceWidget(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut badguyangle: angle_t = 0;
     let mut diffang: angle_t = 0;
-    static mut lastattackdown: ::core::ffi::c_int = -(1 as ::core::ffi::c_int);
-    static mut priority: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     let mut doevilgrin: boolean = 0;
-    if priority < 10 as ::core::ffi::c_int {
+    if g.st_stuff.priority < 10 as ::core::ffi::c_int {
         if (*g.st_stuff.plyr).health == 0 {
-            priority = 9 as ::core::ffi::c_int;
+            g.st_stuff.priority = 9 as ::core::ffi::c_int;
             g.st_stuff.st_faceindex = ST_DEADFACE;
             g.st_stuff.st_facecount = 1 as ::core::ffi::c_int;
         }
     }
-    if priority < 9 as ::core::ffi::c_int {
+    if g.st_stuff.priority < 9 as ::core::ffi::c_int {
         if (*g.st_stuff.plyr).bonuscount != 0 {
             doevilgrin = false_0 as boolean;
             i = 0 as ::core::ffi::c_int;
@@ -322,16 +318,16 @@ pub unsafe extern "C" fn ST_updateFaceWidget(g: &mut GameState) {
                 i += 1;
             }
             if doevilgrin != 0 {
-                priority = 8 as ::core::ffi::c_int;
+                g.st_stuff.priority = 8 as ::core::ffi::c_int;
                 g.st_stuff.st_facecount = ST_EVILGRINCOUNT;
                 g.st_stuff.st_faceindex = ST_calcPainOffset(g) + ST_EVILGRINOFFSET;
             }
         }
     }
-    if priority < 8 as ::core::ffi::c_int {
+    if g.st_stuff.priority < 8 as ::core::ffi::c_int {
         if (*g.st_stuff.plyr).damagecount != 0 && !(*g.st_stuff.plyr).attacker.is_null() && (*g.st_stuff.plyr).attacker != (*g.st_stuff.plyr).mo
         {
-            priority = 7 as ::core::ffi::c_int;
+            g.st_stuff.priority = 7 as ::core::ffi::c_int;
             if (*g.st_stuff.plyr).health - g.st_stuff.st_oldhealth > ST_MUCHPAIN {
                 g.st_stuff.st_facecount = ST_TURNCOUNT;
                 g.st_stuff.st_faceindex = ST_calcPainOffset(g) + ST_OUCHOFFSET;
@@ -361,41 +357,41 @@ pub unsafe extern "C" fn ST_updateFaceWidget(g: &mut GameState) {
             }
         }
     }
-    if priority < 7 as ::core::ffi::c_int {
+    if g.st_stuff.priority < 7 as ::core::ffi::c_int {
         if (*g.st_stuff.plyr).damagecount != 0 {
             if (*g.st_stuff.plyr).health - g.st_stuff.st_oldhealth > ST_MUCHPAIN {
-                priority = 7 as ::core::ffi::c_int;
+                g.st_stuff.priority = 7 as ::core::ffi::c_int;
                 g.st_stuff.st_facecount = ST_TURNCOUNT;
                 g.st_stuff.st_faceindex = ST_calcPainOffset(g) + ST_OUCHOFFSET;
             } else {
-                priority = 6 as ::core::ffi::c_int;
+                g.st_stuff.priority = 6 as ::core::ffi::c_int;
                 g.st_stuff.st_facecount = ST_TURNCOUNT;
                 g.st_stuff.st_faceindex = ST_calcPainOffset(g) + ST_RAMPAGEOFFSET;
             }
         }
     }
-    if priority < 6 as ::core::ffi::c_int {
+    if g.st_stuff.priority < 6 as ::core::ffi::c_int {
         if (*g.st_stuff.plyr).attackdown != 0 {
-            if lastattackdown == -(1 as ::core::ffi::c_int) {
-                lastattackdown = ST_RAMPAGEDELAY;
+            if g.st_stuff.lastattackdown == -(1 as ::core::ffi::c_int) {
+                g.st_stuff.lastattackdown = ST_RAMPAGEDELAY;
             } else {
-                lastattackdown -= 1;
-                if lastattackdown == 0 {
-                    priority = 5 as ::core::ffi::c_int;
+                g.st_stuff.lastattackdown -= 1;
+                if g.st_stuff.lastattackdown == 0 {
+                    g.st_stuff.priority = 5 as ::core::ffi::c_int;
                     g.st_stuff.st_faceindex = ST_calcPainOffset(g) + ST_RAMPAGEOFFSET;
                     g.st_stuff.st_facecount = 1 as ::core::ffi::c_int;
-                    lastattackdown = 1 as ::core::ffi::c_int;
+                    g.st_stuff.lastattackdown = 1 as ::core::ffi::c_int;
                 }
             }
         } else {
-            lastattackdown = -(1 as ::core::ffi::c_int);
+            g.st_stuff.lastattackdown = -(1 as ::core::ffi::c_int);
         }
     }
-    if priority < 5 as ::core::ffi::c_int {
+    if g.st_stuff.priority < 5 as ::core::ffi::c_int {
         if (*g.st_stuff.plyr).cheats & CF_GODMODE as ::core::ffi::c_int != 0
             || (*g.st_stuff.plyr).powers[pw_invulnerability as ::core::ffi::c_int as usize] != 0
         {
-            priority = 4 as ::core::ffi::c_int;
+            g.st_stuff.priority = 4 as ::core::ffi::c_int;
             g.st_stuff.st_faceindex = ST_GODFACE;
             g.st_stuff.st_facecount = 1 as ::core::ffi::c_int;
         }
@@ -403,18 +399,17 @@ pub unsafe extern "C" fn ST_updateFaceWidget(g: &mut GameState) {
     if g.st_stuff.st_facecount == 0 {
         g.st_stuff.st_faceindex = ST_calcPainOffset(g) + g.st_stuff.st_randomnumber % 3 as ::core::ffi::c_int;
         g.st_stuff.st_facecount = ST_STRAIGHTFACECOUNT;
-        priority = 0 as ::core::ffi::c_int;
+        g.st_stuff.priority = 0 as ::core::ffi::c_int;
     }
     g.st_stuff.st_facecount -= 1;
 }
 #[no_mangle]
 pub unsafe extern "C" fn ST_updateWidgets(g: &mut GameState) {
-    static mut largeammo: ::core::ffi::c_int = 1994 as ::core::ffi::c_int;
     let mut i: ::core::ffi::c_int = 0;
     if g.d_items.weaponinfo[(*g.st_stuff.plyr).readyweapon as usize].ammo as ::core::ffi::c_uint
         == am_noammo as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        g.st_stuff.w_ready.num = &raw mut largeammo;
+        g.st_stuff.w_ready.num = &raw mut g.st_stuff.largeammo;
     } else {
         g.st_stuff.w_ready.num = (&raw mut (*g.st_stuff.plyr).ammo as *mut ::core::ffi::c_int).offset(
             (*(&raw mut g.d_items.weaponinfo as *mut weaponinfo_t).offset((*g.st_stuff.plyr).readyweapon as isize)).ammo
@@ -1047,6 +1042,11 @@ pub fn st_stuff_static_init(g: &mut GameState) {
 }
 
 pub struct StStuffState {
+    pub largeammo: ::core::ffi::c_int,
+    pub priority: ::core::ffi::c_int,
+    pub lastattackdown: ::core::ffi::c_int,
+    pub oldhealth: ::core::ffi::c_int,
+    pub lastcalc: ::core::ffi::c_int,
     pub st_backing_screen: *mut byte,
     pub plyr: *mut player_t,
     pub st_firsttime: boolean,
@@ -1104,6 +1104,11 @@ pub struct StStuffState {
 impl StStuffState {
     pub const fn new() -> Self {
         Self {
+            largeammo: 1994 as ::core::ffi::c_int,
+            priority: 0 as ::core::ffi::c_int,
+            lastattackdown: -(1 as ::core::ffi::c_int),
+            oldhealth: -(1 as ::core::ffi::c_int),
+            lastcalc: 0,
             st_backing_screen: ::core::ptr::null::<byte>() as *mut byte,
             plyr: ::core::ptr::null::<player_t>() as *mut player_t,
             st_firsttime: 0,
