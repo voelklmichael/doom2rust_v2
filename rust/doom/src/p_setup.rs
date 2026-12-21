@@ -95,7 +95,7 @@ pub fn P_LoadSegs(g: &mut GameState, lump: i32) {
         li.v1 = VertexRef((rd16(&d, o) as usize) as i64);
         li.v2 = VertexRef((rd16(&d, o + 2) as usize) as i64);
         li.angle = ((rd16(&d, o + 4) as i32) << 16) as angle_t;
-        li.offset = ((rd16(&d, o + 10) as i32) << 16) as fixed_t;
+        li.offset = (rd16(&d, o + 10) as i32) << 16;
         let linedef = rd16(&d, o + 6) as usize;
         let side = rd16(&d, o + 8) as i32;
         let ldef = &g.p_setup.lines[linedef];
@@ -136,8 +136,8 @@ pub fn P_LoadSectors(g: &mut GameState, lump: i32) {
     let mut v: Vec<sector_t> = vec![sector_t::default(); n];
     for (i, ss) in v.iter_mut().enumerate() {
         let o = i * 26;
-        ss.floorheight = ((rd16(&d, o) as i32) << FRACBITS) as fixed_t;
-        ss.ceilingheight = ((rd16(&d, o + 2) as i32) << FRACBITS) as fixed_t;
+        ss.floorheight = (rd16(&d, o) as i32) << FRACBITS;
+        ss.ceilingheight = (rd16(&d, o + 2) as i32) << FRACBITS;
         ss.floorpic = R_FlatNumForName(g, &rdname(&d, o + 4)) as i16;
         ss.ceilingpic = R_FlatNumForName(g, &rdname(&d, o + 12)) as i16;
         ss.lightlevel = rd16(&d, o + 20);
@@ -153,14 +153,14 @@ pub fn P_LoadNodes(g: &mut GameState, lump: i32) {
     let mut v: Vec<node_t> = vec![node_t::default(); n];
     for (i, no) in v.iter_mut().enumerate() {
         let o = i * 28;
-        no.x = ((rd16(&d, o) as i32) << FRACBITS) as fixed_t;
-        no.y = ((rd16(&d, o + 2) as i32) << FRACBITS) as fixed_t;
-        no.dx = ((rd16(&d, o + 4) as i32) << FRACBITS) as fixed_t;
-        no.dy = ((rd16(&d, o + 6) as i32) << FRACBITS) as fixed_t;
+        no.x = (rd16(&d, o) as i32) << FRACBITS;
+        no.y = (rd16(&d, o + 2) as i32) << FRACBITS;
+        no.dx = (rd16(&d, o + 4) as i32) << FRACBITS;
+        no.dy = (rd16(&d, o + 6) as i32) << FRACBITS;
         for j in 0..2 {
             no.children[j] = rd16(&d, o + 24 + j * 2) as u16;
             for k in 0..4 {
-                no.bbox[j][k] = ((rd16(&d, o + 8 + j * 8 + k * 2) as i32) << FRACBITS) as fixed_t;
+                no.bbox[j][k] = (rd16(&d, o + 8 + j * 8 + k * 2) as i32) << FRACBITS;
             }
         }
     }
@@ -237,8 +237,8 @@ pub fn P_LoadSideDefs(g: &mut GameState, lump: i32) {
     let mut v: Vec<side_t> = vec![side_t::default(); n];
     for (i, sd) in v.iter_mut().enumerate() {
         let o = i * 30;
-        sd.textureoffset = ((rd16(&d, o) as i32) << FRACBITS) as fixed_t;
-        sd.rowoffset = ((rd16(&d, o + 2) as i32) << FRACBITS) as fixed_t;
+        sd.textureoffset = (rd16(&d, o) as i32) << FRACBITS;
+        sd.rowoffset = (rd16(&d, o + 2) as i32) << FRACBITS;
         sd.toptexture = R_TextureNumForName(g, &rdname(&d, o + 4)) as i16;
         sd.bottomtexture = R_TextureNumForName(g, &rdname(&d, o + 12)) as i16;
         sd.midtexture = R_TextureNumForName(g, &rdname(&d, o + 20)) as i16;
@@ -251,8 +251,8 @@ pub fn P_LoadBlockMap(g: &mut GameState, lump: i32) {
     g.p_setup.blockmaplump = (0..d.len() / 2).map(|i| rd16(&d, i * 2)).collect();
     let h = |i: usize| g.p_setup.blockmaplump.get(i).copied().unwrap_or(0);
     let (ox, oy, w, ht) = (h(0), h(1), h(2), h(3));
-    g.p_setup.bmaporgx = ((ox as i32) << FRACBITS) as fixed_t;
-    g.p_setup.bmaporgy = ((oy as i32) << FRACBITS) as fixed_t;
+    g.p_setup.bmaporgx = (ox as i32) << FRACBITS;
+    g.p_setup.bmaporgy = (oy as i32) << FRACBITS;
     g.p_setup.bmapwidth = w as i32;
     g.p_setup.bmapheight = ht as i32;
     g.p_setup.blocklinks = vec![MobjRef::NONE; (g.p_setup.bmapwidth as usize) * (g.p_setup.bmapheight as usize)];
@@ -299,12 +299,12 @@ pub fn P_GroupLines(g: &mut GameState) {
         }
         let mut block: i32;
         let sector = &mut g.p_setup.sectors[i];
-        sector.soundorg.x = ((bbox[BOXRIGHT as i32 as usize]
+        sector.soundorg.x = (bbox[BOXRIGHT as i32 as usize]
             + bbox[BOXLEFT as i32 as usize])
-            / 2) as fixed_t;
-        sector.soundorg.y = ((bbox[BOXTOP as i32 as usize]
+            / 2;
+        sector.soundorg.y = (bbox[BOXTOP as i32 as usize]
             + bbox[BOXBOTTOM as i32 as usize])
-            / 2) as fixed_t;
+            / 2;
         block = bbox[BOXTOP as i32 as usize] - bmaporgy
             + 32 * FRACUNIT
             >> MAPBLOCKSHIFT;

@@ -15,7 +15,7 @@ pub fn I_Tactile(
 pub fn I_PrintBanner(msg: &str) {
     let mut i: i32 = 0;
     let spaces: i32 =
-        (35 as size_t).wrapping_sub((msg.len() as size_t).wrapping_div(2 as size_t)) as i32;
+        35_usize.wrapping_sub(msg.len().wrapping_div(2_usize)) as i32;
     i = 0;
     while i < spaces {
         ::std::print!(" ");
@@ -149,25 +149,25 @@ impl ISystemState {
     0x9e_i32 as u8,
     0xf_i32 as u8,
     0xc9_i32 as u8,
-    0 as u8,
+    0_u8,
     0x65_i32 as u8,
     0x4_i32 as u8,
     0x70_i32 as u8,
-    0 as u8,
+    0_u8,
     0x16_i32 as u8,
-    0 as u8,
+    0_u8,
 ],
             mem_dump_dosbox: [
-    0 as u8,
-    0 as u8,
-    0 as u8,
+    0_u8,
+    0_u8,
+    0_u8,
     0xf1_i32 as u8,
-    0 as u8,
-    0 as u8,
-    0 as u8,
-    0 as u8,
+    0_u8,
+    0_u8,
+    0_u8,
+    0_u8,
     0x7_i32 as u8,
-    0 as u8,
+    0_u8,
 ],
             mem_dump_custom: [0; 10],
             dos_mem_dump: MEM_DUMP_DOS622,

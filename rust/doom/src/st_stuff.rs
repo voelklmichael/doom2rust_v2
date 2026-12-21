@@ -104,15 +104,15 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                         < exe_ultimate as i32 as u32
                 {
                     musnum = mus_runnin as i32
-                        + (buf[0 as usize] as i32
+                        + (buf[0_usize] as i32
                             - '0' as i32)
                             * 10
-                        + buf[1 as usize] as i32
+                        + buf[1_usize] as i32
                         - '0' as i32
                         - 1;
-                    if (buf[0 as usize] as i32 - '0' as i32)
+                    if (buf[0_usize] as i32 - '0' as i32)
                         * 10
-                        + buf[1 as usize] as i32
+                        + buf[1_usize] as i32
                         - '0' as i32
                         > 35
                     {
@@ -122,14 +122,14 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                     }
                 } else {
                     musnum = mus_e1m1 as i32
-                        + (buf[0 as usize] as i32
+                        + (buf[0_usize] as i32
                             - '1' as i32)
                             * 9
-                        + (buf[1 as usize] as i32
+                        + (buf[1_usize] as i32
                             - '1' as i32);
-                    if (buf[0 as usize] as i32 - '1' as i32)
+                    if (buf[0_usize] as i32 - '1' as i32)
                         * 9
-                        + buf[1 as usize] as i32
+                        + buf[1_usize] as i32
                         - '1' as i32
                         > 31
                     {
@@ -193,7 +193,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 }
                 i += 1;
             }
-            if cht_CheckCheat(&mut g.st_stuff.cheat_powerup[6 as usize],
+            if cht_CheckCheat(&mut g.st_stuff.cheat_powerup[6_usize],
                 ev.data2 as i8,
             ) != 0
             {
@@ -221,13 +221,13 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 == commercial as i32 as u32
             {
                 epsd = 1;
-                map = (buf_1[0 as usize] as i32 - '0' as i32)
+                map = (buf_1[0_usize] as i32 - '0' as i32)
                     * 10
-                    + buf_1[1 as usize] as i32
+                    + buf_1[1_usize] as i32
                     - '0' as i32;
             } else {
-                epsd = buf_1[0 as usize] as i32 - '0' as i32;
-                map = buf_1[1 as usize] as i32 - '0' as i32;
+                epsd = buf_1[0_usize] as i32 - '0' as i32;
+                map = buf_1[1_usize] as i32 - '0' as i32;
             }
             if g.doomstat.gameversion
                 == exe_chex as i32 as u32
@@ -551,7 +551,7 @@ fn ST_loadUnloadGraphics(g: &mut GameState) {
     while i < 6 {
         let namebuf_s: String = ::std::format!("STGNUM{}", i + 2);
         g.st_stuff.arms[i as usize][0] = W_Patch(g, &namebuf_s);
-        g.st_stuff.arms[i as usize][1 as usize] =
+        g.st_stuff.arms[i as usize][1_usize] =
             g.st_stuff.shortnum[(i + 2) as usize];
         i += 1;
     }
@@ -681,147 +681,147 @@ pub fn ST_Init(g: &mut GameState) {
 pub fn st_stuff_static_init(g: &mut GameState) {
     g.st_stuff.cheat_clev = cheatseq_t {
         sequence: *b"idclev\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 7]>() as size_t)
-            .wrapping_sub(1 as size_t),
+        sequence_len: (::core::mem::size_of::<[i8; 7]>() as usize)
+            .wrapping_sub(1_usize),
         parameter_chars: 2,
-        chars_read: 0 as size_t,
+        chars_read: 0_usize,
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_mypos = cheatseq_t {
         sequence: *b"idmypos\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 8]>() as size_t)
-            .wrapping_sub(1 as size_t),
+        sequence_len: (::core::mem::size_of::<[i8; 8]>() as usize)
+            .wrapping_sub(1_usize),
         parameter_chars: 0,
-        chars_read: 0 as size_t,
+        chars_read: 0_usize,
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_choppers = cheatseq_t {
         sequence: *b"idchoppers\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 11]>() as size_t)
-            .wrapping_sub(1 as size_t),
+        sequence_len: (::core::mem::size_of::<[i8; 11]>() as usize)
+            .wrapping_sub(1_usize),
         parameter_chars: 0,
-        chars_read: 0 as size_t,
+        chars_read: 0_usize,
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_powerup = [
         cheatseq_t {
             sequence: *b"idbeholdv\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: (::core::mem::size_of::<[i8; 10]>() as size_t)
-                .wrapping_sub(1 as size_t),
+            sequence_len: (::core::mem::size_of::<[i8; 10]>() as usize)
+                .wrapping_sub(1_usize),
             parameter_chars: 0,
-            chars_read: 0 as size_t,
+            chars_read: 0_usize,
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
             sequence: *b"idbeholds\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: (::core::mem::size_of::<[i8; 10]>() as size_t)
-                .wrapping_sub(1 as size_t),
+            sequence_len: (::core::mem::size_of::<[i8; 10]>() as usize)
+                .wrapping_sub(1_usize),
             parameter_chars: 0,
-            chars_read: 0 as size_t,
+            chars_read: 0_usize,
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
             sequence: *b"idbeholdi\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: (::core::mem::size_of::<[i8; 10]>() as size_t)
-                .wrapping_sub(1 as size_t),
+            sequence_len: (::core::mem::size_of::<[i8; 10]>() as usize)
+                .wrapping_sub(1_usize),
             parameter_chars: 0,
-            chars_read: 0 as size_t,
+            chars_read: 0_usize,
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
             sequence: *b"idbeholdr\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: (::core::mem::size_of::<[i8; 10]>() as size_t)
-                .wrapping_sub(1 as size_t),
+            sequence_len: (::core::mem::size_of::<[i8; 10]>() as usize)
+                .wrapping_sub(1_usize),
             parameter_chars: 0,
-            chars_read: 0 as size_t,
+            chars_read: 0_usize,
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
             sequence: *b"idbeholda\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: (::core::mem::size_of::<[i8; 10]>() as size_t)
-                .wrapping_sub(1 as size_t),
+            sequence_len: (::core::mem::size_of::<[i8; 10]>() as usize)
+                .wrapping_sub(1_usize),
             parameter_chars: 0,
-            chars_read: 0 as size_t,
+            chars_read: 0_usize,
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
             sequence: *b"idbeholdl\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: (::core::mem::size_of::<[i8; 10]>() as size_t)
-                .wrapping_sub(1 as size_t),
+            sequence_len: (::core::mem::size_of::<[i8; 10]>() as usize)
+                .wrapping_sub(1_usize),
             parameter_chars: 0,
-            chars_read: 0 as size_t,
+            chars_read: 0_usize,
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
         cheatseq_t {
             sequence: *b"idbehold\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: (::core::mem::size_of::<[i8; 9]>() as size_t)
-                .wrapping_sub(1 as size_t),
+            sequence_len: (::core::mem::size_of::<[i8; 9]>() as usize)
+                .wrapping_sub(1_usize),
             parameter_chars: 0,
-            chars_read: 0 as size_t,
+            chars_read: 0_usize,
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
     ];
     g.st_stuff.cheat_commercial_noclip = cheatseq_t {
         sequence: *b"idclip\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 7]>() as size_t)
-            .wrapping_sub(1 as size_t),
+        sequence_len: (::core::mem::size_of::<[i8; 7]>() as usize)
+            .wrapping_sub(1_usize),
         parameter_chars: 0,
-        chars_read: 0 as size_t,
+        chars_read: 0_usize,
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_noclip = cheatseq_t {
         sequence: *b"idspispopd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 11]>() as size_t)
-            .wrapping_sub(1 as size_t),
+        sequence_len: (::core::mem::size_of::<[i8; 11]>() as usize)
+            .wrapping_sub(1_usize),
         parameter_chars: 0,
-        chars_read: 0 as size_t,
+        chars_read: 0_usize,
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_mus = cheatseq_t {
         sequence: *b"idmus\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 6]>() as size_t)
-            .wrapping_sub(1 as size_t),
+        sequence_len: (::core::mem::size_of::<[i8; 6]>() as usize)
+            .wrapping_sub(1_usize),
         parameter_chars: 2,
-        chars_read: 0 as size_t,
+        chars_read: 0_usize,
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_ammo = cheatseq_t {
         sequence: *b"idkfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 6]>() as size_t)
-            .wrapping_sub(1 as size_t),
+        sequence_len: (::core::mem::size_of::<[i8; 6]>() as usize)
+            .wrapping_sub(1_usize),
         parameter_chars: 0,
-        chars_read: 0 as size_t,
+        chars_read: 0_usize,
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_ammonokey = cheatseq_t {
         sequence: *b"idfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 5]>() as size_t)
-            .wrapping_sub(1 as size_t),
+        sequence_len: (::core::mem::size_of::<[i8; 5]>() as usize)
+            .wrapping_sub(1_usize),
         parameter_chars: 0,
-        chars_read: 0 as size_t,
+        chars_read: 0_usize,
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
     g.st_stuff.cheat_god = cheatseq_t {
         sequence: *b"iddqd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 6]>() as size_t)
-            .wrapping_sub(1 as size_t),
+        sequence_len: (::core::mem::size_of::<[i8; 6]>() as usize)
+            .wrapping_sub(1_usize),
         parameter_chars: 0,
-        chars_read: 0 as size_t,
+        chars_read: 0_usize,
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };

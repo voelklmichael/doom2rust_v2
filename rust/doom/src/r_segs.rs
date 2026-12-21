@@ -53,7 +53,7 @@ pub fn R_RenderMaskedSegRange(g: &mut GameState,
         lightnum += 1;
     }
     if lightnum < 0 {
-        g.r_segs.walllights = g.r_main.scalelight[0 as usize];
+        g.r_segs.walllights = g.r_main.scalelight[0_usize];
     } else if lightnum >= LIGHTLEVELS {
         g.r_segs.walllights = g.r_main.scalelight[((LIGHTLEVELS - 1)) as usize];
     } else {
@@ -61,7 +61,7 @@ pub fn R_RenderMaskedSegRange(g: &mut GameState,
     }
     g.r_segs.maskedtexturecol = g.r_bsp.drawsegs[ds].maskedtexturecol;
     g.r_segs.rw_scalestep = g.r_bsp.drawsegs[ds].scalestep;
-    g.r_things.spryscale = g.r_bsp.drawsegs[ds].scale1 + (x1 as fixed_t - g.r_bsp.drawsegs[ds].x1 as fixed_t) * g.r_segs.rw_scalestep;
+    g.r_things.spryscale = g.r_bsp.drawsegs[ds].scale1 + (x1 - (g.r_bsp.drawsegs[ds].x1)) * g.r_segs.rw_scalestep;
     g.r_things.mfloorclip = g.r_bsp.drawsegs[ds].sprbottomclip;
     g.r_things.mceilingclip = g.r_bsp.drawsegs[ds].sprtopclip;
     if (g.r_bsp.curline.get(&g.p_setup).linedef).get(&g.p_setup).flags as i32 & ML_DONTPEGBOTTOM != 0 {
@@ -165,10 +165,10 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
             g.r_draw.dc_yl = yl;
             g.r_draw.dc_yh = yh;
             g.r_draw.dc_texturemid = g.r_segs.rw_midtexturemid;
-            (g.r_draw.dc_source, g.r_draw.dc_source_ofs) = R_GetColumn(g, g.r_segs.midtexture, texturecolumn as i32);
+            (g.r_draw.dc_source, g.r_draw.dc_source_ofs) = R_GetColumn(g, g.r_segs.midtexture, texturecolumn);
             g.r_main.colfunc.expect("non-null function pointer")(g);
             g.r_plane.ceilingclip[g.r_segs.rw_x as usize] = g.r_draw.viewheight as i16;
-            g.r_plane.floorclip[g.r_segs.rw_x as usize] = -1 as i16;
+            g.r_plane.floorclip[g.r_segs.rw_x as usize] = -1_i16;
         } else {
             if g.r_segs.toptexture != 0 {
                 mid = g.r_segs.pixhigh >> HEIGHTBITS;
@@ -180,7 +180,7 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
                     g.r_draw.dc_yl = yl;
                     g.r_draw.dc_yh = mid;
                     g.r_draw.dc_texturemid = g.r_segs.rw_toptexturemid;
-                    (g.r_draw.dc_source, g.r_draw.dc_source_ofs) = R_GetColumn(g, g.r_segs.toptexture, texturecolumn as i32);
+                    (g.r_draw.dc_source, g.r_draw.dc_source_ofs) = R_GetColumn(g, g.r_segs.toptexture, texturecolumn);
                     g.r_main.colfunc.expect("non-null function pointer")(g);
                     g.r_plane.ceilingclip[g.r_segs.rw_x as usize] = mid as i16;
                 } else {
@@ -202,7 +202,7 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
                     g.r_draw.dc_yl = mid;
                     g.r_draw.dc_yh = yh;
                     g.r_draw.dc_texturemid = g.r_segs.rw_bottomtexturemid;
-                    (g.r_draw.dc_source, g.r_draw.dc_source_ofs) = R_GetColumn(g, g.r_segs.bottomtexture, texturecolumn as i32);
+                    (g.r_draw.dc_source, g.r_draw.dc_source_ofs) = R_GetColumn(g, g.r_segs.bottomtexture, texturecolumn);
                     g.r_main.colfunc.expect("non-null function pointer")(g);
                     g.r_plane.floorclip[g.r_segs.rw_x as usize] = mid as i16;
                 } else {
@@ -262,8 +262,8 @@ pub fn R_StoreWallRange(g: &mut GameState,
         let __va = g.r_main.viewangle.wrapping_add(g.r_main.xtoviewangle[stop as usize]);
         let __sc = R_ScaleFromGlobalAngle(g, __va);
         g.r_bsp.drawsegs[g.r_bsp.ds_p].scale2 = __sc;
-        g.r_segs.rw_scalestep = ((g.r_bsp.drawsegs[g.r_bsp.ds_p].scale2 - g.r_segs.rw_scale)
-            / (stop - start)) as fixed_t;
+        g.r_segs.rw_scalestep = (g.r_bsp.drawsegs[g.r_bsp.ds_p].scale2 - g.r_segs.rw_scale)
+            / (stop - start);
         g.r_bsp.drawsegs[g.r_bsp.ds_p].scalestep = g.r_segs.rw_scalestep;
     } else {
         g.r_bsp.drawsegs[g.r_bsp.ds_p].scale2 = g.r_bsp.drawsegs[g.r_bsp.ds_p].scale1;
@@ -284,14 +284,14 @@ pub fn R_StoreWallRange(g: &mut GameState,
                 g.r_bsp.frontsector.get(&g.p_setup).floorheight + g.r_data.textureheight[g.r_bsp.sidedef.get(&g.p_setup).midtexture as usize];
             g.r_segs.rw_midtexturemid = vtop - g.r_main.viewz;
         } else {
-            g.r_segs.rw_midtexturemid = g.r_segs.worldtop as fixed_t;
+            g.r_segs.rw_midtexturemid = g.r_segs.worldtop;
         }
         g.r_segs.rw_midtexturemid += g.r_bsp.sidedef.get(&g.p_setup).rowoffset;
         g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette = SIL_BOTH;
         g.r_bsp.drawsegs[g.r_bsp.ds_p].sprtopclip = CLIP_SCREENH;
         g.r_bsp.drawsegs[g.r_bsp.ds_p].sprbottomclip = CLIP_NEGONE;
-        g.r_bsp.drawsegs[g.r_bsp.ds_p].bsilheight = INT_MAX as fixed_t;
-        g.r_bsp.drawsegs[g.r_bsp.ds_p].tsilheight = INT_MIN as fixed_t;
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].bsilheight = INT_MAX;
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].tsilheight = INT_MIN;
     } else {
         g.r_bsp.drawsegs[g.r_bsp.ds_p].sprbottomclip = CLIP_NULL;
         g.r_bsp.drawsegs[g.r_bsp.ds_p].sprtopclip = g.r_bsp.drawsegs[g.r_bsp.ds_p].sprbottomclip;
@@ -301,23 +301,23 @@ pub fn R_StoreWallRange(g: &mut GameState,
             g.r_bsp.drawsegs[g.r_bsp.ds_p].bsilheight = g.r_bsp.frontsector.get(&g.p_setup).floorheight;
         } else if g.r_bsp.backsector.get(&g.p_setup).floorheight > g.r_main.viewz {
             g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette = SIL_BOTTOM;
-            g.r_bsp.drawsegs[g.r_bsp.ds_p].bsilheight = INT_MAX as fixed_t;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].bsilheight = INT_MAX;
         }
         if g.r_bsp.frontsector.get(&g.p_setup).ceilingheight < g.r_bsp.backsector.get(&g.p_setup).ceilingheight {
             g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette |= SIL_TOP;
             g.r_bsp.drawsegs[g.r_bsp.ds_p].tsilheight = g.r_bsp.frontsector.get(&g.p_setup).ceilingheight;
         } else if g.r_bsp.backsector.get(&g.p_setup).ceilingheight < g.r_main.viewz {
             g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette |= SIL_TOP;
-            g.r_bsp.drawsegs[g.r_bsp.ds_p].tsilheight = INT_MIN as fixed_t;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].tsilheight = INT_MIN;
         }
         if g.r_bsp.backsector.get(&g.p_setup).ceilingheight <= g.r_bsp.frontsector.get(&g.p_setup).floorheight {
             g.r_bsp.drawsegs[g.r_bsp.ds_p].sprbottomclip = CLIP_NEGONE;
-            g.r_bsp.drawsegs[g.r_bsp.ds_p].bsilheight = INT_MAX as fixed_t;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].bsilheight = INT_MAX;
             g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette |= SIL_BOTTOM;
         }
         if g.r_bsp.backsector.get(&g.p_setup).floorheight >= g.r_bsp.frontsector.get(&g.p_setup).ceilingheight {
             g.r_bsp.drawsegs[g.r_bsp.ds_p].sprtopclip = CLIP_SCREENH;
-            g.r_bsp.drawsegs[g.r_bsp.ds_p].tsilheight = INT_MIN as fixed_t;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].tsilheight = INT_MIN;
             g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette |= SIL_TOP;
         }
         g.r_segs.worldhigh = g.r_bsp.backsector.get(&g.p_setup).ceilingheight - g.r_main.viewz;
@@ -356,7 +356,7 @@ pub fn R_StoreWallRange(g: &mut GameState,
         if g.r_segs.worldhigh < g.r_segs.worldtop {
             g.r_segs.toptexture = g.r_data.texturetranslation[g.r_bsp.sidedef.get(&g.p_setup).toptexture as usize];
             if g.r_bsp.linedef.get(&g.p_setup).flags as i32 & ML_DONTPEGTOP != 0 {
-                g.r_segs.rw_toptexturemid = g.r_segs.worldtop as fixed_t;
+                g.r_segs.rw_toptexturemid = g.r_segs.worldtop;
             } else {
                 vtop = g.r_bsp.backsector.get(&g.p_setup).ceilingheight
                     + g.r_data.textureheight[g.r_bsp.sidedef.get(&g.p_setup).toptexture as usize];
@@ -366,9 +366,9 @@ pub fn R_StoreWallRange(g: &mut GameState,
         if g.r_segs.worldlow > g.r_segs.worldbottom {
             g.r_segs.bottomtexture = g.r_data.texturetranslation[g.r_bsp.sidedef.get(&g.p_setup).bottomtexture as usize];
             if g.r_bsp.linedef.get(&g.p_setup).flags as i32 & ML_DONTPEGBOTTOM != 0 {
-                g.r_segs.rw_bottomtexturemid = g.r_segs.worldtop as fixed_t;
+                g.r_segs.rw_bottomtexturemid = g.r_segs.worldtop;
             } else {
-                g.r_segs.rw_bottomtexturemid = g.r_segs.worldlow as fixed_t;
+                g.r_segs.rw_bottomtexturemid = g.r_segs.worldlow;
             }
         }
         g.r_segs.rw_toptexturemid += g.r_bsp.sidedef.get(&g.p_setup).rowoffset;
@@ -407,7 +407,7 @@ pub fn R_StoreWallRange(g: &mut GameState,
                 lightnum += 1;
             }
             if lightnum < 0 {
-                g.r_segs.walllights = g.r_main.scalelight[0 as usize];
+                g.r_segs.walllights = g.r_main.scalelight[0_usize];
             } else if lightnum >= LIGHTLEVELS {
                 g.r_segs.walllights = g.r_main.scalelight[((LIGHTLEVELS - 1)) as usize];
             } else {
@@ -425,23 +425,23 @@ pub fn R_StoreWallRange(g: &mut GameState,
     }
     g.r_segs.worldtop >>= 4;
     g.r_segs.worldbottom >>= 4;
-    g.r_segs.topstep = -FixedMul(g.r_segs.rw_scalestep, g.r_segs.worldtop as fixed_t);
-    g.r_segs.topfrac = (g.r_main.centeryfrac >> 4) - FixedMul(g.r_segs.worldtop as fixed_t, g.r_segs.rw_scale);
-    g.r_segs.bottomstep = -FixedMul(g.r_segs.rw_scalestep, g.r_segs.worldbottom as fixed_t);
+    g.r_segs.topstep = -FixedMul(g.r_segs.rw_scalestep, g.r_segs.worldtop);
+    g.r_segs.topfrac = (g.r_main.centeryfrac >> 4) - FixedMul(g.r_segs.worldtop, g.r_segs.rw_scale);
+    g.r_segs.bottomstep = -FixedMul(g.r_segs.rw_scalestep, g.r_segs.worldbottom);
     g.r_segs.bottomfrac =
-        (g.r_main.centeryfrac >> 4) - FixedMul(g.r_segs.worldbottom as fixed_t, g.r_segs.rw_scale);
+        (g.r_main.centeryfrac >> 4) - FixedMul(g.r_segs.worldbottom, g.r_segs.rw_scale);
     if !g.r_bsp.backsector.is_none() {
         g.r_segs.worldhigh >>= 4;
         g.r_segs.worldlow >>= 4;
         if g.r_segs.worldhigh < g.r_segs.worldtop {
             g.r_segs.pixhigh =
-                (g.r_main.centeryfrac >> 4) - FixedMul(g.r_segs.worldhigh as fixed_t, g.r_segs.rw_scale);
-            g.r_segs.pixhighstep = -FixedMul(g.r_segs.rw_scalestep, g.r_segs.worldhigh as fixed_t);
+                (g.r_main.centeryfrac >> 4) - FixedMul(g.r_segs.worldhigh, g.r_segs.rw_scale);
+            g.r_segs.pixhighstep = -FixedMul(g.r_segs.rw_scalestep, g.r_segs.worldhigh);
         }
         if g.r_segs.worldlow > g.r_segs.worldbottom {
             g.r_segs.pixlow =
-                (g.r_main.centeryfrac >> 4) - FixedMul(g.r_segs.worldlow as fixed_t, g.r_segs.rw_scale);
-            g.r_segs.pixlowstep = -FixedMul(g.r_segs.rw_scalestep, g.r_segs.worldlow as fixed_t);
+                (g.r_main.centeryfrac >> 4) - FixedMul(g.r_segs.worldlow, g.r_segs.rw_scale);
+            g.r_segs.pixlowstep = -FixedMul(g.r_segs.rw_scalestep, g.r_segs.worldlow);
         }
     }
     if g.r_segs.markceiling {
@@ -477,11 +477,11 @@ pub fn R_StoreWallRange(g: &mut GameState,
     }
     if g.r_segs.maskedtexture && g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette & SIL_TOP == 0 {
         g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette |= SIL_TOP;
-        g.r_bsp.drawsegs[g.r_bsp.ds_p].tsilheight = INT_MIN as fixed_t;
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].tsilheight = INT_MIN;
     }
     if g.r_segs.maskedtexture && g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette & SIL_BOTTOM == 0 {
         g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette |= SIL_BOTTOM;
-        g.r_bsp.drawsegs[g.r_bsp.ds_p].bsilheight = INT_MAX as fixed_t;
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].bsilheight = INT_MAX;
     }
     g.r_bsp.ds_p += 1;
 }

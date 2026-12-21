@@ -6,37 +6,37 @@ pub fn I_GetTicks(g: &mut GameState) -> i32 {
     return DG_GetTicksMs(g) as i32;
 }
 pub fn I_GetTime(g: &mut GameState) -> i32 {
-    let mut ticks: uint32_t = 0;
-    ticks = I_GetTicks(g) as uint32_t;
-    if g.i_timer.basetime == 0 as uint32_t {
+    let mut ticks: u32 = 0;
+    ticks = I_GetTicks(g) as u32;
+    if g.i_timer.basetime == 0_u32 {
         g.i_timer.basetime = ticks;
     }
     ticks = ticks.wrapping_sub(g.i_timer.basetime);
     return ticks
-        .wrapping_mul(TICRATE as uint32_t)
-        .wrapping_div(1000 as uint32_t) as i32;
+        .wrapping_mul(TICRATE as u32)
+        .wrapping_div(1000_u32) as i32;
 }
 pub fn I_GetTimeMS(g: &mut GameState) -> i32 {
-    let mut ticks: uint32_t = 0;
-    ticks = I_GetTicks(g) as uint32_t;
-    if g.i_timer.basetime == 0 as uint32_t {
+    let mut ticks: u32 = 0;
+    ticks = I_GetTicks(g) as u32;
+    if g.i_timer.basetime == 0_u32 {
         g.i_timer.basetime = ticks;
     }
     return ticks.wrapping_sub(g.i_timer.basetime) as i32;
 }
 pub fn I_Sleep(g: &mut GameState, ms: i32) {
-    DG_SleepMs(g, ms as uint32_t);
+    DG_SleepMs(g, ms as u32);
 }
 pub fn I_WaitVBL(_count: i32) {}
 pub fn I_InitTimer() {}
 
 pub struct ITimerState {
-    pub basetime: uint32_t,
+    pub basetime: u32,
 }
 impl ITimerState {
     pub const fn new() -> Self {
         Self {
-            basetime: 0 as uint32_t,
+            basetime: 0_u32,
         }
     }
 }

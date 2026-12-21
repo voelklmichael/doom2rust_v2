@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 use crate::types::*;
 pub fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t {
-    return (a as int64_t * b as int64_t >> FRACBITS) as fixed_t;
+    return (a as i64 * b as i64 >> FRACBITS) as fixed_t;
 }
 pub fn FixedDiv(a: fixed_t, b: fixed_t) -> fixed_t {
     if a.wrapping_abs() >> 14 >= b.wrapping_abs() {
@@ -11,8 +11,8 @@ pub fn FixedDiv(a: fixed_t, b: fixed_t) -> fixed_t {
             INT_MAX
         };
     } else {
-        let mut result: int64_t = 0;
-        result = ((a as int64_t) << 16) / b as int64_t;
+        let mut result: i64 = 0;
+        result = ((a as i64) << 16) / b as i64;
         return result as fixed_t;
     };
 }

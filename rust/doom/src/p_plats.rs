@@ -32,7 +32,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                     );
                 }
             }
-            if res as u32 == crushed as i32 as u32
+            if res == crushed as i32 as u32
                 && !g.p_tick.plat(plat).crush
             {
                 g.p_tick.plat_mut(plat).count = g.p_tick.plat(plat).wait;
@@ -40,7 +40,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 S_StartSound(g, SoundOrigin::sector(g.p_tick.plat(plat).sector),
                     sfx_pstart as i32,
                 );
-            } else if res as u32
+            } else if res
                 == pastdest as i32 as u32
             {
                 g.p_tick.plat_mut(plat).count = g.p_tick.plat(plat).wait;
@@ -68,7 +68,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 0,
                 -1,
             );
-            if res as u32 == pastdest as i32 as u32 {
+            if res == pastdest as i32 as u32 {
                 g.p_tick.plat_mut(plat).count = g.p_tick.plat(plat).wait;
                 g.p_tick.plat_mut(plat).status = waiting;
                 S_StartSound(g, SoundOrigin::sector(g.p_tick.plat(plat).sector),
@@ -127,8 +127,8 @@ pub fn EV_DoPlat(g: &mut GameState,
         g.p_tick.plat_mut(plat).tag = line.get(&g.p_setup).tag as i32;
         match type_0 {
             3 => {
-                g.p_tick.plat_mut(plat).speed = (PLATSPEED / 2) as fixed_t;
-                sec.get_mut(&mut g.p_setup).floorpic = (g.p_setup.sides[(line.get(&g.p_setup).sidenum[0 as usize]) as usize].sector).get(&g.p_setup)
+                g.p_tick.plat_mut(plat).speed = PLATSPEED / 2;
+                sec.get_mut(&mut g.p_setup).floorpic = (g.p_setup.sides[(line.get(&g.p_setup).sidenum[0_usize]) as usize].sector).get(&g.p_setup)
                     .floorpic;
                 g.p_tick.plat_mut(plat).high =
                     P_FindNextHighestFloor(g, sec, sec.get(&g.p_setup).floorheight);
@@ -140,11 +140,11 @@ pub fn EV_DoPlat(g: &mut GameState,
                 );
             }
             2 => {
-                g.p_tick.plat_mut(plat).speed = (PLATSPEED / 2) as fixed_t;
-                sec.get_mut(&mut g.p_setup).floorpic = (g.p_setup.sides[(line.get(&g.p_setup).sidenum[0 as usize]) as usize].sector).get(&g.p_setup)
+                g.p_tick.plat_mut(plat).speed = PLATSPEED / 2;
+                sec.get_mut(&mut g.p_setup).floorpic = (g.p_setup.sides[(line.get(&g.p_setup).sidenum[0_usize]) as usize].sector).get(&g.p_setup)
                     .floorpic;
                 g.p_tick.plat_mut(plat).high =
-                    (sec.get(&g.p_setup).floorheight + amount * FRACUNIT) as fixed_t;
+                    sec.get(&g.p_setup).floorheight + amount * FRACUNIT;
                 g.p_tick.plat_mut(plat).wait = 0;
                 g.p_tick.plat_mut(plat).status = up;
                 S_StartSound(g, SoundOrigin::sector(sec),
@@ -152,7 +152,7 @@ pub fn EV_DoPlat(g: &mut GameState,
                 );
             }
             1 => {
-                g.p_tick.plat_mut(plat).speed = (PLATSPEED * 4) as fixed_t;
+                g.p_tick.plat_mut(plat).speed = PLATSPEED * 4;
                 g.p_tick.plat_mut(plat).low = P_FindLowestFloorSurrounding(g, sec);
                 if g.p_tick.plat(plat).low > sec.get(&g.p_setup).floorheight {
                     g.p_tick.plat_mut(plat).low = sec.get(&g.p_setup).floorheight;
@@ -165,7 +165,7 @@ pub fn EV_DoPlat(g: &mut GameState,
                 );
             }
             4 => {
-                g.p_tick.plat_mut(plat).speed = (PLATSPEED * 8) as fixed_t;
+                g.p_tick.plat_mut(plat).speed = PLATSPEED * 8;
                 g.p_tick.plat_mut(plat).low = P_FindLowestFloorSurrounding(g, sec);
                 if g.p_tick.plat(plat).low > sec.get(&g.p_setup).floorheight {
                     g.p_tick.plat_mut(plat).low = sec.get(&g.p_setup).floorheight;
@@ -178,7 +178,7 @@ pub fn EV_DoPlat(g: &mut GameState,
                 );
             }
             0 => {
-                g.p_tick.plat_mut(plat).speed = PLATSPEED as fixed_t;
+                g.p_tick.plat_mut(plat).speed = PLATSPEED;
                 g.p_tick.plat_mut(plat).low = P_FindLowestFloorSurrounding(g, sec);
                 if g.p_tick.plat(plat).low > sec.get(&g.p_setup).floorheight {
                     g.p_tick.plat_mut(plat).low = sec.get(&g.p_setup).floorheight;

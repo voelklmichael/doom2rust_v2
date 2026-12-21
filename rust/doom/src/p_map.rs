@@ -410,12 +410,12 @@ pub fn P_HitSlideLine(g: &mut GameState, ld: LineRef) {
     side = { let __a0 = g.p_tick.mobj(g.p_map.slidemo).x; let __a1 = g.p_tick.mobj(g.p_map.slidemo).y; P_PointOnLineSide(&g.p_setup, __a0, __a1, ld) };
     lineangle = R_PointToAngle2(g, 0 as fixed_t, 0 as fixed_t, ld.get(&g.p_setup).dx, ld.get(&g.p_setup).dy);
     if side == 1 {
-        lineangle = (lineangle as u32).wrapping_add(ANG180) as angle_t as angle_t;
+        lineangle = (lineangle as u32).wrapping_add(ANG180) as angle_t;
     }
     moveangle = { let __a2 = g.p_map.tmxmove; let __a3 = g.p_map.tmymove; R_PointToAngle2(g, 0 as fixed_t, 0 as fixed_t, __a2, __a3) };
     deltaangle = moveangle.wrapping_sub(lineangle);
     if deltaangle > ANG180 {
-        deltaangle = (deltaangle as u32).wrapping_add(ANG180) as angle_t as angle_t;
+        deltaangle = (deltaangle as u32).wrapping_add(ANG180) as angle_t;
     }
     lineangle >>= ANGLETOFINESHIFT;
     deltaangle >>= ANGLETOFINESHIFT;
@@ -481,7 +481,7 @@ pub fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
             leady = g.p_tick.mobj(mo).y - g.p_tick.mobj(mo).radius;
             traily = g.p_tick.mobj(mo).y + g.p_tick.mobj(mo).radius;
         }
-        g.p_map.bestslidefrac = (FRACUNIT + 1) as fixed_t;
+        g.p_map.bestslidefrac = FRACUNIT + 1;
         P_PathTraverse(g, 
             leadx,
             leady,
@@ -517,11 +517,10 @@ pub fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
                 break;
             }
         }
-        g.p_map.bestslidefrac = (FRACUNIT
-            - (g.p_map.bestslidefrac + 0x800_i32))
-            as fixed_t;
+        g.p_map.bestslidefrac = FRACUNIT
+            - (g.p_map.bestslidefrac + 0x800_i32);
         if g.p_map.bestslidefrac > FRACUNIT {
-            g.p_map.bestslidefrac = FRACUNIT as fixed_t;
+            g.p_map.bestslidefrac = FRACUNIT;
         }
         if g.p_map.bestslidefrac <= 0 {
             return;
@@ -601,8 +600,8 @@ pub fn PTR_AimTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
     if thingbottomslope < g.p_sight.bottomslope {
         thingbottomslope = g.p_sight.bottomslope;
     }
-    g.p_map.aimslope = ((thingtopslope as i32 + thingbottomslope as i32)
-        / 2) as fixed_t;
+    g.p_map.aimslope = (thingtopslope + thingbottomslope)
+        / 2;
     g.p_map.linetarget = th;
     return false;
 }
@@ -730,11 +729,11 @@ pub fn P_AimLineAttack(g: &mut GameState,
     g.p_map.shootthing = t1;
     x2 = g.p_tick.mobj(t1).x + (distance >> FRACBITS) * g.tables.finesine[2048 + (angle) as usize];
     y2 = g.p_tick.mobj(t1).y + (distance >> FRACBITS) * g.tables.finesine[angle as usize];
-    g.p_map.shootz = (g.p_tick.mobj(t1).z
+    g.p_map.shootz = g.p_tick.mobj(t1).z
         + (g.p_tick.mobj(t1).height >> 1)
-        + 8 * FRACUNIT) as fixed_t;
-    g.p_sight.topslope = (100 * FRACUNIT / 160) as fixed_t;
-    g.p_sight.bottomslope = (-100 * FRACUNIT / 160) as fixed_t;
+        + 8 * FRACUNIT;
+    g.p_sight.topslope = 100 * FRACUNIT / 160;
+    g.p_sight.bottomslope = -100 * FRACUNIT / 160;
     g.p_map.attackrange = distance;
     g.p_map.linetarget = MobjRef::NONE;
     P_PathTraverse(g, 
@@ -764,9 +763,9 @@ pub fn P_LineAttack(g: &mut GameState,
     g.p_map.la_damage = damage;
     x2 = g.p_tick.mobj(t1).x + (distance >> FRACBITS) * g.tables.finesine[2048 + (angle) as usize];
     y2 = g.p_tick.mobj(t1).y + (distance >> FRACBITS) * g.tables.finesine[angle as usize];
-    g.p_map.shootz = (g.p_tick.mobj(t1).z
+    g.p_map.shootz = g.p_tick.mobj(t1).z
         + (g.p_tick.mobj(t1).height >> 1)
-        + 8 * FRACUNIT) as fixed_t;
+        + 8 * FRACUNIT;
     g.p_map.attackrange = distance;
     g.p_map.aimslope = slope;
     P_PathTraverse(g, 
@@ -830,8 +829,8 @@ pub fn PIT_RadiusAttack(g: &mut GameState, thing: MobjRef) -> bool {
     {
         return true;
     }
-    dx = (g.p_tick.mobj(thing).x - g.p_tick.mobj(g.p_map.bombspot).x).wrapping_abs() as fixed_t;
-    dy = (g.p_tick.mobj(thing).y - g.p_tick.mobj(g.p_map.bombspot).y).wrapping_abs() as fixed_t;
+    dx = (g.p_tick.mobj(thing).x - g.p_tick.mobj(g.p_map.bombspot).x).wrapping_abs();
+    dy = (g.p_tick.mobj(thing).y - g.p_tick.mobj(g.p_map.bombspot).y).wrapping_abs();
     dist = if dx > dy { dx } else { dy };
     dist = dist - g.p_tick.mobj(thing).radius >> FRACBITS;
     if dist < 0 {
@@ -842,7 +841,7 @@ pub fn PIT_RadiusAttack(g: &mut GameState, thing: MobjRef) -> bool {
     }
     let __bs = g.p_map.bombspot;
     if P_CheckSight(g, thing, __bs) {
-        { let __a1 = g.p_map.bombspot; let __a2 = g.p_map.bombsource; let __a3 = g.p_map.bombdamage - dist as i32; P_DamageMobj(g, thing, __a1, __a2, __a3); };
+        { let __a1 = g.p_map.bombspot; let __a2 = g.p_map.bombsource; let __a3 = g.p_map.bombdamage - dist; P_DamageMobj(g, thing, __a1, __a2, __a3); };
     }
     return true;
 }
@@ -858,11 +857,11 @@ pub fn P_RadiusAttack(g: &mut GameState,
     let mut yl: i32 = 0;
     let mut yh: i32 = 0;
     let mut dist: fixed_t = 0;
-    dist = (damage + 32 * FRACUNIT << FRACBITS) as fixed_t;
-    yh = (g.p_tick.mobj(spot).y + dist - g.p_setup.bmaporgy >> MAPBLOCKSHIFT) as i32;
-    yl = (g.p_tick.mobj(spot).y - dist - g.p_setup.bmaporgy >> MAPBLOCKSHIFT) as i32;
-    xh = (g.p_tick.mobj(spot).x + dist - g.p_setup.bmaporgx >> MAPBLOCKSHIFT) as i32;
-    xl = (g.p_tick.mobj(spot).x - dist - g.p_setup.bmaporgx >> MAPBLOCKSHIFT) as i32;
+    dist = damage + 32 * FRACUNIT << FRACBITS;
+    yh = g.p_tick.mobj(spot).y + dist - g.p_setup.bmaporgy >> MAPBLOCKSHIFT;
+    yl = g.p_tick.mobj(spot).y - dist - g.p_setup.bmaporgy >> MAPBLOCKSHIFT;
+    xh = g.p_tick.mobj(spot).x + dist - g.p_setup.bmaporgx >> MAPBLOCKSHIFT;
+    xl = g.p_tick.mobj(spot).x - dist - g.p_setup.bmaporgx >> MAPBLOCKSHIFT;
     g.p_map.bombspot = spot;
     g.p_map.bombsource = source;
     g.p_map.bombdamage = damage;
@@ -910,11 +909,11 @@ pub fn PIT_ChangeSector(g: &mut GameState, thing: MobjRef) -> bool {
         mo = P_SpawnMobj(g, 
             g.p_tick.mobj(thing).x,
             g.p_tick.mobj(thing).y,
-            g.p_tick.mobj(thing).z + g.p_tick.mobj(thing).height / 2 as fixed_t,
+            g.p_tick.mobj(thing).z + g.p_tick.mobj(thing).height / 2,
             MT_BLOOD,
         );
-        g.p_tick.mobj_mut(mo).momx = (P_Random(g) - P_Random(g) << 12) as fixed_t;
-        g.p_tick.mobj_mut(mo).momy = (P_Random(g) - P_Random(g) << 12) as fixed_t;
+        g.p_tick.mobj_mut(mo).momx = P_Random(g) - P_Random(g) << 12;
+        g.p_tick.mobj_mut(mo).momy = P_Random(g) - P_Random(g) << 12;
     }
     return true;
 }

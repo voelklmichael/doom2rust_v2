@@ -6,25 +6,25 @@ use crate::src::i_system::{I_Error};
 use crate::src::m_argv::{M_CheckParmWithArgs};
 use crate::src::game::GameState;
 impl color {
-    pub fn b(&self) -> uint32_t {
-        self.b_g_r_a[0] as uint32_t
+    pub fn b(&self) -> u32 {
+        self.b_g_r_a[0] as u32
     }
-    pub fn g(&self) -> uint32_t {
-        self.b_g_r_a[1] as uint32_t
+    pub fn g(&self) -> u32 {
+        self.b_g_r_a[1] as u32
     }
-    pub fn r(&self) -> uint32_t {
-        self.b_g_r_a[2] as uint32_t
+    pub fn r(&self) -> u32 {
+        self.b_g_r_a[2] as u32
     }
-    pub fn set_b(&mut self, v: uint32_t) {
+    pub fn set_b(&mut self, v: u32) {
         self.b_g_r_a[0] = v as u8;
     }
-    pub fn set_g(&mut self, v: uint32_t) {
+    pub fn set_g(&mut self, v: u32) {
         self.b_g_r_a[1] = v as u8;
     }
-    pub fn set_r(&mut self, v: uint32_t) {
+    pub fn set_r(&mut self, v: u32) {
         self.b_g_r_a[2] = v as u8;
     }
-    pub fn set_a(&mut self, v: uint32_t) {
+    pub fn set_a(&mut self, v: u32) {
         self.b_g_r_a[3] = v as u8;
     }
 }
@@ -34,16 +34,16 @@ pub fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
     let mut at = 0usize;
     for &px in inp {
         let c = g.i_video.colors[px as usize];
-        if g.i_video.s_Fb.bits_per_pixel == 16 as uint32_t {
-            let p: uint16_t = (((c.r() as i32 & 0xf8) << 8) | ((c.g() as i32 & 0xfc) << 3) | (c.b() as i32 >> 3)) as uint16_t;
+        if g.i_video.s_Fb.bits_per_pixel == 16_u32 {
+            let p: u16 = (((c.r() as i32 & 0xf8) << 8) | ((c.g() as i32 & 0xfc) << 3) | (c.b() as i32 >> 3)) as u16;
             for _ in 0..g.i_video.fb_scaling {
                 out[at..at + 2].copy_from_slice(&p.to_ne_bytes());
                 at += 2;
             }
         } else {
-            let pix: uint32_t = (((c.r() as i32) << g.i_video.s_Fb.red.offset)
+            let pix: u32 = (((c.r() as i32) << g.i_video.s_Fb.red.offset)
                 | ((c.g() as i32) << g.i_video.s_Fb.green.offset)
-                | ((c.b() as i32) << g.i_video.s_Fb.blue.offset)) as uint32_t;
+                | ((c.b() as i32) << g.i_video.s_Fb.blue.offset)) as u32;
             for _ in 0..g.i_video.fb_scaling {
                 out[at..at + 4].copy_from_slice(&pix.to_ne_bytes());
                 at += 4;
@@ -57,8 +57,8 @@ pub fn I_InitGraphics(g: &mut GameState) {
     let mut gfxmodeparm: i32 = 0;
     let mode: String;
     g.i_video.s_Fb = FB_ScreenInfo::default();
-    g.i_video.s_Fb.xres = DOOMGENERIC_RESX as uint32_t;
-    g.i_video.s_Fb.yres = DOOMGENERIC_RESY as uint32_t;
+    g.i_video.s_Fb.xres = DOOMGENERIC_RESX as u32;
+    g.i_video.s_Fb.yres = DOOMGENERIC_RESY as u32;
     g.i_video.s_Fb.xres_virtual = g.i_video.s_Fb.xres;
     g.i_video.s_Fb.yres_virtual = g.i_video.s_Fb.yres;
     gfxmodeparm = M_CheckParmWithArgs(g, "-gfxmode", 1);
@@ -68,25 +68,25 @@ pub fn I_InitGraphics(g: &mut GameState) {
         mode = String::from("rgba8888");
     }
     if mode == "rgba8888" {
-        g.i_video.s_Fb.bits_per_pixel = 32 as uint32_t;
-        g.i_video.s_Fb.blue.length = 8 as uint32_t;
-        g.i_video.s_Fb.green.length = 8 as uint32_t;
-        g.i_video.s_Fb.red.length = 8 as uint32_t;
-        g.i_video.s_Fb.transp.length = 8 as uint32_t;
-        g.i_video.s_Fb.blue.offset = 0 as uint32_t;
-        g.i_video.s_Fb.green.offset = 8 as uint32_t;
-        g.i_video.s_Fb.red.offset = 16 as uint32_t;
-        g.i_video.s_Fb.transp.offset = 24 as uint32_t;
+        g.i_video.s_Fb.bits_per_pixel = 32_u32;
+        g.i_video.s_Fb.blue.length = 8_u32;
+        g.i_video.s_Fb.green.length = 8_u32;
+        g.i_video.s_Fb.red.length = 8_u32;
+        g.i_video.s_Fb.transp.length = 8_u32;
+        g.i_video.s_Fb.blue.offset = 0_u32;
+        g.i_video.s_Fb.green.offset = 8_u32;
+        g.i_video.s_Fb.red.offset = 16_u32;
+        g.i_video.s_Fb.transp.offset = 24_u32;
     } else if mode == "rgb565" {
-        g.i_video.s_Fb.bits_per_pixel = 16 as uint32_t;
-        g.i_video.s_Fb.blue.length = 5 as uint32_t;
-        g.i_video.s_Fb.green.length = 6 as uint32_t;
-        g.i_video.s_Fb.red.length = 5 as uint32_t;
-        g.i_video.s_Fb.transp.length = 0 as uint32_t;
-        g.i_video.s_Fb.blue.offset = 11 as uint32_t;
-        g.i_video.s_Fb.green.offset = 5 as uint32_t;
-        g.i_video.s_Fb.red.offset = 0 as uint32_t;
-        g.i_video.s_Fb.transp.offset = 16 as uint32_t;
+        g.i_video.s_Fb.bits_per_pixel = 16_u32;
+        g.i_video.s_Fb.blue.length = 5_u32;
+        g.i_video.s_Fb.green.length = 6_u32;
+        g.i_video.s_Fb.red.length = 5_u32;
+        g.i_video.s_Fb.transp.length = 0_u32;
+        g.i_video.s_Fb.blue.offset = 11_u32;
+        g.i_video.s_Fb.green.offset = 5_u32;
+        g.i_video.s_Fb.red.offset = 0_u32;
+        g.i_video.s_Fb.transp.offset = 16_u32;
     } else {
         I_Error(g, &::std::format!("Unknown gfxmode value: {}\n", mode));
     }
@@ -99,9 +99,9 @@ pub fn I_InitGraphics(g: &mut GameState) {
         g.i_video.fb_scaling = i;
         ::std::print!("I_InitGraphics: Scaling factor: {}\n", g.i_video.fb_scaling);
     } else {
-        g.i_video.fb_scaling = g.i_video.s_Fb.xres.wrapping_div(SCREENWIDTH as uint32_t) as i32;
-        if g.i_video.s_Fb.yres.wrapping_div(SCREENHEIGHT as uint32_t) < g.i_video.fb_scaling as uint32_t {
-            g.i_video.fb_scaling = g.i_video.s_Fb.yres.wrapping_div(SCREENHEIGHT as uint32_t) as i32;
+        g.i_video.fb_scaling = g.i_video.s_Fb.xres.wrapping_div(SCREENWIDTH as u32) as i32;
+        if g.i_video.s_Fb.yres.wrapping_div(SCREENHEIGHT as u32) < g.i_video.fb_scaling as u32 {
+            g.i_video.fb_scaling = g.i_video.s_Fb.yres.wrapping_div(SCREENHEIGHT as u32) as i32;
         }
         ::std::print!("I_InitGraphics: Auto-scaling factor: {}\n", g.i_video.fb_scaling);
     }
@@ -124,16 +124,16 @@ pub fn I_FinishUpdate(g: &mut GameState) {
     }
     let x_offset = g.i_video.s_Fb
         .xres
-        .wrapping_sub((SCREENWIDTH * g.i_video.fb_scaling) as uint32_t)
+        .wrapping_sub((SCREENWIDTH * g.i_video.fb_scaling) as u32)
         .wrapping_mul(bpp)
-        .wrapping_div(8 as uint32_t)
-        .wrapping_div(2 as uint32_t) as usize;
+        .wrapping_div(8_u32)
+        .wrapping_div(2_u32) as usize;
     let x_offset_end = g.i_video.s_Fb
         .xres
-        .wrapping_sub((SCREENWIDTH * g.i_video.fb_scaling) as uint32_t)
+        .wrapping_sub((SCREENWIDTH * g.i_video.fb_scaling) as u32)
         .wrapping_mul(bpp)
-        .wrapping_div(8 as uint32_t)
-        .wrapping_sub(x_offset as uint32_t) as usize;
+        .wrapping_div(8_u32)
+        .wrapping_sub(x_offset as u32) as usize;
     // the frame buffer as bytes (pixels not covered by the scaled picture keep their old value)
     let mut out: Vec<u8> = g.doomgeneric.DG_ScreenBuffer.iter().flat_map(|p| p.to_ne_bytes()).collect();
     let mut pos = 0usize;
@@ -142,7 +142,7 @@ pub fn I_FinishUpdate(g: &mut GameState) {
         for _ in 0..g.i_video.fb_scaling {
             pos += x_offset;
             cmap_to_fb(g, &mut out[pos..], line);
-            pos += ((SCREENWIDTH * g.i_video.fb_scaling) as uint32_t).wrapping_mul(bpp / 8) as usize + x_offset_end;
+            pos += ((SCREENWIDTH * g.i_video.fb_scaling) as u32).wrapping_mul(bpp / 8) as usize + x_offset_end;
         }
     }
     for (p, c) in g.doomgeneric.DG_ScreenBuffer.iter_mut().zip(out.chunks_exact(4)) {
@@ -154,7 +154,7 @@ pub fn I_FinishUpdate(g: &mut GameState) {
 pub fn I_SetPaletteBytes(g: &mut GameState, palette: &[u8]) {
     for i in 0..256usize {
         let gamma = &g.tables.gammatable[g.i_video.usegamma as usize];
-        let (r, gr, b) = (gamma[palette[i * 3] as usize] as uint32_t, gamma[palette[i * 3 + 1] as usize] as uint32_t, gamma[palette[i * 3 + 2] as usize] as uint32_t);
+        let (r, gr, b) = (gamma[palette[i * 3] as usize] as u32, gamma[palette[i * 3 + 1] as usize] as u32, gamma[palette[i * 3 + 2] as usize] as u32);
         let c = &mut g.i_video.colors[i];
         c.set_a(0);
         c.set_r(r);
@@ -222,7 +222,7 @@ pub struct IVideoState {
     pub mouse_acceleration: f32,
     pub mouse_threshold: i32,
     pub usegamma: i32,
-    pub rgb565_palette: [uint16_t; 256],
+    pub rgb565_palette: [u16; 256],
 }
 impl IVideoState {
     pub const fn new() -> Self {

@@ -10,8 +10,8 @@ use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::r_main::{R_PointInSubsector};
 use crate::src::game::{GameState};
 pub fn P_AproxDistance(mut dx: fixed_t, mut dy: fixed_t) -> fixed_t {
-    dx = dx.wrapping_abs() as fixed_t;
-    dy = dy.wrapping_abs() as fixed_t;
+    dx = dx.wrapping_abs();
+    dy = dy.wrapping_abs();
     if dx < dy {
         return dx + dy - (dx >> 1);
     }
@@ -158,7 +158,7 @@ pub fn P_InterceptVector(
 pub fn P_LineOpening(g: &mut GameState, linedef: LineRef) {
     let mut front: SectorRef = SectorRef::NONE;
     let mut back: SectorRef = SectorRef::NONE;
-    if linedef.get(&g.p_setup).sidenum[1 as usize] as i32
+    if linedef.get(&g.p_setup).sidenum[1_usize] as i32
         == -1
     {
         g.p_maputl.openrange = 0 as fixed_t;
@@ -401,7 +401,7 @@ pub fn P_TraverseIntercepts(g: &mut GameState,
         if !(fresh0 != 0) {
             break;
         }
-        dist = INT_MAX as fixed_t;
+        dist = INT_MAX;
         for (k, sc) in g.p_maputl.intercepts.iter().enumerate() {
             if sc.frac < dist {
                 dist = sc.frac;
@@ -415,7 +415,7 @@ pub fn P_TraverseIntercepts(g: &mut GameState,
         if !func.expect("non-null function pointer")(g, ic) {
             return false;
         }
-        g.p_maputl.intercepts[in_0].frac = INT_MAX as fixed_t;
+        g.p_maputl.intercepts[in_0].frac = INT_MAX;
     }
     return true;
 }
@@ -553,52 +553,48 @@ pub fn P_PathTraverse(g: &mut GameState,
     yt2 = y2 >> MAPBLOCKSHIFT;
     if xt2 > xt1 {
         mapxstep = 1;
-        partial = (FRACUNIT
-            - (x1 >> MAPBTOFRAC & FRACUNIT - 1))
-            as fixed_t;
+        partial = FRACUNIT
+            - (x1 >> MAPBTOFRAC & FRACUNIT - 1);
         ystep = FixedDiv(
             y2 - y1,
-            (x2 - x1).wrapping_abs() as fixed_t,
+            (x2 - x1).wrapping_abs(),
         );
     } else if xt2 < xt1 {
         mapxstep = -1;
-        partial = (x1 >> MAPBTOFRAC & FRACUNIT - 1)
-            as fixed_t;
+        partial = x1 >> MAPBTOFRAC & FRACUNIT - 1;
         ystep = FixedDiv(
             y2 - y1,
-            (x2 - x1).wrapping_abs() as fixed_t,
+            (x2 - x1).wrapping_abs(),
         );
     } else {
         mapxstep = 0;
-        partial = FRACUNIT as fixed_t;
-        ystep = (256 * FRACUNIT) as fixed_t;
+        partial = FRACUNIT;
+        ystep = 256 * FRACUNIT;
     }
     yintercept = (y1 >> MAPBTOFRAC) + FixedMul(partial, ystep);
     if yt2 > yt1 {
         mapystep = 1;
-        partial = (FRACUNIT
-            - (y1 >> MAPBTOFRAC & FRACUNIT - 1))
-            as fixed_t;
+        partial = FRACUNIT
+            - (y1 >> MAPBTOFRAC & FRACUNIT - 1);
         xstep = FixedDiv(
             x2 - x1,
-            (y2 - y1).wrapping_abs() as fixed_t,
+            (y2 - y1).wrapping_abs(),
         );
     } else if yt2 < yt1 {
         mapystep = -1;
-        partial = (y1 >> MAPBTOFRAC & FRACUNIT - 1)
-            as fixed_t;
+        partial = y1 >> MAPBTOFRAC & FRACUNIT - 1;
         xstep = FixedDiv(
             x2 - x1,
-            (y2 - y1).wrapping_abs() as fixed_t,
+            (y2 - y1).wrapping_abs(),
         );
     } else {
         mapystep = 0;
-        partial = FRACUNIT as fixed_t;
-        xstep = (256 * FRACUNIT) as fixed_t;
+        partial = FRACUNIT;
+        xstep = 256 * FRACUNIT;
     }
     xintercept = (x1 >> MAPBTOFRAC) + FixedMul(partial, xstep);
-    mapx = xt1 as i32;
-    mapy = yt1 as i32;
+    mapx = xt1;
+    mapy = yt1;
     count = 0;
     while count < 64 {
         if flags & PT_ADDLINES != 0 {

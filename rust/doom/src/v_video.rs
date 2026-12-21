@@ -152,7 +152,7 @@ pub fn V_DrawFilledBox(g: &mut GameState, x: i32, y: i32, w: i32, h: i32, c: i32
     for y1 in 0..h {
         for x1 in 0..w {
             if let Some(px) = g.i_video.video.get_mut(((y + y1) * SCREENWIDTH + x + x1) as usize) {
-                *px = c as uint8_t;
+                *px = c as u8;
             }
         }
     }
@@ -160,14 +160,14 @@ pub fn V_DrawFilledBox(g: &mut GameState, x: i32, y: i32, w: i32, h: i32, c: i32
 pub fn V_DrawHorizLine(g: &mut GameState, x: i32, y: i32, w: i32, c: i32) {
     for x1 in 0..w {
         if let Some(px) = g.i_video.video.get_mut((SCREENWIDTH * y + x + x1) as usize) {
-            *px = c as uint8_t;
+            *px = c as u8;
         }
     }
 }
 pub fn V_DrawVertLine(g: &mut GameState, x: i32, y: i32, h: i32, c: i32) {
     for y1 in 0..h {
         if let Some(px) = g.i_video.video.get_mut((SCREENWIDTH * (y + y1) + x) as usize) {
-            *px = c as uint8_t;
+            *px = c as u8;
         }
     }
 }

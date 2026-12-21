@@ -1,9 +1,6 @@
 #![forbid(unsafe_code)]
 use crate::src::game::{GameState};
-pub type size_t = usize;
-pub type __uint8_t = u8;
-pub type uint8_t = __uint8_t;
-pub type byte = uint8_t;
+pub type byte = u8;
 pub type C2RustUnnamed_PU_NUM_TAGS = u32;
 pub const PU_CACHE: C2RustUnnamed_PU_NUM_TAGS = 8;
 pub const PU_PURGELEVEL: C2RustUnnamed_PU_NUM_TAGS = 7;
@@ -50,9 +47,9 @@ pub struct event_t {
 #[repr(C)]
 pub struct cheatseq_t {
     pub sequence: [u8; 25],
-    pub sequence_len: size_t,
+    pub sequence_len: usize,
     pub parameter_chars: i32,
-    pub chars_read: size_t,
+    pub chars_read: usize,
     pub param_chars_read: i32,
     pub parameter_buf: [u8; 5],
 }
@@ -1777,13 +1774,9 @@ pub struct C2RustUnnamed_e0fa9b9a {
 }
 pub const ANG90: i32 = 0x40000000_i32;
 pub const ANG270: u32 = 0xc0000000_u32;
-pub type __uint32_t = u32;
-pub type uint32_t = __uint32_t;
-pub type pixel_t = uint32_t;
+pub type pixel_t = u32;
 pub const DOOMGENERIC_RESX: i32 = 640;
 pub const DOOMGENERIC_RESY: i32 = 400;
-pub type __uint64_t = u64;
-pub type uint64_t = __uint64_t;
 pub const EOF: i32 = -1;
 pub const KEY_RIGHTARROW: i32 = 0xae_i32;
 pub const KEY_LEFTARROW: i32 = 0xac_i32;
@@ -2267,16 +2260,14 @@ pub const SNDDEVICE_ADLIB: snddevice_t = 2;
 pub const DEFAULT_RAM: i32 = 6;
 pub const MIN_RAM: i32 = 6;
 pub const DOS_MEM_DUMP_SIZE: i32 = 10;
-pub type __uint16_t = u16;
-pub type uint16_t = __uint16_t;
 #[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct FB_ScreenInfo {
-    pub xres: uint32_t,
-    pub yres: uint32_t,
-    pub xres_virtual: uint32_t,
-    pub yres_virtual: uint32_t,
-    pub bits_per_pixel: uint32_t,
+    pub xres: u32,
+    pub yres: u32,
+    pub xres_virtual: u32,
+    pub yres_virtual: u32,
+    pub bits_per_pixel: u32,
     pub red: FB_BitField,
     pub green: FB_BitField,
     pub blue: FB_BitField,
@@ -2285,8 +2276,8 @@ pub struct FB_ScreenInfo {
 #[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct FB_BitField {
-    pub offset: uint32_t,
-    pub length: uint32_t,
+    pub offset: u32,
+    pub length: u32,
 }
 #[derive(Copy, Clone)]
 #[repr(C)]
@@ -2319,8 +2310,6 @@ pub const KEY_PGDN: i32 = 0x80_i32 + 0x51_i32;
 pub const KEY_INS: i32 = 0x80_i32 + 0x52_i32;
 pub const KEY_DEL: i32 = 0x80_i32 + 0x53_i32;
 pub const KEY_EQUALS: i32 = 0x3d_i32;
-pub type __int64_t = i64;
-pub type int64_t = __int64_t;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct menuitem_t {
@@ -2936,12 +2925,12 @@ pub const NORM_SEP: i32 = 128;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct sha1_context_s {
-    pub h0: uint32_t,
-    pub h1: uint32_t,
-    pub h2: uint32_t,
-    pub h3: uint32_t,
-    pub h4: uint32_t,
-    pub nblocks: uint32_t,
+    pub h0: u32,
+    pub h1: u32,
+    pub h2: u32,
+    pub h3: u32,
+    pub h4: u32,
+    pub nblocks: u32,
     pub buf: [byte; 64],
     pub count: i32,
 }

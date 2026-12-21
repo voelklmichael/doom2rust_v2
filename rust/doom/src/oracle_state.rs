@@ -2,20 +2,20 @@
 use crate::types::*;
 use crate::src::game::{GameState};
 use crate::src::p_tick::Thinker;
-fn mix(h: &mut uint64_t, v: uint32_t) {
+fn mix(h: &mut u64, v: u32) {
     for i in 0..4 {
-        *h ^= (v >> (8 * i) & 0xff) as uint64_t;
+        *h ^= (v >> (8 * i) & 0xff) as u64;
         *h = h.wrapping_mul(1099511628211);
     }
 }
-pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> uint64_t {
-    let mut h: uint64_t = 1469598103934665603;
-    mix(&mut h, g.g_game.gamestate as uint32_t);
-    mix(&mut h, g.g_game.gamemap as uint32_t);
-    mix(&mut h, g.g_game.gameepisode as uint32_t);
-    mix(&mut h, g.p_tick.leveltime as uint32_t);
-    mix(&mut h, g.m_random.prndindex as uint32_t);
-    mix(&mut h, g.m_random.rndindex as uint32_t);
+pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
+    let mut h: u64 = 1469598103934665603;
+    mix(&mut h, g.g_game.gamestate);
+    mix(&mut h, g.g_game.gamemap as u32);
+    mix(&mut h, g.g_game.gameepisode as u32);
+    mix(&mut h, g.p_tick.leveltime as u32);
+    mix(&mut h, g.m_random.prndindex as u32);
+    mix(&mut h, g.m_random.rndindex as u32);
     if g.g_game.gamestate != GS_LEVEL as i32 as u32 {
         return h;
     }
@@ -28,21 +28,21 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> uint64_t {
             if m.thinker.removed != 0 {
                 continue;
             }
-            mix(&mut h, m.x as uint32_t);
-            mix(&mut h, m.y as uint32_t);
-            mix(&mut h, m.z as uint32_t);
-            mix(&mut h, m.angle as uint32_t);
-            mix(&mut h, m.momx as uint32_t);
-            mix(&mut h, m.momy as uint32_t);
-            mix(&mut h, m.momz as uint32_t);
-            mix(&mut h, m.type_0 as uint32_t);
-            mix(&mut h, m.health as uint32_t);
-            mix(&mut h, m.flags as uint32_t);
-            mix(&mut h, m.state.index() as uint32_t);
-            mix(&mut h, m.tics as uint32_t);
-            mix(&mut h, m.movedir as uint32_t);
-            mix(&mut h, m.movecount as uint32_t);
-            mix(&mut h, m.reactiontime as uint32_t);
+            mix(&mut h, m.x as u32);
+            mix(&mut h, m.y as u32);
+            mix(&mut h, m.z as u32);
+            mix(&mut h, m.angle);
+            mix(&mut h, m.momx as u32);
+            mix(&mut h, m.momy as u32);
+            mix(&mut h, m.momz as u32);
+            mix(&mut h, m.type_0);
+            mix(&mut h, m.health as u32);
+            mix(&mut h, m.flags as u32);
+            mix(&mut h, m.state.index() as u32);
+            mix(&mut h, m.tics as u32);
+            mix(&mut h, m.movedir as u32);
+            mix(&mut h, m.movecount as u32);
+            mix(&mut h, m.reactiontime as u32);
         }
     }
     for i in 0..MAXPLAYERS as usize {
@@ -50,25 +50,25 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> uint64_t {
             continue;
         }
         let p = &g.g_game.players[i];
-        mix(&mut h, p.playerstate as uint32_t);
-        mix(&mut h, p.health as uint32_t);
-        mix(&mut h, p.armorpoints as uint32_t);
-        mix(&mut h, p.armortype as uint32_t);
-        mix(&mut h, p.readyweapon as uint32_t);
-        mix(&mut h, p.pendingweapon as uint32_t);
-        mix(&mut h, p.killcount as uint32_t);
-        mix(&mut h, p.itemcount as uint32_t);
-        mix(&mut h, p.secretcount as uint32_t);
-        mix(&mut h, p.damagecount as uint32_t);
-        mix(&mut h, p.bonuscount as uint32_t);
+        mix(&mut h, p.playerstate);
+        mix(&mut h, p.health as u32);
+        mix(&mut h, p.armorpoints as u32);
+        mix(&mut h, p.armortype as u32);
+        mix(&mut h, p.readyweapon);
+        mix(&mut h, p.pendingweapon);
+        mix(&mut h, p.killcount as u32);
+        mix(&mut h, p.itemcount as u32);
+        mix(&mut h, p.secretcount as u32);
+        mix(&mut h, p.damagecount as u32);
+        mix(&mut h, p.bonuscount as u32);
         for j in 0..NUMAMMO as usize {
-            mix(&mut h, p.ammo[j] as uint32_t);
+            mix(&mut h, p.ammo[j] as u32);
         }
         for j in 0..NUMWEAPONS as usize {
             mix(&mut h, p.weaponowned[j] as u32);
         }
         for j in 0..NUMPOWERS as usize {
-            mix(&mut h, p.powers[j] as uint32_t);
+            mix(&mut h, p.powers[j] as u32);
         }
         for j in 0..NUMCARDS as usize {
             mix(&mut h, p.cards[j] as u32);
@@ -78,7 +78,7 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> uint64_t {
 }
 
 pub struct OracleStateState {
-    pub h: uint64_t,
+    pub h: u64,
 }
 impl OracleStateState {
     pub const fn new() -> Self {

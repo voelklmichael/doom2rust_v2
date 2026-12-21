@@ -167,7 +167,7 @@ pub fn HUlib_eraseSText(g: &mut GameState, s: &mut hu_stext_t, on: bool) {
         }
         HUlib_eraseTextLine(g, &mut s.l[i as usize]);
     }
-    s.laston = on as bool;
+    s.laston = on;
 }
 pub fn HUlib_initIText(it: &mut hu_itext_t, x: i32, y: i32, startchar: i32) {
     it.lm = 0;
@@ -205,5 +205,5 @@ pub fn HUlib_eraseIText(g: &mut GameState, it: &mut hu_itext_t, on: bool) {
         it.l.needsupdate = 4;
     }
     HUlib_eraseTextLine(g, &mut it.l);
-    it.laston = on as bool;
+    it.laston = on;
 }
