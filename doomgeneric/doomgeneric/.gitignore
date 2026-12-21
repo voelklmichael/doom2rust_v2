@@ -5,3 +5,6 @@ doomgeneric_headless.map
 build/
 doomgeneric.map
 compile_commands.json
+build_bot/
+doomgeneric_bot
+doomgeneric_bot.map
