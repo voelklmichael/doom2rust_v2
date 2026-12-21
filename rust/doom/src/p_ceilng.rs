@@ -3,7 +3,7 @@ use crate::types::*;
 use crate::src::p_floor::{T_MovePlane};
 use crate::src::p_spec::{P_FindHighestCeilingSurrounding, P_FindSectorFromLineTag};
 use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SetStasis};
-use crate::src::s_sound::{S_StartSound};
+use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, mut ceiling: *mut ceiling_t) {
@@ -22,8 +22,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, mut ceiling: *mut ceil
                 match (*ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {}
                     _ => {
-                        S_StartSound(g, 
-                            &raw mut (*(*ceiling).sector).soundorg as *mut ::core::ffi::c_void,
+                        S_StartSound(g, SoundOrigin::sector(g, (*ceiling).sector),
                             sfx_stnmov as ::core::ffi::c_int,
                         );
                     }
@@ -37,8 +36,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, mut ceiling: *mut ceil
                         current_block_7 = 10599921512955367680;
                     }
                     5 => {
-                        S_StartSound(g, 
-                            &raw mut (*(*ceiling).sector).soundorg as *mut ::core::ffi::c_void,
+                        S_StartSound(g, SoundOrigin::sector(g, (*ceiling).sector),
                             sfx_pstop as ::core::ffi::c_int,
                         );
                         current_block_7 = 17225282106077580266;
@@ -71,8 +69,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, mut ceiling: *mut ceil
                 match (*ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {}
                     _ => {
-                        S_StartSound(g, 
-                            &raw mut (*(*ceiling).sector).soundorg as *mut ::core::ffi::c_void,
+                        S_StartSound(g, SoundOrigin::sector(g, (*ceiling).sector),
                             sfx_stnmov as ::core::ffi::c_int,
                         );
                     }
@@ -82,8 +79,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, mut ceiling: *mut ceil
                 let mut current_block_19: u64;
                 match (*ceiling).type_0 as ::core::ffi::c_uint {
                     5 => {
-                        S_StartSound(g, 
-                            &raw mut (*(*ceiling).sector).soundorg as *mut ::core::ffi::c_void,
+                        S_StartSound(g, SoundOrigin::sector(g, (*ceiling).sector),
                             sfx_pstop as ::core::ffi::c_int,
                         );
                         current_block_19 = 6238849917041036143;

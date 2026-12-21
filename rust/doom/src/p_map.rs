@@ -13,7 +13,7 @@ use crate::src::p_sight::{P_CheckSight};
 use crate::src::p_spec::{P_CrossSpecialLine, P_ShootSpecialLine};
 use crate::src::p_switch::{P_UseSpecialLine};
 use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
-use crate::src::s_sound::{S_StartSound};
+use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn PIT_StompThing(g: &mut GameState, thing: MobjRef) -> boolean {
@@ -812,8 +812,7 @@ pub unsafe extern "C" fn PTR_UseTraverse(g: &mut GameState, mut in_0: *mut inter
     if (*(*in_0).d.line).special == 0 {
         P_LineOpening((*in_0).d.line);
         if openrange <= 0 as ::core::ffi::c_int {
-            S_StartSound(g.alias(), 
-                g.p_map.usething.ptr(&g.p_tick) as *mut ::core::ffi::c_void,
+            S_StartSound(g.alias(), SoundOrigin::mobj(g.p_map.usething.ptr(&g.p_tick)),
                 sfx_noway as ::core::ffi::c_int,
             );
             return false_0 as boolean;

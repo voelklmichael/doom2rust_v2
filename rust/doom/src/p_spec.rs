@@ -14,7 +14,7 @@ use crate::src::p_switch::{P_ChangeSwitchTexture};
 use crate::src::p_telept::{EV_Teleport};
 use crate::src::p_tick::{P_AddSpecial};
 use crate::src::r_data::{R_CheckTextureNumForName, R_FlatNumForName, R_TextureNumForName};
-use crate::src::s_sound::{S_StartSound};
+use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::w_wad::{W_CheckNumForName};
 use crate::src::z_zone::{Z_Malloc};
 use crate::types::{
@@ -813,9 +813,7 @@ pub unsafe extern "C" fn P_UpdateSpecials(g: &mut GameState) {
                     }
                     _ => {}
                 }
-                S_StartSound(g.alias(), 
-                    &raw mut (*(&raw mut g.p_switch.buttonlist as *mut button_t).offset(i as isize)).soundorg
-                        as *mut ::core::ffi::c_void,
+                S_StartSound(g.alias(), g.p_switch.buttonlist[i as usize].soundorg,
                     sfx_swtchn as ::core::ffi::c_int,
                 );
                 ::core::ptr::write_bytes(((&raw mut g.p_switch.buttonlist as *mut button_t).offset(i as isize) as *mut button_t

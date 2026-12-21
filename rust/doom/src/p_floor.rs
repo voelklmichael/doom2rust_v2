@@ -3,7 +3,7 @@ use crate::types::*;
 use crate::src::p_map::{P_ChangeSector};
 use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestCeilingSurrounding, P_FindLowestFloorSurrounding, P_FindNextHighestFloor, P_FindSectorFromLineTag, getSector, getSide, twoSided};
 use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial};
-use crate::src::s_sound::{S_StartSound};
+use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn T_MovePlane(g: &mut GameState, 
@@ -124,8 +124,7 @@ pub unsafe extern "C" fn T_MoveFloor(g: &mut GameState, mut floor: *mut floormov
         (*floor).direction,
     );
     if g.p_tick.leveltime & 7 as ::core::ffi::c_int == 0 {
-        S_StartSound(g, 
-            &raw mut (*(*floor).sector).soundorg as *mut ::core::ffi::c_void,
+        S_StartSound(g, SoundOrigin::sector(g, (*floor).sector),
             sfx_stnmov as ::core::ffi::c_int,
         );
     }
@@ -149,8 +148,7 @@ pub unsafe extern "C" fn T_MoveFloor(g: &mut GameState, mut floor: *mut floormov
             }
         }
         P_RemoveSpecial(g, floor as *const ::core::ffi::c_void);
-        S_StartSound(g, 
-            &raw mut (*(*floor).sector).soundorg as *mut ::core::ffi::c_void,
+        S_StartSound(g, SoundOrigin::sector(g, (*floor).sector),
             sfx_pstop as ::core::ffi::c_int,
         );
     }

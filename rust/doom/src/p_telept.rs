@@ -2,7 +2,7 @@ use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::p_map::{P_TeleportMove};
 use crate::src::p_mobj::{P_SpawnMobj};
-use crate::src::s_sound::{S_StartSound};
+use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn EV_Teleport(g: &mut GameState, 
@@ -63,8 +63,7 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
                                     (*thing).z + (*(*thing).player).viewheight;
                             }
                             fog = P_SpawnMobj(g, oldx, oldy, oldz, MT_TFOG);
-                            S_StartSound(g, 
-                                fog as *mut ::core::ffi::c_void,
+                            S_StartSound(g, SoundOrigin::mobj(fog),
                                 sfx_telept as ::core::ffi::c_int,
                             );
                             an = ((*m).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_uint;
@@ -74,8 +73,7 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
                                 (*thing).z,
                                 MT_TFOG,
                             );
-                            S_StartSound(g, 
-                                fog as *mut ::core::ffi::c_void,
+                            S_StartSound(g, SoundOrigin::mobj(fog),
                                 sfx_telept as ::core::ffi::c_int,
                             );
                             if !(*thing).player.is_null() {

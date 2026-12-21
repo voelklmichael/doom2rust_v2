@@ -8,7 +8,7 @@ use crate::src::p_lights::{EV_LightTurnOn};
 use crate::src::p_plats::{EV_DoPlat};
 use crate::src::p_spec::{EV_DoDonut};
 use crate::src::r_data::{R_TextureNumForName};
-use crate::src::s_sound::{S_StartSound};
+use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn P_InitSwitchList(g: &mut GameState) {
@@ -69,7 +69,7 @@ pub unsafe extern "C" fn P_StartButton(g: &mut GameState,
             g.p_switch.buttonlist[i as usize].where_0 = w;
             g.p_switch.buttonlist[i as usize].btexture = texture;
             g.p_switch.buttonlist[i as usize].btimer = time;
-            g.p_switch.buttonlist[i as usize].soundorg = &raw mut (*(*line).frontsector).soundorg;
+            g.p_switch.buttonlist[i as usize].soundorg = SoundOrigin::sector(g, (*line).frontsector);
             return;
         }
         i += 1;
@@ -102,8 +102,7 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState,
     i = 0 as ::core::ffi::c_int;
     while i < g.p_switch.numswitches * 2 as ::core::ffi::c_int {
         if g.p_switch.switchlist[i as usize] == texTop {
-            S_StartSound(g.alias(), 
-                (*(&raw mut g.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
+            S_StartSound(g.alias(), g.p_switch.buttonlist[0].soundorg,
                 sound,
             );
             (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
@@ -114,8 +113,7 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState,
             }
             return;
         } else if g.p_switch.switchlist[i as usize] == texMid {
-            S_StartSound(g.alias(), 
-                (*(&raw mut g.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
+            S_StartSound(g.alias(), g.p_switch.buttonlist[0].soundorg,
                 sound,
             );
             (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
@@ -126,8 +124,7 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState,
             }
             return;
         } else if g.p_switch.switchlist[i as usize] == texBot {
-            S_StartSound(g.alias(), 
-                (*(&raw mut g.p_switch.buttonlist as *mut button_t)).soundorg as *mut ::core::ffi::c_void,
+            S_StartSound(g.alias(), g.p_switch.buttonlist[0].soundorg,
                 sound,
             );
             (*g.p_setup.sides.offset((*line).sidenum[0 as ::core::ffi::c_int as usize] as isize))
@@ -804,7 +801,7 @@ impl PSwitchState {
     where_0: top,
     btexture: 0,
     btimer: 0,
-    soundorg: ::core::ptr::null::<degenmobj_t>() as *mut degenmobj_t,
+    soundorg: SoundOrigin::None,
 }; 16],
         }
     }

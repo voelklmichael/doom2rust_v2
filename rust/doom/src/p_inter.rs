@@ -7,7 +7,7 @@ use crate::src::m_random::{P_Random};
 use crate::src::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnMobj};
 use crate::src::p_pspr::{P_DropWeapon};
 use crate::src::r_main::{R_PointToAngle2};
-use crate::src::s_sound::{S_StartSound};
+use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn P_GiveAmmo(g: &mut GameState, 
@@ -121,7 +121,7 @@ pub unsafe extern "C" fn P_GiveWeapon(g: &mut GameState,
         if player
             == (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.consoleplayer as isize) as *mut player_t
         {
-            S_StartSound(g, NULL, sfx_wpnup as ::core::ffi::c_int);
+            S_StartSound(g, SoundOrigin::None, sfx_wpnup as ::core::ffi::c_int);
         }
         return false_0 as boolean;
     }
@@ -555,7 +555,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef
     (*player).bonuscount += BONUSADD;
     if player == (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.consoleplayer as isize) as *mut player_t
     {
-        S_StartSound(g, NULL, sound);
+        S_StartSound(g, SoundOrigin::None, sound);
     }
 }
 #[no_mangle]

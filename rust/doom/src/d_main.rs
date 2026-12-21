@@ -217,7 +217,7 @@ pub unsafe fn D_GrabMouseCallback(g: &mut GameState) -> boolean {
 pub unsafe fn doomgeneric_Tick(g: &mut GameState) {
     I_StartFrame();
     TryRunTics(g);
-    { let __a0 = g.g_game.players[g.g_game.consoleplayer as usize].mo.ptr(&g.p_tick); S_UpdateSounds(g, __a0); };
+    S_UpdateSounds(g, g.g_game.players[g.g_game.consoleplayer as usize].mo);
     if g.i_video.screenvisible != 0 {
         D_Display(g);
     }
