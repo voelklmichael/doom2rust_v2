@@ -11,7 +11,7 @@ use crate::src::p_maputl::{P_SetThingPosition};
 use crate::src::p_mobj::{P_MobjThinker, P_RemoveMobj};
 use crate::src::p_plats::{P_AddActivePlat, T_PlatRaise};
 use crate::src::p_tick::{P_AddThinker, P_NewMobj, P_AddSpecial, P_InitThinkers, P_SetStasis, Sched, Thinker};
-use crate::src::z_zone::{Z_Free, Z_Malloc};
+use crate::src::z_zone::{Z_Free};
 use crate::src::game::{GameState};
 pub fn P_TempSaveGameFile(g: &mut GameState) -> String {
     ::std::format!("{}temp.dsg", g.d_main.savegamedir)
