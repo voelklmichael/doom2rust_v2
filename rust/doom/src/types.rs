@@ -2276,7 +2276,7 @@ pub const MIN_RAM: ::core::ffi::c_int = 6 as ::core::ffi::c_int;
 pub const DOS_MEM_DUMP_SIZE: ::core::ffi::c_int = 10 as ::core::ffi::c_int;
 pub type __uint16_t = u16;
 pub type uint16_t = __uint16_t;
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct FB_ScreenInfo {
     pub xres: uint32_t,
@@ -2289,7 +2289,7 @@ pub struct FB_ScreenInfo {
     pub blue: FB_BitField,
     pub transp: FB_BitField,
 }
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct FB_BitField {
     pub offset: uint32_t,
