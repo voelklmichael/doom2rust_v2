@@ -19,6 +19,21 @@ fn buf_at<'a>(video: &'a mut Vec<u8>, bg: &'a mut Vec<u8>, z: &'a mut ZZoneState
     }
     z.block_bytes(p)
 }
+/// The buffer the V_Draw* functions write to.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Screen {
+    Video,
+    Background,
+    /// Legacy: a buffer addressed by pointer (zone memory), until its owners are converted.
+    Raw(usize),
+}
+fn dest_at<'a>(video: &'a mut Vec<u8>, bg: &'a mut Vec<u8>, z: &'a mut ZZoneState, s: Screen) -> Option<&'a mut [u8]> {
+    match s {
+        Screen::Video => Some(&mut video[..]),
+        Screen::Background => Some(&mut bg[..]),
+        Screen::Raw(p) => buf_at(video, bg, z, p),
+    }
+}
 fn byte_at(d: &[u8], i: usize) -> u8 {
     d.get(i).copied().unwrap_or(0)
 }
@@ -47,8 +62,8 @@ pub fn V_CopyRect(g: &mut GameState,
             rows.push((0..width as usize).map(|k| src.as_deref().map_or(0, |s| byte_at(s, o + k))).collect());
         }
     }
-    let dp = g.v_video.dest_screen as usize;
-    if let Some(dest) = buf_at(&mut g.i_video.video, &mut g.r_draw.background_buffer, &mut g.z_zone, dp) {
+    let dp = g.v_video.dest_screen;
+    if let Some(dest) = dest_at(&mut g.i_video.video, &mut g.r_draw.background_buffer, &mut g.z_zone, dp) {
         for (r, row) in rows.iter().enumerate() {
             let o = ((desty + r as ::core::ffi::c_int) * SCREENWIDTH + destx) as usize;
             for (k, &b) in row.iter().enumerate() {
@@ -94,8 +109,8 @@ fn draw_patch<P: PatchArg>(g: &mut GameState, mut x: ::core::ffi::c_int, mut y: 
         I_Error(g, &::std::format!("Bad V_DrawPatch x={} y={} patch.width={} patch.height={} topoffset={} leftoffset={}", x, y, w, h, to, lo));
     }
     let data = &g.w_wad.lumps[lump].data;
-    let dp = g.v_video.dest_screen as usize;
-    let dest = match buf_at(&mut g.i_video.video, &mut g.r_draw.background_buffer, &mut g.z_zone, dp) {
+    let dp = g.v_video.dest_screen;
+    let dest = match dest_at(&mut g.i_video.video, &mut g.r_draw.background_buffer, &mut g.z_zone, dp) {
         Some(d) => d,
         None => return,
     };
@@ -134,8 +149,8 @@ pub fn V_DrawBlock(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_i
     }
     let n = (width * height).max(0) as usize;
     let block: Vec<u8> = (0..n).map(|i| byte_at(src, i)).collect();
-    let dp = g.v_video.dest_screen as usize;
-    if let Some(dest) = buf_at(&mut g.i_video.video, &mut g.r_draw.background_buffer, &mut g.z_zone, dp) {
+    let dp = g.v_video.dest_screen;
+    if let Some(dest) = dest_at(&mut g.i_video.video, &mut g.r_draw.background_buffer, &mut g.z_zone, dp) {
         for r in 0..height {
             for k in 0..width {
                 if let Some(px) = dest.get_mut(((y + r) * SCREENWIDTH + x + k) as usize) {
@@ -177,10 +192,13 @@ pub fn V_DrawBox(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::ffi::c_int
 pub fn V_Init() {}
 /// Selects the buffer (by address: the video buffer, the border background or a zone block) the V_Draw* functions write to.
 pub fn V_UseBuffer(g: &mut GameState, buffer: *mut byte) {
-    g.v_video.dest_screen = buffer;
+    g.v_video.dest_screen = Screen::Raw(buffer as usize);
+}
+pub fn V_UseScreen(g: &mut GameState, screen: Screen) {
+    g.v_video.dest_screen = screen;
 }
 pub fn V_RestoreBuffer(g: &mut GameState) {
-    g.v_video.dest_screen = g.i_video.I_VideoBuffer;
+    g.v_video.dest_screen = Screen::Video;
 }
 fn WritePCXfile(filename: &str, data: &[u8], width: i32, height: i32, palette: &[u8]) {
     let mut out = vec![0u8; 128];
@@ -341,10 +359,10 @@ pub fn V_DrawMouseSpeedBox(g: &mut GameState, mut speed: ::core::ffi::c_int) {
 
 
 pub struct VVideoState {
-    pub dest_screen: *mut byte,
+    pub dest_screen: Screen,
 }
 impl VVideoState {
     pub const fn new() -> Self {
-        Self { dest_screen: ::core::ptr::null::<byte>() as *mut byte }
+        Self { dest_screen: Screen::Video }
     }
 }

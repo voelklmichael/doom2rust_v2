@@ -1,7 +1,7 @@
 #[allow(unused_imports)]
 use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
 use crate::src::i_system::{I_Error};
-use crate::src::v_video::{V_DrawPatch, V_MarkRect, V_RestoreBuffer, V_UseBuffer};
+use crate::src::v_video::{V_DrawPatch, V_MarkRect, V_RestoreBuffer, V_UseScreen, Screen};
 use crate::src::w_wad::{W_CacheLumpName, W_LumpData, W_GetNumForName};
 use crate::types::{
     FRACBITS,
@@ -264,8 +264,7 @@ pub fn R_FillBackScreen(g: &mut GameState) {
         }
         dest += rem;
     }
-    let bgp = g.r_draw.background_buffer.as_mut_ptr();
-    V_UseBuffer(g, bgp);
+    V_UseScreen(g, Screen::Background);
     let mut patch = W_Patch(g, "brdr_t");
     let mut x = 0;
     while x < g.r_draw.scaledviewwidth {
