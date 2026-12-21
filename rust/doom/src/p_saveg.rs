@@ -878,13 +878,13 @@ pub unsafe extern "C" fn P_ArchiveSpecials(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn P_UnArchiveSpecials(g: &mut GameState) {
     let mut tclass: byte = 0;
-    let mut ceiling: *mut ceiling_t = ::core::ptr::null_mut::<ceiling_t>();
-    let mut door: *mut vldoor_t = ::core::ptr::null_mut::<vldoor_t>();
-    let mut floor: *mut floormove_t = ::core::ptr::null_mut::<floormove_t>();
-    let mut plat: *mut plat_t = ::core::ptr::null_mut::<plat_t>();
-    let mut flash: *mut lightflash_t = ::core::ptr::null_mut::<lightflash_t>();
-    let mut strobe: *mut strobe_t = ::core::ptr::null_mut::<strobe_t>();
-    let mut glow: *mut glow_t = ::core::ptr::null_mut::<glow_t>();
+    let mut ceiling: SpecialRef = SpecialRef::NONE;
+    let mut door: SpecialRef = SpecialRef::NONE;
+    let mut floor: SpecialRef = SpecialRef::NONE;
+    let mut plat: SpecialRef = SpecialRef::NONE;
+    let mut flash: SpecialRef = SpecialRef::NONE;
+    let mut strobe: SpecialRef = SpecialRef::NONE;
+    let mut glow: SpecialRef = SpecialRef::NONE;
     loop {
         tclass = saveg_read8(g);
         match tclass as ::core::ffi::c_int {
@@ -893,10 +893,10 @@ pub unsafe extern "C" fn P_UnArchiveSpecials(g: &mut GameState) {
                 saveg_read_pad(g);
                 let running = saveg_read_special_hdr(g);
                 ceiling = P_AddSpecial::<ceiling_t>(g, PU_LEVEL as ::core::ffi::c_int);
-                saveg_read_ceiling_t(g, ceiling);
-                ((*ceiling).sector).get_mut(&mut g.p_setup).specialdata = g.p_tick.special_ref(ceiling as *const ::core::ffi::c_void);
+                { let mut __t: ceiling_t = ::core::mem::zeroed(); saveg_read_ceiling_t(g, &mut __t); *g.p_tick.ceiling_mut(ceiling) = __t; }
+                (g.p_tick.ceiling(ceiling).sector).get_mut(&mut g.p_setup).specialdata = ceiling;
                 if !running {
-                    P_SetStasis(g, ceiling as *const ::core::ffi::c_void, true);
+                    P_SetStasis(g, ceiling, true);
                 }
                 P_AddActiveCeiling(g, ceiling);
             }
@@ -904,24 +904,24 @@ pub unsafe extern "C" fn P_UnArchiveSpecials(g: &mut GameState) {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
                 door = P_AddSpecial::<vldoor_t>(g, PU_LEVEL as ::core::ffi::c_int);
-                saveg_read_vldoor_t(g, door);
-                ((*door).sector).get_mut(&mut g.p_setup).specialdata = g.p_tick.special_ref(door as *const ::core::ffi::c_void);
+                { let mut __t: vldoor_t = ::core::mem::zeroed(); saveg_read_vldoor_t(g, &mut __t); *g.p_tick.door_mut(door) = __t; }
+                (g.p_tick.door(door).sector).get_mut(&mut g.p_setup).specialdata = door;
             }
             2 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
                 floor = P_AddSpecial::<floormove_t>(g, PU_LEVEL as ::core::ffi::c_int);
-                saveg_read_floormove_t(g, floor);
-                ((*floor).sector).get_mut(&mut g.p_setup).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
+                { let mut __t: floormove_t = ::core::mem::zeroed(); saveg_read_floormove_t(g, &mut __t); *g.p_tick.floor_mut(floor) = __t; }
+                (g.p_tick.floor(floor).sector).get_mut(&mut g.p_setup).specialdata = floor;
             }
             3 => {
                 saveg_read_pad(g);
                 let running = saveg_read_special_hdr(g);
                 plat = P_AddSpecial::<plat_t>(g, PU_LEVEL as ::core::ffi::c_int);
-                saveg_read_plat_t(g, plat);
-                ((*plat).sector).get_mut(&mut g.p_setup).specialdata = g.p_tick.special_ref(plat as *const ::core::ffi::c_void);
+                { let mut __t: plat_t = ::core::mem::zeroed(); saveg_read_plat_t(g, &mut __t); *g.p_tick.plat_mut(plat) = __t; }
+                (g.p_tick.plat(plat).sector).get_mut(&mut g.p_setup).specialdata = plat;
                 if !running {
-                    P_SetStasis(g, plat as *const ::core::ffi::c_void, true);
+                    P_SetStasis(g, plat, true);
                 }
                 P_AddActivePlat(g, plat);
             }
@@ -929,19 +929,19 @@ pub unsafe extern "C" fn P_UnArchiveSpecials(g: &mut GameState) {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
                 flash = P_AddSpecial::<lightflash_t>(g, PU_LEVEL as ::core::ffi::c_int);
-                saveg_read_lightflash_t(g, flash);
+                { let mut __t: lightflash_t = ::core::mem::zeroed(); saveg_read_lightflash_t(g, &mut __t); *g.p_tick.flash_mut(flash) = __t; }
             }
             5 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
                 strobe = P_AddSpecial::<strobe_t>(g, PU_LEVEL as ::core::ffi::c_int);
-                saveg_read_strobe_t(g, strobe);
+                { let mut __t: strobe_t = ::core::mem::zeroed(); saveg_read_strobe_t(g, &mut __t); *g.p_tick.strobe_mut(strobe) = __t; }
             }
             6 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
                 glow = P_AddSpecial::<glow_t>(g, PU_LEVEL as ::core::ffi::c_int);
-                saveg_read_glow_t(g, glow);
+                { let mut __t: glow_t = ::core::mem::zeroed(); saveg_read_glow_t(g, &mut __t); *g.p_tick.glow_mut(glow) = __t; }
             }
             _ => {
                 I_Error(g, &::std::format!("P_UnarchiveSpecials:Unknown tclass {} in savegame", tclass as ::core::ffi::c_int));

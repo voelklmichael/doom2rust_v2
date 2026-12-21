@@ -845,7 +845,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
     let mut secnum: ::core::ffi::c_int = 0;
     let mut rtn: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
-    let mut floor: *mut floormove_t = ::core::ptr::null_mut::<floormove_t>();
+    let mut floor: SpecialRef = SpecialRef::NONE;
     let mut s3_floorheight: fixed_t = 0;
     let mut s3_floorpic: ::core::ffi::c_short = 0;
     secnum = -(1 as ::core::ffi::c_int);
@@ -879,23 +879,23 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
                         s3_floorpic = s3.get(&g.p_setup).floorpic;
                     }
                     floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-                    s2.get_mut(&mut g.p_setup).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
-                    (*floor).type_0 = donutRaise;
-                    (*floor).crush = false_0 as boolean;
-                    (*floor).direction = 1 as ::core::ffi::c_int;
-                    (*floor).sector = s2;
-                    (*floor).speed = (FLOORSPEED / 2 as ::core::ffi::c_int) as fixed_t;
-                    (*floor).texture = s3_floorpic;
-                    (*floor).newspecial = 0 as ::core::ffi::c_int;
-                    (*floor).floordestheight = s3_floorheight;
+                    s2.get_mut(&mut g.p_setup).specialdata = floor;
+                    g.p_tick.floor_mut(floor).type_0 = donutRaise;
+                    g.p_tick.floor_mut(floor).crush = false_0 as boolean;
+                    g.p_tick.floor_mut(floor).direction = 1 as ::core::ffi::c_int;
+                    g.p_tick.floor_mut(floor).sector = s2;
+                    g.p_tick.floor_mut(floor).speed = (FLOORSPEED / 2 as ::core::ffi::c_int) as fixed_t;
+                    g.p_tick.floor_mut(floor).texture = s3_floorpic;
+                    g.p_tick.floor_mut(floor).newspecial = 0 as ::core::ffi::c_int;
+                    g.p_tick.floor_mut(floor).floordestheight = s3_floorheight;
                     floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
-                    s1.get_mut(&mut g.p_setup).specialdata = g.p_tick.special_ref(floor as *const ::core::ffi::c_void);
-                    (*floor).type_0 = lowerFloor;
-                    (*floor).crush = false_0 as boolean;
-                    (*floor).direction = -(1 as ::core::ffi::c_int);
-                    (*floor).sector = s1;
-                    (*floor).speed = (FLOORSPEED / 2 as ::core::ffi::c_int) as fixed_t;
-                    (*floor).floordestheight = s3_floorheight;
+                    s1.get_mut(&mut g.p_setup).specialdata = floor;
+                    g.p_tick.floor_mut(floor).type_0 = lowerFloor;
+                    g.p_tick.floor_mut(floor).crush = false_0 as boolean;
+                    g.p_tick.floor_mut(floor).direction = -(1 as ::core::ffi::c_int);
+                    g.p_tick.floor_mut(floor).sector = s1;
+                    g.p_tick.floor_mut(floor).speed = (FLOORSPEED / 2 as ::core::ffi::c_int) as fixed_t;
+                    g.p_tick.floor_mut(floor).floordestheight = s3_floorheight;
                     break;
                 }
             }
