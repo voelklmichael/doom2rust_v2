@@ -751,7 +751,7 @@ pub fn ST_Init(g: &mut GameState) {
 pub fn st_stuff_static_init(g: &mut GameState) {
     g.st_stuff.cheat_clev = cheatseq_t {
         sequence: *b"idclev\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 7]>() as usize).wrapping_sub(1_usize),
+        sequence_len: ::core::mem::size_of::<[i8; 7]>().wrapping_sub(1_usize),
         parameter_chars: 2,
         chars_read: 0_usize,
         param_chars_read: 0,
@@ -759,7 +759,7 @@ pub fn st_stuff_static_init(g: &mut GameState) {
     };
     g.st_stuff.cheat_mypos = cheatseq_t {
         sequence: *b"idmypos\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 8]>() as usize).wrapping_sub(1_usize),
+        sequence_len: ::core::mem::size_of::<[i8; 8]>().wrapping_sub(1_usize),
         parameter_chars: 0,
         chars_read: 0_usize,
         param_chars_read: 0,
@@ -767,7 +767,7 @@ pub fn st_stuff_static_init(g: &mut GameState) {
     };
     g.st_stuff.cheat_choppers = cheatseq_t {
         sequence: *b"idchoppers\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 11]>() as usize).wrapping_sub(1_usize),
+        sequence_len: ::core::mem::size_of::<[i8; 11]>().wrapping_sub(1_usize),
         parameter_chars: 0,
         chars_read: 0_usize,
         param_chars_read: 0,
@@ -776,7 +776,7 @@ pub fn st_stuff_static_init(g: &mut GameState) {
     g.st_stuff.cheat_powerup = [
         cheatseq_t {
             sequence: *b"idbeholdv\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: (::core::mem::size_of::<[i8; 10]>() as usize).wrapping_sub(1_usize),
+            sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
             chars_read: 0_usize,
             param_chars_read: 0,
@@ -784,7 +784,7 @@ pub fn st_stuff_static_init(g: &mut GameState) {
         },
         cheatseq_t {
             sequence: *b"idbeholds\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: (::core::mem::size_of::<[i8; 10]>() as usize).wrapping_sub(1_usize),
+            sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
             chars_read: 0_usize,
             param_chars_read: 0,
@@ -792,7 +792,7 @@ pub fn st_stuff_static_init(g: &mut GameState) {
         },
         cheatseq_t {
             sequence: *b"idbeholdi\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: (::core::mem::size_of::<[i8; 10]>() as usize).wrapping_sub(1_usize),
+            sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
             chars_read: 0_usize,
             param_chars_read: 0,
@@ -800,7 +800,7 @@ pub fn st_stuff_static_init(g: &mut GameState) {
         },
         cheatseq_t {
             sequence: *b"idbeholdr\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: (::core::mem::size_of::<[i8; 10]>() as usize).wrapping_sub(1_usize),
+            sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
             chars_read: 0_usize,
             param_chars_read: 0,
@@ -808,7 +808,7 @@ pub fn st_stuff_static_init(g: &mut GameState) {
         },
         cheatseq_t {
             sequence: *b"idbeholda\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: (::core::mem::size_of::<[i8; 10]>() as usize).wrapping_sub(1_usize),
+            sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
             chars_read: 0_usize,
             param_chars_read: 0,
@@ -816,7 +816,7 @@ pub fn st_stuff_static_init(g: &mut GameState) {
         },
         cheatseq_t {
             sequence: *b"idbeholdl\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: (::core::mem::size_of::<[i8; 10]>() as usize).wrapping_sub(1_usize),
+            sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
             chars_read: 0_usize,
             param_chars_read: 0,
@@ -824,7 +824,7 @@ pub fn st_stuff_static_init(g: &mut GameState) {
         },
         cheatseq_t {
             sequence: *b"idbehold\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: (::core::mem::size_of::<[i8; 9]>() as usize).wrapping_sub(1_usize),
+            sequence_len: ::core::mem::size_of::<[i8; 9]>().wrapping_sub(1_usize),
             parameter_chars: 0,
             chars_read: 0_usize,
             param_chars_read: 0,
@@ -833,7 +833,7 @@ pub fn st_stuff_static_init(g: &mut GameState) {
     ];
     g.st_stuff.cheat_commercial_noclip = cheatseq_t {
         sequence: *b"idclip\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 7]>() as usize).wrapping_sub(1_usize),
+        sequence_len: ::core::mem::size_of::<[i8; 7]>().wrapping_sub(1_usize),
         parameter_chars: 0,
         chars_read: 0_usize,
         param_chars_read: 0,
@@ -841,7 +841,7 @@ pub fn st_stuff_static_init(g: &mut GameState) {
     };
     g.st_stuff.cheat_noclip = cheatseq_t {
         sequence: *b"idspispopd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 11]>() as usize).wrapping_sub(1_usize),
+        sequence_len: ::core::mem::size_of::<[i8; 11]>().wrapping_sub(1_usize),
         parameter_chars: 0,
         chars_read: 0_usize,
         param_chars_read: 0,
@@ -849,7 +849,7 @@ pub fn st_stuff_static_init(g: &mut GameState) {
     };
     g.st_stuff.cheat_mus = cheatseq_t {
         sequence: *b"idmus\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 6]>() as usize).wrapping_sub(1_usize),
+        sequence_len: ::core::mem::size_of::<[i8; 6]>().wrapping_sub(1_usize),
         parameter_chars: 2,
         chars_read: 0_usize,
         param_chars_read: 0,
@@ -857,7 +857,7 @@ pub fn st_stuff_static_init(g: &mut GameState) {
     };
     g.st_stuff.cheat_ammo = cheatseq_t {
         sequence: *b"idkfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 6]>() as usize).wrapping_sub(1_usize),
+        sequence_len: ::core::mem::size_of::<[i8; 6]>().wrapping_sub(1_usize),
         parameter_chars: 0,
         chars_read: 0_usize,
         param_chars_read: 0,
@@ -865,7 +865,7 @@ pub fn st_stuff_static_init(g: &mut GameState) {
     };
     g.st_stuff.cheat_ammonokey = cheatseq_t {
         sequence: *b"idfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 5]>() as usize).wrapping_sub(1_usize),
+        sequence_len: ::core::mem::size_of::<[i8; 5]>().wrapping_sub(1_usize),
         parameter_chars: 0,
         chars_read: 0_usize,
         param_chars_read: 0,
@@ -873,7 +873,7 @@ pub fn st_stuff_static_init(g: &mut GameState) {
     };
     g.st_stuff.cheat_god = cheatseq_t {
         sequence: *b"iddqd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 6]>() as usize).wrapping_sub(1_usize),
+        sequence_len: ::core::mem::size_of::<[i8; 6]>().wrapping_sub(1_usize),
         parameter_chars: 0,
         chars_read: 0_usize,
         param_chars_read: 0,

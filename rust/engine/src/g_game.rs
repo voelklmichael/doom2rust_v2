@@ -73,7 +73,7 @@ fn G_NextWeapon(g: &mut GameState, direction: i32) -> i32 {
         };
     i = 0;
     while (i as usize)
-        < (::core::mem::size_of::<[C2RustUnnamed_8f3a1846; 9]>() as usize)
+        < ::core::mem::size_of::<[C2RustUnnamed_8f3a1846; 9]>()
             .wrapping_div(::core::mem::size_of::<C2RustUnnamed_8f3a1846>())
     {
         if g.g_game.weapon_order_table[i as usize].weapon == weapon {
@@ -86,11 +86,11 @@ fn G_NextWeapon(g: &mut GameState, direction: i32) -> i32 {
         i += direction;
         i = (i as usize)
             .wrapping_add(
-                (::core::mem::size_of::<[C2RustUnnamed_8f3a1846; 9]>() as usize)
+                ::core::mem::size_of::<[C2RustUnnamed_8f3a1846; 9]>()
                     .wrapping_div(::core::mem::size_of::<C2RustUnnamed_8f3a1846>()),
             )
             .wrapping_rem(
-                (::core::mem::size_of::<[C2RustUnnamed_8f3a1846; 9]>() as usize)
+                ::core::mem::size_of::<[C2RustUnnamed_8f3a1846; 9]>()
                     .wrapping_div(::core::mem::size_of::<C2RustUnnamed_8f3a1846>()),
             ) as i32;
         if !(i != start_i && !WeaponSelectable(g, g.g_game.weapon_order_table[i as usize].weapon)) {
