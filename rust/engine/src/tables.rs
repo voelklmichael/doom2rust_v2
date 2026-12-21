@@ -1,7 +1,5 @@
 //! Sine/tangent/arctangent lookup tables (C: tables.c).
 use crate::game::GameState;
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::*;
 pub fn SlopeDiv(num: u32, den: u32) -> i32 {
     let ans: u32;

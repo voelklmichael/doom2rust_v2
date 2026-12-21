@@ -3,7 +3,6 @@ use crate::game::GameState;
 use crate::i_system::I_Error;
 use crate::i_video::I_GetPaletteIndex;
 use crate::m_misc::M_FileExists;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::r_data::{rd_i16, rd_i32};
 use crate::types::*;

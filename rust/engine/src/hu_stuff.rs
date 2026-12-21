@@ -5,7 +5,6 @@ use crate::hu_lib::{
     HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText,
     HUlib_resetIText,
 };
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::*;
 use crate::w_wad::{patch_height, PatchH, W_Patch};

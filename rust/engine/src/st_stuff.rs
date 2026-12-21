@@ -2,7 +2,6 @@
 use crate::g_game::G_DeferedInitNew;
 use crate::i_video::I_SetPaletteBytes;
 use crate::m_cheat::{cht_CheckCheat, cht_GetParam};
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::*;
 use crate::w_wad::{PatchH, W_Patch};

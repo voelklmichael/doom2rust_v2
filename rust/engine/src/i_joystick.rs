@@ -1,6 +1,4 @@
 //! Joystick stub (C: i_joystick.c).
-#[allow(unused_imports)]
-use crate::prelude::*;
 
 pub fn I_InitJoystick() {}
 

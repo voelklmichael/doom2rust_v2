@@ -1,6 +1,5 @@
 //! Intermission/statistics screen between levels (C: wi_stuff.c).
 use crate::g_game::G_WorldDone;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::w_wad::{patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch};
 

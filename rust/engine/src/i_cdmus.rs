@@ -1,6 +1,4 @@
 //! CD music stub (C: i_cdmus.c).
-#[allow(unused_imports)]
-use crate::prelude::*;
 
 pub struct ICdmusState {
     pub cd_Error: i32,

@@ -6,8 +6,6 @@ use crate::p_spec::{
     P_FindLowestFloorSurrounding, P_FindNextHighestFloor, P_FindSectorFromLineTag,
 };
 use crate::p_tick::{P_AddSpecial, P_RemoveSpecial};
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::SectorRef;
 use crate::types::SideRef;

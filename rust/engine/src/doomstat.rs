@@ -1,6 +1,4 @@
 //! Global game state variables (game mode, skill, flags) (C: doomstat.c).
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::*;
 
 pub struct DoomstatState {

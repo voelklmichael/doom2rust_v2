@@ -3,8 +3,6 @@ use crate::game::GameState;
 use crate::p_floor::T_MovePlane;
 use crate::p_spec::{P_FindLowestCeilingSurrounding, P_FindSectorFromLineTag};
 use crate::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SpecialKind, Sched, SpecialKind};
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::SectorRef;
 use crate::types::SpecialRef;

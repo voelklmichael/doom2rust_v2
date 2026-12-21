@@ -1,6 +1,5 @@
 //! Heads-up display widget library: text lines and input lines (C: hu_lib.c).
 use crate::game::GameState;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::r_draw::R_VideoErase;
 use crate::types::*;

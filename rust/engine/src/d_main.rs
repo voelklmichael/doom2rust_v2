@@ -22,7 +22,6 @@ use crate::i_video::{
     I_SetWindowTitle, I_StartFrame, I_UpdateNoBlit,
 };
 use crate::m_menu::{M_Drawer, M_Init, M_Responder};
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::*;
 use crate::w_wad::W_Patch;

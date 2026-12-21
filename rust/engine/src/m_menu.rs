@@ -4,7 +4,6 @@ use crate::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot};
 use crate::i_system::{I_Error, I_Quit};
 use crate::i_timer::{I_GetTime, I_WaitVBL};
 use crate::i_video::I_SetPaletteBytes;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::*;
 use crate::w_wad::{patch_height, patch_width, W_Patch};

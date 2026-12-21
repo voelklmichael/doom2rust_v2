@@ -1,7 +1,6 @@
 //! Texture, flat and sprite data loading and lookup (C: r_data.c).
 use crate::game::GameState;
 use crate::i_system::{I_ConsoleStdout, I_Error};
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::r_draw::Src;
 use crate::types::*;

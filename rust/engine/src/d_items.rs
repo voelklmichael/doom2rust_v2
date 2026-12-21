@@ -1,6 +1,4 @@
 //! Weapon info table: ammo type and state indices per weapon (C: d_items.c).
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::*;
 
 pub struct DItemsState {

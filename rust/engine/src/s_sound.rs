@@ -6,7 +6,6 @@ use crate::i_sound::{
 };
 use crate::i_system::{I_AtExit, I_Error};
 use crate::m_fixed::FixedMul;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::SectorRef;
 use crate::types::*;

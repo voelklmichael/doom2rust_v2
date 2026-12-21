@@ -1,6 +1,5 @@
 //! Pure-Rust replacements for the libc string functions (C locale semantics).
 //! Temporary: these disappear as C-string consumers are converted to &str/String.
-#[allow(unused_imports)]
 use crate::prelude::*;
 
 pub fn toupper(c: i32) -> i32 {

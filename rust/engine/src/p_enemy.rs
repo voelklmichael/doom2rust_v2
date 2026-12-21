@@ -16,8 +16,6 @@ use crate::p_mobj::{
     P_RemoveMobj, P_SetMobjState, P_SpawnMissile, P_SpawnMobj, P_SpawnPuff, P_SubstNullMobj,
 };
 use crate::p_pspr::A_ReFire;
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::LineRef;
 use crate::types::MobjRef;
 use crate::types::SectorRef;

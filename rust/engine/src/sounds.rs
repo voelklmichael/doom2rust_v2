@@ -1,7 +1,5 @@
 //! Sound effect and music info tables (C: sounds.c).
 use crate::game::GameState;
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::*;
 pub fn sounds_static_init(g: &mut GameState) {
     g.sounds.S_sfx = [

@@ -1,8 +1,6 @@
 //! Status bar widget library: numbers, icons, percents (C: st_lib.c).
 use crate::game::GameState;
 use crate::i_system::I_Error;
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::*;
 use crate::v_video::{Screen, V_CopyRect, V_DrawPatch};
 use crate::w_wad::{patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch};

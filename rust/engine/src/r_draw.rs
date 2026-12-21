@@ -1,7 +1,6 @@
 //! Low-level column and span drawing routines (C: r_draw.c).
 use crate::game::GameState;
 use crate::i_system::I_Error;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::{
     byte, commercial, fixed_t, FRACBITS, FUZZOFF, FUZZTABLE, SBARHEIGHT, SCREENHEIGHT, SCREENWIDTH,

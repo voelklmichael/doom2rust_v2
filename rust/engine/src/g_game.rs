@@ -20,7 +20,6 @@ use crate::p_saveg::{
 };
 use crate::p_setup::P_SetupLevel;
 use crate::p_tick::P_Ticker;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::r_data::{R_FlatNumForName, R_TextureNumForName};
 use crate::r_draw::R_FillBackScreen;

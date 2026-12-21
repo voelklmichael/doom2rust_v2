@@ -1,6 +1,4 @@
 //! IWAD discovery and game mission/mode detection (C: d_iwad.c).
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::*;
 
 struct IwadInfo {

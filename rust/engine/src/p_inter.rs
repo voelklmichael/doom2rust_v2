@@ -6,8 +6,6 @@ use crate::m_fixed::FixedMul;
 use crate::m_random::P_Random;
 use crate::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnMobj};
 use crate::p_pspr::P_DropWeapon;
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::r_main::R_PointToAngle2;
 use crate::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::MobjRef;

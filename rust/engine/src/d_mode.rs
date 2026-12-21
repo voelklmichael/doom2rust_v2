@@ -1,6 +1,4 @@
 //! Game mode/mission/language helpers (C: d_mode.c).
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::*;
 pub fn D_GameMissionString(mission: GameMission_t) -> &'static str {
     match mission {

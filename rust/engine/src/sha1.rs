@@ -1,6 +1,4 @@
 //! SHA-1 (only used for the network handshake wad checksum).
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::types::*;
 pub fn SHA1_Init() -> sha1_context_t {
     sha1_context_s {

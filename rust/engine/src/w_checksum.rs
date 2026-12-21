@@ -1,7 +1,5 @@
 //! SHA-1 checksum of loaded WAD files (C: w_checksum.c).
 use crate::game::GameState;
-#[allow(unused_imports)]
-use crate::prelude::*;
 use crate::sha1::{SHA1_Final, SHA1_Init, SHA1_UpdateInt32, SHA1_UpdateString};
 use crate::types::*;
 fn ChecksumAddLump(sha1_context: &mut sha1_context_t, lump: &crate::w_wad::Lump) {

@@ -1,6 +1,5 @@
 //! Finale and cast-call screens after episodes/levels (C: f_finale.c).
 use crate::game::GameState;
-#[allow(unused_imports)]
 use crate::prelude::*;
 use crate::r_data::rd_i32;
 use crate::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSoundNoOrigin};
