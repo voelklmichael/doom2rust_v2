@@ -1,3 +1,4 @@
+use crate::src::p_setup::PSetupState;
 use crate::src::d_loop::{NetUpdate};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
@@ -82,7 +83,7 @@ pub unsafe fn R_PointOnSide(
     }
     return 1 as ::core::ffi::c_int;
 }
-pub unsafe fn R_PointOnSegSide(g: &mut GameState,
+pub unsafe fn R_PointOnSegSide(ps: &PSetupState,
     mut x: fixed_t,
     mut y: fixed_t,
     mut line: *mut seg_t,
@@ -95,10 +96,10 @@ pub unsafe fn R_PointOnSegSide(g: &mut GameState,
     let mut dy: fixed_t = 0;
     let mut left: fixed_t = 0;
     let mut right: fixed_t = 0;
-    lx = (*(*line).v1.ptr(&g.p_setup)).x;
-    ly = (*(*line).v1.ptr(&g.p_setup)).y;
-    ldx = (*(*line).v2.ptr(&g.p_setup)).x - lx;
-    ldy = (*(*line).v2.ptr(&g.p_setup)).y - ly;
+    lx = (*(*line).v1.ptr(&(*ps))).x;
+    ly = (*(*line).v1.ptr(&(*ps))).y;
+    ldx = (*(*line).v2.ptr(&(*ps))).x - lx;
+    ldy = (*(*line).v2.ptr(&(*ps))).y - ly;
     if ldx == 0 {
         if x <= lx {
             return (ldy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
@@ -374,7 +375,7 @@ pub unsafe fn R_ExecuteSetViewSize(g: &mut GameState) {
         g.r_main.transcolfunc = Some(R_DrawTranslatedColumnLow as fn(&mut GameState));
         g.r_main.spanfunc = Some(R_DrawSpanLow as fn(&mut GameState));
     }
-    R_InitBuffer(g.alias(), g.r_draw.scaledviewwidth, g.r_draw.viewheight);
+    { let __a0 = g.r_draw.scaledviewwidth; let __a1 = g.r_draw.viewheight; R_InitBuffer(g, __a0, __a1); };
     R_InitTextureMapping(g);
     g.r_things.pspritescale = (FRACUNIT * g.r_draw.viewwidth / SCREENWIDTH) as fixed_t;
     g.r_things.pspriteiscale = (FRACUNIT * SCREENWIDTH / g.r_draw.viewwidth) as fixed_t;
@@ -428,7 +429,7 @@ pub unsafe fn R_Init(g: &mut GameState) {
     ::std::print!(".");
     R_InitTables();
     ::std::print!(".");
-    R_SetViewSize(g.alias(), g.m_menu.screenblocks, g.m_menu.detailLevel);
+    { let __a0 = g.m_menu.screenblocks; let __a1 = g.m_menu.detailLevel; R_SetViewSize(g, __a0, __a1); };
     R_InitPlanes();
     ::std::print!(".");
     R_InitLightTables(g);
@@ -487,7 +488,7 @@ pub unsafe fn R_RenderPlayerView(g: &mut GameState, mut player: *mut player_t) {
     R_ClearPlanes(g);
     R_ClearSprites(g);
     NetUpdate(g);
-    R_RenderBSPNode(g.alias(), g.p_setup.numnodes - 1 as ::core::ffi::c_int);
+    { let __a0 = g.p_setup.numnodes - 1 as ::core::ffi::c_int; R_RenderBSPNode(g, __a0); };
     NetUpdate(g);
     R_DrawPlanes(g);
     NetUpdate(g);

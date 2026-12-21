@@ -99,7 +99,7 @@ unsafe fn G_NextWeapon(g: &mut GameState, mut direction: ::core::ffi::c_int) -> 
                 (::core::mem::size_of::<[C2RustUnnamed_8f3a1846; 9]>() as usize)
                     .wrapping_div(::core::mem::size_of::<C2RustUnnamed_8f3a1846>() as usize),
             ) as ::core::ffi::c_int;
-        if !(i != start_i && WeaponSelectable(g.alias(), g.g_game.weapon_order_table[i as usize].weapon) == 0) {
+        if !(i != start_i && WeaponSelectable(g, { g.g_game.weapon_order_table[i as usize].weapon }) == 0) {
             break;
         }
     }
@@ -744,7 +744,8 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
     }
     x = (((*mthing).x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     y = (((*mthing).y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-    if P_CheckPosition(g.alias(), MobjRef::of(g.g_game.players[playernum as usize].mo.ptr(&g.p_tick)), x, y) == 0 {
+    let __mo = g.g_game.players[playernum as usize].mo;
+    if P_CheckPosition(g, __mo, x, y) == 0 {
         return false_0 as boolean;
     }
     if g.g_game.bodyqueslot >= BODYQUESIZE {
@@ -810,10 +811,8 @@ pub unsafe fn G_DeathMatchSpawnPlayer(g: &mut GameState, mut playernum: ::core::
     j = 0 as ::core::ffi::c_int;
     while j < 20 as ::core::ffi::c_int {
         i = P_Random(g) % selections;
-        if G_CheckSpot(g.alias(), 
-            playernum,
-            (&raw mut g.p_setup.deathmatchstarts as *mut mapthing_t).offset(i as isize) as *mut mapthing_t,
-        ) != 0
+        let __ms = (&raw mut g.p_setup.deathmatchstarts as *mut mapthing_t).offset(i as isize);
+        if G_CheckSpot(g, playernum, __ms) != 0
         {
             g.p_setup.deathmatchstarts[i as usize].type_0 =
                 (playernum + 1 as ::core::ffi::c_int) as ::core::ffi::c_short;

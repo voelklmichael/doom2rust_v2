@@ -34,7 +34,7 @@ pub unsafe extern "C" fn PIT_StompThing(g: &mut GameState, thing: MobjRef) -> bo
     if (*g.p_map.tmthing.ptr(&g.p_tick)).player.ptr(&g.g_game).is_null() && g.g_game.gamemap != 30 as ::core::ffi::c_int {
         return false_0 as boolean;
     }
-    P_DamageMobj(g.alias(), MobjRef::of(thing), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), 10000 as ::core::ffi::c_int);
+    { let __a1 = MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)); let __a2 = MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)); P_DamageMobj(g, MobjRef::of(thing), __a1, __a2, 10000 as ::core::ffi::c_int); };
     return true_0 as boolean;
 }
 #[no_mangle]
@@ -117,7 +117,7 @@ pub unsafe extern "C" fn PIT_CheckLine(g: &mut GameState, mut ld: *mut line_t) -
     {
         return true_0 as boolean;
     }
-    if P_BoxOnLineSide(g.alias(), &raw mut g.p_map.tmbbox as *mut fixed_t, ld) != -(1 as ::core::ffi::c_int) {
+    if P_BoxOnLineSide(&g.p_setup, &raw mut g.p_map.tmbbox as *mut fixed_t, ld) != -(1 as ::core::ffi::c_int) {
         return true_0 as boolean;
     }
     if (*ld).backsector.ptr(&g.p_setup).is_null() {
@@ -178,12 +178,12 @@ pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> bo
     if (*g.p_map.tmthing.ptr(&g.p_tick)).flags & MF_SKULLFLY as ::core::ffi::c_int != 0 {
         damage = (P_Random(g) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * (*(*g.p_map.tmthing.ptr(&g.p_tick)).info.ptr(&g.info)).damage;
-        P_DamageMobj(g.alias(), MobjRef::of(thing), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), damage);
+        { let __a1 = MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)); let __a2 = MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)); P_DamageMobj(g, MobjRef::of(thing), __a1, __a2, damage); };
         (*g.p_map.tmthing.ptr(&g.p_tick)).flags &= !(MF_SKULLFLY as ::core::ffi::c_int);
         (*g.p_map.tmthing.ptr(&g.p_tick)).momz = 0 as ::core::ffi::c_int as fixed_t;
         (*g.p_map.tmthing.ptr(&g.p_tick)).momy = (*g.p_map.tmthing.ptr(&g.p_tick)).momz;
         (*g.p_map.tmthing.ptr(&g.p_tick)).momx = (*g.p_map.tmthing.ptr(&g.p_tick)).momy;
-        P_SetMobjState(g.alias(), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), (*(*g.p_map.tmthing.ptr(&g.p_tick)).info.ptr(&g.info)).spawnstate as statenum_t);
+        { let __a0 = MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)); let __a1 = (*(*g.p_map.tmthing.ptr(&g.p_tick)).info.ptr(&g.info)).spawnstate as statenum_t; P_SetMobjState(g, __a0, __a1); };
         return false_0 as boolean;
     }
     if (*g.p_map.tmthing.ptr(&g.p_tick)).flags & MF_MISSILE as ::core::ffi::c_int != 0 {
@@ -221,13 +221,13 @@ pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> bo
         }
         damage = (P_Random(g) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
             * (*(*g.p_map.tmthing.ptr(&g.p_tick)).info.ptr(&g.info)).damage;
-        P_DamageMobj(g.alias(), MobjRef::of(thing), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), MobjRef::of(g.p_tick.mobj_ptr((*g.p_map.tmthing.ptr(&g.p_tick)).target) as *mut mobj_t), damage);
+        { let __a1 = MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)); let __a2 = MobjRef::of(g.p_tick.mobj_ptr((*g.p_map.tmthing.ptr(&g.p_tick)).target) as *mut mobj_t); P_DamageMobj(g, MobjRef::of(thing), __a1, __a2, damage); };
         return false_0 as boolean;
     }
     if (*thing).flags & MF_SPECIAL as ::core::ffi::c_int != 0 {
         solid = ((*thing).flags & MF_SOLID as ::core::ffi::c_int) as boolean;
         if g.p_map.tmflags & MF_PICKUP as ::core::ffi::c_int != 0 {
-            P_TouchSpecialThing(g.alias(), MobjRef::of(thing), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)));
+            { let __a1 = MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)); P_TouchSpecialThing(g, MobjRef::of(thing), __a1); };
         }
         return (solid == 0) as ::core::ffi::c_int as boolean;
     }
@@ -374,15 +374,11 @@ pub unsafe extern "C" fn P_TryMove(g: &mut GameState,
                 break;
             }
             ld = g.p_map.spechit[g.p_map.numspechit as usize];
-            side = P_PointOnLineSide(g.alias(), (*thing).x, (*thing).y, ld);
-            oldside = P_PointOnLineSide(g.alias(), oldx, oldy, ld);
+            side = { P_PointOnLineSide(&g.p_setup, (*thing).x, (*thing).y, ld) };
+            oldside = { P_PointOnLineSide(&g.p_setup, oldx, oldy, ld) };
             if side != oldside {
                 if (*ld).special != 0 {
-                    P_CrossSpecialLine(g.alias(), 
-                        ld.offset_from(g.p_setup.lines) as ::core::ffi::c_long as ::core::ffi::c_int,
-                        oldside,
-                        thing,
-                    );
+                    { let __a0 = ld.offset_from(g.p_setup.lines) as ::core::ffi::c_long as ::core::ffi::c_int; P_CrossSpecialLine(g, __a0, oldside, thing); };
                 }
             }
         }
@@ -427,12 +423,12 @@ pub unsafe extern "C" fn P_HitSlideLine(g: &mut GameState, mut ld: *mut line_t) 
         g.p_map.tmxmove = 0 as ::core::ffi::c_int as fixed_t;
         return;
     }
-    side = P_PointOnLineSide(g.alias(), (*g.p_map.slidemo).x, (*g.p_map.slidemo).y, ld);
+    side = { let __a0 = (*g.p_map.slidemo).x; let __a1 = (*g.p_map.slidemo).y; P_PointOnLineSide(&g.p_setup, __a0, __a1, ld) };
     lineangle = R_PointToAngle2(g, 0 as fixed_t, 0 as fixed_t, (*ld).dx, (*ld).dy);
     if side == 1 as ::core::ffi::c_int {
         lineangle = (lineangle as ::core::ffi::c_uint).wrapping_add(ANG180) as angle_t as angle_t;
     }
-    moveangle = R_PointToAngle2(g.alias(), 0 as fixed_t, 0 as fixed_t, g.p_map.tmxmove, g.p_map.tmymove);
+    moveangle = { let __a2 = g.p_map.tmxmove; let __a3 = g.p_map.tmymove; R_PointToAngle2(g, 0 as fixed_t, 0 as fixed_t, __a2, __a3) };
     deltaangle = moveangle.wrapping_sub(lineangle);
     if deltaangle > ANG180 {
         deltaangle = (deltaangle as ::core::ffi::c_uint).wrapping_add(ANG180) as angle_t as angle_t;
@@ -452,7 +448,7 @@ pub unsafe extern "C" fn PTR_SlideTraverse(g: &mut GameState, mut in_0: *mut int
     }
     li = (*in_0).d.line;
     if (*li).flags as ::core::ffi::c_int & ML_TWOSIDED == 0 {
-        if P_PointOnLineSide(g.alias(), (*g.p_map.slidemo).x, (*g.p_map.slidemo).y, li) != 0 {
+        if P_PointOnLineSide(&g.p_setup, (*g.p_map.slidemo).x, (*g.p_map.slidemo).y, li) != 0 {
             return true_0 as boolean;
         }
     } else {
@@ -551,10 +547,11 @@ pub unsafe extern "C" fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
         }
         g.p_map.tmxmove = FixedMul((*mo).momx, g.p_map.bestslidefrac);
         g.p_map.tmymove = FixedMul((*mo).momy, g.p_map.bestslidefrac);
-        P_HitSlideLine(g.alias(), g.p_map.bestslideline);
+        { let __a0 = g.p_map.bestslideline; P_HitSlideLine(g, __a0); };
         (*mo).momx = g.p_map.tmxmove;
         (*mo).momy = g.p_map.tmymove;
-        if P_TryMove(g.alias(), MobjRef::of(mo), (*mo).x + g.p_map.tmxmove, (*mo).y + g.p_map.tmymove) == 0 {
+        let (__nx, __ny) = ((*mo).x + g.p_map.tmxmove, (*mo).y + g.p_map.tmymove);
+        if P_TryMove(g, MobjRef::of(mo), __nx, __ny) == 0 {
             continue;
         }
         return;
@@ -645,7 +642,7 @@ pub unsafe extern "C" fn PTR_ShootTraverse(g: &mut GameState, mut in_0: *mut int
     if (*in_0).isaline != 0 {
         li = (*in_0).d.line;
         if (*li).special != 0 {
-            P_ShootSpecialLine(g.alias(), g.p_map.shootthing.ptr(&g.p_tick), li);
+            { let __a0 = g.p_map.shootthing.ptr(&g.p_tick); P_ShootSpecialLine(g, __a0, li); };
         }
         if !((*li).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
             P_LineOpening(g, li);
@@ -734,10 +731,10 @@ pub unsafe extern "C" fn PTR_ShootTraverse(g: &mut GameState, mut in_0: *mut int
         if (*(*in_0).d.thing).flags & MF_NOBLOOD as ::core::ffi::c_int != 0 {
             P_SpawnPuff(g, x, y, z);
         } else {
-            P_SpawnBlood(g.alias(), x, y, z, g.p_map.la_damage);
+            { let __a3 = g.p_map.la_damage; P_SpawnBlood(g, x, y, z, __a3); };
         }
         if g.p_map.la_damage != 0 {
-            P_DamageMobj(g.alias(), MobjRef::of(th), MobjRef::of(g.p_map.shootthing.ptr(&g.p_tick)), MobjRef::of(g.p_map.shootthing.ptr(&g.p_tick)), g.p_map.la_damage);
+            { let __a1 = MobjRef::of(g.p_map.shootthing.ptr(&g.p_tick)); let __a2 = MobjRef::of(g.p_map.shootthing.ptr(&g.p_tick)); let __a3 = g.p_map.la_damage; P_DamageMobj(g, MobjRef::of(th), __a1, __a2, __a3); };
         }
         return false_0 as boolean;
     };
@@ -812,18 +809,16 @@ pub unsafe extern "C" fn PTR_UseTraverse(g: &mut GameState, mut in_0: *mut inter
     if (*(*in_0).d.line).special == 0 {
         P_LineOpening(g, (*in_0).d.line);
         if openrange <= 0 as ::core::ffi::c_int {
-            S_StartSound(g.alias(), SoundOrigin::mobj(g.p_map.usething.ptr(&g.p_tick)),
-                sfx_noway as ::core::ffi::c_int,
-            );
+            { let __a0 = SoundOrigin::mobj(g.p_map.usething.ptr(&g.p_tick)); S_StartSound(g, __a0, sfx_noway as ::core::ffi::c_int); };
             return false_0 as boolean;
         }
         return true_0 as boolean;
     }
     side = 0 as ::core::ffi::c_int;
-    if P_PointOnLineSide(g.alias(), (*g.p_map.usething.ptr(&g.p_tick)).x, (*g.p_map.usething.ptr(&g.p_tick)).y, (*in_0).d.line) == 1 as ::core::ffi::c_int {
+    if P_PointOnLineSide(&g.p_setup, (*g.p_map.usething.ptr(&g.p_tick)).x, (*g.p_map.usething.ptr(&g.p_tick)).y, (*in_0).d.line) == 1 as ::core::ffi::c_int {
         side = 1 as ::core::ffi::c_int;
     }
-    P_UseSpecialLine(g.alias(), g.p_map.usething.ptr(&g.p_tick), (*in_0).d.line, side);
+    { let __a0 = g.p_map.usething.ptr(&g.p_tick); P_UseSpecialLine(g, __a0, (*in_0).d.line, side); };
     return false_0 as boolean;
 }
 #[no_mangle]
@@ -874,13 +869,9 @@ pub unsafe extern "C" fn PIT_RadiusAttack(g: &mut GameState, thing: MobjRef) -> 
     if dist >= g.p_map.bombdamage {
         return true_0 as boolean;
     }
-    if P_CheckSight(g.alias(), MobjRef::of(thing), MobjRef::of(g.p_map.bombspot.ptr(&g.p_tick))) != 0 {
-        P_DamageMobj(g.alias(), 
-            MobjRef::of(thing),
-            MobjRef::of(g.p_map.bombspot.ptr(&g.p_tick)),
-            MobjRef::of(g.p_map.bombsource.ptr(&g.p_tick)),
-            g.p_map.bombdamage - dist as ::core::ffi::c_int,
-        );
+    let __bs = g.p_map.bombspot;
+    if P_CheckSight(g, MobjRef::of(thing), __bs) != 0 {
+        { let __a1 = MobjRef::of(g.p_map.bombspot.ptr(&g.p_tick)); let __a2 = MobjRef::of(g.p_map.bombsource.ptr(&g.p_tick)); let __a3 = g.p_map.bombdamage - dist as ::core::ffi::c_int; P_DamageMobj(g, MobjRef::of(thing), __a1, __a2, __a3); };
     }
     return true_0 as boolean;
 }

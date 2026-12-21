@@ -813,9 +813,7 @@ pub unsafe extern "C" fn P_UpdateSpecials(g: &mut GameState) {
                     }
                     _ => {}
                 }
-                S_StartSound(g.alias(), g.p_switch.buttonlist[i as usize].soundorg,
-                    sfx_swtchn as ::core::ffi::c_int,
-                );
+                { let __a0 = g.p_switch.buttonlist[i as usize].soundorg; S_StartSound(g, __a0, sfx_swtchn as ::core::ffi::c_int); };
                 ::core::ptr::write_bytes(((&raw mut g.p_switch.buttonlist as *mut button_t).offset(i as isize) as *mut button_t
                         as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<button_t>() as size_t) as usize);
             }
@@ -873,10 +871,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
-        s2 = getNextSector(g.alias(),
-            *(*s1).lines.offset(0 as ::core::ffi::c_int as isize) as *mut line_t,
-            s1,
-        );
+        s2 = { getNextSector(g, *(*s1).lines.offset(0 as ::core::ffi::c_int as isize) as *mut line_t, s1) };
         if s2.is_null() {
             ::std::eprint!("EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. \n");
             break;

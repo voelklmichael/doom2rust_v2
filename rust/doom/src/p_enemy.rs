@@ -909,7 +909,7 @@ pub unsafe extern "C" fn PIT_VileCheck(g: &mut GameState, thing: MobjRef) -> boo
     (*g.p_enemy.corpsehit.ptr(&g.p_tick)).momy = 0 as ::core::ffi::c_int as fixed_t;
     (*g.p_enemy.corpsehit.ptr(&g.p_tick)).momx = (*g.p_enemy.corpsehit.ptr(&g.p_tick)).momy;
     (*g.p_enemy.corpsehit.ptr(&g.p_tick)).height <<= 2 as ::core::ffi::c_int;
-    check = P_CheckPosition(g.alias(), MobjRef::of(g.p_enemy.corpsehit.ptr(&g.p_tick)), (*g.p_enemy.corpsehit.ptr(&g.p_tick)).x, (*g.p_enemy.corpsehit.ptr(&g.p_tick)).y);
+    check = { let __a0 = MobjRef::of(g.p_enemy.corpsehit.ptr(&g.p_tick)); let __a1 = (*g.p_enemy.corpsehit.ptr(&g.p_tick)).x; let __a2 = (*g.p_enemy.corpsehit.ptr(&g.p_tick)).y; P_CheckPosition(g, __a0, __a1, __a2) };
     (*g.p_enemy.corpsehit.ptr(&g.p_tick)).height >>= 2 as ::core::ffi::c_int;
     if check == 0 {
         return true_0 as boolean;
@@ -962,11 +962,9 @@ pub unsafe extern "C" fn A_VileChase(g: &mut GameState, actor: MobjRef) {
                     A_FaceTarget(g, MobjRef::of(actor));
                     (*actor).target = MobjRef::of(temp as *mut mobj_s);
                     P_SetMobjState(g, MobjRef::of(actor), S_VILE_HEAL1);
-                    S_StartSound(g.alias(), SoundOrigin::mobj(g.p_enemy.corpsehit.ptr(&g.p_tick)),
-                        sfx_slop as ::core::ffi::c_int,
-                    );
+                    { let __a0 = SoundOrigin::mobj(g.p_enemy.corpsehit.ptr(&g.p_tick)); S_StartSound(g, __a0, sfx_slop as ::core::ffi::c_int); };
                     info = (*g.p_enemy.corpsehit.ptr(&g.p_tick)).info.ptr(&g.info);
-                    P_SetMobjState(g.alias(), MobjRef::of(g.p_enemy.corpsehit.ptr(&g.p_tick)), (*info).raisestate as statenum_t);
+                    { let __a0 = MobjRef::of(g.p_enemy.corpsehit.ptr(&g.p_tick)); P_SetMobjState(g, __a0, (*info).raisestate as statenum_t); };
                     (*g.p_enemy.corpsehit.ptr(&g.p_tick)).height <<= 2 as ::core::ffi::c_int;
                     (*g.p_enemy.corpsehit.ptr(&g.p_tick)).flags = (*info).flags;
                     (*g.p_enemy.corpsehit.ptr(&g.p_tick)).health = (*info).spawnhealth;

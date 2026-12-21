@@ -259,7 +259,7 @@ pub unsafe fn R_StoreWallRange(g: &mut GameState,
         offsetangle = ANG90 as angle_t;
     }
     distangle = (ANG90 as angle_t).wrapping_sub(offsetangle);
-    hyp = R_PointToDist(g.alias(), (*(*g.r_bsp.curline).v1.ptr(&g.p_setup)).x, (*(*g.r_bsp.curline).v1.ptr(&g.p_setup)).y);
+    hyp = { let __a0 = (*(*g.r_bsp.curline).v1.ptr(&g.p_setup)).x; let __a1 = (*(*g.r_bsp.curline).v1.ptr(&g.p_setup)).y; R_PointToDist(g, __a0, __a1) };
     sineval = g.tables.finesine[(distangle >> ANGLETOFINESHIFT) as usize];
     g.r_segs.rw_distance = FixedMul(hyp, sineval);
     g.r_segs.rw_x = start;
@@ -267,11 +267,12 @@ pub unsafe fn R_StoreWallRange(g: &mut GameState,
     g.r_bsp.drawsegs[g.r_bsp.ds_p].x2 = stop;
     g.r_bsp.drawsegs[g.r_bsp.ds_p].curline = g.r_bsp.curline;
     g.r_segs.rw_stopx = stop + 1 as ::core::ffi::c_int;
-    g.r_segs.rw_scale = R_ScaleFromGlobalAngle(g.alias(), g.r_main.viewangle.wrapping_add(g.r_main.xtoviewangle[start as usize]));
+    g.r_segs.rw_scale = { let __a0 = g.r_main.viewangle.wrapping_add(g.r_main.xtoviewangle[start as usize]); R_ScaleFromGlobalAngle(g, __a0) };
     g.r_bsp.drawsegs[g.r_bsp.ds_p].scale1 = g.r_segs.rw_scale;
     if stop > start {
-        g.r_bsp.drawsegs[g.r_bsp.ds_p].scale2 =
-            R_ScaleFromGlobalAngle(g.alias(), g.r_main.viewangle.wrapping_add(g.r_main.xtoviewangle[stop as usize]));
+        let __va = g.r_main.viewangle.wrapping_add(g.r_main.xtoviewangle[stop as usize]);
+        let __sc = R_ScaleFromGlobalAngle(g, __va);
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].scale2 = __sc;
         g.r_segs.rw_scalestep = ((g.r_bsp.drawsegs[g.r_bsp.ds_p].scale2 as ::core::ffi::c_int - g.r_segs.rw_scale as ::core::ffi::c_int)
             / (stop - start)) as fixed_t;
         g.r_bsp.drawsegs[g.r_bsp.ds_p].scalestep = g.r_segs.rw_scalestep;
