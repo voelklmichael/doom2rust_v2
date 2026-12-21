@@ -10,6 +10,9 @@
 //   DG_EVENTS write map changes, damage, kills and death to this file
 //   DG_POS   write "tic x y angle health kills items secrets" per frame (authoring aid)
 //   DG_DUMP  write the last frame to this file as a PPM image
+//   DG_NORENDER  do not render at all (D_Display returns at once, no frame hash: column 2 of DG_TRACE is 0).
+//            Gameplay is identical (DG_POS matches a normal run tic by tic) but the state hash is NOT comparable,
+//            because the screen melt and other drawing consume M_Random. ~100x faster; for authoring and bots.
 //   DG_INPUT input script: lines of "<tic> <down|up> <key>", '#' starts a
 //            comment. Events must be sorted by tic. An event is delivered
 //            before the ticcmd for <tic> (D_GetMakeTic) is built.
@@ -51,17 +54,31 @@ static FILE *s_trace = NULL;
 static FILE *s_events = NULL;
 static FILE *s_pos = NULL;
 
-void DG_DrawFrame()
+extern int dg_norender;
+
+static void log_frame(uint64_t frame_hash)
 {
-    s_frames++;
     if (s_events)
         Oracle_LogEvents(s_events);
     if (s_pos)
         Oracle_LogPos(s_pos);
     if (s_trace)
         fprintf(s_trace, "%d %016llx %016llx\n", gametic,
-                (unsigned long long)hash_screen(),
+                (unsigned long long)frame_hash,
                 (unsigned long long)Oracle_StateHash());
+}
+
+// Called by D_Display instead of drawing when DG_NORENDER is set.
+void DG_NoRenderFrame(void)
+{
+    s_frames++;
+    log_frame(0);
+}
+
+void DG_DrawFrame()
+{
+    s_frames++;
+    log_frame(hash_screen());
 }
 
 void DG_SleepMs(uint32_t ms) { s_now_ms += ms; }
@@ -210,6 +227,7 @@ int main(int argc, char **argv)
         return 1;
     }
 
+    dg_norender = getenv("DG_NORENDER") != NULL;
     doomgeneric_Create(argc, argv);
     while (gametic < max_tics) {
         doomgeneric_Tick();

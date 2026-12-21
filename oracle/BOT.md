@@ -42,3 +42,7 @@ as keys, so the script is a plain input script and replays in the normal `doomge
   stuck on the 137 lift, so it was left out; revisit together with a fork()-based checkpoint dev tool, which
   would make iterating on a late stretch of a long level cheap.
 - Whole-run time (12:28) is dominated by lift/door puzzles and enemies in the way; not optimised yet.
+
+## Speed
+Run the bot (and any script experiment) with `DG_NORENDER=1`: ~10x faster for the bot, ~170x for plain replays
+(see oracle/README.md). A "load mid-level" command is not needed: replaying a prefix script costs well under a second.
