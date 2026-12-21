@@ -139,10 +139,11 @@ def do_fn(body):
     body=re.sub(r'g\.p_tick\.mobj_ptr\(([^()]*(?:\([^()]*\))*[^()]*)\)\.is_null\(\)',r'!g.p_tick.alive(\1)',body)
     body=mark_mut(body)
     return body
-for f in sys.argv[1:]:
-    t=open(f).read()
-    idx=[m.start() for m in FN.finditer(t)]+[len(t)]
-    out=t[:idx[0]]
-    for a,b in zip(idx,idx[1:]):
-        out+=do_fn(t[a:b])
-    open(f,'w').write(out)
+if __name__=='__main__':
+    for f in sys.argv[1:]:
+        t=open(f).read()
+        idx=[m.start() for m in FN.finditer(t)]+[len(t)]
+        out=t[:idx[0]]
+        for a,b in zip(idx,idx[1:]):
+            out+=do_fn(t[a:b])
+        open(f,'w').write(out)

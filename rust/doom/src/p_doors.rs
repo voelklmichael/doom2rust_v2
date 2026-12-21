@@ -125,44 +125,44 @@ pub unsafe extern "C" fn EV_DoLockedDoor(g: &mut GameState,
     mut type_0: vldoor_e,
     thing: MobjRef,
 ) -> ::core::ffi::c_int {
-    let mut p: *mut player_t = ::core::ptr::null_mut::<player_t>();
-    p = g.p_tick.mobj(thing).player.ptr(&g.g_game) as *mut player_t;
-    if p.is_null() {
+    let mut p: PlayerRef = PlayerRef::NONE;
+    p = g.p_tick.mobj(thing).player;
+    if p.is_none() {
         return 0 as ::core::ffi::c_int;
     }
     match (*line).special as ::core::ffi::c_int {
         99 | 133 => {
-            if p.is_null() {
+            if p.is_none() {
                 return 0 as ::core::ffi::c_int;
             }
-            if (*p).cards[it_bluecard as ::core::ffi::c_int as usize] == 0
-                && (*p).cards[it_blueskull as ::core::ffi::c_int as usize] == 0
+            if p.get(&g.g_game).cards[it_bluecard as ::core::ffi::c_int as usize] == 0
+                && p.get(&g.g_game).cards[it_blueskull as ::core::ffi::c_int as usize] == 0
             {
-                (*p).message = Some("You need a blue key to activate this object");
+                p.get_mut(&mut g.g_game).message = Some("You need a blue key to activate this object");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as ::core::ffi::c_int);
                 return 0 as ::core::ffi::c_int;
             }
         }
         134 | 135 => {
-            if p.is_null() {
+            if p.is_none() {
                 return 0 as ::core::ffi::c_int;
             }
-            if (*p).cards[it_redcard as ::core::ffi::c_int as usize] == 0
-                && (*p).cards[it_redskull as ::core::ffi::c_int as usize] == 0
+            if p.get(&g.g_game).cards[it_redcard as ::core::ffi::c_int as usize] == 0
+                && p.get(&g.g_game).cards[it_redskull as ::core::ffi::c_int as usize] == 0
             {
-                (*p).message = Some("You need a red key to activate this object");
+                p.get_mut(&mut g.g_game).message = Some("You need a red key to activate this object");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as ::core::ffi::c_int);
                 return 0 as ::core::ffi::c_int;
             }
         }
         136 | 137 => {
-            if p.is_null() {
+            if p.is_none() {
                 return 0 as ::core::ffi::c_int;
             }
-            if (*p).cards[it_yellowcard as ::core::ffi::c_int as usize] == 0
-                && (*p).cards[it_yellowskull as ::core::ffi::c_int as usize] == 0
+            if p.get(&g.g_game).cards[it_yellowcard as ::core::ffi::c_int as usize] == 0
+                && p.get(&g.g_game).cards[it_yellowskull as ::core::ffi::c_int as usize] == 0
             {
-                (*p).message = Some("You need a yellow key to activate this object");
+                p.get_mut(&mut g.g_game).message = Some("You need a yellow key to activate this object");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as ::core::ffi::c_int);
                 return 0 as ::core::ffi::c_int;
             }
@@ -253,45 +253,45 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_t, thing: MobjRef) {
-    let mut player: *mut player_t = ::core::ptr::null_mut::<player_t>();
+    let mut player: PlayerRef = PlayerRef::NONE;
     let mut sec: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
     let mut door: *mut vldoor_t = ::core::ptr::null_mut::<vldoor_t>();
     let mut side: ::core::ffi::c_int = 0;
     side = 0 as ::core::ffi::c_int;
-    player = g.p_tick.mobj(thing).player.ptr(&g.g_game) as *mut player_t;
+    player = g.p_tick.mobj(thing).player;
     match (*line).special as ::core::ffi::c_int {
         26 | 32 => {
-            if player.is_null() {
+            if player.is_none() {
                 return;
             }
-            if (*player).cards[it_bluecard as ::core::ffi::c_int as usize] == 0
-                && (*player).cards[it_blueskull as ::core::ffi::c_int as usize] == 0
+            if player.get(&g.g_game).cards[it_bluecard as ::core::ffi::c_int as usize] == 0
+                && player.get(&g.g_game).cards[it_blueskull as ::core::ffi::c_int as usize] == 0
             {
-                (*player).message = Some("You need a blue key to open this door");
+                player.get_mut(&mut g.g_game).message = Some("You need a blue key to open this door");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as ::core::ffi::c_int);
                 return;
             }
         }
         27 | 34 => {
-            if player.is_null() {
+            if player.is_none() {
                 return;
             }
-            if (*player).cards[it_yellowcard as ::core::ffi::c_int as usize] == 0
-                && (*player).cards[it_yellowskull as ::core::ffi::c_int as usize] == 0
+            if player.get(&g.g_game).cards[it_yellowcard as ::core::ffi::c_int as usize] == 0
+                && player.get(&g.g_game).cards[it_yellowskull as ::core::ffi::c_int as usize] == 0
             {
-                (*player).message = Some("You need a yellow key to open this door");
+                player.get_mut(&mut g.g_game).message = Some("You need a yellow key to open this door");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as ::core::ffi::c_int);
                 return;
             }
         }
         28 | 33 => {
-            if player.is_null() {
+            if player.is_none() {
                 return;
             }
-            if (*player).cards[it_redcard as ::core::ffi::c_int as usize] == 0
-                && (*player).cards[it_redskull as ::core::ffi::c_int as usize] == 0
+            if player.get(&g.g_game).cards[it_redcard as ::core::ffi::c_int as usize] == 0
+                && player.get(&g.g_game).cards[it_redskull as ::core::ffi::c_int as usize] == 0
             {
-                (*player).message = Some("You need a red key to open this door");
+                player.get_mut(&mut g.g_game).message = Some("You need a red key to open this door");
                 S_StartSound(g, SoundOrigin::None, sfx_oof as ::core::ffi::c_int);
                 return;
             }
@@ -324,7 +324,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
                 if dir == -(1 as ::core::ffi::c_int) {
                     set_dir(1);
                 } else {
-                    if g.p_tick.mobj(thing).player.ptr(&g.g_game).is_null() {
+                    if g.p_tick.mobj(thing).player.is_none() {
                         return;
                     }
                     if kind == SpecialKind::Door {

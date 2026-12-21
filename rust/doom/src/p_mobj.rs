@@ -55,7 +55,7 @@ pub unsafe extern "C" fn P_ExplodeMissile(g: &mut GameState, mo: MobjRef) {
 pub unsafe extern "C" fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
     let mut ptryx: fixed_t = 0;
     let mut ptryy: fixed_t = 0;
-    let mut player: *mut player_t = ::core::ptr::null_mut::<player_t>();
+    let mut player: PlayerRef = PlayerRef::NONE;
     let mut xmove: fixed_t = 0;
     let mut ymove: fixed_t = 0;
     if g.p_tick.mobj(mo).momx == 0 && g.p_tick.mobj(mo).momy == 0 {
@@ -68,7 +68,7 @@ pub unsafe extern "C" fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
         }
         return;
     }
-    player = g.p_tick.mobj(mo).player.ptr(&g.g_game) as *mut player_t;
+    player = g.p_tick.mobj(mo).player;
     if g.p_tick.mobj(mo).momx > MAXMOVE {
         g.p_tick.mobj_mut(mo).momx = MAXMOVE as fixed_t;
     } else if g.p_tick.mobj(mo).momx < -MAXMOVE {
@@ -98,7 +98,7 @@ pub unsafe extern "C" fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
             xmove = ymove;
         }
         if P_TryMove(g, mo, ptryx, ptryy) == 0 {
-            if !g.p_tick.mobj(mo).player.ptr(&g.g_game).is_null() {
+            if !g.p_tick.mobj(mo).player.is_none() {
                 P_SlideMove(g, mo);
             } else if g.p_tick.mobj(mo).flags & MF_MISSILE as ::core::ffi::c_int != 0 {
                 if !g.p_map.ceilingline.is_null()
@@ -118,7 +118,7 @@ pub unsafe extern "C" fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
             break;
         }
     }
-    if !player.is_null() && (*player).cheats & CF_NOMOMENTUM as ::core::ffi::c_int != 0 {
+    if !player.is_none() && player.get(&g.g_game).cheats & CF_NOMOMENTUM as ::core::ffi::c_int != 0 {
         g.p_tick.mobj_mut(mo).momy = 0 as ::core::ffi::c_int as fixed_t;
         g.p_tick.mobj_mut(mo).momx = g.p_tick.mobj(mo).momy;
         return;
@@ -144,12 +144,12 @@ pub unsafe extern "C" fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
         && g.p_tick.mobj(mo).momx < STOPSPEED
         && g.p_tick.mobj(mo).momy > -STOPSPEED
         && g.p_tick.mobj(mo).momy < STOPSPEED
-        && (player.is_null()
-            || (*player).cmd.forwardmove as ::core::ffi::c_int == 0 as ::core::ffi::c_int
-                && (*player).cmd.sidemove as ::core::ffi::c_int == 0 as ::core::ffi::c_int)
+        && (player.is_none()
+            || player.get(&g.g_game).cmd.forwardmove as ::core::ffi::c_int == 0 as ::core::ffi::c_int
+                && player.get(&g.g_game).cmd.sidemove as ::core::ffi::c_int == 0 as ::core::ffi::c_int)
     {
-        if !player.is_null()
-            && ((g.p_tick.mobj((*player).mo)
+        if !player.is_none()
+            && ((g.p_tick.mobj(player.get(&g.g_game).mo)
                 .state
                 .index()
                 as ::core::ffi::c_long
@@ -157,7 +157,7 @@ pub unsafe extern "C" fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
                 as ::core::ffi::c_uint)
                 < 4 as ::core::ffi::c_uint
         {
-            P_SetMobjState(g, (*player).mo, S_PLAY);
+            P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY);
         }
         g.p_tick.mobj_mut(mo).momx = 0 as ::core::ffi::c_int as fixed_t;
         g.p_tick.mobj_mut(mo).momy = 0 as ::core::ffi::c_int as fixed_t;
@@ -170,10 +170,10 @@ pub unsafe extern "C" fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
 pub unsafe extern "C" fn P_ZMovement(g: &mut GameState, mo: MobjRef) {
     let mut dist: fixed_t = 0;
     let mut delta: fixed_t = 0;
-    if !g.p_tick.mobj(mo).player.ptr(&g.g_game).is_null() && g.p_tick.mobj(mo).z < g.p_tick.mobj(mo).floorz {
-        (*g.p_tick.mobj(mo).player.ptr(&g.g_game)).viewheight -= g.p_tick.mobj(mo).floorz - g.p_tick.mobj(mo).z;
-        (*g.p_tick.mobj(mo).player.ptr(&g.g_game)).deltaviewheight =
-            VIEWHEIGHT - (*g.p_tick.mobj(mo).player.ptr(&g.g_game)).viewheight >> 3 as ::core::ffi::c_int;
+    if !g.p_tick.mobj(mo).player.is_none() && g.p_tick.mobj(mo).z < g.p_tick.mobj(mo).floorz {
+        (g.p_tick.mobj(mo).player).get_mut(&mut g.g_game).viewheight -= g.p_tick.mobj(mo).floorz - g.p_tick.mobj(mo).z;
+        (g.p_tick.mobj(mo).player).get_mut(&mut g.g_game).deltaviewheight =
+            VIEWHEIGHT - (g.p_tick.mobj(mo).player).get(&g.g_game).viewheight >> 3 as ::core::ffi::c_int;
     }
     g.p_tick.mobj_mut(mo).z += g.p_tick.mobj(mo).momz;
     if g.p_tick.mobj(mo).flags & MF_FLOAT as ::core::ffi::c_int != 0 && !!g.p_tick.alive(g.p_tick.mobj(mo).target) {
@@ -201,8 +201,8 @@ pub unsafe extern "C" fn P_ZMovement(g: &mut GameState, mo: MobjRef) {
             g.p_tick.mobj_mut(mo).momz = -g.p_tick.mobj(mo).momz;
         }
         if g.p_tick.mobj(mo).momz < 0 as ::core::ffi::c_int {
-            if !g.p_tick.mobj(mo).player.ptr(&g.g_game).is_null() && g.p_tick.mobj(mo).momz < -GRAVITY * 8 as ::core::ffi::c_int {
-                (*g.p_tick.mobj(mo).player.ptr(&g.g_game)).deltaviewheight = g.p_tick.mobj(mo).momz >> 3 as ::core::ffi::c_int;
+            if !g.p_tick.mobj(mo).player.is_none() && g.p_tick.mobj(mo).momz < -GRAVITY * 8 as ::core::ffi::c_int {
+                (g.p_tick.mobj(mo).player).get_mut(&mut g.g_game).deltaviewheight = g.p_tick.mobj(mo).momz >> 3 as ::core::ffi::c_int;
                 S_StartSound(g, SoundOrigin::Mobj(mo),
                     sfx_oof as ::core::ffi::c_int,
                 );
@@ -438,7 +438,7 @@ pub unsafe extern "C" fn P_RespawnSpecials(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_SpawnPlayer(g: &mut GameState, mut mthing: *mut mapthing_t) {
-    let mut p: *mut player_t = ::core::ptr::null_mut::<player_t>();
+    let mut p: PlayerRef = PlayerRef::NONE;
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
     let mut z: fixed_t = 0;
@@ -452,10 +452,8 @@ pub unsafe extern "C" fn P_SpawnPlayer(g: &mut GameState, mut mthing: *mut mapth
     {
         return;
     }
-    p = (&raw mut g.g_game.players as *mut player_t)
-        .offset(((*mthing).type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int) as isize)
-        as *mut player_t;
-    if (*p).playerstate as ::core::ffi::c_uint
+    p = PlayerRef::from_index(((*mthing).type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int) as i64);
+    if p.get(&g.g_game).playerstate as ::core::ffi::c_uint
         == PST_REBORN as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         G_PlayerReborn(g, (*mthing).type_0 as ::core::ffi::c_int - 1 as ::core::ffi::c_int);
@@ -470,22 +468,22 @@ pub unsafe extern "C" fn P_SpawnPlayer(g: &mut GameState, mut mthing: *mut mapth
     }
     g.p_tick.mobj_mut(mobj).angle =
         (ANG45 * ((*mthing).angle as ::core::ffi::c_int / 45 as ::core::ffi::c_int)) as angle_t;
-    g.p_tick.mobj_mut(mobj).player = PlayerRef::of(&g.g_game, p as *mut player_s);
-    g.p_tick.mobj_mut(mobj).health = (*p).health;
-    (*p).mo = mobj;
-    (*p).playerstate = PST_LIVE;
-    (*p).refire = 0 as ::core::ffi::c_int;
-    (*p).message = None;
-    (*p).damagecount = 0 as ::core::ffi::c_int;
-    (*p).bonuscount = 0 as ::core::ffi::c_int;
-    (*p).extralight = 0 as ::core::ffi::c_int;
-    (*p).fixedcolormap = 0 as ::core::ffi::c_int;
-    (*p).viewheight = VIEWHEIGHT as fixed_t;
+    g.p_tick.mobj_mut(mobj).player = p;
+    g.p_tick.mobj_mut(mobj).health = p.get(&g.g_game).health;
+    p.get_mut(&mut g.g_game).mo = mobj;
+    p.get_mut(&mut g.g_game).playerstate = PST_LIVE;
+    p.get_mut(&mut g.g_game).refire = 0 as ::core::ffi::c_int;
+    p.get_mut(&mut g.g_game).message = None;
+    p.get_mut(&mut g.g_game).damagecount = 0 as ::core::ffi::c_int;
+    p.get_mut(&mut g.g_game).bonuscount = 0 as ::core::ffi::c_int;
+    p.get_mut(&mut g.g_game).extralight = 0 as ::core::ffi::c_int;
+    p.get_mut(&mut g.g_game).fixedcolormap = 0 as ::core::ffi::c_int;
+    p.get_mut(&mut g.g_game).viewheight = VIEWHEIGHT as fixed_t;
     P_SetupPsprites(g, p);
     if g.g_game.deathmatch != 0 {
         i = 0 as ::core::ffi::c_int;
         while i < NUMCARDS as ::core::ffi::c_int {
-            (*p).cards[i as usize] = true_0 as boolean;
+            p.get_mut(&mut g.g_game).cards[i as usize] = true_0 as boolean;
             i += 1;
         }
     }

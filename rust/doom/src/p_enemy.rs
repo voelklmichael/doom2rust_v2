@@ -323,7 +323,7 @@ pub unsafe extern "C" fn P_LookForPlayers(g: &mut GameState,
 ) -> boolean {
     let mut c: ::core::ffi::c_int = 0;
     let mut stop: ::core::ffi::c_int = 0;
-    let mut player: *mut player_t = ::core::ptr::null_mut::<player_t>();
+    let mut player: PlayerRef = PlayerRef::NONE;
     let mut an: angle_t = 0;
     let mut dist: fixed_t = 0;
     c = 0 as ::core::ffi::c_int;
@@ -336,22 +336,21 @@ pub unsafe extern "C" fn P_LookForPlayers(g: &mut GameState,
             if fresh1 == 2 as ::core::ffi::c_int || g.p_tick.mobj(actor).lastlook == stop {
                 return false_0 as boolean;
             }
-            player = (&raw mut g.g_game.players as *mut player_t).offset(g.p_tick.mobj(actor).lastlook as isize)
-                as *mut player_t;
-            if !((*player).health <= 0 as ::core::ffi::c_int) {
-                if !(P_CheckSight(g, actor, (*player).mo) == 0) {
+            player = PlayerRef::from_index(g.p_tick.mobj(actor).lastlook as i64);
+            if !(player.get(&g.g_game).health <= 0 as ::core::ffi::c_int) {
+                if !(P_CheckSight(g, actor, player.get(&g.g_game).mo) == 0) {
                     if allaround == 0 {
                         an = R_PointToAngle2(g, 
                             g.p_tick.mobj(actor).x,
                             g.p_tick.mobj(actor).y,
-                            g.p_tick.mobj((*player).mo).x,
-                            g.p_tick.mobj((*player).mo).y,
+                            g.p_tick.mobj(player.get(&g.g_game).mo).x,
+                            g.p_tick.mobj(player.get(&g.g_game).mo).y,
                         )
                         .wrapping_sub(g.p_tick.mobj(actor).angle);
                         if an > ANG90 as angle_t && an < ANG270 {
                             dist = P_AproxDistance(
-                                g.p_tick.mobj((*player).mo).x - g.p_tick.mobj(actor).x,
-                                g.p_tick.mobj((*player).mo).y - g.p_tick.mobj(actor).y,
+                                g.p_tick.mobj(player.get(&g.g_game).mo).x - g.p_tick.mobj(actor).x,
+                                g.p_tick.mobj(player.get(&g.g_game).mo).y - g.p_tick.mobj(actor).y,
                             );
                             if dist > MELEERANGE {
                                 current_block_9 = 4644295000439058019;
@@ -367,7 +366,7 @@ pub unsafe extern "C" fn P_LookForPlayers(g: &mut GameState,
                     match current_block_9 {
                         4644295000439058019 => {}
                         _ => {
-                            g.p_tick.mobj_mut(actor).target = (*player).mo;
+                            g.p_tick.mobj_mut(actor).target = player.get(&g.g_game).mo;
                             return true_0 as boolean;
                         }
                     }
@@ -1422,20 +1421,20 @@ pub unsafe extern "C" fn A_BabyMetal(g: &mut GameState, mo: MobjRef) {
     A_Chase(g, mo);
 }
 #[no_mangle]
-pub unsafe extern "C" fn A_OpenShotgun2(g: &mut GameState, mut player: *mut player_t, mut psp: *mut pspdef_t) {
-    S_StartSound(g, SoundOrigin::mobj((*player).mo.ptr(&g.p_tick)),
+pub unsafe extern "C" fn A_OpenShotgun2(g: &mut GameState, player: PlayerRef, psp: usize) {
+    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo.ptr(&g.p_tick)),
         sfx_dbopn as ::core::ffi::c_int,
     );
 }
 #[no_mangle]
-pub unsafe extern "C" fn A_LoadShotgun2(g: &mut GameState, mut player: *mut player_t, mut psp: *mut pspdef_t) {
-    S_StartSound(g, SoundOrigin::mobj((*player).mo.ptr(&g.p_tick)),
+pub unsafe extern "C" fn A_LoadShotgun2(g: &mut GameState, player: PlayerRef, psp: usize) {
+    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo.ptr(&g.p_tick)),
         sfx_dbload as ::core::ffi::c_int,
     );
 }
 #[no_mangle]
-pub unsafe extern "C" fn A_CloseShotgun2(g: &mut GameState, mut player: *mut player_t, mut psp: *mut pspdef_t) {
-    S_StartSound(g, SoundOrigin::mobj((*player).mo.ptr(&g.p_tick)),
+pub unsafe extern "C" fn A_CloseShotgun2(g: &mut GameState, player: PlayerRef, psp: usize) {
+    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo.ptr(&g.p_tick)),
         sfx_dbcls as ::core::ffi::c_int,
     );
     A_ReFire(g, player, psp);

@@ -1,5 +1,6 @@
 //! Think/action functions of `states[]`: a plain enum instead of C function pointers.
 use crate::types::*;
+use crate::src::g_game::PlayerRef;
 use crate::src::game::{GameState};
 use crate::src::p_enemy::{A_BabyMetal, A_BossDeath, A_BrainAwake, A_BrainDie, A_BrainExplode, A_BrainPain, A_BrainScream, A_BrainSpit, A_BruisAttack, A_BspiAttack, A_CPosAttack, A_CPosRefire, A_Chase, A_CloseShotgun2, A_CyberAttack, A_Explode, A_FaceTarget, A_Fall, A_FatAttack1, A_FatAttack2, A_FatAttack3, A_FatRaise, A_Fire, A_FireCrackle, A_HeadAttack, A_Hoof, A_KeenDie, A_LoadShotgun2, A_Look, A_Metal, A_OpenShotgun2, A_Pain, A_PainAttack, A_PainDie, A_PlayerScream, A_PosAttack, A_SPosAttack, A_SargAttack, A_Scream, A_SkelFist, A_SkelMissile, A_SkelWhoosh, A_SkullAttack, A_SpawnFly, A_SpawnSound, A_SpidRefire, A_StartFire, A_Tracer, A_TroopAttack, A_VileAttack, A_VileChase, A_VileStart, A_VileTarget, A_XScream};
 use crate::src::p_pspr::{A_BFGSpray, A_BFGsound, A_CheckReload, A_FireBFG, A_FireCGun, A_FireMissile, A_FirePistol, A_FirePlasma, A_FireShotgun, A_FireShotgun2, A_GunFlash, A_Light0, A_Light1, A_Light2, A_Lower, A_Punch, A_Raise, A_ReFire, A_Saw, A_WeaponReady};
@@ -142,7 +143,7 @@ impl Action {
         }
     }
     /// Runs a weapon action (`state_t::action` of a player sprite state).
-    pub unsafe fn call_weapon(self, g: &mut GameState, player: *mut player_t, psp: *mut pspdef_t) {
+    pub unsafe fn call_weapon(self, g: &mut GameState, player: PlayerRef, psp: usize) {
         match self {
             Action::BFGsound => A_BFGsound(g, player, psp),
             Action::CheckReload => A_CheckReload(g, player, psp),

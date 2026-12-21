@@ -182,7 +182,7 @@ pub unsafe fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 ) != 0
                 {
                     if g.g_game.players[g.st_stuff.plyr].powers[i as usize] == 0 {
-                        { let pl = &raw mut g.g_game.players[g.st_stuff.plyr]; { P_GivePower(g, pl, i); }; }
+                        { let pl = &raw mut g.g_game.players[g.st_stuff.plyr]; { P_GivePower(g, PlayerRef::of(&g.g_game, pl), i); }; }
                     } else if i != pw_strength as ::core::ffi::c_int {
                         g.g_game.players[g.st_stuff.plyr].powers[i as usize] = 1 as ::core::ffi::c_int;
                     } else {

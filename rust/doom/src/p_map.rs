@@ -30,7 +30,7 @@ pub unsafe extern "C" fn PIT_StompThing(g: &mut GameState, thing: MobjRef) -> bo
     if thing == g.p_map.tmthing {
         return true_0 as boolean;
     }
-    if g.p_tick.mobj(g.p_map.tmthing).player.ptr(&g.g_game).is_null() && g.g_game.gamemap != 30 as ::core::ffi::c_int {
+    if g.p_tick.mobj(g.p_map.tmthing).player.is_none() && g.g_game.gamemap != 30 as ::core::ffi::c_int {
         return false_0 as boolean;
     }
     { let __a1 = g.p_map.tmthing; let __a2 = g.p_map.tmthing; P_DamageMobj(g, thing, __a1, __a2, 10000 as ::core::ffi::c_int); };
@@ -125,7 +125,7 @@ pub unsafe extern "C" fn PIT_CheckLine(g: &mut GameState, mut ld: *mut line_t) -
         if (*ld).flags as ::core::ffi::c_int & ML_BLOCKING != 0 {
             return false_0 as boolean;
         }
-        if g.p_tick.mobj(g.p_map.tmthing).player.ptr(&g.g_game).is_null() && (*ld).flags as ::core::ffi::c_int & ML_BLOCKMONSTERS != 0
+        if g.p_tick.mobj(g.p_map.tmthing).player.is_none() && (*ld).flags as ::core::ffi::c_int & ML_BLOCKMONSTERS != 0
         {
             return false_0 as boolean;
         }
@@ -813,16 +813,16 @@ pub unsafe extern "C" fn PTR_UseTraverse(g: &mut GameState, mut in_0: *mut inter
     return false_0 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_UseLines(g: &mut GameState, mut player: *mut player_t) {
+pub unsafe extern "C" fn P_UseLines(g: &mut GameState, player: PlayerRef) {
     let mut angle: ::core::ffi::c_int = 0;
     let mut x1: fixed_t = 0;
     let mut y1: fixed_t = 0;
     let mut x2: fixed_t = 0;
     let mut y2: fixed_t = 0;
-    g.p_map.usething = (*player).mo;
-    angle = (g.p_tick.mobj((*player).mo).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_int;
-    x1 = g.p_tick.mobj((*player).mo).x;
-    y1 = g.p_tick.mobj((*player).mo).y;
+    g.p_map.usething = player.get(&g.g_game).mo;
+    angle = (g.p_tick.mobj(player.get(&g.g_game).mo).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_int;
+    x1 = g.p_tick.mobj(player.get(&g.g_game).mo).x;
+    y1 = g.p_tick.mobj(player.get(&g.g_game).mo).y;
     x2 = x1 + (USERANGE >> FRACBITS) * *g.tables.finecosine.offset(angle as isize);
     y2 = y1 + (USERANGE >> FRACBITS) * g.tables.finesine[angle as usize];
     P_PathTraverse(g, 

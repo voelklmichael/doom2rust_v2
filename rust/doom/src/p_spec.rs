@@ -1,3 +1,4 @@
+use crate::types::PlayerRef;
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::MobjRef;
@@ -365,7 +366,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
     let mut line: *mut line_t = ::core::ptr::null_mut::<line_t>();
     let mut ok: ::core::ffi::c_int = 0;
     line = g.p_setup.lines.offset(linenum as isize) as *mut line_t;
-    if g.p_tick.mobj(thing).player.ptr(&g.g_game).is_null() {
+    if g.p_tick.mobj(thing).player.is_none() {
         match g.p_tick.mobj(thing).type_0 as ::core::ffi::c_uint {
             33 | 34 | 35 | 31 | 32 | 16 => return,
             _ => {}
@@ -530,7 +531,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
             G_SecretExitLevel(g);
         }
         125 => {
-            if g.p_tick.mobj(thing).player.ptr(&g.g_game).is_null() {
+            if g.p_tick.mobj(thing).player.is_none() {
                 EV_Teleport(g, line, side, thing);
                 (*line).special = 0 as ::core::ffi::c_short;
             }
@@ -631,7 +632,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
             EV_DoPlat(g, line, blazeDWUS, 0 as ::core::ffi::c_int);
         }
         126 => {
-            if g.p_tick.mobj(thing).player.ptr(&g.g_game).is_null() {
+            if g.p_tick.mobj(thing).player.is_none() {
                 EV_Teleport(g, line, side, thing);
             }
         }
@@ -647,7 +648,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
 #[no_mangle]
 pub unsafe extern "C" fn P_ShootSpecialLine(g: &mut GameState, thing: MobjRef, mut line: *mut line_t) {
     let mut ok: ::core::ffi::c_int = 0;
-    if g.p_tick.mobj(thing).player.ptr(&g.g_game).is_null() {
+    if g.p_tick.mobj(thing).player.is_none() {
         ok = 0 as ::core::ffi::c_int;
         match (*line).special as ::core::ffi::c_int {
             46 => {
@@ -676,18 +677,18 @@ pub unsafe extern "C" fn P_ShootSpecialLine(g: &mut GameState, thing: MobjRef, m
     };
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: *mut player_t) {
+pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
     let mut sector: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
-    sector = (*g.p_tick.mobj((*player).mo).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup);
-    if g.p_tick.mobj((*player).mo).z != (*sector).floorheight {
+    sector = (*g.p_tick.mobj(player.get(&g.g_game).mo).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup);
+    if g.p_tick.mobj(player.get(&g.g_game).mo).z != (*sector).floorheight {
         return;
     }
     match (*sector).special as ::core::ffi::c_int {
         5 => {
-            if (*player).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0 {
+            if player.get(&g.g_game).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0 {
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(g, 
-                        (*player).mo,
+                        player.get(&g.g_game).mo,
                         MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
                         MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
                         10 as ::core::ffi::c_int,
@@ -696,10 +697,10 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             }
         }
         7 => {
-            if (*player).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0 {
+            if player.get(&g.g_game).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0 {
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(g, 
-                        (*player).mo,
+                        player.get(&g.g_game).mo,
                         MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
                         MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
                         5 as ::core::ffi::c_int,
@@ -708,12 +709,12 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             }
         }
         16 | 4 => {
-            if (*player).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0
+            if player.get(&g.g_game).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0
                 || P_Random(g) < 5 as ::core::ffi::c_int
             {
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(g, 
-                        (*player).mo,
+                        player.get(&g.g_game).mo,
                         MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
                         MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
                         20 as ::core::ffi::c_int,
@@ -722,20 +723,20 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             }
         }
         9 => {
-            (*player).secretcount += 1;
+            player.get_mut(&mut g.g_game).secretcount += 1;
             (*sector).special = 0 as ::core::ffi::c_short;
         }
         11 => {
-            (*player).cheats &= !(CF_GODMODE as ::core::ffi::c_int);
+            player.get_mut(&mut g.g_game).cheats &= !(CF_GODMODE as ::core::ffi::c_int);
             if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                 P_DamageMobj(g, 
-                    (*player).mo,
+                    player.get(&g.g_game).mo,
                     MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
                     MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
                     20 as ::core::ffi::c_int,
                 );
             }
-            if (*player).health <= 10 as ::core::ffi::c_int {
+            if player.get(&g.g_game).health <= 10 as ::core::ffi::c_int {
                 G_ExitLevel(g);
             }
         }

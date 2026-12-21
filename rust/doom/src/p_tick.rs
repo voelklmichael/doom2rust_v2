@@ -262,7 +262,7 @@ pub unsafe extern "C" fn P_Ticker(g: &mut GameState) {
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
         if g.g_game.playeringame[i as usize] != 0 {
-            { let __a0 = (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t; P_PlayerThink(g, __a0); };
+            { let __a0 = (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t; P_PlayerThink(g, PlayerRef::of(&g.g_game, __a0)); };
         }
         i += 1;
     }

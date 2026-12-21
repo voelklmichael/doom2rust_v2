@@ -864,6 +864,7 @@ macro_rules! arr_ref {
             pub const NONE: $name = $name(0);
             pub fn from_index(i: i64) -> $name { $name(i + 1) }
             pub fn index(self) -> i64 { self.0 - 1 }
+            pub fn is_none(self) -> bool { self == $name::NONE }
             pub unsafe fn of(s: &$st, p: *mut $ty) -> $name {
                 if p.is_null() { $name::NONE } else { $name(p.offset_from(s.$field.as_ptr()) as i64 + 1) }
             }
