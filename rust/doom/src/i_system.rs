@@ -11,24 +11,26 @@ pub fn I_Tactile(
     mut total: ::core::ffi::c_int,
 ) {
 }
-unsafe extern "C" fn AutoAllocMemory(g: &mut GameState, 
-    mut size: *mut ::core::ffi::c_int,
+unsafe fn AutoAllocMemory(g: &mut GameState, 
+    size: *mut ::core::ffi::c_int,
     mut default_ram: ::core::ffi::c_int,
-    mut min_ram: ::core::ffi::c_int,
+    min_ram: ::core::ffi::c_int,
 ) -> *mut byte {
-    let mut zonemem: *mut byte = ::core::ptr::null_mut::<byte>();
-    zonemem = ::core::ptr::null_mut::<byte>();
-    while zonemem.is_null() {
+    loop {
         if default_ram < min_ram {
             I_Error(g, &::std::format!("Unable to allocate {} MiB of RAM for zone", default_ram));
         }
         *size = default_ram * 1024 as ::core::ffi::c_int * 1024 as ::core::ffi::c_int;
-        zonemem = crate::src::cstr::malloc(*size as size_t) as *mut byte;
-        if zonemem.is_null() {
-            default_ram -= 1 as ::core::ffi::c_int;
+        // 16 byte aligned backing store owned by GameState (the zone allocator carves it up by pointer)
+        let words = (*size as usize) / 16;
+        let mut mem: Vec<u128> = Vec::new();
+        if mem.try_reserve_exact(words).is_ok() {
+            mem.resize(words, 0);
+            g.i_system.zone_mem = mem;
+            return g.i_system.zone_mem.as_mut_ptr() as *mut byte;
         }
+        default_ram -= 1 as ::core::ffi::c_int;
     }
-    return zonemem;
 }
 #[no_mangle]
 pub unsafe extern "C" fn I_ZoneBase(g: &mut GameState, mut size: *mut ::core::ffi::c_int) -> *mut byte {
@@ -222,6 +224,7 @@ pub unsafe extern "C" fn I_GetMemoryValue(g: &mut GameState,
 
 pub struct ISystemState {
     pub exit_funcs: Vec<(atexit_func_t, bool)>,
+    pub zone_mem: Vec<u128>,
     pub already_quitting: boolean,
     pub mem_dump_win98: [::core::ffi::c_uchar; 10],
     pub mem_dump_dosbox: [::core::ffi::c_uchar; 10],
@@ -231,6 +234,7 @@ impl ISystemState {
     pub const fn new() -> Self {
         Self {
             exit_funcs: Vec::new(),
+            zone_mem: Vec::new(),
             already_quitting: false_0 as boolean,
             mem_dump_win98: [
     0x9e as ::core::ffi::c_int as ::core::ffi::c_uchar,
