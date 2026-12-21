@@ -1517,19 +1517,15 @@ pub struct line_s {
     pub validcount: i32,
     pub specialdata: SpecialRef,
 }
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
 #[repr(u32)]
 #[allow(non_camel_case_types)]
 pub enum slopetype_t {
+    #[default]
     ST_HORIZONTAL = 0,
     ST_VERTICAL = 1,
     ST_POSITIVE = 2,
     ST_NEGATIVE = 3,
-}
-impl Default for slopetype_t {
-    fn default() -> Self {
-        ST_HORIZONTAL
-    }
 }
 impl slopetype_t {
     pub fn from_i32(v: i32) -> Self {
