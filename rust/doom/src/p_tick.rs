@@ -18,6 +18,7 @@ use crate::src::game::{GameState};
 pub struct MobjRef(pub u64);
 impl MobjRef {
     pub const NONE: MobjRef = MobjRef(0);
+    pub fn is_none(self) -> bool { self.0 == 0 }
     /// The referenced mobj, or null.
     pub fn ptr(self, t: &PTickState) -> *mut mobj_t {
         t.mobj_ptr(self)
@@ -291,6 +292,24 @@ impl PTickState {
             }
             _ => ::core::ptr::null_mut(),
         }
+    }
+    fn mobj_slot(&self, r: MobjRef) -> Option<usize> {
+        match r.0.checked_sub(1) {
+            Some(v) if (v >> 24) as u32 == self.mobj_gen && ((v & 0xff_ffff) as usize) < self.mobjs.len() => Some((v & 0xff_ffff) as usize),
+            _ => None,
+        }
+    }
+    /// True if `r` refers to a mobj of the current arena (removed mobjs included).
+    pub fn alive(&self, r: MobjRef) -> bool {
+        self.mobj_slot(r).is_some()
+    }
+    /// Safe access to the mobj `r` refers to; panics for none/stale references (C: null dereference).
+    pub fn mobj(&self, r: MobjRef) -> &mobj_t {
+        &self.mobjs[self.mobj_slot(r).expect("null mobj reference")].mobj
+    }
+    pub fn mobj_mut(&mut self, r: MobjRef) -> &mut mobj_t {
+        let i = self.mobj_slot(r).expect("null mobj reference");
+        &mut self.mobjs[i].mobj
     }
     /// The mobj `r` refers to, or null (also for references into an earlier level's arena).
     pub fn mobj_ptr(&self, r: MobjRef) -> *mut mobj_t {

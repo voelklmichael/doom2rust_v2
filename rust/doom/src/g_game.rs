@@ -1831,3 +1831,7 @@ impl GGameState {
 }
 
 crate::arr_ref!(PlayerRef, player_t, GGameState, players);
+impl PlayerRef {
+    pub fn get(self, s: &GGameState) -> &player_t { &s.players[self.index() as usize] }
+    pub fn get_mut(self, s: &mut GGameState) -> &mut player_t { &mut s.players[self.index() as usize] }
+}

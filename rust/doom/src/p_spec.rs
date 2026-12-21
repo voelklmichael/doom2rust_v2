@@ -360,8 +360,9 @@ pub unsafe extern "C" fn P_FindMinSurroundingLight(g: &mut GameState,
 pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState, 
     mut linenum: ::core::ffi::c_int,
     mut side: ::core::ffi::c_int,
-    mut thing: *mut mobj_t,
+    thing: MobjRef,
 ) {
+    let thing = thing.ptr(&g.p_tick);
     let mut line: *mut line_t = ::core::ptr::null_mut::<line_t>();
     let mut ok: ::core::ffi::c_int = 0;
     line = g.p_setup.lines.offset(linenum as isize) as *mut line_t;
@@ -645,7 +646,8 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
     };
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_ShootSpecialLine(g: &mut GameState, mut thing: *mut mobj_t, mut line: *mut line_t) {
+pub unsafe extern "C" fn P_ShootSpecialLine(g: &mut GameState, thing: MobjRef, mut line: *mut line_t) {
+    let thing = thing.ptr(&g.p_tick);
     let mut ok: ::core::ffi::c_int = 0;
     if (*thing).player.ptr(&g.g_game).is_null() {
         ok = 0 as ::core::ffi::c_int;

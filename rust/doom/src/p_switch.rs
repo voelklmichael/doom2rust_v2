@@ -136,10 +136,11 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_UseSpecialLine(g: &mut GameState, 
-    mut thing: *mut mobj_t,
+    thing: MobjRef,
     mut line: *mut line_t,
     mut side: ::core::ffi::c_int,
 ) -> boolean {
+    let thing = thing.ptr(&g.p_tick);
     if side != 0 {
         match (*line).special as ::core::ffi::c_int {
             124 => {}

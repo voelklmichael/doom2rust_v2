@@ -378,7 +378,7 @@ pub unsafe extern "C" fn P_TryMove(g: &mut GameState,
             oldside = { P_PointOnLineSide(&g.p_setup, oldx, oldy, ld) };
             if side != oldside {
                 if (*ld).special != 0 {
-                    { let __a0 = ld.offset_from(g.p_setup.lines) as ::core::ffi::c_long as ::core::ffi::c_int; P_CrossSpecialLine(g, __a0, oldside, thing); };
+                    { let __a0 = ld.offset_from(g.p_setup.lines) as ::core::ffi::c_long as ::core::ffi::c_int; P_CrossSpecialLine(g, __a0, oldside, MobjRef::of(thing)); };
                 }
             }
         }
@@ -642,7 +642,7 @@ pub unsafe extern "C" fn PTR_ShootTraverse(g: &mut GameState, mut in_0: *mut int
     if (*in_0).isaline != 0 {
         li = (*in_0).d.line;
         if (*li).special != 0 {
-            { let __a0 = g.p_map.shootthing.ptr(&g.p_tick); P_ShootSpecialLine(g, __a0, li); };
+            { let __a0 = g.p_map.shootthing.ptr(&g.p_tick); P_ShootSpecialLine(g, MobjRef::of(__a0), li); };
         }
         if !((*li).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
             P_LineOpening(g, li);
@@ -818,7 +818,7 @@ pub unsafe extern "C" fn PTR_UseTraverse(g: &mut GameState, mut in_0: *mut inter
     if P_PointOnLineSide(&g.p_setup, (*g.p_map.usething.ptr(&g.p_tick)).x, (*g.p_map.usething.ptr(&g.p_tick)).y, (*in_0).d.line) == 1 as ::core::ffi::c_int {
         side = 1 as ::core::ffi::c_int;
     }
-    { let __a0 = g.p_map.usething.ptr(&g.p_tick); P_UseSpecialLine(g, __a0, (*in_0).d.line, side); };
+    { let __a0 = g.p_map.usething.ptr(&g.p_tick); P_UseSpecialLine(g, MobjRef::of(__a0), (*in_0).d.line, side); };
     return false_0 as boolean;
 }
 #[no_mangle]
