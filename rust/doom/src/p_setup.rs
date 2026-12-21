@@ -79,7 +79,7 @@ pub unsafe extern "C" fn GetSectorAtNullAddress(g: &mut GameState) -> *mut secto
             z: 0,
         },
         validcount: 0,
-        thinglist: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
+        thinglist: MobjRef::NONE,
         specialdata: ::core::ptr::null::<::core::ffi::c_void>() as *mut ::core::ffi::c_void,
         linecount: 0,
         lines: ::core::ptr::null::<*mut line_s>() as *mut *mut line_s,
@@ -214,7 +214,7 @@ pub unsafe extern "C" fn P_LoadSectors(g: &mut GameState, mut lump: ::core::ffi:
         (*ss).lightlevel = (*ms).lightlevel;
         (*ss).special = (*ms).special;
         (*ss).tag = (*ms).tag;
-        (*ss).thinglist = ::core::ptr::null_mut::<mobj_t>();
+        (*ss).thinglist = MobjRef::NONE;
         i += 1;
         ss = ss.offset(1);
         ms = ms.offset(1);

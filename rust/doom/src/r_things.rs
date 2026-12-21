@@ -403,10 +403,10 @@ pub unsafe extern "C" fn R_AddSprites(g: &mut GameState, mut sec: *mut sector_t)
         g.r_things.spritelights = &raw mut *(&raw mut g.r_main.scalelight as *mut [*mut lighttable_t; 48])
             .offset(lightnum as isize) as *mut *mut lighttable_t;
     }
-    thing = (*sec).thinglist;
+    thing = (*sec).thinglist.ptr(&g.p_tick);
     while !thing.is_null() {
         R_ProjectSprite(g, thing);
-        thing = (*thing).snext as *mut mobj_t;
+        thing = (*thing).snext.ptr(&g.p_tick) as *mut mobj_t;
     }
 }
 #[no_mangle]

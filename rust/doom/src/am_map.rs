@@ -935,7 +935,7 @@ pub unsafe extern "C" fn AM_drawThings(g: &mut GameState,
     let mut t: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
-        t = (*g.p_setup.sectors.offset(i as isize)).thinglist;
+        t = (*g.p_setup.sectors.offset(i as isize)).thinglist.ptr(&g.p_tick);
         while !t.is_null() {
             AM_drawLineCharacter(g.alias(), 
                 &raw mut thintriangle_guy as *mut mline_t,
@@ -948,7 +948,7 @@ pub unsafe extern "C" fn AM_drawThings(g: &mut GameState,
                 (*t).x,
                 (*t).y,
             );
-            t = (*t).snext as *mut mobj_t;
+            t = (*t).snext.ptr(&g.p_tick) as *mut mobj_t;
         }
         i += 1;
     }
