@@ -785,18 +785,11 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
             Thinker::None => {}
             Thinker::Mobj(id) => {
                 let m: *mut mobj_t = &mut *g.p_tick.mobjs[id.0 as usize].mobj;
-                if (*m).thinker.removed != 0 {
-                    let zone = ::core::mem::replace(&mut g.p_tick.mobjs[id.0 as usize].zone, ::core::ptr::null_mut());
-                    Z_Free(g, zone);
-                } else {
+                if (*m).thinker.removed == 0 {
                     P_RemoveMobj(g, m)
                 }
             }
-            _ => {
-                // Specials are dropped by P_InitThinkers; free their zone blocks like C did.
-                let zone = slot.zone;
-                Z_Free(g, zone);
-            }
+            _ => {}
         }
     }
     P_InitThinkers(g);

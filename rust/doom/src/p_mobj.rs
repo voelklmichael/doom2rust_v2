@@ -635,7 +635,7 @@ pub unsafe extern "C" fn P_CheckMissileSpawn(g: &mut GameState, mut th: *mut mob
 pub unsafe extern "C" fn P_SubstNullMobj(mut mobj: *mut mobj_t) -> *mut mobj_t {
     if mobj.is_null() {
         static mut dummy_mobj: mobj_t = mobj_s {
-            thinker: thinker_s { _links: [0; 2], removed: 0, id: 0 },
+            thinker: thinker_s { removed: 0, id: 0 },
             x: 0,
             y: 0,
             z: 0,

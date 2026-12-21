@@ -2,7 +2,6 @@ use crate::types::*;
 use crate::src::p_mobj::{P_RespawnSpecials};
 use crate::src::p_spec::{P_UpdateSpecials};
 use crate::src::p_user::{P_PlayerThink};
-use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::p_doors::T_VerticalDoor;
 use crate::src::p_mobj::P_MobjThinker;
 use crate::src::p_floor::T_MoveFloor;
@@ -10,10 +9,6 @@ use crate::src::p_ceilng::T_MoveCeiling;
 use crate::src::p_plats::T_PlatRaise;
 use crate::src::p_lights::{T_FireFlicker, T_LightFlash, T_StrobeFlash, T_Glow};
 use crate::src::game::{GameState};
-/// Size of the C `thinker_t` header (prev, next, function). The specials no longer embed it, but their
-/// zone "shadow" blocks keep the C block size so zone fragmentation (which the oracle's frame hashes are
-/// sensitive to via uninitialised texture memory) stays identical. Goes away with the zone allocator.
-pub const THINKER_HDR: usize = 24;
 
 /// Reference to a mobj stored in a field (`target`, `tracer`, `player.mo`, ...): its arena id (generation << 24 | index) + 1, 0 = none.
 /// 8 bytes like the C pointer it replaces, so `mobj_t`/`sector_t` keep their C sizes (zone layout).
@@ -39,8 +34,6 @@ impl MobjRef {
 pub struct MobjId(pub u32);
 pub struct MobjEntry {
     pub mobj: Box<mobj_t>,
-    /// Zone "shadow" block with the C block size (see `THINKER_HDR`); null once freed.
-    pub zone: *mut ::core::ffi::c_void,
 }
 /// One entry of the thinker list. Specials own their data; mobjs are still zone memory.
 pub enum Thinker {
@@ -67,8 +60,6 @@ pub enum Sched {
 pub struct ThinkerSlot {
     pub kind: Thinker,
     pub sched: Sched,
-    /// Zone "shadow" block of the special (see `THINKER_HDR`); null for mobjs.
-    pub zone: *mut ::core::ffi::c_void,
 }
 impl Thinker {
     fn special_addr(&self) -> *const ::core::ffi::c_void {
@@ -116,12 +107,11 @@ pub unsafe extern "C" fn P_InitThinkers(g: &mut GameState) {
     g.p_tick.mobj_gen = (g.p_tick.mobj_gen + 1) & 0xff;
 }
 /// Allocates a zeroed mobj in the arena (not yet in the thinker list; see `P_AddThinker`).
-pub unsafe fn P_NewMobj(g: &mut GameState, tag: ::core::ffi::c_int) -> *mut mobj_t {
-    let zone = Z_Malloc(g, ::core::mem::size_of::<mobj_t>() as ::core::ffi::c_int, tag, ::core::ptr::null_mut());
+pub unsafe fn P_NewMobj(g: &mut GameState, _tag: ::core::ffi::c_int) -> *mut mobj_t {
     let mut b: Box<mobj_t> = Box::new(::core::mem::zeroed());
     b.thinker.id = (g.p_tick.mobj_gen << 24) | g.p_tick.mobjs.len() as ::core::ffi::c_uint;
     let p: *mut mobj_t = &mut *b;
-    g.p_tick.mobjs.push(MobjEntry { mobj: b, zone });
+    g.p_tick.mobjs.push(MobjEntry { mobj: b });
     p
 }
 /// Adds a mobj created by `P_NewMobj` (its embedded `thinker_t` is the first field).
@@ -132,22 +122,15 @@ pub unsafe extern "C" fn P_AddThinker(g: &mut GameState, mut thinker: *mut think
     g.p_tick.thinkers.push(ThinkerSlot {
         kind: Thinker::Mobj(MobjId(id as u32)),
         sched: Sched::Active,
-        zone: ::core::ptr::null_mut(),
     });
 }
 /// Adds a zero-initialised special (the caller fills in the fields) at the end of the thinker list and
 /// returns a pointer to its heap data, which stays valid until `P_RunThinkers` frees it after
 /// `P_RemoveSpecial`.
-pub unsafe fn P_AddSpecial<T: Special>(g: &mut GameState, tag: ::core::ffi::c_int) -> *mut T {
-    let zone = Z_Malloc(
-        g,
-        (::core::mem::size_of::<T>() + THINKER_HDR) as ::core::ffi::c_int,
-        tag,
-        ::core::ptr::null_mut(),
-    );
+pub unsafe fn P_AddSpecial<T: Special>(g: &mut GameState, _tag: ::core::ffi::c_int) -> *mut T {
     let mut b: Box<T> = Box::new(::core::mem::zeroed());
     let p: *mut T = &mut *b;
-    g.p_tick.thinkers.push(ThinkerSlot { kind: T::wrap(b), sched: Sched::Active, zone });
+    g.p_tick.thinkers.push(ThinkerSlot { kind: T::wrap(b), sched: Sched::Active });
     p
 }
 /// Marks a special for removal (it is freed when `P_RunThinkers` reaches it, never run again).
@@ -225,16 +208,12 @@ pub unsafe extern "C" fn P_RunThinkers(g: &mut GameState) {
         match run {
             Run::Skip => {}
             Run::Free => {
-                let zone = slot.zone;
                 slot.kind = Thinker::None;
-                Z_Free(g, zone);
             }
             Run::Mobj(id) => {
                 let currentthinker = &mut *g.p_tick.mobjs[id.0 as usize].mobj as *mut mobj_t as *mut thinker_t;
                 if (*currentthinker).removed != 0 {
                     g.p_tick.thinkers[i].kind = Thinker::None;
-                    let zone = ::core::mem::replace(&mut g.p_tick.mobjs[id.0 as usize].zone, ::core::ptr::null_mut());
-                    Z_Free(g, zone);
                 } else {
                     P_MobjThinker(g, currentthinker as *mut mobj_t);
                 }
@@ -322,6 +301,4 @@ impl PTickState {
         }
     }
 }
-// Zone block sizes must match the C structs (see `THINKER_HDR`).
-const _: () = assert!(::core::mem::size_of::<mobj_t>() == 224);
 const _: () = assert!(::core::mem::size_of::<MobjRef>() == ::core::mem::size_of::<*mut mobj_t>());

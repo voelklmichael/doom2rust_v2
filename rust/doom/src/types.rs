@@ -62,9 +62,8 @@ pub type angle_t = ::core::ffi::c_uint;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct thinker_s {
-    /// Unused; the 24 byte C header (prev, next, function) is kept as padding so zone-block sizes and the
+    
     /// `degenmobj_t`/`mobj_t` prefix layout stay identical.
-    pub _links: [usize; 2],
     /// Set by `P_RemoveMobj`: the mobj is freed when `P_RunThinkers` reaches it (C: function == -1).
     pub removed: ::core::ffi::c_uint,
     /// Index of this mobj in the arena `g.p_tick.mobjs` (see `MobjRef`).
