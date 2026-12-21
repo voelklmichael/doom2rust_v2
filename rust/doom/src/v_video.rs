@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Video helpers: patch drawing, blocks, screen buffers (C: v_video.c).
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::i_video::{I_GetPaletteIndex};

@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Renderer setup, view transform and frame driver (C: r_main.c).
 use crate::types::SegRef;
 use crate::types::SubsectorRef;
 use crate::src::p_setup::PSetupState;

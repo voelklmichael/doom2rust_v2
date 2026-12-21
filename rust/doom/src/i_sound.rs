@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Sound/music backend stub: tracks channels without mixing (C: i_sound.c).
 use crate::types::*;
 use crate::src::game::{GameState};
 // The port has no sound or music backend: in the C code `sound_module`/`music_module` were always NULL,

@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Sine/tangent/arctangent lookup tables (C: tables.c).
 use crate::types::*;
 use crate::src::game::GameState;
 pub fn SlopeDiv(

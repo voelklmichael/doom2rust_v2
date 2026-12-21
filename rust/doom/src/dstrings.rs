@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Built-in user-visible message strings (C: dstrings.c).
 
 pub struct DstringsState {
     pub doom1_endmsg: [&'static str; 8],

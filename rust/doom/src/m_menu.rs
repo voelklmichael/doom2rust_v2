@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Main menu, load/save menus, options and message dialogs (C: m_menu.c).
 use crate::types::*;
 #[allow(unused_imports)]
 use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};

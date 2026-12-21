@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Screen wipe (melt) transition effect (C: f_wipe.c).
 use crate::types::*;
 use crate::src::m_random::{M_Random};
 use crate::src::v_video::{V_DrawBlock, V_MarkRect};

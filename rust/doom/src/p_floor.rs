@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Floor movers and stair building (C: p_floor.c).
 use crate::types::SideRef;
 use crate::types::SectorRef;
 use crate::types::SpecialRef;

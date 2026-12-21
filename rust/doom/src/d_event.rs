@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Input event and ticcmd/button definitions (C: d_event.c).
 use crate::types::*;
 use crate::src::game::{GameState};
 pub fn D_PostEvent(g: &mut GameState, ev: &event_t) {

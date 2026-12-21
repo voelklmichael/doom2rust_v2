@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Timer: tic counter and sleeping (C: i_timer.c).
 use crate::types::*;
 use crate::src::doomgeneric_headless::{DG_GetTicksMs, DG_SleepMs};
 use crate::src::game::{GameState};

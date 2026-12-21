@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Sound channels, positional volume and music selection (C: s_sound.c).
 use crate::types::SectorRef;
 use crate::types::*;
 use crate::src::i_sound::{I_GetSfxLumpNum, I_PauseSong, I_PlaySong, I_PrecacheSounds, I_RegisterSong, I_ResumeSong, I_SetMusicVolume, I_ShutdownMusic, I_ShutdownSound, I_SoundIsPlaying, I_StartSound, I_StopSong, I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams};

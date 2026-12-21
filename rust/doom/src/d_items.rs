@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Weapon info table: ammo type and state indices per weapon (C: d_items.c).
 use crate::types::*;
 
 pub struct DItemsState {

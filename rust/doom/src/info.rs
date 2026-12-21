@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Static tables of sprite names, mobj states and mobj type info (C: info.c).
 use crate::types::*;
 use crate::src::action::Action;
 

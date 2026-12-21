@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Sprite and player-weapon rendering (C: r_things.c).
 use crate::types::SectorRef;
 use crate::types::*;
 use crate::src::i_system::{I_Error};

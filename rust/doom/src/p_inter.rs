@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Object interaction: pickups, damage, kills (C: p_inter.c).
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::src::am_map::{AM_Stop};

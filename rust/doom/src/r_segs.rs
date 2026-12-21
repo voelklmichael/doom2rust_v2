@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Wall segment rendering (C: r_segs.c).
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedMul};
 use crate::src::r_data::{R_GetColumn};

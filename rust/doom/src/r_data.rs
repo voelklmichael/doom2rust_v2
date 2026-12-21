@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Texture, flat and sprite data loading and lookup (C: r_data.c).
 use crate::types::*;
 use crate::src::i_system::{I_ConsoleStdout, I_Error};
 use crate::src::w_wad::{W_CheckNumForName, W_GetNumForName, W_LumpData, lumpname_matches, name_key};

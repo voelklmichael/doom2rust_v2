@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Status bar: face, cheats and per-frame updates (C: st_stuff.c).
 #[allow(unused_imports)]
 use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
 use crate::types::*;

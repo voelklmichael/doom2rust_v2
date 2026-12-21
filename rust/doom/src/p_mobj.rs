@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Map object spawning, removal, state changes and movement (C: p_mobj.c).
 use crate::types::SubsectorRef;
 use crate::types::MobjRef;
 use crate::types::*;

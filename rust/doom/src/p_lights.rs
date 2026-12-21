@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Light effects: flicker, strobe, glow (C: p_lights.c).
 use crate::types::LineRef;
 use crate::types::SectorRef;
 use crate::types::*;

@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Sound effect and music info tables (C: sounds.c).
 use crate::types::*;
 use crate::src::game::GameState;
 pub fn sounds_static_init(g: &mut GameState) {

@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Door thinkers and door specials (C: p_doors.c).
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;

@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+//! Player movement, view bobbing and per-tic player thinking (C: p_user.c).
 use crate::types::*;
 use crate::src::m_fixed::{FixedMul};
 use crate::src::p_map::{P_UseLines};
