@@ -1,5 +1,4 @@
 use crate::types::*;
-use crate::src::p_mobj::{P_MobjThinker};
 use crate::src::game::{GameState};
 unsafe extern "C" fn mix(g: &mut GameState, mut v: uint32_t) {
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
@@ -30,11 +29,7 @@ pub unsafe extern "C" fn Oracle_StateHash(g: &mut GameState) -> uint64_t {
         if t.is_null() {
             continue;
         }
-        if !((*t).function.acp1
-            != ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
-                Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
-            ))
-        {
+        if !t.is_null() {
             let mut m: *mut mobj_t = t as *mut mobj_t;
             mix(g, (*m).x as uint32_t);
             mix(g, (*m).y as uint32_t);

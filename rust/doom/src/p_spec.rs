@@ -34,7 +34,6 @@ use crate::types::{
     PU_LEVSPEC,
     SLOWDARK,
     TICRATE,
-    actionf_p1,
     animdef_t,
     blazeDWUS,
     boolean,

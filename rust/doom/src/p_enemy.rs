@@ -8,7 +8,7 @@ use crate::src::p_floor::{EV_DoFloor};
 use crate::src::p_inter::{P_DamageMobj};
 use crate::src::p_map::{P_AimLineAttack, P_CheckPosition, P_LineAttack, P_RadiusAttack, P_TeleportMove, P_TryMove};
 use crate::src::p_maputl::{P_AproxDistance, P_BlockThingsIterator, P_LineOpening, P_SetThingPosition, P_UnsetThingPosition, openrange};
-use crate::src::p_mobj::{P_MobjThinker, P_RemoveMobj, P_SetMobjState, P_SpawnMissile, P_SpawnMobj, P_SpawnPuff, P_SubstNullMobj};
+use crate::src::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnMissile, P_SpawnMobj, P_SpawnPuff, P_SubstNullMobj};
 use crate::src::p_pspr::{A_ReFire};
 use crate::src::p_setup::{bmaporgx, bmaporgy};
 use crate::src::p_sight::{P_CheckSight};
@@ -405,11 +405,7 @@ pub unsafe extern "C" fn A_KeenDie(g: &mut GameState, mut mo: *mut mobj_t) {
         if th.is_null() {
             continue;
         }
-        if !((*th).function.acp1
-            != ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
-                Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
-            ))
-        {
+        if !th.is_null() {
             mo2 = th as *mut mobj_t;
             if mo2 != mo
                 && (*mo2).type_0 as ::core::ffi::c_uint == (*mo).type_0 as ::core::ffi::c_uint
@@ -1179,11 +1175,7 @@ pub unsafe extern "C" fn A_PainShootSkull(g: &mut GameState, mut actor: *mut mob
         if currentthinker.is_null() {
             continue;
         }
-        if (*currentthinker).function.acp1
-            == ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
-                Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
-            )
-            && (*(currentthinker as *mut mobj_t)).type_0 as ::core::ffi::c_uint
+        if (*(currentthinker as *mut mobj_t)).type_0 as ::core::ffi::c_uint
                 == MT_SKULL as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             count += 1;
@@ -1376,11 +1368,7 @@ pub unsafe extern "C" fn A_BossDeath(g: &mut GameState, mut mo: *mut mobj_t) {
         if th.is_null() {
             continue;
         }
-        if !((*th).function.acp1
-            != ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
-                Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
-            ))
-        {
+        if !th.is_null() {
             mo2 = th as *mut mobj_t;
             if mo2 != mo
                 && (*mo2).type_0 as ::core::ffi::c_uint == (*mo).type_0 as ::core::ffi::c_uint
@@ -1491,11 +1479,7 @@ pub unsafe extern "C" fn A_BrainAwake(g: &mut GameState, mut mo: *mut mobj_t) {
         if thinker.is_null() {
             continue;
         }
-        if !((*thinker).function.acp1
-            != ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
-                Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
-            ))
-        {
+        if !thinker.is_null() {
             m = thinker as *mut mobj_t;
             if (*m).type_0 as ::core::ffi::c_uint
                 == MT_BOSSTARGET as ::core::ffi::c_int as ::core::ffi::c_uint

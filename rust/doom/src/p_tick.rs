@@ -4,6 +4,7 @@ use crate::src::p_spec::{P_UpdateSpecials};
 use crate::src::p_user::{P_PlayerThink};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::p_doors::T_VerticalDoor;
+use crate::src::p_mobj::P_MobjThinker;
 use crate::src::p_floor::T_MoveFloor;
 use crate::src::p_ceilng::T_MoveCeiling;
 use crate::src::p_plats::T_PlatRaise;
@@ -170,14 +171,6 @@ pub unsafe fn P_IsStasis(g: &mut GameState, p: *const ::core::ffi::c_void) -> bo
     g.p_tick.special_slot(p).map_or(false, |s| s.sched == Sched::Stasis)
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_RemoveThinker(mut thinker: *mut thinker_t) {
-    (*thinker).function.acv = ::core::mem::transmute::<isize, actionf_v>(
-        -(1 as ::core::ffi::c_int) as isize,
-    );
-}
-#[no_mangle]
-pub unsafe extern "C" fn P_AllocateThinker(mut thinker: *mut thinker_t) {}
-#[no_mangle]
 pub unsafe extern "C" fn P_RunThinkers(g: &mut GameState) {
     // Thinkers added while running are appended and run in the same pass (as in the linked list).
     enum Run {
@@ -219,21 +212,12 @@ pub unsafe extern "C" fn P_RunThinkers(g: &mut GameState) {
             }
             Run::Mobj(id) => {
                 let currentthinker = &mut *g.p_tick.mobjs[id.0 as usize].mobj as *mut mobj_t as *mut thinker_t;
-                if (*currentthinker).function.acv
-                    == ::core::mem::transmute::<isize, actionf_v>(
-                        -(1 as ::core::ffi::c_int) as isize,
-                    )
-                {
+                if (*currentthinker).removed != 0 {
                     g.p_tick.thinkers[i].kind = Thinker::None;
                     let zone = ::core::mem::replace(&mut g.p_tick.mobjs[id.0 as usize].zone, ::core::ptr::null_mut());
                     Z_Free(g, zone);
-                } else if (*currentthinker).function.acp1.is_some() {
-                    (*currentthinker)
-                        .function
-                        .acp1
-                        .expect("non-null function pointer")(g, 
-                        currentthinker as *mut ::core::ffi::c_void
-                    );
+                } else {
+                    P_MobjThinker(g, currentthinker as *mut mobj_t);
                 }
             }
             Run::Door(p) => T_VerticalDoor(g, p),
@@ -282,10 +266,14 @@ pub struct PTickState {
     pub prev_mobjs: Vec<MobjEntry>,
 }
 impl PTickState {
-    /// The mobj's `thinker_t` at list index `i`, or null for freed slots and specials.
+    /// The live (not removed) mobj at list index `i` as its `thinker_t`, or null for freed slots,
+    /// removed mobjs and specials.
     pub fn thinker_ptr(&self, i: usize) -> *mut thinker_t {
         match self.thinkers[i].kind {
-            Thinker::Mobj(id) => &*self.mobjs[id.0 as usize].mobj as *const mobj_t as *mut thinker_t,
+            Thinker::Mobj(id) => {
+                let m = &*self.mobjs[id.0 as usize].mobj;
+                if m.thinker.removed != 0 { ::core::ptr::null_mut() } else { m as *const mobj_t as *mut thinker_t }
+            }
             _ => ::core::ptr::null_mut(),
         }
     }

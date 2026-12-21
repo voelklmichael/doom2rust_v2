@@ -111,12 +111,6 @@ unsafe extern "C" fn saveg_write_mapthing_t(g: &mut GameState, mut str: *mut map
     saveg_write16(g, (*str).type_0);
     saveg_write16(g, (*str).options);
 }
-unsafe extern "C" fn saveg_read_actionf_t(g: &mut GameState, mut str: *mut actionf_t) {
-    (*str).acp1 = ::core::mem::transmute::<*mut ::core::ffi::c_void, actionf_p1>(saveg_readp(g));
-}
-unsafe extern "C" fn saveg_write_actionf_t(g: &mut GameState, mut str: *mut actionf_t) {
-    saveg_writep(g, ::core::mem::transmute::<actionf_p1, *mut ::core::ffi::c_void>((*str).acp1));
-}
 /// Header of an archived special: two (unused) link pointers and the think function word, which is
 /// non-zero for a running special and zero for one in stasis. Returns whether it is running.
 unsafe fn saveg_read_special_hdr(g: &mut GameState) -> bool {
@@ -129,20 +123,9 @@ unsafe fn saveg_write_special_hdr(g: &mut GameState, think: usize, running: bool
     saveg_writep(g, ::core::ptr::null_mut());
     saveg_writep(g, if running { think as *mut ::core::ffi::c_void } else { ::core::ptr::null_mut() });
 }
-unsafe extern "C" fn saveg_read_thinker_t(g: &mut GameState, mut str: *mut thinker_t) {
-    saveg_readp(g);
-    saveg_readp(g);
-    saveg_read_actionf_t(g, &raw mut (*str).function);
-}
-unsafe extern "C" fn saveg_write_thinker_t(g: &mut GameState, mut str: *mut thinker_t) {
-    // The list links no longer exist; the savegame format keeps two (garbage) pointer slots.
-    saveg_writep(g, ::core::ptr::null_mut());
-    saveg_writep(g, ::core::ptr::null_mut());
-    saveg_write_actionf_t(g, &raw mut (*str).function);
-}
 unsafe extern "C" fn saveg_read_mobj_t(g: &mut GameState, mut str: *mut mobj_t) {
     let mut pl: ::core::ffi::c_int = 0;
-    saveg_read_thinker_t(g, &raw mut (*str).thinker);
+    saveg_read_special_hdr(g);
     (*str).x = saveg_read32(g) as fixed_t;
     (*str).y = saveg_read32(g) as fixed_t;
     (*str).z = saveg_read32(g) as fixed_t;
@@ -189,7 +172,7 @@ unsafe extern "C" fn saveg_read_mobj_t(g: &mut GameState, mut str: *mut mobj_t) 
     (*str).tracer = saveg_readp(g) as *mut mobj_s;
 }
 unsafe extern "C" fn saveg_write_mobj_t(g: &mut GameState, mut str: *mut mobj_t) {
-    saveg_write_thinker_t(g, &raw mut (*str).thinker);
+    saveg_write_special_hdr(g, P_MobjThinker as usize, true);
     saveg_write32(g, (*str).x as ::core::ffi::c_int);
     saveg_write32(g, (*str).y as ::core::ffi::c_int);
     saveg_write32(g, (*str).z as ::core::ffi::c_int);
@@ -774,10 +757,6 @@ pub unsafe extern "C" fn P_ArchiveThinkers(g: &mut GameState) {
         if th.is_null() {
             continue;
         }
-        if (*th).function.acp1
-            == ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
-                Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
-            )
         {
             saveg_write8(g, tc_mobj as ::core::ffi::c_int as byte);
             saveg_write_pad(g);
@@ -798,7 +777,12 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
             Thinker::None => {}
             Thinker::Mobj(id) => {
                 let m: *mut mobj_t = &mut *g.p_tick.mobjs[id.0 as usize].mobj;
-                P_RemoveMobj(g, m)
+                if (*m).thinker.removed != 0 {
+                    let zone = ::core::mem::replace(&mut g.p_tick.mobjs[id.0 as usize].zone, ::core::ptr::null_mut());
+                    Z_Free(g, zone);
+                } else {
+                    P_RemoveMobj(g, m)
+                }
             }
             _ => {
                 // Specials are dropped by P_InitThinkers; free their zone blocks like C did.
@@ -824,12 +808,6 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
                     as *mut mobjinfo_t;
                 (*mobj).floorz = (*(*(*mobj).subsector).sector).floorheight;
                 (*mobj).ceilingz = (*(*(*mobj).subsector).sector).ceilingheight;
-                (*mobj).thinker.function.acp1 = ::core::mem::transmute::<
-                    Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>,
-                    actionf_p1,
-                >(Some(
-                    P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> (),
-                ));
                 P_AddThinker(g, &raw mut (*mobj).thinker);
             }
             _ => {

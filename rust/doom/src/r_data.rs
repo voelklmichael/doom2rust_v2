@@ -1,7 +1,6 @@
 use crate::types::*;
 use crate::src::i_system::{I_ConsoleStdout, I_Error};
 
-use crate::src::p_mobj::{P_MobjThinker};
 use crate::src::w_wad::{W_CacheLumpName, W_CacheLumpNum, W_CheckNumForName, W_GetNumForName, W_LumpLength, W_LumpNameHash, W_ReleaseLumpName};
 use crate::src::z_zone::{Z_ChangeTag2, Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
@@ -614,10 +613,6 @@ pub unsafe extern "C" fn R_PrecacheLevel(g: &mut GameState) {
         if th.is_null() {
             continue;
         }
-        if (*th).function.acp1
-            == ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
-                Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
-            )
         {
             *spritepresent.offset((*(th as *mut mobj_t)).sprite as isize) =
                 1 as ::core::ffi::c_char;

@@ -58,25 +58,16 @@ pub struct cheatseq_t {
 }
 pub type fixed_t = ::core::ffi::c_int;
 pub type angle_t = ::core::ffi::c_uint;
-pub type actionf_v = Option<unsafe extern "C" fn(&mut GameState) -> ()>;
-pub type actionf_p1 = Option<unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_void) -> ()>;
-pub type actionf_p2 =
-    Option<unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_void, *mut ::core::ffi::c_void) -> ()>;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub union actionf_t {
-    pub acv: actionf_v,
-    pub acp1: actionf_p1,
-    pub acp2: actionf_p2,
-}
-pub type think_t = actionf_t;
+
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct thinker_s {
-    /// Unused; keeps the 24-byte C layout so zone-block sizes (and thus zone fragmentation, which
-    /// the oracle's frame hashes are sensitive to via uninitialised texture memory) stay identical.
+    /// Unused; the 24 byte C header (prev, next, function) is kept as padding so zone-block sizes and the
+    /// `degenmobj_t`/`mobj_t` prefix layout stay identical.
     pub _links: [usize; 2],
-    pub function: think_t,
+    /// Set by `P_RemoveMobj`: the mobj is freed when `P_RunThinkers` reaches it (C: function == -1).
+    pub removed: ::core::ffi::c_uint,
+    pub _pad: ::core::ffi::c_uint,
 }
 pub type thinker_t = thinker_s;
 #[derive(Copy, Clone)]

@@ -8,7 +8,7 @@ use crate::src::p_map::{P_AimLineAttack, P_CheckPosition, P_SlideMove, P_TryMove
 use crate::src::p_maputl::{P_AproxDistance, P_SetThingPosition, P_UnsetThingPosition};
 use crate::src::p_pspr::{P_SetupPsprites};
 use crate::src::p_setup::{playerstarts};
-use crate::src::p_tick::{P_AddThinker, P_NewMobj, P_RemoveThinker};
+use crate::src::p_tick::{P_AddThinker, P_NewMobj};
 use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound, S_StopSound};
 use crate::src::st_stuff::{ST_Start};
@@ -294,21 +294,13 @@ pub unsafe extern "C" fn P_MobjThinker(g: &mut GameState, mut mobj: *mut mobj_t)
         || (*mobj).flags & MF_SKULLFLY as ::core::ffi::c_int != 0
     {
         P_XYMovement(g, mobj);
-        if (*mobj).thinker.function.acv
-            == ::core::mem::transmute::<isize, actionf_v>(
-                -(1 as ::core::ffi::c_int) as isize,
-            )
-        {
+        if (*mobj).thinker.removed != 0 {
             return;
         }
     }
     if (*mobj).z != (*mobj).floorz || (*mobj).momz != 0 {
         P_ZMovement(g, mobj);
-        if (*mobj).thinker.function.acv
-            == ::core::mem::transmute::<isize, actionf_v>(
-                -(1 as ::core::ffi::c_int) as isize,
-            )
-        {
+        if (*mobj).thinker.removed != 0 {
             return;
         }
     }
@@ -378,10 +370,6 @@ pub unsafe extern "C" fn P_SpawnMobj(g: &mut GameState,
     } else {
         (*mobj).z = z;
     }
-    (*mobj).thinker.function.acp1 =
-        ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
-            Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
-        );
     P_AddThinker(g, &raw mut (*mobj).thinker);
     return mobj;
 }
@@ -403,7 +391,7 @@ pub unsafe extern "C" fn P_RemoveMobj(g: &mut GameState, mut mobj: *mut mobj_t) 
     }
     P_UnsetThingPosition(g, mobj);
     S_StopSound(g, mobj);
-    P_RemoveThinker(mobj as *mut thinker_t);
+    (*mobj).thinker.removed = 1;
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_RespawnSpecials(g: &mut GameState) {
@@ -647,10 +635,7 @@ pub unsafe extern "C" fn P_CheckMissileSpawn(g: &mut GameState, mut th: *mut mob
 pub unsafe extern "C" fn P_SubstNullMobj(mut mobj: *mut mobj_t) -> *mut mobj_t {
     if mobj.is_null() {
         static mut dummy_mobj: mobj_t = mobj_s {
-            thinker: thinker_s {
-                _links: [0; 2],
-                function: actionf_t { acv: None },
-            },
+            thinker: thinker_s { _links: [0; 2], removed: 0, _pad: 0 },
             x: 0,
             y: 0,
             z: 0,
