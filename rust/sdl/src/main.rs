@@ -8,7 +8,7 @@ use doom_engine::types::*;
 use doom_engine::{Engine, Frame, Host};
 use sdl2::audio::{AudioCallback, AudioSpecDesired};
 use sdl2::event::Event;
-use sdl2::keyboard::Keycode;
+use sdl2::keyboard::{Keycode, Scancode};
 use sdl2::pixels::PixelFormatEnum;
 use sdl2::render::{Canvas, Texture};
 use sdl2::video::Window;
@@ -29,16 +29,29 @@ impl AudioCallback for Callback {
     }
 }
 
-fn doom_key(k: Keycode) -> Option<u8> {
+/// Physical keys (layout independent, so alternative layouts such as Neo2
+/// keep the classic Doom positions); letters and digits fall back to keycodes.
+fn doom_key(sc: Option<Scancode>, k: Option<Keycode>) -> Option<u8> {
+    let k = match sc {
+        Some(Scancode::Comma) => return Some(KEY_STRAFE_L as u8),
+        Some(Scancode::Period) => return Some(KEY_STRAFE_R as u8),
+        Some(Scancode::Minus) => return Some(b'-'),
+        Some(Scancode::Equals) => return Some(b'='),
+        Some(Scancode::Space) => return Some(KEY_USE as u8),
+        Some(Scancode::LCtrl | Scancode::RCtrl) => return Some(KEY_FIRE as u8),
+        Some(Scancode::LShift | Scancode::RShift) => return Some(KEY_RSHIFT as u8),
+        Some(Scancode::LAlt | Scancode::RAlt) => return Some(KEY_RALT as u8),
+        _ => k?,
+    };
     Some(match k {
         Keycode::UP => KEY_UPARROW as u8,
         Keycode::DOWN => KEY_DOWNARROW as u8,
         Keycode::LEFT => KEY_LEFTARROW as u8,
         Keycode::RIGHT => KEY_RIGHTARROW as u8,
-        Keycode::LCTRL | Keycode::RCTRL => KEY_RCTRL as u8,
+        Keycode::LCTRL | Keycode::RCTRL => KEY_FIRE as u8,
         Keycode::LSHIFT | Keycode::RSHIFT => KEY_RSHIFT as u8,
         Keycode::LALT | Keycode::RALT => KEY_RALT as u8,
-        Keycode::SPACE => b' ',
+        Keycode::SPACE => KEY_USE as u8,
         Keycode::RETURN | Keycode::KP_ENTER => KEY_ENTER,
         Keycode::ESCAPE => KEY_ESCAPE as u8,
         Keycode::TAB => KEY_TAB as u8,
@@ -89,18 +102,19 @@ impl SdlHost {
             match e {
                 Event::Quit { .. } => self.quit(),
                 Event::KeyDown {
-                    keycode: Some(k),
+                    keycode,
+                    scancode,
                     repeat: false,
                     ..
                 } => {
-                    if let Some(k) = doom_key(k) {
+                    if let Some(k) = doom_key(scancode, keycode) {
                         self.keys.push_back((true, k));
                     }
                 }
                 Event::KeyUp {
-                    keycode: Some(k), ..
+                    keycode, scancode, ..
                 } => {
-                    if let Some(k) = doom_key(k) {
+                    if let Some(k) = doom_key(scancode, keycode) {
                         self.keys.push_back((false, k));
                     }
                 }
