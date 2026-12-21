@@ -8,7 +8,7 @@ use crate::src::m_menu::{M_Ticker};
 use crate::src::w_checksum::{W_Checksum};
 use crate::src::w_wad::{W_CheckNumForName};
 use crate::src::game::{GameState};
-unsafe extern "C" fn PlayerQuitGame(g: &mut GameState, mut player: *mut player_t) {
+unsafe fn PlayerQuitGame(g: &mut GameState, mut player: *mut player_t) {
     let player_num: ::core::ffi::c_uint =
         player.offset_from(&raw mut g.g_game.players as *mut player_t) as ::core::ffi::c_long as ::core::ffi::c_uint;
     let exitmsg = ::std::format!("Player {} left the game", ((b'1' as ::core::ffi::c_uint).wrapping_add(player_num) as u8) as char);
@@ -18,22 +18,20 @@ unsafe extern "C" fn PlayerQuitGame(g: &mut GameState, mut player: *mut player_t
         G_CheckDemoStatus(g);
     }
 }
-unsafe extern "C" fn RunTic(g: &mut GameState, mut cmds: *mut ticcmd_t, mut ingame: *mut boolean) {
-    let mut i: ::core::ffi::c_uint = 0;
-    i = 0 as ::core::ffi::c_uint;
-    while i < MAXPLAYERS as ::core::ffi::c_uint {
-        if g.g_game.demoplayback == 0 && g.g_game.playeringame[i as usize] != 0 && *ingame.offset(i as isize) == 0 {
-            PlayerQuitGame(g.alias(), (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t);
+unsafe fn RunTic(g: &mut GameState, set: &ticcmd_set_t) {
+    for i in 0..MAXPLAYERS as usize {
+        if g.g_game.demoplayback == 0 && g.g_game.playeringame[i] != 0 && set.ingame[i] == 0 {
+            let p = (&raw mut g.g_game.players[i]) as *mut player_t;
+            PlayerQuitGame(g, p);
         }
-        i = i.wrapping_add(1);
     }
-    g.d_net.netcmds = cmds;
+    g.d_net.netcmds.copy_from_slice(&set.cmds[..MAXPLAYERS as usize]);
     if g.d_main.advancedemo != 0 {
         D_DoAdvanceDemo(g);
     }
     G_Ticker(g);
 }
-unsafe extern "C" fn LoadGameSettings(g: &mut GameState, mut settings: *mut net_gamesettings_t) {
+unsafe fn LoadGameSettings(g: &mut GameState, mut settings: *mut net_gamesettings_t) {
     let mut i: ::core::ffi::c_uint = 0;
     g.g_game.deathmatch = (*settings).deathmatch;
     g.d_main.startepisode = (*settings).episode;
@@ -56,7 +54,7 @@ unsafe extern "C" fn LoadGameSettings(g: &mut GameState, mut settings: *mut net_
         i = i.wrapping_add(1);
     }
 }
-unsafe extern "C" fn SaveGameSettings(g: &mut GameState, mut settings: *mut net_gamesettings_t) {
+unsafe fn SaveGameSettings(g: &mut GameState, mut settings: *mut net_gamesettings_t) {
     (*settings).deathmatch = g.g_game.deathmatch;
     (*settings).episode = g.d_main.startepisode;
     (*settings).map = g.d_main.startmap;
@@ -70,7 +68,7 @@ unsafe extern "C" fn SaveGameSettings(g: &mut GameState, mut settings: *mut net_
     (*settings).lowres_turn = (M_CheckParm(g, "-record") > 0 as ::core::ffi::c_int
         && M_CheckParm(g, "-longtics") == 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
 }
-unsafe extern "C" fn InitConnectData(g: &mut GameState, mut connect_data: *mut net_connect_data_t) {
+unsafe fn InitConnectData(g: &mut GameState, mut connect_data: *mut net_connect_data_t) {
     (*connect_data).max_players = MAXPLAYERS;
     (*connect_data).drone = false_0;
     if M_CheckParm(g, "-left") > 0 as ::core::ffi::c_int
@@ -90,8 +88,7 @@ unsafe extern "C" fn InitConnectData(g: &mut GameState, mut connect_data: *mut n
     W_Checksum(g, &raw mut (*connect_data).wad_sha1sum as *mut byte);
     (*connect_data).is_freedoom = (W_CheckNumForName(g, "FREEDOOM") >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_ConnectNetGame(g: &mut GameState) {
+pub unsafe fn D_ConnectNetGame(g: &mut GameState) {
     let mut connect_data: net_connect_data_t = net_connect_data_t {
         gamemode: 0,
         gamemission: 0,
@@ -110,8 +107,7 @@ pub unsafe extern "C" fn D_ConnectNetGame(g: &mut GameState) {
         g.g_game.netgame = true_0 as boolean;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_CheckNetGame(g: &mut GameState) {
+pub unsafe fn D_CheckNetGame(g: &mut GameState) {
     let mut settings: net_gamesettings_t = net_gamesettings_t {
         ticdup: 0,
         extratics: 0,
@@ -135,7 +131,7 @@ pub unsafe extern "C" fn D_CheckNetGame(g: &mut GameState) {
     if g.g_game.netgame != 0 {
         g.d_main.autostart = true_0 as boolean;
     }
-    D_RegisterLoopCallbacks(g.alias(), &raw mut g.d_net.doom_loop_interface);
+    { let li = g.d_net.doom_loop_interface; D_RegisterLoopCallbacks(g, li); };
     SaveGameSettings(g, &raw mut settings);
     D_StartNetGame(g, &raw mut settings, None);
     LoadGameSettings(g, &raw mut settings);
@@ -157,21 +153,19 @@ pub unsafe extern "C" fn D_CheckNetGame(g: &mut GameState) {
 }
 
 pub struct DNetState {
-    pub netcmds: *mut ticcmd_t,
+    pub netcmds: [ticcmd_t; MAXPLAYERS as usize],
     pub doom_loop_interface: loop_interface_t,
 }
 impl DNetState {
     pub const fn new() -> Self {
         Self {
-            netcmds: ::core::ptr::null::<ticcmd_t>() as *mut ticcmd_t,
+            netcmds: [ticcmd_t::zeroed(); MAXPLAYERS as usize],
             doom_loop_interface: unsafe {
     loop_interface_t {
-        ProcessEvents: Some(D_ProcessEvents as unsafe extern "C" fn(&mut GameState) -> ()),
-        BuildTiccmd: Some(
-            G_BuildTiccmd as unsafe extern "C" fn(&mut GameState, *mut ticcmd_t, ::core::ffi::c_int) -> (),
-        ),
-        RunTic: Some(RunTic as unsafe extern "C" fn(&mut GameState, *mut ticcmd_t, *mut boolean) -> ()),
-        RunMenu: Some(M_Ticker as unsafe extern "C" fn(&mut GameState) -> ()),
+        ProcessEvents: D_ProcessEvents,
+        BuildTiccmd: G_BuildTiccmd,
+        RunTic: RunTic,
+        RunMenu: M_Ticker,
     }
 },
         }

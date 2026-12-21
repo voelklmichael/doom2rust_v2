@@ -16,14 +16,36 @@ usual rewrites).
 Note (thinkers): `thinker_s._links` is a 16-byte placeholder for the removed prev/next pointers. It keeps mobj/special sizes identical to C so zone fragmentation matches; the frame hash is sensitive to uninitialised memory (a single texture/sprite pixel differed at demos tic 2217 otherwise). Real fix: zero-initialise composite texture / zone memory (a deviation, document in DEVIATIONS.md) and then drop the padding.
 | `lumpinfo_t.name`, texture/flat/sprite names, `maptexture_t`, `mapsidedef_t` (`[c_char; 8]` in repr(C) on-disk structs) | Raw `repr(C)` structs cast from lump memory; callers use `cstr::as_str(&raw mut name as *mut c_char)` | Parse on-disk structs into Rust structs with `[u8; 8]`/`String` names while the lump reader is rewritten; then `W_LumpNameHash`/`lumpname_matches` take `&[u8; 8]` |
 | `w_wad.rs` lumpinfo / `wad_file_t` in zone memory | struct is zone-allocated with C layout, `wad_file_class_t` has function-pointer vtable | Replace with `Vec<WadFile>` + `Vec<LumpInfo>` in GameState (File handles already live in `GameState.w_file_stdc`); drop the `OpenFile`/`Read` vtable |
-| `hu_lib.rs` text lines (`hu_textline_t.l: [c_char; 81]`), `HU_queueChatChar`, `w_chat` | repr(C) buffers + `*mut` widgets passed around | Make `hu_textline_t` a `String`-backed struct once widgets are owned by `GameState` (they are `*mut` into GameState fields today) |
+| `hu_lib.rs` text lines | DONE: owned `Vec<u8>` buffers, font/`on` pointers removed; draw functions are still `unsafe` only because of `patch_t` pointers | goes away with the patch rewrite |
 | `cheatseq_t` + `cht_CheckCheat`/`cht_GetParam` take raw pointers | Callers pass `&raw mut g.st_stuff.cheat_*` | Take `&mut cheatseq_t`; `cht_GetParam` returns `[u8; 5]` |
 | `info.rs` `extern "C" { A_* }` block | done: `states[].action` is `action::Action` (plain enum, `call_mobj`/`call_weapon` dispatch by `match`); the extern block is gone | `thinker_t.function: actionf_t` (mobj header) remains until the header is removed |
 | `I_AtExit`/`atexit_func_t` transmute, `main_0` pointer plumbing | function pointers cast through `*mut c_void` | `Vec<Box<dyn FnOnce(&mut GameState)>>` |
 | `M_snprintf_str` / `cstr::copy_str` / `cstr::as_str` users (`savegamestrings` no longer, but `hu_textline_t`, `lumpinfo` names, deh strings still) | They bridge raw buffers to `&str` | Disappear with the three rows above |
-| `static mut` in `m_menu.rs` (menu tables), `am_map.rs`, `m_controls.rs`, `wi_stuff.rs` | Not string related (tables/state) | Move into GameState sub-structs (data-model/GameState agents) |
+| `static mut` in `m_menu.rs` (menu tables), `am_map.rs`, `m_controls.rs`, `wi_stuff.rs` | DONE: no `static mut` remains outside playsim files (menus are `GameState.m_menu.menus` indexed by `MENU_*`, local statics are `GameState` fields, read-only tables are `const`) | - |
 
 Done in this area (for reference): printf family -> `print!`/`eprint!`/`format!`; fopen/fread/fwrite -> `std::fs` (`WFileStdcState`,
 `SaveStream`); `M_argv`, `d_iwad`, `m_config` safe Rust; `W_*` name APIs, `R_*NumForName`, `M_StartMessage`/`M_WriteText`,
 `G_*Demo`, `W_AddFile`/`W_OpenFile`/`M_WriteFile`/`M_FileExists` take `&str`; string tables (`dstrings`, `hu_stuff`, `f_finale`,
 `sounds`, `info.rs::sprnames`) are `&'static str`; fixed lump-name arrays in init tables are `[u8; N]` (no transmute).
+
+## Non-playsim files: status (units: `unsafe` keyword count)
+
+Menu/automap/status bar/HUD/intermission/finale/loop code: `static mut` 69 -> 0, `unsafe` 472 -> 320.
+Pointer plumbing removed: menu tables (indices), HUD text lines (`Vec<u8>`), status bar widgets (`StVal`/`StOn`/`StFont` enums),
+player pointers in am_map/hu_stuff/st_stuff (indices), `wbs`/`plrs` in wi_stuff (read `g.g_game.wminfo`), finale cast state (index),
+event queue (`event_t` by reference), loop interface/ticcmd (`&mut ticcmd_t`, `&ticcmd_set_t`), mouse/joy button arrays. Callback types
+(`loop_interface_t`, `menuitem_t.routine`, ...) are plain `unsafe fn` pointers (no C ABI); flip to `fn` when their targets are safe.
+
+DONE (zero `unsafe`): d_event, d_items, d_iwad, d_mode, doomdef, doomstat, dstrings, dummy, i_cdmus, i_endoom, i_input, i_joystick, i_sound,
+i_timer, m_argv, m_cheat, m_config, m_controls, memio, m_fixed, m_random, r_sky, statdump.
+
+Remaining blockers in those files (all need other work):
+1. `patch_t`/lump pointers (`V_DrawPatch*`, `W_CacheLumpName(..) as *mut patch_t`, the `load_callback_t` out-pointer loaders in st_stuff/wi_stuff/hu_stuff) -> lump/patch rewrite.
+2. `g.alias()` (~200 uses left, mostly playsim) and `*mut mobj_t`/`*mut player_t` arguments into playsim functions (P_GivePower, P_CheckPosition, ...).
+3. `p_setup` lines/vertexes/sectors raw pointers read by am_map; `r_things` sprites in f_finale.
+4. Demo buffers (`demobuffer`/`demo_p`/`demoend`) are zone blocks; replacing them with `Vec<u8>` changes zone layout (frame hash is sensitive), do it together with the zone rewrite.
+5. `i_scale.rs` (73 `unsafe`) is the pointer-based screen scaler (dead for the headless build); delete or convert to slices.
+6. s_sound channels (`*mut channel_t` into GameState), w_file/w_checksum/m_misc (`wad_file_t`, zone memory).
+
+Tools: `rust/tools/localstatic_to_state.py` (function-local `static mut` -> GameState field), `dealias.py` (drop `g.alias()` from statement-level calls),
+`ptr_index.py` / `ptr_index_all.py` (`(*(&raw mut A as *mut T).offset(i))` -> `A[i]`), `safe_fns.py` (now also handles plain `unsafe fn`).

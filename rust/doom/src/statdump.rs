@@ -1,13 +1,9 @@
 use crate::types::*;
 use crate::src::m_argv::{M_ParmExists};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn StatCopy(g: &mut GameState, mut stats: *mut wbstartstruct_t) {
-    if M_ParmExists(g, "-statdump") != 0
-        && g.statdump.num_captured_stats < MAX_CAPTURES
-    {
-        ::core::ptr::copy_nonoverlapping((stats as *const ::core::ffi::c_void) as *const u8, ((&raw mut g.statdump.captured_stats as *mut wbstartstruct_t).offset(g.statdump.num_captured_stats as isize)
-                as *mut wbstartstruct_t as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<wbstartstruct_t>() as size_t) as usize);
+pub fn StatCopy(g: &mut GameState) {
+    if M_ParmExists(g, "-statdump") != 0 && g.statdump.num_captured_stats < MAX_CAPTURES {
+        g.statdump.captured_stats[g.statdump.num_captured_stats as usize] = g.g_game.wminfo;
         g.statdump.num_captured_stats += 1;
     }
 }

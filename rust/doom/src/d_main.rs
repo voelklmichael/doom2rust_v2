@@ -27,35 +27,22 @@ use crate::src::st_stuff::{ST_Drawer, ST_Init};
 use crate::src::statdump::{StatDump};
 use crate::src::v_video::{V_DrawMouseSpeedBox, V_DrawPatch, V_DrawPatchDirect, V_Init, V_RestoreBuffer};
 use crate::src::w_main::{W_ParseCommandLine};
-use crate::src::w_wad::{W_AddFile, W_CacheLumpName, W_CheckCorrectIWAD, W_CheckNumForName, W_GenerateHashTable, numlumps};
+use crate::src::w_wad::{W_AddFile, W_CacheLumpName, W_CheckCorrectIWAD, W_CheckNumForName, W_GenerateHashTable};
 use crate::src::wi_stuff::{WI_Drawer};
 use crate::src::z_zone::{Z_Init, Z_Malloc};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn D_ProcessEvents(g: &mut GameState) {
-    let mut ev: *mut event_t = ::core::ptr::null_mut::<event_t>();
+pub unsafe fn D_ProcessEvents(g: &mut GameState) {
     if g.d_main.storedemo != 0 {
         return;
     }
-    loop {
-        ev = D_PopEvent(g);
-        if ev.is_null() {
-            break;
-        }
-        if M_Responder(g, ev) != 0 {
+    while let Some(ev) = D_PopEvent(g) {
+        if M_Responder(g, &ev) != 0 {
             continue;
         }
-        G_Responder(g, ev);
+        G_Responder(g, &ev);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_Display(g: &mut GameState) {
-    static mut viewactivestate: boolean = false_0 as boolean;
-    static mut menuactivestate: boolean = false_0 as boolean;
-    static mut inhelpscreensstate: boolean = false_0 as boolean;
-    static mut fullscreen: boolean = false_0 as boolean;
-    static mut oldgamestate: gamestate_t = 4294967295 as gamestate_t;
-    static mut borderdrawcount: ::core::ffi::c_int = 0;
+pub unsafe fn D_Display(g: &mut GameState) {
     let mut nowtime: ::core::ffi::c_int = 0;
     let mut tics: ::core::ffi::c_int = 0;
     let mut wipestart: ::core::ffi::c_int = 0;
@@ -69,8 +56,8 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
     redrawsbar = false_0 as boolean;
     if g.r_main.setsizeneeded != 0 {
         R_ExecuteSetViewSize(g);
-        oldgamestate = 4294967295 as gamestate_t;
-        borderdrawcount = 3 as ::core::ffi::c_int;
+        g.d_main.oldgamestate = 4294967295 as gamestate_t;
+        g.d_main.borderdrawcount = 3 as ::core::ffi::c_int;
     }
     if g.g_game.gamestate as ::core::ffi::c_uint != g.d_main.wipegamestate as ::core::ffi::c_uint {
         wipe = true_0 as boolean;
@@ -94,17 +81,14 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
                 if g.am_map.automapactive != 0 {
                     AM_Drawer(g);
                 }
-                if wipe != 0 || g.r_draw.viewheight != 200 as ::core::ffi::c_int && fullscreen != 0 {
+                if wipe != 0 || g.r_draw.viewheight != 200 as ::core::ffi::c_int && g.d_main.fullscreen != 0 {
                     redrawsbar = true_0 as boolean;
                 }
-                if inhelpscreensstate != 0 && g.m_menu.inhelpscreens == 0 {
+                if g.d_main.inhelpscreensstate != 0 && g.m_menu.inhelpscreens == 0 {
                     redrawsbar = true_0 as boolean;
                 }
-                ST_Drawer(g.alias(), 
-                    (g.r_draw.viewheight == 200 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean,
-                    redrawsbar,
-                );
-                fullscreen =
+                { let __a0 = (g.r_draw.viewheight == 200 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean; ST_Drawer(g, __a0, redrawsbar); };
+                g.d_main.fullscreen =
                     (g.r_draw.viewheight == 200 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
             }
         }
@@ -124,58 +108,52 @@ pub unsafe extern "C" fn D_Display(g: &mut GameState) {
         && g.am_map.automapactive == 0
         && g.d_loop.gametic != 0
     {
-        R_RenderPlayerView(g.alias(), 
-            (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.displayplayer as isize) as *mut player_t,
-        );
+        { let __a0 = (&raw mut g.g_game.players as *mut player_t).offset(g.g_game.displayplayer as isize) as *mut player_t; R_RenderPlayerView(g, __a0); };
     }
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && g.d_loop.gametic != 0
     {
         HU_Drawer(g);
     }
-    if g.g_game.gamestate as ::core::ffi::c_uint != oldgamestate as ::core::ffi::c_uint
+    if g.g_game.gamestate as ::core::ffi::c_uint != g.d_main.oldgamestate as ::core::ffi::c_uint
         && g.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        I_SetPalette(g.alias(), W_CacheLumpName(g, "PLAYPAL", PU_CACHE as ::core::ffi::c_int) as *mut byte);
+        { let __a0 = W_CacheLumpName(g, "PLAYPAL", PU_CACHE as ::core::ffi::c_int) as *mut byte; I_SetPalette(g, __a0); };
     }
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
-        && oldgamestate as ::core::ffi::c_uint
+        && g.d_main.oldgamestate as ::core::ffi::c_uint
             != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        viewactivestate = false_0 as boolean;
+        g.d_main.viewactivestate = false_0 as boolean;
         R_FillBackScreen(g);
     }
     if g.g_game.gamestate as ::core::ffi::c_uint == GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint
         && g.am_map.automapactive == 0
         && g.r_draw.scaledviewwidth != 320 as ::core::ffi::c_int
     {
-        if g.m_menu.menuactive != 0 || menuactivestate != 0 || viewactivestate == 0 {
-            borderdrawcount = 3 as ::core::ffi::c_int;
+        if g.m_menu.menuactive != 0 || g.d_main.menuactivestate != 0 || g.d_main.viewactivestate == 0 {
+            g.d_main.borderdrawcount = 3 as ::core::ffi::c_int;
         }
-        if borderdrawcount != 0 {
+        if g.d_main.borderdrawcount != 0 {
             R_DrawViewBorder(g);
-            borderdrawcount -= 1;
+            g.d_main.borderdrawcount -= 1;
         }
     }
     if g.g_game.testcontrols != 0 {
-        V_DrawMouseSpeedBox(g.alias(), g.g_game.testcontrols_mousespeed);
+        { let __a0 = g.g_game.testcontrols_mousespeed; V_DrawMouseSpeedBox(g, __a0); };
     }
-    menuactivestate = g.m_menu.menuactive;
-    viewactivestate = g.g_game.viewactive;
-    inhelpscreensstate = g.m_menu.inhelpscreens;
+    g.d_main.menuactivestate = g.m_menu.menuactive;
+    g.d_main.viewactivestate = g.g_game.viewactive;
+    g.d_main.inhelpscreensstate = g.m_menu.inhelpscreens;
     g.d_main.wipegamestate = g.g_game.gamestate;
-    oldgamestate = g.d_main.wipegamestate;
+    g.d_main.oldgamestate = g.d_main.wipegamestate;
     if g.g_game.paused != 0 {
         if g.am_map.automapactive != 0 {
             y = 4 as ::core::ffi::c_int;
         } else {
             y = g.r_draw.viewwindowy + 4 as ::core::ffi::c_int;
         }
-        V_DrawPatchDirect(g.alias(), 
-            g.r_draw.viewwindowx + (g.r_draw.scaledviewwidth - 68 as ::core::ffi::c_int) / 2 as ::core::ffi::c_int,
-            y,
-            W_CacheLumpName(g, "M_PAUSE", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-        );
+        { let __a0 = g.r_draw.viewwindowx + (g.r_draw.scaledviewwidth - 68 as ::core::ffi::c_int) / 2 as ::core::ffi::c_int; let __a2 = W_CacheLumpName(g, "M_PAUSE", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, __a0, y, __a2); };
     }
     M_Drawer(g);
     NetUpdate(g);
@@ -222,8 +200,7 @@ pub fn D_BindVariables(g: &mut GameState) {
     g.m_controls.key_multi_msgplayer[2 as ::core::ffi::c_int as usize] = HUSTR_KEYBROWN;
     g.m_controls.key_multi_msgplayer[3 as ::core::ffi::c_int as usize] = HUSTR_KEYRED;
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_GrabMouseCallback(g: &mut GameState) -> boolean {
+pub unsafe fn D_GrabMouseCallback(g: &mut GameState) -> boolean {
     if g.dummy.drone != 0 {
         return false_0 as boolean;
     }
@@ -235,17 +212,15 @@ pub unsafe extern "C" fn D_GrabMouseCallback(g: &mut GameState) -> boolean {
         && g.g_game.demoplayback == 0
         && g.d_main.advancedemo == 0) as ::core::ffi::c_int as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn doomgeneric_Tick(g: &mut GameState) {
+pub unsafe fn doomgeneric_Tick(g: &mut GameState) {
     I_StartFrame();
     TryRunTics(g);
-    S_UpdateSounds(g.alias(), g.g_game.players[g.g_game.consoleplayer as usize].mo.ptr(&g.p_tick));
+    { let __a0 = g.g_game.players[g.g_game.consoleplayer as usize].mo.ptr(&g.p_tick); S_UpdateSounds(g, __a0); };
     if g.i_video.screenvisible != 0 {
         D_Display(g);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_DoomLoop(g: &mut GameState) {
+pub unsafe fn D_DoomLoop(g: &mut GameState) {
     if g.d_main.bfgedition != 0
         && (g.g_game.demorecording != 0
             || g.g_game.gameaction as ::core::ffi::c_uint
@@ -262,7 +237,7 @@ pub unsafe extern "C" fn D_DoomLoop(g: &mut GameState) {
     I_SetWindowTitle(g.doomstat.gamedescription);
     I_GraphicsCheckCommandLine();
     I_SetGrabMouseCallback(Some(
-        D_GrabMouseCallback as unsafe extern "C" fn(&mut GameState) -> boolean,
+        D_GrabMouseCallback as unsafe fn(&mut GameState) -> boolean,
     ));
     I_InitGraphics(g);
     I_EnableLoadingDisk();
@@ -280,19 +255,13 @@ pub fn D_PageTicker(g: &mut GameState) {
         D_AdvanceDemo(g);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_PageDrawer(g: &mut GameState) {
-    V_DrawPatch(g.alias(), 
-        0 as ::core::ffi::c_int,
-        0 as ::core::ffi::c_int,
-        W_CacheLumpName(g.alias(), g.d_main.pagename, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
+pub unsafe fn D_PageDrawer(g: &mut GameState) {
+    { let __a2 = { let __a0 = g.d_main.pagename; W_CacheLumpName(g, __a0, PU_CACHE as ::core::ffi::c_int) as *mut patch_t }; V_DrawPatch(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
 }
 pub fn D_AdvanceDemo(g: &mut GameState) {
     g.d_main.advancedemo = true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_DoAdvanceDemo(g: &mut GameState) {
+pub unsafe fn D_DoAdvanceDemo(g: &mut GameState) {
     g.g_game.players[g.g_game.consoleplayer as usize].playerstate = PST_LIVE;
     g.d_main.advancedemo = false_0 as boolean;
     g.g_game.usergame = false_0 as boolean;
@@ -378,7 +347,7 @@ pub fn D_StartTitle(g: &mut GameState) {
     g.d_main.demosequence = -(1 as ::core::ffi::c_int);
     D_AdvanceDemo(g);
 }
-unsafe fn SetMissionForPackName(g: &mut GameState, pack_name: &str) {
+fn SetMissionForPackName(g: &mut GameState, pack_name: &str) {
     const PACKS: [(&str, GameMission_t); 3] = [("doom2", doom2), ("tnt", pack_tnt), ("plutonia", pack_plut)];
     for (name, mission) in PACKS {
         if pack_name.eq_ignore_ascii_case(name) {
@@ -392,16 +361,15 @@ unsafe fn SetMissionForPackName(g: &mut GameState, pack_name: &str) {
     }
     I_Error(g, &::std::format!("Unknown mission pack name: {}", pack_name));
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_IdentifyVersion(g: &mut GameState) {
+pub unsafe fn D_IdentifyVersion(g: &mut GameState) {
     if g.doomstat.gamemission as ::core::ffi::c_uint == none as ::core::ffi::c_int as ::core::ffi::c_uint {
         let mut i: ::core::ffi::c_uint = 0;
         i = 0 as ::core::ffi::c_uint;
-        while i < numlumps {
-            if crate::src::w_wad::lumpname_matches(&(*g.w_wad.lumpinfo.offset(i as isize)).name, b"MAP01") {
+        while i < g.w_wad.numlumps {
+            if crate::src::w_wad::lumpname_matches(&g.w_wad.lumps[i as usize].name, b"MAP01") {
                 g.doomstat.gamemission = doom2;
                 break;
-            } else if crate::src::w_wad::lumpname_matches(&(*g.w_wad.lumpinfo.offset(i as isize)).name, b"E1M1") {
+            } else if crate::src::w_wad::lumpname_matches(&g.w_wad.lumps[i as usize].name, b"E1M1") {
                 g.doomstat.gamemission = doom;
                 break;
             } else {
@@ -440,7 +408,7 @@ pub unsafe extern "C" fn D_IdentifyVersion(g: &mut GameState) {
         g.doomstat.gamemode = commercial;
         p = M_CheckParmWithArgs(g, "-pack", 1 as ::core::ffi::c_int);
         if p > 0 as ::core::ffi::c_int {
-            SetMissionForPackName(g.alias(), &g.m_argv.args[(p + 1) as usize].clone());
+            { let __a0 = &g.m_argv.args[(p + 1) as usize].clone(); SetMissionForPackName(g, __a0); };
         }
     };
 }
@@ -477,10 +445,8 @@ pub unsafe fn D_SetGameDescription(g: &mut GameState) {
     }
 }
 unsafe fn D_AddFile(g: &mut GameState, filename: &str) -> boolean {
-    let mut handle: *mut wad_file_t = ::core::ptr::null_mut::<wad_file_t>();
     ::std::print!(" adding {}\n", filename);
-    handle = W_AddFile(g, filename);
-    return (handle != NULL_0 as *mut wad_file_t) as ::core::ffi::c_int as boolean;
+    return W_AddFile(g, filename) as ::core::ffi::c_int as boolean;
 }
 static GAME_VERSIONS: [(&str, &str, GameVersion_t); 10] = [
     ("Doom 1.666", "1.666", exe_doom_1_666),
@@ -494,7 +460,7 @@ static GAME_VERSIONS: [(&str, &str, GameVersion_t); 10] = [
     ("Chex Quest", "chex", exe_chex),
     ("", "", exe_doom_1_2),
 ];
-unsafe fn InitGameVersion(g: &mut GameState) {
+fn InitGameVersion(g: &mut GameState) {
     let p = M_CheckParmWithArgs(g, "-gameversion", 1);
     if p != 0 {
         let arg = g.m_argv.args[(p + 1) as usize].clone();
@@ -552,7 +518,7 @@ unsafe fn InitGameVersion(g: &mut GameState) {
         g.doomstat.gamemission = doom2;
     }
 }
-pub unsafe fn PrintGameVersion(g: &mut GameState) {
+pub fn PrintGameVersion(g: &mut GameState) {
     for (description, _, version) in GAME_VERSIONS.iter().take(9) {
         if *version == g.doomstat.gameversion {
             ::std::print!("Emulating the behavior of the '{}' executable.\n", description);
@@ -576,8 +542,7 @@ unsafe fn D_Endoom(g: &mut GameState) {
     I_Endoom(endoom);
     ::std::process::exit(0);
 }
-#[no_mangle]
-pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
+pub unsafe fn D_DoomMain(g: &mut GameState) {
     let mut p: ::core::ffi::c_int = 0;
     let mut demolumpname = String::new();
     I_AtExit(g, 
@@ -669,7 +634,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         let arg = g.m_argv.args[(p + 1) as usize].clone();
         let file = if arg.ends_with(".lmp") { arg.clone() } else { ::std::format!("{}.lmp", arg) };
         if D_AddFile(g, &file) != 0 {
-            let l = &*g.w_wad.lumpinfo.offset(numlumps.wrapping_sub(1 as ::core::ffi::c_uint) as isize);
+            let l = g.w_wad.lumps.last().expect("lump just added");
             demolumpname = crate::src::cstr::name8(&l.name).chars().take(8).collect();
         } else {
             demolumpname = arg.chars().take(8).collect();
@@ -811,10 +776,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     ::std::print!("\nP_Init: Init Playloop state.\n");
     P_Init(g);
     ::std::print!("S_Init: Setting up sound.\n");
-    S_Init(g.alias(), 
-        g.s_sound.sfxVolume * 8 as ::core::ffi::c_int,
-        g.s_sound.musicVolume * 8 as ::core::ffi::c_int,
-    );
+    { let __a0 = g.s_sound.sfxVolume * 8 as ::core::ffi::c_int; let __a1 = g.s_sound.musicVolume * 8 as ::core::ffi::c_int; S_Init(g, __a0, __a1); };
     ::std::print!("D_CheckNetGame: Checking network game status.\n");
     D_CheckNetGame(g);
     PrintGameVersion(g);
@@ -837,7 +799,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     }
     p = M_CheckParmWithArgs(g, "-record", 1 as ::core::ffi::c_int);
     if p != 0 {
-        G_RecordDemo(g.alias(), &g.m_argv.args[(p + 1) as usize].clone());
+        { let __a0 = &g.m_argv.args[(p + 1) as usize].clone(); G_RecordDemo(g, __a0); };
         g.d_main.autostart = true_0 as boolean;
     }
     p = M_CheckParmWithArgs(g, "-playdemo", 1 as ::core::ffi::c_int);
@@ -860,7 +822,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
     if g.g_game.gameaction as ::core::ffi::c_uint != ga_loadgame as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         if g.d_main.autostart != 0 || g.g_game.netgame != 0 {
-            G_InitNew(g.alias(), g.d_main.startskill, g.d_main.startepisode, g.d_main.startmap);
+            { let __a0 = g.d_main.startskill; let __a1 = g.d_main.startepisode; let __a2 = g.d_main.startmap; G_InitNew(g, __a0, __a1, __a2); };
         } else {
             D_StartTitle(g);
         }
@@ -869,6 +831,12 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
 }
 
 pub struct DMainState {
+    pub borderdrawcount: ::core::ffi::c_int,
+    pub oldgamestate: gamestate_t,
+    pub fullscreen: boolean,
+    pub inhelpscreensstate: boolean,
+    pub menuactivestate: boolean,
+    pub viewactivestate: boolean,
     pub savegamedir: String,
     pub iwadfile: String,
     pub devparm: boolean,
@@ -896,6 +864,12 @@ pub struct DMainState {
 impl DMainState {
     pub const fn new() -> Self {
         Self {
+            borderdrawcount: 0,
+            oldgamestate: 4294967295 as gamestate_t,
+            fullscreen: false_0 as boolean,
+            inhelpscreensstate: false_0 as boolean,
+            menuactivestate: false_0 as boolean,
+            viewactivestate: false_0 as boolean,
             savegamedir: String::new(),
             iwadfile: String::new(),
             devparm: 0,

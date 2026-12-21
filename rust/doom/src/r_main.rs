@@ -2,8 +2,8 @@ use crate::src::d_loop::{NetUpdate};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
 use crate::src::r_data::{R_InitData};
-use crate::src::r_draw::{R_DrawColumn, R_DrawColumnLow, R_DrawFuzzColumn, R_DrawFuzzColumnLow, R_DrawSpan, R_DrawSpanLow, R_DrawTranslatedColumn, R_DrawTranslatedColumnLow, R_InitBuffer, R_InitTranslationTables};
-use crate::src::r_plane::{R_ClearPlanes, R_DrawPlanes, R_InitPlanes};
+use crate::src::r_draw::{CM_NULL, R_DrawColumn, R_DrawColumnLow, R_DrawFuzzColumn, R_DrawFuzzColumnLow, R_DrawSpan, R_DrawSpanLow, R_DrawTranslatedColumn, R_DrawTranslatedColumnLow, R_InitBuffer, R_InitTranslationTables};
+use crate::src::r_plane::{CLIP_SCREENH, R_ClearPlanes, R_DrawPlanes, R_InitPlanes};
 use crate::src::r_sky::{R_InitSkyMap};
 use crate::src::r_things::{R_ClearSprites, R_DrawMasked};
 use crate::src::tables::{SlopeDiv};
@@ -43,8 +43,7 @@ use crate::types::{
     true_0,
 };
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn R_PointOnSide(
+pub unsafe fn R_PointOnSide(
     mut x: fixed_t,
     mut y: fixed_t,
     mut node: *mut node_t,
@@ -83,8 +82,7 @@ pub unsafe extern "C" fn R_PointOnSide(
     }
     return 1 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_PointOnSegSide(
+pub unsafe fn R_PointOnSegSide(
     mut x: fixed_t,
     mut y: fixed_t,
     mut line: *mut seg_t,
@@ -301,8 +299,7 @@ pub fn R_InitTextureMapping(g: &mut GameState) {
     }
     g.r_main.clipangle = g.r_main.xtoviewangle[0 as ::core::ffi::c_int as usize];
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_InitLightTables(g: &mut GameState) {
+pub fn R_InitLightTables(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut level: ::core::ffi::c_int = 0;
@@ -327,8 +324,7 @@ pub unsafe extern "C" fn R_InitLightTables(g: &mut GameState) {
             if level >= NUMCOLORMAPS {
                 level = NUMCOLORMAPS - 1 as ::core::ffi::c_int;
             }
-            g.r_main.zlight[i as usize][j as usize] =
-                g.r_data.colormaps.offset((level * 256 as ::core::ffi::c_int) as isize);
+            g.r_main.zlight[i as usize][j as usize] = (level * 256 as ::core::ffi::c_int) as usize;
             j += 1;
         }
         i += 1;
@@ -342,8 +338,7 @@ pub fn R_SetViewSize(g: &mut GameState,
     g.r_main.setblocks = blocks;
     g.r_main.setdetail = detail;
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_ExecuteSetViewSize(g: &mut GameState) {
+pub unsafe fn R_ExecuteSetViewSize(g: &mut GameState) {
     let mut cosadj: fixed_t = 0;
     let mut dy: fixed_t = 0;
     let mut i: ::core::ffi::c_int = 0;
@@ -367,25 +362,17 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize(g: &mut GameState) {
     g.r_main.centeryfrac = (g.r_main.centery << FRACBITS) as fixed_t;
     g.r_main.projection = g.r_main.centerxfrac;
     if g.r_main.detailshift == 0 {
-        g.r_main.basecolfunc = Some(R_DrawColumn as unsafe extern "C" fn(&mut GameState) -> ())
-            as Option<unsafe extern "C" fn(&mut GameState) -> ()>;
+        g.r_main.basecolfunc = Some(R_DrawColumn as fn(&mut GameState));
         g.r_main.colfunc = g.r_main.basecolfunc;
-        g.r_main.fuzzcolfunc = Some(R_DrawFuzzColumn as unsafe extern "C" fn(&mut GameState) -> ())
-            as Option<unsafe extern "C" fn(&mut GameState) -> ()>;
-        g.r_main.transcolfunc = Some(R_DrawTranslatedColumn as unsafe extern "C" fn(&mut GameState) -> ())
-            as Option<unsafe extern "C" fn(&mut GameState) -> ()>;
-        g.r_main.spanfunc = Some(R_DrawSpan as unsafe extern "C" fn(&mut GameState) -> ())
-            as Option<unsafe extern "C" fn(&mut GameState) -> ()>;
+        g.r_main.fuzzcolfunc = Some(R_DrawFuzzColumn as fn(&mut GameState));
+        g.r_main.transcolfunc = Some(R_DrawTranslatedColumn as fn(&mut GameState));
+        g.r_main.spanfunc = Some(R_DrawSpan as fn(&mut GameState));
     } else {
-        g.r_main.basecolfunc = Some(R_DrawColumnLow as unsafe extern "C" fn(&mut GameState) -> ())
-            as Option<unsafe extern "C" fn(&mut GameState) -> ()>;
+        g.r_main.basecolfunc = Some(R_DrawColumnLow as fn(&mut GameState));
         g.r_main.colfunc = g.r_main.basecolfunc;
-        g.r_main.fuzzcolfunc = Some(R_DrawFuzzColumnLow as unsafe extern "C" fn(&mut GameState) -> ())
-            as Option<unsafe extern "C" fn(&mut GameState) -> ()>;
-        g.r_main.transcolfunc = Some(R_DrawTranslatedColumnLow as unsafe extern "C" fn(&mut GameState) -> ())
-            as Option<unsafe extern "C" fn(&mut GameState) -> ()>;
-        g.r_main.spanfunc = Some(R_DrawSpanLow as unsafe extern "C" fn(&mut GameState) -> ())
-            as Option<unsafe extern "C" fn(&mut GameState) -> ()>;
+        g.r_main.fuzzcolfunc = Some(R_DrawFuzzColumnLow as fn(&mut GameState));
+        g.r_main.transcolfunc = Some(R_DrawTranslatedColumnLow as fn(&mut GameState));
+        g.r_main.spanfunc = Some(R_DrawSpanLow as fn(&mut GameState));
     }
     R_InitBuffer(g.alias(), g.r_draw.scaledviewwidth, g.r_draw.viewheight);
     R_InitTextureMapping(g);
@@ -393,7 +380,7 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize(g: &mut GameState) {
     g.r_things.pspriteiscale = (FRACUNIT * SCREENWIDTH / g.r_draw.viewwidth) as fixed_t;
     i = 0 as ::core::ffi::c_int;
     while i < g.r_draw.viewwidth {
-        g.r_things.screenheightarray[i as usize] = g.r_draw.viewheight as ::core::ffi::c_short;
+        g.r_plane.clipmem[(CLIP_SCREENH + i as isize) as usize] = g.r_draw.viewheight as ::core::ffi::c_short;
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;
@@ -428,15 +415,13 @@ pub unsafe extern "C" fn R_ExecuteSetViewSize(g: &mut GameState) {
             if level >= NUMCOLORMAPS {
                 level = NUMCOLORMAPS - 1 as ::core::ffi::c_int;
             }
-            g.r_main.scalelight[i as usize][j as usize] =
-                g.r_data.colormaps.offset((level * 256 as ::core::ffi::c_int) as isize);
+            g.r_main.scalelight[i as usize][j as usize] = (level * 256 as ::core::ffi::c_int) as usize;
             j += 1;
         }
         i += 1;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_Init(g: &mut GameState) {
+pub unsafe fn R_Init(g: &mut GameState) {
     R_InitData(g);
     ::std::print!(".");
     R_InitPointToAngle();
@@ -453,8 +438,7 @@ pub unsafe extern "C" fn R_Init(g: &mut GameState) {
     ::std::print!(".");
     g.r_main.framecount = 0 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_PointInSubsector(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> *mut subsector_t {
+pub unsafe fn R_PointInSubsector(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> *mut subsector_t {
     let mut node: *mut node_t = ::core::ptr::null_mut::<node_t>();
     let mut side: ::core::ffi::c_int = 0;
     let mut nodenum: ::core::ffi::c_int = 0;
@@ -469,8 +453,7 @@ pub unsafe extern "C" fn R_PointInSubsector(g: &mut GameState, mut x: fixed_t, m
     }
     return g.p_setup.subsectors.offset((nodenum & !NF_SUBSECTOR) as isize) as *mut subsector_t;
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_SetupFrame(g: &mut GameState, mut player: *mut player_t) {
+pub unsafe fn R_SetupFrame(g: &mut GameState, mut player: *mut player_t) {
     let mut i: ::core::ffi::c_int = 0;
     g.r_main.viewplayer = player;
     g.r_main.viewx = (*(*player).mo.ptr(&g.p_tick)).x;
@@ -484,24 +467,20 @@ pub unsafe extern "C" fn R_SetupFrame(g: &mut GameState, mut player: *mut player
     g.r_main.viewcos = *g.tables.finecosine.offset((g.r_main.viewangle >> ANGLETOFINESHIFT) as isize);
     g.r_main.sscount = 0 as ::core::ffi::c_int;
     if (*player).fixedcolormap != 0 {
-        g.r_main.fixedcolormap = g.r_data.colormaps.offset(
-            (((*player).fixedcolormap * 256 as ::core::ffi::c_int) as usize)
-                .wrapping_mul(::core::mem::size_of::<lighttable_t>() as usize) as isize,
-        );
-        g.r_segs.walllights = &raw mut g.r_main.scalelightfixed as *mut *mut lighttable_t;
+        g.r_main.fixedcolormap = ((*player).fixedcolormap * 256 as ::core::ffi::c_int) as usize;
         i = 0 as ::core::ffi::c_int;
         while i < MAXLIGHTSCALE {
             g.r_main.scalelightfixed[i as usize] = g.r_main.fixedcolormap;
             i += 1;
         }
+        g.r_segs.walllights = g.r_main.scalelightfixed;
     } else {
-        g.r_main.fixedcolormap = ::core::ptr::null_mut::<lighttable_t>();
+        g.r_main.fixedcolormap = CM_NULL;
     }
     g.r_main.framecount += 1;
     g.r_main.validcount += 1;
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_RenderPlayerView(g: &mut GameState, mut player: *mut player_t) {
+pub unsafe fn R_RenderPlayerView(g: &mut GameState, mut player: *mut player_t) {
     R_SetupFrame(g, player);
     R_ClearClipSegs(g);
     R_ClearDrawSegs(g);
@@ -518,7 +497,7 @@ pub unsafe extern "C" fn R_RenderPlayerView(g: &mut GameState, mut player: *mut 
 
 pub struct RMainState {
     pub viewangleoffset: ::core::ffi::c_int,
-    pub fixedcolormap: *mut lighttable_t,
+    pub fixedcolormap: usize,
     pub centerx: ::core::ffi::c_int,
     pub centery: ::core::ffi::c_int,
     pub centerxfrac: fixed_t,
@@ -539,15 +518,15 @@ pub struct RMainState {
     pub clipangle: angle_t,
     pub viewangletox: [::core::ffi::c_int; 4096],
     pub xtoviewangle: [angle_t; 321],
-    pub scalelight: [[*mut lighttable_t; 48]; 16],
-    pub scalelightfixed: [*mut lighttable_t; 48],
-    pub zlight: [[*mut lighttable_t; 128]; 16],
+    pub scalelight: [[usize; 48]; 16],
+    pub scalelightfixed: [usize; 48],
+    pub zlight: [[usize; 128]; 16],
     pub extralight: ::core::ffi::c_int,
-    pub colfunc: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub basecolfunc: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub fuzzcolfunc: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub transcolfunc: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub spanfunc: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
+    pub colfunc: Option<fn(&mut GameState)>,
+    pub basecolfunc: Option<fn(&mut GameState)>,
+    pub fuzzcolfunc: Option<fn(&mut GameState)>,
+    pub transcolfunc: Option<fn(&mut GameState)>,
+    pub spanfunc: Option<fn(&mut GameState)>,
     pub setsizeneeded: boolean,
     pub setblocks: ::core::ffi::c_int,
     pub setdetail: ::core::ffi::c_int,
@@ -557,7 +536,7 @@ impl RMainState {
     pub const fn new() -> Self {
         Self {
             viewangleoffset: 0,
-            fixedcolormap: ::core::ptr::null::<lighttable_t>() as *mut lighttable_t,
+            fixedcolormap: CM_NULL,
             centerx: 0,
             centery: 0,
             centerxfrac: 0,
@@ -578,9 +557,9 @@ impl RMainState {
             clipangle: 0,
             viewangletox: [0; 4096],
             xtoviewangle: [0; 321],
-            scalelight: [[::core::ptr::null::<lighttable_t>() as *mut lighttable_t; 48]; 16],
-            scalelightfixed: [::core::ptr::null::<lighttable_t>() as *mut lighttable_t; 48],
-            zlight: [[::core::ptr::null::<lighttable_t>() as *mut lighttable_t; 128]; 16],
+            scalelight: [[0; 48]; 16],
+            scalelightfixed: [0; 48],
+            zlight: [[0; 128]; 16],
             extralight: 0,
             colfunc: None,
             basecolfunc: None,
