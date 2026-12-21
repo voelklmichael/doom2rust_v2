@@ -1,3 +1,5 @@
+#[allow(unused_imports)]
+use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
 use crate::src::i_system::{I_Error};
 use crate::src::v_video::{V_DrawPatch, V_MarkRect, V_RestoreBuffer, V_UseBuffer};
 use crate::src::w_wad::{W_CacheLumpName, W_LumpData, W_GetNumForName};
@@ -264,37 +266,37 @@ pub fn R_FillBackScreen(g: &mut GameState) {
     }
     let bgp = g.r_draw.background_buffer.as_mut_ptr();
     V_UseBuffer(g, bgp);
-    let mut patch = W_CacheLumpName(g, "brdr_t", 0) as *mut patch_t;
+    let mut patch = W_Patch(g, "brdr_t");
     let mut x = 0;
     while x < g.r_draw.scaledviewwidth {
         V_DrawPatch(g, g.r_draw.viewwindowx + x, g.r_draw.viewwindowy - 8, patch);
         x += 8;
     }
-    patch = W_CacheLumpName(g, "brdr_b", 0) as *mut patch_t;
+    patch = W_Patch(g, "brdr_b");
     x = 0;
     while x < g.r_draw.scaledviewwidth {
         V_DrawPatch(g, g.r_draw.viewwindowx + x, g.r_draw.viewwindowy + g.r_draw.viewheight, patch);
         x += 8;
     }
-    patch = W_CacheLumpName(g, "brdr_l", 0) as *mut patch_t;
+    patch = W_Patch(g, "brdr_l");
     let mut y = 0;
     while y < g.r_draw.viewheight {
         V_DrawPatch(g, g.r_draw.viewwindowx - 8, g.r_draw.viewwindowy + y, patch);
         y += 8;
     }
-    patch = W_CacheLumpName(g, "brdr_r", 0) as *mut patch_t;
+    patch = W_Patch(g, "brdr_r");
     y = 0;
     while y < g.r_draw.viewheight {
         V_DrawPatch(g, g.r_draw.viewwindowx + g.r_draw.scaledviewwidth, g.r_draw.viewwindowy + y, patch);
         y += 8;
     }
-    let p = W_CacheLumpName(g, "brdr_tl", 0) as *mut patch_t;
+    let p = W_Patch(g, "brdr_tl");
     V_DrawPatch(g, g.r_draw.viewwindowx - 8, g.r_draw.viewwindowy - 8, p);
-    let p = W_CacheLumpName(g, "brdr_tr", 0) as *mut patch_t;
+    let p = W_Patch(g, "brdr_tr");
     V_DrawPatch(g, g.r_draw.viewwindowx + g.r_draw.scaledviewwidth, g.r_draw.viewwindowy - 8, p);
-    let p = W_CacheLumpName(g, "brdr_bl", 0) as *mut patch_t;
+    let p = W_Patch(g, "brdr_bl");
     V_DrawPatch(g, g.r_draw.viewwindowx - 8, g.r_draw.viewwindowy + g.r_draw.viewheight, p);
-    let p = W_CacheLumpName(g, "brdr_br", 0) as *mut patch_t;
+    let p = W_Patch(g, "brdr_br");
     V_DrawPatch(g, g.r_draw.viewwindowx + g.r_draw.scaledviewwidth, g.r_draw.viewwindowy + g.r_draw.viewheight, p);
     V_RestoreBuffer(g);
 }
