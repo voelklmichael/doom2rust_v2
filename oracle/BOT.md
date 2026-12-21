@@ -46,3 +46,13 @@ as keys, so the script is a plain input script and replays in the normal `doomge
 ## Speed
 Run the bot (and any script experiment) with `DG_NORENDER=1`: ~10x faster for the bot, ~170x for plain replays
 (see oracle/README.md). A "load mid-level" command is not needed: replaying a prefix script costs well under a second.
+
+## E1M3 (in progress, no scenario yet)
+- **Running momentum carries ~10 ticks of travel.** Right after an item next to a ledge the bot slid off into a pit
+  it cannot leave (E1M3 start: sector 66 only rises via a far switch). `steer` now predicts the stop point from
+  `momx/momy` and brakes (down arrow) if it would end >40 units lower, unless the path itself goes down.
+  This also made E1M1 7036 and E1M2 24230 tics.
+- Status: 123/175 items, 52/74 kills, no exit. Unreached: the south-east big room and the north-west slime area;
+  their lift/door/switch chain (lines 116/178/434/462 lifts, 360 floor raise) is still unsolved: the cand
+  list (`DG_BOT_CAND=<tic>` dumps it) shows all of them unreachable from the main area.
+- The bot must not drop into a region it cannot leave (G_WALK on line 988 sits in that pit): open problem.
