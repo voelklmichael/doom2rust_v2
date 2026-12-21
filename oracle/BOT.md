@@ -30,3 +30,15 @@ as keys, so the script is a plain input script and replays in the normal `doomge
 - **Targets closer than ~28 units make the heading flip**; the log keys (`DG_BOT_VERB`, `DG_BOT_DUMP`,
   `DG_BOT_PROBE`) plus an overlay of the trajectory on the map PNG found most bugs quickly.
 - Don't run two bots at once with the same output files; kill only your own processes.
+
+## E1M2 notes (104/106 pickups, exit at tic 26181)
+
+- Gun triggers (GR line 572 opens the door into the west stair rooms) need `fire` at the line; the bot treats
+  specials 46/24/47 as "use" goals that fire instead.
+- A lift pad whose own border has WR 88 lines (E1M2 exit lift) lowers when you step on it, so plan through it as
+  lowered. A lift triggered by a distant line (E1M1) is a wall while raised.
+- Not yet collected: the item on the donut pillar (S1 9 lowers the pillar, the item falls: item z must be live)
+  and (0,976) on a 32-unit ledge. Refreshing item z each plan fixed the first but made the (chaotic) run get
+  stuck on the 137 lift, so it was left out; revisit together with a fork()-based checkpoint dev tool, which
+  would make iterating on a late stretch of a long level cheap.
+- Whole-run time (12:28) is dominated by lift/door puzzles and enemies in the way; not optimised yet.
