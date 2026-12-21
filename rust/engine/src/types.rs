@@ -11,7 +11,6 @@ pub const PU_FREE: C2RustUnnamed_PU_NUM_TAGS = 4;
 pub const PU_STATIC: C2RustUnnamed_PU_NUM_TAGS = 1;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum weapontype_t {
     wp_fist = 0,
     wp_pistol = 1,
@@ -46,7 +45,6 @@ impl weapontype_t {
 pub use weapontype_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum powertype_t {
     pw_invulnerability = 0,
     pw_strength = 1,
@@ -73,7 +71,6 @@ impl powertype_t {
 pub use powertype_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum evtype_t {
     ev_keydown = 0,
     ev_keyup = 1,
@@ -1499,7 +1496,6 @@ impl ticcmd_t {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum playerstate_t {
     PST_LIVE = 0,
     PST_DEAD = 1,
@@ -1562,7 +1558,6 @@ pub struct line_s {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum slopetype_t {
     #[default]
     ST_HORIZONTAL = 0,
@@ -1685,7 +1680,6 @@ pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::
 pub const MAXEVENTS: i32 = 64;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum ammotype_t {
     am_clip = 0,
     am_shell = 1,
@@ -1720,7 +1714,6 @@ pub struct weaponinfo_t {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum GameMission_t {
     doom = 0,
     doom2 = 1,
@@ -1753,7 +1746,6 @@ impl GameMission_t {
 pub use GameMission_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum GameMode_t {
     shareware = 0,
     registered = 1,
@@ -1842,7 +1834,6 @@ pub const BACKUPTICS: i32 = 128;
 pub const TICRATE: i32 = 35;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum GameVersion_t {
     exe_doom_1_2 = 0,
     exe_doom_1_666 = 1,
@@ -1883,7 +1874,6 @@ impl GameVersion_t {
 pub use GameVersion_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(i32)]
-#[allow(non_camel_case_types)]
 pub enum skill_t {
     sk_baby = 0,
     sk_easy = 1,
@@ -1904,7 +1894,6 @@ impl skill_t {
 pub use skill_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(i32)]
-#[allow(non_camel_case_types)]
 pub enum gamestate_t {
     GS_FORCE_WIPE = -1,
     GS_LEVEL = 0,
@@ -1927,7 +1916,6 @@ impl gamestate_t {
 pub use gamestate_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum gameaction_t {
     ga_nothing = 0,
     ga_loadlevel = 1,
@@ -2163,7 +2151,6 @@ pub struct spritedef_t {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum finalestage_t {
     F_STAGE_TEXT = 0,
     F_STAGE_ARTSCREEN = 1,
@@ -2498,7 +2485,6 @@ pub struct sfxinfo_struct {
 pub type sfxinfo_t = sfxinfo_struct;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum snddevice_t {
     SNDDEVICE_ADLIB = 2,
     SNDDEVICE_SB = 3,
@@ -2634,7 +2620,6 @@ pub const SKULLXOFF: i32 = -32;
 pub const LINEHEIGHT: i32 = 16;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum card_t {
     it_bluecard = 0,
     it_yellowcard = 1,
@@ -2661,7 +2646,6 @@ impl card_t {
 pub use card_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum ceiling_e {
     #[default]
     lowerToFloor = 0,
@@ -2700,7 +2684,6 @@ pub struct ceiling_t {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum result_e {
     ok = 0,
     crushed = 1,
@@ -2731,7 +2714,6 @@ pub struct side_t {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum plat_e {
     #[default]
     up = 0,
@@ -2753,7 +2735,6 @@ impl plat_e {
 pub use plat_e::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum plattype_e {
     #[default]
     perpetualRaise = 0,
@@ -2792,7 +2773,6 @@ pub struct plat_t {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum vldoor_e {
     #[default]
     vld_normal = 0,
@@ -2834,7 +2814,6 @@ pub struct vldoor_t {
 pub const VDOORWAIT: i32 = 150;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum floor_e {
     #[default]
     lowerFloor = 0,
@@ -2874,7 +2853,6 @@ impl floor_e {
 pub use floor_e::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum dirtype_t {
     DI_EAST = 0,
     DI_NORTHEAST = 1,
@@ -2914,7 +2892,6 @@ pub const FATSPREAD: i32 = ANG90 / 8;
 pub const SKULLSPEED: i32 = 20 * FRACUNIT;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum stair_e {
     build8 = 0,
     turbo16 = 1,
@@ -3193,7 +3170,6 @@ pub struct button_t {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum bwhere_e {
     top = 0,
     middle = 1,
@@ -3377,7 +3353,6 @@ pub const ST_HEIGHT: i32 = 32;
 pub const ST_Y: i32 = SCREENHEIGHT - ST_HEIGHT;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum st_stateenum_t {
     AutomapState = 0,
     FirstPersonState = 1,
@@ -3394,7 +3369,6 @@ impl st_stateenum_t {
 pub use st_stateenum_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum st_chatstateenum_t {
     StartChatState = 0,
 }
@@ -3549,7 +3523,6 @@ pub struct point_t {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
-#[allow(non_camel_case_types)]
 pub enum animenum_t {
     ANIM_ALWAYS = 0,
     ANIM_RANDOM = 1,
