@@ -1,4 +1,0 @@
-[build]
-# GameState is passed as &mut but fields are also reached through raw pointers into it
-# (see GameState::alias); keep LLVM from assuming exclusive access.
-rustflags = ["-Zmutable-noalias=no"]
