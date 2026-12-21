@@ -429,18 +429,14 @@ pub fn M_ReadSaveStrings(g: &mut GameState) {
 }
 pub unsafe fn M_DrawLoad(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    V_DrawPatchDirect(g.alias(), 
-        72 as ::core::ffi::c_int,
-        28 as ::core::ffi::c_int,
-        W_CacheLumpName(g, "M_LOADG", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
+    { let __a2 = W_CacheLumpName(g, "M_LOADG", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, 72 as ::core::ffi::c_int, 28 as ::core::ffi::c_int, __a2); };
     i = 0 as ::core::ffi::c_int;
     while i < load_end as ::core::ffi::c_int {
         M_DrawSaveLoadBorder(g, 
             g.m_menu.menus[MENU_LOAD].x as ::core::ffi::c_int,
             g.m_menu.menus[MENU_LOAD].y as ::core::ffi::c_int + LINEHEIGHT * i,
         );
-        M_WriteText(g.alias(), g.m_menu.menus[MENU_LOAD].x as ::core::ffi::c_int, g.m_menu.menus[MENU_LOAD].y as ::core::ffi::c_int + LINEHEIGHT * i, &g.m_menu.savegamestrings[i as usize].clone());
+        { let __a0 = g.m_menu.menus[MENU_LOAD].x as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_LOAD].y as ::core::ffi::c_int + LINEHEIGHT * i; let __a2 = &g.m_menu.savegamestrings[i as usize].clone(); M_WriteText(g, __a0, __a1, __a2); };
         i += 1;
     }
 }
@@ -449,26 +445,14 @@ pub unsafe fn M_DrawSaveLoadBorder(g: &mut GameState,
     mut y: ::core::ffi::c_int,
 ) {
     let mut i: ::core::ffi::c_int = 0;
-    V_DrawPatchDirect(g.alias(), 
-        x - 8 as ::core::ffi::c_int,
-        y + 7 as ::core::ffi::c_int,
-        W_CacheLumpName(g, "M_LSLEFT", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
+    { let __a2 = W_CacheLumpName(g, "M_LSLEFT", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, x - 8 as ::core::ffi::c_int, y + 7 as ::core::ffi::c_int, __a2); };
     i = 0 as ::core::ffi::c_int;
     while i < 24 as ::core::ffi::c_int {
-        V_DrawPatchDirect(g.alias(), 
-            x,
-            y + 7 as ::core::ffi::c_int,
-            W_CacheLumpName(g, "M_LSCNTR", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-        );
+        { let __a2 = W_CacheLumpName(g, "M_LSCNTR", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, x, y + 7 as ::core::ffi::c_int, __a2); };
         x += 8 as ::core::ffi::c_int;
         i += 1;
     }
-    V_DrawPatchDirect(g.alias(), 
-        x,
-        y + 7 as ::core::ffi::c_int,
-        W_CacheLumpName(g, "M_LSRGHT", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
+    { let __a2 = W_CacheLumpName(g, "M_LSRGHT", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, x, y + 7 as ::core::ffi::c_int, __a2); };
 }
 pub fn M_LoadSelect(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     let name = P_SaveGameFile(g, choice);
@@ -485,30 +469,23 @@ pub unsafe fn M_LoadGame(g: &mut GameState, mut choice: ::core::ffi::c_int) {
 }
 pub unsafe fn M_DrawSave(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
-    V_DrawPatchDirect(g.alias(), 
-        72 as ::core::ffi::c_int,
-        28 as ::core::ffi::c_int,
-        W_CacheLumpName(g, "M_SAVEG", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
+    { let __a2 = W_CacheLumpName(g, "M_SAVEG", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, 72 as ::core::ffi::c_int, 28 as ::core::ffi::c_int, __a2); };
     i = 0 as ::core::ffi::c_int;
     while i < load_end as ::core::ffi::c_int {
         M_DrawSaveLoadBorder(g, 
             g.m_menu.menus[MENU_LOAD].x as ::core::ffi::c_int,
             g.m_menu.menus[MENU_LOAD].y as ::core::ffi::c_int + LINEHEIGHT * i,
         );
-        M_WriteText(g.alias(), g.m_menu.menus[MENU_LOAD].x as ::core::ffi::c_int, g.m_menu.menus[MENU_LOAD].y as ::core::ffi::c_int + LINEHEIGHT * i, &g.m_menu.savegamestrings[i as usize].clone());
+        { let __a0 = g.m_menu.menus[MENU_LOAD].x as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_LOAD].y as ::core::ffi::c_int + LINEHEIGHT * i; let __a2 = &g.m_menu.savegamestrings[i as usize].clone(); M_WriteText(g, __a0, __a1, __a2); };
         i += 1;
     }
     if g.m_menu.saveStringEnter != 0 {
-        i = M_StringWidth(g.alias(), &g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].clone());
-        M_WriteText(g.alias(), g.m_menu.menus[MENU_LOAD].x as ::core::ffi::c_int + i, g.m_menu.menus[MENU_LOAD].y as ::core::ffi::c_int + LINEHEIGHT * g.m_menu.saveSlot, "_");
+        i = { let __a0 = &g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].clone(); M_StringWidth(g, __a0) };
+        { let __a0 = g.m_menu.menus[MENU_LOAD].x as ::core::ffi::c_int + i; let __a1 = g.m_menu.menus[MENU_LOAD].y as ::core::ffi::c_int + LINEHEIGHT * g.m_menu.saveSlot; M_WriteText(g, __a0, __a1, "_"); };
     }
 }
-pub unsafe fn M_DoSave(g: &mut GameState, mut slot: ::core::ffi::c_int) {
-    G_SaveGame(g.alias(), 
-        slot,
-        &g.m_menu.savegamestrings[slot as usize].clone(),
-    );
+pub fn M_DoSave(g: &mut GameState, mut slot: ::core::ffi::c_int) {
+    { let __a1 = &g.m_menu.savegamestrings[slot as usize].clone(); G_SaveGame(g, slot, __a1); };
     M_ClearMenus(g);
     if g.m_menu.quickSaveSlot == -(2 as ::core::ffi::c_int) {
         g.m_menu.quickSaveSlot = slot;
@@ -536,7 +513,7 @@ pub unsafe fn M_SaveGame(g: &mut GameState, mut choice: ::core::ffi::c_int) {
 }
 pub unsafe fn M_QuickSaveResponse(g: &mut GameState, mut key: ::core::ffi::c_int) {
     if key == g.m_controls.key_menu_confirm {
-        M_DoSave(g.alias(), g.m_menu.quickSaveSlot);
+        { let __a0 = g.m_menu.quickSaveSlot; M_DoSave(g, __a0); };
         S_StartSound(g, NULL, sfx_swtchx as ::core::ffi::c_int);
     }
 }
@@ -557,14 +534,14 @@ pub unsafe fn M_QuickSave(g: &mut GameState) {
     }
     let tempstring = ::std::format!("quicksave over your game named\n\n'{}'?\n\npress y or n.", g.m_menu.savegamestrings[g.m_menu.quickSaveSlot as usize]);
     let tempstring = &tempstring[..tempstring.len().min(79)];
-    M_StartMessage(g.alias(), tempstring, ::core::mem::transmute::<
+    { M_StartMessage(g, tempstring, ::core::mem::transmute::<
             Option<unsafe fn(&mut GameState, ::core::ffi::c_int) -> ()>, *mut ::core::ffi::c_void, >(Some(
             M_QuickSaveResponse,
-        )), true_0 as boolean);
+        )), true_0 as boolean); };
 }
 pub unsafe fn M_QuickLoadResponse(g: &mut GameState, mut key: ::core::ffi::c_int) {
     if key == g.m_controls.key_menu_confirm {
-        M_LoadSelect(g.alias(), g.m_menu.quickSaveSlot);
+        { let __a0 = g.m_menu.quickSaveSlot; M_LoadSelect(g, __a0); };
         S_StartSound(g, NULL, sfx_swtchx as ::core::ffi::c_int);
     }
 }
@@ -579,10 +556,10 @@ pub unsafe fn M_QuickLoad(g: &mut GameState) {
     }
     let tempstring = ::std::format!("do you want to quickload the game named\n\n'{}'?\n\npress y or n.", g.m_menu.savegamestrings[g.m_menu.quickSaveSlot as usize]);
     let tempstring = &tempstring[..tempstring.len().min(79)];
-    M_StartMessage(g.alias(), tempstring, ::core::mem::transmute::<
+    { M_StartMessage(g, tempstring, ::core::mem::transmute::<
             Option<unsafe fn(&mut GameState, ::core::ffi::c_int) -> ()>, *mut ::core::ffi::c_void, >(Some(
             M_QuickLoadResponse,
-        )), true_0 as boolean);
+        )), true_0 as boolean); };
 }
 pub unsafe fn M_DrawReadThis1(g: &mut GameState) {
     let mut lumpname: &str = "CREDIT";
@@ -615,47 +592,25 @@ pub unsafe fn M_DrawReadThis1(g: &mut GameState) {
             I_Error(g, &::std::format!("Unhandled game version"));
         }
     }
-    V_DrawPatchDirect(g.alias(), 
-        0 as ::core::ffi::c_int,
-        0 as ::core::ffi::c_int,
-        W_CacheLumpName(g, lumpname, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
+    { let __a2 = W_CacheLumpName(g, lumpname, PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
     g.m_menu.menus[MENU_READ1].x = skullx as ::core::ffi::c_short;
     g.m_menu.menus[MENU_READ1].y = skully as ::core::ffi::c_short;
 }
 pub unsafe fn M_DrawReadThis2(g: &mut GameState) {
     g.m_menu.inhelpscreens = true_0 as boolean;
-    V_DrawPatchDirect(g.alias(), 
-        0 as ::core::ffi::c_int,
-        0 as ::core::ffi::c_int,
-        W_CacheLumpName(g, "HELP1", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
+    { let __a2 = W_CacheLumpName(g, "HELP1", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
 }
 pub unsafe fn M_DrawSound(g: &mut GameState) {
-    V_DrawPatchDirect(g.alias(), 
-        60 as ::core::ffi::c_int,
-        38 as ::core::ffi::c_int,
-        W_CacheLumpName(g, "M_SVOL", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
-    M_DrawThermo(g.alias(), 
-        g.m_menu.menus[MENU_SOUND].x as ::core::ffi::c_int,
-        g.m_menu.menus[MENU_SOUND].y as ::core::ffi::c_int
-            + LINEHEIGHT * (sfx_vol as ::core::ffi::c_int + 1 as ::core::ffi::c_int),
-        16 as ::core::ffi::c_int,
-        g.s_sound.sfxVolume,
-    );
-    M_DrawThermo(g.alias(), 
-        g.m_menu.menus[MENU_SOUND].x as ::core::ffi::c_int,
-        g.m_menu.menus[MENU_SOUND].y as ::core::ffi::c_int
-            + LINEHEIGHT * (music_vol as ::core::ffi::c_int + 1 as ::core::ffi::c_int),
-        16 as ::core::ffi::c_int,
-        g.s_sound.musicVolume,
-    );
+    { let __a2 = W_CacheLumpName(g, "M_SVOL", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, 60 as ::core::ffi::c_int, 38 as ::core::ffi::c_int, __a2); };
+    { let __a0 = g.m_menu.menus[MENU_SOUND].x as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_SOUND].y as ::core::ffi::c_int
+            + LINEHEIGHT * (sfx_vol as ::core::ffi::c_int + 1 as ::core::ffi::c_int); let __a3 = g.s_sound.sfxVolume; M_DrawThermo(g, __a0, __a1, 16 as ::core::ffi::c_int, __a3); };
+    { let __a0 = g.m_menu.menus[MENU_SOUND].x as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_SOUND].y as ::core::ffi::c_int
+            + LINEHEIGHT * (music_vol as ::core::ffi::c_int + 1 as ::core::ffi::c_int); let __a3 = g.s_sound.musicVolume; M_DrawThermo(g, __a0, __a1, 16 as ::core::ffi::c_int, __a3); };
 }
 pub fn M_Sound(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     M_SetupNextMenu(g, MENU_SOUND);
 }
-pub unsafe fn M_SfxVol(g: &mut GameState, mut choice: ::core::ffi::c_int) {
+pub fn M_SfxVol(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     match choice {
         0 => {
             if g.s_sound.sfxVolume != 0 {
@@ -669,9 +624,9 @@ pub unsafe fn M_SfxVol(g: &mut GameState, mut choice: ::core::ffi::c_int) {
         }
         _ => {}
     }
-    S_SetSfxVolume(g.alias(), g.s_sound.sfxVolume * 8 as ::core::ffi::c_int);
+    { let __a0 = g.s_sound.sfxVolume * 8 as ::core::ffi::c_int; S_SetSfxVolume(g, __a0); };
 }
-pub unsafe fn M_MusicVol(g: &mut GameState, mut choice: ::core::ffi::c_int) {
+pub fn M_MusicVol(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     match choice {
         0 => {
             if g.s_sound.musicVolume != 0 {
@@ -685,26 +640,14 @@ pub unsafe fn M_MusicVol(g: &mut GameState, mut choice: ::core::ffi::c_int) {
         }
         _ => {}
     }
-    S_SetMusicVolume(g.alias(), g.s_sound.musicVolume * 8 as ::core::ffi::c_int);
+    { let __a0 = g.s_sound.musicVolume * 8 as ::core::ffi::c_int; S_SetMusicVolume(g, __a0); };
 }
 pub unsafe fn M_DrawMainMenu(g: &mut GameState) {
-    V_DrawPatchDirect(g.alias(), 
-        94 as ::core::ffi::c_int,
-        2 as ::core::ffi::c_int,
-        W_CacheLumpName(g, "M_DOOM", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
+    { let __a2 = W_CacheLumpName(g, "M_DOOM", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, 94 as ::core::ffi::c_int, 2 as ::core::ffi::c_int, __a2); };
 }
 pub unsafe fn M_DrawNewGame(g: &mut GameState) {
-    V_DrawPatchDirect(g.alias(), 
-        96 as ::core::ffi::c_int,
-        14 as ::core::ffi::c_int,
-        W_CacheLumpName(g, "M_NEWG", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
-    V_DrawPatchDirect(g.alias(), 
-        54 as ::core::ffi::c_int,
-        38 as ::core::ffi::c_int,
-        W_CacheLumpName(g, "M_SKILL", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
+    { let __a2 = W_CacheLumpName(g, "M_NEWG", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, 96 as ::core::ffi::c_int, 14 as ::core::ffi::c_int, __a2); };
+    { let __a2 = W_CacheLumpName(g, "M_SKILL", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, 54 as ::core::ffi::c_int, 38 as ::core::ffi::c_int, __a2); };
 }
 pub unsafe fn M_NewGame(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     if g.g_game.netgame != 0 && g.g_game.demoplayback == 0 {
@@ -721,21 +664,13 @@ pub unsafe fn M_NewGame(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     };
 }
 pub unsafe fn M_DrawEpisode(g: &mut GameState) {
-    V_DrawPatchDirect(g.alias(), 
-        54 as ::core::ffi::c_int,
-        38 as ::core::ffi::c_int,
-        W_CacheLumpName(g, "M_EPISOD", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
+    { let __a2 = W_CacheLumpName(g, "M_EPISOD", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, 54 as ::core::ffi::c_int, 38 as ::core::ffi::c_int, __a2); };
 }
-pub unsafe fn M_VerifyNightmare(g: &mut GameState, mut key: ::core::ffi::c_int) {
+pub fn M_VerifyNightmare(g: &mut GameState, mut key: ::core::ffi::c_int) {
     if key != g.m_controls.key_menu_confirm {
         return;
     }
-    G_DeferedInitNew(g.alias(), 
-        nightmare as ::core::ffi::c_int as skill_t,
-        g.m_menu.epi + 1 as ::core::ffi::c_int,
-        1 as ::core::ffi::c_int,
-    );
+    { let __a1 = g.m_menu.epi + 1 as ::core::ffi::c_int; G_DeferedInitNew(g, nightmare as ::core::ffi::c_int as skill_t, __a1, 1 as ::core::ffi::c_int); };
     M_ClearMenus(g);
 }
 pub unsafe fn M_ChooseSkill(g: &mut GameState, mut choice: ::core::ffi::c_int) {
@@ -746,11 +681,7 @@ pub unsafe fn M_ChooseSkill(g: &mut GameState, mut choice: ::core::ffi::c_int) {
             )), true_0 as boolean);
         return;
     }
-    G_DeferedInitNew(g.alias(), 
-        choice as skill_t,
-        g.m_menu.epi + 1 as ::core::ffi::c_int,
-        1 as ::core::ffi::c_int,
-    );
+    { let __a1 = g.m_menu.epi + 1 as ::core::ffi::c_int; G_DeferedInitNew(g, choice as skill_t, __a1, 1 as ::core::ffi::c_int); };
     M_ClearMenus(g);
 }
 pub unsafe fn M_Episode(g: &mut GameState, mut choice: ::core::ffi::c_int) {
@@ -771,35 +702,13 @@ pub unsafe fn M_Episode(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     M_SetupNextMenu(g, MENU_NEW);
 }
 pub unsafe fn M_DrawOptions(g: &mut GameState) {
-    V_DrawPatchDirect(g.alias(), 
-        108 as ::core::ffi::c_int,
-        15 as ::core::ffi::c_int,
-        W_CacheLumpName(g, "M_OPTTTL", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
-    V_DrawPatchDirect(g.alias(), 
-        g.m_menu.menus[MENU_OPTIONS].x as ::core::ffi::c_int + 175 as ::core::ffi::c_int,
-        g.m_menu.menus[MENU_OPTIONS].y as ::core::ffi::c_int + LINEHEIGHT * detail as ::core::ffi::c_int,
-        W_CacheLumpName(g.alias(), (g.m_menu.detailNames[g.m_menu.detailLevel as usize]), PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
-    V_DrawPatchDirect(g.alias(), 
-        g.m_menu.menus[MENU_OPTIONS].x as ::core::ffi::c_int + 120 as ::core::ffi::c_int,
-        g.m_menu.menus[MENU_OPTIONS].y as ::core::ffi::c_int + LINEHEIGHT * messages as ::core::ffi::c_int,
-        W_CacheLumpName(g.alias(), (g.m_menu.msgNames[g.m_menu.showMessages as usize]), PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
-    M_DrawThermo(g.alias(), 
-        g.m_menu.menus[MENU_OPTIONS].x as ::core::ffi::c_int,
-        g.m_menu.menus[MENU_OPTIONS].y as ::core::ffi::c_int
-            + LINEHEIGHT * (mousesens as ::core::ffi::c_int + 1 as ::core::ffi::c_int),
-        10 as ::core::ffi::c_int,
-        g.m_menu.mouseSensitivity,
-    );
-    M_DrawThermo(g.alias(), 
-        g.m_menu.menus[MENU_OPTIONS].x as ::core::ffi::c_int,
-        g.m_menu.menus[MENU_OPTIONS].y as ::core::ffi::c_int
-            + LINEHEIGHT * (scrnsize as ::core::ffi::c_int + 1 as ::core::ffi::c_int),
-        9 as ::core::ffi::c_int,
-        g.m_menu.screenSize,
-    );
+    { let __a2 = W_CacheLumpName(g, "M_OPTTTL", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, 108 as ::core::ffi::c_int, 15 as ::core::ffi::c_int, __a2); };
+    { let __a0 = g.m_menu.menus[MENU_OPTIONS].x as ::core::ffi::c_int + 175 as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_OPTIONS].y as ::core::ffi::c_int + LINEHEIGHT * detail as ::core::ffi::c_int; let __a2 = { let __a0 = (g.m_menu.detailNames[g.m_menu.detailLevel as usize]); W_CacheLumpName(g, __a0, PU_CACHE as ::core::ffi::c_int) as *mut patch_t }; V_DrawPatchDirect(g, __a0, __a1, __a2); };
+    { let __a0 = g.m_menu.menus[MENU_OPTIONS].x as ::core::ffi::c_int + 120 as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_OPTIONS].y as ::core::ffi::c_int + LINEHEIGHT * messages as ::core::ffi::c_int; let __a2 = { let __a0 = (g.m_menu.msgNames[g.m_menu.showMessages as usize]); W_CacheLumpName(g, __a0, PU_CACHE as ::core::ffi::c_int) as *mut patch_t }; V_DrawPatchDirect(g, __a0, __a1, __a2); };
+    { let __a0 = g.m_menu.menus[MENU_OPTIONS].x as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_OPTIONS].y as ::core::ffi::c_int
+            + LINEHEIGHT * (mousesens as ::core::ffi::c_int + 1 as ::core::ffi::c_int); let __a3 = g.m_menu.mouseSensitivity; M_DrawThermo(g, __a0, __a1, 10 as ::core::ffi::c_int, __a3); };
+    { let __a0 = g.m_menu.menus[MENU_OPTIONS].x as ::core::ffi::c_int; let __a1 = g.m_menu.menus[MENU_OPTIONS].y as ::core::ffi::c_int
+            + LINEHEIGHT * (scrnsize as ::core::ffi::c_int + 1 as ::core::ffi::c_int); let __a3 = g.m_menu.screenSize; M_DrawThermo(g, __a0, __a1, 9 as ::core::ffi::c_int, __a3); };
 }
 pub fn M_Options(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     M_SetupNextMenu(g, MENU_OPTIONS);
@@ -866,16 +775,10 @@ pub unsafe fn M_QuitResponse(g: &mut GameState, mut key: ::core::ffi::c_int) {
         if g.doomstat.gamemode as ::core::ffi::c_uint
             == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            S_StartSound(g.alias(), 
-                NULL,
-                g.m_menu.quitsounds2
-                    [(g.d_loop.gametic >> 2 as ::core::ffi::c_int & 7 as ::core::ffi::c_int) as usize],
-            );
+            { let __a1 = g.m_menu.quitsounds2
+                    [(g.d_loop.gametic >> 2 as ::core::ffi::c_int & 7 as ::core::ffi::c_int) as usize]; S_StartSound(g, NULL, __a1); };
         } else {
-            S_StartSound(g.alias(), 
-                NULL,
-                g.m_menu.quitsounds[(g.d_loop.gametic >> 2 as ::core::ffi::c_int & 7 as ::core::ffi::c_int) as usize],
-            );
+            { let __a1 = g.m_menu.quitsounds[(g.d_loop.gametic >> 2 as ::core::ffi::c_int & 7 as ::core::ffi::c_int) as usize]; S_StartSound(g, NULL, __a1); };
         }
         I_WaitVBL(105 as ::core::ffi::c_int);
     }
@@ -905,10 +808,10 @@ fn M_SelectEndMessage(g: &mut GameState) -> &'static str {
 }
 pub unsafe fn M_QuitDOOM(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     let endstring = ::std::format!("{}\n\n(press y to quit to dos.)", M_SelectEndMessage(g));
-    M_StartMessage(g.alias(), &endstring, ::core::mem::transmute::<
+    { M_StartMessage(g, &endstring, ::core::mem::transmute::<
             Option<unsafe fn(&mut GameState, ::core::ffi::c_int) -> ()>, *mut ::core::ffi::c_void, >(Some(
             M_QuitResponse,
-        )), true_0 as boolean);
+        )), true_0 as boolean); };
 }
 pub fn M_ChangeSensitivity(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     match choice {
@@ -925,10 +828,10 @@ pub fn M_ChangeSensitivity(g: &mut GameState, mut choice: ::core::ffi::c_int) {
         _ => {}
     };
 }
-pub unsafe fn M_ChangeDetail(g: &mut GameState, mut choice: ::core::ffi::c_int) {
+pub fn M_ChangeDetail(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     choice = 0 as ::core::ffi::c_int;
     g.m_menu.detailLevel = 1 as ::core::ffi::c_int - g.m_menu.detailLevel;
-    R_SetViewSize(g.alias(), g.m_menu.screenblocks, g.m_menu.detailLevel);
+    { let __a0 = g.m_menu.screenblocks; let __a1 = g.m_menu.detailLevel; R_SetViewSize(g, __a0, __a1); };
     if g.m_menu.detailLevel == 0 {
         g.g_game.players[g.g_game.consoleplayer as usize].message =
             Some("High detail");
@@ -937,7 +840,7 @@ pub unsafe fn M_ChangeDetail(g: &mut GameState, mut choice: ::core::ffi::c_int) 
             Some("Low detail");
     };
 }
-pub unsafe fn M_SizeDisplay(g: &mut GameState, mut choice: ::core::ffi::c_int) {
+pub fn M_SizeDisplay(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     match choice {
         0 => {
             if g.m_menu.screenSize > 0 as ::core::ffi::c_int {
@@ -953,7 +856,7 @@ pub unsafe fn M_SizeDisplay(g: &mut GameState, mut choice: ::core::ffi::c_int) {
         }
         _ => {}
     }
-    R_SetViewSize(g.alias(), g.m_menu.screenblocks, g.m_menu.detailLevel);
+    { let __a0 = g.m_menu.screenblocks; let __a1 = g.m_menu.detailLevel; R_SetViewSize(g, __a0, __a1); };
 }
 pub unsafe fn M_DrawThermo(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
@@ -964,32 +867,16 @@ pub unsafe fn M_DrawThermo(g: &mut GameState,
     let mut xx: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
     xx = x;
-    V_DrawPatchDirect(g.alias(), 
-        xx,
-        y,
-        W_CacheLumpName(g, "M_THERML", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
+    { let __a2 = W_CacheLumpName(g, "M_THERML", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, xx, y, __a2); };
     xx += 8 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < thermWidth {
-        V_DrawPatchDirect(g.alias(), 
-            xx,
-            y,
-            W_CacheLumpName(g, "M_THERMM", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-        );
+        { let __a2 = W_CacheLumpName(g, "M_THERMM", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, xx, y, __a2); };
         xx += 8 as ::core::ffi::c_int;
         i += 1;
     }
-    V_DrawPatchDirect(g.alias(), 
-        xx,
-        y,
-        W_CacheLumpName(g, "M_THERMR", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
-    V_DrawPatchDirect(g.alias(), 
-        x + 8 as ::core::ffi::c_int + thermDot * 8 as ::core::ffi::c_int,
-        y,
-        W_CacheLumpName(g, "M_THERMO", PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
+    { let __a2 = W_CacheLumpName(g, "M_THERMR", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, xx, y, __a2); };
+    { let __a2 = W_CacheLumpName(g, "M_THERMO", PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, x + 8 as ::core::ffi::c_int + thermDot * 8 as ::core::ffi::c_int, y, __a2); };
 }
 pub unsafe fn M_StartMessage(g: &mut GameState, 
     string: &str,
@@ -1040,7 +927,7 @@ pub unsafe fn M_WriteText(g: &mut GameState, x: ::core::ffi::c_int, y: ::core::f
                 if cx + w > SCREENWIDTH {
                     break;
                 }
-                V_DrawPatchDirect(g.alias(), cx, cy, g.hu_stuff.hu_font[c as usize]);
+                { let __a2 = g.hu_stuff.hu_font[c as usize]; V_DrawPatchDirect(g, cx, cy, __a2); };
                 cx += w;
             }
         }
@@ -1072,7 +959,7 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             && g.m_menu.messageRoutine
                 == Some(M_QuitResponse)
         {
-            M_QuitResponse(g.alias(), g.m_controls.key_menu_confirm);
+            { let __a0 = g.m_controls.key_menu_confirm; M_QuitResponse(g, __a0); };
         } else {
             S_StartSound(g, NULL, sfx_swtchn as ::core::ffi::c_int);
             M_QuitDOOM(g, 0 as ::core::ffi::c_int);
@@ -1173,7 +1060,7 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             KEY_ENTER => {
                 g.m_menu.saveStringEnter = 0 as ::core::ffi::c_int;
                 if !g.m_menu.savegamestrings[g.m_menu.saveSlot as usize].is_empty() {
-                    M_DoSave(g.alias(), g.m_menu.saveSlot);
+                    { let __a0 = g.m_menu.saveSlot; M_DoSave(g, __a0); };
                 }
             }
             _ => {
@@ -1296,7 +1183,7 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 g.i_video.usegamma = 0 as ::core::ffi::c_int;
             }
             g.g_game.players[g.g_game.consoleplayer as usize].message = Some(g.m_menu.gammamsg[g.i_video.usegamma as usize]);
-            I_SetPalette(g.alias(), W_CacheLumpName(g, "PLAYPAL", PU_CACHE as ::core::ffi::c_int) as *mut byte);
+            { let __a0 = W_CacheLumpName(g, "PLAYPAL", PU_CACHE as ::core::ffi::c_int) as *mut byte; I_SetPalette(g, __a0); };
             return true_0 as boolean;
         }
     }
@@ -1473,21 +1360,13 @@ pub unsafe fn M_Drawer(g: &mut GameState) {
         if item_name[0] != 0 {
             let nul = item_name.iter().position(|&c| c == 0).unwrap_or(item_name.len());
             let name_s = ::core::str::from_utf8(&item_name[..nul]).unwrap_or("");
-            V_DrawPatchDirect(g.alias(), 
-                x as ::core::ffi::c_int,
-                y as ::core::ffi::c_int,
-                W_CacheLumpName(g, name_s, PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-            );
+            { let __a2 = W_CacheLumpName(g, name_s, PU_CACHE as ::core::ffi::c_int) as *mut patch_t; V_DrawPatchDirect(g, x as ::core::ffi::c_int, y as ::core::ffi::c_int, __a2); };
         }
         y = (y as ::core::ffi::c_int + LINEHEIGHT) as ::core::ffi::c_short;
         i = i.wrapping_add(1);
     }
-    V_DrawPatchDirect(g.alias(), 
-        x as ::core::ffi::c_int + SKULLXOFF,
-        g.m_menu.menus[g.m_menu.currentMenu].y as ::core::ffi::c_int - 5 as ::core::ffi::c_int
-            + g.m_menu.itemOn as ::core::ffi::c_int * LINEHEIGHT,
-        W_CacheLumpName(g.alias(), (g.m_menu.skullName[g.m_menu.whichSkull as usize]), PU_CACHE as ::core::ffi::c_int) as *mut patch_t,
-    );
+    { let __a1 = g.m_menu.menus[g.m_menu.currentMenu].y as ::core::ffi::c_int - 5 as ::core::ffi::c_int
+            + g.m_menu.itemOn as ::core::ffi::c_int * LINEHEIGHT; let __a2 = { let __a0 = (g.m_menu.skullName[g.m_menu.whichSkull as usize]); W_CacheLumpName(g, __a0, PU_CACHE as ::core::ffi::c_int) as *mut patch_t }; V_DrawPatchDirect(g, x as ::core::ffi::c_int + SKULLXOFF, __a1, __a2); };
 }
 pub fn M_ClearMenus(g: &mut GameState) {
     g.m_menu.menuactive = 0 as boolean;

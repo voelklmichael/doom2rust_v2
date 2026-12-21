@@ -16,21 +16,13 @@ pub const AM_MSGENTERED: ::core::ffi::c_int = 1634559232;
 pub const AM_MSGEXITED: ::core::ffi::c_int = 1634564096;
 pub unsafe fn ST_refreshBackground(g: &mut GameState) {
     if g.st_stuff.st_statusbaron != 0 {
-        V_UseBuffer(g.alias(), g.st_stuff.st_backing_screen);
-        V_DrawPatch(g.alias(), ST_X, 0 as ::core::ffi::c_int, g.st_stuff.sbar);
+        { let __a0 = g.st_stuff.st_backing_screen; V_UseBuffer(g, __a0); };
+        { let __a2 = g.st_stuff.sbar; V_DrawPatch(g, ST_X, 0 as ::core::ffi::c_int, __a2); };
         if g.g_game.netgame != 0 {
-            V_DrawPatch(g.alias(), ST_FX, 0 as ::core::ffi::c_int, g.st_stuff.faceback);
+            { let __a2 = g.st_stuff.faceback; V_DrawPatch(g, ST_FX, 0 as ::core::ffi::c_int, __a2); };
         }
         V_RestoreBuffer(g);
-        V_CopyRect(g.alias(), 
-            ST_X,
-            0 as ::core::ffi::c_int,
-            g.st_stuff.st_backing_screen,
-            ST_WIDTH,
-            ST_HEIGHT,
-            ST_X,
-            ST_Y,
-        );
+        { let __a2 = g.st_stuff.st_backing_screen; V_CopyRect(g, ST_X, 0 as ::core::ffi::c_int, __a2, ST_WIDTH, ST_HEIGHT, ST_X, ST_Y); };
     }
 }
 pub unsafe fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
@@ -271,7 +263,7 @@ pub unsafe fn ST_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 return false_0 as boolean;
             }
             g.g_game.players[g.st_stuff.plyr].message = Some("Changing Level...");
-            G_DeferedInitNew(g.alias(), g.g_game.gameskill, epsd, map);
+            { let __a0 = g.g_game.gameskill; G_DeferedInitNew(g, __a0, epsd, map); };
         }
     }
     return false_0 as boolean;
@@ -328,12 +320,7 @@ pub unsafe fn ST_updateFaceWidget(g: &mut GameState) {
                 g.st_stuff.st_facecount = ST_TURNCOUNT;
                 g.st_stuff.st_faceindex = ST_calcPainOffset(g) + ST_OUCHOFFSET;
             } else {
-                badguyangle = R_PointToAngle2(g.alias(), 
-                    (*g.g_game.players[g.st_stuff.plyr].mo).x,
-                    (*g.g_game.players[g.st_stuff.plyr].mo).y,
-                    (*g.g_game.players[g.st_stuff.plyr].attacker).x,
-                    (*g.g_game.players[g.st_stuff.plyr].attacker).y,
-                );
+                badguyangle = { let __a0 = (*g.g_game.players[g.st_stuff.plyr].mo).x; let __a1 = (*g.g_game.players[g.st_stuff.plyr].mo).y; let __a2 = (*g.g_game.players[g.st_stuff.plyr].attacker).x; let __a3 = (*g.g_game.players[g.st_stuff.plyr].attacker).y; R_PointToAngle2(g, __a0, __a1, __a2, __a3) };
                 if badguyangle > (*g.g_game.players[g.st_stuff.plyr].mo).angle {
                     diffang = badguyangle.wrapping_sub((*g.g_game.players[g.st_stuff.plyr].mo).angle);
                     i = (diffang > ANG180) as ::core::ffi::c_int;
@@ -691,7 +678,7 @@ pub unsafe fn ST_Stop(g: &mut GameState) {
     if g.st_stuff.st_stopped != 0 {
         return;
     }
-    I_SetPalette(g.alias(), W_CacheLumpNum(g.alias(), g.st_stuff.lu_palette, PU_CACHE as ::core::ffi::c_int) as *mut byte);
+    { let __a0 = { let __a0 = g.st_stuff.lu_palette; W_CacheLumpNum(g, __a0, PU_CACHE as ::core::ffi::c_int) as *mut byte }; I_SetPalette(g, __a0); };
     g.st_stuff.st_stopped = true_0 as boolean;
 }
 pub unsafe fn ST_Init(g: &mut GameState) {

@@ -725,27 +725,27 @@ pub unsafe fn AM_drawWalls(g: &mut GameState) {
                 && g.am_map.cheating == 0)
             {
                 if (*g.p_setup.lines.offset(i as isize)).backsector.is_null() {
-                    AM_drawMline(g.alias(), &raw mut l, WALLCOLORS + g.am_map.lightlev);
+                    { let __a1 = WALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &raw mut l, __a1); };
                 } else if (*g.p_setup.lines.offset(i as isize)).special as ::core::ffi::c_int
                     == 39 as ::core::ffi::c_int
                 {
                     AM_drawMline(g, &raw mut l, WALLCOLORS + WALLRANGE / 2 as ::core::ffi::c_int);
                 } else if (*g.p_setup.lines.offset(i as isize)).flags as ::core::ffi::c_int & ML_SECRET != 0 {
                     if g.am_map.cheating != 0 {
-                        AM_drawMline(g.alias(), &raw mut l, SECRETWALLCOLORS + g.am_map.lightlev);
+                        { let __a1 = SECRETWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &raw mut l, __a1); };
                     } else {
-                        AM_drawMline(g.alias(), &raw mut l, WALLCOLORS + g.am_map.lightlev);
+                        { let __a1 = WALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &raw mut l, __a1); };
                     }
                 } else if (*(*g.p_setup.lines.offset(i as isize)).backsector).floorheight
                     != (*(*g.p_setup.lines.offset(i as isize)).frontsector).floorheight
                 {
-                    AM_drawMline(g.alias(), &raw mut l, FDWALLCOLORS + g.am_map.lightlev);
+                    { let __a1 = FDWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &raw mut l, __a1); };
                 } else if (*(*g.p_setup.lines.offset(i as isize)).backsector).ceilingheight
                     != (*(*g.p_setup.lines.offset(i as isize)).frontsector).ceilingheight
                 {
-                    AM_drawMline(g.alias(), &raw mut l, CDWALLCOLORS + g.am_map.lightlev);
+                    { let __a1 = CDWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &raw mut l, __a1); };
                 } else if g.am_map.cheating != 0 {
-                    AM_drawMline(g.alias(), &raw mut l, TSWALLCOLORS + g.am_map.lightlev);
+                    { let __a1 = TSWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &raw mut l, __a1); };
                 }
             }
         } else if g.g_game.players[g.am_map.plr].powers[pw_allmap as ::core::ffi::c_int as usize] != 0 {
@@ -814,29 +814,13 @@ pub unsafe fn AM_drawPlayers(g: &mut GameState) {
     let mut color: ::core::ffi::c_int = 0;
     if g.g_game.netgame == 0 {
         if g.am_map.cheating != 0 {
-            AM_drawLineCharacter(g.alias(), 
-                &raw mut g.am_map.cheat_player_arrow as *mut mline_t,
-                (::core::mem::size_of::<[mline_t; 16]>() as usize)
+            { let __a0 = &raw mut g.am_map.cheat_player_arrow as *mut mline_t; let __a3 = (*g.g_game.players[g.am_map.plr].mo).angle; let __a5 = (*g.g_game.players[g.am_map.plr].mo).x; let __a6 = (*g.g_game.players[g.am_map.plr].mo).y; AM_drawLineCharacter(g, __a0, (::core::mem::size_of::<[mline_t; 16]>() as usize)
                     .wrapping_div(::core::mem::size_of::<mline_t>() as usize)
-                    as ::core::ffi::c_int,
-                0 as fixed_t,
-                (*g.g_game.players[g.am_map.plr].mo).angle,
-                WHITE,
-                (*g.g_game.players[g.am_map.plr].mo).x,
-                (*g.g_game.players[g.am_map.plr].mo).y,
-            );
+                    as ::core::ffi::c_int, 0 as fixed_t, __a3, WHITE, __a5, __a6); };
         } else {
-            AM_drawLineCharacter(g.alias(), 
-                &raw mut g.am_map.player_arrow as *mut mline_t,
-                (::core::mem::size_of::<[mline_t; 7]>() as usize)
+            { let __a0 = &raw mut g.am_map.player_arrow as *mut mline_t; let __a3 = (*g.g_game.players[g.am_map.plr].mo).angle; let __a5 = (*g.g_game.players[g.am_map.plr].mo).x; let __a6 = (*g.g_game.players[g.am_map.plr].mo).y; AM_drawLineCharacter(g, __a0, (::core::mem::size_of::<[mline_t; 7]>() as usize)
                     .wrapping_div(::core::mem::size_of::<mline_t>() as usize)
-                    as ::core::ffi::c_int,
-                0 as fixed_t,
-                (*g.g_game.players[g.am_map.plr].mo).angle,
-                WHITE,
-                (*g.g_game.players[g.am_map.plr].mo).x,
-                (*g.g_game.players[g.am_map.plr].mo).y,
-            );
+                    as ::core::ffi::c_int, 0 as fixed_t, __a3, WHITE, __a5, __a6); };
         }
         return;
     }
@@ -851,17 +835,9 @@ pub unsafe fn AM_drawPlayers(g: &mut GameState) {
                 } else {
                     color = their_colors[their_color as usize];
                 }
-                AM_drawLineCharacter(g.alias(), 
-                    &raw mut g.am_map.player_arrow as *mut mline_t,
-                    (::core::mem::size_of::<[mline_t; 7]>() as usize)
+                { let __a0 = &raw mut g.am_map.player_arrow as *mut mline_t; let __a3 = (*g.g_game.players[p].mo).angle; let __a5 = (*g.g_game.players[p].mo).x; let __a6 = (*g.g_game.players[p].mo).y; AM_drawLineCharacter(g, __a0, (::core::mem::size_of::<[mline_t; 7]>() as usize)
                         .wrapping_div(::core::mem::size_of::<mline_t>() as usize)
-                        as ::core::ffi::c_int,
-                    0 as fixed_t,
-                    (*g.g_game.players[p].mo).angle,
-                    color,
-                    (*g.g_game.players[p].mo).x,
-                    (*g.g_game.players[p].mo).y,
-                );
+                        as ::core::ffi::c_int, 0 as fixed_t, __a3, color, __a5, __a6); };
             }
         }
         i += 1;
@@ -878,17 +854,9 @@ pub unsafe fn AM_drawThings(g: &mut GameState,
         t = (*g.p_setup.sectors.offset(i as isize)).thinglist;
         while !t.is_null() {
             let mut thintriangle_guy = THINTRIANGLE_GUY;
-            AM_drawLineCharacter(g.alias(), 
-                thintriangle_guy.as_mut_ptr(),
-                (::core::mem::size_of::<[mline_t; 3]>() as usize)
+            { let __a4 = colors + g.am_map.lightlev; AM_drawLineCharacter(g, thintriangle_guy.as_mut_ptr(), (::core::mem::size_of::<[mline_t; 3]>() as usize)
                     .wrapping_div(::core::mem::size_of::<mline_t>() as usize)
-                    as ::core::ffi::c_int,
-                (16 as fixed_t) << FRACBITS,
-                (*t).angle,
-                colors + g.am_map.lightlev,
-                (*t).x,
-                (*t).y,
-            );
+                    as ::core::ffi::c_int, (16 as fixed_t) << FRACBITS, (*t).angle, __a4, (*t).x, (*t).y); };
             t = (*t).snext as *mut mobj_t;
         }
         i += 1;
@@ -913,7 +881,7 @@ pub unsafe fn AM_drawMarks(g: &mut GameState) {
                     - (FixedMul(g.am_map.markpoints[i as usize].y - g.am_map.m_y, g.am_map.scale_mtof)
                         >> 16 as ::core::ffi::c_int))) as ::core::ffi::c_int;
             if fx >= g.am_map.f_x && fx <= g.am_map.f_w - w && fy >= g.am_map.f_y && fy <= g.am_map.f_h - h {
-                V_DrawPatch(g.alias(), fx, fy, g.am_map.marknums[i as usize]);
+                { let __a2 = g.am_map.marknums[i as usize]; V_DrawPatch(g, fx, fy, __a2); };
             }
         }
         i += 1;
@@ -938,7 +906,7 @@ pub unsafe fn AM_Drawer(g: &mut GameState) {
     }
     AM_drawCrosshair(g, XHAIRCOLORS);
     AM_drawMarks(g);
-    V_MarkRect(g.alias(), g.am_map.f_x, g.am_map.f_y, g.am_map.f_w, g.am_map.f_h);
+    { let __a0 = g.am_map.f_x; let __a1 = g.am_map.f_y; let __a2 = g.am_map.f_w; let __a3 = g.am_map.f_h; V_MarkRect(g, __a0, __a1, __a2, __a3); };
 }
 pub fn am_map_static_init(g: &mut GameState) {
     g.am_map.cheat_amap = cheatseq_t {

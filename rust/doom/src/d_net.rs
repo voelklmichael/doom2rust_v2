@@ -23,7 +23,7 @@ unsafe fn RunTic(g: &mut GameState, mut cmds: *mut ticcmd_t, mut ingame: *mut bo
     i = 0 as ::core::ffi::c_uint;
     while i < MAXPLAYERS as ::core::ffi::c_uint {
         if g.g_game.demoplayback == 0 && g.g_game.playeringame[i as usize] != 0 && *ingame.offset(i as isize) == 0 {
-            PlayerQuitGame(g.alias(), (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t);
+            { let __a0 = (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t; PlayerQuitGame(g, __a0); };
         }
         i = i.wrapping_add(1);
     }
@@ -133,7 +133,7 @@ pub unsafe fn D_CheckNetGame(g: &mut GameState) {
     if g.g_game.netgame != 0 {
         g.d_main.autostart = true_0 as boolean;
     }
-    D_RegisterLoopCallbacks(g.alias(), &raw mut g.d_net.doom_loop_interface);
+    { let __a0 = &raw mut g.d_net.doom_loop_interface; D_RegisterLoopCallbacks(g, __a0); };
     SaveGameSettings(g, &raw mut settings);
     D_StartNetGame(g, &raw mut settings, None);
     LoadGameSettings(g, &raw mut settings);

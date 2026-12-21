@@ -585,27 +585,19 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
     },
 ];
 pub unsafe fn WI_slamBackground(g: &mut GameState) {
-    V_DrawPatch(g.alias(), 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, g.wi_stuff.background);
+    { let __a2 = g.wi_stuff.background; V_DrawPatch(g, 0 as ::core::ffi::c_int, 0 as ::core::ffi::c_int, __a2); };
 }
 pub unsafe fn WI_drawLF(g: &mut GameState) {
     let mut y: ::core::ffi::c_int = WI_TITLEY;
     if g.doomstat.gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         || g.g_game.wminfo.last < g.wi_stuff.NUMCMAPS
     {
-        V_DrawPatch(g.alias(), 
-            (SCREENWIDTH - (**g.wi_stuff.lnames.offset(g.g_game.wminfo.last as isize)).width as ::core::ffi::c_int)
-                / 2 as ::core::ffi::c_int,
-            y,
-            *g.wi_stuff.lnames.offset(g.g_game.wminfo.last as isize),
-        );
+        { let __a0 = (SCREENWIDTH - (**g.wi_stuff.lnames.offset(g.g_game.wminfo.last as isize)).width as ::core::ffi::c_int)
+                / 2 as ::core::ffi::c_int; let __a2 = *g.wi_stuff.lnames.offset(g.g_game.wminfo.last as isize); V_DrawPatch(g, __a0, y, __a2); };
         y += 5 as ::core::ffi::c_int
             * (**g.wi_stuff.lnames.offset(g.g_game.wminfo.last as isize)).height as ::core::ffi::c_int
             / 4 as ::core::ffi::c_int;
-        V_DrawPatch(g.alias(), 
-            (SCREENWIDTH - (*g.wi_stuff.finished).width as ::core::ffi::c_int) / 2 as ::core::ffi::c_int,
-            y,
-            g.wi_stuff.finished,
-        );
+        { let __a0 = (SCREENWIDTH - (*g.wi_stuff.finished).width as ::core::ffi::c_int) / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.finished; V_DrawPatch(g, __a0, y, __a2); };
     } else if !(g.g_game.wminfo.last == g.wi_stuff.NUMCMAPS) {
         if g.g_game.wminfo.last > g.wi_stuff.NUMCMAPS {
             let mut tmp: patch_t = patch_t {
@@ -630,20 +622,12 @@ pub unsafe fn WI_drawLF(g: &mut GameState) {
 }
 pub unsafe fn WI_drawEL(g: &mut GameState) {
     let mut y: ::core::ffi::c_int = WI_TITLEY;
-    V_DrawPatch(g.alias(), 
-        (SCREENWIDTH - (*g.wi_stuff.entering).width as ::core::ffi::c_int) / 2 as ::core::ffi::c_int,
-        y,
-        g.wi_stuff.entering,
-    );
+    { let __a0 = (SCREENWIDTH - (*g.wi_stuff.entering).width as ::core::ffi::c_int) / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.entering; V_DrawPatch(g, __a0, y, __a2); };
     y += 5 as ::core::ffi::c_int
         * (**g.wi_stuff.lnames.offset(g.g_game.wminfo.next as isize)).height as ::core::ffi::c_int
         / 4 as ::core::ffi::c_int;
-    V_DrawPatch(g.alias(), 
-        (SCREENWIDTH - (**g.wi_stuff.lnames.offset(g.g_game.wminfo.next as isize)).width as ::core::ffi::c_int)
-            / 2 as ::core::ffi::c_int,
-        y,
-        *g.wi_stuff.lnames.offset(g.g_game.wminfo.next as isize),
-    );
+    { let __a0 = (SCREENWIDTH - (**g.wi_stuff.lnames.offset(g.g_game.wminfo.next as isize)).width as ::core::ffi::c_int)
+            / 2 as ::core::ffi::c_int; let __a2 = *g.wi_stuff.lnames.offset(g.g_game.wminfo.next as isize); V_DrawPatch(g, __a0, y, __a2); };
 }
 pub unsafe fn WI_drawOnLnode(g: &mut GameState, mut n: ::core::ffi::c_int, mut c: *mut *mut patch_t) {
     let mut i: ::core::ffi::c_int = 0;
@@ -674,11 +658,7 @@ pub unsafe fn WI_drawOnLnode(g: &mut GameState, mut n: ::core::ffi::c_int, mut c
         }
     }
     if fits != 0 && i < 2 as ::core::ffi::c_int {
-        V_DrawPatch(g.alias(), 
-            g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].x,
-            g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].y,
-            *c.offset(i as isize),
-        );
+        { let __a0 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].x; let __a1 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].y; V_DrawPatch(g, __a0, __a1, *c.offset(i as isize)); };
     } else {
         ::std::print!("Could not place patch on level {}", n + 1 as ::core::ffi::c_int);
     };
@@ -814,12 +794,12 @@ pub unsafe fn WI_drawNum(g: &mut GameState,
             break;
         }
         x -= fontwidth;
-        V_DrawPatch(g.alias(), x, y, g.wi_stuff.num[(n % 10 as ::core::ffi::c_int) as usize]);
+        { let __a2 = g.wi_stuff.num[(n % 10 as ::core::ffi::c_int) as usize]; V_DrawPatch(g, x, y, __a2); };
         n /= 10 as ::core::ffi::c_int;
     }
     if neg != 0 {
         x -= 8 as ::core::ffi::c_int;
-        V_DrawPatch(g.alias(), x, y, g.wi_stuff.wiminus);
+        { let __a2 = g.wi_stuff.wiminus; V_DrawPatch(g, x, y, __a2); };
     }
     return x;
 }
@@ -831,7 +811,7 @@ pub unsafe fn WI_drawPercent(g: &mut GameState,
     if p_0 < 0 as ::core::ffi::c_int {
         return;
     }
-    V_DrawPatch(g.alias(), x, y, g.wi_stuff.percent);
+    { let __a2 = g.wi_stuff.percent; V_DrawPatch(g, x, y, __a2); };
     WI_drawNum(g, x, y, p_0, -(1 as ::core::ffi::c_int));
 }
 pub unsafe fn WI_drawTime(g: &mut GameState, 
@@ -851,14 +831,14 @@ pub unsafe fn WI_drawTime(g: &mut GameState,
             x = WI_drawNum(g, x, y, n, 2 as ::core::ffi::c_int) - (*g.wi_stuff.colon).width as ::core::ffi::c_int;
             div *= 60 as ::core::ffi::c_int;
             if div == 60 as ::core::ffi::c_int || t / div != 0 {
-                V_DrawPatch(g.alias(), x, y, g.wi_stuff.colon);
+                { let __a2 = g.wi_stuff.colon; V_DrawPatch(g, x, y, __a2); };
             }
             if !(t / div != 0) {
                 break;
             }
         }
     } else {
-        V_DrawPatch(g.alias(), x - (*g.wi_stuff.sucks).width as ::core::ffi::c_int, y, g.wi_stuff.sucks);
+        { let __a0 = x - (*g.wi_stuff.sucks).width as ::core::ffi::c_int; let __a2 = g.wi_stuff.sucks; V_DrawPatch(g, __a0, y, __a2); };
     };
 }
 pub unsafe fn WI_End(g: &mut GameState) {
@@ -911,14 +891,14 @@ pub unsafe fn WI_drawShowNextLoc(g: &mut GameState) {
         };
         i = 0 as ::core::ffi::c_int;
         while i <= last {
-            WI_drawOnLnode(g.alias(), i, &raw mut g.wi_stuff.splat as *mut *mut patch_t);
+            { let __a1 = &raw mut g.wi_stuff.splat as *mut *mut patch_t; WI_drawOnLnode(g, i, __a1); };
             i += 1;
         }
         if g.g_game.wminfo.didsecret != 0 {
-            WI_drawOnLnode(g.alias(), 8 as ::core::ffi::c_int, &raw mut g.wi_stuff.splat as *mut *mut patch_t);
+            { let __a1 = &raw mut g.wi_stuff.splat as *mut *mut patch_t; WI_drawOnLnode(g, 8 as ::core::ffi::c_int, __a1); };
         }
         if g.wi_stuff.snl_pointeron != 0 {
-            WI_drawOnLnode(g.alias(), g.g_game.wminfo.next, &raw mut g.wi_stuff.yah as *mut *mut patch_t);
+            { let __a0 = g.g_game.wminfo.next; let __a1 = &raw mut g.wi_stuff.yah as *mut *mut patch_t; WI_drawOnLnode(g, __a0, __a1); };
         }
     }
     if g.doomstat.gamemode as ::core::ffi::c_uint != commercial as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -1075,13 +1055,9 @@ pub unsafe fn WI_drawDeathmatchStats(g: &mut GameState) {
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     WI_drawLF(g);
-    V_DrawPatch(g.alias(), 
-        DM_TOTALSX - (*g.wi_stuff.total).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int,
-        DM_MATRIXY - WI_SPACINGY + 10 as ::core::ffi::c_int,
-        g.wi_stuff.total,
-    );
-    V_DrawPatch(g.alias(), DM_KILLERSX, DM_KILLERSY, g.wi_stuff.killers);
-    V_DrawPatch(g.alias(), DM_VICTIMSX, DM_VICTIMSY, g.wi_stuff.victims);
+    { let __a0 = DM_TOTALSX - (*g.wi_stuff.total).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.total; V_DrawPatch(g, __a0, DM_MATRIXY - WI_SPACINGY + 10 as ::core::ffi::c_int, __a2); };
+    { let __a2 = g.wi_stuff.killers; V_DrawPatch(g, DM_KILLERSX, DM_KILLERSY, __a2); };
+    { let __a2 = g.wi_stuff.victims; V_DrawPatch(g, DM_VICTIMSX, DM_VICTIMSY, __a2); };
     x = DM_MATRIXX + DM_SPACINGX;
     y = DM_MATRIXY;
     i = 0 as ::core::ffi::c_int;
@@ -1098,17 +1074,9 @@ pub unsafe fn WI_drawDeathmatchStats(g: &mut GameState) {
                 g.wi_stuff.p[i as usize],
             );
             if i == g.wi_stuff.me {
-                V_DrawPatch(g.alias(), 
-                    x - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int,
-                    DM_MATRIXY - WI_SPACINGY,
-                    g.wi_stuff.bstar,
-                );
-                V_DrawPatch(g.alias(), 
-                    DM_MATRIXX
-                        - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int,
-                    y,
-                    g.wi_stuff.star,
-                );
+                { let __a0 = x - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.bstar; V_DrawPatch(g, __a0, DM_MATRIXY - WI_SPACINGY, __a2); };
+                { let __a0 = DM_MATRIXX
+                        - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int; let __a2 = g.wi_stuff.star; V_DrawPatch(g, __a0, y, __a2); };
             }
         }
         x += DM_SPACINGX;
@@ -1124,22 +1092,12 @@ pub unsafe fn WI_drawDeathmatchStats(g: &mut GameState) {
             j = 0 as ::core::ffi::c_int;
             while j < MAXPLAYERS {
                 if g.g_game.playeringame[j as usize] != 0 {
-                    WI_drawNum(g.alias(), 
-                        x + w,
-                        y,
-                        g.wi_stuff.dm_frags[i as usize][j as usize],
-                        2 as ::core::ffi::c_int,
-                    );
+                    { let __a2 = g.wi_stuff.dm_frags[i as usize][j as usize]; WI_drawNum(g, x + w, y, __a2, 2 as ::core::ffi::c_int); };
                 }
                 x += DM_SPACINGX;
                 j += 1;
             }
-            WI_drawNum(g.alias(), 
-                DM_TOTALSX + w,
-                y,
-                g.wi_stuff.dm_totals[i as usize],
-                2 as ::core::ffi::c_int,
-            );
+            { let __a2 = g.wi_stuff.dm_totals[i as usize]; WI_drawNum(g, DM_TOTALSX + w, y, __a2, 2 as ::core::ffi::c_int); };
         }
         y += WI_SPACINGY;
         i += 1;
@@ -1349,43 +1307,27 @@ pub unsafe fn WI_drawNetgameStats(g: &mut GameState) {
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     WI_drawLF(g);
-    V_DrawPatch(g.alias(), 
-        32 as ::core::ffi::c_int
+    { let __a0 = 32 as ::core::ffi::c_int
             + (*g.wi_stuff.star).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int
             + 32 as ::core::ffi::c_int * (g.wi_stuff.dofrags == 0) as ::core::ffi::c_int
             + NG_SPACINGX
-            - (*g.wi_stuff.kills).width as ::core::ffi::c_int,
-        NG_STATSY,
-        g.wi_stuff.kills,
-    );
-    V_DrawPatch(g.alias(), 
-        32 as ::core::ffi::c_int
+            - (*g.wi_stuff.kills).width as ::core::ffi::c_int; let __a2 = g.wi_stuff.kills; V_DrawPatch(g, __a0, NG_STATSY, __a2); };
+    { let __a0 = 32 as ::core::ffi::c_int
             + (*g.wi_stuff.star).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int
             + 32 as ::core::ffi::c_int * (g.wi_stuff.dofrags == 0) as ::core::ffi::c_int
             + 2 as ::core::ffi::c_int * NG_SPACINGX
-            - (*g.wi_stuff.items).width as ::core::ffi::c_int,
-        NG_STATSY,
-        g.wi_stuff.items,
-    );
-    V_DrawPatch(g.alias(), 
-        32 as ::core::ffi::c_int
+            - (*g.wi_stuff.items).width as ::core::ffi::c_int; let __a2 = g.wi_stuff.items; V_DrawPatch(g, __a0, NG_STATSY, __a2); };
+    { let __a0 = 32 as ::core::ffi::c_int
             + (*g.wi_stuff.star).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int
             + 32 as ::core::ffi::c_int * (g.wi_stuff.dofrags == 0) as ::core::ffi::c_int
             + 3 as ::core::ffi::c_int * NG_SPACINGX
-            - (*g.wi_stuff.secret).width as ::core::ffi::c_int,
-        NG_STATSY,
-        g.wi_stuff.secret,
-    );
+            - (*g.wi_stuff.secret).width as ::core::ffi::c_int; let __a2 = g.wi_stuff.secret; V_DrawPatch(g, __a0, NG_STATSY, __a2); };
     if g.wi_stuff.dofrags != 0 {
-        V_DrawPatch(g.alias(), 
-            32 as ::core::ffi::c_int
+        { let __a0 = 32 as ::core::ffi::c_int
                 + (*g.wi_stuff.star).width as ::core::ffi::c_int / 2 as ::core::ffi::c_int
                 + 32 as ::core::ffi::c_int * (g.wi_stuff.dofrags == 0) as ::core::ffi::c_int
                 + 4 as ::core::ffi::c_int * NG_SPACINGX
-                - (*g.wi_stuff.frags).width as ::core::ffi::c_int,
-            NG_STATSY,
-            g.wi_stuff.frags,
-        );
+                - (*g.wi_stuff.frags).width as ::core::ffi::c_int; let __a2 = g.wi_stuff.frags; V_DrawPatch(g, __a0, NG_STATSY, __a2); };
     }
     y = NG_STATSY + (*g.wi_stuff.kills).height as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
@@ -1400,34 +1342,17 @@ pub unsafe fn WI_drawNetgameStats(g: &mut GameState) {
                 g.wi_stuff.p[i as usize],
             );
             if i == g.wi_stuff.me {
-                V_DrawPatch(g.alias(), x - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int, y, g.wi_stuff.star);
+                { let __a0 = x - (*g.wi_stuff.p[i as usize]).width as ::core::ffi::c_int; let __a2 = g.wi_stuff.star; V_DrawPatch(g, __a0, y, __a2); };
             }
             x += NG_SPACINGX;
-            WI_drawPercent(g.alias(), 
-                x - pwidth,
-                y + 10 as ::core::ffi::c_int,
-                g.wi_stuff.cnt_kills[i as usize],
-            );
+            { let __a2 = g.wi_stuff.cnt_kills[i as usize]; WI_drawPercent(g, x - pwidth, y + 10 as ::core::ffi::c_int, __a2); };
             x += NG_SPACINGX;
-            WI_drawPercent(g.alias(), 
-                x - pwidth,
-                y + 10 as ::core::ffi::c_int,
-                g.wi_stuff.cnt_items[i as usize],
-            );
+            { let __a2 = g.wi_stuff.cnt_items[i as usize]; WI_drawPercent(g, x - pwidth, y + 10 as ::core::ffi::c_int, __a2); };
             x += NG_SPACINGX;
-            WI_drawPercent(g.alias(), 
-                x - pwidth,
-                y + 10 as ::core::ffi::c_int,
-                g.wi_stuff.cnt_secret[i as usize],
-            );
+            { let __a2 = g.wi_stuff.cnt_secret[i as usize]; WI_drawPercent(g, x - pwidth, y + 10 as ::core::ffi::c_int, __a2); };
             x += NG_SPACINGX;
             if g.wi_stuff.dofrags != 0 {
-                WI_drawNum(g.alias(), 
-                    x,
-                    y + 10 as ::core::ffi::c_int,
-                    g.wi_stuff.cnt_frags[i as usize],
-                    -(1 as ::core::ffi::c_int),
-                );
+                { let __a2 = g.wi_stuff.cnt_frags[i as usize]; WI_drawNum(g, x, y + 10 as ::core::ffi::c_int, __a2, -(1 as ::core::ffi::c_int)); };
             }
             y += WI_SPACINGY;
         }
@@ -1573,41 +1498,17 @@ pub unsafe fn WI_drawStats(g: &mut GameState) {
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     WI_drawLF(g);
-    V_DrawPatch(g.alias(), SP_STATSX, SP_STATSY, g.wi_stuff.kills);
-    WI_drawPercent(g.alias(), 
-        SCREENWIDTH - SP_STATSX,
-        SP_STATSY,
-        g.wi_stuff.cnt_kills[0 as ::core::ffi::c_int as usize],
-    );
-    V_DrawPatch(g.alias(), SP_STATSX, SP_STATSY + lh, g.wi_stuff.items);
-    WI_drawPercent(g.alias(), 
-        SCREENWIDTH - SP_STATSX,
-        SP_STATSY + lh,
-        g.wi_stuff.cnt_items[0 as ::core::ffi::c_int as usize],
-    );
-    V_DrawPatch(g.alias(), 
-        SP_STATSX,
-        SP_STATSY + 2 as ::core::ffi::c_int * lh,
-        g.wi_stuff.sp_secret,
-    );
-    WI_drawPercent(g.alias(), 
-        SCREENWIDTH - SP_STATSX,
-        SP_STATSY + 2 as ::core::ffi::c_int * lh,
-        g.wi_stuff.cnt_secret[0 as ::core::ffi::c_int as usize],
-    );
-    V_DrawPatch(g.alias(), SP_TIMEX, SP_TIMEY, g.wi_stuff.timepatch);
-    WI_drawTime(g.alias(), 
-        SCREENWIDTH / 2 as ::core::ffi::c_int - SP_TIMEX,
-        SP_TIMEY,
-        g.wi_stuff.cnt_time,
-    );
+    { let __a2 = g.wi_stuff.kills; V_DrawPatch(g, SP_STATSX, SP_STATSY, __a2); };
+    { let __a2 = g.wi_stuff.cnt_kills[0 as ::core::ffi::c_int as usize]; WI_drawPercent(g, SCREENWIDTH - SP_STATSX, SP_STATSY, __a2); };
+    { let __a2 = g.wi_stuff.items; V_DrawPatch(g, SP_STATSX, SP_STATSY + lh, __a2); };
+    { let __a2 = g.wi_stuff.cnt_items[0 as ::core::ffi::c_int as usize]; WI_drawPercent(g, SCREENWIDTH - SP_STATSX, SP_STATSY + lh, __a2); };
+    { let __a2 = g.wi_stuff.sp_secret; V_DrawPatch(g, SP_STATSX, SP_STATSY + 2 as ::core::ffi::c_int * lh, __a2); };
+    { let __a2 = g.wi_stuff.cnt_secret[0 as ::core::ffi::c_int as usize]; WI_drawPercent(g, SCREENWIDTH - SP_STATSX, SP_STATSY + 2 as ::core::ffi::c_int * lh, __a2); };
+    { let __a2 = g.wi_stuff.timepatch; V_DrawPatch(g, SP_TIMEX, SP_TIMEY, __a2); };
+    { let __a2 = g.wi_stuff.cnt_time; WI_drawTime(g, SCREENWIDTH / 2 as ::core::ffi::c_int - SP_TIMEX, SP_TIMEY, __a2); };
     if g.g_game.wminfo.epsd < 3 as ::core::ffi::c_int {
-        V_DrawPatch(g.alias(), 
-            SCREENWIDTH / 2 as ::core::ffi::c_int + SP_TIMEX,
-            SP_TIMEY,
-            g.wi_stuff.par,
-        );
-        WI_drawTime(g.alias(), SCREENWIDTH - SP_TIMEX, SP_TIMEY, g.wi_stuff.cnt_par);
+        { let __a2 = g.wi_stuff.par; V_DrawPatch(g, SCREENWIDTH / 2 as ::core::ffi::c_int + SP_TIMEX, SP_TIMEY, __a2); };
+        { let __a2 = g.wi_stuff.cnt_par; WI_drawTime(g, SCREENWIDTH - SP_TIMEX, SP_TIMEY, __a2); };
     }
 }
 pub unsafe fn WI_checkForAccelerate(g: &mut GameState) {
@@ -1770,12 +1671,8 @@ unsafe fn WI_loadCallback(g: &mut GameState,
 pub unsafe fn WI_loadData(g: &mut GameState) {
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
         g.wi_stuff.NUMCMAPS = 32 as ::core::ffi::c_int;
-        g.wi_stuff.lnames = Z_Malloc(g.alias(), 
-            (::core::mem::size_of::<*mut patch_t>() as usize).wrapping_mul(g.wi_stuff.NUMCMAPS as usize)
-                as ::core::ffi::c_int,
-            PU_STATIC as ::core::ffi::c_int,
-            NULL,
-        ) as *mut *mut patch_t;
+        g.wi_stuff.lnames = { let __a0 = (::core::mem::size_of::<*mut patch_t>() as usize).wrapping_mul(g.wi_stuff.NUMCMAPS as usize)
+                as ::core::ffi::c_int; Z_Malloc(g, __a0, PU_STATIC as ::core::ffi::c_int, NULL) as *mut *mut patch_t };
     } else {
         g.wi_stuff.lnames = Z_Malloc(g, 
             (::core::mem::size_of::<*mut patch_t>() as usize).wrapping_mul(NUMMAPS as usize)

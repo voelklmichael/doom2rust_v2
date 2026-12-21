@@ -38,10 +38,7 @@ pub unsafe fn W_Checksum(g: &mut GameState, mut digest: *mut byte) {
     g.w_checksum.open_wadfiles.clear();
     i = 0 as ::core::ffi::c_uint;
     while i < g.w_wad.numlumps {
-        ChecksumAddLump(g.alias(), 
-            &raw mut sha1_context,
-            g.w_wad.lumpinfo.offset(i as isize) as *mut lumpinfo_t,
-        );
+        { let __a1 = g.w_wad.lumpinfo.offset(i as isize) as *mut lumpinfo_t; ChecksumAddLump(g, &raw mut sha1_context, __a1); };
         i = i.wrapping_add(1);
     }
     SHA1_Final(digest, &raw mut sha1_context);
