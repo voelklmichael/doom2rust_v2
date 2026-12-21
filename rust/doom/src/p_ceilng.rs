@@ -128,7 +128,7 @@ pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn EV_DoCeiling(g: &mut GameState, 
-    mut line: *mut line_t,
+    line: LineRef,
     mut type_0: ceiling_e,
 ) -> ::core::ffi::c_int {
     let mut secnum: ::core::ffi::c_int = 0;
@@ -232,12 +232,12 @@ pub fn P_RemoveActiveCeiling(g: &mut GameState, c: SpecialRef) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_ActivateInStasisCeiling(g: &mut GameState, mut line: *mut line_t) {
+pub unsafe extern "C" fn P_ActivateInStasisCeiling(g: &mut GameState, line: LineRef) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
         if !g.p_ceilng.activeceilings[i as usize].is_none()
-            && g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).tag == (*line).tag as ::core::ffi::c_int
+            && g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).tag == line.get(&g.p_setup).tag as ::core::ffi::c_int
             && g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).direction == 0 as ::core::ffi::c_int
         {
             g.p_tick.ceiling_mut(g.p_ceilng.activeceilings[i as usize]).direction = g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).olddirection;
@@ -247,14 +247,14 @@ pub unsafe extern "C" fn P_ActivateInStasisCeiling(g: &mut GameState, mut line: 
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn EV_CeilingCrushStop(g: &mut GameState, mut line: *mut line_t) -> ::core::ffi::c_int {
+pub unsafe extern "C" fn EV_CeilingCrushStop(g: &mut GameState, line: LineRef) -> ::core::ffi::c_int {
     let mut i: ::core::ffi::c_int = 0;
     let mut rtn: ::core::ffi::c_int = 0;
     rtn = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < MAXCEILINGS {
         if !g.p_ceilng.activeceilings[i as usize].is_none()
-            && g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).tag == (*line).tag as ::core::ffi::c_int
+            && g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).tag == line.get(&g.p_setup).tag as ::core::ffi::c_int
             && g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).direction != 0 as ::core::ffi::c_int
         {
             g.p_tick.ceiling_mut(g.p_ceilng.activeceilings[i as usize]).olddirection = g.p_tick.ceiling(g.p_ceilng.activeceilings[i as usize]).direction;

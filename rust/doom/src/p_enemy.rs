@@ -41,7 +41,7 @@ pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState,
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         if !(check.get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
-            P_LineOpening(g, check.ptr(&g.p_setup));
+            P_LineOpening(g, check);
             if !(g.p_maputl.openrange <= 0 as ::core::ffi::c_int) {
                 if g.p_setup.sides[(check.get(&g.p_setup).sidenum[0 as ::core::ffi::c_int as usize]) as usize].sector.ptr(&g.p_setup)
                     == sec.ptr(&g.p_setup)
@@ -185,7 +185,7 @@ pub unsafe extern "C" fn P_Move(g: &mut GameState, actor: MobjRef) -> boolean {
                 break;
             }
             ld = LineRef::of(&g.p_setup, g.p_map.spechit[g.p_map.numspechit as usize]);
-            if P_UseSpecialLine(g, actor, ld.ptr(&g.p_setup), 0 as ::core::ffi::c_int) != 0 {
+            if P_UseSpecialLine(g, actor, ld, 0 as ::core::ffi::c_int) != 0 {
                 good = true_0 as boolean;
             }
         }
@@ -417,7 +417,7 @@ pub unsafe extern "C" fn A_KeenDie(g: &mut GameState, mo: MobjRef) {
         }
     }
     junk.tag = 666 as ::core::ffi::c_short;
-    EV_DoDoor(g, &raw mut junk, vld_open);
+    EV_DoDoor(g, LineRef::of(&g.p_setup, &raw mut junk), vld_open);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_Look(g: &mut GameState, actor: MobjRef) {
@@ -1363,14 +1363,14 @@ pub unsafe extern "C" fn A_BossDeath(g: &mut GameState, mo: MobjRef) {
                 == MT_FATSO as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 junk.tag = 666 as ::core::ffi::c_short;
-                EV_DoFloor(g, &raw mut junk, lowerFloorToLowest);
+                EV_DoFloor(g, LineRef::of(&g.p_setup, &raw mut junk), lowerFloorToLowest);
                 return;
             }
             if g.p_tick.mobj(mo).type_0 as ::core::ffi::c_uint
                 == MT_BABY as ::core::ffi::c_int as ::core::ffi::c_uint
             {
                 junk.tag = 667 as ::core::ffi::c_short;
-                EV_DoFloor(g, &raw mut junk, raiseToTexture);
+                EV_DoFloor(g, LineRef::of(&g.p_setup, &raw mut junk), raiseToTexture);
                 return;
             }
         }
@@ -1378,18 +1378,18 @@ pub unsafe extern "C" fn A_BossDeath(g: &mut GameState, mo: MobjRef) {
         match g.g_game.gameepisode {
             1 => {
                 junk.tag = 666 as ::core::ffi::c_short;
-                EV_DoFloor(g, &raw mut junk, lowerFloorToLowest);
+                EV_DoFloor(g, LineRef::of(&g.p_setup, &raw mut junk), lowerFloorToLowest);
                 return;
             }
             4 => match g.g_game.gamemap {
                 6 => {
                     junk.tag = 666 as ::core::ffi::c_short;
-                    EV_DoDoor(g, &raw mut junk, vld_blazeOpen);
+                    EV_DoDoor(g, LineRef::of(&g.p_setup, &raw mut junk), vld_blazeOpen);
                     return;
                 }
                 8 => {
                     junk.tag = 666 as ::core::ffi::c_short;
-                    EV_DoFloor(g, &raw mut junk, lowerFloorToLowest);
+                    EV_DoFloor(g, LineRef::of(&g.p_setup, &raw mut junk), lowerFloorToLowest);
                     return;
                 }
                 _ => {}

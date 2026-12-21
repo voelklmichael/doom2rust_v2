@@ -95,7 +95,7 @@ pub unsafe extern "C" fn P_SpawnStrobeFlash(g: &mut GameState,
     };
 }
 #[no_mangle]
-pub unsafe extern "C" fn EV_StartLightStrobing(g: &mut GameState, mut line: *mut line_t) {
+pub unsafe extern "C" fn EV_StartLightStrobing(g: &mut GameState, line: LineRef) {
     let mut secnum: ::core::ffi::c_int = 0;
     let mut sec: SectorRef = SectorRef::NONE;
     secnum = -(1 as ::core::ffi::c_int);
@@ -112,7 +112,7 @@ pub unsafe extern "C" fn EV_StartLightStrobing(g: &mut GameState, mut line: *mut
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn EV_TurnTagLightsOff(g: &mut GameState, mut line: *mut line_t) {
+pub unsafe extern "C" fn EV_TurnTagLightsOff(g: &mut GameState, line: LineRef) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut min: ::core::ffi::c_int = 0;
@@ -122,12 +122,12 @@ pub unsafe extern "C" fn EV_TurnTagLightsOff(g: &mut GameState, mut line: *mut l
     sector = SectorRef(0);
     j = 0 as ::core::ffi::c_int;
     while j < g.p_setup.numsectors {
-        if sector.get(&g.p_setup).tag as ::core::ffi::c_int == (*line).tag as ::core::ffi::c_int {
+        if sector.get(&g.p_setup).tag as ::core::ffi::c_int == line.get(&g.p_setup).tag as ::core::ffi::c_int {
             min = sector.get(&g.p_setup).lightlevel as ::core::ffi::c_int;
             i = 0 as ::core::ffi::c_int;
             while i < sector.get(&g.p_setup).linecount {
                 templine = sector.line(&g.p_setup, (i) as usize);
-                tsec = getNextSector(g, templine.ptr(&g.p_setup), sector);
+                tsec = getNextSector(g, templine, sector);
                 if !tsec.is_none() {
                     if (tsec.get(&g.p_setup).lightlevel as ::core::ffi::c_int) < min {
                         min = tsec.get(&g.p_setup).lightlevel as ::core::ffi::c_int;
@@ -142,7 +142,7 @@ pub unsafe extern "C" fn EV_TurnTagLightsOff(g: &mut GameState, mut line: *mut l
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn EV_LightTurnOn(g: &mut GameState, mut line: *mut line_t, mut bright: ::core::ffi::c_int) {
+pub unsafe extern "C" fn EV_LightTurnOn(g: &mut GameState, line: LineRef, mut bright: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut sector: SectorRef = SectorRef::NONE;
@@ -151,12 +151,12 @@ pub unsafe extern "C" fn EV_LightTurnOn(g: &mut GameState, mut line: *mut line_t
     sector = SectorRef(0);
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
-        if sector.get(&g.p_setup).tag as ::core::ffi::c_int == (*line).tag as ::core::ffi::c_int {
+        if sector.get(&g.p_setup).tag as ::core::ffi::c_int == line.get(&g.p_setup).tag as ::core::ffi::c_int {
             if bright == 0 {
                 j = 0 as ::core::ffi::c_int;
                 while j < sector.get(&g.p_setup).linecount {
                     templine = sector.line(&g.p_setup, (j) as usize);
-                    temp = getNextSector(g, templine.ptr(&g.p_setup), sector);
+                    temp = getNextSector(g, templine, sector);
                     if !temp.is_none() {
                         if temp.get(&g.p_setup).lightlevel as ::core::ffi::c_int > bright {
                             bright = temp.get(&g.p_setup).lightlevel as ::core::ffi::c_int;

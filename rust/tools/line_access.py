@@ -50,7 +50,7 @@ def do_fn(body):
     # params
     def hp(m):
         return m.group(0)
-    body=re.sub(r'(?:mut )?(\w+): \*mut line_[ts]',lambda m:(names.add(m.group(1)) or '%s: LineRef'%m.group(1)),body.split('{',1)[0])+'{'+body.split('{',1)[1] if '*mut sector_' in body.split('{',1)[0] else body
+    body=re.sub(r'(?:mut )?(\w+): \*mut line_[ts]',lambda m:(names.add(m.group(1)) or '%s: LineRef'%m.group(1)),body.split('{',1)[0])+'{'+body.split('{',1)[1] if '*mut line_' in body.split('{',1)[0] else body
     for m in re.finditer(r'let mut (\w+): \*mut line_[ts] = ::core::ptr::null_mut::<line_[ts]>\(\);',body): names.add(m.group(1))
     body=re.sub(r'let mut (\w+): \*mut line_[ts] = ::core::ptr::null_mut::<line_[ts]>\(\);',r'let mut \1: LineRef = LineRef::NONE;',body)
     for n in names:

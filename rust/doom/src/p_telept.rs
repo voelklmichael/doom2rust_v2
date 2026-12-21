@@ -7,7 +7,7 @@ use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn EV_Teleport(g: &mut GameState, 
-    mut line: *mut line_t,
+    line: LineRef,
     mut side: ::core::ffi::c_int,
     thing: MobjRef,
 ) -> ::core::ffi::c_int {
@@ -27,7 +27,7 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
     if side == 1 as ::core::ffi::c_int {
         return 0 as ::core::ffi::c_int;
     }
-    tag = (*line).tag as ::core::ffi::c_int;
+    tag = line.get(&g.p_setup).tag as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
         if g.p_setup.sectors[(i) as usize].tag as ::core::ffi::c_int == tag {

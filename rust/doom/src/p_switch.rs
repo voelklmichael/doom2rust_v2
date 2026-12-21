@@ -51,7 +51,7 @@ pub unsafe extern "C" fn P_InitSwitchList(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_StartButton(g: &mut GameState, 
-    mut line: *mut line_t,
+    line: LineRef,
     mut w: bwhere_e,
     mut texture: ::core::ffi::c_int,
     mut time: ::core::ffi::c_int,
@@ -59,7 +59,7 @@ pub unsafe extern "C" fn P_StartButton(g: &mut GameState,
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXBUTTONS {
-        if g.p_switch.buttonlist[i as usize].btimer != 0 && g.p_switch.buttonlist[i as usize].line == line {
+        if g.p_switch.buttonlist[i as usize].btimer != 0 && g.p_switch.buttonlist[i as usize].line == line.ptr(&g.p_setup) {
             return;
         }
         i += 1;
@@ -67,11 +67,11 @@ pub unsafe extern "C" fn P_StartButton(g: &mut GameState,
     i = 0 as ::core::ffi::c_int;
     while i < MAXBUTTONS {
         if g.p_switch.buttonlist[i as usize].btimer == 0 {
-            g.p_switch.buttonlist[i as usize].line = line;
+            g.p_switch.buttonlist[i as usize].line = line.ptr(&g.p_setup);
             g.p_switch.buttonlist[i as usize].where_0 = w;
             g.p_switch.buttonlist[i as usize].btexture = texture;
             g.p_switch.buttonlist[i as usize].btimer = time;
-            g.p_switch.buttonlist[i as usize].soundorg = SoundOrigin::sector((*line).frontsector);
+            g.p_switch.buttonlist[i as usize].soundorg = SoundOrigin::sector(line.get(&g.p_setup).frontsector);
             return;
         }
         i += 1;
@@ -80,7 +80,7 @@ pub unsafe extern "C" fn P_StartButton(g: &mut GameState,
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState, 
-    mut line: *mut line_t,
+    line: LineRef,
     mut useAgain: ::core::ffi::c_int,
 ) {
     let mut texTop: ::core::ffi::c_int = 0;
@@ -89,43 +89,37 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState,
     let mut i: ::core::ffi::c_int = 0;
     let mut sound: ::core::ffi::c_int = 0;
     if useAgain == 0 {
-        (*line).special = 0 as ::core::ffi::c_short;
+        line.get_mut(&mut g.p_setup).special = 0 as ::core::ffi::c_short;
     }
-    texTop = g.p_setup.sides[((*line).sidenum[0 as ::core::ffi::c_int as usize]) as usize].toptexture
+    texTop = g.p_setup.sides[{ let __s = line.get(&g.p_setup).sidenum[0] as usize; __s }].toptexture
         as ::core::ffi::c_int;
-    texMid = g.p_setup.sides[((*line).sidenum[0 as ::core::ffi::c_int as usize]) as usize].midtexture
+    texMid = g.p_setup.sides[{ let __s = line.get(&g.p_setup).sidenum[0] as usize; __s }].midtexture
         as ::core::ffi::c_int;
-    texBot = g.p_setup.sides[((*line).sidenum[0 as ::core::ffi::c_int as usize]) as usize]
+    texBot = g.p_setup.sides[{ let __s = line.get(&g.p_setup).sidenum[0] as usize; __s }]
         .bottomtexture as ::core::ffi::c_int;
     sound = sfx_swtchn as ::core::ffi::c_int;
-    if (*line).special as ::core::ffi::c_int == 11 as ::core::ffi::c_int {
+    if line.get(&g.p_setup).special as ::core::ffi::c_int == 11 as ::core::ffi::c_int {
         sound = sfx_swtchx as ::core::ffi::c_int;
     }
     i = 0 as ::core::ffi::c_int;
     while i < g.p_switch.numswitches * 2 as ::core::ffi::c_int {
         if g.p_switch.switchlist[i as usize] == texTop {
             { let __a0 = g.p_switch.buttonlist[0].soundorg; S_StartSound(g, __a0, sound); };
-            g.p_setup.sides[((*line).sidenum[0 as ::core::ffi::c_int as usize]) as usize]
-                .toptexture =
-                g.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
+            { let __s = line.get(&g.p_setup).sidenum[0] as usize; let __v = g.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short; g.p_setup.sides[__s].toptexture = __v; }
             if useAgain != 0 {
                 { let __a2 = g.p_switch.switchlist[i as usize]; P_StartButton(g, line, top, __a2, BUTTONTIME); };
             }
             return;
         } else if g.p_switch.switchlist[i as usize] == texMid {
             { let __a0 = g.p_switch.buttonlist[0].soundorg; S_StartSound(g, __a0, sound); };
-            g.p_setup.sides[((*line).sidenum[0 as ::core::ffi::c_int as usize]) as usize]
-                .midtexture =
-                g.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
+            { let __s = line.get(&g.p_setup).sidenum[0] as usize; let __v = g.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short; g.p_setup.sides[__s].midtexture = __v; }
             if useAgain != 0 {
                 { let __a2 = g.p_switch.switchlist[i as usize]; P_StartButton(g, line, middle, __a2, BUTTONTIME); };
             }
             return;
         } else if g.p_switch.switchlist[i as usize] == texBot {
             { let __a0 = g.p_switch.buttonlist[0].soundorg; S_StartSound(g, __a0, sound); };
-            g.p_setup.sides[((*line).sidenum[0 as ::core::ffi::c_int as usize]) as usize]
-                .bottomtexture =
-                g.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short;
+            { let __s = line.get(&g.p_setup).sidenum[0] as usize; let __v = g.p_switch.switchlist[(i ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_short; g.p_setup.sides[__s].bottomtexture = __v; }
             if useAgain != 0 {
                 { let __a2 = g.p_switch.switchlist[i as usize]; P_StartButton(g, line, bottom, __a2, BUTTONTIME); };
             }
@@ -137,21 +131,21 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState,
 #[no_mangle]
 pub unsafe extern "C" fn P_UseSpecialLine(g: &mut GameState, 
     thing: MobjRef,
-    mut line: *mut line_t,
+    line: LineRef,
     mut side: ::core::ffi::c_int,
 ) -> boolean {
     if side != 0 {
-        match (*line).special as ::core::ffi::c_int {
+        match line.get(&g.p_setup).special as ::core::ffi::c_int {
             124 => {}
             _ => return false_0 as boolean,
         }
     }
     if g.p_tick.mobj(thing).player.is_none() {
-        if (*line).flags as ::core::ffi::c_int & ML_SECRET != 0 {
+        if line.get(&g.p_setup).flags as ::core::ffi::c_int & ML_SECRET != 0 {
             return false_0 as boolean;
         }
         let mut current_block_6: u64;
-        match (*line).special as ::core::ffi::c_int {
+        match line.get(&g.p_setup).special as ::core::ffi::c_int {
             1 => {
                 current_block_6 = 3640593987805443782;
             }
@@ -178,7 +172,7 @@ pub unsafe extern "C" fn P_UseSpecialLine(g: &mut GameState,
         }
     }
     let mut current_block_108: u64;
-    match (*line).special as ::core::ffi::c_int {
+    match line.get(&g.p_setup).special as ::core::ffi::c_int {
         1 => {
             current_block_108 = 17936095999271763517;
         }
