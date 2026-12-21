@@ -6,7 +6,7 @@ use crate::src::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
 use crate::src::w_wad::{W_LumpVecName};
 use crate::src::r_data::rd_i32;
 use crate::src::game::{GameState};
-pub unsafe fn F_StartFinale(g: &mut GameState) {
+pub fn F_StartFinale(g: &mut GameState) {
     let mut i: size_t = 0;
     g.g_game.gameaction = ga_nothing;
     g.g_game.gamestate = GS_FINALE;
@@ -35,14 +35,13 @@ pub unsafe fn F_StartFinale(g: &mut GameState) {
         < (::core::mem::size_of::<[textscreen_t; 22]>() as usize)
             .wrapping_div(::core::mem::size_of::<textscreen_t>() as usize)
     {
-        let mut screen: *mut textscreen_t =
-            (&raw mut g.f_finale.textscreens as *mut textscreen_t).offset(i as isize) as *mut textscreen_t;
+        let screen = &mut g.f_finale.textscreens[i as usize];
         if g.doomstat.gameversion as ::core::ffi::c_uint
             == exe_chex as ::core::ffi::c_int as ::core::ffi::c_uint
-            && (*screen).mission as ::core::ffi::c_uint
+            && screen.mission as ::core::ffi::c_uint
                 == doom as ::core::ffi::c_int as ::core::ffi::c_uint
         {
-            (*screen).level = 5 as ::core::ffi::c_int;
+            screen.level = 5 as ::core::ffi::c_int;
         }
         if (if g.doomstat.gamemission as ::core::ffi::c_uint
             == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -56,7 +55,7 @@ pub unsafe fn F_StartFinale(g: &mut GameState) {
             } else {
                 g.doomstat.gamemission as ::core::ffi::c_uint
             })
-        }) == (*screen).mission as ::core::ffi::c_uint
+        }) == screen.mission as ::core::ffi::c_uint
             && ((if g.doomstat.gamemission as ::core::ffi::c_uint
                 == pack_chex as ::core::ffi::c_int as ::core::ffi::c_uint
             {
@@ -70,11 +69,11 @@ pub unsafe fn F_StartFinale(g: &mut GameState) {
                     g.doomstat.gamemission as ::core::ffi::c_uint
                 })
             }) != doom as ::core::ffi::c_int as ::core::ffi::c_uint
-                || g.g_game.gameepisode == (*screen).episode)
-            && g.g_game.gamemap == (*screen).level
+                || g.g_game.gameepisode == screen.episode)
+            && g.g_game.gamemap == screen.level
         {
-            g.f_finale.finaletext = (*screen).text;
-            g.f_finale.finaleflat = (*screen).background;
+            g.f_finale.finaletext = screen.text;
+            g.f_finale.finaleflat = screen.background;
         }
         i = i.wrapping_add(1);
     }

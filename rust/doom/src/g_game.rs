@@ -543,7 +543,6 @@ pub unsafe fn G_Responder(g: &mut GameState, ev: &event_t) -> boolean {
 pub unsafe fn G_Ticker(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut buf: ::core::ffi::c_int = 0;
-    let mut cmd: *mut ticcmd_t = ::core::ptr::null_mut::<ticcmd_t>();
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
         if g.g_game.playeringame[i as usize] != 0
@@ -594,15 +593,14 @@ pub unsafe fn G_Ticker(g: &mut GameState) {
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
         if g.g_game.playeringame[i as usize] != 0 {
-            cmd = &raw mut g.g_game.players[(i) as usize].cmd;
-            *cmd = g.d_net.netcmds[i as usize];
+            g.g_game.players[i as usize].cmd = g.d_net.netcmds[i as usize];
             if g.g_game.demoplayback != 0 {
-                G_ReadDemoTiccmd(g, cmd);
+                G_ReadDemoTiccmd(g, i as usize);
             }
             if g.g_game.demorecording != 0 {
-                G_WriteDemoTiccmd(g, cmd);
+                G_WriteDemoTiccmd(g, i as usize);
             }
-            if (*cmd).forwardmove as ::core::ffi::c_int > TURBOTHRESHOLD {
+            if g.g_game.players[i as usize].cmd.forwardmove as ::core::ffi::c_int > TURBOTHRESHOLD {
                 g.g_game.turbodetected[i as usize] = true_0 as boolean;
             }
             if g.d_loop.gametic & 31 as ::core::ffi::c_int == 0 as ::core::ffi::c_int
@@ -616,9 +614,9 @@ pub unsafe fn G_Ticker(g: &mut GameState) {
             if g.g_game.netgame != 0 && g.g_game.netdemo == 0 && g.d_loop.gametic % g.d_loop.ticdup == 0 {
                 if g.d_loop.gametic > BACKUPTICS
                     && g.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int
-                        != (*cmd).consistancy as ::core::ffi::c_int
+                        != g.g_game.players[i as usize].cmd.consistancy as ::core::ffi::c_int
                 {
-                    { let __a0 = &::std::format!("consistency failure ({} should be {})", (*cmd).consistancy as ::core::ffi::c_int, g.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int); I_Error(g, __a0); };
+                    { let __a0 = &::std::format!("consistency failure ({} should be {})", g.g_game.players[i as usize].cmd.consistancy as ::core::ffi::c_int, g.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int); I_Error(g, __a0); };
                 }
                 if !!g.p_tick.alive(g.g_game.players[i as usize].mo) {
                     g.g_game.consistancy[i as usize][buf as usize] = g.p_tick.mobj(g.g_game.players[i as usize].mo).x as byte;
@@ -790,7 +788,7 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
     mo = P_SpawnMobj(g, 
         x + 20 as fixed_t * xa,
         y + 20 as fixed_t * ya,
-        (*ss.get(&g.p_setup).sector.ptr(&g.p_setup)).floorheight,
+        ss.get(&g.p_setup).sector.get(&g.p_setup).floorheight,
         MT_TFOG,
     );
     if g.g_game.players[g.g_game.consoleplayer as usize].viewz != 1 as ::core::ffi::c_int {
@@ -1019,7 +1017,7 @@ pub unsafe fn G_DoCompleted(g: &mut GameState) {
     StatCopy(g);
     WI_Start(g);
 }
-pub unsafe fn G_WorldDone(g: &mut GameState) {
+pub fn G_WorldDone(g: &mut GameState) {
     g.g_game.gameaction = ga_worlddone;
     if g.g_game.secretexit != 0 {
         g.g_game.players[g.g_game.consoleplayer as usize].didsecret = true_0 as boolean;
@@ -1275,57 +1273,61 @@ pub unsafe fn G_InitNew(g: &mut GameState,
     g.r_sky.skytexture = R_TextureNumForName(g, skytexturename);
     G_DoLoadLevel(g);
 }
-pub unsafe fn G_ReadDemoTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t) {
+pub unsafe fn G_ReadDemoTiccmd(g: &mut GameState, pnum: usize) {
+    let mut cmd = g.g_game.players[pnum].cmd;
+    let cmd = &mut cmd;
     if g.g_game.demobuffer[g.g_game.demo_p] as ::core::ffi::c_int == DEMOMARKER {
         G_CheckDemoStatus(g);
         return;
     }
     let fresh18 = g.g_game.demo_p; g.g_game.demo_p += 1;
-    (*cmd).forwardmove = g.g_game.demobuffer[fresh18] as ::core::ffi::c_schar;
+    cmd.forwardmove = g.g_game.demobuffer[fresh18] as ::core::ffi::c_schar;
     let fresh19 = g.g_game.demo_p; g.g_game.demo_p += 1;
-    (*cmd).sidemove = g.g_game.demobuffer[fresh19] as ::core::ffi::c_schar;
+    cmd.sidemove = g.g_game.demobuffer[fresh19] as ::core::ffi::c_schar;
     if g.g_game.longtics != 0 {
         let fresh20 = g.g_game.demo_p; g.g_game.demo_p += 1;
-        (*cmd).angleturn = g.g_game.demobuffer[fresh20] as ::core::ffi::c_short;
+        cmd.angleturn = g.g_game.demobuffer[fresh20] as ::core::ffi::c_short;
         let fresh21 = g.g_game.demo_p; g.g_game.demo_p += 1;
-        (*cmd).angleturn = ((*cmd).angleturn as ::core::ffi::c_int
+        cmd.angleturn = (cmd.angleturn as ::core::ffi::c_int
             | (g.g_game.demobuffer[fresh21] as ::core::ffi::c_int) << 8 as ::core::ffi::c_int)
             as ::core::ffi::c_short;
     } else {
         let fresh22 = g.g_game.demo_p; g.g_game.demo_p += 1;
-        (*cmd).angleturn = ((g.g_game.demobuffer[fresh22] as ::core::ffi::c_uchar as ::core::ffi::c_int)
+        cmd.angleturn = ((g.g_game.demobuffer[fresh22] as ::core::ffi::c_uchar as ::core::ffi::c_int)
             << 8 as ::core::ffi::c_int) as ::core::ffi::c_short;
     }
     let fresh23 = g.g_game.demo_p; g.g_game.demo_p += 1;
-    (*cmd).buttons = g.g_game.demobuffer[fresh23] as ::core::ffi::c_uchar as byte;
+    cmd.buttons = g.g_game.demobuffer[fresh23] as ::core::ffi::c_uchar as byte;
+    g.g_game.players[pnum].cmd = *cmd;
 }
 fn IncreaseDemoBuffer(g: &mut GameState) {
     let new_length = g.g_game.demoend * 2;
     g.g_game.demobuffer.resize(new_length, 0);
     g.g_game.demoend = new_length;
 }
-pub unsafe fn G_WriteDemoTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t) {
+pub unsafe fn G_WriteDemoTiccmd(g: &mut GameState, pnum: usize) {
+    let cmd = g.g_game.players[pnum].cmd;
     let demo_start: usize;
     if g.g_game.gamekeydown[g.m_controls.key_demo_quit as usize] != 0 {
         G_CheckDemoStatus(g);
     }
     demo_start = g.g_game.demo_p;
     let fresh12 = g.g_game.demo_p; g.g_game.demo_p += 1;
-    g.g_game.demobuffer[fresh12] = (*cmd).forwardmove as byte;
+    g.g_game.demobuffer[fresh12] = cmd.forwardmove as byte;
     let fresh13 = g.g_game.demo_p; g.g_game.demo_p += 1;
-    g.g_game.demobuffer[fresh13] = (*cmd).sidemove as byte;
+    g.g_game.demobuffer[fresh13] = cmd.sidemove as byte;
     if g.g_game.longtics != 0 {
         let fresh14 = g.g_game.demo_p; g.g_game.demo_p += 1;
-        g.g_game.demobuffer[fresh14] = ((*cmd).angleturn as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte;
+        g.g_game.demobuffer[fresh14] = (cmd.angleturn as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte;
         let fresh15 = g.g_game.demo_p; g.g_game.demo_p += 1;
-        g.g_game.demobuffer[fresh15] = ((*cmd).angleturn as ::core::ffi::c_int >> 8 as ::core::ffi::c_int
+        g.g_game.demobuffer[fresh15] = (cmd.angleturn as ::core::ffi::c_int >> 8 as ::core::ffi::c_int
             & 0xff as ::core::ffi::c_int) as byte;
     } else {
         let fresh16 = g.g_game.demo_p; g.g_game.demo_p += 1;
-        g.g_game.demobuffer[fresh16] = ((*cmd).angleturn as ::core::ffi::c_int >> 8 as ::core::ffi::c_int) as byte;
+        g.g_game.demobuffer[fresh16] = (cmd.angleturn as ::core::ffi::c_int >> 8 as ::core::ffi::c_int) as byte;
     }
     let fresh17 = g.g_game.demo_p; g.g_game.demo_p += 1;
-    g.g_game.demobuffer[fresh17] = (*cmd).buttons;
+    g.g_game.demobuffer[fresh17] = cmd.buttons;
     g.g_game.demo_p = demo_start;
     if g.g_game.demo_p + 16 > g.g_game.demoend {
         if g.g_game.vanilla_demo_limit != 0 {
@@ -1335,7 +1337,7 @@ pub unsafe fn G_WriteDemoTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t) {
             IncreaseDemoBuffer(g);
         }
     }
-    G_ReadDemoTiccmd(g, cmd);
+    G_ReadDemoTiccmd(g, pnum);
 }
 pub fn G_RecordDemo(g: &mut GameState, name: &str) {
     let mut i: ::core::ffi::c_int = 0;
