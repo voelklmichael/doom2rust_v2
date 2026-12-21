@@ -881,7 +881,7 @@ pub fn G_ExitLevel(g: &mut GameState) {
     g.g_game.secretexit = false_0 as boolean;
     g.g_game.gameaction = ga_completed;
 }
-pub unsafe fn G_SecretExitLevel(g: &mut GameState) {
+pub fn G_SecretExitLevel(g: &mut GameState) {
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         && W_CheckNumForName(g, "map31") < 0 as ::core::ffi::c_int
     {
@@ -1337,7 +1337,7 @@ pub unsafe fn G_WriteDemoTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t) {
     }
     G_ReadDemoTiccmd(g, cmd);
 }
-pub unsafe fn G_RecordDemo(g: &mut GameState, name: &str) {
+pub fn G_RecordDemo(g: &mut GameState, name: &str) {
     let mut i: ::core::ffi::c_int = 0;
     let mut maxsize: ::core::ffi::c_int = 0;
     g.g_game.usergame = false_0 as boolean;
@@ -1364,7 +1364,7 @@ pub fn G_VanillaVersionCode(g: &mut GameState) -> ::core::ffi::c_int {
     }
     return 106 as ::core::ffi::c_int;
 }
-pub unsafe fn G_BeginRecording(g: &mut GameState) {
+pub fn G_BeginRecording(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     g.g_game.longtics = (M_CheckParm(g, "-longtics") != 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
     g.g_game.lowres_turn = (g.g_game.longtics == 0) as ::core::ffi::c_int as boolean;

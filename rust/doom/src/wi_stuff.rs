@@ -3,7 +3,7 @@ use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, 
 use crate::src::g_game::{G_WorldDone};
 
 use crate::src::m_random::{M_Random};
-use crate::src::s_sound::{S_ChangeMusic, S_StartSound};
+use crate::src::s_sound::{S_ChangeMusic, S_StartSound, S_StartSoundNoOrigin};
 use crate::src::v_video::{V_DrawPatch};
 use crate::src::w_wad::{W_CacheLumpName, W_CheckNumForName, W_ReleaseLumpName};
 use crate::src::z_zone::{Z_Malloc};
@@ -935,7 +935,7 @@ pub fn WI_initDeathmatchStats(g: &mut GameState) {
     }
     WI_initAnimatedBack(g);
 }
-pub unsafe fn WI_updateDeathmatchStats(g: &mut GameState) {
+pub fn WI_updateDeathmatchStats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut stillticking: boolean = 0;
@@ -957,17 +957,13 @@ pub unsafe fn WI_updateDeathmatchStats(g: &mut GameState) {
             }
             i += 1;
         }
-        S_StartSound(g, 
-            ::core::ptr::null_mut::<::core::ffi::c_void>(),
-            sfx_barexp as ::core::ffi::c_int,
+        S_StartSoundNoOrigin(g, sfx_barexp as ::core::ffi::c_int,
         );
         g.wi_stuff.dm_state = 4 as ::core::ffi::c_int;
     }
     if g.wi_stuff.dm_state == 2 as ::core::ffi::c_int {
         if g.wi_stuff.bcnt & 3 as ::core::ffi::c_int == 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_pistol as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_pistol as ::core::ffi::c_int,
             );
         }
         stillticking = false_0 as boolean;
@@ -1006,17 +1002,13 @@ pub unsafe fn WI_updateDeathmatchStats(g: &mut GameState) {
             i += 1;
         }
         if stillticking == 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_barexp as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_barexp as ::core::ffi::c_int,
             );
             g.wi_stuff.dm_state += 1;
         }
     } else if g.wi_stuff.dm_state == 4 as ::core::ffi::c_int {
         if g.wi_stuff.acceleratestage != 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_slop as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_slop as ::core::ffi::c_int,
             );
             if g.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -1111,7 +1103,7 @@ pub fn WI_initNetgameStats(g: &mut GameState) {
     g.wi_stuff.dofrags = (g.wi_stuff.dofrags != 0) as ::core::ffi::c_int;
     WI_initAnimatedBack(g);
 }
-pub unsafe fn WI_updateNetgameStats(g: &mut GameState) {
+pub fn WI_updateNetgameStats(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut fsum: ::core::ffi::c_int = 0;
     let mut stillticking: boolean = 0;
@@ -1134,17 +1126,13 @@ pub unsafe fn WI_updateNetgameStats(g: &mut GameState) {
             }
             i += 1;
         }
-        S_StartSound(g, 
-            ::core::ptr::null_mut::<::core::ffi::c_void>(),
-            sfx_barexp as ::core::ffi::c_int,
+        S_StartSoundNoOrigin(g, sfx_barexp as ::core::ffi::c_int,
         );
         g.wi_stuff.ng_state = 10 as ::core::ffi::c_int;
     }
     if g.wi_stuff.ng_state == 2 as ::core::ffi::c_int {
         if g.wi_stuff.bcnt & 3 as ::core::ffi::c_int == 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_pistol as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_pistol as ::core::ffi::c_int,
             );
         }
         stillticking = false_0 as boolean;
@@ -1166,17 +1154,13 @@ pub unsafe fn WI_updateNetgameStats(g: &mut GameState) {
             i += 1;
         }
         if stillticking == 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_barexp as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_barexp as ::core::ffi::c_int,
             );
             g.wi_stuff.ng_state += 1;
         }
     } else if g.wi_stuff.ng_state == 4 as ::core::ffi::c_int {
         if g.wi_stuff.bcnt & 3 as ::core::ffi::c_int == 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_pistol as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_pistol as ::core::ffi::c_int,
             );
         }
         stillticking = false_0 as boolean;
@@ -1198,17 +1182,13 @@ pub unsafe fn WI_updateNetgameStats(g: &mut GameState) {
             i += 1;
         }
         if stillticking == 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_barexp as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_barexp as ::core::ffi::c_int,
             );
             g.wi_stuff.ng_state += 1;
         }
     } else if g.wi_stuff.ng_state == 6 as ::core::ffi::c_int {
         if g.wi_stuff.bcnt & 3 as ::core::ffi::c_int == 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_pistol as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_pistol as ::core::ffi::c_int,
             );
         }
         stillticking = false_0 as boolean;
@@ -1230,18 +1210,14 @@ pub unsafe fn WI_updateNetgameStats(g: &mut GameState) {
             i += 1;
         }
         if stillticking == 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_barexp as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_barexp as ::core::ffi::c_int,
             );
             g.wi_stuff.ng_state += 1 as ::core::ffi::c_int
                 + 2 as ::core::ffi::c_int * (g.wi_stuff.dofrags == 0) as ::core::ffi::c_int;
         }
     } else if g.wi_stuff.ng_state == 8 as ::core::ffi::c_int {
         if g.wi_stuff.bcnt & 3 as ::core::ffi::c_int == 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_pistol as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_pistol as ::core::ffi::c_int,
             );
         }
         stillticking = false_0 as boolean;
@@ -1259,17 +1235,13 @@ pub unsafe fn WI_updateNetgameStats(g: &mut GameState) {
             i += 1;
         }
         if stillticking == 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_pldeth as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_pldeth as ::core::ffi::c_int,
             );
             g.wi_stuff.ng_state += 1;
         }
     } else if g.wi_stuff.ng_state == 10 as ::core::ffi::c_int {
         if g.wi_stuff.acceleratestage != 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_sgcock as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_sgcock as ::core::ffi::c_int,
             );
             if g.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -1359,7 +1331,7 @@ pub fn WI_initStats(g: &mut GameState) {
     g.wi_stuff.cnt_pause = TICRATE;
     WI_initAnimatedBack(g);
 }
-pub unsafe fn WI_updateStats(g: &mut GameState) {
+pub fn WI_updateStats(g: &mut GameState) {
     WI_updateAnimatedBack(g);
     if g.wi_stuff.acceleratestage != 0 && g.wi_stuff.sp_state != 10 as ::core::ffi::c_int {
         g.wi_stuff.acceleratestage = 0 as ::core::ffi::c_int;
@@ -1371,18 +1343,14 @@ pub unsafe fn WI_updateStats(g: &mut GameState) {
             g.g_game.wminfo.plyr[g.wi_stuff.me as usize].ssecret * 100 as ::core::ffi::c_int / g.g_game.wminfo.maxsecret;
         g.wi_stuff.cnt_time = g.g_game.wminfo.plyr[g.wi_stuff.me as usize].stime / TICRATE;
         g.wi_stuff.cnt_par = g.g_game.wminfo.partime / TICRATE;
-        S_StartSound(g, 
-            ::core::ptr::null_mut::<::core::ffi::c_void>(),
-            sfx_barexp as ::core::ffi::c_int,
+        S_StartSoundNoOrigin(g, sfx_barexp as ::core::ffi::c_int,
         );
         g.wi_stuff.sp_state = 10 as ::core::ffi::c_int;
     }
     if g.wi_stuff.sp_state == 2 as ::core::ffi::c_int {
         g.wi_stuff.cnt_kills[0 as ::core::ffi::c_int as usize] += 2 as ::core::ffi::c_int;
         if g.wi_stuff.bcnt & 3 as ::core::ffi::c_int == 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_pistol as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_pistol as ::core::ffi::c_int,
             );
         }
         if g.wi_stuff.cnt_kills[0 as ::core::ffi::c_int as usize]
@@ -1390,18 +1358,14 @@ pub unsafe fn WI_updateStats(g: &mut GameState) {
         {
             g.wi_stuff.cnt_kills[0 as ::core::ffi::c_int as usize] =
                 g.g_game.wminfo.plyr[g.wi_stuff.me as usize].skills * 100 as ::core::ffi::c_int / g.g_game.wminfo.maxkills;
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_barexp as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_barexp as ::core::ffi::c_int,
             );
             g.wi_stuff.sp_state += 1;
         }
     } else if g.wi_stuff.sp_state == 4 as ::core::ffi::c_int {
         g.wi_stuff.cnt_items[0 as ::core::ffi::c_int as usize] += 2 as ::core::ffi::c_int;
         if g.wi_stuff.bcnt & 3 as ::core::ffi::c_int == 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_pistol as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_pistol as ::core::ffi::c_int,
             );
         }
         if g.wi_stuff.cnt_items[0 as ::core::ffi::c_int as usize]
@@ -1409,18 +1373,14 @@ pub unsafe fn WI_updateStats(g: &mut GameState) {
         {
             g.wi_stuff.cnt_items[0 as ::core::ffi::c_int as usize] =
                 g.g_game.wminfo.plyr[g.wi_stuff.me as usize].sitems * 100 as ::core::ffi::c_int / g.g_game.wminfo.maxitems;
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_barexp as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_barexp as ::core::ffi::c_int,
             );
             g.wi_stuff.sp_state += 1;
         }
     } else if g.wi_stuff.sp_state == 6 as ::core::ffi::c_int {
         g.wi_stuff.cnt_secret[0 as ::core::ffi::c_int as usize] += 2 as ::core::ffi::c_int;
         if g.wi_stuff.bcnt & 3 as ::core::ffi::c_int == 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_pistol as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_pistol as ::core::ffi::c_int,
             );
         }
         if g.wi_stuff.cnt_secret[0 as ::core::ffi::c_int as usize]
@@ -1428,17 +1388,13 @@ pub unsafe fn WI_updateStats(g: &mut GameState) {
         {
             g.wi_stuff.cnt_secret[0 as ::core::ffi::c_int as usize] =
                 g.g_game.wminfo.plyr[g.wi_stuff.me as usize].ssecret * 100 as ::core::ffi::c_int / g.g_game.wminfo.maxsecret;
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_barexp as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_barexp as ::core::ffi::c_int,
             );
             g.wi_stuff.sp_state += 1;
         }
     } else if g.wi_stuff.sp_state == 8 as ::core::ffi::c_int {
         if g.wi_stuff.bcnt & 3 as ::core::ffi::c_int == 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_pistol as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_pistol as ::core::ffi::c_int,
             );
         }
         g.wi_stuff.cnt_time += 3 as ::core::ffi::c_int;
@@ -1449,18 +1405,14 @@ pub unsafe fn WI_updateStats(g: &mut GameState) {
         if g.wi_stuff.cnt_par >= g.g_game.wminfo.partime / TICRATE {
             g.wi_stuff.cnt_par = g.g_game.wminfo.partime / TICRATE;
             if g.wi_stuff.cnt_time >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].stime / TICRATE {
-                S_StartSound(g, 
-                    ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                    sfx_barexp as ::core::ffi::c_int,
+                S_StartSoundNoOrigin(g, sfx_barexp as ::core::ffi::c_int,
                 );
                 g.wi_stuff.sp_state += 1;
             }
         }
     } else if g.wi_stuff.sp_state == 10 as ::core::ffi::c_int {
         if g.wi_stuff.acceleratestage != 0 {
-            S_StartSound(g, 
-                ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                sfx_sgcock as ::core::ffi::c_int,
+            S_StartSoundNoOrigin(g, sfx_sgcock as ::core::ffi::c_int,
             );
             if g.doomstat.gamemode as ::core::ffi::c_uint
                 == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
