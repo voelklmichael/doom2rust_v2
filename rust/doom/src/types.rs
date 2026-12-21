@@ -2614,7 +2614,7 @@ pub struct intercept_t {
 #[repr(C)]
 pub union C2RustUnnamed_98e6d6ff {
     pub thing: MobjRef,
-    pub line: *mut line_t,
+    pub line: LineRef,
 }
 pub const DEH_DEFAULT_SPECIES_INFIGHTING: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
 pub const deh_species_infighting: ::core::ffi::c_int = DEH_DEFAULT_SPECIES_INFIGHTING;
@@ -2772,7 +2772,7 @@ pub struct animdef_t {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct button_t {
-    pub line: *mut line_t,
+    pub line: LineRef,
     pub where_0: bwhere_e,
     pub btexture: ::core::ffi::c_int,
     pub btimer: ::core::ffi::c_int,

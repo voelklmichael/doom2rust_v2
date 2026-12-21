@@ -584,6 +584,7 @@ macro_rules! geom_ref {
         pub struct $name(pub i64);
         impl $name {
             pub const NONE: $name = $name(i64::MIN);
+            pub fn is_none(self) -> bool { self == $name::NONE }
             pub unsafe fn of(s: &PSetupState, p: *mut $ty) -> $name {
                 if p.is_null() { $name::NONE } else { $name(p.offset_from(s.$base.as_ptr()) as i64) }
             }

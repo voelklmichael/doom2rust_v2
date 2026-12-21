@@ -751,7 +751,7 @@ pub unsafe extern "C" fn P_UpdateSpecials(g: &mut GameState) {
     }
     i = 0 as ::core::ffi::c_int;
     while i < g.p_spec.numlinespecials as ::core::ffi::c_int {
-        line = LineRef::of(&g.p_setup, g.p_spec.linespeciallist[i as usize]);
+        line = LineRef::of(&g.p_setup, g.p_spec.linespeciallist[i as usize].ptr(&g.p_setup));
         match line.get(&g.p_setup).special as ::core::ffi::c_int {
             48 => {
                 let ref mut fresh0 = (*(g.p_setup.sides.as_ptr() as *mut side_t)
@@ -770,25 +770,13 @@ pub unsafe extern "C" fn P_UpdateSpecials(g: &mut GameState) {
             if g.p_switch.buttonlist[i as usize].btimer == 0 {
                 match g.p_switch.buttonlist[i as usize].where_0 as ::core::ffi::c_uint {
                     0 => {
-                        (*(g.p_setup.sides.as_ptr() as *mut side_t).offset(
-                            (*g.p_switch.buttonlist[i as usize].line).sidenum[0 as ::core::ffi::c_int as usize]
-                                as isize,
-                        ))
-                        .toptexture = g.p_switch.buttonlist[i as usize].btexture as ::core::ffi::c_short;
+                        { let __s = g.p_switch.buttonlist[i as usize].line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].toptexture = g.p_switch.buttonlist[i as usize].btexture as ::core::ffi::c_short; }
                     }
                     1 => {
-                        (*(g.p_setup.sides.as_ptr() as *mut side_t).offset(
-                            (*g.p_switch.buttonlist[i as usize].line).sidenum[0 as ::core::ffi::c_int as usize]
-                                as isize,
-                        ))
-                        .midtexture = g.p_switch.buttonlist[i as usize].btexture as ::core::ffi::c_short;
+                        { let __s = g.p_switch.buttonlist[i as usize].line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].midtexture = g.p_switch.buttonlist[i as usize].btexture as ::core::ffi::c_short; }
                     }
                     2 => {
-                        (*(g.p_setup.sides.as_ptr() as *mut side_t).offset(
-                            (*g.p_switch.buttonlist[i as usize].line).sidenum[0 as ::core::ffi::c_int as usize]
-                                as isize,
-                        ))
-                        .bottomtexture = g.p_switch.buttonlist[i as usize].btexture as ::core::ffi::c_short;
+                        { let __s = g.p_switch.buttonlist[i as usize].line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].bottomtexture = g.p_switch.buttonlist[i as usize].btexture as ::core::ffi::c_short; }
                     }
                     _ => {}
                 }
@@ -956,7 +944,7 @@ pub unsafe extern "C" fn P_SpawnSpecials(g: &mut GameState) {
                 if g.p_spec.numlinespecials as ::core::ffi::c_int >= MAXLINEANIMS {
                     I_Error(g, &::std::format!("Too many scrolling wall linedefs! (Vanilla limit is 64)"));
                 }
-                g.p_spec.linespeciallist[g.p_spec.numlinespecials as usize] = (g.p_setup.lines.as_ptr() as *mut line_t).offset(((i) as usize) as isize);
+                g.p_spec.linespeciallist[g.p_spec.numlinespecials as usize] = LineRef::of(&g.p_setup, (g.p_setup.lines.as_ptr() as *mut line_t).offset(((i) as usize) as isize));
                 g.p_spec.numlinespecials += 1;
             }
             _ => {}
@@ -988,7 +976,7 @@ pub struct PSpecState {
     pub levelTimer: boolean,
     pub levelTimeCount: ::core::ffi::c_int,
     pub numlinespecials: ::core::ffi::c_short,
-    pub linespeciallist: [*mut line_t; 64],
+    pub linespeciallist: [LineRef; 64],
 }
 impl PSpecState {
     pub const fn new() -> Self {
@@ -1146,7 +1134,7 @@ impl PSpecState {
             levelTimer: 0,
             levelTimeCount: 0,
             numlinespecials: 0,
-            linespeciallist: [::core::ptr::null::<line_t>() as *mut line_t; 64],
+            linespeciallist: [LineRef::NONE; 64],
         }
     }
 }

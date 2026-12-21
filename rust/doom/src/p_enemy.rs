@@ -46,11 +46,9 @@ pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState,
                 if g.p_setup.sides[(check.get(&g.p_setup).sidenum[0 as ::core::ffi::c_int as usize]) as usize].sector.ptr(&g.p_setup)
                     == sec.ptr(&g.p_setup)
                 {
-                    other = SectorRef::of(&g.p_setup, (*(g.p_setup.sides.as_ptr() as *mut side_t)
-                        .offset(check.get(&g.p_setup).sidenum[1 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup));
+                    other = g.p_setup.sides[check.get(&g.p_setup).sidenum[1] as usize].sector;
                 } else {
-                    other = SectorRef::of(&g.p_setup, (*(g.p_setup.sides.as_ptr() as *mut side_t)
-                        .offset(check.get(&g.p_setup).sidenum[0 as ::core::ffi::c_int as usize] as isize)).sector.ptr(&g.p_setup));
+                    other = g.p_setup.sides[check.get(&g.p_setup).sidenum[0] as usize].sector;
                 }
                 if check.get(&g.p_setup).flags as ::core::ffi::c_int & ML_SOUNDBLOCK != 0 {
                     if soundblocks == 0 {
@@ -68,7 +66,7 @@ pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState,
 pub unsafe extern "C" fn P_NoiseAlert(g: &mut GameState, target: MobjRef, emmiter: MobjRef) {
     g.p_enemy.soundtarget = target;
     g.r_main.validcount += 1;
-    P_RecursiveSound(g, (*g.p_tick.mobj(emmiter).subsector.ptr(&g.p_setup)).sector, 0 as ::core::ffi::c_int);
+    P_RecursiveSound(g, g.p_tick.mobj(emmiter).subsector.get(&g.p_setup).sector, 0 as ::core::ffi::c_int);
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_CheckMeleeRange(g: &mut GameState, actor: MobjRef) -> boolean {
@@ -184,7 +182,7 @@ pub unsafe extern "C" fn P_Move(g: &mut GameState, actor: MobjRef) -> boolean {
             if !(fresh0 != 0) {
                 break;
             }
-            ld = LineRef::of(&g.p_setup, g.p_map.spechit[g.p_map.numspechit as usize]);
+            ld = LineRef::of(&g.p_setup, g.p_map.spechit[g.p_map.numspechit as usize].ptr(&g.p_setup));
             if P_UseSpecialLine(g, actor, ld, 0 as ::core::ffi::c_int) != 0 {
                 good = true_0 as boolean;
             }
@@ -424,7 +422,7 @@ pub unsafe extern "C" fn A_Look(g: &mut GameState, actor: MobjRef) {
     let mut current_block: u64;
     let mut targ: MobjRef = MobjRef::NONE;
     g.p_tick.mobj_mut(actor).threshold = 0 as ::core::ffi::c_int;
-    targ = ((*g.p_tick.mobj(actor).subsector.ptr(&g.p_setup)).sector).get(&g.p_setup).soundtarget;
+    targ = (g.p_tick.mobj(actor).subsector.get(&g.p_setup).sector).get(&g.p_setup).soundtarget;
     if !targ.is_none() && g.p_tick.mobj(targ).flags & MF_SHOOTABLE as ::core::ffi::c_int != 0 {
         g.p_tick.mobj_mut(actor).target = targ;
         if g.p_tick.mobj(actor).flags & MF_AMBUSH as ::core::ffi::c_int != 0 {
@@ -896,7 +894,7 @@ pub unsafe extern "C" fn A_VileChase(g: &mut GameState, actor: MobjRef) {
     let mut yh: ::core::ffi::c_int = 0;
     let mut bx: ::core::ffi::c_int = 0;
     let mut by: ::core::ffi::c_int = 0;
-    let mut info: *mut mobjinfo_t = ::core::ptr::null_mut::<mobjinfo_t>();
+    let mut info: InfoRef = InfoRef::NONE;
     let mut temp: MobjRef = MobjRef::NONE;
     if g.p_tick.mobj(actor).movedir != DI_NODIR as ::core::ffi::c_int {
         g.p_enemy.viletryx =
@@ -934,11 +932,11 @@ pub unsafe extern "C" fn A_VileChase(g: &mut GameState, actor: MobjRef) {
                     g.p_tick.mobj_mut(actor).target = temp;
                     P_SetMobjState(g, actor, S_VILE_HEAL1);
                     { let __a0 = SoundOrigin::mobj(g.p_enemy.corpsehit); S_StartSound(g, __a0, sfx_slop as ::core::ffi::c_int); };
-                    info = g.p_tick.mobj(g.p_enemy.corpsehit).info.ptr(&g.info);
-                    { let __a0 = g.p_enemy.corpsehit; P_SetMobjState(g, __a0, (*info).raisestate as statenum_t); };
+                    info = g.p_tick.mobj(g.p_enemy.corpsehit).info;
+                    { let __a0 = g.p_enemy.corpsehit; P_SetMobjState(g, __a0, info.get(&g.info).raisestate as statenum_t); };
                     g.p_tick.mobj_mut(g.p_enemy.corpsehit).height <<= 2 as ::core::ffi::c_int;
-                    g.p_tick.mobj_mut(g.p_enemy.corpsehit).flags = (*info).flags;
-                    g.p_tick.mobj_mut(g.p_enemy.corpsehit).health = (*info).spawnhealth;
+                    g.p_tick.mobj_mut(g.p_enemy.corpsehit).flags = info.get(&g.info).flags;
+                    g.p_tick.mobj_mut(g.p_enemy.corpsehit).health = info.get(&g.info).spawnhealth;
                     g.p_tick.mobj_mut(g.p_enemy.corpsehit).target = MobjRef::of(::core::ptr::null_mut::<mobj_s>());
                     return;
                 }

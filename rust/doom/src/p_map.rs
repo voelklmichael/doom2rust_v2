@@ -60,7 +60,7 @@ pub unsafe extern "C" fn P_TeleportMove(g: &mut GameState,
     g.p_map.tmbbox[BOXRIGHT as ::core::ffi::c_int as usize] = x + g.p_tick.mobj(g.p_map.tmthing).radius;
     g.p_map.tmbbox[BOXLEFT as ::core::ffi::c_int as usize] = x - g.p_tick.mobj(g.p_map.tmthing).radius;
     newsubsec = R_PointInSubsector(g, x, y);
-    g.p_map.ceilingline = ::core::ptr::null_mut::<line_t>();
+    g.p_map.ceilingline = LineRef::of(&g.p_setup, ::core::ptr::null_mut::<line_t>());
     g.p_map.tmdropoffz = (newsubsec.get(&g.p_setup).sector).get(&g.p_setup).floorheight;
     g.p_map.tmfloorz = g.p_map.tmdropoffz;
     g.p_map.tmceilingz = (newsubsec.get(&g.p_setup).sector).get(&g.p_setup).ceilingheight;
@@ -135,7 +135,7 @@ pub unsafe extern "C" fn PIT_CheckLine(g: &mut GameState, ld: LineRef) -> boolea
     P_LineOpening(g, ld);
     if g.p_maputl.opentop < g.p_map.tmceilingz {
         g.p_map.tmceilingz = g.p_maputl.opentop;
-        g.p_map.ceilingline = ld.ptr(&g.p_setup);
+        g.p_map.ceilingline = ld;
     }
     if g.p_maputl.openbottom > g.p_map.tmfloorz {
         g.p_map.tmfloorz = g.p_maputl.openbottom;
@@ -144,7 +144,7 @@ pub unsafe extern "C" fn PIT_CheckLine(g: &mut GameState, ld: LineRef) -> boolea
         g.p_map.tmdropoffz = g.p_maputl.lowfloor;
     }
     if ld.get(&g.p_setup).special != 0 {
-        g.p_map.spechit[g.p_map.numspechit as usize] = ld.ptr(&g.p_setup);
+        g.p_map.spechit[g.p_map.numspechit as usize] = ld;
         g.p_map.numspechit += 1;
         if g.p_map.numspechit > MAXSPECIALCROSS_ORIGINAL {
             SpechitOverrun(g, ld);
@@ -254,7 +254,7 @@ pub unsafe extern "C" fn P_CheckPosition(g: &mut GameState,
     g.p_map.tmbbox[BOXRIGHT as ::core::ffi::c_int as usize] = x + g.p_tick.mobj(g.p_map.tmthing).radius;
     g.p_map.tmbbox[BOXLEFT as ::core::ffi::c_int as usize] = x - g.p_tick.mobj(g.p_map.tmthing).radius;
     newsubsec = R_PointInSubsector(g, x, y);
-    g.p_map.ceilingline = ::core::ptr::null_mut::<line_t>();
+    g.p_map.ceilingline = LineRef::of(&g.p_setup, ::core::ptr::null_mut::<line_t>());
     g.p_map.tmdropoffz = (newsubsec.get(&g.p_setup).sector).get(&g.p_setup).floorheight;
     g.p_map.tmfloorz = g.p_map.tmdropoffz;
     g.p_map.tmceilingz = (newsubsec.get(&g.p_setup).sector).get(&g.p_setup).ceilingheight;
@@ -370,7 +370,7 @@ pub unsafe extern "C" fn P_TryMove(g: &mut GameState,
             if !(fresh0 != 0) {
                 break;
             }
-            ld = LineRef::of(&g.p_setup, g.p_map.spechit[g.p_map.numspechit as usize]);
+            ld = LineRef::of(&g.p_setup, g.p_map.spechit[g.p_map.numspechit as usize].ptr(&g.p_setup));
             side = { P_PointOnLineSide(&g.p_setup, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y, ld) };
             oldside = { P_PointOnLineSide(&g.p_setup, oldx, oldy, ld) };
             if side != oldside {
@@ -442,7 +442,7 @@ pub unsafe extern "C" fn PTR_SlideTraverse(g: &mut GameState, mut in_0: *mut int
     if (*in_0).isaline == 0 {
         I_Error(g, &::std::format!("PTR_SlideTraverse: not a line?"));
     }
-    li = LineRef::of(&g.p_setup, (*in_0).d.line);
+    li = LineRef::of(&g.p_setup, (*in_0).d.line.ptr(&g.p_setup));
     if li.get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED == 0 {
         if P_PointOnLineSide(&g.p_setup, g.p_tick.mobj(g.p_map.slidemo).x, g.p_tick.mobj(g.p_map.slidemo).y, li) != 0 {
             return true_0 as boolean;
@@ -459,9 +459,9 @@ pub unsafe extern "C" fn PTR_SlideTraverse(g: &mut GameState, mut in_0: *mut int
     }
     if (*in_0).frac < g.p_map.bestslidefrac {
         g.p_map.secondslidefrac = g.p_map.bestslidefrac;
-        g.p_map.secondslideline = g.p_map.bestslideline;
+        g.p_map.secondslideline = LineRef::of(&g.p_setup, g.p_map.bestslideline.ptr(&g.p_setup));
         g.p_map.bestslidefrac = (*in_0).frac;
-        g.p_map.bestslideline = li.ptr(&g.p_setup);
+        g.p_map.bestslideline = li;
     }
     return false_0 as boolean;
 }
@@ -542,7 +542,7 @@ pub unsafe extern "C" fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
         }
         g.p_map.tmxmove = FixedMul(g.p_tick.mobj(mo).momx, g.p_map.bestslidefrac);
         g.p_map.tmymove = FixedMul(g.p_tick.mobj(mo).momy, g.p_map.bestslidefrac);
-        { let __a0 = g.p_map.bestslideline; P_HitSlideLine(g, LineRef::of(&g.p_setup, __a0)); };
+        { let __a0 = g.p_map.bestslideline; P_HitSlideLine(g, LineRef::of(&g.p_setup, __a0.ptr(&g.p_setup))); };
         g.p_tick.mobj_mut(mo).momx = g.p_map.tmxmove;
         g.p_tick.mobj_mut(mo).momy = g.p_map.tmymove;
         let (__nx, __ny) = (g.p_tick.mobj(mo).x + g.p_map.tmxmove, g.p_tick.mobj(mo).y + g.p_map.tmymove);
@@ -564,7 +564,7 @@ pub unsafe extern "C" fn PTR_AimTraverse(g: &mut GameState, mut in_0: *mut inter
     let mut thingbottomslope: fixed_t = 0;
     let mut dist: fixed_t = 0;
     if (*in_0).isaline != 0 {
-        li = LineRef::of(&g.p_setup, (*in_0).d.line);
+        li = LineRef::of(&g.p_setup, (*in_0).d.line.ptr(&g.p_setup));
         if li.get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED == 0 {
             return false_0 as boolean;
         }
@@ -635,7 +635,7 @@ pub unsafe extern "C" fn PTR_ShootTraverse(g: &mut GameState, mut in_0: *mut int
     let mut thingtopslope: fixed_t = 0;
     let mut thingbottomslope: fixed_t = 0;
     if (*in_0).isaline != 0 {
-        li = LineRef::of(&g.p_setup, (*in_0).d.line);
+        li = LineRef::of(&g.p_setup, (*in_0).d.line.ptr(&g.p_setup));
         if li.get(&g.p_setup).special != 0 {
             { let __a0 = g.p_map.shootthing.ptr(&g.p_tick); P_ShootSpecialLine(g, MobjRef::of(__a0), li); };
         }
@@ -799,8 +799,8 @@ pub unsafe extern "C" fn P_LineAttack(g: &mut GameState,
 #[no_mangle]
 pub unsafe extern "C" fn PTR_UseTraverse(g: &mut GameState, mut in_0: *mut intercept_t) -> boolean {
     let mut side: ::core::ffi::c_int = 0;
-    if (*(*in_0).d.line).special == 0 {
-        P_LineOpening(g, LineRef::of(&g.p_setup, (*in_0).d.line));
+    if (*in_0).d.line.get(&g.p_setup).special == 0 {
+        P_LineOpening(g, (*in_0).d.line);
         if g.p_maputl.openrange <= 0 as ::core::ffi::c_int {
             { let __a0 = SoundOrigin::mobj(g.p_map.usething); S_StartSound(g, __a0, sfx_noway as ::core::ffi::c_int); };
             return false_0 as boolean;
@@ -808,10 +808,10 @@ pub unsafe extern "C" fn PTR_UseTraverse(g: &mut GameState, mut in_0: *mut inter
         return true_0 as boolean;
     }
     side = 0 as ::core::ffi::c_int;
-    if P_PointOnLineSide(&g.p_setup, g.p_tick.mobj(g.p_map.usething).x, g.p_tick.mobj(g.p_map.usething).y, LineRef::of(&g.p_setup, (*in_0).d.line)) == 1 as ::core::ffi::c_int {
+    if P_PointOnLineSide(&g.p_setup, g.p_tick.mobj(g.p_map.usething).x, g.p_tick.mobj(g.p_map.usething).y, LineRef::of(&g.p_setup, (*in_0).d.line.ptr(&g.p_setup))) == 1 as ::core::ffi::c_int {
         side = 1 as ::core::ffi::c_int;
     }
-    { let __a0 = g.p_map.usething.ptr(&g.p_tick); P_UseSpecialLine(g, MobjRef::of(__a0), LineRef::of(&g.p_setup, (*in_0).d.line), side); };
+    { let __a0 = g.p_map.usething.ptr(&g.p_tick); P_UseSpecialLine(g, MobjRef::of(__a0), LineRef::of(&g.p_setup, (*in_0).d.line.ptr(&g.p_setup)), side); };
     return false_0 as boolean;
 }
 #[no_mangle]
@@ -1003,13 +1003,13 @@ pub struct PMapState {
     pub tmfloorz: fixed_t,
     pub tmceilingz: fixed_t,
     pub tmdropoffz: fixed_t,
-    pub ceilingline: *mut line_t,
-    pub spechit: [*mut line_t; 20],
+    pub ceilingline: LineRef,
+    pub spechit: [LineRef; 20],
     pub numspechit: ::core::ffi::c_int,
     pub bestslidefrac: fixed_t,
     pub secondslidefrac: fixed_t,
-    pub bestslideline: *mut line_t,
-    pub secondslideline: *mut line_t,
+    pub bestslideline: LineRef,
+    pub secondslideline: LineRef,
     pub slidemo: MobjRef,
     pub tmxmove: fixed_t,
     pub tmymove: fixed_t,
@@ -1038,13 +1038,13 @@ impl PMapState {
             tmfloorz: 0,
             tmceilingz: 0,
             tmdropoffz: 0,
-            ceilingline: ::core::ptr::null::<line_t>() as *mut line_t,
-            spechit: [::core::ptr::null::<line_t>() as *mut line_t; 20],
+            ceilingline: LineRef::NONE,
+            spechit: [LineRef::NONE; 20],
             numspechit: 0,
             bestslidefrac: 0,
             secondslidefrac: 0,
-            bestslideline: ::core::ptr::null::<line_t>() as *mut line_t,
-            secondslideline: ::core::ptr::null::<line_t>() as *mut line_t,
+            bestslideline: LineRef::NONE,
+            secondslideline: LineRef::NONE,
             slidemo: MobjRef::NONE,
             tmxmove: 0,
             tmymove: 0,

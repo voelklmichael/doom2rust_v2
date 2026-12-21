@@ -59,7 +59,7 @@ pub unsafe extern "C" fn P_StartButton(g: &mut GameState,
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < MAXBUTTONS {
-        if g.p_switch.buttonlist[i as usize].btimer != 0 && g.p_switch.buttonlist[i as usize].line == line.ptr(&g.p_setup) {
+        if g.p_switch.buttonlist[i as usize].btimer != 0 && g.p_switch.buttonlist[i as usize].line == line {
             return;
         }
         i += 1;
@@ -67,7 +67,7 @@ pub unsafe extern "C" fn P_StartButton(g: &mut GameState,
     i = 0 as ::core::ffi::c_int;
     while i < MAXBUTTONS {
         if g.p_switch.buttonlist[i as usize].btimer == 0 {
-            g.p_switch.buttonlist[i as usize].line = line.ptr(&g.p_setup);
+            g.p_switch.buttonlist[i as usize].line = line;
             g.p_switch.buttonlist[i as usize].where_0 = w;
             g.p_switch.buttonlist[i as usize].btexture = texture;
             g.p_switch.buttonlist[i as usize].btimer = time;
@@ -787,7 +787,7 @@ impl PSwitchState {
             switchlist: [0; 100],
             numswitches: 0,
             buttonlist: [button_t {
-    line: ::core::ptr::null::<line_t>() as *mut line_t,
+    line: LineRef::NONE,
     where_0: top,
     btexture: 0,
     btimer: 0,

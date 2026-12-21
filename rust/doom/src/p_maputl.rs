@@ -346,7 +346,7 @@ pub unsafe extern "C" fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -
     }
     (*g.p_maputl.intercept_p).frac = frac;
     (*g.p_maputl.intercept_p).isaline = true_0 as boolean;
-    (*g.p_maputl.intercept_p).d.line = ld.ptr(&g.p_setup);
+    (*g.p_maputl.intercept_p).d.line = ld;
     InterceptsOverrun(g, 
         g.p_maputl.intercept_p.offset_from(g.p_maputl.intercepts.as_ptr() as *mut intercept_t) as ::core::ffi::c_long
             as ::core::ffi::c_int,
