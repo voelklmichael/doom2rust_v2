@@ -305,3 +305,14 @@ pub fn trunc(s: &str, n: usize) -> &str {
     }
     &s[..k]
 }
+
+/// Name stored in an 8 byte, possibly unterminated lump/texture name field (valid UTF-8 prefix up to the first NUL).
+pub fn name8(n: &[c_char; 8]) -> &str {
+    // SAFETY: c_char and u8 have the same size and alignment; the slice covers exactly the 8 field bytes.
+    let b: &[u8] = unsafe { ::core::slice::from_raw_parts(n.as_ptr() as *const u8, 8) };
+    let b = &b[..b.iter().position(|&c| c == 0).unwrap_or(8)];
+    match ::core::str::from_utf8(b) {
+        Ok(s) => s,
+        Err(e) => ::core::str::from_utf8(&b[..e.valid_up_to()]).unwrap_or(""),
+    }
+}

@@ -14,7 +14,7 @@ unsafe extern "C" fn ChecksumAddLump(g: &mut GameState,
     mut lump: *mut lumpinfo_t,
 ) {
     // lump names are 8 bytes, possibly without a terminator
-    let name = crate::src::cstr::as_str(&raw mut (*lump).name as *mut ::core::ffi::c_char);
+    let name = crate::src::cstr::name8(&(*lump).name);
     SHA1_UpdateString(sha1_context, crate::src::cstr::trunc(name, 8));
     SHA1_UpdateInt32(
         sha1_context,
