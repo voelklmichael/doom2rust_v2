@@ -2270,64 +2270,8 @@ pub struct sfxinfo_struct {
 }
 pub type sfxinfo_t = sfxinfo_struct;
 pub type snddevice_t = ::core::ffi::c_uint;
-pub const SNDDEVICE_GENMIDI: snddevice_t = 8;
-pub const SNDDEVICE_GUS: snddevice_t = 5;
 pub const SNDDEVICE_SB: snddevice_t = 3;
 pub const SNDDEVICE_ADLIB: snddevice_t = 2;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct sound_module_t {
-    pub sound_devices: *mut snddevice_t,
-    pub num_sound_devices: ::core::ffi::c_int,
-    pub Init: Option<unsafe extern "C" fn(&mut GameState, boolean) -> boolean>,
-    pub Shutdown: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub GetSfxLumpNum: Option<unsafe extern "C" fn(&mut GameState, *mut sfxinfo_t) -> ::core::ffi::c_int>,
-    pub Update: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub UpdateSoundParams: Option<
-        unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int, ::core::ffi::c_int, ::core::ffi::c_int) -> (),
-    >,
-    pub StartSound: Option<
-        unsafe extern "C" fn(&mut GameState, 
-            *mut sfxinfo_t,
-            ::core::ffi::c_int,
-            ::core::ffi::c_int,
-            ::core::ffi::c_int,
-        ) -> ::core::ffi::c_int,
-    >,
-    pub StopSound: Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()>,
-    pub SoundIsPlaying: Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> boolean>,
-    pub CacheSounds: Option<unsafe extern "C" fn(&mut GameState, *mut sfxinfo_t, ::core::ffi::c_int) -> ()>,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct music_module_t {
-    pub sound_devices: *mut snddevice_t,
-    pub num_sound_devices: ::core::ffi::c_int,
-    pub Init: Option<unsafe extern "C" fn(&mut GameState) -> boolean>,
-    pub Shutdown: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub SetMusicVolume: Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int) -> ()>,
-    pub PauseMusic: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub ResumeMusic: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub RegisterSong: Option<
-        unsafe extern "C" fn(&mut GameState, 
-            *mut ::core::ffi::c_void,
-            ::core::ffi::c_int,
-        ) -> *mut ::core::ffi::c_void,
-    >,
-    pub UnRegisterSong: Option<unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_void) -> ()>,
-    pub PlaySong: Option<unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_void, boolean) -> ()>,
-    pub StopSong: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-    pub MusicIsPlaying: Option<unsafe extern "C" fn(&mut GameState) -> boolean>,
-    pub Poll: Option<unsafe extern "C" fn(&mut GameState) -> ()>,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct __va_list_tag {
-    pub gp_offset: ::core::ffi::c_uint,
-    pub fp_offset: ::core::ffi::c_uint,
-    pub overflow_arg_area: *mut ::core::ffi::c_void,
-    pub reg_save_area: *mut ::core::ffi::c_void,
-}
 pub const DEFAULT_RAM: ::core::ffi::c_int = 6 as ::core::ffi::c_int;
 pub const MIN_RAM: ::core::ffi::c_int = 6 as ::core::ffi::c_int;
 pub const DOS_MEM_DUMP_SIZE: ::core::ffi::c_int = 10 as ::core::ffi::c_int;
@@ -2371,17 +2315,6 @@ pub const BOXLEFT: C2RustUnnamed_BOXRIGHT = 2;
 pub const BOXBOTTOM: C2RustUnnamed_BOXRIGHT = 1;
 pub const BOXTOP: C2RustUnnamed_BOXRIGHT = 0;
 pub const INT_MIN: ::core::ffi::c_int = -__INT_MAX__ - 1 as ::core::ffi::c_int;
-pub type default_type_t = ::core::ffi::c_uint;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct default_t {
-    pub name: *mut ::core::ffi::c_char,
-    pub location: *mut ::core::ffi::c_void,
-    pub type_0: default_type_t,
-    pub untranslated: ::core::ffi::c_int,
-    pub original_translated: ::core::ffi::c_int,
-    pub bound: boolean,
-}
 pub const KEY_PAUSE: ::core::ffi::c_int = 0xff as ::core::ffi::c_int;
 pub const KEY_MINUS: ::core::ffi::c_int = 0x2d as ::core::ffi::c_int;
 pub const KEY_CAPSLOCK: ::core::ffi::c_int =
@@ -2463,16 +2396,6 @@ pub const NUM_QUITMESSAGES: ::core::ffi::c_int = 8 as ::core::ffi::c_int;
 pub const SAVESTRINGSIZE: ::core::ffi::c_int = 24 as ::core::ffi::c_int;
 pub const SKULLXOFF: ::core::ffi::c_int = -(32 as ::core::ffi::c_int);
 pub const LINEHEIGHT: ::core::ffi::c_int = 16 as ::core::ffi::c_int;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct _MEMFILE {
-    pub buf: *mut ::core::ffi::c_uchar,
-    pub buflen: size_t,
-    pub alloced: size_t,
-    pub position: ::core::ffi::c_uint,
-    pub mode: memfile_mode_t,
-}
-pub type memfile_mode_t = ::core::ffi::c_uint;
 pub type card_t = ::core::ffi::c_uint;
 pub const NUMCARDS: card_t = 6;
 pub const it_redskull: card_t = 5;
