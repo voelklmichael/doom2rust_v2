@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 
 pub struct DstringsState {
     pub doom1_endmsg: [&'static str; 8],

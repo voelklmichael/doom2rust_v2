@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 use crate::src::d_iwad::{D_TryFindWADByName};
 use crate::src::m_argv::{M_CheckParmWithArgs};

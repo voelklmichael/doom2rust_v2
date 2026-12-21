@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::src::game::{GameState};
 
 pub struct ICdmusState {

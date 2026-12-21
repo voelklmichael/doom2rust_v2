@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 
 pub struct DItemsState {
