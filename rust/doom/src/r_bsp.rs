@@ -1,15 +1,14 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::r_main::{R_PointOnSide, R_PointToAngle};
-use crate::src::r_plane::{R_FindPlane};
+use crate::src::r_plane::{R_FindPlane, NOPLANE};
 use crate::src::r_segs::{R_StoreWallRange};
 use crate::src::r_things::{R_AddSprites};
 use crate::src::game::{GameState};
 pub fn R_ClearDrawSegs(g: &mut GameState) {
-    g.r_bsp.ds_p = &raw mut g.r_bsp.drawsegs as *mut drawseg_t;
+    g.r_bsp.ds_p = 0;
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_ClipSolidWallSegment(g: &mut GameState, 
+pub unsafe fn R_ClipSolidWallSegment(g: &mut GameState, 
     mut first: ::core::ffi::c_int,
     mut last: ::core::ffi::c_int,
 ) {
@@ -80,8 +79,7 @@ pub unsafe extern "C" fn R_ClipSolidWallSegment(g: &mut GameState,
     }
     g.r_bsp.newend = start.offset(1 as ::core::ffi::c_int as isize);
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_ClipPassWallSegment(g: &mut GameState, 
+pub unsafe fn R_ClipPassWallSegment(g: &mut GameState, 
     mut first: ::core::ffi::c_int,
     mut last: ::core::ffi::c_int,
 ) {
@@ -113,16 +111,14 @@ pub unsafe extern "C" fn R_ClipPassWallSegment(g: &mut GameState,
     }
     R_StoreWallRange(g, (*start).last + 1 as ::core::ffi::c_int, last);
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_ClearClipSegs(g: &mut GameState) {
+pub unsafe fn R_ClearClipSegs(g: &mut GameState) {
     g.r_bsp.solidsegs[0 as ::core::ffi::c_int as usize].first = -(0x7fffffff as ::core::ffi::c_int);
     g.r_bsp.solidsegs[0 as ::core::ffi::c_int as usize].last = -(1 as ::core::ffi::c_int);
     g.r_bsp.solidsegs[1 as ::core::ffi::c_int as usize].first = g.r_draw.viewwidth;
     g.r_bsp.solidsegs[1 as ::core::ffi::c_int as usize].last = 0x7fffffff as ::core::ffi::c_int;
     g.r_bsp.newend = (&raw mut g.r_bsp.solidsegs as *mut cliprange_t).offset(2 as ::core::ffi::c_int as isize);
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_AddLine(g: &mut GameState, mut line: *mut seg_t) {
+pub unsafe fn R_AddLine(g: &mut GameState, mut line: *mut seg_t) {
     let mut x1: ::core::ffi::c_int = 0;
     let mut x2: ::core::ffi::c_int = 0;
     let mut angle1: angle_t = 0;
@@ -188,8 +184,7 @@ pub unsafe extern "C" fn R_AddLine(g: &mut GameState, mut line: *mut seg_t) {
     }
     R_ClipSolidWallSegment(g, x1, x2 - 1 as ::core::ffi::c_int);
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_CheckBBox(g: &mut GameState, mut bspcoord: *mut fixed_t) -> boolean {
+pub unsafe fn R_CheckBBox(g: &mut GameState, mut bspcoord: *mut fixed_t) -> boolean {
     let mut boxx: ::core::ffi::c_int = 0;
     let mut boxy: ::core::ffi::c_int = 0;
     let mut boxpos: ::core::ffi::c_int = 0;
@@ -265,8 +260,7 @@ pub unsafe extern "C" fn R_CheckBBox(g: &mut GameState, mut bspcoord: *mut fixed
     }
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
+pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
     let mut count: ::core::ffi::c_int = 0;
     let mut line: *mut seg_t = ::core::ptr::null_mut::<seg_t>();
     let mut sub: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
@@ -285,7 +279,7 @@ pub unsafe extern "C" fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_
             (*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int,
         );
     } else {
-        g.r_plane.floorplane = ::core::ptr::null_mut::<visplane_t>();
+        g.r_plane.floorplane = NOPLANE;
     }
     if (*g.r_bsp.frontsector).ceilingheight > g.r_main.viewz
         || (*g.r_bsp.frontsector).ceilingpic as ::core::ffi::c_int == g.r_sky.skyflatnum
@@ -296,7 +290,7 @@ pub unsafe extern "C" fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_
             (*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int,
         );
     } else {
-        g.r_plane.ceilingplane = ::core::ptr::null_mut::<visplane_t>();
+        g.r_plane.ceilingplane = NOPLANE;
     }
     R_AddSprites(g.alias(), g.r_bsp.frontsector);
     loop {
@@ -309,8 +303,7 @@ pub unsafe extern "C" fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_
         line = line.offset(1);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn R_RenderBSPNode(g: &mut GameState, mut bspnum: ::core::ffi::c_int) {
+pub unsafe fn R_RenderBSPNode(g: &mut GameState, mut bspnum: ::core::ffi::c_int) {
     let mut bsp: *mut node_t = ::core::ptr::null_mut::<node_t>();
     let mut side: ::core::ffi::c_int = 0;
     if bspnum & NF_SUBSECTOR != 0 {
@@ -341,7 +334,7 @@ pub struct RBspState {
     pub frontsector: *mut sector_t,
     pub backsector: *mut sector_t,
     pub drawsegs: [drawseg_t; 256],
-    pub ds_p: *mut drawseg_t,
+    pub ds_p: usize,
     pub newend: *mut cliprange_t,
     pub solidsegs: [cliprange_t; 32],
     pub checkcoord: [[::core::ffi::c_int; 4]; 12],
@@ -364,11 +357,11 @@ impl RBspState {
     silhouette: 0,
     bsilheight: 0,
     tsilheight: 0,
-    sprtopclip: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
-    sprbottomclip: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
-    maskedtexturecol: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
+    sprtopclip: crate::src::r_plane::CLIP_NULL,
+    sprbottomclip: crate::src::r_plane::CLIP_NULL,
+    maskedtexturecol: crate::src::r_plane::CLIP_NULL,
 }; 256],
-            ds_p: ::core::ptr::null::<drawseg_t>() as *mut drawseg_t,
+            ds_p: 0,
             newend: ::core::ptr::null::<cliprange_t>() as *mut cliprange_t,
             solidsegs: [cliprange_t { first: 0, last: 0 }; 32],
             checkcoord: [

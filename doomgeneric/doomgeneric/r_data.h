@@ -25,6 +25,8 @@
 #include "r_state.h"
 
 
+extern byte*		getcolumn_end;
+
 // Retrieve column data for span blitting.
 byte*
 R_GetColumn

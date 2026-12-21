@@ -379,6 +379,10 @@ void R_GenerateLookup (int texnum)
 //
 // R_GetColumn
 //
+// End of the lump / composite block holding the column returned by the last
+// R_GetColumn call (bounds the wall column drawer, see DC_SOURCE in r_draw.c).
+byte*			getcolumn_end;
+
 byte*
 R_GetColumn
 ( int		tex,
@@ -392,11 +396,16 @@ R_GetColumn
     ofs = texturecolumnofs[tex][col];
     
     if (lump > 0)
-	return (byte *)W_CacheLumpNum(lump,PU_CACHE)+ofs;
+    {
+	byte *lumpdata = (byte *)W_CacheLumpNum(lump,PU_CACHE);
+	getcolumn_end = lumpdata + W_LumpLength(lump);
+	return lumpdata+ofs;
+    }
 
     if (!texturecomposite[tex])
 	R_GenerateComposite (tex);
 
+    getcolumn_end = texturecomposite[tex] + texturecompositesize[tex];
     return texturecomposite[tex] + ofs;
 }
 
