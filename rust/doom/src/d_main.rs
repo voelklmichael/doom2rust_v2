@@ -197,10 +197,10 @@ pub fn D_Display(g: &mut GameState) {
     }
 }
 pub fn D_BindVariables(g: &mut GameState) {
-    g.m_controls.key_multi_msgplayer[0 as usize] = HUSTR_KEYGREEN;
-    g.m_controls.key_multi_msgplayer[1 as usize] = HUSTR_KEYINDIGO;
-    g.m_controls.key_multi_msgplayer[2 as usize] = HUSTR_KEYBROWN;
-    g.m_controls.key_multi_msgplayer[3 as usize] = HUSTR_KEYRED;
+    g.m_controls.key_multi_msgplayer[0_usize] = HUSTR_KEYGREEN;
+    g.m_controls.key_multi_msgplayer[1_usize] = HUSTR_KEYINDIGO;
+    g.m_controls.key_multi_msgplayer[2_usize] = HUSTR_KEYBROWN;
+    g.m_controls.key_multi_msgplayer[3_usize] = HUSTR_KEYRED;
 }
 pub fn D_GrabMouseCallback(g: &mut GameState) -> bool {
     if g.dummy.drone {
@@ -582,14 +582,14 @@ pub fn D_DoomMain(g: &mut GameState) {
             scale = 400;
         }
         ::std::print!("turbo scale: {}%\n", scale);
-        g.g_game.forwardmove[0 as usize] =
-            g.g_game.forwardmove[0 as usize] * scale / 100;
-        g.g_game.forwardmove[1 as usize] =
-            g.g_game.forwardmove[1 as usize] * scale / 100;
-        g.g_game.sidemove[0 as usize] =
-            g.g_game.sidemove[0 as usize] * scale / 100;
-        g.g_game.sidemove[1 as usize] =
-            g.g_game.sidemove[1 as usize] * scale / 100;
+        g.g_game.forwardmove[0_usize] =
+            g.g_game.forwardmove[0_usize] * scale / 100;
+        g.g_game.forwardmove[1_usize] =
+            g.g_game.forwardmove[1_usize] * scale / 100;
+        g.g_game.sidemove[0_usize] =
+            g.g_game.sidemove[0_usize] * scale / 100;
+        g.g_game.sidemove[1_usize] =
+            g.g_game.sidemove[1_usize] * scale / 100;
     }
     ::std::print!("V_Init: allocate screens.\n");
     V_Init();
@@ -718,8 +718,8 @@ pub fn D_DoomMain(g: &mut GameState) {
     g.d_main.autostart = false;
     p = M_CheckParmWithArgs(g, "-skill", 1);
     if p != 0 {
-        g.d_main.startskill = (g.m_argv.first_byte(p + 1)
-            - '1' as i32) as skill_t;
+        g.d_main.startskill = g.m_argv.first_byte(p + 1)
+            - '1' as i32;
         g.d_main.autostart = true;
     }
     p = M_CheckParmWithArgs(g, "-episode", 1);
@@ -865,7 +865,7 @@ impl DMainState {
     pub const fn new() -> Self {
         Self {
             borderdrawcount: 0,
-            oldgamestate: 4294967295 as gamestate_t,
+            oldgamestate: 4294967295,
             fullscreen: false,
             inhelpscreensstate: false,
             menuactivestate: false,

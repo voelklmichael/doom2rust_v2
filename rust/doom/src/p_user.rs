@@ -23,15 +23,15 @@ pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
         + FixedMul(g.p_tick.mobj(player.get(&g.g_game).mo).momy, g.p_tick.mobj(player.get(&g.g_game).mo).momy);
     player.get_mut(&mut g.g_game).bob >>= 2;
     if player.get(&g.g_game).bob > MAXBOB {
-        player.get_mut(&mut g.g_game).bob = MAXBOB as fixed_t;
+        player.get_mut(&mut g.g_game).bob = MAXBOB;
     }
     if player.get(&g.g_game).cheats & CF_NOMOMENTUM as i32 != 0 || !g.p_user.onground {
-        player.get_mut(&mut g.g_game).viewz = (g.p_tick.mobj(player.get(&g.g_game).mo).z + VIEWHEIGHT) as fixed_t;
+        player.get_mut(&mut g.g_game).viewz = g.p_tick.mobj(player.get(&g.g_game).mo).z + VIEWHEIGHT;
         if player.get(&g.g_game).viewz
             > g.p_tick.mobj(player.get(&g.g_game).mo).ceilingz - 4 * FRACUNIT
         {
-            player.get_mut(&mut g.g_game).viewz = (g.p_tick.mobj(player.get(&g.g_game).mo).ceilingz
-                - 4 * FRACUNIT) as fixed_t;
+            player.get_mut(&mut g.g_game).viewz = g.p_tick.mobj(player.get(&g.g_game).mo).ceilingz
+                - 4 * FRACUNIT;
         }
         player.get_mut(&mut g.g_game).viewz = g.p_tick.mobj(player.get(&g.g_game).mo).z + player.get(&g.g_game).viewheight;
         return;
@@ -43,11 +43,11 @@ pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
     {
         player.get_mut(&mut g.g_game).viewheight += player.get(&g.g_game).deltaviewheight;
         if player.get(&g.g_game).viewheight > VIEWHEIGHT {
-            player.get_mut(&mut g.g_game).viewheight = VIEWHEIGHT as fixed_t;
+            player.get_mut(&mut g.g_game).viewheight = VIEWHEIGHT;
             player.get_mut(&mut g.g_game).deltaviewheight = 0 as fixed_t;
         }
         if player.get(&g.g_game).viewheight < VIEWHEIGHT / 2 {
-            player.get_mut(&mut g.g_game).viewheight = (VIEWHEIGHT / 2) as fixed_t;
+            player.get_mut(&mut g.g_game).viewheight = VIEWHEIGHT / 2;
             if player.get(&g.g_game).deltaviewheight <= 0 {
                 player.get_mut(&mut g.g_game).deltaviewheight = 1 as fixed_t;
             }
@@ -63,8 +63,8 @@ pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
     if player.get(&g.g_game).viewz
         > g.p_tick.mobj(player.get(&g.g_game).mo).ceilingz - 4 * FRACUNIT
     {
-        player.get_mut(&mut g.g_game).viewz = (g.p_tick.mobj(player.get(&g.g_game).mo).ceilingz
-            - 4 * FRACUNIT) as fixed_t;
+        player.get_mut(&mut g.g_game).viewz = g.p_tick.mobj(player.get(&g.g_game).mo).ceilingz
+            - 4 * FRACUNIT;
     }
 }
 pub fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
@@ -76,14 +76,14 @@ pub fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
         P_Thrust(g, 
             player,
             g.p_tick.mobj(player.get(&g.g_game).mo).angle,
-            player.get(&g.g_game).cmd.forwardmove as fixed_t * 2048 as fixed_t,
+            player.get(&g.g_game).cmd.forwardmove as fixed_t * 2048,
         );
     }
     if player.get(&g.g_game).cmd.sidemove as i32 != 0 && g.p_user.onground {
         P_Thrust(g, 
             player,
             g.p_tick.mobj(player.get(&g.g_game).mo).angle.wrapping_sub(ANG90 as angle_t),
-            player.get(&g.g_game).cmd.sidemove as fixed_t * 2048 as fixed_t,
+            player.get(&g.g_game).cmd.sidemove as fixed_t * 2048,
         );
     }
     if (player.get(&g.g_game).cmd.forwardmove as i32 != 0 || player.get(&g.g_game).cmd.sidemove as i32 != 0)
@@ -100,7 +100,7 @@ pub fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
         player.get_mut(&mut g.g_game).viewheight -= FRACUNIT;
     }
     if player.get(&g.g_game).viewheight < 6 * FRACUNIT {
-        player.get_mut(&mut g.g_game).viewheight = (6 * FRACUNIT) as fixed_t;
+        player.get_mut(&mut g.g_game).viewheight = 6 * FRACUNIT;
     }
     player.get_mut(&mut g.g_game).deltaviewheight = 0 as fixed_t;
     g.p_user.onground = g.p_tick.mobj(player.get(&g.g_game).mo).z <= g.p_tick.mobj(player.get(&g.g_game).mo).floorz;
@@ -165,7 +165,7 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
     if player.get(&g.g_game).cmd.buttons as i32 & BT_CHANGE as i32 != 0 {
         newweapon = ((player.get(&g.g_game).cmd.buttons as i32 & BT_WEAPONMASK as i32)
             >> BT_WEAPONSHIFT as i32) as weapontype_t;
-        if newweapon as u32 == wp_fist as i32 as u32
+        if newweapon == wp_fist as i32 as u32
             && player.get(&g.g_game).weaponowned[wp_chainsaw as i32 as usize]
             && !(player.get(&g.g_game).readyweapon
                 == wp_chainsaw as i32 as u32
@@ -175,7 +175,7 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
         }
         if g.doomstat.gamemode
             == commercial as i32 as u32
-            && newweapon as u32
+            && newweapon
                 == wp_shotgun as i32 as u32
             && player.get(&g.g_game).weaponowned[wp_supershotgun as i32 as usize]
             && player.get(&g.g_game).readyweapon
@@ -184,11 +184,11 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
             newweapon = wp_supershotgun;
         }
         if player.get(&g.g_game).weaponowned[newweapon as usize]
-            && newweapon as u32 != player.get(&g.g_game).readyweapon
+            && newweapon != player.get(&g.g_game).readyweapon
         {
-            if newweapon as u32
+            if newweapon
                 != wp_plasma as i32 as u32
-                && newweapon as u32
+                && newweapon
                     != wp_bfg as i32 as u32
                 || g.doomstat.gamemode
                     != shareware as i32 as u32

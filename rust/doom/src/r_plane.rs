@@ -56,7 +56,7 @@ pub fn R_ClearPlanes(g: &mut GameState) {
     i = 0;
     while i < g.r_draw.viewwidth {
         g.r_plane.floorclip[i as usize] = g.r_draw.viewheight as i16;
-        g.r_plane.ceilingclip[i as usize] = -1 as i16;
+        g.r_plane.ceilingclip[i as usize] = -1_i16;
         i += 1;
     }
     g.r_plane.lastvisplane = 0;
@@ -173,7 +173,7 @@ pub fn R_DrawPlanes(g: &mut GameState) {
         if picnum == g.r_sky.skyflatnum {
             g.r_draw.dc_iscale = g.r_things.pspriteiscale >> g.r_main.detailshift;
             g.r_draw.dc_colormap = 0;
-            g.r_draw.dc_texturemid = g.r_sky.skytexturemid as fixed_t;
+            g.r_draw.dc_texturemid = g.r_sky.skytexturemid;
             for x in minx..=maxx {
                 g.r_draw.dc_yl = g.r_plane.visplanes[pli].top[(x + 1) as usize] as i32;
                 g.r_draw.dc_yh = g.r_plane.visplanes[pli].bottom[(x + 1) as usize] as i32;
@@ -188,7 +188,7 @@ pub fn R_DrawPlanes(g: &mut GameState) {
             let lumpnum = g.r_data.firstflat + g.r_data.flattranslation[picnum as usize];
             W_LumpData(g, lumpnum as u32);
             g.r_draw.ds_source = lumpnum as usize;
-            g.r_plane.planeheight = ((g.r_plane.visplanes[pli].height - g.r_main.viewz).wrapping_abs()) as fixed_t;
+            g.r_plane.planeheight = (g.r_plane.visplanes[pli].height - g.r_main.viewz).wrapping_abs();
             let mut light = (g.r_plane.visplanes[pli].lightlevel >> LIGHTSEGSHIFT) + g.r_main.extralight;
             if light >= LIGHTLEVELS {
                 light = LIGHTLEVELS - 1;

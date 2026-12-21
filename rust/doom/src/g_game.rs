@@ -79,10 +79,10 @@ fn G_NextWeapon(g: &mut GameState, direction: i32) -> i32 {
     i = 0;
     while (i as usize)
         < (::core::mem::size_of::<[C2RustUnnamed_8f3a1846; 9]>() as usize)
-            .wrapping_div(::core::mem::size_of::<C2RustUnnamed_8f3a1846>() as usize)
+            .wrapping_div(::core::mem::size_of::<C2RustUnnamed_8f3a1846>())
     {
         if g.g_game.weapon_order_table[i as usize].weapon
-            == weapon as u32
+            == weapon
         {
             break;
         }
@@ -94,11 +94,11 @@ fn G_NextWeapon(g: &mut GameState, direction: i32) -> i32 {
         i = (i as usize)
             .wrapping_add(
                 (::core::mem::size_of::<[C2RustUnnamed_8f3a1846; 9]>() as usize)
-                    .wrapping_div(::core::mem::size_of::<C2RustUnnamed_8f3a1846>() as usize),
+                    .wrapping_div(::core::mem::size_of::<C2RustUnnamed_8f3a1846>()),
             )
             .wrapping_rem(
                 (::core::mem::size_of::<[C2RustUnnamed_8f3a1846; 9]>() as usize)
-                    .wrapping_div(::core::mem::size_of::<C2RustUnnamed_8f3a1846>() as usize),
+                    .wrapping_div(::core::mem::size_of::<C2RustUnnamed_8f3a1846>()),
             ) as i32;
         if !(i != start_i && !WeaponSelectable(g, g.g_game.weapon_order_table[i as usize].weapon)) {
             break;
@@ -306,15 +306,15 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
     }
     g.g_game.mousey = 0;
     g.g_game.mousex = g.g_game.mousey;
-    if forward > g.g_game.forwardmove[1 as usize] {
-        forward = g.g_game.forwardmove[1 as usize];
-    } else if forward < -g.g_game.forwardmove[1 as usize] {
-        forward = -g.g_game.forwardmove[1 as usize];
+    if forward > g.g_game.forwardmove[1_usize] {
+        forward = g.g_game.forwardmove[1_usize];
+    } else if forward < -g.g_game.forwardmove[1_usize] {
+        forward = -g.g_game.forwardmove[1_usize];
     }
-    if side > g.g_game.forwardmove[1 as usize] {
-        side = g.g_game.forwardmove[1 as usize];
-    } else if side < -g.g_game.forwardmove[1 as usize] {
-        side = -g.g_game.forwardmove[1 as usize];
+    if side > g.g_game.forwardmove[1_usize] {
+        side = g.g_game.forwardmove[1_usize];
+    } else if side < -g.g_game.forwardmove[1_usize] {
+        side = -g.g_game.forwardmove[1_usize];
     }
     cmd.forwardmove =
         (cmd.forwardmove as i32 + forward) as i8;
@@ -738,8 +738,8 @@ pub fn G_CheckSpot(g: &mut GameState,
         }
         return true;
     }
-    x = ((mthing.x as i32) << FRACBITS) as fixed_t;
-    y = ((mthing.y as i32) << FRACBITS) as fixed_t;
+    x = (mthing.x as i32) << FRACBITS;
+    y = (mthing.y as i32) << FRACBITS;
     let __mo = g.g_game.players[playernum as usize].mo;
     if !P_CheckPosition(g, __mo, x, y) {
         return false;
@@ -757,20 +757,20 @@ pub fn G_CheckSpot(g: &mut GameState,
         * (mthing.angle as i32 / 45);
     match an {
         4096 => {
-            xa = g.tables.finetangent[2048 as usize];
-            ya = g.tables.finetangent[0 as usize];
+            xa = g.tables.finetangent[2048_usize];
+            ya = g.tables.finetangent[0_usize];
         }
         5120 => {
-            xa = g.tables.finetangent[3072 as usize];
-            ya = g.tables.finetangent[1024 as usize];
+            xa = g.tables.finetangent[3072_usize];
+            ya = g.tables.finetangent[1024_usize];
         }
         6144 => {
-            xa = g.tables.finesine[0 as usize];
-            ya = g.tables.finetangent[2048 as usize];
+            xa = g.tables.finesine[0_usize];
+            ya = g.tables.finetangent[2048_usize];
         }
         7168 => {
-            xa = g.tables.finesine[1024 as usize];
-            ya = g.tables.finetangent[3072 as usize];
+            xa = g.tables.finesine[1024_usize];
+            ya = g.tables.finetangent[3072_usize];
         }
         0 | 1024 | 2048 | 3072 => {
             xa = g.tables.finesine[2048 + (an) as usize];
@@ -781,8 +781,8 @@ pub fn G_CheckSpot(g: &mut GameState,
         }
     }
     mo = P_SpawnMobj(g, 
-        x + 20 as fixed_t * xa,
-        y + 20 as fixed_t * ya,
+        x + 20 * xa,
+        y + 20 * ya,
         ss.get(&g.p_setup).sector.get(&g.p_setup).floorheight,
         MT_TFOG,
     );
@@ -1133,9 +1133,9 @@ pub fn G_DoNewGame(g: &mut GameState) {
     g.g_game.netdemo = false;
     g.g_game.netgame = false;
     g.g_game.deathmatch = false_0;
-    g.g_game.playeringame[3 as usize] = (0) != 0;
-    g.g_game.playeringame[2 as usize] = g.g_game.playeringame[3 as usize];
-    g.g_game.playeringame[1 as usize] = g.g_game.playeringame[2 as usize];
+    g.g_game.playeringame[3_usize] = (0) != 0;
+    g.g_game.playeringame[2_usize] = g.g_game.playeringame[3_usize];
+    g.g_game.playeringame[1_usize] = g.g_game.playeringame[2_usize];
     g.d_main.respawnparm = false;
     g.d_main.fastparm = false;
     g.d_main.nomonsters = false;
@@ -1286,7 +1286,7 @@ pub fn G_ReadDemoTiccmd(g: &mut GameState, pnum: usize) {
             << 8) as i16;
     }
     let fresh23 = g.g_game.demo_p; g.g_game.demo_p += 1;
-    cmd.buttons = g.g_game.demobuffer[fresh23] as byte;
+    cmd.buttons = g.g_game.demobuffer[fresh23];
     g.g_game.players[pnum].cmd = *cmd;
 }
 fn IncreaseDemoBuffer(g: &mut GameState) {
@@ -1460,7 +1460,7 @@ pub fn G_DoPlayDemo(g: &mut GameState) {
         g.g_game.playeringame[i as usize] = (g.g_game.demobuffer[fresh33]) != 0;
         i += 1;
     }
-    if g.g_game.playeringame[1 as usize]
+    if g.g_game.playeringame[1_usize]
         || M_CheckParm(g, "-solo-net") > 0
         || M_CheckParm(g, "-netdemo") > 0
     {
@@ -1500,11 +1500,11 @@ pub fn G_CheckDemoStatus(g: &mut GameState) -> bool {
         g.g_game.netdemo = false;
         g.g_game.netgame = false;
         g.g_game.deathmatch = false_0;
-        g.g_game.playeringame[3 as usize] = (0) != 0;
-        g.g_game.playeringame[2 as usize] =
-            g.g_game.playeringame[3 as usize];
-        g.g_game.playeringame[1 as usize] =
-            g.g_game.playeringame[2 as usize];
+        g.g_game.playeringame[3_usize] = (0) != 0;
+        g.g_game.playeringame[2_usize] =
+            g.g_game.playeringame[3_usize];
+        g.g_game.playeringame[1_usize] =
+            g.g_game.playeringame[2_usize];
         g.d_main.respawnparm = false;
         g.d_main.fastparm = false;
         g.d_main.nomonsters = false;

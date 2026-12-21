@@ -34,7 +34,7 @@ fn LoadGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     g.g_game.deathmatch = settings.deathmatch;
     g.d_main.startepisode = settings.episode;
     g.d_main.startmap = settings.map;
-    g.d_main.startskill = settings.skill as skill_t;
+    g.d_main.startskill = settings.skill;
     g.d_main.startloadgame = settings.loadgame;
     g.g_game.lowres_turn = (settings.lowres_turn) != 0;
     g.d_main.nomonsters = (settings.nomonsters) != 0;

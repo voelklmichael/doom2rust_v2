@@ -125,8 +125,8 @@ fn S_AdjustSoundParams(g: &mut GameState,
     let mut adx: fixed_t = 0;
     let mut ady: fixed_t = 0;
     let mut angle: angle_t = 0;
-    adx = (listener.x - sx).wrapping_abs() as fixed_t;
-    ady = (listener.y - sy).wrapping_abs() as fixed_t;
+    adx = (listener.x - sx).wrapping_abs();
+    ady = (listener.y - sy).wrapping_abs();
     approx_dist = adx + ady - ((if adx < ady { adx } else { ady }) >> 1);
     if g.g_game.gamemap != 8 && approx_dist > S_CLIPPING_DIST {
         return 0;
@@ -138,20 +138,19 @@ fn S_AdjustSoundParams(g: &mut GameState,
         angle = angle.wrapping_add((0xffffffff as angle_t).wrapping_sub(listener.angle));
     }
     angle >>= ANGLETOFINESHIFT;
-    *sep = (128 as fixed_t - (FixedMul(S_STEREO_SWING, g.tables.finesine[angle as usize]) >> FRACBITS))
-        as i32;
+    *sep = 128 as fixed_t - (FixedMul(S_STEREO_SWING, g.tables.finesine[angle as usize]) >> FRACBITS);
     if approx_dist < S_CLOSE_DIST {
         *vol = g.s_sound.snd_SfxVolume;
     } else if g.g_game.gamemap == 8 {
         if approx_dist > S_CLIPPING_DIST {
-            approx_dist = S_CLIPPING_DIST as fixed_t;
+            approx_dist = S_CLIPPING_DIST;
         }
         *vol = 15
             + (g.s_sound.snd_SfxVolume - 15)
-                * (S_CLIPPING_DIST - approx_dist as i32 >> FRACBITS)
+                * (S_CLIPPING_DIST - approx_dist >> FRACBITS)
                 / S_ATTENUATOR;
     } else {
-        *vol = g.s_sound.snd_SfxVolume * (S_CLIPPING_DIST - approx_dist as i32 >> FRACBITS)
+        *vol = g.s_sound.snd_SfxVolume * (S_CLIPPING_DIST - approx_dist >> FRACBITS)
             / S_ATTENUATOR;
     }
     return (*vol > 0) as i32;

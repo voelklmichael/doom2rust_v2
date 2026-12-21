@@ -88,7 +88,7 @@ pub fn D_StartNetGame(g: &mut GameState,
 ) {
     settings.consoleplayer = 0;
     settings.num_players = 1;
-    settings.player_classes[0 as usize] = g.d_loop.player_class;
+    settings.player_classes[0_usize] = g.d_loop.player_class;
     settings.new_sync = 0;
     settings.extratics = 1;
     settings.ticdup = 1;
@@ -133,10 +133,10 @@ fn OldNetSync(g: &mut GameState) {
         g.d_loop.frameskip[(g.d_loop.frameon & 3) as usize] =
             (g.d_loop.oldnettics > g.d_loop.recvtic) as i32;
         g.d_loop.oldnettics = g.d_loop.maketic;
-        if g.d_loop.frameskip[0 as usize] != 0
-            && g.d_loop.frameskip[1 as usize] != 0
-            && g.d_loop.frameskip[2 as usize] != 0
-            && g.d_loop.frameskip[3 as usize] != 0
+        if g.d_loop.frameskip[0_usize] != 0
+            && g.d_loop.frameskip[1_usize] != 0
+            && g.d_loop.frameskip[2_usize] != 0
+            && g.d_loop.frameskip[3_usize] != 0
         {
             g.d_loop.skiptics = 1;
         }

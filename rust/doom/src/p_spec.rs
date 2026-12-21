@@ -203,7 +203,7 @@ pub fn P_FindNextHighestFloor(g: &mut GameState,
     let mut min: i32 = 0;
     let mut check: LineRef = LineRef::NONE;
     let mut other: SectorRef = SectorRef::NONE;
-    let mut height: fixed_t = currentheight as fixed_t;
+    let mut height: fixed_t = currentheight;
     let mut heightlist: [fixed_t; 22] = [0; 22];
     i = 0;
     h = 0;
@@ -225,9 +225,9 @@ pub fn P_FindNextHighestFloor(g: &mut GameState,
         i += 1;
     }
     if h == 0 {
-        return currentheight as fixed_t;
+        return currentheight;
     }
-    min = heightlist[0 as usize];
+    min = heightlist[0_usize];
     i = 1;
     while i < h {
         if heightlist[i as usize] < min {
@@ -235,7 +235,7 @@ pub fn P_FindNextHighestFloor(g: &mut GameState,
         }
         i += 1;
     }
-    return min as fixed_t;
+    return min;
 }
 pub fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
     let mut i: i32 = 0;
@@ -818,7 +818,7 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
                     g.p_tick.floor_mut(floor).crush = false;
                     g.p_tick.floor_mut(floor).direction = 1;
                     g.p_tick.floor_mut(floor).sector = s2;
-                    g.p_tick.floor_mut(floor).speed = (FLOORSPEED / 2) as fixed_t;
+                    g.p_tick.floor_mut(floor).speed = FLOORSPEED / 2;
                     g.p_tick.floor_mut(floor).texture = s3_floorpic;
                     g.p_tick.floor_mut(floor).newspecial = 0;
                     g.p_tick.floor_mut(floor).floordestheight = s3_floorheight;
@@ -828,7 +828,7 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
                     g.p_tick.floor_mut(floor).crush = false;
                     g.p_tick.floor_mut(floor).direction = -1;
                     g.p_tick.floor_mut(floor).sector = s1;
-                    g.p_tick.floor_mut(floor).speed = (FLOORSPEED / 2) as fixed_t;
+                    g.p_tick.floor_mut(floor).speed = FLOORSPEED / 2;
                     g.p_tick.floor_mut(floor).floordestheight = s3_floorheight;
                     break;
                 }

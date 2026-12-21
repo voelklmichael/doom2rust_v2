@@ -69,25 +69,23 @@ pub fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
     }
     player = g.p_tick.mobj(mo).player;
     if g.p_tick.mobj(mo).momx > MAXMOVE {
-        g.p_tick.mobj_mut(mo).momx = MAXMOVE as fixed_t;
+        g.p_tick.mobj_mut(mo).momx = MAXMOVE;
     } else if g.p_tick.mobj(mo).momx < -MAXMOVE {
-        g.p_tick.mobj_mut(mo).momx = -MAXMOVE as fixed_t;
+        g.p_tick.mobj_mut(mo).momx = -MAXMOVE;
     }
     if g.p_tick.mobj(mo).momy > MAXMOVE {
-        g.p_tick.mobj_mut(mo).momy = MAXMOVE as fixed_t;
+        g.p_tick.mobj_mut(mo).momy = MAXMOVE;
     } else if g.p_tick.mobj(mo).momy < -MAXMOVE {
-        g.p_tick.mobj_mut(mo).momy = -MAXMOVE as fixed_t;
+        g.p_tick.mobj_mut(mo).momy = -MAXMOVE;
     }
     xmove = g.p_tick.mobj(mo).momx;
     ymove = g.p_tick.mobj(mo).momy;
     loop {
         if xmove > MAXMOVE / 2 || ymove > MAXMOVE / 2 {
-            ptryx = (g.p_tick.mobj(mo).x
-                + xmove as i32 / 2)
-                as fixed_t;
-            ptryy = (g.p_tick.mobj(mo).y
-                + ymove as i32 / 2)
-                as fixed_t;
+            ptryx = g.p_tick.mobj(mo).x
+                + xmove / 2;
+            ptryy = g.p_tick.mobj(mo).y
+                + ymove / 2;
             xmove >>= 1;
             ymove >>= 1;
         } else {
@@ -180,11 +178,11 @@ pub fn P_ZMovement(g: &mut GameState, mo: MobjRef) {
             dist = P_AproxDistance(g.p_tick.mobj(mo).x - g.p_tick.mobj(g.p_tick.mobj(mo).target).x, g.p_tick.mobj(mo).y - g.p_tick.mobj(g.p_tick.mobj(mo).target).y);
             delta = g.p_tick.mobj(g.p_tick.mobj(mo).target).z + (g.p_tick.mobj(mo).height >> 1) - g.p_tick.mobj(mo).z;
             if delta < 0
-                && dist < -(delta as i32 * 3)
+                && dist < -(delta * 3)
             {
                 g.p_tick.mobj_mut(mo).z -= FLOATSPEED;
             } else if delta > 0
-                && dist < delta as i32 * 3
+                && dist < delta * 3
             {
                 g.p_tick.mobj_mut(mo).z += FLOATSPEED;
             }
@@ -218,7 +216,7 @@ pub fn P_ZMovement(g: &mut GameState, mo: MobjRef) {
         }
     } else if g.p_tick.mobj(mo).flags & MF_NOGRAVITY as i32 == 0 {
         if g.p_tick.mobj(mo).momz == 0 {
-            g.p_tick.mobj_mut(mo).momz = (-GRAVITY * 2) as fixed_t;
+            g.p_tick.mobj_mut(mo).momz = -GRAVITY * 2;
         } else {
             g.p_tick.mobj_mut(mo).momz -= GRAVITY;
         }
@@ -246,8 +244,8 @@ pub fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
     let mut ss: SubsectorRef = SubsectorRef::NONE;
     let mut mo: MobjRef = MobjRef::NONE;
     let mthing: mapthing_t;
-    x = ((g.p_tick.mobj(mobj).spawnpoint.x as i32) << FRACBITS) as fixed_t;
-    y = ((g.p_tick.mobj(mobj).spawnpoint.y as i32) << FRACBITS) as fixed_t;
+    x = (g.p_tick.mobj(mobj).spawnpoint.x as i32) << FRACBITS;
+    y = (g.p_tick.mobj(mobj).spawnpoint.y as i32) << FRACBITS;
     if !P_CheckPosition(g, mobj, x, y) {
         return;
     }
@@ -267,9 +265,9 @@ pub fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
     );
     mthing = g.p_tick.mobj(mobj).spawnpoint;
     if g.p_tick.mobj(mobj).info.get(&g.info).flags & MF_SPAWNCEILING as i32 != 0 {
-        z = ONCEILINGZ as fixed_t;
+        z = ONCEILINGZ;
     } else {
-        z = ONFLOORZ as fixed_t;
+        z = ONFLOORZ;
     }
     mo = P_SpawnMobj(g, x, y, z, g.p_tick.mobj(mobj).type_0);
     g.p_tick.mobj_mut(mo).spawnpoint = g.p_tick.mobj(mobj).spawnpoint;
@@ -339,8 +337,8 @@ pub fn P_SpawnMobj(g: &mut GameState,
     g.p_tick.mobj_mut(mobj).info = InfoRef::from_index(type_0 as i64);
     g.p_tick.mobj_mut(mobj).x = x;
     g.p_tick.mobj_mut(mobj).y = y;
-    g.p_tick.mobj_mut(mobj).radius = info.radius as fixed_t;
-    g.p_tick.mobj_mut(mobj).height = info.height as fixed_t;
+    g.p_tick.mobj_mut(mobj).radius = info.radius;
+    g.p_tick.mobj_mut(mobj).height = info.height;
     g.p_tick.mobj_mut(mobj).flags = info.flags;
     g.p_tick.mobj_mut(mobj).health = info.spawnhealth;
     if g.g_game.gameskill != sk_nightmare {
@@ -358,7 +356,7 @@ pub fn P_SpawnMobj(g: &mut GameState,
     if z == ONFLOORZ {
         g.p_tick.mobj_mut(mobj).z = g.p_tick.mobj(mobj).floorz;
     } else if z == ONCEILINGZ {
-        g.p_tick.mobj_mut(mobj).z = (g.p_tick.mobj(mobj).ceilingz - g.p_tick.mobj(mobj).info.get(&g.info).height) as fixed_t;
+        g.p_tick.mobj_mut(mobj).z = g.p_tick.mobj(mobj).ceilingz - g.p_tick.mobj(mobj).info.get(&g.info).height;
     } else {
         g.p_tick.mobj_mut(mobj).z = z;
     }
@@ -402,8 +400,8 @@ pub fn P_RespawnSpecials(g: &mut GameState) {
         return;
     }
     mthing = g.p_mobj.itemrespawnque[g.p_mobj.iquetail as usize];
-    x = ((mthing.x as i32) << FRACBITS) as fixed_t;
-    y = ((mthing.y as i32) << FRACBITS) as fixed_t;
+    x = (mthing.x as i32) << FRACBITS;
+    y = (mthing.y as i32) << FRACBITS;
     ss = R_PointInSubsector(g, x, y);
     mo = P_SpawnMobj(g, x, y, (ss.get(&g.p_setup).sector).get(&g.p_setup).floorheight, MT_IFOG);
     S_StartSound(g, SoundOrigin::Mobj(mo),
@@ -417,9 +415,9 @@ pub fn P_RespawnSpecials(g: &mut GameState) {
         i += 1;
     }
     if g.info.mobjinfo[i as usize].flags & MF_SPAWNCEILING as i32 != 0 {
-        z = ONCEILINGZ as fixed_t;
+        z = ONCEILINGZ;
     } else {
-        z = ONFLOORZ as fixed_t;
+        z = ONFLOORZ;
     }
     mo = P_SpawnMobj(g, x, y, z, i as mobjtype_t);
     g.p_tick.mobj_mut(mo).spawnpoint = mthing;
@@ -448,9 +446,9 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
     {
         G_PlayerReborn(g, mthing.type_0 as i32 - 1);
     }
-    x = ((mthing.x as i32) << FRACBITS) as fixed_t;
-    y = ((mthing.y as i32) << FRACBITS) as fixed_t;
-    z = ONFLOORZ as fixed_t;
+    x = (mthing.x as i32) << FRACBITS;
+    y = (mthing.y as i32) << FRACBITS;
+    z = ONFLOORZ;
     mobj = P_SpawnMobj(g, x, y, z, MT_PLAYER);
     if mthing.type_0 as i32 > 1 {
         g.p_tick.mobj_mut(mobj).flags |= (mthing.type_0 as i32 - 1)
@@ -468,7 +466,7 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
     p.get_mut(&mut g.g_game).bonuscount = 0;
     p.get_mut(&mut g.g_game).extralight = 0;
     p.get_mut(&mut g.g_game).fixedcolormap = 0;
-    p.get_mut(&mut g.g_game).viewheight = VIEWHEIGHT as fixed_t;
+    p.get_mut(&mut g.g_game).viewheight = VIEWHEIGHT;
     P_SetupPsprites(g, p);
     if g.g_game.deathmatch != 0 {
         i = 0;
@@ -540,12 +538,12 @@ pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
     {
         return;
     }
-    x = ((mthing.x as i32) << FRACBITS) as fixed_t;
-    y = ((mthing.y as i32) << FRACBITS) as fixed_t;
+    x = (mthing.x as i32) << FRACBITS;
+    y = (mthing.y as i32) << FRACBITS;
     if g.info.mobjinfo[i as usize].flags & MF_SPAWNCEILING as i32 != 0 {
-        z = ONCEILINGZ as fixed_t;
+        z = ONCEILINGZ;
     } else {
-        z = ONFLOORZ as fixed_t;
+        z = ONFLOORZ;
     }
     mobj = P_SpawnMobj(g, x, y, z, i as mobjtype_t);
     g.p_tick.mobj_mut(mobj).spawnpoint = mthing;
@@ -568,7 +566,7 @@ pub fn P_SpawnPuff(g: &mut GameState, x: fixed_t, y: fixed_t, mut z: fixed_t) {
     let mut th: MobjRef = MobjRef::NONE;
     z += P_Random(g) - P_Random(g) << 10;
     th = P_SpawnMobj(g, x, y, z, MT_PUFF);
-    g.p_tick.mobj_mut(th).momz = FRACUNIT as fixed_t;
+    g.p_tick.mobj_mut(th).momz = FRACUNIT;
     g.p_tick.mobj_mut(th).tics -= P_Random(g) & 3;
     if g.p_tick.mobj(th).tics < 1 {
         g.p_tick.mobj_mut(th).tics = 1;
@@ -586,7 +584,7 @@ pub fn P_SpawnBlood(g: &mut GameState,
     let mut th: MobjRef = MobjRef::NONE;
     z += P_Random(g) - P_Random(g) << 10;
     th = P_SpawnMobj(g, x, y, z, MT_BLOOD);
-    g.p_tick.mobj_mut(th).momz = (FRACUNIT * 2) as fixed_t;
+    g.p_tick.mobj_mut(th).momz = FRACUNIT * 2;
     g.p_tick.mobj_mut(th).tics -= P_Random(g) & 3;
     if g.p_tick.mobj(th).tics < 1 {
         g.p_tick.mobj_mut(th).tics = 1;
@@ -681,7 +679,7 @@ pub fn P_SpawnMissile(g: &mut GameState,
     th = P_SpawnMobj(g, 
         g.p_tick.mobj(source).x,
         g.p_tick.mobj(source).y,
-        g.p_tick.mobj(source).z + 4 as fixed_t * 8 as fixed_t * FRACUNIT,
+        g.p_tick.mobj(source).z + 4 * 8 * FRACUNIT,
         type_0,
     );
     if g.p_tick.mobj(th).info.get(&g.info).seesound != 0 {
@@ -695,17 +693,17 @@ pub fn P_SpawnMissile(g: &mut GameState,
     g.p_tick.mobj_mut(th).angle = an;
     an >>= ANGLETOFINESHIFT;
     g.p_tick.mobj_mut(th).momx = FixedMul(
-        g.p_tick.mobj(th).info.get(&g.info).speed as fixed_t,
+        g.p_tick.mobj(th).info.get(&g.info).speed,
         g.tables.finesine[2048 + (an) as usize],
     );
-    g.p_tick.mobj_mut(th).momy = FixedMul(g.p_tick.mobj(th).info.get(&g.info).speed as fixed_t, g.tables.finesine[an as usize]);
-    dist = P_AproxDistance(g.p_tick.mobj(dest).x - g.p_tick.mobj(source).x, g.p_tick.mobj(dest).y - g.p_tick.mobj(source).y) as i32;
+    g.p_tick.mobj_mut(th).momy = FixedMul(g.p_tick.mobj(th).info.get(&g.info).speed, g.tables.finesine[an as usize]);
+    dist = P_AproxDistance(g.p_tick.mobj(dest).x - g.p_tick.mobj(source).x, g.p_tick.mobj(dest).y - g.p_tick.mobj(source).y);
     dist = dist / g.p_tick.mobj(th).info.get(&g.info).speed;
     if dist < 1 {
         dist = 1;
     }
     g.p_tick.mobj_mut(th).momz =
-        ((g.p_tick.mobj(dest).z - g.p_tick.mobj(source).z) / dist) as fixed_t;
+        (g.p_tick.mobj(dest).z - g.p_tick.mobj(source).z) / dist;
     P_CheckMissileSpawn(g, th);
     return th;
 }
@@ -733,8 +731,8 @@ pub fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef, type_0: mobjtype
     }
     x = g.p_tick.mobj(source).x;
     y = g.p_tick.mobj(source).y;
-    z = (g.p_tick.mobj(source).z
-        + 4 * 8 * FRACUNIT) as fixed_t;
+    z = g.p_tick.mobj(source).z
+        + 4 * 8 * FRACUNIT;
     th = P_SpawnMobj(g, x, y, z, type_0);
     if g.p_tick.mobj(th).info.get(&g.info).seesound != 0 {
         S_StartSound(g, SoundOrigin::Mobj(th), g.p_tick.mobj(th).info.get(&g.info).seesound);
@@ -742,14 +740,14 @@ pub fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef, type_0: mobjtype
     g.p_tick.mobj_mut(th).target = source;
     g.p_tick.mobj_mut(th).angle = an;
     g.p_tick.mobj_mut(th).momx = FixedMul(
-        g.p_tick.mobj(th).info.get(&g.info).speed as fixed_t,
+        g.p_tick.mobj(th).info.get(&g.info).speed,
         g.tables.finesine[2048 + ((an >> ANGLETOFINESHIFT)) as usize],
     );
     g.p_tick.mobj_mut(th).momy = FixedMul(
-        g.p_tick.mobj(th).info.get(&g.info).speed as fixed_t,
+        g.p_tick.mobj(th).info.get(&g.info).speed,
         g.tables.finesine[(an >> ANGLETOFINESHIFT) as usize],
     );
-    g.p_tick.mobj_mut(th).momz = FixedMul(g.p_tick.mobj(th).info.get(&g.info).speed as fixed_t, slope);
+    g.p_tick.mobj_mut(th).momz = FixedMul(g.p_tick.mobj(th).info.get(&g.info).speed, slope);
     P_CheckMissileSpawn(g, th);
 }
 

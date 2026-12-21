@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 use crate::types::*;
-fn seq_len(s: &[u8; 25]) -> size_t {
-    s.iter().position(|&c| c == 0).unwrap_or(25) as size_t
+fn seq_len(s: &[u8; 25]) -> usize {
+    s.iter().position(|&c| c == 0).unwrap_or(25)
 }
 pub fn cht_CheckCheat(cht: &mut cheatseq_t, key: i8) -> i32 {
     if cht.parameter_chars > 0
@@ -15,7 +15,7 @@ pub fn cht_CheckCheat(cht: &mut cheatseq_t, key: i8) -> i32 {
         {
             cht.chars_read = cht.chars_read.wrapping_add(1);
         } else {
-            cht.chars_read = 0 as size_t;
+            cht.chars_read = 0_usize;
         }
         cht.param_chars_read = 0;
     } else if cht.param_chars_read < cht.parameter_chars {
@@ -26,7 +26,7 @@ pub fn cht_CheckCheat(cht: &mut cheatseq_t, key: i8) -> i32 {
         && cht.param_chars_read >= cht.parameter_chars
     {
         cht.param_chars_read = 0;
-        cht.chars_read = cht.param_chars_read as size_t;
+        cht.chars_read = cht.param_chars_read as usize;
         return true_0;
     }
     return false_0;

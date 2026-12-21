@@ -60,7 +60,7 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
                 1,
                 g.p_tick.door(door).direction,
             );
-            if res as u32 == pastdest as i32 as u32 {
+            if res == pastdest as i32 as u32 {
                 match g.p_tick.door(door).type_0 {
                     5 | 7 => {
                         (g.p_tick.door(door).sector).get_mut(&mut g.p_setup).specialdata = SpecialRef::NONE;
@@ -79,7 +79,7 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
                     }
                     _ => {}
                 }
-            } else if res as u32
+            } else if res
                 == crushed as i32 as u32
             {
                 match g.p_tick.door(door).type_0 {
@@ -102,7 +102,7 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
                 1,
                 g.p_tick.door(door).direction,
             );
-            if res as u32 == pastdest as i32 as u32 {
+            if res == pastdest as i32 as u32 {
                 match g.p_tick.door(door).type_0 {
                     5 | 0 => {
                         g.p_tick.door_mut(door).direction = 0;
@@ -195,14 +195,14 @@ pub fn EV_DoDoor(g: &mut GameState,
         g.p_tick.door_mut(door).sector = sec;
         g.p_tick.door_mut(door).type_0 = type_0;
         g.p_tick.door_mut(door).topwait = VDOORWAIT;
-        g.p_tick.door_mut(door).speed = (FRACUNIT * 2) as fixed_t;
+        g.p_tick.door_mut(door).speed = FRACUNIT * 2;
         match type_0 {
             7 => {
                 g.p_tick.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
                 g.p_tick.door_mut(door).topheight -= 4 * FRACUNIT;
                 g.p_tick.door_mut(door).direction = -1;
                 g.p_tick.door_mut(door).speed =
-                    (FRACUNIT * 2 * 4) as fixed_t;
+                    FRACUNIT * 2 * 4;
                 S_StartSound(g, SoundOrigin::sector(g.p_tick.door(door).sector),
                     sfx_bdcls as i32,
                 );
@@ -227,7 +227,7 @@ pub fn EV_DoDoor(g: &mut GameState,
                 g.p_tick.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
                 g.p_tick.door_mut(door).topheight -= 4 * FRACUNIT;
                 g.p_tick.door_mut(door).speed =
-                    (FRACUNIT * 2 * 4) as fixed_t;
+                    FRACUNIT * 2 * 4;
                 if g.p_tick.door(door).topheight != sec.get(&g.p_setup).ceilingheight {
                     S_StartSound(g, SoundOrigin::sector(g.p_tick.door(door).sector),
                         sfx_bdopn as i32,
@@ -359,7 +359,7 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
     sec.get_mut(&mut g.p_setup).specialdata = door;
     g.p_tick.door_mut(door).sector = sec;
     g.p_tick.door_mut(door).direction = 1;
-    g.p_tick.door_mut(door).speed = (FRACUNIT * 2) as fixed_t;
+    g.p_tick.door_mut(door).speed = FRACUNIT * 2;
     g.p_tick.door_mut(door).topwait = VDOORWAIT;
     match line.get(&g.p_setup).special as i32 {
         1 | 26 | 27 | 28 => {
@@ -372,13 +372,13 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
         117 => {
             g.p_tick.door_mut(door).type_0 = vld_blazeRaise;
             g.p_tick.door_mut(door).speed =
-                (FRACUNIT * 2 * 4) as fixed_t;
+                FRACUNIT * 2 * 4;
         }
         118 => {
             g.p_tick.door_mut(door).type_0 = vld_blazeOpen;
             line.get_mut(&mut g.p_setup).special = 0_i16;
             g.p_tick.door_mut(door).speed =
-                (FRACUNIT * 2 * 4) as fixed_t;
+                FRACUNIT * 2 * 4;
         }
         _ => {}
     }
@@ -393,7 +393,7 @@ pub fn P_SpawnDoorCloseIn30(g: &mut GameState, sec: SectorRef) {
     g.p_tick.door_mut(door).sector = sec;
     g.p_tick.door_mut(door).direction = 0;
     g.p_tick.door_mut(door).type_0 = vld_normal;
-    g.p_tick.door_mut(door).speed = (FRACUNIT * 2) as fixed_t;
+    g.p_tick.door_mut(door).speed = FRACUNIT * 2;
     g.p_tick.door_mut(door).topcountdown = 30 * TICRATE;
 }
 pub fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState, 
@@ -407,7 +407,7 @@ pub fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState,
     g.p_tick.door_mut(door).sector = sec;
     g.p_tick.door_mut(door).direction = 2;
     g.p_tick.door_mut(door).type_0 = vld_raiseIn5Mins;
-    g.p_tick.door_mut(door).speed = (FRACUNIT * 2) as fixed_t;
+    g.p_tick.door_mut(door).speed = FRACUNIT * 2;
     g.p_tick.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
     g.p_tick.door_mut(door).topheight -= 4 * FRACUNIT;
     g.p_tick.door_mut(door).topwait = VDOORWAIT;

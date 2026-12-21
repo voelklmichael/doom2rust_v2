@@ -193,10 +193,10 @@ pub fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> bool {
     bytenum = pnum >> 3;
     bitnum = 1 << (pnum & 7);
     if g.p_setup.rejectmatrix.get(bytenum as usize).copied().unwrap_or(0) as i32 & bitnum != 0 {
-        g.p_sight.sightcounts[0 as usize] += 1;
+        g.p_sight.sightcounts[0_usize] += 1;
         return false;
     }
-    g.p_sight.sightcounts[1 as usize] += 1;
+    g.p_sight.sightcounts[1_usize] += 1;
     g.r_main.validcount += 1;
     g.p_sight.sightzstart = g.p_tick.mobj(t1).z + g.p_tick.mobj(t1).height - (g.p_tick.mobj(t1).height >> 2);
     g.p_sight.topslope = g.p_tick.mobj(t2).z + g.p_tick.mobj(t2).height - g.p_sight.sightzstart;

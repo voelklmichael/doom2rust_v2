@@ -8,12 +8,12 @@ use crate::src::game::GameState;
 pub const KEY_ENTER: i32 = 13;
 pub const KEY_BACKSPACE: i32 = 0x7f_i32;
 pub fn DG_Init() {}
-fn hash_screen(g: &mut GameState) -> uint64_t {
-    let mut h: uint64_t = 1469598103934665603 as uint64_t;
+fn hash_screen(g: &mut GameState) -> u64 {
+    let mut h: u64 = 1469598103934665603_u64;
     let mut i: i32 = 0;
     while i < DOOMGENERIC_RESX * DOOMGENERIC_RESY {
-        h ^= g.doomgeneric.DG_ScreenBuffer[i as usize] as uint64_t;
-        h = h.wrapping_mul(1099511628211 as uint64_t);
+        h ^= g.doomgeneric.DG_ScreenBuffer[i as usize] as u64;
+        h = h.wrapping_mul(1099511628211_u64);
         i += 1;
     }
     return h;
@@ -22,8 +22,8 @@ pub fn DG_DrawFrame(g: &mut GameState) {
     g.doomgeneric_headless.s_frames = g.doomgeneric_headless.s_frames.wrapping_add(1);
     if g.doomgeneric_headless.s_trace.is_some() {
         let tic = g.d_loop.gametic;
-        let fh = hash_screen(g) as u64;
-        let sh = Oracle_StateHash(g) as u64;
+        let fh = hash_screen(g);
+        let sh = Oracle_StateHash(g);
         let line = ::std::format!("{} {:016x} {:016x}\n", tic, fh, sh);
         if let Some(t) = g.doomgeneric_headless.s_trace.as_mut() {
             use ::std::io::Write;
@@ -31,10 +31,10 @@ pub fn DG_DrawFrame(g: &mut GameState) {
         }
     }
 }
-pub fn DG_SleepMs(g: &mut GameState, ms: uint32_t) {
+pub fn DG_SleepMs(g: &mut GameState, ms: u32) {
     g.doomgeneric_headless.s_now_ms = g.doomgeneric_headless.s_now_ms.wrapping_add(ms);
 }
-pub fn DG_GetTicksMs(g: &mut GameState) -> uint32_t {
+pub fn DG_GetTicksMs(g: &mut GameState) -> u32 {
     return g.doomgeneric_headless.s_now_ms;
 }
 fn parse_key(name: &str) -> i32 {
@@ -150,9 +150,9 @@ fn dump_screen(g: &mut GameState, path: &::std::path::Path) {
     let mut i: i32 = 0;
     while i < DOOMGENERIC_RESX * DOOMGENERIC_RESY {
         let p: pixel_t = g.doomgeneric.DG_ScreenBuffer[i as usize];
-        out.push((p >> 16 & 0xff as pixel_t) as u8);
-        out.push((p >> 8 & 0xff as pixel_t) as u8);
-        out.push((p & 0xff as pixel_t) as u8);
+        out.push((p >> 16 & 0xff) as u8);
+        out.push((p >> 8 & 0xff) as u8);
+        out.push((p & 0xff) as u8);
         i += 1;
     }
     let res = ::std::fs::File::create(path).and_then(|mut f| f.write_all(&out));
@@ -193,18 +193,18 @@ fn main_0(g: &mut GameState, args: Vec<String>) -> i32 {
     if let Some(dump) = ::std::env::var_os("DG_DUMP") {
         dump_screen(g, ::std::path::Path::new(&dump));
     }
-    let final_hash = hash_screen(g) as u64;
+    let final_hash = hash_screen(g);
     ::std::print!("tics={} frames={} hash={:016x}\n", g.d_loop.gametic, { g.doomgeneric_headless.s_frames }, final_hash);
     return 0;
 }
 pub fn main() {
     let args: Vec<String> = ::std::env::args().collect();
     let state = GameState::new_leaked();
-    ::std::process::exit(main_0(state, args) as i32)
+    ::std::process::exit(main_0(state, args))
 }
 
 pub struct DoomgenericHeadlessState {
-    pub s_now_ms: uint32_t,
+    pub s_now_ms: u32,
     pub s_frames: u64,
     pub s_trace: Option<::std::io::LineWriter<::std::fs::File>>,
     pub s_script: Option<::std::io::BufReader<::std::fs::File>>,
@@ -216,7 +216,7 @@ pub struct DoomgenericHeadlessState {
 impl DoomgenericHeadlessState {
     pub const fn new() -> Self {
         Self {
-            s_now_ms: 1000 as uint32_t,
+            s_now_ms: 1000_u32,
             s_frames: 0_u64,
             s_trace: None,
             s_script: None,

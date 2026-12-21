@@ -744,7 +744,7 @@ pub fn WI_drawNum(g: &mut GameState,
     mut digits: i32,
 ) -> i32 {
     let fontwidth: i32 =
-        patch_width(g, g.wi_stuff.num[0 as usize]);
+        patch_width(g, g.wi_stuff.num[0_usize]);
     let mut neg: i32 = 0;
     let mut temp: i32 = 0;
     if digits < 0 {
@@ -1052,7 +1052,7 @@ pub fn WI_drawDeathmatchStats(g: &mut GameState) {
         i += 1;
     }
     y = DM_MATRIXY + 10;
-    w = patch_width(g, g.wi_stuff.num[0 as usize]);
+    w = patch_width(g, g.wi_stuff.num[0_usize]);
     i = 0;
     while i < MAXPLAYERS {
         x = DM_MATRIXX + DM_SPACINGX;
@@ -1311,9 +1311,9 @@ pub fn WI_initStats(g: &mut GameState) {
     g.wi_stuff.state = StatCount;
     g.wi_stuff.acceleratestage = 0;
     g.wi_stuff.sp_state = 1;
-    g.wi_stuff.cnt_secret[0 as usize] = -1;
-    g.wi_stuff.cnt_items[0 as usize] = g.wi_stuff.cnt_secret[0 as usize];
-    g.wi_stuff.cnt_kills[0 as usize] = g.wi_stuff.cnt_items[0 as usize];
+    g.wi_stuff.cnt_secret[0_usize] = -1;
+    g.wi_stuff.cnt_items[0_usize] = g.wi_stuff.cnt_secret[0_usize];
+    g.wi_stuff.cnt_kills[0_usize] = g.wi_stuff.cnt_items[0_usize];
     g.wi_stuff.cnt_par = -1;
     g.wi_stuff.cnt_time = g.wi_stuff.cnt_par;
     g.wi_stuff.cnt_pause = TICRATE;
@@ -1323,11 +1323,11 @@ pub fn WI_updateStats(g: &mut GameState) {
     WI_updateAnimatedBack(g);
     if g.wi_stuff.acceleratestage != 0 && g.wi_stuff.sp_state != 10 {
         g.wi_stuff.acceleratestage = 0;
-        g.wi_stuff.cnt_kills[0 as usize] =
+        g.wi_stuff.cnt_kills[0_usize] =
             g.g_game.wminfo.plyr[g.wi_stuff.me as usize].skills * 100 / g.g_game.wminfo.maxkills;
-        g.wi_stuff.cnt_items[0 as usize] =
+        g.wi_stuff.cnt_items[0_usize] =
             g.g_game.wminfo.plyr[g.wi_stuff.me as usize].sitems * 100 / g.g_game.wminfo.maxitems;
-        g.wi_stuff.cnt_secret[0 as usize] =
+        g.wi_stuff.cnt_secret[0_usize] =
             g.g_game.wminfo.plyr[g.wi_stuff.me as usize].ssecret * 100 / g.g_game.wminfo.maxsecret;
         g.wi_stuff.cnt_time = g.g_game.wminfo.plyr[g.wi_stuff.me as usize].stime / TICRATE;
         g.wi_stuff.cnt_par = g.g_game.wminfo.partime / TICRATE;
@@ -1336,45 +1336,45 @@ pub fn WI_updateStats(g: &mut GameState) {
         g.wi_stuff.sp_state = 10;
     }
     if g.wi_stuff.sp_state == 2 {
-        g.wi_stuff.cnt_kills[0 as usize] += 2;
+        g.wi_stuff.cnt_kills[0_usize] += 2;
         if g.wi_stuff.bcnt & 3 == 0 {
             S_StartSoundNoOrigin(g, sfx_pistol as i32,
             );
         }
-        if g.wi_stuff.cnt_kills[0 as usize]
+        if g.wi_stuff.cnt_kills[0_usize]
             >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].skills * 100 / g.g_game.wminfo.maxkills
         {
-            g.wi_stuff.cnt_kills[0 as usize] =
+            g.wi_stuff.cnt_kills[0_usize] =
                 g.g_game.wminfo.plyr[g.wi_stuff.me as usize].skills * 100 / g.g_game.wminfo.maxkills;
             S_StartSoundNoOrigin(g, sfx_barexp as i32,
             );
             g.wi_stuff.sp_state += 1;
         }
     } else if g.wi_stuff.sp_state == 4 {
-        g.wi_stuff.cnt_items[0 as usize] += 2;
+        g.wi_stuff.cnt_items[0_usize] += 2;
         if g.wi_stuff.bcnt & 3 == 0 {
             S_StartSoundNoOrigin(g, sfx_pistol as i32,
             );
         }
-        if g.wi_stuff.cnt_items[0 as usize]
+        if g.wi_stuff.cnt_items[0_usize]
             >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].sitems * 100 / g.g_game.wminfo.maxitems
         {
-            g.wi_stuff.cnt_items[0 as usize] =
+            g.wi_stuff.cnt_items[0_usize] =
                 g.g_game.wminfo.plyr[g.wi_stuff.me as usize].sitems * 100 / g.g_game.wminfo.maxitems;
             S_StartSoundNoOrigin(g, sfx_barexp as i32,
             );
             g.wi_stuff.sp_state += 1;
         }
     } else if g.wi_stuff.sp_state == 6 {
-        g.wi_stuff.cnt_secret[0 as usize] += 2;
+        g.wi_stuff.cnt_secret[0_usize] += 2;
         if g.wi_stuff.bcnt & 3 == 0 {
             S_StartSoundNoOrigin(g, sfx_pistol as i32,
             );
         }
-        if g.wi_stuff.cnt_secret[0 as usize]
+        if g.wi_stuff.cnt_secret[0_usize]
             >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].ssecret * 100 / g.g_game.wminfo.maxsecret
         {
-            g.wi_stuff.cnt_secret[0 as usize] =
+            g.wi_stuff.cnt_secret[0_usize] =
                 g.g_game.wminfo.plyr[g.wi_stuff.me as usize].ssecret * 100 / g.g_game.wminfo.maxsecret;
             S_StartSoundNoOrigin(g, sfx_barexp as i32,
             );
@@ -1421,17 +1421,17 @@ pub fn WI_updateStats(g: &mut GameState) {
 pub fn WI_drawStats(g: &mut GameState) {
     let mut lh: i32 = 0;
     lh = 3
-        * patch_height(g, g.wi_stuff.num[0 as usize])
+        * patch_height(g, g.wi_stuff.num[0_usize])
         / 2;
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     WI_drawLF(g);
     { let __a2 = g.wi_stuff.kills; V_DrawPatch(g, SP_STATSX, SP_STATSY, __a2); };
-    { let __a2 = g.wi_stuff.cnt_kills[0 as usize]; WI_drawPercent(g, SCREENWIDTH - SP_STATSX, SP_STATSY, __a2); };
+    { let __a2 = g.wi_stuff.cnt_kills[0_usize]; WI_drawPercent(g, SCREENWIDTH - SP_STATSX, SP_STATSY, __a2); };
     { let __a2 = g.wi_stuff.items; V_DrawPatch(g, SP_STATSX, SP_STATSY + lh, __a2); };
-    { let __a2 = g.wi_stuff.cnt_items[0 as usize]; WI_drawPercent(g, SCREENWIDTH - SP_STATSX, SP_STATSY + lh, __a2); };
+    { let __a2 = g.wi_stuff.cnt_items[0_usize]; WI_drawPercent(g, SCREENWIDTH - SP_STATSX, SP_STATSY + lh, __a2); };
     { let __a2 = g.wi_stuff.sp_secret; V_DrawPatch(g, SP_STATSX, SP_STATSY + 2 * lh, __a2); };
-    { let __a2 = g.wi_stuff.cnt_secret[0 as usize]; WI_drawPercent(g, SCREENWIDTH - SP_STATSX, SP_STATSY + 2 * lh, __a2); };
+    { let __a2 = g.wi_stuff.cnt_secret[0_usize]; WI_drawPercent(g, SCREENWIDTH - SP_STATSX, SP_STATSY + 2 * lh, __a2); };
     { let __a2 = g.wi_stuff.timepatch; V_DrawPatch(g, SP_TIMEX, SP_TIMEY, __a2); };
     { let __a2 = g.wi_stuff.cnt_time; WI_drawTime(g, SCREENWIDTH / 2 - SP_TIMEX, SP_TIMEY, __a2); };
     if g.g_game.wminfo.epsd < 3 {
@@ -1633,11 +1633,11 @@ pub fn wi_stuff_static_init(g: &mut GameState) {
     g.wi_stuff.anims = [EPSD0ANIMINFO.to_vec(), EPSD1ANIMINFO.to_vec(), EPSD2ANIMINFO.to_vec()];
     g.wi_stuff.NUMANIMS = [
         (::core::mem::size_of::<[anim_t; 10]>() as usize)
-            .wrapping_div(::core::mem::size_of::<anim_t>() as usize) as i32,
+            .wrapping_div(::core::mem::size_of::<anim_t>()) as i32,
         (::core::mem::size_of::<[anim_t; 9]>() as usize)
-            .wrapping_div(::core::mem::size_of::<anim_t>() as usize) as i32,
+            .wrapping_div(::core::mem::size_of::<anim_t>()) as i32,
         (::core::mem::size_of::<[anim_t; 6]>() as usize)
-            .wrapping_div(::core::mem::size_of::<anim_t>() as usize) as i32,
+            .wrapping_div(::core::mem::size_of::<anim_t>()) as i32,
         0,
     ];
 }

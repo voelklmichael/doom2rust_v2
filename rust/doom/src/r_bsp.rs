@@ -95,10 +95,10 @@ pub fn R_ClipPassWallSegment(g: &mut GameState, first: i32, last: i32) {
     R_StoreWallRange(g, a, last);
 }
 pub fn R_ClearClipSegs(g: &mut GameState) {
-    g.r_bsp.solidsegs[0 as usize].first = -0x7fffffff_i32;
-    g.r_bsp.solidsegs[0 as usize].last = -1;
-    g.r_bsp.solidsegs[1 as usize].first = g.r_draw.viewwidth;
-    g.r_bsp.solidsegs[1 as usize].last = 0x7fffffff_i32;
+    g.r_bsp.solidsegs[0_usize].first = -0x7fffffff_i32;
+    g.r_bsp.solidsegs[0_usize].last = -1;
+    g.r_bsp.solidsegs[1_usize].first = g.r_draw.viewwidth;
+    g.r_bsp.solidsegs[1_usize].last = 0x7fffffff_i32;
     g.r_bsp.newend = 2;
 }
 pub fn R_AddLine(g: &mut GameState, line: SegRef) {
@@ -200,10 +200,10 @@ pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> bool {
     if boxpos == 5 {
         return true;
     }
-    x1 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][0 as usize]) as usize];
-    y1 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][1 as usize]) as usize];
-    x2 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][2 as usize]) as usize];
-    y2 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][3 as usize]) as usize];
+    x1 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][0_usize]) as usize];
+    y1 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][1_usize]) as usize];
+    x2 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][2_usize]) as usize];
+    y2 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][3_usize]) as usize];
     angle1 = R_PointToAngle(g, x1, y1).wrapping_sub(g.r_main.viewangle);
     angle2 = R_PointToAngle(g, x2, y2).wrapping_sub(g.r_main.viewangle);
     span = angle1.wrapping_sub(angle2);

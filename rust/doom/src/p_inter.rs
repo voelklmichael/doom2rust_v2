@@ -552,7 +552,7 @@ pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
             (g.p_tick.mobj(source).player).get_mut(&mut g.g_game).frags[g.p_tick.mobj(target).player.index() as usize] += 1;
         }
     } else if !g.g_game.netgame && g.p_tick.mobj(target).flags & MF_COUNTKILL as i32 != 0 {
-        g.g_game.players[0 as usize].killcount += 1;
+        g.g_game.players[0_usize].killcount += 1;
     }
     if !g.p_tick.mobj(target).player.is_none() {
         if source.is_none() {
@@ -627,10 +627,9 @@ pub fn P_DamageMobj(g: &mut GameState,
             || (g.p_tick.mobj(source).player).get(&g.g_game).readyweapon
                 != wp_chainsaw as i32 as u32)
     {
-        ang = R_PointToAngle2(g, g.p_tick.mobj(inflictor).x, g.p_tick.mobj(inflictor).y, g.p_tick.mobj(target).x, g.p_tick.mobj(target).y)
-            as u32;
-        thrust = (damage * (FRACUNIT >> 3) * 100
-            / g.p_tick.mobj(target).info.get(&g.info).mass) as fixed_t;
+        ang = R_PointToAngle2(g, g.p_tick.mobj(inflictor).x, g.p_tick.mobj(inflictor).y, g.p_tick.mobj(target).x, g.p_tick.mobj(target).y);
+        thrust = damage * (FRACUNIT >> 3) * 100
+            / g.p_tick.mobj(target).info.get(&g.info).mass;
         if damage < 40
             && damage > g.p_tick.mobj(target).health
             && g.p_tick.mobj(target).z - g.p_tick.mobj(inflictor).z > 64 * FRACUNIT

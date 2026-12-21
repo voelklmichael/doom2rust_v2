@@ -60,7 +60,7 @@ fn draw_column(g: &mut GameState, xs: [i32; 2], n: usize, translated: bool) {
         dest[k] = g.r_draw.ylookup[yl] + g.r_draw.columnofs[xs[k] as usize] as usize;
     }
     let fracstep = g.r_draw.dc_iscale;
-    let mut frac = g.r_draw.dc_texturemid.wrapping_add((g.r_draw.dc_yl as fixed_t - g.r_main.centery as fixed_t).wrapping_mul(fracstep));
+    let mut frac = g.r_draw.dc_texturemid.wrapping_add((g.r_draw.dc_yl - g.r_main.centery).wrapping_mul(fracstep));
     let src = src_bytes(&g.w_wad.lumps, &g.r_data.texturecomposite, g.r_draw.dc_source);
     let sofs = g.r_draw.dc_source_ofs;
     let cm = &g.r_data.colormaps;

@@ -187,7 +187,7 @@ fn OptionsMenu() -> [menuitem_t; 8] {
             alphaKey: 's' as i32 as i8,
         },
         menuitem_t {
-            status: -1 as i16,
+            status: -1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
             alphaKey: '\0' as i32 as i8,
@@ -199,7 +199,7 @@ fn OptionsMenu() -> [menuitem_t; 8] {
             alphaKey: 'm' as i32 as i8,
         },
         menuitem_t {
-            status: -1 as i16,
+            status: -1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
             alphaKey: '\0' as i32 as i8,
@@ -270,7 +270,7 @@ fn SoundMenu() -> [menuitem_t; 4] {
             alphaKey: 's' as i32 as i8,
         },
         menuitem_t {
-            status: -1 as i16,
+            status: -1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
             alphaKey: '\0' as i32 as i8,
@@ -282,7 +282,7 @@ fn SoundMenu() -> [menuitem_t; 4] {
             alphaKey: 'm' as i32 as i8,
         },
         menuitem_t {
-            status: -1 as i16,
+            status: -1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
             alphaKey: '\0' as i32 as i8,
@@ -667,7 +667,7 @@ pub fn M_VerifyNightmare(g: &mut GameState, key: i32) {
     if key != g.m_controls.key_menu_confirm {
         return;
     }
-    { let __a1 = g.m_menu.epi + 1; G_DeferedInitNew(g, nightmare as i32 as skill_t, __a1, 1); };
+    { let __a1 = g.m_menu.epi + 1; G_DeferedInitNew(g, nightmare as i32, __a1, 1); };
     M_ClearMenus(g);
 }
 pub fn M_ChooseSkill(g: &mut GameState, choice: i32) {
@@ -675,7 +675,7 @@ pub fn M_ChooseSkill(g: &mut GameState, choice: i32) {
         M_StartMessage(g, "are you sure? this skill level\nisn't even remotely fair.\n\npress y or n.", Some(M_VerifyNightmare), true);
         return;
     }
-    { let __a1 = g.m_menu.epi + 1; G_DeferedInitNew(g, choice as skill_t, __a1, 1); };
+    { let __a1 = g.m_menu.epi + 1; G_DeferedInitNew(g, choice, __a1, 1); };
     M_ClearMenus(g);
 }
 pub fn M_Episode(g: &mut GameState, choice: i32) {
@@ -884,7 +884,7 @@ pub fn M_StringWidth(g: &mut GameState, string: &str) -> i32 {
     return w;
 }
 pub fn M_StringHeight(g: &mut GameState, string: &str) -> i32 {
-    let height = patch_height(g, g.hu_stuff.hu_font[0 as usize]);
+    let height = patch_height(g, g.hu_stuff.hu_font[0_usize]);
     let newlines = string.bytes().filter(|&b| b == b'\n').count() as i32;
     height + height * newlines
 }
@@ -1318,7 +1318,7 @@ pub fn M_Drawer(g: &mut GameState) {
                 - M_StringWidth(g, line) / 2) as i16;
             M_WriteText(g, x as i32, y as i32, line);
             y = (y as i32
-                + patch_height(g, g.hu_stuff.hu_font[0 as usize]))
+                + patch_height(g, g.hu_stuff.hu_font[0_usize]))
                 as i16;
         }
         return;
