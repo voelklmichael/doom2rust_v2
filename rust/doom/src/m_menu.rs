@@ -5,13 +5,13 @@ use crate::src::d_main::{D_StartTitle};
 use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot};
 use crate::src::i_system::{I_Error, I_Quit};
 use crate::src::i_timer::{I_GetTime, I_WaitVBL};
-use crate::src::i_video::{I_SetPalette};
+use crate::src::i_video::{I_SetPaletteBytes};
 
 use crate::src::p_saveg::{P_SaveGameFile};
 use crate::src::r_main::{R_SetViewSize};
 use crate::src::s_sound::{S_SetMusicVolume, S_SetSfxVolume, S_StartSound};
 use crate::src::v_video::{V_DrawPatchDirect};
-use crate::src::w_wad::{W_CacheLumpName};
+use crate::src::w_wad::{W_LumpVecName};
 use crate::src::game::{GameState};
 pub const MENU_MAIN: usize = 0;
 pub const MENU_EPI: usize = 1;
@@ -1167,7 +1167,7 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 g.i_video.usegamma = 0 as ::core::ffi::c_int;
             }
             g.g_game.players[g.g_game.consoleplayer as usize].message = Some(g.m_menu.gammamsg[g.i_video.usegamma as usize]);
-            { let __a0 = W_CacheLumpName(g, "PLAYPAL", PU_CACHE as ::core::ffi::c_int) as *mut byte; I_SetPalette(g, __a0); };
+            { let __a0 = W_LumpVecName(g, "PLAYPAL"); I_SetPaletteBytes(g, &__a0); };
             return true_0 as boolean;
         }
     }
