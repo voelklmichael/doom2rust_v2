@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 #[allow(unused_imports)]
 use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
 use crate::types::*;
@@ -32,7 +33,7 @@ use crate::src::w_main::{W_ParseCommandLine};
 use crate::src::w_wad::{W_AddFile, W_LumpVecName, W_CheckCorrectIWAD, W_CheckNumForName, W_GenerateHashTable};
 use crate::src::wi_stuff::{WI_Drawer};
 use crate::src::game::{GameState};
-pub unsafe fn D_ProcessEvents(g: &mut GameState) {
+pub fn D_ProcessEvents(g: &mut GameState) {
     if g.d_main.storedemo != 0 {
         return;
     }
@@ -43,7 +44,7 @@ pub unsafe fn D_ProcessEvents(g: &mut GameState) {
         G_Responder(g, &ev);
     }
 }
-pub unsafe fn D_Display(g: &mut GameState) {
+pub fn D_Display(g: &mut GameState) {
     let mut nowtime: ::core::ffi::c_int = 0;
     let mut tics: ::core::ffi::c_int = 0;
     let mut wipestart: ::core::ffi::c_int = 0;
@@ -201,7 +202,7 @@ pub fn D_BindVariables(g: &mut GameState) {
     g.m_controls.key_multi_msgplayer[2 as ::core::ffi::c_int as usize] = HUSTR_KEYBROWN;
     g.m_controls.key_multi_msgplayer[3 as ::core::ffi::c_int as usize] = HUSTR_KEYRED;
 }
-pub unsafe fn D_GrabMouseCallback(g: &mut GameState) -> boolean {
+pub fn D_GrabMouseCallback(g: &mut GameState) -> boolean {
     if g.dummy.drone != 0 {
         return false_0 as boolean;
     }
@@ -213,7 +214,7 @@ pub unsafe fn D_GrabMouseCallback(g: &mut GameState) -> boolean {
         && g.g_game.demoplayback == 0
         && g.d_main.advancedemo == 0) as ::core::ffi::c_int as boolean;
 }
-pub unsafe fn doomgeneric_Tick(g: &mut GameState) {
+pub fn doomgeneric_Tick(g: &mut GameState) {
     I_StartFrame();
     TryRunTics(g);
     S_UpdateSounds(g, g.g_game.players[g.g_game.consoleplayer as usize].mo);
@@ -221,7 +222,7 @@ pub unsafe fn doomgeneric_Tick(g: &mut GameState) {
         D_Display(g);
     }
 }
-pub unsafe fn D_DoomLoop(g: &mut GameState) {
+pub fn D_DoomLoop(g: &mut GameState) {
     if g.d_main.bfgedition != 0
         && (g.g_game.demorecording != 0
             || g.g_game.gameaction as ::core::ffi::c_uint
@@ -238,7 +239,7 @@ pub unsafe fn D_DoomLoop(g: &mut GameState) {
     I_SetWindowTitle(g.doomstat.gamedescription);
     I_GraphicsCheckCommandLine();
     I_SetGrabMouseCallback(Some(
-        D_GrabMouseCallback as unsafe fn(&mut GameState) -> boolean,
+        D_GrabMouseCallback as fn(&mut GameState) -> boolean,
     ));
     I_InitGraphics(g);
     I_EnableLoadingDisk();
@@ -527,7 +528,7 @@ pub fn PrintGameVersion(g: &mut GameState) {
         }
     }
 }
-unsafe fn exit_check_demo_status(g: &mut GameState) {
+fn exit_check_demo_status(g: &mut GameState) {
     G_CheckDemoStatus(g);
 }
 fn D_Endoom(g: &mut GameState) {
@@ -542,7 +543,7 @@ fn D_Endoom(g: &mut GameState) {
     I_Endoom(&endoom);
     ::std::process::exit(0);
 }
-pub unsafe fn D_DoomMain(g: &mut GameState) {
+pub fn D_DoomMain(g: &mut GameState) {
     let mut p: ::core::ffi::c_int = 0;
     let mut demolumpname = String::new();
     I_AtExit(g, 

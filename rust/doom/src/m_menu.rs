@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 #[allow(unused_imports)]
 use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
@@ -757,7 +758,7 @@ pub fn M_FinishReadThis(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     choice = 0 as ::core::ffi::c_int;
     M_SetupNextMenu(g, MENU_MAIN);
 }
-pub unsafe fn M_QuitResponse(g: &mut GameState, mut key: ::core::ffi::c_int) {
+pub fn M_QuitResponse(g: &mut GameState, mut key: ::core::ffi::c_int) {
     if key != g.m_controls.key_menu_confirm {
         return;
     }
@@ -867,7 +868,7 @@ pub fn M_DrawThermo(g: &mut GameState,
 }
 pub fn M_StartMessage(g: &mut GameState, 
     string: &str,
-    routine: Option<unsafe fn(&mut GameState, ::core::ffi::c_int)>,
+    routine: Option<fn(&mut GameState, ::core::ffi::c_int)>,
     input: boolean,
 ) {
     g.m_menu.messageLastMenuActive = g.m_menu.menuactive as ::core::ffi::c_int;
@@ -921,7 +922,7 @@ fn IsNullKey(mut key: ::core::ffi::c_int) -> boolean {
     return (key == KEY_PAUSE || key == KEY_CAPSLOCK || key == KEY_SCRLCK || key == KEY_NUMLOCK)
         as ::core::ffi::c_int as boolean;
 }
-pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
+pub fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     let mut ch: ::core::ffi::c_int = 0;
     let mut key: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
@@ -1305,7 +1306,7 @@ pub fn M_StartControlPanel(g: &mut GameState) {
     g.m_menu.currentMenu = MENU_MAIN;
     g.m_menu.itemOn = g.m_menu.menus[g.m_menu.currentMenu].lastOn;
 }
-pub unsafe fn M_Drawer(g: &mut GameState) {
+pub fn M_Drawer(g: &mut GameState) {
     let mut x: ::core::ffi::c_short;
     let mut y: ::core::ffi::c_short;
     let mut i: ::core::ffi::c_uint = 0;
@@ -1416,7 +1417,7 @@ pub struct MMenuState {
     pub messy: ::core::ffi::c_int,
     pub messageLastMenuActive: ::core::ffi::c_int,
     pub messageNeedsInput: boolean,
-    pub messageRoutine: Option<unsafe fn(&mut GameState, ::core::ffi::c_int) -> ()>,
+    pub messageRoutine: Option<fn(&mut GameState, ::core::ffi::c_int) -> ()>,
     pub gammamsg: [&'static str; 5],
     pub saveStringEnter: ::core::ffi::c_int,
     pub saveSlot: ::core::ffi::c_int,

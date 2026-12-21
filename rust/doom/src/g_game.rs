@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::{VertexRef, SideRef, SubsectorRef};
 use crate::types::MobjRef;
 use crate::types::*;
@@ -538,7 +539,7 @@ pub fn G_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     }
     return false_0 as boolean;
 }
-pub unsafe fn G_Ticker(g: &mut GameState) {
+pub fn G_Ticker(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut buf: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
@@ -1265,7 +1266,7 @@ pub fn G_InitNew(g: &mut GameState,
     g.r_sky.skytexture = R_TextureNumForName(g, skytexturename);
     G_DoLoadLevel(g);
 }
-pub unsafe fn G_ReadDemoTiccmd(g: &mut GameState, pnum: usize) {
+pub fn G_ReadDemoTiccmd(g: &mut GameState, pnum: usize) {
     let mut cmd = g.g_game.players[pnum].cmd;
     let cmd = &mut cmd;
     if g.g_game.demobuffer[g.g_game.demo_p] as ::core::ffi::c_int == DEMOMARKER {
@@ -1297,7 +1298,7 @@ fn IncreaseDemoBuffer(g: &mut GameState) {
     g.g_game.demobuffer.resize(new_length, 0);
     g.g_game.demoend = new_length;
 }
-pub unsafe fn G_WriteDemoTiccmd(g: &mut GameState, pnum: usize) {
+pub fn G_WriteDemoTiccmd(g: &mut GameState, pnum: usize) {
     let cmd = g.g_game.players[pnum].cmd;
     let demo_start: usize;
     if g.g_game.gamekeydown[g.m_controls.key_demo_quit as usize] != 0 {
@@ -1484,7 +1485,7 @@ pub fn G_TimeDemo(g: &mut GameState, name: &str) {
     g.g_game.defdemoname = name.to_string();
     g.g_game.gameaction = ga_playdemo;
 }
-pub unsafe fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
+pub fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
     let mut endtime: ::core::ffi::c_int = 0;
     if g.g_game.timingdemo != 0 {
         let mut fps: ::core::ffi::c_float = 0.;

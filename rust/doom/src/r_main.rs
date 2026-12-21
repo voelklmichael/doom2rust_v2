@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::SegRef;
 use crate::types::{VertexRef, LineRef, SideRef, SubsectorRef, SectorRef};
 use crate::src::p_setup::PSetupState;
@@ -481,7 +482,7 @@ pub fn R_SetupFrame(g: &mut GameState, player_num: usize) {
     g.r_main.framecount += 1;
     g.r_main.validcount += 1;
 }
-pub unsafe fn R_RenderPlayerView(g: &mut GameState, player: usize) {
+pub fn R_RenderPlayerView(g: &mut GameState, player: usize) {
     R_SetupFrame(g, player);
     R_ClearClipSegs(g);
     R_ClearDrawSegs(g);

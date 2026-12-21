@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 use crate::src::d_loop::{D_GetMakeTic};
 use crate::src::d_main::{doomgeneric_Tick};
@@ -160,7 +161,7 @@ fn dump_screen(g: &mut GameState, path: &::std::path::Path) {
         ::std::process::exit(1);
     }
 }
-unsafe fn main_0(g: &mut GameState, args: Vec<String>) -> ::core::ffi::c_int {
+fn main_0(g: &mut GameState, args: Vec<String>) -> ::core::ffi::c_int {
     let max_tics: ::core::ffi::c_int = match ::std::env::var("DG_TICS") {
         Ok(v) => crate::src::cstr::atoi_str(&v),
         Err(_) => 350 as ::core::ffi::c_int,
@@ -199,7 +200,7 @@ unsafe fn main_0(g: &mut GameState, args: Vec<String>) -> ::core::ffi::c_int {
 pub fn main() {
     let args: Vec<String> = ::std::env::args().collect();
     let state = GameState::new_leaked();
-    ::std::process::exit(unsafe { main_0(state, args) } as i32)
+    ::std::process::exit(main_0(state, args) as i32)
 }
 
 pub struct DoomgenericHeadlessState {

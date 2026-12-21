@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::src::game::{GameState};
 pub type size_t = usize;
 pub type __uint8_t = u8;
@@ -1674,13 +1675,13 @@ pub struct net_gamesettings_t {
     pub player_classes: [::core::ffi::c_int; 8],
 }
 pub type netgame_startup_callback_t =
-    Option<unsafe fn(&mut GameState, ::core::ffi::c_int, ::core::ffi::c_int) -> boolean>;
+    Option<fn(&mut GameState, ::core::ffi::c_int, ::core::ffi::c_int) -> boolean>;
 #[derive(Copy, Clone)]
 pub struct loop_interface_t {
-    pub ProcessEvents: unsafe fn(&mut GameState) -> (),
-    pub BuildTiccmd: unsafe fn(&mut GameState, &mut ticcmd_t, ::core::ffi::c_int) -> (),
-    pub RunTic: unsafe fn(&mut GameState, &ticcmd_set_t) -> (),
-    pub RunMenu: unsafe fn(&mut GameState) -> (),
+    pub ProcessEvents: fn(&mut GameState) -> (),
+    pub BuildTiccmd: fn(&mut GameState, &mut ticcmd_t, ::core::ffi::c_int) -> (),
+    pub RunTic: fn(&mut GameState, &ticcmd_set_t) -> (),
+    pub RunMenu: fn(&mut GameState) -> (),
 }
 #[derive(Copy, Clone)]
 #[repr(C)]
@@ -1688,7 +1689,7 @@ pub struct ticcmd_set_t {
     pub cmds: [ticcmd_t; 8],
     pub ingame: [boolean; 8],
 }
-pub type atexit_func_t = unsafe fn(&mut GameState);
+pub type atexit_func_t = fn(&mut GameState);
 pub const NET_MAXPLAYERS: ::core::ffi::c_int = 8 as ::core::ffi::c_int;
 pub const BACKUPTICS: ::core::ffi::c_int = 128 as ::core::ffi::c_int;
 pub const TICRATE: ::core::ffi::c_int = 35 as ::core::ffi::c_int;
@@ -1753,7 +1754,7 @@ pub const mus_e1m1: C2RustUnnamed_NUMMUSIC = 1;
 pub const mus_None: C2RustUnnamed_NUMMUSIC = 0;
 pub type C2RustUnnamed_wipe_NUMWIPES = ::core::ffi::c_uint;
 pub const wipe_Melt: C2RustUnnamed_wipe_NUMWIPES = 1;
-pub type grabmouse_callback_t = Option<unsafe fn(&mut GameState) -> boolean>;
+pub type grabmouse_callback_t = Option<fn(&mut GameState) -> boolean>;
 pub const NULL_0: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
 pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
 pub const D_DEVSTR: &str = "Development mode ON.\n";
@@ -2235,9 +2236,9 @@ pub const QUEUESIZE: ::core::ffi::c_int = 128 as ::core::ffi::c_int;
 pub struct screen_mode_t {
     pub width: ::core::ffi::c_int,
     pub height: ::core::ffi::c_int,
-    pub InitMode: Option<unsafe fn(&mut GameState, *mut byte) -> ()>,
+    pub InitMode: Option<fn(&mut GameState, *mut byte) -> ()>,
     pub DrawScreen: Option<
-        unsafe fn(&mut GameState, 
+        fn(&mut GameState, 
             ::core::ffi::c_int,
             ::core::ffi::c_int,
             ::core::ffi::c_int,
@@ -2326,7 +2327,7 @@ pub type int64_t = __int64_t;
 pub struct menuitem_t {
     pub status: ::core::ffi::c_short,
     pub name: [u8; 10],
-    pub routine: Option<unsafe fn(&mut GameState, ::core::ffi::c_int) -> ()>,
+    pub routine: Option<fn(&mut GameState, ::core::ffi::c_int) -> ()>,
     pub alphaKey: ::core::ffi::c_char,
 }
 pub type menu_t = menu_s;
@@ -2336,7 +2337,7 @@ pub struct menu_s {
     /// index into `MMenuState::menus` (`MENU_*`)
     pub prevMenu: Option<usize>,
     pub items: Vec<menuitem_t>,
-    pub routine: Option<unsafe fn(&mut GameState) -> ()>,
+    pub routine: Option<fn(&mut GameState) -> ()>,
     pub x: ::core::ffi::c_short,
     pub y: ::core::ffi::c_short,
     pub lastOn: ::core::ffi::c_short,
@@ -2878,7 +2879,7 @@ pub const MAXLIGHTZ: ::core::ffi::c_int = 128 as ::core::ffi::c_int;
 pub const LIGHTZSHIFT: ::core::ffi::c_int = 20 as ::core::ffi::c_int;
 pub const NUMCOLORMAPS: ::core::ffi::c_int = 32 as ::core::ffi::c_int;
 pub type planefunction_t =
-    Option<unsafe extern "C" fn(&mut GameState, ::core::ffi::c_int, ::core::ffi::c_int) -> ()>;
+    Option<fn(&mut GameState, ::core::ffi::c_int, ::core::ffi::c_int) -> ()>;
 pub const MAXDRAWSEGS: ::core::ffi::c_int = 256 as ::core::ffi::c_int;
 pub const LIGHTSEGSHIFT: ::core::ffi::c_int = 4 as ::core::ffi::c_int;
 pub const ANGLETOSKYSHIFT: ::core::ffi::c_int = 22 as ::core::ffi::c_int;
@@ -2953,7 +2954,7 @@ pub const FirstPersonState: st_stateenum_t = 1;
 pub const AutomapState: st_stateenum_t = 0;
 pub type st_chatstateenum_t = ::core::ffi::c_uint;
 pub const StartChatState: st_chatstateenum_t = 0;
-pub type load_callback_t = Option<unsafe fn(&mut GameState, &str, *mut *mut patch_t) -> ()>;
+pub type load_callback_t = Option<fn(&mut GameState, &str, *mut *mut patch_t) -> ()>;
 pub const DEH_DEFAULT_GOD_MODE_HEALTH: ::core::ffi::c_int = 100 as ::core::ffi::c_int;
 pub const DEH_DEFAULT_IDFA_ARMOR: ::core::ffi::c_int = 200 as ::core::ffi::c_int;
 pub const DEH_DEFAULT_IDFA_ARMOR_CLASS: ::core::ffi::c_int = 2 as ::core::ffi::c_int;
@@ -3040,7 +3041,7 @@ pub const ST_MAXAMMO3Y: ::core::ffi::c_int = 185 as ::core::ffi::c_int;
 pub const MAX_CAPTURES: ::core::ffi::c_int = 32 as ::core::ffi::c_int;
 pub const SLOPERANGE: ::core::ffi::c_int = 2048 as ::core::ffi::c_int;
 pub type vpatchclipfunc_t =
-    Option<unsafe extern "C" fn(&mut GameState, *mut patch_t, ::core::ffi::c_int, ::core::ffi::c_int) -> boolean>;
+    Option<fn(&mut GameState, *mut patch_t, ::core::ffi::c_int, ::core::ffi::c_int) -> boolean>;
 #[derive(Copy, Clone)]
 #[repr(C, packed)]
 pub struct pcx_t {

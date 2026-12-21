@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 use crate::src::d_loop::{D_InitNetGame, D_RegisterLoopCallbacks, D_StartNetGame};
 use crate::src::d_main::{D_DoAdvanceDemo, D_ProcessEvents};
@@ -8,7 +9,7 @@ use crate::src::m_menu::{M_Ticker};
 use crate::src::w_checksum::{W_Checksum};
 use crate::src::w_wad::{W_CheckNumForName};
 use crate::src::game::{GameState};
-unsafe fn PlayerQuitGame(g: &mut GameState, player_num: usize) {
+fn PlayerQuitGame(g: &mut GameState, player_num: usize) {
     let exitmsg = ::std::format!("Player {} left the game", ((b'1' as ::core::ffi::c_uint).wrapping_add(player_num as ::core::ffi::c_uint) as u8) as char);
     g.g_game.playeringame[player_num] = false_0 as boolean;
     g.g_game.players[g.g_game.consoleplayer as usize].message = Some(crate::src::cstr::intern(&exitmsg));
@@ -16,7 +17,7 @@ unsafe fn PlayerQuitGame(g: &mut GameState, player_num: usize) {
         G_CheckDemoStatus(g);
     }
 }
-unsafe fn RunTic(g: &mut GameState, set: &ticcmd_set_t) {
+fn RunTic(g: &mut GameState, set: &ticcmd_set_t) {
     for i in 0..MAXPLAYERS as usize {
         if g.g_game.demoplayback == 0 && g.g_game.playeringame[i] != 0 && set.ingame[i] == 0 {
             PlayerQuitGame(g, i);
@@ -157,7 +158,7 @@ impl DNetState {
     pub const fn new() -> Self {
         Self {
             netcmds: [ticcmd_t::zeroed(); MAXPLAYERS as usize],
-            doom_loop_interface: unsafe {
+            doom_loop_interface: {
     loop_interface_t {
         ProcessEvents: D_ProcessEvents,
         BuildTiccmd: G_BuildTiccmd,
