@@ -11,3 +11,9 @@ Cargo workspace:
 
 Build/run: `cd rust && cargo build --release && ./target/release/doomgeneric_headless -iwad Doom1.WAD`
 (stable Rust).
+- `audio/` (`doom-audio`): `no_std` sound backend for the engine's `SoundCmd`s: sfx mixer plus a MUS player
+  driving an OPL2 emulator (`oplon`) with the WAD's `GENMIDI` bank. `examples/mus2wav.rs` renders a lump to a WAV.
+- `sdl/` (`doom-sdl`): playable front end (SDL2 window, keyboard, audio). Needs libsdl2-dev.
+
+Play: `cd rust && cargo run --release -p doom-sdl -- -iwad Doom1.WAD`
+Keys: arrows move/turn, Ctrl fire, Space use, Shift run, Alt (or `,` `.`) strafe, Esc menu. No mouse yet.

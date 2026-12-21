@@ -1,0 +1,9 @@
+[package]
+name = "doom-audio"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[dependencies]
+doom-engine = { path = "../engine" }
+oplon = "1"

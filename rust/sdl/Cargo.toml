@@ -1,0 +1,14 @@
+[package]
+name = "doom-sdl"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[[bin]]
+name = "doom"
+path = "src/main.rs"
+
+[dependencies]
+doom-engine = { path = "../engine" }
+doom-audio = { path = "../audio" }
+sdl2 = { version = "0.37", features = ["unsafe_textures"] }
