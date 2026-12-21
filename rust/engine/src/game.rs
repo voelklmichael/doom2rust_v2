@@ -27,8 +27,6 @@ use crate::i_system::ISystemState;
 use crate::i_timer::ITimerState;
 use crate::i_video::IVideoState;
 use crate::info::InfoState;
-use crate::m_argv::MArgvState;
-use crate::m_config::MConfigState;
 use crate::m_controls::MControlsState;
 use crate::m_menu::MMenuState;
 use crate::m_random::MRandomState;
@@ -60,7 +58,6 @@ use crate::s_sound::SSoundState;
 use crate::sounds::SoundsState;
 use crate::st_lib::StLibState;
 use crate::st_stuff::StStuffState;
-use crate::statdump::StatdumpState;
 use crate::tables::TablesState;
 use crate::v_video::VVideoState;
 use crate::w_checksum::WChecksumState;
@@ -90,7 +87,6 @@ pub struct GameState {
     pub i_input: IInputState,
     pub i_sound: ISoundState,
     pub p_sight: PSightState,
-    pub statdump: StatdumpState,
     pub wi_stuff: WiStuffState,
     pub d_items: DItemsState,
     pub d_iwad: DIwadState,
@@ -99,7 +95,6 @@ pub struct GameState {
     pub r_plane: RPlaneState,
     pub r_segs: RSegsState,
     pub i_timer: ITimerState,
-    pub m_config: MConfigState,
     pub p_maputl: PMaputlState,
     pub p_plats: PPlatsState,
     pub p_switch: PSwitchState,
@@ -124,7 +119,7 @@ pub struct GameState {
     pub v_video: VVideoState,
     pub p_mobj: PMobjState,
     pub tables: TablesState,
-    pub m_argv: MArgvState,
+    pub config: crate::config::Config,
     pub p_tick: PTickState,
     pub doomstat: DoomstatState,
     pub r_main: RMainState,
@@ -171,7 +166,6 @@ impl GameState {
             i_input: IInputState::new(),
             i_sound: ISoundState::new(),
             p_sight: PSightState::new(),
-            statdump: StatdumpState::new(),
             wi_stuff: WiStuffState::new(),
             d_items: DItemsState::new(),
             d_iwad: DIwadState::new(),
@@ -180,7 +174,6 @@ impl GameState {
             r_plane: RPlaneState::new(),
             r_segs: RSegsState::new(),
             i_timer: ITimerState::new(),
-            m_config: MConfigState::new(),
             p_maputl: PMaputlState::new(),
             p_plats: PPlatsState::new(),
             p_switch: PSwitchState::new(),
@@ -205,7 +198,7 @@ impl GameState {
             v_video: VVideoState::new(),
             p_mobj: PMobjState::new(),
             tables: TablesState::new(),
-            m_argv: MArgvState::new(),
+            config: crate::config::Config::new(crate::config::WadFile::default()),
             p_tick: PTickState::new(),
             doomstat: DoomstatState::new(),
             r_main: RMainState::new(),

@@ -168,15 +168,17 @@ impl Game {
             clock: now_ms,
             ..Default::default()
         }));
-        shared.borrow_mut().files.insert("doom.wad".into(), wad);
         let audio = Rc::new(RefCell::new(Audio::new(sample_rate)));
         let host = WebHost {
             shared: shared.clone(),
             audio: audio.clone(),
             line: String::new(),
         };
-        let args = ["doom", "-iwad", "doom.wad"].map(String::from).to_vec();
-        let engine = Engine::new(Box::new(host), args);
+        let config = doom_engine::Config::new(doom_engine::WadFile {
+            name: "doom.wad".into(),
+            data: wad,
+        });
+        let engine = Engine::new(Box::new(host), config);
         Game {
             engine,
             shared,

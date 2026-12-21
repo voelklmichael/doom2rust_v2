@@ -1,7 +1,7 @@
 //! Game startup, command line / WAD setup and the main display/loop driver (C: d_main.c).
 use crate::am_map::AM_Drawer;
 use crate::d_event::D_PopEvent;
-use crate::d_iwad::{D_FindIWAD, D_SaveGameIWADName};
+use crate::d_iwad::D_IdentifyIWADByName;
 use crate::d_loop::{D_StartGameLoop, NetUpdate, TryRunTics};
 use crate::d_net::{D_CheckNetGame, D_ConnectNetGame};
 use crate::f_finale::F_Drawer;
@@ -21,10 +21,6 @@ use crate::i_video::{
     I_GraphicsCheckCommandLine, I_InitGraphics, I_SetGrabMouseCallback, I_SetPaletteBytes,
     I_SetWindowTitle, I_StartFrame, I_UpdateNoBlit,
 };
-use crate::m_argv::{M_CheckParm, M_CheckParmWithArgs};
-use crate::m_config::{
-    M_GetSaveGameDir, M_LoadDefaults, M_SaveDefaults, M_SetConfigDir, M_SetConfigFilenames,
-};
 use crate::m_menu::{M_Drawer, M_Init, M_Responder};
 #[allow(unused_imports)]
 use crate::prelude::*;
@@ -38,11 +34,9 @@ use crate::r_draw::{R_DrawViewBorder, R_FillBackScreen};
 use crate::r_main::{R_ExecuteSetViewSize, R_Init, R_RenderPlayerView};
 use crate::s_sound::{S_Init, S_StartMusic, S_UpdateSounds};
 use crate::st_stuff::{ST_Drawer, ST_Init};
-use crate::statdump::StatDump;
 use crate::v_video::{
     V_DrawMouseSpeedBox, V_DrawPatch, V_DrawPatchDirect, V_Init, V_RestoreBuffer,
 };
-use crate::w_main::W_ParseCommandLine;
 use crate::w_wad::{
     W_AddFile, W_CheckCorrectIWAD, W_CheckNumForName, W_GenerateHashTable, W_LumpVecName,
 };
@@ -328,24 +322,6 @@ pub fn D_StartTitle(g: &mut GameState) {
     g.d_main.demosequence = -1;
     D_AdvanceDemo(g);
 }
-fn SetMissionForPackName(g: &mut GameState, pack_name: &str) {
-    const PACKS: [(&str, GameMission_t); 3] =
-        [("doom2", doom2), ("tnt", pack_tnt), ("plutonia", pack_plut)];
-    for (name, mission) in PACKS {
-        if pack_name.eq_ignore_ascii_case(name) {
-            g.doomstat.gamemission = mission;
-            return;
-        }
-    }
-    host_println!(g, "Valid mission packs are:");
-    for (name, _) in PACKS {
-        host_println!(g, "\t{}", name);
-    }
-    I_Error(
-        g,
-        &::alloc::format!("Unknown mission pack name: {}", pack_name),
-    );
-}
 pub fn D_IdentifyVersion(g: &mut GameState) {
     if g.doomstat.gamemission == none {
         let mut i: u32;
@@ -382,12 +358,8 @@ pub fn D_IdentifyVersion(g: &mut GameState) {
         }
     } else {
         g.doomstat.gamemode = commercial;
-        let p: i32 = M_CheckParmWithArgs(g, "-pack", 1);
-        if p > 0 {
-            {
-                let __a0 = &g.m_argv.args[(p + 1) as usize].clone();
-                SetMissionForPackName(g, __a0);
-            };
+        if let Some(pack) = g.config.pack {
+            g.doomstat.gamemission = pack;
         }
     };
 }
@@ -427,9 +399,9 @@ pub fn D_SetGameDescription(g: &mut GameState) {
         g.doomstat.gamedescription = "DOOM 2: TNT - Evilution";
     }
 }
-fn D_AddFile(g: &mut GameState, filename: &str) -> bool {
-    host_println!(g, " adding {}", filename);
-    W_AddFile(g, filename)
+fn add_file(g: &mut GameState, wad: crate::config::WadFile) {
+    host_println!(g, " adding {}", wad.name);
+    W_AddFile(g, &wad.name, &wad.data);
 }
 static GAME_VERSIONS: [(&str, &str, GameVersion_t); 10] = [
     ("Doom 1.666", "1.666", exe_doom_1_666),
@@ -444,19 +416,8 @@ static GAME_VERSIONS: [(&str, &str, GameVersion_t); 10] = [
     ("", "", exe_doom_1_2),
 ];
 fn InitGameVersion(g: &mut GameState) {
-    let p = M_CheckParmWithArgs(g, "-gameversion", 1);
-    if p != 0 {
-        let arg = g.m_argv.args[(p + 1) as usize].clone();
-        match GAME_VERSIONS.iter().take(9).find(|v| arg == v.1) {
-            Some(v) => g.doomstat.gameversion = v.2,
-            None => {
-                host_println!(g, "Supported game versions:");
-                for (description, cmdline, _) in GAME_VERSIONS.iter().take(9) {
-                    host_println!(g, "\t{} ({})", cmdline, description);
-                }
-                I_Error(g, &::alloc::format!("Unknown game version '{}'", arg));
-            }
-        }
+    if let Some(version) = g.config.gameversion {
+        g.doomstat.gameversion = version;
     } else if g.doomstat.gamemission == pack_chex {
         g.doomstat.gameversion = exe_chex;
     } else if g.doomstat.gamemission == pack_hacx {
@@ -501,7 +462,7 @@ fn D_Endoom(g: &mut GameState) {
     if g.d_main.show_endoom == 0
         || !g.d_main.main_loop_started
         || g.i_video.screensaver_mode
-        || M_CheckParm(g, "-testcontrols") > 0
+        || g.config.testcontrols
     {
         return;
     }
@@ -509,34 +470,105 @@ fn D_Endoom(g: &mut GameState) {
     I_Endoom(&endoom);
     g.host.quit()
 }
+/// Loads the IWAD and the extra WADs from `g.config` and works out the game mode and version.
+fn load_wads(g: &mut GameState) {
+    g.doomstat.gamemission = D_IdentifyIWADByName(&g.config.iwad.name);
+    g.d_main.iwadfile = g.config.iwad.name.clone();
+    g.doomstat.modifiedgame = false;
+    host_println!(g, "W_Init: Init WADfiles.");
+    add_file(g, g.config.iwad.clone());
+    W_CheckCorrectIWAD(g, doom);
+    D_IdentifyVersion(g);
+    InitGameVersion(g);
+    if W_CheckNumForName(g, "dmenupic") >= 0 {
+        host_println!(g, "BFG Edition: Using workarounds as needed.");
+        g.d_main.bfgedition = true;
+    }
+    g.doomstat.modifiedgame = !g.config.pwads.is_empty();
+    for wad in g.config.pwads.clone() {
+        add_file(g, wad);
+    }
+}
+/// Adds the demo file, if any, and returns the name of its lump.
+fn load_demo(g: &mut GameState) -> String {
+    let Some(demo) = g.config.demo.clone() else {
+        return String::new();
+    };
+    host_println!(g, "Playing demo {}.", demo.file.name);
+    add_file(g, demo.file);
+    let l = g.w_wad.lumps.last().expect("lump just added");
+    crate::cstr::name8(&l.name).chars().take(8).collect()
+}
+/// Checks that a modified game is allowed with this IWAD.
+fn check_modified_game(g: &mut GameState) {
+    let name: [&str; 23] = [
+        "e2m1", "e2m2", "e2m3", "e2m4", "e2m5", "e2m6", "e2m7", "e2m8", "e2m9", "e3m1", "e3m3",
+        "e3m3", "e3m4", "e3m5", "e3m6", "e3m7", "e3m8", "e3m9", "dphoof", "bfgga0", "heada1",
+        "cybra1", "spida1d1",
+    ];
+    if g.doomstat.gamemode == shareware {
+        I_Error(
+            g,
+            "\nYou cannot -file with the shareware version. Register!",
+        );
+    }
+    if g.doomstat.gamemode == registered {
+        for n in name {
+            if W_CheckNumForName(g, n) < 0 {
+                I_Error(g, "\nThis is not the registered version.");
+            }
+        }
+    }
+}
+/// Sets the level to start in from the configuration.
+fn apply_start_options(g: &mut GameState) {
+    g.d_main.startskill = sk_medium;
+    g.d_main.startepisode = 1;
+    g.d_main.startmap = 1;
+    g.d_main.autostart = false;
+    if let Some(skill) = g.config.skill {
+        g.d_main.startskill = skill;
+        g.d_main.autostart = true;
+    }
+    if let Some(episode) = g.config.episode {
+        g.d_main.startepisode = episode;
+        g.d_main.startmap = 1;
+        g.d_main.autostart = true;
+    }
+    g.g_game.timelimit = g.config.timelimit;
+    if let Some((first, second)) = g.config.warp {
+        if g.doomstat.gamemode == commercial {
+            g.d_main.startmap = first;
+        } else {
+            g.d_main.startepisode = first;
+            g.d_main.startmap = second;
+        }
+        g.d_main.autostart = true;
+    }
+    if g.config.testcontrols {
+        g.d_main.startepisode = 1;
+        g.d_main.startmap = 1;
+        g.d_main.autostart = true;
+        g.g_game.testcontrols = true;
+    }
+    g.d_main.startloadgame = g.config.loadgame.unwrap_or(-1);
+}
+/// Boots the game from `g.config`, then runs the first frame.
 pub fn D_DoomMain(g: &mut GameState) {
-    let mut p: i32;
-    let mut demolumpname = String::new();
     I_AtExit(g, D_Endoom, false);
     I_PrintBanner(g, PACKAGE_STRING);
     host_println!(g, "Z_Init: Init zone memory allocation daemon. ");
-    g.d_main.nomonsters = (M_CheckParm(g, "-nomonsters")) != 0;
-    g.d_main.respawnparm = (M_CheckParm(g, "-respawn")) != 0;
-    g.d_main.fastparm = (M_CheckParm(g, "-fast")) != 0;
-    g.d_main.devparm = (M_CheckParm(g, "-devparm")) != 0;
+    g.d_main.nomonsters = g.config.nomonsters;
+    g.d_main.respawnparm = g.config.respawn;
+    g.d_main.fastparm = g.config.fast;
+    g.d_main.devparm = g.config.devparm;
     I_DisplayFPSDots(g.d_main.devparm);
-    if M_CheckParm(g, "-deathmatch") != 0 {
-        g.g_game.deathmatch = 1;
-    }
-    if M_CheckParm(g, "-altdeath") != 0 {
-        g.g_game.deathmatch = 2;
-    }
+    g.g_game.deathmatch = g.config.deathmatch;
     if g.d_main.devparm {
         host_print!(g, "{}", D_DEVSTR);
     }
-    M_SetConfigDir(g, None);
-    p = M_CheckParm(g, "-turbo");
-    if p != 0 {
-        let mut scale: i32 = 200;
-        if p < g.m_argv.myargc - 1 {
-            scale = crate::cstr::atoi_str(&g.m_argv.args[(p + 1) as usize]);
-        }
-        scale = scale.clamp(10, 400);
+    if let Some(scale) = g.config.turbo {
+        let scale = scale.clamp(10, 400);
         host_println!(g, "turbo scale: {}%", scale);
         g.g_game.forwardmove[0_usize] = g.g_game.forwardmove[0_usize] * scale / 100;
         g.g_game.forwardmove[1_usize] = g.g_game.forwardmove[1_usize] * scale / 100;
@@ -545,83 +577,17 @@ pub fn D_DoomMain(g: &mut GameState) {
     }
     host_println!(g, "V_Init: allocate screens.");
     V_Init();
-    host_println!(g, "M_LoadDefaults: Load system defaults.");
-    M_SetConfigFilenames(g, "default.cfg", "doomgenericdoom.cfg");
     D_BindVariables(g);
-    M_LoadDefaults(g);
-    I_AtExit(g, M_SaveDefaults, false);
-    let mut mission = g.doomstat.gamemission;
-    let iwad_mask = 1 << doom as i32
-        | 1 << doom2 as i32
-        | 1 << pack_tnt as i32
-        | 1 << pack_plut as i32
-        | 1 << pack_chex as i32
-        | 1 << pack_hacx as i32;
-    let found = D_FindIWAD(g, iwad_mask, &mut mission);
-    g.doomstat.gamemission = mission;
-    g.d_main.iwadfile = found.unwrap_or_default();
-    if g.d_main.iwadfile.is_empty() {
-        I_Error(g, "Game mode indeterminate. No IWAD file was found. Try\nspecifying one with the '-iwad' command line parameter.\n");
-    }
-    g.doomstat.modifiedgame = false;
-    host_println!(g, "W_Init: Init WADfiles.");
-    {
-        let iwad = g.d_main.iwadfile.clone();
-        D_AddFile(g, &iwad);
-    }
-    W_CheckCorrectIWAD(g, doom);
-    D_IdentifyVersion(g);
-    InitGameVersion(g);
-    if W_CheckNumForName(g, "dmenupic") >= 0 {
-        host_println!(g, "BFG Edition: Using workarounds as needed.");
-        g.d_main.bfgedition = true;
-    }
-    g.doomstat.modifiedgame = W_ParseCommandLine(g);
-    p = M_CheckParmWithArgs(g, "-playdemo", 1);
-    if p == 0 {
-        p = M_CheckParmWithArgs(g, "-timedemo", 1);
-    }
-    if p != 0 {
-        let arg = g.m_argv.args[(p + 1) as usize].clone();
-        let file = if arg.ends_with(".lmp") {
-            arg.clone()
-        } else {
-            ::alloc::format!("{}.lmp", arg)
-        };
-        if D_AddFile(g, &file) {
-            let l = g.w_wad.lumps.last().expect("lump just added");
-            demolumpname = crate::cstr::name8(&l.name).chars().take(8).collect();
-        } else {
-            demolumpname = arg.chars().take(8).collect();
-        }
-        host_println!(g, "Playing demo {}.", file);
-    }
     I_AtExit(g, exit_check_demo_status, true);
+    load_wads(g);
+    let demolumpname = load_demo(g);
     W_GenerateHashTable(g);
     D_SetGameDescription(g);
-    g.d_main.savegamedir = M_GetSaveGameDir(g, D_SaveGameIWADName(g.doomstat.gamemission));
+    g.d_main.savegamedir = String::from("./.savegame/");
+    g.host.create_dir("./.savegame/");
+    host_println!(g, "Using {} for savegames", g.d_main.savegamedir);
     if g.doomstat.modifiedgame {
-        let name: [&str; 23] = [
-            "e2m1", "e2m2", "e2m3", "e2m4", "e2m5", "e2m6", "e2m7", "e2m8", "e2m9", "e3m1", "e3m3",
-            "e3m3", "e3m4", "e3m5", "e3m6", "e3m7", "e3m8", "e3m9", "dphoof", "bfgga0", "heada1",
-            "cybra1", "spida1d1",
-        ];
-        let mut i: i32;
-        if g.doomstat.gamemode == shareware {
-            I_Error(
-                g,
-                "\nYou cannot -file with the shareware version. Register!",
-            );
-        }
-        if g.doomstat.gamemode == registered {
-            i = 0;
-            while i < 23 {
-                if W_CheckNumForName(g, name[i as usize]) < 0 {
-                    I_Error(g, "\nThis is not the registered version.");
-                }
-                i += 1;
-            }
-        }
+        check_modified_game(g);
     }
     if W_CheckNumForName(g, "SS_START") >= 0 || W_CheckNumForName(g, "FF_END") >= 0 {
         I_PrintDivider(g);
@@ -639,57 +605,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     I_InitSound(g, true);
     I_InitMusic(g);
     D_ConnectNetGame(g);
-    g.d_main.startskill = sk_medium;
-    g.d_main.startepisode = 1;
-    g.d_main.startmap = 1;
-    g.d_main.autostart = false;
-    p = M_CheckParmWithArgs(g, "-skill", 1);
-    if p != 0 {
-        g.d_main.startskill = skill_t::from_i32(g.m_argv.first_byte(p + 1) - '1' as i32);
-        g.d_main.autostart = true;
-    }
-    p = M_CheckParmWithArgs(g, "-episode", 1);
-    if p != 0 {
-        g.d_main.startepisode = g.m_argv.first_byte(p + 1) - '0' as i32;
-        g.d_main.startmap = 1;
-        g.d_main.autostart = true;
-    }
-    g.g_game.timelimit = 0;
-    p = M_CheckParmWithArgs(g, "-timer", 1);
-    if p != 0 {
-        g.g_game.timelimit = crate::cstr::atoi_str(&g.m_argv.args[(p + 1) as usize]);
-    }
-    p = M_CheckParm(g, "-avg");
-    if p != 0 {
-        g.g_game.timelimit = 20;
-    }
-    p = M_CheckParmWithArgs(g, "-warp", 1);
-    if p != 0 {
-        if g.doomstat.gamemode == commercial {
-            g.d_main.startmap = crate::cstr::atoi_str(&g.m_argv.args[(p + 1) as usize]);
-        } else {
-            g.d_main.startepisode = g.m_argv.first_byte(p + 1) - '0' as i32;
-            if (p + 2) < g.m_argv.myargc {
-                g.d_main.startmap = g.m_argv.first_byte(p + 2) - '0' as i32;
-            } else {
-                g.d_main.startmap = 1;
-            }
-        }
-        g.d_main.autostart = true;
-    }
-    p = M_CheckParm(g, "-testcontrols");
-    if p > 0 {
-        g.d_main.startepisode = 1;
-        g.d_main.startmap = 1;
-        g.d_main.autostart = true;
-        g.g_game.testcontrols = true;
-    }
-    p = M_CheckParmWithArgs(g, "-loadgame", 1);
-    if p != 0 {
-        g.d_main.startloadgame = crate::cstr::atoi_str(&g.m_argv.args[(p + 1) as usize]);
-    } else {
-        g.d_main.startloadgame = -1;
-    }
+    apply_start_options(g);
     host_println!(g, "M_Init: Init miscellaneous info.");
     M_Init(g);
     host_print!(g, "R_Init: Init DOOM refresh daemon - ");
@@ -712,28 +628,17 @@ pub fn D_DoomMain(g: &mut GameState) {
     if g.doomstat.gamemode == commercial && W_CheckNumForName(g, "map01") < 0 {
         g.d_main.storedemo = true;
     }
-    if M_CheckParmWithArgs(g, "-statdump", 1) != 0 {
-        I_AtExit(g, StatDump, true);
-        host_println!(g, "External statistics registered.");
-    }
-    p = M_CheckParmWithArgs(g, "-record", 1);
-    if p != 0 {
-        {
-            let __a0 = &g.m_argv.args[(p + 1) as usize].clone();
-            G_RecordDemo(g, __a0);
-        };
+    if let Some(name) = g.config.record.clone() {
+        G_RecordDemo(g, &name);
         g.d_main.autostart = true;
     }
-    p = M_CheckParmWithArgs(g, "-playdemo", 1);
-    if p != 0 {
-        g.g_game.singledemo = true;
-        G_DeferedPlayDemo(g, &demolumpname);
-        D_DoomLoop(g);
-        return;
-    }
-    p = M_CheckParmWithArgs(g, "-timedemo", 1);
-    if p != 0 {
-        G_TimeDemo(g, &demolumpname);
+    if let Some(demo) = g.config.demo.clone() {
+        if demo.timedemo {
+            G_TimeDemo(g, &demolumpname);
+        } else {
+            g.g_game.singledemo = true;
+            G_DeferedPlayDemo(g, &demolumpname);
+        }
         D_DoomLoop(g);
         return;
     }

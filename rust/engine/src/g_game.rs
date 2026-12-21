@@ -6,7 +6,6 @@ use crate::game::GameState;
 use crate::hu_stuff::{HU_Responder, HU_Ticker, HU_dequeueChatChar};
 use crate::i_system::{I_Error, I_Quit};
 use crate::i_timer::I_GetTime;
-use crate::m_argv::{M_CheckParm, M_CheckParmWithArgs};
 use crate::m_controls::KEY_WEAPONS;
 use crate::m_menu::M_StartControlPanel;
 use crate::m_misc::{M_TempFile, M_WriteFile};
@@ -28,7 +27,6 @@ use crate::r_draw::R_FillBackScreen;
 use crate::r_main::{R_ExecuteSetViewSize, R_PointInSubsector};
 use crate::s_sound::{S_PauseSound, S_ResumeSound, S_StartSound, SoundOrigin};
 use crate::st_stuff::{ST_Responder, ST_Ticker};
-use crate::statdump::StatCopy;
 use crate::types::MobjRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
@@ -915,7 +913,6 @@ pub fn G_DoCompleted(g: &mut GameState) {
     g.g_game.gamestate = GS_INTERMISSION;
     g.g_game.viewactive = false;
     g.am_map.automapactive = false;
-    StatCopy(g);
     WI_Start(g);
 }
 pub fn G_WorldDone(g: &mut GameState) {
@@ -1237,14 +1234,10 @@ pub fn G_WriteDemoTiccmd(g: &mut GameState, pnum: usize) {
     G_ReadDemoTiccmd(g, pnum);
 }
 pub fn G_RecordDemo(g: &mut GameState, name: &str) {
-    let mut maxsize: i32;
+    let maxsize: i32;
     g.g_game.usergame = false;
     g.g_game.demoname = ::alloc::format!("{}.lmp", name);
     maxsize = 0x20000_i32;
-    let i: i32 = M_CheckParmWithArgs(g, "-maxdemo", 1);
-    if i != 0 {
-        maxsize = crate::cstr::atoi_str(&g.m_argv.args[(i + 1) as usize]) * 1024;
-    }
     g.g_game.demobuffer = vec![0u8; maxsize as usize];
     g.g_game.demoend = maxsize as usize;
     g.g_game.demorecording = true;
@@ -1263,7 +1256,7 @@ pub fn G_VanillaVersionCode(g: &mut GameState) -> i32 {
 }
 pub fn G_BeginRecording(g: &mut GameState) {
     let mut i: i32;
-    g.g_game.longtics = M_CheckParm(g, "-longtics") != 0;
+    g.g_game.longtics = g.config.longtics;
     g.g_game.lowres_turn = !g.g_game.longtics;
     g.g_game.demo_p = 0;
     if g.g_game.longtics {
@@ -1384,10 +1377,7 @@ pub fn G_DoPlayDemo(g: &mut GameState) {
         g.g_game.playeringame[i as usize] = (g.g_game.demobuffer[fresh33]) != 0;
         i += 1;
     }
-    if g.g_game.playeringame[1_usize]
-        || M_CheckParm(g, "-solo-net") > 0
-        || M_CheckParm(g, "-netdemo") > 0
-    {
+    if g.g_game.playeringame[1_usize] {
         g.g_game.netgame = true;
         g.g_game.netdemo = true;
     }
@@ -1399,7 +1389,7 @@ pub fn G_DoPlayDemo(g: &mut GameState) {
     g.g_game.demoplayback = true;
 }
 pub fn G_TimeDemo(g: &mut GameState, name: &str) {
-    g.g_game.nodrawers = (M_CheckParm(g, "-nodraw")) != 0;
+    g.g_game.nodrawers = g.config.nodraw;
     g.g_game.timingdemo = true;
     g.d_loop.singletics = true;
     g.g_game.defdemoname = name.to_string();

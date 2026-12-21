@@ -10,10 +10,10 @@ pub struct Engine {
 }
 
 impl Engine {
-    /// Boots the game (`args` like the C command line, `args[0]` is the program name).
-    pub fn new(host: Box<dyn Host>, args: Vec<String>) -> Engine {
+    /// Boots the game with the given WAD data and options.
+    pub fn new(host: Box<dyn Host>, config: crate::config::Config) -> Engine {
         let g = GameState::new_leaked(host);
-        doomgeneric_Create(g, args);
+        doomgeneric_Create(g, config);
         Engine { g }
     }
     /// Runs one frame: input, game tics, drawing; calls `Host::present` when a frame is shown.

@@ -25,15 +25,7 @@ fn le_i32(b: &[u8], at: usize) -> i32 {
 }
 /// Adds a WAD (or a single lump file) to the lump store. Lump data is copied out of the file
 /// buffer into one `Vec<u8>` per lump (the whole store lives for the program's lifetime).
-/// Returns false if the file could not be opened.
-pub fn W_AddFile(g: &mut GameState, filename: &str) -> bool {
-    let file = match g.host.read_file(filename) {
-        Some(f) => f,
-        None => {
-            host_println!(g, " couldn't open {}", filename);
-            return false;
-        }
-    };
+pub fn W_AddFile(g: &mut GameState, filename: &str, file: &[u8]) {
     let file_no = g.w_wad.numfiles;
     g.w_wad.numfiles += 1;
     // (name, filepos, size)
@@ -86,7 +78,6 @@ pub fn W_AddFile(g: &mut GameState, filename: &str) -> bool {
     g.w_wad.numlumps = g.w_wad.lumps.len() as u32;
     g.w_wad.hash = None;
     g.w_wad.addr_index.clear();
-    true
 }
 /// strncasecmp(lump_name, name, 8) == 0 for a (possibly unterminated) 8 byte lump name.
 pub fn lumpname_matches(lump: &[i8; 8], name: &[u8]) -> bool {

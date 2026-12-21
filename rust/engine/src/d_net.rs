@@ -2,7 +2,6 @@
 use crate::d_loop::{D_InitNetGame, D_RegisterLoopCallbacks, D_StartNetGame};
 use crate::d_main::{D_DoAdvanceDemo, D_ProcessEvents};
 use crate::g_game::{G_BuildTiccmd, G_CheckDemoStatus, G_Ticker};
-use crate::m_argv::M_CheckParm;
 use crate::m_menu::M_Ticker;
 #[allow(unused_imports)]
 use crate::prelude::*;
@@ -71,23 +70,15 @@ fn SaveGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     settings.respawn_monsters = g.d_main.respawnparm as i32;
     settings.timelimit = g.g_game.timelimit;
     settings.lowres_turn =
-        (M_CheckParm(g, "-record") > 0 && M_CheckParm(g, "-longtics") == 0) as i32;
+        (g.config.record.is_some() && !g.config.longtics) as i32;
 }
 fn InitConnectData(g: &mut GameState, connect_data: &mut net_connect_data_t) {
     connect_data.max_players = MAXPLAYERS;
     connect_data.drone = false_0;
-    if M_CheckParm(g, "-left") > 0 {
-        g.r_main.viewangleoffset = ANG90;
-        connect_data.drone = true_0;
-    }
-    if M_CheckParm(g, "-right") > 0 {
-        g.r_main.viewangleoffset = ANG270 as i32;
-        connect_data.drone = true_0;
-    }
     connect_data.gamemode = g.doomstat.gamemode as i32;
     connect_data.gamemission = g.doomstat.gamemission as i32;
     connect_data.lowres_turn =
-        (M_CheckParm(g, "-record") > 0 && M_CheckParm(g, "-longtics") == 0) as i32;
+        (g.config.record.is_some() && !g.config.longtics) as i32;
     connect_data.wad_sha1sum = W_Checksum(g);
     connect_data.is_freedoom = (W_CheckNumForName(g, "FREEDOOM") >= 0) as i32;
 }
@@ -105,9 +96,6 @@ pub fn D_ConnectNetGame(g: &mut GameState) {
     };
     InitConnectData(g, &mut connect_data);
     g.g_game.netgame = D_InitNetGame(g, &mut connect_data);
-    if M_CheckParm(g, "-solo-net") > 0 {
-        g.g_game.netgame = true;
-    }
 }
 pub fn D_CheckNetGame(g: &mut GameState) {
     let mut settings: net_gamesettings_t = net_gamesettings_t {
@@ -156,15 +144,11 @@ pub fn D_CheckNetGame(g: &mut GameState) {
         settings.num_players
     );
     if g.g_game.timelimit > 0 && g.g_game.deathmatch != 0 {
-        if g.g_game.timelimit == 20 && M_CheckParm(g, "-avg") != 0 {
-            host_println!(g, "Austin Virtual Gaming: Levels will end after 20 minutes");
-        } else {
-            host_print!(g, "Levels will end after {} minute", g.g_game.timelimit);
-            if g.g_game.timelimit > 1 {
-                host_print!(g, "s");
-            }
-            host_println!(g, ".");
+        host_print!(g, "Levels will end after {} minute", g.g_game.timelimit);
+        if g.g_game.timelimit > 1 {
+            host_print!(g, "s");
         }
+        host_println!(g, ".");
     }
 }
 

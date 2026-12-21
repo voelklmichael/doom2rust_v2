@@ -1,13 +1,11 @@
 //! doomgeneric entry points: create/tick and the framebuffer (C: doomgeneric.c).
 use crate::d_main::D_DoomMain;
 use crate::game::GameState;
-use crate::m_argv::M_FindResponseFile;
 #[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::*;
-pub fn doomgeneric_Create(g: &mut GameState, args: Vec<String>) {
-    g.m_argv.set(args);
-    M_FindResponseFile(g);
+pub fn doomgeneric_Create(g: &mut GameState, config: crate::config::Config) {
+    g.config = config;
     g.doomgeneric.DG_ScreenBuffer =
         vec![0 as pixel_t; (DOOMGENERIC_RESX * DOOMGENERIC_RESY) as usize];
     D_DoomMain(g);

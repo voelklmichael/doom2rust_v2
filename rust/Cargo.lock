@@ -29,6 +29,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "doom-cli"
+version = "0.0.0"
+dependencies = [
+ "doom-engine",
+]
+
+[[package]]
 name = "doom-engine"
 version = "0.0.0"
 
@@ -36,6 +43,7 @@ version = "0.0.0"
 name = "doom-headless"
 version = "0.0.0"
 dependencies = [
+ "doom-cli",
  "doom-engine",
 ]
 
@@ -44,6 +52,7 @@ name = "doom-sdl"
 version = "0.0.0"
 dependencies = [
  "doom-audio",
+ "doom-cli",
  "doom-engine",
  "sdl2",
 ]

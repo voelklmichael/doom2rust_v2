@@ -2,7 +2,6 @@
 use crate::g_game::G_DeathMatchSpawnPlayer;
 use crate::game::GameState;
 use crate::i_system::I_MemoryValue;
-use crate::m_argv::M_CheckParm;
 use crate::m_bbox::{M_AddToBox, M_ClearBox};
 use crate::m_fixed::FixedDiv;
 use crate::p_mobj::P_SpawnMapThing;
@@ -371,11 +370,7 @@ fn PadRejectArray(g: &mut GameState, array: &mut [u8]) {
             len,
             16
         );
-        let padvalue: u32 = if M_CheckParm(g, "-reject_pad_with_ff") != 0 {
-            0xff
-        } else {
-            0xf00
-        };
+        let padvalue: u32 = 0xf00;
         for b in array[16..].iter_mut() {
             *b = padvalue as u8;
         }
