@@ -128,7 +128,7 @@ fn check_directory_has_iwad(dir: &str, iwadname: &str) -> Option<String> {
 }
 fn search_directory_for_iwad(dir: &str, mask: i32, mission: &mut GameMission_t) -> Option<String> {
     for w in IWADS.iter() {
-        if 1 << w.mission & mask != 0 {
+        if 1 << w.mission as i32 & mask != 0 {
             if let Some(f) = check_directory_has_iwad(dir, w.name) {
                 *mission = w.mission;
                 return Some(f);
@@ -140,7 +140,7 @@ fn search_directory_for_iwad(dir: &str, mask: i32, mission: &mut GameMission_t) 
 fn identify_iwad_by_name(name: &str, mask: i32) -> GameMission_t {
     let name = name.rsplit('/').next().unwrap_or(name);
     for w in IWADS.iter() {
-        if 1 << w.mission & mask != 0 && name.eq_ignore_ascii_case(w.name) {
+        if 1 << w.mission as i32 & mask != 0 && name.eq_ignore_ascii_case(w.name) {
             return w.mission;
         }
     }

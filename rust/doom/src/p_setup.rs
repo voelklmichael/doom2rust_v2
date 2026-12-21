@@ -183,7 +183,7 @@ pub fn P_LoadThings(g: &mut GameState, lump: i32) {
             options: rd16(&d, o + 8),
         };
         // Doom 1 (non-commercial): Doom 2 only monsters are not spawned, and loading stops there.
-        if g.doomstat.gamemode != commercial as i32 as u32
+        if g.doomstat.gamemode != commercial
             && matches!(
                 spawnthing.type_0,
                 64 | 88 | 89 | 69 | 67 | 71 | 65 | 66 | 68 | 84
@@ -406,7 +406,7 @@ pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32,
     S_Start(g);
     g.p_setup.prev_level_mem = ::core::mem::take(&mut g.p_setup.level_mem);
     P_InitThinkers(g);
-    let lumpname_s: String = if g.doomstat.gamemode == commercial as i32 as u32 {
+    let lumpname_s: String = if g.doomstat.gamemode == commercial {
         if map < 10 {
             ::std::format!("map0{}", map)
         } else {

@@ -267,7 +267,7 @@ pub fn R_FillBackScreen(g: &mut GameState) {
         g.r_draw.background_buffer =
             vec![0u8; (SCREENWIDTH * (SCREENHEIGHT - SBARHEIGHT)) as usize];
     }
-    let name = if g.doomstat.gamemode == commercial as i32 as u32 {
+    let name = if g.doomstat.gamemode == commercial {
         name2
     } else {
         name1

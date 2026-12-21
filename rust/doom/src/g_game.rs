@@ -34,27 +34,27 @@ use crate::v_video::V_ScreenShot;
 use crate::w_wad::{W_CheckNumForName, W_LumpVecName, W_ReleaseLumpName};
 use crate::wi_stuff::{WI_End, WI_Start, WI_Ticker};
 fn WeaponSelectable(g: &mut GameState, weapon: weapontype_t) -> bool {
-    if weapon == wp_supershotgun as i32 as u32
-        && (if g.doomstat.gamemission == pack_chex as i32 as u32 {
-            doom as i32 as u32
-        } else if g.doomstat.gamemission == pack_hacx as i32 as u32 {
-            doom2 as i32 as u32
+    if weapon == wp_supershotgun
+        && (if g.doomstat.gamemission == pack_chex {
+            doom
+        } else if g.doomstat.gamemission == pack_hacx {
+            doom2
         } else {
             g.doomstat.gamemission
-        }) == doom as i32 as u32
+        }) == doom
     {
         return false;
     }
-    if (weapon == wp_plasma as i32 as u32 || weapon == wp_bfg as i32 as u32)
-        && g.doomstat.gamemission == doom as i32 as u32
-        && g.doomstat.gamemode == shareware as i32 as u32
+    if (weapon == wp_plasma || weapon == wp_bfg)
+        && g.doomstat.gamemission == doom
+        && g.doomstat.gamemode == shareware
     {
         return false;
     }
     if !g.g_game.players[g.g_game.consoleplayer as usize].weaponowned[weapon as usize] {
         return false;
     }
-    if weapon == wp_fist as i32 as u32
+    if weapon == wp_fist
         && g.g_game.players[g.g_game.consoleplayer as usize].weaponowned
             [wp_chainsaw as i32 as usize]
         && g.g_game.players[g.g_game.consoleplayer as usize].powers[pw_strength as i32 as usize]
@@ -67,7 +67,7 @@ fn WeaponSelectable(g: &mut GameState, weapon: weapontype_t) -> bool {
 fn G_NextWeapon(g: &mut GameState, direction: i32) -> i32 {
     let mut i: i32;
     let weapon: weapontype_t = if g.g_game.players[g.g_game.consoleplayer as usize].pendingweapon
-        == wp_nochange as i32 as u32
+        == wp_nochange
     {
         g.g_game.players[g.g_game.consoleplayer as usize].readyweapon
     } else {
@@ -311,9 +311,9 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
 pub fn G_DoLoadLevel(g: &mut GameState) {
     let mut i: i32;
     g.r_sky.skyflatnum = R_FlatNumForName(g, "F_SKY1");
-    if g.doomstat.gamemode == commercial as i32 as u32
-        && (g.doomstat.gameversion == exe_final2 as i32 as u32
-            || g.doomstat.gameversion == exe_chex as i32 as u32)
+    if g.doomstat.gamemode == commercial
+        && (g.doomstat.gameversion == exe_final2
+            || g.doomstat.gameversion == exe_chex)
     {
         let skytexturename: &str = if g.g_game.gamemap < 12 {
             "SKY1"
@@ -795,7 +795,7 @@ pub fn G_ExitLevel(g: &mut GameState) {
 }
 pub fn G_SecretExitLevel(g: &mut GameState) {
     g.g_game.secretexit =
-        !(g.doomstat.gamemode == commercial as i32 as u32 && W_CheckNumForName(g, "map31") < 0);
+        !(g.doomstat.gamemode == commercial && W_CheckNumForName(g, "map31") < 0);
     g.g_game.gameaction = ga_completed;
 }
 pub fn G_DoCompleted(g: &mut GameState) {
@@ -811,8 +811,8 @@ pub fn G_DoCompleted(g: &mut GameState) {
     if g.am_map.automapactive {
         AM_Stop(g);
     }
-    if g.doomstat.gamemode != commercial as i32 as u32 {
-        if g.doomstat.gameversion == exe_chex as i32 as u32 {
+    if g.doomstat.gamemode != commercial {
+        if g.doomstat.gameversion == exe_chex {
             if g.g_game.gamemap == 5 {
                 g.g_game.gameaction = ga_victory;
                 return;
@@ -834,11 +834,11 @@ pub fn G_DoCompleted(g: &mut GameState) {
             }
         }
     }
-    if g.g_game.gamemap == 8 && g.doomstat.gamemode != commercial as i32 as u32 {
+    if g.g_game.gamemap == 8 && g.doomstat.gamemode != commercial {
         g.g_game.gameaction = ga_victory;
         return;
     }
-    if g.g_game.gamemap == 9 && g.doomstat.gamemode != commercial as i32 as u32 {
+    if g.g_game.gamemap == 9 && g.doomstat.gamemode != commercial {
         i = 0;
         while i < MAXPLAYERS {
             g.g_game.players[i as usize].didsecret = true;
@@ -848,7 +848,7 @@ pub fn G_DoCompleted(g: &mut GameState) {
     g.g_game.wminfo.didsecret = g.g_game.players[g.g_game.consoleplayer as usize].didsecret;
     g.g_game.wminfo.epsd = g.g_game.gameepisode - 1;
     g.g_game.wminfo.last = g.g_game.gamemap - 1;
-    if g.doomstat.gamemode == commercial as i32 as u32 {
+    if g.doomstat.gamemode == commercial {
         if g.g_game.secretexit {
             match g.g_game.gamemap {
                 15 => {
@@ -894,7 +894,7 @@ pub fn G_DoCompleted(g: &mut GameState) {
     g.g_game.wminfo.maxitems = g.g_game.totalitems;
     g.g_game.wminfo.maxsecret = g.g_game.totalsecret;
     g.g_game.wminfo.maxfrags = 0;
-    if g.doomstat.gamemode == commercial as i32 as u32 {
+    if g.doomstat.gamemode == commercial {
         g.g_game.wminfo.partime = TICRATE * g.g_game.cpars[(g.g_game.gamemap - 1) as usize];
     } else if g.g_game.gameepisode < 4 {
         g.g_game.wminfo.partime =
@@ -924,7 +924,7 @@ pub fn G_WorldDone(g: &mut GameState) {
     if g.g_game.secretexit {
         g.g_game.players[g.g_game.consoleplayer as usize].didsecret = true;
     }
-    if g.doomstat.gamemode == commercial as i32 as u32 {
+    if g.doomstat.gamemode == commercial {
         let current_block_3: u64;
         match g.g_game.gamemap {
             15 | 31 => {
@@ -1085,20 +1085,20 @@ pub fn G_InitNew(g: &mut GameState, mut skill: skill_t, mut episode: i32, mut ma
     if skill > sk_nightmare {
         skill = sk_nightmare;
     }
-    if g.doomstat.gameversion >= exe_ultimate as i32 as u32 {
+    if g.doomstat.gameversion >= exe_ultimate {
         if episode == 0 {
             episode = 4;
         }
     } else {
         episode = episode.clamp(1, 3);
     }
-    if episode > 1 && g.doomstat.gamemode == shareware as i32 as u32 {
+    if episode > 1 && g.doomstat.gamemode == shareware {
         episode = 1;
     }
     if map < 1 {
         map = 1;
     }
-    if map > 9 && g.doomstat.gamemode != commercial as i32 as u32 {
+    if map > 9 && g.doomstat.gamemode != commercial {
         map = 9;
     }
     M_ClearRandom(g);
@@ -1136,7 +1136,7 @@ pub fn G_InitNew(g: &mut GameState, mut skill: skill_t, mut episode: i32, mut ma
     g.g_game.gamemap = map;
     g.g_game.gameskill = skill;
     g.g_game.viewactive = true;
-    if g.doomstat.gamemode == commercial as i32 as u32 {
+    if g.doomstat.gamemode == commercial {
         if g.g_game.gamemap < 12 {
             skytexturename = "SKY1";
         } else if g.g_game.gamemap < 21 {
@@ -1252,12 +1252,12 @@ pub fn G_RecordDemo(g: &mut GameState, name: &str) {
 }
 pub fn G_VanillaVersionCode(g: &mut GameState) -> i32 {
     match g.doomstat.gameversion {
-        0 => {
+        exe_doom_1_2 => {
             I_Error(g, "Doom 1.2 does not have a version code!");
         }
-        1 => {}
-        2 => return 107,
-        3 => return 108,
+        exe_doom_1_666 => {}
+        exe_doom_1_7 => return 107,
+        exe_doom_1_8 => return 108,
         _ => return 109,
     }
     106

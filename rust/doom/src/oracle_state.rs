@@ -54,8 +54,8 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
         mix(&mut h, p.health as u32);
         mix(&mut h, p.armorpoints as u32);
         mix(&mut h, p.armortype as u32);
-        mix(&mut h, p.readyweapon);
-        mix(&mut h, p.pendingweapon);
+        mix(&mut h, p.readyweapon as u32);
+        mix(&mut h, p.pendingweapon as u32);
         mix(&mut h, p.killcount as u32);
         mix(&mut h, p.itemcount as u32);
         mix(&mut h, p.secretcount as u32);

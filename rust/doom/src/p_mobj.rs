@@ -203,7 +203,7 @@ pub fn P_ZMovement(g: &mut GameState, mo: MobjRef) {
     }
     if g.p_tick.mobj(mo).z <= g.p_tick.mobj(mo).floorz {
         let correct_lost_soul_bounce: i32 =
-            (g.doomstat.gameversion >= exe_ultimate as i32 as u32) as i32;
+            (g.doomstat.gameversion >= exe_ultimate) as i32;
         if correct_lost_soul_bounce != 0 && g.p_tick.mobj(mo).flags & MF_SKULLFLY as i32 != 0 {
             g.p_tick.mobj_mut(mo).momz = -g.p_tick.mobj(mo).momz;
         }

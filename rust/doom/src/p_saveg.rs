@@ -281,8 +281,8 @@ fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
         str.frags[i as usize] = saveg_read32(g);
         i += 1;
     }
-    str.readyweapon = saveg_read32(g) as weapontype_t;
-    str.pendingweapon = saveg_read32(g) as weapontype_t;
+    str.readyweapon = weapontype_t::from_i32(saveg_read32(g));
+    str.pendingweapon = weapontype_t::from_i32(saveg_read32(g));
     i = 0;
     while i < NUMWEAPONS as i32 {
         str.weaponowned[i as usize] = (saveg_read32(g)) != 0;
@@ -388,7 +388,7 @@ fn saveg_write_player_t(g: &mut GameState, str: &player_t) {
     saveg_write32(g, str.didsecret as i32);
 }
 fn saveg_read_ceiling_t(g: &mut GameState, str: &mut ceiling_t) {
-    str.type_0 = saveg_read32(g) as ceiling_e;
+    str.type_0 = ceiling_e::from_i32(saveg_read32(g));
     let sector: i32 = saveg_read32(g);
     str.sector = SectorRef(sector as i64);
     str.bottomheight = saveg_read32(g);
@@ -414,7 +414,7 @@ fn saveg_write_ceiling_t(g: &mut GameState, str: &ceiling_t) {
     saveg_write32(g, str.olddirection);
 }
 fn saveg_read_vldoor_t(g: &mut GameState, str: &mut vldoor_t) {
-    str.type_0 = saveg_read32(g) as vldoor_e;
+    str.type_0 = vldoor_e::from_i32(saveg_read32(g));
     let sector: i32 = saveg_read32(g);
     str.sector = SectorRef(sector as i64);
     str.topheight = saveg_read32(g);
@@ -436,7 +436,7 @@ fn saveg_write_vldoor_t(g: &mut GameState, str: &vldoor_t) {
     saveg_write32(g, str.topcountdown);
 }
 fn saveg_read_floormove_t(g: &mut GameState, str: &mut floormove_t) {
-    str.type_0 = saveg_read32(g) as floor_e;
+    str.type_0 = floor_e::from_i32(saveg_read32(g));
     str.crush = (saveg_read32(g)) != 0;
     let sector: i32 = saveg_read32(g);
     str.sector = SectorRef(sector as i64);
@@ -467,11 +467,11 @@ fn saveg_read_plat_t(g: &mut GameState, str: &mut plat_t) {
     str.high = saveg_read32(g);
     str.wait = saveg_read32(g);
     str.count = saveg_read32(g);
-    str.status = saveg_read32(g) as plat_e;
-    str.oldstatus = saveg_read32(g) as plat_e;
+    str.status = plat_e::from_i32(saveg_read32(g));
+    str.oldstatus = plat_e::from_i32(saveg_read32(g));
     str.crush = (saveg_read32(g)) != 0;
     str.tag = saveg_read32(g);
-    str.type_0 = saveg_read32(g) as plattype_e;
+    str.type_0 = plattype_e::from_i32(saveg_read32(g));
 }
 fn saveg_write_plat_t(g: &mut GameState, str: &plat_t) {
     {

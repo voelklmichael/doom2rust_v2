@@ -8,26 +8,68 @@ pub const PU_LEVSPEC: C2RustUnnamed_PU_NUM_TAGS = 6;
 pub const PU_LEVEL: C2RustUnnamed_PU_NUM_TAGS = 5;
 pub const PU_FREE: C2RustUnnamed_PU_NUM_TAGS = 4;
 pub const PU_STATIC: C2RustUnnamed_PU_NUM_TAGS = 1;
-pub type weapontype_t = u32;
-pub const wp_nochange: weapontype_t = 10;
-pub const NUMWEAPONS: weapontype_t = 9;
-pub const wp_supershotgun: weapontype_t = 8;
-pub const wp_chainsaw: weapontype_t = 7;
-pub const wp_bfg: weapontype_t = 6;
-pub const wp_plasma: weapontype_t = 5;
-pub const wp_missile: weapontype_t = 4;
-pub const wp_chaingun: weapontype_t = 3;
-pub const wp_shotgun: weapontype_t = 2;
-pub const wp_pistol: weapontype_t = 1;
-pub const wp_fist: weapontype_t = 0;
-pub type C2RustUnnamed_NUMPOWERS = u32;
-pub const NUMPOWERS: C2RustUnnamed_NUMPOWERS = 6;
-pub const pw_infrared: C2RustUnnamed_NUMPOWERS = 5;
-pub const pw_allmap: C2RustUnnamed_NUMPOWERS = 4;
-pub const pw_ironfeet: C2RustUnnamed_NUMPOWERS = 3;
-pub const pw_invisibility: C2RustUnnamed_NUMPOWERS = 2;
-pub const pw_strength: C2RustUnnamed_NUMPOWERS = 1;
-pub const pw_invulnerability: C2RustUnnamed_NUMPOWERS = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum weapontype_t {
+    wp_fist = 0,
+    wp_pistol = 1,
+    wp_shotgun = 2,
+    wp_chaingun = 3,
+    wp_missile = 4,
+    wp_plasma = 5,
+    wp_bfg = 6,
+    wp_chainsaw = 7,
+    wp_supershotgun = 8,
+    NUMWEAPONS = 9,
+    wp_nochange = 10,
+}
+impl weapontype_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => wp_fist,
+            1 => wp_pistol,
+            2 => wp_shotgun,
+            3 => wp_chaingun,
+            4 => wp_missile,
+            5 => wp_plasma,
+            6 => wp_bfg,
+            7 => wp_chainsaw,
+            8 => wp_supershotgun,
+            9 => NUMWEAPONS,
+            10 => wp_nochange,
+            _ => panic!("invalid weapontype_t: {}", v),
+        }
+    }
+}
+pub use weapontype_t::*;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum powertype_t {
+    pw_invulnerability = 0,
+    pw_strength = 1,
+    pw_invisibility = 2,
+    pw_ironfeet = 3,
+    pw_allmap = 4,
+    pw_infrared = 5,
+    NUMPOWERS = 6,
+}
+impl powertype_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => pw_invulnerability,
+            1 => pw_strength,
+            2 => pw_invisibility,
+            3 => pw_ironfeet,
+            4 => pw_allmap,
+            5 => pw_infrared,
+            6 => NUMPOWERS,
+            _ => panic!("invalid powertype_t: {}", v),
+        }
+    }
+}
+pub use powertype_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(u32)]
 #[allow(non_camel_case_types)]
@@ -1640,13 +1682,31 @@ pub const R: i32 = 1 << FRACBITS;
 pub const __INT_MAX__: i32 = 2147483647;
 pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
 pub const MAXEVENTS: i32 = 64;
-pub type ammotype_t = u32;
-pub const am_noammo: ammotype_t = 5;
-pub const NUMAMMO: ammotype_t = 4;
-pub const am_misl: ammotype_t = 3;
-pub const am_cell: ammotype_t = 2;
-pub const am_shell: ammotype_t = 1;
-pub const am_clip: ammotype_t = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum ammotype_t {
+    am_clip = 0,
+    am_shell = 1,
+    am_cell = 2,
+    am_misl = 3,
+    NUMAMMO = 4,
+    am_noammo = 5,
+}
+impl ammotype_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => am_clip,
+            1 => am_shell,
+            2 => am_cell,
+            3 => am_misl,
+            4 => NUMAMMO,
+            5 => am_noammo,
+            _ => panic!("invalid ammotype_t: {}", v),
+        }
+    }
+}
+pub use ammotype_t::*;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct weaponinfo_t {
@@ -1657,23 +1717,62 @@ pub struct weaponinfo_t {
     pub atkstate: i32,
     pub flashstate: i32,
 }
-pub type GameMission_t = u32;
-pub const none: GameMission_t = 9;
-pub const strife: GameMission_t = 8;
-pub const hexen: GameMission_t = 7;
-pub const heretic: GameMission_t = 6;
-pub const pack_hacx: GameMission_t = 5;
-pub const pack_chex: GameMission_t = 4;
-pub const pack_plut: GameMission_t = 3;
-pub const pack_tnt: GameMission_t = 2;
-pub const doom2: GameMission_t = 1;
-pub const doom: GameMission_t = 0;
-pub type GameMode_t = u32;
-pub const indetermined: GameMode_t = 4;
-pub const retail: GameMode_t = 3;
-pub const commercial: GameMode_t = 2;
-pub const registered: GameMode_t = 1;
-pub const shareware: GameMode_t = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum GameMission_t {
+    doom = 0,
+    doom2 = 1,
+    pack_tnt = 2,
+    pack_plut = 3,
+    pack_chex = 4,
+    pack_hacx = 5,
+    heretic = 6,
+    hexen = 7,
+    strife = 8,
+    none = 9,
+}
+impl GameMission_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => doom,
+            1 => doom2,
+            2 => pack_tnt,
+            3 => pack_plut,
+            4 => pack_chex,
+            5 => pack_hacx,
+            6 => heretic,
+            7 => hexen,
+            8 => strife,
+            9 => none,
+            _ => panic!("invalid GameMission_t: {}", v),
+        }
+    }
+}
+pub use GameMission_t::*;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum GameMode_t {
+    shareware = 0,
+    registered = 1,
+    commercial = 2,
+    retail = 3,
+    indetermined = 4,
+}
+impl GameMode_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => shareware,
+            1 => registered,
+            2 => commercial,
+            3 => retail,
+            4 => indetermined,
+            _ => panic!("invalid GameMode_t: {}", v),
+        }
+    }
+}
+pub use GameMode_t::*;
 pub type C2RustUnnamed_BTS_SAVESHIFT = u32;
 pub const BTS_SAVESHIFT: C2RustUnnamed_BTS_SAVESHIFT = 2;
 pub const BTS_SAVEMASK: C2RustUnnamed_BTS_SAVESHIFT = 28;
@@ -1740,21 +1839,47 @@ pub type atexit_func_t = fn(&mut GameState);
 pub const NET_MAXPLAYERS: i32 = 8;
 pub const BACKUPTICS: i32 = 128;
 pub const TICRATE: i32 = 35;
-pub type GameVersion_t = u32;
-pub const exe_strife_1_31: GameVersion_t = 13;
-pub const exe_strife_1_2: GameVersion_t = 12;
-pub const exe_hexen_1_1: GameVersion_t = 11;
-pub const exe_heretic_1_3: GameVersion_t = 10;
-pub const exe_chex: GameVersion_t = 9;
-pub const exe_final2: GameVersion_t = 8;
-pub const exe_final: GameVersion_t = 7;
-pub const exe_ultimate: GameVersion_t = 6;
-pub const exe_hacx: GameVersion_t = 5;
-pub const exe_doom_1_9: GameVersion_t = 4;
-pub const exe_doom_1_8: GameVersion_t = 3;
-pub const exe_doom_1_7: GameVersion_t = 2;
-pub const exe_doom_1_666: GameVersion_t = 1;
-pub const exe_doom_1_2: GameVersion_t = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum GameVersion_t {
+    exe_doom_1_2 = 0,
+    exe_doom_1_666 = 1,
+    exe_doom_1_7 = 2,
+    exe_doom_1_8 = 3,
+    exe_doom_1_9 = 4,
+    exe_hacx = 5,
+    exe_ultimate = 6,
+    exe_final = 7,
+    exe_final2 = 8,
+    exe_chex = 9,
+    exe_heretic_1_3 = 10,
+    exe_hexen_1_1 = 11,
+    exe_strife_1_2 = 12,
+    exe_strife_1_31 = 13,
+}
+impl GameVersion_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => exe_doom_1_2,
+            1 => exe_doom_1_666,
+            2 => exe_doom_1_7,
+            3 => exe_doom_1_8,
+            4 => exe_doom_1_9,
+            5 => exe_hacx,
+            6 => exe_ultimate,
+            7 => exe_final,
+            8 => exe_final2,
+            9 => exe_chex,
+            10 => exe_heretic_1_3,
+            11 => exe_hexen_1_1,
+            12 => exe_strife_1_2,
+            13 => exe_strife_1_31,
+            _ => panic!("invalid GameVersion_t: {}", v),
+        }
+    }
+}
+pub use GameVersion_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[repr(i32)]
 #[allow(non_camel_case_types)]
@@ -2035,10 +2160,25 @@ pub struct spritedef_t {
     pub numframes: i32,
     pub spriteframes: Vec<spriteframe_t>,
 }
-pub type finalestage_t = u32;
-pub const F_STAGE_CAST: finalestage_t = 2;
-pub const F_STAGE_ARTSCREEN: finalestage_t = 1;
-pub const F_STAGE_TEXT: finalestage_t = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum finalestage_t {
+    F_STAGE_TEXT = 0,
+    F_STAGE_ARTSCREEN = 1,
+    F_STAGE_CAST = 2,
+}
+impl finalestage_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => F_STAGE_TEXT,
+            1 => F_STAGE_ARTSCREEN,
+            2 => F_STAGE_CAST,
+            _ => panic!("invalid finalestage_t: {}", v),
+        }
+    }
+}
+pub use finalestage_t::*;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct textscreen_t {
@@ -2355,9 +2495,23 @@ pub struct sfxinfo_struct {
     pub numchannels: i32,
 }
 pub type sfxinfo_t = sfxinfo_struct;
-pub type snddevice_t = u32;
-pub const SNDDEVICE_SB: snddevice_t = 3;
-pub const SNDDEVICE_ADLIB: snddevice_t = 2;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum snddevice_t {
+    SNDDEVICE_ADLIB = 2,
+    SNDDEVICE_SB = 3,
+}
+impl snddevice_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            2 => SNDDEVICE_ADLIB,
+            3 => SNDDEVICE_SB,
+            _ => panic!("invalid snddevice_t: {}", v),
+        }
+    }
+}
+pub use snddevice_t::*;
 pub const DEFAULT_RAM: i32 = 6;
 pub const MIN_RAM: i32 = 6;
 pub const DOS_MEM_DUMP_SIZE: i32 = 10;
@@ -2477,21 +2631,58 @@ pub const NUM_QUITMESSAGES: i32 = 8;
 pub const SAVESTRINGSIZE: i32 = 24;
 pub const SKULLXOFF: i32 = -32;
 pub const LINEHEIGHT: i32 = 16;
-pub type card_t = u32;
-pub const NUMCARDS: card_t = 6;
-pub const it_redskull: card_t = 5;
-pub const it_yellowskull: card_t = 4;
-pub const it_blueskull: card_t = 3;
-pub const it_redcard: card_t = 2;
-pub const it_yellowcard: card_t = 1;
-pub const it_bluecard: card_t = 0;
-pub type ceiling_e = u32;
-pub const silentCrushAndRaise: ceiling_e = 5;
-pub const fastCrushAndRaise: ceiling_e = 4;
-pub const crushAndRaise: ceiling_e = 3;
-pub const lowerAndCrush: ceiling_e = 2;
-pub const raiseToHighest: ceiling_e = 1;
-pub const lowerToFloor: ceiling_e = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum card_t {
+    it_bluecard = 0,
+    it_yellowcard = 1,
+    it_redcard = 2,
+    it_blueskull = 3,
+    it_yellowskull = 4,
+    it_redskull = 5,
+    NUMCARDS = 6,
+}
+impl card_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => it_bluecard,
+            1 => it_yellowcard,
+            2 => it_redcard,
+            3 => it_blueskull,
+            4 => it_yellowskull,
+            5 => it_redskull,
+            6 => NUMCARDS,
+            _ => panic!("invalid card_t: {}", v),
+        }
+    }
+}
+pub use card_t::*;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum ceiling_e {
+    #[default]    lowerToFloor = 0,
+    raiseToHighest = 1,
+    lowerAndCrush = 2,
+    crushAndRaise = 3,
+    fastCrushAndRaise = 4,
+    silentCrushAndRaise = 5,
+}
+impl ceiling_e {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => lowerToFloor,
+            1 => raiseToHighest,
+            2 => lowerAndCrush,
+            3 => crushAndRaise,
+            4 => fastCrushAndRaise,
+            5 => silentCrushAndRaise,
+            _ => panic!("invalid ceiling_e: {}", v),
+        }
+    }
+}
+pub use ceiling_e::*;
 #[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct ceiling_t {
@@ -2505,10 +2696,25 @@ pub struct ceiling_t {
     pub tag: i32,
     pub olddirection: i32,
 }
-pub const crushed: result_e = 1;
-pub type result_e = u32;
-pub const pastdest: result_e = 2;
-pub const ok: result_e = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum result_e {
+    ok = 0,
+    crushed = 1,
+    pastdest = 2,
+}
+impl result_e {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => ok,
+            1 => crushed,
+            2 => pastdest,
+            _ => panic!("invalid result_e: {}", v),
+        }
+    }
+}
+pub use result_e::*;
 pub const CEILSPEED: i32 = FRACUNIT;
 pub const MAXCEILINGS: i32 = 30;
 #[derive(Copy, Clone, Default)]
@@ -2521,17 +2727,50 @@ pub struct side_t {
     pub midtexture: i16,
     pub sector: SectorRef,
 }
-pub type plat_e = u32;
-pub const in_stasis: plat_e = 3;
-pub const waiting: plat_e = 2;
-pub const down: plat_e = 1;
-pub const up: plat_e = 0;
-pub type plattype_e = u32;
-pub const blazeDWUS: plattype_e = 4;
-pub const raiseToNearestAndChange: plattype_e = 3;
-pub const raiseAndChange: plattype_e = 2;
-pub const downWaitUpStay: plattype_e = 1;
-pub const perpetualRaise: plattype_e = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum plat_e {
+    #[default]    up = 0,
+    down = 1,
+    waiting = 2,
+    in_stasis = 3,
+}
+impl plat_e {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => up,
+            1 => down,
+            2 => waiting,
+            3 => in_stasis,
+            _ => panic!("invalid plat_e: {}", v),
+        }
+    }
+}
+pub use plat_e::*;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum plattype_e {
+    #[default]    perpetualRaise = 0,
+    downWaitUpStay = 1,
+    raiseAndChange = 2,
+    raiseToNearestAndChange = 3,
+    blazeDWUS = 4,
+}
+impl plattype_e {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => perpetualRaise,
+            1 => downWaitUpStay,
+            2 => raiseAndChange,
+            3 => raiseToNearestAndChange,
+            4 => blazeDWUS,
+            _ => panic!("invalid plattype_e: {}", v),
+        }
+    }
+}
+pub use plattype_e::*;
 #[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct plat_t {
@@ -2547,15 +2786,35 @@ pub struct plat_t {
     pub tag: i32,
     pub type_0: plattype_e,
 }
-pub type vldoor_e = u32;
-pub const vld_blazeClose: vldoor_e = 7;
-pub const vld_blazeOpen: vldoor_e = 6;
-pub const vld_blazeRaise: vldoor_e = 5;
-pub const vld_raiseIn5Mins: vldoor_e = 4;
-pub const vld_open: vldoor_e = 3;
-pub const vld_close: vldoor_e = 2;
-pub const vld_close30ThenOpen: vldoor_e = 1;
-pub const vld_normal: vldoor_e = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum vldoor_e {
+    #[default]    vld_normal = 0,
+    vld_close30ThenOpen = 1,
+    vld_close = 2,
+    vld_open = 3,
+    vld_raiseIn5Mins = 4,
+    vld_blazeRaise = 5,
+    vld_blazeOpen = 6,
+    vld_blazeClose = 7,
+}
+impl vldoor_e {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => vld_normal,
+            1 => vld_close30ThenOpen,
+            2 => vld_close,
+            3 => vld_open,
+            4 => vld_raiseIn5Mins,
+            5 => vld_blazeRaise,
+            6 => vld_blazeOpen,
+            7 => vld_blazeClose,
+            _ => panic!("invalid vldoor_e: {}", v),
+        }
+    }
+}
+pub use vldoor_e::*;
 #[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct vldoor_t {
@@ -2568,30 +2827,76 @@ pub struct vldoor_t {
     pub topcountdown: i32,
 }
 pub const VDOORWAIT: i32 = 150;
-pub type floor_e = u32;
-pub const raiseFloor512: floor_e = 12;
-pub const donutRaise: floor_e = 11;
-pub const raiseFloorTurbo: floor_e = 10;
-pub const raiseFloorCrush: floor_e = 9;
-pub const raiseFloor24AndChange: floor_e = 8;
-pub const raiseFloor24: floor_e = 7;
-pub const lowerAndChange: floor_e = 6;
-pub const raiseToTexture: floor_e = 5;
-pub const raiseFloorToNearest: floor_e = 4;
-pub const raiseFloor: floor_e = 3;
-pub const turboLower: floor_e = 2;
-pub const lowerFloorToLowest: floor_e = 1;
-pub const lowerFloor: floor_e = 0;
-pub type dirtype_t = u32;
-pub const DI_NODIR: dirtype_t = 8;
-pub const DI_SOUTHEAST: dirtype_t = 7;
-pub const DI_SOUTH: dirtype_t = 6;
-pub const DI_SOUTHWEST: dirtype_t = 5;
-pub const DI_WEST: dirtype_t = 4;
-pub const DI_NORTHWEST: dirtype_t = 3;
-pub const DI_NORTH: dirtype_t = 2;
-pub const DI_NORTHEAST: dirtype_t = 1;
-pub const DI_EAST: dirtype_t = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum floor_e {
+    #[default]    lowerFloor = 0,
+    lowerFloorToLowest = 1,
+    turboLower = 2,
+    raiseFloor = 3,
+    raiseFloorToNearest = 4,
+    raiseToTexture = 5,
+    lowerAndChange = 6,
+    raiseFloor24 = 7,
+    raiseFloor24AndChange = 8,
+    raiseFloorCrush = 9,
+    raiseFloorTurbo = 10,
+    donutRaise = 11,
+    raiseFloor512 = 12,
+}
+impl floor_e {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => lowerFloor,
+            1 => lowerFloorToLowest,
+            2 => turboLower,
+            3 => raiseFloor,
+            4 => raiseFloorToNearest,
+            5 => raiseToTexture,
+            6 => lowerAndChange,
+            7 => raiseFloor24,
+            8 => raiseFloor24AndChange,
+            9 => raiseFloorCrush,
+            10 => raiseFloorTurbo,
+            11 => donutRaise,
+            12 => raiseFloor512,
+            _ => panic!("invalid floor_e: {}", v),
+        }
+    }
+}
+pub use floor_e::*;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum dirtype_t {
+    DI_EAST = 0,
+    DI_NORTHEAST = 1,
+    DI_NORTH = 2,
+    DI_NORTHWEST = 3,
+    DI_WEST = 4,
+    DI_SOUTHWEST = 5,
+    DI_SOUTH = 6,
+    DI_SOUTHEAST = 7,
+    DI_NODIR = 8,
+}
+impl dirtype_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => DI_EAST,
+            1 => DI_NORTHEAST,
+            2 => DI_NORTH,
+            3 => DI_NORTHWEST,
+            4 => DI_WEST,
+            5 => DI_SOUTHWEST,
+            6 => DI_SOUTH,
+            7 => DI_SOUTHEAST,
+            8 => DI_NODIR,
+            _ => panic!("invalid dirtype_t: {}", v),
+        }
+    }
+}
+pub use dirtype_t::*;
 pub const ANG180: u32 = 0x80000000_u32;
 pub const ML_TWOSIDED: i32 = 4;
 pub const ML_SOUNDBLOCK: i32 = 64;
@@ -2601,9 +2906,23 @@ pub const MELEERANGE: i32 = 64 * FRACUNIT;
 pub const MISSILERANGE: i32 = 32 * 64 * FRACUNIT;
 pub const FATSPREAD: i32 = ANG90 / 8;
 pub const SKULLSPEED: i32 = 20 * FRACUNIT;
-pub type stair_e = u32;
-pub const turbo16: stair_e = 1;
-pub const build8: stair_e = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum stair_e {
+    build8 = 0,
+    turbo16 = 1,
+}
+impl stair_e {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => build8,
+            1 => turbo16,
+            _ => panic!("invalid stair_e: {}", v),
+        }
+    }
+}
+pub use stair_e::*;
 #[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct floormove_t {
@@ -2866,10 +3185,25 @@ pub struct button_t {
     pub btimer: i32,
     pub soundorg: crate::s_sound::SoundOrigin,
 }
-pub type bwhere_e = u32;
-pub const bottom: bwhere_e = 2;
-pub const middle: bwhere_e = 1;
-pub const top: bwhere_e = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum bwhere_e {
+    top = 0,
+    middle = 1,
+    bottom = 2,
+}
+impl bwhere_e {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => top,
+            1 => middle,
+            2 => bottom,
+            _ => panic!("invalid bwhere_e: {}", v),
+        }
+    }
+}
+pub use bwhere_e::*;
 pub const FASTDARK: i32 = 15;
 pub const MAXBUTTONS: i32 = 16;
 pub const MAXLINEANIMS: i32 = 64;
@@ -3035,11 +3369,38 @@ pub struct sha1_context_s {
 pub type sha1_context_t = sha1_context_s;
 pub const ST_HEIGHT: i32 = 32;
 pub const ST_Y: i32 = SCREENHEIGHT - ST_HEIGHT;
-pub type st_stateenum_t = u32;
-pub const FirstPersonState: st_stateenum_t = 1;
-pub const AutomapState: st_stateenum_t = 0;
-pub type st_chatstateenum_t = u32;
-pub const StartChatState: st_chatstateenum_t = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum st_stateenum_t {
+    AutomapState = 0,
+    FirstPersonState = 1,
+}
+impl st_stateenum_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => AutomapState,
+            1 => FirstPersonState,
+            _ => panic!("invalid st_stateenum_t: {}", v),
+        }
+    }
+}
+pub use st_stateenum_t::*;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum st_chatstateenum_t {
+    StartChatState = 0,
+}
+impl st_chatstateenum_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => StartChatState,
+            _ => panic!("invalid st_chatstateenum_t: {}", v),
+        }
+    }
+}
+pub use st_chatstateenum_t::*;
 pub type load_callback_t = Option<fn(&mut GameState, &str, *mut *mut patch_t) -> ()>;
 pub const DEH_DEFAULT_GOD_MODE_HEALTH: i32 = 100;
 pub const DEH_DEFAULT_IDFA_ARMOR: i32 = 200;
@@ -3180,10 +3541,25 @@ pub struct point_t {
     pub x: i32,
     pub y: i32,
 }
-pub type animenum_t = u32;
-pub const ANIM_LEVEL: animenum_t = 2;
-pub const ANIM_RANDOM: animenum_t = 1;
-pub const ANIM_ALWAYS: animenum_t = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum animenum_t {
+    ANIM_ALWAYS = 0,
+    ANIM_RANDOM = 1,
+    ANIM_LEVEL = 2,
+}
+impl animenum_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => ANIM_ALWAYS,
+            1 => ANIM_RANDOM,
+            2 => ANIM_LEVEL,
+            _ => panic!("invalid animenum_t: {}", v),
+        }
+    }
+}
+pub use animenum_t::*;
 pub const NUMMAPS: i32 = 9;
 pub const WI_TITLEY: i32 = 2;
 pub const WI_SPACINGY: i32 = 33;

@@ -11,11 +11,11 @@ use crate::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::MobjRef;
 use crate::types::*;
 pub fn P_GiveAmmo(g: &mut GameState, player: PlayerRef, ammo: ammotype_t, mut num: i32) -> bool {
-    if ammo == am_noammo as i32 as u32 {
+    if ammo == am_noammo {
         return false;
     }
-    if ammo > NUMAMMO as i32 as u32 {
-        I_Error(g, &::std::format!("P_GiveAmmo: bad type {}", { ammo }));
+    if ammo > NUMAMMO {
+        I_Error(g, &::std::format!("P_GiveAmmo: bad type {}", { ammo as i32 }));
     }
     if player.get(&g.g_game).ammo[ammo as usize] == player.get(&g.g_game).maxammo[ammo as usize] {
         return false;
@@ -38,8 +38,8 @@ pub fn P_GiveAmmo(g: &mut GameState, player: PlayerRef, ammo: ammotype_t, mut nu
         return true;
     }
     match ammo {
-        0 => {
-            if player.get(&g.g_game).readyweapon == wp_fist as i32 as u32 {
+        am_clip => {
+            if player.get(&g.g_game).readyweapon == wp_fist {
                 if player.get(&g.g_game).weaponowned[wp_chaingun as i32 as usize] {
                     player.get_mut(&mut g.g_game).pendingweapon = wp_chaingun;
                 } else {
@@ -47,23 +47,23 @@ pub fn P_GiveAmmo(g: &mut GameState, player: PlayerRef, ammo: ammotype_t, mut nu
                 }
             }
         }
-        1 => {
-            if (player.get(&g.g_game).readyweapon == wp_fist as i32 as u32
-                || player.get(&g.g_game).readyweapon == wp_pistol as i32 as u32)
+        am_shell => {
+            if (player.get(&g.g_game).readyweapon == wp_fist
+                || player.get(&g.g_game).readyweapon == wp_pistol)
                 && player.get(&g.g_game).weaponowned[wp_shotgun as i32 as usize]
             {
                 player.get_mut(&mut g.g_game).pendingweapon = wp_shotgun;
             }
         }
-        2 => {
-            if (player.get(&g.g_game).readyweapon == wp_fist as i32 as u32
-                || player.get(&g.g_game).readyweapon == wp_pistol as i32 as u32)
+        am_cell => {
+            if (player.get(&g.g_game).readyweapon == wp_fist
+                || player.get(&g.g_game).readyweapon == wp_pistol)
                 && player.get(&g.g_game).weaponowned[wp_plasma as i32 as usize]
             {
                 player.get_mut(&mut g.g_game).pendingweapon = wp_plasma;
             }
         }
-        3 if player.get(&g.g_game).readyweapon == wp_fist as i32 as u32
+        am_misl if player.get(&g.g_game).readyweapon == wp_fist
             && player.get(&g.g_game).weaponowned[wp_missile as i32 as usize] =>
         {
             player.get_mut(&mut g.g_game).pendingweapon = wp_missile;
@@ -103,7 +103,7 @@ pub fn P_GiveWeapon(
         }
         return false;
     }
-    if g.d_items.weaponinfo[weapon as usize].ammo != am_noammo as i32 as u32 {
+    if g.d_items.weaponinfo[weapon as usize].ammo != am_noammo {
         if dropped {
             gaveammo = {
                 let __a1 = g.d_items.weaponinfo[weapon as usize].ammo;
@@ -237,7 +237,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             sound = sfx_getpow as i32;
         }
         74 => {
-            if g.doomstat.gamemode != commercial as i32 as u32 {
+            if g.doomstat.gamemode != commercial {
                 return;
             }
             player.get_mut(&mut g.g_game).health = deh_megasphere_health;
@@ -329,7 +329,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("Berserk!");
-            if player.get(&g.g_game).readyweapon != wp_fist as i32 as u32 {
+            if player.get(&g.g_game).readyweapon != wp_fist {
                 player.get_mut(&mut g.g_game).pendingweapon = wp_fist;
             }
             sound = sfx_getpow as i32;
@@ -425,7 +425,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             }
             i = 0;
             while i < NUMAMMO as i32 {
-                P_GiveAmmo(g, player, i as ammotype_t, 1);
+                P_GiveAmmo(g, player, ammotype_t::from_i32(i), 1);
                 i += 1;
             }
             player.get_mut(&mut g.g_game).message = Some("Picked up a backpack full of ammo!");
@@ -563,7 +563,7 @@ pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
     if g.p_tick.mobj(target).tics < 1 {
         g.p_tick.mobj_mut(target).tics = 1;
     }
-    if g.doomstat.gameversion == exe_chex as i32 as u32 {
+    if g.doomstat.gameversion == exe_chex {
         return;
     }
     let item: mobjtype_t = match g.p_tick.mobj(target).type_0 {
@@ -613,7 +613,7 @@ pub fn P_DamageMobj(
         && (source.is_none()
             || g.p_tick.mobj(source).player.is_none()
             || (g.p_tick.mobj(source).player).get(&g.g_game).readyweapon
-                != wp_chainsaw as i32 as u32)
+                != wp_chainsaw)
     {
         ang = R_PointToAngle2(
             g,

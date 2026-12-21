@@ -635,8 +635,8 @@ pub fn M_DrawReadThis1(g: &mut GameState) {
     let mut skully: i32 = 175;
     g.m_menu.inhelpscreens = true;
     match g.doomstat.gameversion {
-        1..=5 => {
-            if g.doomstat.gamemode == commercial as i32 as u32 {
+        exe_doom_1_666 | exe_doom_1_7 | exe_doom_1_8 | exe_doom_1_9 | exe_hacx => {
+            if g.doomstat.gamemode == commercial {
                 lumpname = "HELP";
                 skullx = 330;
                 skully = 165;
@@ -646,10 +646,10 @@ pub fn M_DrawReadThis1(g: &mut GameState) {
                 skully = 185;
             }
         }
-        6 | 9 => {
+        exe_ultimate | exe_chex => {
             lumpname = "HELP1";
         }
-        7 | 8 => {
+        exe_final | exe_final2 => {
             lumpname = "HELP";
         }
         _ => {
@@ -751,8 +751,8 @@ pub fn M_NewGame(g: &mut GameState, _choice: i32) {
         );
         return;
     }
-    if g.doomstat.gamemode == commercial as i32 as u32
-        || g.doomstat.gameversion == exe_chex as i32 as u32
+    if g.doomstat.gamemode == commercial
+        || g.doomstat.gameversion == exe_chex
     {
         M_SetupNextMenu(g, MENU_NEW);
     } else {
@@ -792,12 +792,12 @@ pub fn M_ChooseSkill(g: &mut GameState, choice: i32) {
     M_ClearMenus(g);
 }
 pub fn M_Episode(g: &mut GameState, choice: i32) {
-    if g.doomstat.gamemode == shareware as i32 as u32 && choice != 0 {
+    if g.doomstat.gamemode == shareware && choice != 0 {
         M_StartMessage(g, "this is the shareware version of doom.\n\nyou need to order the entire trilogy.\n\npress a key.", None, false);
         M_SetupNextMenu(g, MENU_READ1);
         return;
     }
-    if g.doomstat.gamemode == registered as i32 as u32 && choice > 2 {
+    if g.doomstat.gamemode == registered && choice > 2 {
         eprintln!("M_Episode: 4th episode requires UltimateDOOM");
     }
     g.m_menu.epi = choice;
@@ -879,8 +879,8 @@ pub fn M_ReadThis(g: &mut GameState, _choice: i32) {
     M_SetupNextMenu(g, MENU_READ1);
 }
 pub fn M_ReadThis2(g: &mut GameState, _choice: i32) {
-    if g.doomstat.gameversion <= exe_doom_1_9 as i32 as u32
-        && g.doomstat.gamemode != commercial as i32 as u32
+    if g.doomstat.gameversion <= exe_doom_1_9
+        && g.doomstat.gamemode != commercial
     {
         M_SetupNextMenu(g, MENU_READ2);
     } else {
@@ -895,7 +895,7 @@ pub fn M_QuitResponse(g: &mut GameState, key: i32) {
         return;
     }
     if !g.g_game.netgame {
-        if g.doomstat.gamemode == commercial as i32 as u32 {
+        if g.doomstat.gamemode == commercial {
             {
                 let __a1 = g.m_menu.quitsounds2[(g.d_loop.gametic >> 2 & 7) as usize];
                 S_StartSoundNoOrigin(g, __a1);
@@ -911,13 +911,13 @@ pub fn M_QuitResponse(g: &mut GameState, key: i32) {
     I_Quit(g);
 }
 fn M_SelectEndMessage(g: &mut GameState) -> &'static str {
-    let endmsg: &[&'static str; 8] = if (if g.doomstat.gamemission == pack_chex as i32 as u32 {
-        doom as i32 as u32
-    } else if g.doomstat.gamemission == pack_hacx as i32 as u32 {
-        doom2 as i32 as u32
+    let endmsg: &[&'static str; 8] = if (if g.doomstat.gamemission == pack_chex {
+        doom
+    } else if g.doomstat.gamemission == pack_hacx {
+        doom2
     } else {
         g.doomstat.gamemission
-    }) == doom as i32 as u32
+    }) == doom
     {
         &g.dstrings.doom1_endmsg
     } else {
@@ -1249,7 +1249,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
             return true;
         } else if key == g.m_controls.key_menu_help {
             M_StartControlPanel(g);
-            if g.doomstat.gamemode == retail as i32 as u32 {
+            if g.doomstat.gamemode == retail {
                 g.m_menu.currentMenu = MENU_READ2;
             } else {
                 g.m_menu.currentMenu = MENU_READ1;
@@ -1525,17 +1525,17 @@ pub fn M_Init(g: &mut GameState) {
     g.m_menu.messageLastMenuActive = g.m_menu.menuactive as i32;
     g.m_menu.quickSaveSlot = -1;
     match g.doomstat.gamemode {
-        2 => {
+        commercial => {
             g.m_menu.menus[MENU_MAIN].items[readthis as i32 as usize] =
                 g.m_menu.menus[MENU_MAIN].items[quitdoom as i32 as usize];
             g.m_menu.menus[MENU_MAIN].numitems -= 1;
             g.m_menu.menus[MENU_MAIN].y = (g.m_menu.menus[MENU_MAIN].y as i32 + 8) as i16;
             g.m_menu.menus[MENU_NEW].prevMenu = Some(MENU_MAIN);
         }
-        0 => {}
+        shareware => {}
         _ => {}
     }
-    if g.doomstat.gameversion < exe_ultimate as i32 as u32 {
+    if g.doomstat.gameversion < exe_ultimate {
         g.m_menu.menus[MENU_EPI].numitems -= 1;
     }
 }

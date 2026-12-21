@@ -678,7 +678,7 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
             g.p_switch.buttonlist[i as usize].btimer -= 1;
             if g.p_switch.buttonlist[i as usize].btimer == 0 {
                 match g.p_switch.buttonlist[i as usize].where_0 {
-                    0 => {
+                    crate::types::bwhere_e::top => {
                         let __s = g.p_switch.buttonlist[i as usize]
                             .line
                             .get(&g.p_setup)
@@ -686,7 +686,7 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
                         g.p_setup.sides[__s].toptexture =
                             g.p_switch.buttonlist[i as usize].btexture as i16;
                     }
-                    1 => {
+                    crate::types::bwhere_e::middle => {
                         let __s = g.p_switch.buttonlist[i as usize]
                             .line
                             .get(&g.p_setup)
@@ -694,7 +694,7 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
                         g.p_setup.sides[__s].midtexture =
                             g.p_switch.buttonlist[i as usize].btexture as i16;
                     }
-                    2 => {
+                    crate::types::bwhere_e::bottom => {
                         let __s = g.p_switch.buttonlist[i as usize]
                             .line
                             .get(&g.p_setup)
@@ -702,7 +702,6 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
                         g.p_setup.sides[__s].bottomtexture =
                             g.p_switch.buttonlist[i as usize].btexture as i16;
                     }
-                    _ => {}
                 }
                 {
                     let __a0 = g.p_switch.buttonlist[i as usize].soundorg;
@@ -710,7 +709,7 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
                 };
                 g.p_switch.buttonlist[i as usize] = button_t {
                     line: LineRef::NONE,
-                    where_0: 0,
+                    where_0: crate::types::bwhere_e::top,
                     btexture: 0,
                     btimer: 0,
                     soundorg: SoundOrigin::None,
@@ -888,7 +887,7 @@ pub fn P_SpawnSpecials(g: &mut GameState) {
     while i < MAXBUTTONS {
         g.p_switch.buttonlist[i as usize] = button_t {
             line: LineRef::NONE,
-            where_0: 0,
+            where_0: crate::types::bwhere_e::top,
             btexture: 0,
             btimer: 0,
             soundorg: SoundOrigin::None,

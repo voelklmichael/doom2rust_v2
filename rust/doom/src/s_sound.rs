@@ -56,7 +56,7 @@ pub fn S_Start(g: &mut GameState) {
         cnum += 1;
     }
     g.s_sound.mus_paused = false;
-    if g.doomstat.gamemode == commercial as i32 as u32 {
+    if g.doomstat.gamemode == commercial {
         mnum = mus_runnin as i32 + g.g_game.gamemap - 1;
     } else {
         let spmus: [i32; 9] = [

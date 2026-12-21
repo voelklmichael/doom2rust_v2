@@ -12,13 +12,13 @@ pub fn F_StartFinale(g: &mut GameState) {
     g.g_game.gamestate = GS_FINALE;
     g.g_game.viewactive = false;
     g.am_map.automapactive = false;
-    if (if g.doomstat.gamemission == pack_chex as i32 as u32 {
-        doom as i32 as u32
-    } else if g.doomstat.gamemission == pack_hacx as i32 as u32 {
-        doom2 as i32 as u32
+    if (if g.doomstat.gamemission == pack_chex {
+        doom
+    } else if g.doomstat.gamemission == pack_hacx {
+        doom2
     } else {
         g.doomstat.gamemission
-    }) == doom as i32 as u32
+    }) == doom
     {
         S_ChangeMusic(g, mus_victor as i32, true_0);
     } else {
@@ -30,24 +30,24 @@ pub fn F_StartFinale(g: &mut GameState) {
             .wrapping_div(::core::mem::size_of::<textscreen_t>())
     {
         let screen = &mut g.f_finale.textscreens[i];
-        if g.doomstat.gameversion == exe_chex as i32 as u32 && screen.mission == doom as i32 as u32
+        if g.doomstat.gameversion == exe_chex && screen.mission == doom
         {
             screen.level = 5;
         }
-        if (if g.doomstat.gamemission == pack_chex as i32 as u32 {
-            doom as i32 as u32
-        } else if g.doomstat.gamemission == pack_hacx as i32 as u32 {
-            doom2 as i32 as u32
+        if (if g.doomstat.gamemission == pack_chex {
+            doom
+        } else if g.doomstat.gamemission == pack_hacx {
+            doom2
         } else {
             g.doomstat.gamemission
         }) == screen.mission
-            && ((if g.doomstat.gamemission == pack_chex as i32 as u32 {
-                doom as i32 as u32
-            } else if g.doomstat.gamemission == pack_hacx as i32 as u32 {
-                doom2 as i32 as u32
+            && ((if g.doomstat.gamemission == pack_chex {
+                doom
+            } else if g.doomstat.gamemission == pack_hacx {
+                doom2
             } else {
                 g.doomstat.gamemission
-            }) != doom as i32 as u32
+            }) != doom
                 || g.g_game.gameepisode == screen.episode)
             && g.g_game.gamemap == screen.level
         {
@@ -60,14 +60,14 @@ pub fn F_StartFinale(g: &mut GameState) {
     g.f_finale.finalecount = 0_u32;
 }
 pub fn F_Responder(g: &mut GameState, event: &event_t) -> bool {
-    if g.f_finale.finalestage == F_STAGE_CAST as i32 as u32 {
+    if g.f_finale.finalestage == F_STAGE_CAST {
         return F_CastResponder(g, event);
     }
     false
 }
 pub fn F_Ticker(g: &mut GameState) {
     let mut i: usize;
-    if g.doomstat.gamemode == commercial as i32 as u32 && g.f_finale.finalecount > 50_u32 {
+    if g.doomstat.gamemode == commercial && g.f_finale.finalecount > 50_u32 {
         i = 0_usize;
         while i < MAXPLAYERS as usize {
             if g.g_game.players[i].cmd.buttons != 0 {
@@ -84,14 +84,14 @@ pub fn F_Ticker(g: &mut GameState) {
         }
     }
     g.f_finale.finalecount = g.f_finale.finalecount.wrapping_add(1);
-    if g.f_finale.finalestage == F_STAGE_CAST as i32 as u32 {
+    if g.f_finale.finalestage == F_STAGE_CAST {
         F_CastTicker(g);
         return;
     }
-    if g.doomstat.gamemode == commercial as i32 as u32 {
+    if g.doomstat.gamemode == commercial {
         return;
     }
-    if g.f_finale.finalestage == F_STAGE_TEXT as i32 as u32
+    if g.f_finale.finalestage == F_STAGE_TEXT
         && g.f_finale.finalecount as usize
             > g.f_finale
                 .finaletext
@@ -476,7 +476,7 @@ fn F_ArtScreenDrawer(g: &mut GameState) {
     } else {
         match g.g_game.gameepisode {
             1 => {
-                if g.doomstat.gamemode == retail as i32 as u32 {
+                if g.doomstat.gamemode == retail {
                     lumpname = "CREDIT";
                 } else {
                     lumpname = "HELP2";
@@ -498,16 +498,15 @@ fn F_ArtScreenDrawer(g: &mut GameState) {
 }
 pub fn F_Drawer(g: &mut GameState) {
     match g.f_finale.finalestage {
-        2 => {
+        F_STAGE_CAST => {
             F_CastDrawer(g);
         }
-        0 => {
+        F_STAGE_TEXT => {
             F_TextWrite(g);
         }
-        1 => {
+        F_STAGE_ARTSCREEN => {
             F_ArtScreenDrawer(g);
         }
-        _ => {}
     };
 }
 
