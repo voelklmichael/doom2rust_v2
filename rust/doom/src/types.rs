@@ -73,7 +73,7 @@ pub type thinker_t = thinker_s;
 pub use crate::src::p_tick::{MobjRef, SpecialRef};
 pub use crate::src::info::{StateRef, InfoRef};
 pub use crate::src::g_game::PlayerRef;
-pub use crate::src::p_setup::{SectorRef, VertexRef, LineRef, SideRef, SubsectorRef};
+pub use crate::src::p_setup::{SectorRef, VertexRef, LineRef, SideRef, SubsectorRef, SegRef};
 #[derive(Copy, Clone)]
 #[repr(C, packed)]
 pub struct mapthing_t {
@@ -2803,7 +2803,7 @@ pub const ANG5: ::core::ffi::c_int = ANG90 / 18 as ::core::ffi::c_int;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct drawseg_s {
-    pub curline: *mut seg_t,
+    pub curline: SegRef,
     pub x1: ::core::ffi::c_int,
     pub x2: ::core::ffi::c_int,
     pub scale1: fixed_t,

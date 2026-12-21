@@ -851,6 +851,11 @@ impl SideRef {
     pub fn get_mut(self, s: &mut PSetupState) -> &mut side_t { &mut s.sides[self.0 as usize] }
 }
 geom_ref!(SubsectorRef, subsector_t, subsectors);
+geom_ref!(SegRef, seg_t, segs);
+impl SegRef {
+    pub fn get(self, s: &PSetupState) -> &seg_t { &s.segs[self.0 as usize] }
+    pub fn get_mut(self, s: &mut PSetupState) -> &mut seg_t { &mut s.segs[self.0 as usize] }
+}
 impl SubsectorRef {
     pub fn get(self, s: &PSetupState) -> &subsector_t { &s.subsectors[self.0 as usize] }
     pub fn get_mut(self, s: &mut PSetupState) -> &mut subsector_t { &mut s.subsectors[self.0 as usize] }

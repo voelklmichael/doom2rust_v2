@@ -525,7 +525,7 @@ pub unsafe fn R_DrawSprite(g: &mut GameState, spri: usize) {
             }
             if scale < spr.scale
                 || lowscale < spr.scale
-                    && R_PointOnSegSide(&g.p_setup, spr.gx, spr.gy, g.r_bsp.drawsegs[dsi].curline) == 0
+                    && R_PointOnSegSide(&g.p_setup, spr.gx, spr.gy, g.r_bsp.drawsegs[dsi].curline.ptr(&g.p_setup)) == 0
             {
                 if g.r_bsp.drawsegs[dsi].maskedtexturecol != CLIP_NULL {
                     R_RenderMaskedSegRange(g, dsi, r1, r2);
