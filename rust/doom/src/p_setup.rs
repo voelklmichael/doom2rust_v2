@@ -18,14 +18,14 @@ use crate::src::z_zone::{Z_FreeTags};
 use crate::src::game::{GameState};
 /// Zero-initialised, 16 byte aligned memory owned by the current level (freed one level later, like
 /// the arena of mobjs, since stale pointers may linger briefly).
-fn level_alloc(g: &mut GameState, bytes: usize) -> *mut u8 {
+unsafe fn level_alloc(g: &mut GameState, bytes: usize) -> *mut u8 {
     let mut v = vec![0u128; bytes / 16 + 1];
     let p = v.as_mut_ptr() as *mut u8;
     g.p_setup.level_mem.push(v);
     p
 }
 /// Copy of a lump in level memory (readable as the packed map structs).
-fn level_lump(g: &mut GameState, lump: ::core::ffi::c_int, min: usize) -> *mut u8 {
+unsafe fn level_lump(g: &mut GameState, lump: ::core::ffi::c_int, min: usize) -> *mut u8 {
     let d = W_LumpVec(g, lump);
     let p = level_alloc(g, d.len().max(min));
     ::core::ptr::copy_nonoverlapping(d.as_ptr(), p, d.len());
@@ -63,7 +63,7 @@ pub fn P_LoadVertexes(g: &mut GameState, lump: ::core::ffi::c_int) {
         .map(|i| vertex_t { x: (rd16(&d, i * 4) as ::core::ffi::c_int) << FRACBITS, y: (rd16(&d, i * 4 + 2) as ::core::ffi::c_int) << FRACBITS })
         .collect();
 }
-pub fn GetSectorAtNullAddress(g: &mut GameState) -> *mut sector_t {
+pub unsafe fn GetSectorAtNullAddress(g: &mut GameState) -> *mut sector_t {
     static mut null_sector_is_initialized: boolean = false_0 as boolean;
     static mut null_sector: sector_t = sector_t {
         floorheight: 0,
@@ -103,7 +103,7 @@ pub fn GetSectorAtNullAddress(g: &mut GameState) -> *mut sector_t {
     }
     return &raw mut null_sector;
 }
-pub fn P_LoadSegs(g: &mut GameState, lump: ::core::ffi::c_int) {
+pub unsafe fn P_LoadSegs(g: &mut GameState, lump: ::core::ffi::c_int) {
     let (d, n) = lump_count(g, lump, 12);
     g.p_setup.numsegs = n as ::core::ffi::c_int;
     let mut segs: Vec<seg_t> = vec![::core::mem::zeroed::<seg_t>(); n];
@@ -133,7 +133,7 @@ pub fn P_LoadSegs(g: &mut GameState, lump: ::core::ffi::c_int) {
     }
     g.p_setup.segs = segs;
 }
-pub fn P_LoadSubsectors(g: &mut GameState, lump: ::core::ffi::c_int) {
+pub unsafe fn P_LoadSubsectors(g: &mut GameState, lump: ::core::ffi::c_int) {
     let (d, n) = lump_count(g, lump, 4);
     g.p_setup.numsubsectors = n as ::core::ffi::c_int;
     let mut v: Vec<subsector_t> = vec![::core::mem::zeroed::<subsector_t>(); n];
@@ -143,7 +143,7 @@ pub fn P_LoadSubsectors(g: &mut GameState, lump: ::core::ffi::c_int) {
     }
     g.p_setup.subsectors = v;
 }
-pub fn P_LoadSectors(g: &mut GameState, lump: ::core::ffi::c_int) {
+pub unsafe fn P_LoadSectors(g: &mut GameState, lump: ::core::ffi::c_int) {
     let (d, n) = lump_count(g, lump, 26);
     g.p_setup.numsectors = n as ::core::ffi::c_int;
     let mut v: Vec<sector_t> = vec![::core::mem::zeroed::<sector_t>(); n];
@@ -160,7 +160,7 @@ pub fn P_LoadSectors(g: &mut GameState, lump: ::core::ffi::c_int) {
     }
     g.p_setup.sectors = v;
 }
-pub fn P_LoadNodes(g: &mut GameState, lump: ::core::ffi::c_int) {
+pub unsafe fn P_LoadNodes(g: &mut GameState, lump: ::core::ffi::c_int) {
     let (d, n) = lump_count(g, lump, 28);
     g.p_setup.numnodes = n as ::core::ffi::c_int;
     let mut v: Vec<node_t> = vec![::core::mem::zeroed::<node_t>(); n];
@@ -179,7 +179,7 @@ pub fn P_LoadNodes(g: &mut GameState, lump: ::core::ffi::c_int) {
     }
     g.p_setup.nodes = v;
 }
-pub fn P_LoadThings(g: &mut GameState, lump: ::core::ffi::c_int) {
+pub unsafe fn P_LoadThings(g: &mut GameState, lump: ::core::ffi::c_int) {
     let (d, numthings) = lump_count(g, lump, 10);
     for i in 0..numthings {
         let o = i * 10;
@@ -199,7 +199,7 @@ pub fn P_LoadThings(g: &mut GameState, lump: ::core::ffi::c_int) {
         P_SpawnMapThing(g, &raw mut spawnthing);
     }
 }
-pub fn P_LoadLineDefs(g: &mut GameState, lump: ::core::ffi::c_int) {
+pub unsafe fn P_LoadLineDefs(g: &mut GameState, lump: ::core::ffi::c_int) {
     let (d, n) = lump_count(g, lump, 14);
     g.p_setup.numlines = n as ::core::ffi::c_int;
     let mut v: Vec<line_t> = vec![::core::mem::zeroed::<line_t>(); n];
@@ -244,7 +244,7 @@ pub fn P_LoadLineDefs(g: &mut GameState, lump: ::core::ffi::c_int) {
     }
     g.p_setup.lines = v;
 }
-pub fn P_LoadSideDefs(g: &mut GameState, lump: ::core::ffi::c_int) {
+pub unsafe fn P_LoadSideDefs(g: &mut GameState, lump: ::core::ffi::c_int) {
     let (d, n) = lump_count(g, lump, 30);
     g.p_setup.numsides = n as ::core::ffi::c_int;
     let mut v: Vec<side_t> = vec![::core::mem::zeroed::<side_t>(); n];
@@ -259,7 +259,7 @@ pub fn P_LoadSideDefs(g: &mut GameState, lump: ::core::ffi::c_int) {
     }
     g.p_setup.sides = v;
 }
-pub fn P_LoadBlockMap(g: &mut GameState, mut lump: ::core::ffi::c_int) {
+pub unsafe fn P_LoadBlockMap(g: &mut GameState, mut lump: ::core::ffi::c_int) {
     let mut i: ::core::ffi::c_int = 0;
     let mut count: ::core::ffi::c_int = 0;
     let mut lumplen: ::core::ffi::c_int = 0;
@@ -284,84 +284,64 @@ pub fn P_LoadBlockMap(g: &mut GameState, mut lump: ::core::ffi::c_int) {
     g.p_setup.blocklinks = vec![MobjRef::NONE; (g.p_setup.bmapwidth as usize) * (g.p_setup.bmapheight as usize)];
 }
 pub fn P_GroupLines(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut j: ::core::ffi::c_int = 0;
-    let mut li: *mut line_t = ::core::ptr::null_mut::<line_t>();
-    let mut sector: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
-    let mut ss: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
-    let mut seg: *mut seg_t = ::core::ptr::null_mut::<seg_t>();
     let mut bbox: [fixed_t; 4] = [0; 4];
-    let mut block: ::core::ffi::c_int = 0;
-    ss = (g.p_setup.subsectors.as_ptr() as *mut subsector_t);
-    i = 0 as ::core::ffi::c_int;
-    while i < g.p_setup.numsubsectors {
-        seg = (g.p_setup.segs.as_ptr() as *mut seg_t).offset((((*ss).firstline) as usize) as isize);
-        (*ss).sector = SectorRef::of(&g.p_setup, (*(*seg).sidedef.ptr(&g.p_setup)).sector.ptr(&g.p_setup));
-        i += 1;
-        ss = ss.offset(1);
+    let (bmaporgx, bmaporgy, bmapwidth, bmapheight) = (g.p_setup.bmaporgx, g.p_setup.bmaporgy, g.p_setup.bmapwidth, g.p_setup.bmapheight);
+    for i in 0..g.p_setup.subsectors.len() {
+        let seg = g.p_setup.segs[g.p_setup.subsectors[i].firstline as usize];
+        g.p_setup.subsectors[i].sector = seg.sidedef.get(&g.p_setup).sector;
     }
-    li = (g.p_setup.lines.as_ptr() as *mut line_t);
-    g.p_setup.totallines = 0 as ::core::ffi::c_int;
-    i = 0 as ::core::ffi::c_int;
-    while i < g.p_setup.numlines {
+    g.p_setup.totallines = 0;
+    for i in 0..g.p_setup.lines.len() {
+        let (front, back) = (g.p_setup.lines[i].frontsector, g.p_setup.lines[i].backsector);
         g.p_setup.totallines += 1;
-        (*(*li).frontsector.ptr(&g.p_setup)).linecount += 1;
-        if !(*li).backsector.ptr(&g.p_setup).is_null() && (*li).backsector.ptr(&g.p_setup) != (*li).frontsector.ptr(&g.p_setup) {
-            (*(*li).backsector.ptr(&g.p_setup)).linecount += 1;
+        g.p_setup.sectors[front.0 as usize].linecount += 1;
+        if !back.is_none() && back != front {
+            g.p_setup.sectors[back.0 as usize].linecount += 1;
             g.p_setup.totallines += 1;
         }
-        i += 1;
-        li = li.offset(1);
     }
     g.p_setup.sector_lines = (0..g.p_setup.numsectors).map(|_| Vec::new()).collect();
-    i = 0 as ::core::ffi::c_int;
-    while i < g.p_setup.numsectors {
-        g.p_setup.sectors[(i) as usize].linecount = 0;
-        i += 1;
+    for s in g.p_setup.sectors.iter_mut() {
+        s.linecount = 0;
     }
-    i = 0 as ::core::ffi::c_int;
-    while i < g.p_setup.numlines {
-        li = (g.p_setup.lines.as_ptr() as *mut line_t).offset(((i) as usize) as isize);
-        if !(*li).frontsector.ptr(&g.p_setup).is_null() {
-            sector = (*li).frontsector.ptr(&g.p_setup);
-            g.p_setup.sector_lines[(*li).frontsector.0 as usize].push(LineRef(i as i64));
-            (*sector).linecount += 1;
+    for i in 0..g.p_setup.lines.len() {
+        let (front, back) = (g.p_setup.lines[i].frontsector, g.p_setup.lines[i].backsector);
+        if !front.is_none() {
+            g.p_setup.sector_lines[front.0 as usize].push(LineRef(i as i64));
+            g.p_setup.sectors[front.0 as usize].linecount += 1;
         }
-        if !(*li).backsector.ptr(&g.p_setup).is_null() && (*li).frontsector.ptr(&g.p_setup) != (*li).backsector.ptr(&g.p_setup) {
-            sector = (*li).backsector.ptr(&g.p_setup);
-            g.p_setup.sector_lines[(*li).backsector.0 as usize].push(LineRef(i as i64));
-            (*sector).linecount += 1;
+        if !back.is_none() && front != back {
+            g.p_setup.sector_lines[back.0 as usize].push(LineRef(i as i64));
+            g.p_setup.sectors[back.0 as usize].linecount += 1;
         }
-        i += 1;
     }
-    sector = (g.p_setup.sectors.as_ptr() as *mut sector_t);
-    i = 0 as ::core::ffi::c_int;
-    while i < g.p_setup.numsectors {
+    for i in 0..g.p_setup.sectors.len() {
         M_ClearBox(&mut bbox);
-        j = 0 as ::core::ffi::c_int;
-        while j < (*sector).linecount {
-            li = g.p_setup.sector_lines[i as usize][j as usize].ptr(&g.p_setup);
-            M_AddToBox(&mut bbox, (*(*li).v1.ptr(&g.p_setup)).x, (*(*li).v1.ptr(&g.p_setup)).y);
-            M_AddToBox(&mut bbox, (*(*li).v2.ptr(&g.p_setup)).x, (*(*li).v2.ptr(&g.p_setup)).y);
-            j += 1;
+        for j in 0..g.p_setup.sector_lines[i].len() {
+            let li = g.p_setup.sector_lines[i][j].get(&g.p_setup);
+            let (v1, v2) = (li.v1.get(&g.p_setup), li.v2.get(&g.p_setup));
+            M_AddToBox(&mut bbox, v1.x, v1.y);
+            M_AddToBox(&mut bbox, v2.x, v2.y);
         }
-        (*sector).soundorg.x = ((bbox[BOXRIGHT as ::core::ffi::c_int as usize]
+        let mut block: ::core::ffi::c_int;
+        let sector = &mut g.p_setup.sectors[i];
+        sector.soundorg.x = ((bbox[BOXRIGHT as ::core::ffi::c_int as usize]
             + bbox[BOXLEFT as ::core::ffi::c_int as usize])
             / 2 as ::core::ffi::c_int) as fixed_t;
-        (*sector).soundorg.y = ((bbox[BOXTOP as ::core::ffi::c_int as usize]
+        sector.soundorg.y = ((bbox[BOXTOP as ::core::ffi::c_int as usize]
             + bbox[BOXBOTTOM as ::core::ffi::c_int as usize])
             / 2 as ::core::ffi::c_int) as fixed_t;
-        block = bbox[BOXTOP as ::core::ffi::c_int as usize] - g.p_setup.bmaporgy as ::core::ffi::c_int
+        block = bbox[BOXTOP as ::core::ffi::c_int as usize] - bmaporgy as ::core::ffi::c_int
             + 32 as ::core::ffi::c_int * FRACUNIT
             >> MAPBLOCKSHIFT;
-        block = if block >= g.p_setup.bmapheight {
-            g.p_setup.bmapheight - 1 as ::core::ffi::c_int
+        block = if block >= bmapheight {
+            bmapheight - 1 as ::core::ffi::c_int
         } else {
             block
         };
-        (*sector).blockbox[BOXTOP as ::core::ffi::c_int as usize] = block;
+        sector.blockbox[BOXTOP as ::core::ffi::c_int as usize] = block;
         block = bbox[BOXBOTTOM as ::core::ffi::c_int as usize]
-            - g.p_setup.bmaporgy as ::core::ffi::c_int
+            - bmaporgy as ::core::ffi::c_int
             - 32 as ::core::ffi::c_int * FRACUNIT
             >> MAPBLOCKSHIFT;
         block = if block < 0 as ::core::ffi::c_int {
@@ -369,18 +349,18 @@ pub fn P_GroupLines(g: &mut GameState) {
         } else {
             block
         };
-        (*sector).blockbox[BOXBOTTOM as ::core::ffi::c_int as usize] = block;
-        block = bbox[BOXRIGHT as ::core::ffi::c_int as usize] - g.p_setup.bmaporgx as ::core::ffi::c_int
+        sector.blockbox[BOXBOTTOM as ::core::ffi::c_int as usize] = block;
+        block = bbox[BOXRIGHT as ::core::ffi::c_int as usize] - bmaporgx as ::core::ffi::c_int
             + 32 as ::core::ffi::c_int * FRACUNIT
             >> MAPBLOCKSHIFT;
-        block = if block >= g.p_setup.bmapwidth {
-            g.p_setup.bmapwidth - 1 as ::core::ffi::c_int
+        block = if block >= bmapwidth {
+            bmapwidth - 1 as ::core::ffi::c_int
         } else {
             block
         };
-        (*sector).blockbox[BOXRIGHT as ::core::ffi::c_int as usize] = block;
+        sector.blockbox[BOXRIGHT as ::core::ffi::c_int as usize] = block;
         block = bbox[BOXLEFT as ::core::ffi::c_int as usize]
-            - g.p_setup.bmaporgx as ::core::ffi::c_int
+            - bmaporgx as ::core::ffi::c_int
             - 32 as ::core::ffi::c_int * FRACUNIT
             >> MAPBLOCKSHIFT;
         block = if block < 0 as ::core::ffi::c_int {
@@ -388,12 +368,10 @@ pub fn P_GroupLines(g: &mut GameState) {
         } else {
             block
         };
-        (*sector).blockbox[BOXLEFT as ::core::ffi::c_int as usize] = block;
-        i += 1;
-        sector = sector.offset(1);
+        sector.blockbox[BOXLEFT as ::core::ffi::c_int as usize] = block;
     }
 }
-fn PadRejectArray(g: &mut GameState, mut array: *mut byte, mut len: ::core::ffi::c_uint) {
+unsafe fn PadRejectArray(g: &mut GameState, mut array: *mut byte, mut len: ::core::ffi::c_uint) {
     let mut i: ::core::ffi::c_uint = 0;
     let mut byte_num: ::core::ffi::c_uint = 0;
     let mut dest: *mut byte = ::core::ptr::null_mut::<byte>();
@@ -429,7 +407,7 @@ fn PadRejectArray(g: &mut GameState, mut array: *mut byte, mut len: ::core::ffi:
                 .wrapping_sub(::core::mem::size_of::<[::core::ffi::c_uint; 4]>() as size_t)) as usize);
     }
 }
-fn P_LoadReject(g: &mut GameState, mut lumpnum: ::core::ffi::c_int) {
+unsafe fn P_LoadReject(g: &mut GameState, mut lumpnum: ::core::ffi::c_int) {
     let mut minlength: ::core::ffi::c_int = 0;
     let mut lumplen: ::core::ffi::c_int = 0;
     minlength = (g.p_setup.numsectors * g.p_setup.numsectors + 7 as ::core::ffi::c_int) / 8 as ::core::ffi::c_int;
@@ -441,7 +419,7 @@ fn P_LoadReject(g: &mut GameState, mut lumpnum: ::core::ffi::c_int) {
         { let __a0 = g.p_setup.rejectmatrix.offset(lumplen as isize); PadRejectArray(g, __a0, (minlength - lumplen) as ::core::ffi::c_uint); };
     };
 }
-pub fn P_SetupLevel(g: &mut GameState, 
+pub unsafe fn P_SetupLevel(g: &mut GameState, 
     mut episode: ::core::ffi::c_int,
     mut map: ::core::ffi::c_int,
     mut playermask: ::core::ffi::c_int,
@@ -508,7 +486,7 @@ pub fn P_SetupLevel(g: &mut GameState,
     P_SpawnSpecials(g);
     // R_PrecacheLevel is gone: lumps are always resident (the lump store is never purged).
 }
-pub fn P_Init(g: &mut GameState) {
+pub unsafe fn P_Init(g: &mut GameState) {
     P_InitSwitchList(g);
     P_InitPicAnims(g);
     { let names = g.info.sprnames; R_InitSprites(g, &names); }
@@ -601,10 +579,10 @@ impl PSetupState {
 pub struct SectorRef(pub i64);
 impl SectorRef {
     pub const NONE: SectorRef = SectorRef(i64::MIN);
-    pub fn of(s: &PSetupState, p: *mut sector_t) -> SectorRef {
+    pub unsafe fn of(s: &PSetupState, p: *mut sector_t) -> SectorRef {
         if p.is_null() { SectorRef::NONE } else { SectorRef(p.offset_from(s.sectors.as_ptr()) as i64) }
     }
-    pub fn ptr(self, s: &PSetupState) -> *mut sector_t {
+    pub unsafe fn ptr(self, s: &PSetupState) -> *mut sector_t {
         if self == SectorRef::NONE { ::core::ptr::null_mut() } else { (s.sectors.as_ptr() as *mut sector_t).offset(self.0 as isize) }
     }
     pub fn get(self, s: &PSetupState) -> &sector_t { &s.sectors[self.0 as usize] }
@@ -621,10 +599,10 @@ macro_rules! geom_ref {
         pub struct $name(pub i64);
         impl $name {
             pub const NONE: $name = $name(i64::MIN);
-            pub fn of(s: &PSetupState, p: *mut $ty) -> $name {
+            pub unsafe fn of(s: &PSetupState, p: *mut $ty) -> $name {
                 if p.is_null() { $name::NONE } else { $name(p.offset_from(s.$base.as_ptr()) as i64) }
             }
-            pub fn ptr(self, s: &PSetupState) -> *mut $ty {
+            pub unsafe fn ptr(self, s: &PSetupState) -> *mut $ty {
                 if self == $name::NONE { ::core::ptr::null_mut() } else { (s.$base.as_ptr() as *mut $ty).offset(self.0 as isize) }
             }
         }
@@ -669,10 +647,10 @@ macro_rules! arr_ref {
             pub fn from_index(i: i64) -> $name { $name(i + 1) }
             pub fn index(self) -> i64 { self.0 - 1 }
             pub fn is_none(self) -> bool { self == $name::NONE }
-            pub fn of(s: &$st, p: *mut $ty) -> $name {
+            pub unsafe fn of(s: &$st, p: *mut $ty) -> $name {
                 if p.is_null() { $name::NONE } else { $name(p.offset_from(s.$field.as_ptr()) as i64 + 1) }
             }
-            pub fn ptr(self, s: &$st) -> *mut $ty {
+            pub unsafe fn ptr(self, s: &$st) -> *mut $ty {
                 if self == $name::NONE { ::core::ptr::null_mut() } else { (s.$field.as_ptr() as *mut $ty).offset((self.0 - 1) as isize) }
             }
         }
