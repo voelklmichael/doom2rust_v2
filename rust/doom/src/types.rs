@@ -2612,7 +2612,7 @@ pub struct intercept_t {
 }
 #[derive(Copy, Clone)]
 #[repr(C)]
-pub union C2RustUnnamed_98e6d6ff {
+pub struct C2RustUnnamed_98e6d6ff {
     pub thing: MobjRef,
     pub line: LineRef,
 }
@@ -2625,7 +2625,7 @@ pub const PT_ADDLINES: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
 pub const PT_ADDTHINGS: ::core::ffi::c_int = 2 as ::core::ffi::c_int;
 pub const MAXSPECIALCROSS_ORIGINAL: ::core::ffi::c_int = 8 as ::core::ffi::c_int;
 pub const DEFAULT_SPECHIT_MAGIC: ::core::ffi::c_int = 0x1c09c98 as ::core::ffi::c_int;
-pub type traverser_t = Option<unsafe extern "C" fn(&mut GameState, *mut intercept_t) -> boolean>;
+pub type traverser_t = Option<unsafe extern "C" fn(&mut GameState, intercept_t) -> boolean>;
 pub const MAPBLOCKSIZE: ::core::ffi::c_int = MAPBLOCKUNITS * FRACUNIT;
 pub const MAPBTOFRAC: ::core::ffi::c_int = MAPBLOCKSHIFT - FRACBITS;
 pub const MAXINTERCEPTS_ORIGINAL: ::core::ffi::c_int = 128 as ::core::ffi::c_int;

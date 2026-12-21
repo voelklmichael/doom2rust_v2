@@ -49,8 +49,7 @@ pub unsafe extern "C" fn P_InitSwitchList(g: &mut GameState) {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_StartButton(g: &mut GameState, 
+pub fn P_StartButton(g: &mut GameState, 
     line: LineRef,
     mut w: bwhere_e,
     mut texture: ::core::ffi::c_int,
