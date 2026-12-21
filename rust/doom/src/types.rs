@@ -1699,23 +1699,8 @@ pub const mus_None: C2RustUnnamed_NUMMUSIC = 0;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct _wad_file_s {
-    pub file_class: *mut wad_file_class_t,
     pub mapped: *mut byte,
     pub length: ::core::ffi::c_uint,
-}
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct wad_file_class_t {
-    pub OpenFile: Option<unsafe fn(&mut GameState, &str) -> *mut wad_file_t>,
-    pub CloseFile: Option<unsafe extern "C" fn(&mut GameState, *mut wad_file_t) -> ()>,
-    pub Read: Option<
-        unsafe extern "C" fn(&mut GameState, 
-            *mut wad_file_t,
-            ::core::ffi::c_uint,
-            *mut ::core::ffi::c_void,
-            size_t,
-        ) -> size_t,
-    >,
 }
 pub type wad_file_t = _wad_file_s;
 #[derive(Copy, Clone)]

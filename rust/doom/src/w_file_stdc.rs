@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::src::game::{GameState};
-use crate::src::z_zone::{Z_Free, Z_Malloc};
-unsafe fn W_StdC_OpenFile(g: &mut GameState, path: &str) -> *mut wad_file_t {
+use crate::src::z_zone::Z_Malloc;
+pub unsafe fn W_StdC_OpenFile(g: &mut GameState, path: &str) -> *mut wad_file_t {
     let file = match ::std::fs::File::open(path) {
         Ok(f) => f,
         Err(_) => return ::core::ptr::null_mut::<wad_file_t>(),
@@ -15,7 +15,6 @@ unsafe fn W_StdC_OpenFile(g: &mut GameState, path: &str) -> *mut wad_file_t {
         PU_STATIC as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
     ) as *mut stdc_wad_file_t;
-    (*result).wad.file_class = &raw mut stdc_wad_file;
     (*result).wad.mapped = ::core::ptr::null_mut::<byte>();
     (*result).wad.length = length;
     // The File lives in GameState; the zone-allocated struct only holds its slot index.
@@ -27,17 +26,11 @@ unsafe fn W_StdC_OpenFile(g: &mut GameState, path: &str) -> *mut wad_file_t {
     (*result).fstream = slot;
     return &raw mut (*result).wad;
 }
-unsafe extern "C" fn W_StdC_CloseFile(g: &mut GameState, mut wad: *mut wad_file_t) {
-    let stdc_wad = wad as *mut stdc_wad_file_t;
-    g.w_file_stdc.files[(*stdc_wad).fstream] = None;
-    Z_Free(g, stdc_wad as *mut ::core::ffi::c_void);
-}
-#[no_mangle]
-pub unsafe extern "C" fn W_StdC_Read(g: &mut GameState, 
-    mut wad: *mut wad_file_t,
-    mut offset: ::core::ffi::c_uint,
-    mut buffer: *mut ::core::ffi::c_void,
-    mut buffer_len: size_t,
+pub unsafe fn W_StdC_Read(g: &mut GameState, 
+    wad: *mut wad_file_t,
+    offset: ::core::ffi::c_uint,
+    buffer: *mut ::core::ffi::c_void,
+    buffer_len: size_t,
 ) -> size_t {
     use ::std::io::{Read, Seek, SeekFrom};
     let stdc_wad = wad as *mut stdc_wad_file_t;
@@ -59,24 +52,6 @@ pub unsafe extern "C" fn W_StdC_Read(g: &mut GameState,
     }
     return total as size_t;
 }
-#[no_mangle]
-pub static mut stdc_wad_file: wad_file_class_t = unsafe {
-    wad_file_class_t {
-        OpenFile: Some(
-            W_StdC_OpenFile as unsafe fn(&mut GameState, &str) -> *mut wad_file_t,
-        ),
-        CloseFile: Some(W_StdC_CloseFile as unsafe extern "C" fn(&mut GameState, *mut wad_file_t) -> ()),
-        Read: Some(
-            W_StdC_Read
-                as unsafe extern "C" fn(&mut GameState, 
-                    *mut wad_file_t,
-                    ::core::ffi::c_uint,
-                    *mut ::core::ffi::c_void,
-                    size_t,
-                ) -> size_t,
-        ),
-    }
-};
 
 pub struct WFileStdcState {
     pub files: Vec<Option<::std::fs::File>>,
