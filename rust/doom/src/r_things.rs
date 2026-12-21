@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::{LineRef, SectorRef};
 use crate::types::*;
 use crate::src::i_system::{I_Error};

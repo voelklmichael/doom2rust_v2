@@ -26,7 +26,6 @@ use crate::src::statdump::{StatCopy};
 use crate::src::v_video::{V_ScreenShot};
 use crate::src::w_wad::{W_LumpVecName, W_CheckNumForName, W_ReleaseLumpName};
 use crate::src::wi_stuff::{WI_End, WI_Start, WI_Ticker};
-use crate::src::z_zone::{Z_CheckHeap, Z_Free, Z_Malloc};
 use crate::src::game::GameState;
 fn WeaponSelectable(g: &mut GameState, mut weapon: weapontype_t) -> boolean {
     if weapon as ::core::ffi::c_uint == wp_supershotgun as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -382,7 +381,6 @@ pub unsafe fn G_DoLoadLevel(g: &mut GameState) {
     { let __a0 = g.g_game.gameepisode; let __a1 = g.g_game.gamemap; let __a3 = g.g_game.gameskill; P_SetupLevel(g, __a0, __a1, 0 as ::core::ffi::c_int, __a3); };
     g.g_game.displayplayer = g.g_game.consoleplayer;
     g.g_game.gameaction = ga_nothing;
-    Z_CheckHeap(g);
     g.g_game.gamekeydown.fill(0);
     g.g_game.joystrafemove = 0 as ::core::ffi::c_int;
     g.g_game.joyymove = g.g_game.joystrafemove;

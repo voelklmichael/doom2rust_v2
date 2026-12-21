@@ -198,10 +198,8 @@ unsafe fn main_0(g: &mut GameState, args: Vec<String>) -> ::core::ffi::c_int {
 }
 pub fn main() {
     let args: Vec<String> = ::std::env::args().collect();
-    unsafe {
-        let state = GameState::new_leaked();
-        ::std::process::exit(main_0(state, args) as i32)
-    }
+    let state = GameState::new_leaked();
+    ::std::process::exit(unsafe { main_0(state, args) } as i32)
 }
 
 pub struct DoomgenericHeadlessState {

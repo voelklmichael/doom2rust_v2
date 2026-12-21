@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 #[allow(unused_imports)]
 use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
 use crate::src::g_game::{G_WorldDone};
@@ -6,7 +7,6 @@ use crate::src::m_random::{M_Random};
 use crate::src::s_sound::{S_ChangeMusic, S_StartSound, S_StartSoundNoOrigin};
 use crate::src::v_video::{V_DrawPatch};
 use crate::src::w_wad::{W_CacheLumpName, W_CheckNumForName, W_ReleaseLumpName};
-use crate::src::z_zone::{Z_Malloc};
 use crate::types::{
     ANIM_ALWAYS,
     ANIM_LEVEL,

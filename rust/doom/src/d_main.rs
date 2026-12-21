@@ -31,7 +31,6 @@ use crate::src::v_video::{V_DrawMouseSpeedBox, V_DrawPatch, V_DrawPatchDirect, V
 use crate::src::w_main::{W_ParseCommandLine};
 use crate::src::w_wad::{W_AddFile, W_LumpVecName, W_CheckCorrectIWAD, W_CheckNumForName, W_GenerateHashTable};
 use crate::src::wi_stuff::{WI_Drawer};
-use crate::src::z_zone::{Z_Init, Z_Malloc};
 use crate::src::game::{GameState};
 pub unsafe fn D_ProcessEvents(g: &mut GameState) {
     if g.d_main.storedemo != 0 {
@@ -552,7 +551,6 @@ pub unsafe fn D_DoomMain(g: &mut GameState) {
     );
     I_PrintBanner(PACKAGE_STRING);
     ::std::print!("Z_Init: Init zone memory allocation daemon. \n");
-    Z_Init(g);
     g.d_main.nomonsters = M_CheckParm(g, "-nomonsters") as boolean;
     g.d_main.respawnparm = M_CheckParm(g, "-respawn") as boolean;
     g.d_main.fastparm = M_CheckParm(g, "-fast") as boolean;

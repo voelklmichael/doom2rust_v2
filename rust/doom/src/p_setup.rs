@@ -14,7 +14,6 @@ use crate::src::r_data::{R_FlatNumForName, R_TextureNumForName};
 use crate::src::r_things::{R_InitSprites};
 use crate::src::s_sound::{S_Start};
 use crate::src::w_wad::{W_GetNumForName, W_LumpLength, W_LumpVec};
-use crate::src::z_zone::{Z_FreeTags};
 use crate::src::game::{GameState};
 /// Little-endian i16 at byte offset `o` of a lump (0 past the end).
 fn rd16(d: &[u8], o: usize) -> i16 {
@@ -386,10 +385,6 @@ pub fn P_SetupLevel(g: &mut GameState,
     }
     g.g_game.players[g.g_game.consoleplayer as usize].viewz = 1 as ::core::ffi::c_int as fixed_t;
     S_Start(g);
-    Z_FreeTags(g, 
-        PU_LEVEL as ::core::ffi::c_int,
-        PU_PURGELEVEL as ::core::ffi::c_int - 1 as ::core::ffi::c_int,
-    );
     g.p_setup.prev_level_mem = ::core::mem::take(&mut g.p_setup.level_mem);
     P_InitThinkers(g);
     let lumpname_s: String = if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint {
