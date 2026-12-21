@@ -3,7 +3,7 @@ use crate::src::m_fixed::{FixedMul};
 use crate::src::r_data::{R_GetColumn};
 use crate::src::r_draw::CM_NULL;
 use crate::src::r_main::{R_PointToDist, R_ScaleFromGlobalAngle};
-use crate::src::r_plane::{R_CheckPlane};
+use crate::src::r_plane::{R_CheckPlane, CLIP_NULL, CLIP_SCREENH, CLIP_NEGONE};
 use crate::src::r_things::{R_DrawMaskedColumn};
 use crate::types::{
     ANG180,
@@ -40,13 +40,12 @@ use crate::types::{
     side_t,
     size_t,
     true_0,
-    visplane_t,
 };
 use crate::src::game::{GameState};
 #[no_mangle]
 pub static mut toptexture: ::core::ffi::c_int = 0;
 pub unsafe fn R_RenderMaskedSegRange(g: &mut GameState, 
-    mut ds: *mut drawseg_t,
+    ds: usize,
     mut x1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
 ) {
@@ -54,7 +53,7 @@ pub unsafe fn R_RenderMaskedSegRange(g: &mut GameState,
     let mut col: *mut column_t = ::core::ptr::null_mut::<column_t>();
     let mut lightnum: ::core::ffi::c_int = 0;
     let mut texnum: ::core::ffi::c_int = 0;
-    g.r_bsp.curline = (*ds).curline;
+    g.r_bsp.curline = g.r_bsp.drawsegs[ds].curline;
     g.r_bsp.frontsector = (*g.r_bsp.curline).frontsector;
     g.r_bsp.backsector = (*g.r_bsp.curline).backsector;
     texnum = g.r_data.texturetranslation[(*(*g.r_bsp.curline).sidedef).midtexture as usize];
@@ -71,11 +70,11 @@ pub unsafe fn R_RenderMaskedSegRange(g: &mut GameState,
     } else {
         g.r_segs.walllights = g.r_main.scalelight[(lightnum) as usize];
     }
-    g.r_segs.maskedtexturecol = (*ds).maskedtexturecol;
-    g.r_segs.rw_scalestep = (*ds).scalestep;
-    g.r_things.spryscale = (*ds).scale1 + (x1 as fixed_t - (*ds).x1 as fixed_t) * g.r_segs.rw_scalestep;
-    g.r_things.mfloorclip = (*ds).sprbottomclip;
-    g.r_things.mceilingclip = (*ds).sprtopclip;
+    g.r_segs.maskedtexturecol = g.r_bsp.drawsegs[ds].maskedtexturecol;
+    g.r_segs.rw_scalestep = g.r_bsp.drawsegs[ds].scalestep;
+    g.r_things.spryscale = g.r_bsp.drawsegs[ds].scale1 + (x1 as fixed_t - g.r_bsp.drawsegs[ds].x1 as fixed_t) * g.r_segs.rw_scalestep;
+    g.r_things.mfloorclip = g.r_bsp.drawsegs[ds].sprbottomclip;
+    g.r_things.mceilingclip = g.r_bsp.drawsegs[ds].sprtopclip;
     if (*(*g.r_bsp.curline).linedef).flags as ::core::ffi::c_int & ML_DONTPEGBOTTOM != 0 {
         g.r_draw.dc_texturemid = if (*g.r_bsp.frontsector).floorheight > (*g.r_bsp.backsector).floorheight {
             (*g.r_bsp.frontsector).floorheight
@@ -97,7 +96,7 @@ pub unsafe fn R_RenderMaskedSegRange(g: &mut GameState,
     }
     g.r_draw.dc_x = x1;
     while g.r_draw.dc_x <= x2 {
-        if *g.r_segs.maskedtexturecol.offset(g.r_draw.dc_x as isize) as ::core::ffi::c_int != SHRT_MAX {
+        if g.r_plane.clipmem[(g.r_segs.maskedtexturecol + g.r_draw.dc_x as isize) as usize] as ::core::ffi::c_int != SHRT_MAX {
             if g.r_main.fixedcolormap == CM_NULL {
                 index = (g.r_things.spryscale >> LIGHTSCALESHIFT) as ::core::ffi::c_uint;
                 if index >= MAXLIGHTSCALE as ::core::ffi::c_uint {
@@ -108,11 +107,11 @@ pub unsafe fn R_RenderMaskedSegRange(g: &mut GameState,
             g.r_things.sprtopscreen = g.r_main.centeryfrac - FixedMul(g.r_draw.dc_texturemid, g.r_things.spryscale);
             g.r_draw.dc_iscale = (0xffffffff as ::core::ffi::c_uint)
                 .wrapping_div(g.r_things.spryscale as ::core::ffi::c_uint) as fixed_t;
-            let mcol = *g.r_segs.maskedtexturecol.offset(g.r_draw.dc_x as isize) as ::core::ffi::c_int;
+            let mcol = g.r_plane.clipmem[(g.r_segs.maskedtexturecol + g.r_draw.dc_x as isize) as usize] as ::core::ffi::c_int;
             let (csrc, cofs) = R_GetColumn(g, texnum, mcol);
             // the column header sits 3 bytes before the data (vanilla: pointer arithmetic)
             R_DrawMaskedColumn(g, csrc, cofs.wrapping_sub(3));
-            *g.r_segs.maskedtexturecol.offset(g.r_draw.dc_x as isize) = SHRT_MAX as ::core::ffi::c_short;
+            g.r_plane.clipmem[(g.r_segs.maskedtexturecol + g.r_draw.dc_x as isize) as usize] = SHRT_MAX as ::core::ffi::c_short;
         }
         g.r_things.spryscale += g.r_segs.rw_scalestep;
         g.r_draw.dc_x += 1;
@@ -139,8 +138,8 @@ pub unsafe fn R_RenderSegLoop(g: &mut GameState) {
                 bottom = g.r_plane.floorclip[g.r_segs.rw_x as usize] as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
             }
             if top <= bottom {
-                (*g.r_plane.ceilingplane).top[g.r_segs.rw_x as usize] = top as byte;
-                (*g.r_plane.ceilingplane).bottom[g.r_segs.rw_x as usize] = bottom as byte;
+                g.r_plane.visplanes[g.r_plane.ceilingplane].top[(g.r_segs.rw_x + 1) as usize] = top as byte;
+                g.r_plane.visplanes[g.r_plane.ceilingplane].bottom[(g.r_segs.rw_x + 1) as usize] = bottom as byte;
             }
         }
         yh = (g.r_segs.bottomfrac >> HEIGHTBITS) as ::core::ffi::c_int;
@@ -154,8 +153,8 @@ pub unsafe fn R_RenderSegLoop(g: &mut GameState) {
                 top = g.r_plane.ceilingclip[g.r_segs.rw_x as usize] as ::core::ffi::c_int + 1 as ::core::ffi::c_int;
             }
             if top <= bottom {
-                (*g.r_plane.floorplane).top[g.r_segs.rw_x as usize] = top as byte;
-                (*g.r_plane.floorplane).bottom[g.r_segs.rw_x as usize] = bottom as byte;
+                g.r_plane.visplanes[g.r_plane.floorplane].top[(g.r_segs.rw_x + 1) as usize] = top as byte;
+                g.r_plane.visplanes[g.r_plane.floorplane].bottom[(g.r_segs.rw_x + 1) as usize] = bottom as byte;
             }
         }
         if g.r_segs.segtextured != 0 {
@@ -225,7 +224,7 @@ pub unsafe fn R_RenderSegLoop(g: &mut GameState) {
                 g.r_plane.floorclip[g.r_segs.rw_x as usize] = (yh + 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
             }
             if g.r_segs.maskedtexture != 0 {
-                *g.r_segs.maskedtexturecol.offset(g.r_segs.rw_x as isize) = texturecolumn as ::core::ffi::c_short;
+                g.r_plane.clipmem[(g.r_segs.maskedtexturecol + g.r_segs.rw_x as isize) as usize] = texturecolumn as ::core::ffi::c_short;
             }
         }
         g.r_segs.rw_scale += g.r_segs.rw_scalestep;
@@ -244,8 +243,7 @@ pub unsafe fn R_StoreWallRange(g: &mut GameState,
     let mut offsetangle: angle_t = 0;
     let mut vtop: fixed_t = 0;
     let mut lightnum: ::core::ffi::c_int = 0;
-    if g.r_bsp.ds_p == (&raw mut g.r_bsp.drawsegs as *mut drawseg_t).offset(MAXDRAWSEGS as isize) as *mut drawseg_t
-    {
+    if g.r_bsp.ds_p == MAXDRAWSEGS as usize {
         return;
     }
     if start >= g.r_draw.viewwidth || start > stop {
@@ -265,20 +263,20 @@ pub unsafe fn R_StoreWallRange(g: &mut GameState,
     sineval = g.tables.finesine[(distangle >> ANGLETOFINESHIFT) as usize];
     g.r_segs.rw_distance = FixedMul(hyp, sineval);
     g.r_segs.rw_x = start;
-    (*g.r_bsp.ds_p).x1 = g.r_segs.rw_x;
-    (*g.r_bsp.ds_p).x2 = stop;
-    (*g.r_bsp.ds_p).curline = g.r_bsp.curline;
+    g.r_bsp.drawsegs[g.r_bsp.ds_p].x1 = g.r_segs.rw_x;
+    g.r_bsp.drawsegs[g.r_bsp.ds_p].x2 = stop;
+    g.r_bsp.drawsegs[g.r_bsp.ds_p].curline = g.r_bsp.curline;
     g.r_segs.rw_stopx = stop + 1 as ::core::ffi::c_int;
     g.r_segs.rw_scale = R_ScaleFromGlobalAngle(g.alias(), g.r_main.viewangle.wrapping_add(g.r_main.xtoviewangle[start as usize]));
-    (*g.r_bsp.ds_p).scale1 = g.r_segs.rw_scale;
+    g.r_bsp.drawsegs[g.r_bsp.ds_p].scale1 = g.r_segs.rw_scale;
     if stop > start {
-        (*g.r_bsp.ds_p).scale2 =
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].scale2 =
             R_ScaleFromGlobalAngle(g.alias(), g.r_main.viewangle.wrapping_add(g.r_main.xtoviewangle[stop as usize]));
-        g.r_segs.rw_scalestep = (((*g.r_bsp.ds_p).scale2 as ::core::ffi::c_int - g.r_segs.rw_scale as ::core::ffi::c_int)
+        g.r_segs.rw_scalestep = ((g.r_bsp.drawsegs[g.r_bsp.ds_p].scale2 as ::core::ffi::c_int - g.r_segs.rw_scale as ::core::ffi::c_int)
             / (stop - start)) as fixed_t;
-        (*g.r_bsp.ds_p).scalestep = g.r_segs.rw_scalestep;
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].scalestep = g.r_segs.rw_scalestep;
     } else {
-        (*g.r_bsp.ds_p).scale2 = (*g.r_bsp.ds_p).scale1;
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].scale2 = g.r_bsp.drawsegs[g.r_bsp.ds_p].scale1;
     }
     g.r_segs.worldtop = ((*g.r_bsp.frontsector).ceilingheight - g.r_main.viewz) as ::core::ffi::c_int;
     g.r_segs.worldbottom = ((*g.r_bsp.frontsector).floorheight - g.r_main.viewz) as ::core::ffi::c_int;
@@ -286,7 +284,7 @@ pub unsafe fn R_StoreWallRange(g: &mut GameState,
     g.r_segs.bottomtexture = g.r_segs.maskedtexture as ::core::ffi::c_int;
     toptexture = g.r_segs.bottomtexture;
     g.r_segs.midtexture = toptexture;
-    (*g.r_bsp.ds_p).maskedtexturecol = ::core::ptr::null_mut::<::core::ffi::c_short>();
+    g.r_bsp.drawsegs[g.r_bsp.ds_p].maskedtexturecol = CLIP_NULL;
     if g.r_bsp.backsector.is_null() {
         g.r_segs.midtexture = g.r_data.texturetranslation[(*g.r_bsp.sidedef).midtexture as usize];
         g.r_segs.markceiling = true_0 as boolean;
@@ -299,38 +297,38 @@ pub unsafe fn R_StoreWallRange(g: &mut GameState,
             g.r_segs.rw_midtexturemid = g.r_segs.worldtop as fixed_t;
         }
         g.r_segs.rw_midtexturemid += (*g.r_bsp.sidedef).rowoffset;
-        (*g.r_bsp.ds_p).silhouette = SIL_BOTH;
-        (*g.r_bsp.ds_p).sprtopclip = &raw mut g.r_things.screenheightarray as *mut ::core::ffi::c_short;
-        (*g.r_bsp.ds_p).sprbottomclip = &raw mut g.r_things.negonearray as *mut ::core::ffi::c_short;
-        (*g.r_bsp.ds_p).bsilheight = INT_MAX as fixed_t;
-        (*g.r_bsp.ds_p).tsilheight = INT_MIN as fixed_t;
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette = SIL_BOTH;
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].sprtopclip = CLIP_SCREENH;
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].sprbottomclip = CLIP_NEGONE;
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].bsilheight = INT_MAX as fixed_t;
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].tsilheight = INT_MIN as fixed_t;
     } else {
-        (*g.r_bsp.ds_p).sprbottomclip = ::core::ptr::null_mut::<::core::ffi::c_short>();
-        (*g.r_bsp.ds_p).sprtopclip = (*g.r_bsp.ds_p).sprbottomclip;
-        (*g.r_bsp.ds_p).silhouette = 0 as ::core::ffi::c_int;
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].sprbottomclip = CLIP_NULL;
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].sprtopclip = g.r_bsp.drawsegs[g.r_bsp.ds_p].sprbottomclip;
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette = 0 as ::core::ffi::c_int;
         if (*g.r_bsp.frontsector).floorheight > (*g.r_bsp.backsector).floorheight {
-            (*g.r_bsp.ds_p).silhouette = SIL_BOTTOM;
-            (*g.r_bsp.ds_p).bsilheight = (*g.r_bsp.frontsector).floorheight;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette = SIL_BOTTOM;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].bsilheight = (*g.r_bsp.frontsector).floorheight;
         } else if (*g.r_bsp.backsector).floorheight > g.r_main.viewz {
-            (*g.r_bsp.ds_p).silhouette = SIL_BOTTOM;
-            (*g.r_bsp.ds_p).bsilheight = INT_MAX as fixed_t;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette = SIL_BOTTOM;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].bsilheight = INT_MAX as fixed_t;
         }
         if (*g.r_bsp.frontsector).ceilingheight < (*g.r_bsp.backsector).ceilingheight {
-            (*g.r_bsp.ds_p).silhouette |= SIL_TOP;
-            (*g.r_bsp.ds_p).tsilheight = (*g.r_bsp.frontsector).ceilingheight;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette |= SIL_TOP;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].tsilheight = (*g.r_bsp.frontsector).ceilingheight;
         } else if (*g.r_bsp.backsector).ceilingheight < g.r_main.viewz {
-            (*g.r_bsp.ds_p).silhouette |= SIL_TOP;
-            (*g.r_bsp.ds_p).tsilheight = INT_MIN as fixed_t;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette |= SIL_TOP;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].tsilheight = INT_MIN as fixed_t;
         }
         if (*g.r_bsp.backsector).ceilingheight <= (*g.r_bsp.frontsector).floorheight {
-            (*g.r_bsp.ds_p).sprbottomclip = &raw mut g.r_things.negonearray as *mut ::core::ffi::c_short;
-            (*g.r_bsp.ds_p).bsilheight = INT_MAX as fixed_t;
-            (*g.r_bsp.ds_p).silhouette |= SIL_BOTTOM;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].sprbottomclip = CLIP_NEGONE;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].bsilheight = INT_MAX as fixed_t;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette |= SIL_BOTTOM;
         }
         if (*g.r_bsp.backsector).floorheight >= (*g.r_bsp.frontsector).ceilingheight {
-            (*g.r_bsp.ds_p).sprtopclip = &raw mut g.r_things.screenheightarray as *mut ::core::ffi::c_short;
-            (*g.r_bsp.ds_p).tsilheight = INT_MIN as fixed_t;
-            (*g.r_bsp.ds_p).silhouette |= SIL_TOP;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].sprtopclip = CLIP_SCREENH;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].tsilheight = INT_MIN as fixed_t;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette |= SIL_TOP;
         }
         g.r_segs.worldhigh = ((*g.r_bsp.backsector).ceilingheight - g.r_main.viewz) as ::core::ffi::c_int;
         g.r_segs.worldlow = ((*g.r_bsp.backsector).floorheight - g.r_main.viewz) as ::core::ffi::c_int;
@@ -387,9 +385,9 @@ pub unsafe fn R_StoreWallRange(g: &mut GameState,
         g.r_segs.rw_bottomtexturemid += (*g.r_bsp.sidedef).rowoffset;
         if (*g.r_bsp.sidedef).midtexture != 0 {
             g.r_segs.maskedtexture = true_0 as boolean;
-            g.r_segs.maskedtexturecol = g.r_plane.lastopening.offset(-(g.r_segs.rw_x as isize));
-            (*g.r_bsp.ds_p).maskedtexturecol = g.r_segs.maskedtexturecol;
-            g.r_plane.lastopening = g.r_plane.lastopening.offset((g.r_segs.rw_stopx - g.r_segs.rw_x) as isize);
+            g.r_segs.maskedtexturecol = g.r_plane.lastopening - g.r_segs.rw_x as isize;
+            g.r_bsp.drawsegs[g.r_bsp.ds_p].maskedtexturecol = g.r_segs.maskedtexturecol;
+            g.r_plane.lastopening += (g.r_segs.rw_stopx - g.r_segs.rw_x) as isize;
         }
     }
     g.r_segs.segtextured = (g.r_segs.midtexture | toptexture | g.r_segs.bottomtexture) as boolean | g.r_segs.maskedtexture;
@@ -457,35 +455,45 @@ pub unsafe fn R_StoreWallRange(g: &mut GameState,
         }
     }
     if g.r_segs.markceiling != 0 {
-        g.r_plane.ceilingplane = R_CheckPlane(g.alias(), g.r_plane.ceilingplane, g.r_segs.rw_x, g.r_segs.rw_stopx - 1 as ::core::ffi::c_int);
+        g.r_plane.ceilingplane = R_CheckPlane(g, g.r_plane.ceilingplane, g.r_segs.rw_x, g.r_segs.rw_stopx - 1 as ::core::ffi::c_int);
     }
     if g.r_segs.markfloor != 0 {
-        g.r_plane.floorplane = R_CheckPlane(g.alias(), g.r_plane.floorplane, g.r_segs.rw_x, g.r_segs.rw_stopx - 1 as ::core::ffi::c_int);
+        g.r_plane.floorplane = R_CheckPlane(g, g.r_plane.floorplane, g.r_segs.rw_x, g.r_segs.rw_stopx - 1 as ::core::ffi::c_int);
     }
     R_RenderSegLoop(g);
-    if ((*g.r_bsp.ds_p).silhouette & SIL_TOP != 0 || g.r_segs.maskedtexture != 0) && (*g.r_bsp.ds_p).sprtopclip.is_null() {
-        ::core::ptr::copy_nonoverlapping(((&raw mut g.r_plane.ceilingclip as *mut ::core::ffi::c_short).offset(start as isize)
-                as *const ::core::ffi::c_void) as *const u8, (g.r_plane.lastopening as *mut ::core::ffi::c_void) as *mut u8, ((2 as ::core::ffi::c_int * (g.r_segs.rw_stopx - start)) as size_t) as usize);
-        (*g.r_bsp.ds_p).sprtopclip = g.r_plane.lastopening.offset(-(start as isize));
-        g.r_plane.lastopening = g.r_plane.lastopening.offset((g.r_segs.rw_stopx - start) as isize);
+    if (g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette & SIL_TOP != 0 || g.r_segs.maskedtexture != 0) && g.r_bsp.drawsegs[g.r_bsp.ds_p].sprtopclip == CLIP_NULL {
+        {
+            let n = (g.r_segs.rw_stopx - start) as usize;
+            let dst = g.r_plane.lastopening as usize;
+            for k in 0..n {
+                g.r_plane.clipmem[dst + k] = g.r_plane.ceilingclip[start as usize + k];
+            }
+        }
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].sprtopclip = g.r_plane.lastopening - start as isize;
+        g.r_plane.lastopening += (g.r_segs.rw_stopx - start) as isize;
     }
-    if ((*g.r_bsp.ds_p).silhouette & SIL_BOTTOM != 0 || g.r_segs.maskedtexture != 0)
-        && (*g.r_bsp.ds_p).sprbottomclip.is_null()
+    if (g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette & SIL_BOTTOM != 0 || g.r_segs.maskedtexture != 0)
+        && g.r_bsp.drawsegs[g.r_bsp.ds_p].sprbottomclip == CLIP_NULL
     {
-        ::core::ptr::copy_nonoverlapping(((&raw mut g.r_plane.floorclip as *mut ::core::ffi::c_short).offset(start as isize)
-                as *const ::core::ffi::c_void) as *const u8, (g.r_plane.lastopening as *mut ::core::ffi::c_void) as *mut u8, ((2 as ::core::ffi::c_int * (g.r_segs.rw_stopx - start)) as size_t) as usize);
-        (*g.r_bsp.ds_p).sprbottomclip = g.r_plane.lastopening.offset(-(start as isize));
-        g.r_plane.lastopening = g.r_plane.lastopening.offset((g.r_segs.rw_stopx - start) as isize);
+        {
+            let n = (g.r_segs.rw_stopx - start) as usize;
+            let dst = g.r_plane.lastopening as usize;
+            for k in 0..n {
+                g.r_plane.clipmem[dst + k] = g.r_plane.floorclip[start as usize + k];
+            }
+        }
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].sprbottomclip = g.r_plane.lastopening - start as isize;
+        g.r_plane.lastopening += (g.r_segs.rw_stopx - start) as isize;
     }
-    if g.r_segs.maskedtexture != 0 && (*g.r_bsp.ds_p).silhouette & SIL_TOP == 0 {
-        (*g.r_bsp.ds_p).silhouette |= SIL_TOP;
-        (*g.r_bsp.ds_p).tsilheight = INT_MIN as fixed_t;
+    if g.r_segs.maskedtexture != 0 && g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette & SIL_TOP == 0 {
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette |= SIL_TOP;
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].tsilheight = INT_MIN as fixed_t;
     }
-    if g.r_segs.maskedtexture != 0 && (*g.r_bsp.ds_p).silhouette & SIL_BOTTOM == 0 {
-        (*g.r_bsp.ds_p).silhouette |= SIL_BOTTOM;
-        (*g.r_bsp.ds_p).bsilheight = INT_MAX as fixed_t;
+    if g.r_segs.maskedtexture != 0 && g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette & SIL_BOTTOM == 0 {
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].silhouette |= SIL_BOTTOM;
+        g.r_bsp.drawsegs[g.r_bsp.ds_p].bsilheight = INT_MAX as fixed_t;
     }
-    g.r_bsp.ds_p = g.r_bsp.ds_p.offset(1);
+    g.r_bsp.ds_p += 1;
 }
 
 pub struct RSegsState {
@@ -520,7 +528,7 @@ pub struct RSegsState {
     pub bottomfrac: fixed_t,
     pub bottomstep: fixed_t,
     pub walllights: [usize; 48],
-    pub maskedtexturecol: *mut ::core::ffi::c_short,
+    pub maskedtexturecol: isize,
 }
 impl RSegsState {
     pub const fn new() -> Self {
@@ -556,7 +564,7 @@ impl RSegsState {
             bottomfrac: 0,
             bottomstep: 0,
             walllights: [0; 48],
-            maskedtexturecol: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
+            maskedtexturecol: CLIP_NULL,
         }
     }
 }

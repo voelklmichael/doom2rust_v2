@@ -6,6 +6,7 @@ use crate::src::r_segs::{R_RenderMaskedSegRange};
 use crate::src::w_wad::{W_CacheLumpNum, W_GetNumForName, W_LumpLength};
 use crate::src::z_zone::{Z_Malloc};
 use crate::src::r_draw::{Src, src_bytes, CM_NULL};
+use crate::src::r_plane::{CLIP_NULL, CLIP_NEGONE, CLIP_SCREENH, CLIP_BOT, CLIP_TOP};
 use crate::src::w_wad::W_LumpData;
 use crate::src::game::{GameState};
 pub unsafe fn R_InstallSpriteLump(g: &mut GameState, 
@@ -161,7 +162,7 @@ pub unsafe fn R_InitSprites(g: &mut GameState, namelist: &[&'static str]) {
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < SCREENWIDTH {
-        g.r_things.negonearray[i as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;
+        g.r_plane.clipmem[(CLIP_NEGONE + i as isize) as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;
         i += 1;
     }
     R_InitSpriteDefs(g, namelist);
@@ -197,11 +198,11 @@ pub unsafe fn R_DrawMaskedColumn(g: &mut GameState, src: Src, col_ofs: usize) {
         g.r_draw.dc_yl = topscreen + FRACUNIT - 1 >> FRACBITS;
         g.r_draw.dc_yh = bottomscreen - 1 >> FRACBITS;
         let x = g.r_draw.dc_x as isize;
-        if g.r_draw.dc_yh >= unsafe { *g.r_things.mfloorclip.offset(x) } as ::core::ffi::c_int {
-            g.r_draw.dc_yh = unsafe { *g.r_things.mfloorclip.offset(x) } as ::core::ffi::c_int - 1;
+        if g.r_draw.dc_yh >= g.r_plane.clipmem[(g.r_things.mfloorclip + x) as usize] as ::core::ffi::c_int {
+            g.r_draw.dc_yh = g.r_plane.clipmem[(g.r_things.mfloorclip + x) as usize] as ::core::ffi::c_int - 1;
         }
-        if g.r_draw.dc_yl <= unsafe { *g.r_things.mceilingclip.offset(x) } as ::core::ffi::c_int {
-            g.r_draw.dc_yl = unsafe { *g.r_things.mceilingclip.offset(x) } as ::core::ffi::c_int + 1;
+        if g.r_draw.dc_yl <= g.r_plane.clipmem[(g.r_things.mceilingclip + x) as usize] as ::core::ffi::c_int {
+            g.r_draw.dc_yl = g.r_plane.clipmem[(g.r_things.mceilingclip + x) as usize] as ::core::ffi::c_int + 1;
         }
         if g.r_draw.dc_yl <= g.r_draw.dc_yh {
             g.r_draw.dc_source = src;
@@ -496,8 +497,8 @@ pub unsafe fn R_DrawPlayerSprites(g: &mut GameState) {
     } else {
         g.r_things.spritelights = g.r_main.scalelight[(lightnum) as usize];
     }
-    g.r_things.mfloorclip = &raw mut g.r_things.screenheightarray as *mut ::core::ffi::c_short;
-    g.r_things.mceilingclip = &raw mut g.r_things.negonearray as *mut ::core::ffi::c_short;
+    g.r_things.mfloorclip = CLIP_SCREENH;
+    g.r_things.mceilingclip = CLIP_NEGONE;
     i = 0 as ::core::ffi::c_int;
     psp = &raw mut (*g.r_main.viewplayer).psprites as *mut pspdef_t;
     while i < NUMPSPRITES as ::core::ffi::c_int {
@@ -575,7 +576,7 @@ pub unsafe fn R_SortVisSprites(g: &mut GameState) {
     }
 }
 pub unsafe fn R_DrawSprite(g: &mut GameState, mut spr: *mut vissprite_t) {
-    let mut ds: *mut drawseg_t = ::core::ptr::null_mut::<drawseg_t>();
+    let mut ds: isize;
     let mut x: ::core::ffi::c_int = 0;
     let mut r1: ::core::ffi::c_int = 0;
     let mut r2: ::core::ffi::c_int = 0;
@@ -584,97 +585,98 @@ pub unsafe fn R_DrawSprite(g: &mut GameState, mut spr: *mut vissprite_t) {
     let mut silhouette: ::core::ffi::c_int = 0;
     x = (*spr).x1;
     while x <= (*spr).x2 {
-        g.r_things.cliptop[x as usize] = -(2 as ::core::ffi::c_int) as ::core::ffi::c_short;
-        g.r_things.clipbot[x as usize] = g.r_things.cliptop[x as usize];
+        g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize] = -(2 as ::core::ffi::c_int) as ::core::ffi::c_short;
+        g.r_plane.clipmem[(CLIP_BOT + x as isize) as usize] = g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize];
         x += 1;
     }
-    ds = g.r_bsp.ds_p.offset(-(1 as ::core::ffi::c_int as isize));
-    while ds >= &raw mut g.r_bsp.drawsegs as *mut drawseg_t {
-        if !((*ds).x1 > (*spr).x2
-            || (*ds).x2 < (*spr).x1
-            || (*ds).silhouette == 0 && (*ds).maskedtexturecol.is_null())
+    ds = g.r_bsp.ds_p as isize - 1;
+    while ds >= 0 {
+        let dsi = ds as usize;
+        if !(g.r_bsp.drawsegs[dsi].x1 > (*spr).x2
+            || g.r_bsp.drawsegs[dsi].x2 < (*spr).x1
+            || g.r_bsp.drawsegs[dsi].silhouette == 0 && g.r_bsp.drawsegs[dsi].maskedtexturecol == CLIP_NULL)
         {
-            r1 = if (*ds).x1 < (*spr).x1 {
+            r1 = if g.r_bsp.drawsegs[dsi].x1 < (*spr).x1 {
                 (*spr).x1
             } else {
-                (*ds).x1
+                g.r_bsp.drawsegs[dsi].x1
             };
-            r2 = if (*ds).x2 > (*spr).x2 {
+            r2 = if g.r_bsp.drawsegs[dsi].x2 > (*spr).x2 {
                 (*spr).x2
             } else {
-                (*ds).x2
+                g.r_bsp.drawsegs[dsi].x2
             };
-            if (*ds).scale1 > (*ds).scale2 {
-                lowscale = (*ds).scale2;
-                scale = (*ds).scale1;
+            if g.r_bsp.drawsegs[dsi].scale1 > g.r_bsp.drawsegs[dsi].scale2 {
+                lowscale = g.r_bsp.drawsegs[dsi].scale2;
+                scale = g.r_bsp.drawsegs[dsi].scale1;
             } else {
-                lowscale = (*ds).scale1;
-                scale = (*ds).scale2;
+                lowscale = g.r_bsp.drawsegs[dsi].scale1;
+                scale = g.r_bsp.drawsegs[dsi].scale2;
             }
             if scale < (*spr).scale
                 || lowscale < (*spr).scale
-                    && R_PointOnSegSide((*spr).gx, (*spr).gy, (*ds).curline) == 0
+                    && R_PointOnSegSide((*spr).gx, (*spr).gy, g.r_bsp.drawsegs[dsi].curline) == 0
             {
-                if !(*ds).maskedtexturecol.is_null() {
-                    R_RenderMaskedSegRange(g, ds, r1, r2);
+                if g.r_bsp.drawsegs[dsi].maskedtexturecol != CLIP_NULL {
+                    R_RenderMaskedSegRange(g, dsi, r1, r2);
                 }
             } else {
-                silhouette = (*ds).silhouette;
-                if (*spr).gz >= (*ds).bsilheight {
+                silhouette = g.r_bsp.drawsegs[dsi].silhouette;
+                if (*spr).gz >= g.r_bsp.drawsegs[dsi].bsilheight {
                     silhouette &= !SIL_BOTTOM;
                 }
-                if (*spr).gzt <= (*ds).tsilheight {
+                if (*spr).gzt <= g.r_bsp.drawsegs[dsi].tsilheight {
                     silhouette &= !SIL_TOP;
                 }
                 if silhouette == 1 as ::core::ffi::c_int {
                     x = r1;
                     while x <= r2 {
-                        if g.r_things.clipbot[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
-                            g.r_things.clipbot[x as usize] = *(*ds).sprbottomclip.offset(x as isize);
+                        if g.r_plane.clipmem[(CLIP_BOT + x as isize) as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
+                            g.r_plane.clipmem[(CLIP_BOT + x as isize) as usize] = g.r_plane.clipmem[(g.r_bsp.drawsegs[dsi].sprbottomclip + x as isize) as usize];
                         }
                         x += 1;
                     }
                 } else if silhouette == 2 as ::core::ffi::c_int {
                     x = r1;
                     while x <= r2 {
-                        if g.r_things.cliptop[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
-                            g.r_things.cliptop[x as usize] = *(*ds).sprtopclip.offset(x as isize);
+                        if g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
+                            g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize] = g.r_plane.clipmem[(g.r_bsp.drawsegs[dsi].sprtopclip + x as isize) as usize];
                         }
                         x += 1;
                     }
                 } else if silhouette == 3 as ::core::ffi::c_int {
                     x = r1;
                     while x <= r2 {
-                        if g.r_things.clipbot[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
-                            g.r_things.clipbot[x as usize] = *(*ds).sprbottomclip.offset(x as isize);
+                        if g.r_plane.clipmem[(CLIP_BOT + x as isize) as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
+                            g.r_plane.clipmem[(CLIP_BOT + x as isize) as usize] = g.r_plane.clipmem[(g.r_bsp.drawsegs[dsi].sprbottomclip + x as isize) as usize];
                         }
-                        if g.r_things.cliptop[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
-                            g.r_things.cliptop[x as usize] = *(*ds).sprtopclip.offset(x as isize);
+                        if g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
+                            g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize] = g.r_plane.clipmem[(g.r_bsp.drawsegs[dsi].sprtopclip + x as isize) as usize];
                         }
                         x += 1;
                     }
                 }
             }
         }
-        ds = ds.offset(-1);
+        ds -= 1;
     }
     x = (*spr).x1;
     while x <= (*spr).x2 {
-        if g.r_things.clipbot[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
-            g.r_things.clipbot[x as usize] = g.r_draw.viewheight as ::core::ffi::c_short;
+        if g.r_plane.clipmem[(CLIP_BOT + x as isize) as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
+            g.r_plane.clipmem[(CLIP_BOT + x as isize) as usize] = g.r_draw.viewheight as ::core::ffi::c_short;
         }
-        if g.r_things.cliptop[x as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
-            g.r_things.cliptop[x as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;
+        if g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize] as ::core::ffi::c_int == -(2 as ::core::ffi::c_int) {
+            g.r_plane.clipmem[(CLIP_TOP + x as isize) as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;
         }
         x += 1;
     }
-    g.r_things.mfloorclip = &raw mut g.r_things.clipbot as *mut ::core::ffi::c_short;
-    g.r_things.mceilingclip = &raw mut g.r_things.cliptop as *mut ::core::ffi::c_short;
+    g.r_things.mfloorclip = CLIP_BOT;
+    g.r_things.mceilingclip = CLIP_TOP;
     R_DrawVisSprite(g, spr, (*spr).x1, (*spr).x2);
 }
 pub unsafe fn R_DrawMasked(g: &mut GameState) {
     let mut spr: *mut vissprite_t = ::core::ptr::null_mut::<vissprite_t>();
-    let mut ds: *mut drawseg_t = ::core::ptr::null_mut::<drawseg_t>();
+    let mut ds: isize;
     R_SortVisSprites(g);
     if g.r_things.vissprite_p > &raw mut g.r_things.vissprites as *mut vissprite_t {
         spr = g.r_things.vsprsortedhead.next as *mut vissprite_t;
@@ -683,12 +685,14 @@ pub unsafe fn R_DrawMasked(g: &mut GameState) {
             spr = (*spr).next as *mut vissprite_t;
         }
     }
-    ds = g.r_bsp.ds_p.offset(-(1 as ::core::ffi::c_int as isize));
-    while ds >= &raw mut g.r_bsp.drawsegs as *mut drawseg_t {
-        if !(*ds).maskedtexturecol.is_null() {
-            R_RenderMaskedSegRange(g, ds, (*ds).x1, (*ds).x2);
+    ds = g.r_bsp.ds_p as isize - 1;
+    while ds >= 0 {
+        let dsi = ds as usize;
+        if g.r_bsp.drawsegs[dsi].maskedtexturecol != CLIP_NULL {
+            let (dx1, dx2) = (g.r_bsp.drawsegs[dsi].x1, g.r_bsp.drawsegs[dsi].x2);
+            R_RenderMaskedSegRange(g, dsi, dx1, dx2);
         }
-        ds = ds.offset(-1);
+        ds -= 1;
     }
     if g.r_main.viewangleoffset == 0 {
         R_DrawPlayerSprites(g);
@@ -699,8 +703,6 @@ pub struct RThingsState {
     pub pspritescale: fixed_t,
     pub pspriteiscale: fixed_t,
     pub spritelights: [usize; 48],
-    pub negonearray: [::core::ffi::c_short; 320],
-    pub screenheightarray: [::core::ffi::c_short; 320],
     pub sprites: *mut spritedef_t,
     pub numsprites: ::core::ffi::c_int,
     pub sprtemp: [spriteframe_t; 29],
@@ -710,13 +712,11 @@ pub struct RThingsState {
     pub vissprite_p: *mut vissprite_t,
     pub newvissprite: ::core::ffi::c_int,
     pub overflowsprite: vissprite_t,
-    pub mfloorclip: *mut ::core::ffi::c_short,
-    pub mceilingclip: *mut ::core::ffi::c_short,
+    pub mfloorclip: isize,
+    pub mceilingclip: isize,
     pub spryscale: fixed_t,
     pub sprtopscreen: fixed_t,
     pub vsprsortedhead: vissprite_t,
-    pub clipbot: [::core::ffi::c_short; 320],
-    pub cliptop: [::core::ffi::c_short; 320],
 }
 impl RThingsState {
     pub const fn new() -> Self {
@@ -724,8 +724,6 @@ impl RThingsState {
             pspritescale: 0,
             pspriteiscale: 0,
             spritelights: [0; 48],
-            negonearray: [0; 320],
-            screenheightarray: [0; 320],
             sprites: ::core::ptr::null::<spritedef_t>() as *mut spritedef_t,
             numsprites: 0,
             sprtemp: [spriteframe_t {
@@ -771,8 +769,8 @@ impl RThingsState {
     colormap: CM_NULL,
     mobjflags: 0,
 },
-            mfloorclip: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
-            mceilingclip: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
+            mfloorclip: CLIP_NULL,
+            mceilingclip: CLIP_NULL,
             spryscale: 0,
             sprtopscreen: 0,
             vsprsortedhead: vissprite_s {
@@ -792,8 +790,6 @@ impl RThingsState {
     colormap: CM_NULL,
     mobjflags: 0,
 },
-            clipbot: [0; 320],
-            cliptop: [0; 320],
         }
     }
 }

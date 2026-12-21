@@ -3,7 +3,7 @@ use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
 use crate::src::r_data::{R_InitData};
 use crate::src::r_draw::{CM_NULL, R_DrawColumn, R_DrawColumnLow, R_DrawFuzzColumn, R_DrawFuzzColumnLow, R_DrawSpan, R_DrawSpanLow, R_DrawTranslatedColumn, R_DrawTranslatedColumnLow, R_InitBuffer, R_InitTranslationTables};
-use crate::src::r_plane::{R_ClearPlanes, R_DrawPlanes, R_InitPlanes};
+use crate::src::r_plane::{CLIP_SCREENH, R_ClearPlanes, R_DrawPlanes, R_InitPlanes};
 use crate::src::r_sky::{R_InitSkyMap};
 use crate::src::r_things::{R_ClearSprites, R_DrawMasked};
 use crate::src::tables::{SlopeDiv};
@@ -380,7 +380,7 @@ pub unsafe fn R_ExecuteSetViewSize(g: &mut GameState) {
     g.r_things.pspriteiscale = (FRACUNIT * SCREENWIDTH / g.r_draw.viewwidth) as fixed_t;
     i = 0 as ::core::ffi::c_int;
     while i < g.r_draw.viewwidth {
-        g.r_things.screenheightarray[i as usize] = g.r_draw.viewheight as ::core::ffi::c_short;
+        g.r_plane.clipmem[(CLIP_SCREENH + i as isize) as usize] = g.r_draw.viewheight as ::core::ffi::c_short;
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;

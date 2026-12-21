@@ -2774,26 +2774,12 @@ pub struct drawseg_s {
     pub silhouette: ::core::ffi::c_int,
     pub bsilheight: fixed_t,
     pub tsilheight: fixed_t,
-    pub sprtopclip: *mut ::core::ffi::c_short,
-    pub sprbottomclip: *mut ::core::ffi::c_short,
-    pub maskedtexturecol: *mut ::core::ffi::c_short,
+    /// offsets into `RPlaneState::clipmem` of column 0 (CLIP_NULL for none)
+    pub sprtopclip: isize,
+    pub sprbottomclip: isize,
+    pub maskedtexturecol: isize,
 }
 pub type drawseg_t = drawseg_s;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub struct visplane_t {
-    pub height: fixed_t,
-    pub picnum: ::core::ffi::c_int,
-    pub lightlevel: ::core::ffi::c_int,
-    pub minx: ::core::ffi::c_int,
-    pub maxx: ::core::ffi::c_int,
-    pub pad1: byte,
-    pub top: [byte; 320],
-    pub pad2: byte,
-    pub pad3: byte,
-    pub bottom: [byte; 320],
-    pub pad4: byte,
-}
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct cliprange_t {

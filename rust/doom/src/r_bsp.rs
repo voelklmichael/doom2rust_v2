@@ -1,12 +1,12 @@
 use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::r_main::{R_PointOnSide, R_PointToAngle};
-use crate::src::r_plane::{R_FindPlane};
+use crate::src::r_plane::{R_FindPlane, NOPLANE};
 use crate::src::r_segs::{R_StoreWallRange};
 use crate::src::r_things::{R_AddSprites};
 use crate::src::game::{GameState};
 pub unsafe fn R_ClearDrawSegs(g: &mut GameState) {
-    g.r_bsp.ds_p = &raw mut g.r_bsp.drawsegs as *mut drawseg_t;
+    g.r_bsp.ds_p = 0;
 }
 pub unsafe fn R_ClipSolidWallSegment(g: &mut GameState, 
     mut first: ::core::ffi::c_int,
@@ -279,7 +279,7 @@ pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
             (*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int,
         );
     } else {
-        g.r_plane.floorplane = ::core::ptr::null_mut::<visplane_t>();
+        g.r_plane.floorplane = NOPLANE;
     }
     if (*g.r_bsp.frontsector).ceilingheight > g.r_main.viewz
         || (*g.r_bsp.frontsector).ceilingpic as ::core::ffi::c_int == g.r_sky.skyflatnum
@@ -290,7 +290,7 @@ pub unsafe fn R_Subsector(g: &mut GameState, mut num: ::core::ffi::c_int) {
             (*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int,
         );
     } else {
-        g.r_plane.ceilingplane = ::core::ptr::null_mut::<visplane_t>();
+        g.r_plane.ceilingplane = NOPLANE;
     }
     R_AddSprites(g.alias(), g.r_bsp.frontsector);
     loop {
@@ -334,7 +334,7 @@ pub struct RBspState {
     pub frontsector: *mut sector_t,
     pub backsector: *mut sector_t,
     pub drawsegs: [drawseg_t; 256],
-    pub ds_p: *mut drawseg_t,
+    pub ds_p: usize,
     pub newend: *mut cliprange_t,
     pub solidsegs: [cliprange_t; 32],
     pub checkcoord: [[::core::ffi::c_int; 4]; 12],
@@ -357,11 +357,11 @@ impl RBspState {
     silhouette: 0,
     bsilheight: 0,
     tsilheight: 0,
-    sprtopclip: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
-    sprbottomclip: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
-    maskedtexturecol: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
+    sprtopclip: crate::src::r_plane::CLIP_NULL,
+    sprbottomclip: crate::src::r_plane::CLIP_NULL,
+    maskedtexturecol: crate::src::r_plane::CLIP_NULL,
 }; 256],
-            ds_p: ::core::ptr::null::<drawseg_t>() as *mut drawseg_t,
+            ds_p: 0,
             newend: ::core::ptr::null::<cliprange_t>() as *mut cliprange_t,
             solidsegs: [cliprange_t { first: 0, last: 0 }; 32],
             checkcoord: [
