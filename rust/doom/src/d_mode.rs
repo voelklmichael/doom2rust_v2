@@ -3,36 +3,36 @@ use crate::types::*;
 pub fn D_GameMissionString(mission: GameMission_t) -> &'static str {
     match mission {
         0 => {
-            return "doom";
+            "doom"
         }
         1 => {
-            return "doom2";
+            "doom2"
         }
         2 => {
-            return "tnt";
+            "tnt"
         }
         3 => {
-            return "plutonia";
+            "plutonia"
         }
         5 => {
-            return "hacx";
+            "hacx"
         }
         4 => {
-            return "chex";
+            "chex"
         }
         6 => {
-            return "heretic";
+            "heretic"
         }
         7 => {
-            return "hexen";
+            "hexen"
         }
         8 => {
-            return "strife";
+            "strife"
         }
         9 | _ => {
-            return "none";
+            "none"
         }
-    };
+    }
 }
 
 pub struct DModeState {

@@ -38,7 +38,7 @@ pub fn P_SetPsprite(g: &mut GameState,
                 }
             }
             stnum = player.get(&g.g_game).psprites[psp].state.get(&g.info).nextstate;
-            if !(player.get(&g.g_game).psprites[psp].tics == 0) {
+            if player.get(&g.g_game).psprites[psp].tics != 0 {
                 break;
             }
         }
@@ -48,11 +48,10 @@ pub fn P_CalcSwing(g: &mut GameState, player: PlayerRef) {
     let mut swing: fixed_t = 0;
     let mut angle: i32 = 0;
     swing = player.get(&g.g_game).bob;
-    angle = FINEANGLES / 70 * g.p_tick.leveltime & FINEMASK;
+    angle = (FINEANGLES / 70 * g.p_tick.leveltime) & FINEMASK;
     g.p_pspr.swingx = FixedMul(swing, g.tables.finesine[angle as usize]);
-    angle = FINEANGLES / 70 * g.p_tick.leveltime
-        + FINEANGLES / 2
-        & FINEMASK;
+    angle = (FINEANGLES / 70 * g.p_tick.leveltime
+        + FINEANGLES / 2) & FINEMASK;
     g.p_pspr.swingy = -FixedMul(g.p_pspr.swingx, g.tables.finesine[angle as usize]);
 }
 pub fn P_BringUpWeapon(g: &mut GameState, player: PlayerRef) {
@@ -133,14 +132,13 @@ pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> bool {
         } else {
             player.get_mut(&mut g.g_game).pendingweapon = wp_fist;
         }
-        if !(player.get(&g.g_game).pendingweapon
-            == wp_nochange as i32 as u32)
+        if player.get(&g.g_game).pendingweapon != wp_nochange as i32 as u32
         {
             break;
         }
     }
     { let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].downstate as statenum_t; P_SetPsprite(g, player, ps_weapon as i32, __a2); };
-    return false;
+    false
 }
 pub fn P_FireWeapon(g: &mut GameState, player: PlayerRef) {
     let mut newstate: statenum_t = S_NULL;
@@ -193,7 +191,7 @@ pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
     } else {
         player.get_mut(&mut g.g_game).attackdown = false_0;
     }
-    angle = 128 * g.p_tick.leveltime & FINEMASK;
+    angle = (128 * g.p_tick.leveltime) & FINEMASK;
     player.get_mut(&mut g.g_game).psprites[psp].sx = FRACUNIT + FixedMul(player.get(&g.g_game).bob, g.tables.finesine[2048 + (angle) as usize]);
     angle &= FINEANGLES / 2 - 1;
     player.get_mut(&mut g.g_game).psprites[psp].sy = 32 as fixed_t * FRACUNIT + FixedMul(player.get(&g.g_game).bob, g.tables.finesine[angle as usize]);
@@ -256,7 +254,7 @@ pub fn A_Punch(g: &mut GameState, player: PlayerRef, _psp: usize) {
         damage *= 10;
     }
     angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle;
-    angle = angle.wrapping_add((P_Random(g) - P_Random(g) << 18) as angle_t);
+    angle = angle.wrapping_add(((P_Random(g) - P_Random(g)) << 18) as angle_t);
     slope = P_AimLineAttack(g, player.get(&g.g_game).mo, angle, MELEERANGE);
     P_LineAttack(g, player.get(&g.g_game).mo, angle, MELEERANGE, slope, damage);
     if !!g.p_tick.alive(g.p_map.linetarget) {
@@ -275,7 +273,7 @@ pub fn A_Saw(g: &mut GameState, player: PlayerRef, _psp: usize) {
     damage =
         2 * (P_Random(g) % 10 + 1);
     angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle;
-    angle = angle.wrapping_add((P_Random(g) - P_Random(g) << 18) as angle_t);
+    angle = angle.wrapping_add(((P_Random(g) - P_Random(g)) << 18) as angle_t);
     slope = P_AimLineAttack(g, player.get(&g.g_game).mo, angle, MELEERANGE + 1 as fixed_t);
     P_LineAttack(g, 
         player.get(&g.g_game).mo,
@@ -375,7 +373,7 @@ pub fn P_GunShot(g: &mut GameState, mo: MobjRef, accurate: bool) {
     angle = g.p_tick.mobj(mo).angle;
     if !accurate {
         angle =
-            angle.wrapping_add((P_Random(g) - P_Random(g) << 18) as angle_t);
+            angle.wrapping_add(((P_Random(g) - P_Random(g)) << 18) as angle_t);
     }
     P_LineAttack(g, mo, angle, MISSILERANGE, g.p_pspr.bulletslope, damage);
 }
@@ -436,7 +434,7 @@ pub fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
             * (P_Random(g) % 3 + 1);
         angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle;
         angle =
-            angle.wrapping_add((P_Random(g) - P_Random(g) << 19) as angle_t);
+            angle.wrapping_add(((P_Random(g) - P_Random(g)) << 19) as angle_t);
         { let __a0 = player.get(&g.g_game).mo; let __a3 = g.p_pspr.bulletslope
                 + ((P_Random(g) - P_Random(g)) << 5); P_LineAttack(g, __a0, angle, MISSILERANGE, __a3, damage); };
         i += 1;
@@ -455,9 +453,9 @@ pub fn A_FireCGun(g: &mut GameState, player: PlayerRef, psp: usize) {
         g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].ammo as i32,
         1,
     );
-    { let __a2 = ((player.get(&g.g_game).psprites[psp].state.index()
+    { let __a2 = (player.get(&g.g_game).psprites[psp].state.index()
             + g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].flashstate as i64
-            - S_CHAIN1 as i32 as i64)) as statenum_t; P_SetPsprite(g, player, ps_flash as i32, __a2); };
+            - S_CHAIN1 as i32 as i64) as statenum_t; P_SetPsprite(g, player, ps_flash as i32, __a2); };
     P_BulletSlope(g, player.get(&g.g_game).mo);
     P_GunShot(g, 
         player.get(&g.g_game).mo,
@@ -523,14 +521,13 @@ pub fn P_MovePsprites(g: &mut GameState, player: PlayerRef) {
     psp = 0;
     i = 0;
     while i < NUMPSPRITES as i32 {
-        if !player.get(&g.g_game).psprites[psp].state.is_none() {
-            if player.get(&g.g_game).psprites[psp].tics != -1 {
+        if !player.get(&g.g_game).psprites[psp].state.is_none()
+            && player.get(&g.g_game).psprites[psp].tics != -1 {
                 player.get_mut(&mut g.g_game).psprites[psp].tics -= 1;
                 if player.get(&g.g_game).psprites[psp].tics == 0 {
                     P_SetPsprite(g, player, i, player.get(&g.g_game).psprites[psp].state.get(&g.info).nextstate);
                 }
             }
-        }
         i += 1;
         psp += 1;
     }

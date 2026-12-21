@@ -15,16 +15,16 @@ pub fn M_LoadDefaults(g: &mut GameState) {
     let i = M_CheckParmWithArgs(g, "-config", 1);
     let main_file = if i != 0 {
         let f = g.m_argv.args[(i + 1) as usize].clone();
-        ::std::print!("\tdefault file: {}\n", f);
+        println!("\tdefault file: {}", f);
         f
     } else {
         ::std::format!("{}{}", g.m_config.configdir, g.m_config.default_main_config)
     };
-    ::std::print!("saving config in {}\n", main_file);
+    println!("saving config in {}", main_file);
     let i = M_CheckParmWithArgs(g, "-extraconfig", 1);
     let extra_file = if i != 0 {
         let f = g.m_argv.args[(i + 1) as usize].clone();
-        ::std::print!(" extra configuration file: {}\n", f);
+        println!(" extra configuration file: {}", f);
         f
     } else {
         ::std::format!("{}{}", g.m_config.configdir, g.m_config.default_extra_config)
@@ -38,7 +38,7 @@ fn make_directory(path: &str) {
 pub fn M_SetConfigDir(g: &mut GameState, dir: Option<&str>) {
     g.m_config.configdir = dir.unwrap_or(".").to_string();
     if !g.m_config.configdir.is_empty() {
-        ::std::print!("Using {} for configuration and saves\n", g.m_config.configdir);
+        println!("Using {} for configuration and saves", g.m_config.configdir);
     }
     make_directory(&g.m_config.configdir);
 }
@@ -48,7 +48,7 @@ pub fn M_GetSaveGameDir(g: &mut GameState, _iwadname: &str) -> String {
     } else {
         let savegamedir = ::std::format!("{}/.savegame/", g.m_config.configdir);
         make_directory(&savegamedir);
-        ::std::print!("Using {} for savegames\n", savegamedir);
+        println!("Using {} for savegames", savegamedir);
         savegamedir
     }
 }

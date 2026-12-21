@@ -79,7 +79,7 @@ pub fn R_GenerateComposite(g: &mut GameState, texnum: i32) {
             x2 = texture.width as i32;
         }
         while x < x2 {
-            if !(collump[x as usize] as i32 >= 0) {
+            if (collump[x as usize] as i32) < 0 {
                 let ofs = rd_i32(realpatch, 8 + 4 * (x - x1) as usize) as usize;
                 let start = (colofs[x as usize] as usize).min(block.len());
                 R_DrawColumnInCache(
@@ -123,7 +123,7 @@ pub fn R_GenerateLookup(g: &mut GameState, texnum: i32) {
     }
     for x in 0..width {
         if patchcount[x] == 0 {
-            ::std::print!("R_GenerateLookup: column without a patch ({})\n", crate::src::cstr::name8(&g.r_data.textures[tn].name));
+            println!("R_GenerateLookup: column without a patch ({})", crate::src::cstr::name8(&g.r_data.textures[tn].name));
             // vanilla returns here, leaving the remaining columns unset
             g.r_data.texturecolumnlump[tn] = collump;
             g.r_data.texturecolumnofs[tn] = colofs;

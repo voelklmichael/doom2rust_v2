@@ -38,18 +38,14 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
         }
         2 => {
             g.p_tick.door_mut(door).topcountdown -= 1;
-            if g.p_tick.door(door).topcountdown == 0 {
-                match g.p_tick.door(door).type_0 {
-                    4 => {
-                        g.p_tick.door_mut(door).direction = 1;
-                        g.p_tick.door_mut(door).type_0 = vld_normal;
-                        S_StartSound(g, SoundOrigin::sector(g.p_tick.door(door).sector),
-                            sfx_doropn as i32,
-                        );
-                    }
-                    _ => {}
+            if g.p_tick.door(door).topcountdown == 0
+                && g.p_tick.door(door).type_0 == 4 {
+                    g.p_tick.door_mut(door).direction = 1;
+                    g.p_tick.door_mut(door).type_0 = vld_normal;
+                    S_StartSound(g, SoundOrigin::sector(g.p_tick.door(door).sector),
+                        sfx_doropn as i32,
+                    );
                 }
-            }
         }
         -1 => {
             res = T_MovePlane(g, 
@@ -168,7 +164,7 @@ pub fn EV_DoLockedDoor(g: &mut GameState,
         }
         _ => {}
     }
-    return EV_DoDoor(g, line, type_0);
+    EV_DoDoor(g, line, type_0)
 }
 pub fn EV_DoDoor(g: &mut GameState, 
     line: LineRef,
@@ -182,7 +178,7 @@ pub fn EV_DoDoor(g: &mut GameState,
     rtn = 0;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
-        if !(secnum >= 0) {
+        if secnum < 0 {
             break;
         }
         sec = SectorRef(secnum as i64);
@@ -247,7 +243,7 @@ pub fn EV_DoDoor(g: &mut GameState,
             _ => {}
         }
     }
-    return rtn;
+    rtn
 }
 pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
     let mut player: PlayerRef = PlayerRef::NONE;
@@ -329,7 +325,7 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
                     } else if kind == SpecialKind::Plat && sched != Sched::Stasis {
                         g.p_tick.plat_mut(door).wait = -1;
                     } else {
-                        ::std::eprint!("EV_VerticalDoor: Tried to close something that wasn't a door.\n");
+                        eprintln!("EV_VerticalDoor: Tried to close something that wasn't a door.");
                         set_dir(g, -1);
                     }
                 }
@@ -365,7 +361,7 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
         1 | 26 | 27 | 28 => {
             g.p_tick.door_mut(door).type_0 = vld_normal;
         }
-        31 | 32 | 33 | 34 => {
+        31..=34 => {
             g.p_tick.door_mut(door).type_0 = vld_open;
             line.get_mut(&mut g.p_setup).special = 0_i16;
         }

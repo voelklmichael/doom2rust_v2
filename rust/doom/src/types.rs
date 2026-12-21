@@ -2919,7 +2919,7 @@ pub struct channel_t {
 }
 pub const S_CLIPPING_DIST: i32 = 1200 * FRACUNIT;
 pub const S_CLOSE_DIST: i32 = 200 * FRACUNIT;
-pub const S_ATTENUATOR: i32 = S_CLIPPING_DIST - S_CLOSE_DIST >> FRACBITS;
+pub const S_ATTENUATOR: i32 = (S_CLIPPING_DIST - S_CLOSE_DIST) >> FRACBITS;
 pub const S_STEREO_SWING: i32 = 96 * FRACUNIT;
 pub const NORM_SEP: i32 = 128;
 #[derive(Copy, Clone)]
@@ -2977,7 +2977,7 @@ pub const ST_FACESX: i32 = 143;
 pub const ST_FACESY: i32 = 168;
 pub const ST_EVILGRINCOUNT: i32 = 2 * TICRATE;
 pub const ST_STRAIGHTFACECOUNT: i32 = TICRATE / 2;
-pub const ST_TURNCOUNT: i32 = 1 * TICRATE;
+pub const ST_TURNCOUNT: i32 = TICRATE;
 pub const ST_RAMPAGEDELAY: i32 = 2 * TICRATE;
 pub const ST_MUCHPAIN: i32 = 20;
 pub const ST_AMMOWIDTH: i32 = 3;

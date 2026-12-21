@@ -7,15 +7,15 @@ pub fn SlopeDiv(
 ) -> i32 {
     let mut ans: u32 = 0;
     if den < 512_u32 {
-        return SLOPERANGE;
+        SLOPERANGE
     } else {
         ans = (num << 3).wrapping_div(den >> 8);
         if ans <= SLOPERANGE as u32 {
-            return ans as i32;
+            ans as i32
         } else {
-            return SLOPERANGE;
+            SLOPERANGE
         }
-    };
+    }
 }
 pub fn tables_static_init(_g: &mut GameState) {}
 

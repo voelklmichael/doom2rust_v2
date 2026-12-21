@@ -98,7 +98,7 @@ pub fn EV_StartLightStrobing(g: &mut GameState, line: LineRef) {
     secnum = -1;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
-        if !(secnum >= 0) {
+        if secnum < 0 {
             break;
         }
         sec = SectorRef(secnum as i64);
@@ -124,11 +124,10 @@ pub fn EV_TurnTagLightsOff(g: &mut GameState, line: LineRef) {
             while i < sector.get(&g.p_setup).linecount {
                 templine = sector.line(&g.p_setup, (i) as usize);
                 tsec = getNextSector(g, templine, sector);
-                if !tsec.is_none() {
-                    if (tsec.get(&g.p_setup).lightlevel as i32) < min {
+                if !tsec.is_none()
+                    && (tsec.get(&g.p_setup).lightlevel as i32) < min {
                         min = tsec.get(&g.p_setup).lightlevel as i32;
                     }
-                }
                 i += 1;
             }
             sector.get_mut(&mut g.p_setup).lightlevel = min as i16;
@@ -152,11 +151,10 @@ pub fn EV_LightTurnOn(g: &mut GameState, line: LineRef, mut bright: i32) {
                 while j < sector.get(&g.p_setup).linecount {
                     templine = sector.line(&g.p_setup, (j) as usize);
                     temp = getNextSector(g, templine, sector);
-                    if !temp.is_none() {
-                        if temp.get(&g.p_setup).lightlevel as i32 > bright {
+                    if !temp.is_none()
+                        && temp.get(&g.p_setup).lightlevel as i32 > bright {
                             bright = temp.get(&g.p_setup).lightlevel as i32;
                         }
-                    }
                     j += 1;
                 }
             }

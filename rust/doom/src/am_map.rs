@@ -384,7 +384,7 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
             g.am_map.ftom_zoommul = FRACUNIT;
         }
     }
-    return (rc) != 0;
+    (rc) != 0
 }
 pub fn AM_changeWindowScale(g: &mut GameState) {
     g.am_map.scale_mtof = FixedMul(g.am_map.scale_mtof, g.am_map.mtof_zoommul);
@@ -563,7 +563,7 @@ pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> bool {
             return false;
         }
     }
-    return true;
+    true
 }
 pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: i32) {
     let mut x: i32 = 0;
@@ -585,7 +585,7 @@ pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: i32) {
         || fl.b.y >= g.am_map.f_h
     {
         let fresh0 = g.am_map.fuck;
-        g.am_map.fuck = g.am_map.fuck + 1;
+        g.am_map.fuck += 1;
         ::std::eprint!("g.am_map.fuck {} \r", fresh0);
         return;
     }
@@ -741,20 +741,19 @@ pub fn AM_drawWalls(g: &mut GameState) {
                     { let __a1 = TSWALLCOLORS + g.am_map.lightlev; AM_drawMline(g, &l, __a1); };
                 }
             }
-        } else if g.g_game.players[g.am_map.plr].powers[pw_allmap as i32 as usize] != 0 {
-            if g.p_setup.lines[(i) as usize].flags as i32 & LINE_NEVERSEE == 0 {
+        } else if g.g_game.players[g.am_map.plr].powers[pw_allmap as i32 as usize] != 0
+            && g.p_setup.lines[(i) as usize].flags as i32 & LINE_NEVERSEE == 0 {
                 AM_drawMline(g, &l, GRAYS + 3);
             }
-        }
         i += 1;
     }
 }
 pub fn AM_rotate(g: &mut GameState, x: &mut fixed_t, y: &mut fixed_t, a: angle_t) {
     let mut tmpx: fixed_t = 0;
-    tmpx = FixedMul(*x, g.tables.finesine[2048 + ((a >> ANGLETOFINESHIFT)) as usize])
+    tmpx = FixedMul(*x, g.tables.finesine[2048 + (a >> ANGLETOFINESHIFT) as usize])
         - FixedMul(*y, g.tables.finesine[(a >> ANGLETOFINESHIFT) as usize]);
     *y = FixedMul(*x, g.tables.finesine[(a >> ANGLETOFINESHIFT) as usize])
-        + FixedMul(*y, g.tables.finesine[2048 + ((a >> ANGLETOFINESHIFT)) as usize]);
+        + FixedMul(*y, g.tables.finesine[2048 + (a >> ANGLETOFINESHIFT) as usize]);
     *x = tmpx;
 }
 pub fn AM_drawLineCharacter(g: &mut GameState, 
@@ -816,8 +815,8 @@ pub fn AM_drawPlayers(g: &mut GameState) {
     while i < MAXPLAYERS {
         their_color += 1;
         p = (i) as usize;
-        if !(g.g_game.deathmatch != 0 && !g.g_game.singledemo && p != g.am_map.plr) {
-            if !(!g.g_game.playeringame[i as usize]) {
+        if !(g.g_game.deathmatch != 0 && !g.g_game.singledemo && p != g.am_map.plr)
+            && !(!g.g_game.playeringame[i as usize]) {
                 if g.g_game.players[p].powers[pw_invisibility as i32 as usize] != 0 {
                     color = 246;
                 } else {
@@ -825,7 +824,6 @@ pub fn AM_drawPlayers(g: &mut GameState) {
                 }
                 { let __a0 = g.am_map.player_arrow; let __a3 = g.p_tick.mobj(g.g_game.players[p].mo).angle; let __a5 = g.p_tick.mobj(g.g_game.players[p].mo).x; let __a6 = g.p_tick.mobj(g.g_game.players[p].mo).y; AM_drawLineCharacter(g, &__a0, 0 as fixed_t, __a3, color, __a5, __a6); };
             }
-        }
         i += 1;
     }
 }

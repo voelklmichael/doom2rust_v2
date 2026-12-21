@@ -29,7 +29,7 @@ pub fn cht_CheckCheat(cht: &mut cheatseq_t, key: i8) -> i32 {
         cht.chars_read = cht.param_chars_read as usize;
         return true_0;
     }
-    return false_0;
+    false_0
 }
 pub fn cht_GetParam(cht: &cheatseq_t, buffer: &mut [u8]) {
     let n = cht.parameter_chars as usize;

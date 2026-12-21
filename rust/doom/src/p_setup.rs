@@ -305,38 +305,34 @@ pub fn P_GroupLines(g: &mut GameState) {
         sector.soundorg.y = (bbox[BOXTOP as i32 as usize]
             + bbox[BOXBOTTOM as i32 as usize])
             / 2;
-        block = bbox[BOXTOP as i32 as usize] - bmaporgy
-            + 32 * FRACUNIT
-            >> MAPBLOCKSHIFT;
+        block = (bbox[BOXTOP as i32 as usize] - bmaporgy
+            + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
         block = if block >= bmapheight {
             bmapheight - 1
         } else {
             block
         };
         sector.blockbox[BOXTOP as i32 as usize] = block;
-        block = bbox[BOXBOTTOM as i32 as usize]
+        block = (bbox[BOXBOTTOM as i32 as usize]
             - bmaporgy
-            - 32 * FRACUNIT
-            >> MAPBLOCKSHIFT;
+            - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
         block = if block < 0 {
             0
         } else {
             block
         };
         sector.blockbox[BOXBOTTOM as i32 as usize] = block;
-        block = bbox[BOXRIGHT as i32 as usize] - bmaporgx
-            + 32 * FRACUNIT
-            >> MAPBLOCKSHIFT;
+        block = (bbox[BOXRIGHT as i32 as usize] - bmaporgx
+            + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
         block = if block >= bmapwidth {
             bmapwidth - 1
         } else {
             block
         };
         sector.blockbox[BOXRIGHT as i32 as usize] = block;
-        block = bbox[BOXLEFT as i32 as usize]
+        block = (bbox[BOXLEFT as i32 as usize]
             - bmaporgx
-            - 32 * FRACUNIT
-            >> MAPBLOCKSHIFT;
+            - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
         block = if block < 0 {
             0
         } else {
@@ -348,7 +344,7 @@ pub fn P_GroupLines(g: &mut GameState) {
 fn PadRejectArray(g: &mut GameState, array: &mut [u8]) {
     let len = array.len();
     let rejectpad: [u32; 4] = [
-        ((g.p_setup.totallines * 4 + 3 & !3) + 24) as u32,
+        (((g.p_setup.totallines * 4 + 3) & !3) + 24) as u32,
         0,
         50,
         0x1d4a11,
@@ -357,7 +353,7 @@ fn PadRejectArray(g: &mut GameState, array: &mut [u8]) {
         array[i] = (rejectpad[i / 4] >> ((i % 4) * 8) & 0xff) as u8;
     }
     if len > 16 {
-        ::std::eprint!("PadRejectArray: REJECT lump too short to pad! ({} > {})\n", len, 16);
+        eprintln!("PadRejectArray: REJECT lump too short to pad! ({} > {})", len, 16);
         let padvalue: u32 = if M_CheckParm(g, "-reject_pad_with_ff") != 0 { 0xff } else { 0xf00 };
         for b in array[16..].iter_mut() {
             *b = padvalue as u8;

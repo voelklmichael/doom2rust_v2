@@ -112,7 +112,7 @@ pub fn T_MovePlane(g: &mut GameState,
         },
         _ => {}
     }
-    return ok;
+    ok
 }
 pub fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
     let mut res: result_e = ok;
@@ -132,22 +132,15 @@ pub fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
     if res == pastdest as i32 as u32 {
         (g.p_tick.floor(floor).sector).get_mut(&mut g.p_setup).specialdata = SpecialRef::NONE;
         if g.p_tick.floor(floor).direction == 1 {
-            match g.p_tick.floor(floor).type_0 {
-                11 => {
-                    (g.p_tick.floor(floor).sector).get_mut(&mut g.p_setup).special = g.p_tick.floor(floor).newspecial as i16;
-                    (g.p_tick.floor(floor).sector).get_mut(&mut g.p_setup).floorpic = g.p_tick.floor(floor).texture;
-                }
-                _ => {}
+            if g.p_tick.floor(floor).type_0 == 11 {
+                (g.p_tick.floor(floor).sector).get_mut(&mut g.p_setup).special = g.p_tick.floor(floor).newspecial as i16;
+                (g.p_tick.floor(floor).sector).get_mut(&mut g.p_setup).floorpic = g.p_tick.floor(floor).texture;
             }
-        } else if g.p_tick.floor(floor).direction == -1 {
-            match g.p_tick.floor(floor).type_0 {
-                6 => {
-                    (g.p_tick.floor(floor).sector).get_mut(&mut g.p_setup).special = g.p_tick.floor(floor).newspecial as i16;
-                    (g.p_tick.floor(floor).sector).get_mut(&mut g.p_setup).floorpic = g.p_tick.floor(floor).texture;
-                }
-                _ => {}
+        } else if g.p_tick.floor(floor).direction == -1
+            && g.p_tick.floor(floor).type_0 == 6 {
+                (g.p_tick.floor(floor).sector).get_mut(&mut g.p_setup).special = g.p_tick.floor(floor).newspecial as i16;
+                (g.p_tick.floor(floor).sector).get_mut(&mut g.p_setup).floorpic = g.p_tick.floor(floor).texture;
             }
-        }
         P_RemoveSpecial(g, floor);
         S_StartSound(g, SoundOrigin::sector(g.p_tick.floor(floor).sector),
             sfx_pstop as i32,
@@ -167,7 +160,7 @@ pub fn EV_DoFloor(g: &mut GameState,
     rtn = 0;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
-        if !(secnum >= 0) {
+        if secnum < 0 {
             break;
         }
         sec = SectorRef(secnum as i64);
@@ -179,21 +172,21 @@ pub fn EV_DoFloor(g: &mut GameState,
         sec.get_mut(&mut g.p_setup).specialdata = floor;
         g.p_tick.floor_mut(floor).type_0 = floortype;
         g.p_tick.floor_mut(floor).crush = false;
-        let current_block_84: u64;
-        match floortype {
+        
+        let current_block_84: u64 = match floortype {
             0 => {
                 g.p_tick.floor_mut(floor).direction = -1;
                 g.p_tick.floor_mut(floor).sector = sec;
                 g.p_tick.floor_mut(floor).speed = FLOORSPEED;
                 g.p_tick.floor_mut(floor).floordestheight = P_FindHighestFloorSurrounding(g, sec);
-                current_block_84 = 15514718523126015390;
+                15514718523126015390
             }
             1 => {
                 g.p_tick.floor_mut(floor).direction = -1;
                 g.p_tick.floor_mut(floor).sector = sec;
                 g.p_tick.floor_mut(floor).speed = FLOORSPEED;
                 g.p_tick.floor_mut(floor).floordestheight = P_FindLowestFloorSurrounding(g, sec);
-                current_block_84 = 15514718523126015390;
+                15514718523126015390
             }
             2 => {
                 g.p_tick.floor_mut(floor).direction = -1;
@@ -203,14 +196,14 @@ pub fn EV_DoFloor(g: &mut GameState,
                 if g.p_tick.floor(floor).floordestheight != sec.get(&g.p_setup).floorheight {
                     g.p_tick.floor_mut(floor).floordestheight += 8 * FRACUNIT;
                 }
-                current_block_84 = 15514718523126015390;
+                15514718523126015390
             }
             9 => {
                 g.p_tick.floor_mut(floor).crush = true;
-                current_block_84 = 12700462564138604917;
+                12700462564138604917
             }
             3 => {
-                current_block_84 = 12700462564138604917;
+                12700462564138604917
             }
             10 => {
                 g.p_tick.floor_mut(floor).direction = 1;
@@ -218,7 +211,7 @@ pub fn EV_DoFloor(g: &mut GameState,
                 g.p_tick.floor_mut(floor).speed = FLOORSPEED * 4;
                 g.p_tick.floor_mut(floor).floordestheight =
                     P_FindNextHighestFloor(g, sec, sec.get(&g.p_setup).floorheight);
-                current_block_84 = 15514718523126015390;
+                15514718523126015390
             }
             4 => {
                 g.p_tick.floor_mut(floor).direction = 1;
@@ -226,7 +219,7 @@ pub fn EV_DoFloor(g: &mut GameState,
                 g.p_tick.floor_mut(floor).speed = FLOORSPEED;
                 g.p_tick.floor_mut(floor).floordestheight =
                     P_FindNextHighestFloor(g, sec, sec.get(&g.p_setup).floorheight);
-                current_block_84 = 15514718523126015390;
+                15514718523126015390
             }
             7 => {
                 g.p_tick.floor_mut(floor).direction = 1;
@@ -234,7 +227,7 @@ pub fn EV_DoFloor(g: &mut GameState,
                 g.p_tick.floor_mut(floor).speed = FLOORSPEED;
                 g.p_tick.floor_mut(floor).floordestheight = (g.p_tick.floor(floor).sector).get(&g.p_setup).floorheight
                     + 24 * FRACUNIT;
-                current_block_84 = 15514718523126015390;
+                15514718523126015390
             }
             12 => {
                 g.p_tick.floor_mut(floor).direction = 1;
@@ -242,7 +235,7 @@ pub fn EV_DoFloor(g: &mut GameState,
                 g.p_tick.floor_mut(floor).speed = FLOORSPEED;
                 g.p_tick.floor_mut(floor).floordestheight = (g.p_tick.floor(floor).sector).get(&g.p_setup).floorheight
                     + 512 * FRACUNIT;
-                current_block_84 = 15514718523126015390;
+                15514718523126015390
             }
             8 => {
                 g.p_tick.floor_mut(floor).direction = 1;
@@ -252,7 +245,7 @@ pub fn EV_DoFloor(g: &mut GameState,
                     + 24 * FRACUNIT;
                 sec.get_mut(&mut g.p_setup).floorpic = (line.get(&g.p_setup).frontsector).get(&g.p_setup).floorpic;
                 sec.get_mut(&mut g.p_setup).special = (line.get(&g.p_setup).frontsector).get(&g.p_setup).special;
-                current_block_84 = 15514718523126015390;
+                15514718523126015390
             }
             5 => {
                 let mut minsize: i32 = INT_MAX;
@@ -264,23 +257,21 @@ pub fn EV_DoFloor(g: &mut GameState,
                 while i < sec.get(&g.p_setup).linecount {
                     if twoSided(g, secnum, i) != 0 {
                         side = getSide(g, secnum, i, 0);
-                        if side.get(&g.p_setup).bottomtexture as i32 >= 0 {
-                            if g.r_data.textureheight[side.get(&g.p_setup).bottomtexture as usize] < minsize {
+                        if side.get(&g.p_setup).bottomtexture as i32 >= 0
+                            && g.r_data.textureheight[side.get(&g.p_setup).bottomtexture as usize] < minsize {
                                 minsize = g.r_data.textureheight[side.get(&g.p_setup).bottomtexture as usize];
                             }
-                        }
                         side = getSide(g, secnum, i, 1);
-                        if side.get(&g.p_setup).bottomtexture as i32 >= 0 {
-                            if g.r_data.textureheight[side.get(&g.p_setup).bottomtexture as usize] < minsize {
+                        if side.get(&g.p_setup).bottomtexture as i32 >= 0
+                            && g.r_data.textureheight[side.get(&g.p_setup).bottomtexture as usize] < minsize {
                                 minsize = g.r_data.textureheight[side.get(&g.p_setup).bottomtexture as usize];
                             }
-                        }
                     }
                     i += 1;
                 }
                 g.p_tick.floor_mut(floor).floordestheight =
                     (g.p_tick.floor(floor).sector).get(&g.p_setup).floorheight + minsize;
-                current_block_84 = 15514718523126015390;
+                15514718523126015390
             }
             6 => {
                 g.p_tick.floor_mut(floor).direction = -1;
@@ -311,31 +302,28 @@ pub fn EV_DoFloor(g: &mut GameState,
                     }
                     i += 1;
                 }
-                current_block_84 = 15514718523126015390;
+                15514718523126015390
             }
             _ => {
-                current_block_84 = 15514718523126015390;
+                15514718523126015390
             }
-        }
-        match current_block_84 {
-            12700462564138604917 => {
-                g.p_tick.floor_mut(floor).direction = 1;
-                g.p_tick.floor_mut(floor).sector = sec;
-                g.p_tick.floor_mut(floor).speed = FLOORSPEED;
-                g.p_tick.floor_mut(floor).floordestheight = P_FindLowestCeilingSurrounding(g, sec);
-                if g.p_tick.floor(floor).floordestheight > sec.get(&g.p_setup).ceilingheight {
-                    g.p_tick.floor_mut(floor).floordestheight = sec.get(&g.p_setup).ceilingheight;
-                }
-                g.p_tick.floor_mut(floor).floordestheight -= 8
-                    * FRACUNIT
-                    * (floortype
-                        == raiseFloorCrush as i32 as u32)
-                        as i32;
+        };
+        if current_block_84 == 12700462564138604917 {
+            g.p_tick.floor_mut(floor).direction = 1;
+            g.p_tick.floor_mut(floor).sector = sec;
+            g.p_tick.floor_mut(floor).speed = FLOORSPEED;
+            g.p_tick.floor_mut(floor).floordestheight = P_FindLowestCeilingSurrounding(g, sec);
+            if g.p_tick.floor(floor).floordestheight > sec.get(&g.p_setup).ceilingheight {
+                g.p_tick.floor_mut(floor).floordestheight = sec.get(&g.p_setup).ceilingheight;
             }
-            _ => {}
+            g.p_tick.floor_mut(floor).floordestheight -= 8
+                * FRACUNIT
+                * (floortype
+                    == raiseFloorCrush as i32 as u32)
+                    as i32;
         }
     }
-    return rtn;
+    rtn
 }
 pub fn EV_BuildStairs(g: &mut GameState, 
     line: LineRef,
@@ -357,7 +345,7 @@ pub fn EV_BuildStairs(g: &mut GameState,
     rtn = 0;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
-        if !(secnum >= 0) {
+        if secnum < 0 {
             break;
         }
         sec = SectorRef(secnum as i64);
@@ -388,17 +376,16 @@ pub fn EV_BuildStairs(g: &mut GameState,
             ok_0 = 0;
             i = 0;
             while i < sec.get(&g.p_setup).linecount {
-                if !(sec.line(&g.p_setup, (i) as usize).get(&g.p_setup).flags as i32 & ML_TWOSIDED
-                    == 0)
+                if sec.line(&g.p_setup, (i) as usize).get(&g.p_setup).flags as i32 & ML_TWOSIDED != 0
                 {
                     tsec = sec.line(&g.p_setup, (i) as usize).get(&g.p_setup).frontsector;
                     newsecnum =
                         tsec.0 as i32;
-                    if !(secnum != newsecnum) {
+                    if secnum == newsecnum {
                         tsec = sec.line(&g.p_setup, (i) as usize).get(&g.p_setup).backsector;
                         newsecnum =
                             tsec.0 as i32;
-                        if !(tsec.get(&g.p_setup).floorpic as i32 != texture) {
+                        if tsec.get(&g.p_setup).floorpic as i32 == texture {
                             height += stairsize;
                             if tsec.get(&g.p_setup).specialdata.is_none() {
                                 sec = tsec;
@@ -417,10 +404,10 @@ pub fn EV_BuildStairs(g: &mut GameState,
                 }
                 i += 1;
             }
-            if !(ok_0 != 0) {
+            if ok_0 == 0 {
                 break;
             }
         }
     }
-    return rtn;
+    rtn
 }

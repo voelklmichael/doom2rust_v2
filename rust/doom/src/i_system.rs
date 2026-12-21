@@ -40,7 +40,7 @@ pub fn I_PrintStartupBanner(gamedescription: &str) {
     I_PrintDivider();
 }
 pub fn I_ConsoleStdout() -> bool {
-    return (0) != 0;
+    false
 }
 pub fn I_Quit(g: &mut GameState) {
     // most recently registered first, like the C list
@@ -66,7 +66,7 @@ fn ZenityErrorBox(message: &str) -> i32 {
 pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
     use ::std::io::Write;
     if g.i_system.already_quitting {
-        ::std::eprint!("Warning: recursive call to I_Error detected.\n");
+        eprintln!("Warning: recursive call to I_Error detected.");
     } else {
         g.i_system.already_quitting = true;
     }

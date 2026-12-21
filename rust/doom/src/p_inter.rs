@@ -56,39 +56,32 @@ pub fn P_GiveAmmo(g: &mut GameState,
             }
         }
         1 => {
-            if player.get(&g.g_game).readyweapon
+            if (player.get(&g.g_game).readyweapon
                 == wp_fist as i32 as u32
                 || player.get(&g.g_game).readyweapon
-                    == wp_pistol as i32 as u32
-            {
-                if player.get(&g.g_game).weaponowned[wp_shotgun as i32 as usize] {
+                    == wp_pistol as i32 as u32)
+                && player.get(&g.g_game).weaponowned[wp_shotgun as i32 as usize] {
                     player.get_mut(&mut g.g_game).pendingweapon = wp_shotgun;
                 }
-            }
         }
         2 => {
-            if player.get(&g.g_game).readyweapon
+            if (player.get(&g.g_game).readyweapon
                 == wp_fist as i32 as u32
                 || player.get(&g.g_game).readyweapon
-                    == wp_pistol as i32 as u32
-            {
-                if player.get(&g.g_game).weaponowned[wp_plasma as i32 as usize] {
+                    == wp_pistol as i32 as u32)
+                && player.get(&g.g_game).weaponowned[wp_plasma as i32 as usize] {
                     player.get_mut(&mut g.g_game).pendingweapon = wp_plasma;
                 }
-            }
         }
-        3 => {
+        3
             if player.get(&g.g_game).readyweapon
                 == wp_fist as i32 as u32
-            {
-                if player.get(&g.g_game).weaponowned[wp_missile as i32 as usize] {
+                && player.get(&g.g_game).weaponowned[wp_missile as i32 as usize] => {
                     player.get_mut(&mut g.g_game).pendingweapon = wp_missile;
                 }
-            }
-        }
         _ => {}
     }
-    return true;
+    true
 }
 pub fn P_GiveWeapon(g: &mut GameState, 
     player: PlayerRef,
@@ -134,7 +127,7 @@ pub fn P_GiveWeapon(g: &mut GameState,
         player.get_mut(&mut g.g_game).weaponowned[weapon as usize] = true;
         player.get_mut(&mut g.g_game).pendingweapon = weapon;
     }
-    return gaveweapon || gaveammo;
+    gaveweapon || gaveammo
 }
 pub fn P_GiveBody(g: &mut GameState,
     player: PlayerRef,
@@ -148,7 +141,7 @@ pub fn P_GiveBody(g: &mut GameState,
         player.get_mut(&mut g.g_game).health = MAXHEALTH;
     }
     g.p_tick.mobj_mut(player.get(&g.g_game).mo).health = player.get(&g.g_game).health;
-    return true;
+    true
 }
 pub fn P_GiveArmor(g: &mut GameState,
     player: PlayerRef,
@@ -161,14 +154,14 @@ pub fn P_GiveArmor(g: &mut GameState,
     }
     player.get_mut(&mut g.g_game).armortype = armortype;
     player.get_mut(&mut g.g_game).armorpoints = hits;
-    return true;
+    true
 }
 pub fn P_GiveCard(g: &mut GameState, player: PlayerRef, card: card_t) {
     if player.get(&g.g_game).cards[card as usize] {
         return;
     }
     player.get_mut(&mut g.g_game).bonuscount = BONUSADD;
-    player.get_mut(&mut g.g_game).cards[card as usize] = (1) != 0;
+    player.get_mut(&mut g.g_game).cards[card as usize] = true;
 }
 pub fn P_GivePower(g: &mut GameState,
     player: PlayerRef,
@@ -200,7 +193,7 @@ pub fn P_GivePower(g: &mut GameState,
         return false;
     }
     player.get_mut(&mut g.g_game).powers[power as usize] = 1;
-    return true;
+    true
 }
 pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef) {
     let mut player: PlayerRef = PlayerRef::NONE;
@@ -461,11 +454,11 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             sound = sfx_wpnup as i32;
         }
         88 => {
-            if P_GiveWeapon(g, 
+            if !P_GiveWeapon(g, 
                 player,
                 wp_chaingun,
                 g.p_tick.mobj(special).flags & MF_DROPPED as i32 != 0,
-            ) == false
+            )
             {
                 return;
             }
@@ -494,11 +487,11 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             sound = sfx_wpnup as i32;
         }
         92 => {
-            if P_GiveWeapon(g, 
+            if !P_GiveWeapon(g, 
                 player,
                 wp_shotgun,
                 g.p_tick.mobj(special).flags & MF_DROPPED as i32 != 0,
-            ) == false
+            )
             {
                 return;
             }
@@ -506,11 +499,11 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             sound = sfx_wpnup as i32;
         }
         93 => {
-            if P_GiveWeapon(g, 
+            if !P_GiveWeapon(g, 
                 player,
                 wp_supershotgun,
                 g.p_tick.mobj(special).flags & MF_DROPPED as i32 != 0,
-            ) == false
+            )
             {
                 return;
             }
@@ -518,7 +511,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             sound = sfx_wpnup as i32;
         }
         _ => {
-            I_Error(g, &::std::format!("P_SpecialThing: Unknown gettable thing"));
+            I_Error(g, "P_SpecialThing: Unknown gettable thing");
         }
     }
     if g.p_tick.mobj(special).flags & MF_COUNTITEM as i32 != 0 {

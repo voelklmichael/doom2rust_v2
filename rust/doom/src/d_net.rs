@@ -43,7 +43,7 @@ fn LoadGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     g.g_game.timelimit = settings.timelimit;
     g.g_game.consoleplayer = settings.consoleplayer;
     if g.g_game.lowres_turn {
-        ::std::print!("NOTE: Turning resolution is reduced; this is probably because there is a client recording a Vanilla demo.\n");
+        println!("NOTE: Turning resolution is reduced; this is probably because there is a client recording a Vanilla demo.");
     }
     i = 0_u32;
     while i < MAXPLAYERS as u32 {
@@ -133,19 +133,19 @@ pub fn D_CheckNetGame(g: &mut GameState) {
     SaveGameSettings(g, &mut settings);
     D_StartNetGame(g, &mut settings, None);
     LoadGameSettings(g, &mut settings);
-    ::std::print!("startskill {} deathmatch: {} startmap: {} startepisode: {}\n", { g.d_main.startskill }, g.g_game.deathmatch, g.d_main.startmap, g.d_main.startepisode);
-    ::std::print!("player {} of {} ({} nodes)\n", g.g_game.consoleplayer + 1, settings.num_players, settings.num_players);
+    println!("startskill {} deathmatch: {} startmap: {} startepisode: {}", { g.d_main.startskill }, g.g_game.deathmatch, g.d_main.startmap, g.d_main.startepisode);
+    println!("player {} of {} ({} nodes)", g.g_game.consoleplayer + 1, settings.num_players, settings.num_players);
     if g.g_game.timelimit > 0 && g.g_game.deathmatch != 0 {
         if g.g_game.timelimit == 20
             && M_CheckParm(g, "-avg") != 0
         {
-            ::std::print!("Austin Virtual Gaming: Levels will end after 20 minutes\n");
+            println!("Austin Virtual Gaming: Levels will end after 20 minutes");
         } else {
             ::std::print!("Levels will end after {} minute", g.g_game.timelimit);
             if g.g_game.timelimit > 1 {
                 ::std::print!("s");
             }
-            ::std::print!(".\n");
+            println!(".");
         }
     }
 }
@@ -162,7 +162,7 @@ impl DNetState {
     loop_interface_t {
         ProcessEvents: D_ProcessEvents,
         BuildTiccmd: G_BuildTiccmd,
-        RunTic: RunTic,
+        RunTic,
         RunMenu: M_Ticker,
     }
 },

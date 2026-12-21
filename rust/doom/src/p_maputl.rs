@@ -15,7 +15,7 @@ pub fn P_AproxDistance(mut dx: fixed_t, mut dy: fixed_t) -> fixed_t {
     if dx < dy {
         return dx + dy - (dx >> 1);
     }
-    return dx + dy - (dy >> 1);
+    dx + dy - (dy >> 1)
 }
 pub fn P_PointOnLineSide(ps: &PSetupState,
     x: fixed_t,
@@ -45,7 +45,7 @@ pub fn P_PointOnLineSide(ps: &PSetupState,
     if right < left {
         return 0;
     }
-    return 1;
+    1
 }
 pub fn P_BoxOnLineSide(ps: &PSetupState,
     tmbox: &[fixed_t; 4],
@@ -87,7 +87,7 @@ pub fn P_BoxOnLineSide(ps: &PSetupState,
     if p1 == p2 {
         return p1;
     }
-    return -1;
+    -1
 }
 pub fn P_PointOnDivlineSide(
     x: fixed_t,
@@ -132,7 +132,7 @@ pub fn P_PointOnDivlineSide(
     if right < left {
         return 0;
     }
-    return 1;
+    1
 }
 pub fn P_MakeDivline(ps: &PSetupState, li: LineRef) -> divline_t {
     let v1 = li.get(ps).v1.get(ps);
@@ -150,10 +150,10 @@ pub fn P_InterceptVector(
     if den == 0 {
         return 0 as fixed_t;
     }
-    num = FixedMul(v1.x - v2.x >> 8, v1.dy)
-        + FixedMul(v2.y - v1.y >> 8, v1.dx);
+    num = FixedMul((v1.x - v2.x) >> 8, v1.dy)
+        + FixedMul((v2.y - v1.y) >> 8, v1.dx);
     frac = FixedDiv(num, den);
-    return frac;
+    frac
 }
 pub fn P_LineOpening(g: &mut GameState, linedef: LineRef) {
     let mut front: SectorRef = SectorRef::NONE;
@@ -200,8 +200,8 @@ pub fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
         if !!g.p_tick.alive(g.p_tick.mobj(thing).bprev) {
             g.p_tick.mobj_mut(g.p_tick.mobj(thing).bprev).bnext = g.p_tick.mobj(thing).bnext;
         } else {
-            blockx = g.p_tick.mobj(thing).x - g.p_setup.bmaporgx >> MAPBLOCKSHIFT;
-            blocky = g.p_tick.mobj(thing).y - g.p_setup.bmaporgy >> MAPBLOCKSHIFT;
+            blockx = (g.p_tick.mobj(thing).x - g.p_setup.bmaporgx) >> MAPBLOCKSHIFT;
+            blocky = (g.p_tick.mobj(thing).y - g.p_setup.bmaporgy) >> MAPBLOCKSHIFT;
             if blockx >= 0
                 && blockx < g.p_setup.bmapwidth
                 && blocky >= 0
@@ -230,8 +230,8 @@ pub fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
         sec.get_mut(&mut g.p_setup).thinglist = thing;
     }
     if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP as i32 == 0 {
-        blockx = g.p_tick.mobj(thing).x - g.p_setup.bmaporgx >> MAPBLOCKSHIFT;
-        blocky = g.p_tick.mobj(thing).y - g.p_setup.bmaporgy >> MAPBLOCKSHIFT;
+        blockx = (g.p_tick.mobj(thing).x - g.p_setup.bmaporgx) >> MAPBLOCKSHIFT;
+        blocky = (g.p_tick.mobj(thing).y - g.p_setup.bmaporgy) >> MAPBLOCKSHIFT;
         if blockx >= 0
             && blockx < g.p_setup.bmapwidth
             && blocky >= 0
@@ -270,7 +270,7 @@ pub fn P_BlockLinesIterator(g: &mut GameState,
     let mut list = offset as usize;
     while g.p_setup.blockmaplump.get(list).copied().unwrap_or(-1) != -1 {
         ld = LineRef(((g.p_setup.blockmaplump[list]) as usize) as i64);
-        if !(ld.get(&g.p_setup).validcount == g.r_main.validcount) {
+        if ld.get(&g.p_setup).validcount != g.r_main.validcount {
             ld.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
             if !func.expect("non-null function pointer")(g, ld) {
                 return false;
@@ -278,7 +278,7 @@ pub fn P_BlockLinesIterator(g: &mut GameState,
         }
         list += 1;
     }
-    return true;
+    true
 }
 pub fn P_BlockThingsIterator(g: &mut GameState, 
     x: i32,
@@ -300,7 +300,7 @@ pub fn P_BlockThingsIterator(g: &mut GameState,
         }
         mobj = g.p_tick.mobj(mobj).bnext;
     }
-    return true;
+    true
 }
 pub fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -> bool {
     let mut s1: i32 = 0;
@@ -338,7 +338,7 @@ pub fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -> bool {
     let ic = intercept_t { frac, isaline: true, d: C2RustUnnamed_98e6d6ff { thing: MobjRef::NONE, line: ld } };
     g.p_maputl.intercepts.push(ic);
     InterceptsOverrun(g, n, ic);
-    return true;
+    true
 }
 pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
     let mut x1: fixed_t = 0;
@@ -385,7 +385,7 @@ pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
     let ic = intercept_t { frac, isaline: false, d: C2RustUnnamed_98e6d6ff { thing, line: LineRef::NONE } };
     g.p_maputl.intercepts.push(ic);
     InterceptsOverrun(g, n, ic);
-    return true;
+    true
 }
 pub fn P_TraverseIntercepts(g: &mut GameState, 
     func: traverser_t,
@@ -397,8 +397,8 @@ pub fn P_TraverseIntercepts(g: &mut GameState,
     let mut count = g.p_maputl.intercepts.len() as i32;
     loop {
         let fresh0 = count;
-        count = count - 1;
-        if !(fresh0 != 0) {
+        count -= 1;
+        if fresh0 == 0 {
             break;
         }
         dist = INT_MAX;
@@ -417,7 +417,7 @@ pub fn P_TraverseIntercepts(g: &mut GameState,
         }
         g.p_maputl.intercepts[in_0].frac = INT_MAX;
     }
-    return true;
+    true
 }
 #[derive(Copy, Clone)]
 enum Ovr { None, LowFloor, OpenBottom, OpenTop, OpenRange, BulletSlope, PlayerStarts, BmapWidth, BmapOrgX, BmapOrgY, BmapHeight }
@@ -524,17 +524,15 @@ pub fn P_PathTraverse(g: &mut GameState,
     let mut mapxstep: i32 = 0;
     let mut mapystep: i32 = 0;
     let mut count: i32 = 0;
-    g.p_maputl.earlyout = ((flags & PT_EARLYOUT)) != 0;
+    g.p_maputl.earlyout = (flags & PT_EARLYOUT) != 0;
     g.r_main.validcount += 1;
     g.p_maputl.intercepts.clear();
-    if x1 - g.p_setup.bmaporgx
-        & MAPBLOCKSIZE - 1
+    if (x1 - g.p_setup.bmaporgx) & (MAPBLOCKSIZE - 1)
         == 0
     {
         x1 += FRACUNIT;
     }
-    if y1 - g.p_setup.bmaporgy
-        & MAPBLOCKSIZE - 1
+    if (y1 - g.p_setup.bmaporgy) & (MAPBLOCKSIZE - 1)
         == 0
     {
         y1 += FRACUNIT;
@@ -554,14 +552,14 @@ pub fn P_PathTraverse(g: &mut GameState,
     if xt2 > xt1 {
         mapxstep = 1;
         partial = FRACUNIT
-            - (x1 >> MAPBTOFRAC & FRACUNIT - 1);
+            - ((x1 >> MAPBTOFRAC) & (FRACUNIT - 1));
         ystep = FixedDiv(
             y2 - y1,
             (x2 - x1).wrapping_abs(),
         );
     } else if xt2 < xt1 {
         mapxstep = -1;
-        partial = x1 >> MAPBTOFRAC & FRACUNIT - 1;
+        partial = (x1 >> MAPBTOFRAC) & (FRACUNIT - 1);
         ystep = FixedDiv(
             y2 - y1,
             (x2 - x1).wrapping_abs(),
@@ -575,14 +573,14 @@ pub fn P_PathTraverse(g: &mut GameState,
     if yt2 > yt1 {
         mapystep = 1;
         partial = FRACUNIT
-            - (y1 >> MAPBTOFRAC & FRACUNIT - 1);
+            - ((y1 >> MAPBTOFRAC) & (FRACUNIT - 1));
         xstep = FixedDiv(
             x2 - x1,
             (y2 - y1).wrapping_abs(),
         );
     } else if yt2 < yt1 {
         mapystep = -1;
-        partial = y1 >> MAPBTOFRAC & FRACUNIT - 1;
+        partial = (y1 >> MAPBTOFRAC) & (FRACUNIT - 1);
         xstep = FixedDiv(
             x2 - x1,
             (y2 - y1).wrapping_abs(),
@@ -597,8 +595,8 @@ pub fn P_PathTraverse(g: &mut GameState,
     mapy = yt1;
     count = 0;
     while count < 64 {
-        if flags & PT_ADDLINES != 0 {
-            if !P_BlockLinesIterator(g, 
+        if flags & PT_ADDLINES != 0
+            && !P_BlockLinesIterator(g, 
                 mapx,
                 mapy,
                 Some(PIT_AddLineIntercepts),
@@ -606,9 +604,8 @@ pub fn P_PathTraverse(g: &mut GameState,
             {
                 return false;
             }
-        }
-        if flags & PT_ADDTHINGS != 0 {
-            if !P_BlockThingsIterator(g, 
+        if flags & PT_ADDTHINGS != 0
+            && !P_BlockThingsIterator(g, 
                 mapx,
                 mapy,
                 Some(PIT_AddThingIntercepts),
@@ -616,7 +613,6 @@ pub fn P_PathTraverse(g: &mut GameState,
             {
                 return false;
             }
-        }
         if mapx == xt2 && mapy == yt2 {
             break;
         }
@@ -629,7 +625,7 @@ pub fn P_PathTraverse(g: &mut GameState,
         }
         count += 1;
     }
-    return P_TraverseIntercepts(g, trav, FRACUNIT);
+    P_TraverseIntercepts(g, trav, FRACUNIT)
 }
 
 pub struct PMaputlState {

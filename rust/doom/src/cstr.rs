@@ -54,7 +54,7 @@ fn scan_int(b: &[u8], i: usize, mut base: u32) -> Option<(i32, usize)> {
         neg = b[i] == b'-';
         i += 1;
     }
-    let has_0x = i + 2 < b.len() + 0 && b[i] == b'0' && (b[i + 1] | 0x20) == b'x' && (b[i + 2] as char).is_ascii_hexdigit();
+    let has_0x = i + 2 < b.len() && b[i] == b'0' && (b[i + 1] | 0x20) == b'x' && (b[i + 2] as char).is_ascii_hexdigit();
     if (base == 0 || base == 16) && has_0x {
         i += 2;
         base = 16;

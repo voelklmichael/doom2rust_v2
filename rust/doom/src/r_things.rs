@@ -181,8 +181,8 @@ pub fn R_DrawMaskedColumn(g: &mut GameState, src: Src, col_ofs: usize) {
         }
         let topscreen = g.r_things.sprtopscreen.wrapping_add(g.r_things.spryscale.wrapping_mul(topdelta));
         let bottomscreen = topscreen.wrapping_add(g.r_things.spryscale.wrapping_mul(length));
-        g.r_draw.dc_yl = topscreen + FRACUNIT - 1 >> FRACBITS;
-        g.r_draw.dc_yh = bottomscreen - 1 >> FRACBITS;
+        g.r_draw.dc_yl = (topscreen + FRACUNIT - 1) >> FRACBITS;
+        g.r_draw.dc_yh = (bottomscreen - 1) >> FRACBITS;
         let x = g.r_draw.dc_x as isize;
         if g.r_draw.dc_yh >= g.r_plane.clipmem[(g.r_things.mfloorclip + x) as usize] as i32 {
             g.r_draw.dc_yh = g.r_plane.clipmem[(g.r_things.mfloorclip + x) as usize] as i32 - 1;
@@ -208,8 +208,7 @@ pub fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t, _x1: i32, _x2: i32) 
         g.r_main.colfunc = g.r_main.fuzzcolfunc;
     } else if vis.mobjflags & MF_TRANSLATION as i32 != 0 {
         g.r_main.colfunc = g.r_main.transcolfunc;
-        g.r_draw.dc_translation = (((vis.mobjflags & MF_TRANSLATION as i32)
-            >> MF_TRANSSHIFT as i32 - 8) as isize - 256) as usize;
+        g.r_draw.dc_translation = (((vis.mobjflags & MF_TRANSLATION as i32) >> (MF_TRANSSHIFT as i32 - 8)) as isize - 256) as usize;
     }
     g.r_draw.dc_iscale = vis.xiscale.wrapping_abs() >> g.r_main.detailshift;
     g.r_draw.dc_texturemid = vis.texturemid;
@@ -248,7 +247,7 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
     let mut rot: u32 = 0;
     let mut flip: bool = false;
     let mut index: i32 = 0;
-    let vis: usize;
+    
     let mut ang: angle_t = 0;
     let mut iscale: fixed_t = 0;
     tr_x = thing.x - g.r_main.viewx;
@@ -290,18 +289,17 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
         flip = (sprframe.flip[0]) != 0;
     }
     tx -= g.r_data.spriteoffset[lump as usize];
-    x1 = g.r_main.centerxfrac + FixedMul(tx, xscale) >> FRACBITS;
+    x1 = (g.r_main.centerxfrac + FixedMul(tx, xscale)) >> FRACBITS;
     if x1 > g.r_draw.viewwidth {
         return;
     }
     tx += g.r_data.spritewidth[lump as usize];
-    x2 = (g.r_main.centerxfrac + FixedMul(tx, xscale)
-        >> FRACBITS)
+    x2 = ((g.r_main.centerxfrac + FixedMul(tx, xscale)) >> FRACBITS)
         - 1;
     if x2 < 0 {
         return;
     }
-    vis = R_NewVisSprite(g);
+    let vis: usize = R_NewVisSprite(g);
     g.r_things.vissprites[vis].mobjflags = thing.flags;
     g.r_things.vissprites[vis].scale = xscale << g.r_main.detailshift;
     g.r_things.vissprites[vis].gx = thing.x;
@@ -339,7 +337,7 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
     } else if thing.frame & FF_FULLBRIGHT != 0 {
         g.r_things.vissprites[vis].colormap = 0;
     } else {
-        index = xscale >> LIGHTSCALESHIFT - g.r_main.detailshift;
+        index = xscale >> (LIGHTSCALESHIFT - g.r_main.detailshift);
         if index >= MAXLIGHTSCALE {
             index = MAXLIGHTSCALE - 1;
         }
@@ -357,7 +355,7 @@ pub fn R_AddSprites(g: &mut GameState, sec: SectorRef) {
     if lightnum < 0 {
         g.r_things.spritelights = g.r_main.scalelight[0_usize];
     } else if lightnum >= LIGHTLEVELS {
-        g.r_things.spritelights = g.r_main.scalelight[((LIGHTLEVELS - 1)) as usize];
+        g.r_things.spritelights = g.r_main.scalelight[(LIGHTLEVELS - 1) as usize];
     } else {
         g.r_things.spritelights = g.r_main.scalelight[(lightnum) as usize];
     }
@@ -401,13 +399,12 @@ pub fn R_DrawPSprite(g: &mut GameState, psp_index: usize) {
     flip = (sprframe.flip[0]) != 0;
     tx = psp.sx - 160 * FRACUNIT;
     tx -= g.r_data.spriteoffset[lump as usize];
-    x1 = g.r_main.centerxfrac + FixedMul(tx, g.r_things.pspritescale) >> FRACBITS;
+    x1 = (g.r_main.centerxfrac + FixedMul(tx, g.r_things.pspritescale)) >> FRACBITS;
     if x1 > g.r_draw.viewwidth {
         return;
     }
     tx += g.r_data.spritewidth[lump as usize];
-    x2 = (g.r_main.centerxfrac + FixedMul(tx, g.r_things.pspritescale)
-        >> FRACBITS)
+    x2 = ((g.r_main.centerxfrac + FixedMul(tx, g.r_things.pspritescale)) >> FRACBITS)
         - 1;
     if x2 < 0 {
         return;

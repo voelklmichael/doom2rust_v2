@@ -79,7 +79,7 @@ pub fn D_Display(g: &mut GameState) {
     }
     match g.g_game.gamestate {
         0 => {
-            if !(g.d_loop.gametic == 0) {
+            if g.d_loop.gametic != 0 {
                 if g.am_map.automapactive {
                     AM_Drawer(g);
                 }
@@ -175,7 +175,7 @@ pub fn D_Display(g: &mut GameState) {
             nowtime = I_GetTime(g);
             tics = nowtime - wipestart;
             I_Sleep(g, 1);
-            if !(tics <= 0) {
+            if tics > 0 {
                 break;
             }
         }
@@ -209,10 +209,10 @@ pub fn D_GrabMouseCallback(g: &mut GameState) -> bool {
     if g.m_menu.menuactive || g.g_game.paused {
         return false;
     }
-    return g.g_game.gamestate
+    g.g_game.gamestate
         == GS_LEVEL as i32 as u32
         && !g.g_game.demoplayback
-        && !g.d_main.advancedemo;
+        && !g.d_main.advancedemo
 }
 pub fn doomgeneric_Tick(g: &mut GameState) {
     I_StartFrame();
@@ -357,9 +357,9 @@ fn SetMissionForPackName(g: &mut GameState, pack_name: &str) {
             return;
         }
     }
-    ::std::print!("Valid mission packs are:\n");
+    println!("Valid mission packs are:");
     for (name, _) in PACKS {
-        ::std::print!("\t{}\n", name);
+        println!("\t{}", name);
     }
     I_Error(g, &::std::format!("Unknown mission pack name: {}", pack_name));
 }
@@ -379,21 +379,19 @@ pub fn D_IdentifyVersion(g: &mut GameState) {
             }
         }
         if g.doomstat.gamemission == none as i32 as u32 {
-            I_Error(g, &::std::format!("Unknown or invalid IWAD file."));
+            I_Error(g, "Unknown or invalid IWAD file.");
         }
     }
     if (if g.doomstat.gamemission
         == pack_chex as i32 as u32
     {
         doom as i32 as u32
+    } else if g.doomstat.gamemission
+        == pack_hacx as i32 as u32
+    {
+        doom2 as i32 as u32
     } else {
-        if g.doomstat.gamemission
-            == pack_hacx as i32 as u32
-        {
-            doom2 as i32 as u32
-        } else {
-            g.doomstat.gamemission
-        }
+        g.doomstat.gamemission
     }) == doom as i32 as u32
     {
         if W_CheckNumForName(g, "E4M1") > 0
@@ -447,8 +445,8 @@ pub fn D_SetGameDescription(g: &mut GameState) {
     }
 }
 fn D_AddFile(g: &mut GameState, filename: &str) -> bool {
-    ::std::print!(" adding {}\n", filename);
-    return W_AddFile(g, filename);
+    println!(" adding {}", filename);
+    W_AddFile(g, filename)
 }
 static GAME_VERSIONS: [(&str, &str, GameVersion_t); 10] = [
     ("Doom 1.666", "1.666", exe_doom_1_666),
@@ -469,9 +467,9 @@ fn InitGameVersion(g: &mut GameState) {
         match GAME_VERSIONS.iter().take(9).find(|v| arg == v.1) {
             Some(v) => g.doomstat.gameversion = v.2,
             None => {
-                ::std::print!("Supported game versions:\n");
+                println!("Supported game versions:");
                 for (description, cmdline, _) in GAME_VERSIONS.iter().take(9) {
-                    ::std::print!("\t{} ({})\n", cmdline, description);
+                    println!("\t{} ({})", cmdline, description);
                 }
                 I_Error(g, &::std::format!("Unknown game version '{}'", arg));
             }
@@ -523,7 +521,7 @@ fn InitGameVersion(g: &mut GameState) {
 pub fn PrintGameVersion(g: &mut GameState) {
     for (description, _, version) in GAME_VERSIONS.iter().take(9) {
         if *version == g.doomstat.gameversion {
-            ::std::print!("Emulating the behavior of the '{}' executable.\n", description);
+            println!("Emulating the behavior of the '{}' executable.", description);
             break;
         }
     }
@@ -551,7 +549,7 @@ pub fn D_DoomMain(g: &mut GameState) {
         false,
     );
     I_PrintBanner(PACKAGE_STRING);
-    ::std::print!("Z_Init: Init zone memory allocation daemon. \n");
+    println!("Z_Init: Init zone memory allocation daemon. ");
     g.d_main.nomonsters = (M_CheckParm(g, "-nomonsters")) != 0;
     g.d_main.respawnparm = (M_CheckParm(g, "-respawn")) != 0;
     g.d_main.fastparm = (M_CheckParm(g, "-fast")) != 0;
@@ -581,7 +579,7 @@ pub fn D_DoomMain(g: &mut GameState) {
         if scale > 400 {
             scale = 400;
         }
-        ::std::print!("turbo scale: {}%\n", scale);
+        println!("turbo scale: {}%", scale);
         g.g_game.forwardmove[0_usize] =
             g.g_game.forwardmove[0_usize] * scale / 100;
         g.g_game.forwardmove[1_usize] =
@@ -591,9 +589,9 @@ pub fn D_DoomMain(g: &mut GameState) {
         g.g_game.sidemove[1_usize] =
             g.g_game.sidemove[1_usize] * scale / 100;
     }
-    ::std::print!("V_Init: allocate screens.\n");
+    println!("V_Init: allocate screens.");
     V_Init();
-    ::std::print!("M_LoadDefaults: Load system defaults.\n");
+    println!("M_LoadDefaults: Load system defaults.");
     M_SetConfigFilenames(g, "default.cfg", "doomgenericdoom.cfg");
     D_BindVariables(g);
     M_LoadDefaults(g);
@@ -612,17 +610,17 @@ pub fn D_DoomMain(g: &mut GameState) {
     g.doomstat.gamemission = mission;
     g.d_main.iwadfile = found.unwrap_or_default();
     if g.d_main.iwadfile.is_empty() {
-        I_Error(g, &::std::format!("Game mode indeterminate. No IWAD file was found. Try\nspecifying one with the '-iwad' command line parameter.\n"));
+        I_Error(g, "Game mode indeterminate. No IWAD file was found. Try\nspecifying one with the '-iwad' command line parameter.\n");
     }
     g.doomstat.modifiedgame = false;
-    ::std::print!("W_Init: Init WADfiles.\n");
+    println!("W_Init: Init WADfiles.");
     { let iwad = g.d_main.iwadfile.clone(); D_AddFile(g, &iwad); }
     W_CheckCorrectIWAD(g, doom);
     D_IdentifyVersion(g);
     InitGameVersion(g);
     if W_CheckNumForName(g, "dmenupic") >= 0
     {
-        ::std::print!("BFG Edition: Using workarounds as needed.\n");
+        println!("BFG Edition: Using workarounds as needed.");
         g.d_main.bfgedition = true;
     }
     g.doomstat.modifiedgame = W_ParseCommandLine(g);
@@ -639,7 +637,7 @@ pub fn D_DoomMain(g: &mut GameState) {
         } else {
             demolumpname = arg.chars().take(8).collect();
         }
-        ::std::print!("Playing demo {}.\n", file);
+        println!("Playing demo {}.", file);
     }
     I_AtExit(g, 
         exit_check_demo_status,
@@ -677,7 +675,7 @@ pub fn D_DoomMain(g: &mut GameState) {
         let mut i: i32 = 0;
         if g.doomstat.gamemode == shareware as i32 as u32
         {
-            I_Error(g, &::std::format!("\nYou cannot -file with the shareware version. Register!"));
+            I_Error(g, "\nYou cannot -file with the shareware version. Register!");
         }
         if g.doomstat.gamemode
             == registered as i32 as u32
@@ -686,7 +684,7 @@ pub fn D_DoomMain(g: &mut GameState) {
             while i < 23 {
                 if W_CheckNumForName(g, name[i as usize]) < 0
                 {
-                    I_Error(g, &::std::format!("\nThis is not the registered version."));
+                    I_Error(g, "\nThis is not the registered version.");
                 }
                 i += 1;
             }
@@ -705,7 +703,7 @@ pub fn D_DoomMain(g: &mut GameState) {
         ::std::print!(" WARNING: You are playing using one of the Freedoom IWAD\n files, which might not work in this port. See this page\n for more information on how to play using Freedoom:\n http://www.chocolate-doom.org/wiki/index.php/Freedoom\n");
         I_PrintDivider();
     }
-    ::std::print!("I_Init: Setting up machine state.\n");
+    println!("I_Init: Setting up machine state.");
     I_CheckIsScreensaver();
     I_InitTimer();
     I_InitJoystick();
@@ -769,20 +767,20 @@ pub fn D_DoomMain(g: &mut GameState) {
     } else {
         g.d_main.startloadgame = -1;
     }
-    ::std::print!("M_Init: Init miscellaneous info.\n");
+    println!("M_Init: Init miscellaneous info.");
     M_Init(g);
     ::std::print!("R_Init: Init DOOM refresh daemon - ");
     R_Init(g);
     ::std::print!("\nP_Init: Init Playloop state.\n");
     P_Init(g);
-    ::std::print!("S_Init: Setting up sound.\n");
+    println!("S_Init: Setting up sound.");
     { let __a0 = g.s_sound.sfxVolume * 8; let __a1 = g.s_sound.musicVolume * 8; S_Init(g, __a0, __a1); };
-    ::std::print!("D_CheckNetGame: Checking network game status.\n");
+    println!("D_CheckNetGame: Checking network game status.");
     D_CheckNetGame(g);
     PrintGameVersion(g);
-    ::std::print!("HU_Init: Setting up heads up display.\n");
+    println!("HU_Init: Setting up heads up display.");
     HU_Init(g);
-    ::std::print!("ST_Init: Init status bar.\n");
+    println!("ST_Init: Init status bar.");
     ST_Init(g);
     if g.doomstat.gamemode == commercial as i32 as u32
         && W_CheckNumForName(g, "map01") < 0
@@ -795,7 +793,7 @@ pub fn D_DoomMain(g: &mut GameState) {
             StatDump,
             true,
         );
-        ::std::print!("External statistics registered.\n");
+        println!("External statistics registered.");
     }
     p = M_CheckParmWithArgs(g, "-record", 1);
     if p != 0 {

@@ -17,14 +17,12 @@ pub fn F_StartFinale(g: &mut GameState) {
         == pack_chex as i32 as u32
     {
         doom as i32 as u32
+    } else if g.doomstat.gamemission
+        == pack_hacx as i32 as u32
+    {
+        doom2 as i32 as u32
     } else {
-        if g.doomstat.gamemission
-            == pack_hacx as i32 as u32
-        {
-            doom2 as i32 as u32
-        } else {
-            g.doomstat.gamemission
-        }
+        g.doomstat.gamemission
     }) == doom as i32 as u32
     {
         S_ChangeMusic(g, mus_victor as i32, true_0);
@@ -48,27 +46,23 @@ pub fn F_StartFinale(g: &mut GameState) {
             == pack_chex as i32 as u32
         {
             doom as i32 as u32
+        } else if g.doomstat.gamemission
+            == pack_hacx as i32 as u32
+        {
+            doom2 as i32 as u32
         } else {
-            if g.doomstat.gamemission
-                == pack_hacx as i32 as u32
-            {
-                doom2 as i32 as u32
-            } else {
-                g.doomstat.gamemission
-            }
+            g.doomstat.gamemission
         }) == screen.mission
             && ((if g.doomstat.gamemission
                 == pack_chex as i32 as u32
             {
                 doom as i32 as u32
+            } else if g.doomstat.gamemission
+                == pack_hacx as i32 as u32
+            {
+                doom2 as i32 as u32
             } else {
-                if g.doomstat.gamemission
-                    == pack_hacx as i32 as u32
-                {
-                    doom2 as i32 as u32
-                } else {
-                    g.doomstat.gamemission
-                }
+                g.doomstat.gamemission
             }) != doom as i32 as u32
                 || g.g_game.gameepisode == screen.episode)
             && g.g_game.gamemap == screen.level
@@ -87,7 +81,7 @@ pub fn F_Responder(g: &mut GameState, event: &event_t) -> bool {
     {
         return F_CastResponder(g, event);
     }
-    return false;
+    false
 }
 pub fn F_Ticker(g: &mut GameState) {
     let mut i: usize = 0;
@@ -171,7 +165,7 @@ pub fn F_TextWrite(g: &mut GameState) {
             cy += 11;
         } else {
             c = crate::src::cstr::toupper(c) - HU_FONTSTART;
-            if c < 0 || c > HU_FONTSIZE {
+            if !(0..=HU_FONTSIZE).contains(&c) {
                 cx += 4;
             } else {
                 w = patch_width(g, g.hu_stuff.hu_font[c as usize]);
@@ -255,7 +249,7 @@ pub fn F_CastTicker(g: &mut GameState) {
             383 | 380 | 377 => {
                 sfx = sfx_firsht as i32;
             }
-            417 | 418 | 419 => {
+            417..=419 => {
                 sfx = sfx_shotgn as i32;
             }
             454 => {
@@ -291,10 +285,22 @@ pub fn F_CastTicker(g: &mut GameState) {
         }
         current_block = 1356832168064818221;
     }
-    match current_block {
-        1356832168064818221 => {
-            if g.f_finale.castframes == 12 {
-                g.f_finale.castattacking = true;
+    if current_block == 1356832168064818221 {
+        if g.f_finale.castframes == 12 {
+            g.f_finale.castattacking = true;
+            if g.f_finale.castonmelee != 0 {
+                g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
+                            .type_0) as usize]
+                    .meleestate) as usize;
+            } else {
+                g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
+                            .type_0) as usize]
+                    .missilestate) as usize;
+            }
+            g.f_finale.castonmelee ^= 1;
+            if g.f_finale.caststate
+                == ((S_NULL as i32) as usize)
+            {
                 if g.f_finale.castonmelee != 0 {
                     g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
                                 .type_0) as usize]
@@ -304,47 +310,29 @@ pub fn F_CastTicker(g: &mut GameState) {
                                 .type_0) as usize]
                         .missilestate) as usize;
                 }
-                g.f_finale.castonmelee ^= 1;
-                if g.f_finale.caststate
-                    == ((S_NULL as i32) as usize)
-                {
-                    if g.f_finale.castonmelee != 0 {
-                        g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
-                                    .type_0) as usize]
-                            .meleestate) as usize;
-                    } else {
-                        g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
-                                    .type_0) as usize]
-                            .missilestate) as usize;
-                    }
-                }
             }
-            if g.f_finale.castattacking {
-                if g.f_finale.castframes == 24
-                    || g.f_finale.caststate
-                        == ((g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
-                                    .type_0) as usize]
-                            .seestate) as usize)
-                {
-                    current_block = 9192626021345379930;
-                } else {
-                    current_block = 168769493162332264;
-                }
+        }
+        if g.f_finale.castattacking {
+            if g.f_finale.castframes == 24
+                || g.f_finale.caststate
+                    == ((g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize]
+                                .type_0) as usize]
+                        .seestate) as usize)
+            {
+                current_block = 9192626021345379930;
             } else {
                 current_block = 168769493162332264;
             }
+        } else {
+            current_block = 168769493162332264;
         }
-        _ => {}
     }
-    match current_block {
-        9192626021345379930 => {
-            g.f_finale.castattacking = false;
-            g.f_finale.castframes = 0;
-            g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0
-                       ) as usize]
-                .seestate) as usize;
-        }
-        _ => {}
+    if current_block == 9192626021345379930 {
+        g.f_finale.castattacking = false;
+        g.f_finale.castframes = 0;
+        g.f_finale.caststate = (g.info.mobjinfo[(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0
+                   ) as usize]
+            .seestate) as usize;
     }
     g.f_finale.casttics = g.info.states[g.f_finale.caststate].tics;
     if g.f_finale.casttics == -1 {
@@ -369,13 +357,13 @@ pub fn F_CastResponder(g: &mut GameState, ev: &event_t) -> bool {
     if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].deathsound != 0 {
         { let __a1 = g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].deathsound;S_StartSoundNoOrigin(g, __a1); };
     }
-    return true;
+    true
 }
 pub fn F_CastPrint(g: &mut GameState, text: &str) {
     let mut width: i32 = 0;
     for b in text.bytes() {
         let c = crate::src::cstr::toupper(b as i32) - HU_FONTSTART;
-        if c < 0 || c > HU_FONTSIZE {
+        if !(0..=HU_FONTSIZE).contains(&c) {
             width += 4;
         } else {
             width += patch_width(g, g.hu_stuff.hu_font[c as usize]);
@@ -384,7 +372,7 @@ pub fn F_CastPrint(g: &mut GameState, text: &str) {
     let mut cx = 160 - width / 2;
     for b in text.bytes() {
         let c = crate::src::cstr::toupper(b as i32) - HU_FONTSTART;
-        if c < 0 || c > HU_FONTSIZE {
+        if !(0..=HU_FONTSIZE).contains(&c) {
             cx += 4;
         } else {
             let w = patch_width(g, g.hu_stuff.hu_font[c as usize]);

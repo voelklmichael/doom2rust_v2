@@ -34,14 +34,12 @@ fn WeaponSelectable(g: &mut GameState, weapon: weapontype_t) -> bool {
             == pack_chex as i32 as u32
         {
             doom as i32 as u32
+        } else if g.doomstat.gamemission
+            == pack_hacx as i32 as u32
+        {
+            doom2 as i32 as u32
         } else {
-            if g.doomstat.gamemission
-                == pack_hacx as i32 as u32
-            {
-                doom2 as i32 as u32
-            } else {
-                g.doomstat.gamemission
-            }
+            g.doomstat.gamemission
         }) == doom as i32 as u32
     {
         return false;
@@ -58,12 +56,11 @@ fn WeaponSelectable(g: &mut GameState, weapon: weapontype_t) -> bool {
     }
     if weapon == wp_fist as i32 as u32
         && g.g_game.players[g.g_game.consoleplayer as usize].weaponowned[wp_chainsaw as i32 as usize]
-            != false
         && g.g_game.players[g.g_game.consoleplayer as usize].powers[pw_strength as i32 as usize] == 0
     {
         return false;
     }
-    return true;
+    true
 }
 fn G_NextWeapon(g: &mut GameState, direction: i32) -> i32 {
     let mut weapon: weapontype_t = wp_fist;
@@ -104,7 +101,7 @@ fn G_NextWeapon(g: &mut GameState, direction: i32) -> i32 {
             break;
         }
     }
-    return g.g_game.weapon_order_table[i as usize].weapon_num as i32;
+    g.g_game.weapon_order_table[i as usize].weapon_num as i32
 }
 pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
     let mut i: i32 = 0;
@@ -268,7 +265,7 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
             g.g_game.dclicktime += g.d_loop.ticdup;
             if g.g_game.dclicktime > 20 {
                 g.g_game.dclicks = 0;
-                g.g_game.dclickstate = (0) != 0;
+                g.g_game.dclickstate = false;
             }
         }
         bstrafe = g.g_game.mousearray[((g.m_controls.mousebstrafe) + 1) as usize]
@@ -289,7 +286,7 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
             g.g_game.dclicktime2 += g.d_loop.ticdup;
             if g.g_game.dclicktime2 > 20 {
                 g.g_game.dclicks2 = 0;
-                g.g_game.dclickstate2 = (0) != 0;
+                g.g_game.dclickstate2 = false;
             }
         }
     }
@@ -334,8 +331,7 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
         let mut desired_angleturn: i16 = 0;
         desired_angleturn = (cmd.angleturn as i32 + g.g_game.carry as i32)
             as i16;
-        cmd.angleturn = (desired_angleturn as i32 + 128
-            & 0xff00_i32) as i16;
+        cmd.angleturn = ((desired_angleturn as i32 + 128) & 0xff00_i32) as i16;
         g.g_game.carry = (desired_angleturn as i32 - cmd.angleturn as i32)
             as i16;
     }
@@ -349,14 +345,14 @@ pub fn G_DoLoadLevel(g: &mut GameState) {
             || g.doomstat.gameversion
                 == exe_chex as i32 as u32)
     {
-        let skytexturename: &str;
-        if g.g_game.gamemap < 12 {
-            skytexturename = "SKY1";
+        
+        let skytexturename: &str = if g.g_game.gamemap < 12 {
+            "SKY1"
         } else if g.g_game.gamemap < 21 {
-            skytexturename = "SKY2";
+            "SKY2"
         } else {
-            skytexturename = "SKY3";
-        }
+            "SKY3"
+        };
             g.r_sky.skytexture = R_TextureNumForName(g, skytexturename);
     }
     g.g_game.levelstarttic = g.d_loop.gametic;
@@ -481,11 +477,10 @@ pub fn G_Responder(g: &mut GameState, ev: &event_t) -> bool {
             return true;
         }
     }
-    if g.g_game.gamestate == GS_FINALE as i32 as u32 {
-        if F_Responder(g, ev) {
+    if g.g_game.gamestate == GS_FINALE as i32 as u32
+        && F_Responder(g, ev) {
             return true;
         }
-    }
     if g.g_game.testcontrols
         && ev.type_0
             == ev_mouse as i32 as u32
@@ -535,7 +530,7 @@ pub fn G_Responder(g: &mut GameState, ev: &event_t) -> bool {
         }
         _ => {}
     }
-    return false;
+    false
 }
 pub fn G_Ticker(g: &mut GameState) {
     let mut i: i32 = 0;
@@ -626,8 +621,8 @@ pub fn G_Ticker(g: &mut GameState) {
     }
     i = 0;
     while i < MAXPLAYERS {
-        if g.g_game.playeringame[i as usize] {
-            if g.g_game.players[i as usize].cmd.buttons as i32
+        if g.g_game.playeringame[i as usize]
+            && g.g_game.players[i as usize].cmd.buttons as i32
                 & BT_SPECIAL as i32
                 != 0
             {
@@ -635,7 +630,7 @@ pub fn G_Ticker(g: &mut GameState) {
                     & BT_SPECIALMASK as i32
                 {
                     1 => {
-                        g.g_game.paused ^= (1) != 0;
+                        g.g_game.paused ^= true;
                         if g.g_game.paused {
                             S_PauseSound(g);
                         } else {
@@ -654,7 +649,6 @@ pub fn G_Ticker(g: &mut GameState) {
                     _ => {}
                 }
             }
-        }
         i += 1;
     }
     if g.g_game.oldgamestate
@@ -791,7 +785,7 @@ pub fn G_CheckSpot(g: &mut GameState,
             sfx_telept as i32,
         );
     }
-    return true;
+    true
 }
 pub fn G_DeathMatchSpawnPlayer(g: &mut GameState, playernum: i32) {
     let mut i: i32 = 0;
@@ -1028,11 +1022,8 @@ pub fn G_WorldDone(g: &mut GameState) {
                 current_block_3 = 6937071982253665452;
             }
         }
-        match current_block_3 {
-            13866612752861702745 => {
-                F_StartFinale(g);
-            }
-            _ => {}
+        if current_block_3 == 13866612752861702745 {
+            F_StartFinale(g);
         }
     }
 }
@@ -1067,7 +1058,7 @@ pub fn G_DoLoadGame(g: &mut GameState) {
     P_UnArchiveThinkers(g);
     P_UnArchiveSpecials(g);
     if !P_ReadSaveGameEOF(g) {
-        I_Error(g, &::std::format!("Bad savegame"));
+        I_Error(g, "Bad savegame");
     }
     g.p_saveg.save_stream.take();
     if g.r_main.setsizeneeded {
@@ -1102,7 +1093,7 @@ pub fn G_DoSaveGame(g: &mut GameState) {
     P_ArchiveSpecials(g);
     P_WriteSaveGameEOF(g);
     if g.g_game.vanilla_savegame_limit != 0 && g.p_saveg.save_stream.as_ref().map_or(0, |s| s.tell()) as i64 > SAVEGAMESIZE as i64 {
-        I_Error(g, &::std::format!("Savegame buffer overrun"));
+        I_Error(g, "Savegame buffer overrun");
     }
     if let Some(s) = g.p_saveg.save_stream.take() {
         s.close();
@@ -1133,7 +1124,7 @@ pub fn G_DoNewGame(g: &mut GameState) {
     g.g_game.netdemo = false;
     g.g_game.netgame = false;
     g.g_game.deathmatch = false_0;
-    g.g_game.playeringame[3_usize] = (0) != 0;
+    g.g_game.playeringame[3_usize] = false;
     g.g_game.playeringame[2_usize] = g.g_game.playeringame[3_usize];
     g.g_game.playeringame[1_usize] = g.g_game.playeringame[2_usize];
     g.d_main.respawnparm = false;
@@ -1296,11 +1287,11 @@ fn IncreaseDemoBuffer(g: &mut GameState) {
 }
 pub fn G_WriteDemoTiccmd(g: &mut GameState, pnum: usize) {
     let cmd = g.g_game.players[pnum].cmd;
-    let demo_start: usize;
+    
     if g.g_game.gamekeydown[g.m_controls.key_demo_quit as usize] {
         G_CheckDemoStatus(g);
     }
-    demo_start = g.g_game.demo_p;
+    let demo_start: usize = g.g_game.demo_p;
     let fresh12 = g.g_game.demo_p; g.g_game.demo_p += 1;
     g.g_game.demobuffer[fresh12] = cmd.forwardmove as byte;
     let fresh13 = g.g_game.demo_p; g.g_game.demo_p += 1;
@@ -1346,14 +1337,14 @@ pub fn G_RecordDemo(g: &mut GameState, name: &str) {
 pub fn G_VanillaVersionCode(g: &mut GameState) -> i32 {
     match g.doomstat.gameversion {
         0 => {
-            I_Error(g, &::std::format!("Doom 1.2 does not have a version code!"));
+            I_Error(g, "Doom 1.2 does not have a version code!");
         }
         1 => {}
         2 => return 107,
         3 => return 108,
         4 | _ => return 109,
     }
-    return 106;
+    106
 }
 pub fn G_BeginRecording(g: &mut GameState) {
     let mut i: i32 = 0;
@@ -1403,7 +1394,7 @@ fn DemoVersionDescription(version: i32) -> String {
         108 => String::from("v1.8"),
         109 => String::from("v1.9"),
         _ => {
-            if version >= 0 && version <= 4 {
+            if (0..=4).contains(&version) {
                 String::from("v1.0/v1.1/v1.2")
             } else {
                 ::std::format!("{}.{} (unknown)", version / 100, version % 100)
@@ -1500,7 +1491,7 @@ pub fn G_CheckDemoStatus(g: &mut GameState) -> bool {
         g.g_game.netdemo = false;
         g.g_game.netgame = false;
         g.g_game.deathmatch = false_0;
-        g.g_game.playeringame[3_usize] = (0) != 0;
+        g.g_game.playeringame[3_usize] = false;
         g.g_game.playeringame[2_usize] =
             g.g_game.playeringame[3_usize];
         g.g_game.playeringame[1_usize] =
@@ -1524,7 +1515,7 @@ pub fn G_CheckDemoStatus(g: &mut GameState) -> bool {
         g.g_game.demorecording = false;
         { let __a0 = &::std::format!("Demo {} recorded", g.g_game.demoname); I_Error(g, __a0); };
     }
-    return false;
+    false
 }
 
 pub struct GGameState {

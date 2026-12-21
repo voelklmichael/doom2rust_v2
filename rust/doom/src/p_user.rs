@@ -36,7 +36,7 @@ pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
         player.get_mut(&mut g.g_game).viewz = g.p_tick.mobj(player.get(&g.g_game).mo).z + player.get(&g.g_game).viewheight;
         return;
     }
-    angle = FINEANGLES / 20 * g.p_tick.leveltime & FINEMASK;
+    angle = (FINEANGLES / 20 * g.p_tick.leveltime) & FINEMASK;
     bob = FixedMul(player.get(&g.g_game).bob / 2 as fixed_t, g.tables.finesine[angle as usize]);
     if player.get(&g.g_game).playerstate
         == PST_LIVE as i32 as u32
@@ -185,17 +185,15 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
         }
         if player.get(&g.g_game).weaponowned[newweapon as usize]
             && newweapon != player.get(&g.g_game).readyweapon
-        {
-            if newweapon
+            && (newweapon
                 != wp_plasma as i32 as u32
                 && newweapon
                     != wp_bfg as i32 as u32
                 || g.doomstat.gamemode
-                    != shareware as i32 as u32
+                    != shareware as i32 as u32)
             {
                 player.get_mut(&mut g.g_game).pendingweapon = newweapon;
             }
-        }
     }
     if player.get(&g.g_game).cmd.buttons as i32 & BT_USE as i32 != 0 {
         if player.get(&g.g_game).usedown == 0 {

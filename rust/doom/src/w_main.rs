@@ -18,9 +18,9 @@ pub fn W_ParseCommandLine(g: &mut GameState) -> bool {
                 break;
             }
             let filename = D_TryFindWADByName(&g.m_argv.args[p as usize]);
-            ::std::print!(" adding {}\n", filename);
+            println!(" adding {}", filename);
             W_AddFile(g, &filename);
         }
     }
-    return modifiedgame;
+    modifiedgame
 }

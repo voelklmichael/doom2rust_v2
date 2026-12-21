@@ -1,12 +1,12 @@
 #![forbid(unsafe_code)]
 use crate::src::game::{GameState};
 pub fn P_Random(g: &mut GameState) -> i32 {
-    g.m_random.prndindex = g.m_random.prndindex + 1 & 0xff_i32;
-    return g.m_random.rndtable[g.m_random.prndindex as usize] as i32;
+    g.m_random.prndindex = (g.m_random.prndindex + 1) & 0xff_i32;
+    g.m_random.rndtable[g.m_random.prndindex as usize] as i32
 }
 pub fn M_Random(g: &mut GameState) -> i32 {
-    g.m_random.rndindex = g.m_random.rndindex + 1 & 0xff_i32;
-    return g.m_random.rndtable[g.m_random.rndindex as usize] as i32;
+    g.m_random.rndindex = (g.m_random.rndindex + 1) & 0xff_i32;
+    g.m_random.rndtable[g.m_random.rndindex as usize] as i32
 }
 pub fn M_ClearRandom(g: &mut GameState) {
     g.m_random.prndindex = 0;
