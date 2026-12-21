@@ -173,12 +173,15 @@ pub unsafe extern "C" fn R_GetColumn(g: &mut GameState,
     lump = *(*g.r_data.texturecolumnlump.offset(tex as isize)).offset(col as isize) as ::core::ffi::c_int;
     ofs = *(*g.r_data.texturecolumnofs.offset(tex as isize)).offset(col as isize) as ::core::ffi::c_int;
     if lump > 0 as ::core::ffi::c_int {
-        return (W_CacheLumpNum(g, lump, PU_CACHE as ::core::ffi::c_int) as *mut byte)
-            .offset(ofs as isize);
+        let lumpdata = W_CacheLumpNum(g, lump, PU_CACHE as ::core::ffi::c_int) as *mut byte;
+        g.r_data.getcolumn_end = lumpdata.offset(W_LumpLength(g, lump as ::core::ffi::c_uint) as isize);
+        return lumpdata.offset(ofs as isize);
     }
     if (*g.r_data.texturecomposite.offset(tex as isize)).is_null() {
         R_GenerateComposite(g, tex);
     }
+    g.r_data.getcolumn_end = (*g.r_data.texturecomposite.offset(tex as isize))
+        .offset(*g.r_data.texturecompositesize.offset(tex as isize) as isize);
     return (*g.r_data.texturecomposite.offset(tex as isize)).offset(ofs as isize);
 }
 unsafe extern "C" fn GenerateTextureHashTable(g: &mut GameState) {
@@ -665,6 +668,7 @@ pub struct RDataState {
     pub texturecompositesize: *mut ::core::ffi::c_int,
     pub texturecolumnlump: *mut *mut ::core::ffi::c_short,
     pub texturecolumnofs: *mut *mut ::core::ffi::c_ushort,
+    pub getcolumn_end: *mut byte,
     pub texturecomposite: *mut *mut byte,
     pub flattranslation: *mut ::core::ffi::c_int,
     pub texturetranslation: *mut ::core::ffi::c_int,
@@ -696,6 +700,7 @@ impl RDataState {
             texturecompositesize: ::core::ptr::null::<::core::ffi::c_int>() as *mut ::core::ffi::c_int,
             texturecolumnlump: ::core::ptr::null::<*mut ::core::ffi::c_short>() as *mut *mut ::core::ffi::c_short,
             texturecolumnofs: ::core::ptr::null::<*mut ::core::ffi::c_ushort>() as *mut *mut ::core::ffi::c_ushort,
+            getcolumn_end: ::core::ptr::null_mut(),
             texturecomposite: ::core::ptr::null::<*mut byte>() as *mut *mut byte,
             flattranslation: ::core::ptr::null::<::core::ffi::c_int>() as *mut ::core::ffi::c_int,
             texturetranslation: ::core::ptr::null::<::core::ffi::c_int>() as *mut ::core::ffi::c_int,

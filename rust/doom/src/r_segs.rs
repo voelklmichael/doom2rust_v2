@@ -186,6 +186,7 @@ pub unsafe extern "C" fn R_RenderSegLoop(g: &mut GameState) {
             g.r_draw.dc_yh = yh;
             g.r_draw.dc_texturemid = g.r_segs.rw_midtexturemid;
             g.r_draw.dc_source = R_GetColumn(g.alias(), g.r_segs.midtexture, texturecolumn as ::core::ffi::c_int);
+            g.r_draw.dc_srcend = g.r_data.getcolumn_end;
             g.r_main.colfunc.expect("non-null function pointer")(g);
             g.r_plane.ceilingclip[g.r_segs.rw_x as usize] = g.r_draw.viewheight as ::core::ffi::c_short;
             g.r_plane.floorclip[g.r_segs.rw_x as usize] = -(1 as ::core::ffi::c_int) as ::core::ffi::c_short;
@@ -201,6 +202,7 @@ pub unsafe extern "C" fn R_RenderSegLoop(g: &mut GameState) {
                     g.r_draw.dc_yh = mid;
                     g.r_draw.dc_texturemid = g.r_segs.rw_toptexturemid;
                     g.r_draw.dc_source = R_GetColumn(g, toptexture, texturecolumn as ::core::ffi::c_int);
+                    g.r_draw.dc_srcend = g.r_data.getcolumn_end;
                     g.r_main.colfunc.expect("non-null function pointer")(g);
                     g.r_plane.ceilingclip[g.r_segs.rw_x as usize] = mid as ::core::ffi::c_short;
                 } else {
@@ -223,6 +225,7 @@ pub unsafe extern "C" fn R_RenderSegLoop(g: &mut GameState) {
                     g.r_draw.dc_yh = yh;
                     g.r_draw.dc_texturemid = g.r_segs.rw_bottomtexturemid;
                     g.r_draw.dc_source = R_GetColumn(g.alias(), g.r_segs.bottomtexture, texturecolumn as ::core::ffi::c_int);
+                    g.r_draw.dc_srcend = g.r_data.getcolumn_end;
                     g.r_main.colfunc.expect("non-null function pointer")(g);
                     g.r_plane.floorclip[g.r_segs.rw_x as usize] = mid as ::core::ffi::c_short;
                 } else {
@@ -241,6 +244,7 @@ pub unsafe extern "C" fn R_RenderSegLoop(g: &mut GameState) {
         g.r_segs.bottomfrac += g.r_segs.bottomstep;
         g.r_segs.rw_x += 1;
     }
+    g.r_draw.dc_srcend = ::core::ptr::null_mut::<byte>();
 }
 #[no_mangle]
 pub unsafe extern "C" fn R_StoreWallRange(g: &mut GameState, 
