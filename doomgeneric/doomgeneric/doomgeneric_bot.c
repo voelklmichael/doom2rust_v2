@@ -551,6 +551,20 @@ static void steer(long tic, double tx, double ty, int allow_run, int forward)
     int nw = nearw[cell_of((int)px, (int)py)] && forced_item < 0;
     if (fabs(err) > (nw ? tp(1, "P_NW", 9) : tp(2, "P_FWD", 20))) { allow_run = 0; forward = 0; }
     if ((nw || ledge[cell_of((int)px, (int)py)]) && forced_item < 0) allow_run = 0;
+    // momentum brake: running momentum carries ~10 ticks of travel; if that would take us off a ledge we do not
+    // intend to drop from, stop pushing and push back instead
+    int brake = 0;
+    if (!(path_tx_flr < FI(mo->z) - 24)) {
+        double mx = mo->momx / 65536.0, my = mo->momy / 65536.0;
+        if (hypot(mx, my) > tp(5, "P_BM", 5)) {
+            for (int k = 1; k <= 4 && !brake; k++) {
+                double qx = px + mx * 2.7 * k, qy = py + my * 2.7 * k;   // total travel ~10.7 * mom
+                if (FI(sector_at(qx, qy)->floorheight) < FI(mo->floorz) - tp(6, "P_BD", 40)) brake = 1;
+            }
+        }
+    }
+    if (brake) { forward = 0; allow_run = 0; }
+    emit(tic, brake, KEY_DOWNARROW);
     emit(tic, turn > 0, KEY_LEFTARROW); emit(tic, turn < 0, KEY_RIGHTARROW);
     turn_held = turn ? turn_held + 1 : 0;
     fwd_cnt += forward;
@@ -661,7 +675,10 @@ static void plan_goal(long tic)
     }
     if (goal_kind != ok0 || goal_idx != oi0) { goal_since = tic; stuck_stage = 0; }
     if (botlog) { fprintf(botlog, "# %ld goal kind=%d idx=%d cell=%d", tic, goal_kind, goal_idx, goal_cell); if (goal_kind == G_ITEM) fprintf(botlog, " item type=%d at %d,%d z=%d cellflr=%d", items[goal_idx].type, items[goal_idx].x, items[goal_idx].y, items[goal_idx].z, flr[goal_cell]); fprintf(botlog, "\n"); }
-    if (botlog && goal_kind == G_NONE) {
+    static long cand_at = -2; static int cand_done;
+    if (cand_at == -2) { const char *e = getenv("DG_BOT_CAND"); cand_at = e ? atol(e) : -1; }
+    int want_cand = cand_at >= 0 && tic >= cand_at && !cand_done; if (want_cand) cand_done = 1;
+    if (botlog && (goal_kind == G_NONE || want_cand)) {
         int reach = 0, un = 0, ex = 0; for (size_t i = 0; i < (size_t)gw * gh; i++) reach += dist[i] < (1 << 30);
         for (int i = 0; i < nitems; i++) un += !items[i].done && !tried[i];
         for (int i = 0; i < numlines; i++) if (exit_normal(lines[i].special)) ex++;
