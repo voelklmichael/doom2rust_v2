@@ -23,15 +23,17 @@ pub fn W_LumpNameHash(s: &[::core::ffi::c_char; 8]) -> ::core::ffi::c_uint {
     result
 }
 unsafe extern "C" fn ExtendLumpInfo(g: &mut GameState, mut newnumlumps: ::core::ffi::c_int) {
-    let mut newlumpinfo: *mut lumpinfo_t = ::core::ptr::null_mut::<lumpinfo_t>();
     let mut i: ::core::ffi::c_uint = 0;
-    newlumpinfo = crate::src::cstr::calloc(
-        newnumlumps as size_t,
-        ::core::mem::size_of::<lumpinfo_t>() as size_t,
-    ) as *mut lumpinfo_t;
-    if newlumpinfo.is_null() {
-        I_Error(g, &::std::format!("Couldn't realloc lumpinfo"));
-    }
+    let zero = lumpinfo_t {
+        name: [0; 8],
+        wad_file: ::core::ptr::null_mut(),
+        position: 0,
+        size: 0,
+        cache: ::core::ptr::null_mut(),
+        next: ::core::ptr::null_mut(),
+    };
+    let mut store: Vec<lumpinfo_t> = vec![zero; newnumlumps as usize];
+    let newlumpinfo: *mut lumpinfo_t = store.as_mut_ptr();
     i = 0 as ::core::ffi::c_uint;
     while i < numlumps && i < newnumlumps as ::core::ffi::c_uint {
         ::core::ptr::copy_nonoverlapping((g.w_wad.lumpinfo.offset(i as isize) as *mut lumpinfo_t as *const ::core::ffi::c_void) as *const u8, (newlumpinfo.offset(i as isize) as *mut lumpinfo_t as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<lumpinfo_t>() as size_t) as usize);
@@ -50,7 +52,8 @@ unsafe extern "C" fn ExtendLumpInfo(g: &mut GameState, mut newnumlumps: ::core::
         }
         i = i.wrapping_add(1);
     }
-    crate::src::cstr::free(g.w_wad.lumpinfo as *mut ::core::ffi::c_void);
+    // the old store is dropped here; `lumpinfo` points into the new one
+    g.w_wad.lumpinfo_store = store;
     g.w_wad.lumpinfo = newlumpinfo;
     numlumps = newnumlumps as ::core::ffi::c_uint;
 }
@@ -321,6 +324,7 @@ pub unsafe extern "C" fn W_CheckCorrectIWAD(g: &mut GameState, mut mission: Game
 
 pub struct WWadState {
     pub lumpinfo: *mut lumpinfo_t,
+    pub lumpinfo_store: Vec<lumpinfo_t>,
     pub lumphash: *mut *mut lumpinfo_t,
     pub unique_lumps: [C2RustUnnamed_3b60098b; 4],
 }
@@ -328,6 +332,7 @@ impl WWadState {
     pub const fn new() -> Self {
         Self {
             lumpinfo: ::core::ptr::null::<lumpinfo_t>() as *mut lumpinfo_t,
+            lumpinfo_store: Vec::new(),
             lumphash: ::core::ptr::null::<*mut lumpinfo_t>() as *mut *mut lumpinfo_t,
             unique_lumps: [
     C2RustUnnamed_3b60098b {
