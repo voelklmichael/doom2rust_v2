@@ -2857,8 +2857,6 @@ pub const __SHRT_MAX__: ::core::ffi::c_int = 32767 as ::core::ffi::c_int;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct vissprite_s {
-    pub prev: *mut vissprite_s,
-    pub next: *mut vissprite_s,
     pub x1: ::core::ffi::c_int,
     pub x2: ::core::ffi::c_int,
     pub gx: fixed_t,
