@@ -81,7 +81,7 @@ static int dfront[512][4], dfn[512];
 static int *csecs; static short *samp; static unsigned char *ledge;
 static int *door_key;                   // per sector: -1 none, else key colour 0..2, 9 = keyless
 static short *cmin, *cfl; static int cur_lift_sec = -1, cur_lift_floor;
-static int *open_ceil; static unsigned char *remote_s, *lift_s; static int *lift_low;
+static int *open_ceil; static unsigned char *remote_s, *lift_s; static int *lift_low; static unsigned char *lift_self;
 
 #define FI(x) ((x) >> 16)
 #define IDX(cx, cy) ((cy) * gw + (cx))
@@ -107,7 +107,7 @@ static int exit_normal(int s) { return s == 11 || s == 52; }
 static int exit_secret(int s) { return s == 51 || s == 124; }
 static int use_spec(int s)  // switch-type specials (S1/SR), excluding exits and doors
 {
-    static const int r[] = {7,9,14,15,18,20,21,23,29,33,41,42,43,45,49,50,55,60,61,62,63,64,66,67,68,69,70,71,78,99,101,102,103,111,112,113,114,115,116,118,122,123,127,131,132,133,134,135,136,137,138,139,140};
+    static const int r[] = {46,24,47,7,9,14,15,18,20,21,23,29,33,41,42,43,45,49,50,55,60,61,62,63,64,66,67,68,69,70,71,78,99,101,102,103,111,112,113,114,115,116,118,122,123,127,131,132,133,134,135,136,137,138,139,140};
     for (unsigned i = 0; i < sizeof r / sizeof *r; i++) if (r[i] == s) return 1;
     return 0;
 }
@@ -196,6 +196,13 @@ static void level_init(void)
         }
     }
     free(lift_low); lift_low = calloc(numsectors, sizeof(int));
+    free(lift_self); lift_self = calloc(numsectors, 1);
+    for (int i = 0; i < numlines; i++) {
+        line_t *l = &lines[i];
+        if (l->special != 88 || !l->tag) continue;      // WR lift: crossing a border line of the lift pad lowers it
+        for (int s = 0; s < numsectors; s++)
+            if (lift_s[s] && sectors[s].tag == l->tag && (l->frontsector == &sectors[s] || l->backsector == &sectors[s])) lift_self[s] = 1;
+    }
     for (int s = 0; s < numsectors; s++) {
         if (!lift_s[s]) continue;
         int low = 32767 << 16;
@@ -316,13 +323,13 @@ static void dijkstra(int start)
             int fc = flr[c];
             if (doorc[c] & 2) {
                 int ls = samp[c * 5];
-                if (lift_s[ls] && FI(sectors[ls].floorheight) - FI(lift_low[ls]) > 8) {
+                if (lift_s[ls] && !lift_self[ls] && FI(sectors[ls].floorheight) - FI(lift_low[ls]) > 8) {
                     fc = FI(sectors[ls].floorheight);
                     if (!((doorc[nc] & 2) && samp[nc * 5] == ls) && cmin[nc] - fc < 56) continue;
                 }
             }
             int up = flr[nc] - fc;
-            if ((doorc[nc] & 2) && !(doorc[c] & 2)) { int ls = samp[nc * 5]; if (lift_s[ls] && FI(sectors[ls].floorheight) - FI(lift_low[ls]) > 8) up = FI(sectors[ls].floorheight) - fc; }
+            if ((doorc[nc] & 2) && !(doorc[c] & 2)) { int ls = samp[nc * 5]; if (lift_s[ls] && !lift_self[ls] && FI(sectors[ls].floorheight) - FI(lift_low[ls]) > 8) up = FI(sectors[ls].floorheight) - fc; }
             if (up > 24 && !((doorc[nc] | doorc[c]) & 2)) continue;
             if (cfl[nc] - cfl[c] > 24 && !((doorc[nc] | doorc[c]) & 3)) continue;
             { int sn = csecs[nc], sc = csecs[c];
@@ -607,6 +614,13 @@ static void plan_goal(long tic)
     int ok0 = goal_kind, oi0 = goal_idx;
     plan_start = (start != actual_start) ? start : -1;
     {
+        { static int why_done; const char *w = getenv("DG_BOT_WHY");
+          if (w && !why_done && tic >= atol(w)) { why_done = 1;
+              for (int ps = 0; ps < 3; ps++) { pass_mode = ps ? 1 : 0; allow_drop = ps == 2; dijkstra(start);
+                  for (int i = 0; i < nitems; i++) if (!items[i].done) {
+                      int c = best_cell_near_z(items[i].x, items[i].y, 30, items[i].z);
+                      { int ic = cell_of(items[i].x, items[i].y); sector_t *isc = sector_at(items[i].x, items[i].y); if (ps == 0) fprintf(stderr, "whycell item %d ok=%d blk=%d flr=%d cmin=%d sec=%d f=%d c=%d solid=%d\n", i, okc[ic], blk[ic], flr[ic], cmin[ic], (int)(isc - sectors), FI(isc->floorheight), FI(isc->ceilingheight), solidc[ic]); }
+                      fprintf(stderr, "why pass%d item %d type=%d at %d,%d z=%d cell=%d dist=%d\n", ps, i, items[i].type, items[i].x, items[i].y, items[i].z, c, c >= 0 ? dist[c] : -1); } } } }
         int got = 0;
         static const int pm[3] = {0, 1, 1}, ad[3] = {0, 0, 1};
         // items first: strict, then relaxed ledges, then allow drops
@@ -744,7 +758,13 @@ static void bot_play(long tic)
         if (err > rate * 0.75) turn = 1; else if (err < -rate * 0.75) turn = -1;
         emit(tic, turn > 0, KEY_LEFTARROW); emit(tic, turn < 0, KEY_RIGHTARROW); turn_held = turn ? turn_held + 1 : 0;
         if (!turn) {
-            if (tic - last_use_tic > 12) {
+            int shoot = goal_kind == G_USE && (lines[goal_idx].special == 46 || lines[goal_idx].special == 24 || lines[goal_idx].special == 47);
+            if (shoot && !(use_count >= 5)) {      // gun trigger: fire in short bursts
+                if (tic - last_use_tic > 16) { emit(tic, 1, KEY_FIRE); last_use_tic = tic; use_count++; }
+                else if (tic - last_use_tic >= 3) emit(tic, 0, KEY_FIRE);
+                if (use_count >= 5 && tic - last_use_tic > 16) { forced_line = -1; line_tried[goal_idx] = 1; use_count = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + 70; }
+            } else if (shoot) { forced_line = -1; line_tried[goal_idx] = 1; use_count = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + 70; }
+            else if (tic - last_use_tic > 12) {
                 emit(tic, 1, KEY_USE); last_use_tic = tic; use_count++;
                 if (use_count >= 3) {
                     forced_line = -1; line_tried[goal_idx] = 1; use_count = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + (forced_item >= 0 ? 2 : 70);
@@ -780,7 +800,7 @@ static void bot_play(long tic)
             // in last cell: head for the goal point
             steer(tic, goal_kind == G_EXIT_WALK ? goal_fx : gcx, goal_kind == G_EXIT_WALK ? goal_fy : gcy, 0, 1);
         } else {
-            if (goal_kind == G_ITEM && lift_ahead >= 0 && lift_ahead_d < 90 && tic > lift_cool
+            if (goal_kind == G_ITEM && lift_ahead >= 0 && lift_ahead_d < 90 && !lift_self[lift_ahead] && tic > lift_cool
                 && sectors[lift_ahead].floorheight - lift_low[lift_ahead] > (8 << 16) && FI(sectors[lift_ahead].floorheight) > FI(mo->z) + 24) {
                 int tl = -1;
                 for (int i = 0; i < numlines && i < 8192; i++) if (lift_spec(lines[i].special) && lines[i].tag == sectors[lift_ahead].tag) { tl = i; break; }
