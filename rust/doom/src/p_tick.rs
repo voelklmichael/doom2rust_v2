@@ -16,9 +16,11 @@ use crate::src::game::{GameState};
 pub const THINKER_HDR: usize = 24;
 
 /// Reference to a mobj stored in a field (`target`, `tracer`, `player.mo`, ...): its arena id (generation << 24 | index) + 1, 0 = none.
+/// 8 bytes like the C pointer it replaces, so `mobj_t`/`sector_t` keep their C sizes (zone layout).
 /// Resolve with `PTickState::mobj_ptr`.
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
-pub struct MobjRef(pub u32);
+#[repr(transparent)]
+pub struct MobjRef(pub u64);
 impl MobjRef {
     pub const NONE: MobjRef = MobjRef(0);
     /// The referenced mobj, or null.
@@ -27,7 +29,7 @@ impl MobjRef {
     }
     /// Reference to the mobj `m` points to (`m` must be an arena mobj or null).
     pub unsafe fn of(m: *mut mobj_t) -> MobjRef {
-        if m.is_null() { MobjRef::NONE } else { MobjRef((*m).thinker.id + 1) }
+        if m.is_null() { MobjRef::NONE } else { MobjRef((*m).thinker.id as u64 + 1) }
     }
 }
 /// Stable handle of a mobj in `g.p_tick.mobjs`. Ids are never reused within a level; a removed
@@ -299,7 +301,7 @@ impl PTickState {
     /// The mobj `r` refers to, or null (also for references into an earlier level's arena).
     pub fn mobj_ptr(&self, r: MobjRef) -> *mut mobj_t {
         let v = match r.0.checked_sub(1) {
-            Some(v) if v >> 24 == self.mobj_gen => v,
+            Some(v) if (v >> 24) as u32 == self.mobj_gen => v,
             _ => return ::core::ptr::null_mut(),
         };
         match self.mobjs.get((v & 0xff_ffff) as usize) {
@@ -320,3 +322,6 @@ impl PTickState {
         }
     }
 }
+// Zone block sizes must match the C structs (see `THINKER_HDR`).
+const _: () = assert!(::core::mem::size_of::<mobj_t>() == 224);
+const _: () = assert!(::core::mem::size_of::<MobjRef>() == ::core::mem::size_of::<*mut mobj_t>());
