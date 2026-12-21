@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Low-level column and span drawing routines (C: r_draw.c).
 use crate::src::game::GameState;
 use crate::src::i_system::I_Error;

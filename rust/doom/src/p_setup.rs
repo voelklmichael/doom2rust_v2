@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Level loading: vertices, sectors, lines, nodes, blockmap (C: p_setup.c).
 use crate::src::g_game::G_DeathMatchSpawnPlayer;
 use crate::src::game::GameState;

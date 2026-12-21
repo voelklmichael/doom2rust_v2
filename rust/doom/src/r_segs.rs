@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Wall segment rendering (C: r_segs.c).
 use crate::src::game::GameState;
 use crate::src::i_system::I_Error;

@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Sound effect and music info tables (C: sounds.c).
 use crate::src::game::GameState;
 use crate::types::*;

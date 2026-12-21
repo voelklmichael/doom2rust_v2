@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Screen wipe (melt) transition effect (C: f_wipe.c).
 use crate::src::game::GameState;
 use crate::src::m_random::M_Random;

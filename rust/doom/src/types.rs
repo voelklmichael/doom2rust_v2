@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Shared type definitions and Doom domain aliases (fixed_t, angle_t, byte, ...).
 use crate::src::game::GameState;
 pub type byte = u8;

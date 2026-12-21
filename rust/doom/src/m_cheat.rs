@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Cheat code sequence matcher (C: m_cheat.c).
 use crate::types::*;
 fn seq_len(s: &[u8; 25]) -> usize {

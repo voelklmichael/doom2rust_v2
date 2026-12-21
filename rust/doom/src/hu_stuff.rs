@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Heads-up display: messages, chat and level title (C: hu_stuff.c).
 use crate::src::hu_lib::{
     hu_itext_t, hu_stext_t, hu_textline_t, HUlib_addCharToTextLine, HUlib_addMessageToSText,

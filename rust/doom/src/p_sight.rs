@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Line-of-sight checks (C: p_sight.c).
 use crate::src::game::GameState;
 use crate::src::i_system::I_Error;

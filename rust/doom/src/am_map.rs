@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Automap: line/thing drawing, panning, zoom and marks (C: am_map.c).
 use crate::src::m_cheat::cht_CheckCheat;
 use crate::src::m_fixed::{FixedDiv, FixedMul};

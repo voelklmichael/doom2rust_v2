@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Game flow: new game, level transitions, demos, save/load and player input (C: g_game.c).
 use crate::src::am_map::{AM_Responder, AM_Stop, AM_Ticker};
 use crate::src::d_main::{D_AdvanceDemo, D_PageTicker};

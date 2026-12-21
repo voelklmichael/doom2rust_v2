@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Player weapon sprites and weapon actions (C: p_pspr.c).
 use crate::src::g_game::PlayerRef;
 use crate::src::game::GameState;

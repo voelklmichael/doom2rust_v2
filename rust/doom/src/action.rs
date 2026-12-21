@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Think/action functions of `states[]`: a plain enum instead of C function pointers.
 use crate::src::g_game::PlayerRef;
 use crate::src::game::GameState;

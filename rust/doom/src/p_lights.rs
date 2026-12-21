@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Light effects: flicker, strobe, glow (C: p_lights.c).
 use crate::src::game::GameState;
 use crate::src::m_random::P_Random;

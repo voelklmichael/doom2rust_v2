@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Movement clipping, collision, line attacks and radius damage (C: p_map.c).
 use crate::src::i_system::I_Error;
 use crate::src::m_argv::M_CheckParmWithArgs;

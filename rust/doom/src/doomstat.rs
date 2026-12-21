@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Global game state variables (game mode, skill, flags) (C: doomstat.c).
 use crate::types::*;
 

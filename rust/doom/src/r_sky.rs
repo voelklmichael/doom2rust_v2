@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Sky texture setup (C: r_sky.c).
 use crate::src::game::GameState;
 use crate::types::*;

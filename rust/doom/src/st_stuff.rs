@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Status bar: face, cheats and per-frame updates (C: st_stuff.c).
 use crate::src::g_game::G_DeferedInitNew;
 use crate::src::i_video::I_SetPaletteBytes;

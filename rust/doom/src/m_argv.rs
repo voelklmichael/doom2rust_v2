@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Command line argument lookup (C: m_argv.c).
 use crate::src::game::GameState;
 

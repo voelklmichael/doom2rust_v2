@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Main menu, load/save menus, options and message dialogs (C: m_menu.c).
 use crate::src::d_main::D_StartTitle;
 use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot};

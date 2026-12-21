@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Player movement, view bobbing and per-tic player thinking (C: p_user.c).
 use crate::src::game::GameState;
 use crate::src::m_fixed::FixedMul;

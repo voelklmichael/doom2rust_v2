@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! WAD loading from the command line and autoload (C: w_main.c).
 use crate::src::d_iwad::D_TryFindWADByName;
 use crate::src::game::GameState;

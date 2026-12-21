@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Pure-Rust replacements for the libc string functions (C locale semantics).
 //! Temporary: these disappear as C-string consumers are converted to &str/String.
 

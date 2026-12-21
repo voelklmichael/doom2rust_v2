@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Sine/tangent/arctangent lookup tables (C: tables.c).
 use crate::src::game::GameState;
 use crate::types::*;

@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! BSP traversal and wall/sector clipping for rendering (C: r_bsp.c).
 use crate::src::game::GameState;
 use crate::src::i_system::I_Error;

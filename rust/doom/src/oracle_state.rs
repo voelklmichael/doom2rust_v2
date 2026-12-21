@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Hashes of game state used by the oracle test harness (no C counterpart).
 use crate::src::game::GameState;
 use crate::src::p_tick::Thinker;

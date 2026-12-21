@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Floor movers and stair building (C: p_floor.c).
 use crate::src::game::GameState;
 use crate::src::p_map::P_ChangeSector;

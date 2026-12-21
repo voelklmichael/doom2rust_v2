@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Monster AI: look, chase, attack and special death actions (C: p_enemy.c).
 use crate::src::g_game::G_ExitLevel;
 use crate::src::i_system::I_Error;

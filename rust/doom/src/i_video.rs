@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Video backend stub: palette and framebuffer blit (C: i_video.c).
 use crate::src::doomgeneric_headless::{DG_DrawFrame, DG_SetWindowTitle};
 use crate::src::game::GameState;

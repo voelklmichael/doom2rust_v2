@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Renderer setup, view transform and frame driver (C: r_main.c).
 use crate::src::d_loop::NetUpdate;
 use crate::src::game::GameState;

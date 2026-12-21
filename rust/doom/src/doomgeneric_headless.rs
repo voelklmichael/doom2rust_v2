@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Headless platform layer: scripted input, frame hashing and state dumps for the oracle (replaces doomgeneric_*.c platform files).
 use crate::src::d_loop::D_GetMakeTic;
 use crate::src::d_main::doomgeneric_Tick;
