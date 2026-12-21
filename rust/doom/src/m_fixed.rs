@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use crate::types::*;
 pub fn FixedMul(mut a: fixed_t, mut b: fixed_t) -> fixed_t {
     return (a as int64_t * b as int64_t >> FRACBITS) as fixed_t;

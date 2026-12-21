@@ -60,16 +60,16 @@ pub fn AM_saveScaleAndLoc(g: &mut GameState) {
     g.am_map.old_m_w = g.am_map.m_w;
     g.am_map.old_m_h = g.am_map.m_h;
 }
-pub unsafe fn AM_restoreScaleAndLoc(g: &mut GameState) {
+pub fn AM_restoreScaleAndLoc(g: &mut GameState) {
     g.am_map.m_w = g.am_map.old_m_w;
     g.am_map.m_h = g.am_map.old_m_h;
     if g.am_map.followplayer == 0 {
         g.am_map.m_x = g.am_map.old_m_x;
         g.am_map.m_y = g.am_map.old_m_y;
     } else {
-        g.am_map.m_x = ((*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).x as ::core::ffi::c_int
+        g.am_map.m_x = (g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x as ::core::ffi::c_int
             - g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
-        g.am_map.m_y = ((*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).y as ::core::ffi::c_int
+        g.am_map.m_y = (g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y as ::core::ffi::c_int
             - g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
     }
     g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
@@ -86,7 +86,7 @@ pub fn AM_addMark(g: &mut GameState) {
         as fixed_t;
     g.am_map.markpointnum = (g.am_map.markpointnum + 1 as ::core::ffi::c_int) % AM_NUMMARKPOINTS;
 }
-pub unsafe fn AM_findMinMaxBoundaries(g: &mut GameState) {
+pub fn AM_findMinMaxBoundaries(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut a: fixed_t = 0;
     let mut b: fixed_t = 0;
@@ -181,9 +181,9 @@ pub unsafe fn AM_initVariables(g: &mut GameState) {
             }
         }
     }
-    g.am_map.m_x = ((*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).x as ::core::ffi::c_int
+    g.am_map.m_x = (g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x as ::core::ffi::c_int
         - g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
-    g.am_map.m_y = ((*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).y as ::core::ffi::c_int
+    g.am_map.m_y = (g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y as ::core::ffi::c_int
         - g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
     AM_changeWindowLoc(g);
     g.am_map.old_m_x = g.am_map.m_x;
@@ -219,7 +219,7 @@ pub fn AM_clearMarks(g: &mut GameState) {
     }
     g.am_map.markpointnum = 0 as ::core::ffi::c_int;
 }
-pub unsafe fn AM_LevelInit(g: &mut GameState) {
+pub fn AM_LevelInit(g: &mut GameState) {
     g.am_map.leveljuststarted = 0 as ::core::ffi::c_int;
     g.am_map.f_y = 0 as ::core::ffi::c_int;
     g.am_map.f_x = g.am_map.f_y;
@@ -402,27 +402,27 @@ pub fn AM_changeWindowScale(g: &mut GameState) {
         AM_activateNewScale(g);
     };
 }
-pub unsafe fn AM_doFollowPlayer(g: &mut GameState) {
-    if g.am_map.f_oldloc.x != (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).x || g.am_map.f_oldloc.y != (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).y {
+pub fn AM_doFollowPlayer(g: &mut GameState) {
+    if g.am_map.f_oldloc.x != g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x || g.am_map.f_oldloc.y != g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y {
         g.am_map.m_x = (FixedMul(
-            (FixedMul((*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).x, g.am_map.scale_mtof) >> 16 as ::core::ffi::c_int)
+            (FixedMul(g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x, g.am_map.scale_mtof) >> 16 as ::core::ffi::c_int)
                 << 16 as ::core::ffi::c_int,
             g.am_map.scale_ftom,
         ) as ::core::ffi::c_int
             - g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
         g.am_map.m_y = (FixedMul(
-            (FixedMul((*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).y, g.am_map.scale_mtof) >> 16 as ::core::ffi::c_int)
+            (FixedMul(g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y, g.am_map.scale_mtof) >> 16 as ::core::ffi::c_int)
                 << 16 as ::core::ffi::c_int,
             g.am_map.scale_ftom,
         ) as ::core::ffi::c_int
             - g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
         g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
         g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
-        g.am_map.f_oldloc.x = (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).x;
-        g.am_map.f_oldloc.y = (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).y;
+        g.am_map.f_oldloc.x = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x;
+        g.am_map.f_oldloc.y = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y;
     }
 }
-pub unsafe fn AM_Ticker(g: &mut GameState) {
+pub fn AM_Ticker(g: &mut GameState) {
     if g.am_map.automapactive == 0 {
         return;
     }
@@ -709,7 +709,7 @@ pub fn AM_drawGrid(g: &mut GameState, mut color: ::core::ffi::c_int) {
         y += MAPBLOCKUNITS << FRACBITS;
     }
 }
-pub unsafe fn AM_drawWalls(g: &mut GameState) {
+pub fn AM_drawWalls(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut l: mline_t = mline_t {
         a: mpoint_t { x: 0, y: 0 },
@@ -807,7 +807,7 @@ pub fn AM_drawLineCharacter(g: &mut GameState,
         i += 1;
     }
 }
-pub unsafe fn AM_drawPlayers(g: &mut GameState) {
+pub fn AM_drawPlayers(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut p: usize = 0;
     let mut their_colors: [::core::ffi::c_int; 4] = [GREENS, GRAYS, BROWNS, REDS];
@@ -815,9 +815,9 @@ pub unsafe fn AM_drawPlayers(g: &mut GameState) {
     let mut color: ::core::ffi::c_int = 0;
     if g.g_game.netgame == 0 {
         if g.am_map.cheating != 0 {
-            { let __a0 = g.am_map.cheat_player_arrow; let __a3 = (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).angle; let __a5 = (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).x; let __a6 = (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).y; AM_drawLineCharacter(g, &__a0, 0 as fixed_t, __a3, WHITE, __a5, __a6); };
+            { let __a0 = g.am_map.cheat_player_arrow; let __a3 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).angle; let __a5 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x; let __a6 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y; AM_drawLineCharacter(g, &__a0, 0 as fixed_t, __a3, WHITE, __a5, __a6); };
         } else {
-            { let __a0 = g.am_map.player_arrow; let __a3 = (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).angle; let __a5 = (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).x; let __a6 = (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).y; AM_drawLineCharacter(g, &__a0, 0 as fixed_t, __a3, WHITE, __a5, __a6); };
+            { let __a0 = g.am_map.player_arrow; let __a3 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).angle; let __a5 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x; let __a6 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y; AM_drawLineCharacter(g, &__a0, 0 as fixed_t, __a3, WHITE, __a5, __a6); };
         }
         return;
     }
@@ -832,25 +832,25 @@ pub unsafe fn AM_drawPlayers(g: &mut GameState) {
                 } else {
                     color = their_colors[their_color as usize];
                 }
-                { let __a0 = g.am_map.player_arrow; let __a3 = (*g.g_game.players[p].mo.ptr(&g.p_tick)).angle; let __a5 = (*g.g_game.players[p].mo.ptr(&g.p_tick)).x; let __a6 = (*g.g_game.players[p].mo.ptr(&g.p_tick)).y; AM_drawLineCharacter(g, &__a0, 0 as fixed_t, __a3, color, __a5, __a6); };
+                { let __a0 = g.am_map.player_arrow; let __a3 = g.p_tick.mobj(g.g_game.players[p].mo).angle; let __a5 = g.p_tick.mobj(g.g_game.players[p].mo).x; let __a6 = g.p_tick.mobj(g.g_game.players[p].mo).y; AM_drawLineCharacter(g, &__a0, 0 as fixed_t, __a3, color, __a5, __a6); };
             }
         }
         i += 1;
     }
 }
-pub unsafe fn AM_drawThings(g: &mut GameState, 
+pub fn AM_drawThings(g: &mut GameState, 
     mut colors: ::core::ffi::c_int,
     mut colorrange: ::core::ffi::c_int,
 ) {
     let mut i: ::core::ffi::c_int = 0;
-    let mut t: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
+    let mut t: MobjRef;
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
-        t = g.p_setup.sectors[(i) as usize].thinglist.ptr(&g.p_tick);
-        while !t.is_null() {
+        t = g.p_setup.sectors[(i) as usize].thinglist;
+        while !t.is_none() {
             let thintriangle_guy = THINTRIANGLE_GUY;
-            { let __a4 = colors + g.am_map.lightlev; AM_drawLineCharacter(g, &thintriangle_guy, (16 as fixed_t) << FRACBITS, (*t).angle, __a4, (*t).x, (*t).y); };
-            t = (*t).snext.ptr(&g.p_tick) as *mut mobj_t;
+            { let __a4 = colors + g.am_map.lightlev; AM_drawLineCharacter(g, &thintriangle_guy, (16 as fixed_t) << FRACBITS, { let m = g.p_tick.mobj(t); m.angle }, __a4, g.p_tick.mobj(t).x, g.p_tick.mobj(t).y); };
+            t = g.p_tick.mobj(t).snext;
         }
         i += 1;
     }
@@ -884,7 +884,7 @@ pub fn AM_drawCrosshair(g: &mut GameState, mut color: ::core::ffi::c_int) {
     let at = (g.am_map.f_w * (g.am_map.f_h + 1 as ::core::ffi::c_int) / 2 as ::core::ffi::c_int) as usize;
     g.i_video.video[at] = color as byte;
 }
-pub unsafe fn AM_Drawer(g: &mut GameState) {
+pub fn AM_Drawer(g: &mut GameState) {
     if g.am_map.automapactive == 0 {
         return;
     }

@@ -4,9 +4,6 @@
 #![allow(non_upper_case_globals)]
 #![allow(unused_assignments)]
 #![allow(unused_mut)]
-#![feature(extern_types)]
-#![feature(raw_ref_op)]
-#![feature(const_mut_refs)]
 
 #[path = "src/types.rs"]
 pub mod types;
