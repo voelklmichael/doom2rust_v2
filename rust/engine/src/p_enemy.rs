@@ -168,12 +168,8 @@ pub fn P_Move(g: &mut GameState, actor: MobjRef) -> bool {
         }
         g.p_tick.mobj_mut(actor).movedir = DI_NODIR as i32;
         good = false;
-        loop {
-            let fresh0 = g.p_map.numspechit;
+        while g.p_map.numspechit != 0 {
             g.p_map.numspechit -= 1;
-            if fresh0 == 0 {
-                break;
-            }
             ld = g.p_map.spechit[g.p_map.numspechit as usize];
             if P_UseSpecialLine(g, actor, ld, 0) {
                 good = true;
@@ -298,9 +294,8 @@ pub fn P_LookForPlayers(g: &mut GameState, actor: MobjRef, allaround: bool) -> b
     let mut current_block_9: u64;
     loop {
         if !(!g.g_game.playeringame[g.p_tick.mobj(actor).lastlook as usize]) {
-            let fresh1 = c;
             c += 1;
-            if fresh1 == 2 || g.p_tick.mobj(actor).lastlook == stop {
+            if c - 1 == 2 || g.p_tick.mobj(actor).lastlook == stop {
                 return false;
             }
             player = PlayerRef::from_index(g.p_tick.mobj(actor).lastlook as i64);

@@ -331,12 +331,8 @@ pub fn P_TryMove(g: &mut GameState, thing: MobjRef, x: fixed_t, y: fixed_t) -> b
     g.p_tick.mobj_mut(thing).y = y;
     P_SetThingPosition(g, thing);
     if g.p_tick.mobj(thing).flags & (MF_TELEPORT as i32 | MF_NOCLIP as i32) == 0 {
-        loop {
-            let fresh0 = g.p_map.numspechit;
+        while g.p_map.numspechit != 0 {
             g.p_map.numspechit -= 1;
-            if fresh0 == 0 {
-                break;
-            }
             ld = g.p_map.spechit[g.p_map.numspechit as usize];
             side = P_PointOnLineSide(
                 &g.p_setup,

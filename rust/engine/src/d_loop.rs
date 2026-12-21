@@ -225,12 +225,8 @@ pub fn TryRunTics(g: &mut GameState) {
         }
         I_Sleep(g, 1);
     }
-    loop {
-        let fresh0 = counts;
+    while counts != 0 {
         counts -= 1;
-        if fresh0 == 0 {
-            break;
-        }
         if !PlayersInGame(g) {
             return;
         }

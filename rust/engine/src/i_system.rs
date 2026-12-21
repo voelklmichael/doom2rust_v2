@@ -61,7 +61,9 @@ pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
 const MEM_DUMP_DOS622: [u8; 10] = [0x57, 0x92, 0x19, 0, 0xf4, 0x06, 0x70, 0, 0x16, 0];
 /// `size` (1, 2 or 4) bytes of the emulated DOS 6.22 low memory at `offset`, little endian.
 pub fn I_MemoryValue(_g: &mut GameState, offset: usize, size: usize) -> u32 {
-    (0..size).fold(0u32, |v, k| v | (MEM_DUMP_DOS622[offset + k] as u32) << (8 * k))
+    (0..size).fold(0u32, |v, k| {
+        v | (MEM_DUMP_DOS622[offset + k] as u32) << (8 * k)
+    })
 }
 
 pub struct ISystemState {

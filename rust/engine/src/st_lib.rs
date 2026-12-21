@@ -242,11 +242,8 @@ pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t, _refresh: bool) -> s
         let pat = st_font(g, n.p)[0];
         V_DrawPatch(g, x - w, n.y, pat);
     }
-    while num != 0 && {
-        let fresh0 = numdigits;
+    while num != 0 && numdigits != 0 {
         numdigits -= 1;
-        fresh0 != 0
-    } {
         x -= w;
         let pat = st_font(g, n.p)[(num % 10) as usize];
         V_DrawPatch(g, x, n.y, pat);

@@ -295,12 +295,8 @@ pub fn R_Subsector(g: &mut GameState, num: i32) {
         let __a0 = g.r_bsp.frontsector;
         R_AddSprites(g, __a0);
     };
-    loop {
-        let fresh1 = count;
+    while count != 0 {
         count -= 1;
-        if fresh1 == 0 {
-            break;
-        }
         R_AddLine(g, line);
         line = SegRef(line.0 + 1);
     }
