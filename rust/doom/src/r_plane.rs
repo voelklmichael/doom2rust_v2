@@ -224,7 +224,7 @@ pub unsafe extern "C" fn R_DrawPlanes(g: &mut GameState) {
                     x += 1;
                 }
             } else {
-                lumpnum = g.r_data.firstflat + *g.r_data.flattranslation.offset((*pl).picnum as isize);
+                lumpnum = g.r_data.firstflat + g.r_data.flattranslation[(*pl).picnum as usize];
                 g.r_draw.ds_source = W_CacheLumpNum(g, lumpnum, PU_STATIC as ::core::ffi::c_int) as *mut byte;
                 g.r_plane.planeheight = ((*pl).height as ::core::ffi::c_int - g.r_main.viewz as ::core::ffi::c_int).wrapping_abs()
                     as fixed_t;

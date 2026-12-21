@@ -325,12 +325,12 @@ pub unsafe extern "C" fn R_ProjectSprite(g: &mut GameState, mut thing: *mut mobj
         lump = (*sprframe).lump[0 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
         flip = (*sprframe).flip[0 as ::core::ffi::c_int as usize] as boolean;
     }
-    tx -= *g.r_data.spriteoffset.offset(lump as isize);
+    tx -= g.r_data.spriteoffset[lump as usize];
     x1 = (g.r_main.centerxfrac + FixedMul(tx, xscale) >> FRACBITS) as ::core::ffi::c_int;
     if x1 > g.r_draw.viewwidth {
         return;
     }
-    tx += *g.r_data.spritewidth.offset(lump as isize);
+    tx += g.r_data.spritewidth[lump as usize];
     x2 = (g.r_main.centerxfrac as ::core::ffi::c_int + FixedMul(tx, xscale) as ::core::ffi::c_int
         >> FRACBITS)
         - 1 as ::core::ffi::c_int;
@@ -343,7 +343,7 @@ pub unsafe extern "C" fn R_ProjectSprite(g: &mut GameState, mut thing: *mut mobj
     (*vis).gx = (*thing).x;
     (*vis).gy = (*thing).y;
     (*vis).gz = (*thing).z;
-    (*vis).gzt = (*thing).z + *g.r_data.spritetopoffset.offset(lump as isize);
+    (*vis).gzt = (*thing).z + g.r_data.spritetopoffset[lump as usize];
     (*vis).texturemid = (*vis).gzt - g.r_main.viewz;
     (*vis).x1 = if x1 < 0 as ::core::ffi::c_int {
         0 as ::core::ffi::c_int
@@ -357,7 +357,7 @@ pub unsafe extern "C" fn R_ProjectSprite(g: &mut GameState, mut thing: *mut mobj
     };
     iscale = FixedDiv(FRACUNIT, xscale);
     if flip != 0 {
-        (*vis).startfrac = (*g.r_data.spritewidth.offset(lump as isize) as ::core::ffi::c_int
+        (*vis).startfrac = (g.r_data.spritewidth[lump as usize] as ::core::ffi::c_int
             - 1 as ::core::ffi::c_int) as fixed_t;
         (*vis).xiscale = -iscale;
     } else {
@@ -450,12 +450,12 @@ pub unsafe extern "C" fn R_DrawPSprite(g: &mut GameState, mut psp: *mut pspdef_t
     lump = (*sprframe).lump[0 as ::core::ffi::c_int as usize] as ::core::ffi::c_int;
     flip = (*sprframe).flip[0 as ::core::ffi::c_int as usize] as boolean;
     tx = ((*psp).sx as ::core::ffi::c_int - 160 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
-    tx -= *g.r_data.spriteoffset.offset(lump as isize);
+    tx -= g.r_data.spriteoffset[lump as usize];
     x1 = (g.r_main.centerxfrac + FixedMul(tx, g.r_things.pspritescale) >> FRACBITS) as ::core::ffi::c_int;
     if x1 > g.r_draw.viewwidth {
         return;
     }
-    tx += *g.r_data.spritewidth.offset(lump as isize);
+    tx += g.r_data.spritewidth[lump as usize];
     x2 = (g.r_main.centerxfrac as ::core::ffi::c_int + FixedMul(tx, g.r_things.pspritescale) as ::core::ffi::c_int
         >> FRACBITS)
         - 1 as ::core::ffi::c_int;
@@ -465,7 +465,7 @@ pub unsafe extern "C" fn R_DrawPSprite(g: &mut GameState, mut psp: *mut pspdef_t
     vis = &raw mut avis;
     (*vis).mobjflags = 0 as ::core::ffi::c_int;
     (*vis).texturemid = (BASEYCENTER << FRACBITS) + FRACUNIT / 2 as fixed_t
-        - ((*psp).sy - *g.r_data.spritetopoffset.offset(lump as isize));
+        - ((*psp).sy - g.r_data.spritetopoffset[lump as usize]);
     (*vis).x1 = if x1 < 0 as ::core::ffi::c_int {
         0 as ::core::ffi::c_int
     } else {
@@ -479,7 +479,7 @@ pub unsafe extern "C" fn R_DrawPSprite(g: &mut GameState, mut psp: *mut pspdef_t
     (*vis).scale = g.r_things.pspritescale << g.r_main.detailshift;
     if flip != 0 {
         (*vis).xiscale = -g.r_things.pspriteiscale;
-        (*vis).startfrac = (*g.r_data.spritewidth.offset(lump as isize) as ::core::ffi::c_int
+        (*vis).startfrac = (g.r_data.spritewidth[lump as usize] as ::core::ffi::c_int
             - 1 as ::core::ffi::c_int) as fixed_t;
     } else {
         (*vis).xiscale = g.r_things.pspriteiscale;

@@ -57,7 +57,7 @@ pub unsafe extern "C" fn R_RenderMaskedSegRange(g: &mut GameState,
     g.r_bsp.curline = (*ds).curline;
     g.r_bsp.frontsector = (*g.r_bsp.curline).frontsector;
     g.r_bsp.backsector = (*g.r_bsp.curline).backsector;
-    texnum = *g.r_data.texturetranslation.offset((*(*g.r_bsp.curline).sidedef).midtexture as isize);
+    texnum = g.r_data.texturetranslation[(*(*g.r_bsp.curline).sidedef).midtexture as usize];
     lightnum = ((*g.r_bsp.frontsector).lightlevel as ::core::ffi::c_int >> LIGHTSEGSHIFT) + g.r_main.extralight;
     if (*(*g.r_bsp.curline).v1).y == (*(*g.r_bsp.curline).v2).y {
         lightnum -= 1;
@@ -87,7 +87,7 @@ pub unsafe extern "C" fn R_RenderMaskedSegRange(g: &mut GameState,
         } else {
             (*g.r_bsp.backsector).floorheight
         };
-        g.r_draw.dc_texturemid = g.r_draw.dc_texturemid + *g.r_data.textureheight.offset(texnum as isize) - g.r_main.viewz;
+        g.r_draw.dc_texturemid = g.r_draw.dc_texturemid + g.r_data.textureheight[texnum as usize] - g.r_main.viewz;
     } else {
         g.r_draw.dc_texturemid = if (*g.r_bsp.frontsector).ceilingheight < (*g.r_bsp.backsector).ceilingheight {
             (*g.r_bsp.frontsector).ceilingheight
@@ -301,12 +301,12 @@ pub unsafe extern "C" fn R_StoreWallRange(g: &mut GameState,
     g.r_segs.midtexture = toptexture;
     (*g.r_bsp.ds_p).maskedtexturecol = ::core::ptr::null_mut::<::core::ffi::c_short>();
     if g.r_bsp.backsector.is_null() {
-        g.r_segs.midtexture = *g.r_data.texturetranslation.offset((*g.r_bsp.sidedef).midtexture as isize);
+        g.r_segs.midtexture = g.r_data.texturetranslation[(*g.r_bsp.sidedef).midtexture as usize];
         g.r_segs.markceiling = true_0 as boolean;
         g.r_segs.markfloor = g.r_segs.markceiling;
         if (*g.r_bsp.linedef).flags as ::core::ffi::c_int & ML_DONTPEGBOTTOM != 0 {
             vtop =
-                (*g.r_bsp.frontsector).floorheight + *g.r_data.textureheight.offset((*g.r_bsp.sidedef).midtexture as isize);
+                (*g.r_bsp.frontsector).floorheight + g.r_data.textureheight[(*g.r_bsp.sidedef).midtexture as usize];
             g.r_segs.rw_midtexturemid = vtop - g.r_main.viewz;
         } else {
             g.r_segs.rw_midtexturemid = g.r_segs.worldtop as fixed_t;
@@ -379,17 +379,17 @@ pub unsafe extern "C" fn R_StoreWallRange(g: &mut GameState,
             g.r_segs.markceiling = g.r_segs.markfloor;
         }
         if g.r_segs.worldhigh < g.r_segs.worldtop {
-            toptexture = *g.r_data.texturetranslation.offset((*g.r_bsp.sidedef).toptexture as isize);
+            toptexture = g.r_data.texturetranslation[(*g.r_bsp.sidedef).toptexture as usize];
             if (*g.r_bsp.linedef).flags as ::core::ffi::c_int & ML_DONTPEGTOP != 0 {
                 g.r_segs.rw_toptexturemid = g.r_segs.worldtop as fixed_t;
             } else {
                 vtop = (*g.r_bsp.backsector).ceilingheight
-                    + *g.r_data.textureheight.offset((*g.r_bsp.sidedef).toptexture as isize);
+                    + g.r_data.textureheight[(*g.r_bsp.sidedef).toptexture as usize];
                 g.r_segs.rw_toptexturemid = vtop - g.r_main.viewz;
             }
         }
         if g.r_segs.worldlow > g.r_segs.worldbottom {
-            g.r_segs.bottomtexture = *g.r_data.texturetranslation.offset((*g.r_bsp.sidedef).bottomtexture as isize);
+            g.r_segs.bottomtexture = g.r_data.texturetranslation[(*g.r_bsp.sidedef).bottomtexture as usize];
             if (*g.r_bsp.linedef).flags as ::core::ffi::c_int & ML_DONTPEGBOTTOM != 0 {
                 g.r_segs.rw_bottomtexturemid = g.r_segs.worldtop as fixed_t;
             } else {

@@ -98,7 +98,7 @@ pub fn W_LumpNameHash_str(s: &str) -> ::core::ffi::c_uint {
     result
 }
 /// Key of the (case-insensitive, NUL terminated, max 8 byte) lump name lookup.
-fn name_key(name: &[u8]) -> [u8; 8] {
+pub fn name_key(name: &[u8]) -> [u8; 8] {
     let mut k = [0u8; 8];
     for i in 0..8 {
         let c = name.get(i).copied().unwrap_or(0);
