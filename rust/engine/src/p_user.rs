@@ -7,8 +7,8 @@ use crate::p_pspr::P_MovePsprites;
 use crate::p_spec::P_PlayerInSpecialSector;
 use crate::r_main::R_PointToAngle2;
 use crate::types::*;
-pub fn P_Thrust(g: &mut GameState, player: PlayerRef, mut angle: angle_t, move_0: fixed_t) {
-    angle >>= ANGLETOFINESHIFT;
+pub fn P_Thrust(g: &mut GameState, player: PlayerRef, angle: Angle, move_0: fixed_t) {
+    let angle = angle.fine();
     g.p_tick.mobj_mut(player.get(&g.g_game).mo).momx +=
         FixedMul(move_0, g.tables.finesine[2048 + (angle) as usize]);
     g.p_tick.mobj_mut(player.get(&g.g_game).mo).momy +=
@@ -76,7 +76,9 @@ pub fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
         .p_tick
         .mobj(player.get(&g.g_game).mo)
         .angle
-        .wrapping_add(((player.get(&g.g_game).cmd.angleturn as i32) << 16) as angle_t);
+        .wrapping_add(Angle(
+            ((player.get(&g.g_game).cmd.angleturn as i32) << 16) as u32,
+        ));
     g.p_user.onground =
         g.p_tick.mobj(player.get(&g.g_game).mo).z <= g.p_tick.mobj(player.get(&g.g_game).mo).floorz;
     if player.get(&g.g_game).cmd.forwardmove as i32 != 0 && g.p_user.onground {
@@ -94,7 +96,7 @@ pub fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
             g.p_tick
                 .mobj(player.get(&g.g_game).mo)
                 .angle
-                .wrapping_sub(ANG90 as angle_t),
+                .wrapping_sub(ANG90),
             player.get(&g.g_game).cmd.sidemove as fixed_t * 2048,
         );
     }
@@ -107,8 +109,8 @@ pub fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
     }
 }
 pub fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
-    let angle: angle_t;
-    let delta: angle_t;
+    let angle: Angle;
+    let delta: Angle;
     P_MovePsprites(g, player);
     if player.get(&g.g_game).viewheight > 6 * FRACUNIT {
         player.get_mut(&mut g.g_game).viewheight -= FRACUNIT;
@@ -131,7 +133,7 @@ pub fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
             g.p_tick.mobj(player.get(&g.g_game).attacker).y,
         );
         delta = angle.wrapping_sub(g.p_tick.mobj(player.get(&g.g_game).mo).angle);
-        if delta < ANG5 as angle_t || delta > -ANG5 as u32 {
+        if delta < ANG5 || delta > -ANG5 {
             g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = angle;
             if player.get(&g.g_game).damagecount != 0 {
                 player.get_mut(&mut g.g_game).damagecount -= 1;
@@ -141,13 +143,13 @@ pub fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
                 .p_tick
                 .mobj(player.get(&g.g_game).mo)
                 .angle
-                .wrapping_add(ANG5 as angle_t);
+                .wrapping_add(ANG5);
         } else {
             g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = g
                 .p_tick
                 .mobj(player.get(&g.g_game).mo)
                 .angle
-                .wrapping_sub(ANG5 as angle_t);
+                .wrapping_sub(ANG5);
         }
     } else if player.get(&g.g_game).damagecount != 0 {
         player.get_mut(&mut g.g_game).damagecount -= 1;

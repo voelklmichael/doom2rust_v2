@@ -686,7 +686,7 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: i32, mthing: mapthing_t) -> boo
     let xa: fixed_t;
     let ya: fixed_t;
 
-    let an: i32 = (ANG45 >> ANGLETOFINESHIFT) * (mthing.angle as i32 / 45);
+    let an: i32 = (ANG45.0 >> ANGLETOFINESHIFT) as i32 * (mthing.angle as i32 / 45);
     match an {
         4096 => {
             xa = g.tables.finetangent[2048_usize];

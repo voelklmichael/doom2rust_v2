@@ -714,23 +714,18 @@ pub fn AM_drawWalls(g: &mut GameState) {
         i += 1;
     }
 }
-pub fn AM_rotate(g: &mut GameState, x: &mut fixed_t, y: &mut fixed_t, a: angle_t) {
-    let tmpx: fixed_t = FixedMul(
-        *x,
-        g.tables.finesine[2048 + (a >> ANGLETOFINESHIFT) as usize],
-    ) - FixedMul(*y, g.tables.finesine[(a >> ANGLETOFINESHIFT) as usize]);
-    *y = FixedMul(*x, g.tables.finesine[(a >> ANGLETOFINESHIFT) as usize])
-        + FixedMul(
-            *y,
-            g.tables.finesine[2048 + (a >> ANGLETOFINESHIFT) as usize],
-        );
+pub fn AM_rotate(g: &mut GameState, x: &mut fixed_t, y: &mut fixed_t, a: Angle) {
+    let tmpx: fixed_t = FixedMul(*x, g.tables.finesine[2048 + a.fine()])
+        - FixedMul(*y, g.tables.finesine[a.fine()]);
+    *y = FixedMul(*x, g.tables.finesine[a.fine()])
+        + FixedMul(*y, g.tables.finesine[2048 + a.fine()]);
     *x = tmpx;
 }
 pub fn AM_drawLineCharacter(
     g: &mut GameState,
     lineguy: &[mline_t],
     scale: fixed_t,
-    angle: angle_t,
+    angle: Angle,
     color: i32,
     x: fixed_t,
     y: fixed_t,
@@ -748,7 +743,7 @@ pub fn AM_drawLineCharacter(
             l.a.x = FixedMul(scale, l.a.x);
             l.a.y = FixedMul(scale, l.a.y);
         }
-        if angle != 0 {
+        if angle != Angle(0) {
             AM_rotate(g, &mut l.a.x, &mut l.a.y, angle);
         }
         l.a.x += x;
@@ -759,7 +754,7 @@ pub fn AM_drawLineCharacter(
             l.b.x = FixedMul(scale, l.b.x);
             l.b.y = FixedMul(scale, l.b.y);
         }
-        if angle != 0 {
+        if angle != Angle(0) {
             AM_rotate(g, &mut l.b.x, &mut l.b.y, angle);
         }
         l.b.x += x;

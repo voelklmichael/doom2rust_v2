@@ -136,7 +136,7 @@ fn S_AdjustSoundParams(
     let (sx, sy) = origin_xy(g, source);
     let mut approx_dist: fixed_t;
 
-    let mut angle: angle_t;
+    let mut angle: Angle;
     let adx: fixed_t = (listener.x - sx).wrapping_abs();
     let ady: fixed_t = (listener.y - sy).wrapping_abs();
     approx_dist = adx + ady - ((if adx < ady { adx } else { ady }) >> 1);
@@ -147,9 +147,9 @@ fn S_AdjustSoundParams(
     if angle > listener.angle {
         angle = angle.wrapping_sub(listener.angle);
     } else {
-        angle = angle.wrapping_add((0xffffffff as angle_t).wrapping_sub(listener.angle));
+        angle = angle.wrapping_add(Angle(0xffffffff).wrapping_sub(listener.angle));
     }
-    angle >>= ANGLETOFINESHIFT;
+    let angle = angle.fine();
     *sep =
         128 as fixed_t - (FixedMul(S_STEREO_SWING, g.tables.finesine[angle as usize]) >> FRACBITS);
     if approx_dist < S_CLOSE_DIST {

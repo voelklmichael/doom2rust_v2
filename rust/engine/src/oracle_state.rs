@@ -41,7 +41,7 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
             mix(&mut h, m.x as u32);
             mix(&mut h, m.y as u32);
             mix(&mut h, m.z as u32);
-            mix(&mut h, m.angle);
+            mix(&mut h, m.angle.0);
             mix(&mut h, m.momx as u32);
             mix(&mut h, m.momy as u32);
             mix(&mut h, m.momz as u32);

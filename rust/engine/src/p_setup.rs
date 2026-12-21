@@ -99,7 +99,7 @@ pub fn P_LoadSegs(g: &mut GameState, lump: i32) {
         let o = i * 12;
         li.v1 = VertexRef((rd16(&d, o) as usize) as i64);
         li.v2 = VertexRef((rd16(&d, o + 2) as usize) as i64);
-        li.angle = ((rd16(&d, o + 4) as i32) << 16) as angle_t;
+        li.angle = Angle(((rd16(&d, o + 4) as i32) << 16) as u32);
         li.offset = (rd16(&d, o + 10) as i32) << 16;
         let linedef = rd16(&d, o + 6) as usize;
         let side = rd16(&d, o + 8) as i32;

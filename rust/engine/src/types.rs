@@ -1,4 +1,5 @@
-//! Shared type definitions and Doom domain aliases (fixed_t, angle_t, byte, ...).
+//! Shared type definitions and Doom domain aliases (fixed_t, Angle, byte, ...).
+pub use crate::fixed::Angle;
 use crate::game::GameState;
 use crate::prelude::*;
 pub type byte = u8;
@@ -106,7 +107,6 @@ pub struct cheatseq_t {
     pub parameter_buf: [u8; 5],
 }
 pub type fixed_t = i32;
-pub type angle_t = u32;
 
 #[derive(Copy, Clone, Default)]
 pub struct thinker_s {
@@ -1319,7 +1319,7 @@ pub struct mobj_s {
     pub z: fixed_t,
     pub snext: MobjRef,
     pub sprev: MobjRef,
-    pub angle: angle_t,
+    pub angle: Angle,
     pub sprite: spritenum_t,
     pub frame: i32,
     pub bnext: MobjRef,
@@ -1955,8 +1955,8 @@ pub struct C2RustUnnamed_e0fa9b9a {
     pub mission: GameMission_t,
     pub version: GameVersion_t,
 }
-pub const ANG90: i32 = 0x40000000_i32;
-pub const ANG270: u32 = 0xc0000000_u32;
+pub const ANG90: Angle = Angle(0x40000000);
+pub const ANG270: Angle = Angle(0xc0000000);
 pub type pixel_t = u32;
 pub const DOOMGENERIC_RESX: i32 = 640;
 pub const DOOMGENERIC_RESY: i32 = 400;
@@ -2247,7 +2247,7 @@ pub const DEH_DEFAULT_INITIAL_BULLETS: i32 = 50;
 pub const deh_initial_health: i32 = DEH_DEFAULT_INITIAL_HEALTH;
 pub const deh_initial_bullets: i32 = DEH_DEFAULT_INITIAL_BULLETS;
 pub const DOOM_191_VERSION: i32 = 111;
-pub const ANG45: i32 = 0x20000000_i32;
+pub const ANG45: Angle = Angle(0x20000000);
 pub const SAVEGAMESIZE: i32 = 0x2c000_i32;
 pub const TURBOTHRESHOLD: i32 = 0x32_i32;
 pub const SLOWTURNTICS: i32 = 6;
@@ -2815,14 +2815,14 @@ impl dirtype_t {
     }
 }
 pub use dirtype_t::*;
-pub const ANG180: u32 = 0x80000000_u32;
+pub const ANG180: Angle = Angle(0x80000000);
 pub const ML_TWOSIDED: i32 = 4;
 pub const ML_SOUNDBLOCK: i32 = 64;
 pub const FLOATSPEED: i32 = FRACUNIT * 4;
 pub const MAPBLOCKSHIFT: i32 = FRACBITS + 7;
 pub const MELEERANGE: i32 = 64 * FRACUNIT;
 pub const MISSILERANGE: i32 = 32 * 64 * FRACUNIT;
-pub const FATSPREAD: i32 = ANG90 / 8;
+pub const FATSPREAD: Angle = Angle(ANG90.0 / 8);
 pub const SKULLSPEED: i32 = 20 * FRACUNIT;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum stair_e {
@@ -3051,7 +3051,7 @@ pub struct seg_t {
     pub v1: VertexRef,
     pub v2: VertexRef,
     pub offset: fixed_t,
-    pub angle: angle_t,
+    pub angle: Angle,
     pub sidedef: SideRef,
     pub linedef: LineRef,
     pub frontsector: crate::p_setup::SectorRef,
@@ -3115,7 +3115,7 @@ pub const MAXSWITCHES: i32 = 50;
 pub const BUTTONTIME: i32 = 35;
 pub const INVERSECOLORMAP: i32 = 32;
 pub const MAXBOB: i32 = 0x100000_i32;
-pub const ANG5: i32 = ANG90 / 18;
+pub const ANG5: Angle = Angle(ANG90.0 / 18);
 #[derive(Copy, Clone)]
 pub struct drawseg_s {
     pub curline: SegRef,

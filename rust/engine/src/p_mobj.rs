@@ -282,7 +282,7 @@ pub fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
     };
     mo = P_SpawnMobj(g, x, y, z, g.p_tick.mobj(mobj).type_0);
     g.p_tick.mobj_mut(mo).spawnpoint = g.p_tick.mobj(mobj).spawnpoint;
-    g.p_tick.mobj_mut(mo).angle = (ANG45 * (mthing.angle as i32 / 45)) as angle_t;
+    g.p_tick.mobj_mut(mo).angle = ANG45 * ((mthing.angle as i32 / 45) as u32);
     if mthing.options as i32 & MTF_AMBUSH != 0 {
         g.p_tick.mobj_mut(mo).flags |= MF_AMBUSH as i32;
     }
@@ -430,7 +430,7 @@ pub fn P_RespawnSpecials(g: &mut GameState) {
     };
     mo = P_SpawnMobj(g, x, y, z, i as mobjtype_t);
     g.p_tick.mobj_mut(mo).spawnpoint = mthing;
-    g.p_tick.mobj_mut(mo).angle = (ANG45 * (mthing.angle as i32 / 45)) as angle_t;
+    g.p_tick.mobj_mut(mo).angle = ANG45 * ((mthing.angle as i32 / 45) as u32);
     g.p_mobj.iquetail = (g.p_mobj.iquetail + 1) & (ITEMQUESIZE - 1);
 }
 pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
@@ -452,7 +452,7 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
     if mthing.type_0 as i32 > 1 {
         g.p_tick.mobj_mut(mobj).flags |= (mthing.type_0 as i32 - 1) << MF_TRANSSHIFT as i32;
     }
-    g.p_tick.mobj_mut(mobj).angle = (ANG45 * (mthing.angle as i32 / 45)) as angle_t;
+    g.p_tick.mobj_mut(mobj).angle = ANG45 * ((mthing.angle as i32 / 45) as u32);
     g.p_tick.mobj_mut(mobj).player = p;
     g.p_tick.mobj_mut(mobj).health = p.get(&g.g_game).health;
     p.get_mut(&mut g.g_game).mo = mobj;
@@ -554,7 +554,7 @@ pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
     if g.p_tick.mobj(mobj).flags & MF_COUNTITEM as i32 != 0 {
         g.g_game.totalitems += 1;
     }
-    g.p_tick.mobj_mut(mobj).angle = (ANG45 * (mthing.angle as i32 / 45)) as angle_t;
+    g.p_tick.mobj_mut(mobj).angle = ANG45 * ((mthing.angle as i32 / 45) as u32);
     if mthing.options as i32 & MTF_AMBUSH != 0 {
         g.p_tick.mobj_mut(mobj).flags |= MF_AMBUSH as i32;
     }
@@ -606,7 +606,7 @@ pub fn mobj_zero() -> mobj_t {
         z: 0,
         snext: MobjRef::NONE,
         sprev: MobjRef::NONE,
-        angle: 0,
+        angle: Angle(0),
         sprite: SPR_TROO,
         frame: 0,
         bnext: MobjRef::NONE,
@@ -665,7 +665,7 @@ pub fn P_SpawnMissile(
     dest: MobjRef,
     type_0: mobjtype_t,
 ) -> MobjRef {
-    let mut an: angle_t;
+    let mut an: Angle;
     let mut dist: i32;
     let th: MobjRef = P_SpawnMobj(
         g,
@@ -690,10 +690,10 @@ pub fn P_SpawnMissile(
         g.p_tick.mobj(dest).y,
     );
     if g.p_tick.mobj(dest).flags & MF_SHADOW as i32 != 0 {
-        an = an.wrapping_add(((P_Random(g) - P_Random(g)) << 20) as angle_t);
+        an = an.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 20) as u32));
     }
     g.p_tick.mobj_mut(th).angle = an;
-    an >>= ANGLETOFINESHIFT;
+    let an = an.fine();
     g.p_tick.mobj_mut(th).momx = FixedMul(
         g.p_tick.mobj(th).info.get(&g.info).speed,
         g.tables.finesine[2048 + (an) as usize],
@@ -715,16 +715,16 @@ pub fn P_SpawnMissile(
     th
 }
 pub fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef, type_0: mobjtype_t) {
-    let mut an: angle_t;
+    let mut an: Angle;
 
     let mut slope: fixed_t;
     an = g.p_tick.mobj(source).angle;
     slope = P_AimLineAttack(g, source, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
     if !g.p_tick.alive(g.p_map.linetarget) {
-        an = an.wrapping_add((1 << 26) as angle_t);
+        an = an.wrapping_add(Angle((1 << 26) as u32));
         slope = P_AimLineAttack(g, source, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
         if !g.p_tick.alive(g.p_map.linetarget) {
-            an = an.wrapping_sub((2 << 26) as angle_t);
+            an = an.wrapping_sub(Angle((2 << 26) as u32));
             slope = P_AimLineAttack(g, source, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
         }
         if !g.p_tick.alive(g.p_map.linetarget) {
@@ -747,11 +747,11 @@ pub fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef, type_0: mobjtype
     g.p_tick.mobj_mut(th).angle = an;
     g.p_tick.mobj_mut(th).momx = FixedMul(
         g.p_tick.mobj(th).info.get(&g.info).speed,
-        g.tables.finesine[2048 + (an >> ANGLETOFINESHIFT) as usize],
+        g.tables.finesine[2048 + an.fine()],
     );
     g.p_tick.mobj_mut(th).momy = FixedMul(
         g.p_tick.mobj(th).info.get(&g.info).speed,
-        g.tables.finesine[(an >> ANGLETOFINESHIFT) as usize],
+        g.tables.finesine[an.fine()],
     );
     g.p_tick.mobj_mut(th).momz = FixedMul(g.p_tick.mobj(th).info.get(&g.info).speed, slope);
     P_CheckMissileSpawn(g, th);

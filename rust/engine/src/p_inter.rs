@@ -592,7 +592,7 @@ pub fn P_DamageMobj(
     source: MobjRef,
     mut damage: i32,
 ) {
-    let mut ang: u32;
+    let mut ang: Angle;
     let mut saved: i32;
 
     let mut thrust: fixed_t;
@@ -634,7 +634,7 @@ pub fn P_DamageMobj(
             ang = ang.wrapping_add(ANG180);
             thrust *= 4;
         }
-        ang >>= ANGLETOFINESHIFT;
+        let ang = ang.fine();
         g.p_tick.mobj_mut(target).momx +=
             FixedMul(thrust, g.tables.finesine[2048 + (ang) as usize]);
         g.p_tick.mobj_mut(target).momy += FixedMul(thrust, g.tables.finesine[ang as usize]);

@@ -285,7 +285,7 @@ pub fn P_LookForPlayers(g: &mut GameState, actor: MobjRef, allaround: bool) -> b
     let mut c: i32;
 
     let mut player: PlayerRef;
-    let mut an: angle_t;
+    let mut an: Angle;
     let mut dist: fixed_t;
     c = 0;
     let stop: i32 = (g.p_tick.mobj(actor).lastlook - 1) & 3;
@@ -309,7 +309,7 @@ pub fn P_LookForPlayers(g: &mut GameState, actor: MobjRef, allaround: bool) -> b
                         g.p_tick.mobj(player.get(&g.g_game).mo).y,
                     )
                     .wrapping_sub(g.p_tick.mobj(actor).angle);
-                    if an > ANG90 as angle_t && an < ANG270 {
+                    if an > ANG90 && an < ANG270 {
                         dist = P_AproxDistance(
                             g.p_tick.mobj(player.get(&g.g_game).mo).x - g.p_tick.mobj(actor).x,
                             g.p_tick.mobj(player.get(&g.g_game).mo).y - g.p_tick.mobj(actor).y,
@@ -439,24 +439,17 @@ pub fn A_Chase(g: &mut GameState, actor: MobjRef) {
         }
     }
     if g.p_tick.mobj(actor).movedir < 8 {
-        g.p_tick.mobj_mut(actor).angle &= (7 << 29) as angle_t;
+        g.p_tick.mobj_mut(actor).angle &= 7 << 29;
         delta = g
             .p_tick
             .mobj(actor)
             .angle
-            .wrapping_sub((g.p_tick.mobj(actor).movedir << 29) as angle_t) as i32;
+            .wrapping_sub(Angle((g.p_tick.mobj(actor).movedir << 29) as u32))
+            .signed();
         if delta > 0 {
-            g.p_tick.mobj_mut(actor).angle = g
-                .p_tick
-                .mobj(actor)
-                .angle
-                .wrapping_sub((ANG90 / 2) as angle_t);
+            g.p_tick.mobj_mut(actor).angle = g.p_tick.mobj(actor).angle.wrapping_sub(ANG90 / 2);
         } else if delta < 0 {
-            g.p_tick.mobj_mut(actor).angle = g
-                .p_tick
-                .mobj(actor)
-                .angle
-                .wrapping_add((ANG90 / 2) as angle_t);
+            g.p_tick.mobj_mut(actor).angle = g.p_tick.mobj(actor).angle.wrapping_add(ANG90 / 2);
         }
     }
     if !g.p_tick.alive(g.p_tick.mobj(actor).target)
@@ -544,7 +537,7 @@ pub fn A_FaceTarget(g: &mut GameState, actor: MobjRef) {
             .p_tick
             .mobj(actor)
             .angle
-            .wrapping_add(((P_Random(g) - P_Random(g)) << 21) as angle_t);
+            .wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 21) as u32));
     }
 }
 pub fn A_PosAttack(g: &mut GameState, actor: MobjRef) {
@@ -554,12 +547,12 @@ pub fn A_PosAttack(g: &mut GameState, actor: MobjRef) {
         return;
     }
     A_FaceTarget(g, actor);
-    angle = g.p_tick.mobj(actor).angle as i32;
-    let slope: i32 = P_AimLineAttack(g, actor, angle as angle_t, MISSILERANGE);
+    angle = g.p_tick.mobj(actor).angle.signed();
+    let slope: i32 = P_AimLineAttack(g, actor, Angle(angle as u32), MISSILERANGE);
     S_StartSound(g, SoundOrigin::Mobj(actor), sfx_pistol as i32);
     angle += (P_Random(g) - P_Random(g)) << 20;
     let damage: i32 = (P_Random(g) % 5 + 1) * 3;
-    P_LineAttack(g, actor, angle as angle_t, MISSILERANGE, slope, damage);
+    P_LineAttack(g, actor, Angle(angle as u32), MISSILERANGE, slope, damage);
 }
 pub fn A_SPosAttack(g: &mut GameState, actor: MobjRef) {
     let mut i: i32;
@@ -572,13 +565,13 @@ pub fn A_SPosAttack(g: &mut GameState, actor: MobjRef) {
     }
     S_StartSound(g, SoundOrigin::Mobj(actor), sfx_shotgn as i32);
     A_FaceTarget(g, actor);
-    let bangle: i32 = g.p_tick.mobj(actor).angle as i32;
-    let slope: i32 = P_AimLineAttack(g, actor, bangle as angle_t, MISSILERANGE);
+    let bangle: i32 = g.p_tick.mobj(actor).angle.signed();
+    let slope: i32 = P_AimLineAttack(g, actor, Angle(bangle as u32), MISSILERANGE);
     i = 0;
     while i < 3 {
         angle = bangle + ((P_Random(g) - P_Random(g)) << 20);
         damage = (P_Random(g) % 5 + 1) * 3;
-        P_LineAttack(g, actor, angle as angle_t, MISSILERANGE, slope, damage);
+        P_LineAttack(g, actor, Angle(angle as u32), MISSILERANGE, slope, damage);
         i += 1;
     }
 }
@@ -588,11 +581,11 @@ pub fn A_CPosAttack(g: &mut GameState, actor: MobjRef) {
     }
     S_StartSound(g, SoundOrigin::Mobj(actor), sfx_shotgn as i32);
     A_FaceTarget(g, actor);
-    let bangle: i32 = g.p_tick.mobj(actor).angle as i32;
-    let slope: i32 = P_AimLineAttack(g, actor, bangle as angle_t, MISSILERANGE);
+    let bangle: i32 = g.p_tick.mobj(actor).angle.signed();
+    let slope: i32 = P_AimLineAttack(g, actor, Angle(bangle as u32), MISSILERANGE);
     let angle: i32 = bangle + ((P_Random(g) - P_Random(g)) << 20);
     let damage: i32 = (P_Random(g) % 5 + 1) * 3;
-    P_LineAttack(g, actor, angle as angle_t, MISSILERANGE, slope, damage);
+    P_LineAttack(g, actor, Angle(angle as u32), MISSILERANGE, slope, damage);
 }
 pub fn A_CPosRefire(g: &mut GameState, actor: MobjRef) {
     A_FaceTarget(g, actor);
@@ -704,7 +697,8 @@ pub fn A_SkelMissile(g: &mut GameState, actor: MobjRef) {
     g.p_tick.mobj_mut(mo).tracer = g.p_tick.mobj(actor).target;
 }
 pub fn A_Tracer(g: &mut GameState, actor: MobjRef) {
-    let mut exact: angle_t;
+    let exact: Angle;
+    let fine: usize;
     let mut dist: fixed_t;
 
     if g.d_loop.gametic & 3 != 0 {
@@ -740,13 +734,13 @@ pub fn A_Tracer(g: &mut GameState, actor: MobjRef) {
         g.p_tick.mobj(dest).y,
     );
     if exact != g.p_tick.mobj(actor).angle {
-        if exact.wrapping_sub(g.p_tick.mobj(actor).angle) > 0x80000000_u32 {
+        if exact.wrapping_sub(g.p_tick.mobj(actor).angle) > ANG180 {
             g.p_tick.mobj_mut(actor).angle = g
                 .p_tick
                 .mobj(actor)
                 .angle
-                .wrapping_sub(g.p_enemy.TRACEANGLE as angle_t);
-            if exact.wrapping_sub(g.p_tick.mobj(actor).angle) < 0x80000000_u32 {
+                .wrapping_sub(Angle(g.p_enemy.TRACEANGLE as u32));
+            if exact.wrapping_sub(g.p_tick.mobj(actor).angle) < ANG180 {
                 g.p_tick.mobj_mut(actor).angle = exact;
             }
         } else {
@@ -754,20 +748,20 @@ pub fn A_Tracer(g: &mut GameState, actor: MobjRef) {
                 .p_tick
                 .mobj(actor)
                 .angle
-                .wrapping_add(g.p_enemy.TRACEANGLE as angle_t);
-            if exact.wrapping_sub(g.p_tick.mobj(actor).angle) > 0x80000000_u32 {
+                .wrapping_add(Angle(g.p_enemy.TRACEANGLE as u32));
+            if exact.wrapping_sub(g.p_tick.mobj(actor).angle) > ANG180 {
                 g.p_tick.mobj_mut(actor).angle = exact;
             }
         }
     }
-    exact = g.p_tick.mobj(actor).angle >> ANGLETOFINESHIFT;
+    fine = g.p_tick.mobj(actor).angle.fine();
     g.p_tick.mobj_mut(actor).momx = FixedMul(
         g.p_tick.mobj(actor).info.get(&g.info).speed,
-        g.tables.finesine[2048 + (exact) as usize],
+        g.tables.finesine[2048 + fine],
     );
     g.p_tick.mobj_mut(actor).momy = FixedMul(
         g.p_tick.mobj(actor).info.get(&g.info).speed,
-        g.tables.finesine[exact as usize],
+        g.tables.finesine[fine],
     );
     dist = P_AproxDistance(
         g.p_tick.mobj(dest).x - g.p_tick.mobj(actor).x,
@@ -907,7 +901,7 @@ pub fn A_Fire(g: &mut GameState, actor: MobjRef) {
     if !P_CheckSight(g, target, dest) {
         return;
     }
-    let an: u32 = g.p_tick.mobj(dest).angle >> ANGLETOFINESHIFT;
+    let an: usize = g.p_tick.mobj(dest).angle.fine();
     P_UnsetThingPosition(g, actor);
     g.p_tick.mobj_mut(actor).x = g.p_tick.mobj(dest).x
         + FixedMul(
@@ -952,7 +946,7 @@ pub fn A_VileAttack(g: &mut GameState, actor: MobjRef) {
             .info
             .get(&g.info)
             .mass;
-    let an: i32 = (g.p_tick.mobj(actor).angle >> ANGLETOFINESHIFT) as i32;
+    let an: i32 = (g.p_tick.mobj(actor).angle.fine()) as i32;
     let fire: MobjRef = g.p_tick.mobj(actor).tracer;
     if fire.is_none() {
         return;
@@ -972,16 +966,12 @@ pub fn A_FatRaise(g: &mut GameState, actor: MobjRef) {
 }
 pub fn A_FatAttack1(g: &mut GameState, actor: MobjRef) {
     A_FaceTarget(g, actor);
-    g.p_tick.mobj_mut(actor).angle = g
-        .p_tick
-        .mobj(actor)
-        .angle
-        .wrapping_add(FATSPREAD as angle_t);
+    g.p_tick.mobj_mut(actor).angle = g.p_tick.mobj(actor).angle.wrapping_add(FATSPREAD);
     let target: MobjRef = P_SubstNullMobj(g, g.p_tick.mobj(actor).target);
     P_SpawnMissile(g, actor, target, MT_FATSHOT);
     let mo: MobjRef = P_SpawnMissile(g, actor, target, MT_FATSHOT);
-    g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo).angle.wrapping_add(FATSPREAD as angle_t);
-    let an: i32 = (g.p_tick.mobj(mo).angle >> ANGLETOFINESHIFT) as i32;
+    g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo).angle.wrapping_add(FATSPREAD);
+    let an: i32 = (g.p_tick.mobj(mo).angle.fine()) as i32;
     g.p_tick.mobj_mut(mo).momx = FixedMul(
         g.p_tick.mobj(mo).info.get(&g.info).speed,
         g.tables.finesine[2048 + (an) as usize],
@@ -993,20 +983,12 @@ pub fn A_FatAttack1(g: &mut GameState, actor: MobjRef) {
 }
 pub fn A_FatAttack2(g: &mut GameState, actor: MobjRef) {
     A_FaceTarget(g, actor);
-    g.p_tick.mobj_mut(actor).angle = g
-        .p_tick
-        .mobj(actor)
-        .angle
-        .wrapping_sub(FATSPREAD as angle_t);
+    g.p_tick.mobj_mut(actor).angle = g.p_tick.mobj(actor).angle.wrapping_sub(FATSPREAD);
     let target: MobjRef = P_SubstNullMobj(g, g.p_tick.mobj(actor).target);
     P_SpawnMissile(g, actor, target, MT_FATSHOT);
     let mo: MobjRef = P_SpawnMissile(g, actor, target, MT_FATSHOT);
-    g.p_tick.mobj_mut(mo).angle = g
-        .p_tick
-        .mobj(mo)
-        .angle
-        .wrapping_sub((FATSPREAD * 2) as angle_t);
-    let an: i32 = (g.p_tick.mobj(mo).angle >> ANGLETOFINESHIFT) as i32;
+    g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo).angle.wrapping_sub(FATSPREAD * 2);
+    let an: i32 = (g.p_tick.mobj(mo).angle.fine()) as i32;
     g.p_tick.mobj_mut(mo).momx = FixedMul(
         g.p_tick.mobj(mo).info.get(&g.info).speed,
         g.tables.finesine[2048 + (an) as usize],
@@ -1023,12 +1005,8 @@ pub fn A_FatAttack3(g: &mut GameState, actor: MobjRef) {
     A_FaceTarget(g, actor);
     let target: MobjRef = P_SubstNullMobj(g, g.p_tick.mobj(actor).target);
     mo = P_SpawnMissile(g, actor, target, MT_FATSHOT);
-    g.p_tick.mobj_mut(mo).angle = g
-        .p_tick
-        .mobj(mo)
-        .angle
-        .wrapping_sub((FATSPREAD / 2) as angle_t);
-    an = (g.p_tick.mobj(mo).angle >> ANGLETOFINESHIFT) as i32;
+    g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo).angle.wrapping_sub(FATSPREAD / 2);
+    an = (g.p_tick.mobj(mo).angle.fine()) as i32;
     g.p_tick.mobj_mut(mo).momx = FixedMul(
         g.p_tick.mobj(mo).info.get(&g.info).speed,
         g.tables.finesine[2048 + (an) as usize],
@@ -1038,12 +1016,8 @@ pub fn A_FatAttack3(g: &mut GameState, actor: MobjRef) {
         g.tables.finesine[an as usize],
     );
     mo = P_SpawnMissile(g, actor, target, MT_FATSHOT);
-    g.p_tick.mobj_mut(mo).angle = g
-        .p_tick
-        .mobj(mo)
-        .angle
-        .wrapping_add((FATSPREAD / 2) as angle_t);
-    an = (g.p_tick.mobj(mo).angle >> ANGLETOFINESHIFT) as i32;
+    g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo).angle.wrapping_add(FATSPREAD / 2);
+    an = (g.p_tick.mobj(mo).angle.fine()) as i32;
     g.p_tick.mobj_mut(mo).momx = FixedMul(
         g.p_tick.mobj(mo).info.get(&g.info).speed,
         g.tables.finesine[2048 + (an) as usize],
@@ -1066,7 +1040,7 @@ pub fn A_SkullAttack(g: &mut GameState, actor: MobjRef) {
         g.p_tick.mobj(actor).info.get(&g.info).attacksound,
     );
     A_FaceTarget(g, actor);
-    let an: angle_t = g.p_tick.mobj(actor).angle >> ANGLETOFINESHIFT;
+    let an: usize = g.p_tick.mobj(actor).angle.fine();
     g.p_tick.mobj_mut(actor).momx = FixedMul(SKULLSPEED, g.tables.finesine[2048 + (an) as usize]);
     g.p_tick.mobj_mut(actor).momy = FixedMul(SKULLSPEED, g.tables.finesine[an as usize]);
     dist = P_AproxDistance(
@@ -1080,7 +1054,7 @@ pub fn A_SkullAttack(g: &mut GameState, actor: MobjRef) {
     g.p_tick.mobj_mut(actor).momz =
         (g.p_tick.mobj(dest).z + (g.p_tick.mobj(dest).height >> 1) - g.p_tick.mobj(actor).z) / dist;
 }
-pub fn A_PainShootSkull(g: &mut GameState, actor: MobjRef, angle: angle_t) {
+pub fn A_PainShootSkull(g: &mut GameState, actor: MobjRef, angle: Angle) {
     let mut count: i32;
     let mut currentthinker: MobjRef;
     count = 0;
@@ -1098,7 +1072,7 @@ pub fn A_PainShootSkull(g: &mut GameState, actor: MobjRef, angle: angle_t) {
     if count > 20 {
         return;
     }
-    let an: angle_t = angle >> ANGLETOFINESHIFT;
+    let an: usize = angle.fine();
     let prestep: i32 = 4 * FRACUNIT
         + 3 * (g.p_tick.mobj(actor).info.get(&g.info).radius
             + g.info.mobjinfo[MT_SKULL as i32 as usize].radius)
@@ -1129,11 +1103,7 @@ pub fn A_PainAttack(g: &mut GameState, actor: MobjRef) {
 }
 pub fn A_PainDie(g: &mut GameState, actor: MobjRef) {
     A_Fall(g, actor);
-    A_PainShootSkull(
-        g,
-        actor,
-        g.p_tick.mobj(actor).angle.wrapping_add(ANG90 as angle_t),
-    );
+    A_PainShootSkull(g, actor, g.p_tick.mobj(actor).angle.wrapping_add(ANG90));
     A_PainShootSkull(g, actor, g.p_tick.mobj(actor).angle.wrapping_add(ANG180));
     A_PainShootSkull(g, actor, g.p_tick.mobj(actor).angle.wrapping_add(ANG270));
 }
