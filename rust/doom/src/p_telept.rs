@@ -1,6 +1,6 @@
 use crate::types::*;
 use crate::src::p_map::{P_TeleportMove};
-use crate::src::p_mobj::{P_MobjThinker, P_SpawnMobj};
+use crate::src::p_mobj::{P_SpawnMobj};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::game::{GameState};
 #[no_mangle]
@@ -31,19 +31,12 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
         if (*g.p_setup.sectors.offset(i as isize)).tag as ::core::ffi::c_int == tag {
             let mut ti_thinker: usize = 0;
             while ti_thinker < g.p_tick.thinkers.len() {
-                thinker = g.p_tick.thinkers[ti_thinker];
+                thinker = g.p_tick.thinker_ptr(ti_thinker);
                 ti_thinker += 1;
                 if thinker.is_null() {
                     continue;
                 }
-                if !((*thinker).function.acp1
-                    != ::core::mem::transmute::<
-                        Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>,
-                        actionf_p1,
-                    >(Some(
-                        P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> (),
-                    )))
-                {
+                if !thinker.is_null() {
                     m = thinker as *mut mobj_t;
                     if !((*m).type_0 as ::core::ffi::c_uint
                         != MT_TELEPORTMAN as ::core::ffi::c_int as ::core::ffi::c_uint)

@@ -58,27 +58,20 @@ pub struct cheatseq_t {
 }
 pub type fixed_t = ::core::ffi::c_int;
 pub type angle_t = ::core::ffi::c_uint;
-pub type actionf_v = Option<unsafe extern "C" fn(&mut GameState) -> ()>;
-pub type actionf_p1 = Option<unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_void) -> ()>;
-pub type actionf_p2 =
-    Option<unsafe extern "C" fn(&mut GameState, *mut ::core::ffi::c_void, *mut ::core::ffi::c_void) -> ()>;
-#[derive(Copy, Clone)]
-#[repr(C)]
-pub union actionf_t {
-    pub acv: actionf_v,
-    pub acp1: actionf_p1,
-    pub acp2: actionf_p2,
-}
-pub type think_t = actionf_t;
+
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct thinker_s {
-    /// Unused; keeps the 24-byte C layout so zone-block sizes (and thus zone fragmentation, which
-    /// the oracle's frame hashes are sensitive to via uninitialised texture memory) stay identical.
+    /// Unused; the 24 byte C header (prev, next, function) is kept as padding so zone-block sizes and the
+    /// `degenmobj_t`/`mobj_t` prefix layout stay identical.
     pub _links: [usize; 2],
-    pub function: think_t,
+    /// Set by `P_RemoveMobj`: the mobj is freed when `P_RunThinkers` reaches it (C: function == -1).
+    pub removed: ::core::ffi::c_uint,
+    /// Index of this mobj in the arena `g.p_tick.mobjs` (see `MobjRef`).
+    pub id: ::core::ffi::c_uint,
 }
 pub type thinker_t = thinker_s;
+pub use crate::src::p_tick::MobjRef;
 #[derive(Copy, Clone)]
 #[repr(C, packed)]
 pub struct mapthing_t {
@@ -1195,7 +1188,7 @@ pub struct state_t {
     pub sprite: spritenum_t,
     pub frame: ::core::ffi::c_int,
     pub tics: ::core::ffi::c_int,
-    pub action: actionf_t,
+    pub action: crate::src::action::Action,
     pub nextstate: statenum_t,
     pub misc1: ::core::ffi::c_int,
     pub misc2: ::core::ffi::c_int,
@@ -1279,13 +1272,13 @@ pub struct mobj_s {
     pub x: fixed_t,
     pub y: fixed_t,
     pub z: fixed_t,
-    pub snext: *mut mobj_s,
-    pub sprev: *mut mobj_s,
+    pub snext: MobjRef,
+    pub sprev: MobjRef,
     pub angle: angle_t,
     pub sprite: spritenum_t,
     pub frame: ::core::ffi::c_int,
-    pub bnext: *mut mobj_s,
-    pub bprev: *mut mobj_s,
+    pub bnext: MobjRef,
+    pub bprev: MobjRef,
     pub subsector: *mut subsector_s,
     pub floorz: fixed_t,
     pub ceilingz: fixed_t,
@@ -1303,18 +1296,18 @@ pub struct mobj_s {
     pub health: ::core::ffi::c_int,
     pub movedir: ::core::ffi::c_int,
     pub movecount: ::core::ffi::c_int,
-    pub target: *mut mobj_s,
+    pub target: MobjRef,
     pub reactiontime: ::core::ffi::c_int,
     pub threshold: ::core::ffi::c_int,
     pub player: *mut player_s,
     pub lastlook: ::core::ffi::c_int,
     pub spawnpoint: mapthing_t,
-    pub tracer: *mut mobj_s,
+    pub tracer: MobjRef,
 }
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct player_s {
-    pub mo: *mut mobj_t,
+    pub mo: MobjRef,
     pub playerstate: playerstate_t,
     pub cmd: ticcmd_t,
     pub viewz: fixed_t,
@@ -1343,7 +1336,7 @@ pub struct player_s {
     pub message: Option<&'static str>,
     pub damagecount: ::core::ffi::c_int,
     pub bonuscount: ::core::ffi::c_int,
-    pub attacker: *mut mobj_t,
+    pub attacker: MobjRef,
     pub extralight: ::core::ffi::c_int,
     pub fixedcolormap: ::core::ffi::c_int,
     pub colormap: ::core::ffi::c_int,
@@ -1353,7 +1346,7 @@ pub struct player_s {
 impl player_s {
     pub const fn zeroed() -> Self {
         player_s {
-    mo: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
+    mo: MobjRef::NONE,
     playerstate: PST_LIVE,
     cmd: ticcmd_t {
         forwardmove: 0,
@@ -1393,7 +1386,7 @@ impl player_s {
     message: None,
     damagecount: 0,
     bonuscount: 0,
-    attacker: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
+    attacker: MobjRef::NONE,
     extralight: 0,
     fixedcolormap: 0,
     colormap: 0,
@@ -1457,11 +1450,11 @@ pub struct sector_t {
     pub special: ::core::ffi::c_short,
     pub tag: ::core::ffi::c_short,
     pub soundtraversed: ::core::ffi::c_int,
-    pub soundtarget: *mut mobj_t,
+    pub soundtarget: MobjRef,
     pub blockbox: [::core::ffi::c_int; 4],
     pub soundorg: degenmobj_t,
     pub validcount: ::core::ffi::c_int,
-    pub thinglist: *mut mobj_t,
+    pub thinglist: MobjRef,
     pub specialdata: *mut ::core::ffi::c_void,
     pub linecount: ::core::ffi::c_int,
     pub lines: *mut *mut line_s,
@@ -2413,7 +2406,6 @@ pub const lowerToFloor: ceiling_e = 0;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct ceiling_t {
-    pub thinker: thinker_t,
     pub type_0: ceiling_e,
     pub sector: *mut sector_t,
     pub bottomheight: fixed_t,
@@ -2454,7 +2446,6 @@ pub const perpetualRaise: plattype_e = 0;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct plat_t {
-    pub thinker: thinker_t,
     pub sector: *mut sector_t,
     pub speed: fixed_t,
     pub low: fixed_t,
@@ -2479,7 +2470,6 @@ pub const vld_normal: vldoor_e = 0;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct vldoor_t {
-    pub thinker: thinker_t,
     pub type_0: vldoor_e,
     pub sector: *mut sector_t,
     pub topheight: fixed_t,
@@ -2529,7 +2519,6 @@ pub const build8: stair_e = 0;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct floormove_t {
-    pub thinker: thinker_t,
     pub type_0: floor_e,
     pub crush: boolean,
     pub sector: *mut sector_t,
@@ -2570,7 +2559,6 @@ pub const BONUSADD: ::core::ffi::c_int = 6 as ::core::ffi::c_int;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct fireflicker_t {
-    pub thinker: thinker_t,
     pub sector: *mut sector_t,
     pub count: ::core::ffi::c_int,
     pub maxlight: ::core::ffi::c_int,
@@ -2579,7 +2567,6 @@ pub struct fireflicker_t {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct lightflash_t {
-    pub thinker: thinker_t,
     pub sector: *mut sector_t,
     pub count: ::core::ffi::c_int,
     pub maxlight: ::core::ffi::c_int,
@@ -2590,7 +2577,6 @@ pub struct lightflash_t {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct strobe_t {
-    pub thinker: thinker_t,
     pub sector: *mut sector_t,
     pub count: ::core::ffi::c_int,
     pub minlight: ::core::ffi::c_int,
@@ -2601,7 +2587,6 @@ pub struct strobe_t {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct glow_t {
-    pub thinker: thinker_t,
     pub sector: *mut sector_t,
     pub minlight: ::core::ffi::c_int,
     pub maxlight: ::core::ffi::c_int,

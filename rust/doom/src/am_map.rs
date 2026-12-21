@@ -65,9 +65,9 @@ pub unsafe fn AM_restoreScaleAndLoc(g: &mut GameState) {
         g.am_map.m_x = g.am_map.old_m_x;
         g.am_map.m_y = g.am_map.old_m_y;
     } else {
-        g.am_map.m_x = ((*g.g_game.players[g.am_map.plr].mo).x as ::core::ffi::c_int
+        g.am_map.m_x = ((*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).x as ::core::ffi::c_int
             - g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
-        g.am_map.m_y = ((*g.g_game.players[g.am_map.plr].mo).y as ::core::ffi::c_int
+        g.am_map.m_y = ((*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).y as ::core::ffi::c_int
             - g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
     }
     g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
@@ -180,9 +180,9 @@ pub unsafe fn AM_initVariables(g: &mut GameState) {
             }
         }
     }
-    g.am_map.m_x = ((*g.g_game.players[g.am_map.plr].mo).x as ::core::ffi::c_int
+    g.am_map.m_x = ((*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).x as ::core::ffi::c_int
         - g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
-    g.am_map.m_y = ((*g.g_game.players[g.am_map.plr].mo).y as ::core::ffi::c_int
+    g.am_map.m_y = ((*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).y as ::core::ffi::c_int
         - g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
     AM_changeWindowLoc(g);
     g.am_map.old_m_x = g.am_map.m_x;
@@ -402,23 +402,23 @@ pub fn AM_changeWindowScale(g: &mut GameState) {
     };
 }
 pub unsafe fn AM_doFollowPlayer(g: &mut GameState) {
-    if g.am_map.f_oldloc.x != (*g.g_game.players[g.am_map.plr].mo).x || g.am_map.f_oldloc.y != (*g.g_game.players[g.am_map.plr].mo).y {
+    if g.am_map.f_oldloc.x != (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).x || g.am_map.f_oldloc.y != (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).y {
         g.am_map.m_x = (FixedMul(
-            (FixedMul((*g.g_game.players[g.am_map.plr].mo).x, g.am_map.scale_mtof) >> 16 as ::core::ffi::c_int)
+            (FixedMul((*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).x, g.am_map.scale_mtof) >> 16 as ::core::ffi::c_int)
                 << 16 as ::core::ffi::c_int,
             g.am_map.scale_ftom,
         ) as ::core::ffi::c_int
             - g.am_map.m_w as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
         g.am_map.m_y = (FixedMul(
-            (FixedMul((*g.g_game.players[g.am_map.plr].mo).y, g.am_map.scale_mtof) >> 16 as ::core::ffi::c_int)
+            (FixedMul((*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).y, g.am_map.scale_mtof) >> 16 as ::core::ffi::c_int)
                 << 16 as ::core::ffi::c_int,
             g.am_map.scale_ftom,
         ) as ::core::ffi::c_int
             - g.am_map.m_h as ::core::ffi::c_int / 2 as ::core::ffi::c_int) as fixed_t;
         g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
         g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
-        g.am_map.f_oldloc.x = (*g.g_game.players[g.am_map.plr].mo).x;
-        g.am_map.f_oldloc.y = (*g.g_game.players[g.am_map.plr].mo).y;
+        g.am_map.f_oldloc.x = (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).x;
+        g.am_map.f_oldloc.y = (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).y;
     }
 }
 pub unsafe fn AM_Ticker(g: &mut GameState) {
@@ -814,11 +814,11 @@ pub unsafe fn AM_drawPlayers(g: &mut GameState) {
     let mut color: ::core::ffi::c_int = 0;
     if g.g_game.netgame == 0 {
         if g.am_map.cheating != 0 {
-            { let __a0 = &raw mut g.am_map.cheat_player_arrow as *mut mline_t; let __a3 = (*g.g_game.players[g.am_map.plr].mo).angle; let __a5 = (*g.g_game.players[g.am_map.plr].mo).x; let __a6 = (*g.g_game.players[g.am_map.plr].mo).y; AM_drawLineCharacter(g, __a0, (::core::mem::size_of::<[mline_t; 16]>() as usize)
+            { let __a0 = &raw mut g.am_map.cheat_player_arrow as *mut mline_t; let __a3 = (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).angle; let __a5 = (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).x; let __a6 = (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).y; AM_drawLineCharacter(g, __a0, (::core::mem::size_of::<[mline_t; 16]>() as usize)
                     .wrapping_div(::core::mem::size_of::<mline_t>() as usize)
                     as ::core::ffi::c_int, 0 as fixed_t, __a3, WHITE, __a5, __a6); };
         } else {
-            { let __a0 = &raw mut g.am_map.player_arrow as *mut mline_t; let __a3 = (*g.g_game.players[g.am_map.plr].mo).angle; let __a5 = (*g.g_game.players[g.am_map.plr].mo).x; let __a6 = (*g.g_game.players[g.am_map.plr].mo).y; AM_drawLineCharacter(g, __a0, (::core::mem::size_of::<[mline_t; 7]>() as usize)
+            { let __a0 = &raw mut g.am_map.player_arrow as *mut mline_t; let __a3 = (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).angle; let __a5 = (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).x; let __a6 = (*g.g_game.players[g.am_map.plr].mo.ptr(&g.p_tick)).y; AM_drawLineCharacter(g, __a0, (::core::mem::size_of::<[mline_t; 7]>() as usize)
                     .wrapping_div(::core::mem::size_of::<mline_t>() as usize)
                     as ::core::ffi::c_int, 0 as fixed_t, __a3, WHITE, __a5, __a6); };
         }
@@ -835,7 +835,7 @@ pub unsafe fn AM_drawPlayers(g: &mut GameState) {
                 } else {
                     color = their_colors[their_color as usize];
                 }
-                { let __a0 = &raw mut g.am_map.player_arrow as *mut mline_t; let __a3 = (*g.g_game.players[p].mo).angle; let __a5 = (*g.g_game.players[p].mo).x; let __a6 = (*g.g_game.players[p].mo).y; AM_drawLineCharacter(g, __a0, (::core::mem::size_of::<[mline_t; 7]>() as usize)
+                { let __a0 = &raw mut g.am_map.player_arrow as *mut mline_t; let __a3 = (*g.g_game.players[p].mo.ptr(&g.p_tick)).angle; let __a5 = (*g.g_game.players[p].mo.ptr(&g.p_tick)).x; let __a6 = (*g.g_game.players[p].mo.ptr(&g.p_tick)).y; AM_drawLineCharacter(g, __a0, (::core::mem::size_of::<[mline_t; 7]>() as usize)
                         .wrapping_div(::core::mem::size_of::<mline_t>() as usize)
                         as ::core::ffi::c_int, 0 as fixed_t, __a3, color, __a5, __a6); };
             }
@@ -851,13 +851,13 @@ pub unsafe fn AM_drawThings(g: &mut GameState,
     let mut t: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
-        t = (*g.p_setup.sectors.offset(i as isize)).thinglist;
+        t = (*g.p_setup.sectors.offset(i as isize)).thinglist.ptr(&g.p_tick);
         while !t.is_null() {
             let mut thintriangle_guy = THINTRIANGLE_GUY;
             { let __a4 = colors + g.am_map.lightlev; AM_drawLineCharacter(g, thintriangle_guy.as_mut_ptr(), (::core::mem::size_of::<[mline_t; 3]>() as usize)
                     .wrapping_div(::core::mem::size_of::<mline_t>() as usize)
                     as ::core::ffi::c_int, (16 as fixed_t) << FRACBITS, (*t).angle, __a4, (*t).x, (*t).y); };
-            t = (*t).snext as *mut mobj_t;
+            t = (*t).snext.ptr(&g.p_tick) as *mut mobj_t;
         }
         i += 1;
     }

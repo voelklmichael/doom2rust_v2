@@ -153,7 +153,7 @@ pub unsafe extern "C" fn P_GiveWeapon(g: &mut GameState,
     return (gaveweapon != 0 || gaveammo != 0) as ::core::ffi::c_int as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_GiveBody(
+pub unsafe extern "C" fn P_GiveBody(g: &mut GameState,
     mut player: *mut player_t,
     mut num: ::core::ffi::c_int,
 ) -> boolean {
@@ -164,7 +164,7 @@ pub unsafe extern "C" fn P_GiveBody(
     if (*player).health > MAXHEALTH {
         (*player).health = MAXHEALTH;
     }
-    (*(*player).mo).health = (*player).health;
+    (*(*player).mo.ptr(&g.p_tick)).health = (*player).health;
     return true_0 as boolean;
 }
 #[no_mangle]
@@ -190,7 +190,7 @@ pub unsafe extern "C" fn P_GiveCard(mut player: *mut player_t, mut card: card_t)
     (*player).cards[card as usize] = 1 as boolean;
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_GivePower(
+pub unsafe extern "C" fn P_GivePower(g: &mut GameState,
     mut player: *mut player_t,
     mut power: ::core::ffi::c_int,
 ) -> boolean {
@@ -200,7 +200,7 @@ pub unsafe extern "C" fn P_GivePower(
     }
     if power == pw_invisibility as ::core::ffi::c_int {
         (*player).powers[power as usize] = INVISTICS as ::core::ffi::c_int;
-        (*(*player).mo).flags |= MF_SHADOW as ::core::ffi::c_int;
+        (*(*player).mo.ptr(&g.p_tick)).flags |= MF_SHADOW as ::core::ffi::c_int;
         return true_0 as boolean;
     }
     if power == pw_infrared as ::core::ffi::c_int {
@@ -212,7 +212,7 @@ pub unsafe extern "C" fn P_GivePower(
         return true_0 as boolean;
     }
     if power == pw_strength as ::core::ffi::c_int {
-        P_GiveBody(player, 100 as ::core::ffi::c_int);
+        P_GiveBody(g, player, 100 as ::core::ffi::c_int);
         (*player).powers[power as usize] = 1 as ::core::ffi::c_int;
         return true_0 as boolean;
     }
@@ -255,7 +255,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
             if (*player).health > deh_max_health {
                 (*player).health = deh_max_health;
             }
-            (*(*player).mo).health = (*player).health;
+            (*(*player).mo.ptr(&g.p_tick)).health = (*player).health;
             (*player).message = Some("Picked up a health bonus.");
         }
         61 => {
@@ -273,7 +273,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
             if (*player).health > deh_max_soulsphere {
                 (*player).health = deh_max_soulsphere;
             }
-            (*(*player).mo).health = (*player).health;
+            (*(*player).mo.ptr(&g.p_tick)).health = (*player).health;
             (*player).message = Some("Supercharge!");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
@@ -284,7 +284,7 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
                 return;
             }
             (*player).health = deh_megasphere_health;
-            (*(*player).mo).health = (*player).health;
+            (*(*player).mo.ptr(&g.p_tick)).health = (*player).health;
             P_GiveArmor(player, 2 as ::core::ffi::c_int);
             (*player).message = Some("MegaSphere!");
             sound = sfx_getpow as ::core::ffi::c_int;
@@ -344,13 +344,13 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
             }
         }
         68 => {
-            if P_GiveBody(player, 10 as ::core::ffi::c_int) == 0 {
+            if P_GiveBody(g, player, 10 as ::core::ffi::c_int) == 0 {
                 return;
             }
             (*player).message = Some("Picked up a stimpack.");
         }
         69 => {
-            if P_GiveBody(player, 25 as ::core::ffi::c_int) == 0 {
+            if P_GiveBody(g, player, 25 as ::core::ffi::c_int) == 0 {
                 return;
             }
             if (*player).health < 25 as ::core::ffi::c_int {
@@ -360,14 +360,14 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
             }
         }
         71 => {
-            if P_GivePower(player, pw_invulnerability as ::core::ffi::c_int) == 0 {
+            if P_GivePower(g, player, pw_invulnerability as ::core::ffi::c_int) == 0 {
                 return;
             }
             (*player).message = Some("Invulnerability!");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         72 => {
-            if P_GivePower(player, pw_strength as ::core::ffi::c_int) == 0 {
+            if P_GivePower(g, player, pw_strength as ::core::ffi::c_int) == 0 {
                 return;
             }
             (*player).message = Some("Berserk!");
@@ -379,28 +379,28 @@ pub unsafe extern "C" fn P_TouchSpecialThing(g: &mut GameState, mut special: *mu
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         73 => {
-            if P_GivePower(player, pw_invisibility as ::core::ffi::c_int) == 0 {
+            if P_GivePower(g, player, pw_invisibility as ::core::ffi::c_int) == 0 {
                 return;
             }
             (*player).message = Some("Partial Invisibility");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         75 => {
-            if P_GivePower(player, pw_ironfeet as ::core::ffi::c_int) == 0 {
+            if P_GivePower(g, player, pw_ironfeet as ::core::ffi::c_int) == 0 {
                 return;
             }
             (*player).message = Some("Radiation Shielding Suit");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         76 => {
-            if P_GivePower(player, pw_allmap as ::core::ffi::c_int) == 0 {
+            if P_GivePower(g, player, pw_allmap as ::core::ffi::c_int) == 0 {
                 return;
             }
             (*player).message = Some("Computer Area Map");
             sound = sfx_getpow as ::core::ffi::c_int;
         }
         77 => {
-            if P_GivePower(player, pw_infrared as ::core::ffi::c_int) == 0 {
+            if P_GivePower(g, player, pw_infrared as ::core::ffi::c_int) == 0 {
                 return;
             }
             (*player).message = Some("Light Amplification Visor");
@@ -706,7 +706,7 @@ pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState,
         if (*player).health < 0 as ::core::ffi::c_int {
             (*player).health = 0 as ::core::ffi::c_int;
         }
-        (*player).attacker = source;
+        (*player).attacker = MobjRef::of(source);
         (*player).damagecount += damage;
         if (*player).damagecount > 100 as ::core::ffi::c_int {
             (*player).damagecount = 100 as ::core::ffi::c_int;
@@ -746,7 +746,7 @@ pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState,
         && (*source).type_0 as ::core::ffi::c_uint
             != MT_VILE as ::core::ffi::c_int as ::core::ffi::c_uint
     {
-        (*target).target = source as *mut mobj_s;
+        (*target).target = MobjRef::of(source as *mut mobj_s);
         (*target).threshold = BASETHRESHOLD;
         if (*target).state
             == (&raw mut g.info.states as *mut state_t).offset((*(*target).info).spawnstate as isize)

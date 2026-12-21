@@ -618,8 +618,8 @@ pub unsafe fn G_Ticker(g: &mut GameState) {
                 {
                     { let __a0 = &::std::format!("consistency failure ({} should be {})", (*cmd).consistancy as ::core::ffi::c_int, g.g_game.consistancy[i as usize][buf as usize] as ::core::ffi::c_int); I_Error(g, __a0); };
                 }
-                if !g.g_game.players[i as usize].mo.is_null() {
-                    g.g_game.consistancy[i as usize][buf as usize] = (*g.g_game.players[i as usize].mo).x as byte;
+                if !g.g_game.players[i as usize].mo.ptr(&g.p_tick).is_null() {
+                    g.g_game.consistancy[i as usize][buf as usize] = (*g.g_game.players[i as usize].mo.ptr(&g.p_tick)).x as byte;
                 } else {
                     g.g_game.consistancy[i as usize][buf as usize] = g.m_random.rndindex as byte;
                 }
@@ -691,7 +691,7 @@ pub unsafe fn G_PlayerFinishLevel(g: &mut GameState, player: ::core::ffi::c_int)
     let p = &mut g.g_game.players[player as usize];
     p.powers.fill(0);
     p.cards.fill(0);
-    (*p.mo).flags &= !(MF_SHADOW as ::core::ffi::c_int);
+    (*p.mo.ptr(&g.p_tick)).flags &= !(MF_SHADOW as ::core::ffi::c_int);
     p.extralight = 0;
     p.fixedcolormap = 0;
     p.damagecount = 0;
@@ -729,11 +729,11 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
     let mut ss: *mut subsector_t = ::core::ptr::null_mut::<subsector_t>();
     let mut mo: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     let mut i: ::core::ffi::c_int = 0;
-    if g.g_game.players[playernum as usize].mo.is_null() {
+    if g.g_game.players[playernum as usize].mo.ptr(&g.p_tick).is_null() {
         i = 0 as ::core::ffi::c_int;
         while i < playernum {
-            if (*g.g_game.players[i as usize].mo).x == ((*mthing).x as ::core::ffi::c_int) << FRACBITS
-                && (*g.g_game.players[i as usize].mo).y == ((*mthing).y as ::core::ffi::c_int) << FRACBITS
+            if (*g.g_game.players[i as usize].mo.ptr(&g.p_tick)).x == ((*mthing).x as ::core::ffi::c_int) << FRACBITS
+                && (*g.g_game.players[i as usize].mo.ptr(&g.p_tick)).y == ((*mthing).y as ::core::ffi::c_int) << FRACBITS
             {
                 return false_0 as boolean;
             }
@@ -743,11 +743,11 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
     }
     x = (((*mthing).x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     y = (((*mthing).y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-    if P_CheckPosition(g.alias(), g.g_game.players[playernum as usize].mo, x, y) == 0 {
+    if P_CheckPosition(g.alias(), g.g_game.players[playernum as usize].mo.ptr(&g.p_tick), x, y) == 0 {
         return false_0 as boolean;
     }
     if g.g_game.bodyqueslot >= BODYQUESIZE {
-        { let __a0 = g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize]; P_RemoveMobj(g, __a0); };
+        { let __a0 = g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize].ptr(&g.p_tick); P_RemoveMobj(g, __a0); };
     }
     g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize] = g.g_game.players[playernum as usize].mo;
     g.g_game.bodyqueslot += 1;
@@ -832,7 +832,7 @@ pub unsafe fn G_DoReborn(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
     if g.g_game.netgame == 0 {
         g.g_game.gameaction = ga_loadlevel;
     } else {
-        (*g.g_game.players[playernum as usize].mo).player = ::core::ptr::null_mut::<player_s>();
+        (*g.g_game.players[playernum as usize].mo.ptr(&g.p_tick)).player = ::core::ptr::null_mut::<player_s>();
         if g.g_game.deathmatch != 0 {
             G_DeathMatchSpawnPlayer(g, playernum);
             return;
@@ -1639,7 +1639,7 @@ pub struct GGameState {
     pub joyarray: [boolean; 21],
     pub savegameslot: ::core::ffi::c_int,
     pub savedescription: String,
-    pub bodyque: [*mut mobj_t; 32],
+    pub bodyque: [MobjRef; 32],
     pub bodyqueslot: ::core::ffi::c_int,
     pub vanilla_savegame_limit: ::core::ffi::c_int,
     pub vanilla_demo_limit: ::core::ffi::c_int,
@@ -1777,7 +1777,7 @@ impl GGameState {
             joyarray: [0; 21],
             savegameslot: 0,
             savedescription: String::new(),
-            bodyque: [::core::ptr::null::<mobj_t>() as *mut mobj_t; 32],
+            bodyque: [MobjRef::NONE; 32],
             bodyqueslot: 0,
             vanilla_savegame_limit: 1 as ::core::ffi::c_int,
             vanilla_demo_limit: 1 as ::core::ffi::c_int,

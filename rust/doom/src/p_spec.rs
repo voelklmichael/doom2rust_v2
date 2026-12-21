@@ -11,7 +11,7 @@ use crate::src::p_lights::{EV_LightTurnOn, EV_StartLightStrobing, EV_TurnTagLigh
 use crate::src::p_plats::{EV_DoPlat, EV_StopPlat};
 use crate::src::p_switch::{P_ChangeSwitchTexture};
 use crate::src::p_telept::{EV_Teleport};
-use crate::src::p_tick::{P_AddThinker};
+use crate::src::p_tick::{P_AddSpecial};
 use crate::src::r_data::{R_CheckTextureNumForName, R_FlatNumForName, R_TextureNumForName};
 use crate::src::s_sound::{S_StartSound};
 use crate::src::w_wad::{W_CheckNumForName};
@@ -34,7 +34,6 @@ use crate::types::{
     PU_LEVSPEC,
     SLOWDARK,
     TICRATE,
-    actionf_p1,
     animdef_t,
     blazeDWUS,
     boolean,
@@ -678,8 +677,8 @@ pub unsafe extern "C" fn P_ShootSpecialLine(g: &mut GameState, mut thing: *mut m
 #[no_mangle]
 pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: *mut player_t) {
     let mut sector: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
-    sector = (*(*(*player).mo).subsector).sector;
-    if (*(*player).mo).z != (*sector).floorheight {
+    sector = (*(*(*player).mo.ptr(&g.p_tick)).subsector).sector;
+    if (*(*player).mo.ptr(&g.p_tick)).z != (*sector).floorheight {
         return;
     }
     match (*sector).special as ::core::ffi::c_int {
@@ -687,7 +686,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             if (*player).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0 {
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(g, 
-                        (*player).mo,
+                        (*player).mo.ptr(&g.p_tick),
                         ::core::ptr::null_mut::<mobj_t>(),
                         ::core::ptr::null_mut::<mobj_t>(),
                         10 as ::core::ffi::c_int,
@@ -699,7 +698,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             if (*player).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0 {
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(g, 
-                        (*player).mo,
+                        (*player).mo.ptr(&g.p_tick),
                         ::core::ptr::null_mut::<mobj_t>(),
                         ::core::ptr::null_mut::<mobj_t>(),
                         5 as ::core::ffi::c_int,
@@ -713,7 +712,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             {
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(g, 
-                        (*player).mo,
+                        (*player).mo.ptr(&g.p_tick),
                         ::core::ptr::null_mut::<mobj_t>(),
                         ::core::ptr::null_mut::<mobj_t>(),
                         20 as ::core::ffi::c_int,
@@ -729,7 +728,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             (*player).cheats &= !(CF_GODMODE as ::core::ffi::c_int);
             if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                 P_DamageMobj(g, 
-                    (*player).mo,
+                    (*player).mo.ptr(&g.p_tick),
                     ::core::ptr::null_mut::<mobj_t>(),
                     ::core::ptr::null_mut::<mobj_t>(),
                     20 as ::core::ffi::c_int,
@@ -896,19 +895,8 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
                         s3_floorheight = (*s3).floorheight;
                         s3_floorpic = (*s3).floorpic;
                     }
-                    floor = Z_Malloc(g, 
-                        ::core::mem::size_of::<floormove_t>() as ::core::ffi::c_int,
-                        PU_LEVSPEC as ::core::ffi::c_int,
-                        ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                    ) as *mut floormove_t;
-                    P_AddThinker(g, &raw mut (*floor).thinker);
+                    floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
                     (*s2).specialdata = floor as *mut ::core::ffi::c_void;
-                    (*floor).thinker.function.acp1 = ::core::mem::transmute::<
-                        Option<unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> ()>,
-                        actionf_p1,
-                    >(Some(
-                        T_MoveFloor as unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> (),
-                    ));
                     (*floor).type_0 = donutRaise;
                     (*floor).crush = false_0 as boolean;
                     (*floor).direction = 1 as ::core::ffi::c_int;
@@ -917,19 +905,8 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
                     (*floor).texture = s3_floorpic;
                     (*floor).newspecial = 0 as ::core::ffi::c_int;
                     (*floor).floordestheight = s3_floorheight;
-                    floor = Z_Malloc(g, 
-                        ::core::mem::size_of::<floormove_t>() as ::core::ffi::c_int,
-                        PU_LEVSPEC as ::core::ffi::c_int,
-                        ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                    ) as *mut floormove_t;
-                    P_AddThinker(g, &raw mut (*floor).thinker);
+                    floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
                     (*s1).specialdata = floor as *mut ::core::ffi::c_void;
-                    (*floor).thinker.function.acp1 = ::core::mem::transmute::<
-                        Option<unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> ()>,
-                        actionf_p1,
-                    >(Some(
-                        T_MoveFloor as unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> (),
-                    ));
                     (*floor).type_0 = lowerFloor;
                     (*floor).crush = false_0 as boolean;
                     (*floor).direction = -(1 as ::core::ffi::c_int);

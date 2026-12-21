@@ -358,10 +358,10 @@ pub unsafe fn R_AddSprites(g: &mut GameState, mut sec: *mut sector_t) {
     } else {
         g.r_things.spritelights = g.r_main.scalelight[(lightnum) as usize];
     }
-    thing = (*sec).thinglist;
+    thing = (*sec).thinglist.ptr(&g.p_tick);
     while !thing.is_null() {
         R_ProjectSprite(g, thing);
-        thing = (*thing).snext as *mut mobj_t;
+        thing = (*thing).snext.ptr(&g.p_tick) as *mut mobj_t;
     }
 }
 pub unsafe fn R_DrawPSprite(g: &mut GameState, mut psp: *mut pspdef_t) {
@@ -454,7 +454,7 @@ pub unsafe fn R_DrawPlayerSprites(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut lightnum: ::core::ffi::c_int = 0;
     let mut psp: *mut pspdef_t = ::core::ptr::null_mut::<pspdef_t>();
-    lightnum = ((*(*(*(*g.r_main.viewplayer).mo).subsector).sector).lightlevel as ::core::ffi::c_int
+    lightnum = ((*(*(*(*g.r_main.viewplayer).mo.ptr(&g.p_tick)).subsector).sector).lightlevel as ::core::ffi::c_int
         >> LIGHTSEGSHIFT)
         + g.r_main.extralight;
     if lightnum < 0 as ::core::ffi::c_int {

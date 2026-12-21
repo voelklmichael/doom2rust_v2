@@ -213,21 +213,21 @@ pub unsafe extern "C" fn P_UnsetThingPosition(g: &mut GameState, mut thing: *mut
     let mut blockx: ::core::ffi::c_int = 0;
     let mut blocky: ::core::ffi::c_int = 0;
     if (*thing).flags & MF_NOSECTOR as ::core::ffi::c_int == 0 {
-        if !(*thing).snext.is_null() {
-            (*(*thing).snext).sprev = (*thing).sprev;
+        if !(*thing).snext.ptr(&g.p_tick).is_null() {
+            (*(*thing).snext.ptr(&g.p_tick)).sprev = MobjRef::of((*thing).sprev.ptr(&g.p_tick));
         }
-        if !(*thing).sprev.is_null() {
-            (*(*thing).sprev).snext = (*thing).snext;
+        if !(*thing).sprev.ptr(&g.p_tick).is_null() {
+            (*(*thing).sprev.ptr(&g.p_tick)).snext = MobjRef::of((*thing).snext.ptr(&g.p_tick));
         } else {
-            (*(*(*thing).subsector).sector).thinglist = (*thing).snext as *mut mobj_t;
+            (*(*(*thing).subsector).sector).thinglist = MobjRef::of((*thing).snext.ptr(&g.p_tick) as *mut mobj_t);
         }
     }
     if (*thing).flags & MF_NOBLOCKMAP as ::core::ffi::c_int == 0 {
-        if !(*thing).bnext.is_null() {
-            (*(*thing).bnext).bprev = (*thing).bprev;
+        if !(*thing).bnext.ptr(&g.p_tick).is_null() {
+            (*(*thing).bnext.ptr(&g.p_tick)).bprev = MobjRef::of((*thing).bprev.ptr(&g.p_tick));
         }
-        if !(*thing).bprev.is_null() {
-            (*(*thing).bprev).bnext = (*thing).bnext;
+        if !(*thing).bprev.ptr(&g.p_tick).is_null() {
+            (*(*thing).bprev.ptr(&g.p_tick)).bnext = MobjRef::of((*thing).bnext.ptr(&g.p_tick));
         } else {
             blockx = ((*thing).x - bmaporgx >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
             blocky = ((*thing).y - bmaporgy >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
@@ -236,8 +236,7 @@ pub unsafe extern "C" fn P_UnsetThingPosition(g: &mut GameState, mut thing: *mut
                 && blocky >= 0 as ::core::ffi::c_int
                 && blocky < bmapheight
             {
-                let ref mut fresh1 = *g.p_setup.blocklinks.offset((blocky * bmapwidth + blockx) as isize);
-                *fresh1 = (*thing).bnext as *mut mobj_t;
+                g.p_setup.blocklinks[(blocky * bmapwidth + blockx) as usize] = (*thing).bnext;
             }
         }
     }
@@ -253,12 +252,12 @@ pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, mut thing: *mut m
     (*thing).subsector = ss as *mut subsector_s;
     if (*thing).flags & MF_NOSECTOR as ::core::ffi::c_int == 0 {
         sec = (*ss).sector;
-        (*thing).sprev = ::core::ptr::null_mut::<mobj_s>();
-        (*thing).snext = (*sec).thinglist as *mut mobj_s;
-        if !(*sec).thinglist.is_null() {
-            (*(*sec).thinglist).sprev = thing as *mut mobj_s;
+        (*thing).sprev = MobjRef::of(::core::ptr::null_mut::<mobj_s>());
+        (*thing).snext = MobjRef::of((*sec).thinglist.ptr(&g.p_tick) as *mut mobj_s);
+        if !(*sec).thinglist.ptr(&g.p_tick).is_null() {
+            (*(*sec).thinglist.ptr(&g.p_tick)).sprev = MobjRef::of(thing as *mut mobj_s);
         }
-        (*sec).thinglist = thing;
+        (*sec).thinglist = MobjRef::of(thing);
     }
     if (*thing).flags & MF_NOBLOCKMAP as ::core::ffi::c_int == 0 {
         blockx = ((*thing).x - bmaporgx >> MAPBLOCKSHIFT) as ::core::ffi::c_int;
@@ -268,16 +267,17 @@ pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, mut thing: *mut m
             && blocky >= 0 as ::core::ffi::c_int
             && blocky < bmapheight
         {
-            link = g.p_setup.blocklinks.offset((blocky * bmapwidth + blockx) as isize) as *mut *mut mobj_t;
-            (*thing).bprev = ::core::ptr::null_mut::<mobj_s>();
-            (*thing).bnext = *link as *mut mobj_s;
-            if !(*link).is_null() {
-                (**link).bprev = thing as *mut mobj_s;
+            let idx = (blocky * bmapwidth + blockx) as usize;
+            let head = g.p_setup.blocklinks[idx].ptr(&g.p_tick);
+            (*thing).bprev = MobjRef::NONE;
+            (*thing).bnext = g.p_setup.blocklinks[idx];
+            if !head.is_null() {
+                (*head).bprev = MobjRef::of(thing as *mut mobj_s);
             }
-            *link = thing;
+            g.p_setup.blocklinks[idx] = MobjRef::of(thing);
         } else {
-            (*thing).bprev = ::core::ptr::null_mut::<mobj_s>();
-            (*thing).bnext = (*thing).bprev;
+            (*thing).bprev = MobjRef::of(::core::ptr::null_mut::<mobj_s>());
+            (*thing).bnext = MobjRef::of((*thing).bprev.ptr(&g.p_tick));
         }
     }
 }
@@ -326,12 +326,12 @@ pub unsafe extern "C" fn P_BlockThingsIterator(g: &mut GameState,
     {
         return true_0 as boolean;
     }
-    mobj = *g.p_setup.blocklinks.offset((y * bmapwidth + x) as isize);
+    mobj = g.p_setup.blocklinks[(y * bmapwidth + x) as usize].ptr(&g.p_tick);
     while !mobj.is_null() {
         if func.expect("non-null function pointer")(g, mobj) == 0 {
             return false_0 as boolean;
         }
-        mobj = (*mobj).bnext as *mut mobj_t;
+        mobj = (*mobj).bnext.ptr(&g.p_tick) as *mut mobj_t;
     }
     return true_0 as boolean;
 }

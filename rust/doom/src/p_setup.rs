@@ -70,19 +70,16 @@ pub unsafe extern "C" fn GetSectorAtNullAddress(g: &mut GameState) -> *mut secto
         special: 0,
         tag: 0,
         soundtraversed: 0,
-        soundtarget: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
+        soundtarget: MobjRef::NONE,
         blockbox: [0; 4],
         soundorg: degenmobj_t {
-            thinker: thinker_s {
-                _links: [0; 2],
-                function: actionf_t { acv: None },
-            },
+            thinker: thinker_s { _links: [0; 2], removed: 0, id: 0 },
             x: 0,
             y: 0,
             z: 0,
         },
         validcount: 0,
-        thinglist: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
+        thinglist: MobjRef::NONE,
         specialdata: ::core::ptr::null::<::core::ffi::c_void>() as *mut ::core::ffi::c_void,
         linecount: 0,
         lines: ::core::ptr::null::<*mut line_s>() as *mut *mut line_s,
@@ -217,7 +214,7 @@ pub unsafe extern "C" fn P_LoadSectors(g: &mut GameState, mut lump: ::core::ffi:
         (*ss).lightlevel = (*ms).lightlevel;
         (*ss).special = (*ms).special;
         (*ss).tag = (*ms).tag;
-        (*ss).thinglist = ::core::ptr::null_mut::<mobj_t>();
+        (*ss).thinglist = MobjRef::NONE;
         i += 1;
         ss = ss.offset(1);
         ms = ms.offset(1);
@@ -538,12 +535,14 @@ pub unsafe extern "C" fn P_LoadBlockMap(g: &mut GameState, mut lump: ::core::ffi
     count = (::core::mem::size_of::<*mut mobj_t>() as usize)
         .wrapping_mul(bmapwidth as usize)
         .wrapping_mul(bmapheight as usize) as ::core::ffi::c_int;
-    g.p_setup.blocklinks = Z_Malloc(g, 
+    // The links live in a Vec; a zeroed zone block of the C size keeps the zone layout unchanged.
+    let shadow = Z_Malloc(g, 
         count,
         PU_LEVEL as ::core::ffi::c_int,
         ::core::ptr::null_mut::<::core::ffi::c_void>(),
-    ) as *mut *mut mobj_t;
-    ::core::ptr::write_bytes((g.p_setup.blocklinks as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (count as size_t) as usize);
+    );
+    ::core::ptr::write_bytes(shadow as *mut u8, 0u8, count as usize);
+    g.p_setup.blocklinks = vec![MobjRef::NONE; (bmapwidth as usize) * (bmapheight as usize)];
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
@@ -782,7 +781,7 @@ pub unsafe extern "C" fn P_SetupLevel(g: &mut GameState,
         i = 0 as ::core::ffi::c_int;
         while i < MAXPLAYERS {
             if g.g_game.playeringame[i as usize] != 0 {
-                g.g_game.players[i as usize].mo = ::core::ptr::null_mut::<mobj_t>();
+                g.g_game.players[i as usize].mo = MobjRef::of(::core::ptr::null_mut::<mobj_t>());
                 G_DeathMatchSpawnPlayer(g, i);
             }
             i += 1;
@@ -817,7 +816,7 @@ pub struct PSetupState {
     pub totallines: ::core::ffi::c_int,
     pub blockmap: *mut ::core::ffi::c_short,
     pub blockmaplump: *mut ::core::ffi::c_short,
-    pub blocklinks: *mut *mut mobj_t,
+    pub blocklinks: Vec<MobjRef>,
     pub rejectmatrix: *mut byte,
     pub deathmatchstarts: [mapthing_t; 10],
     pub deathmatch_p: *mut mapthing_t,
@@ -842,7 +841,7 @@ impl PSetupState {
             totallines: 0,
             blockmap: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
             blockmaplump: ::core::ptr::null::<::core::ffi::c_short>() as *mut ::core::ffi::c_short,
-            blocklinks: ::core::ptr::null::<*mut mobj_t>() as *mut *mut mobj_t,
+            blocklinks: Vec::new(),
             rejectmatrix: ::core::ptr::null::<byte>() as *mut byte,
             deathmatchstarts: [mapthing_t {
     x: 0,

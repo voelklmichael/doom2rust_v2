@@ -3,9 +3,8 @@ use crate::src::i_system::{I_Error};
 use crate::src::m_random::{P_Random};
 use crate::src::p_floor::{T_MovePlane};
 use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestFloorSurrounding, P_FindNextHighestFloor, P_FindSectorFromLineTag};
-use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
+use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SetStasis};
 use crate::src::s_sound::{S_StartSound};
-use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn T_PlatRaise(g: &mut GameState, mut plat: *mut plat_t) {
@@ -124,19 +123,10 @@ pub unsafe extern "C" fn EV_DoPlat(g: &mut GameState,
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
-        plat = Z_Malloc(g, 
-            ::core::mem::size_of::<plat_t>() as ::core::ffi::c_int,
-            PU_LEVSPEC as ::core::ffi::c_int,
-            ::core::ptr::null_mut::<::core::ffi::c_void>(),
-        ) as *mut plat_t;
-        P_AddThinker(g, &raw mut (*plat).thinker);
+        plat = P_AddSpecial::<plat_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
         (*plat).type_0 = type_0;
         (*plat).sector = sec;
         (*(*plat).sector).specialdata = plat as *mut ::core::ffi::c_void;
-        (*plat).thinker.function.acp1 =
-            ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut plat_t) -> ()>, actionf_p1>(
-                Some(T_PlatRaise as unsafe extern "C" fn(&mut GameState, *mut plat_t) -> ()),
-            );
         (*plat).crush = false_0 as boolean;
         (*plat).tag = (*line).tag as ::core::ffi::c_int;
         match type_0 as ::core::ffi::c_uint {
@@ -233,12 +223,7 @@ pub unsafe extern "C" fn P_ActivateInStasis(g: &mut GameState, mut tag: ::core::
                 == in_stasis as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             (*g.p_plats.activeplats[i as usize]).status = (*g.p_plats.activeplats[i as usize]).oldstatus;
-            (*g.p_plats.activeplats[i as usize]).thinker.function.acp1 = ::core::mem::transmute::<
-                Option<unsafe extern "C" fn(&mut GameState, *mut plat_t) -> ()>,
-                actionf_p1,
-            >(Some(
-                T_PlatRaise as unsafe extern "C" fn(&mut GameState, *mut plat_t) -> (),
-            ));
+            P_SetStasis(g, g.p_plats.activeplats[i as usize] as *const ::core::ffi::c_void, false);
         }
         i += 1;
     }
@@ -255,8 +240,7 @@ pub unsafe extern "C" fn EV_StopPlat(g: &mut GameState, mut line: *mut line_t) {
         {
             (*g.p_plats.activeplats[j as usize]).oldstatus = (*g.p_plats.activeplats[j as usize]).status;
             (*g.p_plats.activeplats[j as usize]).status = in_stasis;
-            (*g.p_plats.activeplats[j as usize]).thinker.function.acv =
-                ::core::mem::transmute::<*mut ::core::ffi::c_void, actionf_v>(NULL);
+            P_SetStasis(g, g.p_plats.activeplats[j as usize] as *const ::core::ffi::c_void, true);
         }
         j += 1;
     }
@@ -281,9 +265,7 @@ pub unsafe extern "C" fn P_RemoveActivePlat(g: &mut GameState, mut plat: *mut pl
     while i < MAXPLATS {
         if plat == g.p_plats.activeplats[i as usize] {
             (*(*g.p_plats.activeplats[i as usize]).sector).specialdata = NULL;
-            P_RemoveThinker(
-                &raw mut (**(&raw mut g.p_plats.activeplats as *mut *mut plat_t).offset(i as isize)).thinker,
-            );
+            P_RemoveSpecial(g, plat as *const ::core::ffi::c_void);
             g.p_plats.activeplats[i as usize] = ::core::ptr::null_mut::<plat_t>();
             return;
         }

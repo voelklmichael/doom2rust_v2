@@ -8,7 +8,7 @@ use crate::src::p_lights::{T_Glow, T_LightFlash, T_StrobeFlash};
 use crate::src::p_maputl::{P_SetThingPosition};
 use crate::src::p_mobj::{P_MobjThinker, P_RemoveMobj};
 use crate::src::p_plats::{P_AddActivePlat, T_PlatRaise};
-use crate::src::p_tick::{P_AddThinker, P_InitThinkers};
+use crate::src::p_tick::{P_AddThinker, P_NewMobj, P_AddSpecial, P_InitThinkers, P_SetStasis, Sched, Thinker};
 use crate::src::z_zone::{Z_Free, Z_Malloc};
 use crate::src::game::{GameState};
 pub fn P_TempSaveGameFile(g: &mut GameState) -> String {
@@ -111,36 +111,35 @@ unsafe extern "C" fn saveg_write_mapthing_t(g: &mut GameState, mut str: *mut map
     saveg_write16(g, (*str).type_0);
     saveg_write16(g, (*str).options);
 }
-unsafe extern "C" fn saveg_read_actionf_t(g: &mut GameState, mut str: *mut actionf_t) {
-    (*str).acp1 = ::core::mem::transmute::<*mut ::core::ffi::c_void, actionf_p1>(saveg_readp(g));
-}
-unsafe extern "C" fn saveg_write_actionf_t(g: &mut GameState, mut str: *mut actionf_t) {
-    saveg_writep(g, ::core::mem::transmute::<actionf_p1, *mut ::core::ffi::c_void>((*str).acp1));
-}
-unsafe extern "C" fn saveg_read_thinker_t(g: &mut GameState, mut str: *mut thinker_t) {
+/// Header of an archived special: two (unused) link pointers and the think function word, which is
+/// non-zero for a running special and zero for one in stasis. Returns whether it is running.
+unsafe fn saveg_read_special_hdr(g: &mut GameState) -> bool {
     saveg_readp(g);
     saveg_readp(g);
-    saveg_read_actionf_t(g, &raw mut (*str).function);
+    !saveg_readp(g).is_null()
 }
-unsafe extern "C" fn saveg_write_thinker_t(g: &mut GameState, mut str: *mut thinker_t) {
-    // The list links no longer exist; the savegame format keeps two (garbage) pointer slots.
+unsafe fn saveg_write_special_hdr(g: &mut GameState, think: usize, running: bool) {
     saveg_writep(g, ::core::ptr::null_mut());
     saveg_writep(g, ::core::ptr::null_mut());
-    saveg_write_actionf_t(g, &raw mut (*str).function);
+    saveg_writep(g, if running { think as *mut ::core::ffi::c_void } else { ::core::ptr::null_mut() });
 }
 unsafe extern "C" fn saveg_read_mobj_t(g: &mut GameState, mut str: *mut mobj_t) {
     let mut pl: ::core::ffi::c_int = 0;
-    saveg_read_thinker_t(g, &raw mut (*str).thinker);
+    saveg_read_special_hdr(g);
     (*str).x = saveg_read32(g) as fixed_t;
     (*str).y = saveg_read32(g) as fixed_t;
     (*str).z = saveg_read32(g) as fixed_t;
-    (*str).snext = saveg_readp(g) as *mut mobj_s;
-    (*str).sprev = saveg_readp(g) as *mut mobj_s;
+    saveg_readp(g);
+    (*str).snext = MobjRef::NONE;
+    saveg_readp(g);
+    (*str).sprev = MobjRef::NONE;
     (*str).angle = saveg_read32(g) as angle_t;
     (*str).sprite = saveg_read32(g) as spritenum_t;
     (*str).frame = saveg_read32(g);
-    (*str).bnext = saveg_readp(g) as *mut mobj_s;
-    (*str).bprev = saveg_readp(g) as *mut mobj_s;
+    saveg_readp(g);
+    (*str).bnext = MobjRef::NONE;
+    saveg_readp(g);
+    (*str).bprev = MobjRef::NONE;
     (*str).subsector = saveg_readp(g) as *mut subsector_s;
     (*str).floorz = saveg_read32(g) as fixed_t;
     (*str).ceilingz = saveg_read32(g) as fixed_t;
@@ -160,7 +159,8 @@ unsafe extern "C" fn saveg_read_mobj_t(g: &mut GameState, mut str: *mut mobj_t) 
     (*str).health = saveg_read32(g);
     (*str).movedir = saveg_read32(g);
     (*str).movecount = saveg_read32(g);
-    (*str).target = saveg_readp(g) as *mut mobj_s;
+    saveg_readp(g);
+    (*str).target = MobjRef::NONE;
     (*str).reactiontime = saveg_read32(g);
     (*str).threshold = saveg_read32(g);
     pl = saveg_read32(g);
@@ -168,26 +168,27 @@ unsafe extern "C" fn saveg_read_mobj_t(g: &mut GameState, mut str: *mut mobj_t) 
         (*str).player = (&raw mut g.g_game.players as *mut player_t)
             .offset((pl - 1 as ::core::ffi::c_int) as isize)
             as *mut player_t as *mut player_s;
-        (*(*str).player).mo = str;
+        (*(*str).player).mo = MobjRef::of(str);
     } else {
         (*str).player = ::core::ptr::null_mut::<player_s>();
     }
     (*str).lastlook = saveg_read32(g);
     saveg_read_mapthing_t(g, &raw mut (*str).spawnpoint);
-    (*str).tracer = saveg_readp(g) as *mut mobj_s;
+    saveg_readp(g);
+    (*str).tracer = MobjRef::NONE;
 }
 unsafe extern "C" fn saveg_write_mobj_t(g: &mut GameState, mut str: *mut mobj_t) {
-    saveg_write_thinker_t(g, &raw mut (*str).thinker);
+    saveg_write_special_hdr(g, P_MobjThinker as usize, true);
     saveg_write32(g, (*str).x as ::core::ffi::c_int);
     saveg_write32(g, (*str).y as ::core::ffi::c_int);
     saveg_write32(g, (*str).z as ::core::ffi::c_int);
-    saveg_writep(g, (*str).snext as *mut ::core::ffi::c_void);
-    saveg_writep(g, (*str).sprev as *mut ::core::ffi::c_void);
+    saveg_writep(g, (*str).snext.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
+    saveg_writep(g, (*str).sprev.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
     saveg_write32(g, (*str).angle as ::core::ffi::c_int);
     saveg_write32(g, (*str).sprite as ::core::ffi::c_int);
     saveg_write32(g, (*str).frame);
-    saveg_writep(g, (*str).bnext as *mut ::core::ffi::c_void);
-    saveg_writep(g, (*str).bprev as *mut ::core::ffi::c_void);
+    saveg_writep(g, (*str).bnext.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
+    saveg_writep(g, (*str).bprev.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
     saveg_writep(g, (*str).subsector as *mut ::core::ffi::c_void);
     saveg_write32(g, (*str).floorz as ::core::ffi::c_int);
     saveg_write32(g, (*str).ceilingz as ::core::ffi::c_int);
@@ -208,7 +209,7 @@ unsafe extern "C" fn saveg_write_mobj_t(g: &mut GameState, mut str: *mut mobj_t)
     saveg_write32(g, (*str).health);
     saveg_write32(g, (*str).movedir);
     saveg_write32(g, (*str).movecount);
-    saveg_writep(g, (*str).target as *mut ::core::ffi::c_void);
+    saveg_writep(g, g.p_tick.mobj_ptr((*str).target) as *mut ::core::ffi::c_void);
     saveg_write32(g, (*str).reactiontime);
     saveg_write32(g, (*str).threshold);
     if !(*str).player.is_null() {
@@ -221,7 +222,7 @@ unsafe extern "C" fn saveg_write_mobj_t(g: &mut GameState, mut str: *mut mobj_t)
     }
     saveg_write32(g, (*str).lastlook);
     saveg_write_mapthing_t(g, &raw mut (*str).spawnpoint);
-    saveg_writep(g, (*str).tracer as *mut ::core::ffi::c_void);
+    saveg_writep(g, g.p_tick.mobj_ptr((*str).tracer) as *mut ::core::ffi::c_void);
 }
 unsafe extern "C" fn saveg_read_ticcmd_t(g: &mut GameState, mut str: *mut ticcmd_t) {
     (*str).forwardmove = saveg_read8(g) as ::core::ffi::c_schar;
@@ -264,7 +265,8 @@ unsafe extern "C" fn saveg_write_pspdef_t(g: &mut GameState, mut str: *mut pspde
 }
 unsafe extern "C" fn saveg_read_player_t(g: &mut GameState, mut str: *mut player_t) {
     let mut i: ::core::ffi::c_int = 0;
-    (*str).mo = saveg_readp(g) as *mut mobj_t;
+    saveg_readp(g);
+    (*str).mo = MobjRef::NONE;
     (*str).playerstate = saveg_read32(g) as playerstate_t;
     saveg_read_ticcmd_t(g, &raw mut (*str).cmd);
     (*str).viewz = saveg_read32(g) as fixed_t;
@@ -318,7 +320,8 @@ unsafe extern "C" fn saveg_read_player_t(g: &mut GameState, mut str: *mut player
     (*str).message = None;
     (*str).damagecount = saveg_read32(g);
     (*str).bonuscount = saveg_read32(g);
-    (*str).attacker = saveg_readp(g) as *mut mobj_t;
+    saveg_readp(g);
+    (*str).attacker = MobjRef::NONE;
     (*str).extralight = saveg_read32(g);
     (*str).fixedcolormap = saveg_read32(g);
     (*str).colormap = saveg_read32(g);
@@ -333,7 +336,7 @@ unsafe extern "C" fn saveg_read_player_t(g: &mut GameState, mut str: *mut player
 }
 unsafe extern "C" fn saveg_write_player_t(g: &mut GameState, mut str: *mut player_t) {
     let mut i: ::core::ffi::c_int = 0;
-    saveg_writep(g, (*str).mo as *mut ::core::ffi::c_void);
+    saveg_writep(g, (*str).mo.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
     saveg_write32(g, (*str).playerstate as ::core::ffi::c_int);
     saveg_write_ticcmd_t(g, &raw mut (*str).cmd);
     saveg_write32(g, (*str).viewz as ::core::ffi::c_int);
@@ -386,7 +389,7 @@ unsafe extern "C" fn saveg_write_player_t(g: &mut GameState, mut str: *mut playe
     saveg_writep(g, ::core::ptr::null_mut::<::core::ffi::c_void>());
     saveg_write32(g, (*str).damagecount);
     saveg_write32(g, (*str).bonuscount);
-    saveg_writep(g, (*str).attacker as *mut ::core::ffi::c_void);
+    saveg_writep(g, (*str).attacker.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
     saveg_write32(g, (*str).extralight);
     saveg_write32(g, (*str).fixedcolormap);
     saveg_write32(g, (*str).colormap);
@@ -401,7 +404,6 @@ unsafe extern "C" fn saveg_write_player_t(g: &mut GameState, mut str: *mut playe
 }
 unsafe extern "C" fn saveg_read_ceiling_t(g: &mut GameState, mut str: *mut ceiling_t) {
     let mut sector: ::core::ffi::c_int = 0;
-    saveg_read_thinker_t(g, &raw mut (*str).thinker);
     (*str).type_0 = saveg_read32(g) as ceiling_e;
     sector = saveg_read32(g);
     (*str).sector = g.p_setup.sectors.offset(sector as isize) as *mut sector_t;
@@ -414,7 +416,6 @@ unsafe extern "C" fn saveg_read_ceiling_t(g: &mut GameState, mut str: *mut ceili
     (*str).olddirection = saveg_read32(g);
 }
 unsafe extern "C" fn saveg_write_ceiling_t(g: &mut GameState, mut str: *mut ceiling_t) {
-    saveg_write_thinker_t(g, &raw mut (*str).thinker);
     saveg_write32(g, (*str).type_0 as ::core::ffi::c_int);
     saveg_write32(g.alias(), (*str).sector.offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
     saveg_write32(g, (*str).bottomheight as ::core::ffi::c_int);
@@ -427,7 +428,6 @@ unsafe extern "C" fn saveg_write_ceiling_t(g: &mut GameState, mut str: *mut ceil
 }
 unsafe extern "C" fn saveg_read_vldoor_t(g: &mut GameState, mut str: *mut vldoor_t) {
     let mut sector: ::core::ffi::c_int = 0;
-    saveg_read_thinker_t(g, &raw mut (*str).thinker);
     (*str).type_0 = saveg_read32(g) as vldoor_e;
     sector = saveg_read32(g);
     (*str).sector = g.p_setup.sectors.offset(sector as isize) as *mut sector_t;
@@ -438,7 +438,6 @@ unsafe extern "C" fn saveg_read_vldoor_t(g: &mut GameState, mut str: *mut vldoor
     (*str).topcountdown = saveg_read32(g);
 }
 unsafe extern "C" fn saveg_write_vldoor_t(g: &mut GameState, mut str: *mut vldoor_t) {
-    saveg_write_thinker_t(g, &raw mut (*str).thinker);
     saveg_write32(g, (*str).type_0 as ::core::ffi::c_int);
     saveg_write32(g.alias(), (*str).sector.offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
     saveg_write32(g, (*str).topheight as ::core::ffi::c_int);
@@ -449,7 +448,6 @@ unsafe extern "C" fn saveg_write_vldoor_t(g: &mut GameState, mut str: *mut vldoo
 }
 unsafe extern "C" fn saveg_read_floormove_t(g: &mut GameState, mut str: *mut floormove_t) {
     let mut sector: ::core::ffi::c_int = 0;
-    saveg_read_thinker_t(g, &raw mut (*str).thinker);
     (*str).type_0 = saveg_read32(g) as floor_e;
     (*str).crush = saveg_read32(g) as boolean;
     sector = saveg_read32(g);
@@ -461,7 +459,6 @@ unsafe extern "C" fn saveg_read_floormove_t(g: &mut GameState, mut str: *mut flo
     (*str).speed = saveg_read32(g) as fixed_t;
 }
 unsafe extern "C" fn saveg_write_floormove_t(g: &mut GameState, mut str: *mut floormove_t) {
-    saveg_write_thinker_t(g, &raw mut (*str).thinker);
     saveg_write32(g, (*str).type_0 as ::core::ffi::c_int);
     saveg_write32(g, (*str).crush as ::core::ffi::c_int);
     saveg_write32(g.alias(), (*str).sector.offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
@@ -473,7 +470,6 @@ unsafe extern "C" fn saveg_write_floormove_t(g: &mut GameState, mut str: *mut fl
 }
 unsafe extern "C" fn saveg_read_plat_t(g: &mut GameState, mut str: *mut plat_t) {
     let mut sector: ::core::ffi::c_int = 0;
-    saveg_read_thinker_t(g, &raw mut (*str).thinker);
     sector = saveg_read32(g);
     (*str).sector = g.p_setup.sectors.offset(sector as isize) as *mut sector_t;
     (*str).speed = saveg_read32(g) as fixed_t;
@@ -488,7 +484,6 @@ unsafe extern "C" fn saveg_read_plat_t(g: &mut GameState, mut str: *mut plat_t) 
     (*str).type_0 = saveg_read32(g) as plattype_e;
 }
 unsafe extern "C" fn saveg_write_plat_t(g: &mut GameState, mut str: *mut plat_t) {
-    saveg_write_thinker_t(g, &raw mut (*str).thinker);
     saveg_write32(g.alias(), (*str).sector.offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
     saveg_write32(g, (*str).speed as ::core::ffi::c_int);
     saveg_write32(g, (*str).low as ::core::ffi::c_int);
@@ -503,7 +498,6 @@ unsafe extern "C" fn saveg_write_plat_t(g: &mut GameState, mut str: *mut plat_t)
 }
 unsafe extern "C" fn saveg_read_lightflash_t(g: &mut GameState, mut str: *mut lightflash_t) {
     let mut sector: ::core::ffi::c_int = 0;
-    saveg_read_thinker_t(g, &raw mut (*str).thinker);
     sector = saveg_read32(g);
     (*str).sector = g.p_setup.sectors.offset(sector as isize) as *mut sector_t;
     (*str).count = saveg_read32(g);
@@ -513,7 +507,6 @@ unsafe extern "C" fn saveg_read_lightflash_t(g: &mut GameState, mut str: *mut li
     (*str).mintime = saveg_read32(g);
 }
 unsafe extern "C" fn saveg_write_lightflash_t(g: &mut GameState, mut str: *mut lightflash_t) {
-    saveg_write_thinker_t(g, &raw mut (*str).thinker);
     saveg_write32(g.alias(), (*str).sector.offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
     saveg_write32(g, (*str).count);
     saveg_write32(g, (*str).maxlight);
@@ -523,7 +516,6 @@ unsafe extern "C" fn saveg_write_lightflash_t(g: &mut GameState, mut str: *mut l
 }
 unsafe extern "C" fn saveg_read_strobe_t(g: &mut GameState, mut str: *mut strobe_t) {
     let mut sector: ::core::ffi::c_int = 0;
-    saveg_read_thinker_t(g, &raw mut (*str).thinker);
     sector = saveg_read32(g);
     (*str).sector = g.p_setup.sectors.offset(sector as isize) as *mut sector_t;
     (*str).count = saveg_read32(g);
@@ -533,7 +525,6 @@ unsafe extern "C" fn saveg_read_strobe_t(g: &mut GameState, mut str: *mut strobe
     (*str).brighttime = saveg_read32(g);
 }
 unsafe extern "C" fn saveg_write_strobe_t(g: &mut GameState, mut str: *mut strobe_t) {
-    saveg_write_thinker_t(g, &raw mut (*str).thinker);
     saveg_write32(g.alias(), (*str).sector.offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
     saveg_write32(g, (*str).count);
     saveg_write32(g, (*str).minlight);
@@ -543,7 +534,6 @@ unsafe extern "C" fn saveg_write_strobe_t(g: &mut GameState, mut str: *mut strob
 }
 unsafe extern "C" fn saveg_read_glow_t(g: &mut GameState, mut str: *mut glow_t) {
     let mut sector: ::core::ffi::c_int = 0;
-    saveg_read_thinker_t(g, &raw mut (*str).thinker);
     sector = saveg_read32(g);
     (*str).sector = g.p_setup.sectors.offset(sector as isize) as *mut sector_t;
     (*str).minlight = saveg_read32(g);
@@ -551,7 +541,6 @@ unsafe extern "C" fn saveg_read_glow_t(g: &mut GameState, mut str: *mut glow_t) 
     (*str).direction = saveg_read32(g);
 }
 unsafe extern "C" fn saveg_write_glow_t(g: &mut GameState, mut str: *mut glow_t) {
-    saveg_write_thinker_t(g, &raw mut (*str).thinker);
     saveg_write32(g.alias(), (*str).sector.offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int);
     saveg_write32(g, (*str).minlight);
     saveg_write32(g, (*str).maxlight);
@@ -666,9 +655,9 @@ pub unsafe extern "C" fn P_UnArchivePlayers(g: &mut GameState) {
             saveg_read_player_t(g.alias(), 
                 (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t
             );
-            g.g_game.players[i as usize].mo = ::core::ptr::null_mut::<mobj_t>();
+            g.g_game.players[i as usize].mo = MobjRef::NONE;
             g.g_game.players[i as usize].message = None;
-            g.g_game.players[i as usize].attacker = ::core::ptr::null_mut::<mobj_t>();
+            g.g_game.players[i as usize].attacker = MobjRef::NONE;
         }
         i += 1;
     }
@@ -736,7 +725,7 @@ pub unsafe extern "C" fn P_UnArchiveWorld(g: &mut GameState) {
         (*sec).special = saveg_read16(g);
         (*sec).tag = saveg_read16(g);
         (*sec).specialdata = ::core::ptr::null_mut::<::core::ffi::c_void>();
-        (*sec).soundtarget = ::core::ptr::null_mut::<mobj_t>();
+        (*sec).soundtarget = MobjRef::NONE;
         i += 1;
         sec = sec.offset(1);
     }
@@ -771,15 +760,11 @@ pub unsafe extern "C" fn P_ArchiveThinkers(g: &mut GameState) {
     let mut th: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
     let mut ti_th: usize = 0;
     while ti_th < g.p_tick.thinkers.len() {
-        th = g.p_tick.thinkers[ti_th];
+        th = g.p_tick.thinker_ptr(ti_th);
         ti_th += 1;
         if th.is_null() {
             continue;
         }
-        if (*th).function.acp1
-            == ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
-                Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
-            )
         {
             saveg_write8(g, tc_mobj as ::core::ffi::c_int as byte);
             saveg_write_pad(g);
@@ -791,23 +776,27 @@ pub unsafe extern "C" fn P_ArchiveThinkers(g: &mut GameState) {
 #[no_mangle]
 pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
     let mut tclass: byte = 0;
-    let mut currentthinker: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
     let mut mobj: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     let mut ti: usize = 0;
     while ti < g.p_tick.thinkers.len() {
-        currentthinker = g.p_tick.thinkers[ti];
+        let slot = &mut g.p_tick.thinkers[ti];
         ti += 1;
-        if currentthinker.is_null() {
-            continue;
-        }
-        if (*currentthinker).function.acp1
-            == ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
-                Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
-            )
-        {
-            P_RemoveMobj(g, currentthinker as *mut mobj_t);
-        } else {
-            Z_Free(g, currentthinker as *mut ::core::ffi::c_void);
+        match slot.kind {
+            Thinker::None => {}
+            Thinker::Mobj(id) => {
+                let m: *mut mobj_t = &mut *g.p_tick.mobjs[id.0 as usize].mobj;
+                if (*m).thinker.removed != 0 {
+                    let zone = ::core::mem::replace(&mut g.p_tick.mobjs[id.0 as usize].zone, ::core::ptr::null_mut());
+                    Z_Free(g, zone);
+                } else {
+                    P_RemoveMobj(g, m)
+                }
+            }
+            _ => {
+                // Specials are dropped by P_InitThinkers; free their zone blocks like C did.
+                let zone = slot.zone;
+                Z_Free(g, zone);
+            }
         }
     }
     P_InitThinkers(g);
@@ -817,26 +806,16 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
             0 => return,
             1 => {
                 saveg_read_pad(g);
-                mobj = Z_Malloc(g, 
-                    ::core::mem::size_of::<mobj_t>() as ::core::ffi::c_int,
-                    PU_LEVEL as ::core::ffi::c_int,
-                    NULL,
-                ) as *mut mobj_t;
+                mobj = P_NewMobj(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_mobj_t(g, mobj);
-                (*mobj).target = ::core::ptr::null_mut::<mobj_s>();
-                (*mobj).tracer = ::core::ptr::null_mut::<mobj_s>();
+                (*mobj).target = MobjRef::NONE;
+                (*mobj).tracer = MobjRef::NONE;
                 P_SetThingPosition(g, mobj);
                 (*mobj).info = (&raw mut g.info.mobjinfo as *mut mobjinfo_t)
                     .offset((*mobj).type_0 as isize)
                     as *mut mobjinfo_t;
                 (*mobj).floorz = (*(*(*mobj).subsector).sector).floorheight;
                 (*mobj).ceilingz = (*(*(*mobj).subsector).sector).ceilingheight;
-                (*mobj).thinker.function.acp1 = ::core::mem::transmute::<
-                    Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>,
-                    actionf_p1,
-                >(Some(
-                    P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> (),
-                ));
                 P_AddThinker(g, &raw mut (*mobj).thinker);
             }
             _ => {
@@ -847,93 +826,68 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_ArchiveSpecials(g: &mut GameState) {
-    let mut th: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
-    let mut i: ::core::ffi::c_int = 0;
-    let mut ti_th: usize = 0;
-    while ti_th < g.p_tick.thinkers.len() {
-        th = g.p_tick.thinkers[ti_th];
-        ti_th += 1;
-        if th.is_null() {
+    let mut ti: usize = 0;
+    while ti < g.p_tick.thinkers.len() {
+        let slot = &mut g.p_tick.thinkers[ti];
+        ti += 1;
+        let running = slot.sched == Sched::Active;
+        // Removed specials are skipped. A paused ceiling is written (it is in `activeceilings`);
+        // a paused plat is not (vanilla quirk, kept).
+        if slot.sched == Sched::Removed {
             continue;
         }
-        if (*th).function.acv.is_none() {
-            i = 0 as ::core::ffi::c_int;
-            while i < MAXCEILINGS {
-                if g.p_ceilng.activeceilings[i as usize] == th as *mut ceiling_t {
-                    break;
-                }
-                i += 1;
-            }
-            if i < MAXCEILINGS {
+        match &mut slot.kind {
+            Thinker::Ceiling(c) => {
+                let p: *mut ceiling_t = &mut **c;
                 saveg_write8(g, tc_ceiling as ::core::ffi::c_int as byte);
                 saveg_write_pad(g);
-                saveg_write_ceiling_t(g, th as *mut ceiling_t);
+                saveg_write_special_hdr(g, T_MoveCeiling as usize, running);
+                saveg_write_ceiling_t(g, p);
             }
-        } else if (*th).function.acp1
-            == ::core::mem::transmute::<
-                Option<unsafe extern "C" fn(&mut GameState, *mut ceiling_t) -> ()>,
-                actionf_p1,
-            >(Some(
-                T_MoveCeiling as unsafe extern "C" fn(&mut GameState, *mut ceiling_t) -> (),
-            ))
-        {
-            saveg_write8(g, tc_ceiling as ::core::ffi::c_int as byte);
-            saveg_write_pad(g);
-            saveg_write_ceiling_t(g, th as *mut ceiling_t);
-        } else if (*th).function.acp1
-            == ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()>, actionf_p1>(
-                Some(T_VerticalDoor as unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()),
-            )
-        {
-            saveg_write8(g, tc_door as ::core::ffi::c_int as byte);
-            saveg_write_pad(g);
-            saveg_write_vldoor_t(g, th as *mut vldoor_t);
-        } else if (*th).function.acp1
-            == ::core::mem::transmute::<
-                Option<unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> ()>,
-                actionf_p1,
-            >(Some(
-                T_MoveFloor as unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> (),
-            ))
-        {
-            saveg_write8(g, tc_floor as ::core::ffi::c_int as byte);
-            saveg_write_pad(g);
-            saveg_write_floormove_t(g, th as *mut floormove_t);
-        } else if (*th).function.acp1
-            == ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut plat_t) -> ()>, actionf_p1>(
-                Some(T_PlatRaise as unsafe extern "C" fn(&mut GameState, *mut plat_t) -> ()),
-            )
-        {
-            saveg_write8(g, tc_plat as ::core::ffi::c_int as byte);
-            saveg_write_pad(g);
-            saveg_write_plat_t(g, th as *mut plat_t);
-        } else if (*th).function.acp1
-            == ::core::mem::transmute::<
-                Option<unsafe extern "C" fn(&mut GameState, *mut lightflash_t) -> ()>,
-                actionf_p1,
-            >(Some(
-                T_LightFlash as unsafe extern "C" fn(&mut GameState, *mut lightflash_t) -> (),
-            ))
-        {
-            saveg_write8(g, tc_flash as ::core::ffi::c_int as byte);
-            saveg_write_pad(g);
-            saveg_write_lightflash_t(g, th as *mut lightflash_t);
-        } else if (*th).function.acp1
-            == ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut strobe_t) -> ()>, actionf_p1>(
-                Some(T_StrobeFlash as unsafe extern "C" fn(&mut GameState, *mut strobe_t) -> ()),
-            )
-        {
-            saveg_write8(g, tc_strobe as ::core::ffi::c_int as byte);
-            saveg_write_pad(g);
-            saveg_write_strobe_t(g, th as *mut strobe_t);
-        } else if (*th).function.acp1
-            == ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut glow_t) -> ()>, actionf_p1>(
-                Some(T_Glow as unsafe extern "C" fn(&mut GameState, *mut glow_t) -> ()),
-            )
-        {
-            saveg_write8(g, tc_glow as ::core::ffi::c_int as byte);
-            saveg_write_pad(g);
-            saveg_write_glow_t(g, th as *mut glow_t);
+            Thinker::Door(d) if running => {
+                let p: *mut vldoor_t = &mut **d;
+                saveg_write8(g, tc_door as ::core::ffi::c_int as byte);
+                saveg_write_pad(g);
+                saveg_write_special_hdr(g, T_VerticalDoor as usize, true);
+                saveg_write_vldoor_t(g, p);
+            }
+            Thinker::Floor(f) if running => {
+                let p: *mut floormove_t = &mut **f;
+                saveg_write8(g, tc_floor as ::core::ffi::c_int as byte);
+                saveg_write_pad(g);
+                saveg_write_special_hdr(g, T_MoveFloor as usize, true);
+                saveg_write_floormove_t(g, p);
+            }
+            Thinker::Plat(pl) if running => {
+                let p: *mut plat_t = &mut **pl;
+                saveg_write8(g, tc_plat as ::core::ffi::c_int as byte);
+                saveg_write_pad(g);
+                saveg_write_special_hdr(g, T_PlatRaise as usize, true);
+                saveg_write_plat_t(g, p);
+            }
+            Thinker::LightFlash(l) if running => {
+                let p: *mut lightflash_t = &mut **l;
+                saveg_write8(g, tc_flash as ::core::ffi::c_int as byte);
+                saveg_write_pad(g);
+                saveg_write_special_hdr(g, T_LightFlash as usize, true);
+                saveg_write_lightflash_t(g, p);
+            }
+            Thinker::Strobe(l) if running => {
+                let p: *mut strobe_t = &mut **l;
+                saveg_write8(g, tc_strobe as ::core::ffi::c_int as byte);
+                saveg_write_pad(g);
+                saveg_write_special_hdr(g, T_StrobeFlash as usize, true);
+                saveg_write_strobe_t(g, p);
+            }
+            Thinker::Glow(l) if running => {
+                let p: *mut glow_t = &mut **l;
+                saveg_write8(g, tc_glow as ::core::ffi::c_int as byte);
+                saveg_write_pad(g);
+                saveg_write_special_hdr(g, T_Glow as usize, true);
+                saveg_write_glow_t(g, p);
+            }
+            // Mobjs are archived separately; fire flickers are not archived (vanilla).
+            _ => {}
         }
     }
     saveg_write8(g, tc_endspecials as ::core::ffi::c_int as byte);
@@ -954,124 +908,57 @@ pub unsafe extern "C" fn P_UnArchiveSpecials(g: &mut GameState) {
             7 => return,
             0 => {
                 saveg_read_pad(g);
-                ceiling = Z_Malloc(g, 
-                    ::core::mem::size_of::<ceiling_t>() as ::core::ffi::c_int,
-                    PU_LEVEL as ::core::ffi::c_int,
-                    NULL,
-                ) as *mut ceiling_t;
+                let running = saveg_read_special_hdr(g);
+                ceiling = P_AddSpecial::<ceiling_t>(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_ceiling_t(g, ceiling);
                 (*(*ceiling).sector).specialdata = ceiling as *mut ::core::ffi::c_void;
-                if (*ceiling).thinker.function.acp1.is_some() {
-                    (*ceiling).thinker.function.acp1 = ::core::mem::transmute::<
-                        Option<unsafe extern "C" fn(&mut GameState, *mut ceiling_t) -> ()>,
-                        actionf_p1,
-                    >(Some(
-                        T_MoveCeiling as unsafe extern "C" fn(&mut GameState, *mut ceiling_t) -> (),
-                    ));
+                if !running {
+                    P_SetStasis(g, ceiling as *const ::core::ffi::c_void, true);
                 }
-                P_AddThinker(g, &raw mut (*ceiling).thinker);
                 P_AddActiveCeiling(g, ceiling);
             }
             1 => {
                 saveg_read_pad(g);
-                door = Z_Malloc(g, 
-                    ::core::mem::size_of::<vldoor_t>() as ::core::ffi::c_int,
-                    PU_LEVEL as ::core::ffi::c_int,
-                    NULL,
-                ) as *mut vldoor_t;
+                let _running = saveg_read_special_hdr(g);
+                door = P_AddSpecial::<vldoor_t>(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_vldoor_t(g, door);
                 (*(*door).sector).specialdata = door as *mut ::core::ffi::c_void;
-                (*door).thinker.function.acp1 = ::core::mem::transmute::<
-                    Option<unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> ()>,
-                    actionf_p1,
-                >(Some(
-                    T_VerticalDoor as unsafe extern "C" fn(&mut GameState, *mut vldoor_t) -> (),
-                ));
-                P_AddThinker(g, &raw mut (*door).thinker);
             }
             2 => {
                 saveg_read_pad(g);
-                floor = Z_Malloc(g, 
-                    ::core::mem::size_of::<floormove_t>() as ::core::ffi::c_int,
-                    PU_LEVEL as ::core::ffi::c_int,
-                    NULL,
-                ) as *mut floormove_t;
+                let _running = saveg_read_special_hdr(g);
+                floor = P_AddSpecial::<floormove_t>(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_floormove_t(g, floor);
                 (*(*floor).sector).specialdata = floor as *mut ::core::ffi::c_void;
-                (*floor).thinker.function.acp1 = ::core::mem::transmute::<
-                    Option<unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> ()>,
-                    actionf_p1,
-                >(Some(
-                    T_MoveFloor as unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> (),
-                ));
-                P_AddThinker(g, &raw mut (*floor).thinker);
             }
             3 => {
                 saveg_read_pad(g);
-                plat = Z_Malloc(g, 
-                    ::core::mem::size_of::<plat_t>() as ::core::ffi::c_int,
-                    PU_LEVEL as ::core::ffi::c_int,
-                    NULL,
-                ) as *mut plat_t;
+                let running = saveg_read_special_hdr(g);
+                plat = P_AddSpecial::<plat_t>(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_plat_t(g, plat);
                 (*(*plat).sector).specialdata = plat as *mut ::core::ffi::c_void;
-                if (*plat).thinker.function.acp1.is_some() {
-                    (*plat).thinker.function.acp1 = ::core::mem::transmute::<
-                        Option<unsafe extern "C" fn(&mut GameState, *mut plat_t) -> ()>,
-                        actionf_p1,
-                    >(Some(
-                        T_PlatRaise as unsafe extern "C" fn(&mut GameState, *mut plat_t) -> (),
-                    ));
+                if !running {
+                    P_SetStasis(g, plat as *const ::core::ffi::c_void, true);
                 }
-                P_AddThinker(g, &raw mut (*plat).thinker);
                 P_AddActivePlat(g, plat);
             }
             4 => {
                 saveg_read_pad(g);
-                flash = Z_Malloc(g, 
-                    ::core::mem::size_of::<lightflash_t>() as ::core::ffi::c_int,
-                    PU_LEVEL as ::core::ffi::c_int,
-                    NULL,
-                ) as *mut lightflash_t;
+                let _running = saveg_read_special_hdr(g);
+                flash = P_AddSpecial::<lightflash_t>(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_lightflash_t(g, flash);
-                (*flash).thinker.function.acp1 = ::core::mem::transmute::<
-                    Option<unsafe extern "C" fn(&mut GameState, *mut lightflash_t) -> ()>,
-                    actionf_p1,
-                >(Some(
-                    T_LightFlash as unsafe extern "C" fn(&mut GameState, *mut lightflash_t) -> (),
-                ));
-                P_AddThinker(g, &raw mut (*flash).thinker);
             }
             5 => {
                 saveg_read_pad(g);
-                strobe = Z_Malloc(g, 
-                    ::core::mem::size_of::<strobe_t>() as ::core::ffi::c_int,
-                    PU_LEVEL as ::core::ffi::c_int,
-                    NULL,
-                ) as *mut strobe_t;
+                let _running = saveg_read_special_hdr(g);
+                strobe = P_AddSpecial::<strobe_t>(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_strobe_t(g, strobe);
-                (*strobe).thinker.function.acp1 = ::core::mem::transmute::<
-                    Option<unsafe extern "C" fn(&mut GameState, *mut strobe_t) -> ()>,
-                    actionf_p1,
-                >(Some(
-                    T_StrobeFlash as unsafe extern "C" fn(&mut GameState, *mut strobe_t) -> (),
-                ));
-                P_AddThinker(g, &raw mut (*strobe).thinker);
             }
             6 => {
                 saveg_read_pad(g);
-                glow = Z_Malloc(g, 
-                    ::core::mem::size_of::<glow_t>() as ::core::ffi::c_int,
-                    PU_LEVEL as ::core::ffi::c_int,
-                    NULL,
-                ) as *mut glow_t;
+                let _running = saveg_read_special_hdr(g);
+                glow = P_AddSpecial::<glow_t>(g, PU_LEVEL as ::core::ffi::c_int);
                 saveg_read_glow_t(g, glow);
-                (*glow).thinker.function.acp1 =
-                    ::core::mem::transmute::<
-                        Option<unsafe extern "C" fn(&mut GameState, *mut glow_t) -> ()>,
-                        actionf_p1,
-                    >(Some(T_Glow as unsafe extern "C" fn(&mut GameState, *mut glow_t) -> ()));
-                P_AddThinker(g, &raw mut (*glow).thinker);
             }
             _ => {
                 I_Error(g, &::std::format!("P_UnarchiveSpecials:Unknown tclass {} in savegame", tclass as ::core::ffi::c_int));

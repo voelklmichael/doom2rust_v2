@@ -29,11 +29,8 @@ pub unsafe extern "C" fn P_SetPsprite(g: &mut GameState,
                 (*psp).sx = ((*state).misc1 << FRACBITS) as fixed_t;
                 (*psp).sy = ((*state).misc2 << FRACBITS) as fixed_t;
             }
-            if (*state).action.acp2.is_some() {
-                (*state).action.acp2.expect("non-null function pointer")(g, 
-                    player as *mut ::core::ffi::c_void,
-                    psp as *mut ::core::ffi::c_void,
-                );
+            if (*state).action != crate::src::action::Action::None {
+                (*state).action.call_weapon(g, player, psp);
                 if (*psp).state.is_null() {
                     break;
                 }
@@ -69,7 +66,7 @@ pub unsafe extern "C" fn P_BringUpWeapon(g: &mut GameState, mut player: *mut pla
         == wp_chainsaw as ::core::ffi::c_int as ::core::ffi::c_uint
     {
         S_StartSound(g, 
-            (*player).mo as *mut ::core::ffi::c_void,
+            (*player).mo.ptr(&g.p_tick) as *mut ::core::ffi::c_void,
             sfx_sawup as ::core::ffi::c_int,
         );
     }
@@ -157,10 +154,10 @@ pub unsafe extern "C" fn P_FireWeapon(g: &mut GameState, mut player: *mut player
     if P_CheckAmmo(g, player) == 0 {
         return;
     }
-    P_SetMobjState(g, (*player).mo, S_PLAY_ATK1);
+    P_SetMobjState(g, (*player).mo.ptr(&g.p_tick), S_PLAY_ATK1);
     newstate = g.d_items.weaponinfo[(*player).readyweapon as usize].atkstate as statenum_t;
     P_SetPsprite(g, player, ps_weapon as ::core::ffi::c_int, newstate);
-    P_NoiseAlert(g, (*player).mo, (*player).mo);
+    P_NoiseAlert(g, (*player).mo.ptr(&g.p_tick), (*player).mo.ptr(&g.p_tick));
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_DropWeapon(g: &mut GameState, mut player: *mut player_t) {
@@ -174,14 +171,14 @@ pub unsafe extern "C" fn P_DropWeapon(g: &mut GameState, mut player: *mut player
 pub unsafe extern "C" fn A_WeaponReady(g: &mut GameState, mut player: *mut player_t, mut psp: *mut pspdef_t) {
     let mut newstate: statenum_t = S_NULL;
     let mut angle: ::core::ffi::c_int = 0;
-    if (*(*player).mo).state
+    if (*(*player).mo.ptr(&g.p_tick)).state
         == (&raw mut g.info.states as *mut state_t).offset(S_PLAY_ATK1 as ::core::ffi::c_int as isize)
             as *mut state_t
-        || (*(*player).mo).state
+        || (*(*player).mo.ptr(&g.p_tick)).state
             == (&raw mut g.info.states as *mut state_t).offset(S_PLAY_ATK2 as ::core::ffi::c_int as isize)
                 as *mut state_t
     {
-        P_SetMobjState(g, (*player).mo, S_PLAY);
+        P_SetMobjState(g, (*player).mo.ptr(&g.p_tick), S_PLAY);
     }
     if (*player).readyweapon as ::core::ffi::c_uint
         == wp_chainsaw as ::core::ffi::c_int as ::core::ffi::c_uint
@@ -190,7 +187,7 @@ pub unsafe extern "C" fn A_WeaponReady(g: &mut GameState, mut player: *mut playe
                 as *mut state_t
     {
         S_StartSound(g, 
-            (*player).mo as *mut ::core::ffi::c_void,
+            (*player).mo.ptr(&g.p_tick) as *mut ::core::ffi::c_void,
             sfx_sawidl as ::core::ffi::c_int,
         );
     }
@@ -271,7 +268,7 @@ pub unsafe extern "C" fn A_Raise(g: &mut GameState, mut player: *mut player_t, m
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_GunFlash(g: &mut GameState, mut player: *mut player_t, mut psp: *mut pspdef_t) {
-    P_SetMobjState(g, (*player).mo, S_PLAY_ATK2);
+    P_SetMobjState(g, (*player).mo.ptr(&g.p_tick), S_PLAY_ATK2);
     P_SetPsprite(g.alias(), 
         player,
         ps_flash as ::core::ffi::c_int,
@@ -288,20 +285,20 @@ pub unsafe extern "C" fn A_Punch(g: &mut GameState, mut player: *mut player_t, m
     if (*player).powers[pw_strength as ::core::ffi::c_int as usize] != 0 {
         damage *= 10 as ::core::ffi::c_int;
     }
-    angle = (*(*player).mo).angle;
+    angle = (*(*player).mo.ptr(&g.p_tick)).angle;
     angle = angle.wrapping_add((P_Random(g) - P_Random(g) << 18 as ::core::ffi::c_int) as angle_t);
-    slope = P_AimLineAttack(g, (*player).mo, angle, MELEERANGE) as ::core::ffi::c_int;
-    P_LineAttack(g, (*player).mo, angle, MELEERANGE, slope as fixed_t, damage);
-    if !g.p_map.linetarget.is_null() {
+    slope = P_AimLineAttack(g, (*player).mo.ptr(&g.p_tick), angle, MELEERANGE) as ::core::ffi::c_int;
+    P_LineAttack(g, (*player).mo.ptr(&g.p_tick), angle, MELEERANGE, slope as fixed_t, damage);
+    if !g.p_map.linetarget.ptr(&g.p_tick).is_null() {
         S_StartSound(g, 
-            (*player).mo as *mut ::core::ffi::c_void,
+            (*player).mo.ptr(&g.p_tick) as *mut ::core::ffi::c_void,
             sfx_punch as ::core::ffi::c_int,
         );
-        (*(*player).mo).angle = R_PointToAngle2(g.alias(), 
-            (*(*player).mo).x,
-            (*(*player).mo).y,
-            (*g.p_map.linetarget).x,
-            (*g.p_map.linetarget).y,
+        (*(*player).mo.ptr(&g.p_tick)).angle = R_PointToAngle2(g.alias(), 
+            (*(*player).mo.ptr(&g.p_tick)).x,
+            (*(*player).mo.ptr(&g.p_tick)).y,
+            (*g.p_map.linetarget.ptr(&g.p_tick)).x,
+            (*g.p_map.linetarget.ptr(&g.p_tick)).y,
         );
     }
 }
@@ -312,54 +309,54 @@ pub unsafe extern "C" fn A_Saw(g: &mut GameState, mut player: *mut player_t, mut
     let mut slope: ::core::ffi::c_int = 0;
     damage =
         2 as ::core::ffi::c_int * (P_Random(g) % 10 as ::core::ffi::c_int + 1 as ::core::ffi::c_int);
-    angle = (*(*player).mo).angle;
+    angle = (*(*player).mo.ptr(&g.p_tick)).angle;
     angle = angle.wrapping_add((P_Random(g) - P_Random(g) << 18 as ::core::ffi::c_int) as angle_t);
-    slope = P_AimLineAttack(g, (*player).mo, angle, MELEERANGE + 1 as fixed_t) as ::core::ffi::c_int;
+    slope = P_AimLineAttack(g, (*player).mo.ptr(&g.p_tick), angle, MELEERANGE + 1 as fixed_t) as ::core::ffi::c_int;
     P_LineAttack(g, 
-        (*player).mo,
+        (*player).mo.ptr(&g.p_tick),
         angle,
         MELEERANGE + 1 as fixed_t,
         slope as fixed_t,
         damage,
     );
-    if g.p_map.linetarget.is_null() {
+    if g.p_map.linetarget.ptr(&g.p_tick).is_null() {
         S_StartSound(g, 
-            (*player).mo as *mut ::core::ffi::c_void,
+            (*player).mo.ptr(&g.p_tick) as *mut ::core::ffi::c_void,
             sfx_sawful as ::core::ffi::c_int,
         );
         return;
     }
     S_StartSound(g, 
-        (*player).mo as *mut ::core::ffi::c_void,
+        (*player).mo.ptr(&g.p_tick) as *mut ::core::ffi::c_void,
         sfx_sawhit as ::core::ffi::c_int,
     );
     angle = R_PointToAngle2(g.alias(), 
-        (*(*player).mo).x,
-        (*(*player).mo).y,
-        (*g.p_map.linetarget).x,
-        (*g.p_map.linetarget).y,
+        (*(*player).mo.ptr(&g.p_tick)).x,
+        (*(*player).mo.ptr(&g.p_tick)).y,
+        (*g.p_map.linetarget.ptr(&g.p_tick)).x,
+        (*g.p_map.linetarget.ptr(&g.p_tick)).y,
     );
-    if angle.wrapping_sub((*(*player).mo).angle) > ANG180 {
-        if (angle.wrapping_sub((*(*player).mo).angle) as ::core::ffi::c_int)
+    if angle.wrapping_sub((*(*player).mo.ptr(&g.p_tick)).angle) > ANG180 {
+        if (angle.wrapping_sub((*(*player).mo.ptr(&g.p_tick)).angle) as ::core::ffi::c_int)
             < -ANG90 / 20 as ::core::ffi::c_int
         {
-            (*(*player).mo).angle =
+            (*(*player).mo.ptr(&g.p_tick)).angle =
                 angle.wrapping_add((ANG90 / 21 as ::core::ffi::c_int) as angle_t);
         } else {
-            (*(*player).mo).angle = (*(*player).mo)
+            (*(*player).mo.ptr(&g.p_tick)).angle = (*(*player).mo.ptr(&g.p_tick))
                 .angle
                 .wrapping_sub((ANG90 / 20 as ::core::ffi::c_int) as angle_t);
         }
-    } else if angle.wrapping_sub((*(*player).mo).angle)
+    } else if angle.wrapping_sub((*(*player).mo.ptr(&g.p_tick)).angle)
         > (ANG90 / 20 as ::core::ffi::c_int) as angle_t
     {
-        (*(*player).mo).angle = angle.wrapping_sub((ANG90 / 21 as ::core::ffi::c_int) as angle_t);
+        (*(*player).mo.ptr(&g.p_tick)).angle = angle.wrapping_sub((ANG90 / 21 as ::core::ffi::c_int) as angle_t);
     } else {
-        (*(*player).mo).angle = (*(*player).mo)
+        (*(*player).mo.ptr(&g.p_tick)).angle = (*(*player).mo.ptr(&g.p_tick))
             .angle
             .wrapping_add((ANG90 / 20 as ::core::ffi::c_int) as angle_t);
     }
-    (*(*player).mo).flags |= MF_JUSTATTACKED as ::core::ffi::c_int;
+    (*(*player).mo.ptr(&g.p_tick)).flags |= MF_JUSTATTACKED as ::core::ffi::c_int;
 }
 unsafe extern "C" fn DecreaseAmmo(
     mut player: *mut player_t,
@@ -379,7 +376,7 @@ pub unsafe extern "C" fn A_FireMissile(g: &mut GameState, mut player: *mut playe
         g.d_items.weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
         1 as ::core::ffi::c_int,
     );
-    P_SpawnPlayerMissile(g, (*player).mo, MT_ROCKET);
+    P_SpawnPlayerMissile(g, (*player).mo.ptr(&g.p_tick), MT_ROCKET);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_FireBFG(g: &mut GameState, mut player: *mut player_t, mut psp: *mut pspdef_t) {
@@ -388,7 +385,7 @@ pub unsafe extern "C" fn A_FireBFG(g: &mut GameState, mut player: *mut player_t,
         g.d_items.weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
         deh_bfg_cells_per_shot,
     );
-    P_SpawnPlayerMissile(g, (*player).mo, MT_BFG);
+    P_SpawnPlayerMissile(g, (*player).mo.ptr(&g.p_tick), MT_BFG);
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_FirePlasma(g: &mut GameState, mut player: *mut player_t, mut psp: *mut pspdef_t) {
@@ -403,7 +400,7 @@ pub unsafe extern "C" fn A_FirePlasma(g: &mut GameState, mut player: *mut player
         (g.d_items.weaponinfo[(*player).readyweapon as usize].flashstate
             + (P_Random(g) & 1 as ::core::ffi::c_int)) as statenum_t,
     );
-    P_SpawnPlayerMissile(g, (*player).mo, MT_PLASMA);
+    P_SpawnPlayerMissile(g, (*player).mo.ptr(&g.p_tick), MT_PLASMA);
 }
 #[no_mangle]
 pub static mut bulletslope: fixed_t = 0;
@@ -412,10 +409,10 @@ pub unsafe extern "C" fn P_BulletSlope(g: &mut GameState, mut mo: *mut mobj_t) {
     let mut an: angle_t = 0;
     an = (*mo).angle;
     bulletslope = P_AimLineAttack(g, mo, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
-    if g.p_map.linetarget.is_null() {
+    if g.p_map.linetarget.ptr(&g.p_tick).is_null() {
         an = an.wrapping_add(((1 as ::core::ffi::c_int) << 26 as ::core::ffi::c_int) as angle_t);
         bulletslope = P_AimLineAttack(g, mo, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
-        if g.p_map.linetarget.is_null() {
+        if g.p_map.linetarget.ptr(&g.p_tick).is_null() {
             an =
                 an.wrapping_sub(((2 as ::core::ffi::c_int) << 26 as ::core::ffi::c_int) as angle_t);
             bulletslope = P_AimLineAttack(g, mo, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
@@ -438,10 +435,10 @@ pub unsafe extern "C" fn P_GunShot(g: &mut GameState, mut mo: *mut mobj_t, mut a
 #[no_mangle]
 pub unsafe extern "C" fn A_FirePistol(g: &mut GameState, mut player: *mut player_t, mut psp: *mut pspdef_t) {
     S_StartSound(g, 
-        (*player).mo as *mut ::core::ffi::c_void,
+        (*player).mo.ptr(&g.p_tick) as *mut ::core::ffi::c_void,
         sfx_pistol as ::core::ffi::c_int,
     );
-    P_SetMobjState(g, (*player).mo, S_PLAY_ATK2);
+    P_SetMobjState(g, (*player).mo.ptr(&g.p_tick), S_PLAY_ATK2);
     DecreaseAmmo(
         player,
         g.d_items.weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
@@ -452,9 +449,9 @@ pub unsafe extern "C" fn A_FirePistol(g: &mut GameState, mut player: *mut player
         ps_flash as ::core::ffi::c_int,
         g.d_items.weaponinfo[(*player).readyweapon as usize].flashstate as statenum_t,
     );
-    P_BulletSlope(g, (*player).mo);
+    P_BulletSlope(g, (*player).mo.ptr(&g.p_tick));
     P_GunShot(g, 
-        (*player).mo,
+        (*player).mo.ptr(&g.p_tick),
         ((*player).refire == 0) as ::core::ffi::c_int as boolean,
     );
 }
@@ -462,10 +459,10 @@ pub unsafe extern "C" fn A_FirePistol(g: &mut GameState, mut player: *mut player
 pub unsafe extern "C" fn A_FireShotgun(g: &mut GameState, mut player: *mut player_t, mut psp: *mut pspdef_t) {
     let mut i: ::core::ffi::c_int = 0;
     S_StartSound(g, 
-        (*player).mo as *mut ::core::ffi::c_void,
+        (*player).mo.ptr(&g.p_tick) as *mut ::core::ffi::c_void,
         sfx_shotgn as ::core::ffi::c_int,
     );
-    P_SetMobjState(g, (*player).mo, S_PLAY_ATK2);
+    P_SetMobjState(g, (*player).mo.ptr(&g.p_tick), S_PLAY_ATK2);
     DecreaseAmmo(
         player,
         g.d_items.weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
@@ -476,10 +473,10 @@ pub unsafe extern "C" fn A_FireShotgun(g: &mut GameState, mut player: *mut playe
         ps_flash as ::core::ffi::c_int,
         g.d_items.weaponinfo[(*player).readyweapon as usize].flashstate as statenum_t,
     );
-    P_BulletSlope(g, (*player).mo);
+    P_BulletSlope(g, (*player).mo.ptr(&g.p_tick));
     i = 0 as ::core::ffi::c_int;
     while i < 7 as ::core::ffi::c_int {
-        P_GunShot(g, (*player).mo, false_0 as boolean);
+        P_GunShot(g, (*player).mo.ptr(&g.p_tick), false_0 as boolean);
         i += 1;
     }
 }
@@ -489,10 +486,10 @@ pub unsafe extern "C" fn A_FireShotgun2(g: &mut GameState, mut player: *mut play
     let mut angle: angle_t = 0;
     let mut damage: ::core::ffi::c_int = 0;
     S_StartSound(g, 
-        (*player).mo as *mut ::core::ffi::c_void,
+        (*player).mo.ptr(&g.p_tick) as *mut ::core::ffi::c_void,
         sfx_dshtgn as ::core::ffi::c_int,
     );
-    P_SetMobjState(g, (*player).mo, S_PLAY_ATK2);
+    P_SetMobjState(g, (*player).mo.ptr(&g.p_tick), S_PLAY_ATK2);
     DecreaseAmmo(
         player,
         g.d_items.weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
@@ -503,16 +500,16 @@ pub unsafe extern "C" fn A_FireShotgun2(g: &mut GameState, mut player: *mut play
         ps_flash as ::core::ffi::c_int,
         g.d_items.weaponinfo[(*player).readyweapon as usize].flashstate as statenum_t,
     );
-    P_BulletSlope(g, (*player).mo);
+    P_BulletSlope(g, (*player).mo.ptr(&g.p_tick));
     i = 0 as ::core::ffi::c_int;
     while i < 20 as ::core::ffi::c_int {
         damage = 5 as ::core::ffi::c_int
             * (P_Random(g) % 3 as ::core::ffi::c_int + 1 as ::core::ffi::c_int);
-        angle = (*(*player).mo).angle;
+        angle = (*(*player).mo.ptr(&g.p_tick)).angle;
         angle =
             angle.wrapping_add((P_Random(g) - P_Random(g) << 19 as ::core::ffi::c_int) as angle_t);
         P_LineAttack(g.alias(), 
-            (*player).mo,
+            (*player).mo.ptr(&g.p_tick),
             angle,
             MISSILERANGE,
             bulletslope
@@ -525,13 +522,13 @@ pub unsafe extern "C" fn A_FireShotgun2(g: &mut GameState, mut player: *mut play
 #[no_mangle]
 pub unsafe extern "C" fn A_FireCGun(g: &mut GameState, mut player: *mut player_t, mut psp: *mut pspdef_t) {
     S_StartSound(g, 
-        (*player).mo as *mut ::core::ffi::c_void,
+        (*player).mo.ptr(&g.p_tick) as *mut ::core::ffi::c_void,
         sfx_pistol as ::core::ffi::c_int,
     );
     if (*player).ammo[g.d_items.weaponinfo[(*player).readyweapon as usize].ammo as usize] == 0 {
         return;
     }
-    P_SetMobjState(g, (*player).mo, S_PLAY_ATK2);
+    P_SetMobjState(g, (*player).mo.ptr(&g.p_tick), S_PLAY_ATK2);
     DecreaseAmmo(
         player,
         g.d_items.weaponinfo[(*player).readyweapon as usize].ammo as ::core::ffi::c_int,
@@ -548,9 +545,9 @@ pub unsafe extern "C" fn A_FireCGun(g: &mut GameState, mut player: *mut player_t
                     as *mut state_t,
             ) as ::core::ffi::c_long as statenum_t,
     );
-    P_BulletSlope(g, (*player).mo);
+    P_BulletSlope(g, (*player).mo.ptr(&g.p_tick));
     P_GunShot(g, 
-        (*player).mo,
+        (*player).mo.ptr(&g.p_tick),
         ((*player).refire == 0) as ::core::ffi::c_int as boolean,
     );
 }
@@ -579,15 +576,15 @@ pub unsafe extern "C" fn A_BFGSpray(g: &mut GameState, mut mo: *mut mobj_t) {
             .wrapping_sub((ANG90 / 2 as ::core::ffi::c_int) as angle_t)
             .wrapping_add((ANG90 / 40 as ::core::ffi::c_int * i) as angle_t);
         P_AimLineAttack(g, 
-            (*mo).target as *mut mobj_t,
+            g.p_tick.mobj_ptr((*mo).target) as *mut mobj_t,
             an,
             16 as fixed_t * 64 as fixed_t * FRACUNIT,
         );
-        if !g.p_map.linetarget.is_null() {
+        if !g.p_map.linetarget.ptr(&g.p_tick).is_null() {
             P_SpawnMobj(g.alias(), 
-                (*g.p_map.linetarget).x,
-                (*g.p_map.linetarget).y,
-                (*g.p_map.linetarget).z + ((*g.p_map.linetarget).height >> 2 as ::core::ffi::c_int),
+                (*g.p_map.linetarget.ptr(&g.p_tick)).x,
+                (*g.p_map.linetarget.ptr(&g.p_tick)).y,
+                (*g.p_map.linetarget.ptr(&g.p_tick)).z + ((*g.p_map.linetarget.ptr(&g.p_tick)).height >> 2 as ::core::ffi::c_int),
                 MT_EXTRABFG,
             );
             damage = 0 as ::core::ffi::c_int;
@@ -597,9 +594,9 @@ pub unsafe extern "C" fn A_BFGSpray(g: &mut GameState, mut mo: *mut mobj_t) {
                 j += 1;
             }
             P_DamageMobj(g.alias(), 
-                g.p_map.linetarget,
-                (*mo).target as *mut mobj_t,
-                (*mo).target as *mut mobj_t,
+                g.p_map.linetarget.ptr(&g.p_tick),
+                g.p_tick.mobj_ptr((*mo).target) as *mut mobj_t,
+                g.p_tick.mobj_ptr((*mo).target) as *mut mobj_t,
                 damage,
             );
         }
@@ -609,7 +606,7 @@ pub unsafe extern "C" fn A_BFGSpray(g: &mut GameState, mut mo: *mut mobj_t) {
 #[no_mangle]
 pub unsafe extern "C" fn A_BFGsound(g: &mut GameState, mut player: *mut player_t, mut psp: *mut pspdef_t) {
     S_StartSound(g, 
-        (*player).mo as *mut ::core::ffi::c_void,
+        (*player).mo.ptr(&g.p_tick) as *mut ::core::ffi::c_void,
         sfx_bfg as ::core::ffi::c_int,
     );
 }

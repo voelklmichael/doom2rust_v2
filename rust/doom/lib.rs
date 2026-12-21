@@ -12,6 +12,7 @@
 pub mod types;
 
 pub mod src {
+    pub mod action;
     pub mod am_map;
     pub mod d_event;
     pub mod d_items;

@@ -212,10 +212,10 @@ pub unsafe fn S_StartSound(g: &mut GameState,
             volume = g.s_sound.snd_SfxVolume;
         }
     }
-    if !origin.is_null() && origin != g.g_game.players[g.g_game.consoleplayer as usize].mo {
-        rc = { let __a0 = g.g_game.players[g.g_game.consoleplayer as usize].mo; S_AdjustSoundParams(g, __a0, origin, &raw mut volume, &raw mut sep) };
-        if (*origin).x == (*g.g_game.players[g.g_game.consoleplayer as usize].mo).x
-            && (*origin).y == (*g.g_game.players[g.g_game.consoleplayer as usize].mo).y
+    if !origin.is_null() && origin != g.g_game.players[g.g_game.consoleplayer as usize].mo.ptr(&g.p_tick) {
+        rc = { let __a0 = g.g_game.players[g.g_game.consoleplayer as usize].mo.ptr(&g.p_tick); S_AdjustSoundParams(g, __a0, origin, &raw mut volume, &raw mut sep) };
+        if (*origin).x == (*g.g_game.players[g.g_game.consoleplayer as usize].mo.ptr(&g.p_tick)).x
+            && (*origin).y == (*g.g_game.players[g.g_game.consoleplayer as usize].mo.ptr(&g.p_tick)).y
         {
             sep = NORM_SEP;
         }

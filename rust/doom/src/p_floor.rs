@@ -1,9 +1,8 @@
 use crate::types::*;
 use crate::src::p_map::{P_ChangeSector};
 use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestCeilingSurrounding, P_FindLowestFloorSurrounding, P_FindNextHighestFloor, P_FindSectorFromLineTag, getSector, getSide, twoSided};
-use crate::src::p_tick::{P_AddThinker, P_RemoveThinker};
+use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial};
 use crate::src::s_sound::{S_StartSound};
-use crate::src::z_zone::{Z_Malloc};
 use crate::src::game::{GameState};
 #[no_mangle]
 pub unsafe extern "C" fn T_MovePlane(g: &mut GameState, 
@@ -148,7 +147,7 @@ pub unsafe extern "C" fn T_MoveFloor(g: &mut GameState, mut floor: *mut floormov
                 _ => {}
             }
         }
-        P_RemoveThinker(&raw mut (*floor).thinker);
+        P_RemoveSpecial(g, floor as *const ::core::ffi::c_void);
         S_StartSound(g, 
             &raw mut (*(*floor).sector).soundorg as *mut ::core::ffi::c_void,
             sfx_pstop as ::core::ffi::c_int,
@@ -177,19 +176,8 @@ pub unsafe extern "C" fn EV_DoFloor(g: &mut GameState,
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
-        floor = Z_Malloc(g, 
-            ::core::mem::size_of::<floormove_t>() as ::core::ffi::c_int,
-            PU_LEVSPEC as ::core::ffi::c_int,
-            ::core::ptr::null_mut::<::core::ffi::c_void>(),
-        ) as *mut floormove_t;
-        P_AddThinker(g, &raw mut (*floor).thinker);
+        floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
         (*sec).specialdata = floor as *mut ::core::ffi::c_void;
-        (*floor).thinker.function.acp1 = ::core::mem::transmute::<
-            Option<unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> ()>,
-            actionf_p1,
-        >(Some(
-            T_MoveFloor as unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> (),
-        ));
         (*floor).type_0 = floortype;
         (*floor).crush = false_0 as boolean;
         let mut current_block_84: u64;
@@ -386,19 +374,8 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
-        floor = Z_Malloc(g, 
-            ::core::mem::size_of::<floormove_t>() as ::core::ffi::c_int,
-            PU_LEVSPEC as ::core::ffi::c_int,
-            ::core::ptr::null_mut::<::core::ffi::c_void>(),
-        ) as *mut floormove_t;
-        P_AddThinker(g, &raw mut (*floor).thinker);
+        floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
         (*sec).specialdata = floor as *mut ::core::ffi::c_void;
-        (*floor).thinker.function.acp1 = ::core::mem::transmute::<
-            Option<unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> ()>,
-            actionf_p1,
-        >(Some(
-            T_MoveFloor as unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> (),
-        ));
         (*floor).direction = 1 as ::core::ffi::c_int;
         (*floor).sector = sec;
         match type_0 as ::core::ffi::c_uint {
@@ -435,20 +412,8 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
                             if (*tsec).specialdata.is_null() {
                                 sec = tsec;
                                 secnum = newsecnum;
-                                floor = Z_Malloc(g, 
-                                    ::core::mem::size_of::<floormove_t>() as ::core::ffi::c_int,
-                                    PU_LEVSPEC as ::core::ffi::c_int,
-                                    ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                                ) as *mut floormove_t;
-                                P_AddThinker(g, &raw mut (*floor).thinker);
+                                floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as ::core::ffi::c_int);
                                 (*sec).specialdata = floor as *mut ::core::ffi::c_void;
-                                (*floor).thinker.function.acp1 =
-                                    ::core::mem::transmute::<
-                                        Option<unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> ()>,
-                                        actionf_p1,
-                                    >(Some(
-                                        T_MoveFloor as unsafe extern "C" fn(&mut GameState, *mut floormove_t) -> (),
-                                    ));
                                 (*floor).direction = 1 as ::core::ffi::c_int;
                                 (*floor).sector = sec;
                                 (*floor).speed = speed;
