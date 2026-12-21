@@ -1,6 +1,5 @@
 use crate::types::*;
 use crate::src::sha1::{SHA1_Final, SHA1_Init, SHA1_UpdateInt32, SHA1_UpdateString};
-use crate::src::w_wad::{numlumps};
 use crate::src::game::{GameState};
 fn GetFileNumber(g: &mut GameState, handle: *mut wad_file_t) -> ::core::ffi::c_int {
     if let Some(i) = g.w_checksum.open_wadfiles.iter().position(|&h| h == handle) {
@@ -39,7 +38,7 @@ pub unsafe extern "C" fn W_Checksum(g: &mut GameState, mut digest: *mut byte) {
     SHA1_Init(&raw mut sha1_context);
     g.w_checksum.open_wadfiles.clear();
     i = 0 as ::core::ffi::c_uint;
-    while i < numlumps {
+    while i < g.w_wad.numlumps {
         ChecksumAddLump(g.alias(), 
             &raw mut sha1_context,
             g.w_wad.lumpinfo.offset(i as isize) as *mut lumpinfo_t,

@@ -27,7 +27,7 @@ use crate::src::st_stuff::{ST_Drawer, ST_Init};
 use crate::src::statdump::{StatDump};
 use crate::src::v_video::{V_DrawMouseSpeedBox, V_DrawPatch, V_DrawPatchDirect, V_Init, V_RestoreBuffer};
 use crate::src::w_main::{W_ParseCommandLine};
-use crate::src::w_wad::{W_AddFile, W_CacheLumpName, W_CheckCorrectIWAD, W_CheckNumForName, W_GenerateHashTable, numlumps};
+use crate::src::w_wad::{W_AddFile, W_CacheLumpName, W_CheckCorrectIWAD, W_CheckNumForName, W_GenerateHashTable};
 use crate::src::wi_stuff::{WI_Drawer};
 use crate::src::z_zone::{Z_Init, Z_Malloc};
 use crate::src::game::{GameState};
@@ -397,7 +397,7 @@ pub unsafe extern "C" fn D_IdentifyVersion(g: &mut GameState) {
     if g.doomstat.gamemission as ::core::ffi::c_uint == none as ::core::ffi::c_int as ::core::ffi::c_uint {
         let mut i: ::core::ffi::c_uint = 0;
         i = 0 as ::core::ffi::c_uint;
-        while i < numlumps {
+        while i < g.w_wad.numlumps {
             if crate::src::w_wad::lumpname_matches(&(*g.w_wad.lumpinfo.offset(i as isize)).name, b"MAP01") {
                 g.doomstat.gamemission = doom2;
                 break;
@@ -669,7 +669,7 @@ pub unsafe extern "C" fn D_DoomMain(g: &mut GameState) {
         let arg = g.m_argv.args[(p + 1) as usize].clone();
         let file = if arg.ends_with(".lmp") { arg.clone() } else { ::std::format!("{}.lmp", arg) };
         if D_AddFile(g, &file) != 0 {
-            let l = &*g.w_wad.lumpinfo.offset(numlumps.wrapping_sub(1 as ::core::ffi::c_uint) as isize);
+            let l = &*g.w_wad.lumpinfo.offset(g.w_wad.numlumps.wrapping_sub(1 as ::core::ffi::c_uint) as isize);
             demolumpname = crate::src::cstr::name8(&l.name).chars().take(8).collect();
         } else {
             demolumpname = arg.chars().take(8).collect();
