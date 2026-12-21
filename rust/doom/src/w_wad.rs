@@ -225,23 +225,16 @@ pub fn W_GenerateHashTable(g: &mut GameState) {
     }
     g.w_wad.hash = Some(h);
 }
-#[no_mangle]
-pub unsafe extern "C" fn W_CheckCorrectIWAD(g: &mut GameState, mut mission: GameMission_t) {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut lumpnum: ::core::ffi::c_int = 0;
-    i = 0 as ::core::ffi::c_int;
-    while (i as usize)
-        < (::core::mem::size_of::<[C2RustUnnamed_3b60098b; 4]>() as usize)
-            .wrapping_div(::core::mem::size_of::<C2RustUnnamed_3b60098b>() as usize)
-    {
-        if mission as ::core::ffi::c_uint != g.w_wad.unique_lumps[i as usize].mission as ::core::ffi::c_uint
-        {
-            lumpnum = W_CheckNumForName(g, g.w_wad.unique_lumps[i as usize].lumpname);
-            if lumpnum >= 0 as ::core::ffi::c_int {
-                I_Error(g.alias(), &::std::format!("\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.", D_SuggestGameName(g.w_wad.unique_lumps[i as usize].mission, indetermined), PROGRAM_PREFIX, D_GameMissionString(mission), PROGRAM_PREFIX, D_GameMissionString(g.w_wad.unique_lumps[i as usize].mission)));
+pub fn W_CheckCorrectIWAD(g: &mut GameState, mission: GameMission_t) {
+    for i in 0..g.w_wad.unique_lumps.len() {
+        let u = g.w_wad.unique_lumps[i];
+        if mission as ::core::ffi::c_uint != u.mission as ::core::ffi::c_uint {
+            let lumpnum = W_CheckNumForName(g, u.lumpname);
+            if lumpnum >= 0 {
+                let msg = ::std::format!("\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.", D_SuggestGameName(u.mission, indetermined), PROGRAM_PREFIX, D_GameMissionString(mission), PROGRAM_PREFIX, D_GameMissionString(u.mission));
+                I_Error(g, &msg);
             }
         }
-        i += 1;
     }
 }
 
