@@ -85,7 +85,7 @@ pub enum Action {
 }
 impl Action {
     /// Runs a monster/object action (`state_t::action` of a mobj state).
-    pub unsafe fn call_mobj(self, g: &mut GameState, mobj: MobjRef) {
+    pub fn call_mobj(self, g: &mut GameState, mobj: MobjRef) {
         match self {
             Action::BFGSpray => A_BFGSpray(g, mobj),
             Action::BabyMetal => A_BabyMetal(g, mobj),
@@ -143,7 +143,7 @@ impl Action {
         }
     }
     /// Runs a weapon action (`state_t::action` of a player sprite state).
-    pub unsafe fn call_weapon(self, g: &mut GameState, player: PlayerRef, psp: usize) {
+    pub fn call_weapon(self, g: &mut GameState, player: PlayerRef, psp: usize) {
         match self {
             Action::BFGsound => A_BFGsound(g, player, psp),
             Action::CheckReload => A_CheckReload(g, player, psp),

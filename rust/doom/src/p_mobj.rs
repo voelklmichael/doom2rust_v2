@@ -16,29 +16,28 @@ use crate::src::s_sound::{SoundOrigin, S_StartSound, S_StopSound};
 use crate::src::st_stuff::{ST_Start};
 use crate::src::game::{GameState};
 #[no_mangle]
-pub unsafe extern "C" fn P_SetMobjState(g: &mut GameState, mobj: MobjRef, mut state: statenum_t) -> boolean {
-    let mut st: *mut state_t = ::core::ptr::null_mut::<state_t>();
+pub fn P_SetMobjState(g: &mut GameState, mobj: MobjRef, mut state: statenum_t) -> boolean {
+    let mut st: state_t = g.info.states[0];
     loop {
         if state as ::core::ffi::c_uint == S_NULL as ::core::ffi::c_int as ::core::ffi::c_uint {
-            g.p_tick.mobj_mut(mobj).state = StateRef::of(&g.info, ::core::ptr::null_mut::<state_t>());
+            g.p_tick.mobj_mut(mobj).state = StateRef::NONE;
             P_RemoveMobj(g, mobj);
             return false_0 as boolean;
         }
-        st = (&raw mut g.info.states as *mut state_t).offset(state as isize) as *mut state_t;
-        g.p_tick.mobj_mut(mobj).state = StateRef::of(&g.info, st);
-        g.p_tick.mobj_mut(mobj).tics = (*st).tics;
-        g.p_tick.mobj_mut(mobj).sprite = (*st).sprite;
-        g.p_tick.mobj_mut(mobj).frame = (*st).frame;
-        (*st).action.call_mobj(g, mobj);
-        state = (*st).nextstate;
+        st = g.info.states[(state) as usize];
+        g.p_tick.mobj_mut(mobj).state = StateRef::from_index(state as i64);
+        g.p_tick.mobj_mut(mobj).tics = st.tics;
+        g.p_tick.mobj_mut(mobj).sprite = st.sprite;
+        g.p_tick.mobj_mut(mobj).frame = st.frame;
+        st.action.call_mobj(g, mobj);
+        state = st.nextstate;
         if !(g.p_tick.mobj(mobj).tics == 0) {
             break;
         }
     }
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_ExplodeMissile(g: &mut GameState, mo: MobjRef) {
+pub fn P_ExplodeMissile(g: &mut GameState, mo: MobjRef) {
     g.p_tick.mobj_mut(mo).momz = 0 as ::core::ffi::c_int as fixed_t;
     g.p_tick.mobj_mut(mo).momy = g.p_tick.mobj(mo).momz;
     g.p_tick.mobj_mut(mo).momx = g.p_tick.mobj(mo).momy;
@@ -52,8 +51,7 @@ pub unsafe extern "C" fn P_ExplodeMissile(g: &mut GameState, mo: MobjRef) {
         S_StartSound(g, SoundOrigin::Mobj(mo), g.p_tick.mobj(mo).info.get(&g.info).deathsound);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
+pub fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
     let mut ptryx: fixed_t = 0;
     let mut ptryy: fixed_t = 0;
     let mut player: PlayerRef = PlayerRef::NONE;
@@ -167,8 +165,7 @@ pub unsafe extern "C" fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
         g.p_tick.mobj_mut(mo).momy = FixedMul(g.p_tick.mobj(mo).momy, FRICTION);
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_ZMovement(g: &mut GameState, mo: MobjRef) {
+pub fn P_ZMovement(g: &mut GameState, mo: MobjRef) {
     let mut dist: fixed_t = 0;
     let mut delta: fixed_t = 0;
     if !g.p_tick.mobj(mo).player.is_none() && g.p_tick.mobj(mo).z < g.p_tick.mobj(mo).floorz {
@@ -243,8 +240,7 @@ pub unsafe extern "C" fn P_ZMovement(g: &mut GameState, mo: MobjRef) {
         }
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
+pub fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
     let mut z: fixed_t = 0;
@@ -286,8 +282,7 @@ pub unsafe extern "C" fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
     g.p_tick.mobj_mut(mo).reactiontime = 18 as ::core::ffi::c_int;
     P_RemoveMobj(g, mobj);
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_MobjThinker(g: &mut GameState, mobj: MobjRef) {
+pub fn P_MobjThinker(g: &mut GameState, mobj: MobjRef) {
     if g.p_tick.mobj(mobj).momx != 0
         || g.p_tick.mobj(mobj).momy != 0
         || g.p_tick.mobj(mobj).flags & MF_SKULLFLY as ::core::ffi::c_int != 0
@@ -330,35 +325,34 @@ pub unsafe extern "C" fn P_MobjThinker(g: &mut GameState, mobj: MobjRef) {
         P_NightmareRespawn(g, mobj);
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_SpawnMobj(g: &mut GameState, 
+pub fn P_SpawnMobj(g: &mut GameState, 
     mut x: fixed_t,
     mut y: fixed_t,
     mut z: fixed_t,
     mut type_0: mobjtype_t,
 ) -> MobjRef {
     let mut mobj: MobjRef = MobjRef::NONE;
-    let mut st: *mut state_t = ::core::ptr::null_mut::<state_t>();
-    let mut info: *mut mobjinfo_t = ::core::ptr::null_mut::<mobjinfo_t>();
-    mobj = MobjRef::of(P_NewMobj(g, PU_LEVEL as ::core::ffi::c_int));
-    info = (&raw mut g.info.mobjinfo as *mut mobjinfo_t).offset(type_0 as isize) as *mut mobjinfo_t;
+    let mut st: state_t = g.info.states[0];
+    let mut info: mobjinfo_t = g.info.mobjinfo[0];
+    mobj = P_NewMobj(g, PU_LEVEL as ::core::ffi::c_int);
+    info = g.info.mobjinfo[(type_0) as usize];
     g.p_tick.mobj_mut(mobj).type_0 = type_0;
-    g.p_tick.mobj_mut(mobj).info = InfoRef::of(&g.info, info);
+    g.p_tick.mobj_mut(mobj).info = InfoRef::from_index(type_0 as i64);
     g.p_tick.mobj_mut(mobj).x = x;
     g.p_tick.mobj_mut(mobj).y = y;
-    g.p_tick.mobj_mut(mobj).radius = (*info).radius as fixed_t;
-    g.p_tick.mobj_mut(mobj).height = (*info).height as fixed_t;
-    g.p_tick.mobj_mut(mobj).flags = (*info).flags;
-    g.p_tick.mobj_mut(mobj).health = (*info).spawnhealth;
+    g.p_tick.mobj_mut(mobj).radius = info.radius as fixed_t;
+    g.p_tick.mobj_mut(mobj).height = info.height as fixed_t;
+    g.p_tick.mobj_mut(mobj).flags = info.flags;
+    g.p_tick.mobj_mut(mobj).health = info.spawnhealth;
     if g.g_game.gameskill as ::core::ffi::c_int != sk_nightmare as ::core::ffi::c_int {
-        g.p_tick.mobj_mut(mobj).reactiontime = (*info).reactiontime;
+        g.p_tick.mobj_mut(mobj).reactiontime = info.reactiontime;
     }
     g.p_tick.mobj_mut(mobj).lastlook = P_Random(g) % MAXPLAYERS;
-    st = (&raw mut g.info.states as *mut state_t).offset((*info).spawnstate as isize) as *mut state_t;
-    g.p_tick.mobj_mut(mobj).state = StateRef::of(&g.info, st);
-    g.p_tick.mobj_mut(mobj).tics = (*st).tics;
-    g.p_tick.mobj_mut(mobj).sprite = (*st).sprite;
-    g.p_tick.mobj_mut(mobj).frame = (*st).frame;
+    st = g.info.states[(info.spawnstate) as usize];
+    g.p_tick.mobj_mut(mobj).state = StateRef::from_index(info.spawnstate as i64);
+    g.p_tick.mobj_mut(mobj).tics = st.tics;
+    g.p_tick.mobj_mut(mobj).sprite = st.sprite;
+    g.p_tick.mobj_mut(mobj).frame = st.frame;
     P_SetThingPosition(g, mobj);
     g.p_tick.mobj_mut(mobj).floorz = ((g.p_tick.mobj(mobj).subsector).get(&g.p_setup).sector).get(&g.p_setup).floorheight;
     g.p_tick.mobj_mut(mobj).ceilingz = ((g.p_tick.mobj(mobj).subsector).get(&g.p_setup).sector).get(&g.p_setup).ceilingheight;
@@ -369,7 +363,7 @@ pub unsafe extern "C" fn P_SpawnMobj(g: &mut GameState,
     } else {
         g.p_tick.mobj_mut(mobj).z = z;
     }
-    { let __th = &raw mut g.p_tick.mobj_mut(mobj).thinker; P_AddThinker(g, __th); }
+    P_AddThinker(g, mobj);
     return mobj;
 }
 pub fn P_RemoveMobj(g: &mut GameState, mobj: MobjRef) {
@@ -391,8 +385,7 @@ pub fn P_RemoveMobj(g: &mut GameState, mobj: MobjRef) {
     S_StopSound(g, SoundOrigin::Mobj(mobj));
     g.p_tick.mobj_mut(mobj).thinker.removed = 1;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_RespawnSpecials(g: &mut GameState) {
+pub fn P_RespawnSpecials(g: &mut GameState) {
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
     let mut z: fixed_t = 0;
@@ -435,8 +428,7 @@ pub unsafe extern "C" fn P_RespawnSpecials(g: &mut GameState) {
         (ANG45 * (mthing.angle as ::core::ffi::c_int / 45 as ::core::ffi::c_int)) as angle_t;
     g.p_mobj.iquetail = g.p_mobj.iquetail + 1 as ::core::ffi::c_int & ITEMQUESIZE - 1 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
+pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
     let mut p: PlayerRef = PlayerRef::NONE;
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
@@ -491,8 +483,7 @@ pub unsafe extern "C" fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
         HU_Start(g);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
+pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
     let mut i: ::core::ffi::c_int = 0;
     let mut bit: ::core::ffi::c_int = 0;
     let mut mobj: MobjRef = MobjRef::NONE;
@@ -575,7 +566,7 @@ pub unsafe extern "C" fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) 
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_SpawnPuff(g: &mut GameState, mut x: fixed_t, mut y: fixed_t, mut z: fixed_t) {
+pub fn P_SpawnPuff(g: &mut GameState, mut x: fixed_t, mut y: fixed_t, mut z: fixed_t) {
     let mut th: MobjRef = MobjRef::NONE;
     z += P_Random(g) - P_Random(g) << 10 as ::core::ffi::c_int;
     th = P_SpawnMobj(g, x, y, z, MT_PUFF);
@@ -589,7 +580,7 @@ pub unsafe extern "C" fn P_SpawnPuff(g: &mut GameState, mut x: fixed_t, mut y: f
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_SpawnBlood(g: &mut GameState, 
+pub fn P_SpawnBlood(g: &mut GameState, 
     mut x: fixed_t,
     mut y: fixed_t,
     mut z: fixed_t,
@@ -609,8 +600,7 @@ pub unsafe extern "C" fn P_SpawnBlood(g: &mut GameState,
         P_SetMobjState(g, th, S_BLOOD3);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_CheckMissileSpawn(g: &mut GameState, th: MobjRef) {
+pub fn P_CheckMissileSpawn(g: &mut GameState, th: MobjRef) {
     g.p_tick.mobj_mut(th).tics -= P_Random(g) & 3 as ::core::ffi::c_int;
     if g.p_tick.mobj(th).tics < 1 as ::core::ffi::c_int {
         g.p_tick.mobj_mut(th).tics = 1 as ::core::ffi::c_int;
@@ -622,62 +612,68 @@ pub unsafe extern "C" fn P_CheckMissileSpawn(g: &mut GameState, th: MobjRef) {
         P_ExplodeMissile(g, th);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_SubstNullMobj(mut mobj: *mut mobj_t) -> *mut mobj_t {
-    if mobj.is_null() {
-        static mut dummy_mobj: mobj_t = mobj_s {
-            thinker: thinker_s { removed: 0, id: 0 },
+/// All-zero mobj (what a freshly allocated zone block was).
+pub fn mobj_zero() -> mobj_t {
+    mobj_t {
+        thinker: thinker_s { removed: 0, id: 0 },
+        x: 0,
+        y: 0,
+        z: 0,
+        snext: MobjRef::NONE,
+        sprev: MobjRef::NONE,
+        angle: 0,
+        sprite: SPR_TROO,
+        frame: 0,
+        bnext: MobjRef::NONE,
+        bprev: MobjRef::NONE,
+        subsector: SubsectorRef(0),
+        floorz: 0,
+        ceilingz: 0,
+        radius: 0,
+        height: 0,
+        momx: 0,
+        momy: 0,
+        momz: 0,
+        validcount: 0,
+        type_0: MT_PLAYER,
+        info: InfoRef::NONE,
+        tics: 0,
+        state: StateRef::NONE,
+        flags: 0,
+        health: 0,
+        movedir: 0,
+        movecount: 0,
+        target: MobjRef::NONE,
+        reactiontime: 0,
+        threshold: 0,
+        player: PlayerRef::NONE,
+        lastlook: 0,
+        spawnpoint: mapthing_t {
             x: 0,
             y: 0,
-            z: 0,
-            snext: MobjRef::NONE,
-            sprev: MobjRef::NONE,
             angle: 0,
-            sprite: SPR_TROO,
-            frame: 0,
-            bnext: MobjRef::NONE,
-            bprev: MobjRef::NONE,
-            subsector: SubsectorRef::NONE,
-            floorz: 0,
-            ceilingz: 0,
-            radius: 0,
-            height: 0,
-            momx: 0,
-            momy: 0,
-            momz: 0,
-            validcount: 0,
-            type_0: MT_PLAYER,
-            info: InfoRef::NONE,
-            tics: 0,
-            state: StateRef::NONE,
-            flags: 0,
-            health: 0,
-            movedir: 0,
-            movecount: 0,
-            target: MobjRef::NONE,
-            reactiontime: 0,
-            threshold: 0,
-            player: PlayerRef::NONE,
-            lastlook: 0,
-            spawnpoint: mapthing_t {
-                x: 0,
-                y: 0,
-                angle: 0,
-                type_0: 0,
-                options: 0,
-            },
-            tracer: MobjRef::NONE,
-        };
-        dummy_mobj.x = 0 as ::core::ffi::c_int as fixed_t;
-        dummy_mobj.y = 0 as ::core::ffi::c_int as fixed_t;
-        dummy_mobj.z = 0 as ::core::ffi::c_int as fixed_t;
-        dummy_mobj.flags = 0 as ::core::ffi::c_int;
-        mobj = &raw mut dummy_mobj;
-    }
-    return mobj;
+            type_0: 0,
+            options: 0,
+        },
+        tracer: MobjRef::NONE,    }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_SpawnMissile(g: &mut GameState, 
+/// A mobj to stand in for a missing target (position 0/0/0, no flags), like vanilla's static `dummy_mobj`.
+pub fn P_SubstNullMobj(g: &mut GameState, mobj: MobjRef) -> MobjRef {
+    if !g.p_tick.mobj_ptr(mobj).is_null() {
+        return mobj;
+    }
+    if g.p_tick.mobj_ptr(g.p_tick.dummy_mobj).is_null() {
+        g.p_tick.dummy_mobj = P_NewMobj(g, PU_LEVEL as ::core::ffi::c_int);
+    }
+    let d = g.p_tick.dummy_mobj;
+    let dm = g.p_tick.mobj_mut(d);
+    dm.x = 0;
+    dm.y = 0;
+    dm.z = 0;
+    dm.flags = 0;
+    d
+}
+pub fn P_SpawnMissile(g: &mut GameState, 
     source: MobjRef,
     dest: MobjRef,
     mut type_0: mobjtype_t,
@@ -716,8 +712,7 @@ pub unsafe extern "C" fn P_SpawnMissile(g: &mut GameState,
     P_CheckMissileSpawn(g, th);
     return th;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef, mut type_0: mobjtype_t) {
+pub fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef, mut type_0: mobjtype_t) {
     let mut th: MobjRef = MobjRef::NONE;
     let mut an: angle_t = 0;
     let mut x: fixed_t = 0;

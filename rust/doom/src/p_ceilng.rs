@@ -6,8 +6,7 @@ use crate::src::p_spec::{P_FindHighestCeilingSurrounding, P_FindSectorFromLineTa
 use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SetStasis};
 use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
+pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
     let mut res: result_e = ok;
     match g.p_tick.ceiling(ceiling).direction {
         1 => {

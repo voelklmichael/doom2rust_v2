@@ -6,8 +6,7 @@ use crate::src::p_spec::{P_FindLowestCeilingSurrounding, P_FindSectorFromLineTag
 use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SpecialKind, SpecialKind, Sched};
 use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
+pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
     let mut res: result_e = ok;
     match g.p_tick.door(door).direction {
         0 => {
@@ -119,8 +118,7 @@ pub unsafe extern "C" fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
         _ => {}
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn EV_DoLockedDoor(g: &mut GameState, 
+pub fn EV_DoLockedDoor(g: &mut GameState, 
     line: LineRef,
     mut type_0: vldoor_e,
     thing: MobjRef,
@@ -171,8 +169,7 @@ pub unsafe extern "C" fn EV_DoLockedDoor(g: &mut GameState,
     }
     return EV_DoDoor(g, line, type_0);
 }
-#[no_mangle]
-pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState, 
+pub fn EV_DoDoor(g: &mut GameState, 
     line: LineRef,
     mut type_0: vldoor_e,
 ) -> ::core::ffi::c_int {
@@ -251,8 +248,7 @@ pub unsafe extern "C" fn EV_DoDoor(g: &mut GameState,
     }
     return rtn;
 }
-#[no_mangle]
-pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
+pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
     let mut player: PlayerRef = PlayerRef::NONE;
     let mut sec: SectorRef = SectorRef::NONE;
     let mut door: SpecialRef = SpecialRef::NONE;

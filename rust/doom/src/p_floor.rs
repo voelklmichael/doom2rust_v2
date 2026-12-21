@@ -7,8 +7,7 @@ use crate::src::p_spec::{P_FindHighestFloorSurrounding, P_FindLowestCeilingSurro
 use crate::src::p_tick::{P_AddSpecial, P_RemoveSpecial};
 use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn T_MovePlane(g: &mut GameState, 
+pub fn T_MovePlane(g: &mut GameState, 
     sector: SectorRef,
     mut speed: fixed_t,
     mut dest: fixed_t,
@@ -114,8 +113,7 @@ pub unsafe extern "C" fn T_MovePlane(g: &mut GameState,
     }
     return ok;
 }
-#[no_mangle]
-pub unsafe extern "C" fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
+pub fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
     let mut res: result_e = ok;
     res = T_MovePlane(g, 
         g.p_tick.floor(floor).sector,
@@ -343,8 +341,7 @@ pub fn EV_DoFloor(g: &mut GameState,
     }
     return rtn;
 }
-#[no_mangle]
-pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState, 
+pub fn EV_BuildStairs(g: &mut GameState, 
     line: LineRef,
     mut type_0: stair_e,
 ) -> ::core::ffi::c_int {
@@ -395,14 +392,14 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
             ok_0 = 0 as ::core::ffi::c_int;
             i = 0 as ::core::ffi::c_int;
             while i < sec.get(&g.p_setup).linecount {
-                if !((*sec.line(&g.p_setup, (i) as usize).ptr(&g.p_setup)).flags as ::core::ffi::c_int & ML_TWOSIDED
+                if !(sec.line(&g.p_setup, (i) as usize).get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED
                     == 0)
                 {
-                    tsec = (*sec.line(&g.p_setup, (i) as usize).ptr(&g.p_setup)).frontsector;
+                    tsec = sec.line(&g.p_setup, (i) as usize).get(&g.p_setup).frontsector;
                     newsecnum =
                         tsec.0 as ::core::ffi::c_long as ::core::ffi::c_int;
                     if !(secnum != newsecnum) {
-                        tsec = (*sec.line(&g.p_setup, (i) as usize).ptr(&g.p_setup)).backsector;
+                        tsec = sec.line(&g.p_setup, (i) as usize).get(&g.p_setup).backsector;
                         newsecnum =
                             tsec.0 as ::core::ffi::c_long as ::core::ffi::c_int;
                         if !(tsec.get(&g.p_setup).floorpic as ::core::ffi::c_int != texture) {

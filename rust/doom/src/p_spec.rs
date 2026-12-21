@@ -104,47 +104,39 @@ pub struct anim_t {
     pub speed: ::core::ffi::c_int,
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_InitPicAnims(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
-    g.p_spec.lastanim = &raw mut g.p_spec.anims as *mut anim_t;
-    let mut current_block_13: u64;
-    i = 0 as ::core::ffi::c_int;
-    while g.p_spec.animdefs[i as usize].istexture != -(1 as ::core::ffi::c_int) {
-        let mut startname: *mut ::core::ffi::c_char =
-            ::core::ptr::null_mut::<::core::ffi::c_char>();
-        let mut endname: *mut ::core::ffi::c_char = ::core::ptr::null_mut::<::core::ffi::c_char>();
-        startname = &raw mut (*(&raw mut g.p_spec.animdefs as *mut animdef_t).offset(i as isize)).startname
-            as *mut ::core::ffi::c_char;
-        endname = &raw mut (*(&raw mut g.p_spec.animdefs as *mut animdef_t).offset(i as isize)).endname
-            as *mut ::core::ffi::c_char;
-        if g.p_spec.animdefs[i as usize].istexture != 0 {
-            if R_CheckTextureNumForName(g, crate::src::cstr::as_str(startname)) == -(1 as ::core::ffi::c_int) {
-                current_block_13 = 12237857397564741460;
-            } else {
-                (*g.p_spec.lastanim).picnum = R_TextureNumForName(g, crate::src::cstr::as_str(endname));
-                (*g.p_spec.lastanim).basepic = R_TextureNumForName(g, crate::src::cstr::as_str(startname));
-                current_block_13 = 11650488183268122163;
+/// NUL-terminated byte name -> String.
+fn name_u8(n: &[u8]) -> String {
+    let e = n.iter().position(|&c| c == 0).unwrap_or(n.len());
+    String::from_utf8_lossy(&n[..e]).into_owned()
+}
+pub fn P_InitPicAnims(g: &mut GameState) {
+    g.p_spec.anims.clear();
+    let mut i = 0usize;
+    while g.p_spec.animdefs[i].istexture != -1 {
+        let d = g.p_spec.animdefs[i];
+        let startname = name_u8(&d.startname);
+        let endname = name_u8(&d.endname);
+        let (picnum, basepic);
+        if d.istexture != 0 {
+            if R_CheckTextureNumForName(g, &startname) == -1 {
+                i += 1;
+                continue;
             }
-        } else if W_CheckNumForName(g, crate::src::cstr::as_str(startname)) == -(1 as ::core::ffi::c_int) {
-            current_block_13 = 12237857397564741460;
+            picnum = R_TextureNumForName(g, &endname);
+            basepic = R_TextureNumForName(g, &startname);
         } else {
-            (*g.p_spec.lastanim).picnum = R_FlatNumForName(g, crate::src::cstr::as_str(endname));
-            (*g.p_spec.lastanim).basepic = R_FlatNumForName(g, crate::src::cstr::as_str(startname));
-            current_block_13 = 11650488183268122163;
-        }
-        match current_block_13 {
-            11650488183268122163 => {
-                (*g.p_spec.lastanim).istexture = g.p_spec.animdefs[i as usize].istexture as boolean;
-                (*g.p_spec.lastanim).numpics =
-                    (*g.p_spec.lastanim).picnum - (*g.p_spec.lastanim).basepic + 1 as ::core::ffi::c_int;
-                if (*g.p_spec.lastanim).numpics < 2 as ::core::ffi::c_int {
-                    I_Error(g, &::std::format!("P_InitPicAnims: bad cycle from {} to {}", ::std::ffi::CStr::from_ptr(startname).to_string_lossy(), ::std::ffi::CStr::from_ptr(endname).to_string_lossy()));
-                }
-                (*g.p_spec.lastanim).speed = g.p_spec.animdefs[i as usize].speed;
-                g.p_spec.lastanim = g.p_spec.lastanim.offset(1);
+            if W_CheckNumForName(g, &startname) == -1 {
+                i += 1;
+                continue;
             }
-            _ => {}
+            picnum = R_FlatNumForName(g, &endname);
+            basepic = R_FlatNumForName(g, &startname);
         }
+        let numpics = picnum - basepic + 1;
+        if numpics < 2 {
+            I_Error(g, &::std::format!("P_InitPicAnims: bad cycle from {} to {}", startname, endname));
+        }
+        g.p_spec.anims.push(anim_t { istexture: d.istexture as boolean, picnum, basepic, numpics, speed: d.speed });
         i += 1;
     }
 }
@@ -335,8 +327,7 @@ pub fn P_FindMinSurroundingLight(g: &mut GameState,
     }
     return min;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState, 
+pub fn P_CrossSpecialLine(g: &mut GameState, 
     mut linenum: ::core::ffi::c_int,
     mut side: ::core::ffi::c_int,
     thing: MobjRef,
@@ -623,8 +614,7 @@ pub unsafe extern "C" fn P_CrossSpecialLine(g: &mut GameState,
         _ => {}
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_ShootSpecialLine(g: &mut GameState, thing: MobjRef, line: LineRef) {
+pub fn P_ShootSpecialLine(g: &mut GameState, thing: MobjRef, line: LineRef) {
     let mut ok: ::core::ffi::c_int = 0;
     if g.p_tick.mobj(thing).player.is_none() {
         ok = 0 as ::core::ffi::c_int;
@@ -654,10 +644,9 @@ pub unsafe extern "C" fn P_ShootSpecialLine(g: &mut GameState, thing: MobjRef, l
         _ => {}
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
+pub fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
     let mut sector: SectorRef = SectorRef::NONE;
-    sector = (*g.p_tick.mobj(player.get(&g.g_game).mo).subsector.ptr(&g.p_setup)).sector;
+    sector = g.p_tick.mobj(player.get(&g.g_game).mo).subsector.get(&g.p_setup).sector;
     if g.p_tick.mobj(player.get(&g.g_game).mo).z != sector.get(&g.p_setup).floorheight {
         return;
     }
@@ -667,8 +656,8 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, player: Play
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(g, 
                         player.get(&g.g_game).mo,
-                        MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
-                        MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
+                        MobjRef::NONE,
+                        MobjRef::NONE,
                         10 as ::core::ffi::c_int,
                     );
                 }
@@ -679,8 +668,8 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, player: Play
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(g, 
                         player.get(&g.g_game).mo,
-                        MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
-                        MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
+                        MobjRef::NONE,
+                        MobjRef::NONE,
                         5 as ::core::ffi::c_int,
                     );
                 }
@@ -693,8 +682,8 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, player: Play
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(g, 
                         player.get(&g.g_game).mo,
-                        MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
-                        MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
+                        MobjRef::NONE,
+                        MobjRef::NONE,
                         20 as ::core::ffi::c_int,
                     );
                 }
@@ -709,8 +698,8 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, player: Play
             if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                 P_DamageMobj(g, 
                     player.get(&g.g_game).mo,
-                    MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
-                    MobjRef::of(::core::ptr::null_mut::<mobj_t>()),
+                    MobjRef::NONE,
+                    MobjRef::NONE,
                     20 as ::core::ffi::c_int,
                 );
             }
@@ -723,9 +712,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, player: Play
         }
     };
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_UpdateSpecials(g: &mut GameState) {
-    let mut anim: *mut anim_t = ::core::ptr::null_mut::<anim_t>();
+pub fn P_UpdateSpecials(g: &mut GameState) {
     let mut pic: ::core::ffi::c_int = 0;
     let mut i: ::core::ffi::c_int = 0;
     let mut line: LineRef = LineRef::NONE;
@@ -735,29 +722,25 @@ pub unsafe extern "C" fn P_UpdateSpecials(g: &mut GameState) {
             G_ExitLevel(g);
         }
     }
-    anim = &raw mut g.p_spec.anims as *mut anim_t;
-    while anim < g.p_spec.lastanim {
-        i = (*anim).basepic;
-        while i < (*anim).basepic + (*anim).numpics {
-            pic = (*anim).basepic + (g.p_tick.leveltime / (*anim).speed + i) % (*anim).numpics;
-            if (*anim).istexture != 0 {
+    for k in 0..g.p_spec.anims.len() {
+        let anim = g.p_spec.anims[k];
+        i = anim.basepic;
+        while i < anim.basepic + anim.numpics {
+            pic = anim.basepic + (g.p_tick.leveltime / anim.speed + i) % anim.numpics;
+            if anim.istexture != 0 {
                 g.r_data.texturetranslation[i as usize] = pic;
             } else {
                 g.r_data.flattranslation[i as usize] = pic;
             }
             i += 1;
         }
-        anim = anim.offset(1);
     }
     i = 0 as ::core::ffi::c_int;
     while i < g.p_spec.numlinespecials as ::core::ffi::c_int {
-        line = LineRef::of(&g.p_setup, g.p_spec.linespeciallist[i as usize].ptr(&g.p_setup));
+        line = g.p_spec.linespeciallist[i as usize];
         match line.get(&g.p_setup).special as ::core::ffi::c_int {
             48 => {
-                let ref mut fresh0 = (*(g.p_setup.sides.as_ptr() as *mut side_t)
-                    .offset(line.get(&g.p_setup).sidenum[0 as ::core::ffi::c_int as usize] as isize))
-                .textureoffset;
-                *fresh0 += FRACUNIT;
+                { let __s = line.get(&g.p_setup).sidenum[0] as usize; g.p_setup.sides[__s].textureoffset += FRACUNIT; }
             }
             _ => {}
         }
@@ -781,42 +764,31 @@ pub unsafe extern "C" fn P_UpdateSpecials(g: &mut GameState) {
                     _ => {}
                 }
                 { let __a0 = g.p_switch.buttonlist[i as usize].soundorg; S_StartSound(g, __a0, sfx_swtchn as ::core::ffi::c_int); };
-                ::core::ptr::write_bytes(((&raw mut g.p_switch.buttonlist as *mut button_t).offset(i as isize) as *mut button_t
-                        as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<button_t>() as size_t) as usize);
+                g.p_switch.buttonlist[i as usize] = button_t { line: LineRef::NONE, where_0: 0, btexture: 0, btimer: 0, soundorg: SoundOrigin::None };
             }
         }
         i += 1;
     }
 }
-unsafe extern "C" fn DonutOverrun(g: &mut GameState, 
-    mut s3_floorheight: *mut fixed_t,
-    mut s3_floorpic: *mut ::core::ffi::c_short,
-    line: LineRef,
-    pillar_sector: SectorRef,
-) {
-    static mut first: ::core::ffi::c_int = 1 as ::core::ffi::c_int;
-    static mut tmp_s3_floorheight: ::core::ffi::c_int = 0;
-    static mut tmp_s3_floorpic: ::core::ffi::c_int = 0;
-    if first != 0 {
+fn DonutOverrun(g: &mut GameState, line: LineRef, pillar_sector: SectorRef) -> (fixed_t, ::core::ffi::c_short) {
+    if g.p_spec.first != 0 {
         let mut p: ::core::ffi::c_int = 0;
-        first = 0 as ::core::ffi::c_int;
-        tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
-        tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
+        g.p_spec.first = 0 as ::core::ffi::c_int;
+        g.p_spec.tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
+        g.p_spec.tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
         p = M_CheckParmWithArgs(g, "-donut", 2 as ::core::ffi::c_int);
         if p > 0 as ::core::ffi::c_int {
-            M_StrToInt(&g.m_argv.args[(p + 1 as ::core::ffi::c_int) as usize], &mut tmp_s3_floorheight);
-            M_StrToInt(&g.m_argv.args[(p + 2 as ::core::ffi::c_int) as usize], &mut tmp_s3_floorpic);
-            if tmp_s3_floorpic >= g.r_data.numflats {
+            M_StrToInt(&g.m_argv.args[(p + 1 as ::core::ffi::c_int) as usize], &mut g.p_spec.tmp_s3_floorheight);
+            M_StrToInt(&g.m_argv.args[(p + 2 as ::core::ffi::c_int) as usize], &mut g.p_spec.tmp_s3_floorpic);
+            if g.p_spec.tmp_s3_floorpic >= g.r_data.numflats {
                 ::std::eprint!("DonutOverrun: The second parameter for \"-donut\" switch should be greater than 0 and less than number of flats ({}). Using default value ({}) instead. \n", g.r_data.numflats, DONUT_FLOORPIC_DEFAULT);
-                tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
+                g.p_spec.tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
             }
         }
     }
-    *s3_floorheight = tmp_s3_floorheight;
-    *s3_floorpic = tmp_s3_floorpic as ::core::ffi::c_short;
+    (g.p_spec.tmp_s3_floorheight, g.p_spec.tmp_s3_floorpic as ::core::ffi::c_short)
 }
-#[no_mangle]
-pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, line: LineRef) -> ::core::ffi::c_int {
+pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> ::core::ffi::c_int {
     let mut s1: SectorRef = SectorRef::NONE;
     let mut s2: SectorRef = SectorRef::NONE;
     let mut s3: SectorRef = SectorRef::NONE;
@@ -845,13 +817,13 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, line: LineRef) -> ::core:
         } else {
             i = 0 as ::core::ffi::c_int;
             while i < s2.get(&g.p_setup).linecount {
-                s3 = (*s2.line(&g.p_setup, (i) as usize).ptr(&g.p_setup)).backsector;
+                s3 = s2.line(&g.p_setup, (i) as usize).get(&g.p_setup).backsector;
                 if s3 == s1 {
                     i += 1;
                 } else {
                     if s3.is_none() {
                         ::std::eprint!("EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.\n");
-                        DonutOverrun(g, &raw mut s3_floorheight, &raw mut s3_floorpic, line, s1);
+                        (s3_floorheight, s3_floorpic) = DonutOverrun(g, line, s1);
                     } else {
                         s3_floorheight = s3.get(&g.p_setup).floorheight;
                         s3_floorpic = s3.get(&g.p_setup).floorpic;
@@ -881,8 +853,7 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, line: LineRef) -> ::core:
     }
     return rtn;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_SpawnSpecials(g: &mut GameState) {
+pub fn P_SpawnSpecials(g: &mut GameState) {
     let mut sector: SectorRef = SectorRef::NONE;
     let mut i: ::core::ffi::c_int = 0;
     if g.g_game.timelimit > 0 as ::core::ffi::c_int && g.g_game.deathmatch != 0 {
@@ -944,7 +915,7 @@ pub unsafe extern "C" fn P_SpawnSpecials(g: &mut GameState) {
                 if g.p_spec.numlinespecials as ::core::ffi::c_int >= MAXLINEANIMS {
                     I_Error(g, &::std::format!("Too many scrolling wall linedefs! (Vanilla limit is 64)"));
                 }
-                g.p_spec.linespeciallist[g.p_spec.numlinespecials as usize] = LineRef::of(&g.p_setup, (g.p_setup.lines.as_ptr() as *mut line_t).offset(((i) as usize) as isize));
+                g.p_spec.linespeciallist[g.p_spec.numlinespecials as usize] = LineRef(i as i64);
                 g.p_spec.numlinespecials += 1;
             }
             _ => {}
@@ -963,16 +934,17 @@ pub unsafe extern "C" fn P_SpawnSpecials(g: &mut GameState) {
     }
     i = 0 as ::core::ffi::c_int;
     while i < MAXBUTTONS {
-        ::core::ptr::write_bytes(((&raw mut g.p_switch.buttonlist as *mut button_t).offset(i as isize) as *mut button_t
-                as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<button_t>() as size_t) as usize);
+        g.p_switch.buttonlist[i as usize] = button_t { line: LineRef::NONE, where_0: 0, btexture: 0, btimer: 0, soundorg: SoundOrigin::None };
         i += 1;
     }
 }
 
 pub struct PSpecState {
+    pub tmp_s3_floorpic: ::core::ffi::c_int,
+    pub tmp_s3_floorheight: ::core::ffi::c_int,
+    pub first: ::core::ffi::c_int,
     pub animdefs: [animdef_t; 23],
-    pub anims: [anim_t; 32],
-    pub lastanim: *mut anim_t,
+    pub anims: Vec<anim_t>,
     pub levelTimer: boolean,
     pub levelTimeCount: ::core::ffi::c_int,
     pub numlinespecials: ::core::ffi::c_short,
@@ -981,6 +953,9 @@ pub struct PSpecState {
 impl PSpecState {
     pub const fn new() -> Self {
         Self {
+            tmp_s3_floorpic: 0,
+            tmp_s3_floorheight: 0,
+            first: 1 as ::core::ffi::c_int,
             animdefs: unsafe {
     [
         animdef_t {
@@ -1123,14 +1098,7 @@ impl PSpecState {
         },
     ]
 },
-            anims: [anim_t {
-    istexture: 0,
-    picnum: 0,
-    basepic: 0,
-    numpics: 0,
-    speed: 0,
-}; 32],
-            lastanim: ::core::ptr::null::<anim_t>() as *mut anim_t,
+            anims: Vec::new(),
             levelTimer: 0,
             levelTimeCount: 0,
             numlinespecials: 0,

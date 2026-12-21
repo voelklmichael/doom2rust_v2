@@ -5,8 +5,7 @@ use crate::types::*;
 use crate::src::i_system::{I_Error};
 use crate::src::m_fixed::{FixedDiv, FixedMul};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn P_DivlineSide(
+pub fn P_DivlineSide(
     mut x: fixed_t,
     mut y: fixed_t,
     node: divline_t,
@@ -45,8 +44,7 @@ pub unsafe extern "C" fn P_DivlineSide(
     }
     return 1 as ::core::ffi::c_int;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_InterceptVector2(
+pub fn P_InterceptVector2(
     v2: divline_t,
     v1: divline_t,
 ) -> fixed_t {
@@ -63,8 +61,7 @@ pub unsafe extern "C" fn P_InterceptVector2(
     frac = FixedDiv(num, den);
     return frac;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ffi::c_int) -> boolean {
+pub fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ffi::c_int) -> boolean {
     let mut seg: SegRef = SegRef::NONE;
     let mut line: LineRef = LineRef::NONE;
     let mut s1: ::core::ffi::c_int = 0;
@@ -156,9 +153,8 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
     }
     return true_0 as boolean;
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_CrossBSPNode(g: &mut GameState, mut bspnum: ::core::ffi::c_int) -> boolean {
-    let mut bsp: *mut node_t = ::core::ptr::null_mut::<node_t>();
+pub fn P_CrossBSPNode(g: &mut GameState, mut bspnum: ::core::ffi::c_int) -> boolean {
+    let bsp: node_t;
     let mut side: ::core::ffi::c_int = 0;
     if bspnum & NF_SUBSECTOR != 0 {
         if bspnum == -(1 as ::core::ffi::c_int) {
@@ -167,36 +163,35 @@ pub unsafe extern "C" fn P_CrossBSPNode(g: &mut GameState, mut bspnum: ::core::f
             return P_CrossSubsector(g, bspnum & !NF_SUBSECTOR);
         }
     }
-    bsp = (g.p_setup.nodes.as_ptr() as *mut node_t).offset(((bspnum) as usize) as isize);
-    side = P_DivlineSide(g.p_sight.strace.x, g.p_sight.strace.y, divline_t { x: (*bsp).x, y: (*bsp).y, dx: (*bsp).dx, dy: (*bsp).dy });
+    bsp = g.p_setup.nodes[bspnum as usize];
+    side = P_DivlineSide(g.p_sight.strace.x, g.p_sight.strace.y, divline_t { x: bsp.x, y: bsp.y, dx: bsp.dx, dy: bsp.dy });
     if side == 2 as ::core::ffi::c_int {
         side = 0 as ::core::ffi::c_int;
     }
-    if P_CrossBSPNode(g, (*bsp).children[side as usize] as ::core::ffi::c_int) == 0 {
+    if P_CrossBSPNode(g, bsp.children[side as usize] as ::core::ffi::c_int) == 0 {
         return false_0 as boolean;
     }
-    if side == P_DivlineSide(g.p_sight.t2x, g.p_sight.t2y, divline_t { x: (*bsp).x, y: (*bsp).y, dx: (*bsp).dx, dy: (*bsp).dy }) {
+    if side == P_DivlineSide(g.p_sight.t2x, g.p_sight.t2y, divline_t { x: bsp.x, y: bsp.y, dx: bsp.dx, dy: bsp.dy }) {
         return true_0 as boolean;
     }
     return P_CrossBSPNode(g, 
-        (*bsp).children[(side ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_int,
+        bsp.children[(side ^ 1 as ::core::ffi::c_int) as usize] as ::core::ffi::c_int,
     );
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> boolean {
+pub fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> boolean {
     let mut s1: ::core::ffi::c_int = 0;
     let mut s2: ::core::ffi::c_int = 0;
     let mut pnum: ::core::ffi::c_int = 0;
     let mut bytenum: ::core::ffi::c_int = 0;
     let mut bitnum: ::core::ffi::c_int = 0;
     s1 =
-        (g.p_tick.mobj(t1).subsector).get(&g.p_setup).sector.ptr(&g.p_setup).offset_from((g.p_setup.sectors.as_ptr() as *mut sector_t)) as ::core::ffi::c_long as ::core::ffi::c_int;
+        g.p_tick.mobj(t1).subsector.get(&g.p_setup).sector.0 as ::core::ffi::c_int;
     s2 =
-        (g.p_tick.mobj(t2).subsector).get(&g.p_setup).sector.ptr(&g.p_setup).offset_from((g.p_setup.sectors.as_ptr() as *mut sector_t)) as ::core::ffi::c_long as ::core::ffi::c_int;
+        g.p_tick.mobj(t2).subsector.get(&g.p_setup).sector.0 as ::core::ffi::c_int;
     pnum = s1 * g.p_setup.numsectors + s2;
     bytenum = pnum >> 3 as ::core::ffi::c_int;
     bitnum = (1 as ::core::ffi::c_int) << (pnum & 7 as ::core::ffi::c_int);
-    if *g.p_setup.rejectmatrix.offset(bytenum as isize) as ::core::ffi::c_int & bitnum != 0 {
+    if g.p_setup.rejectmatrix.get(bytenum as usize).copied().unwrap_or(0) as ::core::ffi::c_int & bitnum != 0 {
         g.p_sight.sightcounts[0 as ::core::ffi::c_int as usize] += 1;
         return false_0 as boolean;
     }

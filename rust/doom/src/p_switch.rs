@@ -10,8 +10,7 @@ use crate::src::p_spec::{EV_DoDonut};
 use crate::src::r_data::{R_TextureNumForName};
 use crate::src::s_sound::{SoundOrigin, S_StartSound};
 use crate::src::game::{GameState};
-#[no_mangle]
-pub unsafe extern "C" fn P_InitSwitchList(g: &mut GameState) {
+pub fn P_InitSwitchList(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut index: ::core::ffi::c_int = 0;
     let mut episode: ::core::ffi::c_int = 0;
@@ -36,12 +35,12 @@ pub unsafe extern "C" fn P_InitSwitchList(g: &mut GameState) {
             if g.p_switch.alphSwitchList[i as usize].episode as ::core::ffi::c_int <= episode {
                 let fresh0 = index;
                 index = index + 1;
-                let __n = crate::src::cstr::as_str(&raw mut (*(&raw mut g.p_switch.alphSwitchList as *mut switchlist_t).offset(i as isize))
+                let __n = crate::src::cstr::as_str(&raw mut g.p_switch.alphSwitchList[(i) as usize]
                         .name1 as *mut ::core::ffi::c_char).to_string();
                 g.p_switch.switchlist[fresh0 as usize] = R_TextureNumForName(g, &__n);
                 let fresh1 = index;
                 index = index + 1;
-                let __n = crate::src::cstr::as_str(&raw mut (*(&raw mut g.p_switch.alphSwitchList as *mut switchlist_t).offset(i as isize))
+                let __n = crate::src::cstr::as_str(&raw mut g.p_switch.alphSwitchList[(i) as usize]
                         .name2 as *mut ::core::ffi::c_char).to_string();
                 g.p_switch.switchlist[fresh1 as usize] = R_TextureNumForName(g, &__n);
             }
@@ -77,8 +76,7 @@ pub fn P_StartButton(g: &mut GameState,
     }
     I_Error(g, &::std::format!("P_StartButton: no button slots left!"));
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState, 
+pub fn P_ChangeSwitchTexture(g: &mut GameState, 
     line: LineRef,
     mut useAgain: ::core::ffi::c_int,
 ) {
@@ -128,7 +126,7 @@ pub unsafe extern "C" fn P_ChangeSwitchTexture(g: &mut GameState,
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn P_UseSpecialLine(g: &mut GameState, 
+pub fn P_UseSpecialLine(g: &mut GameState, 
     thing: MobjRef,
     line: LineRef,
     mut side: ::core::ffi::c_int,

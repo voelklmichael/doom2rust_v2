@@ -67,38 +67,32 @@ pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
             - 4 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
-    let mut cmd: *mut ticcmd_t = ::core::ptr::null_mut::<ticcmd_t>();
-    cmd = &raw mut player.get_mut(&mut g.g_game).cmd;
+pub fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
     g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle.wrapping_add(
-        (((*cmd).angleturn as ::core::ffi::c_int) << 16 as ::core::ffi::c_int) as angle_t,
+        ((player.get(&g.g_game).cmd.angleturn as ::core::ffi::c_int) << 16 as ::core::ffi::c_int) as angle_t,
     );
     g.p_user.onground = (g.p_tick.mobj(player.get(&g.g_game).mo).z <= g.p_tick.mobj(player.get(&g.g_game).mo).floorz) as ::core::ffi::c_int as boolean;
-    if (*cmd).forwardmove as ::core::ffi::c_int != 0 && g.p_user.onground != 0 {
+    if player.get(&g.g_game).cmd.forwardmove as ::core::ffi::c_int != 0 && g.p_user.onground != 0 {
         P_Thrust(g, 
             player,
             g.p_tick.mobj(player.get(&g.g_game).mo).angle,
-            (*cmd).forwardmove as fixed_t * 2048 as fixed_t,
+            player.get(&g.g_game).cmd.forwardmove as fixed_t * 2048 as fixed_t,
         );
     }
-    if (*cmd).sidemove as ::core::ffi::c_int != 0 && g.p_user.onground != 0 {
+    if player.get(&g.g_game).cmd.sidemove as ::core::ffi::c_int != 0 && g.p_user.onground != 0 {
         P_Thrust(g, 
             player,
             g.p_tick.mobj(player.get(&g.g_game).mo).angle.wrapping_sub(ANG90 as angle_t),
-            (*cmd).sidemove as fixed_t * 2048 as fixed_t,
+            player.get(&g.g_game).cmd.sidemove as fixed_t * 2048 as fixed_t,
         );
     }
-    if ((*cmd).forwardmove as ::core::ffi::c_int != 0 || (*cmd).sidemove as ::core::ffi::c_int != 0)
-        && g.p_tick.mobj(player.get(&g.g_game).mo).state.ptr(&g.info)
-            == (&raw mut g.info.states as *mut state_t).offset(S_PLAY as ::core::ffi::c_int as isize)
-                as *mut state_t
+    if (player.get(&g.g_game).cmd.forwardmove as ::core::ffi::c_int != 0 || player.get(&g.g_game).cmd.sidemove as ::core::ffi::c_int != 0)
+        && g.p_tick.mobj(player.get(&g.g_game).mo).state == StateRef::from_index(((S_PLAY as ::core::ffi::c_int) as i64))
     {
         P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_RUN1);
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
+pub fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
     let mut angle: angle_t = 0;
     let mut delta: angle_t = 0;
     P_MovePsprites(g, player);
@@ -136,21 +130,18 @@ pub unsafe extern "C" fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
         player.get_mut(&mut g.g_game).playerstate = PST_REBORN;
     }
 }
-#[no_mangle]
-pub unsafe extern "C" fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
-    let mut cmd: *mut ticcmd_t = ::core::ptr::null_mut::<ticcmd_t>();
+pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
     let mut newweapon: weapontype_t = wp_fist;
     if player.get(&g.g_game).cheats & CF_NOCLIP as ::core::ffi::c_int != 0 {
         g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags |= MF_NOCLIP as ::core::ffi::c_int;
     } else {
         g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags &= !(MF_NOCLIP as ::core::ffi::c_int);
     }
-    cmd = &raw mut player.get_mut(&mut g.g_game).cmd;
     if g.p_tick.mobj(player.get(&g.g_game).mo).flags & MF_JUSTATTACKED as ::core::ffi::c_int != 0 {
-        (*cmd).angleturn = 0 as ::core::ffi::c_short;
-        (*cmd).forwardmove =
+        player.get_mut(&mut g.g_game).cmd.angleturn = 0 as ::core::ffi::c_short;
+        player.get_mut(&mut g.g_game).cmd.forwardmove =
             (0xc800 as ::core::ffi::c_int / 512 as ::core::ffi::c_int) as ::core::ffi::c_schar;
-        (*cmd).sidemove = 0 as ::core::ffi::c_schar;
+        player.get_mut(&mut g.g_game).cmd.sidemove = 0 as ::core::ffi::c_schar;
         g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags &= !(MF_JUSTATTACKED as ::core::ffi::c_int);
     }
     if player.get(&g.g_game).playerstate as ::core::ffi::c_uint
@@ -165,14 +156,14 @@ pub unsafe extern "C" fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
         P_MovePlayer(g, player);
     }
     P_CalcHeight(g, player);
-    if (*(*g.p_tick.mobj(player.get(&g.g_game).mo).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).special != 0 {
+    if g.p_tick.mobj(player.get(&g.g_game).mo).subsector.get(&g.p_setup).sector.get(&g.p_setup).special != 0 {
         P_PlayerInSpecialSector(g, player);
     }
-    if (*cmd).buttons as ::core::ffi::c_int & BT_SPECIAL as ::core::ffi::c_int != 0 {
-        (*cmd).buttons = 0 as byte;
+    if player.get(&g.g_game).cmd.buttons as ::core::ffi::c_int & BT_SPECIAL as ::core::ffi::c_int != 0 {
+        player.get_mut(&mut g.g_game).cmd.buttons = 0 as byte;
     }
-    if (*cmd).buttons as ::core::ffi::c_int & BT_CHANGE as ::core::ffi::c_int != 0 {
-        newweapon = (((*cmd).buttons as ::core::ffi::c_int & BT_WEAPONMASK as ::core::ffi::c_int)
+    if player.get(&g.g_game).cmd.buttons as ::core::ffi::c_int & BT_CHANGE as ::core::ffi::c_int != 0 {
+        newweapon = ((player.get(&g.g_game).cmd.buttons as ::core::ffi::c_int & BT_WEAPONMASK as ::core::ffi::c_int)
             >> BT_WEAPONSHIFT as ::core::ffi::c_int) as weapontype_t;
         if newweapon as ::core::ffi::c_uint == wp_fist as ::core::ffi::c_int as ::core::ffi::c_uint
             && player.get(&g.g_game).weaponowned[wp_chainsaw as ::core::ffi::c_int as usize] != 0
@@ -206,7 +197,7 @@ pub unsafe extern "C" fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
             }
         }
     }
-    if (*cmd).buttons as ::core::ffi::c_int & BT_USE as ::core::ffi::c_int != 0 {
+    if player.get(&g.g_game).cmd.buttons as ::core::ffi::c_int & BT_USE as ::core::ffi::c_int != 0 {
         if player.get(&g.g_game).usedown == 0 {
             P_UseLines(g, player);
             player.get_mut(&mut g.g_game).usedown = true_0;
