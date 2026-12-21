@@ -530,6 +530,12 @@ static int los_clear(double x0, double y0, double x1, double y1)
     return 1;
 }
 
+static double tp(int i, const char *name, double def)
+{
+    static double v[16]; static int init[16];
+    if (!init[i]) { init[i] = 1; const char *e = getenv(name); v[i] = e ? atof(e) : def; }
+    return v[i];
+}
 static void steer(long tic, double tx, double ty, int allow_run, int forward)
 {
     mobj_t *mo = players[consoleplayer].mo;
@@ -539,17 +545,17 @@ static void steer(long tic, double tx, double ty, int allow_run, int forward)
     double rate = turn_held < 6 ? 1.76 : (fastturn ? 7.03 : 3.52);
     int turn = 0;
     double db = rate * 0.75;
-    if (forward && allow_run && turn_held == 0 && !nearw[cell_of((int)px, (int)py)] && !ledge[cell_of((int)px, (int)py)]) db = 4.5;
+    if (forward && allow_run && turn_held == 0 && !nearw[cell_of((int)px, (int)py)] && !ledge[cell_of((int)px, (int)py)]) db = tp(0, "P_DB", 4.5);
     if (forced_item >= 0 && forward) db = 10;
     if (err > db) turn = 1; else if (err < -db) turn = -1;
     int nw = nearw[cell_of((int)px, (int)py)] && forced_item < 0;
-    if (fabs(err) > (nw ? 9 : 20)) { allow_run = 0; forward = 0; }
+    if (fabs(err) > (nw ? tp(1, "P_NW", 9) : tp(2, "P_FWD", 20))) { allow_run = 0; forward = 0; }
     if ((nw || ledge[cell_of((int)px, (int)py)]) && forced_item < 0) allow_run = 0;
     emit(tic, turn > 0, KEY_LEFTARROW); emit(tic, turn < 0, KEY_RIGHTARROW);
     turn_held = turn ? turn_held + 1 : 0;
     fwd_cnt += forward;
     emit(tic, forward, KEY_UPARROW);
-    emit(tic, (forward && allow_run && fabs(err) < (forced_item >= 0 ? 20 : 9) && (!turn || forced_item >= 0)) || (fastturn && turn), KEY_RSHIFT);
+    emit(tic, (forward && allow_run && fabs(err) < (forced_item >= 0 ? 20 : tp(3, "P_RUN", 9)) && (!turn || forced_item >= 0 || (tp(4, "P_RT", 0) > 0 && turn_held <= tp(4, "P_RT", 0)))) || (fastturn && turn), KEY_RSHIFT);
 }
 
 static int floor_clear(double ax, double ay, double bx, double by)

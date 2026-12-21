@@ -31,7 +31,7 @@ as keys, so the script is a plain input script and replays in the normal `doomge
   `DG_BOT_PROBE`) plus an overlay of the trajectory on the map PNG found most bugs quickly.
 - Don't run two bots at once with the same output files; kill only your own processes.
 
-## E1M2 notes (104/106 pickups, exit at tic 26181)
+## E1M2 notes (106/106 pickups, exit at tic 24861)
 
 - Gun triggers (GR line 572 opens the door into the west stair rooms) need `fire` at the line; the bot treats
   specials 46/24/47 as "use" goals that fire instead.
