@@ -70,7 +70,7 @@ pub unsafe extern "C" fn GetSectorAtNullAddress(g: &mut GameState) -> *mut secto
         special: 0,
         tag: 0,
         soundtraversed: 0,
-        soundtarget: ::core::ptr::null::<mobj_t>() as *mut mobj_t,
+        soundtarget: MobjRef::NONE,
         blockbox: [0; 4],
         soundorg: degenmobj_t {
             thinker: thinker_s { _links: [0; 2], removed: 0, id: 0 },
@@ -779,7 +779,7 @@ pub unsafe extern "C" fn P_SetupLevel(g: &mut GameState,
         i = 0 as ::core::ffi::c_int;
         while i < MAXPLAYERS {
             if g.g_game.playeringame[i as usize] != 0 {
-                g.g_game.players[i as usize].mo = ::core::ptr::null_mut::<mobj_t>();
+                g.g_game.players[i as usize].mo = MobjRef::of(::core::ptr::null_mut::<mobj_t>());
                 G_DeathMatchSpawnPlayer(g, i);
             }
             i += 1;

@@ -58,8 +58,8 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
             if cht_CheckCheat(&mut g.st_stuff.cheat_god, (*ev).data2 as ::core::ffi::c_char) != 0 {
                 (*g.st_stuff.plyr).cheats ^= CF_GODMODE as ::core::ffi::c_int;
                 if (*g.st_stuff.plyr).cheats & CF_GODMODE as ::core::ffi::c_int != 0 {
-                    if !(*g.st_stuff.plyr).mo.is_null() {
-                        (*(*g.st_stuff.plyr).mo).health = 100 as ::core::ffi::c_int;
+                    if !(*g.st_stuff.plyr).mo.ptr(&g.p_tick).is_null() {
+                        (*(*g.st_stuff.plyr).mo.ptr(&g.p_tick)).health = 100 as ::core::ffi::c_int;
                     }
                     (*g.st_stuff.plyr).health = deh_god_mode_health;
                     (*g.st_stuff.plyr).message = Some("Degreelessness Mode On");
@@ -191,7 +191,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                 ) != 0
                 {
                     if (*g.st_stuff.plyr).powers[i as usize] == 0 {
-                        P_GivePower(g.st_stuff.plyr, i);
+                        P_GivePower(g.alias(), g.st_stuff.plyr, i);
                     } else if i != pw_strength as ::core::ffi::c_int {
                         (*g.st_stuff.plyr).powers[i as usize] = 1 as ::core::ffi::c_int;
                     } else {
@@ -214,7 +214,7 @@ pub unsafe extern "C" fn ST_Responder(g: &mut GameState, mut ev: *mut event_t) -
                 (*g.st_stuff.plyr).message = Some("... doesn't suck - GM");
             } else if cht_CheckCheat(&mut g.st_stuff.cheat_mypos, (*ev).data2 as ::core::ffi::c_char) != 0
             {
-                let buf_0 = ::std::format!("ang=0x{:x};x,y=(0x{:x},0x{:x})", (*g.g_game.players[g.g_game.consoleplayer as usize].mo).angle, (*g.g_game.players[g.g_game.consoleplayer as usize].mo).x, (*g.g_game.players[g.g_game.consoleplayer as usize].mo).y);
+                let buf_0 = ::std::format!("ang=0x{:x};x,y=(0x{:x},0x{:x})", (*g.g_game.players[g.g_game.consoleplayer as usize].mo.ptr(&g.p_tick)).angle, (*g.g_game.players[g.g_game.consoleplayer as usize].mo.ptr(&g.p_tick)).x, (*g.g_game.players[g.g_game.consoleplayer as usize].mo.ptr(&g.p_tick)).y);
                 (*g.st_stuff.plyr).message = Some(crate::src::cstr::intern(&buf_0));
             }
         }
@@ -329,7 +329,7 @@ pub unsafe extern "C" fn ST_updateFaceWidget(g: &mut GameState) {
         }
     }
     if priority < 8 as ::core::ffi::c_int {
-        if (*g.st_stuff.plyr).damagecount != 0 && !(*g.st_stuff.plyr).attacker.is_null() && (*g.st_stuff.plyr).attacker != (*g.st_stuff.plyr).mo
+        if (*g.st_stuff.plyr).damagecount != 0 && !(*g.st_stuff.plyr).attacker.ptr(&g.p_tick).is_null() && (*g.st_stuff.plyr).attacker.ptr(&g.p_tick) != (*g.st_stuff.plyr).mo.ptr(&g.p_tick)
         {
             priority = 7 as ::core::ffi::c_int;
             if (*g.st_stuff.plyr).health - g.st_stuff.st_oldhealth > ST_MUCHPAIN {
@@ -337,16 +337,16 @@ pub unsafe extern "C" fn ST_updateFaceWidget(g: &mut GameState) {
                 g.st_stuff.st_faceindex = ST_calcPainOffset(g) + ST_OUCHOFFSET;
             } else {
                 badguyangle = R_PointToAngle2(g.alias(), 
-                    (*(*g.st_stuff.plyr).mo).x,
-                    (*(*g.st_stuff.plyr).mo).y,
-                    (*(*g.st_stuff.plyr).attacker).x,
-                    (*(*g.st_stuff.plyr).attacker).y,
+                    (*(*g.st_stuff.plyr).mo.ptr(&g.p_tick)).x,
+                    (*(*g.st_stuff.plyr).mo.ptr(&g.p_tick)).y,
+                    (*(*g.st_stuff.plyr).attacker.ptr(&g.p_tick)).x,
+                    (*(*g.st_stuff.plyr).attacker.ptr(&g.p_tick)).y,
                 );
-                if badguyangle > (*(*g.st_stuff.plyr).mo).angle {
-                    diffang = badguyangle.wrapping_sub((*(*g.st_stuff.plyr).mo).angle);
+                if badguyangle > (*(*g.st_stuff.plyr).mo.ptr(&g.p_tick)).angle {
+                    diffang = badguyangle.wrapping_sub((*(*g.st_stuff.plyr).mo.ptr(&g.p_tick)).angle);
                     i = (diffang > ANG180) as ::core::ffi::c_int;
                 } else {
-                    diffang = (*(*g.st_stuff.plyr).mo).angle.wrapping_sub(badguyangle);
+                    diffang = (*(*g.st_stuff.plyr).mo.ptr(&g.p_tick)).angle.wrapping_sub(badguyangle);
                     i = (diffang <= ANG180) as ::core::ffi::c_int;
                 }
                 g.st_stuff.st_facecount = ST_TURNCOUNT;

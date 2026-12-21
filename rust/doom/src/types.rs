@@ -1307,7 +1307,7 @@ pub struct mobj_s {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct player_s {
-    pub mo: *mut mobj_t,
+    pub mo: MobjRef,
     pub playerstate: playerstate_t,
     pub cmd: ticcmd_t,
     pub viewz: fixed_t,
@@ -1336,7 +1336,7 @@ pub struct player_s {
     pub message: Option<&'static str>,
     pub damagecount: ::core::ffi::c_int,
     pub bonuscount: ::core::ffi::c_int,
-    pub attacker: *mut mobj_t,
+    pub attacker: MobjRef,
     pub extralight: ::core::ffi::c_int,
     pub fixedcolormap: ::core::ffi::c_int,
     pub colormap: ::core::ffi::c_int,
@@ -1388,7 +1388,7 @@ pub struct sector_t {
     pub special: ::core::ffi::c_short,
     pub tag: ::core::ffi::c_short,
     pub soundtraversed: ::core::ffi::c_int,
-    pub soundtarget: *mut mobj_t,
+    pub soundtarget: MobjRef,
     pub blockbox: [::core::ffi::c_int; 4],
     pub soundorg: degenmobj_t,
     pub validcount: ::core::ffi::c_int,

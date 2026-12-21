@@ -473,9 +473,9 @@ pub unsafe extern "C" fn R_PointInSubsector(g: &mut GameState, mut x: fixed_t, m
 pub unsafe extern "C" fn R_SetupFrame(g: &mut GameState, mut player: *mut player_t) {
     let mut i: ::core::ffi::c_int = 0;
     g.r_main.viewplayer = player;
-    g.r_main.viewx = (*(*player).mo).x;
-    g.r_main.viewy = (*(*player).mo).y;
-    g.r_main.viewangle = (*(*player).mo)
+    g.r_main.viewx = (*(*player).mo.ptr(&g.p_tick)).x;
+    g.r_main.viewy = (*(*player).mo.ptr(&g.p_tick)).y;
+    g.r_main.viewangle = (*(*player).mo.ptr(&g.p_tick))
         .angle
         .wrapping_add(g.r_main.viewangleoffset as angle_t);
     g.r_main.extralight = (*player).extralight;

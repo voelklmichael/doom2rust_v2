@@ -239,7 +239,7 @@ pub unsafe extern "C" fn D_GrabMouseCallback(g: &mut GameState) -> boolean {
 pub unsafe extern "C" fn doomgeneric_Tick(g: &mut GameState) {
     I_StartFrame();
     TryRunTics(g);
-    S_UpdateSounds(g.alias(), g.g_game.players[g.g_game.consoleplayer as usize].mo);
+    S_UpdateSounds(g.alias(), g.g_game.players[g.g_game.consoleplayer as usize].mo.ptr(&g.p_tick));
     if g.i_video.screenvisible != 0 {
         D_Display(g);
     }

@@ -164,7 +164,7 @@ unsafe extern "C" fn saveg_read_mobj_t(g: &mut GameState, mut str: *mut mobj_t) 
         (*str).player = (&raw mut g.g_game.players as *mut player_t)
             .offset((pl - 1 as ::core::ffi::c_int) as isize)
             as *mut player_t as *mut player_s;
-        (*(*str).player).mo = str;
+        (*(*str).player).mo = MobjRef::of(str);
     } else {
         (*str).player = ::core::ptr::null_mut::<player_s>();
     }
@@ -261,7 +261,8 @@ unsafe extern "C" fn saveg_write_pspdef_t(g: &mut GameState, mut str: *mut pspde
 }
 unsafe extern "C" fn saveg_read_player_t(g: &mut GameState, mut str: *mut player_t) {
     let mut i: ::core::ffi::c_int = 0;
-    (*str).mo = saveg_readp(g) as *mut mobj_t;
+    saveg_readp(g);
+    (*str).mo = MobjRef::NONE;
     (*str).playerstate = saveg_read32(g) as playerstate_t;
     saveg_read_ticcmd_t(g, &raw mut (*str).cmd);
     (*str).viewz = saveg_read32(g) as fixed_t;
@@ -315,7 +316,8 @@ unsafe extern "C" fn saveg_read_player_t(g: &mut GameState, mut str: *mut player
     (*str).message = None;
     (*str).damagecount = saveg_read32(g);
     (*str).bonuscount = saveg_read32(g);
-    (*str).attacker = saveg_readp(g) as *mut mobj_t;
+    saveg_readp(g);
+    (*str).attacker = MobjRef::NONE;
     (*str).extralight = saveg_read32(g);
     (*str).fixedcolormap = saveg_read32(g);
     (*str).colormap = saveg_read32(g);
@@ -330,7 +332,7 @@ unsafe extern "C" fn saveg_read_player_t(g: &mut GameState, mut str: *mut player
 }
 unsafe extern "C" fn saveg_write_player_t(g: &mut GameState, mut str: *mut player_t) {
     let mut i: ::core::ffi::c_int = 0;
-    saveg_writep(g, (*str).mo as *mut ::core::ffi::c_void);
+    saveg_writep(g, (*str).mo.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
     saveg_write32(g, (*str).playerstate as ::core::ffi::c_int);
     saveg_write_ticcmd_t(g, &raw mut (*str).cmd);
     saveg_write32(g, (*str).viewz as ::core::ffi::c_int);
@@ -383,7 +385,7 @@ unsafe extern "C" fn saveg_write_player_t(g: &mut GameState, mut str: *mut playe
     saveg_writep(g, ::core::ptr::null_mut::<::core::ffi::c_void>());
     saveg_write32(g, (*str).damagecount);
     saveg_write32(g, (*str).bonuscount);
-    saveg_writep(g, (*str).attacker as *mut ::core::ffi::c_void);
+    saveg_writep(g, (*str).attacker.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
     saveg_write32(g, (*str).extralight);
     saveg_write32(g, (*str).fixedcolormap);
     saveg_write32(g, (*str).colormap);
@@ -649,9 +651,9 @@ pub unsafe extern "C" fn P_UnArchivePlayers(g: &mut GameState) {
             saveg_read_player_t(g.alias(), 
                 (&raw mut g.g_game.players as *mut player_t).offset(i as isize) as *mut player_t
             );
-            g.g_game.players[i as usize].mo = ::core::ptr::null_mut::<mobj_t>();
+            g.g_game.players[i as usize].mo = MobjRef::NONE;
             g.g_game.players[i as usize].message = None;
-            g.g_game.players[i as usize].attacker = ::core::ptr::null_mut::<mobj_t>();
+            g.g_game.players[i as usize].attacker = MobjRef::NONE;
         }
         i += 1;
     }
@@ -719,7 +721,7 @@ pub unsafe extern "C" fn P_UnArchiveWorld(g: &mut GameState) {
         (*sec).special = saveg_read16(g);
         (*sec).tag = saveg_read16(g);
         (*sec).specialdata = ::core::ptr::null_mut::<::core::ffi::c_void>();
-        (*sec).soundtarget = ::core::ptr::null_mut::<mobj_t>();
+        (*sec).soundtarget = MobjRef::NONE;
         i += 1;
         sec = sec.offset(1);
     }

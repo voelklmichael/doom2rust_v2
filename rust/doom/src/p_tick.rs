@@ -15,12 +15,16 @@ use crate::src::game::{GameState};
 /// sensitive to via uninitialised texture memory) stays identical. Goes away with the zone allocator.
 pub const THINKER_HDR: usize = 24;
 
-/// Reference to a mobj stored in a mobj field (`target`, `tracer`, ...): its arena id + 1, 0 = none.
+/// Reference to a mobj stored in a field (`target`, `tracer`, `player.mo`, ...): its arena id (generation << 24 | index) + 1, 0 = none.
 /// Resolve with `PTickState::mobj_ptr`.
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub struct MobjRef(pub u32);
 impl MobjRef {
     pub const NONE: MobjRef = MobjRef(0);
+    /// The referenced mobj, or null.
+    pub fn ptr(self, t: &PTickState) -> *mut mobj_t {
+        t.mobj_ptr(self)
+    }
     /// Reference to the mobj `m` points to (`m` must be an arena mobj or null).
     pub unsafe fn of(m: *mut mobj_t) -> MobjRef {
         if m.is_null() { MobjRef::NONE } else { MobjRef((*m).thinker.id + 1) }
@@ -104,15 +108,16 @@ special!(glow_t, Glow);
 #[no_mangle]
 pub unsafe extern "C" fn P_InitThinkers(g: &mut GameState) {
     g.p_tick.thinkers.clear();
-    // Old mobjs may still be referenced for a moment (players[].mo of the previous level, ...):
+    // Old mobjs may still be referenced for a moment (players[].mo.ptr(&g.p_tick) of the previous level, ...):
     // keep the previous arena alive for one more level.
     g.p_tick.prev_mobjs = ::core::mem::take(&mut g.p_tick.mobjs);
+    g.p_tick.mobj_gen = (g.p_tick.mobj_gen + 1) & 0xff;
 }
 /// Allocates a zeroed mobj in the arena (not yet in the thinker list; see `P_AddThinker`).
 pub unsafe fn P_NewMobj(g: &mut GameState, tag: ::core::ffi::c_int) -> *mut mobj_t {
     let zone = Z_Malloc(g, ::core::mem::size_of::<mobj_t>() as ::core::ffi::c_int, tag, ::core::ptr::null_mut());
     let mut b: Box<mobj_t> = Box::new(::core::mem::zeroed());
-    b.thinker.id = g.p_tick.mobjs.len() as ::core::ffi::c_uint;
+    b.thinker.id = (g.p_tick.mobj_gen << 24) | g.p_tick.mobjs.len() as ::core::ffi::c_uint;
     let p: *mut mobj_t = &mut *b;
     g.p_tick.mobjs.push(MobjEntry { mobj: b, zone });
     p
@@ -276,6 +281,8 @@ pub struct PTickState {
     pub thinkers: Vec<ThinkerSlot>,
     pub mobjs: Vec<MobjEntry>,
     pub prev_mobjs: Vec<MobjEntry>,
+    /// Generation of the current arena (bits 24..32 of a mobj id): references from earlier levels resolve to none.
+    pub mobj_gen: u32,
 }
 impl PTickState {
     /// The live (not removed) mobj at list index `i` as its `thinker_t`, or null for freed slots,
@@ -291,7 +298,11 @@ impl PTickState {
     }
     /// The mobj `r` refers to, or null (also for references into an earlier level's arena).
     pub fn mobj_ptr(&self, r: MobjRef) -> *mut mobj_t {
-        match (r.0 as usize).checked_sub(1).and_then(|i| self.mobjs.get(i)) {
+        let v = match r.0.checked_sub(1) {
+            Some(v) if v >> 24 == self.mobj_gen => v,
+            _ => return ::core::ptr::null_mut(),
+        };
+        match self.mobjs.get((v & 0xff_ffff) as usize) {
             Some(e) => &*e.mobj as *const mobj_t as *mut mobj_t,
             None => ::core::ptr::null_mut(),
         }
@@ -305,6 +316,7 @@ impl PTickState {
             thinkers: Vec::new(),
             mobjs: Vec::new(),
             prev_mobjs: Vec::new(),
+            mobj_gen: 0,
         }
     }
 }

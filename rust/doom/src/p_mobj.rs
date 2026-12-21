@@ -148,7 +148,7 @@ pub unsafe extern "C" fn P_XYMovement(g: &mut GameState, mut mo: *mut mobj_t) {
                 && (*player).cmd.sidemove as ::core::ffi::c_int == 0 as ::core::ffi::c_int)
     {
         if !player.is_null()
-            && (((*(*player).mo)
+            && (((*(*player).mo.ptr(&g.p_tick))
                 .state
                 .offset_from(&raw mut g.info.states as *mut state_t)
                 as ::core::ffi::c_long
@@ -156,7 +156,7 @@ pub unsafe extern "C" fn P_XYMovement(g: &mut GameState, mut mo: *mut mobj_t) {
                 as ::core::ffi::c_uint)
                 < 4 as ::core::ffi::c_uint
         {
-            P_SetMobjState(g, (*player).mo, S_PLAY);
+            P_SetMobjState(g, (*player).mo.ptr(&g.p_tick), S_PLAY);
         }
         (*mo).momx = 0 as ::core::ffi::c_int as fixed_t;
         (*mo).momy = 0 as ::core::ffi::c_int as fixed_t;
@@ -475,7 +475,7 @@ pub unsafe extern "C" fn P_SpawnPlayer(g: &mut GameState, mut mthing: *mut mapth
         (ANG45 * ((*mthing).angle as ::core::ffi::c_int / 45 as ::core::ffi::c_int)) as angle_t;
     (*mobj).player = p as *mut player_s;
     (*mobj).health = (*p).health;
-    (*p).mo = mobj;
+    (*p).mo = MobjRef::of(mobj);
     (*p).playerstate = PST_LIVE;
     (*p).refire = 0 as ::core::ffi::c_int;
     (*p).message = None;

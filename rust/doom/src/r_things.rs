@@ -510,7 +510,7 @@ pub unsafe extern "C" fn R_DrawPlayerSprites(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut lightnum: ::core::ffi::c_int = 0;
     let mut psp: *mut pspdef_t = ::core::ptr::null_mut::<pspdef_t>();
-    lightnum = ((*(*(*(*g.r_main.viewplayer).mo).subsector).sector).lightlevel as ::core::ffi::c_int
+    lightnum = ((*(*(*(*g.r_main.viewplayer).mo.ptr(&g.p_tick)).subsector).sector).lightlevel as ::core::ffi::c_int
         >> LIGHTSEGSHIFT)
         + g.r_main.extralight;
     if lightnum < 0 as ::core::ffi::c_int {

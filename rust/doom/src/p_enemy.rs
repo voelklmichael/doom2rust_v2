@@ -31,7 +31,7 @@ pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState,
     }
     (*sec).validcount = g.r_main.validcount;
     (*sec).soundtraversed = soundblocks + 1 as ::core::ffi::c_int;
-    (*sec).soundtarget = g.p_enemy.soundtarget;
+    (*sec).soundtarget = MobjRef::of(g.p_enemy.soundtarget);
     i = 0 as ::core::ffi::c_int;
     while i < (*sec).linecount {
         check = *(*sec).lines.offset(i as isize) as *mut line_t;
@@ -339,19 +339,19 @@ pub unsafe extern "C" fn P_LookForPlayers(g: &mut GameState,
             player = (&raw mut g.g_game.players as *mut player_t).offset((*actor).lastlook as isize)
                 as *mut player_t;
             if !((*player).health <= 0 as ::core::ffi::c_int) {
-                if !(P_CheckSight(g, actor, (*player).mo) == 0) {
+                if !(P_CheckSight(g, actor, (*player).mo.ptr(&g.p_tick)) == 0) {
                     if allaround == 0 {
                         an = R_PointToAngle2(g, 
                             (*actor).x,
                             (*actor).y,
-                            (*(*player).mo).x,
-                            (*(*player).mo).y,
+                            (*(*player).mo.ptr(&g.p_tick)).x,
+                            (*(*player).mo.ptr(&g.p_tick)).y,
                         )
                         .wrapping_sub((*actor).angle);
                         if an > ANG90 as angle_t && an < ANG270 {
                             dist = P_AproxDistance(
-                                (*(*player).mo).x - (*actor).x,
-                                (*(*player).mo).y - (*actor).y,
+                                (*(*player).mo.ptr(&g.p_tick)).x - (*actor).x,
+                                (*(*player).mo.ptr(&g.p_tick)).y - (*actor).y,
                             );
                             if dist > MELEERANGE {
                                 current_block_9 = 4644295000439058019;
@@ -367,7 +367,7 @@ pub unsafe extern "C" fn P_LookForPlayers(g: &mut GameState,
                     match current_block_9 {
                         4644295000439058019 => {}
                         _ => {
-                            (*actor).target = MobjRef::of((*player).mo as *mut mobj_s);
+                            (*actor).target = MobjRef::of((*player).mo.ptr(&g.p_tick) as *mut mobj_s);
                             return true_0 as boolean;
                         }
                     }
@@ -423,7 +423,7 @@ pub unsafe extern "C" fn A_Look(g: &mut GameState, mut actor: *mut mobj_t) {
     let mut current_block: u64;
     let mut targ: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
     (*actor).threshold = 0 as ::core::ffi::c_int;
-    targ = (*(*(*actor).subsector).sector).soundtarget;
+    targ = (*(*(*actor).subsector).sector).soundtarget.ptr(&g.p_tick);
     if !targ.is_null() && (*targ).flags & MF_SHOOTABLE as ::core::ffi::c_int != 0 {
         (*actor).target = MobjRef::of(targ as *mut mobj_s);
         if (*actor).flags & MF_AMBUSH as ::core::ffi::c_int != 0 {
@@ -1447,21 +1447,21 @@ pub unsafe extern "C" fn A_BabyMetal(g: &mut GameState, mut mo: *mut mobj_t) {
 #[no_mangle]
 pub unsafe extern "C" fn A_OpenShotgun2(g: &mut GameState, mut player: *mut player_t, mut psp: *mut pspdef_t) {
     S_StartSound(g, 
-        (*player).mo as *mut ::core::ffi::c_void,
+        (*player).mo.ptr(&g.p_tick) as *mut ::core::ffi::c_void,
         sfx_dbopn as ::core::ffi::c_int,
     );
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_LoadShotgun2(g: &mut GameState, mut player: *mut player_t, mut psp: *mut pspdef_t) {
     S_StartSound(g, 
-        (*player).mo as *mut ::core::ffi::c_void,
+        (*player).mo.ptr(&g.p_tick) as *mut ::core::ffi::c_void,
         sfx_dbload as ::core::ffi::c_int,
     );
 }
 #[no_mangle]
 pub unsafe extern "C" fn A_CloseShotgun2(g: &mut GameState, mut player: *mut player_t, mut psp: *mut pspdef_t) {
     S_StartSound(g, 
-        (*player).mo as *mut ::core::ffi::c_void,
+        (*player).mo.ptr(&g.p_tick) as *mut ::core::ffi::c_void,
         sfx_dbcls as ::core::ffi::c_int,
     );
     A_ReFire(g, player, psp);

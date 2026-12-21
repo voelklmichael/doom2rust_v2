@@ -677,8 +677,8 @@ pub unsafe extern "C" fn P_ShootSpecialLine(g: &mut GameState, mut thing: *mut m
 #[no_mangle]
 pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: *mut player_t) {
     let mut sector: *mut sector_t = ::core::ptr::null_mut::<sector_t>();
-    sector = (*(*(*player).mo).subsector).sector;
-    if (*(*player).mo).z != (*sector).floorheight {
+    sector = (*(*(*player).mo.ptr(&g.p_tick)).subsector).sector;
+    if (*(*player).mo.ptr(&g.p_tick)).z != (*sector).floorheight {
         return;
     }
     match (*sector).special as ::core::ffi::c_int {
@@ -686,7 +686,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             if (*player).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0 {
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(g, 
-                        (*player).mo,
+                        (*player).mo.ptr(&g.p_tick),
                         ::core::ptr::null_mut::<mobj_t>(),
                         ::core::ptr::null_mut::<mobj_t>(),
                         10 as ::core::ffi::c_int,
@@ -698,7 +698,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             if (*player).powers[pw_ironfeet as ::core::ffi::c_int as usize] == 0 {
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(g, 
-                        (*player).mo,
+                        (*player).mo.ptr(&g.p_tick),
                         ::core::ptr::null_mut::<mobj_t>(),
                         ::core::ptr::null_mut::<mobj_t>(),
                         5 as ::core::ffi::c_int,
@@ -712,7 +712,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             {
                 if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                     P_DamageMobj(g, 
-                        (*player).mo,
+                        (*player).mo.ptr(&g.p_tick),
                         ::core::ptr::null_mut::<mobj_t>(),
                         ::core::ptr::null_mut::<mobj_t>(),
                         20 as ::core::ffi::c_int,
@@ -728,7 +728,7 @@ pub unsafe extern "C" fn P_PlayerInSpecialSector(g: &mut GameState, mut player: 
             (*player).cheats &= !(CF_GODMODE as ::core::ffi::c_int);
             if g.p_tick.leveltime & 0x1f as ::core::ffi::c_int == 0 {
                 P_DamageMobj(g, 
-                    (*player).mo,
+                    (*player).mo.ptr(&g.p_tick),
                     ::core::ptr::null_mut::<mobj_t>(),
                     ::core::ptr::null_mut::<mobj_t>(),
                     20 as ::core::ffi::c_int,

@@ -824,10 +824,10 @@ pub unsafe extern "C" fn P_UseLines(g: &mut GameState, mut player: *mut player_t
     let mut y1: fixed_t = 0;
     let mut x2: fixed_t = 0;
     let mut y2: fixed_t = 0;
-    g.p_map.usething = (*player).mo;
-    angle = ((*(*player).mo).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_int;
-    x1 = (*(*player).mo).x;
-    y1 = (*(*player).mo).y;
+    g.p_map.usething = (*player).mo.ptr(&g.p_tick);
+    angle = ((*(*player).mo.ptr(&g.p_tick)).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_int;
+    x1 = (*(*player).mo.ptr(&g.p_tick)).x;
+    y1 = (*(*player).mo.ptr(&g.p_tick)).y;
     x2 = x1 + (USERANGE >> FRACBITS) * *g.tables.finecosine.offset(angle as isize);
     y2 = y1 + (USERANGE >> FRACBITS) * g.tables.finesine[angle as usize];
     P_PathTraverse(g, 
