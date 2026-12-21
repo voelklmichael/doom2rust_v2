@@ -724,7 +724,7 @@ pub fn G_PlayerReborn(g: &mut GameState, player: ::core::ffi::c_int) {
 }
 pub unsafe fn G_CheckSpot(g: &mut GameState, 
     mut playernum: ::core::ffi::c_int,
-    mut mthing: *mut mapthing_t,
+    mthing: mapthing_t,
 ) -> boolean {
     let mut x: fixed_t = 0;
     let mut y: fixed_t = 0;
@@ -734,8 +734,8 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
     if !g.p_tick.alive(g.g_game.players[playernum as usize].mo) {
         i = 0 as ::core::ffi::c_int;
         while i < playernum {
-            if g.p_tick.mobj(g.g_game.players[i as usize].mo).x == ((*mthing).x as ::core::ffi::c_int) << FRACBITS
-                && g.p_tick.mobj(g.g_game.players[i as usize].mo).y == ((*mthing).y as ::core::ffi::c_int) << FRACBITS
+            if g.p_tick.mobj(g.g_game.players[i as usize].mo).x == (mthing.x as ::core::ffi::c_int) << FRACBITS
+                && g.p_tick.mobj(g.g_game.players[i as usize].mo).y == (mthing.y as ::core::ffi::c_int) << FRACBITS
             {
                 return false_0 as boolean;
             }
@@ -743,8 +743,8 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
         }
         return true_0 as boolean;
     }
-    x = (((*mthing).x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
-    y = (((*mthing).y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
+    x = ((mthing.x as ::core::ffi::c_int) << FRACBITS) as fixed_t;
+    y = ((mthing.y as ::core::ffi::c_int) << FRACBITS) as fixed_t;
     let __mo = g.g_game.players[playernum as usize].mo;
     if P_CheckPosition(g, __mo, x, y) == 0 {
         return false_0 as boolean;
@@ -759,7 +759,7 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
     let mut ya: fixed_t = 0;
     let mut an: ::core::ffi::c_int = 0;
     an = (ANG45 >> ANGLETOFINESHIFT)
-        * ((*mthing).angle as ::core::ffi::c_int / 45 as ::core::ffi::c_int);
+        * (mthing.angle as ::core::ffi::c_int / 45 as ::core::ffi::c_int);
     match an {
         4096 => {
             xa = g.tables.finetangent[2048 as ::core::ffi::c_int as usize];
@@ -804,27 +804,25 @@ pub unsafe fn G_DeathMatchSpawnPlayer(g: &mut GameState, mut playernum: ::core::
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut selections: ::core::ffi::c_int = 0;
-    selections = g.p_setup.deathmatch_p.offset_from(&raw mut g.p_setup.deathmatchstarts as *mut mapthing_t)
-        as ::core::ffi::c_long as ::core::ffi::c_int;
+    selections = g.p_setup.deathmatch_n as ::core::ffi::c_int;
     if selections < 4 as ::core::ffi::c_int {
         I_Error(g, &::std::format!("Only {} deathmatch spots, 4 required", selections));
     }
     j = 0 as ::core::ffi::c_int;
     while j < 20 as ::core::ffi::c_int {
         i = P_Random(g) % selections;
-        let __ms = (&raw mut g.p_setup.deathmatchstarts as *mut mapthing_t).offset(i as isize);
+        let __ms = g.p_setup.deathmatchstarts[i as usize];
         if G_CheckSpot(g, playernum, __ms) != 0
         {
             g.p_setup.deathmatchstarts[i as usize].type_0 =
                 (playernum + 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
-            { let __a0 = (&raw mut g.p_setup.deathmatchstarts as *mut mapthing_t).offset(i as isize)
-                    as *mut mapthing_t; P_SpawnPlayer(g, __a0); };
+            { let __a0 = g.p_setup.deathmatchstarts[i as usize]; P_SpawnPlayer(g, __a0); };
             return;
         }
         j += 1;
     }
     P_SpawnPlayer(g, 
-        (g.p_setup.playerstarts.as_ptr() as *mut mapthing_t).offset(playernum as isize) as *mut mapthing_t,
+        g.p_setup.playerstarts[playernum as usize],
     );
 }
 pub unsafe fn G_DoReborn(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
@@ -839,13 +837,11 @@ pub unsafe fn G_DoReborn(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
         }
         if G_CheckSpot(g, 
             playernum,
-            (g.p_setup.playerstarts.as_ptr() as *mut mapthing_t).offset(playernum as isize)
-                as *mut mapthing_t,
+            g.p_setup.playerstarts[playernum as usize],
         ) != 0
         {
             P_SpawnPlayer(g, 
-                (g.p_setup.playerstarts.as_ptr() as *mut mapthing_t).offset(playernum as isize)
-                    as *mut mapthing_t,
+                g.p_setup.playerstarts[playernum as usize],
             );
             return;
         }
@@ -853,14 +849,13 @@ pub unsafe fn G_DoReborn(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
         while i < MAXPLAYERS {
             if G_CheckSpot(g, 
                 playernum,
-                (g.p_setup.playerstarts.as_ptr() as *mut mapthing_t).offset(i as isize) as *mut mapthing_t,
+                g.p_setup.playerstarts[i as usize],
             ) != 0
             {
                 g.p_setup.playerstarts[i as usize].type_0 =
                     (playernum + 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
                 P_SpawnPlayer(g, 
-                    (g.p_setup.playerstarts.as_ptr() as *mut mapthing_t).offset(i as isize)
-                        as *mut mapthing_t,
+                    g.p_setup.playerstarts[i as usize],
                 );
                 g.p_setup.playerstarts[i as usize].type_0 =
                     (i + 1 as ::core::ffi::c_int) as ::core::ffi::c_short;
@@ -869,8 +864,7 @@ pub unsafe fn G_DoReborn(g: &mut GameState, mut playernum: ::core::ffi::c_int) {
             i += 1;
         }
         P_SpawnPlayer(g, 
-            (g.p_setup.playerstarts.as_ptr() as *mut mapthing_t).offset(playernum as isize)
-                as *mut mapthing_t,
+            g.p_setup.playerstarts[playernum as usize],
         );
     };
 }

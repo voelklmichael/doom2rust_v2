@@ -196,7 +196,7 @@ pub unsafe fn P_LoadThings(g: &mut GameState, lump: ::core::ffi::c_int) {
         {
             break;
         }
-        P_SpawnMapThing(g, &raw mut spawnthing);
+        P_SpawnMapThing(g, spawnthing);
     }
 }
 pub unsafe fn P_LoadLineDefs(g: &mut GameState, lump: ::core::ffi::c_int) {
@@ -456,7 +456,7 @@ pub unsafe fn P_SetupLevel(g: &mut GameState,
     P_GroupLines(g);
     P_LoadReject(g, lumpnum + ML_REJECT as ::core::ffi::c_int);
     g.g_game.bodyqueslot = 0 as ::core::ffi::c_int;
-    g.p_setup.deathmatch_p = &raw mut g.p_setup.deathmatchstarts as *mut mapthing_t;
+    g.p_setup.deathmatch_n = 0;
     P_LoadThings(g, lumpnum + ML_THINGS as ::core::ffi::c_int);
     if g.g_game.deathmatch != 0 {
         i = 0 as ::core::ffi::c_int;
@@ -502,7 +502,7 @@ pub struct PSetupState {
     pub blocklinks: Vec<MobjRef>,
     pub rejectmatrix: *mut byte,
     pub deathmatchstarts: [mapthing_t; 10],
-    pub deathmatch_p: *mut mapthing_t,
+    pub deathmatch_n: usize,
     pub lines: Vec<line_t>,
     pub bmapwidth: ::core::ffi::c_int,
     pub bmapheight: ::core::ffi::c_int,
@@ -551,7 +551,7 @@ impl PSetupState {
     type_0: 0,
     options: 0,
 }; 10],
-            deathmatch_p: ::core::ptr::null::<mapthing_t>() as *mut mapthing_t,
+            deathmatch_n: 0,
             lines: Vec::new(),
         }
     }
