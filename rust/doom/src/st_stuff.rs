@@ -46,7 +46,7 @@ pub fn ST_refreshBackground(g: &mut GameState) {
 }
 pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
     let mut i: i32;
-    if ev.type_0 == ev_keyup as i32 as u32
+    if ev.type_0 == ev_keyup
         && ev.data1 as u32 & 0xffff0000_u32 == AM_MSGHEADER as u32
     {
         match ev.data1 {
@@ -59,7 +59,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
             }
             _ => {}
         }
-    } else if ev.type_0 == ev_keydown as i32 as u32 {
+    } else if ev.type_0 == ev_keydown {
         if !g.g_game.netgame && g.g_game.gameskill != sk_nightmare {
             if cht_CheckCheat(&mut g.st_stuff.cheat_god, ev.data2 as i8) != 0 {
                 g.g_game.players[g.st_stuff.plyr].cheats ^= CF_GODMODE as i32;

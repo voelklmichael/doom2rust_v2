@@ -443,7 +443,7 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
         return;
     }
     let p: PlayerRef = PlayerRef::from_index((mthing.type_0 as i32 - 1) as i64);
-    if p.get(&g.g_game).playerstate == PST_REBORN as i32 as u32 {
+    if p.get(&g.g_game).playerstate == PST_REBORN {
         G_PlayerReborn(g, mthing.type_0 as i32 - 1);
     }
     let x: fixed_t = (mthing.x as i32) << FRACBITS;
@@ -506,7 +506,7 @@ pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
     } else if g.g_game.gameskill == sk_nightmare {
         4
     } else {
-        1 << (g.g_game.gameskill - 1)
+        1 << (g.g_game.gameskill as i32 - 1)
     };
     if mthing.options as i32 & bit == 0 {
         return;

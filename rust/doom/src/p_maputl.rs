@@ -39,10 +39,10 @@ pub fn P_PointOnLineSide(ps: &PSetupState, x: fixed_t, y: fixed_t, line: LineRef
     1
 }
 pub fn P_BoxOnLineSide(ps: &PSetupState, tmbox: &[fixed_t; 4], ld: LineRef) -> i32 {
-    let mut p1: i32 = 0;
-    let mut p2: i32 = 0;
+    let mut p1: i32;
+    let mut p2: i32;
     match ld.get(ps).slopetype {
-        0 => {
+        ST_HORIZONTAL => {
             p1 = (tmbox[BOXTOP as usize] > ld.get(ps).v1.get(ps).y) as i32;
             p2 = (tmbox[BOXBOTTOM as usize] > ld.get(ps).v1.get(ps).y) as i32;
             if ld.get(ps).dx < 0 {
@@ -50,7 +50,7 @@ pub fn P_BoxOnLineSide(ps: &PSetupState, tmbox: &[fixed_t; 4], ld: LineRef) -> i
                 p2 ^= 1;
             }
         }
-        1 => {
+        ST_VERTICAL => {
             p1 = (tmbox[BOXRIGHT as usize] < ld.get(ps).v1.get(ps).x) as i32;
             p2 = (tmbox[BOXLEFT as usize] < ld.get(ps).v1.get(ps).x) as i32;
             if ld.get(ps).dy < 0 {
@@ -58,15 +58,14 @@ pub fn P_BoxOnLineSide(ps: &PSetupState, tmbox: &[fixed_t; 4], ld: LineRef) -> i
                 p2 ^= 1;
             }
         }
-        2 => {
+        ST_POSITIVE => {
             p1 = P_PointOnLineSide(ps, tmbox[BOXLEFT as usize], tmbox[BOXTOP as usize], ld);
             p2 = P_PointOnLineSide(ps, tmbox[BOXRIGHT as usize], tmbox[BOXBOTTOM as usize], ld);
         }
-        3 => {
+        ST_NEGATIVE => {
             p1 = P_PointOnLineSide(ps, tmbox[BOXRIGHT as usize], tmbox[BOXTOP as usize], ld);
             p2 = P_PointOnLineSide(ps, tmbox[BOXLEFT as usize], tmbox[BOXBOTTOM as usize], ld);
         }
-        _ => {}
     }
     if p1 == p2 {
         return p1;

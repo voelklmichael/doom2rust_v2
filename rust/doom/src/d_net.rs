@@ -39,7 +39,7 @@ fn LoadGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     g.g_game.deathmatch = settings.deathmatch;
     g.d_main.startepisode = settings.episode;
     g.d_main.startmap = settings.map;
-    g.d_main.startskill = settings.skill;
+    g.d_main.startskill = skill_t::from_i32(settings.skill);
     g.d_main.startloadgame = settings.loadgame;
     g.g_game.lowres_turn = (settings.lowres_turn) != 0;
     g.d_main.nomonsters = (settings.nomonsters) != 0;
@@ -60,7 +60,7 @@ fn SaveGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     settings.deathmatch = g.g_game.deathmatch;
     settings.episode = g.d_main.startepisode;
     settings.map = g.d_main.startmap;
-    settings.skill = g.d_main.startskill;
+    settings.skill = g.d_main.startskill as i32;
     settings.loadgame = g.d_main.startloadgame;
     settings.gameversion = g.doomstat.gameversion as i32;
     settings.nomonsters = g.d_main.nomonsters as i32;
@@ -139,7 +139,7 @@ pub fn D_CheckNetGame(g: &mut GameState) {
     LoadGameSettings(g, &mut settings);
     println!(
         "startskill {} deathmatch: {} startmap: {} startepisode: {}",
-        { g.d_main.startskill },
+        { g.d_main.startskill as i32 },
         g.g_game.deathmatch,
         g.d_main.startmap,
         g.d_main.startepisode

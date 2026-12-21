@@ -101,7 +101,7 @@ pub fn F_Ticker(g: &mut GameState) {
     {
         g.f_finale.finalecount = 0_u32;
         g.f_finale.finalestage = F_STAGE_ARTSCREEN;
-        g.d_main.wipegamestate = 4294967295 as gamestate_t;
+        g.d_main.wipegamestate = GS_FORCE_WIPE;
         if g.g_game.gameepisode == 3 {
             S_StartMusic(g, mus_bunny as i32);
         }
@@ -157,7 +157,7 @@ pub fn F_TextWrite(g: &mut GameState) {
     }
 }
 pub fn F_StartCast(g: &mut GameState) {
-    g.d_main.wipegamestate = 4294967295 as gamestate_t;
+    g.d_main.wipegamestate = GS_FORCE_WIPE;
     g.f_finale.castnum = 0;
     g.f_finale.caststate = (g.info.mobjinfo
         [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
@@ -325,7 +325,7 @@ pub fn F_CastTicker(g: &mut GameState) {
     }
 }
 pub fn F_CastResponder(g: &mut GameState, ev: &event_t) -> bool {
-    if ev.type_0 != ev_keydown as i32 as u32 {
+    if ev.type_0 != ev_keydown {
         return false;
     }
     if g.f_finale.castdeath {

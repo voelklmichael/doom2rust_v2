@@ -211,7 +211,7 @@ pub fn A_Lower(g: &mut GameState, player: PlayerRef, psp: usize) {
     if player.get(&g.g_game).psprites[psp].sy < 128 * FRACUNIT {
         return;
     }
-    if player.get(&g.g_game).playerstate == PST_DEAD as i32 as u32 {
+    if player.get(&g.g_game).playerstate == PST_DEAD {
         player.get_mut(&mut g.g_game).psprites[psp].sy = 128 * FRACUNIT;
         return;
     }

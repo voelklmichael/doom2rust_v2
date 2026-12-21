@@ -553,7 +553,7 @@ pub fn M_SaveGame(g: &mut GameState, _choice: i32) {
         );
         return;
     }
-    if g.g_game.gamestate != GS_LEVEL as i32 as u32 {
+    if g.g_game.gamestate != GS_LEVEL {
         return;
     }
     M_SetupNextMenu(g, MENU_SAVE);
@@ -573,7 +573,7 @@ pub fn M_QuickSave(g: &mut GameState) {
         S_StartSoundNoOrigin(g, sfx_oof as i32);
         return;
     }
-    if g.g_game.gamestate != GS_LEVEL as i32 as u32 {
+    if g.g_game.gamestate != GS_LEVEL {
         return;
     }
     if g.m_menu.quickSaveSlot < 0 {
@@ -771,7 +771,7 @@ pub fn M_VerifyNightmare(g: &mut GameState, key: i32) {
     }
     {
         let __a1 = g.m_menu.epi + 1;
-        G_DeferedInitNew(g, nightmare as i32, __a1, 1);
+        G_DeferedInitNew(g, skill_t::from_i32(nightmare as i32), __a1, 1);
     };
     M_ClearMenus(g);
 }
@@ -787,7 +787,7 @@ pub fn M_ChooseSkill(g: &mut GameState, choice: i32) {
     }
     {
         let __a1 = g.m_menu.epi + 1;
-        G_DeferedInitNew(g, choice, __a1, 1);
+        G_DeferedInitNew(g, skill_t::from_i32(choice), __a1, 1);
     };
     M_ClearMenus(g);
 }
@@ -1068,8 +1068,8 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
     let mut key: i32;
     let mut i: i32;
     if g.g_game.testcontrols {
-        if ev.type_0 == ev_quit as i32 as u32
-            || ev.type_0 == ev_keydown as i32 as u32
+        if ev.type_0 == ev_quit
+            || ev.type_0 == ev_keydown
                 && (ev.data1 == g.m_controls.key_menu_activate
                     || ev.data1 == g.m_controls.key_menu_quit)
         {
@@ -1078,7 +1078,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
         }
         return false;
     }
-    if ev.type_0 == ev_quit as i32 as u32 {
+    if ev.type_0 == ev_quit {
         if g.m_menu.menuactive
             && g.m_menu.messageToPrint != 0
             && g.m_menu.messageRoutine.is_some_and(|f| {
@@ -1097,7 +1097,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
     }
     ch = 0;
     key = -1;
-    if ev.type_0 == ev_joystick as i32 as u32 && g.m_menu.joywait < I_GetTime(g) {
+    if ev.type_0 == ev_joystick && g.m_menu.joywait < I_GetTime(g) {
         if ev.data3 < 0 {
             key = g.m_controls.key_menu_up;
             g.m_menu.joywait = I_GetTime(g) + 5;
@@ -1124,7 +1124,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
             key = g.m_controls.key_menu_activate;
             g.m_menu.joywait = I_GetTime(g) + 5;
         }
-    } else if ev.type_0 == ev_mouse as i32 as u32 && g.m_menu.mousewait < I_GetTime(g) {
+    } else if ev.type_0 == ev_mouse && g.m_menu.mousewait < I_GetTime(g) {
         g.m_menu.mousey += ev.data3;
         if g.m_menu.mousey < g.m_menu.lasty - 30 {
             key = g.m_controls.key_menu_down;
@@ -1157,7 +1157,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
             key = g.m_controls.key_menu_back;
             g.m_menu.mousewait = I_GetTime(g) + 15;
         }
-    } else if ev.type_0 == ev_keydown as i32 as u32 {
+    } else if ev.type_0 == ev_keydown {
         key = ev.data1;
         ch = ev.data2;
     }

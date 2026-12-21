@@ -28,12 +28,29 @@ pub const pw_ironfeet: C2RustUnnamed_NUMPOWERS = 3;
 pub const pw_invisibility: C2RustUnnamed_NUMPOWERS = 2;
 pub const pw_strength: C2RustUnnamed_NUMPOWERS = 1;
 pub const pw_invulnerability: C2RustUnnamed_NUMPOWERS = 0;
-pub type evtype_t = u32;
-pub const ev_quit: evtype_t = 4;
-pub const ev_joystick: evtype_t = 3;
-pub const ev_mouse: evtype_t = 2;
-pub const ev_keyup: evtype_t = 1;
-pub const ev_keydown: evtype_t = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum evtype_t {
+    ev_keydown = 0,
+    ev_keyup = 1,
+    ev_mouse = 2,
+    ev_joystick = 3,
+    ev_quit = 4,
+}
+impl evtype_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => ev_keydown,
+            1 => ev_keyup,
+            2 => ev_mouse,
+            3 => ev_joystick,
+            4 => ev_quit,
+            _ => panic!("invalid evtype_t: {}", v),
+        }
+    }
+}
+pub use evtype_t::*;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct event_t {
@@ -1437,10 +1454,25 @@ impl ticcmd_t {
         }
     }
 }
-pub type playerstate_t = u32;
-pub const PST_REBORN: playerstate_t = 2;
-pub const PST_DEAD: playerstate_t = 1;
-pub const PST_LIVE: playerstate_t = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum playerstate_t {
+    PST_LIVE = 0,
+    PST_DEAD = 1,
+    PST_REBORN = 2,
+}
+impl playerstate_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => PST_LIVE,
+            1 => PST_DEAD,
+            2 => PST_REBORN,
+            _ => panic!("invalid playerstate_t: {}", v),
+        }
+    }
+}
+pub use playerstate_t::*;
 #[derive(Copy, Clone, Default)]
 #[repr(C)]
 pub struct subsector_s {
@@ -1485,11 +1517,28 @@ pub struct line_s {
     pub validcount: i32,
     pub specialdata: SpecialRef,
 }
-pub type slopetype_t = u32;
-pub const ST_NEGATIVE: slopetype_t = 3;
-pub const ST_POSITIVE: slopetype_t = 2;
-pub const ST_VERTICAL: slopetype_t = 1;
-pub const ST_HORIZONTAL: slopetype_t = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum slopetype_t {
+    #[default]
+    ST_HORIZONTAL = 0,
+    ST_VERTICAL = 1,
+    ST_POSITIVE = 2,
+    ST_NEGATIVE = 3,
+}
+impl slopetype_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => ST_HORIZONTAL,
+            1 => ST_VERTICAL,
+            2 => ST_POSITIVE,
+            3 => ST_NEGATIVE,
+            _ => panic!("invalid slopetype_t: {}", v),
+        }
+    }
+}
+pub use slopetype_t::*;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct vertex_t {
@@ -1706,27 +1755,83 @@ pub const exe_doom_1_8: GameVersion_t = 3;
 pub const exe_doom_1_7: GameVersion_t = 2;
 pub const exe_doom_1_666: GameVersion_t = 1;
 pub const exe_doom_1_2: GameVersion_t = 0;
-pub type skill_t = i32;
-pub const sk_nightmare: skill_t = 4;
-pub const sk_medium: skill_t = 2;
-pub const sk_easy: skill_t = 1;
-pub const sk_baby: skill_t = 0;
-pub type gamestate_t = u32;
-pub const GS_DEMOSCREEN: gamestate_t = 3;
-pub const GS_FINALE: gamestate_t = 2;
-pub const GS_INTERMISSION: gamestate_t = 1;
-pub const GS_LEVEL: gamestate_t = 0;
-pub type gameaction_t = u32;
-pub const ga_screenshot: gameaction_t = 9;
-pub const ga_worlddone: gameaction_t = 8;
-pub const ga_victory: gameaction_t = 7;
-pub const ga_completed: gameaction_t = 6;
-pub const ga_playdemo: gameaction_t = 5;
-pub const ga_savegame: gameaction_t = 4;
-pub const ga_loadgame: gameaction_t = 3;
-pub const ga_newgame: gameaction_t = 2;
-pub const ga_loadlevel: gameaction_t = 1;
-pub const ga_nothing: gameaction_t = 0;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(i32)]
+#[allow(non_camel_case_types)]
+pub enum skill_t {
+    sk_baby = 0,
+    sk_easy = 1,
+    sk_medium = 2,
+    sk_nightmare = 4,
+}
+impl skill_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => sk_baby,
+            1 => sk_easy,
+            2 => sk_medium,
+            4 => sk_nightmare,
+            _ => panic!("invalid skill_t: {}", v),
+        }
+    }
+}
+pub use skill_t::*;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(i32)]
+#[allow(non_camel_case_types)]
+pub enum gamestate_t {
+    GS_FORCE_WIPE = -1,
+    GS_LEVEL = 0,
+    GS_INTERMISSION = 1,
+    GS_FINALE = 2,
+    GS_DEMOSCREEN = 3,
+}
+impl gamestate_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            -1 => GS_FORCE_WIPE,
+            0 => GS_LEVEL,
+            1 => GS_INTERMISSION,
+            2 => GS_FINALE,
+            3 => GS_DEMOSCREEN,
+            _ => panic!("invalid gamestate_t: {}", v),
+        }
+    }
+}
+pub use gamestate_t::*;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[repr(u32)]
+#[allow(non_camel_case_types)]
+pub enum gameaction_t {
+    ga_nothing = 0,
+    ga_loadlevel = 1,
+    ga_newgame = 2,
+    ga_loadgame = 3,
+    ga_savegame = 4,
+    ga_playdemo = 5,
+    ga_completed = 6,
+    ga_victory = 7,
+    ga_worlddone = 8,
+    ga_screenshot = 9,
+}
+impl gameaction_t {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => ga_nothing,
+            1 => ga_loadlevel,
+            2 => ga_newgame,
+            3 => ga_loadgame,
+            4 => ga_savegame,
+            5 => ga_playdemo,
+            6 => ga_completed,
+            7 => ga_victory,
+            8 => ga_worlddone,
+            9 => ga_screenshot,
+            _ => panic!("invalid gameaction_t: {}", v),
+        }
+    }
+}
+pub use gameaction_t::*;
 pub type C2RustUnnamed_NUMMUSIC = u32;
 pub const NUMMUSIC: C2RustUnnamed_NUMMUSIC = 68;
 pub const mus_dm2int: C2RustUnnamed_NUMMUSIC = 67;

@@ -255,12 +255,12 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
     let key: i32;
     rc = false_0;
     if !g.am_map.automapactive {
-        if ev.type_0 == ev_keydown as i32 as u32 && ev.data1 == g.m_controls.key_map_toggle {
+        if ev.type_0 == ev_keydown && ev.data1 == g.m_controls.key_map_toggle {
             AM_Start(g);
             g.g_game.viewactive = false;
             rc = true_0;
         }
-    } else if ev.type_0 == ev_keydown as i32 as u32 {
+    } else if ev.type_0 == ev_keydown {
         rc = true_0;
         key = ev.data1;
         if key == g.m_controls.key_map_east {
@@ -335,7 +335,7 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
             rc = false_0;
             g.am_map.cheating = (g.am_map.cheating + 1) % 3;
         }
-    } else if ev.type_0 == ev_keyup as i32 as u32 {
+    } else if ev.type_0 == ev_keyup {
         rc = false_0;
         key = ev.data1;
         if key == g.m_controls.key_map_east || key == g.m_controls.key_map_west {

@@ -230,10 +230,10 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
     if ev.data1 == KEY_RSHIFT {
         return false;
     } else if ev.data1 == KEY_RALT || ev.data1 == KEY_LALT {
-        g.hu_stuff.altdown = ev.type_0 == ev_keydown as i32 as u32;
+        g.hu_stuff.altdown = ev.type_0 == ev_keydown;
         return false;
     }
-    if ev.type_0 != ev_keydown as i32 as u32 {
+    if ev.type_0 != ev_keydown {
         return false;
     }
     if !g.hu_stuff.chat_on {
