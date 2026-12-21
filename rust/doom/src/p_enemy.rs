@@ -923,7 +923,7 @@ pub unsafe extern "C" fn A_VileChase(g: &mut GameState, actor: MobjRef) {
                 if P_BlockThingsIterator(g, 
                     bx,
                     by,
-                    Some(PIT_VileCheck as unsafe extern "C" fn(&mut GameState, MobjRef) -> boolean),
+                    Some(PIT_VileCheck),
                 ) == 0
                 {
                     temp = g.p_tick.mobj(actor).target;

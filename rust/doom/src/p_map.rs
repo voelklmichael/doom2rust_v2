@@ -87,7 +87,7 @@ pub unsafe extern "C" fn P_TeleportMove(g: &mut GameState,
             if P_BlockThingsIterator(g, 
                 bx,
                 by,
-                Some(PIT_StompThing as unsafe extern "C" fn(&mut GameState, MobjRef) -> boolean),
+                Some(PIT_StompThing),
             ) == 0
             {
                 return false_0 as boolean;
@@ -284,7 +284,7 @@ pub unsafe extern "C" fn P_CheckPosition(g: &mut GameState,
             if P_BlockThingsIterator(g, 
                 bx,
                 by,
-                Some(PIT_CheckThing as unsafe extern "C" fn(&mut GameState, MobjRef) -> boolean),
+                Some(PIT_CheckThing),
             ) == 0
             {
                 return false_0 as boolean;
@@ -308,7 +308,7 @@ pub unsafe extern "C" fn P_CheckPosition(g: &mut GameState,
             if P_BlockLinesIterator(g, 
                 bx,
                 by,
-                Some(PIT_CheckLine as unsafe extern "C" fn(&mut GameState, LineRef) -> boolean),
+                Some(PIT_CheckLine),
             ) == 0
             {
                 return false_0 as boolean;
@@ -502,7 +502,7 @@ pub unsafe extern "C" fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
             leadx + g.p_tick.mobj(mo).momx,
             leady + g.p_tick.mobj(mo).momy,
             PT_ADDLINES,
-            Some(PTR_SlideTraverse as unsafe extern "C" fn(&mut GameState, intercept_t) -> boolean),
+            Some(PTR_SlideTraverse),
         );
         P_PathTraverse(g, 
             trailx,
@@ -510,7 +510,7 @@ pub unsafe extern "C" fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
             trailx + g.p_tick.mobj(mo).momx,
             leady + g.p_tick.mobj(mo).momy,
             PT_ADDLINES,
-            Some(PTR_SlideTraverse as unsafe extern "C" fn(&mut GameState, intercept_t) -> boolean),
+            Some(PTR_SlideTraverse),
         );
         P_PathTraverse(g, 
             leadx,
@@ -518,7 +518,7 @@ pub unsafe extern "C" fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
             leadx + g.p_tick.mobj(mo).momx,
             traily + g.p_tick.mobj(mo).momy,
             PT_ADDLINES,
-            Some(PTR_SlideTraverse as unsafe extern "C" fn(&mut GameState, intercept_t) -> boolean),
+            Some(PTR_SlideTraverse),
         );
         if g.p_map.bestslidefrac == FRACUNIT + 1 as ::core::ffi::c_int {
             break;
@@ -760,7 +760,7 @@ pub unsafe extern "C" fn P_AimLineAttack(g: &mut GameState,
         x2,
         y2,
         PT_ADDLINES | PT_ADDTHINGS,
-        Some(PTR_AimTraverse as unsafe extern "C" fn(&mut GameState, intercept_t) -> boolean),
+        Some(PTR_AimTraverse),
     );
     if !!g.p_tick.alive(g.p_map.linetarget) {
         return g.p_map.aimslope;
@@ -793,7 +793,7 @@ pub unsafe extern "C" fn P_LineAttack(g: &mut GameState,
         x2,
         y2,
         PT_ADDLINES | PT_ADDTHINGS,
-        Some(PTR_ShootTraverse as unsafe extern "C" fn(&mut GameState, intercept_t) -> boolean),
+        Some(PTR_ShootTraverse),
     );
 }
 #[no_mangle]
@@ -833,7 +833,7 @@ pub unsafe extern "C" fn P_UseLines(g: &mut GameState, player: PlayerRef) {
         x2,
         y2,
         PT_ADDLINES,
-        Some(PTR_UseTraverse as unsafe extern "C" fn(&mut GameState, intercept_t) -> boolean),
+        Some(PTR_UseTraverse),
     );
 }
 #[no_mangle]
@@ -895,7 +895,7 @@ pub unsafe extern "C" fn P_RadiusAttack(g: &mut GameState,
             P_BlockThingsIterator(g, 
                 x,
                 y,
-                Some(PIT_RadiusAttack as unsafe extern "C" fn(&mut GameState, MobjRef) -> boolean),
+                Some(PIT_RadiusAttack),
             );
             x += 1;
         }
@@ -954,7 +954,7 @@ pub unsafe extern "C" fn P_ChangeSector(g: &mut GameState, sector: SectorRef, mu
             P_BlockThingsIterator(g, 
                 x,
                 y,
-                Some(PIT_ChangeSector as unsafe extern "C" fn(&mut GameState, MobjRef) -> boolean),
+                Some(PIT_ChangeSector),
             );
             y += 1;
         }

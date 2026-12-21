@@ -259,7 +259,7 @@ pub unsafe extern "C" fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
 pub unsafe extern "C" fn P_BlockLinesIterator(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
-    mut func: Option<unsafe extern "C" fn(&mut GameState, LineRef) -> boolean>,
+    mut func: Option<fn(&mut GameState, LineRef) -> boolean>,
 ) -> boolean {
     let mut offset: ::core::ffi::c_int = 0;
     let mut ld: LineRef = LineRef::NONE;
@@ -289,7 +289,7 @@ pub unsafe extern "C" fn P_BlockLinesIterator(g: &mut GameState,
 pub unsafe extern "C" fn P_BlockThingsIterator(g: &mut GameState, 
     mut x: ::core::ffi::c_int,
     mut y: ::core::ffi::c_int,
-    mut func: Option<unsafe extern "C" fn(&mut GameState, MobjRef) -> boolean>,
+    mut func: Option<fn(&mut GameState, MobjRef) -> boolean>,
 ) -> boolean {
     let mut mobj: MobjRef = MobjRef::NONE;
     if x < 0 as ::core::ffi::c_int
@@ -518,7 +518,7 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
     mut x2: fixed_t,
     mut y2: fixed_t,
     mut flags: ::core::ffi::c_int,
-    mut trav: Option<unsafe extern "C" fn(&mut GameState, intercept_t) -> boolean>,
+    mut trav: Option<fn(&mut GameState, intercept_t) -> boolean>,
 ) -> boolean {
     let mut xt1: fixed_t = 0;
     let mut yt1: fixed_t = 0;
@@ -615,7 +615,7 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
             if P_BlockLinesIterator(g, 
                 mapx,
                 mapy,
-                Some(PIT_AddLineIntercepts as unsafe extern "C" fn(&mut GameState, LineRef) -> boolean),
+                Some(PIT_AddLineIntercepts),
             ) == 0
             {
                 return false_0 as boolean;
@@ -625,7 +625,7 @@ pub unsafe extern "C" fn P_PathTraverse(g: &mut GameState,
             if P_BlockThingsIterator(g, 
                 mapx,
                 mapy,
-                Some(PIT_AddThingIntercepts as unsafe extern "C" fn(&mut GameState, MobjRef) -> boolean),
+                Some(PIT_AddThingIntercepts),
             ) == 0
             {
                 return false_0 as boolean;
