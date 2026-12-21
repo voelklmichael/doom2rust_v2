@@ -85,7 +85,7 @@ pub fn R_PointOnSide(
     }
     return 1 as ::core::ffi::c_int;
 }
-pub unsafe fn R_PointOnSegSide(ps: &PSetupState,
+pub fn R_PointOnSegSide(ps: &PSetupState,
     mut x: fixed_t,
     mut y: fixed_t,
     line: SegRef,
@@ -98,10 +98,10 @@ pub unsafe fn R_PointOnSegSide(ps: &PSetupState,
     let mut dy: fixed_t = 0;
     let mut left: fixed_t = 0;
     let mut right: fixed_t = 0;
-    lx = (*line.get(ps).v1.ptr(&(*ps))).x;
-    ly = (*line.get(ps).v1.ptr(&(*ps))).y;
-    ldx = (*line.get(ps).v2.ptr(&(*ps))).x - lx;
-    ldy = (*line.get(ps).v2.ptr(&(*ps))).y - ly;
+    lx = line.get(ps).v1.get(&(*ps)).x;
+    ly = line.get(ps).v1.get(&(*ps)).y;
+    ldx = line.get(ps).v2.get(&(*ps)).x - lx;
+    ldy = line.get(ps).v2.get(&(*ps)).y - ly;
     if ldx == 0 {
         if x <= lx {
             return (ldy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
@@ -453,21 +453,22 @@ pub fn R_PointInSubsector(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> 
     }
     SubsectorRef((nodenum & !NF_SUBSECTOR) as i64)
 }
-pub unsafe fn R_SetupFrame(g: &mut GameState, mut player: *mut player_t) {
+pub fn R_SetupFrame(g: &mut GameState, player_num: usize) {
+    let player = g.g_game.players[player_num];
     let mut i: ::core::ffi::c_int = 0;
-    g.r_main.viewplayer = player;
-    g.r_main.viewx = (*(*player).mo.ptr(&g.p_tick)).x;
-    g.r_main.viewy = (*(*player).mo.ptr(&g.p_tick)).y;
-    g.r_main.viewangle = (*(*player).mo.ptr(&g.p_tick))
+    g.r_main.viewplayer = player_num;
+    g.r_main.viewx = g.p_tick.mobj(player.mo).x;
+    g.r_main.viewy = g.p_tick.mobj(player.mo).y;
+    g.r_main.viewangle = g.p_tick.mobj(player.mo)
         .angle
         .wrapping_add(g.r_main.viewangleoffset as angle_t);
-    g.r_main.extralight = (*player).extralight;
-    g.r_main.viewz = (*player).viewz;
+    g.r_main.extralight = player.extralight;
+    g.r_main.viewz = player.viewz;
     g.r_main.viewsin = g.tables.finesine[(g.r_main.viewangle >> ANGLETOFINESHIFT) as usize];
     g.r_main.viewcos = g.tables.finesine[2048 + ((g.r_main.viewangle >> ANGLETOFINESHIFT)) as usize];
     g.r_main.sscount = 0 as ::core::ffi::c_int;
-    if (*player).fixedcolormap != 0 {
-        g.r_main.fixedcolormap = ((*player).fixedcolormap * 256 as ::core::ffi::c_int) as usize;
+    if player.fixedcolormap != 0 {
+        g.r_main.fixedcolormap = (player.fixedcolormap * 256 as ::core::ffi::c_int) as usize;
         i = 0 as ::core::ffi::c_int;
         while i < MAXLIGHTSCALE {
             g.r_main.scalelightfixed[i as usize] = g.r_main.fixedcolormap;
@@ -480,7 +481,7 @@ pub unsafe fn R_SetupFrame(g: &mut GameState, mut player: *mut player_t) {
     g.r_main.framecount += 1;
     g.r_main.validcount += 1;
 }
-pub unsafe fn R_RenderPlayerView(g: &mut GameState, mut player: *mut player_t) {
+pub unsafe fn R_RenderPlayerView(g: &mut GameState, player: usize) {
     R_SetupFrame(g, player);
     R_ClearClipSegs(g);
     R_ClearDrawSegs(g);
@@ -513,7 +514,7 @@ pub struct RMainState {
     pub viewangle: angle_t,
     pub viewcos: fixed_t,
     pub viewsin: fixed_t,
-    pub viewplayer: *mut player_t,
+    pub viewplayer: usize,
     pub detailshift: ::core::ffi::c_int,
     pub clipangle: angle_t,
     pub viewangletox: [::core::ffi::c_int; 4096],
@@ -552,7 +553,7 @@ impl RMainState {
             viewangle: 0,
             viewcos: 0,
             viewsin: 0,
-            viewplayer: ::core::ptr::null::<player_t>() as *mut player_t,
+            viewplayer: 0,
             detailshift: 0,
             clipangle: 0,
             viewangletox: [0; 4096],

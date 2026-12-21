@@ -43,7 +43,7 @@ use crate::types::{
     true_0,
 };
 use crate::src::game::{GameState};
-pub unsafe fn R_RenderMaskedSegRange(g: &mut GameState, 
+pub fn R_RenderMaskedSegRange(g: &mut GameState, 
     ds: usize,
     mut x1: ::core::ffi::c_int,
     mut x2: ::core::ffi::c_int,
@@ -52,14 +52,14 @@ pub unsafe fn R_RenderMaskedSegRange(g: &mut GameState,
     let mut col: *mut column_t = ::core::ptr::null_mut::<column_t>();
     let mut lightnum: ::core::ffi::c_int = 0;
     let mut texnum: ::core::ffi::c_int = 0;
-    g.r_bsp.curline = SegRef::of(&g.p_setup, g.r_bsp.drawsegs[ds].curline.ptr(&g.p_setup));
+    g.r_bsp.curline = g.r_bsp.drawsegs[ds].curline;
     g.r_bsp.frontsector = g.r_bsp.curline.get(&g.p_setup).frontsector;
     g.r_bsp.backsector = g.r_bsp.curline.get(&g.p_setup).backsector;
-    texnum = g.r_data.texturetranslation[(*g.r_bsp.curline.get(&g.p_setup).sidedef.ptr(&g.p_setup)).midtexture as usize];
+    texnum = g.r_data.texturetranslation[g.r_bsp.curline.get(&g.p_setup).sidedef.get(&g.p_setup).midtexture as usize];
     lightnum = (g.r_bsp.frontsector.get(&g.p_setup).lightlevel as ::core::ffi::c_int >> LIGHTSEGSHIFT) + g.r_main.extralight;
-    if (*g.r_bsp.curline.get(&g.p_setup).v1.ptr(&g.p_setup)).y == (*g.r_bsp.curline.get(&g.p_setup).v2.ptr(&g.p_setup)).y {
+    if g.r_bsp.curline.get(&g.p_setup).v1.get(&g.p_setup).y == g.r_bsp.curline.get(&g.p_setup).v2.get(&g.p_setup).y {
         lightnum -= 1;
-    } else if (*g.r_bsp.curline.get(&g.p_setup).v1.ptr(&g.p_setup)).x == (*g.r_bsp.curline.get(&g.p_setup).v2.ptr(&g.p_setup)).x {
+    } else if g.r_bsp.curline.get(&g.p_setup).v1.get(&g.p_setup).x == g.r_bsp.curline.get(&g.p_setup).v2.get(&g.p_setup).x {
         lightnum += 1;
     }
     if lightnum < 0 as ::core::ffi::c_int {
@@ -89,7 +89,7 @@ pub unsafe fn R_RenderMaskedSegRange(g: &mut GameState,
         };
         g.r_draw.dc_texturemid = g.r_draw.dc_texturemid - g.r_main.viewz;
     }
-    g.r_draw.dc_texturemid += (*g.r_bsp.curline.get(&g.p_setup).sidedef.ptr(&g.p_setup)).rowoffset;
+    g.r_draw.dc_texturemid += g.r_bsp.curline.get(&g.p_setup).sidedef.get(&g.p_setup).rowoffset;
     if g.r_main.fixedcolormap != CM_NULL {
         g.r_draw.dc_colormap = g.r_main.fixedcolormap;
     }
@@ -232,7 +232,7 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
         g.r_segs.rw_x += 1;
     }
 }
-pub unsafe fn R_StoreWallRange(g: &mut GameState, 
+pub fn R_StoreWallRange(g: &mut GameState, 
     mut start: ::core::ffi::c_int,
     mut stop: ::core::ffi::c_int,
 ) {
@@ -258,7 +258,7 @@ pub unsafe fn R_StoreWallRange(g: &mut GameState,
         offsetangle = ANG90 as angle_t;
     }
     distangle = (ANG90 as angle_t).wrapping_sub(offsetangle);
-    hyp = { let __a0 = (*g.r_bsp.curline.get(&g.p_setup).v1.ptr(&g.p_setup)).x; let __a1 = (*g.r_bsp.curline.get(&g.p_setup).v1.ptr(&g.p_setup)).y; R_PointToDist(g, __a0, __a1) };
+    hyp = { let __a0 = g.r_bsp.curline.get(&g.p_setup).v1.get(&g.p_setup).x; let __a1 = g.r_bsp.curline.get(&g.p_setup).v1.get(&g.p_setup).y; R_PointToDist(g, __a0, __a1) };
     sineval = g.tables.finesine[(distangle >> ANGLETOFINESHIFT) as usize];
     g.r_segs.rw_distance = FixedMul(hyp, sineval);
     g.r_segs.rw_x = start;
@@ -411,9 +411,9 @@ pub unsafe fn R_StoreWallRange(g: &mut GameState,
         if g.r_main.fixedcolormap == CM_NULL {
             lightnum =
                 (g.r_bsp.frontsector.get(&g.p_setup).lightlevel as ::core::ffi::c_int >> LIGHTSEGSHIFT) + g.r_main.extralight;
-            if (*g.r_bsp.curline.get(&g.p_setup).v1.ptr(&g.p_setup)).y == (*g.r_bsp.curline.get(&g.p_setup).v2.ptr(&g.p_setup)).y {
+            if g.r_bsp.curline.get(&g.p_setup).v1.get(&g.p_setup).y == g.r_bsp.curline.get(&g.p_setup).v2.get(&g.p_setup).y {
                 lightnum -= 1;
-            } else if (*g.r_bsp.curline.get(&g.p_setup).v1.ptr(&g.p_setup)).x == (*g.r_bsp.curline.get(&g.p_setup).v2.ptr(&g.p_setup)).x {
+            } else if g.r_bsp.curline.get(&g.p_setup).v1.get(&g.p_setup).x == g.r_bsp.curline.get(&g.p_setup).v2.get(&g.p_setup).x {
                 lightnum += 1;
             }
             if lightnum < 0 as ::core::ffi::c_int {

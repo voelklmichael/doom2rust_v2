@@ -232,7 +232,8 @@ pub fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t, x1: ::core::ffi::c_i
     }
     g.r_main.colfunc = g.r_main.basecolfunc;
 }
-pub unsafe fn R_ProjectSprite(g: &mut GameState, mut thing: *mut mobj_t) {
+pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
+    let thing = *g.p_tick.mobj(thing_ref);
     let mut tr_x: fixed_t = 0;
     let mut tr_y: fixed_t = 0;
     let mut gxt: fixed_t = 0;
@@ -249,8 +250,8 @@ pub unsafe fn R_ProjectSprite(g: &mut GameState, mut thing: *mut mobj_t) {
     let mut vis: usize;
     let mut ang: angle_t = 0;
     let mut iscale: fixed_t = 0;
-    tr_x = (*thing).x - g.r_main.viewx;
-    tr_y = (*thing).y - g.r_main.viewy;
+    tr_x = thing.x - g.r_main.viewx;
+    tr_y = thing.y - g.r_main.viewy;
     gxt = FixedMul(tr_x, g.r_main.viewcos);
     gyt = -FixedMul(tr_y, g.r_main.viewsin);
     tz = gxt - gyt;
@@ -264,18 +265,18 @@ pub unsafe fn R_ProjectSprite(g: &mut GameState, mut thing: *mut mobj_t) {
     if (tx as ::core::ffi::c_int).wrapping_abs() > tz << 2 as ::core::ffi::c_int {
         return;
     }
-    if (*thing).sprite as ::core::ffi::c_uint >= g.r_things.numsprites as ::core::ffi::c_uint {
-        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite number {} ", (*thing).sprite as ::core::ffi::c_uint));
+    if thing.sprite as ::core::ffi::c_uint >= g.r_things.numsprites as ::core::ffi::c_uint {
+        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite number {} ", thing.sprite as ::core::ffi::c_uint));
     }
-    let sprdef = &g.r_things.sprites[(*thing).sprite as usize];
-    if (*thing).frame & FF_FRAMEMASK >= sprdef.numframes {
-        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite frame {} : {} ", (*thing).sprite as ::core::ffi::c_uint, (*thing).frame));
+    let sprdef = &g.r_things.sprites[thing.sprite as usize];
+    if thing.frame & FF_FRAMEMASK >= sprdef.numframes {
+        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite frame {} : {} ", thing.sprite as ::core::ffi::c_uint, thing.frame));
     }
-    let sprframe = sprdef.spriteframes[((*thing).frame & FF_FRAMEMASK) as usize];
+    let sprframe = sprdef.spriteframes[(thing.frame & FF_FRAMEMASK) as usize];
     if sprframe.rotate != 0 {
-        ang = R_PointToAngle(g, (*thing).x, (*thing).y);
+        ang = R_PointToAngle(g, thing.x, thing.y);
         rot = (ang as ::core::ffi::c_uint)
-            .wrapping_sub((*thing).angle as ::core::ffi::c_uint)
+            .wrapping_sub(thing.angle as ::core::ffi::c_uint)
             .wrapping_add(
                 ((ANG45 / 2 as ::core::ffi::c_int) as ::core::ffi::c_uint)
                     .wrapping_mul(9 as ::core::ffi::c_uint),
@@ -300,12 +301,12 @@ pub unsafe fn R_ProjectSprite(g: &mut GameState, mut thing: *mut mobj_t) {
         return;
     }
     vis = R_NewVisSprite(g);
-    g.r_things.vissprites[vis].mobjflags = (*thing).flags;
+    g.r_things.vissprites[vis].mobjflags = thing.flags;
     g.r_things.vissprites[vis].scale = xscale << g.r_main.detailshift;
-    g.r_things.vissprites[vis].gx = (*thing).x;
-    g.r_things.vissprites[vis].gy = (*thing).y;
-    g.r_things.vissprites[vis].gz = (*thing).z;
-    g.r_things.vissprites[vis].gzt = (*thing).z + g.r_data.spritetopoffset[lump as usize];
+    g.r_things.vissprites[vis].gx = thing.x;
+    g.r_things.vissprites[vis].gy = thing.y;
+    g.r_things.vissprites[vis].gz = thing.z;
+    g.r_things.vissprites[vis].gzt = thing.z + g.r_data.spritetopoffset[lump as usize];
     g.r_things.vissprites[vis].texturemid = g.r_things.vissprites[vis].gzt - g.r_main.viewz;
     g.r_things.vissprites[vis].x1 = if x1 < 0 as ::core::ffi::c_int {
         0 as ::core::ffi::c_int
@@ -330,11 +331,11 @@ pub unsafe fn R_ProjectSprite(g: &mut GameState, mut thing: *mut mobj_t) {
         g.r_things.vissprites[vis].startfrac += g.r_things.vissprites[vis].xiscale as ::core::ffi::c_int * (g.r_things.vissprites[vis].x1 - x1);
     }
     g.r_things.vissprites[vis].patch = lump;
-    if (*thing).flags & MF_SHADOW as ::core::ffi::c_int != 0 {
+    if thing.flags & MF_SHADOW as ::core::ffi::c_int != 0 {
         g.r_things.vissprites[vis].colormap = CM_NULL;
     } else if g.r_main.fixedcolormap != CM_NULL {
         g.r_things.vissprites[vis].colormap = g.r_main.fixedcolormap;
-    } else if (*thing).frame & FF_FULLBRIGHT != 0 {
+    } else if thing.frame & FF_FULLBRIGHT != 0 {
         g.r_things.vissprites[vis].colormap = 0;
     } else {
         index = (xscale >> LIGHTSCALESHIFT - g.r_main.detailshift) as ::core::ffi::c_int;
@@ -344,8 +345,8 @@ pub unsafe fn R_ProjectSprite(g: &mut GameState, mut thing: *mut mobj_t) {
         g.r_things.vissprites[vis].colormap = g.r_things.spritelights[index as usize];
     };
 }
-pub unsafe fn R_AddSprites(g: &mut GameState, sec: SectorRef) {
-    let mut thing: *mut mobj_t = ::core::ptr::null_mut::<mobj_t>();
+pub fn R_AddSprites(g: &mut GameState, sec: SectorRef) {
+    let mut thing: MobjRef;
     let mut lightnum: ::core::ffi::c_int = 0;
     if sec.get(&g.p_setup).validcount == g.r_main.validcount {
         return;
@@ -359,13 +360,14 @@ pub unsafe fn R_AddSprites(g: &mut GameState, sec: SectorRef) {
     } else {
         g.r_things.spritelights = g.r_main.scalelight[(lightnum) as usize];
     }
-    thing = sec.get(&g.p_setup).thinglist.ptr(&g.p_tick);
-    while !thing.is_null() {
+    thing = sec.get(&g.p_setup).thinglist;
+    while !thing.is_none() {
         R_ProjectSprite(g, thing);
-        thing = (*thing).snext.ptr(&g.p_tick) as *mut mobj_t;
+        thing = g.p_tick.mobj(thing).snext;
     }
 }
-pub unsafe fn R_DrawPSprite(g: &mut GameState, mut psp: *mut pspdef_t) {
+pub fn R_DrawPSprite(g: &mut GameState, psp_index: usize) {
+    let psp = g.g_game.players[g.r_main.viewplayer].psprites[psp_index];
     let mut tx: fixed_t = 0;
     let mut x1: ::core::ffi::c_int = 0;
     let mut x2: ::core::ffi::c_int = 0;
@@ -386,17 +388,17 @@ pub unsafe fn R_DrawPSprite(g: &mut GameState, mut psp: *mut pspdef_t) {
         colormap: CM_NULL,
         mobjflags: 0,
     };
-    if (*psp).state.get(&g.info).sprite as ::core::ffi::c_uint >= g.r_things.numsprites as ::core::ffi::c_uint {
-        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite number {} ", (*psp).state.get(&g.info).sprite as ::core::ffi::c_uint));
+    if psp.state.get(&g.info).sprite as ::core::ffi::c_uint >= g.r_things.numsprites as ::core::ffi::c_uint {
+        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite number {} ", psp.state.get(&g.info).sprite as ::core::ffi::c_uint));
     }
-    let sprdef = &g.r_things.sprites[(*psp).state.get(&g.info).sprite as usize];
-    if (*psp).state.get(&g.info).frame & FF_FRAMEMASK >= sprdef.numframes {
-        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite frame {} : {} ", (*psp).state.get(&g.info).sprite as ::core::ffi::c_uint, (*psp).state.get(&g.info).frame));
+    let sprdef = &g.r_things.sprites[psp.state.get(&g.info).sprite as usize];
+    if psp.state.get(&g.info).frame & FF_FRAMEMASK >= sprdef.numframes {
+        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite frame {} : {} ", psp.state.get(&g.info).sprite as ::core::ffi::c_uint, psp.state.get(&g.info).frame));
     }
-    let sprframe = sprdef.spriteframes[((*psp).state.get(&g.info).frame & FF_FRAMEMASK) as usize];
+    let sprframe = sprdef.spriteframes[(psp.state.get(&g.info).frame & FF_FRAMEMASK) as usize];
     lump = sprframe.lump[0] as ::core::ffi::c_int;
     flip = sprframe.flip[0] as boolean;
-    tx = ((*psp).sx as ::core::ffi::c_int - 160 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
+    tx = (psp.sx as ::core::ffi::c_int - 160 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
     tx -= g.r_data.spriteoffset[lump as usize];
     x1 = (g.r_main.centerxfrac + FixedMul(tx, g.r_things.pspritescale) >> FRACBITS) as ::core::ffi::c_int;
     if x1 > g.r_draw.viewwidth {
@@ -411,7 +413,7 @@ pub unsafe fn R_DrawPSprite(g: &mut GameState, mut psp: *mut pspdef_t) {
     }
     vis.mobjflags = 0 as ::core::ffi::c_int;
     vis.texturemid = (BASEYCENTER << FRACBITS) + FRACUNIT / 2 as fixed_t
-        - ((*psp).sy - g.r_data.spritetopoffset[lump as usize]);
+        - (psp.sy - g.r_data.spritetopoffset[lump as usize]);
     vis.x1 = if x1 < 0 as ::core::ffi::c_int {
         0 as ::core::ffi::c_int
     } else {
@@ -435,46 +437,40 @@ pub unsafe fn R_DrawPSprite(g: &mut GameState, mut psp: *mut pspdef_t) {
         vis.startfrac += vis.xiscale as ::core::ffi::c_int * (vis.x1 - x1);
     }
     vis.patch = lump;
-    if (*g.r_main.viewplayer).powers[pw_invisibility as ::core::ffi::c_int as usize]
+    if g.g_game.players[g.r_main.viewplayer].powers[pw_invisibility as ::core::ffi::c_int as usize]
         > 4 as ::core::ffi::c_int * 32 as ::core::ffi::c_int
-        || (*g.r_main.viewplayer).powers[pw_invisibility as ::core::ffi::c_int as usize]
+        || g.g_game.players[g.r_main.viewplayer].powers[pw_invisibility as ::core::ffi::c_int as usize]
             & 8 as ::core::ffi::c_int
             != 0
     {
         vis.colormap = CM_NULL;
     } else if g.r_main.fixedcolormap != CM_NULL {
         vis.colormap = g.r_main.fixedcolormap;
-    } else if (*psp).state.get(&g.info).frame & FF_FULLBRIGHT != 0 {
+    } else if psp.state.get(&g.info).frame & FF_FULLBRIGHT != 0 {
         vis.colormap = 0;
     } else {
         vis.colormap = g.r_things.spritelights[(MAXLIGHTSCALE - 1 as ::core::ffi::c_int) as usize];
     }
     R_DrawVisSprite(g, vis, vis.x1, vis.x2);
 }
-pub unsafe fn R_DrawPlayerSprites(g: &mut GameState) {
-    let mut i: ::core::ffi::c_int = 0;
-    let mut lightnum: ::core::ffi::c_int = 0;
-    let mut psp: *mut pspdef_t = ::core::ptr::null_mut::<pspdef_t>();
-    lightnum = (((*(*(*g.r_main.viewplayer).mo.ptr(&g.p_tick)).subsector.ptr(&g.p_setup)).sector).get(&g.p_setup).lightlevel as ::core::ffi::c_int
-        >> LIGHTSEGSHIFT)
-        + g.r_main.extralight;
-    if lightnum < 0 as ::core::ffi::c_int {
-        g.r_things.spritelights = g.r_main.scalelight[(0 as ::core::ffi::c_int) as usize];
+pub fn R_DrawPlayerSprites(g: &mut GameState) {
+    let mo = g.g_game.players[g.r_main.viewplayer].mo;
+    let sub = g.p_tick.mobj(mo).subsector;
+    let sector = sub.get(&g.p_setup).sector;
+    let lightnum = (sector.get(&g.p_setup).lightlevel as ::core::ffi::c_int >> LIGHTSEGSHIFT) + g.r_main.extralight;
+    if lightnum < 0 {
+        g.r_things.spritelights = g.r_main.scalelight[0];
     } else if lightnum >= LIGHTLEVELS {
-        g.r_things.spritelights = g.r_main.scalelight[((LIGHTLEVELS - 1 as ::core::ffi::c_int)) as usize];
+        g.r_things.spritelights = g.r_main.scalelight[(LIGHTLEVELS - 1) as usize];
     } else {
-        g.r_things.spritelights = g.r_main.scalelight[(lightnum) as usize];
+        g.r_things.spritelights = g.r_main.scalelight[lightnum as usize];
     }
     g.r_things.mfloorclip = CLIP_SCREENH;
     g.r_things.mceilingclip = CLIP_NEGONE;
-    i = 0 as ::core::ffi::c_int;
-    psp = &raw mut (*g.r_main.viewplayer).psprites as *mut pspdef_t;
-    while i < NUMPSPRITES as ::core::ffi::c_int {
-        if !(*psp).state.is_none() {
-            R_DrawPSprite(g, psp);
+    for i in 0..NUMPSPRITES as usize {
+        if !g.g_game.players[g.r_main.viewplayer].psprites[i].state.is_none() {
+            R_DrawPSprite(g, i);
         }
-        i += 1;
-        psp = psp.offset(1);
     }
 }
 /// Sorts the vissprites back to front (ascending scale, stable like vanilla's list selection sort).
@@ -484,7 +480,7 @@ pub fn R_SortVisSprites(g: &mut GameState) {
     order.sort_by_key(|&i| g.r_things.vissprites[i].scale);
     g.r_things.vsprsorted = order;
 }
-pub unsafe fn R_DrawSprite(g: &mut GameState, spri: usize) {
+pub fn R_DrawSprite(g: &mut GameState, spri: usize) {
     let spr = &g.r_things.vissprites[spri].clone();
     let mut ds: isize;
     let mut x: ::core::ffi::c_int = 0;
@@ -584,7 +580,7 @@ pub unsafe fn R_DrawSprite(g: &mut GameState, spri: usize) {
     g.r_things.mceilingclip = CLIP_TOP;
     R_DrawVisSprite(g, *spr, spr.x1, spr.x2);
 }
-pub unsafe fn R_DrawMasked(g: &mut GameState) {
+pub fn R_DrawMasked(g: &mut GameState) {
     let mut ds: isize;
     R_SortVisSprites(g);
     for k in 0..g.r_things.vsprsorted.len() {
