@@ -1,3 +1,5 @@
 [workspace]
-members = ["engine", "headless"]
+members = ["engine", "headless", "audio", "sdl"]
+# `cargo build` builds only what the oracle needs; the playable front end needs SDL2 (libsdl2-dev)
+default-members = ["engine", "headless"]
 resolver = "2"
