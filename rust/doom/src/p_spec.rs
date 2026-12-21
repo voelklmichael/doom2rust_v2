@@ -147,42 +147,29 @@ pub unsafe extern "C" fn P_InitPicAnims(g: &mut GameState) {
     }
 }
 #[no_mangle]
-pub unsafe extern "C" fn getSide(g: &mut GameState, 
+pub unsafe extern "C" fn getSide(g: &mut GameState,
     mut currentSector: ::core::ffi::c_int,
     mut line: ::core::ffi::c_int,
     mut side: ::core::ffi::c_int,
 ) -> *mut side_t {
-    return (g.p_setup.sides.as_ptr() as *mut side_t).offset(
-        *(&raw mut (**(*(g.p_setup.sectors.as_ptr() as *mut sector_t).offset(currentSector as isize))
-            .lines
-            .offset(line as isize))
-        .sidenum as *mut ::core::ffi::c_short)
-            .offset(side as isize) as isize,
-    ) as *mut side_t;
+    let l = g.p_setup.sector_lines[currentSector as usize][line as usize].get(&g.p_setup).sidenum[side as usize];
+    (g.p_setup.sides.as_ptr() as *mut side_t).offset(l as isize)
 }
 #[no_mangle]
-pub unsafe extern "C" fn getSector(g: &mut GameState, 
+pub unsafe extern "C" fn getSector(g: &mut GameState,
     mut currentSector: ::core::ffi::c_int,
     mut line: ::core::ffi::c_int,
     mut side: ::core::ffi::c_int,
 ) -> SectorRef {
-    return (*(g.p_setup.sides.as_ptr() as *mut side_t).offset(
-        (**(*(g.p_setup.sectors.as_ptr() as *mut sector_t).offset(currentSector as isize))
-            .lines
-            .offset(line as isize))
-        .sidenum[side as usize] as isize,
-    )).sector;
+    let l = g.p_setup.sector_lines[currentSector as usize][line as usize].get(&g.p_setup).sidenum[side as usize];
+    g.p_setup.sides[l as usize].sector
 }
 #[no_mangle]
-pub unsafe extern "C" fn twoSided(g: &mut GameState, 
+pub unsafe extern "C" fn twoSided(g: &mut GameState,
     mut sector: ::core::ffi::c_int,
     mut line: ::core::ffi::c_int,
 ) -> ::core::ffi::c_int {
-    return (**(*(g.p_setup.sectors.as_ptr() as *mut sector_t).offset(sector as isize))
-        .lines
-        .offset(line as isize))
-    .flags as ::core::ffi::c_int
-        & ML_TWOSIDED;
+    g.p_setup.sector_lines[sector as usize][line as usize].get(&g.p_setup).flags as ::core::ffi::c_int & ML_TWOSIDED
 }
 #[no_mangle]
 pub unsafe extern "C" fn getNextSector(g: &mut GameState,
@@ -205,7 +192,7 @@ pub unsafe extern "C" fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: Se
     let mut floor: fixed_t = sec.get(&g.p_setup).floorheight;
     i = 0 as ::core::ffi::c_int;
     while i < sec.get(&g.p_setup).linecount {
-        check = *sec.get(&g.p_setup).lines.offset(i as isize) as *mut line_t;
+        check = sec.line(&g.p_setup, (i) as usize).ptr(&g.p_setup);
         other = getNextSector(g, check, sec);
         if !other.is_none() {
             if other.get(&g.p_setup).floorheight < floor {
@@ -224,7 +211,7 @@ pub unsafe extern "C" fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: S
     let mut floor: fixed_t = -(500 as fixed_t) * FRACUNIT;
     i = 0 as ::core::ffi::c_int;
     while i < sec.get(&g.p_setup).linecount {
-        check = *sec.get(&g.p_setup).lines.offset(i as isize) as *mut line_t;
+        check = sec.line(&g.p_setup, (i) as usize).ptr(&g.p_setup);
         other = getNextSector(g, check, sec);
         if !other.is_none() {
             if other.get(&g.p_setup).floorheight > floor {
@@ -250,7 +237,7 @@ pub unsafe extern "C" fn P_FindNextHighestFloor(g: &mut GameState,
     i = 0 as ::core::ffi::c_int;
     h = 0 as ::core::ffi::c_int;
     while i < sec.get(&g.p_setup).linecount {
-        check = *sec.get(&g.p_setup).lines.offset(i as isize) as *mut line_t;
+        check = sec.line(&g.p_setup, (i) as usize).ptr(&g.p_setup);
         other = getNextSector(g, check, sec);
         if !other.is_none() {
             if other.get(&g.p_setup).floorheight > height {
@@ -287,7 +274,7 @@ pub unsafe extern "C" fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: 
     let mut height: fixed_t = INT_MAX;
     i = 0 as ::core::ffi::c_int;
     while i < sec.get(&g.p_setup).linecount {
-        check = *sec.get(&g.p_setup).lines.offset(i as isize) as *mut line_t;
+        check = sec.line(&g.p_setup, (i) as usize).ptr(&g.p_setup);
         other = getNextSector(g, check, sec);
         if !other.is_none() {
             if other.get(&g.p_setup).ceilingheight < height {
@@ -306,7 +293,7 @@ pub unsafe extern "C" fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec:
     let mut height: fixed_t = 0 as fixed_t;
     i = 0 as ::core::ffi::c_int;
     while i < sec.get(&g.p_setup).linecount {
-        check = *sec.get(&g.p_setup).lines.offset(i as isize) as *mut line_t;
+        check = sec.line(&g.p_setup, (i) as usize).ptr(&g.p_setup);
         other = getNextSector(g, check, sec);
         if !other.is_none() {
             if other.get(&g.p_setup).ceilingheight > height {
@@ -346,7 +333,7 @@ pub unsafe extern "C" fn P_FindMinSurroundingLight(g: &mut GameState,
     min = max;
     i = 0 as ::core::ffi::c_int;
     while i < sector.get(&g.p_setup).linecount {
-        line = *sector.get(&g.p_setup).lines.offset(i as isize) as *mut line_t;
+        line = sector.line(&g.p_setup, (i) as usize).ptr(&g.p_setup);
         check = getNextSector(g, line, sector);
         if !check.is_none() {
             if (check.get(&g.p_setup).lightlevel as ::core::ffi::c_int) < min {
@@ -872,14 +859,14 @@ pub unsafe extern "C" fn EV_DoDonut(g: &mut GameState, mut line: *mut line_t) ->
             continue;
         }
         rtn = 1 as ::core::ffi::c_int;
-        s2 = { let __l = *s1.get(&g.p_setup).lines.offset(0 as ::core::ffi::c_int as isize) as *mut line_t; getNextSector(g, __l, s1) };
+        s2 = { let __l = s1.line(&g.p_setup, (0 as ::core::ffi::c_int) as usize).ptr(&g.p_setup); getNextSector(g, __l, s1) };
         if s2.is_none() {
             ::std::eprint!("EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. \n");
             break;
         } else {
             i = 0 as ::core::ffi::c_int;
             while i < s2.get(&g.p_setup).linecount {
-                s3 = (**s2.get(&g.p_setup).lines.offset(i as isize)).backsector;
+                s3 = (*s2.line(&g.p_setup, (i) as usize).ptr(&g.p_setup)).backsector;
                 if s3 == s1 {
                     i += 1;
                 } else {

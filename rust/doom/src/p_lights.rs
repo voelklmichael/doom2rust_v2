@@ -128,7 +128,7 @@ pub unsafe extern "C" fn EV_TurnTagLightsOff(g: &mut GameState, mut line: *mut l
             min = sector.get(&g.p_setup).lightlevel as ::core::ffi::c_int;
             i = 0 as ::core::ffi::c_int;
             while i < sector.get(&g.p_setup).linecount {
-                templine = *sector.get(&g.p_setup).lines.offset(i as isize) as *mut line_t;
+                templine = sector.line(&g.p_setup, (i) as usize).ptr(&g.p_setup);
                 tsec = getNextSector(g, templine, sector);
                 if !tsec.is_none() {
                     if (tsec.get(&g.p_setup).lightlevel as ::core::ffi::c_int) < min {
@@ -157,7 +157,7 @@ pub unsafe extern "C" fn EV_LightTurnOn(g: &mut GameState, mut line: *mut line_t
             if bright == 0 {
                 j = 0 as ::core::ffi::c_int;
                 while j < sector.get(&g.p_setup).linecount {
-                    templine = *sector.get(&g.p_setup).lines.offset(j as isize) as *mut line_t;
+                    templine = sector.line(&g.p_setup, (j) as usize).ptr(&g.p_setup);
                     temp = getNextSector(g, templine, sector);
                     if !temp.is_none() {
                         if temp.get(&g.p_setup).lightlevel as ::core::ffi::c_int > bright {

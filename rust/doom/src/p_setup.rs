@@ -93,7 +93,6 @@ pub unsafe extern "C" fn GetSectorAtNullAddress(g: &mut GameState) -> *mut secto
         thinglist: MobjRef::NONE,
         specialdata: SpecialRef::NONE,
         linecount: 0,
-        lines: ::core::ptr::null::<*mut line_s>() as *mut *mut line_s,
     };
     if null_sector_is_initialized == 0 {
         ::core::ptr::write_bytes((&raw mut null_sector as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<sector_t>() as size_t) as usize);
@@ -504,7 +503,6 @@ pub unsafe extern "C" fn P_LoadBlockMap(g: &mut GameState, mut lump: ::core::ffi
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
-    let mut linebuffer: *mut *mut line_t = ::core::ptr::null_mut::<*mut line_t>();
     let mut i: ::core::ffi::c_int = 0;
     let mut j: ::core::ffi::c_int = 0;
     let mut li: *mut line_t = ::core::ptr::null_mut::<line_t>();
@@ -534,14 +532,10 @@ pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
         i += 1;
         li = li.offset(1);
     }
-    linebuffer = level_alloc(g, ((g.p_setup.totallines as usize).wrapping_mul(::core::mem::size_of::<*mut line_t>() as usize)
-            as ::core::ffi::c_int) as usize) as *mut *mut line_t;
+    g.p_setup.sector_lines = (0..g.p_setup.numsectors).map(|_| Vec::new()).collect();
     i = 0 as ::core::ffi::c_int;
     while i < g.p_setup.numsectors {
-        let ref mut fresh0 = (*(g.p_setup.sectors.as_ptr() as *mut sector_t).offset(i as isize)).lines;
-        *fresh0 = linebuffer as *mut *mut line_s;
-        linebuffer = linebuffer.offset((*(g.p_setup.sectors.as_ptr() as *mut sector_t).offset(i as isize)).linecount as isize);
-        (*(g.p_setup.sectors.as_ptr() as *mut sector_t).offset(i as isize)).linecount = 0 as ::core::ffi::c_int;
+        (*(g.p_setup.sectors.as_ptr() as *mut sector_t).offset(i as isize)).linecount = 0;
         i += 1;
     }
     i = 0 as ::core::ffi::c_int;
@@ -549,14 +543,12 @@ pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
         li = (g.p_setup.lines.as_ptr() as *mut line_t).offset(i as isize) as *mut line_t;
         if !(*li).frontsector.ptr(&g.p_setup).is_null() {
             sector = (*li).frontsector.ptr(&g.p_setup);
-            let ref mut fresh1 = *(*sector).lines.offset((*sector).linecount as isize);
-            *fresh1 = li as *mut line_s;
+            g.p_setup.sector_lines[(*li).frontsector.0 as usize].push(LineRef(i as i64));
             (*sector).linecount += 1;
         }
         if !(*li).backsector.ptr(&g.p_setup).is_null() && (*li).frontsector.ptr(&g.p_setup) != (*li).backsector.ptr(&g.p_setup) {
             sector = (*li).backsector.ptr(&g.p_setup);
-            let ref mut fresh2 = *(*sector).lines.offset((*sector).linecount as isize);
-            *fresh2 = li as *mut line_s;
+            g.p_setup.sector_lines[(*li).backsector.0 as usize].push(LineRef(i as i64));
             (*sector).linecount += 1;
         }
         i += 1;
@@ -567,7 +559,7 @@ pub unsafe extern "C" fn P_GroupLines(g: &mut GameState) {
         M_ClearBox(&raw mut bbox as *mut fixed_t);
         j = 0 as ::core::ffi::c_int;
         while j < (*sector).linecount {
-            li = *(*sector).lines.offset(j as isize) as *mut line_t;
+            li = g.p_setup.sector_lines[i as usize][j as usize].ptr(&g.p_setup);
             M_AddToBox(&raw mut bbox as *mut fixed_t, (*(*li).v1.ptr(&g.p_setup)).x, (*(*li).v1.ptr(&g.p_setup)).y);
             M_AddToBox(&raw mut bbox as *mut fixed_t, (*(*li).v2.ptr(&g.p_setup)).x, (*(*li).v2.ptr(&g.p_setup)).y);
             j += 1;
@@ -752,6 +744,8 @@ pub struct PSetupState {
     pub segs: Vec<seg_t>,
     pub numsectors: ::core::ffi::c_int,
     pub sectors: Vec<sector_t>,
+    /// Lines touching each sector (the transpiled `sector.lines` array).
+    pub sector_lines: Vec<Vec<LineRef>>,
     pub numsubsectors: ::core::ffi::c_int,
     pub subsectors: Vec<subsector_t>,
     pub numnodes: ::core::ffi::c_int,
@@ -779,6 +773,7 @@ impl PSetupState {
             segs: Vec::new(),
             numsectors: 0,
             sectors: Vec::new(),
+            sector_lines: Vec::new(),
             numsubsectors: 0,
             subsectors: Vec::new(),
             numnodes: 0,
@@ -820,6 +815,7 @@ impl SectorRef {
     pub fn get(self, s: &PSetupState) -> &sector_t { &s.sectors[self.0 as usize] }
     pub fn get_mut(self, s: &mut PSetupState) -> &mut sector_t { &mut s.sectors[self.0 as usize] }
     pub fn is_none(self) -> bool { self == SectorRef::NONE }
+    pub fn line(self, s: &PSetupState, i: usize) -> LineRef { s.sector_lines[self.0 as usize][i] }
 }
 
 macro_rules! geom_ref {
@@ -841,6 +837,10 @@ macro_rules! geom_ref {
 }
 geom_ref!(VertexRef, vertex_t, vertexes);
 geom_ref!(LineRef, line_t, lines);
+impl LineRef {
+    pub fn get(self, s: &PSetupState) -> &line_t { &s.lines[self.0 as usize] }
+    pub fn get_mut(self, s: &mut PSetupState) -> &mut line_t { &mut s.lines[self.0 as usize] }
+}
 geom_ref!(SideRef, side_t, sides);
 geom_ref!(SubsectorRef, subsector_t, subsectors);
 

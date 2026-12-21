@@ -1459,7 +1459,6 @@ pub struct sector_t {
     pub thinglist: MobjRef,
     pub specialdata: SpecialRef,
     pub linecount: ::core::ffi::c_int,
-    pub lines: *mut *mut line_s,
 }
 #[derive(Copy, Clone)]
 #[repr(C)]

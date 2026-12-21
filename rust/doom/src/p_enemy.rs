@@ -37,7 +37,7 @@ pub unsafe extern "C" fn P_RecursiveSound(g: &mut GameState,
     sec.get_mut(&mut g.p_setup).soundtarget = g.p_enemy.soundtarget;
     i = 0 as ::core::ffi::c_int;
     while i < sec.get(&g.p_setup).linecount {
-        check = *sec.get(&g.p_setup).lines.offset(i as isize) as *mut line_t;
+        check = sec.line(&g.p_setup, (i) as usize).ptr(&g.p_setup);
         if !((*check).flags as ::core::ffi::c_int & ML_TWOSIDED == 0) {
             P_LineOpening(g, check);
             if !(openrange <= 0 as ::core::ffi::c_int) {

@@ -396,14 +396,14 @@ pub unsafe extern "C" fn EV_BuildStairs(g: &mut GameState,
             ok_0 = 0 as ::core::ffi::c_int;
             i = 0 as ::core::ffi::c_int;
             while i < sec.get(&g.p_setup).linecount {
-                if !((**sec.get(&g.p_setup).lines.offset(i as isize)).flags as ::core::ffi::c_int & ML_TWOSIDED
+                if !((*sec.line(&g.p_setup, (i) as usize).ptr(&g.p_setup)).flags as ::core::ffi::c_int & ML_TWOSIDED
                     == 0)
                 {
-                    tsec = (**sec.get(&g.p_setup).lines.offset(i as isize)).frontsector;
+                    tsec = (*sec.line(&g.p_setup, (i) as usize).ptr(&g.p_setup)).frontsector;
                     newsecnum =
                         tsec.0 as ::core::ffi::c_long as ::core::ffi::c_int;
                     if !(secnum != newsecnum) {
-                        tsec = (**sec.get(&g.p_setup).lines.offset(i as isize)).backsector;
+                        tsec = (*sec.line(&g.p_setup, (i) as usize).ptr(&g.p_setup)).backsector;
                         newsecnum =
                             tsec.0 as ::core::ffi::c_long as ::core::ffi::c_int;
                         if !(tsec.get(&g.p_setup).floorpic as ::core::ffi::c_int != texture) {
