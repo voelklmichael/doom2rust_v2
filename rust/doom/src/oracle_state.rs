@@ -22,8 +22,14 @@ pub unsafe extern "C" fn Oracle_StateHash(g: &mut GameState) -> uint64_t {
     if g.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint {
         return g.oracle_state.h;
     }
-    let mut t: *mut thinker_t = g.p_tick.thinkercap.next as *mut thinker_t;
-    while t != &raw mut g.p_tick.thinkercap {
+    let mut t: *mut thinker_t = ::core::ptr::null_mut();
+    let mut ti_t: usize = 0;
+    while ti_t < g.p_tick.thinkers.len() {
+        t = g.p_tick.thinkers[ti_t];
+        ti_t += 1;
+        if t.is_null() {
+            continue;
+        }
         if !((*t).function.acp1
             != ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
                 Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
@@ -49,7 +55,6 @@ pub unsafe extern "C" fn Oracle_StateHash(g: &mut GameState) -> uint64_t {
             mix(g, (*m).movecount as uint32_t);
             mix(g, (*m).reactiontime as uint32_t);
         }
-        t = (*t).next as *mut thinker_t;
     }
     let mut i: ::core::ffi::c_int = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {

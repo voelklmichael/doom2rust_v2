@@ -607,8 +607,13 @@ pub unsafe extern "C" fn R_PrecacheLevel(g: &mut GameState) {
     spritepresent =
         Z_Malloc(g.alias(), g.r_things.numsprites, PU_STATIC as ::core::ffi::c_int, NULL) as *mut ::core::ffi::c_char;
     ::core::ptr::write_bytes((spritepresent as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (g.r_things.numsprites as size_t) as usize);
-    th = g.p_tick.thinkercap.next as *mut thinker_t;
-    while th != &raw mut g.p_tick.thinkercap {
+    let mut ti_th: usize = 0;
+    while ti_th < g.p_tick.thinkers.len() {
+        th = g.p_tick.thinkers[ti_th];
+        ti_th += 1;
+        if th.is_null() {
+            continue;
+        }
         if (*th).function.acp1
             == ::core::mem::transmute::<Option<unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()>, actionf_p1>(
                 Some(P_MobjThinker as unsafe extern "C" fn(&mut GameState, *mut mobj_t) -> ()),
@@ -617,7 +622,6 @@ pub unsafe extern "C" fn R_PrecacheLevel(g: &mut GameState) {
             *spritepresent.offset((*(th as *mut mobj_t)).sprite as isize) =
                 1 as ::core::ffi::c_char;
         }
-        th = (*th).next as *mut thinker_t;
     }
     g.r_data.spritememory = 0 as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;

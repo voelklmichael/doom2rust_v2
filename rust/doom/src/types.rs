@@ -73,8 +73,9 @@ pub type think_t = actionf_t;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct thinker_s {
-    pub prev: *mut thinker_s,
-    pub next: *mut thinker_s,
+    /// Unused; keeps the 24-byte C layout so zone-block sizes (and thus zone fragmentation, which
+    /// the oracle's frame hashes are sensitive to via uninitialised texture memory) stay identical.
+    pub _links: [usize; 2],
     pub function: think_t,
 }
 pub type thinker_t = thinker_s;

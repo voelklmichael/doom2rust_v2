@@ -4,17 +4,16 @@ use crate::src::p_spec::{P_UpdateSpecials};
 use crate::src::p_user::{P_PlayerThink};
 use crate::src::z_zone::{Z_Free};
 use crate::src::game::{GameState};
+/// Thinker list: `g.p_tick.thinkers` holds the thinkers in insertion order (the same order the
+/// original intrusive circular list had). A null entry is a slot freed during `P_RunThinkers`;
+/// those are skipped by every walk and compacted away at the end of the run.
 #[no_mangle]
 pub unsafe extern "C" fn P_InitThinkers(g: &mut GameState) {
-    g.p_tick.thinkercap.next = &raw mut g.p_tick.thinkercap as *mut thinker_s;
-    g.p_tick.thinkercap.prev = g.p_tick.thinkercap.next;
+    g.p_tick.thinkers.clear();
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_AddThinker(g: &mut GameState, mut thinker: *mut thinker_t) {
-    (*g.p_tick.thinkercap.prev).next = thinker as *mut thinker_s;
-    (*thinker).next = &raw mut g.p_tick.thinkercap as *mut thinker_s;
-    (*thinker).prev = g.p_tick.thinkercap.prev;
-    g.p_tick.thinkercap.prev = thinker as *mut thinker_s;
+    g.p_tick.thinkers.push(thinker);
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_RemoveThinker(mut thinker: *mut thinker_t) {
@@ -26,16 +25,20 @@ pub unsafe extern "C" fn P_RemoveThinker(mut thinker: *mut thinker_t) {
 pub unsafe extern "C" fn P_AllocateThinker(mut thinker: *mut thinker_t) {}
 #[no_mangle]
 pub unsafe extern "C" fn P_RunThinkers(g: &mut GameState) {
-    let mut currentthinker: *mut thinker_t = ::core::ptr::null_mut::<thinker_t>();
-    currentthinker = g.p_tick.thinkercap.next as *mut thinker_t;
-    while currentthinker != &raw mut g.p_tick.thinkercap {
+    // Thinkers added while running are appended and run in the same pass (as in the linked list).
+    let mut i: usize = 0;
+    while i < g.p_tick.thinkers.len() {
+        let currentthinker: *mut thinker_t = g.p_tick.thinkers[i];
+        if currentthinker.is_null() {
+            i += 1;
+            continue;
+        }
         if (*currentthinker).function.acv
             == ::core::mem::transmute::<isize, actionf_v>(
                 -(1 as ::core::ffi::c_int) as isize,
             )
         {
-            (*(*currentthinker).next).prev = (*currentthinker).prev;
-            (*(*currentthinker).prev).next = (*currentthinker).next;
+            g.p_tick.thinkers[i] = ::core::ptr::null_mut();
             Z_Free(g, currentthinker as *mut ::core::ffi::c_void);
         } else if (*currentthinker).function.acp1.is_some() {
             (*currentthinker)
@@ -45,8 +48,9 @@ pub unsafe extern "C" fn P_RunThinkers(g: &mut GameState) {
                 currentthinker as *mut ::core::ffi::c_void
             );
         }
-        currentthinker = (*currentthinker).next as *mut thinker_t;
+        i += 1;
     }
+    g.p_tick.thinkers.retain(|t| !t.is_null());
 }
 #[no_mangle]
 pub unsafe extern "C" fn P_Ticker(g: &mut GameState) {
@@ -76,17 +80,13 @@ pub unsafe extern "C" fn P_Ticker(g: &mut GameState) {
 
 pub struct PTickState {
     pub leveltime: ::core::ffi::c_int,
-    pub thinkercap: thinker_t,
+    pub thinkers: Vec<*mut thinker_t>,
 }
 impl PTickState {
     pub const fn new() -> Self {
         Self {
             leveltime: 0,
-            thinkercap: thinker_s {
-    prev: ::core::ptr::null::<thinker_s>() as *mut thinker_s,
-    next: ::core::ptr::null::<thinker_s>() as *mut thinker_s,
-    function: actionf_t { acv: None },
-},
+            thinkers: Vec::new(),
         }
     }
 }

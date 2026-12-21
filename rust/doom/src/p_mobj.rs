@@ -656,8 +656,7 @@ pub unsafe extern "C" fn P_SubstNullMobj(mut mobj: *mut mobj_t) -> *mut mobj_t {
     if mobj.is_null() {
         static mut dummy_mobj: mobj_t = mobj_s {
             thinker: thinker_s {
-                prev: ::core::ptr::null::<thinker_s>() as *mut thinker_s,
-                next: ::core::ptr::null::<thinker_s>() as *mut thinker_s,
+                _links: [0; 2],
                 function: actionf_t { acv: None },
             },
             x: 0,
