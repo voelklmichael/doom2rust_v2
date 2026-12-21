@@ -777,7 +777,7 @@ pub unsafe fn G_CheckSpot(g: &mut GameState,
             ya = g.tables.finetangent[3072 as ::core::ffi::c_int as usize];
         }
         0 | 1024 | 2048 | 3072 => {
-            xa = *g.tables.finecosine.offset(an as isize);
+            xa = g.tables.finesine[2048 + (an) as usize];
             ya = g.tables.finesine[an as usize];
         }
         _ => {

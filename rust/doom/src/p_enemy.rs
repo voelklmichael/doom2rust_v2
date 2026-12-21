@@ -817,7 +817,7 @@ pub unsafe extern "C" fn A_Tracer(g: &mut GameState, actor: MobjRef) {
     exact = g.p_tick.mobj(actor).angle >> ANGLETOFINESHIFT;
     g.p_tick.mobj_mut(actor).momx = FixedMul(
         (*g.p_tick.mobj(actor).info.ptr(&g.info)).speed as fixed_t,
-        *g.tables.finecosine.offset(exact as isize),
+        g.tables.finesine[2048 + (exact) as usize],
     );
     g.p_tick.mobj_mut(actor).momy = FixedMul((*g.p_tick.mobj(actor).info.ptr(&g.info)).speed as fixed_t, g.tables.finesine[exact as usize]);
     dist = P_AproxDistance(g.p_tick.mobj(dest).x - g.p_tick.mobj(actor).x, g.p_tick.mobj(dest).y - g.p_tick.mobj(actor).y);
@@ -984,7 +984,7 @@ pub unsafe extern "C" fn A_Fire(g: &mut GameState, actor: MobjRef) {
     }
     an = (g.p_tick.mobj(dest).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_uint;
     P_UnsetThingPosition(g, actor);
-    g.p_tick.mobj_mut(actor).x = g.p_tick.mobj(dest).x + FixedMul(24 as fixed_t * FRACUNIT, *g.tables.finecosine.offset(an as isize));
+    g.p_tick.mobj_mut(actor).x = g.p_tick.mobj(dest).x + FixedMul(24 as fixed_t * FRACUNIT, g.tables.finesine[2048 + (an) as usize]);
     g.p_tick.mobj_mut(actor).y = g.p_tick.mobj(dest).y + FixedMul(24 as fixed_t * FRACUNIT, g.tables.finesine[an as usize]);
     g.p_tick.mobj_mut(actor).z = g.p_tick.mobj(dest).z;
     P_SetThingPosition(g, actor);
@@ -1035,7 +1035,7 @@ pub unsafe extern "C" fn A_VileAttack(g: &mut GameState, actor: MobjRef) {
         return;
     }
     g.p_tick.mobj_mut(fire).x =
-        g.p_tick.mobj(g.p_tick.mobj(actor).target).x - FixedMul(24 as fixed_t * FRACUNIT, *g.tables.finecosine.offset(an as isize));
+        g.p_tick.mobj(g.p_tick.mobj(actor).target).x - FixedMul(24 as fixed_t * FRACUNIT, g.tables.finesine[2048 + (an) as usize]);
     g.p_tick.mobj_mut(fire).y = g.p_tick.mobj(g.p_tick.mobj(actor).target).y - FixedMul(24 as fixed_t * FRACUNIT, g.tables.finesine[an as usize]);
     P_RadiusAttack(g, fire, actor, 70 as ::core::ffi::c_int);
 }
@@ -1060,7 +1060,7 @@ pub unsafe extern "C" fn A_FatAttack1(g: &mut GameState, actor: MobjRef) {
     an = (g.p_tick.mobj(mo).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_int;
     g.p_tick.mobj_mut(mo).momx = FixedMul(
         (*g.p_tick.mobj(mo).info.ptr(&g.info)).speed as fixed_t,
-        *g.tables.finecosine.offset(an as isize),
+        g.tables.finesine[2048 + (an) as usize],
     );
     g.p_tick.mobj_mut(mo).momy = FixedMul((*g.p_tick.mobj(mo).info.ptr(&g.info)).speed as fixed_t, g.tables.finesine[an as usize]);
 }
@@ -1080,7 +1080,7 @@ pub unsafe extern "C" fn A_FatAttack2(g: &mut GameState, actor: MobjRef) {
     an = (g.p_tick.mobj(mo).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_int;
     g.p_tick.mobj_mut(mo).momx = FixedMul(
         (*g.p_tick.mobj(mo).info.ptr(&g.info)).speed as fixed_t,
-        *g.tables.finecosine.offset(an as isize),
+        g.tables.finesine[2048 + (an) as usize],
     );
     g.p_tick.mobj_mut(mo).momy = FixedMul((*g.p_tick.mobj(mo).info.ptr(&g.info)).speed as fixed_t, g.tables.finesine[an as usize]);
 }
@@ -1098,7 +1098,7 @@ pub unsafe extern "C" fn A_FatAttack3(g: &mut GameState, actor: MobjRef) {
     an = (g.p_tick.mobj(mo).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_int;
     g.p_tick.mobj_mut(mo).momx = FixedMul(
         (*g.p_tick.mobj(mo).info.ptr(&g.info)).speed as fixed_t,
-        *g.tables.finecosine.offset(an as isize),
+        g.tables.finesine[2048 + (an) as usize],
     );
     g.p_tick.mobj_mut(mo).momy = FixedMul((*g.p_tick.mobj(mo).info.ptr(&g.info)).speed as fixed_t, g.tables.finesine[an as usize]);
     mo = P_SpawnMissile(g, actor, target, MT_FATSHOT);
@@ -1108,7 +1108,7 @@ pub unsafe extern "C" fn A_FatAttack3(g: &mut GameState, actor: MobjRef) {
     an = (g.p_tick.mobj(mo).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_int;
     g.p_tick.mobj_mut(mo).momx = FixedMul(
         (*g.p_tick.mobj(mo).info.ptr(&g.info)).speed as fixed_t,
-        *g.tables.finecosine.offset(an as isize),
+        g.tables.finesine[2048 + (an) as usize],
     );
     g.p_tick.mobj_mut(mo).momy = FixedMul((*g.p_tick.mobj(mo).info.ptr(&g.info)).speed as fixed_t, g.tables.finesine[an as usize]);
 }
@@ -1127,7 +1127,7 @@ pub unsafe extern "C" fn A_SkullAttack(g: &mut GameState, actor: MobjRef) {
     );
     A_FaceTarget(g, actor);
     an = g.p_tick.mobj(actor).angle >> ANGLETOFINESHIFT;
-    g.p_tick.mobj_mut(actor).momx = FixedMul(SKULLSPEED, *g.tables.finecosine.offset(an as isize));
+    g.p_tick.mobj_mut(actor).momx = FixedMul(SKULLSPEED, g.tables.finesine[2048 + (an) as usize]);
     g.p_tick.mobj_mut(actor).momy = FixedMul(SKULLSPEED, g.tables.finesine[an as usize]);
     dist = P_AproxDistance(g.p_tick.mobj(dest).x - g.p_tick.mobj(actor).x, g.p_tick.mobj(dest).y - g.p_tick.mobj(actor).y) as ::core::ffi::c_int;
     dist = dist / SKULLSPEED;
@@ -1171,7 +1171,7 @@ pub unsafe extern "C" fn A_PainShootSkull(g: &mut GameState, actor: MobjRef, mut
         + 3 as ::core::ffi::c_int
             * ((*g.p_tick.mobj(actor).info.ptr(&g.info)).radius + g.info.mobjinfo[MT_SKULL as ::core::ffi::c_int as usize].radius)
             / 2 as ::core::ffi::c_int;
-    x = g.p_tick.mobj(actor).x + FixedMul(prestep as fixed_t, *g.tables.finecosine.offset(an as isize));
+    x = g.p_tick.mobj(actor).x + FixedMul(prestep as fixed_t, g.tables.finesine[2048 + (an) as usize]);
     y = g.p_tick.mobj(actor).y + FixedMul(prestep as fixed_t, g.tables.finesine[an as usize]);
     z = (g.p_tick.mobj(actor).z as ::core::ffi::c_int + 8 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
     newmobj = P_SpawnMobj(g, x, y, z, MT_SKULL);

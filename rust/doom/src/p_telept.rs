@@ -66,7 +66,7 @@ pub unsafe extern "C" fn EV_Teleport(g: &mut GameState,
                                 sfx_telept as ::core::ffi::c_int,
                             );
                             an = (g.p_tick.mobj(m).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_uint;
-                            fog = { let __a0 = g.p_tick.mobj(m).x + 20 as fixed_t * *g.tables.finecosine.offset(an as isize); let __a1 = g.p_tick.mobj(m).y + 20 as fixed_t * g.tables.finesine[an as usize]; P_SpawnMobj(g, __a0, __a1, g.p_tick.mobj(thing).z, MT_TFOG) };
+                            fog = { let __a0 = g.p_tick.mobj(m).x + 20 as fixed_t * g.tables.finesine[2048 + (an) as usize]; let __a1 = g.p_tick.mobj(m).y + 20 as fixed_t * g.tables.finesine[an as usize]; P_SpawnMobj(g, __a0, __a1, g.p_tick.mobj(thing).z, MT_TFOG) };
                             S_StartSound(g, SoundOrigin::Mobj(fog),
                                 sfx_telept as ::core::ffi::c_int,
                             );

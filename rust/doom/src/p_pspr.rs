@@ -206,7 +206,7 @@ pub unsafe extern "C" fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp
         player.get_mut(&mut g.g_game).attackdown = false_0;
     }
     angle = 128 as ::core::ffi::c_int * g.p_tick.leveltime & FINEMASK;
-    player.get_mut(&mut g.g_game).psprites[psp].sx = FRACUNIT + FixedMul(player.get(&g.g_game).bob, *g.tables.finecosine.offset(angle as isize));
+    player.get_mut(&mut g.g_game).psprites[psp].sx = FRACUNIT + FixedMul(player.get(&g.g_game).bob, g.tables.finesine[2048 + (angle) as usize]);
     angle &= FINEANGLES / 2 as ::core::ffi::c_int - 1 as ::core::ffi::c_int;
     player.get_mut(&mut g.g_game).psprites[psp].sy = 32 as fixed_t * FRACUNIT + FixedMul(player.get(&g.g_game).bob, g.tables.finesine[angle as usize]);
 }

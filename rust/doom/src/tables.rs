@@ -16,15 +16,11 @@ pub fn SlopeDiv(
         }
     };
 }
-pub unsafe extern "C" fn tables_static_init(g: &mut GameState) {
-    g.tables.finecosine = (&raw const g.tables.finesine as *const ::core::ffi::c_int)
-        .offset((FINEANGLES / 4 as ::core::ffi::c_int) as isize) as *const fixed_t;
-}
+pub fn tables_static_init(_g: &mut GameState) {}
 
 pub struct TablesState {
     pub finetangent: [::core::ffi::c_int; 4096],
     pub finesine: [::core::ffi::c_int; 10240],
-    pub finecosine: *const fixed_t,
     pub tantoangle: [angle_t; 2049],
     pub gammatable: [[byte; 256]; 5],
 }
@@ -14371,7 +14367,6 @@ impl TablesState {
     65535 as ::core::ffi::c_int,
     65535 as ::core::ffi::c_int,
 ],
-            finecosine: ::core::ptr::null::<fixed_t>(),
             tantoangle: [
     0 as ::core::ffi::c_int as angle_t,
     333772 as ::core::ffi::c_int as angle_t,

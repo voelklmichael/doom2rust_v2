@@ -707,7 +707,7 @@ pub unsafe extern "C" fn P_SpawnMissile(g: &mut GameState,
     an >>= ANGLETOFINESHIFT;
     g.p_tick.mobj_mut(th).momx = FixedMul(
         (*g.p_tick.mobj(th).info.ptr(&g.info)).speed as fixed_t,
-        *g.tables.finecosine.offset(an as isize),
+        g.tables.finesine[2048 + (an) as usize],
     );
     g.p_tick.mobj_mut(th).momy = FixedMul((*g.p_tick.mobj(th).info.ptr(&g.info)).speed as fixed_t, g.tables.finesine[an as usize]);
     dist = P_AproxDistance(g.p_tick.mobj(dest).x - g.p_tick.mobj(source).x, g.p_tick.mobj(dest).y - g.p_tick.mobj(source).y) as ::core::ffi::c_int;
@@ -755,7 +755,7 @@ pub unsafe extern "C" fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef
     g.p_tick.mobj_mut(th).angle = an;
     g.p_tick.mobj_mut(th).momx = FixedMul(
         (*g.p_tick.mobj(th).info.ptr(&g.info)).speed as fixed_t,
-        *g.tables.finecosine.offset((an >> ANGLETOFINESHIFT) as isize),
+        g.tables.finesine[2048 + ((an >> ANGLETOFINESHIFT)) as usize],
     );
     g.p_tick.mobj_mut(th).momy = FixedMul(
         (*g.p_tick.mobj(th).info.ptr(&g.info)).speed as fixed_t,

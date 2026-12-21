@@ -33,7 +33,7 @@ pub unsafe fn R_MapPlane(g: &mut GameState,
     }
     length = FixedMul(distance, g.r_plane.distscale[x1 as usize]);
     angle = g.r_main.viewangle.wrapping_add(g.r_main.xtoviewangle[x1 as usize]) >> ANGLETOFINESHIFT;
-    g.r_draw.ds_xfrac = g.r_main.viewx + FixedMul(*g.tables.finecosine.offset(angle as isize), length);
+    g.r_draw.ds_xfrac = g.r_main.viewx + FixedMul(g.tables.finesine[2048 + (angle) as usize], length);
     g.r_draw.ds_yfrac = -g.r_main.viewy - FixedMul(g.tables.finesine[angle as usize], length);
     if g.r_main.fixedcolormap != CM_NULL {
         g.r_draw.ds_colormap = g.r_main.fixedcolormap;
@@ -62,7 +62,7 @@ pub unsafe fn R_ClearPlanes(g: &mut GameState) {
     g.r_plane.lastopening = CLIP_OPENINGS;
     g.r_plane.cachedheight = [0; 200];
     angle = g.r_main.viewangle.wrapping_sub(ANG90 as angle_t) >> ANGLETOFINESHIFT;
-    g.r_plane.basexscale = FixedDiv(*g.tables.finecosine.offset(angle as isize), g.r_main.centerxfrac);
+    g.r_plane.basexscale = FixedDiv(g.tables.finesine[2048 + (angle) as usize], g.r_main.centerxfrac);
     g.r_plane.baseyscale = -FixedDiv(g.tables.finesine[angle as usize], g.r_main.centerxfrac);
 }
 pub fn R_FindPlane(g: &mut GameState, mut height: fixed_t, picnum: ::core::ffi::c_int, mut lightlevel: ::core::ffi::c_int) -> usize {

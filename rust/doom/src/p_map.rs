@@ -431,8 +431,8 @@ pub unsafe extern "C" fn P_HitSlideLine(g: &mut GameState, mut ld: *mut line_t) 
     lineangle >>= ANGLETOFINESHIFT;
     deltaangle >>= ANGLETOFINESHIFT;
     movelen = P_AproxDistance(g.p_map.tmxmove, g.p_map.tmymove);
-    newlen = FixedMul(movelen, *g.tables.finecosine.offset(deltaangle as isize));
-    g.p_map.tmxmove = FixedMul(newlen, *g.tables.finecosine.offset(lineangle as isize));
+    newlen = FixedMul(movelen, g.tables.finesine[2048 + (deltaangle) as usize]);
+    g.p_map.tmxmove = FixedMul(newlen, g.tables.finesine[2048 + (lineangle) as usize]);
     g.p_map.tmymove = FixedMul(newlen, g.tables.finesine[lineangle as usize]);
 }
 #[no_mangle]
@@ -744,7 +744,7 @@ pub unsafe extern "C" fn P_AimLineAttack(g: &mut GameState,
     t1 = MobjRef::of(P_SubstNullMobj(t1.ptr(&g.p_tick)));
     angle >>= ANGLETOFINESHIFT;
     g.p_map.shootthing = t1;
-    x2 = g.p_tick.mobj(t1).x + (distance >> FRACBITS) * *g.tables.finecosine.offset(angle as isize);
+    x2 = g.p_tick.mobj(t1).x + (distance >> FRACBITS) * g.tables.finesine[2048 + (angle) as usize];
     y2 = g.p_tick.mobj(t1).y + (distance >> FRACBITS) * g.tables.finesine[angle as usize];
     g.p_map.shootz = (g.p_tick.mobj(t1).z as ::core::ffi::c_int
         + (g.p_tick.mobj(t1).height as ::core::ffi::c_int >> 1 as ::core::ffi::c_int)
@@ -779,7 +779,7 @@ pub unsafe extern "C" fn P_LineAttack(g: &mut GameState,
     angle >>= ANGLETOFINESHIFT;
     g.p_map.shootthing = t1;
     g.p_map.la_damage = damage;
-    x2 = g.p_tick.mobj(t1).x + (distance >> FRACBITS) * *g.tables.finecosine.offset(angle as isize);
+    x2 = g.p_tick.mobj(t1).x + (distance >> FRACBITS) * g.tables.finesine[2048 + (angle) as usize];
     y2 = g.p_tick.mobj(t1).y + (distance >> FRACBITS) * g.tables.finesine[angle as usize];
     g.p_map.shootz = (g.p_tick.mobj(t1).z as ::core::ffi::c_int
         + (g.p_tick.mobj(t1).height as ::core::ffi::c_int >> 1 as ::core::ffi::c_int)
@@ -824,7 +824,7 @@ pub unsafe extern "C" fn P_UseLines(g: &mut GameState, player: PlayerRef) {
     angle = (g.p_tick.mobj(player.get(&g.g_game).mo).angle >> ANGLETOFINESHIFT) as ::core::ffi::c_int;
     x1 = g.p_tick.mobj(player.get(&g.g_game).mo).x;
     y1 = g.p_tick.mobj(player.get(&g.g_game).mo).y;
-    x2 = x1 + (USERANGE >> FRACBITS) * *g.tables.finecosine.offset(angle as isize);
+    x2 = x1 + (USERANGE >> FRACBITS) * g.tables.finesine[2048 + (angle) as usize];
     y2 = y1 + (USERANGE >> FRACBITS) * g.tables.finesine[angle as usize];
     P_PathTraverse(g, 
         x1,

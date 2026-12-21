@@ -652,7 +652,7 @@ pub unsafe extern "C" fn P_DamageMobj(g: &mut GameState,
             thrust *= 4 as ::core::ffi::c_int;
         }
         ang >>= ANGLETOFINESHIFT;
-        g.p_tick.mobj_mut(target).momx += FixedMul(thrust, *g.tables.finecosine.offset(ang as isize));
+        g.p_tick.mobj_mut(target).momx += FixedMul(thrust, g.tables.finesine[2048 + (ang) as usize]);
         g.p_tick.mobj_mut(target).momy += FixedMul(thrust, g.tables.finesine[ang as usize]);
     }
     if !player.is_none() {

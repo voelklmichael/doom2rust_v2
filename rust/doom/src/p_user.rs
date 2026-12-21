@@ -14,7 +14,7 @@ pub unsafe extern "C" fn P_Thrust(g: &mut GameState,
     mut move_0: fixed_t,
 ) {
     angle >>= ANGLETOFINESHIFT;
-    g.p_tick.mobj_mut(player.get(&g.g_game).mo).momx += FixedMul(move_0, *g.tables.finecosine.offset(angle as isize));
+    g.p_tick.mobj_mut(player.get(&g.g_game).mo).momx += FixedMul(move_0, g.tables.finesine[2048 + (angle) as usize]);
     g.p_tick.mobj_mut(player.get(&g.g_game).mo).momy += FixedMul(move_0, g.tables.finesine[angle as usize]);
 }
 #[no_mangle]

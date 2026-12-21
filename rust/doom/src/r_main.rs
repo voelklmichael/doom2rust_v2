@@ -397,7 +397,7 @@ pub unsafe fn R_ExecuteSetViewSize(g: &mut GameState) {
     }
     i = 0 as ::core::ffi::c_int;
     while i < g.r_draw.viewwidth {
-        cosadj = (*g.tables.finecosine.offset((g.r_main.xtoviewangle[i as usize] >> ANGLETOFINESHIFT) as isize)
+        cosadj = (g.tables.finesine[2048 + ((g.r_main.xtoviewangle[i as usize] >> ANGLETOFINESHIFT)) as usize]
                 as ::core::ffi::c_int).wrapping_abs() as fixed_t;
         g.r_plane.distscale[i as usize] = FixedDiv(FRACUNIT, cosadj);
         i += 1;
@@ -465,7 +465,7 @@ pub unsafe fn R_SetupFrame(g: &mut GameState, mut player: *mut player_t) {
     g.r_main.extralight = (*player).extralight;
     g.r_main.viewz = (*player).viewz;
     g.r_main.viewsin = g.tables.finesine[(g.r_main.viewangle >> ANGLETOFINESHIFT) as usize];
-    g.r_main.viewcos = *g.tables.finecosine.offset((g.r_main.viewangle >> ANGLETOFINESHIFT) as isize);
+    g.r_main.viewcos = g.tables.finesine[2048 + ((g.r_main.viewangle >> ANGLETOFINESHIFT)) as usize];
     g.r_main.sscount = 0 as ::core::ffi::c_int;
     if (*player).fixedcolormap != 0 {
         g.r_main.fixedcolormap = ((*player).fixedcolormap * 256 as ::core::ffi::c_int) as usize;

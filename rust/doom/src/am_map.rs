@@ -760,10 +760,10 @@ pub unsafe fn AM_drawWalls(g: &mut GameState) {
 }
 pub unsafe fn AM_rotate(g: &mut GameState, x: &mut fixed_t, y: &mut fixed_t, a: angle_t) {
     let mut tmpx: fixed_t = 0;
-    tmpx = FixedMul(*x, *g.tables.finecosine.offset((a >> ANGLETOFINESHIFT) as isize))
+    tmpx = FixedMul(*x, g.tables.finesine[2048 + ((a >> ANGLETOFINESHIFT)) as usize])
         - FixedMul(*y, g.tables.finesine[(a >> ANGLETOFINESHIFT) as usize]);
     *y = FixedMul(*x, g.tables.finesine[(a >> ANGLETOFINESHIFT) as usize])
-        + FixedMul(*y, *g.tables.finecosine.offset((a >> ANGLETOFINESHIFT) as isize));
+        + FixedMul(*y, g.tables.finesine[2048 + ((a >> ANGLETOFINESHIFT)) as usize]);
     *x = tmpx;
 }
 pub unsafe fn AM_drawLineCharacter(g: &mut GameState, 
