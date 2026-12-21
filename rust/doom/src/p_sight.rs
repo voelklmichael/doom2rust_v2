@@ -89,11 +89,11 @@ pub unsafe extern "C" fn P_CrossSubsector(g: &mut GameState, mut num: ::core::ff
     count = (*sub).numlines as ::core::ffi::c_int;
     seg = g.p_setup.segs.offset((*sub).firstline as isize) as *mut seg_t;
     while count != 0 {
-        line = (*seg).linedef;
+        line = (*seg).linedef.ptr(&g.p_setup);
         if !((*line).validcount == g.r_main.validcount) {
             (*line).validcount = g.r_main.validcount;
-            v1 = (*line).v1;
-            v2 = (*line).v2;
+            v1 = (*line).v1.ptr(&g.p_setup);
+            v2 = (*line).v2.ptr(&g.p_setup);
             s1 = P_DivlineSide((*v1).x, (*v1).y, &raw mut g.p_sight.strace);
             s2 = P_DivlineSide((*v2).x, (*v2).y, &raw mut g.p_sight.strace);
             if !(s1 == s2) {
@@ -189,9 +189,9 @@ pub unsafe extern "C" fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRe
     let mut bytenum: ::core::ffi::c_int = 0;
     let mut bitnum: ::core::ffi::c_int = 0;
     s1 =
-        (*(*t1).subsector).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
+        (*(*t1).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
     s2 =
-        (*(*t2).subsector).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
+        (*(*t2).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup).offset_from(g.p_setup.sectors) as ::core::ffi::c_long as ::core::ffi::c_int;
     pnum = s1 * g.p_setup.numsectors + s2;
     bytenum = pnum >> 3 as ::core::ffi::c_int;
     bitnum = (1 as ::core::ffi::c_int) << (pnum & 7 as ::core::ffi::c_int);

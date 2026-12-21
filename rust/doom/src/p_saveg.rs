@@ -143,7 +143,8 @@ unsafe extern "C" fn saveg_read_mobj_t(g: &mut GameState, mut str: *mut mobj_t) 
     (*str).bnext = MobjRef::NONE;
     saveg_readp(g);
     (*str).bprev = MobjRef::NONE;
-    (*str).subsector = saveg_readp(g) as *mut subsector_s;
+    saveg_readp(g);
+    (*str).subsector = SubsectorRef::NONE;
     (*str).floorz = saveg_read32(g) as fixed_t;
     (*str).ceilingz = saveg_read32(g) as fixed_t;
     (*str).radius = saveg_read32(g) as fixed_t;
@@ -153,11 +154,10 @@ unsafe extern "C" fn saveg_read_mobj_t(g: &mut GameState, mut str: *mut mobj_t) 
     (*str).momz = saveg_read32(g) as fixed_t;
     (*str).validcount = saveg_read32(g);
     (*str).type_0 = saveg_read32(g) as mobjtype_t;
-    (*str).info = saveg_readp(g) as *mut mobjinfo_t;
+    saveg_readp(g);
+    (*str).info = InfoRef::NONE;
     (*str).tics = saveg_read32(g);
-    (*str).state = (&raw mut g.info.states as *mut state_t)
-        .offset(saveg_read32(g) as isize)
-        as *mut state_t;
+    (*str).state = StateRef::from_index(saveg_read32(g) as i64);
     (*str).flags = saveg_read32(g);
     (*str).health = saveg_read32(g);
     (*str).movedir = saveg_read32(g);
@@ -168,12 +168,10 @@ unsafe extern "C" fn saveg_read_mobj_t(g: &mut GameState, mut str: *mut mobj_t) 
     (*str).threshold = saveg_read32(g);
     pl = saveg_read32(g);
     if pl > 0 as ::core::ffi::c_int {
-        (*str).player = (&raw mut g.g_game.players as *mut player_t)
-            .offset((pl - 1 as ::core::ffi::c_int) as isize)
-            as *mut player_t as *mut player_s;
-        (*(*str).player).mo = MobjRef::of(str);
+        (*str).player = PlayerRef::from_index((pl - 1) as i64);
+        (*(*str).player.ptr(&g.g_game)).mo = MobjRef::of(str);
     } else {
-        (*str).player = ::core::ptr::null_mut::<player_s>();
+        (*str).player = PlayerRef::of(&g.g_game, ::core::ptr::null_mut::<player_s>());
     }
     (*str).lastlook = saveg_read32(g);
     saveg_read_mapthing_t(g, &raw mut (*str).spawnpoint);
@@ -192,7 +190,7 @@ unsafe extern "C" fn saveg_write_mobj_t(g: &mut GameState, mut str: *mut mobj_t)
     saveg_write32(g, (*str).frame);
     saveg_writep(g, (*str).bnext.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
     saveg_writep(g, (*str).bprev.ptr(&g.p_tick) as *mut ::core::ffi::c_void);
-    saveg_writep(g, (*str).subsector as *mut ::core::ffi::c_void);
+    saveg_writep(g, (*str).subsector.ptr(&g.p_setup) as *mut ::core::ffi::c_void);
     saveg_write32(g, (*str).floorz as ::core::ffi::c_int);
     saveg_write32(g, (*str).ceilingz as ::core::ffi::c_int);
     saveg_write32(g, (*str).radius as ::core::ffi::c_int);
@@ -202,10 +200,10 @@ unsafe extern "C" fn saveg_write_mobj_t(g: &mut GameState, mut str: *mut mobj_t)
     saveg_write32(g, (*str).momz as ::core::ffi::c_int);
     saveg_write32(g, (*str).validcount);
     saveg_write32(g, (*str).type_0 as ::core::ffi::c_int);
-    saveg_writep(g, (*str).info as *mut ::core::ffi::c_void);
+    saveg_writep(g, (*str).info.ptr(&g.info) as *mut ::core::ffi::c_void);
     saveg_write32(g, (*str).tics);
     saveg_write32(g.alias(), 
-        (*str).state.offset_from(&raw mut g.info.states as *mut state_t) as ::core::ffi::c_long
+        (*str).state.ptr(&g.info).offset_from(&raw mut g.info.states as *mut state_t) as ::core::ffi::c_long
             as ::core::ffi::c_int,
     );
     saveg_write32(g, (*str).flags);
@@ -215,9 +213,9 @@ unsafe extern "C" fn saveg_write_mobj_t(g: &mut GameState, mut str: *mut mobj_t)
     saveg_writep(g, g.p_tick.mobj_ptr((*str).target) as *mut ::core::ffi::c_void);
     saveg_write32(g, (*str).reactiontime);
     saveg_write32(g, (*str).threshold);
-    if !(*str).player.is_null() {
+    if !(*str).player.ptr(&g.g_game).is_null() {
         saveg_write32(g.alias(), 
-            ((*str).player.offset_from(&raw mut g.g_game.players as *mut player_t) as ::core::ffi::c_long
+            ((*str).player.ptr(&g.g_game).offset_from(&raw mut g.g_game.players as *mut player_t) as ::core::ffi::c_long
                 + 1 as ::core::ffi::c_long) as ::core::ffi::c_int,
         );
     } else {
@@ -247,17 +245,17 @@ unsafe extern "C" fn saveg_read_pspdef_t(g: &mut GameState, mut str: *mut pspdef
     let mut state: ::core::ffi::c_int = 0;
     state = saveg_read32(g);
     if state > 0 as ::core::ffi::c_int {
-        (*str).state = (&raw mut g.info.states as *mut state_t).offset(state as isize) as *mut state_t;
+        (*str).state = StateRef::from_index(state as i64);
     } else {
-        (*str).state = ::core::ptr::null_mut::<state_t>();
+        (*str).state = StateRef::of(&g.info, ::core::ptr::null_mut::<state_t>());
     }
     (*str).tics = saveg_read32(g);
     (*str).sx = saveg_read32(g) as fixed_t;
     (*str).sy = saveg_read32(g) as fixed_t;
 }
 unsafe extern "C" fn saveg_write_pspdef_t(g: &mut GameState, mut str: *mut pspdef_t) {
-    if !(*str).state.is_null() {
-        saveg_write32(g.alias(), (*str).state.offset_from(&raw mut g.info.states as *mut state_t)
+    if !(*str).state.ptr(&g.info).is_null() {
+        saveg_write32(g.alias(), (*str).state.ptr(&g.info).offset_from(&raw mut g.info.states as *mut state_t)
             as ::core::ffi::c_long as ::core::ffi::c_int);
     } else {
         saveg_write32(g, 0 as ::core::ffi::c_int);
@@ -807,11 +805,9 @@ pub unsafe extern "C" fn P_UnArchiveThinkers(g: &mut GameState) {
                 (*mobj).target = MobjRef::NONE;
                 (*mobj).tracer = MobjRef::NONE;
                 P_SetThingPosition(g, MobjRef::of(mobj));
-                (*mobj).info = (&raw mut g.info.mobjinfo as *mut mobjinfo_t)
-                    .offset((*mobj).type_0 as isize)
-                    as *mut mobjinfo_t;
-                (*mobj).floorz = (*(*(*mobj).subsector).sector.ptr(&g.p_setup)).floorheight;
-                (*mobj).ceilingz = (*(*(*mobj).subsector).sector.ptr(&g.p_setup)).ceilingheight;
+                (*mobj).info = InfoRef::from_index((*mobj).type_0 as i64);
+                (*mobj).floorz = (*(*(*mobj).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).floorheight;
+                (*mobj).ceilingz = (*(*(*mobj).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).ceilingheight;
                 P_AddThinker(g, &raw mut (*mobj).thinker);
             }
             _ => {

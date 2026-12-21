@@ -20,11 +20,11 @@ pub unsafe extern "C" fn P_SetPsprite(g: &mut GameState,
     psp = (&raw mut (*player).psprites as *mut pspdef_t).offset(position as isize) as *mut pspdef_t;
     loop {
         if stnum as u64 == 0 {
-            (*psp).state = ::core::ptr::null_mut::<state_t>();
+            (*psp).state = StateRef::of(&g.info, ::core::ptr::null_mut::<state_t>());
             break;
         } else {
             state = (&raw mut g.info.states as *mut state_t).offset(stnum as isize) as *mut state_t;
-            (*psp).state = state;
+            (*psp).state = StateRef::of(&g.info, state);
             (*psp).tics = (*state).tics;
             if (*state).misc1 != 0 {
                 (*psp).sx = ((*state).misc1 << FRACBITS) as fixed_t;
@@ -32,11 +32,11 @@ pub unsafe extern "C" fn P_SetPsprite(g: &mut GameState,
             }
             if (*state).action != crate::src::action::Action::None {
                 (*state).action.call_weapon(g, player, psp);
-                if (*psp).state.is_null() {
+                if (*psp).state.ptr(&g.info).is_null() {
                     break;
                 }
             }
-            stnum = (*(*psp).state).nextstate;
+            stnum = (*(*psp).state.ptr(&g.info)).nextstate;
             if !((*psp).tics == 0) {
                 break;
             }
@@ -171,10 +171,10 @@ pub unsafe extern "C" fn P_DropWeapon(g: &mut GameState, mut player: *mut player
 pub unsafe extern "C" fn A_WeaponReady(g: &mut GameState, mut player: *mut player_t, mut psp: *mut pspdef_t) {
     let mut newstate: statenum_t = S_NULL;
     let mut angle: ::core::ffi::c_int = 0;
-    if (*(*player).mo.ptr(&g.p_tick)).state
+    if (*(*player).mo.ptr(&g.p_tick)).state.ptr(&g.info)
         == (&raw mut g.info.states as *mut state_t).offset(S_PLAY_ATK1 as ::core::ffi::c_int as isize)
             as *mut state_t
-        || (*(*player).mo.ptr(&g.p_tick)).state
+        || (*(*player).mo.ptr(&g.p_tick)).state.ptr(&g.info)
             == (&raw mut g.info.states as *mut state_t).offset(S_PLAY_ATK2 as ::core::ffi::c_int as isize)
                 as *mut state_t
     {
@@ -182,7 +182,7 @@ pub unsafe extern "C" fn A_WeaponReady(g: &mut GameState, mut player: *mut playe
     }
     if (*player).readyweapon as ::core::ffi::c_uint
         == wp_chainsaw as ::core::ffi::c_int as ::core::ffi::c_uint
-        && (*psp).state
+        && (*psp).state.ptr(&g.info)
             == (&raw mut g.info.states as *mut state_t).offset(S_SAW as ::core::ffi::c_int as isize)
                 as *mut state_t
     {
@@ -531,13 +531,9 @@ pub unsafe extern "C" fn A_FireCGun(g: &mut GameState, mut player: *mut player_t
     P_SetPsprite(g.alias(), 
         player,
         ps_flash as ::core::ffi::c_int,
-        (*psp)
-            .state
-            .offset(g.d_items.weaponinfo[(*player).readyweapon as usize].flashstate as isize)
-            .offset_from(
-                (&raw mut g.info.states as *mut state_t).offset(S_CHAIN1 as ::core::ffi::c_int as isize)
-                    as *mut state_t,
-            ) as ::core::ffi::c_long as statenum_t,
+        ((*psp).state.index()
+            + g.d_items.weaponinfo[(*player).readyweapon as usize].flashstate as i64
+            - S_CHAIN1 as ::core::ffi::c_int as i64) as ::core::ffi::c_long as statenum_t,
     );
     P_BulletSlope(g, MobjRef::of((*player).mo.ptr(&g.p_tick)));
     P_GunShot(g, 
@@ -609,7 +605,7 @@ pub unsafe extern "C" fn P_SetupPsprites(g: &mut GameState, mut player: *mut pla
     let mut i: ::core::ffi::c_int = 0;
     i = 0 as ::core::ffi::c_int;
     while i < NUMPSPRITES as ::core::ffi::c_int {
-        (*player).psprites[i as usize].state = ::core::ptr::null_mut::<state_t>();
+        (*player).psprites[i as usize].state = StateRef::of(&g.info, ::core::ptr::null_mut::<state_t>());
         i += 1;
     }
     (*player).pendingweapon = (*player).readyweapon;
@@ -624,12 +620,12 @@ pub unsafe extern "C" fn P_MovePsprites(g: &mut GameState, mut player: *mut play
         as *mut pspdef_t;
     i = 0 as ::core::ffi::c_int;
     while i < NUMPSPRITES as ::core::ffi::c_int {
-        state = (*psp).state;
+        state = (*psp).state.ptr(&g.info);
         if !state.is_null() {
             if (*psp).tics != -(1 as ::core::ffi::c_int) {
                 (*psp).tics -= 1;
                 if (*psp).tics == 0 {
-                    P_SetPsprite(g, player, i, (*(*psp).state).nextstate);
+                    P_SetPsprite(g, player, i, (*(*psp).state.ptr(&g.info)).nextstate);
                 }
             }
         }

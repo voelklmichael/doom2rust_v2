@@ -126,7 +126,7 @@ pub unsafe extern "C" fn EV_DoLockedDoor(g: &mut GameState,
     mut thing: *mut mobj_t,
 ) -> ::core::ffi::c_int {
     let mut p: *mut player_t = ::core::ptr::null_mut::<player_t>();
-    p = (*thing).player as *mut player_t;
+    p = (*thing).player.ptr(&g.g_game) as *mut player_t;
     if p.is_null() {
         return 0 as ::core::ffi::c_int;
     }
@@ -258,7 +258,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
     let mut door: *mut vldoor_t = ::core::ptr::null_mut::<vldoor_t>();
     let mut side: ::core::ffi::c_int = 0;
     side = 0 as ::core::ffi::c_int;
-    player = (*thing).player as *mut player_t;
+    player = (*thing).player.ptr(&g.g_game) as *mut player_t;
     match (*line).special as ::core::ffi::c_int {
         26 | 32 => {
             if player.is_null() {
@@ -324,7 +324,7 @@ pub unsafe extern "C" fn EV_VerticalDoor(g: &mut GameState, mut line: *mut line_
                 if dir == -(1 as ::core::ffi::c_int) {
                     set_dir(1);
                 } else {
-                    if (*thing).player.is_null() {
+                    if (*thing).player.ptr(&g.g_game).is_null() {
                         return;
                     }
                     if kind == SpecialKind::Door {

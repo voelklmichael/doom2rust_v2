@@ -31,7 +31,7 @@ pub unsafe extern "C" fn PIT_StompThing(g: &mut GameState, thing: MobjRef) -> bo
     if thing == g.p_map.tmthing.ptr(&g.p_tick) {
         return true_0 as boolean;
     }
-    if (*g.p_map.tmthing.ptr(&g.p_tick)).player.is_null() && g.g_game.gamemap != 30 as ::core::ffi::c_int {
+    if (*g.p_map.tmthing.ptr(&g.p_tick)).player.ptr(&g.g_game).is_null() && g.g_game.gamemap != 30 as ::core::ffi::c_int {
         return false_0 as boolean;
     }
     P_DamageMobj(g.alias(), MobjRef::of(thing), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), 10000 as ::core::ffi::c_int);
@@ -117,7 +117,7 @@ pub unsafe extern "C" fn PIT_CheckLine(g: &mut GameState, mut ld: *mut line_t) -
     {
         return true_0 as boolean;
     }
-    if P_BoxOnLineSide(&raw mut g.p_map.tmbbox as *mut fixed_t, ld) != -(1 as ::core::ffi::c_int) {
+    if P_BoxOnLineSide(g.alias(), &raw mut g.p_map.tmbbox as *mut fixed_t, ld) != -(1 as ::core::ffi::c_int) {
         return true_0 as boolean;
     }
     if (*ld).backsector.ptr(&g.p_setup).is_null() {
@@ -127,7 +127,7 @@ pub unsafe extern "C" fn PIT_CheckLine(g: &mut GameState, mut ld: *mut line_t) -
         if (*ld).flags as ::core::ffi::c_int & ML_BLOCKING != 0 {
             return false_0 as boolean;
         }
-        if (*g.p_map.tmthing.ptr(&g.p_tick)).player.is_null() && (*ld).flags as ::core::ffi::c_int & ML_BLOCKMONSTERS != 0
+        if (*g.p_map.tmthing.ptr(&g.p_tick)).player.ptr(&g.g_game).is_null() && (*ld).flags as ::core::ffi::c_int & ML_BLOCKMONSTERS != 0
         {
             return false_0 as boolean;
         }
@@ -177,13 +177,13 @@ pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> bo
     }
     if (*g.p_map.tmthing.ptr(&g.p_tick)).flags & MF_SKULLFLY as ::core::ffi::c_int != 0 {
         damage = (P_Random(g) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
-            * (*(*g.p_map.tmthing.ptr(&g.p_tick)).info).damage;
+            * (*(*g.p_map.tmthing.ptr(&g.p_tick)).info.ptr(&g.info)).damage;
         P_DamageMobj(g.alias(), MobjRef::of(thing), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), damage);
         (*g.p_map.tmthing.ptr(&g.p_tick)).flags &= !(MF_SKULLFLY as ::core::ffi::c_int);
         (*g.p_map.tmthing.ptr(&g.p_tick)).momz = 0 as ::core::ffi::c_int as fixed_t;
         (*g.p_map.tmthing.ptr(&g.p_tick)).momy = (*g.p_map.tmthing.ptr(&g.p_tick)).momz;
         (*g.p_map.tmthing.ptr(&g.p_tick)).momx = (*g.p_map.tmthing.ptr(&g.p_tick)).momy;
-        P_SetMobjState(g.alias(), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), (*(*g.p_map.tmthing.ptr(&g.p_tick)).info).spawnstate as statenum_t);
+        P_SetMobjState(g.alias(), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), (*(*g.p_map.tmthing.ptr(&g.p_tick)).info.ptr(&g.info)).spawnstate as statenum_t);
         return false_0 as boolean;
     }
     if (*g.p_map.tmthing.ptr(&g.p_tick)).flags & MF_MISSILE as ::core::ffi::c_int != 0 {
@@ -220,7 +220,7 @@ pub unsafe extern "C" fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> bo
                 as boolean;
         }
         damage = (P_Random(g) % 8 as ::core::ffi::c_int + 1 as ::core::ffi::c_int)
-            * (*(*g.p_map.tmthing.ptr(&g.p_tick)).info).damage;
+            * (*(*g.p_map.tmthing.ptr(&g.p_tick)).info.ptr(&g.info)).damage;
         P_DamageMobj(g.alias(), MobjRef::of(thing), MobjRef::of(g.p_map.tmthing.ptr(&g.p_tick)), MobjRef::of(g.p_tick.mobj_ptr((*g.p_map.tmthing.ptr(&g.p_tick)).target) as *mut mobj_t), damage);
         return false_0 as boolean;
     }
@@ -374,8 +374,8 @@ pub unsafe extern "C" fn P_TryMove(g: &mut GameState,
                 break;
             }
             ld = g.p_map.spechit[g.p_map.numspechit as usize];
-            side = P_PointOnLineSide((*thing).x, (*thing).y, ld);
-            oldside = P_PointOnLineSide(oldx, oldy, ld);
+            side = P_PointOnLineSide(g.alias(), (*thing).x, (*thing).y, ld);
+            oldside = P_PointOnLineSide(g.alias(), oldx, oldy, ld);
             if side != oldside {
                 if (*ld).special != 0 {
                     P_CrossSpecialLine(g.alias(), 
@@ -427,7 +427,7 @@ pub unsafe extern "C" fn P_HitSlideLine(g: &mut GameState, mut ld: *mut line_t) 
         g.p_map.tmxmove = 0 as ::core::ffi::c_int as fixed_t;
         return;
     }
-    side = P_PointOnLineSide((*g.p_map.slidemo).x, (*g.p_map.slidemo).y, ld);
+    side = P_PointOnLineSide(g.alias(), (*g.p_map.slidemo).x, (*g.p_map.slidemo).y, ld);
     lineangle = R_PointToAngle2(g, 0 as fixed_t, 0 as fixed_t, (*ld).dx, (*ld).dy);
     if side == 1 as ::core::ffi::c_int {
         lineangle = (lineangle as ::core::ffi::c_uint).wrapping_add(ANG180) as angle_t as angle_t;
@@ -452,7 +452,7 @@ pub unsafe extern "C" fn PTR_SlideTraverse(g: &mut GameState, mut in_0: *mut int
     }
     li = (*in_0).d.line;
     if (*li).flags as ::core::ffi::c_int & ML_TWOSIDED == 0 {
-        if P_PointOnLineSide((*g.p_map.slidemo).x, (*g.p_map.slidemo).y, li) != 0 {
+        if P_PointOnLineSide(g.alias(), (*g.p_map.slidemo).x, (*g.p_map.slidemo).y, li) != 0 {
             return true_0 as boolean;
         }
     } else {
@@ -820,7 +820,7 @@ pub unsafe extern "C" fn PTR_UseTraverse(g: &mut GameState, mut in_0: *mut inter
         return true_0 as boolean;
     }
     side = 0 as ::core::ffi::c_int;
-    if P_PointOnLineSide((*g.p_map.usething.ptr(&g.p_tick)).x, (*g.p_map.usething.ptr(&g.p_tick)).y, (*in_0).d.line) == 1 as ::core::ffi::c_int {
+    if P_PointOnLineSide(g.alias(), (*g.p_map.usething.ptr(&g.p_tick)).x, (*g.p_map.usething.ptr(&g.p_tick)).y, (*in_0).d.line) == 1 as ::core::ffi::c_int {
         side = 1 as ::core::ffi::c_int;
     }
     P_UseSpecialLine(g.alias(), g.p_map.usething.ptr(&g.p_tick), (*in_0).d.line, side);

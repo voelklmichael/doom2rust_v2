@@ -385,14 +385,14 @@ pub unsafe fn R_DrawPSprite(g: &mut GameState, mut psp: *mut pspdef_t) {
         colormap: CM_NULL,
         mobjflags: 0,
     };
-    if (*(*psp).state).sprite as ::core::ffi::c_uint >= g.r_things.numsprites as ::core::ffi::c_uint {
-        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite number {} ", (*(*psp).state).sprite as ::core::ffi::c_uint));
+    if (*(*psp).state.ptr(&g.info)).sprite as ::core::ffi::c_uint >= g.r_things.numsprites as ::core::ffi::c_uint {
+        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite number {} ", (*(*psp).state.ptr(&g.info)).sprite as ::core::ffi::c_uint));
     }
-    let sprdef = &g.r_things.sprites[(*(*psp).state).sprite as usize];
-    if (*(*psp).state).frame & FF_FRAMEMASK >= sprdef.numframes {
-        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite frame {} : {} ", (*(*psp).state).sprite as ::core::ffi::c_uint, (*(*psp).state).frame));
+    let sprdef = &g.r_things.sprites[(*(*psp).state.ptr(&g.info)).sprite as usize];
+    if (*(*psp).state.ptr(&g.info)).frame & FF_FRAMEMASK >= sprdef.numframes {
+        I_Error(g, &::std::format!("R_ProjectSprite: invalid sprite frame {} : {} ", (*(*psp).state.ptr(&g.info)).sprite as ::core::ffi::c_uint, (*(*psp).state.ptr(&g.info)).frame));
     }
-    let sprframe = sprdef.spriteframes[((*(*psp).state).frame & FF_FRAMEMASK) as usize];
+    let sprframe = sprdef.spriteframes[((*(*psp).state.ptr(&g.info)).frame & FF_FRAMEMASK) as usize];
     lump = sprframe.lump[0] as ::core::ffi::c_int;
     flip = sprframe.flip[0] as boolean;
     tx = ((*psp).sx as ::core::ffi::c_int - 160 as ::core::ffi::c_int * FRACUNIT) as fixed_t;
@@ -443,7 +443,7 @@ pub unsafe fn R_DrawPSprite(g: &mut GameState, mut psp: *mut pspdef_t) {
         vis.colormap = CM_NULL;
     } else if g.r_main.fixedcolormap != CM_NULL {
         vis.colormap = g.r_main.fixedcolormap;
-    } else if (*(*psp).state).frame & FF_FULLBRIGHT != 0 {
+    } else if (*(*psp).state.ptr(&g.info)).frame & FF_FULLBRIGHT != 0 {
         vis.colormap = 0;
     } else {
         vis.colormap = g.r_things.spritelights[(MAXLIGHTSCALE - 1 as ::core::ffi::c_int) as usize];
@@ -454,7 +454,7 @@ pub unsafe fn R_DrawPlayerSprites(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut lightnum: ::core::ffi::c_int = 0;
     let mut psp: *mut pspdef_t = ::core::ptr::null_mut::<pspdef_t>();
-    lightnum = ((*(*(*(*g.r_main.viewplayer).mo.ptr(&g.p_tick)).subsector).sector.ptr(&g.p_setup)).lightlevel as ::core::ffi::c_int
+    lightnum = ((*(*(*(*g.r_main.viewplayer).mo.ptr(&g.p_tick)).subsector.ptr(&g.p_setup)).sector.ptr(&g.p_setup)).lightlevel as ::core::ffi::c_int
         >> LIGHTSEGSHIFT)
         + g.r_main.extralight;
     if lightnum < 0 as ::core::ffi::c_int {
@@ -469,7 +469,7 @@ pub unsafe fn R_DrawPlayerSprites(g: &mut GameState) {
     i = 0 as ::core::ffi::c_int;
     psp = &raw mut (*g.r_main.viewplayer).psprites as *mut pspdef_t;
     while i < NUMPSPRITES as ::core::ffi::c_int {
-        if !(*psp).state.is_null() {
+        if !(*psp).state.ptr(&g.info).is_null() {
             R_DrawPSprite(g, psp);
         }
         i += 1;
@@ -524,7 +524,7 @@ pub unsafe fn R_DrawSprite(g: &mut GameState, spri: usize) {
             }
             if scale < spr.scale
                 || lowscale < spr.scale
-                    && R_PointOnSegSide(spr.gx, spr.gy, g.r_bsp.drawsegs[dsi].curline) == 0
+                    && R_PointOnSegSide(g.alias(), spr.gx, spr.gy, g.r_bsp.drawsegs[dsi].curline) == 0
             {
                 if g.r_bsp.drawsegs[dsi].maskedtexturecol != CLIP_NULL {
                     R_RenderMaskedSegRange(g, dsi, r1, r2);

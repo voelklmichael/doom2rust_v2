@@ -71,7 +71,9 @@ pub struct thinker_s {
 }
 pub type thinker_t = thinker_s;
 pub use crate::src::p_tick::{MobjRef, SpecialRef};
-pub use crate::src::p_setup::SectorRef;
+pub use crate::src::info::{StateRef, InfoRef};
+pub use crate::src::g_game::PlayerRef;
+pub use crate::src::p_setup::{SectorRef, VertexRef, LineRef, SideRef, SubsectorRef};
 #[derive(Copy, Clone)]
 #[repr(C, packed)]
 pub struct mapthing_t {
@@ -1279,7 +1281,7 @@ pub struct mobj_s {
     pub frame: ::core::ffi::c_int,
     pub bnext: MobjRef,
     pub bprev: MobjRef,
-    pub subsector: *mut subsector_s,
+    pub subsector: SubsectorRef,
     pub floorz: fixed_t,
     pub ceilingz: fixed_t,
     pub radius: fixed_t,
@@ -1289,9 +1291,9 @@ pub struct mobj_s {
     pub momz: fixed_t,
     pub validcount: ::core::ffi::c_int,
     pub type_0: mobjtype_t,
-    pub info: *mut mobjinfo_t,
+    pub info: InfoRef,
     pub tics: ::core::ffi::c_int,
-    pub state: *mut state_t,
+    pub state: StateRef,
     pub flags: ::core::ffi::c_int,
     pub health: ::core::ffi::c_int,
     pub movedir: ::core::ffi::c_int,
@@ -1299,7 +1301,7 @@ pub struct mobj_s {
     pub target: MobjRef,
     pub reactiontime: ::core::ffi::c_int,
     pub threshold: ::core::ffi::c_int,
-    pub player: *mut player_s,
+    pub player: PlayerRef,
     pub lastlook: ::core::ffi::c_int,
     pub spawnpoint: mapthing_t,
     pub tracer: MobjRef,
@@ -1391,7 +1393,7 @@ impl player_s {
     fixedcolormap: 0,
     colormap: 0,
     psprites: [pspdef_t {
-        state: ::core::ptr::null::<state_t>() as *mut state_t,
+        state: StateRef::NONE,
         tics: 0,
         sx: 0,
         sy: 0,
@@ -1403,7 +1405,7 @@ impl player_s {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct pspdef_t {
-    pub state: *mut state_t,
+    pub state: StateRef,
     pub tics: ::core::ffi::c_int,
     pub sx: fixed_t,
     pub sy: fixed_t,
@@ -1462,8 +1464,8 @@ pub struct sector_t {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct line_s {
-    pub v1: *mut vertex_t,
-    pub v2: *mut vertex_t,
+    pub v1: VertexRef,
+    pub v2: VertexRef,
     pub dx: fixed_t,
     pub dy: fixed_t,
     pub flags: ::core::ffi::c_short,
@@ -2747,12 +2749,12 @@ pub struct mapnode_t {
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct seg_t {
-    pub v1: *mut vertex_t,
-    pub v2: *mut vertex_t,
+    pub v1: VertexRef,
+    pub v2: VertexRef,
     pub offset: fixed_t,
     pub angle: angle_t,
-    pub sidedef: *mut side_t,
-    pub linedef: *mut line_t,
+    pub sidedef: SideRef,
+    pub linedef: LineRef,
     pub frontsector: crate::src::p_setup::SectorRef,
     pub backsector: crate::src::p_setup::SectorRef,
 }

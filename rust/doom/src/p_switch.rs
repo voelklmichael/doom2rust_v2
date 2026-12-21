@@ -150,7 +150,7 @@ pub unsafe extern "C" fn P_UseSpecialLine(g: &mut GameState,
             _ => return false_0 as boolean,
         }
     }
-    if (*thing).player.is_null() {
+    if (*thing).player.ptr(&g.g_game).is_null() {
         if (*line).flags as ::core::ffi::c_int & ML_SECRET != 0 {
             return false_0 as boolean;
         }

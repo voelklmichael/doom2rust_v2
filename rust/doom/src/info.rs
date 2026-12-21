@@ -12393,3 +12393,6 @@ impl InfoState {
         }
     }
 }
+
+crate::arr_ref!(StateRef, state_t, InfoState, states);
+crate::arr_ref!(InfoRef, mobjinfo_t, InfoState, mobjinfo);

@@ -82,7 +82,7 @@ pub unsafe fn R_PointOnSide(
     }
     return 1 as ::core::ffi::c_int;
 }
-pub unsafe fn R_PointOnSegSide(
+pub unsafe fn R_PointOnSegSide(g: &mut GameState,
     mut x: fixed_t,
     mut y: fixed_t,
     mut line: *mut seg_t,
@@ -95,10 +95,10 @@ pub unsafe fn R_PointOnSegSide(
     let mut dy: fixed_t = 0;
     let mut left: fixed_t = 0;
     let mut right: fixed_t = 0;
-    lx = (*(*line).v1).x;
-    ly = (*(*line).v1).y;
-    ldx = (*(*line).v2).x - lx;
-    ldy = (*(*line).v2).y - ly;
+    lx = (*(*line).v1.ptr(&g.p_setup)).x;
+    ly = (*(*line).v1.ptr(&g.p_setup)).y;
+    ldx = (*(*line).v2.ptr(&g.p_setup)).x - lx;
+    ldy = (*(*line).v2.ptr(&g.p_setup)).y - ly;
     if ldx == 0 {
         if x <= lx {
             return (ldy > 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
