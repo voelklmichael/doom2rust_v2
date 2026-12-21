@@ -108,10 +108,10 @@ pub fn R_ClearClipSegs(g: &mut GameState) {
     g.r_bsp.newend = 2;
 }
 pub fn R_AddLine(g: &mut GameState, line: SegRef) {
-    let mut angle1: angle_t;
-    let mut angle2: angle_t;
+    let mut angle1: Angle;
+    let mut angle2: Angle;
 
-    let mut tspan: angle_t;
+    let mut tspan: Angle;
     g.r_bsp.curline = line;
     angle1 = R_PointToAngle(
         g,
@@ -123,33 +123,31 @@ pub fn R_AddLine(g: &mut GameState, line: SegRef) {
         line.get(&g.p_setup).v2.get(&g.p_setup).x,
         line.get(&g.p_setup).v2.get(&g.p_setup).y,
     );
-    let span: angle_t = angle1.wrapping_sub(angle2);
+    let span: Angle = angle1.wrapping_sub(angle2);
     if span >= ANG180 {
         return;
     }
-    g.r_segs.rw_angle1 = angle1 as i32;
+    g.r_segs.rw_angle1 = angle1.signed();
     angle1 = angle1.wrapping_sub(g.r_main.viewangle);
     angle2 = angle2.wrapping_sub(g.r_main.viewangle);
     tspan = angle1.wrapping_add(g.r_main.clipangle);
-    if tspan > (2 as angle_t).wrapping_mul(g.r_main.clipangle) {
-        tspan = tspan.wrapping_sub((2 as angle_t).wrapping_mul(g.r_main.clipangle));
+    if tspan > Angle(2).wrapping_mul(g.r_main.clipangle) {
+        tspan = tspan.wrapping_sub(Angle(2).wrapping_mul(g.r_main.clipangle));
         if tspan >= span {
             return;
         }
         angle1 = g.r_main.clipangle;
     }
     tspan = g.r_main.clipangle.wrapping_sub(angle2);
-    if tspan > (2 as angle_t).wrapping_mul(g.r_main.clipangle) {
-        tspan = tspan.wrapping_sub((2 as angle_t).wrapping_mul(g.r_main.clipangle));
+    if tspan > Angle(2).wrapping_mul(g.r_main.clipangle) {
+        tspan = tspan.wrapping_sub(Angle(2).wrapping_mul(g.r_main.clipangle));
         if tspan >= span {
             return;
         }
         angle2 = g.r_main.clipangle.wrapping_neg();
     }
-    angle1 = angle1.wrapping_add(ANG90 as angle_t) >> ANGLETOFINESHIFT;
-    angle2 = angle2.wrapping_add(ANG90 as angle_t) >> ANGLETOFINESHIFT;
-    let x1: i32 = g.r_main.viewangletox[angle1 as usize];
-    let x2: i32 = g.r_main.viewangletox[angle2 as usize];
+    let x1: i32 = g.r_main.viewangletox[angle1.wrapping_add(ANG90).fine()];
+    let x2: i32 = g.r_main.viewangletox[angle2.wrapping_add(ANG90).fine()];
     if x1 == x2 {
         return;
     }
@@ -183,10 +181,10 @@ pub fn R_AddLine(g: &mut GameState, line: SegRef) {
     R_ClipSolidWallSegment(g, x1, x2 - 1);
 }
 pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> bool {
-    let mut angle1: angle_t;
-    let mut angle2: angle_t;
+    let mut angle1: Angle;
+    let mut angle2: Angle;
 
-    let mut tspan: angle_t;
+    let mut tspan: Angle;
     let mut start: usize;
 
     let mut sx2: i32;
@@ -214,30 +212,28 @@ pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> bool {
     let y2: fixed_t = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][3_usize]) as usize];
     angle1 = R_PointToAngle(g, x1, y1).wrapping_sub(g.r_main.viewangle);
     angle2 = R_PointToAngle(g, x2, y2).wrapping_sub(g.r_main.viewangle);
-    let span: angle_t = angle1.wrapping_sub(angle2);
+    let span: Angle = angle1.wrapping_sub(angle2);
     if span >= ANG180 {
         return true;
     }
     tspan = angle1.wrapping_add(g.r_main.clipangle);
-    if tspan > (2 as angle_t).wrapping_mul(g.r_main.clipangle) {
-        tspan = tspan.wrapping_sub((2 as angle_t).wrapping_mul(g.r_main.clipangle));
+    if tspan > Angle(2).wrapping_mul(g.r_main.clipangle) {
+        tspan = tspan.wrapping_sub(Angle(2).wrapping_mul(g.r_main.clipangle));
         if tspan >= span {
             return false;
         }
         angle1 = g.r_main.clipangle;
     }
     tspan = g.r_main.clipangle.wrapping_sub(angle2);
-    if tspan > (2 as angle_t).wrapping_mul(g.r_main.clipangle) {
-        tspan = tspan.wrapping_sub((2 as angle_t).wrapping_mul(g.r_main.clipangle));
+    if tspan > Angle(2).wrapping_mul(g.r_main.clipangle) {
+        tspan = tspan.wrapping_sub(Angle(2).wrapping_mul(g.r_main.clipangle));
         if tspan >= span {
             return false;
         }
         angle2 = g.r_main.clipangle.wrapping_neg();
     }
-    angle1 = angle1.wrapping_add(ANG90 as angle_t) >> ANGLETOFINESHIFT;
-    angle2 = angle2.wrapping_add(ANG90 as angle_t) >> ANGLETOFINESHIFT;
-    let sx1: i32 = g.r_main.viewangletox[angle1 as usize];
-    sx2 = g.r_main.viewangletox[angle2 as usize];
+    let sx1: i32 = g.r_main.viewangletox[angle1.wrapping_add(ANG90).fine()];
+    sx2 = g.r_main.viewangletox[angle2.wrapping_add(ANG90).fine()];
     if sx1 == sx2 {
         return false;
     }

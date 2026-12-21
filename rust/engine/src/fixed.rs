@@ -31,7 +31,11 @@ impl Fixed {
     pub const fn div(self, o: Fixed) -> Fixed {
         let (a, b) = (self.0, o.0);
         if a.wrapping_abs() >> 14 >= b.wrapping_abs() {
-            if a ^ b < 0 { Fixed::MIN } else { Fixed::MAX }
+            if a ^ b < 0 {
+                Fixed::MIN
+            } else {
+                Fixed::MAX
+            }
         } else {
             Fixed((((a as i64) << 16) / b as i64) as i32)
         }
@@ -122,9 +126,58 @@ impl SubAssign for Angle {
         *self = *self - o
     }
 }
-impl Shr<u32> for Angle {
+impl Shr<i32> for Angle {
     type Output = u32;
-    fn shr(self, n: u32) -> u32 {
+    fn shr(self, n: i32) -> u32 {
         self.0 >> n
+    }
+}
+impl core::ops::BitAnd<u32> for Angle {
+    type Output = Angle;
+    fn bitand(self, m: u32) -> Angle {
+        Angle(self.0 & m)
+    }
+}
+impl core::ops::BitAndAssign<u32> for Angle {
+    fn bitand_assign(&mut self, m: u32) {
+        self.0 &= m
+    }
+}
+impl Angle {
+    pub const fn wrapping_add(self, o: Angle) -> Angle {
+        Angle(self.0.wrapping_add(o.0))
+    }
+    pub const fn wrapping_sub(self, o: Angle) -> Angle {
+        Angle(self.0.wrapping_sub(o.0))
+    }
+    /// Index into the fine sine/cosine tables (`angle.fine()`).
+    pub const fn fine(self) -> usize {
+        (self.0 >> 19) as usize
+    }
+    /// Raw bits reinterpreted as a signed offset (C: `(int)angle`).
+    pub const fn signed(self) -> i32 {
+        self.0 as i32
+    }
+}
+impl core::ops::Mul<u32> for Angle {
+    type Output = Angle;
+    fn mul(self, n: u32) -> Angle {
+        Angle(self.0.wrapping_mul(n))
+    }
+}
+impl core::ops::Div<u32> for Angle {
+    type Output = Angle;
+    fn div(self, n: u32) -> Angle {
+        Angle(self.0 / n)
+    }
+}
+impl Angle {
+    pub const fn wrapping_mul(self, o: Angle) -> Angle {
+        Angle(self.0.wrapping_mul(o.0))
+    }
+}
+impl Angle {
+    pub const fn wrapping_neg(self) -> Angle {
+        Angle(self.0.wrapping_neg())
     }
 }

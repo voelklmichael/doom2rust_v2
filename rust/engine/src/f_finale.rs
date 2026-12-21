@@ -26,9 +26,8 @@ pub fn F_StartFinale(g: &mut GameState) {
         S_ChangeMusic(g, mus_read_m as i32, true_0);
     }
     i = 0_usize;
-    while i
-        < ::core::mem::size_of::<[textscreen_t; 22]>()
-            .wrapping_div(::core::mem::size_of::<textscreen_t>())
+    while i < ::core::mem::size_of::<[textscreen_t; 22]>()
+        .wrapping_div(::core::mem::size_of::<textscreen_t>())
     {
         let screen = &mut g.f_finale.textscreens[i];
         if g.doomstat.gameversion == exe_chex && screen.mission == doom {

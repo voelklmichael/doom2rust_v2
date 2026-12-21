@@ -362,9 +362,9 @@ pub fn P_ThingHeightClip(g: &mut GameState, thing: MobjRef) -> bool {
     g.p_tick.mobj(thing).ceilingz - g.p_tick.mobj(thing).floorz >= g.p_tick.mobj(thing).height
 }
 pub fn P_HitSlideLine(g: &mut GameState, ld: LineRef) {
-    let mut lineangle: angle_t;
+    let mut lineangle: Angle;
 
-    let mut deltaangle: angle_t;
+    let mut deltaangle: Angle;
 
     if ld.get(&g.p_setup).slopetype == ST_HORIZONTAL {
         g.p_map.tmymove = 0 as fixed_t;
@@ -387,19 +387,19 @@ pub fn P_HitSlideLine(g: &mut GameState, ld: LineRef) {
         ld.get(&g.p_setup).dy,
     );
     if side == 1 {
-        lineangle = (lineangle as u32).wrapping_add(ANG180) as angle_t;
+        lineangle = lineangle.wrapping_add(ANG180);
     }
-    let moveangle: angle_t = {
+    let moveangle: Angle = {
         let __a2 = g.p_map.tmxmove;
         let __a3 = g.p_map.tmymove;
         R_PointToAngle2(g, 0 as fixed_t, 0 as fixed_t, __a2, __a3)
     };
     deltaangle = moveangle.wrapping_sub(lineangle);
     if deltaangle > ANG180 {
-        deltaangle = (deltaangle as u32).wrapping_add(ANG180) as angle_t;
+        deltaangle = deltaangle.wrapping_add(ANG180);
     }
-    lineangle >>= ANGLETOFINESHIFT;
-    deltaangle >>= ANGLETOFINESHIFT;
+    let lineangle = lineangle.fine();
+    let deltaangle = deltaangle.fine();
     let movelen: fixed_t = P_AproxDistance(g.p_map.tmxmove, g.p_map.tmymove);
     let newlen: fixed_t = FixedMul(movelen, g.tables.finesine[2048 + (deltaangle) as usize]);
     g.p_map.tmxmove = FixedMul(newlen, g.tables.finesine[2048 + (lineangle) as usize]);
@@ -761,11 +761,11 @@ pub fn PTR_ShootTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
 pub fn P_AimLineAttack(
     g: &mut GameState,
     mut t1: MobjRef,
-    mut angle: angle_t,
+    angle: Angle,
     distance: fixed_t,
 ) -> fixed_t {
     t1 = P_SubstNullMobj(g, t1);
-    angle >>= ANGLETOFINESHIFT;
+    let angle = angle.fine();
     g.p_map.shootthing = t1;
     let x2: fixed_t =
         g.p_tick.mobj(t1).x + (distance >> FRACBITS) * g.tables.finesine[2048 + (angle) as usize];
@@ -793,12 +793,12 @@ pub fn P_AimLineAttack(
 pub fn P_LineAttack(
     g: &mut GameState,
     t1: MobjRef,
-    mut angle: angle_t,
+    angle: Angle,
     distance: fixed_t,
     slope: fixed_t,
     damage: i32,
 ) {
-    angle >>= ANGLETOFINESHIFT;
+    let angle = angle.fine();
     g.p_map.shootthing = t1;
     g.p_map.la_damage = damage;
     let x2: fixed_t =
@@ -846,7 +846,7 @@ pub fn PTR_UseTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
 }
 pub fn P_UseLines(g: &mut GameState, player: PlayerRef) {
     g.p_map.usething = player.get(&g.g_game).mo;
-    let angle: i32 = (g.p_tick.mobj(player.get(&g.g_game).mo).angle >> ANGLETOFINESHIFT) as i32;
+    let angle: i32 = (g.p_tick.mobj(player.get(&g.g_game).mo).angle.fine()) as i32;
     let x1: fixed_t = g.p_tick.mobj(player.get(&g.g_game).mo).x;
     let y1: fixed_t = g.p_tick.mobj(player.get(&g.g_game).mo).y;
     let x2: fixed_t = x1 + (USERANGE >> FRACBITS) * g.tables.finesine[2048 + (angle) as usize];

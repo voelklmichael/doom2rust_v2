@@ -193,7 +193,8 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                     "ang=0x{:x};x,y=(0x{:x},0x{:x})",
                     g.p_tick
                         .mobj(g.g_game.players[g.g_game.consoleplayer as usize].mo)
-                        .angle,
+                        .angle
+                        .0,
                     g.p_tick
                         .mobj(g.g_game.players[g.g_game.consoleplayer as usize].mo)
                         .x,
@@ -261,8 +262,8 @@ pub fn ST_calcPainOffset(g: &mut GameState) -> i32 {
 }
 pub fn ST_updateFaceWidget(g: &mut GameState) {
     let mut i: i32;
-    let badguyangle: angle_t;
-    let diffang: angle_t;
+    let badguyangle: Angle;
+    let diffang: Angle;
     let mut doevilgrin: bool;
     if g.st_stuff.priority < 10 && g.g_game.players[g.st_stuff.plyr].health == 0 {
         g.st_stuff.priority = 9;
@@ -323,7 +324,7 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
             }
             g.st_stuff.st_facecount = ST_TURNCOUNT;
             g.st_stuff.st_faceindex = ST_calcPainOffset(g);
-            if diffang < ANG45 as angle_t {
+            if diffang < ANG45 {
                 g.st_stuff.st_faceindex += ST_RAMPAGEOFFSET;
             } else if i != 0 {
                 g.st_stuff.st_faceindex += ST_TURNOFFSET;

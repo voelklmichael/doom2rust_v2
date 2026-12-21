@@ -239,7 +239,7 @@ pub fn A_GunFlash(g: &mut GameState, player: PlayerRef, _psp: usize) {
     };
 }
 pub fn A_Punch(g: &mut GameState, player: PlayerRef, _psp: usize) {
-    let mut angle: angle_t;
+    let mut angle: Angle;
     let mut damage: i32;
 
     damage = (P_Random(g) % 10 + 1) << 1;
@@ -247,7 +247,7 @@ pub fn A_Punch(g: &mut GameState, player: PlayerRef, _psp: usize) {
         damage *= 10;
     }
     angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle;
-    angle = angle.wrapping_add(((P_Random(g) - P_Random(g)) << 18) as angle_t);
+    angle = angle.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 18) as u32));
     let slope: i32 = P_AimLineAttack(g, player.get(&g.g_game).mo, angle, MELEERANGE);
     P_LineAttack(
         g,
@@ -274,11 +274,11 @@ pub fn A_Punch(g: &mut GameState, player: PlayerRef, _psp: usize) {
     }
 }
 pub fn A_Saw(g: &mut GameState, player: PlayerRef, _psp: usize) {
-    let mut angle: angle_t;
+    let mut angle: Angle;
 
     let damage: i32 = 2 * (P_Random(g) % 10 + 1);
     angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle;
-    angle = angle.wrapping_add(((P_Random(g) - P_Random(g)) << 18) as angle_t);
+    angle = angle.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 18) as u32));
     let slope: i32 = P_AimLineAttack(
         g,
         player.get(&g.g_game).mo,
@@ -314,28 +314,27 @@ pub fn A_Saw(g: &mut GameState, player: PlayerRef, _psp: usize) {
         R_PointToAngle2(g, __a0, __a1, __a2, __a3)
     };
     if angle.wrapping_sub(g.p_tick.mobj(player.get(&g.g_game).mo).angle) > ANG180 {
-        if (angle.wrapping_sub(g.p_tick.mobj(player.get(&g.g_game).mo).angle) as i32) < -ANG90 / 20
+        if angle
+            .wrapping_sub(g.p_tick.mobj(player.get(&g.g_game).mo).angle)
+            .signed()
+            < -ANG90.signed() / 20
         {
-            g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle =
-                angle.wrapping_add((ANG90 / 21) as angle_t);
+            g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = angle.wrapping_add(ANG90 / 21);
         } else {
             g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = g
                 .p_tick
                 .mobj(player.get(&g.g_game).mo)
                 .angle
-                .wrapping_sub((ANG90 / 20) as angle_t);
+                .wrapping_sub(ANG90 / 20);
         }
-    } else if angle.wrapping_sub(g.p_tick.mobj(player.get(&g.g_game).mo).angle)
-        > (ANG90 / 20) as angle_t
-    {
-        g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle =
-            angle.wrapping_sub((ANG90 / 21) as angle_t);
+    } else if angle.wrapping_sub(g.p_tick.mobj(player.get(&g.g_game).mo).angle) > (ANG90 / 20) {
+        g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = angle.wrapping_sub(ANG90 / 21);
     } else {
         g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = g
             .p_tick
             .mobj(player.get(&g.g_game).mo)
             .angle
-            .wrapping_add((ANG90 / 20) as angle_t);
+            .wrapping_add(ANG90 / 20);
     }
     g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags |= MF_JUSTATTACKED as i32;
 }
@@ -379,26 +378,26 @@ pub fn A_FirePlasma(g: &mut GameState, player: PlayerRef, _psp: usize) {
     P_SpawnPlayerMissile(g, player.get(&g.g_game).mo, MT_PLASMA);
 }
 pub fn P_BulletSlope(g: &mut GameState, mo: MobjRef) {
-    let mut an: angle_t;
+    let mut an: Angle;
     an = g.p_tick.mobj(mo).angle;
     g.p_pspr.bulletslope = P_AimLineAttack(g, mo, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
     if !g.p_tick.alive(g.p_map.linetarget) {
-        an = an.wrapping_add((1 << 26) as angle_t);
+        an = an.wrapping_add(Angle((1 << 26) as u32));
         g.p_pspr.bulletslope = P_AimLineAttack(g, mo, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
         if !g.p_tick.alive(g.p_map.linetarget) {
-            an = an.wrapping_sub((2 << 26) as angle_t);
+            an = an.wrapping_sub(Angle((2 << 26) as u32));
             g.p_pspr.bulletslope =
                 P_AimLineAttack(g, mo, an, 16 as fixed_t * 64 as fixed_t * FRACUNIT);
         }
     }
 }
 pub fn P_GunShot(g: &mut GameState, mo: MobjRef, accurate: bool) {
-    let mut angle: angle_t;
+    let mut angle: Angle;
 
     let damage: i32 = 5 * (P_Random(g) % 3 + 1);
     angle = g.p_tick.mobj(mo).angle;
     if !accurate {
-        angle = angle.wrapping_add(((P_Random(g) - P_Random(g)) << 18) as angle_t);
+        angle = angle.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 18) as u32));
     }
     P_LineAttack(g, mo, angle, MISSILERANGE, g.p_pspr.bulletslope, damage);
 }
@@ -455,7 +454,7 @@ pub fn A_FireShotgun(g: &mut GameState, player: PlayerRef, _psp: usize) {
 }
 pub fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
     let mut i: i32;
-    let mut angle: angle_t;
+    let mut angle: Angle;
     let mut damage: i32;
     S_StartSound(
         g,
@@ -479,7 +478,7 @@ pub fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
     while i < 20 {
         damage = 5 * (P_Random(g) % 3 + 1);
         angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle;
-        angle = angle.wrapping_add(((P_Random(g) - P_Random(g)) << 19) as angle_t);
+        angle = angle.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 19) as u32));
         {
             let __a0 = player.get(&g.g_game).mo;
             let __a3 = g.p_pspr.bulletslope + ((P_Random(g) - P_Random(g)) << 5);
@@ -533,15 +532,15 @@ pub fn A_BFGSpray(g: &mut GameState, mo: MobjRef) {
     let mut i: i32;
     let mut j: i32;
     let mut damage: i32;
-    let mut an: angle_t;
+    let mut an: Angle;
     i = 0;
     while i < 40 {
         an = g
             .p_tick
             .mobj(mo)
             .angle
-            .wrapping_sub((ANG90 / 2) as angle_t)
-            .wrapping_add((ANG90 / 40 * i) as angle_t);
+            .wrapping_sub(ANG90 / 2)
+            .wrapping_add(ANG90 / 40 * (i as u32));
         P_AimLineAttack(g, g.p_tick.mobj(mo).target, an, 16 * 64 * FRACUNIT);
         if !!g.p_tick.alive(g.p_map.linetarget) {
             {

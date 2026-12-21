@@ -17,7 +17,7 @@ use crate::tables::SlopeDiv;
 use crate::types::SegRef;
 use crate::types::SubsectorRef;
 use crate::types::{
-    angle_t, fixed_t, node_t, ANG180, ANG270, ANG90, ANGLETOFINESHIFT, DBITS, DISTMAP, FIELDOFVIEW,
+    fixed_t, node_t, Angle, ANG180, ANG270, ANG90, ANGLETOFINESHIFT, DBITS, DISTMAP, FIELDOFVIEW,
     FINEANGLES, FRACBITS, FRACUNIT, LIGHTLEVELS, LIGHTSCALESHIFT, LIGHTZSHIFT, MAXLIGHTSCALE,
     MAXLIGHTZ, NF_SUBSECTOR, NUMCOLORMAPS, SCREENHEIGHT, SCREENWIDTH,
 };
@@ -81,18 +81,19 @@ pub fn R_PointOnSegSide(ps: &PSetupState, x: fixed_t, y: fixed_t, line: SegRef) 
     }
     1
 }
-pub fn R_PointToAngle(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> angle_t {
+pub fn R_PointToAngle(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> Angle {
     x -= g.r_main.viewx;
     y -= g.r_main.viewy;
     if x == 0 && y == 0 {
-        return 0 as angle_t;
+        return Angle(0);
     }
     if x >= 0 {
         if y >= 0 {
             if x > y {
                 g.tables.tantoangle[SlopeDiv(y as u32, x as u32) as usize]
             } else {
-                ((ANG90 - 1) as angle_t)
+                ANG90
+                    .wrapping_sub(Angle(1))
                     .wrapping_sub(g.tables.tantoangle[SlopeDiv(x as u32, y as u32) as usize])
             }
         } else {
@@ -108,11 +109,10 @@ pub fn R_PointToAngle(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> angl
         if y >= 0 {
             if x > y {
                 ANG180
-                    .wrapping_sub(1 as angle_t)
+                    .wrapping_sub(Angle(1))
                     .wrapping_sub(g.tables.tantoangle[SlopeDiv(y as u32, x as u32) as usize])
             } else {
-                (ANG90 as angle_t)
-                    .wrapping_add(g.tables.tantoangle[SlopeDiv(x as u32, y as u32) as usize])
+                (ANG90).wrapping_add(g.tables.tantoangle[SlopeDiv(x as u32, y as u32) as usize])
             }
         } else {
             y = -y;
@@ -120,7 +120,7 @@ pub fn R_PointToAngle(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> angl
                 ANG180.wrapping_add(g.tables.tantoangle[SlopeDiv(y as u32, x as u32) as usize])
             } else {
                 ANG270
-                    .wrapping_sub(1 as angle_t)
+                    .wrapping_sub(Angle(1))
                     .wrapping_sub(g.tables.tantoangle[SlopeDiv(x as u32, y as u32) as usize])
             }
         }
@@ -132,7 +132,7 @@ pub fn R_PointToAngle2(
     y1: fixed_t,
     x2: fixed_t,
     y2: fixed_t,
-) -> angle_t {
+) -> Angle {
     g.r_main.viewx = x1;
     g.r_main.viewy = y1;
     R_PointToAngle(g, x2, y2)
@@ -154,21 +154,19 @@ pub fn R_PointToDist(g: &mut GameState, x: fixed_t, y: fixed_t) -> fixed_t {
     } else {
         0 as fixed_t
     };
-    let angle: i32 = (g.tables.tantoangle[(frac >> DBITS) as usize].wrapping_add(ANG90 as angle_t)
+    let angle: i32 = (g.tables.tantoangle[(frac >> DBITS) as usize].wrapping_add(ANG90)
         >> ANGLETOFINESHIFT) as i32;
     let dist: fixed_t = FixedDiv(dx, g.tables.finesine[angle as usize]);
     dist
 }
 pub fn R_InitPointToAngle() {}
-pub fn R_ScaleFromGlobalAngle(g: &mut GameState, visangle: angle_t) -> fixed_t {
+pub fn R_ScaleFromGlobalAngle(g: &mut GameState, visangle: Angle) -> fixed_t {
     let mut scale: fixed_t;
 
-    let anglea: angle_t =
-        (ANG90 as angle_t).wrapping_add(visangle.wrapping_sub(g.r_main.viewangle));
-    let angleb: angle_t =
-        (ANG90 as angle_t).wrapping_add(visangle.wrapping_sub(g.r_segs.rw_normalangle));
-    let sinea: i32 = g.tables.finesine[(anglea >> ANGLETOFINESHIFT) as usize];
-    let sineb: i32 = g.tables.finesine[(angleb >> ANGLETOFINESHIFT) as usize];
+    let anglea: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(g.r_main.viewangle));
+    let angleb: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(g.r_segs.rw_normalangle));
+    let sinea: i32 = g.tables.finesine[anglea.fine()];
+    let sineb: i32 = g.tables.finesine[angleb.fine()];
     let num: fixed_t = FixedMul(g.r_main.projection, sineb) << g.r_main.detailshift;
     let den: i32 = FixedMul(g.r_segs.rw_distance, sinea);
     if den > num >> 16 {
@@ -217,7 +215,8 @@ pub fn R_InitTextureMapping(g: &mut GameState) {
         while g.r_main.viewangletox[i as usize] > x {
             i += 1;
         }
-        g.r_main.xtoviewangle[x as usize] = ((i << ANGLETOFINESHIFT) - ANG90) as angle_t;
+        g.r_main.xtoviewangle[x as usize] =
+            Angle((i << ANGLETOFINESHIFT) as u32).wrapping_sub(ANG90);
         x += 1;
     }
     i = 0;
@@ -390,11 +389,11 @@ pub fn R_SetupFrame(g: &mut GameState, player_num: usize) {
         .p_tick
         .mobj(player.mo)
         .angle
-        .wrapping_add(g.r_main.viewangleoffset as angle_t);
+        .wrapping_add(Angle(g.r_main.viewangleoffset as u32));
     g.r_main.extralight = player.extralight;
     g.r_main.viewz = player.viewz;
-    g.r_main.viewsin = g.tables.finesine[(g.r_main.viewangle >> ANGLETOFINESHIFT) as usize];
-    g.r_main.viewcos = g.tables.finesine[2048 + (g.r_main.viewangle >> ANGLETOFINESHIFT) as usize];
+    g.r_main.viewsin = g.tables.finesine[g.r_main.viewangle.fine()];
+    g.r_main.viewcos = g.tables.finesine[2048 + g.r_main.viewangle.fine()];
     g.r_main.sscount = 0;
     if player.fixedcolormap != 0 {
         g.r_main.fixedcolormap = (player.fixedcolormap * 256) as usize;
@@ -443,14 +442,14 @@ pub struct RMainState {
     pub viewx: fixed_t,
     pub viewy: fixed_t,
     pub viewz: fixed_t,
-    pub viewangle: angle_t,
+    pub viewangle: Angle,
     pub viewcos: fixed_t,
     pub viewsin: fixed_t,
     pub viewplayer: usize,
     pub detailshift: i32,
-    pub clipangle: angle_t,
+    pub clipangle: Angle,
     pub viewangletox: [i32; 4096],
-    pub xtoviewangle: [angle_t; 321],
+    pub xtoviewangle: [Angle; 321],
     pub scalelight: [[usize; 48]; 16],
     pub scalelightfixed: [usize; 48],
     pub zlight: [[usize; 128]; 16],
@@ -482,14 +481,14 @@ impl RMainState {
             viewx: 0,
             viewy: 0,
             viewz: 0,
-            viewangle: 0,
+            viewangle: Angle(0),
             viewcos: 0,
             viewsin: 0,
             viewplayer: 0,
             detailshift: 0,
-            clipangle: 0,
+            clipangle: Angle(0),
             viewangletox: [0; 4096],
-            xtoviewangle: [0; 321],
+            xtoviewangle: [Angle(0); 321],
             scalelight: [[0; 48]; 16],
             scalelightfixed: [0; 48],
             zlight: [[0; 128]; 16],

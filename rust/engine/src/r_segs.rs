@@ -8,10 +8,9 @@ use crate::r_main::{R_PointToDist, R_ScaleFromGlobalAngle};
 use crate::r_plane::{R_CheckPlane, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH};
 use crate::r_things::R_DrawMaskedColumn;
 use crate::types::{
-    angle_t, byte, column_t, fixed_t, ANG180, ANG90, ANGLETOFINESHIFT, FRACBITS, HEIGHTBITS,
-    HEIGHTUNIT, INT_MAX, INT_MIN, LIGHTLEVELS, LIGHTSCALESHIFT, LIGHTSEGSHIFT, MAXDRAWSEGS,
-    MAXLIGHTSCALE, ML_DONTPEGBOTTOM, ML_DONTPEGTOP, ML_MAPPED, SHRT_MAX, SIL_BOTH, SIL_BOTTOM,
-    SIL_TOP,
+    byte, column_t, fixed_t, Angle, ANG180, ANG90, FRACBITS, HEIGHTBITS, HEIGHTUNIT, INT_MAX,
+    INT_MIN, LIGHTLEVELS, LIGHTSCALESHIFT, LIGHTSEGSHIFT, MAXDRAWSEGS, MAXLIGHTSCALE,
+    ML_DONTPEGBOTTOM, ML_DONTPEGTOP, ML_MAPPED, SHRT_MAX, SIL_BOTH, SIL_BOTTOM, SIL_TOP,
 };
 pub fn R_RenderMaskedSegRange(g: &mut GameState, ds: usize, x1: i32, x2: i32) {
     let mut index: u32;
@@ -117,7 +116,7 @@ pub fn R_RenderMaskedSegRange(g: &mut GameState, ds: usize, x1: i32, x2: i32) {
     }
 }
 pub fn R_RenderSegLoop(g: &mut GameState) {
-    let mut angle: angle_t;
+    let mut angle: usize;
     let mut index: u32;
     let mut yl: i32;
     let mut yh: i32;
@@ -165,7 +164,7 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
                 .r_segs
                 .rw_centerangle
                 .wrapping_add(g.r_main.xtoviewangle[g.r_segs.rw_x as usize])
-                >> ANGLETOFINESHIFT;
+                .fine();
             // Vanilla indexes finetangent[4096] with angle 0..8191; the upper half reads past the table,
             // into the table that follows it in the C binary (finesine). Reproduce that (docs/DEVIATIONS.md).
             let tan = if (angle as usize) < g.tables.finetangent.len() {
@@ -249,7 +248,7 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
 pub fn R_StoreWallRange(g: &mut GameState, start: i32, stop: i32) {
     let mut sineval: fixed_t;
 
-    let mut offsetangle: angle_t;
+    let mut offsetangle: Angle;
     let vtop: fixed_t;
     let mut lightnum: i32;
     if g.r_bsp.ds_p == MAXDRAWSEGS as usize {
@@ -265,27 +264,24 @@ pub fn R_StoreWallRange(g: &mut GameState, start: i32, stop: i32) {
     g.r_bsp.linedef = g.r_bsp.curline.get(&g.p_setup).linedef;
     g.r_bsp.linedef.get_mut(&mut g.p_setup).flags =
         (g.r_bsp.linedef.get(&g.p_setup).flags as i32 | ML_MAPPED) as i16;
-    g.r_segs.rw_normalangle = g
-        .r_bsp
-        .curline
-        .get(&g.p_setup)
-        .angle
-        .wrapping_add(ANG90 as angle_t);
-    offsetangle = (g
-        .r_segs
-        .rw_normalangle
-        .wrapping_sub(g.r_segs.rw_angle1 as angle_t) as i32)
-        .wrapping_abs() as angle_t;
-    if offsetangle > ANG90 as angle_t {
-        offsetangle = ANG90 as angle_t;
+    g.r_segs.rw_normalangle = g.r_bsp.curline.get(&g.p_setup).angle.wrapping_add(ANG90);
+    offsetangle = Angle(
+        g.r_segs
+            .rw_normalangle
+            .wrapping_sub(Angle(g.r_segs.rw_angle1 as u32))
+            .signed()
+            .wrapping_abs() as u32,
+    );
+    if offsetangle > ANG90 {
+        offsetangle = ANG90;
     }
-    let distangle: angle_t = (ANG90 as angle_t).wrapping_sub(offsetangle);
+    let distangle: Angle = (ANG90).wrapping_sub(offsetangle);
     let hyp: fixed_t = {
         let __a0 = g.r_bsp.curline.get(&g.p_setup).v1.get(&g.p_setup).x;
         let __a1 = g.r_bsp.curline.get(&g.p_setup).v1.get(&g.p_setup).y;
         R_PointToDist(g, __a0, __a1)
     };
-    sineval = g.tables.finesine[(distangle >> ANGLETOFINESHIFT) as usize];
+    sineval = g.tables.finesine[distangle.fine()];
     g.r_segs.rw_distance = FixedMul(hyp, sineval);
     g.r_segs.rw_x = start;
     g.r_bsp.drawsegs[g.r_bsp.ds_p].x1 = g.r_segs.rw_x;
@@ -437,25 +433,25 @@ pub fn R_StoreWallRange(g: &mut GameState, start: i32, stop: i32) {
         offsetangle = g
             .r_segs
             .rw_normalangle
-            .wrapping_sub(g.r_segs.rw_angle1 as angle_t);
+            .wrapping_sub(Angle(g.r_segs.rw_angle1 as u32));
         if offsetangle > ANG180 {
             offsetangle = offsetangle.wrapping_neg();
         }
-        if offsetangle > ANG90 as angle_t {
-            offsetangle = ANG90 as angle_t;
+        if offsetangle > ANG90 {
+            offsetangle = ANG90;
         }
-        sineval = g.tables.finesine[(offsetangle >> ANGLETOFINESHIFT) as usize];
+        sineval = g.tables.finesine[offsetangle.fine()];
         g.r_segs.rw_offset = FixedMul(hyp, sineval);
         if g.r_segs
             .rw_normalangle
-            .wrapping_sub(g.r_segs.rw_angle1 as angle_t)
+            .wrapping_sub(Angle(g.r_segs.rw_angle1 as u32))
             < ANG180
         {
             g.r_segs.rw_offset = -g.r_segs.rw_offset;
         }
         g.r_segs.rw_offset +=
             g.r_bsp.sidedef.get(&g.p_setup).textureoffset + g.r_bsp.curline.get(&g.p_setup).offset;
-        g.r_segs.rw_centerangle = (ANG90 as angle_t)
+        g.r_segs.rw_centerangle = (ANG90)
             .wrapping_add(g.r_main.viewangle)
             .wrapping_sub(g.r_segs.rw_normalangle);
         if g.r_main.fixedcolormap == CM_NULL {
@@ -569,11 +565,11 @@ pub struct RSegsState {
     pub maskedtexture: bool,
     pub bottomtexture: i32,
     pub midtexture: i32,
-    pub rw_normalangle: angle_t,
+    pub rw_normalangle: Angle,
     pub rw_angle1: i32,
     pub rw_x: i32,
     pub rw_stopx: i32,
-    pub rw_centerangle: angle_t,
+    pub rw_centerangle: Angle,
     pub rw_offset: fixed_t,
     pub rw_distance: fixed_t,
     pub rw_scale: fixed_t,
@@ -607,11 +603,11 @@ impl RSegsState {
             maskedtexture: false,
             bottomtexture: 0,
             midtexture: 0,
-            rw_normalangle: 0,
+            rw_normalangle: Angle(0),
             rw_angle1: 0,
             rw_x: 0,
             rw_stopx: 0,
-            rw_centerangle: 0,
+            rw_centerangle: Angle(0),
             rw_offset: 0,
             rw_distance: 0,
             rw_scale: 0,

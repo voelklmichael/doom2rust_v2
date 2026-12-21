@@ -136,7 +136,7 @@ fn saveg_read_mobj_t(g: &mut GameState, str: &mut mobj_t) {
     str.snext = MobjRef::NONE;
     saveg_readp(g);
     str.sprev = MobjRef::NONE;
-    str.angle = saveg_read32(g) as angle_t;
+    str.angle = Angle(saveg_read32(g) as u32);
     str.sprite = saveg_read32(g) as spritenum_t;
     str.frame = saveg_read32(g);
     saveg_readp(g);
@@ -185,7 +185,7 @@ fn saveg_write_mobj_t(g: &mut GameState, str: &mobj_t) {
     saveg_write32(g, str.z);
     saveg_writep(g, str.snext.0 as i32);
     saveg_writep(g, str.sprev.0 as i32);
-    saveg_write32(g, str.angle as i32);
+    saveg_write32(g, str.angle.signed());
     saveg_write32(g, str.sprite as i32);
     saveg_write32(g, str.frame);
     saveg_writep(g, str.bnext.0 as i32);

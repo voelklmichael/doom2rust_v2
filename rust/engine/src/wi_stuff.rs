@@ -1480,12 +1480,10 @@ pub fn wi_stuff_static_init(g: &mut GameState) {
         EPSD2ANIMINFO.to_vec(),
     ];
     g.wi_stuff.NUMANIMS = [
-        ::core::mem::size_of::<[anim_t; 10]>()
-            .wrapping_div(::core::mem::size_of::<anim_t>()) as i32,
-        ::core::mem::size_of::<[anim_t; 9]>()
-            .wrapping_div(::core::mem::size_of::<anim_t>()) as i32,
-        ::core::mem::size_of::<[anim_t; 6]>()
-            .wrapping_div(::core::mem::size_of::<anim_t>()) as i32,
+        ::core::mem::size_of::<[anim_t; 10]>().wrapping_div(::core::mem::size_of::<anim_t>())
+            as i32,
+        ::core::mem::size_of::<[anim_t; 9]>().wrapping_div(::core::mem::size_of::<anim_t>()) as i32,
+        ::core::mem::size_of::<[anim_t; 6]>().wrapping_div(::core::mem::size_of::<anim_t>()) as i32,
         0,
     ];
 }
