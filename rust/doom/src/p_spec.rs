@@ -123,9 +123,9 @@ pub fn getNextSector(g: &mut GameState, line: LineRef, sec: SectorRef) -> Sector
     line.get(&g.p_setup).frontsector
 }
 pub fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
-    let mut i: i32 = 0;
-    let mut check: LineRef = LineRef::NONE;
-    let mut other: SectorRef = SectorRef::NONE;
+    let mut i: i32;
+    let mut check: LineRef;
+    let mut other: SectorRef;
     let mut floor: fixed_t = sec.get(&g.p_setup).floorheight;
     i = 0;
     while i < sec.get(&g.p_setup).linecount {
@@ -139,9 +139,9 @@ pub fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_
     floor
 }
 pub fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
-    let mut i: i32 = 0;
-    let mut check: LineRef = LineRef::NONE;
-    let mut other: SectorRef = SectorRef::NONE;
+    let mut i: i32;
+    let mut check: LineRef;
+    let mut other: SectorRef;
     let mut floor: fixed_t = -(500 as fixed_t) * FRACUNIT;
     i = 0;
     while i < sec.get(&g.p_setup).linecount {
@@ -155,11 +155,11 @@ pub fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed
     floor
 }
 pub fn P_FindNextHighestFloor(g: &mut GameState, sec: SectorRef, currentheight: i32) -> fixed_t {
-    let mut i: i32 = 0;
-    let mut h: i32 = 0;
-    let mut min: i32 = 0;
-    let mut check: LineRef = LineRef::NONE;
-    let mut other: SectorRef = SectorRef::NONE;
+    let mut i: i32;
+    let mut h: i32;
+    let mut min: i32;
+    let mut check: LineRef;
+    let mut other: SectorRef;
     let mut height: fixed_t = currentheight;
     let mut heightlist: [fixed_t; 22] = [0; 22];
     i = 0;
@@ -196,9 +196,9 @@ pub fn P_FindNextHighestFloor(g: &mut GameState, sec: SectorRef, currentheight: 
     min
 }
 pub fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
-    let mut i: i32 = 0;
-    let mut check: LineRef = LineRef::NONE;
-    let mut other: SectorRef = SectorRef::NONE;
+    let mut i: i32;
+    let mut check: LineRef;
+    let mut other: SectorRef;
     let mut height: fixed_t = INT_MAX;
     i = 0;
     while i < sec.get(&g.p_setup).linecount {
@@ -212,9 +212,9 @@ pub fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixe
     height
 }
 pub fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
-    let mut i: i32 = 0;
-    let mut check: LineRef = LineRef::NONE;
-    let mut other: SectorRef = SectorRef::NONE;
+    let mut i: i32;
+    let mut check: LineRef;
+    let mut other: SectorRef;
     let mut height: fixed_t = 0 as fixed_t;
     i = 0;
     while i < sec.get(&g.p_setup).linecount {
@@ -228,7 +228,7 @@ pub fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fix
     height
 }
 pub fn P_FindSectorFromLineTag(g: &mut GameState, line: LineRef, start: i32) -> i32 {
-    let mut i: i32 = 0;
+    let mut i: i32;
     i = start + 1;
     while i < g.p_setup.numsectors {
         if g.p_setup.sectors[(i) as usize].tag as i32 == line.get(&g.p_setup).tag as i32 {
@@ -239,10 +239,10 @@ pub fn P_FindSectorFromLineTag(g: &mut GameState, line: LineRef, start: i32) -> 
     -1
 }
 pub fn P_FindMinSurroundingLight(g: &mut GameState, sector: SectorRef, max: i32) -> i32 {
-    let mut i: i32 = 0;
-    let mut min: i32 = 0;
-    let mut line: LineRef = LineRef::NONE;
-    let mut check: SectorRef = SectorRef::NONE;
+    let mut i: i32;
+    let mut min: i32;
+    let mut line: LineRef;
+    let mut check: SectorRef;
     min = max;
     i = 0;
     while i < sector.get(&g.p_setup).linecount {
@@ -256,9 +256,8 @@ pub fn P_FindMinSurroundingLight(g: &mut GameState, sector: SectorRef, max: i32)
     min
 }
 pub fn P_CrossSpecialLine(g: &mut GameState, linenum: i32, side: i32, thing: MobjRef) {
-    let mut line: LineRef = LineRef::NONE;
-    let mut ok: i32 = 0;
-    line = LineRef(linenum as i64);
+    let mut ok: i32;
+    let line: LineRef = LineRef(linenum as i64);
     if g.p_tick.mobj(thing).player.is_none() {
         match g.p_tick.mobj(thing).type_0 {
             33 | 34 | 35 | 31 | 32 | 16 => return,
@@ -539,7 +538,7 @@ pub fn P_CrossSpecialLine(g: &mut GameState, linenum: i32, side: i32, thing: Mob
     };
 }
 pub fn P_ShootSpecialLine(g: &mut GameState, thing: MobjRef, line: LineRef) {
-    let mut ok: i32 = 0;
+    let mut ok: i32;
     if g.p_tick.mobj(thing).player.is_none() {
         ok = 0;
         if line.get(&g.p_setup).special as i32 == 46 {
@@ -566,8 +565,7 @@ pub fn P_ShootSpecialLine(g: &mut GameState, thing: MobjRef, line: LineRef) {
     };
 }
 pub fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
-    let mut sector: SectorRef = SectorRef::NONE;
-    sector = g
+    let sector: SectorRef = g
         .p_tick
         .mobj(player.get(&g.g_game).mo)
         .subsector
@@ -641,9 +639,9 @@ pub fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
     };
 }
 pub fn P_UpdateSpecials(g: &mut GameState) {
-    let mut pic: i32 = 0;
-    let mut i: i32 = 0;
-    let mut line: LineRef = LineRef::NONE;
+    let mut pic: i32;
+    let mut i: i32;
+    let mut line: LineRef;
     if g.p_spec.levelTimer {
         g.p_spec.levelTimeCount -= 1;
         if g.p_spec.levelTimeCount == 0 {
@@ -724,11 +722,10 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
 }
 fn DonutOverrun(g: &mut GameState, _line: LineRef, _pillar_sector: SectorRef) -> (fixed_t, i16) {
     if g.p_spec.first != 0 {
-        let mut p: i32 = 0;
         g.p_spec.first = 0;
         g.p_spec.tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
         g.p_spec.tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
-        p = M_CheckParmWithArgs(g, "-donut", 2);
+        let p: i32 = M_CheckParmWithArgs(g, "-donut", 2);
         if p > 0 {
             M_StrToInt(
                 &g.m_argv.args[(p + 1) as usize],
@@ -747,15 +744,15 @@ fn DonutOverrun(g: &mut GameState, _line: LineRef, _pillar_sector: SectorRef) ->
     (g.p_spec.tmp_s3_floorheight, g.p_spec.tmp_s3_floorpic as i16)
 }
 pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
-    let mut s1: SectorRef = SectorRef::NONE;
-    let mut s2: SectorRef = SectorRef::NONE;
-    let mut s3: SectorRef = SectorRef::NONE;
-    let mut secnum: i32 = 0;
-    let mut rtn: i32 = 0;
-    let mut i: i32 = 0;
-    let mut floor: SpecialRef = SpecialRef::NONE;
-    let mut s3_floorheight: fixed_t = 0;
-    let mut s3_floorpic: i16 = 0;
+    let mut s1: SectorRef;
+    let mut s2: SectorRef;
+    let mut s3: SectorRef;
+    let mut secnum: i32;
+    let mut rtn: i32;
+    let mut i: i32;
+    let mut floor: SpecialRef;
+    let mut s3_floorheight: fixed_t;
+    let mut s3_floorpic: i16;
     secnum = -1;
     rtn = 0;
     loop {
@@ -812,8 +809,8 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
     rtn
 }
 pub fn P_SpawnSpecials(g: &mut GameState) {
-    let mut sector: SectorRef = SectorRef::NONE;
-    let mut i: i32 = 0;
+    let mut sector: SectorRef;
+    let mut i: i32;
     if g.g_game.timelimit > 0 && g.g_game.deathmatch != 0 {
         g.p_spec.levelTimer = true;
         g.p_spec.levelTimeCount = g.g_game.timelimit * 60 * TICRATE;
@@ -1065,5 +1062,11 @@ impl PSpecState {
             numlinespecials: 0,
             linespeciallist: [LineRef::NONE; 64],
         }
+    }
+}
+
+impl Default for PSpecState {
+    fn default() -> Self {
+        Self::new()
     }
 }

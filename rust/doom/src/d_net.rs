@@ -36,7 +36,7 @@ fn RunTic(g: &mut GameState, set: &ticcmd_set_t) {
     G_Ticker(g);
 }
 fn LoadGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
-    let mut i: u32 = 0;
+    let mut i: u32;
     g.g_game.deathmatch = settings.deathmatch;
     g.d_main.startepisode = settings.episode;
     g.d_main.startmap = settings.map;
@@ -181,5 +181,11 @@ impl DNetState {
                 }
             },
         }
+    }
+}
+
+impl Default for DNetState {
+    fn default() -> Self {
+        Self::new()
     }
 }

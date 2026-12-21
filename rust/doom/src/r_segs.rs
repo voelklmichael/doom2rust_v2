@@ -14,14 +14,14 @@ use crate::types::{
     SIL_TOP,
 };
 pub fn R_RenderMaskedSegRange(g: &mut GameState, ds: usize, x1: i32, x2: i32) {
-    let mut index: u32 = 0;
+    let mut index: u32;
     let _col: *mut column_t = ::core::ptr::null_mut::<column_t>();
-    let mut lightnum: i32 = 0;
-    let mut texnum: i32 = 0;
+    let mut lightnum: i32;
+
     g.r_bsp.curline = g.r_bsp.drawsegs[ds].curline;
     g.r_bsp.frontsector = g.r_bsp.curline.get(&g.p_setup).frontsector;
     g.r_bsp.backsector = g.r_bsp.curline.get(&g.p_setup).backsector;
-    texnum = g.r_data.texturetranslation[g
+    let texnum: i32 = g.r_data.texturetranslation[g
         .r_bsp
         .curline
         .get(&g.p_setup)
@@ -117,14 +117,14 @@ pub fn R_RenderMaskedSegRange(g: &mut GameState, ds: usize, x1: i32, x2: i32) {
     }
 }
 pub fn R_RenderSegLoop(g: &mut GameState) {
-    let mut angle: angle_t = 0;
-    let mut index: u32 = 0;
-    let mut yl: i32 = 0;
-    let mut yh: i32 = 0;
-    let mut mid: i32 = 0;
-    let mut texturecolumn: fixed_t = 0;
-    let mut top: i32 = 0;
-    let mut bottom: i32 = 0;
+    let mut angle: angle_t;
+    let mut index: u32;
+    let mut yl: i32;
+    let mut yh: i32;
+    let mut mid: i32;
+    let mut texturecolumn: fixed_t;
+    let mut top: i32;
+    let mut bottom: i32;
     while g.r_segs.rw_x < g.r_segs.rw_stopx {
         yl = (g.r_segs.topfrac + HEIGHTUNIT - 1) >> HEIGHTBITS;
         if yl < g.r_plane.ceilingclip[g.r_segs.rw_x as usize] as i32 + 1 {
@@ -247,12 +247,11 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
     }
 }
 pub fn R_StoreWallRange(g: &mut GameState, start: i32, stop: i32) {
-    let mut hyp: fixed_t = 0;
-    let mut sineval: fixed_t = 0;
-    let mut distangle: angle_t = 0;
-    let mut offsetangle: angle_t = 0;
-    let mut vtop: fixed_t = 0;
-    let mut lightnum: i32 = 0;
+    let mut sineval: fixed_t;
+
+    let mut offsetangle: angle_t;
+    let vtop: fixed_t;
+    let mut lightnum: i32;
     if g.r_bsp.ds_p == MAXDRAWSEGS as usize {
         return;
     }
@@ -280,8 +279,8 @@ pub fn R_StoreWallRange(g: &mut GameState, start: i32, stop: i32) {
     if offsetangle > ANG90 as angle_t {
         offsetangle = ANG90 as angle_t;
     }
-    distangle = (ANG90 as angle_t).wrapping_sub(offsetangle);
-    hyp = {
+    let distangle: angle_t = (ANG90 as angle_t).wrapping_sub(offsetangle);
+    let hyp: fixed_t = {
         let __a0 = g.r_bsp.curline.get(&g.p_setup).v1.get(&g.p_setup).x;
         let __a1 = g.r_bsp.curline.get(&g.p_setup).v1.get(&g.p_setup).y;
         R_PointToDist(g, __a0, __a1)
@@ -384,26 +383,16 @@ pub fn R_StoreWallRange(g: &mut GameState, start: i32, stop: i32) {
         {
             g.r_segs.worldtop = g.r_segs.worldhigh;
         }
-        if g.r_segs.worldlow != g.r_segs.worldbottom
+        g.r_segs.markfloor = g.r_segs.worldlow != g.r_segs.worldbottom
             || g.r_bsp.backsector.get(&g.p_setup).floorpic as i32
                 != g.r_bsp.frontsector.get(&g.p_setup).floorpic as i32
             || g.r_bsp.backsector.get(&g.p_setup).lightlevel as i32
-                != g.r_bsp.frontsector.get(&g.p_setup).lightlevel as i32
-        {
-            g.r_segs.markfloor = true;
-        } else {
-            g.r_segs.markfloor = false;
-        }
-        if g.r_segs.worldhigh != g.r_segs.worldtop
+                != g.r_bsp.frontsector.get(&g.p_setup).lightlevel as i32;
+        g.r_segs.markceiling = g.r_segs.worldhigh != g.r_segs.worldtop
             || g.r_bsp.backsector.get(&g.p_setup).ceilingpic as i32
                 != g.r_bsp.frontsector.get(&g.p_setup).ceilingpic as i32
             || g.r_bsp.backsector.get(&g.p_setup).lightlevel as i32
-                != g.r_bsp.frontsector.get(&g.p_setup).lightlevel as i32
-        {
-            g.r_segs.markceiling = true;
-        } else {
-            g.r_segs.markceiling = false;
-        }
+                != g.r_bsp.frontsector.get(&g.p_setup).lightlevel as i32;
         if g.r_bsp.backsector.get(&g.p_setup).ceilingheight
             <= g.r_bsp.frontsector.get(&g.p_setup).floorheight
             || g.r_bsp.backsector.get(&g.p_setup).floorheight
@@ -645,5 +634,11 @@ impl RSegsState {
             walllights: [0; 48],
             maskedtexturecol: CLIP_NULL,
         }
+    }
+}
+
+impl Default for RSegsState {
+    fn default() -> Self {
+        Self::new()
     }
 }

@@ -1458,3 +1458,9 @@ impl SoundsState {
         }
     }
 }
+
+impl Default for SoundsState {
+    fn default() -> Self {
+        Self::new()
+    }
+}

@@ -166,7 +166,7 @@ pub fn P_AddThinker(g: &mut GameState, mobj: MobjRef) {
 /// returns a pointer to its heap data, which stays valid until `P_RunThinkers` frees it after
 /// `P_RemoveSpecial`.
 pub fn P_AddSpecial<T: Special>(g: &mut GameState, _tag: i32) -> SpecialRef {
-    let b: Box<T> = Box::new(T::default());
+    let b: Box<T> = Box::default();
     g.p_tick.next_serial += 1;
     let serial = g.p_tick.next_serial;
     g.p_tick.thinkers.push(ThinkerSlot {
@@ -215,7 +215,7 @@ pub fn P_SpecialKind(g: &mut GameState, p: SpecialRef) -> (SpecialKind, Sched) {
 pub fn P_IsStasis(g: &mut GameState, p: SpecialRef) -> bool {
     g.p_tick
         .special_slot(p)
-        .map_or(false, |s| s.sched == Sched::Stasis)
+        .is_some_and(|s| s.sched == Sched::Stasis)
 }
 pub fn P_RunThinkers(g: &mut GameState) {
     // Thinkers added while running are appended and run in the same pass (as in the linked list).
@@ -278,7 +278,7 @@ pub fn P_RunThinkers(g: &mut GameState) {
         .retain(|t| !matches!(t.kind, Thinker::None));
 }
 pub fn P_Ticker(g: &mut GameState) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     if g.g_game.paused {
         return;
     }
@@ -429,6 +429,12 @@ impl PTickState {
             mobj_gen: 0,
             next_serial: 0,
         }
+    }
+}
+
+impl Default for PTickState {
+    fn default() -> Self {
+        Self::new()
     }
 }
 const _: () = assert!(::core::mem::size_of::<MobjRef>() == ::core::mem::size_of::<*mut mobj_t>());

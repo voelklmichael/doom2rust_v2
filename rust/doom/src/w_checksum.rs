@@ -24,3 +24,9 @@ impl WChecksumState {
         Self {}
     }
 }
+
+impl Default for WChecksumState {
+    fn default() -> Self {
+        Self::new()
+    }
+}

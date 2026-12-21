@@ -20,8 +20,8 @@ pub fn T_MovePlane(
     floorOrCeiling: i32,
     direction: i32,
 ) -> result_e {
-    let mut flag: bool = false;
-    let mut lastpos: fixed_t = 0;
+    let flag: bool;
+    let lastpos: fixed_t;
     match floorOrCeiling {
         0 => match direction {
             -1 => {
@@ -107,9 +107,8 @@ pub fn T_MovePlane(
                     }
                     return pastdest;
                 } else {
-                    lastpos = sector.get(&g.p_setup).ceilingheight;
                     sector.get_mut(&mut g.p_setup).ceilingheight += speed;
-                    flag = P_ChangeSector(g, sector, crush);
+                    P_ChangeSector(g, sector, crush);
                 }
             }
             _ => {}
@@ -119,8 +118,7 @@ pub fn T_MovePlane(
     ok
 }
 pub fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
-    let mut res: result_e = ok;
-    res = T_MovePlane(
+    let res: result_e = T_MovePlane(
         g,
         g.p_tick.floor(floor).sector,
         g.p_tick.floor(floor).speed,
@@ -166,11 +164,11 @@ pub fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
     }
 }
 pub fn EV_DoFloor(g: &mut GameState, line: LineRef, floortype: floor_e) -> i32 {
-    let mut secnum: i32 = 0;
-    let mut rtn: i32 = 0;
-    let mut i: i32 = 0;
-    let mut sec: SectorRef = SectorRef::NONE;
-    let mut floor: SpecialRef = SpecialRef::NONE;
+    let mut secnum: i32;
+    let mut rtn: i32;
+    let mut i: i32;
+    let mut sec: SectorRef;
+    let mut floor: SpecialRef;
     secnum = -1;
     rtn = 0;
     loop {
@@ -264,7 +262,7 @@ pub fn EV_DoFloor(g: &mut GameState, line: LineRef, floortype: floor_e) -> i32 {
             }
             5 => {
                 let mut minsize: i32 = INT_MAX;
-                let mut side: SideRef = SideRef::NONE;
+                let mut side: SideRef;
                 g.p_tick.floor_mut(floor).direction = 1;
                 g.p_tick.floor_mut(floor).sector = sec;
                 g.p_tick.floor_mut(floor).speed = FLOORSPEED;
@@ -346,16 +344,16 @@ pub fn EV_DoFloor(g: &mut GameState, line: LineRef, floortype: floor_e) -> i32 {
     rtn
 }
 pub fn EV_BuildStairs(g: &mut GameState, line: LineRef, type_0: stair_e) -> i32 {
-    let mut secnum: i32 = 0;
-    let mut height: i32 = 0;
-    let mut i: i32 = 0;
-    let mut newsecnum: i32 = 0;
-    let mut texture: i32 = 0;
-    let mut ok_0: i32 = 0;
-    let mut rtn: i32 = 0;
-    let mut sec: SectorRef = SectorRef::NONE;
-    let mut tsec: SectorRef = SectorRef::NONE;
-    let mut floor: SpecialRef = SpecialRef::NONE;
+    let mut secnum: i32;
+    let mut height: i32;
+    let mut i: i32;
+    let mut newsecnum: i32;
+    let mut texture: i32;
+    let mut ok_0: i32;
+    let mut rtn: i32;
+    let mut sec: SectorRef;
+    let mut tsec: SectorRef;
+    let mut floor: SpecialRef;
     let mut stairsize: fixed_t = 0 as fixed_t;
     let mut speed: fixed_t = 0 as fixed_t;
     secnum = -1;

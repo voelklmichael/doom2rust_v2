@@ -216,3 +216,9 @@ impl MControlsState {
         }
     }
 }
+
+impl Default for MControlsState {
+    fn default() -> Self {
+        Self::new()
+    }
+}

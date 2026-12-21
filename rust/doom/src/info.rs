@@ -12217,6 +12217,12 @@ impl InfoState {
     }
 }
 
+impl Default for InfoState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 crate::arr_ref!(StateRef, state_t, InfoState, states);
 crate::arr_ref!(InfoRef, mobjinfo_t, InfoState, mobjinfo);
 impl InfoRef {

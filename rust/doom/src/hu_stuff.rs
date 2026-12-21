@@ -5,18 +5,15 @@ use crate::src::hu_lib::{
     HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText,
     HUlib_resetIText,
 };
-#[allow(unused_imports)]
-use crate::src::w_wad::{
-    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
-};
+use crate::src::w_wad::{patch_height, PatchH, W_Patch};
 use crate::types::*;
 
 use crate::src::game::GameState;
 use crate::src::s_sound::S_StartSoundNoOrigin;
 pub const KEY_ENTER: i32 = 13;
 pub fn HU_Init(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut j: i32 = 0;
+    let mut i: i32;
+    let mut j: i32;
     j = HU_FONTSTART;
     i = 0;
     while i < HU_FONTSIZE {
@@ -32,7 +29,7 @@ pub fn HU_Stop(g: &mut GameState) {
 }
 pub fn HU_Start(g: &mut GameState) {
     let _i: i32 = 0;
-    let mut s: &str = "";
+    let mut s: &str;
     if g.hu_stuff.headsupactive {
         HU_Stop(g);
     }
@@ -126,9 +123,9 @@ pub fn HU_Erase(g: &mut GameState) {
     g.hu_stuff.w_title = w;
 }
 pub fn HU_Ticker(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut rc: i32 = 0;
-    let mut c: i8 = 0;
+    let mut i: i32;
+    let mut rc: i32;
+    let mut c: i8;
     if g.hu_stuff.message_counter != 0 && {
         g.hu_stuff.message_counter -= 1;
         g.hu_stuff.message_counter == 0
@@ -176,8 +173,7 @@ pub fn HU_Ticker(g: &mut GameState) {
                                 Some(g.hu_stuff.player_names[i as usize]),
                                 &::std::string::String::from_utf8_lossy(
                                     &g.hu_stuff.w_inputbuffer[i as usize].l.l,
-                                )
-                                .into_owned(),
+                                ),
                             );
                             g.hu_stuff.message_nottobefuckedwith = true;
                             g.hu_stuff.message_on = true;
@@ -206,7 +202,7 @@ pub fn HU_queueChatChar(g: &mut GameState, c: i8) {
     };
 }
 pub fn HU_dequeueChatChar(g: &mut GameState) -> i8 {
-    let mut c: i8 = 0;
+    let c: i8;
     if g.hu_stuff.head != g.hu_stuff.tail {
         c = g.hu_stuff.chatchars[g.hu_stuff.tail as usize];
         g.hu_stuff.tail = (g.hu_stuff.tail + 1) & (QUEUESIZE - 1);
@@ -217,9 +213,9 @@ pub fn HU_dequeueChatChar(g: &mut GameState) -> i8 {
 }
 pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
     let mut eatkey: bool = false;
-    let mut c: u8 = 0;
-    let mut i: i32 = 0;
-    let mut numplayers: i32 = 0;
+    let c: u8;
+    let mut i: i32;
+    let mut numplayers: i32;
     numplayers = 0;
     i = 0;
     while i < MAXPLAYERS {
@@ -403,5 +399,11 @@ impl HuStuffState {
             head: 0,
             tail: 0,
         }
+    }
+}
+
+impl Default for HuStuffState {
+    fn default() -> Self {
+        Self::new()
     }
 }

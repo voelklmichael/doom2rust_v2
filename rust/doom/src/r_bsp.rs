@@ -108,12 +108,10 @@ pub fn R_ClearClipSegs(g: &mut GameState) {
     g.r_bsp.newend = 2;
 }
 pub fn R_AddLine(g: &mut GameState, line: SegRef) {
-    let mut x1: i32 = 0;
-    let mut x2: i32 = 0;
-    let mut angle1: angle_t = 0;
-    let mut angle2: angle_t = 0;
-    let mut span: angle_t = 0;
-    let mut tspan: angle_t = 0;
+    let mut angle1: angle_t;
+    let mut angle2: angle_t;
+
+    let mut tspan: angle_t;
     g.r_bsp.curline = line;
     angle1 = R_PointToAngle(
         g,
@@ -125,7 +123,7 @@ pub fn R_AddLine(g: &mut GameState, line: SegRef) {
         line.get(&g.p_setup).v2.get(&g.p_setup).x,
         line.get(&g.p_setup).v2.get(&g.p_setup).y,
     );
-    span = angle1.wrapping_sub(angle2);
+    let span: angle_t = angle1.wrapping_sub(angle2);
     if span >= ANG180 {
         return;
     }
@@ -150,8 +148,8 @@ pub fn R_AddLine(g: &mut GameState, line: SegRef) {
     }
     angle1 = angle1.wrapping_add(ANG90 as angle_t) >> ANGLETOFINESHIFT;
     angle2 = angle2.wrapping_add(ANG90 as angle_t) >> ANGLETOFINESHIFT;
-    x1 = g.r_main.viewangletox[angle1 as usize];
-    x2 = g.r_main.viewangletox[angle2 as usize];
+    let x1: i32 = g.r_main.viewangletox[angle1 as usize];
+    let x2: i32 = g.r_main.viewangletox[angle2 as usize];
     if x1 == x2 {
         return;
     }
@@ -185,45 +183,38 @@ pub fn R_AddLine(g: &mut GameState, line: SegRef) {
     R_ClipSolidWallSegment(g, x1, x2 - 1);
 }
 pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> bool {
-    let mut boxx: i32 = 0;
-    let mut boxy: i32 = 0;
-    let mut boxpos: i32 = 0;
-    let mut x1: fixed_t = 0;
-    let mut y1: fixed_t = 0;
-    let mut x2: fixed_t = 0;
-    let mut y2: fixed_t = 0;
-    let mut angle1: angle_t = 0;
-    let mut angle2: angle_t = 0;
-    let mut span: angle_t = 0;
-    let mut tspan: angle_t = 0;
+    let mut angle1: angle_t;
+    let mut angle2: angle_t;
+
+    let mut tspan: angle_t;
     let mut start: usize;
-    let mut sx1: i32 = 0;
-    let mut sx2: i32 = 0;
-    if g.r_main.viewx <= bspcoord[(BOXLEFT as i32) as usize] {
-        boxx = 0;
+
+    let mut sx2: i32;
+    let boxx: i32 = if g.r_main.viewx <= bspcoord[(BOXLEFT as i32) as usize] {
+        0
     } else if g.r_main.viewx < bspcoord[(BOXRIGHT as i32) as usize] {
-        boxx = 1;
+        1
     } else {
-        boxx = 2;
-    }
-    if g.r_main.viewy >= bspcoord[(BOXTOP as i32) as usize] {
-        boxy = 0;
+        2
+    };
+    let boxy: i32 = if g.r_main.viewy >= bspcoord[(BOXTOP as i32) as usize] {
+        0
     } else if g.r_main.viewy > bspcoord[(BOXBOTTOM as i32) as usize] {
-        boxy = 1;
+        1
     } else {
-        boxy = 2;
-    }
-    boxpos = (boxy << 2) + boxx;
+        2
+    };
+    let boxpos: i32 = (boxy << 2) + boxx;
     if boxpos == 5 {
         return true;
     }
-    x1 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][0_usize]) as usize];
-    y1 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][1_usize]) as usize];
-    x2 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][2_usize]) as usize];
-    y2 = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][3_usize]) as usize];
+    let x1: fixed_t = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][0_usize]) as usize];
+    let y1: fixed_t = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][1_usize]) as usize];
+    let x2: fixed_t = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][2_usize]) as usize];
+    let y2: fixed_t = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][3_usize]) as usize];
     angle1 = R_PointToAngle(g, x1, y1).wrapping_sub(g.r_main.viewangle);
     angle2 = R_PointToAngle(g, x2, y2).wrapping_sub(g.r_main.viewangle);
-    span = angle1.wrapping_sub(angle2);
+    let span: angle_t = angle1.wrapping_sub(angle2);
     if span >= ANG180 {
         return true;
     }
@@ -245,7 +236,7 @@ pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> bool {
     }
     angle1 = angle1.wrapping_add(ANG90 as angle_t) >> ANGLETOFINESHIFT;
     angle2 = angle2.wrapping_add(ANG90 as angle_t) >> ANGLETOFINESHIFT;
-    sx1 = g.r_main.viewangletox[angle1 as usize];
+    let sx1: i32 = g.r_main.viewangletox[angle1 as usize];
     sx2 = g.r_main.viewangletox[angle2 as usize];
     if sx1 == sx2 {
         return false;
@@ -255,15 +246,12 @@ pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> bool {
     while g.r_bsp.solidsegs[start].last < sx2 {
         start += 1;
     }
-    if sx1 >= g.r_bsp.solidsegs[start].first && sx2 <= g.r_bsp.solidsegs[start].last {
-        return false;
-    }
-    true
+    !(sx1 >= g.r_bsp.solidsegs[start].first && sx2 <= g.r_bsp.solidsegs[start].last)
 }
 pub fn R_Subsector(g: &mut GameState, num: i32) {
-    let mut count: i32 = 0;
-    let mut line: SegRef = SegRef::NONE;
-    let mut sub: SubsectorRef = SubsectorRef::NONE;
+    let mut count: i32;
+    let mut line: SegRef;
+
     if num >= g.p_setup.numsubsectors {
         {
             let __a0 = &::std::format!(
@@ -275,7 +263,7 @@ pub fn R_Subsector(g: &mut GameState, num: i32) {
         };
     }
     g.r_main.sscount += 1;
-    sub = SubsectorRef(num as i64);
+    let sub: SubsectorRef = SubsectorRef(num as i64);
     g.r_bsp.frontsector = sub.get(&g.p_setup).sector;
     count = sub.get(&g.p_setup).numlines as i32;
     line = SegRef(((sub.get(&g.p_setup).firstline) as usize) as i64);
@@ -384,5 +372,11 @@ impl RBspState {
             ],
             curline: SegRef::NONE,
         }
+    }
+}
+
+impl Default for RBspState {
+    fn default() -> Self {
+        Self::new()
     }
 }

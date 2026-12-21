@@ -8,7 +8,7 @@ use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
 pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
-    let mut res: result_e = ok;
+    let res: result_e;
     match g.p_tick.door(door).direction {
         0 => {
             g.p_tick.door_mut(door).topcountdown -= 1;
@@ -133,8 +133,7 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
     };
 }
 pub fn EV_DoLockedDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e, thing: MobjRef) -> i32 {
-    let mut p: PlayerRef = PlayerRef::NONE;
-    p = g.p_tick.mobj(thing).player;
+    let p: PlayerRef = g.p_tick.mobj(thing).player;
     if p.is_none() {
         return 0;
     }
@@ -183,10 +182,10 @@ pub fn EV_DoLockedDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e, thing
     EV_DoDoor(g, line, type_0)
 }
 pub fn EV_DoDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e) -> i32 {
-    let mut secnum: i32 = 0;
-    let mut rtn: i32 = 0;
-    let mut sec: SectorRef = SectorRef::NONE;
-    let mut door: SpecialRef = SpecialRef::NONE;
+    let mut secnum: i32;
+    let mut rtn: i32;
+    let mut sec: SectorRef;
+    let mut door: SpecialRef;
     secnum = -1;
     rtn = 0;
     loop {
@@ -267,12 +266,10 @@ pub fn EV_DoDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e) -> i32 {
     rtn
 }
 pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
-    let mut player: PlayerRef = PlayerRef::NONE;
-    let mut sec: SectorRef = SectorRef::NONE;
-    let mut door: SpecialRef = SpecialRef::NONE;
-    let mut side: i32 = 0;
-    side = 0;
-    player = g.p_tick.mobj(thing).player;
+    let mut door: SpecialRef;
+
+    let side: i32 = 0;
+    let player: PlayerRef = g.p_tick.mobj(thing).player;
     match line.get(&g.p_setup).special as i32 {
         26 | 32 => {
             if player.is_none() {
@@ -315,7 +312,8 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
         }
         _ => {}
     }
-    sec = g.p_setup.sides[(line.get(&g.p_setup).sidenum[(side ^ 1) as usize]) as usize].sector;
+    let sec: SectorRef =
+        g.p_setup.sides[(line.get(&g.p_setup).sidenum[(side ^ 1) as usize]) as usize].sector;
     if !sec.get(&g.p_setup).specialdata.is_none() {
         door = sec.get(&g.p_setup).specialdata;
         match line.get(&g.p_setup).special as i32 {
@@ -397,8 +395,7 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
     g.p_tick.door_mut(door).topheight -= 4 * FRACUNIT;
 }
 pub fn P_SpawnDoorCloseIn30(g: &mut GameState, sec: SectorRef) {
-    let mut door: SpecialRef = SpecialRef::NONE;
-    door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as i32);
+    let door: SpecialRef = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as i32);
     sec.get_mut(&mut g.p_setup).specialdata = door;
     sec.get_mut(&mut g.p_setup).special = 0_i16;
     g.p_tick.door_mut(door).sector = sec;
@@ -408,8 +405,7 @@ pub fn P_SpawnDoorCloseIn30(g: &mut GameState, sec: SectorRef) {
     g.p_tick.door_mut(door).topcountdown = 30 * TICRATE;
 }
 pub fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState, sec: SectorRef, _secnum: i32) {
-    let mut door: SpecialRef = SpecialRef::NONE;
-    door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as i32);
+    let door: SpecialRef = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as i32);
     sec.get_mut(&mut g.p_setup).specialdata = door;
     sec.get_mut(&mut g.p_setup).special = 0_i16;
     g.p_tick.door_mut(door).sector = sec;

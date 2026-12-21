@@ -6,7 +6,7 @@ pub fn I_GetTicks(g: &mut GameState) -> i32 {
     DG_GetTicksMs(g) as i32
 }
 pub fn I_GetTime(g: &mut GameState) -> i32 {
-    let mut ticks: u32 = 0;
+    let mut ticks: u32;
     ticks = I_GetTicks(g) as u32;
     if g.i_timer.basetime == 0_u32 {
         g.i_timer.basetime = ticks;
@@ -15,8 +15,7 @@ pub fn I_GetTime(g: &mut GameState) -> i32 {
     ticks.wrapping_mul(TICRATE as u32).wrapping_div(1000_u32) as i32
 }
 pub fn I_GetTimeMS(g: &mut GameState) -> i32 {
-    let mut ticks: u32 = 0;
-    ticks = I_GetTicks(g) as u32;
+    let ticks: u32 = I_GetTicks(g) as u32;
     if g.i_timer.basetime == 0_u32 {
         g.i_timer.basetime = ticks;
     }
@@ -34,5 +33,11 @@ pub struct ITimerState {
 impl ITimerState {
     pub const fn new() -> Self {
         Self { basetime: 0_u32 }
+    }
+}
+
+impl Default for ITimerState {
+    fn default() -> Self {
+        Self::new()
     }
 }

@@ -147,3 +147,9 @@ impl DModeState {
         }
     }
 }
+
+impl Default for DModeState {
+    fn default() -> Self {
+        Self::new()
+    }
+}

@@ -22,12 +22,7 @@ fn GetTypedChar(g: &mut GameState, mut key: u8) -> u8 {
     key
 }
 fn UpdateShiftStatus(g: &mut GameState, pressed: i32, key: u8) {
-    let mut change: i32 = 0;
-    if pressed != 0 {
-        change = 1;
-    } else {
-        change = -1;
-    }
+    let change: i32 = if pressed != 0 { 1 } else { -1 };
     if key as i32 == KEY_RSHIFT {
         g.i_input.shiftdown += change;
     }
@@ -203,5 +198,11 @@ impl IInputState {
                 127_i8,
             ],
         }
+    }
+}
+
+impl Default for IInputState {
+    fn default() -> Self {
+        Self::new()
     }
 }

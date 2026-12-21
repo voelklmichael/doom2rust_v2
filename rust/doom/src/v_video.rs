@@ -288,28 +288,20 @@ pub fn V_ScreenShot(g: &mut GameState) {
     );
 }
 pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: i32) {
-    let mut bgcolor: i32 = 0;
-    let mut bordercolor: i32 = 0;
-    let mut red: i32 = 0;
-    let mut black: i32 = 0;
-    let mut white: i32 = 0;
-    let mut yellow: i32 = 0;
-    let mut box_x: i32 = 0;
-    let mut box_y: i32 = 0;
-    let mut original_speed: i32 = 0;
-    let mut redline_x: i32 = 0;
-    let mut linelen: i32 = 0;
-    bgcolor = I_GetPaletteIndex(g, 0x77_i32, 0x77_i32, 0x77_i32);
-    bordercolor = I_GetPaletteIndex(g, 0x55_i32, 0x55_i32, 0x55_i32);
-    red = I_GetPaletteIndex(g, 0xff_i32, 0, 0);
-    black = I_GetPaletteIndex(g, 0, 0, 0);
-    yellow = I_GetPaletteIndex(g, 0xff_i32, 0xff_i32, 0);
-    white = I_GetPaletteIndex(g, 0xff_i32, 0xff_i32, 0xff_i32);
+    let mut original_speed: i32;
+
+    let mut linelen: i32;
+    let bgcolor: i32 = I_GetPaletteIndex(g, 0x77_i32, 0x77_i32, 0x77_i32);
+    let bordercolor: i32 = I_GetPaletteIndex(g, 0x55_i32, 0x55_i32, 0x55_i32);
+    let red: i32 = I_GetPaletteIndex(g, 0xff_i32, 0, 0);
+    let black: i32 = I_GetPaletteIndex(g, 0, 0, 0);
+    let yellow: i32 = I_GetPaletteIndex(g, 0xff_i32, 0xff_i32, 0);
+    let white: i32 = I_GetPaletteIndex(g, 0xff_i32, 0xff_i32, 0xff_i32);
     if g.i_video.usemouse == 0 || ((g.i_video.mouse_acceleration - 1_f32) as f64).abs() < 0.01f64 {
         return;
     }
-    box_x = SCREENWIDTH - MOUSE_SPEED_BOX_WIDTH - 10;
-    box_y = 15;
+    let box_x: i32 = SCREENWIDTH - MOUSE_SPEED_BOX_WIDTH - 10;
+    let box_y: i32 = 15;
     V_DrawFilledBox(
         g,
         box_x,
@@ -326,7 +318,7 @@ pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: i32) {
         MOUSE_SPEED_BOX_HEIGHT,
         bordercolor,
     );
-    redline_x = MOUSE_SPEED_BOX_WIDTH / 3;
+    let redline_x: i32 = MOUSE_SPEED_BOX_WIDTH / 3;
     if speed < g.i_video.mouse_threshold {
         original_speed = speed;
     } else {
@@ -380,5 +372,11 @@ impl VVideoState {
         Self {
             dest_screen: Screen::Video,
         }
+    }
+}
+
+impl Default for VVideoState {
+    fn default() -> Self {
+        Self::new()
     }
 }

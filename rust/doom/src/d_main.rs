@@ -28,10 +28,7 @@ use crate::src::m_config::{
     M_GetSaveGameDir, M_LoadDefaults, M_SaveDefaults, M_SetConfigDir, M_SetConfigFilenames,
 };
 use crate::src::m_menu::{M_Drawer, M_Init, M_Responder};
-#[allow(unused_imports)]
-use crate::src::w_wad::{
-    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
-};
+use crate::src::w_wad::W_Patch;
 use crate::types::*;
 
 use crate::src::game::GameState;
@@ -62,13 +59,13 @@ pub fn D_ProcessEvents(g: &mut GameState) {
     }
 }
 pub fn D_Display(g: &mut GameState) {
-    let mut nowtime: i32 = 0;
-    let mut tics: i32 = 0;
-    let mut wipestart: i32 = 0;
-    let mut y: i32 = 0;
-    let mut done: bool = false;
-    let mut wipe: bool = false;
-    let mut redrawsbar: bool = false;
+    let mut nowtime: i32;
+    let mut tics: i32;
+    let mut wipestart: i32;
+    let y: i32;
+    let mut done: bool;
+    let wipe: bool;
+    let mut redrawsbar: bool;
     if g.g_game.nodrawers {
         return;
     }
@@ -362,7 +359,7 @@ fn SetMissionForPackName(g: &mut GameState, pack_name: &str) {
 }
 pub fn D_IdentifyVersion(g: &mut GameState) {
     if g.doomstat.gamemission == none as i32 as u32 {
-        let mut i: u32 = 0;
+        let mut i: u32;
         i = 0_u32;
         while i < g.w_wad.numlumps {
             if crate::src::w_wad::lumpname_matches(&g.w_wad.lumps[i as usize].name, b"MAP01") {
@@ -396,9 +393,8 @@ pub fn D_IdentifyVersion(g: &mut GameState) {
             g.doomstat.gamemode = shareware;
         }
     } else {
-        let mut p: i32 = 0;
         g.doomstat.gamemode = commercial;
-        p = M_CheckParmWithArgs(g, "-pack", 1);
+        let p: i32 = M_CheckParmWithArgs(g, "-pack", 1);
         if p > 0 {
             {
                 let __a0 = &g.m_argv.args[(p + 1) as usize].clone();
@@ -530,7 +526,7 @@ fn D_Endoom(g: &mut GameState) {
     ::std::process::exit(0);
 }
 pub fn D_DoomMain(g: &mut GameState) {
-    let mut p: i32 = 0;
+    let mut p: i32;
     let mut demolumpname = String::new();
     I_AtExit(g, D_Endoom, false);
     I_PrintBanner(PACKAGE_STRING);
@@ -631,7 +627,7 @@ pub fn D_DoomMain(g: &mut GameState) {
             "e3m3", "e3m4", "e3m5", "e3m6", "e3m7", "e3m8", "e3m9", "dphoof", "bfgga0", "heada1",
             "cybra1", "spida1d1",
         ];
-        let mut i: i32 = 0;
+        let mut i: i32;
         if g.doomstat.gamemode == shareware as i32 as u32 {
             I_Error(
                 g,
@@ -845,5 +841,11 @@ impl DMainState {
             title: [0; 128],
             nomonsters: false,
         }
+    }
+}
+
+impl Default for DMainState {
+    fn default() -> Self {
+        Self::new()
     }
 }

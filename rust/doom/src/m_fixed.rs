@@ -11,8 +11,7 @@ pub fn FixedDiv(a: fixed_t, b: fixed_t) -> fixed_t {
             INT_MAX
         }
     } else {
-        let mut result: i64 = 0;
-        result = ((a as i64) << 16) / b as i64;
+        let result: i64 = ((a as i64) << 16) / b as i64;
         result as fixed_t
     }
 }

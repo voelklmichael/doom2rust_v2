@@ -12,9 +12,9 @@ use crate::src::r_data::R_TextureNumForName;
 use crate::src::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::*;
 pub fn P_InitSwitchList(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut index: i32 = 0;
-    let mut episode: i32 = 0;
+    let mut i: i32;
+    let mut index: i32;
+    let mut episode: i32;
     episode = 1;
     if g.doomstat.gamemode == registered as i32 as u32
         || g.doomstat.gamemode == retail as i32 as u32
@@ -54,7 +54,7 @@ pub fn P_InitSwitchList(g: &mut GameState) {
     }
 }
 pub fn P_StartButton(g: &mut GameState, line: LineRef, w: bwhere_e, texture: i32, time: i32) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     i = 0;
     while i < MAXBUTTONS {
         if g.p_switch.buttonlist[i as usize].btimer != 0
@@ -80,25 +80,22 @@ pub fn P_StartButton(g: &mut GameState, line: LineRef, w: bwhere_e, texture: i32
     I_Error(g, "P_StartButton: no button slots left!");
 }
 pub fn P_ChangeSwitchTexture(g: &mut GameState, line: LineRef, useAgain: i32) {
-    let mut texTop: i32 = 0;
-    let mut texMid: i32 = 0;
-    let mut texBot: i32 = 0;
-    let mut i: i32 = 0;
-    let mut sound: i32 = 0;
+    let mut i: i32;
+    let mut sound: i32;
     if useAgain == 0 {
         line.get_mut(&mut g.p_setup).special = 0_i16;
     }
-    texTop = g.p_setup.sides[{
+    let texTop: i32 = g.p_setup.sides[{
         let __s = line.get(&g.p_setup).sidenum[0] as usize;
         __s
     }]
     .toptexture as i32;
-    texMid = g.p_setup.sides[{
+    let texMid: i32 = g.p_setup.sides[{
         let __s = line.get(&g.p_setup).sidenum[0] as usize;
         __s
     }]
     .midtexture as i32;
-    texBot = g.p_setup.sides[{
+    let texBot: i32 = g.p_setup.sides[{
         let __s = line.get(&g.p_setup).sidenum[0] as usize;
         __s
     }]
@@ -795,5 +792,11 @@ impl PSwitchState {
                 soundorg: SoundOrigin::None,
             }; 16],
         }
+    }
+}
+
+impl Default for PSwitchState {
+    fn default() -> Self {
+        Self::new()
     }
 }

@@ -2,10 +2,7 @@
 use crate::src::game::GameState;
 use crate::src::r_draw::R_VideoErase;
 use crate::src::v_video::V_DrawPatchDirect;
-#[allow(unused_imports)]
-use crate::src::w_wad::{
-    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
-};
+use crate::src::w_wad::{patch_height, patch_width};
 use crate::types::*;
 
 pub const KEY_ENTER: i32 = 13;

@@ -2,10 +2,7 @@
 use crate::src::g_game::G_DeferedInitNew;
 use crate::src::i_video::I_SetPaletteBytes;
 use crate::src::m_cheat::{cht_CheckCheat, cht_GetParam};
-#[allow(unused_imports)]
-use crate::src::w_wad::{
-    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
-};
+use crate::src::w_wad::{PatchH, W_Patch};
 use crate::types::*;
 
 use crate::src::game::GameState;
@@ -49,7 +46,7 @@ pub fn ST_refreshBackground(g: &mut GameState) {
     }
 }
 pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
-    let mut i: i32 = 0;
+    let mut i: i32;
     if ev.type_0 == ev_keyup as i32 as u32
         && ev.data1 as u32 & 0xffff0000_u32 == AM_MSGHEADER as u32
     {
@@ -119,7 +116,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 g.g_game.players[g.st_stuff.plyr].message = Some("Very Happy Ammo Added");
             } else if cht_CheckCheat(&mut g.st_stuff.cheat_mus, ev.data2 as i8) != 0 {
                 let mut buf: [u8; 3] = [0; 3];
-                let mut musnum: i32 = 0;
+                let musnum: i32;
                 g.g_game.players[g.st_stuff.plyr].message = Some("Music Change");
                 cht_GetParam(&g.st_stuff.cheat_mus, &mut buf);
                 if g.doomstat.gamemode == commercial as i32 as u32
@@ -213,8 +210,8 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
         }
         if !g.g_game.netgame && cht_CheckCheat(&mut g.st_stuff.cheat_clev, ev.data2 as i8) != 0 {
             let mut buf_1: [u8; 3] = [0; 3];
-            let mut epsd: i32 = 0;
-            let mut map: i32 = 0;
+            let mut epsd: i32;
+            let map: i32;
             cht_GetParam(&g.st_stuff.cheat_clev, &mut buf_1);
             if g.doomstat.gamemode == commercial as i32 as u32 {
                 epsd = 1;
@@ -255,8 +252,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
     false
 }
 pub fn ST_calcPainOffset(g: &mut GameState) -> i32 {
-    let mut health: i32 = 0;
-    health = if g.g_game.players[g.st_stuff.plyr].health > 100 {
+    let health: i32 = if g.g_game.players[g.st_stuff.plyr].health > 100 {
         100
     } else {
         g.g_game.players[g.st_stuff.plyr].health
@@ -268,10 +264,10 @@ pub fn ST_calcPainOffset(g: &mut GameState) -> i32 {
     g.st_stuff.lastcalc
 }
 pub fn ST_updateFaceWidget(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut badguyangle: angle_t = 0;
-    let mut diffang: angle_t = 0;
-    let mut doevilgrin: bool = false;
+    let mut i: i32;
+    let badguyangle: angle_t;
+    let diffang: angle_t;
+    let mut doevilgrin: bool;
     if g.st_stuff.priority < 10 && g.g_game.players[g.st_stuff.plyr].health == 0 {
         g.st_stuff.priority = 9;
         g.st_stuff.st_faceindex = ST_DEADFACE;
@@ -384,7 +380,7 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
     g.st_stuff.st_facecount -= 1;
 }
 pub fn ST_updateWidgets(g: &mut GameState) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     let ready_ammo =
         g.d_items.weaponinfo[g.g_game.players[g.st_stuff.plyr].readyweapon as usize].ammo as usize;
     // am_noammo (>= NUMAMMO) shows `largeammo`, see `st_val`
@@ -428,10 +424,10 @@ pub fn ST_Ticker(g: &mut GameState) {
     g.st_stuff.st_oldhealth = g.g_game.players[g.st_stuff.plyr].health;
 }
 pub fn ST_doPaletteStuff(g: &mut GameState) {
-    let mut palette: i32 = 0;
+    let mut palette: i32;
     let _pal: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut cnt: i32 = 0;
-    let mut bzc: i32 = 0;
+    let mut cnt: i32;
+    let bzc: i32;
     cnt = g.g_game.players[g.st_stuff.plyr].damagecount;
     if g.g_game.players[g.st_stuff.plyr].powers[pw_strength as i32 as usize] != 0 {
         bzc = 12 - (g.g_game.players[g.st_stuff.plyr].powers[pw_strength as i32 as usize] >> 6);
@@ -520,9 +516,9 @@ pub fn ST_Drawer(g: &mut GameState, fullscreen: bool, refresh: bool) {
     };
 }
 fn ST_loadUnloadGraphics(g: &mut GameState) {
-    let mut i: i32 = 0;
-    let mut j: i32 = 0;
-    let mut facenum: i32 = 0;
+    let mut i: i32;
+    let mut j: i32;
+    let mut facenum: i32;
     i = 0;
     while i < 10 {
         let namebuf_s: String = ::std::format!("STTNUM{}", i);
@@ -579,7 +575,6 @@ fn ST_loadUnloadGraphics(g: &mut GameState) {
     g.st_stuff.faces[facenum as usize] = W_Patch(g, "STFGOD0");
     facenum += 1;
     g.st_stuff.faces[facenum as usize] = W_Patch(g, "STFDEAD0");
-    facenum += 1;
 }
 pub fn ST_loadGraphics(g: &mut GameState) {
     ST_loadUnloadGraphics(g);
@@ -589,7 +584,7 @@ pub fn ST_loadData(g: &mut GameState) {
     ST_loadGraphics(g);
 }
 pub fn ST_initData(g: &mut GameState) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     g.st_stuff.st_firsttime = true;
     g.st_stuff.plyr = (g.g_game.consoleplayer) as usize;
     g.st_stuff.st_clock = 0_u32;
@@ -1084,5 +1079,11 @@ impl StStuffState {
             st_palette: 0,
             st_stopped: true,
         }
+    }
+}
+
+impl Default for StStuffState {
+    fn default() -> Self {
+        Self::new()
     }
 }

@@ -4,10 +4,7 @@ use crate::src::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot}
 use crate::src::i_system::{I_Error, I_Quit};
 use crate::src::i_timer::{I_GetTime, I_WaitVBL};
 use crate::src::i_video::I_SetPaletteBytes;
-#[allow(unused_imports)]
-use crate::src::w_wad::{
-    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
-};
+use crate::src::w_wad::{patch_height, patch_width, W_Patch};
 use crate::types::*;
 
 use crate::src::game::GameState;
@@ -435,7 +432,7 @@ pub fn M_ReadSaveStrings(g: &mut GameState) {
     }
 }
 pub fn M_DrawLoad(g: &mut GameState) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     {
         let __a2 = W_Patch(g, "M_LOADG");
         V_DrawPatchDirect(g, 72, 28, __a2);
@@ -457,7 +454,7 @@ pub fn M_DrawLoad(g: &mut GameState) {
     }
 }
 pub fn M_DrawSaveLoadBorder(g: &mut GameState, mut x: i32, y: i32) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     {
         let __a2 = W_Patch(g, "M_LSLEFT");
         V_DrawPatchDirect(g, x - 8, y + 7, __a2);
@@ -495,7 +492,7 @@ pub fn M_LoadGame(g: &mut GameState, _choice: i32) {
     M_ReadSaveStrings(g);
 }
 pub fn M_DrawSave(g: &mut GameState) {
-    let mut i: i32 = 0;
+    let mut i: i32;
     {
         let __a2 = W_Patch(g, "M_SAVEG");
         V_DrawPatchDirect(g, 72, 28, __a2);
@@ -633,7 +630,7 @@ pub fn M_QuickLoad(g: &mut GameState) {
     };
 }
 pub fn M_DrawReadThis1(g: &mut GameState) {
-    let mut lumpname: &str = "CREDIT";
+    let lumpname: &str;
     let mut skullx: i32 = 330;
     let mut skully: i32 = 175;
     g.m_menu.inhelpscreens = true;
@@ -981,8 +978,8 @@ pub fn M_SizeDisplay(g: &mut GameState, choice: i32) {
     };
 }
 pub fn M_DrawThermo(g: &mut GameState, x: i32, y: i32, thermWidth: i32, thermDot: i32) {
-    let mut xx: i32 = 0;
-    let mut i: i32 = 0;
+    let mut xx: i32;
+    let mut i: i32;
     xx = x;
     {
         let __a2 = W_Patch(g, "M_THERML");
@@ -1067,9 +1064,9 @@ fn IsNullKey(key: i32) -> bool {
     key == KEY_PAUSE || key == KEY_CAPSLOCK || key == KEY_SCRLCK || key == KEY_NUMLOCK
 }
 pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
-    let mut ch: i32 = 0;
-    let mut key: i32 = 0;
-    let mut i: i32 = 0;
+    let mut ch: i32;
+    let mut key: i32;
+    let mut i: i32;
     if g.g_game.testcontrols {
         if ev.type_0 == ev_quit as i32 as u32
             || ev.type_0 == ev_keydown as i32 as u32
@@ -1448,8 +1445,8 @@ pub fn M_StartControlPanel(g: &mut GameState) {
 pub fn M_Drawer(g: &mut GameState) {
     let mut x: i16;
     let mut y: i16;
-    let mut i: u32 = 0;
-    let mut max: u32 = 0;
+    let mut i: u32;
+
     let _start: i32 = 0;
     g.m_menu.inhelpscreens = false;
     if g.m_menu.messageToPrint != 0 {
@@ -1474,7 +1471,7 @@ pub fn M_Drawer(g: &mut GameState) {
     }
     x = g.m_menu.menus[g.m_menu.currentMenu].x;
     y = g.m_menu.menus[g.m_menu.currentMenu].y;
-    max = g.m_menu.menus[g.m_menu.currentMenu].numitems as u32;
+    let max: u32 = g.m_menu.menus[g.m_menu.currentMenu].numitems as u32;
     i = 0_u32;
     while i < max {
         let item_name = g.m_menu.menus[g.m_menu.currentMenu].items[i as usize].name;
@@ -1670,6 +1667,12 @@ impl MMenuState {
                 sfx_sgtatk as i32,
             ],
         }
+    }
+}
+
+impl Default for MMenuState {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

@@ -243,3 +243,9 @@ impl DoomgenericHeadlessState {
         }
     }
 }
+
+impl Default for DoomgenericHeadlessState {
+    fn default() -> Self {
+        Self::new()
+    }
+}

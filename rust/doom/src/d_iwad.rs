@@ -205,3 +205,9 @@ impl DIwadState {
         Self {}
     }
 }
+
+impl Default for DIwadState {
+    fn default() -> Self {
+        Self::new()
+    }
+}

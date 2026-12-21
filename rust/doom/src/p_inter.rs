@@ -11,7 +11,6 @@ use crate::src::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::MobjRef;
 use crate::types::*;
 pub fn P_GiveAmmo(g: &mut GameState, player: PlayerRef, ammo: ammotype_t, mut num: i32) -> bool {
-    let mut oldammo: i32 = 0;
     if ammo == am_noammo as i32 as u32 {
         return false;
     }
@@ -29,7 +28,7 @@ pub fn P_GiveAmmo(g: &mut GameState, player: PlayerRef, ammo: ammotype_t, mut nu
     if g.g_game.gameskill == sk_baby || g.g_game.gameskill == sk_nightmare {
         num <<= 1;
     }
-    oldammo = player.get(&g.g_game).ammo[ammo as usize];
+    let oldammo: i32 = player.get(&g.g_game).ammo[ammo as usize];
     player.get_mut(&mut g.g_game).ammo[ammo as usize] += num;
     if player.get(&g.g_game).ammo[ammo as usize] > player.get(&g.g_game).maxammo[ammo as usize] {
         player.get_mut(&mut g.g_game).ammo[ammo as usize] =
@@ -79,8 +78,8 @@ pub fn P_GiveWeapon(
     weapon: weapontype_t,
     dropped: bool,
 ) -> bool {
-    let mut gaveammo: bool = false;
-    let mut gaveweapon: bool = false;
+    let gaveammo: bool;
+    let gaveweapon: bool;
     if g.g_game.netgame && g.g_game.deathmatch != 2 && !dropped {
         if player.get(&g.g_game).weaponowned[weapon as usize] {
             return false;
@@ -140,8 +139,7 @@ pub fn P_GiveBody(g: &mut GameState, player: PlayerRef, num: i32) -> bool {
     true
 }
 pub fn P_GiveArmor(g: &mut GameState, player: PlayerRef, armortype: i32) -> bool {
-    let mut hits: i32 = 0;
-    hits = armortype * 100;
+    let hits: i32 = armortype * 100;
     if player.get(&g.g_game).armorpoints >= hits {
         return false;
     }
@@ -186,16 +184,15 @@ pub fn P_GivePower(g: &mut GameState, player: PlayerRef, power: i32) -> bool {
     true
 }
 pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef) {
-    let mut player: PlayerRef = PlayerRef::NONE;
-    let mut i: i32 = 0;
-    let mut delta: fixed_t = 0;
-    let mut sound: i32 = 0;
-    delta = g.p_tick.mobj(special).z - g.p_tick.mobj(toucher).z;
+    let mut i: i32;
+
+    let mut sound: i32;
+    let delta: fixed_t = g.p_tick.mobj(special).z - g.p_tick.mobj(toucher).z;
     if delta > g.p_tick.mobj(toucher).height || delta < -8 * FRACUNIT {
         return;
     }
     sound = sfx_itemup as i32;
-    player = g.p_tick.mobj(toucher).player;
+    let player: PlayerRef = g.p_tick.mobj(toucher).player;
     if g.p_tick.mobj(toucher).health <= 0 {
         return;
     }
@@ -511,8 +508,6 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
     }
 }
 pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
-    let mut item: mobjtype_t = MT_PLAYER;
-    let mut mo: MobjRef = MobjRef::NONE;
     g.p_tick.mobj_mut(target).flags &=
         !(MF_SHOOTABLE as i32 | MF_FLOAT as i32 | MF_SKULLFLY as i32);
     if g.p_tick.mobj(target).type_0 != MT_SKULL as i32 as u32 {
@@ -571,19 +566,13 @@ pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
     if g.doomstat.gameversion == exe_chex as i32 as u32 {
         return;
     }
-    match g.p_tick.mobj(target).type_0 {
-        23 | 1 => {
-            item = MT_CLIP;
-        }
-        2 => {
-            item = MT_SHOTGUN;
-        }
-        10 => {
-            item = MT_CHAINGUN;
-        }
+    let item: mobjtype_t = match g.p_tick.mobj(target).type_0 {
+        23 | 1 => MT_CLIP,
+        2 => MT_SHOTGUN,
+        10 => MT_CHAINGUN,
         _ => return,
-    }
-    mo = P_SpawnMobj(
+    };
+    let mo: MobjRef = P_SpawnMobj(
         g,
         g.p_tick.mobj(target).x,
         g.p_tick.mobj(target).y,
@@ -599,11 +588,11 @@ pub fn P_DamageMobj(
     source: MobjRef,
     mut damage: i32,
 ) {
-    let mut ang: u32 = 0;
-    let mut saved: i32 = 0;
-    let mut player: PlayerRef = PlayerRef::NONE;
-    let mut thrust: fixed_t = 0;
-    let mut temp: i32 = 0;
+    let mut ang: u32;
+    let mut saved: i32;
+
+    let mut thrust: fixed_t;
+    let temp: i32;
     if g.p_tick.mobj(target).flags & MF_SHOOTABLE as i32 == 0 {
         return;
     }
@@ -615,7 +604,7 @@ pub fn P_DamageMobj(
         g.p_tick.mobj_mut(target).momy = g.p_tick.mobj(target).momz;
         g.p_tick.mobj_mut(target).momx = g.p_tick.mobj(target).momy;
     }
-    player = g.p_tick.mobj(target).player;
+    let player: PlayerRef = g.p_tick.mobj(target).player;
     if !player.is_none() && g.g_game.gameskill == sk_baby {
         damage >>= 1;
     }
@@ -740,5 +729,11 @@ impl PInterState {
             clipammo: [10, 4, 20, 1],
             maxammo: [200, 50, 300, 50],
         }
+    }
+}
+
+impl Default for PInterState {
+    fn default() -> Self {
+        Self::new()
     }
 }

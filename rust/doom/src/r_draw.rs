@@ -4,10 +4,7 @@ use crate::src::i_system::I_Error;
 use crate::src::v_video::{Screen, V_DrawPatch, V_MarkRect, V_RestoreBuffer, V_UseScreen};
 use crate::src::w_wad::Lump;
 use crate::src::w_wad::W_GetNumForName;
-#[allow(unused_imports)]
-use crate::src::w_wad::{
-    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
-};
+use crate::src::w_wad::W_Patch;
 use crate::types::{
     byte, commercial, fixed_t, FRACBITS, FUZZOFF, FUZZTABLE, SBARHEIGHT, SCREENHEIGHT, SCREENWIDTH,
 };
@@ -360,14 +357,13 @@ pub fn R_VideoErase(g: &mut GameState, ofs: u32, count: i32) {
     }
 }
 pub fn R_DrawViewBorder(g: &mut GameState) {
-    let mut top: i32 = 0;
-    let mut side: i32 = 0;
-    let mut ofs: i32 = 0;
-    let mut i: i32 = 0;
+    let mut side: i32;
+    let mut ofs: i32;
+    let mut i: i32;
     if g.r_draw.scaledviewwidth == SCREENWIDTH {
         return;
     }
-    top = (SCREENHEIGHT - SBARHEIGHT - g.r_draw.viewheight) / 2;
+    let top: i32 = (SCREENHEIGHT - SBARHEIGHT - g.r_draw.viewheight) / 2;
     side = (SCREENWIDTH - g.r_draw.scaledviewwidth) / 2;
     R_VideoErase(g, 0_u32, top * SCREENWIDTH + side);
     ofs = (g.r_draw.viewheight + top) * SCREENWIDTH - side;
@@ -462,5 +458,11 @@ impl RDrawState {
             ds_source: 0,
             dscount: 0,
         }
+    }
+}
+
+impl Default for RDrawState {
+    fn default() -> Self {
+        Self::new()
     }
 }

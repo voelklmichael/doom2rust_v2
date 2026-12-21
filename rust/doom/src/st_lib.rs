@@ -2,9 +2,8 @@
 use crate::src::game::GameState;
 use crate::src::i_system::I_Error;
 use crate::src::v_video::{Screen, V_CopyRect, V_DrawPatch};
-#[allow(unused_imports)]
 use crate::src::w_wad::{
-    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch, W_PatchNum,
+    patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch,
 };
 use crate::types::*;
 
@@ -100,6 +99,12 @@ impl st_number_t {
         }
     }
 }
+
+impl Default for st_number_t {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 #[derive(Clone, Copy)]
 pub struct st_percent_t {
     pub n: st_number_t,
@@ -111,6 +116,12 @@ impl st_percent_t {
             n: st_number_t::new(),
             p: PatchH::NONE,
         }
+    }
+}
+
+impl Default for st_percent_t {
+    fn default() -> Self {
+        Self::new()
     }
 }
 #[derive(Clone, Copy)]
@@ -136,6 +147,12 @@ impl st_multicon_t {
         }
     }
 }
+
+impl Default for st_multicon_t {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 #[derive(Clone, Copy)]
 pub struct st_binicon_t {
     pub x: i32,
@@ -157,6 +174,12 @@ impl st_binicon_t {
             p: PatchH::NONE,
             data: 0,
         }
+    }
+}
+
+impl Default for st_binicon_t {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -336,5 +359,11 @@ impl StLibState {
         Self {
             sttminus: PatchH::NONE,
         }
+    }
+}
+
+impl Default for StLibState {
+    fn default() -> Self {
+        Self::new()
     }
 }

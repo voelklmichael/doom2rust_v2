@@ -42,3 +42,9 @@ impl StatdumpState {
         }
     }
 }
+
+impl Default for StatdumpState {
+    fn default() -> Self {
+        Self::new()
+    }
+}

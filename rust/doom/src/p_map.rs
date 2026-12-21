@@ -24,11 +24,10 @@ use crate::src::p_switch::P_UseSpecialLine;
 use crate::src::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::src::s_sound::{S_StartSound, SoundOrigin};
 pub fn PIT_StompThing(g: &mut GameState, thing: MobjRef) -> bool {
-    let mut blockdist: fixed_t = 0;
     if g.p_tick.mobj(thing).flags & MF_SHOOTABLE as i32 == 0 {
         return true;
     }
-    blockdist = g.p_tick.mobj(thing).radius + g.p_tick.mobj(g.p_map.tmthing).radius;
+    let blockdist: fixed_t = g.p_tick.mobj(thing).radius + g.p_tick.mobj(g.p_map.tmthing).radius;
     if (g.p_tick.mobj(thing).x - g.p_map.tmx).wrapping_abs() >= blockdist
         || (g.p_tick.mobj(thing).y - g.p_map.tmy).wrapping_abs() >= blockdist
     {
@@ -48,13 +47,9 @@ pub fn PIT_StompThing(g: &mut GameState, thing: MobjRef) -> bool {
     true
 }
 pub fn P_TeleportMove(g: &mut GameState, thing: MobjRef, x: fixed_t, y: fixed_t) -> bool {
-    let mut xl: i32 = 0;
-    let mut xh: i32 = 0;
-    let mut yl: i32 = 0;
-    let mut yh: i32 = 0;
-    let mut bx: i32 = 0;
-    let mut by: i32 = 0;
-    let mut newsubsec: SubsectorRef = SubsectorRef::NONE;
+    let mut bx: i32;
+    let mut by: i32;
+
     g.p_map.tmthing = thing;
     g.p_map.tmflags = g.p_tick.mobj(thing).flags;
     g.p_map.tmx = x;
@@ -63,7 +58,7 @@ pub fn P_TeleportMove(g: &mut GameState, thing: MobjRef, x: fixed_t, y: fixed_t)
     g.p_map.tmbbox[BOXBOTTOM as i32 as usize] = y - g.p_tick.mobj(g.p_map.tmthing).radius;
     g.p_map.tmbbox[BOXRIGHT as i32 as usize] = x + g.p_tick.mobj(g.p_map.tmthing).radius;
     g.p_map.tmbbox[BOXLEFT as i32 as usize] = x - g.p_tick.mobj(g.p_map.tmthing).radius;
-    newsubsec = R_PointInSubsector(g, x, y);
+    let newsubsec: SubsectorRef = R_PointInSubsector(g, x, y);
     g.p_map.ceilingline = LineRef::NONE;
     g.p_map.tmdropoffz = (newsubsec.get(&g.p_setup).sector)
         .get(&g.p_setup)
@@ -74,13 +69,13 @@ pub fn P_TeleportMove(g: &mut GameState, thing: MobjRef, x: fixed_t, y: fixed_t)
         .ceilingheight;
     g.r_main.validcount += 1;
     g.p_map.numspechit = 0;
-    xl = (g.p_map.tmbbox[BOXLEFT as i32 as usize] - g.p_setup.bmaporgx - 32 * FRACUNIT)
+    let xl: i32 = (g.p_map.tmbbox[BOXLEFT as i32 as usize] - g.p_setup.bmaporgx - 32 * FRACUNIT)
         >> MAPBLOCKSHIFT;
-    xh = (g.p_map.tmbbox[BOXRIGHT as i32 as usize] - g.p_setup.bmaporgx + 32 * FRACUNIT)
+    let xh: i32 = (g.p_map.tmbbox[BOXRIGHT as i32 as usize] - g.p_setup.bmaporgx + 32 * FRACUNIT)
         >> MAPBLOCKSHIFT;
-    yl = (g.p_map.tmbbox[BOXBOTTOM as i32 as usize] - g.p_setup.bmaporgy - 32 * FRACUNIT)
+    let yl: i32 = (g.p_map.tmbbox[BOXBOTTOM as i32 as usize] - g.p_setup.bmaporgy - 32 * FRACUNIT)
         >> MAPBLOCKSHIFT;
-    yh = (g.p_map.tmbbox[BOXTOP as i32 as usize] - g.p_setup.bmaporgy + 32 * FRACUNIT)
+    let yh: i32 = (g.p_map.tmbbox[BOXTOP as i32 as usize] - g.p_setup.bmaporgy + 32 * FRACUNIT)
         >> MAPBLOCKSHIFT;
     bx = xl;
     while bx <= xh {
@@ -149,14 +144,13 @@ pub fn PIT_CheckLine(g: &mut GameState, ld: LineRef) -> bool {
     true
 }
 pub fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> bool {
-    let mut blockdist: fixed_t = 0;
-    let mut solid: bool = false;
-    let mut damage: i32 = 0;
+    let solid: bool;
+    let damage: i32;
     if g.p_tick.mobj(thing).flags & (MF_SOLID as i32 | MF_SPECIAL as i32 | MF_SHOOTABLE as i32) == 0
     {
         return true;
     }
-    blockdist = g.p_tick.mobj(thing).radius + g.p_tick.mobj(g.p_map.tmthing).radius;
+    let blockdist: fixed_t = g.p_tick.mobj(thing).radius + g.p_tick.mobj(g.p_map.tmthing).radius;
     if (g.p_tick.mobj(thing).x - g.p_map.tmx).wrapping_abs() >= blockdist
         || (g.p_tick.mobj(thing).y - g.p_map.tmy).wrapping_abs() >= blockdist
     {
@@ -234,13 +228,13 @@ pub fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> bool {
     g.p_tick.mobj(thing).flags & MF_SOLID as i32 == 0
 }
 pub fn P_CheckPosition(g: &mut GameState, thing: MobjRef, x: fixed_t, y: fixed_t) -> bool {
-    let mut xl: i32 = 0;
-    let mut xh: i32 = 0;
-    let mut yl: i32 = 0;
-    let mut yh: i32 = 0;
-    let mut bx: i32 = 0;
-    let mut by: i32 = 0;
-    let mut newsubsec: SubsectorRef = SubsectorRef::NONE;
+    let mut xl: i32;
+    let mut xh: i32;
+    let mut yl: i32;
+    let mut yh: i32;
+    let mut bx: i32;
+    let mut by: i32;
+
     g.p_map.tmthing = thing;
     g.p_map.tmflags = g.p_tick.mobj(thing).flags;
     g.p_map.tmx = x;
@@ -249,7 +243,7 @@ pub fn P_CheckPosition(g: &mut GameState, thing: MobjRef, x: fixed_t, y: fixed_t
     g.p_map.tmbbox[BOXBOTTOM as i32 as usize] = y - g.p_tick.mobj(g.p_map.tmthing).radius;
     g.p_map.tmbbox[BOXRIGHT as i32 as usize] = x + g.p_tick.mobj(g.p_map.tmthing).radius;
     g.p_map.tmbbox[BOXLEFT as i32 as usize] = x - g.p_tick.mobj(g.p_map.tmthing).radius;
-    newsubsec = R_PointInSubsector(g, x, y);
+    let newsubsec: SubsectorRef = R_PointInSubsector(g, x, y);
     g.p_map.ceilingline = LineRef::NONE;
     g.p_map.tmdropoffz = (newsubsec.get(&g.p_setup).sector)
         .get(&g.p_setup)
@@ -300,11 +294,9 @@ pub fn P_CheckPosition(g: &mut GameState, thing: MobjRef, x: fixed_t, y: fixed_t
     true
 }
 pub fn P_TryMove(g: &mut GameState, thing: MobjRef, x: fixed_t, y: fixed_t) -> bool {
-    let mut oldx: fixed_t = 0;
-    let mut oldy: fixed_t = 0;
-    let mut side: i32 = 0;
-    let mut oldside: i32 = 0;
-    let mut ld: LineRef = LineRef::NONE;
+    let mut side: i32;
+    let mut oldside: i32;
+    let mut ld: LineRef;
     g.p_map.floatok = false;
     if !P_CheckPosition(g, thing, x, y) {
         return false;
@@ -331,8 +323,8 @@ pub fn P_TryMove(g: &mut GameState, thing: MobjRef, x: fixed_t, y: fixed_t) -> b
         }
     }
     P_UnsetThingPosition(g, thing);
-    oldx = g.p_tick.mobj(thing).x;
-    oldy = g.p_tick.mobj(thing).y;
+    let oldx: fixed_t = g.p_tick.mobj(thing).x;
+    let oldy: fixed_t = g.p_tick.mobj(thing).y;
     g.p_tick.mobj_mut(thing).floorz = g.p_map.tmfloorz;
     g.p_tick.mobj_mut(thing).ceilingz = g.p_map.tmceilingz;
     g.p_tick.mobj_mut(thing).x = x;
@@ -364,8 +356,7 @@ pub fn P_TryMove(g: &mut GameState, thing: MobjRef, x: fixed_t, y: fixed_t) -> b
     true
 }
 pub fn P_ThingHeightClip(g: &mut GameState, thing: MobjRef) -> bool {
-    let mut onfloor: bool = false;
-    onfloor = g.p_tick.mobj(thing).z == g.p_tick.mobj(thing).floorz;
+    let onfloor: bool = g.p_tick.mobj(thing).z == g.p_tick.mobj(thing).floorz;
     P_CheckPosition(g, thing, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y);
     g.p_tick.mobj_mut(thing).floorz = g.p_map.tmfloorz;
     g.p_tick.mobj_mut(thing).ceilingz = g.p_map.tmceilingz;
@@ -374,18 +365,13 @@ pub fn P_ThingHeightClip(g: &mut GameState, thing: MobjRef) -> bool {
     } else if g.p_tick.mobj(thing).z + g.p_tick.mobj(thing).height > g.p_tick.mobj(thing).ceilingz {
         g.p_tick.mobj_mut(thing).z = g.p_tick.mobj(thing).ceilingz - g.p_tick.mobj(thing).height;
     }
-    if g.p_tick.mobj(thing).ceilingz - g.p_tick.mobj(thing).floorz < g.p_tick.mobj(thing).height {
-        return false;
-    }
-    true
+    g.p_tick.mobj(thing).ceilingz - g.p_tick.mobj(thing).floorz >= g.p_tick.mobj(thing).height
 }
 pub fn P_HitSlideLine(g: &mut GameState, ld: LineRef) {
-    let mut side: i32 = 0;
-    let mut lineangle: angle_t = 0;
-    let mut moveangle: angle_t = 0;
-    let mut deltaangle: angle_t = 0;
-    let mut movelen: fixed_t = 0;
-    let mut newlen: fixed_t = 0;
+    let mut lineangle: angle_t;
+
+    let mut deltaangle: angle_t;
+
     if ld.get(&g.p_setup).slopetype == ST_HORIZONTAL as i32 as u32 {
         g.p_map.tmymove = 0 as fixed_t;
         return;
@@ -394,7 +380,7 @@ pub fn P_HitSlideLine(g: &mut GameState, ld: LineRef) {
         g.p_map.tmxmove = 0 as fixed_t;
         return;
     }
-    side = {
+    let side: i32 = {
         let __a0 = g.p_tick.mobj(g.p_map.slidemo).x;
         let __a1 = g.p_tick.mobj(g.p_map.slidemo).y;
         P_PointOnLineSide(&g.p_setup, __a0, __a1, ld)
@@ -409,7 +395,7 @@ pub fn P_HitSlideLine(g: &mut GameState, ld: LineRef) {
     if side == 1 {
         lineangle = (lineangle as u32).wrapping_add(ANG180) as angle_t;
     }
-    moveangle = {
+    let moveangle: angle_t = {
         let __a2 = g.p_map.tmxmove;
         let __a3 = g.p_map.tmymove;
         R_PointToAngle2(g, 0 as fixed_t, 0 as fixed_t, __a2, __a3)
@@ -420,17 +406,16 @@ pub fn P_HitSlideLine(g: &mut GameState, ld: LineRef) {
     }
     lineangle >>= ANGLETOFINESHIFT;
     deltaangle >>= ANGLETOFINESHIFT;
-    movelen = P_AproxDistance(g.p_map.tmxmove, g.p_map.tmymove);
-    newlen = FixedMul(movelen, g.tables.finesine[2048 + (deltaangle) as usize]);
+    let movelen: fixed_t = P_AproxDistance(g.p_map.tmxmove, g.p_map.tmymove);
+    let newlen: fixed_t = FixedMul(movelen, g.tables.finesine[2048 + (deltaangle) as usize]);
     g.p_map.tmxmove = FixedMul(newlen, g.tables.finesine[2048 + (lineangle) as usize]);
     g.p_map.tmymove = FixedMul(newlen, g.tables.finesine[lineangle as usize]);
 }
 pub fn PTR_SlideTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
-    let mut li: LineRef = LineRef::NONE;
     if !in_0.isaline {
         I_Error(g, "PTR_SlideTraverse: not a line?");
     }
-    li = in_0.d.line;
+    let li: LineRef = in_0.d.line;
     if li.get(&g.p_setup).flags as i32 & ML_TWOSIDED == 0 {
         if P_PointOnLineSide(
             &g.p_setup,
@@ -460,13 +445,13 @@ pub fn PTR_SlideTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
     false
 }
 pub fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
-    let mut leadx: fixed_t = 0;
-    let mut leady: fixed_t = 0;
-    let mut trailx: fixed_t = 0;
-    let mut traily: fixed_t = 0;
-    let mut newx: fixed_t = 0;
-    let mut newy: fixed_t = 0;
-    let mut hitcount: i32 = 0;
+    let mut leadx: fixed_t;
+    let mut leady: fixed_t;
+    let mut trailx: fixed_t;
+    let mut traily: fixed_t;
+    let mut newx: fixed_t;
+    let mut newy: fixed_t;
+    let mut hitcount: i32;
     g.p_map.slidemo = mo;
     hitcount = 0;
     loop {
@@ -571,12 +556,12 @@ pub fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
     }
 }
 pub fn PTR_AimTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
-    let mut li: LineRef = LineRef::NONE;
-    let mut th: MobjRef = MobjRef::NONE;
-    let mut slope: fixed_t = 0;
-    let mut thingtopslope: fixed_t = 0;
-    let mut thingbottomslope: fixed_t = 0;
-    let mut dist: fixed_t = 0;
+    let li: LineRef;
+
+    let mut slope: fixed_t;
+    let mut thingtopslope: fixed_t;
+    let mut thingbottomslope: fixed_t;
+    let dist: fixed_t;
     if in_0.isaline {
         li = in_0.d.line;
         if li.get(&g.p_setup).flags as i32 & ML_TWOSIDED == 0 {
@@ -614,7 +599,7 @@ pub fn PTR_AimTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
         }
         return true;
     }
-    th = in_0.d.thing;
+    let th: MobjRef = in_0.d.thing;
     if th == g.p_map.shootthing {
         return true;
     }
@@ -645,16 +630,16 @@ pub fn PTR_AimTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
 }
 pub fn PTR_ShootTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
     let mut current_block: u64;
-    let mut x: fixed_t = 0;
-    let mut y: fixed_t = 0;
-    let mut z: fixed_t = 0;
-    let mut frac: fixed_t = 0;
-    let mut li: LineRef = LineRef::NONE;
-    let mut th: MobjRef = MobjRef::NONE;
-    let mut slope: fixed_t = 0;
-    let mut dist: fixed_t = 0;
-    let mut thingtopslope: fixed_t = 0;
-    let mut thingbottomslope: fixed_t = 0;
+    let x: fixed_t;
+    let y: fixed_t;
+    let z: fixed_t;
+    let frac: fixed_t;
+    let li: LineRef;
+    let th: MobjRef;
+    let mut slope: fixed_t;
+    let dist: fixed_t;
+    let thingtopslope: fixed_t;
+    let thingbottomslope: fixed_t;
     if in_0.isaline {
         li = in_0.d.line;
         if li.get(&g.p_setup).special != 0 {
@@ -785,13 +770,13 @@ pub fn P_AimLineAttack(
     mut angle: angle_t,
     distance: fixed_t,
 ) -> fixed_t {
-    let mut x2: fixed_t = 0;
-    let mut y2: fixed_t = 0;
     t1 = P_SubstNullMobj(g, t1);
     angle >>= ANGLETOFINESHIFT;
     g.p_map.shootthing = t1;
-    x2 = g.p_tick.mobj(t1).x + (distance >> FRACBITS) * g.tables.finesine[2048 + (angle) as usize];
-    y2 = g.p_tick.mobj(t1).y + (distance >> FRACBITS) * g.tables.finesine[angle as usize];
+    let x2: fixed_t =
+        g.p_tick.mobj(t1).x + (distance >> FRACBITS) * g.tables.finesine[2048 + (angle) as usize];
+    let y2: fixed_t =
+        g.p_tick.mobj(t1).y + (distance >> FRACBITS) * g.tables.finesine[angle as usize];
     g.p_map.shootz = g.p_tick.mobj(t1).z + (g.p_tick.mobj(t1).height >> 1) + 8 * FRACUNIT;
     g.p_sight.topslope = 100 * FRACUNIT / 160;
     g.p_sight.bottomslope = -100 * FRACUNIT / 160;
@@ -819,13 +804,13 @@ pub fn P_LineAttack(
     slope: fixed_t,
     damage: i32,
 ) {
-    let mut x2: fixed_t = 0;
-    let mut y2: fixed_t = 0;
     angle >>= ANGLETOFINESHIFT;
     g.p_map.shootthing = t1;
     g.p_map.la_damage = damage;
-    x2 = g.p_tick.mobj(t1).x + (distance >> FRACBITS) * g.tables.finesine[2048 + (angle) as usize];
-    y2 = g.p_tick.mobj(t1).y + (distance >> FRACBITS) * g.tables.finesine[angle as usize];
+    let x2: fixed_t =
+        g.p_tick.mobj(t1).x + (distance >> FRACBITS) * g.tables.finesine[2048 + (angle) as usize];
+    let y2: fixed_t =
+        g.p_tick.mobj(t1).y + (distance >> FRACBITS) * g.tables.finesine[angle as usize];
     g.p_map.shootz = g.p_tick.mobj(t1).z + (g.p_tick.mobj(t1).height >> 1) + 8 * FRACUNIT;
     g.p_map.attackrange = distance;
     g.p_map.aimslope = slope;
@@ -840,7 +825,7 @@ pub fn P_LineAttack(
     );
 }
 pub fn PTR_UseTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
-    let mut side: i32 = 0;
+    let mut side: i32;
     if in_0.d.line.get(&g.p_setup).special == 0 {
         P_LineOpening(g, in_0.d.line);
         if g.p_maputl.openrange <= 0 {
@@ -866,23 +851,16 @@ pub fn PTR_UseTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
     false
 }
 pub fn P_UseLines(g: &mut GameState, player: PlayerRef) {
-    let mut angle: i32 = 0;
-    let mut x1: fixed_t = 0;
-    let mut y1: fixed_t = 0;
-    let mut x2: fixed_t = 0;
-    let mut y2: fixed_t = 0;
     g.p_map.usething = player.get(&g.g_game).mo;
-    angle = (g.p_tick.mobj(player.get(&g.g_game).mo).angle >> ANGLETOFINESHIFT) as i32;
-    x1 = g.p_tick.mobj(player.get(&g.g_game).mo).x;
-    y1 = g.p_tick.mobj(player.get(&g.g_game).mo).y;
-    x2 = x1 + (USERANGE >> FRACBITS) * g.tables.finesine[2048 + (angle) as usize];
-    y2 = y1 + (USERANGE >> FRACBITS) * g.tables.finesine[angle as usize];
+    let angle: i32 = (g.p_tick.mobj(player.get(&g.g_game).mo).angle >> ANGLETOFINESHIFT) as i32;
+    let x1: fixed_t = g.p_tick.mobj(player.get(&g.g_game).mo).x;
+    let y1: fixed_t = g.p_tick.mobj(player.get(&g.g_game).mo).y;
+    let x2: fixed_t = x1 + (USERANGE >> FRACBITS) * g.tables.finesine[2048 + (angle) as usize];
+    let y2: fixed_t = y1 + (USERANGE >> FRACBITS) * g.tables.finesine[angle as usize];
     P_PathTraverse(g, x1, y1, x2, y2, PT_ADDLINES, Some(PTR_UseTraverse));
 }
 pub fn PIT_RadiusAttack(g: &mut GameState, thing: MobjRef) -> bool {
-    let mut dx: fixed_t = 0;
-    let mut dy: fixed_t = 0;
-    let mut dist: fixed_t = 0;
+    let mut dist: fixed_t;
     if g.p_tick.mobj(thing).flags & MF_SHOOTABLE as i32 == 0 {
         return true;
     }
@@ -891,8 +869,8 @@ pub fn PIT_RadiusAttack(g: &mut GameState, thing: MobjRef) -> bool {
     {
         return true;
     }
-    dx = (g.p_tick.mobj(thing).x - g.p_tick.mobj(g.p_map.bombspot).x).wrapping_abs();
-    dy = (g.p_tick.mobj(thing).y - g.p_tick.mobj(g.p_map.bombspot).y).wrapping_abs();
+    let dx: fixed_t = (g.p_tick.mobj(thing).x - g.p_tick.mobj(g.p_map.bombspot).x).wrapping_abs();
+    let dy: fixed_t = (g.p_tick.mobj(thing).y - g.p_tick.mobj(g.p_map.bombspot).y).wrapping_abs();
     dist = if dx > dy { dx } else { dy };
     dist = (dist - g.p_tick.mobj(thing).radius) >> FRACBITS;
     if dist < 0 {
@@ -913,18 +891,14 @@ pub fn PIT_RadiusAttack(g: &mut GameState, thing: MobjRef) -> bool {
     true
 }
 pub fn P_RadiusAttack(g: &mut GameState, spot: MobjRef, source: MobjRef, damage: i32) {
-    let mut x: i32 = 0;
-    let mut y: i32 = 0;
-    let mut xl: i32 = 0;
-    let mut xh: i32 = 0;
-    let mut yl: i32 = 0;
-    let mut yh: i32 = 0;
-    let mut dist: fixed_t = 0;
-    dist = (damage + 32 * FRACUNIT) << FRACBITS;
-    yh = (g.p_tick.mobj(spot).y + dist - g.p_setup.bmaporgy) >> MAPBLOCKSHIFT;
-    yl = (g.p_tick.mobj(spot).y - dist - g.p_setup.bmaporgy) >> MAPBLOCKSHIFT;
-    xh = (g.p_tick.mobj(spot).x + dist - g.p_setup.bmaporgx) >> MAPBLOCKSHIFT;
-    xl = (g.p_tick.mobj(spot).x - dist - g.p_setup.bmaporgx) >> MAPBLOCKSHIFT;
+    let mut x: i32;
+    let mut y: i32;
+
+    let dist: fixed_t = (damage + 32 * FRACUNIT) << FRACBITS;
+    let yh: i32 = (g.p_tick.mobj(spot).y + dist - g.p_setup.bmaporgy) >> MAPBLOCKSHIFT;
+    let yl: i32 = (g.p_tick.mobj(spot).y - dist - g.p_setup.bmaporgy) >> MAPBLOCKSHIFT;
+    let xh: i32 = (g.p_tick.mobj(spot).x + dist - g.p_setup.bmaporgx) >> MAPBLOCKSHIFT;
+    let xl: i32 = (g.p_tick.mobj(spot).x - dist - g.p_setup.bmaporgx) >> MAPBLOCKSHIFT;
     g.p_map.bombspot = spot;
     g.p_map.bombsource = source;
     g.p_map.bombdamage = damage;
@@ -939,7 +913,7 @@ pub fn P_RadiusAttack(g: &mut GameState, spot: MobjRef, source: MobjRef, damage:
     }
 }
 pub fn PIT_ChangeSector(g: &mut GameState, thing: MobjRef) -> bool {
-    let mut mo: MobjRef = MobjRef::NONE;
+    let mo: MobjRef;
     if P_ThingHeightClip(g, thing) {
         return true;
     }
@@ -973,8 +947,8 @@ pub fn PIT_ChangeSector(g: &mut GameState, thing: MobjRef) -> bool {
     true
 }
 pub fn P_ChangeSector(g: &mut GameState, sector: SectorRef, crunch: bool) -> bool {
-    let mut x: i32 = 0;
-    let mut y: i32 = 0;
+    let mut x: i32;
+    let mut y: i32;
     g.p_map.nofit = false;
     g.p_map.crushchange = crunch;
     x = sector.get(&g.p_setup).blockbox[BOXLEFT as i32 as usize];
@@ -989,10 +963,8 @@ pub fn P_ChangeSector(g: &mut GameState, sector: SectorRef, crunch: bool) -> boo
     g.p_map.nofit
 }
 fn SpechitOverrun(g: &mut GameState, ld: LineRef) {
-    let mut addr: u32 = 0;
     if g.p_map.baseaddr == 0_u32 {
-        let mut p: i32 = 0;
-        p = M_CheckParmWithArgs(g, "-spechit", 1);
+        let p: i32 = M_CheckParmWithArgs(g, "-spechit", 1);
         if p > 0 {
             {
                 let mut tmp = g.p_map.baseaddr as i32;
@@ -1003,7 +975,7 @@ fn SpechitOverrun(g: &mut GameState, ld: LineRef) {
             g.p_map.baseaddr = DEFAULT_SPECHIT_MAGIC as u32;
         }
     }
-    addr = (g.p_map.baseaddr as i64 + ld.0 * 0x3e_i64) as u32;
+    let addr: u32 = (g.p_map.baseaddr as i64 + ld.0 * 0x3e_i64) as u32;
     match g.p_map.numspechit {
         9..=12 => {
             g.p_map.tmbbox[(g.p_map.numspechit - 9) as usize] = addr as fixed_t;
@@ -1093,5 +1065,11 @@ impl PMapState {
             crushchange: false,
             nofit: false,
         }
+    }
+}
+
+impl Default for PMapState {
+    fn default() -> Self {
+        Self::new()
     }
 }

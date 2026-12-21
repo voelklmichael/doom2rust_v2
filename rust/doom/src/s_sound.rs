@@ -46,8 +46,8 @@ fn S_StopChannel(g: &mut GameState, cnum: i32) {
     }
 }
 pub fn S_Start(g: &mut GameState) {
-    let mut cnum: i32 = 0;
-    let mut mnum: i32 = 0;
+    let mut cnum: i32;
+    let mnum: i32;
     cnum = 0;
     while cnum < g.s_sound.snd_channels {
         if g.s_sound.channels[cnum as usize].sfxinfo.is_some() {
@@ -133,12 +133,11 @@ fn S_AdjustSoundParams(
 ) -> i32 {
     let listener = *g.p_tick.mobj(listener);
     let (sx, sy) = origin_xy(g, source);
-    let mut approx_dist: fixed_t = 0;
-    let mut adx: fixed_t = 0;
-    let mut ady: fixed_t = 0;
-    let mut angle: angle_t = 0;
-    adx = (listener.x - sx).wrapping_abs();
-    ady = (listener.y - sy).wrapping_abs();
+    let mut approx_dist: fixed_t;
+
+    let mut angle: angle_t;
+    let adx: fixed_t = (listener.x - sx).wrapping_abs();
+    let ady: fixed_t = (listener.y - sy).wrapping_abs();
     approx_dist = adx + ady - ((if adx < ady { adx } else { ady }) >> 1);
     if g.g_game.gamemap != 8 && approx_dist > S_CLIPPING_DIST {
         return 0;
@@ -383,5 +382,11 @@ impl SSoundState {
             mus_playing: None,
             snd_channels: 8,
         }
+    }
+}
+
+impl Default for SSoundState {
+    fn default() -> Self {
+        Self::new()
     }
 }

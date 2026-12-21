@@ -174,3 +174,9 @@ impl FWipeState {
         }
     }
 }
+
+impl Default for FWipeState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
