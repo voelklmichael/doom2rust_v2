@@ -9,7 +9,7 @@ use crate::src::i_video::{I_SetPaletteBytes};
 
 use crate::src::p_saveg::{P_SaveGameFile};
 use crate::src::r_main::{R_SetViewSize};
-use crate::src::s_sound::{S_SetMusicVolume, S_SetSfxVolume, S_StartSound};
+use crate::src::s_sound::{S_SetMusicVolume, S_SetSfxVolume, S_StartSoundNoOrigin, S_StartSound};
 use crate::src::v_video::{V_DrawPatchDirect};
 use crate::src::w_wad::{W_LumpVecName};
 use crate::src::game::{GameState};
@@ -513,15 +513,15 @@ pub fn M_SaveGame(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     M_SetupNextMenu(g, MENU_SAVE);
     M_ReadSaveStrings(g);
 }
-pub unsafe fn M_QuickSaveResponse(g: &mut GameState, mut key: ::core::ffi::c_int) {
+pub fn M_QuickSaveResponse(g: &mut GameState, mut key: ::core::ffi::c_int) {
     if key == g.m_controls.key_menu_confirm {
         { let __a0 = g.m_menu.quickSaveSlot; M_DoSave(g, __a0); };
-        S_StartSound(g, NULL, sfx_swtchx as ::core::ffi::c_int);
+       S_StartSoundNoOrigin(g, sfx_swtchx as ::core::ffi::c_int);
     }
 }
-pub unsafe fn M_QuickSave(g: &mut GameState) {
+pub fn M_QuickSave(g: &mut GameState) {
     if g.g_game.usergame == 0 {
-        S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
+       S_StartSoundNoOrigin(g, sfx_oof as ::core::ffi::c_int);
         return;
     }
     if g.g_game.gamestate as ::core::ffi::c_uint != GS_LEVEL as ::core::ffi::c_int as ::core::ffi::c_uint {
@@ -538,10 +538,10 @@ pub unsafe fn M_QuickSave(g: &mut GameState) {
     let tempstring = &tempstring[..tempstring.len().min(79)];
     { M_StartMessage(g, tempstring, Some(M_QuickSaveResponse), true_0 as boolean); };
 }
-pub unsafe fn M_QuickLoadResponse(g: &mut GameState, mut key: ::core::ffi::c_int) {
+pub fn M_QuickLoadResponse(g: &mut GameState, mut key: ::core::ffi::c_int) {
     if key == g.m_controls.key_menu_confirm {
         { let __a0 = g.m_menu.quickSaveSlot; M_LoadSelect(g, __a0); };
-        S_StartSound(g, NULL, sfx_swtchx as ::core::ffi::c_int);
+       S_StartSoundNoOrigin(g, sfx_swtchx as ::core::ffi::c_int);
     }
 }
 pub fn M_QuickLoad(g: &mut GameState) {
@@ -725,10 +725,10 @@ pub fn M_EndGameResponse(g: &mut GameState, mut key: ::core::ffi::c_int) {
     M_ClearMenus(g);
     D_StartTitle(g);
 }
-pub unsafe fn M_EndGame(g: &mut GameState, mut choice: ::core::ffi::c_int) {
+pub fn M_EndGame(g: &mut GameState, mut choice: ::core::ffi::c_int) {
     choice = 0 as ::core::ffi::c_int;
     if g.g_game.usergame == 0 {
-        S_StartSound(g, NULL, sfx_oof as ::core::ffi::c_int);
+       S_StartSoundNoOrigin(g, sfx_oof as ::core::ffi::c_int);
         return;
     }
     if g.g_game.netgame != 0 {
@@ -766,9 +766,9 @@ pub unsafe fn M_QuitResponse(g: &mut GameState, mut key: ::core::ffi::c_int) {
             == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         {
             { let __a1 = g.m_menu.quitsounds2
-                    [(g.d_loop.gametic >> 2 as ::core::ffi::c_int & 7 as ::core::ffi::c_int) as usize]; S_StartSound(g, NULL, __a1); };
+                    [(g.d_loop.gametic >> 2 as ::core::ffi::c_int & 7 as ::core::ffi::c_int) as usize];S_StartSoundNoOrigin(g, __a1); };
         } else {
-            { let __a1 = g.m_menu.quitsounds[(g.d_loop.gametic >> 2 as ::core::ffi::c_int & 7 as ::core::ffi::c_int) as usize]; S_StartSound(g, NULL, __a1); };
+            { let __a1 = g.m_menu.quitsounds[(g.d_loop.gametic >> 2 as ::core::ffi::c_int & 7 as ::core::ffi::c_int) as usize];S_StartSoundNoOrigin(g, __a1); };
         }
         I_WaitVBL(105 as ::core::ffi::c_int);
     }
@@ -945,7 +945,7 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
         {
             { let __a0 = g.m_controls.key_menu_confirm; M_QuitResponse(g, __a0); };
         } else {
-            S_StartSound(g, NULL, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
             M_QuitDOOM(g, 0 as ::core::ffi::c_int);
         }
         return true_0 as boolean;
@@ -1085,7 +1085,7 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             g.m_menu.messageRoutine.expect("non-null function pointer")(g, key);
         }
         g.m_menu.menuactive = false_0 as boolean;
-        S_StartSound(g, NULL, sfx_swtchx as ::core::ffi::c_int);
+       S_StartSoundNoOrigin(g, sfx_swtchx as ::core::ffi::c_int);
         return true_0 as boolean;
     }
     if g.d_main.devparm != 0 && key == g.m_controls.key_menu_help
@@ -1100,14 +1100,14 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 return false_0 as boolean;
             }
             M_SizeDisplay(g, 0 as ::core::ffi::c_int);
-            S_StartSound(g, NULL, sfx_stnmov as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_stnmov as ::core::ffi::c_int);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_incscreen {
             if g.am_map.automapactive != 0 || g.hu_stuff.chat_on != 0 {
                 return false_0 as boolean;
             }
             M_SizeDisplay(g, 1 as ::core::ffi::c_int);
-            S_StartSound(g, NULL, sfx_stnmov as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_stnmov as ::core::ffi::c_int);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_help {
             M_StartControlPanel(g);
@@ -1119,46 +1119,46 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 g.m_menu.currentMenu = MENU_READ1;
             }
             g.m_menu.itemOn = 0 as ::core::ffi::c_short;
-            S_StartSound(g, NULL, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_save {
             M_StartControlPanel(g);
-            S_StartSound(g, NULL, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
             M_SaveGame(g, 0 as ::core::ffi::c_int);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_load {
             M_StartControlPanel(g);
-            S_StartSound(g, NULL, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
             M_LoadGame(g, 0 as ::core::ffi::c_int);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_volume {
             M_StartControlPanel(g);
             g.m_menu.currentMenu = MENU_SOUND;
             g.m_menu.itemOn = sfx_vol as ::core::ffi::c_int as ::core::ffi::c_short;
-            S_StartSound(g, NULL, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_detail {
             M_ChangeDetail(g, 0 as ::core::ffi::c_int);
-            S_StartSound(g, NULL, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_qsave {
-            S_StartSound(g, NULL, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
             M_QuickSave(g);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_endgame {
-            S_StartSound(g, NULL, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
             M_EndGame(g, 0 as ::core::ffi::c_int);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_messages {
             M_ChangeMessages(g, 0 as ::core::ffi::c_int);
-            S_StartSound(g, NULL, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_qload {
-            S_StartSound(g, NULL, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
             M_QuickLoad(g);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_quit {
-            S_StartSound(g, NULL, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
             M_QuitDOOM(g, 0 as ::core::ffi::c_int);
             return true_0 as boolean;
         } else if key == g.m_controls.key_menu_gamma {
@@ -1174,7 +1174,7 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
     if g.m_menu.menuactive == 0 {
         if key == g.m_controls.key_menu_activate {
             M_StartControlPanel(g);
-            S_StartSound(g, NULL, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
             return true_0 as boolean;
         }
         return false_0 as boolean;
@@ -1188,7 +1188,7 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             } else {
                 g.m_menu.itemOn += 1;
             }
-            S_StartSound(g, NULL, sfx_pstop as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_pstop as ::core::ffi::c_int);
             if !(g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as ::core::ffi::c_int
                 == -(1 as ::core::ffi::c_int))
             {
@@ -1204,7 +1204,7 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             } else {
                 g.m_menu.itemOn -= 1;
             }
-            S_StartSound(g, NULL, sfx_pstop as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_pstop as ::core::ffi::c_int);
             if !(g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as ::core::ffi::c_int
                 == -(1 as ::core::ffi::c_int))
             {
@@ -1219,7 +1219,7 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             && g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as ::core::ffi::c_int
                 == 2 as ::core::ffi::c_int
         {
-            S_StartSound(g, NULL, sfx_stnmov as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_stnmov as ::core::ffi::c_int);
             g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
                 .routine
                 .expect("non-null function pointer")(g, 0 as ::core::ffi::c_int);
@@ -1232,7 +1232,7 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
             && g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as ::core::ffi::c_int
                 == 2 as ::core::ffi::c_int
         {
-            S_StartSound(g, NULL, sfx_stnmov as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_stnmov as ::core::ffi::c_int);
             g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
                 .routine
                 .expect("non-null function pointer")(g, 1 as ::core::ffi::c_int);
@@ -1251,28 +1251,28 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
                 g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
                     .routine
                     .expect("non-null function pointer")(g, 1 as ::core::ffi::c_int);
-                S_StartSound(g, NULL, sfx_stnmov as ::core::ffi::c_int);
+               S_StartSoundNoOrigin(g, sfx_stnmov as ::core::ffi::c_int);
             } else {
                 g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
                     .routine
                     .expect("non-null function pointer")(g, 
                     g.m_menu.itemOn as ::core::ffi::c_int
                 );
-                S_StartSound(g, NULL, sfx_pistol as ::core::ffi::c_int);
+               S_StartSoundNoOrigin(g, sfx_pistol as ::core::ffi::c_int);
             }
         }
         return true_0 as boolean;
     } else if key == g.m_controls.key_menu_activate {
         g.m_menu.menus[g.m_menu.currentMenu].lastOn = g.m_menu.itemOn;
         M_ClearMenus(g);
-        S_StartSound(g, NULL, sfx_swtchx as ::core::ffi::c_int);
+       S_StartSoundNoOrigin(g, sfx_swtchx as ::core::ffi::c_int);
         return true_0 as boolean;
     } else if key == g.m_controls.key_menu_back {
         g.m_menu.menus[g.m_menu.currentMenu].lastOn = g.m_menu.itemOn;
         if !g.m_menu.menus[g.m_menu.currentMenu].prevMenu.is_none() {
             g.m_menu.currentMenu = g.m_menu.menus[g.m_menu.currentMenu].prevMenu.unwrap();
             g.m_menu.itemOn = g.m_menu.menus[g.m_menu.currentMenu].lastOn;
-            S_StartSound(g, NULL, sfx_swtchn as ::core::ffi::c_int);
+           S_StartSoundNoOrigin(g, sfx_swtchn as ::core::ffi::c_int);
         }
         return true_0 as boolean;
     } else if ch != 0 as ::core::ffi::c_int || IsNullKey(key) != 0 {
@@ -1280,7 +1280,7 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
         while i < g.m_menu.menus[g.m_menu.currentMenu].numitems as ::core::ffi::c_int {
             if g.m_menu.menus[g.m_menu.currentMenu].items[i as usize].alphaKey as ::core::ffi::c_int == ch {
                 g.m_menu.itemOn = i as ::core::ffi::c_short;
-                S_StartSound(g, NULL, sfx_pstop as ::core::ffi::c_int);
+               S_StartSoundNoOrigin(g, sfx_pstop as ::core::ffi::c_int);
                 return true_0 as boolean;
             }
             i += 1;
@@ -1289,7 +1289,7 @@ pub unsafe fn M_Responder(g: &mut GameState, ev: &event_t) -> boolean {
         while i <= g.m_menu.itemOn as ::core::ffi::c_int {
             if g.m_menu.menus[g.m_menu.currentMenu].items[i as usize].alphaKey as ::core::ffi::c_int == ch {
                 g.m_menu.itemOn = i as ::core::ffi::c_short;
-                S_StartSound(g, NULL, sfx_pstop as ::core::ffi::c_int);
+               S_StartSoundNoOrigin(g, sfx_pstop as ::core::ffi::c_int);
                 return true_0 as boolean;
             }
             i += 1;

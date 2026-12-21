@@ -5,7 +5,7 @@ use crate::src::game::{GameState};
 // `s_sound.rs` stay unchanged until a real backend exists.
 pub fn I_InitSound(_g: &mut GameState, _use_sfx_prefix: boolean) {}
 pub fn I_ShutdownSound(_g: &mut GameState) {}
-pub fn I_GetSfxLumpNum(_g: &mut GameState, _sfxinfo: *mut sfxinfo_t) -> ::core::ffi::c_int {
+pub fn I_GetSfxLumpNum(_g: &mut GameState, _sfxinfo: usize) -> ::core::ffi::c_int {
     0 as ::core::ffi::c_int
 }
 pub fn I_UpdateSound(_g: &mut GameState) {}
@@ -18,7 +18,7 @@ pub fn I_UpdateSoundParams(
 }
 pub fn I_StartSound(
     _g: &mut GameState,
-    _sfxinfo: *mut sfxinfo_t,
+    _sfxinfo: usize,
     _channel: ::core::ffi::c_int,
     _vol: ::core::ffi::c_int,
     _sep: ::core::ffi::c_int,
@@ -29,21 +29,17 @@ pub fn I_StopSound(_g: &mut GameState, _channel: ::core::ffi::c_int) {}
 pub fn I_SoundIsPlaying(_g: &mut GameState, _channel: ::core::ffi::c_int) -> boolean {
     false_0 as boolean
 }
-pub fn I_PrecacheSounds(_g: &mut GameState, _sounds: *mut sfxinfo_t, _num_sounds: ::core::ffi::c_int) {}
+pub fn I_PrecacheSounds(_g: &mut GameState, _num_sounds: ::core::ffi::c_int) {}
 pub fn I_InitMusic(_g: &mut GameState) {}
 pub fn I_ShutdownMusic() {}
 pub fn I_SetMusicVolume(_g: &mut GameState, _volume: ::core::ffi::c_int) {}
 pub fn I_PauseSong(_g: &mut GameState) {}
 pub fn I_ResumeSong(_g: &mut GameState) {}
-pub fn I_RegisterSong(
-    _g: &mut GameState,
-    _data: *mut ::core::ffi::c_void,
-    _len: ::core::ffi::c_int,
-) -> *mut ::core::ffi::c_void {
-    NULL
+pub fn I_RegisterSong(_g: &mut GameState, _data: &[u8]) -> usize {
+    0
 }
-pub fn I_UnRegisterSong(_g: &mut GameState, _handle: *mut ::core::ffi::c_void) {}
-pub fn I_PlaySong(_g: &mut GameState, _handle: *mut ::core::ffi::c_void, _looping: boolean) {}
+pub fn I_UnRegisterSong(_g: &mut GameState, _handle: usize) {}
+pub fn I_PlaySong(_g: &mut GameState, _handle: usize, _looping: boolean) {}
 pub fn I_StopSong(_g: &mut GameState) {}
 pub fn I_MusicIsPlaying(_g: &mut GameState) -> boolean {
     false_0 as boolean

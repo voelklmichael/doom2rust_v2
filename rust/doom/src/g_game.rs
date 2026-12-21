@@ -22,7 +22,7 @@ use crate::src::s_sound::{S_PauseSound, S_ResumeSound, S_StartSound};
 use crate::src::st_stuff::{ST_Responder, ST_Ticker};
 use crate::src::statdump::{StatCopy};
 use crate::src::v_video::{V_ScreenShot};
-use crate::src::w_wad::{W_CacheLumpName, W_CheckNumForName, W_ReleaseLumpName};
+use crate::src::w_wad::{W_LumpVecName, W_CheckNumForName, W_ReleaseLumpName};
 use crate::src::wi_stuff::{WI_End, WI_Start, WI_Ticker};
 use crate::src::z_zone::{Z_CheckHeap, Z_Free, Z_Malloc};
 use crate::src::game::GameState;
@@ -881,7 +881,7 @@ pub fn G_ExitLevel(g: &mut GameState) {
     g.g_game.secretexit = false_0 as boolean;
     g.g_game.gameaction = ga_completed;
 }
-pub unsafe fn G_SecretExitLevel(g: &mut GameState) {
+pub fn G_SecretExitLevel(g: &mut GameState) {
     if g.doomstat.gamemode as ::core::ffi::c_uint == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
         && W_CheckNumForName(g, "map31") < 0 as ::core::ffi::c_int
     {
@@ -1276,85 +1276,58 @@ pub unsafe fn G_InitNew(g: &mut GameState,
     G_DoLoadLevel(g);
 }
 pub unsafe fn G_ReadDemoTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t) {
-    if *g.g_game.demo_p as ::core::ffi::c_int == DEMOMARKER {
+    if g.g_game.demobuffer[g.g_game.demo_p] as ::core::ffi::c_int == DEMOMARKER {
         G_CheckDemoStatus(g);
         return;
     }
-    let fresh18 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    (*cmd).forwardmove = *fresh18 as ::core::ffi::c_schar;
-    let fresh19 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    (*cmd).sidemove = *fresh19 as ::core::ffi::c_schar;
+    let fresh18 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    (*cmd).forwardmove = g.g_game.demobuffer[fresh18] as ::core::ffi::c_schar;
+    let fresh19 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    (*cmd).sidemove = g.g_game.demobuffer[fresh19] as ::core::ffi::c_schar;
     if g.g_game.longtics != 0 {
-        let fresh20 = g.g_game.demo_p;
-        g.g_game.demo_p = g.g_game.demo_p.offset(1);
-        (*cmd).angleturn = *fresh20 as ::core::ffi::c_short;
-        let fresh21 = g.g_game.demo_p;
-        g.g_game.demo_p = g.g_game.demo_p.offset(1);
+        let fresh20 = g.g_game.demo_p; g.g_game.demo_p += 1;
+        (*cmd).angleturn = g.g_game.demobuffer[fresh20] as ::core::ffi::c_short;
+        let fresh21 = g.g_game.demo_p; g.g_game.demo_p += 1;
         (*cmd).angleturn = ((*cmd).angleturn as ::core::ffi::c_int
-            | (*fresh21 as ::core::ffi::c_int) << 8 as ::core::ffi::c_int)
+            | (g.g_game.demobuffer[fresh21] as ::core::ffi::c_int) << 8 as ::core::ffi::c_int)
             as ::core::ffi::c_short;
     } else {
-        let fresh22 = g.g_game.demo_p;
-        g.g_game.demo_p = g.g_game.demo_p.offset(1);
-        (*cmd).angleturn = ((*fresh22 as ::core::ffi::c_uchar as ::core::ffi::c_int)
+        let fresh22 = g.g_game.demo_p; g.g_game.demo_p += 1;
+        (*cmd).angleturn = ((g.g_game.demobuffer[fresh22] as ::core::ffi::c_uchar as ::core::ffi::c_int)
             << 8 as ::core::ffi::c_int) as ::core::ffi::c_short;
     }
-    let fresh23 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    (*cmd).buttons = *fresh23 as ::core::ffi::c_uchar as byte;
+    let fresh23 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    (*cmd).buttons = g.g_game.demobuffer[fresh23] as ::core::ffi::c_uchar as byte;
 }
-unsafe fn IncreaseDemoBuffer(g: &mut GameState) {
-    let mut current_length: ::core::ffi::c_int = 0;
-    let mut new_demobuffer: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut new_demop: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut new_length: ::core::ffi::c_int = 0;
-    current_length = g.g_game.demoend.offset_from(g.g_game.demobuffer) as ::core::ffi::c_long as ::core::ffi::c_int;
-    new_length = current_length * 2 as ::core::ffi::c_int;
-    new_demobuffer = Z_Malloc(g, 
-        new_length,
-        PU_STATIC as ::core::ffi::c_int,
-        ::core::ptr::null_mut::<::core::ffi::c_void>(),
-    ) as *mut byte;
-    new_demop =
-        new_demobuffer.offset(g.g_game.demo_p.offset_from(g.g_game.demobuffer) as ::core::ffi::c_long as isize);
-    ::core::ptr::copy_nonoverlapping((g.g_game.demobuffer as *const ::core::ffi::c_void) as *const u8, (new_demobuffer as *mut ::core::ffi::c_void) as *mut u8, (current_length as size_t) as usize);
-    { let __a0 = g.g_game.demobuffer as *mut ::core::ffi::c_void; Z_Free(g, __a0); };
-    g.g_game.demobuffer = new_demobuffer;
-    g.g_game.demo_p = new_demop;
-    g.g_game.demoend = g.g_game.demobuffer.offset(new_length as isize);
+fn IncreaseDemoBuffer(g: &mut GameState) {
+    let new_length = g.g_game.demoend * 2;
+    g.g_game.demobuffer.resize(new_length, 0);
+    g.g_game.demoend = new_length;
 }
 pub unsafe fn G_WriteDemoTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t) {
-    let mut demo_start: *mut byte = ::core::ptr::null_mut::<byte>();
+    let demo_start: usize;
     if g.g_game.gamekeydown[g.m_controls.key_demo_quit as usize] != 0 {
         G_CheckDemoStatus(g);
     }
     demo_start = g.g_game.demo_p;
-    let fresh12 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    *fresh12 = (*cmd).forwardmove as byte;
-    let fresh13 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    *fresh13 = (*cmd).sidemove as byte;
+    let fresh12 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    g.g_game.demobuffer[fresh12] = (*cmd).forwardmove as byte;
+    let fresh13 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    g.g_game.demobuffer[fresh13] = (*cmd).sidemove as byte;
     if g.g_game.longtics != 0 {
-        let fresh14 = g.g_game.demo_p;
-        g.g_game.demo_p = g.g_game.demo_p.offset(1);
-        *fresh14 = ((*cmd).angleturn as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte;
-        let fresh15 = g.g_game.demo_p;
-        g.g_game.demo_p = g.g_game.demo_p.offset(1);
-        *fresh15 = ((*cmd).angleturn as ::core::ffi::c_int >> 8 as ::core::ffi::c_int
+        let fresh14 = g.g_game.demo_p; g.g_game.demo_p += 1;
+        g.g_game.demobuffer[fresh14] = ((*cmd).angleturn as ::core::ffi::c_int & 0xff as ::core::ffi::c_int) as byte;
+        let fresh15 = g.g_game.demo_p; g.g_game.demo_p += 1;
+        g.g_game.demobuffer[fresh15] = ((*cmd).angleturn as ::core::ffi::c_int >> 8 as ::core::ffi::c_int
             & 0xff as ::core::ffi::c_int) as byte;
     } else {
-        let fresh16 = g.g_game.demo_p;
-        g.g_game.demo_p = g.g_game.demo_p.offset(1);
-        *fresh16 = ((*cmd).angleturn as ::core::ffi::c_int >> 8 as ::core::ffi::c_int) as byte;
+        let fresh16 = g.g_game.demo_p; g.g_game.demo_p += 1;
+        g.g_game.demobuffer[fresh16] = ((*cmd).angleturn as ::core::ffi::c_int >> 8 as ::core::ffi::c_int) as byte;
     }
-    let fresh17 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    *fresh17 = (*cmd).buttons;
+    let fresh17 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    g.g_game.demobuffer[fresh17] = (*cmd).buttons;
     g.g_game.demo_p = demo_start;
-    if g.g_game.demo_p > g.g_game.demoend.offset(-(16 as ::core::ffi::c_int as isize)) {
+    if g.g_game.demo_p + 16 > g.g_game.demoend {
         if g.g_game.vanilla_demo_limit != 0 {
             G_CheckDemoStatus(g);
             return;
@@ -1364,7 +1337,7 @@ pub unsafe fn G_WriteDemoTiccmd(g: &mut GameState, mut cmd: *mut ticcmd_t) {
     }
     G_ReadDemoTiccmd(g, cmd);
 }
-pub unsafe fn G_RecordDemo(g: &mut GameState, name: &str) {
+pub fn G_RecordDemo(g: &mut GameState, name: &str) {
     let mut i: ::core::ffi::c_int = 0;
     let mut maxsize: ::core::ffi::c_int = 0;
     g.g_game.usergame = false_0 as boolean;
@@ -1375,8 +1348,8 @@ pub unsafe fn G_RecordDemo(g: &mut GameState, name: &str) {
         maxsize = crate::src::cstr::atoi_str(&g.m_argv.args[(i + 1 as ::core::ffi::c_int) as usize])
             * 1024 as ::core::ffi::c_int;
     }
-    g.g_game.demobuffer = Z_Malloc(g, maxsize, PU_STATIC as ::core::ffi::c_int, NULL_0) as *mut byte;
-    g.g_game.demoend = g.g_game.demobuffer.offset(maxsize as isize);
+    g.g_game.demobuffer = vec![0u8; maxsize as usize];
+    g.g_game.demoend = maxsize as usize;
     g.g_game.demorecording = true_0 as boolean;
 }
 pub fn G_VanillaVersionCode(g: &mut GameState) -> ::core::ffi::c_int {
@@ -1391,49 +1364,38 @@ pub fn G_VanillaVersionCode(g: &mut GameState) -> ::core::ffi::c_int {
     }
     return 106 as ::core::ffi::c_int;
 }
-pub unsafe fn G_BeginRecording(g: &mut GameState) {
+pub fn G_BeginRecording(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     g.g_game.longtics = (M_CheckParm(g, "-longtics") != 0 as ::core::ffi::c_int) as ::core::ffi::c_int as boolean;
     g.g_game.lowres_turn = (g.g_game.longtics == 0) as ::core::ffi::c_int as boolean;
-    g.g_game.demo_p = g.g_game.demobuffer;
+    g.g_game.demo_p = 0;
     if g.g_game.longtics != 0 {
-        let fresh0 = g.g_game.demo_p;
-        g.g_game.demo_p = g.g_game.demo_p.offset(1);
-        *fresh0 = DOOM_191_VERSION as byte;
+        let fresh0 = g.g_game.demo_p; g.g_game.demo_p += 1;
+        g.g_game.demobuffer[fresh0] = DOOM_191_VERSION as byte;
     } else {
-        let fresh1 = g.g_game.demo_p;
-        g.g_game.demo_p = g.g_game.demo_p.offset(1);
-        *fresh1 = G_VanillaVersionCode(g) as byte;
+        let fresh1 = g.g_game.demo_p; g.g_game.demo_p += 1;
+        g.g_game.demobuffer[fresh1] = G_VanillaVersionCode(g) as byte;
     }
-    let fresh2 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    *fresh2 = g.g_game.gameskill as byte;
-    let fresh3 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    *fresh3 = g.g_game.gameepisode as byte;
-    let fresh4 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    *fresh4 = g.g_game.gamemap as byte;
-    let fresh5 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    *fresh5 = g.g_game.deathmatch as byte;
-    let fresh6 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    *fresh6 = g.d_main.respawnparm as byte;
-    let fresh7 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    *fresh7 = g.d_main.fastparm as byte;
-    let fresh8 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    *fresh8 = g.d_main.nomonsters as byte;
-    let fresh9 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    *fresh9 = g.g_game.consoleplayer as byte;
+    let fresh2 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    g.g_game.demobuffer[fresh2] = g.g_game.gameskill as byte;
+    let fresh3 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    g.g_game.demobuffer[fresh3] = g.g_game.gameepisode as byte;
+    let fresh4 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    g.g_game.demobuffer[fresh4] = g.g_game.gamemap as byte;
+    let fresh5 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    g.g_game.demobuffer[fresh5] = g.g_game.deathmatch as byte;
+    let fresh6 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    g.g_game.demobuffer[fresh6] = g.d_main.respawnparm as byte;
+    let fresh7 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    g.g_game.demobuffer[fresh7] = g.d_main.fastparm as byte;
+    let fresh8 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    g.g_game.demobuffer[fresh8] = g.d_main.nomonsters as byte;
+    let fresh9 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    g.g_game.demobuffer[fresh9] = g.g_game.consoleplayer as byte;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        let fresh10 = g.g_game.demo_p;
-        g.g_game.demo_p = g.g_game.demo_p.offset(1);
-        *fresh10 = g.g_game.playeringame[i as usize] as byte;
+        let fresh10 = g.g_game.demo_p; g.g_game.demo_p += 1;
+        g.g_game.demobuffer[fresh10] = g.g_game.playeringame[i as usize] as byte;
         i += 1;
     }
 }
@@ -1465,11 +1427,14 @@ pub unsafe fn G_DoPlayDemo(g: &mut GameState) {
     let mut map: ::core::ffi::c_int = 0;
     let mut demoversion: ::core::ffi::c_int = 0;
     g.g_game.gameaction = ga_nothing;
-    g.g_game.demo_p = { let __a0 = &g.g_game.defdemoname.clone(); W_CacheLumpName(g, __a0, PU_STATIC as ::core::ffi::c_int) as *mut byte };
-    g.g_game.demobuffer = g.g_game.demo_p;
-    let fresh24 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    demoversion = *fresh24 as ::core::ffi::c_int;
+    let defdemo = g.g_game.defdemoname.clone();
+    let mut lump = W_LumpVecName(g, &defdemo);
+    // a demo without end marker would read past the lump in vanilla; stop at an appended marker instead
+    lump.push(DEMOMARKER as byte);
+    g.g_game.demobuffer = lump;
+    g.g_game.demo_p = 0;
+    let fresh24 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    demoversion = g.g_game.demobuffer[fresh24] as ::core::ffi::c_int;
     if demoversion == G_VanillaVersionCode(g) {
         g.g_game.longtics = false_0 as boolean;
     } else if demoversion == DOOM_191_VERSION {
@@ -1482,35 +1447,26 @@ pub unsafe fn G_DoPlayDemo(g: &mut GameState) {
             DemoVersionDescription(demoversion)
         );
     }
-    let fresh25 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    skill = *fresh25 as skill_t;
-    let fresh26 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    episode = *fresh26 as ::core::ffi::c_int;
-    let fresh27 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    map = *fresh27 as ::core::ffi::c_int;
-    let fresh28 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    g.g_game.deathmatch = *fresh28 as ::core::ffi::c_int;
-    let fresh29 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    g.d_main.respawnparm = *fresh29 as boolean;
-    let fresh30 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    g.d_main.fastparm = *fresh30 as boolean;
-    let fresh31 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    g.d_main.nomonsters = *fresh31 as boolean;
-    let fresh32 = g.g_game.demo_p;
-    g.g_game.demo_p = g.g_game.demo_p.offset(1);
-    g.g_game.consoleplayer = *fresh32 as ::core::ffi::c_int;
+    let fresh25 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    skill = g.g_game.demobuffer[fresh25] as skill_t;
+    let fresh26 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    episode = g.g_game.demobuffer[fresh26] as ::core::ffi::c_int;
+    let fresh27 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    map = g.g_game.demobuffer[fresh27] as ::core::ffi::c_int;
+    let fresh28 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    g.g_game.deathmatch = g.g_game.demobuffer[fresh28] as ::core::ffi::c_int;
+    let fresh29 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    g.d_main.respawnparm = g.g_game.demobuffer[fresh29] as boolean;
+    let fresh30 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    g.d_main.fastparm = g.g_game.demobuffer[fresh30] as boolean;
+    let fresh31 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    g.d_main.nomonsters = g.g_game.demobuffer[fresh31] as boolean;
+    let fresh32 = g.g_game.demo_p; g.g_game.demo_p += 1;
+    g.g_game.consoleplayer = g.g_game.demobuffer[fresh32] as ::core::ffi::c_int;
     i = 0 as ::core::ffi::c_int;
     while i < MAXPLAYERS {
-        let fresh33 = g.g_game.demo_p;
-        g.g_game.demo_p = g.g_game.demo_p.offset(1);
-        g.g_game.playeringame[i as usize] = *fresh33 as boolean;
+        let fresh33 = g.g_game.demo_p; g.g_game.demo_p += 1;
+        g.g_game.playeringame[i as usize] = g.g_game.demobuffer[fresh33] as boolean;
         i += 1;
     }
     if g.g_game.playeringame[1 as ::core::ffi::c_int as usize] != 0
@@ -1570,11 +1526,10 @@ pub unsafe fn G_CheckDemoStatus(g: &mut GameState) -> boolean {
         return true_0 as boolean;
     }
     if g.g_game.demorecording != 0 {
-        let fresh11 = g.g_game.demo_p;
-        g.g_game.demo_p = g.g_game.demo_p.offset(1);
-        *fresh11 = DEMOMARKER as byte;
-        M_WriteFile(&g.g_game.demoname, g.g_game.demobuffer as *mut ::core::ffi::c_void, g.g_game.demo_p.offset_from(g.g_game.demobuffer) as ::core::ffi::c_long as ::core::ffi::c_int);
-        { let __a0 = g.g_game.demobuffer as *mut ::core::ffi::c_void; Z_Free(g, __a0); };
+        let fresh11 = g.g_game.demo_p; g.g_game.demo_p += 1;
+        g.g_game.demobuffer[fresh11] = DEMOMARKER as byte;
+        M_WriteFile(&g.g_game.demoname, &g.g_game.demobuffer[..g.g_game.demo_p]);
+        g.g_game.demobuffer = Vec::new();
         g.g_game.demorecording = false_0 as boolean;
         { let __a0 = &::std::format!("Demo {} recorded", g.g_game.demoname); I_Error(g, __a0); };
     }
@@ -1612,9 +1567,9 @@ pub struct GGameState {
     pub longtics: boolean,
     pub demoplayback: boolean,
     pub netdemo: boolean,
-    pub demobuffer: *mut byte,
-    pub demo_p: *mut byte,
-    pub demoend: *mut byte,
+    pub demobuffer: Vec<u8>,
+    pub demo_p: usize,
+    pub demoend: usize,
     pub singledemo: boolean,
     pub precache: boolean,
     pub testcontrols: boolean,
@@ -1693,9 +1648,9 @@ impl GGameState {
             longtics: 0,
             demoplayback: 0,
             netdemo: 0,
-            demobuffer: ::core::ptr::null::<byte>() as *mut byte,
-            demo_p: ::core::ptr::null::<byte>() as *mut byte,
-            demoend: ::core::ptr::null::<byte>() as *mut byte,
+            demobuffer: Vec::new(),
+            demo_p: 0,
+            demoend: 0,
             singledemo: 0,
             precache: true_0 as boolean,
             testcontrols: false_0 as boolean,

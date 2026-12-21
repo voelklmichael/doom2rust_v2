@@ -3,7 +3,7 @@ use crate::types::*;
 use crate::src::w_wad::{PatchH, W_Patch, W_PatchNum, patch_width, patch_height, patch_leftoffset, patch_topoffset};
 use crate::src::hu_lib::{hu_itext_t, hu_stext_t, hu_textline_t, HUlib_addCharToTextLine, HUlib_addMessageToSText, HUlib_drawIText, HUlib_drawSText, HUlib_drawTextLine, HUlib_eraseIText, HUlib_eraseSText, HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText, HUlib_resetIText};
 
-use crate::src::s_sound::{S_StartSound};
+use crate::src::s_sound::{S_StartSound, S_StartSoundNoOrigin};
 use crate::src::w_wad::{W_CacheLumpName};
 use crate::src::game::{GameState};
 pub const KEY_ENTER: ::core::ffi::c_int = 13 as ::core::ffi::c_int;
@@ -108,7 +108,7 @@ pub fn HU_Erase(g: &mut GameState) {
     HUlib_eraseTextLine(g, &mut w);
     g.hu_stuff.w_title = w;
 }
-pub unsafe fn HU_Ticker(g: &mut GameState) {
+pub fn HU_Ticker(g: &mut GameState) {
     let mut i: ::core::ffi::c_int = 0;
     let mut rc: ::core::ffi::c_int = 0;
     let mut c: ::core::ffi::c_char = 0;
@@ -167,14 +167,10 @@ pub unsafe fn HU_Ticker(g: &mut GameState) {
                                 if g.doomstat.gamemode as ::core::ffi::c_uint
                                     == commercial as ::core::ffi::c_int as ::core::ffi::c_uint
                                 {
-                                    S_StartSound(g, 
-                                        ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                                        sfx_radio as ::core::ffi::c_int,
+                                    S_StartSoundNoOrigin(g, sfx_radio as ::core::ffi::c_int,
                                     );
                                 } else {
-                                    S_StartSound(g, 
-                                        ::core::ptr::null_mut::<::core::ffi::c_void>(),
-                                        sfx_tink as ::core::ffi::c_int,
+                                    S_StartSoundNoOrigin(g, sfx_tink as ::core::ffi::c_int,
                                     );
                                 }
                             }

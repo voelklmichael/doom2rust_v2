@@ -5,13 +5,8 @@ pub fn M_FileExists(filename: &str) -> boolean {
     let p = ::std::path::Path::new(filename);
     (::std::fs::File::open(p).is_ok() || p.is_dir()) as ::core::ffi::c_int as boolean
 }
-pub unsafe fn M_WriteFile(
-    name: &str,
-    source: *mut ::core::ffi::c_void,
-    length: ::core::ffi::c_int,
-) -> boolean {
-    let data = ::core::slice::from_raw_parts(source as *const u8, length as usize);
-    ::std::fs::write(name, data).is_ok() as ::core::ffi::c_int as boolean
+pub fn M_WriteFile(name: &str, source: &[u8]) -> boolean {
+    ::std::fs::write(name, source).is_ok() as ::core::ffi::c_int as boolean
 }
 pub fn M_TempFile(s: &str) -> String {
     ::std::format!("/tmp/{}", s)

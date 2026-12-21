@@ -263,7 +263,7 @@ pub fn D_PageDrawer(g: &mut GameState) {
 pub fn D_AdvanceDemo(g: &mut GameState) {
     g.d_main.advancedemo = true_0 as boolean;
 }
-pub unsafe fn D_DoAdvanceDemo(g: &mut GameState) {
+pub fn D_DoAdvanceDemo(g: &mut GameState) {
     g.g_game.players[g.g_game.consoleplayer as usize].playerstate = PST_LIVE;
     g.d_main.advancedemo = false_0 as boolean;
     g.g_game.usergame = false_0 as boolean;
