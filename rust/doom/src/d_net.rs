@@ -8,11 +8,9 @@ use crate::src::m_menu::{M_Ticker};
 use crate::src::w_checksum::{W_Checksum};
 use crate::src::w_wad::{W_CheckNumForName};
 use crate::src::game::{GameState};
-unsafe fn PlayerQuitGame(g: &mut GameState, mut player: *mut player_t) {
-    let player_num: ::core::ffi::c_uint =
-        player.offset_from(&raw mut g.g_game.players as *mut player_t) as ::core::ffi::c_long as ::core::ffi::c_uint;
-    let exitmsg = ::std::format!("Player {} left the game", ((b'1' as ::core::ffi::c_uint).wrapping_add(player_num) as u8) as char);
-    g.g_game.playeringame[player_num as usize] = false_0 as boolean;
+unsafe fn PlayerQuitGame(g: &mut GameState, player_num: usize) {
+    let exitmsg = ::std::format!("Player {} left the game", ((b'1' as ::core::ffi::c_uint).wrapping_add(player_num as ::core::ffi::c_uint) as u8) as char);
+    g.g_game.playeringame[player_num] = false_0 as boolean;
     g.g_game.players[g.g_game.consoleplayer as usize].message = Some(crate::src::cstr::intern(&exitmsg));
     if g.g_game.demorecording != 0 {
         G_CheckDemoStatus(g);
@@ -21,8 +19,7 @@ unsafe fn PlayerQuitGame(g: &mut GameState, mut player: *mut player_t) {
 unsafe fn RunTic(g: &mut GameState, set: &ticcmd_set_t) {
     for i in 0..MAXPLAYERS as usize {
         if g.g_game.demoplayback == 0 && g.g_game.playeringame[i] != 0 && set.ingame[i] == 0 {
-            let p = (&raw mut g.g_game.players[i]) as *mut player_t;
-            PlayerQuitGame(g, p);
+            PlayerQuitGame(g, i);
         }
     }
     g.d_net.netcmds.copy_from_slice(&set.cmds[..MAXPLAYERS as usize]);
@@ -31,64 +28,64 @@ unsafe fn RunTic(g: &mut GameState, set: &ticcmd_set_t) {
     }
     G_Ticker(g);
 }
-unsafe fn LoadGameSettings(g: &mut GameState, mut settings: *mut net_gamesettings_t) {
+fn LoadGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     let mut i: ::core::ffi::c_uint = 0;
-    g.g_game.deathmatch = (*settings).deathmatch;
-    g.d_main.startepisode = (*settings).episode;
-    g.d_main.startmap = (*settings).map;
-    g.d_main.startskill = (*settings).skill as skill_t;
-    g.d_main.startloadgame = (*settings).loadgame;
-    g.g_game.lowres_turn = (*settings).lowres_turn as boolean;
-    g.d_main.nomonsters = (*settings).nomonsters as boolean;
-    g.d_main.fastparm = (*settings).fast_monsters as boolean;
-    g.d_main.respawnparm = (*settings).respawn_monsters as boolean;
-    g.g_game.timelimit = (*settings).timelimit;
-    g.g_game.consoleplayer = (*settings).consoleplayer;
+    g.g_game.deathmatch = settings.deathmatch;
+    g.d_main.startepisode = settings.episode;
+    g.d_main.startmap = settings.map;
+    g.d_main.startskill = settings.skill as skill_t;
+    g.d_main.startloadgame = settings.loadgame;
+    g.g_game.lowres_turn = settings.lowres_turn as boolean;
+    g.d_main.nomonsters = settings.nomonsters as boolean;
+    g.d_main.fastparm = settings.fast_monsters as boolean;
+    g.d_main.respawnparm = settings.respawn_monsters as boolean;
+    g.g_game.timelimit = settings.timelimit;
+    g.g_game.consoleplayer = settings.consoleplayer;
     if g.g_game.lowres_turn != 0 {
         ::std::print!("NOTE: Turning resolution is reduced; this is probably because there is a client recording a Vanilla demo.\n");
     }
     i = 0 as ::core::ffi::c_uint;
     while i < MAXPLAYERS as ::core::ffi::c_uint {
         g.g_game.playeringame[i as usize] =
-            (i < (*settings).num_players as ::core::ffi::c_uint) as ::core::ffi::c_int as boolean;
+            (i < settings.num_players as ::core::ffi::c_uint) as ::core::ffi::c_int as boolean;
         i = i.wrapping_add(1);
     }
 }
-unsafe fn SaveGameSettings(g: &mut GameState, mut settings: *mut net_gamesettings_t) {
-    (*settings).deathmatch = g.g_game.deathmatch;
-    (*settings).episode = g.d_main.startepisode;
-    (*settings).map = g.d_main.startmap;
-    (*settings).skill = g.d_main.startskill as ::core::ffi::c_int;
-    (*settings).loadgame = g.d_main.startloadgame;
-    (*settings).gameversion = g.doomstat.gameversion as ::core::ffi::c_int;
-    (*settings).nomonsters = g.d_main.nomonsters as ::core::ffi::c_int;
-    (*settings).fast_monsters = g.d_main.fastparm as ::core::ffi::c_int;
-    (*settings).respawn_monsters = g.d_main.respawnparm as ::core::ffi::c_int;
-    (*settings).timelimit = g.g_game.timelimit;
-    (*settings).lowres_turn = (M_CheckParm(g, "-record") > 0 as ::core::ffi::c_int
+fn SaveGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
+    settings.deathmatch = g.g_game.deathmatch;
+    settings.episode = g.d_main.startepisode;
+    settings.map = g.d_main.startmap;
+    settings.skill = g.d_main.startskill as ::core::ffi::c_int;
+    settings.loadgame = g.d_main.startloadgame;
+    settings.gameversion = g.doomstat.gameversion as ::core::ffi::c_int;
+    settings.nomonsters = g.d_main.nomonsters as ::core::ffi::c_int;
+    settings.fast_monsters = g.d_main.fastparm as ::core::ffi::c_int;
+    settings.respawn_monsters = g.d_main.respawnparm as ::core::ffi::c_int;
+    settings.timelimit = g.g_game.timelimit;
+    settings.lowres_turn = (M_CheckParm(g, "-record") > 0 as ::core::ffi::c_int
         && M_CheckParm(g, "-longtics") == 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
 }
-unsafe fn InitConnectData(g: &mut GameState, mut connect_data: *mut net_connect_data_t) {
-    (*connect_data).max_players = MAXPLAYERS;
-    (*connect_data).drone = false_0;
+fn InitConnectData(g: &mut GameState, connect_data: &mut net_connect_data_t) {
+    connect_data.max_players = MAXPLAYERS;
+    connect_data.drone = false_0;
     if M_CheckParm(g, "-left") > 0 as ::core::ffi::c_int
     {
         g.r_main.viewangleoffset = ANG90;
-        (*connect_data).drone = true_0;
+        connect_data.drone = true_0;
     }
     if M_CheckParm(g, "-right") > 0 as ::core::ffi::c_int
     {
         g.r_main.viewangleoffset = ANG270 as ::core::ffi::c_int;
-        (*connect_data).drone = true_0;
+        connect_data.drone = true_0;
     }
-    (*connect_data).gamemode = g.doomstat.gamemode as ::core::ffi::c_int;
-    (*connect_data).gamemission = g.doomstat.gamemission as ::core::ffi::c_int;
-    (*connect_data).lowres_turn = (M_CheckParm(g, "-record") > 0 as ::core::ffi::c_int
+    connect_data.gamemode = g.doomstat.gamemode as ::core::ffi::c_int;
+    connect_data.gamemission = g.doomstat.gamemission as ::core::ffi::c_int;
+    connect_data.lowres_turn = (M_CheckParm(g, "-record") > 0 as ::core::ffi::c_int
         && M_CheckParm(g, "-longtics") == 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
-    W_Checksum(g, &raw mut (*connect_data).wad_sha1sum as *mut byte);
-    (*connect_data).is_freedoom = (W_CheckNumForName(g, "FREEDOOM") >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
+    connect_data.wad_sha1sum = W_Checksum(g);
+    connect_data.is_freedoom = (W_CheckNumForName(g, "FREEDOOM") >= 0 as ::core::ffi::c_int) as ::core::ffi::c_int;
 }
-pub unsafe fn D_ConnectNetGame(g: &mut GameState) {
+pub fn D_ConnectNetGame(g: &mut GameState) {
     let mut connect_data: net_connect_data_t = net_connect_data_t {
         gamemode: 0,
         gamemission: 0,
@@ -100,14 +97,14 @@ pub unsafe fn D_ConnectNetGame(g: &mut GameState) {
         deh_sha1sum: [0; 20],
         player_class: 0,
     };
-    InitConnectData(g, &raw mut connect_data);
-    g.g_game.netgame = D_InitNetGame(g, &raw mut connect_data);
+    InitConnectData(g, &mut connect_data);
+    g.g_game.netgame = D_InitNetGame(g, &mut connect_data);
     if M_CheckParm(g, "-solo-net") > 0 as ::core::ffi::c_int
     {
         g.g_game.netgame = true_0 as boolean;
     }
 }
-pub unsafe fn D_CheckNetGame(g: &mut GameState) {
+pub fn D_CheckNetGame(g: &mut GameState) {
     let mut settings: net_gamesettings_t = net_gamesettings_t {
         ticdup: 0,
         extratics: 0,
@@ -132,9 +129,9 @@ pub unsafe fn D_CheckNetGame(g: &mut GameState) {
         g.d_main.autostart = true_0 as boolean;
     }
     { let li = g.d_net.doom_loop_interface; D_RegisterLoopCallbacks(g, li); };
-    SaveGameSettings(g, &raw mut settings);
-    D_StartNetGame(g, &raw mut settings, None);
-    LoadGameSettings(g, &raw mut settings);
+    SaveGameSettings(g, &mut settings);
+    D_StartNetGame(g, &mut settings, None);
+    LoadGameSettings(g, &mut settings);
     ::std::print!("startskill {} deathmatch: {} startmap: {} startepisode: {}\n", g.d_main.startskill as ::core::ffi::c_int, g.g_game.deathmatch, g.d_main.startmap, g.d_main.startepisode);
     ::std::print!("player {} of {} ({} nodes)\n", g.g_game.consoleplayer + 1 as ::core::ffi::c_int, settings.num_players, settings.num_players);
     if g.g_game.timelimit > 0 as ::core::ffi::c_int && g.g_game.deathmatch != 0 {

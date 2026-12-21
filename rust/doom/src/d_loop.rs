@@ -81,26 +81,26 @@ pub unsafe fn NetUpdate(g: &mut GameState) {
 pub fn D_StartGameLoop(g: &mut GameState) {
     g.d_loop.lasttime = GetAdjustedTime(g) / g.d_loop.ticdup;
 }
-pub unsafe fn D_StartNetGame(g: &mut GameState, 
-    mut settings: *mut net_gamesettings_t,
+pub fn D_StartNetGame(g: &mut GameState, 
+    settings: &mut net_gamesettings_t,
     mut callback: netgame_startup_callback_t,
 ) {
-    (*settings).consoleplayer = 0 as ::core::ffi::c_int;
-    (*settings).num_players = 1 as ::core::ffi::c_int;
-    (*settings).player_classes[0 as ::core::ffi::c_int as usize] = g.d_loop.player_class;
-    (*settings).new_sync = 0 as ::core::ffi::c_int;
-    (*settings).extratics = 1 as ::core::ffi::c_int;
-    (*settings).ticdup = 1 as ::core::ffi::c_int;
-    g.d_loop.ticdup = (*settings).ticdup;
-    g.d_loop.new_sync = (*settings).new_sync as boolean;
+    settings.consoleplayer = 0 as ::core::ffi::c_int;
+    settings.num_players = 1 as ::core::ffi::c_int;
+    settings.player_classes[0 as ::core::ffi::c_int as usize] = g.d_loop.player_class;
+    settings.new_sync = 0 as ::core::ffi::c_int;
+    settings.extratics = 1 as ::core::ffi::c_int;
+    settings.ticdup = 1 as ::core::ffi::c_int;
+    g.d_loop.ticdup = settings.ticdup;
+    g.d_loop.new_sync = settings.new_sync as boolean;
 }
-pub unsafe fn D_InitNetGame(g: &mut GameState, mut connect_data: *mut net_connect_data_t) -> boolean {
+pub fn D_InitNetGame(g: &mut GameState, connect_data: &mut net_connect_data_t) -> boolean {
     let mut result: boolean = false_0 as boolean;
     I_AtExit(g, 
         D_QuitNetGame,
         true_0 as boolean,
     );
-    g.d_loop.player_class = (*connect_data).player_class;
+    g.d_loop.player_class = connect_data.player_class;
     return result;
 }
 #[no_mangle]
