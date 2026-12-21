@@ -86,20 +86,18 @@ pub fn wipe_doMelt(g: &mut GameState, width: i32, height: i32, ticks: i32) -> i3
                     video[unit * 2] = b[0];
                     video[unit * 2 + 1] = b[1];
                 };
-                let mut s = i * height + yi as usize;
+                let s0 = i * height + yi as usize;
                 let mut d = yi as usize * width + i;
-                for _ in 0..dy {
-                    put(video, d, g.f_wipe.end_s[s]);
-                    s += 1;
+                for n in 0..dy as usize {
+                    put(video, d, g.f_wipe.end_s[s0 + n]);
                     d += width;
                 }
                 g.f_wipe.y[i] += dy;
                 let yi = g.f_wipe.y[i];
-                let mut s = i * height;
+                let s0 = i * height;
                 let mut d = yi as usize * width + i;
-                for _ in 0..(height_i - yi) {
-                    put(video, d, g.f_wipe.start_s[s]);
-                    s += 1;
+                for n in 0..(height_i - yi) as usize {
+                    put(video, d, g.f_wipe.start_s[s0 + n]);
                     d += width;
                 }
                 done = false;

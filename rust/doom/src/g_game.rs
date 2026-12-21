@@ -524,7 +524,7 @@ pub fn G_Ticker(g: &mut GameState) {
                 g.g_game.players[g.g_game.consoleplayer as usize].message = Some("screen shot");
                 g.g_game.gameaction = ga_nothing;
             }
-            0 | _ => {}
+            _ => {}
         }
     }
     let buf: i32 = g.d_loop.gametic / g.d_loop.ticdup % BACKUPTICS;
@@ -641,9 +641,7 @@ pub fn G_PlayerFinishLevel(g: &mut GameState, player: i32) {
 pub fn G_PlayerReborn(g: &mut GameState, player: i32) {
     let old = g.g_game.players[player as usize];
     let mut maxammo = [0; 4];
-    for i in 0..NUMAMMO as usize {
-        maxammo[i] = g.p_inter.maxammo[i];
-    }
+    maxammo.copy_from_slice(&g.p_inter.maxammo[..NUMAMMO as usize]);
     let p = &mut g.g_game.players[player as usize];
     *p = player_s::zeroed();
     p.frags = old.frags;
@@ -1092,12 +1090,7 @@ pub fn G_InitNew(g: &mut GameState, mut skill: skill_t, mut episode: i32, mut ma
             episode = 4;
         }
     } else {
-        if episode < 1 {
-            episode = 1;
-        }
-        if episode > 3 {
-            episode = 3;
-        }
+        episode = episode.clamp(1, 3);
     }
     if episode > 1 && g.doomstat.gamemode == shareware as i32 as u32 {
         episode = 1;
@@ -1162,7 +1155,7 @@ pub fn G_InitNew(g: &mut GameState, mut skill: skill_t, mut episode: i32, mut ma
             4 => {
                 skytexturename = "SKY4";
             }
-            1 | _ => {
+            _ => {
                 skytexturename = "SKY1";
             }
         }
@@ -1265,7 +1258,7 @@ pub fn G_VanillaVersionCode(g: &mut GameState) -> i32 {
         1 => {}
         2 => return 107,
         3 => return 108,
-        4 | _ => return 109,
+        _ => return 109,
     }
     106
 }

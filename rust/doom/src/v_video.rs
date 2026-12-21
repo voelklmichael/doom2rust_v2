@@ -16,15 +16,15 @@ pub enum Screen {
     StBacking,
 }
 fn dest_at<'a>(
-    video: &'a mut Vec<u8>,
-    bg: &'a mut Vec<u8>,
-    st: &'a mut Vec<u8>,
+    video: &'a mut [u8],
+    bg: &'a mut [u8],
+    st: &'a mut [u8],
     s: Screen,
 ) -> Option<&'a mut [u8]> {
     match s {
-        Screen::Video => Some(&mut video[..]),
-        Screen::Background => Some(&mut bg[..]),
-        Screen::StBacking => Some(&mut st[..]),
+        Screen::Video => Some(video),
+        Screen::Background => Some(bg),
+        Screen::StBacking => Some(st),
     }
 }
 fn byte_at(d: &[u8], i: usize) -> u8 {
@@ -38,11 +38,11 @@ pub fn V_CopyRect(
     srcx: i32,
     srcy: i32,
     source: Screen,
-    width: i32,
-    height: i32,
+    size: (i32, i32),
     destx: i32,
     desty: i32,
 ) {
+    let (width, height) = size;
     if srcx < 0
         || srcx + width > SCREENWIDTH
         || srcy < 0
@@ -251,8 +251,7 @@ fn WritePCXfile(filename: &str, data: &[u8], width: i32, height: i32, palette: &
     out[65] = 1;
     out[66..68].copy_from_slice(&(width as i16 as u16).to_le_bytes());
     out[68..70].copy_from_slice(&2u16.to_le_bytes());
-    for i in 0..(width * height) as usize {
-        let b = data[i];
+    for &b in data.iter().take((width * height) as usize) {
         if b & 0xc0 != 0xc0 {
             out.push(b);
         } else {

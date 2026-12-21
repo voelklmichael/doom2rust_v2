@@ -166,9 +166,14 @@ fn TicdupSquash(set: &mut ticcmd_set_t) {
     }
 }
 fn SinglePlayerClear(localplayer: i32, set: &mut ticcmd_set_t) {
-    for i in 0..NET_MAXPLAYERS as usize {
+    for (i, ingame) in set
+        .ingame
+        .iter_mut()
+        .enumerate()
+        .take(NET_MAXPLAYERS as usize)
+    {
         if i != localplayer as u32 as usize {
-            set.ingame[i] = false;
+            *ingame = false;
         }
     }
 }

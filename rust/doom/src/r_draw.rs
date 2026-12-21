@@ -150,8 +150,8 @@ fn draw_fuzz_column(g: &mut GameState, xs: [i32; 2], n: usize) {
         if g.r_draw.fuzzpos == FUZZTABLE {
             g.r_draw.fuzzpos = 0;
         }
-        for k in 0..n {
-            dest[k] += SCREENWIDTH as usize;
+        for d in dest.iter_mut().take(n) {
+            *d += SCREENWIDTH as usize;
         }
         let f = c;
         c -= 1;

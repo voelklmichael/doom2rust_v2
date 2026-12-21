@@ -338,19 +338,11 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
     } else if ev.type_0 == ev_keyup as i32 as u32 {
         rc = false_0;
         key = ev.data1;
-        if key == g.m_controls.key_map_east {
+        if key == g.m_controls.key_map_east || key == g.m_controls.key_map_west {
             if g.am_map.followplayer == 0 {
                 g.am_map.m_paninc.x = 0 as fixed_t;
             }
-        } else if key == g.m_controls.key_map_west {
-            if g.am_map.followplayer == 0 {
-                g.am_map.m_paninc.x = 0 as fixed_t;
-            }
-        } else if key == g.m_controls.key_map_north {
-            if g.am_map.followplayer == 0 {
-                g.am_map.m_paninc.y = 0 as fixed_t;
-            }
-        } else if key == g.m_controls.key_map_south {
+        } else if key == g.m_controls.key_map_north || key == g.m_controls.key_map_south {
             if g.am_map.followplayer == 0 {
                 g.am_map.m_paninc.y = 0 as fixed_t;
             }

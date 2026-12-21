@@ -99,7 +99,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 );
             }
         }
-        3 | _ => {}
+        _ => {}
     };
 }
 pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i32) -> i32 {

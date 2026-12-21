@@ -2225,13 +2225,14 @@ pub const HUSTR_PLRRED: &str = "Red: ";
 pub const HU_TITLEX: i32 = 0;
 pub const HU_INPUTX: i32 = HU_MSGX;
 pub const QUEUESIZE: i32 = 128;
+pub type DrawScreenFn = fn(&mut GameState, i32, i32, i32, i32) -> bool;
 #[derive(Copy, Clone)]
 #[repr(C)]
 pub struct screen_mode_t {
     pub width: i32,
     pub height: i32,
     pub InitMode: Option<fn(&mut GameState, *mut byte) -> ()>,
-    pub DrawScreen: Option<fn(&mut GameState, i32, i32, i32, i32) -> bool>,
+    pub DrawScreen: Option<DrawScreenFn>,
     pub poor_quality: bool,
 }
 pub const SCREENWIDTH_4_3: i32 = 256;

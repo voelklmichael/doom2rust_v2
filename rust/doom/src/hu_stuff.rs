@@ -89,8 +89,13 @@ pub fn HU_Start(g: &mut GameState) {
         HU_MSGY + HU_MSGHEIGHT * (font_h + 1),
         HU_FONTSTART,
     );
-    for i in 0..MAXPLAYERS as usize {
-        HUlib_initIText(&mut g.hu_stuff.w_inputbuffer[i], 0, 0, 0);
+    for w in g
+        .hu_stuff
+        .w_inputbuffer
+        .iter_mut()
+        .take(MAXPLAYERS as usize)
+    {
+        HUlib_initIText(w, 0, 0, 0);
     }
     g.hu_stuff.headsupactive = true;
 }

@@ -117,7 +117,7 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
                 }
             }
         }
-        0 | _ => {}
+        _ => {}
     };
 }
 pub fn EV_DoCeiling(g: &mut GameState, line: LineRef, type_0: ceiling_e) -> i32 {

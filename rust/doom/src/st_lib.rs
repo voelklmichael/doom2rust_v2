@@ -230,8 +230,7 @@ pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t, _refresh: bool) -> s
         x,
         n.y - ST_Y,
         Screen::StBacking,
-        w * numdigits,
-        h,
+        (w * numdigits, h),
         x,
         n.y,
     );
@@ -315,7 +314,7 @@ pub fn STlib_updateMultIcon(
             if y - ST_Y < 0 {
                 I_Error(g, "updateMultIcon: y - ST_Y < 0");
             }
-            V_CopyRect(g, x, y - ST_Y, Screen::StBacking, w, h, x, y);
+            V_CopyRect(g, x, y - ST_Y, Screen::StBacking, (w, h), x, y);
         }
         let pat = st_font(g, mi.p)[inum as usize];
         V_DrawPatch(g, mi.x, mi.y, pat);
@@ -344,7 +343,7 @@ pub fn STlib_updateBinIcon(g: &mut GameState, mut bi: st_binicon_t, refresh: boo
         if val {
             V_DrawPatch(g, bi.x, bi.y, bi.p);
         } else {
-            V_CopyRect(g, x, y - ST_Y, Screen::StBacking, w, h, x, y);
+            V_CopyRect(g, x, y - ST_Y, Screen::StBacking, (w, h), x, y);
         }
         bi.oldval = val;
     }

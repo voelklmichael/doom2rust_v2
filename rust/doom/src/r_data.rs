@@ -228,8 +228,8 @@ pub fn R_InitTextures(g: &mut GameState) {
         }
         let m = offset.max(0) as usize;
         let mut name = [0_i8; 8];
-        for k in 0..8 {
-            name[k] = rd_u8(maptex, m + k) as i8;
+        for (k, c) in name.iter_mut().enumerate() {
+            *c = rd_u8(maptex, m + k) as i8;
         }
         let width = rd_i16(maptex, m + 12);
         let height = rd_i16(maptex, m + 14);

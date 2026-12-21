@@ -770,23 +770,14 @@ pub fn WI_updateDeathmatchStats(g: &mut GameState) {
                         } else {
                             g.wi_stuff.dm_frags[i as usize][j as usize] += 1;
                         }
-                        if g.wi_stuff.dm_frags[i as usize][j as usize] > 99 {
-                            g.wi_stuff.dm_frags[i as usize][j as usize] = 99;
-                        }
-                        if g.wi_stuff.dm_frags[i as usize][j as usize] < -99 {
-                            g.wi_stuff.dm_frags[i as usize][j as usize] = -99;
-                        }
+                        g.wi_stuff.dm_frags[i as usize][j as usize] =
+                            g.wi_stuff.dm_frags[i as usize][j as usize].clamp(-99, 99);
                         stillticking = true;
                     }
                     j += 1;
                 }
                 g.wi_stuff.dm_totals[i as usize] = WI_fragSum(g, i);
-                if g.wi_stuff.dm_totals[i as usize] > 99 {
-                    g.wi_stuff.dm_totals[i as usize] = 99;
-                }
-                if g.wi_stuff.dm_totals[i as usize] < -99 {
-                    g.wi_stuff.dm_totals[i as usize] = -99;
-                }
+                g.wi_stuff.dm_totals[i as usize] = g.wi_stuff.dm_totals[i as usize].clamp(-99, 99);
             }
             i += 1;
         }

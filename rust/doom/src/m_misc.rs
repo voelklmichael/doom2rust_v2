@@ -21,8 +21,7 @@ pub fn M_StrToInt(str: &str, result: &mut i32) -> bool {
 pub fn M_ExtractFileBase(path: &str, dest: &mut [i8; 8]) {
     let filename = path.rsplit('/').next().unwrap_or(path);
     *dest = [0; 8];
-    let mut length = 0usize;
-    for b in filename.bytes() {
+    for (length, b) in filename.bytes().enumerate() {
         if b == b'.' {
             break;
         }
@@ -35,6 +34,5 @@ pub fn M_ExtractFileBase(path: &str, dest: &mut [i8; 8]) {
             break;
         }
         dest[length] = b.to_ascii_uppercase() as i8;
-        length += 1;
     }
 }

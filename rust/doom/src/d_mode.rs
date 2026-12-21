@@ -11,7 +11,7 @@ pub fn D_GameMissionString(mission: GameMission_t) -> &'static str {
         6 => "heretic",
         7 => "hexen",
         8 => "strife",
-        9 | _ => "none",
+        _ => "none",
     }
 }
 
