@@ -1373,6 +1373,11 @@ pub struct ticcmd_t {
     pub lookfly: byte,
     pub arti: byte,
 }
+impl ticcmd_t {
+    pub const fn zeroed() -> Self {
+        Self { forwardmove: 0, sidemove: 0, angleturn: 0, chatchar: 0, buttons: 0, consistancy: 0, buttons2: 0, inventory: 0, lookfly: 0, arti: 0 }
+    }
+}
 pub type playerstate_t = ::core::ffi::c_uint;
 pub const PST_REBORN: playerstate_t = 2;
 pub const PST_DEAD: playerstate_t = 1;
@@ -1620,12 +1625,11 @@ pub struct net_gamesettings_t {
 pub type netgame_startup_callback_t =
     Option<unsafe fn(&mut GameState, ::core::ffi::c_int, ::core::ffi::c_int) -> boolean>;
 #[derive(Copy, Clone)]
-#[repr(C)]
 pub struct loop_interface_t {
-    pub ProcessEvents: Option<unsafe fn(&mut GameState) -> ()>,
-    pub BuildTiccmd: Option<unsafe fn(&mut GameState, *mut ticcmd_t, ::core::ffi::c_int) -> ()>,
-    pub RunTic: Option<unsafe fn(&mut GameState, *mut ticcmd_t, *mut boolean) -> ()>,
-    pub RunMenu: Option<unsafe fn(&mut GameState) -> ()>,
+    pub ProcessEvents: unsafe fn(&mut GameState) -> (),
+    pub BuildTiccmd: unsafe fn(&mut GameState, &mut ticcmd_t, ::core::ffi::c_int) -> (),
+    pub RunTic: unsafe fn(&mut GameState, &ticcmd_set_t) -> (),
+    pub RunMenu: unsafe fn(&mut GameState) -> (),
 }
 #[derive(Copy, Clone)]
 #[repr(C)]

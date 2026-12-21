@@ -30,12 +30,9 @@ unsafe fn BuildNewTic(g: &mut GameState) -> boolean {
     };
     gameticdiv = g.d_loop.gametic / g.d_loop.ticdup;
     I_StartTic(g);
-    (*g.d_loop.loop_interface)
-            .ProcessEvents
-            .expect("non-null function pointer")(g);
-    (*g.d_loop.loop_interface)
-            .RunMenu
-            .expect("non-null function pointer")(g);
+    let li = g.d_loop.loop_interface.expect("loop interface not registered");
+    (li.ProcessEvents)(g);
+    (li.RunMenu)(g);
     if g.dummy.drone != 0 {
         return false_0 as boolean;
     }
@@ -49,10 +46,8 @@ unsafe fn BuildNewTic(g: &mut GameState) -> boolean {
     } else if g.d_loop.maketic - gameticdiv >= 5 as ::core::ffi::c_int {
         return false_0 as boolean;
     }
-    ::core::ptr::write_bytes((&raw mut cmd as *mut ::core::ffi::c_void) as *mut u8, (0 as ::core::ffi::c_int) as u8, (::core::mem::size_of::<ticcmd_t>() as size_t) as usize);
-    (*g.d_loop.loop_interface)
-        .BuildTiccmd
-        .expect("non-null function pointer")(g.alias(), &raw mut cmd, g.d_loop.maketic);
+    let maketic = g.d_loop.maketic;
+    (li.BuildTiccmd)(g, &mut cmd, maketic);
     g.d_loop.ticdata[(g.d_loop.maketic % BACKUPTICS) as usize].cmds[g.d_loop.localplayer as usize] = cmd;
     g.d_loop.ticdata[(g.d_loop.maketic % BACKUPTICS) as usize].ingame[g.d_loop.localplayer as usize] = true_0 as boolean;
     g.d_loop.maketic += 1;
@@ -163,27 +158,19 @@ fn PlayersInGame(g: &mut GameState) -> boolean {
     }
     return result;
 }
-unsafe fn TicdupSquash(mut set: *mut ticcmd_set_t) {
-    let mut cmd: *mut ticcmd_t = ::core::ptr::null_mut::<ticcmd_t>();
-    let mut i: ::core::ffi::c_uint = 0;
-    i = 0 as ::core::ffi::c_uint;
-    while i < NET_MAXPLAYERS as ::core::ffi::c_uint {
-        cmd = (&raw mut (*set).cmds as *mut ticcmd_t).offset(i as isize) as *mut ticcmd_t;
-        (*cmd).chatchar = 0 as byte;
-        if (*cmd).buttons as ::core::ffi::c_int & BT_SPECIAL as ::core::ffi::c_int != 0 {
-            (*cmd).buttons = 0 as byte;
+fn TicdupSquash(set: &mut ticcmd_set_t) {
+    for cmd in set.cmds.iter_mut().take(NET_MAXPLAYERS as usize) {
+        cmd.chatchar = 0 as byte;
+        if cmd.buttons as ::core::ffi::c_int & BT_SPECIAL as ::core::ffi::c_int != 0 {
+            cmd.buttons = 0 as byte;
         }
-        i = i.wrapping_add(1);
     }
 }
-unsafe fn SinglePlayerClear(g: &mut GameState, mut set: *mut ticcmd_set_t) {
-    let mut i: ::core::ffi::c_uint = 0;
-    i = 0 as ::core::ffi::c_uint;
-    while i < NET_MAXPLAYERS as ::core::ffi::c_uint {
-        if i != g.d_loop.localplayer as ::core::ffi::c_uint {
-            (*set).ingame[i as usize] = false_0 as boolean;
+fn SinglePlayerClear(localplayer: ::core::ffi::c_int, set: &mut ticcmd_set_t) {
+    for i in 0..NET_MAXPLAYERS as usize {
+        if i != localplayer as ::core::ffi::c_uint as usize {
+            set.ingame[i] = false_0 as boolean;
         }
-        i = i.wrapping_add(1);
     }
 }
 pub unsafe fn TryRunTics(g: &mut GameState) {
@@ -240,34 +227,32 @@ pub unsafe fn TryRunTics(g: &mut GameState) {
         if !(fresh0 != 0) {
             break;
         }
-        let mut set: *mut ticcmd_set_t = ::core::ptr::null_mut::<ticcmd_set_t>();
         if PlayersInGame(g) == 0 {
             return;
         }
-        set = (&raw mut g.d_loop.ticdata as *mut ticcmd_set_t)
-            .offset((g.d_loop.gametic / g.d_loop.ticdup % BACKUPTICS) as isize) as *mut ticcmd_set_t;
+        let set_idx = (g.d_loop.gametic / g.d_loop.ticdup % BACKUPTICS) as usize;
         if g.dummy.net_client_connected == 0 {
-            SinglePlayerClear(g, set);
+            let lp = g.d_loop.localplayer;
+            SinglePlayerClear(lp, &mut g.d_loop.ticdata[set_idx]);
         }
         i = 0 as ::core::ffi::c_int;
         while i < g.d_loop.ticdup {
             if g.d_loop.gametic / g.d_loop.ticdup > lowtic {
                 I_Error(g, &::std::format!("gametic>lowtic"));
             }
-            ::core::ptr::copy_nonoverlapping((&raw mut (*set).ingame as *mut boolean as *const ::core::ffi::c_void) as *const u8, (&raw mut g.d_loop.local_playeringame as *mut boolean as *mut ::core::ffi::c_void) as *mut u8, (::core::mem::size_of::<[boolean; 8]>() as size_t) as usize);
-            (*g.d_loop.loop_interface).RunTic.expect("non-null function pointer")(g, 
-                &raw mut (*set).cmds as *mut ticcmd_t,
-                &raw mut (*set).ingame as *mut boolean,
-            );
+            let set = g.d_loop.ticdata[set_idx];
+            g.d_loop.local_playeringame = set.ingame;
+            let li = g.d_loop.loop_interface.expect("loop interface not registered");
+            (li.RunTic)(g, &set);
             g.d_loop.gametic += 1;
-            TicdupSquash(set);
+            TicdupSquash(&mut g.d_loop.ticdata[set_idx]);
             i += 1;
         }
         NetUpdate(g);
     }
 }
-pub fn D_RegisterLoopCallbacks(g: &mut GameState, mut i: *mut loop_interface_t) {
-    g.d_loop.loop_interface = i;
+pub fn D_RegisterLoopCallbacks(g: &mut GameState, i: loop_interface_t) {
+    g.d_loop.loop_interface = Some(i);
 }
 
 pub struct DLoopState {
@@ -282,7 +267,7 @@ pub struct DLoopState {
     pub ticdup: ::core::ffi::c_int,
     pub offsetms: fixed_t,
     pub new_sync: boolean,
-    pub loop_interface: *mut loop_interface_t,
+    pub loop_interface: Option<loop_interface_t>,
     pub local_playeringame: [boolean; 8],
     pub player_class: ::core::ffi::c_int,
     pub lasttime: ::core::ffi::c_int,
@@ -318,7 +303,7 @@ impl DLoopState {
             ticdup: 0,
             offsetms: 0,
             new_sync: true_0 as boolean,
-            loop_interface: ::core::ptr::null::<loop_interface_t>() as *mut loop_interface_t,
+            loop_interface: None,
             local_playeringame: [0; 8],
             player_class: 0,
             lasttime: 0,
