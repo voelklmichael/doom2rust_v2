@@ -11,7 +11,7 @@ fn GetTypedChar(g: &mut GameState, mut key: u8) -> u8 {
     if g.i_input.shiftdown > 0 {
         if key as i32 >= 0
             && (key as usize)
-                < (::core::mem::size_of::<[i8; 128]>() as usize)
+                < ::core::mem::size_of::<[i8; 128]>()
                     .wrapping_div(::core::mem::size_of::<i8>())
         {
             key = g.i_input.shiftxform[key as usize] as u8;

@@ -911,7 +911,7 @@ pub fn AM_Drawer(g: &mut GameState) {
 pub fn am_map_static_init(g: &mut GameState) {
     g.am_map.cheat_amap = cheatseq_t {
         sequence: *b"iddt\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: (::core::mem::size_of::<[i8; 5]>() as usize).wrapping_sub(1_usize),
+        sequence_len: ::core::mem::size_of::<[i8; 5]>().wrapping_sub(1_usize),
         parameter_chars: 0,
         chars_read: 0_usize,
         param_chars_read: 0,

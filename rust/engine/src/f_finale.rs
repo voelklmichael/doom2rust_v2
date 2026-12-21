@@ -27,7 +27,7 @@ pub fn F_StartFinale(g: &mut GameState) {
     }
     i = 0_usize;
     while i
-        < (::core::mem::size_of::<[textscreen_t; 22]>() as usize)
+        < ::core::mem::size_of::<[textscreen_t; 22]>()
             .wrapping_div(::core::mem::size_of::<textscreen_t>())
     {
         let screen = &mut g.f_finale.textscreens[i];
