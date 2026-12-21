@@ -3,31 +3,11 @@
 use ::core::ffi::{c_char, c_int, c_long};
 
 
-unsafe fn cmp_n(a: *const c_char, b: *const c_char, n: usize, fold: bool) -> c_int {
-    let mut i = 0usize;
-    while i < n {
-        let mut ca = *a.add(i) as u8;
-        let mut cb = *b.add(i) as u8;
-        if fold {
-            ca = ca.to_ascii_lowercase();
-            cb = cb.to_ascii_lowercase();
-        }
-        if ca != cb {
-            return ca as c_int - cb as c_int;
-        }
-        if ca == 0 {
-            return 0;
-        }
-        i += 1;
-    }
-    0
-}
 
 
 
-pub unsafe fn strncasecmp(a: *const c_char, b: *const c_char, n: usize) -> c_int {
-    cmp_n(a, b, n, true)
-}
+
+
 
 
 
@@ -47,49 +27,8 @@ pub fn toupper(c: c_int) -> c_int {
     if (b'a' as c_int..=b'z' as c_int).contains(&c) { c - 32 } else { c }
 }
 
-/// strtol with C semantics (base 0, 2..=36), saturating.
-pub unsafe fn strtol(p: *const c_char, endp: *mut *mut c_char, mut base: c_int) -> c_long {
-    let mut q = p;
-    while matches!(*q as u8, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r') {
-        q = q.add(1);
-    }
-    let mut neg = false;
-    if *q as u8 == b'-' || *q as u8 == b'+' {
-        neg = *q as u8 == b'-';
-        q = q.add(1);
-    }
-    let hex_prefix = *q as u8 == b'0'
-        && (*q.add(1) as u8 | 0x20) == b'x'
-        && (*q.add(2) as u8).is_ascii_hexdigit();
-    if (base == 0 || base == 16) && hex_prefix {
-        q = q.add(2);
-        base = 16;
-    } else if base == 0 {
-        base = if *q as u8 == b'0' { 8 } else { 10 };
-    }
-    let start = q;
-    let mut acc: i128 = 0;
-    loop {
-        let d = match (*q as u8 as char).to_digit(36) {
-            Some(d) if (d as c_int) < base => d,
-            _ => break,
-        };
-        acc = (acc * base as i128 + d as i128).min(1i128 << 70);
-        q = q.add(1);
-    }
-    if q == start {
-        q = p;
-        acc = 0;
-    }
-    if !endp.is_null() {
-        *endp = q as *mut c_char;
-    }
-    let v = if neg { -acc } else { acc };
-    v.clamp(c_long::MIN as i128, c_long::MAX as i128) as c_long
-}
-pub unsafe fn atoi(p: *const c_char) -> c_int {
-    strtol(p, ::core::ptr::null_mut(), 10) as c_int
-}
+
+
 /// `atoi` for a Rust string: optional whitespace and sign, then decimal digits (saturating like strtol).
 pub fn atoi_str(s: &str) -> c_int {
     let b = s.as_bytes();
@@ -169,45 +108,6 @@ pub fn str_to_int(s: &str) -> Option<i32> {
         if let Some((v, _)) = scan_int(b, i, 8) { return Some(v); }
     }
     scan_int(b, 0, 10).map(|r| r.0)
-}
-/// atof/strtod for plain decimal floats (no hex floats / inf / nan).
-pub unsafe fn atof(p: *const c_char) -> f64 {
-    let b = bytes(p);
-    let mut i = skip_ws(b, 0);
-    let start = i;
-    if i < b.len() && (b[i] == b'-' || b[i] == b'+') {
-        i += 1;
-    }
-    let ds = i;
-    while i < b.len() && b[i].is_ascii_digit() {
-        i += 1;
-    }
-    let mut nd = i - ds;
-    if i < b.len() && b[i] == b'.' {
-        i += 1;
-        let fs = i;
-        while i < b.len() && b[i].is_ascii_digit() {
-            i += 1;
-        }
-        nd += i - fs;
-    }
-    if nd == 0 {
-        return 0.0;
-    }
-    if i < b.len() && (b[i] | 0x20) == b'e' {
-        let mut j = i + 1;
-        if j < b.len() && (b[j] == b'-' || b[j] == b'+') {
-            j += 1;
-        }
-        let es = j;
-        while j < b.len() && b[j].is_ascii_digit() {
-            j += 1;
-        }
-        if j > es {
-            i = j;
-        }
-    }
-    ::core::str::from_utf8(&b[start..i]).ok().and_then(|t| t.parse::<f64>().ok()).unwrap_or(0.0)
 }
 /// Borrow a C string as `&str`; stops at the first invalid UTF-8 byte (so ASCII names that are
 /// followed by garbage, e.g. unterminated 8 byte lump names, still work).
