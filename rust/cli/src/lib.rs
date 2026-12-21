@@ -1,0 +1,141 @@
+#![forbid(unsafe_code)]
+//! Command line to engine [`Config`]: reads the WAD and demo files named on the command line.
+use doom_engine::types::*;
+use doom_engine::{Config, DemoFile, WadFile};
+
+fn read(path: &str) -> Result<WadFile, String> {
+    std::fs::read(path)
+        .map(|data| WadFile {
+            name: path.to_string(),
+            data,
+        })
+        .map_err(|e| format!("{}: {}", path, e))
+}
+
+/// The first of `names` that exists in the current directory (`-iwad` not given).
+fn find_iwad() -> Result<WadFile, String> {
+    const NAMES: [&str; 9] = [
+        "doom2.wad",
+        "plutonia.wad",
+        "tnt.wad",
+        "doom.wad",
+        "doom1.wad",
+        "chex.wad",
+        "hacx.wad",
+        "freedoom2.wad",
+        "freedoom1.wad",
+    ];
+    for n in NAMES {
+        if std::path::Path::new(n).exists() {
+            return read(n);
+        }
+    }
+    Err("No IWAD file was found. Specify one with '-iwad'.".into())
+}
+
+fn atoi(s: &str) -> i32 {
+    let t = s.trim_start();
+    let end = t
+        .char_indices()
+        .find(|&(i, c)| !(c.is_ascii_digit() || (i == 0 && (c == '-' || c == '+'))))
+        .map_or(t.len(), |(i, _)| i);
+    t[..end].parse().unwrap_or(0)
+}
+
+fn first_digit(s: &str) -> i32 {
+    s.bytes().next().unwrap_or(0) as i32 - b'0' as i32
+}
+
+fn demo_file(arg: &str, timedemo: bool) -> Result<DemoFile, String> {
+    let path = if arg.ends_with(".lmp") {
+        arg.to_string()
+    } else {
+        format!("{}.lmp", arg)
+    };
+    Ok(DemoFile {
+        file: read(&path)?,
+        timedemo,
+    })
+}
+
+/// Parses a Chocolate-Doom style command line (`args[0]` is the program name).
+pub fn parse(args: &[String]) -> Result<Config, String> {
+    let find = |name: &str, n: usize| {
+        (1..args.len().saturating_sub(n)).find(|&i| args[i].eq_ignore_ascii_case(name))
+    };
+    let has = |name: &str| find(name, 0).is_some();
+    let arg = |name: &str| find(name, 1).map(|i| args[i + 1].as_str());
+
+    let iwad = match arg("-iwad") {
+        Some(p) => read(p)?,
+        None => find_iwad()?,
+    };
+    let mut c = Config::new(iwad);
+    if let Some(i) = find("-file", 1) {
+        c.pwads = args[i + 1..]
+            .iter()
+            .take_while(|a| !a.starts_with('-'))
+            .map(|p| read(p))
+            .collect::<Result<_, _>>()?;
+    }
+    if let Some(p) = arg("-playdemo") {
+        c.demo = Some(demo_file(p, false)?);
+    } else if let Some(p) = arg("-timedemo") {
+        c.demo = Some(demo_file(p, true)?);
+    }
+    c.record = arg("-record").map(String::from);
+    c.skill = arg("-skill").map(|s| skill_t::from_i32(first_digit(s) - 1));
+    c.episode = arg("-episode").map(first_digit);
+    if let Some(i) = find("-warp", 1) {
+        let second = args.get(i + 2).map_or(1, |s| first_digit(s));
+        c.warp = Some((atoi(&args[i + 1]), second));
+    }
+    c.loadgame = arg("-loadgame").map(atoi);
+    c.pack = match arg("-pack") {
+        None => None,
+        Some(p) => Some(match p.to_ascii_lowercase().as_str() {
+            "doom2" => doom2,
+            "tnt" => pack_tnt,
+            "plutonia" => pack_plut,
+            _ => return Err(format!("Unknown mission pack name: {} (doom2, tnt, plutonia)", p)),
+        }),
+    };
+    c.gameversion = match arg("-gameversion") {
+        None => None,
+        Some(v) => Some(match v {
+            "1.666" => exe_doom_1_666,
+            "1.7" => exe_doom_1_7,
+            "1.8" => exe_doom_1_8,
+            "1.9" => exe_doom_1_9,
+            "hacx" => exe_hacx,
+            "ultimate" => exe_ultimate,
+            "final" => exe_final,
+            "final2" => exe_final2,
+            "chex" => exe_chex,
+            _ => return Err(format!("Unknown game version '{}'", v)),
+        }),
+    };
+    c.nomonsters = has("-nomonsters");
+    c.respawn = has("-respawn");
+    c.fast = has("-fast");
+    c.devparm = has("-devparm");
+    if has("-deathmatch") {
+        c.deathmatch = 1;
+    }
+    if has("-altdeath") {
+        c.deathmatch = 2;
+    }
+    if let Some(i) = find("-turbo", 0) {
+        c.turbo = Some(args.get(i + 1).map_or(200, |s| atoi(s)));
+    }
+    if let Some(t) = arg("-timer") {
+        c.timelimit = atoi(t);
+    }
+    if has("-avg") {
+        c.timelimit = 20;
+    }
+    c.longtics = has("-longtics");
+    c.nodraw = has("-nodraw");
+    c.testcontrols = has("-testcontrols");
+    Ok(c)
+}

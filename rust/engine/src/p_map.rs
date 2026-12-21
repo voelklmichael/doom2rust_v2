@@ -1,8 +1,6 @@
 //! Movement clipping, collision, line attacks and radius damage (C: p_map.c).
 use crate::i_system::I_Error;
-use crate::m_argv::M_CheckParmWithArgs;
 use crate::m_fixed::{FixedDiv, FixedMul};
-use crate::m_misc::M_StrToInt;
 use crate::m_random::P_Random;
 use crate::p_inter::{P_DamageMobj, P_TouchSpecialThing};
 use crate::p_maputl::{
@@ -966,16 +964,7 @@ pub fn P_ChangeSector(g: &mut GameState, sector: SectorRef, crunch: bool) -> boo
 }
 fn SpechitOverrun(g: &mut GameState, ld: LineRef) {
     if g.p_map.baseaddr == 0_u32 {
-        let p: i32 = M_CheckParmWithArgs(g, "-spechit", 1);
-        if p > 0 {
-            {
-                let mut tmp = g.p_map.baseaddr as i32;
-                M_StrToInt(&g.m_argv.args[(p + 1) as usize], &mut tmp);
-                g.p_map.baseaddr = tmp as _;
-            }
-        } else {
-            g.p_map.baseaddr = DEFAULT_SPECHIT_MAGIC as u32;
-        }
+        g.p_map.baseaddr = DEFAULT_SPECHIT_MAGIC as u32;
     }
     let addr: u32 = (g.p_map.baseaddr as i64 + ld.0 * 0x3e_i64) as u32;
     match g.p_map.numspechit {

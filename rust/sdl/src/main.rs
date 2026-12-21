@@ -249,7 +249,8 @@ fn main() -> Result<(), String> {
         audio: audio.clone(),
         bytes: Vec::new(),
     };
-    let mut engine = Engine::new(Box::new(host), args);
+    let config = doom_cli::parse(&args)?;
+    let mut engine = Engine::new(Box::new(host), config);
     loop {
         engine.tick();
         std::thread::sleep(std::time::Duration::from_millis(1));

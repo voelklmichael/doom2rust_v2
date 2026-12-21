@@ -248,7 +248,11 @@ fn main() {
             }
         }
     }
-    let mut engine = Engine::new(Box::new(h), args);
+    let config = doom_cli::parse(&args).unwrap_or_else(|e| {
+        eprintln!("{}", e);
+        std::process::exit(1);
+    });
+    let mut engine = Engine::new(Box::new(h), config);
     while engine.gametic() < max_tics {
         engine.tick();
     }

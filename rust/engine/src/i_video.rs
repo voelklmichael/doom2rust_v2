@@ -2,7 +2,6 @@
 use crate::game::GameState;
 use crate::i_input::I_GetEvent;
 use crate::i_system::I_Error;
-use crate::m_argv::M_CheckParmWithArgs;
 #[allow(unused_imports)]
 use crate::prelude::*;
 use crate::types::*;
@@ -56,42 +55,21 @@ pub fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
     at
 }
 pub fn I_InitGraphics(g: &mut GameState) {
-    let mut i: i32;
 
     g.i_video.s_Fb = FB_ScreenInfo::default();
     g.i_video.s_Fb.xres = DOOMGENERIC_RESX as u32;
     g.i_video.s_Fb.yres = DOOMGENERIC_RESY as u32;
     g.i_video.s_Fb.xres_virtual = g.i_video.s_Fb.xres;
     g.i_video.s_Fb.yres_virtual = g.i_video.s_Fb.yres;
-    let gfxmodeparm: i32 = M_CheckParmWithArgs(g, "-gfxmode", 1);
-    let mode: String = if gfxmodeparm != 0 {
-        g.m_argv.args[(gfxmodeparm + 1) as usize].clone()
-    } else {
-        String::from("rgba8888")
-    };
-    if mode == "rgba8888" {
-        g.i_video.s_Fb.bits_per_pixel = 32_u32;
-        g.i_video.s_Fb.blue.length = 8_u32;
-        g.i_video.s_Fb.green.length = 8_u32;
-        g.i_video.s_Fb.red.length = 8_u32;
-        g.i_video.s_Fb.transp.length = 8_u32;
-        g.i_video.s_Fb.blue.offset = 0_u32;
-        g.i_video.s_Fb.green.offset = 8_u32;
-        g.i_video.s_Fb.red.offset = 16_u32;
-        g.i_video.s_Fb.transp.offset = 24_u32;
-    } else if mode == "rgb565" {
-        g.i_video.s_Fb.bits_per_pixel = 16_u32;
-        g.i_video.s_Fb.blue.length = 5_u32;
-        g.i_video.s_Fb.green.length = 6_u32;
-        g.i_video.s_Fb.red.length = 5_u32;
-        g.i_video.s_Fb.transp.length = 0_u32;
-        g.i_video.s_Fb.blue.offset = 11_u32;
-        g.i_video.s_Fb.green.offset = 5_u32;
-        g.i_video.s_Fb.red.offset = 0_u32;
-        g.i_video.s_Fb.transp.offset = 16_u32;
-    } else {
-        I_Error(g, &::alloc::format!("Unknown gfxmode value: {}\n", mode));
-    }
+    g.i_video.s_Fb.bits_per_pixel = 32_u32;
+    g.i_video.s_Fb.blue.length = 8_u32;
+    g.i_video.s_Fb.green.length = 8_u32;
+    g.i_video.s_Fb.red.length = 8_u32;
+    g.i_video.s_Fb.transp.length = 8_u32;
+    g.i_video.s_Fb.blue.offset = 0_u32;
+    g.i_video.s_Fb.green.offset = 8_u32;
+    g.i_video.s_Fb.red.offset = 16_u32;
+    g.i_video.s_Fb.transp.offset = 24_u32;
     host_println!(
         g,
         "I_InitGraphics: framebuffer: x_res: {}, y_res: {}, x_virtual: {}, y_virtual: {}, bpp: {}",
@@ -108,26 +86,15 @@ pub fn I_InitGraphics(g: &mut GameState) {
         SCREENWIDTH,
         SCREENHEIGHT
     );
-    i = M_CheckParmWithArgs(g, "-scaling", 1);
-    if i > 0 {
-        i = crate::cstr::atoi_str(&g.m_argv.args[(i + 1) as usize]);
-        g.i_video.fb_scaling = i;
-        host_println!(
-            g,
-            "I_InitGraphics: Scaling factor: {}",
-            g.i_video.fb_scaling
-        );
-    } else {
-        g.i_video.fb_scaling = g.i_video.s_Fb.xres.wrapping_div(SCREENWIDTH as u32) as i32;
-        if g.i_video.s_Fb.yres.wrapping_div(SCREENHEIGHT as u32) < g.i_video.fb_scaling as u32 {
-            g.i_video.fb_scaling = g.i_video.s_Fb.yres.wrapping_div(SCREENHEIGHT as u32) as i32;
-        }
-        host_println!(
-            g,
-            "I_InitGraphics: Auto-scaling factor: {}",
-            g.i_video.fb_scaling
-        );
+    g.i_video.fb_scaling = g.i_video.s_Fb.xres.wrapping_div(SCREENWIDTH as u32) as i32;
+    if g.i_video.s_Fb.yres.wrapping_div(SCREENHEIGHT as u32) < g.i_video.fb_scaling as u32 {
+        g.i_video.fb_scaling = g.i_video.s_Fb.yres.wrapping_div(SCREENHEIGHT as u32) as i32;
     }
+    host_println!(
+        g,
+        "I_InitGraphics: Auto-scaling factor: {}",
+        g.i_video.fb_scaling
+    );
     g.i_video.video = vec![0u8; (SCREENWIDTH * SCREENHEIGHT) as usize];
     // legacy raw view of the same buffer for code that has not been converted yet
     // (the Vec is never resized, so the pointer stays valid)

@@ -1,0 +1,85 @@
+//! Startup configuration handed to the engine: the WAD data and the game options.
+//!
+//! The engine never touches the command line or looks for files: the frontend builds a
+//! `Config` (see `doom-cli` for a command line parser) and passes the WAD bytes in.
+use crate::types::*;
+use alloc::string::String;
+use alloc::vec::Vec;
+
+/// A WAD (or single lump file) held in memory. `name` decides how it is read: a name
+/// ending in `wad` is a WAD directory, anything else a single lump named after the file.
+#[derive(Clone, Debug, Default)]
+pub struct WadFile {
+    pub name: String,
+    pub data: Vec<u8>,
+}
+
+/// A demo lump (`.lmp`) to play back.
+#[derive(Clone, Debug)]
+pub struct DemoFile {
+    pub file: WadFile,
+    /// Play at full speed without display timing limits and print the result (`-timedemo`).
+    pub timedemo: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct Config {
+    /// The IWAD. Its file name identifies Chex Quest / Hacx / Plutonia / TNT.
+    pub iwad: WadFile,
+    /// Extra PWADs, loaded after the IWAD (`-file`).
+    pub pwads: Vec<WadFile>,
+    pub demo: Option<DemoFile>,
+    /// Record a demo under this name (`-record`).
+    pub record: Option<String>,
+    /// Start straight into a game instead of the title screen.
+    pub skill: Option<skill_t>,
+    pub episode: Option<i32>,
+    /// Map to warp to (`-warp`); the episode is ignored in Doom II.
+    pub warp: Option<(i32, i32)>,
+    /// Save slot to load at start.
+    pub loadgame: Option<i32>,
+    /// Doom II mission pack to emulate (`-pack`): `doom2`, `pack_tnt` or `pack_plut`.
+    pub pack: Option<GameMission_t>,
+    pub gameversion: Option<GameVersion_t>,
+    pub nomonsters: bool,
+    pub respawn: bool,
+    pub fast: bool,
+    pub devparm: bool,
+    /// 0 = coop, 1 = deathmatch, 2 = altdeath.
+    pub deathmatch: i32,
+    /// Movement speed in percent (`-turbo`), clamped to 10..=400.
+    pub turbo: Option<i32>,
+    /// Level time limit in minutes.
+    pub timelimit: i32,
+    pub longtics: bool,
+    pub nodraw: bool,
+    pub testcontrols: bool,
+}
+
+impl Config {
+    /// A normal game from the given IWAD.
+    pub fn new(iwad: WadFile) -> Config {
+        Config {
+            iwad,
+            pwads: Vec::new(),
+            demo: None,
+            record: None,
+            skill: None,
+            episode: None,
+            warp: None,
+            loadgame: None,
+            pack: None,
+            gameversion: None,
+            nomonsters: false,
+            respawn: false,
+            fast: false,
+            devparm: false,
+            deathmatch: 0,
+            turbo: None,
+            timelimit: 0,
+            longtics: false,
+            nodraw: false,
+            testcontrols: false,
+        }
+    }
+}

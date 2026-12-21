@@ -10,3 +10,4 @@ path = "src/main.rs"
 
 [dependencies]
 doom-engine = { path = "../engine" }
+doom-cli = { path = "../cli" }

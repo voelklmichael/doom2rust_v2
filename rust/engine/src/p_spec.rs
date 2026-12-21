@@ -2,8 +2,6 @@
 use crate::g_game::{G_ExitLevel, G_SecretExitLevel};
 use crate::game::GameState;
 use crate::i_system::I_Error;
-use crate::m_argv::M_CheckParmWithArgs;
-use crate::m_misc::M_StrToInt;
 use crate::m_random::P_Random;
 use crate::p_ceilng::{EV_CeilingCrushStop, EV_DoCeiling};
 use crate::p_doors::{EV_DoDoor, P_SpawnDoorCloseIn30, P_SpawnDoorRaiseIn5Mins};
@@ -726,21 +724,6 @@ fn DonutOverrun(g: &mut GameState, _line: LineRef, _pillar_sector: SectorRef) ->
         g.p_spec.first = 0;
         g.p_spec.tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
         g.p_spec.tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
-        let p: i32 = M_CheckParmWithArgs(g, "-donut", 2);
-        if p > 0 {
-            M_StrToInt(
-                &g.m_argv.args[(p + 1) as usize],
-                &mut g.p_spec.tmp_s3_floorheight,
-            );
-            M_StrToInt(
-                &g.m_argv.args[(p + 2) as usize],
-                &mut g.p_spec.tmp_s3_floorpic,
-            );
-            if g.p_spec.tmp_s3_floorpic >= g.r_data.numflats {
-                host_eprintln!(g, "DonutOverrun: The second parameter for \"-donut\" switch should be greater than 0 and less than number of flats ({}). Using default value ({}) instead. ", g.r_data.numflats, DONUT_FLOORPIC_DEFAULT);
-                g.p_spec.tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
-            }
-        }
     }
     (g.p_spec.tmp_s3_floorheight, g.p_spec.tmp_s3_floorpic as i16)
 }
