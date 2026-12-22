@@ -729,7 +729,7 @@ pub fn M_DrawNewGame(g: &mut GameState) {
     };
 }
 pub fn M_NewGame(g: &mut GameState, _choice: i32) {
-    if g.g_game.netgame && !g.g_game.demoplayback {
+    if g.g_game.netgame && !g.demo.demoplayback {
         M_StartMessage(
             g,
             "you can't start a new game\nwhile in a network game.\n\npress a key.",

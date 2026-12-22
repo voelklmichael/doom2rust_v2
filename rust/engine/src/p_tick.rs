@@ -266,7 +266,7 @@ pub fn P_Ticker(g: &mut GameState) {
     }
     if !g.g_game.netgame
         && g.ui.menu.menuactive
-        && !g.g_game.demoplayback
+        && !g.demo.demoplayback
         && g.g_game.players[g.g_game.consoleplayer].viewz != Fixed(1)
     {
         return;

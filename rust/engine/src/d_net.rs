@@ -15,13 +15,13 @@ fn PlayerQuitGame(g: &mut GameState, player_num: usize) {
     );
     g.g_game.playeringame[player_num] = false;
     g.g_game.players[g.g_game.consoleplayer].message = Some(crate::cstr::intern(g, &exitmsg));
-    if g.g_game.demorecording {
+    if g.demo.demorecording {
         G_CheckDemoStatus(g);
     }
 }
 fn RunTic(g: &mut GameState, set: &ticcmd_set_t) {
     for i in 0..MAXPLAYERS {
-        if !g.g_game.demoplayback && g.g_game.playeringame[i] && !set.ingame[i] {
+        if !g.demo.demoplayback && g.g_game.playeringame[i] && !set.ingame[i] {
             PlayerQuitGame(g, i);
         }
     }
@@ -38,13 +38,13 @@ fn LoadGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     g.d_main.startmap = settings.map;
     g.d_main.startskill = skill_t::from_i32(settings.skill);
     g.d_main.startloadgame = settings.loadgame;
-    g.g_game.lowres_turn = (settings.lowres_turn) != 0;
+    g.demo.lowres_turn = (settings.lowres_turn) != 0;
     g.d_main.nomonsters = (settings.nomonsters) != 0;
     g.d_main.fastparm = (settings.fast_monsters) != 0;
     g.d_main.respawnparm = (settings.respawn_monsters) != 0;
     g.g_game.timelimit = settings.timelimit;
     g.g_game.consoleplayer = settings.consoleplayer;
-    if g.g_game.lowres_turn {
+    if g.demo.lowres_turn {
         host_println!(g, "NOTE: Turning resolution is reduced; this is probably because there is a client recording a Vanilla demo.");
     }
     i = 0_u32;
