@@ -113,16 +113,16 @@ pub fn PIT_CheckLine(g: &mut GameState, ld: LineRef) -> bool {
             return false;
         }
     }
-    P_LineOpening(g, ld);
-    if g.p_maputl.opentop < g.p_map.tmceilingz {
-        g.p_map.tmceilingz = g.p_maputl.opentop;
+    let open = P_LineOpening(&g.p_setup, &mut g.p_maputl, ld);
+    if open.top < g.p_map.tmceilingz {
+        g.p_map.tmceilingz = open.top;
         g.p_map.ceilingline = ld;
     }
-    if g.p_maputl.openbottom > g.p_map.tmfloorz {
-        g.p_map.tmfloorz = g.p_maputl.openbottom;
+    if open.bottom > g.p_map.tmfloorz {
+        g.p_map.tmfloorz = open.bottom;
     }
-    if g.p_maputl.lowfloor < g.p_map.tmdropoffz {
-        g.p_map.tmdropoffz = g.p_maputl.lowfloor;
+    if open.lowfloor < g.p_map.tmdropoffz {
+        g.p_map.tmdropoffz = open.lowfloor;
     }
     if ld.get(&g.p_setup).special != 0 {
         g.p_map.spechit[g.p_map.numspechit as usize] = ld;
@@ -406,11 +406,11 @@ pub fn PTR_SlideTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
             return true;
         }
     } else {
-        P_LineOpening(g, li);
-        if (g.p_maputl.openrange >= g.p_tick.mobj(g.p_map.slidemo).height)
-            && (g.p_maputl.opentop - g.p_tick.mobj(g.p_map.slidemo).z
+        let open = P_LineOpening(&g.p_setup, &mut g.p_maputl, li);
+        if (open.range >= g.p_tick.mobj(g.p_map.slidemo).height)
+            && (open.top - g.p_tick.mobj(g.p_map.slidemo).z
                 >= g.p_tick.mobj(g.p_map.slidemo).height)
-            && (g.p_maputl.openbottom - g.p_tick.mobj(g.p_map.slidemo).z <= 24 * FRACUNIT)
+            && (open.bottom - g.p_tick.mobj(g.p_map.slidemo).z <= 24 * FRACUNIT)
         {
             return true;
         }
@@ -546,8 +546,8 @@ pub fn PTR_AimTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
         if li.get(&g.p_setup).flags as i32 & ML_TWOSIDED == 0 {
             return false;
         }
-        P_LineOpening(g, li);
-        if g.p_maputl.openbottom >= g.p_maputl.opentop {
+        let open = P_LineOpening(&g.p_setup, &mut g.p_maputl, li);
+        if open.bottom >= open.top {
             return false;
         }
         dist = g.p_map.attackrange * in_0.frac;
@@ -555,7 +555,7 @@ pub fn PTR_AimTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
             || (li.get(&g.p_setup).frontsector).get(&g.p_setup).floorheight
                 != (li.get(&g.p_setup).backsector).get(&g.p_setup).floorheight
         {
-            slope = (g.p_maputl.openbottom - g.p_map.shootz) / dist;
+            slope = (open.bottom - g.p_map.shootz) / dist;
             if slope > g.p_map.aim_bottomslope {
                 g.p_map.aim_bottomslope = slope;
             }
@@ -568,7 +568,7 @@ pub fn PTR_AimTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
                     .get(&g.p_setup)
                     .ceilingheight
         {
-            slope = (g.p_maputl.opentop - g.p_map.shootz) / dist;
+            slope = (open.top - g.p_map.shootz) / dist;
             if slope < g.p_map.aim_topslope {
                 g.p_map.aim_topslope = slope;
             }
@@ -622,14 +622,14 @@ pub fn PTR_ShootTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
             P_ShootSpecialLine(g, g.p_map.shootthing, li);
         }
         if li.get(&g.p_setup).flags as i32 & ML_TWOSIDED != 0 {
-            P_LineOpening(g, li);
+            let open = P_LineOpening(&g.p_setup, &mut g.p_maputl, li);
             dist = g.p_map.attackrange * in_0.frac;
             if li.get(&g.p_setup).backsector.is_none() {
-                slope = (g.p_maputl.openbottom - g.p_map.shootz) / dist;
+                slope = (open.bottom - g.p_map.shootz) / dist;
                 if slope > g.p_map.aimslope {
                     current_block = 12397509846962117245;
                 } else {
-                    slope = (g.p_maputl.opentop - g.p_map.shootz) / dist;
+                    slope = (open.top - g.p_map.shootz) / dist;
                     if slope < g.p_map.aimslope {
                         current_block = 12397509846962117245;
                     } else {
@@ -640,7 +640,7 @@ pub fn PTR_ShootTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
                 if (li.get(&g.p_setup).frontsector).get(&g.p_setup).floorheight
                     != (li.get(&g.p_setup).backsector).get(&g.p_setup).floorheight
                 {
-                    slope = (g.p_maputl.openbottom - g.p_map.shootz) / dist;
+                    slope = (open.bottom - g.p_map.shootz) / dist;
                     if slope > g.p_map.aimslope {
                         current_block = 12397509846962117245;
                     } else {
@@ -659,7 +659,7 @@ pub fn PTR_ShootTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
                                 .get(&g.p_setup)
                                 .ceilingheight
                         {
-                            slope = (g.p_maputl.opentop - g.p_map.shootz) / dist;
+                            slope = (open.top - g.p_map.shootz) / dist;
                             if slope < g.p_map.aimslope {
                                 current_block = 12397509846962117245;
                             } else {
@@ -789,8 +789,8 @@ pub fn P_LineAttack(
 pub fn PTR_UseTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
     let mut side: i32;
     if in_0.d.line.get(&g.p_setup).special == 0 {
-        P_LineOpening(g, in_0.d.line);
-        if g.p_maputl.openrange <= Fixed(0) {
+        let open = P_LineOpening(&g.p_setup, &mut g.p_maputl, in_0.d.line);
+        if open.range <= Fixed(0) {
             {
                 let __a0 = SoundOrigin::mobj(g.p_map.usething);
                 S_StartSound(g, __a0, sfx_noway);

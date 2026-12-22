@@ -118,26 +118,32 @@ pub fn P_InterceptVector(v2: divline_t, v1: divline_t) -> Fixed {
     let frac: Fixed = num / den;
     frac
 }
-pub fn P_LineOpening(g: &mut GameState, linedef: LineRef) {
-    if linedef.get(&g.p_setup).sidenum[1_usize] as i32 == -1 {
-        g.p_maputl.openrange = Fixed(0);
-        return;
+/// The vertical gap a two-sided line leaves between its sectors.
+#[derive(Copy, Clone)]
+pub struct LineOpening {
+    pub top: Fixed,
+    pub bottom: Fixed,
+    pub range: Fixed,
+    /// The lower of the two floors.
+    pub lowfloor: Fixed,
+}
+/// The opening of `linedef`. A one-sided line only closes the range: like C, the other
+/// values are then those of the line looked at before.
+#[allow(deprecated)]
+pub fn P_LineOpening(level: &PSetupState, mu: &mut PMaputlState, linedef: LineRef) -> LineOpening {
+    let open = &mut mu.opening;
+    let line = linedef.get(level);
+    if line.sidenum[1] as i32 == -1 {
+        open.range = Fixed(0);
+        return *open;
     }
-    let front: SectorRef = linedef.get(&g.p_setup).frontsector;
-    let back: SectorRef = linedef.get(&g.p_setup).backsector;
-    if front.get(&g.p_setup).ceilingheight < back.get(&g.p_setup).ceilingheight {
-        g.p_maputl.opentop = front.get(&g.p_setup).ceilingheight;
-    } else {
-        g.p_maputl.opentop = back.get(&g.p_setup).ceilingheight;
-    }
-    if front.get(&g.p_setup).floorheight > back.get(&g.p_setup).floorheight {
-        g.p_maputl.openbottom = front.get(&g.p_setup).floorheight;
-        g.p_maputl.lowfloor = back.get(&g.p_setup).floorheight;
-    } else {
-        g.p_maputl.openbottom = back.get(&g.p_setup).floorheight;
-        g.p_maputl.lowfloor = front.get(&g.p_setup).floorheight;
-    }
-    g.p_maputl.openrange = g.p_maputl.opentop - g.p_maputl.openbottom;
+    let front = line.frontsector.get(level);
+    let back = line.backsector.get(level);
+    open.top = front.ceilingheight.min(back.ceilingheight);
+    open.bottom = front.floorheight.max(back.floorheight);
+    open.lowfloor = front.floorheight.min(back.floorheight);
+    open.range = open.top - open.bottom;
+    *open
 }
 pub fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
     let blockx: i32;
@@ -433,6 +439,7 @@ const INTERCEPTS_OVERRUN: [(i32, Ovr); 23] = [
     (4, Ovr::BmapHeight),
     (0, Ovr::None),
 ];
+#[allow(deprecated)]
 fn InterceptsMemoryOverrun(g: &mut GameState, location: i32, value: i32) {
     let mut i = 0usize;
     let mut offset = 0;
@@ -441,10 +448,10 @@ fn InterceptsMemoryOverrun(g: &mut GameState, location: i32, value: i32) {
         if offset + len > location {
             match t {
                 Ovr::None => {}
-                Ovr::LowFloor => g.p_maputl.lowfloor = Fixed(value),
-                Ovr::OpenBottom => g.p_maputl.openbottom = Fixed(value),
-                Ovr::OpenTop => g.p_maputl.opentop = Fixed(value),
-                Ovr::OpenRange => g.p_maputl.openrange = Fixed(value),
+                Ovr::LowFloor => g.p_maputl.opening.lowfloor = Fixed(value),
+                Ovr::OpenBottom => g.p_maputl.opening.bottom = Fixed(value),
+                Ovr::OpenTop => g.p_maputl.opening.top = Fixed(value),
+                Ovr::OpenRange => g.p_maputl.opening.range = Fixed(value),
                 Ovr::BulletSlope => g.p_pspr.bulletslope = Fixed(value),
                 Ovr::BmapWidth => g.p_setup.bmapwidth = value,
                 Ovr::BmapOrgX => g.p_setup.bmaporgx = Fixed(value),
@@ -589,18 +596,22 @@ pub struct PMaputlState {
     pub intercepts: Vec<intercept_t>,
     pub trace: divline_t,
     pub earlyout: bool,
-    pub opentop: Fixed,
-    pub openbottom: Fixed,
-    pub openrange: Fixed,
-    pub lowfloor: Fixed,
+    /// The last line opening; use the value `P_LineOpening` returns instead.
+    #[deprecated(
+        note = "C compatibility: one-sided lines and the intercepts overrun see the previous values"
+    )]
+    pub opening: LineOpening,
 }
 impl PMaputlState {
+    #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
-            opentop: Fixed(0),
-            openbottom: Fixed(0),
-            openrange: Fixed(0),
-            lowfloor: Fixed(0),
+            opening: LineOpening {
+                top: Fixed(0),
+                bottom: Fixed(0),
+                range: Fixed(0),
+                lowfloor: Fixed(0),
+            },
             intercepts: Vec::new(),
             trace: divline_t {
                 x: Fixed(0),
