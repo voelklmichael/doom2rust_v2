@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""episode.py EP OUTDIR [N=8] [W=5] [FROM=level index]: record one continuous run of an episode without cheats.
+"""episode.py EP OUTDIR [SEG=3000] [BEAM=3] [N=8] [W=5] [FROM=level index]: record one continuous run of an episode without cheats.
 
 Every level is played by N variants of the bot (random tunables) that all start from the same state: the recording so
 far is replayed (a fraction of a second without rendering), then the bot takes over. The best complete variant becomes
 the prefix of the next level. Complete = exit reached, kill and item counter full, nothing left that could be picked up.
+With SEG a level is played in stretches of SEG tics: every stretch is tried N times from each of the BEAM best states so
+far (kills, items, health, armour, ammo), so that a death only costs the last stretch.
 OUTDIR/<i>_<map>.txt is the recording up to the start of the level after <map>, OUTDIR/log.txt the history."""
 import sys, os, random, subprocess, re, json
 from concurrent.futures import ThreadPoolExecutor
 ep = int(sys.argv[1]); out = os.path.abspath(sys.argv[2]); opt = dict(a.split('=') for a in sys.argv[3:])
-N = int(opt.get('N', 8)); W = int(opt.get('W', 5)); FROM = int(opt.get('FROM', 0)); LIM = int(opt.get('LIM', 40000)); SEED = opt.get('SEED', '0')
+N = int(opt.get('N', 8)); W = int(opt.get('W', 5)); FROM = int(opt.get('FROM', 0)); LIM = int(opt.get('LIM', 40000)); SEG = int(opt.get('SEG', 3000)); BEAM = int(opt.get('BEAM', 3)); SEED = opt.get('SEED', '0')
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BOT = opt.get('BOT', ROOT + '/doomgeneric/doomgeneric/doomgeneric_bot')
 WAD = os.environ.get('DG_WAD', os.path.expanduser('~/Downloads/Doom1.WAD' if ep == 1 else '~/Downloads/DOOM.WAD'))
@@ -19,11 +21,11 @@ sp = {'P_RLOOK': [140, 180, 220, 260, 320], 'P_DIV': [4, 5, 6, 7], 'P_LEDGE': [5
 os.makedirs(out, exist_ok=True)
 def log(*a):
     s = ' '.join(map(str, a)); print(s, flush=True); open(out + '/log.txt', 'a').write(s + '\n')
-def run(m, prefix, start, i):
-    rnd = random.Random(f'{ep}{m}-{i}-{SEED}'); par = {k: rnd.choice(v) for k, v in sp.items() if i and rnd.random() < .5}
+def run(m, prefix, start, i, lim=None):
+    rnd = random.Random(f'{ep}{m}-{start}-{i}-{SEED}'); par = {k: rnd.choice(v) for k, v in sp.items() if i and rnd.random() < .5}
     par.update({k: v for k, v in opt.items() if k.startswith('P_')})
-    f = f'{out}/t_{m}_{i}'
-    e = dict(os.environ, DG_BOT_NOCHEAT='1', DG_BOT_FAST='1', DG_BOT_KILL='1', DG_NORENDER='1', DG_TICS=str(start + LIM), DG_BOT_MAP=f'{ep}{m}', DG_BOTOUT=f + '.txt', DG_BOTLOG=f + '.log', **{k: str(v) for k, v in par.items()})
+    f = f'{out}/t_{m}_{start}_{i}'
+    e = dict(os.environ, DG_BOT_NOCHEAT='1', DG_BOT_FAST='1', DG_BOT_KILL='1', DG_NORENDER='1', DG_TICS=str(start + (lim or LIM)), DG_BOT_MAP=f'{ep}{m}', DG_BOTOUT=f + '.txt', DG_BOTLOG=f + '.log', **{k: str(v) for k, v in par.items()})
     plan = f'{ROOT}/oracle/plans/nc_e{ep}m{m}.txt'
     if not os.path.exists(plan): plan = f'{ROOT}/oracle/plans/e{ep}m{m}.txt'
     if os.path.exists(plan): e['DG_BOT_PLAN'] = plan
@@ -34,7 +36,7 @@ def run(m, prefix, start, i):
     except subprocess.TimeoutExpired: o = ''
     open(f + '.out', 'w').write(o)
     x = re.search(r'nc: (.*)', o); r = dict(t.split('=') for t in x.group(1).split()) if x else {'result': 'crash'}
-    r['i'] = i; r['par'] = par; r['file'] = f; r['left'] = re.findall(r'left item type=\d+ spr=(\d+)', o)
+    r['i'] = i; r['par'] = par; r['file'] = f; y = re.search(r'items (\d+)/(\d+) kills', o); r['touched'] = int(y.group(1)) - int(y.group(2)) if y else 0; r['left'] = re.findall(r'left item type=\d+ spr=(\d+)', o)
     return r
 def frac(s): a, b = map(int, s.split('/')); return a, b
 def full(r):
@@ -46,18 +48,38 @@ def score(r, start):       # smaller is better
     if not full(r): return ({'exit': 1}.get(r['result'], 2), -(k[0] + i[0]))
     hp = int(r['health']); t = int(r['exit']) - start
     return (0, t + max(0, 80 - hp) * 30 + max(0, 100 - int(r['armor'])) * 4 + max(0, 30 - int(r['shells'])) * 20)
+def progress(r):        # bigger is better: state at the end of a stretch
+    if r.get('result') != 'timeout': return -1e9
+    k, i = frac(r['kills']), frac(r['items'])
+    return k[0] * 25 + i[0] * 8 + r['touched'] * 6 + min(int(r['health']), 120) * 1.6 + min(int(r['armor']), 200) * .5 + min(int(r['shells']), 50) * .8 + min(int(r['bullets']), 200) * .2
+def clean(rs, keep=()):
+    for r in rs:
+        if r['file'] in keep: continue
+        for x in ('txt', 'log', 'out'):
+            if os.path.exists(f'{r["file"]}.{x}'): os.remove(f'{r["file"]}.{x}')
+def play(m, prefix, start):
+    states = [(prefix, start, None)]; done = []; old = []
+    for seg in range(60):
+        jobs = [(p, s, i) for p, s, _ in states for i in range(seg * 100, seg * 100 + max(2, N // len(states)))]
+        with ThreadPoolExecutor(W) as ex: res = list(ex.map(lambda j: run(m, j[0], j[1], j[2] + 1000 * [x[0] for x in states].index(j[0]), SEG), jobs))
+        fin = [r for r in res if full(r)]; done += fin; alive = sorted((r for r in res if r.get('result') == 'timeout'), key=progress, reverse=True)
+        dead = sum(r.get('result') == 'dead' for r in res); b = alive[0] if alive else fin[0] if fin else res[0]
+        log(f'   E{ep}M{m} +{(seg + 1) * SEG}: {len(alive)} alive, {dead} dead, {len(fin)} finished; best', *(f'{k}={b.get(k)}' for k in ('result', 'health', 'armor', 'bullets', 'shells', 'kills', 'items', 'touched')))
+        if done: return sorted(done, key=lambda r: score(r, start)), res
+        if not alive: return sorted(res, key=lambda r: score(r, start)), res
+        new = alive[:BEAM]; clean(res, {r['file'] for r in new}); clean(old); old = new
+        states = [(r['file'] + '.txt', states[0][1] + SEG, r) for r in new]
+    return [b], []
 prefix, start = None, 0
 for n, m in enumerate(ORDER):
     keep, meta = f'{out}/{n}_e{ep}m{m}.txt', f'{out}/{n}_e{ep}m{m}.json'
     if n < FROM: prefix, start = keep, int(json.load(open(meta))['next']); continue
-    with ThreadPoolExecutor(W) as ex: res = list(ex.map(lambda i: run(m, prefix, start, i), range(N)))
-    res.sort(key=lambda r: score(r, start)); b = res[0]; ok = full(b)
+    res, _ = play(m, prefix, start); b = res[0]; ok = full(b)
     log(f'E{ep}M{m}', 'COMPLETE' if ok else 'INCOMPLETE', f'{sum(map(full, res))}/{N} complete, {sum(r.get("result") == "dead" for r in res)} died;', *(f'{k}={b.get(k)}' for k in ('result', 'exit', 'health', 'armor', 'bullets', 'shells', 'rockets', 'kills', 'items', 'secrets')), f'left={len(b["left"])}', f'tics={int(b.get("exit", 0)) - start}', b['par'])
     if not ok:
         for r in res[1:4]: log('   ', *(f'{k}={r.get(k)}' for k in ('result', 'exit', 'health', 'kills', 'items', 'file')))
         log('stopped; best try', b['file']); sys.exit(1)
     os.replace(b['file'] + '.txt', keep); json.dump(b, open(meta, 'w')); prefix, start = keep, int(b['next'])
-    for r in res:
-        for x in ('txt', 'log', 'out'):
-            if os.path.exists(f'{r["file"]}.{x}'): os.remove(f'{r["file"]}.{x}')
+    import glob
+    for g in glob.glob(f'{out}/t_{m}_*'): os.remove(g)
 log(f'episode {ep} complete: {prefix}')
