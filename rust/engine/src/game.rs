@@ -41,7 +41,6 @@ use crate::r_data::RDataState;
 use crate::r_draw::RDrawState;
 use crate::r_main::RMainState;
 use crate::r_plane::RPlaneState;
-use crate::r_segs::RSegsState;
 use crate::r_sky::RSkyState;
 use crate::r_things::RThingsState;
 use crate::s_sound::SSoundState;
@@ -72,7 +71,6 @@ pub struct GameState {
     pub p_ceilng: PCeilngState,
     pub p_saveg: PSavegState,
     pub r_plane: RPlaneState,
-    pub r_segs: RSegsState,
     pub i_timer: ITimerState,
     pub p_maputl: PMaputlState,
     pub p_plats: PPlatsState,
@@ -139,7 +137,6 @@ impl GameState {
             p_ceilng: PCeilngState::new(),
             p_saveg: PSavegState::new(),
             r_plane: RPlaneState::new(),
-            r_segs: RSegsState::new(),
             i_timer: ITimerState::new(),
             p_maputl: PMaputlState::new(),
             p_plats: PPlatsState::new(),

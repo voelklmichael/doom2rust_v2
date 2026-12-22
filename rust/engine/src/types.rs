@@ -1871,9 +1871,6 @@ pub const KEY_F12: i32 = 0x80_i32 + 0x58_i32;
 pub const KEY_RSHIFT: i32 = 0x80_i32 + 0x36_i32;
 pub const KEY_RCTRL: i32 = 0x80_i32 + 0x1d_i32;
 pub const KEY_RALT: i32 = 0x80_i32 + 0x38_i32;
-#[derive(Copy, Clone)]
-pub struct post_t {}
-pub type column_t = post_t;
 pub type sfxenum_t = u32;
 pub const NUMSFX: sfxenum_t = 109;
 pub const sfx_radio: sfxenum_t = 108;
