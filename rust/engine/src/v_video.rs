@@ -13,7 +13,7 @@ use crate::w_wad::{PatchH, W_GetNumForName, W_LumpData, W_LumpOfAddr};
 pub enum Screen {
     Video,
     Background,
-    /// The status bar background (`GameState.st_stuff.st_backing_screen`).
+    /// The status bar background.
     StBacking,
 }
 fn dest_at<'a>(
@@ -57,8 +57,8 @@ pub fn V_CopyRect(
     {
         let src = dest_at(
             &mut g.i_video.video,
-            &mut g.renderer.draw.background_buffer,
-            &mut g.ui.status_bar.st_backing_screen,
+            &mut g.v_video.background,
+            &mut g.v_video.status_bar_backing,
             source,
         );
         for r in 0..height {
@@ -73,8 +73,8 @@ pub fn V_CopyRect(
     let dp = g.v_video.dest_screen;
     if let Some(dest) = dest_at(
         &mut g.i_video.video,
-        &mut g.renderer.draw.background_buffer,
-        &mut g.ui.status_bar.st_backing_screen,
+        &mut g.v_video.background,
+        &mut g.v_video.status_bar_backing,
         dp,
     ) {
         for (r, row) in rows.iter().enumerate() {
@@ -134,8 +134,8 @@ fn draw_patch<P: PatchArg>(g: &mut GameState, mut x: i32, mut y: i32, patch: P, 
     let dp = g.v_video.dest_screen;
     let dest = match dest_at(
         &mut g.i_video.video,
-        &mut g.renderer.draw.background_buffer,
-        &mut g.ui.status_bar.st_backing_screen,
+        &mut g.v_video.background,
+        &mut g.v_video.status_bar_backing,
         dp,
     ) {
         Some(d) => d,
@@ -179,8 +179,8 @@ pub fn V_DrawBlock(g: &mut GameState, x: i32, y: i32, width: i32, height: i32, s
     let dp = g.v_video.dest_screen;
     if let Some(dest) = dest_at(
         &mut g.i_video.video,
-        &mut g.renderer.draw.background_buffer,
-        &mut g.ui.status_bar.st_backing_screen,
+        &mut g.v_video.background,
+        &mut g.v_video.status_bar_backing,
         dp,
     ) {
         for r in 0..height {
@@ -368,11 +368,17 @@ pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: i32) {
 
 pub struct VVideoState {
     pub dest_screen: Screen,
+    /// The border around a shrunken view.
+    pub background: Vec<u8>,
+    /// The status bar without its numbers and icons.
+    pub status_bar_backing: Vec<u8>,
 }
 impl VVideoState {
     pub const fn new() -> Self {
         Self {
             dest_screen: Screen::Video,
+            background: Vec::new(),
+            status_bar_backing: Vec::new(),
         }
     }
 }
