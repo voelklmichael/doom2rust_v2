@@ -665,14 +665,11 @@ pub struct DMainState {
     pub storedemo: bool,
     pub bfgedition: bool,
     pub main_loop_started: bool,
-    pub wadfile: [i8; 1024],
-    pub mapdir: [i8; 1024],
     pub show_endoom: i32,
     pub wipegamestate: gamestate_t,
     pub demosequence: i32,
     pub pagetic: i32,
     pub pagename: &'static str,
-    pub title: [i8; 128],
     pub nomonsters: bool,
 }
 impl DMainState {
@@ -698,14 +695,11 @@ impl DMainState {
             storedemo: false,
             bfgedition: false,
             main_loop_started: false,
-            wadfile: [0; 1024],
-            mapdir: [0; 1024],
             show_endoom: 1,
             wipegamestate: GS_DEMOSCREEN,
             demosequence: 0,
             pagetic: 0,
             pagename: "",
-            title: [0; 128],
             nomonsters: false,
         }
     }

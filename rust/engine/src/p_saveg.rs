@@ -995,17 +995,13 @@ impl SaveStream {
 
 pub struct PSavegState {
     pub save_stream: Option<SaveStream>,
-    pub savegamelength: i32,
     pub savegame_error: bool,
-    pub specials_e: C2RustUnnamed_tc_endspecials,
 }
 impl PSavegState {
     pub const fn new() -> Self {
         Self {
             save_stream: None,
-            savegamelength: 0,
             savegame_error: false,
-            specials_e: tc_ceiling,
         }
     }
 }

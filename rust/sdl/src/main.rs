@@ -4,7 +4,7 @@
 //!     cargo run --release -p doom-sdl -- -iwad Doom1.WAD
 use doom_audio::Audio;
 use doom_engine::host::SoundCmd;
-use doom_engine::types::*;
+use doom_engine::*;
 use doom_engine::{Engine, Frame, Host};
 use sdl2::audio::{AudioCallback, AudioSpecDesired};
 use sdl2::event::Event;

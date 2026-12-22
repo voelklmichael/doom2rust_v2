@@ -743,7 +743,6 @@ pub fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef, type_0: mobjtype
 }
 
 pub struct PMobjState {
-    pub test: i32,
     pub itemrespawnque: [mapthing_t; 128],
     pub itemrespawntime: [i32; 128],
     pub iquehead: i32,
@@ -752,7 +751,6 @@ pub struct PMobjState {
 impl PMobjState {
     pub const fn new() -> Self {
         Self {
-            test: 0,
             itemrespawnque: [mapthing_t {
                 x: 0,
                 y: 0,

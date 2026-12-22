@@ -2,7 +2,7 @@
 //! The page (`web/index.html`) feeds in the WAD, keyboard events and time, and draws the frame.
 use doom_audio::Audio;
 use doom_engine::host::SoundCmd;
-use doom_engine::types::*;
+use doom_engine::*;
 use doom_engine::{Engine, Frame, Host};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, VecDeque};

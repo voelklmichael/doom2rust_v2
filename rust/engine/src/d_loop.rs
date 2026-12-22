@@ -23,10 +23,6 @@ fn BuildNewTic(g: &mut GameState) -> bool {
         chatchar: 0,
         buttons: 0,
         consistancy: 0,
-        buttons2: 0,
-        inventory: 0,
-        lookfly: 0,
-        arti: 0,
     };
     let gameticdiv: i32 = g.d_loop.gametic / g.d_loop.ticdup;
     I_StartTic(g);
@@ -282,10 +278,6 @@ impl DLoopState {
                     chatchar: 0,
                     buttons: 0,
                     consistancy: 0,
-                    buttons2: 0,
-                    inventory: 0,
-                    lookfly: 0,
-                    arti: 0,
                 }; 8],
                 ingame: [false; 8],
             }; 128],

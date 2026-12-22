@@ -207,8 +207,6 @@ pub fn I_GetPaletteIndex(g: &mut GameState, r: i32, gl: i32, b: i32) -> i32 {
     }
     best
 }
-pub fn I_BeginRead() {}
-pub fn I_EndRead() {}
 pub fn I_SetWindowTitle(g: &mut GameState, title: &str) {
     g.host.set_title(title);
 }

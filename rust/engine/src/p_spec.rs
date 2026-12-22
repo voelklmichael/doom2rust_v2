@@ -39,7 +39,6 @@ use crate::w_wad::W_CheckNumForName;
 #[derive(Copy, Clone)]
 pub struct anim_t {
     pub istexture: bool,
-    pub picnum: i32,
     pub basepic: i32,
     pub numpics: i32,
     pub speed: i32,
@@ -85,7 +84,6 @@ pub fn P_InitPicAnims(g: &mut GameState) {
         }
         g.p_spec.anims.push(anim_t {
             istexture: d.istexture == Some(true),
-            picnum,
             basepic,
             numpics,
             speed: d.speed,

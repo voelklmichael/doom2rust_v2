@@ -76,10 +76,8 @@ fn null_sector() -> sector_t {
         soundtarget: MobjRef::NONE,
         blockbox: [0; 4],
         soundorg: degenmobj_t {
-            thinker: thinker_s { removed: 0, id: 0 },
             x: Fixed(0),
             y: Fixed(0),
-            z: Fixed(0),
         },
         validcount: 0,
         thinglist: MobjRef::NONE,
@@ -554,6 +552,7 @@ macro_rules! geom_ref {
         pub struct $name(pub i64);
         impl $name {
             pub const NONE: $name = $name(i64::MIN);
+            #[allow(dead_code)] // not every handle type is tested for "none"
             pub fn is_none(self) -> bool {
                 self == $name::NONE
             }
@@ -564,9 +563,6 @@ geom_ref!(VertexRef, vertex_t, vertexes);
 impl VertexRef {
     pub fn get(self, s: &PSetupState) -> &vertex_t {
         &s.vertexes[self.0 as usize]
-    }
-    pub fn get_mut(self, s: &mut PSetupState) -> &mut vertex_t {
-        &mut s.vertexes[self.0 as usize]
     }
 }
 geom_ref!(LineRef, line_t, lines);
@@ -583,9 +579,6 @@ impl SideRef {
     pub fn get(self, s: &PSetupState) -> &side_t {
         &s.sides[self.0 as usize]
     }
-    pub fn get_mut(self, s: &mut PSetupState) -> &mut side_t {
-        &mut s.sides[self.0 as usize]
-    }
 }
 geom_ref!(SubsectorRef, subsector_t, subsectors);
 geom_ref!(SegRef, seg_t, segs);
@@ -593,16 +586,10 @@ impl SegRef {
     pub fn get(self, s: &PSetupState) -> &seg_t {
         &s.segs[self.0 as usize]
     }
-    pub fn get_mut(self, s: &mut PSetupState) -> &mut seg_t {
-        &mut s.segs[self.0 as usize]
-    }
 }
 impl SubsectorRef {
     pub fn get(self, s: &PSetupState) -> &subsector_t {
         &s.subsectors[self.0 as usize]
-    }
-    pub fn get_mut(self, s: &mut PSetupState) -> &mut subsector_t {
-        &mut s.subsectors[self.0 as usize]
     }
 }
 
@@ -621,6 +608,7 @@ macro_rules! arr_ref {
             pub fn index(self) -> $idx {
                 self.0.wrapping_sub(1)
             }
+            #[allow(dead_code)] // not every handle type is tested for "none"
             pub fn is_none(self) -> bool {
                 self == $name::NONE
             }

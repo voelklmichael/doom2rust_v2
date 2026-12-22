@@ -17,10 +17,3 @@ pub fn W_Checksum(g: &mut GameState) -> sha1_digest_t {
     }
     SHA1_Final(&mut sha1_context)
 }
-
-pub struct WChecksumState {}
-impl WChecksumState {
-    pub const fn new() -> Self {
-        Self {}
-    }
-}

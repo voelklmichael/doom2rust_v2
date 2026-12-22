@@ -5,10 +5,8 @@ use crate::prelude::*;
 use crate::am_map::AmMapState;
 use crate::d_event::DEventState;
 use crate::d_items::DItemsState;
-use crate::d_iwad::DIwadState;
 use crate::d_loop::DLoopState;
 use crate::d_main::DMainState;
-use crate::d_mode::DModeState;
 use crate::d_net::DNetState;
 use crate::doomgeneric::DoomgenericState;
 use crate::doomstat::DoomstatState;
@@ -18,9 +16,7 @@ use crate::f_finale::FFinaleState;
 use crate::f_wipe::FWipeState;
 use crate::g_game::GGameState;
 use crate::hu_stuff::HuStuffState;
-use crate::i_cdmus::ICdmusState;
 use crate::i_input::IInputState;
-use crate::i_joystick::IJoystickState;
 use crate::i_sound::ISoundState;
 use crate::i_system::ISystemState;
 use crate::i_timer::ITimerState;
@@ -29,7 +25,6 @@ use crate::info::InfoState;
 use crate::m_controls::MControlsState;
 use crate::m_menu::MMenuState;
 use crate::m_random::MRandomState;
-use crate::oracle_state::OracleStateState;
 use crate::p_ceilng::PCeilngState;
 use crate::p_enemy::PEnemyState;
 use crate::p_inter::PInterState;
@@ -59,7 +54,6 @@ use crate::st_lib::StLibState;
 use crate::st_stuff::StStuffState;
 use crate::tables::TablesState;
 use crate::v_video::VVideoState;
-use crate::w_checksum::WChecksumState;
 use crate::w_wad::WWadState;
 use crate::wi_stuff::WiStuffState;
 
@@ -68,16 +62,11 @@ pub struct GameState {
     pub interned: ::alloc::collections::BTreeSet<&'static str>,
     pub m_random: MRandomState,
     pub dstrings: DstringsState,
-    pub i_cdmus: ICdmusState,
     pub sounds: SoundsState,
-    pub d_mode: DModeState,
     pub f_wipe: FWipeState,
-    pub i_joystick: IJoystickState,
-    pub oracle_state: OracleStateState,
     pub p_enemy: PEnemyState,
     pub p_user: PUserState,
     pub st_lib: StLibState,
-    pub w_checksum: WChecksumState,
     pub d_event: DEventState,
     pub d_net: DNetState,
     pub doomgeneric: DoomgenericState,
@@ -88,7 +77,6 @@ pub struct GameState {
     pub p_sight: PSightState,
     pub wi_stuff: WiStuffState,
     pub d_items: DItemsState,
-    pub d_iwad: DIwadState,
     pub p_ceilng: PCeilngState,
     pub p_saveg: PSavegState,
     pub r_plane: RPlaneState,
@@ -146,16 +134,11 @@ impl GameState {
             interned: ::alloc::collections::BTreeSet::new(),
             m_random: MRandomState::new(),
             dstrings: DstringsState::new(),
-            i_cdmus: ICdmusState::new(),
             sounds: SoundsState::new(),
-            d_mode: DModeState::new(),
             f_wipe: FWipeState::new(),
-            i_joystick: IJoystickState::new(),
-            oracle_state: OracleStateState::new(),
             p_enemy: PEnemyState::new(),
             p_user: PUserState::new(),
             st_lib: StLibState::new(),
-            w_checksum: WChecksumState::new(),
             d_event: DEventState::new(),
             d_net: DNetState::new(),
             doomgeneric: DoomgenericState::new(),
@@ -166,7 +149,6 @@ impl GameState {
             p_sight: PSightState::new(),
             wi_stuff: WiStuffState::new(),
             d_items: DItemsState::new(),
-            d_iwad: DIwadState::new(),
             p_ceilng: PCeilngState::new(),
             p_saveg: PSavegState::new(),
             r_plane: RPlaneState::new(),
