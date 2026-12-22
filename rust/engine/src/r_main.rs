@@ -154,15 +154,20 @@ pub fn R_PointToDist(g: &mut GameState, x: Fixed, y: Fixed) -> Fixed {
     dist
 }
 pub fn R_InitPointToAngle() {}
-pub fn R_ScaleFromGlobalAngle(g: &mut GameState, visangle: Angle) -> Fixed {
+pub fn R_ScaleFromGlobalAngle(
+    g: &GameState,
+    visangle: Angle,
+    normalangle: Angle,
+    distance: Fixed,
+) -> Fixed {
     let mut scale: Fixed;
 
     let anglea: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(g.r_main.viewangle));
-    let angleb: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(g.r_segs.rw_normalangle));
+    let angleb: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(normalangle));
     let sinea: Fixed = anglea.sin();
     let sineb: Fixed = angleb.sin();
     let num: Fixed = (g.r_main.projection * sineb) << g.r_main.detailshift;
-    let den: i32 = (g.r_segs.rw_distance * sinea).0;
+    let den: i32 = (distance * sinea).0;
     if den > num >> 16 {
         scale = num / Fixed(den);
         if scale > 64 * FRACUNIT {
@@ -370,7 +375,6 @@ pub fn R_SetupFrame(g: &mut GameState, player_num: usize) {
         for i in 0..MAXLIGHTSCALE {
             g.r_main.scalelightfixed[i as usize] = g.r_main.fixedcolormap;
         }
-        g.r_segs.walllights = g.r_main.scalelightfixed;
     } else {
         g.r_main.fixedcolormap = CM_NULL;
     }

@@ -11,14 +11,14 @@ use crate::types::{SideRef, SubsectorRef};
 pub fn R_ClearDrawSegs(g: &mut GameState) {
     g.r_bsp.ds_p = 0;
 }
-pub fn R_ClipSolidWallSegment(g: &mut GameState, first: i32, last: i32) {
+pub fn R_ClipSolidWallSegment(g: &mut GameState, angle1: Angle, first: i32, last: i32) {
     let mut start = 0usize;
     while g.r_bsp.solidsegs[start].last < first - 1 {
         start += 1;
     }
     if first < g.r_bsp.solidsegs[start].first {
         if last < g.r_bsp.solidsegs[start].first - 1 {
-            R_StoreWallRange(g, first, last);
+            R_StoreWallRange(g, angle1, first, last);
             let mut next = g.r_bsp.newend;
             g.r_bsp.newend += 1;
             while next != start {
@@ -30,7 +30,7 @@ pub fn R_ClipSolidWallSegment(g: &mut GameState, first: i32, last: i32) {
             return;
         }
         let f = g.r_bsp.solidsegs[start].first - 1;
-        R_StoreWallRange(g, first, f);
+        R_StoreWallRange(g, angle1, first, f);
         g.r_bsp.solidsegs[start].first = first;
     }
     if last <= g.r_bsp.solidsegs[start].last {
@@ -43,7 +43,7 @@ pub fn R_ClipSolidWallSegment(g: &mut GameState, first: i32, last: i32) {
             g.r_bsp.solidsegs[next].last + 1,
             g.r_bsp.solidsegs[next + 1].first - 1,
         );
-        R_StoreWallRange(g, a, b);
+        R_StoreWallRange(g, angle1, a, b);
         next += 1;
         if last <= g.r_bsp.solidsegs[next].last {
             g.r_bsp.solidsegs[start].last = g.r_bsp.solidsegs[next].last;
@@ -53,7 +53,7 @@ pub fn R_ClipSolidWallSegment(g: &mut GameState, first: i32, last: i32) {
     }
     if !merged {
         let a = g.r_bsp.solidsegs[next].last + 1;
-        R_StoreWallRange(g, a, last);
+        R_StoreWallRange(g, angle1, a, last);
         g.r_bsp.solidsegs[start].last = last;
     }
     if next == start {
@@ -70,18 +70,18 @@ pub fn R_ClipSolidWallSegment(g: &mut GameState, first: i32, last: i32) {
     }
     g.r_bsp.newend = start + 1;
 }
-pub fn R_ClipPassWallSegment(g: &mut GameState, first: i32, last: i32) {
+pub fn R_ClipPassWallSegment(g: &mut GameState, angle1: Angle, first: i32, last: i32) {
     let mut start = 0usize;
     while g.r_bsp.solidsegs[start].last < first - 1 {
         start += 1;
     }
     if first < g.r_bsp.solidsegs[start].first {
         if last < g.r_bsp.solidsegs[start].first - 1 {
-            R_StoreWallRange(g, first, last);
+            R_StoreWallRange(g, angle1, first, last);
             return;
         }
         let f = g.r_bsp.solidsegs[start].first - 1;
-        R_StoreWallRange(g, first, f);
+        R_StoreWallRange(g, angle1, first, f);
     }
     if last <= g.r_bsp.solidsegs[start].last {
         return;
@@ -91,14 +91,14 @@ pub fn R_ClipPassWallSegment(g: &mut GameState, first: i32, last: i32) {
             g.r_bsp.solidsegs[start].last + 1,
             g.r_bsp.solidsegs[start + 1].first - 1,
         );
-        R_StoreWallRange(g, a, b);
+        R_StoreWallRange(g, angle1, a, b);
         start += 1;
         if last <= g.r_bsp.solidsegs[start].last {
             return;
         }
     }
     let a = g.r_bsp.solidsegs[start].last + 1;
-    R_StoreWallRange(g, a, last);
+    R_StoreWallRange(g, angle1, a, last);
 }
 pub fn R_ClearClipSegs(g: &mut GameState) {
     g.r_bsp.solidsegs[0_usize].first = -0x7fffffff_i32;
@@ -127,7 +127,7 @@ pub fn R_AddLine(g: &mut GameState, line: SegRef) {
     if span >= ANG180 {
         return;
     }
-    g.r_segs.rw_angle1 = angle1.signed();
+    let seg_angle1 = angle1;
     angle1 = angle1.wrapping_sub(g.r_main.viewangle);
     angle2 = angle2.wrapping_sub(g.r_main.viewangle);
     tspan = angle1.wrapping_add(g.r_main.clipangle);
@@ -175,10 +175,10 @@ pub fn R_AddLine(g: &mut GameState, line: SegRef) {
         {
             return;
         }
-        R_ClipPassWallSegment(g, x1, x2 - 1);
+        R_ClipPassWallSegment(g, seg_angle1, x1, x2 - 1);
         return;
     }
-    R_ClipSolidWallSegment(g, x1, x2 - 1);
+    R_ClipSolidWallSegment(g, seg_angle1, x1, x2 - 1);
 }
 pub fn R_CheckBBox(g: &mut GameState, bspcoord: [Fixed; 4]) -> bool {
     let mut angle1: Angle;
