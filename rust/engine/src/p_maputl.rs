@@ -253,7 +253,7 @@ pub fn P_BlockThingsIterator(
     g: &mut GameState,
     x: i32,
     y: i32,
-    func: Option<fn(&mut GameState, MobjRef) -> bool>,
+    mut func: impl FnMut(&mut GameState, MobjRef) -> bool,
 ) -> bool {
     let mut mobj: MobjRef;
     if x < 0 || y < 0 || x >= g.p_setup.bmapwidth || y >= g.p_setup.bmapheight {
@@ -261,7 +261,7 @@ pub fn P_BlockThingsIterator(
     }
     mobj = g.p_setup.blocklinks[(y * g.p_setup.bmapwidth + x) as usize];
     while !mobj.is_none() {
-        if !func.expect("non-null function pointer")(g, mobj) {
+        if !func(g, mobj) {
             return false;
         }
         mobj = g.p_tick.mobj(mobj).bnext;
@@ -574,7 +574,7 @@ pub fn P_PathTraverse(
             return false;
         }
         if flags & PT_ADDTHINGS != 0
-            && !P_BlockThingsIterator(g, mapx, mapy, Some(PIT_AddThingIntercepts))
+            && !P_BlockThingsIterator(g, mapx, mapy, PIT_AddThingIntercepts)
         {
             return false;
         }
