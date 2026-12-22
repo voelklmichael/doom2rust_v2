@@ -50,14 +50,12 @@ fn WeaponSelectable(g: &mut GameState, weapon: weapontype_t) -> bool {
     {
         return false;
     }
-    if !g.g_game.players[g.g_game.consoleplayer as usize].weaponowned[weapon as usize] {
+    if !g.g_game.players[g.g_game.consoleplayer as usize].weaponowned[weapon] {
         return false;
     }
     if weapon == wp_fist
-        && g.g_game.players[g.g_game.consoleplayer as usize].weaponowned
-            [wp_chainsaw as i32 as usize]
-        && g.g_game.players[g.g_game.consoleplayer as usize].powers[pw_strength as i32 as usize]
-            == 0
+        && g.g_game.players[g.g_game.consoleplayer as usize].weaponowned[wp_chainsaw]
+        && g.g_game.players[g.g_game.consoleplayer as usize].powers[pw_strength] == 0
     {
         return false;
     }
@@ -646,9 +644,9 @@ pub fn G_PlayerReborn(g: &mut GameState, player: i32) {
     p.health = deh_initial_health;
     p.pendingweapon = wp_pistol;
     p.readyweapon = p.pendingweapon;
-    p.weaponowned[wp_fist as usize] = true;
-    p.weaponowned[wp_pistol as usize] = true;
-    p.ammo[am_clip as usize] = deh_initial_bullets;
+    p.weaponowned[wp_fist] = true;
+    p.weaponowned[wp_pistol] = true;
+    p.ammo[am_clip] = deh_initial_bullets;
     p.maxammo = maxammo;
 }
 pub fn G_CheckSpot(g: &mut GameState, playernum: i32, mthing: mapthing_t) -> bool {

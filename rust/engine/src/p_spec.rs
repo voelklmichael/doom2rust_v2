@@ -573,8 +573,7 @@ pub fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
     }
     match sector.get(&g.p_setup).special as i32 {
         5 => {
-            if player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] == 0
-                && g.p_tick.leveltime & 0x1f_i32 == 0
+            if player.get(&g.g_game).powers[pw_ironfeet] == 0 && g.p_tick.leveltime & 0x1f_i32 == 0
             {
                 P_DamageMobj(
                     g,
@@ -586,14 +585,13 @@ pub fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
             }
         }
         7 => {
-            if player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] == 0
-                && g.p_tick.leveltime & 0x1f_i32 == 0
+            if player.get(&g.g_game).powers[pw_ironfeet] == 0 && g.p_tick.leveltime & 0x1f_i32 == 0
             {
                 P_DamageMobj(g, player.get(&g.g_game).mo, MobjRef::NONE, MobjRef::NONE, 5);
             }
         }
         16 | 4 => {
-            if (player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] == 0 || P_Random(g) < 5)
+            if (player.get(&g.g_game).powers[pw_ironfeet] == 0 || P_Random(g) < 5)
                 && g.p_tick.leveltime & 0x1f_i32 == 0
             {
                 P_DamageMobj(

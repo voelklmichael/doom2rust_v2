@@ -190,15 +190,15 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
             (player.get(&g.g_game).cmd.buttons as i32 & BT_WEAPONMASK) >> BT_WEAPONSHIFT,
         );
         if newweapon == wp_fist
-            && player.get(&g.g_game).weaponowned[wp_chainsaw as i32 as usize]
+            && player.get(&g.g_game).weaponowned[wp_chainsaw]
             && !(player.get(&g.g_game).readyweapon == wp_chainsaw
-                && player.get(&g.g_game).powers[pw_strength as i32 as usize] != 0)
+                && player.get(&g.g_game).powers[pw_strength] != 0)
         {
             newweapon = wp_chainsaw;
         }
         if g.doomstat.gamemode == commercial
             && newweapon == wp_shotgun
-            && player.get(&g.g_game).weaponowned[wp_supershotgun as i32 as usize]
+            && player.get(&g.g_game).weaponowned[wp_supershotgun]
             && player.get(&g.g_game).readyweapon != wp_supershotgun
         {
             newweapon = wp_supershotgun;
@@ -219,23 +219,23 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
         player.get_mut(&mut g.g_game).usedown = false;
     }
     P_MovePsprites(g, player);
-    if player.get(&g.g_game).powers[pw_strength as i32 as usize] != 0 {
-        player.get_mut(&mut g.g_game).powers[pw_strength as i32 as usize] += 1;
+    if player.get(&g.g_game).powers[pw_strength] != 0 {
+        player.get_mut(&mut g.g_game).powers[pw_strength] += 1;
     }
-    if player.get(&g.g_game).powers[pw_invulnerability as i32 as usize] != 0 {
-        player.get_mut(&mut g.g_game).powers[pw_invulnerability as i32 as usize] -= 1;
+    if player.get(&g.g_game).powers[pw_invulnerability] != 0 {
+        player.get_mut(&mut g.g_game).powers[pw_invulnerability] -= 1;
     }
-    if player.get(&g.g_game).powers[pw_invisibility as i32 as usize] != 0 {
-        player.get_mut(&mut g.g_game).powers[pw_invisibility as i32 as usize] -= 1;
-        if player.get(&g.g_game).powers[pw_invisibility as i32 as usize] == 0 {
+    if player.get(&g.g_game).powers[pw_invisibility] != 0 {
+        player.get_mut(&mut g.g_game).powers[pw_invisibility] -= 1;
+        if player.get(&g.g_game).powers[pw_invisibility] == 0 {
             g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags &= !(MF_SHADOW);
         }
     }
-    if player.get(&g.g_game).powers[pw_infrared as i32 as usize] != 0 {
-        player.get_mut(&mut g.g_game).powers[pw_infrared as i32 as usize] -= 1;
+    if player.get(&g.g_game).powers[pw_infrared] != 0 {
+        player.get_mut(&mut g.g_game).powers[pw_infrared] -= 1;
     }
-    if player.get(&g.g_game).powers[pw_ironfeet as i32 as usize] != 0 {
-        player.get_mut(&mut g.g_game).powers[pw_ironfeet as i32 as usize] -= 1;
+    if player.get(&g.g_game).powers[pw_ironfeet] != 0 {
+        player.get_mut(&mut g.g_game).powers[pw_ironfeet] -= 1;
     }
     if player.get(&g.g_game).damagecount != 0 {
         player.get_mut(&mut g.g_game).damagecount -= 1;
@@ -243,17 +243,17 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
     if player.get(&g.g_game).bonuscount != 0 {
         player.get_mut(&mut g.g_game).bonuscount -= 1;
     }
-    if player.get(&g.g_game).powers[pw_invulnerability as i32 as usize] != 0 {
-        if player.get(&g.g_game).powers[pw_invulnerability as i32 as usize] > 4 * 32
-            || player.get(&g.g_game).powers[pw_invulnerability as i32 as usize] & 8 != 0
+    if player.get(&g.g_game).powers[pw_invulnerability] != 0 {
+        if player.get(&g.g_game).powers[pw_invulnerability] > 4 * 32
+            || player.get(&g.g_game).powers[pw_invulnerability] & 8 != 0
         {
             player.get_mut(&mut g.g_game).fixedcolormap = INVERSECOLORMAP;
         } else {
             player.get_mut(&mut g.g_game).fixedcolormap = 0;
         }
-    } else if player.get(&g.g_game).powers[pw_infrared as i32 as usize] != 0 {
-        if player.get(&g.g_game).powers[pw_infrared as i32 as usize] > 4 * 32
-            || player.get(&g.g_game).powers[pw_infrared as i32 as usize] & 8 != 0
+    } else if player.get(&g.g_game).powers[pw_infrared] != 0 {
+        if player.get(&g.g_game).powers[pw_infrared] > 4 * 32
+            || player.get(&g.g_game).powers[pw_infrared] & 8 != 0
         {
             player.get_mut(&mut g.g_game).fixedcolormap = 1;
         } else {

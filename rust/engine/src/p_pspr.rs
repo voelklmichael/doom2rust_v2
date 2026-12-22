@@ -56,14 +56,13 @@ pub fn P_BringUpWeapon(g: &mut GameState, player: PlayerRef) {
     if player.get(&g.g_game).pendingweapon == wp_chainsaw {
         S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_sawup);
     }
-    let newstate: statenum_t =
-        g.d_items.weaponinfo[player.get(&g.g_game).pendingweapon as usize].upstate;
+    let newstate: statenum_t = g.d_items.weaponinfo[player.get(&g.g_game).pendingweapon].upstate;
     player.get_mut(&mut g.g_game).pendingweapon = wp_nochange;
     player.get_mut(&mut g.g_game).psprites[ps_weapon as usize].sy = 128 * FRACUNIT;
     P_SetPsprite(g, player, ps_weapon, newstate);
 }
 pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> bool {
-    let ammo: ammotype_t = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].ammo;
+    let ammo: ammotype_t = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo;
     let count: i32 = if player.get(&g.g_game).readyweapon == wp_bfg {
         deh_bfg_cells_per_shot
     } else if player.get(&g.g_game).readyweapon == wp_supershotgun {
@@ -71,38 +70,38 @@ pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> bool {
     } else {
         1
     };
-    if ammo == am_noammo || player.get(&g.g_game).ammo[ammo as usize] >= count {
+    if ammo == am_noammo || player.get(&g.g_game).ammo[ammo] >= count {
         return true;
     }
     loop {
-        if player.get(&g.g_game).weaponowned[wp_plasma as i32 as usize]
-            && player.get(&g.g_game).ammo[am_cell as i32 as usize] != 0
+        if player.get(&g.g_game).weaponowned[wp_plasma]
+            && player.get(&g.g_game).ammo[am_cell] != 0
             && g.doomstat.gamemode != shareware
         {
             player.get_mut(&mut g.g_game).pendingweapon = wp_plasma;
-        } else if player.get(&g.g_game).weaponowned[wp_supershotgun as i32 as usize]
-            && player.get(&g.g_game).ammo[am_shell as i32 as usize] > 2
+        } else if player.get(&g.g_game).weaponowned[wp_supershotgun]
+            && player.get(&g.g_game).ammo[am_shell] > 2
             && g.doomstat.gamemode == commercial
         {
             player.get_mut(&mut g.g_game).pendingweapon = wp_supershotgun;
-        } else if player.get(&g.g_game).weaponowned[wp_chaingun as i32 as usize]
-            && player.get(&g.g_game).ammo[am_clip as i32 as usize] != 0
+        } else if player.get(&g.g_game).weaponowned[wp_chaingun]
+            && player.get(&g.g_game).ammo[am_clip] != 0
         {
             player.get_mut(&mut g.g_game).pendingweapon = wp_chaingun;
-        } else if player.get(&g.g_game).weaponowned[wp_shotgun as i32 as usize]
-            && player.get(&g.g_game).ammo[am_shell as i32 as usize] != 0
+        } else if player.get(&g.g_game).weaponowned[wp_shotgun]
+            && player.get(&g.g_game).ammo[am_shell] != 0
         {
             player.get_mut(&mut g.g_game).pendingweapon = wp_shotgun;
-        } else if player.get(&g.g_game).ammo[am_clip as i32 as usize] != 0 {
+        } else if player.get(&g.g_game).ammo[am_clip] != 0 {
             player.get_mut(&mut g.g_game).pendingweapon = wp_pistol;
-        } else if player.get(&g.g_game).weaponowned[wp_chainsaw as i32 as usize] {
+        } else if player.get(&g.g_game).weaponowned[wp_chainsaw] {
             player.get_mut(&mut g.g_game).pendingweapon = wp_chainsaw;
-        } else if player.get(&g.g_game).weaponowned[wp_missile as i32 as usize]
-            && player.get(&g.g_game).ammo[am_misl as i32 as usize] != 0
+        } else if player.get(&g.g_game).weaponowned[wp_missile]
+            && player.get(&g.g_game).ammo[am_misl] != 0
         {
             player.get_mut(&mut g.g_game).pendingweapon = wp_missile;
-        } else if player.get(&g.g_game).weaponowned[wp_bfg as i32 as usize]
-            && player.get(&g.g_game).ammo[am_cell as i32 as usize] > 40
+        } else if player.get(&g.g_game).weaponowned[wp_bfg]
+            && player.get(&g.g_game).ammo[am_cell] > 40
             && g.doomstat.gamemode != shareware
         {
             player.get_mut(&mut g.g_game).pendingweapon = wp_bfg;
@@ -114,7 +113,7 @@ pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> bool {
         }
     }
     {
-        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].downstate;
+        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].downstate;
         P_SetPsprite(g, player, ps_weapon, __a2);
     };
     false
@@ -124,14 +123,13 @@ pub fn P_FireWeapon(g: &mut GameState, player: PlayerRef) {
         return;
     }
     P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_ATK1);
-    let newstate: statenum_t =
-        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].atkstate;
+    let newstate: statenum_t = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].atkstate;
     P_SetPsprite(g, player, ps_weapon, newstate);
     P_NoiseAlert(g, player.get(&g.g_game).mo, player.get(&g.g_game).mo);
 }
 pub fn P_DropWeapon(g: &mut GameState, player: PlayerRef) {
     {
-        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].downstate;
+        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].downstate;
         P_SetPsprite(g, player, ps_weapon, __a2);
     };
 }
@@ -149,7 +147,7 @@ pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
         S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_sawidl);
     }
     if player.get(&g.g_game).pendingweapon != wp_nochange || player.get(&g.g_game).health == 0 {
-        newstate = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].downstate;
+        newstate = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].downstate;
         P_SetPsprite(g, player, ps_weapon, newstate);
         return;
     }
@@ -209,14 +207,13 @@ pub fn A_Raise(g: &mut GameState, player: PlayerRef, psp: usize) {
         return;
     }
     player.get_mut(&mut g.g_game).psprites[psp].sy = 32 * FRACUNIT;
-    let newstate: statenum_t =
-        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].readystate;
+    let newstate: statenum_t = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].readystate;
     P_SetPsprite(g, player, ps_weapon, newstate);
 }
 pub fn A_GunFlash(g: &mut GameState, player: PlayerRef, _psp: usize) {
     P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_ATK2);
     {
-        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].flashstate;
+        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].flashstate;
         P_SetPsprite(g, player, ps_flash, __a2);
     };
 }
@@ -225,7 +222,7 @@ pub fn A_Punch(g: &mut GameState, player: PlayerRef, _psp: usize) {
     let mut damage: i32;
 
     damage = (P_Random(g) % 10 + 1) << 1;
-    if player.get(&g.g_game).powers[pw_strength as i32 as usize] != 0 {
+    if player.get(&g.g_game).powers[pw_strength] != 0 {
         damage *= 10;
     }
     angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle;
@@ -303,18 +300,19 @@ pub fn A_Saw(g: &mut GameState, player: PlayerRef, _psp: usize) {
     }
     g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags |= MF_JUSTATTACKED;
 }
-fn DecreaseAmmo(g: &mut GameState, player: PlayerRef, ammonum: i32, amount: i32) {
-    if ammonum < NUMAMMO as i32 {
-        player.get_mut(&mut g.g_game).ammo[ammonum as usize] -= amount;
+fn DecreaseAmmo(g: &mut GameState, player: PlayerRef, ammonum: ammotype_t, amount: i32) {
+    if ammonum != am_noammo {
+        player.get_mut(&mut g.g_game).ammo[ammonum] -= amount;
     } else {
-        player.get_mut(&mut g.g_game).maxammo[(ammonum - NUMAMMO as i32) as usize] -= amount;
+        // C indexes maxammo[am_noammo - NUMAMMO], which is the shell slot.
+        player.get_mut(&mut g.g_game).maxammo[am_shell] -= amount;
     };
 }
 pub fn A_FireMissile(g: &mut GameState, player: PlayerRef, _psp: usize) {
     DecreaseAmmo(
         g,
         player,
-        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].ammo as i32,
+        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo,
         1,
     );
     P_SpawnPlayerMissile(g, player.get(&g.g_game).mo, MT_ROCKET);
@@ -323,7 +321,7 @@ pub fn A_FireBFG(g: &mut GameState, player: PlayerRef, _psp: usize) {
     DecreaseAmmo(
         g,
         player,
-        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].ammo as i32,
+        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo,
         deh_bfg_cells_per_shot,
     );
     P_SpawnPlayerMissile(g, player.get(&g.g_game).mo, MT_BFG);
@@ -332,11 +330,11 @@ pub fn A_FirePlasma(g: &mut GameState, player: PlayerRef, _psp: usize) {
     DecreaseAmmo(
         g,
         player,
-        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].ammo as i32,
+        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo,
         1,
     );
     {
-        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].flashstate
+        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].flashstate
             + (P_Random(g) & 1) as statenum_t;
         P_SetPsprite(g, player, ps_flash, __a2);
     };
@@ -371,11 +369,11 @@ pub fn A_FirePistol(g: &mut GameState, player: PlayerRef, _psp: usize) {
     DecreaseAmmo(
         g,
         player,
-        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].ammo as i32,
+        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo,
         1,
     );
     {
-        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].flashstate;
+        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].flashstate;
         P_SetPsprite(g, player, ps_flash, __a2);
     };
     P_BulletSlope(g, player.get(&g.g_game).mo);
@@ -392,11 +390,11 @@ pub fn A_FireShotgun(g: &mut GameState, player: PlayerRef, _psp: usize) {
     DecreaseAmmo(
         g,
         player,
-        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].ammo as i32,
+        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo,
         1,
     );
     {
-        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].flashstate;
+        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].flashstate;
         P_SetPsprite(g, player, ps_flash, __a2);
     };
     P_BulletSlope(g, player.get(&g.g_game).mo);
@@ -415,11 +413,11 @@ pub fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
     DecreaseAmmo(
         g,
         player,
-        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].ammo as i32,
+        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo,
         2,
     );
     {
-        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].flashstate;
+        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].flashstate;
         P_SetPsprite(g, player, ps_flash, __a2);
     };
     P_BulletSlope(g, player.get(&g.g_game).mo);
@@ -439,7 +437,7 @@ pub fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
 pub fn A_FireCGun(g: &mut GameState, player: PlayerRef, psp: usize) {
     S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_pistol);
     if player.get(&g.g_game).ammo
-        [g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].ammo as usize]
+        [g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo as usize]
         == 0
     {
         return;
@@ -448,12 +446,12 @@ pub fn A_FireCGun(g: &mut GameState, player: PlayerRef, psp: usize) {
     DecreaseAmmo(
         g,
         player,
-        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].ammo as i32,
+        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo,
         1,
     );
     {
         let __a2 = player.get(&g.g_game).psprites[psp].state.index()
-            + g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].flashstate
+            + g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].flashstate
             - S_CHAIN1;
         P_SetPsprite(g, player, ps_flash, __a2);
     };

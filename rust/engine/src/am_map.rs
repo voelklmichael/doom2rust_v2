@@ -742,7 +742,7 @@ pub fn AM_drawWalls(g: &mut GameState) {
                     };
                 }
             }
-        } else if g.g_game.players[g.am_map.plr].powers[pw_allmap as i32 as usize] != 0
+        } else if g.g_game.players[g.am_map.plr].powers[pw_allmap] != 0
             && g.p_setup.lines[(i) as usize].flags as i32 & LINE_NEVERSEE == 0
         {
             AM_drawMline(g, &l, GRAYS + 3);
@@ -836,7 +836,7 @@ pub fn AM_drawPlayers(g: &mut GameState) {
         if !(g.g_game.deathmatch != 0 && !g.g_game.singledemo && p != g.am_map.plr)
             && !(!g.g_game.playeringame[i as usize])
         {
-            if g.g_game.players[p].powers[pw_invisibility as i32 as usize] != 0 {
+            if g.g_game.players[p].powers[pw_invisibility] != 0 {
                 color = 246;
             } else {
                 color = their_colors[their_color as usize];

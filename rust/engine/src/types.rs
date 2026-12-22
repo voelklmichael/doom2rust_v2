@@ -3464,3 +3464,24 @@ pub struct memblock_s {
 pub const MEM_ALIGN: usize = ::core::mem::size_of::<*mut ::core::ffi::c_void>();
 pub const ZONEID: i32 = 0x1d4a11_i32;
 pub const MINFRAGMENT: i32 = 64;
+
+/// Lets the arrays with one slot per variant be indexed by the enum itself.
+macro_rules! index_by_enum {
+    ($e:ident, $len:literal) => {
+        impl<T> core::ops::Index<$e> for [T; $len] {
+            type Output = T;
+            fn index(&self, i: $e) -> &T {
+                &self[i as usize]
+            }
+        }
+        impl<T> core::ops::IndexMut<$e> for [T; $len] {
+            fn index_mut(&mut self, i: $e) -> &mut T {
+                &mut self[i as usize]
+            }
+        }
+    };
+}
+index_by_enum!(weapontype_t, 9);
+index_by_enum!(powertype_t, 6);
+index_by_enum!(card_t, 6);
+index_by_enum!(ammotype_t, 4);
