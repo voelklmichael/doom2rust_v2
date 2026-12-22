@@ -32,7 +32,6 @@ use crate::p_plats::PPlatsState;
 use crate::p_pspr::PPsprState;
 use crate::p_saveg::PSavegState;
 use crate::p_setup::PSetupState;
-use crate::p_sight::PSightState;
 use crate::p_spec::PSpecState;
 use crate::p_switch::PSwitchState;
 use crate::p_tick::PTickState;
@@ -69,7 +68,6 @@ pub struct GameState {
     pub f_finale: FFinaleState,
     pub i_input: IInputState,
     pub i_sound: ISoundState,
-    pub p_sight: PSightState,
     pub wi_stuff: WiStuffState,
     pub p_ceilng: PCeilngState,
     pub p_saveg: PSavegState,
@@ -137,7 +135,6 @@ impl GameState {
             f_finale: FFinaleState::new(),
             i_input: IInputState::new(),
             i_sound: ISoundState::new(),
-            p_sight: PSightState::new(),
             wi_stuff: WiStuffState::new(),
             p_ceilng: PCeilngState::new(),
             p_saveg: PSavegState::new(),
