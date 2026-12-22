@@ -177,8 +177,8 @@ pub fn R_GetColumn(s: &mut Scene, tex: i32, col: i32) -> (Src, usize) {
 
 pub fn R_InitTextures(g: &mut GameState) {
     // PNAMES: patch number -> lump
-    let pn_lump = W_GetNumForName(g, "PNAMES");
-    let pnames = W_LumpData(&mut g.sim(), pn_lump as u32).to_vec();
+    let pn_lump = W_GetNumForName(&g.w_wad, "PNAMES");
+    let pnames = W_LumpData(&g.w_wad, pn_lump as u32).to_vec();
     let nummappatches = rd_i32(&pnames, 0);
     let mut patchlookup: Vec<i32> = Vec::with_capacity(nummappatches.max(0) as usize);
     for i in 0..nummappatches.max(0) as usize {
@@ -186,13 +186,13 @@ pub fn R_InitTextures(g: &mut GameState) {
         let raw: Vec<u8> = (0..8).map(|k| rd_u8(&pnames, 4 + i * 8 + k)).collect();
         let n = raw.iter().position(|&c| c == 0).unwrap_or(8);
         let name = String::from_utf8_lossy(&raw[..n]).into_owned();
-        patchlookup.push(W_CheckNumForName(&mut g.sim(), &name));
+        patchlookup.push(W_CheckNumForName(&g.w_wad, &name));
     }
-    let l1 = W_GetNumForName(g, "TEXTURE1");
-    let maptex1 = W_LumpData(&mut g.sim(), l1 as u32).to_vec();
-    let l2 = W_CheckNumForName(&mut g.sim(), "TEXTURE2");
+    let l1 = W_GetNumForName(&g.w_wad, "TEXTURE1");
+    let maptex1 = W_LumpData(&g.w_wad, l1 as u32).to_vec();
+    let l2 = W_CheckNumForName(&g.w_wad, "TEXTURE2");
     let maptex2: Vec<u8> = if l2 != -1 {
-        W_LumpData(&mut g.sim(), l2 as u32).to_vec()
+        W_LumpData(&g.w_wad, l2 as u32).to_vec()
     } else {
         Vec::new()
     };
@@ -200,8 +200,8 @@ pub fn R_InitTextures(g: &mut GameState) {
     let numtextures2 = if l2 != -1 { rd_i32(&maptex2, 0) } else { 0 };
     let numtextures = numtextures1 + numtextures2;
     g.assets.numtextures = numtextures;
-    let temp1 = W_GetNumForName(g, "S_START");
-    let temp2 = W_GetNumForName(g, "S_END") - 1;
+    let temp1 = W_GetNumForName(&g.w_wad, "S_START");
+    let temp2 = W_GetNumForName(&g.w_wad, "S_END") - 1;
     let temp3 = (temp2 - temp1 + 63) / 64 + (numtextures + 63) / 64;
     if I_ConsoleStdout() {
         host_print!(g, "[");
@@ -303,15 +303,15 @@ pub fn R_InitTextures(g: &mut GameState) {
 }
 
 pub fn R_InitFlats(g: &mut GameState) {
-    g.assets.firstflat = W_GetNumForName(g, "F_START") + 1;
-    g.assets.lastflat = W_GetNumForName(g, "F_END") - 1;
+    g.assets.firstflat = W_GetNumForName(&g.w_wad, "F_START") + 1;
+    g.assets.lastflat = W_GetNumForName(&g.w_wad, "F_END") - 1;
     g.assets.numflats = g.assets.lastflat - g.assets.firstflat + 1;
     g.assets.flattranslation = (0..=g.assets.numflats).collect();
 }
 
 pub fn R_InitSpriteLumps(g: &mut GameState) {
-    g.assets.firstspritelump = W_GetNumForName(g, "S_START") + 1;
-    g.assets.lastspritelump = W_GetNumForName(g, "S_END") - 1;
+    g.assets.firstspritelump = W_GetNumForName(&g.w_wad, "S_START") + 1;
+    g.assets.lastspritelump = W_GetNumForName(&g.w_wad, "S_END") - 1;
     g.assets.numspritelumps = g.assets.lastspritelump - g.assets.firstspritelump + 1;
     g.assets.spritewidth.clear();
     g.assets.spriteoffset.clear();
@@ -335,8 +335,8 @@ pub fn R_InitSpriteLumps(g: &mut GameState) {
 }
 
 pub fn R_InitColormaps(g: &mut GameState) {
-    let lump = W_GetNumForName(g, "COLORMAP");
-    g.assets.colormaps = W_LumpData(&mut g.sim(), lump as u32).to_vec();
+    let lump = W_GetNumForName(&g.w_wad, "COLORMAP");
+    g.assets.colormaps = W_LumpData(&g.w_wad, lump as u32).to_vec();
 }
 
 pub fn R_InitData(g: &mut GameState) {
@@ -350,7 +350,7 @@ pub fn R_InitData(g: &mut GameState) {
 }
 
 pub fn R_FlatNumForName(g: &mut Sim, name: &str) -> i32 {
-    let i = W_CheckNumForName(g, name);
+    let i = W_CheckNumForName(&g.w_wad, name);
     if i == -1 {
         let shown = &name.as_bytes()[..name.len().min(8)];
         panic!(

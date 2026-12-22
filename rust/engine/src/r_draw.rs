@@ -257,7 +257,7 @@ pub fn R_FillBackScreen(g: &mut GameState) {
     } else {
         name1
     };
-    let lump = W_GetNumForName(g, name);
+    let lump = W_GetNumForName(&g.w_wad, name);
     let flat = &g.w_wad.lumps[lump as usize].data;
     let bg = &mut g.v_video.background;
     let mut dest = 0usize;
@@ -276,7 +276,7 @@ pub fn R_FillBackScreen(g: &mut GameState) {
         dest += rem;
     }
     V_UseScreen(g, Screen::Background);
-    let mut patch = W_Patch(g, "brdr_t");
+    let mut patch = W_Patch(&g.w_wad, "brdr_t");
     let mut x = 0;
     while x < g.renderer.draw.scaledviewwidth {
         V_DrawPatch(
@@ -287,7 +287,7 @@ pub fn R_FillBackScreen(g: &mut GameState) {
         );
         x += 8;
     }
-    patch = W_Patch(g, "brdr_b");
+    patch = W_Patch(&g.w_wad, "brdr_b");
     x = 0;
     while x < g.renderer.draw.scaledviewwidth {
         V_DrawPatch(
@@ -298,7 +298,7 @@ pub fn R_FillBackScreen(g: &mut GameState) {
         );
         x += 8;
     }
-    patch = W_Patch(g, "brdr_l");
+    patch = W_Patch(&g.w_wad, "brdr_l");
     let mut y = 0;
     while y < g.renderer.draw.viewheight {
         V_DrawPatch(
@@ -309,7 +309,7 @@ pub fn R_FillBackScreen(g: &mut GameState) {
         );
         y += 8;
     }
-    patch = W_Patch(g, "brdr_r");
+    patch = W_Patch(&g.w_wad, "brdr_r");
     y = 0;
     while y < g.renderer.draw.viewheight {
         V_DrawPatch(
@@ -320,28 +320,28 @@ pub fn R_FillBackScreen(g: &mut GameState) {
         );
         y += 8;
     }
-    let p = W_Patch(g, "brdr_tl");
+    let p = W_Patch(&g.w_wad, "brdr_tl");
     V_DrawPatch(
         g,
         g.renderer.draw.viewwindowx - 8,
         g.renderer.draw.viewwindowy - 8,
         p,
     );
-    let p = W_Patch(g, "brdr_tr");
+    let p = W_Patch(&g.w_wad, "brdr_tr");
     V_DrawPatch(
         g,
         g.renderer.draw.viewwindowx + g.renderer.draw.scaledviewwidth,
         g.renderer.draw.viewwindowy - 8,
         p,
     );
-    let p = W_Patch(g, "brdr_bl");
+    let p = W_Patch(&g.w_wad, "brdr_bl");
     V_DrawPatch(
         g,
         g.renderer.draw.viewwindowx - 8,
         g.renderer.draw.viewwindowy + g.renderer.draw.viewheight,
         p,
     );
-    let p = W_Patch(g, "brdr_br");
+    let p = W_Patch(&g.w_wad, "brdr_br");
     V_DrawPatch(
         g,
         g.renderer.draw.viewwindowx + g.renderer.draw.scaledviewwidth,

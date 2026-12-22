@@ -498,7 +498,7 @@ pub fn ST_doPaletteStuff(g: &mut GameState) {
     if palette != g.ui.status_bar.st_palette {
         g.ui.status_bar.st_palette = palette;
         let lump = g.ui.status_bar.lu_palette;
-        let all = W_LumpVec(&mut g.sim(), lump);
+        let all = W_LumpVec(&g.w_wad, lump);
         let at = (palette * 768) as usize;
         I_SetPaletteBytes(g, &all[at..at + 768]);
     }
@@ -560,56 +560,56 @@ fn ST_loadUnloadGraphics(g: &mut GameState) {
     let mut facenum: i32;
     for i in 0..10 {
         let namebuf_s: String = ::alloc::format!("STTNUM{}", i);
-        g.ui.status_bar.tallnum[i as usize] = W_Patch(g, &namebuf_s);
+        g.ui.status_bar.tallnum[i as usize] = W_Patch(&g.w_wad, &namebuf_s);
         let namebuf_s: String = ::alloc::format!("STYSNUM{}", i);
-        g.ui.status_bar.shortnum[i as usize] = W_Patch(g, &namebuf_s);
+        g.ui.status_bar.shortnum[i as usize] = W_Patch(&g.w_wad, &namebuf_s);
     }
-    g.ui.status_bar.tallpercent = W_Patch(g, "STTPRCNT");
+    g.ui.status_bar.tallpercent = W_Patch(&g.w_wad, "STTPRCNT");
     for i in 0..CARD_COUNT {
         let namebuf_s: String = ::alloc::format!("STKEYS{}", i);
-        g.ui.status_bar.keys[i] = W_Patch(g, &namebuf_s);
+        g.ui.status_bar.keys[i] = W_Patch(&g.w_wad, &namebuf_s);
     }
-    g.ui.status_bar.armsbg = W_Patch(g, "STARMS");
+    g.ui.status_bar.armsbg = W_Patch(&g.w_wad, "STARMS");
     for i in 0..6 {
         let namebuf_s: String = ::alloc::format!("STGNUM{}", i + 2);
-        g.ui.status_bar.arms[i as usize][0] = W_Patch(g, &namebuf_s);
+        g.ui.status_bar.arms[i as usize][0] = W_Patch(&g.w_wad, &namebuf_s);
         g.ui.status_bar.arms[i as usize][1_usize] = g.ui.status_bar.shortnum[(i + 2) as usize];
     }
     let namebuf_s: String = ::alloc::format!("STFB{}", g.rules.consoleplayer);
-    g.ui.status_bar.faceback = W_Patch(g, &namebuf_s);
-    g.ui.status_bar.sbar = W_Patch(g, "STBAR");
+    g.ui.status_bar.faceback = W_Patch(&g.w_wad, &namebuf_s);
+    g.ui.status_bar.sbar = W_Patch(&g.w_wad, "STBAR");
     facenum = 0;
     for i in 0..ST_NUMPAINFACES {
         for j in 0..ST_NUMSTRAIGHTFACES {
             let namebuf_s: String = ::alloc::format!("STFST{}{}", i, j);
-            g.ui.status_bar.faces[facenum as usize] = W_Patch(g, &namebuf_s);
+            g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, &namebuf_s);
             facenum += 1;
         }
         let namebuf_s: String = ::alloc::format!("STFTR{}0", i);
-        g.ui.status_bar.faces[facenum as usize] = W_Patch(g, &namebuf_s);
+        g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFTL{}0", i);
-        g.ui.status_bar.faces[facenum as usize] = W_Patch(g, &namebuf_s);
+        g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFOUCH{}", i);
-        g.ui.status_bar.faces[facenum as usize] = W_Patch(g, &namebuf_s);
+        g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFEVL{}", i);
-        g.ui.status_bar.faces[facenum as usize] = W_Patch(g, &namebuf_s);
+        g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFKILL{}", i);
-        g.ui.status_bar.faces[facenum as usize] = W_Patch(g, &namebuf_s);
+        g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, &namebuf_s);
         facenum += 1;
     }
-    g.ui.status_bar.faces[facenum as usize] = W_Patch(g, "STFGOD0");
+    g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, "STFGOD0");
     facenum += 1;
-    g.ui.status_bar.faces[facenum as usize] = W_Patch(g, "STFDEAD0");
+    g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, "STFDEAD0");
 }
 pub fn ST_loadGraphics(g: &mut GameState) {
     ST_loadUnloadGraphics(g);
 }
 pub fn ST_loadData(g: &mut GameState) {
-    g.ui.status_bar.lu_palette = W_GetNumForName(g, "PLAYPAL");
+    g.ui.status_bar.lu_palette = W_GetNumForName(&g.w_wad, "PLAYPAL");
     ST_loadGraphics(g);
 }
 pub fn ST_initData(g: &mut GameState) {
@@ -767,7 +767,7 @@ pub fn ST_Stop(g: &mut GameState) {
     }
     {
         let lump = g.ui.status_bar.lu_palette;
-        let __a0 = W_LumpVec(&mut g.sim(), lump);
+        let __a0 = W_LumpVec(&g.w_wad, lump);
         I_SetPaletteBytes(g, &__a0);
     };
     g.ui.status_bar.st_stopped = true;

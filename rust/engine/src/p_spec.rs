@@ -63,7 +63,7 @@ pub fn P_InitPicAnims(g: &mut Sim) {
             picnum = R_TextureNumForName(g, &endname);
             basepic = R_TextureNumForName(g, &startname);
         } else {
-            if W_CheckNumForName(g, &startname) == -1 {
+            if W_CheckNumForName(&g.w_wad, &startname) == -1 {
                 i += 1;
                 continue;
             }

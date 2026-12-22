@@ -32,7 +32,7 @@ use crate::types::MobjRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
 use crate::v_video::V_ScreenShot;
-use crate::w_wad::{W_CheckNumForName, W_LumpVecName, W_ReleaseLumpName};
+use crate::w_wad::{W_CheckNumForName, W_LumpVecName};
 use crate::wi_stuff::{WI_End, WI_Start, WI_Ticker};
 fn WeaponSelectable(g: &mut GameState, weapon: weapontype_t) -> bool {
     if weapon == wp_supershotgun
@@ -767,7 +767,7 @@ pub fn G_ExitLevel(g: &mut Sim) {
 }
 pub fn G_SecretExitLevel(g: &mut Sim) {
     g.requests.secretexit =
-        !(g.doomstat.gamemode == commercial && W_CheckNumForName(g, "map31") < 0);
+        !(g.doomstat.gamemode == commercial && W_CheckNumForName(&g.w_wad, "map31") < 0);
     g.requests.gameaction = ga_completed;
 }
 pub fn G_DoCompleted(g: &mut GameState) {
@@ -1245,7 +1245,7 @@ fn DemoVersionDescription(version: i32) -> String {
 pub fn G_DoPlayDemo(g: &mut GameState) {
     g.requests.gameaction = ga_nothing;
     let defdemo = g.demo.defdemoname.clone();
-    let mut lump = W_LumpVecName(g, &defdemo);
+    let mut lump = W_LumpVecName(&g.w_wad, &defdemo);
     // a demo without end marker would read past the lump in vanilla; stop at an appended marker instead
     lump.push(DEMOMARKER as byte);
     g.demo.demobuffer = lump;
@@ -1313,7 +1313,6 @@ pub fn G_CheckDemoStatus(g: &mut GameState) -> bool {
     if g.demo.demoplayback {
         {
             let __a0 = &g.demo.defdemoname.clone();
-            W_ReleaseLumpName(g, __a0);
         };
         g.demo.demoplayback = false;
         g.demo.netdemo = false;

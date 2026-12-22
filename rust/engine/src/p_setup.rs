@@ -49,7 +49,7 @@ fn rdname(d: &[u8], o: usize) -> String {
     }
 }
 fn lump_count(g: &mut Sim, lump: i32, size: usize) -> (Vec<u8>, usize) {
-    let d = W_LumpVec(g, lump);
+    let d = W_LumpVec(&g.w_wad, lump);
     let n = d.len() / size;
     (d, n)
 }
@@ -261,7 +261,7 @@ pub fn P_LoadSideDefs(g: &mut Sim, lump: i32) {
     g.world.level.sides = v;
 }
 pub fn P_LoadBlockMap(g: &mut Sim, lump: i32) {
-    let d = W_LumpVec(g, lump);
+    let d = W_LumpVec(&g.w_wad, lump);
     g.world.level.blockmaplump = (0..d.len() / 2).map(|i| rd16(&d, i * 2)).collect();
     let h = |i: usize| g.world.level.blockmaplump.get(i).copied().unwrap_or(0);
     let (ox, oy, w, ht) = (h(0), h(1), h(2), h(3));
@@ -378,7 +378,7 @@ fn PadRejectArray(g: &mut Sim, array: &mut [u8]) {
 }
 fn P_LoadReject(g: &mut Sim, lumpnum: i32) {
     let minlength = ((g.world.level.numsectors * g.world.level.numsectors + 7) / 8) as usize;
-    let mut d = W_LumpVec(g, lumpnum);
+    let mut d = W_LumpVec(&g.w_wad, lumpnum);
     let lumplen = d.len();
     if lumplen < minlength {
         d.resize(minlength, 0);
@@ -413,7 +413,7 @@ pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32)
             ('0' as i32 + map) as u8 as char
         )
     };
-    let lumpnum: i32 = W_GetNumForName(g, &lumpname_s);
+    let lumpnum: i32 = W_GetNumForName(&g.w_wad, &lumpname_s);
     g.world.thinkers.leveltime = 0;
     P_LoadBlockMap(&mut g.sim(), lumpnum + ML_BLOCKMAP);
     P_LoadVertexes(&mut g.sim(), lumpnum + ML_VERTEXES);

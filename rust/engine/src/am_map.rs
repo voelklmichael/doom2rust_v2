@@ -7,7 +7,6 @@ use crate::w_wad::{PatchH, W_Patch};
 use crate::game::GameState;
 use crate::st_stuff::ST_Responder;
 use crate::v_video::V_DrawPatch;
-use crate::w_wad::W_ReleaseLumpName;
 pub const AM_MSGENTERED: i32 = AM_MSGHEADER | ('e' as i32) << 8;
 pub const AM_MSGEXITED: i32 = AM_MSGHEADER | ('x' as i32) << 8;
 pub const THINTRIANGLE_GUY: [mline_t; 3] = [
@@ -185,13 +184,7 @@ pub fn AM_initVariables(g: &mut GameState) {
 pub fn AM_loadPics(g: &mut GameState) {
     for i in 0..10 {
         let namebuf_s: String = ::alloc::format!("AMMNUM{}", i);
-        g.ui.automap.marknums[i as usize] = W_Patch(g, &namebuf_s);
-    }
-}
-pub fn AM_unloadPics(g: &mut GameState) {
-    for i in 0..10 {
-        let namebuf_s: String = ::alloc::format!("AMMNUM{}", i);
-        W_ReleaseLumpName(g, &namebuf_s);
+        g.ui.automap.marknums[i as usize] = W_Patch(&g.w_wad, &namebuf_s);
     }
 }
 pub fn AM_clearMarks(g: &mut GameState) {
@@ -223,7 +216,6 @@ pub fn AM_Stop(g: &mut GameState) {
         data3: 0,
         data4: 0,
     };
-    AM_unloadPics(g);
     g.ui.automap.automapactive = false;
     ST_Responder(g, &st_notify);
     g.ui.automap.stopped = true;

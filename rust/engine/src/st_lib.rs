@@ -157,7 +157,7 @@ impl st_binicon_t {
 }
 
 pub fn STlib_init(g: &mut GameState) {
-    g.ui.widgets.sttminus = W_Patch(g, "STTMINUS");
+    g.ui.widgets.sttminus = W_Patch(&g.w_wad, "STTMINUS");
 }
 pub fn STlib_initNum(
     n: &mut st_number_t,
@@ -182,8 +182,8 @@ pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t) -> st_number_t {
     let value = st_val(g, n.num);
     let mut num: i32 = value;
     let font0 = st_font(g, n.p)[0];
-    let w: i32 = patch_width(g, font0);
-    let h: i32 = patch_height(g, font0);
+    let w: i32 = patch_width(&g.w_wad, font0);
+    let h: i32 = patch_height(&g.w_wad, font0);
     n.oldnum = value;
     let neg = num < 0;
     if neg {
@@ -277,10 +277,10 @@ pub fn STlib_updateMultIcon(
     if st_on(g, mi.on) && (mi.oldinum != inum || refresh) && inum != -1 {
         if mi.oldinum != -1 {
             let old = st_font(g, mi.p)[mi.oldinum as usize];
-            let x = mi.x - patch_leftoffset(g, old);
-            let y = mi.y - patch_topoffset(g, old);
-            let w = patch_width(g, old);
-            let h = patch_height(g, old);
+            let x = mi.x - patch_leftoffset(&g.w_wad, old);
+            let y = mi.y - patch_topoffset(&g.w_wad, old);
+            let w = patch_width(&g.w_wad, old);
+            let h = patch_height(&g.w_wad, old);
             if y - ST_Y < 0 {
                 I_Error(g, "updateMultIcon: y - ST_Y < 0");
             }
@@ -303,10 +303,10 @@ pub fn STlib_initBinIcon(b: &mut st_binicon_t, x: i32, y: i32, i: PatchH, val: S
 pub fn STlib_updateBinIcon(g: &mut GameState, mut bi: st_binicon_t, refresh: bool) -> st_binicon_t {
     let val = (st_val(g, bi.val)) != 0;
     if st_on(g, bi.on) && (bi.oldval != val || refresh) {
-        let x = bi.x - patch_leftoffset(g, bi.p);
-        let y = bi.y - patch_topoffset(g, bi.p);
-        let w = patch_width(g, bi.p);
-        let h = patch_height(g, bi.p);
+        let x = bi.x - patch_leftoffset(&g.w_wad, bi.p);
+        let y = bi.y - patch_topoffset(&g.w_wad, bi.p);
+        let w = patch_width(&g.w_wad, bi.p);
+        let h = patch_height(&g.w_wad, bi.p);
         if y - ST_Y < 0 {
             I_Error(g, "updateBinIcon: y - ST_Y < 0");
         }

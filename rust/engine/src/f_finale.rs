@@ -116,7 +116,7 @@ pub fn F_TextWrite(g: &mut GameState) {
     let mut c: i32;
     let mut cx: i32;
     let mut cy: i32;
-    let src = W_LumpVecName(g, g.ui.finale.finaleflat);
+    let src = W_LumpVecName(&g.w_wad, g.ui.finale.finaleflat);
     for y in 0..SCREENHEIGHT as usize {
         for x in 0..SCREENWIDTH as usize {
             g.i_video.video[y * SCREENWIDTH as usize + x] = src[((y & 63) << 6) + (x & 63)];
@@ -141,7 +141,7 @@ pub fn F_TextWrite(g: &mut GameState) {
             if !(0..=HU_FONTSIZE).contains(&c) {
                 cx += 4;
             } else {
-                w = patch_width(g, g.ui.hud.hu_font[c as usize]);
+                w = patch_width(&g.w_wad, g.ui.hud.hu_font[c as usize]);
                 if cx + w > SCREENWIDTH {
                     break;
                 }
@@ -336,7 +336,7 @@ pub fn F_CastPrint(g: &mut GameState, text: &str) {
         if !(0..=HU_FONTSIZE).contains(&c) {
             width += 4;
         } else {
-            width += patch_width(g, g.ui.hud.hu_font[c as usize]);
+            width += patch_width(&g.w_wad, g.ui.hud.hu_font[c as usize]);
         }
     }
     let mut cx = 160 - width / 2;
@@ -345,7 +345,7 @@ pub fn F_CastPrint(g: &mut GameState, text: &str) {
         if !(0..=HU_FONTSIZE).contains(&c) {
             cx += 4;
         } else {
-            let w = patch_width(g, g.ui.hud.hu_font[c as usize]);
+            let w = patch_width(&g.w_wad, g.ui.hud.hu_font[c as usize]);
             {
                 let __a2 = g.ui.hud.hu_font[c as usize];
                 V_DrawPatch(g, cx, 180, __a2);
@@ -356,7 +356,7 @@ pub fn F_CastPrint(g: &mut GameState, text: &str) {
 }
 pub fn F_CastDrawer(g: &mut GameState) {
     {
-        let __a2 = W_Patch(g, "BOSSBACK");
+        let __a2 = W_Patch(&g.w_wad, "BOSSBACK");
         V_DrawPatch(g, 0, 0, __a2);
     };
     {
@@ -371,7 +371,7 @@ pub fn F_CastDrawer(g: &mut GameState) {
     let flip: bool = (sprframe.flip[0]) != 0;
     let patch: PatchH = {
         let __a0 = lump + g.assets.firstspritelump;
-        W_PatchNum(g, __a0)
+        W_PatchNum(&g.w_wad, __a0)
     };
     if flip {
         V_DrawPatchFlipped(g, 160, 170, patch);
@@ -396,8 +396,8 @@ pub fn F_BunnyScroll(g: &mut GameState) {
     let mut scrolled: i32;
 
     let mut stage: i32;
-    let p1: PatchH = W_Patch(g, "PFUB2");
-    let p2: PatchH = W_Patch(g, "PFUB1");
+    let p1: PatchH = W_Patch(&g.w_wad, "PFUB2");
+    let p2: PatchH = W_Patch(&g.w_wad, "PFUB1");
     scrolled = 320 - (g.ui.finale.finalecount as i32 - 230) / 2;
     scrolled = scrolled.clamp(0, 320);
     for x in 0..SCREENWIDTH {
@@ -412,7 +412,7 @@ pub fn F_BunnyScroll(g: &mut GameState) {
     }
     if g.ui.finale.finalecount < 1180_u32 {
         {
-            let __a2 = W_Patch(g, "END0");
+            let __a2 = W_Patch(&g.w_wad, "END0");
             V_DrawPatch(
                 g,
                 (SCREENWIDTH - 13 * 8) / 2,
@@ -437,7 +437,7 @@ pub fn F_BunnyScroll(g: &mut GameState) {
     }
     let name_s: String = ::alloc::format!("END{}", stage);
     {
-        let __a2 = W_Patch(g, &name_s);
+        let __a2 = W_Patch(&g.w_wad, &name_s);
         V_DrawPatch(
             g,
             (SCREENWIDTH - 13 * 8) / 2,
@@ -468,7 +468,7 @@ fn F_ArtScreenDrawer(g: &mut GameState) {
             _ => return,
         }
         {
-            let __a2 = W_Patch(g, lumpname);
+            let __a2 = W_Patch(&g.w_wad, lumpname);
             V_DrawPatch(g, 0, 0, __a2);
         };
     };

@@ -5,7 +5,6 @@ use crate::game::GameState;
 use crate::i_system::I_Error;
 use crate::m_misc::M_ExtractFileBase;
 use crate::prelude::*;
-use crate::sim::Sim;
 use crate::types::*;
 fn le_i32(b: &[u8], at: usize) -> i32 {
     i32::from_le_bytes([b[at], b[at + 1], b[at + 2], b[at + 3]])
@@ -92,35 +91,35 @@ pub fn name_key(name: &[u8]) -> [u8; 8] {
     }
     k
 }
-pub fn W_CheckNumForName(g: &mut Sim, name: &str) -> i32 {
+pub fn W_CheckNumForName(w: &WWadState, name: &str) -> i32 {
     let nb = name.as_bytes();
-    if let Some(h) = &g.w_wad.hash {
+    if let Some(h) = &w.hash {
         // the latest lump with this name wins (like the chained hash table of vanilla)
         return match h.get(&name_key(nb)) {
             Some(&i) => i as i32,
             None => -1,
         };
     }
-    for i in (0..g.w_wad.lumps.len()).rev() {
-        if lumpname_matches(&g.w_wad.lumps[i].name, nb) {
+    for i in (0..w.lumps.len()).rev() {
+        if lumpname_matches(&w.lumps[i].name, nb) {
             return i as i32;
         }
     }
     -1
 }
-pub fn W_GetNumForName(g: &mut GameState, name: &str) -> i32 {
-    let i = W_CheckNumForName(&mut g.sim(), name);
+pub fn W_GetNumForName(w: &WWadState, name: &str) -> i32 {
+    let i = W_CheckNumForName(w, name);
     if i < 0 {
-        I_Error(g, &::alloc::format!("W_GetNumForName: {} not found!", name));
+        panic!("W_GetNumForName: {} not found!", name);
     }
     i
 }
 /// The bytes of a lump (shared, immutable).
-pub fn W_LumpData<'a>(g: &'a mut Sim, lump: u32) -> &'a [u8] {
-    if lump >= g.w_wad.numlumps {
+pub fn W_LumpData<'a>(w: &'a WWadState, lump: u32) -> &'a [u8] {
+    if lump >= w.numlumps {
         panic!("W_LumpData: {} >= numlumps", lump);
     }
-    let l = &g.w_wad.lumps[lump as usize];
+    let l = &w.lumps[lump as usize];
     if (l.data.len() as i64) < l.size as i64 {
         let msg = ::alloc::format!(
             "W_ReadLump: only read {} of {} on lump {}",
@@ -130,18 +129,18 @@ pub fn W_LumpData<'a>(g: &'a mut Sim, lump: u32) -> &'a [u8] {
         );
         panic!("{}", &msg);
     }
-    &g.w_wad.lumps[lump as usize].data
+    &w.lumps[lump as usize].data
 }
 /// A copy of a lump's bytes (for callers that keep mutating the game state while reading).
-pub fn W_LumpVec(g: &mut Sim, lump: i32) -> Vec<u8> {
-    if lump as u32 >= g.w_wad.numlumps {
+pub fn W_LumpVec(w: &WWadState, lump: i32) -> Vec<u8> {
+    if lump as u32 >= w.numlumps {
         panic!("W_CacheLumpNum: {} >= numlumps", lump);
     }
-    W_LumpData(g, lump as u32).to_vec()
+    W_LumpData(w, lump as u32).to_vec()
 }
-pub fn W_LumpVecName(g: &mut GameState, name: &str) -> Vec<u8> {
-    let n = W_GetNumForName(g, name);
-    W_LumpVec(&mut g.sim(), n)
+pub fn W_LumpVecName(w: &WWadState, name: &str) -> Vec<u8> {
+    let n = W_GetNumForName(w, name);
+    W_LumpVec(w, n)
 }
 /// Handle of a patch lump (the lump number); `PatchH::NONE` draws nothing.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -149,52 +148,37 @@ pub struct PatchH(pub i32);
 impl PatchH {
     pub const NONE: PatchH = PatchH(-1);
 }
-pub fn W_Patch(g: &mut GameState, name: &str) -> PatchH {
-    PatchH(W_GetNumForName(g, name))
+pub fn W_Patch(w: &WWadState, name: &str) -> PatchH {
+    PatchH(W_GetNumForName(w, name))
 }
-pub fn W_PatchNum(g: &mut GameState, lumpnum: i32) -> PatchH {
-    if lumpnum as u32 >= g.w_wad.numlumps {
-        I_Error(
-            g,
-            &::alloc::format!("W_CacheLumpNum: {} >= numlumps", lumpnum),
-        );
+pub fn W_PatchNum(w: &WWadState, lumpnum: i32) -> PatchH {
+    if lumpnum as u32 >= w.numlumps {
+        panic!("W_CacheLumpNum: {} >= numlumps", lumpnum);
     }
     PatchH(lumpnum)
 }
-fn patch_field(g: &GameState, p: PatchH, at: usize) -> i32 {
+fn patch_field(w: &WWadState, p: PatchH, at: usize) -> i32 {
     if p.0 < 0 {
         return 0;
     }
-    match g.w_wad.lumps.get(p.0 as usize) {
+    match w.lumps.get(p.0 as usize) {
         Some(l) if l.data.len() >= at + 2 => {
             i16::from_le_bytes([l.data[at], l.data[at + 1]]) as i32
         }
         _ => 0,
     }
 }
-pub fn patch_width(g: &GameState, p: PatchH) -> i32 {
-    patch_field(g, p, 0)
+pub fn patch_width(w: &WWadState, p: PatchH) -> i32 {
+    patch_field(w, p, 0)
 }
-pub fn patch_height(g: &GameState, p: PatchH) -> i32 {
-    patch_field(g, p, 2)
+pub fn patch_height(w: &WWadState, p: PatchH) -> i32 {
+    patch_field(w, p, 2)
 }
-pub fn patch_leftoffset(g: &GameState, p: PatchH) -> i32 {
-    patch_field(g, p, 4)
+pub fn patch_leftoffset(w: &WWadState, p: PatchH) -> i32 {
+    patch_field(w, p, 4)
 }
-pub fn patch_topoffset(g: &GameState, p: PatchH) -> i32 {
-    patch_field(g, p, 6)
-}
-pub fn W_ReleaseLumpNum(g: &mut GameState, lumpnum: i32) {
-    if lumpnum as u32 >= g.w_wad.numlumps {
-        I_Error(
-            g,
-            &::alloc::format!("W_ReleaseLumpNum: {} >= numlumps", lumpnum),
-        );
-    }
-}
-pub fn W_ReleaseLumpName(g: &mut GameState, name: &str) {
-    let n = W_GetNumForName(g, name);
-    W_ReleaseLumpNum(g, n);
+pub fn patch_topoffset(w: &WWadState, p: PatchH) -> i32 {
+    patch_field(w, p, 6)
 }
 pub fn W_GenerateHashTable(g: &mut GameState) {
     let mut h = ::alloc::collections::BTreeMap::new();
@@ -217,7 +201,7 @@ pub fn W_CheckCorrectIWAD(g: &mut GameState, mission: GameMission_t) {
     for i in 0..UNIQUE_LUMPS.len() {
         let u = UNIQUE_LUMPS[i];
         if mission != u.mission {
-            let lumpnum = W_CheckNumForName(&mut g.sim(), u.lumpname);
+            let lumpnum = W_CheckNumForName(&g.w_wad, u.lumpname);
             if lumpnum >= 0 {
                 let msg = ::alloc::format!("\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.", D_SuggestGameName(u.mission, indetermined), PROGRAM_PREFIX, D_GameMissionString(mission), PROGRAM_PREFIX, D_GameMissionString(u.mission));
                 I_Error(g, &msg);
@@ -232,31 +216,6 @@ pub struct Lump {
     pub position: i32,
     pub size: i32,
     pub data: Vec<u8>,
-}
-/// Lump number of the lump whose data starts at (or contains) address `p`.
-pub fn W_LumpOfAddr(g: &mut GameState, p: usize) -> Option<usize> {
-    if g.w_wad.addr_index.is_empty() {
-        let mut v: Vec<(usize, usize)> = g
-            .w_wad
-            .lumps
-            .iter()
-            .enumerate()
-            .filter(|(_, l)| !l.data.is_empty())
-            .map(|(i, l)| (l.data.as_ptr() as usize, i))
-            .collect();
-        v.sort();
-        g.w_wad.addr_index = v;
-    }
-    let k = g.w_wad.addr_index.partition_point(|&(a, _)| a <= p);
-    if k == 0 {
-        return None;
-    }
-    let (a, i) = g.w_wad.addr_index[k - 1];
-    if p < a + g.w_wad.lumps[i].data.len() {
-        Some(i)
-    } else {
-        None
-    }
 }
 pub struct WWadState {
     pub addr_index: Vec<(usize, usize)>,

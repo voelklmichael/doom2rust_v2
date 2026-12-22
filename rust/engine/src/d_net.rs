@@ -73,7 +73,7 @@ fn InitConnectData(g: &mut GameState, connect_data: &mut net_connect_data_t) {
     connect_data.gamemission = g.doomstat.gamemission as i32;
     connect_data.lowres_turn = (g.config.record.is_some() && !g.config.longtics) as i32;
     connect_data.wad_sha1sum = W_Checksum(g);
-    connect_data.is_freedoom = (W_CheckNumForName(&mut g.sim(), "FREEDOOM") >= 0) as i32;
+    connect_data.is_freedoom = (W_CheckNumForName(&g.w_wad, "FREEDOOM") >= 0) as i32;
 }
 pub fn D_ConnectNetGame(g: &mut GameState) {
     let mut connect_data: net_connect_data_t = net_connect_data_t {

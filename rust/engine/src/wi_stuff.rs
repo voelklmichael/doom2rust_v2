@@ -15,7 +15,7 @@ use crate::types::{
     WI_SPACINGY, WI_TITLEY,
 };
 use crate::v_video::V_DrawPatch;
-use crate::w_wad::{W_CheckNumForName, W_ReleaseLumpName};
+use crate::w_wad::W_CheckNumForName;
 #[derive(Copy, Clone)]
 pub struct anim_t {
     pub type_0: animenum_t,
@@ -320,14 +320,20 @@ pub fn WI_drawLF(g: &mut GameState) {
     if g.doomstat.gamemode != commercial || g.g_game.wminfo.last < g.ui.intermission.NUMCMAPS {
         {
             let __a0 = (SCREENWIDTH
-                - patch_width(g, g.ui.intermission.lnames[g.g_game.wminfo.last as usize]))
+                - patch_width(
+                    &g.w_wad,
+                    g.ui.intermission.lnames[g.g_game.wminfo.last as usize],
+                ))
                 / 2;
             let __a2 = g.ui.intermission.lnames[g.g_game.wminfo.last as usize];
             V_DrawPatch(g, __a0, y, __a2);
         };
-        y += 5 * patch_height(g, g.ui.intermission.lnames[g.g_game.wminfo.last as usize]) / 4;
+        y += 5 * patch_height(
+            &g.w_wad,
+            g.ui.intermission.lnames[g.g_game.wminfo.last as usize],
+        ) / 4;
         {
-            let __a0 = (SCREENWIDTH - patch_width(g, g.ui.intermission.finished)) / 2;
+            let __a0 = (SCREENWIDTH - patch_width(&g.w_wad, g.ui.intermission.finished)) / 2;
             let __a2 = g.ui.intermission.finished;
             V_DrawPatch(g, __a0, y, __a2);
         };
@@ -340,14 +346,20 @@ pub fn WI_drawLF(g: &mut GameState) {
 pub fn WI_drawEL(g: &mut GameState) {
     let mut y: i32 = WI_TITLEY;
     {
-        let __a0 = (SCREENWIDTH - patch_width(g, g.ui.intermission.entering)) / 2;
+        let __a0 = (SCREENWIDTH - patch_width(&g.w_wad, g.ui.intermission.entering)) / 2;
         let __a2 = g.ui.intermission.entering;
         V_DrawPatch(g, __a0, y, __a2);
     };
-    y += 5 * patch_height(g, g.ui.intermission.lnames[g.g_game.wminfo.next as usize]) / 4;
+    y += 5 * patch_height(
+        &g.w_wad,
+        g.ui.intermission.lnames[g.g_game.wminfo.next as usize],
+    ) / 4;
     {
         let __a0 = (SCREENWIDTH
-            - patch_width(g, g.ui.intermission.lnames[g.g_game.wminfo.next as usize]))
+            - patch_width(
+                &g.w_wad,
+                g.ui.intermission.lnames[g.g_game.wminfo.next as usize],
+            ))
             / 2;
         let __a2 = g.ui.intermission.lnames[g.g_game.wminfo.next as usize];
         V_DrawPatch(g, __a0, y, __a2);
@@ -362,10 +374,11 @@ pub fn WI_drawOnLnode(g: &mut GameState, n: i32, c: &[PatchH]) {
     let mut fits: bool = false;
     i = 0;
     loop {
-        left = LNODES[g.g_game.wminfo.epsd][n as usize].x - patch_leftoffset(g, c[i as usize]);
-        top = LNODES[g.g_game.wminfo.epsd][n as usize].y - patch_topoffset(g, c[i as usize]);
-        right = left + patch_width(g, c[i as usize]);
-        bottom = top + patch_height(g, c[i as usize]);
+        left =
+            LNODES[g.g_game.wminfo.epsd][n as usize].x - patch_leftoffset(&g.w_wad, c[i as usize]);
+        top = LNODES[g.g_game.wminfo.epsd][n as usize].y - patch_topoffset(&g.w_wad, c[i as usize]);
+        right = left + patch_width(&g.w_wad, c[i as usize]);
+        bottom = top + patch_height(&g.w_wad, c[i as usize]);
         if left >= 0 && right < SCREENWIDTH && top >= 0 && bottom < SCREENHEIGHT {
             fits = true;
         } else {
@@ -467,7 +480,7 @@ pub fn WI_drawAnimatedBack(g: &mut GameState) {
     }
 }
 pub fn WI_drawNum(g: &mut GameState, mut x: i32, y: i32, mut n: i32, mut digits: i32) -> i32 {
-    let fontwidth: i32 = patch_width(g, g.ui.intermission.num[0_usize]);
+    let fontwidth: i32 = patch_width(&g.w_wad, g.ui.intermission.num[0_usize]);
 
     let mut temp: i32;
     if digits < 0 {
@@ -527,7 +540,7 @@ pub fn WI_drawTime(g: &mut GameState, mut x: i32, y: i32, t: i32) {
         div = 1;
         loop {
             n = t / div % 60;
-            x = WI_drawNum(g, x, y, n, 2) - patch_width(g, g.ui.intermission.colon);
+            x = WI_drawNum(g, x, y, n, 2) - patch_width(&g.w_wad, g.ui.intermission.colon);
             div *= 60;
             if div == 60 || t / div != 0 {
                 {
@@ -541,7 +554,7 @@ pub fn WI_drawTime(g: &mut GameState, mut x: i32, y: i32, t: i32) {
         }
     } else {
         {
-            let __a0 = x - patch_width(g, g.ui.intermission.sucks);
+            let __a0 = x - patch_width(&g.w_wad, g.ui.intermission.sucks);
             let __a2 = g.ui.intermission.sucks;
             V_DrawPatch(g, __a0, y, __a2);
         };
@@ -721,7 +734,7 @@ pub fn WI_drawDeathmatchStats(g: &mut GameState) {
     WI_drawAnimatedBack(g);
     WI_drawLF(g);
     {
-        let __a0 = DM_TOTALSX - patch_width(g, g.ui.intermission.total) / 2;
+        let __a0 = DM_TOTALSX - patch_width(&g.w_wad, g.ui.intermission.total) / 2;
         let __a2 = g.ui.intermission.total;
         V_DrawPatch(g, __a0, DM_MATRIXY - WI_SPACINGY + 10, __a2);
     };
@@ -739,24 +752,24 @@ pub fn WI_drawDeathmatchStats(g: &mut GameState) {
         if g.world.roster.playeringame[i] {
             V_DrawPatch(
                 g,
-                x - patch_width(g, g.ui.intermission.p[i]) / 2,
+                x - patch_width(&g.w_wad, g.ui.intermission.p[i]) / 2,
                 DM_MATRIXY - WI_SPACINGY,
                 g.ui.intermission.p[i],
             );
             V_DrawPatch(
                 g,
-                DM_MATRIXX - patch_width(g, g.ui.intermission.p[i]) / 2,
+                DM_MATRIXX - patch_width(&g.w_wad, g.ui.intermission.p[i]) / 2,
                 y,
                 g.ui.intermission.p[i],
             );
             if i == g.ui.intermission.me {
                 {
-                    let __a0 = x - patch_width(g, g.ui.intermission.p[i]) / 2;
+                    let __a0 = x - patch_width(&g.w_wad, g.ui.intermission.p[i]) / 2;
                     let __a2 = g.ui.intermission.bstar;
                     V_DrawPatch(g, __a0, DM_MATRIXY - WI_SPACINGY, __a2);
                 };
                 {
-                    let __a0 = DM_MATRIXX - patch_width(g, g.ui.intermission.p[i]) / 2;
+                    let __a0 = DM_MATRIXX - patch_width(&g.w_wad, g.ui.intermission.p[i]) / 2;
                     let __a2 = g.ui.intermission.star;
                     V_DrawPatch(g, __a0, y, __a2);
                 };
@@ -766,7 +779,7 @@ pub fn WI_drawDeathmatchStats(g: &mut GameState) {
         y += WI_SPACINGY;
     }
     y = DM_MATRIXY + 10;
-    let w: i32 = patch_width(g, g.ui.intermission.num[0_usize]);
+    let w: i32 = patch_width(&g.w_wad, g.ui.intermission.num[0_usize]);
     for i in 0..MAXPLAYERS {
         x = DM_MATRIXX + DM_SPACINGX;
         if g.world.roster.playeringame[i] {
@@ -932,63 +945,63 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
 pub fn WI_drawNetgameStats(g: &mut GameState) {
     let mut x: i32;
     let mut y: i32;
-    let pwidth: i32 = patch_width(g, g.ui.intermission.percent);
+    let pwidth: i32 = patch_width(&g.w_wad, g.ui.intermission.percent);
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     WI_drawLF(g);
     {
         let __a0 = 32
-            + patch_width(g, g.ui.intermission.star) / 2
+            + patch_width(&g.w_wad, g.ui.intermission.star) / 2
             + 32 * (g.ui.intermission.dofrags == 0) as i32
             + NG_SPACINGX
-            - patch_width(g, g.ui.intermission.kills);
+            - patch_width(&g.w_wad, g.ui.intermission.kills);
         let __a2 = g.ui.intermission.kills;
         V_DrawPatch(g, __a0, NG_STATSY, __a2);
     };
     {
         let __a0 = 32
-            + patch_width(g, g.ui.intermission.star) / 2
+            + patch_width(&g.w_wad, g.ui.intermission.star) / 2
             + 32 * (g.ui.intermission.dofrags == 0) as i32
             + 2 * NG_SPACINGX
-            - patch_width(g, g.ui.intermission.items);
+            - patch_width(&g.w_wad, g.ui.intermission.items);
         let __a2 = g.ui.intermission.items;
         V_DrawPatch(g, __a0, NG_STATSY, __a2);
     };
     {
         let __a0 = 32
-            + patch_width(g, g.ui.intermission.star) / 2
+            + patch_width(&g.w_wad, g.ui.intermission.star) / 2
             + 32 * (g.ui.intermission.dofrags == 0) as i32
             + 3 * NG_SPACINGX
-            - patch_width(g, g.ui.intermission.secret);
+            - patch_width(&g.w_wad, g.ui.intermission.secret);
         let __a2 = g.ui.intermission.secret;
         V_DrawPatch(g, __a0, NG_STATSY, __a2);
     };
     if g.ui.intermission.dofrags != 0 {
         {
             let __a0 = 32
-                + patch_width(g, g.ui.intermission.star) / 2
+                + patch_width(&g.w_wad, g.ui.intermission.star) / 2
                 + 32 * (g.ui.intermission.dofrags == 0) as i32
                 + 4 * NG_SPACINGX
-                - patch_width(g, g.ui.intermission.frags);
+                - patch_width(&g.w_wad, g.ui.intermission.frags);
             let __a2 = g.ui.intermission.frags;
             V_DrawPatch(g, __a0, NG_STATSY, __a2);
         };
     }
-    y = NG_STATSY + patch_height(g, g.ui.intermission.kills);
+    y = NG_STATSY + patch_height(&g.w_wad, g.ui.intermission.kills);
     for i in 0..MAXPLAYERS {
         if !(!g.world.roster.playeringame[i]) {
             x = 32
-                + patch_width(g, g.ui.intermission.star) / 2
+                + patch_width(&g.w_wad, g.ui.intermission.star) / 2
                 + 32 * (g.ui.intermission.dofrags == 0) as i32;
             V_DrawPatch(
                 g,
-                x - patch_width(g, g.ui.intermission.p[i]),
+                x - patch_width(&g.w_wad, g.ui.intermission.p[i]),
                 y,
                 g.ui.intermission.p[i],
             );
             if i == g.ui.intermission.me {
                 {
-                    let __a0 = x - patch_width(g, g.ui.intermission.p[i]);
+                    let __a0 = x - patch_width(&g.w_wad, g.ui.intermission.p[i]);
                     let __a2 = g.ui.intermission.star;
                     V_DrawPatch(g, __a0, y, __a2);
                 };
@@ -1123,7 +1136,7 @@ pub fn WI_updateStats(g: &mut GameState) {
     }
 }
 pub fn WI_drawStats(g: &mut GameState) {
-    let lh: i32 = 3 * patch_height(g, g.ui.intermission.num[0_usize]) / 2;
+    let lh: i32 = 3 * patch_height(&g.w_wad, g.ui.intermission.num[0_usize]) / 2;
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     WI_drawLF(g);
@@ -1224,9 +1237,8 @@ pub fn WI_Ticker(g: &mut GameState) {
 }
 fn wi_patch(g: &mut GameState, load: bool, name: &str) -> PatchH {
     if load {
-        W_Patch(g, name)
+        W_Patch(&g.w_wad, name)
     } else {
-        W_ReleaseLumpName(g, name);
         PatchH::NONE
     }
 }
@@ -1273,7 +1285,7 @@ fn WI_loadUnloadData(g: &mut GameState, load: bool) {
     g.ui.intermission.kills = wi_patch(g, load, "WIOSTK");
     g.ui.intermission.secret = wi_patch(g, load, "WIOSTS");
     g.ui.intermission.sp_secret = wi_patch(g, load, "WISCRT2");
-    let items = if W_CheckNumForName(&mut g.sim(), "WIOBJ") >= 0
+    let items = if W_CheckNumForName(&g.w_wad, "WIOBJ") >= 0
         && g.rules.netgame
         && g.rules.deathmatch == 0
     {
@@ -1316,8 +1328,8 @@ pub fn WI_loadData(g: &mut GameState) {
     }
     g.ui.intermission.lnames = vec![PatchH::NONE; n];
     WI_loadUnloadData(g, true);
-    g.ui.intermission.star = W_Patch(g, "STFST01");
-    g.ui.intermission.bstar = W_Patch(g, "STFDEAD0");
+    g.ui.intermission.star = W_Patch(&g.w_wad, "STFST01");
+    g.ui.intermission.bstar = W_Patch(&g.w_wad, "STFDEAD0");
 }
 pub fn WI_Drawer(g: &mut GameState) {
     match g.ui.intermission.state {
