@@ -301,7 +301,7 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
     gxt = -(tr_x * g.r_main.viewsin);
     gyt = tr_y * g.r_main.viewcos;
     tx = -(gyt + gxt);
-    if (tx.0 as i32).wrapping_abs() > (tz << 2).0 {
+    if tx.0.wrapping_abs() > (tz << 2).0 {
         return;
     }
     if thing.sprite >= g.r_things.numsprites as u32 {
@@ -326,10 +326,10 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
     let sprframe = sprdef.spriteframes[(thing.frame & FF_FRAMEMASK) as usize];
     if sprframe.rotate != 0 {
         ang = R_PointToAngle(g, thing.x, thing.y);
-        rot = (ang
+        rot = ang
             .wrapping_sub(thing.angle)
             .wrapping_add((ANG45 / 2).wrapping_mul(Angle(9)))
-            >> 29) as u32;
+            >> 29;
         lump = sprframe.lump[rot as usize] as i32;
         flip = (sprframe.flip[rot as usize]) != 0;
     } else {

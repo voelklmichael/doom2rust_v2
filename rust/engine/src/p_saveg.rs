@@ -167,7 +167,7 @@ fn saveg_read_mobj_t(g: &mut GameState, str: &mut mobj_t) {
     } else {
         str.player = PlayerRef::NONE;
     }
-    str.lastlook = saveg_read32(g);
+    str.lastlook = saveg_read32(g) as usize;
     saveg_read_mapthing_t(g, &mut str.spawnpoint);
     saveg_readp(g);
     str.tracer = MobjRef::NONE;
@@ -209,7 +209,7 @@ fn saveg_write_mobj_t(g: &mut GameState, str: &mobj_t) {
     } else {
         saveg_write32(g, 0);
     }
-    saveg_write32(g, str.lastlook);
+    saveg_write32(g, str.lastlook as i32);
     saveg_write_mapthing_t(g, &str.spawnpoint);
     saveg_writep(g, str.tracer.0 as i32);
 }
@@ -270,7 +270,7 @@ fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
     }
     str.backpack = (saveg_read32(g)) != 0;
     for i in 0..MAXPLAYERS {
-        str.frags[i as usize] = saveg_read32(g);
+        str.frags[i] = saveg_read32(g);
     }
     str.readyweapon = weapontype_t::from_i32(saveg_read32(g));
     str.pendingweapon = weapontype_t::from_i32(saveg_read32(g));
@@ -323,7 +323,7 @@ fn saveg_write_player_t(g: &mut GameState, str: &player_t) {
     }
     saveg_write32(g, str.backpack as i32);
     for i in 0..MAXPLAYERS {
-        saveg_write32(g, str.frags[i as usize]);
+        saveg_write32(g, str.frags[i]);
     }
     saveg_write32(g, str.readyweapon as i32);
     saveg_write32(g, str.pendingweapon as i32);
@@ -550,7 +550,7 @@ pub fn P_WriteSaveGameHeader(g: &mut GameState, description: &str) {
     };
     for i in 0..MAXPLAYERS {
         {
-            let __a0 = g.g_game.playeringame[i as usize] as byte;
+            let __a0 = g.g_game.playeringame[i] as byte;
             saveg_write8(g, __a0);
         };
     }
@@ -583,7 +583,7 @@ pub fn P_ReadSaveGameHeader(g: &mut GameState) -> bool {
     g.g_game.gameepisode = saveg_read8(g) as i32;
     g.g_game.gamemap = saveg_read8(g) as i32;
     for i in 0..MAXPLAYERS {
-        g.g_game.playeringame[i as usize] = (saveg_read8(g)) != 0;
+        g.g_game.playeringame[i] = (saveg_read8(g)) != 0;
     }
     let a: byte = saveg_read8(g);
     let b: byte = saveg_read8(g);
@@ -600,10 +600,10 @@ pub fn P_WriteSaveGameEOF(g: &mut GameState) {
 }
 pub fn P_ArchivePlayers(g: &mut GameState) {
     for i in 0..MAXPLAYERS {
-        if !(!g.g_game.playeringame[i as usize]) {
+        if !(!g.g_game.playeringame[i]) {
             saveg_write_pad(g);
             {
-                let __t = g.g_game.players[i as usize];
+                let __t = g.g_game.players[i];
                 saveg_write_player_t(g, &__t);
             }
         }
@@ -611,16 +611,16 @@ pub fn P_ArchivePlayers(g: &mut GameState) {
 }
 pub fn P_UnArchivePlayers(g: &mut GameState) {
     for i in 0..MAXPLAYERS {
-        if !(!g.g_game.playeringame[i as usize]) {
+        if !(!g.g_game.playeringame[i]) {
             saveg_read_pad(g);
             {
-                let mut __t = g.g_game.players[i as usize];
+                let mut __t = g.g_game.players[i];
                 saveg_read_player_t(g, &mut __t);
-                g.g_game.players[i as usize] = __t;
+                g.g_game.players[i] = __t;
             }
-            g.g_game.players[i as usize].mo = MobjRef::NONE;
-            g.g_game.players[i as usize].message = None;
-            g.g_game.players[i as usize].attacker = MobjRef::NONE;
+            g.g_game.players[i].mo = MobjRef::NONE;
+            g.g_game.players[i].message = None;
+            g.g_game.players[i].attacker = MobjRef::NONE;
         }
     }
 }

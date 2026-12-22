@@ -1345,7 +1345,7 @@ pub struct mobj_s {
     pub reactiontime: i32,
     pub threshold: i32,
     pub player: PlayerRef,
-    pub lastlook: i32,
+    pub lastlook: usize,
     pub spawnpoint: mapthing_t,
     pub tracer: MobjRef,
 }
@@ -1602,7 +1602,7 @@ pub struct fpoint_t {
     pub y: i32,
 }
 pub const INT_MAX: i32 = __INT_MAX__;
-pub const MAXPLAYERS: i32 = 4;
+pub const MAXPLAYERS: usize = 4;
 pub const ANGLETOFINESHIFT: i32 = 19;
 pub const ML_SECRET: i32 = 32;
 pub const ML_DONTDRAW: i32 = 128;
@@ -1771,7 +1771,7 @@ pub struct net_gamesettings_t {
     pub loadgame: i32,
     pub random: i32,
     pub num_players: i32,
-    pub consoleplayer: i32,
+    pub consoleplayer: usize,
     pub player_classes: [i32; 8],
 }
 pub type netgame_startup_callback_t = Option<fn(&mut GameState, i32, i32) -> bool>;
@@ -2227,7 +2227,7 @@ pub struct wbstartstruct_t {
     pub maxsecret: i32,
     pub maxfrags: i32,
     pub partime: i32,
-    pub pnum: i32,
+    pub pnum: usize,
     pub plyr: [wbplayerstruct_t; 4],
 }
 pub type subsector_t = subsector_s;

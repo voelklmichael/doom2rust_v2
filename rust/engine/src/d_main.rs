@@ -109,7 +109,7 @@ pub fn D_Display(g: &mut GameState) {
     }
     I_UpdateNoBlit();
     if g.g_game.gamestate == GS_LEVEL && !g.am_map.automapactive && g.d_loop.gametic != 0 {
-        R_RenderPlayerView(g, g.g_game.displayplayer as usize);
+        R_RenderPlayerView(g, g.g_game.displayplayer);
     }
     if g.g_game.gamestate == GS_LEVEL && g.d_loop.gametic != 0 {
         HU_Drawer(g);
@@ -202,7 +202,7 @@ pub fn D_GrabMouseCallback(g: &mut GameState) -> bool {
 pub fn doomgeneric_Tick(g: &mut GameState) {
     I_StartFrame();
     TryRunTics(g);
-    S_UpdateSounds(g, g.g_game.players[g.g_game.consoleplayer as usize].mo);
+    S_UpdateSounds(g, g.g_game.players[g.g_game.consoleplayer].mo);
     if g.i_video.screenvisible {
         D_Display(g);
     }
@@ -250,7 +250,7 @@ pub fn D_AdvanceDemo(g: &mut GameState) {
     g.d_main.advancedemo = true;
 }
 pub fn D_DoAdvanceDemo(g: &mut GameState) {
-    g.g_game.players[g.g_game.consoleplayer as usize].playerstate = PST_LIVE;
+    g.g_game.players[g.g_game.consoleplayer].playerstate = PST_LIVE;
     g.d_main.advancedemo = false;
     g.g_game.usergame = false;
     g.g_game.paused = false;

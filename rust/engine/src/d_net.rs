@@ -14,21 +14,18 @@ fn PlayerQuitGame(g: &mut GameState, player_num: usize) {
         ((b'1' as u32).wrapping_add(player_num as u32) as u8) as char
     );
     g.g_game.playeringame[player_num] = false;
-    g.g_game.players[g.g_game.consoleplayer as usize].message =
-        Some(crate::cstr::intern(g, &exitmsg));
+    g.g_game.players[g.g_game.consoleplayer].message = Some(crate::cstr::intern(g, &exitmsg));
     if g.g_game.demorecording {
         G_CheckDemoStatus(g);
     }
 }
 fn RunTic(g: &mut GameState, set: &ticcmd_set_t) {
-    for i in 0..MAXPLAYERS as usize {
+    for i in 0..MAXPLAYERS {
         if !g.g_game.demoplayback && g.g_game.playeringame[i] && !set.ingame[i] {
             PlayerQuitGame(g, i);
         }
     }
-    g.d_net
-        .netcmds
-        .copy_from_slice(&set.cmds[..MAXPLAYERS as usize]);
+    g.d_net.netcmds.copy_from_slice(&set.cmds[..MAXPLAYERS]);
     if g.d_main.advancedemo {
         D_DoAdvanceDemo(g);
     }
@@ -70,7 +67,7 @@ fn SaveGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     settings.lowres_turn = (g.config.record.is_some() && !g.config.longtics) as i32;
 }
 fn InitConnectData(g: &mut GameState, connect_data: &mut net_connect_data_t) {
-    connect_data.max_players = MAXPLAYERS;
+    connect_data.max_players = MAXPLAYERS as i32;
     connect_data.drone = false;
     connect_data.gamemode = g.doomstat.gamemode as i32;
     connect_data.gamemission = g.doomstat.gamemission as i32;
@@ -149,13 +146,13 @@ pub fn D_CheckNetGame(g: &mut GameState) {
 }
 
 pub struct DNetState {
-    pub netcmds: [ticcmd_t; MAXPLAYERS as usize],
+    pub netcmds: [ticcmd_t; MAXPLAYERS],
     pub doom_loop_interface: loop_interface_t,
 }
 impl DNetState {
     pub const fn new() -> Self {
         Self {
-            netcmds: [ticcmd_t::zeroed(); MAXPLAYERS as usize],
+            netcmds: [ticcmd_t::zeroed(); MAXPLAYERS],
             doom_loop_interface: {
                 loop_interface_t {
                     ProcessEvents: D_ProcessEvents,

@@ -188,15 +188,11 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 let buf_0 = ::alloc::format!(
                     "ang=0x{:x};x,y=(0x{:x},0x{:x})",
                     g.p_tick
-                        .mobj(g.g_game.players[g.g_game.consoleplayer as usize].mo)
+                        .mobj(g.g_game.players[g.g_game.consoleplayer].mo)
                         .angle
                         .0,
-                    g.p_tick
-                        .mobj(g.g_game.players[g.g_game.consoleplayer as usize].mo)
-                        .x,
-                    g.p_tick
-                        .mobj(g.g_game.players[g.g_game.consoleplayer as usize].mo)
-                        .y
+                    g.p_tick.mobj(g.g_game.players[g.g_game.consoleplayer].mo).x,
+                    g.p_tick.mobj(g.g_game.players[g.g_game.consoleplayer].mo).y
                 );
                 g.g_game.players[g.st_stuff.plyr].message = Some(crate::cstr::intern(g, &buf_0));
             }
@@ -393,9 +389,9 @@ pub fn ST_updateWidgets(g: &mut GameState) {
     g.st_stuff.st_fragscount = 0;
     for i in 0..MAXPLAYERS {
         if i != g.g_game.consoleplayer {
-            g.st_stuff.st_fragscount += g.g_game.players[g.st_stuff.plyr].frags[i as usize];
+            g.st_stuff.st_fragscount += g.g_game.players[g.st_stuff.plyr].frags[i];
         } else {
-            g.st_stuff.st_fragscount -= g.g_game.players[g.st_stuff.plyr].frags[i as usize];
+            g.st_stuff.st_fragscount -= g.g_game.players[g.st_stuff.plyr].frags[i];
         }
     }
     g.st_stuff.st_msgcounter -= 1;
@@ -559,7 +555,7 @@ pub fn ST_loadData(g: &mut GameState) {
 }
 pub fn ST_initData(g: &mut GameState) {
     g.st_stuff.st_firsttime = true;
-    g.st_stuff.plyr = (g.g_game.consoleplayer) as usize;
+    g.st_stuff.plyr = g.g_game.consoleplayer;
     g.st_stuff.st_clock = 0_u32;
     g.st_stuff.st_chatstate = StartChatState;
     g.st_stuff.st_gamestate = FirstPersonState;

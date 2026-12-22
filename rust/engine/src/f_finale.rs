@@ -68,13 +68,13 @@ pub fn F_Ticker(g: &mut GameState) {
     let mut i: usize;
     if g.doomstat.gamemode == commercial && g.f_finale.finalecount > 50_u32 {
         i = 0_usize;
-        while i < MAXPLAYERS as usize {
+        while i < MAXPLAYERS {
             if g.g_game.players[i].cmd.buttons != 0 {
                 break;
             }
             i = i.wrapping_add(1);
         }
-        if i < MAXPLAYERS as usize {
+        if i < MAXPLAYERS {
             if g.g_game.gamemap == 30 {
                 F_StartCast(g);
             } else {

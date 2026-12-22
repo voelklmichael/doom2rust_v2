@@ -30,7 +30,7 @@ pub fn HU_Start(g: &mut GameState) {
     if g.hu_stuff.headsupactive {
         HU_Stop(g);
     }
-    g.hu_stuff.plr = (g.g_game.consoleplayer) as usize;
+    g.hu_stuff.plr = g.g_game.consoleplayer;
     g.hu_stuff.message_on = false;
     g.hu_stuff.message_dontfuckwithme = false;
     g.hu_stuff.message_nottobefuckedwith = false;
@@ -86,12 +86,7 @@ pub fn HU_Start(g: &mut GameState) {
         HU_MSGY + HU_MSGHEIGHT * (font_h + 1),
         HU_FONTSTART,
     );
-    for w in g
-        .hu_stuff
-        .w_inputbuffer
-        .iter_mut()
-        .take(MAXPLAYERS as usize)
-    {
+    for w in g.hu_stuff.w_inputbuffer.iter_mut().take(MAXPLAYERS) {
         HUlib_initIText(w, 0, 0, 0);
     }
     g.hu_stuff.headsupactive = true;
@@ -153,25 +148,23 @@ pub fn HU_Ticker(g: &mut GameState) {
     }
     if g.g_game.netgame {
         for i in 0..MAXPLAYERS {
-            if !(!g.g_game.playeringame[i as usize]) && i != g.g_game.consoleplayer && {
-                c = g.g_game.players[i as usize].cmd.chatchar as i8;
+            if !(!g.g_game.playeringame[i]) && i != g.g_game.consoleplayer && {
+                c = g.g_game.players[i].cmd.chatchar as i8;
                 c as i32 != 0
             } {
                 if c as i32 <= HU_BROADCAST {
-                    g.hu_stuff.chat_dest[i as usize] = c;
+                    g.hu_stuff.chat_dest[i] = c;
                 } else {
-                    rc =
-                        HUlib_keyInIText(&mut g.hu_stuff.w_inputbuffer[i as usize], c as u8) as i32;
+                    rc = HUlib_keyInIText(&mut g.hu_stuff.w_inputbuffer[i], c as u8) as i32;
                     if rc != 0 && c as i32 == KEY_ENTER {
-                        if !g.hu_stuff.w_inputbuffer[i as usize].l.l.is_empty()
-                            && (g.hu_stuff.chat_dest[i as usize] as i32
-                                == g.g_game.consoleplayer + 1
-                                || g.hu_stuff.chat_dest[i as usize] as i32 == HU_BROADCAST)
+                        if !g.hu_stuff.w_inputbuffer[i].l.l.is_empty()
+                            && (g.hu_stuff.chat_dest[i] as usize == g.g_game.consoleplayer + 1
+                                || g.hu_stuff.chat_dest[i] as i32 == HU_BROADCAST)
                         {
                             HUlib_addMessageToSText(
                                 &mut g.hu_stuff.w_message,
-                                Some(g.hu_stuff.player_names[i as usize]),
-                                &String::from_utf8_lossy(&g.hu_stuff.w_inputbuffer[i as usize].l.l),
+                                Some(g.hu_stuff.player_names[i]),
+                                &String::from_utf8_lossy(&g.hu_stuff.w_inputbuffer[i].l.l),
                             );
                             g.hu_stuff.message_nottobefuckedwith = true;
                             g.hu_stuff.message_on = true;
@@ -182,10 +175,10 @@ pub fn HU_Ticker(g: &mut GameState) {
                                 S_StartSoundNoOrigin(g, sfx_tink);
                             }
                         }
-                        HUlib_resetIText(&mut g.hu_stuff.w_inputbuffer[i as usize]);
+                        HUlib_resetIText(&mut g.hu_stuff.w_inputbuffer[i]);
                     }
                 }
-                g.g_game.players[i as usize].cmd.chatchar = 0 as byte;
+                g.g_game.players[i].cmd.chatchar = 0 as byte;
             }
         }
     }
@@ -214,7 +207,7 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
     let mut numplayers: i32;
     numplayers = 0;
     for i in 0..MAXPLAYERS {
-        numplayers = numplayers.wrapping_add(g.g_game.playeringame[i as usize] as i32);
+        numplayers = numplayers.wrapping_add(g.g_game.playeringame[i] as i32);
     }
     if ev.data1 == KEY_RSHIFT {
         return false;
@@ -237,8 +230,8 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
             HU_queueChatChar(g, HU_BROADCAST as i8);
         } else if g.g_game.netgame && numplayers > 2 {
             for i in 0..MAXPLAYERS {
-                if ev.data2 == g.m_controls.key_multi_msgplayer[i as usize] {
-                    if g.g_game.playeringame[i as usize] && i != g.g_game.consoleplayer {
+                if ev.data2 == g.m_controls.key_multi_msgplayer[i] {
+                    if g.g_game.playeringame[i] && i != g.g_game.consoleplayer {
                         g.hu_stuff.chat_on = true;
                         eatkey = g.hu_stuff.chat_on;
                         HUlib_resetIText(&mut g.hu_stuff.w_chat);

@@ -283,7 +283,7 @@ pub fn R_ExecuteSetViewSize(g: &mut GameState) {
     }
     for i in 0..g.r_draw.viewheight {
         dy = Fixed((i - g.r_draw.viewheight / 2) << FRACBITS) + FRACUNIT / 2;
-        dy = Fixed((dy.0 as i32).wrapping_abs());
+        dy = Fixed(dy.0.wrapping_abs());
         g.r_plane.yslope[i as usize] =
             ((Fixed(g.r_draw.viewwidth) << g.r_main.detailshift) / 2 * FRACUNIT.0) / dy;
     }
