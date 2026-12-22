@@ -405,7 +405,7 @@ fn SaveDef() -> menu_t {
 pub fn M_ReadSaveStrings(g: &mut GameState) {
     let mut i: i32 = 0;
     while i < load_end {
-        let name = P_SaveGameFile(g, i);
+        let name = P_SaveGameFile(&mut g.sim(), i);
         match g.host.read_file(&name) {
             None => {
                 g.ui.menu.savegamestrings[i as usize] = String::from(EMPTYSTRING);
@@ -463,7 +463,7 @@ pub fn M_DrawSaveLoadBorder(g: &mut GameState, mut x: i32, y: i32) {
     };
 }
 pub fn M_LoadSelect(g: &mut GameState, choice: i32) {
-    let name = P_SaveGameFile(g, choice);
+    let name = P_SaveGameFile(&mut g.sim(), choice);
     G_LoadGame(g, &name);
     M_ClearMenus(g);
 }

@@ -1,13 +1,13 @@
 //! Door thinkers and door specials (C: p_doors.c).
-use crate::game::GameState;
 use crate::p_floor::T_MovePlane;
 use crate::p_spec::{P_FindLowestCeilingSurrounding, P_FindSectorFromLineTag};
 use crate::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SpecialKind, Sched, SpecialKind};
 use crate::s_sound::{S_StartSound, SoundOrigin};
+use crate::sim::Sim;
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
-pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
+pub fn T_VerticalDoor(g: &mut Sim, door: SpecialRef) {
     let res: result_e;
     match g.world.thinkers.door(door).direction {
         0 => {
@@ -137,7 +137,7 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
         _ => {}
     };
 }
-pub fn EV_DoLockedDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e, thing: MobjRef) -> i32 {
+pub fn EV_DoLockedDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e, thing: MobjRef) -> i32 {
     let p: PlayerRef = g.world.thinkers.mobj(thing).player;
     if p.is_none() {
         return 0;
@@ -180,7 +180,7 @@ pub fn EV_DoLockedDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e, thing
     }
     EV_DoDoor(g, line, type_0)
 }
-pub fn EV_DoDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e) -> i32 {
+pub fn EV_DoDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e) -> i32 {
     let mut secnum: i32;
     let mut rtn: i32;
     let mut sec: SectorRef;
@@ -264,7 +264,7 @@ pub fn EV_DoDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e) -> i32 {
     }
     rtn
 }
-pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
+pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
     let mut door: SpecialRef;
 
     let side: i32 = 0;
@@ -327,7 +327,7 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
                     SpecialKind::Ceiling => g.world.thinkers.ceiling(door).speed.0,
                     _ => 0,
                 };
-                let set_dir = |g: &mut GameState, v: i32| match kind {
+                let set_dir = |g: &mut Sim, v: i32| match kind {
                     SpecialKind::Door => g.world.thinkers.door_mut(door).direction = v,
                     SpecialKind::Plat => g.world.thinkers.plat_mut(door).count = v,
                     SpecialKind::Ceiling => g.world.thinkers.ceiling_mut(door).speed = Fixed(v),
@@ -396,7 +396,7 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
     g.world.thinkers.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
     g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
 }
-pub fn P_SpawnDoorCloseIn30(g: &mut GameState, sec: SectorRef) {
+pub fn P_SpawnDoorCloseIn30(g: &mut Sim, sec: SectorRef) {
     let door: SpecialRef = P_AddSpecial::<vldoor_t>(g);
     sec.get_mut(&mut g.world.level).specialdata = door;
     sec.get_mut(&mut g.world.level).special = 0_i16;
@@ -406,7 +406,7 @@ pub fn P_SpawnDoorCloseIn30(g: &mut GameState, sec: SectorRef) {
     g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
     g.world.thinkers.door_mut(door).topcountdown = 30 * TICRATE;
 }
-pub fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState, sec: SectorRef) {
+pub fn P_SpawnDoorRaiseIn5Mins(g: &mut Sim, sec: SectorRef) {
     let door: SpecialRef = P_AddSpecial::<vldoor_t>(g);
     sec.get_mut(&mut g.world.level).specialdata = door;
     sec.get_mut(&mut g.world.level).special = 0_i16;

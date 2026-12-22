@@ -1,16 +1,16 @@
 //! Player movement, view bobbing and per-tic player thinking (C: p_user.c).
-use crate::game::GameState;
 use crate::p_map::P_UseLines;
 use crate::p_mobj::P_SetMobjState;
 use crate::p_pspr::P_MovePsprites;
 use crate::p_spec::P_PlayerInSpecialSector;
 use crate::r_main::R_PointToAngle2;
+use crate::sim::Sim;
 use crate::types::*;
-pub fn P_Thrust(g: &mut GameState, player: PlayerRef, angle: Angle, move_0: Fixed) {
+pub fn P_Thrust(g: &mut Sim, player: PlayerRef, angle: Angle, move_0: Fixed) {
     g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).momx += move_0 * angle.cos();
     g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).momy += move_0 * angle.sin();
 }
-pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
+pub fn P_CalcHeight(g: &mut Sim, player: PlayerRef) {
     player.get_mut(&mut g.g_game).bob = (g.world.thinkers.mobj(player.get(&g.g_game).mo).momx
         * g.world.thinkers.mobj(player.get(&g.g_game).mo).momx)
         + (g.world.thinkers.mobj(player.get(&g.g_game).mo).momy
@@ -64,7 +64,7 @@ pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
             g.world.thinkers.mobj(player.get(&g.g_game).mo).ceilingz - 4 * FRACUNIT;
     }
 }
-pub fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
+pub fn P_MovePlayer(g: &mut Sim, player: PlayerRef) {
     g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).angle = g
         .world
         .thinkers
@@ -102,7 +102,7 @@ pub fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
         P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_RUN1);
     }
 }
-pub fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
+pub fn P_DeathThink(g: &mut Sim, player: PlayerRef) {
     let angle: Angle;
     let delta: Angle;
     P_MovePsprites(g, player);
@@ -154,7 +154,7 @@ pub fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
         player.get_mut(&mut g.g_game).playerstate = PST_REBORN;
     }
 }
-pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
+pub fn P_PlayerThink(g: &mut Sim, player: PlayerRef) {
     let mut newweapon: weapontype_t;
     if player.get(&g.g_game).cheats & CF_NOCLIP != 0 {
         g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).flags |= MF_NOCLIP;

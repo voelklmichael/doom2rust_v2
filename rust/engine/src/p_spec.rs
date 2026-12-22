@@ -1,7 +1,5 @@
 //! Sector/line specials, animated textures, scrollers (C: p_spec.c).
 use crate::g_game::{G_ExitLevel, G_SecretExitLevel};
-use crate::game::GameState;
-use crate::i_system::I_Error;
 use crate::m_random::P_Random;
 use crate::p_ceilng::{EV_CeilingCrushStop, EV_DoCeiling};
 use crate::p_doors::{EV_DoDoor, P_SpawnDoorCloseIn30, P_SpawnDoorRaiseIn5Mins};
@@ -18,6 +16,7 @@ use crate::p_tick::P_AddSpecial;
 use crate::prelude::*;
 use crate::r_data::{R_CheckTextureNumForName, R_FlatNumForName, R_TextureNumForName};
 use crate::s_sound::{S_StartSound, SoundOrigin};
+use crate::sim::Sim;
 use crate::types::LineRef;
 use crate::types::MobjRef;
 use crate::types::PlayerRef;
@@ -48,7 +47,7 @@ fn name_u8(n: &[u8]) -> String {
     let e = n.iter().position(|&c| c == 0).unwrap_or(n.len());
     String::from_utf8_lossy(&n[..e]).into_owned()
 }
-pub fn P_InitPicAnims(g: &mut GameState) {
+pub fn P_InitPicAnims(g: &mut Sim) {
     g.world.specials.anims.clear();
     let mut i = 0usize;
     while ANIMDEFS[i].istexture.is_some() {
@@ -73,13 +72,9 @@ pub fn P_InitPicAnims(g: &mut GameState) {
         }
         let numpics = picnum - basepic + 1;
         if numpics < 2 {
-            I_Error(
-                g,
-                &::alloc::format!(
-                    "P_InitPicAnims: bad cycle from {} to {}",
-                    startname,
-                    endname
-                ),
+            panic!(
+                "P_InitPicAnims: bad cycle from {} to {}",
+                startname, endname
             );
         }
         g.world.specials.anims.push(anim_t {
@@ -91,25 +86,25 @@ pub fn P_InitPicAnims(g: &mut GameState) {
         i += 1;
     }
 }
-pub fn getSide(g: &mut GameState, currentSector: i32, line: i32, side: i32) -> SideRef {
+pub fn getSide(g: &mut Sim, currentSector: i32, line: i32, side: i32) -> SideRef {
     let l = g.world.level.sector_lines[currentSector as usize][line as usize]
         .get(&g.world.level)
         .sidenum[side as usize];
     SideRef(l as i64)
 }
-pub fn getSector(g: &mut GameState, currentSector: i32, line: i32, side: i32) -> SectorRef {
+pub fn getSector(g: &mut Sim, currentSector: i32, line: i32, side: i32) -> SectorRef {
     let l = g.world.level.sector_lines[currentSector as usize][line as usize]
         .get(&g.world.level)
         .sidenum[side as usize];
     g.world.level.sides[l as usize].sector
 }
-pub fn twoSided(g: &mut GameState, sector: i32, line: i32) -> i32 {
+pub fn twoSided(g: &mut Sim, sector: i32, line: i32) -> i32 {
     g.world.level.sector_lines[sector as usize][line as usize]
         .get(&g.world.level)
         .flags as i32
         & ML_TWOSIDED
 }
-pub fn getNextSector(g: &mut GameState, line: LineRef, sec: SectorRef) -> SectorRef {
+pub fn getNextSector(g: &mut Sim, line: LineRef, sec: SectorRef) -> SectorRef {
     if line.get(&g.world.level).flags as i32 & ML_TWOSIDED == 0 {
         return SectorRef::NONE;
     }
@@ -118,7 +113,7 @@ pub fn getNextSector(g: &mut GameState, line: LineRef, sec: SectorRef) -> Sector
     }
     line.get(&g.world.level).frontsector
 }
-pub fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> Fixed {
+pub fn P_FindLowestFloorSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     let mut check: LineRef;
     let mut other: SectorRef;
     let mut floor: Fixed = sec.get(&g.world.level).floorheight;
@@ -131,7 +126,7 @@ pub fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> Fixed 
     }
     floor
 }
-pub fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> Fixed {
+pub fn P_FindHighestFloorSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     let mut check: LineRef;
     let mut other: SectorRef;
     let mut floor: Fixed = -Fixed(500) * FRACUNIT.0;
@@ -144,7 +139,7 @@ pub fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> Fixed
     }
     floor
 }
-pub fn P_FindNextHighestFloor(g: &mut GameState, sec: SectorRef, currentheight: i32) -> Fixed {
+pub fn P_FindNextHighestFloor(g: &mut Sim, sec: SectorRef, currentheight: i32) -> Fixed {
     let mut i: i32;
     let mut h: i32;
     let mut min: i32;
@@ -161,10 +156,7 @@ pub fn P_FindNextHighestFloor(g: &mut GameState, sec: SectorRef, currentheight: 
             if h == MAX_ADJOINING_SECTORS + 1 {
                 height = other.get(&g.world.level).floorheight;
             } else if h == MAX_ADJOINING_SECTORS + 2 {
-                I_Error(
-                    g,
-                    "Sector with more than 22 adjoining sectors. Vanilla will crash here",
-                );
+                panic!("Sector with more than 22 adjoining sectors. Vanilla will crash here");
             }
             heightlist[h as usize] = other.get(&g.world.level).floorheight;
             h += 1;
@@ -182,7 +174,7 @@ pub fn P_FindNextHighestFloor(g: &mut GameState, sec: SectorRef, currentheight: 
     }
     Fixed(min)
 }
-pub fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> Fixed {
+pub fn P_FindLowestCeilingSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     let mut check: LineRef;
     let mut other: SectorRef;
     let mut height: Fixed = Fixed(INT_MAX);
@@ -195,7 +187,7 @@ pub fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> Fixe
     }
     height
 }
-pub fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> Fixed {
+pub fn P_FindHighestCeilingSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     let mut check: LineRef;
     let mut other: SectorRef;
     let mut height: Fixed = Fixed(0);
@@ -208,7 +200,7 @@ pub fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> Fix
     }
     height
 }
-pub fn P_FindSectorFromLineTag(g: &mut GameState, line: LineRef, start: i32) -> i32 {
+pub fn P_FindSectorFromLineTag(g: &mut Sim, line: LineRef, start: i32) -> i32 {
     let mut i: i32;
     i = start + 1;
     while i < g.world.level.numsectors {
@@ -219,7 +211,7 @@ pub fn P_FindSectorFromLineTag(g: &mut GameState, line: LineRef, start: i32) -> 
     }
     -1
 }
-pub fn P_FindMinSurroundingLight(g: &mut GameState, sector: SectorRef, max: i32) -> i32 {
+pub fn P_FindMinSurroundingLight(g: &mut Sim, sector: SectorRef, max: i32) -> i32 {
     let mut min: i32;
     let mut line: LineRef;
     let mut check: SectorRef;
@@ -233,7 +225,7 @@ pub fn P_FindMinSurroundingLight(g: &mut GameState, sector: SectorRef, max: i32)
     }
     min
 }
-pub fn P_CrossSpecialLine(g: &mut GameState, linenum: i32, side: i32, thing: MobjRef) {
+pub fn P_CrossSpecialLine(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) {
     let mut ok: i32;
     let line: LineRef = LineRef(linenum as i64);
     if g.world.thinkers.mobj(thing).player.is_none() {
@@ -515,7 +507,7 @@ pub fn P_CrossSpecialLine(g: &mut GameState, linenum: i32, side: i32, thing: Mob
         _ => {}
     };
 }
-pub fn P_ShootSpecialLine(g: &mut GameState, thing: MobjRef, line: LineRef) {
+pub fn P_ShootSpecialLine(g: &mut Sim, thing: MobjRef, line: LineRef) {
     let mut ok: i32;
     if g.world.thinkers.mobj(thing).player.is_none() {
         ok = 0;
@@ -542,7 +534,7 @@ pub fn P_ShootSpecialLine(g: &mut GameState, thing: MobjRef, line: LineRef) {
         _ => {}
     };
 }
-pub fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
+pub fn P_PlayerInSpecialSector(g: &mut Sim, player: PlayerRef) {
     let sector: SectorRef = g
         .world
         .thinkers
@@ -607,17 +599,14 @@ pub fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
             }
         }
         _ => {
-            I_Error(
-                g,
-                &::alloc::format!(
-                    "P_PlayerInSpecialSector: unknown special {}",
-                    sector.get(&g.world.level).special as i32
-                ),
+            panic!(
+                "P_PlayerInSpecialSector: unknown special {}",
+                sector.get(&g.world.level).special as i32
             );
         }
     };
 }
-pub fn P_UpdateSpecials(g: &mut GameState) {
+pub fn P_UpdateSpecials(g: &mut Sim) {
     let mut pic: i32;
     let mut i: i32;
     let mut line: LineRef;
@@ -695,7 +684,7 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
     }
 }
 #[allow(deprecated)]
-fn DonutOverrun(g: &mut GameState) -> (Fixed, i16) {
+fn DonutOverrun(g: &mut Sim) -> (Fixed, i16) {
     if g.world.specials.first != 0 {
         g.world.specials.first = 0;
         g.world.specials.tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
@@ -706,7 +695,7 @@ fn DonutOverrun(g: &mut GameState) -> (Fixed, i16) {
         g.world.specials.tmp_s3_floorpic as i16,
     )
 }
-pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
+pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
     let mut s1: SectorRef;
     let mut s2: SectorRef;
     let mut s3: SectorRef;
@@ -774,7 +763,7 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
     }
     rtn
 }
-pub fn P_SpawnSpecials(g: &mut GameState) {
+pub fn P_SpawnSpecials(g: &mut Sim) {
     let mut sector: SectorRef;
     let mut i: i32;
     if g.g_game.timelimit > 0 && g.g_game.deathmatch != 0 {
@@ -832,7 +821,7 @@ pub fn P_SpawnSpecials(g: &mut GameState) {
     for i in 0..g.world.level.numlines {
         if g.world.level.lines[(i) as usize].special as i32 == 48 {
             if g.world.specials.numlinespecials as i32 >= MAXLINEANIMS {
-                I_Error(g, "Too many scrolling wall linedefs! (Vanilla limit is 64)");
+                panic!("Too many scrolling wall linedefs! (Vanilla limit is 64)");
             }
             g.world.specials.linespeciallist[g.world.specials.numlinespecials as usize] =
                 LineRef(i as i64);

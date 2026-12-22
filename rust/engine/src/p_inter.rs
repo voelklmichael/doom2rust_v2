@@ -1,23 +1,18 @@
 //! Object interaction: pickups, damage, kills (C: p_inter.c).
-use crate::am_map::AM_Stop;
-use crate::game::GameState;
-use crate::i_system::I_Error;
 use crate::m_random::P_Random;
 use crate::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnMobj};
 use crate::p_pspr::P_DropWeapon;
 use crate::r_main::R_PointToAngle2;
 use crate::s_sound::{S_StartSound, SoundOrigin};
+use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::*;
-pub fn P_GiveAmmo(g: &mut GameState, player: PlayerRef, ammo: ammotype_t, mut num: i32) -> bool {
+pub fn P_GiveAmmo(g: &mut Sim, player: PlayerRef, ammo: ammotype_t, mut num: i32) -> bool {
     if ammo == am_noammo {
         return false;
     }
     if ammo > NUMAMMO {
-        I_Error(
-            g,
-            &::alloc::format!("P_GiveAmmo: bad type {}", { ammo as i32 }),
-        );
+        panic!("P_GiveAmmo: bad type {}", { ammo as i32 });
     }
     if player.get(&g.g_game).ammo[ammo] == player.get(&g.g_game).maxammo[ammo] {
         return false;
@@ -74,12 +69,7 @@ pub fn P_GiveAmmo(g: &mut GameState, player: PlayerRef, ammo: ammotype_t, mut nu
     }
     true
 }
-pub fn P_GiveWeapon(
-    g: &mut GameState,
-    player: PlayerRef,
-    weapon: weapontype_t,
-    dropped: bool,
-) -> bool {
+pub fn P_GiveWeapon(g: &mut Sim, player: PlayerRef, weapon: weapontype_t, dropped: bool) -> bool {
     let gaveammo: bool;
     let gaveweapon: bool;
     if g.g_game.netgame && g.g_game.deathmatch != 2 && !dropped {
@@ -129,7 +119,7 @@ pub fn P_GiveWeapon(
     }
     gaveweapon || gaveammo
 }
-pub fn P_GiveBody(g: &mut GameState, player: PlayerRef, num: i32) -> bool {
+pub fn P_GiveBody(g: &mut Sim, player: PlayerRef, num: i32) -> bool {
     if player.get(&g.g_game).health >= MAXHEALTH {
         return false;
     }
@@ -140,7 +130,7 @@ pub fn P_GiveBody(g: &mut GameState, player: PlayerRef, num: i32) -> bool {
     g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).health = player.get(&g.g_game).health;
     true
 }
-pub fn P_GiveArmor(g: &mut GameState, player: PlayerRef, armortype: i32) -> bool {
+pub fn P_GiveArmor(g: &mut Sim, player: PlayerRef, armortype: i32) -> bool {
     let hits: i32 = armortype * 100;
     if player.get(&g.g_game).armorpoints >= hits {
         return false;
@@ -149,14 +139,14 @@ pub fn P_GiveArmor(g: &mut GameState, player: PlayerRef, armortype: i32) -> bool
     player.get_mut(&mut g.g_game).armorpoints = hits;
     true
 }
-pub fn P_GiveCard(g: &mut GameState, player: PlayerRef, card: card_t) {
+pub fn P_GiveCard(g: &mut Sim, player: PlayerRef, card: card_t) {
     if player.get(&g.g_game).cards[card] {
         return;
     }
     player.get_mut(&mut g.g_game).bonuscount = BONUSADD;
     player.get_mut(&mut g.g_game).cards[card] = true;
 }
-pub fn P_GivePower(g: &mut GameState, player: PlayerRef, power: powertype_t) -> bool {
+pub fn P_GivePower(g: &mut Sim, player: PlayerRef, power: powertype_t) -> bool {
     if power == pw_invulnerability {
         player.get_mut(&mut g.g_game).powers[power] = INVULNTICS;
         return true;
@@ -185,7 +175,7 @@ pub fn P_GivePower(g: &mut GameState, player: PlayerRef, power: powertype_t) -> 
     player.get_mut(&mut g.g_game).powers[power] = 1;
     true
 }
-pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef) {
+pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
     let mut sound: sfxenum_t;
     let delta: Fixed = g.world.thinkers.mobj(special).z - g.world.thinkers.mobj(toucher).z;
     if delta > g.world.thinkers.mobj(toucher).height || delta < -8 * FRACUNIT {
@@ -494,7 +484,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             sound = sfx_wpnup;
         }
         _ => {
-            I_Error(g, "P_SpecialThing: Unknown gettable thing");
+            panic!("P_SpecialThing: Unknown gettable thing");
         }
     }
     if g.world.thinkers.mobj(special).flags & MF_COUNTITEM != 0 {
@@ -506,7 +496,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
         S_StartSound(g, SoundOrigin::None, sound);
     }
 }
-pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
+pub fn P_KillMobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
     g.world.thinkers.mobj_mut(target).flags &= !(MF_SHOOTABLE | MF_FLOAT | MF_SKULLFLY);
     if g.world.thinkers.mobj(target).type_0 != MT_SKULL as i32 as u32 {
         g.world.thinkers.mobj_mut(target).flags &= !(MF_NOGRAVITY);
@@ -540,9 +530,9 @@ pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
         P_DropWeapon(g, g.world.thinkers.mobj(target).player);
         if g.world.thinkers.mobj(target).player
             == PlayerRef::from_index((g.g_game.consoleplayer) as i64)
-            && g.ui.automap.automapactive
         {
-            AM_Stop(g);
+            // the game ticker closes the automap after this tic
+            g.g_game.stop_automap = true;
         }
     }
     if g.world.thinkers.mobj(target).health
@@ -584,7 +574,7 @@ pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
     g.world.thinkers.mobj_mut(mo).flags |= MF_DROPPED;
 }
 pub fn P_DamageMobj(
-    g: &mut GameState,
+    g: &mut Sim,
     target: MobjRef,
     inflictor: MobjRef,
     source: MobjRef,

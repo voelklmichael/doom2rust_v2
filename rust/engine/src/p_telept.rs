@@ -1,12 +1,12 @@
 //! Teleporters (C: p_telept.c).
-use crate::game::GameState;
 use crate::p_map::P_TeleportMove;
 use crate::p_mobj::P_SpawnMobj;
 use crate::s_sound::{S_StartSound, SoundOrigin};
+use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::types::{LineRef, SectorRef};
-pub fn EV_Teleport(g: &mut GameState, line: LineRef, side: i32, thing: MobjRef) -> i32 {
+pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32 {
     let mut i: i32;
 
     let mut m: MobjRef;

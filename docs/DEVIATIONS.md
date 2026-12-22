@@ -51,3 +51,4 @@ One bullet per deviation: file/function, what changed, why. Oracle scenarios sta
 
 - `r_segs.rs` `R_RenderSegLoop`: vanilla reads `finetangent[angle]` with `angle` up to 8191 although the table has 4096 entries. The out-of-bounds half of the read lands in `finesine` in the C binary (it is laid out directly after `finetangent`). Rust reproduces that read explicitly (`finesine[angle - 4096]`) so frames stay identical to the C reference; found by the `levels` oracle scenario (E1M3, tic 2361).
 - Renderer (`r_*.rs`): internal limit and sanity errors (visplane/drawseg/opening overflow, bad ranges) panic with the same message instead of going through `I_Error` (no exit functions or popup).
+- Simulation functions that take `Sim`: fatal errors panic with the same message instead of going through `I_Error`. When the console player dies with the automap open, the automap is closed right after the tic (`g_game.stop_automap`) instead of from inside `P_KillMobj`.

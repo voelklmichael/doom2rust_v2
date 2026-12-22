@@ -1,13 +1,13 @@
 //! Ceiling movers: crushers and raising/lowering ceilings (C: p_ceilng.c).
-use crate::game::GameState;
 use crate::p_floor::T_MovePlane;
 use crate::p_spec::{P_FindHighestCeilingSurrounding, P_FindSectorFromLineTag};
 use crate::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SetStasis};
 use crate::s_sound::{S_StartSound, SoundOrigin};
+use crate::sim::Sim;
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
-pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
+pub fn T_MoveCeiling(g: &mut Sim, ceiling: SpecialRef) {
     let res: result_e;
     match g.world.thinkers.ceiling(ceiling).direction {
         1 => {
@@ -120,7 +120,7 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
         _ => {}
     };
 }
-pub fn EV_DoCeiling(g: &mut GameState, line: LineRef, type_0: ceiling_e) -> i32 {
+pub fn EV_DoCeiling(g: &mut Sim, line: LineRef, type_0: ceiling_e) -> i32 {
     let mut secnum: i32;
     let mut rtn: i32;
     let mut sec: SectorRef;
@@ -189,7 +189,7 @@ pub fn EV_DoCeiling(g: &mut GameState, line: LineRef, type_0: ceiling_e) -> i32 
     }
     rtn
 }
-pub fn P_AddActiveCeiling(g: &mut GameState, c: SpecialRef) {
+pub fn P_AddActiveCeiling(g: &mut Sim, c: SpecialRef) {
     for i in 0..MAXCEILINGS {
         if g.world.ceilings.activeceilings[i].is_none() {
             g.world.ceilings.activeceilings[i] = c;
@@ -197,7 +197,7 @@ pub fn P_AddActiveCeiling(g: &mut GameState, c: SpecialRef) {
         }
     }
 }
-pub fn P_RemoveActiveCeiling(g: &mut GameState, c: SpecialRef) {
+pub fn P_RemoveActiveCeiling(g: &mut Sim, c: SpecialRef) {
     let mut i: usize = 0;
     while i < MAXCEILINGS {
         if g.world.ceilings.activeceilings[i] == c {
@@ -215,7 +215,7 @@ pub fn P_RemoveActiveCeiling(g: &mut GameState, c: SpecialRef) {
         }
     }
 }
-pub fn P_ActivateInStasisCeiling(g: &mut GameState, line: LineRef) {
+pub fn P_ActivateInStasisCeiling(g: &mut Sim, line: LineRef) {
     for i in 0..MAXCEILINGS {
         if !g.world.ceilings.activeceilings[i].is_none()
             && g.world
@@ -241,7 +241,7 @@ pub fn P_ActivateInStasisCeiling(g: &mut GameState, line: LineRef) {
         }
     }
 }
-pub fn EV_CeilingCrushStop(g: &mut GameState, line: LineRef) -> i32 {
+pub fn EV_CeilingCrushStop(g: &mut Sim, line: LineRef) -> i32 {
     let mut rtn: i32;
     rtn = 0;
     for i in 0..MAXCEILINGS {

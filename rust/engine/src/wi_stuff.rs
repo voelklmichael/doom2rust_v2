@@ -1273,12 +1273,14 @@ fn WI_loadUnloadData(g: &mut GameState, load: bool) {
     g.ui.intermission.kills = wi_patch(g, load, "WIOSTK");
     g.ui.intermission.secret = wi_patch(g, load, "WIOSTS");
     g.ui.intermission.sp_secret = wi_patch(g, load, "WISCRT2");
-    let items =
-        if W_CheckNumForName(g, "WIOBJ") >= 0 && g.g_game.netgame && g.g_game.deathmatch == 0 {
-            "WIOBJ"
-        } else {
-            "WIOSTI"
-        };
+    let items = if W_CheckNumForName(&mut g.sim(), "WIOBJ") >= 0
+        && g.g_game.netgame
+        && g.g_game.deathmatch == 0
+    {
+        "WIOBJ"
+    } else {
+        "WIOSTI"
+    };
     g.ui.intermission.items = wi_patch(g, load, items);
     g.ui.intermission.frags = wi_patch(g, load, "WIFRGS");
     g.ui.intermission.colon = wi_patch(g, load, "WICOLON");

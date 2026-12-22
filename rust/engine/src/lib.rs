@@ -82,6 +82,7 @@ mod r_things;
 mod renderer;
 mod s_sound;
 mod sha1;
+mod sim;
 mod sounds;
 mod st_lib;
 mod st_stuff;

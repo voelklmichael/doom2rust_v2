@@ -1,5 +1,4 @@
 //! Floor movers and stair building (C: p_floor.c).
-use crate::game::GameState;
 use crate::p_map::P_ChangeSector;
 use crate::p_spec::{
     getSector, getSide, twoSided, P_FindHighestFloorSurrounding, P_FindLowestCeilingSurrounding,
@@ -7,12 +6,13 @@ use crate::p_spec::{
 };
 use crate::p_tick::{P_AddSpecial, P_RemoveSpecial};
 use crate::s_sound::{S_StartSound, SoundOrigin};
+use crate::sim::Sim;
 use crate::types::SectorRef;
 use crate::types::SideRef;
 use crate::types::SpecialRef;
 use crate::types::*;
 pub fn T_MovePlane(
-    g: &mut GameState,
+    g: &mut Sim,
     sector: SectorRef,
     speed: Fixed,
     dest: Fixed,
@@ -117,7 +117,7 @@ pub fn T_MovePlane(
     }
     ok
 }
-pub fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
+pub fn T_MoveFloor(g: &mut Sim, floor: SpecialRef) {
     let res: result_e = T_MovePlane(
         g,
         g.world.thinkers.floor(floor).sector,
@@ -165,7 +165,7 @@ pub fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
         );
     }
 }
-pub fn EV_DoFloor(g: &mut GameState, line: LineRef, floortype: floor_e) -> i32 {
+pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
     let mut secnum: i32;
     let mut rtn: i32;
     let mut sec: SectorRef;
@@ -369,7 +369,7 @@ pub fn EV_DoFloor(g: &mut GameState, line: LineRef, floortype: floor_e) -> i32 {
     }
     rtn
 }
-pub fn EV_BuildStairs(g: &mut GameState, line: LineRef, type_0: stair_e) -> i32 {
+pub fn EV_BuildStairs(g: &mut Sim, line: LineRef, type_0: stair_e) -> i32 {
     let mut secnum: i32;
     let mut height: Fixed;
     let mut newsecnum: i32;

@@ -1,5 +1,4 @@
 //! Movement clipping, collision, line attacks and radius damage (C: p_map.c).
-use crate::i_system::I_Error;
 use crate::m_random::P_Random;
 use crate::p_inter::{P_DamageMobj, P_TouchSpecialThing};
 use crate::p_maputl::{
@@ -9,12 +8,12 @@ use crate::p_maputl::{
 use crate::p_mobj::{
     P_RemoveMobj, P_SetMobjState, P_SpawnBlood, P_SpawnMobj, P_SpawnPuff, P_SubstNullMobj,
 };
+use crate::sim::Sim;
 use crate::types::LineRef;
 use crate::types::MobjRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
 
-use crate::game::GameState;
 use crate::p_sight::P_CheckSight;
 use crate::p_spec::{P_CrossSpecialLine, P_ShootSpecialLine};
 use crate::p_switch::P_UseSpecialLine;
@@ -39,7 +38,7 @@ pub struct Clip {
 }
 impl Clip {
     /// The box of `thing` moved to `(x, y)`, with the heights of the sector there.
-    fn new(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> Clip {
+    fn new(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> Clip {
         let mo = g.world.thinkers.mobj(thing);
         let (flags, radius) = (mo.flags, mo.radius);
         let mut bbox = [Fixed(0); 4];
@@ -75,7 +74,7 @@ pub struct Move {
     pub clip: Clip,
 }
 
-fn stomp_thing(g: &mut GameState, clip: &Clip, thing: MobjRef) -> bool {
+fn stomp_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
     if g.world.thinkers.mobj(thing).flags & MF_SHOOTABLE == 0 {
         return true;
     }
@@ -99,7 +98,7 @@ fn stomp_thing(g: &mut GameState, clip: &Clip, thing: MobjRef) -> bool {
     };
     true
 }
-pub fn P_TeleportMove(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
+pub fn P_TeleportMove(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
     let mut bx: i32;
     let mut by: i32;
 
@@ -128,7 +127,7 @@ pub fn P_TeleportMove(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> 
     P_SetThingPosition(g, thing);
     true
 }
-fn check_line(g: &mut GameState, clip: &mut Clip, ld: LineRef) -> bool {
+fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
     if clip.bbox[BOXRIGHT] <= ld.get(&g.world.level).bbox[BOXLEFT]
         || clip.bbox[BOXLEFT] >= ld.get(&g.world.level).bbox[BOXRIGHT]
         || clip.bbox[BOXTOP] <= ld.get(&g.world.level).bbox[BOXBOTTOM]
@@ -172,7 +171,7 @@ fn check_line(g: &mut GameState, clip: &mut Clip, ld: LineRef) -> bool {
     }
     true
 }
-fn check_thing(g: &mut GameState, clip: &Clip, thing: MobjRef) -> bool {
+fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
     let solid: bool;
     let damage: i32;
     if g.world.thinkers.mobj(thing).flags & (MF_SOLID | MF_SPECIAL | MF_SHOOTABLE) == 0 {
@@ -279,7 +278,7 @@ fn check_thing(g: &mut GameState, clip: &Clip, thing: MobjRef) -> bool {
     g.world.thinkers.mobj(thing).flags & MF_SOLID == 0
 }
 /// Whether `thing` fits at `(x, y)`, and what it would stand on and touch there.
-pub fn P_CheckPosition(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> (bool, Clip) {
+pub fn P_CheckPosition(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> (bool, Clip) {
     let mut xl: i32;
     let mut xh: i32;
     let mut yl: i32;
@@ -324,7 +323,7 @@ pub fn P_CheckPosition(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) ->
     (true, clip)
 }
 /// Moves `thing` to `(x, y)` if it can get there, crossing any special lines on the way.
-pub fn P_TryMove(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> Move {
+pub fn P_TryMove(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> Move {
     let mut side: i32;
     let mut oldside: i32;
     let mut ld: LineRef;
@@ -394,7 +393,7 @@ pub fn P_TryMove(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> Move 
     }
     stop!(true)
 }
-pub fn P_ThingHeightClip(g: &mut GameState, thing: MobjRef) -> bool {
+pub fn P_ThingHeightClip(g: &mut Sim, thing: MobjRef) -> bool {
     let onfloor: bool = g.world.thinkers.mobj(thing).z == g.world.thinkers.mobj(thing).floorz;
     let (_, clip) = P_CheckPosition(
         g,
@@ -426,7 +425,7 @@ struct SlideMove {
 }
 impl SlideMove {
     /// Turns the rest of the move along `best_line`.
-    fn hit_slide_line(&mut self, g: &mut GameState) {
+    fn hit_slide_line(&mut self, g: &mut Sim) {
         let ld = self.best_line;
         let mut lineangle: Angle;
 
@@ -469,9 +468,9 @@ impl SlideMove {
         self.move_y = newlen * lineangle.sin();
     }
     /// Records the closest line that blocks the move.
-    fn traverse(&mut self, g: &mut GameState, in_0: intercept_t) -> bool {
+    fn traverse(&mut self, g: &mut Sim, in_0: intercept_t) -> bool {
         if !in_0.isaline {
-            I_Error(g, "PTR_SlideTraverse: not a line?");
+            panic!("PTR_SlideTraverse: not a line?");
         }
         let li: LineRef = in_0.d.line;
         if li.get(&g.world.level).flags as i32 & ML_TWOSIDED == 0 {
@@ -501,7 +500,7 @@ impl SlideMove {
         false
     }
 }
-pub fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
+pub fn P_SlideMove(g: &mut Sim, mo: MobjRef) {
     let mut leadx: Fixed;
     let mut leady: Fixed;
     let mut trailx: Fixed;
@@ -640,7 +639,7 @@ struct Aim {
 }
 impl Aim {
     /// Narrows the slopes at each line; false stops at a wall or the first thing in them.
-    fn traverse(&mut self, g: &mut GameState, in_0: intercept_t) -> bool {
+    fn traverse(&mut self, g: &mut Sim, in_0: intercept_t) -> bool {
         if in_0.isaline {
             let li = in_0.d.line;
             if li.get(&g.world.level).flags as i32 & ML_TWOSIDED == 0 {
@@ -701,7 +700,7 @@ struct Shot {
 }
 impl Shot {
     /// Point on the shot's path at `frac` of its range.
-    fn point(&self, g: &GameState, frac: Fixed) -> (Fixed, Fixed, Fixed) {
+    fn point(&self, g: &Sim, frac: Fixed) -> (Fixed, Fixed, Fixed) {
         let trace = g.world.traversal.trace;
         (
             trace.x + (trace.dx * frac),
@@ -711,7 +710,7 @@ impl Shot {
     }
 
     /// Whether the shot hits the edge of line `li`, `frac` along it.
-    fn blocked_by(&self, g: &mut GameState, li: LineRef, frac: Fixed) -> bool {
+    fn blocked_by(&self, g: &mut Sim, li: LineRef, frac: Fixed) -> bool {
         let open = P_LineOpening(&g.world.level, &mut g.world.traversal, li);
         let dist = self.range * frac;
         let line = li.get(&g.world.level);
@@ -728,7 +727,7 @@ impl Shot {
     }
 
     /// False once the shot has hit a wall or a thing.
-    fn traverse(&mut self, g: &mut GameState, in_0: intercept_t) -> bool {
+    fn traverse(&mut self, g: &mut Sim, in_0: intercept_t) -> bool {
         if in_0.isaline {
             let li = in_0.d.line;
             if li.get(&g.world.level).special != 0 {
@@ -743,14 +742,13 @@ impl Shot {
             let (x, y, z) = self.point(g, frac);
             let line = li.get(&g.world.level);
             let front = line.frontsector.get(&g.world.level);
-            if front.ceilingpic as i32 == g.renderer.sky.skyflatnum {
+            if front.ceilingpic as i32 == g.sky.skyflatnum {
                 // no puffs on the sky
                 if z > front.ceilingheight {
                     return false;
                 }
                 if !line.backsector.is_none()
-                    && line.backsector.get(&g.world.level).ceilingpic as i32
-                        == g.renderer.sky.skyflatnum
+                    && line.backsector.get(&g.world.level).ceilingpic as i32 == g.sky.skyflatnum
                 {
                     return false;
                 }
@@ -790,7 +788,7 @@ impl Shot {
 
 /// Finds what an attack from `t1` in direction `angle` would autoaim at.
 #[allow(deprecated)]
-pub fn P_AimLineAttack(g: &mut GameState, t1: MobjRef, angle: Angle, distance: Fixed) -> AimTarget {
+pub fn P_AimLineAttack(g: &mut Sim, t1: MobjRef, angle: Angle, distance: Fixed) -> AimTarget {
     let t1 = P_SubstNullMobj(g, t1);
     let mo = g.world.thinkers.mobj(t1);
     let (x, y) = (mo.x, mo.y);
@@ -820,7 +818,7 @@ pub fn P_AimLineAttack(g: &mut GameState, t1: MobjRef, angle: Angle, distance: F
 /// Fires a hitscan attack from `t1`; does `damage` to the first thing hit.
 #[allow(deprecated)]
 pub fn P_LineAttack(
-    g: &mut GameState,
+    g: &mut Sim,
     t1: MobjRef,
     angle: Angle,
     distance: Fixed,
@@ -843,7 +841,7 @@ pub fn P_LineAttack(
         shot.traverse(g, ic)
     });
 }
-fn use_traverse(g: &mut GameState, usething: MobjRef, in_0: intercept_t) -> bool {
+fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: intercept_t) -> bool {
     let mut side: i32;
     if in_0.d.line.get(&g.world.level).special == 0 {
         let open = P_LineOpening(&g.world.level, &mut g.world.traversal, in_0.d.line);
@@ -869,7 +867,7 @@ fn use_traverse(g: &mut GameState, usething: MobjRef, in_0: intercept_t) -> bool
     P_UseSpecialLine(g, usething, in_0.d.line, side);
     false
 }
-pub fn P_UseLines(g: &mut GameState, player: PlayerRef) {
+pub fn P_UseLines(g: &mut Sim, player: PlayerRef) {
     let usething = player.get(&g.g_game).mo;
     let angle: Angle = g.world.thinkers.mobj(player.get(&g.g_game).mo).angle;
     let x1: Fixed = g.world.thinkers.mobj(player.get(&g.g_game).mo).x;
@@ -882,7 +880,7 @@ pub fn P_UseLines(g: &mut GameState, player: PlayerRef) {
 }
 /// Damages `thing` if the explosion at `spot` reaches it.
 fn radius_attack_thing(
-    g: &mut GameState,
+    g: &mut Sim,
     thing: MobjRef,
     spot: MobjRef,
     source: MobjRef,
@@ -912,7 +910,7 @@ fn radius_attack_thing(
     }
     true
 }
-pub fn P_RadiusAttack(g: &mut GameState, spot: MobjRef, source: MobjRef, damage: i32) {
+pub fn P_RadiusAttack(g: &mut Sim, spot: MobjRef, source: MobjRef, damage: i32) {
     let mut x: i32;
     let mut y: i32;
 
@@ -933,7 +931,7 @@ pub fn P_RadiusAttack(g: &mut GameState, spot: MobjRef, source: MobjRef, damage:
         y += 1;
     }
 }
-pub fn PIT_ChangeSector(g: &mut GameState, thing: MobjRef) -> bool {
+pub fn PIT_ChangeSector(g: &mut Sim, thing: MobjRef) -> bool {
     let mo: MobjRef;
     if P_ThingHeightClip(g, thing) {
         return true;
@@ -967,7 +965,7 @@ pub fn PIT_ChangeSector(g: &mut GameState, thing: MobjRef) -> bool {
     }
     true
 }
-pub fn P_ChangeSector(g: &mut GameState, sector: SectorRef, crunch: bool) -> bool {
+pub fn P_ChangeSector(g: &mut Sim, sector: SectorRef, crunch: bool) -> bool {
     let mut x: i32;
     let mut y: i32;
     g.world.movement.nofit = false;
@@ -984,7 +982,7 @@ pub fn P_ChangeSector(g: &mut GameState, sector: SectorRef, crunch: bool) -> boo
     g.world.movement.nofit
 }
 #[allow(deprecated)]
-fn SpechitOverrun(g: &mut GameState, clip: &mut Clip, ld: LineRef) {
+fn SpechitOverrun(g: &mut Sim, clip: &mut Clip, ld: LineRef) {
     if g.world.movement.baseaddr == 0_u32 {
         g.world.movement.baseaddr = DEFAULT_SPECHIT_MAGIC as u32;
     }

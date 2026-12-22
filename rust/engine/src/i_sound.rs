@@ -2,10 +2,11 @@
 use crate::game::GameState;
 use crate::host::SoundCmd;
 use crate::prelude::*;
+use crate::sim::Sim;
 use crate::types::*;
 use crate::w_wad::{W_CheckNumForName, W_LumpVec};
 /// Lump number of the `DS*` lump of sound `sfxinfo` (following its link), -1 if the WAD has none.
-pub fn I_GetSfxLumpNum(g: &mut GameState, sfxinfo: usize) -> i32 {
+pub fn I_GetSfxLumpNum(g: &mut Sim, sfxinfo: usize) -> i32 {
     let src = g.sounds.S_sfx[sfxinfo].link.unwrap_or(sfxinfo);
     let name = g.sounds.S_sfx[src].name;
     let len = name.iter().position(|&c| c == 0).unwrap_or(name.len());
@@ -16,7 +17,7 @@ pub fn I_UpdateSoundParams(g: &mut GameState, channel: i32, vol: i32, sep: i32) 
     g.host.sound(SoundCmd::UpdateSfx { channel, vol, sep });
 }
 /// Starts the sound on `channel`; the handle is the channel number.
-pub fn I_StartSound(g: &mut GameState, sfxinfo: usize, channel: i32, vol: i32, sep: i32) -> i32 {
+pub fn I_StartSound(g: &mut Sim, sfxinfo: usize, channel: i32, vol: i32, sep: i32) -> i32 {
     let lump = g.sounds.S_sfx[sfxinfo].lumpnum;
     if lump >= 0 {
         let data = W_LumpVec(g, lump);
@@ -30,14 +31,14 @@ pub fn I_StartSound(g: &mut GameState, sfxinfo: usize, channel: i32, vol: i32, s
     }
     channel
 }
-pub fn I_StopSound(g: &mut GameState, channel: i32) {
+pub fn I_StopSound(g: &mut Sim, channel: i32) {
     g.host.sound(SoundCmd::StopSfx { channel });
 }
-pub fn I_SoundIsPlaying(g: &mut GameState, channel: i32) -> bool {
+pub fn I_SoundIsPlaying(g: &mut Sim, channel: i32) -> bool {
     g.host.sfx_playing(channel)
 }
 pub fn I_InitMusic(g: &mut GameState) {
-    if W_CheckNumForName(g, "GENMIDI") >= 0 {
+    if W_CheckNumForName(&mut g.sim(), "GENMIDI") >= 0 {
         let genmidi = crate::w_wad::W_LumpVecName(g, "GENMIDI");
         g.host.sound(SoundCmd::InitMusic { genmidi: &genmidi });
     }

@@ -1,6 +1,5 @@
 //! Player weapon sprites and weapon actions (C: p_pspr.c).
 use crate::g_game::PlayerRef;
-use crate::game::GameState;
 use crate::m_random::P_Random;
 use crate::p_enemy::P_NoiseAlert;
 use crate::p_inter::P_DamageMobj;
@@ -8,9 +7,10 @@ use crate::p_map::{P_AimLineAttack, P_LineAttack};
 use crate::p_mobj::{P_SetMobjState, P_SpawnMobj, P_SpawnPlayerMissile};
 use crate::r_main::R_PointToAngle2;
 use crate::s_sound::{S_StartSound, SoundOrigin};
+use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::*;
-pub fn P_SetPsprite(g: &mut GameState, player: PlayerRef, position: usize, mut stnum: statenum_t) {
+pub fn P_SetPsprite(g: &mut Sim, player: PlayerRef, position: usize, mut stnum: statenum_t) {
     let mut state: state_t;
     let psp = position;
     loop {
@@ -41,7 +41,7 @@ pub fn P_SetPsprite(g: &mut GameState, player: PlayerRef, position: usize, mut s
         }
     }
 }
-pub fn P_BringUpWeapon(g: &mut GameState, player: PlayerRef) {
+pub fn P_BringUpWeapon(g: &mut Sim, player: PlayerRef) {
     if player.get(&g.g_game).pendingweapon == wp_nochange {
         player.get_mut(&mut g.g_game).pendingweapon = player.get(&g.g_game).readyweapon;
     }
@@ -54,7 +54,7 @@ pub fn P_BringUpWeapon(g: &mut GameState, player: PlayerRef) {
     player.get_mut(&mut g.g_game).psprites[ps_weapon].sy = 128 * FRACUNIT;
     P_SetPsprite(g, player, ps_weapon, newstate);
 }
-pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> bool {
+pub fn P_CheckAmmo(g: &mut Sim, player: PlayerRef) -> bool {
     let ammo: ammotype_t = crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].ammo;
     let count: i32 = if player.get(&g.g_game).readyweapon == wp_bfg {
         deh_bfg_cells_per_shot
@@ -111,7 +111,7 @@ pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> bool {
     };
     false
 }
-pub fn P_FireWeapon(g: &mut GameState, player: PlayerRef) {
+pub fn P_FireWeapon(g: &mut Sim, player: PlayerRef) {
     if !P_CheckAmmo(g, player) {
         return;
     }
@@ -121,13 +121,13 @@ pub fn P_FireWeapon(g: &mut GameState, player: PlayerRef) {
     P_SetPsprite(g, player, ps_weapon, newstate);
     P_NoiseAlert(g, player.get(&g.g_game).mo, player.get(&g.g_game).mo);
 }
-pub fn P_DropWeapon(g: &mut GameState, player: PlayerRef) {
+pub fn P_DropWeapon(g: &mut Sim, player: PlayerRef) {
     {
         let __a2 = crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].downstate;
         P_SetPsprite(g, player, ps_weapon, __a2);
     };
 }
-pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
+pub fn A_WeaponReady(g: &mut Sim, player: PlayerRef, psp: usize) {
     let newstate: statenum_t;
     let mut angle: i32;
     if g.world.thinkers.mobj(player.get(&g.g_game).mo).state == StateRef::from_index(S_PLAY_ATK1)
@@ -165,7 +165,7 @@ pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
     player.get_mut(&mut g.g_game).psprites[psp].sy = Fixed(32) * FRACUNIT.0
         + (player.get(&g.g_game).bob * crate::tables::FINESINE[angle as usize]);
 }
-pub fn A_ReFire(g: &mut GameState, player: PlayerRef, _psp: usize) {
+pub fn A_ReFire(g: &mut Sim, player: PlayerRef, _psp: usize) {
     if player.get(&g.g_game).cmd.buttons as i32 & BT_ATTACK != 0
         && player.get(&g.g_game).pendingweapon == wp_nochange
         && player.get(&g.g_game).health != 0
@@ -177,10 +177,10 @@ pub fn A_ReFire(g: &mut GameState, player: PlayerRef, _psp: usize) {
         P_CheckAmmo(g, player);
     };
 }
-pub fn A_CheckReload(g: &mut GameState, player: PlayerRef, _psp: usize) {
+pub fn A_CheckReload(g: &mut Sim, player: PlayerRef, _psp: usize) {
     P_CheckAmmo(g, player);
 }
-pub fn A_Lower(g: &mut GameState, player: PlayerRef, psp: usize) {
+pub fn A_Lower(g: &mut Sim, player: PlayerRef, psp: usize) {
     player.get_mut(&mut g.g_game).psprites[psp].sy += FRACUNIT * 6;
     if player.get(&g.g_game).psprites[psp].sy < 128 * FRACUNIT {
         return;
@@ -196,7 +196,7 @@ pub fn A_Lower(g: &mut GameState, player: PlayerRef, psp: usize) {
     player.get_mut(&mut g.g_game).readyweapon = player.get(&g.g_game).pendingweapon;
     P_BringUpWeapon(g, player);
 }
-pub fn A_Raise(g: &mut GameState, player: PlayerRef, psp: usize) {
+pub fn A_Raise(g: &mut Sim, player: PlayerRef, psp: usize) {
     player.get_mut(&mut g.g_game).psprites[psp].sy -= FRACUNIT * 6;
     if player.get(&g.g_game).psprites[psp].sy > 32 * FRACUNIT {
         return;
@@ -206,14 +206,14 @@ pub fn A_Raise(g: &mut GameState, player: PlayerRef, psp: usize) {
         crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].readystate;
     P_SetPsprite(g, player, ps_weapon, newstate);
 }
-pub fn A_GunFlash(g: &mut GameState, player: PlayerRef, _psp: usize) {
+pub fn A_GunFlash(g: &mut Sim, player: PlayerRef, _psp: usize) {
     P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_ATK2);
     {
         let __a2 = crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].flashstate;
         P_SetPsprite(g, player, ps_flash, __a2);
     };
 }
-pub fn A_Punch(g: &mut GameState, player: PlayerRef, _psp: usize) {
+pub fn A_Punch(g: &mut Sim, player: PlayerRef, _psp: usize) {
     let mut angle: Angle;
     let mut damage: i32;
 
@@ -244,7 +244,7 @@ pub fn A_Punch(g: &mut GameState, player: PlayerRef, _psp: usize) {
         g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).angle = __ang;
     }
 }
-pub fn A_Saw(g: &mut GameState, player: PlayerRef, _psp: usize) {
+pub fn A_Saw(g: &mut Sim, player: PlayerRef, _psp: usize) {
     let mut angle: Angle;
 
     let damage: i32 = 2 * (P_Random(g) % 10 + 1);
@@ -301,7 +301,7 @@ pub fn A_Saw(g: &mut GameState, player: PlayerRef, _psp: usize) {
     }
     g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).flags |= MF_JUSTATTACKED;
 }
-fn DecreaseAmmo(g: &mut GameState, player: PlayerRef, ammonum: ammotype_t, amount: i32) {
+fn DecreaseAmmo(g: &mut Sim, player: PlayerRef, ammonum: ammotype_t, amount: i32) {
     if ammonum != am_noammo {
         player.get_mut(&mut g.g_game).ammo[ammonum] -= amount;
     } else {
@@ -309,7 +309,7 @@ fn DecreaseAmmo(g: &mut GameState, player: PlayerRef, ammonum: ammotype_t, amoun
         player.get_mut(&mut g.g_game).maxammo[am_shell] -= amount;
     };
 }
-pub fn A_FireMissile(g: &mut GameState, player: PlayerRef, _psp: usize) {
+pub fn A_FireMissile(g: &mut Sim, player: PlayerRef, _psp: usize) {
     DecreaseAmmo(
         g,
         player,
@@ -318,7 +318,7 @@ pub fn A_FireMissile(g: &mut GameState, player: PlayerRef, _psp: usize) {
     );
     P_SpawnPlayerMissile(g, player.get(&g.g_game).mo, MT_ROCKET);
 }
-pub fn A_FireBFG(g: &mut GameState, player: PlayerRef, _psp: usize) {
+pub fn A_FireBFG(g: &mut Sim, player: PlayerRef, _psp: usize) {
     DecreaseAmmo(
         g,
         player,
@@ -327,7 +327,7 @@ pub fn A_FireBFG(g: &mut GameState, player: PlayerRef, _psp: usize) {
     );
     P_SpawnPlayerMissile(g, player.get(&g.g_game).mo, MT_BFG);
 }
-pub fn A_FirePlasma(g: &mut GameState, player: PlayerRef, _psp: usize) {
+pub fn A_FirePlasma(g: &mut Sim, player: PlayerRef, _psp: usize) {
     DecreaseAmmo(
         g,
         player,
@@ -341,7 +341,7 @@ pub fn A_FirePlasma(g: &mut GameState, player: PlayerRef, _psp: usize) {
     };
     P_SpawnPlayerMissile(g, player.get(&g.g_game).mo, MT_PLASMA);
 }
-pub fn P_BulletSlope(g: &mut GameState, mo: MobjRef) {
+pub fn P_BulletSlope(g: &mut Sim, mo: MobjRef) {
     let mut an: Angle;
     an = g.world.thinkers.mobj(mo).angle;
     let mut aim = P_AimLineAttack(g, mo, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
@@ -357,7 +357,7 @@ pub fn P_BulletSlope(g: &mut GameState, mo: MobjRef) {
         }
     }
 }
-pub fn P_GunShot(g: &mut GameState, mo: MobjRef, accurate: bool) {
+pub fn P_GunShot(g: &mut Sim, mo: MobjRef, accurate: bool) {
     let mut angle: Angle;
 
     let damage: i32 = 5 * (P_Random(g) % 3 + 1);
@@ -374,7 +374,7 @@ pub fn P_GunShot(g: &mut GameState, mo: MobjRef, accurate: bool) {
         damage,
     );
 }
-pub fn A_FirePistol(g: &mut GameState, player: PlayerRef, _psp: usize) {
+pub fn A_FirePistol(g: &mut Sim, player: PlayerRef, _psp: usize) {
     S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_pistol);
     P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_ATK2);
     DecreaseAmmo(
@@ -394,7 +394,7 @@ pub fn A_FirePistol(g: &mut GameState, player: PlayerRef, _psp: usize) {
         player.get(&g.g_game).refire == 0,
     );
 }
-pub fn A_FireShotgun(g: &mut GameState, player: PlayerRef, _psp: usize) {
+pub fn A_FireShotgun(g: &mut Sim, player: PlayerRef, _psp: usize) {
     S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_shotgn);
     P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_ATK2);
     DecreaseAmmo(
@@ -412,7 +412,7 @@ pub fn A_FireShotgun(g: &mut GameState, player: PlayerRef, _psp: usize) {
         P_GunShot(g, player.get(&g.g_game).mo, false);
     }
 }
-pub fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
+pub fn A_FireShotgun2(g: &mut Sim, player: PlayerRef, _psp: usize) {
     let mut angle: Angle;
     let mut damage: i32;
     S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_dshtgn);
@@ -439,7 +439,7 @@ pub fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
         };
     }
 }
-pub fn A_FireCGun(g: &mut GameState, player: PlayerRef, psp: usize) {
+pub fn A_FireCGun(g: &mut Sim, player: PlayerRef, psp: usize) {
     S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_pistol);
     if player.get(&g.g_game).ammo
         [crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].ammo as usize]
@@ -467,16 +467,16 @@ pub fn A_FireCGun(g: &mut GameState, player: PlayerRef, psp: usize) {
         player.get(&g.g_game).refire == 0,
     );
 }
-pub fn A_Light0(g: &mut GameState, player: PlayerRef, _psp: usize) {
+pub fn A_Light0(g: &mut Sim, player: PlayerRef, _psp: usize) {
     player.get_mut(&mut g.g_game).extralight = 0;
 }
-pub fn A_Light1(g: &mut GameState, player: PlayerRef, _psp: usize) {
+pub fn A_Light1(g: &mut Sim, player: PlayerRef, _psp: usize) {
     player.get_mut(&mut g.g_game).extralight = 1;
 }
-pub fn A_Light2(g: &mut GameState, player: PlayerRef, _psp: usize) {
+pub fn A_Light2(g: &mut Sim, player: PlayerRef, _psp: usize) {
     player.get_mut(&mut g.g_game).extralight = 2;
 }
-pub fn A_BFGSpray(g: &mut GameState, mo: MobjRef) {
+pub fn A_BFGSpray(g: &mut Sim, mo: MobjRef) {
     let mut damage: i32;
     let mut an: Angle;
     for i in 0..40 {
@@ -509,17 +509,17 @@ pub fn A_BFGSpray(g: &mut GameState, mo: MobjRef) {
         }
     }
 }
-pub fn A_BFGsound(g: &mut GameState, player: PlayerRef, _psp: usize) {
+pub fn A_BFGsound(g: &mut Sim, player: PlayerRef, _psp: usize) {
     S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_bfg);
 }
-pub fn P_SetupPsprites(g: &mut GameState, player: PlayerRef) {
+pub fn P_SetupPsprites(g: &mut Sim, player: PlayerRef) {
     for i in 0..NUMPSPRITES {
         player.get_mut(&mut g.g_game).psprites[i].state = StateRef::NONE;
     }
     player.get_mut(&mut g.g_game).pendingweapon = player.get(&g.g_game).readyweapon;
     P_BringUpWeapon(g, player);
 }
-pub fn P_MovePsprites(g: &mut GameState, player: PlayerRef) {
+pub fn P_MovePsprites(g: &mut Sim, player: PlayerRef) {
     for psp in 0..NUMPSPRITES {
         if !player.get(&g.g_game).psprites[psp].state.is_none()
             && player.get(&g.g_game).psprites[psp].tics != -1

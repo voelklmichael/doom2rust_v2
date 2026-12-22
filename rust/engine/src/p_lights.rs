@@ -1,12 +1,12 @@
 //! Light effects: flicker, strobe, glow (C: p_lights.c).
-use crate::game::GameState;
 use crate::m_random::P_Random;
 use crate::p_spec::{getNextSector, P_FindMinSurroundingLight, P_FindSectorFromLineTag};
 use crate::p_tick::P_AddSpecial;
+use crate::sim::Sim;
 use crate::types::LineRef;
 use crate::types::SectorRef;
 use crate::types::*;
-pub fn T_FireFlicker(g: &mut GameState, flick: SpecialRef) {
+pub fn T_FireFlicker(g: &mut Sim, flick: SpecialRef) {
     g.world.thinkers.flicker_mut(flick).count -= 1;
     if g.world.thinkers.flicker(flick).count != 0 {
         return;
@@ -28,7 +28,7 @@ pub fn T_FireFlicker(g: &mut GameState, flick: SpecialRef) {
     }
     g.world.thinkers.flicker_mut(flick).count = 4;
 }
-pub fn P_SpawnFireFlicker(g: &mut GameState, sector: SectorRef) {
+pub fn P_SpawnFireFlicker(g: &mut Sim, sector: SectorRef) {
     sector.get_mut(&mut g.world.level).special = 0_i16;
     let flick: SpecialRef = P_AddSpecial::<fireflicker_t>(g);
     g.world.thinkers.flicker_mut(flick).sector = sector;
@@ -37,7 +37,7 @@ pub fn P_SpawnFireFlicker(g: &mut GameState, sector: SectorRef) {
         P_FindMinSurroundingLight(g, sector, sector.get(&g.world.level).lightlevel as i32) + 16;
     g.world.thinkers.flicker_mut(flick).count = 4;
 }
-pub fn T_LightFlash(g: &mut GameState, flash: SpecialRef) {
+pub fn T_LightFlash(g: &mut Sim, flash: SpecialRef) {
     g.world.thinkers.flash_mut(flash).count -= 1;
     if g.world.thinkers.flash(flash).count != 0 {
         return;
@@ -60,7 +60,7 @@ pub fn T_LightFlash(g: &mut GameState, flash: SpecialRef) {
             (P_Random(g) & g.world.thinkers.flash(flash).maxtime) + 1;
     };
 }
-pub fn P_SpawnLightFlash(g: &mut GameState, sector: SectorRef) {
+pub fn P_SpawnLightFlash(g: &mut Sim, sector: SectorRef) {
     sector.get_mut(&mut g.world.level).special = 0_i16;
     let flash: SpecialRef = P_AddSpecial::<lightflash_t>(g);
     g.world.thinkers.flash_mut(flash).sector = sector;
@@ -72,7 +72,7 @@ pub fn P_SpawnLightFlash(g: &mut GameState, sector: SectorRef) {
     g.world.thinkers.flash_mut(flash).count =
         (P_Random(g) & g.world.thinkers.flash(flash).maxtime) + 1;
 }
-pub fn T_StrobeFlash(g: &mut GameState, flash: SpecialRef) {
+pub fn T_StrobeFlash(g: &mut Sim, flash: SpecialRef) {
     g.world.thinkers.strobe_mut(flash).count -= 1;
     if g.world.thinkers.strobe(flash).count != 0 {
         return;
@@ -93,7 +93,7 @@ pub fn T_StrobeFlash(g: &mut GameState, flash: SpecialRef) {
         g.world.thinkers.strobe_mut(flash).count = g.world.thinkers.strobe(flash).darktime;
     };
 }
-pub fn P_SpawnStrobeFlash(g: &mut GameState, sector: SectorRef, fastOrSlow: i32, inSync: i32) {
+pub fn P_SpawnStrobeFlash(g: &mut Sim, sector: SectorRef, fastOrSlow: i32, inSync: i32) {
     let flash: SpecialRef = P_AddSpecial::<strobe_t>(g);
     g.world.thinkers.strobe_mut(flash).sector = sector;
     g.world.thinkers.strobe_mut(flash).darktime = fastOrSlow;
@@ -111,7 +111,7 @@ pub fn P_SpawnStrobeFlash(g: &mut GameState, sector: SectorRef, fastOrSlow: i32,
         g.world.thinkers.strobe_mut(flash).count = 1;
     };
 }
-pub fn EV_StartLightStrobing(g: &mut GameState, line: LineRef) {
+pub fn EV_StartLightStrobing(g: &mut Sim, line: LineRef) {
     let mut secnum: i32;
     let mut sec: SectorRef;
     secnum = -1;
@@ -127,7 +127,7 @@ pub fn EV_StartLightStrobing(g: &mut GameState, line: LineRef) {
         P_SpawnStrobeFlash(g, sec, SLOWDARK, 0);
     }
 }
-pub fn EV_TurnTagLightsOff(g: &mut GameState, line: LineRef) {
+pub fn EV_TurnTagLightsOff(g: &mut Sim, line: LineRef) {
     let mut j: i32;
     let mut min: i32;
     let mut sector: SectorRef;
@@ -151,7 +151,7 @@ pub fn EV_TurnTagLightsOff(g: &mut GameState, line: LineRef) {
         sector = SectorRef(sector.0 + 1);
     }
 }
-pub fn EV_LightTurnOn(g: &mut GameState, line: LineRef, mut bright: i32) {
+pub fn EV_LightTurnOn(g: &mut Sim, line: LineRef, mut bright: i32) {
     let mut i: i32;
     let mut sector: SectorRef;
     let mut temp: SectorRef;
@@ -175,7 +175,7 @@ pub fn EV_LightTurnOn(g: &mut GameState, line: LineRef, mut bright: i32) {
         sector = SectorRef(sector.0 + 1);
     }
 }
-pub fn T_Glow(g: &mut GameState, gl: SpecialRef) {
+pub fn T_Glow(g: &mut Sim, gl: SpecialRef) {
     match g.world.thinkers.glow(gl).direction {
         -1 => {
             (g.world.thinkers.glow(gl).sector)
@@ -222,7 +222,7 @@ pub fn T_Glow(g: &mut GameState, gl: SpecialRef) {
         _ => {}
     };
 }
-pub fn P_SpawnGlowingLight(g: &mut GameState, sector: SectorRef) {
+pub fn P_SpawnGlowingLight(g: &mut Sim, sector: SectorRef) {
     let gl: SpecialRef = P_AddSpecial::<glow_t>(g);
     g.world.thinkers.glow_mut(gl).sector = sector;
     g.world.thinkers.glow_mut(gl).minlight =

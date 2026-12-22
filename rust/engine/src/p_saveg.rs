@@ -10,15 +10,16 @@ use crate::p_tick::{
     P_AddSpecial, P_AddThinker, P_InitThinkers, P_NewMobj, P_SetStasis, Sched, Thinker,
 };
 use crate::prelude::*;
+use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
-pub fn P_TempSaveGameFile(g: &mut GameState) -> String {
+pub fn P_TempSaveGameFile(g: &mut Sim) -> String {
     ::alloc::format!("{}temp.dsg", g.d_main.savegamedir)
 }
-pub fn P_SaveGameFile(g: &mut GameState, slot: i32) -> String {
+pub fn P_SaveGameFile(g: &mut Sim, slot: i32) -> String {
     ::alloc::format!("{}doomsav{}.dsg", g.d_main.savegamedir, slot)
 }
 fn saveg_read8(g: &mut GameState) -> byte {
@@ -725,18 +726,18 @@ pub fn P_UnArchiveThinkers(g: &mut GameState) {
         if let Thinker::Mobj(id) = &g.world.thinkers.thinkers[ti].kind {
             let th = g.world.thinkers.mobjs[id.0 as usize].mobj.thinker;
             if th.removed == 0 {
-                P_RemoveMobj(g, MobjRef(th.id as u64 + 1));
+                P_RemoveMobj(&mut g.sim(), MobjRef(th.id as u64 + 1));
             }
         }
     }
-    P_InitThinkers(g);
+    P_InitThinkers(&mut g.sim());
     loop {
         tclass = saveg_read8(g);
         match tclass as i32 {
             0 => return,
             1 => {
                 saveg_read_pad(g);
-                mobj = P_NewMobj(g);
+                mobj = P_NewMobj(&mut g.sim());
                 {
                     let mut __t = *g.world.thinkers.mobj(mobj);
                     saveg_read_mobj_t(g, &mut __t);
@@ -744,7 +745,7 @@ pub fn P_UnArchiveThinkers(g: &mut GameState) {
                 }
                 g.world.thinkers.mobj_mut(mobj).target = MobjRef::NONE;
                 g.world.thinkers.mobj_mut(mobj).tracer = MobjRef::NONE;
-                P_SetThingPosition(g, mobj);
+                P_SetThingPosition(&mut g.sim(), mobj);
                 g.world.thinkers.mobj_mut(mobj).info =
                     InfoRef::from_index(g.world.thinkers.mobj(mobj).type_0 as i64);
                 let sec = g
@@ -756,7 +757,7 @@ pub fn P_UnArchiveThinkers(g: &mut GameState) {
                     .sector;
                 g.world.thinkers.mobj_mut(mobj).floorz = sec.get(&g.world.level).floorheight;
                 g.world.thinkers.mobj_mut(mobj).ceilingz = sec.get(&g.world.level).ceilingheight;
-                P_AddThinker(g, mobj);
+                P_AddThinker(&mut g.sim(), mobj);
             }
             _ => {
                 I_Error(
@@ -850,7 +851,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             0 => {
                 saveg_read_pad(g);
                 let running = saveg_read_special_hdr(g);
-                ceiling = P_AddSpecial::<ceiling_t>(g);
+                ceiling = P_AddSpecial::<ceiling_t>(&mut g.sim());
                 {
                     let mut __t: ceiling_t = *g.world.thinkers.ceiling(ceiling);
                     saveg_read_ceiling_t(g, &mut __t);
@@ -860,14 +861,14 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
                     .get_mut(&mut g.world.level)
                     .specialdata = ceiling;
                 if !running {
-                    P_SetStasis(g, ceiling, true);
+                    P_SetStasis(&mut g.sim(), ceiling, true);
                 }
-                P_AddActiveCeiling(g, ceiling);
+                P_AddActiveCeiling(&mut g.sim(), ceiling);
             }
             1 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
-                door = P_AddSpecial::<vldoor_t>(g);
+                door = P_AddSpecial::<vldoor_t>(&mut g.sim());
                 {
                     let mut __t: vldoor_t = *g.world.thinkers.door(door);
                     saveg_read_vldoor_t(g, &mut __t);
@@ -880,7 +881,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             2 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
-                floor = P_AddSpecial::<floormove_t>(g);
+                floor = P_AddSpecial::<floormove_t>(&mut g.sim());
                 {
                     let mut __t: floormove_t = *g.world.thinkers.floor(floor);
                     saveg_read_floormove_t(g, &mut __t);
@@ -893,7 +894,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             3 => {
                 saveg_read_pad(g);
                 let running = saveg_read_special_hdr(g);
-                plat = P_AddSpecial::<plat_t>(g);
+                plat = P_AddSpecial::<plat_t>(&mut g.sim());
                 {
                     let mut __t: plat_t = *g.world.thinkers.plat(plat);
                     saveg_read_plat_t(g, &mut __t);
@@ -903,14 +904,14 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
                     .get_mut(&mut g.world.level)
                     .specialdata = plat;
                 if !running {
-                    P_SetStasis(g, plat, true);
+                    P_SetStasis(&mut g.sim(), plat, true);
                 }
-                P_AddActivePlat(g, plat);
+                P_AddActivePlat(&mut g.sim(), plat);
             }
             4 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
-                flash = P_AddSpecial::<lightflash_t>(g);
+                flash = P_AddSpecial::<lightflash_t>(&mut g.sim());
                 {
                     let mut __t: lightflash_t = *g.world.thinkers.flash(flash);
                     saveg_read_lightflash_t(g, &mut __t);
@@ -920,7 +921,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             5 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
-                strobe = P_AddSpecial::<strobe_t>(g);
+                strobe = P_AddSpecial::<strobe_t>(&mut g.sim());
                 {
                     let mut __t: strobe_t = *g.world.thinkers.strobe(strobe);
                     saveg_read_strobe_t(g, &mut __t);
@@ -930,7 +931,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             6 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
-                glow = P_AddSpecial::<glow_t>(g);
+                glow = P_AddSpecial::<glow_t>(&mut g.sim());
                 {
                     let mut __t: glow_t = *g.world.thinkers.glow(glow);
                     saveg_read_glow_t(g, &mut __t);

@@ -170,7 +170,8 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
             for (i, &power) in POWERS.iter().enumerate() {
                 if cht_CheckCheat(&mut g.ui.status_bar.cheat_powerup[i], ev.data2 as i8) {
                     if g.g_game.players[g.ui.status_bar.plyr].powers[power] == 0 {
-                        P_GivePower(g, PlayerRef::from_index(g.ui.status_bar.plyr as i64), power);
+                        let player = PlayerRef::from_index(g.ui.status_bar.plyr as i64);
+                        P_GivePower(&mut g.sim(), player, power);
                     } else if power != pw_strength {
                         g.g_game.players[g.ui.status_bar.plyr].powers[power] = 1;
                     } else {
@@ -490,7 +491,7 @@ pub fn ST_doPaletteStuff(g: &mut GameState) {
     if palette != g.ui.status_bar.st_palette {
         g.ui.status_bar.st_palette = palette;
         let lump = g.ui.status_bar.lu_palette;
-        let all = W_LumpVec(g, lump);
+        let all = W_LumpVec(&mut g.sim(), lump);
         let at = (palette * 768) as usize;
         I_SetPaletteBytes(g, &all[at..at + 768]);
     }
@@ -758,7 +759,7 @@ pub fn ST_Stop(g: &mut GameState) {
     }
     {
         let lump = g.ui.status_bar.lu_palette;
-        let __a0 = W_LumpVec(g, lump);
+        let __a0 = W_LumpVec(&mut g.sim(), lump);
         I_SetPaletteBytes(g, &__a0);
     };
     g.ui.status_bar.st_stopped = true;
