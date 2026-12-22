@@ -589,7 +589,6 @@ pub struct PMaputlState {
     pub intercepts: Vec<intercept_t>,
     pub trace: divline_t,
     pub earlyout: bool,
-    pub ptflags: i32,
     pub opentop: Fixed,
     pub openbottom: Fixed,
     pub openrange: Fixed,
@@ -610,7 +609,6 @@ impl PMaputlState {
                 dy: Fixed(0),
             },
             earlyout: false,
-            ptflags: 0,
         }
     }
 }

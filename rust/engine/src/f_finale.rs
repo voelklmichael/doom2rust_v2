@@ -158,7 +158,7 @@ pub fn F_StartCast(g: &mut GameState) {
     g.d_main.wipegamestate = GS_FORCE_WIPE;
     g.f_finale.castnum = 0;
     g.f_finale.caststate =
-        g.info.mobjinfo[(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize].seestate;
+        g.info.mobjinfo[(CASTORDER[g.f_finale.castnum].type_0) as usize].seestate;
     g.f_finale.casttics = g.info.states[g.f_finale.caststate as usize].tics;
     g.f_finale.castdeath = false;
     g.f_finale.finalestage = F_STAGE_CAST;
@@ -180,19 +180,17 @@ pub fn F_CastTicker(g: &mut GameState) {
     {
         g.f_finale.castnum += 1;
         g.f_finale.castdeath = false;
-        if g.f_finale.castorder[g.f_finale.castnum].name.is_empty() {
+        if CASTORDER[g.f_finale.castnum].name.is_empty() {
             g.f_finale.castnum = 0;
         }
-        if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum].type_0 as usize].seesound != 0 {
+        if g.info.mobjinfo[CASTORDER[g.f_finale.castnum].type_0 as usize].seesound != 0 {
             {
-                let __a1 = g.info.mobjinfo
-                    [g.f_finale.castorder[g.f_finale.castnum].type_0 as usize]
-                    .seesound;
+                let __a1 = g.info.mobjinfo[CASTORDER[g.f_finale.castnum].type_0 as usize].seesound;
                 S_StartSoundNoOrigin(g, __a1);
             };
         }
         g.f_finale.caststate =
-            g.info.mobjinfo[(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize].seestate;
+            g.info.mobjinfo[(CASTORDER[g.f_finale.castnum].type_0) as usize].seestate;
         g.f_finale.castframes = 0;
         current_block = 1356832168064818221;
     } else if g.f_finale.caststate == S_PLAY_ATK1 {
@@ -266,23 +264,20 @@ pub fn F_CastTicker(g: &mut GameState) {
         if g.f_finale.castframes == 12 {
             g.f_finale.castattacking = true;
             if g.f_finale.castonmelee != 0 {
-                g.f_finale.caststate = g.info.mobjinfo
-                    [(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize]
-                    .meleestate;
+                g.f_finale.caststate =
+                    g.info.mobjinfo[(CASTORDER[g.f_finale.castnum].type_0) as usize].meleestate;
             } else {
-                g.f_finale.caststate = g.info.mobjinfo
-                    [(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize]
-                    .missilestate;
+                g.f_finale.caststate =
+                    g.info.mobjinfo[(CASTORDER[g.f_finale.castnum].type_0) as usize].missilestate;
             }
             g.f_finale.castonmelee ^= 1;
             if g.f_finale.caststate == S_NULL {
                 if g.f_finale.castonmelee != 0 {
-                    g.f_finale.caststate = g.info.mobjinfo
-                        [(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize]
-                        .meleestate;
+                    g.f_finale.caststate =
+                        g.info.mobjinfo[(CASTORDER[g.f_finale.castnum].type_0) as usize].meleestate;
                 } else {
                     g.f_finale.caststate = g.info.mobjinfo
-                        [(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize]
+                        [(CASTORDER[g.f_finale.castnum].type_0) as usize]
                         .missilestate;
                 }
             }
@@ -290,8 +285,7 @@ pub fn F_CastTicker(g: &mut GameState) {
         if g.f_finale.castattacking {
             if g.f_finale.castframes == 24
                 || g.f_finale.caststate
-                    == g.info.mobjinfo[(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize]
-                        .seestate
+                    == g.info.mobjinfo[(CASTORDER[g.f_finale.castnum].type_0) as usize].seestate
             {
                 current_block = 9192626021345379930;
             } else {
@@ -305,7 +299,7 @@ pub fn F_CastTicker(g: &mut GameState) {
         g.f_finale.castattacking = false;
         g.f_finale.castframes = 0;
         g.f_finale.caststate =
-            g.info.mobjinfo[(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize].seestate;
+            g.info.mobjinfo[(CASTORDER[g.f_finale.castnum].type_0) as usize].seestate;
     }
     g.f_finale.casttics = g.info.states[g.f_finale.caststate as usize].tics;
     if g.f_finale.casttics == -1 {
@@ -321,14 +315,13 @@ pub fn F_CastResponder(g: &mut GameState, ev: &event_t) -> bool {
     }
     g.f_finale.castdeath = true;
     g.f_finale.caststate =
-        g.info.mobjinfo[(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize].deathstate;
+        g.info.mobjinfo[(CASTORDER[g.f_finale.castnum].type_0) as usize].deathstate;
     g.f_finale.casttics = g.info.states[g.f_finale.caststate as usize].tics;
     g.f_finale.castframes = 0;
     g.f_finale.castattacking = false;
-    if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum].type_0 as usize].deathsound != 0 {
+    if g.info.mobjinfo[CASTORDER[g.f_finale.castnum].type_0 as usize].deathsound != 0 {
         {
-            let __a1 = g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum].type_0 as usize]
-                .deathsound;
+            let __a1 = g.info.mobjinfo[CASTORDER[g.f_finale.castnum].type_0 as usize].deathsound;
             S_StartSoundNoOrigin(g, __a1);
         };
     }
@@ -365,7 +358,7 @@ pub fn F_CastDrawer(g: &mut GameState) {
         V_DrawPatch(g, 0, 0, __a2);
     };
     {
-        let __a0 = g.f_finale.castorder[g.f_finale.castnum].name;
+        let __a0 = CASTORDER[g.f_finale.castnum].name;
         F_CastPrint(g, __a0);
     };
     let sprframe = g.r_things.sprites[g.info.states[g.f_finale.caststate as usize].sprite as usize]
@@ -497,7 +490,7 @@ pub struct FFinaleState {
     pub textscreens: [textscreen_t; 22],
     pub finaletext: &'static str,
     pub finaleflat: &'static str,
-    pub castorder: [castinfo_t; 18],
+
     pub castnum: usize,
     pub casttics: i32,
     pub caststate: statenum_t,
@@ -670,80 +663,7 @@ impl FFinaleState {
             ],
             finaletext: "",
             finaleflat: "",
-            castorder: [
-                castinfo_t {
-                    name: CC_ZOMBIE,
-                    type_0: MT_POSSESSED,
-                },
-                castinfo_t {
-                    name: CC_SHOTGUN,
-                    type_0: MT_SHOTGUY,
-                },
-                castinfo_t {
-                    name: CC_HEAVY,
-                    type_0: MT_CHAINGUY,
-                },
-                castinfo_t {
-                    name: CC_IMP,
-                    type_0: MT_TROOP,
-                },
-                castinfo_t {
-                    name: CC_DEMON,
-                    type_0: MT_SERGEANT,
-                },
-                castinfo_t {
-                    name: CC_LOST,
-                    type_0: MT_SKULL,
-                },
-                castinfo_t {
-                    name: CC_CACO,
-                    type_0: MT_HEAD,
-                },
-                castinfo_t {
-                    name: CC_HELL,
-                    type_0: MT_KNIGHT,
-                },
-                castinfo_t {
-                    name: CC_BARON,
-                    type_0: MT_BRUISER,
-                },
-                castinfo_t {
-                    name: CC_ARACH,
-                    type_0: MT_BABY,
-                },
-                castinfo_t {
-                    name: CC_PAIN,
-                    type_0: MT_PAIN,
-                },
-                castinfo_t {
-                    name: CC_REVEN,
-                    type_0: MT_UNDEAD,
-                },
-                castinfo_t {
-                    name: CC_MANCU,
-                    type_0: MT_FATSO,
-                },
-                castinfo_t {
-                    name: CC_ARCH,
-                    type_0: MT_VILE,
-                },
-                castinfo_t {
-                    name: CC_SPIDER,
-                    type_0: MT_SPIDER,
-                },
-                castinfo_t {
-                    name: CC_CYBER,
-                    type_0: MT_CYBORG,
-                },
-                castinfo_t {
-                    name: CC_HERO,
-                    type_0: MT_PLAYER,
-                },
-                castinfo_t {
-                    name: "",
-                    type_0: MT_PLAYER,
-                },
-            ],
+
             castnum: 0,
             casttics: 0,
             caststate: 0,
@@ -754,3 +674,78 @@ impl FFinaleState {
         }
     }
 }
+
+pub static CASTORDER: [castinfo_t; 18] = [
+    castinfo_t {
+        name: CC_ZOMBIE,
+        type_0: MT_POSSESSED,
+    },
+    castinfo_t {
+        name: CC_SHOTGUN,
+        type_0: MT_SHOTGUY,
+    },
+    castinfo_t {
+        name: CC_HEAVY,
+        type_0: MT_CHAINGUY,
+    },
+    castinfo_t {
+        name: CC_IMP,
+        type_0: MT_TROOP,
+    },
+    castinfo_t {
+        name: CC_DEMON,
+        type_0: MT_SERGEANT,
+    },
+    castinfo_t {
+        name: CC_LOST,
+        type_0: MT_SKULL,
+    },
+    castinfo_t {
+        name: CC_CACO,
+        type_0: MT_HEAD,
+    },
+    castinfo_t {
+        name: CC_HELL,
+        type_0: MT_KNIGHT,
+    },
+    castinfo_t {
+        name: CC_BARON,
+        type_0: MT_BRUISER,
+    },
+    castinfo_t {
+        name: CC_ARACH,
+        type_0: MT_BABY,
+    },
+    castinfo_t {
+        name: CC_PAIN,
+        type_0: MT_PAIN,
+    },
+    castinfo_t {
+        name: CC_REVEN,
+        type_0: MT_UNDEAD,
+    },
+    castinfo_t {
+        name: CC_MANCU,
+        type_0: MT_FATSO,
+    },
+    castinfo_t {
+        name: CC_ARCH,
+        type_0: MT_VILE,
+    },
+    castinfo_t {
+        name: CC_SPIDER,
+        type_0: MT_SPIDER,
+    },
+    castinfo_t {
+        name: CC_CYBER,
+        type_0: MT_CYBORG,
+    },
+    castinfo_t {
+        name: CC_HERO,
+        type_0: MT_PLAYER,
+    },
+    castinfo_t {
+        name: "",
+        type_0: MT_PLAYER,
+    },
+];

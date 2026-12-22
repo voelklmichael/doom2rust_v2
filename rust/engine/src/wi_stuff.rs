@@ -26,9 +26,7 @@ pub struct anim_t {
     pub data2: i32,
     pub p: [PatchH; 3],
     pub nexttic: i32,
-    pub lastdrawn: i32,
     pub ctr: i32,
-    pub state: i32,
 }
 const EPSD0ANIMINFO: [anim_t; 10] = [
     anim_t {
@@ -40,9 +38,7 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_ALWAYS,
@@ -53,9 +49,7 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_ALWAYS,
@@ -66,9 +60,7 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_ALWAYS,
@@ -79,9 +71,7 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_ALWAYS,
@@ -92,9 +82,7 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_ALWAYS,
@@ -105,9 +93,7 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_ALWAYS,
@@ -118,9 +104,7 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_ALWAYS,
@@ -131,9 +115,7 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_ALWAYS,
@@ -144,9 +126,7 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_ALWAYS,
@@ -157,9 +137,7 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
 ];
 const EPSD1ANIMINFO: [anim_t; 9] = [
@@ -172,9 +150,7 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_LEVEL,
@@ -185,9 +161,7 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_LEVEL,
@@ -198,9 +172,7 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_LEVEL,
@@ -211,9 +183,7 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_LEVEL,
@@ -224,9 +194,7 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_LEVEL,
@@ -237,9 +205,7 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_LEVEL,
@@ -250,9 +216,7 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_LEVEL,
@@ -263,9 +227,7 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_LEVEL,
@@ -276,9 +238,7 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
 ];
 const EPSD2ANIMINFO: [anim_t; 6] = [
@@ -291,9 +251,7 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_ALWAYS,
@@ -304,9 +262,7 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_ALWAYS,
@@ -317,9 +273,7 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_ALWAYS,
@@ -330,9 +284,7 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_ALWAYS,
@@ -343,9 +295,7 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
     anim_t {
         type_0: ANIM_ALWAYS,
@@ -356,9 +306,7 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
-        lastdrawn: 0,
         ctr: 0,
-        state: 0,
     },
 ];
 pub fn WI_slamBackground(g: &mut GameState) {
@@ -413,10 +361,8 @@ pub fn WI_drawOnLnode(g: &mut GameState, n: i32, c: &[PatchH]) {
     let mut fits: bool = false;
     i = 0;
     loop {
-        left = g.wi_stuff.lnodes[g.g_game.wminfo.epsd][n as usize].x
-            - patch_leftoffset(g, c[i as usize]);
-        top = g.wi_stuff.lnodes[g.g_game.wminfo.epsd][n as usize].y
-            - patch_topoffset(g, c[i as usize]);
+        left = LNODES[g.g_game.wminfo.epsd][n as usize].x - patch_leftoffset(g, c[i as usize]);
+        top = LNODES[g.g_game.wminfo.epsd][n as usize].y - patch_topoffset(g, c[i as usize]);
         right = left + patch_width(g, c[i as usize]);
         bottom = top + patch_height(g, c[i as usize]);
         if left >= 0 && right < SCREENWIDTH && top >= 0 && bottom < SCREENHEIGHT {
@@ -430,8 +376,8 @@ pub fn WI_drawOnLnode(g: &mut GameState, n: i32, c: &[PatchH]) {
     }
     if fits && i < 2 {
         {
-            let __a0 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd][n as usize].x;
-            let __a1 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd][n as usize].y;
+            let __a0 = LNODES[g.g_game.wminfo.epsd][n as usize].x;
+            let __a1 = LNODES[g.g_game.wminfo.epsd][n as usize].y;
             V_DrawPatch(g, __a0, __a1, c[i as usize]);
         };
     } else {
@@ -1427,7 +1373,7 @@ pub struct WiStuffState {
     pub anims: [Vec<anim_t>; 3],
     pub p: [PatchH; 4],
     pub state: stateenum_t,
-    pub lnodes: [[point_t; 9]; 4],
+
     pub NUMANIMS: [i32; 4],
     pub acceleratestage: i32,
     pub me: usize,
@@ -1480,42 +1426,7 @@ impl WiStuffState {
             anims: [Vec::new(), Vec::new(), Vec::new()],
             p: [PatchH::NONE; 4],
             state: StatCount,
-            lnodes: [
-                [
-                    point_t { x: 185, y: 164 },
-                    point_t { x: 148, y: 143 },
-                    point_t { x: 69, y: 122 },
-                    point_t { x: 209, y: 102 },
-                    point_t { x: 116, y: 89 },
-                    point_t { x: 166, y: 55 },
-                    point_t { x: 71, y: 56 },
-                    point_t { x: 135, y: 29 },
-                    point_t { x: 71, y: 24 },
-                ],
-                [
-                    point_t { x: 254, y: 25 },
-                    point_t { x: 97, y: 50 },
-                    point_t { x: 188, y: 64 },
-                    point_t { x: 128, y: 78 },
-                    point_t { x: 214, y: 92 },
-                    point_t { x: 133, y: 130 },
-                    point_t { x: 208, y: 136 },
-                    point_t { x: 148, y: 140 },
-                    point_t { x: 235, y: 158 },
-                ],
-                [
-                    point_t { x: 156, y: 168 },
-                    point_t { x: 48, y: 154 },
-                    point_t { x: 174, y: 95 },
-                    point_t { x: 265, y: 75 },
-                    point_t { x: 130, y: 48 },
-                    point_t { x: 279, y: 23 },
-                    point_t { x: 198, y: 48 },
-                    point_t { x: 140, y: 25 },
-                    point_t { x: 281, y: 136 },
-                ],
-                [point_t { x: 0, y: 0 }; 9],
-            ],
+
             NUMANIMS: [0; 4],
             acceleratestage: 0,
             me: 0,
@@ -1564,3 +1475,40 @@ impl WiStuffState {
         }
     }
 }
+
+pub static LNODES: [[point_t; 9]; 4] = [
+    [
+        point_t { x: 185, y: 164 },
+        point_t { x: 148, y: 143 },
+        point_t { x: 69, y: 122 },
+        point_t { x: 209, y: 102 },
+        point_t { x: 116, y: 89 },
+        point_t { x: 166, y: 55 },
+        point_t { x: 71, y: 56 },
+        point_t { x: 135, y: 29 },
+        point_t { x: 71, y: 24 },
+    ],
+    [
+        point_t { x: 254, y: 25 },
+        point_t { x: 97, y: 50 },
+        point_t { x: 188, y: 64 },
+        point_t { x: 128, y: 78 },
+        point_t { x: 214, y: 92 },
+        point_t { x: 133, y: 130 },
+        point_t { x: 208, y: 136 },
+        point_t { x: 148, y: 140 },
+        point_t { x: 235, y: 158 },
+    ],
+    [
+        point_t { x: 156, y: 168 },
+        point_t { x: 48, y: 154 },
+        point_t { x: 174, y: 95 },
+        point_t { x: 265, y: 75 },
+        point_t { x: 130, y: 48 },
+        point_t { x: 279, y: 23 },
+        point_t { x: 198, y: 48 },
+        point_t { x: 140, y: 25 },
+        point_t { x: 281, y: 136 },
+    ],
+    [point_t { x: 0, y: 0 }; 9],
+];

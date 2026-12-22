@@ -71,12 +71,3 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
     }
     h
 }
-
-pub struct OracleStateState {
-    pub h: u64,
-}
-impl OracleStateState {
-    pub const fn new() -> Self {
-        Self { h: 0 }
-    }
-}

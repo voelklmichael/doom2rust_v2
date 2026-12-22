@@ -10,15 +10,6 @@ pub fn M_WriteFile(g: &mut GameState, name: &str, source: &[u8]) -> bool {
 pub fn M_TempFile(s: &str) -> String {
     ::alloc::format!("/tmp/{}", s)
 }
-pub fn M_StrToInt(str: &str, result: &mut i32) -> bool {
-    match crate::cstr::str_to_int(str) {
-        Some(v) => {
-            *result = v;
-            true
-        }
-        None => false,
-    }
-}
 pub fn M_ExtractFileBase(g: &mut GameState, path: &str, dest: &mut [i8; 8]) {
     let filename = path.rsplit('/').next().unwrap_or(path);
     *dest = [0; 8];

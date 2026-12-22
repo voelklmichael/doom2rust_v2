@@ -23,9 +23,9 @@ pub fn P_GiveAmmo(g: &mut GameState, player: PlayerRef, ammo: ammotype_t, mut nu
         return false;
     }
     if num != 0 {
-        num *= g.p_inter.clipammo[ammo];
+        num *= CLIPAMMO[ammo];
     } else {
-        num = g.p_inter.clipammo[ammo] / 2;
+        num = CLIPAMMO[ammo] / 2;
     }
     if g.g_game.gameskill == sk_baby || g.g_game.gameskill == sk_nightmare {
         num <<= 1;
@@ -90,12 +90,12 @@ pub fn P_GiveWeapon(
         player.get_mut(&mut g.g_game).weaponowned[weapon] = true;
         if g.g_game.deathmatch != 0 {
             {
-                let __a1 = g.d_items.weaponinfo[weapon].ammo;
+                let __a1 = crate::d_items::WEAPONINFO[weapon].ammo;
                 P_GiveAmmo(g, player, __a1, 5);
             };
         } else {
             {
-                let __a1 = g.d_items.weaponinfo[weapon].ammo;
+                let __a1 = crate::d_items::WEAPONINFO[weapon].ammo;
                 P_GiveAmmo(g, player, __a1, 2);
             };
         }
@@ -105,15 +105,15 @@ pub fn P_GiveWeapon(
         }
         return false;
     }
-    if g.d_items.weaponinfo[weapon].ammo != am_noammo {
+    if crate::d_items::WEAPONINFO[weapon].ammo != am_noammo {
         if dropped {
             gaveammo = {
-                let __a1 = g.d_items.weaponinfo[weapon].ammo;
+                let __a1 = crate::d_items::WEAPONINFO[weapon].ammo;
                 P_GiveAmmo(g, player, __a1, 1)
             };
         } else {
             gaveammo = {
-                let __a1 = g.d_items.weaponinfo[weapon].ammo;
+                let __a1 = crate::d_items::WEAPONINFO[weapon].ammo;
                 P_GiveAmmo(g, player, __a1, 2)
             };
         }
@@ -625,8 +625,8 @@ pub fn P_DamageMobj(
             ang = ang.wrapping_add(ANG180);
             thrust *= 4;
         }
-        g.p_tick.mobj_mut(target).momx += thrust * ang.cos(&g.tables);
-        g.p_tick.mobj_mut(target).momy += thrust * ang.sin(&g.tables);
+        g.p_tick.mobj_mut(target).momx += thrust * ang.cos();
+        g.p_tick.mobj_mut(target).momy += thrust * ang.sin();
     }
     if !player.is_none() {
         if g.p_tick
@@ -699,15 +699,5 @@ pub fn P_DamageMobj(
     }
 }
 
-pub struct PInterState {
-    pub clipammo: [i32; 4],
-    pub maxammo: [i32; 4],
-}
-impl PInterState {
-    pub const fn new() -> Self {
-        Self {
-            clipammo: [10, 4, 20, 1],
-            maxammo: [200, 50, 300, 50],
-        }
-    }
-}
+pub static CLIPAMMO: [i32; 4] = [10, 4, 20, 1];
+pub static MAXAMMO: [i32; 4] = [200, 50, 300, 50];

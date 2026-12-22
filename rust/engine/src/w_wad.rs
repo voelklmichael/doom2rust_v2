@@ -6,19 +6,6 @@ use crate::i_system::I_Error;
 use crate::m_misc::M_ExtractFileBase;
 use crate::prelude::*;
 use crate::types::*;
-pub fn W_LumpNameHash(s: &[i8; 8]) -> u32 {
-    let mut result: u32 = 5381;
-    for &c in s.iter() {
-        if c == 0 {
-            break;
-        }
-        // `toupper` on the sign-extended char, like the C code
-        let uc = (c as i32 as u8).to_ascii_uppercase();
-        let uc = if (c as i32) < 0 { c as i32 } else { uc as i32 };
-        result = result << 5 ^ result ^ uc as u32;
-    }
-    result
-}
 fn le_i32(b: &[u8], at: usize) -> i32 {
     i32::from_le_bytes([b[at], b[at + 1], b[at + 2], b[at + 3]])
 }
@@ -92,16 +79,6 @@ pub fn lumpname_matches(lump: &[i8; 8], name: &[u8]) -> bool {
     }
     true
 }
-pub fn W_LumpNameHash_str(s: &str) -> u32 {
-    let mut result: u32 = 5381;
-    for &c in s.as_bytes().iter().take(8) {
-        if c == 0 {
-            break;
-        }
-        result = result << 5 ^ result ^ c.to_ascii_uppercase() as u32;
-    }
-    result
-}
 /// Key of the (case-insensitive, NUL terminated, max 8 byte) lump name lookup.
 pub fn name_key(name: &[u8]) -> [u8; 8] {
     let mut k = [0u8; 8];
@@ -136,12 +113,6 @@ pub fn W_GetNumForName(g: &mut GameState, name: &str) -> i32 {
         I_Error(g, &::alloc::format!("W_GetNumForName: {} not found!", name));
     }
     i
-}
-pub fn W_LumpLength(g: &mut GameState, lump: u32) -> i32 {
-    if lump >= g.w_wad.numlumps {
-        I_Error(g, &::alloc::format!("W_LumpLength: {} >= numlumps", lump));
-    }
-    g.w_wad.lumps[lump as usize].size
 }
 /// The bytes of a lump (shared, immutable).
 pub fn W_LumpData(g: &mut GameState, lump: u32) -> &[u8] {
@@ -242,8 +213,8 @@ pub fn W_GenerateHashTable(g: &mut GameState) {
     g.w_wad.hash = Some(h);
 }
 pub fn W_CheckCorrectIWAD(g: &mut GameState, mission: GameMission_t) {
-    for i in 0..g.w_wad.unique_lumps.len() {
-        let u = g.w_wad.unique_lumps[i];
+    for i in 0..UNIQUE_LUMPS.len() {
+        let u = UNIQUE_LUMPS[i];
         if mission != u.mission {
             let lumpnum = W_CheckNumForName(g, u.lumpname);
             if lumpnum >= 0 {
@@ -292,7 +263,6 @@ pub struct WWadState {
     pub numfiles: u32,
     pub lumps: Vec<Lump>,
     pub hash: Option<::alloc::collections::BTreeMap<[u8; 8], usize>>,
-    pub unique_lumps: [C2RustUnnamed_3b60098b; 4],
 }
 impl WWadState {
     pub const fn new() -> Self {
@@ -302,24 +272,25 @@ impl WWadState {
             numfiles: 0,
             lumps: Vec::new(),
             hash: None,
-            unique_lumps: [
-                C2RustUnnamed_3b60098b {
-                    mission: doom,
-                    lumpname: "POSSA1",
-                },
-                C2RustUnnamed_3b60098b {
-                    mission: heretic,
-                    lumpname: "IMPXA1",
-                },
-                C2RustUnnamed_3b60098b {
-                    mission: hexen,
-                    lumpname: "ETTNA1",
-                },
-                C2RustUnnamed_3b60098b {
-                    mission: strife,
-                    lumpname: "AGRDA1",
-                },
-            ],
         }
     }
 }
+
+pub static UNIQUE_LUMPS: [C2RustUnnamed_3b60098b; 4] = [
+    C2RustUnnamed_3b60098b {
+        mission: doom,
+        lumpname: "POSSA1",
+    },
+    C2RustUnnamed_3b60098b {
+        mission: heretic,
+        lumpname: "IMPXA1",
+    },
+    C2RustUnnamed_3b60098b {
+        mission: hexen,
+        lumpname: "ETTNA1",
+    },
+    C2RustUnnamed_3b60098b {
+        mission: strife,
+        lumpname: "AGRDA1",
+    },
+];

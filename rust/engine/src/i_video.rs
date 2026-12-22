@@ -29,6 +29,7 @@ impl color {
 }
 /// Converts `inp` palette indices to framebuffer pixels (each repeated `fb_scaling` times) into `out`;
 /// returns the number of bytes written.
+#[allow(deprecated)]
 pub fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
     let mut at = 0usize;
     for &px in inp {
@@ -53,6 +54,7 @@ pub fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
     }
     at
 }
+#[allow(deprecated)]
 pub fn I_InitGraphics(g: &mut GameState) {
     g.i_video.s_Fb = FB_ScreenInfo::default();
     g.i_video.s_Fb.xres = DOOMGENERIC_RESX as u32;
@@ -96,7 +98,6 @@ pub fn I_InitGraphics(g: &mut GameState) {
     g.i_video.video = vec![0u8; (SCREENWIDTH * SCREENHEIGHT) as usize];
     // legacy raw view of the same buffer for code that has not been converted yet
     // (the Vec is never resized, so the pointer stays valid)
-    g.i_video.I_VideoBuffer = g.i_video.video.as_mut_ptr();
     g.i_video.screenvisible = true;
     crate::i_input::I_InitInput();
 }
@@ -105,6 +106,7 @@ pub fn I_StartTic(g: &mut GameState) {
     I_GetEvent(g);
 }
 pub fn I_UpdateNoBlit() {}
+#[allow(deprecated)]
 pub fn I_FinishUpdate(g: &mut GameState) {
     let bpp = g.i_video.s_Fb.bits_per_pixel;
     if bpp != 16 && bpp != 32 {
@@ -169,7 +171,7 @@ pub fn I_FinishUpdate(g: &mut GameState) {
 /// `palette` holds 256 RGB triples.
 pub fn I_SetPaletteBytes(g: &mut GameState, palette: &[u8]) {
     for i in 0..256usize {
-        let gamma = &g.tables.gammatable[g.i_video.usegamma as usize];
+        let gamma = &crate::tables::GAMMATABLE[g.i_video.usegamma as usize];
         let (r, gr, b) = (
             gamma[palette[i * 3] as usize] as u32,
             gamma[palette[i * 3 + 1] as usize] as u32,
@@ -191,9 +193,9 @@ pub fn I_GetPaletteIndex(g: &mut GameState, r: i32, gl: i32, b: i32) -> i32 {
     best = 0;
     best_diff = INT_MAX;
     for i in 0..256 {
-        color.r = ((0xf800_i32 & g.i_video.rgb565_palette[i as usize] as i32) >> 11) as byte;
-        color.g = ((0x7e0_i32 & g.i_video.rgb565_palette[i as usize] as i32) >> 5) as byte;
-        color.b = (0x1f_i32 & g.i_video.rgb565_palette[i as usize] as i32) as byte;
+        color.r = ((0xf800_i32 & RGB565_PALETTE[i as usize] as i32) >> 11) as byte;
+        color.g = ((0x7e0_i32 & RGB565_PALETTE[i as usize] as i32) >> 5) as byte;
+        color.b = (0x1f_i32 & RGB565_PALETTE[i as usize] as i32) as byte;
         diff = (r - color.r as i32) * (r - color.r as i32)
             + (gl - color.g as i32) * (gl - color.g as i32)
             + (b - color.b as i32) * (b - color.b as i32);
@@ -207,8 +209,6 @@ pub fn I_GetPaletteIndex(g: &mut GameState, r: i32, gl: i32, b: i32) -> i32 {
     }
     best
 }
-pub fn I_BeginRead() {}
-pub fn I_EndRead() {}
 pub fn I_SetWindowTitle(g: &mut GameState, title: &str) {
     g.host.set_title(title);
 }
@@ -217,20 +217,19 @@ pub fn I_EnableLoadingDisk() {}
 pub fn I_CheckIsScreensaver() {}
 
 pub struct IVideoState {
+    #[deprecated(note = "C compatibility: describes the Linux framebuffer the C port emulated")]
     pub s_Fb: FB_ScreenInfo,
     pub fb_scaling: i32,
-    pub usemouse: i32,
+
     pub colors: [color; 256],
     pub video: Vec<u8>,
-    pub I_VideoBuffer: *mut byte,
-    pub screensaver_mode: bool,
+
     pub screenvisible: bool,
-    pub mouse_acceleration: f32,
-    pub mouse_threshold: i32,
+
     pub usegamma: i32,
-    pub rgb565_palette: [u16; 256],
 }
 impl IVideoState {
+    #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
             s_Fb: FB_ScreenInfo {
@@ -257,16 +256,19 @@ impl IVideoState {
                 },
             },
             fb_scaling: 1,
-            usemouse: 0,
+
             colors: [color { b_g_r_a: [0; 4] }; 256],
             video: Vec::new(),
-            I_VideoBuffer: ::core::ptr::null::<byte>() as *mut byte,
-            screensaver_mode: false,
+
             screenvisible: false,
-            mouse_acceleration: 2.0f32,
-            mouse_threshold: 10,
+
             usegamma: 0,
-            rgb565_palette: [0; 256],
         }
     }
 }
+
+pub const USEMOUSE: i32 = 0;
+pub const SCREENSAVER_MODE: bool = false;
+pub const MOUSE_ACCELERATION: f32 = 2.0f32;
+pub const MOUSE_THRESHOLD: i32 = 10;
+pub static RGB565_PALETTE: [u16; 256] = [0; 256];

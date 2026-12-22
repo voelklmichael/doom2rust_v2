@@ -115,10 +115,3 @@ pub fn D_SuggestGameName(mission: GameMission_t, mode: GameMode_t) -> &'static s
         .find(|w| w.mission == mission && (mode == indetermined || w.mode == mode))
         .map_or("Unknown game?", |w| w.description)
 }
-
-pub struct DIwadState {}
-impl DIwadState {
-    pub const fn new() -> Self {
-        Self {}
-    }
-}

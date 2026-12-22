@@ -31,8 +31,8 @@ pub fn R_MapPlane(g: &mut GameState, y: i32, x1: i32, x2: i32) {
         .r_main
         .viewangle
         .wrapping_add(g.r_main.xtoviewangle[x1 as usize]);
-    g.r_draw.ds_xfrac = g.r_main.viewx + (angle.cos(&g.tables) * length);
-    g.r_draw.ds_yfrac = -g.r_main.viewy - (angle.sin(&g.tables) * length);
+    g.r_draw.ds_xfrac = g.r_main.viewx + (angle.cos() * length);
+    g.r_draw.ds_yfrac = -g.r_main.viewy - (angle.sin() * length);
     if g.r_main.fixedcolormap != CM_NULL {
         g.r_draw.ds_colormap = g.r_main.fixedcolormap;
     } else {
@@ -56,8 +56,8 @@ pub fn R_ClearPlanes(g: &mut GameState) {
     g.r_plane.lastopening = CLIP_OPENINGS;
     g.r_plane.cachedheight = [Fixed(0); 200];
     let angle: Angle = g.r_main.viewangle.wrapping_sub(ANG90);
-    g.r_plane.basexscale = angle.cos(&g.tables) / g.r_main.centerxfrac;
-    g.r_plane.baseyscale = -(angle.sin(&g.tables) / g.r_main.centerxfrac);
+    g.r_plane.basexscale = angle.cos() / g.r_main.centerxfrac;
+    g.r_plane.baseyscale = -(angle.sin() / g.r_main.centerxfrac);
 }
 pub fn R_FindPlane(
     g: &mut GameState,
@@ -288,8 +288,6 @@ pub const CLIP_LEN: usize = (CLIP_TOP + 320) as usize;
 pub const NOPLANE: usize = usize::MAX;
 
 pub struct RPlaneState {
-    pub floorfunc: planefunction_t,
-    pub ceilingfunc: planefunction_t,
     pub visplanes: [Visplane; 128],
     pub lastvisplane: usize,
     pub floorplane: usize,
@@ -300,7 +298,6 @@ pub struct RPlaneState {
     pub floorclip: [i16; 320],
     pub ceilingclip: [i16; 320],
     pub spanstart: [i32; 200],
-    pub spanstop: [i32; 200],
     pub planezlight: [usize; 128],
     pub planeheight: Fixed,
     pub yslope: [Fixed; 200],
@@ -315,8 +312,6 @@ pub struct RPlaneState {
 impl RPlaneState {
     pub const fn new() -> Self {
         Self {
-            floorfunc: None,
-            ceilingfunc: None,
             visplanes: [Visplane::new(); 128],
             lastvisplane: 0,
             floorplane: NOPLANE,
@@ -326,7 +321,6 @@ impl RPlaneState {
             floorclip: [0; 320],
             ceilingclip: [0; 320],
             spanstart: [0; 200],
-            spanstop: [0; 200],
             planezlight: [0; 128],
             planeheight: Fixed(0),
             yslope: [Fixed(0); 200],

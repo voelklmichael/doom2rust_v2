@@ -4,13 +4,6 @@ pub use crate::fixed::{Fixed, FRACBITS, FRACUNIT};
 use crate::game::GameState;
 use crate::prelude::*;
 pub type byte = u8;
-pub type C2RustUnnamed_PU_NUM_TAGS = i32;
-pub const PU_CACHE: C2RustUnnamed_PU_NUM_TAGS = 8;
-pub const PU_PURGELEVEL: C2RustUnnamed_PU_NUM_TAGS = 7;
-pub const PU_LEVSPEC: C2RustUnnamed_PU_NUM_TAGS = 6;
-pub const PU_LEVEL: C2RustUnnamed_PU_NUM_TAGS = 5;
-pub const PU_FREE: C2RustUnnamed_PU_NUM_TAGS = 4;
-pub const PU_STATIC: C2RustUnnamed_PU_NUM_TAGS = 1;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum weapontype_t {
     wp_fist = 0,
@@ -77,18 +70,7 @@ pub enum evtype_t {
     ev_joystick = 3,
     ev_quit = 4,
 }
-impl evtype_t {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => ev_keydown,
-            1 => ev_keyup,
-            2 => ev_mouse,
-            3 => ev_joystick,
-            4 => ev_quit,
-            _ => panic!("invalid evtype_t: {}", v),
-        }
-    }
-}
+impl evtype_t {}
 pub use evtype_t::*;
 #[derive(Copy, Clone)]
 pub struct event_t {
@@ -1399,10 +1381,6 @@ impl player_s {
                 chatchar: 0,
                 buttons: 0,
                 consistancy: 0,
-                buttons2: 0,
-                inventory: 0,
-                lookfly: 0,
-                arti: 0,
             },
             viewz: Fixed(0),
             viewheight: Fixed(0),
@@ -1460,10 +1438,6 @@ pub struct ticcmd_t {
     pub chatchar: byte,
     pub buttons: byte,
     pub consistancy: byte,
-    pub buttons2: byte,
-    pub inventory: i32,
-    pub lookfly: byte,
-    pub arti: byte,
 }
 impl ticcmd_t {
     pub const fn zeroed() -> Self {
@@ -1474,10 +1448,6 @@ impl ticcmd_t {
             chatchar: 0,
             buttons: 0,
             consistancy: 0,
-            buttons2: 0,
-            inventory: 0,
-            lookfly: 0,
-            arti: 0,
         }
     }
 }
@@ -1537,7 +1507,6 @@ pub struct line_s {
     pub frontsector: crate::p_setup::SectorRef,
     pub backsector: crate::p_setup::SectorRef,
     pub validcount: i32,
-    pub specialdata: SpecialRef,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
 pub enum slopetype_t {
@@ -1547,17 +1516,7 @@ pub enum slopetype_t {
     ST_POSITIVE = 2,
     ST_NEGATIVE = 3,
 }
-impl slopetype_t {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => ST_HORIZONTAL,
-            1 => ST_VERTICAL,
-            2 => ST_POSITIVE,
-            3 => ST_NEGATIVE,
-            _ => panic!("invalid slopetype_t: {}", v),
-        }
-    }
-}
+impl slopetype_t {}
 pub use slopetype_t::*;
 #[derive(Copy, Clone)]
 pub struct vertex_t {
@@ -1566,19 +1525,11 @@ pub struct vertex_t {
 }
 #[derive(Copy, Clone, Default)]
 pub struct degenmobj_t {
-    pub thinker: thinker_t,
     pub x: Fixed,
     pub y: Fixed,
-    pub z: Fixed,
 }
 #[derive(Copy, Clone)]
-pub struct patch_t {
-    pub width: i16,
-    pub height: i16,
-    pub leftoffset: i16,
-    pub topoffset: i16,
-    pub columnofs: [i32; 8],
-}
+pub struct patch_t {}
 pub type line_t = line_s;
 pub type player_t = player_s;
 #[derive(Copy, Clone)]
@@ -1614,7 +1565,6 @@ pub const AM_MSGHEADER: i32 = (('a' as i32) << 24) + (('m' as i32) << 16);
 pub const REDS: i32 = 256 - 5 * 16;
 pub const REDRANGE: i32 = 16;
 pub const GREENS: i32 = 7 * 16;
-pub const GREENRANGE: i32 = 16;
 pub const GRAYS: i32 = 6 * 16;
 pub const GRAYSRANGE: i32 = 16;
 pub const BROWNS: i32 = 4 * 16;
@@ -1628,7 +1578,6 @@ pub const TSWALLCOLORS: i32 = GRAYS;
 pub const FDWALLCOLORS: i32 = BROWNS;
 pub const CDWALLCOLORS: i32 = YELLOWS;
 pub const THINGCOLORS: i32 = GREENS;
-pub const THINGRANGE: i32 = GREENRANGE;
 pub const SECRETWALLCOLORS: i32 = WALLCOLORS;
 pub const GRIDCOLORS: i32 = GRAYS + GRAYSRANGE / 2;
 pub const XHAIRCOLORS: i32 = GRAYS;
@@ -1639,10 +1588,8 @@ pub const M_ZOOMOUT: i32 = (FRACUNIT.0 as f64 / 1.02f64) as i32;
 pub const LINE_NEVERSEE: i32 = ML_DONTDRAW;
 pub const R_0: i32 = 8 * 16 * (1 << FRACBITS) / 7;
 pub const R_1: i32 = 8 * 16 * (1 << FRACBITS) / 7;
-pub const R_2: i32 = 1 << FRACBITS;
 pub const R: i32 = 1 << FRACBITS;
 pub const __INT_MAX__: i32 = 2147483647;
-pub const NULL: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
 pub const MAXEVENTS: i32 = 64;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum ammotype_t {
@@ -1715,18 +1662,7 @@ pub enum GameMode_t {
     retail = 3,
     indetermined = 4,
 }
-impl GameMode_t {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => shareware,
-            1 => registered,
-            2 => commercial,
-            3 => retail,
-            4 => indetermined,
-            _ => panic!("invalid GameMode_t: {}", v),
-        }
-    }
-}
+impl GameMode_t {}
 pub use GameMode_t::*;
 pub type C2RustUnnamed_BTS_SAVESHIFT = i32;
 pub const BTS_SAVESHIFT: C2RustUnnamed_BTS_SAVESHIFT = 2;
@@ -1750,7 +1686,6 @@ pub struct net_connect_data_t {
     pub max_players: i32,
     pub is_freedoom: i32,
     pub wad_sha1sum: sha1_digest_t,
-    pub deh_sha1sum: sha1_digest_t,
     pub player_class: i32,
 }
 #[derive(Copy, Clone)]
@@ -1769,7 +1704,6 @@ pub struct net_gamesettings_t {
     pub new_sync: i32,
     pub timelimit: i32,
     pub loadgame: i32,
-    pub random: i32,
     pub num_players: i32,
     pub consoleplayer: usize,
     pub player_classes: [i32; 8],
@@ -1857,18 +1791,7 @@ pub enum gamestate_t {
     GS_FINALE = 2,
     GS_DEMOSCREEN = 3,
 }
-impl gamestate_t {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            -1 => GS_FORCE_WIPE,
-            0 => GS_LEVEL,
-            1 => GS_INTERMISSION,
-            2 => GS_FINALE,
-            3 => GS_DEMOSCREEN,
-            _ => panic!("invalid gamestate_t: {}", v),
-        }
-    }
-}
+impl gamestate_t {}
 pub use gamestate_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum gameaction_t {
@@ -1883,23 +1806,7 @@ pub enum gameaction_t {
     ga_worlddone = 8,
     ga_screenshot = 9,
 }
-impl gameaction_t {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => ga_nothing,
-            1 => ga_loadlevel,
-            2 => ga_newgame,
-            3 => ga_loadgame,
-            4 => ga_savegame,
-            5 => ga_playdemo,
-            6 => ga_completed,
-            7 => ga_victory,
-            8 => ga_worlddone,
-            9 => ga_screenshot,
-            _ => panic!("invalid gameaction_t: {}", v),
-        }
-    }
-}
+impl gameaction_t {}
 pub use gameaction_t::*;
 pub type C2RustUnnamed_NUMMUSIC = i32;
 pub const NUMMUSIC: C2RustUnnamed_NUMMUSIC = 68;
@@ -1926,31 +1833,17 @@ pub const mus_e1m1: C2RustUnnamed_NUMMUSIC = 1;
 pub const mus_None: C2RustUnnamed_NUMMUSIC = 0;
 pub type C2RustUnnamed_wipe_NUMWIPES = i32;
 pub const wipe_Melt: C2RustUnnamed_wipe_NUMWIPES = 1;
-pub const NULL_0: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
 pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
 pub const D_DEVSTR: &str = "Development mode ON.\n";
 pub const HUSTR_KEYGREEN: i32 = 'g' as i32;
 pub const HUSTR_KEYINDIGO: i32 = 'i' as i32;
 pub const HUSTR_KEYBROWN: i32 = 'b' as i32;
 pub const HUSTR_KEYRED: i32 = 'r' as i32;
-#[derive(Copy, Clone)]
-pub struct C2RustUnnamed_37c25b23 {
-    pub mission: GameMission_t,
-    pub mode: GameMode_t,
-    pub episode: i32,
-    pub map: i32,
-}
-#[derive(Copy, Clone)]
-pub struct C2RustUnnamed_e0fa9b9a {
-    pub mission: GameMission_t,
-    pub version: GameVersion_t,
-}
 pub const ANG90: Angle = Angle(0x40000000);
 pub const ANG270: Angle = Angle(0xc0000000);
 pub type pixel_t = u32;
 pub const DOOMGENERIC_RESX: i32 = 640;
 pub const DOOMGENERIC_RESY: i32 = 400;
-pub const EOF: i32 = -1;
 pub const KEY_RIGHTARROW: i32 = 0xae_i32;
 pub const KEY_LEFTARROW: i32 = 0xac_i32;
 pub const KEY_UPARROW: i32 = 0xad_i32;
@@ -1977,10 +1870,7 @@ pub const KEY_RSHIFT: i32 = 0x80_i32 + 0x36_i32;
 pub const KEY_RCTRL: i32 = 0x80_i32 + 0x1d_i32;
 pub const KEY_RALT: i32 = 0x80_i32 + 0x38_i32;
 #[derive(Copy, Clone)]
-pub struct post_t {
-    pub topdelta: byte,
-    pub length: byte,
-}
+pub struct post_t {}
 pub type column_t = post_t;
 pub type sfxenum_t = u32;
 pub const NUMSFX: sfxenum_t = 109;
@@ -2108,16 +1998,7 @@ pub enum finalestage_t {
     F_STAGE_ARTSCREEN = 1,
     F_STAGE_CAST = 2,
 }
-impl finalestage_t {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => F_STAGE_TEXT,
-            1 => F_STAGE_ARTSCREEN,
-            2 => F_STAGE_CAST,
-            _ => panic!("invalid finalestage_t: {}", v),
-        }
-    }
-}
+impl finalestage_t {}
 pub use finalestage_t::*;
 #[derive(Copy, Clone)]
 pub struct textscreen_t {
@@ -2213,7 +2094,6 @@ pub struct wbplayerstruct_t {
     pub ssecret: i32,
     pub stime: i32,
     pub frags: [i32; 4],
-    pub score: i32,
 }
 #[derive(Copy, Clone)]
 pub struct wbstartstruct_t {
@@ -2405,27 +2285,14 @@ pub const HUSTR_PLRRED: &str = "Red: ";
 pub const HU_TITLEX: i32 = 0;
 pub const HU_INPUTX: i32 = HU_MSGX;
 pub const QUEUESIZE: i32 = 128;
-pub type DrawScreenFn = fn(&mut GameState, i32, i32, i32, i32) -> bool;
-#[derive(Copy, Clone)]
-pub struct screen_mode_t {
-    pub width: i32,
-    pub height: i32,
-    pub InitMode: Option<fn(&mut GameState, *mut byte) -> ()>,
-    pub DrawScreen: Option<DrawScreenFn>,
-    pub poor_quality: bool,
-}
-pub const SCREENWIDTH_4_3: i32 = 256;
-pub const SCREENHEIGHT_4_3: i32 = 240;
 #[derive(Copy, Clone)]
 pub struct sfxinfo_struct {
     pub name: [u8; 9],
     pub priority: i32,
     pub link: Option<usize>,
-    pub pitch: i32,
     pub volume: i32,
     pub usefulness: i32,
     pub lumpnum: i32,
-    pub numchannels: i32,
 }
 pub type sfxinfo_t = sfxinfo_struct;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
@@ -2433,19 +2300,8 @@ pub enum snddevice_t {
     SNDDEVICE_ADLIB = 2,
     SNDDEVICE_SB = 3,
 }
-impl snddevice_t {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            2 => SNDDEVICE_ADLIB,
-            3 => SNDDEVICE_SB,
-            _ => panic!("invalid snddevice_t: {}", v),
-        }
-    }
-}
+impl snddevice_t {}
 pub use snddevice_t::*;
-pub const DEFAULT_RAM: i32 = 6;
-pub const MIN_RAM: i32 = 6;
-pub const DOS_MEM_DUMP_SIZE: i32 = 10;
 #[derive(Copy, Clone, Default)]
 pub struct FB_ScreenInfo {
     pub xres: u32,
@@ -2484,12 +2340,6 @@ pub const KEY_PAUSE: i32 = 0xff_i32;
 pub const KEY_MINUS: i32 = 0x2d_i32;
 pub const KEY_CAPSLOCK: i32 = 0x80_i32 + 0x3a_i32;
 pub const KEY_SCRLCK: i32 = 0x80_i32 + 0x46_i32;
-pub const KEY_HOME: i32 = 0x80_i32 + 0x47_i32;
-pub const KEY_END: i32 = 0x80_i32 + 0x4f_i32;
-pub const KEY_PGUP: i32 = 0x80_i32 + 0x49_i32;
-pub const KEY_PGDN: i32 = 0x80_i32 + 0x51_i32;
-pub const KEY_INS: i32 = 0x80_i32 + 0x52_i32;
-pub const KEY_DEL: i32 = 0x80_i32 + 0x53_i32;
 pub const KEY_EQUALS: i32 = 0x3d_i32;
 #[derive(Copy, Clone)]
 pub struct menuitem_t {
@@ -2530,22 +2380,13 @@ pub const main_end: C2RustUnnamed_main_end = 6;
 pub const quitdoom: C2RustUnnamed_main_end = 5;
 pub const readthis: C2RustUnnamed_main_end = 4;
 pub type C2RustUnnamed_main_end = i32;
-pub const savegame: C2RustUnnamed_main_end = 3;
-pub const loadgame: C2RustUnnamed_main_end = 2;
-pub const options: C2RustUnnamed_main_end = 1;
-pub const newgame: C2RustUnnamed_main_end = 0;
 pub type C2RustUnnamed_ep1 = i32;
 pub type C2RustUnnamed_hurtme = i32;
-pub const killthings: C2RustUnnamed_hurtme = 0;
 pub type C2RustUnnamed_scrnsize = i32;
-pub const endgame: C2RustUnnamed_scrnsize = 0;
 pub type C2RustUnnamed_read1_end = i32;
-pub const rdthsempty1: C2RustUnnamed_read1_end = 0;
 pub type C2RustUnnamed_read2_end = i32;
-pub const rdthsempty2: C2RustUnnamed_read2_end = 0;
 pub type C2RustUnnamed_music_vol = i32;
 pub type C2RustUnnamed_load_end = i32;
-pub const load1: C2RustUnnamed_load_end = 0;
 pub const KEY_NUMLOCK: i32 = 0x80_i32 + 0x45_i32;
 pub const GAMMALVL0: &str = "Gamma correction OFF";
 pub const GAMMALVL1: &str = "Gamma correction level 1";
@@ -2624,16 +2465,7 @@ pub enum result_e {
     crushed = 1,
     pastdest = 2,
 }
-impl result_e {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => ok,
-            1 => crushed,
-            2 => pastdest,
-            _ => panic!("invalid result_e: {}", v),
-        }
-    }
-}
+impl result_e {}
 pub use result_e::*;
 pub const CEILSPEED: i32 = FRACUNIT.0;
 pub const MAXCEILINGS: usize = 30;
@@ -2822,15 +2654,7 @@ pub enum stair_e {
     build8 = 0,
     turbo16 = 1,
 }
-impl stair_e {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => build8,
-            1 => turbo16,
-            _ => panic!("invalid stair_e: {}", v),
-        }
-    }
-}
+impl stair_e {}
 pub use stair_e::*;
 #[derive(Copy, Clone, Default)]
 pub struct floormove_t {
@@ -2949,7 +2773,6 @@ pub const FRICTION: i32 = 0xe800_i32;
 pub const PLATWAIT: i32 = 3;
 pub const PLATSPEED: i32 = FRACUNIT.0;
 pub const MAXPLATS: usize = 30;
-pub type C2RustUnnamed_NUMPSPRITES = i32;
 pub const NUMPSPRITES: usize = 2;
 pub const ps_flash: usize = 1;
 pub const ps_weapon: usize = 0;
@@ -2957,7 +2780,6 @@ pub const DEH_DEFAULT_BFG_CELLS_PER_SHOT: i32 = 40;
 pub const deh_bfg_cells_per_shot: i32 = DEH_DEFAULT_BFG_CELLS_PER_SHOT;
 pub const FINEANGLES: i32 = 8192;
 pub const FINEMASK: i32 = FINEANGLES - 1;
-pub type intptr_t = isize;
 pub const tc_end: C2RustUnnamed_tc_end = 0;
 pub const tc_mobj: C2RustUnnamed_tc_end = 1;
 pub const tc_endspecials: C2RustUnnamed_tc_endspecials = 7;
@@ -2983,62 +2805,6 @@ pub const ML_VERTEXES: C2RustUnnamed_ML_BLOCKMAP = 4;
 pub const ML_SIDEDEFS: C2RustUnnamed_ML_BLOCKMAP = 3;
 pub const ML_LINEDEFS: C2RustUnnamed_ML_BLOCKMAP = 2;
 pub const ML_THINGS: C2RustUnnamed_ML_BLOCKMAP = 1;
-#[derive(Copy, Clone)]
-pub struct mapvertex_t {
-    pub x: i16,
-    pub y: i16,
-}
-#[derive(Copy, Clone)]
-pub struct mapsidedef_t {
-    pub textureoffset: i16,
-    pub rowoffset: i16,
-    pub toptexture: [i8; 8],
-    pub bottomtexture: [i8; 8],
-    pub midtexture: [i8; 8],
-    pub sector: i16,
-}
-#[derive(Copy, Clone)]
-pub struct maplinedef_t {
-    pub v1: i16,
-    pub v2: i16,
-    pub flags: i16,
-    pub special: i16,
-    pub tag: i16,
-    pub sidenum: [i16; 2],
-}
-#[derive(Copy, Clone)]
-pub struct mapsector_t {
-    pub floorheight: i16,
-    pub ceilingheight: i16,
-    pub floorpic: [i8; 8],
-    pub ceilingpic: [i8; 8],
-    pub lightlevel: i16,
-    pub special: i16,
-    pub tag: i16,
-}
-#[derive(Copy, Clone)]
-pub struct mapsubsector_t {
-    pub numsegs: i16,
-    pub firstseg: i16,
-}
-#[derive(Copy, Clone)]
-pub struct mapseg_t {
-    pub v1: i16,
-    pub v2: i16,
-    pub angle: i16,
-    pub linedef: i16,
-    pub side: i16,
-    pub offset: i16,
-}
-#[derive(Copy, Clone)]
-pub struct mapnode_t {
-    pub x: i16,
-    pub y: i16,
-    pub dx: i16,
-    pub dy: i16,
-    pub bbox: [[i16; 4]; 2],
-    pub children: [u16; 2],
-}
 #[derive(Copy, Clone, Default)]
 pub struct seg_t {
     pub v1: VertexRef,
@@ -3081,16 +2847,7 @@ pub enum bwhere_e {
     middle = 1,
     bottom = 2,
 }
-impl bwhere_e {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => top,
-            1 => middle,
-            2 => bottom,
-            _ => panic!("invalid bwhere_e: {}", v),
-        }
-    }
-}
+impl bwhere_e {}
 pub use bwhere_e::*;
 pub const FASTDARK: i32 = 15;
 pub const MAXBUTTONS: usize = 16;
@@ -3131,42 +2888,6 @@ pub struct cliprange_t {
     pub first: i32,
     pub last: i32,
 }
-pub type lighttable_t = byte;
-pub type texture_t = texture_s;
-#[derive(Copy, Clone)]
-pub struct texture_s {
-    pub name: [i8; 8],
-    pub width: i16,
-    pub height: i16,
-    pub index: i32,
-    pub next: *mut texture_t,
-    pub patchcount: i16,
-    pub patches: [texpatch_t; 1],
-}
-#[derive(Copy, Clone)]
-pub struct texpatch_t {
-    pub originx: i16,
-    pub originy: i16,
-    pub patch: i32,
-}
-#[derive(Copy, Clone)]
-pub struct mappatch_t {
-    pub originx: i16,
-    pub originy: i16,
-    pub patch: i16,
-    pub stepdir: i16,
-    pub colormap: i16,
-}
-#[derive(Copy, Clone)]
-pub struct maptexture_t {
-    pub name: [i8; 8],
-    pub masked: i32,
-    pub width: i16,
-    pub height: i16,
-    pub obsolete: i32,
-    pub patchcount: i16,
-    pub patches: [mappatch_t; 1],
-}
 pub const SBARHEIGHT: i32 = 32;
 pub const FUZZTABLE: i32 = 50;
 pub const FUZZOFF: i32 = 320;
@@ -3180,7 +2901,6 @@ pub const LIGHTSCALESHIFT: i32 = 12;
 pub const MAXLIGHTZ: i32 = 128;
 pub const LIGHTZSHIFT: i32 = 20;
 pub const NUMCOLORMAPS: i32 = 32;
-pub type planefunction_t = Option<fn(&mut GameState, i32, i32) -> ()>;
 pub const MAXDRAWSEGS: i32 = 256;
 pub const LIGHTSEGSHIFT: i32 = 4;
 pub const ANGLETOSKYSHIFT: i32 = 22;
@@ -3251,30 +2971,14 @@ pub enum st_stateenum_t {
     AutomapState = 0,
     FirstPersonState = 1,
 }
-impl st_stateenum_t {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => AutomapState,
-            1 => FirstPersonState,
-            _ => panic!("invalid st_stateenum_t: {}", v),
-        }
-    }
-}
+impl st_stateenum_t {}
 pub use st_stateenum_t::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum st_chatstateenum_t {
     StartChatState = 0,
 }
-impl st_chatstateenum_t {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => StartChatState,
-            _ => panic!("invalid st_chatstateenum_t: {}", v),
-        }
-    }
-}
+impl st_chatstateenum_t {}
 pub use st_chatstateenum_t::*;
-pub type load_callback_t = Option<fn(&mut GameState, &str, *mut *mut patch_t) -> ()>;
 pub const DEH_DEFAULT_GOD_MODE_HEALTH: i32 = 100;
 pub const DEH_DEFAULT_IDFA_ARMOR: i32 = 200;
 pub const DEH_DEFAULT_IDFA_ARMOR_CLASS: i32 = 2;
@@ -3357,43 +3061,9 @@ pub const ST_MAXAMMO2Y: i32 = 191;
 pub const ST_MAXAMMO3WIDTH: i32 = ST_MAXAMMO0WIDTH;
 pub const ST_MAXAMMO3X: i32 = 314;
 pub const ST_MAXAMMO3Y: i32 = 185;
-pub const MAX_CAPTURES: i32 = 32;
 pub const SLOPERANGE: i32 = 2048;
-pub type vpatchclipfunc_t = Option<fn(&mut GameState, *mut patch_t, i32, i32) -> bool>;
-#[derive(Copy, Clone)]
-pub struct pcx_t {
-    pub manufacturer: i8,
-    pub version: i8,
-    pub encoding: i8,
-    pub bits_per_pixel: i8,
-    pub xmin: u16,
-    pub ymin: u16,
-    pub xmax: u16,
-    pub ymax: u16,
-    pub hres: u16,
-    pub vres: u16,
-    pub palette: [u8; 48],
-    pub reserved: i8,
-    pub color_planes: i8,
-    pub bytes_per_line: u16,
-    pub palette_type: u16,
-    pub filler: [i8; 58],
-    pub data: u8,
-}
 pub const MOUSE_SPEED_BOX_WIDTH: i32 = 120;
 pub const MOUSE_SPEED_BOX_HEIGHT: i32 = 9;
-#[derive(Copy, Clone)]
-pub struct filelump_t {
-    pub filepos: i32,
-    pub size: i32,
-    pub name: [i8; 8],
-}
-#[derive(Copy, Clone)]
-pub struct wadinfo_t {
-    pub identification: [i8; 4],
-    pub numlumps: i32,
-    pub infotableofs: i32,
-}
 #[derive(Copy, Clone)]
 pub struct C2RustUnnamed_3b60098b {
     pub mission: GameMission_t,
@@ -3415,16 +3085,7 @@ pub enum animenum_t {
     ANIM_RANDOM = 1,
     ANIM_LEVEL = 2,
 }
-impl animenum_t {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => ANIM_ALWAYS,
-            1 => ANIM_RANDOM,
-            2 => ANIM_LEVEL,
-            _ => panic!("invalid animenum_t: {}", v),
-        }
-    }
-}
+impl animenum_t {}
 pub use animenum_t::*;
 pub const NUMMAPS: usize = 9;
 pub const WI_TITLEY: i32 = 2;
@@ -3444,25 +3105,6 @@ pub const DM_KILLERSY: i32 = 100;
 pub const DM_VICTIMSX: i32 = 5;
 pub const DM_VICTIMSY: i32 = 50;
 pub const SHOWNEXTLOCDELAY: i32 = 4;
-#[derive(Copy, Clone)]
-pub struct memzone_t {
-    pub size: i32,
-    pub blocklist: memblock_t,
-    pub rover: *mut memblock_t,
-}
-pub type memblock_t = memblock_s;
-#[derive(Copy, Clone)]
-pub struct memblock_s {
-    pub size: i32,
-    pub user: *mut *mut ::core::ffi::c_void,
-    pub tag: i32,
-    pub id: i32,
-    pub next: *mut memblock_s,
-    pub prev: *mut memblock_s,
-}
-pub const MEM_ALIGN: usize = ::core::mem::size_of::<*mut ::core::ffi::c_void>();
-pub const ZONEID: i32 = 0x1d4a11_i32;
-pub const MINFRAGMENT: i32 = 64;
 
 /// Lets the arrays with one slot per variant be indexed by the enum itself.
 macro_rules! index_by_enum {

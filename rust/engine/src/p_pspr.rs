@@ -41,14 +41,6 @@ pub fn P_SetPsprite(g: &mut GameState, player: PlayerRef, position: usize, mut s
         }
     }
 }
-pub fn P_CalcSwing(g: &mut GameState, player: PlayerRef) {
-    let mut angle: i32;
-    let swing: Fixed = player.get(&g.g_game).bob;
-    angle = (FINEANGLES / 70 * g.p_tick.leveltime) & FINEMASK;
-    g.p_pspr.swingx = swing * g.tables.finesine[angle as usize];
-    angle = (FINEANGLES / 70 * g.p_tick.leveltime + FINEANGLES / 2) & FINEMASK;
-    g.p_pspr.swingy = -(g.p_pspr.swingx * g.tables.finesine[angle as usize]);
-}
 pub fn P_BringUpWeapon(g: &mut GameState, player: PlayerRef) {
     if player.get(&g.g_game).pendingweapon == wp_nochange {
         player.get_mut(&mut g.g_game).pendingweapon = player.get(&g.g_game).readyweapon;
@@ -56,13 +48,14 @@ pub fn P_BringUpWeapon(g: &mut GameState, player: PlayerRef) {
     if player.get(&g.g_game).pendingweapon == wp_chainsaw {
         S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_sawup);
     }
-    let newstate: statenum_t = g.d_items.weaponinfo[player.get(&g.g_game).pendingweapon].upstate;
+    let newstate: statenum_t =
+        crate::d_items::WEAPONINFO[player.get(&g.g_game).pendingweapon].upstate;
     player.get_mut(&mut g.g_game).pendingweapon = wp_nochange;
     player.get_mut(&mut g.g_game).psprites[ps_weapon].sy = 128 * FRACUNIT;
     P_SetPsprite(g, player, ps_weapon, newstate);
 }
 pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> bool {
-    let ammo: ammotype_t = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo;
+    let ammo: ammotype_t = crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].ammo;
     let count: i32 = if player.get(&g.g_game).readyweapon == wp_bfg {
         deh_bfg_cells_per_shot
     } else if player.get(&g.g_game).readyweapon == wp_supershotgun {
@@ -113,7 +106,7 @@ pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> bool {
         }
     }
     {
-        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].downstate;
+        let __a2 = crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].downstate;
         P_SetPsprite(g, player, ps_weapon, __a2);
     };
     false
@@ -123,13 +116,14 @@ pub fn P_FireWeapon(g: &mut GameState, player: PlayerRef) {
         return;
     }
     P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_ATK1);
-    let newstate: statenum_t = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].atkstate;
+    let newstate: statenum_t =
+        crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].atkstate;
     P_SetPsprite(g, player, ps_weapon, newstate);
     P_NoiseAlert(g, player.get(&g.g_game).mo, player.get(&g.g_game).mo);
 }
 pub fn P_DropWeapon(g: &mut GameState, player: PlayerRef) {
     {
-        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].downstate;
+        let __a2 = crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].downstate;
         P_SetPsprite(g, player, ps_weapon, __a2);
     };
 }
@@ -147,7 +141,7 @@ pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
         S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_sawidl);
     }
     if player.get(&g.g_game).pendingweapon != wp_nochange || player.get(&g.g_game).health == 0 {
-        newstate = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].downstate;
+        newstate = crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].downstate;
         P_SetPsprite(g, player, ps_weapon, newstate);
         return;
     }
@@ -165,10 +159,10 @@ pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
     }
     angle = (128 * g.p_tick.leveltime) & FINEMASK;
     player.get_mut(&mut g.g_game).psprites[psp].sx =
-        FRACUNIT + (player.get(&g.g_game).bob * g.tables.finesine[2048 + (angle) as usize]);
+        FRACUNIT + (player.get(&g.g_game).bob * crate::tables::FINESINE[2048 + (angle) as usize]);
     angle &= FINEANGLES / 2 - 1;
-    player.get_mut(&mut g.g_game).psprites[psp].sy =
-        Fixed(32) * FRACUNIT.0 + (player.get(&g.g_game).bob * g.tables.finesine[angle as usize]);
+    player.get_mut(&mut g.g_game).psprites[psp].sy = Fixed(32) * FRACUNIT.0
+        + (player.get(&g.g_game).bob * crate::tables::FINESINE[angle as usize]);
 }
 pub fn A_ReFire(g: &mut GameState, player: PlayerRef, _psp: usize) {
     if player.get(&g.g_game).cmd.buttons as i32 & BT_ATTACK != 0
@@ -207,13 +201,14 @@ pub fn A_Raise(g: &mut GameState, player: PlayerRef, psp: usize) {
         return;
     }
     player.get_mut(&mut g.g_game).psprites[psp].sy = 32 * FRACUNIT;
-    let newstate: statenum_t = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].readystate;
+    let newstate: statenum_t =
+        crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].readystate;
     P_SetPsprite(g, player, ps_weapon, newstate);
 }
 pub fn A_GunFlash(g: &mut GameState, player: PlayerRef, _psp: usize) {
     P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_ATK2);
     {
-        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].flashstate;
+        let __a2 = crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].flashstate;
         P_SetPsprite(g, player, ps_flash, __a2);
     };
 }
@@ -312,7 +307,7 @@ pub fn A_FireMissile(g: &mut GameState, player: PlayerRef, _psp: usize) {
     DecreaseAmmo(
         g,
         player,
-        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo,
+        crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].ammo,
         1,
     );
     P_SpawnPlayerMissile(g, player.get(&g.g_game).mo, MT_ROCKET);
@@ -321,7 +316,7 @@ pub fn A_FireBFG(g: &mut GameState, player: PlayerRef, _psp: usize) {
     DecreaseAmmo(
         g,
         player,
-        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo,
+        crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].ammo,
         deh_bfg_cells_per_shot,
     );
     P_SpawnPlayerMissile(g, player.get(&g.g_game).mo, MT_BFG);
@@ -330,11 +325,11 @@ pub fn A_FirePlasma(g: &mut GameState, player: PlayerRef, _psp: usize) {
     DecreaseAmmo(
         g,
         player,
-        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo,
+        crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].ammo,
         1,
     );
     {
-        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].flashstate
+        let __a2 = crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].flashstate
             + (P_Random(g) & 1) as statenum_t;
         P_SetPsprite(g, player, ps_flash, __a2);
     };
@@ -369,11 +364,11 @@ pub fn A_FirePistol(g: &mut GameState, player: PlayerRef, _psp: usize) {
     DecreaseAmmo(
         g,
         player,
-        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo,
+        crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].ammo,
         1,
     );
     {
-        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].flashstate;
+        let __a2 = crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].flashstate;
         P_SetPsprite(g, player, ps_flash, __a2);
     };
     P_BulletSlope(g, player.get(&g.g_game).mo);
@@ -389,11 +384,11 @@ pub fn A_FireShotgun(g: &mut GameState, player: PlayerRef, _psp: usize) {
     DecreaseAmmo(
         g,
         player,
-        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo,
+        crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].ammo,
         1,
     );
     {
-        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].flashstate;
+        let __a2 = crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].flashstate;
         P_SetPsprite(g, player, ps_flash, __a2);
     };
     P_BulletSlope(g, player.get(&g.g_game).mo);
@@ -409,11 +404,11 @@ pub fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
     DecreaseAmmo(
         g,
         player,
-        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo,
+        crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].ammo,
         2,
     );
     {
-        let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].flashstate;
+        let __a2 = crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].flashstate;
         P_SetPsprite(g, player, ps_flash, __a2);
     };
     P_BulletSlope(g, player.get(&g.g_game).mo);
@@ -431,7 +426,7 @@ pub fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
 pub fn A_FireCGun(g: &mut GameState, player: PlayerRef, psp: usize) {
     S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_pistol);
     if player.get(&g.g_game).ammo
-        [g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo as usize]
+        [crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].ammo as usize]
         == 0
     {
         return;
@@ -440,12 +435,12 @@ pub fn A_FireCGun(g: &mut GameState, player: PlayerRef, psp: usize) {
     DecreaseAmmo(
         g,
         player,
-        g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].ammo,
+        crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].ammo,
         1,
     );
     {
         let __a2 = player.get(&g.g_game).psprites[psp].state.index()
-            + g.d_items.weaponinfo[player.get(&g.g_game).readyweapon].flashstate
+            + crate::d_items::WEAPONINFO[player.get(&g.g_game).readyweapon].flashstate
             - S_CHAIN1;
         P_SetPsprite(g, player, ps_flash, __a2);
     };
@@ -533,16 +528,12 @@ pub fn P_MovePsprites(g: &mut GameState, player: PlayerRef) {
 }
 
 pub struct PPsprState {
-    pub swingx: Fixed,
-    pub swingy: Fixed,
     pub bulletslope: Fixed,
 }
 impl PPsprState {
     pub const fn new() -> Self {
         Self {
             bulletslope: Fixed(0),
-            swingx: Fixed(0),
-            swingy: Fixed(0),
         }
     }
 }

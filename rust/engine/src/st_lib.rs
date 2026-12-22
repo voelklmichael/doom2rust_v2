@@ -42,7 +42,7 @@ pub fn st_val(g: &GameState, v: StVal) -> i32 {
             if i < 4 {
                 plr.ammo[i]
             } else {
-                g.st_stuff.largeammo
+                crate::st_stuff::LARGEAMMO
             }
         }
         StVal::MaxAmmo(i) => plr.maxammo[i],
@@ -120,7 +120,6 @@ pub struct st_multicon_t {
     pub inum: StVal,
     pub on: StOn,
     pub p: StFont,
-    pub data: i32,
 }
 impl st_multicon_t {
     pub const fn new() -> Self {
@@ -131,7 +130,6 @@ impl st_multicon_t {
             inum: StVal::Health,
             on: StOn::StatusBar,
             p: StFont::Tall,
-            data: 0,
         }
     }
 }
@@ -144,7 +142,6 @@ pub struct st_binicon_t {
     pub val: StVal,
     pub on: StOn,
     pub p: PatchH,
-    pub data: i32,
 }
 impl st_binicon_t {
     pub const fn new() -> Self {
@@ -155,7 +152,6 @@ impl st_binicon_t {
             val: StVal::NotDeathmatch,
             on: StOn::StatusBar,
             p: PatchH::NONE,
-            data: 0,
         }
     }
 }

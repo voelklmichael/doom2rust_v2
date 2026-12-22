@@ -89,38 +89,44 @@ pub fn R_PointToAngle(g: &mut GameState, mut x: Fixed, mut y: Fixed) -> Angle {
     if x >= Fixed(0) {
         if y >= Fixed(0) {
             if x > y {
-                g.tables.tantoangle[SlopeDiv(y.0 as u32, x.0 as u32) as usize]
+                crate::tables::TANTOANGLE[SlopeDiv(y.0 as u32, x.0 as u32) as usize]
             } else {
-                ANG90
-                    .wrapping_sub(Angle(1))
-                    .wrapping_sub(g.tables.tantoangle[SlopeDiv(x.0 as u32, y.0 as u32) as usize])
+                ANG90.wrapping_sub(Angle(1)).wrapping_sub(
+                    crate::tables::TANTOANGLE[SlopeDiv(x.0 as u32, y.0 as u32) as usize],
+                )
             }
         } else {
             y = -y;
             if x > y {
-                g.tables.tantoangle[SlopeDiv(y.0 as u32, x.0 as u32) as usize].wrapping_neg()
+                crate::tables::TANTOANGLE[SlopeDiv(y.0 as u32, x.0 as u32) as usize].wrapping_neg()
             } else {
-                ANG270.wrapping_add(g.tables.tantoangle[SlopeDiv(x.0 as u32, y.0 as u32) as usize])
+                ANG270.wrapping_add(
+                    crate::tables::TANTOANGLE[SlopeDiv(x.0 as u32, y.0 as u32) as usize],
+                )
             }
         }
     } else {
         x = -x;
         if y >= Fixed(0) {
             if x > y {
-                ANG180
-                    .wrapping_sub(Angle(1))
-                    .wrapping_sub(g.tables.tantoangle[SlopeDiv(y.0 as u32, x.0 as u32) as usize])
+                ANG180.wrapping_sub(Angle(1)).wrapping_sub(
+                    crate::tables::TANTOANGLE[SlopeDiv(y.0 as u32, x.0 as u32) as usize],
+                )
             } else {
-                (ANG90).wrapping_add(g.tables.tantoangle[SlopeDiv(x.0 as u32, y.0 as u32) as usize])
+                (ANG90).wrapping_add(
+                    crate::tables::TANTOANGLE[SlopeDiv(x.0 as u32, y.0 as u32) as usize],
+                )
             }
         } else {
             y = -y;
             if x > y {
-                ANG180.wrapping_add(g.tables.tantoangle[SlopeDiv(y.0 as u32, x.0 as u32) as usize])
+                ANG180.wrapping_add(
+                    crate::tables::TANTOANGLE[SlopeDiv(y.0 as u32, x.0 as u32) as usize],
+                )
             } else {
-                ANG270
-                    .wrapping_sub(Angle(1))
-                    .wrapping_sub(g.tables.tantoangle[SlopeDiv(x.0 as u32, y.0 as u32) as usize])
+                ANG270.wrapping_sub(Angle(1)).wrapping_sub(
+                    crate::tables::TANTOANGLE[SlopeDiv(x.0 as u32, y.0 as u32) as usize],
+                )
             }
         }
     }
@@ -143,8 +149,8 @@ pub fn R_PointToDist(g: &mut GameState, x: Fixed, y: Fixed) -> Fixed {
         dy = temp;
     }
     let frac: Fixed = if dx != Fixed(0) { dy / dx } else { Fixed(0) };
-    let angle: Angle = g.tables.tantoangle[(frac >> DBITS) as usize].wrapping_add(ANG90);
-    let dist: Fixed = dx / angle.sin(&g.tables);
+    let angle: Angle = crate::tables::TANTOANGLE[(frac >> DBITS) as usize].wrapping_add(ANG90);
+    let dist: Fixed = dx / angle.sin();
     dist
 }
 pub fn R_InitPointToAngle() {}
@@ -153,8 +159,8 @@ pub fn R_ScaleFromGlobalAngle(g: &mut GameState, visangle: Angle) -> Fixed {
 
     let anglea: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(g.r_main.viewangle));
     let angleb: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(g.r_segs.rw_normalangle));
-    let sinea: Fixed = anglea.sin(&g.tables);
-    let sineb: Fixed = angleb.sin(&g.tables);
+    let sinea: Fixed = anglea.sin();
+    let sineb: Fixed = angleb.sin();
     let num: Fixed = (g.r_main.projection * sineb) << g.r_main.detailshift;
     let den: i32 = (g.r_segs.rw_distance * sinea).0;
     if den > num >> 16 {
@@ -175,15 +181,15 @@ pub fn R_InitTextureMapping(g: &mut GameState) {
     let mut x: i32;
     let mut t: i32;
 
-    let focallength: Fixed =
-        g.r_main.centerxfrac / g.tables.finetangent[(FINEANGLES / 4 + FIELDOFVIEW / 2) as usize];
+    let focallength: Fixed = g.r_main.centerxfrac
+        / crate::tables::FINETANGENT[(FINEANGLES / 4 + FIELDOFVIEW / 2) as usize];
     for i in 0..FINEANGLES / 2 {
-        if g.tables.finetangent[i as usize] > FRACUNIT * 2 {
+        if crate::tables::FINETANGENT[i as usize] > FRACUNIT * 2 {
             t = -1;
-        } else if g.tables.finetangent[i as usize] < -FRACUNIT * 2 {
+        } else if crate::tables::FINETANGENT[i as usize] < -FRACUNIT * 2 {
             t = g.r_draw.viewwidth + 1;
         } else {
-            t = (g.tables.finetangent[i as usize] * focallength).0;
+            t = (crate::tables::FINETANGENT[i as usize] * focallength).0;
             t = (g.r_main.centerxfrac - Fixed(t) + FRACUNIT - Fixed(1)) >> FRACBITS;
             if t < -1 {
                 t = -1;
@@ -289,7 +295,7 @@ pub fn R_ExecuteSetViewSize(g: &mut GameState) {
     }
     for i in 0..g.r_draw.viewwidth {
         cosadj = Fixed(
-            (g.tables.finesine
+            (crate::tables::FINESINE
                 [2048 + (g.r_main.xtoviewangle[i as usize] >> ANGLETOFINESHIFT) as usize]
                 .wrapping_abs())
             .0,
@@ -353,11 +359,11 @@ pub fn R_SetupFrame(g: &mut GameState, player_num: usize) {
         .p_tick
         .mobj(player.mo)
         .angle
-        .wrapping_add(Angle(g.r_main.viewangleoffset as u32));
+        .wrapping_add(Angle(VIEWANGLEOFFSET as u32));
     g.r_main.extralight = player.extralight;
     g.r_main.viewz = player.viewz;
-    g.r_main.viewsin = Fixed(g.r_main.viewangle.sin(&g.tables).0);
-    g.r_main.viewcos = Fixed(g.r_main.viewangle.cos(&g.tables).0);
+    g.r_main.viewsin = Fixed(g.r_main.viewangle.sin().0);
+    g.r_main.viewcos = Fixed(g.r_main.viewangle.cos().0);
     g.r_main.sscount = 0;
     if player.fixedcolormap != 0 {
         g.r_main.fixedcolormap = (player.fixedcolormap * 256) as usize;
@@ -390,7 +396,6 @@ pub fn R_RenderPlayerView(g: &mut GameState, player: usize) {
 }
 
 pub struct RMainState {
-    pub viewangleoffset: i32,
     pub fixedcolormap: usize,
     pub centerx: i32,
     pub centery: i32,
@@ -399,8 +404,6 @@ pub struct RMainState {
     pub projection: Fixed,
     pub framecount: i32,
     pub sscount: i32,
-    pub linecount: i32,
-    pub loopcount: i32,
     pub viewx: Fixed,
     pub viewy: Fixed,
     pub viewz: Fixed,
@@ -429,7 +432,6 @@ pub struct RMainState {
 impl RMainState {
     pub const fn new() -> Self {
         Self {
-            viewangleoffset: 0,
             fixedcolormap: CM_NULL,
             centerx: 0,
             centery: 0,
@@ -438,8 +440,6 @@ impl RMainState {
             projection: Fixed(0),
             framecount: 0,
             sscount: 0,
-            linecount: 0,
-            loopcount: 0,
             viewx: Fixed(0),
             viewy: Fixed(0),
             viewz: Fixed(0),
@@ -467,3 +467,5 @@ impl RMainState {
         }
     }
 }
+
+pub const VIEWANGLEOFFSET: i32 = 0;

@@ -166,10 +166,10 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
                 .fine();
             // Vanilla indexes finetangent[4096] with angle 0..8191; the upper half reads past the table,
             // into the table that follows it in the C binary (finesine). Reproduce that (docs/DEVIATIONS.md).
-            let tan = if angle < g.tables.finetangent.len() {
-                g.tables.finetangent[angle]
+            let tan = if angle < crate::tables::FINETANGENT.len() {
+                crate::tables::FINETANGENT[angle]
             } else {
-                g.tables.finesine[angle - g.tables.finetangent.len()]
+                crate::tables::FINESINE[angle - crate::tables::FINETANGENT.len()]
             };
             texturecolumn = g.r_segs.rw_offset - (Fixed(tan.0) * g.r_segs.rw_distance);
             texturecolumn >>= FRACBITS;
@@ -281,7 +281,7 @@ pub fn R_StoreWallRange(g: &mut GameState, start: i32, stop: i32) {
         let __a1 = g.r_bsp.curline.get(&g.p_setup).v1.get(&g.p_setup).y;
         R_PointToDist(g, __a0, __a1)
     };
-    sineval = distangle.sin(&g.tables);
+    sineval = distangle.sin();
     g.r_segs.rw_distance = hyp * sineval;
     g.r_segs.rw_x = start;
     g.r_bsp.drawsegs[g.r_bsp.ds_p].x1 = g.r_segs.rw_x;
@@ -440,7 +440,7 @@ pub fn R_StoreWallRange(g: &mut GameState, start: i32, stop: i32) {
         if offsetangle > ANG90 {
             offsetangle = ANG90;
         }
-        sineval = offsetangle.sin(&g.tables);
+        sineval = offsetangle.sin();
         g.r_segs.rw_offset = hyp * sineval;
         if g.r_segs
             .rw_normalangle

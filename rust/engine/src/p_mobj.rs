@@ -637,6 +637,7 @@ pub fn mobj_zero() -> mobj_t {
     }
 }
 /// A mobj to stand in for a missing target (position 0/0/0, no flags), like vanilla's static `dummy_mobj`.
+#[allow(deprecated)]
 pub fn P_SubstNullMobj(g: &mut GameState, mobj: MobjRef) -> MobjRef {
     if !g.p_tick.mobj_ptr(mobj).is_null() {
         return mobj;
@@ -686,10 +687,8 @@ pub fn P_SpawnMissile(
         an = an.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 20) as u32));
     }
     g.p_tick.mobj_mut(th).angle = an;
-    g.p_tick.mobj_mut(th).momx =
-        Fixed(g.p_tick.mobj(th).info.get(&g.info).speed) * an.cos(&g.tables);
-    g.p_tick.mobj_mut(th).momy =
-        Fixed(g.p_tick.mobj(th).info.get(&g.info).speed) * an.sin(&g.tables);
+    g.p_tick.mobj_mut(th).momx = Fixed(g.p_tick.mobj(th).info.get(&g.info).speed) * an.cos();
+    g.p_tick.mobj_mut(th).momy = Fixed(g.p_tick.mobj(th).info.get(&g.info).speed) * an.sin();
     dist = (P_AproxDistance(
         g.p_tick.mobj(dest).x - g.p_tick.mobj(source).x,
         g.p_tick.mobj(dest).y - g.p_tick.mobj(source).y,
@@ -734,16 +733,13 @@ pub fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef, type_0: mobjtype
     }
     g.p_tick.mobj_mut(th).target = source;
     g.p_tick.mobj_mut(th).angle = an;
-    g.p_tick.mobj_mut(th).momx =
-        Fixed(g.p_tick.mobj(th).info.get(&g.info).speed) * an.cos(&g.tables);
-    g.p_tick.mobj_mut(th).momy =
-        Fixed(g.p_tick.mobj(th).info.get(&g.info).speed) * an.sin(&g.tables);
+    g.p_tick.mobj_mut(th).momx = Fixed(g.p_tick.mobj(th).info.get(&g.info).speed) * an.cos();
+    g.p_tick.mobj_mut(th).momy = Fixed(g.p_tick.mobj(th).info.get(&g.info).speed) * an.sin();
     g.p_tick.mobj_mut(th).momz = Fixed(g.p_tick.mobj(th).info.get(&g.info).speed) * slope;
     P_CheckMissileSpawn(g, th);
 }
 
 pub struct PMobjState {
-    pub test: i32,
     pub itemrespawnque: [mapthing_t; 128],
     pub itemrespawntime: [i32; 128],
     pub iquehead: i32,
@@ -752,7 +748,6 @@ pub struct PMobjState {
 impl PMobjState {
     pub const fn new() -> Self {
         Self {
-            test: 0,
             itemrespawnque: [mapthing_t {
                 x: 0,
                 y: 0,

@@ -362,8 +362,9 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
     g.st_stuff.st_facecount -= 1;
 }
 pub fn ST_updateWidgets(g: &mut GameState) {
-    let ready_ammo =
-        g.d_items.weaponinfo[g.g_game.players[g.st_stuff.plyr].readyweapon as usize].ammo as usize;
+    let ready_ammo = crate::d_items::WEAPONINFO
+        [g.g_game.players[g.st_stuff.plyr].readyweapon as usize]
+        .ammo as usize;
     // am_noammo (>= NUMAMMO) shows `largeammo`, see `st_val`
     g.st_stuff.w_ready.num = StVal::Ammo(ready_ammo);
     g.st_stuff.w_ready.data = g.g_game.players[g.st_stuff.plyr].readyweapon as i32;
@@ -576,7 +577,7 @@ pub fn ST_initData(g: &mut GameState) {
 }
 pub fn ST_createWidgets(g: &mut GameState) {
     let plr = g.g_game.players[g.st_stuff.plyr];
-    let ready_ammo = g.d_items.weaponinfo[plr.readyweapon].ammo as usize;
+    let ready_ammo = crate::d_items::WEAPONINFO[plr.readyweapon].ammo as usize;
     STlib_initNum(
         &mut g.st_stuff.w_ready,
         ST_AMMOX,
@@ -850,7 +851,6 @@ pub fn st_stuff_static_init(g: &mut GameState) {
 }
 
 pub struct StStuffState {
-    pub largeammo: i32,
     pub priority: i32,
     pub lastattackdown: i32,
     pub oldhealth: i32,
@@ -914,7 +914,6 @@ const ST_EMPTY_NUM: st_number_t = st_number_t::new();
 impl StStuffState {
     pub const fn new() -> Self {
         Self {
-            largeammo: 1994,
             priority: 0,
             lastattackdown: -1,
             oldhealth: -1,
@@ -1045,3 +1044,5 @@ impl StStuffState {
         }
     }
 }
+
+pub const LARGEAMMO: i32 = 1994;

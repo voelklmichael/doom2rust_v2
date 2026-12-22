@@ -58,24 +58,23 @@ pub fn HU_Start(g: &mut GameState) {
         g.doomstat.gamemission
     } {
         doom => {
-            s = g.hu_stuff.mapnames
-                [((g.g_game.gameepisode - 1) * 9 + g.g_game.gamemap - 1) as usize];
+            s = MAPNAMES[((g.g_game.gameepisode - 1) * 9 + g.g_game.gamemap - 1) as usize];
         }
         doom2 => {
-            s = g.hu_stuff.mapnames_commercial[(g.g_game.gamemap - 1) as usize];
+            s = MAPNAMES_COMMERCIAL[(g.g_game.gamemap - 1) as usize];
         }
         pack_plut => {
-            s = g.hu_stuff.mapnames_commercial[(g.g_game.gamemap - 1 + 32) as usize];
+            s = MAPNAMES_COMMERCIAL[(g.g_game.gamemap - 1 + 32) as usize];
         }
         pack_tnt => {
-            s = g.hu_stuff.mapnames_commercial[(g.g_game.gamemap - 1 + 64) as usize];
+            s = MAPNAMES_COMMERCIAL[(g.g_game.gamemap - 1 + 64) as usize];
         }
         _ => {
             s = "Unknown level";
         }
     }
     if g.doomstat.gameversion == exe_chex {
-        s = g.hu_stuff.mapnames[(g.g_game.gamemap - 1) as usize];
+        s = MAPNAMES[(g.g_game.gamemap - 1) as usize];
     }
     for b in s.bytes() {
         HUlib_addCharToTextLine(&mut g.hu_stuff.w_title, b);
@@ -163,7 +162,7 @@ pub fn HU_Ticker(g: &mut GameState) {
                         {
                             HUlib_addMessageToSText(
                                 &mut g.hu_stuff.w_message,
-                                Some(g.hu_stuff.player_names[i]),
+                                Some(PLAYER_NAMES[i]),
                                 &String::from_utf8_lossy(&g.hu_stuff.w_inputbuffer[i].l.l),
                             );
                             g.hu_stuff.message_nottobefuckedwith = true;
@@ -219,11 +218,11 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
         return false;
     }
     if !g.hu_stuff.chat_on {
-        if ev.data1 == g.m_controls.key_message_refresh {
+        if ev.data1 == crate::m_controls::KEY_MESSAGE_REFRESH {
             g.hu_stuff.message_on = true;
             g.hu_stuff.message_counter = HU_MSGTIMEOUT;
             eatkey = true;
-        } else if g.g_game.netgame && ev.data2 == g.m_controls.key_multi_msg {
+        } else if g.g_game.netgame && ev.data2 == crate::m_controls::KEY_MULTI_MSG {
             g.hu_stuff.chat_on = true;
             eatkey = g.hu_stuff.chat_on;
             HUlib_resetIText(&mut g.hu_stuff.w_chat);
@@ -260,14 +259,14 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
         if c as i32 > 9 {
             return false;
         }
-        let macromessage = g.hu_stuff.chat_macros[c as usize];
+        let macromessage = CHAT_MACROS[c as usize];
         HU_queueChatChar(g, KEY_ENTER as i8);
         for b in macromessage.bytes() {
             HU_queueChatChar(g, b as i8);
         }
         HU_queueChatChar(g, KEY_ENTER as i8);
         g.hu_stuff.chat_on = false;
-        let m = g.hu_stuff.chat_macros[c as usize];
+        let m = CHAT_MACROS[c as usize];
         g.g_game.players[g.hu_stuff.plr].message =
             Some(crate::cstr::intern(g, crate::cstr::trunc(m, 80)));
         eatkey = true;
@@ -295,8 +294,8 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
 pub struct HuStuffState {
     pub num_nobrainers: i32,
     pub altdown: bool,
-    pub chat_macros: [&'static str; 10],
-    pub player_names: [&'static str; 4],
+
+    #[allow(dead_code)] // multiplayer chat, not wired up yet
     pub chat_char: i8,
     pub plr: usize,
     pub hu_font: [PatchH; 63],
@@ -311,8 +310,7 @@ pub struct HuStuffState {
     pub w_message: hu_stext_t,
     pub message_counter: i32,
     pub headsupactive: bool,
-    pub mapnames: [&'static str; 45],
-    pub mapnames_commercial: [&'static str; 96],
+
     pub chatchars: [i8; 128],
     pub head: i32,
     pub tail: i32,
@@ -323,24 +321,7 @@ impl HuStuffState {
         Self {
             num_nobrainers: 0,
             altdown: false,
-            chat_macros: [
-                HUSTR_CHATMACRO0,
-                HUSTR_CHATMACRO1,
-                HUSTR_CHATMACRO2,
-                HUSTR_CHATMACRO3,
-                HUSTR_CHATMACRO4,
-                HUSTR_CHATMACRO5,
-                HUSTR_CHATMACRO6,
-                HUSTR_CHATMACRO7,
-                HUSTR_CHATMACRO8,
-                HUSTR_CHATMACRO9,
-            ],
-            player_names: [
-                HUSTR_PLRGREEN,
-                HUSTR_PLRINDIGO,
-                HUSTR_PLRBROWN,
-                HUSTR_PLRRED,
-            ],
+
             chat_char: 0,
             plr: 0,
             hu_font: [PatchH::NONE; 63],
@@ -355,33 +336,51 @@ impl HuStuffState {
             w_message: hu_stext_t::new(),
             message_counter: 0,
             headsupactive: false,
-            mapnames: [
-                HUSTR_E1M1, HUSTR_E1M2, HUSTR_E1M3, HUSTR_E1M4, HUSTR_E1M5, HUSTR_E1M6, HUSTR_E1M7,
-                HUSTR_E1M8, HUSTR_E1M9, HUSTR_E2M1, HUSTR_E2M2, HUSTR_E2M3, HUSTR_E2M4, HUSTR_E2M5,
-                HUSTR_E2M6, HUSTR_E2M7, HUSTR_E2M8, HUSTR_E2M9, HUSTR_E3M1, HUSTR_E3M2, HUSTR_E3M3,
-                HUSTR_E3M4, HUSTR_E3M5, HUSTR_E3M6, HUSTR_E3M7, HUSTR_E3M8, HUSTR_E3M9, HUSTR_E4M1,
-                HUSTR_E4M2, HUSTR_E4M3, HUSTR_E4M4, HUSTR_E4M5, HUSTR_E4M6, HUSTR_E4M7, HUSTR_E4M8,
-                HUSTR_E4M9, "NEWLEVEL", "NEWLEVEL", "NEWLEVEL", "NEWLEVEL", "NEWLEVEL", "NEWLEVEL",
-                "NEWLEVEL", "NEWLEVEL", "NEWLEVEL",
-            ],
-            mapnames_commercial: [
-                HUSTR_1, HUSTR_2, HUSTR_3, HUSTR_4, HUSTR_5, HUSTR_6, HUSTR_7, HUSTR_8, HUSTR_9,
-                HUSTR_10, HUSTR_11, HUSTR_12, HUSTR_13, HUSTR_14, HUSTR_15, HUSTR_16, HUSTR_17,
-                HUSTR_18, HUSTR_19, HUSTR_20, HUSTR_21, HUSTR_22, HUSTR_23, HUSTR_24, HUSTR_25,
-                HUSTR_26, HUSTR_27, HUSTR_28, HUSTR_29, HUSTR_30, HUSTR_31, HUSTR_32, PHUSTR_1,
-                PHUSTR_2, PHUSTR_3, PHUSTR_4, PHUSTR_5, PHUSTR_6, PHUSTR_7, PHUSTR_8, PHUSTR_9,
-                PHUSTR_10, PHUSTR_11, PHUSTR_12, PHUSTR_13, PHUSTR_14, PHUSTR_15, PHUSTR_16,
-                PHUSTR_17, PHUSTR_18, PHUSTR_19, PHUSTR_20, PHUSTR_21, PHUSTR_22, PHUSTR_23,
-                PHUSTR_24, PHUSTR_25, PHUSTR_26, PHUSTR_27, PHUSTR_28, PHUSTR_29, PHUSTR_30,
-                PHUSTR_31, PHUSTR_32, THUSTR_1, THUSTR_2, THUSTR_3, THUSTR_4, THUSTR_5, THUSTR_6,
-                THUSTR_7, THUSTR_8, THUSTR_9, THUSTR_10, THUSTR_11, THUSTR_12, THUSTR_13,
-                THUSTR_14, THUSTR_15, THUSTR_16, THUSTR_17, THUSTR_18, THUSTR_19, THUSTR_20,
-                THUSTR_21, THUSTR_22, THUSTR_23, THUSTR_24, THUSTR_25, THUSTR_26, THUSTR_27,
-                THUSTR_28, THUSTR_29, THUSTR_30, THUSTR_31, THUSTR_32,
-            ],
+
             chatchars: [0; 128],
             head: 0,
             tail: 0,
         }
     }
 }
+
+pub static CHAT_MACROS: [&'static str; 10] = [
+    HUSTR_CHATMACRO0,
+    HUSTR_CHATMACRO1,
+    HUSTR_CHATMACRO2,
+    HUSTR_CHATMACRO3,
+    HUSTR_CHATMACRO4,
+    HUSTR_CHATMACRO5,
+    HUSTR_CHATMACRO6,
+    HUSTR_CHATMACRO7,
+    HUSTR_CHATMACRO8,
+    HUSTR_CHATMACRO9,
+];
+pub static PLAYER_NAMES: [&'static str; 4] = [
+    HUSTR_PLRGREEN,
+    HUSTR_PLRINDIGO,
+    HUSTR_PLRBROWN,
+    HUSTR_PLRRED,
+];
+pub static MAPNAMES: [&'static str; 45] = [
+    HUSTR_E1M1, HUSTR_E1M2, HUSTR_E1M3, HUSTR_E1M4, HUSTR_E1M5, HUSTR_E1M6, HUSTR_E1M7, HUSTR_E1M8,
+    HUSTR_E1M9, HUSTR_E2M1, HUSTR_E2M2, HUSTR_E2M3, HUSTR_E2M4, HUSTR_E2M5, HUSTR_E2M6, HUSTR_E2M7,
+    HUSTR_E2M8, HUSTR_E2M9, HUSTR_E3M1, HUSTR_E3M2, HUSTR_E3M3, HUSTR_E3M4, HUSTR_E3M5, HUSTR_E3M6,
+    HUSTR_E3M7, HUSTR_E3M8, HUSTR_E3M9, HUSTR_E4M1, HUSTR_E4M2, HUSTR_E4M3, HUSTR_E4M4, HUSTR_E4M5,
+    HUSTR_E4M6, HUSTR_E4M7, HUSTR_E4M8, HUSTR_E4M9, "NEWLEVEL", "NEWLEVEL", "NEWLEVEL", "NEWLEVEL",
+    "NEWLEVEL", "NEWLEVEL", "NEWLEVEL", "NEWLEVEL", "NEWLEVEL",
+];
+pub static MAPNAMES_COMMERCIAL: [&'static str; 96] = [
+    HUSTR_1, HUSTR_2, HUSTR_3, HUSTR_4, HUSTR_5, HUSTR_6, HUSTR_7, HUSTR_8, HUSTR_9, HUSTR_10,
+    HUSTR_11, HUSTR_12, HUSTR_13, HUSTR_14, HUSTR_15, HUSTR_16, HUSTR_17, HUSTR_18, HUSTR_19,
+    HUSTR_20, HUSTR_21, HUSTR_22, HUSTR_23, HUSTR_24, HUSTR_25, HUSTR_26, HUSTR_27, HUSTR_28,
+    HUSTR_29, HUSTR_30, HUSTR_31, HUSTR_32, PHUSTR_1, PHUSTR_2, PHUSTR_3, PHUSTR_4, PHUSTR_5,
+    PHUSTR_6, PHUSTR_7, PHUSTR_8, PHUSTR_9, PHUSTR_10, PHUSTR_11, PHUSTR_12, PHUSTR_13, PHUSTR_14,
+    PHUSTR_15, PHUSTR_16, PHUSTR_17, PHUSTR_18, PHUSTR_19, PHUSTR_20, PHUSTR_21, PHUSTR_22,
+    PHUSTR_23, PHUSTR_24, PHUSTR_25, PHUSTR_26, PHUSTR_27, PHUSTR_28, PHUSTR_29, PHUSTR_30,
+    PHUSTR_31, PHUSTR_32, THUSTR_1, THUSTR_2, THUSTR_3, THUSTR_4, THUSTR_5, THUSTR_6, THUSTR_7,
+    THUSTR_8, THUSTR_9, THUSTR_10, THUSTR_11, THUSTR_12, THUSTR_13, THUSTR_14, THUSTR_15,
+    THUSTR_16, THUSTR_17, THUSTR_18, THUSTR_19, THUSTR_20, THUSTR_21, THUSTR_22, THUSTR_23,
+    THUSTR_24, THUSTR_25, THUSTR_26, THUSTR_27, THUSTR_28, THUSTR_29, THUSTR_30, THUSTR_31,
+    THUSTR_32,
+];

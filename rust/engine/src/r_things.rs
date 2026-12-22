@@ -649,7 +649,7 @@ pub fn R_DrawMasked(g: &mut GameState) {
         }
         ds -= 1;
     }
-    if g.r_main.viewangleoffset == 0 {
+    if crate::r_main::VIEWANGLEOFFSET == 0 {
         R_DrawPlayerSprites(g);
     }
 }
@@ -665,7 +665,6 @@ pub struct RThingsState {
     pub spritename: &'static str,
     pub vissprites: [vissprite_t; 129],
     pub vissprite_p: usize,
-    pub newvissprite: i32,
     pub mfloorclip: isize,
     pub mceilingclip: isize,
     pub spryscale: Fixed,
@@ -703,7 +702,6 @@ impl RThingsState {
                 mobjflags: 0,
             }; 129],
             vissprite_p: 0,
-            newvissprite: 0,
             mfloorclip: CLIP_NULL,
             mceilingclip: CLIP_NULL,
             spryscale: Fixed(0),

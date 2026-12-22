@@ -15,6 +15,7 @@ fn GetAdjustedTime(g: &mut GameState) -> i32 {
     }
     time_ms * TICRATE / 1000
 }
+#[allow(deprecated)]
 fn BuildNewTic(g: &mut GameState) -> bool {
     let mut cmd: ticcmd_t = ticcmd_t {
         forwardmove: 0,
@@ -23,10 +24,6 @@ fn BuildNewTic(g: &mut GameState) -> bool {
         chatchar: 0,
         buttons: 0,
         consistancy: 0,
-        buttons2: 0,
-        inventory: 0,
-        lookfly: 0,
-        arti: 0,
     };
     let gameticdiv: i32 = g.d_loop.gametic / g.d_loop.ticdup;
     I_StartTic(g);
@@ -139,6 +136,7 @@ fn OldNetSync(g: &mut GameState) {
         }
     }
 }
+#[allow(deprecated)]
 fn PlayersInGame(g: &mut GameState) -> bool {
     let mut result: bool = false;
     let mut i: u32;
@@ -174,6 +172,7 @@ fn SinglePlayerClear(localplayer: i32, set: &mut ticcmd_set_t) {
         }
     }
 }
+#[allow(deprecated)]
 pub fn TryRunTics(g: &mut GameState) {
     let mut lowtic: i32;
 
@@ -282,10 +281,6 @@ impl DLoopState {
                     chatchar: 0,
                     buttons: 0,
                     consistancy: 0,
-                    buttons2: 0,
-                    inventory: 0,
-                    lookfly: 0,
-                    arti: 0,
                 }; 8],
                 ingame: [false; 8],
             }; 128],
