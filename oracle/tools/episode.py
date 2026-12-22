@@ -10,7 +10,7 @@ OUTDIR/<i>_<map>.txt is the recording up to the start of the level after <map>, 
 import sys, os, random, subprocess, re, json
 from concurrent.futures import ThreadPoolExecutor
 ep = int(sys.argv[1]); out = os.path.abspath(sys.argv[2]); opt = dict(a.split('=') for a in sys.argv[3:])
-N = int(opt.get('N', 8)); W = int(opt.get('W', 5)); FROM = int(opt.get('FROM', 0)); LIM = int(opt.get('LIM', 40000)); SEG = int(opt.get('SEG', 3000)); BEAM = int(opt.get('BEAM', 3)); SEED = opt.get('SEED', '0')
+N = int(opt.get('N', 8)); W = int(opt.get('W', 5)); FROM = int(opt.get('FROM', 0)); LIM = int(opt.get('LIM', 40000)); SEG = int(opt.get('SEG', 1500)); BEAM = int(opt.get('BEAM', 3)); SEED = opt.get('SEED', '0')
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BOT = opt.get('BOT', ROOT + '/doomgeneric/doomgeneric/doomgeneric_bot')
 WAD = os.environ.get('DG_WAD', os.path.expanduser('~/Downloads/Doom1.WAD' if ep == 1 else '~/Downloads/DOOM.WAD'))
@@ -31,6 +31,8 @@ def run(m, prefix, start, i, lim=None):
     if os.path.exists(plan): e['DG_BOT_PLAN'] = plan
     if m == SECRET: e['DG_BOT_SECRET'] = '1'
     if ep > 1: e['DG_BOT_EPISODE'] = str(ep)
+    e['DG_BOT_STATEOUT'] = f + '.state'
+    if prefix and '/t_' in prefix: e['DG_BOT_STATEIN'] = prefix[:-4] + '.state'
     if prefix: e['DG_BOT_REPLAY'] = prefix; e['DG_BOT_FROM'] = str(start)
     try: o = subprocess.run(['nice', BOT, '-iwad', WAD], cwd=out, env=e, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', timeout=1500).stdout
     except subprocess.TimeoutExpired: o = ''
@@ -51,24 +53,36 @@ def score(r, start):       # smaller is better
 def progress(r):        # bigger is better: state at the end of a stretch
     if r.get('result') != 'timeout': return -1e9
     k, i = frac(r['kills']), frac(r['items'])
-    return k[0] * 25 + i[0] * 8 + r['touched'] * 6 + min(int(r['health']), 120) * 1.6 + min(int(r['armor']), 200) * .5 + min(int(r['shells']), 50) * .8 + min(int(r['bullets']), 200) * .2
+    return k[0] * 25 + i[0] * 8 + r['touched'] * 6 + min(int(r['health']), 120) * 1.6 - max(0, 70 - int(r['health'])) * 3 + min(int(r['armor']), 200) * .5 + min(int(r['shells']), 50) * .8 + min(int(r['bullets']), 200) * .2
 def clean(rs, keep=()):
     for r in rs:
         if r['file'] in keep: continue
-        for x in ('txt', 'log', 'out'):
+        for x in ('txt', 'log', 'out', 'state'):
             if os.path.exists(f'{r["file"]}.{x}'): os.remove(f'{r["file"]}.{x}')
 def play(m, prefix, start):
-    states = [(prefix, start, None)]; done = []; old = []
-    for seg in range(60):
-        jobs = [(p, s, i) for p, s, _ in states for i in range(seg * 100, seg * 100 + max(2, N // len(states)))]
-        with ThreadPoolExecutor(W) as ex: res = list(ex.map(lambda j: run(m, j[0], j[1], j[2] + 1000 * [x[0] for x in states].index(j[0]), SEG), jobs))
-        fin = [r for r in res if full(r)]; done += fin; alive = sorted((r for r in res if r.get('result') == 'timeout'), key=progress, reverse=True)
+    first = [(prefix, start)]
+    if opt.get('RESUME'):      # RESUME=<checkpoint file t_<map>_*.txt>,<tic>: go on inside the first level
+        f, t = opt.pop('RESUME').rsplit(',', 1); first = [(os.path.abspath(f), int(t))]
+    hist = [first]; best = -1e9; stale = 0; tries = 0; backs = 0; last = []
+    while len(hist) < 90:
+        states = hist[-1]; tries += 1; n = max(2, N // len(states))
+        jobs = [(p, s, tries * 1000 + k * 100 + i) for k, (p, s) in enumerate(states) for i in range(n)]
+        with ThreadPoolExecutor(W) as ex: res = list(ex.map(lambda j: run(m, j[0], j[1], j[2], SEG), jobs))
+        fin = [r for r in res if full(r)]; alive = sorted((r for r in res if r.get('result') == 'timeout'), key=progress, reverse=True)
         dead = sum(r.get('result') == 'dead' for r in res); b = alive[0] if alive else fin[0] if fin else res[0]
-        log(f'   E{ep}M{m} +{(seg + 1) * SEG}: {len(alive)} alive, {dead} dead, {len(fin)} finished; best', *(f'{k}={b.get(k)}' for k in ('result', 'health', 'armor', 'bullets', 'shells', 'kills', 'items', 'touched')))
-        if done: return sorted(done, key=lambda r: score(r, start)), res
-        if not alive: return sorted(res, key=lambda r: score(r, start)), res
-        new = alive[:BEAM]; clean(res, {r['file'] for r in new}); clean(old); old = new
-        states = [(r['file'] + '.txt', states[0][1] + SEG, r) for r in new]
+        log(f'   E{ep}M{m} +{len(hist) * SEG}: {len(alive)} alive, {dead} dead, {len(fin)} finished; best', *(f'{k}={b.get(k)}' for k in ('result', 'health', 'armor', 'bullets', 'shells', 'kills', 'items', 'touched')))
+        if fin: return sorted(fin, key=lambda r: score(r, start)), res
+        if len(alive) * 4 < len(res):        # nearly all dead: go back, further each time
+            backs += 1
+            if backs > 12: return [b], res
+            back = min(1 + backs // 2, 5); hist = hist[:max(1, len(hist) - back)]; log(f'   back {back} stretches'); clean(res); continue
+        g = frac(b['kills'])[0] + frac(b['items'])[0] + b['touched'] * .2
+        stale = 0 if g > best else stale + 1; best = max(best, g)
+        if stale >= 8: log('   no progress'); return [b], res
+        new = alive[:BEAM]; clean(res, {r['file'] for r in new}); hist.append([(r['file'] + '.txt', states[0][1] + SEG) for r in new])
+        if len(hist) > 8:
+            for f, _ in hist[-8]: 
+                if f and '/t_' in f: clean([{'file': f[:-4]}])
     return [b], []
 prefix, start = None, 0
 for n, m in enumerate(ORDER):
