@@ -795,7 +795,7 @@ pub fn G_DoCompleted(g: &mut GameState) {
         }
     }
     g.g_game.wminfo.didsecret = g.g_game.players[g.g_game.consoleplayer].didsecret;
-    g.g_game.wminfo.epsd = g.g_game.gameepisode - 1;
+    g.g_game.wminfo.epsd = (g.g_game.gameepisode - 1) as usize;
     g.g_game.wminfo.last = g.g_game.gamemap - 1;
     if g.doomstat.gamemode == commercial {
         if g.g_game.secretexit {

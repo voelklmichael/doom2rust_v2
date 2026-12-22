@@ -67,13 +67,13 @@ fn MainMenu() -> [menuitem_t; 6] {
 }
 fn MainDef() -> menu_t {
     menu_s {
-        numitems: main_end as i16,
+        numitems: main_end as usize,
         prevMenu: None,
         items: MainMenu().to_vec(),
         routine: Some(M_DrawMainMenu),
         x: 97_i16,
         y: 64_i16,
-        lastOn: 0_i16,
+        lastOn: 0,
     }
 }
 fn EpisodeMenu() -> [menuitem_t; 4] {
@@ -106,13 +106,13 @@ fn EpisodeMenu() -> [menuitem_t; 4] {
 }
 fn EpiDef() -> menu_t {
     menu_s {
-        numitems: ep_end as i16,
+        numitems: ep_end as usize,
         prevMenu: Some(MENU_MAIN),
         items: EpisodeMenu().to_vec(),
         routine: Some(M_DrawEpisode),
         x: 48_i16,
         y: 63_i16,
-        lastOn: ep1 as i16,
+        lastOn: ep1 as usize,
     }
 }
 fn NewGameMenu() -> [menuitem_t; 5] {
@@ -151,13 +151,13 @@ fn NewGameMenu() -> [menuitem_t; 5] {
 }
 fn NewDef() -> menu_t {
     menu_s {
-        numitems: newg_end as i16,
+        numitems: newg_end as usize,
         prevMenu: Some(MENU_EPI),
         items: NewGameMenu().to_vec(),
         routine: Some(M_DrawNewGame),
         x: 48_i16,
         y: 63_i16,
-        lastOn: hurtme as i16,
+        lastOn: hurtme as usize,
     }
 }
 fn OptionsMenu() -> [menuitem_t; 8] {
@@ -214,13 +214,13 @@ fn OptionsMenu() -> [menuitem_t; 8] {
 }
 fn OptionsDef() -> menu_t {
     menu_s {
-        numitems: opt_end as i16,
+        numitems: opt_end as usize,
         prevMenu: Some(MENU_MAIN),
         items: OptionsMenu().to_vec(),
         routine: Some(M_DrawOptions),
         x: 60_i16,
         y: 37_i16,
-        lastOn: 0_i16,
+        lastOn: 0,
     }
 }
 fn ReadMenu1() -> [menuitem_t; 1] {
@@ -233,13 +233,13 @@ fn ReadMenu1() -> [menuitem_t; 1] {
 }
 fn ReadDef1() -> menu_t {
     menu_s {
-        numitems: read1_end as i16,
+        numitems: read1_end as usize,
         prevMenu: Some(MENU_MAIN),
         items: ReadMenu1().to_vec(),
         routine: Some(M_DrawReadThis1),
         x: 280_i16,
         y: 185_i16,
-        lastOn: 0_i16,
+        lastOn: 0,
     }
 }
 fn ReadMenu2() -> [menuitem_t; 1] {
@@ -252,13 +252,13 @@ fn ReadMenu2() -> [menuitem_t; 1] {
 }
 fn ReadDef2() -> menu_t {
     menu_s {
-        numitems: read2_end as i16,
+        numitems: read2_end as usize,
         prevMenu: Some(MENU_READ1),
         items: ReadMenu2().to_vec(),
         routine: Some(M_DrawReadThis2),
         x: 330_i16,
         y: 175_i16,
-        lastOn: 0_i16,
+        lastOn: 0,
     }
 }
 fn SoundMenu() -> [menuitem_t; 4] {
@@ -291,13 +291,13 @@ fn SoundMenu() -> [menuitem_t; 4] {
 }
 fn SoundDef() -> menu_t {
     menu_s {
-        numitems: sound_end as i16,
+        numitems: sound_end as usize,
         prevMenu: Some(MENU_OPTIONS),
         items: SoundMenu().to_vec(),
         routine: Some(M_DrawSound),
         x: 80_i16,
         y: 64_i16,
-        lastOn: 0_i16,
+        lastOn: 0,
     }
 }
 fn LoadMenu() -> [menuitem_t; 6] {
@@ -342,13 +342,13 @@ fn LoadMenu() -> [menuitem_t; 6] {
 }
 fn LoadDef() -> menu_t {
     menu_s {
-        numitems: load_end as i16,
+        numitems: load_end as usize,
         prevMenu: Some(MENU_MAIN),
         items: LoadMenu().to_vec(),
         routine: Some(M_DrawLoad),
         x: 80_i16,
         y: 54_i16,
-        lastOn: 0_i16,
+        lastOn: 0,
     }
 }
 fn SaveMenu() -> [menuitem_t; 6] {
@@ -393,13 +393,13 @@ fn SaveMenu() -> [menuitem_t; 6] {
 }
 fn SaveDef() -> menu_t {
     menu_s {
-        numitems: load_end as i16,
+        numitems: load_end as usize,
         prevMenu: Some(MENU_MAIN),
         items: SaveMenu().to_vec(),
         routine: Some(M_DrawSave),
         x: 80_i16,
         y: 54_i16,
-        lastOn: 0_i16,
+        lastOn: 0,
     }
 }
 pub fn M_ReadSaveStrings(g: &mut GameState) {
@@ -1234,7 +1234,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
             } else {
                 g.m_menu.currentMenu = MENU_READ1;
             }
-            g.m_menu.itemOn = 0_i16;
+            g.m_menu.itemOn = 0;
             S_StartSoundNoOrigin(g, sfx_swtchn);
             return true;
         } else if key == g.m_controls.key_menu_save {
@@ -1250,7 +1250,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
         } else if key == g.m_controls.key_menu_volume {
             M_StartControlPanel(g);
             g.m_menu.currentMenu = MENU_SOUND;
-            g.m_menu.itemOn = sfx_vol as i16;
+            g.m_menu.itemOn = sfx_vol as usize;
             S_StartSoundNoOrigin(g, sfx_swtchn);
             return true;
         } else if key == g.m_controls.key_menu_detail {
@@ -1303,14 +1303,12 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
         loop {
             if g.m_menu.itemOn as i32 + 1 > g.m_menu.menus[g.m_menu.currentMenu].numitems as i32 - 1
             {
-                g.m_menu.itemOn = 0_i16;
+                g.m_menu.itemOn = 0;
             } else {
                 g.m_menu.itemOn += 1;
             }
             S_StartSoundNoOrigin(g, sfx_pstop);
-            if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as i32
-                != -1
-            {
+            if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn].status as i32 != -1 {
                 break;
             }
         }
@@ -1318,61 +1316,54 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
     } else if key == g.m_controls.key_menu_up {
         loop {
             if g.m_menu.itemOn == 0 {
-                g.m_menu.itemOn = (g.m_menu.menus[g.m_menu.currentMenu].numitems as i32 - 1) as i16;
+                g.m_menu.itemOn = g.m_menu.menus[g.m_menu.currentMenu].numitems - 1;
             } else {
                 g.m_menu.itemOn -= 1;
             }
             S_StartSoundNoOrigin(g, sfx_pstop);
-            if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as i32
-                != -1
-            {
+            if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn].status as i32 != -1 {
                 break;
             }
         }
         return true;
     } else if key == g.m_controls.key_menu_left {
-        if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
+        if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn]
             .routine
             .is_some()
-            && g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as i32
-                == 2
+            && g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn].status as i32 == 2
         {
             S_StartSoundNoOrigin(g, sfx_stnmov);
-            g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
+            g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn]
                 .routine
                 .expect("non-null function pointer")(g, 0);
         }
         return true;
     } else if key == g.m_controls.key_menu_right {
-        if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
+        if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn]
             .routine
             .is_some()
-            && g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as i32
-                == 2
+            && g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn].status as i32 == 2
         {
             S_StartSoundNoOrigin(g, sfx_stnmov);
-            g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
+            g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn]
                 .routine
                 .expect("non-null function pointer")(g, 1);
         }
         return true;
     } else if key == g.m_controls.key_menu_forward {
-        if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
+        if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn]
             .routine
             .is_some()
-            && g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as i32
-                != 0
+            && g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn].status as i32 != 0
         {
             g.m_menu.menus[g.m_menu.currentMenu].lastOn = g.m_menu.itemOn;
-            if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as i32
-                == 2
-            {
-                g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
+            if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn].status as i32 == 2 {
+                g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn]
                     .routine
                     .expect("non-null function pointer")(g, 1);
                 S_StartSoundNoOrigin(g, sfx_stnmov);
             } else {
-                g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
+                g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn]
                     .routine
                     .expect("non-null function pointer")(g, g.m_menu.itemOn as i32);
                 S_StartSoundNoOrigin(g, sfx_pistol);
@@ -1396,7 +1387,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
         i = g.m_menu.itemOn as i32 + 1;
         while i < g.m_menu.menus[g.m_menu.currentMenu].numitems as i32 {
             if g.m_menu.menus[g.m_menu.currentMenu].items[i as usize].alphaKey as i32 == ch {
-                g.m_menu.itemOn = i as i16;
+                g.m_menu.itemOn = i as usize;
                 S_StartSoundNoOrigin(g, sfx_pstop);
                 return true;
             }
@@ -1405,7 +1396,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
         i = 0;
         while i <= g.m_menu.itemOn as i32 {
             if g.m_menu.menus[g.m_menu.currentMenu].items[i as usize].alphaKey as i32 == ch {
-                g.m_menu.itemOn = i as i16;
+                g.m_menu.itemOn = i as usize;
                 S_StartSoundNoOrigin(g, sfx_pstop);
                 return true;
             }
@@ -1548,7 +1539,7 @@ pub struct MMenuState {
     pub inhelpscreens: bool,
     pub menuactive: bool,
     pub savegamestrings: [String; 10],
-    pub itemOn: i16,
+    pub itemOn: usize,
     pub skullAnimCounter: i16,
     pub whichSkull: i16,
     pub skullName: [&'static str; 2],

@@ -413,9 +413,9 @@ pub fn WI_drawOnLnode(g: &mut GameState, n: i32, c: &[PatchH]) {
     let mut fits: bool = false;
     i = 0;
     loop {
-        left = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].x
+        left = g.wi_stuff.lnodes[g.g_game.wminfo.epsd][n as usize].x
             - patch_leftoffset(g, c[i as usize]);
-        top = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].y
+        top = g.wi_stuff.lnodes[g.g_game.wminfo.epsd][n as usize].y
             - patch_topoffset(g, c[i as usize]);
         right = left + patch_width(g, c[i as usize]);
         bottom = top + patch_height(g, c[i as usize]);
@@ -430,8 +430,8 @@ pub fn WI_drawOnLnode(g: &mut GameState, n: i32, c: &[PatchH]) {
     }
     if fits && i < 2 {
         {
-            let __a0 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].x;
-            let __a1 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd as usize][n as usize].y;
+            let __a0 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd][n as usize].x;
+            let __a1 = g.wi_stuff.lnodes[g.g_game.wminfo.epsd][n as usize].y;
             V_DrawPatch(g, __a0, __a1, c[i as usize]);
         };
     } else {
@@ -446,8 +446,8 @@ pub fn WI_initAnimatedBack(g: &mut GameState) {
     if g.g_game.wminfo.epsd > 2 {
         return;
     }
-    for i in 0..g.wi_stuff.NUMANIMS[g.g_game.wminfo.epsd as usize] {
-        a = g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize];
+    for i in 0..g.wi_stuff.NUMANIMS[g.g_game.wminfo.epsd] {
+        a = g.wi_stuff.anims[g.g_game.wminfo.epsd][i as usize];
         a.ctr = -1;
         if a.type_0 == ANIM_ALWAYS {
             a.nexttic = g.wi_stuff.bcnt + 1 + M_Random(g) % a.period;
@@ -456,7 +456,7 @@ pub fn WI_initAnimatedBack(g: &mut GameState) {
         } else if a.type_0 == ANIM_LEVEL {
             a.nexttic = g.wi_stuff.bcnt + 1;
         }
-        g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize] = a;
+        g.wi_stuff.anims[g.g_game.wminfo.epsd][i as usize] = a;
     }
 }
 pub fn WI_updateAnimatedBack(g: &mut GameState) {
@@ -467,8 +467,8 @@ pub fn WI_updateAnimatedBack(g: &mut GameState) {
     if g.g_game.wminfo.epsd > 2 {
         return;
     }
-    for i in 0..g.wi_stuff.NUMANIMS[g.g_game.wminfo.epsd as usize] {
-        a = g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize];
+    for i in 0..g.wi_stuff.NUMANIMS[g.g_game.wminfo.epsd] {
+        a = g.wi_stuff.anims[g.g_game.wminfo.epsd][i as usize];
         if g.wi_stuff.bcnt == a.nexttic {
             match a.type_0 {
                 ANIM_ALWAYS => {
@@ -500,7 +500,7 @@ pub fn WI_updateAnimatedBack(g: &mut GameState) {
                 _ => {}
             }
         }
-        g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize] = a;
+        g.wi_stuff.anims[g.g_game.wminfo.epsd][i as usize] = a;
     }
 }
 pub fn WI_drawAnimatedBack(g: &mut GameState) {
@@ -511,12 +511,12 @@ pub fn WI_drawAnimatedBack(g: &mut GameState) {
     if g.g_game.wminfo.epsd > 2 {
         return;
     }
-    for i in 0..g.wi_stuff.NUMANIMS[g.g_game.wminfo.epsd as usize] {
-        a = g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize];
+    for i in 0..g.wi_stuff.NUMANIMS[g.g_game.wminfo.epsd] {
+        a = g.wi_stuff.anims[g.g_game.wminfo.epsd][i as usize];
         if a.ctr >= 0 {
             V_DrawPatch(g, a.loc.x, a.loc.y, a.p[a.ctr as usize]);
         }
-        g.wi_stuff.anims[g.g_game.wminfo.epsd as usize][i as usize] = a;
+        g.wi_stuff.anims[g.g_game.wminfo.epsd][i as usize] = a;
     }
 }
 pub fn WI_drawNum(g: &mut GameState, mut x: i32, y: i32, mut n: i32, mut digits: i32) -> i32 {
@@ -1289,7 +1289,7 @@ fn WI_loadUnloadData(g: &mut GameState, load: bool) {
         g.wi_stuff.yah[1] = wi_patch(g, load, "WIURH1");
         g.wi_stuff.splat[0] = wi_patch(g, load, "WISPLAT");
         if g.g_game.wminfo.epsd < 3 {
-            let e = g.g_game.wminfo.epsd as usize;
+            let e = g.g_game.wminfo.epsd;
             for j in 0..g.wi_stuff.NUMANIMS[e] as usize {
                 for i in 0..g.wi_stuff.anims[e][j].nanims as usize {
                     if e != 1 || j != 8 {

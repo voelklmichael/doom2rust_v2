@@ -2218,7 +2218,7 @@ pub struct wbplayerstruct_t {
 }
 #[derive(Copy, Clone)]
 pub struct wbstartstruct_t {
-    pub epsd: i32,
+    pub epsd: usize,
     pub didsecret: bool,
     pub last: i32,
     pub next: i32,
@@ -2502,14 +2502,14 @@ pub struct menuitem_t {
 pub type menu_t = menu_s;
 #[derive(Clone)]
 pub struct menu_s {
-    pub numitems: i16,
+    pub numitems: usize,
     /// index into `MMenuState::menus` (`MENU_*`)
     pub prevMenu: Option<usize>,
     pub items: Vec<menuitem_t>,
     pub routine: Option<fn(&mut GameState) -> ()>,
     pub x: i16,
     pub y: i16,
-    pub lastOn: i16,
+    pub lastOn: usize,
 }
 pub const read2_end: C2RustUnnamed_read2_end = 1;
 pub const read1_end: C2RustUnnamed_read1_end = 1;
