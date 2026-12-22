@@ -556,8 +556,8 @@ pub fn PTR_AimTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
                 != (li.get(&g.p_setup).backsector).get(&g.p_setup).floorheight
         {
             slope = (g.p_maputl.openbottom - g.p_map.shootz) / dist;
-            if slope > g.p_sight.bottomslope {
-                g.p_sight.bottomslope = slope;
+            if slope > g.p_map.aim_bottomslope {
+                g.p_map.aim_bottomslope = slope;
             }
         }
         if li.get(&g.p_setup).backsector.is_none()
@@ -569,11 +569,11 @@ pub fn PTR_AimTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
                     .ceilingheight
         {
             slope = (g.p_maputl.opentop - g.p_map.shootz) / dist;
-            if slope < g.p_sight.topslope {
-                g.p_sight.topslope = slope;
+            if slope < g.p_map.aim_topslope {
+                g.p_map.aim_topslope = slope;
             }
         }
-        if g.p_sight.topslope <= g.p_sight.bottomslope {
+        if g.p_map.aim_topslope <= g.p_map.aim_bottomslope {
             return false;
         }
         return true;
@@ -587,18 +587,18 @@ pub fn PTR_AimTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
     }
     dist = g.p_map.attackrange * in_0.frac;
     thingtopslope = (g.p_tick.mobj(th).z + g.p_tick.mobj(th).height - g.p_map.shootz) / dist;
-    if thingtopslope < g.p_sight.bottomslope {
+    if thingtopslope < g.p_map.aim_bottomslope {
         return true;
     }
     thingbottomslope = (g.p_tick.mobj(th).z - g.p_map.shootz) / dist;
-    if thingbottomslope > g.p_sight.topslope {
+    if thingbottomslope > g.p_map.aim_topslope {
         return true;
     }
-    if thingtopslope > g.p_sight.topslope {
-        thingtopslope = g.p_sight.topslope;
+    if thingtopslope > g.p_map.aim_topslope {
+        thingtopslope = g.p_map.aim_topslope;
     }
-    if thingbottomslope < g.p_sight.bottomslope {
-        thingbottomslope = g.p_sight.bottomslope;
+    if thingbottomslope < g.p_map.aim_bottomslope {
+        thingbottomslope = g.p_map.aim_bottomslope;
     }
     g.p_map.aimslope = (thingtopslope + thingbottomslope) / 2;
     g.p_map.linetarget = th;
@@ -743,8 +743,8 @@ pub fn P_AimLineAttack(g: &mut GameState, mut t1: MobjRef, angle: Angle, distanc
     let x2: Fixed = g.p_tick.mobj(t1).x + (distance >> FRACBITS) * angle.cos();
     let y2: Fixed = g.p_tick.mobj(t1).y + (distance >> FRACBITS) * angle.sin();
     g.p_map.shootz = g.p_tick.mobj(t1).z + Fixed(g.p_tick.mobj(t1).height >> 1) + 8 * FRACUNIT;
-    g.p_sight.topslope = 100 * FRACUNIT / 160;
-    g.p_sight.bottomslope = -100 * FRACUNIT / 160;
+    g.p_map.aim_topslope = 100 * FRACUNIT / 160;
+    g.p_map.aim_bottomslope = -100 * FRACUNIT / 160;
     g.p_map.attackrange = distance;
     g.p_map.linetarget = MobjRef::NONE;
     P_PathTraverse(
@@ -980,6 +980,9 @@ pub struct PMapState {
     pub la_damage: i32,
     pub attackrange: Fixed,
     pub aimslope: Fixed,
+    /// Highest and lowest slope still open while aiming (C: `topslope`, `bottomslope`).
+    pub aim_topslope: Fixed,
+    pub aim_bottomslope: Fixed,
     pub usething: MobjRef,
     pub bombsource: MobjRef,
     pub bombspot: MobjRef,
@@ -1017,6 +1020,8 @@ impl PMapState {
             la_damage: 0,
             attackrange: Fixed(0),
             aimslope: Fixed(0),
+            aim_topslope: Fixed(0),
+            aim_bottomslope: Fixed(0),
             usething: MobjRef::NONE,
             bombsource: MobjRef::NONE,
             bombspot: MobjRef::NONE,
