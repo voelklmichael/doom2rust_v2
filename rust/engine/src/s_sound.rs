@@ -149,9 +149,7 @@ fn S_AdjustSoundParams(
     } else {
         angle = angle.wrapping_add(Angle(0xffffffff).wrapping_sub(listener.angle));
     }
-    let angle = angle.fine();
-    *sep =
-        128 as fixed_t - (FixedMul(S_STEREO_SWING, g.tables.finesine[angle as usize]) >> FRACBITS);
+    *sep = 128 as fixed_t - (FixedMul(S_STEREO_SWING, angle.sin(&g.tables)) >> FRACBITS);
     if approx_dist < S_CLOSE_DIST {
         *vol = g.s_sound.snd_SfxVolume;
     } else if g.g_game.gamemap == 8 {

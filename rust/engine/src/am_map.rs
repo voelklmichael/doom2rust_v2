@@ -749,10 +749,8 @@ pub fn AM_drawWalls(g: &mut GameState) {
     }
 }
 pub fn AM_rotate(g: &mut GameState, x: &mut fixed_t, y: &mut fixed_t, a: Angle) {
-    let tmpx: fixed_t = FixedMul(*x, g.tables.finesine[2048 + a.fine()])
-        - FixedMul(*y, g.tables.finesine[a.fine()]);
-    *y = FixedMul(*x, g.tables.finesine[a.fine()])
-        + FixedMul(*y, g.tables.finesine[2048 + a.fine()]);
+    let tmpx: fixed_t = FixedMul(*x, a.cos(&g.tables)) - FixedMul(*y, a.sin(&g.tables));
+    *y = FixedMul(*x, a.sin(&g.tables)) + FixedMul(*y, a.cos(&g.tables));
     *x = tmpx;
 }
 pub fn AM_drawLineCharacter(

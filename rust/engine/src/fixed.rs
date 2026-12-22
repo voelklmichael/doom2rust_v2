@@ -23,23 +23,6 @@ impl Fixed {
     pub const fn abs(self) -> Fixed {
         Fixed(self.0.wrapping_abs())
     }
-    /// `FixedMul`: 16.16 times 16.16.
-    pub const fn mul(self, o: Fixed) -> Fixed {
-        Fixed(((self.0 as i64 * o.0 as i64) >> FRACBITS) as i32)
-    }
-    /// `FixedDiv`: 16.16 over 16.16, saturating on overflow.
-    pub const fn div(self, o: Fixed) -> Fixed {
-        let (a, b) = (self.0, o.0);
-        if a.wrapping_abs() >> 14 >= b.wrapping_abs() {
-            if a ^ b < 0 {
-                Fixed::MIN
-            } else {
-                Fixed::MAX
-            }
-        } else {
-            Fixed((((a as i64) << 16) / b as i64) as i32)
-        }
-    }
 }
 impl Add for Fixed {
     type Output = Fixed;
@@ -67,6 +50,29 @@ impl AddAssign for Fixed {
 impl SubAssign for Fixed {
     fn sub_assign(&mut self, o: Fixed) {
         *self = *self - o
+    }
+}
+/// `FixedMul`: 16.16 times 16.16.
+impl Mul for Fixed {
+    type Output = Fixed;
+    fn mul(self, o: Fixed) -> Fixed {
+        Fixed(((self.0 as i64 * o.0 as i64) >> FRACBITS) as i32)
+    }
+}
+/// `FixedDiv`: 16.16 over 16.16, saturating on overflow.
+impl Div for Fixed {
+    type Output = Fixed;
+    fn div(self, o: Fixed) -> Fixed {
+        let (a, b) = (self.0, o.0);
+        if a.wrapping_abs() >> 14 >= b.wrapping_abs() {
+            if a ^ b < 0 {
+                Fixed::MIN
+            } else {
+                Fixed::MAX
+            }
+        } else {
+            Fixed((((a as i64) << 16) / b as i64) as i32)
+        }
     }
 }
 /// Scaling by a plain integer.
@@ -179,5 +185,15 @@ impl Angle {
 impl Angle {
     pub const fn wrapping_neg(self) -> Angle {
         Angle(self.0.wrapping_neg())
+    }
+}
+impl Angle {
+    /// `finesine[angle >> ANGLETOFINESHIFT]`.
+    pub fn sin(self, t: &crate::tables::TablesState) -> i32 {
+        t.finesine[self.fine()]
+    }
+    /// `finecosine[angle >> ANGLETOFINESHIFT]` (C's `finecosine` is `&finesine[FINEANGLES / 4]`).
+    pub fn cos(self, t: &crate::tables::TablesState) -> i32 {
+        t.finesine[2048 + self.fine()]
     }
 }

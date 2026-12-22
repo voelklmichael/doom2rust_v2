@@ -634,10 +634,8 @@ pub fn P_DamageMobj(
             ang = ang.wrapping_add(ANG180);
             thrust *= 4;
         }
-        let ang = ang.fine();
-        g.p_tick.mobj_mut(target).momx +=
-            FixedMul(thrust, g.tables.finesine[2048 + (ang) as usize]);
-        g.p_tick.mobj_mut(target).momy += FixedMul(thrust, g.tables.finesine[ang as usize]);
+        g.p_tick.mobj_mut(target).momx += FixedMul(thrust, ang.cos(&g.tables));
+        g.p_tick.mobj_mut(target).momy += FixedMul(thrust, ang.sin(&g.tables));
     }
     if !player.is_none() {
         if g.p_tick

@@ -693,15 +693,10 @@ pub fn P_SpawnMissile(
         an = an.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 20) as u32));
     }
     g.p_tick.mobj_mut(th).angle = an;
-    let an = an.fine();
-    g.p_tick.mobj_mut(th).momx = FixedMul(
-        g.p_tick.mobj(th).info.get(&g.info).speed,
-        g.tables.finesine[2048 + (an) as usize],
-    );
-    g.p_tick.mobj_mut(th).momy = FixedMul(
-        g.p_tick.mobj(th).info.get(&g.info).speed,
-        g.tables.finesine[an as usize],
-    );
+    g.p_tick.mobj_mut(th).momx =
+        FixedMul(g.p_tick.mobj(th).info.get(&g.info).speed, an.cos(&g.tables));
+    g.p_tick.mobj_mut(th).momy =
+        FixedMul(g.p_tick.mobj(th).info.get(&g.info).speed, an.sin(&g.tables));
     dist = P_AproxDistance(
         g.p_tick.mobj(dest).x - g.p_tick.mobj(source).x,
         g.p_tick.mobj(dest).y - g.p_tick.mobj(source).y,
@@ -745,14 +740,10 @@ pub fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef, type_0: mobjtype
     }
     g.p_tick.mobj_mut(th).target = source;
     g.p_tick.mobj_mut(th).angle = an;
-    g.p_tick.mobj_mut(th).momx = FixedMul(
-        g.p_tick.mobj(th).info.get(&g.info).speed,
-        g.tables.finesine[2048 + an.fine()],
-    );
-    g.p_tick.mobj_mut(th).momy = FixedMul(
-        g.p_tick.mobj(th).info.get(&g.info).speed,
-        g.tables.finesine[an.fine()],
-    );
+    g.p_tick.mobj_mut(th).momx =
+        FixedMul(g.p_tick.mobj(th).info.get(&g.info).speed, an.cos(&g.tables));
+    g.p_tick.mobj_mut(th).momy =
+        FixedMul(g.p_tick.mobj(th).info.get(&g.info).speed, an.sin(&g.tables));
     g.p_tick.mobj_mut(th).momz = FixedMul(g.p_tick.mobj(th).info.get(&g.info).speed, slope);
     P_CheckMissileSpawn(g, th);
 }

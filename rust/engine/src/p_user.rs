@@ -8,11 +8,8 @@ use crate::p_spec::P_PlayerInSpecialSector;
 use crate::r_main::R_PointToAngle2;
 use crate::types::*;
 pub fn P_Thrust(g: &mut GameState, player: PlayerRef, angle: Angle, move_0: fixed_t) {
-    let angle = angle.fine();
-    g.p_tick.mobj_mut(player.get(&g.g_game).mo).momx +=
-        FixedMul(move_0, g.tables.finesine[2048 + (angle) as usize]);
-    g.p_tick.mobj_mut(player.get(&g.g_game).mo).momy +=
-        FixedMul(move_0, g.tables.finesine[angle as usize]);
+    g.p_tick.mobj_mut(player.get(&g.g_game).mo).momx += FixedMul(move_0, angle.cos(&g.tables));
+    g.p_tick.mobj_mut(player.get(&g.g_game).mo).momy += FixedMul(move_0, angle.sin(&g.tables));
 }
 pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
     player.get_mut(&mut g.g_game).bob = FixedMul(

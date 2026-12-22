@@ -11,7 +11,7 @@ pub fn EV_Teleport(g: &mut GameState, line: LineRef, side: i32, thing: MobjRef) 
 
     let mut m: MobjRef;
     let mut fog: MobjRef;
-    let an: usize;
+    let an: Angle;
     let mut thinker: MobjRef;
     let mut sector: SectorRef;
     let oldx: fixed_t;
@@ -55,12 +55,10 @@ pub fn EV_Teleport(g: &mut GameState, line: LineRef, side: i32, thing: MobjRef) 
                             }
                             fog = P_SpawnMobj(g, oldx, oldy, oldz, MT_TFOG);
                             S_StartSound(g, SoundOrigin::Mobj(fog), sfx_telept as i32);
-                            an = g.p_tick.mobj(m).angle.fine();
+                            an = g.p_tick.mobj(m).angle;
                             fog = {
-                                let __a0 = g.p_tick.mobj(m).x
-                                    + 20 as fixed_t * g.tables.finesine[2048 + (an) as usize];
-                                let __a1 = g.p_tick.mobj(m).y
-                                    + 20 as fixed_t * g.tables.finesine[an as usize];
+                                let __a0 = g.p_tick.mobj(m).x + 20 as fixed_t * an.cos(&g.tables);
+                                let __a1 = g.p_tick.mobj(m).y + 20 as fixed_t * an.sin(&g.tables);
                                 P_SpawnMobj(g, __a0, __a1, g.p_tick.mobj(thing).z, MT_TFOG)
                             };
                             S_StartSound(g, SoundOrigin::Mobj(fog), sfx_telept as i32);

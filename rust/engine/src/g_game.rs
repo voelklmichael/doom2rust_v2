@@ -705,7 +705,7 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: i32, mthing: mapthing_t) -> boo
             ya = g.tables.finetangent[3072_usize];
         }
         0 | 1024 | 2048 | 3072 => {
-            xa = g.tables.finesine[2048 + (an) as usize];
+            xa = g.tables.finesine[2048 + an as usize];
             ya = g.tables.finesine[an as usize];
         }
         _ => {

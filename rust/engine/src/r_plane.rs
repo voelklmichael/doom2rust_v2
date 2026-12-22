@@ -29,14 +29,12 @@ pub fn R_MapPlane(g: &mut GameState, y: i32, x1: i32, x2: i32) {
         g.r_draw.ds_ystep = g.r_plane.cachedystep[y as usize];
     }
     let length: fixed_t = FixedMul(distance, g.r_plane.distscale[x1 as usize]);
-    let angle: usize = g
+    let angle: Angle = g
         .r_main
         .viewangle
-        .wrapping_add(g.r_main.xtoviewangle[x1 as usize])
-        .fine();
-    g.r_draw.ds_xfrac =
-        g.r_main.viewx + FixedMul(g.tables.finesine[2048 + (angle) as usize], length);
-    g.r_draw.ds_yfrac = -g.r_main.viewy - FixedMul(g.tables.finesine[angle as usize], length);
+        .wrapping_add(g.r_main.xtoviewangle[x1 as usize]);
+    g.r_draw.ds_xfrac = g.r_main.viewx + FixedMul(angle.cos(&g.tables), length);
+    g.r_draw.ds_yfrac = -g.r_main.viewy - FixedMul(angle.sin(&g.tables), length);
     if g.r_main.fixedcolormap != CM_NULL {
         g.r_draw.ds_colormap = g.r_main.fixedcolormap;
     } else {
@@ -63,12 +61,9 @@ pub fn R_ClearPlanes(g: &mut GameState) {
     g.r_plane.lastvisplane = 0;
     g.r_plane.lastopening = CLIP_OPENINGS;
     g.r_plane.cachedheight = [0; 200];
-    let angle: usize = g.r_main.viewangle.wrapping_sub(ANG90).fine();
-    g.r_plane.basexscale = FixedDiv(
-        g.tables.finesine[2048 + (angle) as usize],
-        g.r_main.centerxfrac,
-    );
-    g.r_plane.baseyscale = -FixedDiv(g.tables.finesine[angle as usize], g.r_main.centerxfrac);
+    let angle: Angle = g.r_main.viewangle.wrapping_sub(ANG90);
+    g.r_plane.basexscale = FixedDiv(angle.cos(&g.tables), g.r_main.centerxfrac);
+    g.r_plane.baseyscale = -FixedDiv(angle.sin(&g.tables), g.r_main.centerxfrac);
 }
 pub fn R_FindPlane(
     g: &mut GameState,
