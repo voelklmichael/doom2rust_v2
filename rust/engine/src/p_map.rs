@@ -74,7 +74,7 @@ pub fn P_TeleportMove(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> 
     while bx <= xh {
         by = yl;
         while by <= yh {
-            if !P_BlockThingsIterator(g, bx, by, Some(PIT_StompThing)) {
+            if !P_BlockThingsIterator(g, bx, by, PIT_StompThing) {
                 return false;
             }
             by += 1;
@@ -254,7 +254,7 @@ pub fn P_CheckPosition(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) ->
     while bx <= xh {
         by = yl;
         while by <= yh {
-            if !P_BlockThingsIterator(g, bx, by, Some(PIT_CheckThing)) {
+            if !P_BlockThingsIterator(g, bx, by, PIT_CheckThing) {
                 return false;
             }
             by += 1;
@@ -868,7 +868,7 @@ pub fn P_RadiusAttack(g: &mut GameState, spot: MobjRef, source: MobjRef, damage:
     while y <= yh {
         x = xl;
         while x <= xh {
-            P_BlockThingsIterator(g, x, y, Some(PIT_RadiusAttack));
+            P_BlockThingsIterator(g, x, y, PIT_RadiusAttack);
             x += 1;
         }
         y += 1;
@@ -917,7 +917,7 @@ pub fn P_ChangeSector(g: &mut GameState, sector: SectorRef, crunch: bool) -> boo
     while x <= sector.get(&g.p_setup).blockbox[BOXRIGHT] {
         y = sector.get(&g.p_setup).blockbox[BOXBOTTOM];
         while y <= sector.get(&g.p_setup).blockbox[BOXTOP] {
-            P_BlockThingsIterator(g, x, y, Some(PIT_ChangeSector));
+            P_BlockThingsIterator(g, x, y, PIT_ChangeSector);
             y += 1;
         }
         x += 1;

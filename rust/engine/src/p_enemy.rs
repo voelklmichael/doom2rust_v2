@@ -27,7 +27,7 @@ use crate::p_sight::P_CheckSight;
 use crate::p_switch::P_UseSpecialLine;
 use crate::r_main::R_PointToAngle2;
 use crate::s_sound::{S_StartSound, SoundOrigin};
-pub fn P_RecursiveSound(g: &mut GameState, sec: SectorRef, soundblocks: i32) {
+pub fn P_RecursiveSound(g: &mut GameState, target: MobjRef, sec: SectorRef, soundblocks: i32) {
     let mut check: LineRef;
     let mut other: SectorRef;
     if sec.get(&g.p_setup).validcount == g.r_main.validcount
@@ -37,7 +37,7 @@ pub fn P_RecursiveSound(g: &mut GameState, sec: SectorRef, soundblocks: i32) {
     }
     sec.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
     sec.get_mut(&mut g.p_setup).soundtraversed = soundblocks + 1;
-    sec.get_mut(&mut g.p_setup).soundtarget = g.p_enemy.soundtarget;
+    sec.get_mut(&mut g.p_setup).soundtarget = target;
     for i in 0..sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         if check.get(&g.p_setup).flags as i32 & ML_TWOSIDED != 0 {
@@ -51,20 +51,20 @@ pub fn P_RecursiveSound(g: &mut GameState, sec: SectorRef, soundblocks: i32) {
                 }
                 if check.get(&g.p_setup).flags as i32 & ML_SOUNDBLOCK != 0 {
                     if soundblocks == 0 {
-                        P_RecursiveSound(g, other, 1);
+                        P_RecursiveSound(g, target, other, 1);
                     }
                 } else {
-                    P_RecursiveSound(g, other, soundblocks);
+                    P_RecursiveSound(g, target, other, soundblocks);
                 }
             }
         }
     }
 }
 pub fn P_NoiseAlert(g: &mut GameState, target: MobjRef, emmiter: MobjRef) {
-    g.p_enemy.soundtarget = target;
     g.r_main.validcount += 1;
     P_RecursiveSound(
         g,
+        target,
         g.p_tick.mobj(emmiter).subsector.get(&g.p_setup).sector,
         0,
     );
@@ -787,36 +787,36 @@ pub fn A_SkelFist(g: &mut GameState, actor: MobjRef) {
         P_DamageMobj(g, g.p_tick.mobj(actor).target, actor, actor, damage);
     }
 }
-pub fn PIT_VileCheck(g: &mut GameState, thing: MobjRef) -> bool {
+/// Whether an Arch-vile about to step to `(x, y)` can raise the corpse `thing` there.
+fn vile_can_raise(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
     if g.p_tick.mobj(thing).flags & MF_CORPSE == 0 {
-        return true;
+        return false;
     }
     if g.p_tick.mobj(thing).tics != -1 {
-        return true;
+        return false;
     }
     if g.p_tick.mobj(thing).info.get(&g.info).raisestate == S_NULL {
-        return true;
+        return false;
     }
     let maxdist: i32 = (g.p_tick.mobj(thing).info.get(&g.info).radius
         + g.info.mobjinfo[MT_VILE as i32 as usize].radius)
         .0;
-    if (g.p_tick.mobj(thing).x - g.p_enemy.viletryx).wrapping_abs() > Fixed(maxdist)
-        || (g.p_tick.mobj(thing).y - g.p_enemy.viletryy).wrapping_abs() > Fixed(maxdist)
+    if (g.p_tick.mobj(thing).x - x).wrapping_abs() > Fixed(maxdist)
+        || (g.p_tick.mobj(thing).y - y).wrapping_abs() > Fixed(maxdist)
     {
-        return true;
+        return false;
     }
-    g.p_enemy.corpsehit = thing;
-    g.p_tick.mobj_mut(g.p_enemy.corpsehit).momy = Fixed(0);
-    g.p_tick.mobj_mut(g.p_enemy.corpsehit).momx = g.p_tick.mobj(g.p_enemy.corpsehit).momy;
-    g.p_tick.mobj_mut(g.p_enemy.corpsehit).height <<= 2;
+    g.p_tick.mobj_mut(thing).momy = Fixed(0);
+    g.p_tick.mobj_mut(thing).momx = g.p_tick.mobj(thing).momy;
+    g.p_tick.mobj_mut(thing).height <<= 2;
     let check: bool = {
-        let __a0 = g.p_enemy.corpsehit;
-        let __a1 = g.p_tick.mobj(g.p_enemy.corpsehit).x;
-        let __a2 = g.p_tick.mobj(g.p_enemy.corpsehit).y;
+        let __a0 = thing;
+        let __a1 = g.p_tick.mobj(thing).x;
+        let __a2 = g.p_tick.mobj(thing).y;
         P_CheckPosition(g, __a0, __a1, __a2)
     };
-    g.p_tick.mobj_mut(g.p_enemy.corpsehit).height >>= 2;
-    !check
+    g.p_tick.mobj_mut(thing).height >>= 2;
+    check
 }
 pub fn A_VileChase(g: &mut GameState, actor: MobjRef) {
     let xl: i32;
@@ -828,40 +828,47 @@ pub fn A_VileChase(g: &mut GameState, actor: MobjRef) {
     let info: InfoRef;
     let temp: MobjRef;
     if g.p_tick.mobj(actor).movedir != DI_NODIR as i32 {
-        g.p_enemy.viletryx = g.p_tick.mobj(actor).x
+        let try_x = g.p_tick.mobj(actor).x
             + (g.p_tick.mobj(actor).info.get(&g.info).speed)
                 * XSPEED[g.p_tick.mobj(actor).movedir as usize];
-        g.p_enemy.viletryy = g.p_tick.mobj(actor).y
+        let try_y = g.p_tick.mobj(actor).y
             + (g.p_tick.mobj(actor).info.get(&g.info).speed)
                 * YSPEED[g.p_tick.mobj(actor).movedir as usize];
-        xl = (g.p_enemy.viletryx - g.p_setup.bmaporgx - 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
-        xh = (g.p_enemy.viletryx - g.p_setup.bmaporgx + 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
-        yl = (g.p_enemy.viletryy - g.p_setup.bmaporgy - 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
-        yh = (g.p_enemy.viletryy - g.p_setup.bmaporgy + 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
-        g.p_enemy.vileobj = actor;
+        xl = (try_x - g.p_setup.bmaporgx - 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
+        xh = (try_x - g.p_setup.bmaporgx + 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
+        yl = (try_y - g.p_setup.bmaporgy - 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
+        yh = (try_y - g.p_setup.bmaporgy + 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
         bx = xl;
         while bx <= xh {
             by = yl;
             while by <= yh {
-                if !P_BlockThingsIterator(g, bx, by, Some(PIT_VileCheck)) {
+                let mut corpse = None;
+                P_BlockThingsIterator(g, bx, by, |g, thing| {
+                    let found = vile_can_raise(g, thing, try_x, try_y);
+                    if found {
+                        corpse = Some(thing);
+                    }
+                    !found
+                });
+                if let Some(corpse) = corpse {
                     temp = g.p_tick.mobj(actor).target;
-                    g.p_tick.mobj_mut(actor).target = g.p_enemy.corpsehit;
+                    g.p_tick.mobj_mut(actor).target = corpse;
                     A_FaceTarget(g, actor);
                     g.p_tick.mobj_mut(actor).target = temp;
                     P_SetMobjState(g, actor, S_VILE_HEAL1);
                     {
-                        let __a0 = SoundOrigin::mobj(g.p_enemy.corpsehit);
+                        let __a0 = SoundOrigin::mobj(corpse);
                         S_StartSound(g, __a0, sfx_slop);
                     };
-                    info = g.p_tick.mobj(g.p_enemy.corpsehit).info;
+                    info = g.p_tick.mobj(corpse).info;
                     {
-                        let __a0 = g.p_enemy.corpsehit;
+                        let __a0 = corpse;
                         P_SetMobjState(g, __a0, info.get(&g.info).raisestate);
                     };
-                    g.p_tick.mobj_mut(g.p_enemy.corpsehit).height <<= 2;
-                    g.p_tick.mobj_mut(g.p_enemy.corpsehit).flags = info.get(&g.info).flags;
-                    g.p_tick.mobj_mut(g.p_enemy.corpsehit).health = info.get(&g.info).spawnhealth;
-                    g.p_tick.mobj_mut(g.p_enemy.corpsehit).target = MobjRef::NONE;
+                    g.p_tick.mobj_mut(corpse).height <<= 2;
+                    g.p_tick.mobj_mut(corpse).flags = info.get(&g.info).flags;
+                    g.p_tick.mobj_mut(corpse).health = info.get(&g.info).spawnhealth;
+                    g.p_tick.mobj_mut(corpse).target = MobjRef::NONE;
                     return;
                 }
                 by += 1;
@@ -1398,13 +1405,7 @@ pub fn A_PlayerScream(g: &mut GameState, mo: MobjRef) {
 }
 
 pub struct PEnemyState {
-    pub soundtarget: MobjRef,
-
-    pub corpsehit: MobjRef,
-    pub vileobj: MobjRef,
     pub easy: i32,
-    pub viletryx: Fixed,
-    pub viletryy: Fixed,
     pub braintargets: [MobjRef; 32],
     pub numbraintargets: i32,
     pub braintargeton: i32,
@@ -1412,13 +1413,7 @@ pub struct PEnemyState {
 impl PEnemyState {
     pub const fn new() -> Self {
         Self {
-            soundtarget: MobjRef::NONE,
-
-            corpsehit: MobjRef::NONE,
-            vileobj: MobjRef::NONE,
             easy: 0,
-            viletryx: Fixed(0),
-            viletryy: Fixed(0),
             braintargets: [MobjRef::NONE; 32],
             numbraintargets: 0,
             braintargeton: 0,
