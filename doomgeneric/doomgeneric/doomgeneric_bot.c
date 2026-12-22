@@ -678,6 +678,7 @@ static int pick_goal(int stage)
             if (need && dist[c] - 1000000 < bd) { bd = dist[c] - 1000000; best = i; bc = c; }
             if (need) continue;
         }
+        if (nocheat() && gameepisode == 1 && gamemap == 8 && items[i].spr == SPR_PINS) { if (c >= 0 && dist[c] < (1 << 30) && best < 0) { bd = 900000; best = i; bc = c; } continue; }      // invisibility: right before the end room
         if (c >= 0 && dist[c] < bd) { bd = dist[c]; best = i; bc = c; }
     }
     pick_cost = bd < 0 ? bd + 1000000 : bd; if (bd < 0) pick_cost = pick_cost / 10;
@@ -766,7 +767,8 @@ static int plan_rush_next(void);
 static long fight_until; static mobj_t *fight_target;
 static mobj_t *aim_mo; static int aim_hold;
 static int timed_run;      // full speed, no shooting stops
-static long leave_until;
+static int in_end_room(void) { return nocheat() && players[consoleplayer].mo->subsector->sector->special == 11; }
+static long leave_until; static mobj_t *last_target;
 static long retreat_until; static mobj_t *retreat_from;
 static void aim_update(long tic)
 {
@@ -777,8 +779,14 @@ static void aim_update(long tic)
     for (int i = 0; i < nmons; i++) {
         mobj_t *m = mons[i].mo; if (!mon_target(m) || tic < mons[i].aim_skip) continue;
         double d = hypot((m->x - mo->x) / 65536.0, (m->y - mo->y) / 65536.0);
+        if (in_end_room()) {      // every tic costs health there: least turning first
+            double da = fabs(BAM2DEG(ang_to((m->x - mo->x) / 65536.0, (m->y - mo->y) / 65536.0) - mo->angle));
+            d = d * tp(21, "P_ENDDIST", 0.5) + da * tp(22, "P_ENDTURN", 3) - (m == last_target ? 60 : 0);
+        }
         if (d < bd && P_CheckSight(mo, m)) { bd = d; aim_mo = m; }
     }
+    last_target = aim_mo;
+    if (in_end_room() && aim_mo) { aim_hold = 1; return; }
     if (nocheat() && !timed_run) {      // barrels: blow them up from a safe distance, first those with a monster beside them
         static long scan = -100; if (tic - scan > 35) { scan = tic; find_barrels(); }
         double bb = 1e9; mobj_t *bm = NULL; mobj_t *mine = NULL;
@@ -811,11 +819,17 @@ static void choose_weapon(long tic, double d)
     static long last; static char kd; player_t *p = &players[consoleplayer];
     if (kd && tic >= last + 3) { emit(tic, 0, kd); kd = 0; }
     if (!nocheat() || tic - last < 20 || p->pendingweapon != wp_nochange) return;
+    if (tele_open && !aim_mo && goal_kind == G_EXIT_WALK && gamemap == 8 && !in_end_room() && p->weaponowned[wp_missile]) { if (p->readyweapon != wp_missile) { last = tic; kd = '5'; emit(tic, 1, '5'); } return; }      // enter the end room with the launcher ready
     int w = wp_fist; char k = '1';
     if (p->weaponowned[wp_chainsaw]) w = wp_chainsaw;
     if (p->ammo[am_clip] > 0) { w = wp_pistol; k = '2'; }
     if (p->weaponowned[wp_chaingun] && p->ammo[am_clip] > 0) { w = wp_chaingun; k = '4'; }
     if (p->weaponowned[wp_shotgun] && p->ammo[am_shell] > 0 && (d < tp(16, "P_SGDIST", 500) || w == wp_fist)) { w = wp_shotgun; k = '3'; }
+    if (p->weaponowned[wp_missile] && p->ammo[am_misl] > 0) {
+        double rd = in_end_room() ? tp(19, "P_ENDROCKET", 150) : aim_mo && aim_mo->info->spawnhealth >= 400 ? tp(24, "P_BIGROCKET", 200) : tp(20, "P_ROCKET", 99999);      // rockets hurt us too within 128 units
+        if (d > rd && d < 1000 && !(in_end_room() && (int)p->readyweapon == wp_missile && d < rd - 30)) { w = wp_missile; k = '5'; }
+        else if (in_end_room()) { w = p->weaponowned[wp_chaingun] ? wp_chaingun : w; k = w == wp_chaingun ? '4' : k; }
+    }
     if ((int)p->readyweapon != w) { last = tic; kd = k; emit(tic, 1, k); }
 }
 static void turn_to(long tic, double want_deg, int run)
@@ -843,7 +857,7 @@ static void drive(long tic, double tx, double ty, double vmax)
         choose_weapon(tic, ad);
         if (aim_mo && v == 0 && ad > 1) {     // fight: strafe left and right across the line of fire, keep some distance
             static int side = 1; static long flip; double ux = (aim_mo->x - mo->x) / 65536.0 / ad, uy = (aim_mo->y - mo->y) / 65536.0 / ad;
-            if (tic - flip > (long)tp(17, "P_DODGE", 18)) { side = -side; flip = tic; }
+            if (tic - flip > (long)(in_end_room() ? tp(23, "P_ENDDODGE", 18) : tp(17, "P_DODGE", 18))) { side = -side; flip = tic; }
             double back = ad < tp(18, "P_KEEP", 160) ? -8 : 0, sx = -uy * side * 10 + ux * back, sy = ux * side * 10 + uy * back;
             if (los_clear(px, py, px + sx * 3, py + sy * 3) && floor_clear(px, py, px + sx * 3, py + sy * 3)) { wx = sx; wy = sy; }
             else { side = -side; flip = tic; }
@@ -1819,7 +1833,8 @@ void Bot_Summary(void)
     for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra) fprintf(stderr, "  missed item type=%d at %d,%d\n", items[i].type, items[i].x, items[i].y);
     if (nocheat()) {
         if (phase != 5) { note_end(); save_state(); }
-        fprintf(stderr, "nc: result=%s exit=%ld next=%ld health=%d armor=%d bullets=%d shells=%d cells=%d rockets=%d weapons=%x kills=%d/%d items=%d/%d secrets=%d map=%d%d\n", phase == 5 ? "exit" : phase == 6 ? "dead" : "timeout",
+        int mhp = 0; for (int i = 0; i < nmons; i++) if (mon_alive(mons[i].mo)) mhp += mons[i].mo->health;
+        fprintf(stderr, "nc: endroom=%d mhp=%d result=%s exit=%ld next=%ld health=%d armor=%d bullets=%d shells=%d cells=%d rockets=%d weapons=%x kills=%d/%d items=%d/%d secrets=%d map=%d%d\n", phase == 4 && in_end_room(), mhp, phase == 5 ? "exit" : phase == 6 ? "dead" : "timeout",
                 done_tic, next_level_tic, end_health, end_armor, end_ammo[am_clip], end_ammo[am_shell], end_ammo[am_cell], end_ammo[am_misl], end_weapons, end_kills, end_tkills, end_items, end_titems, end_secrets, gameepisode, gamemap);
         for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra) fprintf(stderr, "left item type=%d spr=%d at %d,%d\n", items[i].type, items[i].spr, items[i].x, items[i].y);
     }

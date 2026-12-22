@@ -23,6 +23,7 @@ def log(*a):
     s = ' '.join(map(str, a)); print(s, flush=True); open(out + '/log.txt', 'a').write(s + '\n')
 def run(m, prefix, start, i, lim=None):
     rnd = random.Random(f'{ep}{m}-{start}-{i}-{SEED}'); par = {k: rnd.choice(v) for k, v in sp.items() if i and rnd.random() < .5}
+    if ep == 1 and m == 8: par.update({k: rnd.choice(v) for k, v in {'P_ENDROCKET': [0, 0, 40, 70, 100], 'P_ENDDIST': [0, .3, .6, 1], 'P_ENDTURN': [1, 2, 3, 5], 'P_ENDDODGE': [8, 18, 40, 9999], 'P_ROCKET': [99999, 99999, 400]}.items()})
     par.update({k: v for k, v in opt.items() if k.startswith('P_')})
     f = f'{out}/t_{m}_{start}_{i}'
     e = dict(os.environ, DG_BOT_NOCHEAT='1', DG_BOT_FAST='1', DG_BOT_KILL='1', DG_NORENDER='1', DG_TICS=str(start + (lim or LIM)), DG_BOT_MAP=f'{ep}{m}', DG_BOTOUT=f + '.txt', DG_BOTLOG=f + '.log', **{k: str(v) for k, v in par.items()})
@@ -38,7 +39,7 @@ def run(m, prefix, start, i, lim=None):
     except subprocess.TimeoutExpired: o = ''
     open(f + '.out', 'w').write(o)
     x = re.search(r'nc: (.*)', o); r = dict(t.split('=') for t in x.group(1).split()) if x else {'result': 'crash'}
-    r['i'] = i; r['par'] = par; r['file'] = f; y = re.search(r'items (\d+)/(\d+) kills', o); r['touched'] = int(y.group(1)) - int(y.group(2)) if y else 0; r['left'] = re.findall(r'left item type=\d+ spr=(\d+)', o)
+    r['start'] = start; r['i'] = i; r['par'] = par; r['file'] = f; y = re.search(r'items (\d+)/(\d+) kills', o); r['touched'] = int(y.group(1)) - int(y.group(2)) if y else 0; r['left'] = re.findall(r'left item type=\d+ spr=(\d+)', o)
     return r
 def frac(s): a, b = map(int, s.split('/')); return a, b
 def full(r):
@@ -57,29 +58,39 @@ def progress(r):        # bigger is better: state at the end of a stretch
 def clean(rs, keep=()):
     for r in rs:
         if r['file'] in keep: continue
-        for x in ('txt', 'log', 'out', 'state'):
+        for x in ('txt', 'log', 'out', 'state', 'end'):
             if os.path.exists(f'{r["file"]}.{x}'): os.remove(f'{r["file"]}.{x}')
 def play(m, prefix, start):
     first = [(prefix, start)]
     if opt.get('RESUME'):      # RESUME=<checkpoint file t_<map>_*.txt>,<tic>: go on inside the first level
         f, t = opt.pop('RESUME').rsplit(',', 1); first = [(os.path.abspath(f), int(t))]
-    hist = [first]; best = -1e9; stale = 0; tries = 0; backs = 0; last = []
+    hist = [first]; best = -1e9; stale = 0; tries = 0; backs = 0; again = 0; at = -1; last = []
     while len(hist) < 90:
         states = hist[-1]; tries += 1; n = max(2, N // len(states))
+        end = states[0][0] and os.path.exists(states[0][0][:-4] + '.end'); seg = 100 if end else SEG
         jobs = [(p, s, tries * 1000 + k * 100 + i) for k, (p, s) in enumerate(states) for i in range(n)]
-        with ThreadPoolExecutor(W) as ex: res = list(ex.map(lambda j: run(m, j[0], j[1], j[2], SEG), jobs))
+        with ThreadPoolExecutor(W) as ex: res = list(ex.map(lambda j: run(m, j[0], j[1], j[2], seg), jobs))
+        for r in res: r['now'] = r['start'] + seg
         fin = [r for r in res if full(r)]; alive = sorted((r for r in res if r.get('result') == 'timeout'), key=progress, reverse=True)
         dead = sum(r.get('result') == 'dead' for r in res); b = alive[0] if alive else fin[0] if fin else res[0]
-        log(f'   E{ep}M{m} +{len(hist) * SEG}: {len(alive)} alive, {dead} dead, {len(fin)} finished; best', *(f'{k}={b.get(k)}' for k in ('result', 'health', 'armor', 'bullets', 'shells', 'kills', 'items', 'touched')))
+        log(f'   E{ep}M{m} {states[0][1] - start + seg}: {len(alive)} alive, {dead} dead, {len(fin)} finished; best', *(f'{k}={b.get(k)}' for k in ('result', 'health', 'armor', 'bullets', 'shells', 'kills', 'items', 'touched')))
         if fin: return sorted(fin, key=lambda r: score(r, start)), res
+        ends = [r for r in res if r.get('result') == 'exit']
+        if len(ends) * 2 > len(res) and not end:          # left the level incomplete: the state before is fine, try again from there
+            t = max(ends, key=lambda r: frac(r['kills'])[0]); log('   incomplete exits, most kills', t['kills'], t['par']); again = again + 1 if len(hist) == at else 1; at = len(hist); clean(res)
+            if again <= 15: continue
         if len(alive) * 4 < len(res):        # nearly all dead: go back, further each time
             backs += 1
             if backs > 12: return [b], res
             back = min(1 + backs // 2, 5); hist = hist[:max(1, len(hist) - back)]; log(f'   back {back} stretches'); clean(res); continue
+        ins = sorted((r for r in alive if r.get('endroom') == '1'), key=lambda r: int(r['health']) + int(r['armor']) * .5 - int(r['mhp']) * .35, reverse=True)
+        if ins and any(r.get('endroom') == '1' for r in alive[:BEAM + 3]) or (ins and end): alive = ins; b = ins[0]; log('   end room: health', b['health'], 'armour', b['armor'], 'monster health', b['mhp'], 'kills', b['kills'], b['par'])
         g = frac(b['kills'])[0] + frac(b['items'])[0] + b['touched'] * .2
         stale = 0 if g > best else stale + 1; best = max(best, g)
         if stale >= 8: log('   no progress'); return [b], res
-        new = alive[:BEAM]; clean(res, {r['file'] for r in new}); hist.append([(r['file'] + '.txt', states[0][1] + SEG) for r in new])
+        new = alive[:BEAM]; clean(res, {r['file'] for r in new}); hist.append([(r['file'] + '.txt', r['now']) for r in new])
+        for r in new:
+            if r.get('endroom') == '1': open(r['file'] + '.end', 'w').close()
         if len(hist) > 8:
             for f, _ in hist[-8]: 
                 if f and '/t_' in f: clean([{'file': f[:-4]}])
