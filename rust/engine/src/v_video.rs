@@ -6,7 +6,7 @@ use crate::m_misc::M_FileExists;
 use crate::prelude::*;
 use crate::r_data::{rd_i16, rd_i32};
 use crate::types::*;
-use crate::w_wad::{PatchH, W_GetNumForName, W_LumpData};
+use crate::w_wad::{PatchH, WWadState, W_GetNumForName, W_LumpData};
 
 /// The buffer the V_Draw* functions write to.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -15,6 +15,16 @@ pub enum Screen {
     Background,
     /// The status bar background.
     StBacking,
+}
+/// What 2D drawing works on.
+pub trait Canvas {
+    /// The frame, the other screen buffers with the current target, and the lumps.
+    fn parts(&mut self) -> (&mut [u8], &mut VVideoState, &WWadState);
+}
+impl Canvas for GameState {
+    fn parts(&mut self) -> (&mut [u8], &mut VVideoState, &WWadState) {
+        (&mut self.i_video.video, &mut self.v_video, &self.w_wad)
+    }
 }
 fn dest_at<'a>(
     video: &'a mut [u8],
@@ -32,8 +42,8 @@ fn byte_at(d: &[u8], i: usize) -> u8 {
     d.get(i).copied().unwrap_or(0)
 }
 /// Copies a `width` x `height` rectangle from the screen-sized buffer at address `source` to the current destination buffer.
-pub fn V_CopyRect(
-    g: &mut GameState,
+pub fn V_CopyRect<G: Canvas>(
+    cv: &mut G,
     srcx: i32,
     srcy: i32,
     source: Screen,
@@ -41,6 +51,7 @@ pub fn V_CopyRect(
     destx: i32,
     desty: i32,
 ) {
+    let (video, screens, _) = cv.parts();
     let (width, height) = size;
     if srcx < 0
         || srcx + width > SCREENWIDTH
@@ -51,14 +62,14 @@ pub fn V_CopyRect(
         || desty < 0
         || desty + height > SCREENHEIGHT
     {
-        I_Error(g, "Bad V_CopyRect");
+        panic!("Bad V_CopyRect");
     }
     let mut rows: Vec<Vec<u8>> = Vec::with_capacity(height as usize);
     {
         let src = dest_at(
-            &mut g.i_video.video,
-            &mut g.v_video.background,
-            &mut g.v_video.status_bar_backing,
+            &mut *video,
+            &mut screens.background,
+            &mut screens.status_bar_backing,
             source,
         );
         for r in 0..height {
@@ -70,11 +81,11 @@ pub fn V_CopyRect(
             );
         }
     }
-    let dp = g.v_video.dest_screen;
+    let dp = screens.dest_screen;
     if let Some(dest) = dest_at(
-        &mut g.i_video.video,
-        &mut g.v_video.background,
-        &mut g.v_video.status_bar_backing,
+        &mut *video,
+        &mut screens.background,
+        &mut screens.status_bar_backing,
         dp,
     ) {
         for (r, row) in rows.iter().enumerate() {
@@ -96,26 +107,30 @@ fn patch_header(d: &[u8]) -> (i32, i32, i32, i32) {
         rd_i16(d, 6) as i32,
     )
 }
-fn draw_patch(g: &mut GameState, mut x: i32, mut y: i32, patch: PatchH, flipped: bool) {
+fn draw_patch<G: Canvas>(cv: &mut G, mut x: i32, mut y: i32, patch: PatchH, flipped: bool) {
+    let (video, screens, wad) = cv.parts();
     if patch == PatchH::NONE {
         return;
     }
     let lump = patch.0 as usize;
-    let (w, h, lo, to) = patch_header(&g.w_wad.lumps[lump].data);
+    let (w, h, lo, to) = patch_header(&wad.lumps[lump].data);
     y -= to;
     x -= lo;
     if x < 0 || x + w > SCREENWIDTH || y < 0 || y + h > SCREENHEIGHT {
         if flipped {
-            I_Error(g, "Bad V_DrawPatchFlipped");
+            panic!("Bad V_DrawPatchFlipped");
         }
-        I_Error(g, &::alloc::format!("Bad V_DrawPatch x={} y={} patch.width={} patch.height={} topoffset={} leftoffset={}", x, y, w, h, to, lo));
+        panic!(
+            "Bad V_DrawPatch x={} y={} patch.width={} patch.height={} topoffset={} leftoffset={}",
+            x, y, w, h, to, lo
+        );
     }
-    let data = &g.w_wad.lumps[lump].data;
-    let dp = g.v_video.dest_screen;
+    let data = &wad.lumps[lump].data;
+    let dp = screens.dest_screen;
     let dest = match dest_at(
-        &mut g.i_video.video,
-        &mut g.v_video.background,
-        &mut g.v_video.status_bar_backing,
+        &mut *video,
+        &mut screens.background,
+        &mut screens.status_bar_backing,
         dp,
     ) {
         Some(d) => d,
@@ -140,27 +155,28 @@ fn draw_patch(g: &mut GameState, mut x: i32, mut y: i32, patch: PatchH, flipped:
         }
     }
 }
-pub fn V_DrawPatch(g: &mut GameState, x: i32, y: i32, patch: PatchH) {
-    draw_patch(g, x, y, patch, false);
+pub fn V_DrawPatch<G: Canvas>(cv: &mut G, x: i32, y: i32, patch: PatchH) {
+    draw_patch(cv, x, y, patch, false);
 }
-pub fn V_DrawPatchFlipped(g: &mut GameState, x: i32, y: i32, patch: PatchH) {
-    draw_patch(g, x, y, patch, true);
+pub fn V_DrawPatchFlipped<G: Canvas>(cv: &mut G, x: i32, y: i32, patch: PatchH) {
+    draw_patch(cv, x, y, patch, true);
 }
-pub fn V_DrawPatchDirect(g: &mut GameState, x: i32, y: i32, patch: PatchH) {
-    V_DrawPatch(g, x, y, patch);
+pub fn V_DrawPatchDirect<G: Canvas>(cv: &mut G, x: i32, y: i32, patch: PatchH) {
+    V_DrawPatch(cv, x, y, patch);
 }
 /// Copies a `width` x `height` block (tightly packed, at address `src`) to the current destination buffer.
-pub fn V_DrawBlock(g: &mut GameState, x: i32, y: i32, width: i32, height: i32, src: &[u8]) {
+pub fn V_DrawBlock<G: Canvas>(cv: &mut G, x: i32, y: i32, width: i32, height: i32, src: &[u8]) {
+    let (video, screens, _) = cv.parts();
     if x < 0 || x + width > SCREENWIDTH || y < 0 || y + height > SCREENHEIGHT {
-        I_Error(g, "Bad V_DrawBlock");
+        panic!("Bad V_DrawBlock");
     }
     let n = (width * height).max(0) as usize;
     let block: Vec<u8> = (0..n).map(|i| byte_at(src, i)).collect();
-    let dp = g.v_video.dest_screen;
+    let dp = screens.dest_screen;
     if let Some(dest) = dest_at(
-        &mut g.i_video.video,
-        &mut g.v_video.background,
-        &mut g.v_video.status_bar_backing,
+        &mut *video,
+        &mut screens.background,
+        &mut screens.status_bar_backing,
         dp,
     ) {
         for r in 0..height {
@@ -172,50 +188,47 @@ pub fn V_DrawBlock(g: &mut GameState, x: i32, y: i32, width: i32, height: i32, s
         }
     }
 }
-pub fn V_DrawFilledBox(g: &mut GameState, x: i32, y: i32, w: i32, h: i32, c: i32) {
+pub fn V_DrawFilledBox<G: Canvas>(cv: &mut G, x: i32, y: i32, w: i32, h: i32, c: i32) {
+    let (video, _, _) = cv.parts();
     for y1 in 0..h {
         for x1 in 0..w {
-            if let Some(px) = g
-                .i_video
-                .video
-                .get_mut(((y + y1) * SCREENWIDTH + x + x1) as usize)
-            {
+            if let Some(px) = video.get_mut(((y + y1) * SCREENWIDTH + x + x1) as usize) {
                 *px = c as u8;
             }
         }
     }
 }
-pub fn V_DrawHorizLine(g: &mut GameState, x: i32, y: i32, w: i32, c: i32) {
+pub fn V_DrawHorizLine<G: Canvas>(cv: &mut G, x: i32, y: i32, w: i32, c: i32) {
+    let (video, _, _) = cv.parts();
     for x1 in 0..w {
-        if let Some(px) = g.i_video.video.get_mut((SCREENWIDTH * y + x + x1) as usize) {
+        if let Some(px) = video.get_mut((SCREENWIDTH * y + x + x1) as usize) {
             *px = c as u8;
         }
     }
 }
-pub fn V_DrawVertLine(g: &mut GameState, x: i32, y: i32, h: i32, c: i32) {
+pub fn V_DrawVertLine<G: Canvas>(cv: &mut G, x: i32, y: i32, h: i32, c: i32) {
+    let (video, _, _) = cv.parts();
     for y1 in 0..h {
-        if let Some(px) = g
-            .i_video
-            .video
-            .get_mut((SCREENWIDTH * (y + y1) + x) as usize)
-        {
+        if let Some(px) = video.get_mut((SCREENWIDTH * (y + y1) + x) as usize) {
             *px = c as u8;
         }
     }
 }
-pub fn V_DrawBox(g: &mut GameState, x: i32, y: i32, w: i32, h: i32, c: i32) {
-    V_DrawHorizLine(g, x, y, w, c);
-    V_DrawHorizLine(g, x, y + h - 1, w, c);
-    V_DrawVertLine(g, x, y, h, c);
-    V_DrawVertLine(g, x + w - 1, y, h, c);
+pub fn V_DrawBox<G: Canvas>(cv: &mut G, x: i32, y: i32, w: i32, h: i32, c: i32) {
+    V_DrawHorizLine(cv, x, y, w, c);
+    V_DrawHorizLine(cv, x, y + h - 1, w, c);
+    V_DrawVertLine(cv, x, y, h, c);
+    V_DrawVertLine(cv, x + w - 1, y, h, c);
 }
 pub fn V_Init() {}
 /// Selects the buffer the V_Draw* functions write to.
-pub fn V_UseScreen(g: &mut GameState, screen: Screen) {
-    g.v_video.dest_screen = screen;
+pub fn V_UseScreen<G: Canvas>(cv: &mut G, screen: Screen) {
+    let (_, screens, _) = cv.parts();
+    screens.dest_screen = screen;
 }
-pub fn V_RestoreBuffer(g: &mut GameState) {
-    g.v_video.dest_screen = Screen::Video;
+pub fn V_RestoreBuffer<G: Canvas>(cv: &mut G) {
+    let (_, screens, _) = cv.parts();
+    screens.dest_screen = Screen::Video;
 }
 fn WritePCXfile(
     g: &mut GameState,
