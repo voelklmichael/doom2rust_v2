@@ -606,7 +606,7 @@ pub fn G_PlayerFinishLevel(g: &mut GameState, player: usize) {
 pub fn G_PlayerReborn(g: &mut GameState, player: usize) {
     let old = g.g_game.players[player];
     let mut maxammo = [0; 4];
-    maxammo.copy_from_slice(&g.p_inter.maxammo[..NUMAMMO as usize]);
+    maxammo.copy_from_slice(&g.p_inter.maxammo[..AMMO_COUNT]);
     let p = &mut g.g_game.players[player];
     *p = player_s::zeroed();
     p.frags = old.frags;

@@ -416,13 +416,13 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
         }
         86 => {
             if !player.get(&g.g_game).backpack {
-                for i in 0..NUMAMMO as i32 {
-                    player.get_mut(&mut g.g_game).maxammo[i as usize] *= 2;
+                for i in 0..AMMO_COUNT {
+                    player.get_mut(&mut g.g_game).maxammo[i] *= 2;
                 }
                 player.get_mut(&mut g.g_game).backpack = true;
             }
-            for i in 0..NUMAMMO as i32 {
-                P_GiveAmmo(g, player, ammotype_t::from_i32(i), 1);
+            for ammo in [am_clip, am_shell, am_cell, am_misl] {
+                P_GiveAmmo(g, player, ammo, 1);
             }
             player.get_mut(&mut g.g_game).message = Some("Picked up a backpack full of ammo!");
         }

@@ -10,9 +10,9 @@ use crate::r_main::R_PointToAngle2;
 use crate::s_sound::{S_StartSound, SoundOrigin};
 use crate::types::MobjRef;
 use crate::types::*;
-pub fn P_SetPsprite(g: &mut GameState, player: PlayerRef, position: i32, mut stnum: statenum_t) {
+pub fn P_SetPsprite(g: &mut GameState, player: PlayerRef, position: usize, mut stnum: statenum_t) {
     let mut state: state_t;
-    let psp: usize = position as usize;
+    let psp = position;
     loop {
         if stnum == S_NULL {
             player.get_mut(&mut g.g_game).psprites[psp].state = StateRef::NONE;
@@ -58,7 +58,7 @@ pub fn P_BringUpWeapon(g: &mut GameState, player: PlayerRef) {
     }
     let newstate: statenum_t = g.d_items.weaponinfo[player.get(&g.g_game).pendingweapon].upstate;
     player.get_mut(&mut g.g_game).pendingweapon = wp_nochange;
-    player.get_mut(&mut g.g_game).psprites[ps_weapon as usize].sy = 128 * FRACUNIT;
+    player.get_mut(&mut g.g_game).psprites[ps_weapon].sy = 128 * FRACUNIT;
     P_SetPsprite(g, player, ps_weapon, newstate);
 }
 pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> bool {
@@ -502,17 +502,13 @@ pub fn A_BFGsound(g: &mut GameState, player: PlayerRef, _psp: usize) {
 }
 pub fn P_SetupPsprites(g: &mut GameState, player: PlayerRef) {
     for i in 0..NUMPSPRITES {
-        player.get_mut(&mut g.g_game).psprites[i as usize].state = StateRef::NONE;
+        player.get_mut(&mut g.g_game).psprites[i].state = StateRef::NONE;
     }
     player.get_mut(&mut g.g_game).pendingweapon = player.get(&g.g_game).readyweapon;
     P_BringUpWeapon(g, player);
 }
 pub fn P_MovePsprites(g: &mut GameState, player: PlayerRef) {
-    let mut i: i32;
-    let mut psp: usize;
-    psp = 0;
-    i = 0;
-    while i < NUMPSPRITES {
+    for psp in 0..NUMPSPRITES {
         if !player.get(&g.g_game).psprites[psp].state.is_none()
             && player.get(&g.g_game).psprites[psp].tics != -1
         {
@@ -521,7 +517,7 @@ pub fn P_MovePsprites(g: &mut GameState, player: PlayerRef) {
                 P_SetPsprite(
                     g,
                     player,
-                    i,
+                    psp,
                     player.get(&g.g_game).psprites[psp]
                         .state
                         .get(&g.info)
@@ -529,13 +525,11 @@ pub fn P_MovePsprites(g: &mut GameState, player: PlayerRef) {
                 );
             }
         }
-        i += 1;
-        psp += 1;
     }
-    player.get_mut(&mut g.g_game).psprites[ps_flash as usize].sx =
-        player.get(&g.g_game).psprites[ps_weapon as usize].sx;
-    player.get_mut(&mut g.g_game).psprites[ps_flash as usize].sy =
-        player.get(&g.g_game).psprites[ps_weapon as usize].sy;
+    player.get_mut(&mut g.g_game).psprites[ps_flash].sx =
+        player.get(&g.g_game).psprites[ps_weapon].sx;
+    player.get_mut(&mut g.g_game).psprites[ps_flash].sy =
+        player.get(&g.g_game).psprites[ps_weapon].sy;
 }
 
 pub struct PPsprState {

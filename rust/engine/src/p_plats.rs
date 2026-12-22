@@ -198,35 +198,33 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
 }
 pub fn P_ActivateInStasis(g: &mut GameState, tag: i32) {
     for i in 0..MAXPLATS {
-        if !g.p_plats.activeplats[i as usize].is_none()
-            && g.p_tick.plat(g.p_plats.activeplats[i as usize]).tag == tag
-            && g.p_tick.plat(g.p_plats.activeplats[i as usize]).status == in_stasis
+        if !g.p_plats.activeplats[i].is_none()
+            && g.p_tick.plat(g.p_plats.activeplats[i]).tag == tag
+            && g.p_tick.plat(g.p_plats.activeplats[i]).status == in_stasis
         {
-            g.p_tick.plat_mut(g.p_plats.activeplats[i as usize]).status =
-                g.p_tick.plat(g.p_plats.activeplats[i as usize]).oldstatus;
-            P_SetStasis(g, g.p_plats.activeplats[i as usize], false);
+            g.p_tick.plat_mut(g.p_plats.activeplats[i]).status =
+                g.p_tick.plat(g.p_plats.activeplats[i]).oldstatus;
+            P_SetStasis(g, g.p_plats.activeplats[i], false);
         }
     }
 }
 pub fn EV_StopPlat(g: &mut GameState, line: LineRef) {
     for j in 0..MAXPLATS {
-        if !g.p_plats.activeplats[j as usize].is_none()
-            && g.p_tick.plat(g.p_plats.activeplats[j as usize]).status != in_stasis
-            && g.p_tick.plat(g.p_plats.activeplats[j as usize]).tag
-                == line.get(&g.p_setup).tag as i32
+        if !g.p_plats.activeplats[j].is_none()
+            && g.p_tick.plat(g.p_plats.activeplats[j]).status != in_stasis
+            && g.p_tick.plat(g.p_plats.activeplats[j]).tag == line.get(&g.p_setup).tag as i32
         {
-            g.p_tick
-                .plat_mut(g.p_plats.activeplats[j as usize])
-                .oldstatus = g.p_tick.plat(g.p_plats.activeplats[j as usize]).status;
-            g.p_tick.plat_mut(g.p_plats.activeplats[j as usize]).status = in_stasis;
-            P_SetStasis(g, g.p_plats.activeplats[j as usize], true);
+            g.p_tick.plat_mut(g.p_plats.activeplats[j]).oldstatus =
+                g.p_tick.plat(g.p_plats.activeplats[j]).status;
+            g.p_tick.plat_mut(g.p_plats.activeplats[j]).status = in_stasis;
+            P_SetStasis(g, g.p_plats.activeplats[j], true);
         }
     }
 }
 pub fn P_AddActivePlat(g: &mut GameState, plat: SpecialRef) {
     for i in 0..MAXPLATS {
-        if g.p_plats.activeplats[i as usize].is_none() {
-            g.p_plats.activeplats[i as usize] = plat;
+        if g.p_plats.activeplats[i].is_none() {
+            g.p_plats.activeplats[i] = plat;
             return;
         }
     }
@@ -234,12 +232,12 @@ pub fn P_AddActivePlat(g: &mut GameState, plat: SpecialRef) {
 }
 pub fn P_RemoveActivePlat(g: &mut GameState, plat: SpecialRef) {
     for i in 0..MAXPLATS {
-        if plat == g.p_plats.activeplats[i as usize] {
-            (g.p_tick.plat(g.p_plats.activeplats[i as usize]).sector)
+        if plat == g.p_plats.activeplats[i] {
+            (g.p_tick.plat(g.p_plats.activeplats[i]).sector)
                 .get_mut(&mut g.p_setup)
                 .specialdata = SpecialRef::NONE;
             P_RemoveSpecial(g, plat);
-            g.p_plats.activeplats[i as usize] = SpecialRef::NONE;
+            g.p_plats.activeplats[i] = SpecialRef::NONE;
             return;
         }
     }

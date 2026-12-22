@@ -456,8 +456,8 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
     p.get_mut(&mut g.g_game).viewheight = VIEWHEIGHT;
     P_SetupPsprites(g, p);
     if g.g_game.deathmatch != 0 {
-        for i in 0..NUMCARDS as i32 {
-            p.get_mut(&mut g.g_game).cards[i as usize] = true;
+        for i in 0..CARD_COUNT {
+            p.get_mut(&mut g.g_game).cards[i] = true;
         }
     }
     if mthing.type_0 as usize == g.g_game.consoleplayer + 1 {

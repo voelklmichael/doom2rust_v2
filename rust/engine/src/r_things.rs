@@ -510,7 +510,7 @@ pub fn R_DrawPlayerSprites(g: &mut GameState) {
     }
     g.r_things.mfloorclip = CLIP_SCREENH;
     g.r_things.mceilingclip = CLIP_NEGONE;
-    for i in 0..NUMPSPRITES as usize {
+    for i in 0..NUMPSPRITES {
         if !g.g_game.players[g.r_main.viewplayer].psprites[i]
             .state
             .is_none()
