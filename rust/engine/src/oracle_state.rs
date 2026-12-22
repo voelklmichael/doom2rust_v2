@@ -30,7 +30,7 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
         })
         .count();
     mix(&mut h, nmobj as u32);
-    for i in 0..MAXPLAYERS as usize {
+    for i in 0..MAXPLAYERS {
         if !g.g_game.playeringame[i] {
             continue;
         }
@@ -38,13 +38,13 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
         mix(&mut h, p.playerstate as u32);
         if g.p_tick.alive(p.mo) {
             let m = g.p_tick.mobj(p.mo);
-            mix(&mut h, m.x as u32);
-            mix(&mut h, m.y as u32);
-            mix(&mut h, m.z as u32);
+            mix(&mut h, m.x.0 as u32);
+            mix(&mut h, m.y.0 as u32);
+            mix(&mut h, m.z.0 as u32);
             mix(&mut h, m.angle.0);
-            mix(&mut h, m.momx as u32);
-            mix(&mut h, m.momy as u32);
-            mix(&mut h, m.momz as u32);
+            mix(&mut h, m.momx.0 as u32);
+            mix(&mut h, m.momy.0 as u32);
+            mix(&mut h, m.momz.0 as u32);
         }
         mix(&mut h, p.health as u32);
         mix(&mut h, p.armorpoints as u32);
@@ -56,16 +56,16 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
         mix(&mut h, p.secretcount as u32);
         mix(&mut h, p.damagecount as u32);
         mix(&mut h, p.bonuscount as u32);
-        for v in p.ammo.iter().take(NUMAMMO as usize) {
+        for v in p.ammo.iter().take(AMMO_COUNT) {
             mix(&mut h, *v as u32);
         }
-        for v in p.weaponowned.iter().take(NUMWEAPONS as usize) {
+        for v in p.weaponowned.iter().take(WEAPON_COUNT) {
             mix(&mut h, *v as u32);
         }
-        for v in p.powers.iter().take(NUMPOWERS as usize) {
+        for v in p.powers.iter().take(POWER_COUNT) {
             mix(&mut h, *v as u32);
         }
-        for v in p.cards.iter().take(NUMCARDS as usize) {
+        for v in p.cards.iter().take(CARD_COUNT) {
             mix(&mut h, *v as u32);
         }
     }
@@ -78,11 +78,5 @@ pub struct OracleStateState {
 impl OracleStateState {
     pub const fn new() -> Self {
         Self { h: 0 }
-    }
-}
-
-impl Default for OracleStateState {
-    fn default() -> Self {
-        Self::new()
     }
 }

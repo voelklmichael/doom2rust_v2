@@ -3,9 +3,9 @@ use crate::game::GameState;
 use crate::i_system::I_Error;
 use crate::prelude::*;
 use crate::types::{
-    byte, commercial, fixed_t, FRACBITS, FUZZOFF, FUZZTABLE, SBARHEIGHT, SCREENHEIGHT, SCREENWIDTH,
+    byte, commercial, Fixed, FRACBITS, FUZZOFF, FUZZTABLE, SBARHEIGHT, SCREENHEIGHT, SCREENWIDTH,
 };
-use crate::v_video::{Screen, V_DrawPatch, V_MarkRect, V_RestoreBuffer, V_UseScreen};
+use crate::v_video::{Screen, V_DrawPatch, V_RestoreBuffer, V_UseScreen};
 use crate::w_wad::Lump;
 use crate::w_wad::W_GetNumForName;
 use crate::w_wad::W_Patch;
@@ -61,10 +61,9 @@ fn draw_column(g: &mut GameState, xs: [i32; 2], n: usize, translated: bool) {
         dest[k] = g.r_draw.ylookup[yl] + g.r_draw.columnofs[xs[k] as usize] as usize;
     }
     let fracstep = g.r_draw.dc_iscale;
-    let mut frac = g
-        .r_draw
-        .dc_texturemid
-        .wrapping_add((g.r_draw.dc_yl - g.r_main.centery).wrapping_mul(fracstep));
+    let mut frac = g.r_draw.dc_texturemid.wrapping_add(Fixed(
+        (g.r_draw.dc_yl - g.r_main.centery).wrapping_mul(fracstep.0),
+    ));
     let src = src_bytes(
         &g.w_wad.lumps,
         &g.r_data.texturecomposite,
@@ -201,9 +200,9 @@ fn draw_span(g: &mut GameState, low: bool) {
         );
     }
     let mut position: u32 =
-        (g.r_draw.ds_xfrac << 10) as u32 & 0xffff0000 | (g.r_draw.ds_yfrac >> 6 & 0xffff) as u32;
+        (g.r_draw.ds_xfrac << 10).0 as u32 & 0xffff0000 | (g.r_draw.ds_yfrac >> 6 & 0xffff) as u32;
     let step: u32 =
-        (g.r_draw.ds_xstep << 10) as u32 & 0xffff0000 | (g.r_draw.ds_ystep >> 6 & 0xffff) as u32;
+        (g.r_draw.ds_xstep << 10).0 as u32 & 0xffff0000 | (g.r_draw.ds_ystep >> 6 & 0xffff) as u32;
     let mut count = g.r_draw.ds_x2 - g.r_draw.ds_x1;
     let x1 = if low {
         g.r_draw.ds_x1 <<= 1;
@@ -360,7 +359,6 @@ pub fn R_VideoErase(g: &mut GameState, ofs: u32, count: i32) {
 pub fn R_DrawViewBorder(g: &mut GameState) {
     let mut side: i32;
     let mut ofs: i32;
-    let mut i: i32;
     if g.r_draw.scaledviewwidth == SCREENWIDTH {
         return;
     }
@@ -371,13 +369,10 @@ pub fn R_DrawViewBorder(g: &mut GameState) {
     R_VideoErase(g, ofs as u32, top * SCREENWIDTH + side);
     ofs = top * SCREENWIDTH + SCREENWIDTH - side;
     side <<= 1;
-    i = 1;
-    while i < g.r_draw.viewheight {
+    for _ in 1..g.r_draw.viewheight {
         R_VideoErase(g, ofs as u32, side);
         ofs += SCREENWIDTH;
-        i += 1;
     }
-    V_MarkRect(g, 0, 0, SCREENWIDTH, SCREENHEIGHT - SBARHEIGHT);
 }
 
 pub struct RDrawState {
@@ -395,8 +390,8 @@ pub struct RDrawState {
     pub dc_x: i32,
     pub dc_yl: i32,
     pub dc_yh: i32,
-    pub dc_iscale: fixed_t,
-    pub dc_texturemid: fixed_t,
+    pub dc_iscale: Fixed,
+    pub dc_texturemid: Fixed,
     pub dc_source: Src,
     pub dc_source_ofs: usize,
     pub dccount: i32,
@@ -408,10 +403,10 @@ pub struct RDrawState {
     pub ds_x1: i32,
     pub ds_x2: i32,
     pub ds_colormap: usize,
-    pub ds_xfrac: fixed_t,
-    pub ds_yfrac: fixed_t,
-    pub ds_xstep: fixed_t,
-    pub ds_ystep: fixed_t,
+    pub ds_xfrac: Fixed,
+    pub ds_yfrac: Fixed,
+    pub ds_xstep: Fixed,
+    pub ds_ystep: Fixed,
     pub ds_source: usize,
     pub dscount: i32,
 }
@@ -432,8 +427,8 @@ impl RDrawState {
             dc_x: 0,
             dc_yl: 0,
             dc_yh: 0,
-            dc_iscale: 0,
-            dc_texturemid: 0,
+            dc_iscale: Fixed(0),
+            dc_texturemid: Fixed(0),
             dc_source: Src::None,
             dc_source_ofs: 0,
             dccount: 0,
@@ -452,18 +447,12 @@ impl RDrawState {
             ds_x1: 0,
             ds_x2: 0,
             ds_colormap: CM_NULL,
-            ds_xfrac: 0,
-            ds_yfrac: 0,
-            ds_xstep: 0,
-            ds_ystep: 0,
+            ds_xfrac: Fixed(0),
+            ds_yfrac: Fixed(0),
+            ds_xstep: Fixed(0),
+            ds_ystep: Fixed(0),
             ds_source: 0,
             dscount: 0,
         }
-    }
-}
-
-impl Default for RDrawState {
-    fn default() -> Self {
-        Self::new()
     }
 }

@@ -50,34 +50,26 @@ pub fn P_InitSwitchList(g: &mut GameState) {
     }
 }
 pub fn P_StartButton(g: &mut GameState, line: LineRef, w: bwhere_e, texture: i32, time: i32) {
-    let mut i: i32;
-    i = 0;
-    while i < MAXBUTTONS {
-        if g.p_switch.buttonlist[i as usize].btimer != 0
-            && g.p_switch.buttonlist[i as usize].line == line
-        {
+    for i in 0..MAXBUTTONS {
+        if g.p_switch.buttonlist[i].btimer != 0 && g.p_switch.buttonlist[i].line == line {
             return;
         }
-        i += 1;
     }
-    i = 0;
-    while i < MAXBUTTONS {
-        if g.p_switch.buttonlist[i as usize].btimer == 0 {
-            g.p_switch.buttonlist[i as usize].line = line;
-            g.p_switch.buttonlist[i as usize].where_0 = w;
-            g.p_switch.buttonlist[i as usize].btexture = texture;
-            g.p_switch.buttonlist[i as usize].btimer = time;
-            g.p_switch.buttonlist[i as usize].soundorg =
+    for i in 0..MAXBUTTONS {
+        if g.p_switch.buttonlist[i].btimer == 0 {
+            g.p_switch.buttonlist[i].line = line;
+            g.p_switch.buttonlist[i].where_0 = w;
+            g.p_switch.buttonlist[i].btexture = texture;
+            g.p_switch.buttonlist[i].btimer = time;
+            g.p_switch.buttonlist[i].soundorg =
                 SoundOrigin::sector(line.get(&g.p_setup).frontsector);
             return;
         }
-        i += 1;
     }
     I_Error(g, "P_StartButton: no button slots left!");
 }
 pub fn P_ChangeSwitchTexture(g: &mut GameState, line: LineRef, useAgain: i32) {
-    let mut i: i32;
-    let mut sound: i32;
+    let mut sound: sfxenum_t;
     if useAgain == 0 {
         line.get_mut(&mut g.p_setup).special = 0_i16;
     }
@@ -96,12 +88,11 @@ pub fn P_ChangeSwitchTexture(g: &mut GameState, line: LineRef, useAgain: i32) {
         __s
     }]
     .bottomtexture as i32;
-    sound = sfx_swtchn as i32;
+    sound = sfx_swtchn;
     if line.get(&g.p_setup).special as i32 == 11 {
-        sound = sfx_swtchx as i32;
+        sound = sfx_swtchx;
     }
-    i = 0;
-    while i < g.p_switch.numswitches * 2 {
+    for i in 0..g.p_switch.numswitches * 2 {
         if g.p_switch.switchlist[i as usize] == texTop {
             {
                 let __a0 = g.p_switch.buttonlist[0].soundorg;
@@ -154,7 +145,6 @@ pub fn P_ChangeSwitchTexture(g: &mut GameState, line: LineRef, useAgain: i32) {
             }
             return;
         }
-        i += 1;
     }
 }
 pub fn P_UseSpecialLine(g: &mut GameState, thing: MobjRef, line: LineRef, side: i32) -> bool {
@@ -788,11 +778,5 @@ impl PSwitchState {
                 soundorg: SoundOrigin::None,
             }; 16],
         }
-    }
-}
-
-impl Default for PSwitchState {
-    fn default() -> Self {
-        Self::new()
     }
 }

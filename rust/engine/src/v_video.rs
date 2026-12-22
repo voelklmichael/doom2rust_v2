@@ -31,8 +31,6 @@ fn dest_at<'a>(
 fn byte_at(d: &[u8], i: usize) -> u8 {
     d.get(i).copied().unwrap_or(0)
 }
-/// Vanilla tracked a dirty rectangle that nothing ever read; kept as a no-op for the callers.
-pub fn V_MarkRect(_g: &mut GameState, _x: i32, _y: i32, _width: i32, _height: i32) {}
 /// Copies a `width` x `height` rectangle from the screen-sized buffer at address `source` to the current destination buffer.
 pub fn V_CopyRect(
     g: &mut GameState,
@@ -374,11 +372,5 @@ impl VVideoState {
         Self {
             dest_screen: Screen::Video,
         }
-    }
-}
-
-impl Default for VVideoState {
-    fn default() -> Self {
-        Self::new()
     }
 }

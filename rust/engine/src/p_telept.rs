@@ -11,13 +11,13 @@ pub fn EV_Teleport(g: &mut GameState, line: LineRef, side: i32, thing: MobjRef) 
 
     let mut m: MobjRef;
     let mut fog: MobjRef;
-    let an: usize;
+    let an: Angle;
     let mut thinker: MobjRef;
     let mut sector: SectorRef;
-    let oldx: fixed_t;
-    let oldy: fixed_t;
-    let oldz: fixed_t;
-    if g.p_tick.mobj(thing).flags & MF_MISSILE as i32 != 0 {
+    let oldx: Fixed;
+    let oldy: Fixed;
+    let oldz: Fixed;
+    if g.p_tick.mobj(thing).flags & MF_MISSILE != 0 {
         return 0;
     }
     if side == 1 {
@@ -54,21 +54,19 @@ pub fn EV_Teleport(g: &mut GameState, line: LineRef, side: i32, thing: MobjRef) 
                                         + g.p_tick.mobj(thing).player.get(&g.g_game).viewheight;
                             }
                             fog = P_SpawnMobj(g, oldx, oldy, oldz, MT_TFOG);
-                            S_StartSound(g, SoundOrigin::Mobj(fog), sfx_telept as i32);
-                            an = g.p_tick.mobj(m).angle.fine();
+                            S_StartSound(g, SoundOrigin::Mobj(fog), sfx_telept);
+                            an = g.p_tick.mobj(m).angle;
                             fog = {
-                                let __a0 = g.p_tick.mobj(m).x
-                                    + 20 as fixed_t * g.tables.finesine[2048 + (an) as usize];
-                                let __a1 = g.p_tick.mobj(m).y
-                                    + 20 as fixed_t * g.tables.finesine[an as usize];
+                                let __a0 = g.p_tick.mobj(m).x + Fixed(20) * an.cos(&g.tables);
+                                let __a1 = g.p_tick.mobj(m).y + Fixed(20) * an.sin(&g.tables);
                                 P_SpawnMobj(g, __a0, __a1, g.p_tick.mobj(thing).z, MT_TFOG)
                             };
-                            S_StartSound(g, SoundOrigin::Mobj(fog), sfx_telept as i32);
+                            S_StartSound(g, SoundOrigin::Mobj(fog), sfx_telept);
                             if !g.p_tick.mobj(thing).player.is_none() {
                                 g.p_tick.mobj_mut(thing).reactiontime = 18;
                             }
                             g.p_tick.mobj_mut(thing).angle = g.p_tick.mobj(m).angle;
-                            g.p_tick.mobj_mut(thing).momz = 0 as fixed_t;
+                            g.p_tick.mobj_mut(thing).momz = Fixed(0);
                             g.p_tick.mobj_mut(thing).momy = g.p_tick.mobj(thing).momz;
                             g.p_tick.mobj_mut(thing).momx = g.p_tick.mobj(thing).momy;
                             return 1;

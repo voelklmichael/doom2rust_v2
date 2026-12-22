@@ -1,34 +1,33 @@
 //! Line-of-sight checks (C: p_sight.c).
 use crate::game::GameState;
 use crate::i_system::I_Error;
-use crate::m_fixed::{FixedDiv, FixedMul};
 use crate::types::LineRef;
 use crate::types::SegRef;
 use crate::types::*;
 use crate::types::{SubsectorRef, VertexRef};
-pub fn P_DivlineSide(x: fixed_t, y: fixed_t, node: divline_t) -> i32 {
-    if node.dx == 0 {
+pub fn P_DivlineSide(x: Fixed, y: Fixed, node: divline_t) -> i32 {
+    if node.dx == Fixed(0) {
         if x == node.x {
             return 2;
         }
         if x <= node.x {
-            return (node.dy > 0) as i32;
+            return (node.dy > Fixed(0)) as i32;
         }
-        return (node.dy < 0) as i32;
+        return (node.dy < Fixed(0)) as i32;
     }
-    if node.dy == 0 {
+    if node.dy == Fixed(0) {
         if x == node.y {
             return 2;
         }
         if y <= node.y {
-            return (node.dx < 0) as i32;
+            return (node.dx < Fixed(0)) as i32;
         }
-        return (node.dx > 0) as i32;
+        return (node.dx > Fixed(0)) as i32;
     }
-    let dx: fixed_t = x - node.x;
-    let dy: fixed_t = y - node.y;
-    let left: fixed_t = (node.dy >> FRACBITS) * (dx >> FRACBITS);
-    let right: fixed_t = (dy >> FRACBITS) * (node.dx >> FRACBITS);
+    let dx: Fixed = x - node.x;
+    let dy: Fixed = y - node.y;
+    let left: Fixed = Fixed((node.dy >> FRACBITS) * (dx >> FRACBITS));
+    let right: Fixed = Fixed((dy >> FRACBITS) * (node.dx >> FRACBITS));
     if right < left {
         return 0;
     }
@@ -37,13 +36,13 @@ pub fn P_DivlineSide(x: fixed_t, y: fixed_t, node: divline_t) -> i32 {
     }
     1
 }
-pub fn P_InterceptVector2(v2: divline_t, v1: divline_t) -> fixed_t {
-    let den: fixed_t = FixedMul(v1.dy >> 8, v2.dx) - FixedMul(v1.dx >> 8, v2.dy);
-    if den == 0 {
-        return 0 as fixed_t;
+pub fn P_InterceptVector2(v2: divline_t, v1: divline_t) -> Fixed {
+    let den: Fixed = (Fixed(v1.dy >> 8) * v2.dx) - (Fixed(v1.dx >> 8) * v2.dy);
+    if den == Fixed(0) {
+        return Fixed(0);
     }
-    let num: fixed_t = FixedMul((v1.x - v2.x) >> 8, v1.dy) + FixedMul((v2.y - v1.y) >> 8, v1.dx);
-    let frac: fixed_t = FixedDiv(num, den);
+    let num: Fixed = (Fixed((v1.x - v2.x) >> 8) * v1.dy) + (Fixed((v2.y - v1.y) >> 8) * v1.dx);
+    let frac: Fixed = num / den;
     frac
 }
 pub fn P_CrossSubsector(g: &mut GameState, num: i32) -> bool {
@@ -55,18 +54,18 @@ pub fn P_CrossSubsector(g: &mut GameState, num: i32) -> bool {
 
     let mut front: SectorRef;
     let mut back: SectorRef;
-    let _opentop: fixed_t = 0;
-    let _openbottom: fixed_t = 0;
+    let _opentop: Fixed = Fixed(0);
+    let _openbottom: Fixed = Fixed(0);
     let mut divl: divline_t = divline_t {
-        x: 0,
-        y: 0,
-        dx: 0,
-        dy: 0,
+        x: Fixed(0),
+        y: Fixed(0),
+        dx: Fixed(0),
+        dy: Fixed(0),
     };
     let mut v1: VertexRef;
     let mut v2: VertexRef;
-    let mut frac: fixed_t;
-    let mut slope: fixed_t;
+    let mut frac: Fixed;
+    let mut slope: Fixed;
     if num >= g.p_setup.numsubsectors {
         {
             let __a0 = &::alloc::format!(
@@ -124,14 +123,14 @@ pub fn P_CrossSubsector(g: &mut GameState, num: i32) -> bool {
                         }
                         frac = P_InterceptVector2(g.p_sight.strace, divl);
                         if front.get(&g.p_setup).floorheight != back.get(&g.p_setup).floorheight {
-                            slope = FixedDiv(g.p_maputl.openbottom - g.p_sight.sightzstart, frac);
+                            slope = (g.p_maputl.openbottom - g.p_sight.sightzstart) / frac;
                             if slope > g.p_sight.bottomslope {
                                 g.p_sight.bottomslope = slope;
                             }
                         }
                         if front.get(&g.p_setup).ceilingheight != back.get(&g.p_setup).ceilingheight
                         {
-                            slope = FixedDiv(g.p_maputl.opentop - g.p_sight.sightzstart, frac);
+                            slope = (g.p_maputl.opentop - g.p_sight.sightzstart) / frac;
                             if slope < g.p_sight.topslope {
                                 g.p_sight.topslope = slope;
                             }
@@ -210,7 +209,7 @@ pub fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> bool {
     g.p_sight.sightcounts[1_usize] += 1;
     g.r_main.validcount += 1;
     g.p_sight.sightzstart =
-        g.p_tick.mobj(t1).z + g.p_tick.mobj(t1).height - (g.p_tick.mobj(t1).height >> 2);
+        g.p_tick.mobj(t1).z + g.p_tick.mobj(t1).height - Fixed(g.p_tick.mobj(t1).height >> 2);
     g.p_sight.topslope = g.p_tick.mobj(t2).z + g.p_tick.mobj(t2).height - g.p_sight.sightzstart;
     g.p_sight.bottomslope = g.p_tick.mobj(t2).z - g.p_sight.sightzstart;
     g.p_sight.strace.x = g.p_tick.mobj(t1).x;
@@ -226,35 +225,29 @@ pub fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> bool {
 }
 
 pub struct PSightState {
-    pub sightzstart: fixed_t,
-    pub topslope: fixed_t,
-    pub bottomslope: fixed_t,
+    pub sightzstart: Fixed,
+    pub topslope: Fixed,
+    pub bottomslope: Fixed,
     pub strace: divline_t,
-    pub t2x: fixed_t,
-    pub t2y: fixed_t,
+    pub t2x: Fixed,
+    pub t2y: Fixed,
     pub sightcounts: [i32; 2],
 }
 impl PSightState {
     pub const fn new() -> Self {
         Self {
-            sightzstart: 0,
-            topslope: 0,
-            bottomslope: 0,
+            sightzstart: Fixed(0),
+            topslope: Fixed(0),
+            bottomslope: Fixed(0),
             strace: divline_t {
-                x: 0,
-                y: 0,
-                dx: 0,
-                dy: 0,
+                x: Fixed(0),
+                y: Fixed(0),
+                dx: Fixed(0),
+                dy: Fixed(0),
             },
-            t2x: 0,
-            t2y: 0,
+            t2x: Fixed(0),
+            t2y: Fixed(0),
             sightcounts: [0; 2],
         }
-    }
-}
-
-impl Default for PSightState {
-    fn default() -> Self {
-        Self::new()
     }
 }

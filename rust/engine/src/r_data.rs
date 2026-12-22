@@ -263,7 +263,9 @@ pub fn R_InitTextures(g: &mut GameState) {
             j <<= 1;
         }
         g.r_data.texturewidthmask.push(j - 1);
-        g.r_data.textureheight.push((height as i32) << FRACBITS);
+        g.r_data
+            .textureheight
+            .push(Fixed((height as i32) << FRACBITS));
         textures.push(Texture {
             name,
             width,
@@ -319,13 +321,15 @@ pub fn R_InitSpriteLumps(g: &mut GameState) {
         }
         let lump = (g.r_data.firstspritelump + i) as usize;
         let d = &g.w_wad.lumps[lump].data;
-        g.r_data.spritewidth.push((rd_i16(d, 0) as i32) << FRACBITS);
+        g.r_data
+            .spritewidth
+            .push(Fixed((rd_i16(d, 0) as i32) << FRACBITS));
         g.r_data
             .spriteoffset
-            .push((rd_i16(d, 4) as i32) << FRACBITS);
+            .push(Fixed((rd_i16(d, 4) as i32) << FRACBITS));
         g.r_data
             .spritetopoffset
-            .push((rd_i16(d, 6) as i32) << FRACBITS);
+            .push(Fixed((rd_i16(d, 6) as i32) << FRACBITS));
     }
 }
 
@@ -397,16 +401,16 @@ pub struct RDataState {
     pub textures: Vec<Texture>,
     pub textures_hash: ::alloc::collections::BTreeMap<[u8; 8], i32>,
     pub texturewidthmask: Vec<i32>,
-    pub textureheight: Vec<fixed_t>,
+    pub textureheight: Vec<Fixed>,
     pub texturecompositesize: Vec<i32>,
     pub texturecolumnlump: Vec<Vec<i16>>,
     pub texturecolumnofs: Vec<Vec<u16>>,
     pub texturecomposite: Vec<Vec<u8>>,
     pub flattranslation: Vec<i32>,
     pub texturetranslation: Vec<i32>,
-    pub spritewidth: Vec<fixed_t>,
-    pub spriteoffset: Vec<fixed_t>,
-    pub spritetopoffset: Vec<fixed_t>,
+    pub spritewidth: Vec<Fixed>,
+    pub spriteoffset: Vec<Fixed>,
+    pub spritetopoffset: Vec<Fixed>,
     pub colormaps: Vec<u8>,
 }
 impl RDataState {
@@ -434,11 +438,5 @@ impl RDataState {
             spritetopoffset: Vec::new(),
             colormaps: Vec::new(),
         }
-    }
-}
-
-impl Default for RDataState {
-    fn default() -> Self {
-        Self::new()
     }
 }

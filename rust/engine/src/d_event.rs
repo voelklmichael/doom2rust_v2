@@ -34,9 +34,3 @@ impl DEventState {
         }
     }
 }
-
-impl Default for DEventState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

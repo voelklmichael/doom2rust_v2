@@ -11,7 +11,7 @@ fn GetAdjustedTime(g: &mut GameState) -> i32 {
     let mut time_ms: i32;
     time_ms = I_GetTimeMS(g);
     if g.d_loop.new_sync {
-        time_ms += g.d_loop.offsetms / FRACUNIT;
+        time_ms += g.d_loop.offsetms.0 / FRACUNIT.0;
     }
     time_ms * TICRATE / 1000
 }
@@ -60,7 +60,6 @@ fn BuildNewTic(g: &mut GameState) -> bool {
 }
 pub fn NetUpdate(g: &mut GameState) {
     let mut newtics: i32;
-    let mut i: i32;
     if g.d_loop.singletics {
         return;
     }
@@ -74,12 +73,10 @@ pub fn NetUpdate(g: &mut GameState) {
         g.d_loop.skiptics -= newtics;
         newtics = 0;
     }
-    i = 0;
-    while i < newtics {
+    for _ in 0..newtics {
         if !BuildNewTic(g) {
             break;
         }
-        i += 1;
     }
 }
 pub fn D_StartGameLoop(g: &mut GameState) {
@@ -160,7 +157,7 @@ fn PlayersInGame(g: &mut GameState) -> bool {
 fn TicdupSquash(set: &mut ticcmd_set_t) {
     for cmd in set.cmds.iter_mut().take(NET_MAXPLAYERS as usize) {
         cmd.chatchar = 0 as byte;
-        if cmd.buttons as i32 & BT_SPECIAL as i32 != 0 {
+        if cmd.buttons as i32 & BT_SPECIAL != 0 {
             cmd.buttons = 0 as byte;
         }
     }
@@ -178,7 +175,6 @@ fn SinglePlayerClear(localplayer: i32, set: &mut ticcmd_set_t) {
     }
 }
 pub fn TryRunTics(g: &mut GameState) {
-    let mut i: i32;
     let mut lowtic: i32;
 
     let mut counts: i32;
@@ -233,8 +229,7 @@ pub fn TryRunTics(g: &mut GameState) {
             let lp = g.d_loop.localplayer;
             SinglePlayerClear(lp, &mut g.d_loop.ticdata[set_idx]);
         }
-        i = 0;
-        while i < g.d_loop.ticdup {
+        for _ in 0..g.d_loop.ticdup {
             if g.d_loop.gametic / g.d_loop.ticdup > lowtic {
                 I_Error(g, "gametic>lowtic");
             }
@@ -247,7 +242,6 @@ pub fn TryRunTics(g: &mut GameState) {
             (li.RunTic)(g, &set);
             g.d_loop.gametic += 1;
             TicdupSquash(&mut g.d_loop.ticdata[set_idx]);
-            i += 1;
         }
         NetUpdate(g);
     }
@@ -266,7 +260,7 @@ pub struct DLoopState {
     pub localplayer: i32,
     pub skiptics: i32,
     pub ticdup: i32,
-    pub offsetms: fixed_t,
+    pub offsetms: Fixed,
     pub new_sync: bool,
     pub loop_interface: Option<loop_interface_t>,
     pub local_playeringame: [bool; 8],
@@ -302,7 +296,7 @@ impl DLoopState {
             localplayer: 0,
             skiptics: 0,
             ticdup: 0,
-            offsetms: 0,
+            offsetms: Fixed(0),
             new_sync: true,
             loop_interface: None,
             local_playeringame: [false; 8],
@@ -312,11 +306,5 @@ impl DLoopState {
             frameskip: [0; 4],
             oldnettics: 0,
         }
-    }
-}
-
-impl Default for DLoopState {
-    fn default() -> Self {
-        Self::new()
     }
 }

@@ -20,9 +20,3 @@ impl DoomgenericState {
         }
     }
 }
-
-impl Default for DoomgenericState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

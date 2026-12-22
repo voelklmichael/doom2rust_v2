@@ -1,9 +1,10 @@
-//! Shared type definitions and Doom domain aliases (fixed_t, Angle, byte, ...).
+//! Shared type definitions and Doom domain aliases (Fixed, Angle, byte, ...).
 pub use crate::fixed::Angle;
+pub use crate::fixed::{Fixed, FRACBITS, FRACUNIT};
 use crate::game::GameState;
 use crate::prelude::*;
 pub type byte = u8;
-pub type C2RustUnnamed_PU_NUM_TAGS = u32;
+pub type C2RustUnnamed_PU_NUM_TAGS = i32;
 pub const PU_CACHE: C2RustUnnamed_PU_NUM_TAGS = 8;
 pub const PU_PURGELEVEL: C2RustUnnamed_PU_NUM_TAGS = 7;
 pub const PU_LEVSPEC: C2RustUnnamed_PU_NUM_TAGS = 6;
@@ -106,7 +107,6 @@ pub struct cheatseq_t {
     pub param_chars_read: i32,
     pub parameter_buf: [u8; 5],
 }
-pub type fixed_t = i32;
 
 #[derive(Copy, Clone, Default)]
 pub struct thinker_s {
@@ -1288,35 +1288,35 @@ pub const MT_PLAYER: mobjtype_t = 0;
 #[derive(Copy, Clone)]
 pub struct mobjinfo_t {
     pub doomednum: i32,
-    pub spawnstate: i32,
+    pub spawnstate: statenum_t,
     pub spawnhealth: i32,
-    pub seestate: i32,
-    pub seesound: i32,
+    pub seestate: statenum_t,
+    pub seesound: sfxenum_t,
     pub reactiontime: i32,
-    pub attacksound: i32,
-    pub painstate: i32,
+    pub attacksound: sfxenum_t,
+    pub painstate: statenum_t,
     pub painchance: i32,
-    pub painsound: i32,
-    pub meleestate: i32,
-    pub missilestate: i32,
-    pub deathstate: i32,
-    pub xdeathstate: i32,
-    pub deathsound: i32,
+    pub painsound: sfxenum_t,
+    pub meleestate: statenum_t,
+    pub missilestate: statenum_t,
+    pub deathstate: statenum_t,
+    pub xdeathstate: statenum_t,
+    pub deathsound: sfxenum_t,
     pub speed: i32,
-    pub radius: i32,
-    pub height: i32,
+    pub radius: Fixed,
+    pub height: Fixed,
     pub mass: i32,
     pub damage: i32,
-    pub activesound: i32,
+    pub activesound: sfxenum_t,
     pub flags: i32,
-    pub raisestate: i32,
+    pub raisestate: statenum_t,
 }
 #[derive(Copy, Clone, Default)]
 pub struct mobj_s {
     pub thinker: thinker_t,
-    pub x: fixed_t,
-    pub y: fixed_t,
-    pub z: fixed_t,
+    pub x: Fixed,
+    pub y: Fixed,
+    pub z: Fixed,
     pub snext: MobjRef,
     pub sprev: MobjRef,
     pub angle: Angle,
@@ -1325,13 +1325,13 @@ pub struct mobj_s {
     pub bnext: MobjRef,
     pub bprev: MobjRef,
     pub subsector: SubsectorRef,
-    pub floorz: fixed_t,
-    pub ceilingz: fixed_t,
-    pub radius: fixed_t,
-    pub height: fixed_t,
-    pub momx: fixed_t,
-    pub momy: fixed_t,
-    pub momz: fixed_t,
+    pub floorz: Fixed,
+    pub ceilingz: Fixed,
+    pub radius: Fixed,
+    pub height: Fixed,
+    pub momx: Fixed,
+    pub momy: Fixed,
+    pub momz: Fixed,
     pub validcount: i32,
     pub type_0: mobjtype_t,
     pub info: InfoRef,
@@ -1345,7 +1345,7 @@ pub struct mobj_s {
     pub reactiontime: i32,
     pub threshold: i32,
     pub player: PlayerRef,
-    pub lastlook: i32,
+    pub lastlook: usize,
     pub spawnpoint: mapthing_t,
     pub tracer: MobjRef,
 }
@@ -1354,10 +1354,10 @@ pub struct player_s {
     pub mo: MobjRef,
     pub playerstate: playerstate_t,
     pub cmd: ticcmd_t,
-    pub viewz: fixed_t,
-    pub viewheight: fixed_t,
-    pub deltaviewheight: fixed_t,
-    pub bob: fixed_t,
+    pub viewz: Fixed,
+    pub viewheight: Fixed,
+    pub deltaviewheight: Fixed,
+    pub bob: Fixed,
     pub health: i32,
     pub armorpoints: i32,
     pub armortype: i32,
@@ -1370,8 +1370,8 @@ pub struct player_s {
     pub weaponowned: [bool; 9],
     pub ammo: [i32; 4],
     pub maxammo: [i32; 4],
-    pub attackdown: i32,
-    pub usedown: i32,
+    pub attackdown: bool,
+    pub usedown: bool,
     pub cheats: i32,
     pub refire: i32,
     pub killcount: i32,
@@ -1404,10 +1404,10 @@ impl player_s {
                 lookfly: 0,
                 arti: 0,
             },
-            viewz: 0,
-            viewheight: 0,
-            deltaviewheight: 0,
-            bob: 0,
+            viewz: Fixed(0),
+            viewheight: Fixed(0),
+            deltaviewheight: Fixed(0),
+            bob: Fixed(0),
             health: 0,
             armorpoints: 0,
             armortype: 0,
@@ -1420,8 +1420,8 @@ impl player_s {
             weaponowned: [false; 9],
             ammo: [0; 4],
             maxammo: [0; 4],
-            attackdown: 0,
-            usedown: 0,
+            attackdown: false,
+            usedown: false,
             cheats: 0,
             refire: 0,
             killcount: 0,
@@ -1437,8 +1437,8 @@ impl player_s {
             psprites: [pspdef_t {
                 state: StateRef::NONE,
                 tics: 0,
-                sx: 0,
-                sy: 0,
+                sx: Fixed(0),
+                sy: Fixed(0),
             }; 2],
             didsecret: false,
         }
@@ -1448,8 +1448,8 @@ impl player_s {
 pub struct pspdef_t {
     pub state: StateRef,
     pub tics: i32,
-    pub sx: fixed_t,
-    pub sy: fixed_t,
+    pub sx: Fixed,
+    pub sy: Fixed,
 }
 pub type mobj_t = mobj_s;
 #[derive(Copy, Clone)]
@@ -1506,8 +1506,8 @@ pub struct subsector_s {
 }
 #[derive(Copy, Clone, Default)]
 pub struct sector_t {
-    pub floorheight: fixed_t,
-    pub ceilingheight: fixed_t,
+    pub floorheight: Fixed,
+    pub ceilingheight: Fixed,
     pub floorpic: i16,
     pub ceilingpic: i16,
     pub lightlevel: i16,
@@ -1526,13 +1526,13 @@ pub struct sector_t {
 pub struct line_s {
     pub v1: VertexRef,
     pub v2: VertexRef,
-    pub dx: fixed_t,
-    pub dy: fixed_t,
+    pub dx: Fixed,
+    pub dy: Fixed,
     pub flags: i16,
     pub special: i16,
     pub tag: i16,
     pub sidenum: [i16; 2],
-    pub bbox: [fixed_t; 4],
+    pub bbox: [Fixed; 4],
     pub slopetype: slopetype_t,
     pub frontsector: crate::p_setup::SectorRef,
     pub backsector: crate::p_setup::SectorRef,
@@ -1561,15 +1561,15 @@ impl slopetype_t {
 pub use slopetype_t::*;
 #[derive(Copy, Clone)]
 pub struct vertex_t {
-    pub x: fixed_t,
-    pub y: fixed_t,
+    pub x: Fixed,
+    pub y: Fixed,
 }
 #[derive(Copy, Clone, Default)]
 pub struct degenmobj_t {
     pub thinker: thinker_t,
-    pub x: fixed_t,
-    pub y: fixed_t,
-    pub z: fixed_t,
+    pub x: Fixed,
+    pub y: Fixed,
+    pub z: Fixed,
 }
 #[derive(Copy, Clone)]
 pub struct patch_t {
@@ -1583,8 +1583,8 @@ pub type line_t = line_s;
 pub type player_t = player_s;
 #[derive(Copy, Clone)]
 pub struct mpoint_t {
-    pub x: fixed_t,
-    pub y: fixed_t,
+    pub x: Fixed,
+    pub y: Fixed,
 }
 #[derive(Copy, Clone)]
 pub struct mline_t {
@@ -1601,17 +1601,8 @@ pub struct fpoint_t {
     pub x: i32,
     pub y: i32,
 }
-pub const RIGHT: C2RustUnnamed_RIGHT = 2;
-pub const LEFT: C2RustUnnamed_RIGHT = 1;
-pub const BOTTOM: C2RustUnnamed_RIGHT = 4;
-pub const TOP: C2RustUnnamed_RIGHT = 8;
-pub type C2RustUnnamed_RIGHT = u32;
-pub const true_0: i32 = 1;
-pub const false_0: i32 = 0;
 pub const INT_MAX: i32 = __INT_MAX__;
-pub const MAXPLAYERS: i32 = 4;
-pub const FRACBITS: i32 = 16;
-pub const FRACUNIT: i32 = 1 << FRACBITS;
+pub const MAXPLAYERS: usize = 4;
 pub const ANGLETOFINESHIFT: i32 = 19;
 pub const ML_SECRET: i32 = 32;
 pub const ML_DONTDRAW: i32 = 128;
@@ -1641,13 +1632,13 @@ pub const THINGRANGE: i32 = GREENRANGE;
 pub const SECRETWALLCOLORS: i32 = WALLCOLORS;
 pub const GRIDCOLORS: i32 = GRAYS + GRAYSRANGE / 2;
 pub const XHAIRCOLORS: i32 = GRAYS;
-pub const AM_NUMMARKPOINTS: i32 = 10;
-pub const INITSCALEMTOF: f64 = 0.2f64 * FRACUNIT as f64;
-pub const M_ZOOMIN: i32 = (1.02f64 * FRACUNIT as f64) as i32;
-pub const M_ZOOMOUT: i32 = (FRACUNIT as f64 / 1.02f64) as i32;
+pub const AM_NUMMARKPOINTS: usize = 10;
+pub const INITSCALEMTOF: f64 = 0.2f64 * FRACUNIT.0 as f64;
+pub const M_ZOOMIN: i32 = (1.02f64 * FRACUNIT.0 as f64) as i32;
+pub const M_ZOOMOUT: i32 = (FRACUNIT.0 as f64 / 1.02f64) as i32;
 pub const LINE_NEVERSEE: i32 = ML_DONTDRAW;
-pub const R_0: i32 = 8 * 16 * FRACUNIT / 7;
-pub const R_1: i32 = 8 * 16 * FRACUNIT / 7;
+pub const R_0: i32 = 8 * 16 * (1 << FRACBITS) / 7;
+pub const R_1: i32 = 8 * 16 * (1 << FRACBITS) / 7;
 pub const R_2: i32 = 1 << FRACBITS;
 pub const R: i32 = 1 << FRACBITS;
 pub const __INT_MAX__: i32 = 2147483647;
@@ -1679,11 +1670,11 @@ pub use ammotype_t::*;
 #[derive(Copy, Clone)]
 pub struct weaponinfo_t {
     pub ammo: ammotype_t,
-    pub upstate: i32,
-    pub downstate: i32,
-    pub readystate: i32,
-    pub atkstate: i32,
-    pub flashstate: i32,
+    pub upstate: statenum_t,
+    pub downstate: statenum_t,
+    pub readystate: statenum_t,
+    pub atkstate: statenum_t,
+    pub flashstate: statenum_t,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum GameMission_t {
@@ -1737,7 +1728,7 @@ impl GameMode_t {
     }
 }
 pub use GameMode_t::*;
-pub type C2RustUnnamed_BTS_SAVESHIFT = u32;
+pub type C2RustUnnamed_BTS_SAVESHIFT = i32;
 pub const BTS_SAVESHIFT: C2RustUnnamed_BTS_SAVESHIFT = 2;
 pub const BTS_SAVEMASK: C2RustUnnamed_BTS_SAVESHIFT = 28;
 pub const BTS_SAVEGAME: C2RustUnnamed_BTS_SAVESHIFT = 2;
@@ -1755,7 +1746,7 @@ pub struct net_connect_data_t {
     pub gamemode: i32,
     pub gamemission: i32,
     pub lowres_turn: i32,
-    pub drone: i32,
+    pub drone: bool,
     pub max_players: i32,
     pub is_freedoom: i32,
     pub wad_sha1sum: sha1_digest_t,
@@ -1780,7 +1771,7 @@ pub struct net_gamesettings_t {
     pub loadgame: i32,
     pub random: i32,
     pub num_players: i32,
-    pub consoleplayer: i32,
+    pub consoleplayer: usize,
     pub player_classes: [i32; 8],
 }
 pub type netgame_startup_callback_t = Option<fn(&mut GameState, i32, i32) -> bool>;
@@ -1910,7 +1901,7 @@ impl gameaction_t {
     }
 }
 pub use gameaction_t::*;
-pub type C2RustUnnamed_NUMMUSIC = u32;
+pub type C2RustUnnamed_NUMMUSIC = i32;
 pub const NUMMUSIC: C2RustUnnamed_NUMMUSIC = 68;
 pub const mus_dm2int: C2RustUnnamed_NUMMUSIC = 67;
 pub const mus_dm2ttl: C2RustUnnamed_NUMMUSIC = 66;
@@ -1933,9 +1924,8 @@ pub const mus_e1m9: C2RustUnnamed_NUMMUSIC = 9;
 pub const mus_e1m5: C2RustUnnamed_NUMMUSIC = 5;
 pub const mus_e1m1: C2RustUnnamed_NUMMUSIC = 1;
 pub const mus_None: C2RustUnnamed_NUMMUSIC = 0;
-pub type C2RustUnnamed_wipe_NUMWIPES = u32;
+pub type C2RustUnnamed_wipe_NUMWIPES = i32;
 pub const wipe_Melt: C2RustUnnamed_wipe_NUMWIPES = 1;
-pub type grabmouse_callback_t = Option<fn(&mut GameState) -> bool>;
 pub const NULL_0: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
 pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
 pub const D_DEVSTR: &str = "Development mode ON.\n";
@@ -1992,112 +1982,115 @@ pub struct post_t {
     pub length: byte,
 }
 pub type column_t = post_t;
-pub type C2RustUnnamed_NUMSFX = u32;
-pub const NUMSFX: C2RustUnnamed_NUMSFX = 109;
-pub const sfx_radio: C2RustUnnamed_NUMSFX = 108;
-pub const sfx_skeatk: C2RustUnnamed_NUMSFX = 107;
-pub const sfx_skesit: C2RustUnnamed_NUMSFX = 106;
-pub const sfx_skeact: C2RustUnnamed_NUMSFX = 105;
-pub const sfx_keendt: C2RustUnnamed_NUMSFX = 104;
-pub const sfx_keenpn: C2RustUnnamed_NUMSFX = 103;
-pub const sfx_ssdth: C2RustUnnamed_NUMSFX = 102;
-pub const sfx_sssit: C2RustUnnamed_NUMSFX = 101;
-pub const sfx_mandth: C2RustUnnamed_NUMSFX = 100;
-pub const sfx_manatk: C2RustUnnamed_NUMSFX = 99;
-pub const sfx_bosdth: C2RustUnnamed_NUMSFX = 98;
-pub const sfx_bospn: C2RustUnnamed_NUMSFX = 97;
-pub const sfx_bossit: C2RustUnnamed_NUMSFX = 96;
-pub const sfx_boscub: C2RustUnnamed_NUMSFX = 95;
-pub const sfx_bospit: C2RustUnnamed_NUMSFX = 94;
-pub const sfx_getpow: C2RustUnnamed_NUMSFX = 93;
-pub const sfx_flamst: C2RustUnnamed_NUMSFX = 92;
-pub const sfx_flame: C2RustUnnamed_NUMSFX = 91;
-pub const sfx_itmbk: C2RustUnnamed_NUMSFX = 90;
-pub const sfx_bdcls: C2RustUnnamed_NUMSFX = 89;
-pub const sfx_bdopn: C2RustUnnamed_NUMSFX = 88;
-pub const sfx_tink: C2RustUnnamed_NUMSFX = 87;
-pub const sfx_metal: C2RustUnnamed_NUMSFX = 85;
-pub const sfx_hoof: C2RustUnnamed_NUMSFX = 84;
-pub const sfx_punch: C2RustUnnamed_NUMSFX = 83;
-pub const sfx_barexp: C2RustUnnamed_NUMSFX = 82;
-pub const sfx_noway: C2RustUnnamed_NUMSFX = 81;
-pub const sfx_vilact: C2RustUnnamed_NUMSFX = 80;
-pub const sfx_bspwlk: C2RustUnnamed_NUMSFX = 79;
-pub const sfx_bspact: C2RustUnnamed_NUMSFX = 78;
-pub const sfx_dmact: C2RustUnnamed_NUMSFX = 77;
-pub const sfx_bgact: C2RustUnnamed_NUMSFX = 76;
-pub const sfx_posact: C2RustUnnamed_NUMSFX = 75;
-pub const sfx_skedth: C2RustUnnamed_NUMSFX = 74;
-pub const sfx_pedth: C2RustUnnamed_NUMSFX = 73;
-pub const sfx_kntdth: C2RustUnnamed_NUMSFX = 72;
-pub const sfx_vildth: C2RustUnnamed_NUMSFX = 71;
-pub const sfx_bspdth: C2RustUnnamed_NUMSFX = 70;
-pub const sfx_spidth: C2RustUnnamed_NUMSFX = 69;
-pub const sfx_cybdth: C2RustUnnamed_NUMSFX = 68;
-pub const sfx_brsdth: C2RustUnnamed_NUMSFX = 67;
-pub const sfx_cacdth: C2RustUnnamed_NUMSFX = 65;
-pub const sfx_sgtdth: C2RustUnnamed_NUMSFX = 64;
-pub const sfx_bgdth1: C2RustUnnamed_NUMSFX = 62;
-pub const sfx_podth2: C2RustUnnamed_NUMSFX = 60;
-pub const sfx_podth1: C2RustUnnamed_NUMSFX = 59;
-pub const sfx_pdiehi: C2RustUnnamed_NUMSFX = 58;
-pub const sfx_pldeth: C2RustUnnamed_NUMSFX = 57;
-pub const sfx_skeswg: C2RustUnnamed_NUMSFX = 56;
-pub const sfx_claw: C2RustUnnamed_NUMSFX = 55;
-pub const sfx_vilatk: C2RustUnnamed_NUMSFX = 54;
-pub const sfx_skepch: C2RustUnnamed_NUMSFX = 53;
-pub const sfx_sgtatk: C2RustUnnamed_NUMSFX = 52;
-pub const sfx_sklatk: C2RustUnnamed_NUMSFX = 51;
-pub const sfx_pesit: C2RustUnnamed_NUMSFX = 50;
-pub const sfx_mansit: C2RustUnnamed_NUMSFX = 49;
-pub const sfx_vilsit: C2RustUnnamed_NUMSFX = 48;
-pub const sfx_kntsit: C2RustUnnamed_NUMSFX = 47;
-pub const sfx_bspsit: C2RustUnnamed_NUMSFX = 46;
-pub const sfx_spisit: C2RustUnnamed_NUMSFX = 45;
-pub const sfx_cybsit: C2RustUnnamed_NUMSFX = 44;
-pub const sfx_brssit: C2RustUnnamed_NUMSFX = 43;
-pub const sfx_cacsit: C2RustUnnamed_NUMSFX = 42;
-pub const sfx_sgtsit: C2RustUnnamed_NUMSFX = 41;
-pub const sfx_bgsit1: C2RustUnnamed_NUMSFX = 39;
-pub const sfx_posit3: C2RustUnnamed_NUMSFX = 38;
-pub const sfx_posit2: C2RustUnnamed_NUMSFX = 37;
-pub const sfx_posit1: C2RustUnnamed_NUMSFX = 36;
-pub const sfx_telept: C2RustUnnamed_NUMSFX = 35;
-pub const sfx_oof: C2RustUnnamed_NUMSFX = 34;
-pub const sfx_wpnup: C2RustUnnamed_NUMSFX = 33;
-pub const sfx_itemup: C2RustUnnamed_NUMSFX = 32;
-pub const sfx_slop: C2RustUnnamed_NUMSFX = 31;
-pub const sfx_pepain: C2RustUnnamed_NUMSFX = 30;
-pub const sfx_mnpain: C2RustUnnamed_NUMSFX = 29;
-pub const sfx_vipain: C2RustUnnamed_NUMSFX = 28;
-pub const sfx_popain: C2RustUnnamed_NUMSFX = 27;
-pub const sfx_dmpain: C2RustUnnamed_NUMSFX = 26;
-pub const sfx_plpain: C2RustUnnamed_NUMSFX = 25;
-pub const sfx_swtchx: C2RustUnnamed_NUMSFX = 24;
-pub const sfx_swtchn: C2RustUnnamed_NUMSFX = 23;
-pub const sfx_stnmov: C2RustUnnamed_NUMSFX = 22;
-pub const sfx_dorcls: C2RustUnnamed_NUMSFX = 21;
-pub const sfx_doropn: C2RustUnnamed_NUMSFX = 20;
-pub const sfx_pstop: C2RustUnnamed_NUMSFX = 19;
-pub const sfx_pstart: C2RustUnnamed_NUMSFX = 18;
-pub const sfx_firxpl: C2RustUnnamed_NUMSFX = 17;
-pub const sfx_firsht: C2RustUnnamed_NUMSFX = 16;
-pub const sfx_rxplod: C2RustUnnamed_NUMSFX = 15;
-pub const sfx_rlaunc: C2RustUnnamed_NUMSFX = 14;
-pub const sfx_sawhit: C2RustUnnamed_NUMSFX = 13;
-pub const sfx_sawful: C2RustUnnamed_NUMSFX = 12;
-pub const sfx_sawidl: C2RustUnnamed_NUMSFX = 11;
-pub const sfx_sawup: C2RustUnnamed_NUMSFX = 10;
-pub const sfx_bfg: C2RustUnnamed_NUMSFX = 9;
-pub const sfx_plasma: C2RustUnnamed_NUMSFX = 8;
-pub const sfx_dbload: C2RustUnnamed_NUMSFX = 7;
-pub const sfx_dbcls: C2RustUnnamed_NUMSFX = 6;
-pub const sfx_dbopn: C2RustUnnamed_NUMSFX = 5;
-pub const sfx_dshtgn: C2RustUnnamed_NUMSFX = 4;
-pub const sfx_sgcock: C2RustUnnamed_NUMSFX = 3;
-pub const sfx_shotgn: C2RustUnnamed_NUMSFX = 2;
-pub const sfx_pistol: C2RustUnnamed_NUMSFX = 1;
-pub const sfx_None: C2RustUnnamed_NUMSFX = 0;
+pub type sfxenum_t = u32;
+pub const NUMSFX: sfxenum_t = 109;
+pub const sfx_radio: sfxenum_t = 108;
+pub const sfx_skeatk: sfxenum_t = 107;
+pub const sfx_skesit: sfxenum_t = 106;
+pub const sfx_skeact: sfxenum_t = 105;
+pub const sfx_keendt: sfxenum_t = 104;
+pub const sfx_keenpn: sfxenum_t = 103;
+pub const sfx_ssdth: sfxenum_t = 102;
+pub const sfx_sssit: sfxenum_t = 101;
+pub const sfx_mandth: sfxenum_t = 100;
+pub const sfx_manatk: sfxenum_t = 99;
+pub const sfx_bosdth: sfxenum_t = 98;
+pub const sfx_bospn: sfxenum_t = 97;
+pub const sfx_bossit: sfxenum_t = 96;
+pub const sfx_boscub: sfxenum_t = 95;
+pub const sfx_bospit: sfxenum_t = 94;
+pub const sfx_getpow: sfxenum_t = 93;
+pub const sfx_flamst: sfxenum_t = 92;
+pub const sfx_flame: sfxenum_t = 91;
+pub const sfx_itmbk: sfxenum_t = 90;
+pub const sfx_bdcls: sfxenum_t = 89;
+pub const sfx_bdopn: sfxenum_t = 88;
+pub const sfx_tink: sfxenum_t = 87;
+pub const sfx_metal: sfxenum_t = 85;
+pub const sfx_hoof: sfxenum_t = 84;
+pub const sfx_punch: sfxenum_t = 83;
+pub const sfx_barexp: sfxenum_t = 82;
+pub const sfx_noway: sfxenum_t = 81;
+pub const sfx_vilact: sfxenum_t = 80;
+pub const sfx_bspwlk: sfxenum_t = 79;
+pub const sfx_bspact: sfxenum_t = 78;
+pub const sfx_dmact: sfxenum_t = 77;
+pub const sfx_bgact: sfxenum_t = 76;
+pub const sfx_posact: sfxenum_t = 75;
+pub const sfx_skedth: sfxenum_t = 74;
+pub const sfx_pedth: sfxenum_t = 73;
+pub const sfx_kntdth: sfxenum_t = 72;
+pub const sfx_vildth: sfxenum_t = 71;
+pub const sfx_bspdth: sfxenum_t = 70;
+pub const sfx_spidth: sfxenum_t = 69;
+pub const sfx_cybdth: sfxenum_t = 68;
+pub const sfx_brsdth: sfxenum_t = 67;
+pub const sfx_cacdth: sfxenum_t = 65;
+pub const sfx_sgtdth: sfxenum_t = 64;
+pub const sfx_bgdth1: sfxenum_t = 62;
+pub const sfx_bgdth2: sfxenum_t = 63;
+pub const sfx_podth2: sfxenum_t = 60;
+pub const sfx_podth3: sfxenum_t = 61;
+pub const sfx_podth1: sfxenum_t = 59;
+pub const sfx_pdiehi: sfxenum_t = 58;
+pub const sfx_pldeth: sfxenum_t = 57;
+pub const sfx_skeswg: sfxenum_t = 56;
+pub const sfx_claw: sfxenum_t = 55;
+pub const sfx_vilatk: sfxenum_t = 54;
+pub const sfx_skepch: sfxenum_t = 53;
+pub const sfx_sgtatk: sfxenum_t = 52;
+pub const sfx_sklatk: sfxenum_t = 51;
+pub const sfx_pesit: sfxenum_t = 50;
+pub const sfx_mansit: sfxenum_t = 49;
+pub const sfx_vilsit: sfxenum_t = 48;
+pub const sfx_kntsit: sfxenum_t = 47;
+pub const sfx_bspsit: sfxenum_t = 46;
+pub const sfx_spisit: sfxenum_t = 45;
+pub const sfx_cybsit: sfxenum_t = 44;
+pub const sfx_brssit: sfxenum_t = 43;
+pub const sfx_cacsit: sfxenum_t = 42;
+pub const sfx_sgtsit: sfxenum_t = 41;
+pub const sfx_bgsit1: sfxenum_t = 39;
+pub const sfx_bgsit2: sfxenum_t = 40;
+pub const sfx_posit3: sfxenum_t = 38;
+pub const sfx_posit2: sfxenum_t = 37;
+pub const sfx_posit1: sfxenum_t = 36;
+pub const sfx_telept: sfxenum_t = 35;
+pub const sfx_oof: sfxenum_t = 34;
+pub const sfx_wpnup: sfxenum_t = 33;
+pub const sfx_itemup: sfxenum_t = 32;
+pub const sfx_slop: sfxenum_t = 31;
+pub const sfx_pepain: sfxenum_t = 30;
+pub const sfx_mnpain: sfxenum_t = 29;
+pub const sfx_vipain: sfxenum_t = 28;
+pub const sfx_popain: sfxenum_t = 27;
+pub const sfx_dmpain: sfxenum_t = 26;
+pub const sfx_plpain: sfxenum_t = 25;
+pub const sfx_swtchx: sfxenum_t = 24;
+pub const sfx_swtchn: sfxenum_t = 23;
+pub const sfx_stnmov: sfxenum_t = 22;
+pub const sfx_dorcls: sfxenum_t = 21;
+pub const sfx_doropn: sfxenum_t = 20;
+pub const sfx_pstop: sfxenum_t = 19;
+pub const sfx_pstart: sfxenum_t = 18;
+pub const sfx_firxpl: sfxenum_t = 17;
+pub const sfx_firsht: sfxenum_t = 16;
+pub const sfx_rxplod: sfxenum_t = 15;
+pub const sfx_rlaunc: sfxenum_t = 14;
+pub const sfx_sawhit: sfxenum_t = 13;
+pub const sfx_sawful: sfxenum_t = 12;
+pub const sfx_sawidl: sfxenum_t = 11;
+pub const sfx_sawup: sfxenum_t = 10;
+pub const sfx_bfg: sfxenum_t = 9;
+pub const sfx_plasma: sfxenum_t = 8;
+pub const sfx_dbload: sfxenum_t = 7;
+pub const sfx_dbcls: sfxenum_t = 6;
+pub const sfx_dbopn: sfxenum_t = 5;
+pub const sfx_dshtgn: sfxenum_t = 4;
+pub const sfx_sgcock: sfxenum_t = 3;
+pub const sfx_shotgn: sfxenum_t = 2;
+pub const sfx_pistol: sfxenum_t = 1;
+pub const sfx_None: sfxenum_t = 0;
 #[derive(Copy, Clone)]
 pub struct spriteframe_t {
     pub rotate: u32,
@@ -2184,7 +2177,7 @@ pub const TEXTWAIT: i32 = 250;
 pub const HU_FONTSTART: i32 = '!' as i32;
 pub const HU_FONTEND: i32 = '_' as i32;
 pub const HU_FONTSIZE: i32 = HU_FONTEND - HU_FONTSTART + 1;
-pub type C2RustUnnamed_MF_TRANSSHIFT = u32;
+pub type C2RustUnnamed_MF_TRANSSHIFT = i32;
 pub const MF_TRANSSHIFT: C2RustUnnamed_MF_TRANSSHIFT = 26;
 pub const MF_TRANSLATION: C2RustUnnamed_MF_TRANSSHIFT = 201326592;
 pub const MF_NOTDMATCH: C2RustUnnamed_MF_TRANSSHIFT = 33554432;
@@ -2224,7 +2217,7 @@ pub struct wbplayerstruct_t {
 }
 #[derive(Copy, Clone)]
 pub struct wbstartstruct_t {
-    pub epsd: i32,
+    pub epsd: usize,
     pub didsecret: bool,
     pub last: i32,
     pub next: i32,
@@ -2233,7 +2226,7 @@ pub struct wbstartstruct_t {
     pub maxsecret: i32,
     pub maxfrags: i32,
     pub partime: i32,
-    pub pnum: i32,
+    pub pnum: usize,
     pub plyr: [wbplayerstruct_t; 4],
 }
 pub type subsector_t = subsector_s;
@@ -2481,7 +2474,7 @@ pub struct col_t {
     pub g: byte,
     pub b: byte,
 }
-pub type C2RustUnnamed_BOXRIGHT = u32;
+pub type C2RustUnnamed_BOXRIGHT = usize;
 pub const BOXRIGHT: C2RustUnnamed_BOXRIGHT = 3;
 pub const BOXLEFT: C2RustUnnamed_BOXRIGHT = 2;
 pub const BOXBOTTOM: C2RustUnnamed_BOXRIGHT = 1;
@@ -2508,14 +2501,14 @@ pub struct menuitem_t {
 pub type menu_t = menu_s;
 #[derive(Clone)]
 pub struct menu_s {
-    pub numitems: i16,
+    pub numitems: usize,
     /// index into `MMenuState::menus` (`MENU_*`)
     pub prevMenu: Option<usize>,
     pub items: Vec<menuitem_t>,
     pub routine: Option<fn(&mut GameState) -> ()>,
     pub x: i16,
     pub y: i16,
-    pub lastOn: i16,
+    pub lastOn: usize,
 }
 pub const read2_end: C2RustUnnamed_read2_end = 1;
 pub const read1_end: C2RustUnnamed_read1_end = 1;
@@ -2536,22 +2529,22 @@ pub const ep_end: C2RustUnnamed_ep1 = 4;
 pub const main_end: C2RustUnnamed_main_end = 6;
 pub const quitdoom: C2RustUnnamed_main_end = 5;
 pub const readthis: C2RustUnnamed_main_end = 4;
-pub type C2RustUnnamed_main_end = u32;
+pub type C2RustUnnamed_main_end = i32;
 pub const savegame: C2RustUnnamed_main_end = 3;
 pub const loadgame: C2RustUnnamed_main_end = 2;
 pub const options: C2RustUnnamed_main_end = 1;
 pub const newgame: C2RustUnnamed_main_end = 0;
-pub type C2RustUnnamed_ep1 = u32;
-pub type C2RustUnnamed_hurtme = u32;
+pub type C2RustUnnamed_ep1 = i32;
+pub type C2RustUnnamed_hurtme = i32;
 pub const killthings: C2RustUnnamed_hurtme = 0;
-pub type C2RustUnnamed_scrnsize = u32;
+pub type C2RustUnnamed_scrnsize = i32;
 pub const endgame: C2RustUnnamed_scrnsize = 0;
-pub type C2RustUnnamed_read1_end = u32;
+pub type C2RustUnnamed_read1_end = i32;
 pub const rdthsempty1: C2RustUnnamed_read1_end = 0;
-pub type C2RustUnnamed_read2_end = u32;
+pub type C2RustUnnamed_read2_end = i32;
 pub const rdthsempty2: C2RustUnnamed_read2_end = 0;
-pub type C2RustUnnamed_music_vol = u32;
-pub type C2RustUnnamed_load_end = u32;
+pub type C2RustUnnamed_music_vol = i32;
+pub type C2RustUnnamed_load_end = i32;
 pub const load1: C2RustUnnamed_load_end = 0;
 pub const KEY_NUMLOCK: i32 = 0x80_i32 + 0x45_i32;
 pub const GAMMALVL0: &str = "Gamma correction OFF";
@@ -2617,9 +2610,9 @@ pub use ceiling_e::*;
 pub struct ceiling_t {
     pub type_0: ceiling_e,
     pub sector: SectorRef,
-    pub bottomheight: fixed_t,
-    pub topheight: fixed_t,
-    pub speed: fixed_t,
+    pub bottomheight: Fixed,
+    pub topheight: Fixed,
+    pub speed: Fixed,
     pub crush: bool,
     pub direction: i32,
     pub tag: i32,
@@ -2642,12 +2635,12 @@ impl result_e {
     }
 }
 pub use result_e::*;
-pub const CEILSPEED: i32 = FRACUNIT;
-pub const MAXCEILINGS: i32 = 30;
+pub const CEILSPEED: i32 = FRACUNIT.0;
+pub const MAXCEILINGS: usize = 30;
 #[derive(Copy, Clone, Default)]
 pub struct side_t {
-    pub textureoffset: fixed_t,
-    pub rowoffset: fixed_t,
+    pub textureoffset: Fixed,
+    pub rowoffset: Fixed,
     pub toptexture: i16,
     pub bottomtexture: i16,
     pub midtexture: i16,
@@ -2698,9 +2691,9 @@ pub use plattype_e::*;
 #[derive(Copy, Clone, Default)]
 pub struct plat_t {
     pub sector: SectorRef,
-    pub speed: fixed_t,
-    pub low: fixed_t,
-    pub high: fixed_t,
+    pub speed: Fixed,
+    pub low: Fixed,
+    pub high: Fixed,
     pub wait: i32,
     pub count: i32,
     pub status: plat_e,
@@ -2741,8 +2734,8 @@ pub use vldoor_e::*;
 pub struct vldoor_t {
     pub type_0: vldoor_e,
     pub sector: SectorRef,
-    pub topheight: fixed_t,
-    pub speed: fixed_t,
+    pub topheight: Fixed,
+    pub speed: Fixed,
     pub direction: i32,
     pub topwait: i32,
     pub topcountdown: i32,
@@ -2818,12 +2811,12 @@ pub use dirtype_t::*;
 pub const ANG180: Angle = Angle(0x80000000);
 pub const ML_TWOSIDED: i32 = 4;
 pub const ML_SOUNDBLOCK: i32 = 64;
-pub const FLOATSPEED: i32 = FRACUNIT * 4;
+pub const FLOATSPEED: Fixed = Fixed::from_int(4);
 pub const MAPBLOCKSHIFT: i32 = FRACBITS + 7;
-pub const MELEERANGE: i32 = 64 * FRACUNIT;
-pub const MISSILERANGE: i32 = 32 * 64 * FRACUNIT;
+pub const MELEERANGE: Fixed = Fixed::from_int(64);
+pub const MISSILERANGE: Fixed = Fixed::from_int(32 * 64);
 pub const FATSPREAD: Angle = Angle(ANG90.0 / 8);
-pub const SKULLSPEED: i32 = 20 * FRACUNIT;
+pub const SKULLSPEED: Fixed = Fixed::from_int(20);
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum stair_e {
     build8 = 0,
@@ -2847,16 +2840,16 @@ pub struct floormove_t {
     pub direction: i32,
     pub newspecial: i32,
     pub texture: i16,
-    pub floordestheight: fixed_t,
-    pub speed: fixed_t,
+    pub floordestheight: Fixed,
+    pub speed: Fixed,
 }
-pub const FLOORSPEED: i32 = FRACUNIT;
-pub type C2RustUnnamed_IRONTICS = u32;
+pub const FLOORSPEED: i32 = FRACUNIT.0;
+pub type C2RustUnnamed_IRONTICS = i32;
 pub const IRONTICS: C2RustUnnamed_IRONTICS = 2100;
 pub const INFRATICS: C2RustUnnamed_IRONTICS = 4200;
 pub const INVISTICS: C2RustUnnamed_IRONTICS = 2100;
 pub const INVULNTICS: C2RustUnnamed_IRONTICS = 1050;
-pub type C2RustUnnamed_CF_NOMOMENTUM = u32;
+pub type C2RustUnnamed_CF_NOMOMENTUM = i32;
 pub const CF_NOMOMENTUM: C2RustUnnamed_CF_NOMOMENTUM = 4;
 pub const CF_GODMODE: C2RustUnnamed_CF_NOMOMENTUM = 2;
 pub const CF_NOCLIP: C2RustUnnamed_CF_NOMOMENTUM = 1;
@@ -2915,14 +2908,14 @@ pub const STROBEBRIGHT: i32 = 5;
 pub const SLOWDARK: i32 = 35;
 #[derive(Copy, Clone)]
 pub struct divline_t {
-    pub x: fixed_t,
-    pub y: fixed_t,
-    pub dx: fixed_t,
-    pub dy: fixed_t,
+    pub x: Fixed,
+    pub y: Fixed,
+    pub dx: Fixed,
+    pub dy: Fixed,
 }
 #[derive(Copy, Clone)]
 pub struct intercept_t {
-    pub frac: fixed_t,
+    pub frac: Fixed,
     pub isaline: bool,
     pub d: C2RustUnnamed_98e6d6ff,
 }
@@ -2935,31 +2928,31 @@ pub const DEH_DEFAULT_SPECIES_INFIGHTING: i32 = 0;
 pub const deh_species_infighting: i32 = DEH_DEFAULT_SPECIES_INFIGHTING;
 pub const ML_BLOCKING: i32 = 1;
 pub const ML_BLOCKMONSTERS: i32 = 2;
-pub const USERANGE: i32 = 64 * FRACUNIT;
+pub const USERANGE: Fixed = Fixed::from_int(64);
 pub const PT_ADDLINES: i32 = 1;
 pub const PT_ADDTHINGS: i32 = 2;
 pub const MAXSPECIALCROSS_ORIGINAL: i32 = 8;
 pub const DEFAULT_SPECHIT_MAGIC: i32 = 0x1c09c98_i32;
 pub type traverser_t = Option<fn(&mut GameState, intercept_t) -> bool>;
-pub const MAPBLOCKSIZE: i32 = MAPBLOCKUNITS * FRACUNIT;
+pub const MAPBLOCKSIZE: Fixed = Fixed::from_int(MAPBLOCKUNITS);
 pub const MAPBTOFRAC: i32 = MAPBLOCKSHIFT - FRACBITS;
 pub const MAXINTERCEPTS_ORIGINAL: i32 = 128;
 pub const PT_EARLYOUT: i32 = 4;
 pub const MTF_AMBUSH: i32 = 8;
-pub const VIEWHEIGHT: i32 = 41 * FRACUNIT;
-pub const GRAVITY: i32 = FRACUNIT;
-pub const MAXMOVE: i32 = 30 * FRACUNIT;
+pub const VIEWHEIGHT: Fixed = Fixed::from_int(41);
+pub const GRAVITY: i32 = FRACUNIT.0;
+pub const MAXMOVE: Fixed = Fixed::from_int(30);
 pub const ONCEILINGZ: i32 = INT_MAX;
 pub const ITEMQUESIZE: i32 = 128;
 pub const STOPSPEED: i32 = 0x1000_i32;
 pub const FRICTION: i32 = 0xe800_i32;
 pub const PLATWAIT: i32 = 3;
-pub const PLATSPEED: i32 = FRACUNIT;
-pub const MAXPLATS: i32 = 30;
-pub type C2RustUnnamed_NUMPSPRITES = u32;
-pub const NUMPSPRITES: C2RustUnnamed_NUMPSPRITES = 2;
-pub const ps_flash: C2RustUnnamed_NUMPSPRITES = 1;
-pub const ps_weapon: C2RustUnnamed_NUMPSPRITES = 0;
+pub const PLATSPEED: i32 = FRACUNIT.0;
+pub const MAXPLATS: usize = 30;
+pub type C2RustUnnamed_NUMPSPRITES = i32;
+pub const NUMPSPRITES: usize = 2;
+pub const ps_flash: usize = 1;
+pub const ps_weapon: usize = 0;
 pub const DEH_DEFAULT_BFG_CELLS_PER_SHOT: i32 = 40;
 pub const deh_bfg_cells_per_shot: i32 = DEH_DEFAULT_BFG_CELLS_PER_SHOT;
 pub const FINEANGLES: i32 = 8192;
@@ -2975,11 +2968,11 @@ pub const tc_plat: C2RustUnnamed_tc_endspecials = 3;
 pub const tc_floor: C2RustUnnamed_tc_endspecials = 2;
 pub const tc_door: C2RustUnnamed_tc_endspecials = 1;
 pub const tc_ceiling: C2RustUnnamed_tc_endspecials = 0;
-pub type C2RustUnnamed_tc_end = u32;
-pub type C2RustUnnamed_tc_endspecials = u32;
+pub type C2RustUnnamed_tc_end = i32;
+pub type C2RustUnnamed_tc_endspecials = i32;
 pub const SAVEGAME_EOF: i32 = 0x1d_i32;
-pub const VERSIONSIZE: i32 = 16;
-pub type C2RustUnnamed_ML_BLOCKMAP = u32;
+pub const VERSIONSIZE: usize = 16;
+pub type C2RustUnnamed_ML_BLOCKMAP = i32;
 pub const ML_BLOCKMAP: C2RustUnnamed_ML_BLOCKMAP = 10;
 pub const ML_REJECT: C2RustUnnamed_ML_BLOCKMAP = 9;
 pub const ML_SECTORS: C2RustUnnamed_ML_BLOCKMAP = 8;
@@ -3050,7 +3043,7 @@ pub struct mapnode_t {
 pub struct seg_t {
     pub v1: VertexRef,
     pub v2: VertexRef,
-    pub offset: fixed_t,
+    pub offset: Fixed,
     pub angle: Angle,
     pub sidedef: SideRef,
     pub linedef: LineRef,
@@ -3059,17 +3052,17 @@ pub struct seg_t {
 }
 #[derive(Copy, Clone, Default)]
 pub struct node_t {
-    pub x: fixed_t,
-    pub y: fixed_t,
-    pub dx: fixed_t,
-    pub dy: fixed_t,
-    pub bbox: [[fixed_t; 4]; 2],
+    pub x: Fixed,
+    pub y: Fixed,
+    pub dx: Fixed,
+    pub dy: Fixed,
+    pub bbox: [[Fixed; 4]; 2],
     pub children: [u16; 2],
 }
 pub const NF_SUBSECTOR: i32 = 0x8000_i32;
 #[derive(Copy, Clone)]
 pub struct animdef_t {
-    pub istexture: i32,
+    pub istexture: Option<bool>,
     pub endname: [u8; 9],
     pub startname: [u8; 9],
     pub speed: i32,
@@ -3100,7 +3093,7 @@ impl bwhere_e {
 }
 pub use bwhere_e::*;
 pub const FASTDARK: i32 = 15;
-pub const MAXBUTTONS: i32 = 16;
+pub const MAXBUTTONS: usize = 16;
 pub const MAXLINEANIMS: i32 = 64;
 pub const MAX_ADJOINING_SECTORS: i32 = 20;
 pub const DONUT_FLOORHEIGHT_DEFAULT: i32 = 0;
@@ -3121,12 +3114,12 @@ pub struct drawseg_s {
     pub curline: SegRef,
     pub x1: i32,
     pub x2: i32,
-    pub scale1: fixed_t,
-    pub scale2: fixed_t,
-    pub scalestep: fixed_t,
+    pub scale1: Fixed,
+    pub scale2: Fixed,
+    pub scalestep: Fixed,
     pub silhouette: i32,
-    pub bsilheight: fixed_t,
-    pub tsilheight: fixed_t,
+    pub bsilheight: Fixed,
+    pub tsilheight: Fixed,
     /// offsets into `RPlaneState::clipmem` of column 0 (CLIP_NULL for none)
     pub sprtopclip: isize,
     pub sprbottomclip: isize,
@@ -3205,14 +3198,14 @@ pub const __SHRT_MAX__: i32 = 32767;
 pub struct vissprite_s {
     pub x1: i32,
     pub x2: i32,
-    pub gx: fixed_t,
-    pub gy: fixed_t,
-    pub gz: fixed_t,
-    pub gzt: fixed_t,
-    pub startfrac: fixed_t,
-    pub scale: fixed_t,
-    pub xiscale: fixed_t,
-    pub texturemid: fixed_t,
+    pub gx: Fixed,
+    pub gy: Fixed,
+    pub gz: Fixed,
+    pub gzt: Fixed,
+    pub startfrac: Fixed,
+    pub scale: Fixed,
+    pub xiscale: Fixed,
+    pub texturemid: Fixed,
     pub patch: i32,
     pub colormap: usize,
     pub mobjflags: i32,
@@ -3220,7 +3213,7 @@ pub struct vissprite_s {
 pub type vissprite_t = vissprite_s;
 pub const FF_FULLBRIGHT: i32 = 0x8000_i32;
 pub const MAXVISSPRITES: i32 = 128;
-pub const MINZ: i32 = FRACUNIT * 4;
+pub const MINZ: Fixed = Fixed::from_int(4);
 pub const BASEYCENTER: i32 = 100;
 #[derive(Copy, Clone)]
 pub struct musicinfo_t {
@@ -3234,10 +3227,10 @@ pub struct channel_t {
     pub origin: crate::s_sound::SoundOrigin,
     pub handle: i32,
 }
-pub const S_CLIPPING_DIST: i32 = 1200 * FRACUNIT;
-pub const S_CLOSE_DIST: i32 = 200 * FRACUNIT;
-pub const S_ATTENUATOR: i32 = (S_CLIPPING_DIST - S_CLOSE_DIST) >> FRACBITS;
-pub const S_STEREO_SWING: i32 = 96 * FRACUNIT;
+pub const S_CLIPPING_DIST: Fixed = Fixed::from_int(1200);
+pub const S_CLOSE_DIST: Fixed = Fixed::from_int(200);
+pub const S_ATTENUATOR: i32 = (S_CLIPPING_DIST.0 - S_CLOSE_DIST.0) >> FRACBITS;
+pub const S_STEREO_SWING: Fixed = Fixed::from_int(96);
 pub const NORM_SEP: i32 = 128;
 #[derive(Copy, Clone)]
 pub struct sha1_context_s {
@@ -3433,7 +3426,7 @@ impl animenum_t {
     }
 }
 pub use animenum_t::*;
-pub const NUMMAPS: i32 = 9;
+pub const NUMMAPS: usize = 9;
 pub const WI_TITLEY: i32 = 2;
 pub const WI_SPACINGY: i32 = 33;
 pub const SP_STATSX: i32 = 50;
@@ -3470,3 +3463,28 @@ pub struct memblock_s {
 pub const MEM_ALIGN: usize = ::core::mem::size_of::<*mut ::core::ffi::c_void>();
 pub const ZONEID: i32 = 0x1d4a11_i32;
 pub const MINFRAGMENT: i32 = 64;
+
+/// Lets the arrays with one slot per variant be indexed by the enum itself.
+macro_rules! index_by_enum {
+    ($e:ident, $len:literal) => {
+        impl<T> core::ops::Index<$e> for [T; $len] {
+            type Output = T;
+            fn index(&self, i: $e) -> &T {
+                &self[i as usize]
+            }
+        }
+        impl<T> core::ops::IndexMut<$e> for [T; $len] {
+            fn index_mut(&mut self, i: $e) -> &mut T {
+                &mut self[i as usize]
+            }
+        }
+    };
+}
+index_by_enum!(weapontype_t, 9);
+index_by_enum!(powertype_t, 6);
+index_by_enum!(card_t, 6);
+index_by_enum!(ammotype_t, 4);
+pub const AMMO_COUNT: usize = 4;
+pub const WEAPON_COUNT: usize = 9;
+pub const CARD_COUNT: usize = 6;
+pub const POWER_COUNT: usize = 6;

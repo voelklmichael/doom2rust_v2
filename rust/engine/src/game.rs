@@ -136,7 +136,6 @@ impl GameState {
         crate::am_map::am_map_static_init(g);
         crate::sounds::sounds_static_init(g);
         crate::st_stuff::st_stuff_static_init(g);
-        crate::tables::tables_static_init(g);
         crate::wi_stuff::wi_stuff_static_init(g);
         crate::m_menu::m_menu_static_init(g);
         g
@@ -207,11 +206,5 @@ impl GameState {
             w_wad: WWadState::new(),
             i_system: ISystemState::new(),
         }
-    }
-}
-
-impl Default for GameState {
-    fn default() -> Self {
-        Self::new(Box::new(crate::host::NullHost))
     }
 }

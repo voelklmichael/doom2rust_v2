@@ -1,7 +1,6 @@
 //! Renderer setup, view transform and frame driver (C: r_main.c).
 use crate::d_loop::NetUpdate;
 use crate::game::GameState;
-use crate::m_fixed::{FixedDiv, FixedMul};
 use crate::p_setup::PSetupState;
 use crate::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
 use crate::r_data::R_InitData;
@@ -17,130 +16,124 @@ use crate::tables::SlopeDiv;
 use crate::types::SegRef;
 use crate::types::SubsectorRef;
 use crate::types::{
-    fixed_t, node_t, Angle, ANG180, ANG270, ANG90, ANGLETOFINESHIFT, DBITS, DISTMAP, FIELDOFVIEW,
+    node_t, Angle, Fixed, ANG180, ANG270, ANG90, ANGLETOFINESHIFT, DBITS, DISTMAP, FIELDOFVIEW,
     FINEANGLES, FRACBITS, FRACUNIT, LIGHTLEVELS, LIGHTSCALESHIFT, LIGHTZSHIFT, MAXLIGHTSCALE,
     MAXLIGHTZ, NF_SUBSECTOR, NUMCOLORMAPS, SCREENHEIGHT, SCREENWIDTH,
 };
-pub fn R_PointOnSide(x: fixed_t, y: fixed_t, node: &node_t) -> i32 {
-    if node.dx == 0 {
+pub fn R_PointOnSide(x: Fixed, y: Fixed, node: &node_t) -> i32 {
+    if node.dx == Fixed(0) {
         if x <= node.x {
-            return (node.dy > 0) as i32;
+            return (node.dy > Fixed(0)) as i32;
         }
-        return (node.dy < 0) as i32;
+        return (node.dy < Fixed(0)) as i32;
     }
-    if node.dy == 0 {
+    if node.dy == Fixed(0) {
         if y <= node.y {
-            return (node.dx < 0) as i32;
+            return (node.dx < Fixed(0)) as i32;
         }
-        return (node.dx > 0) as i32;
+        return (node.dx > Fixed(0)) as i32;
     }
-    let dx: fixed_t = x - node.x;
-    let dy: fixed_t = y - node.y;
-    if (node.dy ^ node.dx ^ dx ^ dy) as u32 & 0x80000000_u32 != 0 {
-        if (node.dy ^ dx) as u32 & 0x80000000_u32 != 0 {
+    let dx: Fixed = x - node.x;
+    let dy: Fixed = y - node.y;
+    if (node.dy ^ node.dx ^ dx ^ dy).0 as u32 & 0x80000000_u32 != 0 {
+        if (node.dy ^ dx).0 as u32 & 0x80000000_u32 != 0 {
             return 1;
         }
         return 0;
     }
-    let left: fixed_t = FixedMul(node.dy >> FRACBITS, dx);
-    let right: fixed_t = FixedMul(dy, node.dx >> FRACBITS);
+    let left: Fixed = Fixed(node.dy >> FRACBITS) * dx;
+    let right: Fixed = dy * Fixed(node.dx >> FRACBITS);
     if right < left {
         return 0;
     }
     1
 }
-pub fn R_PointOnSegSide(ps: &PSetupState, x: fixed_t, y: fixed_t, line: SegRef) -> i32 {
-    let lx: fixed_t = line.get(ps).v1.get(ps).x;
-    let ly: fixed_t = line.get(ps).v1.get(ps).y;
-    let ldx: fixed_t = line.get(ps).v2.get(ps).x - lx;
-    let ldy: fixed_t = line.get(ps).v2.get(ps).y - ly;
-    if ldx == 0 {
+pub fn R_PointOnSegSide(ps: &PSetupState, x: Fixed, y: Fixed, line: SegRef) -> i32 {
+    let lx: Fixed = line.get(ps).v1.get(ps).x;
+    let ly: Fixed = line.get(ps).v1.get(ps).y;
+    let ldx: Fixed = line.get(ps).v2.get(ps).x - lx;
+    let ldy: Fixed = line.get(ps).v2.get(ps).y - ly;
+    if ldx == Fixed(0) {
         if x <= lx {
-            return (ldy > 0) as i32;
+            return (ldy > Fixed(0)) as i32;
         }
-        return (ldy < 0) as i32;
+        return (ldy < Fixed(0)) as i32;
     }
-    if ldy == 0 {
+    if ldy == Fixed(0) {
         if y <= ly {
-            return (ldx < 0) as i32;
+            return (ldx < Fixed(0)) as i32;
         }
-        return (ldx > 0) as i32;
+        return (ldx > Fixed(0)) as i32;
     }
-    let dx: fixed_t = x - lx;
-    let dy: fixed_t = y - ly;
-    if (ldy ^ ldx ^ dx ^ dy) as u32 & 0x80000000_u32 != 0 {
-        if (ldy ^ dx) as u32 & 0x80000000_u32 != 0 {
+    let dx: Fixed = x - lx;
+    let dy: Fixed = y - ly;
+    if (ldy ^ ldx ^ dx ^ dy).0 as u32 & 0x80000000_u32 != 0 {
+        if (ldy ^ dx).0 as u32 & 0x80000000_u32 != 0 {
             return 1;
         }
         return 0;
     }
-    let left: fixed_t = FixedMul(ldy >> FRACBITS, dx);
-    let right: fixed_t = FixedMul(dy, ldx >> FRACBITS);
+    let left: Fixed = Fixed(ldy >> FRACBITS) * dx;
+    let right: Fixed = dy * Fixed(ldx >> FRACBITS);
     if right < left {
         return 0;
     }
     1
 }
-pub fn R_PointToAngle(g: &mut GameState, mut x: fixed_t, mut y: fixed_t) -> Angle {
+pub fn R_PointToAngle(g: &mut GameState, mut x: Fixed, mut y: Fixed) -> Angle {
     x -= g.r_main.viewx;
     y -= g.r_main.viewy;
-    if x == 0 && y == 0 {
+    if x == Fixed(0) && y == Fixed(0) {
         return Angle(0);
     }
-    if x >= 0 {
-        if y >= 0 {
+    if x >= Fixed(0) {
+        if y >= Fixed(0) {
             if x > y {
-                g.tables.tantoangle[SlopeDiv(y as u32, x as u32) as usize]
+                g.tables.tantoangle[SlopeDiv(y.0 as u32, x.0 as u32) as usize]
             } else {
                 ANG90
                     .wrapping_sub(Angle(1))
-                    .wrapping_sub(g.tables.tantoangle[SlopeDiv(x as u32, y as u32) as usize])
+                    .wrapping_sub(g.tables.tantoangle[SlopeDiv(x.0 as u32, y.0 as u32) as usize])
             }
         } else {
             y = -y;
             if x > y {
-                g.tables.tantoangle[SlopeDiv(y as u32, x as u32) as usize].wrapping_neg()
+                g.tables.tantoangle[SlopeDiv(y.0 as u32, x.0 as u32) as usize].wrapping_neg()
             } else {
-                ANG270.wrapping_add(g.tables.tantoangle[SlopeDiv(x as u32, y as u32) as usize])
+                ANG270.wrapping_add(g.tables.tantoangle[SlopeDiv(x.0 as u32, y.0 as u32) as usize])
             }
         }
     } else {
         x = -x;
-        if y >= 0 {
+        if y >= Fixed(0) {
             if x > y {
                 ANG180
                     .wrapping_sub(Angle(1))
-                    .wrapping_sub(g.tables.tantoangle[SlopeDiv(y as u32, x as u32) as usize])
+                    .wrapping_sub(g.tables.tantoangle[SlopeDiv(y.0 as u32, x.0 as u32) as usize])
             } else {
-                (ANG90).wrapping_add(g.tables.tantoangle[SlopeDiv(x as u32, y as u32) as usize])
+                (ANG90).wrapping_add(g.tables.tantoangle[SlopeDiv(x.0 as u32, y.0 as u32) as usize])
             }
         } else {
             y = -y;
             if x > y {
-                ANG180.wrapping_add(g.tables.tantoangle[SlopeDiv(y as u32, x as u32) as usize])
+                ANG180.wrapping_add(g.tables.tantoangle[SlopeDiv(y.0 as u32, x.0 as u32) as usize])
             } else {
                 ANG270
                     .wrapping_sub(Angle(1))
-                    .wrapping_sub(g.tables.tantoangle[SlopeDiv(x as u32, y as u32) as usize])
+                    .wrapping_sub(g.tables.tantoangle[SlopeDiv(x.0 as u32, y.0 as u32) as usize])
             }
         }
     }
 }
-pub fn R_PointToAngle2(
-    g: &mut GameState,
-    x1: fixed_t,
-    y1: fixed_t,
-    x2: fixed_t,
-    y2: fixed_t,
-) -> Angle {
+pub fn R_PointToAngle2(g: &mut GameState, x1: Fixed, y1: Fixed, x2: Fixed, y2: Fixed) -> Angle {
     g.r_main.viewx = x1;
     g.r_main.viewy = y1;
     R_PointToAngle(g, x2, y2)
 }
-pub fn R_PointToDist(g: &mut GameState, x: fixed_t, y: fixed_t) -> fixed_t {
-    let mut dx: fixed_t;
-    let mut dy: fixed_t;
-    let temp: fixed_t;
+pub fn R_PointToDist(g: &mut GameState, x: Fixed, y: Fixed) -> Fixed {
+    let mut dx: Fixed;
+    let mut dy: Fixed;
+    let temp: Fixed;
 
     dx = (x - g.r_main.viewx).wrapping_abs();
     dy = (y - g.r_main.viewy).wrapping_abs();
@@ -149,32 +142,27 @@ pub fn R_PointToDist(g: &mut GameState, x: fixed_t, y: fixed_t) -> fixed_t {
         dx = dy;
         dy = temp;
     }
-    let frac: fixed_t = if dx != 0 {
-        FixedDiv(dy, dx)
-    } else {
-        0 as fixed_t
-    };
-    let angle: i32 = (g.tables.tantoangle[(frac >> DBITS) as usize].wrapping_add(ANG90)
-        >> ANGLETOFINESHIFT) as i32;
-    let dist: fixed_t = FixedDiv(dx, g.tables.finesine[angle as usize]);
+    let frac: Fixed = if dx != Fixed(0) { dy / dx } else { Fixed(0) };
+    let angle: Angle = g.tables.tantoangle[(frac >> DBITS) as usize].wrapping_add(ANG90);
+    let dist: Fixed = dx / angle.sin(&g.tables);
     dist
 }
 pub fn R_InitPointToAngle() {}
-pub fn R_ScaleFromGlobalAngle(g: &mut GameState, visangle: Angle) -> fixed_t {
-    let mut scale: fixed_t;
+pub fn R_ScaleFromGlobalAngle(g: &mut GameState, visangle: Angle) -> Fixed {
+    let mut scale: Fixed;
 
     let anglea: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(g.r_main.viewangle));
     let angleb: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(g.r_segs.rw_normalangle));
-    let sinea: i32 = g.tables.finesine[anglea.fine()];
-    let sineb: i32 = g.tables.finesine[angleb.fine()];
-    let num: fixed_t = FixedMul(g.r_main.projection, sineb) << g.r_main.detailshift;
-    let den: i32 = FixedMul(g.r_segs.rw_distance, sinea);
+    let sinea: Fixed = anglea.sin(&g.tables);
+    let sineb: Fixed = angleb.sin(&g.tables);
+    let num: Fixed = (g.r_main.projection * sineb) << g.r_main.detailshift;
+    let den: i32 = (g.r_segs.rw_distance * sinea).0;
     if den > num >> 16 {
-        scale = FixedDiv(num, den);
+        scale = num / Fixed(den);
         if scale > 64 * FRACUNIT {
             scale = 64 * FRACUNIT;
-        } else if scale < 256 {
-            scale = 256 as fixed_t;
+        } else if scale < Fixed(256) {
+            scale = Fixed(256);
         }
     } else {
         scale = 64 * FRACUNIT;
@@ -187,19 +175,16 @@ pub fn R_InitTextureMapping(g: &mut GameState) {
     let mut x: i32;
     let mut t: i32;
 
-    let focallength: fixed_t = FixedDiv(
-        g.r_main.centerxfrac,
-        g.tables.finetangent[(FINEANGLES / 4 + FIELDOFVIEW / 2) as usize],
-    );
-    i = 0;
-    while i < FINEANGLES / 2 {
+    let focallength: Fixed =
+        g.r_main.centerxfrac / g.tables.finetangent[(FINEANGLES / 4 + FIELDOFVIEW / 2) as usize];
+    for i in 0..FINEANGLES / 2 {
         if g.tables.finetangent[i as usize] > FRACUNIT * 2 {
             t = -1;
         } else if g.tables.finetangent[i as usize] < -FRACUNIT * 2 {
             t = g.r_draw.viewwidth + 1;
         } else {
-            t = FixedMul(g.tables.finetangent[i as usize], focallength);
-            t = (g.r_main.centerxfrac - t + FRACUNIT - 1) >> FRACBITS;
+            t = (g.tables.finetangent[i as usize] * focallength).0;
+            t = (g.r_main.centerxfrac - Fixed(t) + FRACUNIT - Fixed(1)) >> FRACBITS;
             if t < -1 {
                 t = -1;
             } else if t > g.r_draw.viewwidth + 1 {
@@ -207,7 +192,6 @@ pub fn R_InitTextureMapping(g: &mut GameState) {
             }
         }
         g.r_main.viewangletox[i as usize] = t;
-        i += 1;
     }
     x = 0;
     while x <= g.r_draw.viewwidth {
@@ -219,29 +203,23 @@ pub fn R_InitTextureMapping(g: &mut GameState) {
             Angle((i << ANGLETOFINESHIFT) as u32).wrapping_sub(ANG90);
         x += 1;
     }
-    i = 0;
-    while i < FINEANGLES / 2 {
+    for i in 0..FINEANGLES / 2 {
         if g.r_main.viewangletox[i as usize] == -1 {
             g.r_main.viewangletox[i as usize] = 0;
         } else if g.r_main.viewangletox[i as usize] == g.r_draw.viewwidth + 1 {
             g.r_main.viewangletox[i as usize] = g.r_draw.viewwidth;
         }
-        i += 1;
     }
     g.r_main.clipangle = g.r_main.xtoviewangle[0_usize];
 }
 pub fn R_InitLightTables(g: &mut GameState) {
-    let mut i: i32;
-    let mut j: i32;
     let mut level: i32;
     let mut startmap: i32;
     let mut scale: i32;
-    i = 0;
-    while i < LIGHTLEVELS {
+    for i in 0..LIGHTLEVELS {
         startmap = (LIGHTLEVELS - 1 - i) * 2 * NUMCOLORMAPS / LIGHTLEVELS;
-        j = 0;
-        while j < MAXLIGHTZ {
-            scale = FixedDiv(SCREENWIDTH / 2 * FRACUNIT, (j + 1) << LIGHTZSHIFT);
+        for j in 0..MAXLIGHTZ {
+            scale = ((SCREENWIDTH / 2 * FRACUNIT) / Fixed((j + 1) << LIGHTZSHIFT)).0;
             scale >>= LIGHTSCALESHIFT;
             level = startmap - scale / DISTMAP;
             if level < 0 {
@@ -251,9 +229,7 @@ pub fn R_InitLightTables(g: &mut GameState) {
                 level = NUMCOLORMAPS - 1;
             }
             g.r_main.zlight[i as usize][j as usize] = (level * 256) as usize;
-            j += 1;
         }
-        i += 1;
     }
 }
 pub fn R_SetViewSize(g: &mut GameState, blocks: i32, detail: i32) {
@@ -262,10 +238,8 @@ pub fn R_SetViewSize(g: &mut GameState, blocks: i32, detail: i32) {
     g.r_main.setdetail = detail;
 }
 pub fn R_ExecuteSetViewSize(g: &mut GameState) {
-    let mut cosadj: fixed_t;
-    let mut dy: fixed_t;
-    let mut i: i32;
-    let mut j: i32;
+    let mut cosadj: Fixed;
+    let mut dy: Fixed;
     let mut level: i32;
     let mut startmap: i32;
     g.r_main.setsizeneeded = false;
@@ -280,8 +254,8 @@ pub fn R_ExecuteSetViewSize(g: &mut GameState) {
     g.r_draw.viewwidth = g.r_draw.scaledviewwidth >> g.r_main.detailshift;
     g.r_main.centery = g.r_draw.viewheight / 2;
     g.r_main.centerx = g.r_draw.viewwidth / 2;
-    g.r_main.centerxfrac = g.r_main.centerx << FRACBITS;
-    g.r_main.centeryfrac = g.r_main.centery << FRACBITS;
+    g.r_main.centerxfrac = Fixed(g.r_main.centerx << FRACBITS);
+    g.r_main.centeryfrac = Fixed(g.r_main.centery << FRACBITS);
     g.r_main.projection = g.r_main.centerxfrac;
     if g.r_main.detailshift == 0 {
         g.r_main.basecolfunc = Some(R_DrawColumn as fn(&mut GameState));
@@ -304,34 +278,27 @@ pub fn R_ExecuteSetViewSize(g: &mut GameState) {
     R_InitTextureMapping(g);
     g.r_things.pspritescale = FRACUNIT * g.r_draw.viewwidth / SCREENWIDTH;
     g.r_things.pspriteiscale = FRACUNIT * SCREENWIDTH / g.r_draw.viewwidth;
-    i = 0;
-    while i < g.r_draw.viewwidth {
+    for i in 0..g.r_draw.viewwidth {
         g.r_plane.clipmem[(CLIP_SCREENH + i as isize) as usize] = g.r_draw.viewheight as i16;
-        i += 1;
     }
-    i = 0;
-    while i < g.r_draw.viewheight {
-        dy = ((i - g.r_draw.viewheight / 2) << FRACBITS) + FRACUNIT / 2;
-        dy = (dy as i32).wrapping_abs();
-        g.r_plane.yslope[i as usize] = FixedDiv(
-            ((g.r_draw.viewwidth as fixed_t) << g.r_main.detailshift) / 2 * FRACUNIT,
-            dy,
+    for i in 0..g.r_draw.viewheight {
+        dy = Fixed((i - g.r_draw.viewheight / 2) << FRACBITS) + FRACUNIT / 2;
+        dy = Fixed(dy.0.wrapping_abs());
+        g.r_plane.yslope[i as usize] =
+            ((Fixed(g.r_draw.viewwidth) << g.r_main.detailshift) / 2 * FRACUNIT.0) / dy;
+    }
+    for i in 0..g.r_draw.viewwidth {
+        cosadj = Fixed(
+            (g.tables.finesine
+                [2048 + (g.r_main.xtoviewangle[i as usize] >> ANGLETOFINESHIFT) as usize]
+                .wrapping_abs())
+            .0,
         );
-        i += 1;
+        g.r_plane.distscale[i as usize] = FRACUNIT / cosadj;
     }
-    i = 0;
-    while i < g.r_draw.viewwidth {
-        cosadj = g.tables.finesine
-            [2048 + (g.r_main.xtoviewangle[i as usize] >> ANGLETOFINESHIFT) as usize]
-            .wrapping_abs();
-        g.r_plane.distscale[i as usize] = FixedDiv(FRACUNIT, cosadj);
-        i += 1;
-    }
-    i = 0;
-    while i < LIGHTLEVELS {
+    for i in 0..LIGHTLEVELS {
         startmap = (LIGHTLEVELS - 1 - i) * 2 * NUMCOLORMAPS / LIGHTLEVELS;
-        j = 0;
-        while j < MAXLIGHTSCALE {
+        for j in 0..MAXLIGHTSCALE {
             level =
                 startmap - j * SCREENWIDTH / (g.r_draw.viewwidth << g.r_main.detailshift) / DISTMAP;
             if level < 0 {
@@ -341,9 +308,7 @@ pub fn R_ExecuteSetViewSize(g: &mut GameState) {
                 level = NUMCOLORMAPS - 1;
             }
             g.r_main.scalelight[i as usize][j as usize] = (level * 256) as usize;
-            j += 1;
         }
-        i += 1;
     }
 }
 pub fn R_Init(g: &mut GameState) {
@@ -367,7 +332,7 @@ pub fn R_Init(g: &mut GameState) {
     host_print!(g, ".");
     g.r_main.framecount = 0;
 }
-pub fn R_PointInSubsector(g: &mut GameState, x: fixed_t, y: fixed_t) -> SubsectorRef {
+pub fn R_PointInSubsector(g: &mut GameState, x: Fixed, y: Fixed) -> SubsectorRef {
     if g.p_setup.numnodes == 0 {
         return SubsectorRef(0);
     }
@@ -381,7 +346,6 @@ pub fn R_PointInSubsector(g: &mut GameState, x: fixed_t, y: fixed_t) -> Subsecto
 }
 pub fn R_SetupFrame(g: &mut GameState, player_num: usize) {
     let player = g.g_game.players[player_num];
-    let mut i: i32;
     g.r_main.viewplayer = player_num;
     g.r_main.viewx = g.p_tick.mobj(player.mo).x;
     g.r_main.viewy = g.p_tick.mobj(player.mo).y;
@@ -392,15 +356,13 @@ pub fn R_SetupFrame(g: &mut GameState, player_num: usize) {
         .wrapping_add(Angle(g.r_main.viewangleoffset as u32));
     g.r_main.extralight = player.extralight;
     g.r_main.viewz = player.viewz;
-    g.r_main.viewsin = g.tables.finesine[g.r_main.viewangle.fine()];
-    g.r_main.viewcos = g.tables.finesine[2048 + g.r_main.viewangle.fine()];
+    g.r_main.viewsin = Fixed(g.r_main.viewangle.sin(&g.tables).0);
+    g.r_main.viewcos = Fixed(g.r_main.viewangle.cos(&g.tables).0);
     g.r_main.sscount = 0;
     if player.fixedcolormap != 0 {
         g.r_main.fixedcolormap = (player.fixedcolormap * 256) as usize;
-        i = 0;
-        while i < MAXLIGHTSCALE {
+        for i in 0..MAXLIGHTSCALE {
             g.r_main.scalelightfixed[i as usize] = g.r_main.fixedcolormap;
-            i += 1;
         }
         g.r_segs.walllights = g.r_main.scalelightfixed;
     } else {
@@ -432,19 +394,19 @@ pub struct RMainState {
     pub fixedcolormap: usize,
     pub centerx: i32,
     pub centery: i32,
-    pub centerxfrac: fixed_t,
-    pub centeryfrac: fixed_t,
-    pub projection: fixed_t,
+    pub centerxfrac: Fixed,
+    pub centeryfrac: Fixed,
+    pub projection: Fixed,
     pub framecount: i32,
     pub sscount: i32,
     pub linecount: i32,
     pub loopcount: i32,
-    pub viewx: fixed_t,
-    pub viewy: fixed_t,
-    pub viewz: fixed_t,
+    pub viewx: Fixed,
+    pub viewy: Fixed,
+    pub viewz: Fixed,
     pub viewangle: Angle,
-    pub viewcos: fixed_t,
-    pub viewsin: fixed_t,
+    pub viewcos: Fixed,
+    pub viewsin: Fixed,
     pub viewplayer: usize,
     pub detailshift: i32,
     pub clipangle: Angle,
@@ -471,19 +433,19 @@ impl RMainState {
             fixedcolormap: CM_NULL,
             centerx: 0,
             centery: 0,
-            centerxfrac: 0,
-            centeryfrac: 0,
-            projection: 0,
+            centerxfrac: Fixed(0),
+            centeryfrac: Fixed(0),
+            projection: Fixed(0),
             framecount: 0,
             sscount: 0,
             linecount: 0,
             loopcount: 0,
-            viewx: 0,
-            viewy: 0,
-            viewz: 0,
+            viewx: Fixed(0),
+            viewy: Fixed(0),
+            viewz: Fixed(0),
             viewangle: Angle(0),
-            viewcos: 0,
-            viewsin: 0,
+            viewcos: Fixed(0),
+            viewsin: Fixed(0),
             viewplayer: 0,
             detailshift: 0,
             clipangle: Angle(0),
@@ -503,11 +465,5 @@ impl RMainState {
             setdetail: 0,
             validcount: 1,
         }
-    }
-}
-
-impl Default for RMainState {
-    fn default() -> Self {
-        Self::new()
     }
 }

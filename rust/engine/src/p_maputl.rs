@@ -1,5 +1,4 @@
 //! Map geometry utilities: blockmap iteration, line sides, intercepts (C: p_maputl.c).
-use crate::m_fixed::{FixedDiv, FixedMul};
 use crate::p_setup::PSetupState;
 use crate::prelude::*;
 use crate::types::LineRef;
@@ -9,63 +8,63 @@ use crate::types::*;
 
 use crate::game::GameState;
 use crate::r_main::R_PointInSubsector;
-pub fn P_AproxDistance(mut dx: fixed_t, mut dy: fixed_t) -> fixed_t {
+pub fn P_AproxDistance(mut dx: Fixed, mut dy: Fixed) -> Fixed {
     dx = dx.wrapping_abs();
     dy = dy.wrapping_abs();
     if dx < dy {
-        return dx + dy - (dx >> 1);
+        return dx + dy - Fixed(dx >> 1);
     }
-    dx + dy - (dy >> 1)
+    dx + dy - Fixed(dy >> 1)
 }
-pub fn P_PointOnLineSide(ps: &PSetupState, x: fixed_t, y: fixed_t, line: LineRef) -> i32 {
-    if line.get(ps).dx == 0 {
+pub fn P_PointOnLineSide(ps: &PSetupState, x: Fixed, y: Fixed, line: LineRef) -> i32 {
+    if line.get(ps).dx == Fixed(0) {
         if x <= line.get(ps).v1.get(ps).x {
-            return (line.get(ps).dy > 0) as i32;
+            return (line.get(ps).dy > Fixed(0)) as i32;
         }
-        return (line.get(ps).dy < 0) as i32;
+        return (line.get(ps).dy < Fixed(0)) as i32;
     }
-    if line.get(ps).dy == 0 {
+    if line.get(ps).dy == Fixed(0) {
         if y <= line.get(ps).v1.get(ps).y {
-            return (line.get(ps).dx < 0) as i32;
+            return (line.get(ps).dx < Fixed(0)) as i32;
         }
-        return (line.get(ps).dx > 0) as i32;
+        return (line.get(ps).dx > Fixed(0)) as i32;
     }
-    let dx: fixed_t = x - line.get(ps).v1.get(ps).x;
-    let dy: fixed_t = y - line.get(ps).v1.get(ps).y;
-    let left: fixed_t = FixedMul(line.get(ps).dy >> FRACBITS, dx);
-    let right: fixed_t = FixedMul(dy, line.get(ps).dx >> FRACBITS);
+    let dx: Fixed = x - line.get(ps).v1.get(ps).x;
+    let dy: Fixed = y - line.get(ps).v1.get(ps).y;
+    let left: Fixed = Fixed(line.get(ps).dy >> FRACBITS) * dx;
+    let right: Fixed = dy * Fixed(line.get(ps).dx >> FRACBITS);
     if right < left {
         return 0;
     }
     1
 }
-pub fn P_BoxOnLineSide(ps: &PSetupState, tmbox: &[fixed_t; 4], ld: LineRef) -> i32 {
+pub fn P_BoxOnLineSide(ps: &PSetupState, tmbox: &[Fixed; 4], ld: LineRef) -> i32 {
     let mut p1: i32;
     let mut p2: i32;
     match ld.get(ps).slopetype {
         ST_HORIZONTAL => {
-            p1 = (tmbox[BOXTOP as usize] > ld.get(ps).v1.get(ps).y) as i32;
-            p2 = (tmbox[BOXBOTTOM as usize] > ld.get(ps).v1.get(ps).y) as i32;
-            if ld.get(ps).dx < 0 {
+            p1 = (tmbox[BOXTOP] > ld.get(ps).v1.get(ps).y) as i32;
+            p2 = (tmbox[BOXBOTTOM] > ld.get(ps).v1.get(ps).y) as i32;
+            if ld.get(ps).dx < Fixed(0) {
                 p1 ^= 1;
                 p2 ^= 1;
             }
         }
         ST_VERTICAL => {
-            p1 = (tmbox[BOXRIGHT as usize] < ld.get(ps).v1.get(ps).x) as i32;
-            p2 = (tmbox[BOXLEFT as usize] < ld.get(ps).v1.get(ps).x) as i32;
-            if ld.get(ps).dy < 0 {
+            p1 = (tmbox[BOXRIGHT] < ld.get(ps).v1.get(ps).x) as i32;
+            p2 = (tmbox[BOXLEFT] < ld.get(ps).v1.get(ps).x) as i32;
+            if ld.get(ps).dy < Fixed(0) {
                 p1 ^= 1;
                 p2 ^= 1;
             }
         }
         ST_POSITIVE => {
-            p1 = P_PointOnLineSide(ps, tmbox[BOXLEFT as usize], tmbox[BOXTOP as usize], ld);
-            p2 = P_PointOnLineSide(ps, tmbox[BOXRIGHT as usize], tmbox[BOXBOTTOM as usize], ld);
+            p1 = P_PointOnLineSide(ps, tmbox[BOXLEFT], tmbox[BOXTOP], ld);
+            p2 = P_PointOnLineSide(ps, tmbox[BOXRIGHT], tmbox[BOXBOTTOM], ld);
         }
         ST_NEGATIVE => {
-            p1 = P_PointOnLineSide(ps, tmbox[BOXRIGHT as usize], tmbox[BOXTOP as usize], ld);
-            p2 = P_PointOnLineSide(ps, tmbox[BOXLEFT as usize], tmbox[BOXBOTTOM as usize], ld);
+            p1 = P_PointOnLineSide(ps, tmbox[BOXRIGHT], tmbox[BOXTOP], ld);
+            p2 = P_PointOnLineSide(ps, tmbox[BOXLEFT], tmbox[BOXBOTTOM], ld);
         }
     }
     if p1 == p2 {
@@ -73,29 +72,29 @@ pub fn P_BoxOnLineSide(ps: &PSetupState, tmbox: &[fixed_t; 4], ld: LineRef) -> i
     }
     -1
 }
-pub fn P_PointOnDivlineSide(x: fixed_t, y: fixed_t, line: divline_t) -> i32 {
-    if line.dx == 0 {
+pub fn P_PointOnDivlineSide(x: Fixed, y: Fixed, line: divline_t) -> i32 {
+    if line.dx == Fixed(0) {
         if x <= line.x {
-            return (line.dy > 0) as i32;
+            return (line.dy > Fixed(0)) as i32;
         }
-        return (line.dy < 0) as i32;
+        return (line.dy < Fixed(0)) as i32;
     }
-    if line.dy == 0 {
+    if line.dy == Fixed(0) {
         if y <= line.y {
-            return (line.dx < 0) as i32;
+            return (line.dx < Fixed(0)) as i32;
         }
-        return (line.dx > 0) as i32;
+        return (line.dx > Fixed(0)) as i32;
     }
-    let dx: fixed_t = x - line.x;
-    let dy: fixed_t = y - line.y;
-    if (line.dy ^ line.dx ^ dx ^ dy) as u32 & 0x80000000_u32 != 0 {
-        if (line.dy ^ dx) as u32 & 0x80000000_u32 != 0 {
+    let dx: Fixed = x - line.x;
+    let dy: Fixed = y - line.y;
+    if (line.dy ^ line.dx ^ dx ^ dy).0 as u32 & 0x80000000_u32 != 0 {
+        if (line.dy ^ dx).0 as u32 & 0x80000000_u32 != 0 {
             return 1;
         }
         return 0;
     }
-    let left: fixed_t = FixedMul(line.dy >> 8, dx >> 8);
-    let right: fixed_t = FixedMul(dy >> 8, line.dx >> 8);
+    let left: Fixed = Fixed(line.dy >> 8) * Fixed(dx >> 8);
+    let right: Fixed = Fixed(dy >> 8) * Fixed(line.dx >> 8);
     if right < left {
         return 0;
     }
@@ -110,18 +109,18 @@ pub fn P_MakeDivline(ps: &PSetupState, li: LineRef) -> divline_t {
         dy: li.get(ps).dy,
     }
 }
-pub fn P_InterceptVector(v2: divline_t, v1: divline_t) -> fixed_t {
-    let den: fixed_t = FixedMul(v1.dy >> 8, v2.dx) - FixedMul(v1.dx >> 8, v2.dy);
-    if den == 0 {
-        return 0 as fixed_t;
+pub fn P_InterceptVector(v2: divline_t, v1: divline_t) -> Fixed {
+    let den: Fixed = (Fixed(v1.dy >> 8) * v2.dx) - (Fixed(v1.dx >> 8) * v2.dy);
+    if den == Fixed(0) {
+        return Fixed(0);
     }
-    let num: fixed_t = FixedMul((v1.x - v2.x) >> 8, v1.dy) + FixedMul((v2.y - v1.y) >> 8, v1.dx);
-    let frac: fixed_t = FixedDiv(num, den);
+    let num: Fixed = (Fixed((v1.x - v2.x) >> 8) * v1.dy) + (Fixed((v2.y - v1.y) >> 8) * v1.dx);
+    let frac: Fixed = num / den;
     frac
 }
 pub fn P_LineOpening(g: &mut GameState, linedef: LineRef) {
     if linedef.get(&g.p_setup).sidenum[1_usize] as i32 == -1 {
-        g.p_maputl.openrange = 0 as fixed_t;
+        g.p_maputl.openrange = Fixed(0);
         return;
     }
     let front: SectorRef = linedef.get(&g.p_setup).frontsector;
@@ -143,7 +142,7 @@ pub fn P_LineOpening(g: &mut GameState, linedef: LineRef) {
 pub fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
     let blockx: i32;
     let blocky: i32;
-    if g.p_tick.mobj(thing).flags & MF_NOSECTOR as i32 == 0 {
+    if g.p_tick.mobj(thing).flags & MF_NOSECTOR == 0 {
         if !!g.p_tick.alive(g.p_tick.mobj(thing).snext) {
             g.p_tick.mobj_mut(g.p_tick.mobj(thing).snext).sprev = g.p_tick.mobj(thing).sprev;
         }
@@ -155,7 +154,7 @@ pub fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
                 .thinglist = g.p_tick.mobj(thing).snext;
         }
     }
-    if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP as i32 == 0 {
+    if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP == 0 {
         if !!g.p_tick.alive(g.p_tick.mobj(thing).bnext) {
             g.p_tick.mobj_mut(g.p_tick.mobj(thing).bnext).bprev = g.p_tick.mobj(thing).bprev;
         }
@@ -182,7 +181,7 @@ pub fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
     let _link: *mut *mut mobj_t = ::core::ptr::null_mut::<*mut mobj_t>();
     let ss: SubsectorRef = R_PointInSubsector(g, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y);
     g.p_tick.mobj_mut(thing).subsector = ss;
-    if g.p_tick.mobj(thing).flags & MF_NOSECTOR as i32 == 0 {
+    if g.p_tick.mobj(thing).flags & MF_NOSECTOR == 0 {
         sec = ss.get(&g.p_setup).sector;
         g.p_tick.mobj_mut(thing).sprev = MobjRef::NONE;
         g.p_tick.mobj_mut(thing).snext = sec.get(&g.p_setup).thinglist;
@@ -191,7 +190,7 @@ pub fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
         }
         sec.get_mut(&mut g.p_setup).thinglist = thing;
     }
-    if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP as i32 == 0 {
+    if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP == 0 {
         blockx = (g.p_tick.mobj(thing).x - g.p_setup.bmaporgx) >> MAPBLOCKSHIFT;
         blocky = (g.p_tick.mobj(thing).y - g.p_setup.bmaporgy) >> MAPBLOCKSHIFT;
         if blockx >= 0
@@ -298,8 +297,8 @@ pub fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -> bool {
         return true;
     }
     let dl: divline_t = P_MakeDivline(&g.p_setup, ld);
-    let frac: fixed_t = P_InterceptVector(g.p_maputl.trace, dl);
-    if frac < 0 {
+    let frac: Fixed = P_InterceptVector(g.p_maputl.trace, dl);
+    if frac < Fixed(0) {
         return true;
     }
     if g.p_maputl.earlyout && frac < FRACUNIT && ld.get(&g.p_setup).backsector.is_none() {
@@ -319,19 +318,19 @@ pub fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -> bool {
     true
 }
 pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
-    let x1: fixed_t;
-    let y1: fixed_t;
-    let x2: fixed_t;
-    let y2: fixed_t;
+    let x1: Fixed;
+    let y1: Fixed;
+    let x2: Fixed;
+    let y2: Fixed;
 
     let mut dl: divline_t = divline_t {
-        x: 0,
-        y: 0,
-        dx: 0,
-        dy: 0,
+        x: Fixed(0),
+        y: Fixed(0),
+        dx: Fixed(0),
+        dy: Fixed(0),
     };
 
-    let tracepositive: bool = g.p_maputl.trace.dx ^ g.p_maputl.trace.dy > 0;
+    let tracepositive: bool = g.p_maputl.trace.dx ^ g.p_maputl.trace.dy > Fixed(0);
     if tracepositive {
         x1 = g.p_tick.mobj(thing).x - g.p_tick.mobj(thing).radius;
         y1 = g.p_tick.mobj(thing).y + g.p_tick.mobj(thing).radius;
@@ -352,8 +351,8 @@ pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
     dl.y = y1;
     dl.dx = x2 - x1;
     dl.dy = y2 - y1;
-    let frac: fixed_t = P_InterceptVector(g.p_maputl.trace, dl);
-    if frac < 0 {
+    let frac: Fixed = P_InterceptVector(g.p_maputl.trace, dl);
+    if frac < Fixed(0) {
         return true;
     }
     let n = g.p_maputl.intercepts.len() as i32;
@@ -369,14 +368,14 @@ pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
     InterceptsOverrun(g, n, ic);
     true
 }
-pub fn P_TraverseIntercepts(g: &mut GameState, func: traverser_t, maxfrac: fixed_t) -> bool {
+pub fn P_TraverseIntercepts(g: &mut GameState, func: traverser_t, maxfrac: Fixed) -> bool {
     let _count: i32 = 0;
-    let mut dist: fixed_t;
+    let mut dist: Fixed;
     let mut in_0: usize = 0;
     let mut count = g.p_maputl.intercepts.len() as i32;
     while count != 0 {
         count -= 1;
-        dist = INT_MAX;
+        dist = Fixed(INT_MAX);
         for (k, sc) in g.p_maputl.intercepts.iter().enumerate() {
             if sc.frac < dist {
                 dist = sc.frac;
@@ -390,7 +389,7 @@ pub fn P_TraverseIntercepts(g: &mut GameState, func: traverser_t, maxfrac: fixed
         if !func.expect("non-null function pointer")(g, ic) {
             return false;
         }
-        g.p_maputl.intercepts[in_0].frac = INT_MAX;
+        g.p_maputl.intercepts[in_0].frac = Fixed(INT_MAX);
     }
     true
 }
@@ -442,14 +441,14 @@ fn InterceptsMemoryOverrun(g: &mut GameState, location: i32, value: i32) {
         if offset + len > location {
             match t {
                 Ovr::None => {}
-                Ovr::LowFloor => g.p_maputl.lowfloor = value,
-                Ovr::OpenBottom => g.p_maputl.openbottom = value,
-                Ovr::OpenTop => g.p_maputl.opentop = value,
-                Ovr::OpenRange => g.p_maputl.openrange = value,
-                Ovr::BulletSlope => g.p_pspr.bulletslope = value,
+                Ovr::LowFloor => g.p_maputl.lowfloor = Fixed(value),
+                Ovr::OpenBottom => g.p_maputl.openbottom = Fixed(value),
+                Ovr::OpenTop => g.p_maputl.opentop = Fixed(value),
+                Ovr::OpenRange => g.p_maputl.openrange = Fixed(value),
+                Ovr::BulletSlope => g.p_pspr.bulletslope = Fixed(value),
                 Ovr::BmapWidth => g.p_setup.bmapwidth = value,
-                Ovr::BmapOrgX => g.p_setup.bmaporgx = value,
-                Ovr::BmapOrgY => g.p_setup.bmaporgy = value,
+                Ovr::BmapOrgX => g.p_setup.bmaporgx = Fixed(value),
+                Ovr::BmapOrgY => g.p_setup.bmaporgy = Fixed(value),
                 Ovr::BmapHeight => g.p_setup.bmapheight = value,
                 Ovr::PlayerStarts => {
                     let index = ((location - offset) / 2) as usize;
@@ -480,7 +479,7 @@ fn InterceptsOverrun(g: &mut GameState, num_intercepts: i32, intercept: intercep
         return;
     }
     let location: i32 = (num_intercepts - MAXINTERCEPTS_ORIGINAL - 1) * 12;
-    InterceptsMemoryOverrun(g, location, intercept.frac);
+    InterceptsMemoryOverrun(g, location, intercept.frac.0);
     InterceptsMemoryOverrun(g, location + 4, intercept.isaline as i32);
     InterceptsMemoryOverrun(
         g,
@@ -494,30 +493,29 @@ fn InterceptsOverrun(g: &mut GameState, num_intercepts: i32, intercept: intercep
 }
 pub fn P_PathTraverse(
     g: &mut GameState,
-    mut x1: fixed_t,
-    mut y1: fixed_t,
-    mut x2: fixed_t,
-    mut y2: fixed_t,
+    mut x1: Fixed,
+    mut y1: Fixed,
+    mut x2: Fixed,
+    mut y2: Fixed,
     flags: i32,
     trav: Option<fn(&mut GameState, intercept_t) -> bool>,
 ) -> bool {
-    let xstep: fixed_t;
-    let ystep: fixed_t;
-    let mut partial: fixed_t;
-    let mut xintercept: fixed_t;
-    let mut yintercept: fixed_t;
+    let xstep: Fixed;
+    let ystep: Fixed;
+    let mut partial: Fixed;
+    let mut xintercept: Fixed;
+    let mut yintercept: Fixed;
     let mut mapx: i32;
     let mut mapy: i32;
     let mapxstep: i32;
     let mapystep: i32;
-    let mut count: i32;
     g.p_maputl.earlyout = (flags & PT_EARLYOUT) != 0;
     g.r_main.validcount += 1;
     g.p_maputl.intercepts.clear();
-    if (x1 - g.p_setup.bmaporgx) & (MAPBLOCKSIZE - 1) == 0 {
+    if (x1 - g.p_setup.bmaporgx) & (MAPBLOCKSIZE - Fixed(1)) == Fixed(0) {
         x1 += FRACUNIT;
     }
-    if (y1 - g.p_setup.bmaporgy) & (MAPBLOCKSIZE - 1) == 0 {
+    if (y1 - g.p_setup.bmaporgy) & (MAPBLOCKSIZE - Fixed(1)) == Fixed(0) {
         y1 += FRACUNIT;
     }
     g.p_maputl.trace.x = x1;
@@ -526,44 +524,43 @@ pub fn P_PathTraverse(
     g.p_maputl.trace.dy = y2 - y1;
     x1 -= g.p_setup.bmaporgx;
     y1 -= g.p_setup.bmaporgy;
-    let xt1: fixed_t = x1 >> MAPBLOCKSHIFT;
-    let yt1: fixed_t = y1 >> MAPBLOCKSHIFT;
+    let xt1: Fixed = Fixed(x1 >> MAPBLOCKSHIFT);
+    let yt1: Fixed = Fixed(y1 >> MAPBLOCKSHIFT);
     x2 -= g.p_setup.bmaporgx;
     y2 -= g.p_setup.bmaporgy;
-    let xt2: fixed_t = x2 >> MAPBLOCKSHIFT;
-    let yt2: fixed_t = y2 >> MAPBLOCKSHIFT;
+    let xt2: Fixed = Fixed(x2 >> MAPBLOCKSHIFT);
+    let yt2: Fixed = Fixed(y2 >> MAPBLOCKSHIFT);
     if xt2 > xt1 {
         mapxstep = 1;
-        partial = FRACUNIT - ((x1 >> MAPBTOFRAC) & (FRACUNIT - 1));
-        ystep = FixedDiv(y2 - y1, (x2 - x1).wrapping_abs());
+        partial = FRACUNIT - (x1.sar(MAPBTOFRAC) & (FRACUNIT - Fixed(1)));
+        ystep = (y2 - y1) / ((x2 - x1).wrapping_abs());
     } else if xt2 < xt1 {
         mapxstep = -1;
-        partial = (x1 >> MAPBTOFRAC) & (FRACUNIT - 1);
-        ystep = FixedDiv(y2 - y1, (x2 - x1).wrapping_abs());
+        partial = x1.sar(MAPBTOFRAC) & (FRACUNIT - Fixed(1));
+        ystep = (y2 - y1) / ((x2 - x1).wrapping_abs());
     } else {
         mapxstep = 0;
         partial = FRACUNIT;
         ystep = 256 * FRACUNIT;
     }
-    yintercept = (y1 >> MAPBTOFRAC) + FixedMul(partial, ystep);
+    yintercept = y1.sar(MAPBTOFRAC) + (partial * ystep);
     if yt2 > yt1 {
         mapystep = 1;
-        partial = FRACUNIT - ((y1 >> MAPBTOFRAC) & (FRACUNIT - 1));
-        xstep = FixedDiv(x2 - x1, (y2 - y1).wrapping_abs());
+        partial = FRACUNIT - (y1.sar(MAPBTOFRAC) & (FRACUNIT - Fixed(1)));
+        xstep = (x2 - x1) / ((y2 - y1).wrapping_abs());
     } else if yt2 < yt1 {
         mapystep = -1;
-        partial = (y1 >> MAPBTOFRAC) & (FRACUNIT - 1);
-        xstep = FixedDiv(x2 - x1, (y2 - y1).wrapping_abs());
+        partial = y1.sar(MAPBTOFRAC) & (FRACUNIT - Fixed(1));
+        xstep = (x2 - x1) / ((y2 - y1).wrapping_abs());
     } else {
         mapystep = 0;
         partial = FRACUNIT;
         xstep = 256 * FRACUNIT;
     }
-    xintercept = (x1 >> MAPBTOFRAC) + FixedMul(partial, xstep);
-    mapx = xt1;
-    mapy = yt1;
-    count = 0;
-    while count < 64 {
+    xintercept = x1.sar(MAPBTOFRAC) + (partial * xstep);
+    mapx = xt1.0;
+    mapy = yt1.0;
+    for _ in 0..64 {
         if flags & PT_ADDLINES != 0
             && !P_BlockLinesIterator(g, mapx, mapy, Some(PIT_AddLineIntercepts))
         {
@@ -574,17 +571,16 @@ pub fn P_PathTraverse(
         {
             return false;
         }
-        if mapx == xt2 && mapy == yt2 {
+        if mapx == xt2.0 && mapy == yt2.0 {
             break;
         }
-        if yintercept >> FRACBITS == mapy {
+        if yintercept >> FRACBITS == Fixed(mapy).0 {
             yintercept += ystep;
             mapx += mapxstep;
-        } else if xintercept >> FRACBITS == mapx {
+        } else if xintercept >> FRACBITS == Fixed(mapx).0 {
             xintercept += xstep;
             mapy += mapystep;
         }
-        count += 1;
     }
     P_TraverseIntercepts(g, trav, FRACUNIT)
 }
@@ -594,33 +590,27 @@ pub struct PMaputlState {
     pub trace: divline_t,
     pub earlyout: bool,
     pub ptflags: i32,
-    pub opentop: fixed_t,
-    pub openbottom: fixed_t,
-    pub openrange: fixed_t,
-    pub lowfloor: fixed_t,
+    pub opentop: Fixed,
+    pub openbottom: Fixed,
+    pub openrange: Fixed,
+    pub lowfloor: Fixed,
 }
 impl PMaputlState {
     pub const fn new() -> Self {
         Self {
-            opentop: 0,
-            openbottom: 0,
-            openrange: 0,
-            lowfloor: 0,
+            opentop: Fixed(0),
+            openbottom: Fixed(0),
+            openrange: Fixed(0),
+            lowfloor: Fixed(0),
             intercepts: Vec::new(),
             trace: divline_t {
-                x: 0,
-                y: 0,
-                dx: 0,
-                dy: 0,
+                x: Fixed(0),
+                y: Fixed(0),
+                dx: Fixed(0),
+                dy: Fixed(0),
             },
             earlyout: false,
             ptflags: 0,
         }
-    }
-}
-
-impl Default for PMaputlState {
-    fn default() -> Self {
-        Self::new()
     }
 }

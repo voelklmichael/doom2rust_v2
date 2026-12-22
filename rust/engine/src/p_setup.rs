@@ -3,7 +3,6 @@ use crate::g_game::G_DeathMatchSpawnPlayer;
 use crate::game::GameState;
 use crate::i_system::I_MemoryValue;
 use crate::m_bbox::{M_AddToBox, M_ClearBox};
-use crate::m_fixed::FixedDiv;
 use crate::p_mobj::P_SpawnMapThing;
 use crate::p_spec::{P_InitPicAnims, P_SpawnSpecials};
 use crate::p_switch::P_InitSwitchList;
@@ -58,16 +57,16 @@ pub fn P_LoadVertexes(g: &mut GameState, lump: i32) {
     g.p_setup.numvertexes = n as i32;
     g.p_setup.vertexes = (0..n)
         .map(|i| vertex_t {
-            x: (rd16(&d, i * 4) as i32) << FRACBITS,
-            y: (rd16(&d, i * 4 + 2) as i32) << FRACBITS,
+            x: Fixed((rd16(&d, i * 4) as i32) << FRACBITS),
+            y: Fixed((rd16(&d, i * 4 + 2) as i32) << FRACBITS),
         })
         .collect();
 }
 /// The sector vanilla Doom read from the (emulated DOS) memory at address 0 when a seg's back side was out of range.
-fn null_sector(g: &mut GameState) -> sector_t {
+fn null_sector() -> sector_t {
     let mut s = sector_t {
-        floorheight: 0,
-        ceilingheight: 0,
+        floorheight: Fixed(0),
+        ceilingheight: Fixed(0),
         floorpic: 0,
         ceilingpic: 0,
         lightlevel: 0,
@@ -78,17 +77,17 @@ fn null_sector(g: &mut GameState) -> sector_t {
         blockbox: [0; 4],
         soundorg: degenmobj_t {
             thinker: thinker_s { removed: 0, id: 0 },
-            x: 0,
-            y: 0,
-            z: 0,
+            x: Fixed(0),
+            y: Fixed(0),
+            z: Fixed(0),
         },
         validcount: 0,
         thinglist: MobjRef::NONE,
         specialdata: SpecialRef::NONE,
         linecount: 0,
     };
-    s.floorheight = I_MemoryValue(g, 0, 4) as fixed_t;
-    s.ceilingheight = I_MemoryValue(g, 4, 4) as fixed_t;
+    s.floorheight = Fixed((I_MemoryValue(0, 4)) as i32);
+    s.ceilingheight = Fixed((I_MemoryValue(4, 4)) as i32);
     s
 }
 pub fn P_LoadSegs(g: &mut GameState, lump: i32) {
@@ -100,7 +99,7 @@ pub fn P_LoadSegs(g: &mut GameState, lump: i32) {
         li.v1 = VertexRef((rd16(&d, o) as usize) as i64);
         li.v2 = VertexRef((rd16(&d, o + 2) as usize) as i64);
         li.angle = Angle(((rd16(&d, o + 4) as i32) << 16) as u32);
-        li.offset = (rd16(&d, o + 10) as i32) << 16;
+        li.offset = Fixed((rd16(&d, o + 10) as i32) << 16);
         let linedef = rd16(&d, o + 6) as usize;
         let side = rd16(&d, o + 8) as i32;
         let ldef = &g.p_setup.lines[linedef];
@@ -112,7 +111,7 @@ pub fn P_LoadSegs(g: &mut GameState, lump: i32) {
             if sidenum < 0 || sidenum >= g.p_setup.numsides {
                 // the "null sector" lives one past the level's sectors
                 if g.p_setup.sectors.len() == g.p_setup.numsectors as usize {
-                    let ns = null_sector(g);
+                    let ns = null_sector();
                     g.p_setup.sectors.push(ns);
                 }
                 li.backsector = SectorRef(g.p_setup.numsectors as i64);
@@ -141,8 +140,8 @@ pub fn P_LoadSectors(g: &mut GameState, lump: i32) {
     let mut v: Vec<sector_t> = vec![sector_t::default(); n];
     for (i, ss) in v.iter_mut().enumerate() {
         let o = i * 26;
-        ss.floorheight = (rd16(&d, o) as i32) << FRACBITS;
-        ss.ceilingheight = (rd16(&d, o + 2) as i32) << FRACBITS;
+        ss.floorheight = Fixed((rd16(&d, o) as i32) << FRACBITS);
+        ss.ceilingheight = Fixed((rd16(&d, o + 2) as i32) << FRACBITS);
         ss.floorpic = R_FlatNumForName(g, &rdname(&d, o + 4)) as i16;
         ss.ceilingpic = R_FlatNumForName(g, &rdname(&d, o + 12)) as i16;
         ss.lightlevel = rd16(&d, o + 20);
@@ -158,14 +157,14 @@ pub fn P_LoadNodes(g: &mut GameState, lump: i32) {
     let mut v: Vec<node_t> = vec![node_t::default(); n];
     for (i, no) in v.iter_mut().enumerate() {
         let o = i * 28;
-        no.x = (rd16(&d, o) as i32) << FRACBITS;
-        no.y = (rd16(&d, o + 2) as i32) << FRACBITS;
-        no.dx = (rd16(&d, o + 4) as i32) << FRACBITS;
-        no.dy = (rd16(&d, o + 6) as i32) << FRACBITS;
+        no.x = Fixed((rd16(&d, o) as i32) << FRACBITS);
+        no.y = Fixed((rd16(&d, o + 2) as i32) << FRACBITS);
+        no.dx = Fixed((rd16(&d, o + 4) as i32) << FRACBITS);
+        no.dy = Fixed((rd16(&d, o + 6) as i32) << FRACBITS);
         for j in 0..2 {
             no.children[j] = rd16(&d, o + 24 + j * 2) as u16;
             for (k, v) in no.bbox[j].iter_mut().enumerate() {
-                *v = (rd16(&d, o + 8 + j * 8 + k * 2) as i32) << FRACBITS;
+                *v = Fixed((rd16(&d, o + 8 + j * 8 + k * 2) as i32) << FRACBITS);
             }
         }
     }
@@ -209,28 +208,28 @@ pub fn P_LoadLineDefs(g: &mut GameState, lump: i32) {
         let v2 = g.p_setup.vertexes[rd16(&d, o + 2) as usize];
         ld.dx = v2.x - v1.x;
         ld.dy = v2.y - v1.y;
-        if ld.dx == 0 {
+        if ld.dx == Fixed(0) {
             ld.slopetype = ST_VERTICAL;
-        } else if ld.dy == 0 {
+        } else if ld.dy == Fixed(0) {
             ld.slopetype = ST_HORIZONTAL;
-        } else if FixedDiv(ld.dy, ld.dx) > 0 {
+        } else if (ld.dy / ld.dx) > Fixed(0) {
             ld.slopetype = ST_POSITIVE;
         } else {
             ld.slopetype = ST_NEGATIVE;
         }
         if v1.x < v2.x {
-            ld.bbox[BOXLEFT as usize] = v1.x;
-            ld.bbox[BOXRIGHT as usize] = v2.x;
+            ld.bbox[BOXLEFT] = v1.x;
+            ld.bbox[BOXRIGHT] = v2.x;
         } else {
-            ld.bbox[BOXLEFT as usize] = v2.x;
-            ld.bbox[BOXRIGHT as usize] = v1.x;
+            ld.bbox[BOXLEFT] = v2.x;
+            ld.bbox[BOXRIGHT] = v1.x;
         }
         if v1.y < v2.y {
-            ld.bbox[BOXBOTTOM as usize] = v1.y;
-            ld.bbox[BOXTOP as usize] = v2.y;
+            ld.bbox[BOXBOTTOM] = v1.y;
+            ld.bbox[BOXTOP] = v2.y;
         } else {
-            ld.bbox[BOXBOTTOM as usize] = v2.y;
-            ld.bbox[BOXTOP as usize] = v1.y;
+            ld.bbox[BOXBOTTOM] = v2.y;
+            ld.bbox[BOXTOP] = v1.y;
         }
         ld.sidenum[0] = rd16(&d, o + 10);
         ld.sidenum[1] = rd16(&d, o + 12);
@@ -253,8 +252,8 @@ pub fn P_LoadSideDefs(g: &mut GameState, lump: i32) {
     let mut v: Vec<side_t> = vec![side_t::default(); n];
     for (i, sd) in v.iter_mut().enumerate() {
         let o = i * 30;
-        sd.textureoffset = (rd16(&d, o) as i32) << FRACBITS;
-        sd.rowoffset = (rd16(&d, o + 2) as i32) << FRACBITS;
+        sd.textureoffset = Fixed((rd16(&d, o) as i32) << FRACBITS);
+        sd.rowoffset = Fixed((rd16(&d, o + 2) as i32) << FRACBITS);
         sd.toptexture = R_TextureNumForName(g, &rdname(&d, o + 4)) as i16;
         sd.bottomtexture = R_TextureNumForName(g, &rdname(&d, o + 12)) as i16;
         sd.midtexture = R_TextureNumForName(g, &rdname(&d, o + 20)) as i16;
@@ -267,15 +266,15 @@ pub fn P_LoadBlockMap(g: &mut GameState, lump: i32) {
     g.p_setup.blockmaplump = (0..d.len() / 2).map(|i| rd16(&d, i * 2)).collect();
     let h = |i: usize| g.p_setup.blockmaplump.get(i).copied().unwrap_or(0);
     let (ox, oy, w, ht) = (h(0), h(1), h(2), h(3));
-    g.p_setup.bmaporgx = (ox as i32) << FRACBITS;
-    g.p_setup.bmaporgy = (oy as i32) << FRACBITS;
+    g.p_setup.bmaporgx = Fixed((ox as i32) << FRACBITS);
+    g.p_setup.bmaporgy = Fixed((oy as i32) << FRACBITS);
     g.p_setup.bmapwidth = w as i32;
     g.p_setup.bmapheight = ht as i32;
     g.p_setup.blocklinks =
         vec![MobjRef::NONE; (g.p_setup.bmapwidth as usize) * (g.p_setup.bmapheight as usize)];
 }
 pub fn P_GroupLines(g: &mut GameState) {
-    let mut bbox: [fixed_t; 4] = [0; 4];
+    let mut bbox: [Fixed; 4] = [Fixed(0); 4];
     let (bmaporgx, bmaporgy, bmapwidth, bmapheight) = (
         g.p_setup.bmaporgx,
         g.p_setup.bmaporgy,
@@ -327,28 +326,28 @@ pub fn P_GroupLines(g: &mut GameState) {
         }
         let mut block: i32;
         let sector = &mut g.p_setup.sectors[i];
-        sector.soundorg.x = (bbox[BOXRIGHT as i32 as usize] + bbox[BOXLEFT as i32 as usize]) / 2;
-        sector.soundorg.y = (bbox[BOXTOP as i32 as usize] + bbox[BOXBOTTOM as i32 as usize]) / 2;
-        block = (bbox[BOXTOP as i32 as usize] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+        sector.soundorg.x = (bbox[BOXRIGHT] + bbox[BOXLEFT]) / 2;
+        sector.soundorg.y = (bbox[BOXTOP] + bbox[BOXBOTTOM]) / 2;
+        block = (bbox[BOXTOP] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
         block = if block >= bmapheight {
             bmapheight - 1
         } else {
             block
         };
-        sector.blockbox[BOXTOP as i32 as usize] = block;
-        block = (bbox[BOXBOTTOM as i32 as usize] - bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+        sector.blockbox[BOXTOP] = block;
+        block = (bbox[BOXBOTTOM] - bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
         block = if block < 0 { 0 } else { block };
-        sector.blockbox[BOXBOTTOM as i32 as usize] = block;
-        block = (bbox[BOXRIGHT as i32 as usize] - bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+        sector.blockbox[BOXBOTTOM] = block;
+        block = (bbox[BOXRIGHT] - bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
         block = if block >= bmapwidth {
             bmapwidth - 1
         } else {
             block
         };
-        sector.blockbox[BOXRIGHT as i32 as usize] = block;
-        block = (bbox[BOXLEFT as i32 as usize] - bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+        sector.blockbox[BOXRIGHT] = block;
+        block = (bbox[BOXLEFT] - bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
         block = if block < 0 { 0 } else { block };
-        sector.blockbox[BOXLEFT as i32 as usize] = block;
+        sector.blockbox[BOXLEFT] = block;
     }
 }
 fn PadRejectArray(g: &mut GameState, array: &mut [u8]) {
@@ -385,22 +384,18 @@ fn P_LoadReject(g: &mut GameState, lumpnum: i32) {
     }
     g.p_setup.rejectmatrix = d;
 }
-pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32, _skill: skill_t) {
-    let mut i: i32;
-
+pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32) {
     g.g_game.wminfo.maxfrags = 0;
     g.g_game.totalsecret = g.g_game.wminfo.maxfrags;
     g.g_game.totalitems = g.g_game.totalsecret;
     g.g_game.totalkills = g.g_game.totalitems;
     g.g_game.wminfo.partime = 180;
-    i = 0;
-    while i < MAXPLAYERS {
-        g.g_game.players[i as usize].itemcount = 0;
-        g.g_game.players[i as usize].secretcount = g.g_game.players[i as usize].itemcount;
-        g.g_game.players[i as usize].killcount = g.g_game.players[i as usize].secretcount;
-        i += 1;
+    for i in 0..MAXPLAYERS {
+        g.g_game.players[i].itemcount = 0;
+        g.g_game.players[i].secretcount = g.g_game.players[i].itemcount;
+        g.g_game.players[i].killcount = g.g_game.players[i].secretcount;
     }
-    g.g_game.players[g.g_game.consoleplayer as usize].viewz = 1 as fixed_t;
+    g.g_game.players[g.g_game.consoleplayer].viewz = Fixed(1);
     S_Start(g);
     g.p_setup.prev_level_mem = ::core::mem::take(&mut g.p_setup.level_mem);
     P_InitThinkers(g);
@@ -419,27 +414,25 @@ pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32,
     };
     let lumpnum: i32 = W_GetNumForName(g, &lumpname_s);
     g.p_tick.leveltime = 0;
-    P_LoadBlockMap(g, lumpnum + ML_BLOCKMAP as i32);
-    P_LoadVertexes(g, lumpnum + ML_VERTEXES as i32);
-    P_LoadSectors(g, lumpnum + ML_SECTORS as i32);
-    P_LoadSideDefs(g, lumpnum + ML_SIDEDEFS as i32);
-    P_LoadLineDefs(g, lumpnum + ML_LINEDEFS as i32);
-    P_LoadSubsectors(g, lumpnum + ML_SSECTORS as i32);
-    P_LoadNodes(g, lumpnum + ML_NODES as i32);
-    P_LoadSegs(g, lumpnum + ML_SEGS as i32);
+    P_LoadBlockMap(g, lumpnum + ML_BLOCKMAP);
+    P_LoadVertexes(g, lumpnum + ML_VERTEXES);
+    P_LoadSectors(g, lumpnum + ML_SECTORS);
+    P_LoadSideDefs(g, lumpnum + ML_SIDEDEFS);
+    P_LoadLineDefs(g, lumpnum + ML_LINEDEFS);
+    P_LoadSubsectors(g, lumpnum + ML_SSECTORS);
+    P_LoadNodes(g, lumpnum + ML_NODES);
+    P_LoadSegs(g, lumpnum + ML_SEGS);
     P_GroupLines(g);
-    P_LoadReject(g, lumpnum + ML_REJECT as i32);
+    P_LoadReject(g, lumpnum + ML_REJECT);
     g.g_game.bodyqueslot = 0;
     g.p_setup.deathmatch_n = 0;
-    P_LoadThings(g, lumpnum + ML_THINGS as i32);
+    P_LoadThings(g, lumpnum + ML_THINGS);
     if g.g_game.deathmatch != 0 {
-        i = 0;
-        while i < MAXPLAYERS {
-            if g.g_game.playeringame[i as usize] {
-                g.g_game.players[i as usize].mo = MobjRef::NONE;
+        for i in 0..MAXPLAYERS {
+            if g.g_game.playeringame[i] {
+                g.g_game.players[i].mo = MobjRef::NONE;
                 G_DeathMatchSpawnPlayer(g, i);
             }
-            i += 1;
         }
     }
     g.p_mobj.iquetail = 0;
@@ -483,8 +476,8 @@ pub struct PSetupState {
     pub lines: Vec<line_t>,
     pub bmapwidth: i32,
     pub bmapheight: i32,
-    pub bmaporgx: fixed_t,
-    pub bmaporgy: fixed_t,
+    pub bmaporgx: Fixed,
+    pub bmaporgy: Fixed,
     pub playerstarts: [mapthing_t; 4],
 }
 impl PSetupState {
@@ -492,8 +485,8 @@ impl PSetupState {
         Self {
             bmapwidth: 0,
             bmapheight: 0,
-            bmaporgx: 0,
-            bmaporgy: 0,
+            bmaporgx: Fixed(0),
+            bmaporgy: Fixed(0),
             playerstarts: [mapthing_t {
                 x: 0,
                 y: 0,
@@ -531,12 +524,6 @@ impl PSetupState {
             deathmatch_n: 0,
             lines: Vec::new(),
         }
-    }
-}
-
-impl Default for PSetupState {
-    fn default() -> Self {
-        Self::new()
     }
 }
 
@@ -621,18 +608,18 @@ impl SubsectorRef {
 
 #[macro_export]
 macro_rules! arr_ref {
-    ($name:ident, $ty:ty, $st:ty, $field:ident) => {
+    ($name:ident, $ty:ty, $st:ty, $field:ident, $idx:ty) => {
         /// Index into `$field` (replaces a `*mut` into that array).
         #[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
-        pub struct $name(pub i64);
+        pub struct $name(pub $idx);
         impl $name {
             /// 0 = none, otherwise index + 1 (so zeroed structs hold no reference).
             pub const NONE: $name = $name(0);
-            pub fn from_index(i: i64) -> $name {
-                $name(i + 1)
+            pub fn from_index(i: $idx) -> $name {
+                $name(i.wrapping_add(1))
             }
-            pub fn index(self) -> i64 {
-                self.0 - 1
+            pub fn index(self) -> $idx {
+                self.0.wrapping_sub(1)
             }
             pub fn is_none(self) -> bool {
                 self == $name::NONE

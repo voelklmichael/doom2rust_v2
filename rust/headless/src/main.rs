@@ -3,6 +3,7 @@
 //!
 //! Environment (like the C `doomgeneric_headless`): `DG_TICS` tics to run (default 350),
 //! `DG_INPUT` key script, `DG_TRACE` per-frame trace file, `DG_DUMP` final frame as PPM.
+use doom_engine::host::SoundCmd;
 use doom_engine::types::*;
 use doom_engine::{Engine, Frame, Host};
 use std::cell::Cell;
@@ -184,6 +185,11 @@ impl Host for Headless {
         load_pending(self);
         Some(r)
     }
+    fn sound(&mut self, _cmd: SoundCmd) {}
+    fn sfx_playing(&mut self, _channel: i32) -> bool {
+        false
+    }
+    fn set_title(&mut self, _title: &str) {}
     fn present(&mut self, frame: &Frame) {
         self.frames.set(self.frames.get() + 1);
         if let Some(t) = self.trace.as_mut() {

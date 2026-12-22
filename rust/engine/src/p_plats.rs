@@ -32,7 +32,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 S_StartSound(
                     g,
                     SoundOrigin::sector(g.p_tick.plat(plat).sector),
-                    sfx_stnmov as i32,
+                    sfx_stnmov,
                 );
             }
             if res == crushed && !g.p_tick.plat(plat).crush {
@@ -41,7 +41,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 S_StartSound(
                     g,
                     SoundOrigin::sector(g.p_tick.plat(plat).sector),
-                    sfx_pstart as i32,
+                    sfx_pstart,
                 );
             } else if res == pastdest {
                 g.p_tick.plat_mut(plat).count = g.p_tick.plat(plat).wait;
@@ -49,7 +49,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 S_StartSound(
                     g,
                     SoundOrigin::sector(g.p_tick.plat(plat).sector),
-                    sfx_pstop as i32,
+                    sfx_pstop,
                 );
                 match g.p_tick.plat(plat).type_0 {
                     blazeDWUS | downWaitUpStay => {
@@ -78,7 +78,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 S_StartSound(
                     g,
                     SoundOrigin::sector(g.p_tick.plat(plat).sector),
-                    sfx_pstop as i32,
+                    sfx_pstop,
                 );
             }
         }
@@ -95,7 +95,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 S_StartSound(
                     g,
                     SoundOrigin::sector(g.p_tick.plat(plat).sector),
-                    sfx_pstart as i32,
+                    sfx_pstart,
                 );
             }
         }
@@ -122,7 +122,7 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
             continue;
         }
         rtn = 1;
-        plat = P_AddSpecial::<plat_t>(g, PU_LEVSPEC as i32);
+        plat = P_AddSpecial::<plat_t>(g);
         g.p_tick.plat_mut(plat).type_0 = type_0;
         g.p_tick.plat_mut(plat).sector = sec;
         (g.p_tick.plat(plat).sector)
@@ -132,20 +132,20 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
         g.p_tick.plat_mut(plat).tag = line.get(&g.p_setup).tag as i32;
         match type_0 {
             raiseToNearestAndChange => {
-                g.p_tick.plat_mut(plat).speed = PLATSPEED / 2;
+                g.p_tick.plat_mut(plat).speed = Fixed(PLATSPEED / 2);
                 sec.get_mut(&mut g.p_setup).floorpic =
                     (g.p_setup.sides[(line.get(&g.p_setup).sidenum[0_usize]) as usize].sector)
                         .get(&g.p_setup)
                         .floorpic;
                 g.p_tick.plat_mut(plat).high =
-                    P_FindNextHighestFloor(g, sec, sec.get(&g.p_setup).floorheight);
+                    P_FindNextHighestFloor(g, sec, sec.get(&g.p_setup).floorheight.0);
                 g.p_tick.plat_mut(plat).wait = 0;
                 g.p_tick.plat_mut(plat).status = up;
                 sec.get_mut(&mut g.p_setup).special = 0_i16;
-                S_StartSound(g, SoundOrigin::sector(sec), sfx_stnmov as i32);
+                S_StartSound(g, SoundOrigin::sector(sec), sfx_stnmov);
             }
             raiseAndChange => {
-                g.p_tick.plat_mut(plat).speed = PLATSPEED / 2;
+                g.p_tick.plat_mut(plat).speed = Fixed(PLATSPEED / 2);
                 sec.get_mut(&mut g.p_setup).floorpic =
                     (g.p_setup.sides[(line.get(&g.p_setup).sidenum[0_usize]) as usize].sector)
                         .get(&g.p_setup)
@@ -153,10 +153,10 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
                 g.p_tick.plat_mut(plat).high = sec.get(&g.p_setup).floorheight + amount * FRACUNIT;
                 g.p_tick.plat_mut(plat).wait = 0;
                 g.p_tick.plat_mut(plat).status = up;
-                S_StartSound(g, SoundOrigin::sector(sec), sfx_stnmov as i32);
+                S_StartSound(g, SoundOrigin::sector(sec), sfx_stnmov);
             }
             downWaitUpStay => {
-                g.p_tick.plat_mut(plat).speed = PLATSPEED * 4;
+                g.p_tick.plat_mut(plat).speed = Fixed(PLATSPEED * 4);
                 g.p_tick.plat_mut(plat).low = P_FindLowestFloorSurrounding(g, sec);
                 if g.p_tick.plat(plat).low > sec.get(&g.p_setup).floorheight {
                     g.p_tick.plat_mut(plat).low = sec.get(&g.p_setup).floorheight;
@@ -164,10 +164,10 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
                 g.p_tick.plat_mut(plat).high = sec.get(&g.p_setup).floorheight;
                 g.p_tick.plat_mut(plat).wait = TICRATE * PLATWAIT;
                 g.p_tick.plat_mut(plat).status = down;
-                S_StartSound(g, SoundOrigin::sector(sec), sfx_pstart as i32);
+                S_StartSound(g, SoundOrigin::sector(sec), sfx_pstart);
             }
             blazeDWUS => {
-                g.p_tick.plat_mut(plat).speed = PLATSPEED * 8;
+                g.p_tick.plat_mut(plat).speed = Fixed(PLATSPEED * 8);
                 g.p_tick.plat_mut(plat).low = P_FindLowestFloorSurrounding(g, sec);
                 if g.p_tick.plat(plat).low > sec.get(&g.p_setup).floorheight {
                     g.p_tick.plat_mut(plat).low = sec.get(&g.p_setup).floorheight;
@@ -175,10 +175,10 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
                 g.p_tick.plat_mut(plat).high = sec.get(&g.p_setup).floorheight;
                 g.p_tick.plat_mut(plat).wait = TICRATE * PLATWAIT;
                 g.p_tick.plat_mut(plat).status = down;
-                S_StartSound(g, SoundOrigin::sector(sec), sfx_pstart as i32);
+                S_StartSound(g, SoundOrigin::sector(sec), sfx_pstart);
             }
             perpetualRaise => {
-                g.p_tick.plat_mut(plat).speed = PLATSPEED;
+                g.p_tick.plat_mut(plat).speed = Fixed(PLATSPEED);
                 g.p_tick.plat_mut(plat).low = P_FindLowestFloorSurrounding(g, sec);
                 if g.p_tick.plat(plat).low > sec.get(&g.p_setup).floorheight {
                     g.p_tick.plat_mut(plat).low = sec.get(&g.p_setup).floorheight;
@@ -189,7 +189,7 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
                 }
                 g.p_tick.plat_mut(plat).wait = TICRATE * PLATWAIT;
                 g.p_tick.plat_mut(plat).status = plat_e::from_i32(P_Random(g) & 1);
-                S_StartSound(g, SoundOrigin::sector(sec), sfx_pstart as i32);
+                S_StartSound(g, SoundOrigin::sector(sec), sfx_pstart);
             }
         }
         P_AddActivePlat(g, plat);
@@ -197,63 +197,49 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
     rtn
 }
 pub fn P_ActivateInStasis(g: &mut GameState, tag: i32) {
-    let mut i: i32;
-    i = 0;
-    while i < MAXPLATS {
-        if !g.p_plats.activeplats[i as usize].is_none()
-            && g.p_tick.plat(g.p_plats.activeplats[i as usize]).tag == tag
-            && g.p_tick.plat(g.p_plats.activeplats[i as usize]).status == in_stasis
+    for i in 0..MAXPLATS {
+        if !g.p_plats.activeplats[i].is_none()
+            && g.p_tick.plat(g.p_plats.activeplats[i]).tag == tag
+            && g.p_tick.plat(g.p_plats.activeplats[i]).status == in_stasis
         {
-            g.p_tick.plat_mut(g.p_plats.activeplats[i as usize]).status =
-                g.p_tick.plat(g.p_plats.activeplats[i as usize]).oldstatus;
-            P_SetStasis(g, g.p_plats.activeplats[i as usize], false);
+            g.p_tick.plat_mut(g.p_plats.activeplats[i]).status =
+                g.p_tick.plat(g.p_plats.activeplats[i]).oldstatus;
+            P_SetStasis(g, g.p_plats.activeplats[i], false);
         }
-        i += 1;
     }
 }
 pub fn EV_StopPlat(g: &mut GameState, line: LineRef) {
-    let mut j: i32;
-    j = 0;
-    while j < MAXPLATS {
-        if !g.p_plats.activeplats[j as usize].is_none()
-            && g.p_tick.plat(g.p_plats.activeplats[j as usize]).status != in_stasis
-            && g.p_tick.plat(g.p_plats.activeplats[j as usize]).tag
-                == line.get(&g.p_setup).tag as i32
+    for j in 0..MAXPLATS {
+        if !g.p_plats.activeplats[j].is_none()
+            && g.p_tick.plat(g.p_plats.activeplats[j]).status != in_stasis
+            && g.p_tick.plat(g.p_plats.activeplats[j]).tag == line.get(&g.p_setup).tag as i32
         {
-            g.p_tick
-                .plat_mut(g.p_plats.activeplats[j as usize])
-                .oldstatus = g.p_tick.plat(g.p_plats.activeplats[j as usize]).status;
-            g.p_tick.plat_mut(g.p_plats.activeplats[j as usize]).status = in_stasis;
-            P_SetStasis(g, g.p_plats.activeplats[j as usize], true);
+            g.p_tick.plat_mut(g.p_plats.activeplats[j]).oldstatus =
+                g.p_tick.plat(g.p_plats.activeplats[j]).status;
+            g.p_tick.plat_mut(g.p_plats.activeplats[j]).status = in_stasis;
+            P_SetStasis(g, g.p_plats.activeplats[j], true);
         }
-        j += 1;
     }
 }
 pub fn P_AddActivePlat(g: &mut GameState, plat: SpecialRef) {
-    let mut i: i32;
-    i = 0;
-    while i < MAXPLATS {
-        if g.p_plats.activeplats[i as usize].is_none() {
-            g.p_plats.activeplats[i as usize] = plat;
+    for i in 0..MAXPLATS {
+        if g.p_plats.activeplats[i].is_none() {
+            g.p_plats.activeplats[i] = plat;
             return;
         }
-        i += 1;
     }
     I_Error(g, "P_AddActivePlat: no more plats!");
 }
 pub fn P_RemoveActivePlat(g: &mut GameState, plat: SpecialRef) {
-    let mut i: i32;
-    i = 0;
-    while i < MAXPLATS {
-        if plat == g.p_plats.activeplats[i as usize] {
-            (g.p_tick.plat(g.p_plats.activeplats[i as usize]).sector)
+    for i in 0..MAXPLATS {
+        if plat == g.p_plats.activeplats[i] {
+            (g.p_tick.plat(g.p_plats.activeplats[i]).sector)
                 .get_mut(&mut g.p_setup)
                 .specialdata = SpecialRef::NONE;
             P_RemoveSpecial(g, plat);
-            g.p_plats.activeplats[i as usize] = SpecialRef::NONE;
+            g.p_plats.activeplats[i] = SpecialRef::NONE;
             return;
         }
-        i += 1;
     }
     I_Error(g, "P_RemoveActivePlat: can't find plat!");
 }
@@ -266,11 +252,5 @@ impl PPlatsState {
         Self {
             activeplats: [SpecialRef::NONE; 30],
         }
-    }
-}
-
-impl Default for PPlatsState {
-    fn default() -> Self {
-        Self::new()
     }
 }

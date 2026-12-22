@@ -1,7 +1,6 @@
 //! Sprite and player-weapon rendering (C: r_things.c).
 use crate::game::GameState;
 use crate::i_system::I_Error;
-use crate::m_fixed::{FixedDiv, FixedMul};
 use crate::prelude::*;
 use crate::r_draw::{src_bytes, Src, CM_NULL};
 use crate::r_main::{R_PointOnSegSide, R_PointToAngle};
@@ -18,7 +17,6 @@ pub fn R_InstallSpriteLump(
     mut rotation: u32,
     flipped: bool,
 ) {
-    let mut r: i32;
     if frame >= 29_u32 || rotation > 8_u32 {
         I_Error(
             g,
@@ -50,12 +48,10 @@ pub fn R_InstallSpriteLump(
             };
         }
         g.r_things.sprtemp[frame as usize].rotate = 0;
-        r = 0;
-        while r < 8 {
+        for r in 0..8 {
             g.r_things.sprtemp[frame as usize].lump[r as usize] =
                 (lump - g.r_data.firstspritelump) as i16;
             g.r_things.sprtemp[frame as usize].flip[r as usize] = flipped as byte;
-            r += 1;
         }
         return;
     }
@@ -87,7 +83,6 @@ pub fn R_InstallSpriteLump(
     g.r_things.sprtemp[frame as usize].flip[rotation as usize] = flipped as byte;
 }
 pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
-    let mut i: i32;
     let mut l: i32;
     let mut frame: i32;
     let mut rotation: i32;
@@ -109,8 +104,7 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
     ];
     let start: i32 = g.r_data.firstspritelump - 1;
     let end: i32 = g.r_data.lastspritelump + 1;
-    i = 0;
-    while i < g.r_things.numsprites {
+    for i in 0..g.r_things.numsprites {
         g.r_things.spritename = namelist[i as usize];
         g.r_things.sprtemp = [spriteframe_t {
             rotate: u32::MAX,
@@ -148,8 +142,7 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
             g.r_things.sprites[i as usize].numframes = 0;
         } else {
             g.r_things.maxframe += 1;
-            frame = 0;
-            while frame < g.r_things.maxframe {
+            for frame in 0..g.r_things.maxframe {
                 match g.r_things.sprtemp[frame as usize].rotate as i32 {
                     -1 => {
                         {
@@ -162,8 +155,7 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
                         };
                     }
                     1 => {
-                        rotation = 0;
-                        while rotation < 8 {
+                        for rotation in 0..8 {
                             if g.r_things.sprtemp[frame as usize].lump[rotation as usize] as i32
                                 == -1
                             {
@@ -176,26 +168,20 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
                                     I_Error(g, __a0);
                                 };
                             }
-                            rotation += 1;
                         }
                     }
                     _ => {}
                 }
-                frame += 1;
             }
             g.r_things.sprites[i as usize].numframes = g.r_things.maxframe;
             g.r_things.sprites[i as usize].spriteframes =
                 g.r_things.sprtemp[..g.r_things.maxframe as usize].to_vec();
         }
-        i += 1;
     }
 }
 pub fn R_InitSprites(g: &mut GameState, namelist: &[&'static str]) {
-    let mut i: i32;
-    i = 0;
-    while i < SCREENWIDTH {
+    for i in 0..SCREENWIDTH {
         g.r_plane.clipmem[(CLIP_NEGONE + i as isize) as usize] = -1_i16;
-        i += 1;
     }
     R_InitSpriteDefs(g, namelist);
 }
@@ -231,8 +217,8 @@ pub fn R_DrawMaskedColumn(g: &mut GameState, src: Src, col_ofs: usize) {
             .sprtopscreen
             .wrapping_add(g.r_things.spryscale.wrapping_mul(topdelta));
         let bottomscreen = topscreen.wrapping_add(g.r_things.spryscale.wrapping_mul(length));
-        g.r_draw.dc_yl = (topscreen + FRACUNIT - 1) >> FRACBITS;
-        g.r_draw.dc_yh = (bottomscreen - 1) >> FRACBITS;
+        g.r_draw.dc_yl = (topscreen + FRACUNIT - Fixed(1)) >> FRACBITS;
+        g.r_draw.dc_yh = (bottomscreen - Fixed(1)) >> FRACBITS;
         let x = g.r_draw.dc_x as isize;
         if g.r_draw.dc_yh >= g.r_plane.clipmem[(g.r_things.mfloorclip + x) as usize] as i32 {
             g.r_draw.dc_yh = g.r_plane.clipmem[(g.r_things.mfloorclip + x) as usize] as i32 - 1;
@@ -243,31 +229,30 @@ pub fn R_DrawMaskedColumn(g: &mut GameState, src: Src, col_ofs: usize) {
         if g.r_draw.dc_yl <= g.r_draw.dc_yh {
             g.r_draw.dc_source = src;
             g.r_draw.dc_source_ofs = p.wrapping_add(3);
-            g.r_draw.dc_texturemid = basetexturemid - (topdelta << FRACBITS);
+            g.r_draw.dc_texturemid = basetexturemid - Fixed(topdelta << FRACBITS);
             g.r_main.colfunc.expect("non-null function pointer")(g);
         }
         p = p.wrapping_add(length as usize).wrapping_add(4);
     }
     g.r_draw.dc_texturemid = basetexturemid;
 }
-pub fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t, _x1: i32, _x2: i32) {
+pub fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t) {
     let lump = (vis.patch + g.r_data.firstspritelump) as usize;
     W_LumpData(g, lump as u32);
     g.r_draw.dc_colormap = vis.colormap;
     if g.r_draw.dc_colormap == CM_NULL {
         g.r_main.colfunc = g.r_main.fuzzcolfunc;
-    } else if vis.mobjflags & MF_TRANSLATION as i32 != 0 {
+    } else if vis.mobjflags & MF_TRANSLATION != 0 {
         g.r_main.colfunc = g.r_main.transcolfunc;
-        g.r_draw.dc_translation = (((vis.mobjflags & MF_TRANSLATION as i32)
-            >> (MF_TRANSSHIFT as i32 - 8)) as isize
-            - 256) as usize;
+        g.r_draw.dc_translation =
+            (((vis.mobjflags & MF_TRANSLATION) >> (MF_TRANSSHIFT - 8)) as isize - 256) as usize;
     }
-    g.r_draw.dc_iscale = vis.xiscale.wrapping_abs() >> g.r_main.detailshift;
+    g.r_draw.dc_iscale = Fixed(vis.xiscale.wrapping_abs() >> g.r_main.detailshift);
     g.r_draw.dc_texturemid = vis.texturemid;
     let mut frac = vis.startfrac;
     g.r_things.spryscale = vis.scale;
     g.r_things.sprtopscreen =
-        g.r_main.centeryfrac - FixedMul(g.r_draw.dc_texturemid, g.r_things.spryscale);
+        g.r_main.centeryfrac - (g.r_draw.dc_texturemid * g.r_things.spryscale);
     g.r_draw.dc_x = vis.x1;
     while g.r_draw.dc_x <= vis.x2 {
         let texturecolumn = frac >> FRACBITS;
@@ -281,7 +266,7 @@ pub fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t, _x1: i32, _x2: i32) 
                 ) as usize,
             )
         };
-        if texturecolumn < 0 || texturecolumn >= width {
+        if texturecolumn < Fixed(0).0 || texturecolumn >= Fixed(width).0 {
             I_Error(g, "R_DrawSpriteRange: bad texturecolumn");
         }
         R_DrawMaskedColumn(g, Src::Lump(lump), colofs);
@@ -293,9 +278,9 @@ pub fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t, _x1: i32, _x2: i32) 
 pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
     let thing = *g.p_tick.mobj(thing_ref);
 
-    let mut gxt: fixed_t;
-    let mut gyt: fixed_t;
-    let mut tx: fixed_t;
+    let mut gxt: Fixed;
+    let mut gyt: Fixed;
+    let mut tx: Fixed;
 
     let lump: i32;
     let rot: u32;
@@ -304,19 +289,19 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
 
     let ang: Angle;
 
-    let tr_x: fixed_t = thing.x - g.r_main.viewx;
-    let tr_y: fixed_t = thing.y - g.r_main.viewy;
-    gxt = FixedMul(tr_x, g.r_main.viewcos);
-    gyt = -FixedMul(tr_y, g.r_main.viewsin);
-    let tz: fixed_t = gxt - gyt;
+    let tr_x: Fixed = thing.x - g.r_main.viewx;
+    let tr_y: Fixed = thing.y - g.r_main.viewy;
+    gxt = tr_x * g.r_main.viewcos;
+    gyt = -(tr_y * g.r_main.viewsin);
+    let tz: Fixed = gxt - gyt;
     if tz < MINZ {
         return;
     }
-    let xscale: fixed_t = FixedDiv(g.r_main.projection, tz);
-    gxt = -FixedMul(tr_x, g.r_main.viewsin);
-    gyt = FixedMul(tr_y, g.r_main.viewcos);
+    let xscale: Fixed = g.r_main.projection / tz;
+    gxt = -(tr_x * g.r_main.viewsin);
+    gyt = tr_y * g.r_main.viewcos;
     tx = -(gyt + gxt);
-    if (tx as i32).wrapping_abs() > tz << 2 {
+    if tx.0.wrapping_abs() > (tz << 2).0 {
         return;
     }
     if thing.sprite >= g.r_things.numsprites as u32 {
@@ -341,10 +326,10 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
     let sprframe = sprdef.spriteframes[(thing.frame & FF_FRAMEMASK) as usize];
     if sprframe.rotate != 0 {
         ang = R_PointToAngle(g, thing.x, thing.y);
-        rot = (ang
+        rot = ang
             .wrapping_sub(thing.angle)
             .wrapping_add((ANG45 / 2).wrapping_mul(Angle(9)))
-            >> 29) as u32;
+            >> 29;
         lump = sprframe.lump[rot as usize] as i32;
         flip = (sprframe.flip[rot as usize]) != 0;
     } else {
@@ -352,12 +337,12 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
         flip = (sprframe.flip[0]) != 0;
     }
     tx -= g.r_data.spriteoffset[lump as usize];
-    let x1: i32 = (g.r_main.centerxfrac + FixedMul(tx, xscale)) >> FRACBITS;
+    let x1: i32 = (g.r_main.centerxfrac + (tx * xscale)) >> FRACBITS;
     if x1 > g.r_draw.viewwidth {
         return;
     }
     tx += g.r_data.spritewidth[lump as usize];
-    let x2: i32 = ((g.r_main.centerxfrac + FixedMul(tx, xscale)) >> FRACBITS) - 1;
+    let x2: i32 = ((g.r_main.centerxfrac + (tx * xscale)) >> FRACBITS) - 1;
     if x2 < 0 {
         return;
     }
@@ -375,12 +360,12 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
     } else {
         x2
     };
-    let iscale: fixed_t = FixedDiv(FRACUNIT, xscale);
+    let iscale: Fixed = FRACUNIT / xscale;
     if flip {
-        g.r_things.vissprites[vis].startfrac = g.r_data.spritewidth[lump as usize] - 1;
+        g.r_things.vissprites[vis].startfrac = g.r_data.spritewidth[lump as usize] - Fixed(1);
         g.r_things.vissprites[vis].xiscale = -iscale;
     } else {
-        g.r_things.vissprites[vis].startfrac = 0 as fixed_t;
+        g.r_things.vissprites[vis].startfrac = Fixed(0);
         g.r_things.vissprites[vis].xiscale = iscale;
     }
     if g.r_things.vissprites[vis].x1 > x1 {
@@ -388,7 +373,7 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
             g.r_things.vissprites[vis].xiscale * (g.r_things.vissprites[vis].x1 - x1);
     }
     g.r_things.vissprites[vis].patch = lump;
-    if thing.flags & MF_SHADOW as i32 != 0 {
+    if thing.flags & MF_SHADOW != 0 {
         g.r_things.vissprites[vis].colormap = CM_NULL;
     } else if g.r_main.fixedcolormap != CM_NULL {
         g.r_things.vissprites[vis].colormap = g.r_main.fixedcolormap;
@@ -426,19 +411,19 @@ pub fn R_AddSprites(g: &mut GameState, sec: SectorRef) {
 }
 pub fn R_DrawPSprite(g: &mut GameState, psp_index: usize) {
     let psp = g.g_game.players[g.r_main.viewplayer].psprites[psp_index];
-    let mut tx: fixed_t;
+    let mut tx: Fixed;
 
     let mut vis: vissprite_t = vissprite_s {
         x1: 0,
         x2: 0,
-        gx: 0,
-        gy: 0,
-        gz: 0,
-        gzt: 0,
-        startfrac: 0,
-        scale: 0,
-        xiscale: 0,
-        texturemid: 0,
+        gx: Fixed(0),
+        gy: Fixed(0),
+        gz: Fixed(0),
+        gzt: Fixed(0),
+        startfrac: Fixed(0),
+        scale: Fixed(0),
+        xiscale: Fixed(0),
+        texturemid: Fixed(0),
         patch: 0,
         colormap: CM_NULL,
         mobjflags: 0,
@@ -467,17 +452,17 @@ pub fn R_DrawPSprite(g: &mut GameState, psp_index: usize) {
     let flip: bool = (sprframe.flip[0]) != 0;
     tx = psp.sx - 160 * FRACUNIT;
     tx -= g.r_data.spriteoffset[lump as usize];
-    let x1: i32 = (g.r_main.centerxfrac + FixedMul(tx, g.r_things.pspritescale)) >> FRACBITS;
+    let x1: i32 = (g.r_main.centerxfrac + (tx * g.r_things.pspritescale)) >> FRACBITS;
     if x1 > g.r_draw.viewwidth {
         return;
     }
     tx += g.r_data.spritewidth[lump as usize];
-    let x2: i32 = ((g.r_main.centerxfrac + FixedMul(tx, g.r_things.pspritescale)) >> FRACBITS) - 1;
+    let x2: i32 = ((g.r_main.centerxfrac + (tx * g.r_things.pspritescale)) >> FRACBITS) - 1;
     if x2 < 0 {
         return;
     }
     vis.mobjflags = 0;
-    vis.texturemid = (BASEYCENTER << FRACBITS) + FRACUNIT / 2 as fixed_t
+    vis.texturemid = Fixed(BASEYCENTER << FRACBITS) + FRACUNIT / 2
         - (psp.sy - g.r_data.spritetopoffset[lump as usize]);
     vis.x1 = if x1 < 0 { 0 } else { x1 };
     vis.x2 = if x2 >= g.r_draw.viewwidth {
@@ -488,17 +473,17 @@ pub fn R_DrawPSprite(g: &mut GameState, psp_index: usize) {
     vis.scale = g.r_things.pspritescale << g.r_main.detailshift;
     if flip {
         vis.xiscale = -g.r_things.pspriteiscale;
-        vis.startfrac = g.r_data.spritewidth[lump as usize] - 1;
+        vis.startfrac = g.r_data.spritewidth[lump as usize] - Fixed(1);
     } else {
         vis.xiscale = g.r_things.pspriteiscale;
-        vis.startfrac = 0 as fixed_t;
+        vis.startfrac = Fixed(0);
     }
     if vis.x1 > x1 {
         vis.startfrac += vis.xiscale * (vis.x1 - x1);
     }
     vis.patch = lump;
-    if g.g_game.players[g.r_main.viewplayer].powers[pw_invisibility as i32 as usize] > 4 * 32
-        || g.g_game.players[g.r_main.viewplayer].powers[pw_invisibility as i32 as usize] & 8 != 0
+    if g.g_game.players[g.r_main.viewplayer].powers[pw_invisibility] > 4 * 32
+        || g.g_game.players[g.r_main.viewplayer].powers[pw_invisibility] & 8 != 0
     {
         vis.colormap = CM_NULL;
     } else if g.r_main.fixedcolormap != CM_NULL {
@@ -508,7 +493,7 @@ pub fn R_DrawPSprite(g: &mut GameState, psp_index: usize) {
     } else {
         vis.colormap = g.r_things.spritelights[(MAXLIGHTSCALE - 1) as usize];
     }
-    R_DrawVisSprite(g, vis, vis.x1, vis.x2);
+    R_DrawVisSprite(g, vis);
 }
 pub fn R_DrawPlayerSprites(g: &mut GameState) {
     let mo = g.g_game.players[g.r_main.viewplayer].mo;
@@ -525,7 +510,7 @@ pub fn R_DrawPlayerSprites(g: &mut GameState) {
     }
     g.r_things.mfloorclip = CLIP_SCREENH;
     g.r_things.mceilingclip = CLIP_NEGONE;
-    for i in 0..NUMPSPRITES as usize {
+    for i in 0..NUMPSPRITES {
         if !g.g_game.players[g.r_main.viewplayer].psprites[i]
             .state
             .is_none()
@@ -547,8 +532,8 @@ pub fn R_DrawSprite(g: &mut GameState, spri: usize) {
     let mut x: i32;
     let mut r1: i32;
     let mut r2: i32;
-    let mut scale: fixed_t;
-    let mut lowscale: fixed_t;
+    let mut scale: Fixed;
+    let mut lowscale: Fixed;
     let mut silhouette: i32;
     x = spr.x1;
     while x <= spr.x2 {
@@ -646,7 +631,7 @@ pub fn R_DrawSprite(g: &mut GameState, spri: usize) {
     }
     g.r_things.mfloorclip = CLIP_BOT;
     g.r_things.mceilingclip = CLIP_TOP;
-    R_DrawVisSprite(g, *spr, spr.x1, spr.x2);
+    R_DrawVisSprite(g, *spr);
 }
 pub fn R_DrawMasked(g: &mut GameState) {
     let mut ds: isize;
@@ -670,8 +655,8 @@ pub fn R_DrawMasked(g: &mut GameState) {
 }
 
 pub struct RThingsState {
-    pub pspritescale: fixed_t,
-    pub pspriteiscale: fixed_t,
+    pub pspritescale: Fixed,
+    pub pspriteiscale: Fixed,
     pub spritelights: [usize; 48],
     pub sprites: Vec<spritedef_t>,
     pub numsprites: i32,
@@ -683,15 +668,15 @@ pub struct RThingsState {
     pub newvissprite: i32,
     pub mfloorclip: isize,
     pub mceilingclip: isize,
-    pub spryscale: fixed_t,
-    pub sprtopscreen: fixed_t,
+    pub spryscale: Fixed,
+    pub sprtopscreen: Fixed,
     pub vsprsorted: Vec<usize>,
 }
 impl RThingsState {
     pub const fn new() -> Self {
         Self {
-            pspritescale: 0,
-            pspriteiscale: 0,
+            pspritescale: Fixed(0),
+            pspriteiscale: Fixed(0),
             spritelights: [0; 48],
             sprites: Vec::new(),
             numsprites: 0,
@@ -705,14 +690,14 @@ impl RThingsState {
             vissprites: [vissprite_s {
                 x1: 0,
                 x2: 0,
-                gx: 0,
-                gy: 0,
-                gz: 0,
-                gzt: 0,
-                startfrac: 0,
-                scale: 0,
-                xiscale: 0,
-                texturemid: 0,
+                gx: Fixed(0),
+                gy: Fixed(0),
+                gz: Fixed(0),
+                gzt: Fixed(0),
+                startfrac: Fixed(0),
+                scale: Fixed(0),
+                xiscale: Fixed(0),
+                texturemid: Fixed(0),
                 patch: 0,
                 colormap: CM_NULL,
                 mobjflags: 0,
@@ -721,15 +706,9 @@ impl RThingsState {
             newvissprite: 0,
             mfloorclip: CLIP_NULL,
             mceilingclip: CLIP_NULL,
-            spryscale: 0,
-            sprtopscreen: 0,
+            spryscale: Fixed(0),
+            sprtopscreen: Fixed(0),
             vsprsorted: Vec::new(),
         }
-    }
-}
-
-impl Default for RThingsState {
-    fn default() -> Self {
-        Self::new()
     }
 }

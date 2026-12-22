@@ -4,7 +4,7 @@ use crate::prelude::*;
 use crate::r_data::rd_i32;
 use crate::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSoundNoOrigin};
 use crate::types::*;
-use crate::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
+use crate::v_video::{V_DrawPatch, V_DrawPatchFlipped};
 use crate::w_wad::W_LumpVecName;
 use crate::w_wad::{patch_width, PatchH, W_Patch, W_PatchNum};
 pub fn F_StartFinale(g: &mut GameState) {
@@ -21,9 +21,9 @@ pub fn F_StartFinale(g: &mut GameState) {
         g.doomstat.gamemission
     }) == doom
     {
-        S_ChangeMusic(g, mus_victor as i32, true_0);
+        S_ChangeMusic(g, mus_victor, true);
     } else {
-        S_ChangeMusic(g, mus_read_m as i32, true_0);
+        S_ChangeMusic(g, mus_read_m, true);
     }
     i = 0_usize;
     while i < ::core::mem::size_of::<[textscreen_t; 22]>()
@@ -68,13 +68,13 @@ pub fn F_Ticker(g: &mut GameState) {
     let mut i: usize;
     if g.doomstat.gamemode == commercial && g.f_finale.finalecount > 50_u32 {
         i = 0_usize;
-        while i < MAXPLAYERS as usize {
+        while i < MAXPLAYERS {
             if g.g_game.players[i].cmd.buttons != 0 {
                 break;
             }
             i = i.wrapping_add(1);
         }
-        if i < MAXPLAYERS as usize {
+        if i < MAXPLAYERS {
             if g.g_game.gamemap == 30 {
                 F_StartCast(g);
             } else {
@@ -102,7 +102,7 @@ pub fn F_Ticker(g: &mut GameState) {
         g.f_finale.finalestage = F_STAGE_ARTSCREEN;
         g.d_main.wipegamestate = GS_FORCE_WIPE;
         if g.g_game.gameepisode == 3 {
-            S_StartMusic(g, mus_bunny as i32);
+            S_StartMusic(g, mus_bunny);
         }
     }
 }
@@ -121,7 +121,6 @@ pub fn F_TextWrite(g: &mut GameState) {
             g.i_video.video[y * SCREENWIDTH as usize + x] = src[((y & 63) << 6) + (x & 63)];
         }
     }
-    V_MarkRect(g, 0, 0, SCREENWIDTH, SCREENHEIGHT);
     cx = 10;
     cy = 10;
     count = (g.f_finale.finalecount as i32 - 10) / TEXTSPEED;
@@ -158,109 +157,101 @@ pub fn F_TextWrite(g: &mut GameState) {
 pub fn F_StartCast(g: &mut GameState) {
     g.d_main.wipegamestate = GS_FORCE_WIPE;
     g.f_finale.castnum = 0;
-    g.f_finale.caststate = (g.info.mobjinfo
-        [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
-        .seestate) as usize;
-    g.f_finale.casttics = g.info.states[g.f_finale.caststate].tics;
+    g.f_finale.caststate =
+        g.info.mobjinfo[(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize].seestate;
+    g.f_finale.casttics = g.info.states[g.f_finale.caststate as usize].tics;
     g.f_finale.castdeath = false;
     g.f_finale.finalestage = F_STAGE_CAST;
     g.f_finale.castframes = 0;
     g.f_finale.castonmelee = 0;
     g.f_finale.castattacking = false;
-    S_ChangeMusic(g, mus_evil as i32, true_0);
+    S_ChangeMusic(g, mus_evil, true);
 }
 pub fn F_CastTicker(g: &mut GameState) {
     let mut current_block: u64;
-    let st: i32;
-    let sfx: i32;
+    let st: statenum_t;
+    let sfx: sfxenum_t;
     g.f_finale.casttics -= 1;
     if g.f_finale.casttics > 0 {
         return;
     }
-    if g.info.states[g.f_finale.caststate].tics == -1
-        || g.info.states[g.f_finale.caststate].nextstate == S_NULL as i32 as u32
+    if g.info.states[g.f_finale.caststate as usize].tics == -1
+        || g.info.states[g.f_finale.caststate as usize].nextstate == S_NULL
     {
         g.f_finale.castnum += 1;
         g.f_finale.castdeath = false;
-        if g.f_finale.castorder[g.f_finale.castnum as usize]
-            .name
-            .is_empty()
-        {
+        if g.f_finale.castorder[g.f_finale.castnum].name.is_empty() {
             g.f_finale.castnum = 0;
         }
-        if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize]
-            .seesound
-            != 0
-        {
+        if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum].type_0 as usize].seesound != 0 {
             {
                 let __a1 = g.info.mobjinfo
-                    [g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize]
+                    [g.f_finale.castorder[g.f_finale.castnum].type_0 as usize]
                     .seesound;
                 S_StartSoundNoOrigin(g, __a1);
             };
         }
-        g.f_finale.caststate = (g.info.mobjinfo
-            [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
-            .seestate) as usize;
+        g.f_finale.caststate =
+            g.info.mobjinfo[(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize].seestate;
         g.f_finale.castframes = 0;
         current_block = 1356832168064818221;
-    } else if g.f_finale.caststate == ((S_PLAY_ATK1 as i32) as usize) {
+    } else if g.f_finale.caststate == S_PLAY_ATK1 {
         current_block = 9192626021345379930;
     } else {
-        st = g.info.states[g.f_finale.caststate].nextstate as i32;
-        g.f_finale.caststate = (st) as usize;
+        st = g.info.states[g.f_finale.caststate as usize].nextstate;
+        g.f_finale.caststate = st;
         g.f_finale.castframes += 1;
         match st {
             154 => {
-                sfx = sfx_dshtgn as i32;
+                sfx = sfx_dshtgn;
             }
             185 => {
-                sfx = sfx_pistol as i32;
+                sfx = sfx_pistol;
             }
             218 => {
-                sfx = sfx_shotgn as i32;
+                sfx = sfx_shotgn;
             }
             256 => {
-                sfx = sfx_vilatk as i32;
+                sfx = sfx_vilatk;
             }
             336 => {
-                sfx = sfx_skeswg as i32;
+                sfx = sfx_skeswg;
             }
             338 => {
-                sfx = sfx_skepch as i32;
+                sfx = sfx_skepch;
             }
             340 => {
-                sfx = sfx_skeatk as i32;
+                sfx = sfx_skeatk;
             }
             383 | 380 | 377 => {
-                sfx = sfx_firsht as i32;
+                sfx = sfx_firsht;
             }
             417..=419 => {
-                sfx = sfx_shotgn as i32;
+                sfx = sfx_shotgn;
             }
             454 => {
-                sfx = sfx_claw as i32;
+                sfx = sfx_claw;
             }
             486 => {
-                sfx = sfx_sgtatk as i32;
+                sfx = sfx_sgtatk;
             }
             538 | 567 | 505 => {
-                sfx = sfx_firsht as i32;
+                sfx = sfx_firsht;
             }
             590 => {
-                sfx = sfx_sklatk as i32;
+                sfx = sfx_sklatk;
             }
             616 | 617 => {
-                sfx = sfx_shotgn as i32;
+                sfx = sfx_shotgn;
             }
             648 => {
-                sfx = sfx_plasma as i32;
+                sfx = sfx_plasma;
             }
             685 | 687 | 689 => {
-                sfx = sfx_rlaunc as i32;
+                sfx = sfx_rlaunc;
             }
             710 => {
-                sfx = sfx_sklatk as i32;
+                sfx = sfx_sklatk;
             }
             _ => {
                 sfx = 0;
@@ -275,33 +266,32 @@ pub fn F_CastTicker(g: &mut GameState) {
         if g.f_finale.castframes == 12 {
             g.f_finale.castattacking = true;
             if g.f_finale.castonmelee != 0 {
-                g.f_finale.caststate = (g.info.mobjinfo
-                    [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
-                    .meleestate) as usize;
+                g.f_finale.caststate = g.info.mobjinfo
+                    [(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize]
+                    .meleestate;
             } else {
-                g.f_finale.caststate = (g.info.mobjinfo
-                    [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
-                    .missilestate) as usize;
+                g.f_finale.caststate = g.info.mobjinfo
+                    [(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize]
+                    .missilestate;
             }
             g.f_finale.castonmelee ^= 1;
-            if g.f_finale.caststate == ((S_NULL as i32) as usize) {
+            if g.f_finale.caststate == S_NULL {
                 if g.f_finale.castonmelee != 0 {
-                    g.f_finale.caststate = (g.info.mobjinfo
-                        [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
-                        .meleestate) as usize;
+                    g.f_finale.caststate = g.info.mobjinfo
+                        [(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize]
+                        .meleestate;
                 } else {
-                    g.f_finale.caststate = (g.info.mobjinfo
-                        [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
-                        .missilestate) as usize;
+                    g.f_finale.caststate = g.info.mobjinfo
+                        [(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize]
+                        .missilestate;
                 }
             }
         }
         if g.f_finale.castattacking {
             if g.f_finale.castframes == 24
                 || g.f_finale.caststate
-                    == ((g.info.mobjinfo
-                        [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
-                        .seestate) as usize)
+                    == g.info.mobjinfo[(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize]
+                        .seestate
             {
                 current_block = 9192626021345379930;
             } else {
@@ -314,11 +304,10 @@ pub fn F_CastTicker(g: &mut GameState) {
     if current_block == 9192626021345379930 {
         g.f_finale.castattacking = false;
         g.f_finale.castframes = 0;
-        g.f_finale.caststate = (g.info.mobjinfo
-            [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
-            .seestate) as usize;
+        g.f_finale.caststate =
+            g.info.mobjinfo[(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize].seestate;
     }
-    g.f_finale.casttics = g.info.states[g.f_finale.caststate].tics;
+    g.f_finale.casttics = g.info.states[g.f_finale.caststate as usize].tics;
     if g.f_finale.casttics == -1 {
         g.f_finale.casttics = 15;
     }
@@ -331,18 +320,14 @@ pub fn F_CastResponder(g: &mut GameState, ev: &event_t) -> bool {
         return true;
     }
     g.f_finale.castdeath = true;
-    g.f_finale.caststate = (g.info.mobjinfo
-        [(g.f_finale.castorder[(g.f_finale.castnum) as usize].type_0) as usize]
-        .deathstate) as usize;
-    g.f_finale.casttics = g.info.states[g.f_finale.caststate].tics;
+    g.f_finale.caststate =
+        g.info.mobjinfo[(g.f_finale.castorder[g.f_finale.castnum].type_0) as usize].deathstate;
+    g.f_finale.casttics = g.info.states[g.f_finale.caststate as usize].tics;
     g.f_finale.castframes = 0;
     g.f_finale.castattacking = false;
-    if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize].deathsound
-        != 0
-    {
+    if g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum].type_0 as usize].deathsound != 0 {
         {
-            let __a1 = g.info.mobjinfo
-                [g.f_finale.castorder[g.f_finale.castnum as usize].type_0 as usize]
+            let __a1 = g.info.mobjinfo[g.f_finale.castorder[g.f_finale.castnum].type_0 as usize]
                 .deathsound;
             S_StartSoundNoOrigin(g, __a1);
         };
@@ -380,11 +365,11 @@ pub fn F_CastDrawer(g: &mut GameState) {
         V_DrawPatch(g, 0, 0, __a2);
     };
     {
-        let __a0 = g.f_finale.castorder[g.f_finale.castnum as usize].name;
+        let __a0 = g.f_finale.castorder[g.f_finale.castnum].name;
         F_CastPrint(g, __a0);
     };
-    let sprframe = g.r_things.sprites[g.info.states[g.f_finale.caststate].sprite as usize]
-        .spriteframes[(g.info.states[g.f_finale.caststate].frame & FF_FRAMEMASK) as usize];
+    let sprframe = g.r_things.sprites[g.info.states[g.f_finale.caststate as usize].sprite as usize]
+        .spriteframes[(g.info.states[g.f_finale.caststate as usize].frame & FF_FRAMEMASK) as usize];
     let lump: i32 = sprframe.lump[0] as i32;
     let flip: bool = (sprframe.flip[0]) != 0;
     let patch: PatchH = {
@@ -412,22 +397,18 @@ pub fn F_DrawPatchCol(g: &mut GameState, x: i32, patch: PatchH, col: i32) {
 }
 pub fn F_BunnyScroll(g: &mut GameState) {
     let mut scrolled: i32;
-    let mut x: i32;
 
     let mut stage: i32;
     let p1: PatchH = W_Patch(g, "PFUB2");
     let p2: PatchH = W_Patch(g, "PFUB1");
-    V_MarkRect(g, 0, 0, SCREENWIDTH, SCREENHEIGHT);
     scrolled = 320 - (g.f_finale.finalecount as i32 - 230) / 2;
     scrolled = scrolled.clamp(0, 320);
-    x = 0;
-    while x < SCREENWIDTH {
+    for x in 0..SCREENWIDTH {
         if x + scrolled < 320 {
             F_DrawPatchCol(g, x, p1, x + scrolled);
         } else {
             F_DrawPatchCol(g, x, p2, x + scrolled - 320);
         }
-        x += 1;
     }
     if g.f_finale.finalecount < 1130_u32 {
         return;
@@ -454,7 +435,7 @@ pub fn F_BunnyScroll(g: &mut GameState) {
         stage = 6;
     }
     if stage > g.f_finale.laststage {
-        S_StartSoundNoOrigin(g, sfx_pistol as i32);
+        S_StartSoundNoOrigin(g, sfx_pistol);
         g.f_finale.laststage = stage;
     }
     let name_s: String = ::alloc::format!("END{}", stage);
@@ -517,9 +498,9 @@ pub struct FFinaleState {
     pub finaletext: &'static str,
     pub finaleflat: &'static str,
     pub castorder: [castinfo_t; 18],
-    pub castnum: i32,
+    pub castnum: usize,
     pub casttics: i32,
-    pub caststate: usize,
+    pub caststate: statenum_t,
     pub castdeath: bool,
     pub castframes: i32,
     pub castonmelee: i32,
@@ -771,11 +752,5 @@ impl FFinaleState {
             castonmelee: 0,
             castattacking: false,
         }
-    }
-}
-
-impl Default for FFinaleState {
-    fn default() -> Self {
-        Self::new()
     }
 }

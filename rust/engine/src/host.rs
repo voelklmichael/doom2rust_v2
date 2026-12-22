@@ -82,20 +82,17 @@ pub trait Host {
     fn poll_key(&mut self, make_tic: i32) -> Option<(bool, u8)>;
 
     // ---- sound ----
-    /// Sound and music command; the default host is silent.
-    fn sound(&mut self, _cmd: SoundCmd) {}
+    /// Sound and music command; a silent host ignores it.
+    fn sound(&mut self, cmd: SoundCmd);
     /// Is the sound effect started on `channel` still audible? (The engine frees channels
     /// whose sound has ended.)
-    fn sfx_playing(&mut self, _channel: i32) -> bool {
-        false
-    }
+    fn sfx_playing(&mut self, channel: i32) -> bool;
 
     // ---- video ----
-    fn set_title(&mut self, _title: &str) {}
+    fn set_title(&mut self, title: &str);
     fn present(&mut self, frame: &Frame);
-    fn wants_state_hash(&self) -> bool {
-        false
-    }
+    /// Should frames carry [`Frame::state_hash`]?
+    fn wants_state_hash(&self) -> bool;
 }
 
 /// `print!` through the host (needs a `g: &mut GameState` in scope, passed first).
@@ -129,37 +126,4 @@ macro_rules! host_eprint {
         let s = ::alloc::format!($($t)*);
         $g.host.eprint(&s)
     }};
-}
-
-/// A host that does nothing; only used to build a `GameState` for `Default`.
-pub struct NullHost;
-impl Host for NullHost {
-    fn read_file(&mut self, _: &str) -> Option<Vec<u8>> {
-        None
-    }
-    fn write_file(&mut self, _: &str, _: &[u8]) -> bool {
-        false
-    }
-    fn remove_file(&mut self, _: &str) {}
-    fn rename_file(&mut self, _: &str, _: &str) {}
-    fn file_exists(&mut self, _: &str) -> bool {
-        false
-    }
-    fn create_dir(&mut self, _: &str) {}
-    fn print(&mut self, _: &str) {}
-    fn eprint(&mut self, _: &str) {}
-    fn fatal(&mut self, msg: &str) -> ! {
-        panic!("{}", msg)
-    }
-    fn quit(&mut self) -> ! {
-        panic!("quit")
-    }
-    fn ticks_ms(&mut self) -> u32 {
-        0
-    }
-    fn sleep_ms(&mut self, _: u32) {}
-    fn poll_key(&mut self, _: i32) -> Option<(bool, u8)> {
-        None
-    }
-    fn present(&mut self, _: &Frame) {}
 }

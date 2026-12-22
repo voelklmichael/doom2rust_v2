@@ -46,7 +46,7 @@ pub fn ST_refreshBackground(g: &mut GameState) {
     }
 }
 pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
-    let mut i: i32;
+    let _i: i32;
     if ev.type_0 == ev_keyup && ev.data1 as u32 & 0xffff0000_u32 == AM_MSGHEADER as u32 {
         match ev.data1 {
             AM_MSGENTERED => {
@@ -60,9 +60,9 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
         }
     } else if ev.type_0 == ev_keydown {
         if !g.g_game.netgame && g.g_game.gameskill != sk_nightmare {
-            if cht_CheckCheat(&mut g.st_stuff.cheat_god, ev.data2 as i8) != 0 {
-                g.g_game.players[g.st_stuff.plyr].cheats ^= CF_GODMODE as i32;
-                if g.g_game.players[g.st_stuff.plyr].cheats & CF_GODMODE as i32 != 0 {
+            if cht_CheckCheat(&mut g.st_stuff.cheat_god, ev.data2 as i8) {
+                g.g_game.players[g.st_stuff.plyr].cheats ^= CF_GODMODE;
+                if g.g_game.players[g.st_stuff.plyr].cheats & CF_GODMODE != 0 {
                     if !g.g_game.players[g.st_stuff.plyr]
                         .mo
                         .ptr(&g.p_tick)
@@ -77,61 +77,50 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 } else {
                     g.g_game.players[g.st_stuff.plyr].message = Some("Degreelessness Mode Off");
                 }
-            } else if cht_CheckCheat(&mut g.st_stuff.cheat_ammonokey, ev.data2 as i8) != 0 {
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_ammonokey, ev.data2 as i8) {
                 g.g_game.players[g.st_stuff.plyr].armorpoints = deh_idfa_armor;
                 g.g_game.players[g.st_stuff.plyr].armortype = deh_idfa_armor_class;
-                i = 0;
-                while i < NUMWEAPONS as i32 {
-                    g.g_game.players[g.st_stuff.plyr].weaponowned[i as usize] = true;
-                    i += 1;
+                for i in 0..WEAPON_COUNT {
+                    g.g_game.players[g.st_stuff.plyr].weaponowned[i] = true;
                 }
-                i = 0;
-                while i < NUMAMMO as i32 {
-                    g.g_game.players[g.st_stuff.plyr].ammo[i as usize] =
-                        g.g_game.players[g.st_stuff.plyr].maxammo[i as usize];
-                    i += 1;
+                for i in 0..AMMO_COUNT {
+                    g.g_game.players[g.st_stuff.plyr].ammo[i] =
+                        g.g_game.players[g.st_stuff.plyr].maxammo[i];
                 }
                 g.g_game.players[g.st_stuff.plyr].message = Some("Ammo (no keys) Added");
-            } else if cht_CheckCheat(&mut g.st_stuff.cheat_ammo, ev.data2 as i8) != 0 {
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_ammo, ev.data2 as i8) {
                 g.g_game.players[g.st_stuff.plyr].armorpoints = deh_idkfa_armor;
                 g.g_game.players[g.st_stuff.plyr].armortype = deh_idkfa_armor_class;
-                i = 0;
-                while i < NUMWEAPONS as i32 {
-                    g.g_game.players[g.st_stuff.plyr].weaponowned[i as usize] = true;
-                    i += 1;
+                for i in 0..WEAPON_COUNT {
+                    g.g_game.players[g.st_stuff.plyr].weaponowned[i] = true;
                 }
-                i = 0;
-                while i < NUMAMMO as i32 {
-                    g.g_game.players[g.st_stuff.plyr].ammo[i as usize] =
-                        g.g_game.players[g.st_stuff.plyr].maxammo[i as usize];
-                    i += 1;
+                for i in 0..AMMO_COUNT {
+                    g.g_game.players[g.st_stuff.plyr].ammo[i] =
+                        g.g_game.players[g.st_stuff.plyr].maxammo[i];
                 }
-                i = 0;
-                while i < NUMCARDS as i32 {
-                    g.g_game.players[g.st_stuff.plyr].cards[i as usize] = true;
-                    i += 1;
+                for i in 0..CARD_COUNT {
+                    g.g_game.players[g.st_stuff.plyr].cards[i] = true;
                 }
                 g.g_game.players[g.st_stuff.plyr].message = Some("Very Happy Ammo Added");
-            } else if cht_CheckCheat(&mut g.st_stuff.cheat_mus, ev.data2 as i8) != 0 {
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_mus, ev.data2 as i8) {
                 let mut buf: [u8; 3] = [0; 3];
                 let musnum: i32;
                 g.g_game.players[g.st_stuff.plyr].message = Some("Music Change");
                 cht_GetParam(&g.st_stuff.cheat_mus, &mut buf);
                 if g.doomstat.gamemode == commercial || g.doomstat.gameversion < exe_ultimate {
-                    musnum = mus_runnin as i32
-                        + (buf[0_usize] as i32 - '0' as i32) * 10
-                        + buf[1_usize] as i32
-                        - '0' as i32
-                        - 1;
+                    musnum =
+                        mus_runnin + (buf[0_usize] as i32 - '0' as i32) * 10 + buf[1_usize] as i32
+                            - '0' as i32
+                            - 1;
                     if (buf[0_usize] as i32 - '0' as i32) * 10 + buf[1_usize] as i32 - '0' as i32
                         > 35
                     {
                         g.g_game.players[g.st_stuff.plyr].message = Some("IMPOSSIBLE SELECTION");
                     } else {
-                        S_ChangeMusic(g, musnum, 1);
+                        S_ChangeMusic(g, musnum, true);
                     }
                 } else {
-                    musnum = mus_e1m1 as i32
+                    musnum = mus_e1m1
                         + (buf[0_usize] as i32 - '1' as i32) * 9
                         + (buf[1_usize] as i32 - '1' as i32);
                     if (buf[0_usize] as i32 - '1' as i32) * 9 + buf[1_usize] as i32 - '1' as i32
@@ -139,7 +128,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                     {
                         g.g_game.players[g.st_stuff.plyr].message = Some("IMPOSSIBLE SELECTION");
                     } else {
-                        S_ChangeMusic(g, musnum, 1);
+                        S_ChangeMusic(g, musnum, true);
                     }
                 }
             } else if (if g.doomstat.gamemission == pack_chex {
@@ -149,7 +138,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
             } else {
                 g.doomstat.gamemission
             }) == doom
-                && cht_CheckCheat(&mut g.st_stuff.cheat_noclip, ev.data2 as i8) != 0
+                && cht_CheckCheat(&mut g.st_stuff.cheat_noclip, ev.data2 as i8)
                 || (if g.doomstat.gamemission == pack_chex {
                     doom
                 } else if g.doomstat.gamemission == pack_hacx {
@@ -157,55 +146,56 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 } else {
                     g.doomstat.gamemission
                 }) != doom
-                    && cht_CheckCheat(&mut g.st_stuff.cheat_commercial_noclip, ev.data2 as i8) != 0
+                    && cht_CheckCheat(&mut g.st_stuff.cheat_commercial_noclip, ev.data2 as i8)
             {
-                g.g_game.players[g.st_stuff.plyr].cheats ^= CF_NOCLIP as i32;
-                if g.g_game.players[g.st_stuff.plyr].cheats & CF_NOCLIP as i32 != 0 {
+                g.g_game.players[g.st_stuff.plyr].cheats ^= CF_NOCLIP;
+                if g.g_game.players[g.st_stuff.plyr].cheats & CF_NOCLIP != 0 {
                     g.g_game.players[g.st_stuff.plyr].message = Some("No Clipping Mode ON");
                 } else {
                     g.g_game.players[g.st_stuff.plyr].message = Some("No Clipping Mode OFF");
                 }
             }
-            i = 0;
-            while i < 6 {
-                if cht_CheckCheat(&mut g.st_stuff.cheat_powerup[i as usize], ev.data2 as i8) != 0 {
-                    if g.g_game.players[g.st_stuff.plyr].powers[i as usize] == 0 {
-                        P_GivePower(g, PlayerRef::from_index(g.st_stuff.plyr as i64), i);
-                    } else if i != pw_strength as i32 {
-                        g.g_game.players[g.st_stuff.plyr].powers[i as usize] = 1;
+            const POWERS: [powertype_t; 6] = [
+                pw_invulnerability,
+                pw_strength,
+                pw_invisibility,
+                pw_ironfeet,
+                pw_allmap,
+                pw_infrared,
+            ];
+            for (i, &power) in POWERS.iter().enumerate() {
+                if cht_CheckCheat(&mut g.st_stuff.cheat_powerup[i], ev.data2 as i8) {
+                    if g.g_game.players[g.st_stuff.plyr].powers[power] == 0 {
+                        P_GivePower(g, PlayerRef::from_index(g.st_stuff.plyr as i64), power);
+                    } else if power != pw_strength {
+                        g.g_game.players[g.st_stuff.plyr].powers[power] = 1;
                     } else {
-                        g.g_game.players[g.st_stuff.plyr].powers[i as usize] = 0;
+                        g.g_game.players[g.st_stuff.plyr].powers[power] = 0;
                     }
                     g.g_game.players[g.st_stuff.plyr].message = Some("Power-up Toggled");
                 }
-                i += 1;
             }
-            if cht_CheckCheat(&mut g.st_stuff.cheat_powerup[6_usize], ev.data2 as i8) != 0 {
+            if cht_CheckCheat(&mut g.st_stuff.cheat_powerup[6_usize], ev.data2 as i8) {
                 g.g_game.players[g.st_stuff.plyr].message =
                     Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp");
-            } else if cht_CheckCheat(&mut g.st_stuff.cheat_choppers, ev.data2 as i8) != 0 {
-                g.g_game.players[g.st_stuff.plyr].weaponowned[wp_chainsaw as i32 as usize] = true;
-                g.g_game.players[g.st_stuff.plyr].powers[pw_invulnerability as i32 as usize] =
-                    true_0;
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_choppers, ev.data2 as i8) {
+                g.g_game.players[g.st_stuff.plyr].weaponowned[wp_chainsaw] = true;
+                g.g_game.players[g.st_stuff.plyr].powers[pw_invulnerability] = 1;
                 g.g_game.players[g.st_stuff.plyr].message = Some("... doesn't suck - GM");
-            } else if cht_CheckCheat(&mut g.st_stuff.cheat_mypos, ev.data2 as i8) != 0 {
+            } else if cht_CheckCheat(&mut g.st_stuff.cheat_mypos, ev.data2 as i8) {
                 let buf_0 = ::alloc::format!(
                     "ang=0x{:x};x,y=(0x{:x},0x{:x})",
                     g.p_tick
-                        .mobj(g.g_game.players[g.g_game.consoleplayer as usize].mo)
+                        .mobj(g.g_game.players[g.g_game.consoleplayer].mo)
                         .angle
                         .0,
-                    g.p_tick
-                        .mobj(g.g_game.players[g.g_game.consoleplayer as usize].mo)
-                        .x,
-                    g.p_tick
-                        .mobj(g.g_game.players[g.g_game.consoleplayer as usize].mo)
-                        .y
+                    g.p_tick.mobj(g.g_game.players[g.g_game.consoleplayer].mo).x,
+                    g.p_tick.mobj(g.g_game.players[g.g_game.consoleplayer].mo).y
                 );
                 g.g_game.players[g.st_stuff.plyr].message = Some(crate::cstr::intern(g, &buf_0));
             }
         }
-        if !g.g_game.netgame && cht_CheckCheat(&mut g.st_stuff.cheat_clev, ev.data2 as i8) != 0 {
+        if !g.g_game.netgame && cht_CheckCheat(&mut g.st_stuff.cheat_clev, ev.data2 as i8) {
             let mut buf_1: [u8; 3] = [0; 3];
             let mut epsd: i32;
             let map: i32;
@@ -261,7 +251,7 @@ pub fn ST_calcPainOffset(g: &mut GameState) -> i32 {
     g.st_stuff.lastcalc
 }
 pub fn ST_updateFaceWidget(g: &mut GameState) {
-    let mut i: i32;
+    let i: i32;
     let badguyangle: Angle;
     let diffang: Angle;
     let mut doevilgrin: bool;
@@ -272,16 +262,11 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
     }
     if g.st_stuff.priority < 9 && g.g_game.players[g.st_stuff.plyr].bonuscount != 0 {
         doevilgrin = false;
-        i = 0;
-        while i < NUMWEAPONS as i32 {
-            if g.st_stuff.oldweaponsowned[i as usize]
-                != g.g_game.players[g.st_stuff.plyr].weaponowned[i as usize]
-            {
+        for i in 0..WEAPON_COUNT {
+            if g.st_stuff.oldweaponsowned[i] != g.g_game.players[g.st_stuff.plyr].weaponowned[i] {
                 doevilgrin = true;
-                g.st_stuff.oldweaponsowned[i as usize] =
-                    g.g_game.players[g.st_stuff.plyr].weaponowned[i as usize];
+                g.st_stuff.oldweaponsowned[i] = g.g_game.players[g.st_stuff.plyr].weaponowned[i];
             }
-            i += 1;
         }
         if doevilgrin {
             g.st_stuff.priority = 8;
@@ -345,7 +330,7 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
         }
     }
     if g.st_stuff.priority < 6 {
-        if g.g_game.players[g.st_stuff.plyr].attackdown != 0 {
+        if g.g_game.players[g.st_stuff.plyr].attackdown {
             if g.st_stuff.lastattackdown == -1 {
                 g.st_stuff.lastattackdown = ST_RAMPAGEDELAY;
             } else {
@@ -362,8 +347,8 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
         }
     }
     if g.st_stuff.priority < 5
-        && (g.g_game.players[g.st_stuff.plyr].cheats & CF_GODMODE as i32 != 0
-            || g.g_game.players[g.st_stuff.plyr].powers[pw_invulnerability as i32 as usize] != 0)
+        && (g.g_game.players[g.st_stuff.plyr].cheats & CF_GODMODE != 0
+            || g.g_game.players[g.st_stuff.plyr].powers[pw_invulnerability] != 0)
     {
         g.st_stuff.priority = 4;
         g.st_stuff.st_faceindex = ST_GODFACE;
@@ -377,14 +362,12 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
     g.st_stuff.st_facecount -= 1;
 }
 pub fn ST_updateWidgets(g: &mut GameState) {
-    let mut i: i32;
     let ready_ammo =
         g.d_items.weaponinfo[g.g_game.players[g.st_stuff.plyr].readyweapon as usize].ammo as usize;
     // am_noammo (>= NUMAMMO) shows `largeammo`, see `st_val`
     g.st_stuff.w_ready.num = StVal::Ammo(ready_ammo);
     g.st_stuff.w_ready.data = g.g_game.players[g.st_stuff.plyr].readyweapon as i32;
-    i = 0;
-    while i < 3 {
+    for i in 0..3 {
         g.st_stuff.keyboxes[i as usize] = if g.g_game.players[g.st_stuff.plyr].cards[i as usize] {
             i
         } else {
@@ -393,21 +376,18 @@ pub fn ST_updateWidgets(g: &mut GameState) {
         if g.g_game.players[g.st_stuff.plyr].cards[(i + 3) as usize] {
             g.st_stuff.keyboxes[i as usize] = i + 3;
         }
-        i += 1;
     }
     ST_updateFaceWidget(g);
     g.st_stuff.st_notdeathmatch = g.g_game.deathmatch == 0;
     g.st_stuff.st_armson = g.st_stuff.st_statusbaron && g.g_game.deathmatch == 0;
     g.st_stuff.st_fragson = g.g_game.deathmatch != 0 && g.st_stuff.st_statusbaron;
     g.st_stuff.st_fragscount = 0;
-    i = 0;
-    while i < MAXPLAYERS {
+    for i in 0..MAXPLAYERS {
         if i != g.g_game.consoleplayer {
-            g.st_stuff.st_fragscount += g.g_game.players[g.st_stuff.plyr].frags[i as usize];
+            g.st_stuff.st_fragscount += g.g_game.players[g.st_stuff.plyr].frags[i];
         } else {
-            g.st_stuff.st_fragscount -= g.g_game.players[g.st_stuff.plyr].frags[i as usize];
+            g.st_stuff.st_fragscount -= g.g_game.players[g.st_stuff.plyr].frags[i];
         }
-        i += 1;
     }
     g.st_stuff.st_msgcounter -= 1;
     if g.st_stuff.st_msgcounter == 0 {
@@ -426,8 +406,8 @@ pub fn ST_doPaletteStuff(g: &mut GameState) {
     let mut cnt: i32;
     let bzc: i32;
     cnt = g.g_game.players[g.st_stuff.plyr].damagecount;
-    if g.g_game.players[g.st_stuff.plyr].powers[pw_strength as i32 as usize] != 0 {
-        bzc = 12 - (g.g_game.players[g.st_stuff.plyr].powers[pw_strength as i32 as usize] >> 6);
+    if g.g_game.players[g.st_stuff.plyr].powers[pw_strength] != 0 {
+        bzc = 12 - (g.g_game.players[g.st_stuff.plyr].powers[pw_strength] >> 6);
         if bzc > cnt {
             cnt = bzc;
         }
@@ -444,8 +424,8 @@ pub fn ST_doPaletteStuff(g: &mut GameState) {
             palette = NUMBONUSPALS - 1;
         }
         palette += STARTBONUSPALS;
-    } else if g.g_game.players[g.st_stuff.plyr].powers[pw_ironfeet as i32 as usize] > 4 * 32
-        || g.g_game.players[g.st_stuff.plyr].powers[pw_ironfeet as i32 as usize] & 8 != 0
+    } else if g.g_game.players[g.st_stuff.plyr].powers[pw_ironfeet] > 4 * 32
+        || g.g_game.players[g.st_stuff.plyr].powers[pw_ironfeet] & 8 != 0
     {
         palette = RADIATIONPAL;
     } else {
@@ -465,7 +445,6 @@ pub fn ST_doPaletteStuff(g: &mut GameState) {
     }
 }
 pub fn ST_drawWidgets(g: &mut GameState, refresh: bool) {
-    let _i: i32 = 0;
     g.st_stuff.st_armson = g.st_stuff.st_statusbaron && g.g_game.deathmatch == 0;
     g.st_stuff.st_fragson = g.g_game.deathmatch != 0 && g.st_stuff.st_statusbaron;
     macro_rules! upd {
@@ -475,10 +454,16 @@ pub fn ST_drawWidgets(g: &mut GameState, refresh: bool) {
             g.st_stuff.$($place)+ = w;
         }};
     }
-    upd!(STlib_updateNum, w_ready);
+    macro_rules! upd_num {
+        ($($place:tt)+) => {{
+            let w = g.st_stuff.$($place)+;
+            g.st_stuff.$($place)+ = STlib_updateNum(g, w);
+        }};
+    }
+    upd_num!(w_ready);
     for i in 0..4usize {
-        upd!(STlib_updateNum, w_ammo[i]);
-        upd!(STlib_updateNum, w_maxammo[i]);
+        upd_num!(w_ammo[i]);
+        upd_num!(w_maxammo[i]);
     }
     let w = g.st_stuff.w_health;
     g.st_stuff.w_health = STlib_updatePercent(g, w, refresh as i32);
@@ -492,7 +477,7 @@ pub fn ST_drawWidgets(g: &mut GameState, refresh: bool) {
     for i in 0..3usize {
         upd!(STlib_updateMultIcon, w_keyboxes[i]);
     }
-    upd!(STlib_updateNum, w_frags);
+    upd_num!(w_frags);
 }
 pub fn ST_doRefresh(g: &mut GameState) {
     g.st_stuff.st_firsttime = false;
@@ -513,44 +498,33 @@ pub fn ST_Drawer(g: &mut GameState, fullscreen: bool, refresh: bool) {
     };
 }
 fn ST_loadUnloadGraphics(g: &mut GameState) {
-    let mut i: i32;
-    let mut j: i32;
     let mut facenum: i32;
-    i = 0;
-    while i < 10 {
+    for i in 0..10 {
         let namebuf_s: String = ::alloc::format!("STTNUM{}", i);
         g.st_stuff.tallnum[i as usize] = W_Patch(g, &namebuf_s);
         let namebuf_s: String = ::alloc::format!("STYSNUM{}", i);
         g.st_stuff.shortnum[i as usize] = W_Patch(g, &namebuf_s);
-        i += 1;
     }
     g.st_stuff.tallpercent = W_Patch(g, "STTPRCNT");
-    i = 0;
-    while i < NUMCARDS as i32 {
+    for i in 0..CARD_COUNT {
         let namebuf_s: String = ::alloc::format!("STKEYS{}", i);
-        g.st_stuff.keys[i as usize] = W_Patch(g, &namebuf_s);
-        i += 1;
+        g.st_stuff.keys[i] = W_Patch(g, &namebuf_s);
     }
     g.st_stuff.armsbg = W_Patch(g, "STARMS");
-    i = 0;
-    while i < 6 {
+    for i in 0..6 {
         let namebuf_s: String = ::alloc::format!("STGNUM{}", i + 2);
         g.st_stuff.arms[i as usize][0] = W_Patch(g, &namebuf_s);
         g.st_stuff.arms[i as usize][1_usize] = g.st_stuff.shortnum[(i + 2) as usize];
-        i += 1;
     }
     let namebuf_s: String = ::alloc::format!("STFB{}", g.g_game.consoleplayer);
     g.st_stuff.faceback = W_Patch(g, &namebuf_s);
     g.st_stuff.sbar = W_Patch(g, "STBAR");
     facenum = 0;
-    i = 0;
-    while i < ST_NUMPAINFACES {
-        j = 0;
-        while j < ST_NUMSTRAIGHTFACES {
+    for i in 0..ST_NUMPAINFACES {
+        for j in 0..ST_NUMSTRAIGHTFACES {
             let namebuf_s: String = ::alloc::format!("STFST{}{}", i, j);
             g.st_stuff.faces[facenum as usize] = W_Patch(g, &namebuf_s);
             facenum += 1;
-            j += 1;
         }
         let namebuf_s: String = ::alloc::format!("STFTR{}0", i);
         g.st_stuff.faces[facenum as usize] = W_Patch(g, &namebuf_s);
@@ -567,7 +541,6 @@ fn ST_loadUnloadGraphics(g: &mut GameState) {
         let namebuf_s: String = ::alloc::format!("STFKILL{}", i);
         g.st_stuff.faces[facenum as usize] = W_Patch(g, &namebuf_s);
         facenum += 1;
-        i += 1;
     }
     g.st_stuff.faces[facenum as usize] = W_Patch(g, "STFGOD0");
     facenum += 1;
@@ -581,9 +554,8 @@ pub fn ST_loadData(g: &mut GameState) {
     ST_loadGraphics(g);
 }
 pub fn ST_initData(g: &mut GameState) {
-    let mut i: i32;
     g.st_stuff.st_firsttime = true;
-    g.st_stuff.plyr = (g.g_game.consoleplayer) as usize;
+    g.st_stuff.plyr = g.g_game.consoleplayer;
     g.st_stuff.st_clock = 0_u32;
     g.st_stuff.st_chatstate = StartChatState;
     g.st_stuff.st_gamestate = FirstPersonState;
@@ -594,22 +566,17 @@ pub fn ST_initData(g: &mut GameState) {
     g.st_stuff.st_faceindex = 0;
     g.st_stuff.st_palette = -1;
     g.st_stuff.st_oldhealth = -1;
-    i = 0;
-    while i < NUMWEAPONS as i32 {
-        g.st_stuff.oldweaponsowned[i as usize] =
-            g.g_game.players[g.st_stuff.plyr].weaponowned[i as usize];
-        i += 1;
+    for i in 0..WEAPON_COUNT {
+        g.st_stuff.oldweaponsowned[i] = g.g_game.players[g.st_stuff.plyr].weaponowned[i];
     }
-    i = 0;
-    while i < 3 {
+    for i in 0..3 {
         g.st_stuff.keyboxes[i as usize] = -1;
-        i += 1;
     }
     STlib_init(g);
 }
 pub fn ST_createWidgets(g: &mut GameState) {
     let plr = g.g_game.players[g.st_stuff.plyr];
-    let ready_ammo = g.d_items.weaponinfo[plr.readyweapon as usize].ammo as usize;
+    let ready_ammo = g.d_items.weaponinfo[plr.readyweapon].ammo as usize;
     STlib_initNum(
         &mut g.st_stuff.w_ready,
         ST_AMMOX,
@@ -1076,11 +1043,5 @@ impl StStuffState {
             st_palette: 0,
             st_stopped: true,
         }
-    }
-}
-
-impl Default for StStuffState {
-    fn default() -> Self {
-        Self::new()
     }
 }
