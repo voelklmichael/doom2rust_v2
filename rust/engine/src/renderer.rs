@@ -31,11 +31,11 @@ pub struct Scene<'a> {
 pub fn scene(g: &mut GameState) -> Scene<'_> {
     Scene {
         view: &mut g.renderer,
-        level: &mut g.p_setup,
+        level: &mut g.world.level,
         assets: &mut g.assets,
         lumps: &g.w_wad.lumps,
         video: &mut g.i_video.video,
-        thinkers: &g.p_tick,
+        thinkers: &g.world.thinkers,
         game: &g.g_game,
         info: &g.info,
     }

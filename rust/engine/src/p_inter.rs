@@ -137,7 +137,7 @@ pub fn P_GiveBody(g: &mut GameState, player: PlayerRef, num: i32) -> bool {
     if player.get(&g.g_game).health > MAXHEALTH {
         player.get_mut(&mut g.g_game).health = MAXHEALTH;
     }
-    g.p_tick.mobj_mut(player.get(&g.g_game).mo).health = player.get(&g.g_game).health;
+    g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).health = player.get(&g.g_game).health;
     true
 }
 pub fn P_GiveArmor(g: &mut GameState, player: PlayerRef, armortype: i32) -> bool {
@@ -163,7 +163,7 @@ pub fn P_GivePower(g: &mut GameState, player: PlayerRef, power: powertype_t) -> 
     }
     if power == pw_invisibility {
         player.get_mut(&mut g.g_game).powers[power] = INVISTICS;
-        g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags |= MF_SHADOW;
+        g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).flags |= MF_SHADOW;
         return true;
     }
     if power == pw_infrared {
@@ -187,16 +187,16 @@ pub fn P_GivePower(g: &mut GameState, player: PlayerRef, power: powertype_t) -> 
 }
 pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef) {
     let mut sound: sfxenum_t;
-    let delta: Fixed = g.p_tick.mobj(special).z - g.p_tick.mobj(toucher).z;
-    if delta > g.p_tick.mobj(toucher).height || delta < -8 * FRACUNIT {
+    let delta: Fixed = g.world.thinkers.mobj(special).z - g.world.thinkers.mobj(toucher).z;
+    if delta > g.world.thinkers.mobj(toucher).height || delta < -8 * FRACUNIT {
         return;
     }
     sound = sfx_itemup;
-    let player: PlayerRef = g.p_tick.mobj(toucher).player;
-    if g.p_tick.mobj(toucher).health <= 0 {
+    let player: PlayerRef = g.world.thinkers.mobj(toucher).player;
+    if g.world.thinkers.mobj(toucher).health <= 0 {
         return;
     }
-    match g.p_tick.mobj(special).sprite {
+    match g.world.thinkers.mobj(special).sprite {
         55 => {
             if !P_GiveArmor(g, player, deh_green_armor_class) {
                 return;
@@ -214,7 +214,8 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             if player.get(&g.g_game).health > deh_max_health {
                 player.get_mut(&mut g.g_game).health = deh_max_health;
             }
-            g.p_tick.mobj_mut(player.get(&g.g_game).mo).health = player.get(&g.g_game).health;
+            g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).health =
+                player.get(&g.g_game).health;
             player.get_mut(&mut g.g_game).message = Some("Picked up a health bonus.");
         }
         61 => {
@@ -232,7 +233,8 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             if player.get(&g.g_game).health > deh_max_soulsphere {
                 player.get_mut(&mut g.g_game).health = deh_max_soulsphere;
             }
-            g.p_tick.mobj_mut(player.get(&g.g_game).mo).health = player.get(&g.g_game).health;
+            g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).health =
+                player.get(&g.g_game).health;
             player.get_mut(&mut g.g_game).message = Some("Supercharge!");
             sound = sfx_getpow;
         }
@@ -241,7 +243,8 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
                 return;
             }
             player.get_mut(&mut g.g_game).health = deh_megasphere_health;
-            g.p_tick.mobj_mut(player.get(&g.g_game).mo).health = player.get(&g.g_game).health;
+            g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).health =
+                player.get(&g.g_game).health;
             P_GiveArmor(g, player, 2);
             player.get_mut(&mut g.g_game).message = Some("MegaSphere!");
             sound = sfx_getpow;
@@ -363,7 +366,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             sound = sfx_getpow;
         }
         78 => {
-            if g.p_tick.mobj(special).flags & MF_DROPPED != 0 {
+            if g.world.thinkers.mobj(special).flags & MF_DROPPED != 0 {
                 if !P_GiveAmmo(g, player, am_clip, 0) {
                     return;
                 }
@@ -438,7 +441,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
                 g,
                 player,
                 wp_chaingun,
-                g.p_tick.mobj(special).flags & MF_DROPPED != 0,
+                g.world.thinkers.mobj(special).flags & MF_DROPPED != 0,
             ) {
                 return;
             }
@@ -471,7 +474,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
                 g,
                 player,
                 wp_shotgun,
-                g.p_tick.mobj(special).flags & MF_DROPPED != 0,
+                g.world.thinkers.mobj(special).flags & MF_DROPPED != 0,
             ) {
                 return;
             }
@@ -483,7 +486,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
                 g,
                 player,
                 wp_supershotgun,
-                g.p_tick.mobj(special).flags & MF_DROPPED != 0,
+                g.world.thinkers.mobj(special).flags & MF_DROPPED != 0,
             ) {
                 return;
             }
@@ -494,7 +497,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             I_Error(g, "P_SpecialThing: Unknown gettable thing");
         }
     }
-    if g.p_tick.mobj(special).flags & MF_COUNTITEM != 0 {
+    if g.world.thinkers.mobj(special).flags & MF_COUNTITEM != 0 {
         player.get_mut(&mut g.g_game).itemcount += 1;
     }
     P_RemoveMobj(g, special);
@@ -504,64 +507,68 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
     }
 }
 pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
-    g.p_tick.mobj_mut(target).flags &= !(MF_SHOOTABLE | MF_FLOAT | MF_SKULLFLY);
-    if g.p_tick.mobj(target).type_0 != MT_SKULL as i32 as u32 {
-        g.p_tick.mobj_mut(target).flags &= !(MF_NOGRAVITY);
+    g.world.thinkers.mobj_mut(target).flags &= !(MF_SHOOTABLE | MF_FLOAT | MF_SKULLFLY);
+    if g.world.thinkers.mobj(target).type_0 != MT_SKULL as i32 as u32 {
+        g.world.thinkers.mobj_mut(target).flags &= !(MF_NOGRAVITY);
     }
-    g.p_tick.mobj_mut(target).flags |= MF_CORPSE | MF_DROPOFF;
-    g.p_tick.mobj_mut(target).height >>= 2;
-    if !source.is_none() && !g.p_tick.mobj(source).player.is_none() {
-        if g.p_tick.mobj(target).flags & MF_COUNTKILL != 0 {
-            (g.p_tick.mobj(source).player)
+    g.world.thinkers.mobj_mut(target).flags |= MF_CORPSE | MF_DROPOFF;
+    g.world.thinkers.mobj_mut(target).height >>= 2;
+    if !source.is_none() && !g.world.thinkers.mobj(source).player.is_none() {
+        if g.world.thinkers.mobj(target).flags & MF_COUNTKILL != 0 {
+            (g.world.thinkers.mobj(source).player)
                 .get_mut(&mut g.g_game)
                 .killcount += 1;
         }
-        if !g.p_tick.mobj(target).player.is_none() {
-            (g.p_tick.mobj(source).player).get_mut(&mut g.g_game).frags
-                [g.p_tick.mobj(target).player.index() as usize] += 1;
+        if !g.world.thinkers.mobj(target).player.is_none() {
+            (g.world.thinkers.mobj(source).player)
+                .get_mut(&mut g.g_game)
+                .frags[g.world.thinkers.mobj(target).player.index() as usize] += 1;
         }
-    } else if !g.g_game.netgame && g.p_tick.mobj(target).flags & MF_COUNTKILL != 0 {
+    } else if !g.g_game.netgame && g.world.thinkers.mobj(target).flags & MF_COUNTKILL != 0 {
         g.g_game.players[0_usize].killcount += 1;
     }
-    if !g.p_tick.mobj(target).player.is_none() {
+    if !g.world.thinkers.mobj(target).player.is_none() {
         if source.is_none() {
-            (g.p_tick.mobj(target).player).get_mut(&mut g.g_game).frags
-                [g.p_tick.mobj(target).player.index() as usize] += 1;
+            (g.world.thinkers.mobj(target).player)
+                .get_mut(&mut g.g_game)
+                .frags[g.world.thinkers.mobj(target).player.index() as usize] += 1;
         }
-        g.p_tick.mobj_mut(target).flags &= !(MF_SOLID);
-        (g.p_tick.mobj(target).player)
+        g.world.thinkers.mobj_mut(target).flags &= !(MF_SOLID);
+        (g.world.thinkers.mobj(target).player)
             .get_mut(&mut g.g_game)
             .playerstate = PST_DEAD;
-        P_DropWeapon(g, g.p_tick.mobj(target).player);
-        if g.p_tick.mobj(target).player == PlayerRef::from_index((g.g_game.consoleplayer) as i64)
+        P_DropWeapon(g, g.world.thinkers.mobj(target).player);
+        if g.world.thinkers.mobj(target).player
+            == PlayerRef::from_index((g.g_game.consoleplayer) as i64)
             && g.ui.automap.automapactive
         {
             AM_Stop(g);
         }
     }
-    if g.p_tick.mobj(target).health < -g.p_tick.mobj(target).info.get(&g.info).spawnhealth
-        && g.p_tick.mobj(target).info.get(&g.info).xdeathstate != 0
+    if g.world.thinkers.mobj(target).health
+        < -g.world.thinkers.mobj(target).info.get(&g.info).spawnhealth
+        && g.world.thinkers.mobj(target).info.get(&g.info).xdeathstate != 0
     {
         P_SetMobjState(
             g,
             target,
-            g.p_tick.mobj(target).info.get(&g.info).xdeathstate,
+            g.world.thinkers.mobj(target).info.get(&g.info).xdeathstate,
         );
     } else {
         P_SetMobjState(
             g,
             target,
-            g.p_tick.mobj(target).info.get(&g.info).deathstate,
+            g.world.thinkers.mobj(target).info.get(&g.info).deathstate,
         );
     }
-    g.p_tick.mobj_mut(target).tics -= P_Random(g) & 3;
-    if g.p_tick.mobj(target).tics < 1 {
-        g.p_tick.mobj_mut(target).tics = 1;
+    g.world.thinkers.mobj_mut(target).tics -= P_Random(g) & 3;
+    if g.world.thinkers.mobj(target).tics < 1 {
+        g.world.thinkers.mobj_mut(target).tics = 1;
     }
     if g.doomstat.gameversion == exe_chex {
         return;
     }
-    let item: mobjtype_t = match g.p_tick.mobj(target).type_0 {
+    let item: mobjtype_t = match g.world.thinkers.mobj(target).type_0 {
         23 | 1 => MT_CLIP,
         2 => MT_SHOTGUN,
         10 => MT_CHAINGUN,
@@ -569,12 +576,12 @@ pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
     };
     let mo: MobjRef = P_SpawnMobj(
         g,
-        g.p_tick.mobj(target).x,
-        g.p_tick.mobj(target).y,
+        g.world.thinkers.mobj(target).x,
+        g.world.thinkers.mobj(target).y,
         Fixed(ONFLOORZ),
         item,
     );
-    g.p_tick.mobj_mut(mo).flags |= MF_DROPPED;
+    g.world.thinkers.mobj_mut(mo).flags |= MF_DROPPED;
 }
 pub fn P_DamageMobj(
     g: &mut GameState,
@@ -587,58 +594,63 @@ pub fn P_DamageMobj(
     let mut saved: i32;
 
     let mut thrust: Fixed;
-    if g.p_tick.mobj(target).flags & MF_SHOOTABLE == 0 {
+    if g.world.thinkers.mobj(target).flags & MF_SHOOTABLE == 0 {
         return;
     }
-    if g.p_tick.mobj(target).health <= 0 {
+    if g.world.thinkers.mobj(target).health <= 0 {
         return;
     }
-    if g.p_tick.mobj(target).flags & MF_SKULLFLY != 0 {
-        g.p_tick.mobj_mut(target).momz = Fixed(0);
-        g.p_tick.mobj_mut(target).momy = g.p_tick.mobj(target).momz;
-        g.p_tick.mobj_mut(target).momx = g.p_tick.mobj(target).momy;
+    if g.world.thinkers.mobj(target).flags & MF_SKULLFLY != 0 {
+        g.world.thinkers.mobj_mut(target).momz = Fixed(0);
+        g.world.thinkers.mobj_mut(target).momy = g.world.thinkers.mobj(target).momz;
+        g.world.thinkers.mobj_mut(target).momx = g.world.thinkers.mobj(target).momy;
     }
-    let player: PlayerRef = g.p_tick.mobj(target).player;
+    let player: PlayerRef = g.world.thinkers.mobj(target).player;
     if !player.is_none() && g.g_game.gameskill == sk_baby {
         damage >>= 1;
     }
     if !inflictor.is_none()
-        && g.p_tick.mobj(target).flags & MF_NOCLIP == 0
+        && g.world.thinkers.mobj(target).flags & MF_NOCLIP == 0
         && (source.is_none()
-            || g.p_tick.mobj(source).player.is_none()
-            || (g.p_tick.mobj(source).player).get(&g.g_game).readyweapon != wp_chainsaw)
+            || g.world.thinkers.mobj(source).player.is_none()
+            || (g.world.thinkers.mobj(source).player)
+                .get(&g.g_game)
+                .readyweapon
+                != wp_chainsaw)
     {
         ang = R_PointToAngle2(
-            g.p_tick.mobj(inflictor).x,
-            g.p_tick.mobj(inflictor).y,
-            g.p_tick.mobj(target).x,
-            g.p_tick.mobj(target).y,
+            g.world.thinkers.mobj(inflictor).x,
+            g.world.thinkers.mobj(inflictor).y,
+            g.world.thinkers.mobj(target).x,
+            g.world.thinkers.mobj(target).y,
         );
-        thrust =
-            Fixed(damage * (FRACUNIT >> 3) * 100 / g.p_tick.mobj(target).info.get(&g.info).mass);
+        thrust = Fixed(
+            damage * (FRACUNIT >> 3) * 100 / g.world.thinkers.mobj(target).info.get(&g.info).mass,
+        );
         if damage < 40
-            && damage > g.p_tick.mobj(target).health
-            && g.p_tick.mobj(target).z - g.p_tick.mobj(inflictor).z > 64 * FRACUNIT
+            && damage > g.world.thinkers.mobj(target).health
+            && g.world.thinkers.mobj(target).z - g.world.thinkers.mobj(inflictor).z > 64 * FRACUNIT
             && P_Random(g) & 1 != 0
         {
             ang = ang.wrapping_add(ANG180);
             thrust *= 4;
         }
-        g.p_tick.mobj_mut(target).momx += thrust * ang.cos();
-        g.p_tick.mobj_mut(target).momy += thrust * ang.sin();
+        g.world.thinkers.mobj_mut(target).momx += thrust * ang.cos();
+        g.world.thinkers.mobj_mut(target).momy += thrust * ang.sin();
     }
     if !player.is_none() {
-        if g.p_tick
+        if g.world
+            .thinkers
             .mobj(target)
             .subsector
-            .get(&g.p_setup)
+            .get(&g.world.level)
             .sector
-            .get(&g.p_setup)
+            .get(&g.world.level)
             .special as i32
             == 11
-            && damage >= g.p_tick.mobj(target).health
+            && damage >= g.world.thinkers.mobj(target).health
         {
-            damage = g.p_tick.mobj(target).health - 1;
+            damage = g.world.thinkers.mobj(target).health - 1;
         }
         if damage < 1000
             && (player.get(&g.g_game).cheats & CF_GODMODE != 0
@@ -669,31 +681,39 @@ pub fn P_DamageMobj(
             player.get_mut(&mut g.g_game).damagecount = 100;
         }
     }
-    g.p_tick.mobj_mut(target).health -= damage;
-    if g.p_tick.mobj(target).health <= 0 {
+    g.world.thinkers.mobj_mut(target).health -= damage;
+    if g.world.thinkers.mobj(target).health <= 0 {
         P_KillMobj(g, source, target);
         return;
     }
-    if P_Random(g) < g.p_tick.mobj(target).info.get(&g.info).painchance
-        && g.p_tick.mobj(target).flags & MF_SKULLFLY == 0
+    if P_Random(g) < g.world.thinkers.mobj(target).info.get(&g.info).painchance
+        && g.world.thinkers.mobj(target).flags & MF_SKULLFLY == 0
     {
-        g.p_tick.mobj_mut(target).flags |= MF_JUSTHIT;
-        P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).painstate);
+        g.world.thinkers.mobj_mut(target).flags |= MF_JUSTHIT;
+        P_SetMobjState(
+            g,
+            target,
+            g.world.thinkers.mobj(target).info.get(&g.info).painstate,
+        );
     }
-    g.p_tick.mobj_mut(target).reactiontime = 0;
-    if (g.p_tick.mobj(target).threshold == 0
-        || g.p_tick.mobj(target).type_0 == MT_VILE as i32 as u32)
+    g.world.thinkers.mobj_mut(target).reactiontime = 0;
+    if (g.world.thinkers.mobj(target).threshold == 0
+        || g.world.thinkers.mobj(target).type_0 == MT_VILE as i32 as u32)
         && !source.is_none()
         && source != target
-        && g.p_tick.mobj(source).type_0 != MT_VILE as i32 as u32
+        && g.world.thinkers.mobj(source).type_0 != MT_VILE as i32 as u32
     {
-        g.p_tick.mobj_mut(target).target = source;
-        g.p_tick.mobj_mut(target).threshold = BASETHRESHOLD;
-        if g.p_tick.mobj(target).state
-            == StateRef::from_index(g.p_tick.mobj(target).info.get(&g.info).spawnstate)
-            && g.p_tick.mobj(target).info.get(&g.info).seestate != S_NULL
+        g.world.thinkers.mobj_mut(target).target = source;
+        g.world.thinkers.mobj_mut(target).threshold = BASETHRESHOLD;
+        if g.world.thinkers.mobj(target).state
+            == StateRef::from_index(g.world.thinkers.mobj(target).info.get(&g.info).spawnstate)
+            && g.world.thinkers.mobj(target).info.get(&g.info).seestate != S_NULL
         {
-            P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).seestate);
+            P_SetMobjState(
+                g,
+                target,
+                g.world.thinkers.mobj(target).info.get(&g.info).seestate,
+            );
         }
     }
 }

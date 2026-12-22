@@ -65,10 +65,18 @@ pub fn AM_restoreScaleAndLoc(g: &mut GameState) {
         g.ui.automap.m_x = g.ui.automap.old_m_x;
         g.ui.automap.m_y = g.ui.automap.old_m_y;
     } else {
-        g.ui.automap.m_x =
-            g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).x - g.ui.automap.m_w / 2;
-        g.ui.automap.m_y =
-            g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).y - g.ui.automap.m_h / 2;
+        g.ui.automap.m_x = g
+            .world
+            .thinkers
+            .mobj(g.g_game.players[g.ui.automap.plr].mo)
+            .x
+            - g.ui.automap.m_w / 2;
+        g.ui.automap.m_y = g
+            .world
+            .thinkers
+            .mobj(g.g_game.players[g.ui.automap.plr].mo)
+            .y
+            - g.ui.automap.m_h / 2;
     }
     g.ui.automap.m_x2 = g.ui.automap.m_x + g.ui.automap.m_w;
     g.ui.automap.m_y2 = g.ui.automap.m_y + g.ui.automap.m_h;
@@ -85,16 +93,16 @@ pub fn AM_findMinMaxBoundaries(g: &mut GameState) {
     g.ui.automap.min_x = g.ui.automap.min_y;
     g.ui.automap.max_y = Fixed(-INT_MAX);
     g.ui.automap.max_x = g.ui.automap.max_y;
-    for i in 0..g.p_setup.numvertexes {
-        if g.p_setup.vertexes[(i) as usize].x < g.ui.automap.min_x {
-            g.ui.automap.min_x = g.p_setup.vertexes[(i) as usize].x;
-        } else if g.p_setup.vertexes[(i) as usize].x > g.ui.automap.max_x {
-            g.ui.automap.max_x = g.p_setup.vertexes[(i) as usize].x;
+    for i in 0..g.world.level.numvertexes {
+        if g.world.level.vertexes[(i) as usize].x < g.ui.automap.min_x {
+            g.ui.automap.min_x = g.world.level.vertexes[(i) as usize].x;
+        } else if g.world.level.vertexes[(i) as usize].x > g.ui.automap.max_x {
+            g.ui.automap.max_x = g.world.level.vertexes[(i) as usize].x;
         }
-        if g.p_setup.vertexes[(i) as usize].y < g.ui.automap.min_y {
-            g.ui.automap.min_y = g.p_setup.vertexes[(i) as usize].y;
-        } else if g.p_setup.vertexes[(i) as usize].y > g.ui.automap.max_y {
-            g.ui.automap.max_y = g.p_setup.vertexes[(i) as usize].y;
+        if g.world.level.vertexes[(i) as usize].y < g.ui.automap.min_y {
+            g.ui.automap.min_y = g.world.level.vertexes[(i) as usize].y;
+        } else if g.world.level.vertexes[(i) as usize].y > g.ui.automap.max_y {
+            g.ui.automap.max_y = g.world.level.vertexes[(i) as usize].y;
         }
     }
     g.ui.automap.max_w = g.ui.automap.max_x - g.ui.automap.min_x;
@@ -155,10 +163,18 @@ pub fn AM_initVariables(g: &mut GameState) {
             }
         }
     }
-    g.ui.automap.m_x =
-        g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).x - g.ui.automap.m_w / 2;
-    g.ui.automap.m_y =
-        g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).y - g.ui.automap.m_h / 2;
+    g.ui.automap.m_x = g
+        .world
+        .thinkers
+        .mobj(g.g_game.players[g.ui.automap.plr].mo)
+        .x
+        - g.ui.automap.m_w / 2;
+    g.ui.automap.m_y = g
+        .world
+        .thinkers
+        .mobj(g.g_game.players[g.ui.automap.plr].mo)
+        .y
+        - g.ui.automap.m_h / 2;
     AM_changeWindowLoc(g);
     g.ui.automap.old_m_x = g.ui.automap.m_x;
     g.ui.automap.old_m_y = g.ui.automap.m_y;
@@ -355,25 +371,49 @@ pub fn AM_changeWindowScale(g: &mut GameState) {
     };
 }
 pub fn AM_doFollowPlayer(g: &mut GameState) {
-    if g.ui.automap.f_oldloc.x != g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).x
-        || g.ui.automap.f_oldloc.y != g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).y
+    if g.ui.automap.f_oldloc.x
+        != g.world
+            .thinkers
+            .mobj(g.g_game.players[g.ui.automap.plr].mo)
+            .x
+        || g.ui.automap.f_oldloc.y
+            != g.world
+                .thinkers
+                .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                .y
     {
         g.ui.automap.m_x = ((Fixed(
-            ((g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).x * g.ui.automap.scale_mtof)
+            ((g.world
+                .thinkers
+                .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                .x
+                * g.ui.automap.scale_mtof)
                 >> 16)
                 << 16,
         )) * g.ui.automap.scale_ftom)
             - g.ui.automap.m_w / 2;
         g.ui.automap.m_y = ((Fixed(
-            ((g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).y * g.ui.automap.scale_mtof)
+            ((g.world
+                .thinkers
+                .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                .y
+                * g.ui.automap.scale_mtof)
                 >> 16)
                 << 16,
         )) * g.ui.automap.scale_ftom)
             - g.ui.automap.m_h / 2;
         g.ui.automap.m_x2 = g.ui.automap.m_x + g.ui.automap.m_w;
         g.ui.automap.m_y2 = g.ui.automap.m_y + g.ui.automap.m_h;
-        g.ui.automap.f_oldloc.x = g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).x;
-        g.ui.automap.f_oldloc.y = g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).y;
+        g.ui.automap.f_oldloc.x = g
+            .world
+            .thinkers
+            .mobj(g.g_game.players[g.ui.automap.plr].mo)
+            .x;
+        g.ui.automap.f_oldloc.y = g
+            .world
+            .thinkers
+            .mobj(g.g_game.players[g.ui.automap.plr].mo)
+            .y;
     }
 }
 pub fn AM_Ticker(g: &mut GameState) {
@@ -639,9 +679,9 @@ pub fn AM_drawGrid(g: &mut GameState, color: i32) {
         },
     };
     start = g.ui.automap.m_x;
-    if (start - g.p_setup.bmaporgx) % (MAPBLOCKUNITS << FRACBITS) != Fixed(0) {
+    if (start - g.world.level.bmaporgx) % (MAPBLOCKUNITS << FRACBITS) != Fixed(0) {
         start += Fixed(MAPBLOCKUNITS << FRACBITS)
-            - (start - g.p_setup.bmaporgx) % (MAPBLOCKUNITS << FRACBITS);
+            - (start - g.world.level.bmaporgx) % (MAPBLOCKUNITS << FRACBITS);
     }
     end = g.ui.automap.m_x + g.ui.automap.m_w;
     ml.a.y = g.ui.automap.m_y;
@@ -654,9 +694,9 @@ pub fn AM_drawGrid(g: &mut GameState, color: i32) {
         x += Fixed(MAPBLOCKUNITS << FRACBITS);
     }
     start = g.ui.automap.m_y;
-    if (start - g.p_setup.bmaporgy) % (MAPBLOCKUNITS << FRACBITS) != Fixed(0) {
+    if (start - g.world.level.bmaporgy) % (MAPBLOCKUNITS << FRACBITS) != Fixed(0) {
         start += Fixed(MAPBLOCKUNITS << FRACBITS)
-            - (start - g.p_setup.bmaporgy) % (MAPBLOCKUNITS << FRACBITS);
+            - (start - g.world.level.bmaporgy) % (MAPBLOCKUNITS << FRACBITS);
     }
     end = g.ui.automap.m_y + g.ui.automap.m_h;
     ml.a.x = g.ui.automap.m_x;
@@ -680,24 +720,25 @@ pub fn AM_drawWalls(g: &mut GameState) {
             y: Fixed(0),
         },
     };
-    for i in 0..g.p_setup.numlines {
-        l.a.x = (g.p_setup.lines[(i) as usize].v1).get(&g.p_setup).x;
-        l.a.y = (g.p_setup.lines[(i) as usize].v1).get(&g.p_setup).y;
-        l.b.x = (g.p_setup.lines[(i) as usize].v2).get(&g.p_setup).x;
-        l.b.y = (g.p_setup.lines[(i) as usize].v2).get(&g.p_setup).y;
-        if g.ui.automap.cheating != 0 || g.p_setup.lines[(i) as usize].flags as i32 & ML_MAPPED != 0
+    for i in 0..g.world.level.numlines {
+        l.a.x = (g.world.level.lines[(i) as usize].v1).get(&g.world.level).x;
+        l.a.y = (g.world.level.lines[(i) as usize].v1).get(&g.world.level).y;
+        l.b.x = (g.world.level.lines[(i) as usize].v2).get(&g.world.level).x;
+        l.b.y = (g.world.level.lines[(i) as usize].v2).get(&g.world.level).y;
+        if g.ui.automap.cheating != 0
+            || g.world.level.lines[(i) as usize].flags as i32 & ML_MAPPED != 0
         {
-            if !(g.p_setup.lines[(i) as usize].flags as i32 & LINE_NEVERSEE != 0
+            if !(g.world.level.lines[(i) as usize].flags as i32 & LINE_NEVERSEE != 0
                 && g.ui.automap.cheating == 0)
             {
-                if g.p_setup.lines[(i) as usize].backsector.is_none() {
+                if g.world.level.lines[(i) as usize].backsector.is_none() {
                     {
                         let __a1 = WALLCOLORS + g.ui.automap.lightlev;
                         AM_drawMline(g, &l, __a1);
                     };
-                } else if g.p_setup.lines[(i) as usize].special as i32 == 39 {
+                } else if g.world.level.lines[(i) as usize].special as i32 == 39 {
                     AM_drawMline(g, &l, WALLCOLORS + WALLRANGE / 2);
-                } else if g.p_setup.lines[(i) as usize].flags as i32 & ML_SECRET != 0 {
+                } else if g.world.level.lines[(i) as usize].flags as i32 & ML_SECRET != 0 {
                     if g.ui.automap.cheating != 0 {
                         {
                             let __a1 = SECRETWALLCOLORS + g.ui.automap.lightlev;
@@ -709,22 +750,22 @@ pub fn AM_drawWalls(g: &mut GameState) {
                             AM_drawMline(g, &l, __a1);
                         };
                     }
-                } else if (g.p_setup.lines[(i) as usize].backsector)
-                    .get(&g.p_setup)
+                } else if (g.world.level.lines[(i) as usize].backsector)
+                    .get(&g.world.level)
                     .floorheight
-                    != (g.p_setup.lines[(i) as usize].frontsector)
-                        .get(&g.p_setup)
+                    != (g.world.level.lines[(i) as usize].frontsector)
+                        .get(&g.world.level)
                         .floorheight
                 {
                     {
                         let __a1 = FDWALLCOLORS + g.ui.automap.lightlev;
                         AM_drawMline(g, &l, __a1);
                     };
-                } else if (g.p_setup.lines[(i) as usize].backsector)
-                    .get(&g.p_setup)
+                } else if (g.world.level.lines[(i) as usize].backsector)
+                    .get(&g.world.level)
                     .ceilingheight
-                    != (g.p_setup.lines[(i) as usize].frontsector)
-                        .get(&g.p_setup)
+                    != (g.world.level.lines[(i) as usize].frontsector)
+                        .get(&g.world.level)
                         .ceilingheight
                 {
                     {
@@ -739,7 +780,7 @@ pub fn AM_drawWalls(g: &mut GameState) {
                 }
             }
         } else if g.g_game.players[g.ui.automap.plr].powers[pw_allmap] != 0
-            && g.p_setup.lines[(i) as usize].flags as i32 & LINE_NEVERSEE == 0
+            && g.world.level.lines[(i) as usize].flags as i32 & LINE_NEVERSEE == 0
         {
             AM_drawMline(g, &l, GRAYS + 3);
         }
@@ -807,17 +848,41 @@ pub fn AM_drawPlayers(g: &mut GameState) {
         if g.ui.automap.cheating != 0 {
             {
                 let __a0 = CHEAT_PLAYER_ARROW;
-                let __a3 = g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).angle;
-                let __a5 = g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).x;
-                let __a6 = g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).y;
+                let __a3 = g
+                    .world
+                    .thinkers
+                    .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                    .angle;
+                let __a5 = g
+                    .world
+                    .thinkers
+                    .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                    .x;
+                let __a6 = g
+                    .world
+                    .thinkers
+                    .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                    .y;
                 AM_drawLineCharacter(g, &__a0, Fixed(0), __a3, WHITE, __a5, __a6);
             };
         } else {
             {
                 let __a0 = PLAYER_ARROW;
-                let __a3 = g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).angle;
-                let __a5 = g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).x;
-                let __a6 = g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).y;
+                let __a3 = g
+                    .world
+                    .thinkers
+                    .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                    .angle;
+                let __a5 = g
+                    .world
+                    .thinkers
+                    .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                    .x;
+                let __a6 = g
+                    .world
+                    .thinkers
+                    .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                    .y;
                 AM_drawLineCharacter(g, &__a0, Fixed(0), __a3, WHITE, __a5, __a6);
             };
         }
@@ -836,9 +901,9 @@ pub fn AM_drawPlayers(g: &mut GameState) {
             }
             {
                 let __a0 = PLAYER_ARROW;
-                let __a3 = g.p_tick.mobj(g.g_game.players[p].mo).angle;
-                let __a5 = g.p_tick.mobj(g.g_game.players[p].mo).x;
-                let __a6 = g.p_tick.mobj(g.g_game.players[p].mo).y;
+                let __a3 = g.world.thinkers.mobj(g.g_game.players[p].mo).angle;
+                let __a5 = g.world.thinkers.mobj(g.g_game.players[p].mo).x;
+                let __a6 = g.world.thinkers.mobj(g.g_game.players[p].mo).y;
                 AM_drawLineCharacter(g, &__a0, Fixed(0), __a3, color, __a5, __a6);
             };
         }
@@ -846,8 +911,8 @@ pub fn AM_drawPlayers(g: &mut GameState) {
 }
 pub fn AM_drawThings(g: &mut GameState, colors: i32) {
     let mut t: MobjRef;
-    for i in 0..g.p_setup.numsectors {
-        t = g.p_setup.sectors[(i) as usize].thinglist;
+    for i in 0..g.world.level.numsectors {
+        t = g.world.level.sectors[(i) as usize].thinglist;
         while !t.is_none() {
             let thintriangle_guy = THINTRIANGLE_GUY;
             {
@@ -857,15 +922,15 @@ pub fn AM_drawThings(g: &mut GameState, colors: i32) {
                     &thintriangle_guy,
                     Fixed(16) << FRACBITS,
                     {
-                        let m = g.p_tick.mobj(t);
+                        let m = g.world.thinkers.mobj(t);
                         m.angle
                     },
                     __a4,
-                    g.p_tick.mobj(t).x,
-                    g.p_tick.mobj(t).y,
+                    g.world.thinkers.mobj(t).x,
+                    g.world.thinkers.mobj(t).y,
                 );
             };
-            t = g.p_tick.mobj(t).snext;
+            t = g.world.thinkers.mobj(t).snext;
         }
     }
 }

@@ -130,8 +130,9 @@ pub fn P_DropWeapon(g: &mut GameState, player: PlayerRef) {
 pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
     let newstate: statenum_t;
     let mut angle: i32;
-    if g.p_tick.mobj(player.get(&g.g_game).mo).state == StateRef::from_index(S_PLAY_ATK1)
-        || g.p_tick.mobj(player.get(&g.g_game).mo).state == StateRef::from_index(S_PLAY_ATK2)
+    if g.world.thinkers.mobj(player.get(&g.g_game).mo).state == StateRef::from_index(S_PLAY_ATK1)
+        || g.world.thinkers.mobj(player.get(&g.g_game).mo).state
+            == StateRef::from_index(S_PLAY_ATK2)
     {
         P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY);
     }
@@ -157,7 +158,7 @@ pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
     } else {
         player.get_mut(&mut g.g_game).attackdown = false;
     }
-    angle = (128 * g.p_tick.leveltime) & FINEMASK;
+    angle = (128 * g.world.thinkers.leveltime) & FINEMASK;
     player.get_mut(&mut g.g_game).psprites[psp].sx =
         FRACUNIT + (player.get(&g.g_game).bob * crate::tables::FINESINE[2048 + (angle) as usize]);
     angle &= FINEANGLES / 2 - 1;
@@ -220,7 +221,7 @@ pub fn A_Punch(g: &mut GameState, player: PlayerRef, _psp: usize) {
     if player.get(&g.g_game).powers[pw_strength] != 0 {
         damage *= 10;
     }
-    angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle;
+    angle = g.world.thinkers.mobj(player.get(&g.g_game).mo).angle;
     angle = angle.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 18) as u32));
     let aim = P_AimLineAttack(g, player.get(&g.g_game).mo, angle, MELEERANGE);
     P_LineAttack(
@@ -231,23 +232,23 @@ pub fn A_Punch(g: &mut GameState, player: PlayerRef, _psp: usize) {
         aim.slope,
         damage,
     );
-    if !!g.p_tick.alive(aim.target) {
+    if !!g.world.thinkers.alive(aim.target) {
         S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_punch);
         let (__x1, __y1, __x2, __y2) = (
-            g.p_tick.mobj(player.get(&g.g_game).mo).x,
-            g.p_tick.mobj(player.get(&g.g_game).mo).y,
-            g.p_tick.mobj(aim.target).x,
-            g.p_tick.mobj(aim.target).y,
+            g.world.thinkers.mobj(player.get(&g.g_game).mo).x,
+            g.world.thinkers.mobj(player.get(&g.g_game).mo).y,
+            g.world.thinkers.mobj(aim.target).x,
+            g.world.thinkers.mobj(aim.target).y,
         );
         let __ang = R_PointToAngle2(__x1, __y1, __x2, __y2);
-        g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = __ang;
+        g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).angle = __ang;
     }
 }
 pub fn A_Saw(g: &mut GameState, player: PlayerRef, _psp: usize) {
     let mut angle: Angle;
 
     let damage: i32 = 2 * (P_Random(g) % 10 + 1);
-    angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle;
+    angle = g.world.thinkers.mobj(player.get(&g.g_game).mo).angle;
     angle = angle.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 18) as u32));
     let aim = P_AimLineAttack(g, player.get(&g.g_game).mo, angle, MELEERANGE + Fixed(1));
     P_LineAttack(
@@ -258,42 +259,47 @@ pub fn A_Saw(g: &mut GameState, player: PlayerRef, _psp: usize) {
         aim.slope,
         damage,
     );
-    if !g.p_tick.alive(aim.target) {
+    if !g.world.thinkers.alive(aim.target) {
         S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_sawful);
         return;
     }
     S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_sawhit);
     angle = {
-        let __a0 = g.p_tick.mobj(player.get(&g.g_game).mo).x;
-        let __a1 = g.p_tick.mobj(player.get(&g.g_game).mo).y;
-        let __a2 = g.p_tick.mobj(aim.target).x;
-        let __a3 = g.p_tick.mobj(aim.target).y;
+        let __a0 = g.world.thinkers.mobj(player.get(&g.g_game).mo).x;
+        let __a1 = g.world.thinkers.mobj(player.get(&g.g_game).mo).y;
+        let __a2 = g.world.thinkers.mobj(aim.target).x;
+        let __a3 = g.world.thinkers.mobj(aim.target).y;
         R_PointToAngle2(__a0, __a1, __a2, __a3)
     };
-    if angle.wrapping_sub(g.p_tick.mobj(player.get(&g.g_game).mo).angle) > ANG180 {
+    if angle.wrapping_sub(g.world.thinkers.mobj(player.get(&g.g_game).mo).angle) > ANG180 {
         if angle
-            .wrapping_sub(g.p_tick.mobj(player.get(&g.g_game).mo).angle)
+            .wrapping_sub(g.world.thinkers.mobj(player.get(&g.g_game).mo).angle)
             .signed()
             < -ANG90.signed() / 20
         {
-            g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = angle.wrapping_add(ANG90 / 21);
+            g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).angle =
+                angle.wrapping_add(ANG90 / 21);
         } else {
-            g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = g
-                .p_tick
+            g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).angle = g
+                .world
+                .thinkers
                 .mobj(player.get(&g.g_game).mo)
                 .angle
                 .wrapping_sub(ANG90 / 20);
         }
-    } else if angle.wrapping_sub(g.p_tick.mobj(player.get(&g.g_game).mo).angle) > (ANG90 / 20) {
-        g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = angle.wrapping_sub(ANG90 / 21);
+    } else if angle.wrapping_sub(g.world.thinkers.mobj(player.get(&g.g_game).mo).angle)
+        > (ANG90 / 20)
+    {
+        g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).angle = angle.wrapping_sub(ANG90 / 21);
     } else {
-        g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = g
-            .p_tick
+        g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).angle = g
+            .world
+            .thinkers
             .mobj(player.get(&g.g_game).mo)
             .angle
             .wrapping_add(ANG90 / 20);
     }
-    g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags |= MF_JUSTATTACKED;
+    g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).flags |= MF_JUSTATTACKED;
 }
 fn DecreaseAmmo(g: &mut GameState, player: PlayerRef, ammonum: ammotype_t, amount: i32) {
     if ammonum != am_noammo {
@@ -337,17 +343,17 @@ pub fn A_FirePlasma(g: &mut GameState, player: PlayerRef, _psp: usize) {
 }
 pub fn P_BulletSlope(g: &mut GameState, mo: MobjRef) {
     let mut an: Angle;
-    an = g.p_tick.mobj(mo).angle;
+    an = g.world.thinkers.mobj(mo).angle;
     let mut aim = P_AimLineAttack(g, mo, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
-    g.p_pspr.bulletslope = aim.slope;
-    if !g.p_tick.alive(aim.target) {
+    g.world.weapons.bulletslope = aim.slope;
+    if !g.world.thinkers.alive(aim.target) {
         an = an.wrapping_add(Angle((1 << 26) as u32));
         aim = P_AimLineAttack(g, mo, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
-        g.p_pspr.bulletslope = aim.slope;
-        if !g.p_tick.alive(aim.target) {
+        g.world.weapons.bulletslope = aim.slope;
+        if !g.world.thinkers.alive(aim.target) {
             an = an.wrapping_sub(Angle((2 << 26) as u32));
             aim = P_AimLineAttack(g, mo, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
-            g.p_pspr.bulletslope = aim.slope;
+            g.world.weapons.bulletslope = aim.slope;
         }
     }
 }
@@ -355,11 +361,18 @@ pub fn P_GunShot(g: &mut GameState, mo: MobjRef, accurate: bool) {
     let mut angle: Angle;
 
     let damage: i32 = 5 * (P_Random(g) % 3 + 1);
-    angle = g.p_tick.mobj(mo).angle;
+    angle = g.world.thinkers.mobj(mo).angle;
     if !accurate {
         angle = angle.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 18) as u32));
     }
-    P_LineAttack(g, mo, angle, MISSILERANGE, g.p_pspr.bulletslope, damage);
+    P_LineAttack(
+        g,
+        mo,
+        angle,
+        MISSILERANGE,
+        g.world.weapons.bulletslope,
+        damage,
+    );
 }
 pub fn A_FirePistol(g: &mut GameState, player: PlayerRef, _psp: usize) {
     S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_pistol);
@@ -417,11 +430,11 @@ pub fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
     P_BulletSlope(g, player.get(&g.g_game).mo);
     for _ in 0..20 {
         damage = 5 * (P_Random(g) % 3 + 1);
-        angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle;
+        angle = g.world.thinkers.mobj(player.get(&g.g_game).mo).angle;
         angle = angle.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 19) as u32));
         {
             let __a0 = player.get(&g.g_game).mo;
-            let __a3 = g.p_pspr.bulletslope + Fixed((P_Random(g) - P_Random(g)) << 5);
+            let __a3 = g.world.weapons.bulletslope + Fixed((P_Random(g) - P_Random(g)) << 5);
             P_LineAttack(g, __a0, angle, MISSILERANGE, __a3, damage);
         };
     }
@@ -468,18 +481,19 @@ pub fn A_BFGSpray(g: &mut GameState, mo: MobjRef) {
     let mut an: Angle;
     for i in 0..40 {
         an = g
-            .p_tick
+            .world
+            .thinkers
             .mobj(mo)
             .angle
             .wrapping_sub(ANG90 / 2)
             .wrapping_add(ANG90 / 40 * (i as u32));
-        let aim = P_AimLineAttack(g, g.p_tick.mobj(mo).target, an, 16 * 64 * FRACUNIT);
-        if !!g.p_tick.alive(aim.target) {
+        let aim = P_AimLineAttack(g, g.world.thinkers.mobj(mo).target, an, 16 * 64 * FRACUNIT);
+        if !!g.world.thinkers.alive(aim.target) {
             {
-                let __a0 = g.p_tick.mobj(aim.target).x;
-                let __a1 = g.p_tick.mobj(aim.target).y;
-                let __a2 =
-                    g.p_tick.mobj(aim.target).z + Fixed(g.p_tick.mobj(aim.target).height >> 2);
+                let __a0 = g.world.thinkers.mobj(aim.target).x;
+                let __a1 = g.world.thinkers.mobj(aim.target).y;
+                let __a2 = g.world.thinkers.mobj(aim.target).z
+                    + Fixed(g.world.thinkers.mobj(aim.target).height >> 2);
                 P_SpawnMobj(g, __a0, __a1, __a2, MT_EXTRABFG);
             };
             damage = 0;
@@ -488,8 +502,8 @@ pub fn A_BFGSpray(g: &mut GameState, mo: MobjRef) {
             }
             {
                 let __a0 = aim.target;
-                let __a1 = g.p_tick.mobj(mo).target;
-                let __a2 = g.p_tick.mobj(mo).target;
+                let __a1 = g.world.thinkers.mobj(mo).target;
+                let __a2 = g.world.thinkers.mobj(mo).target;
                 P_DamageMobj(g, __a0, __a1, __a2, damage);
             };
         }

@@ -9,32 +9,32 @@ use crate::types::SpecialRef;
 use crate::types::*;
 pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
     let res: result_e;
-    match g.p_tick.door(door).direction {
+    match g.world.thinkers.door(door).direction {
         0 => {
-            g.p_tick.door_mut(door).topcountdown -= 1;
-            if g.p_tick.door(door).topcountdown == 0 {
-                match g.p_tick.door(door).type_0 {
+            g.world.thinkers.door_mut(door).topcountdown -= 1;
+            if g.world.thinkers.door(door).topcountdown == 0 {
+                match g.world.thinkers.door(door).type_0 {
                     vld_blazeRaise => {
-                        g.p_tick.door_mut(door).direction = -1;
+                        g.world.thinkers.door_mut(door).direction = -1;
                         S_StartSound(
                             g,
-                            SoundOrigin::sector(g.p_tick.door(door).sector),
+                            SoundOrigin::sector(g.world.thinkers.door(door).sector),
                             sfx_bdcls,
                         );
                     }
                     vld_normal => {
-                        g.p_tick.door_mut(door).direction = -1;
+                        g.world.thinkers.door_mut(door).direction = -1;
                         S_StartSound(
                             g,
-                            SoundOrigin::sector(g.p_tick.door(door).sector),
+                            SoundOrigin::sector(g.world.thinkers.door(door).sector),
                             sfx_dorcls,
                         );
                     }
                     vld_close30ThenOpen => {
-                        g.p_tick.door_mut(door).direction = 1;
+                        g.world.thinkers.door_mut(door).direction = 1;
                         S_StartSound(
                             g,
-                            SoundOrigin::sector(g.p_tick.door(door).sector),
+                            SoundOrigin::sector(g.world.thinkers.door(door).sector),
                             sfx_doropn,
                         );
                     }
@@ -43,15 +43,15 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
             }
         }
         2 => {
-            g.p_tick.door_mut(door).topcountdown -= 1;
-            if g.p_tick.door(door).topcountdown == 0
-                && g.p_tick.door(door).type_0 == vld_raiseIn5Mins
+            g.world.thinkers.door_mut(door).topcountdown -= 1;
+            if g.world.thinkers.door(door).topcountdown == 0
+                && g.world.thinkers.door(door).type_0 == vld_raiseIn5Mins
             {
-                g.p_tick.door_mut(door).direction = 1;
-                g.p_tick.door_mut(door).type_0 = vld_normal;
+                g.world.thinkers.door_mut(door).direction = 1;
+                g.world.thinkers.door_mut(door).type_0 = vld_normal;
                 S_StartSound(
                     g,
-                    SoundOrigin::sector(g.p_tick.door(door).sector),
+                    SoundOrigin::sector(g.world.thinkers.door(door).sector),
                     sfx_doropn,
                 );
             }
@@ -59,46 +59,48 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
         -1 => {
             res = T_MovePlane(
                 g,
-                g.p_tick.door(door).sector,
-                g.p_tick.door(door).speed,
-                (g.p_tick.door(door).sector).get(&g.p_setup).floorheight,
+                g.world.thinkers.door(door).sector,
+                g.world.thinkers.door(door).speed,
+                (g.world.thinkers.door(door).sector)
+                    .get(&g.world.level)
+                    .floorheight,
                 false,
                 1,
-                g.p_tick.door(door).direction,
+                g.world.thinkers.door(door).direction,
             );
             if res == pastdest {
-                match g.p_tick.door(door).type_0 {
+                match g.world.thinkers.door(door).type_0 {
                     vld_blazeRaise | vld_blazeClose => {
-                        (g.p_tick.door(door).sector)
-                            .get_mut(&mut g.p_setup)
+                        (g.world.thinkers.door(door).sector)
+                            .get_mut(&mut g.world.level)
                             .specialdata = SpecialRef::NONE;
                         P_RemoveSpecial(g, door);
                         S_StartSound(
                             g,
-                            SoundOrigin::sector(g.p_tick.door(door).sector),
+                            SoundOrigin::sector(g.world.thinkers.door(door).sector),
                             sfx_bdcls,
                         );
                     }
                     vld_normal | vld_close => {
-                        (g.p_tick.door(door).sector)
-                            .get_mut(&mut g.p_setup)
+                        (g.world.thinkers.door(door).sector)
+                            .get_mut(&mut g.world.level)
                             .specialdata = SpecialRef::NONE;
                         P_RemoveSpecial(g, door);
                     }
                     vld_close30ThenOpen => {
-                        g.p_tick.door_mut(door).direction = 0;
-                        g.p_tick.door_mut(door).topcountdown = TICRATE * 30;
+                        g.world.thinkers.door_mut(door).direction = 0;
+                        g.world.thinkers.door_mut(door).topcountdown = TICRATE * 30;
                     }
                     _ => {}
                 }
             } else if res == crushed {
-                match g.p_tick.door(door).type_0 {
+                match g.world.thinkers.door(door).type_0 {
                     vld_blazeClose | vld_close => {}
                     _ => {
-                        g.p_tick.door_mut(door).direction = 1;
+                        g.world.thinkers.door_mut(door).direction = 1;
                         S_StartSound(
                             g,
-                            SoundOrigin::sector(g.p_tick.door(door).sector),
+                            SoundOrigin::sector(g.world.thinkers.door(door).sector),
                             sfx_doropn,
                         );
                     }
@@ -108,22 +110,23 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
         1 => {
             res = T_MovePlane(
                 g,
-                g.p_tick.door(door).sector,
-                g.p_tick.door(door).speed,
-                g.p_tick.door(door).topheight,
+                g.world.thinkers.door(door).sector,
+                g.world.thinkers.door(door).speed,
+                g.world.thinkers.door(door).topheight,
                 false,
                 1,
-                g.p_tick.door(door).direction,
+                g.world.thinkers.door(door).direction,
             );
             if res == pastdest {
-                match g.p_tick.door(door).type_0 {
+                match g.world.thinkers.door(door).type_0 {
                     vld_blazeRaise | vld_normal => {
-                        g.p_tick.door_mut(door).direction = 0;
-                        g.p_tick.door_mut(door).topcountdown = g.p_tick.door(door).topwait;
+                        g.world.thinkers.door_mut(door).direction = 0;
+                        g.world.thinkers.door_mut(door).topcountdown =
+                            g.world.thinkers.door(door).topwait;
                     }
                     vld_close30ThenOpen | vld_blazeOpen | vld_open => {
-                        (g.p_tick.door(door).sector)
-                            .get_mut(&mut g.p_setup)
+                        (g.world.thinkers.door(door).sector)
+                            .get_mut(&mut g.world.level)
                             .specialdata = SpecialRef::NONE;
                         P_RemoveSpecial(g, door);
                     }
@@ -135,11 +138,11 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
     };
 }
 pub fn EV_DoLockedDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e, thing: MobjRef) -> i32 {
-    let p: PlayerRef = g.p_tick.mobj(thing).player;
+    let p: PlayerRef = g.world.thinkers.mobj(thing).player;
     if p.is_none() {
         return 0;
     }
-    match line.get(&g.p_setup).special as i32 {
+    match line.get(&g.world.level).special as i32 {
         99 | 133 => {
             if p.is_none() {
                 return 0;
@@ -190,68 +193,68 @@ pub fn EV_DoDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e) -> i32 {
             break;
         }
         sec = SectorRef(secnum as i64);
-        if !sec.get(&g.p_setup).specialdata.is_none() {
+        if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
         rtn = 1;
         door = P_AddSpecial::<vldoor_t>(g);
-        sec.get_mut(&mut g.p_setup).specialdata = door;
-        g.p_tick.door_mut(door).sector = sec;
-        g.p_tick.door_mut(door).type_0 = type_0;
-        g.p_tick.door_mut(door).topwait = VDOORWAIT;
-        g.p_tick.door_mut(door).speed = FRACUNIT * 2;
+        sec.get_mut(&mut g.world.level).specialdata = door;
+        g.world.thinkers.door_mut(door).sector = sec;
+        g.world.thinkers.door_mut(door).type_0 = type_0;
+        g.world.thinkers.door_mut(door).topwait = VDOORWAIT;
+        g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
         match type_0 {
             vld_blazeClose => {
-                g.p_tick.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
-                g.p_tick.door_mut(door).topheight -= 4 * FRACUNIT;
-                g.p_tick.door_mut(door).direction = -1;
-                g.p_tick.door_mut(door).speed = FRACUNIT * 2 * 4;
+                g.world.thinkers.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
+                g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
+                g.world.thinkers.door_mut(door).direction = -1;
+                g.world.thinkers.door_mut(door).speed = FRACUNIT * 2 * 4;
                 S_StartSound(
                     g,
-                    SoundOrigin::sector(g.p_tick.door(door).sector),
+                    SoundOrigin::sector(g.world.thinkers.door(door).sector),
                     sfx_bdcls,
                 );
             }
             vld_close => {
-                g.p_tick.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
-                g.p_tick.door_mut(door).topheight -= 4 * FRACUNIT;
-                g.p_tick.door_mut(door).direction = -1;
+                g.world.thinkers.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
+                g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
+                g.world.thinkers.door_mut(door).direction = -1;
                 S_StartSound(
                     g,
-                    SoundOrigin::sector(g.p_tick.door(door).sector),
+                    SoundOrigin::sector(g.world.thinkers.door(door).sector),
                     sfx_dorcls,
                 );
             }
             vld_close30ThenOpen => {
-                g.p_tick.door_mut(door).topheight = sec.get(&g.p_setup).ceilingheight;
-                g.p_tick.door_mut(door).direction = -1;
+                g.world.thinkers.door_mut(door).topheight = sec.get(&g.world.level).ceilingheight;
+                g.world.thinkers.door_mut(door).direction = -1;
                 S_StartSound(
                     g,
-                    SoundOrigin::sector(g.p_tick.door(door).sector),
+                    SoundOrigin::sector(g.world.thinkers.door(door).sector),
                     sfx_dorcls,
                 );
             }
             vld_blazeRaise | vld_blazeOpen => {
-                g.p_tick.door_mut(door).direction = 1;
-                g.p_tick.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
-                g.p_tick.door_mut(door).topheight -= 4 * FRACUNIT;
-                g.p_tick.door_mut(door).speed = FRACUNIT * 2 * 4;
-                if g.p_tick.door(door).topheight != sec.get(&g.p_setup).ceilingheight {
+                g.world.thinkers.door_mut(door).direction = 1;
+                g.world.thinkers.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
+                g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
+                g.world.thinkers.door_mut(door).speed = FRACUNIT * 2 * 4;
+                if g.world.thinkers.door(door).topheight != sec.get(&g.world.level).ceilingheight {
                     S_StartSound(
                         g,
-                        SoundOrigin::sector(g.p_tick.door(door).sector),
+                        SoundOrigin::sector(g.world.thinkers.door(door).sector),
                         sfx_bdopn,
                     );
                 }
             }
             vld_normal | vld_open => {
-                g.p_tick.door_mut(door).direction = 1;
-                g.p_tick.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
-                g.p_tick.door_mut(door).topheight -= 4 * FRACUNIT;
-                if g.p_tick.door(door).topheight != sec.get(&g.p_setup).ceilingheight {
+                g.world.thinkers.door_mut(door).direction = 1;
+                g.world.thinkers.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
+                g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
+                if g.world.thinkers.door(door).topheight != sec.get(&g.world.level).ceilingheight {
                     S_StartSound(
                         g,
-                        SoundOrigin::sector(g.p_tick.door(door).sector),
+                        SoundOrigin::sector(g.world.thinkers.door(door).sector),
                         sfx_doropn,
                     );
                 }
@@ -265,8 +268,8 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
     let mut door: SpecialRef;
 
     let side: i32 = 0;
-    let player: PlayerRef = g.p_tick.mobj(thing).player;
-    match line.get(&g.p_setup).special as i32 {
+    let player: PlayerRef = g.world.thinkers.mobj(thing).player;
+    match line.get(&g.world.level).special as i32 {
         26 | 32 => {
             if player.is_none() {
                 return;
@@ -307,39 +310,40 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
         }
         _ => {}
     }
-    let sec: SectorRef =
-        g.p_setup.sides[(line.get(&g.p_setup).sidenum[(side ^ 1) as usize]) as usize].sector;
-    if !sec.get(&g.p_setup).specialdata.is_none() {
-        door = sec.get(&g.p_setup).specialdata;
-        match line.get(&g.p_setup).special as i32 {
+    let sec: SectorRef = g.world.level.sides
+        [(line.get(&g.world.level).sidenum[(side ^ 1) as usize]) as usize]
+        .sector;
+    if !sec.get(&g.world.level).specialdata.is_none() {
+        door = sec.get(&g.world.level).specialdata;
+        match line.get(&g.world.level).special as i32 {
             1 | 26 | 27 | 28 | 117 => {
                 // `specialdata` may be any kind of special (vanilla reads/writes it as a door).
                 // The word vanilla reads as `door->direction` (C offset 48) is `direction` of a door,
                 // `count` of a plat and `speed` of a ceiling; for a floor it is padding bytes.
                 let (kind, sched) = P_SpecialKind(g, door);
                 let dir: i32 = match kind {
-                    SpecialKind::Door => g.p_tick.door(door).direction,
-                    SpecialKind::Plat => g.p_tick.plat(door).count,
-                    SpecialKind::Ceiling => g.p_tick.ceiling(door).speed.0,
+                    SpecialKind::Door => g.world.thinkers.door(door).direction,
+                    SpecialKind::Plat => g.world.thinkers.plat(door).count,
+                    SpecialKind::Ceiling => g.world.thinkers.ceiling(door).speed.0,
                     _ => 0,
                 };
                 let set_dir = |g: &mut GameState, v: i32| match kind {
-                    SpecialKind::Door => g.p_tick.door_mut(door).direction = v,
-                    SpecialKind::Plat => g.p_tick.plat_mut(door).count = v,
-                    SpecialKind::Ceiling => g.p_tick.ceiling_mut(door).speed = Fixed(v),
-                    SpecialKind::Floor => g.p_tick.floor_mut(door).texture = v as i16,
+                    SpecialKind::Door => g.world.thinkers.door_mut(door).direction = v,
+                    SpecialKind::Plat => g.world.thinkers.plat_mut(door).count = v,
+                    SpecialKind::Ceiling => g.world.thinkers.ceiling_mut(door).speed = Fixed(v),
+                    SpecialKind::Floor => g.world.thinkers.floor_mut(door).texture = v as i16,
                     SpecialKind::Other => {}
                 };
                 if dir == -1 {
                     set_dir(g, 1);
                 } else {
-                    if g.p_tick.mobj(thing).player.is_none() {
+                    if g.world.thinkers.mobj(thing).player.is_none() {
                         return;
                     }
                     if kind == SpecialKind::Door {
-                        g.p_tick.door_mut(door).direction = -1;
+                        g.world.thinkers.door_mut(door).direction = -1;
                     } else if kind == SpecialKind::Plat && sched != Sched::Stasis {
-                        g.p_tick.plat_mut(door).wait = -1;
+                        g.world.thinkers.plat_mut(door).wait = -1;
                     } else {
                         host_eprintln!(
                             g,
@@ -353,7 +357,7 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
             _ => {}
         }
     }
-    match line.get(&g.p_setup).special as i32 {
+    match line.get(&g.world.level).special as i32 {
         117 | 118 => {
             S_StartSound(g, SoundOrigin::sector(sec), sfx_bdopn);
         }
@@ -365,53 +369,53 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
         }
     }
     door = P_AddSpecial::<vldoor_t>(g);
-    sec.get_mut(&mut g.p_setup).specialdata = door;
-    g.p_tick.door_mut(door).sector = sec;
-    g.p_tick.door_mut(door).direction = 1;
-    g.p_tick.door_mut(door).speed = FRACUNIT * 2;
-    g.p_tick.door_mut(door).topwait = VDOORWAIT;
-    match line.get(&g.p_setup).special as i32 {
+    sec.get_mut(&mut g.world.level).specialdata = door;
+    g.world.thinkers.door_mut(door).sector = sec;
+    g.world.thinkers.door_mut(door).direction = 1;
+    g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
+    g.world.thinkers.door_mut(door).topwait = VDOORWAIT;
+    match line.get(&g.world.level).special as i32 {
         1 | 26 | 27 | 28 => {
-            g.p_tick.door_mut(door).type_0 = vld_normal;
+            g.world.thinkers.door_mut(door).type_0 = vld_normal;
         }
         31..=34 => {
-            g.p_tick.door_mut(door).type_0 = vld_open;
-            line.get_mut(&mut g.p_setup).special = 0_i16;
+            g.world.thinkers.door_mut(door).type_0 = vld_open;
+            line.get_mut(&mut g.world.level).special = 0_i16;
         }
         117 => {
-            g.p_tick.door_mut(door).type_0 = vld_blazeRaise;
-            g.p_tick.door_mut(door).speed = FRACUNIT * 2 * 4;
+            g.world.thinkers.door_mut(door).type_0 = vld_blazeRaise;
+            g.world.thinkers.door_mut(door).speed = FRACUNIT * 2 * 4;
         }
         118 => {
-            g.p_tick.door_mut(door).type_0 = vld_blazeOpen;
-            line.get_mut(&mut g.p_setup).special = 0_i16;
-            g.p_tick.door_mut(door).speed = FRACUNIT * 2 * 4;
+            g.world.thinkers.door_mut(door).type_0 = vld_blazeOpen;
+            line.get_mut(&mut g.world.level).special = 0_i16;
+            g.world.thinkers.door_mut(door).speed = FRACUNIT * 2 * 4;
         }
         _ => {}
     }
-    g.p_tick.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
-    g.p_tick.door_mut(door).topheight -= 4 * FRACUNIT;
+    g.world.thinkers.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
+    g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
 }
 pub fn P_SpawnDoorCloseIn30(g: &mut GameState, sec: SectorRef) {
     let door: SpecialRef = P_AddSpecial::<vldoor_t>(g);
-    sec.get_mut(&mut g.p_setup).specialdata = door;
-    sec.get_mut(&mut g.p_setup).special = 0_i16;
-    g.p_tick.door_mut(door).sector = sec;
-    g.p_tick.door_mut(door).direction = 0;
-    g.p_tick.door_mut(door).type_0 = vld_normal;
-    g.p_tick.door_mut(door).speed = FRACUNIT * 2;
-    g.p_tick.door_mut(door).topcountdown = 30 * TICRATE;
+    sec.get_mut(&mut g.world.level).specialdata = door;
+    sec.get_mut(&mut g.world.level).special = 0_i16;
+    g.world.thinkers.door_mut(door).sector = sec;
+    g.world.thinkers.door_mut(door).direction = 0;
+    g.world.thinkers.door_mut(door).type_0 = vld_normal;
+    g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
+    g.world.thinkers.door_mut(door).topcountdown = 30 * TICRATE;
 }
 pub fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState, sec: SectorRef) {
     let door: SpecialRef = P_AddSpecial::<vldoor_t>(g);
-    sec.get_mut(&mut g.p_setup).specialdata = door;
-    sec.get_mut(&mut g.p_setup).special = 0_i16;
-    g.p_tick.door_mut(door).sector = sec;
-    g.p_tick.door_mut(door).direction = 2;
-    g.p_tick.door_mut(door).type_0 = vld_raiseIn5Mins;
-    g.p_tick.door_mut(door).speed = FRACUNIT * 2;
-    g.p_tick.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
-    g.p_tick.door_mut(door).topheight -= 4 * FRACUNIT;
-    g.p_tick.door_mut(door).topwait = VDOORWAIT;
-    g.p_tick.door_mut(door).topcountdown = 5 * 60 * TICRATE;
+    sec.get_mut(&mut g.world.level).specialdata = door;
+    sec.get_mut(&mut g.world.level).special = 0_i16;
+    g.world.thinkers.door_mut(door).sector = sec;
+    g.world.thinkers.door_mut(door).direction = 2;
+    g.world.thinkers.door_mut(door).type_0 = vld_raiseIn5Mins;
+    g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
+    g.world.thinkers.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
+    g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
+    g.world.thinkers.door_mut(door).topwait = VDOORWAIT;
+    g.world.thinkers.door_mut(door).topcountdown = 5 * 60 * TICRATE;
 }

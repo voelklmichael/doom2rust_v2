@@ -95,7 +95,7 @@ pub struct thinker_s {
     /// `degenmobj_t`/`mobj_t` prefix layout stay identical.
     /// Set by `P_RemoveMobj`: the mobj is freed when `P_RunThinkers` reaches it (C: function == -1).
     pub removed: u32,
-    /// Index of this mobj in the arena `g.p_tick.mobjs` (see `MobjRef`).
+    /// Index of this mobj in the arena `g.world.thinkers.mobjs` (see `MobjRef`).
     pub id: u32,
 }
 pub type thinker_t = thinker_s;

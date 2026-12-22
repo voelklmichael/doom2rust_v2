@@ -25,45 +25,45 @@ pub fn T_MovePlane(
     match floorOrCeiling {
         0 => match direction {
             -1 => {
-                if sector.get(&g.p_setup).floorheight - speed < dest {
-                    lastpos = sector.get(&g.p_setup).floorheight;
-                    sector.get_mut(&mut g.p_setup).floorheight = dest;
+                if sector.get(&g.world.level).floorheight - speed < dest {
+                    lastpos = sector.get(&g.world.level).floorheight;
+                    sector.get_mut(&mut g.world.level).floorheight = dest;
                     flag = P_ChangeSector(g, sector, crush);
                     if flag {
-                        sector.get_mut(&mut g.p_setup).floorheight = lastpos;
+                        sector.get_mut(&mut g.world.level).floorheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                     }
                     return pastdest;
                 } else {
-                    lastpos = sector.get(&g.p_setup).floorheight;
-                    sector.get_mut(&mut g.p_setup).floorheight -= speed;
+                    lastpos = sector.get(&g.world.level).floorheight;
+                    sector.get_mut(&mut g.world.level).floorheight -= speed;
                     flag = P_ChangeSector(g, sector, crush);
                     if flag {
-                        sector.get_mut(&mut g.p_setup).floorheight = lastpos;
+                        sector.get_mut(&mut g.world.level).floorheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                         return crushed;
                     }
                 }
             }
             1 => {
-                if sector.get(&g.p_setup).floorheight + speed > dest {
-                    lastpos = sector.get(&g.p_setup).floorheight;
-                    sector.get_mut(&mut g.p_setup).floorheight = dest;
+                if sector.get(&g.world.level).floorheight + speed > dest {
+                    lastpos = sector.get(&g.world.level).floorheight;
+                    sector.get_mut(&mut g.world.level).floorheight = dest;
                     flag = P_ChangeSector(g, sector, crush);
                     if flag {
-                        sector.get_mut(&mut g.p_setup).floorheight = lastpos;
+                        sector.get_mut(&mut g.world.level).floorheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                     }
                     return pastdest;
                 } else {
-                    lastpos = sector.get(&g.p_setup).floorheight;
-                    sector.get_mut(&mut g.p_setup).floorheight += speed;
+                    lastpos = sector.get(&g.world.level).floorheight;
+                    sector.get_mut(&mut g.world.level).floorheight += speed;
                     flag = P_ChangeSector(g, sector, crush);
                     if flag {
                         if crush {
                             return crushed;
                         }
-                        sector.get_mut(&mut g.p_setup).floorheight = lastpos;
+                        sector.get_mut(&mut g.world.level).floorheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                         return crushed;
                     }
@@ -73,41 +73,41 @@ pub fn T_MovePlane(
         },
         1 => match direction {
             -1 => {
-                if sector.get(&g.p_setup).ceilingheight - speed < dest {
-                    lastpos = sector.get(&g.p_setup).ceilingheight;
-                    sector.get_mut(&mut g.p_setup).ceilingheight = dest;
+                if sector.get(&g.world.level).ceilingheight - speed < dest {
+                    lastpos = sector.get(&g.world.level).ceilingheight;
+                    sector.get_mut(&mut g.world.level).ceilingheight = dest;
                     flag = P_ChangeSector(g, sector, crush);
                     if flag {
-                        sector.get_mut(&mut g.p_setup).ceilingheight = lastpos;
+                        sector.get_mut(&mut g.world.level).ceilingheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                     }
                     return pastdest;
                 } else {
-                    lastpos = sector.get(&g.p_setup).ceilingheight;
-                    sector.get_mut(&mut g.p_setup).ceilingheight -= speed;
+                    lastpos = sector.get(&g.world.level).ceilingheight;
+                    sector.get_mut(&mut g.world.level).ceilingheight -= speed;
                     flag = P_ChangeSector(g, sector, crush);
                     if flag {
                         if crush {
                             return crushed;
                         }
-                        sector.get_mut(&mut g.p_setup).ceilingheight = lastpos;
+                        sector.get_mut(&mut g.world.level).ceilingheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                         return crushed;
                     }
                 }
             }
             1 => {
-                if sector.get(&g.p_setup).ceilingheight + speed > dest {
-                    lastpos = sector.get(&g.p_setup).ceilingheight;
-                    sector.get_mut(&mut g.p_setup).ceilingheight = dest;
+                if sector.get(&g.world.level).ceilingheight + speed > dest {
+                    lastpos = sector.get(&g.world.level).ceilingheight;
+                    sector.get_mut(&mut g.world.level).ceilingheight = dest;
                     flag = P_ChangeSector(g, sector, crush);
                     if flag {
-                        sector.get_mut(&mut g.p_setup).ceilingheight = lastpos;
+                        sector.get_mut(&mut g.world.level).ceilingheight = lastpos;
                         P_ChangeSector(g, sector, crush);
                     }
                     return pastdest;
                 } else {
-                    sector.get_mut(&mut g.p_setup).ceilingheight += speed;
+                    sector.get_mut(&mut g.world.level).ceilingheight += speed;
                     P_ChangeSector(g, sector, crush);
                 }
             }
@@ -120,47 +120,47 @@ pub fn T_MovePlane(
 pub fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
     let res: result_e = T_MovePlane(
         g,
-        g.p_tick.floor(floor).sector,
-        g.p_tick.floor(floor).speed,
-        g.p_tick.floor(floor).floordestheight,
-        g.p_tick.floor(floor).crush,
+        g.world.thinkers.floor(floor).sector,
+        g.world.thinkers.floor(floor).speed,
+        g.world.thinkers.floor(floor).floordestheight,
+        g.world.thinkers.floor(floor).crush,
         0,
-        g.p_tick.floor(floor).direction,
+        g.world.thinkers.floor(floor).direction,
     );
-    if g.p_tick.leveltime & 7 == 0 {
+    if g.world.thinkers.leveltime & 7 == 0 {
         S_StartSound(
             g,
-            SoundOrigin::sector(g.p_tick.floor(floor).sector),
+            SoundOrigin::sector(g.world.thinkers.floor(floor).sector),
             sfx_stnmov,
         );
     }
     if res == pastdest {
-        (g.p_tick.floor(floor).sector)
-            .get_mut(&mut g.p_setup)
+        (g.world.thinkers.floor(floor).sector)
+            .get_mut(&mut g.world.level)
             .specialdata = SpecialRef::NONE;
-        if g.p_tick.floor(floor).direction == 1 {
-            if g.p_tick.floor(floor).type_0 == donutRaise {
-                (g.p_tick.floor(floor).sector)
-                    .get_mut(&mut g.p_setup)
-                    .special = g.p_tick.floor(floor).newspecial as i16;
-                (g.p_tick.floor(floor).sector)
-                    .get_mut(&mut g.p_setup)
-                    .floorpic = g.p_tick.floor(floor).texture;
+        if g.world.thinkers.floor(floor).direction == 1 {
+            if g.world.thinkers.floor(floor).type_0 == donutRaise {
+                (g.world.thinkers.floor(floor).sector)
+                    .get_mut(&mut g.world.level)
+                    .special = g.world.thinkers.floor(floor).newspecial as i16;
+                (g.world.thinkers.floor(floor).sector)
+                    .get_mut(&mut g.world.level)
+                    .floorpic = g.world.thinkers.floor(floor).texture;
             }
-        } else if g.p_tick.floor(floor).direction == -1
-            && g.p_tick.floor(floor).type_0 == lowerAndChange
+        } else if g.world.thinkers.floor(floor).direction == -1
+            && g.world.thinkers.floor(floor).type_0 == lowerAndChange
         {
-            (g.p_tick.floor(floor).sector)
-                .get_mut(&mut g.p_setup)
-                .special = g.p_tick.floor(floor).newspecial as i16;
-            (g.p_tick.floor(floor).sector)
-                .get_mut(&mut g.p_setup)
-                .floorpic = g.p_tick.floor(floor).texture;
+            (g.world.thinkers.floor(floor).sector)
+                .get_mut(&mut g.world.level)
+                .special = g.world.thinkers.floor(floor).newspecial as i16;
+            (g.world.thinkers.floor(floor).sector)
+                .get_mut(&mut g.world.level)
+                .floorpic = g.world.thinkers.floor(floor).texture;
         }
         P_RemoveSpecial(g, floor);
         S_StartSound(
             g,
-            SoundOrigin::sector(g.p_tick.floor(floor).sector),
+            SoundOrigin::sector(g.world.thinkers.floor(floor).sector),
             sfx_pstop,
         );
     }
@@ -178,147 +178,171 @@ pub fn EV_DoFloor(g: &mut GameState, line: LineRef, floortype: floor_e) -> i32 {
             break;
         }
         sec = SectorRef(secnum as i64);
-        if !sec.get(&g.p_setup).specialdata.is_none() {
+        if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
         rtn = 1;
         floor = P_AddSpecial::<floormove_t>(g);
-        sec.get_mut(&mut g.p_setup).specialdata = floor;
-        g.p_tick.floor_mut(floor).type_0 = floortype;
-        g.p_tick.floor_mut(floor).crush = false;
+        sec.get_mut(&mut g.world.level).specialdata = floor;
+        g.world.thinkers.floor_mut(floor).type_0 = floortype;
+        g.world.thinkers.floor_mut(floor).crush = false;
 
         let current_block_84: u64 = match floortype {
             lowerFloor => {
-                g.p_tick.floor_mut(floor).direction = -1;
-                g.p_tick.floor_mut(floor).sector = sec;
-                g.p_tick.floor_mut(floor).speed = Fixed(FLOORSPEED);
-                g.p_tick.floor_mut(floor).floordestheight = P_FindHighestFloorSurrounding(g, sec);
+                g.world.thinkers.floor_mut(floor).direction = -1;
+                g.world.thinkers.floor_mut(floor).sector = sec;
+                g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
+                g.world.thinkers.floor_mut(floor).floordestheight =
+                    P_FindHighestFloorSurrounding(g, sec);
                 15514718523126015390
             }
             lowerFloorToLowest => {
-                g.p_tick.floor_mut(floor).direction = -1;
-                g.p_tick.floor_mut(floor).sector = sec;
-                g.p_tick.floor_mut(floor).speed = Fixed(FLOORSPEED);
-                g.p_tick.floor_mut(floor).floordestheight = P_FindLowestFloorSurrounding(g, sec);
+                g.world.thinkers.floor_mut(floor).direction = -1;
+                g.world.thinkers.floor_mut(floor).sector = sec;
+                g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
+                g.world.thinkers.floor_mut(floor).floordestheight =
+                    P_FindLowestFloorSurrounding(g, sec);
                 15514718523126015390
             }
             turboLower => {
-                g.p_tick.floor_mut(floor).direction = -1;
-                g.p_tick.floor_mut(floor).sector = sec;
-                g.p_tick.floor_mut(floor).speed = Fixed(FLOORSPEED * 4);
-                g.p_tick.floor_mut(floor).floordestheight = P_FindHighestFloorSurrounding(g, sec);
-                if g.p_tick.floor(floor).floordestheight != sec.get(&g.p_setup).floorheight {
-                    g.p_tick.floor_mut(floor).floordestheight += 8 * FRACUNIT;
+                g.world.thinkers.floor_mut(floor).direction = -1;
+                g.world.thinkers.floor_mut(floor).sector = sec;
+                g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED * 4);
+                g.world.thinkers.floor_mut(floor).floordestheight =
+                    P_FindHighestFloorSurrounding(g, sec);
+                if g.world.thinkers.floor(floor).floordestheight
+                    != sec.get(&g.world.level).floorheight
+                {
+                    g.world.thinkers.floor_mut(floor).floordestheight += 8 * FRACUNIT;
                 }
                 15514718523126015390
             }
             raiseFloorCrush => {
-                g.p_tick.floor_mut(floor).crush = true;
+                g.world.thinkers.floor_mut(floor).crush = true;
                 12700462564138604917
             }
             raiseFloor => 12700462564138604917,
             raiseFloorTurbo => {
-                g.p_tick.floor_mut(floor).direction = 1;
-                g.p_tick.floor_mut(floor).sector = sec;
-                g.p_tick.floor_mut(floor).speed = Fixed(FLOORSPEED * 4);
-                g.p_tick.floor_mut(floor).floordestheight =
-                    P_FindNextHighestFloor(g, sec, sec.get(&g.p_setup).floorheight.0);
+                g.world.thinkers.floor_mut(floor).direction = 1;
+                g.world.thinkers.floor_mut(floor).sector = sec;
+                g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED * 4);
+                g.world.thinkers.floor_mut(floor).floordestheight =
+                    P_FindNextHighestFloor(g, sec, sec.get(&g.world.level).floorheight.0);
                 15514718523126015390
             }
             raiseFloorToNearest => {
-                g.p_tick.floor_mut(floor).direction = 1;
-                g.p_tick.floor_mut(floor).sector = sec;
-                g.p_tick.floor_mut(floor).speed = Fixed(FLOORSPEED);
-                g.p_tick.floor_mut(floor).floordestheight =
-                    P_FindNextHighestFloor(g, sec, sec.get(&g.p_setup).floorheight.0);
+                g.world.thinkers.floor_mut(floor).direction = 1;
+                g.world.thinkers.floor_mut(floor).sector = sec;
+                g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
+                g.world.thinkers.floor_mut(floor).floordestheight =
+                    P_FindNextHighestFloor(g, sec, sec.get(&g.world.level).floorheight.0);
                 15514718523126015390
             }
             raiseFloor24 => {
-                g.p_tick.floor_mut(floor).direction = 1;
-                g.p_tick.floor_mut(floor).sector = sec;
-                g.p_tick.floor_mut(floor).speed = Fixed(FLOORSPEED);
-                g.p_tick.floor_mut(floor).floordestheight =
-                    (g.p_tick.floor(floor).sector).get(&g.p_setup).floorheight + 24 * FRACUNIT;
+                g.world.thinkers.floor_mut(floor).direction = 1;
+                g.world.thinkers.floor_mut(floor).sector = sec;
+                g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
+                g.world.thinkers.floor_mut(floor).floordestheight =
+                    (g.world.thinkers.floor(floor).sector)
+                        .get(&g.world.level)
+                        .floorheight
+                        + 24 * FRACUNIT;
                 15514718523126015390
             }
             raiseFloor512 => {
-                g.p_tick.floor_mut(floor).direction = 1;
-                g.p_tick.floor_mut(floor).sector = sec;
-                g.p_tick.floor_mut(floor).speed = Fixed(FLOORSPEED);
-                g.p_tick.floor_mut(floor).floordestheight =
-                    (g.p_tick.floor(floor).sector).get(&g.p_setup).floorheight + 512 * FRACUNIT;
+                g.world.thinkers.floor_mut(floor).direction = 1;
+                g.world.thinkers.floor_mut(floor).sector = sec;
+                g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
+                g.world.thinkers.floor_mut(floor).floordestheight =
+                    (g.world.thinkers.floor(floor).sector)
+                        .get(&g.world.level)
+                        .floorheight
+                        + 512 * FRACUNIT;
                 15514718523126015390
             }
             raiseFloor24AndChange => {
-                g.p_tick.floor_mut(floor).direction = 1;
-                g.p_tick.floor_mut(floor).sector = sec;
-                g.p_tick.floor_mut(floor).speed = Fixed(FLOORSPEED);
-                g.p_tick.floor_mut(floor).floordestheight =
-                    (g.p_tick.floor(floor).sector).get(&g.p_setup).floorheight + 24 * FRACUNIT;
-                sec.get_mut(&mut g.p_setup).floorpic =
-                    (line.get(&g.p_setup).frontsector).get(&g.p_setup).floorpic;
-                sec.get_mut(&mut g.p_setup).special =
-                    (line.get(&g.p_setup).frontsector).get(&g.p_setup).special;
+                g.world.thinkers.floor_mut(floor).direction = 1;
+                g.world.thinkers.floor_mut(floor).sector = sec;
+                g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
+                g.world.thinkers.floor_mut(floor).floordestheight =
+                    (g.world.thinkers.floor(floor).sector)
+                        .get(&g.world.level)
+                        .floorheight
+                        + 24 * FRACUNIT;
+                sec.get_mut(&mut g.world.level).floorpic = (line.get(&g.world.level).frontsector)
+                    .get(&g.world.level)
+                    .floorpic;
+                sec.get_mut(&mut g.world.level).special = (line.get(&g.world.level).frontsector)
+                    .get(&g.world.level)
+                    .special;
                 15514718523126015390
             }
             raiseToTexture => {
                 let mut minsize: i32 = INT_MAX;
                 let mut side: SideRef;
-                g.p_tick.floor_mut(floor).direction = 1;
-                g.p_tick.floor_mut(floor).sector = sec;
-                g.p_tick.floor_mut(floor).speed = Fixed(FLOORSPEED);
-                for i in 0..sec.get(&g.p_setup).linecount {
+                g.world.thinkers.floor_mut(floor).direction = 1;
+                g.world.thinkers.floor_mut(floor).sector = sec;
+                g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
+                for i in 0..sec.get(&g.world.level).linecount {
                     if twoSided(g, secnum, i) != 0 {
                         side = getSide(g, secnum, i, 0);
-                        if side.get(&g.p_setup).bottomtexture as i32 >= 0
-                            && g.assets.textureheight[side.get(&g.p_setup).bottomtexture as usize]
+                        if side.get(&g.world.level).bottomtexture as i32 >= 0
+                            && g.assets.textureheight
+                                [side.get(&g.world.level).bottomtexture as usize]
                                 < Fixed(minsize)
                         {
                             minsize = g.assets.textureheight
-                                [side.get(&g.p_setup).bottomtexture as usize]
+                                [side.get(&g.world.level).bottomtexture as usize]
                                 .0;
                         }
                         side = getSide(g, secnum, i, 1);
-                        if side.get(&g.p_setup).bottomtexture as i32 >= 0
-                            && g.assets.textureheight[side.get(&g.p_setup).bottomtexture as usize]
+                        if side.get(&g.world.level).bottomtexture as i32 >= 0
+                            && g.assets.textureheight
+                                [side.get(&g.world.level).bottomtexture as usize]
                                 < Fixed(minsize)
                         {
                             minsize = g.assets.textureheight
-                                [side.get(&g.p_setup).bottomtexture as usize]
+                                [side.get(&g.world.level).bottomtexture as usize]
                                 .0;
                         }
                     }
                 }
-                g.p_tick.floor_mut(floor).floordestheight =
-                    (g.p_tick.floor(floor).sector).get(&g.p_setup).floorheight + Fixed(minsize);
+                g.world.thinkers.floor_mut(floor).floordestheight =
+                    (g.world.thinkers.floor(floor).sector)
+                        .get(&g.world.level)
+                        .floorheight
+                        + Fixed(minsize);
                 15514718523126015390
             }
             lowerAndChange => {
-                g.p_tick.floor_mut(floor).direction = -1;
-                g.p_tick.floor_mut(floor).sector = sec;
-                g.p_tick.floor_mut(floor).speed = Fixed(FLOORSPEED);
-                g.p_tick.floor_mut(floor).floordestheight = P_FindLowestFloorSurrounding(g, sec);
-                g.p_tick.floor_mut(floor).texture = sec.get(&g.p_setup).floorpic;
-                for i in 0..sec.get(&g.p_setup).linecount {
+                g.world.thinkers.floor_mut(floor).direction = -1;
+                g.world.thinkers.floor_mut(floor).sector = sec;
+                g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
+                g.world.thinkers.floor_mut(floor).floordestheight =
+                    P_FindLowestFloorSurrounding(g, sec);
+                g.world.thinkers.floor_mut(floor).texture = sec.get(&g.world.level).floorpic;
+                for i in 0..sec.get(&g.world.level).linecount {
                     if twoSided(g, secnum, i) != 0 {
-                        if getSide(g, secnum, i, 0).get(&g.p_setup).sector.0 == secnum as i64 {
+                        if getSide(g, secnum, i, 0).get(&g.world.level).sector.0 == secnum as i64 {
                             sec = getSector(g, secnum, i, 1);
-                            if sec.get(&g.p_setup).floorheight
-                                == g.p_tick.floor(floor).floordestheight
+                            if sec.get(&g.world.level).floorheight
+                                == g.world.thinkers.floor(floor).floordestheight
                             {
-                                g.p_tick.floor_mut(floor).texture = sec.get(&g.p_setup).floorpic;
-                                g.p_tick.floor_mut(floor).newspecial =
-                                    sec.get(&g.p_setup).special as i32;
+                                g.world.thinkers.floor_mut(floor).texture =
+                                    sec.get(&g.world.level).floorpic;
+                                g.world.thinkers.floor_mut(floor).newspecial =
+                                    sec.get(&g.world.level).special as i32;
                                 break;
                             }
                         } else {
                             sec = getSector(g, secnum, i, 0);
-                            if sec.get(&g.p_setup).floorheight
-                                == g.p_tick.floor(floor).floordestheight
+                            if sec.get(&g.world.level).floorheight
+                                == g.world.thinkers.floor(floor).floordestheight
                             {
-                                g.p_tick.floor_mut(floor).texture = sec.get(&g.p_setup).floorpic;
-                                g.p_tick.floor_mut(floor).newspecial =
-                                    sec.get(&g.p_setup).special as i32;
+                                g.world.thinkers.floor_mut(floor).texture =
+                                    sec.get(&g.world.level).floorpic;
+                                g.world.thinkers.floor_mut(floor).newspecial =
+                                    sec.get(&g.world.level).special as i32;
                                 break;
                             }
                         }
@@ -329,14 +353,17 @@ pub fn EV_DoFloor(g: &mut GameState, line: LineRef, floortype: floor_e) -> i32 {
             _ => 15514718523126015390,
         };
         if current_block_84 == 12700462564138604917 {
-            g.p_tick.floor_mut(floor).direction = 1;
-            g.p_tick.floor_mut(floor).sector = sec;
-            g.p_tick.floor_mut(floor).speed = Fixed(FLOORSPEED);
-            g.p_tick.floor_mut(floor).floordestheight = P_FindLowestCeilingSurrounding(g, sec);
-            if g.p_tick.floor(floor).floordestheight > sec.get(&g.p_setup).ceilingheight {
-                g.p_tick.floor_mut(floor).floordestheight = sec.get(&g.p_setup).ceilingheight;
+            g.world.thinkers.floor_mut(floor).direction = 1;
+            g.world.thinkers.floor_mut(floor).sector = sec;
+            g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
+            g.world.thinkers.floor_mut(floor).floordestheight =
+                P_FindLowestCeilingSurrounding(g, sec);
+            if g.world.thinkers.floor(floor).floordestheight > sec.get(&g.world.level).ceilingheight
+            {
+                g.world.thinkers.floor_mut(floor).floordestheight =
+                    sec.get(&g.world.level).ceilingheight;
             }
-            g.p_tick.floor_mut(floor).floordestheight -=
+            g.world.thinkers.floor_mut(floor).floordestheight -=
                 8 * FRACUNIT * (floortype == raiseFloorCrush) as i32;
         }
     }
@@ -362,14 +389,14 @@ pub fn EV_BuildStairs(g: &mut GameState, line: LineRef, type_0: stair_e) -> i32 
             break;
         }
         sec = SectorRef(secnum as i64);
-        if !sec.get(&g.p_setup).specialdata.is_none() {
+        if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
         rtn = 1;
         floor = P_AddSpecial::<floormove_t>(g);
-        sec.get_mut(&mut g.p_setup).specialdata = floor;
-        g.p_tick.floor_mut(floor).direction = 1;
-        g.p_tick.floor_mut(floor).sector = sec;
+        sec.get_mut(&mut g.world.level).specialdata = floor;
+        g.world.thinkers.floor_mut(floor).direction = 1;
+        g.world.thinkers.floor_mut(floor).sector = sec;
         match type_0 {
             build8 => {
                 speed = Fixed(FLOORSPEED / 4);
@@ -380,38 +407,42 @@ pub fn EV_BuildStairs(g: &mut GameState, line: LineRef, type_0: stair_e) -> i32 
                 stairsize = 16 * FRACUNIT;
             }
         }
-        g.p_tick.floor_mut(floor).speed = speed;
-        height = sec.get(&g.p_setup).floorheight + stairsize;
-        g.p_tick.floor_mut(floor).floordestheight = Fixed(height.0);
-        texture = sec.get(&g.p_setup).floorpic as i32;
+        g.world.thinkers.floor_mut(floor).speed = speed;
+        height = sec.get(&g.world.level).floorheight + stairsize;
+        g.world.thinkers.floor_mut(floor).floordestheight = Fixed(height.0);
+        texture = sec.get(&g.world.level).floorpic as i32;
         loop {
             ok_0 = 0;
-            for i in 0..sec.get(&g.p_setup).linecount {
-                if sec.line(&g.p_setup, (i) as usize).get(&g.p_setup).flags as i32 & ML_TWOSIDED
+            for i in 0..sec.get(&g.world.level).linecount {
+                if sec
+                    .line(&g.world.level, (i) as usize)
+                    .get(&g.world.level)
+                    .flags as i32
+                    & ML_TWOSIDED
                     != 0
                 {
                     tsec = sec
-                        .line(&g.p_setup, (i) as usize)
-                        .get(&g.p_setup)
+                        .line(&g.world.level, (i) as usize)
+                        .get(&g.world.level)
                         .frontsector;
                     newsecnum = tsec.0 as i32;
                     if secnum == newsecnum {
                         tsec = sec
-                            .line(&g.p_setup, (i) as usize)
-                            .get(&g.p_setup)
+                            .line(&g.world.level, (i) as usize)
+                            .get(&g.world.level)
                             .backsector;
                         newsecnum = tsec.0 as i32;
-                        if tsec.get(&g.p_setup).floorpic as i32 == texture {
+                        if tsec.get(&g.world.level).floorpic as i32 == texture {
                             height += stairsize;
-                            if tsec.get(&g.p_setup).specialdata.is_none() {
+                            if tsec.get(&g.world.level).specialdata.is_none() {
                                 sec = tsec;
                                 secnum = newsecnum;
                                 floor = P_AddSpecial::<floormove_t>(g);
-                                sec.get_mut(&mut g.p_setup).specialdata = floor;
-                                g.p_tick.floor_mut(floor).direction = 1;
-                                g.p_tick.floor_mut(floor).sector = sec;
-                                g.p_tick.floor_mut(floor).speed = speed;
-                                g.p_tick.floor_mut(floor).floordestheight = Fixed(height.0);
+                                sec.get_mut(&mut g.world.level).specialdata = floor;
+                                g.world.thinkers.floor_mut(floor).direction = 1;
+                                g.world.thinkers.floor_mut(floor).sector = sec;
+                                g.world.thinkers.floor_mut(floor).speed = speed;
+                                g.world.thinkers.floor_mut(floor).floordestheight = Fixed(height.0);
                                 ok_0 = 1;
                                 break;
                             }

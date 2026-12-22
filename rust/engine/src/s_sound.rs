@@ -119,7 +119,7 @@ fn S_AdjustSoundParams(
     vol: &mut i32,
     sep: &mut i32,
 ) -> i32 {
-    let listener = *g.p_tick.mobj(listener);
+    let listener = *g.world.thinkers.mobj(listener);
     let (sx, sy) = origin_xy(g, source);
     let mut approx_dist: Fixed;
 
@@ -175,15 +175,15 @@ fn origin_xy(g: &GameState, o: SoundOrigin) -> (Fixed, Fixed) {
     match o {
         SoundOrigin::None => (Fixed(0), Fixed(0)),
         SoundOrigin::Mobj(r) => {
-            if !g.p_tick.alive(r) {
+            if !g.world.thinkers.alive(r) {
                 (Fixed(0), Fixed(0))
             } else {
-                let m = g.p_tick.mobj(r);
+                let m = g.world.thinkers.mobj(r);
                 (m.x, m.y)
             }
         }
         SoundOrigin::Sector(i) => {
-            let so = &g.p_setup.sectors[i].soundorg;
+            let so = &g.world.level.sectors[i].soundorg;
             (so.x, so.y)
         }
     }
@@ -213,7 +213,7 @@ pub fn S_StartSound(g: &mut GameState, origin: SoundOrigin, sfx_id: sfxenum_t) {
         let rc = S_AdjustSoundParams(g, console_mo, origin, &mut volume, &mut sep);
         let (ox, oy) = origin_xy(g, origin);
         let (cx, cy) = {
-            let m = g.p_tick.mobj(console_mo);
+            let m = g.world.thinkers.mobj(console_mo);
             (m.x, m.y)
         };
         if ox == cx && oy == cy {

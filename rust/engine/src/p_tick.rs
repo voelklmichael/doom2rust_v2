@@ -27,7 +27,7 @@ impl MobjRef {
         t.mobj_ptr(self)
     }
 }
-/// Stable handle of a mobj in `g.p_tick.mobjs`. Ids are never reused within a level; a removed
+/// Stable handle of a mobj in `g.world.thinkers.mobjs`. Ids are never reused within a level; a removed
 /// mobj stays in the arena (its data keeps being readable through stale references) until the level
 /// after the next one is set up.
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
@@ -125,24 +125,24 @@ special_access!(glow, glow_mut, glow_t, Glow);
 
 #[allow(deprecated)]
 pub fn P_InitThinkers(g: &mut GameState) {
-    g.p_tick.thinkers.clear();
-    // Old mobjs may still be referenced for a moment (players[].mo.ptr(&g.p_tick) of the previous level, ...):
+    g.world.thinkers.thinkers.clear();
+    // Old mobjs may still be referenced for a moment (players[].mo.ptr(&g.world.thinkers) of the previous level, ...):
     // keep the previous arena alive for one more level.
-    g.p_tick.prev_mobjs = ::core::mem::take(&mut g.p_tick.mobjs);
-    g.p_tick.mobj_gen = (g.p_tick.mobj_gen + 1) & 0xff;
+    g.world.thinkers.prev_mobjs = ::core::mem::take(&mut g.world.thinkers.mobjs);
+    g.world.thinkers.mobj_gen = (g.world.thinkers.mobj_gen + 1) & 0xff;
 }
 /// Allocates a zeroed mobj in the arena (not yet in the thinker list; see `P_AddThinker`).
 pub fn P_NewMobj(g: &mut GameState) -> MobjRef {
     let mut b: Box<mobj_t> = Box::new(crate::p_mobj::mobj_zero());
-    b.thinker.id = (g.p_tick.mobj_gen << 24) | g.p_tick.mobjs.len() as u32;
+    b.thinker.id = (g.world.thinkers.mobj_gen << 24) | g.world.thinkers.mobjs.len() as u32;
     let r = MobjRef(b.thinker.id as u64 + 1);
-    g.p_tick.mobjs.push(MobjEntry { mobj: b });
+    g.world.thinkers.mobjs.push(MobjEntry { mobj: b });
     r
 }
 /// Adds a mobj created by `P_NewMobj` (its embedded `thinker_t` is the first field).
 pub fn P_AddThinker(g: &mut GameState, mobj: MobjRef) {
     let id = (mobj.0 - 1) & 0xff_ffff;
-    g.p_tick.thinkers.push(ThinkerSlot {
+    g.world.thinkers.thinkers.push(ThinkerSlot {
         serial: 0,
         kind: Thinker::Mobj(MobjId(id as u32)),
         sched: Sched::Active,
@@ -153,9 +153,9 @@ pub fn P_AddThinker(g: &mut GameState, mobj: MobjRef) {
 /// `P_RemoveSpecial`.
 pub fn P_AddSpecial<T: Special>(g: &mut GameState) -> SpecialRef {
     let b: Box<T> = Box::default();
-    g.p_tick.next_serial += 1;
-    let serial = g.p_tick.next_serial;
-    g.p_tick.thinkers.push(ThinkerSlot {
+    g.world.thinkers.next_serial += 1;
+    let serial = g.world.thinkers.next_serial;
+    g.world.thinkers.thinkers.push(ThinkerSlot {
         serial,
         kind: T::wrap(b),
         sched: Sched::Active,
@@ -164,13 +164,13 @@ pub fn P_AddSpecial<T: Special>(g: &mut GameState) -> SpecialRef {
 }
 /// Marks a special for removal (it is freed when `P_RunThinkers` reaches it, never run again).
 pub fn P_RemoveSpecial(g: &mut GameState, p: SpecialRef) {
-    if let Some(slot) = g.p_tick.special_slot(p) {
+    if let Some(slot) = g.world.thinkers.special_slot(p) {
         slot.sched = Sched::Removed;
     }
 }
 /// Pauses (`true`) or resumes (`false`) a special without removing it.
 pub fn P_SetStasis(g: &mut GameState, p: SpecialRef, stasis: bool) {
-    if let Some(slot) = g.p_tick.special_slot(p) {
+    if let Some(slot) = g.world.thinkers.special_slot(p) {
         slot.sched = if stasis { Sched::Stasis } else { Sched::Active };
     }
 }
@@ -184,7 +184,7 @@ pub enum SpecialKind {
 }
 /// Kind and schedule state of the special `p` points to (C: the thinker's function pointer).
 pub fn P_SpecialKind(g: &mut GameState, p: SpecialRef) -> (SpecialKind, Sched) {
-    match g.p_tick.special_slot(p) {
+    match g.world.thinkers.special_slot(p) {
         Some(s) => (
             match s.kind {
                 Thinker::Door(_) => SpecialKind::Door,
@@ -214,8 +214,8 @@ pub fn P_RunThinkers(g: &mut GameState) {
         Glow(SpecialRef),
     }
     let mut i: usize = 0;
-    while i < g.p_tick.thinkers.len() {
-        let slot = &mut g.p_tick.thinkers[i];
+    while i < g.world.thinkers.thinkers.len() {
+        let slot = &mut g.world.thinkers.thinkers[i];
         let run = match &mut slot.kind {
             Thinker::None => Run::Skip,
             Thinker::Mobj(id) => Run::Mobj(*id),
@@ -236,9 +236,9 @@ pub fn P_RunThinkers(g: &mut GameState) {
                 slot.kind = Thinker::None;
             }
             Run::Mobj(id) => {
-                let th = g.p_tick.mobjs[id.0 as usize].mobj.thinker;
+                let th = g.world.thinkers.mobjs[id.0 as usize].mobj.thinker;
                 if th.removed != 0 {
-                    g.p_tick.thinkers[i].kind = Thinker::None;
+                    g.world.thinkers.thinkers[i].kind = Thinker::None;
                 } else {
                     P_MobjThinker(g, MobjRef(th.id as u64 + 1));
                 }
@@ -254,7 +254,8 @@ pub fn P_RunThinkers(g: &mut GameState) {
         }
         i += 1;
     }
-    g.p_tick
+    g.world
+        .thinkers
         .thinkers
         .retain(|t| !matches!(t.kind, Thinker::None));
 }
@@ -277,7 +278,7 @@ pub fn P_Ticker(g: &mut GameState) {
     P_RunThinkers(g);
     P_UpdateSpecials(g);
     P_RespawnSpecials(g);
-    g.p_tick.leveltime += 1;
+    g.world.thinkers.leveltime += 1;
 }
 
 pub struct PTickState {

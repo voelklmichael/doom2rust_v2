@@ -92,6 +92,7 @@ mod v_video;
 mod w_checksum;
 mod w_wad;
 mod wi_stuff;
+mod world;
 
 pub use config::{Config, DemoFile, WadFile};
 pub use engine::Engine;

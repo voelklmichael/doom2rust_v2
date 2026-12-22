@@ -18,19 +18,7 @@ use crate::i_video::IVideoState;
 use crate::info::InfoState;
 use crate::m_controls::MControlsState;
 use crate::m_random::MRandomState;
-use crate::p_ceilng::PCeilngState;
-use crate::p_enemy::PEnemyState;
-use crate::p_map::PMapState;
-use crate::p_maputl::PMaputlState;
-use crate::p_mobj::PMobjState;
-use crate::p_plats::PPlatsState;
-use crate::p_pspr::PPsprState;
 use crate::p_saveg::PSavegState;
-use crate::p_setup::PSetupState;
-use crate::p_spec::PSpecState;
-use crate::p_switch::PSwitchState;
-use crate::p_tick::PTickState;
-use crate::p_user::PUserState;
 use crate::r_data::RDataState;
 use crate::s_sound::SSoundState;
 use crate::sounds::SoundsState;
@@ -40,40 +28,29 @@ use crate::w_wad::WWadState;
 pub struct GameState {
     pub host: Box<dyn crate::host::Host>,
     pub interned: ::alloc::collections::BTreeSet<&'static str>,
+    pub world: crate::world::World,
     pub renderer: crate::renderer::Renderer,
     pub ui: crate::ui::Ui,
     pub m_random: MRandomState,
     pub sounds: SoundsState,
-    pub p_enemy: PEnemyState,
-    pub p_user: PUserState,
     pub d_event: DEventState,
     pub d_net: DNetState,
     pub doomgeneric: DoomgenericState,
     pub dummy: DummyState,
     pub i_input: IInputState,
     pub i_sound: ISoundState,
-    pub p_ceilng: PCeilngState,
     pub p_saveg: PSavegState,
     pub i_timer: ITimerState,
-    pub p_maputl: PMaputlState,
-    pub p_plats: PPlatsState,
-    pub p_switch: PSwitchState,
     pub m_controls: MControlsState,
-    pub p_pspr: PPsprState,
     pub d_loop: DLoopState,
-    pub p_map: PMapState,
     pub d_main: DMainState,
     pub info: InfoState,
-    pub p_spec: PSpecState,
     pub i_video: IVideoState,
     pub assets: RDataState,
     pub v_video: VVideoState,
-    pub p_mobj: PMobjState,
     pub config: crate::config::Config,
-    pub p_tick: PTickState,
     pub doomstat: DoomstatState,
     pub g_game: GGameState,
-    pub p_setup: PSetupState,
     pub s_sound: SSoundState,
     pub w_wad: WWadState,
     pub i_system: ISystemState,
@@ -94,40 +71,29 @@ impl GameState {
         Self {
             host,
             interned: ::alloc::collections::BTreeSet::new(),
+            world: crate::world::World::new(),
             renderer: crate::renderer::Renderer::new(),
             ui: crate::ui::Ui::new(),
             m_random: MRandomState::new(),
             sounds: SoundsState::new(),
-            p_enemy: PEnemyState::new(),
-            p_user: PUserState::new(),
             d_event: DEventState::new(),
             d_net: DNetState::new(),
             doomgeneric: DoomgenericState::new(),
             dummy: DummyState::new(),
             i_input: IInputState::new(),
             i_sound: ISoundState::new(),
-            p_ceilng: PCeilngState::new(),
             p_saveg: PSavegState::new(),
             i_timer: ITimerState::new(),
-            p_maputl: PMaputlState::new(),
-            p_plats: PPlatsState::new(),
-            p_switch: PSwitchState::new(),
             m_controls: MControlsState::new(),
-            p_pspr: PPsprState::new(),
             d_loop: DLoopState::new(),
-            p_map: PMapState::new(),
             d_main: DMainState::new(),
             info: InfoState::new(),
-            p_spec: PSpecState::new(),
             i_video: IVideoState::new(),
             assets: RDataState::new(),
             v_video: VVideoState::new(),
-            p_mobj: PMobjState::new(),
             config: crate::config::Config::new(crate::config::WadFile::default()),
-            p_tick: PTickState::new(),
             doomstat: DoomstatState::new(),
             g_game: GGameState::new(),
-            p_setup: PSetupState::new(),
             s_sound: SSoundState::new(),
             w_wad: WWadState::new(),
             i_system: ISystemState::new(),
