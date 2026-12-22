@@ -50,7 +50,7 @@ impl Clip {
         let subsector: SubsectorRef = R_PointInSubsector(&g.p_setup, x, y);
         let sector = subsector.get(&g.p_setup).sector.get(&g.p_setup);
         let (floorz, ceilingz) = (sector.floorheight, sector.ceilingheight);
-        g.r_main.validcount += 1;
+        g.renderer.main.validcount += 1;
         Clip {
             thing,
             flags,
@@ -707,13 +707,14 @@ impl Shot {
             let (x, y, z) = self.point(g, frac);
             let line = li.get(&g.p_setup);
             let front = line.frontsector.get(&g.p_setup);
-            if front.ceilingpic as i32 == g.r_sky.skyflatnum {
+            if front.ceilingpic as i32 == g.renderer.sky.skyflatnum {
                 // no puffs on the sky
                 if z > front.ceilingheight {
                     return false;
                 }
                 if !line.backsector.is_none()
-                    && line.backsector.get(&g.p_setup).ceilingpic as i32 == g.r_sky.skyflatnum
+                    && line.backsector.get(&g.p_setup).ceilingpic as i32
+                        == g.renderer.sky.skyflatnum
                 {
                     return false;
                 }

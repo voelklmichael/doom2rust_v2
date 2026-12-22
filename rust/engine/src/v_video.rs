@@ -57,7 +57,7 @@ pub fn V_CopyRect(
     {
         let src = dest_at(
             &mut g.i_video.video,
-            &mut g.r_draw.background_buffer,
+            &mut g.renderer.draw.background_buffer,
             &mut g.st_stuff.st_backing_screen,
             source,
         );
@@ -73,7 +73,7 @@ pub fn V_CopyRect(
     let dp = g.v_video.dest_screen;
     if let Some(dest) = dest_at(
         &mut g.i_video.video,
-        &mut g.r_draw.background_buffer,
+        &mut g.renderer.draw.background_buffer,
         &mut g.st_stuff.st_backing_screen,
         dp,
     ) {
@@ -134,7 +134,7 @@ fn draw_patch<P: PatchArg>(g: &mut GameState, mut x: i32, mut y: i32, patch: P, 
     let dp = g.v_video.dest_screen;
     let dest = match dest_at(
         &mut g.i_video.video,
-        &mut g.r_draw.background_buffer,
+        &mut g.renderer.draw.background_buffer,
         &mut g.st_stuff.st_backing_screen,
         dp,
     ) {
@@ -179,7 +179,7 @@ pub fn V_DrawBlock(g: &mut GameState, x: i32, y: i32, width: i32, height: i32, s
     let dp = g.v_video.dest_screen;
     if let Some(dest) = dest_at(
         &mut g.i_video.video,
-        &mut g.r_draw.background_buffer,
+        &mut g.renderer.draw.background_buffer,
         &mut g.st_stuff.st_backing_screen,
         dp,
     ) {

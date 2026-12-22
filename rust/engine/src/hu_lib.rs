@@ -118,17 +118,19 @@ pub fn HUlib_drawTextLine(g: &mut GameState, l: &hu_textline_t, drawcursor: bool
     }
 }
 pub fn HUlib_eraseTextLine(g: &mut GameState, l: &mut hu_textline_t) {
-    if !g.am_map.automapactive && g.r_draw.viewwindowx != 0 && l.needsupdate != 0 {
+    if !g.am_map.automapactive && g.renderer.draw.viewwindowx != 0 && l.needsupdate != 0 {
         let lh = patch_height(g, g.hu_stuff.hu_font[0]) + 1;
         let mut y = l.y;
         let mut yoffset = y * SCREENWIDTH;
         while y < l.y + lh {
-            if y < g.r_draw.viewwindowy || y >= g.r_draw.viewwindowy + g.r_draw.viewheight {
+            if y < g.renderer.draw.viewwindowy
+                || y >= g.renderer.draw.viewwindowy + g.renderer.draw.viewheight
+            {
                 R_VideoErase(g, yoffset as u32, SCREENWIDTH);
             } else {
-                let vx = g.r_draw.viewwindowx;
+                let vx = g.renderer.draw.viewwindowx;
                 R_VideoErase(g, yoffset as u32, vx);
-                let off = (yoffset + vx + g.r_draw.viewwidth) as u32;
+                let off = (yoffset + vx + g.renderer.draw.viewwidth) as u32;
                 R_VideoErase(g, off, vx);
             }
             y += 1;

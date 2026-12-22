@@ -36,13 +36,7 @@ use crate::p_spec::PSpecState;
 use crate::p_switch::PSwitchState;
 use crate::p_tick::PTickState;
 use crate::p_user::PUserState;
-use crate::r_bsp::RBspState;
 use crate::r_data::RDataState;
-use crate::r_draw::RDrawState;
-use crate::r_main::RMainState;
-use crate::r_plane::RPlaneState;
-use crate::r_sky::RSkyState;
-use crate::r_things::RThingsState;
 use crate::s_sound::SSoundState;
 use crate::sounds::SoundsState;
 use crate::st_lib::StLibState;
@@ -54,6 +48,7 @@ use crate::wi_stuff::WiStuffState;
 pub struct GameState {
     pub host: Box<dyn crate::host::Host>,
     pub interned: ::alloc::collections::BTreeSet<&'static str>,
+    pub renderer: crate::renderer::Renderer,
     pub m_random: MRandomState,
     pub sounds: SoundsState,
     pub f_wipe: FWipeState,
@@ -70,12 +65,10 @@ pub struct GameState {
     pub wi_stuff: WiStuffState,
     pub p_ceilng: PCeilngState,
     pub p_saveg: PSavegState,
-    pub r_plane: RPlaneState,
     pub i_timer: ITimerState,
     pub p_maputl: PMaputlState,
     pub p_plats: PPlatsState,
     pub p_switch: PSwitchState,
-    pub r_bsp: RBspState,
     pub hu_stuff: HuStuffState,
     pub m_controls: MControlsState,
     pub p_pspr: PPsprState,
@@ -83,21 +76,17 @@ pub struct GameState {
     pub m_menu: MMenuState,
     pub d_loop: DLoopState,
     pub p_map: PMapState,
-    pub r_things: RThingsState,
     pub am_map: AmMapState,
-    pub r_draw: RDrawState,
-    pub r_sky: RSkyState,
     pub d_main: DMainState,
     pub info: InfoState,
     pub p_spec: PSpecState,
     pub i_video: IVideoState,
-    pub r_data: RDataState,
+    pub assets: RDataState,
     pub v_video: VVideoState,
     pub p_mobj: PMobjState,
     pub config: crate::config::Config,
     pub p_tick: PTickState,
     pub doomstat: DoomstatState,
-    pub r_main: RMainState,
     pub g_game: GGameState,
     pub p_setup: PSetupState,
     pub s_sound: SSoundState,
@@ -120,6 +109,7 @@ impl GameState {
         Self {
             host,
             interned: ::alloc::collections::BTreeSet::new(),
+            renderer: crate::renderer::Renderer::new(),
             m_random: MRandomState::new(),
             sounds: SoundsState::new(),
             f_wipe: FWipeState::new(),
@@ -136,12 +126,10 @@ impl GameState {
             wi_stuff: WiStuffState::new(),
             p_ceilng: PCeilngState::new(),
             p_saveg: PSavegState::new(),
-            r_plane: RPlaneState::new(),
             i_timer: ITimerState::new(),
             p_maputl: PMaputlState::new(),
             p_plats: PPlatsState::new(),
             p_switch: PSwitchState::new(),
-            r_bsp: RBspState::new(),
             hu_stuff: HuStuffState::new(),
             m_controls: MControlsState::new(),
             p_pspr: PPsprState::new(),
@@ -149,21 +137,17 @@ impl GameState {
             m_menu: MMenuState::new(),
             d_loop: DLoopState::new(),
             p_map: PMapState::new(),
-            r_things: RThingsState::new(),
             am_map: AmMapState::new(),
-            r_draw: RDrawState::new(),
-            r_sky: RSkyState::new(),
             d_main: DMainState::new(),
             info: InfoState::new(),
             p_spec: PSpecState::new(),
             i_video: IVideoState::new(),
-            r_data: RDataState::new(),
+            assets: RDataState::new(),
             v_video: VVideoState::new(),
             p_mobj: PMobjState::new(),
             config: crate::config::Config::new(crate::config::WadFile::default()),
             p_tick: PTickState::new(),
             doomstat: DoomstatState::new(),
-            r_main: RMainState::new(),
             g_game: GGameState::new(),
             p_setup: PSetupState::new(),
             s_sound: SSoundState::new(),

@@ -305,7 +305,7 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
     }
 }
 pub fn G_DoLoadLevel(g: &mut GameState) {
-    g.r_sky.skyflatnum = R_FlatNumForName(g, "F_SKY1");
+    g.renderer.sky.skyflatnum = R_FlatNumForName(g, "F_SKY1");
     if g.doomstat.gamemode == commercial
         && (g.doomstat.gameversion == exe_final2 || g.doomstat.gameversion == exe_chex)
     {
@@ -316,7 +316,7 @@ pub fn G_DoLoadLevel(g: &mut GameState) {
         } else {
             "SKY3"
         };
-        g.r_sky.skytexture = R_TextureNumForName(g, skytexturename);
+        g.renderer.sky.skytexture = R_TextureNumForName(g, skytexturename);
     }
     g.g_game.levelstarttic = g.d_loop.gametic;
     if g.d_main.wipegamestate == GS_LEVEL {
@@ -936,7 +936,7 @@ pub fn G_DoLoadGame(g: &mut GameState) {
         I_Error(g, "Bad savegame");
     }
     g.p_saveg.save_stream.take();
-    if g.r_main.setsizeneeded {
+    if g.renderer.main.setsizeneeded {
         R_ExecuteSetViewSize(g);
     }
     R_FillBackScreen(g);
@@ -1102,7 +1102,7 @@ pub fn G_InitNew(g: &mut GameState, mut skill: skill_t, mut episode: i32, mut ma
             }
         }
     }
-    g.r_sky.skytexture = R_TextureNumForName(g, skytexturename);
+    g.renderer.sky.skytexture = R_TextureNumForName(g, skytexturename);
     G_DoLoadLevel(g);
 }
 fn demo_read(g: &mut GameState) -> byte {
