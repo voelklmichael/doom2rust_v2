@@ -1,6 +1,4 @@
 //! Platforms (lifts) (C: p_plats.c).
-use crate::game::GameState;
-use crate::i_system::I_Error;
 use crate::m_random::P_Random;
 use crate::p_floor::T_MovePlane;
 use crate::p_spec::{
@@ -9,10 +7,11 @@ use crate::p_spec::{
 };
 use crate::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SetStasis};
 use crate::s_sound::{S_StartSound, SoundOrigin};
+use crate::sim::Sim;
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
-pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
+pub fn T_PlatRaise(g: &mut Sim, plat: SpecialRef) {
     let res: result_e;
     match g.world.thinkers.plat(plat).status {
         up => {
@@ -104,7 +103,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
         _ => {}
     };
 }
-pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i32) -> i32 {
+pub fn EV_DoPlat(g: &mut Sim, line: LineRef, type_0: plattype_e, amount: i32) -> i32 {
     let mut plat: SpecialRef;
     let mut secnum: i32;
     let mut rtn: i32;
@@ -201,7 +200,7 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
     }
     rtn
 }
-pub fn P_ActivateInStasis(g: &mut GameState, tag: i32) {
+pub fn P_ActivateInStasis(g: &mut Sim, tag: i32) {
     for i in 0..MAXPLATS {
         if !g.world.plats.activeplats[i].is_none()
             && g.world.thinkers.plat(g.world.plats.activeplats[i]).tag == tag
@@ -219,7 +218,7 @@ pub fn P_ActivateInStasis(g: &mut GameState, tag: i32) {
         }
     }
 }
-pub fn EV_StopPlat(g: &mut GameState, line: LineRef) {
+pub fn EV_StopPlat(g: &mut Sim, line: LineRef) {
     for j in 0..MAXPLATS {
         if !g.world.plats.activeplats[j].is_none()
             && g.world.thinkers.plat(g.world.plats.activeplats[j]).status != in_stasis
@@ -238,16 +237,16 @@ pub fn EV_StopPlat(g: &mut GameState, line: LineRef) {
         }
     }
 }
-pub fn P_AddActivePlat(g: &mut GameState, plat: SpecialRef) {
+pub fn P_AddActivePlat(g: &mut Sim, plat: SpecialRef) {
     for i in 0..MAXPLATS {
         if g.world.plats.activeplats[i].is_none() {
             g.world.plats.activeplats[i] = plat;
             return;
         }
     }
-    I_Error(g, "P_AddActivePlat: no more plats!");
+    panic!("P_AddActivePlat: no more plats!");
 }
-pub fn P_RemoveActivePlat(g: &mut GameState, plat: SpecialRef) {
+pub fn P_RemoveActivePlat(g: &mut Sim, plat: SpecialRef) {
     for i in 0..MAXPLATS {
         if plat == g.world.plats.activeplats[i] {
             (g.world.thinkers.plat(g.world.plats.activeplats[i]).sector)
@@ -258,7 +257,7 @@ pub fn P_RemoveActivePlat(g: &mut GameState, plat: SpecialRef) {
             return;
         }
     }
-    I_Error(g, "P_RemoveActivePlat: can't find plat!");
+    panic!("P_RemoveActivePlat: can't find plat!");
 }
 
 pub struct PPlatsState {

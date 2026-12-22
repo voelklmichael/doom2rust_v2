@@ -1,12 +1,12 @@
 //! Map geometry utilities: blockmap iteration, line sides, intercepts (C: p_maputl.c).
 use crate::p_setup::PSetupState;
 use crate::prelude::*;
+use crate::sim::Sim;
 use crate::types::LineRef;
 use crate::types::MobjRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
 
-use crate::game::GameState;
 use crate::r_main::R_PointInSubsector;
 pub fn P_AproxDistance(mut dx: Fixed, mut dy: Fixed) -> Fixed {
     dx = dx.wrapping_abs();
@@ -145,7 +145,7 @@ pub fn P_LineOpening(level: &PSetupState, mu: &mut PMaputlState, linedef: LineRe
     open.range = open.top - open.bottom;
     *open
 }
-pub fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
+pub fn P_UnsetThingPosition(g: &mut Sim, thing: MobjRef) {
     let blockx: i32;
     let blocky: i32;
     if g.world.thinkers.mobj(thing).flags & MF_NOSECTOR == 0 {
@@ -194,7 +194,7 @@ pub fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
         }
     }
 }
-pub fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
+pub fn P_SetThingPosition(g: &mut Sim, thing: MobjRef) {
     let sec: SectorRef;
     let blockx: i32;
     let blocky: i32;
@@ -240,10 +240,10 @@ pub fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
     }
 }
 pub fn P_BlockLinesIterator(
-    g: &mut GameState,
+    g: &mut Sim,
     x: i32,
     y: i32,
-    mut func: impl FnMut(&mut GameState, LineRef) -> bool,
+    mut func: impl FnMut(&mut Sim, LineRef) -> bool,
 ) -> bool {
     let mut offset: i32;
     let mut ld: LineRef;
@@ -272,10 +272,10 @@ pub fn P_BlockLinesIterator(
     true
 }
 pub fn P_BlockThingsIterator(
-    g: &mut GameState,
+    g: &mut Sim,
     x: i32,
     y: i32,
-    mut func: impl FnMut(&mut GameState, MobjRef) -> bool,
+    mut func: impl FnMut(&mut Sim, MobjRef) -> bool,
 ) -> bool {
     let mut mobj: MobjRef;
     if x < 0 || y < 0 || x >= g.world.level.bmapwidth || y >= g.world.level.bmapheight {
@@ -290,7 +290,7 @@ pub fn P_BlockThingsIterator(
     }
     true
 }
-pub fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -> bool {
+pub fn PIT_AddLineIntercepts(g: &mut Sim, ld: LineRef) -> bool {
     let s1: i32;
     let s2: i32;
 
@@ -346,7 +346,7 @@ pub fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -> bool {
     InterceptsOverrun(g, n, ic);
     true
 }
-pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
+pub fn PIT_AddThingIntercepts(g: &mut Sim, thing: MobjRef) -> bool {
     let x1: Fixed;
     let y1: Fixed;
     let x2: Fixed;
@@ -398,8 +398,8 @@ pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
     true
 }
 pub fn P_TraverseIntercepts(
-    g: &mut GameState,
-    mut func: impl FnMut(&mut GameState, intercept_t) -> bool,
+    g: &mut Sim,
+    mut func: impl FnMut(&mut Sim, intercept_t) -> bool,
     maxfrac: Fixed,
 ) -> bool {
     let _count: i32 = 0;
@@ -467,7 +467,7 @@ const INTERCEPTS_OVERRUN: [(i32, Ovr); 23] = [
     (0, Ovr::None),
 ];
 #[allow(deprecated)]
-fn InterceptsMemoryOverrun(g: &mut GameState, location: i32, value: i32) {
+fn InterceptsMemoryOverrun(g: &mut Sim, location: i32, value: i32) {
     let mut i = 0usize;
     let mut offset = 0;
     while INTERCEPTS_OVERRUN[i].0 != 0 {
@@ -486,7 +486,7 @@ fn InterceptsMemoryOverrun(g: &mut GameState, location: i32, value: i32) {
                 Ovr::BmapHeight => g.world.level.bmapheight = value,
                 Ovr::PlayerStarts => {
                     let index = ((location - offset) / 2) as usize;
-                    let set = |g: &mut GameState, k: usize, v: i16| {
+                    let set = |g: &mut Sim, k: usize, v: i16| {
                         if let Some(p) = g.world.level.playerstarts.get_mut(k / 5) {
                             match k % 5 {
                                 0 => p.x = v,
@@ -508,7 +508,7 @@ fn InterceptsMemoryOverrun(g: &mut GameState, location: i32, value: i32) {
         }
     }
 }
-fn InterceptsOverrun(g: &mut GameState, num_intercepts: i32, intercept: intercept_t) {
+fn InterceptsOverrun(g: &mut Sim, num_intercepts: i32, intercept: intercept_t) {
     if num_intercepts <= MAXINTERCEPTS_ORIGINAL {
         return;
     }
@@ -526,13 +526,13 @@ fn InterceptsOverrun(g: &mut GameState, num_intercepts: i32, intercept: intercep
     );
 }
 pub fn P_PathTraverse(
-    g: &mut GameState,
+    g: &mut Sim,
     mut x1: Fixed,
     mut y1: Fixed,
     mut x2: Fixed,
     mut y2: Fixed,
     flags: i32,
-    trav: impl FnMut(&mut GameState, intercept_t) -> bool,
+    trav: impl FnMut(&mut Sim, intercept_t) -> bool,
 ) -> bool {
     let xstep: Fixed;
     let ystep: Fixed;

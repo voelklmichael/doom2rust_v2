@@ -6,6 +6,7 @@ use crate::m_random::P_Random;
 use crate::p_map::{AimTarget, P_AimLineAttack, P_CheckPosition, P_SlideMove, P_TryMove};
 use crate::p_maputl::{P_AproxDistance, P_SetThingPosition, P_UnsetThingPosition};
 use crate::p_pspr::P_SetupPsprites;
+use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
@@ -15,7 +16,7 @@ use crate::p_tick::{P_AddThinker, P_NewMobj};
 use crate::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::s_sound::{S_StartSound, S_StopSound, SoundOrigin};
 use crate::st_stuff::ST_Start;
-pub fn P_SetMobjState(g: &mut GameState, mobj: MobjRef, mut state: statenum_t) -> bool {
+pub fn P_SetMobjState(g: &mut Sim, mobj: MobjRef, mut state: statenum_t) -> bool {
     let mut st: state_t;
     loop {
         if state == S_NULL {
@@ -36,7 +37,7 @@ pub fn P_SetMobjState(g: &mut GameState, mobj: MobjRef, mut state: statenum_t) -
     }
     true
 }
-pub fn P_ExplodeMissile(g: &mut GameState, mo: MobjRef) {
+pub fn P_ExplodeMissile(g: &mut Sim, mo: MobjRef) {
     g.world.thinkers.mobj_mut(mo).momz = Fixed(0);
     g.world.thinkers.mobj_mut(mo).momy = g.world.thinkers.mobj(mo).momz;
     g.world.thinkers.mobj_mut(mo).momx = g.world.thinkers.mobj(mo).momy;
@@ -57,7 +58,7 @@ pub fn P_ExplodeMissile(g: &mut GameState, mo: MobjRef) {
         );
     }
 }
-pub fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
+pub fn P_XYMovement(g: &mut Sim, mo: MobjRef) {
     let mut ptryx: Fixed;
     let mut ptryy: Fixed;
 
@@ -117,7 +118,7 @@ pub fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
                     && (attempt.clip.ceilingline.get(&g.world.level).backsector)
                         .get(&g.world.level)
                         .ceilingpic as i32
-                        == g.renderer.sky.skyflatnum
+                        == g.sky.skyflatnum
                 {
                     P_RemoveMobj(g, mo);
                     return;
@@ -184,7 +185,7 @@ pub fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
         g.world.thinkers.mobj_mut(mo).momy = g.world.thinkers.mobj(mo).momy * Fixed(FRICTION);
     };
 }
-pub fn P_ZMovement(g: &mut GameState, mo: MobjRef) {
+pub fn P_ZMovement(g: &mut Sim, mo: MobjRef) {
     let dist: Fixed;
     let delta: Fixed;
     if !g.world.thinkers.mobj(mo).player.is_none()
@@ -269,7 +270,7 @@ pub fn P_ZMovement(g: &mut GameState, mo: MobjRef) {
         }
     }
 }
-pub fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
+pub fn P_NightmareRespawn(g: &mut Sim, mobj: MobjRef) {
     let mut mo: MobjRef;
 
     let x: Fixed = Fixed((g.world.thinkers.mobj(mobj).spawnpoint.x as i32) << FRACBITS);
@@ -315,7 +316,7 @@ pub fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
     g.world.thinkers.mobj_mut(mo).reactiontime = 18;
     P_RemoveMobj(g, mobj);
 }
-pub fn P_MobjThinker(g: &mut GameState, mobj: MobjRef) {
+pub fn P_MobjThinker(g: &mut Sim, mobj: MobjRef) {
     if g.world.thinkers.mobj(mobj).momx != Fixed(0)
         || g.world.thinkers.mobj(mobj).momy != Fixed(0)
         || g.world.thinkers.mobj(mobj).flags & MF_SKULLFLY != 0
@@ -362,7 +363,7 @@ pub fn P_MobjThinker(g: &mut GameState, mobj: MobjRef) {
         P_NightmareRespawn(g, mobj);
     }
 }
-pub fn P_SpawnMobj(g: &mut GameState, x: Fixed, y: Fixed, z: Fixed, type_0: mobjtype_t) -> MobjRef {
+pub fn P_SpawnMobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, type_0: mobjtype_t) -> MobjRef {
     let mobj: MobjRef = P_NewMobj(g);
     let info: mobjinfo_t = g.info.mobjinfo[(type_0) as usize];
     g.world.thinkers.mobj_mut(mobj).type_0 = type_0;
@@ -404,7 +405,7 @@ pub fn P_SpawnMobj(g: &mut GameState, x: Fixed, y: Fixed, z: Fixed, type_0: mobj
     P_AddThinker(g, mobj);
     mobj
 }
-pub fn P_RemoveMobj(g: &mut GameState, mobj: MobjRef) {
+pub fn P_RemoveMobj(g: &mut Sim, mobj: MobjRef) {
     if g.world.thinkers.mobj(mobj).flags & MF_SPECIAL != 0
         && g.world.thinkers.mobj(mobj).flags & MF_DROPPED == 0
         && g.world.thinkers.mobj(mobj).type_0 != MT_INV as i32 as u32
@@ -423,7 +424,7 @@ pub fn P_RemoveMobj(g: &mut GameState, mobj: MobjRef) {
     S_StopSound(g, SoundOrigin::Mobj(mobj));
     g.world.thinkers.mobj_mut(mobj).thinker.removed = 1;
 }
-pub fn P_RespawnSpecials(g: &mut GameState) {
+pub fn P_RespawnSpecials(g: &mut Sim) {
     let mut mo: MobjRef;
 
     let mut i: i32;
@@ -485,7 +486,7 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
     let x: Fixed = Fixed((mthing.x as i32) << FRACBITS);
     let y: Fixed = Fixed((mthing.y as i32) << FRACBITS);
     let z: Fixed = Fixed(ONFLOORZ);
-    let mobj: MobjRef = P_SpawnMobj(g, x, y, z, MT_PLAYER);
+    let mobj: MobjRef = P_SpawnMobj(&mut g.sim(), x, y, z, MT_PLAYER);
     if mthing.type_0 as i32 > 1 {
         g.world.thinkers.mobj_mut(mobj).flags |= (mthing.type_0 as i32 - 1) << MF_TRANSSHIFT;
     }
@@ -501,7 +502,7 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
     p.get_mut(&mut g.g_game).extralight = 0;
     p.get_mut(&mut g.g_game).fixedcolormap = 0;
     p.get_mut(&mut g.g_game).viewheight = VIEWHEIGHT;
-    P_SetupPsprites(g, p);
+    P_SetupPsprites(&mut g.sim(), p);
     if g.g_game.deathmatch != 0 {
         for i in 0..CARD_COUNT {
             p.get_mut(&mut g.g_game).cards[i] = true;
@@ -578,10 +579,11 @@ pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
     } else {
         Fixed(ONFLOORZ)
     };
-    let mobj: MobjRef = P_SpawnMobj(g, x, y, z, i as mobjtype_t);
+    let mobj: MobjRef = P_SpawnMobj(&mut g.sim(), x, y, z, i as mobjtype_t);
     g.world.thinkers.mobj_mut(mobj).spawnpoint = mthing;
     if g.world.thinkers.mobj(mobj).tics > 0 {
-        g.world.thinkers.mobj_mut(mobj).tics = 1 + P_Random(g) % g.world.thinkers.mobj(mobj).tics;
+        g.world.thinkers.mobj_mut(mobj).tics =
+            1 + P_Random(&mut g.sim()) % g.world.thinkers.mobj(mobj).tics;
     }
     if g.world.thinkers.mobj(mobj).flags & MF_COUNTKILL != 0 {
         g.g_game.totalkills += 1;
@@ -595,7 +597,7 @@ pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
     }
 }
 #[allow(deprecated)]
-pub fn P_SpawnPuff(g: &mut GameState, x: Fixed, y: Fixed, mut z: Fixed) {
+pub fn P_SpawnPuff(g: &mut Sim, x: Fixed, y: Fixed, mut z: Fixed) {
     z += Fixed((P_Random(g) - P_Random(g)) << 10);
     let th: MobjRef = P_SpawnMobj(g, x, y, z, MT_PUFF);
     g.world.thinkers.mobj_mut(th).momz = FRACUNIT;
@@ -607,7 +609,7 @@ pub fn P_SpawnPuff(g: &mut GameState, x: Fixed, y: Fixed, mut z: Fixed) {
         P_SetMobjState(g, th, S_PUFF3);
     }
 }
-pub fn P_SpawnBlood(g: &mut GameState, x: Fixed, y: Fixed, mut z: Fixed, damage: i32) {
+pub fn P_SpawnBlood(g: &mut Sim, x: Fixed, y: Fixed, mut z: Fixed, damage: i32) {
     z += Fixed((P_Random(g) - P_Random(g)) << 10);
     let th: MobjRef = P_SpawnMobj(g, x, y, z, MT_BLOOD);
     g.world.thinkers.mobj_mut(th).momz = FRACUNIT * 2;
@@ -621,7 +623,7 @@ pub fn P_SpawnBlood(g: &mut GameState, x: Fixed, y: Fixed, mut z: Fixed, damage:
         P_SetMobjState(g, th, S_BLOOD3);
     }
 }
-pub fn P_CheckMissileSpawn(g: &mut GameState, th: MobjRef) {
+pub fn P_CheckMissileSpawn(g: &mut Sim, th: MobjRef) {
     g.world.thinkers.mobj_mut(th).tics -= P_Random(g) & 3;
     if g.world.thinkers.mobj(th).tics < 1 {
         g.world.thinkers.mobj_mut(th).tics = 1;
@@ -693,7 +695,7 @@ pub fn mobj_zero() -> mobj_t {
 }
 /// A mobj to stand in for a missing target (position 0/0/0, no flags), like vanilla's static `dummy_mobj`.
 #[allow(deprecated)]
-pub fn P_SubstNullMobj(g: &mut GameState, mobj: MobjRef) -> MobjRef {
+pub fn P_SubstNullMobj(g: &mut Sim, mobj: MobjRef) -> MobjRef {
     if !g.world.thinkers.mobj_ptr(mobj).is_null() {
         return mobj;
     }
@@ -712,12 +714,7 @@ pub fn P_SubstNullMobj(g: &mut GameState, mobj: MobjRef) -> MobjRef {
     dm.flags = 0;
     d
 }
-pub fn P_SpawnMissile(
-    g: &mut GameState,
-    source: MobjRef,
-    dest: MobjRef,
-    type_0: mobjtype_t,
-) -> MobjRef {
+pub fn P_SpawnMissile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: mobjtype_t) -> MobjRef {
     let mut an: Angle;
     let mut dist: i32;
     let th: MobjRef = P_SpawnMobj(
@@ -763,7 +760,7 @@ pub fn P_SpawnMissile(
     P_CheckMissileSpawn(g, th);
     th
 }
-pub fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef, type_0: mobjtype_t) {
+pub fn P_SpawnPlayerMissile(g: &mut Sim, source: MobjRef, type_0: mobjtype_t) {
     let mut an: Angle;
 
     let mut aim: AimTarget;

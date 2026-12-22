@@ -1,7 +1,5 @@
 //! Wall switch textures and button handling (C: p_switch.c).
 use crate::g_game::{G_ExitLevel, G_SecretExitLevel};
-use crate::game::GameState;
-use crate::i_system::I_Error;
 use crate::p_ceilng::EV_DoCeiling;
 use crate::p_doors::{EV_DoDoor, EV_DoLockedDoor, EV_VerticalDoor};
 use crate::p_floor::{EV_BuildStairs, EV_DoFloor};
@@ -11,8 +9,9 @@ use crate::p_spec::EV_DoDonut;
 use crate::prelude::*;
 use crate::r_data::R_TextureNumForName;
 use crate::s_sound::{S_StartSound, SoundOrigin};
+use crate::sim::Sim;
 use crate::types::*;
-pub fn P_InitSwitchList(g: &mut GameState) {
+pub fn P_InitSwitchList(g: &mut Sim) {
     let mut i: i32;
     let mut index: i32;
     let mut episode: i32;
@@ -49,7 +48,7 @@ pub fn P_InitSwitchList(g: &mut GameState) {
         }
     }
 }
-pub fn P_StartButton(g: &mut GameState, line: LineRef, w: bwhere_e, texture: i32, time: i32) {
+pub fn P_StartButton(g: &mut Sim, line: LineRef, w: bwhere_e, texture: i32, time: i32) {
     for i in 0..MAXBUTTONS {
         if g.world.switches.buttonlist[i].btimer != 0 && g.world.switches.buttonlist[i].line == line
         {
@@ -67,9 +66,9 @@ pub fn P_StartButton(g: &mut GameState, line: LineRef, w: bwhere_e, texture: i32
             return;
         }
     }
-    I_Error(g, "P_StartButton: no button slots left!");
+    panic!("P_StartButton: no button slots left!");
 }
-pub fn P_ChangeSwitchTexture(g: &mut GameState, line: LineRef, useAgain: i32) {
+pub fn P_ChangeSwitchTexture(g: &mut Sim, line: LineRef, useAgain: i32) {
     let mut sound: sfxenum_t;
     if useAgain == 0 {
         line.get_mut(&mut g.world.level).special = 0_i16;
@@ -148,7 +147,7 @@ pub fn P_ChangeSwitchTexture(g: &mut GameState, line: LineRef, useAgain: i32) {
         }
     }
 }
-pub fn P_UseSpecialLine(g: &mut GameState, thing: MobjRef, line: LineRef, side: i32) -> bool {
+pub fn P_UseSpecialLine(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -> bool {
     if side != 0 {
         match line.get(&g.world.level).special as i32 {
             124 => {}

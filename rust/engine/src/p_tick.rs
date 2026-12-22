@@ -10,6 +10,7 @@ use crate::p_plats::T_PlatRaise;
 use crate::p_spec::P_UpdateSpecials;
 use crate::p_user::P_PlayerThink;
 use crate::prelude::*;
+use crate::sim::Sim;
 use crate::types::*;
 
 /// Reference to a mobj stored in a field (`target`, `tracer`, `player.mo`, ...): its arena id (generation << 24 | index) + 1, 0 = none.
@@ -124,7 +125,7 @@ special_access!(strobe, strobe_mut, strobe_t, Strobe);
 special_access!(glow, glow_mut, glow_t, Glow);
 
 #[allow(deprecated)]
-pub fn P_InitThinkers(g: &mut GameState) {
+pub fn P_InitThinkers(g: &mut Sim) {
     g.world.thinkers.thinkers.clear();
     // Old mobjs may still be referenced for a moment (players[].mo.ptr(&g.world.thinkers) of the previous level, ...):
     // keep the previous arena alive for one more level.
@@ -132,7 +133,7 @@ pub fn P_InitThinkers(g: &mut GameState) {
     g.world.thinkers.mobj_gen = (g.world.thinkers.mobj_gen + 1) & 0xff;
 }
 /// Allocates a zeroed mobj in the arena (not yet in the thinker list; see `P_AddThinker`).
-pub fn P_NewMobj(g: &mut GameState) -> MobjRef {
+pub fn P_NewMobj(g: &mut Sim) -> MobjRef {
     let mut b: Box<mobj_t> = Box::new(crate::p_mobj::mobj_zero());
     b.thinker.id = (g.world.thinkers.mobj_gen << 24) | g.world.thinkers.mobjs.len() as u32;
     let r = MobjRef(b.thinker.id as u64 + 1);
@@ -140,7 +141,7 @@ pub fn P_NewMobj(g: &mut GameState) -> MobjRef {
     r
 }
 /// Adds a mobj created by `P_NewMobj` (its embedded `thinker_t` is the first field).
-pub fn P_AddThinker(g: &mut GameState, mobj: MobjRef) {
+pub fn P_AddThinker(g: &mut Sim, mobj: MobjRef) {
     let id = (mobj.0 - 1) & 0xff_ffff;
     g.world.thinkers.thinkers.push(ThinkerSlot {
         serial: 0,
@@ -151,7 +152,7 @@ pub fn P_AddThinker(g: &mut GameState, mobj: MobjRef) {
 /// Adds a zero-initialised special (the caller fills in the fields) at the end of the thinker list and
 /// returns a pointer to its heap data, which stays valid until `P_RunThinkers` frees it after
 /// `P_RemoveSpecial`.
-pub fn P_AddSpecial<T: Special>(g: &mut GameState) -> SpecialRef {
+pub fn P_AddSpecial<T: Special>(g: &mut Sim) -> SpecialRef {
     let b: Box<T> = Box::default();
     g.world.thinkers.next_serial += 1;
     let serial = g.world.thinkers.next_serial;
@@ -163,13 +164,13 @@ pub fn P_AddSpecial<T: Special>(g: &mut GameState) -> SpecialRef {
     SpecialRef(serial)
 }
 /// Marks a special for removal (it is freed when `P_RunThinkers` reaches it, never run again).
-pub fn P_RemoveSpecial(g: &mut GameState, p: SpecialRef) {
+pub fn P_RemoveSpecial(g: &mut Sim, p: SpecialRef) {
     if let Some(slot) = g.world.thinkers.special_slot(p) {
         slot.sched = Sched::Removed;
     }
 }
 /// Pauses (`true`) or resumes (`false`) a special without removing it.
-pub fn P_SetStasis(g: &mut GameState, p: SpecialRef, stasis: bool) {
+pub fn P_SetStasis(g: &mut Sim, p: SpecialRef, stasis: bool) {
     if let Some(slot) = g.world.thinkers.special_slot(p) {
         slot.sched = if stasis { Sched::Stasis } else { Sched::Active };
     }
@@ -183,7 +184,7 @@ pub enum SpecialKind {
     Other,
 }
 /// Kind and schedule state of the special `p` points to (C: the thinker's function pointer).
-pub fn P_SpecialKind(g: &mut GameState, p: SpecialRef) -> (SpecialKind, Sched) {
+pub fn P_SpecialKind(g: &mut Sim, p: SpecialRef) -> (SpecialKind, Sched) {
     match g.world.thinkers.special_slot(p) {
         Some(s) => (
             match s.kind {
@@ -198,7 +199,7 @@ pub fn P_SpecialKind(g: &mut GameState, p: SpecialRef) -> (SpecialKind, Sched) {
         None => (SpecialKind::Other, Sched::Removed),
     }
 }
-pub fn P_RunThinkers(g: &mut GameState) {
+pub fn P_RunThinkers(g: &mut Sim) {
     // Thinkers added while running are appended and run in the same pass (as in the linked list).
     enum Run {
         Skip,
@@ -272,12 +273,12 @@ pub fn P_Ticker(g: &mut GameState) {
     }
     for i in 0..MAXPLAYERS {
         if g.g_game.playeringame[i] {
-            P_PlayerThink(g, PlayerRef::from_index(i as i64));
+            P_PlayerThink(&mut g.sim(), PlayerRef::from_index(i as i64));
         }
     }
-    P_RunThinkers(g);
-    P_UpdateSpecials(g);
-    P_RespawnSpecials(g);
+    P_RunThinkers(&mut g.sim());
+    P_UpdateSpecials(&mut g.sim());
+    P_RespawnSpecials(&mut g.sim());
     g.world.thinkers.leveltime += 1;
 }
 

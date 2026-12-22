@@ -25,6 +25,7 @@ use crate::r_data::{R_FlatNumForName, R_TextureNumForName};
 use crate::r_draw::R_FillBackScreen;
 use crate::r_main::{R_ExecuteSetViewSize, R_PointInSubsector};
 use crate::s_sound::{S_PauseSound, S_ResumeSound, S_StartSound, SoundOrigin};
+use crate::sim::Sim;
 use crate::st_stuff::{ST_Responder, ST_Ticker};
 use crate::types::MobjRef;
 use crate::types::SubsectorRef;
@@ -305,7 +306,7 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
     }
 }
 pub fn G_DoLoadLevel(g: &mut GameState) {
-    g.renderer.sky.skyflatnum = R_FlatNumForName(g, "F_SKY1");
+    g.renderer.sky.skyflatnum = R_FlatNumForName(&mut g.sim(), "F_SKY1");
     if g.doomstat.gamemode == commercial
         && (g.doomstat.gameversion == exe_final2 || g.doomstat.gameversion == exe_chex)
     {
@@ -316,7 +317,7 @@ pub fn G_DoLoadLevel(g: &mut GameState) {
         } else {
             "SKY3"
         };
-        g.renderer.sky.skytexture = R_TextureNumForName(g, skytexturename);
+        g.renderer.sky.skytexture = R_TextureNumForName(&mut g.sim(), skytexturename);
     }
     g.g_game.levelstarttic = g.d_loop.gametic;
     if g.d_main.wipegamestate == GS_LEVEL {
@@ -580,6 +581,9 @@ pub fn G_Ticker(g: &mut GameState) {
     match g.g_game.gamestate {
         GS_LEVEL => {
             P_Ticker(g);
+            if core::mem::take(&mut g.g_game.stop_automap) && g.ui.automap.automapactive {
+                AM_Stop(g);
+            }
             ST_Ticker(g);
             AM_Ticker(g);
             HU_Ticker(g);
@@ -643,13 +647,13 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: usize, mthing: mapthing_t) -> b
     let x: Fixed = Fixed((mthing.x as i32) << FRACBITS);
     let y: Fixed = Fixed((mthing.y as i32) << FRACBITS);
     let __mo = g.g_game.players[playernum].mo;
-    if !P_CheckPosition(g, __mo, x, y).0 {
+    if !P_CheckPosition(&mut g.sim(), __mo, x, y).0 {
         return false;
     }
     if g.g_game.bodyqueslot >= BODYQUESIZE {
         {
             let __a0 = g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize];
-            P_RemoveMobj(g, __a0);
+            P_RemoveMobj(&mut g.sim(), __a0);
         };
     }
     g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize] =
@@ -688,18 +692,14 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: usize, mthing: mapthing_t) -> b
             );
         }
     }
-    let mo: MobjRef = P_SpawnMobj(
-        g,
-        x + 20 * xa,
-        y + 20 * ya,
-        ss.get(&g.world.level)
-            .sector
-            .get(&g.world.level)
-            .floorheight,
-        MT_TFOG,
-    );
+    let floorheight = ss
+        .get(&g.world.level)
+        .sector
+        .get(&g.world.level)
+        .floorheight;
+    let mo: MobjRef = P_SpawnMobj(&mut g.sim(), x + 20 * xa, y + 20 * ya, floorheight, MT_TFOG);
     if g.g_game.players[g.g_game.consoleplayer].viewz != Fixed(1) {
-        S_StartSound(g, SoundOrigin::Mobj(mo), sfx_telept);
+        S_StartSound(&mut g.sim(), SoundOrigin::Mobj(mo), sfx_telept);
     }
     true
 }
@@ -714,7 +714,7 @@ pub fn G_DeathMatchSpawnPlayer(g: &mut GameState, playernum: usize) {
         );
     }
     for _ in 0..20 {
-        i = P_Random(g) % selections;
+        i = P_Random(&mut g.sim()) % selections;
         let __ms = g.world.level.deathmatchstarts[i as usize];
         if G_CheckSpot(g, playernum, __ms) {
             g.world.level.deathmatchstarts[i as usize].type_0 = (playernum + 1) as i16;
@@ -757,11 +757,11 @@ pub fn G_DoReborn(g: &mut GameState, playernum: usize) {
 pub fn G_ScreenShot(g: &mut GameState) {
     g.g_game.gameaction = ga_screenshot;
 }
-pub fn G_ExitLevel(g: &mut GameState) {
+pub fn G_ExitLevel(g: &mut Sim) {
     g.g_game.secretexit = false;
     g.g_game.gameaction = ga_completed;
 }
-pub fn G_SecretExitLevel(g: &mut GameState) {
+pub fn G_SecretExitLevel(g: &mut Sim) {
     g.g_game.secretexit = !(g.doomstat.gamemode == commercial && W_CheckNumForName(g, "map31") < 0);
     g.g_game.gameaction = ga_completed;
 }
@@ -958,8 +958,9 @@ pub fn G_SaveGame(g: &mut GameState, slot: i32, description: &str) {
 }
 pub fn G_DoSaveGame(g: &mut GameState) {
     let mut recovery_savegame_file: Option<String> = None;
-    let temp_savegame_file = P_TempSaveGameFile(g);
-    let savegame_file = P_SaveGameFile(g, g.g_game.savegameslot);
+    let temp_savegame_file = P_TempSaveGameFile(&mut g.sim());
+    let slot = g.g_game.savegameslot;
+    let savegame_file = P_SaveGameFile(&mut g.sim(), slot);
     g.p_saveg.save_stream = crate::p_saveg::SaveStream::open_write(g, &temp_savegame_file);
     if g.p_saveg.save_stream.is_none() {
         let recovery = M_TempFile("recovery.dsg");
@@ -1110,7 +1111,7 @@ pub fn G_InitNew(g: &mut GameState, mut skill: skill_t, mut episode: i32, mut ma
             }
         }
     }
-    g.renderer.sky.skytexture = R_TextureNumForName(g, skytexturename);
+    g.renderer.sky.skytexture = R_TextureNumForName(&mut g.sim(), skytexturename);
     G_DoLoadLevel(g);
 }
 fn demo_read(g: &mut GameState) -> byte {
@@ -1342,6 +1343,8 @@ pub fn G_CheckDemoStatus(g: &mut GameState) -> bool {
 }
 
 pub struct GGameState {
+    /// The console player died: close the automap after this tic.
+    pub stop_automap: bool,
     pub carry: i16,
     pub oldgamestate: gamestate_t,
     pub gameaction: gameaction_t,
@@ -1419,6 +1422,7 @@ pub struct GGameState {
 impl GGameState {
     pub const fn new() -> Self {
         Self {
+            stop_automap: false,
             carry: 0_i16,
             oldgamestate: GS_LEVEL,
             gameaction: ga_nothing,

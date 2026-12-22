@@ -283,7 +283,7 @@ pub fn V_ScreenShot(g: &mut GameState) {
         I_Error(g, "V_ScreenShot: Couldn't create a PCX");
     }
     let pl = W_GetNumForName(g, "PLAYPAL");
-    let palette = W_LumpData(g, pl as u32).to_vec();
+    let palette = W_LumpData(&mut g.sim(), pl as u32).to_vec();
     let video = g.i_video.video.clone();
     WritePCXfile(g, &lbmname, &video, SCREENWIDTH, SCREENHEIGHT, &palette);
 }

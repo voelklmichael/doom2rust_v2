@@ -1,6 +1,6 @@
 //! Line-of-sight checks (C: p_sight.c).
-use crate::game::GameState;
 use crate::p_setup::PSetupState;
+use crate::sim::Sim;
 use crate::types::{
     divline_t, Fixed, MobjRef, SegRef, SubsectorRef, FRACBITS, ML_TWOSIDED, NF_SUBSECTOR,
 };
@@ -160,7 +160,7 @@ impl SightTrace {
 }
 
 /// True if `t1` can see any part of `t2`.
-pub fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> bool {
+pub fn P_CheckSight(g: &mut Sim, t1: MobjRef, t2: MobjRef) -> bool {
     let looker = g.world.thinkers.mobj(t1);
     let target = g.world.thinkers.mobj(t2);
 

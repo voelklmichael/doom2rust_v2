@@ -4,6 +4,7 @@ use crate::i_system::{I_ConsoleStdout, I_Error};
 use crate::prelude::*;
 use crate::r_draw::Src;
 use crate::renderer::Scene;
+use crate::sim::Sim;
 use crate::types::*;
 use crate::w_wad::{lumpname_matches, name_key, W_CheckNumForName, W_GetNumForName, W_LumpData};
 
@@ -177,7 +178,7 @@ pub fn R_GetColumn(s: &mut Scene, tex: i32, col: i32) -> (Src, usize) {
 pub fn R_InitTextures(g: &mut GameState) {
     // PNAMES: patch number -> lump
     let pn_lump = W_GetNumForName(g, "PNAMES");
-    let pnames = W_LumpData(g, pn_lump as u32).to_vec();
+    let pnames = W_LumpData(&mut g.sim(), pn_lump as u32).to_vec();
     let nummappatches = rd_i32(&pnames, 0);
     let mut patchlookup: Vec<i32> = Vec::with_capacity(nummappatches.max(0) as usize);
     for i in 0..nummappatches.max(0) as usize {
@@ -185,13 +186,13 @@ pub fn R_InitTextures(g: &mut GameState) {
         let raw: Vec<u8> = (0..8).map(|k| rd_u8(&pnames, 4 + i * 8 + k)).collect();
         let n = raw.iter().position(|&c| c == 0).unwrap_or(8);
         let name = String::from_utf8_lossy(&raw[..n]).into_owned();
-        patchlookup.push(W_CheckNumForName(g, &name));
+        patchlookup.push(W_CheckNumForName(&mut g.sim(), &name));
     }
     let l1 = W_GetNumForName(g, "TEXTURE1");
-    let maptex1 = W_LumpData(g, l1 as u32).to_vec();
-    let l2 = W_CheckNumForName(g, "TEXTURE2");
+    let maptex1 = W_LumpData(&mut g.sim(), l1 as u32).to_vec();
+    let l2 = W_CheckNumForName(&mut g.sim(), "TEXTURE2");
     let maptex2: Vec<u8> = if l2 != -1 {
-        W_LumpData(g, l2 as u32).to_vec()
+        W_LumpData(&mut g.sim(), l2 as u32).to_vec()
     } else {
         Vec::new()
     };
@@ -335,7 +336,7 @@ pub fn R_InitSpriteLumps(g: &mut GameState) {
 
 pub fn R_InitColormaps(g: &mut GameState) {
     let lump = W_GetNumForName(g, "COLORMAP");
-    g.assets.colormaps = W_LumpData(g, lump as u32).to_vec();
+    g.assets.colormaps = W_LumpData(&mut g.sim(), lump as u32).to_vec();
 }
 
 pub fn R_InitData(g: &mut GameState) {
@@ -348,22 +349,19 @@ pub fn R_InitData(g: &mut GameState) {
     R_InitColormaps(g);
 }
 
-pub fn R_FlatNumForName(g: &mut GameState, name: &str) -> i32 {
+pub fn R_FlatNumForName(g: &mut Sim, name: &str) -> i32 {
     let i = W_CheckNumForName(g, name);
     if i == -1 {
         let shown = &name.as_bytes()[..name.len().min(8)];
-        I_Error(
-            g,
-            &::alloc::format!(
-                "R_FlatNumForName: {} not found",
-                String::from_utf8_lossy(shown)
-            ),
+        panic!(
+            "R_FlatNumForName: {} not found",
+            String::from_utf8_lossy(shown)
         );
     }
     i - g.assets.firstflat
 }
 
-pub fn R_CheckTextureNumForName(g: &mut GameState, name: &str) -> i32 {
+pub fn R_CheckTextureNumForName(g: &mut Sim, name: &str) -> i32 {
     if name.as_bytes().first() == Some(&b'-') {
         return 0;
     }
@@ -379,13 +377,10 @@ pub fn R_CheckTextureNumForName(g: &mut GameState, name: &str) -> i32 {
     }
 }
 
-pub fn R_TextureNumForName(g: &mut GameState, name: &str) -> i32 {
+pub fn R_TextureNumForName(g: &mut Sim, name: &str) -> i32 {
     let i = R_CheckTextureNumForName(g, name);
     if i == -1 {
-        I_Error(
-            g,
-            &::alloc::format!("R_TextureNumForName: {} not found", name),
-        );
+        panic!("R_TextureNumForName: {} not found", name);
     }
     i
 }
