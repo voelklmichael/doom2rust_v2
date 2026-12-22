@@ -123,6 +123,7 @@ special_access!(flash, flash_mut, lightflash_t, LightFlash);
 special_access!(strobe, strobe_mut, strobe_t, Strobe);
 special_access!(glow, glow_mut, glow_t, Glow);
 
+#[allow(deprecated)]
 pub fn P_InitThinkers(g: &mut GameState) {
     g.p_tick.thinkers.clear();
     // Old mobjs may still be referenced for a moment (players[].mo.ptr(&g.p_tick) of the previous level, ...):
@@ -283,8 +284,12 @@ pub struct PTickState {
     pub leveltime: i32,
     pub thinkers: Vec<ThinkerSlot>,
     pub mobjs: Vec<MobjEntry>,
+    #[deprecated(
+        note = "C compatibility: keeps the last level's mobjs readable, as C's stale pointers were"
+    )]
     pub prev_mobjs: Vec<MobjEntry>,
     /// Generation of the current arena (bits 24..32 of a mobj id): references from earlier levels resolve to none.
+    #[deprecated(note = "C compatibility: stands in for vanilla's static `dummy_mobj`")]
     pub dummy_mobj: MobjRef,
     pub mobj_gen: u32,
     pub next_serial: u64,
@@ -350,6 +355,7 @@ impl PTickState {
             .rposition(|s| s.serial == r.0 && r.0 != 0)
             .expect("null or freed special reference")
     }
+    #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
             leveltime: 0,

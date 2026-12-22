@@ -680,6 +680,7 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
         }
     }
 }
+#[allow(deprecated)]
 fn DonutOverrun(g: &mut GameState) -> (Fixed, i16) {
     if g.p_spec.first != 0 {
         g.p_spec.first = 0;
@@ -838,7 +839,9 @@ pub fn P_SpawnSpecials(g: &mut GameState) {
 }
 
 pub struct PSpecState {
+    #[deprecated(note = "C compatibility: emulates the donut overrun of vanilla")]
     pub tmp_s3_floorpic: i32,
+    #[deprecated(note = "C compatibility: emulates the donut overrun of vanilla")]
     pub tmp_s3_floorheight: i32,
     pub first: i32,
 
@@ -849,6 +852,7 @@ pub struct PSpecState {
     pub linespeciallist: [LineRef; 64],
 }
 impl PSpecState {
+    #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
             tmp_s3_floorpic: 0,

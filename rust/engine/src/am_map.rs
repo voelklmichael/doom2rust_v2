@@ -547,6 +547,7 @@ pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> bool {
     }
     true
 }
+#[allow(deprecated)]
 pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: i32) {
     let mut x: i32;
     let mut y: i32;
@@ -916,6 +917,7 @@ pub fn am_map_static_init(g: &mut GameState) {
 }
 
 pub struct AmMapState {
+    #[deprecated(note = "C compatibility: leftover debug counter of am_map.c")]
     pub fuck: i32,
     pub bigstate: i32,
     pub lastepisode: i32,
@@ -967,6 +969,7 @@ pub struct AmMapState {
     pub stopped: bool,
 }
 impl AmMapState {
+    #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
             fuck: 0,
