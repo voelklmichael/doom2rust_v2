@@ -18,7 +18,6 @@ use crate::p_pspr::A_ReFire;
 use crate::types::LineRef;
 use crate::types::MobjRef;
 use crate::types::SectorRef;
-use crate::types::SpecialRef;
 use crate::types::VertexRef;
 use crate::types::*;
 
@@ -351,7 +350,6 @@ pub fn A_KeenDie(g: &mut GameState, mo: MobjRef) {
         frontsector: SectorRef::NONE,
         backsector: SectorRef::NONE,
         validcount: 0,
-        specialdata: SpecialRef::NONE,
     };
     A_Fall(g, mo);
     let mut ti_th: usize = 0;
@@ -1154,7 +1152,6 @@ pub fn A_BossDeath(g: &mut GameState, mo: MobjRef) {
         frontsector: SectorRef::NONE,
         backsector: SectorRef::NONE,
         validcount: 0,
-        specialdata: SpecialRef::NONE,
     };
     if g.doomstat.gamemode == commercial {
         if g.g_game.gamemap != 7 {

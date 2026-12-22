@@ -1466,7 +1466,6 @@ impl GGameState {
                     ssecret: 0,
                     stime: 0,
                     frags: [0; 4],
-                    score: 0,
                 }; 4],
             },
             next_weapon: 0,

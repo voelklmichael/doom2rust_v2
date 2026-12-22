@@ -6,19 +6,6 @@ use crate::i_system::I_Error;
 use crate::m_misc::M_ExtractFileBase;
 use crate::prelude::*;
 use crate::types::*;
-pub fn W_LumpNameHash(s: &[i8; 8]) -> u32 {
-    let mut result: u32 = 5381;
-    for &c in s.iter() {
-        if c == 0 {
-            break;
-        }
-        // `toupper` on the sign-extended char, like the C code
-        let uc = (c as i32 as u8).to_ascii_uppercase();
-        let uc = if (c as i32) < 0 { c as i32 } else { uc as i32 };
-        result = result << 5 ^ result ^ uc as u32;
-    }
-    result
-}
 fn le_i32(b: &[u8], at: usize) -> i32 {
     i32::from_le_bytes([b[at], b[at + 1], b[at + 2], b[at + 3]])
 }
@@ -92,16 +79,6 @@ pub fn lumpname_matches(lump: &[i8; 8], name: &[u8]) -> bool {
     }
     true
 }
-pub fn W_LumpNameHash_str(s: &str) -> u32 {
-    let mut result: u32 = 5381;
-    for &c in s.as_bytes().iter().take(8) {
-        if c == 0 {
-            break;
-        }
-        result = result << 5 ^ result ^ c.to_ascii_uppercase() as u32;
-    }
-    result
-}
 /// Key of the (case-insensitive, NUL terminated, max 8 byte) lump name lookup.
 pub fn name_key(name: &[u8]) -> [u8; 8] {
     let mut k = [0u8; 8];
@@ -136,12 +113,6 @@ pub fn W_GetNumForName(g: &mut GameState, name: &str) -> i32 {
         I_Error(g, &::alloc::format!("W_GetNumForName: {} not found!", name));
     }
     i
-}
-pub fn W_LumpLength(g: &mut GameState, lump: u32) -> i32 {
-    if lump >= g.w_wad.numlumps {
-        I_Error(g, &::alloc::format!("W_LumpLength: {} >= numlumps", lump));
-    }
-    g.w_wad.lumps[lump as usize].size
 }
 /// The bytes of a lump (shared, immutable).
 pub fn W_LumpData(g: &mut GameState, lump: u32) -> &[u8] {

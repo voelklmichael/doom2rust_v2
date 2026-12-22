@@ -72,29 +72,13 @@ pub fn I_StopSong(g: &mut GameState) {
     g.host.sound(SoundCmd::StopSong);
 }
 pub struct ISoundState {
-    pub snd_samplerate: i32,
-    pub snd_cachesize: i32,
-    pub snd_maxslicetime_ms: i32,
     pub snd_musicdevice: i32,
-    pub snd_sfxdevice: i32,
-    pub snd_sbport: i32,
-    pub snd_sbirq: i32,
-    pub snd_sbdma: i32,
-    pub snd_mport: i32,
     pub song: Vec<u8>,
 }
 impl ISoundState {
     pub const fn new() -> Self {
         Self {
-            snd_samplerate: 44100,
-            snd_cachesize: 64 * 1024 * 1024,
-            snd_maxslicetime_ms: 28,
             snd_musicdevice: SNDDEVICE_SB as i32,
-            snd_sfxdevice: SNDDEVICE_SB as i32,
-            snd_sbport: 0,
-            snd_sbirq: 0,
-            snd_sbdma: 0,
-            snd_mport: 0,
             song: Vec::new(),
         }
     }

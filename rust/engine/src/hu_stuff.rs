@@ -297,6 +297,7 @@ pub struct HuStuffState {
     pub altdown: bool,
     pub chat_macros: [&'static str; 10],
     pub player_names: [&'static str; 4],
+    #[allow(dead_code)] // multiplayer chat, not wired up yet
     pub chat_char: i8,
     pub plr: usize,
     pub hu_font: [PatchH; 63],

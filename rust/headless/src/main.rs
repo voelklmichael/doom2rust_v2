@@ -4,7 +4,7 @@
 //! Environment (like the C `doomgeneric_headless`): `DG_TICS` tics to run (default 350),
 //! `DG_INPUT` key script, `DG_TRACE` per-frame trace file, `DG_DUMP` final frame as PPM.
 use doom_engine::host::SoundCmd;
-use doom_engine::types::*;
+use doom_engine::*;
 use doom_engine::{Engine, Frame, Host};
 use std::cell::Cell;
 use std::io::Write;

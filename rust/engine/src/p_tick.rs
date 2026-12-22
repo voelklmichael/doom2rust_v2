@@ -72,21 +72,7 @@ pub struct ThinkerSlot {
     pub kind: Thinker,
     pub sched: Sched,
 }
-impl Thinker {
-    fn special_addr(&self) -> *const ::core::ffi::c_void {
-        match self {
-            Thinker::None | Thinker::Mobj(_) => ::core::ptr::null(),
-            Thinker::Door(b) => &**b as *const vldoor_t as *const ::core::ffi::c_void,
-            Thinker::Floor(b) => &**b as *const floormove_t as *const ::core::ffi::c_void,
-            Thinker::Ceiling(b) => &**b as *const ceiling_t as *const ::core::ffi::c_void,
-            Thinker::Plat(b) => &**b as *const plat_t as *const ::core::ffi::c_void,
-            Thinker::FireFlicker(b) => &**b as *const fireflicker_t as *const ::core::ffi::c_void,
-            Thinker::LightFlash(b) => &**b as *const lightflash_t as *const ::core::ffi::c_void,
-            Thinker::Strobe(b) => &**b as *const strobe_t as *const ::core::ffi::c_void,
-            Thinker::Glow(b) => &**b as *const glow_t as *const ::core::ffi::c_void,
-        }
-    }
-}
+impl Thinker {}
 /// Special types that live in the thinker list.
 pub trait Special: Sized + Default {
     fn wrap(b: Box<Self>) -> Thinker;
@@ -211,11 +197,6 @@ pub fn P_SpecialKind(g: &mut GameState, p: SpecialRef) -> (SpecialKind, Sched) {
         None => (SpecialKind::Other, Sched::Removed),
     }
 }
-pub fn P_IsStasis(g: &mut GameState, p: SpecialRef) -> bool {
-    g.p_tick
-        .special_slot(p)
-        .is_some_and(|s| s.sched == Sched::Stasis)
-}
 pub fn P_RunThinkers(g: &mut GameState) {
     // Thinkers added while running are appended and run in the same pass (as in the linked list).
     enum Run {
@@ -309,21 +290,6 @@ pub struct PTickState {
     pub next_serial: u64,
 }
 impl PTickState {
-    /// The live (not removed) mobj at list index `i` as its `thinker_t`, or null for freed slots,
-    /// removed mobjs and specials.
-    pub fn thinker_ptr(&self, i: usize) -> *mut thinker_t {
-        match self.thinkers[i].kind {
-            Thinker::Mobj(id) => {
-                let m = &*self.mobjs[id.0 as usize].mobj;
-                if m.thinker.removed != 0 {
-                    ::core::ptr::null_mut()
-                } else {
-                    m as *const mobj_t as *mut thinker_t
-                }
-            }
-            _ => ::core::ptr::null_mut(),
-        }
-    }
     fn mobj_slot(&self, r: MobjRef) -> Option<usize> {
         match r.0.checked_sub(1) {
             Some(v)
@@ -372,30 +338,6 @@ impl PTickState {
             None => ::core::ptr::null_mut(),
         }
     }
-    /// Handle of the special `p` points to (none if it is not in the list).
-    pub fn special_ref(&self, p: *const ::core::ffi::c_void) -> SpecialRef {
-        if p.is_null() {
-            return SpecialRef::NONE;
-        }
-        self.thinkers
-            .iter()
-            .rev()
-            .find(|s| s.kind.special_addr() == p)
-            .map_or(SpecialRef::NONE, |s| SpecialRef(s.serial))
-    }
-    /// The special `r` refers to (as its data address), or null.
-    pub fn special_ptr(&self, r: SpecialRef) -> *mut ::core::ffi::c_void {
-        if r.is_none() {
-            return ::core::ptr::null_mut();
-        }
-        self.thinkers
-            .iter()
-            .rev()
-            .find(|s| s.serial == r.0)
-            .map_or(::core::ptr::null_mut(), |s| {
-                s.kind.special_addr() as *mut ::core::ffi::c_void
-            })
-    }
     fn special_slot(&mut self, r: SpecialRef) -> Option<&mut ThinkerSlot> {
         if r.is_none() {
             return None;
@@ -407,13 +349,6 @@ impl PTickState {
             .iter()
             .rposition(|s| s.serial == r.0 && r.0 != 0)
             .expect("null or freed special reference")
-    }
-    pub fn special_alive(&self, r: SpecialRef) -> bool {
-        r.0 != 0
-            && self
-                .thinkers
-                .iter()
-                .any(|s| s.serial == r.0 && !matches!(s.kind, Thinker::None))
     }
     pub const fn new() -> Self {
         Self {

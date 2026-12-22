@@ -376,7 +376,6 @@ pub fn R_DrawViewBorder(g: &mut GameState) {
 }
 
 pub struct RDrawState {
-    pub viewimage: usize,
     pub viewwidth: i32,
     pub scaledviewwidth: i32,
     pub viewheight: i32,
@@ -384,7 +383,6 @@ pub struct RDrawState {
     pub viewwindowy: i32,
     pub ylookup: [usize; 832],
     pub columnofs: [i32; 1120],
-    pub translations: [[byte; 256]; 3],
     pub background_buffer: Vec<u8>,
     pub dc_colormap: usize,
     pub dc_x: i32,
@@ -394,7 +392,6 @@ pub struct RDrawState {
     pub dc_texturemid: Fixed,
     pub dc_source: Src,
     pub dc_source_ofs: usize,
-    pub dccount: i32,
     pub fuzzoffset: [i32; 50],
     pub fuzzpos: i32,
     pub dc_translation: usize,
@@ -408,12 +405,10 @@ pub struct RDrawState {
     pub ds_xstep: Fixed,
     pub ds_ystep: Fixed,
     pub ds_source: usize,
-    pub dscount: i32,
 }
 impl RDrawState {
     pub const fn new() -> Self {
         Self {
-            viewimage: 0,
             viewwidth: 0,
             scaledviewwidth: 0,
             viewheight: 0,
@@ -421,7 +416,6 @@ impl RDrawState {
             viewwindowy: 0,
             ylookup: [0; 832],
             columnofs: [0; 1120],
-            translations: [[0; 256]; 3],
             background_buffer: Vec::new(),
             dc_colormap: CM_NULL,
             dc_x: 0,
@@ -431,7 +425,6 @@ impl RDrawState {
             dc_texturemid: Fixed(0),
             dc_source: Src::None,
             dc_source_ofs: 0,
-            dccount: 0,
             fuzzoffset: [
                 FUZZOFF, -FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF,
                 -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF,
@@ -452,7 +445,6 @@ impl RDrawState {
             ds_xstep: Fixed(0),
             ds_ystep: Fixed(0),
             ds_source: 0,
-            dscount: 0,
         }
     }
 }

@@ -41,14 +41,6 @@ pub fn P_SetPsprite(g: &mut GameState, player: PlayerRef, position: usize, mut s
         }
     }
 }
-pub fn P_CalcSwing(g: &mut GameState, player: PlayerRef) {
-    let mut angle: i32;
-    let swing: Fixed = player.get(&g.g_game).bob;
-    angle = (FINEANGLES / 70 * g.p_tick.leveltime) & FINEMASK;
-    g.p_pspr.swingx = swing * g.tables.finesine[angle as usize];
-    angle = (FINEANGLES / 70 * g.p_tick.leveltime + FINEANGLES / 2) & FINEMASK;
-    g.p_pspr.swingy = -(g.p_pspr.swingx * g.tables.finesine[angle as usize]);
-}
 pub fn P_BringUpWeapon(g: &mut GameState, player: PlayerRef) {
     if player.get(&g.g_game).pendingweapon == wp_nochange {
         player.get_mut(&mut g.g_game).pendingweapon = player.get(&g.g_game).readyweapon;
@@ -533,16 +525,12 @@ pub fn P_MovePsprites(g: &mut GameState, player: PlayerRef) {
 }
 
 pub struct PPsprState {
-    pub swingx: Fixed,
-    pub swingy: Fixed,
     pub bulletslope: Fixed,
 }
 impl PPsprState {
     pub const fn new() -> Self {
         Self {
             bulletslope: Fixed(0),
-            swingx: Fixed(0),
-            swingy: Fixed(0),
         }
     }
 }
