@@ -3,6 +3,7 @@ use crate::game::GameState;
 use crate::i_system::{I_ConsoleStdout, I_Error};
 use crate::prelude::*;
 use crate::r_draw::Src;
+use crate::renderer::Scene;
 use crate::types::*;
 use crate::w_wad::{lumpname_matches, name_key, W_CheckNumForName, W_GetNumForName, W_LumpData};
 
@@ -68,16 +69,16 @@ fn R_DrawColumnInCache(col: &[u8], cache: &mut [u8], originy: i32, cacheheight: 
     }
 }
 
-pub fn R_GenerateComposite(g: &mut GameState, texnum: i32) {
+pub fn R_GenerateComposite(s: &mut Scene, texnum: i32) {
     let tn = texnum as usize;
-    let size = g.assets.texturecompositesize[tn] as usize;
+    let size = s.assets.texturecompositesize[tn] as usize;
     // zero-initialised (vanilla: uninitialised zone block; the gaps are never drawn)
     let mut block = vec![0u8; size];
-    let texture = &g.assets.textures[tn];
-    let collump = &g.assets.texturecolumnlump[tn];
-    let colofs = &g.assets.texturecolumnofs[tn];
+    let texture = &s.assets.textures[tn];
+    let collump = &s.assets.texturecolumnlump[tn];
+    let colofs = &s.assets.texturecolumnofs[tn];
     for patch in texture.patches.iter() {
-        let realpatch = &g.w_wad.lumps[patch.patch as usize].data;
+        let realpatch = &s.lumps[patch.patch as usize].data;
         let x1 = patch.originx as i32;
         let mut x2 = x1 + rd_i16(realpatch, 0) as i32;
         let mut x = if x1 < 0 { 0 } else { x1 };
@@ -98,7 +99,7 @@ pub fn R_GenerateComposite(g: &mut GameState, texnum: i32) {
             x += 1;
         }
     }
-    g.assets.texturecomposite[tn] = block;
+    s.assets.texturecomposite[tn] = block;
 }
 
 pub fn R_GenerateLookup(g: &mut GameState, texnum: i32) {
@@ -159,17 +160,16 @@ pub fn R_GenerateLookup(g: &mut GameState, texnum: i32) {
 
 /// Source and offset of column `col` of texture `tex` (the column's first byte, past the
 /// post header for patch based columns). Out-of-range reads of the source read as 0.
-pub fn R_GetColumn(g: &mut GameState, tex: i32, col: i32) -> (Src, usize) {
+pub fn R_GetColumn(s: &mut Scene, tex: i32, col: i32) -> (Src, usize) {
     let t = tex as usize;
-    let col = (col & g.assets.texturewidthmask[t]) as usize;
-    let lump = g.assets.texturecolumnlump[t][col] as i32;
-    let ofs = g.assets.texturecolumnofs[t][col] as usize;
+    let col = (col & s.assets.texturewidthmask[t]) as usize;
+    let lump = s.assets.texturecolumnlump[t][col] as i32;
+    let ofs = s.assets.texturecolumnofs[t][col] as usize;
     if lump > 0 {
-        W_LumpData(g, lump as u32);
         return (Src::Lump(lump as usize), ofs);
     }
-    if g.assets.texturecomposite[t].is_empty() && g.assets.texturecompositesize[t] > 0 {
-        R_GenerateComposite(g, tex);
+    if s.assets.texturecomposite[t].is_empty() && s.assets.texturecompositesize[t] > 0 {
+        R_GenerateComposite(s, tex);
     }
     (Src::Composite(t), ofs)
 }

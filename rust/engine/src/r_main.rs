@@ -9,6 +9,7 @@ use crate::r_draw::{R_InitBuffer, R_InitTranslationTables, CM_NULL};
 use crate::r_plane::{R_ClearPlanes, R_DrawPlanes, R_InitPlanes, CLIP_SCREENH};
 use crate::r_sky::R_InitSkyMap;
 use crate::r_things::{R_ClearSprites, R_DrawMasked};
+use crate::renderer::{scene, Scene};
 use crate::tables::SlopeDiv;
 use crate::types::SegRef;
 use crate::types::SubsectorRef;
@@ -154,18 +155,18 @@ pub fn R_PointToDist(view: &RMainState, x: Fixed, y: Fixed) -> Fixed {
 }
 pub fn R_InitPointToAngle() {}
 pub fn R_ScaleFromGlobalAngle(
-    g: &GameState,
+    s: &Scene,
     visangle: Angle,
     normalangle: Angle,
     distance: Fixed,
 ) -> Fixed {
     let mut scale: Fixed;
 
-    let anglea: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(g.renderer.main.viewangle));
+    let anglea: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(s.view.main.viewangle));
     let angleb: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(normalangle));
     let sinea: Fixed = anglea.sin();
     let sineb: Fixed = angleb.sin();
-    let num: Fixed = (g.renderer.main.projection * sineb) << g.renderer.main.detailshift;
+    let num: Fixed = (s.view.main.projection * sineb) << s.view.main.detailshift;
     let den: i32 = (distance * sinea).0;
     if den > num >> 16 {
         scale = num / Fixed(den);
@@ -346,47 +347,47 @@ pub fn R_PointInSubsector(level: &PSetupState, x: Fixed, y: Fixed) -> SubsectorR
     }
     SubsectorRef((nodenum & !NF_SUBSECTOR) as i64)
 }
-pub fn R_SetupFrame(g: &mut GameState, player_num: usize) {
-    let player = g.g_game.players[player_num];
-    g.renderer.main.viewplayer = player_num;
-    g.renderer.main.viewx = g.p_tick.mobj(player.mo).x;
-    g.renderer.main.viewy = g.p_tick.mobj(player.mo).y;
-    g.renderer.main.viewangle = g
-        .p_tick
+pub fn R_SetupFrame(s: &mut Scene, player_num: usize) {
+    let player = s.game.players[player_num];
+    s.view.main.viewplayer = player_num;
+    s.view.main.viewx = s.thinkers.mobj(player.mo).x;
+    s.view.main.viewy = s.thinkers.mobj(player.mo).y;
+    s.view.main.viewangle = s
+        .thinkers
         .mobj(player.mo)
         .angle
         .wrapping_add(Angle(VIEWANGLEOFFSET as u32));
-    g.renderer.main.extralight = player.extralight;
-    g.renderer.main.viewz = player.viewz;
-    g.renderer.main.viewsin = Fixed(g.renderer.main.viewangle.sin().0);
-    g.renderer.main.viewcos = Fixed(g.renderer.main.viewangle.cos().0);
-    g.renderer.main.sscount = 0;
+    s.view.main.extralight = player.extralight;
+    s.view.main.viewz = player.viewz;
+    s.view.main.viewsin = Fixed(s.view.main.viewangle.sin().0);
+    s.view.main.viewcos = Fixed(s.view.main.viewangle.cos().0);
+    s.view.main.sscount = 0;
     if player.fixedcolormap != 0 {
-        g.renderer.main.fixedcolormap = (player.fixedcolormap * 256) as usize;
+        s.view.main.fixedcolormap = (player.fixedcolormap * 256) as usize;
         for i in 0..MAXLIGHTSCALE {
-            g.renderer.main.scalelightfixed[i as usize] = g.renderer.main.fixedcolormap;
+            s.view.main.scalelightfixed[i as usize] = s.view.main.fixedcolormap;
         }
     } else {
-        g.renderer.main.fixedcolormap = CM_NULL;
+        s.view.main.fixedcolormap = CM_NULL;
     }
-    g.renderer.main.framecount += 1;
-    g.p_setup.validcount += 1;
+    s.view.main.framecount += 1;
+    s.level.validcount += 1;
 }
 pub fn R_RenderPlayerView(g: &mut GameState, player: usize) {
-    R_SetupFrame(g, player);
-    R_ClearClipSegs(g);
-    R_ClearDrawSegs(g);
-    R_ClearPlanes(g);
-    R_ClearSprites(g);
+    R_SetupFrame(&mut scene(g), player);
+    R_ClearClipSegs(&mut scene(g));
+    R_ClearDrawSegs(&mut scene(g));
+    R_ClearPlanes(&mut scene(g));
+    R_ClearSprites(&mut scene(g));
     NetUpdate(g);
     {
         let __a0 = g.p_setup.numnodes - 1;
-        R_RenderBSPNode(g, __a0);
+        R_RenderBSPNode(&mut scene(g), __a0);
     };
     NetUpdate(g);
-    R_DrawPlanes(g);
+    R_DrawPlanes(&mut scene(g));
     NetUpdate(g);
-    R_DrawMasked(g);
+    R_DrawMasked(&mut scene(g));
     NetUpdate(g);
 }
 
