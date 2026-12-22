@@ -4,11 +4,8 @@ use crate::game::GameState;
 use crate::p_setup::PSetupState;
 use crate::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
 use crate::r_data::R_InitData;
-use crate::r_draw::{
-    R_DrawColumn, R_DrawColumnLow, R_DrawFuzzColumn, R_DrawFuzzColumnLow, R_DrawSpan,
-    R_DrawSpanLow, R_DrawTranslatedColumn, R_DrawTranslatedColumnLow, R_InitBuffer,
-    R_InitTranslationTables, CM_NULL,
-};
+use crate::r_draw::ColumnStyle;
+use crate::r_draw::{R_InitBuffer, R_InitTranslationTables, CM_NULL};
 use crate::r_plane::{R_ClearPlanes, R_DrawPlanes, R_InitPlanes, CLIP_SCREENH};
 use crate::r_sky::R_InitSkyMap;
 use crate::r_things::{R_ClearSprites, R_DrawMasked};
@@ -270,19 +267,7 @@ pub fn R_ExecuteSetViewSize(g: &mut GameState) {
     g.renderer.main.centerxfrac = Fixed(g.renderer.main.centerx << FRACBITS);
     g.renderer.main.centeryfrac = Fixed(g.renderer.main.centery << FRACBITS);
     g.renderer.main.projection = g.renderer.main.centerxfrac;
-    if g.renderer.main.detailshift == 0 {
-        g.renderer.main.basecolfunc = Some(R_DrawColumn as fn(&mut GameState));
-        g.renderer.main.colfunc = g.renderer.main.basecolfunc;
-        g.renderer.main.fuzzcolfunc = Some(R_DrawFuzzColumn as fn(&mut GameState));
-        g.renderer.main.transcolfunc = Some(R_DrawTranslatedColumn as fn(&mut GameState));
-        g.renderer.main.spanfunc = Some(R_DrawSpan as fn(&mut GameState));
-    } else {
-        g.renderer.main.basecolfunc = Some(R_DrawColumnLow as fn(&mut GameState));
-        g.renderer.main.colfunc = g.renderer.main.basecolfunc;
-        g.renderer.main.fuzzcolfunc = Some(R_DrawFuzzColumnLow as fn(&mut GameState));
-        g.renderer.main.transcolfunc = Some(R_DrawTranslatedColumnLow as fn(&mut GameState));
-        g.renderer.main.spanfunc = Some(R_DrawSpanLow as fn(&mut GameState));
-    }
+    g.renderer.main.column_style = ColumnStyle::Normal;
     {
         let __a0 = g.renderer.draw.scaledviewwidth;
         let __a1 = g.renderer.draw.viewheight;
@@ -385,7 +370,7 @@ pub fn R_SetupFrame(g: &mut GameState, player_num: usize) {
         g.renderer.main.fixedcolormap = CM_NULL;
     }
     g.renderer.main.framecount += 1;
-    g.renderer.main.validcount += 1;
+    g.p_setup.validcount += 1;
 }
 pub fn R_RenderPlayerView(g: &mut GameState, player: usize) {
     R_SetupFrame(g, player);
@@ -406,6 +391,8 @@ pub fn R_RenderPlayerView(g: &mut GameState, player: usize) {
 }
 
 pub struct RMainState {
+    /// How the next columns are drawn.
+    pub column_style: ColumnStyle,
     pub fixedcolormap: usize,
     pub centerx: i32,
     pub centery: i32,
@@ -429,19 +416,14 @@ pub struct RMainState {
     pub scalelightfixed: [usize; 48],
     pub zlight: [[usize; 128]; 16],
     pub extralight: i32,
-    pub colfunc: Option<fn(&mut GameState)>,
-    pub basecolfunc: Option<fn(&mut GameState)>,
-    pub fuzzcolfunc: Option<fn(&mut GameState)>,
-    pub transcolfunc: Option<fn(&mut GameState)>,
-    pub spanfunc: Option<fn(&mut GameState)>,
     pub setsizeneeded: bool,
     pub setblocks: i32,
     pub setdetail: i32,
-    pub validcount: i32,
 }
 impl RMainState {
     pub const fn new() -> Self {
         Self {
+            column_style: ColumnStyle::Normal,
             fixedcolormap: CM_NULL,
             centerx: 0,
             centery: 0,
@@ -465,15 +447,9 @@ impl RMainState {
             scalelightfixed: [0; 48],
             zlight: [[0; 128]; 16],
             extralight: 0,
-            colfunc: None,
-            basecolfunc: None,
-            fuzzcolfunc: None,
-            transcolfunc: None,
-            spanfunc: None,
             setsizeneeded: false,
             setblocks: 0,
             setdetail: 0,
-            validcount: 1,
         }
     }
 }

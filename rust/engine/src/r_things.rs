@@ -2,6 +2,8 @@
 use crate::game::GameState;
 use crate::i_system::I_Error;
 use crate::prelude::*;
+use crate::r_draw::ColumnStyle;
+use crate::r_draw::R_Column;
 use crate::r_draw::{src_bytes, Src, CM_NULL};
 use crate::r_main::{R_PointOnSegSide, R_PointToAngle};
 use crate::r_plane::{CLIP_BOT, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH, CLIP_TOP};
@@ -238,7 +240,7 @@ pub fn R_DrawMaskedColumn(g: &mut GameState, src: Src, col_ofs: usize) {
             g.renderer.draw.dc_source = src;
             g.renderer.draw.dc_source_ofs = p.wrapping_add(3);
             g.renderer.draw.dc_texturemid = basetexturemid - Fixed(topdelta << FRACBITS);
-            g.renderer.main.colfunc.expect("non-null function pointer")(g);
+            R_Column(g);
         }
         p = p.wrapping_add(length as usize).wrapping_add(4);
     }
@@ -249,9 +251,9 @@ pub fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t) {
     W_LumpData(g, lump as u32);
     g.renderer.draw.dc_colormap = vis.colormap;
     if g.renderer.draw.dc_colormap == CM_NULL {
-        g.renderer.main.colfunc = g.renderer.main.fuzzcolfunc;
+        g.renderer.main.column_style = ColumnStyle::Fuzz;
     } else if vis.mobjflags & MF_TRANSLATION != 0 {
-        g.renderer.main.colfunc = g.renderer.main.transcolfunc;
+        g.renderer.main.column_style = ColumnStyle::Translated;
         g.renderer.draw.dc_translation =
             (((vis.mobjflags & MF_TRANSLATION) >> (MF_TRANSSHIFT - 8)) as isize - 256) as usize;
     }
@@ -281,7 +283,7 @@ pub fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t) {
         g.renderer.draw.dc_x += 1;
         frac += vis.xiscale;
     }
-    g.renderer.main.colfunc = g.renderer.main.basecolfunc;
+    g.renderer.main.column_style = ColumnStyle::Normal;
 }
 pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
     let thing = *g.p_tick.mobj(thing_ref);
@@ -400,10 +402,10 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
 pub fn R_AddSprites(g: &mut GameState, sec: SectorRef) {
     let mut thing: MobjRef;
 
-    if sec.get(&g.p_setup).validcount == g.renderer.main.validcount {
+    if sec.get(&g.p_setup).validcount == g.p_setup.validcount {
         return;
     }
-    sec.get_mut(&mut g.p_setup).validcount = g.renderer.main.validcount;
+    sec.get_mut(&mut g.p_setup).validcount = g.p_setup.validcount;
     let lightnum: i32 =
         (sec.get(&g.p_setup).lightlevel as i32 >> LIGHTSEGSHIFT) + g.renderer.main.extralight;
     if lightnum < 0 {

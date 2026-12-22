@@ -2,6 +2,8 @@
 use crate::game::GameState;
 use crate::i_system::I_Error;
 use crate::r_data::R_GetColumn;
+use crate::r_draw::R_Column;
+use crate::r_draw::R_Span;
 use crate::r_draw::CM_NULL;
 use crate::types::*;
 use crate::w_wad::{W_LumpData, W_ReleaseLumpNum};
@@ -47,7 +49,7 @@ pub fn R_MapPlane(g: &mut GameState, y: i32, x1: i32, x2: i32) {
     g.renderer.draw.ds_y = y;
     g.renderer.draw.ds_x1 = x1;
     g.renderer.draw.ds_x2 = x2;
-    g.renderer.main.spanfunc.expect("non-null function pointer")(g);
+    R_Span(g);
 }
 pub fn R_ClearPlanes(g: &mut GameState) {
     for i in 0..g.renderer.draw.viewwidth {
@@ -217,7 +219,7 @@ pub fn R_DrawPlanes(g: &mut GameState) {
                     g.renderer.draw.dc_x = x;
                     (g.renderer.draw.dc_source, g.renderer.draw.dc_source_ofs) =
                         R_GetColumn(g, g.renderer.sky.skytexture, angle);
-                    g.renderer.main.colfunc.expect("non-null function pointer")(g);
+                    R_Column(g);
                 }
             }
         } else {

@@ -50,7 +50,7 @@ impl Clip {
         let subsector: SubsectorRef = R_PointInSubsector(&g.p_setup, x, y);
         let sector = subsector.get(&g.p_setup).sector.get(&g.p_setup);
         let (floorz, ceilingz) = (sector.floorheight, sector.ceilingheight);
-        g.renderer.main.validcount += 1;
+        g.p_setup.validcount += 1;
         Clip {
             thing,
             flags,

@@ -173,7 +173,7 @@ pub fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> bool {
         return false;
     }
 
-    g.renderer.main.validcount += 1;
+    g.p_setup.validcount += 1;
     let zstart = looker.z + looker.height - Fixed(looker.height >> 2);
     let mut trace = SightTrace {
         zstart,
@@ -187,7 +187,7 @@ pub fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> bool {
         },
         t2x: target.x,
         t2y: target.y,
-        validcount: g.renderer.main.validcount,
+        validcount: g.p_setup.validcount,
     };
     let root = g.p_setup.numnodes - 1;
     trace.cross_bsp_node(&mut g.p_setup, root)
