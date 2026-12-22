@@ -154,9 +154,8 @@ pub fn R_PointToDist(g: &mut GameState, x: fixed_t, y: fixed_t) -> fixed_t {
     } else {
         0 as fixed_t
     };
-    let angle: i32 = (g.tables.tantoangle[(frac >> DBITS) as usize].wrapping_add(ANG90)
-        >> ANGLETOFINESHIFT) as i32;
-    let dist: fixed_t = FixedDiv(dx, g.tables.finesine[angle as usize]);
+    let angle: Angle = g.tables.tantoangle[(frac >> DBITS) as usize].wrapping_add(ANG90);
+    let dist: fixed_t = FixedDiv(dx, angle.sin(&g.tables));
     dist
 }
 pub fn R_InitPointToAngle() {}
@@ -165,8 +164,8 @@ pub fn R_ScaleFromGlobalAngle(g: &mut GameState, visangle: Angle) -> fixed_t {
 
     let anglea: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(g.r_main.viewangle));
     let angleb: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(g.r_segs.rw_normalangle));
-    let sinea: i32 = g.tables.finesine[anglea.fine()];
-    let sineb: i32 = g.tables.finesine[angleb.fine()];
+    let sinea: i32 = anglea.sin(&g.tables);
+    let sineb: i32 = angleb.sin(&g.tables);
     let num: fixed_t = FixedMul(g.r_main.projection, sineb) << g.r_main.detailshift;
     let den: i32 = FixedMul(g.r_segs.rw_distance, sinea);
     if den > num >> 16 {
@@ -392,8 +391,8 @@ pub fn R_SetupFrame(g: &mut GameState, player_num: usize) {
         .wrapping_add(Angle(g.r_main.viewangleoffset as u32));
     g.r_main.extralight = player.extralight;
     g.r_main.viewz = player.viewz;
-    g.r_main.viewsin = g.tables.finesine[g.r_main.viewangle.fine()];
-    g.r_main.viewcos = g.tables.finesine[2048 + g.r_main.viewangle.fine()];
+    g.r_main.viewsin = g.r_main.viewangle.sin(&g.tables);
+    g.r_main.viewcos = g.r_main.viewangle.cos(&g.tables);
     g.r_main.sscount = 0;
     if player.fixedcolormap != 0 {
         g.r_main.fixedcolormap = (player.fixedcolormap * 256) as usize;

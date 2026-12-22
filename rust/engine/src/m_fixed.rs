@@ -3,8 +3,8 @@
 use crate::fixed::Fixed;
 use crate::types::*;
 pub fn FixedMul(a: fixed_t, b: fixed_t) -> fixed_t {
-    Fixed(a).mul(Fixed(b)).0
+    (Fixed(a) * Fixed(b)).0
 }
 pub fn FixedDiv(a: fixed_t, b: fixed_t) -> fixed_t {
-    Fixed(a).div(Fixed(b)).0
+    (Fixed(a) / Fixed(b)).0
 }

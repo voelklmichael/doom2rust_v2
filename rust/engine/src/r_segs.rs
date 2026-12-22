@@ -281,7 +281,7 @@ pub fn R_StoreWallRange(g: &mut GameState, start: i32, stop: i32) {
         let __a1 = g.r_bsp.curline.get(&g.p_setup).v1.get(&g.p_setup).y;
         R_PointToDist(g, __a0, __a1)
     };
-    sineval = g.tables.finesine[distangle.fine()];
+    sineval = distangle.sin(&g.tables);
     g.r_segs.rw_distance = FixedMul(hyp, sineval);
     g.r_segs.rw_x = start;
     g.r_bsp.drawsegs[g.r_bsp.ds_p].x1 = g.r_segs.rw_x;
@@ -440,7 +440,7 @@ pub fn R_StoreWallRange(g: &mut GameState, start: i32, stop: i32) {
         if offsetangle > ANG90 {
             offsetangle = ANG90;
         }
-        sineval = g.tables.finesine[offsetangle.fine()];
+        sineval = offsetangle.sin(&g.tables);
         g.r_segs.rw_offset = FixedMul(hyp, sineval);
         if g.r_segs
             .rw_normalangle

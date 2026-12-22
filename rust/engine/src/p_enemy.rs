@@ -698,7 +698,6 @@ pub fn A_SkelMissile(g: &mut GameState, actor: MobjRef) {
 }
 pub fn A_Tracer(g: &mut GameState, actor: MobjRef) {
     let exact: Angle;
-    let fine: usize;
     let mut dist: fixed_t;
 
     if g.d_loop.gametic & 3 != 0 {
@@ -754,14 +753,14 @@ pub fn A_Tracer(g: &mut GameState, actor: MobjRef) {
             }
         }
     }
-    fine = g.p_tick.mobj(actor).angle.fine();
+    let fine: Angle = g.p_tick.mobj(actor).angle;
     g.p_tick.mobj_mut(actor).momx = FixedMul(
         g.p_tick.mobj(actor).info.get(&g.info).speed,
-        g.tables.finesine[2048 + fine],
+        fine.cos(&g.tables),
     );
     g.p_tick.mobj_mut(actor).momy = FixedMul(
         g.p_tick.mobj(actor).info.get(&g.info).speed,
-        g.tables.finesine[fine],
+        fine.sin(&g.tables),
     );
     dist = P_AproxDistance(
         g.p_tick.mobj(dest).x - g.p_tick.mobj(actor).x,
@@ -901,15 +900,12 @@ pub fn A_Fire(g: &mut GameState, actor: MobjRef) {
     if !P_CheckSight(g, target, dest) {
         return;
     }
-    let an: usize = g.p_tick.mobj(dest).angle.fine();
+    let an: Angle = g.p_tick.mobj(dest).angle;
     P_UnsetThingPosition(g, actor);
-    g.p_tick.mobj_mut(actor).x = g.p_tick.mobj(dest).x
-        + FixedMul(
-            24 as fixed_t * FRACUNIT,
-            g.tables.finesine[2048 + (an) as usize],
-        );
+    g.p_tick.mobj_mut(actor).x =
+        g.p_tick.mobj(dest).x + FixedMul(24 as fixed_t * FRACUNIT, an.cos(&g.tables));
     g.p_tick.mobj_mut(actor).y =
-        g.p_tick.mobj(dest).y + FixedMul(24 as fixed_t * FRACUNIT, g.tables.finesine[an as usize]);
+        g.p_tick.mobj(dest).y + FixedMul(24 as fixed_t * FRACUNIT, an.sin(&g.tables));
     g.p_tick.mobj_mut(actor).z = g.p_tick.mobj(dest).z;
     P_SetThingPosition(g, actor);
 }
@@ -946,18 +942,15 @@ pub fn A_VileAttack(g: &mut GameState, actor: MobjRef) {
             .info
             .get(&g.info)
             .mass;
-    let an: i32 = (g.p_tick.mobj(actor).angle.fine()) as i32;
+    let an: Angle = g.p_tick.mobj(actor).angle;
     let fire: MobjRef = g.p_tick.mobj(actor).tracer;
     if fire.is_none() {
         return;
     }
     g.p_tick.mobj_mut(fire).x = g.p_tick.mobj(g.p_tick.mobj(actor).target).x
-        - FixedMul(
-            24 as fixed_t * FRACUNIT,
-            g.tables.finesine[2048 + (an) as usize],
-        );
+        - FixedMul(24 as fixed_t * FRACUNIT, an.cos(&g.tables));
     g.p_tick.mobj_mut(fire).y = g.p_tick.mobj(g.p_tick.mobj(actor).target).y
-        - FixedMul(24 as fixed_t * FRACUNIT, g.tables.finesine[an as usize]);
+        - FixedMul(24 as fixed_t * FRACUNIT, an.sin(&g.tables));
     P_RadiusAttack(g, fire, actor, 70);
 }
 pub fn A_FatRaise(g: &mut GameState, actor: MobjRef) {
@@ -971,15 +964,11 @@ pub fn A_FatAttack1(g: &mut GameState, actor: MobjRef) {
     P_SpawnMissile(g, actor, target, MT_FATSHOT);
     let mo: MobjRef = P_SpawnMissile(g, actor, target, MT_FATSHOT);
     g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo).angle.wrapping_add(FATSPREAD);
-    let an: i32 = (g.p_tick.mobj(mo).angle.fine()) as i32;
-    g.p_tick.mobj_mut(mo).momx = FixedMul(
-        g.p_tick.mobj(mo).info.get(&g.info).speed,
-        g.tables.finesine[2048 + (an) as usize],
-    );
-    g.p_tick.mobj_mut(mo).momy = FixedMul(
-        g.p_tick.mobj(mo).info.get(&g.info).speed,
-        g.tables.finesine[an as usize],
-    );
+    let an: Angle = g.p_tick.mobj(mo).angle;
+    g.p_tick.mobj_mut(mo).momx =
+        FixedMul(g.p_tick.mobj(mo).info.get(&g.info).speed, an.cos(&g.tables));
+    g.p_tick.mobj_mut(mo).momy =
+        FixedMul(g.p_tick.mobj(mo).info.get(&g.info).speed, an.sin(&g.tables));
 }
 pub fn A_FatAttack2(g: &mut GameState, actor: MobjRef) {
     A_FaceTarget(g, actor);
@@ -988,44 +977,32 @@ pub fn A_FatAttack2(g: &mut GameState, actor: MobjRef) {
     P_SpawnMissile(g, actor, target, MT_FATSHOT);
     let mo: MobjRef = P_SpawnMissile(g, actor, target, MT_FATSHOT);
     g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo).angle.wrapping_sub(FATSPREAD * 2);
-    let an: i32 = (g.p_tick.mobj(mo).angle.fine()) as i32;
-    g.p_tick.mobj_mut(mo).momx = FixedMul(
-        g.p_tick.mobj(mo).info.get(&g.info).speed,
-        g.tables.finesine[2048 + (an) as usize],
-    );
-    g.p_tick.mobj_mut(mo).momy = FixedMul(
-        g.p_tick.mobj(mo).info.get(&g.info).speed,
-        g.tables.finesine[an as usize],
-    );
+    let an: Angle = g.p_tick.mobj(mo).angle;
+    g.p_tick.mobj_mut(mo).momx =
+        FixedMul(g.p_tick.mobj(mo).info.get(&g.info).speed, an.cos(&g.tables));
+    g.p_tick.mobj_mut(mo).momy =
+        FixedMul(g.p_tick.mobj(mo).info.get(&g.info).speed, an.sin(&g.tables));
 }
 pub fn A_FatAttack3(g: &mut GameState, actor: MobjRef) {
     let mut mo: MobjRef;
 
-    let mut an: i32;
+    let mut an: Angle;
     A_FaceTarget(g, actor);
     let target: MobjRef = P_SubstNullMobj(g, g.p_tick.mobj(actor).target);
     mo = P_SpawnMissile(g, actor, target, MT_FATSHOT);
     g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo).angle.wrapping_sub(FATSPREAD / 2);
-    an = (g.p_tick.mobj(mo).angle.fine()) as i32;
-    g.p_tick.mobj_mut(mo).momx = FixedMul(
-        g.p_tick.mobj(mo).info.get(&g.info).speed,
-        g.tables.finesine[2048 + (an) as usize],
-    );
-    g.p_tick.mobj_mut(mo).momy = FixedMul(
-        g.p_tick.mobj(mo).info.get(&g.info).speed,
-        g.tables.finesine[an as usize],
-    );
+    an = g.p_tick.mobj(mo).angle;
+    g.p_tick.mobj_mut(mo).momx =
+        FixedMul(g.p_tick.mobj(mo).info.get(&g.info).speed, an.cos(&g.tables));
+    g.p_tick.mobj_mut(mo).momy =
+        FixedMul(g.p_tick.mobj(mo).info.get(&g.info).speed, an.sin(&g.tables));
     mo = P_SpawnMissile(g, actor, target, MT_FATSHOT);
     g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo).angle.wrapping_add(FATSPREAD / 2);
-    an = (g.p_tick.mobj(mo).angle.fine()) as i32;
-    g.p_tick.mobj_mut(mo).momx = FixedMul(
-        g.p_tick.mobj(mo).info.get(&g.info).speed,
-        g.tables.finesine[2048 + (an) as usize],
-    );
-    g.p_tick.mobj_mut(mo).momy = FixedMul(
-        g.p_tick.mobj(mo).info.get(&g.info).speed,
-        g.tables.finesine[an as usize],
-    );
+    an = g.p_tick.mobj(mo).angle;
+    g.p_tick.mobj_mut(mo).momx =
+        FixedMul(g.p_tick.mobj(mo).info.get(&g.info).speed, an.cos(&g.tables));
+    g.p_tick.mobj_mut(mo).momy =
+        FixedMul(g.p_tick.mobj(mo).info.get(&g.info).speed, an.sin(&g.tables));
 }
 pub fn A_SkullAttack(g: &mut GameState, actor: MobjRef) {
     let mut dist: i32;
@@ -1040,9 +1017,9 @@ pub fn A_SkullAttack(g: &mut GameState, actor: MobjRef) {
         g.p_tick.mobj(actor).info.get(&g.info).attacksound,
     );
     A_FaceTarget(g, actor);
-    let an: usize = g.p_tick.mobj(actor).angle.fine();
-    g.p_tick.mobj_mut(actor).momx = FixedMul(SKULLSPEED, g.tables.finesine[2048 + (an) as usize]);
-    g.p_tick.mobj_mut(actor).momy = FixedMul(SKULLSPEED, g.tables.finesine[an as usize]);
+    let an: Angle = g.p_tick.mobj(actor).angle;
+    g.p_tick.mobj_mut(actor).momx = FixedMul(SKULLSPEED, an.cos(&g.tables));
+    g.p_tick.mobj_mut(actor).momy = FixedMul(SKULLSPEED, an.sin(&g.tables));
     dist = P_AproxDistance(
         g.p_tick.mobj(dest).x - g.p_tick.mobj(actor).x,
         g.p_tick.mobj(dest).y - g.p_tick.mobj(actor).y,
@@ -1072,14 +1049,13 @@ pub fn A_PainShootSkull(g: &mut GameState, actor: MobjRef, angle: Angle) {
     if count > 20 {
         return;
     }
-    let an: usize = angle.fine();
+    let an: Angle = angle;
     let prestep: i32 = 4 * FRACUNIT
         + 3 * (g.p_tick.mobj(actor).info.get(&g.info).radius
             + g.info.mobjinfo[MT_SKULL as i32 as usize].radius)
             / 2;
-    let x: fixed_t =
-        g.p_tick.mobj(actor).x + FixedMul(prestep, g.tables.finesine[2048 + (an) as usize]);
-    let y: fixed_t = g.p_tick.mobj(actor).y + FixedMul(prestep, g.tables.finesine[an as usize]);
+    let x: fixed_t = g.p_tick.mobj(actor).x + FixedMul(prestep, an.cos(&g.tables));
+    let y: fixed_t = g.p_tick.mobj(actor).y + FixedMul(prestep, an.sin(&g.tables));
     let z: fixed_t = g.p_tick.mobj(actor).z + 8 * FRACUNIT;
     let newmobj: MobjRef = P_SpawnMobj(g, x, y, z, MT_SKULL);
     if !P_TryMove(
