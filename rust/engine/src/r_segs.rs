@@ -2,6 +2,7 @@
 use crate::game::GameState;
 use crate::i_system::I_Error;
 use crate::r_data::R_GetColumn;
+use crate::r_draw::R_Column;
 use crate::r_draw::CM_NULL;
 use crate::r_main::{R_PointToDist, R_ScaleFromGlobalAngle};
 use crate::r_plane::{R_CheckPlane, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH};
@@ -120,7 +121,7 @@ fn draw_column(g: &mut GameState, texture: i32, column: i32, yl: i32, yh: i32, t
     g.renderer.draw.dc_yh = yh;
     g.renderer.draw.dc_texturemid = texturemid;
     (g.renderer.draw.dc_source, g.renderer.draw.dc_source_ofs) = R_GetColumn(g, texture, column);
-    g.renderer.main.colfunc.expect("non-null function pointer")(g);
+    R_Column(g);
 }
 
 fn set_plane_column(g: &mut GameState, plane: usize, x: i32, top: i32, bottom: i32) {

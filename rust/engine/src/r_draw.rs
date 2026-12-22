@@ -103,22 +103,6 @@ fn draw_column(g: &mut GameState, xs: [i32; 2], n: usize, translated: bool) {
         }
     }
 }
-pub fn R_DrawColumn(g: &mut GameState) {
-    let x = g.renderer.draw.dc_x;
-    draw_column(g, [x, 0], 1, false);
-}
-pub fn R_DrawColumnLow(g: &mut GameState) {
-    let x = g.renderer.draw.dc_x << 1;
-    draw_column(g, [x, x + 1], 2, false);
-}
-pub fn R_DrawTranslatedColumn(g: &mut GameState) {
-    let x = g.renderer.draw.dc_x;
-    draw_column(g, [x, 0], 1, true);
-}
-pub fn R_DrawTranslatedColumnLow(g: &mut GameState) {
-    let x = g.renderer.draw.dc_x << 1;
-    draw_column(g, [x, x + 1], 2, true);
-}
 fn draw_fuzz_column(g: &mut GameState, xs: [i32; 2], n: usize) {
     if g.renderer.draw.dc_yl == 0 {
         g.renderer.draw.dc_yl = 1;
@@ -166,13 +150,25 @@ fn draw_fuzz_column(g: &mut GameState, xs: [i32; 2], n: usize) {
         }
     }
 }
-pub fn R_DrawFuzzColumn(g: &mut GameState) {
-    let x = g.renderer.draw.dc_x;
-    draw_fuzz_column(g, [x, 0], 1);
+/// How wall and sprite columns are drawn.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ColumnStyle {
+    Normal,
+    /// The shimmering partial invisibility.
+    Fuzz,
+    /// Player colours remapped through a translation table.
+    Translated,
 }
-pub fn R_DrawFuzzColumnLow(g: &mut GameState) {
-    let x = g.renderer.draw.dc_x << 1;
-    draw_fuzz_column(g, [x, x + 1], 2);
+/// Draws the column set up in `dc_*`, two pixels wide in low detail.
+pub fn R_Column(g: &mut GameState) {
+    let low = g.renderer.main.detailshift != 0;
+    let x = g.renderer.draw.dc_x << low as i32;
+    let (xs, n) = ([x, x + 1], if low { 2 } else { 1 });
+    match g.renderer.main.column_style {
+        ColumnStyle::Normal => draw_column(g, xs, n, false),
+        ColumnStyle::Translated => draw_column(g, xs, n, true),
+        ColumnStyle::Fuzz => draw_fuzz_column(g, xs, n),
+    }
 }
 pub fn R_InitTranslationTables(g: &mut GameState) {
     let mut t = vec![0u8; 256 * 3];
@@ -242,11 +238,9 @@ fn draw_span(g: &mut GameState, low: bool) {
         }
     }
 }
-pub fn R_DrawSpan(g: &mut GameState) {
-    draw_span(g, false);
-}
-pub fn R_DrawSpanLow(g: &mut GameState) {
-    draw_span(g, true);
+/// Draws the floor or ceiling span set up in `ds_*`, two pixels wide in low detail.
+pub fn R_Span(g: &mut GameState) {
+    draw_span(g, g.renderer.main.detailshift != 0);
 }
 pub fn R_InitBuffer(g: &mut GameState, width: i32, height: i32) {
     g.renderer.draw.viewwindowx = (SCREENWIDTH - width) >> 1;

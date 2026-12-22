@@ -447,6 +447,8 @@ pub fn P_Init(g: &mut GameState) {
 }
 
 pub struct PSetupState {
+    /// Marks lines and sectors already visited by the current traversal.
+    pub validcount: i32,
     pub numvertexes: i32,
     pub vertexes: Vec<vertex_t>,
     pub numsegs: i32,
@@ -478,6 +480,7 @@ pub struct PSetupState {
 impl PSetupState {
     pub const fn new() -> Self {
         Self {
+            validcount: 1,
             bmapwidth: 0,
             bmapheight: 0,
             bmaporgx: Fixed(0),
