@@ -1,5 +1,6 @@
-//! Shared type definitions and Doom domain aliases (fixed_t, Angle, byte, ...).
+//! Shared type definitions and Doom domain aliases (Fixed, Angle, byte, ...).
 pub use crate::fixed::Angle;
+pub use crate::fixed::{Fixed, FRACBITS, FRACUNIT};
 use crate::game::GameState;
 use crate::prelude::*;
 pub type byte = u8;
@@ -106,7 +107,6 @@ pub struct cheatseq_t {
     pub param_chars_read: i32,
     pub parameter_buf: [u8; 5],
 }
-pub type fixed_t = i32;
 
 #[derive(Copy, Clone, Default)]
 pub struct thinker_s {
@@ -1303,8 +1303,8 @@ pub struct mobjinfo_t {
     pub xdeathstate: i32,
     pub deathsound: i32,
     pub speed: i32,
-    pub radius: i32,
-    pub height: i32,
+    pub radius: Fixed,
+    pub height: Fixed,
     pub mass: i32,
     pub damage: i32,
     pub activesound: i32,
@@ -1314,9 +1314,9 @@ pub struct mobjinfo_t {
 #[derive(Copy, Clone, Default)]
 pub struct mobj_s {
     pub thinker: thinker_t,
-    pub x: fixed_t,
-    pub y: fixed_t,
-    pub z: fixed_t,
+    pub x: Fixed,
+    pub y: Fixed,
+    pub z: Fixed,
     pub snext: MobjRef,
     pub sprev: MobjRef,
     pub angle: Angle,
@@ -1325,13 +1325,13 @@ pub struct mobj_s {
     pub bnext: MobjRef,
     pub bprev: MobjRef,
     pub subsector: SubsectorRef,
-    pub floorz: fixed_t,
-    pub ceilingz: fixed_t,
-    pub radius: fixed_t,
-    pub height: fixed_t,
-    pub momx: fixed_t,
-    pub momy: fixed_t,
-    pub momz: fixed_t,
+    pub floorz: Fixed,
+    pub ceilingz: Fixed,
+    pub radius: Fixed,
+    pub height: Fixed,
+    pub momx: Fixed,
+    pub momy: Fixed,
+    pub momz: Fixed,
     pub validcount: i32,
     pub type_0: mobjtype_t,
     pub info: InfoRef,
@@ -1354,10 +1354,10 @@ pub struct player_s {
     pub mo: MobjRef,
     pub playerstate: playerstate_t,
     pub cmd: ticcmd_t,
-    pub viewz: fixed_t,
-    pub viewheight: fixed_t,
-    pub deltaviewheight: fixed_t,
-    pub bob: fixed_t,
+    pub viewz: Fixed,
+    pub viewheight: Fixed,
+    pub deltaviewheight: Fixed,
+    pub bob: Fixed,
     pub health: i32,
     pub armorpoints: i32,
     pub armortype: i32,
@@ -1404,10 +1404,10 @@ impl player_s {
                 lookfly: 0,
                 arti: 0,
             },
-            viewz: 0,
-            viewheight: 0,
-            deltaviewheight: 0,
-            bob: 0,
+            viewz: Fixed(0),
+            viewheight: Fixed(0),
+            deltaviewheight: Fixed(0),
+            bob: Fixed(0),
             health: 0,
             armorpoints: 0,
             armortype: 0,
@@ -1437,8 +1437,8 @@ impl player_s {
             psprites: [pspdef_t {
                 state: StateRef::NONE,
                 tics: 0,
-                sx: 0,
-                sy: 0,
+                sx: Fixed(0),
+                sy: Fixed(0),
             }; 2],
             didsecret: false,
         }
@@ -1448,8 +1448,8 @@ impl player_s {
 pub struct pspdef_t {
     pub state: StateRef,
     pub tics: i32,
-    pub sx: fixed_t,
-    pub sy: fixed_t,
+    pub sx: Fixed,
+    pub sy: Fixed,
 }
 pub type mobj_t = mobj_s;
 #[derive(Copy, Clone)]
@@ -1506,8 +1506,8 @@ pub struct subsector_s {
 }
 #[derive(Copy, Clone, Default)]
 pub struct sector_t {
-    pub floorheight: fixed_t,
-    pub ceilingheight: fixed_t,
+    pub floorheight: Fixed,
+    pub ceilingheight: Fixed,
     pub floorpic: i16,
     pub ceilingpic: i16,
     pub lightlevel: i16,
@@ -1526,13 +1526,13 @@ pub struct sector_t {
 pub struct line_s {
     pub v1: VertexRef,
     pub v2: VertexRef,
-    pub dx: fixed_t,
-    pub dy: fixed_t,
+    pub dx: Fixed,
+    pub dy: Fixed,
     pub flags: i16,
     pub special: i16,
     pub tag: i16,
     pub sidenum: [i16; 2],
-    pub bbox: [fixed_t; 4],
+    pub bbox: [Fixed; 4],
     pub slopetype: slopetype_t,
     pub frontsector: crate::p_setup::SectorRef,
     pub backsector: crate::p_setup::SectorRef,
@@ -1561,15 +1561,15 @@ impl slopetype_t {
 pub use slopetype_t::*;
 #[derive(Copy, Clone)]
 pub struct vertex_t {
-    pub x: fixed_t,
-    pub y: fixed_t,
+    pub x: Fixed,
+    pub y: Fixed,
 }
 #[derive(Copy, Clone, Default)]
 pub struct degenmobj_t {
     pub thinker: thinker_t,
-    pub x: fixed_t,
-    pub y: fixed_t,
-    pub z: fixed_t,
+    pub x: Fixed,
+    pub y: Fixed,
+    pub z: Fixed,
 }
 #[derive(Copy, Clone)]
 pub struct patch_t {
@@ -1583,8 +1583,8 @@ pub type line_t = line_s;
 pub type player_t = player_s;
 #[derive(Copy, Clone)]
 pub struct mpoint_t {
-    pub x: fixed_t,
-    pub y: fixed_t,
+    pub x: Fixed,
+    pub y: Fixed,
 }
 #[derive(Copy, Clone)]
 pub struct mline_t {
@@ -1603,8 +1603,6 @@ pub struct fpoint_t {
 }
 pub const INT_MAX: i32 = __INT_MAX__;
 pub const MAXPLAYERS: i32 = 4;
-pub const FRACBITS: i32 = 16;
-pub const FRACUNIT: i32 = 1 << FRACBITS;
 pub const ANGLETOFINESHIFT: i32 = 19;
 pub const ML_SECRET: i32 = 32;
 pub const ML_DONTDRAW: i32 = 128;
@@ -1635,12 +1633,12 @@ pub const SECRETWALLCOLORS: i32 = WALLCOLORS;
 pub const GRIDCOLORS: i32 = GRAYS + GRAYSRANGE / 2;
 pub const XHAIRCOLORS: i32 = GRAYS;
 pub const AM_NUMMARKPOINTS: i32 = 10;
-pub const INITSCALEMTOF: f64 = 0.2f64 * FRACUNIT as f64;
-pub const M_ZOOMIN: i32 = (1.02f64 * FRACUNIT as f64) as i32;
-pub const M_ZOOMOUT: i32 = (FRACUNIT as f64 / 1.02f64) as i32;
+pub const INITSCALEMTOF: f64 = 0.2f64 * FRACUNIT.0 as f64;
+pub const M_ZOOMIN: i32 = (1.02f64 * FRACUNIT.0 as f64) as i32;
+pub const M_ZOOMOUT: i32 = (FRACUNIT.0 as f64 / 1.02f64) as i32;
 pub const LINE_NEVERSEE: i32 = ML_DONTDRAW;
-pub const R_0: i32 = 8 * 16 * FRACUNIT / 7;
-pub const R_1: i32 = 8 * 16 * FRACUNIT / 7;
+pub const R_0: i32 = 8 * 16 * (1 << FRACBITS) / 7;
+pub const R_1: i32 = 8 * 16 * (1 << FRACBITS) / 7;
 pub const R_2: i32 = 1 << FRACBITS;
 pub const R: i32 = 1 << FRACBITS;
 pub const __INT_MAX__: i32 = 2147483647;
@@ -2610,9 +2608,9 @@ pub use ceiling_e::*;
 pub struct ceiling_t {
     pub type_0: ceiling_e,
     pub sector: SectorRef,
-    pub bottomheight: fixed_t,
-    pub topheight: fixed_t,
-    pub speed: fixed_t,
+    pub bottomheight: Fixed,
+    pub topheight: Fixed,
+    pub speed: Fixed,
     pub crush: bool,
     pub direction: i32,
     pub tag: i32,
@@ -2635,12 +2633,12 @@ impl result_e {
     }
 }
 pub use result_e::*;
-pub const CEILSPEED: i32 = FRACUNIT;
+pub const CEILSPEED: i32 = FRACUNIT.0;
 pub const MAXCEILINGS: i32 = 30;
 #[derive(Copy, Clone, Default)]
 pub struct side_t {
-    pub textureoffset: fixed_t,
-    pub rowoffset: fixed_t,
+    pub textureoffset: Fixed,
+    pub rowoffset: Fixed,
     pub toptexture: i16,
     pub bottomtexture: i16,
     pub midtexture: i16,
@@ -2691,9 +2689,9 @@ pub use plattype_e::*;
 #[derive(Copy, Clone, Default)]
 pub struct plat_t {
     pub sector: SectorRef,
-    pub speed: fixed_t,
-    pub low: fixed_t,
-    pub high: fixed_t,
+    pub speed: Fixed,
+    pub low: Fixed,
+    pub high: Fixed,
     pub wait: i32,
     pub count: i32,
     pub status: plat_e,
@@ -2734,8 +2732,8 @@ pub use vldoor_e::*;
 pub struct vldoor_t {
     pub type_0: vldoor_e,
     pub sector: SectorRef,
-    pub topheight: fixed_t,
-    pub speed: fixed_t,
+    pub topheight: Fixed,
+    pub speed: Fixed,
     pub direction: i32,
     pub topwait: i32,
     pub topcountdown: i32,
@@ -2811,12 +2809,12 @@ pub use dirtype_t::*;
 pub const ANG180: Angle = Angle(0x80000000);
 pub const ML_TWOSIDED: i32 = 4;
 pub const ML_SOUNDBLOCK: i32 = 64;
-pub const FLOATSPEED: i32 = FRACUNIT * 4;
+pub const FLOATSPEED: Fixed = Fixed::from_int(4);
 pub const MAPBLOCKSHIFT: i32 = FRACBITS + 7;
-pub const MELEERANGE: i32 = 64 * FRACUNIT;
-pub const MISSILERANGE: i32 = 32 * 64 * FRACUNIT;
+pub const MELEERANGE: Fixed = Fixed::from_int(64);
+pub const MISSILERANGE: Fixed = Fixed::from_int(32 * 64);
 pub const FATSPREAD: Angle = Angle(ANG90.0 / 8);
-pub const SKULLSPEED: i32 = 20 * FRACUNIT;
+pub const SKULLSPEED: Fixed = Fixed::from_int(20);
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum stair_e {
     build8 = 0,
@@ -2840,10 +2838,10 @@ pub struct floormove_t {
     pub direction: i32,
     pub newspecial: i32,
     pub texture: i16,
-    pub floordestheight: fixed_t,
-    pub speed: fixed_t,
+    pub floordestheight: Fixed,
+    pub speed: Fixed,
 }
-pub const FLOORSPEED: i32 = FRACUNIT;
+pub const FLOORSPEED: i32 = FRACUNIT.0;
 pub type C2RustUnnamed_IRONTICS = u32;
 pub const IRONTICS: C2RustUnnamed_IRONTICS = 2100;
 pub const INFRATICS: C2RustUnnamed_IRONTICS = 4200;
@@ -2908,14 +2906,14 @@ pub const STROBEBRIGHT: i32 = 5;
 pub const SLOWDARK: i32 = 35;
 #[derive(Copy, Clone)]
 pub struct divline_t {
-    pub x: fixed_t,
-    pub y: fixed_t,
-    pub dx: fixed_t,
-    pub dy: fixed_t,
+    pub x: Fixed,
+    pub y: Fixed,
+    pub dx: Fixed,
+    pub dy: Fixed,
 }
 #[derive(Copy, Clone)]
 pub struct intercept_t {
-    pub frac: fixed_t,
+    pub frac: Fixed,
     pub isaline: bool,
     pub d: C2RustUnnamed_98e6d6ff,
 }
@@ -2928,26 +2926,26 @@ pub const DEH_DEFAULT_SPECIES_INFIGHTING: i32 = 0;
 pub const deh_species_infighting: i32 = DEH_DEFAULT_SPECIES_INFIGHTING;
 pub const ML_BLOCKING: i32 = 1;
 pub const ML_BLOCKMONSTERS: i32 = 2;
-pub const USERANGE: i32 = 64 * FRACUNIT;
+pub const USERANGE: Fixed = Fixed::from_int(64);
 pub const PT_ADDLINES: i32 = 1;
 pub const PT_ADDTHINGS: i32 = 2;
 pub const MAXSPECIALCROSS_ORIGINAL: i32 = 8;
 pub const DEFAULT_SPECHIT_MAGIC: i32 = 0x1c09c98_i32;
 pub type traverser_t = Option<fn(&mut GameState, intercept_t) -> bool>;
-pub const MAPBLOCKSIZE: i32 = MAPBLOCKUNITS * FRACUNIT;
+pub const MAPBLOCKSIZE: Fixed = Fixed::from_int(MAPBLOCKUNITS);
 pub const MAPBTOFRAC: i32 = MAPBLOCKSHIFT - FRACBITS;
 pub const MAXINTERCEPTS_ORIGINAL: i32 = 128;
 pub const PT_EARLYOUT: i32 = 4;
 pub const MTF_AMBUSH: i32 = 8;
-pub const VIEWHEIGHT: i32 = 41 * FRACUNIT;
-pub const GRAVITY: i32 = FRACUNIT;
-pub const MAXMOVE: i32 = 30 * FRACUNIT;
+pub const VIEWHEIGHT: Fixed = Fixed::from_int(41);
+pub const GRAVITY: i32 = FRACUNIT.0;
+pub const MAXMOVE: Fixed = Fixed::from_int(30);
 pub const ONCEILINGZ: i32 = INT_MAX;
 pub const ITEMQUESIZE: i32 = 128;
 pub const STOPSPEED: i32 = 0x1000_i32;
 pub const FRICTION: i32 = 0xe800_i32;
 pub const PLATWAIT: i32 = 3;
-pub const PLATSPEED: i32 = FRACUNIT;
+pub const PLATSPEED: i32 = FRACUNIT.0;
 pub const MAXPLATS: i32 = 30;
 pub type C2RustUnnamed_NUMPSPRITES = u32;
 pub const NUMPSPRITES: C2RustUnnamed_NUMPSPRITES = 2;
@@ -3043,7 +3041,7 @@ pub struct mapnode_t {
 pub struct seg_t {
     pub v1: VertexRef,
     pub v2: VertexRef,
-    pub offset: fixed_t,
+    pub offset: Fixed,
     pub angle: Angle,
     pub sidedef: SideRef,
     pub linedef: LineRef,
@@ -3052,11 +3050,11 @@ pub struct seg_t {
 }
 #[derive(Copy, Clone, Default)]
 pub struct node_t {
-    pub x: fixed_t,
-    pub y: fixed_t,
-    pub dx: fixed_t,
-    pub dy: fixed_t,
-    pub bbox: [[fixed_t; 4]; 2],
+    pub x: Fixed,
+    pub y: Fixed,
+    pub dx: Fixed,
+    pub dy: Fixed,
+    pub bbox: [[Fixed; 4]; 2],
     pub children: [u16; 2],
 }
 pub const NF_SUBSECTOR: i32 = 0x8000_i32;
@@ -3114,12 +3112,12 @@ pub struct drawseg_s {
     pub curline: SegRef,
     pub x1: i32,
     pub x2: i32,
-    pub scale1: fixed_t,
-    pub scale2: fixed_t,
-    pub scalestep: fixed_t,
+    pub scale1: Fixed,
+    pub scale2: Fixed,
+    pub scalestep: Fixed,
     pub silhouette: i32,
-    pub bsilheight: fixed_t,
-    pub tsilheight: fixed_t,
+    pub bsilheight: Fixed,
+    pub tsilheight: Fixed,
     /// offsets into `RPlaneState::clipmem` of column 0 (CLIP_NULL for none)
     pub sprtopclip: isize,
     pub sprbottomclip: isize,
@@ -3198,14 +3196,14 @@ pub const __SHRT_MAX__: i32 = 32767;
 pub struct vissprite_s {
     pub x1: i32,
     pub x2: i32,
-    pub gx: fixed_t,
-    pub gy: fixed_t,
-    pub gz: fixed_t,
-    pub gzt: fixed_t,
-    pub startfrac: fixed_t,
-    pub scale: fixed_t,
-    pub xiscale: fixed_t,
-    pub texturemid: fixed_t,
+    pub gx: Fixed,
+    pub gy: Fixed,
+    pub gz: Fixed,
+    pub gzt: Fixed,
+    pub startfrac: Fixed,
+    pub scale: Fixed,
+    pub xiscale: Fixed,
+    pub texturemid: Fixed,
     pub patch: i32,
     pub colormap: usize,
     pub mobjflags: i32,
@@ -3213,7 +3211,7 @@ pub struct vissprite_s {
 pub type vissprite_t = vissprite_s;
 pub const FF_FULLBRIGHT: i32 = 0x8000_i32;
 pub const MAXVISSPRITES: i32 = 128;
-pub const MINZ: i32 = FRACUNIT * 4;
+pub const MINZ: Fixed = Fixed::from_int(4);
 pub const BASEYCENTER: i32 = 100;
 #[derive(Copy, Clone)]
 pub struct musicinfo_t {
@@ -3227,10 +3225,10 @@ pub struct channel_t {
     pub origin: crate::s_sound::SoundOrigin,
     pub handle: i32,
 }
-pub const S_CLIPPING_DIST: i32 = 1200 * FRACUNIT;
-pub const S_CLOSE_DIST: i32 = 200 * FRACUNIT;
-pub const S_ATTENUATOR: i32 = (S_CLIPPING_DIST - S_CLOSE_DIST) >> FRACBITS;
-pub const S_STEREO_SWING: i32 = 96 * FRACUNIT;
+pub const S_CLIPPING_DIST: Fixed = Fixed::from_int(1200);
+pub const S_CLOSE_DIST: Fixed = Fixed::from_int(200);
+pub const S_ATTENUATOR: i32 = (S_CLIPPING_DIST.0 - S_CLOSE_DIST.0) >> FRACBITS;
+pub const S_STEREO_SWING: Fixed = Fixed::from_int(96);
 pub const NORM_SEP: i32 = 128;
 #[derive(Copy, Clone)]
 pub struct sha1_context_s {

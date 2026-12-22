@@ -1,14 +1,13 @@
 //! Floor/ceiling visplane rendering (C: r_plane.c).
 use crate::game::GameState;
 use crate::i_system::I_Error;
-use crate::m_fixed::{FixedDiv, FixedMul};
 use crate::r_data::R_GetColumn;
 use crate::r_draw::CM_NULL;
 use crate::types::*;
 use crate::w_wad::{W_LumpData, W_ReleaseLumpNum};
 pub fn R_InitPlanes() {}
 pub fn R_MapPlane(g: &mut GameState, y: i32, x1: i32, x2: i32) {
-    let distance: fixed_t;
+    let distance: Fixed;
 
     let mut index: u32;
     if x2 < x1 || x1 < 0 || x2 >= g.r_draw.viewwidth || y > g.r_draw.viewheight {
@@ -16,25 +15,24 @@ pub fn R_MapPlane(g: &mut GameState, y: i32, x1: i32, x2: i32) {
     }
     if g.r_plane.planeheight != g.r_plane.cachedheight[y as usize] {
         g.r_plane.cachedheight[y as usize] = g.r_plane.planeheight;
-        g.r_plane.cacheddistance[y as usize] =
-            FixedMul(g.r_plane.planeheight, g.r_plane.yslope[y as usize]);
+        g.r_plane.cacheddistance[y as usize] = g.r_plane.planeheight * g.r_plane.yslope[y as usize];
         distance = g.r_plane.cacheddistance[y as usize];
-        g.r_plane.cachedxstep[y as usize] = FixedMul(distance, g.r_plane.basexscale);
+        g.r_plane.cachedxstep[y as usize] = distance * g.r_plane.basexscale;
         g.r_draw.ds_xstep = g.r_plane.cachedxstep[y as usize];
-        g.r_plane.cachedystep[y as usize] = FixedMul(distance, g.r_plane.baseyscale);
+        g.r_plane.cachedystep[y as usize] = distance * g.r_plane.baseyscale;
         g.r_draw.ds_ystep = g.r_plane.cachedystep[y as usize];
     } else {
         distance = g.r_plane.cacheddistance[y as usize];
         g.r_draw.ds_xstep = g.r_plane.cachedxstep[y as usize];
         g.r_draw.ds_ystep = g.r_plane.cachedystep[y as usize];
     }
-    let length: fixed_t = FixedMul(distance, g.r_plane.distscale[x1 as usize]);
+    let length: Fixed = distance * g.r_plane.distscale[x1 as usize];
     let angle: Angle = g
         .r_main
         .viewangle
         .wrapping_add(g.r_main.xtoviewangle[x1 as usize]);
-    g.r_draw.ds_xfrac = g.r_main.viewx + FixedMul(angle.cos(&g.tables), length);
-    g.r_draw.ds_yfrac = -g.r_main.viewy - FixedMul(angle.sin(&g.tables), length);
+    g.r_draw.ds_xfrac = g.r_main.viewx + (Fixed(angle.cos(&g.tables)) * length);
+    g.r_draw.ds_yfrac = -g.r_main.viewy - (Fixed(angle.sin(&g.tables)) * length);
     if g.r_main.fixedcolormap != CM_NULL {
         g.r_draw.ds_colormap = g.r_main.fixedcolormap;
     } else {
@@ -60,19 +58,19 @@ pub fn R_ClearPlanes(g: &mut GameState) {
     }
     g.r_plane.lastvisplane = 0;
     g.r_plane.lastopening = CLIP_OPENINGS;
-    g.r_plane.cachedheight = [0; 200];
+    g.r_plane.cachedheight = [Fixed(0); 200];
     let angle: Angle = g.r_main.viewangle.wrapping_sub(ANG90);
-    g.r_plane.basexscale = FixedDiv(angle.cos(&g.tables), g.r_main.centerxfrac);
-    g.r_plane.baseyscale = -FixedDiv(angle.sin(&g.tables), g.r_main.centerxfrac);
+    g.r_plane.basexscale = Fixed(angle.cos(&g.tables)) / g.r_main.centerxfrac;
+    g.r_plane.baseyscale = -(Fixed(angle.sin(&g.tables)) / g.r_main.centerxfrac);
 }
 pub fn R_FindPlane(
     g: &mut GameState,
-    mut height: fixed_t,
+    mut height: Fixed,
     picnum: i32,
     mut lightlevel: i32,
 ) -> usize {
     if picnum == g.r_sky.skyflatnum {
-        height = 0;
+        height = Fixed(0);
         lightlevel = 0;
     }
     let mut check = 0usize;
@@ -202,9 +200,9 @@ pub fn R_DrawPlanes(g: &mut GameState) {
             continue;
         }
         if picnum == g.r_sky.skyflatnum {
-            g.r_draw.dc_iscale = g.r_things.pspriteiscale >> g.r_main.detailshift;
+            g.r_draw.dc_iscale = Fixed(g.r_things.pspriteiscale >> g.r_main.detailshift);
             g.r_draw.dc_colormap = 0;
-            g.r_draw.dc_texturemid = g.r_sky.skytexturemid;
+            g.r_draw.dc_texturemid = Fixed(g.r_sky.skytexturemid);
             for x in minx..=maxx {
                 g.r_draw.dc_yl = g.r_plane.visplanes[pli].top[(x + 1) as usize] as i32;
                 g.r_draw.dc_yh = g.r_plane.visplanes[pli].bottom[(x + 1) as usize] as i32;
@@ -260,7 +258,7 @@ pub fn R_DrawPlanes(g: &mut GameState) {
 /// `R_MakeSpans` for the columns next to the plane and are never written except `top`).
 #[derive(Clone, Copy)]
 pub struct Visplane {
-    pub height: fixed_t,
+    pub height: Fixed,
     pub picnum: i32,
     pub lightlevel: i32,
     pub minx: i32,
@@ -271,7 +269,7 @@ pub struct Visplane {
 impl Visplane {
     pub const fn new() -> Self {
         Self {
-            height: 0,
+            height: Fixed(0),
             picnum: 0,
             lightlevel: 0,
             minx: 0,
@@ -313,15 +311,15 @@ pub struct RPlaneState {
     pub spanstart: [i32; 200],
     pub spanstop: [i32; 200],
     pub planezlight: [usize; 128],
-    pub planeheight: fixed_t,
-    pub yslope: [fixed_t; 200],
-    pub distscale: [fixed_t; 320],
-    pub basexscale: fixed_t,
-    pub baseyscale: fixed_t,
-    pub cachedheight: [fixed_t; 200],
-    pub cacheddistance: [fixed_t; 200],
-    pub cachedxstep: [fixed_t; 200],
-    pub cachedystep: [fixed_t; 200],
+    pub planeheight: Fixed,
+    pub yslope: [Fixed; 200],
+    pub distscale: [Fixed; 320],
+    pub basexscale: Fixed,
+    pub baseyscale: Fixed,
+    pub cachedheight: [Fixed; 200],
+    pub cacheddistance: [Fixed; 200],
+    pub cachedxstep: [Fixed; 200],
+    pub cachedystep: [Fixed; 200],
 }
 impl RPlaneState {
     pub const fn new() -> Self {
@@ -339,15 +337,15 @@ impl RPlaneState {
             spanstart: [0; 200],
             spanstop: [0; 200],
             planezlight: [0; 128],
-            planeheight: 0,
-            yslope: [0; 200],
-            distscale: [0; 320],
-            basexscale: 0,
-            baseyscale: 0,
-            cachedheight: [0; 200],
-            cacheddistance: [0; 200],
-            cachedxstep: [0; 200],
-            cachedystep: [0; 200],
+            planeheight: Fixed(0),
+            yslope: [Fixed(0); 200],
+            distscale: [Fixed(0); 320],
+            basexscale: Fixed(0),
+            baseyscale: Fixed(0),
+            cachedheight: [Fixed(0); 200],
+            cacheddistance: [Fixed(0); 200],
+            cachedxstep: [Fixed(0); 200],
+            cachedystep: [Fixed(0); 200],
         }
     }
 }

@@ -2,7 +2,7 @@
 use crate::game::GameState;
 use crate::types::*;
 pub fn R_InitSkyMap(g: &mut GameState) {
-    g.r_sky.skytexturemid = 100 * FRACUNIT;
+    g.r_sky.skytexturemid = (100 * FRACUNIT).0;
 }
 
 pub struct RSkyState {

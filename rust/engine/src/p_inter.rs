@@ -2,7 +2,6 @@
 use crate::am_map::AM_Stop;
 use crate::game::GameState;
 use crate::i_system::{I_Error, I_Tactile};
-use crate::m_fixed::FixedMul;
 use crate::m_random::P_Random;
 use crate::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnMobj};
 use crate::p_pspr::P_DropWeapon;
@@ -191,7 +190,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
     let mut i: i32;
 
     let mut sound: i32;
-    let delta: fixed_t = g.p_tick.mobj(special).z - g.p_tick.mobj(toucher).z;
+    let delta: Fixed = g.p_tick.mobj(special).z - g.p_tick.mobj(toucher).z;
     if delta > g.p_tick.mobj(toucher).height || delta < -8 * FRACUNIT {
         return;
     }
@@ -580,7 +579,7 @@ pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
         g,
         g.p_tick.mobj(target).x,
         g.p_tick.mobj(target).y,
-        ONFLOORZ,
+        Fixed(ONFLOORZ),
         item,
     );
     g.p_tick.mobj_mut(mo).flags |= MF_DROPPED as i32;
@@ -595,7 +594,7 @@ pub fn P_DamageMobj(
     let mut ang: Angle;
     let mut saved: i32;
 
-    let mut thrust: fixed_t;
+    let mut thrust: Fixed;
     let temp: i32;
     if g.p_tick.mobj(target).flags & MF_SHOOTABLE as i32 == 0 {
         return;
@@ -604,7 +603,7 @@ pub fn P_DamageMobj(
         return;
     }
     if g.p_tick.mobj(target).flags & MF_SKULLFLY as i32 != 0 {
-        g.p_tick.mobj_mut(target).momz = 0 as fixed_t;
+        g.p_tick.mobj_mut(target).momz = Fixed(0);
         g.p_tick.mobj_mut(target).momy = g.p_tick.mobj(target).momz;
         g.p_tick.mobj_mut(target).momx = g.p_tick.mobj(target).momy;
     }
@@ -625,7 +624,8 @@ pub fn P_DamageMobj(
             g.p_tick.mobj(target).x,
             g.p_tick.mobj(target).y,
         );
-        thrust = damage * (FRACUNIT >> 3) * 100 / g.p_tick.mobj(target).info.get(&g.info).mass;
+        thrust =
+            Fixed(damage * (FRACUNIT >> 3) * 100 / g.p_tick.mobj(target).info.get(&g.info).mass);
         if damage < 40
             && damage > g.p_tick.mobj(target).health
             && g.p_tick.mobj(target).z - g.p_tick.mobj(inflictor).z > 64 * FRACUNIT
@@ -634,8 +634,8 @@ pub fn P_DamageMobj(
             ang = ang.wrapping_add(ANG180);
             thrust *= 4;
         }
-        g.p_tick.mobj_mut(target).momx += FixedMul(thrust, ang.cos(&g.tables));
-        g.p_tick.mobj_mut(target).momy += FixedMul(thrust, ang.sin(&g.tables));
+        g.p_tick.mobj_mut(target).momx += thrust * Fixed(ang.cos(&g.tables));
+        g.p_tick.mobj_mut(target).momy += thrust * Fixed(ang.sin(&g.tables));
     }
     if !player.is_none() {
         if g.p_tick

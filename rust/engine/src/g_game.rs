@@ -563,7 +563,7 @@ pub fn G_Ticker(g: &mut GameState) {
                 }
                 if !!g.p_tick.alive(g.g_game.players[i as usize].mo) {
                     g.g_game.consistancy[i as usize][buf as usize] =
-                        g.p_tick.mobj(g.g_game.players[i as usize].mo).x as byte;
+                        g.p_tick.mobj(g.g_game.players[i as usize].mo).x.0 as byte;
                 } else {
                     g.g_game.consistancy[i as usize][buf as usize] = g.m_random.rndindex as byte;
                 }
@@ -658,8 +658,10 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: i32, mthing: mapthing_t) -> boo
     if !g.p_tick.alive(g.g_game.players[playernum as usize].mo) {
         i = 0;
         while i < playernum {
-            if g.p_tick.mobj(g.g_game.players[i as usize].mo).x == (mthing.x as i32) << FRACBITS
-                && g.p_tick.mobj(g.g_game.players[i as usize].mo).y == (mthing.y as i32) << FRACBITS
+            if g.p_tick.mobj(g.g_game.players[i as usize].mo).x
+                == Fixed((mthing.x as i32) << FRACBITS)
+                && g.p_tick.mobj(g.g_game.players[i as usize].mo).y
+                    == Fixed((mthing.y as i32) << FRACBITS)
             {
                 return false;
             }
@@ -667,8 +669,8 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: i32, mthing: mapthing_t) -> boo
         }
         return true;
     }
-    let x: fixed_t = (mthing.x as i32) << FRACBITS;
-    let y: fixed_t = (mthing.y as i32) << FRACBITS;
+    let x: Fixed = Fixed((mthing.x as i32) << FRACBITS);
+    let y: Fixed = Fixed((mthing.y as i32) << FRACBITS);
     let __mo = g.g_game.players[playernum as usize].mo;
     if !P_CheckPosition(g, __mo, x, y) {
         return false;
@@ -683,30 +685,30 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: i32, mthing: mapthing_t) -> boo
         g.g_game.players[playernum as usize].mo;
     g.g_game.bodyqueslot += 1;
     let ss: SubsectorRef = R_PointInSubsector(g, x, y);
-    let xa: fixed_t;
-    let ya: fixed_t;
+    let xa: Fixed;
+    let ya: Fixed;
 
     let an: i32 = (ANG45.0 >> ANGLETOFINESHIFT) as i32 * (mthing.angle as i32 / 45);
     match an {
         4096 => {
-            xa = g.tables.finetangent[2048_usize];
-            ya = g.tables.finetangent[0_usize];
+            xa = Fixed(g.tables.finetangent[2048_usize]);
+            ya = Fixed(g.tables.finetangent[0_usize]);
         }
         5120 => {
-            xa = g.tables.finetangent[3072_usize];
-            ya = g.tables.finetangent[1024_usize];
+            xa = Fixed(g.tables.finetangent[3072_usize]);
+            ya = Fixed(g.tables.finetangent[1024_usize]);
         }
         6144 => {
-            xa = g.tables.finesine[0_usize];
-            ya = g.tables.finetangent[2048_usize];
+            xa = Fixed(g.tables.finesine[0_usize]);
+            ya = Fixed(g.tables.finetangent[2048_usize]);
         }
         7168 => {
-            xa = g.tables.finesine[1024_usize];
-            ya = g.tables.finetangent[3072_usize];
+            xa = Fixed(g.tables.finesine[1024_usize]);
+            ya = Fixed(g.tables.finetangent[3072_usize]);
         }
         0 | 1024 | 2048 | 3072 => {
-            xa = g.tables.finesine[2048 + an as usize];
-            ya = g.tables.finesine[an as usize];
+            xa = Fixed(g.tables.finesine[2048 + an as usize]);
+            ya = Fixed(g.tables.finesine[an as usize]);
         }
         _ => {
             I_Error(
@@ -722,7 +724,7 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: i32, mthing: mapthing_t) -> boo
         ss.get(&g.p_setup).sector.get(&g.p_setup).floorheight,
         MT_TFOG,
     );
-    if g.g_game.players[g.g_game.consoleplayer as usize].viewz != 1 {
+    if g.g_game.players[g.g_game.consoleplayer as usize].viewz != Fixed(1) {
         S_StartSound(g, SoundOrigin::Mobj(mo), sfx_telept as i32);
     }
     true
@@ -1104,18 +1106,18 @@ pub fn G_InitNew(g: &mut GameState, mut skill: skill_t, mut episode: i32, mut ma
             g.info.states[i as usize].tics >>= 1;
             i += 1;
         }
-        g.info.mobjinfo[MT_BRUISERSHOT as i32 as usize].speed = 20 * FRACUNIT;
-        g.info.mobjinfo[MT_HEADSHOT as i32 as usize].speed = 20 * FRACUNIT;
-        g.info.mobjinfo[MT_TROOPSHOT as i32 as usize].speed = 20 * FRACUNIT;
+        g.info.mobjinfo[MT_BRUISERSHOT as i32 as usize].speed = (20 * FRACUNIT).0;
+        g.info.mobjinfo[MT_HEADSHOT as i32 as usize].speed = (20 * FRACUNIT).0;
+        g.info.mobjinfo[MT_TROOPSHOT as i32 as usize].speed = (20 * FRACUNIT).0;
     } else if skill != sk_nightmare && g.g_game.gameskill == sk_nightmare {
         i = S_SARG_RUN1 as i32;
         while i <= S_SARG_PAIN2 as i32 {
             g.info.states[i as usize].tics <<= 1;
             i += 1;
         }
-        g.info.mobjinfo[MT_BRUISERSHOT as i32 as usize].speed = 15 * FRACUNIT;
-        g.info.mobjinfo[MT_HEADSHOT as i32 as usize].speed = 10 * FRACUNIT;
-        g.info.mobjinfo[MT_TROOPSHOT as i32 as usize].speed = 10 * FRACUNIT;
+        g.info.mobjinfo[MT_BRUISERSHOT as i32 as usize].speed = (15 * FRACUNIT).0;
+        g.info.mobjinfo[MT_HEADSHOT as i32 as usize].speed = (10 * FRACUNIT).0;
+        g.info.mobjinfo[MT_TROOPSHOT as i32 as usize].speed = (10 * FRACUNIT).0;
     }
     i = 0;
     while i < MAXPLAYERS {
@@ -1468,9 +1470,9 @@ pub struct GGameState {
     pub consoleplayer: i32,
     pub lowres_turn: bool,
     pub consistancy: [[byte; 128]; 4],
-    pub forwardmove: [fixed_t; 2],
-    pub sidemove: [fixed_t; 2],
-    pub angleturn: [fixed_t; 3],
+    pub forwardmove: [i32; 2],
+    pub sidemove: [i32; 2],
+    pub angleturn: [i32; 3],
 }
 impl GGameState {
     pub const fn new() -> Self {
@@ -1614,8 +1616,8 @@ impl GGameState {
             consoleplayer: 0,
             lowres_turn: false,
             consistancy: [[0; 128]; 4],
-            forwardmove: [0x19_i32, 0x32_i32],
-            sidemove: [0x18_i32, 0x28_i32],
+            forwardmove: [0x19, 0x32],
+            sidemove: [0x18, 0x28],
             angleturn: [640, 1280, 320],
         }
     }

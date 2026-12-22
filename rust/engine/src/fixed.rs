@@ -2,13 +2,13 @@
 //! Arithmetic wraps like the C code does on 32-bit ints.
 use core::ops::{Add, AddAssign, Div, Mul, Neg, Shl, Shr, Sub, SubAssign};
 
-use crate::types::FRACBITS;
+pub const FRACBITS: i32 = 16;
+pub const FRACUNIT: Fixed = Fixed(1 << FRACBITS);
 
 #[derive(Copy, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct Fixed(pub i32);
 
 impl Fixed {
-    pub const UNIT: Fixed = Fixed(1 << FRACBITS);
     pub const ZERO: Fixed = Fixed(0);
     pub const MIN: Fixed = Fixed(i32::MIN);
     pub const MAX: Fixed = Fixed(i32::MAX);
@@ -94,9 +94,16 @@ impl Shl<i32> for Fixed {
         Fixed(self.0 << n)
     }
 }
+/// `x >> n` as in C: the result is a plain integer (`>> FRACBITS` is the integer part). Use `sar` to stay fixed-point.
 impl Shr<i32> for Fixed {
-    type Output = Fixed;
-    fn shr(self, n: i32) -> Fixed {
+    type Output = i32;
+    fn shr(self, n: i32) -> i32 {
+        self.0 >> n
+    }
+}
+impl Fixed {
+    /// Arithmetic shift right keeping the fixed-point type (e.g. halving a height).
+    pub const fn sar(self, n: i32) -> Fixed {
         Fixed(self.0 >> n)
     }
 }
@@ -195,5 +202,74 @@ impl Angle {
     /// `finecosine[angle >> ANGLETOFINESHIFT]` (C's `finecosine` is `&finesine[FINEANGLES / 4]`).
     pub fn cos(self, t: &crate::tables::TablesState) -> i32 {
         t.finesine[2048 + self.fine()]
+    }
+}
+impl Mul<Fixed> for i32 {
+    type Output = Fixed;
+    fn mul(self, f: Fixed) -> Fixed {
+        f * self
+    }
+}
+impl core::ops::MulAssign<i32> for Fixed {
+    fn mul_assign(&mut self, n: i32) {
+        *self = *self * n
+    }
+}
+impl core::ops::ShrAssign<i32> for Fixed {
+    fn shr_assign(&mut self, n: i32) {
+        *self = self.sar(n)
+    }
+}
+impl core::ops::ShlAssign<i32> for Fixed {
+    fn shl_assign(&mut self, n: i32) {
+        *self = *self << n
+    }
+}
+impl Fixed {
+    pub const fn wrapping_abs(self) -> Fixed {
+        Fixed(self.0.wrapping_abs())
+    }
+    pub const fn wrapping_add(self, o: Fixed) -> Fixed {
+        Fixed(self.0.wrapping_add(o.0))
+    }
+    pub const fn wrapping_sub(self, o: Fixed) -> Fixed {
+        Fixed(self.0.wrapping_sub(o.0))
+    }
+    pub const fn wrapping_mul(self, n: i32) -> Fixed {
+        Fixed(self.0.wrapping_mul(n))
+    }
+}
+impl core::ops::Rem<i32> for Fixed {
+    type Output = Fixed;
+    fn rem(self, n: i32) -> Fixed {
+        Fixed(self.0 % n)
+    }
+}
+impl core::ops::BitAnd<i32> for Fixed {
+    type Output = Fixed;
+    fn bitand(self, m: i32) -> Fixed {
+        Fixed(self.0 & m)
+    }
+}
+impl core::ops::BitAnd for Fixed {
+    type Output = Fixed;
+    fn bitand(self, m: Fixed) -> Fixed {
+        Fixed(self.0 & m.0)
+    }
+}
+impl core::ops::BitXor for Fixed {
+    type Output = Fixed;
+    fn bitxor(self, m: Fixed) -> Fixed {
+        Fixed(self.0 ^ m.0)
+    }
+}
+impl core::ops::DivAssign<i32> for Fixed {
+    fn div_assign(&mut self, n: i32) {
+        *self = *self / n
+    }
+}
+impl core::fmt::LowerHex for Fixed {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        core::fmt::LowerHex::fmt(&self.0, f)
     }
 }

@@ -1,27 +1,23 @@
 //! Player movement, view bobbing and per-tic player thinking (C: p_user.c).
 use crate::game::GameState;
-use crate::m_fixed::FixedMul;
 use crate::p_map::P_UseLines;
 use crate::p_mobj::P_SetMobjState;
 use crate::p_pspr::P_MovePsprites;
 use crate::p_spec::P_PlayerInSpecialSector;
 use crate::r_main::R_PointToAngle2;
 use crate::types::*;
-pub fn P_Thrust(g: &mut GameState, player: PlayerRef, angle: Angle, move_0: fixed_t) {
-    g.p_tick.mobj_mut(player.get(&g.g_game).mo).momx += FixedMul(move_0, angle.cos(&g.tables));
-    g.p_tick.mobj_mut(player.get(&g.g_game).mo).momy += FixedMul(move_0, angle.sin(&g.tables));
+pub fn P_Thrust(g: &mut GameState, player: PlayerRef, angle: Angle, move_0: Fixed) {
+    g.p_tick.mobj_mut(player.get(&g.g_game).mo).momx += move_0 * Fixed(angle.cos(&g.tables));
+    g.p_tick.mobj_mut(player.get(&g.g_game).mo).momy += move_0 * Fixed(angle.sin(&g.tables));
 }
 pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
-    player.get_mut(&mut g.g_game).bob = FixedMul(
-        g.p_tick.mobj(player.get(&g.g_game).mo).momx,
-        g.p_tick.mobj(player.get(&g.g_game).mo).momx,
-    ) + FixedMul(
-        g.p_tick.mobj(player.get(&g.g_game).mo).momy,
-        g.p_tick.mobj(player.get(&g.g_game).mo).momy,
-    );
+    player.get_mut(&mut g.g_game).bob = (g.p_tick.mobj(player.get(&g.g_game).mo).momx
+        * g.p_tick.mobj(player.get(&g.g_game).mo).momx)
+        + (g.p_tick.mobj(player.get(&g.g_game).mo).momy
+            * g.p_tick.mobj(player.get(&g.g_game).mo).momy);
     player.get_mut(&mut g.g_game).bob >>= 2;
-    if player.get(&g.g_game).bob > MAXBOB {
-        player.get_mut(&mut g.g_game).bob = MAXBOB;
+    if player.get(&g.g_game).bob > Fixed(MAXBOB) {
+        player.get_mut(&mut g.g_game).bob = Fixed(MAXBOB);
     }
     if player.get(&g.g_game).cheats & CF_NOMOMENTUM as i32 != 0 || !g.p_user.onground {
         player.get_mut(&mut g.g_game).viewz =
@@ -37,26 +33,25 @@ pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
         return;
     }
     let angle: i32 = (FINEANGLES / 20 * g.p_tick.leveltime) & FINEMASK;
-    let bob: fixed_t = FixedMul(
-        player.get(&g.g_game).bob / 2 as fixed_t,
-        g.tables.finesine[angle as usize],
-    );
+    let bob: Fixed =
+        (player.get(&g.g_game).bob / Fixed(2).0) * Fixed(g.tables.finesine[angle as usize]);
     if player.get(&g.g_game).playerstate == PST_LIVE {
-        player.get_mut(&mut g.g_game).viewheight += player.get(&g.g_game).deltaviewheight;
+        let delta = player.get(&g.g_game).deltaviewheight;
+        player.get_mut(&mut g.g_game).viewheight += delta;
         if player.get(&g.g_game).viewheight > VIEWHEIGHT {
             player.get_mut(&mut g.g_game).viewheight = VIEWHEIGHT;
-            player.get_mut(&mut g.g_game).deltaviewheight = 0 as fixed_t;
+            player.get_mut(&mut g.g_game).deltaviewheight = Fixed(0);
         }
-        if player.get(&g.g_game).viewheight < VIEWHEIGHT / 2 {
-            player.get_mut(&mut g.g_game).viewheight = VIEWHEIGHT / 2;
-            if player.get(&g.g_game).deltaviewheight <= 0 {
-                player.get_mut(&mut g.g_game).deltaviewheight = 1 as fixed_t;
+        if player.get(&g.g_game).viewheight < Fixed((VIEWHEIGHT / 2).0) {
+            player.get_mut(&mut g.g_game).viewheight = Fixed((VIEWHEIGHT / 2).0);
+            if player.get(&g.g_game).deltaviewheight <= Fixed(0) {
+                player.get_mut(&mut g.g_game).deltaviewheight = Fixed(1);
             }
         }
-        if player.get(&g.g_game).deltaviewheight != 0 {
+        if player.get(&g.g_game).deltaviewheight != Fixed(0) {
             player.get_mut(&mut g.g_game).deltaviewheight += FRACUNIT / 4;
-            if player.get(&g.g_game).deltaviewheight == 0 {
-                player.get_mut(&mut g.g_game).deltaviewheight = 1 as fixed_t;
+            if player.get(&g.g_game).deltaviewheight == Fixed(0) {
+                player.get_mut(&mut g.g_game).deltaviewheight = Fixed(1);
             }
         }
     }
@@ -83,7 +78,7 @@ pub fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
             g,
             player,
             g.p_tick.mobj(player.get(&g.g_game).mo).angle,
-            player.get(&g.g_game).cmd.forwardmove as fixed_t * 2048,
+            Fixed((player.get(&g.g_game).cmd.forwardmove) as i32) * 2048,
         );
     }
     if player.get(&g.g_game).cmd.sidemove as i32 != 0 && g.p_user.onground {
@@ -94,7 +89,7 @@ pub fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
                 .mobj(player.get(&g.g_game).mo)
                 .angle
                 .wrapping_sub(ANG90),
-            player.get(&g.g_game).cmd.sidemove as fixed_t * 2048,
+            Fixed((player.get(&g.g_game).cmd.sidemove) as i32) * 2048,
         );
     }
     if (player.get(&g.g_game).cmd.forwardmove as i32 != 0
@@ -115,7 +110,7 @@ pub fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
     if player.get(&g.g_game).viewheight < 6 * FRACUNIT {
         player.get_mut(&mut g.g_game).viewheight = 6 * FRACUNIT;
     }
-    player.get_mut(&mut g.g_game).deltaviewheight = 0 as fixed_t;
+    player.get_mut(&mut g.g_game).deltaviewheight = Fixed(0);
     g.p_user.onground =
         g.p_tick.mobj(player.get(&g.g_game).mo).z <= g.p_tick.mobj(player.get(&g.g_game).mo).floorz;
     P_CalcHeight(g, player);

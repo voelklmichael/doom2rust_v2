@@ -26,14 +26,14 @@ use crate::types::SideRef;
 use crate::types::SpecialRef;
 use crate::types::{
     animdef_t, blazeDWUS, build8, button_t, crushAndRaise, donutRaise, downWaitUpStay,
-    fastCrushAndRaise, fixed_t, floormove_t, lowerAndChange, lowerAndCrush, lowerFloor,
-    lowerFloorToLowest, perpetualRaise, pw_ironfeet, raiseFloor, raiseFloor24,
-    raiseFloor24AndChange, raiseFloorCrush, raiseFloorToNearest, raiseFloorTurbo, raiseToHighest,
-    raiseToNearestAndChange, raiseToTexture, sfx_swtchn, silentCrushAndRaise, turbo16, turboLower,
-    vld_blazeClose, vld_blazeOpen, vld_blazeRaise, vld_close, vld_close30ThenOpen, vld_normal,
-    vld_open, CF_GODMODE, DONUT_FLOORHEIGHT_DEFAULT, DONUT_FLOORPIC_DEFAULT, FASTDARK, FLOORSPEED,
-    FRACUNIT, INT_MAX, MAXBUTTONS, MAXCEILINGS, MAXLINEANIMS, MAXPLATS, MAX_ADJOINING_SECTORS,
-    ML_TWOSIDED, PU_LEVSPEC, SLOWDARK, TICRATE,
+    fastCrushAndRaise, floormove_t, lowerAndChange, lowerAndCrush, lowerFloor, lowerFloorToLowest,
+    perpetualRaise, pw_ironfeet, raiseFloor, raiseFloor24, raiseFloor24AndChange, raiseFloorCrush,
+    raiseFloorToNearest, raiseFloorTurbo, raiseToHighest, raiseToNearestAndChange, raiseToTexture,
+    sfx_swtchn, silentCrushAndRaise, turbo16, turboLower, vld_blazeClose, vld_blazeOpen,
+    vld_blazeRaise, vld_close, vld_close30ThenOpen, vld_normal, vld_open, Fixed, CF_GODMODE,
+    DONUT_FLOORHEIGHT_DEFAULT, DONUT_FLOORPIC_DEFAULT, FASTDARK, FLOORSPEED, FRACUNIT, INT_MAX,
+    MAXBUTTONS, MAXCEILINGS, MAXLINEANIMS, MAXPLATS, MAX_ADJOINING_SECTORS, ML_TWOSIDED,
+    PU_LEVSPEC, SLOWDARK, TICRATE,
 };
 use crate::w_wad::W_CheckNumForName;
 #[derive(Copy, Clone)]
@@ -120,11 +120,11 @@ pub fn getNextSector(g: &mut GameState, line: LineRef, sec: SectorRef) -> Sector
     }
     line.get(&g.p_setup).frontsector
 }
-pub fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
+pub fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> Fixed {
     let mut i: i32;
     let mut check: LineRef;
     let mut other: SectorRef;
-    let mut floor: fixed_t = sec.get(&g.p_setup).floorheight;
+    let mut floor: Fixed = sec.get(&g.p_setup).floorheight;
     i = 0;
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
@@ -136,11 +136,11 @@ pub fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_
     }
     floor
 }
-pub fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
+pub fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> Fixed {
     let mut i: i32;
     let mut check: LineRef;
     let mut other: SectorRef;
-    let mut floor: fixed_t = -(500 as fixed_t) * FRACUNIT;
+    let mut floor: Fixed = -Fixed(500) * FRACUNIT.0;
     i = 0;
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
@@ -152,14 +152,14 @@ pub fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> fixed
     }
     floor
 }
-pub fn P_FindNextHighestFloor(g: &mut GameState, sec: SectorRef, currentheight: i32) -> fixed_t {
+pub fn P_FindNextHighestFloor(g: &mut GameState, sec: SectorRef, currentheight: i32) -> Fixed {
     let mut i: i32;
     let mut h: i32;
     let mut min: i32;
     let mut check: LineRef;
     let mut other: SectorRef;
-    let mut height: fixed_t = currentheight;
-    let mut heightlist: [fixed_t; 22] = [0; 22];
+    let mut height: Fixed = Fixed(currentheight);
+    let mut heightlist: [Fixed; 22] = [Fixed(0); 22];
     i = 0;
     h = 0;
     while i < sec.get(&g.p_setup).linecount {
@@ -180,23 +180,23 @@ pub fn P_FindNextHighestFloor(g: &mut GameState, sec: SectorRef, currentheight: 
         i += 1;
     }
     if h == 0 {
-        return currentheight;
+        return Fixed(currentheight);
     }
-    min = heightlist[0_usize];
+    min = heightlist[0_usize].0;
     i = 1;
     while i < h {
-        if heightlist[i as usize] < min {
-            min = heightlist[i as usize];
+        if heightlist[i as usize] < Fixed(min) {
+            min = heightlist[i as usize].0;
         }
         i += 1;
     }
-    min
+    Fixed(min)
 }
-pub fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
+pub fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> Fixed {
     let mut i: i32;
     let mut check: LineRef;
     let mut other: SectorRef;
-    let mut height: fixed_t = INT_MAX;
+    let mut height: Fixed = Fixed(INT_MAX);
     i = 0;
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
@@ -208,11 +208,11 @@ pub fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixe
     }
     height
 }
-pub fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> fixed_t {
+pub fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> Fixed {
     let mut i: i32;
     let mut check: LineRef;
     let mut other: SectorRef;
-    let mut height: fixed_t = 0 as fixed_t;
+    let mut height: Fixed = Fixed(0);
     i = 0;
     while i < sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
@@ -716,13 +716,16 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
         i += 1;
     }
 }
-fn DonutOverrun(g: &mut GameState, _line: LineRef, _pillar_sector: SectorRef) -> (fixed_t, i16) {
+fn DonutOverrun(g: &mut GameState, _line: LineRef, _pillar_sector: SectorRef) -> (Fixed, i16) {
     if g.p_spec.first != 0 {
         g.p_spec.first = 0;
         g.p_spec.tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
         g.p_spec.tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
     }
-    (g.p_spec.tmp_s3_floorheight, g.p_spec.tmp_s3_floorpic as i16)
+    (
+        Fixed(g.p_spec.tmp_s3_floorheight),
+        g.p_spec.tmp_s3_floorpic as i16,
+    )
 }
 pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
     let mut s1: SectorRef;
@@ -732,7 +735,7 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
     let mut rtn: i32;
     let mut i: i32;
     let mut floor: SpecialRef;
-    let mut s3_floorheight: fixed_t;
+    let mut s3_floorheight: Fixed;
     let mut s3_floorpic: i16;
     secnum = -1;
     rtn = 0;
@@ -770,7 +773,7 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
                     g.p_tick.floor_mut(floor).crush = false;
                     g.p_tick.floor_mut(floor).direction = 1;
                     g.p_tick.floor_mut(floor).sector = s2;
-                    g.p_tick.floor_mut(floor).speed = FLOORSPEED / 2;
+                    g.p_tick.floor_mut(floor).speed = Fixed(FLOORSPEED / 2);
                     g.p_tick.floor_mut(floor).texture = s3_floorpic;
                     g.p_tick.floor_mut(floor).newspecial = 0;
                     g.p_tick.floor_mut(floor).floordestheight = s3_floorheight;
@@ -780,7 +783,7 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
                     g.p_tick.floor_mut(floor).crush = false;
                     g.p_tick.floor_mut(floor).direction = -1;
                     g.p_tick.floor_mut(floor).sector = s1;
-                    g.p_tick.floor_mut(floor).speed = FLOORSPEED / 2;
+                    g.p_tick.floor_mut(floor).speed = Fixed(FLOORSPEED / 2);
                     g.p_tick.floor_mut(floor).floordestheight = s3_floorheight;
                     break;
                 }

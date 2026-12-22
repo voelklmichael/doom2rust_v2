@@ -11,7 +11,7 @@ fn GetAdjustedTime(g: &mut GameState) -> i32 {
     let mut time_ms: i32;
     time_ms = I_GetTimeMS(g);
     if g.d_loop.new_sync {
-        time_ms += g.d_loop.offsetms / FRACUNIT;
+        time_ms += g.d_loop.offsetms.0 / FRACUNIT.0;
     }
     time_ms * TICRATE / 1000
 }
@@ -266,7 +266,7 @@ pub struct DLoopState {
     pub localplayer: i32,
     pub skiptics: i32,
     pub ticdup: i32,
-    pub offsetms: fixed_t,
+    pub offsetms: Fixed,
     pub new_sync: bool,
     pub loop_interface: Option<loop_interface_t>,
     pub local_playeringame: [bool; 8],
@@ -302,7 +302,7 @@ impl DLoopState {
             localplayer: 0,
             skiptics: 0,
             ticdup: 0,
-            offsetms: 0,
+            offsetms: Fixed(0),
             new_sync: true,
             loop_interface: None,
             local_playeringame: [false; 8],
