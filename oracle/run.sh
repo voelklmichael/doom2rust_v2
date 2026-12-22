@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: oracle/run.sh <quick|full> [c|rust|update]
+# Usage: oracle/run.sh <quick|full|game> [c|rust|update]
 #
 #   quick  scenario "quick" (first ~900 tics of the recorded run)
 #   full   scenarios "full" (recorded run: E1M1 to death in E1M2),
@@ -9,6 +9,8 @@
 #          generated ones (oracle/gen.py): "levels" (all 9 maps), "cheats", "finale" (E1M8 boss to
 #          episode end), "monsters" (noclip tours killing monsters), "saveload2"; see oracle/README.md
 #          "e1m1_clear" .. "e1m9_clear" (godmode bot runs: every item, every kill, exit; see oracle/BOT.md)
+#
+#   game   godmode 100% runs of the finished levels of episodes 2 and 3 (registered DOOM.WAD, not part of "full")
 #
 # Each scenario oracle/<s>.txt (input script) runs for oracle/<s>.tics tics and
 # the per-frame trace (frame hash + reduced game-state hash) is compared by sha256
@@ -22,12 +24,15 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
-set_=${1:?quick|full}
+set_=${1:?quick|full|game}
 mode=${2:-c}
-case $set_ in quick) scenarios="quick";; full) scenarios="full saveload weapons demos ui levels cheats finale monsters saveload2 e1m1_clear e1m2_clear e1m3_clear e1m4_clear e1m5_clear e1m6_clear e1m7_clear e1m8_clear e1m9_clear";; *) echo "quick|full" >&2; exit 2;; esac
+case $set_ in quick) scenarios="quick";; game) scenarios=$(cd oracle && ls e[23]m?_clear.txt | sed "s/.txt//");; full) scenarios="full saveload weapons demos ui levels cheats finale monsters saveload2 e1m1_clear e1m2_clear e1m3_clear e1m4_clear e1m5_clear e1m6_clear e1m7_clear e1m8_clear e1m9_clear";; *) echo "quick|full|game" >&2; exit 2;; esac
 scenarios=${SCEN:-$scenarios}   # SCEN="levels cheats": run only these scenarios of the set
 wad=${DG_WAD:-$HOME/Downloads/Doom1.WAD}
 [ -f "$wad" ] || wad=/run/user/1000/doc/2d83d3b0/Downloads/Doom1.WAD
+# e2*/e3* scenarios need the registered game: $DG_FULLWAD, default DOOM.WAD from ~/Downloads; skipped without it
+fullwad=${DG_FULLWAD:-$HOME/Downloads/DOOM.WAD}
+wad_for() { case $1 in e2m*|e3m*) echo "$fullwad";; *) echo "$wad";; esac; }
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 
@@ -48,11 +53,12 @@ run() {
   [ "$1" = rust ] && bin=$root/rust/target/release/doomgeneric_headless
   local d; d=$(mktemp -d -p "$out")
   (cd "$d" && DG_TICS=$(cat "$root/oracle/$2.tics") DG_INPUT=$root/oracle/$2.txt DG_TRACE=$3 \
-     "$bin" -iwad "$wad" >/dev/null 2>&1)
+     "$bin" -iwad "$(wad_for "$2")" >/dev/null 2>&1)
 }
 
 rc=0
 for s in $scenarios; do
+  [ -f "$(wad_for "$s")" ] || { echo "SKIP $s (no $(wad_for "$s"))"; continue; }
   if [ "$mode" = update ]; then
     run c "$s" "$out/$s.c"; sha256sum < "$out/$s.c" | cut -d' ' -f1 > "oracle/$s.sha256"
     echo "updated oracle/$s.sha256"; continue

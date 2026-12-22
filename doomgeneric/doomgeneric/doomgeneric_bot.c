@@ -247,10 +247,10 @@ static void init_tele(void)
             }
         if (dest < 0 && !ex) continue;
         double ax = FI(lines[i].v1->x), ay = FI(lines[i].v1->y), dx = FI(lines[i].v2->x) - ax, dy = FI(lines[i].v2->y) - ay, len = hypot(dx, dy); int n = (int)(len / 4) + 1;
-        teles[nteles++] = (tele_t){i, dest, end_room, ax, ay, ax + dx, ay + dy};
+        teles[nteles++] = (tele_t){i, dest, end_room, ax, ay, ax + dx, ay + dy}; int mark = ex ? 2 : 1;
         for (int k = 0; k <= n; k++) {
             int cx = (int)((ax + dx * k / n - gx0) / CS), cy = (int)((ay + dy * k / n - gy0) / CS);
-            for (int y = cy - 2; y <= cy + 2; y++) for (int x = cx - 2; x <= cx + 2; x++) if (x >= 0 && y >= 0 && x < gw && y < gh) telec[IDX(x, y)] = 1;
+            for (int y = cy - 2; y <= cy + 2; y++) for (int x = cx - 2; x <= cx + 2; x++) if (x >= 0 && y >= 0 && x < gw && y < gh) telec[IDX(x, y)] |= mark;
         }
     }
 }
@@ -267,6 +267,7 @@ static int tele_cross(double x0, double y0, double x1, double y1)
     }
     return -1;
 }
+static int exit_ok;     // everything else is done: exit lines may be crossed
 static int *tvia;       // for a cell reached through a teleporter: the cell just behind the line
 static int grid_gen;
 static void rebuild(void)
@@ -290,9 +291,23 @@ static void rebuild(void)
                 }
     }
     static const int ox[5] = {0, -16, 16, -16, 16}, oy[5] = {0, -16, -16, 16, 16};
-    for (int cy = 0; cy < gh; cy++)
-        for (int cx = 0; cx < gw; cx++) {
-            int c = IDX(cx, cy);
+    static int *live, nlive;    // cells inside the map (reachable from any thing without crossing a wall); the void is skipped
+    if (!live) {
+        size_t n = (size_t)gw * gh; unsigned char *seen = calloc(n, 1); live = malloc(n * sizeof *live);
+        for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next) {
+            if (t->function.acp1 != (actionf_p1)P_MobjThinker) continue;
+            int cx = (FI(((mobj_t *)t)->x) - gx0) / CS, cy = (FI(((mobj_t *)t)->y) - gy0) / CS;
+            for (int y = cy - 3; y <= cy + 3; y++) for (int x = cx - 3; x <= cx + 3; x++) if (x >= 0 && y >= 0 && x < gw && y < gh && !blk[IDX(x, y)] && !seen[IDX(x, y)]) { seen[IDX(x, y)] = 1; live[nlive++] = IDX(x, y); }
+        }
+        for (int h = 0; h < nlive; h++) for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
+            int x = live[h] % gw + dx, y = live[h] / gw + dy; if (x < 0 || y < 0 || x >= gw || y >= gh) continue;
+            int c = IDX(x, y); if (!blk[c] && !seen[c]) { seen[c] = 1; live[nlive++] = c; }
+        }
+        free(seen);
+    }
+    static int full_done; int nc_ = fast_mode() && full_done ? nlive : gw * gh; full_done = 1;
+    for (int ci = 0; ci < nc_; ci++) {
+            int c = nc_ == nlive ? live[ci] : ci;
             okc[c] = 0; doorc[c] = 0;
             int maxf = -32768 << 0, minc = 32767, isdoor = 0, bad = 0, lift = 0;
             maxf = -32768;
@@ -310,21 +325,22 @@ static void rebuild(void)
             }
             flr[c] = (short)maxf; cmin[c] = (short)minc; cfl[c] = (short)FI(sectors[samp[c * 5]].floorheight);
             if (blk[c] || bad || minc - maxf < 56) continue;
+            if (fast_mode() && !exit_ok && (telec[c] & 2)) continue;
             okc[c] = 1; doorc[c] = isdoor | (lift << 1);
-        }
+    }
 }
 
 // ---------------------------------------------------------------- Dijkstra
 typedef struct { int d, c; } hn_t;
 static hn_t *heap; static int hn, hcap;
-static void hpush(int d, int c)
+static void heap_push(int d, int c)
 {
     if (hn >= hcap) { hcap = hcap ? hcap * 2 : 1 << 16; heap = realloc(heap, hcap * sizeof *heap); }
     int i = hn++;
     while (i > 0 && heap[(i - 1) / 2].d > d) { heap[i] = heap[(i - 1) / 2]; i = (i - 1) / 2; }
     heap[i] = (hn_t){d, c};
 }
-static hn_t hpop(void)
+static hn_t heap_pop(void)
 {
     hn_t r = heap[0], x = heap[--hn]; int i = 0;
     for (;;) {
@@ -335,6 +351,25 @@ static hn_t hpop(void)
     }
     if (hn) heap[i] = x;
     return r;
+}
+
+// bucket queue (all edge costs are small integers): several times faster than the heap
+#define NBK 8192
+#define TELE_COST 5000     // a teleporter may be one way: finish the area first
+static struct { int *c; int n, cap; } bk[NBK]; static int bk_d, bk_left;
+static int use_bk;
+static void hpush(int d, int c)
+{
+    if (!use_bk) { heap_push(d, c); return; }
+    int b = d & (NBK - 1);
+    if (bk[b].n >= bk[b].cap) { bk[b].cap = bk[b].cap ? bk[b].cap * 2 : 256; bk[b].c = realloc(bk[b].c, bk[b].cap * sizeof(int)); }
+    bk[b].c[bk[b].n++] = c; bk_left++; hn = bk_left;
+}
+static hn_t hpop(void)
+{
+    if (!use_bk) return heap_pop();
+    while (!bk[bk_d & (NBK - 1)].n) bk_d++;
+    int b = bk_d & (NBK - 1); hn_t r = {bk_d, bk[b].c[--bk[b].n]}; bk_left--; hn = bk_left; return r;
 }
 
 static unsigned char *tempblk; static long *tempexp;
@@ -364,6 +399,7 @@ static void dijkstra(int start)
     size_t n = (size_t)gw * gh;
     if (!tvia) tvia = malloc(n * sizeof *tvia);
     for (size_t i = 0; i < n; i++) { dist[i] = 1 << 30; par[i] = -1; tvia[i] = -1; }
+    use_bk = fast_mode(); for (int b = 0; b < NBK; b++) bk[b].n = 0; bk_d = bk_left = 0;
     hn = 0; dist[start] = 0; hpush(0, start);
     static const int dx[8] = {1, -1, 0, 0, 1, 1, -1, -1}, dy[8] = {0, 0, 1, -1, 1, -1, 1, -1};
     while (hn) {
@@ -411,7 +447,7 @@ static void dijkstra(int start)
                 int q = tele_cross(gx0 + cx * CS, gy0 + cy * CS, gx0 + nx * CS, gy0 + ny * CS);
                 if (q >= 0) {
                     int dc = teles[q].dest; if (dc < 0 || (teles[q].end_room && !tele_open)) continue;
-                    if (h.d + 250 < dist[dc]) { dist[dc] = h.d + 250; par[dc] = c; tvia[dc] = nc; hpush(dist[dc], dc); }
+                    if (h.d + TELE_COST < dist[dc]) { dist[dc] = h.d + TELE_COST; par[dc] = c; tvia[dc] = nc; hpush(dist[dc], dc); }
                     continue;
                 }
                 cost += 12;
@@ -481,6 +517,19 @@ static int best_cell_item(double px, double py, int z)
 static int best_cell_near(double px, double py, int rad) { return best_cell_near_z(px, py, rad, -32768); }
 
 // standing cell in front of a line, ~24 units away, minimal path distance
+static int walk_line(int sp) { return sp && !use_spec(sp) && !manual_door(sp) && !exit_secret(sp) && sp != 11; }
+// another special line between the player and the switch would take the "use"
+static int use_blocked(line_t *l, double x0, double y0, double x1, double y1)
+{
+    for (int i = 0; i < numlines; i++) {
+        line_t *o = &lines[i]; if (!o->special || o == l) continue;
+        double ax = FI(o->v1->x), ay = FI(o->v1->y), bx = FI(o->v2->x), by = FI(o->v2->y);
+        double d0 = (bx - ax) * (y0 - ay) - (by - ay) * (x0 - ax), d1 = (bx - ax) * (y1 - ay) - (by - ay) * (x1 - ax);
+        double e0 = (x1 - x0) * (ay - y0) - (y1 - y0) * (ax - x0), e1 = (x1 - x0) * (by - y0) - (y1 - y0) * (bx - x0);
+        if (d0 * d1 < 0 && e0 * e1 < 0) return 1;
+    }
+    return 0;
+}
 static int stand_cell_for_line(line_t *l, double *fx, double *fy)
 {
     double ax = FI(l->v1->x), ay = FI(l->v1->y), bx = FI(l->v2->x), by = FI(l->v2->y);
@@ -491,13 +540,13 @@ static int stand_cell_for_line(line_t *l, double *fx, double *fy)
     for (int side = 0; side < 2; side++) {
         if (side == 1 && l->sidenum[1] == -1) break;
         double sx = side ? -nx : nx, sy = side ? -ny : ny;
-        for (double off = 20; off <= 44; off += 6)
+        for (double off = fast_mode() ? 16 : 20; off <= 44; off += fast_mode() ? 4 : 6)
             for (double al = -0.5; al <= 0.5; al += 0.25) {
                 double px = mx + sx * off + dx / len * al * fmin(len, 40), py = my + sy * off + dy / len * al * fmin(len, 40);
                 int cx = (int)((px - gx0 + CS / 2) / CS), cy = (int)((py - gy0 + CS / 2) / CS);
                 if (cx < 0 || cy < 0 || cx >= gw || cy >= gh) continue;
                 int c = IDX(cx, cy);
-                if (okc[c] && dist[c] < bd) { bd = dist[c]; best = c; }
+                if (okc[c] && dist[c] < bd && !(fast_mode() && !walk_line(l->special) && use_blocked(l, gx0 + cx * CS, gy0 + cy * CS, mx, my))) { bd = dist[c]; best = c; }
             }
     }
     *fx = mx; *fy = my;
@@ -505,7 +554,16 @@ static int stand_cell_for_line(line_t *l, double *fx, double *fy)
 }
 
 static long cur_tic;
-static int close_spec(int s) { return s == 3 || s == 42 || s == 50 || s == 75 || s == 107 || s == 110 || s == 113 || s == 116; }   // closes doors: never wanted
+static int one_shot(int s)
+{
+    static const unsigned char t[] = {2,4,5,7,8,9,10,14,15,18,19,20,21,22,23,24,29,30,31,32,33,34,36,37,38,40,47,53,55,56,58,59,71,100,101,102,103,108,109,111,112,118,119,121,122,127,130,131,133,135,137,140};
+    for (size_t i = 0; i < sizeof t; i++) if (t[i] == s) return 1;
+    return 0;
+}
+static int close_spec(int s) { return s == 3 || s == 42 || s == 50 || s == 75 || s == 107 || s == 110 || s == 113 || s == 116       // closes doors
+        || s == 6 || s == 25 || s == 49 || s == 73 || s == 77 || s == 141 || s == 41 || s == 43 || s == 44 || s == 72 || s == 57 || s == 74       // crushers
+        || s == 12 || s == 13 || s == 17 || s == 35 || s == 79 || s == 80 || s == 81 || s == 104 || s == 138 || s == 139; }   // lights: never wanted
+static unsigned char oneway_item[600], oneway_line[8192]; static int allow_oneway;   // reachable only by a drop without a way back
 static int pick_cost, force_levers;   // force_levers: everything is done but the exit is not reachable
 static int pick_goal(int stage)
 {
@@ -525,7 +583,7 @@ static int pick_goal(int stage)
     // 1. nearest reachable untouched pickup
     int best = -1, bd = 1 << 30, bc = -1;
     for (int i = 0; i < nitems; i++) {
-        if (items[i].done || tried[i]) continue;
+        if (items[i].done || tried[i] || (oneway_item[i] && allow_drop && !allow_oneway)) continue;
         int c = best_cell_item(items[i].x, items[i].y, items[i].z);
         if (c >= 0 && dist[c] < bd) { bd = dist[c]; best = i; bc = c; }
     }
@@ -540,7 +598,7 @@ static int pick_goal(int stage)
         int bl = -1; bd = 1 << 30; double fx = 0, fy = 0; int cell = -1;
         for (int i = 0; i < numlines && i < 8192; i++) {
             line_t *l = &lines[i];
-            if (line_tried[i] || !use_spec(l->special) || (fast_mode() && close_spec(l->special))) continue;
+            if (line_tried[i] || !use_spec(l->special) || (fast_mode() && close_spec(l->special)) || (oneway_line[i] && allow_drop && !allow_oneway)) continue;
             double tx, ty; int c = stand_cell_for_line(l, &tx, &ty);
             if (c >= 0 && dist[c] < bd) { bd = dist[c]; bl = i; cell = c; fx = tx; fy = ty; }
         }
@@ -548,7 +606,7 @@ static int pick_goal(int stage)
         bd = 1 << 30;
         for (int i = 0; i < numlines && i < 8192; i++) {
             line_t *l = &lines[i];
-            if (line_tried[i] || !walk_spec(l->special) || (fast_mode() && close_spec(l->special))) continue;
+            if (line_tried[i] || !walk_spec(l->special) || (fast_mode() && close_spec(l->special)) || (oneway_line[i] && allow_drop && !allow_oneway)) continue;
             double tx, ty; int c = stand_cell_for_line(l, &tx, &ty);
             if (c >= 0 && dist[c] < bd) { bd = dist[c]; bl = i; cell = c; fx = tx; fy = ty; }
         }
@@ -647,6 +705,7 @@ static void drive(long tic, double tx, double ty, double vmax)
     if (aim_hold && aim_mo && !timed_run && !face_travel) v = 0;
     double wx = d > 0.5 ? dx / d * v : 0, wy = d > 0.5 ? dy / d * v : 0;
     double a = (double)mo->angle * 2 * M_PI / 4294967296.0, ca = cos(a), sa = sin(a);
+    if (!exit_ok && nteles && hypot(mx, my) > 1) { int q = tele_cross(px, py, px + mx * 7, py + my * 7); if (q >= 0 && teles[q].dest < 0) wx = wy = 0; }   // do not slide over an exit
     int bf = 0, bs = 0; double be = 1e18;
     for (int f = -1; f <= 1; f++) for (int r = -1; r <= 1; r++) {   // r: +1 = strafe right
         double ax = f * 1.5625 * ca + r * 1.25 * sa, ay = f * 1.5625 * sa - r * 1.25 * ca;
@@ -826,6 +885,7 @@ static int plan_pick(int start, int allow_chain)
         double fx, fy; int c = stand_cell_for_line(l, &fx, &fy);
         if (botlog && cur_tic % 500 < 5) fprintf(botlog, "# plan %ld line %d spec %d stand=%d dist=%d\n", cur_tic, li, l->special, c, c >= 0 ? dist[c] : -1);
         if (c < 0 || dist[c] >= (1 << 30)) continue;
+        if (!allow_chain && fast_mode() && dist[c] >= TELE_COST) continue;
         goal_kind = (use_spec(l->special) || manual_door(l->special)) ? G_USE : G_WALK; walking = 0; goal_idx = li; goal_cell = c; goal_fx = fx; goal_fy = fy; rush = plan_rush[k];
         return 1;
     }
@@ -946,10 +1006,25 @@ static void refresh_items(void)
         if (abs(nz - items[i].z) > 24 && (m->flags & MF_SPECIAL)) { if (botlog) fprintf(botlog, "# item %d z %d -> %d\n", i, items[i].z, nz); items[i].z = nz; }
     }
 }
+// the goal was found with drops allowed: can we get back from there? If not, flag everything beyond and say no
+static int no_return(int start)
+{
+    if (!fast_mode() || allow_oneway || goal_cell < 0) return 0;
+    int g = goal_cell, sm = pass_mode, sd = allow_drop; pass_mode = 1; allow_drop = 1; dijkstra(g);
+    int bad = dist[start] >= (1 << 30);
+    if (bad) {
+        for (int i = 0; i < nitems; i++) if (!items[i].done && best_cell_item(items[i].x, items[i].y, items[i].z) >= 0) oneway_item[i] = 1;
+        for (int i = 0; i < numlines && i < 8192; i++) if (lines[i].special) { double a, b; if (stand_cell_for_line(&lines[i], &a, &b) >= 0) oneway_line[i] = 1; }
+        if (botlog) fprintf(botlog, "# %ld no way back from goal %d/%d\n", cur_tic, goal_kind, goal_idx);
+    }
+    pass_mode = sm; allow_drop = sd; dijkstra(start); return bad;
+}
 static void plan_goal(long tic)
 {
+    allow_oneway = 0;
     refresh_items();
     mobj_t *mo = players[consoleplayer].mo;
+    exit_ok = 0;
     rebuild();
     int start = cell_of(FI(mo->x), FI(mo->y)); int actual_start = start;
     // the cell under the player may be blocked by a solid thing / wall proximity: force it
@@ -986,12 +1061,15 @@ static void plan_goal(long tic)
         static const int pm[3] = {0, 1, 1}, ad[3] = {0, 0, 1};
         // items first: strict, then relaxed ledges, then allow drops
         if (!got) { int bestps = -1, bestcost = 1 << 30;
-          for (int ps = 0; ps < 3; ps++) {
+          int big = fast_mode() && (size_t)gw * gh > 450000;      // huge maps: one pass if possible
+          for (int ps = big; ps < 3; ps++) {
+              if (big && bestps >= 0) break;
               pass_mode = pm[ps]; allow_drop = ad[ps]; dijkstra(start);
               if (pick_goal(0)) { int cst = pick_cost + ps * (int)tp(13, "P_RELAX", 350) + (forced_item >= 0 || forced_line >= 0 ? -100000 : 0); if (cst < bestcost) { bestcost = cst; bestps = ps; } }
               if (bestps == 0 && ps == 0 && pick_cost < 350) break;
           }
           if (bestps >= 0) { pass_mode = pm[bestps]; allow_drop = ad[bestps]; dijkstra(start); got = pick_goal(0);
+              if (got && bestps == 2 && forced_item < 0 && no_return(start)) { pass_mode = 1; allow_drop = 0; dijkstra(start); got = pick_goal(0); }
               if (fast_mode() && forced_item < 0 && forced_line < 0) {   // a monster nearer than the item first
                   int gk = goal_kind, gi = goal_idx, gc = goal_cell; double gx = goal_fx, gy = goal_fy; int kc, ic = pick_cost;
                   if (kill_mode() && nearest_reachable_kill(&kc) && kc < ic * tp(11, "P_KPREF", 1)) got = 1; else { goal_kind = gk; goal_idx = gi; goal_cell = gc; goal_fx = gx; goal_fy = gy; }
@@ -1002,12 +1080,25 @@ static void plan_goal(long tic)
         if (!got && fast_mode()) got = timed_pick(start);
         if (!got) got = plan_pick(start, 1);
         // switches / walk triggers: no drops first, then with drops
-        for (int ps = 1; ps < 3 && !got; ps++) { pass_mode = pm[ps]; allow_drop = ad[ps]; dijkstra(start); got = pick_goal(1); }
+        for (int ps = 1; ps < 3 && !got; ps++) { pass_mode = pm[ps]; allow_drop = ad[ps]; dijkstra(start); got = pick_goal(1); if (got && ps == 2 && no_return(start)) got = pick_goal(1); }
         if (!got && kill_mode()) { pass_mode = 1; allow_drop = 0; dijkstra(start); got = sight_kill(); }
+        if (!got && kill_mode()) {      // monsters left that cannot even be seen: levers may open or raise their place
+            int left = 0; for (int i = 0; i < nmons; i++) left += mon_alive(mons[i].mo);
+            if (left) { force_levers = 1; for (int ps = 1; ps < 3 && !got; ps++) { pass_mode = pm[ps]; allow_drop = ad[ps]; dijkstra(start); got = pick_goal(1); } force_levers = 0; }
+        }
         if (!got && fast_mode() && !tele_open) {
             int ex = 0; for (int i = 0; i < numlines; i++) ex += exit_normal(lines[i].special);
             if (!ex) { tele_open = 1; rebuild(); okc[start] = 1; }
         }
+        if (!got && fast_mode()) {      // one-shot triggers that were tried but still carry their special did not fire: try again before leaving
+            static unsigned char again[8192]; int n = 0;
+            for (int i = 0; i < numlines && i < 8192; i++) if (line_tried[i] && again[i] < 4 && one_shot(lines[i].special)) { line_tried[i] = 0; again[i]++; n++; }
+            if (n) { memset(tried, 0, sizeof tried); for (int ps = 1; ps < 3 && !got; ps++) { pass_mode = pm[ps]; allow_drop = ad[ps]; dijkstra(start); got = pick_goal(1); } }
+        }
+        if (!got && fast_mode()) {      // nothing else is left: now take the one way drops
+            allow_oneway = 1; pass_mode = 1; allow_drop = 1; dijkstra(start); got = pick_goal(0); if (!got) got = pick_goal(1);
+        }
+        if (!got && fast_mode()) { exit_ok = 1; rebuild(); okc[start] = 1; }
         // exit: no drops if possible
         for (int ps = 1; ps < 3 && !got; ps++) { pass_mode = pm[ps]; allow_drop = ad[ps]; dijkstra(start); got = pick_goal(2); }
         if (!got && fast_mode()) { force_levers = 1; for (int ps = 1; ps < 3 && !got; ps++) { pass_mode = pm[ps]; allow_drop = ad[ps]; dijkstra(start); got = pick_goal(1); } force_levers = 0; }
@@ -1155,7 +1246,7 @@ fast_goal:
     if (fast_mode()) {      // time spent per goal, summed over all attempts: goals that alternate must not go on forever
         static short sp_item[600], sp_mon[512], sp_line[8192]; static int resets; static long last_lines; long nl = 0;
         for (int i = 0; i < numlines && i < 8192; i++) nl += line_tried[i];
-        if (nl > last_lines && resets < 40) { resets++; memset(tried, 0, sizeof tried); memset(sp_item, 0, sizeof sp_item); memset(sp_mon, 0, sizeof sp_mon); for (int i = 0; i < nmons; i++) mons[i].fails = 0; }   // a trigger was used: everything may be reachable now
+        if (nl > last_lines && resets < 200) { resets++; memset(tried, 0, sizeof tried); memset(oneway_item, 0, sizeof oneway_item); memset(oneway_line, 0, sizeof oneway_line); memset(sp_item, 0, sizeof sp_item); memset(sp_mon, 0, sizeof sp_mon); for (int i = 0; i < nmons; i++) mons[i].fails = 0; }   // a trigger was used: everything may be reachable now
         last_lines = nl;
         if (goal_kind == G_ITEM && ++sp_item[goal_idx] > 1000) { tried[goal_idx] = 1; goal_kind = G_NONE; next_plan = 0; return; }
         if (goal_kind == G_KILL && ++sp_mon[goal_idx] > 1000 + mons[goal_idx].mo->info->spawnhealth) { mons[goal_idx].fails = 9; goal_kind = G_NONE; next_plan = 0; return; }
@@ -1199,7 +1290,7 @@ fast_goal:
             else if (tic - last_use_tic > 12) {
                 emit(tic, 1, KEY_USE); last_use_tic = tic; use_count++;
                 if (use_count >= 3) {
-                    forced_line = -1; line_tried[goal_idx] = 1; use_count = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + (forced_item >= 0 ? 2 : 70);
+                    forced_line = -1; line_tried[goal_idx] = 1; use_count = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + (forced_item >= 0 || (fast_mode() && lift_spec(lines[goal_idx].special)) ? 2 : 70);
                 }
             } else if (tic - last_use_tic >= 2) emit(tic, 0, KEY_USE);
         }
@@ -1262,14 +1353,20 @@ fast_goal:
                     }
                 }
             }
-            if (goal_kind == G_ITEM && lift_ahead >= 0 && lift_ahead_d < 90 && !lift_self[lift_ahead] && tic > lift_cool
+            if ((goal_kind == G_ITEM || (fast_mode() && forced_line < 0 && goal_kind != G_TIMED)) && lift_ahead >= 0 && lift_ahead_d < 90 && !lift_self[lift_ahead] && tic > lift_cool
                 && sectors[lift_ahead].floorheight - lift_low[lift_ahead] > (8 << 16) && FI(sectors[lift_ahead].floorheight) > FI(mo->z) + 24) {
                 int tl = -1;
-                for (int i = 0; i < numlines && i < 8192; i++) if (lift_spec(lines[i].special) && lines[i].tag == sectors[lift_ahead].tag) { tl = i; break; }
+                int tbd = 1 << 30;
+                for (int i = 0; i < numlines && i < 8192; i++) if (lift_spec(lines[i].special) && lines[i].tag == sectors[lift_ahead].tag) {
+                    if (!fast_mode()) { tl = i; break; }
+                    double ax, ay; int c = stand_cell_for_line(&lines[i], &ax, &ay); if (c < 0) continue;
+                    int dd = (int)hypot(ax - px, ay - py); if (dist[c] < TELE_COST * 4 && dd < tbd) { tbd = dd; tl = i; }   // near the lift, so that it is still down when we get there
+                }
                 if (tl >= 0) {
                     double fx, fy; int c = stand_cell_for_line(&lines[tl], &fx, &fy);
                     if (c >= 0) {
-                        forced_item = goal_idx; forced_until = tic + 1500; lift_cool = tic + 400;
+                        if (goal_kind == G_ITEM) forced_item = goal_idx;
+                        forced_until = tic + 1500; lift_cool = tic + 400;
                         line_tried[tl] = 0; goal_kind = use_spec(lines[tl].special) ? G_USE : G_WALK; goal_idx = tl; goal_cell = c; goal_fx = fx; goal_fy = fy; walking = 0; use_count = 0;
                         forced_line = tl; forced_lift = lift_ahead; forced_lift_f = sectors[lift_ahead].floorheight; goal_since = tic; next_plan = 0;
                         if (botlog) fprintf(botlog, "# %ld lift %d raised: triggering line %d (item %d forced)\n", tic, lift_ahead, tl, forced_item);
@@ -1292,7 +1389,7 @@ fast_goal:
                 face_travel = 1;
                 if (tic - last_use_tic > 40) { emit(tic, 1, KEY_USE); last_use_tic = tic; }
                 else if (tic - last_use_tic >= 2) emit(tic, 0, KEY_USE);
-                steer(tic, tx, ty, 0, 0);
+                if (fast_mode()) drive(tic, tx, ty, 4); else steer(tic, tx, ty, 0, 0);   // walk right up to it: another special line may lie in front
             } else {
                 steer(tic, tx, ty, 1, 1);
             }
