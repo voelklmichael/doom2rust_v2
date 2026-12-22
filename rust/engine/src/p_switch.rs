@@ -26,8 +26,8 @@ pub fn P_InitSwitchList(g: &mut GameState) {
     i = 0;
     while i < MAXSWITCHES {
         if ALPHSWITCHLIST[i as usize].episode == 0 {
-            g.p_switch.numswitches = index / 2;
-            g.p_switch.switchlist[index as usize] = -1;
+            g.world.switches.numswitches = index / 2;
+            g.world.switches.switchlist[index as usize] = -1;
             break;
         } else {
             if ALPHSWITCHLIST[i as usize].episode as i32 <= episode {
@@ -36,13 +36,13 @@ pub fn P_InitSwitchList(g: &mut GameState) {
                     String::from_utf8_lossy(&n[..n.iter().position(|&c| c == 0).unwrap_or(n.len())])
                         .into_owned()
                 };
-                g.p_switch.switchlist[index as usize] = R_TextureNumForName(g, &__n);
+                g.world.switches.switchlist[index as usize] = R_TextureNumForName(g, &__n);
                 let __n = {
                     let n = ALPHSWITCHLIST[i as usize].name2;
                     String::from_utf8_lossy(&n[..n.iter().position(|&c| c == 0).unwrap_or(n.len())])
                         .into_owned()
                 };
-                g.p_switch.switchlist[index as usize + 1] = R_TextureNumForName(g, &__n);
+                g.world.switches.switchlist[index as usize + 1] = R_TextureNumForName(g, &__n);
                 index += 2;
             }
             i += 1;
@@ -51,18 +51,19 @@ pub fn P_InitSwitchList(g: &mut GameState) {
 }
 pub fn P_StartButton(g: &mut GameState, line: LineRef, w: bwhere_e, texture: i32, time: i32) {
     for i in 0..MAXBUTTONS {
-        if g.p_switch.buttonlist[i].btimer != 0 && g.p_switch.buttonlist[i].line == line {
+        if g.world.switches.buttonlist[i].btimer != 0 && g.world.switches.buttonlist[i].line == line
+        {
             return;
         }
     }
     for i in 0..MAXBUTTONS {
-        if g.p_switch.buttonlist[i].btimer == 0 {
-            g.p_switch.buttonlist[i].line = line;
-            g.p_switch.buttonlist[i].where_0 = w;
-            g.p_switch.buttonlist[i].btexture = texture;
-            g.p_switch.buttonlist[i].btimer = time;
-            g.p_switch.buttonlist[i].soundorg =
-                SoundOrigin::sector(line.get(&g.p_setup).frontsector);
+        if g.world.switches.buttonlist[i].btimer == 0 {
+            g.world.switches.buttonlist[i].line = line;
+            g.world.switches.buttonlist[i].where_0 = w;
+            g.world.switches.buttonlist[i].btexture = texture;
+            g.world.switches.buttonlist[i].btimer = time;
+            g.world.switches.buttonlist[i].soundorg =
+                SoundOrigin::sector(line.get(&g.world.level).frontsector);
             return;
         }
     }
@@ -71,75 +72,75 @@ pub fn P_StartButton(g: &mut GameState, line: LineRef, w: bwhere_e, texture: i32
 pub fn P_ChangeSwitchTexture(g: &mut GameState, line: LineRef, useAgain: i32) {
     let mut sound: sfxenum_t;
     if useAgain == 0 {
-        line.get_mut(&mut g.p_setup).special = 0_i16;
+        line.get_mut(&mut g.world.level).special = 0_i16;
     }
-    let texTop: i32 = g.p_setup.sides[{
-        let __s = line.get(&g.p_setup).sidenum[0] as usize;
+    let texTop: i32 = g.world.level.sides[{
+        let __s = line.get(&g.world.level).sidenum[0] as usize;
         __s
     }]
     .toptexture as i32;
-    let texMid: i32 = g.p_setup.sides[{
-        let __s = line.get(&g.p_setup).sidenum[0] as usize;
+    let texMid: i32 = g.world.level.sides[{
+        let __s = line.get(&g.world.level).sidenum[0] as usize;
         __s
     }]
     .midtexture as i32;
-    let texBot: i32 = g.p_setup.sides[{
-        let __s = line.get(&g.p_setup).sidenum[0] as usize;
+    let texBot: i32 = g.world.level.sides[{
+        let __s = line.get(&g.world.level).sidenum[0] as usize;
         __s
     }]
     .bottomtexture as i32;
     sound = sfx_swtchn;
-    if line.get(&g.p_setup).special as i32 == 11 {
+    if line.get(&g.world.level).special as i32 == 11 {
         sound = sfx_swtchx;
     }
-    for i in 0..g.p_switch.numswitches * 2 {
-        if g.p_switch.switchlist[i as usize] == texTop {
+    for i in 0..g.world.switches.numswitches * 2 {
+        if g.world.switches.switchlist[i as usize] == texTop {
             {
-                let __a0 = g.p_switch.buttonlist[0].soundorg;
+                let __a0 = g.world.switches.buttonlist[0].soundorg;
                 S_StartSound(g, __a0, sound);
             };
             {
-                let __s = line.get(&g.p_setup).sidenum[0] as usize;
-                let __v = g.p_switch.switchlist[(i ^ 1) as usize] as i16;
-                g.p_setup.sides[__s].toptexture = __v;
+                let __s = line.get(&g.world.level).sidenum[0] as usize;
+                let __v = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
+                g.world.level.sides[__s].toptexture = __v;
             }
             if useAgain != 0 {
                 {
-                    let __a2 = g.p_switch.switchlist[i as usize];
+                    let __a2 = g.world.switches.switchlist[i as usize];
                     P_StartButton(g, line, top, __a2, BUTTONTIME);
                 };
             }
             return;
-        } else if g.p_switch.switchlist[i as usize] == texMid {
+        } else if g.world.switches.switchlist[i as usize] == texMid {
             {
-                let __a0 = g.p_switch.buttonlist[0].soundorg;
+                let __a0 = g.world.switches.buttonlist[0].soundorg;
                 S_StartSound(g, __a0, sound);
             };
             {
-                let __s = line.get(&g.p_setup).sidenum[0] as usize;
-                let __v = g.p_switch.switchlist[(i ^ 1) as usize] as i16;
-                g.p_setup.sides[__s].midtexture = __v;
+                let __s = line.get(&g.world.level).sidenum[0] as usize;
+                let __v = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
+                g.world.level.sides[__s].midtexture = __v;
             }
             if useAgain != 0 {
                 {
-                    let __a2 = g.p_switch.switchlist[i as usize];
+                    let __a2 = g.world.switches.switchlist[i as usize];
                     P_StartButton(g, line, middle, __a2, BUTTONTIME);
                 };
             }
             return;
-        } else if g.p_switch.switchlist[i as usize] == texBot {
+        } else if g.world.switches.switchlist[i as usize] == texBot {
             {
-                let __a0 = g.p_switch.buttonlist[0].soundorg;
+                let __a0 = g.world.switches.buttonlist[0].soundorg;
                 S_StartSound(g, __a0, sound);
             };
             {
-                let __s = line.get(&g.p_setup).sidenum[0] as usize;
-                let __v = g.p_switch.switchlist[(i ^ 1) as usize] as i16;
-                g.p_setup.sides[__s].bottomtexture = __v;
+                let __s = line.get(&g.world.level).sidenum[0] as usize;
+                let __v = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
+                g.world.level.sides[__s].bottomtexture = __v;
             }
             if useAgain != 0 {
                 {
-                    let __a2 = g.p_switch.switchlist[i as usize];
+                    let __a2 = g.world.switches.switchlist[i as usize];
                     P_StartButton(g, line, bottom, __a2, BUTTONTIME);
                 };
             }
@@ -149,17 +150,17 @@ pub fn P_ChangeSwitchTexture(g: &mut GameState, line: LineRef, useAgain: i32) {
 }
 pub fn P_UseSpecialLine(g: &mut GameState, thing: MobjRef, line: LineRef, side: i32) -> bool {
     if side != 0 {
-        match line.get(&g.p_setup).special as i32 {
+        match line.get(&g.world.level).special as i32 {
             124 => {}
             _ => return false,
         }
     }
-    if g.p_tick.mobj(thing).player.is_none() {
-        if line.get(&g.p_setup).flags as i32 & ML_SECRET != 0 {
+    if g.world.thinkers.mobj(thing).player.is_none() {
+        if line.get(&g.world.level).flags as i32 & ML_SECRET != 0 {
             return false;
         }
         let mut current_block_6: u64;
-        match line.get(&g.p_setup).special as i32 {
+        match line.get(&g.world.level).special as i32 {
             1 => {
                 current_block_6 = 3640593987805443782;
             }
@@ -180,7 +181,7 @@ pub fn P_UseSpecialLine(g: &mut GameState, thing: MobjRef, line: LineRef, side: 
         if current_block_6 == 4277766904657099408 {}
     }
     let mut current_block_108: u64;
-    match line.get(&g.p_setup).special as i32 {
+    match line.get(&g.world.level).special as i32 {
         1 => {
             current_block_108 = 17936095999271763517;
         }

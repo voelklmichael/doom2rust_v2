@@ -541,9 +541,9 @@ pub fn G_Ticker(g: &mut GameState) {
                         I_Error(g, __a0);
                     };
                 }
-                if !!g.p_tick.alive(g.g_game.players[i].mo) {
+                if !!g.world.thinkers.alive(g.g_game.players[i].mo) {
                     g.g_game.consistancy[i][buf as usize] =
-                        g.p_tick.mobj(g.g_game.players[i].mo).x.0 as byte;
+                        g.world.thinkers.mobj(g.g_game.players[i].mo).x.0 as byte;
                 } else {
                     g.g_game.consistancy[i][buf as usize] = g.m_random.rndindex as byte;
                 }
@@ -600,7 +600,7 @@ pub fn G_PlayerFinishLevel(g: &mut GameState, player: usize) {
     let p = &mut g.g_game.players[player];
     p.powers.fill(0);
     p.cards.fill(false);
-    g.p_tick.mobj_mut(p.mo).flags &= !(MF_SHADOW);
+    g.world.thinkers.mobj_mut(p.mo).flags &= !(MF_SHADOW);
     p.extralight = 0;
     p.fixedcolormap = 0;
     p.damagecount = 0;
@@ -628,10 +628,12 @@ pub fn G_PlayerReborn(g: &mut GameState, player: usize) {
     p.maxammo = maxammo;
 }
 pub fn G_CheckSpot(g: &mut GameState, playernum: usize, mthing: mapthing_t) -> bool {
-    if !g.p_tick.alive(g.g_game.players[playernum].mo) {
+    if !g.world.thinkers.alive(g.g_game.players[playernum].mo) {
         for i in 0..playernum {
-            if g.p_tick.mobj(g.g_game.players[i].mo).x == Fixed((mthing.x as i32) << FRACBITS)
-                && g.p_tick.mobj(g.g_game.players[i].mo).y == Fixed((mthing.y as i32) << FRACBITS)
+            if g.world.thinkers.mobj(g.g_game.players[i].mo).x
+                == Fixed((mthing.x as i32) << FRACBITS)
+                && g.world.thinkers.mobj(g.g_game.players[i].mo).y
+                    == Fixed((mthing.y as i32) << FRACBITS)
             {
                 return false;
             }
@@ -653,7 +655,7 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: usize, mthing: mapthing_t) -> b
     g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize] =
         g.g_game.players[playernum].mo;
     g.g_game.bodyqueslot += 1;
-    let ss: SubsectorRef = R_PointInSubsector(&g.p_setup, x, y);
+    let ss: SubsectorRef = R_PointInSubsector(&g.world.level, x, y);
     let xa: Fixed;
     let ya: Fixed;
 
@@ -690,7 +692,10 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: usize, mthing: mapthing_t) -> b
         g,
         x + 20 * xa,
         y + 20 * ya,
-        ss.get(&g.p_setup).sector.get(&g.p_setup).floorheight,
+        ss.get(&g.world.level)
+            .sector
+            .get(&g.world.level)
+            .floorheight,
         MT_TFOG,
     );
     if g.g_game.players[g.g_game.consoleplayer].viewz != Fixed(1) {
@@ -701,7 +706,7 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: usize, mthing: mapthing_t) -> b
 pub fn G_DeathMatchSpawnPlayer(g: &mut GameState, playernum: usize) {
     let mut i: i32;
 
-    let selections: i32 = g.p_setup.deathmatch_n as i32;
+    let selections: i32 = g.world.level.deathmatch_n as i32;
     if selections < 4 {
         I_Error(
             g,
@@ -710,40 +715,43 @@ pub fn G_DeathMatchSpawnPlayer(g: &mut GameState, playernum: usize) {
     }
     for _ in 0..20 {
         i = P_Random(g) % selections;
-        let __ms = g.p_setup.deathmatchstarts[i as usize];
+        let __ms = g.world.level.deathmatchstarts[i as usize];
         if G_CheckSpot(g, playernum, __ms) {
-            g.p_setup.deathmatchstarts[i as usize].type_0 = (playernum + 1) as i16;
+            g.world.level.deathmatchstarts[i as usize].type_0 = (playernum + 1) as i16;
             {
-                let __a0 = g.p_setup.deathmatchstarts[i as usize];
+                let __a0 = g.world.level.deathmatchstarts[i as usize];
                 P_SpawnPlayer(g, __a0);
             };
             return;
         }
     }
-    P_SpawnPlayer(g, g.p_setup.playerstarts[playernum]);
+    P_SpawnPlayer(g, g.world.level.playerstarts[playernum]);
 }
 pub fn G_DoReborn(g: &mut GameState, playernum: usize) {
     if !g.g_game.netgame {
         g.g_game.gameaction = ga_loadlevel;
     } else {
-        g.p_tick.mobj_mut(g.g_game.players[playernum].mo).player = PlayerRef::NONE;
+        g.world
+            .thinkers
+            .mobj_mut(g.g_game.players[playernum].mo)
+            .player = PlayerRef::NONE;
         if g.g_game.deathmatch != 0 {
             G_DeathMatchSpawnPlayer(g, playernum);
             return;
         }
-        if G_CheckSpot(g, playernum, g.p_setup.playerstarts[playernum]) {
-            P_SpawnPlayer(g, g.p_setup.playerstarts[playernum]);
+        if G_CheckSpot(g, playernum, g.world.level.playerstarts[playernum]) {
+            P_SpawnPlayer(g, g.world.level.playerstarts[playernum]);
             return;
         }
         for i in 0..MAXPLAYERS {
-            if G_CheckSpot(g, playernum, g.p_setup.playerstarts[i]) {
-                g.p_setup.playerstarts[i].type_0 = (playernum + 1) as i16;
-                P_SpawnPlayer(g, g.p_setup.playerstarts[i]);
-                g.p_setup.playerstarts[i].type_0 = (i + 1) as i16;
+            if G_CheckSpot(g, playernum, g.world.level.playerstarts[i]) {
+                g.world.level.playerstarts[i].type_0 = (playernum + 1) as i16;
+                P_SpawnPlayer(g, g.world.level.playerstarts[i]);
+                g.world.level.playerstarts[i].type_0 = (i + 1) as i16;
                 return;
             }
         }
-        P_SpawnPlayer(g, g.p_setup.playerstarts[playernum]);
+        P_SpawnPlayer(g, g.world.level.playerstarts[playernum]);
     };
 }
 pub fn G_ScreenShot(g: &mut GameState) {
@@ -860,7 +868,7 @@ pub fn G_DoCompleted(g: &mut GameState) {
         g.g_game.wminfo.plyr[i].skills = g.g_game.players[i].killcount;
         g.g_game.wminfo.plyr[i].sitems = g.g_game.players[i].itemcount;
         g.g_game.wminfo.plyr[i].ssecret = g.g_game.players[i].secretcount;
-        g.g_game.wminfo.plyr[i].stime = g.p_tick.leveltime;
+        g.g_game.wminfo.plyr[i].stime = g.world.thinkers.leveltime;
         g.g_game.wminfo.plyr[i].frags = g.g_game.players[i].frags;
     }
     g.g_game.gamestate = GS_INTERMISSION;
@@ -920,14 +928,14 @@ pub fn G_DoLoadGame(g: &mut GameState) {
         g.p_saveg.save_stream.take();
         return;
     }
-    let savedleveltime: i32 = g.p_tick.leveltime;
+    let savedleveltime: i32 = g.world.thinkers.leveltime;
     {
         let __a0 = g.g_game.gameskill;
         let __a1 = g.g_game.gameepisode;
         let __a2 = g.g_game.gamemap;
         G_InitNew(g, __a0, __a1, __a2);
     };
-    g.p_tick.leveltime = savedleveltime;
+    g.world.thinkers.leveltime = savedleveltime;
     P_UnArchivePlayers(g);
     P_UnArchiveWorld(g);
     P_UnArchiveThinkers(g);

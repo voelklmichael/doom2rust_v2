@@ -7,32 +7,32 @@ use crate::p_spec::P_PlayerInSpecialSector;
 use crate::r_main::R_PointToAngle2;
 use crate::types::*;
 pub fn P_Thrust(g: &mut GameState, player: PlayerRef, angle: Angle, move_0: Fixed) {
-    g.p_tick.mobj_mut(player.get(&g.g_game).mo).momx += move_0 * angle.cos();
-    g.p_tick.mobj_mut(player.get(&g.g_game).mo).momy += move_0 * angle.sin();
+    g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).momx += move_0 * angle.cos();
+    g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).momy += move_0 * angle.sin();
 }
 pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
-    player.get_mut(&mut g.g_game).bob = (g.p_tick.mobj(player.get(&g.g_game).mo).momx
-        * g.p_tick.mobj(player.get(&g.g_game).mo).momx)
-        + (g.p_tick.mobj(player.get(&g.g_game).mo).momy
-            * g.p_tick.mobj(player.get(&g.g_game).mo).momy);
+    player.get_mut(&mut g.g_game).bob = (g.world.thinkers.mobj(player.get(&g.g_game).mo).momx
+        * g.world.thinkers.mobj(player.get(&g.g_game).mo).momx)
+        + (g.world.thinkers.mobj(player.get(&g.g_game).mo).momy
+            * g.world.thinkers.mobj(player.get(&g.g_game).mo).momy);
     player.get_mut(&mut g.g_game).bob >>= 2;
     if player.get(&g.g_game).bob > Fixed(MAXBOB) {
         player.get_mut(&mut g.g_game).bob = Fixed(MAXBOB);
     }
-    if player.get(&g.g_game).cheats & CF_NOMOMENTUM != 0 || !g.p_user.onground {
+    if player.get(&g.g_game).cheats & CF_NOMOMENTUM != 0 || !g.world.user.onground {
         player.get_mut(&mut g.g_game).viewz =
-            g.p_tick.mobj(player.get(&g.g_game).mo).z + VIEWHEIGHT;
+            g.world.thinkers.mobj(player.get(&g.g_game).mo).z + VIEWHEIGHT;
         if player.get(&g.g_game).viewz
-            > g.p_tick.mobj(player.get(&g.g_game).mo).ceilingz - 4 * FRACUNIT
+            > g.world.thinkers.mobj(player.get(&g.g_game).mo).ceilingz - 4 * FRACUNIT
         {
             player.get_mut(&mut g.g_game).viewz =
-                g.p_tick.mobj(player.get(&g.g_game).mo).ceilingz - 4 * FRACUNIT;
+                g.world.thinkers.mobj(player.get(&g.g_game).mo).ceilingz - 4 * FRACUNIT;
         }
         player.get_mut(&mut g.g_game).viewz =
-            g.p_tick.mobj(player.get(&g.g_game).mo).z + player.get(&g.g_game).viewheight;
+            g.world.thinkers.mobj(player.get(&g.g_game).mo).z + player.get(&g.g_game).viewheight;
         return;
     }
-    let angle: i32 = (FINEANGLES / 20 * g.p_tick.leveltime) & FINEMASK;
+    let angle: i32 = (FINEANGLES / 20 * g.world.thinkers.leveltime) & FINEMASK;
     let bob: Fixed =
         (player.get(&g.g_game).bob / Fixed(2).0) * crate::tables::FINESINE[angle as usize];
     if player.get(&g.g_game).playerstate == PST_LIVE {
@@ -56,36 +56,39 @@ pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
         }
     }
     player.get_mut(&mut g.g_game).viewz =
-        g.p_tick.mobj(player.get(&g.g_game).mo).z + player.get(&g.g_game).viewheight + bob;
-    if player.get(&g.g_game).viewz > g.p_tick.mobj(player.get(&g.g_game).mo).ceilingz - 4 * FRACUNIT
+        g.world.thinkers.mobj(player.get(&g.g_game).mo).z + player.get(&g.g_game).viewheight + bob;
+    if player.get(&g.g_game).viewz
+        > g.world.thinkers.mobj(player.get(&g.g_game).mo).ceilingz - 4 * FRACUNIT
     {
         player.get_mut(&mut g.g_game).viewz =
-            g.p_tick.mobj(player.get(&g.g_game).mo).ceilingz - 4 * FRACUNIT;
+            g.world.thinkers.mobj(player.get(&g.g_game).mo).ceilingz - 4 * FRACUNIT;
     }
 }
 pub fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
-    g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = g
-        .p_tick
+    g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).angle = g
+        .world
+        .thinkers
         .mobj(player.get(&g.g_game).mo)
         .angle
         .wrapping_add(Angle(
             ((player.get(&g.g_game).cmd.angleturn as i32) << 16) as u32,
         ));
-    g.p_user.onground =
-        g.p_tick.mobj(player.get(&g.g_game).mo).z <= g.p_tick.mobj(player.get(&g.g_game).mo).floorz;
-    if player.get(&g.g_game).cmd.forwardmove as i32 != 0 && g.p_user.onground {
+    g.world.user.onground = g.world.thinkers.mobj(player.get(&g.g_game).mo).z
+        <= g.world.thinkers.mobj(player.get(&g.g_game).mo).floorz;
+    if player.get(&g.g_game).cmd.forwardmove as i32 != 0 && g.world.user.onground {
         P_Thrust(
             g,
             player,
-            g.p_tick.mobj(player.get(&g.g_game).mo).angle,
+            g.world.thinkers.mobj(player.get(&g.g_game).mo).angle,
             Fixed((player.get(&g.g_game).cmd.forwardmove) as i32) * 2048,
         );
     }
-    if player.get(&g.g_game).cmd.sidemove as i32 != 0 && g.p_user.onground {
+    if player.get(&g.g_game).cmd.sidemove as i32 != 0 && g.world.user.onground {
         P_Thrust(
             g,
             player,
-            g.p_tick
+            g.world
+                .thinkers
                 .mobj(player.get(&g.g_game).mo)
                 .angle
                 .wrapping_sub(ANG90),
@@ -94,7 +97,7 @@ pub fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
     }
     if (player.get(&g.g_game).cmd.forwardmove as i32 != 0
         || player.get(&g.g_game).cmd.sidemove as i32 != 0)
-        && g.p_tick.mobj(player.get(&g.g_game).mo).state == StateRef::from_index(S_PLAY)
+        && g.world.thinkers.mobj(player.get(&g.g_game).mo).state == StateRef::from_index(S_PLAY)
     {
         P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_RUN1);
     }
@@ -110,33 +113,36 @@ pub fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
         player.get_mut(&mut g.g_game).viewheight = 6 * FRACUNIT;
     }
     player.get_mut(&mut g.g_game).deltaviewheight = Fixed(0);
-    g.p_user.onground =
-        g.p_tick.mobj(player.get(&g.g_game).mo).z <= g.p_tick.mobj(player.get(&g.g_game).mo).floorz;
+    g.world.user.onground = g.world.thinkers.mobj(player.get(&g.g_game).mo).z
+        <= g.world.thinkers.mobj(player.get(&g.g_game).mo).floorz;
     P_CalcHeight(g, player);
-    if !!g.p_tick.alive(player.get(&g.g_game).attacker)
-        && player.get(&g.g_game).attacker.ptr(&g.p_tick) != player.get(&g.g_game).mo.ptr(&g.p_tick)
+    if !!g.world.thinkers.alive(player.get(&g.g_game).attacker)
+        && player.get(&g.g_game).attacker.ptr(&g.world.thinkers)
+            != player.get(&g.g_game).mo.ptr(&g.world.thinkers)
     {
         angle = R_PointToAngle2(
-            g.p_tick.mobj(player.get(&g.g_game).mo).x,
-            g.p_tick.mobj(player.get(&g.g_game).mo).y,
-            g.p_tick.mobj(player.get(&g.g_game).attacker).x,
-            g.p_tick.mobj(player.get(&g.g_game).attacker).y,
+            g.world.thinkers.mobj(player.get(&g.g_game).mo).x,
+            g.world.thinkers.mobj(player.get(&g.g_game).mo).y,
+            g.world.thinkers.mobj(player.get(&g.g_game).attacker).x,
+            g.world.thinkers.mobj(player.get(&g.g_game).attacker).y,
         );
-        delta = angle.wrapping_sub(g.p_tick.mobj(player.get(&g.g_game).mo).angle);
+        delta = angle.wrapping_sub(g.world.thinkers.mobj(player.get(&g.g_game).mo).angle);
         if delta < ANG5 || delta > -ANG5 {
-            g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = angle;
+            g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).angle = angle;
             if player.get(&g.g_game).damagecount != 0 {
                 player.get_mut(&mut g.g_game).damagecount -= 1;
             }
         } else if delta < ANG180 {
-            g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = g
-                .p_tick
+            g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).angle = g
+                .world
+                .thinkers
                 .mobj(player.get(&g.g_game).mo)
                 .angle
                 .wrapping_add(ANG5);
         } else {
-            g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = g
-                .p_tick
+            g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).angle = g
+                .world
+                .thinkers
                 .mobj(player.get(&g.g_game).mo)
                 .angle
                 .wrapping_sub(ANG5);
@@ -151,32 +157,36 @@ pub fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
 pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
     let mut newweapon: weapontype_t;
     if player.get(&g.g_game).cheats & CF_NOCLIP != 0 {
-        g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags |= MF_NOCLIP;
+        g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).flags |= MF_NOCLIP;
     } else {
-        g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags &= !(MF_NOCLIP);
+        g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).flags &= !(MF_NOCLIP);
     }
-    if g.p_tick.mobj(player.get(&g.g_game).mo).flags & MF_JUSTATTACKED != 0 {
+    if g.world.thinkers.mobj(player.get(&g.g_game).mo).flags & MF_JUSTATTACKED != 0 {
         player.get_mut(&mut g.g_game).cmd.angleturn = 0_i16;
         player.get_mut(&mut g.g_game).cmd.forwardmove = (0xc800_i32 / 512) as i8;
         player.get_mut(&mut g.g_game).cmd.sidemove = 0_i8;
-        g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags &= !(MF_JUSTATTACKED);
+        g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).flags &= !(MF_JUSTATTACKED);
     }
     if player.get(&g.g_game).playerstate == PST_DEAD {
         P_DeathThink(g, player);
         return;
     }
-    if g.p_tick.mobj(player.get(&g.g_game).mo).reactiontime != 0 {
-        g.p_tick.mobj_mut(player.get(&g.g_game).mo).reactiontime -= 1;
+    if g.world.thinkers.mobj(player.get(&g.g_game).mo).reactiontime != 0 {
+        g.world
+            .thinkers
+            .mobj_mut(player.get(&g.g_game).mo)
+            .reactiontime -= 1;
     } else {
         P_MovePlayer(g, player);
     }
     P_CalcHeight(g, player);
-    if g.p_tick
+    if g.world
+        .thinkers
         .mobj(player.get(&g.g_game).mo)
         .subsector
-        .get(&g.p_setup)
+        .get(&g.world.level)
         .sector
-        .get(&g.p_setup)
+        .get(&g.world.level)
         .special
         != 0
     {
@@ -228,7 +238,7 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
     if player.get(&g.g_game).powers[pw_invisibility] != 0 {
         player.get_mut(&mut g.g_game).powers[pw_invisibility] -= 1;
         if player.get(&g.g_game).powers[pw_invisibility] == 0 {
-            g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags &= !(MF_SHADOW);
+            g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).flags &= !(MF_SHADOW);
         }
     }
     if player.get(&g.g_game).powers[pw_infrared] != 0 {

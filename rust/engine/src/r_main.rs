@@ -381,7 +381,7 @@ pub fn R_RenderPlayerView(g: &mut GameState, player: usize) {
     R_ClearSprites(&mut scene(g));
     NetUpdate(g);
     {
-        let __a0 = g.p_setup.numnodes - 1;
+        let __a0 = g.world.level.numnodes - 1;
         R_RenderBSPNode(&mut scene(g), __a0);
     };
     NetUpdate(g);

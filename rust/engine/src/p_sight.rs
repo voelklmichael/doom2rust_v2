@@ -161,19 +161,19 @@ impl SightTrace {
 
 /// True if `t1` can see any part of `t2`.
 pub fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> bool {
-    let looker = g.p_tick.mobj(t1);
-    let target = g.p_tick.mobj(t2);
+    let looker = g.world.thinkers.mobj(t1);
+    let target = g.world.thinkers.mobj(t2);
 
     // The REJECT lump rules out most sector pairs.
-    let s1 = looker.subsector.get(&g.p_setup).sector.0 as i32;
-    let s2 = target.subsector.get(&g.p_setup).sector.0 as i32;
-    let pnum = s1 * g.p_setup.numsectors + s2;
-    let reject = g.p_setup.rejectmatrix.get((pnum >> 3) as usize);
+    let s1 = looker.subsector.get(&g.world.level).sector.0 as i32;
+    let s2 = target.subsector.get(&g.world.level).sector.0 as i32;
+    let pnum = s1 * g.world.level.numsectors + s2;
+    let reject = g.world.level.rejectmatrix.get((pnum >> 3) as usize);
     if reject.copied().unwrap_or(0) as i32 & (1 << (pnum & 7)) != 0 {
         return false;
     }
 
-    g.p_setup.validcount += 1;
+    g.world.level.validcount += 1;
     let zstart = looker.z + looker.height - Fixed(looker.height >> 2);
     let mut trace = SightTrace {
         zstart,
@@ -187,8 +187,8 @@ pub fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> bool {
         },
         t2x: target.x,
         t2y: target.y,
-        validcount: g.p_setup.validcount,
+        validcount: g.world.level.validcount,
     };
-    let root = g.p_setup.numnodes - 1;
-    trace.cross_bsp_node(&mut g.p_setup, root)
+    let root = g.world.level.numnodes - 1;
+    trace.cross_bsp_node(&mut g.world.level, root)
 }

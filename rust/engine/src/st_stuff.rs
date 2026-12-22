@@ -65,10 +65,11 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 if g.g_game.players[g.ui.status_bar.plyr].cheats & CF_GODMODE != 0 {
                     if !g.g_game.players[g.ui.status_bar.plyr]
                         .mo
-                        .ptr(&g.p_tick)
+                        .ptr(&g.world.thinkers)
                         .is_null()
                     {
-                        g.p_tick
+                        g.world
+                            .thinkers
                             .mobj_mut(g.g_game.players[g.ui.status_bar.plyr].mo)
                             .health = 100;
                     }
@@ -188,12 +189,19 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
             } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_mypos, ev.data2 as i8) {
                 let buf_0 = ::alloc::format!(
                     "ang=0x{:x};x,y=(0x{:x},0x{:x})",
-                    g.p_tick
+                    g.world
+                        .thinkers
                         .mobj(g.g_game.players[g.g_game.consoleplayer].mo)
                         .angle
                         .0,
-                    g.p_tick.mobj(g.g_game.players[g.g_game.consoleplayer].mo).x,
-                    g.p_tick.mobj(g.g_game.players[g.g_game.consoleplayer].mo).y
+                    g.world
+                        .thinkers
+                        .mobj(g.g_game.players[g.g_game.consoleplayer].mo)
+                        .x,
+                    g.world
+                        .thinkers
+                        .mobj(g.g_game.players[g.g_game.consoleplayer].mo)
+                        .y
                 );
                 g.g_game.players[g.ui.status_bar.plyr].message =
                     Some(crate::cstr::intern(g, &buf_0));
@@ -285,12 +293,14 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
         && g.g_game.players[g.ui.status_bar.plyr].damagecount != 0
         && !g.g_game.players[g.ui.status_bar.plyr]
             .attacker
-            .ptr(&g.p_tick)
+            .ptr(&g.world.thinkers)
             .is_null()
         && g.g_game.players[g.ui.status_bar.plyr]
             .attacker
-            .ptr(&g.p_tick)
-            != g.g_game.players[g.ui.status_bar.plyr].mo.ptr(&g.p_tick)
+            .ptr(&g.world.thinkers)
+            != g.g_game.players[g.ui.status_bar.plyr]
+                .mo
+                .ptr(&g.world.thinkers)
     {
         g.ui.status_bar.priority = 7;
         if g.g_game.players[g.ui.status_bar.plyr].health - g.ui.status_bar.st_oldhealth
@@ -300,32 +310,45 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
             g.ui.status_bar.st_faceindex = ST_calcPainOffset(g) + ST_OUCHOFFSET;
         } else {
             badguyangle = {
-                let __a0 = g.p_tick.mobj(g.g_game.players[g.ui.status_bar.plyr].mo).x;
-                let __a1 = g.p_tick.mobj(g.g_game.players[g.ui.status_bar.plyr].mo).y;
+                let __a0 = g
+                    .world
+                    .thinkers
+                    .mobj(g.g_game.players[g.ui.status_bar.plyr].mo)
+                    .x;
+                let __a1 = g
+                    .world
+                    .thinkers
+                    .mobj(g.g_game.players[g.ui.status_bar.plyr].mo)
+                    .y;
                 let __a2 = g
-                    .p_tick
+                    .world
+                    .thinkers
                     .mobj(g.g_game.players[g.ui.status_bar.plyr].attacker)
                     .x;
                 let __a3 = g
-                    .p_tick
+                    .world
+                    .thinkers
                     .mobj(g.g_game.players[g.ui.status_bar.plyr].attacker)
                     .y;
                 R_PointToAngle2(__a0, __a1, __a2, __a3)
             };
             if badguyangle
-                > g.p_tick
+                > g.world
+                    .thinkers
                     .mobj(g.g_game.players[g.ui.status_bar.plyr].mo)
                     .angle
             {
                 diffang = badguyangle.wrapping_sub(
-                    g.p_tick
+                    g.world
+                        .thinkers
                         .mobj(g.g_game.players[g.ui.status_bar.plyr].mo)
                         .angle,
                 );
                 i = (diffang > ANG180) as i32;
             } else {
                 diffang = g
-                    .p_tick
+                    .world
+                    .thinkers
                     .mobj(g.g_game.players[g.ui.status_bar.plyr].mo)
                     .angle
                     .wrapping_sub(badguyangle);

@@ -7,98 +7,108 @@ use crate::types::LineRef;
 use crate::types::SectorRef;
 use crate::types::*;
 pub fn T_FireFlicker(g: &mut GameState, flick: SpecialRef) {
-    g.p_tick.flicker_mut(flick).count -= 1;
-    if g.p_tick.flicker(flick).count != 0 {
+    g.world.thinkers.flicker_mut(flick).count -= 1;
+    if g.world.thinkers.flicker(flick).count != 0 {
         return;
     }
     let amount: i32 = (P_Random(g) & 3) * 16;
-    if (g.p_tick.flicker(flick).sector).get(&g.p_setup).lightlevel as i32 - amount
-        < g.p_tick.flicker(flick).minlight
+    if (g.world.thinkers.flicker(flick).sector)
+        .get(&g.world.level)
+        .lightlevel as i32
+        - amount
+        < g.world.thinkers.flicker(flick).minlight
     {
-        (g.p_tick.flicker(flick).sector)
-            .get_mut(&mut g.p_setup)
-            .lightlevel = g.p_tick.flicker(flick).minlight as i16;
+        (g.world.thinkers.flicker(flick).sector)
+            .get_mut(&mut g.world.level)
+            .lightlevel = g.world.thinkers.flicker(flick).minlight as i16;
     } else {
-        (g.p_tick.flicker(flick).sector)
-            .get_mut(&mut g.p_setup)
-            .lightlevel = (g.p_tick.flicker(flick).maxlight - amount) as i16;
+        (g.world.thinkers.flicker(flick).sector)
+            .get_mut(&mut g.world.level)
+            .lightlevel = (g.world.thinkers.flicker(flick).maxlight - amount) as i16;
     }
-    g.p_tick.flicker_mut(flick).count = 4;
+    g.world.thinkers.flicker_mut(flick).count = 4;
 }
 pub fn P_SpawnFireFlicker(g: &mut GameState, sector: SectorRef) {
-    sector.get_mut(&mut g.p_setup).special = 0_i16;
+    sector.get_mut(&mut g.world.level).special = 0_i16;
     let flick: SpecialRef = P_AddSpecial::<fireflicker_t>(g);
-    g.p_tick.flicker_mut(flick).sector = sector;
-    g.p_tick.flicker_mut(flick).maxlight = sector.get(&g.p_setup).lightlevel as i32;
-    g.p_tick.flicker_mut(flick).minlight =
-        P_FindMinSurroundingLight(g, sector, sector.get(&g.p_setup).lightlevel as i32) + 16;
-    g.p_tick.flicker_mut(flick).count = 4;
+    g.world.thinkers.flicker_mut(flick).sector = sector;
+    g.world.thinkers.flicker_mut(flick).maxlight = sector.get(&g.world.level).lightlevel as i32;
+    g.world.thinkers.flicker_mut(flick).minlight =
+        P_FindMinSurroundingLight(g, sector, sector.get(&g.world.level).lightlevel as i32) + 16;
+    g.world.thinkers.flicker_mut(flick).count = 4;
 }
 pub fn T_LightFlash(g: &mut GameState, flash: SpecialRef) {
-    g.p_tick.flash_mut(flash).count -= 1;
-    if g.p_tick.flash(flash).count != 0 {
+    g.world.thinkers.flash_mut(flash).count -= 1;
+    if g.world.thinkers.flash(flash).count != 0 {
         return;
     }
-    if (g.p_tick.flash(flash).sector).get(&g.p_setup).lightlevel as i32
-        == g.p_tick.flash(flash).maxlight
+    if (g.world.thinkers.flash(flash).sector)
+        .get(&g.world.level)
+        .lightlevel as i32
+        == g.world.thinkers.flash(flash).maxlight
     {
-        (g.p_tick.flash(flash).sector)
-            .get_mut(&mut g.p_setup)
-            .lightlevel = g.p_tick.flash(flash).minlight as i16;
-        g.p_tick.flash_mut(flash).count = (P_Random(g) & g.p_tick.flash(flash).mintime) + 1;
+        (g.world.thinkers.flash(flash).sector)
+            .get_mut(&mut g.world.level)
+            .lightlevel = g.world.thinkers.flash(flash).minlight as i16;
+        g.world.thinkers.flash_mut(flash).count =
+            (P_Random(g) & g.world.thinkers.flash(flash).mintime) + 1;
     } else {
-        (g.p_tick.flash(flash).sector)
-            .get_mut(&mut g.p_setup)
-            .lightlevel = g.p_tick.flash(flash).maxlight as i16;
-        g.p_tick.flash_mut(flash).count = (P_Random(g) & g.p_tick.flash(flash).maxtime) + 1;
+        (g.world.thinkers.flash(flash).sector)
+            .get_mut(&mut g.world.level)
+            .lightlevel = g.world.thinkers.flash(flash).maxlight as i16;
+        g.world.thinkers.flash_mut(flash).count =
+            (P_Random(g) & g.world.thinkers.flash(flash).maxtime) + 1;
     };
 }
 pub fn P_SpawnLightFlash(g: &mut GameState, sector: SectorRef) {
-    sector.get_mut(&mut g.p_setup).special = 0_i16;
+    sector.get_mut(&mut g.world.level).special = 0_i16;
     let flash: SpecialRef = P_AddSpecial::<lightflash_t>(g);
-    g.p_tick.flash_mut(flash).sector = sector;
-    g.p_tick.flash_mut(flash).maxlight = sector.get(&g.p_setup).lightlevel as i32;
-    g.p_tick.flash_mut(flash).minlight =
-        P_FindMinSurroundingLight(g, sector, sector.get(&g.p_setup).lightlevel as i32);
-    g.p_tick.flash_mut(flash).maxtime = 64;
-    g.p_tick.flash_mut(flash).mintime = 7;
-    g.p_tick.flash_mut(flash).count = (P_Random(g) & g.p_tick.flash(flash).maxtime) + 1;
+    g.world.thinkers.flash_mut(flash).sector = sector;
+    g.world.thinkers.flash_mut(flash).maxlight = sector.get(&g.world.level).lightlevel as i32;
+    g.world.thinkers.flash_mut(flash).minlight =
+        P_FindMinSurroundingLight(g, sector, sector.get(&g.world.level).lightlevel as i32);
+    g.world.thinkers.flash_mut(flash).maxtime = 64;
+    g.world.thinkers.flash_mut(flash).mintime = 7;
+    g.world.thinkers.flash_mut(flash).count =
+        (P_Random(g) & g.world.thinkers.flash(flash).maxtime) + 1;
 }
 pub fn T_StrobeFlash(g: &mut GameState, flash: SpecialRef) {
-    g.p_tick.strobe_mut(flash).count -= 1;
-    if g.p_tick.strobe(flash).count != 0 {
+    g.world.thinkers.strobe_mut(flash).count -= 1;
+    if g.world.thinkers.strobe(flash).count != 0 {
         return;
     }
-    if (g.p_tick.strobe(flash).sector).get(&g.p_setup).lightlevel as i32
-        == g.p_tick.strobe(flash).minlight
+    if (g.world.thinkers.strobe(flash).sector)
+        .get(&g.world.level)
+        .lightlevel as i32
+        == g.world.thinkers.strobe(flash).minlight
     {
-        (g.p_tick.strobe(flash).sector)
-            .get_mut(&mut g.p_setup)
-            .lightlevel = g.p_tick.strobe(flash).maxlight as i16;
-        g.p_tick.strobe_mut(flash).count = g.p_tick.strobe(flash).brighttime;
+        (g.world.thinkers.strobe(flash).sector)
+            .get_mut(&mut g.world.level)
+            .lightlevel = g.world.thinkers.strobe(flash).maxlight as i16;
+        g.world.thinkers.strobe_mut(flash).count = g.world.thinkers.strobe(flash).brighttime;
     } else {
-        (g.p_tick.strobe(flash).sector)
-            .get_mut(&mut g.p_setup)
-            .lightlevel = g.p_tick.strobe(flash).minlight as i16;
-        g.p_tick.strobe_mut(flash).count = g.p_tick.strobe(flash).darktime;
+        (g.world.thinkers.strobe(flash).sector)
+            .get_mut(&mut g.world.level)
+            .lightlevel = g.world.thinkers.strobe(flash).minlight as i16;
+        g.world.thinkers.strobe_mut(flash).count = g.world.thinkers.strobe(flash).darktime;
     };
 }
 pub fn P_SpawnStrobeFlash(g: &mut GameState, sector: SectorRef, fastOrSlow: i32, inSync: i32) {
     let flash: SpecialRef = P_AddSpecial::<strobe_t>(g);
-    g.p_tick.strobe_mut(flash).sector = sector;
-    g.p_tick.strobe_mut(flash).darktime = fastOrSlow;
-    g.p_tick.strobe_mut(flash).brighttime = STROBEBRIGHT;
-    g.p_tick.strobe_mut(flash).maxlight = sector.get(&g.p_setup).lightlevel as i32;
-    g.p_tick.strobe_mut(flash).minlight =
-        P_FindMinSurroundingLight(g, sector, sector.get(&g.p_setup).lightlevel as i32);
-    if g.p_tick.strobe(flash).minlight == g.p_tick.strobe(flash).maxlight {
-        g.p_tick.strobe_mut(flash).minlight = 0;
+    g.world.thinkers.strobe_mut(flash).sector = sector;
+    g.world.thinkers.strobe_mut(flash).darktime = fastOrSlow;
+    g.world.thinkers.strobe_mut(flash).brighttime = STROBEBRIGHT;
+    g.world.thinkers.strobe_mut(flash).maxlight = sector.get(&g.world.level).lightlevel as i32;
+    g.world.thinkers.strobe_mut(flash).minlight =
+        P_FindMinSurroundingLight(g, sector, sector.get(&g.world.level).lightlevel as i32);
+    if g.world.thinkers.strobe(flash).minlight == g.world.thinkers.strobe(flash).maxlight {
+        g.world.thinkers.strobe_mut(flash).minlight = 0;
     }
-    sector.get_mut(&mut g.p_setup).special = 0_i16;
+    sector.get_mut(&mut g.world.level).special = 0_i16;
     if inSync == 0 {
-        g.p_tick.strobe_mut(flash).count = (P_Random(g) & 7) + 1;
+        g.world.thinkers.strobe_mut(flash).count = (P_Random(g) & 7) + 1;
     } else {
-        g.p_tick.strobe_mut(flash).count = 1;
+        g.world.thinkers.strobe_mut(flash).count = 1;
     };
 }
 pub fn EV_StartLightStrobing(g: &mut GameState, line: LineRef) {
@@ -111,7 +121,7 @@ pub fn EV_StartLightStrobing(g: &mut GameState, line: LineRef) {
             break;
         }
         sec = SectorRef(secnum as i64);
-        if !sec.get(&g.p_setup).specialdata.is_none() {
+        if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
         P_SpawnStrobeFlash(g, sec, SLOWDARK, 0);
@@ -125,17 +135,17 @@ pub fn EV_TurnTagLightsOff(g: &mut GameState, line: LineRef) {
     let mut templine: LineRef;
     sector = SectorRef(0);
     j = 0;
-    while j < g.p_setup.numsectors {
-        if sector.get(&g.p_setup).tag as i32 == line.get(&g.p_setup).tag as i32 {
-            min = sector.get(&g.p_setup).lightlevel as i32;
-            for i in 0..sector.get(&g.p_setup).linecount {
-                templine = sector.line(&g.p_setup, (i) as usize);
+    while j < g.world.level.numsectors {
+        if sector.get(&g.world.level).tag as i32 == line.get(&g.world.level).tag as i32 {
+            min = sector.get(&g.world.level).lightlevel as i32;
+            for i in 0..sector.get(&g.world.level).linecount {
+                templine = sector.line(&g.world.level, (i) as usize);
                 tsec = getNextSector(g, templine, sector);
-                if !tsec.is_none() && (tsec.get(&g.p_setup).lightlevel as i32) < min {
-                    min = tsec.get(&g.p_setup).lightlevel as i32;
+                if !tsec.is_none() && (tsec.get(&g.world.level).lightlevel as i32) < min {
+                    min = tsec.get(&g.world.level).lightlevel as i32;
                 }
             }
-            sector.get_mut(&mut g.p_setup).lightlevel = min as i16;
+            sector.get_mut(&mut g.world.level).lightlevel = min as i16;
         }
         j += 1;
         sector = SectorRef(sector.0 + 1);
@@ -148,53 +158,65 @@ pub fn EV_LightTurnOn(g: &mut GameState, line: LineRef, mut bright: i32) {
     let mut templine: LineRef;
     sector = SectorRef(0);
     i = 0;
-    while i < g.p_setup.numsectors {
-        if sector.get(&g.p_setup).tag as i32 == line.get(&g.p_setup).tag as i32 {
+    while i < g.world.level.numsectors {
+        if sector.get(&g.world.level).tag as i32 == line.get(&g.world.level).tag as i32 {
             if bright == 0 {
-                for j in 0..sector.get(&g.p_setup).linecount {
-                    templine = sector.line(&g.p_setup, (j) as usize);
+                for j in 0..sector.get(&g.world.level).linecount {
+                    templine = sector.line(&g.world.level, (j) as usize);
                     temp = getNextSector(g, templine, sector);
-                    if !temp.is_none() && temp.get(&g.p_setup).lightlevel as i32 > bright {
-                        bright = temp.get(&g.p_setup).lightlevel as i32;
+                    if !temp.is_none() && temp.get(&g.world.level).lightlevel as i32 > bright {
+                        bright = temp.get(&g.world.level).lightlevel as i32;
                     }
                 }
             }
-            sector.get_mut(&mut g.p_setup).lightlevel = bright as i16;
+            sector.get_mut(&mut g.world.level).lightlevel = bright as i16;
         }
         i += 1;
         sector = SectorRef(sector.0 + 1);
     }
 }
 pub fn T_Glow(g: &mut GameState, gl: SpecialRef) {
-    match g.p_tick.glow(gl).direction {
+    match g.world.thinkers.glow(gl).direction {
         -1 => {
-            (g.p_tick.glow(gl).sector)
-                .get_mut(&mut g.p_setup)
-                .lightlevel =
-                ((g.p_tick.glow(gl).sector).get(&g.p_setup).lightlevel as i32 - GLOWSPEED) as i16;
-            if (g.p_tick.glow(gl).sector).get(&g.p_setup).lightlevel as i32
-                <= g.p_tick.glow(gl).minlight
+            (g.world.thinkers.glow(gl).sector)
+                .get_mut(&mut g.world.level)
+                .lightlevel = ((g.world.thinkers.glow(gl).sector)
+                .get(&g.world.level)
+                .lightlevel as i32
+                - GLOWSPEED) as i16;
+            if (g.world.thinkers.glow(gl).sector)
+                .get(&g.world.level)
+                .lightlevel as i32
+                <= g.world.thinkers.glow(gl).minlight
             {
-                (g.p_tick.glow(gl).sector)
-                    .get_mut(&mut g.p_setup)
-                    .lightlevel = ((g.p_tick.glow(gl).sector).get(&g.p_setup).lightlevel as i32
+                (g.world.thinkers.glow(gl).sector)
+                    .get_mut(&mut g.world.level)
+                    .lightlevel = ((g.world.thinkers.glow(gl).sector)
+                    .get(&g.world.level)
+                    .lightlevel as i32
                     + GLOWSPEED) as i16;
-                g.p_tick.glow_mut(gl).direction = 1;
+                g.world.thinkers.glow_mut(gl).direction = 1;
             }
         }
         1 => {
-            (g.p_tick.glow(gl).sector)
-                .get_mut(&mut g.p_setup)
-                .lightlevel =
-                ((g.p_tick.glow(gl).sector).get(&g.p_setup).lightlevel as i32 + GLOWSPEED) as i16;
-            if (g.p_tick.glow(gl).sector).get(&g.p_setup).lightlevel as i32
-                >= g.p_tick.glow(gl).maxlight
+            (g.world.thinkers.glow(gl).sector)
+                .get_mut(&mut g.world.level)
+                .lightlevel = ((g.world.thinkers.glow(gl).sector)
+                .get(&g.world.level)
+                .lightlevel as i32
+                + GLOWSPEED) as i16;
+            if (g.world.thinkers.glow(gl).sector)
+                .get(&g.world.level)
+                .lightlevel as i32
+                >= g.world.thinkers.glow(gl).maxlight
             {
-                (g.p_tick.glow(gl).sector)
-                    .get_mut(&mut g.p_setup)
-                    .lightlevel = ((g.p_tick.glow(gl).sector).get(&g.p_setup).lightlevel as i32
+                (g.world.thinkers.glow(gl).sector)
+                    .get_mut(&mut g.world.level)
+                    .lightlevel = ((g.world.thinkers.glow(gl).sector)
+                    .get(&g.world.level)
+                    .lightlevel as i32
                     - GLOWSPEED) as i16;
-                g.p_tick.glow_mut(gl).direction = -1;
+                g.world.thinkers.glow_mut(gl).direction = -1;
             }
         }
         _ => {}
@@ -202,10 +224,10 @@ pub fn T_Glow(g: &mut GameState, gl: SpecialRef) {
 }
 pub fn P_SpawnGlowingLight(g: &mut GameState, sector: SectorRef) {
     let gl: SpecialRef = P_AddSpecial::<glow_t>(g);
-    g.p_tick.glow_mut(gl).sector = sector;
-    g.p_tick.glow_mut(gl).minlight =
-        P_FindMinSurroundingLight(g, sector, sector.get(&g.p_setup).lightlevel as i32);
-    g.p_tick.glow_mut(gl).maxlight = sector.get(&g.p_setup).lightlevel as i32;
-    g.p_tick.glow_mut(gl).direction = -1;
-    sector.get_mut(&mut g.p_setup).special = 0_i16;
+    g.world.thinkers.glow_mut(gl).sector = sector;
+    g.world.thinkers.glow_mut(gl).minlight =
+        P_FindMinSurroundingLight(g, sector, sector.get(&g.world.level).lightlevel as i32);
+    g.world.thinkers.glow_mut(gl).maxlight = sector.get(&g.world.level).lightlevel as i32;
+    g.world.thinkers.glow_mut(gl).direction = -1;
+    sector.get_mut(&mut g.world.level).special = 0_i16;
 }
