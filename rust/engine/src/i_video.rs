@@ -29,6 +29,7 @@ impl color {
 }
 /// Converts `inp` palette indices to framebuffer pixels (each repeated `fb_scaling` times) into `out`;
 /// returns the number of bytes written.
+#[allow(deprecated)]
 pub fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
     let mut at = 0usize;
     for &px in inp {
@@ -53,6 +54,7 @@ pub fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
     }
     at
 }
+#[allow(deprecated)]
 pub fn I_InitGraphics(g: &mut GameState) {
     g.i_video.s_Fb = FB_ScreenInfo::default();
     g.i_video.s_Fb.xres = DOOMGENERIC_RESX as u32;
@@ -96,7 +98,6 @@ pub fn I_InitGraphics(g: &mut GameState) {
     g.i_video.video = vec![0u8; (SCREENWIDTH * SCREENHEIGHT) as usize];
     // legacy raw view of the same buffer for code that has not been converted yet
     // (the Vec is never resized, so the pointer stays valid)
-    g.i_video.I_VideoBuffer = g.i_video.video.as_mut_ptr();
     g.i_video.screenvisible = true;
     crate::i_input::I_InitInput();
 }
@@ -105,6 +106,7 @@ pub fn I_StartTic(g: &mut GameState) {
     I_GetEvent(g);
 }
 pub fn I_UpdateNoBlit() {}
+#[allow(deprecated)]
 pub fn I_FinishUpdate(g: &mut GameState) {
     let bpp = g.i_video.s_Fb.bits_per_pixel;
     if bpp != 16 && bpp != 32 {
@@ -215,18 +217,19 @@ pub fn I_EnableLoadingDisk() {}
 pub fn I_CheckIsScreensaver() {}
 
 pub struct IVideoState {
+    #[deprecated(note = "C compatibility: describes the Linux framebuffer the C port emulated")]
     pub s_Fb: FB_ScreenInfo,
     pub fb_scaling: i32,
 
     pub colors: [color; 256],
     pub video: Vec<u8>,
-    pub I_VideoBuffer: *mut byte,
 
     pub screenvisible: bool,
 
     pub usegamma: i32,
 }
 impl IVideoState {
+    #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
             s_Fb: FB_ScreenInfo {
@@ -256,7 +259,6 @@ impl IVideoState {
 
             colors: [color { b_g_r_a: [0; 4] }; 256],
             video: Vec::new(),
-            I_VideoBuffer: ::core::ptr::null::<byte>() as *mut byte,
 
             screenvisible: false,
 

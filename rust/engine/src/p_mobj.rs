@@ -637,6 +637,7 @@ pub fn mobj_zero() -> mobj_t {
     }
 }
 /// A mobj to stand in for a missing target (position 0/0/0, no flags), like vanilla's static `dummy_mobj`.
+#[allow(deprecated)]
 pub fn P_SubstNullMobj(g: &mut GameState, mobj: MobjRef) -> MobjRef {
     if !g.p_tick.mobj_ptr(mobj).is_null() {
         return mobj;

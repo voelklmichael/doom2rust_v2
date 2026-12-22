@@ -395,7 +395,6 @@ pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32)
     }
     g.g_game.players[g.g_game.consoleplayer].viewz = Fixed(1);
     S_Start(g);
-    g.p_setup.prev_level_mem = ::core::mem::take(&mut g.p_setup.level_mem);
     P_InitThinkers(g);
     let lumpname_s: String = if g.doomstat.gamemode == commercial {
         if map < 10 {
@@ -448,8 +447,6 @@ pub fn P_Init(g: &mut GameState) {
 }
 
 pub struct PSetupState {
-    pub level_mem: Vec<Vec<u128>>,
-    pub prev_level_mem: Vec<Vec<u128>>,
     pub numvertexes: i32,
     pub vertexes: Vec<vertex_t>,
     pub numsegs: i32,
@@ -492,8 +489,6 @@ impl PSetupState {
                 type_0: 0,
                 options: 0,
             }; 4],
-            level_mem: Vec::new(),
-            prev_level_mem: Vec::new(),
             numvertexes: 0,
             vertexes: Vec::new(),
             numsegs: 0,

@@ -924,6 +924,7 @@ pub fn P_ChangeSector(g: &mut GameState, sector: SectorRef, crunch: bool) -> boo
     }
     g.p_map.nofit
 }
+#[allow(deprecated)]
 fn SpechitOverrun(g: &mut GameState, ld: LineRef) {
     if g.p_map.baseaddr == 0_u32 {
         g.p_map.baseaddr = DEFAULT_SPECHIT_MAGIC as u32;
@@ -950,6 +951,9 @@ fn SpechitOverrun(g: &mut GameState, ld: LineRef) {
 }
 
 pub struct PMapState {
+    #[deprecated(
+        note = "C compatibility: emulates the address vanilla wrote to on a spechit overrun"
+    )]
     pub baseaddr: u32,
     pub tmbbox: [Fixed; 4],
     pub tmthing: MobjRef,
@@ -984,6 +988,7 @@ pub struct PMapState {
     pub nofit: bool,
 }
 impl PMapState {
+    #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
             baseaddr: 0_u32,
