@@ -442,7 +442,7 @@ pub fn P_Init(g: &mut GameState) {
     P_InitSwitchList(g);
     P_InitPicAnims(g);
     {
-        let names = g.info.sprnames;
+        let names = crate::info::SPRNAMES;
         R_InitSprites(g, &names);
     }
 }

@@ -42,7 +42,7 @@ pub fn st_val(g: &GameState, v: StVal) -> i32 {
             if i < 4 {
                 plr.ammo[i]
             } else {
-                g.st_stuff.largeammo
+                crate::st_stuff::LARGEAMMO
             }
         }
         StVal::MaxAmmo(i) => plr.maxammo[i],

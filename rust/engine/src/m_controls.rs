@@ -7,154 +7,81 @@ pub const KEY_BACKSPACE: i32 = 0x7f_i32;
 pub const KEY_WEAPONS: [i32; 8] = [49, 50, 51, 52, 53, 54, 55, 56];
 
 pub struct MControlsState {
-    pub key_right: i32,
-    pub key_left: i32,
-    pub key_up: i32,
-    pub key_down: i32,
-    pub key_strafeleft: i32,
-    pub key_straferight: i32,
-    pub key_fire: i32,
-    pub key_use: i32,
-    pub key_strafe: i32,
-    pub key_speed: i32,
-    pub mousebfire: i32,
-    pub mousebstrafe: i32,
-    pub mousebforward: i32,
-    pub mousebstrafeleft: i32,
-    pub mousebstraferight: i32,
-    pub mousebbackward: i32,
-    pub mousebuse: i32,
-    pub mousebprevweapon: i32,
-    pub mousebnextweapon: i32,
-    pub key_message_refresh: i32,
-    pub key_pause: i32,
-    pub key_demo_quit: i32,
-    pub key_spy: i32,
-    pub key_multi_msg: i32,
     pub key_multi_msgplayer: [i32; 8],
-    pub key_prevweapon: i32,
-    pub key_nextweapon: i32,
-    pub key_map_north: i32,
-    pub key_map_south: i32,
-    pub key_map_east: i32,
-    pub key_map_west: i32,
-    pub key_map_zoomin: i32,
-    pub key_map_zoomout: i32,
-    pub key_map_toggle: i32,
-    pub key_map_maxzoom: i32,
-    pub key_map_follow: i32,
-    pub key_map_grid: i32,
-    pub key_map_mark: i32,
-    pub key_map_clearmark: i32,
-    pub key_menu_activate: i32,
-    pub key_menu_up: i32,
-    pub key_menu_down: i32,
-    pub key_menu_left: i32,
-    pub key_menu_right: i32,
-    pub key_menu_back: i32,
-    pub key_menu_forward: i32,
-    pub key_menu_confirm: i32,
-    pub key_menu_abort: i32,
-    pub key_menu_help: i32,
-    pub key_menu_save: i32,
-    pub key_menu_load: i32,
-    pub key_menu_volume: i32,
-    pub key_menu_detail: i32,
-    pub key_menu_qsave: i32,
-    pub key_menu_endgame: i32,
-    pub key_menu_messages: i32,
-    pub key_menu_qload: i32,
-    pub key_menu_quit: i32,
-    pub key_menu_gamma: i32,
-    pub key_menu_incscreen: i32,
-    pub key_menu_decscreen: i32,
-    pub key_menu_screenshot: i32,
-    pub joybfire: i32,
-    pub joybstrafe: i32,
-    pub joybuse: i32,
-    pub joybspeed: i32,
-    pub joybstrafeleft: i32,
-    pub joybstraferight: i32,
-    pub joybprevweapon: i32,
-    pub joybnextweapon: i32,
-    pub joybmenu: i32,
-    pub dclick_use: i32,
 }
 impl MControlsState {
     pub const fn new() -> Self {
         Self {
-            key_right: KEY_RIGHTARROW,
-            key_left: KEY_LEFTARROW,
-            key_up: KEY_UPARROW,
-            key_down: KEY_DOWNARROW,
-            key_strafeleft: KEY_STRAFE_L,
-            key_straferight: KEY_STRAFE_R,
-            key_fire: KEY_FIRE,
-            key_use: KEY_USE,
-            key_strafe: KEY_RALT,
-            key_speed: KEY_RSHIFT,
-            mousebfire: 0,
-            mousebstrafe: 1,
-            mousebforward: 2,
-            mousebstrafeleft: -1,
-            mousebstraferight: -1,
-            mousebbackward: -1,
-            mousebuse: -1,
-            mousebprevweapon: -1,
-            mousebnextweapon: -1,
-            key_message_refresh: KEY_ENTER,
-            key_pause: KEY_PAUSE,
-            key_demo_quit: 'q' as i32,
-            key_spy: KEY_F12,
-            key_multi_msg: 't' as i32,
             key_multi_msgplayer: [0; 8],
-            key_prevweapon: 0,
-            key_nextweapon: 0,
-            key_map_north: KEY_UPARROW,
-            key_map_south: KEY_DOWNARROW,
-            key_map_east: KEY_RIGHTARROW,
-            key_map_west: KEY_LEFTARROW,
-            key_map_zoomin: '=' as i32,
-            key_map_zoomout: '-' as i32,
-            key_map_toggle: KEY_TAB,
-            key_map_maxzoom: '0' as i32,
-            key_map_follow: 'f' as i32,
-            key_map_grid: 'g' as i32,
-            key_map_mark: 'm' as i32,
-            key_map_clearmark: 'c' as i32,
-            key_menu_activate: KEY_ESCAPE,
-            key_menu_up: KEY_UPARROW,
-            key_menu_down: KEY_DOWNARROW,
-            key_menu_left: KEY_LEFTARROW,
-            key_menu_right: KEY_RIGHTARROW,
-            key_menu_back: KEY_BACKSPACE,
-            key_menu_forward: KEY_ENTER,
-            key_menu_confirm: 'y' as i32,
-            key_menu_abort: 'n' as i32,
-            key_menu_help: KEY_F1,
-            key_menu_save: KEY_F2,
-            key_menu_load: KEY_F3,
-            key_menu_volume: KEY_F4,
-            key_menu_detail: KEY_F5,
-            key_menu_qsave: KEY_F6,
-            key_menu_endgame: KEY_F7,
-            key_menu_messages: KEY_F8,
-            key_menu_qload: KEY_F9,
-            key_menu_quit: KEY_F10,
-            key_menu_gamma: KEY_F11,
-            key_menu_incscreen: KEY_EQUALS,
-            key_menu_decscreen: KEY_MINUS,
-            key_menu_screenshot: 0,
-            joybfire: 0,
-            joybstrafe: 1,
-            joybuse: 3,
-            joybspeed: 2,
-            joybstrafeleft: -1,
-            joybstraferight: -1,
-            joybprevweapon: -1,
-            joybnextweapon: -1,
-            joybmenu: -1,
-            dclick_use: 1,
         }
     }
 }
+
+pub const KEY_RIGHT: i32 = KEY_RIGHTARROW;
+pub const KEY_LEFT: i32 = KEY_LEFTARROW;
+pub const KEY_UP: i32 = KEY_UPARROW;
+pub const KEY_DOWN: i32 = KEY_DOWNARROW;
+pub const KEY_STRAFELEFT: i32 = KEY_STRAFE_L;
+pub const KEY_STRAFERIGHT: i32 = KEY_STRAFE_R;
+pub const KEY_STRAFE: i32 = KEY_RALT;
+pub const KEY_SPEED: i32 = KEY_RSHIFT;
+pub const MOUSEBFIRE: i32 = 0;
+pub const MOUSEBSTRAFE: i32 = 1;
+pub const MOUSEBFORWARD: i32 = 2;
+pub const MOUSEBSTRAFELEFT: i32 = -1;
+pub const MOUSEBSTRAFERIGHT: i32 = -1;
+pub const MOUSEBBACKWARD: i32 = -1;
+pub const MOUSEBUSE: i32 = -1;
+pub const MOUSEBPREVWEAPON: i32 = -1;
+pub const MOUSEBNEXTWEAPON: i32 = -1;
+pub const KEY_MESSAGE_REFRESH: i32 = KEY_ENTER;
+pub const KEY_DEMO_QUIT: i32 = 'q' as i32;
+pub const KEY_SPY: i32 = KEY_F12;
+pub const KEY_MULTI_MSG: i32 = 't' as i32;
+pub const KEY_PREVWEAPON: i32 = 0;
+pub const KEY_NEXTWEAPON: i32 = 0;
+pub const KEY_MAP_NORTH: i32 = KEY_UPARROW;
+pub const KEY_MAP_SOUTH: i32 = KEY_DOWNARROW;
+pub const KEY_MAP_EAST: i32 = KEY_RIGHTARROW;
+pub const KEY_MAP_WEST: i32 = KEY_LEFTARROW;
+pub const KEY_MAP_ZOOMIN: i32 = '=' as i32;
+pub const KEY_MAP_ZOOMOUT: i32 = '-' as i32;
+pub const KEY_MAP_TOGGLE: i32 = KEY_TAB;
+pub const KEY_MAP_MAXZOOM: i32 = '0' as i32;
+pub const KEY_MAP_FOLLOW: i32 = 'f' as i32;
+pub const KEY_MAP_GRID: i32 = 'g' as i32;
+pub const KEY_MAP_MARK: i32 = 'm' as i32;
+pub const KEY_MAP_CLEARMARK: i32 = 'c' as i32;
+pub const KEY_MENU_ACTIVATE: i32 = KEY_ESCAPE;
+pub const KEY_MENU_UP: i32 = KEY_UPARROW;
+pub const KEY_MENU_DOWN: i32 = KEY_DOWNARROW;
+pub const KEY_MENU_LEFT: i32 = KEY_LEFTARROW;
+pub const KEY_MENU_RIGHT: i32 = KEY_RIGHTARROW;
+pub const KEY_MENU_BACK: i32 = KEY_BACKSPACE;
+pub const KEY_MENU_FORWARD: i32 = KEY_ENTER;
+pub const KEY_MENU_CONFIRM: i32 = 'y' as i32;
+pub const KEY_MENU_ABORT: i32 = 'n' as i32;
+pub const KEY_MENU_HELP: i32 = KEY_F1;
+pub const KEY_MENU_SAVE: i32 = KEY_F2;
+pub const KEY_MENU_LOAD: i32 = KEY_F3;
+pub const KEY_MENU_VOLUME: i32 = KEY_F4;
+pub const KEY_MENU_DETAIL: i32 = KEY_F5;
+pub const KEY_MENU_QSAVE: i32 = KEY_F6;
+pub const KEY_MENU_ENDGAME: i32 = KEY_F7;
+pub const KEY_MENU_MESSAGES: i32 = KEY_F8;
+pub const KEY_MENU_QLOAD: i32 = KEY_F9;
+pub const KEY_MENU_QUIT: i32 = KEY_F10;
+pub const KEY_MENU_GAMMA: i32 = KEY_F11;
+pub const KEY_MENU_INCSCREEN: i32 = KEY_EQUALS;
+pub const KEY_MENU_DECSCREEN: i32 = KEY_MINUS;
+pub const KEY_MENU_SCREENSHOT: i32 = 0;
+pub const JOYBFIRE: i32 = 0;
+pub const JOYBSTRAFE: i32 = 1;
+pub const JOYBUSE: i32 = 3;
+pub const JOYBSPEED: i32 = 2;
+pub const JOYBSTRAFELEFT: i32 = -1;
+pub const JOYBSTRAFERIGHT: i32 = -1;
+pub const JOYBPREVWEAPON: i32 = -1;
+pub const JOYBNEXTWEAPON: i32 = -1;
+pub const JOYBMENU: i32 = -1;
+pub const DCLICK_USE: i32 = 1;

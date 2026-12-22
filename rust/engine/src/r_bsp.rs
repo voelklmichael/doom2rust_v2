@@ -206,10 +206,10 @@ pub fn R_CheckBBox(g: &mut GameState, bspcoord: [Fixed; 4]) -> bool {
     if boxpos == 5 {
         return true;
     }
-    let x1: Fixed = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][0_usize]) as usize];
-    let y1: Fixed = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][1_usize]) as usize];
-    let x2: Fixed = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][2_usize]) as usize];
-    let y2: Fixed = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][3_usize]) as usize];
+    let x1: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][0_usize]) as usize];
+    let y1: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][1_usize]) as usize];
+    let x2: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][2_usize]) as usize];
+    let y2: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][3_usize]) as usize];
     angle1 = R_PointToAngle(g, x1, y1).wrapping_sub(g.r_main.viewangle);
     angle2 = R_PointToAngle(g, x2, y2).wrapping_sub(g.r_main.viewangle);
     let span: Angle = angle1.wrapping_sub(angle2);
@@ -321,7 +321,7 @@ pub struct RBspState {
     pub ds_p: usize,
     pub newend: usize,
     pub solidsegs: [cliprange_t; 32],
-    pub checkcoord: [[i32; 4]; 12],
+
     pub curline: SegRef,
 }
 impl RBspState {
@@ -348,21 +348,23 @@ impl RBspState {
             ds_p: 0,
             newend: 0,
             solidsegs: [cliprange_t { first: 0, last: 0 }; 32],
-            checkcoord: [
-                [3, 0, 2, 1],
-                [3, 0, 2, 0],
-                [3, 1, 2, 0],
-                [0; 4],
-                [2, 0, 2, 1],
-                [0, 0, 0, 0],
-                [3, 1, 3, 0],
-                [0; 4],
-                [2, 0, 3, 1],
-                [2, 1, 3, 1],
-                [2, 1, 3, 0],
-                [0; 4],
-            ],
+
             curline: SegRef::NONE,
         }
     }
 }
+
+pub static CHECKCOORD: [[i32; 4]; 12] = [
+    [3, 0, 2, 1],
+    [3, 0, 2, 0],
+    [3, 1, 2, 0],
+    [0; 4],
+    [2, 0, 2, 1],
+    [0, 0, 0, 0],
+    [3, 1, 3, 0],
+    [0; 4],
+    [2, 0, 3, 1],
+    [2, 1, 3, 1],
+    [2, 1, 3, 0],
+    [0; 4],
+];

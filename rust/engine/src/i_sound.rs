@@ -72,14 +72,12 @@ pub fn I_StopSong(g: &mut GameState) {
     g.host.sound(SoundCmd::StopSong);
 }
 pub struct ISoundState {
-    pub snd_musicdevice: i32,
     pub song: Vec<u8>,
 }
 impl ISoundState {
     pub const fn new() -> Self {
-        Self {
-            snd_musicdevice: SNDDEVICE_SB as i32,
-            song: Vec::new(),
-        }
+        Self { song: Vec::new() }
     }
 }
+
+pub const SND_MUSICDEVICE: i32 = SNDDEVICE_SB as i32;

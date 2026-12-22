@@ -21,7 +21,7 @@ pub fn S_Init(g: &mut GameState, sfxVolume_0: i32, musicVolume_0: i32) {
             origin: SoundOrigin::None,
             handle: 0
         };
-        g.s_sound.snd_channels as usize
+        SND_CHANNELS as usize
     ];
     g.s_sound.mus_paused = false;
     for sfx in g.sounds.S_sfx.iter_mut().take(NUMSFX as usize).skip(1) {
@@ -45,7 +45,7 @@ fn S_StopChannel(g: &mut GameState, cnum: i32) {
 }
 pub fn S_Start(g: &mut GameState) {
     let mnum: i32;
-    for cnum in 0..g.s_sound.snd_channels {
+    for cnum in 0..SND_CHANNELS {
         if g.s_sound.channels[cnum as usize].sfxinfo.is_some() {
             S_StopChannel(g, cnum);
         }
@@ -67,7 +67,7 @@ pub fn S_Start(g: &mut GameState) {
     S_ChangeMusic(g, mnum, true);
 }
 pub fn S_StopSound(g: &mut GameState, origin: SoundOrigin) {
-    for cnum in 0..g.s_sound.snd_channels {
+    for cnum in 0..SND_CHANNELS {
         let c = g.s_sound.channels[cnum as usize];
         if c.sfxinfo.is_some() && c.origin == origin {
             S_StopChannel(g, cnum);
@@ -77,7 +77,7 @@ pub fn S_StopSound(g: &mut GameState, origin: SoundOrigin) {
 }
 fn S_GetChannel(g: &mut GameState, origin: SoundOrigin, sfxinfo: usize) -> i32 {
     let mut cnum = 0;
-    while cnum < g.s_sound.snd_channels {
+    while cnum < SND_CHANNELS {
         let c = g.s_sound.channels[cnum as usize];
         if c.sfxinfo.is_none() {
             break;
@@ -89,9 +89,9 @@ fn S_GetChannel(g: &mut GameState, origin: SoundOrigin, sfxinfo: usize) -> i32 {
             cnum += 1;
         }
     }
-    if cnum == g.s_sound.snd_channels {
+    if cnum == SND_CHANNELS {
         cnum = 0;
-        while cnum < g.s_sound.snd_channels {
+        while cnum < SND_CHANNELS {
             let prio = g.sounds.S_sfx[g.s_sound.channels[cnum as usize]
                 .sfxinfo
                 .expect("all channels are in use")]
@@ -101,7 +101,7 @@ fn S_GetChannel(g: &mut GameState, origin: SoundOrigin, sfxinfo: usize) -> i32 {
             }
             cnum += 1;
         }
-        if cnum == g.s_sound.snd_channels {
+        if cnum == SND_CHANNELS {
             return -1;
         } else {
             S_StopChannel(g, cnum);
@@ -136,7 +136,7 @@ fn S_AdjustSoundParams(
     } else {
         angle = angle.wrapping_add(Angle(0xffffffff).wrapping_sub(listener.angle));
     }
-    *sep = (Fixed(128) - Fixed((S_STEREO_SWING * angle.sin(&g.tables)) >> FRACBITS)).0;
+    *sep = (Fixed(128) - Fixed((S_STEREO_SWING * angle.sin()) >> FRACBITS)).0;
     if approx_dist < S_CLOSE_DIST {
         *vol = g.s_sound.snd_SfxVolume;
     } else if g.g_game.gamemap == 8 {
@@ -255,7 +255,7 @@ pub fn S_ResumeSound(g: &mut GameState) {
 }
 pub fn S_UpdateSounds(g: &mut GameState, listener_ref: MobjRef) {
     let listener = listener_ref;
-    for cnum in 0..g.s_sound.snd_channels {
+    for cnum in 0..SND_CHANNELS {
         let c = g.s_sound.channels[cnum as usize];
         let sfx = match c.sfxinfo {
             Some(s) => s,
@@ -309,8 +309,8 @@ pub fn S_StartMusic(g: &mut GameState, m_id: i32) {
 }
 pub fn S_ChangeMusic(g: &mut GameState, mut musicnum: i32, looping: bool) {
     if musicnum == mus_intro
-        && (g.i_sound.snd_musicdevice == SNDDEVICE_ADLIB as i32
-            || g.i_sound.snd_musicdevice == SNDDEVICE_SB as i32)
+        && (crate::i_sound::SND_MUSICDEVICE == SNDDEVICE_ADLIB as i32
+            || crate::i_sound::SND_MUSICDEVICE == SNDDEVICE_SB as i32)
     {
         musicnum = mus_introa;
     }
@@ -353,7 +353,6 @@ pub struct SSoundState {
     pub snd_SfxVolume: i32,
     pub mus_paused: bool,
     pub mus_playing: Option<usize>,
-    pub snd_channels: i32,
 }
 impl SSoundState {
     pub const fn new() -> Self {
@@ -364,7 +363,8 @@ impl SSoundState {
             snd_SfxVolume: 0,
             mus_paused: false,
             mus_playing: None,
-            snd_channels: 8,
         }
     }
 }
+
+pub const SND_CHANNELS: i32 = 8;

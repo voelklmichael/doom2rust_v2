@@ -213,8 +213,8 @@ pub fn W_GenerateHashTable(g: &mut GameState) {
     g.w_wad.hash = Some(h);
 }
 pub fn W_CheckCorrectIWAD(g: &mut GameState, mission: GameMission_t) {
-    for i in 0..g.w_wad.unique_lumps.len() {
-        let u = g.w_wad.unique_lumps[i];
+    for i in 0..UNIQUE_LUMPS.len() {
+        let u = UNIQUE_LUMPS[i];
         if mission != u.mission {
             let lumpnum = W_CheckNumForName(g, u.lumpname);
             if lumpnum >= 0 {
@@ -263,7 +263,6 @@ pub struct WWadState {
     pub numfiles: u32,
     pub lumps: Vec<Lump>,
     pub hash: Option<::alloc::collections::BTreeMap<[u8; 8], usize>>,
-    pub unique_lumps: [C2RustUnnamed_3b60098b; 4],
 }
 impl WWadState {
     pub const fn new() -> Self {
@@ -273,24 +272,25 @@ impl WWadState {
             numfiles: 0,
             lumps: Vec::new(),
             hash: None,
-            unique_lumps: [
-                C2RustUnnamed_3b60098b {
-                    mission: doom,
-                    lumpname: "POSSA1",
-                },
-                C2RustUnnamed_3b60098b {
-                    mission: heretic,
-                    lumpname: "IMPXA1",
-                },
-                C2RustUnnamed_3b60098b {
-                    mission: hexen,
-                    lumpname: "ETTNA1",
-                },
-                C2RustUnnamed_3b60098b {
-                    mission: strife,
-                    lumpname: "AGRDA1",
-                },
-            ],
         }
     }
 }
+
+pub static UNIQUE_LUMPS: [C2RustUnnamed_3b60098b; 4] = [
+    C2RustUnnamed_3b60098b {
+        mission: doom,
+        lumpname: "POSSA1",
+    },
+    C2RustUnnamed_3b60098b {
+        mission: heretic,
+        lumpname: "IMPXA1",
+    },
+    C2RustUnnamed_3b60098b {
+        mission: hexen,
+        lumpname: "ETTNA1",
+    },
+    C2RustUnnamed_3b60098b {
+        mission: strife,
+        lumpname: "AGRDA1",
+    },
+];

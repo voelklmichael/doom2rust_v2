@@ -649,7 +649,7 @@ pub fn R_DrawMasked(g: &mut GameState) {
         }
         ds -= 1;
     }
-    if g.r_main.viewangleoffset == 0 {
+    if crate::r_main::VIEWANGLEOFFSET == 0 {
         R_DrawPlayerSprites(g);
     }
 }
