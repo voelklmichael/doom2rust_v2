@@ -129,9 +129,9 @@ fn saveg_write_special_hdr(g: &mut GameState, think: usize, running: bool) {
 }
 fn saveg_read_mobj_t(g: &mut GameState, str: &mut mobj_t) {
     saveg_read_special_hdr(g);
-    str.x = saveg_read32(g);
-    str.y = saveg_read32(g);
-    str.z = saveg_read32(g);
+    str.x = Fixed(saveg_read32(g));
+    str.y = Fixed(saveg_read32(g));
+    str.z = Fixed(saveg_read32(g));
     saveg_readp(g);
     str.snext = MobjRef::NONE;
     saveg_readp(g);
@@ -145,13 +145,13 @@ fn saveg_read_mobj_t(g: &mut GameState, str: &mut mobj_t) {
     str.bprev = MobjRef::NONE;
     saveg_readp(g);
     str.subsector = SubsectorRef::NONE;
-    str.floorz = saveg_read32(g);
-    str.ceilingz = saveg_read32(g);
-    str.radius = saveg_read32(g);
-    str.height = saveg_read32(g);
-    str.momx = saveg_read32(g);
-    str.momy = saveg_read32(g);
-    str.momz = saveg_read32(g);
+    str.floorz = Fixed(saveg_read32(g));
+    str.ceilingz = Fixed(saveg_read32(g));
+    str.radius = Fixed(saveg_read32(g));
+    str.height = Fixed(saveg_read32(g));
+    str.momx = Fixed(saveg_read32(g));
+    str.momy = Fixed(saveg_read32(g));
+    str.momz = Fixed(saveg_read32(g));
     str.validcount = saveg_read32(g);
     str.type_0 = saveg_read32(g) as mobjtype_t;
     saveg_readp(g);
@@ -180,9 +180,9 @@ fn saveg_read_mobj_t(g: &mut GameState, str: &mut mobj_t) {
 }
 fn saveg_write_mobj_t(g: &mut GameState, str: &mobj_t) {
     saveg_write_special_hdr(g, 1, true);
-    saveg_write32(g, str.x);
-    saveg_write32(g, str.y);
-    saveg_write32(g, str.z);
+    saveg_write32(g, str.x.0);
+    saveg_write32(g, str.y.0);
+    saveg_write32(g, str.z.0);
     saveg_writep(g, str.snext.0 as i32);
     saveg_writep(g, str.sprev.0 as i32);
     saveg_write32(g, str.angle.signed());
@@ -191,13 +191,13 @@ fn saveg_write_mobj_t(g: &mut GameState, str: &mobj_t) {
     saveg_writep(g, str.bnext.0 as i32);
     saveg_writep(g, str.bprev.0 as i32);
     saveg_writep(g, str.subsector.0 as i32);
-    saveg_write32(g, str.floorz);
-    saveg_write32(g, str.ceilingz);
-    saveg_write32(g, str.radius);
-    saveg_write32(g, str.height);
-    saveg_write32(g, str.momx);
-    saveg_write32(g, str.momy);
-    saveg_write32(g, str.momz);
+    saveg_write32(g, str.floorz.0);
+    saveg_write32(g, str.ceilingz.0);
+    saveg_write32(g, str.radius.0);
+    saveg_write32(g, str.height.0);
+    saveg_write32(g, str.momx.0);
+    saveg_write32(g, str.momy.0);
+    saveg_write32(g, str.momz.0);
     saveg_write32(g, str.validcount);
     saveg_write32(g, str.type_0 as i32);
     saveg_writep(g, str.info.0 as i32);
@@ -243,8 +243,8 @@ fn saveg_read_pspdef_t(g: &mut GameState, str: &mut pspdef_t) {
         str.state = StateRef::NONE;
     }
     str.tics = saveg_read32(g);
-    str.sx = saveg_read32(g);
-    str.sy = saveg_read32(g);
+    str.sx = Fixed(saveg_read32(g));
+    str.sy = Fixed(saveg_read32(g));
 }
 fn saveg_write_pspdef_t(g: &mut GameState, str: &pspdef_t) {
     if !str.state.is_none() {
@@ -253,8 +253,8 @@ fn saveg_write_pspdef_t(g: &mut GameState, str: &pspdef_t) {
         saveg_write32(g, 0);
     }
     saveg_write32(g, str.tics);
-    saveg_write32(g, str.sx);
-    saveg_write32(g, str.sy);
+    saveg_write32(g, str.sx.0);
+    saveg_write32(g, str.sy.0);
 }
 fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
     let mut i: i32;
@@ -262,10 +262,10 @@ fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
     str.mo = MobjRef::NONE;
     str.playerstate = playerstate_t::from_i32(saveg_read32(g));
     saveg_read_ticcmd_t(g, &mut str.cmd);
-    str.viewz = saveg_read32(g);
-    str.viewheight = saveg_read32(g);
-    str.deltaviewheight = saveg_read32(g);
-    str.bob = saveg_read32(g);
+    str.viewz = Fixed(saveg_read32(g));
+    str.viewheight = Fixed(saveg_read32(g));
+    str.deltaviewheight = Fixed(saveg_read32(g));
+    str.bob = Fixed(saveg_read32(g));
     str.health = saveg_read32(g);
     str.armorpoints = saveg_read32(g);
     str.armortype = saveg_read32(g);
@@ -330,10 +330,10 @@ fn saveg_write_player_t(g: &mut GameState, str: &player_t) {
     saveg_writep(g, str.mo.0 as i32);
     saveg_write32(g, str.playerstate as i32);
     saveg_write_ticcmd_t(g, &str.cmd);
-    saveg_write32(g, str.viewz);
-    saveg_write32(g, str.viewheight);
-    saveg_write32(g, str.deltaviewheight);
-    saveg_write32(g, str.bob);
+    saveg_write32(g, str.viewz.0);
+    saveg_write32(g, str.viewheight.0);
+    saveg_write32(g, str.deltaviewheight.0);
+    saveg_write32(g, str.bob.0);
     saveg_write32(g, str.health);
     saveg_write32(g, str.armorpoints);
     saveg_write32(g, str.armortype);
@@ -395,9 +395,9 @@ fn saveg_read_ceiling_t(g: &mut GameState, str: &mut ceiling_t) {
     str.type_0 = ceiling_e::from_i32(saveg_read32(g));
     let sector: i32 = saveg_read32(g);
     str.sector = SectorRef(sector as i64);
-    str.bottomheight = saveg_read32(g);
-    str.topheight = saveg_read32(g);
-    str.speed = saveg_read32(g);
+    str.bottomheight = Fixed(saveg_read32(g));
+    str.topheight = Fixed(saveg_read32(g));
+    str.speed = Fixed(saveg_read32(g));
     str.crush = (saveg_read32(g)) != 0;
     str.direction = saveg_read32(g);
     str.tag = saveg_read32(g);
@@ -409,9 +409,9 @@ fn saveg_write_ceiling_t(g: &mut GameState, str: &ceiling_t) {
         let __a0 = str.sector.0 as i32;
         saveg_write32(g, __a0);
     };
-    saveg_write32(g, str.bottomheight);
-    saveg_write32(g, str.topheight);
-    saveg_write32(g, str.speed);
+    saveg_write32(g, str.bottomheight.0);
+    saveg_write32(g, str.topheight.0);
+    saveg_write32(g, str.speed.0);
     saveg_write32(g, str.crush as i32);
     saveg_write32(g, str.direction);
     saveg_write32(g, str.tag);
@@ -421,8 +421,8 @@ fn saveg_read_vldoor_t(g: &mut GameState, str: &mut vldoor_t) {
     str.type_0 = vldoor_e::from_i32(saveg_read32(g));
     let sector: i32 = saveg_read32(g);
     str.sector = SectorRef(sector as i64);
-    str.topheight = saveg_read32(g);
-    str.speed = saveg_read32(g);
+    str.topheight = Fixed(saveg_read32(g));
+    str.speed = Fixed(saveg_read32(g));
     str.direction = saveg_read32(g);
     str.topwait = saveg_read32(g);
     str.topcountdown = saveg_read32(g);
@@ -433,8 +433,8 @@ fn saveg_write_vldoor_t(g: &mut GameState, str: &vldoor_t) {
         let __a0 = str.sector.0 as i32;
         saveg_write32(g, __a0);
     };
-    saveg_write32(g, str.topheight);
-    saveg_write32(g, str.speed);
+    saveg_write32(g, str.topheight.0);
+    saveg_write32(g, str.speed.0);
     saveg_write32(g, str.direction);
     saveg_write32(g, str.topwait);
     saveg_write32(g, str.topcountdown);
@@ -447,8 +447,8 @@ fn saveg_read_floormove_t(g: &mut GameState, str: &mut floormove_t) {
     str.direction = saveg_read32(g);
     str.newspecial = saveg_read32(g);
     str.texture = saveg_read16(g);
-    str.floordestheight = saveg_read32(g);
-    str.speed = saveg_read32(g);
+    str.floordestheight = Fixed(saveg_read32(g));
+    str.speed = Fixed(saveg_read32(g));
 }
 fn saveg_write_floormove_t(g: &mut GameState, str: &floormove_t) {
     saveg_write32(g, str.type_0 as i32);
@@ -460,15 +460,15 @@ fn saveg_write_floormove_t(g: &mut GameState, str: &floormove_t) {
     saveg_write32(g, str.direction);
     saveg_write32(g, str.newspecial);
     saveg_write16(g, str.texture);
-    saveg_write32(g, str.floordestheight);
-    saveg_write32(g, str.speed);
+    saveg_write32(g, str.floordestheight.0);
+    saveg_write32(g, str.speed.0);
 }
 fn saveg_read_plat_t(g: &mut GameState, str: &mut plat_t) {
     let sector: i32 = saveg_read32(g);
     str.sector = SectorRef(sector as i64);
-    str.speed = saveg_read32(g);
-    str.low = saveg_read32(g);
-    str.high = saveg_read32(g);
+    str.speed = Fixed(saveg_read32(g));
+    str.low = Fixed(saveg_read32(g));
+    str.high = Fixed(saveg_read32(g));
     str.wait = saveg_read32(g);
     str.count = saveg_read32(g);
     str.status = plat_e::from_i32(saveg_read32(g));
@@ -482,9 +482,9 @@ fn saveg_write_plat_t(g: &mut GameState, str: &plat_t) {
         let __a0 = str.sector.0 as i32;
         saveg_write32(g, __a0);
     };
-    saveg_write32(g, str.speed);
-    saveg_write32(g, str.low);
-    saveg_write32(g, str.high);
+    saveg_write32(g, str.speed.0);
+    saveg_write32(g, str.low.0);
+    saveg_write32(g, str.high.0);
     saveg_write32(g, str.wait);
     saveg_write32(g, str.count);
     saveg_write32(g, str.status as i32);
@@ -716,8 +716,8 @@ pub fn P_UnArchiveWorld(g: &mut GameState) {
         let special = saveg_read16(g);
         let tag = saveg_read16(g);
         let sec = &mut g.p_setup.sectors[i];
-        sec.floorheight = floorheight;
-        sec.ceilingheight = ceilingheight;
+        sec.floorheight = Fixed(floorheight);
+        sec.ceilingheight = Fixed(ceilingheight);
         sec.floorpic = floorpic;
         sec.ceilingpic = ceilingpic;
         sec.lightlevel = lightlevel;
@@ -743,8 +743,8 @@ pub fn P_UnArchiveWorld(g: &mut GameState) {
                 let tex_bottom = saveg_read16(g);
                 let tex_mid = saveg_read16(g);
                 let si = &mut g.p_setup.sides[sidenum[j] as usize];
-                si.textureoffset = textureoffset;
-                si.rowoffset = rowoffset;
+                si.textureoffset = Fixed(textureoffset);
+                si.rowoffset = Fixed(rowoffset);
                 si.toptexture = tex_top;
                 si.bottomtexture = tex_bottom;
                 si.midtexture = tex_mid;

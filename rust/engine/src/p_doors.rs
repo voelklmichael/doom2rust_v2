@@ -327,13 +327,13 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
                 let dir: i32 = match kind {
                     SpecialKind::Door => g.p_tick.door(door).direction,
                     SpecialKind::Plat => g.p_tick.plat(door).count,
-                    SpecialKind::Ceiling => g.p_tick.ceiling(door).speed,
+                    SpecialKind::Ceiling => g.p_tick.ceiling(door).speed.0,
                     _ => 0,
                 };
                 let set_dir = |g: &mut GameState, v: i32| match kind {
                     SpecialKind::Door => g.p_tick.door_mut(door).direction = v,
                     SpecialKind::Plat => g.p_tick.plat_mut(door).count = v,
-                    SpecialKind::Ceiling => g.p_tick.ceiling_mut(door).speed = v,
+                    SpecialKind::Ceiling => g.p_tick.ceiling_mut(door).speed = Fixed(v),
                     SpecialKind::Floor => g.p_tick.floor_mut(door).texture = v as i16,
                     SpecialKind::Other => {}
                 };

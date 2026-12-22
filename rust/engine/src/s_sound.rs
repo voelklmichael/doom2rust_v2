@@ -5,7 +5,6 @@ use crate::i_sound::{
     I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams,
 };
 use crate::i_system::{I_AtExit, I_Error};
-use crate::m_fixed::FixedMul;
 use crate::prelude::*;
 use crate::types::SectorRef;
 use crate::types::*;
@@ -134,12 +133,12 @@ fn S_AdjustSoundParams(
 ) -> i32 {
     let listener = *g.p_tick.mobj(listener);
     let (sx, sy) = origin_xy(g, source);
-    let mut approx_dist: fixed_t;
+    let mut approx_dist: Fixed;
 
     let mut angle: Angle;
-    let adx: fixed_t = (listener.x - sx).wrapping_abs();
-    let ady: fixed_t = (listener.y - sy).wrapping_abs();
-    approx_dist = adx + ady - ((if adx < ady { adx } else { ady }) >> 1);
+    let adx: Fixed = (listener.x - sx).wrapping_abs();
+    let ady: Fixed = (listener.y - sy).wrapping_abs();
+    approx_dist = adx + ady - Fixed((if adx < ady { adx } else { ady }) >> 1);
     if g.g_game.gamemap != 8 && approx_dist > S_CLIPPING_DIST {
         return 0;
     }
@@ -149,7 +148,7 @@ fn S_AdjustSoundParams(
     } else {
         angle = angle.wrapping_add(Angle(0xffffffff).wrapping_sub(listener.angle));
     }
-    *sep = 128 as fixed_t - (FixedMul(S_STEREO_SWING, angle.sin(&g.tables)) >> FRACBITS);
+    *sep = (Fixed(128) - Fixed((S_STEREO_SWING * Fixed(angle.sin(&g.tables))) >> FRACBITS)).0;
     if approx_dist < S_CLOSE_DIST {
         *vol = g.s_sound.snd_SfxVolume;
     } else if g.g_game.gamemap == 8 {
@@ -184,12 +183,12 @@ impl SoundOrigin {
         SoundOrigin::Sector(sec.0 as usize)
     }
 }
-fn origin_xy(g: &GameState, o: SoundOrigin) -> (fixed_t, fixed_t) {
+fn origin_xy(g: &GameState, o: SoundOrigin) -> (Fixed, Fixed) {
     match o {
-        SoundOrigin::None => (0, 0),
+        SoundOrigin::None => (Fixed(0), Fixed(0)),
         SoundOrigin::Mobj(r) => {
             if !g.p_tick.alive(r) {
-                (0, 0)
+                (Fixed(0), Fixed(0))
             } else {
                 let m = g.p_tick.mobj(r);
                 (m.x, m.y)

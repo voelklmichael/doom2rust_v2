@@ -180,7 +180,7 @@ pub fn R_AddLine(g: &mut GameState, line: SegRef) {
     }
     R_ClipSolidWallSegment(g, x1, x2 - 1);
 }
-pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> bool {
+pub fn R_CheckBBox(g: &mut GameState, bspcoord: [Fixed; 4]) -> bool {
     let mut angle1: Angle;
     let mut angle2: Angle;
 
@@ -206,10 +206,10 @@ pub fn R_CheckBBox(g: &mut GameState, bspcoord: [fixed_t; 4]) -> bool {
     if boxpos == 5 {
         return true;
     }
-    let x1: fixed_t = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][0_usize]) as usize];
-    let y1: fixed_t = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][1_usize]) as usize];
-    let x2: fixed_t = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][2_usize]) as usize];
-    let y2: fixed_t = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][3_usize]) as usize];
+    let x1: Fixed = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][0_usize]) as usize];
+    let y1: Fixed = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][1_usize]) as usize];
+    let x2: Fixed = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][2_usize]) as usize];
+    let y2: Fixed = bspcoord[(g.r_bsp.checkcoord[boxpos as usize][3_usize]) as usize];
     angle1 = R_PointToAngle(g, x1, y1).wrapping_sub(g.r_main.viewangle);
     angle2 = R_PointToAngle(g, x2, y2).wrapping_sub(g.r_main.viewangle);
     let span: Angle = angle1.wrapping_sub(angle2);
@@ -335,12 +335,12 @@ impl RBspState {
                 curline: SegRef::NONE,
                 x1: 0,
                 x2: 0,
-                scale1: 0,
-                scale2: 0,
-                scalestep: 0,
+                scale1: Fixed(0),
+                scale2: Fixed(0),
+                scalestep: Fixed(0),
                 silhouette: 0,
-                bsilheight: 0,
-                tsilheight: 0,
+                bsilheight: Fixed(0),
+                tsilheight: Fixed(0),
                 sprtopclip: crate::r_plane::CLIP_NULL,
                 sprbottomclip: crate::r_plane::CLIP_NULL,
                 maskedtexturecol: crate::r_plane::CLIP_NULL,

@@ -284,7 +284,7 @@ pub fn P_Ticker(g: &mut GameState) {
     if !g.g_game.netgame
         && g.m_menu.menuactive
         && !g.g_game.demoplayback
-        && g.g_game.players[g.g_game.consoleplayer as usize].viewz != 1
+        && g.g_game.players[g.g_game.consoleplayer as usize].viewz != Fixed(1)
     {
         return;
     }

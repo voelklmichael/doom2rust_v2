@@ -132,20 +132,20 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
         g.p_tick.plat_mut(plat).tag = line.get(&g.p_setup).tag as i32;
         match type_0 {
             raiseToNearestAndChange => {
-                g.p_tick.plat_mut(plat).speed = PLATSPEED / 2;
+                g.p_tick.plat_mut(plat).speed = Fixed(PLATSPEED / 2);
                 sec.get_mut(&mut g.p_setup).floorpic =
                     (g.p_setup.sides[(line.get(&g.p_setup).sidenum[0_usize]) as usize].sector)
                         .get(&g.p_setup)
                         .floorpic;
                 g.p_tick.plat_mut(plat).high =
-                    P_FindNextHighestFloor(g, sec, sec.get(&g.p_setup).floorheight);
+                    P_FindNextHighestFloor(g, sec, sec.get(&g.p_setup).floorheight.0);
                 g.p_tick.plat_mut(plat).wait = 0;
                 g.p_tick.plat_mut(plat).status = up;
                 sec.get_mut(&mut g.p_setup).special = 0_i16;
                 S_StartSound(g, SoundOrigin::sector(sec), sfx_stnmov as i32);
             }
             raiseAndChange => {
-                g.p_tick.plat_mut(plat).speed = PLATSPEED / 2;
+                g.p_tick.plat_mut(plat).speed = Fixed(PLATSPEED / 2);
                 sec.get_mut(&mut g.p_setup).floorpic =
                     (g.p_setup.sides[(line.get(&g.p_setup).sidenum[0_usize]) as usize].sector)
                         .get(&g.p_setup)
@@ -156,7 +156,7 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
                 S_StartSound(g, SoundOrigin::sector(sec), sfx_stnmov as i32);
             }
             downWaitUpStay => {
-                g.p_tick.plat_mut(plat).speed = PLATSPEED * 4;
+                g.p_tick.plat_mut(plat).speed = Fixed(PLATSPEED * 4);
                 g.p_tick.plat_mut(plat).low = P_FindLowestFloorSurrounding(g, sec);
                 if g.p_tick.plat(plat).low > sec.get(&g.p_setup).floorheight {
                     g.p_tick.plat_mut(plat).low = sec.get(&g.p_setup).floorheight;
@@ -167,7 +167,7 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
                 S_StartSound(g, SoundOrigin::sector(sec), sfx_pstart as i32);
             }
             blazeDWUS => {
-                g.p_tick.plat_mut(plat).speed = PLATSPEED * 8;
+                g.p_tick.plat_mut(plat).speed = Fixed(PLATSPEED * 8);
                 g.p_tick.plat_mut(plat).low = P_FindLowestFloorSurrounding(g, sec);
                 if g.p_tick.plat(plat).low > sec.get(&g.p_setup).floorheight {
                     g.p_tick.plat_mut(plat).low = sec.get(&g.p_setup).floorheight;
@@ -178,7 +178,7 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
                 S_StartSound(g, SoundOrigin::sector(sec), sfx_pstart as i32);
             }
             perpetualRaise => {
-                g.p_tick.plat_mut(plat).speed = PLATSPEED;
+                g.p_tick.plat_mut(plat).speed = Fixed(PLATSPEED);
                 g.p_tick.plat_mut(plat).low = P_FindLowestFloorSurrounding(g, sec);
                 if g.p_tick.plat(plat).low > sec.get(&g.p_setup).floorheight {
                     g.p_tick.plat_mut(plat).low = sec.get(&g.p_setup).floorheight;

@@ -102,7 +102,7 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
                     }
                 }
                 if current_block_19 == 6238849917041036143 {
-                    g.p_tick.ceiling_mut(ceiling).speed = CEILSPEED;
+                    g.p_tick.ceiling_mut(ceiling).speed = Fixed(CEILSPEED);
                     current_block_19 = 12984810581895796367;
                 }
                 if current_block_19 == 12984810581895796367 {
@@ -111,7 +111,7 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
             } else if res == crushed {
                 match g.p_tick.ceiling(ceiling).type_0 {
                     silentCrushAndRaise | crushAndRaise | lowerAndCrush => {
-                        g.p_tick.ceiling_mut(ceiling).speed = CEILSPEED / 8;
+                        g.p_tick.ceiling_mut(ceiling).speed = Fixed(CEILSPEED / 8);
                     }
                     _ => {}
                 }
@@ -155,7 +155,7 @@ pub fn EV_DoCeiling(g: &mut GameState, line: LineRef, type_0: ceiling_e) -> i32 
                 g.p_tick.ceiling_mut(ceiling).bottomheight =
                     sec.get(&g.p_setup).floorheight + 8 * FRACUNIT;
                 g.p_tick.ceiling_mut(ceiling).direction = -1;
-                g.p_tick.ceiling_mut(ceiling).speed = CEILSPEED * 2;
+                g.p_tick.ceiling_mut(ceiling).speed = Fixed(CEILSPEED * 2);
                 7056779235015430508
             }
             silentCrushAndRaise | crushAndRaise => {
@@ -167,7 +167,7 @@ pub fn EV_DoCeiling(g: &mut GameState, line: LineRef, type_0: ceiling_e) -> i32 
             raiseToHighest => {
                 g.p_tick.ceiling_mut(ceiling).topheight = P_FindHighestCeilingSurrounding(g, sec);
                 g.p_tick.ceiling_mut(ceiling).direction = 1;
-                g.p_tick.ceiling_mut(ceiling).speed = CEILSPEED;
+                g.p_tick.ceiling_mut(ceiling).speed = Fixed(CEILSPEED);
                 7056779235015430508
             }
         };
@@ -177,7 +177,7 @@ pub fn EV_DoCeiling(g: &mut GameState, line: LineRef, type_0: ceiling_e) -> i32 
                 g.p_tick.ceiling_mut(ceiling).bottomheight += 8 * FRACUNIT;
             }
             g.p_tick.ceiling_mut(ceiling).direction = -1;
-            g.p_tick.ceiling_mut(ceiling).speed = CEILSPEED;
+            g.p_tick.ceiling_mut(ceiling).speed = Fixed(CEILSPEED);
         }
         g.p_tick.ceiling_mut(ceiling).tag = sec.get(&g.p_setup).tag as i32;
         g.p_tick.ceiling_mut(ceiling).type_0 = type_0;
