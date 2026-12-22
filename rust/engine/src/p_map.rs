@@ -398,9 +398,9 @@ pub fn P_HitSlideLine(g: &mut GameState, ld: LineRef) {
         deltaangle = deltaangle.wrapping_add(ANG180);
     }
     let movelen: Fixed = P_AproxDistance(g.p_map.tmxmove, g.p_map.tmymove);
-    let newlen: Fixed = movelen * Fixed(deltaangle.cos(&g.tables));
-    g.p_map.tmxmove = newlen * Fixed(lineangle.cos(&g.tables));
-    g.p_map.tmymove = newlen * Fixed(lineangle.sin(&g.tables));
+    let newlen: Fixed = movelen * deltaangle.cos(&g.tables);
+    g.p_map.tmxmove = newlen * lineangle.cos(&g.tables);
+    g.p_map.tmymove = newlen * lineangle.sin(&g.tables);
 }
 pub fn PTR_SlideTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
     if !in_0.isaline {
@@ -752,8 +752,8 @@ pub fn PTR_ShootTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
 pub fn P_AimLineAttack(g: &mut GameState, mut t1: MobjRef, angle: Angle, distance: Fixed) -> Fixed {
     t1 = P_SubstNullMobj(g, t1);
     g.p_map.shootthing = t1;
-    let x2: Fixed = g.p_tick.mobj(t1).x + Fixed((distance >> FRACBITS) * angle.cos(&g.tables));
-    let y2: Fixed = g.p_tick.mobj(t1).y + Fixed((distance >> FRACBITS) * angle.sin(&g.tables));
+    let x2: Fixed = g.p_tick.mobj(t1).x + (distance >> FRACBITS) * angle.cos(&g.tables);
+    let y2: Fixed = g.p_tick.mobj(t1).y + (distance >> FRACBITS) * angle.sin(&g.tables);
     g.p_map.shootz = g.p_tick.mobj(t1).z + Fixed(g.p_tick.mobj(t1).height >> 1) + 8 * FRACUNIT;
     g.p_sight.topslope = 100 * FRACUNIT / 160;
     g.p_sight.bottomslope = -100 * FRACUNIT / 160;
@@ -783,8 +783,8 @@ pub fn P_LineAttack(
 ) {
     g.p_map.shootthing = t1;
     g.p_map.la_damage = damage;
-    let x2: Fixed = g.p_tick.mobj(t1).x + Fixed((distance >> FRACBITS) * angle.cos(&g.tables));
-    let y2: Fixed = g.p_tick.mobj(t1).y + Fixed((distance >> FRACBITS) * angle.sin(&g.tables));
+    let x2: Fixed = g.p_tick.mobj(t1).x + (distance >> FRACBITS) * angle.cos(&g.tables);
+    let y2: Fixed = g.p_tick.mobj(t1).y + (distance >> FRACBITS) * angle.sin(&g.tables);
     g.p_map.shootz = g.p_tick.mobj(t1).z + Fixed(g.p_tick.mobj(t1).height >> 1) + 8 * FRACUNIT;
     g.p_map.attackrange = distance;
     g.p_map.aimslope = slope;
@@ -829,8 +829,8 @@ pub fn P_UseLines(g: &mut GameState, player: PlayerRef) {
     let angle: Angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle;
     let x1: Fixed = g.p_tick.mobj(player.get(&g.g_game).mo).x;
     let y1: Fixed = g.p_tick.mobj(player.get(&g.g_game).mo).y;
-    let x2: Fixed = x1 + Fixed((USERANGE >> FRACBITS) * angle.cos(&g.tables));
-    let y2: Fixed = y1 + Fixed((USERANGE >> FRACBITS) * angle.sin(&g.tables));
+    let x2: Fixed = x1 + (USERANGE >> FRACBITS) * angle.cos(&g.tables);
+    let y2: Fixed = y1 + (USERANGE >> FRACBITS) * angle.sin(&g.tables);
     P_PathTraverse(g, x1, y1, x2, y2, PT_ADDLINES, Some(PTR_UseTraverse));
 }
 pub fn PIT_RadiusAttack(g: &mut GameState, thing: MobjRef) -> bool {
