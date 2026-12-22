@@ -40,7 +40,8 @@ fastest complete run; the scenarios are the winners.
 
 ## Episodes 2 and 3 (registered `DOOM.WAD`, scenarios `e2m1_clear` .. `e3m9_clear`)
 
-`oracle/run.sh game [c|rust]` runs them (not part of `full`, they take long). They need `DOOM.WAD`
+All 27 `e?m?_clear` runs are frozen: `oracle/run.sh cheat [c|rust]` runs them, `full` does not (3:50 h of game time).
+Episodes 2 and 3 need the registered `DOOM.WAD`
 (`DG_FULLWAD`, default `~/Downloads/DOOM.WAD`) and are skipped without it.
 
 | Level | Items | Kills | Exit tic | Time |
@@ -56,7 +57,7 @@ fastest complete run; the scenarios are the winners.
 | E2M9 | 22/22 | 14/14 | 3800 | 1:48 |
 | E3M1 | 23/23 | 16/16 | 2847 | 1:21 |
 | E3M2 | 73/73 | 35/35 | 15917 | 7:34 |
-| E3M3 | 78/78 | 44/44 | 14419 | 6:51 |
+| E3M3 | 78/78 | 44/44 | 15532 | 7:23 |
 | E3M4 | 149/149 | 90/90 | 69223 | 32:57 |
 | E3M5 | 120/120 | 63/63 | 34962 | 16:38 |
 | E3M6 | 91/91 | 76/76 | 33683 | 16:02 |
@@ -69,6 +70,8 @@ bot, so running today's bot with the same plan gives another (maybe incomplete) 
 
 What episodes 2 and 3 taught the bot:
 
+- The C renderer reads past the end of short wall textures (undefined memory), the Rust port draws black: a script that
+  hits such a pixel is no fair reference (E3M3), record another run.
 - Teleporters are edges of the path graph (front side only) with a high cost: they may be one way, finish the area first.
 - Before a drop, search the way back; one way drops come last.
 - Walk-over exits (52/124) are walls until everything is done. Crusher triggers too: once a crusher ran, its sector can
