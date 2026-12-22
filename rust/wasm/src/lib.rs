@@ -93,6 +93,9 @@ impl Host for WebHost {
     fn set_title(&mut self, title: &str) {
         self.shared.borrow_mut().title = title.to_string();
     }
+    fn wants_state_hash(&self) -> bool {
+        false
+    }
     fn present(&mut self, frame: &Frame) {
         let mut s = self.shared.borrow_mut();
         s.rgba.clear();

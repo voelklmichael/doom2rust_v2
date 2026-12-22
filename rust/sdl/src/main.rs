@@ -176,6 +176,9 @@ impl Host for SdlHost {
     fn set_title(&mut self, title: &str) {
         let _ = self.canvas.window_mut().set_title(title);
     }
+    fn wants_state_hash(&self) -> bool {
+        false
+    }
     fn present(&mut self, frame: &Frame) {
         self.bytes.clear();
         self.bytes
