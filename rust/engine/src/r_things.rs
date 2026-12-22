@@ -255,11 +255,10 @@ pub fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t, _x1: i32, _x2: i32) 
     g.r_draw.dc_colormap = vis.colormap;
     if g.r_draw.dc_colormap == CM_NULL {
         g.r_main.colfunc = g.r_main.fuzzcolfunc;
-    } else if vis.mobjflags & MF_TRANSLATION as i32 != 0 {
+    } else if vis.mobjflags & MF_TRANSLATION != 0 {
         g.r_main.colfunc = g.r_main.transcolfunc;
-        g.r_draw.dc_translation = (((vis.mobjflags & MF_TRANSLATION as i32)
-            >> (MF_TRANSSHIFT as i32 - 8)) as isize
-            - 256) as usize;
+        g.r_draw.dc_translation =
+            (((vis.mobjflags & MF_TRANSLATION) >> (MF_TRANSSHIFT - 8)) as isize - 256) as usize;
     }
     g.r_draw.dc_iscale = Fixed(vis.xiscale.wrapping_abs() >> g.r_main.detailshift);
     g.r_draw.dc_texturemid = vis.texturemid;
@@ -387,7 +386,7 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
             g.r_things.vissprites[vis].xiscale * (g.r_things.vissprites[vis].x1 - x1);
     }
     g.r_things.vissprites[vis].patch = lump;
-    if thing.flags & MF_SHADOW as i32 != 0 {
+    if thing.flags & MF_SHADOW != 0 {
         g.r_things.vissprites[vis].colormap = CM_NULL;
     } else if g.r_main.fixedcolormap != CM_NULL {
         g.r_things.vissprites[vis].colormap = g.r_main.fixedcolormap;

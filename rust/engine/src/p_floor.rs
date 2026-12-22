@@ -183,7 +183,7 @@ pub fn EV_DoFloor(g: &mut GameState, line: LineRef, floortype: floor_e) -> i32 {
             continue;
         }
         rtn = 1;
-        floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as i32);
+        floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC);
         sec.get_mut(&mut g.p_setup).specialdata = floor;
         g.p_tick.floor_mut(floor).type_0 = floortype;
         g.p_tick.floor_mut(floor).crush = false;
@@ -372,7 +372,7 @@ pub fn EV_BuildStairs(g: &mut GameState, line: LineRef, type_0: stair_e) -> i32 
             continue;
         }
         rtn = 1;
-        floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as i32);
+        floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC);
         sec.get_mut(&mut g.p_setup).specialdata = floor;
         g.p_tick.floor_mut(floor).direction = 1;
         g.p_tick.floor_mut(floor).sector = sec;
@@ -413,7 +413,7 @@ pub fn EV_BuildStairs(g: &mut GameState, line: LineRef, type_0: stair_e) -> i32 
                             if tsec.get(&g.p_setup).specialdata.is_none() {
                                 sec = tsec;
                                 secnum = newsecnum;
-                                floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as i32);
+                                floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC);
                                 sec.get_mut(&mut g.p_setup).specialdata = floor;
                                 g.p_tick.floor_mut(floor).direction = 1;
                                 g.p_tick.floor_mut(floor).sector = sec;

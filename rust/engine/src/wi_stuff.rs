@@ -1280,7 +1280,7 @@ pub fn WI_checkForAccelerate(g: &mut GameState) {
     for i in 0..MAXPLAYERS as usize {
         if g.g_game.playeringame[i] {
             let player = &mut g.g_game.players[i];
-            if player.cmd.buttons as i32 & BT_ATTACK as i32 != 0 {
+            if player.cmd.buttons as i32 & BT_ATTACK != 0 {
                 if !player.attackdown {
                     g.wi_stuff.acceleratestage = 1;
                 }
@@ -1288,7 +1288,7 @@ pub fn WI_checkForAccelerate(g: &mut GameState) {
             } else {
                 player.attackdown = false;
             }
-            if player.cmd.buttons as i32 & BT_USE as i32 != 0 {
+            if player.cmd.buttons as i32 & BT_USE != 0 {
                 if !player.usedown {
                     g.wi_stuff.acceleratestage = 1;
                 }
@@ -1303,9 +1303,9 @@ pub fn WI_Ticker(g: &mut GameState) {
     g.wi_stuff.bcnt += 1;
     if g.wi_stuff.bcnt == 1 {
         if g.doomstat.gamemode == commercial {
-            S_ChangeMusic(g, mus_dm2int as i32, true);
+            S_ChangeMusic(g, mus_dm2int, true);
         } else {
-            S_ChangeMusic(g, mus_inter as i32, true);
+            S_ChangeMusic(g, mus_inter, true);
         }
     }
     WI_checkForAccelerate(g);

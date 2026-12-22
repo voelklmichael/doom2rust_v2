@@ -59,8 +59,8 @@ pub fn P_BringUpWeapon(g: &mut GameState, player: PlayerRef) {
     let newstate: statenum_t =
         g.d_items.weaponinfo[player.get(&g.g_game).pendingweapon as usize].upstate;
     player.get_mut(&mut g.g_game).pendingweapon = wp_nochange;
-    player.get_mut(&mut g.g_game).psprites[ps_weapon as i32 as usize].sy = 128 * FRACUNIT;
-    P_SetPsprite(g, player, ps_weapon as i32, newstate);
+    player.get_mut(&mut g.g_game).psprites[ps_weapon as usize].sy = 128 * FRACUNIT;
+    P_SetPsprite(g, player, ps_weapon, newstate);
 }
 pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> bool {
     let ammo: ammotype_t = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].ammo;
@@ -115,7 +115,7 @@ pub fn P_CheckAmmo(g: &mut GameState, player: PlayerRef) -> bool {
     }
     {
         let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].downstate;
-        P_SetPsprite(g, player, ps_weapon as i32, __a2);
+        P_SetPsprite(g, player, ps_weapon, __a2);
     };
     false
 }
@@ -126,13 +126,13 @@ pub fn P_FireWeapon(g: &mut GameState, player: PlayerRef) {
     P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_ATK1);
     let newstate: statenum_t =
         g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].atkstate;
-    P_SetPsprite(g, player, ps_weapon as i32, newstate);
+    P_SetPsprite(g, player, ps_weapon, newstate);
     P_NoiseAlert(g, player.get(&g.g_game).mo, player.get(&g.g_game).mo);
 }
 pub fn P_DropWeapon(g: &mut GameState, player: PlayerRef) {
     {
         let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].downstate;
-        P_SetPsprite(g, player, ps_weapon as i32, __a2);
+        P_SetPsprite(g, player, ps_weapon, __a2);
     };
 }
 pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
@@ -150,10 +150,10 @@ pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
     }
     if player.get(&g.g_game).pendingweapon != wp_nochange || player.get(&g.g_game).health == 0 {
         newstate = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].downstate;
-        P_SetPsprite(g, player, ps_weapon as i32, newstate);
+        P_SetPsprite(g, player, ps_weapon, newstate);
         return;
     }
-    if player.get(&g.g_game).cmd.buttons as i32 & BT_ATTACK as i32 != 0 {
+    if player.get(&g.g_game).cmd.buttons as i32 & BT_ATTACK != 0 {
         if !player.get(&g.g_game).attackdown
             || player.get(&g.g_game).readyweapon != wp_missile
                 && player.get(&g.g_game).readyweapon != wp_bfg
@@ -173,7 +173,7 @@ pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
         Fixed(32) * FRACUNIT.0 + (player.get(&g.g_game).bob * g.tables.finesine[angle as usize]);
 }
 pub fn A_ReFire(g: &mut GameState, player: PlayerRef, _psp: usize) {
-    if player.get(&g.g_game).cmd.buttons as i32 & BT_ATTACK as i32 != 0
+    if player.get(&g.g_game).cmd.buttons as i32 & BT_ATTACK != 0
         && player.get(&g.g_game).pendingweapon == wp_nochange
         && player.get(&g.g_game).health != 0
     {
@@ -197,7 +197,7 @@ pub fn A_Lower(g: &mut GameState, player: PlayerRef, psp: usize) {
         return;
     }
     if player.get(&g.g_game).health == 0 {
-        P_SetPsprite(g, player, ps_weapon as i32, S_NULL);
+        P_SetPsprite(g, player, ps_weapon, S_NULL);
         return;
     }
     player.get_mut(&mut g.g_game).readyweapon = player.get(&g.g_game).pendingweapon;
@@ -211,13 +211,13 @@ pub fn A_Raise(g: &mut GameState, player: PlayerRef, psp: usize) {
     player.get_mut(&mut g.g_game).psprites[psp].sy = 32 * FRACUNIT;
     let newstate: statenum_t =
         g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].readystate;
-    P_SetPsprite(g, player, ps_weapon as i32, newstate);
+    P_SetPsprite(g, player, ps_weapon, newstate);
 }
 pub fn A_GunFlash(g: &mut GameState, player: PlayerRef, _psp: usize) {
     P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_ATK2);
     {
         let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].flashstate;
-        P_SetPsprite(g, player, ps_flash as i32, __a2);
+        P_SetPsprite(g, player, ps_flash, __a2);
     };
 }
 pub fn A_Punch(g: &mut GameState, player: PlayerRef, _psp: usize) {
@@ -301,7 +301,7 @@ pub fn A_Saw(g: &mut GameState, player: PlayerRef, _psp: usize) {
             .angle
             .wrapping_add(ANG90 / 20);
     }
-    g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags |= MF_JUSTATTACKED as i32;
+    g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags |= MF_JUSTATTACKED;
 }
 fn DecreaseAmmo(g: &mut GameState, player: PlayerRef, ammonum: i32, amount: i32) {
     if ammonum < NUMAMMO as i32 {
@@ -338,7 +338,7 @@ pub fn A_FirePlasma(g: &mut GameState, player: PlayerRef, _psp: usize) {
     {
         let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].flashstate
             + (P_Random(g) & 1) as statenum_t;
-        P_SetPsprite(g, player, ps_flash as i32, __a2);
+        P_SetPsprite(g, player, ps_flash, __a2);
     };
     P_SpawnPlayerMissile(g, player.get(&g.g_game).mo, MT_PLASMA);
 }
@@ -376,7 +376,7 @@ pub fn A_FirePistol(g: &mut GameState, player: PlayerRef, _psp: usize) {
     );
     {
         let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].flashstate;
-        P_SetPsprite(g, player, ps_flash as i32, __a2);
+        P_SetPsprite(g, player, ps_flash, __a2);
     };
     P_BulletSlope(g, player.get(&g.g_game).mo);
     P_GunShot(
@@ -397,7 +397,7 @@ pub fn A_FireShotgun(g: &mut GameState, player: PlayerRef, _psp: usize) {
     );
     {
         let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].flashstate;
-        P_SetPsprite(g, player, ps_flash as i32, __a2);
+        P_SetPsprite(g, player, ps_flash, __a2);
     };
     P_BulletSlope(g, player.get(&g.g_game).mo);
     i = 0;
@@ -420,7 +420,7 @@ pub fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
     );
     {
         let __a2 = g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].flashstate;
-        P_SetPsprite(g, player, ps_flash as i32, __a2);
+        P_SetPsprite(g, player, ps_flash, __a2);
     };
     P_BulletSlope(g, player.get(&g.g_game).mo);
     i = 0;
@@ -455,7 +455,7 @@ pub fn A_FireCGun(g: &mut GameState, player: PlayerRef, psp: usize) {
         let __a2 = player.get(&g.g_game).psprites[psp].state.index()
             + g.d_items.weaponinfo[player.get(&g.g_game).readyweapon as usize].flashstate
             - S_CHAIN1;
-        P_SetPsprite(g, player, ps_flash as i32, __a2);
+        P_SetPsprite(g, player, ps_flash, __a2);
     };
     P_BulletSlope(g, player.get(&g.g_game).mo);
     P_GunShot(
@@ -517,7 +517,7 @@ pub fn A_BFGsound(g: &mut GameState, player: PlayerRef, _psp: usize) {
 pub fn P_SetupPsprites(g: &mut GameState, player: PlayerRef) {
     let mut i: i32;
     i = 0;
-    while i < NUMPSPRITES as i32 {
+    while i < NUMPSPRITES {
         player.get_mut(&mut g.g_game).psprites[i as usize].state = StateRef::NONE;
         i += 1;
     }
@@ -529,7 +529,7 @@ pub fn P_MovePsprites(g: &mut GameState, player: PlayerRef) {
     let mut psp: usize;
     psp = 0;
     i = 0;
-    while i < NUMPSPRITES as i32 {
+    while i < NUMPSPRITES {
         if !player.get(&g.g_game).psprites[psp].state.is_none()
             && player.get(&g.g_game).psprites[psp].tics != -1
         {
@@ -549,10 +549,10 @@ pub fn P_MovePsprites(g: &mut GameState, player: PlayerRef) {
         i += 1;
         psp += 1;
     }
-    player.get_mut(&mut g.g_game).psprites[ps_flash as i32 as usize].sx =
-        player.get(&g.g_game).psprites[ps_weapon as i32 as usize].sx;
-    player.get_mut(&mut g.g_game).psprites[ps_flash as i32 as usize].sy =
-        player.get(&g.g_game).psprites[ps_weapon as i32 as usize].sy;
+    player.get_mut(&mut g.g_game).psprites[ps_flash as usize].sx =
+        player.get(&g.g_game).psprites[ps_weapon as usize].sx;
+    player.get_mut(&mut g.g_game).psprites[ps_flash as usize].sy =
+        player.get(&g.g_game).psprites[ps_weapon as usize].sy;
 }
 
 pub struct PPsprState {

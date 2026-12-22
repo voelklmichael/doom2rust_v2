@@ -27,7 +27,7 @@ pub fn T_FireFlicker(g: &mut GameState, flick: SpecialRef) {
 }
 pub fn P_SpawnFireFlicker(g: &mut GameState, sector: SectorRef) {
     sector.get_mut(&mut g.p_setup).special = 0_i16;
-    let flick: SpecialRef = P_AddSpecial::<fireflicker_t>(g, PU_LEVSPEC as i32);
+    let flick: SpecialRef = P_AddSpecial::<fireflicker_t>(g, PU_LEVSPEC);
     g.p_tick.flicker_mut(flick).sector = sector;
     g.p_tick.flicker_mut(flick).maxlight = sector.get(&g.p_setup).lightlevel as i32;
     g.p_tick.flicker_mut(flick).minlight =
@@ -55,7 +55,7 @@ pub fn T_LightFlash(g: &mut GameState, flash: SpecialRef) {
 }
 pub fn P_SpawnLightFlash(g: &mut GameState, sector: SectorRef) {
     sector.get_mut(&mut g.p_setup).special = 0_i16;
-    let flash: SpecialRef = P_AddSpecial::<lightflash_t>(g, PU_LEVSPEC as i32);
+    let flash: SpecialRef = P_AddSpecial::<lightflash_t>(g, PU_LEVSPEC);
     g.p_tick.flash_mut(flash).sector = sector;
     g.p_tick.flash_mut(flash).maxlight = sector.get(&g.p_setup).lightlevel as i32;
     g.p_tick.flash_mut(flash).minlight =
@@ -84,7 +84,7 @@ pub fn T_StrobeFlash(g: &mut GameState, flash: SpecialRef) {
     };
 }
 pub fn P_SpawnStrobeFlash(g: &mut GameState, sector: SectorRef, fastOrSlow: i32, inSync: i32) {
-    let flash: SpecialRef = P_AddSpecial::<strobe_t>(g, PU_LEVSPEC as i32);
+    let flash: SpecialRef = P_AddSpecial::<strobe_t>(g, PU_LEVSPEC);
     g.p_tick.strobe_mut(flash).sector = sector;
     g.p_tick.strobe_mut(flash).darktime = fastOrSlow;
     g.p_tick.strobe_mut(flash).brighttime = STROBEBRIGHT;
@@ -207,7 +207,7 @@ pub fn T_Glow(g: &mut GameState, gl: SpecialRef) {
     };
 }
 pub fn P_SpawnGlowingLight(g: &mut GameState, sector: SectorRef) {
-    let gl: SpecialRef = P_AddSpecial::<glow_t>(g, PU_LEVSPEC as i32);
+    let gl: SpecialRef = P_AddSpecial::<glow_t>(g, PU_LEVSPEC);
     g.p_tick.glow_mut(gl).sector = sector;
     g.p_tick.glow_mut(gl).minlight =
         P_FindMinSurroundingLight(g, sector, sector.get(&g.p_setup).lightlevel as i32);

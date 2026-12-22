@@ -17,7 +17,7 @@ pub fn EV_Teleport(g: &mut GameState, line: LineRef, side: i32, thing: MobjRef) 
     let oldx: Fixed;
     let oldy: Fixed;
     let oldz: Fixed;
-    if g.p_tick.mobj(thing).flags & MF_MISSILE as i32 != 0 {
+    if g.p_tick.mobj(thing).flags & MF_MISSILE != 0 {
         return 0;
     }
     if side == 1 {

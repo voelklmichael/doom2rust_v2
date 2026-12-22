@@ -319,7 +319,7 @@ fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
     str.fixedcolormap = saveg_read32(g);
     str.colormap = saveg_read32(g);
     i = 0;
-    while i < NUMPSPRITES as i32 {
+    while i < NUMPSPRITES {
         saveg_read_pspdef_t(g, &mut str.psprites[i as usize]);
         i += 1;
     }
@@ -385,7 +385,7 @@ fn saveg_write_player_t(g: &mut GameState, str: &player_t) {
     saveg_write32(g, str.fixedcolormap);
     saveg_write32(g, str.colormap);
     i = 0;
-    while i < NUMPSPRITES as i32 {
+    while i < NUMPSPRITES {
         saveg_write_pspdef_t(g, &str.psprites[i as usize]);
         i += 1;
     }
@@ -762,7 +762,7 @@ pub fn P_ArchiveThinkers(g: &mut GameState) {
             continue;
         }
         {
-            saveg_write8(g, tc_mobj as i32 as byte);
+            saveg_write8(g, tc_mobj as byte);
             saveg_write_pad(g);
             {
                 let __t = *g.p_tick.mobj(th);
@@ -770,7 +770,7 @@ pub fn P_ArchiveThinkers(g: &mut GameState) {
             }
         }
     }
-    saveg_write8(g, tc_end as i32 as byte);
+    saveg_write8(g, tc_end as byte);
 }
 pub fn P_UnArchiveThinkers(g: &mut GameState) {
     let mut tclass: byte;
@@ -790,7 +790,7 @@ pub fn P_UnArchiveThinkers(g: &mut GameState) {
             0 => return,
             1 => {
                 saveg_read_pad(g);
-                mobj = P_NewMobj(g, PU_LEVEL as i32);
+                mobj = P_NewMobj(g, PU_LEVEL);
                 {
                     let mut __t = *g.p_tick.mobj(mobj);
                     saveg_read_mobj_t(g, &mut __t);
@@ -829,49 +829,49 @@ pub fn P_ArchiveSpecials(g: &mut GameState) {
         match &mut slot.kind {
             Thinker::Ceiling(c) => {
                 let __t: ceiling_t = **c;
-                saveg_write8(g, tc_ceiling as i32 as byte);
+                saveg_write8(g, tc_ceiling as byte);
                 saveg_write_pad(g);
                 saveg_write_special_hdr(g, 2, running);
                 saveg_write_ceiling_t(g, &__t);
             }
             Thinker::Door(d) if running => {
                 let __t: vldoor_t = **d;
-                saveg_write8(g, tc_door as i32 as byte);
+                saveg_write8(g, tc_door as byte);
                 saveg_write_pad(g);
                 saveg_write_special_hdr(g, 3, true);
                 saveg_write_vldoor_t(g, &__t);
             }
             Thinker::Floor(f) if running => {
                 let __t: floormove_t = **f;
-                saveg_write8(g, tc_floor as i32 as byte);
+                saveg_write8(g, tc_floor as byte);
                 saveg_write_pad(g);
                 saveg_write_special_hdr(g, 4, true);
                 saveg_write_floormove_t(g, &__t);
             }
             Thinker::Plat(pl) if running => {
                 let __t: plat_t = **pl;
-                saveg_write8(g, tc_plat as i32 as byte);
+                saveg_write8(g, tc_plat as byte);
                 saveg_write_pad(g);
                 saveg_write_special_hdr(g, 5, true);
                 saveg_write_plat_t(g, &__t);
             }
             Thinker::LightFlash(l) if running => {
                 let __t: lightflash_t = **l;
-                saveg_write8(g, tc_flash as i32 as byte);
+                saveg_write8(g, tc_flash as byte);
                 saveg_write_pad(g);
                 saveg_write_special_hdr(g, 6, true);
                 saveg_write_lightflash_t(g, &__t);
             }
             Thinker::Strobe(l) if running => {
                 let __t: strobe_t = **l;
-                saveg_write8(g, tc_strobe as i32 as byte);
+                saveg_write8(g, tc_strobe as byte);
                 saveg_write_pad(g);
                 saveg_write_special_hdr(g, 7, true);
                 saveg_write_strobe_t(g, &__t);
             }
             Thinker::Glow(l) if running => {
                 let __t: glow_t = **l;
-                saveg_write8(g, tc_glow as i32 as byte);
+                saveg_write8(g, tc_glow as byte);
                 saveg_write_pad(g);
                 saveg_write_special_hdr(g, 8, true);
                 saveg_write_glow_t(g, &__t);
@@ -880,7 +880,7 @@ pub fn P_ArchiveSpecials(g: &mut GameState) {
             _ => {}
         }
     }
-    saveg_write8(g, tc_endspecials as i32 as byte);
+    saveg_write8(g, tc_endspecials as byte);
 }
 pub fn P_UnArchiveSpecials(g: &mut GameState) {
     let mut tclass: byte;
@@ -898,7 +898,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             0 => {
                 saveg_read_pad(g);
                 let running = saveg_read_special_hdr(g);
-                ceiling = P_AddSpecial::<ceiling_t>(g, PU_LEVEL as i32);
+                ceiling = P_AddSpecial::<ceiling_t>(g, PU_LEVEL);
                 {
                     let mut __t: ceiling_t = *g.p_tick.ceiling(ceiling);
                     saveg_read_ceiling_t(g, &mut __t);
@@ -915,7 +915,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             1 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
-                door = P_AddSpecial::<vldoor_t>(g, PU_LEVEL as i32);
+                door = P_AddSpecial::<vldoor_t>(g, PU_LEVEL);
                 {
                     let mut __t: vldoor_t = *g.p_tick.door(door);
                     saveg_read_vldoor_t(g, &mut __t);
@@ -928,7 +928,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             2 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
-                floor = P_AddSpecial::<floormove_t>(g, PU_LEVEL as i32);
+                floor = P_AddSpecial::<floormove_t>(g, PU_LEVEL);
                 {
                     let mut __t: floormove_t = *g.p_tick.floor(floor);
                     saveg_read_floormove_t(g, &mut __t);
@@ -941,7 +941,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             3 => {
                 saveg_read_pad(g);
                 let running = saveg_read_special_hdr(g);
-                plat = P_AddSpecial::<plat_t>(g, PU_LEVEL as i32);
+                plat = P_AddSpecial::<plat_t>(g, PU_LEVEL);
                 {
                     let mut __t: plat_t = *g.p_tick.plat(plat);
                     saveg_read_plat_t(g, &mut __t);
@@ -958,7 +958,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             4 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
-                flash = P_AddSpecial::<lightflash_t>(g, PU_LEVEL as i32);
+                flash = P_AddSpecial::<lightflash_t>(g, PU_LEVEL);
                 {
                     let mut __t: lightflash_t = *g.p_tick.flash(flash);
                     saveg_read_lightflash_t(g, &mut __t);
@@ -968,7 +968,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             5 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
-                strobe = P_AddSpecial::<strobe_t>(g, PU_LEVEL as i32);
+                strobe = P_AddSpecial::<strobe_t>(g, PU_LEVEL);
                 {
                     let mut __t: strobe_t = *g.p_tick.strobe(strobe);
                     saveg_read_strobe_t(g, &mut __t);
@@ -978,7 +978,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             6 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
-                glow = P_AddSpecial::<glow_t>(g, PU_LEVEL as i32);
+                glow = P_AddSpecial::<glow_t>(g, PU_LEVEL);
                 {
                     let mut __t: glow_t = *g.p_tick.glow(glow);
                     saveg_read_glow_t(g, &mut __t);

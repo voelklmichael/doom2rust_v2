@@ -67,7 +67,7 @@ fn MainMenu() -> [menuitem_t; 6] {
 }
 fn MainDef() -> menu_t {
     menu_s {
-        numitems: main_end as i32 as i16,
+        numitems: main_end as i16,
         prevMenu: None,
         items: MainMenu().to_vec(),
         routine: Some(M_DrawMainMenu),
@@ -106,13 +106,13 @@ fn EpisodeMenu() -> [menuitem_t; 4] {
 }
 fn EpiDef() -> menu_t {
     menu_s {
-        numitems: ep_end as i32 as i16,
+        numitems: ep_end as i16,
         prevMenu: Some(MENU_MAIN),
         items: EpisodeMenu().to_vec(),
         routine: Some(M_DrawEpisode),
         x: 48_i16,
         y: 63_i16,
-        lastOn: ep1 as i32 as i16,
+        lastOn: ep1 as i16,
     }
 }
 fn NewGameMenu() -> [menuitem_t; 5] {
@@ -151,13 +151,13 @@ fn NewGameMenu() -> [menuitem_t; 5] {
 }
 fn NewDef() -> menu_t {
     menu_s {
-        numitems: newg_end as i32 as i16,
+        numitems: newg_end as i16,
         prevMenu: Some(MENU_EPI),
         items: NewGameMenu().to_vec(),
         routine: Some(M_DrawNewGame),
         x: 48_i16,
         y: 63_i16,
-        lastOn: hurtme as i32 as i16,
+        lastOn: hurtme as i16,
     }
 }
 fn OptionsMenu() -> [menuitem_t; 8] {
@@ -214,7 +214,7 @@ fn OptionsMenu() -> [menuitem_t; 8] {
 }
 fn OptionsDef() -> menu_t {
     menu_s {
-        numitems: opt_end as i32 as i16,
+        numitems: opt_end as i16,
         prevMenu: Some(MENU_MAIN),
         items: OptionsMenu().to_vec(),
         routine: Some(M_DrawOptions),
@@ -233,7 +233,7 @@ fn ReadMenu1() -> [menuitem_t; 1] {
 }
 fn ReadDef1() -> menu_t {
     menu_s {
-        numitems: read1_end as i32 as i16,
+        numitems: read1_end as i16,
         prevMenu: Some(MENU_MAIN),
         items: ReadMenu1().to_vec(),
         routine: Some(M_DrawReadThis1),
@@ -252,7 +252,7 @@ fn ReadMenu2() -> [menuitem_t; 1] {
 }
 fn ReadDef2() -> menu_t {
     menu_s {
-        numitems: read2_end as i32 as i16,
+        numitems: read2_end as i16,
         prevMenu: Some(MENU_READ1),
         items: ReadMenu2().to_vec(),
         routine: Some(M_DrawReadThis2),
@@ -291,7 +291,7 @@ fn SoundMenu() -> [menuitem_t; 4] {
 }
 fn SoundDef() -> menu_t {
     menu_s {
-        numitems: sound_end as i32 as i16,
+        numitems: sound_end as i16,
         prevMenu: Some(MENU_OPTIONS),
         items: SoundMenu().to_vec(),
         routine: Some(M_DrawSound),
@@ -342,7 +342,7 @@ fn LoadMenu() -> [menuitem_t; 6] {
 }
 fn LoadDef() -> menu_t {
     menu_s {
-        numitems: load_end as i32 as i16,
+        numitems: load_end as i16,
         prevMenu: Some(MENU_MAIN),
         items: LoadMenu().to_vec(),
         routine: Some(M_DrawLoad),
@@ -393,7 +393,7 @@ fn SaveMenu() -> [menuitem_t; 6] {
 }
 fn SaveDef() -> menu_t {
     menu_s {
-        numitems: load_end as i32 as i16,
+        numitems: load_end as i16,
         prevMenu: Some(MENU_MAIN),
         items: SaveMenu().to_vec(),
         routine: Some(M_DrawSave),
@@ -404,7 +404,7 @@ fn SaveDef() -> menu_t {
 }
 pub fn M_ReadSaveStrings(g: &mut GameState) {
     let mut i: i32 = 0;
-    while i < load_end as i32 {
+    while i < load_end {
         let name = P_SaveGameFile(g, i);
         match g.host.read_file(&name) {
             None => {
@@ -433,7 +433,7 @@ pub fn M_DrawLoad(g: &mut GameState) {
         V_DrawPatchDirect(g, 72, 28, __a2);
     };
     i = 0;
-    while i < load_end as i32 {
+    while i < load_end {
         M_DrawSaveLoadBorder(
             g,
             g.m_menu.menus[MENU_LOAD].x as i32,
@@ -493,7 +493,7 @@ pub fn M_DrawSave(g: &mut GameState) {
         V_DrawPatchDirect(g, 72, 28, __a2);
     };
     i = 0;
-    while i < load_end as i32 {
+    while i < load_end {
         M_DrawSaveLoadBorder(
             g,
             g.m_menu.menus[MENU_LOAD].x as i32,
@@ -672,13 +672,13 @@ pub fn M_DrawSound(g: &mut GameState) {
     };
     {
         let __a0 = g.m_menu.menus[MENU_SOUND].x as i32;
-        let __a1 = g.m_menu.menus[MENU_SOUND].y as i32 + LINEHEIGHT * (sfx_vol as i32 + 1);
+        let __a1 = g.m_menu.menus[MENU_SOUND].y as i32 + LINEHEIGHT * (sfx_vol + 1);
         let __a3 = g.s_sound.sfxVolume;
         M_DrawThermo(g, __a0, __a1, 16, __a3);
     };
     {
         let __a0 = g.m_menu.menus[MENU_SOUND].x as i32;
-        let __a1 = g.m_menu.menus[MENU_SOUND].y as i32 + LINEHEIGHT * (music_vol as i32 + 1);
+        let __a1 = g.m_menu.menus[MENU_SOUND].y as i32 + LINEHEIGHT * (music_vol + 1);
         let __a3 = g.s_sound.musicVolume;
         M_DrawThermo(g, __a0, __a1, 16, __a3);
     };
@@ -764,12 +764,12 @@ pub fn M_VerifyNightmare(g: &mut GameState, key: i32) {
     }
     {
         let __a1 = g.m_menu.epi + 1;
-        G_DeferedInitNew(g, skill_t::from_i32(nightmare as i32), __a1, 1);
+        G_DeferedInitNew(g, skill_t::from_i32(nightmare), __a1, 1);
     };
     M_ClearMenus(g);
 }
 pub fn M_ChooseSkill(g: &mut GameState, choice: i32) {
-    if choice == nightmare as i32 {
+    if choice == nightmare {
         M_StartMessage(
             g,
             "are you sure? this skill level\nisn't even remotely fair.\n\npress y or n.",
@@ -803,7 +803,7 @@ pub fn M_DrawOptions(g: &mut GameState) {
     };
     {
         let __a0 = g.m_menu.menus[MENU_OPTIONS].x as i32 + 175;
-        let __a1 = g.m_menu.menus[MENU_OPTIONS].y as i32 + LINEHEIGHT * detail as i32;
+        let __a1 = g.m_menu.menus[MENU_OPTIONS].y as i32 + LINEHEIGHT * detail;
         let __a2 = {
             let __a0 = g.m_menu.detailNames[g.m_menu.detailLevel as usize];
             W_Patch(g, __a0)
@@ -812,7 +812,7 @@ pub fn M_DrawOptions(g: &mut GameState) {
     };
     {
         let __a0 = g.m_menu.menus[MENU_OPTIONS].x as i32 + 120;
-        let __a1 = g.m_menu.menus[MENU_OPTIONS].y as i32 + LINEHEIGHT * messages as i32;
+        let __a1 = g.m_menu.menus[MENU_OPTIONS].y as i32 + LINEHEIGHT * messages;
         let __a2 = {
             let __a0 = g.m_menu.msgNames[g.m_menu.showMessages as usize];
             W_Patch(g, __a0)
@@ -821,13 +821,13 @@ pub fn M_DrawOptions(g: &mut GameState) {
     };
     {
         let __a0 = g.m_menu.menus[MENU_OPTIONS].x as i32;
-        let __a1 = g.m_menu.menus[MENU_OPTIONS].y as i32 + LINEHEIGHT * (mousesens as i32 + 1);
+        let __a1 = g.m_menu.menus[MENU_OPTIONS].y as i32 + LINEHEIGHT * (mousesens + 1);
         let __a3 = g.m_menu.mouseSensitivity;
         M_DrawThermo(g, __a0, __a1, 10, __a3);
     };
     {
         let __a0 = g.m_menu.menus[MENU_OPTIONS].x as i32;
-        let __a1 = g.m_menu.menus[MENU_OPTIONS].y as i32 + LINEHEIGHT * (scrnsize as i32 + 1);
+        let __a1 = g.m_menu.menus[MENU_OPTIONS].y as i32 + LINEHEIGHT * (scrnsize + 1);
         let __a3 = g.m_menu.screenSize;
         M_DrawThermo(g, __a0, __a1, 9, __a3);
     };
@@ -1261,7 +1261,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
         } else if key == g.m_controls.key_menu_volume {
             M_StartControlPanel(g);
             g.m_menu.currentMenu = MENU_SOUND;
-            g.m_menu.itemOn = sfx_vol as i32 as i16;
+            g.m_menu.itemOn = sfx_vol as i16;
             S_StartSoundNoOrigin(g, sfx_swtchn);
             return true;
         } else if key == g.m_controls.key_menu_detail {
@@ -1517,8 +1517,8 @@ pub fn M_Init(g: &mut GameState) {
     g.m_menu.quickSaveSlot = -1;
     match g.doomstat.gamemode {
         commercial => {
-            g.m_menu.menus[MENU_MAIN].items[readthis as i32 as usize] =
-                g.m_menu.menus[MENU_MAIN].items[quitdoom as i32 as usize];
+            g.m_menu.menus[MENU_MAIN].items[readthis as usize] =
+                g.m_menu.menus[MENU_MAIN].items[quitdoom as usize];
             g.m_menu.menus[MENU_MAIN].numitems -= 1;
             g.m_menu.menus[MENU_MAIN].y = (g.m_menu.menus[MENU_MAIN].y as i32 + 8) as i16;
             g.m_menu.menus[MENU_NEW].prevMenu = Some(MENU_MAIN);

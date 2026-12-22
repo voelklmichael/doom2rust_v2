@@ -200,7 +200,7 @@ pub fn EV_DoDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e) -> i32 {
             continue;
         }
         rtn = 1;
-        door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as i32);
+        door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC);
         sec.get_mut(&mut g.p_setup).specialdata = door;
         g.p_tick.door_mut(door).sector = sec;
         g.p_tick.door_mut(door).type_0 = type_0;
@@ -371,7 +371,7 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
             S_StartSound(g, SoundOrigin::sector(sec), sfx_doropn);
         }
     }
-    door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as i32);
+    door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC);
     sec.get_mut(&mut g.p_setup).specialdata = door;
     g.p_tick.door_mut(door).sector = sec;
     g.p_tick.door_mut(door).direction = 1;
@@ -400,7 +400,7 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
     g.p_tick.door_mut(door).topheight -= 4 * FRACUNIT;
 }
 pub fn P_SpawnDoorCloseIn30(g: &mut GameState, sec: SectorRef) {
-    let door: SpecialRef = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as i32);
+    let door: SpecialRef = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC);
     sec.get_mut(&mut g.p_setup).specialdata = door;
     sec.get_mut(&mut g.p_setup).special = 0_i16;
     g.p_tick.door_mut(door).sector = sec;
@@ -410,7 +410,7 @@ pub fn P_SpawnDoorCloseIn30(g: &mut GameState, sec: SectorRef) {
     g.p_tick.door_mut(door).topcountdown = 30 * TICRATE;
 }
 pub fn P_SpawnDoorRaiseIn5Mins(g: &mut GameState, sec: SectorRef, _secnum: i32) {
-    let door: SpecialRef = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as i32);
+    let door: SpecialRef = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC);
     sec.get_mut(&mut g.p_setup).specialdata = door;
     sec.get_mut(&mut g.p_setup).special = 0_i16;
     g.p_tick.door_mut(door).sector = sec;

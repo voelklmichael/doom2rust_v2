@@ -610,7 +610,7 @@ pub fn P_PlayerInSpecialSector(g: &mut GameState, player: PlayerRef) {
             sector.get_mut(&mut g.p_setup).special = 0_i16;
         }
         11 => {
-            player.get_mut(&mut g.g_game).cheats &= !(CF_GODMODE as i32);
+            player.get_mut(&mut g.g_game).cheats &= !(CF_GODMODE);
             if g.p_tick.leveltime & 0x1f_i32 == 0 {
                 P_DamageMobj(
                     g,
@@ -767,7 +767,7 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
                         s3_floorheight = s3.get(&g.p_setup).floorheight;
                         s3_floorpic = s3.get(&g.p_setup).floorpic;
                     }
-                    floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as i32);
+                    floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC);
                     s2.get_mut(&mut g.p_setup).specialdata = floor;
                     g.p_tick.floor_mut(floor).type_0 = donutRaise;
                     g.p_tick.floor_mut(floor).crush = false;
@@ -777,7 +777,7 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
                     g.p_tick.floor_mut(floor).texture = s3_floorpic;
                     g.p_tick.floor_mut(floor).newspecial = 0;
                     g.p_tick.floor_mut(floor).floordestheight = s3_floorheight;
-                    floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC as i32);
+                    floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC);
                     s1.get_mut(&mut g.p_setup).specialdata = floor;
                     g.p_tick.floor_mut(floor).type_0 = lowerFloor;
                     g.p_tick.floor_mut(floor).crush = false;

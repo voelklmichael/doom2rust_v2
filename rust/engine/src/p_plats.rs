@@ -122,7 +122,7 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
             continue;
         }
         rtn = 1;
-        plat = P_AddSpecial::<plat_t>(g, PU_LEVSPEC as i32);
+        plat = P_AddSpecial::<plat_t>(g, PU_LEVSPEC);
         g.p_tick.plat_mut(plat).type_0 = type_0;
         g.p_tick.plat_mut(plat).sector = sec;
         (g.p_tick.plat(plat).sector)

@@ -21,9 +21,9 @@ pub fn F_StartFinale(g: &mut GameState) {
         g.doomstat.gamemission
     }) == doom
     {
-        S_ChangeMusic(g, mus_victor as i32, true);
+        S_ChangeMusic(g, mus_victor, true);
     } else {
-        S_ChangeMusic(g, mus_read_m as i32, true);
+        S_ChangeMusic(g, mus_read_m, true);
     }
     i = 0_usize;
     while i < ::core::mem::size_of::<[textscreen_t; 22]>()
@@ -102,7 +102,7 @@ pub fn F_Ticker(g: &mut GameState) {
         g.f_finale.finalestage = F_STAGE_ARTSCREEN;
         g.d_main.wipegamestate = GS_FORCE_WIPE;
         if g.g_game.gameepisode == 3 {
-            S_StartMusic(g, mus_bunny as i32);
+            S_StartMusic(g, mus_bunny);
         }
     }
 }
@@ -167,7 +167,7 @@ pub fn F_StartCast(g: &mut GameState) {
     g.f_finale.castframes = 0;
     g.f_finale.castonmelee = 0;
     g.f_finale.castattacking = false;
-    S_ChangeMusic(g, mus_evil as i32, true);
+    S_ChangeMusic(g, mus_evil, true);
 }
 pub fn F_CastTicker(g: &mut GameState) {
     let mut current_block: u64;
