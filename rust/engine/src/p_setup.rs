@@ -63,7 +63,7 @@ pub fn P_LoadVertexes(g: &mut GameState, lump: i32) {
         .collect();
 }
 /// The sector vanilla Doom read from the (emulated DOS) memory at address 0 when a seg's back side was out of range.
-fn null_sector(g: &mut GameState) -> sector_t {
+fn null_sector() -> sector_t {
     let mut s = sector_t {
         floorheight: Fixed(0),
         ceilingheight: Fixed(0),
@@ -86,8 +86,8 @@ fn null_sector(g: &mut GameState) -> sector_t {
         specialdata: SpecialRef::NONE,
         linecount: 0,
     };
-    s.floorheight = Fixed((I_MemoryValue(g, 0, 4)) as i32);
-    s.ceilingheight = Fixed((I_MemoryValue(g, 4, 4)) as i32);
+    s.floorheight = Fixed((I_MemoryValue(0, 4)) as i32);
+    s.ceilingheight = Fixed((I_MemoryValue(4, 4)) as i32);
     s
 }
 pub fn P_LoadSegs(g: &mut GameState, lump: i32) {
@@ -111,7 +111,7 @@ pub fn P_LoadSegs(g: &mut GameState, lump: i32) {
             if sidenum < 0 || sidenum >= g.p_setup.numsides {
                 // the "null sector" lives one past the level's sectors
                 if g.p_setup.sectors.len() == g.p_setup.numsectors as usize {
-                    let ns = null_sector(g);
+                    let ns = null_sector();
                     g.p_setup.sectors.push(ns);
                 }
                 li.backsector = SectorRef(g.p_setup.numsectors as i64);
@@ -384,7 +384,7 @@ fn P_LoadReject(g: &mut GameState, lumpnum: i32) {
     }
     g.p_setup.rejectmatrix = d;
 }
-pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32, _skill: skill_t) {
+pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32) {
     g.g_game.wminfo.maxfrags = 0;
     g.g_game.totalsecret = g.g_game.wminfo.maxfrags;
     g.g_game.totalitems = g.g_game.totalsecret;
@@ -524,12 +524,6 @@ impl PSetupState {
             deathmatch_n: 0,
             lines: Vec::new(),
         }
-    }
-}
-
-impl Default for PSetupState {
-    fn default() -> Self {
-        Self::new()
     }
 }
 

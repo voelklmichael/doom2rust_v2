@@ -1,7 +1,7 @@
 //! Object interaction: pickups, damage, kills (C: p_inter.c).
 use crate::am_map::AM_Stop;
 use crate::game::GameState;
-use crate::i_system::{I_Error, I_Tactile};
+use crate::i_system::I_Error;
 use crate::m_random::P_Random;
 use crate::p_mobj::{P_RemoveMobj, P_SetMobjState, P_SpawnMobj};
 use crate::p_pspr::P_DropWeapon;
@@ -587,7 +587,6 @@ pub fn P_DamageMobj(
     let mut saved: i32;
 
     let mut thrust: Fixed;
-    let temp: i32;
     if g.p_tick.mobj(target).flags & MF_SHOOTABLE == 0 {
         return;
     }
@@ -670,10 +669,6 @@ pub fn P_DamageMobj(
         if player.get(&g.g_game).damagecount > 100 {
             player.get_mut(&mut g.g_game).damagecount = 100;
         }
-        temp = if damage < 100 { damage } else { 100 };
-        if player == PlayerRef::from_index(g.g_game.consoleplayer as i64) {
-            I_Tactile(40, 10, 40 + temp * 2);
-        }
     }
     g.p_tick.mobj_mut(target).health -= damage;
     if g.p_tick.mobj(target).health <= 0 {
@@ -714,11 +709,5 @@ impl PInterState {
             clipammo: [10, 4, 20, 1],
             maxammo: [200, 50, 300, 50],
         }
-    }
-}
-
-impl Default for PInterState {
-    fn default() -> Self {
-        Self::new()
     }
 }

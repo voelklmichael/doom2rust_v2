@@ -52,9 +52,3 @@ impl MRandomState {
         }
     }
 }
-
-impl Default for MRandomState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

@@ -308,9 +308,3 @@ impl DLoopState {
         }
     }
 }
-
-impl Default for DLoopState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

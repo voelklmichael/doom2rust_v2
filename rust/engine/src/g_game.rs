@@ -330,8 +330,7 @@ pub fn G_DoLoadLevel(g: &mut GameState) {
     {
         let __a0 = g.g_game.gameepisode;
         let __a1 = g.g_game.gamemap;
-        let __a3 = g.g_game.gameskill;
-        P_SetupLevel(g, __a0, __a1, 0, __a3);
+        P_SetupLevel(g, __a0, __a1, 0);
     };
     g.g_game.displayplayer = g.g_game.consoleplayer;
     g.g_game.gameaction = ga_nothing;
@@ -1555,12 +1554,6 @@ impl GGameState {
             sidemove: [0x18, 0x28],
             angleturn: [640, 1280, 320],
         }
-    }
-}
-
-impl Default for GGameState {
-    fn default() -> Self {
-        Self::new()
     }
 }
 

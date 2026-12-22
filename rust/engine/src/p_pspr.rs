@@ -546,9 +546,3 @@ impl PPsprState {
         }
     }
 }
-
-impl Default for PPsprState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

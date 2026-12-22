@@ -1,8 +1,8 @@
 //! Sound channels, positional volume and music selection (C: s_sound.c).
 use crate::i_sound::{
-    I_GetSfxLumpNum, I_PauseSong, I_PlaySong, I_PrecacheSounds, I_RegisterSong, I_ResumeSong,
-    I_SetMusicVolume, I_ShutdownMusic, I_ShutdownSound, I_SoundIsPlaying, I_StartSound, I_StopSong,
-    I_StopSound, I_UnRegisterSong, I_UpdateSound, I_UpdateSoundParams,
+    I_GetSfxLumpNum, I_PauseSong, I_PlaySong, I_RegisterSong, I_ResumeSong, I_SetMusicVolume,
+    I_ShutdownMusic, I_SoundIsPlaying, I_StartSound, I_StopSong, I_StopSound, I_UnRegisterSong,
+    I_UpdateSoundParams,
 };
 use crate::i_system::{I_AtExit, I_Error};
 use crate::prelude::*;
@@ -13,7 +13,6 @@ use crate::game::GameState;
 use crate::r_main::R_PointToAngle2;
 use crate::w_wad::{W_GetNumForName, W_LumpVec, W_ReleaseLumpNum};
 pub fn S_Init(g: &mut GameState, sfxVolume_0: i32, musicVolume_0: i32) {
-    I_PrecacheSounds(g, NUMSFX as i32);
     S_SetSfxVolume(g, sfxVolume_0);
     S_SetMusicVolume(g, musicVolume_0);
     g.s_sound.channels = vec![
@@ -31,8 +30,7 @@ pub fn S_Init(g: &mut GameState, sfxVolume_0: i32, musicVolume_0: i32) {
     }
     I_AtExit(g, S_Shutdown, true);
 }
-pub fn S_Shutdown(g: &mut GameState) {
-    I_ShutdownSound(g);
+pub fn S_Shutdown(_g: &mut GameState) {
     I_ShutdownMusic();
 }
 fn S_StopChannel(g: &mut GameState, cnum: i32) {
@@ -257,7 +255,6 @@ pub fn S_ResumeSound(g: &mut GameState) {
 }
 pub fn S_UpdateSounds(g: &mut GameState, listener_ref: MobjRef) {
     let listener = listener_ref;
-    I_UpdateSound(g);
     for cnum in 0..g.s_sound.snd_channels {
         let c = g.s_sound.channels[cnum as usize];
         let sfx = match c.sfxinfo {
@@ -333,7 +330,7 @@ pub fn S_ChangeMusic(g: &mut GameState, mut musicnum: i32, looping: bool) {
     let data = W_LumpVec(g, lumpnum);
     let handle = I_RegisterSong(g, &data);
     g.sounds.S_music[music].handle = handle;
-    I_PlaySong(g, handle, looping);
+    I_PlaySong(g, looping);
     g.s_sound.mus_playing = Some(music);
 }
 pub fn S_StopMusic(g: &mut GameState) {
@@ -342,8 +339,8 @@ pub fn S_StopMusic(g: &mut GameState) {
             I_ResumeSong(g);
         }
         I_StopSong(g);
-        let (h, l) = (g.sounds.S_music[m].handle, g.sounds.S_music[m].lumpnum);
-        I_UnRegisterSong(g, h);
+        let l = g.sounds.S_music[m].lumpnum;
+        I_UnRegisterSong(g);
         W_ReleaseLumpNum(g, l);
         g.s_sound.mus_playing = None;
     }
@@ -369,11 +366,5 @@ impl SSoundState {
             mus_playing: None,
             snd_channels: 8,
         }
-    }
-}
-
-impl Default for SSoundState {
-    fn default() -> Self {
-        Self::new()
     }
 }

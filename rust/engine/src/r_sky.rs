@@ -19,9 +19,3 @@ impl RSkyState {
         }
     }
 }
-
-impl Default for RSkyState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

@@ -213,9 +213,7 @@ pub fn I_SetWindowTitle(g: &mut GameState, title: &str) {
     g.host.set_title(title);
 }
 pub fn I_GraphicsCheckCommandLine() {}
-pub fn I_SetGrabMouseCallback(_func: grabmouse_callback_t) {}
 pub fn I_EnableLoadingDisk() {}
-pub fn I_DisplayFPSDots(_dots_on: bool) {}
 pub fn I_CheckIsScreensaver() {}
 
 pub struct IVideoState {
@@ -270,11 +268,5 @@ impl IVideoState {
             usegamma: 0,
             rgb565_palette: [0; 256],
         }
-    }
-}
-
-impl Default for IVideoState {
-    fn default() -> Self {
-        Self::new()
     }
 }

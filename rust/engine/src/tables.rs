@@ -1,5 +1,4 @@
 //! Sine/tangent/arctangent lookup tables (C: tables.c).
-use crate::game::GameState;
 use crate::types::*;
 pub fn SlopeDiv(num: u32, den: u32) -> i32 {
     let ans: u32;
@@ -14,8 +13,6 @@ pub fn SlopeDiv(num: u32, den: u32) -> i32 {
         }
     }
 }
-pub fn tables_static_init(_g: &mut GameState) {}
-
 pub struct TablesState {
     pub finetangent: [Fixed; 4096],
     pub finesine: [Fixed; 10240],
@@ -16507,11 +16504,5 @@ impl TablesState {
                 ],
             ],
         }
-    }
-}
-
-impl Default for TablesState {
-    fn default() -> Self {
-        Self::new()
     }
 }

@@ -5,7 +5,6 @@ use crate::types::*;
 pub fn I_AtExit(g: &mut GameState, func: atexit_func_t, run_on_error: bool) {
     g.i_system.exit_funcs.push((func, run_on_error));
 }
-pub fn I_Tactile(_on: i32, _off: i32, _total: i32) {}
 pub fn I_PrintBanner(g: &mut GameState, msg: &str) {
     let spaces: i32 = 35_usize.wrapping_sub(msg.len().wrapping_div(2_usize)) as i32;
     for _ in 0..spaces {
@@ -53,7 +52,7 @@ pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
 }
 const MEM_DUMP_DOS622: [u8; 10] = [0x57, 0x92, 0x19, 0, 0xf4, 0x06, 0x70, 0, 0x16, 0];
 /// `size` (1, 2 or 4) bytes of the emulated DOS 6.22 low memory at `offset`, little endian.
-pub fn I_MemoryValue(_g: &mut GameState, offset: usize, size: usize) -> u32 {
+pub fn I_MemoryValue(offset: usize, size: usize) -> u32 {
     (0..size).fold(0u32, |v, k| {
         v | (MEM_DUMP_DOS622[offset + k] as u32) << (8 * k)
     })
@@ -69,11 +68,5 @@ impl ISystemState {
             exit_funcs: Vec::new(),
             already_quitting: false,
         }
-    }
-}
-
-impl Default for ISystemState {
-    fn default() -> Self {
-        Self::new()
     }
 }

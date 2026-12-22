@@ -80,9 +80,3 @@ impl OracleStateState {
         Self { h: 0 }
     }
 }
-
-impl Default for OracleStateState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

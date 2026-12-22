@@ -4,8 +4,6 @@ use crate::host::SoundCmd;
 use crate::prelude::*;
 use crate::types::*;
 use crate::w_wad::{W_CheckNumForName, W_LumpVec};
-pub fn I_InitSound(_g: &mut GameState, _use_sfx_prefix: bool) {}
-pub fn I_ShutdownSound(_g: &mut GameState) {}
 /// Lump number of the `DS*` lump of sound `sfxinfo` (following its link), -1 if the WAD has none.
 pub fn I_GetSfxLumpNum(g: &mut GameState, sfxinfo: usize) -> i32 {
     let src = g.sounds.S_sfx[sfxinfo].link.unwrap_or(sfxinfo);
@@ -14,7 +12,6 @@ pub fn I_GetSfxLumpNum(g: &mut GameState, sfxinfo: usize) -> i32 {
     let lump = format!("ds{}", String::from_utf8_lossy(&name[..len]));
     W_CheckNumForName(g, &lump)
 }
-pub fn I_UpdateSound(_g: &mut GameState) {}
 pub fn I_UpdateSoundParams(g: &mut GameState, channel: i32, vol: i32, sep: i32) {
     g.host.sound(SoundCmd::UpdateSfx { channel, vol, sep });
 }
@@ -39,7 +36,6 @@ pub fn I_StopSound(g: &mut GameState, channel: i32) {
 pub fn I_SoundIsPlaying(g: &mut GameState, channel: i32) -> bool {
     g.host.sfx_playing(channel)
 }
-pub fn I_PrecacheSounds(_g: &mut GameState, _num_sounds: i32) {}
 pub fn I_InitMusic(g: &mut GameState) {
     if W_CheckNumForName(g, "GENMIDI") >= 0 {
         let genmidi = crate::w_wad::W_LumpVecName(g, "GENMIDI");
@@ -61,10 +57,10 @@ pub fn I_RegisterSong(g: &mut GameState, data: &[u8]) -> usize {
     g.i_sound.song = data.to_vec();
     1
 }
-pub fn I_UnRegisterSong(g: &mut GameState, _handle: usize) {
+pub fn I_UnRegisterSong(g: &mut GameState) {
     g.i_sound.song = Vec::new();
 }
-pub fn I_PlaySong(g: &mut GameState, _handle: usize, looping: bool) {
+pub fn I_PlaySong(g: &mut GameState, looping: bool) {
     let data = core::mem::take(&mut g.i_sound.song);
     g.host.sound(SoundCmd::PlaySong {
         data: &data,
@@ -75,10 +71,6 @@ pub fn I_PlaySong(g: &mut GameState, _handle: usize, looping: bool) {
 pub fn I_StopSong(g: &mut GameState) {
     g.host.sound(SoundCmd::StopSong);
 }
-pub fn I_MusicIsPlaying(_g: &mut GameState) -> bool {
-    false
-}
-
 pub struct ISoundState {
     pub snd_samplerate: i32,
     pub snd_cachesize: i32,
@@ -105,11 +97,5 @@ impl ISoundState {
             snd_mport: 0,
             song: Vec::new(),
         }
-    }
-}
-
-impl Default for ISoundState {
-    fn default() -> Self {
-        Self::new()
     }
 }

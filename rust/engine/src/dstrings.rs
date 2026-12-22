@@ -30,9 +30,3 @@ impl DstringsState {
         }
     }
 }
-
-impl Default for DstringsState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

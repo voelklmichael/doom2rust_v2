@@ -440,9 +440,3 @@ impl RDataState {
         }
     }
 }
-
-impl Default for RDataState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

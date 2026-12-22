@@ -98,11 +98,6 @@ impl st_number_t {
     }
 }
 
-impl Default for st_number_t {
-    fn default() -> Self {
-        Self::new()
-    }
-}
 #[derive(Clone, Copy)]
 pub struct st_percent_t {
     pub n: st_number_t,
@@ -117,11 +112,6 @@ impl st_percent_t {
     }
 }
 
-impl Default for st_percent_t {
-    fn default() -> Self {
-        Self::new()
-    }
-}
 #[derive(Clone, Copy)]
 pub struct st_multicon_t {
     pub x: i32,
@@ -146,11 +136,6 @@ impl st_multicon_t {
     }
 }
 
-impl Default for st_multicon_t {
-    fn default() -> Self {
-        Self::new()
-    }
-}
 #[derive(Clone, Copy)]
 pub struct st_binicon_t {
     pub x: i32,
@@ -175,12 +160,6 @@ impl st_binicon_t {
     }
 }
 
-impl Default for st_binicon_t {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
 pub fn STlib_init(g: &mut GameState) {
     g.st_lib.sttminus = W_Patch(g, "STTMINUS");
 }
@@ -202,7 +181,7 @@ pub fn STlib_initNum(
     n.p = pl;
 }
 /// Widgets are `Copy`: callers copy a widget out of `g`, call this, and store the result back.
-pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t, _refresh: bool) -> st_number_t {
+pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t) -> st_number_t {
     let mut numdigits: i32 = n.width;
     let value = st_val(g, n.num);
     let mut num: i32 = value;
@@ -253,9 +232,9 @@ pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t, _refresh: bool) -> s
     }
     n
 }
-pub fn STlib_updateNum(g: &mut GameState, n: st_number_t, refresh: bool) -> st_number_t {
+pub fn STlib_updateNum(g: &mut GameState, n: st_number_t) -> st_number_t {
     if st_on(g, n.on) {
-        return STlib_drawNum(g, n, refresh);
+        return STlib_drawNum(g, n);
     }
     n
 }
@@ -275,7 +254,7 @@ pub fn STlib_updatePercent(g: &mut GameState, mut per: st_percent_t, refresh: i3
     if refresh != 0 && st_on(g, per.n.on) {
         V_DrawPatch(g, per.n.x, per.n.y, per.p);
     }
-    per.n = STlib_updateNum(g, per.n, (refresh) != 0);
+    per.n = STlib_updateNum(g, per.n);
     per
 }
 pub fn STlib_initMultIcon(
@@ -353,11 +332,5 @@ impl StLibState {
         Self {
             sttminus: PatchH::NONE,
         }
-    }
-}
-
-impl Default for StLibState {
-    fn default() -> Self {
-        Self::new()
     }
 }

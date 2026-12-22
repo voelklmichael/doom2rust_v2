@@ -2,7 +2,7 @@
 use crate::d_main::D_StartTitle;
 use crate::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot};
 use crate::i_system::{I_Error, I_Quit};
-use crate::i_timer::{I_GetTime, I_WaitVBL};
+use crate::i_timer::I_GetTime;
 use crate::i_video::I_SetPaletteBytes;
 use crate::prelude::*;
 use crate::types::*;
@@ -889,7 +889,6 @@ pub fn M_QuitResponse(g: &mut GameState, key: i32) {
                 S_StartSoundNoOrigin(g, __a1);
             };
         }
-        I_WaitVBL(105);
     }
     I_Quit(g);
 }
@@ -1626,12 +1625,6 @@ impl MMenuState {
                 sfx_sgtatk,
             ],
         }
-    }
-}
-
-impl Default for MMenuState {
-    fn default() -> Self {
-        Self::new()
     }
 }
 

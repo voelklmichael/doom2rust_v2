@@ -736,7 +736,7 @@ pub fn P_UnArchiveThinkers(g: &mut GameState) {
             0 => return,
             1 => {
                 saveg_read_pad(g);
-                mobj = P_NewMobj(g, PU_LEVEL);
+                mobj = P_NewMobj(g);
                 {
                     let mut __t = *g.p_tick.mobj(mobj);
                     saveg_read_mobj_t(g, &mut __t);
@@ -844,7 +844,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             0 => {
                 saveg_read_pad(g);
                 let running = saveg_read_special_hdr(g);
-                ceiling = P_AddSpecial::<ceiling_t>(g, PU_LEVEL);
+                ceiling = P_AddSpecial::<ceiling_t>(g);
                 {
                     let mut __t: ceiling_t = *g.p_tick.ceiling(ceiling);
                     saveg_read_ceiling_t(g, &mut __t);
@@ -861,7 +861,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             1 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
-                door = P_AddSpecial::<vldoor_t>(g, PU_LEVEL);
+                door = P_AddSpecial::<vldoor_t>(g);
                 {
                     let mut __t: vldoor_t = *g.p_tick.door(door);
                     saveg_read_vldoor_t(g, &mut __t);
@@ -874,7 +874,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             2 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
-                floor = P_AddSpecial::<floormove_t>(g, PU_LEVEL);
+                floor = P_AddSpecial::<floormove_t>(g);
                 {
                     let mut __t: floormove_t = *g.p_tick.floor(floor);
                     saveg_read_floormove_t(g, &mut __t);
@@ -887,7 +887,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             3 => {
                 saveg_read_pad(g);
                 let running = saveg_read_special_hdr(g);
-                plat = P_AddSpecial::<plat_t>(g, PU_LEVEL);
+                plat = P_AddSpecial::<plat_t>(g);
                 {
                     let mut __t: plat_t = *g.p_tick.plat(plat);
                     saveg_read_plat_t(g, &mut __t);
@@ -904,7 +904,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             4 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
-                flash = P_AddSpecial::<lightflash_t>(g, PU_LEVEL);
+                flash = P_AddSpecial::<lightflash_t>(g);
                 {
                     let mut __t: lightflash_t = *g.p_tick.flash(flash);
                     saveg_read_lightflash_t(g, &mut __t);
@@ -914,7 +914,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             5 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
-                strobe = P_AddSpecial::<strobe_t>(g, PU_LEVEL);
+                strobe = P_AddSpecial::<strobe_t>(g);
                 {
                     let mut __t: strobe_t = *g.p_tick.strobe(strobe);
                     saveg_read_strobe_t(g, &mut __t);
@@ -924,7 +924,7 @@ pub fn P_UnArchiveSpecials(g: &mut GameState) {
             6 => {
                 saveg_read_pad(g);
                 let _running = saveg_read_special_hdr(g);
-                glow = P_AddSpecial::<glow_t>(g, PU_LEVEL);
+                glow = P_AddSpecial::<glow_t>(g);
                 {
                     let mut __t: glow_t = *g.p_tick.glow(glow);
                     saveg_read_glow_t(g, &mut __t);
@@ -1007,11 +1007,5 @@ impl PSavegState {
             savegame_error: false,
             specials_e: tc_ceiling,
         }
-    }
-}
-
-impl Default for PSavegState {
-    fn default() -> Self {
-        Self::new()
     }
 }

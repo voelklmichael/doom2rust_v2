@@ -84,9 +84,3 @@ impl DItemsState {
         }
     }
 }
-
-impl Default for DItemsState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

@@ -23,7 +23,6 @@ pub fn I_GetTimeMS(g: &mut GameState) -> i32 {
 pub fn I_Sleep(g: &mut GameState, ms: i32) {
     g.host.sleep_ms(ms as u32);
 }
-pub fn I_WaitVBL(_count: i32) {}
 pub fn I_InitTimer() {}
 
 pub struct ITimerState {
@@ -32,11 +31,5 @@ pub struct ITimerState {
 impl ITimerState {
     pub const fn new() -> Self {
         Self { basetime: 0_u32 }
-    }
-}
-
-impl Default for ITimerState {
-    fn default() -> Self {
-        Self::new()
     }
 }

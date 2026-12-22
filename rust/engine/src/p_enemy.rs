@@ -1474,9 +1474,3 @@ impl PEnemyState {
         }
     }
 }
-
-impl Default for PEnemyState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

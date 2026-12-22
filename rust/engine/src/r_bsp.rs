@@ -366,9 +366,3 @@ impl RBspState {
         }
     }
 }
-
-impl Default for RBspState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

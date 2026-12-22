@@ -145,7 +145,7 @@ pub fn P_InitThinkers(g: &mut GameState) {
     g.p_tick.mobj_gen = (g.p_tick.mobj_gen + 1) & 0xff;
 }
 /// Allocates a zeroed mobj in the arena (not yet in the thinker list; see `P_AddThinker`).
-pub fn P_NewMobj(g: &mut GameState, _tag: i32) -> MobjRef {
+pub fn P_NewMobj(g: &mut GameState) -> MobjRef {
     let mut b: Box<mobj_t> = Box::new(crate::p_mobj::mobj_zero());
     b.thinker.id = (g.p_tick.mobj_gen << 24) | g.p_tick.mobjs.len() as u32;
     let r = MobjRef(b.thinker.id as u64 + 1);
@@ -164,7 +164,7 @@ pub fn P_AddThinker(g: &mut GameState, mobj: MobjRef) {
 /// Adds a zero-initialised special (the caller fills in the fields) at the end of the thinker list and
 /// returns a pointer to its heap data, which stays valid until `P_RunThinkers` frees it after
 /// `P_RemoveSpecial`.
-pub fn P_AddSpecial<T: Special>(g: &mut GameState, _tag: i32) -> SpecialRef {
+pub fn P_AddSpecial<T: Special>(g: &mut GameState) -> SpecialRef {
     let b: Box<T> = Box::default();
     g.p_tick.next_serial += 1;
     let serial = g.p_tick.next_serial;
@@ -425,11 +425,5 @@ impl PTickState {
             mobj_gen: 0,
             next_serial: 0,
         }
-    }
-}
-
-impl Default for PTickState {
-    fn default() -> Self {
-        Self::new()
     }
 }

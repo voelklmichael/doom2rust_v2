@@ -327,7 +327,7 @@ pub fn P_MobjThinker(g: &mut GameState, mobj: MobjRef) {
     }
 }
 pub fn P_SpawnMobj(g: &mut GameState, x: Fixed, y: Fixed, z: Fixed, type_0: mobjtype_t) -> MobjRef {
-    let mobj: MobjRef = P_NewMobj(g, PU_LEVEL);
+    let mobj: MobjRef = P_NewMobj(g);
     let info: mobjinfo_t = g.info.mobjinfo[(type_0) as usize];
     g.p_tick.mobj_mut(mobj).type_0 = type_0;
     g.p_tick.mobj_mut(mobj).info = InfoRef::from_index(type_0 as i64);
@@ -642,7 +642,7 @@ pub fn P_SubstNullMobj(g: &mut GameState, mobj: MobjRef) -> MobjRef {
         return mobj;
     }
     if g.p_tick.mobj_ptr(g.p_tick.dummy_mobj).is_null() {
-        g.p_tick.dummy_mobj = P_NewMobj(g, PU_LEVEL);
+        g.p_tick.dummy_mobj = P_NewMobj(g);
     }
     let d = g.p_tick.dummy_mobj;
     let dm = g.p_tick.mobj_mut(d);
@@ -764,11 +764,5 @@ impl PMobjState {
             iquehead: 0,
             iquetail: 0,
         }
-    }
-}
-
-impl Default for PMobjState {
-    fn default() -> Self {
-        Self::new()
     }
 }

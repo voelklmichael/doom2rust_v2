@@ -445,7 +445,6 @@ pub fn ST_doPaletteStuff(g: &mut GameState) {
     }
 }
 pub fn ST_drawWidgets(g: &mut GameState, refresh: bool) {
-    let _i: i32 = 0;
     g.st_stuff.st_armson = g.st_stuff.st_statusbaron && g.g_game.deathmatch == 0;
     g.st_stuff.st_fragson = g.g_game.deathmatch != 0 && g.st_stuff.st_statusbaron;
     macro_rules! upd {
@@ -455,10 +454,16 @@ pub fn ST_drawWidgets(g: &mut GameState, refresh: bool) {
             g.st_stuff.$($place)+ = w;
         }};
     }
-    upd!(STlib_updateNum, w_ready);
+    macro_rules! upd_num {
+        ($($place:tt)+) => {{
+            let w = g.st_stuff.$($place)+;
+            g.st_stuff.$($place)+ = STlib_updateNum(g, w);
+        }};
+    }
+    upd_num!(w_ready);
     for i in 0..4usize {
-        upd!(STlib_updateNum, w_ammo[i]);
-        upd!(STlib_updateNum, w_maxammo[i]);
+        upd_num!(w_ammo[i]);
+        upd_num!(w_maxammo[i]);
     }
     let w = g.st_stuff.w_health;
     g.st_stuff.w_health = STlib_updatePercent(g, w, refresh as i32);
@@ -472,7 +477,7 @@ pub fn ST_drawWidgets(g: &mut GameState, refresh: bool) {
     for i in 0..3usize {
         upd!(STlib_updateMultIcon, w_keyboxes[i]);
     }
-    upd!(STlib_updateNum, w_frags);
+    upd_num!(w_frags);
 }
 pub fn ST_doRefresh(g: &mut GameState) {
     g.st_stuff.st_firsttime = false;
@@ -1038,11 +1043,5 @@ impl StStuffState {
             st_palette: 0,
             st_stopped: true,
         }
-    }
-}
-
-impl Default for StStuffState {
-    fn default() -> Self {
-        Self::new()
     }
 }

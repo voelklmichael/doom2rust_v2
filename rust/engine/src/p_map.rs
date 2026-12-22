@@ -1021,9 +1021,3 @@ impl PMapState {
         }
     }
 }
-
-impl Default for PMapState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

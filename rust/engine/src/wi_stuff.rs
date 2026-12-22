@@ -1564,9 +1564,3 @@ impl WiStuffState {
         }
     }
 }
-
-impl Default for WiStuffState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

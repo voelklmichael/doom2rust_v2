@@ -236,7 +236,7 @@ pub fn R_DrawMaskedColumn(g: &mut GameState, src: Src, col_ofs: usize) {
     }
     g.r_draw.dc_texturemid = basetexturemid;
 }
-pub fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t, _x1: i32, _x2: i32) {
+pub fn R_DrawVisSprite(g: &mut GameState, vis: vissprite_t) {
     let lump = (vis.patch + g.r_data.firstspritelump) as usize;
     W_LumpData(g, lump as u32);
     g.r_draw.dc_colormap = vis.colormap;
@@ -493,7 +493,7 @@ pub fn R_DrawPSprite(g: &mut GameState, psp_index: usize) {
     } else {
         vis.colormap = g.r_things.spritelights[(MAXLIGHTSCALE - 1) as usize];
     }
-    R_DrawVisSprite(g, vis, vis.x1, vis.x2);
+    R_DrawVisSprite(g, vis);
 }
 pub fn R_DrawPlayerSprites(g: &mut GameState) {
     let mo = g.g_game.players[g.r_main.viewplayer].mo;
@@ -631,7 +631,7 @@ pub fn R_DrawSprite(g: &mut GameState, spri: usize) {
     }
     g.r_things.mfloorclip = CLIP_BOT;
     g.r_things.mceilingclip = CLIP_TOP;
-    R_DrawVisSprite(g, *spr, spr.x1, spr.x2);
+    R_DrawVisSprite(g, *spr);
 }
 pub fn R_DrawMasked(g: &mut GameState) {
     let mut ds: isize;
@@ -710,11 +710,5 @@ impl RThingsState {
             sprtopscreen: Fixed(0),
             vsprsorted: Vec::new(),
         }
-    }
-}
-
-impl Default for RThingsState {
-    fn default() -> Self {
-        Self::new()
     }
 }
