@@ -751,8 +751,8 @@ pub fn AM_drawWalls(g: &mut GameState) {
     }
 }
 pub fn AM_rotate(g: &mut GameState, x: &mut Fixed, y: &mut Fixed, a: Angle) {
-    let tmpx: Fixed = ((*x) * Fixed(a.cos(&g.tables))) - ((*y) * Fixed(a.sin(&g.tables)));
-    *y = ((*x) * Fixed(a.sin(&g.tables))) + ((*y) * Fixed(a.cos(&g.tables)));
+    let tmpx: Fixed = ((*x) * a.cos(&g.tables)) - ((*y) * a.sin(&g.tables));
+    *y = ((*x) * a.sin(&g.tables)) + ((*y) * a.cos(&g.tables));
     *x = tmpx;
 }
 pub fn AM_drawLineCharacter(

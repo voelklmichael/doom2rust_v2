@@ -196,11 +196,11 @@ impl Angle {
 }
 impl Angle {
     /// `finesine[angle >> ANGLETOFINESHIFT]`.
-    pub fn sin(self, t: &crate::tables::TablesState) -> i32 {
+    pub fn sin(self, t: &crate::tables::TablesState) -> Fixed {
         t.finesine[self.fine()]
     }
     /// `finecosine[angle >> ANGLETOFINESHIFT]` (C's `finecosine` is `&finesine[FINEANGLES / 4]`).
-    pub fn cos(self, t: &crate::tables::TablesState) -> i32 {
+    pub fn cos(self, t: &crate::tables::TablesState) -> Fixed {
         t.finesine[2048 + self.fine()]
     }
 }

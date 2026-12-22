@@ -45,9 +45,9 @@ pub fn P_CalcSwing(g: &mut GameState, player: PlayerRef) {
     let mut angle: i32;
     let swing: Fixed = player.get(&g.g_game).bob;
     angle = (FINEANGLES / 70 * g.p_tick.leveltime) & FINEMASK;
-    g.p_pspr.swingx = swing * Fixed(g.tables.finesine[angle as usize]);
+    g.p_pspr.swingx = swing * g.tables.finesine[angle as usize];
     angle = (FINEANGLES / 70 * g.p_tick.leveltime + FINEANGLES / 2) & FINEMASK;
-    g.p_pspr.swingy = -(g.p_pspr.swingx * Fixed(g.tables.finesine[angle as usize]));
+    g.p_pspr.swingy = -(g.p_pspr.swingx * g.tables.finesine[angle as usize]);
 }
 pub fn P_BringUpWeapon(g: &mut GameState, player: PlayerRef) {
     if player.get(&g.g_game).pendingweapon == wp_nochange {
@@ -180,10 +180,10 @@ pub fn A_WeaponReady(g: &mut GameState, player: PlayerRef, psp: usize) {
     }
     angle = (128 * g.p_tick.leveltime) & FINEMASK;
     player.get_mut(&mut g.g_game).psprites[psp].sx =
-        FRACUNIT + (player.get(&g.g_game).bob * Fixed(g.tables.finesine[2048 + (angle) as usize]));
+        FRACUNIT + (player.get(&g.g_game).bob * g.tables.finesine[2048 + (angle) as usize]);
     angle &= FINEANGLES / 2 - 1;
-    player.get_mut(&mut g.g_game).psprites[psp].sy = Fixed(32) * FRACUNIT.0
-        + (player.get(&g.g_game).bob * Fixed(g.tables.finesine[angle as usize]));
+    player.get_mut(&mut g.g_game).psprites[psp].sy =
+        Fixed(32) * FRACUNIT.0 + (player.get(&g.g_game).bob * g.tables.finesine[angle as usize]);
 }
 pub fn A_ReFire(g: &mut GameState, player: PlayerRef, _psp: usize) {
     if player.get(&g.g_game).cmd.buttons as i32 & BT_ATTACK as i32 != 0

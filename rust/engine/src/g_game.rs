@@ -691,24 +691,24 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: i32, mthing: mapthing_t) -> boo
     let an: i32 = (ANG45.0 >> ANGLETOFINESHIFT) as i32 * (mthing.angle as i32 / 45);
     match an {
         4096 => {
-            xa = Fixed(g.tables.finetangent[2048_usize]);
-            ya = Fixed(g.tables.finetangent[0_usize]);
+            xa = g.tables.finetangent[2048_usize];
+            ya = g.tables.finetangent[0_usize];
         }
         5120 => {
-            xa = Fixed(g.tables.finetangent[3072_usize]);
-            ya = Fixed(g.tables.finetangent[1024_usize]);
+            xa = g.tables.finetangent[3072_usize];
+            ya = g.tables.finetangent[1024_usize];
         }
         6144 => {
-            xa = Fixed(g.tables.finesine[0_usize]);
-            ya = Fixed(g.tables.finetangent[2048_usize]);
+            xa = g.tables.finesine[0_usize];
+            ya = g.tables.finetangent[2048_usize];
         }
         7168 => {
-            xa = Fixed(g.tables.finesine[1024_usize]);
-            ya = Fixed(g.tables.finetangent[3072_usize]);
+            xa = g.tables.finesine[1024_usize];
+            ya = g.tables.finetangent[3072_usize];
         }
         0 | 1024 | 2048 | 3072 => {
-            xa = Fixed(g.tables.finesine[2048 + an as usize]);
-            ya = Fixed(g.tables.finesine[an as usize]);
+            xa = g.tables.finesine[2048 + an as usize];
+            ya = g.tables.finesine[an as usize];
         }
         _ => {
             I_Error(

@@ -171,7 +171,7 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
             } else {
                 g.tables.finesine[angle as usize - g.tables.finetangent.len()]
             };
-            texturecolumn = g.r_segs.rw_offset - (Fixed(tan) * g.r_segs.rw_distance);
+            texturecolumn = g.r_segs.rw_offset - (Fixed(tan.0) * g.r_segs.rw_distance);
             texturecolumn >>= FRACBITS;
             index = (g.r_segs.rw_scale >> LIGHTSCALESHIFT) as u32;
             if index >= MAXLIGHTSCALE as u32 {
@@ -281,7 +281,7 @@ pub fn R_StoreWallRange(g: &mut GameState, start: i32, stop: i32) {
         let __a1 = g.r_bsp.curline.get(&g.p_setup).v1.get(&g.p_setup).y;
         R_PointToDist(g, __a0, __a1)
     };
-    sineval = Fixed(distangle.sin(&g.tables));
+    sineval = distangle.sin(&g.tables);
     g.r_segs.rw_distance = hyp * sineval;
     g.r_segs.rw_x = start;
     g.r_bsp.drawsegs[g.r_bsp.ds_p].x1 = g.r_segs.rw_x;
@@ -440,7 +440,7 @@ pub fn R_StoreWallRange(g: &mut GameState, start: i32, stop: i32) {
         if offsetangle > ANG90 {
             offsetangle = ANG90;
         }
-        sineval = Fixed(offsetangle.sin(&g.tables));
+        sineval = offsetangle.sin(&g.tables);
         g.r_segs.rw_offset = hyp * sineval;
         if g.r_segs
             .rw_normalangle
