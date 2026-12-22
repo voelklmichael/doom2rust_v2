@@ -7,8 +7,8 @@ use crate::p_spec::P_PlayerInSpecialSector;
 use crate::r_main::R_PointToAngle2;
 use crate::types::*;
 pub fn P_Thrust(g: &mut GameState, player: PlayerRef, angle: Angle, move_0: Fixed) {
-    g.p_tick.mobj_mut(player.get(&g.g_game).mo).momx += move_0 * angle.cos(&g.tables);
-    g.p_tick.mobj_mut(player.get(&g.g_game).mo).momy += move_0 * angle.sin(&g.tables);
+    g.p_tick.mobj_mut(player.get(&g.g_game).mo).momx += move_0 * angle.cos();
+    g.p_tick.mobj_mut(player.get(&g.g_game).mo).momy += move_0 * angle.sin();
 }
 pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
     player.get_mut(&mut g.g_game).bob = (g.p_tick.mobj(player.get(&g.g_game).mo).momx
@@ -33,7 +33,8 @@ pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
         return;
     }
     let angle: i32 = (FINEANGLES / 20 * g.p_tick.leveltime) & FINEMASK;
-    let bob: Fixed = (player.get(&g.g_game).bob / Fixed(2).0) * g.tables.finesine[angle as usize];
+    let bob: Fixed =
+        (player.get(&g.g_game).bob / Fixed(2).0) * crate::tables::FINESINE[angle as usize];
     if player.get(&g.g_game).playerstate == PST_LIVE {
         let delta = player.get(&g.g_game).deltaviewheight;
         player.get_mut(&mut g.g_game).viewheight += delta;

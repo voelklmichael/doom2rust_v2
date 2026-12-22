@@ -297,7 +297,9 @@ pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: i32) {
     let black: i32 = I_GetPaletteIndex(g, 0, 0, 0);
     let yellow: i32 = I_GetPaletteIndex(g, 0xff_i32, 0xff_i32, 0);
     let white: i32 = I_GetPaletteIndex(g, 0xff_i32, 0xff_i32, 0xff_i32);
-    if g.i_video.usemouse == 0 || ((g.i_video.mouse_acceleration - 1_f32) as f64).abs() < 0.01f64 {
+    if crate::i_video::USEMOUSE == 0
+        || ((crate::i_video::MOUSE_ACCELERATION - 1_f32) as f64).abs() < 0.01f64
+    {
         return;
     }
     let box_x: i32 = SCREENWIDTH - MOUSE_SPEED_BOX_WIDTH - 10;
@@ -319,14 +321,14 @@ pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: i32) {
         bordercolor,
     );
     let redline_x: i32 = MOUSE_SPEED_BOX_WIDTH / 3;
-    if speed < g.i_video.mouse_threshold {
+    if speed < crate::i_video::MOUSE_THRESHOLD {
         original_speed = speed;
     } else {
-        original_speed = speed - g.i_video.mouse_threshold;
-        original_speed = (original_speed as f32 / g.i_video.mouse_acceleration) as i32;
-        original_speed += g.i_video.mouse_threshold;
+        original_speed = speed - crate::i_video::MOUSE_THRESHOLD;
+        original_speed = (original_speed as f32 / crate::i_video::MOUSE_ACCELERATION) as i32;
+        original_speed += crate::i_video::MOUSE_THRESHOLD;
     }
-    linelen = original_speed * redline_x / g.i_video.mouse_threshold;
+    linelen = original_speed * redline_x / crate::i_video::MOUSE_THRESHOLD;
     if linelen > MOUSE_SPEED_BOX_WIDTH - 1 {
         linelen = MOUSE_SPEED_BOX_WIDTH - 1;
     }

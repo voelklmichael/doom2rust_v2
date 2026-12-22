@@ -141,10 +141,10 @@ pub fn P_Move(g: &mut GameState, actor: MobjRef) -> bool {
     }
     let tryx: Fixed = g.p_tick.mobj(actor).x
         + (g.p_tick.mobj(actor).info.get(&g.info).speed)
-            * g.p_enemy.xspeed[g.p_tick.mobj(actor).movedir as usize];
+            * XSPEED[g.p_tick.mobj(actor).movedir as usize];
     let tryy: Fixed = g.p_tick.mobj(actor).y
         + (g.p_tick.mobj(actor).info.get(&g.info).speed)
-            * g.p_enemy.yspeed[g.p_tick.mobj(actor).movedir as usize];
+            * YSPEED[g.p_tick.mobj(actor).movedir as usize];
     let try_ok: bool = P_TryMove(g, actor, tryx, tryy);
     if !try_ok {
         if g.p_tick.mobj(actor).flags & MF_FLOAT != 0 && g.p_map.floatok {
@@ -192,7 +192,7 @@ pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
         I_Error(g, "P_NewChaseDir: called with no target");
     }
     let olddir: dirtype_t = dirtype_t::from_i32(g.p_tick.mobj(actor).movedir);
-    let turnaround: dirtype_t = g.p_enemy.opposite[olddir as usize];
+    let turnaround: dirtype_t = OPPOSITE[olddir as usize];
     let deltax: Fixed = g.p_tick.mobj(g.p_tick.mobj(actor).target).x - g.p_tick.mobj(actor).x;
     let deltay: Fixed = g.p_tick.mobj(g.p_tick.mobj(actor).target).y - g.p_tick.mobj(actor).y;
     if deltax > 10 * FRACUNIT {
@@ -210,7 +210,7 @@ pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
         d[2_usize] = DI_NODIR;
     }
     if d[1_usize] != DI_NODIR && d[2_usize] != DI_NODIR {
-        g.p_tick.mobj_mut(actor).movedir = g.p_enemy.diags
+        g.p_tick.mobj_mut(actor).movedir = DIAGS
             [((((deltay < Fixed(0)) as i32) << 1) + (deltax > Fixed(0)) as i32) as usize]
             as i32;
         if g.p_tick.mobj(actor).movedir != turnaround as i32 && P_TryWalk(g, actor) {
@@ -732,7 +732,7 @@ pub fn A_Tracer(g: &mut GameState, actor: MobjRef) {
                 .p_tick
                 .mobj(actor)
                 .angle
-                .wrapping_sub(Angle(g.p_enemy.TRACEANGLE as u32));
+                .wrapping_sub(Angle(TRACEANGLE as u32));
             if exact.wrapping_sub(g.p_tick.mobj(actor).angle) < ANG180 {
                 g.p_tick.mobj_mut(actor).angle = exact;
             }
@@ -741,7 +741,7 @@ pub fn A_Tracer(g: &mut GameState, actor: MobjRef) {
                 .p_tick
                 .mobj(actor)
                 .angle
-                .wrapping_add(Angle(g.p_enemy.TRACEANGLE as u32));
+                .wrapping_add(Angle(TRACEANGLE as u32));
             if exact.wrapping_sub(g.p_tick.mobj(actor).angle) > ANG180 {
                 g.p_tick.mobj_mut(actor).angle = exact;
             }
@@ -749,9 +749,9 @@ pub fn A_Tracer(g: &mut GameState, actor: MobjRef) {
     }
     let fine: Angle = g.p_tick.mobj(actor).angle;
     g.p_tick.mobj_mut(actor).momx =
-        Fixed(g.p_tick.mobj(actor).info.get(&g.info).speed) * fine.cos(&g.tables);
+        Fixed(g.p_tick.mobj(actor).info.get(&g.info).speed) * fine.cos();
     g.p_tick.mobj_mut(actor).momy =
-        Fixed(g.p_tick.mobj(actor).info.get(&g.info).speed) * fine.sin(&g.tables);
+        Fixed(g.p_tick.mobj(actor).info.get(&g.info).speed) * fine.sin();
     dist = P_AproxDistance(
         g.p_tick.mobj(dest).x - g.p_tick.mobj(actor).x,
         g.p_tick.mobj(dest).y - g.p_tick.mobj(actor).y,
@@ -830,10 +830,10 @@ pub fn A_VileChase(g: &mut GameState, actor: MobjRef) {
     if g.p_tick.mobj(actor).movedir != DI_NODIR as i32 {
         g.p_enemy.viletryx = g.p_tick.mobj(actor).x
             + (g.p_tick.mobj(actor).info.get(&g.info).speed)
-                * g.p_enemy.xspeed[g.p_tick.mobj(actor).movedir as usize];
+                * XSPEED[g.p_tick.mobj(actor).movedir as usize];
         g.p_enemy.viletryy = g.p_tick.mobj(actor).y
             + (g.p_tick.mobj(actor).info.get(&g.info).speed)
-                * g.p_enemy.yspeed[g.p_tick.mobj(actor).movedir as usize];
+                * YSPEED[g.p_tick.mobj(actor).movedir as usize];
         xl = (g.p_enemy.viletryx - g.p_setup.bmaporgx - 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
         xh = (g.p_enemy.viletryx - g.p_setup.bmaporgx + 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
         yl = (g.p_enemy.viletryy - g.p_setup.bmaporgy - 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
@@ -893,10 +893,8 @@ pub fn A_Fire(g: &mut GameState, actor: MobjRef) {
     }
     let an: Angle = g.p_tick.mobj(dest).angle;
     P_UnsetThingPosition(g, actor);
-    g.p_tick.mobj_mut(actor).x =
-        g.p_tick.mobj(dest).x + ((Fixed(24) * FRACUNIT.0) * an.cos(&g.tables));
-    g.p_tick.mobj_mut(actor).y =
-        g.p_tick.mobj(dest).y + ((Fixed(24) * FRACUNIT.0) * an.sin(&g.tables));
+    g.p_tick.mobj_mut(actor).x = g.p_tick.mobj(dest).x + ((Fixed(24) * FRACUNIT.0) * an.cos());
+    g.p_tick.mobj_mut(actor).y = g.p_tick.mobj(dest).y + ((Fixed(24) * FRACUNIT.0) * an.sin());
     g.p_tick.mobj_mut(actor).z = g.p_tick.mobj(dest).z;
     P_SetThingPosition(g, actor);
 }
@@ -938,10 +936,10 @@ pub fn A_VileAttack(g: &mut GameState, actor: MobjRef) {
     if fire.is_none() {
         return;
     }
-    g.p_tick.mobj_mut(fire).x = g.p_tick.mobj(g.p_tick.mobj(actor).target).x
-        - ((Fixed(24) * FRACUNIT.0) * an.cos(&g.tables));
-    g.p_tick.mobj_mut(fire).y = g.p_tick.mobj(g.p_tick.mobj(actor).target).y
-        - ((Fixed(24) * FRACUNIT.0) * an.sin(&g.tables));
+    g.p_tick.mobj_mut(fire).x =
+        g.p_tick.mobj(g.p_tick.mobj(actor).target).x - ((Fixed(24) * FRACUNIT.0) * an.cos());
+    g.p_tick.mobj_mut(fire).y =
+        g.p_tick.mobj(g.p_tick.mobj(actor).target).y - ((Fixed(24) * FRACUNIT.0) * an.sin());
     P_RadiusAttack(g, fire, actor, 70);
 }
 pub fn A_FatRaise(g: &mut GameState, actor: MobjRef) {
@@ -956,10 +954,8 @@ pub fn A_FatAttack1(g: &mut GameState, actor: MobjRef) {
     let mo: MobjRef = P_SpawnMissile(g, actor, target, MT_FATSHOT);
     g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo).angle.wrapping_add(FATSPREAD);
     let an: Angle = g.p_tick.mobj(mo).angle;
-    g.p_tick.mobj_mut(mo).momx =
-        Fixed(g.p_tick.mobj(mo).info.get(&g.info).speed) * an.cos(&g.tables);
-    g.p_tick.mobj_mut(mo).momy =
-        Fixed(g.p_tick.mobj(mo).info.get(&g.info).speed) * an.sin(&g.tables);
+    g.p_tick.mobj_mut(mo).momx = Fixed(g.p_tick.mobj(mo).info.get(&g.info).speed) * an.cos();
+    g.p_tick.mobj_mut(mo).momy = Fixed(g.p_tick.mobj(mo).info.get(&g.info).speed) * an.sin();
 }
 pub fn A_FatAttack2(g: &mut GameState, actor: MobjRef) {
     A_FaceTarget(g, actor);
@@ -969,10 +965,8 @@ pub fn A_FatAttack2(g: &mut GameState, actor: MobjRef) {
     let mo: MobjRef = P_SpawnMissile(g, actor, target, MT_FATSHOT);
     g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo).angle.wrapping_sub(FATSPREAD * 2);
     let an: Angle = g.p_tick.mobj(mo).angle;
-    g.p_tick.mobj_mut(mo).momx =
-        Fixed(g.p_tick.mobj(mo).info.get(&g.info).speed) * an.cos(&g.tables);
-    g.p_tick.mobj_mut(mo).momy =
-        Fixed(g.p_tick.mobj(mo).info.get(&g.info).speed) * an.sin(&g.tables);
+    g.p_tick.mobj_mut(mo).momx = Fixed(g.p_tick.mobj(mo).info.get(&g.info).speed) * an.cos();
+    g.p_tick.mobj_mut(mo).momy = Fixed(g.p_tick.mobj(mo).info.get(&g.info).speed) * an.sin();
 }
 pub fn A_FatAttack3(g: &mut GameState, actor: MobjRef) {
     let mut mo: MobjRef;
@@ -983,17 +977,13 @@ pub fn A_FatAttack3(g: &mut GameState, actor: MobjRef) {
     mo = P_SpawnMissile(g, actor, target, MT_FATSHOT);
     g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo).angle.wrapping_sub(FATSPREAD / 2);
     an = g.p_tick.mobj(mo).angle;
-    g.p_tick.mobj_mut(mo).momx =
-        Fixed(g.p_tick.mobj(mo).info.get(&g.info).speed) * an.cos(&g.tables);
-    g.p_tick.mobj_mut(mo).momy =
-        Fixed(g.p_tick.mobj(mo).info.get(&g.info).speed) * an.sin(&g.tables);
+    g.p_tick.mobj_mut(mo).momx = Fixed(g.p_tick.mobj(mo).info.get(&g.info).speed) * an.cos();
+    g.p_tick.mobj_mut(mo).momy = Fixed(g.p_tick.mobj(mo).info.get(&g.info).speed) * an.sin();
     mo = P_SpawnMissile(g, actor, target, MT_FATSHOT);
     g.p_tick.mobj_mut(mo).angle = g.p_tick.mobj(mo).angle.wrapping_add(FATSPREAD / 2);
     an = g.p_tick.mobj(mo).angle;
-    g.p_tick.mobj_mut(mo).momx =
-        Fixed(g.p_tick.mobj(mo).info.get(&g.info).speed) * an.cos(&g.tables);
-    g.p_tick.mobj_mut(mo).momy =
-        Fixed(g.p_tick.mobj(mo).info.get(&g.info).speed) * an.sin(&g.tables);
+    g.p_tick.mobj_mut(mo).momx = Fixed(g.p_tick.mobj(mo).info.get(&g.info).speed) * an.cos();
+    g.p_tick.mobj_mut(mo).momy = Fixed(g.p_tick.mobj(mo).info.get(&g.info).speed) * an.sin();
 }
 pub fn A_SkullAttack(g: &mut GameState, actor: MobjRef) {
     let mut dist: i32;
@@ -1009,8 +999,8 @@ pub fn A_SkullAttack(g: &mut GameState, actor: MobjRef) {
     );
     A_FaceTarget(g, actor);
     let an: Angle = g.p_tick.mobj(actor).angle;
-    g.p_tick.mobj_mut(actor).momx = SKULLSPEED * an.cos(&g.tables);
-    g.p_tick.mobj_mut(actor).momy = SKULLSPEED * an.sin(&g.tables);
+    g.p_tick.mobj_mut(actor).momx = SKULLSPEED * an.cos();
+    g.p_tick.mobj_mut(actor).momy = SKULLSPEED * an.sin();
     dist = (P_AproxDistance(
         g.p_tick.mobj(dest).x - g.p_tick.mobj(actor).x,
         g.p_tick.mobj(dest).y - g.p_tick.mobj(actor).y,
@@ -1051,8 +1041,8 @@ pub fn A_PainShootSkull(g: &mut GameState, actor: MobjRef, angle: Angle) {
             .0,
         ))
     .0;
-    let x: Fixed = g.p_tick.mobj(actor).x + (Fixed(prestep) * an.cos(&g.tables));
-    let y: Fixed = g.p_tick.mobj(actor).y + (Fixed(prestep) * an.sin(&g.tables));
+    let x: Fixed = g.p_tick.mobj(actor).x + (Fixed(prestep) * an.cos());
+    let y: Fixed = g.p_tick.mobj(actor).y + (Fixed(prestep) * an.sin());
     let z: Fixed = g.p_tick.mobj(actor).z + 8 * FRACUNIT;
     let newmobj: MobjRef = P_SpawnMobj(g, x, y, z, MT_SKULL);
     if !P_TryMove(
@@ -1408,12 +1398,8 @@ pub fn A_PlayerScream(g: &mut GameState, mo: MobjRef) {
 }
 
 pub struct PEnemyState {
-    pub opposite: [dirtype_t; 9],
-    pub diags: [dirtype_t; 4],
     pub soundtarget: MobjRef,
-    pub xspeed: [Fixed; 8],
-    pub yspeed: [Fixed; 8],
-    pub TRACEANGLE: i32,
+
     pub corpsehit: MobjRef,
     pub vileobj: MobjRef,
     pub easy: i32,
@@ -1426,40 +1412,8 @@ pub struct PEnemyState {
 impl PEnemyState {
     pub const fn new() -> Self {
         Self {
-            opposite: [
-                DI_WEST,
-                DI_SOUTHWEST,
-                DI_SOUTH,
-                DI_SOUTHEAST,
-                DI_EAST,
-                DI_NORTHEAST,
-                DI_NORTH,
-                DI_NORTHWEST,
-                DI_NODIR,
-            ],
-            diags: [DI_NORTHWEST, DI_NORTHEAST, DI_SOUTHWEST, DI_SOUTHEAST],
             soundtarget: MobjRef::NONE,
-            xspeed: [
-                FRACUNIT,
-                Fixed(47000),
-                Fixed(0),
-                Fixed(-47000),
-                Fixed(-FRACUNIT.0),
-                Fixed(-47000),
-                Fixed(0),
-                Fixed(47000),
-            ],
-            yspeed: [
-                Fixed(0),
-                Fixed(47000),
-                FRACUNIT,
-                Fixed(47000),
-                Fixed(0),
-                Fixed(-47000),
-                Fixed(-FRACUNIT.0),
-                Fixed(-47000),
-            ],
-            TRACEANGLE: 0xc000000_i32,
+
             corpsehit: MobjRef::NONE,
             vileobj: MobjRef::NONE,
             easy: 0,
@@ -1471,3 +1425,37 @@ impl PEnemyState {
         }
     }
 }
+
+pub static OPPOSITE: [dirtype_t; 9] = [
+    DI_WEST,
+    DI_SOUTHWEST,
+    DI_SOUTH,
+    DI_SOUTHEAST,
+    DI_EAST,
+    DI_NORTHEAST,
+    DI_NORTH,
+    DI_NORTHWEST,
+    DI_NODIR,
+];
+pub static DIAGS: [dirtype_t; 4] = [DI_NORTHWEST, DI_NORTHEAST, DI_SOUTHWEST, DI_SOUTHEAST];
+pub static XSPEED: [Fixed; 8] = [
+    FRACUNIT,
+    Fixed(47000),
+    Fixed(0),
+    Fixed(-47000),
+    Fixed(-FRACUNIT.0),
+    Fixed(-47000),
+    Fixed(0),
+    Fixed(47000),
+];
+pub static YSPEED: [Fixed; 8] = [
+    Fixed(0),
+    Fixed(47000),
+    FRACUNIT,
+    Fixed(47000),
+    Fixed(0),
+    Fixed(-47000),
+    Fixed(-FRACUNIT.0),
+    Fixed(-47000),
+];
+pub const TRACEANGLE: i32 = 0xc000000_i32;

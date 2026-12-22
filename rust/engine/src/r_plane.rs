@@ -31,8 +31,8 @@ pub fn R_MapPlane(g: &mut GameState, y: i32, x1: i32, x2: i32) {
         .r_main
         .viewangle
         .wrapping_add(g.r_main.xtoviewangle[x1 as usize]);
-    g.r_draw.ds_xfrac = g.r_main.viewx + (angle.cos(&g.tables) * length);
-    g.r_draw.ds_yfrac = -g.r_main.viewy - (angle.sin(&g.tables) * length);
+    g.r_draw.ds_xfrac = g.r_main.viewx + (angle.cos() * length);
+    g.r_draw.ds_yfrac = -g.r_main.viewy - (angle.sin() * length);
     if g.r_main.fixedcolormap != CM_NULL {
         g.r_draw.ds_colormap = g.r_main.fixedcolormap;
     } else {
@@ -56,8 +56,8 @@ pub fn R_ClearPlanes(g: &mut GameState) {
     g.r_plane.lastopening = CLIP_OPENINGS;
     g.r_plane.cachedheight = [Fixed(0); 200];
     let angle: Angle = g.r_main.viewangle.wrapping_sub(ANG90);
-    g.r_plane.basexscale = angle.cos(&g.tables) / g.r_main.centerxfrac;
-    g.r_plane.baseyscale = -(angle.sin(&g.tables) / g.r_main.centerxfrac);
+    g.r_plane.basexscale = angle.cos() / g.r_main.centerxfrac;
+    g.r_plane.baseyscale = -(angle.sin() / g.r_main.centerxfrac);
 }
 pub fn R_FindPlane(
     g: &mut GameState,

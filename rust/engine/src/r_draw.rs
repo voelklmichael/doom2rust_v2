@@ -141,7 +141,7 @@ fn draw_fuzz_column(g: &mut GameState, xs: [i32; 2], n: usize) {
     let video = &mut g.i_video.video;
     let mut c = count;
     loop {
-        let off = g.r_draw.fuzzoffset[g.r_draw.fuzzpos as usize] as isize;
+        let off = FUZZOFFSET[g.r_draw.fuzzpos as usize] as isize;
         for k in 0..n {
             let nb = video[(dest[k] as isize + off) as usize];
             video[dest[k]] = cm[6 * 256 + nb as usize];
@@ -392,7 +392,7 @@ pub struct RDrawState {
     pub dc_texturemid: Fixed,
     pub dc_source: Src,
     pub dc_source_ofs: usize,
-    pub fuzzoffset: [i32; 50],
+
     pub fuzzpos: i32,
     pub dc_translation: usize,
     pub translationtables: Vec<u8>,
@@ -425,14 +425,7 @@ impl RDrawState {
             dc_texturemid: Fixed(0),
             dc_source: Src::None,
             dc_source_ofs: 0,
-            fuzzoffset: [
-                FUZZOFF, -FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF,
-                -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF,
-                -FUZZOFF, -FUZZOFF, -FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF,
-                FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF,
-                -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, -FUZZOFF, -FUZZOFF, FUZZOFF,
-                FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF,
-            ],
+
             fuzzpos: 0,
             dc_translation: 0,
             translationtables: Vec::new(),
@@ -448,3 +441,11 @@ impl RDrawState {
         }
     }
 }
+
+pub static FUZZOFFSET: [i32; 50] = [
+    FUZZOFF, -FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF,
+    FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, -FUZZOFF,
+    -FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF,
+    -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, -FUZZOFF,
+    -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF,
+];

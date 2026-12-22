@@ -446,9 +446,9 @@ fn exit_check_demo_status(g: &mut GameState) {
     G_CheckDemoStatus(g);
 }
 fn D_Endoom(g: &mut GameState) {
-    if g.d_main.show_endoom == 0
+    if SHOW_ENDOOM == 0
         || !g.d_main.main_loop_started
-        || g.i_video.screensaver_mode
+        || crate::i_video::SCREENSAVER_MODE
         || g.config.testcontrols
     {
         return;
@@ -665,7 +665,7 @@ pub struct DMainState {
     pub storedemo: bool,
     pub bfgedition: bool,
     pub main_loop_started: bool,
-    pub show_endoom: i32,
+
     pub wipegamestate: gamestate_t,
     pub demosequence: i32,
     pub pagetic: i32,
@@ -695,7 +695,7 @@ impl DMainState {
             storedemo: false,
             bfgedition: false,
             main_loop_started: false,
-            show_endoom: 1,
+
             wipegamestate: GS_DEMOSCREEN,
             demosequence: 0,
             pagetic: 0,
@@ -704,3 +704,5 @@ impl DMainState {
         }
     }
 }
+
+pub const SHOW_ENDOOM: i32 = 1;

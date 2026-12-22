@@ -169,7 +169,7 @@ pub fn I_FinishUpdate(g: &mut GameState) {
 /// `palette` holds 256 RGB triples.
 pub fn I_SetPaletteBytes(g: &mut GameState, palette: &[u8]) {
     for i in 0..256usize {
-        let gamma = &g.tables.gammatable[g.i_video.usegamma as usize];
+        let gamma = &crate::tables::GAMMATABLE[g.i_video.usegamma as usize];
         let (r, gr, b) = (
             gamma[palette[i * 3] as usize] as u32,
             gamma[palette[i * 3 + 1] as usize] as u32,
@@ -191,9 +191,9 @@ pub fn I_GetPaletteIndex(g: &mut GameState, r: i32, gl: i32, b: i32) -> i32 {
     best = 0;
     best_diff = INT_MAX;
     for i in 0..256 {
-        color.r = ((0xf800_i32 & g.i_video.rgb565_palette[i as usize] as i32) >> 11) as byte;
-        color.g = ((0x7e0_i32 & g.i_video.rgb565_palette[i as usize] as i32) >> 5) as byte;
-        color.b = (0x1f_i32 & g.i_video.rgb565_palette[i as usize] as i32) as byte;
+        color.r = ((0xf800_i32 & RGB565_PALETTE[i as usize] as i32) >> 11) as byte;
+        color.g = ((0x7e0_i32 & RGB565_PALETTE[i as usize] as i32) >> 5) as byte;
+        color.b = (0x1f_i32 & RGB565_PALETTE[i as usize] as i32) as byte;
         diff = (r - color.r as i32) * (r - color.r as i32)
             + (gl - color.g as i32) * (gl - color.g as i32)
             + (b - color.b as i32) * (b - color.b as i32);
@@ -217,16 +217,14 @@ pub fn I_CheckIsScreensaver() {}
 pub struct IVideoState {
     pub s_Fb: FB_ScreenInfo,
     pub fb_scaling: i32,
-    pub usemouse: i32,
+
     pub colors: [color; 256],
     pub video: Vec<u8>,
     pub I_VideoBuffer: *mut byte,
-    pub screensaver_mode: bool,
+
     pub screenvisible: bool,
-    pub mouse_acceleration: f32,
-    pub mouse_threshold: i32,
+
     pub usegamma: i32,
-    pub rgb565_palette: [u16; 256],
 }
 impl IVideoState {
     pub const fn new() -> Self {
@@ -255,16 +253,20 @@ impl IVideoState {
                 },
             },
             fb_scaling: 1,
-            usemouse: 0,
+
             colors: [color { b_g_r_a: [0; 4] }; 256],
             video: Vec::new(),
             I_VideoBuffer: ::core::ptr::null::<byte>() as *mut byte,
-            screensaver_mode: false,
+
             screenvisible: false,
-            mouse_acceleration: 2.0f32,
-            mouse_threshold: 10,
+
             usegamma: 0,
-            rgb565_palette: [0; 256],
         }
     }
 }
+
+pub const USEMOUSE: i32 = 0;
+pub const SCREENSAVER_MODE: bool = false;
+pub const MOUSE_ACCELERATION: f32 = 2.0f32;
+pub const MOUSE_THRESHOLD: i32 = 10;
+pub static RGB565_PALETTE: [u16; 256] = [0; 256];
