@@ -240,8 +240,8 @@ pub fn P_BlockLinesIterator(
     let mut list = offset as usize;
     while g.p_setup.blockmaplump.get(list).copied().unwrap_or(-1) != -1 {
         ld = LineRef(((g.p_setup.blockmaplump[list]) as usize) as i64);
-        if ld.get(&g.p_setup).validcount != g.r_main.validcount {
-            ld.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
+        if ld.get(&g.p_setup).validcount != g.renderer.main.validcount {
+            ld.get_mut(&mut g.p_setup).validcount = g.renderer.main.validcount;
             if !func(g, ld) {
                 return false;
             }
@@ -522,7 +522,7 @@ pub fn P_PathTraverse(
     let mapxstep: i32;
     let mapystep: i32;
     g.p_maputl.earlyout = (flags & PT_EARLYOUT) != 0;
-    g.r_main.validcount += 1;
+    g.renderer.main.validcount += 1;
     g.p_maputl.intercepts.clear();
     if (x1 - g.p_setup.bmaporgx) & (MAPBLOCKSIZE - Fixed(1)) == Fixed(0) {
         x1 += FRACUNIT;

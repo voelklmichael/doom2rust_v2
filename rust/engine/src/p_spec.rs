@@ -630,9 +630,9 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
         while i < anim.basepic + anim.numpics {
             pic = anim.basepic + (g.p_tick.leveltime / anim.speed + i) % anim.numpics;
             if anim.istexture {
-                g.r_data.texturetranslation[i as usize] = pic;
+                g.assets.texturetranslation[i as usize] = pic;
             } else {
-                g.r_data.flattranslation[i as usize] = pic;
+                g.assets.flattranslation[i as usize] = pic;
             }
             i += 1;
         }

@@ -10,54 +10,56 @@ pub fn R_MapPlane(g: &mut GameState, y: i32, x1: i32, x2: i32) {
     let distance: Fixed;
 
     let mut index: u32;
-    if x2 < x1 || x1 < 0 || x2 >= g.r_draw.viewwidth || y > g.r_draw.viewheight {
+    if x2 < x1 || x1 < 0 || x2 >= g.renderer.draw.viewwidth || y > g.renderer.draw.viewheight {
         I_Error(g, &::alloc::format!("R_MapPlane: {}, {} at {}", x1, x2, y));
     }
-    if g.r_plane.planeheight != g.r_plane.cachedheight[y as usize] {
-        g.r_plane.cachedheight[y as usize] = g.r_plane.planeheight;
-        g.r_plane.cacheddistance[y as usize] = g.r_plane.planeheight * g.r_plane.yslope[y as usize];
-        distance = g.r_plane.cacheddistance[y as usize];
-        g.r_plane.cachedxstep[y as usize] = distance * g.r_plane.basexscale;
-        g.r_draw.ds_xstep = g.r_plane.cachedxstep[y as usize];
-        g.r_plane.cachedystep[y as usize] = distance * g.r_plane.baseyscale;
-        g.r_draw.ds_ystep = g.r_plane.cachedystep[y as usize];
+    if g.renderer.plane.planeheight != g.renderer.plane.cachedheight[y as usize] {
+        g.renderer.plane.cachedheight[y as usize] = g.renderer.plane.planeheight;
+        g.renderer.plane.cacheddistance[y as usize] =
+            g.renderer.plane.planeheight * g.renderer.plane.yslope[y as usize];
+        distance = g.renderer.plane.cacheddistance[y as usize];
+        g.renderer.plane.cachedxstep[y as usize] = distance * g.renderer.plane.basexscale;
+        g.renderer.draw.ds_xstep = g.renderer.plane.cachedxstep[y as usize];
+        g.renderer.plane.cachedystep[y as usize] = distance * g.renderer.plane.baseyscale;
+        g.renderer.draw.ds_ystep = g.renderer.plane.cachedystep[y as usize];
     } else {
-        distance = g.r_plane.cacheddistance[y as usize];
-        g.r_draw.ds_xstep = g.r_plane.cachedxstep[y as usize];
-        g.r_draw.ds_ystep = g.r_plane.cachedystep[y as usize];
+        distance = g.renderer.plane.cacheddistance[y as usize];
+        g.renderer.draw.ds_xstep = g.renderer.plane.cachedxstep[y as usize];
+        g.renderer.draw.ds_ystep = g.renderer.plane.cachedystep[y as usize];
     }
-    let length: Fixed = distance * g.r_plane.distscale[x1 as usize];
+    let length: Fixed = distance * g.renderer.plane.distscale[x1 as usize];
     let angle: Angle = g
-        .r_main
+        .renderer
+        .main
         .viewangle
-        .wrapping_add(g.r_main.xtoviewangle[x1 as usize]);
-    g.r_draw.ds_xfrac = g.r_main.viewx + (angle.cos() * length);
-    g.r_draw.ds_yfrac = -g.r_main.viewy - (angle.sin() * length);
-    if g.r_main.fixedcolormap != CM_NULL {
-        g.r_draw.ds_colormap = g.r_main.fixedcolormap;
+        .wrapping_add(g.renderer.main.xtoviewangle[x1 as usize]);
+    g.renderer.draw.ds_xfrac = g.renderer.main.viewx + (angle.cos() * length);
+    g.renderer.draw.ds_yfrac = -g.renderer.main.viewy - (angle.sin() * length);
+    if g.renderer.main.fixedcolormap != CM_NULL {
+        g.renderer.draw.ds_colormap = g.renderer.main.fixedcolormap;
     } else {
         index = (distance >> LIGHTZSHIFT) as u32;
         if index >= MAXLIGHTZ as u32 {
             index = (MAXLIGHTZ - 1) as u32;
         }
-        g.r_draw.ds_colormap = g.r_plane.planezlight[index as usize];
+        g.renderer.draw.ds_colormap = g.renderer.plane.planezlight[index as usize];
     }
-    g.r_draw.ds_y = y;
-    g.r_draw.ds_x1 = x1;
-    g.r_draw.ds_x2 = x2;
-    g.r_main.spanfunc.expect("non-null function pointer")(g);
+    g.renderer.draw.ds_y = y;
+    g.renderer.draw.ds_x1 = x1;
+    g.renderer.draw.ds_x2 = x2;
+    g.renderer.main.spanfunc.expect("non-null function pointer")(g);
 }
 pub fn R_ClearPlanes(g: &mut GameState) {
-    for i in 0..g.r_draw.viewwidth {
-        g.r_plane.floorclip[i as usize] = g.r_draw.viewheight as i16;
-        g.r_plane.ceilingclip[i as usize] = -1_i16;
+    for i in 0..g.renderer.draw.viewwidth {
+        g.renderer.plane.floorclip[i as usize] = g.renderer.draw.viewheight as i16;
+        g.renderer.plane.ceilingclip[i as usize] = -1_i16;
     }
-    g.r_plane.lastvisplane = 0;
-    g.r_plane.lastopening = CLIP_OPENINGS;
-    g.r_plane.cachedheight = [Fixed(0); 200];
-    let angle: Angle = g.r_main.viewangle.wrapping_sub(ANG90);
-    g.r_plane.basexscale = angle.cos() / g.r_main.centerxfrac;
-    g.r_plane.baseyscale = -(angle.sin() / g.r_main.centerxfrac);
+    g.renderer.plane.lastvisplane = 0;
+    g.renderer.plane.lastopening = CLIP_OPENINGS;
+    g.renderer.plane.cachedheight = [Fixed(0); 200];
+    let angle: Angle = g.renderer.main.viewangle.wrapping_sub(ANG90);
+    g.renderer.plane.basexscale = angle.cos() / g.renderer.main.centerxfrac;
+    g.renderer.plane.baseyscale = -(angle.sin() / g.renderer.main.centerxfrac);
 }
 pub fn R_FindPlane(
     g: &mut GameState,
@@ -65,26 +67,26 @@ pub fn R_FindPlane(
     picnum: i32,
     mut lightlevel: i32,
 ) -> usize {
-    if picnum == g.r_sky.skyflatnum {
+    if picnum == g.renderer.sky.skyflatnum {
         height = Fixed(0);
         lightlevel = 0;
     }
     let mut check = 0usize;
-    while check < g.r_plane.lastvisplane {
-        let p = &g.r_plane.visplanes[check];
+    while check < g.renderer.plane.lastvisplane {
+        let p = &g.renderer.plane.visplanes[check];
         if height == p.height && picnum == p.picnum && lightlevel == p.lightlevel {
             break;
         }
         check += 1;
     }
-    if check < g.r_plane.lastvisplane {
+    if check < g.renderer.plane.lastvisplane {
         return check;
     }
-    if g.r_plane.lastvisplane == MAXVISPLANES as usize {
+    if g.renderer.plane.lastvisplane == MAXVISPLANES as usize {
         I_Error(g, "R_FindPlane: no more visplanes");
     }
-    g.r_plane.lastvisplane += 1;
-    let p = &mut g.r_plane.visplanes[check];
+    g.renderer.plane.lastvisplane += 1;
+    let p = &mut g.renderer.plane.visplanes[check];
     p.height = height;
     p.picnum = picnum;
     p.lightlevel = lightlevel;
@@ -95,44 +97,44 @@ pub fn R_FindPlane(
     check
 }
 pub fn R_CheckPlane(g: &mut GameState, mut pl: usize, start: i32, stop: i32) -> usize {
-    let (intrl, unionl) = if start < g.r_plane.visplanes[pl].minx {
-        (g.r_plane.visplanes[pl].minx, start)
+    let (intrl, unionl) = if start < g.renderer.plane.visplanes[pl].minx {
+        (g.renderer.plane.visplanes[pl].minx, start)
     } else {
-        (start, g.r_plane.visplanes[pl].minx)
+        (start, g.renderer.plane.visplanes[pl].minx)
     };
-    let (intrh, unionh) = if stop > g.r_plane.visplanes[pl].maxx {
-        (g.r_plane.visplanes[pl].maxx, stop)
+    let (intrh, unionh) = if stop > g.renderer.plane.visplanes[pl].maxx {
+        (g.renderer.plane.visplanes[pl].maxx, stop)
     } else {
-        (stop, g.r_plane.visplanes[pl].maxx)
+        (stop, g.renderer.plane.visplanes[pl].maxx)
     };
     let mut x = intrl;
     while x <= intrh {
-        if g.r_plane.visplanes[pl].top[(x + 1) as usize] != 0xff {
+        if g.renderer.plane.visplanes[pl].top[(x + 1) as usize] != 0xff {
             break;
         }
         x += 1;
     }
     if x > intrh {
-        g.r_plane.visplanes[pl].minx = unionl;
-        g.r_plane.visplanes[pl].maxx = unionh;
+        g.renderer.plane.visplanes[pl].minx = unionl;
+        g.renderer.plane.visplanes[pl].maxx = unionh;
         return pl;
     }
-    let last = g.r_plane.lastvisplane;
+    let last = g.renderer.plane.lastvisplane;
     if last >= MAXVISPLANES as usize {
         I_Error(g, "R_CheckPlane: no more visplanes");
     }
     let (h, pic, light) = (
-        g.r_plane.visplanes[pl].height,
-        g.r_plane.visplanes[pl].picnum,
-        g.r_plane.visplanes[pl].lightlevel,
+        g.renderer.plane.visplanes[pl].height,
+        g.renderer.plane.visplanes[pl].picnum,
+        g.renderer.plane.visplanes[pl].lightlevel,
     );
-    let n = &mut g.r_plane.visplanes[last];
+    let n = &mut g.renderer.plane.visplanes[last];
     n.height = h;
     n.picnum = pic;
     n.lightlevel = light;
-    g.r_plane.lastvisplane += 1;
+    g.renderer.plane.lastvisplane += 1;
     pl = last;
-    let n = &mut g.r_plane.visplanes[pl];
+    let n = &mut g.renderer.plane.visplanes[pl];
     n.minx = start;
     n.maxx = stop;
     n.top[1..321].fill(0xff);
@@ -141,100 +143,104 @@ pub fn R_CheckPlane(g: &mut GameState, mut pl: usize, start: i32, stop: i32) -> 
 pub fn R_MakeSpans(g: &mut GameState, x: i32, mut t1: i32, mut b1: i32, mut t2: i32, mut b2: i32) {
     while t1 < t2 && t1 <= b1 {
         {
-            let __a1 = g.r_plane.spanstart[t1 as usize];
+            let __a1 = g.renderer.plane.spanstart[t1 as usize];
             R_MapPlane(g, t1, __a1, x - 1);
         };
         t1 += 1;
     }
     while b1 > b2 && b1 >= t1 {
         {
-            let __a1 = g.r_plane.spanstart[b1 as usize];
+            let __a1 = g.renderer.plane.spanstart[b1 as usize];
             R_MapPlane(g, b1, __a1, x - 1);
         };
         b1 -= 1;
     }
     while t2 < t1 && t2 <= b2 {
-        g.r_plane.spanstart[t2 as usize] = x;
+        g.renderer.plane.spanstart[t2 as usize] = x;
         t2 += 1;
     }
     while b2 > b1 && b2 >= t2 {
-        g.r_plane.spanstart[b2 as usize] = x;
+        g.renderer.plane.spanstart[b2 as usize] = x;
         b2 -= 1;
     }
 }
 pub fn R_DrawPlanes(g: &mut GameState) {
-    if g.r_bsp.ds_p > MAXDRAWSEGS as usize {
+    if g.renderer.bsp.ds_p > MAXDRAWSEGS as usize {
         I_Error(
             g,
-            &::alloc::format!("R_DrawPlanes: drawsegs overflow ({})", g.r_bsp.ds_p),
+            &::alloc::format!("R_DrawPlanes: drawsegs overflow ({})", g.renderer.bsp.ds_p),
         );
     }
-    if g.r_plane.lastvisplane > MAXVISPLANES as usize {
+    if g.renderer.plane.lastvisplane > MAXVISPLANES as usize {
         I_Error(
             g,
             &::alloc::format!(
                 "R_DrawPlanes: visplane overflow ({})",
-                g.r_plane.lastvisplane
+                g.renderer.plane.lastvisplane
             ),
         );
     }
-    if g.r_plane.lastopening - CLIP_OPENINGS > (SCREENWIDTH * 64) as isize {
+    if g.renderer.plane.lastopening - CLIP_OPENINGS > (SCREENWIDTH * 64) as isize {
         I_Error(
             g,
             &::alloc::format!(
                 "R_DrawPlanes: opening overflow ({})",
-                g.r_plane.lastopening - CLIP_OPENINGS
+                g.renderer.plane.lastopening - CLIP_OPENINGS
             ),
         );
     }
-    for pli in 0..g.r_plane.lastvisplane {
+    for pli in 0..g.renderer.plane.lastvisplane {
         let (minx, maxx, picnum) = {
-            let pl = &g.r_plane.visplanes[pli];
+            let pl = &g.renderer.plane.visplanes[pli];
             (pl.minx, pl.maxx, pl.picnum)
         };
         if minx > maxx {
             continue;
         }
-        if picnum == g.r_sky.skyflatnum {
-            g.r_draw.dc_iscale = Fixed(g.r_things.pspriteiscale >> g.r_main.detailshift);
-            g.r_draw.dc_colormap = 0;
-            g.r_draw.dc_texturemid = Fixed(g.r_sky.skytexturemid);
+        if picnum == g.renderer.sky.skyflatnum {
+            g.renderer.draw.dc_iscale =
+                Fixed(g.renderer.things.pspriteiscale >> g.renderer.main.detailshift);
+            g.renderer.draw.dc_colormap = 0;
+            g.renderer.draw.dc_texturemid = Fixed(g.renderer.sky.skytexturemid);
             for x in minx..=maxx {
-                g.r_draw.dc_yl = g.r_plane.visplanes[pli].top[(x + 1) as usize] as i32;
-                g.r_draw.dc_yh = g.r_plane.visplanes[pli].bottom[(x + 1) as usize] as i32;
-                if g.r_draw.dc_yl <= g.r_draw.dc_yh {
+                g.renderer.draw.dc_yl =
+                    g.renderer.plane.visplanes[pli].top[(x + 1) as usize] as i32;
+                g.renderer.draw.dc_yh =
+                    g.renderer.plane.visplanes[pli].bottom[(x + 1) as usize] as i32;
+                if g.renderer.draw.dc_yl <= g.renderer.draw.dc_yh {
                     let angle = (g
-                        .r_main
+                        .renderer
+                        .main
                         .viewangle
-                        .wrapping_add(g.r_main.xtoviewangle[x as usize])
+                        .wrapping_add(g.renderer.main.xtoviewangle[x as usize])
                         >> ANGLETOSKYSHIFT) as i32;
-                    g.r_draw.dc_x = x;
-                    (g.r_draw.dc_source, g.r_draw.dc_source_ofs) =
-                        R_GetColumn(g, g.r_sky.skytexture, angle);
-                    g.r_main.colfunc.expect("non-null function pointer")(g);
+                    g.renderer.draw.dc_x = x;
+                    (g.renderer.draw.dc_source, g.renderer.draw.dc_source_ofs) =
+                        R_GetColumn(g, g.renderer.sky.skytexture, angle);
+                    g.renderer.main.colfunc.expect("non-null function pointer")(g);
                 }
             }
         } else {
-            let lumpnum = g.r_data.firstflat + g.r_data.flattranslation[picnum as usize];
+            let lumpnum = g.assets.firstflat + g.assets.flattranslation[picnum as usize];
             W_LumpData(g, lumpnum as u32);
-            g.r_draw.ds_source = lumpnum as usize;
-            g.r_plane.planeheight =
-                (g.r_plane.visplanes[pli].height - g.r_main.viewz).wrapping_abs();
-            let mut light =
-                (g.r_plane.visplanes[pli].lightlevel >> LIGHTSEGSHIFT) + g.r_main.extralight;
+            g.renderer.draw.ds_source = lumpnum as usize;
+            g.renderer.plane.planeheight =
+                (g.renderer.plane.visplanes[pli].height - g.renderer.main.viewz).wrapping_abs();
+            let mut light = (g.renderer.plane.visplanes[pli].lightlevel >> LIGHTSEGSHIFT)
+                + g.renderer.main.extralight;
             if light >= LIGHTLEVELS {
                 light = LIGHTLEVELS - 1;
             }
             if light < 0 {
                 light = 0;
             }
-            g.r_plane.planezlight = g.r_main.zlight[light as usize];
-            g.r_plane.visplanes[pli].top[(maxx + 1 + 1) as usize] = 0xff;
-            g.r_plane.visplanes[pli].top[(minx - 1 + 1) as usize] = 0xff;
+            g.renderer.plane.planezlight = g.renderer.main.zlight[light as usize];
+            g.renderer.plane.visplanes[pli].top[(maxx + 1 + 1) as usize] = 0xff;
+            g.renderer.plane.visplanes[pli].top[(minx - 1 + 1) as usize] = 0xff;
             let stop = maxx + 1;
             for x in minx..=stop {
                 let (t1, b1, t2, b2) = {
-                    let pl = &g.r_plane.visplanes[pli];
+                    let pl = &g.renderer.plane.visplanes[pli];
                     (
                         pl.top[x as usize] as i32,
                         pl.bottom[x as usize] as i32,

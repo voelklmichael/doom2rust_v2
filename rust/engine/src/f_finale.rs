@@ -361,12 +361,13 @@ pub fn F_CastDrawer(g: &mut GameState) {
         let __a0 = CASTORDER[g.f_finale.castnum].name;
         F_CastPrint(g, __a0);
     };
-    let sprframe = g.r_things.sprites[g.info.states[g.f_finale.caststate as usize].sprite as usize]
+    let sprframe = g.renderer.things.sprites
+        [g.info.states[g.f_finale.caststate as usize].sprite as usize]
         .spriteframes[(g.info.states[g.f_finale.caststate as usize].frame & FF_FRAMEMASK) as usize];
     let lump: i32 = sprframe.lump[0] as i32;
     let flip: bool = (sprframe.flip[0]) != 0;
     let patch: PatchH = {
-        let __a0 = lump + g.r_data.firstspritelump;
+        let __a0 = lump + g.assets.firstspritelump;
         W_PatchNum(g, __a0)
     };
     if flip {

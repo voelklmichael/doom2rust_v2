@@ -30,12 +30,12 @@ use crate::s_sound::{S_StartSound, SoundOrigin};
 pub fn P_RecursiveSound(g: &mut GameState, target: MobjRef, sec: SectorRef, soundblocks: i32) {
     let mut check: LineRef;
     let mut other: SectorRef;
-    if sec.get(&g.p_setup).validcount == g.r_main.validcount
+    if sec.get(&g.p_setup).validcount == g.renderer.main.validcount
         && sec.get(&g.p_setup).soundtraversed <= soundblocks + 1
     {
         return;
     }
-    sec.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
+    sec.get_mut(&mut g.p_setup).validcount = g.renderer.main.validcount;
     sec.get_mut(&mut g.p_setup).soundtraversed = soundblocks + 1;
     sec.get_mut(&mut g.p_setup).soundtarget = target;
     for i in 0..sec.get(&g.p_setup).linecount {
@@ -61,7 +61,7 @@ pub fn P_RecursiveSound(g: &mut GameState, target: MobjRef, sec: SectorRef, soun
     }
 }
 pub fn P_NoiseAlert(g: &mut GameState, target: MobjRef, emmiter: MobjRef) {
-    g.r_main.validcount += 1;
+    g.renderer.main.validcount += 1;
     P_RecursiveSound(
         g,
         target,

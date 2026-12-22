@@ -113,7 +113,7 @@ pub fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
                     && (attempt.clip.ceilingline.get(&g.p_setup).backsector)
                         .get(&g.p_setup)
                         .ceilingpic as i32
-                        == g.r_sky.skyflatnum
+                        == g.renderer.sky.skyflatnum
                 {
                     P_RemoveMobj(g, mo);
                     return;

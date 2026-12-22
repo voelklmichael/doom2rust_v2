@@ -271,19 +271,19 @@ pub fn EV_DoFloor(g: &mut GameState, line: LineRef, floortype: floor_e) -> i32 {
                     if twoSided(g, secnum, i) != 0 {
                         side = getSide(g, secnum, i, 0);
                         if side.get(&g.p_setup).bottomtexture as i32 >= 0
-                            && g.r_data.textureheight[side.get(&g.p_setup).bottomtexture as usize]
+                            && g.assets.textureheight[side.get(&g.p_setup).bottomtexture as usize]
                                 < Fixed(minsize)
                         {
-                            minsize = g.r_data.textureheight
+                            minsize = g.assets.textureheight
                                 [side.get(&g.p_setup).bottomtexture as usize]
                                 .0;
                         }
                         side = getSide(g, secnum, i, 1);
                         if side.get(&g.p_setup).bottomtexture as i32 >= 0
-                            && g.r_data.textureheight[side.get(&g.p_setup).bottomtexture as usize]
+                            && g.assets.textureheight[side.get(&g.p_setup).bottomtexture as usize]
                                 < Fixed(minsize)
                         {
-                            minsize = g.r_data.textureheight
+                            minsize = g.assets.textureheight
                                 [side.get(&g.p_setup).bottomtexture as usize]
                                 .0;
                         }

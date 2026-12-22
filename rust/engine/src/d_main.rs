@@ -61,7 +61,7 @@ pub fn D_Display(g: &mut GameState) {
         return;
     }
     redrawsbar = false;
-    if g.r_main.setsizeneeded {
+    if g.renderer.main.setsizeneeded {
         R_ExecuteSetViewSize(g);
         g.d_main.oldgamestate = GS_FORCE_WIPE;
         g.d_main.borderdrawcount = 3;
@@ -81,17 +81,17 @@ pub fn D_Display(g: &mut GameState) {
                 if g.am_map.automapactive {
                     AM_Drawer(g);
                 }
-                if wipe || g.r_draw.viewheight != 200 && g.d_main.fullscreen {
+                if wipe || g.renderer.draw.viewheight != 200 && g.d_main.fullscreen {
                     redrawsbar = true;
                 }
                 if g.d_main.inhelpscreensstate && !g.m_menu.inhelpscreens {
                     redrawsbar = true;
                 }
                 {
-                    let __a0 = g.r_draw.viewheight == 200;
+                    let __a0 = g.renderer.draw.viewheight == 200;
                     ST_Drawer(g, __a0, redrawsbar);
                 };
-                g.d_main.fullscreen = g.r_draw.viewheight == 200;
+                g.d_main.fullscreen = g.renderer.draw.viewheight == 200;
             }
         }
         GS_INTERMISSION => {
@@ -122,7 +122,9 @@ pub fn D_Display(g: &mut GameState) {
         g.d_main.viewactivestate = false;
         R_FillBackScreen(g);
     }
-    if g.g_game.gamestate == GS_LEVEL && !g.am_map.automapactive && g.r_draw.scaledviewwidth != 320
+    if g.g_game.gamestate == GS_LEVEL
+        && !g.am_map.automapactive
+        && g.renderer.draw.scaledviewwidth != 320
     {
         if g.m_menu.menuactive || g.d_main.menuactivestate || !g.d_main.viewactivestate {
             g.d_main.borderdrawcount = 3;
@@ -147,10 +149,10 @@ pub fn D_Display(g: &mut GameState) {
         if g.am_map.automapactive {
             y = 4;
         } else {
-            y = g.r_draw.viewwindowy + 4;
+            y = g.renderer.draw.viewwindowy + 4;
         }
         {
-            let __a0 = g.r_draw.viewwindowx + (g.r_draw.scaledviewwidth - 68) / 2;
+            let __a0 = g.renderer.draw.viewwindowx + (g.renderer.draw.scaledviewwidth - 68) / 2;
             let __a2 = W_Patch(g, "M_PAUSE");
             V_DrawPatchDirect(g, __a0, y, __a2);
         };
