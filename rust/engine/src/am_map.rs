@@ -409,37 +409,106 @@ pub fn AM_clearFB(g: &mut GameState, color: i32) {
     let n = (g.am_map.f_w * g.am_map.f_h) as usize;
     g.i_video.video[..n].fill(color as u8);
 }
+/// One side of the clipping rectangle (C: `LEFT`/`RIGHT`/`BOTTOM`/`TOP` outcode bits).
+#[derive(Copy, Clone, PartialEq, Eq)]
+pub enum Edge {
+    Left,
+    Right,
+    Bottom,
+    Top,
+}
+/// Cohen-Sutherland region code of a point relative to the clipping rectangle: inside, beyond one edge, or beyond a
+/// corner (the C code's bitmask; opposite edges cannot combine).
+#[derive(Copy, Clone, PartialEq, Eq)]
+pub enum Outcode {
+    Inside,
+    Left,
+    Right,
+    Bottom,
+    Top,
+    TopLeft,
+    TopRight,
+    BottomLeft,
+    BottomRight,
+}
+impl Outcode {
+    pub fn new(vertical: Option<Edge>, horizontal: Option<Edge>) -> Outcode {
+        match (vertical, horizontal) {
+            (None, None) => Outcode::Inside,
+            (None, Some(Edge::Left)) => Outcode::Left,
+            (None, Some(Edge::Right)) => Outcode::Right,
+            (Some(Edge::Bottom), None) => Outcode::Bottom,
+            (Some(Edge::Top), None) => Outcode::Top,
+            (Some(Edge::Top), Some(Edge::Left)) => Outcode::TopLeft,
+            (Some(Edge::Top), Some(Edge::Right)) => Outcode::TopRight,
+            (Some(Edge::Bottom), Some(Edge::Left)) => Outcode::BottomLeft,
+            (Some(Edge::Bottom), Some(Edge::Right)) => Outcode::BottomRight,
+            _ => unreachable!("vertical edge must be Top/Bottom and horizontal Left/Right"),
+        }
+    }
+    pub fn vertical(self) -> Option<Edge> {
+        match self {
+            Outcode::Top | Outcode::TopLeft | Outcode::TopRight => Some(Edge::Top),
+            Outcode::Bottom | Outcode::BottomLeft | Outcode::BottomRight => Some(Edge::Bottom),
+            _ => None,
+        }
+    }
+    pub fn horizontal(self) -> Option<Edge> {
+        match self {
+            Outcode::Left | Outcode::TopLeft | Outcode::BottomLeft => Some(Edge::Left),
+            Outcode::Right | Outcode::TopRight | Outcode::BottomRight => Some(Edge::Right),
+            _ => None,
+        }
+    }
+    /// The edge clipped against first (C order: top, bottom, right, left), if outside.
+    pub fn first_edge(self) -> Option<Edge> {
+        self.vertical().or(self.horizontal())
+    }
+    /// True when both points lie beyond the same edge, so the segment is entirely invisible.
+    pub fn shares_edge(self, other: Outcode) -> bool {
+        (self.vertical().is_some() && self.vertical() == other.vertical())
+            || (self.horizontal().is_some() && self.horizontal() == other.horizontal())
+    }
+}
+fn map_outcode(g: &GameState, p: mpoint_t) -> Outcode {
+    let v = if p.y > g.am_map.m_y2 {
+        Some(Edge::Top)
+    } else if p.y < g.am_map.m_y {
+        Some(Edge::Bottom)
+    } else {
+        None
+    };
+    let h = if p.x < g.am_map.m_x {
+        Some(Edge::Left)
+    } else if p.x > g.am_map.m_x2 {
+        Some(Edge::Right)
+    } else {
+        None
+    };
+    Outcode::new(v, h)
+}
+fn screen_outcode(g: &GameState, p: fpoint_t) -> Outcode {
+    let v = if p.y < 0 {
+        Some(Edge::Top)
+    } else if p.y >= g.am_map.f_h {
+        Some(Edge::Bottom)
+    } else {
+        None
+    };
+    let h = if p.x < 0 {
+        Some(Edge::Left)
+    } else if p.x >= g.am_map.f_w {
+        Some(Edge::Right)
+    } else {
+        None
+    };
+    Outcode::new(v, h)
+}
 pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> bool {
-    let mut outcode1: i32 = 0;
-    let mut outcode2: i32 = 0;
-    let mut outside: i32;
     let mut tmp: fpoint_t = fpoint_t { x: 0, y: 0 };
     let mut dx: i32;
     let mut dy: i32;
-    if ml.a.y > g.am_map.m_y2 {
-        outcode1 = TOP as i32;
-    } else if ml.a.y < g.am_map.m_y {
-        outcode1 = BOTTOM as i32;
-    }
-    if ml.b.y > g.am_map.m_y2 {
-        outcode2 = TOP as i32;
-    } else if ml.b.y < g.am_map.m_y {
-        outcode2 = BOTTOM as i32;
-    }
-    if outcode1 & outcode2 != 0 {
-        return false;
-    }
-    if ml.a.x < g.am_map.m_x {
-        outcode1 |= LEFT as i32;
-    } else if ml.a.x > g.am_map.m_x2 {
-        outcode1 |= RIGHT as i32;
-    }
-    if ml.b.x < g.am_map.m_x {
-        outcode2 |= LEFT as i32;
-    } else if ml.b.x > g.am_map.m_x2 {
-        outcode2 |= RIGHT as i32;
-    }
-    if outcode1 & outcode2 != 0 {
+    if map_outcode(g, ml.a).shares_edge(map_outcode(g, ml.b)) {
         return false;
     }
     fl.a.x = g.am_map.f_x + (FixedMul(ml.a.x - g.am_map.m_x, g.am_map.scale_mtof) >> 16);
@@ -448,89 +517,55 @@ pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> bool {
     fl.b.x = g.am_map.f_x + (FixedMul(ml.b.x - g.am_map.m_x, g.am_map.scale_mtof) >> 16);
     fl.b.y = g.am_map.f_y
         + (g.am_map.f_h - (FixedMul(ml.b.y - g.am_map.m_y, g.am_map.scale_mtof) >> 16));
-    outcode1 = 0;
-    if fl.a.y < 0 {
-        outcode1 |= TOP as i32;
-    } else if fl.a.y >= g.am_map.f_h {
-        outcode1 |= BOTTOM as i32;
-    }
-    if fl.a.x < 0 {
-        outcode1 |= LEFT as i32;
-    } else if fl.a.x >= g.am_map.f_w {
-        outcode1 |= RIGHT as i32;
-    }
-    outcode2 = 0;
-    if fl.b.y < 0 {
-        outcode2 |= TOP as i32;
-    } else if fl.b.y >= g.am_map.f_h {
-        outcode2 |= BOTTOM as i32;
-    }
-    if fl.b.x < 0 {
-        outcode2 |= LEFT as i32;
-    } else if fl.b.x >= g.am_map.f_w {
-        outcode2 |= RIGHT as i32;
-    }
-    if outcode1 & outcode2 != 0 {
+    let mut outcode1 = screen_outcode(g, fl.a);
+    let mut outcode2 = screen_outcode(g, fl.b);
+    if outcode1.shares_edge(outcode2) {
         return false;
     }
-    while outcode1 | outcode2 != 0 {
-        if outcode1 != 0 {
-            outside = outcode1;
+    while outcode1 != Outcode::Inside || outcode2 != Outcode::Inside {
+        let outside = if outcode1 != Outcode::Inside {
+            outcode1
         } else {
-            outside = outcode2;
-        }
-        if outside & TOP as i32 != 0 {
-            dy = fl.a.y - fl.b.y;
-            dx = fl.b.x - fl.a.x;
-            tmp.x = fl.a.x + dx * fl.a.y / dy;
-            tmp.y = 0;
-        } else if outside & BOTTOM as i32 != 0 {
-            dy = fl.a.y - fl.b.y;
-            dx = fl.b.x - fl.a.x;
-            tmp.x = fl.a.x + dx * (fl.a.y - g.am_map.f_h) / dy;
-            tmp.y = g.am_map.f_h - 1;
-        } else if outside & RIGHT as i32 != 0 {
-            dy = fl.b.y - fl.a.y;
-            dx = fl.b.x - fl.a.x;
-            tmp.y = fl.a.y + dy * (g.am_map.f_w - 1 - fl.a.x) / dx;
-            tmp.x = g.am_map.f_w - 1;
-        } else if outside & LEFT as i32 != 0 {
-            dy = fl.b.y - fl.a.y;
-            dx = fl.b.x - fl.a.x;
-            tmp.y = fl.a.y + dy * -fl.a.x / dx;
-            tmp.x = 0;
-        } else {
-            tmp.x = 0;
-            tmp.y = 0;
+            outcode2
+        };
+        match outside.first_edge() {
+            Some(Edge::Top) => {
+                dy = fl.a.y - fl.b.y;
+                dx = fl.b.x - fl.a.x;
+                tmp.x = fl.a.x + dx * fl.a.y / dy;
+                tmp.y = 0;
+            }
+            Some(Edge::Bottom) => {
+                dy = fl.a.y - fl.b.y;
+                dx = fl.b.x - fl.a.x;
+                tmp.x = fl.a.x + dx * (fl.a.y - g.am_map.f_h) / dy;
+                tmp.y = g.am_map.f_h - 1;
+            }
+            Some(Edge::Right) => {
+                dy = fl.b.y - fl.a.y;
+                dx = fl.b.x - fl.a.x;
+                tmp.y = fl.a.y + dy * (g.am_map.f_w - 1 - fl.a.x) / dx;
+                tmp.x = g.am_map.f_w - 1;
+            }
+            Some(Edge::Left) => {
+                dy = fl.b.y - fl.a.y;
+                dx = fl.b.x - fl.a.x;
+                tmp.y = fl.a.y + dy * -fl.a.x / dx;
+                tmp.x = 0;
+            }
+            None => {
+                tmp.x = 0;
+                tmp.y = 0;
+            }
         }
         if outside == outcode1 {
             fl.a = tmp;
-            outcode1 = 0;
-            if fl.a.y < 0 {
-                outcode1 |= TOP as i32;
-            } else if fl.a.y >= g.am_map.f_h {
-                outcode1 |= BOTTOM as i32;
-            }
-            if fl.a.x < 0 {
-                outcode1 |= LEFT as i32;
-            } else if fl.a.x >= g.am_map.f_w {
-                outcode1 |= RIGHT as i32;
-            }
+            outcode1 = screen_outcode(g, fl.a);
         } else {
             fl.b = tmp;
-            outcode2 = 0;
-            if fl.b.y < 0 {
-                outcode2 |= TOP as i32;
-            } else if fl.b.y >= g.am_map.f_h {
-                outcode2 |= BOTTOM as i32;
-            }
-            if fl.b.x < 0 {
-                outcode2 |= LEFT as i32;
-            } else if fl.b.x >= g.am_map.f_w {
-                outcode2 |= RIGHT as i32;
-            }
+            outcode2 = screen_outcode(g, fl.b);
         }
-        if outcode1 & outcode2 != 0 {
+        if outcode1.shares_edge(outcode2) {
             return false;
         }
     }

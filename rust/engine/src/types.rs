@@ -1601,11 +1601,6 @@ pub struct fpoint_t {
     pub x: i32,
     pub y: i32,
 }
-pub const RIGHT: C2RustUnnamed_RIGHT = 2;
-pub const LEFT: C2RustUnnamed_RIGHT = 1;
-pub const BOTTOM: C2RustUnnamed_RIGHT = 4;
-pub const TOP: C2RustUnnamed_RIGHT = 8;
-pub type C2RustUnnamed_RIGHT = u32;
 pub const INT_MAX: i32 = __INT_MAX__;
 pub const MAXPLAYERS: i32 = 4;
 pub const FRACBITS: i32 = 16;
