@@ -267,12 +267,12 @@ pub fn P_Ticker(g: &mut GameState) {
     if !g.g_game.netgame
         && g.ui.menu.menuactive
         && !g.demo.demoplayback
-        && g.g_game.players[g.g_game.consoleplayer].viewz != Fixed(1)
+        && g.world.roster.players[g.g_game.consoleplayer].viewz != Fixed(1)
     {
         return;
     }
     for i in 0..MAXPLAYERS {
-        if g.g_game.playeringame[i] {
+        if g.world.roster.playeringame[i] {
             P_PlayerThink(&mut g.sim(), PlayerRef::from_index(i as i64));
         }
     }

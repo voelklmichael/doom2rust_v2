@@ -625,7 +625,7 @@ pub fn WI_drawNoState(g: &mut GameState) {
 pub fn WI_fragSum(g: &mut GameState, playernum: usize) -> i32 {
     let mut frags_0: i32 = 0;
     for i in 0..MAXPLAYERS {
-        if g.g_game.playeringame[i] && i != playernum {
+        if g.world.roster.playeringame[i] && i != playernum {
             frags_0 += g.g_game.wminfo.plyr[playernum].frags[i];
         }
     }
@@ -638,9 +638,9 @@ pub fn WI_initDeathmatchStats(g: &mut GameState) {
     g.ui.intermission.dm_state = 1;
     g.ui.intermission.cnt_pause = TICRATE;
     for i in 0..MAXPLAYERS {
-        if g.g_game.playeringame[i] {
+        if g.world.roster.playeringame[i] {
             for j in 0..MAXPLAYERS {
-                if g.g_game.playeringame[j] {
+                if g.world.roster.playeringame[j] {
                     g.ui.intermission.dm_frags[i][j] = 0;
                 }
             }
@@ -655,9 +655,9 @@ pub fn WI_updateDeathmatchStats(g: &mut GameState) {
     if g.ui.intermission.acceleratestage != 0 && g.ui.intermission.dm_state != 4 {
         g.ui.intermission.acceleratestage = 0;
         for i in 0..MAXPLAYERS {
-            if g.g_game.playeringame[i] {
+            if g.world.roster.playeringame[i] {
                 for j in 0..MAXPLAYERS {
-                    if g.g_game.playeringame[j] {
+                    if g.world.roster.playeringame[j] {
                         g.ui.intermission.dm_frags[i][j] = g.g_game.wminfo.plyr[i].frags[j];
                     }
                 }
@@ -673,9 +673,9 @@ pub fn WI_updateDeathmatchStats(g: &mut GameState) {
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
-            if g.g_game.playeringame[i] {
+            if g.world.roster.playeringame[i] {
                 for j in 0..MAXPLAYERS {
-                    if g.g_game.playeringame[j]
+                    if g.world.roster.playeringame[j]
                         && g.ui.intermission.dm_frags[i][j] != g.g_game.wminfo.plyr[i].frags[j]
                     {
                         if g.g_game.wminfo.plyr[i].frags[j] < 0 {
@@ -736,7 +736,7 @@ pub fn WI_drawDeathmatchStats(g: &mut GameState) {
     x = DM_MATRIXX + DM_SPACINGX;
     y = DM_MATRIXY;
     for i in 0..MAXPLAYERS {
-        if g.g_game.playeringame[i] {
+        if g.world.roster.playeringame[i] {
             V_DrawPatch(
                 g,
                 x - patch_width(g, g.ui.intermission.p[i]) / 2,
@@ -769,9 +769,9 @@ pub fn WI_drawDeathmatchStats(g: &mut GameState) {
     let w: i32 = patch_width(g, g.ui.intermission.num[0_usize]);
     for i in 0..MAXPLAYERS {
         x = DM_MATRIXX + DM_SPACINGX;
-        if g.g_game.playeringame[i] {
+        if g.world.roster.playeringame[i] {
             for j in 0..MAXPLAYERS {
-                if g.g_game.playeringame[j] {
+                if g.world.roster.playeringame[j] {
                     {
                         let __a2 = g.ui.intermission.dm_frags[i][j];
                         WI_drawNum(g, x + w, y, __a2, 2);
@@ -793,7 +793,7 @@ pub fn WI_initNetgameStats(g: &mut GameState) {
     g.ui.intermission.ng_state = 1;
     g.ui.intermission.cnt_pause = TICRATE;
     for i in 0..MAXPLAYERS {
-        if !(!g.g_game.playeringame[i]) {
+        if !(!g.world.roster.playeringame[i]) {
             g.ui.intermission.cnt_frags[i] = 0;
             g.ui.intermission.cnt_secret[i] = g.ui.intermission.cnt_frags[i];
             g.ui.intermission.cnt_items[i] = g.ui.intermission.cnt_secret[i];
@@ -811,7 +811,7 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
     if g.ui.intermission.acceleratestage != 0 && g.ui.intermission.ng_state != 10 {
         g.ui.intermission.acceleratestage = 0;
         for i in 0..MAXPLAYERS {
-            if !(!g.g_game.playeringame[i]) {
+            if !(!g.world.roster.playeringame[i]) {
                 g.ui.intermission.cnt_kills[i] =
                     g.g_game.wminfo.plyr[i].skills * 100 / g.g_game.wminfo.maxkills;
                 g.ui.intermission.cnt_items[i] =
@@ -832,7 +832,7 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
-            if !(!g.g_game.playeringame[i]) {
+            if !(!g.world.roster.playeringame[i]) {
                 g.ui.intermission.cnt_kills[i] += 2;
                 if g.ui.intermission.cnt_kills[i]
                     >= g.g_game.wminfo.plyr[i].skills * 100 / g.g_game.wminfo.maxkills
@@ -854,7 +854,7 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
-            if !(!g.g_game.playeringame[i]) {
+            if !(!g.world.roster.playeringame[i]) {
                 g.ui.intermission.cnt_items[i] += 2;
                 if g.ui.intermission.cnt_items[i]
                     >= g.g_game.wminfo.plyr[i].sitems * 100 / g.g_game.wminfo.maxitems
@@ -876,7 +876,7 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
-            if !(!g.g_game.playeringame[i]) {
+            if !(!g.world.roster.playeringame[i]) {
                 g.ui.intermission.cnt_secret[i] += 2;
                 if g.ui.intermission.cnt_secret[i]
                     >= g.g_game.wminfo.plyr[i].ssecret * 100 / g.g_game.wminfo.maxsecret
@@ -898,7 +898,7 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
-            if !(!g.g_game.playeringame[i]) {
+            if !(!g.world.roster.playeringame[i]) {
                 g.ui.intermission.cnt_frags[i] += 1;
                 fsum = WI_fragSum(g, i);
                 if g.ui.intermission.cnt_frags[i] >= fsum {
@@ -976,7 +976,7 @@ pub fn WI_drawNetgameStats(g: &mut GameState) {
     }
     y = NG_STATSY + patch_height(g, g.ui.intermission.kills);
     for i in 0..MAXPLAYERS {
-        if !(!g.g_game.playeringame[i]) {
+        if !(!g.world.roster.playeringame[i]) {
             x = 32
                 + patch_width(g, g.ui.intermission.star) / 2
                 + 32 * (g.ui.intermission.dofrags == 0) as i32;
@@ -1172,8 +1172,8 @@ pub fn WI_drawStats(g: &mut GameState) {
 }
 pub fn WI_checkForAccelerate(g: &mut GameState) {
     for i in 0..MAXPLAYERS {
-        if g.g_game.playeringame[i] {
-            let player = &mut g.g_game.players[i];
+        if g.world.roster.playeringame[i] {
+            let player = &mut g.world.roster.players[i];
             if player.cmd.buttons as i32 & BT_ATTACK != 0 {
                 if !player.attackdown {
                     g.ui.intermission.acceleratestage = 1;

@@ -68,13 +68,13 @@ pub fn AM_restoreScaleAndLoc(g: &mut GameState) {
         g.ui.automap.m_x = g
             .world
             .thinkers
-            .mobj(g.g_game.players[g.ui.automap.plr].mo)
+            .mobj(g.world.roster.players[g.ui.automap.plr].mo)
             .x
             - g.ui.automap.m_w / 2;
         g.ui.automap.m_y = g
             .world
             .thinkers
-            .mobj(g.g_game.players[g.ui.automap.plr].mo)
+            .mobj(g.world.roster.players[g.ui.automap.plr].mo)
             .y
             - g.ui.automap.m_h / 2;
     }
@@ -152,12 +152,12 @@ pub fn AM_initVariables(g: &mut GameState) {
     g.ui.automap.mtof_zoommul = FRACUNIT;
     g.ui.automap.m_w = (Fixed(g.ui.automap.f_w) << 16) * g.ui.automap.scale_ftom;
     g.ui.automap.m_h = (Fixed(g.ui.automap.f_h) << 16) * g.ui.automap.scale_ftom;
-    if g.g_game.playeringame[g.g_game.consoleplayer] {
+    if g.world.roster.playeringame[g.g_game.consoleplayer] {
         g.ui.automap.plr = g.g_game.consoleplayer;
     } else {
         g.ui.automap.plr = 0_usize;
         for pnum in 0..MAXPLAYERS {
-            if g.g_game.playeringame[pnum] {
+            if g.world.roster.playeringame[pnum] {
                 g.ui.automap.plr = pnum;
                 break;
             }
@@ -166,13 +166,13 @@ pub fn AM_initVariables(g: &mut GameState) {
     g.ui.automap.m_x = g
         .world
         .thinkers
-        .mobj(g.g_game.players[g.ui.automap.plr].mo)
+        .mobj(g.world.roster.players[g.ui.automap.plr].mo)
         .x
         - g.ui.automap.m_w / 2;
     g.ui.automap.m_y = g
         .world
         .thinkers
-        .mobj(g.g_game.players[g.ui.automap.plr].mo)
+        .mobj(g.world.roster.players[g.ui.automap.plr].mo)
         .y
         - g.ui.automap.m_h / 2;
     AM_changeWindowLoc(g);
@@ -312,24 +312,25 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
             g.ui.automap.followplayer = (g.ui.automap.followplayer == 0) as i32;
             g.ui.automap.f_oldloc.x = Fixed(INT_MAX);
             if g.ui.automap.followplayer != 0 {
-                g.g_game.players[g.ui.automap.plr].message = Some("Follow Mode ON");
+                g.world.roster.players[g.ui.automap.plr].message = Some("Follow Mode ON");
             } else {
-                g.g_game.players[g.ui.automap.plr].message = Some("Follow Mode OFF");
+                g.world.roster.players[g.ui.automap.plr].message = Some("Follow Mode OFF");
             }
         } else if key == crate::m_controls::KEY_MAP_GRID {
             g.ui.automap.grid = (g.ui.automap.grid == 0) as i32;
             if g.ui.automap.grid != 0 {
-                g.g_game.players[g.ui.automap.plr].message = Some("Grid ON");
+                g.world.roster.players[g.ui.automap.plr].message = Some("Grid ON");
             } else {
-                g.g_game.players[g.ui.automap.plr].message = Some("Grid OFF");
+                g.world.roster.players[g.ui.automap.plr].message = Some("Grid OFF");
             }
         } else if key == crate::m_controls::KEY_MAP_MARK {
             let buffer = ::alloc::format!("{} {}", "Marked Spot", g.ui.automap.markpointnum);
-            g.g_game.players[g.ui.automap.plr].message = Some(crate::cstr::intern(g, &buffer));
+            g.world.roster.players[g.ui.automap.plr].message =
+                Some(crate::cstr::intern(g, &buffer));
             AM_addMark(g);
         } else if key == crate::m_controls::KEY_MAP_CLEARMARK {
             AM_clearMarks(g);
-            g.g_game.players[g.ui.automap.plr].message = Some("All Marks Cleared");
+            g.world.roster.players[g.ui.automap.plr].message = Some("All Marks Cleared");
         } else {
             rc = false;
         }
@@ -374,18 +375,18 @@ pub fn AM_doFollowPlayer(g: &mut GameState) {
     if g.ui.automap.f_oldloc.x
         != g.world
             .thinkers
-            .mobj(g.g_game.players[g.ui.automap.plr].mo)
+            .mobj(g.world.roster.players[g.ui.automap.plr].mo)
             .x
         || g.ui.automap.f_oldloc.y
             != g.world
                 .thinkers
-                .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                 .y
     {
         g.ui.automap.m_x = ((Fixed(
             ((g.world
                 .thinkers
-                .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                 .x
                 * g.ui.automap.scale_mtof)
                 >> 16)
@@ -395,7 +396,7 @@ pub fn AM_doFollowPlayer(g: &mut GameState) {
         g.ui.automap.m_y = ((Fixed(
             ((g.world
                 .thinkers
-                .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                 .y
                 * g.ui.automap.scale_mtof)
                 >> 16)
@@ -407,12 +408,12 @@ pub fn AM_doFollowPlayer(g: &mut GameState) {
         g.ui.automap.f_oldloc.x = g
             .world
             .thinkers
-            .mobj(g.g_game.players[g.ui.automap.plr].mo)
+            .mobj(g.world.roster.players[g.ui.automap.plr].mo)
             .x;
         g.ui.automap.f_oldloc.y = g
             .world
             .thinkers
-            .mobj(g.g_game.players[g.ui.automap.plr].mo)
+            .mobj(g.world.roster.players[g.ui.automap.plr].mo)
             .y;
     }
 }
@@ -779,7 +780,7 @@ pub fn AM_drawWalls(g: &mut GameState) {
                     };
                 }
             }
-        } else if g.g_game.players[g.ui.automap.plr].powers[pw_allmap] != 0
+        } else if g.world.roster.players[g.ui.automap.plr].powers[pw_allmap] != 0
             && g.world.level.lines[(i) as usize].flags as i32 & LINE_NEVERSEE == 0
         {
             AM_drawMline(g, &l, GRAYS + 3);
@@ -851,17 +852,17 @@ pub fn AM_drawPlayers(g: &mut GameState) {
                 let __a3 = g
                     .world
                     .thinkers
-                    .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                    .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .angle;
                 let __a5 = g
                     .world
                     .thinkers
-                    .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                    .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .x;
                 let __a6 = g
                     .world
                     .thinkers
-                    .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                    .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .y;
                 AM_drawLineCharacter(g, &__a0, Fixed(0), __a3, WHITE, __a5, __a6);
             };
@@ -871,17 +872,17 @@ pub fn AM_drawPlayers(g: &mut GameState) {
                 let __a3 = g
                     .world
                     .thinkers
-                    .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                    .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .angle;
                 let __a5 = g
                     .world
                     .thinkers
-                    .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                    .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .x;
                 let __a6 = g
                     .world
                     .thinkers
-                    .mobj(g.g_game.players[g.ui.automap.plr].mo)
+                    .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .y;
                 AM_drawLineCharacter(g, &__a0, Fixed(0), __a3, WHITE, __a5, __a6);
             };
@@ -892,18 +893,18 @@ pub fn AM_drawPlayers(g: &mut GameState) {
         their_color += 1;
         p = i;
         if !(g.g_game.deathmatch != 0 && !g.demo.singledemo && p != g.ui.automap.plr)
-            && !(!g.g_game.playeringame[i])
+            && !(!g.world.roster.playeringame[i])
         {
-            if g.g_game.players[p].powers[pw_invisibility] != 0 {
+            if g.world.roster.players[p].powers[pw_invisibility] != 0 {
                 color = 246;
             } else {
                 color = their_colors[their_color as usize];
             }
             {
                 let __a0 = PLAYER_ARROW;
-                let __a3 = g.world.thinkers.mobj(g.g_game.players[p].mo).angle;
-                let __a5 = g.world.thinkers.mobj(g.g_game.players[p].mo).x;
-                let __a6 = g.world.thinkers.mobj(g.g_game.players[p].mo).y;
+                let __a3 = g.world.thinkers.mobj(g.world.roster.players[p].mo).angle;
+                let __a5 = g.world.thinkers.mobj(g.world.roster.players[p].mo).x;
+                let __a6 = g.world.thinkers.mobj(g.world.roster.players[p].mo).y;
                 AM_drawLineCharacter(g, &__a0, Fixed(0), __a3, color, __a5, __a6);
             };
         }

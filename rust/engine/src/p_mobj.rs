@@ -133,7 +133,7 @@ pub fn P_XYMovement(g: &mut Sim, mo: MobjRef) {
             break;
         }
     }
-    if !player.is_none() && player.get(&g.g_game).cheats & CF_NOMOMENTUM != 0 {
+    if !player.is_none() && player.get(&g.world.roster).cheats & CF_NOMOMENTUM != 0 {
         g.world.thinkers.mobj_mut(mo).momy = Fixed(0);
         g.world.thinkers.mobj_mut(mo).momx = g.world.thinkers.mobj(mo).momy;
         return;
@@ -163,20 +163,20 @@ pub fn P_XYMovement(g: &mut Sim, mo: MobjRef) {
         && g.world.thinkers.mobj(mo).momy > Fixed(-STOPSPEED)
         && g.world.thinkers.mobj(mo).momy < Fixed(STOPSPEED)
         && (player.is_none()
-            || player.get(&g.g_game).cmd.forwardmove as i32 == 0
-                && player.get(&g.g_game).cmd.sidemove as i32 == 0)
+            || player.get(&g.world.roster).cmd.forwardmove as i32 == 0
+                && player.get(&g.world.roster).cmd.sidemove as i32 == 0)
     {
         if !player.is_none()
             && (g
                 .world
                 .thinkers
-                .mobj(player.get(&g.g_game).mo)
+                .mobj(player.get(&g.world.roster).mo)
                 .state
                 .index()
                 .wrapping_sub(S_PLAY_RUN1))
                 < 4
         {
-            P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY);
+            P_SetMobjState(g, player.get(&g.world.roster).mo, S_PLAY);
         }
         g.world.thinkers.mobj_mut(mo).momx = Fixed(0);
         g.world.thinkers.mobj_mut(mo).momy = Fixed(0);
@@ -192,12 +192,17 @@ pub fn P_ZMovement(g: &mut Sim, mo: MobjRef) {
         && g.world.thinkers.mobj(mo).z < g.world.thinkers.mobj(mo).floorz
     {
         (g.world.thinkers.mobj(mo).player)
-            .get_mut(&mut g.g_game)
+            .get_mut(&mut g.world.roster)
             .viewheight -= g.world.thinkers.mobj(mo).floorz - g.world.thinkers.mobj(mo).z;
         (g.world.thinkers.mobj(mo).player)
-            .get_mut(&mut g.g_game)
-            .deltaviewheight =
-            Fixed((VIEWHEIGHT - (g.world.thinkers.mobj(mo).player).get(&g.g_game).viewheight) >> 3);
+            .get_mut(&mut g.world.roster)
+            .deltaviewheight = Fixed(
+            (VIEWHEIGHT
+                - (g.world.thinkers.mobj(mo).player)
+                    .get(&g.world.roster)
+                    .viewheight)
+                >> 3,
+        );
     }
     let momz = g.world.thinkers.mobj(mo).momz;
     g.world.thinkers.mobj_mut(mo).z += momz;
@@ -229,7 +234,7 @@ pub fn P_ZMovement(g: &mut Sim, mo: MobjRef) {
                 && g.world.thinkers.mobj(mo).momz < Fixed(-GRAVITY * 8)
             {
                 (g.world.thinkers.mobj(mo).player)
-                    .get_mut(&mut g.g_game)
+                    .get_mut(&mut g.world.roster)
                     .deltaviewheight = Fixed(g.world.thinkers.mobj(mo).momz >> 3);
                 S_StartSound(g, SoundOrigin::Mobj(mo), sfx_oof);
             }
@@ -476,11 +481,11 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
         return;
     }
     let n = mthing.type_0 as usize - 1;
-    if !g.g_game.playeringame[n] {
+    if !g.world.roster.playeringame[n] {
         return;
     }
     let p: PlayerRef = PlayerRef::from_index(n as i64);
-    if p.get(&g.g_game).playerstate == PST_REBORN {
+    if p.get(&g.world.roster).playerstate == PST_REBORN {
         G_PlayerReborn(g, n);
     }
     let x: Fixed = Fixed((mthing.x as i32) << FRACBITS);
@@ -492,20 +497,20 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
     }
     g.world.thinkers.mobj_mut(mobj).angle = ANG45 * ((mthing.angle as i32 / 45) as u32);
     g.world.thinkers.mobj_mut(mobj).player = p;
-    g.world.thinkers.mobj_mut(mobj).health = p.get(&g.g_game).health;
-    p.get_mut(&mut g.g_game).mo = mobj;
-    p.get_mut(&mut g.g_game).playerstate = PST_LIVE;
-    p.get_mut(&mut g.g_game).refire = 0;
-    p.get_mut(&mut g.g_game).message = None;
-    p.get_mut(&mut g.g_game).damagecount = 0;
-    p.get_mut(&mut g.g_game).bonuscount = 0;
-    p.get_mut(&mut g.g_game).extralight = 0;
-    p.get_mut(&mut g.g_game).fixedcolormap = 0;
-    p.get_mut(&mut g.g_game).viewheight = VIEWHEIGHT;
+    g.world.thinkers.mobj_mut(mobj).health = p.get(&g.world.roster).health;
+    p.get_mut(&mut g.world.roster).mo = mobj;
+    p.get_mut(&mut g.world.roster).playerstate = PST_LIVE;
+    p.get_mut(&mut g.world.roster).refire = 0;
+    p.get_mut(&mut g.world.roster).message = None;
+    p.get_mut(&mut g.world.roster).damagecount = 0;
+    p.get_mut(&mut g.world.roster).bonuscount = 0;
+    p.get_mut(&mut g.world.roster).extralight = 0;
+    p.get_mut(&mut g.world.roster).fixedcolormap = 0;
+    p.get_mut(&mut g.world.roster).viewheight = VIEWHEIGHT;
     P_SetupPsprites(&mut g.sim(), p);
     if g.g_game.deathmatch != 0 {
         for i in 0..CARD_COUNT {
-            p.get_mut(&mut g.g_game).cards[i] = true;
+            p.get_mut(&mut g.world.roster).cards[i] = true;
         }
     }
     if mthing.type_0 as usize == g.g_game.consoleplayer + 1 {
@@ -586,10 +591,10 @@ pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
             1 + P_Random(&mut g.sim()) % g.world.thinkers.mobj(mobj).tics;
     }
     if g.world.thinkers.mobj(mobj).flags & MF_COUNTKILL != 0 {
-        g.g_game.totalkills += 1;
+        g.world.roster.totalkills += 1;
     }
     if g.world.thinkers.mobj(mobj).flags & MF_COUNTITEM != 0 {
-        g.g_game.totalitems += 1;
+        g.world.roster.totalitems += 1;
     }
     g.world.thinkers.mobj_mut(mobj).angle = ANG45 * ((mthing.angle as i32 / 45) as u32);
     if mthing.options as i32 & MTF_AMBUSH != 0 {

@@ -14,7 +14,7 @@ pub fn P_GiveAmmo(g: &mut Sim, player: PlayerRef, ammo: ammotype_t, mut num: i32
     if ammo > NUMAMMO {
         panic!("P_GiveAmmo: bad type {}", { ammo as i32 });
     }
-    if player.get(&g.g_game).ammo[ammo] == player.get(&g.g_game).maxammo[ammo] {
+    if player.get(&g.world.roster).ammo[ammo] == player.get(&g.world.roster).maxammo[ammo] {
         return false;
     }
     if num != 0 {
@@ -25,45 +25,45 @@ pub fn P_GiveAmmo(g: &mut Sim, player: PlayerRef, ammo: ammotype_t, mut num: i32
     if g.g_game.gameskill == sk_baby || g.g_game.gameskill == sk_nightmare {
         num <<= 1;
     }
-    let oldammo: i32 = player.get(&g.g_game).ammo[ammo];
-    player.get_mut(&mut g.g_game).ammo[ammo] += num;
-    if player.get(&g.g_game).ammo[ammo] > player.get(&g.g_game).maxammo[ammo] {
-        player.get_mut(&mut g.g_game).ammo[ammo] = player.get(&g.g_game).maxammo[ammo];
+    let oldammo: i32 = player.get(&g.world.roster).ammo[ammo];
+    player.get_mut(&mut g.world.roster).ammo[ammo] += num;
+    if player.get(&g.world.roster).ammo[ammo] > player.get(&g.world.roster).maxammo[ammo] {
+        player.get_mut(&mut g.world.roster).ammo[ammo] = player.get(&g.world.roster).maxammo[ammo];
     }
     if oldammo != 0 {
         return true;
     }
     match ammo {
         am_clip => {
-            if player.get(&g.g_game).readyweapon == wp_fist {
-                if player.get(&g.g_game).weaponowned[wp_chaingun] {
-                    player.get_mut(&mut g.g_game).pendingweapon = wp_chaingun;
+            if player.get(&g.world.roster).readyweapon == wp_fist {
+                if player.get(&g.world.roster).weaponowned[wp_chaingun] {
+                    player.get_mut(&mut g.world.roster).pendingweapon = wp_chaingun;
                 } else {
-                    player.get_mut(&mut g.g_game).pendingweapon = wp_pistol;
+                    player.get_mut(&mut g.world.roster).pendingweapon = wp_pistol;
                 }
             }
         }
         am_shell => {
-            if (player.get(&g.g_game).readyweapon == wp_fist
-                || player.get(&g.g_game).readyweapon == wp_pistol)
-                && player.get(&g.g_game).weaponowned[wp_shotgun]
+            if (player.get(&g.world.roster).readyweapon == wp_fist
+                || player.get(&g.world.roster).readyweapon == wp_pistol)
+                && player.get(&g.world.roster).weaponowned[wp_shotgun]
             {
-                player.get_mut(&mut g.g_game).pendingweapon = wp_shotgun;
+                player.get_mut(&mut g.world.roster).pendingweapon = wp_shotgun;
             }
         }
         am_cell => {
-            if (player.get(&g.g_game).readyweapon == wp_fist
-                || player.get(&g.g_game).readyweapon == wp_pistol)
-                && player.get(&g.g_game).weaponowned[wp_plasma]
+            if (player.get(&g.world.roster).readyweapon == wp_fist
+                || player.get(&g.world.roster).readyweapon == wp_pistol)
+                && player.get(&g.world.roster).weaponowned[wp_plasma]
             {
-                player.get_mut(&mut g.g_game).pendingweapon = wp_plasma;
+                player.get_mut(&mut g.world.roster).pendingweapon = wp_plasma;
             }
         }
         am_misl
-            if player.get(&g.g_game).readyweapon == wp_fist
-                && player.get(&g.g_game).weaponowned[wp_missile] =>
+            if player.get(&g.world.roster).readyweapon == wp_fist
+                && player.get(&g.world.roster).weaponowned[wp_missile] =>
         {
-            player.get_mut(&mut g.g_game).pendingweapon = wp_missile;
+            player.get_mut(&mut g.world.roster).pendingweapon = wp_missile;
         }
         _ => {}
     }
@@ -73,11 +73,11 @@ pub fn P_GiveWeapon(g: &mut Sim, player: PlayerRef, weapon: weapontype_t, droppe
     let gaveammo: bool;
     let gaveweapon: bool;
     if g.g_game.netgame && g.g_game.deathmatch != 2 && !dropped {
-        if player.get(&g.g_game).weaponowned[weapon] {
+        if player.get(&g.world.roster).weaponowned[weapon] {
             return false;
         }
-        player.get_mut(&mut g.g_game).bonuscount += BONUSADD;
-        player.get_mut(&mut g.g_game).weaponowned[weapon] = true;
+        player.get_mut(&mut g.world.roster).bonuscount += BONUSADD;
+        player.get_mut(&mut g.world.roster).weaponowned[weapon] = true;
         if g.g_game.deathmatch != 0 {
             {
                 let __a1 = crate::d_items::WEAPONINFO[weapon].ammo;
@@ -89,7 +89,7 @@ pub fn P_GiveWeapon(g: &mut Sim, player: PlayerRef, weapon: weapontype_t, droppe
                 P_GiveAmmo(g, player, __a1, 2);
             };
         }
-        player.get_mut(&mut g.g_game).pendingweapon = weapon;
+        player.get_mut(&mut g.world.roster).pendingweapon = weapon;
         if player == PlayerRef::from_index(g.g_game.consoleplayer as i64) {
             S_StartSound(g, SoundOrigin::None, sfx_wpnup);
         }
@@ -110,69 +110,75 @@ pub fn P_GiveWeapon(g: &mut Sim, player: PlayerRef, weapon: weapontype_t, droppe
     } else {
         gaveammo = false;
     }
-    if player.get(&g.g_game).weaponowned[weapon] {
+    if player.get(&g.world.roster).weaponowned[weapon] {
         gaveweapon = false;
     } else {
         gaveweapon = true;
-        player.get_mut(&mut g.g_game).weaponowned[weapon] = true;
-        player.get_mut(&mut g.g_game).pendingweapon = weapon;
+        player.get_mut(&mut g.world.roster).weaponowned[weapon] = true;
+        player.get_mut(&mut g.world.roster).pendingweapon = weapon;
     }
     gaveweapon || gaveammo
 }
 pub fn P_GiveBody(g: &mut Sim, player: PlayerRef, num: i32) -> bool {
-    if player.get(&g.g_game).health >= MAXHEALTH {
+    if player.get(&g.world.roster).health >= MAXHEALTH {
         return false;
     }
-    player.get_mut(&mut g.g_game).health += num;
-    if player.get(&g.g_game).health > MAXHEALTH {
-        player.get_mut(&mut g.g_game).health = MAXHEALTH;
+    player.get_mut(&mut g.world.roster).health += num;
+    if player.get(&g.world.roster).health > MAXHEALTH {
+        player.get_mut(&mut g.world.roster).health = MAXHEALTH;
     }
-    g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).health = player.get(&g.g_game).health;
+    g.world
+        .thinkers
+        .mobj_mut(player.get(&g.world.roster).mo)
+        .health = player.get(&g.world.roster).health;
     true
 }
 pub fn P_GiveArmor(g: &mut Sim, player: PlayerRef, armortype: i32) -> bool {
     let hits: i32 = armortype * 100;
-    if player.get(&g.g_game).armorpoints >= hits {
+    if player.get(&g.world.roster).armorpoints >= hits {
         return false;
     }
-    player.get_mut(&mut g.g_game).armortype = armortype;
-    player.get_mut(&mut g.g_game).armorpoints = hits;
+    player.get_mut(&mut g.world.roster).armortype = armortype;
+    player.get_mut(&mut g.world.roster).armorpoints = hits;
     true
 }
 pub fn P_GiveCard(g: &mut Sim, player: PlayerRef, card: card_t) {
-    if player.get(&g.g_game).cards[card] {
+    if player.get(&g.world.roster).cards[card] {
         return;
     }
-    player.get_mut(&mut g.g_game).bonuscount = BONUSADD;
-    player.get_mut(&mut g.g_game).cards[card] = true;
+    player.get_mut(&mut g.world.roster).bonuscount = BONUSADD;
+    player.get_mut(&mut g.world.roster).cards[card] = true;
 }
 pub fn P_GivePower(g: &mut Sim, player: PlayerRef, power: powertype_t) -> bool {
     if power == pw_invulnerability {
-        player.get_mut(&mut g.g_game).powers[power] = INVULNTICS;
+        player.get_mut(&mut g.world.roster).powers[power] = INVULNTICS;
         return true;
     }
     if power == pw_invisibility {
-        player.get_mut(&mut g.g_game).powers[power] = INVISTICS;
-        g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).flags |= MF_SHADOW;
+        player.get_mut(&mut g.world.roster).powers[power] = INVISTICS;
+        g.world
+            .thinkers
+            .mobj_mut(player.get(&g.world.roster).mo)
+            .flags |= MF_SHADOW;
         return true;
     }
     if power == pw_infrared {
-        player.get_mut(&mut g.g_game).powers[power] = INFRATICS;
+        player.get_mut(&mut g.world.roster).powers[power] = INFRATICS;
         return true;
     }
     if power == pw_ironfeet {
-        player.get_mut(&mut g.g_game).powers[power] = IRONTICS;
+        player.get_mut(&mut g.world.roster).powers[power] = IRONTICS;
         return true;
     }
     if power == pw_strength {
         P_GiveBody(g, player, 100);
-        player.get_mut(&mut g.g_game).powers[power] = 1;
+        player.get_mut(&mut g.world.roster).powers[power] = 1;
         return true;
     }
-    if player.get(&g.g_game).powers[power] != 0 {
+    if player.get(&g.world.roster).powers[power] != 0 {
         return false;
     }
-    player.get_mut(&mut g.g_game).powers[power] = 1;
+    player.get_mut(&mut g.world.roster).powers[power] = 1;
     true
 }
 pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
@@ -191,57 +197,63 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             if !P_GiveArmor(g, player, deh_green_armor_class) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Picked up the armor.");
+            player.get_mut(&mut g.world.roster).message = Some("Picked up the armor.");
         }
         56 => {
             if !P_GiveArmor(g, player, deh_blue_armor_class) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Picked up the MegaArmor!");
+            player.get_mut(&mut g.world.roster).message = Some("Picked up the MegaArmor!");
         }
         60 => {
-            player.get_mut(&mut g.g_game).health += 1;
-            if player.get(&g.g_game).health > deh_max_health {
-                player.get_mut(&mut g.g_game).health = deh_max_health;
+            player.get_mut(&mut g.world.roster).health += 1;
+            if player.get(&g.world.roster).health > deh_max_health {
+                player.get_mut(&mut g.world.roster).health = deh_max_health;
             }
-            g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).health =
-                player.get(&g.g_game).health;
-            player.get_mut(&mut g.g_game).message = Some("Picked up a health bonus.");
+            g.world
+                .thinkers
+                .mobj_mut(player.get(&g.world.roster).mo)
+                .health = player.get(&g.world.roster).health;
+            player.get_mut(&mut g.world.roster).message = Some("Picked up a health bonus.");
         }
         61 => {
-            player.get_mut(&mut g.g_game).armorpoints += 1;
-            if player.get(&g.g_game).armorpoints > deh_max_armor {
-                player.get_mut(&mut g.g_game).armorpoints = deh_max_armor;
+            player.get_mut(&mut g.world.roster).armorpoints += 1;
+            if player.get(&g.world.roster).armorpoints > deh_max_armor {
+                player.get_mut(&mut g.world.roster).armorpoints = deh_max_armor;
             }
-            if player.get(&g.g_game).armortype == 0 {
-                player.get_mut(&mut g.g_game).armortype = 1;
+            if player.get(&g.world.roster).armortype == 0 {
+                player.get_mut(&mut g.world.roster).armortype = 1;
             }
-            player.get_mut(&mut g.g_game).message = Some("Picked up an armor bonus.");
+            player.get_mut(&mut g.world.roster).message = Some("Picked up an armor bonus.");
         }
         70 => {
-            player.get_mut(&mut g.g_game).health += deh_soulsphere_health;
-            if player.get(&g.g_game).health > deh_max_soulsphere {
-                player.get_mut(&mut g.g_game).health = deh_max_soulsphere;
+            player.get_mut(&mut g.world.roster).health += deh_soulsphere_health;
+            if player.get(&g.world.roster).health > deh_max_soulsphere {
+                player.get_mut(&mut g.world.roster).health = deh_max_soulsphere;
             }
-            g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).health =
-                player.get(&g.g_game).health;
-            player.get_mut(&mut g.g_game).message = Some("Supercharge!");
+            g.world
+                .thinkers
+                .mobj_mut(player.get(&g.world.roster).mo)
+                .health = player.get(&g.world.roster).health;
+            player.get_mut(&mut g.world.roster).message = Some("Supercharge!");
             sound = sfx_getpow;
         }
         74 => {
             if g.doomstat.gamemode != commercial {
                 return;
             }
-            player.get_mut(&mut g.g_game).health = deh_megasphere_health;
-            g.world.thinkers.mobj_mut(player.get(&g.g_game).mo).health =
-                player.get(&g.g_game).health;
+            player.get_mut(&mut g.world.roster).health = deh_megasphere_health;
+            g.world
+                .thinkers
+                .mobj_mut(player.get(&g.world.roster).mo)
+                .health = player.get(&g.world.roster).health;
             P_GiveArmor(g, player, 2);
-            player.get_mut(&mut g.g_game).message = Some("MegaSphere!");
+            player.get_mut(&mut g.world.roster).message = Some("MegaSphere!");
             sound = sfx_getpow;
         }
         62 => {
-            if !player.get(&g.g_game).cards[it_bluecard] {
-                player.get_mut(&mut g.g_game).message = Some("Picked up a blue keycard.");
+            if !player.get(&g.world.roster).cards[it_bluecard] {
+                player.get_mut(&mut g.world.roster).message = Some("Picked up a blue keycard.");
             }
             P_GiveCard(g, player, it_bluecard);
             if !(!g.g_game.netgame) {
@@ -249,8 +261,8 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             }
         }
         64 => {
-            if !player.get(&g.g_game).cards[it_yellowcard] {
-                player.get_mut(&mut g.g_game).message = Some("Picked up a yellow keycard.");
+            if !player.get(&g.world.roster).cards[it_yellowcard] {
+                player.get_mut(&mut g.world.roster).message = Some("Picked up a yellow keycard.");
             }
             P_GiveCard(g, player, it_yellowcard);
             if !(!g.g_game.netgame) {
@@ -258,8 +270,8 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             }
         }
         63 => {
-            if !player.get(&g.g_game).cards[it_redcard] {
-                player.get_mut(&mut g.g_game).message = Some("Picked up a red keycard.");
+            if !player.get(&g.world.roster).cards[it_redcard] {
+                player.get_mut(&mut g.world.roster).message = Some("Picked up a red keycard.");
             }
             P_GiveCard(g, player, it_redcard);
             if !(!g.g_game.netgame) {
@@ -267,8 +279,8 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             }
         }
         65 => {
-            if !player.get(&g.g_game).cards[it_blueskull] {
-                player.get_mut(&mut g.g_game).message = Some("Picked up a blue skull key.");
+            if !player.get(&g.world.roster).cards[it_blueskull] {
+                player.get_mut(&mut g.world.roster).message = Some("Picked up a blue skull key.");
             }
             P_GiveCard(g, player, it_blueskull);
             if !(!g.g_game.netgame) {
@@ -276,8 +288,8 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             }
         }
         67 => {
-            if !player.get(&g.g_game).cards[it_yellowskull] {
-                player.get_mut(&mut g.g_game).message = Some("Picked up a yellow skull key.");
+            if !player.get(&g.world.roster).cards[it_yellowskull] {
+                player.get_mut(&mut g.world.roster).message = Some("Picked up a yellow skull key.");
             }
             P_GiveCard(g, player, it_yellowskull);
             if !(!g.g_game.netgame) {
@@ -285,8 +297,8 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             }
         }
         66 => {
-            if !player.get(&g.g_game).cards[it_redskull] {
-                player.get_mut(&mut g.g_game).message = Some("Picked up a red skull key.");
+            if !player.get(&g.world.roster).cards[it_redskull] {
+                player.get_mut(&mut g.world.roster).message = Some("Picked up a red skull key.");
             }
             P_GiveCard(g, player, it_redskull);
             if !(!g.g_game.netgame) {
@@ -297,33 +309,33 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             if !P_GiveBody(g, player, 10) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Picked up a stimpack.");
+            player.get_mut(&mut g.world.roster).message = Some("Picked up a stimpack.");
         }
         69 => {
             if !P_GiveBody(g, player, 25) {
                 return;
             }
-            if player.get(&g.g_game).health < 25 {
-                player.get_mut(&mut g.g_game).message =
+            if player.get(&g.world.roster).health < 25 {
+                player.get_mut(&mut g.world.roster).message =
                     Some("Picked up a medikit that you REALLY need!");
             } else {
-                player.get_mut(&mut g.g_game).message = Some("Picked up a medikit.");
+                player.get_mut(&mut g.world.roster).message = Some("Picked up a medikit.");
             }
         }
         71 => {
             if !P_GivePower(g, player, pw_invulnerability) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Invulnerability!");
+            player.get_mut(&mut g.world.roster).message = Some("Invulnerability!");
             sound = sfx_getpow;
         }
         72 => {
             if !P_GivePower(g, player, pw_strength) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Berserk!");
-            if player.get(&g.g_game).readyweapon != wp_fist {
-                player.get_mut(&mut g.g_game).pendingweapon = wp_fist;
+            player.get_mut(&mut g.world.roster).message = Some("Berserk!");
+            if player.get(&g.world.roster).readyweapon != wp_fist {
+                player.get_mut(&mut g.world.roster).pendingweapon = wp_fist;
             }
             sound = sfx_getpow;
         }
@@ -331,28 +343,28 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             if !P_GivePower(g, player, pw_invisibility) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Partial Invisibility");
+            player.get_mut(&mut g.world.roster).message = Some("Partial Invisibility");
             sound = sfx_getpow;
         }
         75 => {
             if !P_GivePower(g, player, pw_ironfeet) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Radiation Shielding Suit");
+            player.get_mut(&mut g.world.roster).message = Some("Radiation Shielding Suit");
             sound = sfx_getpow;
         }
         76 => {
             if !P_GivePower(g, player, pw_allmap) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Computer Area Map");
+            player.get_mut(&mut g.world.roster).message = Some("Computer Area Map");
             sound = sfx_getpow;
         }
         77 => {
             if !P_GivePower(g, player, pw_infrared) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Light Amplification Visor");
+            player.get_mut(&mut g.world.roster).message = Some("Light Amplification Visor");
             sound = sfx_getpow;
         }
         78 => {
@@ -363,67 +375,69 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             } else if !P_GiveAmmo(g, player, am_clip, 1) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Picked up a clip.");
+            player.get_mut(&mut g.world.roster).message = Some("Picked up a clip.");
         }
         79 => {
             if !P_GiveAmmo(g, player, am_clip, 5) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Picked up a box of bullets.");
+            player.get_mut(&mut g.world.roster).message = Some("Picked up a box of bullets.");
         }
         80 => {
             if !P_GiveAmmo(g, player, am_misl, 1) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Picked up a rocket.");
+            player.get_mut(&mut g.world.roster).message = Some("Picked up a rocket.");
         }
         81 => {
             if !P_GiveAmmo(g, player, am_misl, 5) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Picked up a box of rockets.");
+            player.get_mut(&mut g.world.roster).message = Some("Picked up a box of rockets.");
         }
         82 => {
             if !P_GiveAmmo(g, player, am_cell, 1) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Picked up an energy cell.");
+            player.get_mut(&mut g.world.roster).message = Some("Picked up an energy cell.");
         }
         83 => {
             if !P_GiveAmmo(g, player, am_cell, 5) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Picked up an energy cell pack.");
+            player.get_mut(&mut g.world.roster).message = Some("Picked up an energy cell pack.");
         }
         84 => {
             if !P_GiveAmmo(g, player, am_shell, 1) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Picked up 4 shotgun shells.");
+            player.get_mut(&mut g.world.roster).message = Some("Picked up 4 shotgun shells.");
         }
         85 => {
             if !P_GiveAmmo(g, player, am_shell, 5) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("Picked up a box of shotgun shells.");
+            player.get_mut(&mut g.world.roster).message =
+                Some("Picked up a box of shotgun shells.");
         }
         86 => {
-            if !player.get(&g.g_game).backpack {
+            if !player.get(&g.world.roster).backpack {
                 for i in 0..AMMO_COUNT {
-                    player.get_mut(&mut g.g_game).maxammo[i] *= 2;
+                    player.get_mut(&mut g.world.roster).maxammo[i] *= 2;
                 }
-                player.get_mut(&mut g.g_game).backpack = true;
+                player.get_mut(&mut g.world.roster).backpack = true;
             }
             for ammo in [am_clip, am_shell, am_cell, am_misl] {
                 P_GiveAmmo(g, player, ammo, 1);
             }
-            player.get_mut(&mut g.g_game).message = Some("Picked up a backpack full of ammo!");
+            player.get_mut(&mut g.world.roster).message =
+                Some("Picked up a backpack full of ammo!");
         }
         87 => {
             if !P_GiveWeapon(g, player, wp_bfg, false) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("You got the BFG9000!  Oh, yes.");
+            player.get_mut(&mut g.world.roster).message = Some("You got the BFG9000!  Oh, yes.");
             sound = sfx_wpnup;
         }
         88 => {
@@ -435,28 +449,28 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             ) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("You got the chaingun!");
+            player.get_mut(&mut g.world.roster).message = Some("You got the chaingun!");
             sound = sfx_wpnup;
         }
         89 => {
             if !P_GiveWeapon(g, player, wp_chainsaw, false) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("A chainsaw!  Find some meat!");
+            player.get_mut(&mut g.world.roster).message = Some("A chainsaw!  Find some meat!");
             sound = sfx_wpnup;
         }
         90 => {
             if !P_GiveWeapon(g, player, wp_missile, false) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("You got the rocket launcher!");
+            player.get_mut(&mut g.world.roster).message = Some("You got the rocket launcher!");
             sound = sfx_wpnup;
         }
         91 => {
             if !P_GiveWeapon(g, player, wp_plasma, false) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("You got the plasma gun!");
+            player.get_mut(&mut g.world.roster).message = Some("You got the plasma gun!");
             sound = sfx_wpnup;
         }
         92 => {
@@ -468,7 +482,7 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             ) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("You got the shotgun!");
+            player.get_mut(&mut g.world.roster).message = Some("You got the shotgun!");
             sound = sfx_wpnup;
         }
         93 => {
@@ -480,7 +494,7 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             ) {
                 return;
             }
-            player.get_mut(&mut g.g_game).message = Some("You got the super shotgun!");
+            player.get_mut(&mut g.world.roster).message = Some("You got the super shotgun!");
             sound = sfx_wpnup;
         }
         _ => {
@@ -488,10 +502,10 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
         }
     }
     if g.world.thinkers.mobj(special).flags & MF_COUNTITEM != 0 {
-        player.get_mut(&mut g.g_game).itemcount += 1;
+        player.get_mut(&mut g.world.roster).itemcount += 1;
     }
     P_RemoveMobj(g, special);
-    player.get_mut(&mut g.g_game).bonuscount += BONUSADD;
+    player.get_mut(&mut g.world.roster).bonuscount += BONUSADD;
     if player == PlayerRef::from_index(g.g_game.consoleplayer as i64) {
         S_StartSound(g, SoundOrigin::None, sound);
     }
@@ -506,26 +520,26 @@ pub fn P_KillMobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
     if !source.is_none() && !g.world.thinkers.mobj(source).player.is_none() {
         if g.world.thinkers.mobj(target).flags & MF_COUNTKILL != 0 {
             (g.world.thinkers.mobj(source).player)
-                .get_mut(&mut g.g_game)
+                .get_mut(&mut g.world.roster)
                 .killcount += 1;
         }
         if !g.world.thinkers.mobj(target).player.is_none() {
             (g.world.thinkers.mobj(source).player)
-                .get_mut(&mut g.g_game)
+                .get_mut(&mut g.world.roster)
                 .frags[g.world.thinkers.mobj(target).player.index() as usize] += 1;
         }
     } else if !g.g_game.netgame && g.world.thinkers.mobj(target).flags & MF_COUNTKILL != 0 {
-        g.g_game.players[0_usize].killcount += 1;
+        g.world.roster.players[0_usize].killcount += 1;
     }
     if !g.world.thinkers.mobj(target).player.is_none() {
         if source.is_none() {
             (g.world.thinkers.mobj(target).player)
-                .get_mut(&mut g.g_game)
+                .get_mut(&mut g.world.roster)
                 .frags[g.world.thinkers.mobj(target).player.index() as usize] += 1;
         }
         g.world.thinkers.mobj_mut(target).flags &= !(MF_SOLID);
         (g.world.thinkers.mobj(target).player)
-            .get_mut(&mut g.g_game)
+            .get_mut(&mut g.world.roster)
             .playerstate = PST_DEAD;
         P_DropWeapon(g, g.world.thinkers.mobj(target).player);
         if g.world.thinkers.mobj(target).player
@@ -604,7 +618,7 @@ pub fn P_DamageMobj(
         && (source.is_none()
             || g.world.thinkers.mobj(source).player.is_none()
             || (g.world.thinkers.mobj(source).player)
-                .get(&g.g_game)
+                .get(&g.world.roster)
                 .readyweapon
                 != wp_chainsaw)
     {
@@ -643,32 +657,32 @@ pub fn P_DamageMobj(
             damage = g.world.thinkers.mobj(target).health - 1;
         }
         if damage < 1000
-            && (player.get(&g.g_game).cheats & CF_GODMODE != 0
-                || player.get(&g.g_game).powers[pw_invulnerability] != 0)
+            && (player.get(&g.world.roster).cheats & CF_GODMODE != 0
+                || player.get(&g.world.roster).powers[pw_invulnerability] != 0)
         {
             return;
         }
-        if player.get(&g.g_game).armortype != 0 {
-            if player.get(&g.g_game).armortype == 1 {
+        if player.get(&g.world.roster).armortype != 0 {
+            if player.get(&g.world.roster).armortype == 1 {
                 saved = damage / 3;
             } else {
                 saved = damage / 2;
             }
-            if player.get(&g.g_game).armorpoints <= saved {
-                saved = player.get(&g.g_game).armorpoints;
-                player.get_mut(&mut g.g_game).armortype = 0;
+            if player.get(&g.world.roster).armorpoints <= saved {
+                saved = player.get(&g.world.roster).armorpoints;
+                player.get_mut(&mut g.world.roster).armortype = 0;
             }
-            player.get_mut(&mut g.g_game).armorpoints -= saved;
+            player.get_mut(&mut g.world.roster).armorpoints -= saved;
             damage -= saved;
         }
-        player.get_mut(&mut g.g_game).health -= damage;
-        if player.get(&g.g_game).health < 0 {
-            player.get_mut(&mut g.g_game).health = 0;
+        player.get_mut(&mut g.world.roster).health -= damage;
+        if player.get(&g.world.roster).health < 0 {
+            player.get_mut(&mut g.world.roster).health = 0;
         }
-        player.get_mut(&mut g.g_game).attacker = source;
-        player.get_mut(&mut g.g_game).damagecount += damage;
-        if player.get(&g.g_game).damagecount > 100 {
-            player.get_mut(&mut g.g_game).damagecount = 100;
+        player.get_mut(&mut g.world.roster).attacker = source;
+        player.get_mut(&mut g.world.roster).damagecount += damage;
+        if player.get(&g.world.roster).damagecount > 100 {
+            player.get_mut(&mut g.world.roster).damagecount = 100;
         }
     }
     g.world.thinkers.mobj_mut(target).health -= damage;

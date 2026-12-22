@@ -147,8 +147,10 @@ pub fn EV_DoLockedDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e, thing: Mobj
             if p.is_none() {
                 return 0;
             }
-            if !p.get(&g.g_game).cards[it_bluecard] && !p.get(&g.g_game).cards[it_blueskull] {
-                p.get_mut(&mut g.g_game).message =
+            if !p.get(&g.world.roster).cards[it_bluecard]
+                && !p.get(&g.world.roster).cards[it_blueskull]
+            {
+                p.get_mut(&mut g.world.roster).message =
                     Some("You need a blue key to activate this object");
                 S_StartSound(g, SoundOrigin::None, sfx_oof);
                 return 0;
@@ -158,8 +160,10 @@ pub fn EV_DoLockedDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e, thing: Mobj
             if p.is_none() {
                 return 0;
             }
-            if !p.get(&g.g_game).cards[it_redcard] && !p.get(&g.g_game).cards[it_redskull] {
-                p.get_mut(&mut g.g_game).message =
+            if !p.get(&g.world.roster).cards[it_redcard]
+                && !p.get(&g.world.roster).cards[it_redskull]
+            {
+                p.get_mut(&mut g.world.roster).message =
                     Some("You need a red key to activate this object");
                 S_StartSound(g, SoundOrigin::None, sfx_oof);
                 return 0;
@@ -169,8 +173,10 @@ pub fn EV_DoLockedDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e, thing: Mobj
             if p.is_none() {
                 return 0;
             }
-            if !p.get(&g.g_game).cards[it_yellowcard] && !p.get(&g.g_game).cards[it_yellowskull] {
-                p.get_mut(&mut g.g_game).message =
+            if !p.get(&g.world.roster).cards[it_yellowcard]
+                && !p.get(&g.world.roster).cards[it_yellowskull]
+            {
+                p.get_mut(&mut g.world.roster).message =
                     Some("You need a yellow key to activate this object");
                 S_StartSound(g, SoundOrigin::None, sfx_oof);
                 return 0;
@@ -274,10 +280,10 @@ pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
             if player.is_none() {
                 return;
             }
-            if !player.get(&g.g_game).cards[it_bluecard]
-                && !player.get(&g.g_game).cards[it_blueskull]
+            if !player.get(&g.world.roster).cards[it_bluecard]
+                && !player.get(&g.world.roster).cards[it_blueskull]
             {
-                player.get_mut(&mut g.g_game).message =
+                player.get_mut(&mut g.world.roster).message =
                     Some("You need a blue key to open this door");
                 S_StartSound(g, SoundOrigin::None, sfx_oof);
                 return;
@@ -287,10 +293,10 @@ pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
             if player.is_none() {
                 return;
             }
-            if !player.get(&g.g_game).cards[it_yellowcard]
-                && !player.get(&g.g_game).cards[it_yellowskull]
+            if !player.get(&g.world.roster).cards[it_yellowcard]
+                && !player.get(&g.world.roster).cards[it_yellowskull]
             {
-                player.get_mut(&mut g.g_game).message =
+                player.get_mut(&mut g.world.roster).message =
                     Some("You need a yellow key to open this door");
                 S_StartSound(g, SoundOrigin::None, sfx_oof);
                 return;
@@ -300,9 +306,10 @@ pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
             if player.is_none() {
                 return;
             }
-            if !player.get(&g.g_game).cards[it_redcard] && !player.get(&g.g_game).cards[it_redskull]
+            if !player.get(&g.world.roster).cards[it_redcard]
+                && !player.get(&g.world.roster).cards[it_redskull]
             {
-                player.get_mut(&mut g.g_game).message =
+                player.get_mut(&mut g.world.roster).message =
                     Some("You need a red key to open this door");
                 S_StartSound(g, SoundOrigin::None, sfx_oof);
                 return;

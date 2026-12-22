@@ -193,7 +193,7 @@ pub fn D_BindVariables(g: &mut GameState) {
 pub fn doomgeneric_Tick(g: &mut GameState) {
     I_StartFrame();
     TryRunTics(g);
-    S_UpdateSounds(g, g.g_game.players[g.g_game.consoleplayer].mo);
+    S_UpdateSounds(g, g.world.roster.players[g.g_game.consoleplayer].mo);
     if g.i_video.screenvisible {
         D_Display(g);
     }
@@ -240,7 +240,7 @@ pub fn D_AdvanceDemo(g: &mut GameState) {
     g.d_main.advancedemo = true;
 }
 pub fn D_DoAdvanceDemo(g: &mut GameState) {
-    g.g_game.players[g.g_game.consoleplayer].playerstate = PST_LIVE;
+    g.world.roster.players[g.g_game.consoleplayer].playerstate = PST_LIVE;
     g.d_main.advancedemo = false;
     g.g_game.usergame = false;
     g.g_game.paused = false;

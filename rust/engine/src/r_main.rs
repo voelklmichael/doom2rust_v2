@@ -348,7 +348,7 @@ pub fn R_PointInSubsector(level: &PSetupState, x: Fixed, y: Fixed) -> SubsectorR
     SubsectorRef((nodenum & !NF_SUBSECTOR) as i64)
 }
 pub fn R_SetupFrame(s: &mut Scene, player_num: usize) {
-    let player = s.game.players[player_num];
+    let player = s.roster.players[player_num];
     s.view.main.viewplayer = player_num;
     s.view.main.viewx = s.thinkers.mobj(player.mo).x;
     s.view.main.viewy = s.thinkers.mobj(player.mo).y;

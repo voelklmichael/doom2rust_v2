@@ -13,6 +13,7 @@ use crate::p_tick::PTickState;
 use crate::p_user::PUserState;
 
 pub struct World {
+    pub roster: crate::roster::RosterState,
     pub level: PSetupState,
     pub thinkers: PTickState,
     pub movement: PMapState,
@@ -29,6 +30,7 @@ pub struct World {
 impl World {
     pub const fn new() -> Self {
         Self {
+            roster: crate::roster::RosterState::new(),
             level: PSetupState::new(),
             thinkers: PTickState::new(),
             movement: PMapState::new(),

@@ -36,7 +36,7 @@ pub enum StFont {
     Faces,
 }
 pub fn st_val(g: &GameState, v: StVal) -> i32 {
-    let plr = &g.g_game.players[g.ui.status_bar.plyr];
+    let plr = &g.world.roster.players[g.ui.status_bar.plyr];
     match v {
         StVal::Ammo(i) => {
             if i < 4 {

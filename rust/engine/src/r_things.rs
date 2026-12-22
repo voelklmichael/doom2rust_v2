@@ -413,7 +413,7 @@ pub fn R_AddSprites(s: &mut Scene, sec: SectorRef) {
     }
 }
 pub fn R_DrawPSprite(s: &mut Scene, psp_index: usize) {
-    let psp = s.game.players[s.view.main.viewplayer].psprites[psp_index];
+    let psp = s.roster.players[s.view.main.viewplayer].psprites[psp_index];
     let mut tx: Fixed;
 
     let mut vis: vissprite_t = vissprite_s {
@@ -479,8 +479,8 @@ pub fn R_DrawPSprite(s: &mut Scene, psp_index: usize) {
         vis.startfrac += vis.xiscale * (vis.x1 - x1);
     }
     vis.patch = lump;
-    if s.game.players[s.view.main.viewplayer].powers[pw_invisibility] > 4 * 32
-        || s.game.players[s.view.main.viewplayer].powers[pw_invisibility] & 8 != 0
+    if s.roster.players[s.view.main.viewplayer].powers[pw_invisibility] > 4 * 32
+        || s.roster.players[s.view.main.viewplayer].powers[pw_invisibility] & 8 != 0
     {
         vis.colormap = CM_NULL;
     } else if s.view.main.fixedcolormap != CM_NULL {
@@ -493,7 +493,7 @@ pub fn R_DrawPSprite(s: &mut Scene, psp_index: usize) {
     R_DrawVisSprite(s, vis);
 }
 pub fn R_DrawPlayerSprites(s: &mut Scene) {
-    let mo = s.game.players[s.view.main.viewplayer].mo;
+    let mo = s.roster.players[s.view.main.viewplayer].mo;
     let sub = s.thinkers.mobj(mo).subsector;
     let sector = sub.get(&s.level).sector;
     let lightnum =
@@ -508,7 +508,7 @@ pub fn R_DrawPlayerSprites(s: &mut Scene) {
     s.view.things.mfloorclip = CLIP_SCREENH;
     s.view.things.mceilingclip = CLIP_NEGONE;
     for i in 0..NUMPSPRITES {
-        if !s.game.players[s.view.main.viewplayer].psprites[i]
+        if !s.roster.players[s.view.main.viewplayer].psprites[i]
             .state
             .is_none()
         {

@@ -209,7 +209,7 @@ pub fn S_StartSound(g: &mut Sim, origin: SoundOrigin, sfx_id: sfxenum_t) {
             volume = g.s_sound.snd_SfxVolume;
         }
     }
-    let console_mo = g.g_game.players[g.g_game.consoleplayer].mo;
+    let console_mo = g.world.roster.players[g.g_game.consoleplayer].mo;
     if origin != SoundOrigin::None && origin != SoundOrigin::mobj(console_mo) {
         let rc = S_AdjustSoundParams(g, console_mo, origin, &mut volume, &mut sep);
         let (ox, oy) = origin_xy(g, origin);

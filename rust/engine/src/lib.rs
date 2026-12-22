@@ -82,6 +82,7 @@ mod r_segs;
 mod r_sky;
 mod r_things;
 mod renderer;
+mod roster;
 mod s_sound;
 mod sha1;
 mod sim;
