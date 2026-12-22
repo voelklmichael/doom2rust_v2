@@ -50,6 +50,10 @@ under 25 s of C time each.
 * **saveload2** (2748 tics): E1M4 with monsters, no god mode: F6 quicksave (slot picker + name), F6 overwrite, F9
   quickload, F9+n, F2/F3 menu save and load in slot 3, F7 end game (n and y -> title), new game on skill 2, F9.
 
+## Doom II (need DOOM2.WAD, not in the repo)
+* **doom2_demos**: the attract-mode demos of Doom II (no input).
+* **doom2_viles** (`gen.py doom2_viles`): MAP14 and MAP16, Arch-viles raising the monsters just killed.
+
 ## Rust status
 `docs/ORACLE_FINDINGS.md`.
 

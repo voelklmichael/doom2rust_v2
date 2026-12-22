@@ -1,0 +1,1 @@
+# Doom II (DOOM2.WAD): no input, the attract-mode demos play

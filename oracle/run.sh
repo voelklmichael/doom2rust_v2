@@ -2,6 +2,7 @@
 # Usage: oracle/run.sh <quick|full|cheat> [c|rust|update]
 #
 #   quick  scenario "quick" (first ~900 tics of the recorded run)
+#   doom2  the two Doom II scenarios (also part of full)
 #   full   scenarios "full" (recorded run: E1M1 to death in E1M2),
 #          "saveload" (save, walk, load), "weapons" (idkfa/iddqd, every weapon)
 #          "demos" (no input: the three attract-mode demos play) and "ui"
@@ -20,13 +21,14 @@
 #   update  regenerate oracle/<s>.sha256 from C
 #
 # WAD: $DG_WAD, default the shareware Doom1.WAD from ~/Downloads.
+# "doom2_*" scenarios use $DG_WAD2 (default ~/Downloads/DOOM2.WAD) and are skipped without it.
 # "full" runs at most once per hour (stamp .oracle-full-stamp); FORCE=1 skips.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
 set_=${1:?quick|full|cheat}
 mode=${2:-c}
-case $set_ in quick) scenarios="quick";; cheat) scenarios=$(cd oracle && ls e?m?_clear.txt | sed "s/.txt//");; full) scenarios="full saveload weapons demos ui levels cheats finale monsters saveload2";; *) echo "quick|full|cheat" >&2; exit 2;; esac
+case $set_ in quick) scenarios="quick";; doom2) scenarios="doom2_demos doom2_viles";; cheat) scenarios=$(cd oracle && ls e?m?_clear.txt | sed "s/.txt//");; full) scenarios="full saveload weapons demos ui levels cheats finale monsters saveload2";; *) echo "quick|full|cheat" >&2; exit 2;; esac
 scenarios=${SCEN:-$scenarios}   # SCEN="levels cheats": run only these scenarios of the set
 wad=${DG_WAD:-$HOME/Downloads/Doom1.WAD}
 [ -f "$wad" ] || wad=/run/user/1000/doc/2d83d3b0/Downloads/Doom1.WAD
@@ -47,10 +49,15 @@ if [ "$mode" = rust ]; then
   (cd rust && cargo build -q --release 2>/dev/null) || { echo "Rust build failed" >&2; exit 1; }
 fi
 
+wad2=${DG_WAD2:-$HOME/Downloads/DOOM2.WAD}
+[ -f "$wad2" ] || wad2=/run/user/1000/doc/2d83d3b0/Downloads/DOOM2.WAD
+
 # run <c|rust> <scenario> <trace file>; runs in a fresh dir: saves/config go to cwd
 run() {
   local bin=$root/doomgeneric/doomgeneric/doomgeneric_headless
   [ "$1" = rust ] && bin=$root/rust/target/release/doomgeneric_headless
+  local iwad=$wad
+  case $2 in doom2_*) iwad=$wad2;; esac
   local d; d=$(mktemp -d -p "$out")
   (cd "$d" && DG_TICS=$(cat "$root/oracle/$2.tics") DG_INPUT=$root/oracle/$2.txt DG_TRACE=$3 \
      "$bin" -iwad "$(wad_for "$2")" >/dev/null 2>&1)
@@ -58,6 +65,7 @@ run() {
 
 rc=0
 for s in $scenarios; do
+  case $s in doom2_*) [ -f "$wad2" ] || { echo "SKIP $s (no DOOM2.WAD)"; continue; };; esac
   [ -f "$(wad_for "$s")" ] || { echo "SKIP $s (no $(wad_for "$s"))"; continue; }
   if [ "$mode" = update ]; then
     run c "$s" "$out/$s.c"; sha256sum < "$out/$s.c" | cut -d' ' -f1 > "oracle/$s.sha256"
