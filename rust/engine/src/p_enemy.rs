@@ -405,9 +405,9 @@ pub fn A_Look(g: &mut GameState, actor: MobjRef) {
         return;
     }
     if g.p_tick.mobj(actor).info.get(&g.info).seesound != 0 {
-        let sound: i32 = match g.p_tick.mobj(actor).info.get(&g.info).seesound {
-            36..=38 => sfx_posit1 as i32 + P_Random(g) % 3,
-            39 | 40 => sfx_bgsit1 as i32 + P_Random(g) % 2,
+        let sound: sfxenum_t = match g.p_tick.mobj(actor).info.get(&g.info).seesound {
+            36..=38 => [sfx_posit1, sfx_posit2, sfx_posit3][P_Random(g) as usize % 3],
+            39 | 40 => [sfx_bgsit1, sfx_bgsit2][P_Random(g) as usize % 2],
             _ => g.p_tick.mobj(actor).info.get(&g.info).seesound,
         };
         if g.p_tick.mobj(actor).type_0 == MT_SPIDER as i32 as u32
@@ -418,11 +418,7 @@ pub fn A_Look(g: &mut GameState, actor: MobjRef) {
             S_StartSound(g, SoundOrigin::Mobj(actor), sound);
         }
     }
-    P_SetMobjState(
-        g,
-        actor,
-        g.p_tick.mobj(actor).info.get(&g.info).seestate as statenum_t,
-    );
+    P_SetMobjState(g, actor, g.p_tick.mobj(actor).info.get(&g.info).seestate);
 }
 pub fn A_Chase(g: &mut GameState, actor: MobjRef) {
     let delta: i32;
@@ -458,11 +454,7 @@ pub fn A_Chase(g: &mut GameState, actor: MobjRef) {
         if P_LookForPlayers(g, actor, true) {
             return;
         }
-        P_SetMobjState(
-            g,
-            actor,
-            g.p_tick.mobj(actor).info.get(&g.info).spawnstate as statenum_t,
-        );
+        P_SetMobjState(g, actor, g.p_tick.mobj(actor).info.get(&g.info).spawnstate);
         return;
     }
     if g.p_tick.mobj(actor).flags & MF_JUSTATTACKED as i32 != 0 {
@@ -480,11 +472,7 @@ pub fn A_Chase(g: &mut GameState, actor: MobjRef) {
                 g.p_tick.mobj(actor).info.get(&g.info).attacksound,
             );
         }
-        P_SetMobjState(
-            g,
-            actor,
-            g.p_tick.mobj(actor).info.get(&g.info).meleestate as statenum_t,
-        );
+        P_SetMobjState(g, actor, g.p_tick.mobj(actor).info.get(&g.info).meleestate);
         return;
     }
     if g.p_tick.mobj(actor).info.get(&g.info).missilestate != 0
@@ -496,7 +484,7 @@ pub fn A_Chase(g: &mut GameState, actor: MobjRef) {
         P_SetMobjState(
             g,
             actor,
-            g.p_tick.mobj(actor).info.get(&g.info).missilestate as statenum_t,
+            g.p_tick.mobj(actor).info.get(&g.info).missilestate,
         );
         g.p_tick.mobj_mut(actor).flags |= MF_JUSTATTACKED as i32;
         return;
@@ -549,7 +537,7 @@ pub fn A_PosAttack(g: &mut GameState, actor: MobjRef) {
     A_FaceTarget(g, actor);
     angle = g.p_tick.mobj(actor).angle.signed();
     let slope: i32 = (P_AimLineAttack(g, actor, Angle(angle as u32), MISSILERANGE)).0;
-    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_pistol as i32);
+    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_pistol);
     angle += (P_Random(g) - P_Random(g)) << 20;
     let damage: i32 = (P_Random(g) % 5 + 1) * 3;
     P_LineAttack(
@@ -570,7 +558,7 @@ pub fn A_SPosAttack(g: &mut GameState, actor: MobjRef) {
     if !g.p_tick.alive(g.p_tick.mobj(actor).target) {
         return;
     }
-    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_shotgn as i32);
+    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_shotgn);
     A_FaceTarget(g, actor);
     let bangle: i32 = g.p_tick.mobj(actor).angle.signed();
     let slope: i32 = (P_AimLineAttack(g, actor, Angle(bangle as u32), MISSILERANGE)).0;
@@ -593,7 +581,7 @@ pub fn A_CPosAttack(g: &mut GameState, actor: MobjRef) {
     if !g.p_tick.alive(g.p_tick.mobj(actor).target) {
         return;
     }
-    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_shotgn as i32);
+    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_shotgn);
     A_FaceTarget(g, actor);
     let bangle: i32 = g.p_tick.mobj(actor).angle.signed();
     let slope: i32 = (P_AimLineAttack(g, actor, Angle(bangle as u32), MISSILERANGE)).0;
@@ -617,11 +605,7 @@ pub fn A_CPosRefire(g: &mut GameState, actor: MobjRef) {
         || g.p_tick.mobj(g.p_tick.mobj(actor).target).health <= 0
         || !P_CheckSight(g, actor, g.p_tick.mobj(actor).target)
     {
-        P_SetMobjState(
-            g,
-            actor,
-            g.p_tick.mobj(actor).info.get(&g.info).seestate as statenum_t,
-        );
+        P_SetMobjState(g, actor, g.p_tick.mobj(actor).info.get(&g.info).seestate);
     }
 }
 pub fn A_SpidRefire(g: &mut GameState, actor: MobjRef) {
@@ -633,11 +617,7 @@ pub fn A_SpidRefire(g: &mut GameState, actor: MobjRef) {
         || g.p_tick.mobj(g.p_tick.mobj(actor).target).health <= 0
         || !P_CheckSight(g, actor, g.p_tick.mobj(actor).target)
     {
-        P_SetMobjState(
-            g,
-            actor,
-            g.p_tick.mobj(actor).info.get(&g.info).seestate as statenum_t,
-        );
+        P_SetMobjState(g, actor, g.p_tick.mobj(actor).info.get(&g.info).seestate);
     }
 }
 pub fn A_BspiAttack(g: &mut GameState, actor: MobjRef) {
@@ -654,7 +634,7 @@ pub fn A_TroopAttack(g: &mut GameState, actor: MobjRef) {
     }
     A_FaceTarget(g, actor);
     if P_CheckMeleeRange(g, actor) {
-        S_StartSound(g, SoundOrigin::Mobj(actor), sfx_claw as i32);
+        S_StartSound(g, SoundOrigin::Mobj(actor), sfx_claw);
         damage = (P_Random(g) % 8 + 1) * 3;
         P_DamageMobj(g, g.p_tick.mobj(actor).target, actor, actor, damage);
         return;
@@ -698,7 +678,7 @@ pub fn A_BruisAttack(g: &mut GameState, actor: MobjRef) {
         return;
     }
     if P_CheckMeleeRange(g, actor) {
-        S_StartSound(g, SoundOrigin::Mobj(actor), sfx_claw as i32);
+        S_StartSound(g, SoundOrigin::Mobj(actor), sfx_claw);
         damage = (P_Random(g) % 8 + 1) * 10;
         P_DamageMobj(g, g.p_tick.mobj(actor).target, actor, actor, damage);
         return;
@@ -801,7 +781,7 @@ pub fn A_SkelWhoosh(g: &mut GameState, actor: MobjRef) {
         return;
     }
     A_FaceTarget(g, actor);
-    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_skeswg as i32);
+    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_skeswg);
 }
 pub fn A_SkelFist(g: &mut GameState, actor: MobjRef) {
     let damage: i32;
@@ -811,7 +791,7 @@ pub fn A_SkelFist(g: &mut GameState, actor: MobjRef) {
     A_FaceTarget(g, actor);
     if P_CheckMeleeRange(g, actor) {
         damage = (P_Random(g) % 10 + 1) * 6;
-        S_StartSound(g, SoundOrigin::Mobj(actor), sfx_skepch as i32);
+        S_StartSound(g, SoundOrigin::Mobj(actor), sfx_skepch);
         P_DamageMobj(g, g.p_tick.mobj(actor).target, actor, actor, damage);
     }
 }
@@ -822,7 +802,7 @@ pub fn PIT_VileCheck(g: &mut GameState, thing: MobjRef) -> bool {
     if g.p_tick.mobj(thing).tics != -1 {
         return true;
     }
-    if g.p_tick.mobj(thing).info.get(&g.info).raisestate == S_NULL as i32 {
+    if g.p_tick.mobj(thing).info.get(&g.info).raisestate == S_NULL {
         return true;
     }
     let maxdist: i32 = (g.p_tick.mobj(thing).info.get(&g.info).radius
@@ -879,12 +859,12 @@ pub fn A_VileChase(g: &mut GameState, actor: MobjRef) {
                     P_SetMobjState(g, actor, S_VILE_HEAL1);
                     {
                         let __a0 = SoundOrigin::mobj(g.p_enemy.corpsehit);
-                        S_StartSound(g, __a0, sfx_slop as i32);
+                        S_StartSound(g, __a0, sfx_slop);
                     };
                     info = g.p_tick.mobj(g.p_enemy.corpsehit).info;
                     {
                         let __a0 = g.p_enemy.corpsehit;
-                        P_SetMobjState(g, __a0, info.get(&g.info).raisestate as statenum_t);
+                        P_SetMobjState(g, __a0, info.get(&g.info).raisestate);
                     };
                     g.p_tick.mobj_mut(g.p_enemy.corpsehit).height <<= 2;
                     g.p_tick.mobj_mut(g.p_enemy.corpsehit).flags = info.get(&g.info).flags;
@@ -900,14 +880,14 @@ pub fn A_VileChase(g: &mut GameState, actor: MobjRef) {
     A_Chase(g, actor);
 }
 pub fn A_VileStart(g: &mut GameState, actor: MobjRef) {
-    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_vilatk as i32);
+    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_vilatk);
 }
 pub fn A_StartFire(g: &mut GameState, actor: MobjRef) {
-    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_flamst as i32);
+    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_flamst);
     A_Fire(g, actor);
 }
 pub fn A_FireCrackle(g: &mut GameState, actor: MobjRef) {
-    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_flame as i32);
+    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_flame);
     A_Fire(g, actor);
 }
 pub fn A_Fire(g: &mut GameState, actor: MobjRef) {
@@ -953,7 +933,7 @@ pub fn A_VileAttack(g: &mut GameState, actor: MobjRef) {
     if !P_CheckSight(g, actor, g.p_tick.mobj(actor).target) {
         return;
     }
-    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_barexp as i32);
+    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_barexp);
     P_DamageMobj(g, g.p_tick.mobj(actor).target, actor, actor, 20);
     g.p_tick.mobj_mut(g.p_tick.mobj(actor).target).momz = 1000 * FRACUNIT
         / g.p_tick
@@ -974,7 +954,7 @@ pub fn A_VileAttack(g: &mut GameState, actor: MobjRef) {
 }
 pub fn A_FatRaise(g: &mut GameState, actor: MobjRef) {
     A_FaceTarget(g, actor);
-    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_manatk as i32);
+    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_manatk);
 }
 pub fn A_FatAttack1(g: &mut GameState, actor: MobjRef) {
     A_FaceTarget(g, actor);
@@ -1109,10 +1089,10 @@ pub fn A_PainDie(g: &mut GameState, actor: MobjRef) {
     A_PainShootSkull(g, actor, g.p_tick.mobj(actor).angle.wrapping_add(ANG270));
 }
 pub fn A_Scream(g: &mut GameState, actor: MobjRef) {
-    let sound: i32 = match g.p_tick.mobj(actor).info.get(&g.info).deathsound {
+    let sound: sfxenum_t = match g.p_tick.mobj(actor).info.get(&g.info).deathsound {
         0 => return,
-        59..=61 => sfx_podth1 as i32 + P_Random(g) % 3,
-        62 | 63 => sfx_bgdth1 as i32 + P_Random(g) % 2,
+        59..=61 => [sfx_podth1, sfx_podth2, sfx_podth3][P_Random(g) as usize % 3],
+        62 | 63 => [sfx_bgdth1, sfx_bgdth2][P_Random(g) as usize % 2],
         _ => g.p_tick.mobj(actor).info.get(&g.info).deathsound,
     };
     if g.p_tick.mobj(actor).type_0 == MT_SPIDER as i32 as u32
@@ -1124,7 +1104,7 @@ pub fn A_Scream(g: &mut GameState, actor: MobjRef) {
     };
 }
 pub fn A_XScream(g: &mut GameState, actor: MobjRef) {
-    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_slop as i32);
+    S_StartSound(g, SoundOrigin::Mobj(actor), sfx_slop);
 }
 pub fn A_Pain(g: &mut GameState, actor: MobjRef) {
     if g.p_tick.mobj(actor).info.get(&g.info).painsound != 0 {
@@ -1276,37 +1256,25 @@ pub fn A_BossDeath(g: &mut GameState, mo: MobjRef) {
     G_ExitLevel(g);
 }
 pub fn A_Hoof(g: &mut GameState, mo: MobjRef) {
-    S_StartSound(g, SoundOrigin::Mobj(mo), sfx_hoof as i32);
+    S_StartSound(g, SoundOrigin::Mobj(mo), sfx_hoof);
     A_Chase(g, mo);
 }
 pub fn A_Metal(g: &mut GameState, mo: MobjRef) {
-    S_StartSound(g, SoundOrigin::Mobj(mo), sfx_metal as i32);
+    S_StartSound(g, SoundOrigin::Mobj(mo), sfx_metal);
     A_Chase(g, mo);
 }
 pub fn A_BabyMetal(g: &mut GameState, mo: MobjRef) {
-    S_StartSound(g, SoundOrigin::Mobj(mo), sfx_bspwlk as i32);
+    S_StartSound(g, SoundOrigin::Mobj(mo), sfx_bspwlk);
     A_Chase(g, mo);
 }
 pub fn A_OpenShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
-    S_StartSound(
-        g,
-        SoundOrigin::mobj(player.get(&g.g_game).mo),
-        sfx_dbopn as i32,
-    );
+    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_dbopn);
 }
 pub fn A_LoadShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
-    S_StartSound(
-        g,
-        SoundOrigin::mobj(player.get(&g.g_game).mo),
-        sfx_dbload as i32,
-    );
+    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_dbload);
 }
 pub fn A_CloseShotgun2(g: &mut GameState, player: PlayerRef, psp: usize) {
-    S_StartSound(
-        g,
-        SoundOrigin::mobj(player.get(&g.g_game).mo),
-        sfx_dbcls as i32,
-    );
+    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_dbcls);
     A_ReFire(g, player, psp);
 }
 pub fn A_BrainAwake(g: &mut GameState, _mo: MobjRef) {
@@ -1329,10 +1297,10 @@ pub fn A_BrainAwake(g: &mut GameState, _mo: MobjRef) {
             }
         }
     }
-    S_StartSound(g, SoundOrigin::None, sfx_bossit as i32);
+    S_StartSound(g, SoundOrigin::None, sfx_bossit);
 }
 pub fn A_BrainPain(g: &mut GameState, _mo: MobjRef) {
-    S_StartSound(g, SoundOrigin::None, sfx_bospn as i32);
+    S_StartSound(g, SoundOrigin::None, sfx_bospn);
 }
 pub fn A_BrainScream(g: &mut GameState, mo: MobjRef) {
     let mut x: i32;
@@ -1352,7 +1320,7 @@ pub fn A_BrainScream(g: &mut GameState, mo: MobjRef) {
         }
         x += (FRACUNIT * 8).0;
     }
-    S_StartSound(g, SoundOrigin::None, sfx_bosdth as i32);
+    S_StartSound(g, SoundOrigin::None, sfx_bosdth);
 }
 pub fn A_BrainExplode(g: &mut GameState, mo: MobjRef) {
     let x: i32 = (g.p_tick.mobj(mo).x + Fixed((P_Random(g) - P_Random(g)) * 2048)).0;
@@ -1382,10 +1350,10 @@ pub fn A_BrainSpit(g: &mut GameState, mo: MobjRef) {
         / g.p_tick.mobj(newmobj).momy.0
         / g.p_tick.mobj(newmobj).state.get(&g.info).tics)
         .0;
-    S_StartSound(g, SoundOrigin::None, sfx_bospit as i32);
+    S_StartSound(g, SoundOrigin::None, sfx_bospit);
 }
 pub fn A_SpawnSound(g: &mut GameState, mo: MobjRef) {
-    S_StartSound(g, SoundOrigin::Mobj(mo), sfx_boscub as i32);
+    S_StartSound(g, SoundOrigin::Mobj(mo), sfx_boscub);
     A_SpawnFly(g, mo);
 }
 pub fn A_SpawnFly(g: &mut GameState, mo: MobjRef) {
@@ -1401,7 +1369,7 @@ pub fn A_SpawnFly(g: &mut GameState, mo: MobjRef) {
         g.p_tick.mobj(targ).z,
         MT_SPAWNFIRE,
     );
-    S_StartSound(g, SoundOrigin::Mobj(fog), sfx_telept as i32);
+    S_StartSound(g, SoundOrigin::Mobj(fog), sfx_telept);
     let r: i32 = P_Random(g);
     let type_0: mobjtype_t = if r < 50 {
         MT_TROOP
@@ -1437,7 +1405,7 @@ pub fn A_SpawnFly(g: &mut GameState, mo: MobjRef) {
         P_SetMobjState(
             g,
             newmobj,
-            g.p_tick.mobj(newmobj).info.get(&g.info).seestate as statenum_t,
+            g.p_tick.mobj(newmobj).info.get(&g.info).seestate,
         );
     }
     P_TeleportMove(
@@ -1449,9 +1417,9 @@ pub fn A_SpawnFly(g: &mut GameState, mo: MobjRef) {
     P_RemoveMobj(g, mo);
 }
 pub fn A_PlayerScream(g: &mut GameState, mo: MobjRef) {
-    let mut sound: i32 = sfx_pldeth as i32;
+    let mut sound: sfxenum_t = sfx_pldeth;
     if g.doomstat.gamemode == commercial && g.p_tick.mobj(mo).health < -50 {
-        sound = sfx_pdiehi as i32;
+        sound = sfx_pdiehi;
     }
     S_StartSound(g, SoundOrigin::Mobj(mo), sound);
 }

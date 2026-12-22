@@ -19,7 +19,7 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
                         S_StartSound(
                             g,
                             SoundOrigin::sector(g.p_tick.door(door).sector),
-                            sfx_bdcls as i32,
+                            sfx_bdcls,
                         );
                     }
                     vld_normal => {
@@ -27,7 +27,7 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
                         S_StartSound(
                             g,
                             SoundOrigin::sector(g.p_tick.door(door).sector),
-                            sfx_dorcls as i32,
+                            sfx_dorcls,
                         );
                     }
                     vld_close30ThenOpen => {
@@ -35,7 +35,7 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
                         S_StartSound(
                             g,
                             SoundOrigin::sector(g.p_tick.door(door).sector),
-                            sfx_doropn as i32,
+                            sfx_doropn,
                         );
                     }
                     _ => {}
@@ -52,7 +52,7 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
                 S_StartSound(
                     g,
                     SoundOrigin::sector(g.p_tick.door(door).sector),
-                    sfx_doropn as i32,
+                    sfx_doropn,
                 );
             }
         }
@@ -76,7 +76,7 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
                         S_StartSound(
                             g,
                             SoundOrigin::sector(g.p_tick.door(door).sector),
-                            sfx_bdcls as i32,
+                            sfx_bdcls,
                         );
                     }
                     vld_normal | vld_close => {
@@ -99,7 +99,7 @@ pub fn T_VerticalDoor(g: &mut GameState, door: SpecialRef) {
                         S_StartSound(
                             g,
                             SoundOrigin::sector(g.p_tick.door(door).sector),
-                            sfx_doropn as i32,
+                            sfx_doropn,
                         );
                     }
                 }
@@ -149,7 +149,7 @@ pub fn EV_DoLockedDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e, thing
             {
                 p.get_mut(&mut g.g_game).message =
                     Some("You need a blue key to activate this object");
-                S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
+                S_StartSound(g, SoundOrigin::None, sfx_oof);
                 return 0;
             }
         }
@@ -162,7 +162,7 @@ pub fn EV_DoLockedDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e, thing
             {
                 p.get_mut(&mut g.g_game).message =
                     Some("You need a red key to activate this object");
-                S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
+                S_StartSound(g, SoundOrigin::None, sfx_oof);
                 return 0;
             }
         }
@@ -175,7 +175,7 @@ pub fn EV_DoLockedDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e, thing
             {
                 p.get_mut(&mut g.g_game).message =
                     Some("You need a yellow key to activate this object");
-                S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
+                S_StartSound(g, SoundOrigin::None, sfx_oof);
                 return 0;
             }
         }
@@ -215,7 +215,7 @@ pub fn EV_DoDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e) -> i32 {
                 S_StartSound(
                     g,
                     SoundOrigin::sector(g.p_tick.door(door).sector),
-                    sfx_bdcls as i32,
+                    sfx_bdcls,
                 );
             }
             vld_close => {
@@ -225,7 +225,7 @@ pub fn EV_DoDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e) -> i32 {
                 S_StartSound(
                     g,
                     SoundOrigin::sector(g.p_tick.door(door).sector),
-                    sfx_dorcls as i32,
+                    sfx_dorcls,
                 );
             }
             vld_close30ThenOpen => {
@@ -234,7 +234,7 @@ pub fn EV_DoDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e) -> i32 {
                 S_StartSound(
                     g,
                     SoundOrigin::sector(g.p_tick.door(door).sector),
-                    sfx_dorcls as i32,
+                    sfx_dorcls,
                 );
             }
             vld_blazeRaise | vld_blazeOpen => {
@@ -246,7 +246,7 @@ pub fn EV_DoDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e) -> i32 {
                     S_StartSound(
                         g,
                         SoundOrigin::sector(g.p_tick.door(door).sector),
-                        sfx_bdopn as i32,
+                        sfx_bdopn,
                     );
                 }
             }
@@ -258,7 +258,7 @@ pub fn EV_DoDoor(g: &mut GameState, line: LineRef, type_0: vldoor_e) -> i32 {
                     S_StartSound(
                         g,
                         SoundOrigin::sector(g.p_tick.door(door).sector),
-                        sfx_doropn as i32,
+                        sfx_doropn,
                     );
                 }
             }
@@ -282,7 +282,7 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
             {
                 player.get_mut(&mut g.g_game).message =
                     Some("You need a blue key to open this door");
-                S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
+                S_StartSound(g, SoundOrigin::None, sfx_oof);
                 return;
             }
         }
@@ -295,7 +295,7 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
             {
                 player.get_mut(&mut g.g_game).message =
                     Some("You need a yellow key to open this door");
-                S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
+                S_StartSound(g, SoundOrigin::None, sfx_oof);
                 return;
             }
         }
@@ -308,7 +308,7 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
             {
                 player.get_mut(&mut g.g_game).message =
                     Some("You need a red key to open this door");
-                S_StartSound(g, SoundOrigin::None, sfx_oof as i32);
+                S_StartSound(g, SoundOrigin::None, sfx_oof);
                 return;
             }
         }
@@ -362,13 +362,13 @@ pub fn EV_VerticalDoor(g: &mut GameState, line: LineRef, thing: MobjRef) {
     }
     match line.get(&g.p_setup).special as i32 {
         117 | 118 => {
-            S_StartSound(g, SoundOrigin::sector(sec), sfx_bdopn as i32);
+            S_StartSound(g, SoundOrigin::sector(sec), sfx_bdopn);
         }
         1 | 31 => {
-            S_StartSound(g, SoundOrigin::sector(sec), sfx_doropn as i32);
+            S_StartSound(g, SoundOrigin::sector(sec), sfx_doropn);
         }
         _ => {
-            S_StartSound(g, SoundOrigin::sector(sec), sfx_doropn as i32);
+            S_StartSound(g, SoundOrigin::sector(sec), sfx_doropn);
         }
     }
     door = P_AddSpecial::<vldoor_t>(g, PU_LEVSPEC as i32);

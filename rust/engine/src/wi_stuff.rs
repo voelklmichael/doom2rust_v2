@@ -742,12 +742,12 @@ pub fn WI_updateDeathmatchStats(g: &mut GameState) {
             }
             i += 1;
         }
-        S_StartSoundNoOrigin(g, sfx_barexp as i32);
+        S_StartSoundNoOrigin(g, sfx_barexp);
         g.wi_stuff.dm_state = 4;
     }
     if g.wi_stuff.dm_state == 2 {
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32);
+            S_StartSoundNoOrigin(g, sfx_pistol);
         }
         stillticking = false;
         i = 0;
@@ -776,12 +776,12 @@ pub fn WI_updateDeathmatchStats(g: &mut GameState) {
             i += 1;
         }
         if !stillticking {
-            S_StartSoundNoOrigin(g, sfx_barexp as i32);
+            S_StartSoundNoOrigin(g, sfx_barexp);
             g.wi_stuff.dm_state += 1;
         }
     } else if g.wi_stuff.dm_state == 4 {
         if g.wi_stuff.acceleratestage != 0 {
-            S_StartSoundNoOrigin(g, sfx_slop as i32);
+            S_StartSoundNoOrigin(g, sfx_slop);
             if g.doomstat.gamemode == commercial {
                 WI_initNoState(g);
             } else {
@@ -920,12 +920,12 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
             }
             i += 1;
         }
-        S_StartSoundNoOrigin(g, sfx_barexp as i32);
+        S_StartSoundNoOrigin(g, sfx_barexp);
         g.wi_stuff.ng_state = 10;
     }
     if g.wi_stuff.ng_state == 2 {
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32);
+            S_StartSoundNoOrigin(g, sfx_pistol);
         }
         stillticking = false;
         i = 0;
@@ -944,12 +944,12 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
             i += 1;
         }
         if !stillticking {
-            S_StartSoundNoOrigin(g, sfx_barexp as i32);
+            S_StartSoundNoOrigin(g, sfx_barexp);
             g.wi_stuff.ng_state += 1;
         }
     } else if g.wi_stuff.ng_state == 4 {
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32);
+            S_StartSoundNoOrigin(g, sfx_pistol);
         }
         stillticking = false;
         i = 0;
@@ -968,12 +968,12 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
             i += 1;
         }
         if !stillticking {
-            S_StartSoundNoOrigin(g, sfx_barexp as i32);
+            S_StartSoundNoOrigin(g, sfx_barexp);
             g.wi_stuff.ng_state += 1;
         }
     } else if g.wi_stuff.ng_state == 6 {
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32);
+            S_StartSoundNoOrigin(g, sfx_pistol);
         }
         stillticking = false;
         i = 0;
@@ -992,12 +992,12 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
             i += 1;
         }
         if !stillticking {
-            S_StartSoundNoOrigin(g, sfx_barexp as i32);
+            S_StartSoundNoOrigin(g, sfx_barexp);
             g.wi_stuff.ng_state += 1 + 2 * (g.wi_stuff.dofrags == 0) as i32;
         }
     } else if g.wi_stuff.ng_state == 8 {
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32);
+            S_StartSoundNoOrigin(g, sfx_pistol);
         }
         stillticking = false;
         i = 0;
@@ -1014,12 +1014,12 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
             i += 1;
         }
         if !stillticking {
-            S_StartSoundNoOrigin(g, sfx_pldeth as i32);
+            S_StartSoundNoOrigin(g, sfx_pldeth);
             g.wi_stuff.ng_state += 1;
         }
     } else if g.wi_stuff.ng_state == 10 {
         if g.wi_stuff.acceleratestage != 0 {
-            S_StartSoundNoOrigin(g, sfx_sgcock as i32);
+            S_StartSoundNoOrigin(g, sfx_sgcock);
             if g.doomstat.gamemode == commercial {
                 WI_initNoState(g);
             } else {
@@ -1149,13 +1149,13 @@ pub fn WI_updateStats(g: &mut GameState) {
             g.g_game.wminfo.plyr[g.wi_stuff.me as usize].ssecret * 100 / g.g_game.wminfo.maxsecret;
         g.wi_stuff.cnt_time = g.g_game.wminfo.plyr[g.wi_stuff.me as usize].stime / TICRATE;
         g.wi_stuff.cnt_par = g.g_game.wminfo.partime / TICRATE;
-        S_StartSoundNoOrigin(g, sfx_barexp as i32);
+        S_StartSoundNoOrigin(g, sfx_barexp);
         g.wi_stuff.sp_state = 10;
     }
     if g.wi_stuff.sp_state == 2 {
         g.wi_stuff.cnt_kills[0_usize] += 2;
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32);
+            S_StartSoundNoOrigin(g, sfx_pistol);
         }
         if g.wi_stuff.cnt_kills[0_usize]
             >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].skills * 100 / g.g_game.wminfo.maxkills
@@ -1163,13 +1163,13 @@ pub fn WI_updateStats(g: &mut GameState) {
             g.wi_stuff.cnt_kills[0_usize] = g.g_game.wminfo.plyr[g.wi_stuff.me as usize].skills
                 * 100
                 / g.g_game.wminfo.maxkills;
-            S_StartSoundNoOrigin(g, sfx_barexp as i32);
+            S_StartSoundNoOrigin(g, sfx_barexp);
             g.wi_stuff.sp_state += 1;
         }
     } else if g.wi_stuff.sp_state == 4 {
         g.wi_stuff.cnt_items[0_usize] += 2;
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32);
+            S_StartSoundNoOrigin(g, sfx_pistol);
         }
         if g.wi_stuff.cnt_items[0_usize]
             >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].sitems * 100 / g.g_game.wminfo.maxitems
@@ -1177,13 +1177,13 @@ pub fn WI_updateStats(g: &mut GameState) {
             g.wi_stuff.cnt_items[0_usize] = g.g_game.wminfo.plyr[g.wi_stuff.me as usize].sitems
                 * 100
                 / g.g_game.wminfo.maxitems;
-            S_StartSoundNoOrigin(g, sfx_barexp as i32);
+            S_StartSoundNoOrigin(g, sfx_barexp);
             g.wi_stuff.sp_state += 1;
         }
     } else if g.wi_stuff.sp_state == 6 {
         g.wi_stuff.cnt_secret[0_usize] += 2;
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32);
+            S_StartSoundNoOrigin(g, sfx_pistol);
         }
         if g.wi_stuff.cnt_secret[0_usize]
             >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].ssecret * 100
@@ -1192,12 +1192,12 @@ pub fn WI_updateStats(g: &mut GameState) {
             g.wi_stuff.cnt_secret[0_usize] = g.g_game.wminfo.plyr[g.wi_stuff.me as usize].ssecret
                 * 100
                 / g.g_game.wminfo.maxsecret;
-            S_StartSoundNoOrigin(g, sfx_barexp as i32);
+            S_StartSoundNoOrigin(g, sfx_barexp);
             g.wi_stuff.sp_state += 1;
         }
     } else if g.wi_stuff.sp_state == 8 {
         if g.wi_stuff.bcnt & 3 == 0 {
-            S_StartSoundNoOrigin(g, sfx_pistol as i32);
+            S_StartSoundNoOrigin(g, sfx_pistol);
         }
         g.wi_stuff.cnt_time += 3;
         if g.wi_stuff.cnt_time >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].stime / TICRATE {
@@ -1207,13 +1207,13 @@ pub fn WI_updateStats(g: &mut GameState) {
         if g.wi_stuff.cnt_par >= g.g_game.wminfo.partime / TICRATE {
             g.wi_stuff.cnt_par = g.g_game.wminfo.partime / TICRATE;
             if g.wi_stuff.cnt_time >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].stime / TICRATE {
-                S_StartSoundNoOrigin(g, sfx_barexp as i32);
+                S_StartSoundNoOrigin(g, sfx_barexp);
                 g.wi_stuff.sp_state += 1;
             }
         }
     } else if g.wi_stuff.sp_state == 10 {
         if g.wi_stuff.acceleratestage != 0 {
-            S_StartSoundNoOrigin(g, sfx_sgcock as i32);
+            S_StartSoundNoOrigin(g, sfx_sgcock);
             if g.doomstat.gamemode == commercial {
                 WI_initNoState(g);
             } else {

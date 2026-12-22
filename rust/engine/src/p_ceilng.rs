@@ -27,7 +27,7 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
                         S_StartSound(
                             g,
                             SoundOrigin::sector(g.p_tick.ceiling(ceiling).sector),
-                            sfx_stnmov as i32,
+                            sfx_stnmov,
                         );
                     }
                 }
@@ -42,7 +42,7 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
                         S_StartSound(
                             g,
                             SoundOrigin::sector(g.p_tick.ceiling(ceiling).sector),
-                            sfx_pstop as i32,
+                            sfx_pstop,
                         );
                         17225282106077580266
                     }
@@ -71,7 +71,7 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
                         S_StartSound(
                             g,
                             SoundOrigin::sector(g.p_tick.ceiling(ceiling).sector),
-                            sfx_stnmov as i32,
+                            sfx_stnmov,
                         );
                     }
                 }
@@ -83,7 +83,7 @@ pub fn T_MoveCeiling(g: &mut GameState, ceiling: SpecialRef) {
                         S_StartSound(
                             g,
                             SoundOrigin::sector(g.p_tick.ceiling(ceiling).sector),
-                            sfx_pstop as i32,
+                            sfx_pstop,
                         );
                         current_block_19 = 6238849917041036143;
                     }

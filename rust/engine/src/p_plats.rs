@@ -32,7 +32,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 S_StartSound(
                     g,
                     SoundOrigin::sector(g.p_tick.plat(plat).sector),
-                    sfx_stnmov as i32,
+                    sfx_stnmov,
                 );
             }
             if res == crushed && !g.p_tick.plat(plat).crush {
@@ -41,7 +41,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 S_StartSound(
                     g,
                     SoundOrigin::sector(g.p_tick.plat(plat).sector),
-                    sfx_pstart as i32,
+                    sfx_pstart,
                 );
             } else if res == pastdest {
                 g.p_tick.plat_mut(plat).count = g.p_tick.plat(plat).wait;
@@ -49,7 +49,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 S_StartSound(
                     g,
                     SoundOrigin::sector(g.p_tick.plat(plat).sector),
-                    sfx_pstop as i32,
+                    sfx_pstop,
                 );
                 match g.p_tick.plat(plat).type_0 {
                     blazeDWUS | downWaitUpStay => {
@@ -78,7 +78,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 S_StartSound(
                     g,
                     SoundOrigin::sector(g.p_tick.plat(plat).sector),
-                    sfx_pstop as i32,
+                    sfx_pstop,
                 );
             }
         }
@@ -95,7 +95,7 @@ pub fn T_PlatRaise(g: &mut GameState, plat: SpecialRef) {
                 S_StartSound(
                     g,
                     SoundOrigin::sector(g.p_tick.plat(plat).sector),
-                    sfx_pstart as i32,
+                    sfx_pstart,
                 );
             }
         }
@@ -142,7 +142,7 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
                 g.p_tick.plat_mut(plat).wait = 0;
                 g.p_tick.plat_mut(plat).status = up;
                 sec.get_mut(&mut g.p_setup).special = 0_i16;
-                S_StartSound(g, SoundOrigin::sector(sec), sfx_stnmov as i32);
+                S_StartSound(g, SoundOrigin::sector(sec), sfx_stnmov);
             }
             raiseAndChange => {
                 g.p_tick.plat_mut(plat).speed = Fixed(PLATSPEED / 2);
@@ -153,7 +153,7 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
                 g.p_tick.plat_mut(plat).high = sec.get(&g.p_setup).floorheight + amount * FRACUNIT;
                 g.p_tick.plat_mut(plat).wait = 0;
                 g.p_tick.plat_mut(plat).status = up;
-                S_StartSound(g, SoundOrigin::sector(sec), sfx_stnmov as i32);
+                S_StartSound(g, SoundOrigin::sector(sec), sfx_stnmov);
             }
             downWaitUpStay => {
                 g.p_tick.plat_mut(plat).speed = Fixed(PLATSPEED * 4);
@@ -164,7 +164,7 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
                 g.p_tick.plat_mut(plat).high = sec.get(&g.p_setup).floorheight;
                 g.p_tick.plat_mut(plat).wait = TICRATE * PLATWAIT;
                 g.p_tick.plat_mut(plat).status = down;
-                S_StartSound(g, SoundOrigin::sector(sec), sfx_pstart as i32);
+                S_StartSound(g, SoundOrigin::sector(sec), sfx_pstart);
             }
             blazeDWUS => {
                 g.p_tick.plat_mut(plat).speed = Fixed(PLATSPEED * 8);
@@ -175,7 +175,7 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
                 g.p_tick.plat_mut(plat).high = sec.get(&g.p_setup).floorheight;
                 g.p_tick.plat_mut(plat).wait = TICRATE * PLATWAIT;
                 g.p_tick.plat_mut(plat).status = down;
-                S_StartSound(g, SoundOrigin::sector(sec), sfx_pstart as i32);
+                S_StartSound(g, SoundOrigin::sector(sec), sfx_pstart);
             }
             perpetualRaise => {
                 g.p_tick.plat_mut(plat).speed = Fixed(PLATSPEED);
@@ -189,7 +189,7 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
                 }
                 g.p_tick.plat_mut(plat).wait = TICRATE * PLATWAIT;
                 g.p_tick.plat_mut(plat).status = plat_e::from_i32(P_Random(g) & 1);
-                S_StartSound(g, SoundOrigin::sector(sec), sfx_pstart as i32);
+                S_StartSound(g, SoundOrigin::sector(sec), sfx_pstart);
             }
         }
         P_AddActivePlat(g, plat);

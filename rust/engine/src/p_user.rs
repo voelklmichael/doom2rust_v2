@@ -93,8 +93,7 @@ pub fn P_MovePlayer(g: &mut GameState, player: PlayerRef) {
     }
     if (player.get(&g.g_game).cmd.forwardmove as i32 != 0
         || player.get(&g.g_game).cmd.sidemove as i32 != 0)
-        && g.p_tick.mobj(player.get(&g.g_game).mo).state
-            == StateRef::from_index((S_PLAY as i32) as i64)
+        && g.p_tick.mobj(player.get(&g.g_game).mo).state == StateRef::from_index(S_PLAY)
     {
         P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_RUN1);
     }

@@ -560,12 +560,12 @@ pub fn M_QuickSaveResponse(g: &mut GameState, key: i32) {
             let __a0 = g.m_menu.quickSaveSlot;
             M_DoSave(g, __a0);
         };
-        S_StartSoundNoOrigin(g, sfx_swtchx as i32);
+        S_StartSoundNoOrigin(g, sfx_swtchx);
     }
 }
 pub fn M_QuickSave(g: &mut GameState) {
     if !g.g_game.usergame {
-        S_StartSoundNoOrigin(g, sfx_oof as i32);
+        S_StartSoundNoOrigin(g, sfx_oof);
         return;
     }
     if g.g_game.gamestate != GS_LEVEL {
@@ -593,7 +593,7 @@ pub fn M_QuickLoadResponse(g: &mut GameState, key: i32) {
             let __a0 = g.m_menu.quickSaveSlot;
             M_LoadSelect(g, __a0);
         };
-        S_StartSoundNoOrigin(g, sfx_swtchx as i32);
+        S_StartSoundNoOrigin(g, sfx_swtchx);
     }
 }
 pub fn M_QuickLoad(g: &mut GameState) {
@@ -854,7 +854,7 @@ pub fn M_EndGameResponse(g: &mut GameState, key: i32) {
 }
 pub fn M_EndGame(g: &mut GameState, _choice: i32) {
     if !g.g_game.usergame {
-        S_StartSoundNoOrigin(g, sfx_oof as i32);
+        S_StartSoundNoOrigin(g, sfx_oof);
         return;
     }
     if g.g_game.netgame {
@@ -1081,7 +1081,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 M_QuitResponse(g, __a0);
             };
         } else {
-            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            S_StartSoundNoOrigin(g, sfx_swtchn);
             M_QuitDOOM(g, 0);
         }
         return true;
@@ -1214,7 +1214,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
             g.m_menu.messageRoutine.expect("non-null function pointer")(g, key);
         }
         g.m_menu.menuactive = false;
-        S_StartSoundNoOrigin(g, sfx_swtchx as i32);
+        S_StartSoundNoOrigin(g, sfx_swtchx);
         return true;
     }
     if g.d_main.devparm && key == g.m_controls.key_menu_help
@@ -1229,14 +1229,14 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 return false;
             }
             M_SizeDisplay(g, 0);
-            S_StartSoundNoOrigin(g, sfx_stnmov as i32);
+            S_StartSoundNoOrigin(g, sfx_stnmov);
             return true;
         } else if key == g.m_controls.key_menu_incscreen {
             if g.am_map.automapactive || g.hu_stuff.chat_on {
                 return false;
             }
             M_SizeDisplay(g, 1);
-            S_StartSoundNoOrigin(g, sfx_stnmov as i32);
+            S_StartSoundNoOrigin(g, sfx_stnmov);
             return true;
         } else if key == g.m_controls.key_menu_help {
             M_StartControlPanel(g);
@@ -1246,46 +1246,46 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 g.m_menu.currentMenu = MENU_READ1;
             }
             g.m_menu.itemOn = 0_i16;
-            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            S_StartSoundNoOrigin(g, sfx_swtchn);
             return true;
         } else if key == g.m_controls.key_menu_save {
             M_StartControlPanel(g);
-            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            S_StartSoundNoOrigin(g, sfx_swtchn);
             M_SaveGame(g, 0);
             return true;
         } else if key == g.m_controls.key_menu_load {
             M_StartControlPanel(g);
-            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            S_StartSoundNoOrigin(g, sfx_swtchn);
             M_LoadGame(g, 0);
             return true;
         } else if key == g.m_controls.key_menu_volume {
             M_StartControlPanel(g);
             g.m_menu.currentMenu = MENU_SOUND;
             g.m_menu.itemOn = sfx_vol as i32 as i16;
-            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            S_StartSoundNoOrigin(g, sfx_swtchn);
             return true;
         } else if key == g.m_controls.key_menu_detail {
             M_ChangeDetail(g, 0);
-            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            S_StartSoundNoOrigin(g, sfx_swtchn);
             return true;
         } else if key == g.m_controls.key_menu_qsave {
-            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            S_StartSoundNoOrigin(g, sfx_swtchn);
             M_QuickSave(g);
             return true;
         } else if key == g.m_controls.key_menu_endgame {
-            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            S_StartSoundNoOrigin(g, sfx_swtchn);
             M_EndGame(g, 0);
             return true;
         } else if key == g.m_controls.key_menu_messages {
             M_ChangeMessages(g, 0);
-            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            S_StartSoundNoOrigin(g, sfx_swtchn);
             return true;
         } else if key == g.m_controls.key_menu_qload {
-            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            S_StartSoundNoOrigin(g, sfx_swtchn);
             M_QuickLoad(g);
             return true;
         } else if key == g.m_controls.key_menu_quit {
-            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            S_StartSoundNoOrigin(g, sfx_swtchn);
             M_QuitDOOM(g, 0);
             return true;
         } else if key == g.m_controls.key_menu_gamma {
@@ -1305,7 +1305,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
     if !g.m_menu.menuactive {
         if key == g.m_controls.key_menu_activate {
             M_StartControlPanel(g);
-            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            S_StartSoundNoOrigin(g, sfx_swtchn);
             return true;
         }
         return false;
@@ -1318,7 +1318,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
             } else {
                 g.m_menu.itemOn += 1;
             }
-            S_StartSoundNoOrigin(g, sfx_pstop as i32);
+            S_StartSoundNoOrigin(g, sfx_pstop);
             if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as i32
                 != -1
             {
@@ -1333,7 +1333,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
             } else {
                 g.m_menu.itemOn -= 1;
             }
-            S_StartSoundNoOrigin(g, sfx_pstop as i32);
+            S_StartSoundNoOrigin(g, sfx_pstop);
             if g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as i32
                 != -1
             {
@@ -1348,7 +1348,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
             && g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as i32
                 == 2
         {
-            S_StartSoundNoOrigin(g, sfx_stnmov as i32);
+            S_StartSoundNoOrigin(g, sfx_stnmov);
             g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
                 .routine
                 .expect("non-null function pointer")(g, 0);
@@ -1361,7 +1361,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
             && g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize].status as i32
                 == 2
         {
-            S_StartSoundNoOrigin(g, sfx_stnmov as i32);
+            S_StartSoundNoOrigin(g, sfx_stnmov);
             g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
                 .routine
                 .expect("non-null function pointer")(g, 1);
@@ -1381,26 +1381,26 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
                     .routine
                     .expect("non-null function pointer")(g, 1);
-                S_StartSoundNoOrigin(g, sfx_stnmov as i32);
+                S_StartSoundNoOrigin(g, sfx_stnmov);
             } else {
                 g.m_menu.menus[g.m_menu.currentMenu].items[g.m_menu.itemOn as usize]
                     .routine
                     .expect("non-null function pointer")(g, g.m_menu.itemOn as i32);
-                S_StartSoundNoOrigin(g, sfx_pistol as i32);
+                S_StartSoundNoOrigin(g, sfx_pistol);
             }
         }
         return true;
     } else if key == g.m_controls.key_menu_activate {
         g.m_menu.menus[g.m_menu.currentMenu].lastOn = g.m_menu.itemOn;
         M_ClearMenus(g);
-        S_StartSoundNoOrigin(g, sfx_swtchx as i32);
+        S_StartSoundNoOrigin(g, sfx_swtchx);
         return true;
     } else if key == g.m_controls.key_menu_back {
         g.m_menu.menus[g.m_menu.currentMenu].lastOn = g.m_menu.itemOn;
         if g.m_menu.menus[g.m_menu.currentMenu].prevMenu.is_some() {
             g.m_menu.currentMenu = g.m_menu.menus[g.m_menu.currentMenu].prevMenu.unwrap();
             g.m_menu.itemOn = g.m_menu.menus[g.m_menu.currentMenu].lastOn;
-            S_StartSoundNoOrigin(g, sfx_swtchn as i32);
+            S_StartSoundNoOrigin(g, sfx_swtchn);
         }
         return true;
     } else if ch != 0 || IsNullKey(key) {
@@ -1408,7 +1408,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
         while i < g.m_menu.menus[g.m_menu.currentMenu].numitems as i32 {
             if g.m_menu.menus[g.m_menu.currentMenu].items[i as usize].alphaKey as i32 == ch {
                 g.m_menu.itemOn = i as i16;
-                S_StartSoundNoOrigin(g, sfx_pstop as i32);
+                S_StartSoundNoOrigin(g, sfx_pstop);
                 return true;
             }
             i += 1;
@@ -1417,7 +1417,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
         while i <= g.m_menu.itemOn as i32 {
             if g.m_menu.menus[g.m_menu.currentMenu].items[i as usize].alphaKey as i32 == ch {
                 g.m_menu.itemOn = i as i16;
-                S_StartSoundNoOrigin(g, sfx_pstop as i32);
+                S_StartSoundNoOrigin(g, sfx_pstop);
                 return true;
             }
             i += 1;
@@ -1576,8 +1576,8 @@ pub struct MMenuState {
     pub epi: i32,
     pub detailNames: [&'static str; 2],
     pub msgNames: [&'static str; 2],
-    pub quitsounds: [i32; 8],
-    pub quitsounds2: [i32; 8],
+    pub quitsounds: [sfxenum_t; 8],
+    pub quitsounds2: [sfxenum_t; 8],
 }
 impl MMenuState {
     pub const fn new() -> Self {
@@ -1638,24 +1638,12 @@ impl MMenuState {
             detailNames: ["M_GDHIGH", "M_GDLOW"],
             msgNames: ["M_MSGOFF", "M_MSGON"],
             quitsounds: [
-                sfx_pldeth as i32,
-                sfx_dmpain as i32,
-                sfx_popain as i32,
-                sfx_slop as i32,
-                sfx_telept as i32,
-                sfx_posit1 as i32,
-                sfx_posit3 as i32,
-                sfx_sgtatk as i32,
+                sfx_pldeth, sfx_dmpain, sfx_popain, sfx_slop, sfx_telept, sfx_posit1, sfx_posit3,
+                sfx_sgtatk,
             ],
             quitsounds2: [
-                sfx_vilact as i32,
-                sfx_getpow as i32,
-                sfx_boscub as i32,
-                sfx_slop as i32,
-                sfx_skeswg as i32,
-                sfx_kntdth as i32,
-                sfx_bspact as i32,
-                sfx_sgtatk as i32,
+                sfx_vilact, sfx_getpow, sfx_boscub, sfx_slop, sfx_skeswg, sfx_kntdth, sfx_bspact,
+                sfx_sgtatk,
             ],
         }
     }

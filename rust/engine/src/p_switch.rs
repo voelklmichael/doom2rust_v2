@@ -77,7 +77,7 @@ pub fn P_StartButton(g: &mut GameState, line: LineRef, w: bwhere_e, texture: i32
 }
 pub fn P_ChangeSwitchTexture(g: &mut GameState, line: LineRef, useAgain: i32) {
     let mut i: i32;
-    let mut sound: i32;
+    let mut sound: sfxenum_t;
     if useAgain == 0 {
         line.get_mut(&mut g.p_setup).special = 0_i16;
     }
@@ -96,9 +96,9 @@ pub fn P_ChangeSwitchTexture(g: &mut GameState, line: LineRef, useAgain: i32) {
         __s
     }]
     .bottomtexture as i32;
-    sound = sfx_swtchn as i32;
+    sound = sfx_swtchn;
     if line.get(&g.p_setup).special as i32 == 11 {
-        sound = sfx_swtchx as i32;
+        sound = sfx_swtchx;
     }
     i = 0;
     while i < g.p_switch.numswitches * 2 {

@@ -201,13 +201,13 @@ fn origin_xy(g: &GameState, o: SoundOrigin) -> (Fixed, Fixed) {
     }
 }
 /// `S_StartSound` without an origin (menus, intermission, HUD): always full volume, centred.
-pub fn S_StartSoundNoOrigin(g: &mut GameState, sfx_id: i32) {
+pub fn S_StartSoundNoOrigin(g: &mut GameState, sfx_id: sfxenum_t) {
     S_StartSound(g, SoundOrigin::None, sfx_id)
 }
-pub fn S_StartSound(g: &mut GameState, origin: SoundOrigin, sfx_id: i32) {
+pub fn S_StartSound(g: &mut GameState, origin: SoundOrigin, sfx_id: sfxenum_t) {
     let mut sep: i32 = 0;
     let mut volume = g.s_sound.snd_SfxVolume;
-    if sfx_id < 1 || sfx_id > NUMSFX as i32 {
+    if sfx_id < 1 || sfx_id > NUMSFX {
         I_Error(g, &::alloc::format!("Bad sfx #: {}", sfx_id));
     }
     let sfx = sfx_id as usize;

@@ -182,9 +182,9 @@ pub fn HU_Ticker(g: &mut GameState) {
                             g.hu_stuff.message_on = true;
                             g.hu_stuff.message_counter = HU_MSGTIMEOUT;
                             if g.doomstat.gamemode == commercial {
-                                S_StartSoundNoOrigin(g, sfx_radio as i32);
+                                S_StartSoundNoOrigin(g, sfx_radio);
                             } else {
-                                S_StartSoundNoOrigin(g, sfx_tink as i32);
+                                S_StartSoundNoOrigin(g, sfx_tink);
                             }
                         }
                         HUlib_resetIText(&mut g.hu_stuff.w_inputbuffer[i as usize]);
