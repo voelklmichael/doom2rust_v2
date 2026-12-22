@@ -340,7 +340,7 @@ pub fn P_SpawnMobj(g: &mut GameState, x: Fixed, y: Fixed, z: Fixed, type_0: mobj
     if g.g_game.gameskill != sk_nightmare {
         g.p_tick.mobj_mut(mobj).reactiontime = info.reactiontime;
     }
-    g.p_tick.mobj_mut(mobj).lastlook = P_Random(g) % MAXPLAYERS;
+    g.p_tick.mobj_mut(mobj).lastlook = P_Random(g) as usize % MAXPLAYERS;
     let st: state_t = g.info.states[(info.spawnstate) as usize];
     g.p_tick.mobj_mut(mobj).state = StateRef::from_index(info.spawnstate);
     g.p_tick.mobj_mut(mobj).tics = st.tics;
@@ -427,12 +427,13 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
     if mthing.type_0 as i32 == 0 {
         return;
     }
-    if !g.g_game.playeringame[(mthing.type_0 as i32 - 1) as usize] {
+    let n = mthing.type_0 as usize - 1;
+    if !g.g_game.playeringame[n] {
         return;
     }
-    let p: PlayerRef = PlayerRef::from_index((mthing.type_0 as i32 - 1) as i64);
+    let p: PlayerRef = PlayerRef::from_index(n as i64);
     if p.get(&g.g_game).playerstate == PST_REBORN {
-        G_PlayerReborn(g, mthing.type_0 as i32 - 1);
+        G_PlayerReborn(g, n);
     }
     let x: Fixed = Fixed((mthing.x as i32) << FRACBITS);
     let y: Fixed = Fixed((mthing.y as i32) << FRACBITS);
@@ -459,7 +460,7 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
             p.get_mut(&mut g.g_game).cards[i as usize] = true;
         }
     }
-    if mthing.type_0 as i32 - 1 == g.g_game.consoleplayer {
+    if mthing.type_0 as usize == g.g_game.consoleplayer + 1 {
         ST_Start(g);
         HU_Start(g);
     }

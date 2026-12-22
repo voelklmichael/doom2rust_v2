@@ -675,14 +675,14 @@ pub fn WI_drawNoState(g: &mut GameState) {
     g.wi_stuff.snl_pointeron = true;
     WI_drawShowNextLoc(g);
 }
-pub fn WI_fragSum(g: &mut GameState, playernum: i32) -> i32 {
+pub fn WI_fragSum(g: &mut GameState, playernum: usize) -> i32 {
     let mut frags_0: i32 = 0;
     for i in 0..MAXPLAYERS {
-        if g.g_game.playeringame[i as usize] && i != playernum {
-            frags_0 += g.g_game.wminfo.plyr[playernum as usize].frags[i as usize];
+        if g.g_game.playeringame[i] && i != playernum {
+            frags_0 += g.g_game.wminfo.plyr[playernum].frags[i];
         }
     }
-    frags_0 -= g.g_game.wminfo.plyr[playernum as usize].frags[playernum as usize];
+    frags_0 -= g.g_game.wminfo.plyr[playernum].frags[playernum];
     frags_0
 }
 pub fn WI_initDeathmatchStats(g: &mut GameState) {
@@ -691,13 +691,13 @@ pub fn WI_initDeathmatchStats(g: &mut GameState) {
     g.wi_stuff.dm_state = 1;
     g.wi_stuff.cnt_pause = TICRATE;
     for i in 0..MAXPLAYERS {
-        if g.g_game.playeringame[i as usize] {
+        if g.g_game.playeringame[i] {
             for j in 0..MAXPLAYERS {
-                if g.g_game.playeringame[j as usize] {
-                    g.wi_stuff.dm_frags[i as usize][j as usize] = 0;
+                if g.g_game.playeringame[j] {
+                    g.wi_stuff.dm_frags[i][j] = 0;
                 }
             }
-            g.wi_stuff.dm_totals[i as usize] = 0;
+            g.wi_stuff.dm_totals[i] = 0;
         }
     }
     WI_initAnimatedBack(g);
@@ -708,14 +708,13 @@ pub fn WI_updateDeathmatchStats(g: &mut GameState) {
     if g.wi_stuff.acceleratestage != 0 && g.wi_stuff.dm_state != 4 {
         g.wi_stuff.acceleratestage = 0;
         for i in 0..MAXPLAYERS {
-            if g.g_game.playeringame[i as usize] {
+            if g.g_game.playeringame[i] {
                 for j in 0..MAXPLAYERS {
-                    if g.g_game.playeringame[j as usize] {
-                        g.wi_stuff.dm_frags[i as usize][j as usize] =
-                            g.g_game.wminfo.plyr[i as usize].frags[j as usize];
+                    if g.g_game.playeringame[j] {
+                        g.wi_stuff.dm_frags[i][j] = g.g_game.wminfo.plyr[i].frags[j];
                     }
                 }
-                g.wi_stuff.dm_totals[i as usize] = WI_fragSum(g, i);
+                g.wi_stuff.dm_totals[i] = WI_fragSum(g, i);
             }
         }
         S_StartSoundNoOrigin(g, sfx_barexp);
@@ -727,24 +726,22 @@ pub fn WI_updateDeathmatchStats(g: &mut GameState) {
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
-            if g.g_game.playeringame[i as usize] {
+            if g.g_game.playeringame[i] {
                 for j in 0..MAXPLAYERS {
-                    if g.g_game.playeringame[j as usize]
-                        && g.wi_stuff.dm_frags[i as usize][j as usize]
-                            != g.g_game.wminfo.plyr[i as usize].frags[j as usize]
+                    if g.g_game.playeringame[j]
+                        && g.wi_stuff.dm_frags[i][j] != g.g_game.wminfo.plyr[i].frags[j]
                     {
-                        if g.g_game.wminfo.plyr[i as usize].frags[j as usize] < 0 {
-                            g.wi_stuff.dm_frags[i as usize][j as usize] -= 1;
+                        if g.g_game.wminfo.plyr[i].frags[j] < 0 {
+                            g.wi_stuff.dm_frags[i][j] -= 1;
                         } else {
-                            g.wi_stuff.dm_frags[i as usize][j as usize] += 1;
+                            g.wi_stuff.dm_frags[i][j] += 1;
                         }
-                        g.wi_stuff.dm_frags[i as usize][j as usize] =
-                            g.wi_stuff.dm_frags[i as usize][j as usize].clamp(-99, 99);
+                        g.wi_stuff.dm_frags[i][j] = g.wi_stuff.dm_frags[i][j].clamp(-99, 99);
                         stillticking = true;
                     }
                 }
-                g.wi_stuff.dm_totals[i as usize] = WI_fragSum(g, i);
-                g.wi_stuff.dm_totals[i as usize] = g.wi_stuff.dm_totals[i as usize].clamp(-99, 99);
+                g.wi_stuff.dm_totals[i] = WI_fragSum(g, i);
+                g.wi_stuff.dm_totals[i] = g.wi_stuff.dm_totals[i].clamp(-99, 99);
             }
         }
         if !stillticking {
@@ -791,27 +788,27 @@ pub fn WI_drawDeathmatchStats(g: &mut GameState) {
     x = DM_MATRIXX + DM_SPACINGX;
     y = DM_MATRIXY;
     for i in 0..MAXPLAYERS {
-        if g.g_game.playeringame[i as usize] {
+        if g.g_game.playeringame[i] {
             V_DrawPatch(
                 g,
-                x - patch_width(g, g.wi_stuff.p[i as usize]) / 2,
+                x - patch_width(g, g.wi_stuff.p[i]) / 2,
                 DM_MATRIXY - WI_SPACINGY,
-                g.wi_stuff.p[i as usize],
+                g.wi_stuff.p[i],
             );
             V_DrawPatch(
                 g,
-                DM_MATRIXX - patch_width(g, g.wi_stuff.p[i as usize]) / 2,
+                DM_MATRIXX - patch_width(g, g.wi_stuff.p[i]) / 2,
                 y,
-                g.wi_stuff.p[i as usize],
+                g.wi_stuff.p[i],
             );
             if i == g.wi_stuff.me {
                 {
-                    let __a0 = x - patch_width(g, g.wi_stuff.p[i as usize]) / 2;
+                    let __a0 = x - patch_width(g, g.wi_stuff.p[i]) / 2;
                     let __a2 = g.wi_stuff.bstar;
                     V_DrawPatch(g, __a0, DM_MATRIXY - WI_SPACINGY, __a2);
                 };
                 {
-                    let __a0 = DM_MATRIXX - patch_width(g, g.wi_stuff.p[i as usize]) / 2;
+                    let __a0 = DM_MATRIXX - patch_width(g, g.wi_stuff.p[i]) / 2;
                     let __a2 = g.wi_stuff.star;
                     V_DrawPatch(g, __a0, y, __a2);
                 };
@@ -824,18 +821,18 @@ pub fn WI_drawDeathmatchStats(g: &mut GameState) {
     let w: i32 = patch_width(g, g.wi_stuff.num[0_usize]);
     for i in 0..MAXPLAYERS {
         x = DM_MATRIXX + DM_SPACINGX;
-        if g.g_game.playeringame[i as usize] {
+        if g.g_game.playeringame[i] {
             for j in 0..MAXPLAYERS {
-                if g.g_game.playeringame[j as usize] {
+                if g.g_game.playeringame[j] {
                     {
-                        let __a2 = g.wi_stuff.dm_frags[i as usize][j as usize];
+                        let __a2 = g.wi_stuff.dm_frags[i][j];
                         WI_drawNum(g, x + w, y, __a2, 2);
                     };
                 }
                 x += DM_SPACINGX;
             }
             {
-                let __a2 = g.wi_stuff.dm_totals[i as usize];
+                let __a2 = g.wi_stuff.dm_totals[i];
                 WI_drawNum(g, DM_TOTALSX + w, y, __a2, 2);
             };
         }
@@ -848,11 +845,11 @@ pub fn WI_initNetgameStats(g: &mut GameState) {
     g.wi_stuff.ng_state = 1;
     g.wi_stuff.cnt_pause = TICRATE;
     for i in 0..MAXPLAYERS {
-        if !(!g.g_game.playeringame[i as usize]) {
-            g.wi_stuff.cnt_frags[i as usize] = 0;
-            g.wi_stuff.cnt_secret[i as usize] = g.wi_stuff.cnt_frags[i as usize];
-            g.wi_stuff.cnt_items[i as usize] = g.wi_stuff.cnt_secret[i as usize];
-            g.wi_stuff.cnt_kills[i as usize] = g.wi_stuff.cnt_items[i as usize];
+        if !(!g.g_game.playeringame[i]) {
+            g.wi_stuff.cnt_frags[i] = 0;
+            g.wi_stuff.cnt_secret[i] = g.wi_stuff.cnt_frags[i];
+            g.wi_stuff.cnt_items[i] = g.wi_stuff.cnt_secret[i];
+            g.wi_stuff.cnt_kills[i] = g.wi_stuff.cnt_items[i];
             g.wi_stuff.dofrags += WI_fragSum(g, i);
         }
     }
@@ -866,15 +863,15 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
     if g.wi_stuff.acceleratestage != 0 && g.wi_stuff.ng_state != 10 {
         g.wi_stuff.acceleratestage = 0;
         for i in 0..MAXPLAYERS {
-            if !(!g.g_game.playeringame[i as usize]) {
-                g.wi_stuff.cnt_kills[i as usize] =
-                    g.g_game.wminfo.plyr[i as usize].skills * 100 / g.g_game.wminfo.maxkills;
-                g.wi_stuff.cnt_items[i as usize] =
-                    g.g_game.wminfo.plyr[i as usize].sitems * 100 / g.g_game.wminfo.maxitems;
-                g.wi_stuff.cnt_secret[i as usize] =
-                    g.g_game.wminfo.plyr[i as usize].ssecret * 100 / g.g_game.wminfo.maxsecret;
+            if !(!g.g_game.playeringame[i]) {
+                g.wi_stuff.cnt_kills[i] =
+                    g.g_game.wminfo.plyr[i].skills * 100 / g.g_game.wminfo.maxkills;
+                g.wi_stuff.cnt_items[i] =
+                    g.g_game.wminfo.plyr[i].sitems * 100 / g.g_game.wminfo.maxitems;
+                g.wi_stuff.cnt_secret[i] =
+                    g.g_game.wminfo.plyr[i].ssecret * 100 / g.g_game.wminfo.maxsecret;
                 if g.wi_stuff.dofrags != 0 {
-                    g.wi_stuff.cnt_frags[i as usize] = WI_fragSum(g, i);
+                    g.wi_stuff.cnt_frags[i] = WI_fragSum(g, i);
                 }
             }
         }
@@ -887,13 +884,13 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
-            if !(!g.g_game.playeringame[i as usize]) {
-                g.wi_stuff.cnt_kills[i as usize] += 2;
-                if g.wi_stuff.cnt_kills[i as usize]
-                    >= g.g_game.wminfo.plyr[i as usize].skills * 100 / g.g_game.wminfo.maxkills
+            if !(!g.g_game.playeringame[i]) {
+                g.wi_stuff.cnt_kills[i] += 2;
+                if g.wi_stuff.cnt_kills[i]
+                    >= g.g_game.wminfo.plyr[i].skills * 100 / g.g_game.wminfo.maxkills
                 {
-                    g.wi_stuff.cnt_kills[i as usize] =
-                        g.g_game.wminfo.plyr[i as usize].skills * 100 / g.g_game.wminfo.maxkills;
+                    g.wi_stuff.cnt_kills[i] =
+                        g.g_game.wminfo.plyr[i].skills * 100 / g.g_game.wminfo.maxkills;
                 } else {
                     stillticking = true;
                 }
@@ -909,13 +906,13 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
-            if !(!g.g_game.playeringame[i as usize]) {
-                g.wi_stuff.cnt_items[i as usize] += 2;
-                if g.wi_stuff.cnt_items[i as usize]
-                    >= g.g_game.wminfo.plyr[i as usize].sitems * 100 / g.g_game.wminfo.maxitems
+            if !(!g.g_game.playeringame[i]) {
+                g.wi_stuff.cnt_items[i] += 2;
+                if g.wi_stuff.cnt_items[i]
+                    >= g.g_game.wminfo.plyr[i].sitems * 100 / g.g_game.wminfo.maxitems
                 {
-                    g.wi_stuff.cnt_items[i as usize] =
-                        g.g_game.wminfo.plyr[i as usize].sitems * 100 / g.g_game.wminfo.maxitems;
+                    g.wi_stuff.cnt_items[i] =
+                        g.g_game.wminfo.plyr[i].sitems * 100 / g.g_game.wminfo.maxitems;
                 } else {
                     stillticking = true;
                 }
@@ -931,13 +928,13 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
-            if !(!g.g_game.playeringame[i as usize]) {
-                g.wi_stuff.cnt_secret[i as usize] += 2;
-                if g.wi_stuff.cnt_secret[i as usize]
-                    >= g.g_game.wminfo.plyr[i as usize].ssecret * 100 / g.g_game.wminfo.maxsecret
+            if !(!g.g_game.playeringame[i]) {
+                g.wi_stuff.cnt_secret[i] += 2;
+                if g.wi_stuff.cnt_secret[i]
+                    >= g.g_game.wminfo.plyr[i].ssecret * 100 / g.g_game.wminfo.maxsecret
                 {
-                    g.wi_stuff.cnt_secret[i as usize] =
-                        g.g_game.wminfo.plyr[i as usize].ssecret * 100 / g.g_game.wminfo.maxsecret;
+                    g.wi_stuff.cnt_secret[i] =
+                        g.g_game.wminfo.plyr[i].ssecret * 100 / g.g_game.wminfo.maxsecret;
                 } else {
                     stillticking = true;
                 }
@@ -953,11 +950,11 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
-            if !(!g.g_game.playeringame[i as usize]) {
-                g.wi_stuff.cnt_frags[i as usize] += 1;
+            if !(!g.g_game.playeringame[i]) {
+                g.wi_stuff.cnt_frags[i] += 1;
                 fsum = WI_fragSum(g, i);
-                if g.wi_stuff.cnt_frags[i as usize] >= fsum {
-                    g.wi_stuff.cnt_frags[i as usize] = fsum;
+                if g.wi_stuff.cnt_frags[i] >= fsum {
+                    g.wi_stuff.cnt_frags[i] = fsum;
                 } else {
                     stillticking = true;
                 }
@@ -1031,40 +1028,35 @@ pub fn WI_drawNetgameStats(g: &mut GameState) {
     }
     y = NG_STATSY + patch_height(g, g.wi_stuff.kills);
     for i in 0..MAXPLAYERS {
-        if !(!g.g_game.playeringame[i as usize]) {
+        if !(!g.g_game.playeringame[i]) {
             x = 32 + patch_width(g, g.wi_stuff.star) / 2 + 32 * (g.wi_stuff.dofrags == 0) as i32;
-            V_DrawPatch(
-                g,
-                x - patch_width(g, g.wi_stuff.p[i as usize]),
-                y,
-                g.wi_stuff.p[i as usize],
-            );
+            V_DrawPatch(g, x - patch_width(g, g.wi_stuff.p[i]), y, g.wi_stuff.p[i]);
             if i == g.wi_stuff.me {
                 {
-                    let __a0 = x - patch_width(g, g.wi_stuff.p[i as usize]);
+                    let __a0 = x - patch_width(g, g.wi_stuff.p[i]);
                     let __a2 = g.wi_stuff.star;
                     V_DrawPatch(g, __a0, y, __a2);
                 };
             }
             x += NG_SPACINGX;
             {
-                let __a2 = g.wi_stuff.cnt_kills[i as usize];
+                let __a2 = g.wi_stuff.cnt_kills[i];
                 WI_drawPercent(g, x - pwidth, y + 10, __a2);
             };
             x += NG_SPACINGX;
             {
-                let __a2 = g.wi_stuff.cnt_items[i as usize];
+                let __a2 = g.wi_stuff.cnt_items[i];
                 WI_drawPercent(g, x - pwidth, y + 10, __a2);
             };
             x += NG_SPACINGX;
             {
-                let __a2 = g.wi_stuff.cnt_secret[i as usize];
+                let __a2 = g.wi_stuff.cnt_secret[i];
                 WI_drawPercent(g, x - pwidth, y + 10, __a2);
             };
             x += NG_SPACINGX;
             if g.wi_stuff.dofrags != 0 {
                 {
-                    let __a2 = g.wi_stuff.cnt_frags[i as usize];
+                    let __a2 = g.wi_stuff.cnt_frags[i];
                     WI_drawNum(g, x, y + 10, __a2, -1);
                 };
             }
@@ -1089,12 +1081,12 @@ pub fn WI_updateStats(g: &mut GameState) {
     if g.wi_stuff.acceleratestage != 0 && g.wi_stuff.sp_state != 10 {
         g.wi_stuff.acceleratestage = 0;
         g.wi_stuff.cnt_kills[0_usize] =
-            g.g_game.wminfo.plyr[g.wi_stuff.me as usize].skills * 100 / g.g_game.wminfo.maxkills;
+            g.g_game.wminfo.plyr[g.wi_stuff.me].skills * 100 / g.g_game.wminfo.maxkills;
         g.wi_stuff.cnt_items[0_usize] =
-            g.g_game.wminfo.plyr[g.wi_stuff.me as usize].sitems * 100 / g.g_game.wminfo.maxitems;
+            g.g_game.wminfo.plyr[g.wi_stuff.me].sitems * 100 / g.g_game.wminfo.maxitems;
         g.wi_stuff.cnt_secret[0_usize] =
-            g.g_game.wminfo.plyr[g.wi_stuff.me as usize].ssecret * 100 / g.g_game.wminfo.maxsecret;
-        g.wi_stuff.cnt_time = g.g_game.wminfo.plyr[g.wi_stuff.me as usize].stime / TICRATE;
+            g.g_game.wminfo.plyr[g.wi_stuff.me].ssecret * 100 / g.g_game.wminfo.maxsecret;
+        g.wi_stuff.cnt_time = g.g_game.wminfo.plyr[g.wi_stuff.me].stime / TICRATE;
         g.wi_stuff.cnt_par = g.g_game.wminfo.partime / TICRATE;
         S_StartSoundNoOrigin(g, sfx_barexp);
         g.wi_stuff.sp_state = 10;
@@ -1105,11 +1097,10 @@ pub fn WI_updateStats(g: &mut GameState) {
             S_StartSoundNoOrigin(g, sfx_pistol);
         }
         if g.wi_stuff.cnt_kills[0_usize]
-            >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].skills * 100 / g.g_game.wminfo.maxkills
+            >= g.g_game.wminfo.plyr[g.wi_stuff.me].skills * 100 / g.g_game.wminfo.maxkills
         {
-            g.wi_stuff.cnt_kills[0_usize] = g.g_game.wminfo.plyr[g.wi_stuff.me as usize].skills
-                * 100
-                / g.g_game.wminfo.maxkills;
+            g.wi_stuff.cnt_kills[0_usize] =
+                g.g_game.wminfo.plyr[g.wi_stuff.me].skills * 100 / g.g_game.wminfo.maxkills;
             S_StartSoundNoOrigin(g, sfx_barexp);
             g.wi_stuff.sp_state += 1;
         }
@@ -1119,11 +1110,10 @@ pub fn WI_updateStats(g: &mut GameState) {
             S_StartSoundNoOrigin(g, sfx_pistol);
         }
         if g.wi_stuff.cnt_items[0_usize]
-            >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].sitems * 100 / g.g_game.wminfo.maxitems
+            >= g.g_game.wminfo.plyr[g.wi_stuff.me].sitems * 100 / g.g_game.wminfo.maxitems
         {
-            g.wi_stuff.cnt_items[0_usize] = g.g_game.wminfo.plyr[g.wi_stuff.me as usize].sitems
-                * 100
-                / g.g_game.wminfo.maxitems;
+            g.wi_stuff.cnt_items[0_usize] =
+                g.g_game.wminfo.plyr[g.wi_stuff.me].sitems * 100 / g.g_game.wminfo.maxitems;
             S_StartSoundNoOrigin(g, sfx_barexp);
             g.wi_stuff.sp_state += 1;
         }
@@ -1133,12 +1123,10 @@ pub fn WI_updateStats(g: &mut GameState) {
             S_StartSoundNoOrigin(g, sfx_pistol);
         }
         if g.wi_stuff.cnt_secret[0_usize]
-            >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].ssecret * 100
-                / g.g_game.wminfo.maxsecret
+            >= g.g_game.wminfo.plyr[g.wi_stuff.me].ssecret * 100 / g.g_game.wminfo.maxsecret
         {
-            g.wi_stuff.cnt_secret[0_usize] = g.g_game.wminfo.plyr[g.wi_stuff.me as usize].ssecret
-                * 100
-                / g.g_game.wminfo.maxsecret;
+            g.wi_stuff.cnt_secret[0_usize] =
+                g.g_game.wminfo.plyr[g.wi_stuff.me].ssecret * 100 / g.g_game.wminfo.maxsecret;
             S_StartSoundNoOrigin(g, sfx_barexp);
             g.wi_stuff.sp_state += 1;
         }
@@ -1147,13 +1135,13 @@ pub fn WI_updateStats(g: &mut GameState) {
             S_StartSoundNoOrigin(g, sfx_pistol);
         }
         g.wi_stuff.cnt_time += 3;
-        if g.wi_stuff.cnt_time >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].stime / TICRATE {
-            g.wi_stuff.cnt_time = g.g_game.wminfo.plyr[g.wi_stuff.me as usize].stime / TICRATE;
+        if g.wi_stuff.cnt_time >= g.g_game.wminfo.plyr[g.wi_stuff.me].stime / TICRATE {
+            g.wi_stuff.cnt_time = g.g_game.wminfo.plyr[g.wi_stuff.me].stime / TICRATE;
         }
         g.wi_stuff.cnt_par += 3;
         if g.wi_stuff.cnt_par >= g.g_game.wminfo.partime / TICRATE {
             g.wi_stuff.cnt_par = g.g_game.wminfo.partime / TICRATE;
-            if g.wi_stuff.cnt_time >= g.g_game.wminfo.plyr[g.wi_stuff.me as usize].stime / TICRATE {
+            if g.wi_stuff.cnt_time >= g.g_game.wminfo.plyr[g.wi_stuff.me].stime / TICRATE {
                 S_StartSoundNoOrigin(g, sfx_barexp);
                 g.wi_stuff.sp_state += 1;
             }
@@ -1224,7 +1212,7 @@ pub fn WI_drawStats(g: &mut GameState) {
     }
 }
 pub fn WI_checkForAccelerate(g: &mut GameState) {
-    for i in 0..MAXPLAYERS as usize {
+    for i in 0..MAXPLAYERS {
         if g.g_game.playeringame[i] {
             let player = &mut g.g_game.players[i];
             if player.cmd.buttons as i32 & BT_ATTACK != 0 {
@@ -1341,7 +1329,7 @@ fn WI_loadUnloadData(g: &mut GameState, load: bool) {
     g.wi_stuff.killers = wi_patch(g, load, "WIKILRS");
     g.wi_stuff.victims = wi_patch(g, load, "WIVCTMS");
     g.wi_stuff.total = wi_patch(g, load, "WIMSTT");
-    for i in 0..MAXPLAYERS as usize {
+    for i in 0..MAXPLAYERS {
         let name_s: String = ::alloc::format!("STPB{}", i);
         g.wi_stuff.p[i] = wi_patch(g, load, &name_s);
         let name_s: String = ::alloc::format!("WIBP{}", i + 1);
@@ -1442,7 +1430,7 @@ pub struct WiStuffState {
     pub lnodes: [[point_t; 9]; 4],
     pub NUMANIMS: [i32; 4],
     pub acceleratestage: i32,
-    pub me: i32,
+    pub me: usize,
     pub cnt: i32,
     pub bcnt: i32,
     pub firstrefresh: i32,

@@ -218,7 +218,7 @@ pub fn P_NewChaseDir(g: &mut GameState, actor: MobjRef) {
             return;
         }
     }
-    if P_Random(g) > 200 || (deltay.0 as i32).wrapping_abs() > (deltax.0 as i32).wrapping_abs() {
+    if P_Random(g) > 200 || deltay.0.wrapping_abs() > deltax.0.wrapping_abs() {
         tdir = d[1_usize] as i32;
         d[1_usize] = d[2_usize];
         d[2_usize] = dirtype_t::from_i32(tdir);
@@ -285,10 +285,10 @@ pub fn P_LookForPlayers(g: &mut GameState, actor: MobjRef, allaround: bool) -> b
     let mut an: Angle;
     let mut dist: Fixed;
     c = 0;
-    let stop: i32 = (g.p_tick.mobj(actor).lastlook - 1) & 3;
+    let stop = g.p_tick.mobj(actor).lastlook.wrapping_sub(1) & 3;
     let mut current_block_9: u64;
     loop {
-        if !(!g.g_game.playeringame[g.p_tick.mobj(actor).lastlook as usize]) {
+        if !(!g.g_game.playeringame[g.p_tick.mobj(actor).lastlook]) {
             c += 1;
             if c - 1 == 2 || g.p_tick.mobj(actor).lastlook == stop {
                 return false;
@@ -1156,7 +1156,6 @@ pub fn A_BossDeath(g: &mut GameState, mo: MobjRef) {
         validcount: 0,
         specialdata: SpecialRef::NONE,
     };
-    let mut i: i32;
     if g.doomstat.gamemode == commercial {
         if g.g_game.gamemap != 7 {
             return;
@@ -1169,14 +1168,7 @@ pub fn A_BossDeath(g: &mut GameState, mo: MobjRef) {
     } else if !CheckBossEnd(g, g.p_tick.mobj(mo).type_0) {
         return;
     }
-    i = 0;
-    while i < MAXPLAYERS {
-        if g.g_game.playeringame[i as usize] && g.g_game.players[i as usize].health > 0 {
-            break;
-        }
-        i += 1;
-    }
-    if i == MAXPLAYERS {
+    if !(0..MAXPLAYERS).any(|i| g.g_game.playeringame[i] && g.g_game.players[i].health > 0) {
         return;
     }
     let mut ti_th: usize = 0;

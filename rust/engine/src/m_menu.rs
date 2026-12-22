@@ -830,9 +830,9 @@ pub fn M_Options(g: &mut GameState, _choice: i32) {
 pub fn M_ChangeMessages(g: &mut GameState, _choice: i32) {
     g.m_menu.showMessages = 1 - g.m_menu.showMessages;
     if g.m_menu.showMessages == 0 {
-        g.g_game.players[g.g_game.consoleplayer as usize].message = Some("Messages OFF");
+        g.g_game.players[g.g_game.consoleplayer].message = Some("Messages OFF");
     } else {
-        g.g_game.players[g.g_game.consoleplayer as usize].message = Some("Messages ON");
+        g.g_game.players[g.g_game.consoleplayer].message = Some("Messages ON");
     }
     g.hu_stuff.message_dontfuckwithme = true;
 }
@@ -935,9 +935,9 @@ pub fn M_ChangeDetail(g: &mut GameState, _choice: i32) {
         R_SetViewSize(g, __a0, __a1);
     };
     if g.m_menu.detailLevel == 0 {
-        g.g_game.players[g.g_game.consoleplayer as usize].message = Some("High detail");
+        g.g_game.players[g.g_game.consoleplayer].message = Some("High detail");
     } else {
-        g.g_game.players[g.g_game.consoleplayer as usize].message = Some("Low detail");
+        g.g_game.players[g.g_game.consoleplayer].message = Some("Low detail");
     };
 }
 pub fn M_SizeDisplay(g: &mut GameState, choice: i32) {
@@ -1282,7 +1282,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
             if g.i_video.usegamma > 4 {
                 g.i_video.usegamma = 0;
             }
-            g.g_game.players[g.g_game.consoleplayer as usize].message =
+            g.g_game.players[g.g_game.consoleplayer].message =
                 Some(g.m_menu.gammamsg[g.i_video.usegamma as usize]);
             {
                 let __a0 = W_LumpVecName(g, "PLAYPAL");

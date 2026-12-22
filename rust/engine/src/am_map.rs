@@ -125,7 +125,6 @@ pub fn AM_changeWindowLoc(g: &mut GameState) {
     g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
 }
 pub fn AM_initVariables(g: &mut GameState) {
-    let mut pnum: i32;
     let st_notify: event_t = event_t {
         type_0: ev_keyup,
         data1: AM_MSGENTERED,
@@ -143,17 +142,14 @@ pub fn AM_initVariables(g: &mut GameState) {
     g.am_map.mtof_zoommul = FRACUNIT;
     g.am_map.m_w = (Fixed(g.am_map.f_w) << 16) * g.am_map.scale_ftom;
     g.am_map.m_h = (Fixed(g.am_map.f_h) << 16) * g.am_map.scale_ftom;
-    if g.g_game.playeringame[g.g_game.consoleplayer as usize] {
-        g.am_map.plr = (g.g_game.consoleplayer) as usize;
+    if g.g_game.playeringame[g.g_game.consoleplayer] {
+        g.am_map.plr = g.g_game.consoleplayer;
     } else {
         g.am_map.plr = 0_usize;
-        pnum = 0;
-        while pnum < MAXPLAYERS {
-            if g.g_game.playeringame[pnum as usize] {
-                g.am_map.plr = (pnum) as usize;
+        for pnum in 0..MAXPLAYERS {
+            if g.g_game.playeringame[pnum] {
+                g.am_map.plr = pnum;
                 break;
-            } else {
-                pnum += 1;
             }
         }
     }
@@ -814,9 +810,9 @@ pub fn AM_drawPlayers(g: &mut GameState) {
     }
     for i in 0..MAXPLAYERS {
         their_color += 1;
-        p = (i) as usize;
+        p = i;
         if !(g.g_game.deathmatch != 0 && !g.g_game.singledemo && p != g.am_map.plr)
-            && !(!g.g_game.playeringame[i as usize])
+            && !(!g.g_game.playeringame[i])
         {
             if g.g_game.players[p].powers[pw_invisibility] != 0 {
                 color = 246;

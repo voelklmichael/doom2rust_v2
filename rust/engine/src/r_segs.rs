@@ -166,10 +166,10 @@ pub fn R_RenderSegLoop(g: &mut GameState) {
                 .fine();
             // Vanilla indexes finetangent[4096] with angle 0..8191; the upper half reads past the table,
             // into the table that follows it in the C binary (finesine). Reproduce that (docs/DEVIATIONS.md).
-            let tan = if (angle as usize) < g.tables.finetangent.len() {
-                g.tables.finetangent[angle as usize]
+            let tan = if angle < g.tables.finetangent.len() {
+                g.tables.finetangent[angle]
             } else {
-                g.tables.finesine[angle as usize - g.tables.finetangent.len()]
+                g.tables.finesine[angle - g.tables.finetangent.len()]
             };
             texturecolumn = g.r_segs.rw_offset - (Fixed(tan.0) * g.r_segs.rw_distance);
             texturecolumn >>= FRACBITS;

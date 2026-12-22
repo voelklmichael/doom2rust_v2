@@ -30,7 +30,7 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
         })
         .count();
     mix(&mut h, nmobj as u32);
-    for i in 0..MAXPLAYERS as usize {
+    for i in 0..MAXPLAYERS {
         if !g.g_game.playeringame[i] {
             continue;
         }
