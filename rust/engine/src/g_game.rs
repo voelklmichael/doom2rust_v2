@@ -26,6 +26,7 @@ use crate::r_draw::R_FillBackScreen;
 use crate::r_main::{R_ExecuteSetViewSize, R_PointInSubsector};
 use crate::roster::RosterState;
 use crate::s_sound::{S_PauseSound, S_ResumeSound, S_StartSound, SoundOrigin};
+use crate::sim::AsSim;
 use crate::sim::Sim;
 use crate::st_stuff::{ST_Responder, ST_Ticker};
 use crate::types::MobjRef;

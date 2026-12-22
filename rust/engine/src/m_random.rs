@@ -5,9 +5,9 @@ pub fn P_Random(g: &mut Sim) -> i32 {
     g.m_random.prndindex = (g.m_random.prndindex + 1) & 0xff_i32;
     RNDTABLE[g.m_random.prndindex as usize] as i32
 }
-pub fn M_Random(g: &mut GameState) -> i32 {
-    g.m_random.rndindex = (g.m_random.rndindex + 1) & 0xff_i32;
-    RNDTABLE[g.m_random.rndindex as usize] as i32
+pub fn M_Random(random: &mut MRandomState) -> i32 {
+    random.rndindex = (random.rndindex + 1) & 0xff_i32;
+    RNDTABLE[random.rndindex as usize] as i32
 }
 pub fn M_ClearRandom(g: &mut GameState) {
     g.m_random.prndindex = 0;

@@ -50,18 +50,18 @@ pub fn I_SetMusicVolume(g: &mut GameState, volume: i32) {
 pub fn I_PauseSong(g: &mut GameState) {
     g.host.sound(SoundCmd::PauseSong);
 }
-pub fn I_ResumeSong(g: &mut GameState) {
+pub fn I_ResumeSong(g: &mut Sim) {
     g.host.sound(SoundCmd::ResumeSong);
 }
 /// Keeps the MUS data until the song is played; the handle is always 1.
-pub fn I_RegisterSong(g: &mut GameState, data: &[u8]) -> usize {
+pub fn I_RegisterSong(g: &mut Sim, data: &[u8]) -> usize {
     g.i_sound.song = data.to_vec();
     1
 }
-pub fn I_UnRegisterSong(g: &mut GameState) {
+pub fn I_UnRegisterSong(g: &mut Sim) {
     g.i_sound.song = Vec::new();
 }
-pub fn I_PlaySong(g: &mut GameState, looping: bool) {
+pub fn I_PlaySong(g: &mut Sim, looping: bool) {
     let data = core::mem::take(&mut g.i_sound.song);
     g.host.sound(SoundCmd::PlaySong {
         data: &data,
@@ -69,7 +69,7 @@ pub fn I_PlaySong(g: &mut GameState, looping: bool) {
     });
     g.i_sound.song = data;
 }
-pub fn I_StopSong(g: &mut GameState) {
+pub fn I_StopSong(g: &mut Sim) {
     g.host.sound(SoundCmd::StopSong);
 }
 pub struct ISoundState {

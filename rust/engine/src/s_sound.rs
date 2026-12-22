@@ -12,6 +12,7 @@ use crate::types::*;
 
 use crate::game::GameState;
 use crate::r_main::R_PointToAngle2;
+use crate::sim::AsSim;
 use crate::w_wad::{W_GetNumForName, W_LumpVec};
 pub fn S_Init(g: &mut GameState, sfxVolume_0: i32, musicVolume_0: i32) {
     S_SetSfxVolume(g, sfxVolume_0);
@@ -190,8 +191,9 @@ fn origin_xy(g: &Sim, o: SoundOrigin) -> (Fixed, Fixed) {
     }
 }
 /// `S_StartSound` without an origin (menus, intermission, HUD): always full volume, centred.
-pub fn S_StartSoundNoOrigin(g: &mut GameState, sfx_id: sfxenum_t) {
-    S_StartSound(&mut g.sim(), SoundOrigin::None, sfx_id)
+pub fn S_StartSoundNoOrigin<T: AsSim>(game: &mut T, sfx_id: sfxenum_t) {
+    let g = &mut game.sim();
+    S_StartSound(g, SoundOrigin::None, sfx_id)
 }
 pub fn S_StartSound(g: &mut Sim, origin: SoundOrigin, sfx_id: sfxenum_t) {
     let mut sep: i32 = 0;
@@ -250,7 +252,7 @@ pub fn S_PauseSound(g: &mut GameState) {
 }
 pub fn S_ResumeSound(g: &mut GameState) {
     if g.s_sound.mus_playing.is_some() && g.s_sound.mus_paused {
-        I_ResumeSong(g);
+        I_ResumeSong(&mut g.sim());
         g.s_sound.mus_paused = false;
     }
 }
@@ -306,10 +308,12 @@ pub fn S_SetSfxVolume(g: &mut GameState, volume: i32) {
     }
     g.s_sound.snd_SfxVolume = volume;
 }
-pub fn S_StartMusic(g: &mut GameState, m_id: i32) {
+pub fn S_StartMusic<T: AsSim>(game: &mut T, m_id: i32) {
+    let g = &mut game.sim();
     S_ChangeMusic(g, m_id, false);
 }
-pub fn S_ChangeMusic(g: &mut GameState, mut musicnum: i32, looping: bool) {
+pub fn S_ChangeMusic<T: AsSim>(game: &mut T, mut musicnum: i32, looping: bool) {
+    let g = &mut game.sim();
     if musicnum == mus_intro
         && (crate::i_sound::SND_MUSICDEVICE == SNDDEVICE_ADLIB as i32
             || crate::i_sound::SND_MUSICDEVICE == SNDDEVICE_SB as i32)
@@ -317,7 +321,7 @@ pub fn S_ChangeMusic(g: &mut GameState, mut musicnum: i32, looping: bool) {
         musicnum = mus_introa;
     }
     if musicnum <= mus_None || musicnum >= NUMMUSIC {
-        I_Error(g, &::alloc::format!("Bad music number {}", musicnum));
+        panic!("Bad music number {}", musicnum);
     }
     let music = musicnum as usize;
     if g.s_sound.mus_playing == Some(music) {
@@ -335,7 +339,8 @@ pub fn S_ChangeMusic(g: &mut GameState, mut musicnum: i32, looping: bool) {
     I_PlaySong(g, looping);
     g.s_sound.mus_playing = Some(music);
 }
-pub fn S_StopMusic(g: &mut GameState) {
+pub fn S_StopMusic<T: AsSim>(game: &mut T) {
+    let g = &mut game.sim();
     if g.s_sound.mus_playing.is_some() {
         if g.s_sound.mus_paused {
             I_ResumeSong(g);

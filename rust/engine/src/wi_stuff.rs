@@ -412,9 +412,9 @@ pub fn WI_initAnimatedBack(g: &mut GameState) {
         a = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
         a.ctr = -1;
         if a.type_0 == ANIM_ALWAYS {
-            a.nexttic = g.ui.intermission.bcnt + 1 + M_Random(g) % a.period;
+            a.nexttic = g.ui.intermission.bcnt + 1 + M_Random(&mut g.m_random) % a.period;
         } else if a.type_0 == ANIM_RANDOM {
-            a.nexttic = g.ui.intermission.bcnt + 1 + a.data2 + M_Random(g) % a.data1;
+            a.nexttic = g.ui.intermission.bcnt + 1 + a.data2 + M_Random(&mut g.m_random) % a.data1;
         } else if a.type_0 == ANIM_LEVEL {
             a.nexttic = g.ui.intermission.bcnt + 1;
         }
@@ -444,7 +444,8 @@ pub fn WI_updateAnimatedBack(g: &mut GameState) {
                     a.ctr += 1;
                     if a.ctr == a.nanims {
                         a.ctr = -1;
-                        a.nexttic = g.ui.intermission.bcnt + a.data2 + M_Random(g) % a.data1;
+                        a.nexttic =
+                            g.ui.intermission.bcnt + a.data2 + M_Random(&mut g.m_random) % a.data1;
                     } else {
                         a.nexttic = g.ui.intermission.bcnt + a.period;
                     }

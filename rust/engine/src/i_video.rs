@@ -169,15 +169,15 @@ pub fn I_FinishUpdate(g: &mut GameState) {
     });
 }
 /// `palette` holds 256 RGB triples.
-pub fn I_SetPaletteBytes(g: &mut GameState, palette: &[u8]) {
+pub fn I_SetPaletteBytes(video: &mut IVideoState, palette: &[u8]) {
     for i in 0..256usize {
-        let gamma = &crate::tables::GAMMATABLE[g.i_video.usegamma as usize];
+        let gamma = &crate::tables::GAMMATABLE[video.usegamma as usize];
         let (r, gr, b) = (
             gamma[palette[i * 3] as usize] as u32,
             gamma[palette[i * 3 + 1] as usize] as u32,
             gamma[palette[i * 3 + 2] as usize] as u32,
         );
-        let c = &mut g.i_video.colors[i];
+        let c = &mut video.colors[i];
         c.set_a(0);
         c.set_r(r);
         c.set_g(gr);
