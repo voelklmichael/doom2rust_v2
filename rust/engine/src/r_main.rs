@@ -467,9 +467,3 @@ impl RMainState {
         }
     }
 }
-
-impl Default for RMainState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

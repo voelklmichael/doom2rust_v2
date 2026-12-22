@@ -3,7 +3,7 @@ use crate::game::GameState;
 use crate::m_random::M_Random;
 use crate::prelude::*;
 use crate::types::*;
-use crate::v_video::{V_DrawBlock, V_MarkRect};
+use crate::v_video::V_DrawBlock;
 /// Packs a screen (row major bytes) into column-major 16 bit units (`width` units per row), like
 /// vanilla's `wipe_shittyColMajorXform` (which treated pixel pairs as shorts).
 fn wipe_shittyColMajorXform(bytes: &[u8], width: usize, height: usize) -> Vec<u16> {
@@ -115,7 +115,7 @@ pub fn wipe_exitMelt(g: &mut GameState, _width: i32, _height: i32, _ticks: i32) 
     g.f_wipe.wipe_scr_end = Vec::new();
     0
 }
-pub fn wipe_StartScreen(g: &mut GameState, _x: i32, _y: i32, _width: i32, _height: i32) -> i32 {
+pub fn wipe_StartScreen(g: &mut GameState) -> i32 {
     let n = (SCREENWIDTH * SCREENHEIGHT) as usize;
     g.f_wipe.wipe_scr_start = g.i_video.video[..n].to_vec();
     0
@@ -127,15 +127,7 @@ pub fn wipe_EndScreen(g: &mut GameState, x: i32, y: i32, width: i32, height: i32
     V_DrawBlock(g, x, y, width, height, &start);
     0
 }
-pub fn wipe_ScreenWipe(
-    g: &mut GameState,
-    wipeno: i32,
-    _x: i32,
-    _y: i32,
-    width: i32,
-    height: i32,
-    ticks: i32,
-) -> i32 {
+pub fn wipe_ScreenWipe(g: &mut GameState, wipeno: i32, width: i32, height: i32, ticks: i32) -> i32 {
     let init = [wipe_initColorXForm, wipe_initMelt];
     let doit = [wipe_doColorXForm, wipe_doMelt];
     let exit = [wipe_exitColorXForm, wipe_exitMelt];
@@ -144,7 +136,6 @@ pub fn wipe_ScreenWipe(
         g.f_wipe.go = true;
         init[w](g, width, height, ticks);
     }
-    V_MarkRect(g, 0, 0, width, height);
     let rc = doit[w](g, width, height, ticks);
     if rc != 0 {
         g.f_wipe.go = false;
@@ -171,11 +162,5 @@ impl FWipeState {
             end_s: Vec::new(),
             y: Vec::new(),
         }
-    }
-}
-
-impl Default for FWipeState {
-    fn default() -> Self {
-        Self::new()
     }
 }

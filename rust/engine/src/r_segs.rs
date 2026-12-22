@@ -633,9 +633,3 @@ impl RSegsState {
         }
     }
 }
-
-impl Default for RSegsState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

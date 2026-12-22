@@ -272,9 +272,3 @@ impl PUserState {
         Self { onground: false }
     }
 }
-
-impl Default for PUserState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

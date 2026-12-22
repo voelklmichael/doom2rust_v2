@@ -5,7 +5,7 @@ use crate::prelude::*;
 use crate::types::{
     byte, commercial, Fixed, FRACBITS, FUZZOFF, FUZZTABLE, SBARHEIGHT, SCREENHEIGHT, SCREENWIDTH,
 };
-use crate::v_video::{Screen, V_DrawPatch, V_MarkRect, V_RestoreBuffer, V_UseScreen};
+use crate::v_video::{Screen, V_DrawPatch, V_RestoreBuffer, V_UseScreen};
 use crate::w_wad::Lump;
 use crate::w_wad::W_GetNumForName;
 use crate::w_wad::W_Patch;
@@ -373,7 +373,6 @@ pub fn R_DrawViewBorder(g: &mut GameState) {
         R_VideoErase(g, ofs as u32, side);
         ofs += SCREENWIDTH;
     }
-    V_MarkRect(g, 0, 0, SCREENWIDTH, SCREENHEIGHT - SBARHEIGHT);
 }
 
 pub struct RDrawState {
@@ -455,11 +454,5 @@ impl RDrawState {
             ds_source: 0,
             dscount: 0,
         }
-    }
-}
-
-impl Default for RDrawState {
-    fn default() -> Self {
-        Self::new()
     }
 }

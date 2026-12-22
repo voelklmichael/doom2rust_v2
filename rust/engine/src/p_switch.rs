@@ -780,9 +780,3 @@ impl PSwitchState {
         }
     }
 }
-
-impl Default for PSwitchState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

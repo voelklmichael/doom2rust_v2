@@ -276,11 +276,6 @@ impl Visplane {
     }
 }
 
-impl Default for Visplane {
-    fn default() -> Self {
-        Self::new()
-    }
-}
 /// Null clip pointer (vanilla NULL `short *`).
 pub const CLIP_NULL: isize = isize::MIN;
 /// Layout of `RPlaneState::clipmem`: openings, then the fixed clip arrays of r_things.
@@ -343,11 +338,5 @@ impl RPlaneState {
             cachedxstep: [Fixed(0); 200],
             cachedystep: [Fixed(0); 200],
         }
-    }
-}
-
-impl Default for RPlaneState {
-    fn default() -> Self {
-        Self::new()
     }
 }

@@ -143,7 +143,7 @@ pub fn EV_DoCeiling(g: &mut GameState, line: LineRef, type_0: ceiling_e) -> i32 
             continue;
         }
         rtn = 1;
-        ceiling = P_AddSpecial::<ceiling_t>(g, PU_LEVSPEC);
+        ceiling = P_AddSpecial::<ceiling_t>(g);
         sec.get_mut(&mut g.p_setup).specialdata = ceiling;
         g.p_tick.ceiling_mut(ceiling).sector = sec;
         g.p_tick.ceiling_mut(ceiling).crush = false;
@@ -247,11 +247,5 @@ impl PCeilngState {
         Self {
             activeceilings: [SpecialRef::NONE; 30],
         }
-    }
-}
-
-impl Default for PCeilngState {
-    fn default() -> Self {
-        Self::new()
     }
 }

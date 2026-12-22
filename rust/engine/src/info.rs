@@ -12164,12 +12164,6 @@ impl InfoState {
     }
 }
 
-impl Default for InfoState {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
 crate::arr_ref!(
     StateRef,
     state_t,

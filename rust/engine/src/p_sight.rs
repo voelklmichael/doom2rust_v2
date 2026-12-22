@@ -251,9 +251,3 @@ impl PSightState {
         }
     }
 }
-
-impl Default for PSightState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

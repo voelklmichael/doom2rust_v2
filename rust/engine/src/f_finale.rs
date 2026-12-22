@@ -4,7 +4,7 @@ use crate::prelude::*;
 use crate::r_data::rd_i32;
 use crate::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSoundNoOrigin};
 use crate::types::*;
-use crate::v_video::{V_DrawPatch, V_DrawPatchFlipped, V_MarkRect};
+use crate::v_video::{V_DrawPatch, V_DrawPatchFlipped};
 use crate::w_wad::W_LumpVecName;
 use crate::w_wad::{patch_width, PatchH, W_Patch, W_PatchNum};
 pub fn F_StartFinale(g: &mut GameState) {
@@ -121,7 +121,6 @@ pub fn F_TextWrite(g: &mut GameState) {
             g.i_video.video[y * SCREENWIDTH as usize + x] = src[((y & 63) << 6) + (x & 63)];
         }
     }
-    V_MarkRect(g, 0, 0, SCREENWIDTH, SCREENHEIGHT);
     cx = 10;
     cy = 10;
     count = (g.f_finale.finalecount as i32 - 10) / TEXTSPEED;
@@ -402,7 +401,6 @@ pub fn F_BunnyScroll(g: &mut GameState) {
     let mut stage: i32;
     let p1: PatchH = W_Patch(g, "PFUB2");
     let p2: PatchH = W_Patch(g, "PFUB1");
-    V_MarkRect(g, 0, 0, SCREENWIDTH, SCREENHEIGHT);
     scrolled = 320 - (g.f_finale.finalecount as i32 - 230) / 2;
     scrolled = scrolled.clamp(0, 320);
     for x in 0..SCREENWIDTH {
@@ -754,11 +752,5 @@ impl FFinaleState {
             castonmelee: 0,
             castattacking: false,
         }
-    }
-}
-
-impl Default for FFinaleState {
-    fn default() -> Self {
-        Self::new()
     }
 }

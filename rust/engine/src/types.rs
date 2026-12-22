@@ -1926,7 +1926,6 @@ pub const mus_e1m1: C2RustUnnamed_NUMMUSIC = 1;
 pub const mus_None: C2RustUnnamed_NUMMUSIC = 0;
 pub type C2RustUnnamed_wipe_NUMWIPES = i32;
 pub const wipe_Melt: C2RustUnnamed_wipe_NUMWIPES = 1;
-pub type grabmouse_callback_t = Option<fn(&mut GameState) -> bool>;
 pub const NULL_0: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
 pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
 pub const D_DEVSTR: &str = "Development mode ON.\n";

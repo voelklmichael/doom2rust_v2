@@ -8,9 +8,3 @@ impl ICdmusState {
         Self { cd_Error: 0 }
     }
 }
-
-impl Default for ICdmusState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

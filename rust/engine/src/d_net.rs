@@ -164,9 +164,3 @@ impl DNetState {
         }
     }
 }
-
-impl Default for DNetState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

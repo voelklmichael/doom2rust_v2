@@ -614,9 +614,3 @@ impl PMaputlState {
         }
     }
 }
-
-impl Default for PMaputlState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

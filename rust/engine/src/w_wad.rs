@@ -212,22 +212,6 @@ pub fn patch_leftoffset(g: &GameState, p: PatchH) -> i32 {
 pub fn patch_topoffset(g: &GameState, p: PatchH) -> i32 {
     patch_field(g, p, 6)
 }
-/// Pointer to the cached lump data (valid until the program exits; the tag is ignored,
-/// lumps are never purged).
-pub fn W_CacheLumpNum(g: &mut GameState, lumpnum: i32, _tag: i32) -> *mut ::core::ffi::c_void {
-    if lumpnum as u32 >= g.w_wad.numlumps {
-        I_Error(
-            g,
-            &::alloc::format!("W_CacheLumpNum: {} >= numlumps", lumpnum),
-        );
-    }
-    W_LumpData(g, lumpnum as u32);
-    g.w_wad.lumps[lumpnum as usize].data.as_mut_ptr() as *mut ::core::ffi::c_void
-}
-pub fn W_CacheLumpName(g: &mut GameState, name: &str, tag: i32) -> *mut ::core::ffi::c_void {
-    let n = W_GetNumForName(g, name);
-    W_CacheLumpNum(g, n, tag)
-}
 pub fn W_ReleaseLumpNum(g: &mut GameState, lumpnum: i32) {
     if lumpnum as u32 >= g.w_wad.numlumps {
         I_Error(
@@ -337,11 +321,5 @@ impl WWadState {
                 },
             ],
         }
-    }
-}
-
-impl Default for WWadState {
-    fn default() -> Self {
-        Self::new()
     }
 }

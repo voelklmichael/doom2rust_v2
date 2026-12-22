@@ -204,9 +204,3 @@ impl IInputState {
         }
     }
 }
-
-impl Default for IInputState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

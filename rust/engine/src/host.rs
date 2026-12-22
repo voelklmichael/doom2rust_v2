@@ -130,36 +130,3 @@ macro_rules! host_eprint {
         $g.host.eprint(&s)
     }};
 }
-
-/// A host that does nothing; only used to build a `GameState` for `Default`.
-pub struct NullHost;
-impl Host for NullHost {
-    fn read_file(&mut self, _: &str) -> Option<Vec<u8>> {
-        None
-    }
-    fn write_file(&mut self, _: &str, _: &[u8]) -> bool {
-        false
-    }
-    fn remove_file(&mut self, _: &str) {}
-    fn rename_file(&mut self, _: &str, _: &str) {}
-    fn file_exists(&mut self, _: &str) -> bool {
-        false
-    }
-    fn create_dir(&mut self, _: &str) {}
-    fn print(&mut self, _: &str) {}
-    fn eprint(&mut self, _: &str) {}
-    fn fatal(&mut self, msg: &str) -> ! {
-        panic!("{}", msg)
-    }
-    fn quit(&mut self) -> ! {
-        panic!("quit")
-    }
-    fn ticks_ms(&mut self) -> u32 {
-        0
-    }
-    fn sleep_ms(&mut self, _: u32) {}
-    fn poll_key(&mut self, _: i32) -> Option<(bool, u8)> {
-        None
-    }
-    fn present(&mut self, _: &Frame) {}
-}

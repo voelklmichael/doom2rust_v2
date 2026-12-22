@@ -385,9 +385,3 @@ impl HuStuffState {
         }
     }
 }
-
-impl Default for HuStuffState {
-    fn default() -> Self {
-        Self::new()
-    }
-}

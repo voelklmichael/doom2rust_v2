@@ -11,15 +11,13 @@ use crate::g_game::{
     G_Responder, G_TimeDemo,
 };
 use crate::hu_stuff::{HU_Drawer, HU_Erase, HU_Init};
-use crate::i_endoom::I_Endoom;
 use crate::i_joystick::I_InitJoystick;
-use crate::i_sound::{I_InitMusic, I_InitSound};
+use crate::i_sound::I_InitMusic;
 use crate::i_system::{I_AtExit, I_Error, I_PrintBanner, I_PrintDivider, I_PrintStartupBanner};
 use crate::i_timer::{I_GetTime, I_InitTimer, I_Sleep};
 use crate::i_video::{
-    I_CheckIsScreensaver, I_DisplayFPSDots, I_EnableLoadingDisk, I_FinishUpdate,
-    I_GraphicsCheckCommandLine, I_InitGraphics, I_SetGrabMouseCallback, I_SetPaletteBytes,
-    I_SetWindowTitle, I_StartFrame, I_UpdateNoBlit,
+    I_CheckIsScreensaver, I_EnableLoadingDisk, I_FinishUpdate, I_GraphicsCheckCommandLine,
+    I_InitGraphics, I_SetPaletteBytes, I_SetWindowTitle, I_StartFrame, I_UpdateNoBlit,
 };
 use crate::m_menu::{M_Drawer, M_Init, M_Responder};
 use crate::prelude::*;
@@ -70,7 +68,7 @@ pub fn D_Display(g: &mut GameState) {
     }
     if g.g_game.gamestate != g.d_main.wipegamestate {
         wipe = true;
-        wipe_StartScreen(g, 0, 0, SCREENWIDTH, SCREENHEIGHT);
+        wipe_StartScreen(g);
     } else {
         wipe = false;
     }
@@ -175,7 +173,7 @@ pub fn D_Display(g: &mut GameState) {
             }
         }
         wipestart = nowtime;
-        done = (wipe_ScreenWipe(g, wipe_Melt, 0, 0, SCREENWIDTH, SCREENHEIGHT, tics)) != 0;
+        done = (wipe_ScreenWipe(g, wipe_Melt, SCREENWIDTH, SCREENHEIGHT, tics)) != 0;
         I_UpdateNoBlit();
         M_Drawer(g);
         I_FinishUpdate(g);
@@ -189,15 +187,6 @@ pub fn D_BindVariables(g: &mut GameState) {
     g.m_controls.key_multi_msgplayer[1_usize] = HUSTR_KEYINDIGO;
     g.m_controls.key_multi_msgplayer[2_usize] = HUSTR_KEYBROWN;
     g.m_controls.key_multi_msgplayer[3_usize] = HUSTR_KEYRED;
-}
-pub fn D_GrabMouseCallback(g: &mut GameState) -> bool {
-    if g.dummy.drone {
-        return false;
-    }
-    if g.m_menu.menuactive || g.g_game.paused {
-        return false;
-    }
-    g.g_game.gamestate == GS_LEVEL && !g.g_game.demoplayback && !g.d_main.advancedemo
 }
 pub fn doomgeneric_Tick(g: &mut GameState) {
     I_StartFrame();
@@ -220,7 +209,6 @@ pub fn D_DoomLoop(g: &mut GameState) {
     TryRunTics(g);
     I_SetWindowTitle(g, g.doomstat.gamedescription);
     I_GraphicsCheckCommandLine();
-    I_SetGrabMouseCallback(Some(D_GrabMouseCallback as fn(&mut GameState) -> bool));
     I_InitGraphics(g);
     I_EnableLoadingDisk();
     V_RestoreBuffer(g);
@@ -465,8 +453,6 @@ fn D_Endoom(g: &mut GameState) {
     {
         return;
     }
-    let endoom = W_LumpVecName(g, "ENDOOM");
-    I_Endoom(&endoom);
     g.host.quit()
 }
 /// Loads the IWAD and the extra WADs from `g.config` and works out the game mode and version.
@@ -561,7 +547,6 @@ pub fn D_DoomMain(g: &mut GameState) {
     g.d_main.respawnparm = g.config.respawn;
     g.d_main.fastparm = g.config.fast;
     g.d_main.devparm = g.config.devparm;
-    I_DisplayFPSDots(g.d_main.devparm);
     g.g_game.deathmatch = g.config.deathmatch;
     if g.d_main.devparm {
         host_print!(g, "{}", D_DEVSTR);
@@ -601,7 +586,6 @@ pub fn D_DoomMain(g: &mut GameState) {
     I_CheckIsScreensaver();
     I_InitTimer();
     I_InitJoystick();
-    I_InitSound(g, true);
     I_InitMusic(g);
     D_ConnectNetGame(g);
     apply_start_options(g);
@@ -724,11 +708,5 @@ impl DMainState {
             title: [0; 128],
             nomonsters: false,
         }
-    }
-}
-
-impl Default for DMainState {
-    fn default() -> Self {
-        Self::new()
     }
 }

@@ -122,7 +122,7 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
             continue;
         }
         rtn = 1;
-        plat = P_AddSpecial::<plat_t>(g, PU_LEVSPEC);
+        plat = P_AddSpecial::<plat_t>(g);
         g.p_tick.plat_mut(plat).type_0 = type_0;
         g.p_tick.plat_mut(plat).sector = sec;
         (g.p_tick.plat(plat).sector)
@@ -252,11 +252,5 @@ impl PPlatsState {
         Self {
             activeplats: [SpecialRef::NONE; 30],
         }
-    }
-}
-
-impl Default for PPlatsState {
-    fn default() -> Self {
-        Self::new()
     }
 }

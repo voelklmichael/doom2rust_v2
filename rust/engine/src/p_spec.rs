@@ -32,8 +32,8 @@ use crate::types::{
     sfx_swtchn, silentCrushAndRaise, turbo16, turboLower, vld_blazeClose, vld_blazeOpen,
     vld_blazeRaise, vld_close, vld_close30ThenOpen, vld_normal, vld_open, Fixed, CF_GODMODE,
     DONUT_FLOORHEIGHT_DEFAULT, DONUT_FLOORPIC_DEFAULT, FASTDARK, FLOORSPEED, FRACUNIT, INT_MAX,
-    MAXBUTTONS, MAXCEILINGS, MAXLINEANIMS, MAXPLATS, MAX_ADJOINING_SECTORS, ML_TWOSIDED,
-    PU_LEVSPEC, SLOWDARK, TICRATE,
+    MAXBUTTONS, MAXCEILINGS, MAXLINEANIMS, MAXPLATS, MAX_ADJOINING_SECTORS, ML_TWOSIDED, SLOWDARK,
+    TICRATE,
 };
 use crate::w_wad::W_CheckNumForName;
 #[derive(Copy, Clone)]
@@ -682,7 +682,7 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
         }
     }
 }
-fn DonutOverrun(g: &mut GameState, _line: LineRef, _pillar_sector: SectorRef) -> (Fixed, i16) {
+fn DonutOverrun(g: &mut GameState) -> (Fixed, i16) {
     if g.p_spec.first != 0 {
         g.p_spec.first = 0;
         g.p_spec.tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
@@ -728,12 +728,12 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
                 } else {
                     if s3.is_none() {
                         host_eprintln!(g, "EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.");
-                        (s3_floorheight, s3_floorpic) = DonutOverrun(g, line, s1);
+                        (s3_floorheight, s3_floorpic) = DonutOverrun(g);
                     } else {
                         s3_floorheight = s3.get(&g.p_setup).floorheight;
                         s3_floorpic = s3.get(&g.p_setup).floorpic;
                     }
-                    floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC);
+                    floor = P_AddSpecial::<floormove_t>(g);
                     s2.get_mut(&mut g.p_setup).specialdata = floor;
                     g.p_tick.floor_mut(floor).type_0 = donutRaise;
                     g.p_tick.floor_mut(floor).crush = false;
@@ -743,7 +743,7 @@ pub fn EV_DoDonut(g: &mut GameState, line: LineRef) -> i32 {
                     g.p_tick.floor_mut(floor).texture = s3_floorpic;
                     g.p_tick.floor_mut(floor).newspecial = 0;
                     g.p_tick.floor_mut(floor).floordestheight = s3_floorheight;
-                    floor = P_AddSpecial::<floormove_t>(g, PU_LEVSPEC);
+                    floor = P_AddSpecial::<floormove_t>(g);
                     s1.get_mut(&mut g.p_setup).specialdata = floor;
                     g.p_tick.floor_mut(floor).type_0 = lowerFloor;
                     g.p_tick.floor_mut(floor).crush = false;
@@ -801,7 +801,7 @@ pub fn P_SpawnSpecials(g: &mut GameState) {
                     P_SpawnStrobeFlash(g, sector, FASTDARK, 1);
                 }
                 14 => {
-                    P_SpawnDoorRaiseIn5Mins(g, sector, i);
+                    P_SpawnDoorRaiseIn5Mins(g, sector);
                 }
                 17 => {
                     P_SpawnFireFlicker(g, sector);
@@ -1004,11 +1004,5 @@ impl PSpecState {
             numlinespecials: 0,
             linespeciallist: [LineRef::NONE; 64],
         }
-    }
-}
-
-impl Default for PSpecState {
-    fn default() -> Self {
-        Self::new()
     }
 }

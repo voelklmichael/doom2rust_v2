@@ -6,7 +6,7 @@ use crate::w_wad::{PatchH, W_Patch};
 
 use crate::game::GameState;
 use crate::st_stuff::ST_Responder;
-use crate::v_video::{V_DrawPatch, V_MarkRect};
+use crate::v_video::V_DrawPatch;
 use crate::w_wad::W_ReleaseLumpName;
 pub const AM_MSGENTERED: i32 = AM_MSGHEADER | ('e' as i32) << 8;
 pub const AM_MSGEXITED: i32 = AM_MSGHEADER | ('x' as i32) << 8;
@@ -829,7 +829,7 @@ pub fn AM_drawPlayers(g: &mut GameState) {
         }
     }
 }
-pub fn AM_drawThings(g: &mut GameState, colors: i32, _colorrange: i32) {
+pub fn AM_drawThings(g: &mut GameState, colors: i32) {
     let mut t: MobjRef;
     for i in 0..g.p_setup.numsectors {
         t = g.p_setup.sectors[(i) as usize].thinglist;
@@ -896,17 +896,10 @@ pub fn AM_Drawer(g: &mut GameState) {
     AM_drawWalls(g);
     AM_drawPlayers(g);
     if g.am_map.cheating == 2 {
-        AM_drawThings(g, THINGCOLORS, THINGRANGE);
+        AM_drawThings(g, THINGCOLORS);
     }
     AM_drawCrosshair(g, XHAIRCOLORS);
     AM_drawMarks(g);
-    {
-        let __a0 = g.am_map.f_x;
-        let __a1 = g.am_map.f_y;
-        let __a2 = g.am_map.f_w;
-        let __a3 = g.am_map.f_h;
-        V_MarkRect(g, __a0, __a1, __a2, __a3);
-    };
 }
 pub fn am_map_static_init(g: &mut GameState) {
     g.am_map.cheat_amap = cheatseq_t {
@@ -1275,11 +1268,5 @@ impl AmMapState {
             },
             stopped: true,
         }
-    }
-}
-
-impl Default for AmMapState {
-    fn default() -> Self {
-        Self::new()
     }
 }
