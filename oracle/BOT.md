@@ -38,6 +38,47 @@ kill counter are at 100% in all nine levels. Items dropped by monsters are not c
 `oracle/tools/botsearch.py MAP N KILL` runs N random settings of the `P_*` tunables in parallel and keeps the
 fastest complete run; the scenarios are the winners.
 
+## Episodes 2 and 3 (registered `DOOM.WAD`, scenarios `e2m1_clear` .. `e3m9_clear`)
+
+`oracle/run.sh game [c|rust]` runs them (not part of `full`, they take long). They need `DOOM.WAD`
+(`DG_FULLWAD`, default `~/Downloads/DOOM.WAD`) and are skipped without it.
+
+| Level | Items | Kills | Exit tic | Time |
+|---|---|---|---|---|
+| E2M1 | 40/40 | 39/39 | 7540 | 3:35 |
+| E2M2 | 147/147 | 75/75 | 34205 | 16:17 |
+| E2M3 | 82/82 | 66/66 | 10851 | 5:10 |
+| E2M4 | 103/103 | 65/65 | 31481 | 14:59 |
+| E2M5 | 102/102 | 86/86 | 26248 | 12:29 |
+| E2M6 | 123/123 | 81/81 | 32150 | 15:18 |
+| E2M7 | 96/96 | 78/78 | 22671 | 10:47 |
+| E2M8 | 34/34 | 1/1 | 5671 | 2:42 |
+| E2M9 | 22/22 | 14/14 | 3800 | 1:48 |
+| E3M1 | 23/23 | 16/16 | 2847 | 1:21 |
+| E3M2 | 73/73 | 35/35 | 15917 | 7:34 |
+| E3M3 | 78/78 | 44/44 | 14419 | 6:51 |
+| E3M4 | 149/149 | 90/90 | 69223 | 32:57 |
+| E3M5 | 120/120 | 63/63 | 34962 | 16:38 |
+| E3M6 | 91/91 | 76/76 | 33683 | 16:02 |
+| E3M7 | 72/72 | 32/32 | 13079 | 6:13 |
+| E3M8 | 26/26 | 4/4 | 3733 | 1:46 |
+| E3M9 | 65/65 | 74/74 | 16130 | 7:40 |
+
+These runs are complete but, unlike episode 1, hardly optimised. They were recorded with successive versions of the
+bot, so running today's bot with the same plan gives another (maybe incomplete) run; the scripts are what counts.
+
+What episodes 2 and 3 taught the bot:
+
+- Teleporters are edges of the path graph (front side only) with a high cost: they may be one way, finish the area first.
+- Before a drop, search the way back; one way drops come last.
+- Walk-over exits (52/124) are walls until everything is done. Crusher triggers too: once a crusher ran, its sector can
+  never be moved by a floor switch again (E3M4).
+- A switch line on its own door (63 etc. with the tag of its back sector) is a door, not a remote lever.
+- A lift whose trigger is on its upper edge cannot be called from below; without a reachable trigger it is a wall.
+- Another special line in front of a switch swallows `use`; use reaches 64 units, so stand closer than ~50.
+- Monsters block at any height: a demon under a ledge stops you from dropping down.
+- Give up on goals by total time spent, not per attempt, and sweep again before leaving.
+
 ## Lessons learned
 
 - **Verify by replay.** Replaying the recorded script in the plain binary must give the same hash as the bot
