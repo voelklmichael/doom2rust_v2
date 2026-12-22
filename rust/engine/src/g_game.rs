@@ -185,7 +185,7 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
     {
         side += g.input.sidemove[speed as usize];
     }
-    cmd.chatchar = HU_dequeueChatChar(g) as byte;
+    cmd.chatchar = HU_dequeueChatChar(&mut g.overlay()) as byte;
     if g.input.gamekeydown[crate::types::KEY_FIRE as usize]
         || g.input.mousearray[((crate::m_controls::MOUSEBFIRE) + 1) as usize]
         || g.input.joyarray[((crate::m_controls::JOYBFIRE) + 1) as usize]
@@ -424,7 +424,7 @@ pub fn G_Responder(g: &mut GameState, ev: &event_t) -> bool {
             return true;
         }
     }
-    if g.g_game.gamestate == GS_FINALE && F_Responder(g, ev) {
+    if g.g_game.gamestate == GS_FINALE && F_Responder(&mut g.overlay(), ev) {
         return true;
     }
     if g.g_game.testcontrols && ev.type_0 == ev_mouse {
@@ -580,7 +580,7 @@ pub fn G_Ticker(g: &mut GameState) {
         }
     }
     if g.g_game.oldgamestate == GS_INTERMISSION && g.g_game.gamestate != GS_INTERMISSION {
-        WI_End(g);
+        WI_End(&mut g.overlay());
     }
     g.g_game.oldgamestate = g.g_game.gamestate;
     match g.g_game.gamestate {
@@ -589,15 +589,15 @@ pub fn G_Ticker(g: &mut GameState) {
             if core::mem::take(&mut g.requests.stop_automap) && g.ui.automap.automapactive {
                 AM_Stop(g);
             }
-            ST_Ticker(g);
-            AM_Ticker(g);
-            HU_Ticker(g);
+            ST_Ticker(&mut g.overlay());
+            AM_Ticker(&mut g.overlay());
+            HU_Ticker(&mut g.overlay());
         }
         GS_INTERMISSION => {
             WI_Ticker(g);
         }
         GS_FINALE => {
-            F_Ticker(g);
+            F_Ticker(&mut g.overlay());
         }
         GS_DEMOSCREEN => {
             D_PageTicker(g);
@@ -880,7 +880,7 @@ pub fn G_DoCompleted(g: &mut GameState) {
     g.g_game.gamestate = GS_INTERMISSION;
     g.g_game.viewactive = false;
     g.ui.automap.automapactive = false;
-    WI_Start(g);
+    WI_Start(&mut g.overlay());
 }
 pub fn G_WorldDone(g: &mut GameState) {
     g.requests.gameaction = ga_worlddone;

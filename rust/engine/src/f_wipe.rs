@@ -1,6 +1,6 @@
 //! Screen wipe (melt) transition effect (C: f_wipe.c).
-use crate::game::GameState;
 use crate::m_random::M_Random;
+use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::types::*;
 use crate::v_video::V_DrawBlock;
@@ -16,12 +16,12 @@ fn wipe_shittyColMajorXform(bytes: &[u8], width: usize, height: usize) -> Vec<u1
     }
     out
 }
-pub fn wipe_initColorXForm(g: &mut GameState, width: i32, height: i32, _ticks: i32) -> i32 {
+pub fn wipe_initColorXForm(g: &mut Overlay, width: i32, height: i32, _ticks: i32) -> i32 {
     let n = (width * height) as usize;
     g.i_video.video[..n].copy_from_slice(&g.ui.wipe.wipe_scr_start[..n]);
     0
 }
-pub fn wipe_doColorXForm(g: &mut GameState, width: i32, height: i32, ticks: i32) -> i32 {
+pub fn wipe_doColorXForm(g: &mut Overlay, width: i32, height: i32, ticks: i32) -> i32 {
     let mut changed = false;
     let n = (width * height) as usize;
     for (w, &e) in g.i_video.video[..n]
@@ -41,10 +41,10 @@ pub fn wipe_doColorXForm(g: &mut GameState, width: i32, height: i32, ticks: i32)
     }
     (!changed) as i32
 }
-pub fn wipe_exitColorXForm(_g: &mut GameState, _width: i32, _height: i32, _ticks: i32) -> i32 {
+pub fn wipe_exitColorXForm(_g: &mut Overlay, _width: i32, _height: i32, _ticks: i32) -> i32 {
     0
 }
-pub fn wipe_initMelt(g: &mut GameState, width: i32, height: i32, _ticks: i32) -> i32 {
+pub fn wipe_initMelt(g: &mut Overlay, width: i32, height: i32, _ticks: i32) -> i32 {
     let n = (width * height) as usize;
     g.i_video.video[..n].copy_from_slice(&g.ui.wipe.wipe_scr_start[..n]);
     let (hw, h) = ((width / 2) as usize, height as usize);
@@ -64,7 +64,7 @@ pub fn wipe_initMelt(g: &mut GameState, width: i32, height: i32, _ticks: i32) ->
     g.ui.wipe.y = y;
     0
 }
-pub fn wipe_doMelt(g: &mut GameState, width: i32, height: i32, ticks: i32) -> i32 {
+pub fn wipe_doMelt(g: &mut Overlay, width: i32, height: i32, ticks: i32) -> i32 {
     let mut done = true;
     let width = (width / 2) as usize;
     let height_i = height;
@@ -107,7 +107,7 @@ pub fn wipe_doMelt(g: &mut GameState, width: i32, height: i32, ticks: i32) -> i3
     }
     done as i32
 }
-pub fn wipe_exitMelt(g: &mut GameState, _width: i32, _height: i32, _ticks: i32) -> i32 {
+pub fn wipe_exitMelt(g: &mut Overlay, _width: i32, _height: i32, _ticks: i32) -> i32 {
     g.ui.wipe.y = Vec::new();
     g.ui.wipe.start_s = Vec::new();
     g.ui.wipe.end_s = Vec::new();
@@ -115,19 +115,19 @@ pub fn wipe_exitMelt(g: &mut GameState, _width: i32, _height: i32, _ticks: i32) 
     g.ui.wipe.wipe_scr_end = Vec::new();
     0
 }
-pub fn wipe_StartScreen(g: &mut GameState) -> i32 {
+pub fn wipe_StartScreen(g: &mut Overlay) -> i32 {
     let n = (SCREENWIDTH * SCREENHEIGHT) as usize;
     g.ui.wipe.wipe_scr_start = g.i_video.video[..n].to_vec();
     0
 }
-pub fn wipe_EndScreen(g: &mut GameState, x: i32, y: i32, width: i32, height: i32) -> i32 {
+pub fn wipe_EndScreen(g: &mut Overlay, x: i32, y: i32, width: i32, height: i32) -> i32 {
     let n = (SCREENWIDTH * SCREENHEIGHT) as usize;
     g.ui.wipe.wipe_scr_end = g.i_video.video[..n].to_vec();
     let start = g.ui.wipe.wipe_scr_start.clone();
     V_DrawBlock(g, x, y, width, height, &start);
     0
 }
-pub fn wipe_ScreenWipe(g: &mut GameState, wipeno: i32, width: i32, height: i32, ticks: i32) -> i32 {
+pub fn wipe_ScreenWipe(g: &mut Overlay, wipeno: i32, width: i32, height: i32, ticks: i32) -> i32 {
     let init = [wipe_initColorXForm, wipe_initMelt];
     let doit = [wipe_doColorXForm, wipe_doMelt];
     let exit = [wipe_exitColorXForm, wipe_exitMelt];

@@ -2,6 +2,7 @@
 use crate::g_game::G_DeferedInitNew;
 use crate::i_video::I_SetPaletteBytes;
 use crate::m_cheat::{cht_CheckCheat, cht_GetParam};
+use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::sim::AsSim;
 use crate::types::*;
@@ -21,7 +22,7 @@ use crate::v_video::{Screen, V_CopyRect, V_DrawPatch, V_RestoreBuffer, V_UseScre
 use crate::w_wad::{W_GetNumForName, W_LumpVec};
 pub const AM_MSGENTERED: i32 = 1634559232;
 pub const AM_MSGEXITED: i32 = 1634564096;
-pub fn ST_refreshBackground(g: &mut GameState) {
+pub fn ST_refreshBackground(g: &mut Overlay) {
     if g.ui.status_bar.st_statusbaron {
         V_UseScreen(g, Screen::StBacking);
         {
@@ -257,7 +258,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
     }
     false
 }
-pub fn ST_calcPainOffset(g: &mut GameState) -> i32 {
+pub fn ST_calcPainOffset(g: &mut Overlay) -> i32 {
     let health: i32 = if g.world.roster.players[g.ui.status_bar.plyr].health > 100 {
         100
     } else {
@@ -269,7 +270,7 @@ pub fn ST_calcPainOffset(g: &mut GameState) -> i32 {
     }
     g.ui.status_bar.lastcalc
 }
-pub fn ST_updateFaceWidget(g: &mut GameState) {
+pub fn ST_updateFaceWidget(g: &mut Overlay) {
     let i: i32;
     let badguyangle: Angle;
     let diffang: Angle;
@@ -419,7 +420,7 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
     }
     g.ui.status_bar.st_facecount -= 1;
 }
-pub fn ST_updateWidgets(g: &mut GameState) {
+pub fn ST_updateWidgets(g: &mut Overlay) {
     let ready_ammo = crate::d_items::WEAPONINFO
         [g.world.roster.players[g.ui.status_bar.plyr].readyweapon as usize]
         .ammo as usize;
@@ -454,13 +455,13 @@ pub fn ST_updateWidgets(g: &mut GameState) {
         g.ui.status_bar.st_chat = g.ui.status_bar.st_oldchat;
     }
 }
-pub fn ST_Ticker(g: &mut GameState) {
+pub fn ST_Ticker(g: &mut Overlay) {
     g.ui.status_bar.st_clock = g.ui.status_bar.st_clock.wrapping_add(1);
     g.ui.status_bar.st_randomnumber = M_Random(&mut g.m_random);
     ST_updateWidgets(g);
     g.ui.status_bar.st_oldhealth = g.world.roster.players[g.ui.status_bar.plyr].health;
 }
-pub fn ST_doPaletteStuff(g: &mut GameState) {
+pub fn ST_doPaletteStuff(g: &mut Overlay) {
     let mut palette: i32;
     let _pal: *mut byte = ::core::ptr::null_mut::<byte>();
     let mut cnt: i32;
@@ -504,7 +505,7 @@ pub fn ST_doPaletteStuff(g: &mut GameState) {
         I_SetPaletteBytes(&mut g.i_video, &all[at..at + 768]);
     }
 }
-pub fn ST_drawWidgets(g: &mut GameState, refresh: bool) {
+pub fn ST_drawWidgets(g: &mut Overlay, refresh: bool) {
     g.ui.status_bar.st_armson = g.ui.status_bar.st_statusbaron && g.rules.deathmatch == 0;
     g.ui.status_bar.st_fragson = g.rules.deathmatch != 0 && g.ui.status_bar.st_statusbaron;
     macro_rules! upd {
@@ -539,15 +540,15 @@ pub fn ST_drawWidgets(g: &mut GameState, refresh: bool) {
     }
     upd_num!(w_frags);
 }
-pub fn ST_doRefresh(g: &mut GameState) {
+pub fn ST_doRefresh(g: &mut Overlay) {
     g.ui.status_bar.st_firsttime = false;
     ST_refreshBackground(g);
     ST_drawWidgets(g, true);
 }
-pub fn ST_diffDraw(g: &mut GameState) {
+pub fn ST_diffDraw(g: &mut Overlay) {
     ST_drawWidgets(g, false);
 }
-pub fn ST_Drawer(g: &mut GameState, fullscreen: bool, refresh: bool) {
+pub fn ST_Drawer(g: &mut Overlay, fullscreen: bool, refresh: bool) {
     g.ui.status_bar.st_statusbaron = !fullscreen || g.ui.automap.automapactive;
     g.ui.status_bar.st_firsttime = g.ui.status_bar.st_firsttime || refresh;
     ST_doPaletteStuff(g);
@@ -557,7 +558,7 @@ pub fn ST_Drawer(g: &mut GameState, fullscreen: bool, refresh: bool) {
         ST_diffDraw(g);
     };
 }
-fn ST_loadUnloadGraphics(g: &mut GameState) {
+fn ST_loadUnloadGraphics(g: &mut Overlay) {
     let mut facenum: i32;
     for i in 0..10 {
         let namebuf_s: String = ::alloc::format!("STTNUM{}", i);
@@ -606,14 +607,14 @@ fn ST_loadUnloadGraphics(g: &mut GameState) {
     facenum += 1;
     g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, "STFDEAD0");
 }
-pub fn ST_loadGraphics(g: &mut GameState) {
+pub fn ST_loadGraphics(g: &mut Overlay) {
     ST_loadUnloadGraphics(g);
 }
-pub fn ST_loadData(g: &mut GameState) {
+pub fn ST_loadData(g: &mut Overlay) {
     g.ui.status_bar.lu_palette = W_GetNumForName(&g.w_wad, "PLAYPAL");
     ST_loadGraphics(g);
 }
-pub fn ST_initData(g: &mut GameState) {
+pub fn ST_initData(g: &mut Overlay) {
     g.ui.status_bar.st_firsttime = true;
     g.ui.status_bar.plyr = g.rules.consoleplayer;
     g.ui.status_bar.st_clock = 0_u32;
@@ -635,7 +636,7 @@ pub fn ST_initData(g: &mut GameState) {
     }
     STlib_init(g);
 }
-pub fn ST_createWidgets(g: &mut GameState) {
+pub fn ST_createWidgets(g: &mut Overlay) {
     let plr = g.world.roster.players[g.ui.status_bar.plyr];
     let ready_ammo = crate::d_items::WEAPONINFO[plr.readyweapon].ammo as usize;
     STlib_initNum(
@@ -754,7 +755,7 @@ pub fn ST_createWidgets(g: &mut GameState) {
         );
     }
 }
-pub fn ST_Start(g: &mut GameState) {
+pub fn ST_Start(g: &mut Overlay) {
     if !g.ui.status_bar.st_stopped {
         ST_Stop(g);
     }
@@ -762,7 +763,7 @@ pub fn ST_Start(g: &mut GameState) {
     ST_createWidgets(g);
     g.ui.status_bar.st_stopped = false;
 }
-pub fn ST_Stop(g: &mut GameState) {
+pub fn ST_Stop(g: &mut Overlay) {
     if g.ui.status_bar.st_stopped {
         return;
     }
@@ -773,11 +774,11 @@ pub fn ST_Stop(g: &mut GameState) {
     };
     g.ui.status_bar.st_stopped = true;
 }
-pub fn ST_Init(g: &mut GameState) {
+pub fn ST_Init(g: &mut Overlay) {
     ST_loadData(g);
     g.v_video.status_bar_backing = vec![0u8; (ST_WIDTH * ST_HEIGHT) as usize];
 }
-pub fn st_stuff_static_init(g: &mut GameState) {
+pub fn st_stuff_static_init(g: &mut Overlay) {
     g.ui.status_bar.cheat_clev = cheatseq_t {
         sequence: *b"idclev\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 7]>().wrapping_sub(1_usize),

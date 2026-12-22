@@ -1,5 +1,6 @@
 //! Automap: line/thing drawing, panning, zoom and marks (C: am_map.c).
 use crate::m_cheat::cht_CheckCheat;
+use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::types::*;
 use crate::w_wad::{PatchH, W_Patch};
@@ -41,7 +42,7 @@ pub const THINTRIANGLE_GUY: [mline_t; 3] = [
         },
     },
 ];
-pub fn AM_activateNewScale(g: &mut GameState) {
+pub fn AM_activateNewScale(g: &mut Overlay) {
     g.ui.automap.m_x += g.ui.automap.m_w / 2;
     g.ui.automap.m_y += g.ui.automap.m_h / 2;
     g.ui.automap.m_w = (Fixed(g.ui.automap.f_w) << 16) * g.ui.automap.scale_ftom;
@@ -51,13 +52,13 @@ pub fn AM_activateNewScale(g: &mut GameState) {
     g.ui.automap.m_x2 = g.ui.automap.m_x + g.ui.automap.m_w;
     g.ui.automap.m_y2 = g.ui.automap.m_y + g.ui.automap.m_h;
 }
-pub fn AM_saveScaleAndLoc(g: &mut GameState) {
+pub fn AM_saveScaleAndLoc(g: &mut Overlay) {
     g.ui.automap.old_m_x = g.ui.automap.m_x;
     g.ui.automap.old_m_y = g.ui.automap.m_y;
     g.ui.automap.old_m_w = g.ui.automap.m_w;
     g.ui.automap.old_m_h = g.ui.automap.m_h;
 }
-pub fn AM_restoreScaleAndLoc(g: &mut GameState) {
+pub fn AM_restoreScaleAndLoc(g: &mut Overlay) {
     g.ui.automap.m_w = g.ui.automap.old_m_w;
     g.ui.automap.m_h = g.ui.automap.old_m_h;
     if g.ui.automap.followplayer == 0 {
@@ -82,12 +83,12 @@ pub fn AM_restoreScaleAndLoc(g: &mut GameState) {
     g.ui.automap.scale_mtof = (Fixed(g.ui.automap.f_w) << FRACBITS) / g.ui.automap.m_w;
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
 }
-pub fn AM_addMark(g: &mut GameState) {
+pub fn AM_addMark(g: &mut Overlay) {
     g.ui.automap.markpoints[g.ui.automap.markpointnum].x = g.ui.automap.m_x + g.ui.automap.m_w / 2;
     g.ui.automap.markpoints[g.ui.automap.markpointnum].y = g.ui.automap.m_y + g.ui.automap.m_h / 2;
     g.ui.automap.markpointnum = (g.ui.automap.markpointnum + 1) % AM_NUMMARKPOINTS;
 }
-pub fn AM_findMinMaxBoundaries(g: &mut GameState) {
+pub fn AM_findMinMaxBoundaries(g: &mut Overlay) {
     g.ui.automap.min_y = Fixed(INT_MAX);
     g.ui.automap.min_x = g.ui.automap.min_y;
     g.ui.automap.max_y = Fixed(-INT_MAX);
@@ -113,7 +114,7 @@ pub fn AM_findMinMaxBoundaries(g: &mut GameState) {
     g.ui.automap.min_scale_mtof = if a < b { a } else { b };
     g.ui.automap.max_scale_mtof = (Fixed(g.ui.automap.f_h) << FRACBITS) / (2 * 16 * FRACUNIT);
 }
-pub fn AM_changeWindowLoc(g: &mut GameState) {
+pub fn AM_changeWindowLoc(g: &mut Overlay) {
     if g.ui.automap.m_paninc.x != Fixed(0) || g.ui.automap.m_paninc.y != Fixed(0) {
         g.ui.automap.followplayer = 0;
         g.ui.automap.f_oldloc.x = Fixed(INT_MAX);
@@ -174,26 +175,26 @@ pub fn AM_initVariables(g: &mut GameState) {
         .mobj(g.world.roster.players[g.ui.automap.plr].mo)
         .y
         - g.ui.automap.m_h / 2;
-    AM_changeWindowLoc(g);
+    AM_changeWindowLoc(&mut g.overlay());
     g.ui.automap.old_m_x = g.ui.automap.m_x;
     g.ui.automap.old_m_y = g.ui.automap.m_y;
     g.ui.automap.old_m_w = g.ui.automap.m_w;
     g.ui.automap.old_m_h = g.ui.automap.m_h;
     ST_Responder(g, &st_notify);
 }
-pub fn AM_loadPics(g: &mut GameState) {
+pub fn AM_loadPics(g: &mut Overlay) {
     for i in 0..10 {
         let namebuf_s: String = ::alloc::format!("AMMNUM{}", i);
         g.ui.automap.marknums[i as usize] = W_Patch(&g.w_wad, &namebuf_s);
     }
 }
-pub fn AM_clearMarks(g: &mut GameState) {
+pub fn AM_clearMarks(g: &mut Overlay) {
     for i in 0..AM_NUMMARKPOINTS {
         g.ui.automap.markpoints[i].x = Fixed(-1);
     }
     g.ui.automap.markpointnum = 0;
 }
-pub fn AM_LevelInit(g: &mut GameState) {
+pub fn AM_LevelInit(g: &mut Overlay) {
     g.ui.automap.leveljuststarted = 0;
     g.ui.automap.f_y = 0;
     g.ui.automap.f_x = g.ui.automap.f_y;
@@ -227,19 +228,19 @@ pub fn AM_Start(g: &mut GameState) {
     g.ui.automap.stopped = false;
     if g.ui.automap.lastlevel != g.rules.gamemap || g.ui.automap.lastepisode != g.rules.gameepisode
     {
-        AM_LevelInit(g);
+        AM_LevelInit(&mut g.overlay());
         g.ui.automap.lastlevel = g.rules.gamemap;
         g.ui.automap.lastepisode = g.rules.gameepisode;
     }
     AM_initVariables(g);
-    AM_loadPics(g);
+    AM_loadPics(&mut g.overlay());
 }
-pub fn AM_minOutWindowScale(g: &mut GameState) {
+pub fn AM_minOutWindowScale(g: &mut Overlay) {
     g.ui.automap.scale_mtof = g.ui.automap.min_scale_mtof;
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
     AM_activateNewScale(g);
 }
-pub fn AM_maxOutWindowScale(g: &mut GameState) {
+pub fn AM_maxOutWindowScale(g: &mut Overlay) {
     g.ui.automap.scale_mtof = g.ui.automap.max_scale_mtof;
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
     AM_activateNewScale(g);
@@ -294,10 +295,10 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
         } else if key == crate::m_controls::KEY_MAP_MAXZOOM {
             g.ui.automap.bigstate = (g.ui.automap.bigstate == 0) as i32;
             if g.ui.automap.bigstate != 0 {
-                AM_saveScaleAndLoc(g);
-                AM_minOutWindowScale(g);
+                AM_saveScaleAndLoc(&mut g.overlay());
+                AM_minOutWindowScale(&mut g.overlay());
             } else {
-                AM_restoreScaleAndLoc(g);
+                AM_restoreScaleAndLoc(&mut g.overlay());
             }
         } else if key == crate::m_controls::KEY_MAP_FOLLOW {
             g.ui.automap.followplayer = (g.ui.automap.followplayer == 0) as i32;
@@ -318,9 +319,9 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
             let buffer = ::alloc::format!("{} {}", "Marked Spot", g.ui.automap.markpointnum);
             g.world.roster.players[g.ui.automap.plr].message =
                 Some(crate::cstr::intern(g, &buffer));
-            AM_addMark(g);
+            AM_addMark(&mut g.overlay());
         } else if key == crate::m_controls::KEY_MAP_CLEARMARK {
-            AM_clearMarks(g);
+            AM_clearMarks(&mut g.overlay());
             g.world.roster.players[g.ui.automap.plr].message = Some("All Marks Cleared");
         } else {
             rc = false;
@@ -350,7 +351,7 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
     }
     rc
 }
-pub fn AM_changeWindowScale(g: &mut GameState) {
+pub fn AM_changeWindowScale(g: &mut Overlay) {
     g.ui.automap.scale_mtof = g.ui.automap.scale_mtof * g.ui.automap.mtof_zoommul;
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
     if g.ui.automap.scale_mtof < g.ui.automap.min_scale_mtof {
@@ -361,7 +362,7 @@ pub fn AM_changeWindowScale(g: &mut GameState) {
         AM_activateNewScale(g);
     };
 }
-pub fn AM_doFollowPlayer(g: &mut GameState) {
+pub fn AM_doFollowPlayer(g: &mut Overlay) {
     if g.ui.automap.f_oldloc.x
         != g.world
             .thinkers
@@ -407,7 +408,7 @@ pub fn AM_doFollowPlayer(g: &mut GameState) {
             .y;
     }
 }
-pub fn AM_Ticker(g: &mut GameState) {
+pub fn AM_Ticker(g: &mut Overlay) {
     if !g.ui.automap.automapactive {
         return;
     }
@@ -422,7 +423,7 @@ pub fn AM_Ticker(g: &mut GameState) {
         AM_changeWindowLoc(g);
     }
 }
-pub fn AM_clearFB(g: &mut GameState, color: i32) {
+pub fn AM_clearFB(g: &mut Overlay, color: i32) {
     let n = (g.ui.automap.f_w * g.ui.automap.f_h) as usize;
     g.i_video.video[..n].fill(color as u8);
 }
@@ -487,7 +488,7 @@ impl Outcode {
             || (self.horizontal().is_some() && self.horizontal() == other.horizontal())
     }
 }
-fn map_outcode(g: &GameState, p: mpoint_t) -> Outcode {
+fn map_outcode(g: &Overlay, p: mpoint_t) -> Outcode {
     let v = if p.y > g.ui.automap.m_y2 {
         Some(Edge::Top)
     } else if p.y < g.ui.automap.m_y {
@@ -504,7 +505,7 @@ fn map_outcode(g: &GameState, p: mpoint_t) -> Outcode {
     };
     Outcode::new(v, h)
 }
-fn screen_outcode(g: &GameState, p: fpoint_t) -> Outcode {
+fn screen_outcode(g: &Overlay, p: fpoint_t) -> Outcode {
     let v = if p.y < 0 {
         Some(Edge::Top)
     } else if p.y >= g.ui.automap.f_h {
@@ -521,7 +522,7 @@ fn screen_outcode(g: &GameState, p: fpoint_t) -> Outcode {
     };
     Outcode::new(v, h)
 }
-pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> bool {
+pub fn AM_clipMline(g: &mut Overlay, ml: &mline_t, fl: &mut fline_t) -> bool {
     let mut tmp: fpoint_t = fpoint_t { x: 0, y: 0 };
     let mut dx: i32;
     let mut dy: i32;
@@ -589,7 +590,7 @@ pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> bool {
     true
 }
 #[allow(deprecated)]
-pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: i32) {
+pub fn AM_drawFline(g: &mut Overlay, fl: &fline_t, color: i32) {
     let mut x: i32;
     let mut y: i32;
 
@@ -645,7 +646,7 @@ pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: i32) {
         }
     };
 }
-pub fn AM_drawMline(g: &mut GameState, ml: &mline_t, color: i32) {
+pub fn AM_drawMline(g: &mut Overlay, ml: &mline_t, color: i32) {
     let mut fl: fline_t = fline_t {
         a: fpoint_t { x: 0, y: 0 },
         b: fpoint_t { x: 0, y: 0 },
@@ -654,7 +655,7 @@ pub fn AM_drawMline(g: &mut GameState, ml: &mline_t, color: i32) {
         AM_drawFline(g, &fl, color);
     }
 }
-pub fn AM_drawGrid(g: &mut GameState, color: i32) {
+pub fn AM_drawGrid(g: &mut Overlay, color: i32) {
     let mut x: Fixed;
     let mut y: Fixed;
     let mut start: Fixed;
@@ -700,7 +701,7 @@ pub fn AM_drawGrid(g: &mut GameState, color: i32) {
         y += Fixed(MAPBLOCKUNITS << FRACBITS);
     }
 }
-pub fn AM_drawWalls(g: &mut GameState) {
+pub fn AM_drawWalls(g: &mut Overlay) {
     let mut l: mline_t = mline_t {
         a: mpoint_t {
             x: Fixed(0),
@@ -783,7 +784,7 @@ pub fn AM_rotate(x: &mut Fixed, y: &mut Fixed, a: Angle) {
     *x = tmpx;
 }
 pub fn AM_drawLineCharacter(
-    g: &mut GameState,
+    g: &mut Overlay,
     lineguy: &[mline_t],
     scale: Fixed,
     angle: Angle,
@@ -854,7 +855,7 @@ pub fn AM_drawPlayers(g: &mut GameState) {
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .y;
-                AM_drawLineCharacter(g, &__a0, Fixed(0), __a3, WHITE, __a5, __a6);
+                AM_drawLineCharacter(&mut g.overlay(), &__a0, Fixed(0), __a3, WHITE, __a5, __a6);
             };
         } else {
             {
@@ -874,7 +875,7 @@ pub fn AM_drawPlayers(g: &mut GameState) {
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .y;
-                AM_drawLineCharacter(g, &__a0, Fixed(0), __a3, WHITE, __a5, __a6);
+                AM_drawLineCharacter(&mut g.overlay(), &__a0, Fixed(0), __a3, WHITE, __a5, __a6);
             };
         }
         return;
@@ -895,12 +896,12 @@ pub fn AM_drawPlayers(g: &mut GameState) {
                 let __a3 = g.world.thinkers.mobj(g.world.roster.players[p].mo).angle;
                 let __a5 = g.world.thinkers.mobj(g.world.roster.players[p].mo).x;
                 let __a6 = g.world.thinkers.mobj(g.world.roster.players[p].mo).y;
-                AM_drawLineCharacter(g, &__a0, Fixed(0), __a3, color, __a5, __a6);
+                AM_drawLineCharacter(&mut g.overlay(), &__a0, Fixed(0), __a3, color, __a5, __a6);
             };
         }
     }
 }
-pub fn AM_drawThings(g: &mut GameState, colors: i32) {
+pub fn AM_drawThings(g: &mut Overlay, colors: i32) {
     let mut t: MobjRef;
     for i in 0..g.world.level.numsectors {
         t = g.world.level.sectors[(i) as usize].thinglist;
@@ -925,7 +926,7 @@ pub fn AM_drawThings(g: &mut GameState, colors: i32) {
         }
     }
 }
-pub fn AM_drawMarks(g: &mut GameState) {
+pub fn AM_drawMarks(g: &mut Overlay) {
     let mut fx: i32;
     let mut fy: i32;
     let mut w: i32;
@@ -955,7 +956,7 @@ pub fn AM_drawMarks(g: &mut GameState) {
         }
     }
 }
-pub fn AM_drawCrosshair(g: &mut GameState, color: i32) {
+pub fn AM_drawCrosshair(g: &mut Overlay, color: i32) {
     let at = (g.ui.automap.f_w * (g.ui.automap.f_h + 1) / 2) as usize;
     g.i_video.video[at] = color as byte;
 }
@@ -963,19 +964,19 @@ pub fn AM_Drawer(g: &mut GameState) {
     if !g.ui.automap.automapactive {
         return;
     }
-    AM_clearFB(g, BACKGROUND);
+    AM_clearFB(&mut g.overlay(), BACKGROUND);
     if g.ui.automap.grid != 0 {
-        AM_drawGrid(g, GRIDCOLORS);
+        AM_drawGrid(&mut g.overlay(), GRIDCOLORS);
     }
-    AM_drawWalls(g);
+    AM_drawWalls(&mut g.overlay());
     AM_drawPlayers(g);
     if g.ui.automap.cheating == 2 {
-        AM_drawThings(g, THINGCOLORS);
+        AM_drawThings(&mut g.overlay(), THINGCOLORS);
     }
-    AM_drawCrosshair(g, XHAIRCOLORS);
-    AM_drawMarks(g);
+    AM_drawCrosshair(&mut g.overlay(), XHAIRCOLORS);
+    AM_drawMarks(&mut g.overlay());
 }
-pub fn am_map_static_init(g: &mut GameState) {
+pub fn am_map_static_init(g: &mut Overlay) {
     g.ui.automap.cheat_amap = cheatseq_t {
         sequence: *b"iddt\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 5]>().wrapping_sub(1_usize),

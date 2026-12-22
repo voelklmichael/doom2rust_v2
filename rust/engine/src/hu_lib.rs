@@ -1,5 +1,6 @@
 //! Heads-up display widget library: text lines and input lines (C: hu_lib.c).
 use crate::game::GameState;
+use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::r_draw::R_VideoErase;
 use crate::types::*;
@@ -91,7 +92,7 @@ pub fn HUlib_delCharFromTextLine(t: &mut hu_textline_t) -> bool {
     t.needsupdate = 4;
     true
 }
-pub fn HUlib_drawTextLine(g: &mut GameState, l: &hu_textline_t, drawcursor: bool) {
+pub fn HUlib_drawTextLine(g: &mut Overlay, l: &hu_textline_t, drawcursor: bool) {
     let mut x: i32 = l.x;
     for &ch in l.l.iter() {
         let c = ch.to_ascii_uppercase() as i32;
@@ -177,7 +178,7 @@ pub fn HUlib_addMessageToSText(s: &mut hu_stext_t, prefix: Option<&str>, msg: &s
         HUlib_addCharToTextLine(&mut s.l[s.cl as usize], b);
     }
 }
-pub fn HUlib_drawSText(g: &mut GameState, s: &hu_stext_t, on: bool) {
+pub fn HUlib_drawSText(g: &mut Overlay, s: &hu_stext_t, on: bool) {
     if !on {
         return;
     }
@@ -223,7 +224,7 @@ pub fn HUlib_keyInIText(it: &mut hu_itext_t, ch: u8) -> bool {
     }
     true
 }
-pub fn HUlib_drawIText(g: &mut GameState, it: &hu_itext_t, on: bool) {
+pub fn HUlib_drawIText(g: &mut Overlay, it: &hu_itext_t, on: bool) {
     if !on {
         return;
     }

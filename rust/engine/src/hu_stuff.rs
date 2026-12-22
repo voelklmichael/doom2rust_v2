@@ -5,6 +5,7 @@ use crate::hu_lib::{
     HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText,
     HUlib_resetIText,
 };
+use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::types::*;
 use crate::w_wad::{patch_height, PatchH, W_Patch};
@@ -12,7 +13,7 @@ use crate::w_wad::{patch_height, PatchH, W_Patch};
 use crate::game::GameState;
 use crate::s_sound::S_StartSoundNoOrigin;
 pub const KEY_ENTER: i32 = 13;
-pub fn HU_Init(g: &mut GameState) {
+pub fn HU_Init(g: &mut Overlay) {
     let mut j: i32;
     j = HU_FONTSTART;
     for i in 0..HU_FONTSIZE {
@@ -21,10 +22,10 @@ pub fn HU_Init(g: &mut GameState) {
         g.ui.hud.hu_font[i as usize] = W_Patch(&g.w_wad, &buffer_s);
     }
 }
-pub fn HU_Stop(g: &mut GameState) {
+pub fn HU_Stop(g: &mut Overlay) {
     g.ui.hud.headsupactive = false;
 }
-pub fn HU_Start(g: &mut GameState) {
+pub fn HU_Start(g: &mut Overlay) {
     let _i: i32 = 0;
     let mut s: &str;
     if g.ui.hud.headsupactive {
@@ -85,7 +86,7 @@ pub fn HU_Start(g: &mut GameState) {
     }
     g.ui.hud.headsupactive = true;
 }
-pub fn HU_Drawer(g: &mut GameState) {
+pub fn HU_Drawer(g: &mut Overlay) {
     let msg_on = g.ui.hud.message_on;
     let chat_on = g.ui.hud.chat_on;
     let w = ::core::mem::take(&mut g.ui.hud.w_message);
@@ -113,7 +114,7 @@ pub fn HU_Erase(g: &mut GameState) {
     HUlib_eraseTextLine(g, &mut w);
     g.ui.hud.w_title = w;
 }
-pub fn HU_Ticker(g: &mut GameState) {
+pub fn HU_Ticker(g: &mut Overlay) {
     let mut rc: i32;
     let mut c: i8;
     if g.ui.hud.message_counter != 0 && {
@@ -177,7 +178,7 @@ pub fn HU_Ticker(g: &mut GameState) {
         }
     }
 }
-pub fn HU_queueChatChar(g: &mut GameState, c: i8) {
+pub fn HU_queueChatChar(g: &mut Overlay, c: i8) {
     if (g.ui.hud.head + 1) & (QUEUESIZE - 1) == g.ui.hud.tail {
         g.world.roster.players[g.ui.hud.plr].message = Some("[Message unsent]");
     } else {
@@ -185,7 +186,7 @@ pub fn HU_queueChatChar(g: &mut GameState, c: i8) {
         g.ui.hud.head = (g.ui.hud.head + 1) & (QUEUESIZE - 1);
     };
 }
-pub fn HU_dequeueChatChar(g: &mut GameState) -> i8 {
+pub fn HU_dequeueChatChar(g: &mut Overlay) -> i8 {
     let c: i8;
     if g.ui.hud.head != g.ui.hud.tail {
         c = g.ui.hud.chatchars[g.ui.hud.tail as usize];
@@ -221,7 +222,7 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
             g.ui.hud.chat_on = true;
             eatkey = g.ui.hud.chat_on;
             HUlib_resetIText(&mut g.ui.hud.w_chat);
-            HU_queueChatChar(g, HU_BROADCAST as i8);
+            HU_queueChatChar(&mut g.overlay(), HU_BROADCAST as i8);
         } else if g.rules.netgame && numplayers > 2 {
             for i in 0..MAXPLAYERS {
                 if ev.data2 == g.m_controls.key_multi_msgplayer[i] {
@@ -229,7 +230,7 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
                         g.ui.hud.chat_on = true;
                         eatkey = g.ui.hud.chat_on;
                         HUlib_resetIText(&mut g.ui.hud.w_chat);
-                        HU_queueChatChar(g, (i + 1) as i8);
+                        HU_queueChatChar(&mut g.overlay(), (i + 1) as i8);
                         break;
                     } else if i == g.rules.consoleplayer {
                         g.ui.hud.num_nobrainers += 1;
@@ -258,11 +259,11 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
             return false;
         }
         let macromessage = CHAT_MACROS[c as usize];
-        HU_queueChatChar(g, KEY_ENTER as i8);
+        HU_queueChatChar(&mut g.overlay(), KEY_ENTER as i8);
         for b in macromessage.bytes() {
-            HU_queueChatChar(g, b as i8);
+            HU_queueChatChar(&mut g.overlay(), b as i8);
         }
-        HU_queueChatChar(g, KEY_ENTER as i8);
+        HU_queueChatChar(&mut g.overlay(), KEY_ENTER as i8);
         g.ui.hud.chat_on = false;
         let m = CHAT_MACROS[c as usize];
         g.world.roster.players[g.ui.hud.plr].message =
@@ -272,7 +273,7 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
         c = ev.data2 as u8;
         eatkey = HUlib_keyInIText(&mut g.ui.hud.w_chat, c);
         if eatkey {
-            HU_queueChatChar(g, c as i8);
+            HU_queueChatChar(&mut g.overlay(), c as i8);
         }
         if c as i32 == KEY_ENTER {
             g.ui.hud.chat_on = false;

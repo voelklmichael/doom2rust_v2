@@ -1,5 +1,6 @@
 //! Finale and cast-call screens after episodes/levels (C: f_finale.c).
 use crate::game::GameState;
+use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::r_data::rd_i32;
 use crate::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSoundNoOrigin};
@@ -58,13 +59,13 @@ pub fn F_StartFinale(g: &mut GameState) {
     g.ui.finale.finalestage = F_STAGE_TEXT;
     g.ui.finale.finalecount = 0_u32;
 }
-pub fn F_Responder(g: &mut GameState, event: &event_t) -> bool {
+pub fn F_Responder(g: &mut Overlay, event: &event_t) -> bool {
     if g.ui.finale.finalestage == F_STAGE_CAST {
         return F_CastResponder(g, event);
     }
     false
 }
-pub fn F_Ticker(g: &mut GameState) {
+pub fn F_Ticker(g: &mut Overlay) {
     let mut i: usize;
     if g.doomstat.gamemode == commercial && g.ui.finale.finalecount > 50_u32 {
         i = 0_usize;
@@ -107,7 +108,7 @@ pub fn F_Ticker(g: &mut GameState) {
         }
     }
 }
-pub fn F_TextWrite(g: &mut GameState) {
+pub fn F_TextWrite(g: &mut Overlay) {
     let _x: i32 = 0;
     let _y: i32 = 0;
     let mut w: i32;
@@ -155,7 +156,7 @@ pub fn F_TextWrite(g: &mut GameState) {
         count -= 1;
     }
 }
-pub fn F_StartCast(g: &mut GameState) {
+pub fn F_StartCast(g: &mut Overlay) {
     g.d_main.wipegamestate = GS_FORCE_WIPE;
     g.ui.finale.castnum = 0;
     g.ui.finale.caststate =
@@ -168,7 +169,7 @@ pub fn F_StartCast(g: &mut GameState) {
     g.ui.finale.castattacking = false;
     S_ChangeMusic(g, mus_evil, true);
 }
-pub fn F_CastTicker(g: &mut GameState) {
+pub fn F_CastTicker(g: &mut Overlay) {
     let mut current_block: u64;
     let st: statenum_t;
     let sfx: sfxenum_t;
@@ -308,7 +309,7 @@ pub fn F_CastTicker(g: &mut GameState) {
         g.ui.finale.casttics = 15;
     }
 }
-pub fn F_CastResponder(g: &mut GameState, ev: &event_t) -> bool {
+pub fn F_CastResponder(g: &mut Overlay, ev: &event_t) -> bool {
     if ev.type_0 != ev_keydown {
         return false;
     }
@@ -329,7 +330,7 @@ pub fn F_CastResponder(g: &mut GameState, ev: &event_t) -> bool {
     }
     true
 }
-pub fn F_CastPrint(g: &mut GameState, text: &str) {
+pub fn F_CastPrint(g: &mut Overlay, text: &str) {
     let mut width: i32 = 0;
     for b in text.bytes() {
         let c = crate::cstr::toupper(b as i32) - HU_FONTSTART;
@@ -361,7 +362,7 @@ pub fn F_CastDrawer(g: &mut GameState) {
     };
     {
         let __a0 = CASTORDER[g.ui.finale.castnum].name;
-        F_CastPrint(g, __a0);
+        F_CastPrint(&mut g.overlay(), __a0);
     };
     let sprframe = g.renderer.things.sprites
         [g.info.states[g.ui.finale.caststate as usize].sprite as usize]
@@ -379,7 +380,7 @@ pub fn F_CastDrawer(g: &mut GameState) {
         V_DrawPatch(g, 160, 170, patch);
     };
 }
-pub fn F_DrawPatchCol(g: &mut GameState, x: i32, patch: PatchH, col: i32) {
+pub fn F_DrawPatchCol(g: &mut Overlay, x: i32, patch: PatchH, col: i32) {
     let data = &g.w_wad.lumps[patch.0 as usize].data;
     let video = &mut g.i_video.video;
     let mut p = rd_i32(data, 8 + 4 * col as usize) as usize;
@@ -392,7 +393,7 @@ pub fn F_DrawPatchCol(g: &mut GameState, x: i32, patch: PatchH, col: i32) {
         p += length + 4;
     }
 }
-pub fn F_BunnyScroll(g: &mut GameState) {
+pub fn F_BunnyScroll(g: &mut Overlay) {
     let mut scrolled: i32;
 
     let mut stage: i32;
@@ -446,7 +447,7 @@ pub fn F_BunnyScroll(g: &mut GameState) {
         );
     };
 }
-fn F_ArtScreenDrawer(g: &mut GameState) {
+fn F_ArtScreenDrawer(g: &mut Overlay) {
     let lumpname: &str;
     if g.rules.gameepisode == 3 {
         F_BunnyScroll(g);
@@ -479,10 +480,10 @@ pub fn F_Drawer(g: &mut GameState) {
             F_CastDrawer(g);
         }
         F_STAGE_TEXT => {
-            F_TextWrite(g);
+            F_TextWrite(&mut g.overlay());
         }
         F_STAGE_ARTSCREEN => {
-            F_ArtScreenDrawer(g);
+            F_ArtScreenDrawer(&mut g.overlay());
         }
     };
 }

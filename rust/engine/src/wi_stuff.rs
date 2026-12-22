@@ -1,5 +1,6 @@
 //! Intermission/statistics screen between levels (C: wi_stuff.c).
 use crate::g_game::G_WorldDone;
+use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::w_wad::{patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch};
 
@@ -309,13 +310,13 @@ const EPSD2ANIMINFO: [anim_t; 6] = [
         ctr: 0,
     },
 ];
-pub fn WI_slamBackground(g: &mut GameState) {
+pub fn WI_slamBackground(g: &mut Overlay) {
     {
         let __a2 = g.ui.intermission.background;
         V_DrawPatch(g, 0, 0, __a2);
     };
 }
-pub fn WI_drawLF(g: &mut GameState) {
+pub fn WI_drawLF(g: &mut Overlay) {
     let mut y: i32 = WI_TITLEY;
     if g.doomstat.gamemode != commercial || g.world.roster.wminfo.last < g.ui.intermission.NUMCMAPS
     {
@@ -344,7 +345,7 @@ pub fn WI_drawLF(g: &mut GameState) {
         // vanilla drew a fake patch whose column table pointed into the stack (undefined behaviour); nothing sensible is drawn (see docs/DEVIATIONS.md)
     }
 }
-pub fn WI_drawEL(g: &mut GameState) {
+pub fn WI_drawEL(g: &mut Overlay) {
     let mut y: i32 = WI_TITLEY;
     {
         let __a0 = (SCREENWIDTH - patch_width(&g.w_wad, g.ui.intermission.entering)) / 2;
@@ -366,7 +367,7 @@ pub fn WI_drawEL(g: &mut GameState) {
         V_DrawPatch(g, __a0, y, __a2);
     };
 }
-pub fn WI_drawOnLnode(g: &mut GameState, n: i32, c: &[PatchH]) {
+pub fn WI_drawOnLnode(g: &mut Overlay, n: i32, c: &[PatchH]) {
     let mut i: i32;
     let mut left: i32;
     let mut top: i32;
@@ -400,7 +401,7 @@ pub fn WI_drawOnLnode(g: &mut GameState, n: i32, c: &[PatchH]) {
         host_print!(g, "Could not place patch on level {}", n + 1);
     };
 }
-pub fn WI_initAnimatedBack(g: &mut GameState) {
+pub fn WI_initAnimatedBack(g: &mut Overlay) {
     let mut a: anim_t;
     if g.doomstat.gamemode == commercial {
         return;
@@ -421,7 +422,7 @@ pub fn WI_initAnimatedBack(g: &mut GameState) {
         g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize] = a;
     }
 }
-pub fn WI_updateAnimatedBack(g: &mut GameState) {
+pub fn WI_updateAnimatedBack(g: &mut Overlay) {
     let mut a: anim_t;
     if g.doomstat.gamemode == commercial {
         return;
@@ -466,7 +467,7 @@ pub fn WI_updateAnimatedBack(g: &mut GameState) {
         g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize] = a;
     }
 }
-pub fn WI_drawAnimatedBack(g: &mut GameState) {
+pub fn WI_drawAnimatedBack(g: &mut Overlay) {
     let mut a: anim_t;
     if g.doomstat.gamemode == commercial {
         return;
@@ -482,7 +483,7 @@ pub fn WI_drawAnimatedBack(g: &mut GameState) {
         g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize] = a;
     }
 }
-pub fn WI_drawNum(g: &mut GameState, mut x: i32, y: i32, mut n: i32, mut digits: i32) -> i32 {
+pub fn WI_drawNum(g: &mut Overlay, mut x: i32, y: i32, mut n: i32, mut digits: i32) -> i32 {
     let fontwidth: i32 = patch_width(&g.w_wad, g.ui.intermission.num[0_usize]);
 
     let mut temp: i32;
@@ -523,7 +524,7 @@ pub fn WI_drawNum(g: &mut GameState, mut x: i32, y: i32, mut n: i32, mut digits:
     }
     x
 }
-pub fn WI_drawPercent(g: &mut GameState, x: i32, y: i32, p_0: i32) {
+pub fn WI_drawPercent(g: &mut Overlay, x: i32, y: i32, p_0: i32) {
     if p_0 < 0 {
         return;
     }
@@ -533,7 +534,7 @@ pub fn WI_drawPercent(g: &mut GameState, x: i32, y: i32, p_0: i32) {
     };
     WI_drawNum(g, x, y, p_0, -1);
 }
-pub fn WI_drawTime(g: &mut GameState, mut x: i32, y: i32, t: i32) {
+pub fn WI_drawTime(g: &mut Overlay, mut x: i32, y: i32, t: i32) {
     let mut div: i32;
     let mut n: i32;
     if t < 0 {
@@ -563,28 +564,28 @@ pub fn WI_drawTime(g: &mut GameState, mut x: i32, y: i32, t: i32) {
         };
     };
 }
-pub fn WI_End(g: &mut GameState) {
+pub fn WI_End(g: &mut Overlay) {
     WI_loadUnloadData(g, false);
 }
-pub fn WI_initNoState(g: &mut GameState) {
+pub fn WI_initNoState(g: &mut Overlay) {
     g.ui.intermission.state = NoState;
     g.ui.intermission.acceleratestage = 0;
     g.ui.intermission.cnt = 10;
 }
 pub fn WI_updateNoState(g: &mut GameState) {
-    WI_updateAnimatedBack(g);
+    WI_updateAnimatedBack(&mut g.overlay());
     g.ui.intermission.cnt -= 1;
     if g.ui.intermission.cnt == 0 {
         G_WorldDone(g);
     }
 }
-pub fn WI_initShowNextLoc(g: &mut GameState) {
+pub fn WI_initShowNextLoc(g: &mut Overlay) {
     g.ui.intermission.state = ShowNextLoc;
     g.ui.intermission.acceleratestage = 0;
     g.ui.intermission.cnt = SHOWNEXTLOCDELAY * TICRATE;
     WI_initAnimatedBack(g);
 }
-pub fn WI_updateShowNextLoc(g: &mut GameState) {
+pub fn WI_updateShowNextLoc(g: &mut Overlay) {
     WI_updateAnimatedBack(g);
     g.ui.intermission.cnt -= 1;
     if g.ui.intermission.cnt == 0 || g.ui.intermission.acceleratestage != 0 {
@@ -593,7 +594,7 @@ pub fn WI_updateShowNextLoc(g: &mut GameState) {
         g.ui.intermission.snl_pointeron = (g.ui.intermission.cnt & 31) < 20;
     };
 }
-pub fn WI_drawShowNextLoc(g: &mut GameState) {
+pub fn WI_drawShowNextLoc(g: &mut Overlay) {
     let mut i: i32;
     let last: i32;
     WI_slamBackground(g);
@@ -634,11 +635,11 @@ pub fn WI_drawShowNextLoc(g: &mut GameState) {
         WI_drawEL(g);
     }
 }
-pub fn WI_drawNoState(g: &mut GameState) {
+pub fn WI_drawNoState(g: &mut Overlay) {
     g.ui.intermission.snl_pointeron = true;
     WI_drawShowNextLoc(g);
 }
-pub fn WI_fragSum(g: &mut GameState, playernum: usize) -> i32 {
+pub fn WI_fragSum(g: &mut Overlay, playernum: usize) -> i32 {
     let mut frags_0: i32 = 0;
     for i in 0..MAXPLAYERS {
         if g.world.roster.playeringame[i] && i != playernum {
@@ -648,7 +649,7 @@ pub fn WI_fragSum(g: &mut GameState, playernum: usize) -> i32 {
     frags_0 -= g.world.roster.wminfo.plyr[playernum].frags[playernum];
     frags_0
 }
-pub fn WI_initDeathmatchStats(g: &mut GameState) {
+pub fn WI_initDeathmatchStats(g: &mut Overlay) {
     g.ui.intermission.state = StatCount;
     g.ui.intermission.acceleratestage = 0;
     g.ui.intermission.dm_state = 1;
@@ -665,7 +666,7 @@ pub fn WI_initDeathmatchStats(g: &mut GameState) {
     }
     WI_initAnimatedBack(g);
 }
-pub fn WI_updateDeathmatchStats(g: &mut GameState) {
+pub fn WI_updateDeathmatchStats(g: &mut Overlay) {
     let mut stillticking: bool;
     WI_updateAnimatedBack(g);
     if g.ui.intermission.acceleratestage != 0 && g.ui.intermission.dm_state != 4 {
@@ -730,7 +731,7 @@ pub fn WI_updateDeathmatchStats(g: &mut GameState) {
         }
     }
 }
-pub fn WI_drawDeathmatchStats(g: &mut GameState) {
+pub fn WI_drawDeathmatchStats(g: &mut Overlay) {
     let mut x: i32;
     let mut y: i32;
 
@@ -804,7 +805,7 @@ pub fn WI_drawDeathmatchStats(g: &mut GameState) {
         y += WI_SPACINGY;
     }
 }
-pub fn WI_initNetgameStats(g: &mut GameState) {
+pub fn WI_initNetgameStats(g: &mut Overlay) {
     g.ui.intermission.state = StatCount;
     g.ui.intermission.acceleratestage = 0;
     g.ui.intermission.ng_state = 1;
@@ -821,7 +822,7 @@ pub fn WI_initNetgameStats(g: &mut GameState) {
     g.ui.intermission.dofrags = (g.ui.intermission.dofrags != 0) as i32;
     WI_initAnimatedBack(g);
 }
-pub fn WI_updateNetgameStats(g: &mut GameState) {
+pub fn WI_updateNetgameStats(g: &mut Overlay) {
     let mut fsum: i32;
     let mut stillticking: bool;
     WI_updateAnimatedBack(g);
@@ -946,7 +947,7 @@ pub fn WI_updateNetgameStats(g: &mut GameState) {
         }
     }
 }
-pub fn WI_drawNetgameStats(g: &mut GameState) {
+pub fn WI_drawNetgameStats(g: &mut Overlay) {
     let mut x: i32;
     let mut y: i32;
     let pwidth: i32 = patch_width(&g.w_wad, g.ui.intermission.percent);
@@ -1036,7 +1037,7 @@ pub fn WI_drawNetgameStats(g: &mut GameState) {
         }
     }
 }
-pub fn WI_initStats(g: &mut GameState) {
+pub fn WI_initStats(g: &mut Overlay) {
     g.ui.intermission.state = StatCount;
     g.ui.intermission.acceleratestage = 0;
     g.ui.intermission.sp_state = 1;
@@ -1048,7 +1049,7 @@ pub fn WI_initStats(g: &mut GameState) {
     g.ui.intermission.cnt_pause = TICRATE;
     WI_initAnimatedBack(g);
 }
-pub fn WI_updateStats(g: &mut GameState) {
+pub fn WI_updateStats(g: &mut Overlay) {
     WI_updateAnimatedBack(g);
     if g.ui.intermission.acceleratestage != 0 && g.ui.intermission.sp_state != 10 {
         g.ui.intermission.acceleratestage = 0;
@@ -1150,7 +1151,7 @@ pub fn WI_updateStats(g: &mut GameState) {
         }
     }
 }
-pub fn WI_drawStats(g: &mut GameState) {
+pub fn WI_drawStats(g: &mut Overlay) {
     let lh: i32 = 3 * patch_height(&g.w_wad, g.ui.intermission.num[0_usize]) / 2;
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
@@ -1198,7 +1199,7 @@ pub fn WI_drawStats(g: &mut GameState) {
         };
     }
 }
-pub fn WI_checkForAccelerate(g: &mut GameState) {
+pub fn WI_checkForAccelerate(g: &mut Overlay) {
     for i in 0..MAXPLAYERS {
         if g.world.roster.playeringame[i] {
             let player = &mut g.world.roster.players[i];
@@ -1230,19 +1231,19 @@ pub fn WI_Ticker(g: &mut GameState) {
             S_ChangeMusic(g, mus_inter, true);
         }
     }
-    WI_checkForAccelerate(g);
+    WI_checkForAccelerate(&mut g.overlay());
     match g.ui.intermission.state {
         0 => {
             if g.rules.deathmatch != 0 {
-                WI_updateDeathmatchStats(g);
+                WI_updateDeathmatchStats(&mut g.overlay());
             } else if g.rules.netgame {
-                WI_updateNetgameStats(g);
+                WI_updateNetgameStats(&mut g.overlay());
             } else {
-                WI_updateStats(g);
+                WI_updateStats(&mut g.overlay());
             }
         }
         1 => {
-            WI_updateShowNextLoc(g);
+            WI_updateShowNextLoc(&mut g.overlay());
         }
         -1 => {
             WI_updateNoState(g);
@@ -1250,7 +1251,7 @@ pub fn WI_Ticker(g: &mut GameState) {
         _ => {}
     };
 }
-fn wi_patch(g: &mut GameState, load: bool, name: &str) -> PatchH {
+fn wi_patch(g: &mut Overlay, load: bool, name: &str) -> PatchH {
     if load {
         W_Patch(&g.w_wad, name)
     } else {
@@ -1258,7 +1259,7 @@ fn wi_patch(g: &mut GameState, load: bool, name: &str) -> PatchH {
     }
 }
 /// Loads (`load`) or releases the intermission patches.
-fn WI_loadUnloadData(g: &mut GameState, load: bool) {
+fn WI_loadUnloadData(g: &mut Overlay, load: bool) {
     if g.doomstat.gamemode == commercial {
         for i in 0..g.ui.intermission.NUMCMAPS {
             let name_s: String = ::alloc::format!("CWILV{:02}", i);
@@ -1332,7 +1333,7 @@ fn WI_loadUnloadData(g: &mut GameState, load: bool) {
     };
     g.ui.intermission.background = wi_patch(g, load, &name_s);
 }
-pub fn WI_loadData(g: &mut GameState) {
+pub fn WI_loadData(g: &mut Overlay) {
     let n = if g.doomstat.gamemode == commercial {
         32
     } else {
@@ -1346,7 +1347,7 @@ pub fn WI_loadData(g: &mut GameState) {
     g.ui.intermission.star = W_Patch(&g.w_wad, "STFST01");
     g.ui.intermission.bstar = W_Patch(&g.w_wad, "STFDEAD0");
 }
-pub fn WI_Drawer(g: &mut GameState) {
+pub fn WI_Drawer(g: &mut Overlay) {
     match g.ui.intermission.state {
         0 => {
             if g.rules.deathmatch != 0 {
@@ -1366,7 +1367,7 @@ pub fn WI_Drawer(g: &mut GameState) {
         _ => {}
     };
 }
-pub fn WI_initVariables(g: &mut GameState) {
+pub fn WI_initVariables(g: &mut Overlay) {
     g.ui.intermission.acceleratestage = 0;
     g.ui.intermission.bcnt = 0;
     g.ui.intermission.cnt = g.ui.intermission.bcnt;
@@ -1385,7 +1386,7 @@ pub fn WI_initVariables(g: &mut GameState) {
         g.world.roster.wminfo.epsd -= 3;
     }
 }
-pub fn WI_Start(g: &mut GameState) {
+pub fn WI_Start(g: &mut Overlay) {
     WI_initVariables(g);
     WI_loadData(g);
     if g.rules.deathmatch != 0 {
@@ -1396,7 +1397,7 @@ pub fn WI_Start(g: &mut GameState) {
         WI_initStats(g);
     };
 }
-pub fn wi_stuff_static_init(g: &mut GameState) {
+pub fn wi_stuff_static_init(g: &mut Overlay) {
     g.ui.intermission.anims = [
         EPSD0ANIMINFO.to_vec(),
         EPSD1ANIMINFO.to_vec(),
