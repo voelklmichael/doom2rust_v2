@@ -495,8 +495,8 @@ pub fn R_DrawPSprite(g: &mut GameState, psp_index: usize) {
         vis.startfrac += vis.xiscale * (vis.x1 - x1);
     }
     vis.patch = lump;
-    if g.g_game.players[g.r_main.viewplayer].powers[pw_invisibility as i32 as usize] > 4 * 32
-        || g.g_game.players[g.r_main.viewplayer].powers[pw_invisibility as i32 as usize] & 8 != 0
+    if g.g_game.players[g.r_main.viewplayer].powers[pw_invisibility] > 4 * 32
+        || g.g_game.players[g.r_main.viewplayer].powers[pw_invisibility] & 8 != 0
     {
         vis.colormap = CM_NULL;
     } else if g.r_main.fixedcolormap != CM_NULL {
