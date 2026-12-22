@@ -531,7 +531,9 @@ pub fn A_PosAttack(g: &mut GameState, actor: MobjRef) {
     }
     A_FaceTarget(g, actor);
     angle = g.p_tick.mobj(actor).angle.signed();
-    let slope: i32 = (P_AimLineAttack(g, actor, Angle(angle as u32), MISSILERANGE)).0;
+    let slope: i32 = P_AimLineAttack(g, actor, Angle(angle as u32), MISSILERANGE)
+        .slope
+        .0;
     S_StartSound(g, SoundOrigin::Mobj(actor), sfx_pistol);
     angle += (P_Random(g) - P_Random(g)) << 20;
     let damage: i32 = (P_Random(g) % 5 + 1) * 3;
@@ -555,7 +557,9 @@ pub fn A_SPosAttack(g: &mut GameState, actor: MobjRef) {
     S_StartSound(g, SoundOrigin::Mobj(actor), sfx_shotgn);
     A_FaceTarget(g, actor);
     let bangle: i32 = g.p_tick.mobj(actor).angle.signed();
-    let slope: i32 = (P_AimLineAttack(g, actor, Angle(bangle as u32), MISSILERANGE)).0;
+    let slope: i32 = P_AimLineAttack(g, actor, Angle(bangle as u32), MISSILERANGE)
+        .slope
+        .0;
     for _ in 0..3 {
         angle = bangle + ((P_Random(g) - P_Random(g)) << 20);
         damage = (P_Random(g) % 5 + 1) * 3;
@@ -576,7 +580,9 @@ pub fn A_CPosAttack(g: &mut GameState, actor: MobjRef) {
     S_StartSound(g, SoundOrigin::Mobj(actor), sfx_shotgn);
     A_FaceTarget(g, actor);
     let bangle: i32 = g.p_tick.mobj(actor).angle.signed();
-    let slope: i32 = (P_AimLineAttack(g, actor, Angle(bangle as u32), MISSILERANGE)).0;
+    let slope: i32 = P_AimLineAttack(g, actor, Angle(bangle as u32), MISSILERANGE)
+        .slope
+        .0;
     let angle: i32 = bangle + ((P_Random(g) - P_Random(g)) << 20);
     let damage: i32 = (P_Random(g) % 5 + 1) * 3;
     P_LineAttack(

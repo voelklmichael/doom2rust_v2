@@ -548,233 +548,204 @@ pub fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
         );
     }
 }
-pub fn PTR_AimTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
-    let li: LineRef;
+/// What an autoaim found: the thing and the slope to it (no thing and 0 if nothing is in reach).
+#[derive(Copy, Clone)]
+pub struct AimTarget {
+    pub target: MobjRef,
+    pub slope: Fixed,
+}
 
-    let mut slope: Fixed;
-    let mut thingtopslope: Fixed;
-    let mut thingbottomslope: Fixed;
-    let dist: Fixed;
-    if in_0.isaline {
-        li = in_0.d.line;
-        if li.get(&g.p_setup).flags as i32 & ML_TWOSIDED == 0 {
-            return false;
-        }
-        let open = P_LineOpening(&g.p_setup, &mut g.p_maputl, li);
-        if open.bottom >= open.top {
-            return false;
-        }
-        dist = g.p_map.attackrange * in_0.frac;
-        if li.get(&g.p_setup).backsector.is_none()
-            || (li.get(&g.p_setup).frontsector).get(&g.p_setup).floorheight
-                != (li.get(&g.p_setup).backsector).get(&g.p_setup).floorheight
-        {
-            slope = (open.bottom - g.p_map.shootz) / dist;
-            if slope > g.p_map.aim_bottomslope {
-                g.p_map.aim_bottomslope = slope;
-            }
-        }
-        if li.get(&g.p_setup).backsector.is_none()
-            || (li.get(&g.p_setup).frontsector)
-                .get(&g.p_setup)
-                .ceilingheight
-                != (li.get(&g.p_setup).backsector)
-                    .get(&g.p_setup)
-                    .ceilingheight
-        {
-            slope = (open.top - g.p_map.shootz) / dist;
-            if slope < g.p_map.aim_topslope {
-                g.p_map.aim_topslope = slope;
-            }
-        }
-        if g.p_map.aim_topslope <= g.p_map.aim_bottomslope {
-            return false;
-        }
-        return true;
-    }
-    let th: MobjRef = in_0.d.thing;
-    if th == g.p_map.shootthing {
-        return true;
-    }
-    if g.p_tick.mobj(th).flags & MF_SHOOTABLE == 0 {
-        return true;
-    }
-    dist = g.p_map.attackrange * in_0.frac;
-    thingtopslope = (g.p_tick.mobj(th).z + g.p_tick.mobj(th).height - g.p_map.shootz) / dist;
-    if thingtopslope < g.p_map.aim_bottomslope {
-        return true;
-    }
-    thingbottomslope = (g.p_tick.mobj(th).z - g.p_map.shootz) / dist;
-    if thingbottomslope > g.p_map.aim_topslope {
-        return true;
-    }
-    if thingtopslope > g.p_map.aim_topslope {
-        thingtopslope = g.p_map.aim_topslope;
-    }
-    if thingbottomslope < g.p_map.aim_bottomslope {
-        thingbottomslope = g.p_map.aim_bottomslope;
-    }
-    g.p_map.aimslope = (thingtopslope + thingbottomslope) / 2;
-    g.p_map.linetarget = th;
-    false
+/// An autoaim in progress.
+struct Aim {
+    shooter: MobjRef,
+    /// Height the shot leaves from.
+    z: Fixed,
+    range: Fixed,
+    /// Highest and lowest slope still open.
+    top_slope: Fixed,
+    bottom_slope: Fixed,
+    found: AimTarget,
 }
-pub fn PTR_ShootTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
-    let mut current_block: u64;
-    let x: Fixed;
-    let y: Fixed;
-    let z: Fixed;
-    let frac: Fixed;
-    let li: LineRef;
-    let th: MobjRef;
-    let mut slope: Fixed;
-    let dist: Fixed;
-    let thingtopslope: Fixed;
-    let thingbottomslope: Fixed;
-    if in_0.isaline {
-        li = in_0.d.line;
-        if li.get(&g.p_setup).special != 0 {
-            P_ShootSpecialLine(g, g.p_map.shootthing, li);
-        }
-        if li.get(&g.p_setup).flags as i32 & ML_TWOSIDED != 0 {
+impl Aim {
+    /// Narrows the slopes at each line; false stops at a wall or the first thing in them.
+    fn traverse(&mut self, g: &mut GameState, in_0: intercept_t) -> bool {
+        if in_0.isaline {
+            let li = in_0.d.line;
+            if li.get(&g.p_setup).flags as i32 & ML_TWOSIDED == 0 {
+                return false;
+            }
             let open = P_LineOpening(&g.p_setup, &mut g.p_maputl, li);
-            dist = g.p_map.attackrange * in_0.frac;
-            if li.get(&g.p_setup).backsector.is_none() {
-                slope = (open.bottom - g.p_map.shootz) / dist;
-                if slope > g.p_map.aimslope {
-                    current_block = 12397509846962117245;
-                } else {
-                    slope = (open.top - g.p_map.shootz) / dist;
-                    if slope < g.p_map.aimslope {
-                        current_block = 12397509846962117245;
-                    } else {
-                        current_block = 4808432441040389987;
-                    }
+            if open.bottom >= open.top {
+                return false;
+            }
+            let dist = self.range * in_0.frac;
+            let line = li.get(&g.p_setup);
+            let sectors = (!line.backsector.is_none()).then(|| {
+                (
+                    line.frontsector.get(&g.p_setup),
+                    line.backsector.get(&g.p_setup),
+                )
+            });
+            if sectors.is_none_or(|(front, back)| front.floorheight != back.floorheight) {
+                self.bottom_slope = self.bottom_slope.max((open.bottom - self.z) / dist);
+            }
+            if sectors.is_none_or(|(front, back)| front.ceilingheight != back.ceilingheight) {
+                self.top_slope = self.top_slope.min((open.top - self.z) / dist);
+            }
+            return self.top_slope > self.bottom_slope;
+        }
+        let th = in_0.d.thing;
+        if th == self.shooter {
+            return true;
+        }
+        let thing = g.p_tick.mobj(th);
+        if thing.flags & MF_SHOOTABLE == 0 {
+            return true;
+        }
+        let dist = self.range * in_0.frac;
+        let thing_top = (thing.z + thing.height - self.z) / dist;
+        if thing_top < self.bottom_slope {
+            return true;
+        }
+        let thing_bottom = (thing.z - self.z) / dist;
+        if thing_bottom > self.top_slope {
+            return true;
+        }
+        self.found = AimTarget {
+            target: th,
+            slope: (thing_top.min(self.top_slope) + thing_bottom.max(self.bottom_slope)) / 2,
+        };
+        false
+    }
+}
+
+/// A hitscan attack in progress.
+struct Shot {
+    shooter: MobjRef,
+    z: Fixed,
+    range: Fixed,
+    slope: Fixed,
+    damage: i32,
+}
+impl Shot {
+    /// Point on the shot's path at `frac` of its range.
+    fn point(&self, g: &GameState, frac: Fixed) -> (Fixed, Fixed, Fixed) {
+        let trace = g.p_maputl.trace;
+        (
+            trace.x + (trace.dx * frac),
+            trace.y + (trace.dy * frac),
+            self.z + (self.slope * (frac * self.range)),
+        )
+    }
+
+    /// Whether the shot hits the edge of line `li`, `frac` along it.
+    fn blocked_by(&self, g: &mut GameState, li: LineRef, frac: Fixed) -> bool {
+        let open = P_LineOpening(&g.p_setup, &mut g.p_maputl, li);
+        let dist = self.range * frac;
+        let line = li.get(&g.p_setup);
+        let sectors = (!line.backsector.is_none()).then(|| {
+            (
+                line.frontsector.get(&g.p_setup),
+                line.backsector.get(&g.p_setup),
+            )
+        });
+        sectors.is_none_or(|(front, back)| front.floorheight != back.floorheight)
+            && (open.bottom - self.z) / dist > self.slope
+            || sectors.is_none_or(|(front, back)| front.ceilingheight != back.ceilingheight)
+                && (open.top - self.z) / dist < self.slope
+    }
+
+    /// False once the shot has hit a wall or a thing.
+    fn traverse(&mut self, g: &mut GameState, in_0: intercept_t) -> bool {
+        if in_0.isaline {
+            let li = in_0.d.line;
+            if li.get(&g.p_setup).special != 0 {
+                P_ShootSpecialLine(g, self.shooter, li);
+            }
+            if li.get(&g.p_setup).flags as i32 & ML_TWOSIDED != 0
+                && !self.blocked_by(g, li, in_0.frac)
+            {
+                return true;
+            }
+            let frac = in_0.frac - ((Fixed(4) * FRACUNIT.0) / self.range);
+            let (x, y, z) = self.point(g, frac);
+            let line = li.get(&g.p_setup);
+            let front = line.frontsector.get(&g.p_setup);
+            if front.ceilingpic as i32 == g.r_sky.skyflatnum {
+                // no puffs on the sky
+                if z > front.ceilingheight {
+                    return false;
                 }
-            } else {
-                if (li.get(&g.p_setup).frontsector).get(&g.p_setup).floorheight
-                    != (li.get(&g.p_setup).backsector).get(&g.p_setup).floorheight
+                if !line.backsector.is_none()
+                    && line.backsector.get(&g.p_setup).ceilingpic as i32 == g.r_sky.skyflatnum
                 {
-                    slope = (open.bottom - g.p_map.shootz) / dist;
-                    if slope > g.p_map.aimslope {
-                        current_block = 12397509846962117245;
-                    } else {
-                        current_block = 12039483399334584727;
-                    }
-                } else {
-                    current_block = 12039483399334584727;
-                }
-                match current_block {
-                    12397509846962117245 => {}
-                    _ => {
-                        if (li.get(&g.p_setup).frontsector)
-                            .get(&g.p_setup)
-                            .ceilingheight
-                            != (li.get(&g.p_setup).backsector)
-                                .get(&g.p_setup)
-                                .ceilingheight
-                        {
-                            slope = (open.top - g.p_map.shootz) / dist;
-                            if slope < g.p_map.aimslope {
-                                current_block = 12397509846962117245;
-                            } else {
-                                current_block = 4808432441040389987;
-                            }
-                        } else {
-                            current_block = 4808432441040389987;
-                        }
-                    }
+                    return false;
                 }
             }
-            match current_block {
-                12397509846962117245 => {}
-                _ => return true,
-            }
-        }
-        frac = in_0.frac - ((Fixed(4) * FRACUNIT.0) / g.p_map.attackrange);
-        x = g.p_maputl.trace.x + (g.p_maputl.trace.dx * frac);
-        y = g.p_maputl.trace.y + (g.p_maputl.trace.dy * frac);
-        z = g.p_map.shootz + (g.p_map.aimslope * (frac * g.p_map.attackrange));
-        if (li.get(&g.p_setup).frontsector).get(&g.p_setup).ceilingpic as i32 == g.r_sky.skyflatnum
-        {
-            if z > (li.get(&g.p_setup).frontsector)
-                .get(&g.p_setup)
-                .ceilingheight
-            {
-                return false;
-            }
-            if !li.get(&g.p_setup).backsector.is_none()
-                && (li.get(&g.p_setup).backsector).get(&g.p_setup).ceilingpic as i32
-                    == g.r_sky.skyflatnum
-            {
-                return false;
-            }
-        }
-        P_SpawnPuff(g, x, y, z);
-        false
-    } else {
-        th = in_0.d.thing;
-        if th == g.p_map.shootthing {
-            return true;
-        }
-        if g.p_tick.mobj(th).flags & MF_SHOOTABLE == 0 {
-            return true;
-        }
-        dist = g.p_map.attackrange * in_0.frac;
-        thingtopslope = (g.p_tick.mobj(th).z + g.p_tick.mobj(th).height - g.p_map.shootz) / dist;
-        if thingtopslope < g.p_map.aimslope {
-            return true;
-        }
-        thingbottomslope = (g.p_tick.mobj(th).z - g.p_map.shootz) / dist;
-        if thingbottomslope > g.p_map.aimslope {
-            return true;
-        }
-        frac = in_0.frac - ((Fixed(10) * FRACUNIT.0) / g.p_map.attackrange);
-        x = g.p_maputl.trace.x + (g.p_maputl.trace.dx * frac);
-        y = g.p_maputl.trace.y + (g.p_maputl.trace.dy * frac);
-        z = g.p_map.shootz + (g.p_map.aimslope * (frac * g.p_map.attackrange));
-        if g.p_tick.mobj(in_0.d.thing).flags & MF_NOBLOOD != 0 {
             P_SpawnPuff(g, x, y, z);
-        } else {
-            {
-                let __a3 = g.p_map.la_damage;
-                P_SpawnBlood(g, x, y, z, __a3);
-            };
+            return false;
         }
-        if g.p_map.la_damage != 0 {
-            {
-                let __a1 = g.p_map.shootthing;
-                let __a2 = g.p_map.shootthing;
-                let __a3 = g.p_map.la_damage;
-                P_DamageMobj(g, th, __a1, __a2, __a3);
-            };
+        let th = in_0.d.thing;
+        if th == self.shooter {
+            return true;
+        }
+        let thing = g.p_tick.mobj(th);
+        if thing.flags & MF_SHOOTABLE == 0 {
+            return true;
+        }
+        let dist = self.range * in_0.frac;
+        if (thing.z + thing.height - self.z) / dist < self.slope {
+            return true;
+        }
+        if (thing.z - self.z) / dist > self.slope {
+            return true;
+        }
+        let bleeds = thing.flags & MF_NOBLOOD == 0;
+        let frac = in_0.frac - ((Fixed(10) * FRACUNIT.0) / self.range);
+        let (x, y, z) = self.point(g, frac);
+        if bleeds {
+            P_SpawnBlood(g, x, y, z, self.damage);
+        } else {
+            P_SpawnPuff(g, x, y, z);
+        }
+        if self.damage != 0 {
+            P_DamageMobj(g, th, self.shooter, self.shooter, self.damage);
         }
         false
     }
 }
-pub fn P_AimLineAttack(g: &mut GameState, mut t1: MobjRef, angle: Angle, distance: Fixed) -> Fixed {
-    t1 = P_SubstNullMobj(g, t1);
-    g.p_map.shootthing = t1;
-    let x2: Fixed = g.p_tick.mobj(t1).x + (distance >> FRACBITS) * angle.cos();
-    let y2: Fixed = g.p_tick.mobj(t1).y + (distance >> FRACBITS) * angle.sin();
-    g.p_map.shootz = g.p_tick.mobj(t1).z + Fixed(g.p_tick.mobj(t1).height >> 1) + 8 * FRACUNIT;
-    g.p_map.aim_topslope = 100 * FRACUNIT / 160;
-    g.p_map.aim_bottomslope = -100 * FRACUNIT / 160;
+
+/// Finds what an attack from `t1` in direction `angle` would autoaim at.
+#[allow(deprecated)]
+pub fn P_AimLineAttack(g: &mut GameState, t1: MobjRef, angle: Angle, distance: Fixed) -> AimTarget {
+    let t1 = P_SubstNullMobj(g, t1);
+    let mo = g.p_tick.mobj(t1);
+    let (x, y) = (mo.x, mo.y);
+    let mut aim = Aim {
+        shooter: t1,
+        z: mo.z + Fixed(mo.height >> 1) + 8 * FRACUNIT,
+        range: distance,
+        top_slope: 100 * FRACUNIT / 160,
+        bottom_slope: -100 * FRACUNIT / 160,
+        found: AimTarget {
+            target: MobjRef::NONE,
+            slope: Fixed(0),
+        },
+    };
+    let x2 = x + (distance >> FRACBITS) * angle.cos();
+    let y2 = y + (distance >> FRACBITS) * angle.sin();
     g.p_map.attackrange = distance;
-    g.p_map.linetarget = MobjRef::NONE;
-    P_PathTraverse(
-        g,
-        g.p_tick.mobj(t1).x,
-        g.p_tick.mobj(t1).y,
-        x2,
-        y2,
-        PT_ADDLINES | PT_ADDTHINGS,
-        PTR_AimTraverse,
-    );
-    if !!g.p_tick.alive(g.p_map.linetarget) {
-        return g.p_map.aimslope;
+    P_PathTraverse(g, x, y, x2, y2, PT_ADDLINES | PT_ADDTHINGS, |g, ic| {
+        aim.traverse(g, ic)
+    });
+    if !g.p_tick.alive(aim.found.target) {
+        aim.found.slope = Fixed(0);
     }
-    Fixed(0)
+    aim.found
 }
+
+/// Fires a hitscan attack from `t1`; does `damage` to the first thing hit.
+#[allow(deprecated)]
 pub fn P_LineAttack(
     g: &mut GameState,
     t1: MobjRef,
@@ -783,22 +754,21 @@ pub fn P_LineAttack(
     slope: Fixed,
     damage: i32,
 ) {
-    g.p_map.shootthing = t1;
-    g.p_map.la_damage = damage;
-    let x2: Fixed = g.p_tick.mobj(t1).x + (distance >> FRACBITS) * angle.cos();
-    let y2: Fixed = g.p_tick.mobj(t1).y + (distance >> FRACBITS) * angle.sin();
-    g.p_map.shootz = g.p_tick.mobj(t1).z + Fixed(g.p_tick.mobj(t1).height >> 1) + 8 * FRACUNIT;
+    let mo = g.p_tick.mobj(t1);
+    let (x, y) = (mo.x, mo.y);
+    let mut shot = Shot {
+        shooter: t1,
+        z: mo.z + Fixed(mo.height >> 1) + 8 * FRACUNIT,
+        range: distance,
+        slope,
+        damage,
+    };
+    let x2 = x + (distance >> FRACBITS) * angle.cos();
+    let y2 = y + (distance >> FRACBITS) * angle.sin();
     g.p_map.attackrange = distance;
-    g.p_map.aimslope = slope;
-    P_PathTraverse(
-        g,
-        g.p_tick.mobj(t1).x,
-        g.p_tick.mobj(t1).y,
-        x2,
-        y2,
-        PT_ADDLINES | PT_ADDTHINGS,
-        PTR_ShootTraverse,
-    );
+    P_PathTraverse(g, x, y, x2, y2, PT_ADDLINES | PT_ADDTHINGS, |g, ic| {
+        shot.traverse(g, ic)
+    });
 }
 fn use_traverse(g: &mut GameState, usething: MobjRef, in_0: intercept_t) -> bool {
     let mut side: i32;
@@ -983,15 +953,11 @@ pub struct PMapState {
     pub ceilingline: LineRef,
     pub spechit: [LineRef; 20],
     pub numspechit: i32,
-    pub linetarget: MobjRef,
-    pub shootthing: MobjRef,
-    pub shootz: Fixed,
-    pub la_damage: i32,
+    /// Range of the last attack.
+    #[deprecated(
+        note = "C compatibility: A_Tracer's smoke puffs depend on the range of whatever attacked last"
+    )]
     pub attackrange: Fixed,
-    pub aimslope: Fixed,
-    /// Highest and lowest slope still open while aiming (C: `topslope`, `bottomslope`).
-    pub aim_topslope: Fixed,
-    pub aim_bottomslope: Fixed,
     pub crushchange: bool,
     pub nofit: bool,
 }
@@ -1012,14 +978,7 @@ impl PMapState {
             ceilingline: LineRef::NONE,
             spechit: [LineRef::NONE; 20],
             numspechit: 0,
-            linetarget: MobjRef::NONE,
-            shootthing: MobjRef::NONE,
-            shootz: Fixed(0),
-            la_damage: 0,
             attackrange: Fixed(0),
-            aimslope: Fixed(0),
-            aim_topslope: Fixed(0),
-            aim_bottomslope: Fixed(0),
             crushchange: false,
             nofit: false,
         }

@@ -3,7 +3,7 @@ use crate::g_game::G_PlayerReborn;
 use crate::hu_stuff::HU_Start;
 use crate::i_system::I_Error;
 use crate::m_random::P_Random;
-use crate::p_map::{P_AimLineAttack, P_CheckPosition, P_SlideMove, P_TryMove};
+use crate::p_map::{AimTarget, P_AimLineAttack, P_CheckPosition, P_SlideMove, P_TryMove};
 use crate::p_maputl::{P_AproxDistance, P_SetThingPosition, P_UnsetThingPosition};
 use crate::p_pspr::P_SetupPsprites;
 use crate::types::MobjRef;
@@ -547,6 +547,7 @@ pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
         g.p_tick.mobj_mut(mobj).flags |= MF_AMBUSH;
     }
 }
+#[allow(deprecated)]
 pub fn P_SpawnPuff(g: &mut GameState, x: Fixed, y: Fixed, mut z: Fixed) {
     z += Fixed((P_Random(g) - P_Random(g)) << 10);
     let th: MobjRef = P_SpawnMobj(g, x, y, z, MT_PUFF);
@@ -705,21 +706,22 @@ pub fn P_SpawnMissile(
 pub fn P_SpawnPlayerMissile(g: &mut GameState, source: MobjRef, type_0: mobjtype_t) {
     let mut an: Angle;
 
-    let mut slope: Fixed;
+    let mut aim: AimTarget;
     an = g.p_tick.mobj(source).angle;
-    slope = P_AimLineAttack(g, source, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
-    if !g.p_tick.alive(g.p_map.linetarget) {
+    aim = P_AimLineAttack(g, source, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
+    if !g.p_tick.alive(aim.target) {
         an = an.wrapping_add(Angle((1 << 26) as u32));
-        slope = P_AimLineAttack(g, source, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
-        if !g.p_tick.alive(g.p_map.linetarget) {
+        aim = P_AimLineAttack(g, source, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
+        if !g.p_tick.alive(aim.target) {
             an = an.wrapping_sub(Angle((2 << 26) as u32));
-            slope = P_AimLineAttack(g, source, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
+            aim = P_AimLineAttack(g, source, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
         }
-        if !g.p_tick.alive(g.p_map.linetarget) {
+        if !g.p_tick.alive(aim.target) {
             an = g.p_tick.mobj(source).angle;
-            slope = Fixed(0);
+            aim.slope = Fixed(0);
         }
     }
+    let slope = aim.slope;
     let x: Fixed = g.p_tick.mobj(source).x;
     let y: Fixed = g.p_tick.mobj(source).y;
     let z: Fixed = g.p_tick.mobj(source).z + 4 * 8 * FRACUNIT;

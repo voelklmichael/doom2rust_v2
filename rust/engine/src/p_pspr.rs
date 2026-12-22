@@ -222,22 +222,22 @@ pub fn A_Punch(g: &mut GameState, player: PlayerRef, _psp: usize) {
     }
     angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle;
     angle = angle.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 18) as u32));
-    let slope: i32 = (P_AimLineAttack(g, player.get(&g.g_game).mo, angle, MELEERANGE)).0;
+    let aim = P_AimLineAttack(g, player.get(&g.g_game).mo, angle, MELEERANGE);
     P_LineAttack(
         g,
         player.get(&g.g_game).mo,
         angle,
         MELEERANGE,
-        Fixed(slope),
+        aim.slope,
         damage,
     );
-    if !!g.p_tick.alive(g.p_map.linetarget) {
+    if !!g.p_tick.alive(aim.target) {
         S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_punch);
         let (__x1, __y1, __x2, __y2) = (
             g.p_tick.mobj(player.get(&g.g_game).mo).x,
             g.p_tick.mobj(player.get(&g.g_game).mo).y,
-            g.p_tick.mobj(g.p_map.linetarget).x,
-            g.p_tick.mobj(g.p_map.linetarget).y,
+            g.p_tick.mobj(aim.target).x,
+            g.p_tick.mobj(aim.target).y,
         );
         let __ang = R_PointToAngle2(g, __x1, __y1, __x2, __y2);
         g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = __ang;
@@ -249,16 +249,16 @@ pub fn A_Saw(g: &mut GameState, player: PlayerRef, _psp: usize) {
     let damage: i32 = 2 * (P_Random(g) % 10 + 1);
     angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle;
     angle = angle.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 18) as u32));
-    let slope: i32 = (P_AimLineAttack(g, player.get(&g.g_game).mo, angle, MELEERANGE + Fixed(1))).0;
+    let aim = P_AimLineAttack(g, player.get(&g.g_game).mo, angle, MELEERANGE + Fixed(1));
     P_LineAttack(
         g,
         player.get(&g.g_game).mo,
         angle,
         Fixed((MELEERANGE + Fixed(1)).0),
-        Fixed(slope),
+        aim.slope,
         damage,
     );
-    if !g.p_tick.alive(g.p_map.linetarget) {
+    if !g.p_tick.alive(aim.target) {
         S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_sawful);
         return;
     }
@@ -266,8 +266,8 @@ pub fn A_Saw(g: &mut GameState, player: PlayerRef, _psp: usize) {
     angle = {
         let __a0 = g.p_tick.mobj(player.get(&g.g_game).mo).x;
         let __a1 = g.p_tick.mobj(player.get(&g.g_game).mo).y;
-        let __a2 = g.p_tick.mobj(g.p_map.linetarget).x;
-        let __a3 = g.p_tick.mobj(g.p_map.linetarget).y;
+        let __a2 = g.p_tick.mobj(aim.target).x;
+        let __a3 = g.p_tick.mobj(aim.target).y;
         R_PointToAngle2(g, __a0, __a1, __a2, __a3)
     };
     if angle.wrapping_sub(g.p_tick.mobj(player.get(&g.g_game).mo).angle) > ANG180 {
@@ -338,13 +338,16 @@ pub fn A_FirePlasma(g: &mut GameState, player: PlayerRef, _psp: usize) {
 pub fn P_BulletSlope(g: &mut GameState, mo: MobjRef) {
     let mut an: Angle;
     an = g.p_tick.mobj(mo).angle;
-    g.p_pspr.bulletslope = P_AimLineAttack(g, mo, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
-    if !g.p_tick.alive(g.p_map.linetarget) {
+    let mut aim = P_AimLineAttack(g, mo, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
+    g.p_pspr.bulletslope = aim.slope;
+    if !g.p_tick.alive(aim.target) {
         an = an.wrapping_add(Angle((1 << 26) as u32));
-        g.p_pspr.bulletslope = P_AimLineAttack(g, mo, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
-        if !g.p_tick.alive(g.p_map.linetarget) {
+        aim = P_AimLineAttack(g, mo, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
+        g.p_pspr.bulletslope = aim.slope;
+        if !g.p_tick.alive(aim.target) {
             an = an.wrapping_sub(Angle((2 << 26) as u32));
-            g.p_pspr.bulletslope = P_AimLineAttack(g, mo, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
+            aim = P_AimLineAttack(g, mo, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
+            g.p_pspr.bulletslope = aim.slope;
         }
     }
 }
@@ -470,13 +473,13 @@ pub fn A_BFGSpray(g: &mut GameState, mo: MobjRef) {
             .angle
             .wrapping_sub(ANG90 / 2)
             .wrapping_add(ANG90 / 40 * (i as u32));
-        P_AimLineAttack(g, g.p_tick.mobj(mo).target, an, 16 * 64 * FRACUNIT);
-        if !!g.p_tick.alive(g.p_map.linetarget) {
+        let aim = P_AimLineAttack(g, g.p_tick.mobj(mo).target, an, 16 * 64 * FRACUNIT);
+        if !!g.p_tick.alive(aim.target) {
             {
-                let __a0 = g.p_tick.mobj(g.p_map.linetarget).x;
-                let __a1 = g.p_tick.mobj(g.p_map.linetarget).y;
-                let __a2 = g.p_tick.mobj(g.p_map.linetarget).z
-                    + Fixed(g.p_tick.mobj(g.p_map.linetarget).height >> 2);
+                let __a0 = g.p_tick.mobj(aim.target).x;
+                let __a1 = g.p_tick.mobj(aim.target).y;
+                let __a2 =
+                    g.p_tick.mobj(aim.target).z + Fixed(g.p_tick.mobj(aim.target).height >> 2);
                 P_SpawnMobj(g, __a0, __a1, __a2, MT_EXTRABFG);
             };
             damage = 0;
@@ -484,7 +487,7 @@ pub fn A_BFGSpray(g: &mut GameState, mo: MobjRef) {
                 damage += (P_Random(g) & 7) + 1;
             }
             {
-                let __a0 = g.p_map.linetarget;
+                let __a0 = aim.target;
                 let __a1 = g.p_tick.mobj(mo).target;
                 let __a2 = g.p_tick.mobj(mo).target;
                 P_DamageMobj(g, __a0, __a1, __a2, damage);
