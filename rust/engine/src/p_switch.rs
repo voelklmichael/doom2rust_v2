@@ -51,19 +51,17 @@ pub fn P_InitSwitchList(g: &mut GameState) {
 }
 pub fn P_StartButton(g: &mut GameState, line: LineRef, w: bwhere_e, texture: i32, time: i32) {
     for i in 0..MAXBUTTONS {
-        if g.p_switch.buttonlist[i as usize].btimer != 0
-            && g.p_switch.buttonlist[i as usize].line == line
-        {
+        if g.p_switch.buttonlist[i].btimer != 0 && g.p_switch.buttonlist[i].line == line {
             return;
         }
     }
     for i in 0..MAXBUTTONS {
-        if g.p_switch.buttonlist[i as usize].btimer == 0 {
-            g.p_switch.buttonlist[i as usize].line = line;
-            g.p_switch.buttonlist[i as usize].where_0 = w;
-            g.p_switch.buttonlist[i as usize].btexture = texture;
-            g.p_switch.buttonlist[i as usize].btimer = time;
-            g.p_switch.buttonlist[i as usize].soundorg =
+        if g.p_switch.buttonlist[i].btimer == 0 {
+            g.p_switch.buttonlist[i].line = line;
+            g.p_switch.buttonlist[i].where_0 = w;
+            g.p_switch.buttonlist[i].btexture = texture;
+            g.p_switch.buttonlist[i].btimer = time;
+            g.p_switch.buttonlist[i].soundorg =
                 SoundOrigin::sector(line.get(&g.p_setup).frontsector);
             return;
         }

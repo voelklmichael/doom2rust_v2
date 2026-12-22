@@ -74,8 +74,8 @@ pub fn AM_restoreScaleAndLoc(g: &mut GameState) {
     g.am_map.scale_ftom = FRACUNIT / g.am_map.scale_mtof;
 }
 pub fn AM_addMark(g: &mut GameState) {
-    g.am_map.markpoints[g.am_map.markpointnum as usize].x = g.am_map.m_x + g.am_map.m_w / 2;
-    g.am_map.markpoints[g.am_map.markpointnum as usize].y = g.am_map.m_y + g.am_map.m_h / 2;
+    g.am_map.markpoints[g.am_map.markpointnum].x = g.am_map.m_x + g.am_map.m_w / 2;
+    g.am_map.markpoints[g.am_map.markpointnum].y = g.am_map.m_y + g.am_map.m_h / 2;
     g.am_map.markpointnum = (g.am_map.markpointnum + 1) % AM_NUMMARKPOINTS;
 }
 pub fn AM_findMinMaxBoundaries(g: &mut GameState) {
@@ -176,7 +176,7 @@ pub fn AM_unloadPics(g: &mut GameState) {
 }
 pub fn AM_clearMarks(g: &mut GameState) {
     for i in 0..AM_NUMMARKPOINTS {
-        g.am_map.markpoints[i as usize].x = Fixed(-1);
+        g.am_map.markpoints[i].x = Fixed(-1);
     }
     g.am_map.markpointnum = 0;
 }
@@ -860,23 +860,21 @@ pub fn AM_drawMarks(g: &mut GameState) {
     let mut w: i32;
     let mut h: i32;
     for i in 0..AM_NUMMARKPOINTS {
-        if g.am_map.markpoints[i as usize].x != Fixed(-1) {
+        if g.am_map.markpoints[i].x != Fixed(-1) {
             w = 5;
             h = 6;
             fx = g.am_map.f_x
-                + (((g.am_map.markpoints[i as usize].x - g.am_map.m_x) * g.am_map.scale_mtof)
-                    >> 16);
+                + (((g.am_map.markpoints[i].x - g.am_map.m_x) * g.am_map.scale_mtof) >> 16);
             fy = g.am_map.f_y
                 + (g.am_map.f_h
-                    - (((g.am_map.markpoints[i as usize].y - g.am_map.m_y) * g.am_map.scale_mtof)
-                        >> 16));
+                    - (((g.am_map.markpoints[i].y - g.am_map.m_y) * g.am_map.scale_mtof) >> 16));
             if fx >= g.am_map.f_x
                 && fx <= g.am_map.f_w - w
                 && fy >= g.am_map.f_y
                 && fy <= g.am_map.f_h - h
             {
                 {
-                    let __a2 = g.am_map.marknums[i as usize];
+                    let __a2 = g.am_map.marknums[i];
                     V_DrawPatch(g, fx, fy, __a2);
                 };
             }
@@ -969,7 +967,7 @@ pub struct AmMapState {
     pub plr: usize,
     pub marknums: [PatchH; 10],
     pub markpoints: [mpoint_t; 10],
-    pub markpointnum: i32,
+    pub markpointnum: usize,
     pub followplayer: i32,
     pub cheat_amap: cheatseq_t,
     pub stopped: bool,

@@ -46,7 +46,7 @@ pub fn ST_refreshBackground(g: &mut GameState) {
     }
 }
 pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
-    let mut i: i32;
+    let _i: i32;
     if ev.type_0 == ev_keyup && ev.data1 as u32 & 0xffff0000_u32 == AM_MSGHEADER as u32 {
         match ev.data1 {
             AM_MSGENTERED => {
@@ -80,28 +80,26 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
             } else if cht_CheckCheat(&mut g.st_stuff.cheat_ammonokey, ev.data2 as i8) {
                 g.g_game.players[g.st_stuff.plyr].armorpoints = deh_idfa_armor;
                 g.g_game.players[g.st_stuff.plyr].armortype = deh_idfa_armor_class;
-                for i in 0..NUMWEAPONS as i32 {
-                    g.g_game.players[g.st_stuff.plyr].weaponowned[i as usize] = true;
+                for i in 0..WEAPON_COUNT {
+                    g.g_game.players[g.st_stuff.plyr].weaponowned[i] = true;
                 }
-                for i in 0..NUMAMMO as i32 {
-                    g.g_game.players[g.st_stuff.plyr].ammo[i as usize] =
-                        g.g_game.players[g.st_stuff.plyr].maxammo[i as usize];
+                for i in 0..AMMO_COUNT {
+                    g.g_game.players[g.st_stuff.plyr].ammo[i] =
+                        g.g_game.players[g.st_stuff.plyr].maxammo[i];
                 }
                 g.g_game.players[g.st_stuff.plyr].message = Some("Ammo (no keys) Added");
             } else if cht_CheckCheat(&mut g.st_stuff.cheat_ammo, ev.data2 as i8) {
                 g.g_game.players[g.st_stuff.plyr].armorpoints = deh_idkfa_armor;
                 g.g_game.players[g.st_stuff.plyr].armortype = deh_idkfa_armor_class;
-                for i in 0..NUMWEAPONS as i32 {
-                    g.g_game.players[g.st_stuff.plyr].weaponowned[i as usize] = true;
+                for i in 0..WEAPON_COUNT {
+                    g.g_game.players[g.st_stuff.plyr].weaponowned[i] = true;
                 }
-                for i in 0..NUMAMMO as i32 {
-                    g.g_game.players[g.st_stuff.plyr].ammo[i as usize] =
-                        g.g_game.players[g.st_stuff.plyr].maxammo[i as usize];
+                for i in 0..AMMO_COUNT {
+                    g.g_game.players[g.st_stuff.plyr].ammo[i] =
+                        g.g_game.players[g.st_stuff.plyr].maxammo[i];
                 }
-                i = 0;
-                while i < NUMCARDS as i32 {
-                    g.g_game.players[g.st_stuff.plyr].cards[i as usize] = true;
-                    i += 1;
+                for i in 0..CARD_COUNT {
+                    g.g_game.players[g.st_stuff.plyr].cards[i] = true;
                 }
                 g.g_game.players[g.st_stuff.plyr].message = Some("Very Happy Ammo Added");
             } else if cht_CheckCheat(&mut g.st_stuff.cheat_mus, ev.data2 as i8) {
@@ -264,13 +262,10 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
     }
     if g.st_stuff.priority < 9 && g.g_game.players[g.st_stuff.plyr].bonuscount != 0 {
         doevilgrin = false;
-        for i in 0..NUMWEAPONS as i32 {
-            if g.st_stuff.oldweaponsowned[i as usize]
-                != g.g_game.players[g.st_stuff.plyr].weaponowned[i as usize]
-            {
+        for i in 0..WEAPON_COUNT {
+            if g.st_stuff.oldweaponsowned[i] != g.g_game.players[g.st_stuff.plyr].weaponowned[i] {
                 doevilgrin = true;
-                g.st_stuff.oldweaponsowned[i as usize] =
-                    g.g_game.players[g.st_stuff.plyr].weaponowned[i as usize];
+                g.st_stuff.oldweaponsowned[i] = g.g_game.players[g.st_stuff.plyr].weaponowned[i];
             }
         }
         if doevilgrin {
@@ -506,9 +501,9 @@ fn ST_loadUnloadGraphics(g: &mut GameState) {
         g.st_stuff.shortnum[i as usize] = W_Patch(g, &namebuf_s);
     }
     g.st_stuff.tallpercent = W_Patch(g, "STTPRCNT");
-    for i in 0..NUMCARDS as i32 {
+    for i in 0..CARD_COUNT {
         let namebuf_s: String = ::alloc::format!("STKEYS{}", i);
-        g.st_stuff.keys[i as usize] = W_Patch(g, &namebuf_s);
+        g.st_stuff.keys[i] = W_Patch(g, &namebuf_s);
     }
     g.st_stuff.armsbg = W_Patch(g, "STARMS");
     for i in 0..6 {
@@ -566,9 +561,8 @@ pub fn ST_initData(g: &mut GameState) {
     g.st_stuff.st_faceindex = 0;
     g.st_stuff.st_palette = -1;
     g.st_stuff.st_oldhealth = -1;
-    for i in 0..NUMWEAPONS as i32 {
-        g.st_stuff.oldweaponsowned[i as usize] =
-            g.g_game.players[g.st_stuff.plyr].weaponowned[i as usize];
+    for i in 0..WEAPON_COUNT {
+        g.st_stuff.oldweaponsowned[i] = g.g_game.players[g.st_stuff.plyr].weaponowned[i];
     }
     for i in 0..3 {
         g.st_stuff.keyboxes[i as usize] = -1;

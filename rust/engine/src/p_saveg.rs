@@ -262,11 +262,11 @@ fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
     str.health = saveg_read32(g);
     str.armorpoints = saveg_read32(g);
     str.armortype = saveg_read32(g);
-    for i in 0..NUMPOWERS as i32 {
-        str.powers[i as usize] = saveg_read32(g);
+    for i in 0..POWER_COUNT {
+        str.powers[i] = saveg_read32(g);
     }
-    for i in 0..NUMCARDS as i32 {
-        str.cards[i as usize] = (saveg_read32(g)) != 0;
+    for i in 0..CARD_COUNT {
+        str.cards[i] = (saveg_read32(g)) != 0;
     }
     str.backpack = (saveg_read32(g)) != 0;
     for i in 0..MAXPLAYERS {
@@ -274,14 +274,14 @@ fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
     }
     str.readyweapon = weapontype_t::from_i32(saveg_read32(g));
     str.pendingweapon = weapontype_t::from_i32(saveg_read32(g));
-    for i in 0..NUMWEAPONS as i32 {
-        str.weaponowned[i as usize] = (saveg_read32(g)) != 0;
+    for i in 0..WEAPON_COUNT {
+        str.weaponowned[i] = (saveg_read32(g)) != 0;
     }
-    for i in 0..NUMAMMO as i32 {
-        str.ammo[i as usize] = saveg_read32(g);
+    for i in 0..AMMO_COUNT {
+        str.ammo[i] = saveg_read32(g);
     }
-    for i in 0..NUMAMMO as i32 {
-        str.maxammo[i as usize] = saveg_read32(g);
+    for i in 0..AMMO_COUNT {
+        str.maxammo[i] = saveg_read32(g);
     }
     str.attackdown = saveg_read32(g) != 0;
     str.usedown = saveg_read32(g) != 0;
@@ -300,7 +300,7 @@ fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
     str.fixedcolormap = saveg_read32(g);
     str.colormap = saveg_read32(g);
     for i in 0..NUMPSPRITES {
-        saveg_read_pspdef_t(g, &mut str.psprites[i as usize]);
+        saveg_read_pspdef_t(g, &mut str.psprites[i]);
     }
     str.didsecret = (saveg_read32(g)) != 0;
 }
@@ -315,11 +315,11 @@ fn saveg_write_player_t(g: &mut GameState, str: &player_t) {
     saveg_write32(g, str.health);
     saveg_write32(g, str.armorpoints);
     saveg_write32(g, str.armortype);
-    for i in 0..NUMPOWERS as i32 {
-        saveg_write32(g, str.powers[i as usize]);
+    for i in 0..POWER_COUNT {
+        saveg_write32(g, str.powers[i]);
     }
-    for i in 0..NUMCARDS as i32 {
-        saveg_write32(g, str.cards[i as usize] as i32);
+    for i in 0..CARD_COUNT {
+        saveg_write32(g, str.cards[i] as i32);
     }
     saveg_write32(g, str.backpack as i32);
     for i in 0..MAXPLAYERS {
@@ -327,14 +327,14 @@ fn saveg_write_player_t(g: &mut GameState, str: &player_t) {
     }
     saveg_write32(g, str.readyweapon as i32);
     saveg_write32(g, str.pendingweapon as i32);
-    for i in 0..NUMWEAPONS as i32 {
-        saveg_write32(g, str.weaponowned[i as usize] as i32);
+    for i in 0..WEAPON_COUNT {
+        saveg_write32(g, str.weaponowned[i] as i32);
     }
-    for i in 0..NUMAMMO as i32 {
-        saveg_write32(g, str.ammo[i as usize]);
+    for i in 0..AMMO_COUNT {
+        saveg_write32(g, str.ammo[i]);
     }
-    for i in 0..NUMAMMO as i32 {
-        saveg_write32(g, str.maxammo[i as usize]);
+    for i in 0..AMMO_COUNT {
+        saveg_write32(g, str.maxammo[i]);
     }
     saveg_write32(g, str.attackdown as i32);
     saveg_write32(g, str.usedown as i32);
@@ -351,7 +351,7 @@ fn saveg_write_player_t(g: &mut GameState, str: &player_t) {
     saveg_write32(g, str.fixedcolormap);
     saveg_write32(g, str.colormap);
     for i in 0..NUMPSPRITES {
-        saveg_write_pspdef_t(g, &str.psprites[i as usize]);
+        saveg_write_pspdef_t(g, &str.psprites[i]);
     }
     saveg_write32(g, str.didsecret as i32);
 }
@@ -534,7 +534,7 @@ pub fn P_WriteSaveGameHeader(g: &mut GameState, description: &str) {
     }
     let name = version_check_bytes(G_VanillaVersionCode(g));
     for i in 0..VERSIONSIZE {
-        saveg_write8(g, name[i as usize]);
+        saveg_write8(g, name[i]);
     }
     {
         let __a0 = g.g_game.gameskill as byte;
@@ -573,7 +573,7 @@ pub fn P_ReadSaveGameHeader(g: &mut GameState) -> bool {
         saveg_read8(g);
     }
     for i in 0..VERSIONSIZE {
-        read_vcheck[i as usize] = saveg_read8(g);
+        read_vcheck[i] = saveg_read8(g);
     }
     let vcheck = version_check_bytes(G_VanillaVersionCode(g));
     if read_vcheck != vcheck {

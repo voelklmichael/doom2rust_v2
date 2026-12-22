@@ -649,40 +649,29 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
         }
     }
     for i in 0..MAXBUTTONS {
-        if g.p_switch.buttonlist[i as usize].btimer != 0 {
-            g.p_switch.buttonlist[i as usize].btimer -= 1;
-            if g.p_switch.buttonlist[i as usize].btimer == 0 {
-                match g.p_switch.buttonlist[i as usize].where_0 {
+        if g.p_switch.buttonlist[i].btimer != 0 {
+            g.p_switch.buttonlist[i].btimer -= 1;
+            if g.p_switch.buttonlist[i].btimer == 0 {
+                match g.p_switch.buttonlist[i].where_0 {
                     crate::types::bwhere_e::top => {
-                        let __s = g.p_switch.buttonlist[i as usize]
-                            .line
-                            .get(&g.p_setup)
-                            .sidenum[0] as usize;
-                        g.p_setup.sides[__s].toptexture =
-                            g.p_switch.buttonlist[i as usize].btexture as i16;
+                        let __s = g.p_switch.buttonlist[i].line.get(&g.p_setup).sidenum[0] as usize;
+                        g.p_setup.sides[__s].toptexture = g.p_switch.buttonlist[i].btexture as i16;
                     }
                     crate::types::bwhere_e::middle => {
-                        let __s = g.p_switch.buttonlist[i as usize]
-                            .line
-                            .get(&g.p_setup)
-                            .sidenum[0] as usize;
-                        g.p_setup.sides[__s].midtexture =
-                            g.p_switch.buttonlist[i as usize].btexture as i16;
+                        let __s = g.p_switch.buttonlist[i].line.get(&g.p_setup).sidenum[0] as usize;
+                        g.p_setup.sides[__s].midtexture = g.p_switch.buttonlist[i].btexture as i16;
                     }
                     crate::types::bwhere_e::bottom => {
-                        let __s = g.p_switch.buttonlist[i as usize]
-                            .line
-                            .get(&g.p_setup)
-                            .sidenum[0] as usize;
+                        let __s = g.p_switch.buttonlist[i].line.get(&g.p_setup).sidenum[0] as usize;
                         g.p_setup.sides[__s].bottomtexture =
-                            g.p_switch.buttonlist[i as usize].btexture as i16;
+                            g.p_switch.buttonlist[i].btexture as i16;
                     }
                 }
                 {
-                    let __a0 = g.p_switch.buttonlist[i as usize].soundorg;
+                    let __a0 = g.p_switch.buttonlist[i].soundorg;
                     S_StartSound(g, __a0, sfx_swtchn);
                 };
-                g.p_switch.buttonlist[i as usize] = button_t {
+                g.p_switch.buttonlist[i] = button_t {
                     line: LineRef::NONE,
                     where_0: crate::types::bwhere_e::top,
                     btexture: 0,
@@ -834,13 +823,13 @@ pub fn P_SpawnSpecials(g: &mut GameState) {
         }
     }
     for i in 0..MAXCEILINGS {
-        g.p_ceilng.activeceilings[i as usize] = SpecialRef::NONE;
+        g.p_ceilng.activeceilings[i] = SpecialRef::NONE;
     }
     for i in 0..MAXPLATS {
-        g.p_plats.activeplats[i as usize] = SpecialRef::NONE;
+        g.p_plats.activeplats[i] = SpecialRef::NONE;
     }
     for i in 0..MAXBUTTONS {
-        g.p_switch.buttonlist[i as usize] = button_t {
+        g.p_switch.buttonlist[i] = button_t {
             line: LineRef::NONE,
             where_0: crate::types::bwhere_e::top,
             btexture: 0,

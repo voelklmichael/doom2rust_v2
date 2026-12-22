@@ -1632,7 +1632,7 @@ pub const THINGRANGE: i32 = GREENRANGE;
 pub const SECRETWALLCOLORS: i32 = WALLCOLORS;
 pub const GRIDCOLORS: i32 = GRAYS + GRAYSRANGE / 2;
 pub const XHAIRCOLORS: i32 = GRAYS;
-pub const AM_NUMMARKPOINTS: i32 = 10;
+pub const AM_NUMMARKPOINTS: usize = 10;
 pub const INITSCALEMTOF: f64 = 0.2f64 * FRACUNIT.0 as f64;
 pub const M_ZOOMIN: i32 = (1.02f64 * FRACUNIT.0 as f64) as i32;
 pub const M_ZOOMOUT: i32 = (FRACUNIT.0 as f64 / 1.02f64) as i32;
@@ -2637,7 +2637,7 @@ impl result_e {
 }
 pub use result_e::*;
 pub const CEILSPEED: i32 = FRACUNIT.0;
-pub const MAXCEILINGS: i32 = 30;
+pub const MAXCEILINGS: usize = 30;
 #[derive(Copy, Clone, Default)]
 pub struct side_t {
     pub textureoffset: Fixed,
@@ -2949,11 +2949,11 @@ pub const STOPSPEED: i32 = 0x1000_i32;
 pub const FRICTION: i32 = 0xe800_i32;
 pub const PLATWAIT: i32 = 3;
 pub const PLATSPEED: i32 = FRACUNIT.0;
-pub const MAXPLATS: i32 = 30;
+pub const MAXPLATS: usize = 30;
 pub type C2RustUnnamed_NUMPSPRITES = i32;
-pub const NUMPSPRITES: C2RustUnnamed_NUMPSPRITES = 2;
-pub const ps_flash: C2RustUnnamed_NUMPSPRITES = 1;
-pub const ps_weapon: C2RustUnnamed_NUMPSPRITES = 0;
+pub const NUMPSPRITES: usize = 2;
+pub const ps_flash: usize = 1;
+pub const ps_weapon: usize = 0;
 pub const DEH_DEFAULT_BFG_CELLS_PER_SHOT: i32 = 40;
 pub const deh_bfg_cells_per_shot: i32 = DEH_DEFAULT_BFG_CELLS_PER_SHOT;
 pub const FINEANGLES: i32 = 8192;
@@ -2972,7 +2972,7 @@ pub const tc_ceiling: C2RustUnnamed_tc_endspecials = 0;
 pub type C2RustUnnamed_tc_end = i32;
 pub type C2RustUnnamed_tc_endspecials = i32;
 pub const SAVEGAME_EOF: i32 = 0x1d_i32;
-pub const VERSIONSIZE: i32 = 16;
+pub const VERSIONSIZE: usize = 16;
 pub type C2RustUnnamed_ML_BLOCKMAP = i32;
 pub const ML_BLOCKMAP: C2RustUnnamed_ML_BLOCKMAP = 10;
 pub const ML_REJECT: C2RustUnnamed_ML_BLOCKMAP = 9;
@@ -3094,7 +3094,7 @@ impl bwhere_e {
 }
 pub use bwhere_e::*;
 pub const FASTDARK: i32 = 15;
-pub const MAXBUTTONS: i32 = 16;
+pub const MAXBUTTONS: usize = 16;
 pub const MAXLINEANIMS: i32 = 64;
 pub const MAX_ADJOINING_SECTORS: i32 = 20;
 pub const DONUT_FLOORHEIGHT_DEFAULT: i32 = 0;
@@ -3427,7 +3427,7 @@ impl animenum_t {
     }
 }
 pub use animenum_t::*;
-pub const NUMMAPS: i32 = 9;
+pub const NUMMAPS: usize = 9;
 pub const WI_TITLEY: i32 = 2;
 pub const WI_SPACINGY: i32 = 33;
 pub const SP_STATSX: i32 = 50;
@@ -3485,3 +3485,7 @@ index_by_enum!(weapontype_t, 9);
 index_by_enum!(powertype_t, 6);
 index_by_enum!(card_t, 6);
 index_by_enum!(ammotype_t, 4);
+pub const AMMO_COUNT: usize = 4;
+pub const WEAPON_COUNT: usize = 9;
+pub const CARD_COUNT: usize = 6;
+pub const POWER_COUNT: usize = 6;

@@ -1283,7 +1283,7 @@ fn WI_loadUnloadData(g: &mut GameState, load: bool) {
         for i in 0..NUMMAPS {
             let name_s: String = ::alloc::format!("WILV{}{}", g.g_game.wminfo.epsd, i);
             let p = wi_patch(g, load, &name_s);
-            g.wi_stuff.lnames[i as usize] = p;
+            g.wi_stuff.lnames[i] = p;
         }
         g.wi_stuff.yah[0] = wi_patch(g, load, "WIURH0");
         g.wi_stuff.yah[1] = wi_patch(g, load, "WIURH1");
@@ -1353,7 +1353,7 @@ pub fn WI_loadData(g: &mut GameState) {
     if g.doomstat.gamemode == commercial {
         g.wi_stuff.NUMCMAPS = 32;
     }
-    g.wi_stuff.lnames = vec![PatchH::NONE; n as usize];
+    g.wi_stuff.lnames = vec![PatchH::NONE; n];
     WI_loadUnloadData(g, true);
     g.wi_stuff.star = W_Patch(g, "STFST01");
     g.wi_stuff.bstar = W_Patch(g, "STFDEAD0");
