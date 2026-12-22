@@ -325,7 +325,7 @@ pub fn R_ProjectSprite(g: &mut GameState, thing_ref: MobjRef) {
     }
     let sprframe = sprdef.spriteframes[(thing.frame & FF_FRAMEMASK) as usize];
     if sprframe.rotate != 0 {
-        ang = R_PointToAngle(g, thing.x, thing.y);
+        ang = R_PointToAngle(&g.r_main, thing.x, thing.y);
         rot = ang
             .wrapping_sub(thing.angle)
             .wrapping_add((ANG45 / 2).wrapping_mul(Angle(9)))

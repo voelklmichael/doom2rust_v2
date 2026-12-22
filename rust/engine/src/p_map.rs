@@ -47,7 +47,7 @@ impl Clip {
         bbox[BOXBOTTOM] = y - radius;
         bbox[BOXRIGHT] = x + radius;
         bbox[BOXLEFT] = x - radius;
-        let subsector: SubsectorRef = R_PointInSubsector(g, x, y);
+        let subsector: SubsectorRef = R_PointInSubsector(&g.p_setup, x, y);
         let sector = subsector.get(&g.p_setup).sector.get(&g.p_setup);
         let (floorz, ceilingz) = (sector.floorheight, sector.ceilingheight);
         g.r_main.validcount += 1;
@@ -411,7 +411,6 @@ impl SlideMove {
             P_PointOnLineSide(&g.p_setup, __a0, __a1, ld)
         };
         lineangle = R_PointToAngle2(
-            g,
             Fixed(0),
             Fixed(0),
             ld.get(&g.p_setup).dx,
@@ -423,7 +422,7 @@ impl SlideMove {
         let moveangle: Angle = {
             let __a2 = self.move_x;
             let __a3 = self.move_y;
-            R_PointToAngle2(g, Fixed(0), Fixed(0), __a2, __a3)
+            R_PointToAngle2(Fixed(0), Fixed(0), __a2, __a3)
         };
         deltaangle = moveangle.wrapping_sub(lineangle);
         if deltaangle > ANG180 {

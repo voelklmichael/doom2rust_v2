@@ -609,7 +609,6 @@ pub fn P_DamageMobj(
             || (g.p_tick.mobj(source).player).get(&g.g_game).readyweapon != wp_chainsaw)
     {
         ang = R_PointToAngle2(
-            g,
             g.p_tick.mobj(inflictor).x,
             g.p_tick.mobj(inflictor).y,
             g.p_tick.mobj(target).x,

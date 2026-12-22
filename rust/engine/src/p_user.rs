@@ -117,7 +117,6 @@ pub fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
         && player.get(&g.g_game).attacker.ptr(&g.p_tick) != player.get(&g.g_game).mo.ptr(&g.p_tick)
     {
         angle = R_PointToAngle2(
-            g,
             g.p_tick.mobj(player.get(&g.g_game).mo).x,
             g.p_tick.mobj(player.get(&g.g_game).mo).y,
             g.p_tick.mobj(player.get(&g.g_game).attacker).x,

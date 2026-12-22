@@ -653,7 +653,7 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: usize, mthing: mapthing_t) -> b
     g.g_game.bodyque[(g.g_game.bodyqueslot % BODYQUESIZE) as usize] =
         g.g_game.players[playernum].mo;
     g.g_game.bodyqueslot += 1;
-    let ss: SubsectorRef = R_PointInSubsector(g, x, y);
+    let ss: SubsectorRef = R_PointInSubsector(&g.p_setup, x, y);
     let xa: Fixed;
     let ya: Fixed;
 
