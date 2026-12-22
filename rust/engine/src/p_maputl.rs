@@ -222,7 +222,7 @@ pub fn P_BlockLinesIterator(
     g: &mut GameState,
     x: i32,
     y: i32,
-    func: Option<fn(&mut GameState, LineRef) -> bool>,
+    mut func: impl FnMut(&mut GameState, LineRef) -> bool,
 ) -> bool {
     let mut offset: i32;
     let mut ld: LineRef;
@@ -241,7 +241,7 @@ pub fn P_BlockLinesIterator(
         ld = LineRef(((g.p_setup.blockmaplump[list]) as usize) as i64);
         if ld.get(&g.p_setup).validcount != g.r_main.validcount {
             ld.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
-            if !func.expect("non-null function pointer")(g, ld) {
+            if !func(g, ld) {
                 return false;
             }
         }
@@ -572,9 +572,7 @@ pub fn P_PathTraverse(
     mapx = xt1.0;
     mapy = yt1.0;
     for _ in 0..64 {
-        if flags & PT_ADDLINES != 0
-            && !P_BlockLinesIterator(g, mapx, mapy, Some(PIT_AddLineIntercepts))
-        {
+        if flags & PT_ADDLINES != 0 && !P_BlockLinesIterator(g, mapx, mapy, PIT_AddLineIntercepts) {
             return false;
         }
         if flags & PT_ADDTHINGS != 0

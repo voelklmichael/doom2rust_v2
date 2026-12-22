@@ -145,10 +145,11 @@ pub fn P_Move(g: &mut GameState, actor: MobjRef) -> bool {
     let tryy: Fixed = g.p_tick.mobj(actor).y
         + (g.p_tick.mobj(actor).info.get(&g.info).speed)
             * YSPEED[g.p_tick.mobj(actor).movedir as usize];
-    let try_ok: bool = P_TryMove(g, actor, tryx, tryy);
+    let mut attempt = P_TryMove(g, actor, tryx, tryy);
+    let try_ok = attempt.moved;
     if !try_ok {
-        if g.p_tick.mobj(actor).flags & MF_FLOAT != 0 && g.p_map.floatok {
-            if g.p_tick.mobj(actor).z < g.p_map.tmfloorz {
+        if g.p_tick.mobj(actor).flags & MF_FLOAT != 0 && attempt.floatok {
+            if g.p_tick.mobj(actor).z < attempt.clip.floorz {
                 g.p_tick.mobj_mut(actor).z += FLOATSPEED;
             } else {
                 g.p_tick.mobj_mut(actor).z -= FLOATSPEED;
@@ -156,14 +157,14 @@ pub fn P_Move(g: &mut GameState, actor: MobjRef) -> bool {
             g.p_tick.mobj_mut(actor).flags |= MF_INFLOAT;
             return true;
         }
-        if g.p_map.numspechit == 0 {
+        if attempt.clip.numspechit == 0 {
             return false;
         }
         g.p_tick.mobj_mut(actor).movedir = DI_NODIR as i32;
         good = false;
-        while g.p_map.numspechit != 0 {
-            g.p_map.numspechit -= 1;
-            ld = g.p_map.spechit[g.p_map.numspechit as usize];
+        while attempt.clip.numspechit != 0 {
+            attempt.clip.numspechit -= 1;
+            ld = attempt.clip.spechit[attempt.clip.numspechit as usize];
             if P_UseSpecialLine(g, actor, ld, 0) {
                 good = true;
             }
@@ -819,7 +820,7 @@ fn vile_can_raise(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> bool
         let __a0 = thing;
         let __a1 = g.p_tick.mobj(thing).x;
         let __a2 = g.p_tick.mobj(thing).y;
-        P_CheckPosition(g, __a0, __a1, __a2)
+        P_CheckPosition(g, __a0, __a1, __a2).0
     };
     g.p_tick.mobj_mut(thing).height >>= 2;
     check
@@ -1063,7 +1064,9 @@ pub fn A_PainShootSkull(g: &mut GameState, actor: MobjRef, angle: Angle) {
         newmobj,
         g.p_tick.mobj(newmobj).x,
         g.p_tick.mobj(newmobj).y,
-    ) {
+    )
+    .moved
+    {
         P_DamageMobj(g, newmobj, actor, actor, 10000);
         return;
     }

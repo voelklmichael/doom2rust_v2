@@ -98,13 +98,19 @@ pub fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
             ymove = Fixed(0);
             xmove = ymove;
         }
-        if !P_TryMove(g, mo, ptryx, ptryy) {
+        let attempt = P_TryMove(g, mo, ptryx, ptryy);
+        if !attempt.moved {
             if !g.p_tick.mobj(mo).player.is_none() {
                 P_SlideMove(g, mo);
             } else if g.p_tick.mobj(mo).flags & MF_MISSILE != 0 {
-                if !g.p_map.ceilingline.is_none()
-                    && !g.p_map.ceilingline.get(&g.p_setup).backsector.is_none()
-                    && (g.p_map.ceilingline.get(&g.p_setup).backsector)
+                if !attempt.clip.ceilingline.is_none()
+                    && !attempt
+                        .clip
+                        .ceilingline
+                        .get(&g.p_setup)
+                        .backsector
+                        .is_none()
+                    && (attempt.clip.ceilingline.get(&g.p_setup).backsector)
                         .get(&g.p_setup)
                         .ceilingpic as i32
                         == g.r_sky.skyflatnum
@@ -248,7 +254,7 @@ pub fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
 
     let x: Fixed = Fixed((g.p_tick.mobj(mobj).spawnpoint.x as i32) << FRACBITS);
     let y: Fixed = Fixed((g.p_tick.mobj(mobj).spawnpoint.y as i32) << FRACBITS);
-    if !P_CheckPosition(g, mobj, x, y) {
+    if !P_CheckPosition(g, mobj, x, y).0 {
         return;
     }
     mo = P_SpawnMobj(
@@ -587,7 +593,7 @@ pub fn P_CheckMissileSpawn(g: &mut GameState, th: MobjRef) {
     g.p_tick.mobj_mut(th).x += mx.sar(1);
     g.p_tick.mobj_mut(th).y += my.sar(1);
     g.p_tick.mobj_mut(th).z += mz.sar(1);
-    if !P_TryMove(g, th, g.p_tick.mobj(th).x, g.p_tick.mobj(th).y) {
+    if !P_TryMove(g, th, g.p_tick.mobj(th).x, g.p_tick.mobj(th).y).moved {
         P_ExplodeMissile(g, th);
     }
 }

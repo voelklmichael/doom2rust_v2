@@ -641,7 +641,7 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: usize, mthing: mapthing_t) -> b
     let x: Fixed = Fixed((mthing.x as i32) << FRACBITS);
     let y: Fixed = Fixed((mthing.y as i32) << FRACBITS);
     let __mo = g.g_game.players[playernum].mo;
-    if !P_CheckPosition(g, __mo, x, y) {
+    if !P_CheckPosition(g, __mo, x, y).0 {
         return false;
     }
     if g.g_game.bodyqueslot >= BODYQUESIZE {
