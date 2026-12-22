@@ -348,80 +348,91 @@ pub fn P_ThingHeightClip(g: &mut GameState, thing: MobjRef) -> bool {
     }
     g.p_tick.mobj(thing).ceilingz - g.p_tick.mobj(thing).floorz >= g.p_tick.mobj(thing).height
 }
-pub fn P_HitSlideLine(g: &mut GameState, ld: LineRef) {
-    let mut lineangle: Angle;
-
-    let mut deltaangle: Angle;
-
-    if ld.get(&g.p_setup).slopetype == ST_HORIZONTAL {
-        g.p_map.tmymove = Fixed(0);
-        return;
-    }
-    if ld.get(&g.p_setup).slopetype == ST_VERTICAL {
-        g.p_map.tmxmove = Fixed(0);
-        return;
-    }
-    let side: i32 = {
-        let __a0 = g.p_tick.mobj(g.p_map.slidemo).x;
-        let __a1 = g.p_tick.mobj(g.p_map.slidemo).y;
-        P_PointOnLineSide(&g.p_setup, __a0, __a1, ld)
-    };
-    lineangle = R_PointToAngle2(
-        g,
-        Fixed(0),
-        Fixed(0),
-        ld.get(&g.p_setup).dx,
-        ld.get(&g.p_setup).dy,
-    );
-    if side == 1 {
-        lineangle = lineangle.wrapping_add(ANG180);
-    }
-    let moveangle: Angle = {
-        let __a2 = g.p_map.tmxmove;
-        let __a3 = g.p_map.tmymove;
-        R_PointToAngle2(g, Fixed(0), Fixed(0), __a2, __a3)
-    };
-    deltaangle = moveangle.wrapping_sub(lineangle);
-    if deltaangle > ANG180 {
-        deltaangle = deltaangle.wrapping_add(ANG180);
-    }
-    let movelen: Fixed = P_AproxDistance(g.p_map.tmxmove, g.p_map.tmymove);
-    let newlen: Fixed = movelen * deltaangle.cos();
-    g.p_map.tmxmove = newlen * lineangle.cos();
-    g.p_map.tmymove = newlen * lineangle.sin();
+/// One attempt to slide a blocked mobj along the wall it hit.
+struct SlideMove {
+    mo: MobjRef,
+    /// Fraction of the move before the closest blocking line.
+    best_frac: Fixed,
+    best_line: LineRef,
+    move_x: Fixed,
+    move_y: Fixed,
 }
-pub fn PTR_SlideTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
-    if !in_0.isaline {
-        I_Error(g, "PTR_SlideTraverse: not a line?");
-    }
-    let li: LineRef = in_0.d.line;
-    if li.get(&g.p_setup).flags as i32 & ML_TWOSIDED == 0 {
-        if P_PointOnLineSide(
-            &g.p_setup,
-            g.p_tick.mobj(g.p_map.slidemo).x,
-            g.p_tick.mobj(g.p_map.slidemo).y,
-            li,
-        ) != 0
-        {
-            return true;
+impl SlideMove {
+    /// Turns the rest of the move along `best_line`.
+    fn hit_slide_line(&mut self, g: &mut GameState) {
+        let ld = self.best_line;
+        let mut lineangle: Angle;
+
+        let mut deltaangle: Angle;
+
+        if ld.get(&g.p_setup).slopetype == ST_HORIZONTAL {
+            self.move_y = Fixed(0);
+            return;
         }
-    } else {
-        let open = P_LineOpening(&g.p_setup, &mut g.p_maputl, li);
-        if (open.range >= g.p_tick.mobj(g.p_map.slidemo).height)
-            && (open.top - g.p_tick.mobj(g.p_map.slidemo).z
-                >= g.p_tick.mobj(g.p_map.slidemo).height)
-            && (open.bottom - g.p_tick.mobj(g.p_map.slidemo).z <= 24 * FRACUNIT)
-        {
-            return true;
+        if ld.get(&g.p_setup).slopetype == ST_VERTICAL {
+            self.move_x = Fixed(0);
+            return;
         }
+        let side: i32 = {
+            let __a0 = g.p_tick.mobj(self.mo).x;
+            let __a1 = g.p_tick.mobj(self.mo).y;
+            P_PointOnLineSide(&g.p_setup, __a0, __a1, ld)
+        };
+        lineangle = R_PointToAngle2(
+            g,
+            Fixed(0),
+            Fixed(0),
+            ld.get(&g.p_setup).dx,
+            ld.get(&g.p_setup).dy,
+        );
+        if side == 1 {
+            lineangle = lineangle.wrapping_add(ANG180);
+        }
+        let moveangle: Angle = {
+            let __a2 = self.move_x;
+            let __a3 = self.move_y;
+            R_PointToAngle2(g, Fixed(0), Fixed(0), __a2, __a3)
+        };
+        deltaangle = moveangle.wrapping_sub(lineangle);
+        if deltaangle > ANG180 {
+            deltaangle = deltaangle.wrapping_add(ANG180);
+        }
+        let movelen: Fixed = P_AproxDistance(self.move_x, self.move_y);
+        let newlen: Fixed = movelen * deltaangle.cos();
+        self.move_x = newlen * lineangle.cos();
+        self.move_y = newlen * lineangle.sin();
     }
-    if in_0.frac < g.p_map.bestslidefrac {
-        g.p_map.secondslidefrac = g.p_map.bestslidefrac;
-        g.p_map.secondslideline = g.p_map.bestslideline;
-        g.p_map.bestslidefrac = in_0.frac;
-        g.p_map.bestslideline = li;
+    /// Records the closest line that blocks the move.
+    fn traverse(&mut self, g: &mut GameState, in_0: intercept_t) -> bool {
+        if !in_0.isaline {
+            I_Error(g, "PTR_SlideTraverse: not a line?");
+        }
+        let li: LineRef = in_0.d.line;
+        if li.get(&g.p_setup).flags as i32 & ML_TWOSIDED == 0 {
+            if P_PointOnLineSide(
+                &g.p_setup,
+                g.p_tick.mobj(self.mo).x,
+                g.p_tick.mobj(self.mo).y,
+                li,
+            ) != 0
+            {
+                return true;
+            }
+        } else {
+            let open = P_LineOpening(&g.p_setup, &mut g.p_maputl, li);
+            if (open.range >= g.p_tick.mobj(self.mo).height)
+                && (open.top - g.p_tick.mobj(self.mo).z >= g.p_tick.mobj(self.mo).height)
+                && (open.bottom - g.p_tick.mobj(self.mo).z <= 24 * FRACUNIT)
+            {
+                return true;
+            }
+        }
+        if in_0.frac < self.best_frac {
+            self.best_frac = in_0.frac;
+            self.best_line = li;
+        }
+        false
     }
-    false
 }
 pub fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
     let mut leadx: Fixed;
@@ -431,7 +442,13 @@ pub fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
     let mut newx: Fixed;
     let mut newy: Fixed;
     let mut hitcount: i32;
-    g.p_map.slidemo = mo;
+    let mut slide = SlideMove {
+        mo,
+        best_frac: Fixed(0),
+        best_line: LineRef::NONE,
+        move_x: Fixed(0),
+        move_y: Fixed(0),
+    };
     hitcount = 0;
     loop {
         hitcount += 1;
@@ -452,7 +469,7 @@ pub fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
             leady = g.p_tick.mobj(mo).y - g.p_tick.mobj(mo).radius;
             traily = g.p_tick.mobj(mo).y + g.p_tick.mobj(mo).radius;
         }
-        g.p_map.bestslidefrac = FRACUNIT + Fixed(1);
+        slide.best_frac = FRACUNIT + Fixed(1);
         P_PathTraverse(
             g,
             leadx,
@@ -460,7 +477,7 @@ pub fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
             leadx + g.p_tick.mobj(mo).momx,
             leady + g.p_tick.mobj(mo).momy,
             PT_ADDLINES,
-            Some(PTR_SlideTraverse),
+            |g, ic| slide.traverse(g, ic),
         );
         P_PathTraverse(
             g,
@@ -469,7 +486,7 @@ pub fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
             trailx + g.p_tick.mobj(mo).momx,
             leady + g.p_tick.mobj(mo).momy,
             PT_ADDLINES,
-            Some(PTR_SlideTraverse),
+            |g, ic| slide.traverse(g, ic),
         );
         P_PathTraverse(
             g,
@@ -478,15 +495,15 @@ pub fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
             leadx + g.p_tick.mobj(mo).momx,
             traily + g.p_tick.mobj(mo).momy,
             PT_ADDLINES,
-            Some(PTR_SlideTraverse),
+            |g, ic| slide.traverse(g, ic),
         );
-        if g.p_map.bestslidefrac == FRACUNIT + Fixed(1) {
+        if slide.best_frac == FRACUNIT + Fixed(1) {
             break;
         }
-        g.p_map.bestslidefrac -= Fixed(0x800_i32);
-        if g.p_map.bestslidefrac > Fixed(0) {
-            newx = g.p_tick.mobj(mo).momx * g.p_map.bestslidefrac;
-            newy = g.p_tick.mobj(mo).momy * g.p_map.bestslidefrac;
+        slide.best_frac -= Fixed(0x800_i32);
+        if slide.best_frac > Fixed(0) {
+            newx = g.p_tick.mobj(mo).momx * slide.best_frac;
+            newy = g.p_tick.mobj(mo).momy * slide.best_frac;
             if !P_TryMove(
                 g,
                 mo,
@@ -496,24 +513,21 @@ pub fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
                 break;
             }
         }
-        g.p_map.bestslidefrac = FRACUNIT - (g.p_map.bestslidefrac + Fixed(0x800_i32));
-        if g.p_map.bestslidefrac > FRACUNIT {
-            g.p_map.bestslidefrac = FRACUNIT;
+        slide.best_frac = FRACUNIT - (slide.best_frac + Fixed(0x800_i32));
+        if slide.best_frac > FRACUNIT {
+            slide.best_frac = FRACUNIT;
         }
-        if g.p_map.bestslidefrac <= Fixed(0) {
+        if slide.best_frac <= Fixed(0) {
             return;
         }
-        g.p_map.tmxmove = g.p_tick.mobj(mo).momx * g.p_map.bestslidefrac;
-        g.p_map.tmymove = g.p_tick.mobj(mo).momy * g.p_map.bestslidefrac;
-        {
-            let __a0 = g.p_map.bestslideline;
-            P_HitSlideLine(g, __a0);
-        };
-        g.p_tick.mobj_mut(mo).momx = g.p_map.tmxmove;
-        g.p_tick.mobj_mut(mo).momy = g.p_map.tmymove;
+        slide.move_x = g.p_tick.mobj(mo).momx * slide.best_frac;
+        slide.move_y = g.p_tick.mobj(mo).momy * slide.best_frac;
+        slide.hit_slide_line(g);
+        g.p_tick.mobj_mut(mo).momx = slide.move_x;
+        g.p_tick.mobj_mut(mo).momy = slide.move_y;
         let (__nx, __ny) = (
-            g.p_tick.mobj(mo).x + g.p_map.tmxmove,
-            g.p_tick.mobj(mo).y + g.p_map.tmymove,
+            g.p_tick.mobj(mo).x + slide.move_x,
+            g.p_tick.mobj(mo).y + slide.move_y,
         );
         if !P_TryMove(g, mo, __nx, __ny) {
             continue;
@@ -754,7 +768,7 @@ pub fn P_AimLineAttack(g: &mut GameState, mut t1: MobjRef, angle: Angle, distanc
         x2,
         y2,
         PT_ADDLINES | PT_ADDTHINGS,
-        Some(PTR_AimTraverse),
+        PTR_AimTraverse,
     );
     if !!g.p_tick.alive(g.p_map.linetarget) {
         return g.p_map.aimslope;
@@ -783,16 +797,16 @@ pub fn P_LineAttack(
         x2,
         y2,
         PT_ADDLINES | PT_ADDTHINGS,
-        Some(PTR_ShootTraverse),
+        PTR_ShootTraverse,
     );
 }
-pub fn PTR_UseTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
+fn use_traverse(g: &mut GameState, usething: MobjRef, in_0: intercept_t) -> bool {
     let mut side: i32;
     if in_0.d.line.get(&g.p_setup).special == 0 {
         let open = P_LineOpening(&g.p_setup, &mut g.p_maputl, in_0.d.line);
         if open.range <= Fixed(0) {
             {
-                let __a0 = SoundOrigin::mobj(g.p_map.usething);
+                let __a0 = SoundOrigin::mobj(usething);
                 S_StartSound(g, __a0, sfx_noway);
             };
             return false;
@@ -802,26 +816,35 @@ pub fn PTR_UseTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
     side = 0;
     if P_PointOnLineSide(
         &g.p_setup,
-        g.p_tick.mobj(g.p_map.usething).x,
-        g.p_tick.mobj(g.p_map.usething).y,
+        g.p_tick.mobj(usething).x,
+        g.p_tick.mobj(usething).y,
         in_0.d.line,
     ) == 1
     {
         side = 1;
     }
-    P_UseSpecialLine(g, g.p_map.usething, in_0.d.line, side);
+    P_UseSpecialLine(g, usething, in_0.d.line, side);
     false
 }
 pub fn P_UseLines(g: &mut GameState, player: PlayerRef) {
-    g.p_map.usething = player.get(&g.g_game).mo;
+    let usething = player.get(&g.g_game).mo;
     let angle: Angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle;
     let x1: Fixed = g.p_tick.mobj(player.get(&g.g_game).mo).x;
     let y1: Fixed = g.p_tick.mobj(player.get(&g.g_game).mo).y;
     let x2: Fixed = x1 + (USERANGE >> FRACBITS) * angle.cos();
     let y2: Fixed = y1 + (USERANGE >> FRACBITS) * angle.sin();
-    P_PathTraverse(g, x1, y1, x2, y2, PT_ADDLINES, Some(PTR_UseTraverse));
+    P_PathTraverse(g, x1, y1, x2, y2, PT_ADDLINES, |g, ic| {
+        use_traverse(g, usething, ic)
+    });
 }
-pub fn PIT_RadiusAttack(g: &mut GameState, thing: MobjRef) -> bool {
+/// Damages `thing` if the explosion at `spot` reaches it.
+fn radius_attack_thing(
+    g: &mut GameState,
+    thing: MobjRef,
+    spot: MobjRef,
+    source: MobjRef,
+    damage: i32,
+) -> bool {
     let mut dist: Fixed;
     if g.p_tick.mobj(thing).flags & MF_SHOOTABLE == 0 {
         return true;
@@ -831,24 +854,18 @@ pub fn PIT_RadiusAttack(g: &mut GameState, thing: MobjRef) -> bool {
     {
         return true;
     }
-    let dx: Fixed = (g.p_tick.mobj(thing).x - g.p_tick.mobj(g.p_map.bombspot).x).wrapping_abs();
-    let dy: Fixed = (g.p_tick.mobj(thing).y - g.p_tick.mobj(g.p_map.bombspot).y).wrapping_abs();
+    let dx: Fixed = (g.p_tick.mobj(thing).x - g.p_tick.mobj(spot).x).wrapping_abs();
+    let dy: Fixed = (g.p_tick.mobj(thing).y - g.p_tick.mobj(spot).y).wrapping_abs();
     dist = if dx > dy { dx } else { dy };
     dist = Fixed((dist - g.p_tick.mobj(thing).radius) >> FRACBITS);
     if dist < Fixed(0) {
         dist = Fixed(0);
     }
-    if dist >= Fixed(g.p_map.bombdamage) {
+    if dist >= Fixed(damage) {
         return true;
     }
-    let __bs = g.p_map.bombspot;
-    if P_CheckSight(g, thing, __bs) {
-        {
-            let __a1 = g.p_map.bombspot;
-            let __a2 = g.p_map.bombsource;
-            let __a3 = g.p_map.bombdamage - dist.0;
-            P_DamageMobj(g, thing, __a1, __a2, __a3);
-        };
+    if P_CheckSight(g, thing, spot) {
+        P_DamageMobj(g, thing, spot, source, damage - dist.0);
     }
     true
 }
@@ -861,14 +878,13 @@ pub fn P_RadiusAttack(g: &mut GameState, spot: MobjRef, source: MobjRef, damage:
     let yl: i32 = (g.p_tick.mobj(spot).y - dist - g.p_setup.bmaporgy) >> MAPBLOCKSHIFT;
     let xh: i32 = (g.p_tick.mobj(spot).x + dist - g.p_setup.bmaporgx) >> MAPBLOCKSHIFT;
     let xl: i32 = (g.p_tick.mobj(spot).x - dist - g.p_setup.bmaporgx) >> MAPBLOCKSHIFT;
-    g.p_map.bombspot = spot;
-    g.p_map.bombsource = source;
-    g.p_map.bombdamage = damage;
     y = yl;
     while y <= yh {
         x = xl;
         while x <= xh {
-            P_BlockThingsIterator(g, x, y, PIT_RadiusAttack);
+            P_BlockThingsIterator(g, x, y, |g, thing| {
+                radius_attack_thing(g, thing, spot, source, damage)
+            });
             x += 1;
         }
         y += 1;
@@ -967,13 +983,6 @@ pub struct PMapState {
     pub ceilingline: LineRef,
     pub spechit: [LineRef; 20],
     pub numspechit: i32,
-    pub bestslidefrac: Fixed,
-    pub secondslidefrac: Fixed,
-    pub bestslideline: LineRef,
-    pub secondslideline: LineRef,
-    pub slidemo: MobjRef,
-    pub tmxmove: Fixed,
-    pub tmymove: Fixed,
     pub linetarget: MobjRef,
     pub shootthing: MobjRef,
     pub shootz: Fixed,
@@ -983,10 +992,6 @@ pub struct PMapState {
     /// Highest and lowest slope still open while aiming (C: `topslope`, `bottomslope`).
     pub aim_topslope: Fixed,
     pub aim_bottomslope: Fixed,
-    pub usething: MobjRef,
-    pub bombsource: MobjRef,
-    pub bombspot: MobjRef,
-    pub bombdamage: i32,
     pub crushchange: bool,
     pub nofit: bool,
 }
@@ -1007,13 +1012,6 @@ impl PMapState {
             ceilingline: LineRef::NONE,
             spechit: [LineRef::NONE; 20],
             numspechit: 0,
-            bestslidefrac: Fixed(0),
-            secondslidefrac: Fixed(0),
-            bestslideline: LineRef::NONE,
-            secondslideline: LineRef::NONE,
-            slidemo: MobjRef::NONE,
-            tmxmove: Fixed(0),
-            tmymove: Fixed(0),
             linetarget: MobjRef::NONE,
             shootthing: MobjRef::NONE,
             shootz: Fixed(0),
@@ -1022,10 +1020,6 @@ impl PMapState {
             aimslope: Fixed(0),
             aim_topslope: Fixed(0),
             aim_bottomslope: Fixed(0),
-            usething: MobjRef::NONE,
-            bombsource: MobjRef::NONE,
-            bombspot: MobjRef::NONE,
-            bombdamage: 0,
             crushchange: false,
             nofit: false,
         }

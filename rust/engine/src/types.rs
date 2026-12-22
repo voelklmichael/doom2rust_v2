@@ -2756,7 +2756,6 @@ pub const PT_ADDLINES: i32 = 1;
 pub const PT_ADDTHINGS: i32 = 2;
 pub const MAXSPECIALCROSS_ORIGINAL: i32 = 8;
 pub const DEFAULT_SPECHIT_MAGIC: i32 = 0x1c09c98_i32;
-pub type traverser_t = Option<fn(&mut GameState, intercept_t) -> bool>;
 pub const MAPBLOCKSIZE: Fixed = Fixed::from_int(MAPBLOCKUNITS);
 pub const MAPBTOFRAC: i32 = MAPBLOCKSHIFT - FRACBITS;
 pub const MAXINTERCEPTS_ORIGINAL: i32 = 128;

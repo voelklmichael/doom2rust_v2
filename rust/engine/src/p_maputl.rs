@@ -374,7 +374,11 @@ pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
     InterceptsOverrun(g, n, ic);
     true
 }
-pub fn P_TraverseIntercepts(g: &mut GameState, func: traverser_t, maxfrac: Fixed) -> bool {
+pub fn P_TraverseIntercepts(
+    g: &mut GameState,
+    mut func: impl FnMut(&mut GameState, intercept_t) -> bool,
+    maxfrac: Fixed,
+) -> bool {
     let _count: i32 = 0;
     let mut dist: Fixed;
     let mut in_0: usize = 0;
@@ -392,7 +396,7 @@ pub fn P_TraverseIntercepts(g: &mut GameState, func: traverser_t, maxfrac: Fixed
             return true;
         }
         let ic = g.p_maputl.intercepts[in_0];
-        if !func.expect("non-null function pointer")(g, ic) {
+        if !func(g, ic) {
             return false;
         }
         g.p_maputl.intercepts[in_0].frac = Fixed(INT_MAX);
@@ -505,7 +509,7 @@ pub fn P_PathTraverse(
     mut x2: Fixed,
     mut y2: Fixed,
     flags: i32,
-    trav: Option<fn(&mut GameState, intercept_t) -> bool>,
+    trav: impl FnMut(&mut GameState, intercept_t) -> bool,
 ) -> bool {
     let xstep: Fixed;
     let ystep: Fixed;
