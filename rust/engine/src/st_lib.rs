@@ -36,7 +36,7 @@ pub enum StFont {
     Faces,
 }
 pub fn st_val(g: &GameState, v: StVal) -> i32 {
-    let plr = &g.g_game.players[g.st_stuff.plyr];
+    let plr = &g.g_game.players[g.ui.status_bar.plyr];
     match v {
         StVal::Ammo(i) => {
             if i < 4 {
@@ -48,27 +48,27 @@ pub fn st_val(g: &GameState, v: StVal) -> i32 {
         StVal::MaxAmmo(i) => plr.maxammo[i],
         StVal::Health => plr.health,
         StVal::ArmorPoints => plr.armorpoints,
-        StVal::FragsCount => g.st_stuff.st_fragscount,
-        StVal::FaceIndex => g.st_stuff.st_faceindex,
-        StVal::KeyBox(i) => g.st_stuff.keyboxes[i],
+        StVal::FragsCount => g.ui.status_bar.st_fragscount,
+        StVal::FaceIndex => g.ui.status_bar.st_faceindex,
+        StVal::KeyBox(i) => g.ui.status_bar.keyboxes[i],
         StVal::WeaponOwned(i) => plr.weaponowned[i] as i32,
-        StVal::NotDeathmatch => g.st_stuff.st_notdeathmatch as i32,
+        StVal::NotDeathmatch => g.ui.status_bar.st_notdeathmatch as i32,
     }
 }
 pub fn st_on(g: &GameState, o: StOn) -> bool {
     match o {
-        StOn::StatusBar => g.st_stuff.st_statusbaron,
-        StOn::ArmsOn => g.st_stuff.st_armson,
-        StOn::FragsOn => g.st_stuff.st_fragson,
+        StOn::StatusBar => g.ui.status_bar.st_statusbaron,
+        StOn::ArmsOn => g.ui.status_bar.st_armson,
+        StOn::FragsOn => g.ui.status_bar.st_fragson,
     }
 }
 pub fn st_font(g: &GameState, f: StFont) -> &[PatchH] {
     match f {
-        StFont::Tall => &g.st_stuff.tallnum,
-        StFont::Short => &g.st_stuff.shortnum,
-        StFont::Keys => &g.st_stuff.keys,
-        StFont::Arms(i) => &g.st_stuff.arms[i],
-        StFont::Faces => &g.st_stuff.faces,
+        StFont::Tall => &g.ui.status_bar.tallnum,
+        StFont::Short => &g.ui.status_bar.shortnum,
+        StFont::Keys => &g.ui.status_bar.keys,
+        StFont::Arms(i) => &g.ui.status_bar.arms[i],
+        StFont::Faces => &g.ui.status_bar.faces,
     }
 }
 
@@ -157,7 +157,7 @@ impl st_binicon_t {
 }
 
 pub fn STlib_init(g: &mut GameState) {
-    g.st_lib.sttminus = W_Patch(g, "STTMINUS");
+    g.ui.widgets.sttminus = W_Patch(g, "STTMINUS");
 }
 pub fn STlib_initNum(
     n: &mut st_number_t,
@@ -223,7 +223,7 @@ pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t) -> st_number_t {
         num /= 10;
     }
     if neg {
-        let minus = g.st_lib.sttminus;
+        let minus = g.ui.widgets.sttminus;
         V_DrawPatch(g, x - 8, n.y, minus);
     }
     n
@@ -321,7 +321,7 @@ pub fn STlib_updateBinIcon(g: &mut GameState, mut bi: st_binicon_t, refresh: boo
 }
 
 pub struct StLibState {
-    pub sttminus: PatchH,
+    sttminus: PatchH,
 }
 impl StLibState {
     pub const fn new() -> Self {

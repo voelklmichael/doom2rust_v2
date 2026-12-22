@@ -534,7 +534,7 @@ pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
             .playerstate = PST_DEAD;
         P_DropWeapon(g, g.p_tick.mobj(target).player);
         if g.p_tick.mobj(target).player == PlayerRef::from_index((g.g_game.consoleplayer) as i64)
-            && g.am_map.automapactive
+            && g.ui.automap.automapactive
         {
             AM_Stop(g);
         }

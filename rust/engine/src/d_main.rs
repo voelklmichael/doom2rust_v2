@@ -78,13 +78,13 @@ pub fn D_Display(g: &mut GameState) {
     match g.g_game.gamestate {
         GS_LEVEL => {
             if g.d_loop.gametic != 0 {
-                if g.am_map.automapactive {
+                if g.ui.automap.automapactive {
                     AM_Drawer(g);
                 }
                 if wipe || g.renderer.draw.viewheight != 200 && g.d_main.fullscreen {
                     redrawsbar = true;
                 }
-                if g.d_main.inhelpscreensstate && !g.m_menu.inhelpscreens {
+                if g.d_main.inhelpscreensstate && !g.ui.menu.inhelpscreens {
                     redrawsbar = true;
                 }
                 {
@@ -106,7 +106,7 @@ pub fn D_Display(g: &mut GameState) {
         _ => {}
     }
     I_UpdateNoBlit();
-    if g.g_game.gamestate == GS_LEVEL && !g.am_map.automapactive && g.d_loop.gametic != 0 {
+    if g.g_game.gamestate == GS_LEVEL && !g.ui.automap.automapactive && g.d_loop.gametic != 0 {
         R_RenderPlayerView(g, g.g_game.displayplayer);
     }
     if g.g_game.gamestate == GS_LEVEL && g.d_loop.gametic != 0 {
@@ -123,10 +123,10 @@ pub fn D_Display(g: &mut GameState) {
         R_FillBackScreen(g);
     }
     if g.g_game.gamestate == GS_LEVEL
-        && !g.am_map.automapactive
+        && !g.ui.automap.automapactive
         && g.renderer.draw.scaledviewwidth != 320
     {
-        if g.m_menu.menuactive || g.d_main.menuactivestate || !g.d_main.viewactivestate {
+        if g.ui.menu.menuactive || g.d_main.menuactivestate || !g.d_main.viewactivestate {
             g.d_main.borderdrawcount = 3;
         }
         if g.d_main.borderdrawcount != 0 {
@@ -140,13 +140,13 @@ pub fn D_Display(g: &mut GameState) {
             V_DrawMouseSpeedBox(g, __a0);
         };
     }
-    g.d_main.menuactivestate = g.m_menu.menuactive;
+    g.d_main.menuactivestate = g.ui.menu.menuactive;
     g.d_main.viewactivestate = g.g_game.viewactive;
-    g.d_main.inhelpscreensstate = g.m_menu.inhelpscreens;
+    g.d_main.inhelpscreensstate = g.ui.menu.inhelpscreens;
     g.d_main.wipegamestate = g.g_game.gamestate;
     g.d_main.oldgamestate = g.d_main.wipegamestate;
     if g.g_game.paused {
-        if g.am_map.automapactive {
+        if g.ui.automap.automapactive {
             y = 4;
         } else {
             y = g.renderer.draw.viewwindowy + 4;

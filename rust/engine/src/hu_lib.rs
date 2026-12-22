@@ -10,7 +10,7 @@ pub const KEY_ENTER: i32 = 13;
 pub const KEY_BACKSPACE: i32 = 0x7f_i32;
 
 /// One line of HUD text (owned bytes; vanilla used an 81 byte buffer, `HU_MAXLINELENGTH` = 80).
-/// The font is always `g.hu_stuff.hu_font`.
+/// The font is always `g.ui.hud.hu_font`.
 #[derive(Clone, Default)]
 pub struct hu_textline_t {
     pub x: i32,
@@ -96,7 +96,7 @@ pub fn HUlib_drawTextLine(g: &mut GameState, l: &hu_textline_t, drawcursor: bool
     for &ch in l.l.iter() {
         let c = ch.to_ascii_uppercase() as i32;
         if c != ' ' as i32 && c >= l.sc && c <= '_' as i32 {
-            let patch = g.hu_stuff.hu_font[(c - l.sc) as usize];
+            let patch = g.ui.hud.hu_font[(c - l.sc) as usize];
             let w = patch_width(g, patch);
             if x + w > SCREENWIDTH {
                 break;
@@ -111,15 +111,15 @@ pub fn HUlib_drawTextLine(g: &mut GameState, l: &hu_textline_t, drawcursor: bool
         }
     }
     if drawcursor {
-        let cursor = g.hu_stuff.hu_font[('_' as i32 - l.sc) as usize];
+        let cursor = g.ui.hud.hu_font[('_' as i32 - l.sc) as usize];
         if x + patch_width(g, cursor) <= SCREENWIDTH {
             V_DrawPatchDirect(g, x, l.y, cursor);
         }
     }
 }
 pub fn HUlib_eraseTextLine(g: &mut GameState, l: &mut hu_textline_t) {
-    if !g.am_map.automapactive && g.renderer.draw.viewwindowx != 0 && l.needsupdate != 0 {
-        let lh = patch_height(g, g.hu_stuff.hu_font[0]) + 1;
+    if !g.ui.automap.automapactive && g.renderer.draw.viewwindowx != 0 && l.needsupdate != 0 {
+        let lh = patch_height(g, g.ui.hud.hu_font[0]) + 1;
         let mut y = l.y;
         let mut yoffset = y * SCREENWIDTH;
         while y < l.y + lh {

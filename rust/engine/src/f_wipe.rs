@@ -18,7 +18,7 @@ fn wipe_shittyColMajorXform(bytes: &[u8], width: usize, height: usize) -> Vec<u1
 }
 pub fn wipe_initColorXForm(g: &mut GameState, width: i32, height: i32, _ticks: i32) -> i32 {
     let n = (width * height) as usize;
-    g.i_video.video[..n].copy_from_slice(&g.f_wipe.wipe_scr_start[..n]);
+    g.i_video.video[..n].copy_from_slice(&g.ui.wipe.wipe_scr_start[..n]);
     0
 }
 pub fn wipe_doColorXForm(g: &mut GameState, width: i32, height: i32, ticks: i32) -> i32 {
@@ -26,7 +26,7 @@ pub fn wipe_doColorXForm(g: &mut GameState, width: i32, height: i32, ticks: i32)
     let n = (width * height) as usize;
     for (w, &e) in g.i_video.video[..n]
         .iter_mut()
-        .zip(g.f_wipe.wipe_scr_end[..n].iter())
+        .zip(g.ui.wipe.wipe_scr_end[..n].iter())
     {
         let (wv, ev) = (*w as i32, e as i32);
         if wv > ev {
@@ -46,10 +46,10 @@ pub fn wipe_exitColorXForm(_g: &mut GameState, _width: i32, _height: i32, _ticks
 }
 pub fn wipe_initMelt(g: &mut GameState, width: i32, height: i32, _ticks: i32) -> i32 {
     let n = (width * height) as usize;
-    g.i_video.video[..n].copy_from_slice(&g.f_wipe.wipe_scr_start[..n]);
+    g.i_video.video[..n].copy_from_slice(&g.ui.wipe.wipe_scr_start[..n]);
     let (hw, h) = ((width / 2) as usize, height as usize);
-    g.f_wipe.start_s = wipe_shittyColMajorXform(&g.f_wipe.wipe_scr_start, hw, h);
-    g.f_wipe.end_s = wipe_shittyColMajorXform(&g.f_wipe.wipe_scr_end, hw, h);
+    g.ui.wipe.start_s = wipe_shittyColMajorXform(&g.ui.wipe.wipe_scr_start, hw, h);
+    g.ui.wipe.end_s = wipe_shittyColMajorXform(&g.ui.wipe.wipe_scr_end, hw, h);
     let mut y = vec![0i32; width as usize];
     y[0] = -(M_Random(g) % 16);
     for i in 1..width as usize {
@@ -61,7 +61,7 @@ pub fn wipe_initMelt(g: &mut GameState, width: i32, height: i32, _ticks: i32) ->
             y[i] = -15;
         }
     }
-    g.f_wipe.y = y;
+    g.ui.wipe.y = y;
     0
 }
 pub fn wipe_doMelt(g: &mut GameState, width: i32, height: i32, ticks: i32) -> i32 {
@@ -71,9 +71,9 @@ pub fn wipe_doMelt(g: &mut GameState, width: i32, height: i32, ticks: i32) -> i3
     let height = height as usize;
     for _ in 0..ticks.max(0) {
         for i in 0..width {
-            let yi = g.f_wipe.y[i];
+            let yi = g.ui.wipe.y[i];
             if yi < 0 {
-                g.f_wipe.y[i] += 1;
+                g.ui.wipe.y[i] += 1;
                 done = false;
             } else if yi < height_i {
                 let mut dy = if yi < 16 { yi + 1 } else { 8 };
@@ -90,15 +90,15 @@ pub fn wipe_doMelt(g: &mut GameState, width: i32, height: i32, ticks: i32) -> i3
                 let s0 = i * height + yi as usize;
                 let mut d = yi as usize * width + i;
                 for n in 0..dy as usize {
-                    put(video, d, g.f_wipe.end_s[s0 + n]);
+                    put(video, d, g.ui.wipe.end_s[s0 + n]);
                     d += width;
                 }
-                g.f_wipe.y[i] += dy;
-                let yi = g.f_wipe.y[i];
+                g.ui.wipe.y[i] += dy;
+                let yi = g.ui.wipe.y[i];
                 let s0 = i * height;
                 let mut d = yi as usize * width + i;
                 for n in 0..(height_i - yi) as usize {
-                    put(video, d, g.f_wipe.start_s[s0 + n]);
+                    put(video, d, g.ui.wipe.start_s[s0 + n]);
                     d += width;
                 }
                 done = false;
@@ -108,22 +108,22 @@ pub fn wipe_doMelt(g: &mut GameState, width: i32, height: i32, ticks: i32) -> i3
     done as i32
 }
 pub fn wipe_exitMelt(g: &mut GameState, _width: i32, _height: i32, _ticks: i32) -> i32 {
-    g.f_wipe.y = Vec::new();
-    g.f_wipe.start_s = Vec::new();
-    g.f_wipe.end_s = Vec::new();
-    g.f_wipe.wipe_scr_start = Vec::new();
-    g.f_wipe.wipe_scr_end = Vec::new();
+    g.ui.wipe.y = Vec::new();
+    g.ui.wipe.start_s = Vec::new();
+    g.ui.wipe.end_s = Vec::new();
+    g.ui.wipe.wipe_scr_start = Vec::new();
+    g.ui.wipe.wipe_scr_end = Vec::new();
     0
 }
 pub fn wipe_StartScreen(g: &mut GameState) -> i32 {
     let n = (SCREENWIDTH * SCREENHEIGHT) as usize;
-    g.f_wipe.wipe_scr_start = g.i_video.video[..n].to_vec();
+    g.ui.wipe.wipe_scr_start = g.i_video.video[..n].to_vec();
     0
 }
 pub fn wipe_EndScreen(g: &mut GameState, x: i32, y: i32, width: i32, height: i32) -> i32 {
     let n = (SCREENWIDTH * SCREENHEIGHT) as usize;
-    g.f_wipe.wipe_scr_end = g.i_video.video[..n].to_vec();
-    let start = g.f_wipe.wipe_scr_start.clone();
+    g.ui.wipe.wipe_scr_end = g.i_video.video[..n].to_vec();
+    let start = g.ui.wipe.wipe_scr_start.clone();
     V_DrawBlock(g, x, y, width, height, &start);
     0
 }
@@ -132,25 +132,25 @@ pub fn wipe_ScreenWipe(g: &mut GameState, wipeno: i32, width: i32, height: i32, 
     let doit = [wipe_doColorXForm, wipe_doMelt];
     let exit = [wipe_exitColorXForm, wipe_exitMelt];
     let w = wipeno as usize;
-    if !g.f_wipe.go {
-        g.f_wipe.go = true;
+    if !g.ui.wipe.go {
+        g.ui.wipe.go = true;
         init[w](g, width, height, ticks);
     }
     let rc = doit[w](g, width, height, ticks);
     if rc != 0 {
-        g.f_wipe.go = false;
+        g.ui.wipe.go = false;
         exit[w](g, width, height, ticks);
     }
-    (!g.f_wipe.go) as i32
+    (!g.ui.wipe.go) as i32
 }
 
 pub struct FWipeState {
-    pub go: bool,
-    pub wipe_scr_start: Vec<u8>,
-    pub wipe_scr_end: Vec<u8>,
-    pub start_s: Vec<u16>,
-    pub end_s: Vec<u16>,
-    pub y: Vec<i32>,
+    go: bool,
+    wipe_scr_start: Vec<u8>,
+    wipe_scr_end: Vec<u8>,
+    start_s: Vec<u16>,
+    end_s: Vec<u16>,
+    y: Vec<i32>,
 }
 impl FWipeState {
     pub const fn new() -> Self {
