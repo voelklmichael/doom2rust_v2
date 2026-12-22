@@ -60,7 +60,6 @@ fn BuildNewTic(g: &mut GameState) -> bool {
 }
 pub fn NetUpdate(g: &mut GameState) {
     let mut newtics: i32;
-    let mut i: i32;
     if g.d_loop.singletics {
         return;
     }
@@ -74,12 +73,10 @@ pub fn NetUpdate(g: &mut GameState) {
         g.d_loop.skiptics -= newtics;
         newtics = 0;
     }
-    i = 0;
-    while i < newtics {
+    for _ in 0..newtics {
         if !BuildNewTic(g) {
             break;
         }
-        i += 1;
     }
 }
 pub fn D_StartGameLoop(g: &mut GameState) {
@@ -178,7 +175,6 @@ fn SinglePlayerClear(localplayer: i32, set: &mut ticcmd_set_t) {
     }
 }
 pub fn TryRunTics(g: &mut GameState) {
-    let mut i: i32;
     let mut lowtic: i32;
 
     let mut counts: i32;
@@ -233,8 +229,7 @@ pub fn TryRunTics(g: &mut GameState) {
             let lp = g.d_loop.localplayer;
             SinglePlayerClear(lp, &mut g.d_loop.ticdata[set_idx]);
         }
-        i = 0;
-        while i < g.d_loop.ticdup {
+        for _ in 0..g.d_loop.ticdup {
             if g.d_loop.gametic / g.d_loop.ticdup > lowtic {
                 I_Error(g, "gametic>lowtic");
             }
@@ -247,7 +242,6 @@ pub fn TryRunTics(g: &mut GameState) {
             (li.RunTic)(g, &set);
             g.d_loop.gametic += 1;
             TicdupSquash(&mut g.d_loop.ticdata[set_idx]);
-            i += 1;
         }
         NetUpdate(g);
     }

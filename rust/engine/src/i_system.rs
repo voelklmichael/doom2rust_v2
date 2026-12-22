@@ -7,21 +7,15 @@ pub fn I_AtExit(g: &mut GameState, func: atexit_func_t, run_on_error: bool) {
 }
 pub fn I_Tactile(_on: i32, _off: i32, _total: i32) {}
 pub fn I_PrintBanner(g: &mut GameState, msg: &str) {
-    let mut i: i32;
     let spaces: i32 = 35_usize.wrapping_sub(msg.len().wrapping_div(2_usize)) as i32;
-    i = 0;
-    while i < spaces {
+    for _ in 0..spaces {
         host_print!(g, " ");
-        i += 1;
     }
     host_println!(g, "{}", msg);
 }
 pub fn I_PrintDivider(g: &mut GameState) {
-    let mut i: i32;
-    i = 0;
-    while i < 75 {
+    for _ in 0..75 {
         host_print!(g, "=");
-        i += 1;
     }
     host_println!(g);
 }

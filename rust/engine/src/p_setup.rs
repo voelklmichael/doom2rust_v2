@@ -385,19 +385,15 @@ fn P_LoadReject(g: &mut GameState, lumpnum: i32) {
     g.p_setup.rejectmatrix = d;
 }
 pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32, _skill: skill_t) {
-    let mut i: i32;
-
     g.g_game.wminfo.maxfrags = 0;
     g.g_game.totalsecret = g.g_game.wminfo.maxfrags;
     g.g_game.totalitems = g.g_game.totalsecret;
     g.g_game.totalkills = g.g_game.totalitems;
     g.g_game.wminfo.partime = 180;
-    i = 0;
-    while i < MAXPLAYERS {
+    for i in 0..MAXPLAYERS {
         g.g_game.players[i as usize].itemcount = 0;
         g.g_game.players[i as usize].secretcount = g.g_game.players[i as usize].itemcount;
         g.g_game.players[i as usize].killcount = g.g_game.players[i as usize].secretcount;
-        i += 1;
     }
     g.g_game.players[g.g_game.consoleplayer as usize].viewz = Fixed(1);
     S_Start(g);
@@ -432,13 +428,11 @@ pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32,
     g.p_setup.deathmatch_n = 0;
     P_LoadThings(g, lumpnum + ML_THINGS);
     if g.g_game.deathmatch != 0 {
-        i = 0;
-        while i < MAXPLAYERS {
+        for i in 0..MAXPLAYERS {
             if g.g_game.playeringame[i as usize] {
                 g.g_game.players[i as usize].mo = MobjRef::NONE;
                 G_DeathMatchSpawnPlayer(g, i);
             }
-            i += 1;
         }
     }
     g.p_mobj.iquetail = 0;

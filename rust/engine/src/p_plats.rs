@@ -197,9 +197,7 @@ pub fn EV_DoPlat(g: &mut GameState, line: LineRef, type_0: plattype_e, amount: i
     rtn
 }
 pub fn P_ActivateInStasis(g: &mut GameState, tag: i32) {
-    let mut i: i32;
-    i = 0;
-    while i < MAXPLATS {
+    for i in 0..MAXPLATS {
         if !g.p_plats.activeplats[i as usize].is_none()
             && g.p_tick.plat(g.p_plats.activeplats[i as usize]).tag == tag
             && g.p_tick.plat(g.p_plats.activeplats[i as usize]).status == in_stasis
@@ -208,13 +206,10 @@ pub fn P_ActivateInStasis(g: &mut GameState, tag: i32) {
                 g.p_tick.plat(g.p_plats.activeplats[i as usize]).oldstatus;
             P_SetStasis(g, g.p_plats.activeplats[i as usize], false);
         }
-        i += 1;
     }
 }
 pub fn EV_StopPlat(g: &mut GameState, line: LineRef) {
-    let mut j: i32;
-    j = 0;
-    while j < MAXPLATS {
+    for j in 0..MAXPLATS {
         if !g.p_plats.activeplats[j as usize].is_none()
             && g.p_tick.plat(g.p_plats.activeplats[j as usize]).status != in_stasis
             && g.p_tick.plat(g.p_plats.activeplats[j as usize]).tag
@@ -226,25 +221,19 @@ pub fn EV_StopPlat(g: &mut GameState, line: LineRef) {
             g.p_tick.plat_mut(g.p_plats.activeplats[j as usize]).status = in_stasis;
             P_SetStasis(g, g.p_plats.activeplats[j as usize], true);
         }
-        j += 1;
     }
 }
 pub fn P_AddActivePlat(g: &mut GameState, plat: SpecialRef) {
-    let mut i: i32;
-    i = 0;
-    while i < MAXPLATS {
+    for i in 0..MAXPLATS {
         if g.p_plats.activeplats[i as usize].is_none() {
             g.p_plats.activeplats[i as usize] = plat;
             return;
         }
-        i += 1;
     }
     I_Error(g, "P_AddActivePlat: no more plats!");
 }
 pub fn P_RemoveActivePlat(g: &mut GameState, plat: SpecialRef) {
-    let mut i: i32;
-    i = 0;
-    while i < MAXPLATS {
+    for i in 0..MAXPLATS {
         if plat == g.p_plats.activeplats[i as usize] {
             (g.p_tick.plat(g.p_plats.activeplats[i as usize]).sector)
                 .get_mut(&mut g.p_setup)
@@ -253,7 +242,6 @@ pub fn P_RemoveActivePlat(g: &mut GameState, plat: SpecialRef) {
             g.p_plats.activeplats[i as usize] = SpecialRef::NONE;
             return;
         }
-        i += 1;
     }
     I_Error(g, "P_RemoveActivePlat: can't find plat!");
 }

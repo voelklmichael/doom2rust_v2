@@ -424,7 +424,6 @@ pub fn P_RespawnSpecials(g: &mut GameState) {
     g.p_mobj.iquetail = (g.p_mobj.iquetail + 1) & (ITEMQUESIZE - 1);
 }
 pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
-    let mut i: i32;
     if mthing.type_0 as i32 == 0 {
         return;
     }
@@ -456,10 +455,8 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
     p.get_mut(&mut g.g_game).viewheight = VIEWHEIGHT;
     P_SetupPsprites(g, p);
     if g.g_game.deathmatch != 0 {
-        i = 0;
-        while i < NUMCARDS as i32 {
+        for i in 0..NUMCARDS as i32 {
             p.get_mut(&mut g.g_game).cards[i as usize] = true;
-            i += 1;
         }
     }
     if mthing.type_0 as i32 - 1 == g.g_game.consoleplayer {

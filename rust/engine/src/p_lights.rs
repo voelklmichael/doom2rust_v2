@@ -118,7 +118,6 @@ pub fn EV_StartLightStrobing(g: &mut GameState, line: LineRef) {
     }
 }
 pub fn EV_TurnTagLightsOff(g: &mut GameState, line: LineRef) {
-    let mut i: i32;
     let mut j: i32;
     let mut min: i32;
     let mut sector: SectorRef;
@@ -129,14 +128,12 @@ pub fn EV_TurnTagLightsOff(g: &mut GameState, line: LineRef) {
     while j < g.p_setup.numsectors {
         if sector.get(&g.p_setup).tag as i32 == line.get(&g.p_setup).tag as i32 {
             min = sector.get(&g.p_setup).lightlevel as i32;
-            i = 0;
-            while i < sector.get(&g.p_setup).linecount {
+            for i in 0..sector.get(&g.p_setup).linecount {
                 templine = sector.line(&g.p_setup, (i) as usize);
                 tsec = getNextSector(g, templine, sector);
                 if !tsec.is_none() && (tsec.get(&g.p_setup).lightlevel as i32) < min {
                     min = tsec.get(&g.p_setup).lightlevel as i32;
                 }
-                i += 1;
             }
             sector.get_mut(&mut g.p_setup).lightlevel = min as i16;
         }
@@ -146,7 +143,6 @@ pub fn EV_TurnTagLightsOff(g: &mut GameState, line: LineRef) {
 }
 pub fn EV_LightTurnOn(g: &mut GameState, line: LineRef, mut bright: i32) {
     let mut i: i32;
-    let mut j: i32;
     let mut sector: SectorRef;
     let mut temp: SectorRef;
     let mut templine: LineRef;
@@ -155,14 +151,12 @@ pub fn EV_LightTurnOn(g: &mut GameState, line: LineRef, mut bright: i32) {
     while i < g.p_setup.numsectors {
         if sector.get(&g.p_setup).tag as i32 == line.get(&g.p_setup).tag as i32 {
             if bright == 0 {
-                j = 0;
-                while j < sector.get(&g.p_setup).linecount {
+                for j in 0..sector.get(&g.p_setup).linecount {
                     templine = sector.line(&g.p_setup, (j) as usize);
                     temp = getNextSector(g, templine, sector);
                     if !temp.is_none() && temp.get(&g.p_setup).lightlevel as i32 > bright {
                         bright = temp.get(&g.p_setup).lightlevel as i32;
                     }
-                    j += 1;
                 }
             }
             sector.get_mut(&mut g.p_setup).lightlevel = bright as i16;

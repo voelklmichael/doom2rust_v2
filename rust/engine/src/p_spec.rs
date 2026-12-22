@@ -121,34 +121,28 @@ pub fn getNextSector(g: &mut GameState, line: LineRef, sec: SectorRef) -> Sector
     line.get(&g.p_setup).frontsector
 }
 pub fn P_FindLowestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> Fixed {
-    let mut i: i32;
     let mut check: LineRef;
     let mut other: SectorRef;
     let mut floor: Fixed = sec.get(&g.p_setup).floorheight;
-    i = 0;
-    while i < sec.get(&g.p_setup).linecount {
+    for i in 0..sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.p_setup).floorheight < floor {
             floor = other.get(&g.p_setup).floorheight;
         }
-        i += 1;
     }
     floor
 }
 pub fn P_FindHighestFloorSurrounding(g: &mut GameState, sec: SectorRef) -> Fixed {
-    let mut i: i32;
     let mut check: LineRef;
     let mut other: SectorRef;
     let mut floor: Fixed = -Fixed(500) * FRACUNIT.0;
-    i = 0;
-    while i < sec.get(&g.p_setup).linecount {
+    for i in 0..sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.p_setup).floorheight > floor {
             floor = other.get(&g.p_setup).floorheight;
         }
-        i += 1;
     }
     floor
 }
@@ -183,44 +177,36 @@ pub fn P_FindNextHighestFloor(g: &mut GameState, sec: SectorRef, currentheight: 
         return Fixed(currentheight);
     }
     min = heightlist[0_usize].0;
-    i = 1;
-    while i < h {
+    for i in 1..h {
         if heightlist[i as usize] < Fixed(min) {
             min = heightlist[i as usize].0;
         }
-        i += 1;
     }
     Fixed(min)
 }
 pub fn P_FindLowestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> Fixed {
-    let mut i: i32;
     let mut check: LineRef;
     let mut other: SectorRef;
     let mut height: Fixed = Fixed(INT_MAX);
-    i = 0;
-    while i < sec.get(&g.p_setup).linecount {
+    for i in 0..sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.p_setup).ceilingheight < height {
             height = other.get(&g.p_setup).ceilingheight;
         }
-        i += 1;
     }
     height
 }
 pub fn P_FindHighestCeilingSurrounding(g: &mut GameState, sec: SectorRef) -> Fixed {
-    let mut i: i32;
     let mut check: LineRef;
     let mut other: SectorRef;
     let mut height: Fixed = Fixed(0);
-    i = 0;
-    while i < sec.get(&g.p_setup).linecount {
+    for i in 0..sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         other = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.p_setup).ceilingheight > height {
             height = other.get(&g.p_setup).ceilingheight;
         }
-        i += 1;
     }
     height
 }
@@ -236,19 +222,16 @@ pub fn P_FindSectorFromLineTag(g: &mut GameState, line: LineRef, start: i32) -> 
     -1
 }
 pub fn P_FindMinSurroundingLight(g: &mut GameState, sector: SectorRef, max: i32) -> i32 {
-    let mut i: i32;
     let mut min: i32;
     let mut line: LineRef;
     let mut check: SectorRef;
     min = max;
-    i = 0;
-    while i < sector.get(&g.p_setup).linecount {
+    for i in 0..sector.get(&g.p_setup).linecount {
         line = sector.line(&g.p_setup, (i) as usize);
         check = getNextSector(g, line, sector);
         if !check.is_none() && (check.get(&g.p_setup).lightlevel as i32) < min {
             min = check.get(&g.p_setup).lightlevel as i32;
         }
-        i += 1;
     }
     min
 }
@@ -656,8 +639,7 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
             i += 1;
         }
     }
-    i = 0;
-    while i < g.p_spec.numlinespecials as i32 {
+    for i in 0..g.p_spec.numlinespecials as i32 {
         line = g.p_spec.linespeciallist[i as usize];
         if line.get(&g.p_setup).special as i32 == 48 {
             {
@@ -665,10 +647,8 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
                 g.p_setup.sides[__s].textureoffset += FRACUNIT;
             }
         }
-        i += 1;
     }
-    i = 0;
-    while i < MAXBUTTONS {
+    for i in 0..MAXBUTTONS {
         if g.p_switch.buttonlist[i as usize].btimer != 0 {
             g.p_switch.buttonlist[i as usize].btimer -= 1;
             if g.p_switch.buttonlist[i as usize].btimer == 0 {
@@ -711,7 +691,6 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
                 };
             }
         }
-        i += 1;
     }
 }
 fn DonutOverrun(g: &mut GameState, _line: LineRef, _pillar_sector: SectorRef) -> (Fixed, i16) {
@@ -845,8 +824,7 @@ pub fn P_SpawnSpecials(g: &mut GameState) {
         sector = SectorRef(sector.0 + 1);
     }
     g.p_spec.numlinespecials = 0_i16;
-    i = 0;
-    while i < g.p_setup.numlines {
+    for i in 0..g.p_setup.numlines {
         if g.p_setup.lines[(i) as usize].special as i32 == 48 {
             if g.p_spec.numlinespecials as i32 >= MAXLINEANIMS {
                 I_Error(g, "Too many scrolling wall linedefs! (Vanilla limit is 64)");
@@ -854,20 +832,14 @@ pub fn P_SpawnSpecials(g: &mut GameState) {
             g.p_spec.linespeciallist[g.p_spec.numlinespecials as usize] = LineRef(i as i64);
             g.p_spec.numlinespecials += 1;
         }
-        i += 1;
     }
-    i = 0;
-    while i < MAXCEILINGS {
+    for i in 0..MAXCEILINGS {
         g.p_ceilng.activeceilings[i as usize] = SpecialRef::NONE;
-        i += 1;
     }
-    i = 0;
-    while i < MAXPLATS {
+    for i in 0..MAXPLATS {
         g.p_plats.activeplats[i as usize] = SpecialRef::NONE;
-        i += 1;
     }
-    i = 0;
-    while i < MAXBUTTONS {
+    for i in 0..MAXBUTTONS {
         g.p_switch.buttonlist[i as usize] = button_t {
             line: LineRef::NONE,
             where_0: crate::types::bwhere_e::top,
@@ -875,7 +847,6 @@ pub fn P_SpawnSpecials(g: &mut GameState) {
             btimer: 0,
             soundorg: SoundOrigin::None,
         };
-        i += 1;
     }
 }
 

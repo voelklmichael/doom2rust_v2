@@ -384,7 +384,6 @@ pub fn A_FirePistol(g: &mut GameState, player: PlayerRef, _psp: usize) {
     );
 }
 pub fn A_FireShotgun(g: &mut GameState, player: PlayerRef, _psp: usize) {
-    let mut i: i32;
     S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_shotgn);
     P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY_ATK2);
     DecreaseAmmo(
@@ -398,14 +397,11 @@ pub fn A_FireShotgun(g: &mut GameState, player: PlayerRef, _psp: usize) {
         P_SetPsprite(g, player, ps_flash, __a2);
     };
     P_BulletSlope(g, player.get(&g.g_game).mo);
-    i = 0;
-    while i < 7 {
+    for _ in 0..7 {
         P_GunShot(g, player.get(&g.g_game).mo, false);
-        i += 1;
     }
 }
 pub fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
-    let mut i: i32;
     let mut angle: Angle;
     let mut damage: i32;
     S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_dshtgn);
@@ -421,8 +417,7 @@ pub fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
         P_SetPsprite(g, player, ps_flash, __a2);
     };
     P_BulletSlope(g, player.get(&g.g_game).mo);
-    i = 0;
-    while i < 20 {
+    for _ in 0..20 {
         damage = 5 * (P_Random(g) % 3 + 1);
         angle = g.p_tick.mobj(player.get(&g.g_game).mo).angle;
         angle = angle.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 19) as u32));
@@ -431,7 +426,6 @@ pub fn A_FireShotgun2(g: &mut GameState, player: PlayerRef, _psp: usize) {
             let __a3 = g.p_pspr.bulletslope + Fixed((P_Random(g) - P_Random(g)) << 5);
             P_LineAttack(g, __a0, angle, MISSILERANGE, __a3, damage);
         };
-        i += 1;
     }
 }
 pub fn A_FireCGun(g: &mut GameState, player: PlayerRef, psp: usize) {
@@ -472,12 +466,9 @@ pub fn A_Light2(g: &mut GameState, player: PlayerRef, _psp: usize) {
     player.get_mut(&mut g.g_game).extralight = 2;
 }
 pub fn A_BFGSpray(g: &mut GameState, mo: MobjRef) {
-    let mut i: i32;
-    let mut j: i32;
     let mut damage: i32;
     let mut an: Angle;
-    i = 0;
-    while i < 40 {
+    for i in 0..40 {
         an = g
             .p_tick
             .mobj(mo)
@@ -494,10 +485,8 @@ pub fn A_BFGSpray(g: &mut GameState, mo: MobjRef) {
                 P_SpawnMobj(g, __a0, __a1, __a2, MT_EXTRABFG);
             };
             damage = 0;
-            j = 0;
-            while j < 15 {
+            for _ in 0..15 {
                 damage += (P_Random(g) & 7) + 1;
-                j += 1;
             }
             {
                 let __a0 = g.p_map.linetarget;
@@ -506,18 +495,14 @@ pub fn A_BFGSpray(g: &mut GameState, mo: MobjRef) {
                 P_DamageMobj(g, __a0, __a1, __a2, damage);
             };
         }
-        i += 1;
     }
 }
 pub fn A_BFGsound(g: &mut GameState, player: PlayerRef, _psp: usize) {
     S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_bfg);
 }
 pub fn P_SetupPsprites(g: &mut GameState, player: PlayerRef) {
-    let mut i: i32;
-    i = 0;
-    while i < NUMPSPRITES {
+    for i in 0..NUMPSPRITES {
         player.get_mut(&mut g.g_game).psprites[i as usize].state = StateRef::NONE;
-        i += 1;
     }
     player.get_mut(&mut g.g_game).pendingweapon = player.get(&g.g_game).readyweapon;
     P_BringUpWeapon(g, player);

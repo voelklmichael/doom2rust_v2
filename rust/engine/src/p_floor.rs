@@ -168,7 +168,6 @@ pub fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
 pub fn EV_DoFloor(g: &mut GameState, line: LineRef, floortype: floor_e) -> i32 {
     let mut secnum: i32;
     let mut rtn: i32;
-    let mut i: i32;
     let mut sec: SectorRef;
     let mut floor: SpecialRef;
     secnum = -1;
@@ -268,8 +267,7 @@ pub fn EV_DoFloor(g: &mut GameState, line: LineRef, floortype: floor_e) -> i32 {
                 g.p_tick.floor_mut(floor).direction = 1;
                 g.p_tick.floor_mut(floor).sector = sec;
                 g.p_tick.floor_mut(floor).speed = Fixed(FLOORSPEED);
-                i = 0;
-                while i < sec.get(&g.p_setup).linecount {
+                for i in 0..sec.get(&g.p_setup).linecount {
                     if twoSided(g, secnum, i) != 0 {
                         side = getSide(g, secnum, i, 0);
                         if side.get(&g.p_setup).bottomtexture as i32 >= 0
@@ -290,7 +288,6 @@ pub fn EV_DoFloor(g: &mut GameState, line: LineRef, floortype: floor_e) -> i32 {
                                 .0;
                         }
                     }
-                    i += 1;
                 }
                 g.p_tick.floor_mut(floor).floordestheight =
                     (g.p_tick.floor(floor).sector).get(&g.p_setup).floorheight + Fixed(minsize);
@@ -302,8 +299,7 @@ pub fn EV_DoFloor(g: &mut GameState, line: LineRef, floortype: floor_e) -> i32 {
                 g.p_tick.floor_mut(floor).speed = Fixed(FLOORSPEED);
                 g.p_tick.floor_mut(floor).floordestheight = P_FindLowestFloorSurrounding(g, sec);
                 g.p_tick.floor_mut(floor).texture = sec.get(&g.p_setup).floorpic;
-                i = 0;
-                while i < sec.get(&g.p_setup).linecount {
+                for i in 0..sec.get(&g.p_setup).linecount {
                     if twoSided(g, secnum, i) != 0 {
                         if getSide(g, secnum, i, 0).get(&g.p_setup).sector.0 == secnum as i64 {
                             sec = getSector(g, secnum, i, 1);
@@ -327,7 +323,6 @@ pub fn EV_DoFloor(g: &mut GameState, line: LineRef, floortype: floor_e) -> i32 {
                             }
                         }
                     }
-                    i += 1;
                 }
                 15514718523126015390
             }
@@ -350,7 +345,6 @@ pub fn EV_DoFloor(g: &mut GameState, line: LineRef, floortype: floor_e) -> i32 {
 pub fn EV_BuildStairs(g: &mut GameState, line: LineRef, type_0: stair_e) -> i32 {
     let mut secnum: i32;
     let mut height: Fixed;
-    let mut i: i32;
     let mut newsecnum: i32;
     let mut texture: i32;
     let mut ok_0: i32;
@@ -392,8 +386,7 @@ pub fn EV_BuildStairs(g: &mut GameState, line: LineRef, type_0: stair_e) -> i32 
         texture = sec.get(&g.p_setup).floorpic as i32;
         loop {
             ok_0 = 0;
-            i = 0;
-            while i < sec.get(&g.p_setup).linecount {
+            for i in 0..sec.get(&g.p_setup).linecount {
                 if sec.line(&g.p_setup, (i) as usize).get(&g.p_setup).flags as i32 & ML_TWOSIDED
                     != 0
                 {
@@ -425,7 +418,6 @@ pub fn EV_BuildStairs(g: &mut GameState, line: LineRef, type_0: stair_e) -> i32 
                         }
                     }
                 }
-                i += 1;
             }
             if ok_0 == 0 {
                 break;

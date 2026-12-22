@@ -17,7 +17,6 @@ pub fn R_InstallSpriteLump(
     mut rotation: u32,
     flipped: bool,
 ) {
-    let mut r: i32;
     if frame >= 29_u32 || rotation > 8_u32 {
         I_Error(
             g,
@@ -49,12 +48,10 @@ pub fn R_InstallSpriteLump(
             };
         }
         g.r_things.sprtemp[frame as usize].rotate = 0;
-        r = 0;
-        while r < 8 {
+        for r in 0..8 {
             g.r_things.sprtemp[frame as usize].lump[r as usize] =
                 (lump - g.r_data.firstspritelump) as i16;
             g.r_things.sprtemp[frame as usize].flip[r as usize] = flipped as byte;
-            r += 1;
         }
         return;
     }
@@ -86,7 +83,6 @@ pub fn R_InstallSpriteLump(
     g.r_things.sprtemp[frame as usize].flip[rotation as usize] = flipped as byte;
 }
 pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
-    let mut i: i32;
     let mut l: i32;
     let mut frame: i32;
     let mut rotation: i32;
@@ -108,8 +104,7 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
     ];
     let start: i32 = g.r_data.firstspritelump - 1;
     let end: i32 = g.r_data.lastspritelump + 1;
-    i = 0;
-    while i < g.r_things.numsprites {
+    for i in 0..g.r_things.numsprites {
         g.r_things.spritename = namelist[i as usize];
         g.r_things.sprtemp = [spriteframe_t {
             rotate: u32::MAX,
@@ -147,8 +142,7 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
             g.r_things.sprites[i as usize].numframes = 0;
         } else {
             g.r_things.maxframe += 1;
-            frame = 0;
-            while frame < g.r_things.maxframe {
+            for frame in 0..g.r_things.maxframe {
                 match g.r_things.sprtemp[frame as usize].rotate as i32 {
                     -1 => {
                         {
@@ -161,8 +155,7 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
                         };
                     }
                     1 => {
-                        rotation = 0;
-                        while rotation < 8 {
+                        for rotation in 0..8 {
                             if g.r_things.sprtemp[frame as usize].lump[rotation as usize] as i32
                                 == -1
                             {
@@ -175,26 +168,20 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
                                     I_Error(g, __a0);
                                 };
                             }
-                            rotation += 1;
                         }
                     }
                     _ => {}
                 }
-                frame += 1;
             }
             g.r_things.sprites[i as usize].numframes = g.r_things.maxframe;
             g.r_things.sprites[i as usize].spriteframes =
                 g.r_things.sprtemp[..g.r_things.maxframe as usize].to_vec();
         }
-        i += 1;
     }
 }
 pub fn R_InitSprites(g: &mut GameState, namelist: &[&'static str]) {
-    let mut i: i32;
-    i = 0;
-    while i < SCREENWIDTH {
+    for i in 0..SCREENWIDTH {
         g.r_plane.clipmem[(CLIP_NEGONE + i as isize) as usize] = -1_i16;
-        i += 1;
     }
     R_InitSpriteDefs(g, namelist);
 }
