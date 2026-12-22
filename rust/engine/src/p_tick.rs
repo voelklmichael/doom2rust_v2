@@ -264,10 +264,10 @@ pub fn P_Ticker(g: &mut GameState) {
     if g.g_game.paused {
         return;
     }
-    if !g.g_game.netgame
+    if !g.rules.netgame
         && g.ui.menu.menuactive
         && !g.demo.demoplayback
-        && g.world.roster.players[g.g_game.consoleplayer].viewz != Fixed(1)
+        && g.world.roster.players[g.rules.consoleplayer].viewz != Fixed(1)
     {
         return;
     }

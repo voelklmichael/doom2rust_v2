@@ -9,7 +9,7 @@ use crate::w_wad::W_LumpVecName;
 use crate::w_wad::{patch_width, PatchH, W_Patch, W_PatchNum};
 pub fn F_StartFinale(g: &mut GameState) {
     let mut i: usize;
-    g.g_game.gameaction = ga_nothing;
+    g.requests.gameaction = ga_nothing;
     g.g_game.gamestate = GS_FINALE;
     g.g_game.viewactive = false;
     g.ui.automap.automapactive = false;
@@ -47,8 +47,8 @@ pub fn F_StartFinale(g: &mut GameState) {
             } else {
                 g.doomstat.gamemission
             }) != doom
-                || g.g_game.gameepisode == screen.episode)
-            && g.g_game.gamemap == screen.level
+                || g.rules.gameepisode == screen.episode)
+            && g.rules.gamemap == screen.level
         {
             g.ui.finale.finaletext = screen.text;
             g.ui.finale.finaleflat = screen.background;
@@ -75,10 +75,10 @@ pub fn F_Ticker(g: &mut GameState) {
             i = i.wrapping_add(1);
         }
         if i < MAXPLAYERS {
-            if g.g_game.gamemap == 30 {
+            if g.rules.gamemap == 30 {
                 F_StartCast(g);
             } else {
-                g.g_game.gameaction = ga_worlddone;
+                g.requests.gameaction = ga_worlddone;
             }
         }
     }
@@ -102,7 +102,7 @@ pub fn F_Ticker(g: &mut GameState) {
         g.ui.finale.finalecount = 0_u32;
         g.ui.finale.finalestage = F_STAGE_ARTSCREEN;
         g.d_main.wipegamestate = GS_FORCE_WIPE;
-        if g.g_game.gameepisode == 3 {
+        if g.rules.gameepisode == 3 {
             S_StartMusic(g, mus_bunny);
         }
     }
@@ -448,10 +448,10 @@ pub fn F_BunnyScroll(g: &mut GameState) {
 }
 fn F_ArtScreenDrawer(g: &mut GameState) {
     let lumpname: &str;
-    if g.g_game.gameepisode == 3 {
+    if g.rules.gameepisode == 3 {
         F_BunnyScroll(g);
     } else {
-        match g.g_game.gameepisode {
+        match g.rules.gameepisode {
             1 => {
                 if g.doomstat.gamemode == retail {
                     lumpname = "CREDIT";

@@ -193,14 +193,14 @@ pub fn D_BindVariables(g: &mut GameState) {
 pub fn doomgeneric_Tick(g: &mut GameState) {
     I_StartFrame();
     TryRunTics(g);
-    S_UpdateSounds(g, g.world.roster.players[g.g_game.consoleplayer].mo);
+    S_UpdateSounds(g, g.world.roster.players[g.rules.consoleplayer].mo);
     if g.i_video.screenvisible {
         D_Display(g);
     }
 }
 pub fn D_DoomLoop(g: &mut GameState) {
     if g.d_main.bfgedition
-        && (g.demo.demorecording || g.g_game.gameaction == ga_playdemo || g.g_game.netgame)
+        && (g.demo.demorecording || g.requests.gameaction == ga_playdemo || g.rules.netgame)
     {
         host_print!(g, " WARNING: You are playing using one of the Doom Classic\n IWAD files shipped with the Doom 3: BFG Edition. These are\n known to be incompatible with the regular IWAD files and\n may cause demos and network games to get out of sync.\n");
     }
@@ -240,11 +240,11 @@ pub fn D_AdvanceDemo(g: &mut GameState) {
     g.d_main.advancedemo = true;
 }
 pub fn D_DoAdvanceDemo(g: &mut GameState) {
-    g.world.roster.players[g.g_game.consoleplayer].playerstate = PST_LIVE;
+    g.world.roster.players[g.rules.consoleplayer].playerstate = PST_LIVE;
     g.d_main.advancedemo = false;
     g.g_game.usergame = false;
     g.g_game.paused = false;
-    g.g_game.gameaction = ga_nothing;
+    g.requests.gameaction = ga_nothing;
     if g.doomstat.gameversion == exe_ultimate || g.doomstat.gameversion == exe_final {
         g.d_main.demosequence = (g.d_main.demosequence + 1) % 7;
     } else {
@@ -307,7 +307,7 @@ pub fn D_DoAdvanceDemo(g: &mut GameState) {
     }
 }
 pub fn D_StartTitle(g: &mut GameState) {
-    g.g_game.gameaction = ga_nothing;
+    g.requests.gameaction = ga_nothing;
     g.d_main.demosequence = -1;
     D_AdvanceDemo(g);
 }
@@ -522,7 +522,7 @@ fn apply_start_options(g: &mut GameState) {
         g.d_main.startmap = 1;
         g.d_main.autostart = true;
     }
-    g.g_game.timelimit = g.config.timelimit;
+    g.rules.timelimit = g.config.timelimit;
     if let Some((first, second)) = g.config.warp {
         if g.doomstat.gamemode == commercial {
             g.d_main.startmap = first;
@@ -549,7 +549,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     g.d_main.respawnparm = g.config.respawn;
     g.d_main.fastparm = g.config.fast;
     g.d_main.devparm = g.config.devparm;
-    g.g_game.deathmatch = g.config.deathmatch;
+    g.rules.deathmatch = g.config.deathmatch;
     if g.d_main.devparm {
         host_print!(g, "{}", D_DEVSTR);
     }
@@ -636,8 +636,8 @@ pub fn D_DoomMain(g: &mut GameState) {
         let savefile = P_SaveGameFile(&mut g.sim(), slot);
         G_LoadGame(g, &savefile);
     }
-    if g.g_game.gameaction != ga_loadgame {
-        if g.d_main.autostart || g.g_game.netgame {
+    if g.requests.gameaction != ga_loadgame {
+        if g.d_main.autostart || g.rules.netgame {
             {
                 let __a0 = g.d_main.startskill;
                 let __a1 = g.d_main.startepisode;

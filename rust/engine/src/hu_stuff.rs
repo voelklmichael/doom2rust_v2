@@ -30,7 +30,7 @@ pub fn HU_Start(g: &mut GameState) {
     if g.ui.hud.headsupactive {
         HU_Stop(g);
     }
-    g.ui.hud.plr = g.g_game.consoleplayer;
+    g.ui.hud.plr = g.rules.consoleplayer;
     g.ui.hud.message_on = false;
     g.ui.hud.message_dontfuckwithme = false;
     g.ui.hud.message_nottobefuckedwith = false;
@@ -53,23 +53,23 @@ pub fn HU_Start(g: &mut GameState) {
         g.doomstat.gamemission
     } {
         doom => {
-            s = MAPNAMES[((g.g_game.gameepisode - 1) * 9 + g.g_game.gamemap - 1) as usize];
+            s = MAPNAMES[((g.rules.gameepisode - 1) * 9 + g.rules.gamemap - 1) as usize];
         }
         doom2 => {
-            s = MAPNAMES_COMMERCIAL[(g.g_game.gamemap - 1) as usize];
+            s = MAPNAMES_COMMERCIAL[(g.rules.gamemap - 1) as usize];
         }
         pack_plut => {
-            s = MAPNAMES_COMMERCIAL[(g.g_game.gamemap - 1 + 32) as usize];
+            s = MAPNAMES_COMMERCIAL[(g.rules.gamemap - 1 + 32) as usize];
         }
         pack_tnt => {
-            s = MAPNAMES_COMMERCIAL[(g.g_game.gamemap - 1 + 64) as usize];
+            s = MAPNAMES_COMMERCIAL[(g.rules.gamemap - 1 + 64) as usize];
         }
         _ => {
             s = "Unknown level";
         }
     }
     if g.doomstat.gameversion == exe_chex {
-        s = MAPNAMES[(g.g_game.gamemap - 1) as usize];
+        s = MAPNAMES[(g.rules.gamemap - 1) as usize];
     }
     for b in s.bytes() {
         HUlib_addCharToTextLine(&mut g.ui.hud.w_title, b);
@@ -140,9 +140,9 @@ pub fn HU_Ticker(g: &mut GameState) {
         g.ui.hud.message_nottobefuckedwith = g.ui.hud.message_dontfuckwithme;
         g.ui.hud.message_dontfuckwithme = false;
     }
-    if g.g_game.netgame {
+    if g.rules.netgame {
         for i in 0..MAXPLAYERS {
-            if !(!g.world.roster.playeringame[i]) && i != g.g_game.consoleplayer && {
+            if !(!g.world.roster.playeringame[i]) && i != g.rules.consoleplayer && {
                 c = g.world.roster.players[i].cmd.chatchar as i8;
                 c as i32 != 0
             } {
@@ -152,7 +152,7 @@ pub fn HU_Ticker(g: &mut GameState) {
                     rc = HUlib_keyInIText(&mut g.ui.hud.w_inputbuffer[i], c as u8) as i32;
                     if rc != 0 && c as i32 == KEY_ENTER {
                         if !g.ui.hud.w_inputbuffer[i].l.l.is_empty()
-                            && (g.ui.hud.chat_dest[i] as usize == g.g_game.consoleplayer + 1
+                            && (g.ui.hud.chat_dest[i] as usize == g.rules.consoleplayer + 1
                                 || g.ui.hud.chat_dest[i] as i32 == HU_BROADCAST)
                         {
                             HUlib_addMessageToSText(
@@ -217,21 +217,21 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
             g.ui.hud.message_on = true;
             g.ui.hud.message_counter = HU_MSGTIMEOUT;
             eatkey = true;
-        } else if g.g_game.netgame && ev.data2 == crate::m_controls::KEY_MULTI_MSG {
+        } else if g.rules.netgame && ev.data2 == crate::m_controls::KEY_MULTI_MSG {
             g.ui.hud.chat_on = true;
             eatkey = g.ui.hud.chat_on;
             HUlib_resetIText(&mut g.ui.hud.w_chat);
             HU_queueChatChar(g, HU_BROADCAST as i8);
-        } else if g.g_game.netgame && numplayers > 2 {
+        } else if g.rules.netgame && numplayers > 2 {
             for i in 0..MAXPLAYERS {
                 if ev.data2 == g.m_controls.key_multi_msgplayer[i] {
-                    if g.world.roster.playeringame[i] && i != g.g_game.consoleplayer {
+                    if g.world.roster.playeringame[i] && i != g.rules.consoleplayer {
                         g.ui.hud.chat_on = true;
                         eatkey = g.ui.hud.chat_on;
                         HUlib_resetIText(&mut g.ui.hud.w_chat);
                         HU_queueChatChar(g, (i + 1) as i8);
                         break;
-                    } else if i == g.g_game.consoleplayer {
+                    } else if i == g.rules.consoleplayer {
                         g.ui.hud.num_nobrainers += 1;
                         if g.ui.hud.num_nobrainers < 3 {
                             g.world.roster.players[g.ui.hud.plr].message =

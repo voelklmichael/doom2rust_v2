@@ -468,7 +468,7 @@ pub fn M_LoadSelect(g: &mut GameState, choice: i32) {
     M_ClearMenus(g);
 }
 pub fn M_LoadGame(g: &mut GameState, _choice: i32) {
-    if g.g_game.netgame {
+    if g.rules.netgame {
         M_StartMessage(
             g,
             "you can't do load while in a net game!\n\npress a key.",
@@ -589,7 +589,7 @@ pub fn M_QuickLoadResponse(g: &mut GameState, key: i32) {
     }
 }
 pub fn M_QuickLoad(g: &mut GameState) {
-    if g.g_game.netgame {
+    if g.rules.netgame {
         M_StartMessage(
             g,
             "you can't quickload during a netgame!\n\npress a key.",
@@ -729,7 +729,7 @@ pub fn M_DrawNewGame(g: &mut GameState) {
     };
 }
 pub fn M_NewGame(g: &mut GameState, _choice: i32) {
-    if g.g_game.netgame && !g.demo.demoplayback {
+    if g.rules.netgame && !g.demo.demoplayback {
         M_StartMessage(
             g,
             "you can't start a new game\nwhile in a network game.\n\npress a key.",
@@ -830,9 +830,9 @@ pub fn M_Options(g: &mut GameState, _choice: i32) {
 pub fn M_ChangeMessages(g: &mut GameState, _choice: i32) {
     g.ui.menu.showMessages = 1 - g.ui.menu.showMessages;
     if g.ui.menu.showMessages == 0 {
-        g.world.roster.players[g.g_game.consoleplayer].message = Some("Messages OFF");
+        g.world.roster.players[g.rules.consoleplayer].message = Some("Messages OFF");
     } else {
-        g.world.roster.players[g.g_game.consoleplayer].message = Some("Messages ON");
+        g.world.roster.players[g.rules.consoleplayer].message = Some("Messages ON");
     }
     g.ui.hud.message_dontfuckwithme = true;
 }
@@ -849,7 +849,7 @@ pub fn M_EndGame(g: &mut GameState, _choice: i32) {
         S_StartSoundNoOrigin(g, sfx_oof);
         return;
     }
-    if g.g_game.netgame {
+    if g.rules.netgame {
         M_StartMessage(g, "you can't end a netgame!\n\npress a key.", None, false);
         return;
     }
@@ -877,7 +877,7 @@ pub fn M_QuitResponse(g: &mut GameState, key: i32) {
     if key != crate::m_controls::KEY_MENU_CONFIRM {
         return;
     }
-    if !g.g_game.netgame {
+    if !g.rules.netgame {
         if g.doomstat.gamemode == commercial {
             {
                 let __a1 = QUITSOUNDS2[(g.d_loop.gametic >> 2 & 7) as usize];
@@ -934,9 +934,9 @@ pub fn M_ChangeDetail(g: &mut GameState, _choice: i32) {
         R_SetViewSize(g, __a0, __a1);
     };
     if g.ui.menu.detailLevel == 0 {
-        g.world.roster.players[g.g_game.consoleplayer].message = Some("High detail");
+        g.world.roster.players[g.rules.consoleplayer].message = Some("High detail");
     } else {
-        g.world.roster.players[g.g_game.consoleplayer].message = Some("Low detail");
+        g.world.roster.players[g.rules.consoleplayer].message = Some("Low detail");
     };
 }
 pub fn M_SizeDisplay(g: &mut GameState, choice: i32) {
@@ -1281,7 +1281,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
             if g.i_video.usegamma > 4 {
                 g.i_video.usegamma = 0;
             }
-            g.world.roster.players[g.g_game.consoleplayer].message =
+            g.world.roster.players[g.rules.consoleplayer].message =
                 Some(GAMMAMSG[g.i_video.usegamma as usize]);
             {
                 let __a0 = W_LumpVecName(g, "PLAYPAL");

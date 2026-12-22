@@ -14,7 +14,7 @@ fn PlayerQuitGame(g: &mut GameState, player_num: usize) {
         ((b'1' as u32).wrapping_add(player_num as u32) as u8) as char
     );
     g.world.roster.playeringame[player_num] = false;
-    g.world.roster.players[g.g_game.consoleplayer].message = Some(crate::cstr::intern(g, &exitmsg));
+    g.world.roster.players[g.rules.consoleplayer].message = Some(crate::cstr::intern(g, &exitmsg));
     if g.demo.demorecording {
         G_CheckDemoStatus(g);
     }
@@ -33,7 +33,7 @@ fn RunTic(g: &mut GameState, set: &ticcmd_set_t) {
 }
 fn LoadGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     let mut i: u32;
-    g.g_game.deathmatch = settings.deathmatch;
+    g.rules.deathmatch = settings.deathmatch;
     g.d_main.startepisode = settings.episode;
     g.d_main.startmap = settings.map;
     g.d_main.startskill = skill_t::from_i32(settings.skill);
@@ -42,8 +42,8 @@ fn LoadGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     g.d_main.nomonsters = (settings.nomonsters) != 0;
     g.d_main.fastparm = (settings.fast_monsters) != 0;
     g.d_main.respawnparm = (settings.respawn_monsters) != 0;
-    g.g_game.timelimit = settings.timelimit;
-    g.g_game.consoleplayer = settings.consoleplayer;
+    g.rules.timelimit = settings.timelimit;
+    g.rules.consoleplayer = settings.consoleplayer;
     if g.demo.lowres_turn {
         host_println!(g, "NOTE: Turning resolution is reduced; this is probably because there is a client recording a Vanilla demo.");
     }
@@ -54,7 +54,7 @@ fn LoadGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     }
 }
 fn SaveGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
-    settings.deathmatch = g.g_game.deathmatch;
+    settings.deathmatch = g.rules.deathmatch;
     settings.episode = g.d_main.startepisode;
     settings.map = g.d_main.startmap;
     settings.skill = g.d_main.startskill as i32;
@@ -63,7 +63,7 @@ fn SaveGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     settings.nomonsters = g.d_main.nomonsters as i32;
     settings.fast_monsters = g.d_main.fastparm as i32;
     settings.respawn_monsters = g.d_main.respawnparm as i32;
-    settings.timelimit = g.g_game.timelimit;
+    settings.timelimit = g.rules.timelimit;
     settings.lowres_turn = (g.config.record.is_some() && !g.config.longtics) as i32;
 }
 fn InitConnectData(g: &mut GameState, connect_data: &mut net_connect_data_t) {
@@ -87,7 +87,7 @@ pub fn D_ConnectNetGame(g: &mut GameState) {
         player_class: 0,
     };
     InitConnectData(g, &mut connect_data);
-    g.g_game.netgame = D_InitNetGame(g, &mut connect_data);
+    g.rules.netgame = D_InitNetGame(g, &mut connect_data);
 }
 pub fn D_CheckNetGame(g: &mut GameState) {
     let mut settings: net_gamesettings_t = net_gamesettings_t {
@@ -109,7 +109,7 @@ pub fn D_CheckNetGame(g: &mut GameState) {
         consoleplayer: 0,
         player_classes: [0; 8],
     };
-    if g.g_game.netgame {
+    if g.rules.netgame {
         g.d_main.autostart = true;
     }
     {
@@ -123,20 +123,20 @@ pub fn D_CheckNetGame(g: &mut GameState) {
         g,
         "startskill {} deathmatch: {} startmap: {} startepisode: {}",
         { g.d_main.startskill as i32 },
-        g.g_game.deathmatch,
+        g.rules.deathmatch,
         g.d_main.startmap,
         g.d_main.startepisode
     );
     host_println!(
         g,
         "player {} of {} ({} nodes)",
-        g.g_game.consoleplayer + 1,
+        g.rules.consoleplayer + 1,
         settings.num_players,
         settings.num_players
     );
-    if g.g_game.timelimit > 0 && g.g_game.deathmatch != 0 {
-        host_print!(g, "Levels will end after {} minute", g.g_game.timelimit);
-        if g.g_game.timelimit > 1 {
+    if g.rules.timelimit > 0 && g.rules.deathmatch != 0 {
+        host_print!(g, "Levels will end after {} minute", g.rules.timelimit);
+        if g.rules.timelimit > 1 {
             host_print!(g, "s");
         }
         host_println!(g, ".");

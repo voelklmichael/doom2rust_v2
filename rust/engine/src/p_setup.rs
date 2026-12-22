@@ -397,7 +397,7 @@ pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32)
         g.world.roster.players[i].secretcount = g.world.roster.players[i].itemcount;
         g.world.roster.players[i].killcount = g.world.roster.players[i].secretcount;
     }
-    g.world.roster.players[g.g_game.consoleplayer].viewz = Fixed(1);
+    g.world.roster.players[g.rules.consoleplayer].viewz = Fixed(1);
     S_Start(g);
     P_InitThinkers(&mut g.sim());
     let lumpname_s: String = if g.doomstat.gamemode == commercial {
@@ -428,7 +428,7 @@ pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32)
     g.world.roster.bodyqueslot = 0;
     g.world.level.deathmatch_n = 0;
     P_LoadThings(g, lumpnum + ML_THINGS);
-    if g.g_game.deathmatch != 0 {
+    if g.rules.deathmatch != 0 {
         for i in 0..MAXPLAYERS {
             if g.world.roster.playeringame[i] {
                 g.world.roster.players[i].mo = MobjRef::NONE;

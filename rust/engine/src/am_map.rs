@@ -152,8 +152,8 @@ pub fn AM_initVariables(g: &mut GameState) {
     g.ui.automap.mtof_zoommul = FRACUNIT;
     g.ui.automap.m_w = (Fixed(g.ui.automap.f_w) << 16) * g.ui.automap.scale_ftom;
     g.ui.automap.m_h = (Fixed(g.ui.automap.f_h) << 16) * g.ui.automap.scale_ftom;
-    if g.world.roster.playeringame[g.g_game.consoleplayer] {
-        g.ui.automap.plr = g.g_game.consoleplayer;
+    if g.world.roster.playeringame[g.rules.consoleplayer] {
+        g.ui.automap.plr = g.rules.consoleplayer;
     } else {
         g.ui.automap.plr = 0_usize;
         for pnum in 0..MAXPLAYERS {
@@ -233,12 +233,11 @@ pub fn AM_Start(g: &mut GameState) {
         AM_Stop(g);
     }
     g.ui.automap.stopped = false;
-    if g.ui.automap.lastlevel != g.g_game.gamemap
-        || g.ui.automap.lastepisode != g.g_game.gameepisode
+    if g.ui.automap.lastlevel != g.rules.gamemap || g.ui.automap.lastepisode != g.rules.gameepisode
     {
         AM_LevelInit(g);
-        g.ui.automap.lastlevel = g.g_game.gamemap;
-        g.ui.automap.lastepisode = g.g_game.gameepisode;
+        g.ui.automap.lastlevel = g.rules.gamemap;
+        g.ui.automap.lastepisode = g.rules.gameepisode;
     }
     AM_initVariables(g);
     AM_loadPics(g);
@@ -334,8 +333,7 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
         } else {
             rc = false;
         }
-        if g.g_game.deathmatch == 0 && cht_CheckCheat(&mut g.ui.automap.cheat_amap, ev.data2 as i8)
-        {
+        if g.rules.deathmatch == 0 && cht_CheckCheat(&mut g.ui.automap.cheat_amap, ev.data2 as i8) {
             rc = false;
             g.ui.automap.cheating = (g.ui.automap.cheating + 1) % 3;
         }
@@ -845,7 +843,7 @@ pub fn AM_drawPlayers(g: &mut GameState) {
     let their_colors: [i32; 4] = [GREENS, GRAYS, BROWNS, REDS];
     let mut their_color: i32 = -1;
     let mut color: i32;
-    if !g.g_game.netgame {
+    if !g.rules.netgame {
         if g.ui.automap.cheating != 0 {
             {
                 let __a0 = CHEAT_PLAYER_ARROW;
@@ -892,7 +890,7 @@ pub fn AM_drawPlayers(g: &mut GameState) {
     for i in 0..MAXPLAYERS {
         their_color += 1;
         p = i;
-        if !(g.g_game.deathmatch != 0 && !g.demo.singledemo && p != g.ui.automap.plr)
+        if !(g.rules.deathmatch != 0 && !g.demo.singledemo && p != g.ui.automap.plr)
             && !(!g.world.roster.playeringame[i])
         {
             if g.world.roster.players[p].powers[pw_invisibility] != 0 {

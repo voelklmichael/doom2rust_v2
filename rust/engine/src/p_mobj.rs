@@ -352,7 +352,7 @@ pub fn P_MobjThinker(g: &mut Sim, mobj: MobjRef) {
         if g.world.thinkers.mobj(mobj).flags & MF_COUNTKILL == 0 {
             return;
         }
-        if !g.g_game.respawnmonsters {
+        if !g.rules.respawnmonsters {
             return;
         }
         g.world.thinkers.mobj_mut(mobj).movecount += 1;
@@ -379,7 +379,7 @@ pub fn P_SpawnMobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, type_0: mobjtype_t
     g.world.thinkers.mobj_mut(mobj).height = Fixed(info.height.0);
     g.world.thinkers.mobj_mut(mobj).flags = info.flags;
     g.world.thinkers.mobj_mut(mobj).health = info.spawnhealth;
-    if g.g_game.gameskill != sk_nightmare {
+    if g.rules.gameskill != sk_nightmare {
         g.world.thinkers.mobj_mut(mobj).reactiontime = info.reactiontime;
     }
     g.world.thinkers.mobj_mut(mobj).lastlook = P_Random(g) as usize % MAXPLAYERS;
@@ -433,7 +433,7 @@ pub fn P_RespawnSpecials(g: &mut Sim) {
     let mut mo: MobjRef;
 
     let mut i: i32;
-    if g.g_game.deathmatch != 2 {
+    if g.rules.deathmatch != 2 {
         return;
     }
     if g.world.respawn.iquehead == g.world.respawn.iquetail {
@@ -508,12 +508,12 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
     p.get_mut(&mut g.world.roster).fixedcolormap = 0;
     p.get_mut(&mut g.world.roster).viewheight = VIEWHEIGHT;
     P_SetupPsprites(&mut g.sim(), p);
-    if g.g_game.deathmatch != 0 {
+    if g.rules.deathmatch != 0 {
         for i in 0..CARD_COUNT {
             p.get_mut(&mut g.world.roster).cards[i] = true;
         }
     }
-    if mthing.type_0 as usize == g.g_game.consoleplayer + 1 {
+    if mthing.type_0 as usize == g.rules.consoleplayer + 1 {
         ST_Start(g);
         HU_Start(g);
     }
@@ -533,20 +533,20 @@ pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
     }
     if mthing.type_0 as i32 <= 4 {
         g.world.level.playerstarts[(mthing.type_0 as i32 - 1) as usize] = mthing;
-        if g.g_game.deathmatch == 0 {
+        if g.rules.deathmatch == 0 {
             P_SpawnPlayer(g, mthing);
         }
         return;
     }
-    if !g.g_game.netgame && mthing.options as i32 & 16 != 0 {
+    if !g.rules.netgame && mthing.options as i32 & 16 != 0 {
         return;
     }
-    let bit: i32 = if g.g_game.gameskill == sk_baby {
+    let bit: i32 = if g.rules.gameskill == sk_baby {
         1
-    } else if g.g_game.gameskill == sk_nightmare {
+    } else if g.rules.gameskill == sk_nightmare {
         4
     } else {
-        1 << (g.g_game.gameskill as i32 - 1)
+        1 << (g.rules.gameskill as i32 - 1)
     };
     if mthing.options as i32 & bit == 0 {
         return;
@@ -569,7 +569,7 @@ pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
             ),
         );
     }
-    if g.g_game.deathmatch != 0 && g.info.mobjinfo[i as usize].flags & MF_NOTDMATCH != 0 {
+    if g.rules.deathmatch != 0 && g.info.mobjinfo[i as usize].flags & MF_NOTDMATCH != 0 {
         return;
     }
     if g.d_main.nomonsters

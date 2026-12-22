@@ -27,7 +27,7 @@ pub fn ST_refreshBackground(g: &mut GameState) {
             let __a2 = g.ui.status_bar.sbar;
             V_DrawPatch(g, ST_X, 0, __a2);
         };
-        if g.g_game.netgame {
+        if g.rules.netgame {
             {
                 let __a2 = g.ui.status_bar.faceback;
                 V_DrawPatch(g, ST_FX, 0, __a2);
@@ -59,7 +59,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
             _ => {}
         }
     } else if ev.type_0 == ev_keydown {
-        if !g.g_game.netgame && g.g_game.gameskill != sk_nightmare {
+        if !g.rules.netgame && g.rules.gameskill != sk_nightmare {
             if cht_CheckCheat(&mut g.ui.status_bar.cheat_god, ev.data2 as i8) {
                 g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CF_GODMODE;
                 if g.world.roster.players[g.ui.status_bar.plyr].cheats & CF_GODMODE != 0 {
@@ -197,23 +197,23 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                     "ang=0x{:x};x,y=(0x{:x},0x{:x})",
                     g.world
                         .thinkers
-                        .mobj(g.world.roster.players[g.g_game.consoleplayer].mo)
+                        .mobj(g.world.roster.players[g.rules.consoleplayer].mo)
                         .angle
                         .0,
                     g.world
                         .thinkers
-                        .mobj(g.world.roster.players[g.g_game.consoleplayer].mo)
+                        .mobj(g.world.roster.players[g.rules.consoleplayer].mo)
                         .x,
                     g.world
                         .thinkers
-                        .mobj(g.world.roster.players[g.g_game.consoleplayer].mo)
+                        .mobj(g.world.roster.players[g.rules.consoleplayer].mo)
                         .y
                 );
                 g.world.roster.players[g.ui.status_bar.plyr].message =
                     Some(crate::cstr::intern(g, &buf_0));
             }
         }
-        if !g.g_game.netgame && cht_CheckCheat(&mut g.ui.status_bar.cheat_clev, ev.data2 as i8) {
+        if !g.rules.netgame && cht_CheckCheat(&mut g.ui.status_bar.cheat_clev, ev.data2 as i8) {
             let mut buf_1: [u8; 3] = [0; 3];
             let mut epsd: i32;
             let map: i32;
@@ -249,7 +249,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
             }
             g.world.roster.players[g.ui.status_bar.plyr].message = Some("Changing Level...");
             {
-                let __a0 = g.g_game.gameskill;
+                let __a0 = g.rules.gameskill;
                 G_DeferedInitNew(g, __a0, epsd, map);
             };
         }
@@ -437,12 +437,12 @@ pub fn ST_updateWidgets(g: &mut GameState) {
         }
     }
     ST_updateFaceWidget(g);
-    g.ui.status_bar.st_notdeathmatch = g.g_game.deathmatch == 0;
-    g.ui.status_bar.st_armson = g.ui.status_bar.st_statusbaron && g.g_game.deathmatch == 0;
-    g.ui.status_bar.st_fragson = g.g_game.deathmatch != 0 && g.ui.status_bar.st_statusbaron;
+    g.ui.status_bar.st_notdeathmatch = g.rules.deathmatch == 0;
+    g.ui.status_bar.st_armson = g.ui.status_bar.st_statusbaron && g.rules.deathmatch == 0;
+    g.ui.status_bar.st_fragson = g.rules.deathmatch != 0 && g.ui.status_bar.st_statusbaron;
     g.ui.status_bar.st_fragscount = 0;
     for i in 0..MAXPLAYERS {
-        if i != g.g_game.consoleplayer {
+        if i != g.rules.consoleplayer {
             g.ui.status_bar.st_fragscount += g.world.roster.players[g.ui.status_bar.plyr].frags[i];
         } else {
             g.ui.status_bar.st_fragscount -= g.world.roster.players[g.ui.status_bar.plyr].frags[i];
@@ -504,8 +504,8 @@ pub fn ST_doPaletteStuff(g: &mut GameState) {
     }
 }
 pub fn ST_drawWidgets(g: &mut GameState, refresh: bool) {
-    g.ui.status_bar.st_armson = g.ui.status_bar.st_statusbaron && g.g_game.deathmatch == 0;
-    g.ui.status_bar.st_fragson = g.g_game.deathmatch != 0 && g.ui.status_bar.st_statusbaron;
+    g.ui.status_bar.st_armson = g.ui.status_bar.st_statusbaron && g.rules.deathmatch == 0;
+    g.ui.status_bar.st_fragson = g.rules.deathmatch != 0 && g.ui.status_bar.st_statusbaron;
     macro_rules! upd {
         ($f:ident, $($place:tt)+) => {{
             let w = g.ui.status_bar.$($place)+;
@@ -575,7 +575,7 @@ fn ST_loadUnloadGraphics(g: &mut GameState) {
         g.ui.status_bar.arms[i as usize][0] = W_Patch(g, &namebuf_s);
         g.ui.status_bar.arms[i as usize][1_usize] = g.ui.status_bar.shortnum[(i + 2) as usize];
     }
-    let namebuf_s: String = ::alloc::format!("STFB{}", g.g_game.consoleplayer);
+    let namebuf_s: String = ::alloc::format!("STFB{}", g.rules.consoleplayer);
     g.ui.status_bar.faceback = W_Patch(g, &namebuf_s);
     g.ui.status_bar.sbar = W_Patch(g, "STBAR");
     facenum = 0;
@@ -614,7 +614,7 @@ pub fn ST_loadData(g: &mut GameState) {
 }
 pub fn ST_initData(g: &mut GameState) {
     g.ui.status_bar.st_firsttime = true;
-    g.ui.status_bar.plyr = g.g_game.consoleplayer;
+    g.ui.status_bar.plyr = g.rules.consoleplayer;
     g.ui.status_bar.st_clock = 0_u32;
     g.ui.status_bar.st_chatstate = StartChatState;
     g.ui.status_bar.st_gamestate = FirstPersonState;

@@ -53,16 +53,16 @@ pub fn S_Start(g: &mut GameState) {
     }
     g.s_sound.mus_paused = false;
     if g.doomstat.gamemode == commercial {
-        mnum = mus_runnin + g.g_game.gamemap - 1;
+        mnum = mus_runnin + g.rules.gamemap - 1;
     } else {
         let spmus: [i32; 9] = [
             mus_e3m4, mus_e3m2, mus_e3m3, mus_e1m5, mus_e2m7, mus_e2m4, mus_e2m6, mus_e2m5,
             mus_e1m9,
         ];
-        if g.g_game.gameepisode < 4 {
-            mnum = mus_e1m1 + (g.g_game.gameepisode - 1) * 9 + g.g_game.gamemap - 1;
+        if g.rules.gameepisode < 4 {
+            mnum = mus_e1m1 + (g.rules.gameepisode - 1) * 9 + g.rules.gamemap - 1;
         } else {
-            mnum = spmus[(g.g_game.gamemap - 1) as usize];
+            mnum = spmus[(g.rules.gamemap - 1) as usize];
         }
     }
     S_ChangeMusic(g, mnum, true);
@@ -128,7 +128,7 @@ fn S_AdjustSoundParams(
     let adx: Fixed = (listener.x - sx).wrapping_abs();
     let ady: Fixed = (listener.y - sy).wrapping_abs();
     approx_dist = adx + ady - Fixed((if adx < ady { adx } else { ady }) >> 1);
-    if g.g_game.gamemap != 8 && approx_dist > S_CLIPPING_DIST {
+    if g.rules.gamemap != 8 && approx_dist > S_CLIPPING_DIST {
         return 0;
     }
     angle = R_PointToAngle2(listener.x, listener.y, sx, sy);
@@ -140,7 +140,7 @@ fn S_AdjustSoundParams(
     *sep = (Fixed(128) - Fixed((S_STEREO_SWING * angle.sin()) >> FRACBITS)).0;
     if approx_dist < S_CLOSE_DIST {
         *vol = g.s_sound.snd_SfxVolume;
-    } else if g.g_game.gamemap == 8 {
+    } else if g.rules.gamemap == 8 {
         if approx_dist > S_CLIPPING_DIST {
             approx_dist = S_CLIPPING_DIST;
         }
@@ -209,7 +209,7 @@ pub fn S_StartSound(g: &mut Sim, origin: SoundOrigin, sfx_id: sfxenum_t) {
             volume = g.s_sound.snd_SfxVolume;
         }
     }
-    let console_mo = g.world.roster.players[g.g_game.consoleplayer].mo;
+    let console_mo = g.world.roster.players[g.rules.consoleplayer].mo;
     if origin != SoundOrigin::None && origin != SoundOrigin::mobj(console_mo) {
         let rc = S_AdjustSoundParams(g, console_mo, origin, &mut volume, &mut sep);
         let (ox, oy) = origin_xy(g, origin);
