@@ -277,7 +277,6 @@ pub fn P_RunThinkers(g: &mut GameState) {
         .retain(|t| !matches!(t.kind, Thinker::None));
 }
 pub fn P_Ticker(g: &mut GameState) {
-    let mut i: i32;
     if g.g_game.paused {
         return;
     }
@@ -288,12 +287,10 @@ pub fn P_Ticker(g: &mut GameState) {
     {
         return;
     }
-    i = 0;
-    while i < MAXPLAYERS {
+    for i in 0..MAXPLAYERS {
         if g.g_game.playeringame[i as usize] {
             P_PlayerThink(g, PlayerRef::from_index(i as i64));
         }
-        i += 1;
     }
     P_RunThinkers(g);
     P_UpdateSpecials(g);

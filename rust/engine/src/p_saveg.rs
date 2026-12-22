@@ -74,23 +74,17 @@ fn saveg_write32(g: &mut GameState, value: i32) {
     saveg_write8(g, (value >> 24 & 0xff_i32) as byte);
 }
 fn saveg_read_pad(g: &mut GameState) {
-    let mut i: i32;
     let pos: u64 = g.p_saveg.save_stream.as_ref().map_or(0, |s| s.tell()) as u64;
     let padding: i32 = (4_u64.wrapping_sub(pos & 3_u64) & 3_u64) as i32;
-    i = 0;
-    while i < padding {
+    for _ in 0..padding {
         saveg_read8(g);
-        i += 1;
     }
 }
 fn saveg_write_pad(g: &mut GameState) {
-    let mut i: i32;
     let pos: u64 = g.p_saveg.save_stream.as_ref().map_or(0, |s| s.tell()) as u64;
     let padding: i32 = (4_u64.wrapping_sub(pos & 3_u64) & 3_u64) as i32;
-    i = 0;
-    while i < padding {
+    for _ in 0..padding {
         saveg_write8(g, 0 as byte);
-        i += 1;
     }
 }
 /// Pointer-sized fields of the vanilla savegame format. They are ignored on load; on save they hold
@@ -257,7 +251,6 @@ fn saveg_write_pspdef_t(g: &mut GameState, str: &pspdef_t) {
     saveg_write32(g, str.sy.0);
 }
 fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
-    let mut i: i32;
     saveg_readp(g);
     str.mo = MobjRef::NONE;
     str.playerstate = playerstate_t::from_i32(saveg_read32(g));
@@ -269,38 +262,26 @@ fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
     str.health = saveg_read32(g);
     str.armorpoints = saveg_read32(g);
     str.armortype = saveg_read32(g);
-    i = 0;
-    while i < NUMPOWERS as i32 {
+    for i in 0..NUMPOWERS as i32 {
         str.powers[i as usize] = saveg_read32(g);
-        i += 1;
     }
-    i = 0;
-    while i < NUMCARDS as i32 {
+    for i in 0..NUMCARDS as i32 {
         str.cards[i as usize] = (saveg_read32(g)) != 0;
-        i += 1;
     }
     str.backpack = (saveg_read32(g)) != 0;
-    i = 0;
-    while i < MAXPLAYERS {
+    for i in 0..MAXPLAYERS {
         str.frags[i as usize] = saveg_read32(g);
-        i += 1;
     }
     str.readyweapon = weapontype_t::from_i32(saveg_read32(g));
     str.pendingweapon = weapontype_t::from_i32(saveg_read32(g));
-    i = 0;
-    while i < NUMWEAPONS as i32 {
+    for i in 0..NUMWEAPONS as i32 {
         str.weaponowned[i as usize] = (saveg_read32(g)) != 0;
-        i += 1;
     }
-    i = 0;
-    while i < NUMAMMO as i32 {
+    for i in 0..NUMAMMO as i32 {
         str.ammo[i as usize] = saveg_read32(g);
-        i += 1;
     }
-    i = 0;
-    while i < NUMAMMO as i32 {
+    for i in 0..NUMAMMO as i32 {
         str.maxammo[i as usize] = saveg_read32(g);
-        i += 1;
     }
     str.attackdown = saveg_read32(g) != 0;
     str.usedown = saveg_read32(g) != 0;
@@ -318,15 +299,12 @@ fn saveg_read_player_t(g: &mut GameState, str: &mut player_t) {
     str.extralight = saveg_read32(g);
     str.fixedcolormap = saveg_read32(g);
     str.colormap = saveg_read32(g);
-    i = 0;
-    while i < NUMPSPRITES {
+    for i in 0..NUMPSPRITES {
         saveg_read_pspdef_t(g, &mut str.psprites[i as usize]);
-        i += 1;
     }
     str.didsecret = (saveg_read32(g)) != 0;
 }
 fn saveg_write_player_t(g: &mut GameState, str: &player_t) {
-    let mut i: i32;
     saveg_writep(g, str.mo.0 as i32);
     saveg_write32(g, str.playerstate as i32);
     saveg_write_ticcmd_t(g, &str.cmd);
@@ -337,38 +315,26 @@ fn saveg_write_player_t(g: &mut GameState, str: &player_t) {
     saveg_write32(g, str.health);
     saveg_write32(g, str.armorpoints);
     saveg_write32(g, str.armortype);
-    i = 0;
-    while i < NUMPOWERS as i32 {
+    for i in 0..NUMPOWERS as i32 {
         saveg_write32(g, str.powers[i as usize]);
-        i += 1;
     }
-    i = 0;
-    while i < NUMCARDS as i32 {
+    for i in 0..NUMCARDS as i32 {
         saveg_write32(g, str.cards[i as usize] as i32);
-        i += 1;
     }
     saveg_write32(g, str.backpack as i32);
-    i = 0;
-    while i < MAXPLAYERS {
+    for i in 0..MAXPLAYERS {
         saveg_write32(g, str.frags[i as usize]);
-        i += 1;
     }
     saveg_write32(g, str.readyweapon as i32);
     saveg_write32(g, str.pendingweapon as i32);
-    i = 0;
-    while i < NUMWEAPONS as i32 {
+    for i in 0..NUMWEAPONS as i32 {
         saveg_write32(g, str.weaponowned[i as usize] as i32);
-        i += 1;
     }
-    i = 0;
-    while i < NUMAMMO as i32 {
+    for i in 0..NUMAMMO as i32 {
         saveg_write32(g, str.ammo[i as usize]);
-        i += 1;
     }
-    i = 0;
-    while i < NUMAMMO as i32 {
+    for i in 0..NUMAMMO as i32 {
         saveg_write32(g, str.maxammo[i as usize]);
-        i += 1;
     }
     saveg_write32(g, str.attackdown as i32);
     saveg_write32(g, str.usedown as i32);
@@ -384,10 +350,8 @@ fn saveg_write_player_t(g: &mut GameState, str: &player_t) {
     saveg_write32(g, str.extralight);
     saveg_write32(g, str.fixedcolormap);
     saveg_write32(g, str.colormap);
-    i = 0;
-    while i < NUMPSPRITES {
+    for i in 0..NUMPSPRITES {
         saveg_write_pspdef_t(g, &str.psprites[i as usize]);
-        i += 1;
     }
     saveg_write32(g, str.didsecret as i32);
 }
@@ -569,10 +533,8 @@ pub fn P_WriteSaveGameHeader(g: &mut GameState, description: &str) {
         i += 1;
     }
     let name = version_check_bytes(G_VanillaVersionCode(g));
-    i = 0;
-    while i < VERSIONSIZE {
+    for i in 0..VERSIONSIZE {
         saveg_write8(g, name[i as usize]);
-        i += 1;
     }
     {
         let __a0 = g.g_game.gameskill as byte;
@@ -586,13 +548,11 @@ pub fn P_WriteSaveGameHeader(g: &mut GameState, description: &str) {
         let __a0 = g.g_game.gamemap as byte;
         saveg_write8(g, __a0);
     };
-    i = 0;
-    while i < MAXPLAYERS {
+    for i in 0..MAXPLAYERS {
         {
             let __a0 = g.g_game.playeringame[i as usize] as byte;
             saveg_write8(g, __a0);
         };
-        i += 1;
     }
     {
         let __a0 = (g.p_tick.leveltime >> 16 & 0xff_i32) as byte;
@@ -608,18 +568,12 @@ pub fn P_WriteSaveGameHeader(g: &mut GameState, description: &str) {
     };
 }
 pub fn P_ReadSaveGameHeader(g: &mut GameState) -> bool {
-    let mut i: i32;
-
     let mut read_vcheck: [u8; 16] = [0; 16];
-    i = 0;
-    while i < SAVESTRINGSIZE {
+    for _ in 0..SAVESTRINGSIZE {
         saveg_read8(g);
-        i += 1;
     }
-    i = 0;
-    while i < VERSIONSIZE {
+    for i in 0..VERSIONSIZE {
         read_vcheck[i as usize] = saveg_read8(g);
-        i += 1;
     }
     let vcheck = version_check_bytes(G_VanillaVersionCode(g));
     if read_vcheck != vcheck {
@@ -628,10 +582,8 @@ pub fn P_ReadSaveGameHeader(g: &mut GameState) -> bool {
     g.g_game.gameskill = skill_t::from_i32(saveg_read8(g) as i32);
     g.g_game.gameepisode = saveg_read8(g) as i32;
     g.g_game.gamemap = saveg_read8(g) as i32;
-    i = 0;
-    while i < MAXPLAYERS {
+    for i in 0..MAXPLAYERS {
         g.g_game.playeringame[i as usize] = (saveg_read8(g)) != 0;
-        i += 1;
     }
     let a: byte = saveg_read8(g);
     let b: byte = saveg_read8(g);
@@ -647,9 +599,7 @@ pub fn P_WriteSaveGameEOF(g: &mut GameState) {
     saveg_write8(g, SAVEGAME_EOF as byte);
 }
 pub fn P_ArchivePlayers(g: &mut GameState) {
-    let mut i: i32;
-    i = 0;
-    while i < MAXPLAYERS {
+    for i in 0..MAXPLAYERS {
         if !(!g.g_game.playeringame[i as usize]) {
             saveg_write_pad(g);
             {
@@ -657,13 +607,10 @@ pub fn P_ArchivePlayers(g: &mut GameState) {
                 saveg_write_player_t(g, &__t);
             }
         }
-        i += 1;
     }
 }
 pub fn P_UnArchivePlayers(g: &mut GameState) {
-    let mut i: i32;
-    i = 0;
-    while i < MAXPLAYERS {
+    for i in 0..MAXPLAYERS {
         if !(!g.g_game.playeringame[i as usize]) {
             saveg_read_pad(g);
             {
@@ -675,7 +622,6 @@ pub fn P_UnArchivePlayers(g: &mut GameState) {
             g.g_game.players[i as usize].message = None;
             g.g_game.players[i as usize].attacker = MobjRef::NONE;
         }
-        i += 1;
     }
 }
 pub fn P_ArchiveWorld(g: &mut GameState) {

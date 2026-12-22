@@ -186,8 +186,6 @@ pub fn P_GivePower(g: &mut GameState, player: PlayerRef, power: powertype_t) -> 
     true
 }
 pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef) {
-    let mut i: i32;
-
     let mut sound: sfxenum_t;
     let delta: Fixed = g.p_tick.mobj(special).z - g.p_tick.mobj(toucher).z;
     if delta > g.p_tick.mobj(toucher).height || delta < -8 * FRACUNIT {
@@ -418,17 +416,13 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
         }
         86 => {
             if !player.get(&g.g_game).backpack {
-                i = 0;
-                while i < NUMAMMO as i32 {
+                for i in 0..NUMAMMO as i32 {
                     player.get_mut(&mut g.g_game).maxammo[i as usize] *= 2;
-                    i += 1;
                 }
                 player.get_mut(&mut g.g_game).backpack = true;
             }
-            i = 0;
-            while i < NUMAMMO as i32 {
+            for i in 0..NUMAMMO as i32 {
                 P_GiveAmmo(g, player, ammotype_t::from_i32(i), 1);
-                i += 1;
             }
             player.get_mut(&mut g.g_game).message = Some("Picked up a backpack full of ammo!");
         }

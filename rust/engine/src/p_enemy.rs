@@ -29,7 +29,6 @@ use crate::p_switch::P_UseSpecialLine;
 use crate::r_main::R_PointToAngle2;
 use crate::s_sound::{S_StartSound, SoundOrigin};
 pub fn P_RecursiveSound(g: &mut GameState, sec: SectorRef, soundblocks: i32) {
-    let mut i: i32;
     let mut check: LineRef;
     let mut other: SectorRef;
     if sec.get(&g.p_setup).validcount == g.r_main.validcount
@@ -40,8 +39,7 @@ pub fn P_RecursiveSound(g: &mut GameState, sec: SectorRef, soundblocks: i32) {
     sec.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
     sec.get_mut(&mut g.p_setup).soundtraversed = soundblocks + 1;
     sec.get_mut(&mut g.p_setup).soundtarget = g.p_enemy.soundtarget;
-    i = 0;
-    while i < sec.get(&g.p_setup).linecount {
+    for i in 0..sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         if check.get(&g.p_setup).flags as i32 & ML_TWOSIDED != 0 {
             P_LineOpening(g, check);
@@ -61,7 +59,6 @@ pub fn P_RecursiveSound(g: &mut GameState, sec: SectorRef, soundblocks: i32) {
                 }
             }
         }
-        i += 1;
     }
 }
 pub fn P_NoiseAlert(g: &mut GameState, target: MobjRef, emmiter: MobjRef) {
@@ -550,7 +547,6 @@ pub fn A_PosAttack(g: &mut GameState, actor: MobjRef) {
     );
 }
 pub fn A_SPosAttack(g: &mut GameState, actor: MobjRef) {
-    let mut i: i32;
     let mut angle: i32;
 
     let mut damage: i32;
@@ -562,8 +558,7 @@ pub fn A_SPosAttack(g: &mut GameState, actor: MobjRef) {
     A_FaceTarget(g, actor);
     let bangle: i32 = g.p_tick.mobj(actor).angle.signed();
     let slope: i32 = (P_AimLineAttack(g, actor, Angle(bangle as u32), MISSILERANGE)).0;
-    i = 0;
-    while i < 3 {
+    for _ in 0..3 {
         angle = bangle + ((P_Random(g) - P_Random(g)) << 20);
         damage = (P_Random(g) % 5 + 1) * 3;
         P_LineAttack(
@@ -574,7 +569,6 @@ pub fn A_SPosAttack(g: &mut GameState, actor: MobjRef) {
             Fixed(slope),
             damage,
         );
-        i += 1;
     }
 }
 pub fn A_CPosAttack(g: &mut GameState, actor: MobjRef) {

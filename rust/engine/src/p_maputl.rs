@@ -509,7 +509,6 @@ pub fn P_PathTraverse(
     let mut mapy: i32;
     let mapxstep: i32;
     let mapystep: i32;
-    let mut count: i32;
     g.p_maputl.earlyout = (flags & PT_EARLYOUT) != 0;
     g.r_main.validcount += 1;
     g.p_maputl.intercepts.clear();
@@ -561,8 +560,7 @@ pub fn P_PathTraverse(
     xintercept = x1.sar(MAPBTOFRAC) + (partial * xstep);
     mapx = xt1.0;
     mapy = yt1.0;
-    count = 0;
-    while count < 64 {
+    for _ in 0..64 {
         if flags & PT_ADDLINES != 0
             && !P_BlockLinesIterator(g, mapx, mapy, Some(PIT_AddLineIntercepts))
         {
@@ -583,7 +581,6 @@ pub fn P_PathTraverse(
             xintercept += xstep;
             mapy += mapystep;
         }
-        count += 1;
     }
     P_TraverseIntercepts(g, trav, FRACUNIT)
 }

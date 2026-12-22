@@ -427,13 +427,11 @@ pub fn M_ReadSaveStrings(g: &mut GameState) {
     }
 }
 pub fn M_DrawLoad(g: &mut GameState) {
-    let mut i: i32;
     {
         let __a2 = W_Patch(g, "M_LOADG");
         V_DrawPatchDirect(g, 72, 28, __a2);
     };
-    i = 0;
-    while i < load_end {
+    for i in 0..load_end {
         M_DrawSaveLoadBorder(
             g,
             g.m_menu.menus[MENU_LOAD].x as i32,
@@ -445,23 +443,19 @@ pub fn M_DrawLoad(g: &mut GameState) {
             let __a2 = &g.m_menu.savegamestrings[i as usize].clone();
             M_WriteText(g, __a0, __a1, __a2);
         };
-        i += 1;
     }
 }
 pub fn M_DrawSaveLoadBorder(g: &mut GameState, mut x: i32, y: i32) {
-    let mut i: i32;
     {
         let __a2 = W_Patch(g, "M_LSLEFT");
         V_DrawPatchDirect(g, x - 8, y + 7, __a2);
     };
-    i = 0;
-    while i < 24 {
+    for _ in 0..24 {
         {
             let __a2 = W_Patch(g, "M_LSCNTR");
             V_DrawPatchDirect(g, x, y + 7, __a2);
         };
         x += 8;
-        i += 1;
     }
     {
         let __a2 = W_Patch(g, "M_LSRGHT");
@@ -487,13 +481,12 @@ pub fn M_LoadGame(g: &mut GameState, _choice: i32) {
     M_ReadSaveStrings(g);
 }
 pub fn M_DrawSave(g: &mut GameState) {
-    let mut i: i32;
+    let i: i32;
     {
         let __a2 = W_Patch(g, "M_SAVEG");
         V_DrawPatchDirect(g, 72, 28, __a2);
     };
-    i = 0;
-    while i < load_end {
+    for i in 0..load_end {
         M_DrawSaveLoadBorder(
             g,
             g.m_menu.menus[MENU_LOAD].x as i32,
@@ -505,7 +498,6 @@ pub fn M_DrawSave(g: &mut GameState) {
             let __a2 = &g.m_menu.savegamestrings[i as usize].clone();
             M_WriteText(g, __a0, __a1, __a2);
         };
-        i += 1;
     }
     if g.m_menu.saveStringEnter != 0 {
         i = {
@@ -970,21 +962,18 @@ pub fn M_SizeDisplay(g: &mut GameState, choice: i32) {
 }
 pub fn M_DrawThermo(g: &mut GameState, x: i32, y: i32, thermWidth: i32, thermDot: i32) {
     let mut xx: i32;
-    let mut i: i32;
     xx = x;
     {
         let __a2 = W_Patch(g, "M_THERML");
         V_DrawPatchDirect(g, xx, y, __a2);
     };
     xx += 8;
-    i = 0;
-    while i < thermWidth {
+    for _ in 0..thermWidth {
         {
             let __a2 = W_Patch(g, "M_THERMM");
             V_DrawPatchDirect(g, xx, y, __a2);
         };
         xx += 8;
-        i += 1;
     }
     {
         let __a2 = W_Patch(g, "M_THERMR");

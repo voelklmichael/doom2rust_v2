@@ -412,7 +412,6 @@ pub fn F_DrawPatchCol(g: &mut GameState, x: i32, patch: PatchH, col: i32) {
 }
 pub fn F_BunnyScroll(g: &mut GameState) {
     let mut scrolled: i32;
-    let mut x: i32;
 
     let mut stage: i32;
     let p1: PatchH = W_Patch(g, "PFUB2");
@@ -420,14 +419,12 @@ pub fn F_BunnyScroll(g: &mut GameState) {
     V_MarkRect(g, 0, 0, SCREENWIDTH, SCREENHEIGHT);
     scrolled = 320 - (g.f_finale.finalecount as i32 - 230) / 2;
     scrolled = scrolled.clamp(0, 320);
-    x = 0;
-    while x < SCREENWIDTH {
+    for x in 0..SCREENWIDTH {
         if x + scrolled < 320 {
             F_DrawPatchCol(g, x, p1, x + scrolled);
         } else {
             F_DrawPatchCol(g, x, p2, x + scrolled - 320);
         }
-        x += 1;
     }
     if g.f_finale.finalecount < 1130_u32 {
         return;

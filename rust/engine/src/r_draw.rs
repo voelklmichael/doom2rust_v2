@@ -359,7 +359,6 @@ pub fn R_VideoErase(g: &mut GameState, ofs: u32, count: i32) {
 pub fn R_DrawViewBorder(g: &mut GameState) {
     let mut side: i32;
     let mut ofs: i32;
-    let mut i: i32;
     if g.r_draw.scaledviewwidth == SCREENWIDTH {
         return;
     }
@@ -370,11 +369,9 @@ pub fn R_DrawViewBorder(g: &mut GameState) {
     R_VideoErase(g, ofs as u32, top * SCREENWIDTH + side);
     ofs = top * SCREENWIDTH + SCREENWIDTH - side;
     side <<= 1;
-    i = 1;
-    while i < g.r_draw.viewheight {
+    for _ in 1..g.r_draw.viewheight {
         R_VideoErase(g, ofs as u32, side);
         ofs += SCREENWIDTH;
-        i += 1;
     }
     V_MarkRect(g, 0, 0, SCREENWIDTH, SCREENHEIGHT - SBARHEIGHT);
 }

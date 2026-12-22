@@ -13,15 +13,12 @@ use crate::game::GameState;
 use crate::s_sound::S_StartSoundNoOrigin;
 pub const KEY_ENTER: i32 = 13;
 pub fn HU_Init(g: &mut GameState) {
-    let mut i: i32;
     let mut j: i32;
     j = HU_FONTSTART;
-    i = 0;
-    while i < HU_FONTSIZE {
+    for i in 0..HU_FONTSIZE {
         let buffer_s: String = ::alloc::format!("STCFN{:03}", j);
         j += 1;
         g.hu_stuff.hu_font[i as usize] = W_Patch(g, &buffer_s);
-        i += 1;
     }
 }
 pub fn HU_Stop(g: &mut GameState) {
@@ -128,7 +125,6 @@ pub fn HU_Erase(g: &mut GameState) {
     g.hu_stuff.w_title = w;
 }
 pub fn HU_Ticker(g: &mut GameState) {
-    let mut i: i32;
     let mut rc: i32;
     let mut c: i8;
     if g.hu_stuff.message_counter != 0 && {
@@ -156,8 +152,7 @@ pub fn HU_Ticker(g: &mut GameState) {
         g.hu_stuff.message_dontfuckwithme = false;
     }
     if g.g_game.netgame {
-        i = 0;
-        while i < MAXPLAYERS {
+        for i in 0..MAXPLAYERS {
             if !(!g.g_game.playeringame[i as usize]) && i != g.g_game.consoleplayer && {
                 c = g.g_game.players[i as usize].cmd.chatchar as i8;
                 c as i32 != 0
@@ -192,7 +187,6 @@ pub fn HU_Ticker(g: &mut GameState) {
                 }
                 g.g_game.players[i as usize].cmd.chatchar = 0 as byte;
             }
-            i += 1;
         }
     }
 }
@@ -217,13 +211,10 @@ pub fn HU_dequeueChatChar(g: &mut GameState) -> i8 {
 pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
     let mut eatkey: bool = false;
     let c: u8;
-    let mut i: i32;
     let mut numplayers: i32;
     numplayers = 0;
-    i = 0;
-    while i < MAXPLAYERS {
+    for i in 0..MAXPLAYERS {
         numplayers = numplayers.wrapping_add(g.g_game.playeringame[i as usize] as i32);
-        i += 1;
     }
     if ev.data1 == KEY_RSHIFT {
         return false;
@@ -245,8 +236,7 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
             HUlib_resetIText(&mut g.hu_stuff.w_chat);
             HU_queueChatChar(g, HU_BROADCAST as i8);
         } else if g.g_game.netgame && numplayers > 2 {
-            i = 0;
-            while i < MAXPLAYERS {
+            for i in 0..MAXPLAYERS {
                 if ev.data2 == g.m_controls.key_multi_msgplayer[i as usize] {
                     if g.g_game.playeringame[i as usize] && i != g.g_game.consoleplayer {
                         g.hu_stuff.chat_on = true;
@@ -270,7 +260,6 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
                         }
                     }
                 }
-                i += 1;
             }
         }
     } else if g.hu_stuff.altdown {

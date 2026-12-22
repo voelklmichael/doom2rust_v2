@@ -79,14 +79,11 @@ pub fn AM_addMark(g: &mut GameState) {
     g.am_map.markpointnum = (g.am_map.markpointnum + 1) % AM_NUMMARKPOINTS;
 }
 pub fn AM_findMinMaxBoundaries(g: &mut GameState) {
-    let mut i: i32;
-
     g.am_map.min_y = Fixed(INT_MAX);
     g.am_map.min_x = g.am_map.min_y;
     g.am_map.max_y = Fixed(-INT_MAX);
     g.am_map.max_x = g.am_map.max_y;
-    i = 0;
-    while i < g.p_setup.numvertexes {
+    for i in 0..g.p_setup.numvertexes {
         if g.p_setup.vertexes[(i) as usize].x < g.am_map.min_x {
             g.am_map.min_x = g.p_setup.vertexes[(i) as usize].x;
         } else if g.p_setup.vertexes[(i) as usize].x > g.am_map.max_x {
@@ -97,7 +94,6 @@ pub fn AM_findMinMaxBoundaries(g: &mut GameState) {
         } else if g.p_setup.vertexes[(i) as usize].y > g.am_map.max_y {
             g.am_map.max_y = g.p_setup.vertexes[(i) as usize].y;
         }
-        i += 1;
     }
     g.am_map.max_w = g.am_map.max_x - g.am_map.min_x;
     g.am_map.max_h = g.am_map.max_y - g.am_map.min_y;
@@ -171,29 +167,20 @@ pub fn AM_initVariables(g: &mut GameState) {
     ST_Responder(g, &st_notify);
 }
 pub fn AM_loadPics(g: &mut GameState) {
-    let mut i: i32;
-    i = 0;
-    while i < 10 {
+    for i in 0..10 {
         let namebuf_s: String = ::alloc::format!("AMMNUM{}", i);
         g.am_map.marknums[i as usize] = W_Patch(g, &namebuf_s);
-        i += 1;
     }
 }
 pub fn AM_unloadPics(g: &mut GameState) {
-    let mut i: i32;
-    i = 0;
-    while i < 10 {
+    for i in 0..10 {
         let namebuf_s: String = ::alloc::format!("AMMNUM{}", i);
         W_ReleaseLumpName(g, &namebuf_s);
-        i += 1;
     }
 }
 pub fn AM_clearMarks(g: &mut GameState) {
-    let mut i: i32;
-    i = 0;
-    while i < AM_NUMMARKPOINTS {
+    for i in 0..AM_NUMMARKPOINTS {
         g.am_map.markpoints[i as usize].x = Fixed(-1);
-        i += 1;
     }
     g.am_map.markpointnum = 0;
 }
@@ -673,7 +660,6 @@ pub fn AM_drawGrid(g: &mut GameState, color: i32) {
     }
 }
 pub fn AM_drawWalls(g: &mut GameState) {
-    let mut i: i32;
     let mut l: mline_t = mline_t {
         a: mpoint_t {
             x: Fixed(0),
@@ -684,8 +670,7 @@ pub fn AM_drawWalls(g: &mut GameState) {
             y: Fixed(0),
         },
     };
-    i = 0;
-    while i < g.p_setup.numlines {
+    for i in 0..g.p_setup.numlines {
         l.a.x = (g.p_setup.lines[(i) as usize].v1).get(&g.p_setup).x;
         l.a.y = (g.p_setup.lines[(i) as usize].v1).get(&g.p_setup).y;
         l.b.x = (g.p_setup.lines[(i) as usize].v2).get(&g.p_setup).x;
@@ -747,7 +732,6 @@ pub fn AM_drawWalls(g: &mut GameState) {
         {
             AM_drawMline(g, &l, GRAYS + 3);
         }
-        i += 1;
     }
 }
 pub fn AM_rotate(g: &mut GameState, x: &mut Fixed, y: &mut Fixed, a: Angle) {
@@ -804,7 +788,6 @@ pub fn AM_drawLineCharacter(
     }
 }
 pub fn AM_drawPlayers(g: &mut GameState) {
-    let mut i: i32;
     let mut p: usize;
     let their_colors: [i32; 4] = [GREENS, GRAYS, BROWNS, REDS];
     let mut their_color: i32 = -1;
@@ -829,8 +812,7 @@ pub fn AM_drawPlayers(g: &mut GameState) {
         }
         return;
     }
-    i = 0;
-    while i < MAXPLAYERS {
+    for i in 0..MAXPLAYERS {
         their_color += 1;
         p = (i) as usize;
         if !(g.g_game.deathmatch != 0 && !g.g_game.singledemo && p != g.am_map.plr)
@@ -849,14 +831,11 @@ pub fn AM_drawPlayers(g: &mut GameState) {
                 AM_drawLineCharacter(g, &__a0, Fixed(0), __a3, color, __a5, __a6);
             };
         }
-        i += 1;
     }
 }
 pub fn AM_drawThings(g: &mut GameState, colors: i32, _colorrange: i32) {
-    let mut i: i32;
     let mut t: MobjRef;
-    i = 0;
-    while i < g.p_setup.numsectors {
+    for i in 0..g.p_setup.numsectors {
         t = g.p_setup.sectors[(i) as usize].thinglist;
         while !t.is_none() {
             let thintriangle_guy = THINTRIANGLE_GUY;
@@ -877,17 +856,14 @@ pub fn AM_drawThings(g: &mut GameState, colors: i32, _colorrange: i32) {
             };
             t = g.p_tick.mobj(t).snext;
         }
-        i += 1;
     }
 }
 pub fn AM_drawMarks(g: &mut GameState) {
-    let mut i: i32;
     let mut fx: i32;
     let mut fy: i32;
     let mut w: i32;
     let mut h: i32;
-    i = 0;
-    while i < AM_NUMMARKPOINTS {
+    for i in 0..AM_NUMMARKPOINTS {
         if g.am_map.markpoints[i as usize].x != Fixed(-1) {
             w = 5;
             h = 6;
@@ -909,7 +885,6 @@ pub fn AM_drawMarks(g: &mut GameState) {
                 };
             }
         }
-        i += 1;
     }
 }
 pub fn AM_drawCrosshair(g: &mut GameState, color: i32) {

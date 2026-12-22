@@ -46,14 +46,11 @@ fn S_StopChannel(g: &mut GameState, cnum: i32) {
     }
 }
 pub fn S_Start(g: &mut GameState) {
-    let mut cnum: i32;
     let mnum: i32;
-    cnum = 0;
-    while cnum < g.s_sound.snd_channels {
+    for cnum in 0..g.s_sound.snd_channels {
         if g.s_sound.channels[cnum as usize].sfxinfo.is_some() {
             S_StopChannel(g, cnum);
         }
-        cnum += 1;
     }
     g.s_sound.mus_paused = false;
     if g.doomstat.gamemode == commercial {

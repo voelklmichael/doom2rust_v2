@@ -48,13 +48,9 @@ pub fn R_MapPlane(g: &mut GameState, y: i32, x1: i32, x2: i32) {
     g.r_main.spanfunc.expect("non-null function pointer")(g);
 }
 pub fn R_ClearPlanes(g: &mut GameState) {
-    let mut i: i32;
-
-    i = 0;
-    while i < g.r_draw.viewwidth {
+    for i in 0..g.r_draw.viewwidth {
         g.r_plane.floorclip[i as usize] = g.r_draw.viewheight as i16;
         g.r_plane.ceilingclip[i as usize] = -1_i16;
-        i += 1;
     }
     g.r_plane.lastvisplane = 0;
     g.r_plane.lastopening = CLIP_OPENINGS;
