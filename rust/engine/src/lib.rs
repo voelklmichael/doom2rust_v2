@@ -87,6 +87,7 @@ mod st_lib;
 mod st_stuff;
 mod tables;
 mod types;
+mod ui;
 mod v_video;
 mod w_checksum;
 mod w_wad;

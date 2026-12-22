@@ -449,8 +449,8 @@ pub fn G_Responder(g: &mut GameState, ev: &event_t) -> bool {
         }
         ev_mouse => {
             SetMouseButtons(g, ev.data1 as u32);
-            g.g_game.mousex = ev.data2 * (g.m_menu.mouseSensitivity + 5) / 10;
-            g.g_game.mousey = ev.data3 * (g.m_menu.mouseSensitivity + 5) / 10;
+            g.g_game.mousex = ev.data2 * (g.ui.menu.mouseSensitivity + 5) / 10;
+            g.g_game.mousey = ev.data3 * (g.ui.menu.mouseSensitivity + 5) / 10;
             return true;
         }
         ev_joystick => {
@@ -764,7 +764,7 @@ pub fn G_DoCompleted(g: &mut GameState) {
             G_PlayerFinishLevel(g, i);
         }
     }
-    if g.am_map.automapactive {
+    if g.ui.automap.automapactive {
         AM_Stop(g);
     }
     if g.doomstat.gamemode != commercial {
@@ -865,7 +865,7 @@ pub fn G_DoCompleted(g: &mut GameState) {
     }
     g.g_game.gamestate = GS_INTERMISSION;
     g.g_game.viewactive = false;
-    g.am_map.automapactive = false;
+    g.ui.automap.automapactive = false;
     WI_Start(g);
 }
 pub fn G_WorldDone(g: &mut GameState) {
@@ -1072,7 +1072,7 @@ pub fn G_InitNew(g: &mut GameState, mut skill: skill_t, mut episode: i32, mut ma
     g.g_game.usergame = true;
     g.g_game.paused = false;
     g.g_game.demoplayback = false;
-    g.am_map.automapactive = false;
+    g.ui.automap.automapactive = false;
     g.g_game.viewactive = true;
     g.g_game.gameepisode = episode;
     g.g_game.gamemap = map;

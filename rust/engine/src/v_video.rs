@@ -58,7 +58,7 @@ pub fn V_CopyRect(
         let src = dest_at(
             &mut g.i_video.video,
             &mut g.renderer.draw.background_buffer,
-            &mut g.st_stuff.st_backing_screen,
+            &mut g.ui.status_bar.st_backing_screen,
             source,
         );
         for r in 0..height {
@@ -74,7 +74,7 @@ pub fn V_CopyRect(
     if let Some(dest) = dest_at(
         &mut g.i_video.video,
         &mut g.renderer.draw.background_buffer,
-        &mut g.st_stuff.st_backing_screen,
+        &mut g.ui.status_bar.st_backing_screen,
         dp,
     ) {
         for (r, row) in rows.iter().enumerate() {
@@ -135,7 +135,7 @@ fn draw_patch<P: PatchArg>(g: &mut GameState, mut x: i32, mut y: i32, patch: P, 
     let dest = match dest_at(
         &mut g.i_video.video,
         &mut g.renderer.draw.background_buffer,
-        &mut g.st_stuff.st_backing_screen,
+        &mut g.ui.status_bar.st_backing_screen,
         dp,
     ) {
         Some(d) => d,
@@ -180,7 +180,7 @@ pub fn V_DrawBlock(g: &mut GameState, x: i32, y: i32, width: i32, height: i32, s
     if let Some(dest) = dest_at(
         &mut g.i_video.video,
         &mut g.renderer.draw.background_buffer,
-        &mut g.st_stuff.st_backing_screen,
+        &mut g.ui.status_bar.st_backing_screen,
         dp,
     ) {
         for r in 0..height {

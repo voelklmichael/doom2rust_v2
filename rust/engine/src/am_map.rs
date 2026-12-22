@@ -43,86 +43,88 @@ pub const THINTRIANGLE_GUY: [mline_t; 3] = [
     },
 ];
 pub fn AM_activateNewScale(g: &mut GameState) {
-    g.am_map.m_x += g.am_map.m_w / 2;
-    g.am_map.m_y += g.am_map.m_h / 2;
-    g.am_map.m_w = (Fixed(g.am_map.f_w) << 16) * g.am_map.scale_ftom;
-    g.am_map.m_h = (Fixed(g.am_map.f_h) << 16) * g.am_map.scale_ftom;
-    g.am_map.m_x -= g.am_map.m_w / 2;
-    g.am_map.m_y -= g.am_map.m_h / 2;
-    g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
-    g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
+    g.ui.automap.m_x += g.ui.automap.m_w / 2;
+    g.ui.automap.m_y += g.ui.automap.m_h / 2;
+    g.ui.automap.m_w = (Fixed(g.ui.automap.f_w) << 16) * g.ui.automap.scale_ftom;
+    g.ui.automap.m_h = (Fixed(g.ui.automap.f_h) << 16) * g.ui.automap.scale_ftom;
+    g.ui.automap.m_x -= g.ui.automap.m_w / 2;
+    g.ui.automap.m_y -= g.ui.automap.m_h / 2;
+    g.ui.automap.m_x2 = g.ui.automap.m_x + g.ui.automap.m_w;
+    g.ui.automap.m_y2 = g.ui.automap.m_y + g.ui.automap.m_h;
 }
 pub fn AM_saveScaleAndLoc(g: &mut GameState) {
-    g.am_map.old_m_x = g.am_map.m_x;
-    g.am_map.old_m_y = g.am_map.m_y;
-    g.am_map.old_m_w = g.am_map.m_w;
-    g.am_map.old_m_h = g.am_map.m_h;
+    g.ui.automap.old_m_x = g.ui.automap.m_x;
+    g.ui.automap.old_m_y = g.ui.automap.m_y;
+    g.ui.automap.old_m_w = g.ui.automap.m_w;
+    g.ui.automap.old_m_h = g.ui.automap.m_h;
 }
 pub fn AM_restoreScaleAndLoc(g: &mut GameState) {
-    g.am_map.m_w = g.am_map.old_m_w;
-    g.am_map.m_h = g.am_map.old_m_h;
-    if g.am_map.followplayer == 0 {
-        g.am_map.m_x = g.am_map.old_m_x;
-        g.am_map.m_y = g.am_map.old_m_y;
+    g.ui.automap.m_w = g.ui.automap.old_m_w;
+    g.ui.automap.m_h = g.ui.automap.old_m_h;
+    if g.ui.automap.followplayer == 0 {
+        g.ui.automap.m_x = g.ui.automap.old_m_x;
+        g.ui.automap.m_y = g.ui.automap.old_m_y;
     } else {
-        g.am_map.m_x = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x - g.am_map.m_w / 2;
-        g.am_map.m_y = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y - g.am_map.m_h / 2;
+        g.ui.automap.m_x =
+            g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).x - g.ui.automap.m_w / 2;
+        g.ui.automap.m_y =
+            g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).y - g.ui.automap.m_h / 2;
     }
-    g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
-    g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
-    g.am_map.scale_mtof = (Fixed(g.am_map.f_w) << FRACBITS) / g.am_map.m_w;
-    g.am_map.scale_ftom = FRACUNIT / g.am_map.scale_mtof;
+    g.ui.automap.m_x2 = g.ui.automap.m_x + g.ui.automap.m_w;
+    g.ui.automap.m_y2 = g.ui.automap.m_y + g.ui.automap.m_h;
+    g.ui.automap.scale_mtof = (Fixed(g.ui.automap.f_w) << FRACBITS) / g.ui.automap.m_w;
+    g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
 }
 pub fn AM_addMark(g: &mut GameState) {
-    g.am_map.markpoints[g.am_map.markpointnum].x = g.am_map.m_x + g.am_map.m_w / 2;
-    g.am_map.markpoints[g.am_map.markpointnum].y = g.am_map.m_y + g.am_map.m_h / 2;
-    g.am_map.markpointnum = (g.am_map.markpointnum + 1) % AM_NUMMARKPOINTS;
+    g.ui.automap.markpoints[g.ui.automap.markpointnum].x = g.ui.automap.m_x + g.ui.automap.m_w / 2;
+    g.ui.automap.markpoints[g.ui.automap.markpointnum].y = g.ui.automap.m_y + g.ui.automap.m_h / 2;
+    g.ui.automap.markpointnum = (g.ui.automap.markpointnum + 1) % AM_NUMMARKPOINTS;
 }
 pub fn AM_findMinMaxBoundaries(g: &mut GameState) {
-    g.am_map.min_y = Fixed(INT_MAX);
-    g.am_map.min_x = g.am_map.min_y;
-    g.am_map.max_y = Fixed(-INT_MAX);
-    g.am_map.max_x = g.am_map.max_y;
+    g.ui.automap.min_y = Fixed(INT_MAX);
+    g.ui.automap.min_x = g.ui.automap.min_y;
+    g.ui.automap.max_y = Fixed(-INT_MAX);
+    g.ui.automap.max_x = g.ui.automap.max_y;
     for i in 0..g.p_setup.numvertexes {
-        if g.p_setup.vertexes[(i) as usize].x < g.am_map.min_x {
-            g.am_map.min_x = g.p_setup.vertexes[(i) as usize].x;
-        } else if g.p_setup.vertexes[(i) as usize].x > g.am_map.max_x {
-            g.am_map.max_x = g.p_setup.vertexes[(i) as usize].x;
+        if g.p_setup.vertexes[(i) as usize].x < g.ui.automap.min_x {
+            g.ui.automap.min_x = g.p_setup.vertexes[(i) as usize].x;
+        } else if g.p_setup.vertexes[(i) as usize].x > g.ui.automap.max_x {
+            g.ui.automap.max_x = g.p_setup.vertexes[(i) as usize].x;
         }
-        if g.p_setup.vertexes[(i) as usize].y < g.am_map.min_y {
-            g.am_map.min_y = g.p_setup.vertexes[(i) as usize].y;
-        } else if g.p_setup.vertexes[(i) as usize].y > g.am_map.max_y {
-            g.am_map.max_y = g.p_setup.vertexes[(i) as usize].y;
+        if g.p_setup.vertexes[(i) as usize].y < g.ui.automap.min_y {
+            g.ui.automap.min_y = g.p_setup.vertexes[(i) as usize].y;
+        } else if g.p_setup.vertexes[(i) as usize].y > g.ui.automap.max_y {
+            g.ui.automap.max_y = g.p_setup.vertexes[(i) as usize].y;
         }
     }
-    g.am_map.max_w = g.am_map.max_x - g.am_map.min_x;
-    g.am_map.max_h = g.am_map.max_y - g.am_map.min_y;
-    g.am_map.min_w = 2 * 16 * FRACUNIT;
-    g.am_map.min_h = 2 * 16 * FRACUNIT;
-    let a: Fixed = (Fixed(g.am_map.f_w) << FRACBITS) / g.am_map.max_w;
-    let b: Fixed = (Fixed(g.am_map.f_h) << FRACBITS) / g.am_map.max_h;
-    g.am_map.min_scale_mtof = if a < b { a } else { b };
-    g.am_map.max_scale_mtof = (Fixed(g.am_map.f_h) << FRACBITS) / (2 * 16 * FRACUNIT);
+    g.ui.automap.max_w = g.ui.automap.max_x - g.ui.automap.min_x;
+    g.ui.automap.max_h = g.ui.automap.max_y - g.ui.automap.min_y;
+    g.ui.automap.min_w = 2 * 16 * FRACUNIT;
+    g.ui.automap.min_h = 2 * 16 * FRACUNIT;
+    let a: Fixed = (Fixed(g.ui.automap.f_w) << FRACBITS) / g.ui.automap.max_w;
+    let b: Fixed = (Fixed(g.ui.automap.f_h) << FRACBITS) / g.ui.automap.max_h;
+    g.ui.automap.min_scale_mtof = if a < b { a } else { b };
+    g.ui.automap.max_scale_mtof = (Fixed(g.ui.automap.f_h) << FRACBITS) / (2 * 16 * FRACUNIT);
 }
 pub fn AM_changeWindowLoc(g: &mut GameState) {
-    if g.am_map.m_paninc.x != Fixed(0) || g.am_map.m_paninc.y != Fixed(0) {
-        g.am_map.followplayer = 0;
-        g.am_map.f_oldloc.x = Fixed(INT_MAX);
+    if g.ui.automap.m_paninc.x != Fixed(0) || g.ui.automap.m_paninc.y != Fixed(0) {
+        g.ui.automap.followplayer = 0;
+        g.ui.automap.f_oldloc.x = Fixed(INT_MAX);
     }
-    g.am_map.m_x += g.am_map.m_paninc.x;
-    g.am_map.m_y += g.am_map.m_paninc.y;
-    if g.am_map.m_x + g.am_map.m_w / 2 > g.am_map.max_x {
-        g.am_map.m_x = g.am_map.max_x - g.am_map.m_w / 2;
-    } else if (g.am_map.m_x + g.am_map.m_w / 2) < g.am_map.min_x {
-        g.am_map.m_x = g.am_map.min_x - g.am_map.m_w / 2;
+    g.ui.automap.m_x += g.ui.automap.m_paninc.x;
+    g.ui.automap.m_y += g.ui.automap.m_paninc.y;
+    if g.ui.automap.m_x + g.ui.automap.m_w / 2 > g.ui.automap.max_x {
+        g.ui.automap.m_x = g.ui.automap.max_x - g.ui.automap.m_w / 2;
+    } else if (g.ui.automap.m_x + g.ui.automap.m_w / 2) < g.ui.automap.min_x {
+        g.ui.automap.m_x = g.ui.automap.min_x - g.ui.automap.m_w / 2;
     }
-    if g.am_map.m_y + g.am_map.m_h / 2 > g.am_map.max_y {
-        g.am_map.m_y = g.am_map.max_y - g.am_map.m_h / 2;
-    } else if (g.am_map.m_y + g.am_map.m_h / 2) < g.am_map.min_y {
-        g.am_map.m_y = g.am_map.min_y - g.am_map.m_h / 2;
+    if g.ui.automap.m_y + g.ui.automap.m_h / 2 > g.ui.automap.max_y {
+        g.ui.automap.m_y = g.ui.automap.max_y - g.ui.automap.m_h / 2;
+    } else if (g.ui.automap.m_y + g.ui.automap.m_h / 2) < g.ui.automap.min_y {
+        g.ui.automap.m_y = g.ui.automap.min_y - g.ui.automap.m_h / 2;
     }
-    g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
-    g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
+    g.ui.automap.m_x2 = g.ui.automap.m_x + g.ui.automap.m_w;
+    g.ui.automap.m_y2 = g.ui.automap.m_y + g.ui.automap.m_h;
 }
 pub fn AM_initVariables(g: &mut GameState) {
     let st_notify: event_t = event_t {
@@ -132,40 +134,42 @@ pub fn AM_initVariables(g: &mut GameState) {
         data3: 0,
         data4: 0,
     };
-    g.am_map.automapactive = true;
-    g.am_map.f_oldloc.x = Fixed(INT_MAX);
-    g.am_map.amclock = 0;
-    g.am_map.lightlev = 0;
-    g.am_map.m_paninc.y = Fixed(0);
-    g.am_map.m_paninc.x = g.am_map.m_paninc.y;
-    g.am_map.ftom_zoommul = FRACUNIT;
-    g.am_map.mtof_zoommul = FRACUNIT;
-    g.am_map.m_w = (Fixed(g.am_map.f_w) << 16) * g.am_map.scale_ftom;
-    g.am_map.m_h = (Fixed(g.am_map.f_h) << 16) * g.am_map.scale_ftom;
+    g.ui.automap.automapactive = true;
+    g.ui.automap.f_oldloc.x = Fixed(INT_MAX);
+    g.ui.automap.amclock = 0;
+    g.ui.automap.lightlev = 0;
+    g.ui.automap.m_paninc.y = Fixed(0);
+    g.ui.automap.m_paninc.x = g.ui.automap.m_paninc.y;
+    g.ui.automap.ftom_zoommul = FRACUNIT;
+    g.ui.automap.mtof_zoommul = FRACUNIT;
+    g.ui.automap.m_w = (Fixed(g.ui.automap.f_w) << 16) * g.ui.automap.scale_ftom;
+    g.ui.automap.m_h = (Fixed(g.ui.automap.f_h) << 16) * g.ui.automap.scale_ftom;
     if g.g_game.playeringame[g.g_game.consoleplayer] {
-        g.am_map.plr = g.g_game.consoleplayer;
+        g.ui.automap.plr = g.g_game.consoleplayer;
     } else {
-        g.am_map.plr = 0_usize;
+        g.ui.automap.plr = 0_usize;
         for pnum in 0..MAXPLAYERS {
             if g.g_game.playeringame[pnum] {
-                g.am_map.plr = pnum;
+                g.ui.automap.plr = pnum;
                 break;
             }
         }
     }
-    g.am_map.m_x = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x - g.am_map.m_w / 2;
-    g.am_map.m_y = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y - g.am_map.m_h / 2;
+    g.ui.automap.m_x =
+        g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).x - g.ui.automap.m_w / 2;
+    g.ui.automap.m_y =
+        g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).y - g.ui.automap.m_h / 2;
     AM_changeWindowLoc(g);
-    g.am_map.old_m_x = g.am_map.m_x;
-    g.am_map.old_m_y = g.am_map.m_y;
-    g.am_map.old_m_w = g.am_map.m_w;
-    g.am_map.old_m_h = g.am_map.m_h;
+    g.ui.automap.old_m_x = g.ui.automap.m_x;
+    g.ui.automap.old_m_y = g.ui.automap.m_y;
+    g.ui.automap.old_m_w = g.ui.automap.m_w;
+    g.ui.automap.old_m_h = g.ui.automap.m_h;
     ST_Responder(g, &st_notify);
 }
 pub fn AM_loadPics(g: &mut GameState) {
     for i in 0..10 {
         let namebuf_s: String = ::alloc::format!("AMMNUM{}", i);
-        g.am_map.marknums[i as usize] = W_Patch(g, &namebuf_s);
+        g.ui.automap.marknums[i as usize] = W_Patch(g, &namebuf_s);
     }
 }
 pub fn AM_unloadPics(g: &mut GameState) {
@@ -176,23 +180,24 @@ pub fn AM_unloadPics(g: &mut GameState) {
 }
 pub fn AM_clearMarks(g: &mut GameState) {
     for i in 0..AM_NUMMARKPOINTS {
-        g.am_map.markpoints[i].x = Fixed(-1);
+        g.ui.automap.markpoints[i].x = Fixed(-1);
     }
-    g.am_map.markpointnum = 0;
+    g.ui.automap.markpointnum = 0;
 }
 pub fn AM_LevelInit(g: &mut GameState) {
-    g.am_map.leveljuststarted = 0;
-    g.am_map.f_y = 0;
-    g.am_map.f_x = g.am_map.f_y;
-    g.am_map.f_w = FINIT_WIDTH;
-    g.am_map.f_h = FINIT_HEIGHT;
+    g.ui.automap.leveljuststarted = 0;
+    g.ui.automap.f_y = 0;
+    g.ui.automap.f_x = g.ui.automap.f_y;
+    g.ui.automap.f_w = FINIT_WIDTH;
+    g.ui.automap.f_h = FINIT_HEIGHT;
     AM_clearMarks(g);
     AM_findMinMaxBoundaries(g);
-    g.am_map.scale_mtof = g.am_map.min_scale_mtof / (Fixed((0.7f64 * FRACUNIT.0 as f64) as i32));
-    if g.am_map.scale_mtof > g.am_map.max_scale_mtof {
-        g.am_map.scale_mtof = g.am_map.min_scale_mtof;
+    g.ui.automap.scale_mtof =
+        g.ui.automap.min_scale_mtof / (Fixed((0.7f64 * FRACUNIT.0 as f64) as i32));
+    if g.ui.automap.scale_mtof > g.ui.automap.max_scale_mtof {
+        g.ui.automap.scale_mtof = g.ui.automap.min_scale_mtof;
     }
-    g.am_map.scale_ftom = FRACUNIT / g.am_map.scale_mtof;
+    g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
 }
 pub fn AM_Stop(g: &mut GameState) {
     let st_notify: event_t = event_t {
@@ -203,38 +208,40 @@ pub fn AM_Stop(g: &mut GameState) {
         data4: 0,
     };
     AM_unloadPics(g);
-    g.am_map.automapactive = false;
+    g.ui.automap.automapactive = false;
     ST_Responder(g, &st_notify);
-    g.am_map.stopped = true;
+    g.ui.automap.stopped = true;
 }
 pub fn AM_Start(g: &mut GameState) {
-    if !g.am_map.stopped {
+    if !g.ui.automap.stopped {
         AM_Stop(g);
     }
-    g.am_map.stopped = false;
-    if g.am_map.lastlevel != g.g_game.gamemap || g.am_map.lastepisode != g.g_game.gameepisode {
+    g.ui.automap.stopped = false;
+    if g.ui.automap.lastlevel != g.g_game.gamemap
+        || g.ui.automap.lastepisode != g.g_game.gameepisode
+    {
         AM_LevelInit(g);
-        g.am_map.lastlevel = g.g_game.gamemap;
-        g.am_map.lastepisode = g.g_game.gameepisode;
+        g.ui.automap.lastlevel = g.g_game.gamemap;
+        g.ui.automap.lastepisode = g.g_game.gameepisode;
     }
     AM_initVariables(g);
     AM_loadPics(g);
 }
 pub fn AM_minOutWindowScale(g: &mut GameState) {
-    g.am_map.scale_mtof = g.am_map.min_scale_mtof;
-    g.am_map.scale_ftom = FRACUNIT / g.am_map.scale_mtof;
+    g.ui.automap.scale_mtof = g.ui.automap.min_scale_mtof;
+    g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
     AM_activateNewScale(g);
 }
 pub fn AM_maxOutWindowScale(g: &mut GameState) {
-    g.am_map.scale_mtof = g.am_map.max_scale_mtof;
-    g.am_map.scale_ftom = FRACUNIT / g.am_map.scale_mtof;
+    g.ui.automap.scale_mtof = g.ui.automap.max_scale_mtof;
+    g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
     AM_activateNewScale(g);
 }
 pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
     let mut rc: bool;
     let key: i32;
     rc = false;
-    if !g.am_map.automapactive {
+    if !g.ui.automap.automapactive {
         if ev.type_0 == ev_keydown && ev.data1 == crate::m_controls::KEY_MAP_TOGGLE {
             AM_Start(g);
             g.g_game.viewactive = false;
@@ -244,145 +251,148 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
         rc = true;
         key = ev.data1;
         if key == crate::m_controls::KEY_MAP_EAST {
-            if g.am_map.followplayer == 0 {
-                g.am_map.m_paninc.x = (Fixed(4) << 16) * g.am_map.scale_ftom;
+            if g.ui.automap.followplayer == 0 {
+                g.ui.automap.m_paninc.x = (Fixed(4) << 16) * g.ui.automap.scale_ftom;
             } else {
                 rc = false;
             }
         } else if key == crate::m_controls::KEY_MAP_WEST {
-            if g.am_map.followplayer == 0 {
-                g.am_map.m_paninc.x = -((Fixed(4) << 16) * g.am_map.scale_ftom);
+            if g.ui.automap.followplayer == 0 {
+                g.ui.automap.m_paninc.x = -((Fixed(4) << 16) * g.ui.automap.scale_ftom);
             } else {
                 rc = false;
             }
         } else if key == crate::m_controls::KEY_MAP_NORTH {
-            if g.am_map.followplayer == 0 {
-                g.am_map.m_paninc.y = (Fixed(4) << 16) * g.am_map.scale_ftom;
+            if g.ui.automap.followplayer == 0 {
+                g.ui.automap.m_paninc.y = (Fixed(4) << 16) * g.ui.automap.scale_ftom;
             } else {
                 rc = false;
             }
         } else if key == crate::m_controls::KEY_MAP_SOUTH {
-            if g.am_map.followplayer == 0 {
-                g.am_map.m_paninc.y = -((Fixed(4) << 16) * g.am_map.scale_ftom);
+            if g.ui.automap.followplayer == 0 {
+                g.ui.automap.m_paninc.y = -((Fixed(4) << 16) * g.ui.automap.scale_ftom);
             } else {
                 rc = false;
             }
         } else if key == crate::m_controls::KEY_MAP_ZOOMOUT {
-            g.am_map.mtof_zoommul = Fixed(M_ZOOMOUT);
-            g.am_map.ftom_zoommul = Fixed(M_ZOOMIN);
+            g.ui.automap.mtof_zoommul = Fixed(M_ZOOMOUT);
+            g.ui.automap.ftom_zoommul = Fixed(M_ZOOMIN);
         } else if key == crate::m_controls::KEY_MAP_ZOOMIN {
-            g.am_map.mtof_zoommul = Fixed(M_ZOOMIN);
-            g.am_map.ftom_zoommul = Fixed(M_ZOOMOUT);
+            g.ui.automap.mtof_zoommul = Fixed(M_ZOOMIN);
+            g.ui.automap.ftom_zoommul = Fixed(M_ZOOMOUT);
         } else if key == crate::m_controls::KEY_MAP_TOGGLE {
-            g.am_map.bigstate = 0;
+            g.ui.automap.bigstate = 0;
             g.g_game.viewactive = true;
             AM_Stop(g);
         } else if key == crate::m_controls::KEY_MAP_MAXZOOM {
-            g.am_map.bigstate = (g.am_map.bigstate == 0) as i32;
-            if g.am_map.bigstate != 0 {
+            g.ui.automap.bigstate = (g.ui.automap.bigstate == 0) as i32;
+            if g.ui.automap.bigstate != 0 {
                 AM_saveScaleAndLoc(g);
                 AM_minOutWindowScale(g);
             } else {
                 AM_restoreScaleAndLoc(g);
             }
         } else if key == crate::m_controls::KEY_MAP_FOLLOW {
-            g.am_map.followplayer = (g.am_map.followplayer == 0) as i32;
-            g.am_map.f_oldloc.x = Fixed(INT_MAX);
-            if g.am_map.followplayer != 0 {
-                g.g_game.players[g.am_map.plr].message = Some("Follow Mode ON");
+            g.ui.automap.followplayer = (g.ui.automap.followplayer == 0) as i32;
+            g.ui.automap.f_oldloc.x = Fixed(INT_MAX);
+            if g.ui.automap.followplayer != 0 {
+                g.g_game.players[g.ui.automap.plr].message = Some("Follow Mode ON");
             } else {
-                g.g_game.players[g.am_map.plr].message = Some("Follow Mode OFF");
+                g.g_game.players[g.ui.automap.plr].message = Some("Follow Mode OFF");
             }
         } else if key == crate::m_controls::KEY_MAP_GRID {
-            g.am_map.grid = (g.am_map.grid == 0) as i32;
-            if g.am_map.grid != 0 {
-                g.g_game.players[g.am_map.plr].message = Some("Grid ON");
+            g.ui.automap.grid = (g.ui.automap.grid == 0) as i32;
+            if g.ui.automap.grid != 0 {
+                g.g_game.players[g.ui.automap.plr].message = Some("Grid ON");
             } else {
-                g.g_game.players[g.am_map.plr].message = Some("Grid OFF");
+                g.g_game.players[g.ui.automap.plr].message = Some("Grid OFF");
             }
         } else if key == crate::m_controls::KEY_MAP_MARK {
-            let buffer = ::alloc::format!("{} {}", "Marked Spot", g.am_map.markpointnum);
-            g.g_game.players[g.am_map.plr].message = Some(crate::cstr::intern(g, &buffer));
+            let buffer = ::alloc::format!("{} {}", "Marked Spot", g.ui.automap.markpointnum);
+            g.g_game.players[g.ui.automap.plr].message = Some(crate::cstr::intern(g, &buffer));
             AM_addMark(g);
         } else if key == crate::m_controls::KEY_MAP_CLEARMARK {
             AM_clearMarks(g);
-            g.g_game.players[g.am_map.plr].message = Some("All Marks Cleared");
+            g.g_game.players[g.ui.automap.plr].message = Some("All Marks Cleared");
         } else {
             rc = false;
         }
-        if g.g_game.deathmatch == 0 && cht_CheckCheat(&mut g.am_map.cheat_amap, ev.data2 as i8) {
+        if g.g_game.deathmatch == 0 && cht_CheckCheat(&mut g.ui.automap.cheat_amap, ev.data2 as i8)
+        {
             rc = false;
-            g.am_map.cheating = (g.am_map.cheating + 1) % 3;
+            g.ui.automap.cheating = (g.ui.automap.cheating + 1) % 3;
         }
     } else if ev.type_0 == ev_keyup {
         rc = false;
         key = ev.data1;
         if key == crate::m_controls::KEY_MAP_EAST || key == crate::m_controls::KEY_MAP_WEST {
-            if g.am_map.followplayer == 0 {
-                g.am_map.m_paninc.x = Fixed(0);
+            if g.ui.automap.followplayer == 0 {
+                g.ui.automap.m_paninc.x = Fixed(0);
             }
         } else if key == crate::m_controls::KEY_MAP_NORTH || key == crate::m_controls::KEY_MAP_SOUTH
         {
-            if g.am_map.followplayer == 0 {
-                g.am_map.m_paninc.y = Fixed(0);
+            if g.ui.automap.followplayer == 0 {
+                g.ui.automap.m_paninc.y = Fixed(0);
             }
         } else if key == crate::m_controls::KEY_MAP_ZOOMOUT
             || key == crate::m_controls::KEY_MAP_ZOOMIN
         {
-            g.am_map.mtof_zoommul = FRACUNIT;
-            g.am_map.ftom_zoommul = FRACUNIT;
+            g.ui.automap.mtof_zoommul = FRACUNIT;
+            g.ui.automap.ftom_zoommul = FRACUNIT;
         }
     }
     rc
 }
 pub fn AM_changeWindowScale(g: &mut GameState) {
-    g.am_map.scale_mtof = g.am_map.scale_mtof * g.am_map.mtof_zoommul;
-    g.am_map.scale_ftom = FRACUNIT / g.am_map.scale_mtof;
-    if g.am_map.scale_mtof < g.am_map.min_scale_mtof {
+    g.ui.automap.scale_mtof = g.ui.automap.scale_mtof * g.ui.automap.mtof_zoommul;
+    g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
+    if g.ui.automap.scale_mtof < g.ui.automap.min_scale_mtof {
         AM_minOutWindowScale(g);
-    } else if g.am_map.scale_mtof > g.am_map.max_scale_mtof {
+    } else if g.ui.automap.scale_mtof > g.ui.automap.max_scale_mtof {
         AM_maxOutWindowScale(g);
     } else {
         AM_activateNewScale(g);
     };
 }
 pub fn AM_doFollowPlayer(g: &mut GameState) {
-    if g.am_map.f_oldloc.x != g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x
-        || g.am_map.f_oldloc.y != g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y
+    if g.ui.automap.f_oldloc.x != g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).x
+        || g.ui.automap.f_oldloc.y != g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).y
     {
-        g.am_map.m_x = ((Fixed(
-            ((g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x * g.am_map.scale_mtof) >> 16)
+        g.ui.automap.m_x = ((Fixed(
+            ((g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).x * g.ui.automap.scale_mtof)
+                >> 16)
                 << 16,
-        )) * g.am_map.scale_ftom)
-            - g.am_map.m_w / 2;
-        g.am_map.m_y = ((Fixed(
-            ((g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y * g.am_map.scale_mtof) >> 16)
+        )) * g.ui.automap.scale_ftom)
+            - g.ui.automap.m_w / 2;
+        g.ui.automap.m_y = ((Fixed(
+            ((g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).y * g.ui.automap.scale_mtof)
+                >> 16)
                 << 16,
-        )) * g.am_map.scale_ftom)
-            - g.am_map.m_h / 2;
-        g.am_map.m_x2 = g.am_map.m_x + g.am_map.m_w;
-        g.am_map.m_y2 = g.am_map.m_y + g.am_map.m_h;
-        g.am_map.f_oldloc.x = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x;
-        g.am_map.f_oldloc.y = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y;
+        )) * g.ui.automap.scale_ftom)
+            - g.ui.automap.m_h / 2;
+        g.ui.automap.m_x2 = g.ui.automap.m_x + g.ui.automap.m_w;
+        g.ui.automap.m_y2 = g.ui.automap.m_y + g.ui.automap.m_h;
+        g.ui.automap.f_oldloc.x = g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).x;
+        g.ui.automap.f_oldloc.y = g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).y;
     }
 }
 pub fn AM_Ticker(g: &mut GameState) {
-    if !g.am_map.automapactive {
+    if !g.ui.automap.automapactive {
         return;
     }
-    g.am_map.amclock += 1;
-    if g.am_map.followplayer != 0 {
+    g.ui.automap.amclock += 1;
+    if g.ui.automap.followplayer != 0 {
         AM_doFollowPlayer(g);
     }
-    if g.am_map.ftom_zoommul != FRACUNIT {
+    if g.ui.automap.ftom_zoommul != FRACUNIT {
         AM_changeWindowScale(g);
     }
-    if g.am_map.m_paninc.x != Fixed(0) || g.am_map.m_paninc.y != Fixed(0) {
+    if g.ui.automap.m_paninc.x != Fixed(0) || g.ui.automap.m_paninc.y != Fixed(0) {
         AM_changeWindowLoc(g);
     }
 }
 pub fn AM_clearFB(g: &mut GameState, color: i32) {
-    let n = (g.am_map.f_w * g.am_map.f_h) as usize;
+    let n = (g.ui.automap.f_w * g.ui.automap.f_h) as usize;
     g.i_video.video[..n].fill(color as u8);
 }
 /// One side of the clipping rectangle (C: `LEFT`/`RIGHT`/`BOTTOM`/`TOP` outcode bits).
@@ -447,16 +457,16 @@ impl Outcode {
     }
 }
 fn map_outcode(g: &GameState, p: mpoint_t) -> Outcode {
-    let v = if p.y > g.am_map.m_y2 {
+    let v = if p.y > g.ui.automap.m_y2 {
         Some(Edge::Top)
-    } else if p.y < g.am_map.m_y {
+    } else if p.y < g.ui.automap.m_y {
         Some(Edge::Bottom)
     } else {
         None
     };
-    let h = if p.x < g.am_map.m_x {
+    let h = if p.x < g.ui.automap.m_x {
         Some(Edge::Left)
-    } else if p.x > g.am_map.m_x2 {
+    } else if p.x > g.ui.automap.m_x2 {
         Some(Edge::Right)
     } else {
         None
@@ -466,14 +476,14 @@ fn map_outcode(g: &GameState, p: mpoint_t) -> Outcode {
 fn screen_outcode(g: &GameState, p: fpoint_t) -> Outcode {
     let v = if p.y < 0 {
         Some(Edge::Top)
-    } else if p.y >= g.am_map.f_h {
+    } else if p.y >= g.ui.automap.f_h {
         Some(Edge::Bottom)
     } else {
         None
     };
     let h = if p.x < 0 {
         Some(Edge::Left)
-    } else if p.x >= g.am_map.f_w {
+    } else if p.x >= g.ui.automap.f_w {
         Some(Edge::Right)
     } else {
         None
@@ -487,12 +497,12 @@ pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> bool {
     if map_outcode(g, ml.a).shares_edge(map_outcode(g, ml.b)) {
         return false;
     }
-    fl.a.x = g.am_map.f_x + (((ml.a.x - g.am_map.m_x) * g.am_map.scale_mtof) >> 16);
-    fl.a.y =
-        g.am_map.f_y + (g.am_map.f_h - (((ml.a.y - g.am_map.m_y) * g.am_map.scale_mtof) >> 16));
-    fl.b.x = g.am_map.f_x + (((ml.b.x - g.am_map.m_x) * g.am_map.scale_mtof) >> 16);
-    fl.b.y =
-        g.am_map.f_y + (g.am_map.f_h - (((ml.b.y - g.am_map.m_y) * g.am_map.scale_mtof) >> 16));
+    fl.a.x = g.ui.automap.f_x + (((ml.a.x - g.ui.automap.m_x) * g.ui.automap.scale_mtof) >> 16);
+    fl.a.y = g.ui.automap.f_y
+        + (g.ui.automap.f_h - (((ml.a.y - g.ui.automap.m_y) * g.ui.automap.scale_mtof) >> 16));
+    fl.b.x = g.ui.automap.f_x + (((ml.b.x - g.ui.automap.m_x) * g.ui.automap.scale_mtof) >> 16);
+    fl.b.y = g.ui.automap.f_y
+        + (g.ui.automap.f_h - (((ml.b.y - g.ui.automap.m_y) * g.ui.automap.scale_mtof) >> 16));
     let mut outcode1 = screen_outcode(g, fl.a);
     let mut outcode2 = screen_outcode(g, fl.b);
     if outcode1.shares_edge(outcode2) {
@@ -514,14 +524,14 @@ pub fn AM_clipMline(g: &mut GameState, ml: &mline_t, fl: &mut fline_t) -> bool {
             Some(Edge::Bottom) => {
                 dy = fl.a.y - fl.b.y;
                 dx = fl.b.x - fl.a.x;
-                tmp.x = fl.a.x + dx * (fl.a.y - g.am_map.f_h) / dy;
-                tmp.y = g.am_map.f_h - 1;
+                tmp.x = fl.a.x + dx * (fl.a.y - g.ui.automap.f_h) / dy;
+                tmp.y = g.ui.automap.f_h - 1;
             }
             Some(Edge::Right) => {
                 dy = fl.b.y - fl.a.y;
                 dx = fl.b.x - fl.a.x;
-                tmp.y = fl.a.y + dy * (g.am_map.f_w - 1 - fl.a.x) / dx;
-                tmp.x = g.am_map.f_w - 1;
+                tmp.y = fl.a.y + dy * (g.ui.automap.f_w - 1 - fl.a.x) / dx;
+                tmp.x = g.ui.automap.f_w - 1;
             }
             Some(Edge::Left) => {
                 dy = fl.b.y - fl.a.y;
@@ -554,16 +564,16 @@ pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: i32) {
 
     let mut d: i32;
     if fl.a.x < 0
-        || fl.a.x >= g.am_map.f_w
+        || fl.a.x >= g.ui.automap.f_w
         || fl.a.y < 0
-        || fl.a.y >= g.am_map.f_h
+        || fl.a.y >= g.ui.automap.f_h
         || fl.b.x < 0
-        || fl.b.x >= g.am_map.f_w
+        || fl.b.x >= g.ui.automap.f_w
         || fl.b.y < 0
-        || fl.b.y >= g.am_map.f_h
+        || fl.b.y >= g.ui.automap.f_h
     {
-        host_eprint!(g, "g.am_map.fuck {} \r", g.am_map.fuck);
-        g.am_map.fuck += 1;
+        host_eprint!(g, "g.ui.automap.fuck {} \r", g.ui.automap.fuck);
+        g.ui.automap.fuck += 1;
         return;
     }
     let dx: i32 = fl.b.x - fl.a.x;
@@ -577,7 +587,7 @@ pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: i32) {
     if ax > ay {
         d = ay - ax / 2;
         loop {
-            g.i_video.video[(y * g.am_map.f_w + x) as usize] = color as byte;
+            g.i_video.video[(y * g.ui.automap.f_w + x) as usize] = color as byte;
             if x == fl.b.x {
                 return;
             }
@@ -591,7 +601,7 @@ pub fn AM_drawFline(g: &mut GameState, fl: &fline_t, color: i32) {
     } else {
         d = ax - ay / 2;
         loop {
-            g.i_video.video[(y * g.am_map.f_w + x) as usize] = color as byte;
+            g.i_video.video[(y * g.ui.automap.f_w + x) as usize] = color as byte;
             if y == fl.b.y {
                 return;
             }
@@ -628,14 +638,14 @@ pub fn AM_drawGrid(g: &mut GameState, color: i32) {
             y: Fixed(0),
         },
     };
-    start = g.am_map.m_x;
+    start = g.ui.automap.m_x;
     if (start - g.p_setup.bmaporgx) % (MAPBLOCKUNITS << FRACBITS) != Fixed(0) {
         start += Fixed(MAPBLOCKUNITS << FRACBITS)
             - (start - g.p_setup.bmaporgx) % (MAPBLOCKUNITS << FRACBITS);
     }
-    end = g.am_map.m_x + g.am_map.m_w;
-    ml.a.y = g.am_map.m_y;
-    ml.b.y = g.am_map.m_y + g.am_map.m_h;
+    end = g.ui.automap.m_x + g.ui.automap.m_w;
+    ml.a.y = g.ui.automap.m_y;
+    ml.b.y = g.ui.automap.m_y + g.ui.automap.m_h;
     x = start;
     while x < end {
         ml.a.x = x;
@@ -643,14 +653,14 @@ pub fn AM_drawGrid(g: &mut GameState, color: i32) {
         AM_drawMline(g, &ml, color);
         x += Fixed(MAPBLOCKUNITS << FRACBITS);
     }
-    start = g.am_map.m_y;
+    start = g.ui.automap.m_y;
     if (start - g.p_setup.bmaporgy) % (MAPBLOCKUNITS << FRACBITS) != Fixed(0) {
         start += Fixed(MAPBLOCKUNITS << FRACBITS)
             - (start - g.p_setup.bmaporgy) % (MAPBLOCKUNITS << FRACBITS);
     }
-    end = g.am_map.m_y + g.am_map.m_h;
-    ml.a.x = g.am_map.m_x;
-    ml.b.x = g.am_map.m_x + g.am_map.m_w;
+    end = g.ui.automap.m_y + g.ui.automap.m_h;
+    ml.a.x = g.ui.automap.m_x;
+    ml.b.x = g.ui.automap.m_x + g.ui.automap.m_w;
     y = start;
     while y < end {
         ml.a.y = y;
@@ -675,26 +685,27 @@ pub fn AM_drawWalls(g: &mut GameState) {
         l.a.y = (g.p_setup.lines[(i) as usize].v1).get(&g.p_setup).y;
         l.b.x = (g.p_setup.lines[(i) as usize].v2).get(&g.p_setup).x;
         l.b.y = (g.p_setup.lines[(i) as usize].v2).get(&g.p_setup).y;
-        if g.am_map.cheating != 0 || g.p_setup.lines[(i) as usize].flags as i32 & ML_MAPPED != 0 {
+        if g.ui.automap.cheating != 0 || g.p_setup.lines[(i) as usize].flags as i32 & ML_MAPPED != 0
+        {
             if !(g.p_setup.lines[(i) as usize].flags as i32 & LINE_NEVERSEE != 0
-                && g.am_map.cheating == 0)
+                && g.ui.automap.cheating == 0)
             {
                 if g.p_setup.lines[(i) as usize].backsector.is_none() {
                     {
-                        let __a1 = WALLCOLORS + g.am_map.lightlev;
+                        let __a1 = WALLCOLORS + g.ui.automap.lightlev;
                         AM_drawMline(g, &l, __a1);
                     };
                 } else if g.p_setup.lines[(i) as usize].special as i32 == 39 {
                     AM_drawMline(g, &l, WALLCOLORS + WALLRANGE / 2);
                 } else if g.p_setup.lines[(i) as usize].flags as i32 & ML_SECRET != 0 {
-                    if g.am_map.cheating != 0 {
+                    if g.ui.automap.cheating != 0 {
                         {
-                            let __a1 = SECRETWALLCOLORS + g.am_map.lightlev;
+                            let __a1 = SECRETWALLCOLORS + g.ui.automap.lightlev;
                             AM_drawMline(g, &l, __a1);
                         };
                     } else {
                         {
-                            let __a1 = WALLCOLORS + g.am_map.lightlev;
+                            let __a1 = WALLCOLORS + g.ui.automap.lightlev;
                             AM_drawMline(g, &l, __a1);
                         };
                     }
@@ -706,7 +717,7 @@ pub fn AM_drawWalls(g: &mut GameState) {
                         .floorheight
                 {
                     {
-                        let __a1 = FDWALLCOLORS + g.am_map.lightlev;
+                        let __a1 = FDWALLCOLORS + g.ui.automap.lightlev;
                         AM_drawMline(g, &l, __a1);
                     };
                 } else if (g.p_setup.lines[(i) as usize].backsector)
@@ -717,17 +728,17 @@ pub fn AM_drawWalls(g: &mut GameState) {
                         .ceilingheight
                 {
                     {
-                        let __a1 = CDWALLCOLORS + g.am_map.lightlev;
+                        let __a1 = CDWALLCOLORS + g.ui.automap.lightlev;
                         AM_drawMline(g, &l, __a1);
                     };
-                } else if g.am_map.cheating != 0 {
+                } else if g.ui.automap.cheating != 0 {
                     {
-                        let __a1 = TSWALLCOLORS + g.am_map.lightlev;
+                        let __a1 = TSWALLCOLORS + g.ui.automap.lightlev;
                         AM_drawMline(g, &l, __a1);
                     };
                 }
             }
-        } else if g.g_game.players[g.am_map.plr].powers[pw_allmap] != 0
+        } else if g.g_game.players[g.ui.automap.plr].powers[pw_allmap] != 0
             && g.p_setup.lines[(i) as usize].flags as i32 & LINE_NEVERSEE == 0
         {
             AM_drawMline(g, &l, GRAYS + 3);
@@ -793,20 +804,20 @@ pub fn AM_drawPlayers(g: &mut GameState) {
     let mut their_color: i32 = -1;
     let mut color: i32;
     if !g.g_game.netgame {
-        if g.am_map.cheating != 0 {
+        if g.ui.automap.cheating != 0 {
             {
                 let __a0 = CHEAT_PLAYER_ARROW;
-                let __a3 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).angle;
-                let __a5 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x;
-                let __a6 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y;
+                let __a3 = g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).angle;
+                let __a5 = g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).x;
+                let __a6 = g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).y;
                 AM_drawLineCharacter(g, &__a0, Fixed(0), __a3, WHITE, __a5, __a6);
             };
         } else {
             {
                 let __a0 = PLAYER_ARROW;
-                let __a3 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).angle;
-                let __a5 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).x;
-                let __a6 = g.p_tick.mobj(g.g_game.players[g.am_map.plr].mo).y;
+                let __a3 = g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).angle;
+                let __a5 = g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).x;
+                let __a6 = g.p_tick.mobj(g.g_game.players[g.ui.automap.plr].mo).y;
                 AM_drawLineCharacter(g, &__a0, Fixed(0), __a3, WHITE, __a5, __a6);
             };
         }
@@ -815,7 +826,7 @@ pub fn AM_drawPlayers(g: &mut GameState) {
     for i in 0..MAXPLAYERS {
         their_color += 1;
         p = i;
-        if !(g.g_game.deathmatch != 0 && !g.g_game.singledemo && p != g.am_map.plr)
+        if !(g.g_game.deathmatch != 0 && !g.g_game.singledemo && p != g.ui.automap.plr)
             && !(!g.g_game.playeringame[i])
         {
             if g.g_game.players[p].powers[pw_invisibility] != 0 {
@@ -840,7 +851,7 @@ pub fn AM_drawThings(g: &mut GameState, colors: i32) {
         while !t.is_none() {
             let thintriangle_guy = THINTRIANGLE_GUY;
             {
-                let __a4 = colors + g.am_map.lightlev;
+                let __a4 = colors + g.ui.automap.lightlev;
                 AM_drawLineCharacter(
                     g,
                     &thintriangle_guy,
@@ -864,21 +875,24 @@ pub fn AM_drawMarks(g: &mut GameState) {
     let mut w: i32;
     let mut h: i32;
     for i in 0..AM_NUMMARKPOINTS {
-        if g.am_map.markpoints[i].x != Fixed(-1) {
+        if g.ui.automap.markpoints[i].x != Fixed(-1) {
             w = 5;
             h = 6;
-            fx = g.am_map.f_x
-                + (((g.am_map.markpoints[i].x - g.am_map.m_x) * g.am_map.scale_mtof) >> 16);
-            fy = g.am_map.f_y
-                + (g.am_map.f_h
-                    - (((g.am_map.markpoints[i].y - g.am_map.m_y) * g.am_map.scale_mtof) >> 16));
-            if fx >= g.am_map.f_x
-                && fx <= g.am_map.f_w - w
-                && fy >= g.am_map.f_y
-                && fy <= g.am_map.f_h - h
+            fx = g.ui.automap.f_x
+                + (((g.ui.automap.markpoints[i].x - g.ui.automap.m_x) * g.ui.automap.scale_mtof)
+                    >> 16);
+            fy = g.ui.automap.f_y
+                + (g.ui.automap.f_h
+                    - (((g.ui.automap.markpoints[i].y - g.ui.automap.m_y)
+                        * g.ui.automap.scale_mtof)
+                        >> 16));
+            if fx >= g.ui.automap.f_x
+                && fx <= g.ui.automap.f_w - w
+                && fy >= g.ui.automap.f_y
+                && fy <= g.ui.automap.f_h - h
             {
                 {
-                    let __a2 = g.am_map.marknums[i];
+                    let __a2 = g.ui.automap.marknums[i];
                     V_DrawPatch(g, fx, fy, __a2);
                 };
             }
@@ -886,27 +900,27 @@ pub fn AM_drawMarks(g: &mut GameState) {
     }
 }
 pub fn AM_drawCrosshair(g: &mut GameState, color: i32) {
-    let at = (g.am_map.f_w * (g.am_map.f_h + 1) / 2) as usize;
+    let at = (g.ui.automap.f_w * (g.ui.automap.f_h + 1) / 2) as usize;
     g.i_video.video[at] = color as byte;
 }
 pub fn AM_Drawer(g: &mut GameState) {
-    if !g.am_map.automapactive {
+    if !g.ui.automap.automapactive {
         return;
     }
     AM_clearFB(g, BACKGROUND);
-    if g.am_map.grid != 0 {
+    if g.ui.automap.grid != 0 {
         AM_drawGrid(g, GRIDCOLORS);
     }
     AM_drawWalls(g);
     AM_drawPlayers(g);
-    if g.am_map.cheating == 2 {
+    if g.ui.automap.cheating == 2 {
         AM_drawThings(g, THINGCOLORS);
     }
     AM_drawCrosshair(g, XHAIRCOLORS);
     AM_drawMarks(g);
 }
 pub fn am_map_static_init(g: &mut GameState) {
-    g.am_map.cheat_amap = cheatseq_t {
+    g.ui.automap.cheat_amap = cheatseq_t {
         sequence: *b"iddt\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 5]>().wrapping_sub(1_usize),
         parameter_chars: 0,
@@ -918,55 +932,55 @@ pub fn am_map_static_init(g: &mut GameState) {
 
 pub struct AmMapState {
     #[deprecated(note = "C compatibility: leftover debug counter of am_map.c")]
-    pub fuck: i32,
-    pub bigstate: i32,
-    pub lastepisode: i32,
-    pub lastlevel: i32,
+    fuck: i32,
+    bigstate: i32,
+    lastepisode: i32,
+    lastlevel: i32,
 
-    pub cheating: i32,
-    pub grid: i32,
-    pub leveljuststarted: i32,
+    cheating: i32,
+    grid: i32,
+    leveljuststarted: i32,
     pub automapactive: bool,
 
-    pub f_x: i32,
-    pub f_y: i32,
-    pub f_w: i32,
-    pub f_h: i32,
-    pub lightlev: i32,
-    pub amclock: i32,
-    pub m_paninc: mpoint_t,
-    pub mtof_zoommul: Fixed,
-    pub ftom_zoommul: Fixed,
-    pub m_y: Fixed,
-    pub m_x: Fixed,
-    pub m_y2: Fixed,
-    pub m_x2: Fixed,
-    pub m_w: Fixed,
-    pub m_h: Fixed,
-    pub min_x: Fixed,
-    pub min_y: Fixed,
-    pub max_x: Fixed,
-    pub max_y: Fixed,
-    pub max_w: Fixed,
-    pub max_h: Fixed,
-    pub min_w: Fixed,
-    pub min_h: Fixed,
-    pub min_scale_mtof: Fixed,
-    pub max_scale_mtof: Fixed,
-    pub old_m_h: Fixed,
-    pub old_m_w: Fixed,
-    pub old_m_y: Fixed,
-    pub old_m_x: Fixed,
-    pub f_oldloc: mpoint_t,
-    pub scale_mtof: Fixed,
-    pub scale_ftom: Fixed,
-    pub plr: usize,
-    pub marknums: [PatchH; 10],
-    pub markpoints: [mpoint_t; 10],
-    pub markpointnum: usize,
-    pub followplayer: i32,
-    pub cheat_amap: cheatseq_t,
-    pub stopped: bool,
+    f_x: i32,
+    f_y: i32,
+    f_w: i32,
+    f_h: i32,
+    lightlev: i32,
+    amclock: i32,
+    m_paninc: mpoint_t,
+    mtof_zoommul: Fixed,
+    ftom_zoommul: Fixed,
+    m_y: Fixed,
+    m_x: Fixed,
+    m_y2: Fixed,
+    m_x2: Fixed,
+    m_w: Fixed,
+    m_h: Fixed,
+    min_x: Fixed,
+    min_y: Fixed,
+    max_x: Fixed,
+    max_y: Fixed,
+    max_w: Fixed,
+    max_h: Fixed,
+    min_w: Fixed,
+    min_h: Fixed,
+    min_scale_mtof: Fixed,
+    max_scale_mtof: Fixed,
+    old_m_h: Fixed,
+    old_m_w: Fixed,
+    old_m_y: Fixed,
+    old_m_x: Fixed,
+    f_oldloc: mpoint_t,
+    scale_mtof: Fixed,
+    scale_ftom: Fixed,
+    plr: usize,
+    marknums: [PatchH; 10],
+    markpoints: [mpoint_t; 10],
+    markpointnum: usize,
+    followplayer: i32,
+    cheat_amap: cheatseq_t,
+    stopped: bool,
 }
 impl AmMapState {
     #[allow(deprecated)]

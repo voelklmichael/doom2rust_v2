@@ -322,8 +322,8 @@ pub fn R_Init(g: &mut GameState) {
     R_InitTables();
     host_print!(g, ".");
     {
-        let __a0 = g.m_menu.screenblocks;
-        let __a1 = g.m_menu.detailLevel;
+        let __a0 = g.ui.menu.screenblocks;
+        let __a1 = g.ui.menu.detailLevel;
         R_SetViewSize(g, __a0, __a1);
     };
     R_InitPlanes();

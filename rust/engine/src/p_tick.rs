@@ -263,7 +263,7 @@ pub fn P_Ticker(g: &mut GameState) {
         return;
     }
     if !g.g_game.netgame
-        && g.m_menu.menuactive
+        && g.ui.menu.menuactive
         && !g.g_game.demoplayback
         && g.g_game.players[g.g_game.consoleplayer].viewz != Fixed(1)
     {
