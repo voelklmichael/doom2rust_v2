@@ -1769,6 +1769,7 @@ pub enum skill_t {
     sk_baby = 0,
     sk_easy = 1,
     sk_medium = 2,
+    sk_hard = 3,
     sk_nightmare = 4,
 }
 impl skill_t {
@@ -1777,6 +1778,7 @@ impl skill_t {
             0 => sk_baby,
             1 => sk_easy,
             2 => sk_medium,
+            3 => sk_hard,
             4 => sk_nightmare,
             _ => panic!("invalid skill_t: {}", v),
         }
