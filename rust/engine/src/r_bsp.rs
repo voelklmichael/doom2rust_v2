@@ -114,12 +114,12 @@ pub fn R_AddLine(g: &mut GameState, line: SegRef) {
     let mut tspan: Angle;
     g.r_bsp.curline = line;
     angle1 = R_PointToAngle(
-        g,
+        &g.r_main,
         line.get(&g.p_setup).v1.get(&g.p_setup).x,
         line.get(&g.p_setup).v1.get(&g.p_setup).y,
     );
     angle2 = R_PointToAngle(
-        g,
+        &g.r_main,
         line.get(&g.p_setup).v2.get(&g.p_setup).x,
         line.get(&g.p_setup).v2.get(&g.p_setup).y,
     );
@@ -210,8 +210,8 @@ pub fn R_CheckBBox(g: &mut GameState, bspcoord: [Fixed; 4]) -> bool {
     let y1: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][1_usize]) as usize];
     let x2: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][2_usize]) as usize];
     let y2: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][3_usize]) as usize];
-    angle1 = R_PointToAngle(g, x1, y1).wrapping_sub(g.r_main.viewangle);
-    angle2 = R_PointToAngle(g, x2, y2).wrapping_sub(g.r_main.viewangle);
+    angle1 = R_PointToAngle(&g.r_main, x1, y1).wrapping_sub(g.r_main.viewangle);
+    angle2 = R_PointToAngle(&g.r_main, x2, y2).wrapping_sub(g.r_main.viewangle);
     let span: Angle = angle1.wrapping_sub(angle2);
     if span >= ANG180 {
         return true;

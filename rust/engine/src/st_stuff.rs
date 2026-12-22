@@ -293,7 +293,7 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
                 let __a1 = g.p_tick.mobj(g.g_game.players[g.st_stuff.plyr].mo).y;
                 let __a2 = g.p_tick.mobj(g.g_game.players[g.st_stuff.plyr].attacker).x;
                 let __a3 = g.p_tick.mobj(g.g_game.players[g.st_stuff.plyr].attacker).y;
-                R_PointToAngle2(g, __a0, __a1, __a2, __a3)
+                R_PointToAngle2(__a0, __a1, __a2, __a3)
             };
             if badguyangle > g.p_tick.mobj(g.g_game.players[g.st_stuff.plyr].mo).angle {
                 diffang = badguyangle

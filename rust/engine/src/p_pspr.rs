@@ -239,7 +239,7 @@ pub fn A_Punch(g: &mut GameState, player: PlayerRef, _psp: usize) {
             g.p_tick.mobj(aim.target).x,
             g.p_tick.mobj(aim.target).y,
         );
-        let __ang = R_PointToAngle2(g, __x1, __y1, __x2, __y2);
+        let __ang = R_PointToAngle2(__x1, __y1, __x2, __y2);
         g.p_tick.mobj_mut(player.get(&g.g_game).mo).angle = __ang;
     }
 }
@@ -268,7 +268,7 @@ pub fn A_Saw(g: &mut GameState, player: PlayerRef, _psp: usize) {
         let __a1 = g.p_tick.mobj(player.get(&g.g_game).mo).y;
         let __a2 = g.p_tick.mobj(aim.target).x;
         let __a3 = g.p_tick.mobj(aim.target).y;
-        R_PointToAngle2(g, __a0, __a1, __a2, __a3)
+        R_PointToAngle2(__a0, __a1, __a2, __a3)
     };
     if angle.wrapping_sub(g.p_tick.mobj(player.get(&g.g_game).mo).angle) > ANG180 {
         if angle

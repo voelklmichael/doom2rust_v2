@@ -130,7 +130,7 @@ fn S_AdjustSoundParams(
     if g.g_game.gamemap != 8 && approx_dist > S_CLIPPING_DIST {
         return 0;
     }
-    angle = R_PointToAngle2(g, listener.x, listener.y, sx, sy);
+    angle = R_PointToAngle2(listener.x, listener.y, sx, sy);
     if angle > listener.angle {
         angle = angle.wrapping_sub(listener.angle);
     } else {

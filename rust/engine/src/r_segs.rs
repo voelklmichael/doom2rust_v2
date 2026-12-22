@@ -255,7 +255,7 @@ pub fn R_StoreWallRange(g: &mut GameState, angle1: Angle, start: i32, stop: i32)
     let normalangle = seg_angle.wrapping_add(ANG90);
     let offsetangle =
         Angle(normalangle.wrapping_sub(angle1).signed().wrapping_abs() as u32).min(ANG90);
-    let hyp = R_PointToDist(g, v1x, v1y);
+    let hyp = R_PointToDist(&g.r_main, v1x, v1y);
     let distance = hyp * ANG90.wrapping_sub(offsetangle).sin();
 
     let start_angle = g

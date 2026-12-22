@@ -185,7 +185,8 @@ pub fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
     let blockx: i32;
     let blocky: i32;
     let _link: *mut *mut mobj_t = ::core::ptr::null_mut::<*mut mobj_t>();
-    let ss: SubsectorRef = R_PointInSubsector(g, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y);
+    let ss: SubsectorRef =
+        R_PointInSubsector(&g.p_setup, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y);
     g.p_tick.mobj_mut(thing).subsector = ss;
     if g.p_tick.mobj(thing).flags & MF_NOSECTOR == 0 {
         sec = ss.get(&g.p_setup).sector;

@@ -299,7 +299,6 @@ pub fn P_LookForPlayers(g: &mut GameState, actor: MobjRef, allaround: bool) -> b
             {
                 if !allaround {
                     an = R_PointToAngle2(
-                        g,
                         g.p_tick.mobj(actor).x,
                         g.p_tick.mobj(actor).y,
                         g.p_tick.mobj(player.get(&g.g_game).mo).x,
@@ -510,7 +509,6 @@ pub fn A_FaceTarget(g: &mut GameState, actor: MobjRef) {
     }
     g.p_tick.mobj_mut(actor).flags &= !(MF_AMBUSH);
     g.p_tick.mobj_mut(actor).angle = R_PointToAngle2(
-        g,
         g.p_tick.mobj(actor).x,
         g.p_tick.mobj(actor).y,
         g.p_tick.mobj(g.p_tick.mobj(actor).target).x,
@@ -727,7 +725,6 @@ pub fn A_Tracer(g: &mut GameState, actor: MobjRef) {
         return;
     }
     exact = R_PointToAngle2(
-        g,
         g.p_tick.mobj(actor).x,
         g.p_tick.mobj(actor).y,
         g.p_tick.mobj(dest).x,

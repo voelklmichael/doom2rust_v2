@@ -267,7 +267,7 @@ pub fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
         MT_TFOG,
     );
     S_StartSound(g, SoundOrigin::Mobj(mo), sfx_telept);
-    let ss: SubsectorRef = R_PointInSubsector(g, x, y);
+    let ss: SubsectorRef = R_PointInSubsector(&g.p_setup, x, y);
     mo = P_SpawnMobj(
         g,
         x,
@@ -403,7 +403,7 @@ pub fn P_RespawnSpecials(g: &mut GameState) {
     let mthing: mapthing_t = g.p_mobj.itemrespawnque[g.p_mobj.iquetail as usize];
     let x: Fixed = Fixed((mthing.x as i32) << FRACBITS);
     let y: Fixed = Fixed((mthing.y as i32) << FRACBITS);
-    let ss: SubsectorRef = R_PointInSubsector(g, x, y);
+    let ss: SubsectorRef = R_PointInSubsector(&g.p_setup, x, y);
     mo = P_SpawnMobj(
         g,
         x,
@@ -684,7 +684,6 @@ pub fn P_SpawnMissile(
     }
     g.p_tick.mobj_mut(th).target = source;
     an = R_PointToAngle2(
-        g,
         g.p_tick.mobj(source).x,
         g.p_tick.mobj(source).y,
         g.p_tick.mobj(dest).x,

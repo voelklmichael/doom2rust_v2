@@ -80,9 +80,12 @@ pub fn R_PointOnSegSide(ps: &PSetupState, x: Fixed, y: Fixed, line: SegRef) -> i
     }
     1
 }
-pub fn R_PointToAngle(g: &mut GameState, mut x: Fixed, mut y: Fixed) -> Angle {
-    x -= g.r_main.viewx;
-    y -= g.r_main.viewy;
+/// Angle from the view point to `(x, y)`.
+pub fn R_PointToAngle(view: &RMainState, x: Fixed, y: Fixed) -> Angle {
+    vector_angle(x - view.viewx, y - view.viewy)
+}
+/// Angle of the vector `(x, y)`.
+fn vector_angle(mut x: Fixed, mut y: Fixed) -> Angle {
     if x == Fixed(0) && y == Fixed(0) {
         return Angle(0);
     }
@@ -131,18 +134,17 @@ pub fn R_PointToAngle(g: &mut GameState, mut x: Fixed, mut y: Fixed) -> Angle {
         }
     }
 }
-pub fn R_PointToAngle2(g: &mut GameState, x1: Fixed, y1: Fixed, x2: Fixed, y2: Fixed) -> Angle {
-    g.r_main.viewx = x1;
-    g.r_main.viewy = y1;
-    R_PointToAngle(g, x2, y2)
+/// Angle from `(x1, y1)` to `(x2, y2)`.
+pub fn R_PointToAngle2(x1: Fixed, y1: Fixed, x2: Fixed, y2: Fixed) -> Angle {
+    vector_angle(x2 - x1, y2 - y1)
 }
-pub fn R_PointToDist(g: &mut GameState, x: Fixed, y: Fixed) -> Fixed {
+pub fn R_PointToDist(view: &RMainState, x: Fixed, y: Fixed) -> Fixed {
     let mut dx: Fixed;
     let mut dy: Fixed;
     let temp: Fixed;
 
-    dx = (x - g.r_main.viewx).wrapping_abs();
-    dy = (y - g.r_main.viewy).wrapping_abs();
+    dx = (x - view.viewx).wrapping_abs();
+    dy = (y - view.viewy).wrapping_abs();
     if dy > dx {
         temp = dx;
         dx = dy;
@@ -343,13 +345,13 @@ pub fn R_Init(g: &mut GameState) {
     host_print!(g, ".");
     g.r_main.framecount = 0;
 }
-pub fn R_PointInSubsector(g: &mut GameState, x: Fixed, y: Fixed) -> SubsectorRef {
-    if g.p_setup.numnodes == 0 {
+pub fn R_PointInSubsector(level: &PSetupState, x: Fixed, y: Fixed) -> SubsectorRef {
+    if level.numnodes == 0 {
         return SubsectorRef(0);
     }
-    let mut nodenum: i32 = g.p_setup.numnodes - 1;
+    let mut nodenum: i32 = level.numnodes - 1;
     while nodenum & NF_SUBSECTOR == 0 {
-        let node = &g.p_setup.nodes[nodenum as usize];
+        let node = &level.nodes[nodenum as usize];
         let side = R_PointOnSide(x, y, node);
         nodenum = node.children[side as usize] as i32;
     }
