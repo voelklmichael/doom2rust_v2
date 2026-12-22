@@ -41,8 +41,8 @@ pub fn P_RecursiveSound(g: &mut GameState, sec: SectorRef, soundblocks: i32) {
     for i in 0..sec.get(&g.p_setup).linecount {
         check = sec.line(&g.p_setup, (i) as usize);
         if check.get(&g.p_setup).flags as i32 & ML_TWOSIDED != 0 {
-            P_LineOpening(g, check);
-            if g.p_maputl.openrange > Fixed(0) {
+            let open = P_LineOpening(&g.p_setup, &mut g.p_maputl, check);
+            if open.range > Fixed(0) {
                 if g.p_setup.sides[(check.get(&g.p_setup).sidenum[0_usize]) as usize].sector == sec
                 {
                     other = g.p_setup.sides[check.get(&g.p_setup).sidenum[1] as usize].sector;
