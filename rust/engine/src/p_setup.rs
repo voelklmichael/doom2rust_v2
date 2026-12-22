@@ -387,11 +387,11 @@ fn P_LoadReject(g: &mut Sim, lumpnum: i32) {
     g.world.level.rejectmatrix = d;
 }
 pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32) {
-    g.g_game.wminfo.maxfrags = 0;
-    g.world.roster.totalsecret = g.g_game.wminfo.maxfrags;
+    g.world.roster.wminfo.maxfrags = 0;
+    g.world.roster.totalsecret = g.world.roster.wminfo.maxfrags;
     g.world.roster.totalitems = g.world.roster.totalsecret;
     g.world.roster.totalkills = g.world.roster.totalitems;
-    g.g_game.wminfo.partime = 180;
+    g.world.roster.wminfo.partime = 180;
     for i in 0..MAXPLAYERS {
         g.world.roster.players[i].itemcount = 0;
         g.world.roster.players[i].secretcount = g.world.roster.players[i].itemcount;

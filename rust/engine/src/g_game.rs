@@ -810,71 +810,71 @@ pub fn G_DoCompleted(g: &mut GameState) {
             g.world.roster.players[i].didsecret = true;
         }
     }
-    g.g_game.wminfo.didsecret = g.world.roster.players[g.rules.consoleplayer].didsecret;
-    g.g_game.wminfo.epsd = (g.rules.gameepisode - 1) as usize;
-    g.g_game.wminfo.last = g.rules.gamemap - 1;
+    g.world.roster.wminfo.didsecret = g.world.roster.players[g.rules.consoleplayer].didsecret;
+    g.world.roster.wminfo.epsd = (g.rules.gameepisode - 1) as usize;
+    g.world.roster.wminfo.last = g.rules.gamemap - 1;
     if g.doomstat.gamemode == commercial {
         if g.requests.secretexit {
             match g.rules.gamemap {
                 15 => {
-                    g.g_game.wminfo.next = 30;
+                    g.world.roster.wminfo.next = 30;
                 }
                 31 => {
-                    g.g_game.wminfo.next = 31;
+                    g.world.roster.wminfo.next = 31;
                 }
                 _ => {}
             }
         } else {
             match g.rules.gamemap {
                 31 | 32 => {
-                    g.g_game.wminfo.next = 15;
+                    g.world.roster.wminfo.next = 15;
                 }
                 _ => {
-                    g.g_game.wminfo.next = g.rules.gamemap;
+                    g.world.roster.wminfo.next = g.rules.gamemap;
                 }
             }
         }
     } else if g.requests.secretexit {
-        g.g_game.wminfo.next = 8;
+        g.world.roster.wminfo.next = 8;
     } else if g.rules.gamemap == 9 {
         match g.rules.gameepisode {
             1 => {
-                g.g_game.wminfo.next = 3;
+                g.world.roster.wminfo.next = 3;
             }
             2 => {
-                g.g_game.wminfo.next = 5;
+                g.world.roster.wminfo.next = 5;
             }
             3 => {
-                g.g_game.wminfo.next = 6;
+                g.world.roster.wminfo.next = 6;
             }
             4 => {
-                g.g_game.wminfo.next = 2;
+                g.world.roster.wminfo.next = 2;
             }
             _ => {}
         }
     } else {
-        g.g_game.wminfo.next = g.rules.gamemap;
+        g.world.roster.wminfo.next = g.rules.gamemap;
     }
-    g.g_game.wminfo.maxkills = g.world.roster.totalkills;
-    g.g_game.wminfo.maxitems = g.world.roster.totalitems;
-    g.g_game.wminfo.maxsecret = g.world.roster.totalsecret;
-    g.g_game.wminfo.maxfrags = 0;
+    g.world.roster.wminfo.maxkills = g.world.roster.totalkills;
+    g.world.roster.wminfo.maxitems = g.world.roster.totalitems;
+    g.world.roster.wminfo.maxsecret = g.world.roster.totalsecret;
+    g.world.roster.wminfo.maxfrags = 0;
     if g.doomstat.gamemode == commercial {
-        g.g_game.wminfo.partime = TICRATE * CPARS[(g.rules.gamemap - 1) as usize];
+        g.world.roster.wminfo.partime = TICRATE * CPARS[(g.rules.gamemap - 1) as usize];
     } else if g.rules.gameepisode < 4 {
-        g.g_game.wminfo.partime =
+        g.world.roster.wminfo.partime =
             TICRATE * PARS[g.rules.gameepisode as usize][g.rules.gamemap as usize];
     } else {
-        g.g_game.wminfo.partime = TICRATE * CPARS[g.rules.gamemap as usize];
+        g.world.roster.wminfo.partime = TICRATE * CPARS[g.rules.gamemap as usize];
     }
-    g.g_game.wminfo.pnum = g.rules.consoleplayer;
+    g.world.roster.wminfo.pnum = g.rules.consoleplayer;
     for i in 0..MAXPLAYERS {
-        g.g_game.wminfo.plyr[i].in_0 = g.world.roster.playeringame[i];
-        g.g_game.wminfo.plyr[i].skills = g.world.roster.players[i].killcount;
-        g.g_game.wminfo.plyr[i].sitems = g.world.roster.players[i].itemcount;
-        g.g_game.wminfo.plyr[i].ssecret = g.world.roster.players[i].secretcount;
-        g.g_game.wminfo.plyr[i].stime = g.world.thinkers.leveltime;
-        g.g_game.wminfo.plyr[i].frags = g.world.roster.players[i].frags;
+        g.world.roster.wminfo.plyr[i].in_0 = g.world.roster.playeringame[i];
+        g.world.roster.wminfo.plyr[i].skills = g.world.roster.players[i].killcount;
+        g.world.roster.wminfo.plyr[i].sitems = g.world.roster.players[i].itemcount;
+        g.world.roster.wminfo.plyr[i].ssecret = g.world.roster.players[i].secretcount;
+        g.world.roster.wminfo.plyr[i].stime = g.world.thinkers.leveltime;
+        g.world.roster.wminfo.plyr[i].frags = g.world.roster.players[i].frags;
     }
     g.g_game.gamestate = GS_INTERMISSION;
     g.g_game.viewactive = false;
@@ -910,7 +910,7 @@ pub fn G_WorldDone(g: &mut GameState) {
 }
 pub fn G_DoWorldDone(g: &mut GameState) {
     g.g_game.gamestate = GS_LEVEL;
-    g.rules.gamemap = g.g_game.wminfo.next + 1;
+    g.rules.gamemap = g.world.roster.wminfo.next + 1;
     G_DoLoadLevel(g);
     g.requests.gameaction = ga_nothing;
     g.g_game.viewactive = true;
@@ -1361,7 +1361,6 @@ pub struct GGameState {
     pub precache: bool,
     pub testcontrols: bool,
     pub testcontrols_mousespeed: i32,
-    pub wminfo: wbstartstruct_t,
     pub savegameslot: i32,
     pub savedescription: String,
     pub savename: String,
@@ -1387,26 +1386,6 @@ impl GGameState {
             precache: true,
             testcontrols: false,
             testcontrols_mousespeed: 0,
-            wminfo: wbstartstruct_t {
-                epsd: 0,
-                didsecret: false,
-                last: 0,
-                next: 0,
-                maxkills: 0,
-                maxitems: 0,
-                maxsecret: 0,
-                maxfrags: 0,
-                partime: 0,
-                pnum: 0,
-                plyr: [wbplayerstruct_t {
-                    in_0: false,
-                    skills: 0,
-                    sitems: 0,
-                    ssecret: 0,
-                    stime: 0,
-                    frags: [0; 4],
-                }; 4],
-            },
             savegameslot: 0,
             savedescription: String::new(),
             savename: String::new(),
