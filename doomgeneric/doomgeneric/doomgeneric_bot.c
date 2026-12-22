@@ -110,8 +110,10 @@ static int own_door(const line_t *l)
     return (s == 29 || s == 61 || s == 63 || s == 103 || s == 111 || s == 112 || s == 114 || s == 115) && l->tag && l->backsector && l->backsector->tag == l->tag;
 }
 static int lift_spec(int s) { return s == 10 || s == 21 || s == 62 || s == 88 || s == 120 || s == 121 || s == 122 || s == 123; }
-static int exit_normal(int s) { return s == 11 || s == 52; }
-static int exit_secret(int s) { return s == 51 || s == 124; }
+// DG_BOT_SECRET=1: leave through the secret exit
+static int secret_exit(void) { static int f = -1; if (f < 0) f = getenv("DG_BOT_SECRET") != NULL; return f; }
+static int exit_normal(int s) { return secret_exit() ? s == 51 || s == 124 : s == 11 || s == 52; }
+static int exit_secret(int s) { return secret_exit() ? s == 11 || s == 52 : s == 51 || s == 124; }
 static int use_spec(int s)  // switch-type specials (S1/SR), excluding exits and doors
 {
     static const int r[] = {46,24,47,7,9,14,15,18,20,21,23,29,33,41,42,43,45,49,50,55,60,61,62,63,64,66,67,68,69,70,71,78,99,101,102,103,111,112,113,114,115,116,118,122,123,127,131,132,133,134,135,136,137,138,139,140};
@@ -690,9 +692,9 @@ static int pick_goal(int stage)
             if (!exit_normal(l->special) && !(tele_open && (l->special == 97 || l->special == 39))) continue;
             double tx, ty;
             int c;
-            if (l->special == 11) c = stand_cell_for_line(l, &tx, &ty);
+            if (l->special == 11 || l->special == 51) c = stand_cell_for_line(l, &tx, &ty);
             else { c = best_cell_near((FI(l->v1->x) + FI(l->v2->x)) / 2, (FI(l->v1->y) + FI(l->v2->y)) / 2, 24); tx = (FI(l->v1->x) + FI(l->v2->x)) / 2; ty = (FI(l->v1->y) + FI(l->v2->y)) / 2; }
-            if (c >= 0 && dist[c] < bd) { bd = dist[c]; bl = i; cell = c; fx = tx; fy = ty; kind = l->special == 11 ? G_EXIT_USE : G_EXIT_WALK; }
+            if (c >= 0 && dist[c] < bd) { bd = dist[c]; bl = i; cell = c; fx = tx; fy = ty; kind = l->special == 11 || l->special == 51 ? G_EXIT_USE : G_EXIT_WALK; }
         }
         if (bl >= 0) { goal_kind = kind; goal_idx = bl; goal_cell = cell; goal_fx = fx; goal_fy = fy; return 1; }
     }
@@ -1292,12 +1294,13 @@ static void dump_grid(long tic, double px, double py)
       } }
     fprintf(stderr, "dumped %s origin %d %d cell %d\n", fn, gx0, gy0, CS);
 }
+static void note_end(void);
 static void bot_play(long tic)
 {
     cur_tic = tic;
     player_t *p = &players[consoleplayer]; mobj_t *mo = p->mo;
     if (gamestate != GS_LEVEL) {
-        if (phase == 4) { phase = 5; done_tic = tic; release_all(tic); }
+        if (phase == 4) { phase = 5; done_tic = tic; release_all(tic); note_end(); }
         return;
     }
     double px = mo->x / 65536.0, py = mo->y / 65536.0;
@@ -1596,14 +1599,16 @@ static void load_replay(const char *path, long until)
         if (sscanf(line, "%ld %15s %31s", &t, d, k) != 3 || t >= until) continue;
         int key = k[1] ? (!strcmp(k, "up") ? KEY_UPARROW : !strcmp(k, "down") ? KEY_DOWNARROW : !strcmp(k, "left") ? KEY_LEFTARROW :
                   !strcmp(k, "right") ? KEY_RIGHTARROW : !strcmp(k, "fire") ? KEY_FIRE : !strcmp(k, "use") ? KEY_USE :
-                  !strcmp(k, "enter") ? KEY_ENTER : !strcmp(k, "shift") ? KEY_RSHIFT : atoi(k)) : k[0];
+                  !strcmp(k, "strafel") ? KEY_STRAFE_L : !strcmp(k, "strafer") ? KEY_STRAFE_R : !strcmp(k, "enter") ? KEY_ENTER : !strcmp(k, "shift") ? KEY_RSHIFT : atoi(k)) : k[0];
         rep[nrep++] = (ev_t){t, !strcmp(d, "down"), key};
     }
     fclose(f); rep_until = until;
 }
 
 int Bot_Done(void) { return phase == 5 && 0; }
-int Bot_Finished(long tic) { if (nocheat() && phase == 4 && players[consoleplayer].playerstate == PST_DEAD) { phase = 6; done_tic = tic; } return phase == 6 || phase == 5 && tic > done_tic + 220; }
+static long next_level_tic;     // the next level has started: the recording can be continued from here
+static int end_health, end_armor, end_ammo[NUMAMMO], end_weapons, end_kills, end_tkills, end_items, end_titems, end_secrets;
+int Bot_Finished(long tic) { if (nocheat() && phase == 4 && players[consoleplayer].playerstate == PST_DEAD) { phase = 6; done_tic = tic; } if (nocheat() && phase == 5) return next_level_tic && tic >= next_level_tic + 2; return phase == 6 || phase == 5 && tic > done_tic + 220; }
 
 static char weapon_key(void) { const char *w = getenv("P_WEAPON"); return w ? *w : '4'; }   // 3 shotgun, 4 chaingun, 6 plasma (not in shareware)
 static void typestr(long t, const char *s)
@@ -1659,6 +1664,11 @@ static void bot_tick(long tic)
             release_all(tic); ns = si = 0; long t = tic + 3; char seq[8] = "idkfa4"; seq[5] = weapon_key(); for (const char *c = seq; *c; c++, t += 4) sched_key(t, *c, 2); busy = t + 1; return;
         }
     }
+    if (phase == 5 && nocheat() && !next_level_tic) {     // skip the statistics screens
+        if (gamestate == GS_LEVEL && leveltime >= 1) { release_all(tic); next_level_tic = tic; }
+        else if (gamestate == GS_FINALE) next_level_tic = tic;
+        else if (tic - done_tic > 20) emit(tic, (tic / 6) & 1, KEY_USE);
+    }
     if (phase == 4) {
         static int inited;
         if (!inited) {
@@ -1685,6 +1695,12 @@ int Bot_GetKey(long now_tic, int *pressed, unsigned char *key)
     return 0;
 }
 
+static void note_end(void)
+{
+    player_t *p = &players[consoleplayer]; end_health = p->health; end_armor = p->armorpoints; end_kills = p->killcount; end_tkills = totalkills; end_items = p->itemcount; end_titems = totalitems; end_secrets = p->secretcount;
+    for (int i = 0; i < NUMAMMO; i++) end_ammo[i] = p->ammo[i];
+    for (int i = 0; i < NUMWEAPONS; i++) end_weapons |= p->weaponowned[i] << i;
+}
 void Bot_Summary(void)
 {
     int got = 0, all = 0; for (int i = 0; i < nitems; i++) if (!items[i].extra) { got += items[i].done; all++; }
@@ -1692,6 +1708,12 @@ void Bot_Summary(void)
     fprintf(stderr, "bot: phase=%d done_tic=%ld items %d/%d kills=%d/%d secrets=%d health=%d counted-items=%d/%d\n", phase, done_tic, got, all, p->killcount, totalkills, p->secretcount, p->health, p->itemcount, totalitems);
     for (int i = 0; i < nmons; i++) if (mon_alive(mons[i].mo)) fprintf(stderr, "  alive type=%d at %d,%d z=%d hp=%d\n", mons[i].mo->type, FI(mons[i].mo->x), FI(mons[i].mo->y), FI(mons[i].mo->z), mons[i].mo->health);
     for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra) fprintf(stderr, "  missed item type=%d at %d,%d\n", items[i].type, items[i].x, items[i].y);
+    if (nocheat()) {
+        if (phase != 5) note_end();
+        fprintf(stderr, "nc: result=%s exit=%ld next=%ld health=%d armor=%d bullets=%d shells=%d cells=%d rockets=%d weapons=%x kills=%d/%d items=%d/%d secrets=%d map=%d%d\n", phase == 5 ? "exit" : phase == 6 ? "dead" : "timeout",
+                done_tic, next_level_tic, end_health, end_armor, end_ammo[am_clip], end_ammo[am_shell], end_ammo[am_cell], end_ammo[am_misl], end_weapons, end_kills, end_tkills, end_items, end_titems, end_secrets, gameepisode, gamemap);
+        for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra) fprintf(stderr, "left item type=%d spr=%d at %d,%d\n", items[i].type, items[i].spr, items[i].x, items[i].y);
+    }
     if (outf) fclose(outf);
     if (botlog) fclose(botlog);
 }
