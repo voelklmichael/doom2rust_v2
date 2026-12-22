@@ -28,7 +28,7 @@ cd "$(dirname "$0")/.."
 root=$PWD
 set_=${1:?quick|full|cheat}
 mode=${2:-c}
-case $set_ in quick) scenarios="quick";; doom2) scenarios="doom2_demos doom2_viles";; cheat) scenarios=$(cd oracle && ls e?m?_clear.txt | sed "s/.txt//");; full) scenarios="full saveload weapons demos ui levels cheats finale monsters saveload2";; *) echo "quick|full|cheat" >&2; exit 2;; esac
+case $set_ in quick) scenarios="quick";; doom2) scenarios="doom2_demos doom2_viles";; cheat) scenarios=$(cd oracle && ls e?m?_clear.txt | sed "s/.txt//");; full) scenarios="full saveload weapons demos ui levels cheats finale monsters saveload2 doom2_demos doom2_viles";; *) echo "quick|full|cheat" >&2; exit 2;; esac
 scenarios=${SCEN:-$scenarios}   # SCEN="levels cheats": run only these scenarios of the set
 wad=${DG_WAD:-$HOME/Downloads/Doom1.WAD}
 [ -f "$wad" ] || wad=/run/user/1000/doc/2d83d3b0/Downloads/Doom1.WAD
