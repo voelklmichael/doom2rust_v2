@@ -130,7 +130,14 @@ def apply(i, sp, tg):
             for d in tele_dest.get(s, []): 
                 if s not in reach: reach.add(s); ch = True
     return ch
+tele = collections.defaultdict(set)   # teleporter lines work from the front side only
+for i, l in enumerate(L):
+    if l[3] in TELE and l[4]:
+        d = [s for s in range(NS) if tag[s] == l[4] and tele_dest.get(s)]
+        if d: tele[side_sec(l, 0)].add(d[0])
+def nbrs(a): return adj[a] | tele[a]
 def can_move(a, b):
+    if b in tele[a]: return True
     if edges_ok(a, b): return True
     return b in lifts_on and a in lift_edges(b) and ceil[b] - floor[a] >= 56
 def compute_safe():
@@ -140,7 +147,7 @@ def compute_safe():
         ch = False
         for a in reach:
             if a in safe: continue
-            if any(b in safe and can_move(a, b) for b in adj[a]): safe.add(a); ch = True
+            if any(b in safe and can_move(a, b) for b in nbrs(a)): safe.add(a); ch = True
     return safe
 def lift_edges(s):
     out = []
@@ -162,9 +169,9 @@ def simulate(banned=frozenset()):
         while changed:
             changed = False
             for a in list(reach):
-                for b in adj[a]:
+                for b in nbrs(a):
                     if b in reach: continue
-                    ok = edges_ok(a, b)
+                    ok = b in tele[a] or edges_ok(a, b)
                     if not ok and b in lifts_on:
                         ok = a in lift_edges(b) and ceil[b] - floor[a] >= 56
                     if ok: reach.add(b); newly.append(b); changed = True
@@ -184,7 +191,7 @@ def simulate(banned=frozenset()):
             else:
                 fs = side_sec(l, 0)
                 can = fs in allow if fs is not None else False
-            if sp == 48 or not can: continue
+            if sp == 48 or sp in TELE or not can: continue
             if sp in EXITS: fired.add(i); fires.append((i, sp, 'EXIT')); continue
             if sp in DOOR or sp in LIFT or sp in RAISE_NEXT or sp in RAISE_CEIL or sp in RAISE_N or sp in RAISE_CRUSH or sp in LOWER_LOW or sp in LOWER_HIGH or sp in LOWER_8 or sp in STAIRS or sp in TELE:
                 before = (tuple(floor), tuple(ceil), len(lifts_on))
@@ -250,7 +257,7 @@ if len(sys.argv) > 3:
     goal = int(sys.argv[3]); par = {start: None}; dq = collections.deque([start])
     while dq:
         a = dq.popleft()
-        for b in adj[a]:
+        for b in nbrs(a):
             if b not in par and can_move(a, b): par[b] = a; dq.append(b)
     ch = []; c = goal
     while c is not None and c in par: ch.append(c); c = par[c]
