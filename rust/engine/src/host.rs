@@ -82,20 +82,17 @@ pub trait Host {
     fn poll_key(&mut self, make_tic: i32) -> Option<(bool, u8)>;
 
     // ---- sound ----
-    /// Sound and music command; the default host is silent.
-    fn sound(&mut self, _cmd: SoundCmd) {}
+    /// Sound and music command; a silent host ignores it.
+    fn sound(&mut self, cmd: SoundCmd);
     /// Is the sound effect started on `channel` still audible? (The engine frees channels
     /// whose sound has ended.)
-    fn sfx_playing(&mut self, _channel: i32) -> bool {
-        false
-    }
+    fn sfx_playing(&mut self, channel: i32) -> bool;
 
     // ---- video ----
-    fn set_title(&mut self, _title: &str) {}
+    fn set_title(&mut self, title: &str);
     fn present(&mut self, frame: &Frame);
-    fn wants_state_hash(&self) -> bool {
-        false
-    }
+    /// Should frames carry [`Frame::state_hash`]?
+    fn wants_state_hash(&self) -> bool;
 }
 
 /// `print!` through the host (needs a `g: &mut GameState` in scope, passed first).
