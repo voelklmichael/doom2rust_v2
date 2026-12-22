@@ -18,13 +18,13 @@ use crate::st_stuff::ST_Start;
 pub fn P_SetMobjState(g: &mut GameState, mobj: MobjRef, mut state: statenum_t) -> bool {
     let mut st: state_t;
     loop {
-        if state == S_NULL as i32 as u32 {
+        if state == S_NULL {
             g.p_tick.mobj_mut(mobj).state = StateRef::NONE;
             P_RemoveMobj(g, mobj);
             return false;
         }
         st = g.info.states[(state) as usize];
-        g.p_tick.mobj_mut(mobj).state = StateRef::from_index(state as i64);
+        g.p_tick.mobj_mut(mobj).state = StateRef::from_index(state);
         g.p_tick.mobj_mut(mobj).tics = st.tics;
         g.p_tick.mobj_mut(mobj).sprite = st.sprite;
         g.p_tick.mobj_mut(mobj).frame = st.frame;
@@ -41,7 +41,7 @@ pub fn P_ExplodeMissile(g: &mut GameState, mo: MobjRef) {
     g.p_tick.mobj_mut(mo).momy = g.p_tick.mobj(mo).momz;
     g.p_tick.mobj_mut(mo).momx = g.p_tick.mobj(mo).momy;
     {
-        let __a1 = g.info.mobjinfo[g.p_tick.mobj(mo).type_0 as usize].deathstate as statenum_t;
+        let __a1 = g.info.mobjinfo[g.p_tick.mobj(mo).type_0 as usize].deathstate;
         P_SetMobjState(g, mo, __a1);
     };
     g.p_tick.mobj_mut(mo).tics -= P_Random(g) & 3;
@@ -69,11 +69,7 @@ pub fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
             g.p_tick.mobj_mut(mo).momz = Fixed(0);
             g.p_tick.mobj_mut(mo).momy = g.p_tick.mobj(mo).momz;
             g.p_tick.mobj_mut(mo).momx = g.p_tick.mobj(mo).momy;
-            P_SetMobjState(
-                g,
-                mo,
-                g.p_tick.mobj(mo).info.get(&g.info).spawnstate as statenum_t,
-            );
+            P_SetMobjState(g, mo, g.p_tick.mobj(mo).info.get(&g.info).spawnstate);
         }
         return;
     }
@@ -158,9 +154,13 @@ pub fn P_XYMovement(g: &mut GameState, mo: MobjRef) {
                 && player.get(&g.g_game).cmd.sidemove as i32 == 0)
     {
         if !player.is_none()
-            && ((g.p_tick.mobj(player.get(&g.g_game).mo).state.index() - S_PLAY_RUN1 as i32 as i64)
-                as u32)
-                < 4_u32
+            && (g
+                .p_tick
+                .mobj(player.get(&g.g_game).mo)
+                .state
+                .index()
+                .wrapping_sub(S_PLAY_RUN1))
+                < 4
         {
             P_SetMobjState(g, player.get(&g.g_game).mo, S_PLAY);
         }
@@ -211,7 +211,7 @@ pub fn P_ZMovement(g: &mut GameState, mo: MobjRef) {
                 (g.p_tick.mobj(mo).player)
                     .get_mut(&mut g.g_game)
                     .deltaviewheight = Fixed(g.p_tick.mobj(mo).momz >> 3);
-                S_StartSound(g, SoundOrigin::Mobj(mo), sfx_oof as i32);
+                S_StartSound(g, SoundOrigin::Mobj(mo), sfx_oof);
             }
             g.p_tick.mobj_mut(mo).momz = Fixed(0);
         }
@@ -264,7 +264,7 @@ pub fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
             .floorheight,
         MT_TFOG,
     );
-    S_StartSound(g, SoundOrigin::Mobj(mo), sfx_telept as i32);
+    S_StartSound(g, SoundOrigin::Mobj(mo), sfx_telept);
     let ss: SubsectorRef = R_PointInSubsector(g, x, y);
     mo = P_SpawnMobj(
         g,
@@ -273,7 +273,7 @@ pub fn P_NightmareRespawn(g: &mut GameState, mobj: MobjRef) {
         (ss.get(&g.p_setup).sector).get(&g.p_setup).floorheight,
         MT_TFOG,
     );
-    S_StartSound(g, SoundOrigin::Mobj(mo), sfx_telept as i32);
+    S_StartSound(g, SoundOrigin::Mobj(mo), sfx_telept);
     let mthing: mapthing_t = g.p_tick.mobj(mobj).spawnpoint;
     let z: Fixed = if g.p_tick.mobj(mobj).info.get(&g.info).flags & MF_SPAWNCEILING as i32 != 0 {
         Fixed(ONCEILINGZ)
@@ -346,7 +346,7 @@ pub fn P_SpawnMobj(g: &mut GameState, x: Fixed, y: Fixed, z: Fixed, type_0: mobj
     }
     g.p_tick.mobj_mut(mobj).lastlook = P_Random(g) % MAXPLAYERS;
     let st: state_t = g.info.states[(info.spawnstate) as usize];
-    g.p_tick.mobj_mut(mobj).state = StateRef::from_index(info.spawnstate as i64);
+    g.p_tick.mobj_mut(mobj).state = StateRef::from_index(info.spawnstate);
     g.p_tick.mobj_mut(mobj).tics = st.tics;
     g.p_tick.mobj_mut(mobj).sprite = st.sprite;
     g.p_tick.mobj_mut(mobj).frame = st.frame;
@@ -409,7 +409,7 @@ pub fn P_RespawnSpecials(g: &mut GameState) {
         (ss.get(&g.p_setup).sector).get(&g.p_setup).floorheight,
         MT_IFOG,
     );
-    S_StartSound(g, SoundOrigin::Mobj(mo), sfx_itmbk as i32);
+    S_StartSound(g, SoundOrigin::Mobj(mo), sfx_itmbk);
     i = 0;
     while i < NUMMOBJTYPES as i32 {
         if mthing.type_0 as i32 == g.info.mobjinfo[i as usize].doomednum {

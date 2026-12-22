@@ -702,7 +702,7 @@ pub fn P_UpdateSpecials(g: &mut GameState) {
                 }
                 {
                     let __a0 = g.p_switch.buttonlist[i as usize].soundorg;
-                    S_StartSound(g, __a0, sfx_swtchn as i32);
+                    S_StartSound(g, __a0, sfx_swtchn);
                 };
                 g.p_switch.buttonlist[i as usize] = button_t {
                     line: LineRef::NONE,

@@ -131,7 +131,7 @@ pub fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
         S_StartSound(
             g,
             SoundOrigin::sector(g.p_tick.floor(floor).sector),
-            sfx_stnmov as i32,
+            sfx_stnmov,
         );
     }
     if res == pastdest {
@@ -161,7 +161,7 @@ pub fn T_MoveFloor(g: &mut GameState, floor: SpecialRef) {
         S_StartSound(
             g,
             SoundOrigin::sector(g.p_tick.floor(floor).sector),
-            sfx_pstop as i32,
+            sfx_pstop,
         );
     }
 }

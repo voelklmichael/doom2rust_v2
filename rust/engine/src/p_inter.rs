@@ -102,7 +102,7 @@ pub fn P_GiveWeapon(
         }
         player.get_mut(&mut g.g_game).pendingweapon = weapon;
         if player == PlayerRef::from_index(g.g_game.consoleplayer as i64) {
-            S_StartSound(g, SoundOrigin::None, sfx_wpnup as i32);
+            S_StartSound(g, SoundOrigin::None, sfx_wpnup);
         }
         return false;
     }
@@ -189,12 +189,12 @@ pub fn P_GivePower(g: &mut GameState, player: PlayerRef, power: i32) -> bool {
 pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef) {
     let mut i: i32;
 
-    let mut sound: i32;
+    let mut sound: sfxenum_t;
     let delta: Fixed = g.p_tick.mobj(special).z - g.p_tick.mobj(toucher).z;
     if delta > g.p_tick.mobj(toucher).height || delta < -8 * FRACUNIT {
         return;
     }
-    sound = sfx_itemup as i32;
+    sound = sfx_itemup;
     let player: PlayerRef = g.p_tick.mobj(toucher).player;
     if g.p_tick.mobj(toucher).health <= 0 {
         return;
@@ -237,7 +237,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             }
             g.p_tick.mobj_mut(player.get(&g.g_game).mo).health = player.get(&g.g_game).health;
             player.get_mut(&mut g.g_game).message = Some("Supercharge!");
-            sound = sfx_getpow as i32;
+            sound = sfx_getpow;
         }
         74 => {
             if g.doomstat.gamemode != commercial {
@@ -247,7 +247,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             g.p_tick.mobj_mut(player.get(&g.g_game).mo).health = player.get(&g.g_game).health;
             P_GiveArmor(g, player, 2);
             player.get_mut(&mut g.g_game).message = Some("MegaSphere!");
-            sound = sfx_getpow as i32;
+            sound = sfx_getpow;
         }
         62 => {
             if !player.get(&g.g_game).cards[it_bluecard as i32 as usize] {
@@ -325,7 +325,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("Invulnerability!");
-            sound = sfx_getpow as i32;
+            sound = sfx_getpow;
         }
         72 => {
             if !P_GivePower(g, player, pw_strength as i32) {
@@ -335,35 +335,35 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             if player.get(&g.g_game).readyweapon != wp_fist {
                 player.get_mut(&mut g.g_game).pendingweapon = wp_fist;
             }
-            sound = sfx_getpow as i32;
+            sound = sfx_getpow;
         }
         73 => {
             if !P_GivePower(g, player, pw_invisibility as i32) {
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("Partial Invisibility");
-            sound = sfx_getpow as i32;
+            sound = sfx_getpow;
         }
         75 => {
             if !P_GivePower(g, player, pw_ironfeet as i32) {
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("Radiation Shielding Suit");
-            sound = sfx_getpow as i32;
+            sound = sfx_getpow;
         }
         76 => {
             if !P_GivePower(g, player, pw_allmap as i32) {
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("Computer Area Map");
-            sound = sfx_getpow as i32;
+            sound = sfx_getpow;
         }
         77 => {
             if !P_GivePower(g, player, pw_infrared as i32) {
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("Light Amplification Visor");
-            sound = sfx_getpow as i32;
+            sound = sfx_getpow;
         }
         78 => {
             if g.p_tick.mobj(special).flags & MF_DROPPED as i32 != 0 {
@@ -438,7 +438,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("You got the BFG9000!  Oh, yes.");
-            sound = sfx_wpnup as i32;
+            sound = sfx_wpnup;
         }
         88 => {
             if !P_GiveWeapon(
@@ -450,28 +450,28 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("You got the chaingun!");
-            sound = sfx_wpnup as i32;
+            sound = sfx_wpnup;
         }
         89 => {
             if !P_GiveWeapon(g, player, wp_chainsaw, false) {
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("A chainsaw!  Find some meat!");
-            sound = sfx_wpnup as i32;
+            sound = sfx_wpnup;
         }
         90 => {
             if !P_GiveWeapon(g, player, wp_missile, false) {
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("You got the rocket launcher!");
-            sound = sfx_wpnup as i32;
+            sound = sfx_wpnup;
         }
         91 => {
             if !P_GiveWeapon(g, player, wp_plasma, false) {
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("You got the plasma gun!");
-            sound = sfx_wpnup as i32;
+            sound = sfx_wpnup;
         }
         92 => {
             if !P_GiveWeapon(
@@ -483,7 +483,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("You got the shotgun!");
-            sound = sfx_wpnup as i32;
+            sound = sfx_wpnup;
         }
         93 => {
             if !P_GiveWeapon(
@@ -495,7 +495,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
                 return;
             }
             player.get_mut(&mut g.g_game).message = Some("You got the super shotgun!");
-            sound = sfx_wpnup as i32;
+            sound = sfx_wpnup;
         }
         _ => {
             I_Error(g, "P_SpecialThing: Unknown gettable thing");
@@ -553,13 +553,13 @@ pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
         P_SetMobjState(
             g,
             target,
-            g.p_tick.mobj(target).info.get(&g.info).xdeathstate as statenum_t,
+            g.p_tick.mobj(target).info.get(&g.info).xdeathstate,
         );
     } else {
         P_SetMobjState(
             g,
             target,
-            g.p_tick.mobj(target).info.get(&g.info).deathstate as statenum_t,
+            g.p_tick.mobj(target).info.get(&g.info).deathstate,
         );
     }
     g.p_tick.mobj_mut(target).tics -= P_Random(g) & 3;
@@ -692,11 +692,7 @@ pub fn P_DamageMobj(
         && g.p_tick.mobj(target).flags & MF_SKULLFLY as i32 == 0
     {
         g.p_tick.mobj_mut(target).flags |= MF_JUSTHIT as i32;
-        P_SetMobjState(
-            g,
-            target,
-            g.p_tick.mobj(target).info.get(&g.info).painstate as statenum_t,
-        );
+        P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).painstate);
     }
     g.p_tick.mobj_mut(target).reactiontime = 0;
     if (g.p_tick.mobj(target).threshold == 0
@@ -708,14 +704,10 @@ pub fn P_DamageMobj(
         g.p_tick.mobj_mut(target).target = source;
         g.p_tick.mobj_mut(target).threshold = BASETHRESHOLD;
         if g.p_tick.mobj(target).state
-            == StateRef::from_index((g.p_tick.mobj(target).info.get(&g.info).spawnstate) as i64)
-            && g.p_tick.mobj(target).info.get(&g.info).seestate != S_NULL as i32
+            == StateRef::from_index(g.p_tick.mobj(target).info.get(&g.info).spawnstate)
+            && g.p_tick.mobj(target).info.get(&g.info).seestate != S_NULL
         {
-            P_SetMobjState(
-                g,
-                target,
-                g.p_tick.mobj(target).info.get(&g.info).seestate as statenum_t,
-            );
+            P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).seestate);
         }
     }
 }

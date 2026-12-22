@@ -725,7 +725,7 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: i32, mthing: mapthing_t) -> boo
         MT_TFOG,
     );
     if g.g_game.players[g.g_game.consoleplayer as usize].viewz != Fixed(1) {
-        S_StartSound(g, SoundOrigin::Mobj(mo), sfx_telept as i32);
+        S_StartSound(g, SoundOrigin::Mobj(mo), sfx_telept);
     }
     true
 }
@@ -1101,19 +1101,15 @@ pub fn G_InitNew(g: &mut GameState, mut skill: skill_t, mut episode: i32, mut ma
     M_ClearRandom(g);
     g.g_game.respawnmonsters = skill == sk_nightmare || g.d_main.respawnparm;
     if g.d_main.fastparm || skill == sk_nightmare && g.g_game.gameskill != sk_nightmare {
-        i = S_SARG_RUN1 as i32;
-        while i <= S_SARG_PAIN2 as i32 {
-            g.info.states[i as usize].tics >>= 1;
-            i += 1;
+        for state in S_SARG_RUN1..=S_SARG_PAIN2 {
+            g.info.states[state as usize].tics >>= 1;
         }
         g.info.mobjinfo[MT_BRUISERSHOT as i32 as usize].speed = (20 * FRACUNIT).0;
         g.info.mobjinfo[MT_HEADSHOT as i32 as usize].speed = (20 * FRACUNIT).0;
         g.info.mobjinfo[MT_TROOPSHOT as i32 as usize].speed = (20 * FRACUNIT).0;
     } else if skill != sk_nightmare && g.g_game.gameskill == sk_nightmare {
-        i = S_SARG_RUN1 as i32;
-        while i <= S_SARG_PAIN2 as i32 {
-            g.info.states[i as usize].tics <<= 1;
-            i += 1;
+        for state in S_SARG_RUN1..=S_SARG_PAIN2 {
+            g.info.states[state as usize].tics <<= 1;
         }
         g.info.mobjinfo[MT_BRUISERSHOT as i32 as usize].speed = (15 * FRACUNIT).0;
         g.info.mobjinfo[MT_HEADSHOT as i32 as usize].speed = (10 * FRACUNIT).0;
@@ -1629,7 +1625,7 @@ impl Default for GGameState {
     }
 }
 
-crate::arr_ref!(PlayerRef, player_t, GGameState, players);
+crate::arr_ref!(PlayerRef, player_t, GGameState, players, i64);
 impl PlayerRef {
     pub fn get(self, s: &GGameState) -> &player_t {
         &s.players[self.index() as usize]

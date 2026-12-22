@@ -620,18 +620,18 @@ impl SubsectorRef {
 
 #[macro_export]
 macro_rules! arr_ref {
-    ($name:ident, $ty:ty, $st:ty, $field:ident) => {
+    ($name:ident, $ty:ty, $st:ty, $field:ident, $idx:ty) => {
         /// Index into `$field` (replaces a `*mut` into that array).
         #[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
-        pub struct $name(pub i64);
+        pub struct $name(pub $idx);
         impl $name {
             /// 0 = none, otherwise index + 1 (so zeroed structs hold no reference).
             pub const NONE: $name = $name(0);
-            pub fn from_index(i: i64) -> $name {
-                $name(i + 1)
+            pub fn from_index(i: $idx) -> $name {
+                $name(i.wrapping_add(1))
             }
-            pub fn index(self) -> i64 {
-                self.0 - 1
+            pub fn index(self) -> $idx {
+                self.0.wrapping_sub(1)
             }
             pub fn is_none(self) -> bool {
                 self == $name::NONE

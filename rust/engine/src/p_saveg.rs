@@ -157,7 +157,7 @@ fn saveg_read_mobj_t(g: &mut GameState, str: &mut mobj_t) {
     saveg_readp(g);
     str.info = InfoRef::NONE;
     str.tics = saveg_read32(g);
-    str.state = StateRef::from_index(saveg_read32(g) as i64);
+    str.state = StateRef::from_index(saveg_read32(g) as statenum_t);
     str.flags = saveg_read32(g);
     str.health = saveg_read32(g);
     str.movedir = saveg_read32(g);
@@ -238,7 +238,7 @@ fn saveg_write_ticcmd_t(g: &mut GameState, str: &ticcmd_t) {
 fn saveg_read_pspdef_t(g: &mut GameState, str: &mut pspdef_t) {
     let state: i32 = saveg_read32(g);
     if state > 0 {
-        str.state = StateRef::from_index(state as i64);
+        str.state = StateRef::from_index(state as statenum_t);
     } else {
         str.state = StateRef::NONE;
     }

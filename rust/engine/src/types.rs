@@ -1288,28 +1288,28 @@ pub const MT_PLAYER: mobjtype_t = 0;
 #[derive(Copy, Clone)]
 pub struct mobjinfo_t {
     pub doomednum: i32,
-    pub spawnstate: i32,
+    pub spawnstate: statenum_t,
     pub spawnhealth: i32,
-    pub seestate: i32,
-    pub seesound: i32,
+    pub seestate: statenum_t,
+    pub seesound: sfxenum_t,
     pub reactiontime: i32,
-    pub attacksound: i32,
-    pub painstate: i32,
+    pub attacksound: sfxenum_t,
+    pub painstate: statenum_t,
     pub painchance: i32,
-    pub painsound: i32,
-    pub meleestate: i32,
-    pub missilestate: i32,
-    pub deathstate: i32,
-    pub xdeathstate: i32,
-    pub deathsound: i32,
+    pub painsound: sfxenum_t,
+    pub meleestate: statenum_t,
+    pub missilestate: statenum_t,
+    pub deathstate: statenum_t,
+    pub xdeathstate: statenum_t,
+    pub deathsound: sfxenum_t,
     pub speed: i32,
     pub radius: Fixed,
     pub height: Fixed,
     pub mass: i32,
     pub damage: i32,
-    pub activesound: i32,
+    pub activesound: sfxenum_t,
     pub flags: i32,
-    pub raisestate: i32,
+    pub raisestate: statenum_t,
 }
 #[derive(Copy, Clone, Default)]
 pub struct mobj_s {
@@ -1670,11 +1670,11 @@ pub use ammotype_t::*;
 #[derive(Copy, Clone)]
 pub struct weaponinfo_t {
     pub ammo: ammotype_t,
-    pub upstate: i32,
-    pub downstate: i32,
-    pub readystate: i32,
-    pub atkstate: i32,
-    pub flashstate: i32,
+    pub upstate: statenum_t,
+    pub downstate: statenum_t,
+    pub readystate: statenum_t,
+    pub atkstate: statenum_t,
+    pub flashstate: statenum_t,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum GameMission_t {
@@ -1983,112 +1983,115 @@ pub struct post_t {
     pub length: byte,
 }
 pub type column_t = post_t;
-pub type C2RustUnnamed_NUMSFX = u32;
-pub const NUMSFX: C2RustUnnamed_NUMSFX = 109;
-pub const sfx_radio: C2RustUnnamed_NUMSFX = 108;
-pub const sfx_skeatk: C2RustUnnamed_NUMSFX = 107;
-pub const sfx_skesit: C2RustUnnamed_NUMSFX = 106;
-pub const sfx_skeact: C2RustUnnamed_NUMSFX = 105;
-pub const sfx_keendt: C2RustUnnamed_NUMSFX = 104;
-pub const sfx_keenpn: C2RustUnnamed_NUMSFX = 103;
-pub const sfx_ssdth: C2RustUnnamed_NUMSFX = 102;
-pub const sfx_sssit: C2RustUnnamed_NUMSFX = 101;
-pub const sfx_mandth: C2RustUnnamed_NUMSFX = 100;
-pub const sfx_manatk: C2RustUnnamed_NUMSFX = 99;
-pub const sfx_bosdth: C2RustUnnamed_NUMSFX = 98;
-pub const sfx_bospn: C2RustUnnamed_NUMSFX = 97;
-pub const sfx_bossit: C2RustUnnamed_NUMSFX = 96;
-pub const sfx_boscub: C2RustUnnamed_NUMSFX = 95;
-pub const sfx_bospit: C2RustUnnamed_NUMSFX = 94;
-pub const sfx_getpow: C2RustUnnamed_NUMSFX = 93;
-pub const sfx_flamst: C2RustUnnamed_NUMSFX = 92;
-pub const sfx_flame: C2RustUnnamed_NUMSFX = 91;
-pub const sfx_itmbk: C2RustUnnamed_NUMSFX = 90;
-pub const sfx_bdcls: C2RustUnnamed_NUMSFX = 89;
-pub const sfx_bdopn: C2RustUnnamed_NUMSFX = 88;
-pub const sfx_tink: C2RustUnnamed_NUMSFX = 87;
-pub const sfx_metal: C2RustUnnamed_NUMSFX = 85;
-pub const sfx_hoof: C2RustUnnamed_NUMSFX = 84;
-pub const sfx_punch: C2RustUnnamed_NUMSFX = 83;
-pub const sfx_barexp: C2RustUnnamed_NUMSFX = 82;
-pub const sfx_noway: C2RustUnnamed_NUMSFX = 81;
-pub const sfx_vilact: C2RustUnnamed_NUMSFX = 80;
-pub const sfx_bspwlk: C2RustUnnamed_NUMSFX = 79;
-pub const sfx_bspact: C2RustUnnamed_NUMSFX = 78;
-pub const sfx_dmact: C2RustUnnamed_NUMSFX = 77;
-pub const sfx_bgact: C2RustUnnamed_NUMSFX = 76;
-pub const sfx_posact: C2RustUnnamed_NUMSFX = 75;
-pub const sfx_skedth: C2RustUnnamed_NUMSFX = 74;
-pub const sfx_pedth: C2RustUnnamed_NUMSFX = 73;
-pub const sfx_kntdth: C2RustUnnamed_NUMSFX = 72;
-pub const sfx_vildth: C2RustUnnamed_NUMSFX = 71;
-pub const sfx_bspdth: C2RustUnnamed_NUMSFX = 70;
-pub const sfx_spidth: C2RustUnnamed_NUMSFX = 69;
-pub const sfx_cybdth: C2RustUnnamed_NUMSFX = 68;
-pub const sfx_brsdth: C2RustUnnamed_NUMSFX = 67;
-pub const sfx_cacdth: C2RustUnnamed_NUMSFX = 65;
-pub const sfx_sgtdth: C2RustUnnamed_NUMSFX = 64;
-pub const sfx_bgdth1: C2RustUnnamed_NUMSFX = 62;
-pub const sfx_podth2: C2RustUnnamed_NUMSFX = 60;
-pub const sfx_podth1: C2RustUnnamed_NUMSFX = 59;
-pub const sfx_pdiehi: C2RustUnnamed_NUMSFX = 58;
-pub const sfx_pldeth: C2RustUnnamed_NUMSFX = 57;
-pub const sfx_skeswg: C2RustUnnamed_NUMSFX = 56;
-pub const sfx_claw: C2RustUnnamed_NUMSFX = 55;
-pub const sfx_vilatk: C2RustUnnamed_NUMSFX = 54;
-pub const sfx_skepch: C2RustUnnamed_NUMSFX = 53;
-pub const sfx_sgtatk: C2RustUnnamed_NUMSFX = 52;
-pub const sfx_sklatk: C2RustUnnamed_NUMSFX = 51;
-pub const sfx_pesit: C2RustUnnamed_NUMSFX = 50;
-pub const sfx_mansit: C2RustUnnamed_NUMSFX = 49;
-pub const sfx_vilsit: C2RustUnnamed_NUMSFX = 48;
-pub const sfx_kntsit: C2RustUnnamed_NUMSFX = 47;
-pub const sfx_bspsit: C2RustUnnamed_NUMSFX = 46;
-pub const sfx_spisit: C2RustUnnamed_NUMSFX = 45;
-pub const sfx_cybsit: C2RustUnnamed_NUMSFX = 44;
-pub const sfx_brssit: C2RustUnnamed_NUMSFX = 43;
-pub const sfx_cacsit: C2RustUnnamed_NUMSFX = 42;
-pub const sfx_sgtsit: C2RustUnnamed_NUMSFX = 41;
-pub const sfx_bgsit1: C2RustUnnamed_NUMSFX = 39;
-pub const sfx_posit3: C2RustUnnamed_NUMSFX = 38;
-pub const sfx_posit2: C2RustUnnamed_NUMSFX = 37;
-pub const sfx_posit1: C2RustUnnamed_NUMSFX = 36;
-pub const sfx_telept: C2RustUnnamed_NUMSFX = 35;
-pub const sfx_oof: C2RustUnnamed_NUMSFX = 34;
-pub const sfx_wpnup: C2RustUnnamed_NUMSFX = 33;
-pub const sfx_itemup: C2RustUnnamed_NUMSFX = 32;
-pub const sfx_slop: C2RustUnnamed_NUMSFX = 31;
-pub const sfx_pepain: C2RustUnnamed_NUMSFX = 30;
-pub const sfx_mnpain: C2RustUnnamed_NUMSFX = 29;
-pub const sfx_vipain: C2RustUnnamed_NUMSFX = 28;
-pub const sfx_popain: C2RustUnnamed_NUMSFX = 27;
-pub const sfx_dmpain: C2RustUnnamed_NUMSFX = 26;
-pub const sfx_plpain: C2RustUnnamed_NUMSFX = 25;
-pub const sfx_swtchx: C2RustUnnamed_NUMSFX = 24;
-pub const sfx_swtchn: C2RustUnnamed_NUMSFX = 23;
-pub const sfx_stnmov: C2RustUnnamed_NUMSFX = 22;
-pub const sfx_dorcls: C2RustUnnamed_NUMSFX = 21;
-pub const sfx_doropn: C2RustUnnamed_NUMSFX = 20;
-pub const sfx_pstop: C2RustUnnamed_NUMSFX = 19;
-pub const sfx_pstart: C2RustUnnamed_NUMSFX = 18;
-pub const sfx_firxpl: C2RustUnnamed_NUMSFX = 17;
-pub const sfx_firsht: C2RustUnnamed_NUMSFX = 16;
-pub const sfx_rxplod: C2RustUnnamed_NUMSFX = 15;
-pub const sfx_rlaunc: C2RustUnnamed_NUMSFX = 14;
-pub const sfx_sawhit: C2RustUnnamed_NUMSFX = 13;
-pub const sfx_sawful: C2RustUnnamed_NUMSFX = 12;
-pub const sfx_sawidl: C2RustUnnamed_NUMSFX = 11;
-pub const sfx_sawup: C2RustUnnamed_NUMSFX = 10;
-pub const sfx_bfg: C2RustUnnamed_NUMSFX = 9;
-pub const sfx_plasma: C2RustUnnamed_NUMSFX = 8;
-pub const sfx_dbload: C2RustUnnamed_NUMSFX = 7;
-pub const sfx_dbcls: C2RustUnnamed_NUMSFX = 6;
-pub const sfx_dbopn: C2RustUnnamed_NUMSFX = 5;
-pub const sfx_dshtgn: C2RustUnnamed_NUMSFX = 4;
-pub const sfx_sgcock: C2RustUnnamed_NUMSFX = 3;
-pub const sfx_shotgn: C2RustUnnamed_NUMSFX = 2;
-pub const sfx_pistol: C2RustUnnamed_NUMSFX = 1;
-pub const sfx_None: C2RustUnnamed_NUMSFX = 0;
+pub type sfxenum_t = u32;
+pub const NUMSFX: sfxenum_t = 109;
+pub const sfx_radio: sfxenum_t = 108;
+pub const sfx_skeatk: sfxenum_t = 107;
+pub const sfx_skesit: sfxenum_t = 106;
+pub const sfx_skeact: sfxenum_t = 105;
+pub const sfx_keendt: sfxenum_t = 104;
+pub const sfx_keenpn: sfxenum_t = 103;
+pub const sfx_ssdth: sfxenum_t = 102;
+pub const sfx_sssit: sfxenum_t = 101;
+pub const sfx_mandth: sfxenum_t = 100;
+pub const sfx_manatk: sfxenum_t = 99;
+pub const sfx_bosdth: sfxenum_t = 98;
+pub const sfx_bospn: sfxenum_t = 97;
+pub const sfx_bossit: sfxenum_t = 96;
+pub const sfx_boscub: sfxenum_t = 95;
+pub const sfx_bospit: sfxenum_t = 94;
+pub const sfx_getpow: sfxenum_t = 93;
+pub const sfx_flamst: sfxenum_t = 92;
+pub const sfx_flame: sfxenum_t = 91;
+pub const sfx_itmbk: sfxenum_t = 90;
+pub const sfx_bdcls: sfxenum_t = 89;
+pub const sfx_bdopn: sfxenum_t = 88;
+pub const sfx_tink: sfxenum_t = 87;
+pub const sfx_metal: sfxenum_t = 85;
+pub const sfx_hoof: sfxenum_t = 84;
+pub const sfx_punch: sfxenum_t = 83;
+pub const sfx_barexp: sfxenum_t = 82;
+pub const sfx_noway: sfxenum_t = 81;
+pub const sfx_vilact: sfxenum_t = 80;
+pub const sfx_bspwlk: sfxenum_t = 79;
+pub const sfx_bspact: sfxenum_t = 78;
+pub const sfx_dmact: sfxenum_t = 77;
+pub const sfx_bgact: sfxenum_t = 76;
+pub const sfx_posact: sfxenum_t = 75;
+pub const sfx_skedth: sfxenum_t = 74;
+pub const sfx_pedth: sfxenum_t = 73;
+pub const sfx_kntdth: sfxenum_t = 72;
+pub const sfx_vildth: sfxenum_t = 71;
+pub const sfx_bspdth: sfxenum_t = 70;
+pub const sfx_spidth: sfxenum_t = 69;
+pub const sfx_cybdth: sfxenum_t = 68;
+pub const sfx_brsdth: sfxenum_t = 67;
+pub const sfx_cacdth: sfxenum_t = 65;
+pub const sfx_sgtdth: sfxenum_t = 64;
+pub const sfx_bgdth1: sfxenum_t = 62;
+pub const sfx_bgdth2: sfxenum_t = 63;
+pub const sfx_podth2: sfxenum_t = 60;
+pub const sfx_podth3: sfxenum_t = 61;
+pub const sfx_podth1: sfxenum_t = 59;
+pub const sfx_pdiehi: sfxenum_t = 58;
+pub const sfx_pldeth: sfxenum_t = 57;
+pub const sfx_skeswg: sfxenum_t = 56;
+pub const sfx_claw: sfxenum_t = 55;
+pub const sfx_vilatk: sfxenum_t = 54;
+pub const sfx_skepch: sfxenum_t = 53;
+pub const sfx_sgtatk: sfxenum_t = 52;
+pub const sfx_sklatk: sfxenum_t = 51;
+pub const sfx_pesit: sfxenum_t = 50;
+pub const sfx_mansit: sfxenum_t = 49;
+pub const sfx_vilsit: sfxenum_t = 48;
+pub const sfx_kntsit: sfxenum_t = 47;
+pub const sfx_bspsit: sfxenum_t = 46;
+pub const sfx_spisit: sfxenum_t = 45;
+pub const sfx_cybsit: sfxenum_t = 44;
+pub const sfx_brssit: sfxenum_t = 43;
+pub const sfx_cacsit: sfxenum_t = 42;
+pub const sfx_sgtsit: sfxenum_t = 41;
+pub const sfx_bgsit1: sfxenum_t = 39;
+pub const sfx_bgsit2: sfxenum_t = 40;
+pub const sfx_posit3: sfxenum_t = 38;
+pub const sfx_posit2: sfxenum_t = 37;
+pub const sfx_posit1: sfxenum_t = 36;
+pub const sfx_telept: sfxenum_t = 35;
+pub const sfx_oof: sfxenum_t = 34;
+pub const sfx_wpnup: sfxenum_t = 33;
+pub const sfx_itemup: sfxenum_t = 32;
+pub const sfx_slop: sfxenum_t = 31;
+pub const sfx_pepain: sfxenum_t = 30;
+pub const sfx_mnpain: sfxenum_t = 29;
+pub const sfx_vipain: sfxenum_t = 28;
+pub const sfx_popain: sfxenum_t = 27;
+pub const sfx_dmpain: sfxenum_t = 26;
+pub const sfx_plpain: sfxenum_t = 25;
+pub const sfx_swtchx: sfxenum_t = 24;
+pub const sfx_swtchn: sfxenum_t = 23;
+pub const sfx_stnmov: sfxenum_t = 22;
+pub const sfx_dorcls: sfxenum_t = 21;
+pub const sfx_doropn: sfxenum_t = 20;
+pub const sfx_pstop: sfxenum_t = 19;
+pub const sfx_pstart: sfxenum_t = 18;
+pub const sfx_firxpl: sfxenum_t = 17;
+pub const sfx_firsht: sfxenum_t = 16;
+pub const sfx_rxplod: sfxenum_t = 15;
+pub const sfx_rlaunc: sfxenum_t = 14;
+pub const sfx_sawhit: sfxenum_t = 13;
+pub const sfx_sawful: sfxenum_t = 12;
+pub const sfx_sawidl: sfxenum_t = 11;
+pub const sfx_sawup: sfxenum_t = 10;
+pub const sfx_bfg: sfxenum_t = 9;
+pub const sfx_plasma: sfxenum_t = 8;
+pub const sfx_dbload: sfxenum_t = 7;
+pub const sfx_dbcls: sfxenum_t = 6;
+pub const sfx_dbopn: sfxenum_t = 5;
+pub const sfx_dshtgn: sfxenum_t = 4;
+pub const sfx_sgcock: sfxenum_t = 3;
+pub const sfx_shotgn: sfxenum_t = 2;
+pub const sfx_pistol: sfxenum_t = 1;
+pub const sfx_None: sfxenum_t = 0;
 #[derive(Copy, Clone)]
 pub struct spriteframe_t {
     pub rotate: u32,

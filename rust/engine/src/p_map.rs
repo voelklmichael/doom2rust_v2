@@ -169,7 +169,7 @@ pub fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> bool {
         g.p_tick.mobj_mut(g.p_map.tmthing).momx = g.p_tick.mobj(g.p_map.tmthing).momy;
         {
             let __a0 = g.p_map.tmthing;
-            let __a1 = g.p_tick.mobj(g.p_map.tmthing).info.get(&g.info).spawnstate as statenum_t;
+            let __a1 = g.p_tick.mobj(g.p_map.tmthing).info.get(&g.info).spawnstate;
             P_SetMobjState(g, __a0, __a1);
         };
         return false;
@@ -805,7 +805,7 @@ pub fn PTR_UseTraverse(g: &mut GameState, in_0: intercept_t) -> bool {
         if g.p_maputl.openrange <= Fixed(0) {
             {
                 let __a0 = SoundOrigin::mobj(g.p_map.usething);
-                S_StartSound(g, __a0, sfx_noway as i32);
+                S_StartSound(g, __a0, sfx_noway);
             };
             return false;
         }
