@@ -20,25 +20,80 @@ use crate::p_spec::{P_CrossSpecialLine, P_ShootSpecialLine};
 use crate::p_switch::P_UseSpecialLine;
 use crate::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::s_sound::{S_StartSound, SoundOrigin};
-pub fn PIT_StompThing(g: &mut GameState, thing: MobjRef) -> bool {
+/// A position check: the box tested, and what was found there.
+pub struct Clip {
+    thing: MobjRef,
+    flags: i32,
+    x: Fixed,
+    y: Fixed,
+    bbox: [Fixed; 4],
+    /// Highest floor and lowest ceiling under the box, and the lowest floor touched.
+    pub floorz: Fixed,
+    pub ceilingz: Fixed,
+    dropoffz: Fixed,
+    /// The line that lowered `ceilingz`.
+    pub ceilingline: LineRef,
+    /// Special lines touched.
+    pub spechit: [LineRef; 20],
+    pub numspechit: i32,
+}
+impl Clip {
+    /// The box of `thing` moved to `(x, y)`, with the heights of the sector there.
+    fn new(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> Clip {
+        let mo = g.p_tick.mobj(thing);
+        let (flags, radius) = (mo.flags, mo.radius);
+        let mut bbox = [Fixed(0); 4];
+        bbox[BOXTOP] = y + radius;
+        bbox[BOXBOTTOM] = y - radius;
+        bbox[BOXRIGHT] = x + radius;
+        bbox[BOXLEFT] = x - radius;
+        let subsector: SubsectorRef = R_PointInSubsector(g, x, y);
+        let sector = subsector.get(&g.p_setup).sector.get(&g.p_setup);
+        let (floorz, ceilingz) = (sector.floorheight, sector.ceilingheight);
+        g.r_main.validcount += 1;
+        Clip {
+            thing,
+            flags,
+            x,
+            y,
+            bbox,
+            floorz,
+            ceilingz,
+            dropoffz: floorz,
+            ceilingline: LineRef::NONE,
+            spechit: [LineRef::NONE; 20],
+            numspechit: 0,
+        }
+    }
+}
+
+/// The outcome of `P_TryMove`.
+pub struct Move {
+    pub moved: bool,
+    /// The thing would fit there at another height.
+    pub floatok: bool,
+    pub clip: Clip,
+}
+
+fn stomp_thing(g: &mut GameState, clip: &Clip, thing: MobjRef) -> bool {
     if g.p_tick.mobj(thing).flags & MF_SHOOTABLE == 0 {
         return true;
     }
-    let blockdist: Fixed = g.p_tick.mobj(thing).radius + g.p_tick.mobj(g.p_map.tmthing).radius;
-    if (g.p_tick.mobj(thing).x - g.p_map.tmx).wrapping_abs() >= blockdist
-        || (g.p_tick.mobj(thing).y - g.p_map.tmy).wrapping_abs() >= blockdist
+    let blockdist: Fixed = g.p_tick.mobj(thing).radius + g.p_tick.mobj(clip.thing).radius;
+    if (g.p_tick.mobj(thing).x - clip.x).wrapping_abs() >= blockdist
+        || (g.p_tick.mobj(thing).y - clip.y).wrapping_abs() >= blockdist
     {
         return true;
     }
-    if thing == g.p_map.tmthing {
+    if thing == clip.thing {
         return true;
     }
-    if g.p_tick.mobj(g.p_map.tmthing).player.is_none() && g.g_game.gamemap != 30 {
+    if g.p_tick.mobj(clip.thing).player.is_none() && g.g_game.gamemap != 30 {
         return false;
     }
     {
-        let __a1 = g.p_map.tmthing;
-        let __a2 = g.p_map.tmthing;
+        let __a1 = clip.thing;
+        let __a2 = clip.thing;
         P_DamageMobj(g, thing, __a1, __a2, 10000);
     };
     true
@@ -47,34 +102,17 @@ pub fn P_TeleportMove(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> 
     let mut bx: i32;
     let mut by: i32;
 
-    g.p_map.tmthing = thing;
-    g.p_map.tmflags = g.p_tick.mobj(thing).flags;
-    g.p_map.tmx = x;
-    g.p_map.tmy = y;
-    g.p_map.tmbbox[BOXTOP] = y + g.p_tick.mobj(g.p_map.tmthing).radius;
-    g.p_map.tmbbox[BOXBOTTOM] = y - g.p_tick.mobj(g.p_map.tmthing).radius;
-    g.p_map.tmbbox[BOXRIGHT] = x + g.p_tick.mobj(g.p_map.tmthing).radius;
-    g.p_map.tmbbox[BOXLEFT] = x - g.p_tick.mobj(g.p_map.tmthing).radius;
-    let newsubsec: SubsectorRef = R_PointInSubsector(g, x, y);
-    g.p_map.ceilingline = LineRef::NONE;
-    g.p_map.tmdropoffz = (newsubsec.get(&g.p_setup).sector)
-        .get(&g.p_setup)
-        .floorheight;
-    g.p_map.tmfloorz = g.p_map.tmdropoffz;
-    g.p_map.tmceilingz = (newsubsec.get(&g.p_setup).sector)
-        .get(&g.p_setup)
-        .ceilingheight;
-    g.r_main.validcount += 1;
-    g.p_map.numspechit = 0;
-    let xl: i32 = (g.p_map.tmbbox[BOXLEFT] - g.p_setup.bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
-    let xh: i32 = (g.p_map.tmbbox[BOXRIGHT] - g.p_setup.bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
-    let yl: i32 = (g.p_map.tmbbox[BOXBOTTOM] - g.p_setup.bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
-    let yh: i32 = (g.p_map.tmbbox[BOXTOP] - g.p_setup.bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+    let clip = Clip::new(g, thing, x, y);
+    g.p_map.teleports += 1;
+    let xl: i32 = (clip.bbox[BOXLEFT] - g.p_setup.bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+    let xh: i32 = (clip.bbox[BOXRIGHT] - g.p_setup.bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+    let yl: i32 = (clip.bbox[BOXBOTTOM] - g.p_setup.bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+    let yh: i32 = (clip.bbox[BOXTOP] - g.p_setup.bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
     bx = xl;
     while bx <= xh {
         by = yl;
         while by <= yh {
-            if !P_BlockThingsIterator(g, bx, by, PIT_StompThing) {
+            if !P_BlockThingsIterator(g, bx, by, |g, th| stomp_thing(g, &clip, th)) {
                 return false;
             }
             by += 1;
@@ -82,110 +120,108 @@ pub fn P_TeleportMove(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> 
         bx += 1;
     }
     P_UnsetThingPosition(g, thing);
-    g.p_tick.mobj_mut(thing).floorz = g.p_map.tmfloorz;
-    g.p_tick.mobj_mut(thing).ceilingz = g.p_map.tmceilingz;
+    g.p_tick.mobj_mut(thing).floorz = clip.floorz;
+    g.p_tick.mobj_mut(thing).ceilingz = clip.ceilingz;
     g.p_tick.mobj_mut(thing).x = x;
     g.p_tick.mobj_mut(thing).y = y;
     P_SetThingPosition(g, thing);
     true
 }
-pub fn PIT_CheckLine(g: &mut GameState, ld: LineRef) -> bool {
-    if g.p_map.tmbbox[BOXRIGHT] <= ld.get(&g.p_setup).bbox[BOXLEFT]
-        || g.p_map.tmbbox[BOXLEFT] >= ld.get(&g.p_setup).bbox[BOXRIGHT]
-        || g.p_map.tmbbox[BOXTOP] <= ld.get(&g.p_setup).bbox[BOXBOTTOM]
-        || g.p_map.tmbbox[BOXBOTTOM] >= ld.get(&g.p_setup).bbox[BOXTOP]
+fn check_line(g: &mut GameState, clip: &mut Clip, ld: LineRef) -> bool {
+    if clip.bbox[BOXRIGHT] <= ld.get(&g.p_setup).bbox[BOXLEFT]
+        || clip.bbox[BOXLEFT] >= ld.get(&g.p_setup).bbox[BOXRIGHT]
+        || clip.bbox[BOXTOP] <= ld.get(&g.p_setup).bbox[BOXBOTTOM]
+        || clip.bbox[BOXBOTTOM] >= ld.get(&g.p_setup).bbox[BOXTOP]
     {
         return true;
     }
-    if P_BoxOnLineSide(&g.p_setup, &g.p_map.tmbbox, ld) != -1 {
+    if P_BoxOnLineSide(&g.p_setup, &clip.bbox, ld) != -1 {
         return true;
     }
     if ld.get(&g.p_setup).backsector.is_none() {
         return false;
     }
-    if g.p_tick.mobj(g.p_map.tmthing).flags & MF_MISSILE == 0 {
+    if g.p_tick.mobj(clip.thing).flags & MF_MISSILE == 0 {
         if ld.get(&g.p_setup).flags as i32 & ML_BLOCKING != 0 {
             return false;
         }
-        if g.p_tick.mobj(g.p_map.tmthing).player.is_none()
+        if g.p_tick.mobj(clip.thing).player.is_none()
             && ld.get(&g.p_setup).flags as i32 & ML_BLOCKMONSTERS != 0
         {
             return false;
         }
     }
     let open = P_LineOpening(&g.p_setup, &mut g.p_maputl, ld);
-    if open.top < g.p_map.tmceilingz {
-        g.p_map.tmceilingz = open.top;
-        g.p_map.ceilingline = ld;
+    if open.top < clip.ceilingz {
+        clip.ceilingz = open.top;
+        clip.ceilingline = ld;
     }
-    if open.bottom > g.p_map.tmfloorz {
-        g.p_map.tmfloorz = open.bottom;
+    if open.bottom > clip.floorz {
+        clip.floorz = open.bottom;
     }
-    if open.lowfloor < g.p_map.tmdropoffz {
-        g.p_map.tmdropoffz = open.lowfloor;
+    if open.lowfloor < clip.dropoffz {
+        clip.dropoffz = open.lowfloor;
     }
     if ld.get(&g.p_setup).special != 0 {
-        g.p_map.spechit[g.p_map.numspechit as usize] = ld;
-        g.p_map.numspechit += 1;
-        if g.p_map.numspechit > MAXSPECIALCROSS_ORIGINAL {
-            SpechitOverrun(g, ld);
+        clip.spechit[clip.numspechit as usize] = ld;
+        clip.numspechit += 1;
+        if clip.numspechit > MAXSPECIALCROSS_ORIGINAL {
+            SpechitOverrun(g, clip, ld);
         }
     }
     true
 }
-pub fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> bool {
+fn check_thing(g: &mut GameState, clip: &Clip, thing: MobjRef) -> bool {
     let solid: bool;
     let damage: i32;
     if g.p_tick.mobj(thing).flags & (MF_SOLID | MF_SPECIAL | MF_SHOOTABLE) == 0 {
         return true;
     }
-    let blockdist: Fixed = g.p_tick.mobj(thing).radius + g.p_tick.mobj(g.p_map.tmthing).radius;
-    if (g.p_tick.mobj(thing).x - g.p_map.tmx).wrapping_abs() >= blockdist
-        || (g.p_tick.mobj(thing).y - g.p_map.tmy).wrapping_abs() >= blockdist
+    let blockdist: Fixed = g.p_tick.mobj(thing).radius + g.p_tick.mobj(clip.thing).radius;
+    if (g.p_tick.mobj(thing).x - clip.x).wrapping_abs() >= blockdist
+        || (g.p_tick.mobj(thing).y - clip.y).wrapping_abs() >= blockdist
     {
         return true;
     }
-    if thing == g.p_map.tmthing {
+    if thing == clip.thing {
         return true;
     }
-    if g.p_tick.mobj(g.p_map.tmthing).flags & MF_SKULLFLY != 0 {
-        damage = (P_Random(g) % 8 + 1) * g.p_tick.mobj(g.p_map.tmthing).info.get(&g.info).damage;
+    if g.p_tick.mobj(clip.thing).flags & MF_SKULLFLY != 0 {
+        damage = (P_Random(g) % 8 + 1) * g.p_tick.mobj(clip.thing).info.get(&g.info).damage;
         {
-            let __a1 = g.p_map.tmthing;
-            let __a2 = g.p_map.tmthing;
+            let __a1 = clip.thing;
+            let __a2 = clip.thing;
             P_DamageMobj(g, thing, __a1, __a2, damage);
         };
-        g.p_tick.mobj_mut(g.p_map.tmthing).flags &= !(MF_SKULLFLY);
-        g.p_tick.mobj_mut(g.p_map.tmthing).momz = Fixed(0);
-        g.p_tick.mobj_mut(g.p_map.tmthing).momy = g.p_tick.mobj(g.p_map.tmthing).momz;
-        g.p_tick.mobj_mut(g.p_map.tmthing).momx = g.p_tick.mobj(g.p_map.tmthing).momy;
+        g.p_tick.mobj_mut(clip.thing).flags &= !(MF_SKULLFLY);
+        g.p_tick.mobj_mut(clip.thing).momz = Fixed(0);
+        g.p_tick.mobj_mut(clip.thing).momy = g.p_tick.mobj(clip.thing).momz;
+        g.p_tick.mobj_mut(clip.thing).momx = g.p_tick.mobj(clip.thing).momy;
         {
-            let __a0 = g.p_map.tmthing;
-            let __a1 = g.p_tick.mobj(g.p_map.tmthing).info.get(&g.info).spawnstate;
+            let __a0 = clip.thing;
+            let __a1 = g.p_tick.mobj(clip.thing).info.get(&g.info).spawnstate;
             P_SetMobjState(g, __a0, __a1);
         };
         return false;
     }
-    if g.p_tick.mobj(g.p_map.tmthing).flags & MF_MISSILE != 0 {
-        if g.p_tick.mobj(g.p_map.tmthing).z > g.p_tick.mobj(thing).z + g.p_tick.mobj(thing).height {
+    if g.p_tick.mobj(clip.thing).flags & MF_MISSILE != 0 {
+        if g.p_tick.mobj(clip.thing).z > g.p_tick.mobj(thing).z + g.p_tick.mobj(thing).height {
             return true;
         }
-        if g.p_tick.mobj(g.p_map.tmthing).z + g.p_tick.mobj(g.p_map.tmthing).height
-            < g.p_tick.mobj(thing).z
-        {
+        if g.p_tick.mobj(clip.thing).z + g.p_tick.mobj(clip.thing).height < g.p_tick.mobj(thing).z {
             return true;
         }
-        if !!g.p_tick.alive(g.p_tick.mobj(g.p_map.tmthing).target)
-            && (g.p_tick.mobj(g.p_tick.mobj(g.p_map.tmthing).target).type_0
+        if !!g.p_tick.alive(g.p_tick.mobj(clip.thing).target)
+            && (g.p_tick.mobj(g.p_tick.mobj(clip.thing).target).type_0
                 == g.p_tick.mobj(thing).type_0
-                || g.p_tick.mobj(g.p_tick.mobj(g.p_map.tmthing).target).type_0
+                || g.p_tick.mobj(g.p_tick.mobj(clip.thing).target).type_0
                     == MT_KNIGHT as i32 as u32
                     && g.p_tick.mobj(thing).type_0 == MT_BRUISER as i32 as u32
-                || g.p_tick.mobj(g.p_tick.mobj(g.p_map.tmthing).target).type_0
+                || g.p_tick.mobj(g.p_tick.mobj(clip.thing).target).type_0
                     == MT_BRUISER as i32 as u32
                     && g.p_tick.mobj(thing).type_0 == MT_KNIGHT as i32 as u32)
         {
-            if thing == g.p_tick.mobj(g.p_map.tmthing).target {
+            if thing == g.p_tick.mobj(clip.thing).target {
                 return true;
             }
             if g.p_tick.mobj(thing).type_0 != MT_PLAYER as i32 as u32 && deh_species_infighting == 0
@@ -196,19 +232,19 @@ pub fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> bool {
         if g.p_tick.mobj(thing).flags & MF_SHOOTABLE == 0 {
             return g.p_tick.mobj(thing).flags & MF_SOLID == 0;
         }
-        damage = (P_Random(g) % 8 + 1) * g.p_tick.mobj(g.p_map.tmthing).info.get(&g.info).damage;
+        damage = (P_Random(g) % 8 + 1) * g.p_tick.mobj(clip.thing).info.get(&g.info).damage;
         {
-            let __a1 = g.p_map.tmthing;
-            let __a2 = g.p_tick.mobj(g.p_map.tmthing).target;
+            let __a1 = clip.thing;
+            let __a2 = g.p_tick.mobj(clip.thing).target;
             P_DamageMobj(g, thing, __a1, __a2, damage);
         };
         return false;
     }
     if g.p_tick.mobj(thing).flags & MF_SPECIAL != 0 {
         solid = (g.p_tick.mobj(thing).flags & MF_SOLID) != 0;
-        if g.p_map.tmflags & MF_PICKUP != 0 {
+        if clip.flags & MF_PICKUP != 0 {
             {
-                let __a1 = g.p_map.tmthing;
+                let __a1 = clip.thing;
                 P_TouchSpecialThing(g, thing, __a1);
             };
         }
@@ -216,7 +252,8 @@ pub fn PIT_CheckThing(g: &mut GameState, thing: MobjRef) -> bool {
     }
     g.p_tick.mobj(thing).flags & MF_SOLID == 0
 }
-pub fn P_CheckPosition(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
+/// Whether `thing` fits at `(x, y)`, and what it would stand on and touch there.
+pub fn P_CheckPosition(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> (bool, Clip) {
     let mut xl: i32;
     let mut xh: i32;
     let mut yl: i32;
@@ -224,101 +261,96 @@ pub fn P_CheckPosition(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) ->
     let mut bx: i32;
     let mut by: i32;
 
-    g.p_map.tmthing = thing;
-    g.p_map.tmflags = g.p_tick.mobj(thing).flags;
-    g.p_map.tmx = x;
-    g.p_map.tmy = y;
-    g.p_map.tmbbox[BOXTOP] = y + g.p_tick.mobj(g.p_map.tmthing).radius;
-    g.p_map.tmbbox[BOXBOTTOM] = y - g.p_tick.mobj(g.p_map.tmthing).radius;
-    g.p_map.tmbbox[BOXRIGHT] = x + g.p_tick.mobj(g.p_map.tmthing).radius;
-    g.p_map.tmbbox[BOXLEFT] = x - g.p_tick.mobj(g.p_map.tmthing).radius;
-    let newsubsec: SubsectorRef = R_PointInSubsector(g, x, y);
-    g.p_map.ceilingline = LineRef::NONE;
-    g.p_map.tmdropoffz = (newsubsec.get(&g.p_setup).sector)
-        .get(&g.p_setup)
-        .floorheight;
-    g.p_map.tmfloorz = g.p_map.tmdropoffz;
-    g.p_map.tmceilingz = (newsubsec.get(&g.p_setup).sector)
-        .get(&g.p_setup)
-        .ceilingheight;
-    g.r_main.validcount += 1;
-    g.p_map.numspechit = 0;
-    if g.p_map.tmflags & MF_NOCLIP != 0 {
-        return true;
+    let mut clip = Clip::new(g, thing, x, y);
+    if clip.flags & MF_NOCLIP != 0 {
+        return (true, clip);
     }
-    xl = (g.p_map.tmbbox[BOXLEFT] - g.p_setup.bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
-    xh = (g.p_map.tmbbox[BOXRIGHT] - g.p_setup.bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
-    yl = (g.p_map.tmbbox[BOXBOTTOM] - g.p_setup.bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
-    yh = (g.p_map.tmbbox[BOXTOP] - g.p_setup.bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+    xl = (clip.bbox[BOXLEFT] - g.p_setup.bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+    xh = (clip.bbox[BOXRIGHT] - g.p_setup.bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+    yl = (clip.bbox[BOXBOTTOM] - g.p_setup.bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+    yh = (clip.bbox[BOXTOP] - g.p_setup.bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
     bx = xl;
     while bx <= xh {
         by = yl;
         while by <= yh {
-            if !P_BlockThingsIterator(g, bx, by, PIT_CheckThing) {
-                return false;
+            if !P_BlockThingsIterator(g, bx, by, |g, th| check_thing(g, &clip, th)) {
+                return (false, clip);
             }
             by += 1;
         }
         bx += 1;
     }
-    xl = (g.p_map.tmbbox[BOXLEFT] - g.p_setup.bmaporgx) >> MAPBLOCKSHIFT;
-    xh = (g.p_map.tmbbox[BOXRIGHT] - g.p_setup.bmaporgx) >> MAPBLOCKSHIFT;
-    yl = (g.p_map.tmbbox[BOXBOTTOM] - g.p_setup.bmaporgy) >> MAPBLOCKSHIFT;
-    yh = (g.p_map.tmbbox[BOXTOP] - g.p_setup.bmaporgy) >> MAPBLOCKSHIFT;
+    xl = (clip.bbox[BOXLEFT] - g.p_setup.bmaporgx) >> MAPBLOCKSHIFT;
+    xh = (clip.bbox[BOXRIGHT] - g.p_setup.bmaporgx) >> MAPBLOCKSHIFT;
+    yl = (clip.bbox[BOXBOTTOM] - g.p_setup.bmaporgy) >> MAPBLOCKSHIFT;
+    yh = (clip.bbox[BOXTOP] - g.p_setup.bmaporgy) >> MAPBLOCKSHIFT;
     bx = xl;
     while bx <= xh {
         by = yl;
         while by <= yh {
-            if !P_BlockLinesIterator(g, bx, by, Some(PIT_CheckLine)) {
-                return false;
+            if !P_BlockLinesIterator(g, bx, by, |g, ld| check_line(g, &mut clip, ld)) {
+                return (false, clip);
             }
             by += 1;
         }
         bx += 1;
     }
-    true
+    (true, clip)
 }
-pub fn P_TryMove(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
+/// Moves `thing` to `(x, y)` if it can get there, crossing any special lines on the way.
+pub fn P_TryMove(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> Move {
     let mut side: i32;
     let mut oldside: i32;
     let mut ld: LineRef;
-    g.p_map.floatok = false;
-    if !P_CheckPosition(g, thing, x, y) {
-        return false;
+    let (fits, mut clip) = P_CheckPosition(g, thing, x, y);
+    let mut floatok = false;
+    macro_rules! stop {
+        ($moved:expr) => {
+            return Move {
+                moved: $moved,
+                floatok,
+                clip,
+            }
+        };
+    }
+    if !fits {
+        stop!(false);
     }
     if g.p_tick.mobj(thing).flags & MF_NOCLIP == 0 {
-        if g.p_map.tmceilingz - g.p_map.tmfloorz < g.p_tick.mobj(thing).height {
-            return false;
+        if clip.ceilingz - clip.floorz < g.p_tick.mobj(thing).height {
+            stop!(false);
         }
-        g.p_map.floatok = true;
+        floatok = true;
         if g.p_tick.mobj(thing).flags & MF_TELEPORT == 0
-            && g.p_map.tmceilingz - g.p_tick.mobj(thing).z < g.p_tick.mobj(thing).height
+            && clip.ceilingz - g.p_tick.mobj(thing).z < g.p_tick.mobj(thing).height
         {
-            return false;
+            stop!(false);
         }
         if g.p_tick.mobj(thing).flags & MF_TELEPORT == 0
-            && g.p_map.tmfloorz - g.p_tick.mobj(thing).z > 24 * FRACUNIT
+            && clip.floorz - g.p_tick.mobj(thing).z > 24 * FRACUNIT
         {
-            return false;
+            stop!(false);
         }
         if g.p_tick.mobj(thing).flags & (MF_DROPOFF | MF_FLOAT) == 0
-            && g.p_map.tmfloorz - g.p_map.tmdropoffz > 24 * FRACUNIT
+            && clip.floorz - clip.dropoffz > 24 * FRACUNIT
         {
-            return false;
+            stop!(false);
         }
     }
     P_UnsetThingPosition(g, thing);
     let oldx: Fixed = g.p_tick.mobj(thing).x;
     let oldy: Fixed = g.p_tick.mobj(thing).y;
-    g.p_tick.mobj_mut(thing).floorz = g.p_map.tmfloorz;
-    g.p_tick.mobj_mut(thing).ceilingz = g.p_map.tmceilingz;
+    g.p_tick.mobj_mut(thing).floorz = clip.floorz;
+    g.p_tick.mobj_mut(thing).ceilingz = clip.ceilingz;
     g.p_tick.mobj_mut(thing).x = x;
     g.p_tick.mobj_mut(thing).y = y;
     P_SetThingPosition(g, thing);
     if g.p_tick.mobj(thing).flags & (MF_TELEPORT | MF_NOCLIP) == 0 {
-        while g.p_map.numspechit != 0 {
-            g.p_map.numspechit -= 1;
-            ld = g.p_map.spechit[g.p_map.numspechit as usize];
+        let teleports = g.p_map.teleports;
+        // a teleport on the way ends the crossing
+        while clip.numspechit != 0 && g.p_map.teleports == teleports {
+            clip.numspechit -= 1;
+            ld = clip.spechit[clip.numspechit as usize];
             side = P_PointOnLineSide(
                 &g.p_setup,
                 g.p_tick.mobj(thing).x,
@@ -334,13 +366,13 @@ pub fn P_TryMove(g: &mut GameState, thing: MobjRef, x: Fixed, y: Fixed) -> bool 
             }
         }
     }
-    true
+    stop!(true)
 }
 pub fn P_ThingHeightClip(g: &mut GameState, thing: MobjRef) -> bool {
     let onfloor: bool = g.p_tick.mobj(thing).z == g.p_tick.mobj(thing).floorz;
-    P_CheckPosition(g, thing, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y);
-    g.p_tick.mobj_mut(thing).floorz = g.p_map.tmfloorz;
-    g.p_tick.mobj_mut(thing).ceilingz = g.p_map.tmceilingz;
+    let (_, clip) = P_CheckPosition(g, thing, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y);
+    g.p_tick.mobj_mut(thing).floorz = clip.floorz;
+    g.p_tick.mobj_mut(thing).ceilingz = clip.ceilingz;
     if onfloor {
         g.p_tick.mobj_mut(thing).z = g.p_tick.mobj(thing).floorz;
     } else if g.p_tick.mobj(thing).z + g.p_tick.mobj(thing).height > g.p_tick.mobj(thing).ceilingz {
@@ -509,7 +541,9 @@ pub fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
                 mo,
                 g.p_tick.mobj(mo).x + newx,
                 g.p_tick.mobj(mo).y + newy,
-            ) {
+            )
+            .moved
+            {
                 break;
             }
         }
@@ -529,7 +563,7 @@ pub fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
             g.p_tick.mobj(mo).x + slide.move_x,
             g.p_tick.mobj(mo).y + slide.move_y,
         );
-        if !P_TryMove(g, mo, __nx, __ny) {
+        if !P_TryMove(g, mo, __nx, __ny).moved {
             continue;
         }
         return;
@@ -539,13 +573,16 @@ pub fn P_SlideMove(g: &mut GameState, mo: MobjRef) {
         mo,
         g.p_tick.mobj(mo).x,
         g.p_tick.mobj(mo).y + g.p_tick.mobj(mo).momy,
-    ) {
+    )
+    .moved
+    {
         P_TryMove(
             g,
             mo,
             g.p_tick.mobj(mo).x + g.p_tick.mobj(mo).momx,
             g.p_tick.mobj(mo).y,
-        );
+        )
+        .moved;
     }
 }
 /// What an autoaim found: the thing and the slope to it (no thing and 0 if nothing is in reach).
@@ -911,14 +948,14 @@ pub fn P_ChangeSector(g: &mut GameState, sector: SectorRef, crunch: bool) -> boo
     g.p_map.nofit
 }
 #[allow(deprecated)]
-fn SpechitOverrun(g: &mut GameState, ld: LineRef) {
+fn SpechitOverrun(g: &mut GameState, clip: &mut Clip, ld: LineRef) {
     if g.p_map.baseaddr == 0_u32 {
         g.p_map.baseaddr = DEFAULT_SPECHIT_MAGIC as u32;
     }
     let addr: u32 = (g.p_map.baseaddr as i64 + ld.0 * 0x3e_i64) as u32;
-    match g.p_map.numspechit {
+    match clip.numspechit {
         9..=12 => {
-            g.p_map.tmbbox[(g.p_map.numspechit - 9) as usize] = Fixed((addr) as i32);
+            clip.bbox[(clip.numspechit - 9) as usize] = Fixed((addr) as i32);
         }
         13 => {
             g.p_map.crushchange = (addr) != 0;
@@ -930,7 +967,7 @@ fn SpechitOverrun(g: &mut GameState, ld: LineRef) {
             host_eprintln!(
                 g,
                 "SpechitOverrun: Warning: unable to emulatean overrun where numspechit={}",
-                g.p_map.numspechit
+                clip.numspechit
             );
         }
     };
@@ -941,23 +978,13 @@ pub struct PMapState {
         note = "C compatibility: emulates the address vanilla wrote to on a spechit overrun"
     )]
     pub baseaddr: u32,
-    pub tmbbox: [Fixed; 4],
-    pub tmthing: MobjRef,
-    pub tmflags: i32,
-    pub tmx: Fixed,
-    pub tmy: Fixed,
-    pub floatok: bool,
-    pub tmfloorz: Fixed,
-    pub tmceilingz: Fixed,
-    pub tmdropoffz: Fixed,
-    pub ceilingline: LineRef,
-    pub spechit: [LineRef; 20],
-    pub numspechit: i32,
     /// Range of the last attack.
     #[deprecated(
         note = "C compatibility: A_Tracer's smoke puffs depend on the range of whatever attacked last"
     )]
     pub attackrange: Fixed,
+    /// Teleports so far; `P_TryMove` stops crossing lines after one.
+    pub teleports: u32,
     pub crushchange: bool,
     pub nofit: bool,
 }
@@ -966,19 +993,8 @@ impl PMapState {
     pub const fn new() -> Self {
         Self {
             baseaddr: 0_u32,
-            tmbbox: [Fixed(0); 4],
-            tmthing: MobjRef::NONE,
-            tmflags: 0,
-            tmx: Fixed(0),
-            tmy: Fixed(0),
-            floatok: false,
-            tmfloorz: Fixed(0),
-            tmceilingz: Fixed(0),
-            tmdropoffz: Fixed(0),
-            ceilingline: LineRef::NONE,
-            spechit: [LineRef::NONE; 20],
-            numspechit: 0,
             attackrange: Fixed(0),
+            teleports: 0,
             crushchange: false,
             nofit: false,
         }
