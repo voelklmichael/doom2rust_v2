@@ -218,18 +218,18 @@ pub fn P_LoadLineDefs(g: &mut GameState, lump: i32) {
             ld.slopetype = ST_NEGATIVE;
         }
         if v1.x < v2.x {
-            ld.bbox[BOXLEFT as usize] = v1.x;
-            ld.bbox[BOXRIGHT as usize] = v2.x;
+            ld.bbox[BOXLEFT] = v1.x;
+            ld.bbox[BOXRIGHT] = v2.x;
         } else {
-            ld.bbox[BOXLEFT as usize] = v2.x;
-            ld.bbox[BOXRIGHT as usize] = v1.x;
+            ld.bbox[BOXLEFT] = v2.x;
+            ld.bbox[BOXRIGHT] = v1.x;
         }
         if v1.y < v2.y {
-            ld.bbox[BOXBOTTOM as usize] = v1.y;
-            ld.bbox[BOXTOP as usize] = v2.y;
+            ld.bbox[BOXBOTTOM] = v1.y;
+            ld.bbox[BOXTOP] = v2.y;
         } else {
-            ld.bbox[BOXBOTTOM as usize] = v2.y;
-            ld.bbox[BOXTOP as usize] = v1.y;
+            ld.bbox[BOXBOTTOM] = v2.y;
+            ld.bbox[BOXTOP] = v1.y;
         }
         ld.sidenum[0] = rd16(&d, o + 10);
         ld.sidenum[1] = rd16(&d, o + 12);
@@ -326,28 +326,28 @@ pub fn P_GroupLines(g: &mut GameState) {
         }
         let mut block: i32;
         let sector = &mut g.p_setup.sectors[i];
-        sector.soundorg.x = (bbox[BOXRIGHT as i32 as usize] + bbox[BOXLEFT as i32 as usize]) / 2;
-        sector.soundorg.y = (bbox[BOXTOP as i32 as usize] + bbox[BOXBOTTOM as i32 as usize]) / 2;
-        block = (bbox[BOXTOP as i32 as usize] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+        sector.soundorg.x = (bbox[BOXRIGHT] + bbox[BOXLEFT]) / 2;
+        sector.soundorg.y = (bbox[BOXTOP] + bbox[BOXBOTTOM]) / 2;
+        block = (bbox[BOXTOP] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
         block = if block >= bmapheight {
             bmapheight - 1
         } else {
             block
         };
-        sector.blockbox[BOXTOP as i32 as usize] = block;
-        block = (bbox[BOXBOTTOM as i32 as usize] - bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+        sector.blockbox[BOXTOP] = block;
+        block = (bbox[BOXBOTTOM] - bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
         block = if block < 0 { 0 } else { block };
-        sector.blockbox[BOXBOTTOM as i32 as usize] = block;
-        block = (bbox[BOXRIGHT as i32 as usize] - bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+        sector.blockbox[BOXBOTTOM] = block;
+        block = (bbox[BOXRIGHT] - bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
         block = if block >= bmapwidth {
             bmapwidth - 1
         } else {
             block
         };
-        sector.blockbox[BOXRIGHT as i32 as usize] = block;
-        block = (bbox[BOXLEFT as i32 as usize] - bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+        sector.blockbox[BOXRIGHT] = block;
+        block = (bbox[BOXLEFT] - bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
         block = if block < 0 { 0 } else { block };
-        sector.blockbox[BOXLEFT as i32 as usize] = block;
+        sector.blockbox[BOXLEFT] = block;
     }
 }
 fn PadRejectArray(g: &mut GameState, array: &mut [u8]) {
@@ -418,19 +418,19 @@ pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32,
     };
     let lumpnum: i32 = W_GetNumForName(g, &lumpname_s);
     g.p_tick.leveltime = 0;
-    P_LoadBlockMap(g, lumpnum + ML_BLOCKMAP as i32);
-    P_LoadVertexes(g, lumpnum + ML_VERTEXES as i32);
-    P_LoadSectors(g, lumpnum + ML_SECTORS as i32);
-    P_LoadSideDefs(g, lumpnum + ML_SIDEDEFS as i32);
-    P_LoadLineDefs(g, lumpnum + ML_LINEDEFS as i32);
-    P_LoadSubsectors(g, lumpnum + ML_SSECTORS as i32);
-    P_LoadNodes(g, lumpnum + ML_NODES as i32);
-    P_LoadSegs(g, lumpnum + ML_SEGS as i32);
+    P_LoadBlockMap(g, lumpnum + ML_BLOCKMAP);
+    P_LoadVertexes(g, lumpnum + ML_VERTEXES);
+    P_LoadSectors(g, lumpnum + ML_SECTORS);
+    P_LoadSideDefs(g, lumpnum + ML_SIDEDEFS);
+    P_LoadLineDefs(g, lumpnum + ML_LINEDEFS);
+    P_LoadSubsectors(g, lumpnum + ML_SSECTORS);
+    P_LoadNodes(g, lumpnum + ML_NODES);
+    P_LoadSegs(g, lumpnum + ML_SEGS);
     P_GroupLines(g);
-    P_LoadReject(g, lumpnum + ML_REJECT as i32);
+    P_LoadReject(g, lumpnum + ML_REJECT);
     g.g_game.bodyqueslot = 0;
     g.p_setup.deathmatch_n = 0;
-    P_LoadThings(g, lumpnum + ML_THINGS as i32);
+    P_LoadThings(g, lumpnum + ML_THINGS);
     if g.g_game.deathmatch != 0 {
         i = 0;
         while i < MAXPLAYERS {

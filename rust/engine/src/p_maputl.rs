@@ -43,28 +43,28 @@ pub fn P_BoxOnLineSide(ps: &PSetupState, tmbox: &[Fixed; 4], ld: LineRef) -> i32
     let mut p2: i32;
     match ld.get(ps).slopetype {
         ST_HORIZONTAL => {
-            p1 = (tmbox[BOXTOP as usize] > ld.get(ps).v1.get(ps).y) as i32;
-            p2 = (tmbox[BOXBOTTOM as usize] > ld.get(ps).v1.get(ps).y) as i32;
+            p1 = (tmbox[BOXTOP] > ld.get(ps).v1.get(ps).y) as i32;
+            p2 = (tmbox[BOXBOTTOM] > ld.get(ps).v1.get(ps).y) as i32;
             if ld.get(ps).dx < Fixed(0) {
                 p1 ^= 1;
                 p2 ^= 1;
             }
         }
         ST_VERTICAL => {
-            p1 = (tmbox[BOXRIGHT as usize] < ld.get(ps).v1.get(ps).x) as i32;
-            p2 = (tmbox[BOXLEFT as usize] < ld.get(ps).v1.get(ps).x) as i32;
+            p1 = (tmbox[BOXRIGHT] < ld.get(ps).v1.get(ps).x) as i32;
+            p2 = (tmbox[BOXLEFT] < ld.get(ps).v1.get(ps).x) as i32;
             if ld.get(ps).dy < Fixed(0) {
                 p1 ^= 1;
                 p2 ^= 1;
             }
         }
         ST_POSITIVE => {
-            p1 = P_PointOnLineSide(ps, tmbox[BOXLEFT as usize], tmbox[BOXTOP as usize], ld);
-            p2 = P_PointOnLineSide(ps, tmbox[BOXRIGHT as usize], tmbox[BOXBOTTOM as usize], ld);
+            p1 = P_PointOnLineSide(ps, tmbox[BOXLEFT], tmbox[BOXTOP], ld);
+            p2 = P_PointOnLineSide(ps, tmbox[BOXRIGHT], tmbox[BOXBOTTOM], ld);
         }
         ST_NEGATIVE => {
-            p1 = P_PointOnLineSide(ps, tmbox[BOXRIGHT as usize], tmbox[BOXTOP as usize], ld);
-            p2 = P_PointOnLineSide(ps, tmbox[BOXLEFT as usize], tmbox[BOXBOTTOM as usize], ld);
+            p1 = P_PointOnLineSide(ps, tmbox[BOXRIGHT], tmbox[BOXTOP], ld);
+            p2 = P_PointOnLineSide(ps, tmbox[BOXLEFT], tmbox[BOXBOTTOM], ld);
         }
     }
     if p1 == p2 {
@@ -142,7 +142,7 @@ pub fn P_LineOpening(g: &mut GameState, linedef: LineRef) {
 pub fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
     let blockx: i32;
     let blocky: i32;
-    if g.p_tick.mobj(thing).flags & MF_NOSECTOR as i32 == 0 {
+    if g.p_tick.mobj(thing).flags & MF_NOSECTOR == 0 {
         if !!g.p_tick.alive(g.p_tick.mobj(thing).snext) {
             g.p_tick.mobj_mut(g.p_tick.mobj(thing).snext).sprev = g.p_tick.mobj(thing).sprev;
         }
@@ -154,7 +154,7 @@ pub fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
                 .thinglist = g.p_tick.mobj(thing).snext;
         }
     }
-    if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP as i32 == 0 {
+    if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP == 0 {
         if !!g.p_tick.alive(g.p_tick.mobj(thing).bnext) {
             g.p_tick.mobj_mut(g.p_tick.mobj(thing).bnext).bprev = g.p_tick.mobj(thing).bprev;
         }
@@ -181,7 +181,7 @@ pub fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
     let _link: *mut *mut mobj_t = ::core::ptr::null_mut::<*mut mobj_t>();
     let ss: SubsectorRef = R_PointInSubsector(g, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y);
     g.p_tick.mobj_mut(thing).subsector = ss;
-    if g.p_tick.mobj(thing).flags & MF_NOSECTOR as i32 == 0 {
+    if g.p_tick.mobj(thing).flags & MF_NOSECTOR == 0 {
         sec = ss.get(&g.p_setup).sector;
         g.p_tick.mobj_mut(thing).sprev = MobjRef::NONE;
         g.p_tick.mobj_mut(thing).snext = sec.get(&g.p_setup).thinglist;
@@ -190,7 +190,7 @@ pub fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
         }
         sec.get_mut(&mut g.p_setup).thinglist = thing;
     }
-    if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP as i32 == 0 {
+    if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP == 0 {
         blockx = (g.p_tick.mobj(thing).x - g.p_setup.bmaporgx) >> MAPBLOCKSHIFT;
         blocky = (g.p_tick.mobj(thing).y - g.p_setup.bmaporgy) >> MAPBLOCKSHIFT;
         if blockx >= 0

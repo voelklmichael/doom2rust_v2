@@ -19,7 +19,7 @@ pub fn P_CalcHeight(g: &mut GameState, player: PlayerRef) {
     if player.get(&g.g_game).bob > Fixed(MAXBOB) {
         player.get_mut(&mut g.g_game).bob = Fixed(MAXBOB);
     }
-    if player.get(&g.g_game).cheats & CF_NOMOMENTUM as i32 != 0 || !g.p_user.onground {
+    if player.get(&g.g_game).cheats & CF_NOMOMENTUM != 0 || !g.p_user.onground {
         player.get_mut(&mut g.g_game).viewz =
             g.p_tick.mobj(player.get(&g.g_game).mo).z + VIEWHEIGHT;
         if player.get(&g.g_game).viewz
@@ -144,22 +144,22 @@ pub fn P_DeathThink(g: &mut GameState, player: PlayerRef) {
     } else if player.get(&g.g_game).damagecount != 0 {
         player.get_mut(&mut g.g_game).damagecount -= 1;
     }
-    if player.get(&g.g_game).cmd.buttons as i32 & BT_USE as i32 != 0 {
+    if player.get(&g.g_game).cmd.buttons as i32 & BT_USE != 0 {
         player.get_mut(&mut g.g_game).playerstate = PST_REBORN;
     }
 }
 pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
     let mut newweapon: weapontype_t;
-    if player.get(&g.g_game).cheats & CF_NOCLIP as i32 != 0 {
-        g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags |= MF_NOCLIP as i32;
+    if player.get(&g.g_game).cheats & CF_NOCLIP != 0 {
+        g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags |= MF_NOCLIP;
     } else {
-        g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags &= !(MF_NOCLIP as i32);
+        g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags &= !(MF_NOCLIP);
     }
-    if g.p_tick.mobj(player.get(&g.g_game).mo).flags & MF_JUSTATTACKED as i32 != 0 {
+    if g.p_tick.mobj(player.get(&g.g_game).mo).flags & MF_JUSTATTACKED != 0 {
         player.get_mut(&mut g.g_game).cmd.angleturn = 0_i16;
         player.get_mut(&mut g.g_game).cmd.forwardmove = (0xc800_i32 / 512) as i8;
         player.get_mut(&mut g.g_game).cmd.sidemove = 0_i8;
-        g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags &= !(MF_JUSTATTACKED as i32);
+        g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags &= !(MF_JUSTATTACKED);
     }
     if player.get(&g.g_game).playerstate == PST_DEAD {
         P_DeathThink(g, player);
@@ -182,13 +182,12 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
     {
         P_PlayerInSpecialSector(g, player);
     }
-    if player.get(&g.g_game).cmd.buttons as i32 & BT_SPECIAL as i32 != 0 {
+    if player.get(&g.g_game).cmd.buttons as i32 & BT_SPECIAL != 0 {
         player.get_mut(&mut g.g_game).cmd.buttons = 0 as byte;
     }
-    if player.get(&g.g_game).cmd.buttons as i32 & BT_CHANGE as i32 != 0 {
+    if player.get(&g.g_game).cmd.buttons as i32 & BT_CHANGE != 0 {
         newweapon = weapontype_t::from_i32(
-            (player.get(&g.g_game).cmd.buttons as i32 & BT_WEAPONMASK as i32)
-                >> BT_WEAPONSHIFT as i32,
+            (player.get(&g.g_game).cmd.buttons as i32 & BT_WEAPONMASK) >> BT_WEAPONSHIFT,
         );
         if newweapon == wp_fist
             && player.get(&g.g_game).weaponowned[wp_chainsaw as i32 as usize]
@@ -211,7 +210,7 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
             player.get_mut(&mut g.g_game).pendingweapon = newweapon;
         }
     }
-    if player.get(&g.g_game).cmd.buttons as i32 & BT_USE as i32 != 0 {
+    if player.get(&g.g_game).cmd.buttons as i32 & BT_USE != 0 {
         if !player.get(&g.g_game).usedown {
             P_UseLines(g, player);
             player.get_mut(&mut g.g_game).usedown = true;
@@ -229,7 +228,7 @@ pub fn P_PlayerThink(g: &mut GameState, player: PlayerRef) {
     if player.get(&g.g_game).powers[pw_invisibility as i32 as usize] != 0 {
         player.get_mut(&mut g.g_game).powers[pw_invisibility as i32 as usize] -= 1;
         if player.get(&g.g_game).powers[pw_invisibility as i32 as usize] == 0 {
-            g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags &= !(MF_SHADOW as i32);
+            g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags &= !(MF_SHADOW);
         }
     }
     if player.get(&g.g_game).powers[pw_infrared as i32 as usize] != 0 {

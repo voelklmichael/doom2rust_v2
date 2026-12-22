@@ -189,13 +189,13 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
         || g.g_game.mousearray[((g.m_controls.mousebfire) + 1) as usize]
         || g.g_game.joyarray[((g.m_controls.joybfire) + 1) as usize]
     {
-        cmd.buttons = (cmd.buttons as i32 | BT_ATTACK as i32) as byte;
+        cmd.buttons = (cmd.buttons as i32 | BT_ATTACK) as byte;
     }
     if g.g_game.gamekeydown[g.m_controls.key_use as usize]
         || g.g_game.joyarray[((g.m_controls.joybuse) + 1) as usize]
         || g.g_game.mousearray[((g.m_controls.mousebuse) + 1) as usize]
     {
-        cmd.buttons = (cmd.buttons as i32 | BT_USE as i32) as byte;
+        cmd.buttons = (cmd.buttons as i32 | BT_USE) as byte;
         g.g_game.dclicks = 0;
     }
     if g.g_game.gamestate == GS_LEVEL && g.g_game.next_weapon != 0 {
@@ -203,15 +203,15 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
             let __a0 = g.g_game.next_weapon;
             G_NextWeapon(g, __a0)
         };
-        cmd.buttons = (cmd.buttons as i32 | BT_CHANGE as i32) as byte;
-        cmd.buttons = (cmd.buttons as i32 | i << BT_WEAPONSHIFT as i32) as byte;
+        cmd.buttons = (cmd.buttons as i32 | BT_CHANGE) as byte;
+        cmd.buttons = (cmd.buttons as i32 | i << BT_WEAPONSHIFT) as byte;
     } else {
         i = 0;
         while (i as usize) < (KEY_WEAPONS.len()) {
             let key: i32 = KEY_WEAPONS[i as usize];
             if g.g_game.gamekeydown[key as usize] {
-                cmd.buttons = (cmd.buttons as i32 | BT_CHANGE as i32) as byte;
-                cmd.buttons = (cmd.buttons as i32 | i << BT_WEAPONSHIFT as i32) as byte;
+                cmd.buttons = (cmd.buttons as i32 | BT_CHANGE) as byte;
+                cmd.buttons = (cmd.buttons as i32 | i << BT_WEAPONSHIFT) as byte;
                 break;
             } else {
                 i += 1;
@@ -234,7 +234,7 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
                 g.g_game.dclicks += 1;
             }
             if g.g_game.dclicks == 2 {
-                cmd.buttons = (cmd.buttons as i32 | BT_USE as i32) as byte;
+                cmd.buttons = (cmd.buttons as i32 | BT_USE) as byte;
                 g.g_game.dclicks = 0;
             } else {
                 g.g_game.dclicktime = 0;
@@ -254,7 +254,7 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
                 g.g_game.dclicks2 += 1;
             }
             if g.g_game.dclicks2 == 2 {
-                cmd.buttons = (cmd.buttons as i32 | BT_USE as i32) as byte;
+                cmd.buttons = (cmd.buttons as i32 | BT_USE) as byte;
                 g.g_game.dclicks2 = 0;
             } else {
                 g.g_game.dclicktime2 = 0;
@@ -292,13 +292,11 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
     cmd.sidemove = (cmd.sidemove as i32 + side) as i8;
     if g.g_game.sendpause {
         g.g_game.sendpause = false;
-        cmd.buttons = (BT_SPECIAL as i32 | BTS_PAUSE as i32) as byte;
+        cmd.buttons = (BT_SPECIAL | BTS_PAUSE) as byte;
     }
     if g.g_game.sendsave {
         g.g_game.sendsave = false;
-        cmd.buttons = (BT_SPECIAL as i32
-            | BTS_SAVEGAME as i32
-            | g.g_game.savegameslot << BTS_SAVESHIFT as i32) as byte;
+        cmd.buttons = (BT_SPECIAL | BTS_SAVEGAME | g.g_game.savegameslot << BTS_SAVESHIFT) as byte;
     }
     if g.g_game.lowres_turn {
         let desired_angleturn: i16 = (cmd.angleturn as i32 + g.g_game.carry as i32) as i16;
@@ -574,9 +572,9 @@ pub fn G_Ticker(g: &mut GameState) {
     i = 0;
     while i < MAXPLAYERS {
         if g.g_game.playeringame[i as usize]
-            && g.g_game.players[i as usize].cmd.buttons as i32 & BT_SPECIAL as i32 != 0
+            && g.g_game.players[i as usize].cmd.buttons as i32 & BT_SPECIAL != 0
         {
-            match g.g_game.players[i as usize].cmd.buttons as i32 & BT_SPECIALMASK as i32 {
+            match g.g_game.players[i as usize].cmd.buttons as i32 & BT_SPECIALMASK {
                 1 => {
                     g.g_game.paused ^= true;
                     if g.g_game.paused {
@@ -590,8 +588,8 @@ pub fn G_Ticker(g: &mut GameState) {
                         g.g_game.savedescription = String::from("NET g");
                     }
                     g.g_game.savegameslot = (g.g_game.players[i as usize].cmd.buttons as i32
-                        & BTS_SAVEMASK as i32)
-                        >> BTS_SAVESHIFT as i32;
+                        & BTS_SAVEMASK)
+                        >> BTS_SAVESHIFT;
                     g.g_game.gameaction = ga_savegame;
                 }
                 _ => {}
@@ -626,7 +624,7 @@ pub fn G_PlayerFinishLevel(g: &mut GameState, player: i32) {
     let p = &mut g.g_game.players[player as usize];
     p.powers.fill(0);
     p.cards.fill(false);
-    g.p_tick.mobj_mut(p.mo).flags &= !(MF_SHADOW as i32);
+    g.p_tick.mobj_mut(p.mo).flags &= !(MF_SHADOW);
     p.extralight = 0;
     p.fixedcolormap = 0;
     p.damagecount = 0;

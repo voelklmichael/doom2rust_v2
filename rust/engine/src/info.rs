@@ -8756,11 +8756,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32
-                        | MF_SHOOTABLE as i32
-                        | MF_DROPOFF as i32
-                        | MF_PICKUP as i32
-                        | MF_NOTDMATCH as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_DROPOFF | MF_PICKUP | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -8785,7 +8781,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_posact,
-                    flags: MF_SOLID as i32 | MF_SHOOTABLE as i32 | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_POSS_RAISE1,
                 },
                 mobjinfo_t {
@@ -8810,7 +8806,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_posact,
-                    flags: MF_SOLID as i32 | MF_SHOOTABLE as i32 | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_SPOS_RAISE1,
                 },
                 mobjinfo_t {
@@ -8835,7 +8831,7 @@ impl InfoState {
                     mass: 500,
                     damage: 0,
                     activesound: sfx_vilact,
-                    flags: MF_SOLID as i32 | MF_SHOOTABLE as i32 | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -8860,7 +8856,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -8885,7 +8881,7 @@ impl InfoState {
                     mass: 500,
                     damage: 0,
                     activesound: sfx_skeact,
-                    flags: MF_SOLID as i32 | MF_SHOOTABLE as i32 | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_SKEL_RAISE1,
                 },
                 mobjinfo_t {
@@ -8910,10 +8906,7 @@ impl InfoState {
                     mass: 100,
                     damage: 10,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32
-                        | MF_MISSILE as i32
-                        | MF_DROPOFF as i32
-                        | MF_NOGRAVITY as i32,
+                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -8938,7 +8931,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -8963,7 +8956,7 @@ impl InfoState {
                     mass: 1000,
                     damage: 0,
                     activesound: sfx_posact,
-                    flags: MF_SOLID as i32 | MF_SHOOTABLE as i32 | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_FATT_RAISE1,
                 },
                 mobjinfo_t {
@@ -8988,10 +8981,7 @@ impl InfoState {
                     mass: 100,
                     damage: 8,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32
-                        | MF_MISSILE as i32
-                        | MF_DROPOFF as i32
-                        | MF_NOGRAVITY as i32,
+                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9016,7 +9006,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_posact,
-                    flags: MF_SOLID as i32 | MF_SHOOTABLE as i32 | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_CPOS_RAISE1,
                 },
                 mobjinfo_t {
@@ -9041,7 +9031,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_bgact,
-                    flags: MF_SOLID as i32 | MF_SHOOTABLE as i32 | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_TROO_RAISE1,
                 },
                 mobjinfo_t {
@@ -9066,7 +9056,7 @@ impl InfoState {
                     mass: 400,
                     damage: 0,
                     activesound: sfx_dmact,
-                    flags: MF_SOLID as i32 | MF_SHOOTABLE as i32 | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_SARG_RAISE1,
                 },
                 mobjinfo_t {
@@ -9091,10 +9081,7 @@ impl InfoState {
                     mass: 400,
                     damage: 0,
                     activesound: sfx_dmact,
-                    flags: MF_SOLID as i32
-                        | MF_SHOOTABLE as i32
-                        | MF_SHADOW as i32
-                        | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_SHADOW | MF_COUNTKILL,
                     raisestate: S_SARG_RAISE1,
                 },
                 mobjinfo_t {
@@ -9119,11 +9106,7 @@ impl InfoState {
                     mass: 400,
                     damage: 0,
                     activesound: sfx_dmact,
-                    flags: MF_SOLID as i32
-                        | MF_SHOOTABLE as i32
-                        | MF_FLOAT as i32
-                        | MF_NOGRAVITY as i32
-                        | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_FLOAT | MF_NOGRAVITY | MF_COUNTKILL,
                     raisestate: S_HEAD_RAISE1,
                 },
                 mobjinfo_t {
@@ -9148,7 +9131,7 @@ impl InfoState {
                     mass: 1000,
                     damage: 0,
                     activesound: sfx_dmact,
-                    flags: MF_SOLID as i32 | MF_SHOOTABLE as i32 | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_BOSS_RAISE1,
                 },
                 mobjinfo_t {
@@ -9173,10 +9156,7 @@ impl InfoState {
                     mass: 100,
                     damage: 8,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32
-                        | MF_MISSILE as i32
-                        | MF_DROPOFF as i32
-                        | MF_NOGRAVITY as i32,
+                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9201,7 +9181,7 @@ impl InfoState {
                     mass: 1000,
                     damage: 0,
                     activesound: sfx_dmact,
-                    flags: MF_SOLID as i32 | MF_SHOOTABLE as i32 | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_BOS2_RAISE1,
                 },
                 mobjinfo_t {
@@ -9226,10 +9206,7 @@ impl InfoState {
                     mass: 50,
                     damage: 3,
                     activesound: sfx_dmact,
-                    flags: MF_SOLID as i32
-                        | MF_SHOOTABLE as i32
-                        | MF_FLOAT as i32
-                        | MF_NOGRAVITY as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_FLOAT | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9254,7 +9231,7 @@ impl InfoState {
                     mass: 1000,
                     damage: 0,
                     activesound: sfx_dmact,
-                    flags: MF_SOLID as i32 | MF_SHOOTABLE as i32 | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9279,7 +9256,7 @@ impl InfoState {
                     mass: 600,
                     damage: 0,
                     activesound: sfx_bspact,
-                    flags: MF_SOLID as i32 | MF_SHOOTABLE as i32 | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_BSPI_RAISE1,
                 },
                 mobjinfo_t {
@@ -9304,7 +9281,7 @@ impl InfoState {
                     mass: 1000,
                     damage: 0,
                     activesound: sfx_dmact,
-                    flags: MF_SOLID as i32 | MF_SHOOTABLE as i32 | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9329,11 +9306,7 @@ impl InfoState {
                     mass: 400,
                     damage: 0,
                     activesound: sfx_dmact,
-                    flags: MF_SOLID as i32
-                        | MF_SHOOTABLE as i32
-                        | MF_FLOAT as i32
-                        | MF_NOGRAVITY as i32
-                        | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_FLOAT | MF_NOGRAVITY | MF_COUNTKILL,
                     raisestate: S_PAIN_RAISE1,
                 },
                 mobjinfo_t {
@@ -9358,7 +9331,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_posact,
-                    flags: MF_SOLID as i32 | MF_SHOOTABLE as i32 | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_SSWV_RAISE1,
                 },
                 mobjinfo_t {
@@ -9383,11 +9356,7 @@ impl InfoState {
                     mass: 10000000,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32
-                        | MF_SPAWNCEILING as i32
-                        | MF_NOGRAVITY as i32
-                        | MF_SHOOTABLE as i32
-                        | MF_COUNTKILL as i32,
+                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9412,7 +9381,7 @@ impl InfoState {
                     mass: 10000000,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32 | MF_SHOOTABLE as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9437,7 +9406,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32 | MF_NOSECTOR as i32,
+                    flags: MF_NOBLOCKMAP | MF_NOSECTOR,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9462,7 +9431,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32 | MF_NOSECTOR as i32,
+                    flags: MF_NOBLOCKMAP | MF_NOSECTOR,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9487,11 +9456,7 @@ impl InfoState {
                     mass: 100,
                     damage: 3,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32
-                        | MF_MISSILE as i32
-                        | MF_DROPOFF as i32
-                        | MF_NOGRAVITY as i32
-                        | MF_NOCLIP as i32,
+                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY | MF_NOCLIP,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9516,7 +9481,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9541,7 +9506,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32 | MF_SHOOTABLE as i32 | MF_NOBLOOD as i32,
+                    flags: MF_SOLID | MF_SHOOTABLE | MF_NOBLOOD,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9566,10 +9531,7 @@ impl InfoState {
                     mass: 100,
                     damage: 3,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32
-                        | MF_MISSILE as i32
-                        | MF_DROPOFF as i32
-                        | MF_NOGRAVITY as i32,
+                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9594,10 +9556,7 @@ impl InfoState {
                     mass: 100,
                     damage: 5,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32
-                        | MF_MISSILE as i32
-                        | MF_DROPOFF as i32
-                        | MF_NOGRAVITY as i32,
+                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9622,10 +9581,7 @@ impl InfoState {
                     mass: 100,
                     damage: 20,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32
-                        | MF_MISSILE as i32
-                        | MF_DROPOFF as i32
-                        | MF_NOGRAVITY as i32,
+                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9650,10 +9606,7 @@ impl InfoState {
                     mass: 100,
                     damage: 5,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32
-                        | MF_MISSILE as i32
-                        | MF_DROPOFF as i32
-                        | MF_NOGRAVITY as i32,
+                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9678,10 +9631,7 @@ impl InfoState {
                     mass: 100,
                     damage: 100,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32
-                        | MF_MISSILE as i32
-                        | MF_DROPOFF as i32
-                        | MF_NOGRAVITY as i32,
+                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9706,10 +9656,7 @@ impl InfoState {
                     mass: 100,
                     damage: 5,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32
-                        | MF_MISSILE as i32
-                        | MF_DROPOFF as i32
-                        | MF_NOGRAVITY as i32,
+                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9734,7 +9681,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9759,7 +9706,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32,
+                    flags: MF_NOBLOCKMAP,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9784,7 +9731,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9809,7 +9756,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9834,7 +9781,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32 | MF_NOSECTOR as i32,
+                    flags: MF_NOBLOCKMAP | MF_NOSECTOR,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9859,7 +9806,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9884,7 +9831,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9909,7 +9856,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9934,7 +9881,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32 | MF_COUNTITEM as i32,
+                    flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9959,7 +9906,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32 | MF_COUNTITEM as i32,
+                    flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -9984,7 +9931,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32 | MF_NOTDMATCH as i32,
+                    flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10009,7 +9956,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32 | MF_NOTDMATCH as i32,
+                    flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10034,7 +9981,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32 | MF_NOTDMATCH as i32,
+                    flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10059,7 +10006,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32 | MF_NOTDMATCH as i32,
+                    flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10084,7 +10031,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32 | MF_NOTDMATCH as i32,
+                    flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10109,7 +10056,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32 | MF_NOTDMATCH as i32,
+                    flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10134,7 +10081,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10159,7 +10106,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10184,7 +10131,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32 | MF_COUNTITEM as i32,
+                    flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10209,7 +10156,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32 | MF_COUNTITEM as i32,
+                    flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10234,7 +10181,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32 | MF_COUNTITEM as i32,
+                    flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10259,7 +10206,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32 | MF_COUNTITEM as i32,
+                    flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10284,7 +10231,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10309,7 +10256,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32 | MF_COUNTITEM as i32,
+                    flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10334,7 +10281,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32 | MF_COUNTITEM as i32,
+                    flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10359,7 +10306,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32 | MF_COUNTITEM as i32,
+                    flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10384,7 +10331,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10409,7 +10356,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10434,7 +10381,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10459,7 +10406,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10484,7 +10431,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10509,7 +10456,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10534,7 +10481,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10559,7 +10506,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10584,7 +10531,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10609,7 +10556,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10634,7 +10581,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10659,7 +10606,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10684,7 +10631,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10709,7 +10656,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10734,7 +10681,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10759,7 +10706,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPECIAL as i32,
+                    flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10784,7 +10731,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10809,7 +10756,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10834,7 +10781,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10859,7 +10806,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10884,7 +10831,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10909,7 +10856,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10934,7 +10881,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10959,7 +10906,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -10984,7 +10931,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11009,7 +10956,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11034,7 +10981,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11059,7 +11006,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11084,7 +11031,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11109,7 +11056,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11134,7 +11081,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11159,7 +11106,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11184,7 +11131,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11209,7 +11156,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11234,7 +11181,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11259,7 +11206,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11309,7 +11256,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11334,7 +11281,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32 | MF_SPAWNCEILING as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11359,7 +11306,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32 | MF_SPAWNCEILING as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11384,7 +11331,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32 | MF_SPAWNCEILING as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11409,7 +11356,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32 | MF_SPAWNCEILING as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11434,7 +11381,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32 | MF_SPAWNCEILING as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11459,7 +11406,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPAWNCEILING as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11484,7 +11431,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPAWNCEILING as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11509,7 +11456,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPAWNCEILING as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11534,7 +11481,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPAWNCEILING as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11559,7 +11506,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SPAWNCEILING as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11809,7 +11756,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11859,7 +11806,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11884,7 +11831,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11909,7 +11856,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11934,7 +11881,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11959,7 +11906,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -11984,7 +11931,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32,
+                    flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -12009,7 +11956,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32 | MF_SPAWNCEILING as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -12034,7 +11981,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32 | MF_SPAWNCEILING as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -12059,7 +12006,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32 | MF_SPAWNCEILING as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -12084,7 +12031,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32 | MF_SPAWNCEILING as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -12109,7 +12056,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32 | MF_SPAWNCEILING as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -12134,7 +12081,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_SOLID as i32 | MF_SPAWNCEILING as i32 | MF_NOGRAVITY as i32,
+                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -12159,7 +12106,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32,
+                    flags: MF_NOBLOCKMAP,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -12184,7 +12131,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32,
+                    flags: MF_NOBLOCKMAP,
                     raisestate: S_NULL,
                 },
                 mobjinfo_t {
@@ -12209,7 +12156,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: sfx_None,
-                    flags: MF_NOBLOCKMAP as i32,
+                    flags: MF_NOBLOCKMAP,
                     raisestate: S_NULL,
                 },
             ],

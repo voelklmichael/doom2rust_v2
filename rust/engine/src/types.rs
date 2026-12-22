@@ -4,7 +4,7 @@ pub use crate::fixed::{Fixed, FRACBITS, FRACUNIT};
 use crate::game::GameState;
 use crate::prelude::*;
 pub type byte = u8;
-pub type C2RustUnnamed_PU_NUM_TAGS = u32;
+pub type C2RustUnnamed_PU_NUM_TAGS = i32;
 pub const PU_CACHE: C2RustUnnamed_PU_NUM_TAGS = 8;
 pub const PU_PURGELEVEL: C2RustUnnamed_PU_NUM_TAGS = 7;
 pub const PU_LEVSPEC: C2RustUnnamed_PU_NUM_TAGS = 6;
@@ -1728,7 +1728,7 @@ impl GameMode_t {
     }
 }
 pub use GameMode_t::*;
-pub type C2RustUnnamed_BTS_SAVESHIFT = u32;
+pub type C2RustUnnamed_BTS_SAVESHIFT = i32;
 pub const BTS_SAVESHIFT: C2RustUnnamed_BTS_SAVESHIFT = 2;
 pub const BTS_SAVEMASK: C2RustUnnamed_BTS_SAVESHIFT = 28;
 pub const BTS_SAVEGAME: C2RustUnnamed_BTS_SAVESHIFT = 2;
@@ -1901,7 +1901,7 @@ impl gameaction_t {
     }
 }
 pub use gameaction_t::*;
-pub type C2RustUnnamed_NUMMUSIC = u32;
+pub type C2RustUnnamed_NUMMUSIC = i32;
 pub const NUMMUSIC: C2RustUnnamed_NUMMUSIC = 68;
 pub const mus_dm2int: C2RustUnnamed_NUMMUSIC = 67;
 pub const mus_dm2ttl: C2RustUnnamed_NUMMUSIC = 66;
@@ -1924,7 +1924,7 @@ pub const mus_e1m9: C2RustUnnamed_NUMMUSIC = 9;
 pub const mus_e1m5: C2RustUnnamed_NUMMUSIC = 5;
 pub const mus_e1m1: C2RustUnnamed_NUMMUSIC = 1;
 pub const mus_None: C2RustUnnamed_NUMMUSIC = 0;
-pub type C2RustUnnamed_wipe_NUMWIPES = u32;
+pub type C2RustUnnamed_wipe_NUMWIPES = i32;
 pub const wipe_Melt: C2RustUnnamed_wipe_NUMWIPES = 1;
 pub type grabmouse_callback_t = Option<fn(&mut GameState) -> bool>;
 pub const NULL_0: *mut ::core::ffi::c_void = ::core::ptr::null_mut::<::core::ffi::c_void>();
@@ -2178,7 +2178,7 @@ pub const TEXTWAIT: i32 = 250;
 pub const HU_FONTSTART: i32 = '!' as i32;
 pub const HU_FONTEND: i32 = '_' as i32;
 pub const HU_FONTSIZE: i32 = HU_FONTEND - HU_FONTSTART + 1;
-pub type C2RustUnnamed_MF_TRANSSHIFT = u32;
+pub type C2RustUnnamed_MF_TRANSSHIFT = i32;
 pub const MF_TRANSSHIFT: C2RustUnnamed_MF_TRANSSHIFT = 26;
 pub const MF_TRANSLATION: C2RustUnnamed_MF_TRANSSHIFT = 201326592;
 pub const MF_NOTDMATCH: C2RustUnnamed_MF_TRANSSHIFT = 33554432;
@@ -2475,7 +2475,7 @@ pub struct col_t {
     pub g: byte,
     pub b: byte,
 }
-pub type C2RustUnnamed_BOXRIGHT = u32;
+pub type C2RustUnnamed_BOXRIGHT = usize;
 pub const BOXRIGHT: C2RustUnnamed_BOXRIGHT = 3;
 pub const BOXLEFT: C2RustUnnamed_BOXRIGHT = 2;
 pub const BOXBOTTOM: C2RustUnnamed_BOXRIGHT = 1;
@@ -2530,22 +2530,22 @@ pub const ep_end: C2RustUnnamed_ep1 = 4;
 pub const main_end: C2RustUnnamed_main_end = 6;
 pub const quitdoom: C2RustUnnamed_main_end = 5;
 pub const readthis: C2RustUnnamed_main_end = 4;
-pub type C2RustUnnamed_main_end = u32;
+pub type C2RustUnnamed_main_end = i32;
 pub const savegame: C2RustUnnamed_main_end = 3;
 pub const loadgame: C2RustUnnamed_main_end = 2;
 pub const options: C2RustUnnamed_main_end = 1;
 pub const newgame: C2RustUnnamed_main_end = 0;
-pub type C2RustUnnamed_ep1 = u32;
-pub type C2RustUnnamed_hurtme = u32;
+pub type C2RustUnnamed_ep1 = i32;
+pub type C2RustUnnamed_hurtme = i32;
 pub const killthings: C2RustUnnamed_hurtme = 0;
-pub type C2RustUnnamed_scrnsize = u32;
+pub type C2RustUnnamed_scrnsize = i32;
 pub const endgame: C2RustUnnamed_scrnsize = 0;
-pub type C2RustUnnamed_read1_end = u32;
+pub type C2RustUnnamed_read1_end = i32;
 pub const rdthsempty1: C2RustUnnamed_read1_end = 0;
-pub type C2RustUnnamed_read2_end = u32;
+pub type C2RustUnnamed_read2_end = i32;
 pub const rdthsempty2: C2RustUnnamed_read2_end = 0;
-pub type C2RustUnnamed_music_vol = u32;
-pub type C2RustUnnamed_load_end = u32;
+pub type C2RustUnnamed_music_vol = i32;
+pub type C2RustUnnamed_load_end = i32;
 pub const load1: C2RustUnnamed_load_end = 0;
 pub const KEY_NUMLOCK: i32 = 0x80_i32 + 0x45_i32;
 pub const GAMMALVL0: &str = "Gamma correction OFF";
@@ -2845,12 +2845,12 @@ pub struct floormove_t {
     pub speed: Fixed,
 }
 pub const FLOORSPEED: i32 = FRACUNIT.0;
-pub type C2RustUnnamed_IRONTICS = u32;
+pub type C2RustUnnamed_IRONTICS = i32;
 pub const IRONTICS: C2RustUnnamed_IRONTICS = 2100;
 pub const INFRATICS: C2RustUnnamed_IRONTICS = 4200;
 pub const INVISTICS: C2RustUnnamed_IRONTICS = 2100;
 pub const INVULNTICS: C2RustUnnamed_IRONTICS = 1050;
-pub type C2RustUnnamed_CF_NOMOMENTUM = u32;
+pub type C2RustUnnamed_CF_NOMOMENTUM = i32;
 pub const CF_NOMOMENTUM: C2RustUnnamed_CF_NOMOMENTUM = 4;
 pub const CF_GODMODE: C2RustUnnamed_CF_NOMOMENTUM = 2;
 pub const CF_NOCLIP: C2RustUnnamed_CF_NOMOMENTUM = 1;
@@ -2950,7 +2950,7 @@ pub const FRICTION: i32 = 0xe800_i32;
 pub const PLATWAIT: i32 = 3;
 pub const PLATSPEED: i32 = FRACUNIT.0;
 pub const MAXPLATS: i32 = 30;
-pub type C2RustUnnamed_NUMPSPRITES = u32;
+pub type C2RustUnnamed_NUMPSPRITES = i32;
 pub const NUMPSPRITES: C2RustUnnamed_NUMPSPRITES = 2;
 pub const ps_flash: C2RustUnnamed_NUMPSPRITES = 1;
 pub const ps_weapon: C2RustUnnamed_NUMPSPRITES = 0;
@@ -2969,11 +2969,11 @@ pub const tc_plat: C2RustUnnamed_tc_endspecials = 3;
 pub const tc_floor: C2RustUnnamed_tc_endspecials = 2;
 pub const tc_door: C2RustUnnamed_tc_endspecials = 1;
 pub const tc_ceiling: C2RustUnnamed_tc_endspecials = 0;
-pub type C2RustUnnamed_tc_end = u32;
-pub type C2RustUnnamed_tc_endspecials = u32;
+pub type C2RustUnnamed_tc_end = i32;
+pub type C2RustUnnamed_tc_endspecials = i32;
 pub const SAVEGAME_EOF: i32 = 0x1d_i32;
 pub const VERSIONSIZE: i32 = 16;
-pub type C2RustUnnamed_ML_BLOCKMAP = u32;
+pub type C2RustUnnamed_ML_BLOCKMAP = i32;
 pub const ML_BLOCKMAP: C2RustUnnamed_ML_BLOCKMAP = 10;
 pub const ML_REJECT: C2RustUnnamed_ML_BLOCKMAP = 9;
 pub const ML_SECTORS: C2RustUnnamed_ML_BLOCKMAP = 8;

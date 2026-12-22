@@ -57,21 +57,14 @@ pub fn S_Start(g: &mut GameState) {
     }
     g.s_sound.mus_paused = false;
     if g.doomstat.gamemode == commercial {
-        mnum = mus_runnin as i32 + g.g_game.gamemap - 1;
+        mnum = mus_runnin + g.g_game.gamemap - 1;
     } else {
         let spmus: [i32; 9] = [
-            mus_e3m4 as i32,
-            mus_e3m2 as i32,
-            mus_e3m3 as i32,
-            mus_e1m5 as i32,
-            mus_e2m7 as i32,
-            mus_e2m4 as i32,
-            mus_e2m6 as i32,
-            mus_e2m5 as i32,
-            mus_e1m9 as i32,
+            mus_e3m4, mus_e3m2, mus_e3m3, mus_e1m5, mus_e2m7, mus_e2m4, mus_e2m6, mus_e2m5,
+            mus_e1m9,
         ];
         if g.g_game.gameepisode < 4 {
-            mnum = mus_e1m1 as i32 + (g.g_game.gameepisode - 1) * 9 + g.g_game.gamemap - 1;
+            mnum = mus_e1m1 + (g.g_game.gameepisode - 1) * 9 + g.g_game.gamemap - 1;
         } else {
             mnum = spmus[(g.g_game.gamemap - 1) as usize];
         }
@@ -321,13 +314,13 @@ pub fn S_StartMusic(g: &mut GameState, m_id: i32) {
     S_ChangeMusic(g, m_id, false);
 }
 pub fn S_ChangeMusic(g: &mut GameState, mut musicnum: i32, looping: bool) {
-    if musicnum == mus_intro as i32
+    if musicnum == mus_intro
         && (g.i_sound.snd_musicdevice == SNDDEVICE_ADLIB as i32
             || g.i_sound.snd_musicdevice == SNDDEVICE_SB as i32)
     {
-        musicnum = mus_introa as i32;
+        musicnum = mus_introa;
     }
-    if musicnum <= mus_None as i32 || musicnum >= NUMMUSIC as i32 {
+    if musicnum <= mus_None || musicnum >= NUMMUSIC {
         I_Error(g, &::alloc::format!("Bad music number {}", musicnum));
     }
     let music = musicnum as usize;

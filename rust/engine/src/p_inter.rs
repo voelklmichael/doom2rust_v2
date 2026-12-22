@@ -159,20 +159,20 @@ pub fn P_GiveCard(g: &mut GameState, player: PlayerRef, card: card_t) {
 }
 pub fn P_GivePower(g: &mut GameState, player: PlayerRef, power: i32) -> bool {
     if power == pw_invulnerability as i32 {
-        player.get_mut(&mut g.g_game).powers[power as usize] = INVULNTICS as i32;
+        player.get_mut(&mut g.g_game).powers[power as usize] = INVULNTICS;
         return true;
     }
     if power == pw_invisibility as i32 {
-        player.get_mut(&mut g.g_game).powers[power as usize] = INVISTICS as i32;
-        g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags |= MF_SHADOW as i32;
+        player.get_mut(&mut g.g_game).powers[power as usize] = INVISTICS;
+        g.p_tick.mobj_mut(player.get(&g.g_game).mo).flags |= MF_SHADOW;
         return true;
     }
     if power == pw_infrared as i32 {
-        player.get_mut(&mut g.g_game).powers[power as usize] = INFRATICS as i32;
+        player.get_mut(&mut g.g_game).powers[power as usize] = INFRATICS;
         return true;
     }
     if power == pw_ironfeet as i32 {
-        player.get_mut(&mut g.g_game).powers[power as usize] = IRONTICS as i32;
+        player.get_mut(&mut g.g_game).powers[power as usize] = IRONTICS;
         return true;
     }
     if power == pw_strength as i32 {
@@ -366,7 +366,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             sound = sfx_getpow;
         }
         78 => {
-            if g.p_tick.mobj(special).flags & MF_DROPPED as i32 != 0 {
+            if g.p_tick.mobj(special).flags & MF_DROPPED != 0 {
                 if !P_GiveAmmo(g, player, am_clip, 0) {
                     return;
                 }
@@ -445,7 +445,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
                 g,
                 player,
                 wp_chaingun,
-                g.p_tick.mobj(special).flags & MF_DROPPED as i32 != 0,
+                g.p_tick.mobj(special).flags & MF_DROPPED != 0,
             ) {
                 return;
             }
@@ -478,7 +478,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
                 g,
                 player,
                 wp_shotgun,
-                g.p_tick.mobj(special).flags & MF_DROPPED as i32 != 0,
+                g.p_tick.mobj(special).flags & MF_DROPPED != 0,
             ) {
                 return;
             }
@@ -490,7 +490,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
                 g,
                 player,
                 wp_supershotgun,
-                g.p_tick.mobj(special).flags & MF_DROPPED as i32 != 0,
+                g.p_tick.mobj(special).flags & MF_DROPPED != 0,
             ) {
                 return;
             }
@@ -501,7 +501,7 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
             I_Error(g, "P_SpecialThing: Unknown gettable thing");
         }
     }
-    if g.p_tick.mobj(special).flags & MF_COUNTITEM as i32 != 0 {
+    if g.p_tick.mobj(special).flags & MF_COUNTITEM != 0 {
         player.get_mut(&mut g.g_game).itemcount += 1;
     }
     P_RemoveMobj(g, special);
@@ -511,15 +511,14 @@ pub fn P_TouchSpecialThing(g: &mut GameState, special: MobjRef, toucher: MobjRef
     }
 }
 pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
-    g.p_tick.mobj_mut(target).flags &=
-        !(MF_SHOOTABLE as i32 | MF_FLOAT as i32 | MF_SKULLFLY as i32);
+    g.p_tick.mobj_mut(target).flags &= !(MF_SHOOTABLE | MF_FLOAT | MF_SKULLFLY);
     if g.p_tick.mobj(target).type_0 != MT_SKULL as i32 as u32 {
-        g.p_tick.mobj_mut(target).flags &= !(MF_NOGRAVITY as i32);
+        g.p_tick.mobj_mut(target).flags &= !(MF_NOGRAVITY);
     }
-    g.p_tick.mobj_mut(target).flags |= MF_CORPSE as i32 | MF_DROPOFF as i32;
+    g.p_tick.mobj_mut(target).flags |= MF_CORPSE | MF_DROPOFF;
     g.p_tick.mobj_mut(target).height >>= 2;
     if !source.is_none() && !g.p_tick.mobj(source).player.is_none() {
-        if g.p_tick.mobj(target).flags & MF_COUNTKILL as i32 != 0 {
+        if g.p_tick.mobj(target).flags & MF_COUNTKILL != 0 {
             (g.p_tick.mobj(source).player)
                 .get_mut(&mut g.g_game)
                 .killcount += 1;
@@ -528,7 +527,7 @@ pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
             (g.p_tick.mobj(source).player).get_mut(&mut g.g_game).frags
                 [g.p_tick.mobj(target).player.index() as usize] += 1;
         }
-    } else if !g.g_game.netgame && g.p_tick.mobj(target).flags & MF_COUNTKILL as i32 != 0 {
+    } else if !g.g_game.netgame && g.p_tick.mobj(target).flags & MF_COUNTKILL != 0 {
         g.g_game.players[0_usize].killcount += 1;
     }
     if !g.p_tick.mobj(target).player.is_none() {
@@ -536,7 +535,7 @@ pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
             (g.p_tick.mobj(target).player).get_mut(&mut g.g_game).frags
                 [g.p_tick.mobj(target).player.index() as usize] += 1;
         }
-        g.p_tick.mobj_mut(target).flags &= !(MF_SOLID as i32);
+        g.p_tick.mobj_mut(target).flags &= !(MF_SOLID);
         (g.p_tick.mobj(target).player)
             .get_mut(&mut g.g_game)
             .playerstate = PST_DEAD;
@@ -582,7 +581,7 @@ pub fn P_KillMobj(g: &mut GameState, source: MobjRef, target: MobjRef) {
         Fixed(ONFLOORZ),
         item,
     );
-    g.p_tick.mobj_mut(mo).flags |= MF_DROPPED as i32;
+    g.p_tick.mobj_mut(mo).flags |= MF_DROPPED;
 }
 pub fn P_DamageMobj(
     g: &mut GameState,
@@ -596,13 +595,13 @@ pub fn P_DamageMobj(
 
     let mut thrust: Fixed;
     let temp: i32;
-    if g.p_tick.mobj(target).flags & MF_SHOOTABLE as i32 == 0 {
+    if g.p_tick.mobj(target).flags & MF_SHOOTABLE == 0 {
         return;
     }
     if g.p_tick.mobj(target).health <= 0 {
         return;
     }
-    if g.p_tick.mobj(target).flags & MF_SKULLFLY as i32 != 0 {
+    if g.p_tick.mobj(target).flags & MF_SKULLFLY != 0 {
         g.p_tick.mobj_mut(target).momz = Fixed(0);
         g.p_tick.mobj_mut(target).momy = g.p_tick.mobj(target).momz;
         g.p_tick.mobj_mut(target).momx = g.p_tick.mobj(target).momy;
@@ -612,7 +611,7 @@ pub fn P_DamageMobj(
         damage >>= 1;
     }
     if !inflictor.is_none()
-        && g.p_tick.mobj(target).flags & MF_NOCLIP as i32 == 0
+        && g.p_tick.mobj(target).flags & MF_NOCLIP == 0
         && (source.is_none()
             || g.p_tick.mobj(source).player.is_none()
             || (g.p_tick.mobj(source).player).get(&g.g_game).readyweapon != wp_chainsaw)
@@ -651,7 +650,7 @@ pub fn P_DamageMobj(
             damage = g.p_tick.mobj(target).health - 1;
         }
         if damage < 1000
-            && (player.get(&g.g_game).cheats & CF_GODMODE as i32 != 0
+            && (player.get(&g.g_game).cheats & CF_GODMODE != 0
                 || player.get(&g.g_game).powers[pw_invulnerability as i32 as usize] != 0)
         {
             return;
@@ -689,9 +688,9 @@ pub fn P_DamageMobj(
         return;
     }
     if P_Random(g) < g.p_tick.mobj(target).info.get(&g.info).painchance
-        && g.p_tick.mobj(target).flags & MF_SKULLFLY as i32 == 0
+        && g.p_tick.mobj(target).flags & MF_SKULLFLY == 0
     {
-        g.p_tick.mobj_mut(target).flags |= MF_JUSTHIT as i32;
+        g.p_tick.mobj_mut(target).flags |= MF_JUSTHIT;
         P_SetMobjState(g, target, g.p_tick.mobj(target).info.get(&g.info).painstate);
     }
     g.p_tick.mobj_mut(target).reactiontime = 0;

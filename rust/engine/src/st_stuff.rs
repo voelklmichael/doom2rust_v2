@@ -61,8 +61,8 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
     } else if ev.type_0 == ev_keydown {
         if !g.g_game.netgame && g.g_game.gameskill != sk_nightmare {
             if cht_CheckCheat(&mut g.st_stuff.cheat_god, ev.data2 as i8) {
-                g.g_game.players[g.st_stuff.plyr].cheats ^= CF_GODMODE as i32;
-                if g.g_game.players[g.st_stuff.plyr].cheats & CF_GODMODE as i32 != 0 {
+                g.g_game.players[g.st_stuff.plyr].cheats ^= CF_GODMODE;
+                if g.g_game.players[g.st_stuff.plyr].cheats & CF_GODMODE != 0 {
                     if !g.g_game.players[g.st_stuff.plyr]
                         .mo
                         .ptr(&g.p_tick)
@@ -118,11 +118,10 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 g.g_game.players[g.st_stuff.plyr].message = Some("Music Change");
                 cht_GetParam(&g.st_stuff.cheat_mus, &mut buf);
                 if g.doomstat.gamemode == commercial || g.doomstat.gameversion < exe_ultimate {
-                    musnum = mus_runnin as i32
-                        + (buf[0_usize] as i32 - '0' as i32) * 10
-                        + buf[1_usize] as i32
-                        - '0' as i32
-                        - 1;
+                    musnum =
+                        mus_runnin + (buf[0_usize] as i32 - '0' as i32) * 10 + buf[1_usize] as i32
+                            - '0' as i32
+                            - 1;
                     if (buf[0_usize] as i32 - '0' as i32) * 10 + buf[1_usize] as i32 - '0' as i32
                         > 35
                     {
@@ -131,7 +130,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                         S_ChangeMusic(g, musnum, true);
                     }
                 } else {
-                    musnum = mus_e1m1 as i32
+                    musnum = mus_e1m1
                         + (buf[0_usize] as i32 - '1' as i32) * 9
                         + (buf[1_usize] as i32 - '1' as i32);
                     if (buf[0_usize] as i32 - '1' as i32) * 9 + buf[1_usize] as i32 - '1' as i32
@@ -159,8 +158,8 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 }) != doom
                     && cht_CheckCheat(&mut g.st_stuff.cheat_commercial_noclip, ev.data2 as i8)
             {
-                g.g_game.players[g.st_stuff.plyr].cheats ^= CF_NOCLIP as i32;
-                if g.g_game.players[g.st_stuff.plyr].cheats & CF_NOCLIP as i32 != 0 {
+                g.g_game.players[g.st_stuff.plyr].cheats ^= CF_NOCLIP;
+                if g.g_game.players[g.st_stuff.plyr].cheats & CF_NOCLIP != 0 {
                     g.g_game.players[g.st_stuff.plyr].message = Some("No Clipping Mode ON");
                 } else {
                     g.g_game.players[g.st_stuff.plyr].message = Some("No Clipping Mode OFF");
@@ -361,7 +360,7 @@ pub fn ST_updateFaceWidget(g: &mut GameState) {
         }
     }
     if g.st_stuff.priority < 5
-        && (g.g_game.players[g.st_stuff.plyr].cheats & CF_GODMODE as i32 != 0
+        && (g.g_game.players[g.st_stuff.plyr].cheats & CF_GODMODE != 0
             || g.g_game.players[g.st_stuff.plyr].powers[pw_invulnerability as i32 as usize] != 0)
     {
         g.st_stuff.priority = 4;

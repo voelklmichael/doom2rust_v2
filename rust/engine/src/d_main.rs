@@ -175,7 +175,7 @@ pub fn D_Display(g: &mut GameState) {
             }
         }
         wipestart = nowtime;
-        done = (wipe_ScreenWipe(g, wipe_Melt as i32, 0, 0, SCREENWIDTH, SCREENHEIGHT, tics)) != 0;
+        done = (wipe_ScreenWipe(g, wipe_Melt, 0, 0, SCREENWIDTH, SCREENHEIGHT, tics)) != 0;
         I_UpdateNoBlit();
         M_Drawer(g);
         I_FinishUpdate(g);
@@ -270,9 +270,9 @@ pub fn D_DoAdvanceDemo(g: &mut GameState) {
             g.g_game.gamestate = GS_DEMOSCREEN;
             g.d_main.pagename = "TITLEPIC";
             if g.doomstat.gamemode == commercial {
-                S_StartMusic(g, mus_dm2ttl as i32);
+                S_StartMusic(g, mus_dm2ttl);
             } else {
-                S_StartMusic(g, mus_intro as i32);
+                S_StartMusic(g, mus_intro);
             }
         }
         1 => {
@@ -291,7 +291,7 @@ pub fn D_DoAdvanceDemo(g: &mut GameState) {
             if g.doomstat.gamemode == commercial {
                 g.d_main.pagetic = TICRATE * 11;
                 g.d_main.pagename = "TITLEPIC";
-                S_StartMusic(g, mus_dm2ttl as i32);
+                S_StartMusic(g, mus_dm2ttl);
             } else {
                 g.d_main.pagetic = 200;
                 if g.doomstat.gamemode == retail {
