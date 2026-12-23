@@ -581,7 +581,7 @@ static void level_start_scan(void)
         mobj_t *m = (mobj_t *)t;
         if (m->type == MT_SKULL && nmons < 512) mons[nmons++] = (mon_t){m, 0, 0, 0};
         if (m->flags & MF_COUNTKILL) { enemies_total++; if (nmons < 512) mons[nmons++] = (mon_t){m, 0, 0, 0}; }
-        if ((m->flags & MF_SPECIAL) && nitems < 600) items[nitems++] = (item_t){FI(m->x), FI(m->y), m->type, 0, FI(m->z), m, m->sprite, 0};
+        if ((m->flags & MF_SPECIAL) && nitems < 600) items[nitems++] = (item_t){FI(m->x), FI(m->y), m->type, 0, FI(m->z), m, m->sprite, (m->flags & MF_DROPPED) != 0};
     }
     memset(line_tried, 0, sizeof line_tried);
 }
@@ -1165,6 +1165,8 @@ static void parse_step(const char *t)
 }
 static struct { int trig, line, x, y, tx, ty, state, tries, done; } timed[8]; static int ntimed, tcur = -1;
 static int plan_lines[256], plan_rush[256], nplan, plan_loaded;
+// plan tokens Ri<x>,<y> (item there), Rl<line>, Rk<number of the S token>: stops of a hand-made route, in this order
+static struct { int kind, a, b; } route[128]; static int nroute;
 static int rehearse_line = -1; static unsigned char rehearsed[8192];
 static int have_key_for(int sp)
 {
@@ -1179,6 +1181,7 @@ static int plan_pick(int start, int allow_chain)
     if (!plan_loaded) { plan_loaded = 1; const char *f = getenv("DG_BOT_PLAN"); FILE *fp = f ? fopen(f, "r") : NULL;
         if (fp) { char tok[600]; while (nplan < 256 && fscanf(fp, "%599s", tok) == 1) {
             if (tok[0] == 'S') { parse_step(tok); continue; }
+            if (tok[0] == 'R' && nroute < 128) { route[nroute].kind = tok[1]; route[nroute].b = 0; if (sscanf(tok + 2, "%d,%d", &route[nroute].a, &route[nroute].b) >= 1) nroute++; continue; }
             if (tok[0] == 'T' && ntimed < 8) { if (sscanf(tok, "T%d:%d:%d,%d:%d,%d", &timed[ntimed].trig, &timed[ntimed].line, &timed[ntimed].x, &timed[ntimed].y, &timed[ntimed].tx, &timed[ntimed].ty) == 6) ntimed++; continue; } plan_rush[nplan] = tok[0] == '!'; plan_lines[nplan++] = atoi(tok + (tok[0] == '!')); } fclose(fp); } }
     rush = 0;
     if (!nplan || forced_item >= 0 || forced_line >= 0) return 0;
@@ -1342,6 +1345,33 @@ static int nearest_reachable_kill(int *cost)
     if (bi < 0) return 0;
     *cost = bd; goal_kind = G_KILL; goal_idx = bi; goal_cell = bc; goal_fx = FI(mons[bi].mo->x); goal_fy = FI(mons[bi].mo->y); return 1;
 }
+// the first stop of the route that can be reached; what is close by (P_NEARI items, P_NEARK monsters) comes first
+static int route_pick(int start)
+{
+    if (!plan_loaded) plan_pick(start, 0);
+    if (!nroute || forced_item >= 0 || forced_line >= 0) return 0;
+    int kind = 0, idx = 0, cell = -1, drop = 0, best = nroute; double fx = 0, fy = 0;
+    for (int dr = 0; dr < 2 && best > 0; dr++) {        // the earlier stop counts, even when it takes a drop
+        pass_mode = 1; allow_drop = dr; dijkstra(start);
+        for (int r = 0; r < best; r++) {
+            int was = cell; cell = -1; int a = route[r].a, b = route[r].b;
+            if (route[r].kind == 'i') {
+                for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra && !tried[i] && abs(items[i].x - a) < 8 && abs(items[i].y - b) < 8 && item_wanted(i)) { int c = best_cell_item(items[i].x, items[i].y, items[i].z); if (c >= 0 && dist[c] < (1 << 30)) { kind = G_ITEM; idx = i; cell = c; fx = items[i].x; fy = items[i].y; } }
+            } else if (route[r].kind == 'l' && a < numlines && a < 8192 && !line_tried[a] && lines[a].special && have_key_for(lines[a].special)) {
+                double x, y; int c = stand_cell_for_line(&lines[a], &x, &y); if (c >= 0 && dist[c] < (1 << 30)) { kind = use_spec(lines[a].special) || manual_door(lines[a].special) ? G_USE : G_WALK; idx = a; cell = c; fx = x; fy = y; }
+            } else if (route[r].kind == 'k' && a < nsteps && !steps[a].done) { int c = best_cell_near(steps[a].x, steps[a].y, 16); if (c >= 0 && dist[c] < (1 << 30)) { kind = G_STEP; idx = a; cell = c; fx = steps[a].x; fy = steps[a].y; } }
+            if (cell >= 0) { best = r; drop = dr; } else cell = was;
+        }
+    }
+    if (cell < 0) { allow_drop = 0; return 0; }
+    pass_mode = 1; allow_drop = 0; dijkstra(start); int kc;
+    if (pick_goal(0) && pick_cost < tp(36, "P_NEARI", 250)) return 1;
+    if (kill_mode() && nearest_reachable_kill(&kc) && kc < tp(37, "P_NEARK", 700)) return 1;
+    allow_drop = drop; dijkstra(start);
+    goal_kind = kind; goal_idx = idx; goal_cell = cell; goal_fx = fx; goal_fy = fy; if (kind == G_USE || kind == G_WALK) { walking = 0; rush = 0; }
+    if (botlog) fprintf(botlog, "# %ld route kind=%d idx=%d at %.0f,%.0f drop=%d\n", cur_tic, kind, idx, fx, fy, drop);
+    return 1;
+}
 static int sight_kill(void)
 {
     int bi = -1, bc = -1, bd = 1 << 30; static mobj_t eye;
@@ -1435,10 +1465,11 @@ static void plan_goal(long tic)
             }
         }
         if (!got) got = (tcur >= 0 && timed[tcur].state == 1) ? timed_pick(start) : 0;   // a timed run goes on until it succeeds or fails
-        int late = ntimed && (timed[0].tries || timed[0].done);   // behind the timed lift: clear the area before the next lever
+        int late = nroute || ntimed && (timed[0].tries || timed[0].done);   // behind the timed lift: clear the area before the next lever
         if (!got && nocheat() && kill_mode() && players[consoleplayer].itemcount >= totalitems && mons_left() && mons_left() <= 3) {      // only a few monsters left: go where they can be seen before trying levers again
             int kc; pass_mode = 1; allow_drop = 0; dijkstra(start); got = nearest_reachable_kill(&kc) || sight_kill();
         }
+        if (!got && fast_mode()) got = route_pick(start);
         if (!got && fast_mode()) got = step_pick(start, 0);
         if (!got && !late) got = plan_pick(start, 0);
         static const int pm[3] = {0, 1, 1}, ad[3] = {0, 0, 1};
@@ -1918,7 +1949,9 @@ static int checkpoint(long tic)
     int was = 0; for (int i = 0; i < nref && ref[i][0] <= tic - lag; i++) was = ref[i][1];
     return n < was - 3;
 }
-int Bot_Finished(long tic) { if (checkpoint(tic)) return 1; static int stop_end = -1; if (stop_end < 0) stop_end = getenv("DG_BOT_STOPEND") != NULL; if (stop_end && phase == 4 && gamestate == GS_LEVEL && players[consoleplayer].mo && in_end_room()) { fprintf(stderr, "endroom entered %ld\n", tic); return 1; }
+int Bot_Finished(long tic) { if (checkpoint(tic)) return 1;
+    { static long at = -1; if (at < 0) { const char *e = getenv("DG_BOT_STOPAT"); at = e ? atol(e) : 0; } if (at && tic >= at && phase == 4 && scur < 0 && !timed_run && players[consoleplayer].mo && players[consoleplayer].mo->z == players[consoleplayer].mo->floorz) return 1; }      // DG_BOT_STOPAT=T: end at T, but not in the middle of a special route
+    static int stop_end = -1; if (stop_end < 0) stop_end = getenv("DG_BOT_STOPEND") != NULL; if (stop_end && phase == 4 && gamestate == GS_LEVEL && players[consoleplayer].mo && in_end_room()) { fprintf(stderr, "endroom entered %ld\n", tic); return 1; }
     if (nocheat() && phase == 4 && players[consoleplayer].playerstate == PST_DEAD) { phase = 6; done_tic = tic; } if (nocheat() && phase == 5) return next_level_tic && tic >= next_level_tic + 2; return phase == 6 || phase == 5 && tic > done_tic + 220; }
 
 static char weapon_key(void) { const char *w = getenv("P_WEAPON"); return w ? *w : '4'; }   // 3 shotgun, 4 chaingun, 6 plasma (not in shareware)
@@ -1930,6 +1963,7 @@ static void typestr(long t, const char *s)
 
 // DG_BOT_EVENTS=<file>: which lever moved which sectors, kills and items, for looking at a finished recording
 extern int prndindex;
+static FILE *evf;     // DG_BOT_EVENTS
 // fingerprint of a freshly started level (everything but the player, and the random number position): same value = the level plays the same with the same keys
 static unsigned level_sig(void)
 {
@@ -1940,7 +1974,8 @@ static unsigned level_sig(void)
 static unsigned next_sig; static int next_rnd;
 static void log_events(long tic)
 {
-    static FILE *f; static int init, lm, lk, li, fresh; static unsigned char mv[4096];
+    #define f evf
+    static int init, lm, lk, li, fresh; static unsigned char mv[4096];
     if (!init) { init = 1; const char *e = getenv("DG_BOT_EVENTS"); if (e) f = fopen(e, "w"); }
     if (!f || forked || gamestate != GS_LEVEL || !players[consoleplayer].mo) return;
     player_t *p = &players[consoleplayer]; int px = FI(p->mo->x), py = FI(p->mo->y);
@@ -1949,6 +1984,8 @@ static void log_events(long tic)
     { static int v = -1; if (v < 0) v = getenv("DG_BOT_EVRND") != NULL; if (v) { int mh = 0, n = 0; for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next) if (t->function.acp1 == (actionf_p1)P_MobjThinker) { mobj_t *m = (mobj_t *)t; mh = mh * 31 + (m->x >> 8) + (m->y >> 8) * 7 + m->tics + m->health * 3 * (m != p->mo) + m->reactiontime + m->threshold * 5 + m->movecount * 3; n++; } fprintf(f, "%ld rnd %d lt=%d things=%d hash=%x sprite=%d,%d\n", tic, prndindex, leveltime, n, mh, (int)(p->psprites[0].state - states), p->psprites[0].tics); } }
     { static int low = 999; if (leveltime <= 1) low = 999; if (p->health < low && p->health > 0 && getenv("DG_BOT_EVHP")) { low = p->health; fprintf(f, "%ld low %d\n", tic, low); } }      // lowest health of the level so far
     if (p->killcount != lk) { lk = p->killcount; fprintf(f, "%ld kill %d at %d %d\n", tic, lk, px, py); }
+    { static int lc; int c = 0; for (int i = 0; i < NUMCARDS; i++) c += p->cards[i]; if (c != lc) { lc = c; fprintf(f, "%ld card %d at %d %d\n", tic, c, px, py); } }
+    if (tic % 35 == 0) fprintf(f, "%ld pos %d %d %d %d\n", tic, px, py, p->health, p->armorpoints);
     if (p->itemcount != li) { li = p->itemcount; fprintf(f, "%ld item %d at %d %d\n", tic, li, px, py); }
     for (int i = 0; i < numsectors && i < 4096; i++) {
         int m = sectors[i].specialdata != NULL;
@@ -1960,6 +1997,7 @@ static void log_events(long tic)
         mv[i] = m;
     }
     fflush(f);
+    #undef f
 }
 // what a replayed recording has done in this level: levers that moved something and the way walked; the bot goes on from there
 static unsigned char rep_line[8192]; static int (*trail)[2]; static int ntrail;
@@ -2063,7 +2101,7 @@ static void bot_tick(long tic)
     { player_t *p = &players[consoleplayer]; static int lm; if (gamestate == GS_LEVEL && gameepisode * 10 + gamemap != lm) { lm = gameepisode * 10 + gamemap; all_done_tic = 0; }
       if (gamestate == GS_LEVEL && !all_done_tic && leveltime > 5 && p->killcount >= totalkills && p->itemcount >= totalitems) all_done_tic = tic; }
     if (phase == 8) {
-        while (irep < nrep && rep[irep].tic <= tic) { emit(rep[irep].tic, rep[irep].pressed, rep[irep].key); irep++; }
+        while (irep < nrep && rep[irep].tic <= tic) { held[rep[irep].key] = !rep[irep].pressed; emit(rep[irep].tic, rep[irep].pressed, rep[irep].key); irep++; }      // every event, as the game gets it: loading a level releases all keys, held[] does not know that
         if (tic >= rep_until) phase = 4;
     }
     while (si < ns && sched[si].tic <= tic) { emit(tic, sched[si].pressed, sched[si].key); si++; }
@@ -2167,6 +2205,7 @@ static void note_end(void)
 void Bot_Summary(void)
 {
     if (forked) forked_report();
+    if (evf && gamestate == GS_LEVEL && players[consoleplayer].mo) fprintf(evf, "%ld stop %d %d\n", (long)gametic, FI(players[consoleplayer].mo->x), FI(players[consoleplayer].mo->y));
     int got = 0, all = 0; for (int i = 0; i < nitems; i++) if (!items[i].extra) { got += items[i].done; all++; }
     player_t *p = &players[consoleplayer];
     fprintf(stderr, "bot: phase=%d done_tic=%ld items %d/%d kills=%d/%d secrets=%d health=%d counted-items=%d/%d\n", phase, done_tic, got, all, p->killcount, totalkills, p->secretcount, p->health, p->itemcount, totalitems);

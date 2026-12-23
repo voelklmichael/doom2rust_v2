@@ -12,7 +12,7 @@ out = os.path.abspath(sys.argv[1]); opt = dict(a.split('=', 1) for a in sys.argv
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); rnd = random.Random(opt.get('SEED', '0')); lock = threading.Lock()
 SP = {'P_RLOOK': [140, 180, 220, 260, 320], 'P_DIV': [4, 5, 6, 7], 'P_LEDGE': [5, 7, 9, 12], 'P_RELAX': [0, 100, 200, 350, 600], 'P_PLAN': [20, 35, 50, 70, 105, 140], 'P_HOLD': [200, 350, 500, 700, 900],
       'P_KPREF': [.4, .7, 1, 1.5, 2.5], 'P_LOWHP': [25, 35, 45, 60], 'P_SGDIST': [300, 500, 800], 'P_DODGE': [10, 18, 26], 'P_KEEP': [100, 160, 260, 400], 'P_PLASMA': [150, 400, 1000], 'P_BIGROCKET': [150, 200, 300, 99999],
-      'P_EVADEHP': [400, 1000, 1000], 'P_EVADELOW': [0, 35, 50], 'P_BFG': [0, 300, 500, 800], 'P_TAIL': [0, 200, 600, 1500]}
+      'P_EVADEHP': [400, 1000, 1000], 'P_EVADELOW': [0, 35, 50], 'P_BFG': [0, 300, 500, 800], 'P_TAIL': [0, 200, 600, 1500], 'P_NEARI': [100, 250, 500, 900], 'P_NEARK': [300, 700, 1000, 1500, 2500]}
 OWED = {'25': 14, '37': 8, '39': 2, '16': 2, '27': 1}      # usable things the first recordings left behind; all others: none
 AMMO = ('bullets', 'shells', 'cells', 'rockets')
 def log(*a):
@@ -22,7 +22,7 @@ def play(m, rec, frm, end, base, extra):
     e = dict(os.environ, DG_BOT_NOCHEAT='1', DG_BOT_FAST='1', DG_BOT_KILL='1', DG_NORENDER='1', DG_BOT_MAP=m, DG_BOT_REPLAY=rec, DG_BOT_FROM=str(frm), DG_TICS=str(end), DG_BOTOUT=base + '.txt', DG_BOT_EVENTS=base + '.ev', **{k: str(v) for k, v in extra.items()})
     if m[0] != '1': e['DG_BOT_EPISODE'] = m[0]
     if m in ('13', '25', '36'): e['DG_BOT_SECRET'] = '1'
-    for n in ('nc_', ''):
+    for n in ('route_', 'nc_', ''):
         f = f'{ROOT}/oracle/plans/{n}e{m[0]}m{m[1]}.txt'
         if os.path.exists(f):
             e['DG_BOT_PLAN'] = f; q = open(f).read()
@@ -86,6 +86,7 @@ def main():
             if w[1] == 'start': st.append((w[2], int(w[0]), {k: int(v) for k, v in (q.split('=') for q in w[4:])} | {'slack': 200}))
             elif w[1] == 'low': st[-1][2]['slack'] = int(w[2])
         for a, b in zip(st, st[1:]): L.append(Level(a[0], rec, a[1], b[1], b[2]))
+    if opt.get('ONLY'): L = [l for l in L if l.m in opt['ONLY'].split(',')]
     log('levels', [(l.m, l.next - l.start, 'slack', l.want['slack']) for l in L])
     def worker(_):
         while time.time() < END and not os.path.exists(out + '/stop'):

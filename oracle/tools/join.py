@@ -30,7 +30,9 @@ for (m, s0, _), (nm, n0, want) in zip(st, st[1:]):
                 if q and q[0][2]['sig'] == want['sig']: os.replace(f + '.txt', f + '.best'); best = (n, f + '.best'); break
             if best: break
         if not best: print(f'E{ep}M{m[1]}: no end fits ({len(seen)} different ones), the old level stays'); best = (n0, f'{d}/{m}/0.txt')
-    res += [(t + at, a, k) for t, a, k in keys(best[1], s0, best[0])]; at += best[0] - s0; lost += best[0] - nx
+    ks = keys(best[1], s0, best[0]); down = set()
+    for _, a, k in ks: (down.add if a == 'down' else down.discard)(k)
+    res += [(t + at, a, k) for t, a, k in ks] + [(best[0] - s0 + at, 'up', k) for k in sorted(down)]; at += best[0] - s0; lost += best[0] - nx
     print(f'E{ep}M{m[1]}: {n0 - s0} -> {best[0] - s0} tics (fitting the end {best[0] - nx:+d})', flush=True)
 res += [(t + at, a, k) for t, a, k in keys(rec, st[-1][1], 10 ** 9)]; open(out, 'w').writelines(f'{t} {a} {k}\n' for t, a, k in res); print('whole recording', keys(rec, 0, 10 ** 9)[-1][0], '->', res[-1][0], 'fitting cost', lost)
 for f in glob.glob(tmp + '/*'): os.remove(f)
