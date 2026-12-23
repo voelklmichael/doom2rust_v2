@@ -575,11 +575,11 @@ pub fn P_SlideMove(g: &mut Sim, mo: MobjRef) {
         slide.hit_slide_line(g);
         g.world.thinkers.mobj_mut(mo).momx = slide.move_x;
         g.world.thinkers.mobj_mut(mo).momy = slide.move_y;
-        let (__nx, __ny) = (
+        let (new_x, new_y) = (
             g.world.thinkers.mobj(mo).x + slide.move_x,
             g.world.thinkers.mobj(mo).y + slide.move_y,
         );
-        if !P_TryMove(g, mo, __nx, __ny).moved {
+        if !P_TryMove(g, mo, new_x, new_y).moved {
             continue;
         }
         return;
