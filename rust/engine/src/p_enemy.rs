@@ -299,28 +299,28 @@ pub fn P_LookForPlayers(g: &mut Sim, actor: MobjRef, allaround: bool) -> bool {
     let stop = g.world.thinkers.mobj(actor).lastlook.wrapping_sub(1) & 3;
     let mut current_block_9: u64;
     loop {
-        if !(!g.g_game.playeringame[g.world.thinkers.mobj(actor).lastlook]) {
+        if !(!g.world.roster.playeringame[g.world.thinkers.mobj(actor).lastlook]) {
             c += 1;
             if c - 1 == 2 || g.world.thinkers.mobj(actor).lastlook == stop {
                 return false;
             }
             player = PlayerRef::from_index(g.world.thinkers.mobj(actor).lastlook as i64);
-            if (player.get(&g.g_game).health > 0)
-                && !(!P_CheckSight(g, actor, player.get(&g.g_game).mo))
+            if (player.get(&g.world.roster).health > 0)
+                && !(!P_CheckSight(g, actor, player.get(&g.world.roster).mo))
             {
                 if !allaround {
                     an = R_PointToAngle2(
                         g.world.thinkers.mobj(actor).x,
                         g.world.thinkers.mobj(actor).y,
-                        g.world.thinkers.mobj(player.get(&g.g_game).mo).x,
-                        g.world.thinkers.mobj(player.get(&g.g_game).mo).y,
+                        g.world.thinkers.mobj(player.get(&g.world.roster).mo).x,
+                        g.world.thinkers.mobj(player.get(&g.world.roster).mo).y,
                     )
                     .wrapping_sub(g.world.thinkers.mobj(actor).angle);
                     if an > ANG90 && an < ANG270 {
                         dist = P_AproxDistance(
-                            g.world.thinkers.mobj(player.get(&g.g_game).mo).x
+                            g.world.thinkers.mobj(player.get(&g.world.roster).mo).x
                                 - g.world.thinkers.mobj(actor).x,
-                            g.world.thinkers.mobj(player.get(&g.g_game).mo).y
+                            g.world.thinkers.mobj(player.get(&g.world.roster).mo).y
                                 - g.world.thinkers.mobj(actor).y,
                         );
                         if dist > MELEERANGE {
@@ -337,7 +337,7 @@ pub fn P_LookForPlayers(g: &mut Sim, actor: MobjRef, allaround: bool) -> bool {
                 match current_block_9 {
                     4644295000439058019 => {}
                     _ => {
-                        g.world.thinkers.mobj_mut(actor).target = player.get(&g.g_game).mo;
+                        g.world.thinkers.mobj_mut(actor).target = player.get(&g.world.roster).mo;
                         return true;
                     }
                 }
@@ -1280,7 +1280,9 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
     } else if !CheckBossEnd(g, g.world.thinkers.mobj(mo).type_0) {
         return;
     }
-    if !(0..MAXPLAYERS).any(|i| g.g_game.playeringame[i] && g.g_game.players[i].health > 0) {
+    if !(0..MAXPLAYERS)
+        .any(|i| g.world.roster.playeringame[i] && g.world.roster.players[i].health > 0)
+    {
         return;
     }
     let mut ti_th: usize = 0;
@@ -1366,13 +1368,25 @@ pub fn A_BabyMetal(g: &mut Sim, mo: MobjRef) {
     A_Chase(g, mo);
 }
 pub fn A_OpenShotgun2(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_dbopn);
+    S_StartSound(
+        g,
+        SoundOrigin::mobj(player.get(&g.world.roster).mo),
+        sfx_dbopn,
+    );
 }
 pub fn A_LoadShotgun2(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_dbload);
+    S_StartSound(
+        g,
+        SoundOrigin::mobj(player.get(&g.world.roster).mo),
+        sfx_dbload,
+    );
 }
 pub fn A_CloseShotgun2(g: &mut Sim, player: PlayerRef, psp: usize) {
-    S_StartSound(g, SoundOrigin::mobj(player.get(&g.g_game).mo), sfx_dbcls);
+    S_StartSound(
+        g,
+        SoundOrigin::mobj(player.get(&g.world.roster).mo),
+        sfx_dbcls,
+    );
     A_ReFire(g, player, psp);
 }
 pub fn A_BrainAwake(g: &mut Sim, _mo: MobjRef) {

@@ -13,15 +13,15 @@ fn PlayerQuitGame(g: &mut GameState, player_num: usize) {
         "Player {} left the game",
         ((b'1' as u32).wrapping_add(player_num as u32) as u8) as char
     );
-    g.g_game.playeringame[player_num] = false;
-    g.g_game.players[g.g_game.consoleplayer].message = Some(crate::cstr::intern(g, &exitmsg));
+    g.world.roster.playeringame[player_num] = false;
+    g.world.roster.players[g.g_game.consoleplayer].message = Some(crate::cstr::intern(g, &exitmsg));
     if g.demo.demorecording {
         G_CheckDemoStatus(g);
     }
 }
 fn RunTic(g: &mut GameState, set: &ticcmd_set_t) {
     for i in 0..MAXPLAYERS {
-        if !g.demo.demoplayback && g.g_game.playeringame[i] && !set.ingame[i] {
+        if !g.demo.demoplayback && g.world.roster.playeringame[i] && !set.ingame[i] {
             PlayerQuitGame(g, i);
         }
     }
@@ -49,7 +49,7 @@ fn LoadGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     }
     i = 0_u32;
     while i < MAXPLAYERS as u32 {
-        g.g_game.playeringame[i as usize] = i < settings.num_players as u32;
+        g.world.roster.playeringame[i as usize] = i < settings.num_players as u32;
         i = i.wrapping_add(1);
     }
 }

@@ -65,13 +65,13 @@ pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
                                     .thinkers
                                     .mobj(thing)
                                     .player
-                                    .get_mut(&mut g.g_game)
+                                    .get_mut(&mut g.world.roster)
                                     .viewz = g.world.thinkers.mobj(thing).z
                                     + g.world
                                         .thinkers
                                         .mobj(thing)
                                         .player
-                                        .get(&g.g_game)
+                                        .get(&g.world.roster)
                                         .viewheight;
                             }
                             fog = P_SpawnMobj(g, oldx, oldy, oldz, MT_TFOG);

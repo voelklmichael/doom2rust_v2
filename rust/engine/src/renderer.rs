@@ -1,5 +1,4 @@
 //! Everything the 3D view keeps between calls.
-use crate::g_game::GGameState;
 use crate::game::GameState;
 use crate::info::InfoState;
 use crate::p_setup::PSetupState;
@@ -11,6 +10,7 @@ use crate::r_main::RMainState;
 use crate::r_plane::RPlaneState;
 use crate::r_sky::RSkyState;
 use crate::r_things::RThingsState;
+use crate::roster::RosterState;
 use crate::w_wad::Lump;
 
 /// What drawing the 3D view works on. Things, players and game data can only be read.
@@ -23,7 +23,7 @@ pub struct Scene<'a> {
     pub lumps: &'a [Lump],
     pub video: &'a mut [u8],
     pub thinkers: &'a PTickState,
-    pub game: &'a GGameState,
+    pub roster: &'a RosterState,
     pub info: &'a InfoState,
 }
 
@@ -36,7 +36,7 @@ pub fn scene(g: &mut GameState) -> Scene<'_> {
         lumps: &g.w_wad.lumps,
         video: &mut g.i_video.video,
         thinkers: &g.world.thinkers,
-        game: &g.g_game,
+        roster: &g.world.roster,
         info: &g.info,
     }
 }

@@ -32,10 +32,10 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
         .count();
     mix(&mut h, nmobj as u32);
     for i in 0..MAXPLAYERS {
-        if !g.g_game.playeringame[i] {
+        if !g.world.roster.playeringame[i] {
             continue;
         }
-        let p = &g.g_game.players[i];
+        let p = &g.world.roster.players[i];
         mix(&mut h, p.playerstate as u32);
         if g.world.thinkers.alive(p.mo) {
             let m = g.world.thinkers.mobj(p.mo);

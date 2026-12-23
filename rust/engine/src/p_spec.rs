@@ -538,21 +538,23 @@ pub fn P_PlayerInSpecialSector(g: &mut Sim, player: PlayerRef) {
     let sector: SectorRef = g
         .world
         .thinkers
-        .mobj(player.get(&g.g_game).mo)
+        .mobj(player.get(&g.world.roster).mo)
         .subsector
         .get(&g.world.level)
         .sector;
-    if g.world.thinkers.mobj(player.get(&g.g_game).mo).z != sector.get(&g.world.level).floorheight {
+    if g.world.thinkers.mobj(player.get(&g.world.roster).mo).z
+        != sector.get(&g.world.level).floorheight
+    {
         return;
     }
     match sector.get(&g.world.level).special as i32 {
         5 => {
-            if player.get(&g.g_game).powers[pw_ironfeet] == 0
+            if player.get(&g.world.roster).powers[pw_ironfeet] == 0
                 && g.world.thinkers.leveltime & 0x1f_i32 == 0
             {
                 P_DamageMobj(
                     g,
-                    player.get(&g.g_game).mo,
+                    player.get(&g.world.roster).mo,
                     MobjRef::NONE,
                     MobjRef::NONE,
                     10,
@@ -560,19 +562,25 @@ pub fn P_PlayerInSpecialSector(g: &mut Sim, player: PlayerRef) {
             }
         }
         7 => {
-            if player.get(&g.g_game).powers[pw_ironfeet] == 0
-                && g.world.thinkers.leveltime & 0x1f_i32 == 0
-            {
-                P_DamageMobj(g, player.get(&g.g_game).mo, MobjRef::NONE, MobjRef::NONE, 5);
-            }
-        }
-        16 | 4 => {
-            if (player.get(&g.g_game).powers[pw_ironfeet] == 0 || P_Random(g) < 5)
+            if player.get(&g.world.roster).powers[pw_ironfeet] == 0
                 && g.world.thinkers.leveltime & 0x1f_i32 == 0
             {
                 P_DamageMobj(
                     g,
-                    player.get(&g.g_game).mo,
+                    player.get(&g.world.roster).mo,
+                    MobjRef::NONE,
+                    MobjRef::NONE,
+                    5,
+                );
+            }
+        }
+        16 | 4 => {
+            if (player.get(&g.world.roster).powers[pw_ironfeet] == 0 || P_Random(g) < 5)
+                && g.world.thinkers.leveltime & 0x1f_i32 == 0
+            {
+                P_DamageMobj(
+                    g,
+                    player.get(&g.world.roster).mo,
                     MobjRef::NONE,
                     MobjRef::NONE,
                     20,
@@ -580,21 +588,21 @@ pub fn P_PlayerInSpecialSector(g: &mut Sim, player: PlayerRef) {
             }
         }
         9 => {
-            player.get_mut(&mut g.g_game).secretcount += 1;
+            player.get_mut(&mut g.world.roster).secretcount += 1;
             sector.get_mut(&mut g.world.level).special = 0_i16;
         }
         11 => {
-            player.get_mut(&mut g.g_game).cheats &= !(CF_GODMODE);
+            player.get_mut(&mut g.world.roster).cheats &= !(CF_GODMODE);
             if g.world.thinkers.leveltime & 0x1f_i32 == 0 {
                 P_DamageMobj(
                     g,
-                    player.get(&g.g_game).mo,
+                    player.get(&g.world.roster).mo,
                     MobjRef::NONE,
                     MobjRef::NONE,
                     20,
                 );
             }
-            if player.get(&g.g_game).health <= 10 {
+            if player.get(&g.world.roster).health <= 10 {
                 G_ExitLevel(g);
             }
         }
@@ -794,7 +802,7 @@ pub fn P_SpawnSpecials(g: &mut Sim) {
                     P_SpawnGlowingLight(g, sector);
                 }
                 9 => {
-                    g.g_game.totalsecret += 1;
+                    g.world.roster.totalsecret += 1;
                 }
                 10 => {
                     P_SpawnDoorCloseIn30(g, sector);

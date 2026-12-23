@@ -388,16 +388,16 @@ fn P_LoadReject(g: &mut Sim, lumpnum: i32) {
 }
 pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32) {
     g.g_game.wminfo.maxfrags = 0;
-    g.g_game.totalsecret = g.g_game.wminfo.maxfrags;
-    g.g_game.totalitems = g.g_game.totalsecret;
-    g.g_game.totalkills = g.g_game.totalitems;
+    g.world.roster.totalsecret = g.g_game.wminfo.maxfrags;
+    g.world.roster.totalitems = g.world.roster.totalsecret;
+    g.world.roster.totalkills = g.world.roster.totalitems;
     g.g_game.wminfo.partime = 180;
     for i in 0..MAXPLAYERS {
-        g.g_game.players[i].itemcount = 0;
-        g.g_game.players[i].secretcount = g.g_game.players[i].itemcount;
-        g.g_game.players[i].killcount = g.g_game.players[i].secretcount;
+        g.world.roster.players[i].itemcount = 0;
+        g.world.roster.players[i].secretcount = g.world.roster.players[i].itemcount;
+        g.world.roster.players[i].killcount = g.world.roster.players[i].secretcount;
     }
-    g.g_game.players[g.g_game.consoleplayer].viewz = Fixed(1);
+    g.world.roster.players[g.g_game.consoleplayer].viewz = Fixed(1);
     S_Start(g);
     P_InitThinkers(&mut g.sim());
     let lumpname_s: String = if g.doomstat.gamemode == commercial {
@@ -425,13 +425,13 @@ pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32)
     P_LoadSegs(&mut g.sim(), lumpnum + ML_SEGS);
     P_GroupLines(&mut g.sim());
     P_LoadReject(&mut g.sim(), lumpnum + ML_REJECT);
-    g.g_game.bodyqueslot = 0;
+    g.world.roster.bodyqueslot = 0;
     g.world.level.deathmatch_n = 0;
     P_LoadThings(g, lumpnum + ML_THINGS);
     if g.g_game.deathmatch != 0 {
         for i in 0..MAXPLAYERS {
-            if g.g_game.playeringame[i] {
-                g.g_game.players[i].mo = MobjRef::NONE;
+            if g.world.roster.playeringame[i] {
+                g.world.roster.players[i].mo = MobjRef::NONE;
                 G_DeathMatchSpawnPlayer(g, i);
             }
         }

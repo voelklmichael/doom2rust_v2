@@ -164,7 +164,7 @@ fn saveg_read_mobj_t(g: &mut GameState, str: &mut mobj_t) {
     let pl: i32 = saveg_read32(g);
     if pl > 0 {
         str.player = PlayerRef::from_index((pl - 1) as i64);
-        str.player.get_mut(&mut g.g_game).mo = MobjRef(str.thinker.id as u64 + 1);
+        str.player.get_mut(&mut g.world.roster).mo = MobjRef(str.thinker.id as u64 + 1);
     } else {
         str.player = PlayerRef::NONE;
     }
@@ -551,7 +551,7 @@ pub fn P_WriteSaveGameHeader(g: &mut GameState, description: &str) {
     };
     for i in 0..MAXPLAYERS {
         {
-            let __a0 = g.g_game.playeringame[i] as byte;
+            let __a0 = g.world.roster.playeringame[i] as byte;
             saveg_write8(g, __a0);
         };
     }
@@ -584,7 +584,7 @@ pub fn P_ReadSaveGameHeader(g: &mut GameState) -> bool {
     g.g_game.gameepisode = saveg_read8(g) as i32;
     g.g_game.gamemap = saveg_read8(g) as i32;
     for i in 0..MAXPLAYERS {
-        g.g_game.playeringame[i] = (saveg_read8(g)) != 0;
+        g.world.roster.playeringame[i] = (saveg_read8(g)) != 0;
     }
     let a: byte = saveg_read8(g);
     let b: byte = saveg_read8(g);
@@ -601,10 +601,10 @@ pub fn P_WriteSaveGameEOF(g: &mut GameState) {
 }
 pub fn P_ArchivePlayers(g: &mut GameState) {
     for i in 0..MAXPLAYERS {
-        if !(!g.g_game.playeringame[i]) {
+        if !(!g.world.roster.playeringame[i]) {
             saveg_write_pad(g);
             {
-                let __t = g.g_game.players[i];
+                let __t = g.world.roster.players[i];
                 saveg_write_player_t(g, &__t);
             }
         }
@@ -612,16 +612,16 @@ pub fn P_ArchivePlayers(g: &mut GameState) {
 }
 pub fn P_UnArchivePlayers(g: &mut GameState) {
     for i in 0..MAXPLAYERS {
-        if !(!g.g_game.playeringame[i]) {
+        if !(!g.world.roster.playeringame[i]) {
             saveg_read_pad(g);
             {
-                let mut __t = g.g_game.players[i];
+                let mut __t = g.world.roster.players[i];
                 saveg_read_player_t(g, &mut __t);
-                g.g_game.players[i] = __t;
+                g.world.roster.players[i] = __t;
             }
-            g.g_game.players[i].mo = MobjRef::NONE;
-            g.g_game.players[i].message = None;
-            g.g_game.players[i].attacker = MobjRef::NONE;
+            g.world.roster.players[i].mo = MobjRef::NONE;
+            g.world.roster.players[i].message = None;
+            g.world.roster.players[i].attacker = MobjRef::NONE;
         }
     }
 }

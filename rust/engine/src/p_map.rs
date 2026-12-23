@@ -868,10 +868,10 @@ fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: intercept_t) -> bool {
     false
 }
 pub fn P_UseLines(g: &mut Sim, player: PlayerRef) {
-    let usething = player.get(&g.g_game).mo;
-    let angle: Angle = g.world.thinkers.mobj(player.get(&g.g_game).mo).angle;
-    let x1: Fixed = g.world.thinkers.mobj(player.get(&g.g_game).mo).x;
-    let y1: Fixed = g.world.thinkers.mobj(player.get(&g.g_game).mo).y;
+    let usething = player.get(&g.world.roster).mo;
+    let angle: Angle = g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle;
+    let x1: Fixed = g.world.thinkers.mobj(player.get(&g.world.roster).mo).x;
+    let y1: Fixed = g.world.thinkers.mobj(player.get(&g.world.roster).mo).y;
     let x2: Fixed = x1 + (USERANGE >> FRACBITS) * angle.cos();
     let y2: Fixed = y1 + (USERANGE >> FRACBITS) * angle.sin();
     P_PathTraverse(g, x1, y1, x2, y2, PT_ADDLINES, |g, ic| {

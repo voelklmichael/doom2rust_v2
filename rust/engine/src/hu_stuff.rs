@@ -124,15 +124,17 @@ pub fn HU_Ticker(g: &mut GameState) {
         g.ui.hud.message_nottobefuckedwith = false;
     }
     if (g.ui.menu.showMessages != 0 || g.ui.hud.message_dontfuckwithme)
-        && (g.g_game.players[g.ui.hud.plr].message.is_some() && !g.ui.hud.message_nottobefuckedwith
-            || g.g_game.players[g.ui.hud.plr].message.is_some() && g.ui.hud.message_dontfuckwithme)
+        && (g.world.roster.players[g.ui.hud.plr].message.is_some()
+            && !g.ui.hud.message_nottobefuckedwith
+            || g.world.roster.players[g.ui.hud.plr].message.is_some()
+                && g.ui.hud.message_dontfuckwithme)
     {
         HUlib_addMessageToSText(
             &mut g.ui.hud.w_message,
             None,
-            g.g_game.players[g.ui.hud.plr].message.unwrap_or(""),
+            g.world.roster.players[g.ui.hud.plr].message.unwrap_or(""),
         );
-        g.g_game.players[g.ui.hud.plr].message = None;
+        g.world.roster.players[g.ui.hud.plr].message = None;
         g.ui.hud.message_on = true;
         g.ui.hud.message_counter = HU_MSGTIMEOUT;
         g.ui.hud.message_nottobefuckedwith = g.ui.hud.message_dontfuckwithme;
@@ -140,8 +142,8 @@ pub fn HU_Ticker(g: &mut GameState) {
     }
     if g.g_game.netgame {
         for i in 0..MAXPLAYERS {
-            if !(!g.g_game.playeringame[i]) && i != g.g_game.consoleplayer && {
-                c = g.g_game.players[i].cmd.chatchar as i8;
+            if !(!g.world.roster.playeringame[i]) && i != g.g_game.consoleplayer && {
+                c = g.world.roster.players[i].cmd.chatchar as i8;
                 c as i32 != 0
             } {
                 if c as i32 <= HU_BROADCAST {
@@ -170,14 +172,14 @@ pub fn HU_Ticker(g: &mut GameState) {
                         HUlib_resetIText(&mut g.ui.hud.w_inputbuffer[i]);
                     }
                 }
-                g.g_game.players[i].cmd.chatchar = 0 as byte;
+                g.world.roster.players[i].cmd.chatchar = 0 as byte;
             }
         }
     }
 }
 pub fn HU_queueChatChar(g: &mut GameState, c: i8) {
     if (g.ui.hud.head + 1) & (QUEUESIZE - 1) == g.ui.hud.tail {
-        g.g_game.players[g.ui.hud.plr].message = Some("[Message unsent]");
+        g.world.roster.players[g.ui.hud.plr].message = Some("[Message unsent]");
     } else {
         g.ui.hud.chatchars[g.ui.hud.head as usize] = c;
         g.ui.hud.head = (g.ui.hud.head + 1) & (QUEUESIZE - 1);
@@ -199,7 +201,7 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
     let mut numplayers: i32;
     numplayers = 0;
     for i in 0..MAXPLAYERS {
-        numplayers = numplayers.wrapping_add(g.g_game.playeringame[i] as i32);
+        numplayers = numplayers.wrapping_add(g.world.roster.playeringame[i] as i32);
     }
     if ev.data1 == KEY_RSHIFT {
         return false;
@@ -223,7 +225,7 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
         } else if g.g_game.netgame && numplayers > 2 {
             for i in 0..MAXPLAYERS {
                 if ev.data2 == g.m_controls.key_multi_msgplayer[i] {
-                    if g.g_game.playeringame[i] && i != g.g_game.consoleplayer {
+                    if g.world.roster.playeringame[i] && i != g.g_game.consoleplayer {
                         g.ui.hud.chat_on = true;
                         eatkey = g.ui.hud.chat_on;
                         HUlib_resetIText(&mut g.ui.hud.w_chat);
@@ -232,15 +234,19 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
                     } else if i == g.g_game.consoleplayer {
                         g.ui.hud.num_nobrainers += 1;
                         if g.ui.hud.num_nobrainers < 3 {
-                            g.g_game.players[g.ui.hud.plr].message = Some("You mumble to yourself");
+                            g.world.roster.players[g.ui.hud.plr].message =
+                                Some("You mumble to yourself");
                         } else if g.ui.hud.num_nobrainers < 6 {
-                            g.g_game.players[g.ui.hud.plr].message = Some("Who's there?");
+                            g.world.roster.players[g.ui.hud.plr].message = Some("Who's there?");
                         } else if g.ui.hud.num_nobrainers < 9 {
-                            g.g_game.players[g.ui.hud.plr].message = Some("You scare yourself");
+                            g.world.roster.players[g.ui.hud.plr].message =
+                                Some("You scare yourself");
                         } else if g.ui.hud.num_nobrainers < 32 {
-                            g.g_game.players[g.ui.hud.plr].message = Some("You start to rave");
+                            g.world.roster.players[g.ui.hud.plr].message =
+                                Some("You start to rave");
                         } else {
-                            g.g_game.players[g.ui.hud.plr].message = Some("You've lost it...");
+                            g.world.roster.players[g.ui.hud.plr].message =
+                                Some("You've lost it...");
                         }
                     }
                 }
@@ -259,7 +265,7 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
         HU_queueChatChar(g, KEY_ENTER as i8);
         g.ui.hud.chat_on = false;
         let m = CHAT_MACROS[c as usize];
-        g.g_game.players[g.ui.hud.plr].message =
+        g.world.roster.players[g.ui.hud.plr].message =
             Some(crate::cstr::intern(g, crate::cstr::trunc(m, 80)));
         eatkey = true;
     } else {
@@ -273,7 +279,7 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
             if !g.ui.hud.w_chat.l.l.is_empty() {
                 let typed = String::from_utf8_lossy(&g.ui.hud.w_chat.l.l).into_owned();
                 let typed = typed.as_str();
-                g.g_game.players[g.ui.hud.plr].message =
+                g.world.roster.players[g.ui.hud.plr].message =
                     Some(crate::cstr::intern(g, crate::cstr::trunc(typed, 80)));
             }
         } else if c as i32 == KEY_ESCAPE {

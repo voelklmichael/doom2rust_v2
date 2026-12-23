@@ -69,7 +69,7 @@ pub fn F_Ticker(g: &mut GameState) {
     if g.doomstat.gamemode == commercial && g.ui.finale.finalecount > 50_u32 {
         i = 0_usize;
         while i < MAXPLAYERS {
-            if g.g_game.players[i].cmd.buttons != 0 {
+            if g.world.roster.players[i].cmd.buttons != 0 {
                 break;
             }
             i = i.wrapping_add(1);
