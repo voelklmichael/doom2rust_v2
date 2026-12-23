@@ -9,7 +9,6 @@ pub fn R_InitPlanes() {}
 pub fn R_MapPlane(s: &mut Scene, y: i32, x1: i32, x2: i32) {
     let distance: Fixed;
 
-    let mut index: u32;
     if x2 < x1 || x1 < 0 || x2 >= s.view.draw.viewwidth || y > s.view.draw.viewheight {
         panic!("R_MapPlane: {}, {} at {}", x1, x2, y);
     }
@@ -38,7 +37,7 @@ pub fn R_MapPlane(s: &mut Scene, y: i32, x1: i32, x2: i32) {
     if s.view.main.fixedcolormap != CM_NULL {
         s.view.draw.ds_colormap = s.view.main.fixedcolormap;
     } else {
-        index = (distance >> LIGHTZSHIFT) as u32;
+        let mut index: u32 = (distance >> LIGHTZSHIFT) as u32;
         if index >= MAXLIGHTZ as u32 {
             index = (MAXLIGHTZ - 1) as u32;
         }

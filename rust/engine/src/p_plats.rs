@@ -104,8 +104,6 @@ pub fn T_PlatRaise(g: &mut Sim, plat: SpecialRef) {
     };
 }
 pub fn EV_DoPlat(g: &mut Sim, line: LineRef, type_0: plattype_e, amount: i32) -> i32 {
-    let mut plat: SpecialRef;
-    let mut sec: SectorRef;
     let mut secnum: Option<SectorRef> = None;
     let mut rtn: i32 = 0;
     if type_0 == perpetualRaise {
@@ -116,12 +114,12 @@ pub fn EV_DoPlat(g: &mut Sim, line: LineRef, type_0: plattype_e, amount: i32) ->
         let Some(found) = secnum else {
             break;
         };
-        sec = found;
+        let sec: SectorRef = found;
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
         rtn = 1;
-        plat = P_AddSpecial::<plat_t>(g);
+        let plat: SpecialRef = P_AddSpecial::<plat_t>(g);
         g.world.thinkers.plat_mut(plat).type_0 = type_0;
         g.world.thinkers.plat_mut(plat).sector = sec;
         (g.world.thinkers.plat(plat).sector)

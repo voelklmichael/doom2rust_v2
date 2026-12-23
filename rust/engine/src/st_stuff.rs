@@ -247,9 +247,6 @@ pub fn ST_calcPainOffset(g: &mut Overlay) -> i32 {
 }
 pub fn ST_updateFaceWidget(g: &mut Overlay) {
     let i: i32;
-    let badguyangle: Angle;
-    let diffang: Angle;
-    let mut doevilgrin: bool;
     if g.ui.status_bar.priority < 10 && g.world.roster.players[g.ui.status_bar.plyr].health == 0 {
         g.ui.status_bar.priority = 9;
         g.ui.status_bar.st_faceindex = ST_DEADFACE;
@@ -257,7 +254,7 @@ pub fn ST_updateFaceWidget(g: &mut Overlay) {
     }
     if g.ui.status_bar.priority < 9 && g.world.roster.players[g.ui.status_bar.plyr].bonuscount != 0
     {
-        doevilgrin = false;
+        let mut doevilgrin: bool = false;
         for i in 0..WEAPON_COUNT {
             if g.ui.status_bar.oldweaponsowned[i]
                 != g.world.roster.players[g.ui.status_bar.plyr].weaponowned[i]
@@ -293,7 +290,8 @@ pub fn ST_updateFaceWidget(g: &mut Overlay) {
             g.ui.status_bar.st_facecount = ST_TURNCOUNT;
             g.ui.status_bar.st_faceindex = ST_calcPainOffset(g) + ST_OUCHOFFSET;
         } else {
-            badguyangle = R_PointToAngle2(
+            let diffang: Angle;
+            let badguyangle: Angle = R_PointToAngle2(
                 g.world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.status_bar.plyr].mo)
@@ -434,10 +432,9 @@ pub fn ST_Ticker(g: &mut Overlay) {
 pub fn ST_doPaletteStuff(g: &mut Overlay) {
     let mut palette: i32;
     let _pal: *mut byte = ::core::ptr::null_mut::<byte>();
-    let bzc: i32;
     let mut cnt: i32 = g.world.roster.players[g.ui.status_bar.plyr].damagecount;
     if g.world.roster.players[g.ui.status_bar.plyr].powers[pw_strength] != 0 {
-        bzc = 12 - (g.world.roster.players[g.ui.status_bar.plyr].powers[pw_strength] >> 6);
+        let bzc: i32 = 12 - (g.world.roster.players[g.ui.status_bar.plyr].powers[pw_strength] >> 6);
         if bzc > cnt {
             cnt = bzc;
         }

@@ -369,17 +369,15 @@ pub fn WI_drawEL(g: &mut Overlay) {
     );
 }
 pub fn WI_drawOnLnode(g: &mut Overlay, n: usize, c: &[PatchH]) {
-    let mut left: i32;
-    let mut top: i32;
-    let mut right: i32;
-    let mut bottom: i32;
     let mut fits: bool = false;
     let mut i: i32 = 0;
     loop {
-        left = LNODES[g.world.roster.wminfo.epsd][n].x - patch_leftoffset(&g.w_wad, c[i as usize]);
-        top = LNODES[g.world.roster.wminfo.epsd][n].y - patch_topoffset(&g.w_wad, c[i as usize]);
-        right = left + patch_width(&g.w_wad, c[i as usize]);
-        bottom = top + patch_height(&g.w_wad, c[i as usize]);
+        let left: i32 =
+            LNODES[g.world.roster.wminfo.epsd][n].x - patch_leftoffset(&g.w_wad, c[i as usize]);
+        let top: i32 =
+            LNODES[g.world.roster.wminfo.epsd][n].y - patch_topoffset(&g.w_wad, c[i as usize]);
+        let right: i32 = left + patch_width(&g.w_wad, c[i as usize]);
+        let bottom: i32 = top + patch_height(&g.w_wad, c[i as usize]);
         if left >= 0 && right < SCREENWIDTH && top >= 0 && bottom < SCREENHEIGHT {
             fits = true;
         } else {
@@ -401,7 +399,6 @@ pub fn WI_drawOnLnode(g: &mut Overlay, n: usize, c: &[PatchH]) {
     };
 }
 pub fn WI_initAnimatedBack(g: &mut Overlay) {
-    let mut a: anim_t;
     if g.doomstat.gamemode == commercial {
         return;
     }
@@ -409,7 +406,7 @@ pub fn WI_initAnimatedBack(g: &mut Overlay) {
         return;
     }
     for i in 0..g.ui.intermission.NUMANIMS[g.world.roster.wminfo.epsd] {
-        a = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
+        let mut a: anim_t = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
         a.ctr = -1;
         if a.type_0 == ANIM_ALWAYS {
             a.nexttic = g.ui.intermission.bcnt + 1 + M_Random(&mut g.m_random) % a.period;
@@ -422,7 +419,6 @@ pub fn WI_initAnimatedBack(g: &mut Overlay) {
     }
 }
 pub fn WI_updateAnimatedBack(g: &mut Overlay) {
-    let mut a: anim_t;
     if g.doomstat.gamemode == commercial {
         return;
     }
@@ -430,7 +426,7 @@ pub fn WI_updateAnimatedBack(g: &mut Overlay) {
         return;
     }
     for i in 0..g.ui.intermission.NUMANIMS[g.world.roster.wminfo.epsd] {
-        a = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
+        let mut a: anim_t = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
         if g.ui.intermission.bcnt == a.nexttic {
             match a.type_0 {
                 ANIM_ALWAYS => {
@@ -467,7 +463,6 @@ pub fn WI_updateAnimatedBack(g: &mut Overlay) {
     }
 }
 pub fn WI_drawAnimatedBack(g: &mut Overlay) {
-    let mut a: anim_t;
     if g.doomstat.gamemode == commercial {
         return;
     }
@@ -475,7 +470,7 @@ pub fn WI_drawAnimatedBack(g: &mut Overlay) {
         return;
     }
     for i in 0..g.ui.intermission.NUMANIMS[g.world.roster.wminfo.epsd] {
-        a = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
+        let a: anim_t = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
         if a.ctr >= 0 {
             V_DrawPatch(g, a.loc.x, a.loc.y, a.p[a.ctr as usize]);
         }
@@ -485,13 +480,12 @@ pub fn WI_drawAnimatedBack(g: &mut Overlay) {
 pub fn WI_drawNum(g: &mut Overlay, mut x: i32, y: i32, mut n: i32, mut digits: i32) -> i32 {
     let fontwidth: i32 = patch_width(&g.w_wad, g.ui.intermission.num[0_usize]);
 
-    let mut temp: i32;
     if digits < 0 {
         if n == 0 {
             digits = 1;
         } else {
             digits = 0;
-            temp = n;
+            let mut temp: i32 = n;
             while temp != 0 {
                 temp /= 10;
                 digits += 1;
@@ -525,15 +519,13 @@ pub fn WI_drawPercent(g: &mut Overlay, x: i32, y: i32, p_0: i32) {
     WI_drawNum(g, x, y, p_0, -1);
 }
 pub fn WI_drawTime(g: &mut Overlay, mut x: i32, y: i32, t: i32) {
-    let mut div: i32;
-    let mut n: i32;
     if t < 0 {
         return;
     }
     if t <= 61 * 59 {
-        div = 1;
+        let mut div: i32 = 1;
         loop {
-            n = t / div % 60;
+            let n: i32 = t / div % 60;
             x = WI_drawNum(g, x, y, n, 2) - patch_width(&g.w_wad, g.ui.intermission.colon);
             div *= 60;
             if div == 60 || t / div != 0 {
@@ -649,7 +641,6 @@ pub fn WI_initDeathmatchStats(g: &mut Overlay) {
     WI_initAnimatedBack(g);
 }
 pub fn WI_updateDeathmatchStats(g: &mut Overlay) {
-    let mut stillticking: bool;
     WI_updateAnimatedBack(g);
     if g.ui.intermission.acceleratestage != 0 && g.ui.intermission.dm_state != 4 {
         g.ui.intermission.acceleratestage = 0;
@@ -670,7 +661,7 @@ pub fn WI_updateDeathmatchStats(g: &mut Overlay) {
         if g.ui.intermission.bcnt & 3 == 0 {
             S_StartSoundNoOrigin(g, sfx_pistol);
         }
-        stillticking = false;
+        let mut stillticking: bool = false;
         for i in 0..MAXPLAYERS {
             if g.world.roster.playeringame[i] {
                 for j in 0..MAXPLAYERS {
@@ -793,7 +784,6 @@ pub fn WI_initNetgameStats(g: &mut Overlay) {
     WI_initAnimatedBack(g);
 }
 pub fn WI_updateNetgameStats(g: &mut Overlay) {
-    let mut fsum: i32;
     let mut stillticking: bool;
     WI_updateAnimatedBack(g);
     if g.ui.intermission.acceleratestage != 0 && g.ui.intermission.ng_state != 10 {
@@ -888,7 +878,7 @@ pub fn WI_updateNetgameStats(g: &mut Overlay) {
         for i in 0..MAXPLAYERS {
             if !(!g.world.roster.playeringame[i]) {
                 g.ui.intermission.cnt_frags[i] += 1;
-                fsum = WI_fragSum(g, i);
+                let fsum: i32 = WI_fragSum(g, i);
                 if g.ui.intermission.cnt_frags[i] >= fsum {
                     g.ui.intermission.cnt_frags[i] = fsum;
                 } else {
@@ -918,7 +908,6 @@ pub fn WI_updateNetgameStats(g: &mut Overlay) {
     }
 }
 pub fn WI_drawNetgameStats(g: &mut Overlay) {
-    let mut x: i32;
     let pwidth: i32 = patch_width(&g.w_wad, g.ui.intermission.percent);
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
@@ -964,7 +953,7 @@ pub fn WI_drawNetgameStats(g: &mut Overlay) {
     let mut y: i32 = NG_STATSY + patch_height(&g.w_wad, g.ui.intermission.kills);
     for i in 0..MAXPLAYERS {
         if !(!g.world.roster.playeringame[i]) {
-            x = 32
+            let mut x: i32 = 32
                 + patch_width(&g.w_wad, g.ui.intermission.star) / 2
                 + 32 * (g.ui.intermission.dofrags == 0) as i32;
             V_DrawPatch(

@@ -166,8 +166,6 @@ pub fn T_MoveFloor(g: &mut Sim, floor: SpecialRef) {
     }
 }
 pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
-    let mut sec: SectorRef;
-    let mut floor: SpecialRef;
     let mut secnum: Option<SectorRef> = None;
     let mut rtn: i32 = 0;
     loop {
@@ -175,12 +173,12 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
         let Some(found) = secnum else {
             break;
         };
-        sec = found;
+        let mut sec: SectorRef = found;
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
         rtn = 1;
-        floor = P_AddSpecial::<floormove_t>(g);
+        let floor: SpecialRef = P_AddSpecial::<floormove_t>(g);
         sec.get_mut(&mut g.world.level).specialdata = floor;
         g.world.thinkers.floor_mut(floor).type_0 = floortype;
         g.world.thinkers.floor_mut(floor).crush = false;
@@ -282,13 +280,12 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
             }
             raiseToTexture => {
                 let mut minsize: i32 = INT_MAX;
-                let mut side: SideRef;
                 g.world.thinkers.floor_mut(floor).direction = 1;
                 g.world.thinkers.floor_mut(floor).sector = sec;
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
                 for i in 0..sec.get(&g.world.level).linecount {
                     if twoSided(g, found, i) != 0 {
-                        side = getSide(g, found, i, 0);
+                        let mut side: SideRef = getSide(g, found, i, 0);
                         if side.get(&g.world.level).bottomtexture as i32 >= 0
                             && g.assets.textureheight
                                 [side.get(&g.world.level).bottomtexture as usize]
@@ -357,28 +354,21 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
     rtn
 }
 pub fn EV_BuildStairs(g: &mut Sim, line: LineRef, type_0: stair_e) -> i32 {
-    let mut height: Fixed;
-    let mut newsecnum: SectorRef;
-    let mut texture: i32;
-    let mut ok_0: i32;
-    let mut sec: SectorRef;
-    let mut tsec: SectorRef;
-    let mut floor: SpecialRef;
-    let mut stairsize: Fixed;
-    let mut speed: Fixed;
     let mut secnum: Option<SectorRef> = None;
     let mut rtn: i32 = 0;
     loop {
+        let speed: Fixed;
+        let stairsize: Fixed;
         secnum = P_FindSectorFromLineTag(g, line, secnum);
         let Some(mut found) = secnum else {
             break;
         };
-        sec = found;
+        let mut sec: SectorRef = found;
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
         rtn = 1;
-        floor = P_AddSpecial::<floormove_t>(g);
+        let mut floor: SpecialRef = P_AddSpecial::<floormove_t>(g);
         sec.get_mut(&mut g.world.level).specialdata = floor;
         g.world.thinkers.floor_mut(floor).direction = 1;
         g.world.thinkers.floor_mut(floor).sector = sec;
@@ -393,15 +383,16 @@ pub fn EV_BuildStairs(g: &mut Sim, line: LineRef, type_0: stair_e) -> i32 {
             }
         }
         g.world.thinkers.floor_mut(floor).speed = speed;
-        height = sec.get(&g.world.level).floorheight + stairsize;
+        let mut height: Fixed = sec.get(&g.world.level).floorheight + stairsize;
         g.world.thinkers.floor_mut(floor).floordestheight = Fixed(height.0);
-        texture = sec.get(&g.world.level).floorpic;
+        let texture: i32 = sec.get(&g.world.level).floorpic;
         loop {
-            ok_0 = 0;
+            let mut ok_0: i32 = 0;
             for i in 0..sec.get(&g.world.level).linecount {
                 if sec.line(&g.world.level, i).get(&g.world.level).flags & ML_TWOSIDED != 0 {
-                    tsec = sec.line(&g.world.level, i).get(&g.world.level).frontsector;
-                    newsecnum = tsec;
+                    let mut tsec: SectorRef =
+                        sec.line(&g.world.level, i).get(&g.world.level).frontsector;
+                    let mut newsecnum: SectorRef = tsec;
                     if found == newsecnum {
                         tsec = sec.line(&g.world.level, i).get(&g.world.level).backsector;
                         newsecnum = tsec;

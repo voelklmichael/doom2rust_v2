@@ -65,9 +65,8 @@ pub fn F_Responder(g: &mut Overlay, event: &Event) -> bool {
     false
 }
 pub fn F_Ticker(g: &mut Overlay) {
-    let mut i: usize;
     if g.doomstat.gamemode == commercial && g.ui.finale.finalecount > 50_u32 {
-        i = 0_usize;
+        let mut i: usize = 0_usize;
         while i < MAXPLAYERS {
             if g.world.roster.players[i].cmd.buttons != 0 {
                 break;
@@ -110,9 +109,7 @@ pub fn F_Ticker(g: &mut Overlay) {
 pub fn F_TextWrite(g: &mut Overlay) {
     let _x: i32 = 0;
     let _y: i32 = 0;
-    let mut w: i32;
     let mut ch = g.ui.finale.finaletext.bytes();
-    let mut c: i32;
     let src = W_LumpVecName(&g.w_wad, g.ui.finale.finaleflat);
     for y in 0..SCREENHEIGHT as usize {
         for x in 0..SCREENWIDTH as usize {
@@ -126,7 +123,7 @@ pub fn F_TextWrite(g: &mut Overlay) {
         count = 0;
     }
     while count != 0 {
-        c = match ch.next() {
+        let mut c: i32 = match ch.next() {
             Some(b) => b as i32,
             None => break,
         };
@@ -138,7 +135,7 @@ pub fn F_TextWrite(g: &mut Overlay) {
             if !(0..=HU_FONTSIZE).contains(&c) {
                 cx += 4;
             } else {
-                w = patch_width(&g.w_wad, g.ui.hud.hu_font[c as usize]);
+                let w: i32 = patch_width(&g.w_wad, g.ui.hud.hu_font[c as usize]);
                 if cx + w > SCREENWIDTH {
                     break;
                 }
@@ -371,10 +368,10 @@ pub fn F_BunnyScroll(g: &mut Overlay) {
     );
 }
 fn F_ArtScreenDrawer(g: &mut Overlay) {
-    let lumpname: &str;
     if g.rules.gameepisode == 3 {
         F_BunnyScroll(g);
     } else {
+        let lumpname: &str;
         match g.rules.gameepisode {
             1 => {
                 if g.doomstat.gamemode == retail {

@@ -136,9 +136,8 @@ fn OldNetSync(g: &mut GameState) {
 #[allow(deprecated)]
 fn PlayersInGame(g: &mut GameState) -> bool {
     let mut result: bool = false;
-    let mut i: u32;
     if g.dummy.net_client_connected {
-        i = 0_u32;
+        let mut i: u32 = 0_u32;
         while i < NET_MAXPLAYERS as u32 {
             result = result || g.d_loop.local_playeringame[i as usize];
             i = i.wrapping_add(1);

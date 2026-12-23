@@ -272,11 +272,7 @@ pub fn R_ProjectSprite(s: &mut Scene, thing_ref: MobjRef) {
     let thing = *s.thinkers.mobj(thing_ref);
 
     let lump: usize;
-    let rot: u32;
     let flip: bool;
-    let mut index: i32;
-
-    let ang: Angle;
 
     let tr_x: Fixed = thing.x - s.view.main.viewx;
     let tr_y: Fixed = thing.y - s.view.main.viewy;
@@ -308,8 +304,8 @@ pub fn R_ProjectSprite(s: &mut Scene, thing_ref: MobjRef) {
     }
     let sprframe = sprdef.spriteframes[(thing.frame & FF_FRAMEMASK) as usize];
     if sprframe.rotate {
-        ang = R_PointToAngle(&s.view.main, thing.x, thing.y);
-        rot = ang
+        let ang: Angle = R_PointToAngle(&s.view.main, thing.x, thing.y);
+        let rot: u32 = ang
             .wrapping_sub(thing.angle)
             .wrapping_add((ANG45 / 2).wrapping_mul(Angle(9)))
             >> 29;
@@ -364,7 +360,7 @@ pub fn R_ProjectSprite(s: &mut Scene, thing_ref: MobjRef) {
     } else if thing.frame & FF_FULLBRIGHT != 0 {
         s.view.things.vissprites[vis].colormap = 0;
     } else {
-        index = xscale >> (LIGHTSCALESHIFT - s.view.main.detailshift);
+        let mut index: i32 = xscale >> (LIGHTSCALESHIFT - s.view.main.detailshift);
         if index >= MAXLIGHTSCALE {
             index = MAXLIGHTSCALE - 1;
         }
@@ -491,11 +487,6 @@ pub fn R_SortVisSprites(s: &mut Scene) {
 }
 pub fn R_DrawSprite(s: &mut Scene, spri: usize) {
     let spr = &s.view.things.vissprites[spri].clone();
-    let mut r1: i32;
-    let mut r2: i32;
-    let mut scale: Fixed;
-    let mut lowscale: Fixed;
-    let mut silhouette: i32;
     let mut x: i32 = spr.x1;
     while x <= spr.x2 {
         s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] = -2_i16;
@@ -511,12 +502,14 @@ pub fn R_DrawSprite(s: &mut Scene, spri: usize) {
             || s.view.bsp.drawsegs[dsi].silhouette == 0
                 && s.view.bsp.drawsegs[dsi].maskedtexturecol == CLIP_NULL)
         {
-            r1 = if s.view.bsp.drawsegs[dsi].x1 < spr.x1 {
+            let lowscale: Fixed;
+            let scale: Fixed;
+            let r1: i32 = if s.view.bsp.drawsegs[dsi].x1 < spr.x1 {
                 spr.x1
             } else {
                 s.view.bsp.drawsegs[dsi].x1
             };
-            r2 = if s.view.bsp.drawsegs[dsi].x2 > spr.x2 {
+            let r2: i32 = if s.view.bsp.drawsegs[dsi].x2 > spr.x2 {
                 spr.x2
             } else {
                 s.view.bsp.drawsegs[dsi].x2
@@ -537,7 +530,7 @@ pub fn R_DrawSprite(s: &mut Scene, spri: usize) {
                     R_RenderMaskedSegRange(s, dsi, r1, r2);
                 }
             } else {
-                silhouette = s.view.bsp.drawsegs[dsi].silhouette;
+                let mut silhouette: i32 = s.view.bsp.drawsegs[dsi].silhouette;
                 if spr.gz >= s.view.bsp.drawsegs[dsi].bsilheight {
                     silhouette &= !SIL_BOTTOM;
                 }

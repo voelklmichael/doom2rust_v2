@@ -133,8 +133,6 @@ pub fn P_MovePlayer(g: &mut Sim, player: PlayerRef) {
     }
 }
 pub fn P_DeathThink(g: &mut Sim, player: PlayerRef) {
-    let angle: Angle;
-    let delta: Angle;
     P_MovePsprites(g, player);
     if player.get(&g.world.roster).viewheight > 6 * FRACUNIT {
         player.get_mut(&mut g.world.roster).viewheight -= FRACUNIT;
@@ -150,7 +148,7 @@ pub fn P_DeathThink(g: &mut Sim, player: PlayerRef) {
         && player.get(&g.world.roster).attacker.ptr(&g.world.thinkers)
             != player.get(&g.world.roster).mo.ptr(&g.world.thinkers)
     {
-        angle = R_PointToAngle2(
+        let angle: Angle = R_PointToAngle2(
             g.world.thinkers.mobj(player.get(&g.world.roster).mo).x,
             g.world.thinkers.mobj(player.get(&g.world.roster).mo).y,
             g.world
@@ -162,7 +160,8 @@ pub fn P_DeathThink(g: &mut Sim, player: PlayerRef) {
                 .mobj(player.get(&g.world.roster).attacker)
                 .y,
         );
-        delta = angle.wrapping_sub(g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle);
+        let delta: Angle =
+            angle.wrapping_sub(g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle);
         if delta < ANG5 || delta > -ANG5 {
             g.world
                 .thinkers
@@ -200,7 +199,6 @@ pub fn P_DeathThink(g: &mut Sim, player: PlayerRef) {
     }
 }
 pub fn P_PlayerThink(g: &mut Sim, player: PlayerRef) {
-    let mut newweapon: weapontype_t;
     if player.get(&g.world.roster).cheats & CF_NOCLIP != 0 {
         g.world
             .thinkers
@@ -255,7 +253,7 @@ pub fn P_PlayerThink(g: &mut Sim, player: PlayerRef) {
         player.get_mut(&mut g.world.roster).cmd.buttons = 0;
     }
     if player.get(&g.world.roster).cmd.buttons & BT_CHANGE != 0 {
-        newweapon = weapon_for_number(
+        let mut newweapon: weapontype_t = weapon_for_number(
             (player.get(&g.world.roster).cmd.buttons & BT_WEAPONMASK) >> BT_WEAPONSHIFT,
         );
         if newweapon == wp_fist

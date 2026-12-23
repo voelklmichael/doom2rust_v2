@@ -952,7 +952,6 @@ fn IsNullKey(key: u8) -> bool {
     key == KEY_PAUSE || key == KEY_CAPSLOCK || key == KEY_SCRLCK || key == KEY_NUMLOCK
 }
 pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
-    let mut i: i32;
     if g.g_game.testcontrols {
         if matches!(
             *ev,
@@ -1297,7 +1296,7 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
         }
         return true;
     } else if ch != 0 || IsNullKey(key) {
-        i = g.ui.menu.itemOn as i32 + 1;
+        let mut i: i32 = g.ui.menu.itemOn as i32 + 1;
         while i < g.ui.menu.menus[g.ui.menu.currentMenu].numitems as i32 {
             if g.ui.menu.menus[g.ui.menu.currentMenu].items[i as usize].alphaKey == ch {
                 g.ui.menu.itemOn = i as usize;

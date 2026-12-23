@@ -51,10 +51,6 @@ pub fn D_ProcessEvents(g: &mut GameState) {
     }
 }
 pub fn D_Display(g: &mut GameState) {
-    let mut nowtime: i32;
-    let mut tics: i32;
-    let y: i32;
-    let mut done: bool;
     let wipe: bool;
     if g.demo.nodrawers {
         return;
@@ -139,6 +135,7 @@ pub fn D_Display(g: &mut GameState) {
     g.d_main.wipegamestate = g.g_game.gamestate;
     g.d_main.oldgamestate = g.d_main.wipegamestate;
     if g.g_game.paused {
+        let y: i32;
         if g.ui.automap.automapactive {
             y = 4;
         } else {
@@ -160,6 +157,8 @@ pub fn D_Display(g: &mut GameState) {
     wipe_EndScreen(&mut g.overlay(), 0, 0, SCREENWIDTH, SCREENHEIGHT);
     let mut wipestart: i32 = I_GetTime(g) - 1;
     loop {
+        let mut tics: i32;
+        let mut nowtime: i32;
         loop {
             nowtime = I_GetTime(g);
             tics = nowtime - wipestart;
@@ -169,7 +168,8 @@ pub fn D_Display(g: &mut GameState) {
             }
         }
         wipestart = nowtime;
-        done = (wipe_ScreenWipe(&mut g.overlay(), wipe_Melt, SCREENWIDTH, SCREENHEIGHT, tics)) != 0;
+        let done: bool =
+            (wipe_ScreenWipe(&mut g.overlay(), wipe_Melt, SCREENWIDTH, SCREENHEIGHT, tics)) != 0;
         I_UpdateNoBlit();
         M_Drawer(g);
         I_FinishUpdate(g);

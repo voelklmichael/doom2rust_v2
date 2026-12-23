@@ -1,11 +1,10 @@
 //! Sine/tangent/arctangent lookup tables (C: tables.c).
 use crate::types::*;
 pub fn SlopeDiv(num: u32, den: u32) -> i32 {
-    let ans: u32;
     if den < 512_u32 {
         SLOPERANGE
     } else {
-        ans = (num << 3).wrapping_div(den >> 8);
+        let ans: u32 = (num << 3).wrapping_div(den >> 8);
         if ans <= SLOPERANGE as u32 {
             ans as i32
         } else {

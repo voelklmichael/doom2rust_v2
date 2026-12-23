@@ -27,8 +27,6 @@ use crate::p_switch::P_UseSpecialLine;
 use crate::r_main::R_PointToAngle2;
 use crate::s_sound::{S_StartSound, SoundOrigin};
 pub fn P_RecursiveSound(g: &mut Sim, target: MobjRef, sec: SectorRef, soundblocks: i32) {
-    let mut check: LineRef;
-    let mut other: SectorRef;
     if sec.get(&g.world.level).validcount == g.world.level.validcount
         && sec.get(&g.world.level).soundtraversed <= soundblocks + 1
     {
@@ -38,10 +36,11 @@ pub fn P_RecursiveSound(g: &mut Sim, target: MobjRef, sec: SectorRef, soundblock
     sec.get_mut(&mut g.world.level).soundtraversed = soundblocks + 1;
     sec.get_mut(&mut g.world.level).soundtarget = target;
     for i in 0..sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, i);
+        let check: LineRef = sec.line(&g.world.level, i);
         if check.get(&g.world.level).flags & ML_TWOSIDED != 0 {
             let open = P_LineOpening(&g.world.level, &mut g.world.traversal, check);
             if open.range > Fixed(0) {
+                let other: SectorRef;
                 if g.world.level.sides[check.get(&g.world.level).side(0_usize)].sector == sec {
                     other = g.world.level.sides[check.get(&g.world.level).side(1)].sector;
                 } else {
@@ -134,9 +133,6 @@ pub fn P_CheckMissileRange(g: &mut Sim, actor: MobjRef) -> bool {
     P_Random(g) >= dist.0
 }
 pub fn P_Move(g: &mut Sim, actor: MobjRef) -> bool {
-    let mut ld: LineRef;
-
-    let mut good: bool;
     if g.world.thinkers.mobj(actor).movedir == DI_NODIR as i32 {
         return false;
     }
@@ -165,10 +161,10 @@ pub fn P_Move(g: &mut Sim, actor: MobjRef) -> bool {
             return false;
         }
         g.world.thinkers.mobj_mut(actor).movedir = DI_NODIR as i32;
-        good = false;
+        let mut good: bool = false;
         while attempt.clip.numspechit != 0 {
             attempt.clip.numspechit -= 1;
-            ld = attempt.clip.spechit[attempt.clip.numspechit as usize];
+            let ld: LineRef = attempt.clip.spechit[attempt.clip.numspechit as usize];
             if P_UseSpecialLine(g, actor, ld, 0) {
                 good = true;
             }
@@ -285,7 +281,6 @@ pub fn P_NewChaseDir(g: &mut Sim, actor: MobjRef) {
     g.world.thinkers.mobj_mut(actor).movedir = DI_NODIR as i32;
 }
 pub fn P_LookForPlayers(g: &mut Sim, actor: MobjRef, allaround: bool) -> bool {
-    let mut player: PlayerRef;
     let mut c: i32 = 0;
     let stop = g.world.thinkers.mobj(actor).lastlook.wrapping_sub(1) & 3;
     loop {
@@ -294,7 +289,8 @@ pub fn P_LookForPlayers(g: &mut Sim, actor: MobjRef, allaround: bool) -> bool {
             if c - 1 == 2 || g.world.thinkers.mobj(actor).lastlook == stop {
                 return false;
             }
-            player = PlayerRef::from_index(g.world.thinkers.mobj(actor).lastlook as i64);
+            let player: PlayerRef =
+                PlayerRef::from_index(g.world.thinkers.mobj(actor).lastlook as i64);
             if player.get(&g.world.roster).health > 0
                 && P_CheckSight(g, actor, player.get(&g.world.roster).mo)
             {
@@ -319,8 +315,6 @@ pub fn P_LookForPlayers(g: &mut Sim, actor: MobjRef, allaround: bool) -> bool {
     }
 }
 pub fn A_KeenDie(g: &mut Sim, mo: MobjRef) {
-    let mut th: MobjRef;
-    let mut mo2: MobjRef;
     let mut junk: line_t = line_s {
         v1: VertexRef::NONE,
         v2: VertexRef::NONE,
@@ -339,13 +333,13 @@ pub fn A_KeenDie(g: &mut Sim, mo: MobjRef) {
     A_Fall(g, mo);
     let mut ti_th: usize = 0;
     while ti_th < g.world.thinkers.thinkers.len() {
-        th = g.world.thinkers.thinker_mobj(ti_th);
+        let th: MobjRef = g.world.thinkers.thinker_mobj(ti_th);
         ti_th += 1;
         if th.is_none() {
             continue;
         }
         if !th.is_none() {
-            mo2 = th;
+            let mo2: MobjRef = th;
             if mo2 != mo
                 && g.world.thinkers.mobj(mo2).type_0 == g.world.thinkers.mobj(mo).type_0
                 && g.world.thinkers.mobj(mo2).health > 0
@@ -401,7 +395,6 @@ pub fn A_Look(g: &mut Sim, actor: MobjRef) {
     );
 }
 pub fn A_Chase(g: &mut Sim, actor: MobjRef) {
-    let delta: i32;
     if g.world.thinkers.mobj(actor).reactiontime != 0 {
         g.world.thinkers.mobj_mut(actor).reactiontime -= 1;
     }
@@ -420,7 +413,7 @@ pub fn A_Chase(g: &mut Sim, actor: MobjRef) {
     }
     if g.world.thinkers.mobj(actor).movedir < 8 {
         g.world.thinkers.mobj_mut(actor).angle &= 7 << 29;
-        delta = g
+        let delta: i32 = g
             .world
             .thinkers
             .mobj(actor)
@@ -557,10 +550,6 @@ pub fn A_PosAttack(g: &mut Sim, actor: MobjRef) {
     );
 }
 pub fn A_SPosAttack(g: &mut Sim, actor: MobjRef) {
-    let mut angle: i32;
-
-    let mut damage: i32;
-
     if !g.world.thinkers.alive(g.world.thinkers.mobj(actor).target) {
         return;
     }
@@ -571,8 +560,8 @@ pub fn A_SPosAttack(g: &mut Sim, actor: MobjRef) {
         .slope
         .0;
     for _ in 0..3 {
-        angle = bangle + ((P_Random(g) - P_Random(g)) << 20);
-        damage = (P_Random(g) % 5 + 1) * 3;
+        let angle: i32 = bangle + ((P_Random(g) - P_Random(g)) << 20);
+        let damage: i32 = (P_Random(g) % 5 + 1) * 3;
         P_LineAttack(
             g,
             actor,
@@ -652,38 +641,35 @@ pub fn A_BspiAttack(g: &mut Sim, actor: MobjRef) {
     P_SpawnMissile(g, actor, g.world.thinkers.mobj(actor).target, MT_ARACHPLAZ);
 }
 pub fn A_TroopAttack(g: &mut Sim, actor: MobjRef) {
-    let damage: i32;
     if !g.world.thinkers.alive(g.world.thinkers.mobj(actor).target) {
         return;
     }
     A_FaceTarget(g, actor);
     if P_CheckMeleeRange(g, actor) {
         S_StartSound(g, SoundOrigin::Mobj(actor), sfx_claw);
-        damage = (P_Random(g) % 8 + 1) * 3;
+        let damage: i32 = (P_Random(g) % 8 + 1) * 3;
         P_DamageMobj(g, g.world.thinkers.mobj(actor).target, actor, actor, damage);
         return;
     }
     P_SpawnMissile(g, actor, g.world.thinkers.mobj(actor).target, MT_TROOPSHOT);
 }
 pub fn A_SargAttack(g: &mut Sim, actor: MobjRef) {
-    let damage: i32;
     if !g.world.thinkers.alive(g.world.thinkers.mobj(actor).target) {
         return;
     }
     A_FaceTarget(g, actor);
     if P_CheckMeleeRange(g, actor) {
-        damage = (P_Random(g) % 10 + 1) * 4;
+        let damage: i32 = (P_Random(g) % 10 + 1) * 4;
         P_DamageMobj(g, g.world.thinkers.mobj(actor).target, actor, actor, damage);
     }
 }
 pub fn A_HeadAttack(g: &mut Sim, actor: MobjRef) {
-    let damage: i32;
     if !g.world.thinkers.alive(g.world.thinkers.mobj(actor).target) {
         return;
     }
     A_FaceTarget(g, actor);
     if P_CheckMeleeRange(g, actor) {
-        damage = (P_Random(g) % 6 + 1) * 10;
+        let damage: i32 = (P_Random(g) % 6 + 1) * 10;
         P_DamageMobj(g, g.world.thinkers.mobj(actor).target, actor, actor, damage);
         return;
     }
@@ -697,13 +683,12 @@ pub fn A_CyberAttack(g: &mut Sim, actor: MobjRef) {
     P_SpawnMissile(g, actor, g.world.thinkers.mobj(actor).target, MT_ROCKET);
 }
 pub fn A_BruisAttack(g: &mut Sim, actor: MobjRef) {
-    let damage: i32;
     if !g.world.thinkers.alive(g.world.thinkers.mobj(actor).target) {
         return;
     }
     if P_CheckMeleeRange(g, actor) {
         S_StartSound(g, SoundOrigin::Mobj(actor), sfx_claw);
-        damage = (P_Random(g) % 8 + 1) * 10;
+        let damage: i32 = (P_Random(g) % 8 + 1) * 10;
         P_DamageMobj(g, g.world.thinkers.mobj(actor).target, actor, actor, damage);
         return;
     }
@@ -815,13 +800,12 @@ pub fn A_SkelWhoosh(g: &mut Sim, actor: MobjRef) {
     S_StartSound(g, SoundOrigin::Mobj(actor), sfx_skeswg);
 }
 pub fn A_SkelFist(g: &mut Sim, actor: MobjRef) {
-    let damage: i32;
     if !g.world.thinkers.alive(g.world.thinkers.mobj(actor).target) {
         return;
     }
     A_FaceTarget(g, actor);
     if P_CheckMeleeRange(g, actor) {
-        damage = (P_Random(g) % 10 + 1) * 6;
+        let damage: i32 = (P_Random(g) % 10 + 1) * 6;
         S_StartSound(g, SoundOrigin::Mobj(actor), sfx_skepch);
         P_DamageMobj(g, g.world.thinkers.mobj(actor).target, actor, actor, damage);
     }
@@ -858,14 +842,6 @@ fn vile_can_raise(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
     check
 }
 pub fn A_VileChase(g: &mut Sim, actor: MobjRef) {
-    let xl: i32;
-    let xh: i32;
-    let yl: i32;
-    let yh: i32;
-    let mut bx: i32;
-    let mut by: i32;
-    let info: InfoRef;
-    let temp: MobjRef;
     if g.world.thinkers.mobj(actor).movedir != DI_NODIR as i32 {
         let try_x = g.world.thinkers.mobj(actor).x
             + (g.world.thinkers.mobj(actor).info.get(&g.info).speed)
@@ -873,13 +849,13 @@ pub fn A_VileChase(g: &mut Sim, actor: MobjRef) {
         let try_y = g.world.thinkers.mobj(actor).y
             + (g.world.thinkers.mobj(actor).info.get(&g.info).speed)
                 * YSPEED[g.world.thinkers.mobj(actor).movedir as usize];
-        xl = (try_x - g.world.level.bmaporgx - 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
-        xh = (try_x - g.world.level.bmaporgx + 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
-        yl = (try_y - g.world.level.bmaporgy - 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
-        yh = (try_y - g.world.level.bmaporgy + 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
-        bx = xl;
+        let xl: i32 = (try_x - g.world.level.bmaporgx - 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
+        let xh: i32 = (try_x - g.world.level.bmaporgx + 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
+        let yl: i32 = (try_y - g.world.level.bmaporgy - 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
+        let yh: i32 = (try_y - g.world.level.bmaporgy + 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
+        let mut bx: i32 = xl;
         while bx <= xh {
-            by = yl;
+            let mut by: i32 = yl;
             while by <= yh {
                 let mut corpse = None;
                 P_BlockThingsIterator(g, bx, by, |g, thing| {
@@ -890,13 +866,13 @@ pub fn A_VileChase(g: &mut Sim, actor: MobjRef) {
                     !found
                 });
                 if let Some(corpse) = corpse {
-                    temp = g.world.thinkers.mobj(actor).target;
+                    let temp: MobjRef = g.world.thinkers.mobj(actor).target;
                     g.world.thinkers.mobj_mut(actor).target = corpse;
                     A_FaceTarget(g, actor);
                     g.world.thinkers.mobj_mut(actor).target = temp;
                     P_SetMobjState(g, actor, S_VILE_HEAL1);
                     S_StartSound(g, SoundOrigin::mobj(corpse), sfx_slop);
-                    info = g.world.thinkers.mobj(corpse).info;
+                    let info: InfoRef = g.world.thinkers.mobj(corpse).info;
                     P_SetMobjState(g, corpse, info.get(&g.info).raisestate);
                     g.world.thinkers.mobj_mut(corpse).height <<= 2;
                     g.world.thinkers.mobj_mut(corpse).flags = info.get(&g.info).flags;
@@ -1073,11 +1049,10 @@ pub fn A_SkullAttack(g: &mut Sim, actor: MobjRef) {
         / dist;
 }
 pub fn A_PainShootSkull(g: &mut Sim, actor: MobjRef, angle: Angle) {
-    let mut currentthinker: MobjRef;
     let mut count: i32 = 0;
     let mut ti_currentthinker: usize = 0;
     while ti_currentthinker < g.world.thinkers.thinkers.len() {
-        currentthinker = g.world.thinkers.thinker_mobj(ti_currentthinker);
+        let currentthinker: MobjRef = g.world.thinkers.thinker_mobj(ti_currentthinker);
         ti_currentthinker += 1;
         if currentthinker.is_none() {
             continue;
@@ -1197,8 +1172,6 @@ fn CheckBossEnd(g: &mut Sim, motype: mobjtype_t) -> bool {
     }
 }
 pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
-    let mut th: MobjRef;
-    let mut mo2: MobjRef;
     let mut junk: line_t = line_s {
         v1: VertexRef::NONE,
         v2: VertexRef::NONE,
@@ -1233,13 +1206,13 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
     }
     let mut ti_th: usize = 0;
     while ti_th < g.world.thinkers.thinkers.len() {
-        th = g.world.thinkers.thinker_mobj(ti_th);
+        let th: MobjRef = g.world.thinkers.thinker_mobj(ti_th);
         ti_th += 1;
         if th.is_none() {
             continue;
         }
         if !th.is_none() {
-            mo2 = th;
+            let mo2: MobjRef = th;
             if mo2 != mo
                 && g.world.thinkers.mobj(mo2).type_0 == g.world.thinkers.mobj(mo).type_0
                 && g.world.thinkers.mobj(mo2).health > 0
@@ -1336,19 +1309,17 @@ pub fn A_CloseShotgun2(g: &mut Sim, player: PlayerRef, psp: usize) {
     A_ReFire(g, player, psp);
 }
 pub fn A_BrainAwake(g: &mut Sim, _mo: MobjRef) {
-    let mut thinker: MobjRef;
-    let mut m: MobjRef;
     g.world.monsters.numbraintargets = 0;
     g.world.monsters.braintargeton = 0;
     let mut ti_thinker: usize = 0;
     while ti_thinker < g.world.thinkers.thinkers.len() {
-        thinker = g.world.thinkers.thinker_mobj(ti_thinker);
+        let thinker: MobjRef = g.world.thinkers.thinker_mobj(ti_thinker);
         ti_thinker += 1;
         if thinker.is_none() {
             continue;
         }
         if !thinker.is_none() {
-            m = thinker;
+            let m: MobjRef = thinker;
             if g.world.thinkers.mobj(m).type_0 == MT_BOSSTARGET {
                 g.world.monsters.braintargets[g.world.monsters.numbraintargets as usize] = m;
                 g.world.monsters.numbraintargets += 1;
@@ -1361,14 +1332,11 @@ pub fn A_BrainPain(g: &mut Sim, _mo: MobjRef) {
     S_StartSound(g, SoundOrigin::None, sfx_bospn);
 }
 pub fn A_BrainScream(g: &mut Sim, mo: MobjRef) {
-    let mut y: i32;
-    let mut z: i32;
-    let mut th: MobjRef;
     let mut x: i32 = (g.world.thinkers.mobj(mo).x - 196 * FRACUNIT).0;
     while x < (g.world.thinkers.mobj(mo).x + 320 * FRACUNIT).0 {
-        y = (g.world.thinkers.mobj(mo).y - 320 * FRACUNIT).0;
-        z = 128 + P_Random(g) * 2 * FRACUNIT.0;
-        th = P_SpawnMobj(g, Fixed(x), Fixed(y), Fixed(z), MT_ROCKET);
+        let y: i32 = (g.world.thinkers.mobj(mo).y - 320 * FRACUNIT).0;
+        let z: i32 = 128 + P_Random(g) * 2 * FRACUNIT.0;
+        let th: MobjRef = P_SpawnMobj(g, Fixed(x), Fixed(y), Fixed(z), MT_ROCKET);
         g.world.thinkers.mobj_mut(th).momz = Fixed(P_Random(g) * 512);
         P_SetMobjState(g, th, S_BRAINEXPLODE1);
         g.world.thinkers.mobj_mut(th).tics -= P_Random(g) & 7;
