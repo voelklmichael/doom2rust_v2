@@ -1,20 +1,20 @@
 //! Main menu, load/save menus, options and message dialogs (C: m_menu.c).
-use crate::d_main::D_StartTitle;
-use crate::g_game::{G_DeferedInitNew, G_LoadGame, G_SaveGame, G_ScreenShot};
-use crate::i_system::{I_Error, I_Quit};
-use crate::i_timer::I_GetTime;
-use crate::i_video::I_SetPaletteBytes;
+use crate::d_main::start_title;
+use crate::g_game::{defered_init_new, g_load_game, g_save_game, g_screen_shot};
+use crate::i_system::{i_error, i_quit};
+use crate::i_timer::get_time;
+use crate::i_video::set_palette_bytes;
 use crate::prelude::*;
 use crate::sim::AsSim;
 use crate::types::*;
-use crate::w_wad::{patch_height, patch_width, W_Patch};
+use crate::w_wad::{patch_height, patch_width, w_patch};
 
 use crate::game::GameState;
-use crate::r_main::R_SetViewSize;
-use crate::s_sound::{S_SetMusicVolume, S_SetSfxVolume, S_StartSoundNoOrigin};
-use crate::savegame::{self, P_SaveGameFile};
-use crate::v_video::V_DrawPatchDirect;
-use crate::w_wad::W_LumpVecName;
+use crate::r_main::set_view_size;
+use crate::s_sound::{s_set_music_volume, set_sfx_volume, start_sound_no_origin};
+use crate::savegame::{self, save_game_file};
+use crate::v_video::draw_patch_direct;
+use crate::w_wad::lump_vec_name;
 pub const MENU_MAIN: usize = 0;
 pub const MENU_EPI: usize = 1;
 pub const MENU_NEW: usize = 2;
@@ -24,165 +24,165 @@ pub const MENU_READ2: usize = 5;
 pub const MENU_SOUND: usize = 6;
 pub const MENU_LOAD: usize = 7;
 pub const MENU_SAVE: usize = 8;
-fn MainMenu() -> [menuitem_t; 6] {
+fn main_menu() -> [menuitem_t; 6] {
     [
         menuitem_t {
             status: 1,
             name: *b"M_NGAME\0\0\0",
-            routine: Some(M_NewGame),
+            routine: Some(new_game),
             alphaKey: b'n',
         },
         menuitem_t {
             status: 1,
             name: *b"M_OPTION\0\0",
-            routine: Some(M_Options),
+            routine: Some(m_options),
             alphaKey: b'o',
         },
         menuitem_t {
             status: 1,
             name: *b"M_LOADG\0\0\0",
-            routine: Some(M_LoadGame),
+            routine: Some(m_load_game),
             alphaKey: b'l',
         },
         menuitem_t {
             status: 1,
             name: *b"M_SAVEG\0\0\0",
-            routine: Some(M_SaveGame),
+            routine: Some(m_save_game),
             alphaKey: b's',
         },
         menuitem_t {
             status: 1,
             name: *b"M_RDTHIS\0\0",
-            routine: Some(M_ReadThis),
+            routine: Some(read_this),
             alphaKey: b'r',
         },
         menuitem_t {
             status: 1,
             name: *b"M_QUITG\0\0\0",
-            routine: Some(M_QuitDOOM),
+            routine: Some(quit_doom),
             alphaKey: b'q',
         },
     ]
 }
-fn MainDef() -> menu_t {
+fn main_def() -> menu_t {
     menu_s {
         numitems: main_end,
         prevMenu: None,
-        items: MainMenu().to_vec(),
-        routine: Some(M_DrawMainMenu),
+        items: main_menu().to_vec(),
+        routine: Some(draw_main_menu),
         x: 97,
         y: 64,
         lastOn: 0,
     }
 }
-fn EpisodeMenu() -> [menuitem_t; 4] {
+fn episode_menu() -> [menuitem_t; 4] {
     [
         menuitem_t {
             status: 1,
             name: *b"M_EPI1\0\0\0\0",
-            routine: Some(M_Episode),
+            routine: Some(m_episode),
             alphaKey: b'k',
         },
         menuitem_t {
             status: 1,
             name: *b"M_EPI2\0\0\0\0",
-            routine: Some(M_Episode),
+            routine: Some(m_episode),
             alphaKey: b't',
         },
         menuitem_t {
             status: 1,
             name: *b"M_EPI3\0\0\0\0",
-            routine: Some(M_Episode),
+            routine: Some(m_episode),
             alphaKey: b'i',
         },
         menuitem_t {
             status: 1,
             name: *b"M_EPI4\0\0\0\0",
-            routine: Some(M_Episode),
+            routine: Some(m_episode),
             alphaKey: b't',
         },
     ]
 }
-fn EpiDef() -> menu_t {
+fn epi_def() -> menu_t {
     menu_s {
         numitems: ep_end,
         prevMenu: Some(MENU_MAIN),
-        items: EpisodeMenu().to_vec(),
-        routine: Some(M_DrawEpisode),
+        items: episode_menu().to_vec(),
+        routine: Some(draw_episode),
         x: 48,
         y: 63,
         lastOn: ep1,
     }
 }
-fn NewGameMenu() -> [menuitem_t; 5] {
+fn new_game_menu() -> [menuitem_t; 5] {
     [
         menuitem_t {
             status: 1,
             name: *b"M_JKILL\0\0\0",
-            routine: Some(M_ChooseSkill),
+            routine: Some(choose_skill),
             alphaKey: b'i',
         },
         menuitem_t {
             status: 1,
             name: *b"M_ROUGH\0\0\0",
-            routine: Some(M_ChooseSkill),
+            routine: Some(choose_skill),
             alphaKey: b'h',
         },
         menuitem_t {
             status: 1,
             name: *b"M_HURT\0\0\0\0",
-            routine: Some(M_ChooseSkill),
+            routine: Some(choose_skill),
             alphaKey: b'h',
         },
         menuitem_t {
             status: 1,
             name: *b"M_ULTRA\0\0\0",
-            routine: Some(M_ChooseSkill),
+            routine: Some(choose_skill),
             alphaKey: b'u',
         },
         menuitem_t {
             status: 1,
             name: *b"M_NMARE\0\0\0",
-            routine: Some(M_ChooseSkill),
+            routine: Some(choose_skill),
             alphaKey: b'n',
         },
     ]
 }
-fn NewDef() -> menu_t {
+fn new_def() -> menu_t {
     menu_s {
         numitems: newg_end,
         prevMenu: Some(MENU_EPI),
-        items: NewGameMenu().to_vec(),
-        routine: Some(M_DrawNewGame),
+        items: new_game_menu().to_vec(),
+        routine: Some(draw_new_game),
         x: 48,
         y: 63,
         lastOn: hurtme,
     }
 }
-fn OptionsMenu() -> [menuitem_t; 8] {
+fn options_menu() -> [menuitem_t; 8] {
     [
         menuitem_t {
             status: 1,
             name: *b"M_ENDGAM\0\0",
-            routine: Some(M_EndGame),
+            routine: Some(end_game),
             alphaKey: b'e',
         },
         menuitem_t {
             status: 1,
             name: *b"M_MESSG\0\0\0",
-            routine: Some(M_ChangeMessages),
+            routine: Some(change_messages),
             alphaKey: b'm',
         },
         menuitem_t {
             status: 1,
             name: *b"M_DETAIL\0\0",
-            routine: Some(M_ChangeDetail),
+            routine: Some(change_detail),
             alphaKey: b'g',
         },
         menuitem_t {
             status: 2,
             name: *b"M_SCRNSZ\0\0",
-            routine: Some(M_SizeDisplay),
+            routine: Some(size_display),
             alphaKey: b's',
         },
         menuitem_t {
@@ -194,7 +194,7 @@ fn OptionsMenu() -> [menuitem_t; 8] {
         menuitem_t {
             status: 2,
             name: *b"M_MSENS\0\0\0",
-            routine: Some(M_ChangeSensitivity),
+            routine: Some(change_sensitivity),
             alphaKey: b'm',
         },
         menuitem_t {
@@ -206,66 +206,66 @@ fn OptionsMenu() -> [menuitem_t; 8] {
         menuitem_t {
             status: 1,
             name: *b"M_SVOL\0\0\0\0",
-            routine: Some(M_Sound),
+            routine: Some(m_sound),
             alphaKey: b's',
         },
     ]
 }
-fn OptionsDef() -> menu_t {
+fn options_def() -> menu_t {
     menu_s {
         numitems: opt_end,
         prevMenu: Some(MENU_MAIN),
-        items: OptionsMenu().to_vec(),
-        routine: Some(M_DrawOptions),
+        items: options_menu().to_vec(),
+        routine: Some(draw_options),
         x: 60,
         y: 37,
         lastOn: 0,
     }
 }
-fn ReadMenu1() -> [menuitem_t; 1] {
+fn read_menu1() -> [menuitem_t; 1] {
     [menuitem_t {
         status: 1,
         name: *b"\0\0\0\0\0\0\0\0\0\0",
-        routine: Some(M_ReadThis2),
+        routine: Some(read_this2),
         alphaKey: 0,
     }]
 }
-fn ReadDef1() -> menu_t {
+fn read_def1() -> menu_t {
     menu_s {
         numitems: read1_end,
         prevMenu: Some(MENU_MAIN),
-        items: ReadMenu1().to_vec(),
-        routine: Some(M_DrawReadThis1),
+        items: read_menu1().to_vec(),
+        routine: Some(draw_read_this1),
         x: 280,
         y: 185,
         lastOn: 0,
     }
 }
-fn ReadMenu2() -> [menuitem_t; 1] {
+fn read_menu2() -> [menuitem_t; 1] {
     [menuitem_t {
         status: 1,
         name: *b"\0\0\0\0\0\0\0\0\0\0",
-        routine: Some(M_FinishReadThis),
+        routine: Some(finish_read_this),
         alphaKey: 0,
     }]
 }
-fn ReadDef2() -> menu_t {
+fn read_def2() -> menu_t {
     menu_s {
         numitems: read2_end,
         prevMenu: Some(MENU_READ1),
-        items: ReadMenu2().to_vec(),
-        routine: Some(M_DrawReadThis2),
+        items: read_menu2().to_vec(),
+        routine: Some(draw_read_this2),
         x: 330,
         y: 175,
         lastOn: 0,
     }
 }
-fn SoundMenu() -> [menuitem_t; 4] {
+fn sound_menu() -> [menuitem_t; 4] {
     [
         menuitem_t {
             status: 2,
             name: *b"M_SFXVOL\0\0",
-            routine: Some(M_SfxVol),
+            routine: Some(m_sfx_vol),
             alphaKey: b's',
         },
         menuitem_t {
@@ -277,7 +277,7 @@ fn SoundMenu() -> [menuitem_t; 4] {
         menuitem_t {
             status: 2,
             name: *b"M_MUSVOL\0\0",
-            routine: Some(M_MusicVol),
+            routine: Some(m_music_vol),
             alphaKey: b'm',
         },
         menuitem_t {
@@ -288,114 +288,114 @@ fn SoundMenu() -> [menuitem_t; 4] {
         },
     ]
 }
-fn SoundDef() -> menu_t {
+fn sound_def() -> menu_t {
     menu_s {
         numitems: sound_end,
         prevMenu: Some(MENU_OPTIONS),
-        items: SoundMenu().to_vec(),
-        routine: Some(M_DrawSound),
+        items: sound_menu().to_vec(),
+        routine: Some(draw_sound),
         x: 80,
         y: 64,
         lastOn: 0,
     }
 }
-fn LoadMenu() -> [menuitem_t; 6] {
+fn load_menu() -> [menuitem_t; 6] {
     [
         menuitem_t {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
-            routine: Some(M_LoadSelect),
+            routine: Some(load_select),
             alphaKey: b'1',
         },
         menuitem_t {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
-            routine: Some(M_LoadSelect),
+            routine: Some(load_select),
             alphaKey: b'2',
         },
         menuitem_t {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
-            routine: Some(M_LoadSelect),
+            routine: Some(load_select),
             alphaKey: b'3',
         },
         menuitem_t {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
-            routine: Some(M_LoadSelect),
+            routine: Some(load_select),
             alphaKey: b'4',
         },
         menuitem_t {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
-            routine: Some(M_LoadSelect),
+            routine: Some(load_select),
             alphaKey: b'5',
         },
         menuitem_t {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
-            routine: Some(M_LoadSelect),
+            routine: Some(load_select),
             alphaKey: b'6',
         },
     ]
 }
-fn LoadDef() -> menu_t {
+fn load_def() -> menu_t {
     menu_s {
         numitems: load_end,
         prevMenu: Some(MENU_MAIN),
-        items: LoadMenu().to_vec(),
-        routine: Some(M_DrawLoad),
+        items: load_menu().to_vec(),
+        routine: Some(draw_load),
         x: 80,
         y: 54,
         lastOn: 0,
     }
 }
-fn SaveMenu() -> [menuitem_t; 6] {
+fn save_menu() -> [menuitem_t; 6] {
     [
         menuitem_t {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
-            routine: Some(M_SaveSelect),
+            routine: Some(save_select),
             alphaKey: b'1',
         },
         menuitem_t {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
-            routine: Some(M_SaveSelect),
+            routine: Some(save_select),
             alphaKey: b'2',
         },
         menuitem_t {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
-            routine: Some(M_SaveSelect),
+            routine: Some(save_select),
             alphaKey: b'3',
         },
         menuitem_t {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
-            routine: Some(M_SaveSelect),
+            routine: Some(save_select),
             alphaKey: b'4',
         },
         menuitem_t {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
-            routine: Some(M_SaveSelect),
+            routine: Some(save_select),
             alphaKey: b'5',
         },
         menuitem_t {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
-            routine: Some(M_SaveSelect),
+            routine: Some(save_select),
             alphaKey: b'6',
         },
     ]
 }
-fn SaveDef() -> menu_t {
+fn save_def() -> menu_t {
     menu_s {
         numitems: load_end,
         prevMenu: Some(MENU_MAIN),
-        items: SaveMenu().to_vec(),
-        routine: Some(M_DrawSave),
+        items: save_menu().to_vec(),
+        routine: Some(draw_save),
         x: 80,
         y: 54,
         lastOn: 0,
@@ -405,9 +405,9 @@ fn SaveDef() -> menu_t {
 fn row_y(menu: &menu_t, row: usize) -> i32 {
     menu.y + LINEHEIGHT * row as i32
 }
-pub fn M_ReadSaveStrings(g: &mut GameState) {
+pub fn read_save_strings(g: &mut GameState) {
     for i in 0_usize..load_end {
-        let name = P_SaveGameFile(&mut g.sim(), i);
+        let name = save_game_file(&mut g.sim(), i);
         let data = g.host.read_file(&name);
         match data.as_deref().and_then(savegame::read_description) {
             None => {
@@ -423,15 +423,15 @@ pub fn M_ReadSaveStrings(g: &mut GameState) {
         }
     }
 }
-pub fn M_DrawLoad(g: &mut GameState) {
-    V_DrawPatchDirect(g, 72, 28, W_Patch(&g.w_wad, "M_LOADG"));
+pub fn draw_load(g: &mut GameState) {
+    draw_patch_direct(g, 72, 28, w_patch(&g.w_wad, "M_LOADG"));
     for i in 0..load_end {
-        M_DrawSaveLoadBorder(
+        draw_save_load_border(
             g,
             g.ui.menu.menus[MENU_LOAD].x,
             row_y(&g.ui.menu.menus[MENU_LOAD], i),
         );
-        M_WriteText(
+        write_text(
             g,
             g.ui.menu.menus[MENU_LOAD].x,
             row_y(&g.ui.menu.menus[MENU_LOAD], i),
@@ -439,22 +439,22 @@ pub fn M_DrawLoad(g: &mut GameState) {
         );
     }
 }
-pub fn M_DrawSaveLoadBorder(g: &mut GameState, mut x: i32, y: i32) {
-    V_DrawPatchDirect(g, x - 8, y + 7, W_Patch(&g.w_wad, "M_LSLEFT"));
+pub fn draw_save_load_border(g: &mut GameState, mut x: i32, y: i32) {
+    draw_patch_direct(g, x - 8, y + 7, w_patch(&g.w_wad, "M_LSLEFT"));
     for _ in 0..24 {
-        V_DrawPatchDirect(g, x, y + 7, W_Patch(&g.w_wad, "M_LSCNTR"));
+        draw_patch_direct(g, x, y + 7, w_patch(&g.w_wad, "M_LSCNTR"));
         x += 8;
     }
-    V_DrawPatchDirect(g, x, y + 7, W_Patch(&g.w_wad, "M_LSRGHT"));
+    draw_patch_direct(g, x, y + 7, w_patch(&g.w_wad, "M_LSRGHT"));
 }
-pub fn M_LoadSelect(g: &mut GameState, choice: usize) {
-    let name = P_SaveGameFile(&mut g.sim(), choice);
-    G_LoadGame(g, &name);
-    M_ClearMenus(g);
+pub fn load_select(g: &mut GameState, choice: usize) {
+    let name = save_game_file(&mut g.sim(), choice);
+    g_load_game(g, &name);
+    clear_menus(g);
 }
-pub fn M_LoadGame(g: &mut GameState, _choice: usize) {
+pub fn m_load_game(g: &mut GameState, _choice: usize) {
     if g.rules.netgame {
-        M_StartMessage(
+        start_message(
             g,
             "you can't do load while in a net game!\n\npress a key.",
             None,
@@ -462,19 +462,19 @@ pub fn M_LoadGame(g: &mut GameState, _choice: usize) {
         );
         return;
     }
-    M_SetupNextMenu(g, MENU_LOAD);
-    M_ReadSaveStrings(g);
+    setup_next_menu(g, MENU_LOAD);
+    read_save_strings(g);
 }
-pub fn M_DrawSave(g: &mut GameState) {
+pub fn draw_save(g: &mut GameState) {
     let i: i32;
-    V_DrawPatchDirect(g, 72, 28, W_Patch(&g.w_wad, "M_SAVEG"));
+    draw_patch_direct(g, 72, 28, w_patch(&g.w_wad, "M_SAVEG"));
     for i in 0..load_end {
-        M_DrawSaveLoadBorder(
+        draw_save_load_border(
             g,
             g.ui.menu.menus[MENU_LOAD].x,
             row_y(&g.ui.menu.menus[MENU_LOAD], i),
         );
-        M_WriteText(
+        write_text(
             g,
             g.ui.menu.menus[MENU_LOAD].x,
             row_y(&g.ui.menu.menus[MENU_LOAD], i),
@@ -482,8 +482,8 @@ pub fn M_DrawSave(g: &mut GameState) {
         );
     }
     if g.ui.menu.saveStringEnter != 0 {
-        i = M_StringWidth(g, &g.ui.menu.savegamestrings[g.ui.menu.saveSlot].clone());
-        M_WriteText(
+        i = string_width(g, &g.ui.menu.savegamestrings[g.ui.menu.saveSlot].clone());
+        write_text(
             g,
             g.ui.menu.menus[MENU_LOAD].x + i,
             row_y(&g.ui.menu.menus[MENU_LOAD], g.ui.menu.saveSlot),
@@ -491,14 +491,14 @@ pub fn M_DrawSave(g: &mut GameState) {
         );
     }
 }
-pub fn M_DoSave(g: &mut GameState, slot: usize) {
-    G_SaveGame(g, slot, &g.ui.menu.savegamestrings[slot].clone());
-    M_ClearMenus(g);
+pub fn do_save(g: &mut GameState, slot: usize) {
+    g_save_game(g, slot, &g.ui.menu.savegamestrings[slot].clone());
+    clear_menus(g);
     if g.ui.menu.quickSaveSlot == QuickSlot::Picking {
         g.ui.menu.quickSaveSlot = QuickSlot::Slot(slot);
     }
 }
-pub fn M_SaveSelect(g: &mut GameState, choice: usize) {
+pub fn save_select(g: &mut GameState, choice: usize) {
     g.ui.menu.saveStringEnter = 1;
     g.ui.menu.saveSlot = choice;
     g.ui.menu.saveOldString = g.ui.menu.savegamestrings[choice].clone();
@@ -507,9 +507,9 @@ pub fn M_SaveSelect(g: &mut GameState, choice: usize) {
     }
     g.ui.menu.saveCharIndex = g.ui.menu.savegamestrings[choice].len() as i32;
 }
-pub fn M_SaveGame(g: &mut GameState, _choice: usize) {
+pub fn m_save_game(g: &mut GameState, _choice: usize) {
     if !g.g_game.usergame {
-        M_StartMessage(
+        start_message(
             g,
             "you can't save if you aren't playing!\n\npress a key.",
             None,
@@ -520,29 +520,29 @@ pub fn M_SaveGame(g: &mut GameState, _choice: usize) {
     if g.g_game.gamestate != GS_LEVEL {
         return;
     }
-    M_SetupNextMenu(g, MENU_SAVE);
-    M_ReadSaveStrings(g);
+    setup_next_menu(g, MENU_SAVE);
+    read_save_strings(g);
 }
-pub fn M_QuickSaveResponse(g: &mut GameState, key: u8) {
+pub fn quick_save_response(g: &mut GameState, key: u8) {
     if key == crate::m_controls::KEY_MENU_CONFIRM {
         if let QuickSlot::Slot(slot) = g.ui.menu.quickSaveSlot {
-            M_DoSave(g, slot);
+            do_save(g, slot);
         }
-        S_StartSoundNoOrigin(g, sfx_swtchx);
+        start_sound_no_origin(g, sfx_swtchx);
     }
 }
-pub fn M_QuickSave(g: &mut GameState) {
+pub fn quick_save(g: &mut GameState) {
     if !g.g_game.usergame {
-        S_StartSoundNoOrigin(g, sfx_oof);
+        start_sound_no_origin(g, sfx_oof);
         return;
     }
     if g.g_game.gamestate != GS_LEVEL {
         return;
     }
     let QuickSlot::Slot(slot) = g.ui.menu.quickSaveSlot else {
-        M_StartControlPanel(g);
-        M_ReadSaveStrings(g);
-        M_SetupNextMenu(g, MENU_SAVE);
+        start_control_panel(g);
+        read_save_strings(g);
+        setup_next_menu(g, MENU_SAVE);
         g.ui.menu.quickSaveSlot = QuickSlot::Picking;
         return;
     };
@@ -552,20 +552,20 @@ pub fn M_QuickSave(g: &mut GameState) {
     );
     let tempstring = &tempstring[..tempstring.len().min(79)];
     {
-        M_StartMessage(g, tempstring, Some(M_QuickSaveResponse), true);
+        start_message(g, tempstring, Some(quick_save_response), true);
     };
 }
-pub fn M_QuickLoadResponse(g: &mut GameState, key: u8) {
+pub fn quick_load_response(g: &mut GameState, key: u8) {
     if key == crate::m_controls::KEY_MENU_CONFIRM {
         if let QuickSlot::Slot(slot) = g.ui.menu.quickSaveSlot {
-            M_LoadSelect(g, slot);
+            load_select(g, slot);
         }
-        S_StartSoundNoOrigin(g, sfx_swtchx);
+        start_sound_no_origin(g, sfx_swtchx);
     }
 }
-pub fn M_QuickLoad(g: &mut GameState) {
+pub fn quick_load(g: &mut GameState) {
     if g.rules.netgame {
-        M_StartMessage(
+        start_message(
             g,
             "you can't quickload during a netgame!\n\npress a key.",
             None,
@@ -574,7 +574,7 @@ pub fn M_QuickLoad(g: &mut GameState) {
         return;
     }
     let QuickSlot::Slot(slot) = g.ui.menu.quickSaveSlot else {
-        M_StartMessage(
+        start_message(
             g,
             "you haven't picked a quicksave slot yet!\n\npress a key.",
             None,
@@ -588,10 +588,10 @@ pub fn M_QuickLoad(g: &mut GameState) {
     );
     let tempstring = &tempstring[..tempstring.len().min(79)];
     {
-        M_StartMessage(g, tempstring, Some(M_QuickLoadResponse), true);
+        start_message(g, tempstring, Some(quick_load_response), true);
     };
 }
-pub fn M_DrawReadThis1(g: &mut GameState) {
+pub fn draw_read_this1(g: &mut GameState) {
     let lumpname: &str;
     let mut skullx: i32 = 330;
     let mut skully: i32 = 175;
@@ -615,27 +615,27 @@ pub fn M_DrawReadThis1(g: &mut GameState) {
             lumpname = "HELP";
         }
         _ => {
-            I_Error(g, "Unhandled game version");
+            i_error(g, "Unhandled game version");
         }
     }
-    V_DrawPatchDirect(g, 0, 0, W_Patch(&g.w_wad, lumpname));
+    draw_patch_direct(g, 0, 0, w_patch(&g.w_wad, lumpname));
     g.ui.menu.menus[MENU_READ1].x = skullx;
     g.ui.menu.menus[MENU_READ1].y = skully;
 }
-pub fn M_DrawReadThis2(g: &mut GameState) {
+pub fn draw_read_this2(g: &mut GameState) {
     g.ui.menu.inhelpscreens = true;
-    V_DrawPatchDirect(g, 0, 0, W_Patch(&g.w_wad, "HELP1"));
+    draw_patch_direct(g, 0, 0, w_patch(&g.w_wad, "HELP1"));
 }
-pub fn M_DrawSound(g: &mut GameState) {
-    V_DrawPatchDirect(g, 60, 38, W_Patch(&g.w_wad, "M_SVOL"));
-    M_DrawThermo(
+pub fn draw_sound(g: &mut GameState) {
+    draw_patch_direct(g, 60, 38, w_patch(&g.w_wad, "M_SVOL"));
+    draw_thermo(
         g,
         g.ui.menu.menus[MENU_SOUND].x,
         row_y(&g.ui.menu.menus[MENU_SOUND], sfx_vol + 1),
         16,
         g.s_sound.sfxVolume,
     );
-    M_DrawThermo(
+    draw_thermo(
         g,
         g.ui.menu.menus[MENU_SOUND].x,
         row_y(&g.ui.menu.menus[MENU_SOUND], music_vol + 1),
@@ -643,10 +643,10 @@ pub fn M_DrawSound(g: &mut GameState) {
         g.s_sound.musicVolume,
     );
 }
-pub fn M_Sound(g: &mut GameState, _choice: usize) {
-    M_SetupNextMenu(g, MENU_SOUND);
+pub fn m_sound(g: &mut GameState, _choice: usize) {
+    setup_next_menu(g, MENU_SOUND);
 }
-pub fn M_SfxVol(g: &mut GameState, choice: usize) {
+pub fn m_sfx_vol(g: &mut GameState, choice: usize) {
     match choice {
         0 => {
             if g.s_sound.sfxVolume != 0 {
@@ -658,9 +658,9 @@ pub fn M_SfxVol(g: &mut GameState, choice: usize) {
         }
         _ => {}
     }
-    S_SetSfxVolume(g, g.s_sound.sfxVolume * 8);
+    set_sfx_volume(g, g.s_sound.sfxVolume * 8);
 }
-pub fn M_MusicVol(g: &mut GameState, choice: usize) {
+pub fn m_music_vol(g: &mut GameState, choice: usize) {
     match choice {
         0 => {
             if g.s_sound.musicVolume != 0 {
@@ -672,18 +672,18 @@ pub fn M_MusicVol(g: &mut GameState, choice: usize) {
         }
         _ => {}
     }
-    S_SetMusicVolume(g, g.s_sound.musicVolume * 8);
+    s_set_music_volume(g, g.s_sound.musicVolume * 8);
 }
-pub fn M_DrawMainMenu(g: &mut GameState) {
-    V_DrawPatchDirect(g, 94, 2, W_Patch(&g.w_wad, "M_DOOM"));
+pub fn draw_main_menu(g: &mut GameState) {
+    draw_patch_direct(g, 94, 2, w_patch(&g.w_wad, "M_DOOM"));
 }
-pub fn M_DrawNewGame(g: &mut GameState) {
-    V_DrawPatchDirect(g, 96, 14, W_Patch(&g.w_wad, "M_NEWG"));
-    V_DrawPatchDirect(g, 54, 38, W_Patch(&g.w_wad, "M_SKILL"));
+pub fn draw_new_game(g: &mut GameState) {
+    draw_patch_direct(g, 96, 14, w_patch(&g.w_wad, "M_NEWG"));
+    draw_patch_direct(g, 54, 38, w_patch(&g.w_wad, "M_SKILL"));
 }
-pub fn M_NewGame(g: &mut GameState, _choice: usize) {
+pub fn new_game(g: &mut GameState, _choice: usize) {
     if g.rules.netgame && !g.demo.demoplayback {
-        M_StartMessage(
+        start_message(
             g,
             "you can't start a new game\nwhile in a network game.\n\npress a key.",
             None,
@@ -692,70 +692,70 @@ pub fn M_NewGame(g: &mut GameState, _choice: usize) {
         return;
     }
     if g.doomstat.gamemode == commercial || g.doomstat.gameversion == exe_chex {
-        M_SetupNextMenu(g, MENU_NEW);
+        setup_next_menu(g, MENU_NEW);
     } else {
-        M_SetupNextMenu(g, MENU_EPI);
+        setup_next_menu(g, MENU_EPI);
     };
 }
-pub fn M_DrawEpisode(g: &mut GameState) {
-    V_DrawPatchDirect(g, 54, 38, W_Patch(&g.w_wad, "M_EPISOD"));
+pub fn draw_episode(g: &mut GameState) {
+    draw_patch_direct(g, 54, 38, w_patch(&g.w_wad, "M_EPISOD"));
 }
 /// The skills in the order of the "new game" menu.
 const MENU_SKILLS: [skill_t; 5] = [sk_baby, sk_easy, sk_medium, sk_hard, sk_nightmare];
-pub fn M_VerifyNightmare(g: &mut GameState, key: u8) {
+pub fn verify_nightmare(g: &mut GameState, key: u8) {
     if key != crate::m_controls::KEY_MENU_CONFIRM {
         return;
     }
-    G_DeferedInitNew(g, sk_nightmare, g.ui.menu.epi + 1, 1);
-    M_ClearMenus(g);
+    defered_init_new(g, sk_nightmare, g.ui.menu.epi + 1, 1);
+    clear_menus(g);
 }
-pub fn M_ChooseSkill(g: &mut GameState, choice: usize) {
+pub fn choose_skill(g: &mut GameState, choice: usize) {
     if choice == nightmare {
-        M_StartMessage(
+        start_message(
             g,
             "are you sure? this skill level\nisn't even remotely fair.\n\npress y or n.",
-            Some(M_VerifyNightmare),
+            Some(verify_nightmare),
             true,
         );
         return;
     }
-    G_DeferedInitNew(g, MENU_SKILLS[choice], g.ui.menu.epi + 1, 1);
-    M_ClearMenus(g);
+    defered_init_new(g, MENU_SKILLS[choice], g.ui.menu.epi + 1, 1);
+    clear_menus(g);
 }
-pub fn M_Episode(g: &mut GameState, choice: usize) {
+pub fn m_episode(g: &mut GameState, choice: usize) {
     if g.doomstat.gamemode == shareware && choice != 0 {
-        M_StartMessage(g, "this is the shareware version of doom.\n\nyou need to order the entire trilogy.\n\npress a key.", None, false);
-        M_SetupNextMenu(g, MENU_READ1);
+        start_message(g, "this is the shareware version of doom.\n\nyou need to order the entire trilogy.\n\npress a key.", None, false);
+        setup_next_menu(g, MENU_READ1);
         return;
     }
     if g.doomstat.gamemode == registered && choice > 2 {
         host_eprintln!(g, "M_Episode: 4th episode requires UltimateDOOM");
     }
     g.ui.menu.epi = choice;
-    M_SetupNextMenu(g, MENU_NEW);
+    setup_next_menu(g, MENU_NEW);
 }
-pub fn M_DrawOptions(g: &mut GameState) {
-    V_DrawPatchDirect(g, 108, 15, W_Patch(&g.w_wad, "M_OPTTTL"));
-    V_DrawPatchDirect(
+pub fn draw_options(g: &mut GameState) {
+    draw_patch_direct(g, 108, 15, w_patch(&g.w_wad, "M_OPTTTL"));
+    draw_patch_direct(
         g,
         g.ui.menu.menus[MENU_OPTIONS].x + 175,
         row_y(&g.ui.menu.menus[MENU_OPTIONS], detail),
-        W_Patch(&g.w_wad, DETAILNAMES[g.ui.menu.detailLevel as usize]),
+        w_patch(&g.w_wad, DETAILNAMES[g.ui.menu.detailLevel as usize]),
     );
-    V_DrawPatchDirect(
+    draw_patch_direct(
         g,
         g.ui.menu.menus[MENU_OPTIONS].x + 120,
         row_y(&g.ui.menu.menus[MENU_OPTIONS], messages),
-        W_Patch(&g.w_wad, MSGNAMES[g.ui.menu.showMessages as usize]),
+        w_patch(&g.w_wad, MSGNAMES[g.ui.menu.showMessages as usize]),
     );
-    M_DrawThermo(
+    draw_thermo(
         g,
         g.ui.menu.menus[MENU_OPTIONS].x,
         row_y(&g.ui.menu.menus[MENU_OPTIONS], mousesens + 1),
         10,
         g.ui.menu.mouseSensitivity,
     );
-    M_DrawThermo(
+    draw_thermo(
         g,
         g.ui.menu.menus[MENU_OPTIONS].x,
         row_y(&g.ui.menu.menus[MENU_OPTIONS], scrnsize + 1),
@@ -763,10 +763,10 @@ pub fn M_DrawOptions(g: &mut GameState) {
         g.ui.menu.screenSize,
     );
 }
-pub fn M_Options(g: &mut GameState, _choice: usize) {
-    M_SetupNextMenu(g, MENU_OPTIONS);
+pub fn m_options(g: &mut GameState, _choice: usize) {
+    setup_next_menu(g, MENU_OPTIONS);
 }
-pub fn M_ChangeMessages(g: &mut GameState, _choice: usize) {
+pub fn change_messages(g: &mut GameState, _choice: usize) {
     g.ui.menu.showMessages = 1 - g.ui.menu.showMessages;
     if g.ui.menu.showMessages == 0 {
         g.world.roster.players[g.rules.consoleplayer].message = Some("Messages OFF");
@@ -775,57 +775,57 @@ pub fn M_ChangeMessages(g: &mut GameState, _choice: usize) {
     }
     g.ui.hud.message_dontfuckwithme = true;
 }
-pub fn M_EndGameResponse(g: &mut GameState, key: u8) {
+pub fn end_game_response(g: &mut GameState, key: u8) {
     if key != crate::m_controls::KEY_MENU_CONFIRM {
         return;
     }
     g.ui.menu.menus[g.ui.menu.currentMenu].lastOn = g.ui.menu.itemOn;
-    M_ClearMenus(g);
-    D_StartTitle(g);
+    clear_menus(g);
+    start_title(g);
 }
-pub fn M_EndGame(g: &mut GameState, _choice: usize) {
+pub fn end_game(g: &mut GameState, _choice: usize) {
     if !g.g_game.usergame {
-        S_StartSoundNoOrigin(g, sfx_oof);
+        start_sound_no_origin(g, sfx_oof);
         return;
     }
     if g.rules.netgame {
-        M_StartMessage(g, "you can't end a netgame!\n\npress a key.", None, false);
+        start_message(g, "you can't end a netgame!\n\npress a key.", None, false);
         return;
     }
-    M_StartMessage(
+    start_message(
         g,
         "are you sure you want to end the game?\n\npress y or n.",
-        Some(M_EndGameResponse),
+        Some(end_game_response),
         true,
     );
 }
-pub fn M_ReadThis(g: &mut GameState, _choice: usize) {
-    M_SetupNextMenu(g, MENU_READ1);
+pub fn read_this(g: &mut GameState, _choice: usize) {
+    setup_next_menu(g, MENU_READ1);
 }
-pub fn M_ReadThis2(g: &mut GameState, _choice: usize) {
+pub fn read_this2(g: &mut GameState, _choice: usize) {
     if g.doomstat.gameversion <= exe_doom_1_9 && g.doomstat.gamemode != commercial {
-        M_SetupNextMenu(g, MENU_READ2);
+        setup_next_menu(g, MENU_READ2);
     } else {
-        M_FinishReadThis(g, 0);
+        finish_read_this(g, 0);
     };
 }
-pub fn M_FinishReadThis(g: &mut GameState, _choice: usize) {
-    M_SetupNextMenu(g, MENU_MAIN);
+pub fn finish_read_this(g: &mut GameState, _choice: usize) {
+    setup_next_menu(g, MENU_MAIN);
 }
-pub fn M_QuitResponse(g: &mut GameState, key: u8) {
+pub fn quit_response(g: &mut GameState, key: u8) {
     if key != crate::m_controls::KEY_MENU_CONFIRM {
         return;
     }
     if !g.rules.netgame {
         if g.doomstat.gamemode == commercial {
-            S_StartSoundNoOrigin(g, QUITSOUNDS2[(g.d_loop.gametic >> 2 & 7) as usize]);
+            start_sound_no_origin(g, QUITSOUNDS2[(g.d_loop.gametic >> 2 & 7) as usize]);
         } else {
-            S_StartSoundNoOrigin(g, QUITSOUNDS[(g.d_loop.gametic >> 2 & 7) as usize]);
+            start_sound_no_origin(g, QUITSOUNDS[(g.d_loop.gametic >> 2 & 7) as usize]);
         }
     }
-    I_Quit(g);
+    i_quit(g);
 }
-fn M_SelectEndMessage(g: &mut GameState) -> &'static str {
+fn select_end_message(g: &mut GameState) -> &'static str {
     let endmsg: &[&'static str; 8] = if (if g.doomstat.gamemission == pack_chex {
         doom
     } else if g.doomstat.gamemission == pack_hacx {
@@ -840,13 +840,13 @@ fn M_SelectEndMessage(g: &mut GameState) -> &'static str {
     };
     endmsg[(g.d_loop.gametic % NUM_QUITMESSAGES) as usize]
 }
-pub fn M_QuitDOOM(g: &mut GameState, _choice: usize) {
-    let endstring = ::alloc::format!("{}\n\n(press y to quit to dos.)", M_SelectEndMessage(g));
+pub fn quit_doom(g: &mut GameState, _choice: usize) {
+    let endstring = ::alloc::format!("{}\n\n(press y to quit to dos.)", select_end_message(g));
     {
-        M_StartMessage(g, &endstring, Some(M_QuitResponse), true);
+        start_message(g, &endstring, Some(quit_response), true);
     };
 }
-pub fn M_ChangeSensitivity(g: &mut GameState, choice: usize) {
+pub fn change_sensitivity(g: &mut GameState, choice: usize) {
     match choice {
         0 => {
             if g.ui.menu.mouseSensitivity != 0 {
@@ -859,16 +859,16 @@ pub fn M_ChangeSensitivity(g: &mut GameState, choice: usize) {
         _ => {}
     };
 }
-pub fn M_ChangeDetail(g: &mut GameState, _choice: usize) {
+pub fn change_detail(g: &mut GameState, _choice: usize) {
     g.ui.menu.detailLevel = 1 - g.ui.menu.detailLevel;
-    R_SetViewSize(g, g.ui.menu.screenblocks, g.ui.menu.detailLevel);
+    set_view_size(g, g.ui.menu.screenblocks, g.ui.menu.detailLevel);
     if g.ui.menu.detailLevel == 0 {
         g.world.roster.players[g.rules.consoleplayer].message = Some("High detail");
     } else {
         g.world.roster.players[g.rules.consoleplayer].message = Some("Low detail");
     };
 }
-pub fn M_SizeDisplay(g: &mut GameState, choice: usize) {
+pub fn size_display(g: &mut GameState, choice: usize) {
     match choice {
         0 => {
             if g.ui.menu.screenSize > 0 {
@@ -882,20 +882,20 @@ pub fn M_SizeDisplay(g: &mut GameState, choice: usize) {
         }
         _ => {}
     }
-    R_SetViewSize(g, g.ui.menu.screenblocks, g.ui.menu.detailLevel);
+    set_view_size(g, g.ui.menu.screenblocks, g.ui.menu.detailLevel);
 }
-pub fn M_DrawThermo(g: &mut GameState, x: i32, y: i32, thermWidth: i32, thermDot: i32) {
+pub fn draw_thermo(g: &mut GameState, x: i32, y: i32, thermWidth: i32, thermDot: i32) {
     let mut xx: i32 = x;
-    V_DrawPatchDirect(g, xx, y, W_Patch(&g.w_wad, "M_THERML"));
+    draw_patch_direct(g, xx, y, w_patch(&g.w_wad, "M_THERML"));
     xx += 8;
     for _ in 0..thermWidth {
-        V_DrawPatchDirect(g, xx, y, W_Patch(&g.w_wad, "M_THERMM"));
+        draw_patch_direct(g, xx, y, w_patch(&g.w_wad, "M_THERMM"));
         xx += 8;
     }
-    V_DrawPatchDirect(g, xx, y, W_Patch(&g.w_wad, "M_THERMR"));
-    V_DrawPatchDirect(g, x + 8 + thermDot * 8, y, W_Patch(&g.w_wad, "M_THERMO"));
+    draw_patch_direct(g, xx, y, w_patch(&g.w_wad, "M_THERMR"));
+    draw_patch_direct(g, x + 8 + thermDot * 8, y, w_patch(&g.w_wad, "M_THERMO"));
 }
-pub fn M_StartMessage(
+pub fn start_message(
     g: &mut GameState,
     string: &str,
     routine: Option<fn(&mut GameState, u8)>,
@@ -908,7 +908,7 @@ pub fn M_StartMessage(
     g.ui.menu.messageNeedsInput = input;
     g.ui.menu.menuactive = true;
 }
-pub fn M_StringWidth(g: &mut GameState, string: &str) -> i32 {
+pub fn string_width(g: &mut GameState, string: &str) -> i32 {
     let mut w: i32 = 0;
     for b in string.bytes() {
         let c = crate::cstr::toupper(b as i32) - HU_FONTSTART;
@@ -920,12 +920,12 @@ pub fn M_StringWidth(g: &mut GameState, string: &str) -> i32 {
     }
     w
 }
-pub fn M_StringHeight(g: &mut GameState, string: &str) -> i32 {
+pub fn string_height(g: &mut GameState, string: &str) -> i32 {
     let height = patch_height(&g.w_wad, g.ui.hud.hu_font[0_usize]);
     let newlines = string.bytes().filter(|&b| b == b'\n').count() as i32;
     height + height * newlines
 }
-pub fn M_WriteText(g: &mut GameState, x: i32, y: i32, string: &str) {
+pub fn write_text(g: &mut GameState, x: i32, y: i32, string: &str) {
     let mut cx = x;
     let mut cy = y;
     for b in string.bytes() {
@@ -942,16 +942,16 @@ pub fn M_WriteText(g: &mut GameState, x: i32, y: i32, string: &str) {
                 if cx + w > SCREENWIDTH {
                     break;
                 }
-                V_DrawPatchDirect(g, cx, cy, g.ui.hud.hu_font[c as usize]);
+                draw_patch_direct(g, cx, cy, g.ui.hud.hu_font[c as usize]);
                 cx += w;
             }
         }
     }
 }
-fn IsNullKey(key: u8) -> bool {
+fn is_null_key(key: u8) -> bool {
     key == KEY_PAUSE || key == KEY_CAPSLOCK || key == KEY_SCRLCK || key == KEY_NUMLOCK
 }
-pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
+pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
     if g.g_game.testcontrols {
         if matches!(
             *ev,
@@ -961,7 +961,7 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
                     ..
                 }
         ) {
-            I_Quit(g);
+            i_quit(g);
             return true;
         }
         return false;
@@ -970,26 +970,26 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
         if g.ui.menu.menuactive
             && g.ui.menu.messageToPrint != 0
             && g.ui.menu.messageRoutine.is_some_and(|f| {
-                ::core::ptr::fn_addr_eq(f, M_QuitResponse as fn(&mut GameState, u8))
+                ::core::ptr::fn_addr_eq(f, quit_response as fn(&mut GameState, u8))
             })
         {
-            M_QuitResponse(g, crate::m_controls::KEY_MENU_CONFIRM);
+            quit_response(g, crate::m_controls::KEY_MENU_CONFIRM);
         } else {
-            S_StartSoundNoOrigin(g, sfx_swtchn);
-            M_QuitDOOM(g, 0);
+            start_sound_no_origin(g, sfx_swtchn);
+            quit_doom(g, 0);
         }
         return true;
     }
     let mut ch: u8 = 0;
     let mut key: Option<u8> = None;
     let joystick = match *ev {
-        Event::Joystick { buttons, x, y, .. } if g.ui.menu.joywait < I_GetTime(g) => {
+        Event::Joystick { buttons, x, y, .. } if g.ui.menu.joywait < get_time(g) => {
             Some((buttons, x, y))
         }
         _ => None,
     };
     let mouse = match *ev {
-        Event::Mouse { buttons, dx, dy } if g.ui.menu.mousewait < I_GetTime(g) => {
+        Event::Mouse { buttons, dx, dy } if g.ui.menu.mousewait < get_time(g) => {
             Some((buttons, dx, dy))
         }
         _ => None,
@@ -997,62 +997,62 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
     if let Some((buttons, x, y)) = joystick {
         if y < 0 {
             key = Some(crate::m_controls::KEY_MENU_UP);
-            g.ui.menu.joywait = I_GetTime(g) + 5;
+            g.ui.menu.joywait = get_time(g) + 5;
         } else if y > 0 {
             key = Some(crate::m_controls::KEY_MENU_DOWN);
-            g.ui.menu.joywait = I_GetTime(g) + 5;
+            g.ui.menu.joywait = get_time(g) + 5;
         }
         if x < 0 {
             key = Some(crate::m_controls::KEY_MENU_LEFT);
-            g.ui.menu.joywait = I_GetTime(g) + 2;
+            g.ui.menu.joywait = get_time(g) + 2;
         } else if x > 0 {
             key = Some(crate::m_controls::KEY_MENU_RIGHT);
-            g.ui.menu.joywait = I_GetTime(g) + 2;
+            g.ui.menu.joywait = get_time(g) + 2;
         }
         if buttons & 1 != 0 {
             key = Some(crate::m_controls::KEY_MENU_FORWARD);
-            g.ui.menu.joywait = I_GetTime(g) + 5;
+            g.ui.menu.joywait = get_time(g) + 5;
         }
         if buttons & 2 != 0 {
             key = Some(crate::m_controls::KEY_MENU_BACK);
-            g.ui.menu.joywait = I_GetTime(g) + 5;
+            g.ui.menu.joywait = get_time(g) + 5;
         }
         if crate::m_controls::JOYBMENU >= 0 && buttons & 1 << crate::m_controls::JOYBMENU != 0 {
             key = Some(crate::m_controls::KEY_MENU_ACTIVATE);
-            g.ui.menu.joywait = I_GetTime(g) + 5;
+            g.ui.menu.joywait = get_time(g) + 5;
         }
     } else if let Some((buttons, dx, dy)) = mouse {
         g.ui.menu.mousey += dy;
         if g.ui.menu.mousey < g.ui.menu.lasty - 30 {
             key = Some(crate::m_controls::KEY_MENU_DOWN);
-            g.ui.menu.mousewait = I_GetTime(g) + 5;
+            g.ui.menu.mousewait = get_time(g) + 5;
             g.ui.menu.lasty -= 30;
             g.ui.menu.mousey = g.ui.menu.lasty;
         } else if g.ui.menu.mousey > g.ui.menu.lasty + 30 {
             key = Some(crate::m_controls::KEY_MENU_UP);
-            g.ui.menu.mousewait = I_GetTime(g) + 5;
+            g.ui.menu.mousewait = get_time(g) + 5;
             g.ui.menu.lasty += 30;
             g.ui.menu.mousey = g.ui.menu.lasty;
         }
         g.ui.menu.mousex += dx;
         if g.ui.menu.mousex < g.ui.menu.lastx - 30 {
             key = Some(crate::m_controls::KEY_MENU_LEFT);
-            g.ui.menu.mousewait = I_GetTime(g) + 5;
+            g.ui.menu.mousewait = get_time(g) + 5;
             g.ui.menu.lastx -= 30;
             g.ui.menu.mousex = g.ui.menu.lastx;
         } else if g.ui.menu.mousex > g.ui.menu.lastx + 30 {
             key = Some(crate::m_controls::KEY_MENU_RIGHT);
-            g.ui.menu.mousewait = I_GetTime(g) + 5;
+            g.ui.menu.mousewait = get_time(g) + 5;
             g.ui.menu.lastx += 30;
             g.ui.menu.mousex = g.ui.menu.lastx;
         }
         if buttons & 1 != 0 {
             key = Some(crate::m_controls::KEY_MENU_FORWARD);
-            g.ui.menu.mousewait = I_GetTime(g) + 15;
+            g.ui.menu.mousewait = get_time(g) + 15;
         }
         if buttons & 2 != 0 {
             key = Some(crate::m_controls::KEY_MENU_BACK);
-            g.ui.menu.mousewait = I_GetTime(g) + 15;
+            g.ui.menu.mousewait = get_time(g) + 15;
         }
     } else if let Event::KeyDown {
         key: pressed,
@@ -1081,7 +1081,7 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
             KEY_ENTER => {
                 g.ui.menu.saveStringEnter = 0;
                 if !g.ui.menu.savegamestrings[g.ui.menu.saveSlot].is_empty() {
-                    M_DoSave(g, g.ui.menu.saveSlot);
+                    do_save(g, g.ui.menu.saveSlot);
                 }
             }
             _ => {
@@ -1092,7 +1092,7 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
                 // space or a character of the HUD font
                 if (b' '..=b'_').contains(&ch)
                     && g.ui.menu.saveCharIndex < SAVESTRINGSIZE - 1
-                    && M_StringWidth(g, &g.ui.menu.savegamestrings[g.ui.menu.saveSlot].clone())
+                    && string_width(g, &g.ui.menu.savegamestrings[g.ui.menu.saveSlot].clone())
                         < (SAVESTRINGSIZE - 2) * 8
                 {
                     g.ui.menu.saveCharIndex += 1;
@@ -1117,13 +1117,13 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
             g.ui.menu.messageRoutine.expect("non-null function pointer")(g, key);
         }
         g.ui.menu.menuactive = false;
-        S_StartSoundNoOrigin(g, sfx_swtchx);
+        start_sound_no_origin(g, sfx_swtchx);
         return true;
     }
     if g.d_main.devparm && key == crate::m_controls::KEY_MENU_HELP
         || key != 0 && key == crate::m_controls::KEY_MENU_SCREENSHOT
     {
-        G_ScreenShot(g);
+        g_screen_shot(g);
         return true;
     }
     if !g.ui.menu.menuactive {
@@ -1131,65 +1131,65 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
             if g.ui.automap.automapactive || g.ui.hud.chat_on {
                 return false;
             }
-            M_SizeDisplay(g, 0);
-            S_StartSoundNoOrigin(g, sfx_stnmov);
+            size_display(g, 0);
+            start_sound_no_origin(g, sfx_stnmov);
             return true;
         } else if key == crate::m_controls::KEY_MENU_INCSCREEN {
             if g.ui.automap.automapactive || g.ui.hud.chat_on {
                 return false;
             }
-            M_SizeDisplay(g, 1);
-            S_StartSoundNoOrigin(g, sfx_stnmov);
+            size_display(g, 1);
+            start_sound_no_origin(g, sfx_stnmov);
             return true;
         } else if key == crate::m_controls::KEY_MENU_HELP {
-            M_StartControlPanel(g);
+            start_control_panel(g);
             if g.doomstat.gamemode == retail {
                 g.ui.menu.currentMenu = MENU_READ2;
             } else {
                 g.ui.menu.currentMenu = MENU_READ1;
             }
             g.ui.menu.itemOn = 0;
-            S_StartSoundNoOrigin(g, sfx_swtchn);
+            start_sound_no_origin(g, sfx_swtchn);
             return true;
         } else if key == crate::m_controls::KEY_MENU_SAVE {
-            M_StartControlPanel(g);
-            S_StartSoundNoOrigin(g, sfx_swtchn);
-            M_SaveGame(g, 0);
+            start_control_panel(g);
+            start_sound_no_origin(g, sfx_swtchn);
+            m_save_game(g, 0);
             return true;
         } else if key == crate::m_controls::KEY_MENU_LOAD {
-            M_StartControlPanel(g);
-            S_StartSoundNoOrigin(g, sfx_swtchn);
-            M_LoadGame(g, 0);
+            start_control_panel(g);
+            start_sound_no_origin(g, sfx_swtchn);
+            m_load_game(g, 0);
             return true;
         } else if key == crate::m_controls::KEY_MENU_VOLUME {
-            M_StartControlPanel(g);
+            start_control_panel(g);
             g.ui.menu.currentMenu = MENU_SOUND;
             g.ui.menu.itemOn = sfx_vol;
-            S_StartSoundNoOrigin(g, sfx_swtchn);
+            start_sound_no_origin(g, sfx_swtchn);
             return true;
         } else if key == crate::m_controls::KEY_MENU_DETAIL {
-            M_ChangeDetail(g, 0);
-            S_StartSoundNoOrigin(g, sfx_swtchn);
+            change_detail(g, 0);
+            start_sound_no_origin(g, sfx_swtchn);
             return true;
         } else if key == crate::m_controls::KEY_MENU_QSAVE {
-            S_StartSoundNoOrigin(g, sfx_swtchn);
-            M_QuickSave(g);
+            start_sound_no_origin(g, sfx_swtchn);
+            quick_save(g);
             return true;
         } else if key == crate::m_controls::KEY_MENU_ENDGAME {
-            S_StartSoundNoOrigin(g, sfx_swtchn);
-            M_EndGame(g, 0);
+            start_sound_no_origin(g, sfx_swtchn);
+            end_game(g, 0);
             return true;
         } else if key == crate::m_controls::KEY_MENU_MESSAGES {
-            M_ChangeMessages(g, 0);
-            S_StartSoundNoOrigin(g, sfx_swtchn);
+            change_messages(g, 0);
+            start_sound_no_origin(g, sfx_swtchn);
             return true;
         } else if key == crate::m_controls::KEY_MENU_QLOAD {
-            S_StartSoundNoOrigin(g, sfx_swtchn);
-            M_QuickLoad(g);
+            start_sound_no_origin(g, sfx_swtchn);
+            quick_load(g);
             return true;
         } else if key == crate::m_controls::KEY_MENU_QUIT {
-            S_StartSoundNoOrigin(g, sfx_swtchn);
-            M_QuitDOOM(g, 0);
+            start_sound_no_origin(g, sfx_swtchn);
+            quit_doom(g, 0);
             return true;
         } else if key == crate::m_controls::KEY_MENU_GAMMA {
             g.i_video.usegamma += 1;
@@ -1198,14 +1198,14 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
             }
             g.world.roster.players[g.rules.consoleplayer].message =
                 Some(GAMMAMSG[g.i_video.usegamma as usize]);
-            I_SetPaletteBytes(&mut g.i_video, &(W_LumpVecName(&g.w_wad, "PLAYPAL")));
+            set_palette_bytes(&mut g.i_video, &(lump_vec_name(&g.w_wad, "PLAYPAL")));
             return true;
         }
     }
     if !g.ui.menu.menuactive {
         if key == crate::m_controls::KEY_MENU_ACTIVATE {
-            M_StartControlPanel(g);
-            S_StartSoundNoOrigin(g, sfx_swtchn);
+            start_control_panel(g);
+            start_sound_no_origin(g, sfx_swtchn);
             return true;
         }
         return false;
@@ -1219,7 +1219,7 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
             } else {
                 g.ui.menu.itemOn += 1;
             }
-            S_StartSoundNoOrigin(g, sfx_pstop);
+            start_sound_no_origin(g, sfx_pstop);
             if g.ui.menu.menus[g.ui.menu.currentMenu].items[g.ui.menu.itemOn].status != -1 {
                 break;
             }
@@ -1232,7 +1232,7 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
             } else {
                 g.ui.menu.itemOn -= 1;
             }
-            S_StartSoundNoOrigin(g, sfx_pstop);
+            start_sound_no_origin(g, sfx_pstop);
             if g.ui.menu.menus[g.ui.menu.currentMenu].items[g.ui.menu.itemOn].status != -1 {
                 break;
             }
@@ -1244,7 +1244,7 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
             .is_some()
             && g.ui.menu.menus[g.ui.menu.currentMenu].items[g.ui.menu.itemOn].status == 2
         {
-            S_StartSoundNoOrigin(g, sfx_stnmov);
+            start_sound_no_origin(g, sfx_stnmov);
             g.ui.menu.menus[g.ui.menu.currentMenu].items[g.ui.menu.itemOn]
                 .routine
                 .expect("non-null function pointer")(g, 0);
@@ -1256,7 +1256,7 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
             .is_some()
             && g.ui.menu.menus[g.ui.menu.currentMenu].items[g.ui.menu.itemOn].status == 2
         {
-            S_StartSoundNoOrigin(g, sfx_stnmov);
+            start_sound_no_origin(g, sfx_stnmov);
             g.ui.menu.menus[g.ui.menu.currentMenu].items[g.ui.menu.itemOn]
                 .routine
                 .expect("non-null function pointer")(g, 1);
@@ -1273,34 +1273,34 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
                 g.ui.menu.menus[g.ui.menu.currentMenu].items[g.ui.menu.itemOn]
                     .routine
                     .expect("non-null function pointer")(g, 1);
-                S_StartSoundNoOrigin(g, sfx_stnmov);
+                start_sound_no_origin(g, sfx_stnmov);
             } else {
                 g.ui.menu.menus[g.ui.menu.currentMenu].items[g.ui.menu.itemOn]
                     .routine
                     .expect("non-null function pointer")(g, g.ui.menu.itemOn);
-                S_StartSoundNoOrigin(g, sfx_pistol);
+                start_sound_no_origin(g, sfx_pistol);
             }
         }
         return true;
     } else if key == crate::m_controls::KEY_MENU_ACTIVATE {
         g.ui.menu.menus[g.ui.menu.currentMenu].lastOn = g.ui.menu.itemOn;
-        M_ClearMenus(g);
-        S_StartSoundNoOrigin(g, sfx_swtchx);
+        clear_menus(g);
+        start_sound_no_origin(g, sfx_swtchx);
         return true;
     } else if key == crate::m_controls::KEY_MENU_BACK {
         g.ui.menu.menus[g.ui.menu.currentMenu].lastOn = g.ui.menu.itemOn;
         if g.ui.menu.menus[g.ui.menu.currentMenu].prevMenu.is_some() {
             g.ui.menu.currentMenu = g.ui.menu.menus[g.ui.menu.currentMenu].prevMenu.unwrap();
             g.ui.menu.itemOn = g.ui.menu.menus[g.ui.menu.currentMenu].lastOn;
-            S_StartSoundNoOrigin(g, sfx_swtchn);
+            start_sound_no_origin(g, sfx_swtchn);
         }
         return true;
-    } else if ch != 0 || IsNullKey(key) {
+    } else if ch != 0 || is_null_key(key) {
         let mut i: i32 = g.ui.menu.itemOn as i32 + 1;
         while i < g.ui.menu.menus[g.ui.menu.currentMenu].numitems as i32 {
             if g.ui.menu.menus[g.ui.menu.currentMenu].items[i as usize].alphaKey == ch {
                 g.ui.menu.itemOn = i as usize;
-                S_StartSoundNoOrigin(g, sfx_pstop);
+                start_sound_no_origin(g, sfx_pstop);
                 return true;
             }
             i += 1;
@@ -1309,7 +1309,7 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
         while i <= g.ui.menu.itemOn as i32 {
             if g.ui.menu.menus[g.ui.menu.currentMenu].items[i as usize].alphaKey == ch {
                 g.ui.menu.itemOn = i as usize;
-                S_StartSoundNoOrigin(g, sfx_pstop);
+                start_sound_no_origin(g, sfx_pstop);
                 return true;
             }
             i += 1;
@@ -1317,7 +1317,7 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
     }
     false
 }
-pub fn M_StartControlPanel(g: &mut GameState) {
+pub fn start_control_panel(g: &mut GameState) {
     if g.ui.menu.menuactive {
         return;
     }
@@ -1325,7 +1325,7 @@ pub fn M_StartControlPanel(g: &mut GameState) {
     g.ui.menu.currentMenu = MENU_MAIN;
     g.ui.menu.itemOn = g.ui.menu.menus[g.ui.menu.currentMenu].lastOn;
 }
-pub fn M_Drawer(g: &mut GameState) {
+pub fn m_drawer(g: &mut GameState) {
     let mut x: i32;
     let mut y: i32;
 
@@ -1333,12 +1333,12 @@ pub fn M_Drawer(g: &mut GameState) {
     g.ui.menu.inhelpscreens = false;
     if g.ui.menu.messageToPrint != 0 {
         let message = g.ui.menu.messageString.clone();
-        y = SCREENHEIGHT / 2 - M_StringHeight(g, &message) / 2;
+        y = SCREENHEIGHT / 2 - string_height(g, &message) / 2;
         for line in message.split_terminator('\n') {
             // vanilla copied each line into an 80 byte buffer
             let line = &line[..line.len().min(79)];
-            x = SCREENWIDTH / 2 - M_StringWidth(g, line) / 2;
-            M_WriteText(g, x, y, line);
+            x = SCREENWIDTH / 2 - string_width(g, line) / 2;
+            write_text(g, x, y, line);
             y += patch_height(&g.w_wad, g.ui.hud.hu_font[0_usize]);
         }
         return;
@@ -1362,32 +1362,32 @@ pub fn M_Drawer(g: &mut GameState) {
                 .position(|&c| c == 0)
                 .unwrap_or(item_name.len());
             let name_s = ::core::str::from_utf8(&item_name[..nul]).unwrap_or("");
-            V_DrawPatchDirect(g, x, y, W_Patch(&g.w_wad, name_s));
+            draw_patch_direct(g, x, y, w_patch(&g.w_wad, name_s));
         }
         y += LINEHEIGHT;
     }
-    V_DrawPatchDirect(
+    draw_patch_direct(
         g,
         x + SKULLXOFF,
         g.ui.menu.menus[g.ui.menu.currentMenu].y - 5 + g.ui.menu.itemOn as i32 * LINEHEIGHT,
-        W_Patch(&g.w_wad, SKULLNAME[g.ui.menu.whichSkull]),
+        w_patch(&g.w_wad, SKULLNAME[g.ui.menu.whichSkull]),
     );
 }
-pub fn M_ClearMenus(g: &mut GameState) {
+pub fn clear_menus(g: &mut GameState) {
     g.ui.menu.menuactive = false;
 }
-pub fn M_SetupNextMenu(g: &mut GameState, menudef: usize) {
+pub fn setup_next_menu(g: &mut GameState, menudef: usize) {
     g.ui.menu.currentMenu = menudef;
     g.ui.menu.itemOn = g.ui.menu.menus[g.ui.menu.currentMenu].lastOn;
 }
-pub fn M_Ticker(g: &mut GameState) {
+pub fn m_ticker(g: &mut GameState) {
     g.ui.menu.skullAnimCounter -= 1;
     if g.ui.menu.skullAnimCounter <= 0 {
         g.ui.menu.whichSkull ^= 1;
         g.ui.menu.skullAnimCounter = 8;
     }
 }
-pub fn M_Init(g: &mut GameState) {
+pub fn m_init(g: &mut GameState) {
     g.ui.menu.currentMenu = MENU_MAIN;
     g.ui.menu.menuactive = false;
     g.ui.menu.itemOn = g.ui.menu.menus[g.ui.menu.currentMenu].lastOn;
@@ -1509,15 +1509,15 @@ impl MMenuState {
 
 pub fn m_menu_static_init(g: &mut GameState) {
     g.ui.menu.menus = vec![
-        MainDef(),
-        EpiDef(),
-        NewDef(),
-        OptionsDef(),
-        ReadDef1(),
-        ReadDef2(),
-        SoundDef(),
-        LoadDef(),
-        SaveDef(),
+        main_def(),
+        epi_def(),
+        new_def(),
+        options_def(),
+        read_def1(),
+        read_def2(),
+        sound_def(),
+        load_def(),
+        save_def(),
     ];
 }
 

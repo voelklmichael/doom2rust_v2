@@ -158,7 +158,7 @@ impl SightTrace {
 }
 
 /// True if `t1` can see any part of `t2`.
-pub fn P_CheckSight(g: &mut Sim, t1: MobjRef, t2: MobjRef) -> bool {
+pub fn check_sight(g: &mut Sim, t1: MobjRef, t2: MobjRef) -> bool {
     let looker = g.world.thinkers.mobj(t1);
     let target = g.world.thinkers.mobj(t2);
 

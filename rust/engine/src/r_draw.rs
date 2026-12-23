@@ -5,10 +5,10 @@ use crate::renderer::Scene;
 use crate::types::{
     byte, commercial, Fixed, FRACBITS, FUZZOFF, FUZZTABLE, SBARHEIGHT, SCREENHEIGHT, SCREENWIDTH,
 };
-use crate::v_video::{Screen, V_DrawPatch, V_RestoreBuffer, V_UseScreen};
+use crate::v_video::{restore_buffer, use_screen, v_draw_patch, Screen};
+use crate::w_wad::get_num_for_name;
+use crate::w_wad::w_patch;
 use crate::w_wad::Lump;
-use crate::w_wad::W_GetNumForName;
-use crate::w_wad::W_Patch;
 
 /// Where the column drawers read their source bytes from.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -150,7 +150,7 @@ pub enum ColumnStyle {
     Translated,
 }
 /// Draws the column set up in `dc_*`, two pixels wide in low detail.
-pub fn R_Column(s: &mut Scene) {
+pub fn r_column(s: &mut Scene) {
     let low = s.view.main.detailshift != 0;
     let x = s.view.draw.dc_x << low as i32;
     let (xs, n) = ([x, x + 1], if low { 2 } else { 1 });
@@ -160,7 +160,7 @@ pub fn R_Column(s: &mut Scene) {
         ColumnStyle::Fuzz => draw_fuzz_column(s, xs, n),
     }
 }
-pub fn R_InitTranslationTables(g: &mut GameState) {
+pub fn init_translation_tables(g: &mut GameState) {
     let mut t = vec![0u8; 256 * 3];
     for i in 0..256usize {
         if (0x70..=0x7f).contains(&i) {
@@ -224,10 +224,10 @@ fn draw_span(s: &mut Scene, low: bool) {
     }
 }
 /// Draws the floor or ceiling span set up in `ds_*`, two pixels wide in low detail.
-pub fn R_Span(s: &mut Scene) {
+pub fn r_span(s: &mut Scene) {
     draw_span(s, s.view.main.detailshift != 0);
 }
-pub fn R_InitBuffer(g: &mut GameState, width: i32, height: i32) {
+pub fn init_buffer(g: &mut GameState, width: i32, height: i32) {
     g.renderer.draw.viewwindowx = (SCREENWIDTH - width) >> 1;
     for i in 0..width {
         g.renderer.draw.columnofs[i as usize] = g.renderer.draw.viewwindowx + i;
@@ -242,7 +242,7 @@ pub fn R_InitBuffer(g: &mut GameState, width: i32, height: i32) {
             ((i + g.renderer.draw.viewwindowy) * SCREENWIDTH) as usize;
     }
 }
-pub fn R_FillBackScreen(g: &mut GameState) {
+pub fn fill_back_screen(g: &mut GameState) {
     let name1: &str = "FLOOR7_2";
     let name2: &str = "GRNROCK";
     if g.renderer.draw.scaledviewwidth == SCREENWIDTH {
@@ -257,7 +257,7 @@ pub fn R_FillBackScreen(g: &mut GameState) {
     } else {
         name1
     };
-    let lump = W_GetNumForName(&g.w_wad, name);
+    let lump = get_num_for_name(&g.w_wad, name);
     let flat = &g.w_wad.lumps[lump as usize].data;
     let bg = &mut g.v_video.background;
     let mut dest = 0usize;
@@ -275,11 +275,11 @@ pub fn R_FillBackScreen(g: &mut GameState) {
         }
         dest += rem;
     }
-    V_UseScreen(g, Screen::Background);
-    let mut patch = W_Patch(&g.w_wad, "brdr_t");
+    use_screen(g, Screen::Background);
+    let mut patch = w_patch(&g.w_wad, "brdr_t");
     let mut x = 0;
     while x < g.renderer.draw.scaledviewwidth {
-        V_DrawPatch(
+        v_draw_patch(
             g,
             g.renderer.draw.viewwindowx + x,
             g.renderer.draw.viewwindowy - 8,
@@ -287,10 +287,10 @@ pub fn R_FillBackScreen(g: &mut GameState) {
         );
         x += 8;
     }
-    patch = W_Patch(&g.w_wad, "brdr_b");
+    patch = w_patch(&g.w_wad, "brdr_b");
     x = 0;
     while x < g.renderer.draw.scaledviewwidth {
-        V_DrawPatch(
+        v_draw_patch(
             g,
             g.renderer.draw.viewwindowx + x,
             g.renderer.draw.viewwindowy + g.renderer.draw.viewheight,
@@ -298,10 +298,10 @@ pub fn R_FillBackScreen(g: &mut GameState) {
         );
         x += 8;
     }
-    patch = W_Patch(&g.w_wad, "brdr_l");
+    patch = w_patch(&g.w_wad, "brdr_l");
     let mut y = 0;
     while y < g.renderer.draw.viewheight {
-        V_DrawPatch(
+        v_draw_patch(
             g,
             g.renderer.draw.viewwindowx - 8,
             g.renderer.draw.viewwindowy + y,
@@ -309,10 +309,10 @@ pub fn R_FillBackScreen(g: &mut GameState) {
         );
         y += 8;
     }
-    patch = W_Patch(&g.w_wad, "brdr_r");
+    patch = w_patch(&g.w_wad, "brdr_r");
     y = 0;
     while y < g.renderer.draw.viewheight {
-        V_DrawPatch(
+        v_draw_patch(
             g,
             g.renderer.draw.viewwindowx + g.renderer.draw.scaledviewwidth,
             g.renderer.draw.viewwindowy + y,
@@ -320,55 +320,55 @@ pub fn R_FillBackScreen(g: &mut GameState) {
         );
         y += 8;
     }
-    let p = W_Patch(&g.w_wad, "brdr_tl");
-    V_DrawPatch(
+    let p = w_patch(&g.w_wad, "brdr_tl");
+    v_draw_patch(
         g,
         g.renderer.draw.viewwindowx - 8,
         g.renderer.draw.viewwindowy - 8,
         p,
     );
-    let p = W_Patch(&g.w_wad, "brdr_tr");
-    V_DrawPatch(
+    let p = w_patch(&g.w_wad, "brdr_tr");
+    v_draw_patch(
         g,
         g.renderer.draw.viewwindowx + g.renderer.draw.scaledviewwidth,
         g.renderer.draw.viewwindowy - 8,
         p,
     );
-    let p = W_Patch(&g.w_wad, "brdr_bl");
-    V_DrawPatch(
+    let p = w_patch(&g.w_wad, "brdr_bl");
+    v_draw_patch(
         g,
         g.renderer.draw.viewwindowx - 8,
         g.renderer.draw.viewwindowy + g.renderer.draw.viewheight,
         p,
     );
-    let p = W_Patch(&g.w_wad, "brdr_br");
-    V_DrawPatch(
+    let p = w_patch(&g.w_wad, "brdr_br");
+    v_draw_patch(
         g,
         g.renderer.draw.viewwindowx + g.renderer.draw.scaledviewwidth,
         g.renderer.draw.viewwindowy + g.renderer.draw.viewheight,
         p,
     );
-    V_RestoreBuffer(g);
+    restore_buffer(g);
 }
-pub fn R_VideoErase(g: &mut GameState, ofs: u32, count: i32) {
+pub fn video_erase(g: &mut GameState, ofs: u32, count: i32) {
     if !g.v_video.background.is_empty() {
         let (o, c) = (ofs as usize, count as usize);
         g.i_video.video[o..o + c].copy_from_slice(&g.v_video.background[o..o + c]);
     }
 }
-pub fn R_DrawViewBorder(g: &mut GameState) {
+pub fn draw_view_border(g: &mut GameState) {
     if g.renderer.draw.scaledviewwidth == SCREENWIDTH {
         return;
     }
     let top: i32 = (SCREENHEIGHT - SBARHEIGHT - g.renderer.draw.viewheight) / 2;
     let mut side: i32 = (SCREENWIDTH - g.renderer.draw.scaledviewwidth) / 2;
-    R_VideoErase(g, 0_u32, top * SCREENWIDTH + side);
+    video_erase(g, 0_u32, top * SCREENWIDTH + side);
     let mut ofs: i32 = (g.renderer.draw.viewheight + top) * SCREENWIDTH - side;
-    R_VideoErase(g, ofs as u32, top * SCREENWIDTH + side);
+    video_erase(g, ofs as u32, top * SCREENWIDTH + side);
     ofs = top * SCREENWIDTH + SCREENWIDTH - side;
     side <<= 1;
     for _ in 1..g.renderer.draw.viewheight {
-        R_VideoErase(g, ofs as u32, side);
+        video_erase(g, ofs as u32, side);
         ofs += SCREENWIDTH;
     }
 }

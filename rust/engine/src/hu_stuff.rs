@@ -1,33 +1,32 @@
 //! Heads-up display: messages, chat and level title (C: hu_stuff.c).
 use crate::hu_lib::{
-    hu_itext_t, hu_stext_t, hu_textline_t, HUlib_addCharToTextLine, HUlib_addMessageToSText,
-    HUlib_drawIText, HUlib_drawSText, HUlib_drawTextLine, HUlib_eraseIText, HUlib_eraseSText,
-    HUlib_eraseTextLine, HUlib_initIText, HUlib_initSText, HUlib_initTextLine, HUlib_keyInIText,
-    HUlib_resetIText,
+    add_char_to_text_line, add_message_to_s_text, draw_i_text, draw_s_text, draw_text_line,
+    erase_i_text, erase_s_text, erase_text_line, hu_itext_t, hu_stext_t, hu_textline_t,
+    init_i_text, init_s_text, init_text_line, key_in_i_text, reset_i_text,
 };
 use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::types::*;
-use crate::w_wad::{patch_height, PatchH, W_Patch};
+use crate::w_wad::{patch_height, w_patch, PatchH};
 
 use crate::game::GameState;
-use crate::s_sound::S_StartSoundNoOrigin;
-pub fn HU_Init(g: &mut Overlay) {
+use crate::s_sound::start_sound_no_origin;
+pub fn hu_init(g: &mut Overlay) {
     let mut j: i32 = HU_FONTSTART;
     for i in 0..HU_FONTSIZE {
         let buffer_s: String = ::alloc::format!("STCFN{:03}", j);
         j += 1;
-        g.ui.hud.hu_font[i as usize] = W_Patch(&g.w_wad, &buffer_s);
+        g.ui.hud.hu_font[i as usize] = w_patch(&g.w_wad, &buffer_s);
     }
 }
-pub fn HU_Stop(g: &mut Overlay) {
+pub fn hu_stop(g: &mut Overlay) {
     g.ui.hud.headsupactive = false;
 }
-pub fn HU_Start(g: &mut Overlay) {
+pub fn hu_start(g: &mut Overlay) {
     let _i: i32 = 0;
     let mut s: &str;
     if g.ui.hud.headsupactive {
-        HU_Stop(g);
+        hu_stop(g);
     }
     g.ui.hud.plr = g.rules.consoleplayer;
     g.ui.hud.message_on = false;
@@ -35,7 +34,7 @@ pub fn HU_Start(g: &mut Overlay) {
     g.ui.hud.message_nottobefuckedwith = false;
     g.ui.hud.chat_on = false;
     let font_h = patch_height(&g.w_wad, g.ui.hud.hu_font[0]);
-    HUlib_initSText(
+    init_s_text(
         &mut g.ui.hud.w_message,
         HU_MSGX,
         HU_MSGY,
@@ -43,7 +42,7 @@ pub fn HU_Start(g: &mut Overlay) {
         font_h,
         HU_FONTSTART,
     );
-    HUlib_initTextLine(&mut g.ui.hud.w_title, HU_TITLEX, 167 - font_h, HU_FONTSTART);
+    init_text_line(&mut g.ui.hud.w_title, HU_TITLEX, 167 - font_h, HU_FONTSTART);
     match if g.doomstat.gamemission == pack_chex {
         doom
     } else if g.doomstat.gamemission == pack_hacx {
@@ -71,48 +70,48 @@ pub fn HU_Start(g: &mut Overlay) {
         s = MAPNAMES[g.rules.gamemap - 1];
     }
     for b in s.bytes() {
-        HUlib_addCharToTextLine(&mut g.ui.hud.w_title, b);
+        add_char_to_text_line(&mut g.ui.hud.w_title, b);
     }
-    HUlib_initIText(
+    init_i_text(
         &mut g.ui.hud.w_chat,
         HU_INPUTX,
         HU_MSGY + HU_MSGHEIGHT * (font_h + 1),
         HU_FONTSTART,
     );
     for w in g.ui.hud.w_inputbuffer.iter_mut().take(MAXPLAYERS) {
-        HUlib_initIText(w, 0, 0, 0);
+        init_i_text(w, 0, 0, 0);
     }
     g.ui.hud.headsupactive = true;
 }
-pub fn HU_Drawer(g: &mut Overlay) {
+pub fn hu_drawer(g: &mut Overlay) {
     let msg_on = g.ui.hud.message_on;
     let chat_on = g.ui.hud.chat_on;
     let w = ::core::mem::take(&mut g.ui.hud.w_message);
-    HUlib_drawSText(g, &w, msg_on);
+    draw_s_text(g, &w, msg_on);
     g.ui.hud.w_message = w;
     let w = ::core::mem::take(&mut g.ui.hud.w_chat);
-    HUlib_drawIText(g, &w, chat_on);
+    draw_i_text(g, &w, chat_on);
     g.ui.hud.w_chat = w;
     if g.ui.automap.automapactive {
         let w = ::core::mem::take(&mut g.ui.hud.w_title);
-        HUlib_drawTextLine(g, &w, false);
+        draw_text_line(g, &w, false);
         g.ui.hud.w_title = w;
     }
 }
-pub fn HU_Erase(g: &mut GameState) {
+pub fn hu_erase(g: &mut GameState) {
     let msg_on = g.ui.hud.message_on;
     let chat_on = g.ui.hud.chat_on;
     let mut w = ::core::mem::take(&mut g.ui.hud.w_message);
-    HUlib_eraseSText(g, &mut w, msg_on);
+    erase_s_text(g, &mut w, msg_on);
     g.ui.hud.w_message = w;
     let mut w = ::core::mem::take(&mut g.ui.hud.w_chat);
-    HUlib_eraseIText(g, &mut w, chat_on);
+    erase_i_text(g, &mut w, chat_on);
     g.ui.hud.w_chat = w;
     let mut w = ::core::mem::take(&mut g.ui.hud.w_title);
-    HUlib_eraseTextLine(g, &mut w);
+    erase_text_line(g, &mut w);
     g.ui.hud.w_title = w;
 }
-pub fn HU_Ticker(g: &mut Overlay) {
+pub fn hu_ticker(g: &mut Overlay) {
     if g.ui.hud.message_counter != 0 && {
         g.ui.hud.message_counter -= 1;
         g.ui.hud.message_counter == 0
@@ -126,7 +125,7 @@ pub fn HU_Ticker(g: &mut Overlay) {
             || g.world.roster.players[g.ui.hud.plr].message.is_some()
                 && g.ui.hud.message_dontfuckwithme)
     {
-        HUlib_addMessageToSText(
+        add_message_to_s_text(
             &mut g.ui.hud.w_message,
             None,
             g.world.roster.players[g.ui.hud.plr].message.unwrap_or(""),
@@ -147,13 +146,13 @@ pub fn HU_Ticker(g: &mut Overlay) {
                 if c <= HU_BROADCAST {
                     g.ui.hud.chat_dest[i] = c;
                 } else {
-                    let rc: i32 = HUlib_keyInIText(&mut g.ui.hud.w_inputbuffer[i], c) as i32;
+                    let rc: i32 = key_in_i_text(&mut g.ui.hud.w_inputbuffer[i], c) as i32;
                     if rc != 0 && c == KEY_ENTER {
                         if !g.ui.hud.w_inputbuffer[i].l.l.is_empty()
                             && (g.ui.hud.chat_dest[i] as usize == g.rules.consoleplayer + 1
                                 || g.ui.hud.chat_dest[i] == HU_BROADCAST)
                         {
-                            HUlib_addMessageToSText(
+                            add_message_to_s_text(
                                 &mut g.ui.hud.w_message,
                                 Some(PLAYER_NAMES[i]),
                                 &String::from_utf8_lossy(&g.ui.hud.w_inputbuffer[i].l.l),
@@ -162,12 +161,12 @@ pub fn HU_Ticker(g: &mut Overlay) {
                             g.ui.hud.message_on = true;
                             g.ui.hud.message_counter = HU_MSGTIMEOUT;
                             if g.doomstat.gamemode == commercial {
-                                S_StartSoundNoOrigin(g, sfx_radio);
+                                start_sound_no_origin(g, sfx_radio);
                             } else {
-                                S_StartSoundNoOrigin(g, sfx_tink);
+                                start_sound_no_origin(g, sfx_tink);
                             }
                         }
-                        HUlib_resetIText(&mut g.ui.hud.w_inputbuffer[i]);
+                        reset_i_text(&mut g.ui.hud.w_inputbuffer[i]);
                     }
                 }
                 g.world.roster.players[i].cmd.chatchar = 0;
@@ -175,7 +174,7 @@ pub fn HU_Ticker(g: &mut Overlay) {
         }
     }
 }
-pub fn HU_queueChatChar(g: &mut Overlay, c: u8) {
+pub fn queue_chat_char(g: &mut Overlay, c: u8) {
     if (g.ui.hud.head + 1) & (QUEUESIZE - 1) == g.ui.hud.tail {
         g.world.roster.players[g.ui.hud.plr].message = Some("[Message unsent]");
     } else {
@@ -183,7 +182,7 @@ pub fn HU_queueChatChar(g: &mut Overlay, c: u8) {
         g.ui.hud.head = (g.ui.hud.head + 1) & (QUEUESIZE - 1);
     };
 }
-pub fn HU_dequeueChatChar(g: &mut Overlay) -> u8 {
+pub fn dequeue_chat_char(g: &mut Overlay) -> u8 {
     let c: u8;
     if g.ui.hud.head != g.ui.hud.tail {
         c = g.ui.hud.chatchars[g.ui.hud.tail as usize];
@@ -193,7 +192,7 @@ pub fn HU_dequeueChatChar(g: &mut Overlay) -> u8 {
     }
     c
 }
-pub fn HU_Responder(g: &mut GameState, ev: &Event) -> bool {
+pub fn hu_responder(g: &mut GameState, ev: &Event) -> bool {
     let mut eatkey: bool = false;
     let c: u8;
     let mut numplayers: i32 = 0;
@@ -222,16 +221,16 @@ pub fn HU_Responder(g: &mut GameState, ev: &Event) -> bool {
         } else if g.rules.netgame && typed == crate::m_controls::KEY_MULTI_MSG {
             g.ui.hud.chat_on = true;
             eatkey = g.ui.hud.chat_on;
-            HUlib_resetIText(&mut g.ui.hud.w_chat);
-            HU_queueChatChar(&mut g.overlay(), HU_BROADCAST);
+            reset_i_text(&mut g.ui.hud.w_chat);
+            queue_chat_char(&mut g.overlay(), HU_BROADCAST);
         } else if g.rules.netgame && numplayers > 2 {
             for i in 0..MAXPLAYERS {
                 if typed == g.m_controls.key_multi_msgplayer[i] {
                     if g.world.roster.playeringame[i] && i != g.rules.consoleplayer {
                         g.ui.hud.chat_on = true;
                         eatkey = g.ui.hud.chat_on;
-                        HUlib_resetIText(&mut g.ui.hud.w_chat);
-                        HU_queueChatChar(&mut g.overlay(), (i + 1) as u8);
+                        reset_i_text(&mut g.ui.hud.w_chat);
+                        queue_chat_char(&mut g.overlay(), (i + 1) as u8);
                         break;
                     } else if i == g.rules.consoleplayer {
                         g.ui.hud.num_nobrainers += 1;
@@ -260,11 +259,11 @@ pub fn HU_Responder(g: &mut GameState, ev: &Event) -> bool {
             return false;
         }
         let macromessage = CHAT_MACROS[c as usize];
-        HU_queueChatChar(&mut g.overlay(), KEY_ENTER);
+        queue_chat_char(&mut g.overlay(), KEY_ENTER);
         for b in macromessage.bytes() {
-            HU_queueChatChar(&mut g.overlay(), b);
+            queue_chat_char(&mut g.overlay(), b);
         }
-        HU_queueChatChar(&mut g.overlay(), KEY_ENTER);
+        queue_chat_char(&mut g.overlay(), KEY_ENTER);
         g.ui.hud.chat_on = false;
         let m = CHAT_MACROS[c as usize];
         g.world.roster.players[g.ui.hud.plr].message =
@@ -272,9 +271,9 @@ pub fn HU_Responder(g: &mut GameState, ev: &Event) -> bool {
         eatkey = true;
     } else {
         c = typed;
-        eatkey = HUlib_keyInIText(&mut g.ui.hud.w_chat, c);
+        eatkey = key_in_i_text(&mut g.ui.hud.w_chat, c);
         if eatkey {
-            HU_queueChatChar(&mut g.overlay(), c);
+            queue_chat_char(&mut g.overlay(), c);
         }
         if c == KEY_ENTER {
             g.ui.hud.chat_on = false;

@@ -1,12 +1,12 @@
 //! Floor/ceiling visplane rendering (C: r_plane.c).
-use crate::r_data::R_GetColumn;
-use crate::r_draw::R_Column;
-use crate::r_draw::R_Span;
+use crate::r_data::get_column;
+use crate::r_draw::r_column;
+use crate::r_draw::r_span;
 use crate::r_draw::CM_NULL;
 use crate::renderer::Scene;
 use crate::types::*;
-pub fn R_InitPlanes() {}
-pub fn R_MapPlane(s: &mut Scene, y: i32, x1: i32, x2: i32) {
+pub fn init_planes() {}
+pub fn map_plane(s: &mut Scene, y: i32, x1: i32, x2: i32) {
     let distance: Fixed;
 
     if x2 < x1 || x1 < 0 || x2 >= s.view.draw.viewwidth || y > s.view.draw.viewheight {
@@ -46,9 +46,9 @@ pub fn R_MapPlane(s: &mut Scene, y: i32, x1: i32, x2: i32) {
     s.view.draw.ds_y = y;
     s.view.draw.ds_x1 = x1;
     s.view.draw.ds_x2 = x2;
-    R_Span(s);
+    r_span(s);
 }
-pub fn R_ClearPlanes(s: &mut Scene) {
+pub fn clear_planes(s: &mut Scene) {
     for i in 0..s.view.draw.viewwidth {
         s.view.plane.floorclip[i as usize] = s.view.draw.viewheight as i16;
         s.view.plane.ceilingclip[i as usize] = -1_i16;
@@ -60,7 +60,7 @@ pub fn R_ClearPlanes(s: &mut Scene) {
     s.view.plane.basexscale = angle.cos() / s.view.main.centerxfrac;
     s.view.plane.baseyscale = -(angle.sin() / s.view.main.centerxfrac);
 }
-pub fn R_FindPlane(s: &mut Scene, mut height: Fixed, picnum: i32, mut lightlevel: i32) -> usize {
+pub fn find_plane(s: &mut Scene, mut height: Fixed, picnum: i32, mut lightlevel: i32) -> usize {
     if picnum == s.view.sky.skyflatnum {
         height = Fixed(0);
         lightlevel = 0;
@@ -90,7 +90,7 @@ pub fn R_FindPlane(s: &mut Scene, mut height: Fixed, picnum: i32, mut lightlevel
     p.top[1..321].fill(0xff);
     check
 }
-pub fn R_CheckPlane(s: &mut Scene, mut pl: usize, start: i32, stop: i32) -> usize {
+pub fn check_plane(s: &mut Scene, mut pl: usize, start: i32, stop: i32) -> usize {
     let (intrl, unionl) = if start < s.view.plane.visplanes[pl].minx {
         (s.view.plane.visplanes[pl].minx, start)
     } else {
@@ -134,13 +134,13 @@ pub fn R_CheckPlane(s: &mut Scene, mut pl: usize, start: i32, stop: i32) -> usiz
     n.top[1..321].fill(0xff);
     pl
 }
-pub fn R_MakeSpans(s: &mut Scene, x: i32, mut t1: i32, mut b1: i32, mut t2: i32, mut b2: i32) {
+pub fn make_spans(s: &mut Scene, x: i32, mut t1: i32, mut b1: i32, mut t2: i32, mut b2: i32) {
     while t1 < t2 && t1 <= b1 {
-        R_MapPlane(s, t1, s.view.plane.spanstart[t1 as usize], x - 1);
+        map_plane(s, t1, s.view.plane.spanstart[t1 as usize], x - 1);
         t1 += 1;
     }
     while b1 > b2 && b1 >= t1 {
-        R_MapPlane(s, b1, s.view.plane.spanstart[b1 as usize], x - 1);
+        map_plane(s, b1, s.view.plane.spanstart[b1 as usize], x - 1);
         b1 -= 1;
     }
     while t2 < t1 && t2 <= b2 {
@@ -152,7 +152,7 @@ pub fn R_MakeSpans(s: &mut Scene, x: i32, mut t1: i32, mut b1: i32, mut t2: i32,
         b2 -= 1;
     }
 }
-pub fn R_DrawPlanes(s: &mut Scene) {
+pub fn draw_planes(s: &mut Scene) {
     if s.view.bsp.ds_p > MAXDRAWSEGS as usize {
         panic!("R_DrawPlanes: drawsegs overflow ({})", s.view.bsp.ds_p);
     }
@@ -192,8 +192,8 @@ pub fn R_DrawPlanes(s: &mut Scene) {
                         >> ANGLETOSKYSHIFT) as i32;
                     s.view.draw.dc_x = x;
                     (s.view.draw.dc_source, s.view.draw.dc_source_ofs) =
-                        R_GetColumn(s, s.view.sky.skytexture, angle);
-                    R_Column(s);
+                        get_column(s, s.view.sky.skytexture, angle);
+                    r_column(s);
                 }
             }
         } else {
@@ -223,7 +223,7 @@ pub fn R_DrawPlanes(s: &mut Scene) {
                         pl.bottom[(x + 1) as usize] as i32,
                     )
                 };
-                R_MakeSpans(s, x, t1, b1, t2, b2);
+                make_spans(s, x, t1, b1, t2, b2);
             }
         }
     }
@@ -231,7 +231,7 @@ pub fn R_DrawPlanes(s: &mut Scene) {
 
 /// A visible floor/ceiling plane. `top`/`bottom` hold the columns -1..=320 at index `x + 1`
 /// (vanilla `pad1/top[320]/pad2` and `pad3/bottom[320]/pad4`: the pad bytes are read by
-/// `R_MakeSpans` for the columns next to the plane and are never written except `top`).
+/// `make_spans` for the columns next to the plane and are never written except `top`).
 #[derive(Clone, Copy)]
 pub struct Visplane {
     pub height: Fixed,

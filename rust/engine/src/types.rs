@@ -105,7 +105,7 @@ pub struct cheatseq_t {
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct thinker_s {
     /// `degenmobj_t`/`mobj_t` prefix layout stay identical.
-    /// Set by `P_RemoveMobj`: the mobj is freed when `P_RunThinkers` reaches it (C: function == -1).
+    /// Set by `remove_mobj`: the mobj is freed when `run_thinkers` reaches it (C: function == -1).
     pub removed: u32,
     /// Index of this mobj in the arena `g.world.thinkers.mobjs` (see `MobjRef`).
     pub id: u32,
@@ -1973,7 +1973,7 @@ pub type netgame_startup_callback_t = Option<fn(&mut GameState, i32, i32) -> boo
 pub struct loop_interface_t {
     pub ProcessEvents: fn(&mut GameState) -> (),
     pub BuildTiccmd: fn(&mut GameState, &mut ticcmd_t, i32) -> (),
-    pub RunTic: fn(&mut GameState, &ticcmd_set_t) -> (),
+    pub run_tic: fn(&mut GameState, &ticcmd_set_t) -> (),
     pub RunMenu: fn(&mut GameState) -> (),
 }
 #[derive(Copy, Clone)]

@@ -1,21 +1,21 @@
 //! Sector/line specials, animated textures, scrollers (C: p_spec.c).
-use crate::g_game::{G_ExitLevel, G_SecretExitLevel};
-use crate::m_random::P_Random;
-use crate::p_ceilng::{EV_CeilingCrushStop, EV_DoCeiling};
-use crate::p_doors::{EV_DoDoor, P_SpawnDoorCloseIn30, P_SpawnDoorRaiseIn5Mins};
-use crate::p_floor::{EV_BuildStairs, EV_DoFloor};
-use crate::p_inter::P_DamageMobj;
+use crate::g_game::{exit_level, secret_exit_level};
+use crate::m_random::p_random;
+use crate::p_ceilng::{ev_ceiling_crush_stop, ev_do_ceiling};
+use crate::p_doors::{ev_do_door, spawn_door_close_in30, spawn_door_raise_in5_mins};
+use crate::p_floor::{ev_build_stairs, ev_do_floor};
+use crate::p_inter::damage_mobj;
 use crate::p_lights::{
-    EV_LightTurnOn, EV_StartLightStrobing, EV_TurnTagLightsOff, P_SpawnFireFlicker,
-    P_SpawnGlowingLight, P_SpawnLightFlash, P_SpawnStrobeFlash,
+    ev_light_turn_on, ev_start_light_strobing, ev_turn_tag_lights_off, spawn_fire_flicker,
+    spawn_glowing_light, spawn_light_flash, spawn_strobe_flash,
 };
-use crate::p_plats::{EV_DoPlat, EV_StopPlat};
-use crate::p_switch::P_ChangeSwitchTexture;
-use crate::p_telept::EV_Teleport;
-use crate::p_tick::P_AddSpecial;
+use crate::p_plats::{ev_do_plat, ev_stop_plat};
+use crate::p_switch::change_switch_texture;
+use crate::p_telept::ev_teleport;
+use crate::p_tick::add_special;
 use crate::prelude::*;
-use crate::r_data::{R_CheckTextureNumForName, R_FlatNumForName, R_TextureNumForName};
-use crate::s_sound::{S_StartSound, SoundOrigin};
+use crate::r_data::{check_texture_num_for_name, flat_num_for_name, texture_num_for_name};
+use crate::s_sound::{s_start_sound, SoundOrigin};
 use crate::sim::Sim;
 use crate::types::LineRef;
 use crate::types::MobjRef;
@@ -35,7 +35,7 @@ use crate::types::{
     TICRATE,
 };
 use crate::types::{MT_BFG, MT_BRUISERSHOT, MT_HEADSHOT, MT_PLASMA, MT_ROCKET, MT_TROOPSHOT};
-use crate::w_wad::W_CheckNumForName;
+use crate::w_wad::check_num_for_name;
 #[derive(Copy, Clone)]
 pub struct anim_t {
     pub istexture: bool,
@@ -48,7 +48,7 @@ fn name_u8(n: &[u8]) -> String {
     let e = n.iter().position(|&c| c == 0).unwrap_or(n.len());
     String::from_utf8_lossy(&n[..e]).into_owned()
 }
-pub fn P_InitPicAnims(g: &mut Sim) {
+pub fn init_pic_anims(g: &mut Sim) {
     g.world.specials.anims.clear();
     let mut i = 0usize;
     while ANIMDEFS[i].istexture.is_some() {
@@ -57,19 +57,19 @@ pub fn P_InitPicAnims(g: &mut Sim) {
         let endname = name_u8(&d.endname);
         let (picnum, basepic);
         if d.istexture == Some(true) {
-            if R_CheckTextureNumForName(g, &startname) == -1 {
+            if check_texture_num_for_name(g, &startname) == -1 {
                 i += 1;
                 continue;
             }
-            picnum = R_TextureNumForName(g, &endname);
-            basepic = R_TextureNumForName(g, &startname);
+            picnum = texture_num_for_name(g, &endname);
+            basepic = texture_num_for_name(g, &startname);
         } else {
-            if W_CheckNumForName(&g.w_wad, &startname) == -1 {
+            if check_num_for_name(&g.w_wad, &startname) == -1 {
                 i += 1;
                 continue;
             }
-            picnum = R_FlatNumForName(g, &endname);
-            basepic = R_FlatNumForName(g, &startname);
+            picnum = flat_num_for_name(g, &endname);
+            basepic = flat_num_for_name(g, &startname);
         }
         let numpics = picnum - basepic + 1;
         if numpics < 2 {
@@ -87,19 +87,19 @@ pub fn P_InitPicAnims(g: &mut Sim) {
         i += 1;
     }
 }
-pub fn getSide(g: &mut Sim, sector: SectorRef, line: usize, side: usize) -> SideRef {
+pub fn get_side(g: &mut Sim, sector: SectorRef, line: usize, side: usize) -> SideRef {
     let line = sector.line(&g.world.level, line);
     SideRef(line.get(&g.world.level).side(side))
 }
-pub fn getSector(g: &mut Sim, sector: SectorRef, line: usize, side: usize) -> SectorRef {
-    let side = getSide(g, sector, line, side);
+pub fn get_sector(g: &mut Sim, sector: SectorRef, line: usize, side: usize) -> SectorRef {
+    let side = get_side(g, sector, line, side);
     side.get(&g.world.level).sector
 }
-pub fn twoSided(g: &mut Sim, sector: SectorRef, line: usize) -> i32 {
+pub fn two_sided(g: &mut Sim, sector: SectorRef, line: usize) -> i32 {
     let line = sector.line(&g.world.level, line);
     line.get(&g.world.level).flags & ML_TWOSIDED
 }
-pub fn getNextSector(g: &mut Sim, line: LineRef, sec: SectorRef) -> SectorRef {
+pub fn get_next_sector(g: &mut Sim, line: LineRef, sec: SectorRef) -> SectorRef {
     if line.get(&g.world.level).flags & ML_TWOSIDED == 0 {
         return SectorRef::NONE;
     }
@@ -108,36 +108,36 @@ pub fn getNextSector(g: &mut Sim, line: LineRef, sec: SectorRef) -> SectorRef {
     }
     line.get(&g.world.level).frontsector
 }
-pub fn P_FindLowestFloorSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
+pub fn find_lowest_floor_surrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     let mut floor: Fixed = sec.get(&g.world.level).floorheight;
     for i in 0..sec.get(&g.world.level).linecount {
         let check: LineRef = sec.line(&g.world.level, i);
-        let other: SectorRef = getNextSector(g, check, sec);
+        let other: SectorRef = get_next_sector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).floorheight < floor {
             floor = other.get(&g.world.level).floorheight;
         }
     }
     floor
 }
-pub fn P_FindHighestFloorSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
+pub fn find_highest_floor_surrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     let mut floor: Fixed = -Fixed(500) * FRACUNIT.0;
     for i in 0..sec.get(&g.world.level).linecount {
         let check: LineRef = sec.line(&g.world.level, i);
-        let other: SectorRef = getNextSector(g, check, sec);
+        let other: SectorRef = get_next_sector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).floorheight > floor {
             floor = other.get(&g.world.level).floorheight;
         }
     }
     floor
 }
-pub fn P_FindNextHighestFloor(g: &mut Sim, sec: SectorRef, currentheight: i32) -> Fixed {
+pub fn find_next_highest_floor(g: &mut Sim, sec: SectorRef, currentheight: i32) -> Fixed {
     let mut height: Fixed = Fixed(currentheight);
     let mut heightlist: [Fixed; 22] = [Fixed(0); 22];
     let mut i: usize = 0;
     let mut h: i32 = 0;
     while i < sec.get(&g.world.level).linecount {
         let check: LineRef = sec.line(&g.world.level, i);
-        let other: SectorRef = getNextSector(g, check, sec);
+        let other: SectorRef = get_next_sector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).floorheight > height {
             if h == MAX_ADJOINING_SECTORS + 1 {
                 height = other.get(&g.world.level).floorheight;
@@ -160,22 +160,22 @@ pub fn P_FindNextHighestFloor(g: &mut Sim, sec: SectorRef, currentheight: i32) -
     }
     Fixed(min)
 }
-pub fn P_FindLowestCeilingSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
+pub fn find_lowest_ceiling_surrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     let mut height: Fixed = Fixed(INT_MAX);
     for i in 0..sec.get(&g.world.level).linecount {
         let check: LineRef = sec.line(&g.world.level, i);
-        let other: SectorRef = getNextSector(g, check, sec);
+        let other: SectorRef = get_next_sector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).ceilingheight < height {
             height = other.get(&g.world.level).ceilingheight;
         }
     }
     height
 }
-pub fn P_FindHighestCeilingSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
+pub fn find_highest_ceiling_surrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     let mut height: Fixed = Fixed(0);
     for i in 0..sec.get(&g.world.level).linecount {
         let check: LineRef = sec.line(&g.world.level, i);
-        let other: SectorRef = getNextSector(g, check, sec);
+        let other: SectorRef = get_next_sector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).ceilingheight > height {
             height = other.get(&g.world.level).ceilingheight;
         }
@@ -183,7 +183,7 @@ pub fn P_FindHighestCeilingSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     height
 }
 /// The first sector after `after` with the tag of `line`.
-pub fn P_FindSectorFromLineTag(
+pub fn find_sector_from_line_tag(
     g: &mut Sim,
     line: LineRef,
     after: Option<SectorRef>,
@@ -194,18 +194,18 @@ pub fn P_FindSectorFromLineTag(
         .find(|&i| g.world.level.sectors[i].tag == tag)
         .map(SectorRef)
 }
-pub fn P_FindMinSurroundingLight(g: &mut Sim, sector: SectorRef, max: i32) -> i32 {
+pub fn find_min_surrounding_light(g: &mut Sim, sector: SectorRef, max: i32) -> i32 {
     let mut min: i32 = max;
     for i in 0..sector.get(&g.world.level).linecount {
         let line: LineRef = sector.line(&g.world.level, i);
-        let check: SectorRef = getNextSector(g, line, sector);
+        let check: SectorRef = get_next_sector(g, line, sector);
         if !check.is_none() && (check.get(&g.world.level).lightlevel as i32) < min {
             min = check.get(&g.world.level).lightlevel;
         }
     }
     min
 }
-pub fn P_CrossSpecialLine(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) {
+pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) {
     let line: LineRef = LineRef(linenum as usize);
     if g.world.thinkers.mobj(thing).player.is_none() {
         match g.world.thinkers.mobj(thing).type_0 {
@@ -225,268 +225,268 @@ pub fn P_CrossSpecialLine(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
     }
     match line.get(&g.world.level).special {
         2 => {
-            EV_DoDoor(g, line, vld_open);
+            ev_do_door(g, line, vld_open);
             line.get_mut(&mut g.world.level).special = 0;
         }
         3 => {
-            EV_DoDoor(g, line, vld_close);
+            ev_do_door(g, line, vld_close);
             line.get_mut(&mut g.world.level).special = 0;
         }
         4 => {
-            EV_DoDoor(g, line, vld_normal);
+            ev_do_door(g, line, vld_normal);
             line.get_mut(&mut g.world.level).special = 0;
         }
         5 => {
-            EV_DoFloor(g, line, raiseFloor);
+            ev_do_floor(g, line, raiseFloor);
             line.get_mut(&mut g.world.level).special = 0;
         }
         6 => {
-            EV_DoCeiling(g, line, fastCrushAndRaise);
+            ev_do_ceiling(g, line, fastCrushAndRaise);
             line.get_mut(&mut g.world.level).special = 0;
         }
         8 => {
-            EV_BuildStairs(g, line, build8);
+            ev_build_stairs(g, line, build8);
             line.get_mut(&mut g.world.level).special = 0;
         }
         10 => {
-            EV_DoPlat(g, line, downWaitUpStay, 0);
+            ev_do_plat(g, line, downWaitUpStay, 0);
             line.get_mut(&mut g.world.level).special = 0;
         }
         12 => {
-            EV_LightTurnOn(g, line, 0);
+            ev_light_turn_on(g, line, 0);
             line.get_mut(&mut g.world.level).special = 0;
         }
         13 => {
-            EV_LightTurnOn(g, line, 255);
+            ev_light_turn_on(g, line, 255);
             line.get_mut(&mut g.world.level).special = 0;
         }
         16 => {
-            EV_DoDoor(g, line, vld_close30ThenOpen);
+            ev_do_door(g, line, vld_close30ThenOpen);
             line.get_mut(&mut g.world.level).special = 0;
         }
         17 => {
-            EV_StartLightStrobing(g, line);
+            ev_start_light_strobing(g, line);
             line.get_mut(&mut g.world.level).special = 0;
         }
         19 => {
-            EV_DoFloor(g, line, lowerFloor);
+            ev_do_floor(g, line, lowerFloor);
             line.get_mut(&mut g.world.level).special = 0;
         }
         22 => {
-            EV_DoPlat(g, line, raiseToNearestAndChange, 0);
+            ev_do_plat(g, line, raiseToNearestAndChange, 0);
             line.get_mut(&mut g.world.level).special = 0;
         }
         25 => {
-            EV_DoCeiling(g, line, crushAndRaise);
+            ev_do_ceiling(g, line, crushAndRaise);
             line.get_mut(&mut g.world.level).special = 0;
         }
         30 => {
-            EV_DoFloor(g, line, raiseToTexture);
+            ev_do_floor(g, line, raiseToTexture);
             line.get_mut(&mut g.world.level).special = 0;
         }
         35 => {
-            EV_LightTurnOn(g, line, 35);
+            ev_light_turn_on(g, line, 35);
             line.get_mut(&mut g.world.level).special = 0;
         }
         36 => {
-            EV_DoFloor(g, line, turboLower);
+            ev_do_floor(g, line, turboLower);
             line.get_mut(&mut g.world.level).special = 0;
         }
         37 => {
-            EV_DoFloor(g, line, lowerAndChange);
+            ev_do_floor(g, line, lowerAndChange);
             line.get_mut(&mut g.world.level).special = 0;
         }
         38 => {
-            EV_DoFloor(g, line, lowerFloorToLowest);
+            ev_do_floor(g, line, lowerFloorToLowest);
             line.get_mut(&mut g.world.level).special = 0;
         }
         39 => {
-            EV_Teleport(g, line, side, thing);
+            ev_teleport(g, line, side, thing);
             line.get_mut(&mut g.world.level).special = 0;
         }
         40 => {
-            EV_DoCeiling(g, line, raiseToHighest);
-            EV_DoFloor(g, line, lowerFloorToLowest);
+            ev_do_ceiling(g, line, raiseToHighest);
+            ev_do_floor(g, line, lowerFloorToLowest);
             line.get_mut(&mut g.world.level).special = 0;
         }
         44 => {
-            EV_DoCeiling(g, line, lowerAndCrush);
+            ev_do_ceiling(g, line, lowerAndCrush);
             line.get_mut(&mut g.world.level).special = 0;
         }
         52 => {
-            G_ExitLevel(g);
+            exit_level(g);
         }
         53 => {
-            EV_DoPlat(g, line, perpetualRaise, 0);
+            ev_do_plat(g, line, perpetualRaise, 0);
             line.get_mut(&mut g.world.level).special = 0;
         }
         54 => {
-            EV_StopPlat(g, line);
+            ev_stop_plat(g, line);
             line.get_mut(&mut g.world.level).special = 0;
         }
         56 => {
-            EV_DoFloor(g, line, raiseFloorCrush);
+            ev_do_floor(g, line, raiseFloorCrush);
             line.get_mut(&mut g.world.level).special = 0;
         }
         57 => {
-            EV_CeilingCrushStop(g, line);
+            ev_ceiling_crush_stop(g, line);
             line.get_mut(&mut g.world.level).special = 0;
         }
         58 => {
-            EV_DoFloor(g, line, raiseFloor24);
+            ev_do_floor(g, line, raiseFloor24);
             line.get_mut(&mut g.world.level).special = 0;
         }
         59 => {
-            EV_DoFloor(g, line, raiseFloor24AndChange);
+            ev_do_floor(g, line, raiseFloor24AndChange);
             line.get_mut(&mut g.world.level).special = 0;
         }
         104 => {
-            EV_TurnTagLightsOff(g, line);
+            ev_turn_tag_lights_off(g, line);
             line.get_mut(&mut g.world.level).special = 0;
         }
         108 => {
-            EV_DoDoor(g, line, vld_blazeRaise);
+            ev_do_door(g, line, vld_blazeRaise);
             line.get_mut(&mut g.world.level).special = 0;
         }
         109 => {
-            EV_DoDoor(g, line, vld_blazeOpen);
+            ev_do_door(g, line, vld_blazeOpen);
             line.get_mut(&mut g.world.level).special = 0;
         }
         100 => {
-            EV_BuildStairs(g, line, turbo16);
+            ev_build_stairs(g, line, turbo16);
             line.get_mut(&mut g.world.level).special = 0;
         }
         110 => {
-            EV_DoDoor(g, line, vld_blazeClose);
+            ev_do_door(g, line, vld_blazeClose);
             line.get_mut(&mut g.world.level).special = 0;
         }
         119 => {
-            EV_DoFloor(g, line, raiseFloorToNearest);
+            ev_do_floor(g, line, raiseFloorToNearest);
             line.get_mut(&mut g.world.level).special = 0;
         }
         121 => {
-            EV_DoPlat(g, line, blazeDWUS, 0);
+            ev_do_plat(g, line, blazeDWUS, 0);
             line.get_mut(&mut g.world.level).special = 0;
         }
         124 => {
-            G_SecretExitLevel(g);
+            secret_exit_level(g);
         }
         125 => {
             if g.world.thinkers.mobj(thing).player.is_none() {
-                EV_Teleport(g, line, side, thing);
+                ev_teleport(g, line, side, thing);
                 line.get_mut(&mut g.world.level).special = 0;
             }
         }
         130 => {
-            EV_DoFloor(g, line, raiseFloorTurbo);
+            ev_do_floor(g, line, raiseFloorTurbo);
             line.get_mut(&mut g.world.level).special = 0;
         }
         141 => {
-            EV_DoCeiling(g, line, silentCrushAndRaise);
+            ev_do_ceiling(g, line, silentCrushAndRaise);
             line.get_mut(&mut g.world.level).special = 0;
         }
         72 => {
-            EV_DoCeiling(g, line, lowerAndCrush);
+            ev_do_ceiling(g, line, lowerAndCrush);
         }
         73 => {
-            EV_DoCeiling(g, line, crushAndRaise);
+            ev_do_ceiling(g, line, crushAndRaise);
         }
         74 => {
-            EV_CeilingCrushStop(g, line);
+            ev_ceiling_crush_stop(g, line);
         }
         75 => {
-            EV_DoDoor(g, line, vld_close);
+            ev_do_door(g, line, vld_close);
         }
         76 => {
-            EV_DoDoor(g, line, vld_close30ThenOpen);
+            ev_do_door(g, line, vld_close30ThenOpen);
         }
         77 => {
-            EV_DoCeiling(g, line, fastCrushAndRaise);
+            ev_do_ceiling(g, line, fastCrushAndRaise);
         }
         79 => {
-            EV_LightTurnOn(g, line, 35);
+            ev_light_turn_on(g, line, 35);
         }
         80 => {
-            EV_LightTurnOn(g, line, 0);
+            ev_light_turn_on(g, line, 0);
         }
         81 => {
-            EV_LightTurnOn(g, line, 255);
+            ev_light_turn_on(g, line, 255);
         }
         82 => {
-            EV_DoFloor(g, line, lowerFloorToLowest);
+            ev_do_floor(g, line, lowerFloorToLowest);
         }
         83 => {
-            EV_DoFloor(g, line, lowerFloor);
+            ev_do_floor(g, line, lowerFloor);
         }
         84 => {
-            EV_DoFloor(g, line, lowerAndChange);
+            ev_do_floor(g, line, lowerAndChange);
         }
         86 => {
-            EV_DoDoor(g, line, vld_open);
+            ev_do_door(g, line, vld_open);
         }
         87 => {
-            EV_DoPlat(g, line, perpetualRaise, 0);
+            ev_do_plat(g, line, perpetualRaise, 0);
         }
         88 => {
-            EV_DoPlat(g, line, downWaitUpStay, 0);
+            ev_do_plat(g, line, downWaitUpStay, 0);
         }
         89 => {
-            EV_StopPlat(g, line);
+            ev_stop_plat(g, line);
         }
         90 => {
-            EV_DoDoor(g, line, vld_normal);
+            ev_do_door(g, line, vld_normal);
         }
         91 => {
-            EV_DoFloor(g, line, raiseFloor);
+            ev_do_floor(g, line, raiseFloor);
         }
         92 => {
-            EV_DoFloor(g, line, raiseFloor24);
+            ev_do_floor(g, line, raiseFloor24);
         }
         93 => {
-            EV_DoFloor(g, line, raiseFloor24AndChange);
+            ev_do_floor(g, line, raiseFloor24AndChange);
         }
         94 => {
-            EV_DoFloor(g, line, raiseFloorCrush);
+            ev_do_floor(g, line, raiseFloorCrush);
         }
         95 => {
-            EV_DoPlat(g, line, raiseToNearestAndChange, 0);
+            ev_do_plat(g, line, raiseToNearestAndChange, 0);
         }
         96 => {
-            EV_DoFloor(g, line, raiseToTexture);
+            ev_do_floor(g, line, raiseToTexture);
         }
         97 => {
-            EV_Teleport(g, line, side, thing);
+            ev_teleport(g, line, side, thing);
         }
         98 => {
-            EV_DoFloor(g, line, turboLower);
+            ev_do_floor(g, line, turboLower);
         }
         105 => {
-            EV_DoDoor(g, line, vld_blazeRaise);
+            ev_do_door(g, line, vld_blazeRaise);
         }
         106 => {
-            EV_DoDoor(g, line, vld_blazeOpen);
+            ev_do_door(g, line, vld_blazeOpen);
         }
         107 => {
-            EV_DoDoor(g, line, vld_blazeClose);
+            ev_do_door(g, line, vld_blazeClose);
         }
         120 => {
-            EV_DoPlat(g, line, blazeDWUS, 0);
+            ev_do_plat(g, line, blazeDWUS, 0);
         }
         126 => {
             if g.world.thinkers.mobj(thing).player.is_none() {
-                EV_Teleport(g, line, side, thing);
+                ev_teleport(g, line, side, thing);
             }
         }
         128 => {
-            EV_DoFloor(g, line, raiseFloorToNearest);
+            ev_do_floor(g, line, raiseFloorToNearest);
         }
         129 => {
-            EV_DoFloor(g, line, raiseFloorTurbo);
+            ev_do_floor(g, line, raiseFloorTurbo);
         }
         _ => {}
     };
 }
-pub fn P_ShootSpecialLine(g: &mut Sim, thing: MobjRef, line: LineRef) {
+pub fn shoot_special_line(g: &mut Sim, thing: MobjRef, line: LineRef) {
     if g.world.thinkers.mobj(thing).player.is_none() {
         let mut ok: i32 = 0;
         if line.get(&g.world.level).special == 46 {
@@ -498,21 +498,21 @@ pub fn P_ShootSpecialLine(g: &mut Sim, thing: MobjRef, line: LineRef) {
     }
     match line.get(&g.world.level).special {
         24 => {
-            EV_DoFloor(g, line, raiseFloor);
-            P_ChangeSwitchTexture(g, line, 0);
+            ev_do_floor(g, line, raiseFloor);
+            change_switch_texture(g, line, 0);
         }
         46 => {
-            EV_DoDoor(g, line, vld_open);
-            P_ChangeSwitchTexture(g, line, 1);
+            ev_do_door(g, line, vld_open);
+            change_switch_texture(g, line, 1);
         }
         47 => {
-            EV_DoPlat(g, line, raiseToNearestAndChange, 0);
-            P_ChangeSwitchTexture(g, line, 0);
+            ev_do_plat(g, line, raiseToNearestAndChange, 0);
+            change_switch_texture(g, line, 0);
         }
         _ => {}
     };
 }
-pub fn P_PlayerInSpecialSector(g: &mut Sim, player: PlayerRef) {
+pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
     let sector: SectorRef = g
         .world
         .thinkers
@@ -530,7 +530,7 @@ pub fn P_PlayerInSpecialSector(g: &mut Sim, player: PlayerRef) {
             if player.get(&g.world.roster).powers[pw_ironfeet] == 0
                 && g.world.thinkers.leveltime & 0x1f_i32 == 0
             {
-                P_DamageMobj(
+                damage_mobj(
                     g,
                     player.get(&g.world.roster).mo,
                     MobjRef::NONE,
@@ -543,7 +543,7 @@ pub fn P_PlayerInSpecialSector(g: &mut Sim, player: PlayerRef) {
             if player.get(&g.world.roster).powers[pw_ironfeet] == 0
                 && g.world.thinkers.leveltime & 0x1f_i32 == 0
             {
-                P_DamageMobj(
+                damage_mobj(
                     g,
                     player.get(&g.world.roster).mo,
                     MobjRef::NONE,
@@ -553,10 +553,10 @@ pub fn P_PlayerInSpecialSector(g: &mut Sim, player: PlayerRef) {
             }
         }
         16 | 4 => {
-            if (player.get(&g.world.roster).powers[pw_ironfeet] == 0 || P_Random(g) < 5)
+            if (player.get(&g.world.roster).powers[pw_ironfeet] == 0 || p_random(g) < 5)
                 && g.world.thinkers.leveltime & 0x1f_i32 == 0
             {
-                P_DamageMobj(
+                damage_mobj(
                     g,
                     player.get(&g.world.roster).mo,
                     MobjRef::NONE,
@@ -572,7 +572,7 @@ pub fn P_PlayerInSpecialSector(g: &mut Sim, player: PlayerRef) {
         11 => {
             player.get_mut(&mut g.world.roster).cheats &= !(CF_GODMODE);
             if g.world.thinkers.leveltime & 0x1f_i32 == 0 {
-                P_DamageMobj(
+                damage_mobj(
                     g,
                     player.get(&g.world.roster).mo,
                     MobjRef::NONE,
@@ -581,7 +581,7 @@ pub fn P_PlayerInSpecialSector(g: &mut Sim, player: PlayerRef) {
                 );
             }
             if player.get(&g.world.roster).health <= 10 {
-                G_ExitLevel(g);
+                exit_level(g);
             }
         }
         _ => {
@@ -592,12 +592,12 @@ pub fn P_PlayerInSpecialSector(g: &mut Sim, player: PlayerRef) {
         }
     };
 }
-pub fn P_UpdateSpecials(g: &mut Sim) {
+pub fn update_specials(g: &mut Sim) {
     let mut i: i32;
     if g.world.specials.levelTimer {
         g.world.specials.levelTimeCount -= 1;
         if g.world.specials.levelTimeCount == 0 {
-            G_ExitLevel(g);
+            exit_level(g);
         }
     }
     for k in 0..g.world.specials.anims.len() {
@@ -653,7 +653,7 @@ pub fn P_UpdateSpecials(g: &mut Sim) {
                             g.world.switches.buttonlist[i].btexture as i16;
                     }
                 }
-                S_StartSound(g, g.world.switches.buttonlist[i].soundorg, sfx_swtchn);
+                s_start_sound(g, g.world.switches.buttonlist[i].soundorg, sfx_swtchn);
                 g.world.switches.buttonlist[i] = button_t {
                     line: LineRef::NONE,
                     where_0: crate::types::bwhere_e::top,
@@ -666,7 +666,7 @@ pub fn P_UpdateSpecials(g: &mut Sim) {
     }
 }
 #[allow(deprecated)]
-fn DonutOverrun(g: &mut Sim) -> (Fixed, i32) {
+fn donut_overrun(g: &mut Sim) -> (Fixed, i32) {
     if g.world.specials.first != 0 {
         g.world.specials.first = 0;
         g.world.specials.tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
@@ -677,11 +677,11 @@ fn DonutOverrun(g: &mut Sim) -> (Fixed, i32) {
         g.world.specials.tmp_s3_floorpic,
     )
 }
-pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
+pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> i32 {
     let mut secnum: Option<SectorRef> = None;
     let mut rtn: i32 = 0;
     loop {
-        secnum = P_FindSectorFromLineTag(g, line, secnum);
+        secnum = find_sector_from_line_tag(g, line, secnum);
         let Some(found) = secnum else {
             break;
         };
@@ -690,7 +690,7 @@ pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
             continue;
         }
         rtn = 1;
-        let s2: SectorRef = getNextSector(g, s1.line(&g.world.level, 0), s1);
+        let s2: SectorRef = get_next_sector(g, s1.line(&g.world.level, 0), s1);
         if s2.is_none() {
             host_eprintln!(g, "EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. ");
             break;
@@ -705,12 +705,12 @@ pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
                     let s3_floorheight: Fixed;
                     if s3.is_none() {
                         host_eprintln!(g, "EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.");
-                        (s3_floorheight, s3_floorpic) = DonutOverrun(g);
+                        (s3_floorheight, s3_floorpic) = donut_overrun(g);
                     } else {
                         s3_floorheight = s3.get(&g.world.level).floorheight;
                         s3_floorpic = s3.get(&g.world.level).floorpic;
                     }
-                    let mut floor: SpecialRef = P_AddSpecial::<floormove_t>(g);
+                    let mut floor: SpecialRef = add_special::<floormove_t>(g);
                     s2.get_mut(&mut g.world.level).specialdata = floor;
                     g.world.thinkers.floor_mut(floor).type_0 = donutRaise;
                     g.world.thinkers.floor_mut(floor).crush = false;
@@ -720,7 +720,7 @@ pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
                     g.world.thinkers.floor_mut(floor).texture = s3_floorpic;
                     g.world.thinkers.floor_mut(floor).newspecial = 0;
                     g.world.thinkers.floor_mut(floor).floordestheight = s3_floorheight;
-                    floor = P_AddSpecial::<floormove_t>(g);
+                    floor = add_special::<floormove_t>(g);
                     s1.get_mut(&mut g.world.level).specialdata = floor;
                     g.world.thinkers.floor_mut(floor).type_0 = lowerFloor;
                     g.world.thinkers.floor_mut(floor).crush = false;
@@ -735,7 +735,7 @@ pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
     }
     rtn
 }
-pub fn P_SpawnSpecials(g: &mut Sim) {
+pub fn spawn_specials(g: &mut Sim) {
     if g.rules.timelimit > 0 && g.rules.deathmatch != 0 {
         g.world.specials.levelTimer = true;
         g.world.specials.levelTimeCount = g.rules.timelimit * 60 * TICRATE;
@@ -748,38 +748,38 @@ pub fn P_SpawnSpecials(g: &mut Sim) {
         if sector.get(&g.world.level).special != 0 {
             match sector.get(&g.world.level).special {
                 1 => {
-                    P_SpawnLightFlash(g, sector);
+                    spawn_light_flash(g, sector);
                 }
                 2 => {
-                    P_SpawnStrobeFlash(g, sector, FASTDARK, 0);
+                    spawn_strobe_flash(g, sector, FASTDARK, 0);
                 }
                 3 => {
-                    P_SpawnStrobeFlash(g, sector, SLOWDARK, 0);
+                    spawn_strobe_flash(g, sector, SLOWDARK, 0);
                 }
                 4 => {
-                    P_SpawnStrobeFlash(g, sector, FASTDARK, 0);
+                    spawn_strobe_flash(g, sector, FASTDARK, 0);
                     sector.get_mut(&mut g.world.level).special = 4;
                 }
                 8 => {
-                    P_SpawnGlowingLight(g, sector);
+                    spawn_glowing_light(g, sector);
                 }
                 9 => {
                     g.world.roster.totalsecret += 1;
                 }
                 10 => {
-                    P_SpawnDoorCloseIn30(g, sector);
+                    spawn_door_close_in30(g, sector);
                 }
                 12 => {
-                    P_SpawnStrobeFlash(g, sector, SLOWDARK, 1);
+                    spawn_strobe_flash(g, sector, SLOWDARK, 1);
                 }
                 13 => {
-                    P_SpawnStrobeFlash(g, sector, FASTDARK, 1);
+                    spawn_strobe_flash(g, sector, FASTDARK, 1);
                 }
                 14 => {
-                    P_SpawnDoorRaiseIn5Mins(g, sector);
+                    spawn_door_raise_in5_mins(g, sector);
                 }
                 17 => {
-                    P_SpawnFireFlicker(g, sector);
+                    spawn_fire_flicker(g, sector);
                 }
                 _ => {}
             }

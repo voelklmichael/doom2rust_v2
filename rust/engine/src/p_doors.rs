@@ -1,13 +1,13 @@
 //! Door thinkers and door specials (C: p_doors.c).
-use crate::p_floor::T_MovePlane;
-use crate::p_spec::{P_FindLowestCeilingSurrounding, P_FindSectorFromLineTag};
-use crate::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SpecialKind, Sched, SpecialKind};
-use crate::s_sound::{S_StartSound, SoundOrigin};
+use crate::p_floor::think_move_plane;
+use crate::p_spec::{find_lowest_ceiling_surrounding, find_sector_from_line_tag};
+use crate::p_tick::{add_special, remove_special, special_kind, Sched, SpecialKind};
+use crate::s_sound::{s_start_sound, SoundOrigin};
 use crate::sim::Sim;
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
-pub fn T_VerticalDoor(g: &mut Sim, door: SpecialRef) {
+pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
     let res: result_e;
     match g.world.thinkers.door(door).direction {
         0 => {
@@ -16,7 +16,7 @@ pub fn T_VerticalDoor(g: &mut Sim, door: SpecialRef) {
                 match g.world.thinkers.door(door).type_0 {
                     vld_blazeRaise => {
                         g.world.thinkers.door_mut(door).direction = -1;
-                        S_StartSound(
+                        s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.door(door).sector),
                             sfx_bdcls,
@@ -24,7 +24,7 @@ pub fn T_VerticalDoor(g: &mut Sim, door: SpecialRef) {
                     }
                     vld_normal => {
                         g.world.thinkers.door_mut(door).direction = -1;
-                        S_StartSound(
+                        s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.door(door).sector),
                             sfx_dorcls,
@@ -32,7 +32,7 @@ pub fn T_VerticalDoor(g: &mut Sim, door: SpecialRef) {
                     }
                     vld_close30ThenOpen => {
                         g.world.thinkers.door_mut(door).direction = 1;
-                        S_StartSound(
+                        s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.door(door).sector),
                             sfx_doropn,
@@ -49,7 +49,7 @@ pub fn T_VerticalDoor(g: &mut Sim, door: SpecialRef) {
             {
                 g.world.thinkers.door_mut(door).direction = 1;
                 g.world.thinkers.door_mut(door).type_0 = vld_normal;
-                S_StartSound(
+                s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.door(door).sector),
                     sfx_doropn,
@@ -57,7 +57,7 @@ pub fn T_VerticalDoor(g: &mut Sim, door: SpecialRef) {
             }
         }
         -1 => {
-            res = T_MovePlane(
+            res = think_move_plane(
                 g,
                 g.world.thinkers.door(door).sector,
                 g.world.thinkers.door(door).speed,
@@ -74,8 +74,8 @@ pub fn T_VerticalDoor(g: &mut Sim, door: SpecialRef) {
                         (g.world.thinkers.door(door).sector)
                             .get_mut(&mut g.world.level)
                             .specialdata = SpecialRef::NONE;
-                        P_RemoveSpecial(g, door);
-                        S_StartSound(
+                        remove_special(g, door);
+                        s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.door(door).sector),
                             sfx_bdcls,
@@ -85,7 +85,7 @@ pub fn T_VerticalDoor(g: &mut Sim, door: SpecialRef) {
                         (g.world.thinkers.door(door).sector)
                             .get_mut(&mut g.world.level)
                             .specialdata = SpecialRef::NONE;
-                        P_RemoveSpecial(g, door);
+                        remove_special(g, door);
                     }
                     vld_close30ThenOpen => {
                         g.world.thinkers.door_mut(door).direction = 0;
@@ -98,7 +98,7 @@ pub fn T_VerticalDoor(g: &mut Sim, door: SpecialRef) {
                     vld_blazeClose | vld_close => {}
                     _ => {
                         g.world.thinkers.door_mut(door).direction = 1;
-                        S_StartSound(
+                        s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.door(door).sector),
                             sfx_doropn,
@@ -108,7 +108,7 @@ pub fn T_VerticalDoor(g: &mut Sim, door: SpecialRef) {
             }
         }
         1 => {
-            res = T_MovePlane(
+            res = think_move_plane(
                 g,
                 g.world.thinkers.door(door).sector,
                 g.world.thinkers.door(door).speed,
@@ -128,7 +128,7 @@ pub fn T_VerticalDoor(g: &mut Sim, door: SpecialRef) {
                         (g.world.thinkers.door(door).sector)
                             .get_mut(&mut g.world.level)
                             .specialdata = SpecialRef::NONE;
-                        P_RemoveSpecial(g, door);
+                        remove_special(g, door);
                     }
                     _ => {}
                 }
@@ -137,7 +137,7 @@ pub fn T_VerticalDoor(g: &mut Sim, door: SpecialRef) {
         _ => {}
     };
 }
-pub fn EV_DoLockedDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e, thing: MobjRef) -> i32 {
+pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, type_0: vldoor_e, thing: MobjRef) -> i32 {
     let p: PlayerRef = g.world.thinkers.mobj(thing).player;
     if p.is_none() {
         return 0;
@@ -152,7 +152,7 @@ pub fn EV_DoLockedDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e, thing: Mobj
             {
                 p.get_mut(&mut g.world.roster).message =
                     Some("You need a blue key to activate this object");
-                S_StartSound(g, SoundOrigin::None, sfx_oof);
+                s_start_sound(g, SoundOrigin::None, sfx_oof);
                 return 0;
             }
         }
@@ -165,7 +165,7 @@ pub fn EV_DoLockedDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e, thing: Mobj
             {
                 p.get_mut(&mut g.world.roster).message =
                     Some("You need a red key to activate this object");
-                S_StartSound(g, SoundOrigin::None, sfx_oof);
+                s_start_sound(g, SoundOrigin::None, sfx_oof);
                 return 0;
             }
         }
@@ -178,19 +178,19 @@ pub fn EV_DoLockedDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e, thing: Mobj
             {
                 p.get_mut(&mut g.world.roster).message =
                     Some("You need a yellow key to activate this object");
-                S_StartSound(g, SoundOrigin::None, sfx_oof);
+                s_start_sound(g, SoundOrigin::None, sfx_oof);
                 return 0;
             }
         }
         _ => {}
     }
-    EV_DoDoor(g, line, type_0)
+    ev_do_door(g, line, type_0)
 }
-pub fn EV_DoDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e) -> i32 {
+pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: vldoor_e) -> i32 {
     let mut secnum: Option<SectorRef> = None;
     let mut rtn: i32 = 0;
     loop {
-        secnum = P_FindSectorFromLineTag(g, line, secnum);
+        secnum = find_sector_from_line_tag(g, line, secnum);
         let Some(found) = secnum else {
             break;
         };
@@ -199,7 +199,7 @@ pub fn EV_DoDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e) -> i32 {
             continue;
         }
         rtn = 1;
-        let door: SpecialRef = P_AddSpecial::<vldoor_t>(g);
+        let door: SpecialRef = add_special::<vldoor_t>(g);
         sec.get_mut(&mut g.world.level).specialdata = door;
         g.world.thinkers.door_mut(door).sector = sec;
         g.world.thinkers.door_mut(door).type_0 = type_0;
@@ -207,21 +207,21 @@ pub fn EV_DoDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e) -> i32 {
         g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
         match type_0 {
             vld_blazeClose => {
-                g.world.thinkers.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
+                g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
                 g.world.thinkers.door_mut(door).direction = -1;
                 g.world.thinkers.door_mut(door).speed = FRACUNIT * 2 * 4;
-                S_StartSound(
+                s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.door(door).sector),
                     sfx_bdcls,
                 );
             }
             vld_close => {
-                g.world.thinkers.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
+                g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
                 g.world.thinkers.door_mut(door).direction = -1;
-                S_StartSound(
+                s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.door(door).sector),
                     sfx_dorcls,
@@ -230,7 +230,7 @@ pub fn EV_DoDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e) -> i32 {
             vld_close30ThenOpen => {
                 g.world.thinkers.door_mut(door).topheight = sec.get(&g.world.level).ceilingheight;
                 g.world.thinkers.door_mut(door).direction = -1;
-                S_StartSound(
+                s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.door(door).sector),
                     sfx_dorcls,
@@ -238,11 +238,11 @@ pub fn EV_DoDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e) -> i32 {
             }
             vld_blazeRaise | vld_blazeOpen => {
                 g.world.thinkers.door_mut(door).direction = 1;
-                g.world.thinkers.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
+                g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
                 g.world.thinkers.door_mut(door).speed = FRACUNIT * 2 * 4;
                 if g.world.thinkers.door(door).topheight != sec.get(&g.world.level).ceilingheight {
-                    S_StartSound(
+                    s_start_sound(
                         g,
                         SoundOrigin::sector(g.world.thinkers.door(door).sector),
                         sfx_bdopn,
@@ -251,10 +251,10 @@ pub fn EV_DoDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e) -> i32 {
             }
             vld_normal | vld_open => {
                 g.world.thinkers.door_mut(door).direction = 1;
-                g.world.thinkers.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
+                g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
                 if g.world.thinkers.door(door).topheight != sec.get(&g.world.level).ceilingheight {
-                    S_StartSound(
+                    s_start_sound(
                         g,
                         SoundOrigin::sector(g.world.thinkers.door(door).sector),
                         sfx_doropn,
@@ -266,7 +266,7 @@ pub fn EV_DoDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e) -> i32 {
     }
     rtn
 }
-pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
+pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
     let mut door: SpecialRef;
 
     let side: i32 = 0;
@@ -281,7 +281,7 @@ pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
             {
                 player.get_mut(&mut g.world.roster).message =
                     Some("You need a blue key to open this door");
-                S_StartSound(g, SoundOrigin::None, sfx_oof);
+                s_start_sound(g, SoundOrigin::None, sfx_oof);
                 return;
             }
         }
@@ -294,7 +294,7 @@ pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
             {
                 player.get_mut(&mut g.world.roster).message =
                     Some("You need a yellow key to open this door");
-                S_StartSound(g, SoundOrigin::None, sfx_oof);
+                s_start_sound(g, SoundOrigin::None, sfx_oof);
                 return;
             }
         }
@@ -307,7 +307,7 @@ pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
             {
                 player.get_mut(&mut g.world.roster).message =
                     Some("You need a red key to open this door");
-                S_StartSound(g, SoundOrigin::None, sfx_oof);
+                s_start_sound(g, SoundOrigin::None, sfx_oof);
                 return;
             }
         }
@@ -322,7 +322,7 @@ pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
                 // `specialdata` may be any kind of special (vanilla reads/writes it as a door).
                 // The word vanilla reads as `door->direction` (C offset 48) is `direction` of a door,
                 // `count` of a plat and `speed` of a ceiling; for a floor it is padding bytes.
-                let (kind, sched) = P_SpecialKind(g, door);
+                let (kind, sched) = special_kind(g, door);
                 let dir: i32 = match kind {
                     SpecialKind::Door => g.world.thinkers.door(door).direction,
                     SpecialKind::Plat => g.world.thinkers.plat(door).count,
@@ -363,16 +363,16 @@ pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
     }
     match line.get(&g.world.level).special {
         117 | 118 => {
-            S_StartSound(g, SoundOrigin::sector(sec), sfx_bdopn);
+            s_start_sound(g, SoundOrigin::sector(sec), sfx_bdopn);
         }
         1 | 31 => {
-            S_StartSound(g, SoundOrigin::sector(sec), sfx_doropn);
+            s_start_sound(g, SoundOrigin::sector(sec), sfx_doropn);
         }
         _ => {
-            S_StartSound(g, SoundOrigin::sector(sec), sfx_doropn);
+            s_start_sound(g, SoundOrigin::sector(sec), sfx_doropn);
         }
     }
-    door = P_AddSpecial::<vldoor_t>(g);
+    door = add_special::<vldoor_t>(g);
     sec.get_mut(&mut g.world.level).specialdata = door;
     g.world.thinkers.door_mut(door).sector = sec;
     g.world.thinkers.door_mut(door).direction = 1;
@@ -397,11 +397,11 @@ pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
         }
         _ => {}
     }
-    g.world.thinkers.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
+    g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
     g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
 }
-pub fn P_SpawnDoorCloseIn30(g: &mut Sim, sec: SectorRef) {
-    let door: SpecialRef = P_AddSpecial::<vldoor_t>(g);
+pub fn spawn_door_close_in30(g: &mut Sim, sec: SectorRef) {
+    let door: SpecialRef = add_special::<vldoor_t>(g);
     sec.get_mut(&mut g.world.level).specialdata = door;
     sec.get_mut(&mut g.world.level).special = 0;
     g.world.thinkers.door_mut(door).sector = sec;
@@ -410,15 +410,15 @@ pub fn P_SpawnDoorCloseIn30(g: &mut Sim, sec: SectorRef) {
     g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
     g.world.thinkers.door_mut(door).topcountdown = 30 * TICRATE;
 }
-pub fn P_SpawnDoorRaiseIn5Mins(g: &mut Sim, sec: SectorRef) {
-    let door: SpecialRef = P_AddSpecial::<vldoor_t>(g);
+pub fn spawn_door_raise_in5_mins(g: &mut Sim, sec: SectorRef) {
+    let door: SpecialRef = add_special::<vldoor_t>(g);
     sec.get_mut(&mut g.world.level).specialdata = door;
     sec.get_mut(&mut g.world.level).special = 0;
     g.world.thinkers.door_mut(door).sector = sec;
     g.world.thinkers.door_mut(door).direction = 2;
     g.world.thinkers.door_mut(door).type_0 = vld_raiseIn5Mins;
     g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
-    g.world.thinkers.door_mut(door).topheight = P_FindLowestCeilingSurrounding(g, sec);
+    g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
     g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
     g.world.thinkers.door_mut(door).topwait = VDOORWAIT;
     g.world.thinkers.door_mut(door).topcountdown = 5 * 60 * TICRATE;
