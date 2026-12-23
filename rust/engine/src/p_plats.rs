@@ -232,9 +232,9 @@ pub fn ev_stop_plat(g: &mut Sim, line: LineRef) {
     }
 }
 pub fn add_active_plat(g: &mut Sim, plat: SpecialRef) {
-    for i in 0..MAXPLATS {
-        if g.world.plats.activeplats[i].is_none() {
-            g.world.plats.activeplats[i] = plat;
+    for slot in &mut g.world.plats.activeplats {
+        if slot.is_none() {
+            *slot = plat;
             return;
         }
     }

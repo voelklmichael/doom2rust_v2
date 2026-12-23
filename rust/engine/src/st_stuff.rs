@@ -69,27 +69,19 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
             } else if check_cheat(&mut g.ui.status_bar.cheat_ammonokey, typed) {
                 g.world.roster.players[g.ui.status_bar.plyr].armorpoints = DEH_IDFA_ARMOR;
                 g.world.roster.players[g.ui.status_bar.plyr].armortype = DEH_IDFA_ARMOR_CLASS;
-                for i in 0..WEAPON_COUNT {
-                    g.world.roster.players[g.ui.status_bar.plyr].weaponowned[i] = true;
-                }
-                for i in 0..AMMO_COUNT {
-                    g.world.roster.players[g.ui.status_bar.plyr].ammo[i] =
-                        g.world.roster.players[g.ui.status_bar.plyr].maxammo[i];
-                }
+                let player = &mut g.world.roster.players[g.ui.status_bar.plyr];
+                player.weaponowned.fill(true);
+                player.ammo = player.maxammo;
                 g.world.roster.players[g.ui.status_bar.plyr].message = Some("Ammo (no keys) Added");
             } else if check_cheat(&mut g.ui.status_bar.cheat_ammo, typed) {
                 g.world.roster.players[g.ui.status_bar.plyr].armorpoints = DEH_IDKFA_ARMOR;
                 g.world.roster.players[g.ui.status_bar.plyr].armortype = DEH_IDKFA_ARMOR_CLASS;
-                for i in 0..WEAPON_COUNT {
-                    g.world.roster.players[g.ui.status_bar.plyr].weaponowned[i] = true;
-                }
-                for i in 0..AMMO_COUNT {
-                    g.world.roster.players[g.ui.status_bar.plyr].ammo[i] =
-                        g.world.roster.players[g.ui.status_bar.plyr].maxammo[i];
-                }
-                for i in 0..CARD_COUNT {
-                    g.world.roster.players[g.ui.status_bar.plyr].cards[i] = true;
-                }
+                let player = &mut g.world.roster.players[g.ui.status_bar.plyr];
+                player.weaponowned.fill(true);
+                player.ammo = player.maxammo;
+                g.world.roster.players[g.ui.status_bar.plyr]
+                    .cards
+                    .fill(true);
                 g.world.roster.players[g.ui.status_bar.plyr].message =
                     Some("Very Happy Ammo Added");
             } else if check_cheat(&mut g.ui.status_bar.cheat_mus, typed) {

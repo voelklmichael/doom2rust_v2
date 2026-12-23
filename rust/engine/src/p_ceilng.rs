@@ -181,9 +181,9 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> i32 {
     rtn
 }
 pub fn add_active_ceiling(g: &mut Sim, c: SpecialRef) {
-    for i in 0..MAXCEILINGS {
-        if g.world.ceilings.activeceilings[i].is_none() {
-            g.world.ceilings.activeceilings[i] = c;
+    for slot in &mut g.world.ceilings.activeceilings {
+        if slot.is_none() {
+            *slot = c;
             return;
         }
     }
