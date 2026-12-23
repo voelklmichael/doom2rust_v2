@@ -1203,7 +1203,7 @@ pub fn WI_checkForAccelerate(g: &mut Overlay) {
     for i in 0..MAXPLAYERS {
         if g.world.roster.playeringame[i] {
             let player = &mut g.world.roster.players[i];
-            if player.cmd.buttons as i32 & BT_ATTACK != 0 {
+            if player.cmd.buttons & BT_ATTACK != 0 {
                 if !player.attackdown {
                     g.ui.intermission.acceleratestage = 1;
                 }
@@ -1211,7 +1211,7 @@ pub fn WI_checkForAccelerate(g: &mut Overlay) {
             } else {
                 player.attackdown = false;
             }
-            if player.cmd.buttons as i32 & BT_USE != 0 {
+            if player.cmd.buttons & BT_USE != 0 {
                 if !player.usedown {
                     g.ui.intermission.acceleratestage = 1;
                 }

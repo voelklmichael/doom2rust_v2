@@ -163,7 +163,7 @@ pub fn A_WeaponReady(g: &mut Sim, player: PlayerRef, psp: usize) {
         P_SetPsprite(g, player, ps_weapon, newstate);
         return;
     }
-    if player.get(&g.world.roster).cmd.buttons as i32 & BT_ATTACK != 0 {
+    if player.get(&g.world.roster).cmd.buttons & BT_ATTACK != 0 {
         if !player.get(&g.world.roster).attackdown
             || player.get(&g.world.roster).readyweapon != wp_missile
                 && player.get(&g.world.roster).readyweapon != wp_bfg
@@ -183,7 +183,7 @@ pub fn A_WeaponReady(g: &mut Sim, player: PlayerRef, psp: usize) {
         + (player.get(&g.world.roster).bob * crate::tables::FINESINE[angle as usize]);
 }
 pub fn A_ReFire(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    if player.get(&g.world.roster).cmd.buttons as i32 & BT_ATTACK != 0
+    if player.get(&g.world.roster).cmd.buttons & BT_ATTACK != 0
         && player.get(&g.world.roster).pendingweapon == wp_nochange
         && player.get(&g.world.roster).health != 0
     {
