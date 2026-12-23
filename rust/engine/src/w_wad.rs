@@ -188,8 +188,7 @@ pub fn generate_hash_table(g: &mut GameState) {
     g.w_wad.hash = Some(h);
 }
 pub fn check_correct_iwad(g: &mut GameState, mission: GameMission) {
-    for i in 0..UNIQUE_LUMPS.len() {
-        let u = UNIQUE_LUMPS[i];
+    for u in UNIQUE_LUMPS {
         if mission != u.mission {
             let lumpnum = check_num_for_name(&g.w_wad, u.lumpname);
             if lumpnum >= 0 {

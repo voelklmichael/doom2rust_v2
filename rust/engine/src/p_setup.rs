@@ -398,10 +398,10 @@ pub fn setup_level(g: &mut GameState, episode: usize, map: usize, _playermask: i
     g.world.roster.totalitems = g.world.roster.totalsecret;
     g.world.roster.totalkills = g.world.roster.totalitems;
     g.world.roster.wminfo.partime = 180;
-    for i in 0..MAXPLAYERS {
-        g.world.roster.players[i].itemcount = 0;
-        g.world.roster.players[i].secretcount = g.world.roster.players[i].itemcount;
-        g.world.roster.players[i].killcount = g.world.roster.players[i].secretcount;
+    for player in &mut g.world.roster.players {
+        player.itemcount = 0;
+        player.secretcount = 0;
+        player.killcount = 0;
     }
     g.world.roster.players[g.rules.consoleplayer].viewz = Fixed(1);
     s_start(g);

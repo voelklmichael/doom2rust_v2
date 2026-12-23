@@ -196,8 +196,8 @@ pub fn hu_responder(g: &mut GameState, ev: &Event) -> bool {
     let mut eatkey: bool = false;
     let c: u8;
     let mut numplayers: i32 = 0;
-    for i in 0..MAXPLAYERS {
-        numplayers = numplayers.wrapping_add(g.world.roster.playeringame[i] as i32);
+    for in_game in g.world.roster.playeringame {
+        numplayers = numplayers.wrapping_add(in_game as i32);
     }
     let (key, pressed) = match *ev {
         Event::KeyDown { key, .. } => (key, true),

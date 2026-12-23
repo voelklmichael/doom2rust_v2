@@ -181,8 +181,8 @@ pub fn load_pics(g: &mut Overlay) {
     }
 }
 pub fn clear_marks(g: &mut Overlay) {
-    for i in 0..AM_NUMMARKPOINTS {
-        g.ui.automap.markpoints[i].x = Fixed(-1);
+    for point in &mut g.ui.automap.markpoints {
+        point.x = Fixed(-1);
     }
     g.ui.automap.markpointnum = 0;
 }

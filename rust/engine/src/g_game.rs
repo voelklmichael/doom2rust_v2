@@ -775,8 +775,8 @@ pub fn do_completed(g: &mut GameState) {
                     return;
                 }
                 9 => {
-                    for i in 0..MAXPLAYERS {
-                        g.world.roster.players[i].didsecret = true;
+                    for player in &mut g.world.roster.players {
+                        player.didsecret = true;
                     }
                 }
                 _ => {}
@@ -788,8 +788,8 @@ pub fn do_completed(g: &mut GameState) {
         return;
     }
     if g.rules.gamemap == 9 && g.doomstat.gamemode != GameMode::Commercial {
-        for i in 0..MAXPLAYERS {
-            g.world.roster.players[i].didsecret = true;
+        for player in &mut g.world.roster.players {
+            player.didsecret = true;
         }
     }
     g.world.roster.wminfo.didsecret = g.world.roster.players[g.rules.consoleplayer].didsecret;
@@ -996,22 +996,22 @@ pub fn init_new(g: &mut GameState, mut skill: Skill, mut episode: usize, mut map
     clear_random(g);
     g.rules.respawnmonsters = skill == Skill::Nightmare || g.d_main.respawnparm;
     if g.d_main.fastparm || skill == Skill::Nightmare && g.rules.gameskill != Skill::Nightmare {
-        for state in S_SARG_RUN1..=S_SARG_PAIN2 {
-            g.info.states[state].tics >>= 1;
+        for state in &mut g.info.states[S_SARG_RUN1..=S_SARG_PAIN2] {
+            state.tics >>= 1;
         }
         g.info.mobjinfo[MobjKind::Bruisershot].speed = (20 * FRACUNIT).0;
         g.info.mobjinfo[MobjKind::Headshot].speed = (20 * FRACUNIT).0;
         g.info.mobjinfo[MobjKind::Troopshot].speed = (20 * FRACUNIT).0;
     } else if skill != Skill::Nightmare && g.rules.gameskill == Skill::Nightmare {
-        for state in S_SARG_RUN1..=S_SARG_PAIN2 {
-            g.info.states[state].tics <<= 1;
+        for state in &mut g.info.states[S_SARG_RUN1..=S_SARG_PAIN2] {
+            state.tics <<= 1;
         }
         g.info.mobjinfo[MobjKind::Bruisershot].speed = (15 * FRACUNIT).0;
         g.info.mobjinfo[MobjKind::Headshot].speed = (10 * FRACUNIT).0;
         g.info.mobjinfo[MobjKind::Troopshot].speed = (10 * FRACUNIT).0;
     }
-    for i in 0..MAXPLAYERS {
-        g.world.roster.players[i].playerstate = PlayerState::Reborn;
+    for player in &mut g.world.roster.players {
+        player.playerstate = PlayerState::Reborn;
     }
     g.g_game.usergame = true;
     g.g_game.paused = false;

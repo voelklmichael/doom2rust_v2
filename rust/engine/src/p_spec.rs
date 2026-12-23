@@ -26,8 +26,8 @@ use crate::types::SideRef;
 use crate::types::SpecialRef;
 use crate::types::{
     Button, CeilingKind, DoorKind, Fixed, FloorKind, FloorMover, PlatAction, PowerType, Stair,
-    CF_GODMODE, FLOORSPEED, FRACUNIT, INT_MAX, MAXBUTTONS, MAXCEILINGS, MAXPLATS, ML_TWOSIDED,
-    SFX_SWTCHN, SLOWDARK, TICRATE,
+    CF_GODMODE, FLOORSPEED, FRACUNIT, INT_MAX, MAXBUTTONS, ML_TWOSIDED, SFX_SWTCHN, SLOWDARK,
+    TICRATE,
 };
 use crate::w_wad::check_num_for_name;
 #[derive(Copy, Clone)]
@@ -797,21 +797,15 @@ pub fn spawn_specials(g: &mut Sim) {
             g.world.specials.numlinespecials += 1;
         }
     }
-    for i in 0..MAXCEILINGS {
-        g.world.ceilings.activeceilings[i] = SpecialRef::NONE;
-    }
-    for i in 0..MAXPLATS {
-        g.world.plats.activeplats[i] = SpecialRef::NONE;
-    }
-    for i in 0..MAXBUTTONS {
-        g.world.switches.buttonlist[i] = Button {
-            line: LineRef::NONE,
-            where_0: crate::types::Bwhere::Upper,
-            btexture: 0,
-            btimer: 0,
-            soundorg: SoundOrigin::None,
-        };
-    }
+    g.world.ceilings.activeceilings.fill(SpecialRef::NONE);
+    g.world.plats.activeplats.fill(SpecialRef::NONE);
+    g.world.switches.buttonlist.fill(Button {
+        line: LineRef::NONE,
+        where_0: crate::types::Bwhere::Upper,
+        btexture: 0,
+        btimer: 0,
+        soundorg: SoundOrigin::None,
+    });
 }
 
 pub struct Specials {
