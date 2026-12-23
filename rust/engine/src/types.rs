@@ -115,9 +115,9 @@ pub use crate::p_tick::{MobjRef, SpecialRef};
 pub struct Mapthing {
     pub x: i16,
     pub y: i16,
-    pub angle: i16,
-    pub type_0: i16,
-    pub options: i16,
+    pub angle: i32,
+    pub type_0: i32,
+    pub options: i32,
 }
 pub type SpriteId = usize;
 pub const SPR_TROO: SpriteId = 0;
@@ -458,7 +458,7 @@ impl MobjKind {
 pub const NUMMOBJTYPES: usize = 137;
 #[derive(Copy, Clone)]
 pub struct MobjInfo {
-    pub doomednum: i16,
+    pub doomednum: i32,
     pub spawnstate: StateId,
     pub spawnhealth: i32,
     pub seestate: StateId,
@@ -1268,9 +1268,9 @@ pub struct Node {
     pub dx: Fixed,
     pub dy: Fixed,
     pub bbox: [[Fixed; 4]; 2],
-    pub children: [u16; 2],
+    pub children: [usize; 2],
 }
-pub const NF_SUBSECTOR: i32 = 0x8000_i32;
+pub const NF_SUBSECTOR: usize = 0x8000;
 #[derive(Copy, Clone)]
 pub struct Button {
     pub line: LineRef,

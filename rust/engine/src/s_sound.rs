@@ -122,7 +122,7 @@ fn adjust_sound_params(
     source: SoundOrigin,
     vol: &mut i32,
     sep: &mut i32,
-) -> i32 {
+) -> bool {
     let listener = *g.world.thinkers.mobj(listener);
     let (sx, sy) = origin_xy(g, source);
 
@@ -130,7 +130,7 @@ fn adjust_sound_params(
     let ady: Fixed = (listener.y - sy).wrapping_abs();
     let mut approx_dist: Fixed = adx + ady - Fixed((if adx < ady { adx } else { ady }) >> 1);
     if g.rules.gamemap != 8 && approx_dist > S_CLIPPING_DIST {
-        return 0;
+        return false;
     }
     let mut angle: Angle = point_to_angle2(listener.x, listener.y, sx, sy);
     if angle > listener.angle {
@@ -152,7 +152,7 @@ fn adjust_sound_params(
         *vol =
             g.s_sound.snd_sfx_volume * ((S_CLIPPING_DIST - approx_dist) >> FRACBITS) / S_ATTENUATOR;
     }
-    (*vol > 0) as i32
+    *vol > 0
 }
 /// Where a sound comes from: nowhere (full volume, centred), a mobj, or a sector's sound origin.
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
@@ -217,7 +217,7 @@ pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx_id: SfxId) {
         if ox == cx && oy == cy {
             sep = NORM_SEP;
         }
-        if rc == 0 {
+        if !rc {
             return;
         }
     } else {
@@ -264,8 +264,7 @@ pub fn update_sounds(g: &mut GameState, listener_ref: MobjRef) {
                 continue;
             }
             if c.origin != SoundOrigin::None && SoundOrigin::mobj(listener) != c.origin {
-                if adjust_sound_params(&mut g.sim(), listener, c.origin, &mut volume, &mut sep) == 0
-                {
+                if !adjust_sound_params(&mut g.sim(), listener, c.origin, &mut volume, &mut sep) {
                     stop_channel(&mut g.sim(), cnum);
                 } else {
                     update_sound_params(g, c.handle, volume, sep);

@@ -319,13 +319,13 @@ pub fn point_in_subsector(level: &Level, x: Fixed, y: Fixed) -> SubsectorRef {
     if level.numnodes == 0 {
         return SubsectorRef(0);
     }
-    let mut nodenum: i32 = level.numnodes - 1;
+    let mut nodenum = level.numnodes - 1;
     while nodenum & NF_SUBSECTOR == 0 {
-        let node = &level.nodes[nodenum as usize];
+        let node = &level.nodes[nodenum];
         let side = point_on_side(x, y, node);
-        nodenum = node.children[side as usize] as i32;
+        nodenum = node.children[side as usize];
     }
-    SubsectorRef((nodenum & !NF_SUBSECTOR) as usize)
+    SubsectorRef(nodenum & !NF_SUBSECTOR)
 }
 pub fn setup_frame(s: &mut Scene, player_num: usize) {
     let player = s.roster.players[player_num];
@@ -361,7 +361,7 @@ pub fn render_player_view(g: &mut GameState, player: usize) {
     clear_sprites(&mut scene(g));
     net_update(g);
     {
-        let bspnum = g.world.level.numnodes - 1;
+        let bspnum = g.world.level.numnodes.wrapping_sub(1);
         render_bsp_node(&mut scene(g), bspnum);
     }
     net_update(g);

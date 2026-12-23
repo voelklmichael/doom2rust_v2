@@ -158,7 +158,7 @@ pub fn load_sectors(g: &mut Sim, lump: usize) {
 }
 pub fn load_nodes(g: &mut Sim, lump: usize) {
     let (d, n) = lump_count(g, lump, 28);
-    g.world.level.numnodes = n as i32;
+    g.world.level.numnodes = n;
     let mut v: Vec<Node> = vec![Node::default(); n];
     for (i, no) in v.iter_mut().enumerate() {
         let o = i * 28;
@@ -167,7 +167,8 @@ pub fn load_nodes(g: &mut Sim, lump: usize) {
         no.dx = Fixed::from_map(rd16(&d, o + 4));
         no.dy = Fixed::from_map(rd16(&d, o + 6));
         for j in 0..2 {
-            no.children[j] = rd16(&d, o + 24 + j * 2) as u16;
+            no.children[j] =
+                usize::from(u16::from_le_bytes(rd16(&d, o + 24 + j * 2).to_le_bytes()));
             for (k, v) in no.bbox[j].iter_mut().enumerate() {
                 *v = Fixed::from_map(rd16(&d, o + 8 + j * 8 + k * 2));
             }
@@ -182,9 +183,9 @@ pub fn load_things(g: &mut GameState, lump: usize) {
         let spawnthing = Mapthing {
             x: rd16(&d, o),
             y: rd16(&d, o + 2),
-            angle: rd16(&d, o + 4),
-            type_0: rd16(&d, o + 6),
-            options: rd16(&d, o + 8),
+            angle: rd16i(&d, o + 4),
+            type_0: rd16i(&d, o + 6),
+            options: rd16i(&d, o + 8),
         };
         // Doom 1 (non-commercial): Doom 2 only monsters are not spawned, and loading stops there.
         if g.doomstat.gamemode != GameMode::Commercial
@@ -465,7 +466,7 @@ pub struct Level {
     pub sector_lines: Vec<Vec<LineRef>>,
     pub numsubsectors: usize,
     pub subsectors: Vec<Subsector>,
-    pub numnodes: i32,
+    pub numnodes: usize,
     pub nodes: Vec<Node>,
     pub numlines: usize,
     pub numsides: usize,

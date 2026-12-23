@@ -488,9 +488,9 @@ fn intercepts_memory_overrun(g: &mut Sim, location: i32, value: i32) {
                             match k % 5 {
                                 0 => p.x = v,
                                 1 => p.y = v,
-                                2 => p.angle = v,
-                                3 => p.type_0 = v,
-                                _ => p.options = v,
+                                2 => p.angle = v as i32,
+                                3 => p.type_0 = v as i32,
+                                _ => p.options = v as i32,
                             }
                         }
                     };
