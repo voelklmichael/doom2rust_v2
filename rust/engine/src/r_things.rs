@@ -271,10 +271,6 @@ pub fn R_DrawVisSprite(s: &mut Scene, vis: vissprite_t) {
 pub fn R_ProjectSprite(s: &mut Scene, thing_ref: MobjRef) {
     let thing = *s.thinkers.mobj(thing_ref);
 
-    let mut gxt: Fixed;
-    let mut gyt: Fixed;
-    let mut tx: Fixed;
-
     let lump: usize;
     let rot: u32;
     let flip: bool;
@@ -284,8 +280,8 @@ pub fn R_ProjectSprite(s: &mut Scene, thing_ref: MobjRef) {
 
     let tr_x: Fixed = thing.x - s.view.main.viewx;
     let tr_y: Fixed = thing.y - s.view.main.viewy;
-    gxt = tr_x * s.view.main.viewcos;
-    gyt = -(tr_y * s.view.main.viewsin);
+    let mut gxt: Fixed = tr_x * s.view.main.viewcos;
+    let mut gyt: Fixed = -(tr_y * s.view.main.viewsin);
     let tz: Fixed = gxt - gyt;
     if tz < MINZ {
         return;
@@ -293,7 +289,7 @@ pub fn R_ProjectSprite(s: &mut Scene, thing_ref: MobjRef) {
     let xscale: Fixed = s.view.main.projection / tz;
     gxt = -(tr_x * s.view.main.viewsin);
     gyt = tr_y * s.view.main.viewcos;
-    tx = -(gyt + gxt);
+    let mut tx: Fixed = -(gyt + gxt);
     if tx.0.wrapping_abs() > (tz << 2).0 {
         return;
     }
@@ -376,8 +372,6 @@ pub fn R_ProjectSprite(s: &mut Scene, thing_ref: MobjRef) {
     };
 }
 pub fn R_AddSprites(s: &mut Scene, sec: SectorRef) {
-    let mut thing: MobjRef;
-
     if sec.get(&s.level).validcount == s.level.validcount {
         return;
     }
@@ -385,7 +379,7 @@ pub fn R_AddSprites(s: &mut Scene, sec: SectorRef) {
     let lightnum: i32 = (sec.get(&s.level).lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
     s.view.things.spritelights =
         s.view.main.scalelight[lightnum.clamp(0, LIGHTLEVELS - 1) as usize];
-    thing = sec.get(&s.level).thinglist;
+    let mut thing: MobjRef = sec.get(&s.level).thinglist;
     while !thing.is_none() {
         R_ProjectSprite(s, thing);
         thing = s.thinkers.mobj(thing).snext;
@@ -393,7 +387,6 @@ pub fn R_AddSprites(s: &mut Scene, sec: SectorRef) {
 }
 pub fn R_DrawPSprite(s: &mut Scene, psp_index: usize) {
     let psp = s.roster.players[s.view.main.viewplayer].psprites[psp_index];
-    let mut tx: Fixed;
 
     let mut vis: vissprite_t = vissprite_s {
         x1: 0,
@@ -426,7 +419,7 @@ pub fn R_DrawPSprite(s: &mut Scene, psp_index: usize) {
     let sprframe = sprdef.spriteframes[(psp.state.get(&s.info).frame & FF_FRAMEMASK) as usize];
     let lump = sprframe.lump[0];
     let flip = sprframe.flip[0];
-    tx = psp.sx - 160 * FRACUNIT;
+    let mut tx: Fixed = psp.sx - 160 * FRACUNIT;
     tx -= s.assets.spriteoffset[lump];
     let x1: i32 = (s.view.main.centerxfrac + (tx * s.view.things.pspritescale)) >> FRACBITS;
     if x1 > s.view.draw.viewwidth {
@@ -498,21 +491,19 @@ pub fn R_SortVisSprites(s: &mut Scene) {
 }
 pub fn R_DrawSprite(s: &mut Scene, spri: usize) {
     let spr = &s.view.things.vissprites[spri].clone();
-    let mut ds: isize;
-    let mut x: i32;
     let mut r1: i32;
     let mut r2: i32;
     let mut scale: Fixed;
     let mut lowscale: Fixed;
     let mut silhouette: i32;
-    x = spr.x1;
+    let mut x: i32 = spr.x1;
     while x <= spr.x2 {
         s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] = -2_i16;
         s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] =
             s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize];
         x += 1;
     }
-    ds = s.view.bsp.ds_p as isize - 1;
+    let mut ds: isize = s.view.bsp.ds_p as isize - 1;
     while ds >= 0 {
         let dsi = ds as usize;
         if !(s.view.bsp.drawsegs[dsi].x1 > spr.x2
@@ -610,13 +601,12 @@ pub fn R_DrawSprite(s: &mut Scene, spri: usize) {
     R_DrawVisSprite(s, *spr);
 }
 pub fn R_DrawMasked(s: &mut Scene) {
-    let mut ds: isize;
     R_SortVisSprites(s);
     for k in 0..s.view.things.vsprsorted.len() {
         let spr = s.view.things.vsprsorted[k];
         R_DrawSprite(s, spr);
     }
-    ds = s.view.bsp.ds_p as isize - 1;
+    let mut ds: isize = s.view.bsp.ds_p as isize - 1;
     while ds >= 0 {
         let dsi = ds as usize;
         if s.view.bsp.drawsegs[dsi].maskedtexturecol != CLIP_NULL {

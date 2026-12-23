@@ -434,9 +434,8 @@ pub fn ST_Ticker(g: &mut Overlay) {
 pub fn ST_doPaletteStuff(g: &mut Overlay) {
     let mut palette: i32;
     let _pal: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut cnt: i32;
     let bzc: i32;
-    cnt = g.world.roster.players[g.ui.status_bar.plyr].damagecount;
+    let mut cnt: i32 = g.world.roster.players[g.ui.status_bar.plyr].damagecount;
     if g.world.roster.players[g.ui.status_bar.plyr].powers[pw_strength] != 0 {
         bzc = 12 - (g.world.roster.players[g.ui.status_bar.plyr].powers[pw_strength] >> 6);
         if bzc > cnt {
@@ -529,7 +528,6 @@ pub fn ST_Drawer(g: &mut Overlay, fullscreen: bool, refresh: bool) {
     };
 }
 fn ST_loadUnloadGraphics(g: &mut Overlay) {
-    let mut facenum: i32;
     for i in 0..10 {
         let namebuf_s: String = ::alloc::format!("STTNUM{}", i);
         g.ui.status_bar.tallnum[i as usize] = W_Patch(&g.w_wad, &namebuf_s);
@@ -550,7 +548,7 @@ fn ST_loadUnloadGraphics(g: &mut Overlay) {
     let namebuf_s: String = ::alloc::format!("STFB{}", g.rules.consoleplayer);
     g.ui.status_bar.faceback = W_Patch(&g.w_wad, &namebuf_s);
     g.ui.status_bar.sbar = W_Patch(&g.w_wad, "STBAR");
-    facenum = 0;
+    let mut facenum: i32 = 0;
     for i in 0..ST_NUMPAINFACES {
         for j in 0..ST_NUMSTRAIGHTFACES {
             let namebuf_s: String = ::alloc::format!("STFST{}{}", i, j);

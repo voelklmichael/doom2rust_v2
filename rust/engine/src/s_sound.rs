@@ -123,16 +123,14 @@ fn S_AdjustSoundParams(
 ) -> i32 {
     let listener = *g.world.thinkers.mobj(listener);
     let (sx, sy) = origin_xy(g, source);
-    let mut approx_dist: Fixed;
 
-    let mut angle: Angle;
     let adx: Fixed = (listener.x - sx).wrapping_abs();
     let ady: Fixed = (listener.y - sy).wrapping_abs();
-    approx_dist = adx + ady - Fixed((if adx < ady { adx } else { ady }) >> 1);
+    let mut approx_dist: Fixed = adx + ady - Fixed((if adx < ady { adx } else { ady }) >> 1);
     if g.rules.gamemap != 8 && approx_dist > S_CLIPPING_DIST {
         return 0;
     }
-    angle = R_PointToAngle2(listener.x, listener.y, sx, sy);
+    let mut angle: Angle = R_PointToAngle2(listener.x, listener.y, sx, sy);
     if angle > listener.angle {
         angle = angle.wrapping_sub(listener.angle);
     } else {

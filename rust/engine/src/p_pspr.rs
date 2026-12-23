@@ -143,7 +143,6 @@ pub fn P_DropWeapon(g: &mut Sim, player: PlayerRef) {
 }
 pub fn A_WeaponReady(g: &mut Sim, player: PlayerRef, psp: usize) {
     let newstate: statenum_t;
-    let mut angle: i32;
     if g.world.thinkers.mobj(player.get(&g.world.roster).mo).state
         == StateRef::from_index(S_PLAY_ATK1)
         || g.world.thinkers.mobj(player.get(&g.world.roster).mo).state
@@ -179,7 +178,7 @@ pub fn A_WeaponReady(g: &mut Sim, player: PlayerRef, psp: usize) {
     } else {
         player.get_mut(&mut g.world.roster).attackdown = false;
     }
-    angle = (128 * g.world.thinkers.leveltime) & FINEMASK;
+    let mut angle: i32 = (128 * g.world.thinkers.leveltime) & FINEMASK;
     player.get_mut(&mut g.world.roster).psprites[psp].sx = FRACUNIT
         + (player.get(&g.world.roster).bob * crate::tables::FINESINE[2048 + (angle) as usize]);
     angle &= FINEANGLES / 2 - 1;
@@ -237,14 +236,11 @@ pub fn A_GunFlash(g: &mut Sim, player: PlayerRef, _psp: usize) {
     );
 }
 pub fn A_Punch(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    let mut angle: Angle;
-    let mut damage: i32;
-
-    damage = (P_Random(g) % 10 + 1) << 1;
+    let mut damage: i32 = (P_Random(g) % 10 + 1) << 1;
     if player.get(&g.world.roster).powers[pw_strength] != 0 {
         damage *= 10;
     }
-    angle = g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle;
+    let mut angle: Angle = g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle;
     angle = angle.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 18) as u32));
     let aim = P_AimLineAttack(g, player.get(&g.world.roster).mo, angle, MELEERANGE);
     P_LineAttack(
@@ -275,10 +271,8 @@ pub fn A_Punch(g: &mut Sim, player: PlayerRef, _psp: usize) {
     }
 }
 pub fn A_Saw(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    let mut angle: Angle;
-
     let damage: i32 = 2 * (P_Random(g) % 10 + 1);
-    angle = g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle;
+    let mut angle: Angle = g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle;
     angle = angle.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 18) as u32));
     let aim = P_AimLineAttack(
         g,
@@ -398,8 +392,7 @@ pub fn A_FirePlasma(g: &mut Sim, player: PlayerRef, _psp: usize) {
     P_SpawnPlayerMissile(g, player.get(&g.world.roster).mo, MT_PLASMA);
 }
 pub fn P_BulletSlope(g: &mut Sim, mo: MobjRef) {
-    let mut an: Angle;
-    an = g.world.thinkers.mobj(mo).angle;
+    let mut an: Angle = g.world.thinkers.mobj(mo).angle;
     let mut aim = P_AimLineAttack(g, mo, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
     g.world.weapons.bulletslope = aim.slope;
     if !g.world.thinkers.alive(aim.target) {
@@ -414,10 +407,8 @@ pub fn P_BulletSlope(g: &mut Sim, mo: MobjRef) {
     }
 }
 pub fn P_GunShot(g: &mut Sim, mo: MobjRef, accurate: bool) {
-    let mut angle: Angle;
-
     let damage: i32 = 5 * (P_Random(g) % 3 + 1);
-    angle = g.world.thinkers.mobj(mo).angle;
+    let mut angle: Angle = g.world.thinkers.mobj(mo).angle;
     if !accurate {
         angle = angle.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 18) as u32));
     }

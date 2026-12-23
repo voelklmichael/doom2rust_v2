@@ -5,8 +5,7 @@ pub fn I_GetTicks(g: &mut GameState) -> i32 {
     g.host.ticks_ms() as i32
 }
 pub fn I_GetTime(g: &mut GameState) -> i32 {
-    let mut ticks: u32;
-    ticks = I_GetTicks(g) as u32;
+    let mut ticks: u32 = I_GetTicks(g) as u32;
     if g.i_timer.basetime == 0_u32 {
         g.i_timer.basetime = ticks;
     }

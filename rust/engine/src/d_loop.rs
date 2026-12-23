@@ -8,8 +8,7 @@ pub fn D_GetMakeTic(g: &mut GameState) -> i32 {
     g.d_loop.maketic
 }
 fn GetAdjustedTime(g: &mut GameState) -> i32 {
-    let mut time_ms: i32;
-    time_ms = I_GetTimeMS(g);
+    let mut time_ms: i32 = I_GetTimeMS(g);
     if g.d_loop.new_sync {
         time_ms += g.d_loop.offsetms.0 / FRACUNIT.0;
     }
@@ -56,12 +55,11 @@ fn BuildNewTic(g: &mut GameState) -> bool {
     true
 }
 pub fn NetUpdate(g: &mut GameState) {
-    let mut newtics: i32;
     if g.d_loop.singletics {
         return;
     }
     let nowtime: i32 = GetAdjustedTime(g) / g.d_loop.ticdup;
-    newtics = nowtime - g.d_loop.lasttime;
+    let mut newtics: i32 = nowtime - g.d_loop.lasttime;
     g.d_loop.lasttime = nowtime;
     if g.d_loop.skiptics <= newtics {
         newtics -= g.d_loop.skiptics;
@@ -105,10 +103,9 @@ fn GetLowTic(g: &mut GameState) -> i32 {
     lowtic
 }
 fn OldNetSync(g: &mut GameState) {
-    let mut i: u32;
     let mut keyplayer: i32 = -1;
     g.d_loop.frameon += 1;
-    i = 0_u32;
+    let mut i: u32 = 0_u32;
     while i < NET_MAXPLAYERS as u32 {
         if g.d_loop.local_playeringame[i as usize] {
             keyplayer = i as i32;
@@ -174,8 +171,6 @@ fn SinglePlayerClear(localplayer: i32, set: &mut ticcmd_set_t) {
 }
 #[allow(deprecated)]
 pub fn TryRunTics(g: &mut GameState) {
-    let mut lowtic: i32;
-
     let mut counts: i32;
     let entertic: i32 = I_GetTime(g) / g.d_loop.ticdup;
     let realtics: i32 = entertic - g.d_loop.oldentertics;
@@ -185,7 +180,7 @@ pub fn TryRunTics(g: &mut GameState) {
     } else {
         NetUpdate(g);
     }
-    lowtic = GetLowTic(g);
+    let mut lowtic: i32 = GetLowTic(g);
     let availabletics: i32 = lowtic - g.d_loop.gametic / g.d_loop.ticdup;
     if g.d_loop.new_sync {
         counts = availabletics;

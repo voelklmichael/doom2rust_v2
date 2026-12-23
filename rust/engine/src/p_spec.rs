@@ -135,15 +135,12 @@ pub fn P_FindHighestFloorSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     floor
 }
 pub fn P_FindNextHighestFloor(g: &mut Sim, sec: SectorRef, currentheight: i32) -> Fixed {
-    let mut i: usize;
-    let mut h: i32;
-    let mut min: i32;
     let mut check: LineRef;
     let mut other: SectorRef;
     let mut height: Fixed = Fixed(currentheight);
     let mut heightlist: [Fixed; 22] = [Fixed(0); 22];
-    i = 0;
-    h = 0;
+    let mut i: usize = 0;
+    let mut h: i32 = 0;
     while i < sec.get(&g.world.level).linecount {
         check = sec.line(&g.world.level, i);
         other = getNextSector(g, check, sec);
@@ -161,7 +158,7 @@ pub fn P_FindNextHighestFloor(g: &mut Sim, sec: SectorRef, currentheight: i32) -
     if h == 0 {
         return Fixed(currentheight);
     }
-    min = heightlist[0_usize].0;
+    let mut min: i32 = heightlist[0_usize].0;
     for i in 1..h {
         if heightlist[i as usize] < Fixed(min) {
             min = heightlist[i as usize].0;
@@ -208,10 +205,9 @@ pub fn P_FindSectorFromLineTag(
         .map(SectorRef)
 }
 pub fn P_FindMinSurroundingLight(g: &mut Sim, sector: SectorRef, max: i32) -> i32 {
-    let mut min: i32;
     let mut line: LineRef;
     let mut check: SectorRef;
-    min = max;
+    let mut min: i32 = max;
     for i in 0..sector.get(&g.world.level).linecount {
         line = sector.line(&g.world.level, i);
         check = getNextSector(g, line, sector);
@@ -700,14 +696,12 @@ pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
     let mut s1: SectorRef;
     let mut s2: SectorRef;
     let mut s3: SectorRef;
-    let mut secnum: Option<SectorRef>;
-    let mut rtn: i32;
     let mut i: usize;
     let mut floor: SpecialRef;
     let mut s3_floorheight: Fixed;
     let mut s3_floorpic: i32;
-    secnum = None;
-    rtn = 0;
+    let mut secnum: Option<SectorRef> = None;
+    let mut rtn: i32 = 0;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
         let Some(found) = secnum else {
@@ -762,16 +756,14 @@ pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
     rtn
 }
 pub fn P_SpawnSpecials(g: &mut Sim) {
-    let mut sector: SectorRef;
-    let mut i: usize;
     if g.rules.timelimit > 0 && g.rules.deathmatch != 0 {
         g.world.specials.levelTimer = true;
         g.world.specials.levelTimeCount = g.rules.timelimit * 60 * TICRATE;
     } else {
         g.world.specials.levelTimer = false;
     }
-    sector = SectorRef(0);
-    i = 0;
+    let mut sector: SectorRef = SectorRef(0);
+    let mut i: usize = 0;
     while i < g.world.level.numsectors {
         if sector.get(&g.world.level).special != 0 {
             match sector.get(&g.world.level).special {

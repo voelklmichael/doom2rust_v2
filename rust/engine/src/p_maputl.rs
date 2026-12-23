@@ -245,12 +245,11 @@ pub fn P_BlockLinesIterator(
     y: i32,
     mut func: impl FnMut(&mut Sim, LineRef) -> bool,
 ) -> bool {
-    let mut offset: i32;
     let mut ld: LineRef;
     if x < 0 || y < 0 || x >= g.world.level.bmapwidth || y >= g.world.level.bmapheight {
         return true;
     }
-    offset = y * g.world.level.bmapwidth + x;
+    let mut offset: i32 = y * g.world.level.bmapwidth + x;
     offset = g
         .world
         .level
@@ -277,11 +276,10 @@ pub fn P_BlockThingsIterator(
     y: i32,
     mut func: impl FnMut(&mut Sim, MobjRef) -> bool,
 ) -> bool {
-    let mut mobj: MobjRef;
     if x < 0 || y < 0 || x >= g.world.level.bmapwidth || y >= g.world.level.bmapheight {
         return true;
     }
-    mobj = g.world.level.blocklinks[(y * g.world.level.bmapwidth + x) as usize];
+    let mut mobj: MobjRef = g.world.level.blocklinks[(y * g.world.level.bmapwidth + x) as usize];
     while !mobj.is_none() {
         if !func(g, mobj) {
             return false;
@@ -539,10 +537,6 @@ pub fn P_PathTraverse(
     let xstep: Fixed;
     let ystep: Fixed;
     let mut partial: Fixed;
-    let mut xintercept: Fixed;
-    let mut yintercept: Fixed;
-    let mut mapx: i32;
-    let mut mapy: i32;
     let mapxstep: i32;
     let mapystep: i32;
     g.world.traversal.earlyout = (flags & PT_EARLYOUT) != 0;
@@ -579,7 +573,7 @@ pub fn P_PathTraverse(
         partial = FRACUNIT;
         ystep = 256 * FRACUNIT;
     }
-    yintercept = y1.sar(MAPBTOFRAC) + (partial * ystep);
+    let mut yintercept: Fixed = y1.sar(MAPBTOFRAC) + (partial * ystep);
     if yt2 > yt1 {
         mapystep = 1;
         partial = FRACUNIT - (y1.sar(MAPBTOFRAC) & (FRACUNIT - Fixed(1)));
@@ -593,9 +587,9 @@ pub fn P_PathTraverse(
         partial = FRACUNIT;
         xstep = 256 * FRACUNIT;
     }
-    xintercept = x1.sar(MAPBTOFRAC) + (partial * xstep);
-    mapx = xt1.0;
-    mapy = yt1.0;
+    let mut xintercept: Fixed = x1.sar(MAPBTOFRAC) + (partial * xstep);
+    let mut mapx: i32 = xt1.0;
+    let mut mapy: i32 = yt1.0;
     for _ in 0..64 {
         if flags & PT_ADDLINES != 0 && !P_BlockLinesIterator(g, mapx, mapy, PIT_AddLineIntercepts) {
             return false;

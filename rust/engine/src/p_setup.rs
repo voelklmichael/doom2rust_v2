@@ -333,11 +333,10 @@ pub fn P_GroupLines(g: &mut Sim) {
             M_AddToBox(&mut bbox, v1.x, v1.y);
             M_AddToBox(&mut bbox, v2.x, v2.y);
         }
-        let mut block: i32;
         let sector = &mut g.world.level.sectors[i];
         sector.soundorg.x = (bbox[BOXRIGHT] + bbox[BOXLEFT]) / 2;
         sector.soundorg.y = (bbox[BOXTOP] + bbox[BOXBOTTOM]) / 2;
-        block = (bbox[BOXTOP] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+        let mut block: i32 = (bbox[BOXTOP] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
         block = if block >= bmapheight {
             bmapheight - 1
         } else {

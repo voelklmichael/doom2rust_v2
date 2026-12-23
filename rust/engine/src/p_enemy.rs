@@ -90,7 +90,6 @@ pub fn P_CheckMeleeRange(g: &mut Sim, actor: MobjRef) -> bool {
     true
 }
 pub fn P_CheckMissileRange(g: &mut Sim, actor: MobjRef) -> bool {
-    let mut dist: Fixed;
     if !P_CheckSight(g, actor, g.world.thinkers.mobj(actor).target) {
         return false;
     }
@@ -101,7 +100,7 @@ pub fn P_CheckMissileRange(g: &mut Sim, actor: MobjRef) -> bool {
     if g.world.thinkers.mobj(actor).reactiontime != 0 {
         return false;
     }
-    dist = (P_AproxDistance(
+    let mut dist: Fixed = (P_AproxDistance(
         g.world.thinkers.mobj(actor).x
             - g.world.thinkers.mobj(g.world.thinkers.mobj(actor).target).x,
         g.world.thinkers.mobj(actor).y
@@ -286,10 +285,8 @@ pub fn P_NewChaseDir(g: &mut Sim, actor: MobjRef) {
     g.world.thinkers.mobj_mut(actor).movedir = DI_NODIR as i32;
 }
 pub fn P_LookForPlayers(g: &mut Sim, actor: MobjRef, allaround: bool) -> bool {
-    let mut c: i32;
-
     let mut player: PlayerRef;
-    c = 0;
+    let mut c: i32 = 0;
     let stop = g.world.thinkers.mobj(actor).lastlook.wrapping_sub(1) & 3;
     loop {
         if g.world.roster.playeringame[g.world.thinkers.mobj(actor).lastlook] {
@@ -539,13 +536,11 @@ pub fn A_FaceTarget(g: &mut Sim, actor: MobjRef) {
     }
 }
 pub fn A_PosAttack(g: &mut Sim, actor: MobjRef) {
-    let mut angle: i32;
-
     if !g.world.thinkers.alive(g.world.thinkers.mobj(actor).target) {
         return;
     }
     A_FaceTarget(g, actor);
-    angle = g.world.thinkers.mobj(actor).angle.signed();
+    let mut angle: i32 = g.world.thinkers.mobj(actor).angle.signed();
     let slope: i32 = P_AimLineAttack(g, actor, Angle(angle as u32), MISSILERANGE)
         .slope
         .0;
@@ -736,9 +731,6 @@ pub fn A_SkelMissile(g: &mut Sim, actor: MobjRef) {
     g.world.thinkers.mobj_mut(mo).tracer = g.world.thinkers.mobj(actor).target;
 }
 pub fn A_Tracer(g: &mut Sim, actor: MobjRef) {
-    let exact: Angle;
-    let mut dist: Fixed;
-
     if g.d_loop.gametic & 3 != 0 {
         return;
     }
@@ -764,7 +756,7 @@ pub fn A_Tracer(g: &mut Sim, actor: MobjRef) {
     if dest.is_none() || g.world.thinkers.mobj(dest).health <= 0 {
         return;
     }
-    exact = R_PointToAngle2(
+    let exact: Angle = R_PointToAngle2(
         g.world.thinkers.mobj(actor).x,
         g.world.thinkers.mobj(actor).y,
         g.world.thinkers.mobj(dest).x,
@@ -798,7 +790,7 @@ pub fn A_Tracer(g: &mut Sim, actor: MobjRef) {
         Fixed(g.world.thinkers.mobj(actor).info.get(&g.info).speed) * fine.cos();
     g.world.thinkers.mobj_mut(actor).momy =
         Fixed(g.world.thinkers.mobj(actor).info.get(&g.info).speed) * fine.sin();
-    dist = P_AproxDistance(
+    let mut dist: Fixed = P_AproxDistance(
         g.world.thinkers.mobj(dest).x - g.world.thinkers.mobj(actor).x,
         g.world.thinkers.mobj(dest).y - g.world.thinkers.mobj(actor).y,
     );
@@ -1032,15 +1024,12 @@ pub fn A_FatAttack2(g: &mut Sim, actor: MobjRef) {
         Fixed(g.world.thinkers.mobj(mo).info.get(&g.info).speed) * an.sin();
 }
 pub fn A_FatAttack3(g: &mut Sim, actor: MobjRef) {
-    let mut mo: MobjRef;
-
-    let mut an: Angle;
     A_FaceTarget(g, actor);
     let target: MobjRef = P_SubstNullMobj(g, g.world.thinkers.mobj(actor).target);
-    mo = P_SpawnMissile(g, actor, target, MT_FATSHOT);
+    let mut mo: MobjRef = P_SpawnMissile(g, actor, target, MT_FATSHOT);
     g.world.thinkers.mobj_mut(mo).angle =
         g.world.thinkers.mobj(mo).angle.wrapping_sub(FATSPREAD / 2);
-    an = g.world.thinkers.mobj(mo).angle;
+    let mut an: Angle = g.world.thinkers.mobj(mo).angle;
     g.world.thinkers.mobj_mut(mo).momx =
         Fixed(g.world.thinkers.mobj(mo).info.get(&g.info).speed) * an.cos();
     g.world.thinkers.mobj_mut(mo).momy =
@@ -1055,7 +1044,6 @@ pub fn A_FatAttack3(g: &mut Sim, actor: MobjRef) {
         Fixed(g.world.thinkers.mobj(mo).info.get(&g.info).speed) * an.sin();
 }
 pub fn A_SkullAttack(g: &mut Sim, actor: MobjRef) {
-    let mut dist: i32;
     if !g.world.thinkers.alive(g.world.thinkers.mobj(actor).target) {
         return;
     }
@@ -1070,7 +1058,7 @@ pub fn A_SkullAttack(g: &mut Sim, actor: MobjRef) {
     let an: Angle = g.world.thinkers.mobj(actor).angle;
     g.world.thinkers.mobj_mut(actor).momx = SKULLSPEED * an.cos();
     g.world.thinkers.mobj_mut(actor).momy = SKULLSPEED * an.sin();
-    dist = (P_AproxDistance(
+    let mut dist: i32 = (P_AproxDistance(
         g.world.thinkers.mobj(dest).x - g.world.thinkers.mobj(actor).x,
         g.world.thinkers.mobj(dest).y - g.world.thinkers.mobj(actor).y,
     ))
@@ -1085,9 +1073,8 @@ pub fn A_SkullAttack(g: &mut Sim, actor: MobjRef) {
         / dist;
 }
 pub fn A_PainShootSkull(g: &mut Sim, actor: MobjRef, angle: Angle) {
-    let mut count: i32;
     let mut currentthinker: MobjRef;
-    count = 0;
+    let mut count: i32 = 0;
     let mut ti_currentthinker: usize = 0;
     while ti_currentthinker < g.world.thinkers.thinkers.len() {
         currentthinker = g.world.thinkers.thinker_mobj(ti_currentthinker);
@@ -1374,11 +1361,10 @@ pub fn A_BrainPain(g: &mut Sim, _mo: MobjRef) {
     S_StartSound(g, SoundOrigin::None, sfx_bospn);
 }
 pub fn A_BrainScream(g: &mut Sim, mo: MobjRef) {
-    let mut x: i32;
     let mut y: i32;
     let mut z: i32;
     let mut th: MobjRef;
-    x = (g.world.thinkers.mobj(mo).x - 196 * FRACUNIT).0;
+    let mut x: i32 = (g.world.thinkers.mobj(mo).x - 196 * FRACUNIT).0;
     while x < (g.world.thinkers.mobj(mo).x + 320 * FRACUNIT).0 {
         y = (g.world.thinkers.mobj(mo).y - 320 * FRACUNIT).0;
         z = 128 + P_Random(g) * 2 * FRACUNIT.0;

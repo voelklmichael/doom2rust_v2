@@ -107,17 +107,13 @@ pub fn R_ClearClipSegs(s: &mut Scene) {
     s.view.bsp.newend = 2;
 }
 pub fn R_AddLine(s: &mut Scene, line: SegRef) {
-    let mut angle1: Angle;
-    let mut angle2: Angle;
-
-    let mut tspan: Angle;
     s.view.bsp.curline = line;
-    angle1 = R_PointToAngle(
+    let mut angle1: Angle = R_PointToAngle(
         &s.view.main,
         line.get(&s.level).v1.get(&s.level).x,
         line.get(&s.level).v1.get(&s.level).y,
     );
-    angle2 = R_PointToAngle(
+    let mut angle2: Angle = R_PointToAngle(
         &s.view.main,
         line.get(&s.level).v2.get(&s.level).x,
         line.get(&s.level).v2.get(&s.level).y,
@@ -129,7 +125,7 @@ pub fn R_AddLine(s: &mut Scene, line: SegRef) {
     let seg_angle1 = angle1;
     angle1 = angle1.wrapping_sub(s.view.main.viewangle);
     angle2 = angle2.wrapping_sub(s.view.main.viewangle);
-    tspan = angle1.wrapping_add(s.view.main.clipangle);
+    let mut tspan: Angle = angle1.wrapping_add(s.view.main.clipangle);
     if tspan > Angle(2).wrapping_mul(s.view.main.clipangle) {
         tspan = tspan.wrapping_sub(Angle(2).wrapping_mul(s.view.main.clipangle));
         if tspan >= span {
@@ -180,13 +176,6 @@ pub fn R_AddLine(s: &mut Scene, line: SegRef) {
     R_ClipSolidWallSegment(s, seg_angle1, x1, x2 - 1);
 }
 pub fn R_CheckBBox(s: &mut Scene, bspcoord: [Fixed; 4]) -> bool {
-    let mut angle1: Angle;
-    let mut angle2: Angle;
-
-    let mut tspan: Angle;
-    let mut start: usize;
-
-    let mut sx2: i32;
     let boxx: i32 = if s.view.main.viewx <= bspcoord[(BOXLEFT as i32) as usize] {
         0
     } else if s.view.main.viewx < bspcoord[(BOXRIGHT as i32) as usize] {
@@ -209,13 +198,15 @@ pub fn R_CheckBBox(s: &mut Scene, bspcoord: [Fixed; 4]) -> bool {
     let y1: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][1_usize]) as usize];
     let x2: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][2_usize]) as usize];
     let y2: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][3_usize]) as usize];
-    angle1 = R_PointToAngle(&s.view.main, x1, y1).wrapping_sub(s.view.main.viewangle);
-    angle2 = R_PointToAngle(&s.view.main, x2, y2).wrapping_sub(s.view.main.viewangle);
+    let mut angle1: Angle =
+        R_PointToAngle(&s.view.main, x1, y1).wrapping_sub(s.view.main.viewangle);
+    let mut angle2: Angle =
+        R_PointToAngle(&s.view.main, x2, y2).wrapping_sub(s.view.main.viewangle);
     let span: Angle = angle1.wrapping_sub(angle2);
     if span >= ANG180 {
         return true;
     }
-    tspan = angle1.wrapping_add(s.view.main.clipangle);
+    let mut tspan: Angle = angle1.wrapping_add(s.view.main.clipangle);
     if tspan > Angle(2).wrapping_mul(s.view.main.clipangle) {
         tspan = tspan.wrapping_sub(Angle(2).wrapping_mul(s.view.main.clipangle));
         if tspan >= span {
@@ -232,21 +223,18 @@ pub fn R_CheckBBox(s: &mut Scene, bspcoord: [Fixed; 4]) -> bool {
         angle2 = s.view.main.clipangle.wrapping_neg();
     }
     let sx1: i32 = s.view.main.viewangletox[angle1.wrapping_add(ANG90).fine()];
-    sx2 = s.view.main.viewangletox[angle2.wrapping_add(ANG90).fine()];
+    let mut sx2: i32 = s.view.main.viewangletox[angle2.wrapping_add(ANG90).fine()];
     if sx1 == sx2 {
         return false;
     }
     sx2 -= 1;
-    start = 0;
+    let mut start: usize = 0;
     while s.view.bsp.solidsegs[start].last < sx2 {
         start += 1;
     }
     !(sx1 >= s.view.bsp.solidsegs[start].first && sx2 <= s.view.bsp.solidsegs[start].last)
 }
 pub fn R_Subsector(s: &mut Scene, num: usize) {
-    let mut count: i32;
-    let mut line: SegRef;
-
     if num >= s.level.numsubsectors {
         panic!(
             "{}",
@@ -260,8 +248,8 @@ pub fn R_Subsector(s: &mut Scene, num: usize) {
     s.view.main.sscount += 1;
     let sub: SubsectorRef = SubsectorRef(num);
     s.view.bsp.frontsector = sub.get(&s.level).sector;
-    count = sub.get(&s.level).numlines as i32;
-    line = SegRef(sub.get(&s.level).firstline as usize);
+    let mut count: i32 = sub.get(&s.level).numlines as i32;
+    let mut line: SegRef = SegRef(sub.get(&s.level).firstline as usize);
     if s.view.bsp.frontsector.get(&s.level).floorheight < s.view.main.viewz {
         s.view.plane.floorplane = R_FindPlane(
             s,
